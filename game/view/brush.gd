@@ -22,7 +22,7 @@ const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
-	"clay","pot","salt","milk","cheese","fruit","cider","meal"]
+	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales"]
 const FRAME := Vector2(128, 160)
 const ICON := Vector2(40, 40)
 const BASE := Vector2(64, 128)
