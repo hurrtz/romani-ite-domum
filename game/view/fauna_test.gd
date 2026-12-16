@@ -1,0 +1,34 @@
+extends "../tests/play_scene.gd"
+
+const Fauna = preload("fauna.gd")
+
+func run() -> void:
+	start()
+	game.hidden_ui=true
+	game.magnification=3.2
+	var s: Dictionary=game.sim.s
+	var album_keys:={}
+	var last:={}
+	for t in 560:
+		for i in s.wildlife.size():
+			var a:Dictionary=s.wildlife[i]
+			for f in [0,.5]:
+				var shot:=Fauna.motion(a,t+f)
+				assert(shot.frame>=0 and shot.frame<16)
+				if last.has(i):
+					assert(shot.pos.distance_to(last[i])<=3.1)
+				last[i]=shot.pos
+				if i>=3 or f>0:continue
+				var name:="%d-%d"%[i,shot.pose]
+				if not album_keys.has(name) and shot.frame in [6,7,8,9]:
+					game.center=shot.pos-Vector2(0,21)
+					await frame(name)
+					album_keys[name]=true
+		game.sim.advance()
+	assert(album_keys.size()==9,str(album_keys))
+	game.magnification=1.5
+	game.center=Vector2.ZERO
+	await frame("grove")
+	await restore_shot("grove","resume")
+	print("PASS standing, grazing, crossing continuity and identical wildlife after a reload")
+	await finish()

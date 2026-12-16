@@ -45,3 +45,5 @@ Show a trader and a loaded animal travelling together. At the settlement, unload
 For a friendly match, keep the faces of the chosen guards. They set down their shields and grip the same rope. Mark the centre with a ribbon, pull it over a chalk line and award a point. Both parties play to three. Winning guards return with a medal.
 
 Light a discovered settlement after sunset. Add the second standard and its lamp after unification. Leave hidden settlements dark. Keep travelling parties visible behind roofs in close-up, when following them and when watching them pass at a fixed point.
+
+Deer and hares share the landscape with settlers. Let them crop the grass, look up and move with the seasons and the game clock. Let them walk behind foreground trees and cross meadows in front of crops.

@@ -3,6 +3,7 @@ extends Node2D
 const G = preload("../core/grid.gd")
 const Construction = preload("construction.gd")
 const Husbandry = preload("husbandry.gd")
+const Fauna = preload("fauna.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
@@ -146,6 +147,7 @@ func _draw() -> void:
 		return
 	var objects := []
 	var jobs := {}
+	Fauna.collect(self,objects)
 	for cell in farms:
 		if visible_area.has_point(G.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
@@ -271,6 +273,7 @@ func _draw() -> void:
 			if blocking and ghost(obj,cut):
 				continue
 		match obj[1]:
+			"wild": Fauna.draw(self,obj[3],obj[4])
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
 			"plant": Nursery.draw(self,obj[3])
 			"cut": Forestry.draw(self,obj[3])
