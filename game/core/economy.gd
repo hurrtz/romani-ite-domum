@@ -89,9 +89,9 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 
 func supplies(cell: int, good: String) -> bool:
 	var site: Dictionary = s.sites[cell]
-	if not site.ready or not connected(cell):
+	if cell != G.HOME and (not Book.RECIPES.has(site.kind) or Book.RECIPES[site.kind].out != good):
 		return false
-	return cell == G.HOME or Book.RECIPES.get(site.kind,{}).get("out","") == good
+	return site.ready and connected(cell)
 
 # Report physical stock in disjoint categories. A reservation is still on
 # the source shelf. It becomes cargo only when a resident collects it.
@@ -136,7 +136,7 @@ func source_for(dest: int, good: String) -> int:
 	for i in s.sites:
 		if i == dest or not supplies(i,good) or available(i, good) <= 0:
 			continue
-		var distance := G.duration(route(i,dest),s.paving)
+		var distance: int = journey(i,dest).time
 		if distance > 0 and distance < best:
 			best = distance
 			nearest = i
@@ -166,8 +166,7 @@ func request(idle: Array, src: int, dst: int, good: String) -> void:
 	var candidate := -1
 	var minimum := G.COUNT * 10
 	for j in idle.size():
-		var walk := route(idle[j].cell, src)
-		var time := G.duration(walk,s.paving)
+		var time: int = journey(idle[j].cell,src).time
 		if time < minimum:
 			minimum = time
 			candidate = j
@@ -176,8 +175,9 @@ func request(idle: Array, src: int, dst: int, good: String) -> void:
 
 func dispatch() -> void:
 	var idle := []
+	var capacity := people()
 	for p in s.carriers:
-		if p.path.is_empty() and p.wait <= 0 and p.id < people():
+		if p.path.is_empty() and p.wait <= 0 and p.id < capacity:
 			idle.append(p)
 	if idle.is_empty():
 		return

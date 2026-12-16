@@ -96,11 +96,15 @@ func notify(message: String) -> void:
 	if notices.size() > 8:
 		notices.pop_front()
 
-func route(start_cell: int, end_cell: int) -> Array:
+func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		paths[key] = G.path(start_cell, end_cell, linked, {}, true, s.paving)
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving)
+		paths[key] = {"path":path, "time":G.duration(path,s.paving)}
 	return paths[key]
+
+func route(start_cell: int, end_cell: int) -> Array:
+	return journey(start_cell,end_cell).path
 
 func spur(cell: int) -> Array:
 	if connected(cell):
