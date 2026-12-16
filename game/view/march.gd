@@ -5,6 +5,8 @@ const Party = preload("../core/expedition.gd")
 const Guard = preload("../core/garrison.gd")
 const CURVE := .48
 const SPACING := .5
+const TRAIN_GAP := .78
+const ORDER := [0,-1,1]
 
 const POSTS := {
 	"post":[Vector2(-13,19),Vector2(9,19)],
@@ -52,7 +54,7 @@ static func approach(m: Dictionary, arrival: bool) -> Vector2:
 static func meeting(m: Dictionary, index: int, home: bool) -> Vector2:
 	match m.choice:
 		"search": return Vector2(-20,11)
-		"caravan": return Vector2(signf(approach(m,true).x),1)*[Vector2(-13,26),Vector2(-44,19),Vector2(-69,8)][index]
+		"caravan": return rail(m,index,true)
 		"offer": return Vector2(28 if index else (-28 if home else -37),26)
 	return field(index,-1,0)
 
@@ -65,8 +67,37 @@ static func count(m: Dictionary) -> int:
 
 static func gate(m: Dictionary, index: int) -> Vector2:
 	if m.choice=="caravan":
-		return Vector2(signf(approach(m,false).x),1)*[Vector2(12,28),Vector2(-17,28),Vector2(-47,17)][index]
+		return rail(m,index,false)
 	return Vector2(-12 if index else 12,22)
+
+# Leave the returning trader between the two mules. Mirror both lines
+# into the direction of the path, including the slope through the gate.
+static func rail(m: Dictionary, index: int, host: bool) -> Vector2:
+	var v := approach(m,host).sign()
+	var gap: int = ORDER[index]
+	return Vector2(v.x*((-13 if host else 12)+37*gap),26+v.y*16*gap)
+
+# Extrapolate beyond the path to accommodate a group longer than a short
+# road. Blend toward the courtyard line as the centre reaches the gate.
+static func train(m: Dictionary, index: int, pos: float, length: float) -> Transform2D:
+	var gap: int = ORDER[index]
+	var along := pos+TRAIN_GAP*gap
+	var pose := sample(m.route,along)
+	var at_door := 1.0-smoothstep(0,minf(length,1.35),pos)
+	var at_host := 1.0-smoothstep(0,minf(length,1.35),length-pos)
+	pose.origin += Vector2(0,14)
+	if at_door>0:
+		var first := approach(m,false)*G.HALF.length()
+		pose.origin += first*minf(0,along)
+		pose.origin += (gate(m,index)-first*(gap*TRAIN_GAP)-Vector2(0,14))*at_door
+	if at_host>0:
+		var last := approach(m,true)*G.HALF.length()
+		pose.origin += last*maxf(0,along-length)
+		pose.origin += (meeting(m,index,true)-last*(gap*TRAIN_GAP)-Vector2(0,14))*at_host
+	if m.stage=="back":
+		pose.x *= -1
+		pose.y *= -1
+	return pose
 
 # Sample every pair independently. Late rows start later and have their
 # own heading, even when the leader is already around the next corner.
@@ -74,15 +105,13 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var length: float = m.route.size()-1
 	var home: bool = m.stage=="back"
 	var pos := distance(m,alpha)
+	if m.choice=="caravan":
+		return train(m,index,pos,length)
 	var travel := length-pos if home else pos
 	var crew: bool = m.choice in Party.MATCHES
 	var row := floori(index*.5) if crew else index
 	var last := floori((m.crew.size()-1)*.5) if crew else count(m)-1
-	if m.choice=="caravan" and home:
-		# Let the train turn in place. On the way home, the mule at the edge
-		# of the courtyard leaves first and the guide brings up the rear.
-		row = last-index
-	var delay := minf(.64 if m.choice=="caravan" else SPACING,length*.13)
+	var delay := minf(SPACING,length*.13)
 	var phase := clampf(travel/length*(length+delay*last)-row*delay,0,length)
 	var along := length-phase if home else phase
 	var pose := sample(m.route,along)

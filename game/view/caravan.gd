@@ -61,7 +61,7 @@ static func meet(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 	if returning=="mule":
 		var u := smoothstep(2.51,5.94,t)
 		var spot := (p+Vector2(sign_x*61,14)).lerp(p+March.meeting(m,2,true),u)
-		spot.y += 15*sin(PI*u)
+		spot.y += 10*sin(PI*u)
 		animal(on,spot,[],1-face,f if u>0 and u<1 else 0,.82)
 	var greet := t<.58 or t>4.8
 	var load_mule := (t>=.48 and t<1.10) or (t>=1.55 and t<2.10) or (returning!="mule" and t>=4.05 and t<4.8)

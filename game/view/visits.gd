@@ -11,8 +11,8 @@ const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
 const SUN := Color("ffdb68")
 const INK := Color("342734")
-const HOST_MAST := Vector2(50,12)
-const ALLY_MAST := Vector2(-57,8)
+const HOST_MAST := Vector2(57,4)
+const ALLY_MAST := Vector2(-65,2)
 
 static func screened(p: Vector2, group: Rect2) -> bool:
 	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
