@@ -57,3 +57,16 @@ After the light is lit, a shipyard can be built on a coastal plot outside the Ha
 ## Woodland
 
 A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a stump, then a sapling, and matures after 32 seconds. A full, disconnected or paused lodge does no work.
+
+## Workshops and market
+
+The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace ingredients from any good's supply view. Ordinary supplies can still support the whole charter.
+
+| Branch | Uses |
+| --- | --- |
+| Well and wheat farm | Supply the brewery and cattle farm. Hides and more water yield leather. |
+| Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
+| Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
+| Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
+| Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
+| Market | Four recurring orders for country goods and metalwork. Deliver and pack a complete order to earn shells. These trades are independent of ships and the charter. |

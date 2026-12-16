@@ -58,3 +58,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 ## Woodland
 
 **Decision · 2026-12-16.** [Woodland](woodland.gd) saves the selected trail on each lodge and the stacking tick on each stump. Reuse the production clock, with a work duration that scales with walking distance. Break equal path lengths by geometric distance and cell key. The terrain remains woodland throughout regrowth so road construction never consumes the last source of timber. [Woodland checks](woodland_test.gd) cover a second lodge, blocked paths, pause and removal during a cut.
+
+## Industry
+
+**Decision · 2026-12-16.** Use one recipe per good. The same dispatch process supplies every ingredient and retains a buffer for two batches. Wharf, market and inn consume complete orders directly. Market contracts use their own counter so they never unlock the lighthouse. The inn sets one village deadline for faster production. A spent mule joins the road teams permanently. An idle animal in the Hall is still stock until harnessed. [Workshop town](../tests/workshop_town_test.gd) verifies the chains, feasts and all four contracts through ordinary construction.
