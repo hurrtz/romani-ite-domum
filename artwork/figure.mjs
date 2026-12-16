@@ -51,7 +51,7 @@ export const poses={walk:0,laden:1,idle:2,strike:3,stir:4,tow:5,greet:6}
 const swing=[5,3,1,-2,-5,-4,0,3]
 const round=Math.round
 const delta=(a,b,k)=>round(a+(b-a)*k)
-export function citizen(s,nation,id,dir,pose,frame,seated=false){
+export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
   let hand
   const style=lineages[nation]
   const actor=id<12?id:second[id-12]
@@ -64,11 +64,11 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   const holding=pose===poses.laden, salute=pose===poses.greet, tow=pose===poses.tow
   const beat=frame*Math.PI/4, push=pose===poses.strike ? [0,-1,-1,0,2,2,1,0][frame] : work?Math.sin(beat):0
   const back=rear?-1:1, breath=pose===poses.idle?Math.round(.6*Math.sin(beat)):0
-  const bounce=walk?[0,0,-1,0,0,0,-1,0][frame] : Math.max(0,round(push))
-  const lean=round(push)+(tow?2:0)+(holding?1:0)
+  const bounce=gesture?gesture.dip:walk?[0,0,-1,0,0,0,-1,0][frame] : Math.max(0,round(push))
+  const lean=gesture?gesture.lean:round(push)+(tow?2:0)+(holding?1:0)
   const tall=[13,16,18,19,22].includes(id)?1:([12,17,20].includes(id)?-1:0)
   const hipY=-10+bounce-tall, shoulder=-17+bounce+breath-tall, top=shoulder-7
-  const front=lean+1, head=lean+round(push*.5), t=top
+  const front=lean+1, head=lean+(gesture?gesture.nod:round(push*.5)), t=top
   const dress=female || nation===1
   const curl=nation===1||nation===0 && [0,2,3,5,10,13,16,18].includes(id)
   const hood=nation===2 && [0,4,6,9,11,13,16,18,19,20].includes(id)
@@ -83,8 +83,9 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
     const side=near?-1:1
     const index=walk?(frame+(near?0:4))%8:0
     const stride=walk?swing[index]:side,lift=walk?[0,0,0,0,0,2,3,2][index]:0
-    const x=side*(walk?1:2)+stride, y=(near?0:-2)-lift+round(stride*.28*back)
-    const kneeX=side*2+round(stride*.48)+lift, kneeY=round((hipY+y)/2)+1
+    const sit=gesture?.sit
+    const x=sit?5+side*2:side*(walk?1:2)+stride, y=(near?0:-2)-lift+round(stride*.28*back)
+    const kneeX=sit?6+side*2:side*2+round(stride*.48)+lift, kneeY=sit?hipY-1:round((hipY+y)/2)+1
     tube(side*2,hipY,kneeX,kneeY,outline,near?0x624252:0x432d3c,near?0x886273:0x56384b)
     tube(kneeX,kneeY,x,y-1,outline,near?boot:0x402834,near?leather:0x62322a)
     s.rect(x-2,y-2,6,3,outline);s.line(x-1,y-2,x+2,y-2,near?leather:boot)
@@ -103,6 +104,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
     }
     if(pose===poses.stir){gripX=lean+round(7+Math.sin(beat)*3)+side*2;gripY=y+3+round(Math.cos(beat)*2)+side}
     if(salute&&near){gripX=x-3;gripY=y-7+round(Math.cos(beat)*2)}
+    if(gesture)[gripX,gripY]=near?gesture.near:gesture.far
     let ex=round((x+gripX)*.5)-1,ey=round((y+gripY)*.5)+1
     if(!walk&&!work&&!salute){ex=x+side;ey=y+4}
     const sleeve=guard?dyes[9]:c
@@ -167,7 +169,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   s.ellipse(lean,shoulder-1,5,1,hood?0xc89164:trim[3])
   s.line(lean-4,shoulder-2,lean+2,shoulder-1,hood?0xffdda1:trim[4])
   if(guard)s.rect(lean+3,shoulder-1,2,2,gold)
-  if(pose!==poses.strike && !salute)arm(true)
+  if(pose!==poses.strike && !salute && !gesture?.raised)arm(true)
   function headBox(x,y,w,h,tone){s.rect(head+x,t+y,w,h,tone)}
   const e=(x,y,w,h,tone)=>s.ellipse(head+x,t+y,w,h,tone)
   const l=(x,y,u,v,tone)=>s.line(head+x,t+y,head+u,t+v,tone)
@@ -285,7 +287,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
     l(-5,-2,5,-4,c[1]);l(-5,-3,4,-5,c[3]);l(-4,-3,-1,-4,c[4]);dot(3,-4,gold)
     if(!female){l(-5,-3,-7,-1,c[3]);l(-6,-2,-7,1,c[1])}
   }
-  if(pose===poses.strike || salute)arm(true)
+  if(pose===poses.strike || salute || gesture?.raised)arm(true)
   if(guard){
     if(nation===0||nation===3){
       headBox(-9,6,10,13,outline);headBox(-8,7,8,11,brass);headBox(-7,8,6,9,c[1])

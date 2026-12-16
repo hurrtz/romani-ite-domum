@@ -1,6 +1,9 @@
 import {Sheet, palette, pick, rnd, reseed} from './pixels.mjs'
 
-const s=new Sheet(80,64,8,3,[40,49])
+import {harvestTools} from './harvest-tools.mjs'
+import {harvestWorkers} from './harvest-workers.mjs'
+
+const s=new Sheet(80,64,8,40,[40,49])
 const ink=0x342333,wood=0x71322c,sun=0xf5b455,light=0xffe6a1,oak=0xab5c2e
 const copper=palette('4d242b 702938 903d2d b94928 e96a2e ff963c ffb94b ffe69d')
 const iron=palette('292634 41353e 534450 797381 a79993 d5cfc4 fff3db')
@@ -70,15 +73,14 @@ for(let n=0;n<3;n++){
   }
 }
 // Cattle in the meadow with a four-beat stride and a swishing tail.
-for(let f=0;f<8;f++){
-  s.frame(8+f)
+function cow(f,still=false){
   const t=f*Math.PI/4
   const head=Math.round(Math.sin(t)*2), tail=Math.round(Math.cos(t)*3)
   s.ellipse(0,1,19,3,ink,96)
   s.line(-10,-15,-17+tail,-7,ink);s.ellipse(-17+tail,-6,1,3,ink)
   s.ellipse(-2,-9,12,7,ink);s.ellipse(-1,-10,12,6,0xf6dfb0)
   for(const [x,k] of [[-10,0],[6,2],[-7,4],[8,6]]){
-    const dx=Math.round(2*Math.sin(t+k*.8))
+    const dx=still?0:Math.round(2*Math.sin(t+k*.8))
     for(let i=-2;i<2;i++)s.line(x+i,-7,x+i+dx,-1,[ink,0xe2bb95,0xcb8d6a,ink][i+2])
     s.rect(x+dx-2,-2,4,3,ink)
   }
@@ -93,6 +95,10 @@ for(let f=0;f<8;f++){
   s.ellipse(13,-9+head,6,4,ink);s.ellipse(13,-9+head,5,3,0xeaa071)
   s.dot(11,-9+head,ink);s.dot(16,-9+head,ink)
   s.rect(6,-5+head,4,3,sun)
+}
+for(let f=0;f<8;f++){
+  s.frame(8+f)
+  cow(f)
 }
 // Ore cart with a sloping box, two wheels and iron strapping
 s.frame(16)
@@ -136,4 +142,6 @@ board(-17,-5,29)
 s.frame(23)
 post(-12,-2,5,13);post(6,1,5,13)
 board(-18,-16,30);board(-18,-13,30)
+harvestTools(s,{post,tub,board,cow})
+harvestWorkers(s)
 s.save('stations')
