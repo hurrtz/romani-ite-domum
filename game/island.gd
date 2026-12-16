@@ -115,6 +115,8 @@ func _ready() -> void:
 		if not resume_game("auto"):
 			write_protected = true
 			modal = "recovery"
+	elif not silent:
+		sound.narrator.speak("welcome")
 	if not capture.is_empty():
 		set_process_input(false)
 		var ticks := 63
@@ -164,6 +166,7 @@ func store_game(slot: String) -> bool:
 	return true
 
 func replace_game(town, camera: Vector2, factor: float) -> void:
+	sound.narrator.clear()
 	sim = town
 	watching = false
 	center = camera
@@ -192,6 +195,7 @@ func resume_game(slot: String) -> bool:
 		tell("Recovered the last valid backup")
 	else:
 		tell("Welcome back to " + sim.town_name())
+	sound.narrator.speak("resume")
 	return true
 
 func begin_island() -> void:
@@ -204,6 +208,7 @@ func begin_island() -> void:
 		tell(save_issue)
 	else:
 		tell("Welcome to " + sim.town_name())
+	sound.narrator.speak("welcome" if next_mode=="village" else next_mode)
 
 func save_frame() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -263,7 +268,8 @@ func _process(delta: float) -> void:
 	if message_left <= 0 and not sim.notices.is_empty():
 		var note: Dictionary = sim.notices.pop_front()
 		tell(note.text)
-		sound.cue("bell")
+		if not sound.narrator.speak(note.event):
+			sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
 	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
@@ -381,7 +387,10 @@ func act(command: String) -> void:
 			if not watching:
 				council.handle(self,parts[0],arg)
 		"visit": visit()
-		"follow": follow = not follow
+		"follow":
+			follow = not follow
+			if follow:
+				sound.narrator.speak("relay")
 		"person":
 			reset_tools()
 			resident = int(arg)
@@ -413,6 +422,9 @@ func act(command: String) -> void:
 				prior_center = center
 				prior_zoom = magnification
 				close_up = true
+				var work: Dictionary = shown().s.sites[selected]
+				if work.kind not in Book.GARRISONS or not Sim.Garrison.roster(shown().s,selected).is_empty():
+					sound.narrator.visit(work)
 				center = G.pos(selected)+Vector2(15,-13)
 				magnification = 3.2
 				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:
@@ -538,7 +550,12 @@ func act(command: String) -> void:
 		"full":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		"music","effects": sound.toggle(command)
+		"audio": modal = "audio"
+		"music","effects","voices","captions": sound.toggle(command)
+		"listen": sound.narrator.speak("preview")
+		"volume":
+			if parts.size()==3:
+				sound.level(arg,parts[2].to_int())
 		"quit": quit_safely()
 		"leave": shutdown()
 		"saves":
@@ -580,6 +597,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			reason = sim.build(cell, kind, auto_road)
 			if reason.is_empty():
 				sound.cue("place")
+				sound.narrator.speak("build")
 				tell(Book.NAMES[kind] + " planned")
 				suggested = -1
 				if not repeat:
@@ -593,6 +611,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				reason = sim.pave(road_start, cell)
 				if reason == "":
 					sound.cue("place")
+					sound.narrator.speak("road")
 					road_start = cell
 		"remove":
 			if sim.s.sites.has(cell):

@@ -1,5 +1,6 @@
 extends Node
 
+const Narrator = preload("narrator.gd")
 const THEME = preload("homewaters.mp3")
 const COVE = preload("cove.mp3")
 const RAIN = preload("rain.mp3")
@@ -8,6 +9,10 @@ const CUES := {
 }
 var music := true
 var effects := true
+var voices := true
+var captions := true
+var narrator := Narrator.new()
+var levels := {"music":80, "effects":80, "voices":80}
 var isolated := false
 var silent := false
 var song: AudioStreamPlayer
@@ -21,8 +26,17 @@ func setup(sandbox: bool, mute_output := false) -> void:
 	isolated = sandbox
 	silent = mute_output
 	if not isolated and FileAccess.file_exists(file) and prefs.load(file) == OK:
-		music = prefs.get_value("sound","music",true)
-		effects = prefs.get_value("sound","effects",true)
+		for key in ["music","effects","voices","captions"]:
+			var enabled = prefs.get_value("sound",key,true)
+			if enabled is bool:
+				set(key,enabled)
+		for key in levels:
+			var number = prefs.get_value("sound",key+"_level",80)
+			if number is int:
+				levels[key] = clampi(number,10,100)
+	add_child(narrator)
+	narrator.silent = silent
+	narrator.configure(voices,captions,-7.0+gain("voices"))
 	song = player(THEME)
 	surf = player(COVE)
 	rain = player(RAIN)
@@ -40,16 +54,19 @@ func player(stream: AudioStream, loop := true) -> AudioStreamPlayer:
 
 func mix_frame(delta: float, wet: bool, reading: bool) -> void:
 	var mix_speed := 20.0 * delta
+	narrator.update(delta)
 	var fade := -4.0 if reading else 0.0
-	song.volume_db = move_toward(song.volume_db,-15.0 + fade if music else -80.0, mix_speed)
-	surf.volume_db = move_toward(surf.volume_db,(-28.0 if wet else -20.0)+fade if effects else -80.0,mix_speed)
-	rain.volume_db = move_toward(rain.volume_db,-23.0+fade if effects and wet else -80.0,mix_speed)
+	if narrator.playing:
+		fade -= 4.0
+	song.volume_db = move_toward(song.volume_db,-15.0 + fade + gain("music") if music else -80.0, mix_speed)
+	surf.volume_db = move_toward(surf.volume_db,(-28.0 if wet else -20.0)+fade+gain("effects") if effects else -80.0,mix_speed)
+	rain.volume_db = move_toward(rain.volume_db,-23.0+fade+gain("effects") if effects and wet else -80.0,mix_speed)
 
 func cue(id: String) -> void:
 	if silent or not effects or not sounds.has(id):
 		return
 	var p: AudioStreamPlayer = sounds[id]
-	p.volume_db = -18.0 if id == "touch" else -15.0
+	p.volume_db = (-18.0 if id == "touch" else -15.0) + gain("effects")
 	p.play()
 
 func shutdown() -> void:
@@ -58,20 +75,35 @@ func shutdown() -> void:
 		p.stop()
 		p.stream = null
 
+func gain(channel: String) -> float:
+	return linear_to_db(levels[channel]/80.0)
+
+func level(channel: String, value: int) -> void:
+	if not levels.has(channel):
+		return
+	levels[channel] = clampi(value,10,100)
+	set(channel,true)
+	configure()
+
 func toggle(channel: String) -> void:
-	if channel == "music":
-		music = not music
-		if not music:
-			song.volume_db = -80.0
-	else:
-		effects = not effects
-		if not effects:
-			surf.volume_db = -80.0
-			rain.volume_db = -80.0
-			for p in sounds.values():
-				p.stop()
+	if channel not in ["music","effects","voices","captions"]:
+		return
+	set(channel,not get(channel))
+	configure()
+
+func configure() -> void:
+	if not music:
+		song.volume_db = -80.0
+	if not effects:
+		surf.volume_db = -80.0
+		rain.volume_db = -80.0
+		for p in sounds.values():
+			p.stop()
+	narrator.configure(voices,captions,-7.0+gain("voices"))
 	if not isolated:
-		prefs.set_value("sound","music",music)
-		prefs.set_value("sound","effects",effects)
+		for key in ["music","effects","voices","captions"]:
+			prefs.set_value("sound",key,get(key))
+		for key in levels:
+			prefs.set_value("sound",key+"_level",levels[key])
 		if prefs.save(file) != OK:
 			push_warning("Audio choices will only last for this session.")

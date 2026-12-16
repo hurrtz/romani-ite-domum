@@ -16,7 +16,7 @@ Open in a centered 16:10 window. Aim for 1440 × 900 points where the display al
 
 ## Island menu
 
-Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, music and sound switches, and a save-aware exit. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.
+Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, sound settings and a save-aware exit. Allow separate music, island sound and voice levels and mute buttons. Caption dialogue even when speech is muted. Offer a sample so the player can check both. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.
 
 ## New islands and visiting
 

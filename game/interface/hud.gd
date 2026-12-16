@@ -47,6 +47,8 @@ func _draw() -> void:
 		plate(toast, SHADOW)
 		plate(toast.grow(-2), DEEP)
 		centered(game.message, toast, 16, GOLD)
+	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","battle","garrison"]:
+		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
 	elif game.hover_person >= 0 and game.hover_person < sim.s.carriers.size() and game.modal == "":
@@ -54,6 +56,21 @@ func _draw() -> void:
 		tooltip(person_name(p.badge) + "  ·  " + journey(p),pointer)
 	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
 		world_tip()
+
+func caption() -> void:
+	var speaker: String = game.sound.narrator.speaker
+	var words: String = game.sound.narrator.subtitle
+	var label := length_of(speaker,16,heavy)+32
+	var w := label+length_of(words,17,heavy)+39
+	var y := size.y-153 if game.modal=="" else size.y-90
+	if game.modal in ["council","battle","garrison"] and game.message_left>0:
+		return
+	var box := Rect2((size.x-w)*0.5,y,w,43)
+	plate(box,INK)
+	plate(box.grow(-1),DEEP)
+	plate(Rect2(box.position+Vector2(3,3),Vector2(label,37)),JADE)
+	centered(speaker,Rect2(box.position+Vector2(3,0),Vector2(label,43)),16,GOLD)
+	write(words,box.position.x+label+19,y+28,17,IVORY,heavy)
 
 func top() -> void:
 	var intro := Rect2(18, 16, 222, 72)

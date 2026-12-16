@@ -6,11 +6,13 @@
 
 ## Playback
 
-`sound.gd` mixes the theme and two weather beds. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
+`sound.gd` mixes the theme and two weather beds. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches and levels in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
 
 ## Voices
 
 **Decision · 2026-12-16.** Use short original English lines from ten roles. The same cast works across communities. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
+
+[Narrator](narrator.gd) plays a single voice. Limit incidental lines to one after six quiet seconds and the same incidental event to once every 38 seconds. A deliberate close-up is allowed to speak sooner. Store at most one important report behind an active voice. A finale can take that place. Display optional speaker and text captions independently. Lower background levels during speech. Discard lines on island change. Test [voice handling](voice_test.gd) and [the controls](../interface/audio_test.gd) in isolation.
 
 The private build uses Kokoro-82M v1.0 at full precision. Only recreating the clips requires the optional local model. From the repository root, install the pinned tool into the ignored tools folder, then render. The first run downloads weights. The dialogue is synthesized on the Mac.
 

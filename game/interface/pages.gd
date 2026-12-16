@@ -11,6 +11,7 @@ func modal_panel() -> void:
 		"crossing": crossing()
 		"help": guide()
 		"menu": menu()
+		"audio": sound_settings()
 		"saves": slots()
 		"new": new_island()
 		"restore","overwrite","recovery","exit_error": save_question()
@@ -35,10 +36,44 @@ func menu() -> void:
 	button(Rect2(x+45,y+254,374,48),"New island", "new")
 	button(Rect2(x+45,y+316,374,48),"How to play", "help")
 	button(Rect2(x+45,y+378,374,48),"Toggle full screen", "full")
-	button(Rect2(x+45,y+440,181,48),"Music " + ("on" if game.sound.music else "off"),"music",game.sound.music)
-	button(Rect2(x+238,y+440,181,48),"Sounds " + ("on" if game.sound.effects else "off"),"effects",game.sound.effects)
+	button(Rect2(x+45,y+440,374,48),"Sound and voices","audio")
 	button(Rect2(x+45,y+526,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
 	centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+490,464,29), 14, FAINT)
+
+func sound_settings() -> void:
+	var box := Rect2(size/2-Vector2(336,252), Vector2(672,504))
+	window(box,"Sound and voices","menu")
+	var x := box.position.x
+	var y := box.position.y
+	var mixer = game.sound
+	var channels := ["music","effects","voices"]
+	var titles := ["Music","Island sounds","Voices"]
+	var examples := ["Instrumental score","Weather, work and alerts","Villagers and the watch"]
+	for row in channels.size():
+		var key: String = channels[row]
+		var top := y+82+76*row
+		var enabled: bool = mixer.get(key)
+		var volume: int = mixer.levels[key]
+		plate(Rect2(x+24,top,624,68),OCEAN)
+		write(titles[row],x+42,top+29,18,IVORY,heavy)
+		write(examples[row],x+42,top+51,14,FAINT)
+		button(Rect2(x+245,top+14,76,40),"On" if enabled else "Off",key,enabled)
+		for n in range(1,11):
+			var command := "volume/%s/%d" % [key,10*n]
+			var r := Rect2(x+334+n*23,top+12,23,44)
+			var active := enabled and n*10<=volume
+			var hot := register(r,command,"%s   ·   %d%%" % [titles[row],10*n])
+			plate(r.grow(-1),IVORY if hot else (GOLD if active else INK),3)
+			plate(r.grow(-3),BRASS if active else LINE,2)
+		write("%d%%" % (volume if enabled else 0),x+587,top+39,15,GOLD,heavy,R,52)
+	button(Rect2(x+24,y+321,299,43),"Voice captions  ·  "+("On" if mixer.captions else "Off"),"captions",mixer.captions,"Show the speaker and their words, even with voices off")
+	if mixer.voices or mixer.captions:
+		button(Rect2(x+335,y+321,313,43),"Try a voice" if mixer.voices else "Preview captions","listen",false,"Play the next sample")
+	else:
+		centered("Voices and captions off",Rect2(x+335,y+321,313,43),15,FAINT)
+	centered("These settings apply to all islands on this Mac.",Rect2(x+25,y+370,622,44),15,FAINT,normal)
+	button(Rect2(x+24,y+428,299,46),"Back to menu","menu")
+	button(Rect2(x+335,y+428,313,46),"Return to the island","close",true)
 
 func slots() -> void:
 	var box := Rect2(size/2-Vector2(375,286),Vector2(750,572))
