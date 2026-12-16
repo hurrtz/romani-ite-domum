@@ -99,3 +99,5 @@ The charter and the race have separate endings from exploration. Every new islan
 Only one journey runs at a time. Cancel during packing to return goods. Parties already in the field finish their journey. Both routes to unification bring a relic and supplies home. Each landmark pays once. Unite all three neighbours for the council's seal.
 
 **Decision · 2026-12-16.** Let players explore without fighting. The costs favour different supply chains. Persuasion adds a person, victory gives practical experience. The peaceful charter remains playable on every seed.
+
+The [unification playthrough](../tests/unification_test.gd) runs the full economy on the original seed with each community. It builds the charter industries and light, runs barracks from domestic production, brings home three treasures, wins two battles and makes one agreement. No test inventory or site completion shortcuts are needed.
