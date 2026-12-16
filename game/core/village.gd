@@ -45,6 +45,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
 	}
+	if kind == "yard":
+		s.sites[cell].stage = 0
 
 func reindex() -> void:
 	if not s.has("paving"):
@@ -115,6 +117,15 @@ func spur(cell: int) -> Array:
 func can_build(cell: int, kind: String, auto_road := true) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
+	if kind == "yard":
+		if not s.ribbon:
+			return "Complete the charter to unlock the shipyard"
+		if s.has("launch_tick"):
+			return "The Skylark has already launched"
+		if count("yard",false):
+			return "There is already a shipyard"
+		if G.offset(cell).length() <= HALL_RADIUS:
+			return "Choose a coast beyond the hall’s original reach"
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):

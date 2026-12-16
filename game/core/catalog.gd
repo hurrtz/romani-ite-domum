@@ -9,7 +9,8 @@ const NAMES := {
 	"hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
-	"loom": "Weavery", "wharf": "Trading quay", "post": "Wayhouse", "light": "Lighthouse"
+	"loom": "Weavery", "wharf": "Trading quay", "post": "Wayhouse", "light": "Lighthouse",
+	"yard": "Shipyard"
 }
 const GROUPS := {
 	"Village": ["house", "post", "wharf", "light"],
@@ -30,7 +31,8 @@ const DESCRIPTIONS := {
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
 	"post": "Extends your boundary by five plots.",
-	"light": "Lights the way home for the island fleet."
+	"light": "Lights the way home for the island fleet.",
+	"yard": "Builds the Skylark on a distant stretch of coast."
 }
 const COST := {
 	"hall": {}, "lodge": {}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
@@ -38,7 +40,8 @@ const COST := {
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
 	"pier": {"board": 3}, "fold": {"board": 3, "stone": 1},
 	"loom": {"board": 3, "stone": 2}, "wharf": {"board": 5, "stone": 4},
-	"post": {"board": 3, "stone": 2}, "light": {"board": 8, "stone": 12, "cloth": 4}
+	"post": {"board": 3, "stone": 2}, "light": {"board": 8, "stone": 12, "cloth": 4},
+	"yard": {"board": 6, "stone": 4}
 }
 const RECIPES := {
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
@@ -51,7 +54,13 @@ const RECIPES := {
 	"fold": {"needs": {}, "out": "wool", "units": 2, "seconds": 17},
 	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10}
 }
-const COASTAL := ["pier", "wharf", "light"]
+const STAGES := [
+	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},
+	{"name":"Rig the sails", "needs":{"cloth":8, "log":4}, "seconds":20},
+	{"name":"Load provisions", "needs":{"bread":12, "fish":8}, "seconds":16}
+]
+const LAUNCH_REWARD := 60
+const COASTAL := ["pier", "wharf", "light", "yard"]
 const RESOURCE := {"lodge": "tree", "quarry": "rock"}
 const CURRENCY := "Shells"
 const ORDERS := [

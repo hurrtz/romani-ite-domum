@@ -8,6 +8,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Compatible additions
 
+Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
+
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.
 
 Race saves include a second village dictionary. Verify that it belongs to the guild and uses the same tick before loading either side. Older snapshots without a mode resume in the guided village.

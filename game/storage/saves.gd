@@ -41,12 +41,19 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	if state.tick < 0 or state.chapter < 0 or state.chapter > 7 or state.ribbon != (state.chapter == 7):
 		return false
+	if state.has("launch_tick") and (not state.launch_tick is int or not state.ribbon or state.launch_tick < 0 or state.launch_tick > state.tick):
+		return false
 	for cell in state.sites:
 		var b: Dictionary = state.sites[cell]
 		if not Book.NAMES.has(b.get("kind")) or not b.has_all(["stock","ready","progress","priority","paused","served","output","closing"]):
 			return false
 		if state.land.get(cell) != "" or state.roads.has(cell):
 			return false
+		if b.kind == "yard":
+			if not state.ribbon or not b.get("stage") is int or b.stage < 0 or b.stage > Book.STAGES.size():
+				return false
+			if (b.stage == Book.STAGES.size()) != state.has("launch_tick") or (b.stage > 0 and not b.ready):
+				return false
 		for good in b.stock:
 			if not Book.GOODS.has(good) or b.stock[good] < 0:
 				return false

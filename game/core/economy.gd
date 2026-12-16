@@ -70,6 +70,8 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.COST[b.kind]
 	if b.kind == "wharf":
 		return order().cargo
+	if b.kind == "yard":
+		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
 	if Book.RECIPES.has(b.kind):
 		return Book.RECIPES[b.kind].needs
 	return {}
@@ -166,7 +168,7 @@ func dispatch() -> void:
 				var target := needs(b)
 				for good in target:
 					var want: int = target[good]
-					if b.ready and b.kind != "wharf":
+					if b.ready and Book.RECIPES.has(b.kind):
 						want *= 2
 					var remaining := want - amount(cell, good) - incoming(cell, good)
 					for n in range(remaining):
@@ -248,6 +250,8 @@ func work_seconds(site: Dictionary) -> float:
 		return 18.0 if site.kind == "light" else 4.0
 	if site.kind == "wharf":
 		return 10.0
+	if site.kind == "yard" and site.stage < Book.STAGES.size():
+		return Book.STAGES[site.stage].seconds
 	return Book.RECIPES.get(site.kind, {}).get("seconds", 1.0)
 
 func consume(b: Dictionary, goods: Dictionary) -> void:
@@ -289,6 +293,21 @@ func work(cell: int) -> void:
 					b.served = s.tick + SUPPER
 					s.eaten += 1
 					break
+		return
+	if b.kind == "yard":
+		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
+			return
+		b.progress += STEP
+		if b.progress + 0.0001 >= work_seconds(b):
+			consume(b, needs(b))
+			b.progress = 0.0
+			b.stage += 1
+			if b.stage == Book.STAGES.size():
+				s.launch_tick = s.tick
+				s.shells += Book.LAUNCH_REWARD
+				notify("Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD)
+			else:
+				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():

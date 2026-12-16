@@ -1,0 +1,95 @@
+extends SceneTree
+
+const G = preload("grid.gd")
+const Guild = preload("guild.gd")
+const Crossing = preload("crossing.gd")
+const Saves = preload("../storage/saves.gd")
+
+func _init() -> void:
+	for seed_value in 256:
+		var survey := Guild.new()
+		survey.begin(seed_value)
+		# Isolate placement across varied shorelines before the full playthroughs below.
+		survey.s.ribbon = true
+		var plan := Crossing.suggest(survey)
+		assert(plan.get("kind") == "post", "No wayhouse on seed %d" % seed_value)
+		var count_posts := 0
+		while plan.get("kind") == "post" and count_posts < 6:
+			assert(survey.build(plan.cell,plan.kind) == "")
+			survey.s.sites[plan.cell].ready = true
+			survey.reindex()
+			plan = Crossing.suggest(survey)
+			count_posts += 1
+		assert(plan.get("kind") == "yard", "No coastal site on seed %d" % seed_value)
+		assert(survey.build(plan.cell,plan.kind) == "")
+		if seed_value == 118:
+			assert(count_posts >= 2)
+	for seed_value in [144, 9, 0, 12470]:
+		var town := Guild.new()
+		town.begin(seed_value)
+		assert(town.can_build(G.at(4,2),"yard") == "Complete the charter to unlock the shipyard")
+		assert(Crossing.suggest(town).is_empty())
+		for i in 8000:
+			town.advance()
+			if town.s.ribbon:
+				break
+		assert(town.s.ribbon)
+		var finish: int = town.s.finished_tick
+		assert(town.can_build(G.at(4,2),"yard") != "")
+		var first := Crossing.suggest(town)
+		assert(first.get("kind") == "post" and not first.placed)
+		assert(town.build(first.cell,"post") == "")
+		assert(Crossing.suggest(town).placed)
+		for i in 2000:
+			town.advance()
+			if town.count("post"):
+				break
+		var last := Crossing.suggest(town)
+		assert(last.get("kind") == "yard" and not last.placed)
+		assert(town.build(last.cell,"yard") == "")
+		assert(town.retire(first.cell) != "")
+		assert(Crossing.suggest(town).placed)
+		var yard: Dictionary = town.s.sites[last.cell]
+		yard.priority = true
+		var passes := 0
+		var disk := Saves.new()
+		var deliveries: int = town.s.deliveries
+		for i in 16000:
+			var funds: int = town.s.shells
+			var orders: int = town.s.orders
+			town.advance()
+			if yard.ready and yard.stage == passes and yard.progress > 0.0:
+				assert(town.missing(last.cell).is_empty())
+				var cargo := town.needs(yard)
+				for good in yard.stock:
+					assert(yard.stock[good] == cargo.get(good,0))
+				yard.paused = true
+				var paused: float = yard.progress
+				for j in 17:
+					town.advance()
+				assert(yard.progress == paused)
+				yard.paused = false
+				assert(disk.valid({"version":1,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
+				passes += 1
+			if town.s.has("launch_tick"):
+				assert(town.s.shells >= funds + town.Book.LAUNCH_REWARD)
+				if town.s.orders == orders:
+					assert(town.s.shells == funds + town.Book.LAUNCH_REWARD)
+				break
+		assert(passes == 3 and yard.stage == 3 and town.s.has("launch_tick"))
+		assert(town.s.finished_tick == finish and town.s.deliveries - deliveries > 60)
+		assert(Crossing.suggest(town).is_empty())
+		assert(town.needs(yard).is_empty())
+		var launched: int = town.s.launch_tick
+		var saved := {"version":1,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+		assert(disk.valid(saved))
+		saved.state.sites[last.cell].stage = 4
+		assert(not disk.valid(saved))
+		assert(town.retire(last.cell) == "")
+		for j in 1600:
+			town.advance()
+		assert(not town.s.sites.has(last.cell) and town.can_build(last.cell,"yard") != "")
+		assert(town.s.launch_tick == launched)
+		print("Skylark launched on island %d in %.1f s after the light" % [seed_value,(launched-finish)*town.STEP])
+	print("PASS remote expansion, staged shipbuilding, pause and one launch per island")
+	quit()

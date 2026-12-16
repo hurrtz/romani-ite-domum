@@ -1,0 +1,54 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+
+# Give a suggestion, never a free road or an exception to site validation.
+# Only requested on demand after the charter, so a search can cover the island.
+static func suggest(town) -> Dictionary:
+	if not town.s.ribbon or town.s.has("launch_tick"):
+		return {}
+	var yard: int = town.of_kind("yard")
+	if yard >= 0:
+		return {"kind":"yard", "cell":yard, "placed":true}
+	var clear := {}
+	var coasts := []
+	for cell in town.s.land:
+		if town.s.land[cell] != "" or town.s.sites.has(cell):
+			continue
+		clear[cell] = true
+		if not town.s.roads.has(cell) and G.offset(cell).length() > town.HALL_RADIUS and G.coast(town.s.land,cell):
+			coasts.append(cell)
+	coasts.sort_custom(func(a,b): return G.offset(a).length_squared() < G.offset(b).length_squared())
+	for cell in coasts:
+		if town.can_build(cell,"yard") == "":
+			return {"kind":"yard", "cell":cell, "placed":false}
+	var goals: Dictionary = town.linked.duplicate()
+	goals.erase(G.HOME)
+	var best := {}
+	var remaining := G.COUNT
+	for cell in coasts:
+		var path := G.path(cell,-1,clear,goals)
+		if path.is_empty():
+			continue
+		var outside := path.filter(func(n): return not town.territory.has(n))
+		if outside.is_empty():
+			continue
+		# Preserve a corridor to the water. Buildings cannot be road junctions.
+		for post in G.near(outside[-1],town.POST_RADIUS):
+			if not town.territory.has(post) or post in path:
+				continue
+			# Cover a continuous stretch from town toward the sea. A winding
+			# route may need several wayhouses before the shore is reachable.
+			var left := outside.size()
+			while left > 0 and G.offset(outside[left-1]).distance_to(G.offset(post)) <= town.POST_RADIUS:
+				left -= 1
+			if left >= remaining:
+				continue
+			var site: Dictionary = town.s.sites.get(post,{})
+			var placed: bool = site.get("kind") == "post" and not site.closing and town.connected(post)
+			if placed or town.can_build(post,"post") == "":
+				best = {"kind":"post", "cell":post, "placed":placed}
+				remaining = left
+				if left == 0:
+					return best
+	return best

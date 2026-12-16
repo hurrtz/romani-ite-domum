@@ -42,3 +42,5 @@ Incoming demand counts both reserved and loaded trips. Available stock excludes 
 ## Shipbuilding
 
 **Decision · 2026-12-16.** Give the shipyard its own sequence of recipes in the catalog. Keep the current stage on the site and the launch tick on the town. Each stage claims its supplies through the normal delivery queue. A launch is a permanent town milestone. The ship's animation can then be reconstructed after a save. Use the existing chapter finish tick for the harbour race, so a victory never depends on which town attempts the crossing.
+
+`crossing.gd` suggests a legal plot on request. Search existing coastal claims first. Otherwise, find an open corridor from a distant beach to the road network. Cover the unclaimed corridor starting at the village edge, while leaving its cells free for roads. If the corridor requires several wayhouses, prefer an extension leaving the fewest unclaimed cells and repeat after construction. Use normal site validation for the actual placement. A dense village may have no single-step extension. The player can clear space or choose another route.
