@@ -1,12 +1,21 @@
 extends SceneTree
 
-const Sim = preload("charter.gd")
+const Sim = preload("voyage.gd")
 const G = preload("grid.gd")
 
 func _init() -> void:
-	for world_seed in [144, 9, 5027]:
+	for scenario in [[144,"village"],[9,"village"],[5027,"village"],[144,"shore"],[2109,"shore"],[144,"race"]]:
+		var world_seed: int = scenario[0]
 		var town := Sim.new()
-		town.start(world_seed)
+		town.begin(world_seed,scenario[1])
+		if town.s.mode == "shore":
+			assert(town.pave(G.at(-3,1),G.at(4,1)) == "")
+			assert(town.pave(G.at(1,-3),G.at(1,3)) == "")
+			assert(town.build(G.at(-3,0),"lodge") == "")
+			assert(town.build(G.at(0,-3),"quarry") == "")
+			assert(town.build(G.at(-1,2),"house") == "")
+			assert(town.build(G.at(2,-1),"farm") == "")
+			assert(town.build(G.at(4,0),"pier") == "")
 		var queue := {
 			G.at(-2, 2): "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
 			G.at(2, 2): "house", G.at(2, 0): "house", G.at(4, 2): "wharf",
@@ -29,9 +38,11 @@ func _init() -> void:
 				break
 		assert(town.s.ribbon, "Chapter %d, orders %d, made %s" % [town.s.chapter, town.s.orders, town.s.made])
 		assert(town.s.last_sailing > 0 and town.s.last_sailing <= town.s.tick)
-		assert(town.s.shells >= 80)
+		assert(town.s.shells >= (74 if town.s.mode=="shore" else 82))
+		if town.s.mode == "race":
+			assert(town.winner() == "You won")
 		assert(town.s.deliveries > 100)
-		print("Charter %d completed in %.1f s with %d deliveries" % [world_seed, town.s.tick * Sim.STEP, town.s.deliveries])
+		print("%s charter %d completed in %.1f s with %d deliveries" % [town.s.mode,world_seed, town.s.tick * Sim.STEP, town.s.deliveries])
 		var before: int = town.s.shells
 		assert(town.buy("cloth") == "")
 		assert(town.s.shells == before - 6)
