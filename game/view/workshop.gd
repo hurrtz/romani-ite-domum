@@ -46,14 +46,6 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var bonus: float = sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
 	var t: float = b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
-	if not b.ready:
-		if working:
-			var p := base+Vector2(22,16)
-			hand(on,10,p,Pen.Pose.STRIKE,t,true)
-			mallet(on,p,t,-1)
-			if fmod(t,1.0)>0.5:
-				cloud(on,p+Vector2(-13,-6),t,SUN,true)
-		return
 	var kind: String = b.kind
 	if not ROLE.has(kind):
 		return

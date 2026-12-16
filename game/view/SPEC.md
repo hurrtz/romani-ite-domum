@@ -1,6 +1,6 @@
 # Landscape — Spec
 
-Render the world from the settlement state. Sea, groves, fields, roads and houses share the same projection. Keep the land grid hidden during ordinary play. Show real residents and cargo at the correct leg of a trip. Each carrier remains on their own section. Match the shoulder grip and foot cycle to the load. A resting worker breathes, blinks and waits at their post. Buildings under construction display scaffolding, then their working silhouette when ready.
+Render the world from the settlement state. Sea, groves, fields, roads and houses share the same projection. Keep the land grid hidden during ordinary play. Show real residents and cargo at the correct leg of a trip. Each carrier remains on their own section. Match the shoulder grip and foot cycle to the load. A resting worker breathes, blinks and waits at their post. A planned building displays stakes and a sign for its future trade. Show deliveries on the plot. A thin line tracks supplies and a gold bar tracks construction. Once the materials are on site a builder climbs, works on the structure and descends while a second worker operates the hoist. Pause holds the crew and building at the current stage.
 
 **Decision · 2026-12-16.** Use a continuous, shaded shoreline and pixel-textured meadows to soften the placement grid. Carriers meet buildings at the near edge of a path so they stay clear of walls.
 

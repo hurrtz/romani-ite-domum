@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Construction = preload("construction.gd")
 const Husbandry = preload("husbandry.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
@@ -134,10 +135,15 @@ func _draw() -> void:
 	for cell in model.s.sites:
 		var p := G.pos(cell)
 		if visible_area.has_point(p):
-			objects.append([p.y, "house", p, cell])
 			var site: Dictionary = model.s.sites[cell]
-			if not site.ready or Workshop.ROLE.has(site.kind):
-				objects.append([p.y+20,"workshop",p,cell])
+			if not site.ready:
+				var work := Construction.plan(model,cell,fraction)
+				objects.append([p.y,"plan",p,cell,work])
+				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
+				continue
+			objects.append([p.y,"house",p,cell])
+			if Workshop.ROLE.has(site.kind):
+				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
 			if tours.has(cell) and site.kind in Activity.WORKERS and (model.producing(cell) or (site.ready and site.progress>0)):
@@ -191,7 +197,7 @@ func _draw() -> void:
 	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
 	for obj in objects:
-		if inspected and obj[1] in ["tree","prop","house","workshop"]:
+		if inspected and obj[1] in ["tree","prop","house","workshop","plan","crew"]:
 			var distance: Vector2 = obj[2]-target
 			var blocking := distance.y > 0 and distance.y < 103 and absf(distance.x) < 93
 			if carriers.has(subject):
@@ -204,6 +210,12 @@ func _draw() -> void:
 		match obj[1]:
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
 			"cut": Forestry.draw(self,obj[3])
+			"plan": Construction.site(self,obj[4],obj[2])
+			"crew":
+				Construction.crew(self,obj[2],obj[4])
+				var site: Dictionary = model.s.sites[obj[3]]
+				if not site.closing and (site.paused or not model.connected(obj[3])):
+					status_badge(obj[2]+Vector2(12,-44),site.paused)
 			"workshop": Workshop.operate(self,obj[3],obj[2])
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"farmer": Husbandry.draw_farmer(self,obj)
@@ -271,8 +283,12 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[3] == focus:
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
-			Pen.house(self,b.kind if b.ready else "site",obj[2],model.s.culture,1.0,pale)
-		"workshop":
+			Pen.house(self,b.kind,obj[2],model.s.culture,1.0,pale)
+		"plan":
+			if obj[3] == focus:
+				return false
+			Construction.layer(self,obj[4].row,0,obj[2],pale)
+		"workshop","crew":
 			return obj[3] != focus
 		"tree":
 			if obj[5] == tree:
@@ -331,7 +347,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
-	var kind: String = site.kind if site.ready else "site"
+	var kind: String = site.kind
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.house(self, kind, p, model.s.culture, 1.0, Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
@@ -356,26 +372,17 @@ func draw_house(cell: int, p: Vector2) -> void:
 				var pos: Vector2 = p + flue + Vector2(age*13 + sin(age*5.2)*2.8, -age*30)
 				var r := 2.0 + age * 3.7
 				draw_rect(Rect2(pos.round() - Vector2(r, r), Vector2(r*2, r*1.6)), Color(0.98, 0.93, 0.79, 0.55 * (1.0-age)))
-	if not site.ready and not site.closing:
-		var bar := p + Vector2(-19, 22)
-		var all := 0
-		var present := 0
-		for good in model.Book.COST[site.kind]:
-			all += model.Book.COST[site.kind][good]
-			present += model.amount(cell, good)
-		var supplied := float(present) / maxi(1, all)
-		var ratio: float = 0.72 * supplied + 0.28 * site.progress / model.work_seconds(site)
-		draw_rect(Rect2(bar, Vector2(38, 5)), Color("37272a"))
-		draw_rect(Rect2(bar + Vector2.ONE, Vector2(36*ratio, 3)), Color("f7c74d"))
 	if not active:
-		var badge := p + Vector2(0, -55)
-		draw_circle(badge, 8, Color("502a28"))
-		if site.paused:
-			for dx in [-3, 1]:
-				draw_rect(Rect2(badge + Vector2(dx, -4), Vector2(2, 8)), Color("ffd97c"))
-		else:
-			draw_rect(Rect2(badge + Vector2(-1, -5), Vector2(2, 6)), Color("ff9c6a"))
-			draw_circle(badge + Vector2(0, 4), 1.4, Color("ffba78"))
+		status_badge(p + Vector2(0,-55),site.paused)
+
+func status_badge(badge: Vector2, paused: bool) -> void:
+	draw_circle(badge, 8, Color("502a28"))
+	if paused:
+		for dx in [-3, 1]:
+			draw_rect(Rect2(badge + Vector2(dx, -4), Vector2(2, 8)), Color("ffd97c"))
+	else:
+		draw_rect(Rect2(badge + Vector2(-1, -5), Vector2(2, 6)), Color("ff9c6a"))
+		draw_circle(badge + Vector2(0, 4), 1.4, Color("ffba78"))
 
 func draw_wildlife() -> void:
 	if season in [0,1] and fmod(elapsed,150.0)<81.0 and not model.raining():
