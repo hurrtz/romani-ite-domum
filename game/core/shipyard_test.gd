@@ -12,11 +12,12 @@ func _init() -> void:
 		# Isolate placement across varied shorelines before the full playthroughs below.
 		survey.s.ribbon = true
 		var plan := Crossing.suggest(survey)
-		assert(plan.get("kind") == "post", "No wayhouse on seed %d" % seed_value)
+		assert(plan.get("kind") == "post", "No watch post on seed %d" % seed_value)
 		var count_posts := 0
 		while plan.get("kind") == "post" and count_posts < 6:
 			assert(survey.build(plan.cell,plan.kind) == "")
 			survey.s.sites[plan.cell].ready = true
+			survey.Garrison.recruit(survey.s,plan.cell)
 			survey.reindex()
 			plan = Crossing.suggest(survey)
 			count_posts += 1
@@ -42,7 +43,7 @@ func _init() -> void:
 		assert(Crossing.suggest(town).placed)
 		for i in 2000:
 			town.advance()
-			if town.count("post"):
+			if not town.Garrison.roster(town.s,first.cell).is_empty():
 				break
 		var last := Crossing.suggest(town)
 		assert(last.get("kind") == "yard" and not last.placed)

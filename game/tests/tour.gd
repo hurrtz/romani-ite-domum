@@ -106,7 +106,7 @@ func run() -> void:
 				game.act("crossing")
 			1020:
 				place_suggestion()
-				skip_until(func(): return sim.count("post") == 1,"wayhouse")
+				skip_until(func(): return sim.Garrison.roster(sim.s,sim.of_kind("post")).size() > 0,"watch post")
 				skip_until(func(): return sim.s.tick >= 3930,"stock for the outer coast")
 				game.act("crossing")
 				game.act("survey")

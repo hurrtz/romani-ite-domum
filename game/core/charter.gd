@@ -71,6 +71,17 @@ func status(cell: int) -> String:
 		return "Needs a road to the hall"
 	if b.ready and b.kind == "inn" and s.tick < s.feast_until:
 		return "Feast  ·  %d s remaining" % ceili((s.feast_until-s.tick)*STEP)
+	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
+		return "Build cottages to house more guards"
+	if b.ready and b.kind in Book.GARRISONS:
+		if b.beds == 0:
+			return "No staff requested"
+		var present := Garrison.roster(s,cell).size()
+		if present:
+			return "%d stationed  ·  Reach %.1f plots" % [present,Garrison.radius(b.kind,present)]
+		if not Garrison.roster(s,cell,true).is_empty():
+			return "Guards on the road"
+		return "Waiting for guards at the Hall"
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -85,7 +96,7 @@ func status(cell: int) -> String:
 		"wharf": return "Loading the ship"
 		"market": return "Packing the order"
 		"inn": return "Preparing the feast"
-		"post": return "Wayhouse staffed"
+		"barracks": return "Recruiting a guard"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if amount(cell, Book.RECIPES[b.kind].out) >= LOCAL_LIMIT:
@@ -112,18 +123,10 @@ func retire(cell: int) -> String:
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
 		return "Already being cleared"
-	if b.kind == "post" and b.ready:
-		var before := territory
-		territory = {}
-		claim(G.HOME, HALL_RADIUS)
-		for n in s.sites:
-			if n != cell and s.sites[n].kind == "post" and s.sites[n].ready and not s.sites[n].closing:
-				claim(n, POST_RADIUS)
-		for n in before:
-			if not territory.has(n) and (s.roads.has(n) or (s.sites.has(n) and cell != n)):
-				territory = before
-				return "This wayhouse still supports nearby plots"
-		territory = before
+	if b.kind in Book.GARRISONS and b.ready:
+		var reason := Garrison.set_staff(self,cell,0)
+		if reason != "":
+			return reason
 	if b.ready:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
@@ -131,8 +134,6 @@ func retire(cell: int) -> String:
 	Woodland.finish(s,b)
 	b.closing = true
 	b.paused = true
-	if b.kind == "post" and b.ready:
-		reindex()
 	finish_salvage()
 	return ""
 
@@ -142,7 +143,7 @@ func finish_salvage() -> void:
 		var b: Dictionary = s.sites[cell]
 		if not b.closing:
 			continue
-		var waiting := false
+		var waiting := Garrison.marching(s,cell)
 		for q in s.freight.values():
 			if q.to == cell or q.from == cell:
 				waiting = true

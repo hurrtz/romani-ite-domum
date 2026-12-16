@@ -17,11 +17,12 @@ const NAMES := {
 	"hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
-	"loom": "Weavery", "wharf": "Trading quay", "post": "Wayhouse", "light": "Lighthouse",
+	"loom": "Weavery", "wharf": "Trading quay", "post": "Watch post", "light": "Lighthouse",
 	"yard": "Shipyard", "well":"Well", "brew":"Brewery", "ranch":"Cattle farm",
 	"tanner":"Tannery", "stable":"Stables", "kiln":"Charcoal kiln", "mine":"Iron mine",
 	"foundry":"Foundry", "smith":"Toolsmith", "pan":"Gold wash", "mint":"Mint",
-	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market"
+	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market",
+	"barracks":"Barracks", "fort":"Fort", "citadel":"Citadel"
 }
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
@@ -29,7 +30,7 @@ const GROUPS := {
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
-	"Watch": ["post"]
+	"Watch": ["post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
@@ -44,7 +45,10 @@ const DESCRIPTIONS := {
 	"fold": "Raises island sheep for their wool.",
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
-	"post": "Extends your boundary by five plots.",
+	"post": "Two guards can claim a radius of 5.7 plots.",
+	"barracks":"Recruits guards with bread, ale and leather.",
+	"fort":"Four guards can claim a radius of 7.9 plots.",
+	"citadel":"Seven guards can claim a radius of 10.6 plots.",
 	"light": "Lights the way home for the island fleet.",
 	"yard": "Builds the Skylark on a distant stretch of coast.",
 	"well":"Draws water for people, workshops and livestock.",
@@ -78,8 +82,15 @@ const COST := {
 	"smith":{"board":3,"stone":3,"iron":1}, "pan":{"board":3,"stone":2},
 	"mint":{"board":3,"stone":5,"iron":2}, "apiary":{"log":2,"board":1},
 	"pantry":{"board":3,"stone":3}, "inn":{"board":5,"stone":3,"cloth":1},
-	"market":{"board":4,"stone":2,"cloth":2}
+	"market":{"board":4,"stone":2,"cloth":2}, "barracks":{"board":5,"stone":4,"tools":1},
+	"fort":{"board":6,"stone":6,"cloth":2}, "citadel":{"board":8,"stone":12,"iron":3,"tools":2}
 }
+const GARRISONS := {
+	"post":{"capacity":2,"reach":5.2},
+	"fort":{"capacity":4,"reach":6.4},
+	"citadel":{"capacity":7,"reach":7.6}
+}
+const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
 	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 13},

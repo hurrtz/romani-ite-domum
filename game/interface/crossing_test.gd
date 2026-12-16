@@ -75,7 +75,7 @@ func run() -> void:
 		assert(sim.s.sites[plot].kind == kind and game.suggested == -1)
 		for tick in 2200:
 			sim.advance()
-			if sim.count(kind):
+			if sim.count(kind) and (kind != "post" or sim.Garrison.roster(sim.s,plot).size() > 0):
 				break
 		assert(sim.count(kind) == 1)
 		await frame("completed-"+kind)

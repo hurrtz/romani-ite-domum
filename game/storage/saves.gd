@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Woodland = preload("../core/woodland.gd")
+const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const VERSION := 2
 const MAX_BYTES := 16777216
@@ -73,15 +74,17 @@ func valid(envelope: Dictionary) -> bool:
 	for road in state.roads:
 		if state.land.get(road) != "":
 			return false
-	return Transport.valid(state) and Woodland.valid(state)
+	return Transport.valid(state) and Woodland.valid(state) and Garrison.valid(state)
 
 func migrate(envelope: Dictionary) -> bool:
 	if envelope.get("version") == 1:
 		if not envelope.get("state") is Dictionary or not Transport.upgrade(envelope.state):
 			return false
+		Garrison.upgrade(envelope.state)
 		if envelope.state.get("mode") == "race":
 			if not envelope.state.get("opponent") is Dictionary or not Transport.upgrade(envelope.state.opponent):
 				return false
+			Garrison.upgrade(envelope.state.opponent)
 		envelope.version = VERSION
 	return valid(envelope)
 

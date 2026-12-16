@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
 const Woodland = preload("woodland.gd")
 const Sections = preload("sections.gd")
@@ -10,7 +11,7 @@ const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const PAVING_COST := 2
 const HALL_RADIUS := 6.35
-const POST_RADIUS := 5.2
+const POST_RADIUS := Book.GARRISONS.post.reach
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
 var s: Dictionary
@@ -30,6 +31,7 @@ func start(world_seed := 144, culture := 0) -> void:
 		"ribbon": false
 	}
 	notices.clear()
+	Garrison.start(s)
 	put(G.HOME, "hall", true)
 	put(G.at(-3, 0), "lodge", true)
 	put(G.at(0, -3), "quarry", true)
@@ -54,6 +56,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 	if kind == "yard":
 		s.sites[cell].stage = 0
+	if kind in Book.GARRISONS:
+		Garrison.prepare(s.sites[cell])
 
 func reindex() -> void:
 	if not s.has("paving"):
@@ -67,23 +71,30 @@ func reindex() -> void:
 			s.wear.erase(key)
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads)
-	territory = {}
+	territory = coverage()
 	open_land = {}
 	paths.clear()
 	revision += 1
-	claim(G.HOME, HALL_RADIUS)
-	for cell in s.sites:
-		var b: Dictionary = s.sites[cell]
-		if b.kind == "post" and b.ready and not b.closing and connected(cell):
-			claim(cell, POST_RADIUS)
 	for cell in territory:
 		if s.land[cell] == "" and not s.sites.has(cell):
 			open_land[cell] = true
 
-func claim(cell: int, radius: float) -> void:
-	for n in G.near(cell, radius):
-		if s.land.has(n):
-			territory[n] = true
+func coverage(change_cell := -1, staff := 0) -> Dictionary:
+	var land := {}
+	for cell in G.near(G.HOME,HALL_RADIUS):
+		if s.land.has(cell):
+			land[cell] = true
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if not b.has("beds") or not b.ready or b.closing or not connected(cell):
+			continue
+		var number := staff if cell == change_cell else Garrison.roster(s,cell).size()
+		if number == 0:
+			continue
+		for n in G.near(cell,Garrison.radius(b.kind,number)):
+			if s.land.has(n):
+				land[n] = true
+	return land
 
 func connected(cell: int) -> bool:
 	if linked.has(cell):
@@ -148,7 +159,7 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):
-		return "Build a wayhouse to reach this plot"
+		return "Staff a watch post to reach this plot"
 	if s.sites.has(cell) or s.roads.has(cell):
 		return "This plot is in use"
 	if s.land[cell] != "":
@@ -232,6 +243,8 @@ func toggle_flag(cell: int) -> String:
 func remove_road(cell: int) -> String:
 	if not s.roads.has(cell):
 		return "Choose a road"
+	if Garrison.marching(s,cell):
+		return "A guard is using this route"
 	for q in s.freight.values():
 		if cell in q.path.slice(q.cursor):
 			return "A carrier is using this route"

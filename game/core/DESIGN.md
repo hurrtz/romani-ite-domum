@@ -62,3 +62,9 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 ## Industry
 
 **Decision · 2026-12-16.** Use one recipe per good. The same dispatch process supplies every ingredient and retains a buffer for two batches. Wharf, market and inn consume complete orders directly. Market contracts use their own counter so they never unlock the lighthouse. The inn sets one village deadline for faster production. A spent mule joins the road teams permanently. An idle animal in the Hall is still stock until harnessed. [Workshop town](../tests/workshop_town_test.gd) verifies the chains, feasts and all four contracts through ordinary construction.
+
+## Garrison staffing
+
+**Decision · 2026-12-16.** Assign a guard a destination at dispatch. A nonempty path reserves a bed while the guard walks there. Derive territory from completed journeys at connected garrisons. Rebuild on arrival and recall. Before a recall, calculate the remaining coverage with the proposed staff and check occupied cells. Keep the existing assignment when the change would strand a building or road. These rules also apply to cancellation.
+
+The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Do not count people as cargo or allow them to be bought with shells.

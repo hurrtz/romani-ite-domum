@@ -11,7 +11,7 @@
 
 ## Planning
 
-- A village begins with a Hall, woodcutters, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. Each finished connected wayhouse claims a 5.2 plot radius.
+- A village begins with a Hall, woodcutters, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
 - A build order can wait for supplies. Automatic connections are optional. A disconnected site waits for a road. A road removal must preserve access to connected buildings and active routes.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. Woodcutters need no materials. A new timber supply can always restart stalled construction.
@@ -38,21 +38,20 @@
 
 The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone awards four shells. The settlement remains playable after victory.
 
-The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. A wayhouse supporting occupied land must stay until another replaces its coverage. A wayhouse being dismantled stops granting plots as soon as removal is confirmed.
+The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. Do not withdraw guards that support occupied plots. A garrison being dismantled stops granting land immediately.
 
 ## Starting choices
 
 - **Guided village** begins with six buildings, stock, staffed roads and room for ten shipments.
 - **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
-
 - Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 
 ## The Long Crossing
 
-After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A wayhouse must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
+After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A staffed watch post or larger garrison must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
 
 **Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.
 
@@ -72,3 +71,17 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
 | Market | Four recurring orders for country goods and metalwork. Deliver and pack a complete order to earn shells. These trades are independent of ships and the charter. |
+
+## The watch
+
+| Building | Guards | Reach on first arrival | Fully staffed |
+| --- | ---: | ---: | ---: |
+| Watch post | 2 | 5.2 | 5.7 |
+| Fort | 4 | 6.4 | 7.9 |
+| Citadel | 7 | 7.6 | 10.6 |
+
+- Start with four guards at the Hall. Each cottage adds room for two more. Barracks take bread, ale and leather and 22 seconds to recruit one guard. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
+- Reach is a radius in plots. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
+- Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
+
+**Decision · 2026-12-16.** Give the settlement enough people for an early expedition and a second frontier. Larger forces draw on the domestic economy. A shortage delays recruitment without evicting current guards.

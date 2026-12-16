@@ -17,3 +17,5 @@ Shipyard records require a stage in the catalog range. A launch requires a compl
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.
 
 Race saves include a second village dictionary. Verify that it belongs to the guild and uses the same tick before loading either side. Older snapshots without a mode resume in the guided village.
+
+Version 1 towns acquire the default community and four guards. Give every finished, open wayhouse one sentry, adding people when the old settlement had more than four. Preserve every existing claim. In version 2 retain staffing targets, training, points and individual paths. Reject unreachable path edges and inconsistent experience totals. The [watch tests](../core/garrison_test.gd) exercise loading during a march and again during paid practice.

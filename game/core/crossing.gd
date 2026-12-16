@@ -38,7 +38,7 @@ static func suggest(town) -> Dictionary:
 			if not town.territory.has(post) or post in path:
 				continue
 			# Cover a continuous stretch from town toward the sea. A winding
-			# route may need several wayhouses before the shore is reachable.
+			# route may need several watch posts before the shore is reachable.
 			var left := outside.size()
 			while left > 0 and G.offset(outside[left-1]).distance_to(G.offset(post)) <= town.POST_RADIUS:
 				left -= 1

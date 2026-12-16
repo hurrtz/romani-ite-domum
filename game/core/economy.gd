@@ -58,6 +58,12 @@ func contract() -> Dictionary:
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
+	if b.kind == "barracks":
+		return Book.RECRUIT if s.guards.size() < Garrison.capacity(self) else {}
+	if b.kind in Book.GARRISONS and b.train:
+		for g in s.guards:
+			if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
+				return {"coin":1}
 	if b.kind == "wharf":
 		return order().cargo
 	if b.kind == "market":
@@ -209,6 +215,8 @@ func work_seconds(site: Dictionary) -> float:
 		return 18.0 if site.kind == "light" else 4.0
 	if site.has("harvest"):
 		return Woodland.times(site.harvest).back()
+	if site.kind == "barracks":
+		return Garrison.RECRUIT_SECONDS
 	if site.kind == "market":
 		return 8.0
 	if site.kind == "inn":
@@ -248,8 +256,20 @@ func work(cell: int) -> void:
 			notify(Book.NAMES[b.kind] + " completed")
 			if b.kind == "farm":
 				revision += 1
-			if b.kind == "post":
-				reindex()
+		return
+	if b.kind in Book.GARRISONS:
+		Garrison.train(self,cell,b)
+		return
+	if b.kind == "barracks":
+		if s.guards.size() >= Garrison.capacity(self) or not missing(cell).is_empty():
+			return
+		b.progress += STEP
+		if b.progress + 0.0001 >= work_seconds(b):
+			consume(b,Book.RECRUIT)
+			b.progress = 0.0
+			b.output += 1
+			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
+			notify("%s joined the watch" % Communities.citizen(s.culture,s.guards.size()-1))
 		return
 	if b.kind == "house":
 		if b.served <= s.tick:
@@ -335,6 +355,7 @@ func advance() -> void:
 	walk()
 	for cell in s.sites:
 		work(cell)
+	Garrison.advance(self)
 	if s.tick % 5 == 0:
 		dispatch()
 	if s.tick % HZ == 0:

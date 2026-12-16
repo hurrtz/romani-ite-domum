@@ -244,7 +244,7 @@ func crossing() -> void:
 		write("Ship launched after " + elapsed(sim.s.launch_tick),x+207,y+193,17,IVORY)
 	else:
 		write("A ship of your own",x+207,y+122,23,GOLD,display)
-		lines("Extend your territory with a wayhouse. On a coast beyond the hall’s original reach, build a shipyard and supply it to launch the Skylark.",x+207,y+153,509,17,IVORY,24)
+		lines("Extend your territory with a staffed watch post. On a coast beyond the hall’s original reach, build a shipyard and supply it to launch the Skylark.",x+207,y+153,509,17,IVORY,24)
 	for i in Book.STAGES.size():
 		var step: Dictionary = Book.STAGES[i]
 		var top := y+252+i*69
@@ -255,7 +255,7 @@ func crossing() -> void:
 		write(Book.label(step.needs),x+89,top+50,15,FAINT)
 		var caption := "Complete" if i < stage else ("At the yard" if active else "%d s of work" % step.seconds)
 		centered(caption,Rect2(x+592,top,143,63),16,MINT if i<stage else IVORY)
-	var action := "Choose a wayhouse site"
+	var action := "Choose a staffed watch post site"
 	var hint := "No clear route yet. Extend your roads or claim more of the coast."
 	if launched:
 		action = "Visit the shipyard" if yard >= 0 else "Keep building"
@@ -277,7 +277,7 @@ func guide() -> void:
 		["saw","Start with a sawmill","Click First planks, then a green dot on the meadow. Carriers deliver logs and stone. The sawmill supplies planks for new buildings."],
 		["house","Shape the roads","Auto road connects sites. Press R and click two plots to lay paths. Right-click to finish. Select a busy road to pave it with stone."],
 		["mill","Follow the goods","Select a good in the top bar to see where it comes from and who needs it. Click a carrier to follow it. Prioritize deliveries at a site."],
-		["post","Grow and trade","Cottages increase capacity. A wayhouse extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
+		["post","Grow and trade","Cottages increase capacity. A staffed watch post extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
 	]
 	for i in entries.size():
 		var item: Array = entries[i]

@@ -1,0 +1,195 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const Book = preload("catalog.gd")
+const RANKS := ["Recruit","Guard","Corporal","Sergeant","Captain"]
+const RANK_STEP := 4
+const MAX_XP := 4*RANK_STEP
+const TRAIN_SECONDS := 45.0
+const RECRUIT_SECONDS := 22.0
+
+static func prepare(b: Dictionary) -> void:
+	b.beds = Book.GARRISONS[b.kind].capacity
+	b.train = false
+	b.drill = 0.0
+
+static func recruit(s: Dictionary, station := G.HOME, road := []) -> void:
+	s.guards.append({
+		"id":s.guards.size(), "station":station, "path":road, "position":0.0,
+		"xp":0, "wins":0, "trained":0
+	})
+
+static func start(s: Dictionary) -> void:
+	s.guards = []
+	for i in 4:
+		recruit(s)
+
+static func upgrade(s: Dictionary) -> void:
+	start(s)
+	var sent := 0
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if b.kind == "post":
+			prepare(b)
+			if b.ready and not b.closing:
+				if sent == s.guards.size():
+					recruit(s)
+				s.guards[sent].station = cell
+				sent += 1
+
+static func rank(g: Dictionary) -> int:
+	return floori(float(g.xp)/RANK_STEP)
+
+static func radius(kind: String, people: int) -> float:
+	if people < 1:
+		return 0.0
+	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
+
+static func capacity(town) -> int:
+	return 4 + 2 * town.count("house")
+
+static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
+	var people := []
+	for g in s.guards:
+		if g.station == cell and (include_travellers or g.path.is_empty()):
+			people.append(g)
+	return people
+
+static func marching(s: Dictionary, cell: int) -> bool:
+	for g in s.guards:
+		if cell in g.path:
+			return true
+	return false
+
+static func set_staff(town, cell: int, target: int) -> String:
+	var s: Dictionary = town.s
+	var b: Dictionary = s.sites.get(cell,{})
+	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
+		return "Choose a finished garrison"
+	if target < 0 or target > Book.GARRISONS[b.kind].capacity:
+		return "Choose a number of available beds"
+	var assigned := roster(s,cell,true)
+	if target < assigned.size():
+		if marching(s,cell):
+			return "Wait for the guards to arrive"
+		var left: Dictionary = town.coverage(cell,target)
+		for n in town.territory:
+			if not left.has(n) and (s.roads.has(n) or (n != cell and s.sites.has(n))):
+				return "This garrison still supports nearby plots"
+		var road: Array = town.route(cell,G.HOME)
+		if road.is_empty():
+			return "Reconnect this garrison to the Hall"
+		# Keep veterans at their post. Extra guards become available on reaching home.
+		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)
+		for g in assigned.slice(target):
+			g.station = G.HOME
+			g.path = road
+			g.position = 0.0
+		town.reindex()
+	b.beds = target
+	return ""
+
+static func pupil(s: Dictionary, cell: int) -> Dictionary:
+	var lowest := {}
+	for g in s.guards:
+		if g.station == cell and g.path.is_empty() and g.xp < lowest.get("xp",MAX_XP):
+			lowest = g
+	return lowest
+
+static func train(town, cell: int, b: Dictionary) -> void:
+	if not b.train or b.stock.get("coin",0) < 1:
+		return
+	var trainee := pupil(town.s,cell)
+	if trainee.is_empty():
+		return
+	b.drill += town.STEP
+	if b.drill + 0.0001 >= TRAIN_SECONDS:
+		b.drill = 0.0
+		b.stock.coin -= 1
+		trainee.trained += 1
+		trainee.xp += 1
+		if trainee.xp % RANK_STEP == 0:
+			town.notify("%s earned a promotion" % town.Communities.citizen(town.s.culture,trainee.id))
+
+static func assign(town) -> void:
+	var s: Dictionary = town.s
+	var idle := roster(s,G.HOME)
+	if idle.is_empty():
+		return
+	var best := -1
+	var fewest := 100
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell):
+			continue
+		var number := roster(s,cell,true).size()
+		if number < b.beds and number < fewest:
+			fewest = number
+			best = cell
+	if best >= 0:
+		var g: Dictionary = idle.front()
+		g.station = best
+		g.path = town.route(G.HOME,best)
+		assert(g.path.size() >= 3)
+
+static func advance(town) -> void:
+	var s: Dictionary = town.s
+	var changed := false
+	for g in s.guards:
+		if g.path.is_empty():
+			continue
+		var i := floori(g.position)
+		g.position += 1.0 / G.time_cost(g.path[i],g.path[i+1],s.paving)
+		if g.position + 0.0001 >= g.path.size()-1:
+			g.path = []
+			g.position = 0.0
+			if g.station != G.HOME:
+				changed = true
+				if roster(s,g.station).size() == 1:
+					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended")
+	if changed:
+		town.reindex()
+	if s.tick % 8 == 0:
+		assign(town)
+
+static func valid(s: Dictionary) -> bool:
+	if not s.get("guards") is Array or s.guards.size() < 4:
+		return false
+	var counts := {}
+	for id in s.guards.size():
+		var g = s.guards[id]
+		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
+			return false
+		for field in ["xp","wins","trained"]:
+			if not g.get(field) is int or g[field] < 0:
+				return false
+		if g.xp != mini(MAX_XP,g.trained+g.wins*RANK_STEP):
+			return false
+		if g.station != G.HOME:
+			var b: Dictionary = s.sites[g.station]
+			if not Book.GARRISONS.has(b.kind) or b.closing or not b.ready:
+				return false
+			counts[g.station] = counts.get(g.station,0) + 1
+		if not g.get("path") is Array or not g.get("position") is float or not is_finite(g.position):
+			return false
+		if g.path.is_empty():
+			if g.position != 0.0:
+				return false
+			continue
+		if g.path.size() < 3 or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
+			return false
+		if not s.sites.has(g.path[0]) or G.HOME not in [g.path[0],g.station]:
+			return false
+		for i in range(1,g.path.size()):
+			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.STEPS:
+				return false
+			if i < g.path.size()-1 and not s.roads.has(g.path[i]):
+				return false
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if Book.GARRISONS.has(b.kind):
+			if not b.get("beds") is int or b.beds < counts.get(cell,0) or b.beds > Book.GARRISONS[b.kind].capacity:
+				return false
+			if not b.get("train") is bool or not b.get("drill") is float or not is_finite(b.drill) or b.drill < 0.0 or b.drill >= TRAIN_SECONDS:
+				return false
+	return true
