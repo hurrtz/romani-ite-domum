@@ -9,3 +9,5 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 ## Watching a shift
 
 Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
+
+Paved roads have a staggered stone surface. Show the extent of the upgrade even with the traffic overlay off.

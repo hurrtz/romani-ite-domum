@@ -296,7 +296,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","remove","buy","hold","priority","retire","demolish","track"]:
+	if watching and parts[0] in ["choose","palette","road","extend","pave","remove","buy","hold","priority","retire","demolish","track"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -324,6 +324,17 @@ func act(command: String) -> void:
 			reset_tools()
 			selected = int(arg)
 			center = G.pos(selected)
+		"extend":
+			var start := selected
+			act("road")
+			road_start = start
+		"pave":
+			var reason := sim.upgrade_road(selected)
+			if reason == "":
+				sound.cue("place")
+				tell("Road paved")
+			else:
+				tell(reason)
 		"traffic": traffic = not traffic
 		"fold": fold_goal = not fold_goal
 		"road","remove":
@@ -398,7 +409,7 @@ func act(command: String) -> void:
 func world_click(cell: int, repeat: bool) -> void:
 	if watching:
 		reset_tools()
-		selected = cell if shown().s.sites.has(cell) else -1
+		selected = cell if shown().s.sites.has(cell) or shown().s.roads.has(cell) else -1
 		return
 	var reason := ""
 	match tool:
@@ -430,9 +441,9 @@ func world_click(cell: int, repeat: bool) -> void:
 				reason = sim.remove_road(cell)
 		_:
 			reset_tools()
-			if sim.s.sites.has(cell):
+			if sim.s.sites.has(cell) or sim.s.roads.has(cell):
 				selected = cell
-			elif sim.open_land.has(cell) and not sim.s.roads.has(cell):
+			elif sim.open_land.has(cell):
 				palette = true
 	if not reason.is_empty():
 		tell(reason)

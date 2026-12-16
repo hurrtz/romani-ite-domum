@@ -12,3 +12,5 @@
 
 **Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
 `activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return.
+
+**Decision · 2026-12-16.** Draw stonework after the dirt road and only up to the midpoint of each adjacent segment. This matches the time saved on each half-crossing. The overlay shares the road revision cache.

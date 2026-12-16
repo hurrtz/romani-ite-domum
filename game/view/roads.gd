@@ -42,3 +42,27 @@ func _draw() -> void:
 			if absf(off) < 6 and rng.randf() > 0.96:
 				color = Color("94633b7a")
 			draw_rect(Rect2((point + Vector2(0, off)).round(), Vector2(rng.randi_range(1, 4), 1)), color)
+	for cell in model.s.paving:
+		var here := G.pos(cell)
+		draw_circle(here,8,Color("636355"))
+		for step in G.STEPS:
+			var other: int = cell + step
+			if roads.has(other) or model.s.sites.has(other):
+				stone_lane(here,here.lerp(G.pos(other),0.5),rng)
+		paver(here,Color("d4c6a9"))
+
+func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
+	draw_line(a,b,Color("625c4e"),14)
+	draw_line(a,b,Color("8f8878"),11)
+	var step := (b-a)/6
+	var row := Vector2(-step.x,step.y) * 0.87
+	for i in 6:
+		for j in range(-1,2):
+			var site := a + (i + (0.25 if j == 0 else 0.75)) * step + j * row
+			var shade := Color("a99e8b").lerp(Color("e5d7b6"),rng.randf())
+			paver(site.round(), shade)
+
+func paver(p: Vector2, tone: Color) -> void:
+	draw_rect(Rect2(p.x-4,p.y-1,8,2),tone)
+	draw_rect(Rect2(p.x-2,p.y-2,4,1),tone.lightened(0.25))
+	draw_rect(Rect2(p.x-2,p.y+1,4,1),tone.darkened(0.25))

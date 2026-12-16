@@ -31,6 +31,8 @@ func _draw() -> void:
 		carrier_panel(sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		inspector(game.selected)
+	elif sim.s.roads.has(game.selected):
+		road_panel(game.selected)
 	if game.modal != "":
 		draw_rect(Rect2(Vector2.ZERO, size), Color("071518a9"))
 		hits.clear()
@@ -212,8 +214,9 @@ func world_tip() -> void:
 		tooltip(Book.NAMES[sim.s.sites[cell].kind] + "  ·  " + sim.status(cell), pointer)
 	elif game.tool == "road" and not sim.road_point(cell):
 		tooltip("Roads need a clear plot in your territory", pointer, ORANGE)
-	elif sim.s.roads.has(cell) and game.traffic:
-		tooltip("Traffic  ·  %d recent crossings" % roundi(sim.s.traffic.get(cell,0)), pointer)
+	elif sim.s.roads.has(cell) and game.tool.is_empty():
+		var surface := "Stone road" if sim.s.paving.has(cell) else "Dirt road"
+		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
 		tooltip("Managed woodland" if sim.s.land[cell] == "tree" else "Granite outcrop", pointer)
 func build_panel() -> void:
@@ -310,6 +313,34 @@ func inspector(cell: int) -> void:
 		button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
 		button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
 		button(Rect2(x+22,y+372,294,33),"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
+
+func road_use(cell: int) -> String:
+	var pressure: float = sim.s.traffic.get(cell,0.0)
+	return "Busy" if pressure > 12.0 else ("Steady" if pressure > 4.0 else "Light")
+
+func road_panel(cell: int) -> void:
+	var x := size.x - 356
+	var y := 226.0 if game.sim.rival else 100.0
+	var stone: bool = sim.s.paving.has(cell)
+	var crossing := 0
+	for person in sim.s.carriers:
+		if person.path.find(cell,person.cursor) >= 0:
+			crossing += 1
+	window(Rect2(x,y,338,304),"Stone road" if stone else "Dirt road")
+	write(road_use(cell) + " traffic",x+22,y+96,17,IVORY,heavy)
+	write("%d active trips" % crossing if crossing != 1 else "1 active trip",x+195,y+96,16,FAINT)
+	var pressure := clampf(sim.s.traffic.get(cell,0.0)/18.0,0.0,1.0)
+	progress_bar(Rect2(x+22,y+110,294,6),pressure,MINT.lerp(ORANGE,pressure))
+	lines("Stone shortens travel time by 20% on each side and reduces queues.",x+22,y+145,294,16,FAINT)
+	if game.watching:
+		button(Rect2(x+22,y+202,294,46),"Return to my island","visit",true)
+		return
+	if stone:
+		button(Rect2(x+22,y+190,294,41),"Paved  ·  Show routes" if not game.traffic else "Paved  ·  Hide routes","traffic",game.traffic,"","chart")
+	else:
+		button(Rect2(x+22,y+190,294,41),"Pave road  ·  %d shells" % sim.PAVING_COST,"pave",true,"Upgrade this plot","stone")
+	button(Rect2(x+22,y+241,294,41),"Extend road","extend",false,"Start a path here","road")
+
 func person_name(id: int) -> String:
 	var first := ["Alva","Nils","Pip","Mara","Finn","Edda","Rowan","Elsa","Tove","Jonas","Mika","Nora","Jasper","Tilda","Elin","Arne"]
 	var family := ["Holm","Reed","Kerr","Lind","Dahl","Brook","West","Mere","Berg","Fenn","Shaw","Pike","Field","Rook","Beck","Aster"]
