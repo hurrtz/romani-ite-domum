@@ -9,7 +9,8 @@ const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const NATURE = preload("../art/nature.png")
 const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard"]
-const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book"]
+const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
+	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty"]
 const FRAME := Vector2(128, 160)
 const ICON := Vector2(32, 32)
 const BASE := Vector2(64, 128)
