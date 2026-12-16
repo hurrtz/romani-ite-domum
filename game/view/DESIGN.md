@@ -16,6 +16,8 @@
 
 ## Work and sailing
 
+**Decision · 2026-12-16.** [Workshop](workshop.gd) reads each recipe clock to position a machine, its materials and its operator. Freeze the illustrated phase on pause. The yard can still contain equipment when idle. In close-up, fade trees and buildings that obscure the workplace. Include a selected lodge's current tree in this test. Never alter placement, harvest access or game speed for a close-up. The [workshop gallery](../tests/workshop_gallery.gd) samples real production phases in a dense town.
+
 `activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Timber uses the saved trail and timing in [Woodland](../core/woodland.gd). [Forestry](forestry.gd) follows the tree anchor used for the real grove, projects each job phase and uses the lodge gate for the carrier handoff. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return. The separate shipyard launch tick drives a one-way 22-second departure. Both reconstruct their position from elapsed simulation time.
 
 **Decision · 2026-12-16.** Sample 32 directions from each quay or shipyard, checking the continuous depth beneath the middle and both ends of a hull. Cache the berth and travel vector when scenery changes. Cull by vessel position so the camera can watch a ship beyond sight of the yard.

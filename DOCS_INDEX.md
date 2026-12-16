@@ -24,4 +24,4 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Can the starting village support the new businesses? | [Production, feasts and orders](game/tests/workshop_town_test.gd), [layout](game/tests/workshop_town.gd) and [input paths](game/interface/interaction_test.gd) |
 | How does the ship launch? | [Site survey and delivery stages](game/core/shipyard_test.gd), [voyage UI](game/interface/crossing_test.gd) and [coastline checks](game/view/activity_test.gd) |
 | Can an interrupted island resume? | [Backup and equality checks](game/storage/saves_test.gd), [session lifecycle](game/storage/session_test.gd) and [large town](game/tests/growth_test.gd) |
-| How are builds and performance checked? | [Mac packaging](scripts/package), [simulation timing](game/tests/timing.gd), [rendering](scripts/profile) and [gameplay tour](scripts/tour) |
+| How are builds and performance checked? | [Mac packaging](scripts/package), [simulation timing](game/tests/timing.gd), [rendering](scripts/profile) and [gameplay tour](scripts/tour) and [workshop gallery](scripts/gallery) |
