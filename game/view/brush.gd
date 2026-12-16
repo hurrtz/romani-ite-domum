@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Measurements = preload("../art/sockets.gd")
+const MILL_HUB := Vector2(-6,-55)
 const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = [preload("../art/houses.png"),preload("../art/houses_saffron.png"),
@@ -34,6 +36,22 @@ static func key(culture: int, kind: String) -> int:
 
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
 	sprite(on, HOUSES[culture], TYPES.find(kind), pos, scale, tint)
+
+static func silhouette(kind: String, culture: int) -> Rect2:
+	var visible: Rect2 = Measurements.BOUNDS[key(culture,kind)]
+	if kind == "mill":
+		var sails: Rect2 = Measurements.BOUNDS[key(culture,"sails")]
+		sails.position += MILL_HUB
+		visible = visible.merge(sails)
+	return visible
+
+static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, limit := 1.0) -> void:
+	var visible := silhouette(kind,culture)
+	var factor := minf(limit,minf(box.size.x/visible.size.x,box.size.y/visible.size.y))
+	var point := box.get_center()-visible.get_center()*factor
+	house(on,kind,point,culture,factor)
+	if kind=="mill":
+		house(on,"sails",point+MILL_HUB*factor,culture,factor)
 
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
 	var id := ITEMS.find(kind)

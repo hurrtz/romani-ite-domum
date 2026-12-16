@@ -136,12 +136,9 @@ static func draw(on) -> void:
 
 static func spread(on, p: Vector2, culture: int, entry: Array) -> void:
 	on.plate(Rect2(p,Vector2(830,153)),on.OCEAN)
-	var base := p+Vector2(87,111)
 	var kind: String = entry[0]
 	on.plate(Rect2(p+Vector2(7,7),Vector2(163,139)),on.DEEP)
-	Pen.house(on,kind,base,culture,.9)
-	if kind=="mill":
-		Pen.house(on,"sails",base+Vector2(-6,-49),culture,.86)
+	Pen.miniature(on,kind,culture,Rect2(p+Vector2(10,11),Vector2(151,131)),1.28)
 	var seal := p+Vector2(143,118)
 	on.draw_circle(seal,21,on.INK)
 	on.draw_arc(seal,21,0,TAU,32,on.BRASS,1.5,true)
@@ -153,7 +150,7 @@ static func peoples(on, p: Vector2, home: int) -> void:
 	for i in Peoples.NAMES.size():
 		var a := p+Vector2(0,i*123)
 		on.plate(Rect2(a,Vector2(830,112)),on.JADE if i==home else on.OCEAN)
-		Pen.house(on,"hall",a+Vector2(71,83),i,.73)
+		Pen.miniature(on,"hall",i,Rect2(a+Vector2(7,4),Vector2(116,104)))
 		Pen.person(on,i,6,0,Pen.Pose.GREET,3,a+Vector2(119,96),1.75)
 		on.write(Peoples.NAMES[i],a.x+158,a.y+36,21,on.GOLD,on.display)
 		on.write(Peoples.HERITAGE[i],a.x+352,a.y+35,16,on.FAINT,on.heavy)

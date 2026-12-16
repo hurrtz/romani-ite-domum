@@ -150,9 +150,7 @@ func distribute(on, source: Rect2, center: Vector2) -> void:
 		var hot: bool = on.register(panel,command,label if command!="block" else "")
 		on.plate(panel,on.BRASS if hot else on.LINE)
 		on.plate(panel.grow(-1),on.JADE if hot else on.OCEAN)
-		Pen.house(on,kind,p+Vector2(47,57),on.sim.s.culture,.61)
-		if kind=="mill":
-			Pen.house(on,"sails",p+Vector2(43,23),on.sim.s.culture,.6)
+		Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(86,72)))
 		on.write(Book.NAMES[kind],p.x+95,p.y+32,17,on.IVORY,on.heavy)
 		on.write(detail,p.x+95,p.y+56,15,on.MINT)
 		if product:
@@ -181,9 +179,7 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	on.plate(area,on.GOLD if picked else on.LINE)
 	on.plate(area.grow(-1),on.JADE if hot or picked else on.OCEAN)
 	var units: int = recipe.units
-	Pen.house(on,kind,p+Vector2(31,43),on.sim.s.culture,.46)
-	if kind=="mill":
-		Pen.house(on,"sails",p+Vector2(28,18),on.sim.s.culture,.42)
+	Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(54,50)))
 	Pen.icon(on,good,p+Vector2(45,45),21)
 	on.write(Book.quantity(good,units).capitalize(),p.x+63,p.y+26,15,on.IVORY,on.heavy)
 	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)

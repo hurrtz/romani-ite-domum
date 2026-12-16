@@ -351,7 +351,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.house(self, kind, p, model.s.culture, 1.0, Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
-		var hub := p + Vector2(-6, -55)
+		var hub := p + Pen.MILL_HUB
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO,model.s.culture)

@@ -188,9 +188,7 @@ func stock() -> void:
 	var recipe: Dictionary = Book.RECIPES[producer]
 	var make: String = Book.NAMES[producer]
 	plate(Rect2(x+23,y+216,724,137),OCEAN)
-	Pen.house(self,producer,Vector2(x+90,y+311),sim.s.culture,0.94)
-	if producer == "mill":
-		Pen.house(self,"sails",Vector2(x+84,y+259),sim.s.culture,0.82)
+	Pen.miniature(self,producer,sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
 	write(make,x+157,y+250,20,IVORY,display)
 	var rate := Book.quantity(good,recipe.units) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
 	if producer == "lodge":
@@ -228,7 +226,7 @@ func stock() -> void:
 		var row := Rect2(x+23,top,724,52)
 		var hot := register(row,"inspect/"+str(item.cell),"Inspect this site")
 		plate(row,JADE if hot else OCEAN)
-		Pen.house(self,site.kind,Vector2(x+55,top+38),sim.s.culture,0.34)
+		Pen.miniature(self,site.kind,sim.s.culture,Rect2(x+29,top+4,52,47))
 		write(Book.NAMES[site.kind],x+87,top+33,17,IVORY,heavy)
 		write("%d short" % item.missing,x+286,top+33,16,ORANGE,heavy)
 		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
@@ -250,7 +248,7 @@ func charter() -> void:
 		var active: bool = i == sim.s.chapter
 		plate(row, JADE if active else OCEAN)
 		var anchor := row.position
-		Pen.house(self, step.target, anchor+Vector2(38,48), sim.s.culture,0.39)
+		Pen.miniature(self,step.target,sim.s.culture,Rect2(anchor+Vector2(6,5),Vector2(63,53)))
 		write(step.title,anchor.x+83,anchor.y+26,18,MINT if done else GOLD,heavy)
 		write(step.hint,anchor.x+83,anchor.y+48,15,IVORY)
 		centered("Done" if done else "%d / %d" % [sim.progress(i),step.goal],Rect2(anchor+Vector2(668,0), Vector2(105,64)),16,MINT if done else IVORY)
@@ -352,7 +350,7 @@ func new_island() -> void:
 		plate(rect,GOLD if focus else LINE)
 		plate(rect.grow(-2),JADE if hot or focus else OCEAN)
 		plate(Rect2(at+Vector2(6,6),Vector2(222,76)),DEEP)
-		Pen.house(self,"hall",at+Vector2(58,67),i,0.5)
+		Pen.miniature(self,"hall",i,Rect2(at+Vector2(12,5),Vector2(91,77)))
 		Pen.mover(self,Pen.FLAGS,i,1,at+Vector2(178,76),1.55)
 		Pen.person(self,i,0,0,Pen.Pose.IDLE,0,at+Vector2(108,74),1.65)
 		Pen.person(self,i,1,1,Pen.Pose.IDLE,0,at+Vector2(143,74),1.65)

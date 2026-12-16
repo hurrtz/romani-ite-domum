@@ -76,10 +76,7 @@ static func draw(on, cell: int) -> void:
 	var y := 226.0 if on.game.sim.rival else 100.0
 	var box := Rect2(x,y,370,566)
 	on.window(box,Book.NAMES[b.kind])
-	var icon := Vector2(x+72,y+(130 if b.kind in Book.COASTAL else 144))
-	Pen.house(on,b.kind,icon,sim.s.culture,.72)
-	if b.kind == "mill":
-		Pen.house(on,"sails",icon+Vector2(-5,-39),sim.s.culture,.7)
+	Pen.miniature(on,b.kind,sim.s.culture,Rect2(x+16,y+67,109,95),.89)
 	on.lines(Book.DESCRIPTIONS[b.kind],x+131,y+91,218,15,on.FAINT,19)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
