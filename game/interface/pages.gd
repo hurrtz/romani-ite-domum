@@ -11,7 +11,8 @@ func modal_panel() -> void:
 		"help": guide()
 		"menu": menu()
 		"saves": slots()
-		"new","restore","overwrite","recovery","exit_error": save_question()
+		"new": new_island()
+		"restore","overwrite","recovery","exit_error": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
@@ -58,7 +59,6 @@ func save_question() -> void:
 	var x := box.position.x
 	var y := box.position.y
 	var prompt: Array = {
-		"new": ["Settle a new island?", "Your current settlement will stay available in Previous island. Starting again replaces that checkpoint.", "Set sail", "begin"],
 		"restore": ["Load this save?", "Unsaved changes to this island will be lost. Save it in another slot first if you want to keep it.", "Load island", "restore"],
 		"overwrite": ["Replace this slot?", "The current island will replace the previous manual save in this slot.", "Save here", "overwrite"],
 		"recovery": ["Could not resume", "Autosave is off to protect your original files. You can load another island or continue and use a manual slot.", "Save or load", "saves"],
@@ -66,11 +66,7 @@ func save_question() -> void:
 	}[game.modal]
 	window(box,prompt[0])
 	lines(prompt[1],x+34,y+103,530,17,IVORY,24)
-	if game.modal == "new":
-		write("Island %d" % game.next_seed, x+34,y+205,17,GOLD,heavy)
-		button(Rect2(x+224,y+176,158,43),"Another island","seed/random")
-		button(Rect2(x+392,y+176,173,43),"Original bay","seed/first")
-	elif game.modal in ["restore","overwrite"]:
+	if game.modal in ["restore","overwrite"]:
 		write(game.slot_info.get(game.chosen_slot,""), x+34,y+201,16,GOLD,heavy)
 	if game.save_issue != "":
 		lines(game.save_issue,x+34,y+245,530,15,ORANGE)
@@ -114,7 +110,10 @@ func ledger() -> void:
 			centered(str(n),Rect2(x+offsets[j+1]-39,cy-20,100,40),17,IVORY)
 		chart(Rect2(x+500,cy-13,135,26),good)
 		var price: int = Book.PRICES[good]
-		button(Rect2(x+689,cy-17,150,34),"%d shells" % price,"buy/"+good,false,"Buy one unit for the hall","shell",15)
+		if game.watching:
+			centered("Visiting",Rect2(x+689,cy-17,150,34),15,FAINT)
+		else:
+			button(Rect2(x+689,cy-17,150,34),"%d shells" % price,"buy/"+good,false,"Buy one unit for the hall","shell",15)
 		row+=1
 	draw_line(Vector2(x+25,y+596),Vector2(box.end.x-25,y+596),LINE)
 	write("Next ship   ·   " + sim.order().name,x+28,y+633,20,IVORY,display)
@@ -139,7 +138,9 @@ func charter() -> void:
 		write(step.title,anchor.x+83,anchor.y+26,18,MINT if done else GOLD,heavy)
 		write(step.hint,anchor.x+83,anchor.y+48,15,IVORY)
 		centered("Done" if done else "%d / %d" % [sim.progress(i),step.goal],Rect2(anchor+Vector2(668,0), Vector2(105,64)),16,MINT if done else IVORY)
-	if sim.s.ribbon:
+	if game.watching:
+		button(Rect2(x+24,y+623,780,54),"Return to my island","visit",true)
+	elif sim.s.ribbon:
 		centered("The fleet has found its way home. Your island is yours to keep.",Rect2(x+20,y+619,788,54),18,MINT,display)
 	else:
 		button(Rect2(x+24,y+623,780,54),"Go to " + sim.MILESTONES[sim.s.chapter].title,"track",true)
@@ -172,3 +173,44 @@ func guide() -> void:
 		write(keys[i][0],x+574,y+108+35*i,15,FAINT)
 		write(keys[i][1],x+696,y+108+35*i,15,IVORY,heavy,R,143)
 	centered("Simulation paused while you read.",Rect2(x+20,box.end.y-67,830,40),15,FAINT,normal)
+func new_island() -> void:
+	var box := Rect2(size/2-Vector2(396,295),Vector2(792,590))
+	window(box,"Settle a new island","menu")
+	var x := box.position.x
+	var y := box.position.y
+	var active: String = game.next_mode
+	var notes := {
+		"village":"Start with six buildings, working roads and a charter to guide you.",
+		"shore":"Begin with only the hall, three logs and two loaves. Plan every road and industry.",
+		"race":"Race Gullhaven to finish the charter. Visit your rival at any time."
+	}
+	var row := 0
+	for key in game.Sim.MODES:
+		var b := Rect2(x+25,y+87+row*118,383,106)
+		var hot := register(b,"mode/"+key)
+		var chosen: bool = key == active
+		plate(b,GOLD if chosen else LINE)
+		plate(b.grow(-1),JADE if (chosen or hot) else OCEAN)
+		write(game.Sim.MODES[key],b.position.x+17,b.position.y+30,19,GOLD if chosen else IVORY,display)
+		lines(notes[key],b.position.x+17,b.position.y+55,345,15,IVORY,19)
+		row+=1
+	var water := Rect2(x+430,y+87,335,225)
+	plate(water,Color("155665"))
+	var mid := water.get_center()+Vector2(0,10)
+	for cell in game.preview:
+		var point := mid+G.pos(cell)*0.103
+		var tone := Color("8ba551")
+		match game.preview[cell]:
+			"tree": tone = Color("316541")
+			"rock": tone = Color("baab8f")
+		var dot := Rect2(point-Vector2(4,3),Vector2(8,6)).intersection(water)
+		if dot.has_area():
+			draw_rect(dot,tone)
+	Pen.icon(self,"home",mid,24)
+	centered("Island %d" % game.next_seed,Rect2(x+430,y+315,335,46),17,GOLD)
+	button(Rect2(x+430,y+372,164,50),"Another island","seed/random")
+	button(Rect2(x+602,y+372,163,50),"Original bay","seed/first")
+	var notice := "Your current settlement will replace the Previous island checkpoint."
+	centered(notice if game.save_issue == "" else game.save_issue,Rect2(x+23,y+444,746,44),16,FAINT if game.save_issue == "" else ORANGE,normal)
+	button(Rect2(x+25,y+507,364,54),"Back","menu")
+	button(Rect2(x+403,y+507,362,54),"Set sail","begin",true)

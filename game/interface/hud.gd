@@ -16,11 +16,13 @@ func _draw() -> void:
 	hits.clear()
 	if not game or game.hidden_ui:
 		return
-	sim = game.sim
+	sim = game.shown()
 	totals = sim.total_stock()
 	pointer = get_local_mouse_position()
 	top()
 	goal()
+	if game.sim.rival:
+		regatta()
 	minimap()
 	tools()
 	if game.palette:
@@ -106,11 +108,11 @@ func goal() -> void:
 	var current: Dictionary = sim.MILESTONES[sim.s.chapter]
 	var done: int = sim.progress(sim.s.chapter)
 	write(current.title, 37, 161, 21, IVORY, display)
-	lines(current.hint, 37, 184, 222, 15, IVORY, 19)
+	lines(sim.current_hint(), 37, 184, 222, 15, IVORY, 19)
 	progress_bar(Rect2(37, 222, 146, 8), float(done) / current.goal)
 	write("%d / %d" % [done, current.goal], 189, 232, 15, GOLD, heavy, R, 66)
 	var next: String = sim.next_kind()
-	if next != "":
+	if next != "" and not game.watching:
 		var command := "choose/" + next
 		var title: String = "Place " + Book.NAMES[next].to_lower()
 		if next != "house" and sim.count(next, false) > 0:
@@ -118,6 +120,16 @@ func goal() -> void:
 			title = "Find " + Book.NAMES[next].to_lower()
 		if register(Rect2(27,139,240,100), command, title):
 			draw_line(Vector2(38,166),Vector2(38+length_of(current.title,21,display),166),GOLD)
+
+func regatta() -> void:
+	var box := Rect2(size.x-276,91,258,123)
+	register(box, "block")
+	border(box)
+	var race = game.sim
+	var result: String = race.winner()
+	write("HARBOUR RACE" if result == "" else result.to_upper(),box.position.x+17,box.position.y+29,14,GOLD,heavy)
+	write("You %d    ·    Gullhaven %d" % [race.s.chapter,race.rival.s.chapter],box.position.x+17,box.position.y+56,16,IVORY,heavy)
+	button(Rect2(box.position+Vector2(16,69),Vector2(226,38)),"Return to my island" if game.watching else "Visit Gullhaven","visit",game.watching)
 
 func minimap() -> void:
 	var outer := Rect2(18, size.y-172, 245, 154)
@@ -158,7 +170,11 @@ func tools() -> void:
 	var y := size.y - 90
 	border(Rect2(x, y, w, 72), DEEP, true)
 	register(Rect2(x, y, w, 72), "block")
+	if game.watching:
+		button(Rect2(x+13,y+13,348,46),"Return to my island","visit",true,"","home")
 	for i in TOOLS.size():
+		if game.watching and i<3:
+			continue
 		var item: Array = TOOLS[i]
 		var active: bool = (item[1] == "palette" and (game.palette or game.tool == "build")) or game.tool == item[1] or (item[1] == "traffic" and game.traffic)
 		button(Rect2(x+13+i*119, y+13, 115, 46), item[0], item[1], active, item[3], item[2])
@@ -239,7 +255,7 @@ func build_panel() -> void:
 func inspector(cell: int) -> void:
 	var b: Dictionary = sim.s.sites[cell]
 	var x := size.x - 356
-	var y := 100.0
+	var y := 226.0 if game.sim.rival else 100.0
 	var box := Rect2(x, y, 338, 422)
 	window(box,Book.NAMES[b.kind])
 	Pen.house(self, b.kind, Vector2(x+68,y+149), 0.67)
@@ -278,7 +294,9 @@ func inspector(cell: int) -> void:
 			Pen.icon(self, good, Vector2(px, py),23)
 			write(str(n),px+14,py+5,15,IVORY,heavy)
 			i+=1
-	if cell == G.HOME:
+	if game.watching:
+		button(Rect2(x+22,y+348,294,47),"Visiting Gullhaven  ·  Return","visit",true)
+	elif cell == G.HOME:
 		button(Rect2(x+22,y+348,294,47),"Stock and trade", "ledger",false,"","chart")
 	elif not b.closing:
 		if b.kind == "wharf" and b.ready:

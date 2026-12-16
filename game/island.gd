@@ -1,7 +1,7 @@
 extends Node2D
 
 const Sound = preload("audio/sound.gd")
-const Sim = preload("core/charter.gd")
+const Sim = preload("core/voyage.gd")
 const G = preload("core/grid.gd")
 const Book = preload("core/catalog.gd")
 const Landscape = preload("view/landscape.gd")
@@ -28,6 +28,11 @@ var slot_info := {}
 var chosen_slot := ""
 var write_protected := false
 var next_seed := 144
+var next_mode := "village"
+var preview := {}
+var watching := false
+var own_center := HOME_CAMERA
+var own_zoom := DEFAULT_ZOOM
 var auto_elapsed := 0.0
 var save_issue := ""
 var palette := false
@@ -52,7 +57,7 @@ var moving_map := false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	sim.start()
+	sim.begin(144, "village")
 	add_child(world)
 	plans.game = self
 	world.add_child(plans)
@@ -74,6 +79,9 @@ func _ready() -> void:
 			modal = "recovery"
 	if not capture.is_empty():
 		var ticks := 63
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--scenario="):
+				sim.begin(144,arg.trim_prefix("--scenario="))
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--ticks="):
 				ticks = clampi(arg.trim_prefix("--ticks=").to_int(), 0, 36000)
@@ -102,7 +110,7 @@ func store_game(slot: String) -> bool:
 	if write_protected and slot == "auto":
 		save_issue = "Autosave is protected. Save this island in a manual slot."
 		return false
-	var result := disk.write(slot, sim, center, magnification)
+	var result := disk.write(slot,sim,own_center if watching else center,own_zoom if watching else magnification)
 	if result != OK:
 		save_issue = "Could not save your island. " + error_string(result)
 		return false
@@ -113,6 +121,7 @@ func store_game(slot: String) -> bool:
 
 func replace_game(town, camera: Vector2, factor: float) -> void:
 	sim = town
+	watching = false
 	center = camera
 	magnification = clampf(factor,0.52,3.2)
 	reset_tools()
@@ -132,8 +141,7 @@ func resume_game(slot: String) -> bool:
 		save_issue = "This save could not be read. The current island is unchanged."
 		return false
 	var restored := Sim.new()
-	restored.s = record.state
-	restored.reindex()
+	restored.restore(record.state)
 	replace_game(restored, record.center, record.zoom)
 	save_issue = ""
 	if record.get("recovered",false):
@@ -146,7 +154,7 @@ func begin_island() -> void:
 	if not store_game("previous"):
 		return
 	var town := Sim.new()
-	town.start(next_seed)
+	town.begin(next_seed,next_mode)
 	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
 	if not store_game("auto"):
 		tell(save_issue)
@@ -190,7 +198,7 @@ func _process(delta: float) -> void:
 	if message_left <= 0 and not sim.notices.is_empty():
 		tell(sim.notices.pop_front())
 		sound.cue("bell")
-	world.render(sim, center, magnification, size, accumulator / Sim.STEP)
+	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	var pointer := get_viewport().get_mouse_position()
 	hover = -1
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
@@ -219,6 +227,8 @@ func cancel(menu_if_idle := false) -> void:
 		road_start = -1
 	elif palette or not tool.is_empty() or selected >= 0:
 		reset_tools()
+	elif watching:
+		visit()
 	elif menu_if_idle:
 		modal = "menu"
 
@@ -233,12 +243,30 @@ func zoom_at(factor: float, point: Vector2) -> void:
 	magnification = clampf(old * factor, 0.52, 3.2)
 	center += delta * (1.0/old - 1.0/magnification)
 
+func shown():
+	return sim.rival if watching else sim
+
+func visit() -> void:
+	if not sim.rival:
+		return
+	reset_tools()
+	modal = ""
+	watching = not watching
+	if watching:
+		own_center = center
+		own_zoom = magnification
+		center = HOME_CAMERA
+		magnification = DEFAULT_ZOOM
+	else:
+		center = own_center
+		magnification = own_zoom
+
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
 	if tool == "" or tool == "remove":
 		var best := -1
 		var depth := -INF
-		for cell in sim.s.sites:
+		for cell in shown().s.sites:
 			var base := G.pos(cell)
 			var p := pos - base
 			if base.y > depth and absf(p.x) < 34.0 and p.y <= 12.0 and p.y >= -52.0:
@@ -251,7 +279,12 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
+	if watching and parts[0] in ["choose","palette","road","remove","buy","hold","priority","retire","demolish","track"]:
+		tell("Return to your island to make changes")
+		return
 	match parts[0]:
+		"visit": visit()
+		"mode": next_mode = arg
 		"close", "dismiss": cancel()
 		"palette":
 			var open := not palette
@@ -332,11 +365,18 @@ func act(command: String) -> void:
 		"restore": resume_game(chosen_slot)
 		"new":
 			next_seed = randi_range(1,999999)
+			next_mode = sim.s.mode
+			preview = G.generate(next_seed)
 			modal = "new"
-		"seed": next_seed = randi_range(1,999999) if arg != "first" else 144
+		"seed":
+			next_seed = randi_range(1,999999) if arg != "first" else 144
+			preview = G.generate(next_seed)
 		"begin": begin_island()
 
 func world_click(cell: int, repeat: bool) -> void:
+	if watching:
+		selected = cell if shown().s.sites.has(cell) else -1
+		return
 	var reason := ""
 	match tool:
 		"build":

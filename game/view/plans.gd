@@ -20,7 +20,7 @@ func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 func _draw() -> void:
 	if not game or game.hidden_ui:
 		return
-	var sim = game.sim
+	var sim = game.shown()
 	var cell: int = game.hover
 	if game.traffic:
 		for r in sim.s.roads:
