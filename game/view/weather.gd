@@ -9,11 +9,22 @@ var seconds := 0.0
 var night := 0.0
 var precipitation := 0.0
 var area: Rect2
+var bloom := GradientTexture2D.new()
+var lights := []
 
 func _ready() -> void:
 	var blend := CanvasItemMaterial.new()
 	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = blend
+	bloom.gradient = Gradient.new()
+	bloom.gradient.offsets = PackedFloat32Array([0.0,0.17,0.34,0.50,0.67,0.83,1.0])
+	var levels := PackedColorArray()
+	for intensity in [0.76,0.57,0.36,0.22,0.12,0.05,0.0]:
+		levels.append(Color(1.0,0.59,0.17,intensity))
+	bloom.gradient.colors = levels
+	bloom.fill = GradientTexture2D.FILL_RADIAL
+	bloom.fill_from = Vector2(0.5,0.5)
+	bloom.fill_to = Vector2(1.0,0.5)
 
 func update_time(model, t: float, bounds: Rect2) -> Color:
 	sim = model
@@ -30,15 +41,15 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	return color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)
 
 func pool(p: Vector2, width: float, energy: float) -> void:
-	for i in range(1,7):
-		var r := width * (7.0 - i)/6.0
-		draw_circle(p,r,Color(1.0,0.59,0.17,energy*0.033*i))
-	draw_rect(Rect2(p.round() - Vector2(1,2),Vector2(3,4)), Color(1.0,0.79,0.32,energy))
+	var radius := Vector2(width,width)
+	draw_texture_rect(bloom,Rect2(p-radius,2.0*radius),false,Color(Color.WHITE,energy))
+	lights.append([p,energy])
 
 func _draw() -> void:
 	if not sim:
 		return
 	if night > 0.03:
+		lights.clear()
 		var padded := area.grow(140)
 		for cell in sim.s.sites:
 			var p := G.pos(cell)
@@ -58,6 +69,9 @@ func _draw() -> void:
 		for r in sim.s.roads:
 			if r % 4 == 2 and padded.has_point(G.pos(r)):
 				pool(G.pos(r)+Vector2(0,-29),23,night*0.57)
+		# Batch the halos first, then the small bright panes.
+		for light in lights:
+			draw_rect(Rect2(light[0].round()-Vector2(1,2),Vector2(3,4)), Color(1.0,0.79,0.32,light[1]))
 		for i in 44:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)
