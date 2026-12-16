@@ -1,0 +1,94 @@
+extends SceneTree
+
+const G = preload("grid.gd")
+const Sim = preload("voyage.gd")
+const Saves = preload("../storage/saves.gd")
+
+func _init() -> void:
+	test_return()
+	test_territory()
+	test_replanning()
+	print("PASS cancellation in transit, claim protection and mixed road edits")
+	quit()
+
+func test_return() -> void:
+	var sim := Sim.new()
+	sim.begin(144,"village")
+	var target := G.at(-2,2)
+	assert(sim.build(target,"oven") == "")
+	var dispatched := false
+	for i in 200:
+		sim.advance()
+		if sim.s.carriers.any(func(p): return p.to == target and p.aboard):
+			dispatched = true
+			break
+	assert(dispatched)
+	assert(sim.retire(target) == "")
+	assert(sim.s.sites[target].closing)
+	for i in 650:
+		sim.advance()
+		assert(sim.total_stock().board == 15)
+		assert(sim.total_stock().stone == 11+sim.s.made.get("stone",0))
+	assert(not sim.s.sites.has(target))
+	assert(sim.amount(G.HOME,"board") == 15)
+
+func test_territory() -> void:
+	var sim := Sim.new()
+	sim.begin(330,"village")
+	var base := sim.territory.duplicate()
+	var extension := G.at(-4,2)
+	if sim.can_build(extension,"post") != "":
+		extension = G.at(-3,2)
+	assert(sim.build(extension,"post") == "")
+	for i in 500:
+		sim.advance()
+	assert(sim.territory.size() > base.size())
+	var outside := -1
+	for cell in sim.open_land:
+		if not base.has(cell) and sim.build(cell,"house") == "":
+			outside = cell
+			break
+	assert(outside>=0)
+	assert(sim.retire(extension) != "")
+	assert(sim.connected(outside))
+
+func test_replanning() -> void:
+	var rng := RandomNumberGenerator.new()
+	var disk := Saves.new()
+	var choices := ["farm","house","lodge","saw","mill","oven","fold","loom","post"]
+	var changes := 0
+	for world_seed in [0,14,144,19278]:
+		rng.seed = world_seed
+		var town := Sim.new()
+		town.begin(world_seed,"village")
+		for step in range(160):
+			var open := town.open_land.keys()
+			var sites: Array = town.s.sites.keys()
+			var roads: Array = town.s.roads.keys()
+			match rng.randi_range(0,4):
+				0,1:
+					if open.size() > 0 and sites.size() < 32:
+						var kind: String = choices[rng.randi_range(0,choices.size()-1)]
+						if town.build(open[rng.randi_range(0,open.size()-1)],kind) == "":
+							changes += 1
+				2:
+					if sites.size() > 6 and town.retire(sites[rng.randi_range(6,sites.size()-1)]) == "":
+						changes += 1
+				3:
+					if roads.size() > 0 and town.remove_road(roads[rng.randi_range(0,roads.size()-1)]) == "":
+						changes += 1
+				4:
+					if open.size() > 0 and town.pave(open[rng.randi_range(0,open.size()-1)],G.HOME) == "":
+						changes += 1
+			for i in 32:
+				town.advance()
+			assert(disk.valid({"version":1,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
+			for cell in town.s.sites:
+				assert(town.connected(cell))
+				for good in town.s.sites[cell].stock:
+					assert(town.available(cell,good) >= 0)
+			for person in town.s.carriers:
+				for j in range(1,person.path.size()):
+					assert(not (town.s.sites.has(person.path[j]) and town.s.sites.has(person.path[j-1])))
+	assert(changes > 120)
+	print("Verified %d mixed topology changes" % changes)
