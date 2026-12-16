@@ -51,12 +51,17 @@ export const poses={walk:0,laden:1,idle:2,strike:3,stir:4,tow:5,greet:6}
 const swing=[5,3,1,-2,-5,-4,0,3]
 const round=Math.round
 const delta=(a,b,k)=>round(a+(b-a)*k)
+export function complexion(nation,id){
+  const actor=id<12?id:second[id-12]
+  return faces[lineages[nation].skin[actor]]
+}
+
 export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
   let hand
   const style=lineages[nation]
   const actor=id<12?id:second[id-12]
   const c=dyes[id<12?style.colors[id]:uniforms[nation][id-12]],trim=dyes[style.trim]
-  const skin=faces[style.skin[actor]],hair=locks[id===16?5:style.hair[actor]]
+  const skin=complexion(nation,id),hair=locks[id===16?5:style.hair[actor]]
   const rear=dir>=2, female=[1,3,4,7,9,12,14,16,18,20,21,23].includes(id), beard=[0,5,6,8,15,19,22].includes(id)
   const worker=id>=6 && id<11 || id>=21, guard=id===11||id>=18&&id<=20
   const walk=pose===poses.walk||pose===poses.laden||pose===poses.tow

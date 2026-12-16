@@ -1,7 +1,7 @@
 extends "bench.gd"
 
 const Harvest = preload("harvest.gd")
-const Timber = preload("forestry.gd")
+const Craft = preload("craft.gd")
 const ROLE := {
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
 	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
@@ -23,39 +23,12 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	match kind:
-		"saw": sawmill(on,base+Vector2(1,21),t,ratio,working)
+		"saw": Craft.draw(on,kind,base,ratio)
 		"brew": brewery(on,base+Vector2(4,20),t,ratio,working)
 		"tanner": tannery(on,base+Vector2(10,17),t,ratio,working)
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 		_: trades(on,base,t,ratio,working,kind,b,cell)
-
-static func sawmill(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
-	prop(on,0,p,0.93)
-	if busy:
-		var slide := smoothstep(0.18,0.77,phase)
-		var lift := smoothstep(0.0,0.18,phase)
-		var a := p+Vector2(-39+slide*32,-9-lift*7)
-		var blade := p+Vector2(-3,-16)
-		if phase < 0.77:
-			Timber.trunk(on,a,a+Vector2(32*(1-slide),-2),0.82)
-		if phase >= 0.2:
-			var finish := smoothstep(0.76,0.94,phase)
-			var start := blade + Vector2(9,8)*finish
-			for i in 2:
-				var pos := start + Vector2(0,4*i)
-				var end := pos + Vector2(30,-3)*slide
-				on.draw_line(pos,end,INK,5)
-				on.draw_line(pos-Vector2.DOWN,end-Vector2.DOWN,SUN,3)
-				on.draw_line(pos-Vector2.DOWN*2,end-Vector2.DOWN*2,LIGHT)
-		var operator := p + Vector2(lerpf(-42,-17,lift*0.54+slide*0.46),3)
-		hand(on,8,operator,Pen.Pose.STIR,t)
-		if phase > 0.18 and phase < 0.77:
-			cloud(on,blade,t,Color("ffcc67"),true)
-	var stroke := sin(t*17)*3.0 if phase>0.18 and phase<0.77 else 0.0
-	prop(on,1,p+Vector2(-5,stroke-1),0.93)
-	if busy and phase>0.85:
-		prop(on,2,p+Vector2(19,-4),0.76)
 
 static func brewery(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
 	if busy:

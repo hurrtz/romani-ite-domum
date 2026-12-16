@@ -10,7 +10,7 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 ## Watching a shift
 
-Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. The sawmill feeds and splits a trunk. The brewery pours, stirs and serves. The tannery stretches, scrapes and rolls a hide. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
+Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. At the sawmill, roll a log into the guide while the other worker checks the outfeed. Two sawyers take the planks away together. The brewery pours, stirs and serves. The tannery stretches, scrapes and rolls a hide. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
 
 At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
 
