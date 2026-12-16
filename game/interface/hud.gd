@@ -400,6 +400,9 @@ func journey(p: Dictionary) -> String:
 	var role := "Carrying" if p.loaded else "Collecting"
 	if p.extra >= 0:
 		goods += " + " + Book.GOODS[sim.s.freight[p.extra].good].to_lower()
+	var hands: int = sim.Relay.hands(sim.s,p)
+	if hands>1:
+		role = "%d lifting" % hands if p.loaded else "%d collecting" % hands
 	return role + " " + goods
 
 func carrier_panel(p: Dictionary) -> void:

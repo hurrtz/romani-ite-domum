@@ -4,8 +4,20 @@ const G = preload("grid.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
+const HANDS := {"log":3,"board":2,"stone":2,"ore":2}
 
-# Exactly one saved worker per section. The edge index is disposable. Waybills
+# Each section has one permanent carrier. Extra hands join that carrier
+# on assignment and release together at the nearest flag, even on a split.
+static func hands(s: Dictionary, p: Dictionary) -> int:
+	if p.mule or p.job<0:
+		return 1
+	return HANDS.get(s.freight[p.job].good,1)
+
+static func helper(badge: int, index: int) -> int:
+	return badge+5*index
+
+
+# One persistent badge per section. The edge index is disposable. Waybills
 # own cargo and retain the last fully reached cell, even during a street edit.
 static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 	var old := {}
@@ -146,7 +158,16 @@ static func harness(town) -> void:
 			if s.fortified.has(Sections.edge(p.line[i-1],p.line[i])):
 				waiting.append(p)
 				break
+	# Longer paved routes gain the most from paired loads. Reserve a
+	# place in line when the selected team is already carrying a weight.
+	waiting.sort_custom(func(a,b):
+		if a.line.size()==b.line.size():
+			return a.id<b.id
+		return a.line.size()>b.line.size())
 	for p in waiting:
+		if hands(s,p)>1:
+			spare = maxi(spare-1,0)
+			continue
 		if spare <= 0:
 			if town.available(G.HOME,"mule") <= needed:
 				break
@@ -176,6 +197,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
 	var cost := G.time_cost(p.line[i],p.line[i+1],s.paving)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
+	if p.loaded:
+		pace *= 1.0-.05*(hands(s,p)-1)
 	var next := move_toward(p.position,target,pace * 10 / cost)
 	p.velocity = next - p.position
 	p.position = next
@@ -187,7 +210,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		if p.extra >= 0:
 			pickup(s,s.freight[p.extra])
 		p.loaded = true
-		p.wait = 1
+		p.wait = hands(s,p)
 		return
 	pass_edge(town,q)
 	if p.extra >= 0:
@@ -210,5 +233,10 @@ static func walk(town, speed: float) -> void:
 			s.wear[key] *= 0.992
 		harness(town)
 	assign(s,town.sections)
+	var released := false
 	for p in s.carriers:
 		move_hand(town,p,SPEED * speed * town.STEP)
+		if p.wait==2 and not p.loaded and not p.mule:
+			released = true
+	if released and not s.fortified.is_empty():
+		harness(town)

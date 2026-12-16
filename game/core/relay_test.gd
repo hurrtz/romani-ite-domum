@@ -17,12 +17,22 @@ func _init() -> void:
 	var disk := Disk.new()
 	assert(sim.s.carriers.size() == 3)
 	assert(sim.toggle_flag(G.at(-3,1)) != "")
+	# One work order remains one item, regardless of the hands on the lift.
+	var foreman: Dictionary = sim.s.carriers.front().duplicate()
+	foreman.job = 8
+	for good in ["log","board","ore","stone","bread"]:
+		var shifts := {"freight":{8:{"good":good}}}
+		assert(Sim.Relay.hands(shifts,foreman)==(3 if good=="log" else (1 if good=="bread" else 2)))
+		foreman.mule = true
+		assert(Sim.Relay.hands(shifts,foreman)==1)
+		foreman.mule = false
 	var first: int = sim.s.serial
 	var stops := {}
 	var waiting := false
 	var doubled := false
 	var edited := 0
 	var snapshot := {}
+	var three := {}
 	for tick in 2200:
 		sim.advance()
 		assert(sim.total_stock().log == 32)
@@ -34,6 +44,9 @@ func _init() -> void:
 			if q.runner >= 0:
 				var p: Dictionary = sim.s.carriers[q.runner]
 				assert(key in [p.job,p.extra])
+				assert(sim.Relay.hands(sim.s,p)==(1 if p.mule else 3))
+				if three.is_empty() and not p.mule and p.loaded and p.wait==3 and p.line.size()>2:
+					three = sim.s.duplicate(true)
 				if key == first:
 					stops[p.id] = true
 				doubled = doubled or (p.mule and p.extra >= 0 and p.loaded)
@@ -49,6 +62,19 @@ func _init() -> void:
 	assert(sim.s.fortified.size() == 5 and sim.s.paving.size() == 4)
 	assert(sim.s.deliveries == 29 and sim.s.handoffs > 50)
 	assert(sim.amount(G.HOME,"log") == 32 and sim.s.freight.is_empty())
+	assert(not three.is_empty())
+	var team := Sim.new()
+	team.restore(three)
+	var lead: Dictionary = team.s.carriers.filter(func(p):return p.loaded and p.wait==3 and p.line.size()>2).front()
+	var section: int = lead.line[1]
+	var task: int = lead.job
+	assert(team.toggle_flag(section)=="")
+	lead = team.s.carriers[team.s.freight[task].runner]
+	assert(lead.wait==3 and team.Relay.hands(team.s,lead)==3)
+	assert(team.toggle_flag(section)=="")
+	lead = team.s.carriers[team.s.freight[task].runner]
+	assert(lead.wait==3 and team.Relay.hands(team.s,lead)==3)
+	assert(team.total_stock().log==32)
 	var copy := Sim.new()
 	assert(not snapshot.is_empty())
 	copy.restore(snapshot.duplicate(true))
