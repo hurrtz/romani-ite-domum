@@ -8,7 +8,7 @@ Run the Node drawing scripts from the repository root. `pixels.mjs` owns the los
 
 | Script | Texture | Cell and origin |
 | --- | --- | --- |
-| `node artwork/buildings.mjs` | `houses.png` | 4 × 5 frames at 128 × 160. Buildings 0–13 and site 14 pivot at (64,128). Windmill sails 15 rotate around (64,80). Frame 16 holds the shipyard and 17–19 show the Skylark with an open hull, furled rig and full sail. The same brush pass emits `sockets.gd` for lamps and smoke. |
+| `node artwork/buildings.mjs` | `houses.png` | 4 × 10 frames at 128 × 160. Buildings 0–13 and site 14 pivot at (64,128). Windmill sails 15 rotate around (64,80). Frame 16 holds the shipyard and 17–19 show the Skylark with an open hull, furled rig and full sail. Frames 20–37 are the additional industries and garrisons drawn by `workshops.mjs`. Frames 38–39 show a cache and a meeting hall. The same brush pass emits `sockets.gd` for lamps and smoke. |
 | `node artwork/nature.mjs` | `nature.png` | 4 × 4 frames at 128 × 160. Pivot (64,128). Trees 0–5, deposits 6–7, meadow 8–11, sign 12, ship 13, flock 14 and grass 15. |
 | `node artwork/people.mjs` | `aurelia.png`, `saffron.png`, `fjord.png`, `jade.png` | 48 × 48 with pivot (24,43). Eight frames for each of four directions across. Seven poses for each of twelve roles down. The pose order matches `brush.gd`. |
 | `node artwork/nature.mjs` | `timber.png` | Six tree types, ten steps of accelerating fall and six trimming stages. 208 × 192 frames, pivot (60,133). |

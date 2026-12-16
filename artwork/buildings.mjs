@@ -1,8 +1,9 @@
 import { Sheet, rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
+import {workshops} from './workshops.mjs'
 import {writeFileSync} from 'node:fs'
 
-const s = new Sheet(128, 160, 4, 5, [64, 128])
+const s = new Sheet(128, 160, 4, 10, [64, 128])
 const sockets = new Map()
 const flames = new Map()
 function anchor(bank,x,y) {
@@ -264,7 +265,7 @@ tower(-23,3,14,67,sea); flag(-23,-98)
 house({x:2,y:14,a:12,b:12,h:19,pitch:14,roof:sea})
 bush(-35,11,9,true); bush(29,12,8,true); barrel(38,7)
 s.frame(1); turf(); house({x:-6,y:0,a:16,b:20,h:19,pitch:18,roof:moss,smoke:true})
-logs(12,10); logs(0,16); bush(-34,4)
+fence(8,21,4,-1); bush(-34,4)
 s.frame(2); turf(); house({x:-9,y:-4,a:19,b:23,h:23,pitch:20,roof:red,mirror:true,smoke:true})
 house({x:16,y:7,a:14,b:19,h:17,pitch:11,open:true,roof:slate})
 logs(-32,8); barrel(13,19)
@@ -439,6 +440,9 @@ for(let stage=1;stage<=3;stage++){
   reseed(246)
   skylark(stage)
 }
+workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,
+  red,sea,slate,moss,straw,tile,ink,wood,sun,light,
+  smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y)})
 s.save('houses')
 // A later roof or turret may hide an earlier pane on the same sprite.
 for (const [id,points] of sockets) {

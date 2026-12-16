@@ -8,7 +8,9 @@ const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
 	preload("../art/fjord.png"),preload("../art/jade.png")]
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const NATURE = preload("../art/nature.png")
-const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard"]
+const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
+	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
+	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost"]
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty"]
 const FRAME := Vector2(128, 160)
