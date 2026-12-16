@@ -299,8 +299,9 @@ func build_panel() -> void:
 	register(box, "block")
 	border(box, DEEP, true)
 	var tabs := Book.GROUPS.keys()
+	var width := 700.0 / tabs.size()
 	for i in tabs.size():
-		button(Rect2(x+20+i*117, y+18, 110,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
+		button(Rect2(x+20+i*width, y+18, width-6,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
 	button(Rect2(x+726,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
 	button(Rect2(x+916,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]

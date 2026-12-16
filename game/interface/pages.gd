@@ -148,8 +148,9 @@ func ledger() -> void:
 	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
 	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
 	var tabs := Book.SHELVES.keys()
+	var tab_width := 420.0 / tabs.size()
 	for i in tabs.size():
-		button(Rect2(x+25+127*i,y+73,121,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
+		button(Rect2(x+25+tab_width*i,y+73,tab_width-6,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
 	write("Choose a good to trace supplies and demand.",x+465,y+98,16,FAINT)
 	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
 	var offsets := [58,224,325,420,548,755]
