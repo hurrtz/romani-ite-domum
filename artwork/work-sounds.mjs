@@ -206,3 +206,77 @@ for(const [i,n] of [74,81,83,86,90].entries()){
   hit(.17*i,freq,[1,2.002,4.001],.51,1.73,.024)
 }
 finish()
+
+// Digging wet earth, then dropping the load into a mould.
+begin('dig',.82)
+rustle(.01,.26,.92,.19)
+hit(.088,138,[1,1.66,2.7],.52,.23,.69)
+for(let i=0;i<7;i++)plop(.12+.18*random(),102+108*random(),.09)
+rustle(.43,.34,.7,.12)
+hit(.46,84,[1,1.32,2.21],.48,.29,.45)
+finish()
+
+begin('wheel',1.17)
+rustle(0,1.11,1.5,.1,3)
+for(const start of [.063,.36,.67,.95]){
+  hit(start,164,[1,1.37,2.6],.11,.16,.12)
+  layer(start,.18,.065,(t,f)=>sine(tau*(440+108*sine(f*2))*t)*sine(f*Math.PI)**1.5)
+}
+finish()
+
+begin('ceramic',.94)
+hit(.013,644,[1,1.014,1.932,2.86,3.8],.39,.71,.14)
+hit(.186,590,[1,1.03,1.72,2.5],.25,.78,.28)
+finish()
+
+begin('rake',.9)
+rustle(.03,.44,.89,.53,38);rustle(.43,.32,.49,.21)
+for(let i=0;i<38;i++)hit(.08+.52*random(),280+1720*random(),[1,2.05],.016+.07*random(),.08,.99)
+hit(.604,351,[1,1.85,2.8],.31,.27,.68)
+finish()
+
+begin('pail',.78)
+for(const at of [.015,.33]){
+  rustle(at,.21,.6,.35)
+  hit(at,645,[1,1.29,1.86],.08,.36,.1)
+  for(let i=0;i<8;i++)plop(at+.12*random(),390+470*random(),.06)
+}
+finish()
+
+begin('curds',1.04)
+rustle(0,.39,.62,.13)
+rustle(.5,.4,.51,.12)
+for(const at of [.12,.64]){
+  hit(at,153,[1,2,2.6,3.4],.17,.23,.12)
+  for(let i=0;i<9;i++)plop(at+.19*random(),119+150*random(),.087)
+}
+finish()
+
+begin('pick',.78)
+rustle(.01,.3,.78,.29,29)
+hit(.092,518,[1,1.71,2.86],.25,.18,.6)
+hit(.432,121,[1,1.52,2.43],.64,.26,.35)
+hit(.563,154,[1,1.6,2.87],.17,.18,.45)
+finish()
+
+begin('press',1.35)
+rustle(.03,1.08,.66,.07,17)
+for(const [at,n] of [[.06,174],[.42,133],[.79,190]]){
+  hit(at,n,[1,1.7,2.31],.34,.27,.51)
+  let a=0
+  layer(at,.37,.11,(t,f)=>{
+    a+=tau/rate*(n*1.72+42*sine(f*4)+13*sine(t*76)+3*noise())
+    return (sine(a)+.46*sine(a*2)+.18*sine(a*3.1))*sine(Math.PI*f)**.75
+  })
+}
+finish()
+
+begin('sizzle',1.74)
+rustle(.01,1.63,.8,.41)
+for(let i=0;i<92;i++){
+  const at=.05+1.4*random()
+  layer(at,.03,.066+.14*random(),(t,f)=>noise()*Math.exp(-f*13))
+}
+hit(.61,485,[1,1.11,1.8,3.32],.32,.56,.27)
+hit(.98,723,[1,1.3,1.8],.24,.39,.27)
+finish()

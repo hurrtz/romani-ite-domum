@@ -49,6 +49,25 @@ func run() -> void:
 		for cue in Work.SOUNDS[key]:
 			assert(Work.CLIPS.has(cue[0]))
 			assert(cue[1]>0 and cue[1]<1)
+	# Every production cue must actually trigger at the right speed, including
+	# very short phases as the pottery and cider press finish their batches.
+	for row in preload("../tests/workshop_town.gd").GARDEN:
+		var kind: String = row[2]
+		assert(kind in Work.SOUNDS,kind)
+		var plot := G.at(2,0)
+		sim.put(plot,kind,true)
+		var site: Dictionary = sim.s.sites[plot]
+		var heard := []
+		var span := sim.work_seconds(site)
+		while site.progress<span:
+			var before: float = site.progress
+			site.progress+=sim.STEP*1.5
+			var id := Work.work(sim,plot,before)
+			if id:
+				heard.append(id)
+		for cue in Work.SOUNDS[kind]:
+			assert(heard.has(cue[0]),kind+": "+str(heard))
+	sim.begin(144,"village")
 	var next := G.at(-2,2)
 	assert(sim.build(next,"saw")=="")
 	var played := []

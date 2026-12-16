@@ -35,7 +35,7 @@ Pass one or more scene names to render specific retakes. The offline check compa
 
 ## Work and travel
 
-**Decision · 2026-12-16.** Use positional mono samples from [work-sounds.mjs](../../artwork/work-sounds.mjs) for events around the camera. [Work](work.gd) follows each active recipe and harvest clock, delivery, sailing and battle round. A short gap between background sounds, individual limits and a preference for a selected workshop keep a busy village intelligible. Muting effects stops these sources immediately. Paused jobs never trigger new sounds.
+**Decision · 2026-12-16.** Use positional mono samples from [work-sounds.mjs](../../artwork/work-sounds.mjs) for events around the camera. [Work](work.gd) follows each active recipe and harvest clock, delivery, sailing and battle round. A short gap between background sounds, individual limits and a preference for a selected workshop keep a busy village intelligible. Muting effects stops these sources immediately. Paused jobs never trigger new sounds. Harvest jobs have sounds for digging wet clay, turning the wheel, clinking pottery, scraping crystals, filling a pail, stirring curds, plucking an apple, running the screw press and cooking over a flame.
 
 Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [Check art](../../scripts/check-art) compares these WAVs byte for byte. [Activity tests](work_test.gd) exercise working and idle sites, offscreen culling and live mute. Stop, clear and detach the streams on normal exit, allowing the mixer to complete its next buffer.
 

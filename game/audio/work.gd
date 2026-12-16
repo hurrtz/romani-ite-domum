@@ -9,7 +9,10 @@ const CLIPS := {
 	"brew":preload("work/brew.wav"),"water":preload("work/water.wav"),"cloth":preload("work/cloth.wav"),
 	"mill":preload("work/mill.wav"),"fire":preload("work/fire.wav"),"hooves":preload("work/hooves.wav"),
 	"fleece":preload("work/fleece.wav"),"cow":preload("work/cow.wav"),"coins":preload("work/coins.wav"),
-	"flag":preload("work/flag.wav"),"sail":preload("work/sail.wav"),"shield":preload("work/shield.wav")
+	"flag":preload("work/flag.wav"),"sail":preload("work/sail.wav"),"shield":preload("work/shield.wav"),
+	"dig":preload("work/dig.wav"),"wheel":preload("work/wheel.wav"),"ceramic":preload("work/ceramic.wav"),
+	"rake":preload("work/rake.wav"),"pail":preload("work/pail.wav"),"curds":preload("work/curds.wav"),
+	"pick":preload("work/pick.wav"),"press":preload("work/press.wav"),"sizzle":preload("work/sizzle.wav")
 }
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
@@ -38,10 +41,19 @@ const SOUNDS := {
 	"market":[["coins",.82]],
 	"pantry":[["cloth",.64]],
 	"inn":[["brew",.35]],
-	"barracks":[["shield",.59]]
+	"barracks":[["shield",.59]],
+	"claypit":[["dig",.207,1.333,.69]],
+	"potter":[["wheel",.19,1.33,.68],["ceramic",.83]],
+	"saltern":[["rake",.15,1.333,.84]],
+	"dairy":[["cow",.15],["pail",.26,1.33,.82]],
+	"cheese":[["curds",.32,1.9,.76]],
+	"orchard":[["pick",.33,1.65,.71]],
+	"press":[["press",.17,1.333,.73],["water",.64]],
+	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0}
+const TRIM := {"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
+	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0}
 var tick := -1
 var source
 var history := {}
