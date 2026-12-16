@@ -1,11 +1,8 @@
-extends "paint.gd"
-
-var game
-var sim
-var totals := {}
+extends "council.gd"
 
 func modal_panel() -> void:
 	match game.modal:
+		"garrison": garrison_panel()
 		"ledger": ledger()
 		"stock": stock()
 		"charter": charter()

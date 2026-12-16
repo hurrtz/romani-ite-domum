@@ -38,7 +38,7 @@ func _draw() -> void:
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","ledger"]:
+	if game.message_left > 0.0 and game.modal in ["","ledger","garrison"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
@@ -198,7 +198,10 @@ func tools() -> void:
 		button(Rect2(key.position.x + 10 + i*46, y+23,43,39), ["−","+","⌂","?"][i], ["zoomout","zoomin","home","help"][i], false, ["Zoom out","Zoom in","Find hall  ·  H","How to play  ·  ?"][i], "", 22)
 	var info := ""
 	match game.tool:
-		"build": info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
+		"build":
+			info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
+			if game.kind in Book.GARRISONS:
+				info = Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
 		"road": info = "Choose a starting plot" if game.road_start < 0 else "Click the next plot to lay road   ·   Right-click ends"
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
@@ -263,7 +266,7 @@ func build_panel() -> void:
 		if cost.is_empty():
 			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)
 		else:
-			var slot := minf(42.0,(w-5)/cost.size())
+			var slot := minf(51.0,(w-5)/cost.size())
 			var start := mid - cost.size()*slot/2
 			for good in cost:
 				Pen.icon(self, good, Vector2(start+10,y+198),22)
@@ -296,11 +299,15 @@ func inspector(cell: int) -> void:
 		filled = float(b.served - sim.s.tick) / sim.SUPPER
 	if b.ready and b.kind == "yard" and sim.s.has("launch_tick"):
 		filled = 1.0
-	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","market","inn","yard"]:
+	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","market","inn","yard","barracks"]:
 		progress_bar(Rect2(x+22,y+228,294,6),filled)
 	var details := ""
 	if not b.ready:
 		details = "Build with " + Book.label(Book.COST[b.kind])
+	elif b.kind in Book.GARRISONS:
+		details = "Requested %d  ·  %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
+	elif b.kind == "barracks":
+		details = "%d of %d guards  ·  %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
 	elif b.kind == "market":
 		details = sim.contract().name + "  ·  %d shells" % sim.contract().pay
 	elif b.kind == "inn":
@@ -338,8 +345,8 @@ func inspector(cell: int) -> void:
 		if b.kind in ["wharf","market","yard"] and b.ready and not sim.needs(b).is_empty():
 			var remain: Dictionary = sim.missing(cell)
 			write("Supplies delivered" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
-		if b.ready and b.kind == "post":
-			button(Rect2(x+22,y+329,294,34),"Build in the new territory","palette")
+		if b.ready and b.kind in Book.GARRISONS:
+			button(Rect2(x+22,y+329,294,34),"Staffing and ranks","garrison",true,"Manage guards and practice","shield")
 		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):
 			button(Rect2(x+22,y+329,294,34),"Voyage record" if sim.s.has("launch_tick") else "Island charter","crossing" if sim.s.has("launch_tick") else "charter")
 		else:

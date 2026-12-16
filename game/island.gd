@@ -352,7 +352,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","retire","demolish","track","crossing","survey"]:
+	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -400,6 +400,26 @@ func act(command: String) -> void:
 			var start := selected
 			act("road")
 			road_start = start
+		"garrison","train","staff":
+			var b: Dictionary = sim.s.sites.get(selected,{})
+			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:
+				return
+			if parts[0] == "garrison":
+				message_left = 0.0
+				modal = "garrison"
+			elif parts[0] == "train":
+				b.train = not b.train
+				sound.cue("place")
+			else:
+				var reason := sim.Garrison.set_staff(sim,selected,b.beds+int(arg))
+				if reason != "":
+					tell(reason)
+				else:
+					message_left = 0.0
+					sound.cue("place")
+		"recruit":
+			var camp := sim.of_kind("barracks")
+			act("inspect/%d"%camp if camp >= 0 else "choose/barracks")
 		"flag":
 			var result := sim.toggle_flag(selected)
 			if result.is_empty():
