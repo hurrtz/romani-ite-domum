@@ -5,6 +5,19 @@ const Life = preload("life.gd")
 const Pen = preload("brush.gd")
 const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
 var game
+var checked := []
+var permitted := {}
+
+func plots(sim, kind: String, automatic: bool) -> Dictionary:
+	# Only re-run the route searches when the board or an unlock changes.
+	var key := [sim,sim.revision,kind,automatic,sim.s.orders >= 3,sim.s.ribbon,sim.s.has("launch_tick")]
+	if checked != key:
+		permitted = {}
+		for cell in sim.open_land:
+			if sim.can_build(cell,kind,automatic) == "":
+				permitted[cell] = true
+		checked = key
+	return permitted
 
 func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if cell < 0:
@@ -33,6 +46,7 @@ func _draw() -> void:
 				for j in range(p.cursor+1,p.path.size()):
 					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
 	if game.tool in ["build","road"]:
+		var candidates := plots(sim,game.kind,game.auto_road) if game.tool == "build" else {}
 		for n in sim.territory:
 			var origin := G.pos(n)
 			for i in range(4):
@@ -41,7 +55,7 @@ func _draw() -> void:
 					draw_line(origin + CORNERS[i], origin + CORNERS[(i+1)%4], Color("ffe6a4b9"), 2, true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
-			if game.tool == "road" or sim.can_build(n, game.kind, false) == "":
+			if game.tool == "road" or candidates.has(n):
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.resident >= 0 and game.resident < sim.s.carriers.size():
@@ -72,6 +86,8 @@ func _draw() -> void:
 			trace(sim.spur(cell))
 		diamond(cell, color, 2.2, true)
 		Pen.house(self, game.kind, G.pos(cell), 1.0, Color(color, 0.78))
+		if game.kind == "mill":
+			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),1.0,Color(color,0.78))
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
