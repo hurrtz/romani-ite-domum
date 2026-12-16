@@ -6,7 +6,13 @@
 
 ## Playback
 
-`sound.gd` mixes the theme and two weather beds. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches and levels in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
+`sound.gd` mixes five instrumental pieces with the cove, night and rain. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches and levels in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
+
+## Community themes
+
+**Decision · 2026-12-16.** Let each community open the five-piece rotation with its own theme. Sunlit Arcades, Indigo Tide, The Long Snow, Silk River and Homewaters play in that order, wrapping to the first piece. Use the player's settlement for the score, including while visiting the neighbour. Use the visible sky for rain, cove birds and insects. Let a piece finish in real time regardless of simulation speed. Voices get a little extra space by lowering the background mix four decibels.
+
+Run `node artwork/shores.mjs` for the four new themes and the night ambience. Both score scripts share [instruments](../../artwork/instruments.mjs). Only cove, rain and moonbay loop. Other tracks advance on the player's end signal. The [mixer test](sound_test.gd) seeks to the end of each recording and checks the next track.
 
 ## Voices
 

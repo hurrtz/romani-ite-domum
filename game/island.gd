@@ -127,6 +127,7 @@ func _ready() -> void:
 			if arg.begins_with("--scenario="):
 				opening = arg.trim_prefix("--scenario=")
 		sim.begin(144,opening,next_culture)
+		sound.select_song(next_culture)
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--ticks="):
 				ticks = clampi(arg.trim_prefix("--ticks=").to_int(), 0, 36000)
@@ -170,6 +171,7 @@ func store_game(slot: String) -> bool:
 
 func replace_game(town, camera: Vector2, factor: float) -> void:
 	sound.narrator.clear()
+	sound.select_song(town.s.culture)
 	sim = town
 	watching = false
 	center = camera
@@ -266,7 +268,6 @@ func _process(delta: float) -> void:
 		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
 	world.life.tracking = council.following
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
-	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
 	if message_left <= 0 and not sim.notices.is_empty():
 		var note: Dictionary = sim.notices.pop_front()
@@ -279,6 +280,7 @@ func _process(delta: float) -> void:
 	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
 	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
+	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
 	if not sound.silent and modal=="" and speed>0:
 		sound.work.update(shown(),world.life.focus,center,magnification,size,sound,delta)
 	var pointer := pointer_position()

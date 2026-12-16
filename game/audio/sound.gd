@@ -2,7 +2,14 @@ extends Node
 
 const Work = preload("work.gd")
 const Narrator = preload("narrator.gd")
-const THEME = preload("homewaters.mp3")
+const SCORE := [
+	["Sunlit Arcades",preload("arcades.mp3"),-0.4],
+	["Indigo Tide",preload("indigo.mp3"),1.8],
+	["The Long Snow",preload("longsnow.mp3"),0.0],
+	["Silk River",preload("silkriver.mp3"),0.4],
+	["Homewaters",preload("homewaters.mp3"),0.0]
+]
+const NIGHT = preload("moonbay.mp3")
 const COVE = preload("cove.mp3")
 const RAIN = preload("rain.mp3")
 const CUES := {
@@ -17,7 +24,9 @@ var work := Work.new()
 var levels := {"music":80, "effects":80, "voices":80}
 var isolated := false
 var silent := false
+var track := 0
 var song: AudioStreamPlayer
+var night: AudioStreamPlayer
 var surf: AudioStreamPlayer
 var rain: AudioStreamPlayer
 var sounds := {}
@@ -40,32 +49,52 @@ func setup(sandbox: bool, mute_output := false) -> void:
 	add_child(narrator)
 	narrator.silent = silent
 	narrator.configure(voices,captions,-7.0+gain("voices"))
-	song = player(THEME)
+	song = player(SCORE[track][1])
+	song.finished.connect(next_song)
+	night = player(NIGHT)
 	surf = player(COVE)
 	rain = player(RAIN)
 	song.stream_paused = not music
 	surf.stream_paused = not effects
 	rain.stream_paused = not effects
+	night.stream_paused = not effects
 	for id in CUES:
 		sounds[id] = player(CUES[id],false)
 
-func player(stream: AudioStream, loop := true) -> AudioStreamPlayer:
+func player(stream: AudioStream, autoplay := true) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = -70.0
 	add_child(p)
-	if loop and not silent:
+	if autoplay and not silent:
 		p.play()
 	return p
 
-func mix_frame(delta: float, wet: bool, reading: bool) -> void:
+func next_song() -> void:
+	select_song((track+1)%SCORE.size())
+
+func select_song(index: int) -> void:
+	if index==track and song.playing:
+		return
+	track = index
+	song.stream = SCORE[track][1]
+	song.volume_db = -62
+	if not silent:
+		song.play()
+		song.stream_paused = not music
+
+func mix_frame(delta: float, wet: bool, reading: bool, dusk := 0.0) -> void:
 	var mix_speed := 20.0 * delta
 	narrator.update(delta)
 	var fade := -4.0 if reading else 0.0
 	if narrator.playing:
 		fade -= 4.0
-	song.volume_db = move_toward(song.volume_db,-15.0 + fade + gain("music") if music else -80.0, mix_speed)
-	surf.volume_db = move_toward(surf.volume_db,(-28.0 if wet else -20.0)+fade+gain("effects") if effects else -80.0,mix_speed)
+	song.volume_db = move_toward(song.volume_db,-15.0 + SCORE[track][2] + fade + gain("music") if music else -80.0, mix_speed)
+	var day_gain := linear_to_db(maxf(.001,1.0-dusk))
+	var night_gain := linear_to_db(maxf(.001,dusk))
+	var base := (-28.0 if wet else -20.0)+fade+gain("effects")
+	surf.volume_db = move_toward(surf.volume_db,base+day_gain if effects else -80.0,mix_speed)
+	night.volume_db = move_toward(night.volume_db,base+night_gain if effects else -80.0,mix_speed)
 	rain.volume_db = move_toward(rain.volume_db,-23.0+fade+gain("effects") if effects and wet else -80.0,mix_speed)
 
 func cue(id: String) -> void:
@@ -103,12 +132,14 @@ func configure() -> void:
 	song.stream_paused = not music
 	surf.stream_paused = not effects
 	rain.stream_paused = not effects
+	night.stream_paused = not effects
 	if not music:
 		song.volume_db = -80.0
 	if not effects:
 		work.stop()
 		surf.volume_db = -80.0
 		rain.volume_db = -80.0
+		night.volume_db = -80.0
 		for p in sounds.values():
 			p.stop()
 	narrator.configure(voices,captions,-7.0+gain("voices"))

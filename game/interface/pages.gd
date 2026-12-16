@@ -48,7 +48,7 @@ func sound_settings() -> void:
 	var mixer = game.sound
 	var channels := ["music","effects","voices"]
 	var titles := ["Music","Island sounds","Voices"]
-	var examples := ["Instrumental score","Weather, work and alerts","Villagers and the watch"]
+	var examples := [mixer.SCORE[mixer.track][0],"Weather, work and alerts","Villagers and the watch"]
 	for row in channels.size():
 		var key: String = channels[row]
 		var top := y+82+76*row

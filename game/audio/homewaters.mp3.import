@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/homewaters.mp3-31925b92699c6720c87502511b3222
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0
