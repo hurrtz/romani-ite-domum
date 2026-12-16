@@ -4,7 +4,9 @@ const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = preload("../art/houses.png")
 const GOODS = preload("../art/goods.png")
-const PEOPLE = preload("../art/people.png")
+const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
+	preload("../art/fjord.png"),preload("../art/jade.png")]
+enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const NATURE = preload("../art/nature.png")
 const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard"]
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book"]
@@ -33,6 +35,15 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var origin := Vector2(28,40) if tex == MULES else Vector2(14,43)
 	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
 
-static func person(on: CanvasItem, index: int, point: Vector2) -> void:
-	var src := Rect2(Vector2(index % 12, floori(index / 12.0)) * ICON, ICON)
-	on.draw_texture_rect_region(PEOPLE, Rect2(point.round() - Vector2(16, 29), ICON), src)
+static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
+	var source := Rect2((direction*8+frame%8)*48,(role*7+pose)*48,48,48)
+	var area := Rect2((point - Vector2(24,43)*scale).round(),Vector2(48,48)*scale)
+	on.draw_texture_rect_region(PEOPLE[culture],area,source)
+
+static func cargo(on: CanvasItem, good: String, p: Vector2, v: Vector2, frame: int) -> void:
+	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
+	if v.y < 0:
+		loc += Vector2(-signf(v.x)*4,-2)
+	icon(on,good,loc,14)
+	on.draw_rect(Rect2((loc + Vector2(-3,1)).round(),Vector2(3,3)),Color("83402a"))
+	on.draw_rect(Rect2((loc + Vector2(-3,1)).round(),Vector2(3,2)),Color("f7b76a"))

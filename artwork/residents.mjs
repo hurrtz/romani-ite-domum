@@ -1,59 +1,10 @@
-import { Sheet, palette, pick, rnd, reseed } from './pixels.mjs'
+import { Sheet, palette, reseed } from './pixels.mjs'
 
 const ink=0x342538
 const cloth=[
   palette('643033 a03d30 d35132 ff8743 ffb958'),
   palette('213647 245567 2b8a98 44b8ad 9be7ca'),
-  palette('443734 935729 cd8423 f4b537 ffe677'),
-  palette('382e47 683c68 9e5072 d5778c ffaba2'),
-  palette('2c3936 435d3b 649340 9cc644 d3e868'),
-  palette('222c45 354579 496eab 71a4d3 b6dbf3')
 ]
-const skin=[palette('683534 b45d3f df8e54 ffbf75 ffdf9b'),palette('462738 814036 a85739 ce7741 e99755')]
-const hair=[0x754133,0x563338,0xd3873b,0x553139,0x9e4735,0x3c2a36]
-const s = new Sheet(32,32,12,12,[16,29])
-const swing=[0,2,3,1,-2,-3]
-for(let person=0;person<6;person++) for(let dir=0;dir<4;dir++) for(let i=0;i<6;i++) {
-  s.frame(person*24+dir*6+i)
-  s.flip = dir%2===1 ? -1 : 1
-  const rear = dir>=2, lift=[0,1,1,0,1,1][i], dy=-lift, c=cloth[person], f=skin[[0,1,0,0,1,0][person]]
-  const box=(x,y,w,h,tone)=>s.rect(x,y+dy,w,h,tone)
-  // Two planted feet with alternating toe-off and arm swing.
-  for(let leg of [1,-1]){
-    const x=leg*swing[i]+leg, y=(leg===1?[0,1,-1,-2,-1,-1]:[-1,-1,0,0,-1,-2])[i]
-    for(let n=-2;n<=1;n++) s.line(n+leg,-7+dy,x+n,y-1,n===-1?0x645062:ink)
-    s.rect(x-1,y-2,4,3,ink);s.line(x-1,y-2,x+1,y-2,0xa55732)
-    s.line(x,y-1,x+1,y-1,0x67332b)
-  }
-  box(-4,-13,9,8,ink)
-  box(-3,-13,7,7,c[2]);box(-3,-12,2,6,c[1]);box(0,-12,2,5,c[3])
-  box(-4,-8,9,2,0x522f32);box(1,-8,2,1,0xffdb77)
-  const arm=-3+Math.round(swing[i]*.8)
-  for(let n=-2;n<=1;n++) s.line(-3+n,dy-12,arm+n,dy-8,[ink,c[3],c[2],ink][n+2])
-  box(arm-1,-9,3,3,ink);box(arm,-9,2,2,f[3])
-  box(-3,-14,8,2,0xfdf2bf);box(-3,-13,3,1,0xd8965b)
-  box(-4,-20,9,7,ink);box(-3,-21,7,8,hair[person])
-  if(!rear){
-    box(0,-19,5,5,f[2]);box(1,-18,4,3,f[3]);box(4,-17,2,2,f[3])
-    box(2,-18,1,2,ink);box(-1,-17,2,2,f[3]);box(1,-14,3,1,f[1])
-    box(-3,-19,3,2,hair[person])
-    if(person===0 || person===4) box(0,-15,3,2,hair[person])
-  } else {
-    box(4,-17,1,2,f[2]);box(-3,-18,3,3,0x663333)
-  }
-  if(person%3===2){
-    s.ellipse(0,dy-21,6,3,ink);box(-4,-24,8,4,0xe29b40);box(-3,-24,6,1,0xffde78)
-    box(-7,-21,15,2,ink);box(-6,-21,13,1,0xffd66a)
-  } else if(person===3){
-    s.ellipse(-4,dy-18,3,3,ink);s.ellipse(-4,dy-19,2,2,0xbf6533);box(-3,-22,7,2,c[4])
-  } else {
-    s.ellipse(-1,dy-21,5,3,ink);s.ellipse(-1,dy-21,4,2,c[2])
-    box(-3,-23,5,1,c[4]);box(-5,-21,11,2,ink);box(-4,-21,9,1,c[3])
-    box(-6,-22,3,2,c[1]);box(-6,-23,2,1,c[3])
-  }
-}
-s.save('people')
-
 // Tiny goods use distinctive color and shape at both world and menu scales.
 const g = new Sheet(32,32,4,4,[16,16])
 reseed(816)

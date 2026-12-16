@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
-const WORKERS := {"lodge":0,"quarry":5,"farm":2,"pier":1,"fold":4}
+const WORKERS := {"lodge":6,"quarry":10,"farm":7,"pier":1,"fold":4}
 
 static func seaward(town, cell: int) -> Vector2:
 	var direction := Vector2(1,0)
@@ -75,13 +75,16 @@ static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 	var busy := phase >= 0.3125 and phase <= 0.6875
 	var side := signf(v.x)
 	var angle := (1 if v.x<0 else 0) + (2 if v.y<0 and not busy else 0)
-	var frame := 0 if busy else int(t*8)%6
+	var frame := int(t * (6 if busy else 12)) % 8
 	on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("2d242567"),3)
-	if busy and kind != "pier":
-		p.y += roundf(1.7*absf(sin(t*4.25)))
-	Pen.person(on,WORKERS[kind]*24+angle*6+frame,p)
+	var pose := Pen.Pose.WALK
+	if busy:
+		pose = Pen.Pose.STRIKE if kind in ["lodge","quarry"] else Pen.Pose.STIR
+	elif phase > 0.6875:
+		pose = Pen.Pose.LADEN
+	Pen.person(on,on.model.s.get("culture",0),WORKERS[kind],angle,pose,frame,p)
 	if phase>0.6875:
-		Pen.icon(on,Book.RECIPES[kind].out,p+Vector2(5*side,-11),13)
+		Pen.cargo(on,Book.RECIPES[kind].out,p,v,frame)
 	elif busy:
 		var hand := p+Vector2(4*side,-11)
 		if kind == "pier":

@@ -163,7 +163,7 @@ func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
 	for index in carriers:
-		var delta: Vector2 = (carriers[index]-at-Vector2(0,12)) / Vector2(9,14)
+		var delta: Vector2 = (carriers[index]-at-Vector2(0,15)) / Vector2(10,17)
 		if delta.length_squared() < closest:
 			nearest = index
 			closest = delta.length_squared()
@@ -181,15 +181,14 @@ func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
-	var frame := int(elapsed * 9.0 + person.badge) % 6 if person.velocity else 0
-	var step := Vector2(signf(direction.x) * 6.0, -11 - (1 if frame % 3 != 0 else 0))
-	draw_line(p - Vector2(5, 0), p + Vector2(6, 0), Color("36233563"), 3)
-	Pen.person(self, person.badge % 6 * 24 + angle * 6 + frame, p)
-	if person.loaded and not person.mule:
-		if direction.y < 0:
-			step = Vector2(-signf(direction.x) * 3.0, -12.0)
-		Pen.icon(self, model.s.freight[person.job].good, p + step, 14)
-		draw_rect(Rect2((p + step + Vector2(-2, 2)).round(), Vector2(3, 2)), Color("f4b76d"))
+	var walking: bool = person.velocity != 0
+	var frame := int(elapsed * (15.0 if walking else 3.2) + person.badge) % 8
+	var carrying: bool = person.loaded and not person.mule
+	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
+	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
+	Pen.person(self,model.s.get("culture",0),person.badge%6,angle,pose,frame,p)
+	if carrying:
+		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame)
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bay7rwti2opm8"
-path="res://.godot/imported/people.png-e5c223ab41a9c371441d9f46c0a3399d.ctex"
+uid="uid://b0e8yfrwebylr"
+path="res://.godot/imported/fjord.png-5534ec5959b8367747b97a243d2fc076.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/people.png"
-dest_files=["res://.godot/imported/people.png-e5c223ab41a9c371441d9f46c0a3399d.ctex"]
+source_file="res://art/fjord.png"
+dest_files=["res://.godot/imported/fjord.png-5534ec5959b8367747b97a243d2fc076.ctex"]
 
 [params]
 
