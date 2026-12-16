@@ -1,0 +1,197 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const Book = preload("catalog.gd")
+
+# s owns the saveable world. Indexes below are rebuilt on topology changes.
+var s: Dictionary
+var linked: Dictionary
+var territory: Dictionary
+var open_land: Dictionary
+var paths := {}
+var revision := 0
+var notices := []
+
+func start(world_seed := 144) -> void:
+	s = {
+		"seed": world_seed, "land": G.generate(world_seed), "roads": {}, "sites": {},
+		"carriers": [], "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
+		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
+		"ribbon": false
+	}
+	notices.clear()
+	put(G.HOME, "hall", true)
+	put(G.at(-3, 0), "lodge", true)
+	put(G.at(0, -3), "quarry", true)
+	put(G.at(-1, 2), "house", true)
+	put(G.at(2, -1), "farm", true)
+	put(G.at(4, 0), "pier", true)
+	for x in range(-3, 5):
+		s.roads[G.at(x, 1)] = true
+	for y in range(-3, 4):
+		s.roads[G.at(1, y)] = true
+	s.sites[G.HOME].stock = {"board": 15, "stone": 9, "log": 4, "bread": 5}
+	s.sites[G.at(-3, 0)].stock = {"log": 3}
+	s.sites[G.at(0, -3)].stock = {"stone": 2}
+	s.sites[G.at(2, -1)].stock = {"grain": 3}
+	s.sites[G.at(4, 0)].stock = {"fish": 2}
+	reindex()
+
+func put(cell: int, kind: String, ready: bool) -> void:
+	s.sites[cell] = {
+		"kind": kind, "ready": ready, "progress": 0.0, "stock": {},
+		"priority": false, "paused": false, "served": 0, "output": 0
+	}
+
+func reindex() -> void:
+	linked = G.connected(s.roads)
+	territory = {}
+	open_land = {}
+	paths.clear()
+	revision += 1
+	claim(G.HOME, 6.35)
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if b.kind == "post" and b.ready and connected(cell):
+			claim(cell, 5.2)
+	for cell in territory:
+		if s.land[cell] == "" and not s.sites.has(cell):
+			open_land[cell] = true
+
+func claim(cell: int, radius: float) -> void:
+	for n in G.near(cell, radius):
+		if s.land.has(n):
+			territory[n] = true
+
+func connected(cell: int) -> bool:
+	if linked.has(cell):
+		return true
+	for step in G.STEPS:
+		if linked.has(cell + step) and cell + step != G.HOME:
+			return true
+	return false
+
+func count(kind: String, ready_only := true) -> int:
+	var total := 0
+	for b in s.sites.values():
+		if b.kind == kind and (not ready_only or b.ready):
+			total += 1
+	return total
+
+func of_kind(kind: String) -> int:
+	for cell in s.sites:
+		if s.sites[cell].kind == kind:
+			return cell
+	return -1
+
+func notify(message: String) -> void:
+	notices.push_back(message)
+	if notices.size() > 8:
+		notices.pop_front()
+
+func route(start_cell: int, end_cell: int) -> Array:
+	var key := start_cell * G.COUNT + end_cell
+	if not paths.has(key):
+		paths[key] = G.path(start_cell, end_cell, linked)
+	return paths[key]
+
+func spur(cell: int) -> Array:
+	if connected(cell):
+		return [cell]
+	var goals := linked.duplicate()
+	# Leave a road tile between a site and the entrance to the Hall.
+	goals.erase(G.HOME)
+	if goals.is_empty():
+		for step in G.STEPS:
+			if open_land.has(G.HOME + step):
+				goals[G.HOME + step] = true
+	return G.path(cell, -1, open_land, goals)
+
+func can_build(cell: int, kind: String, auto_road := true) -> String:
+	if not Book.NAMES.has(kind) or kind == "hall":
+		return "Choose a building"
+	if not s.land.has(cell):
+		return "Choose dry land"
+	if not territory.has(cell):
+		return "Build a wayhouse to reach this plot"
+	if s.sites.has(cell) or s.roads.has(cell):
+		return "This plot is in use"
+	if s.land[cell] != "":
+		return "Choose an open meadow"
+	if kind in Book.COASTAL and not G.coast(s.land, cell):
+		return "Choose a plot beside the sea"
+	if Book.RESOURCE.has(kind):
+		var found := false
+		for n in G.near(cell, 3.1):
+			if s.land.get(n) == Book.RESOURCE[kind]:
+				found = true
+				break
+		if not found:
+			return "Needs a grove within 3 plots" if kind == "lodge" else "Needs granite within 3 plots"
+	if kind in ["wharf", "light"] and count(kind, false) > 0:
+		return "There is already one on the island"
+	if kind == "light" and s.orders < 3:
+		return "Fulfil three orders at the trading quay"
+	if auto_road and spur(cell).is_empty():
+		return "No clear road to the village"
+	return ""
+
+func build(cell: int, kind: String, auto_road := true) -> String:
+	var reason := can_build(cell, kind, auto_road)
+	if reason != "":
+		return reason
+	if auto_road:
+		var link := spur(cell)
+		for n in link:
+			if n != cell:
+				s.roads[n] = true
+	put(cell, kind, false)
+	reindex()
+	return ""
+
+func road_point(cell: int) -> bool:
+	return cell >= 0 and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
+
+func plan_road(first: int, last: int) -> Array:
+	if not road_point(first) or not road_point(last):
+		return []
+	return G.path(first, last, open_land)
+
+func pave(first: int, last: int) -> String:
+	var line := plan_road(first, last)
+	if line.is_empty():
+		return "No clear path between those plots"
+	var changed := false
+	for cell in line:
+		if not s.sites.has(cell) and not s.roads.has(cell):
+			s.roads[cell] = true
+			changed = true
+	if not changed:
+		return "Choose a stretch of open ground"
+	reindex()
+	return ""
+
+func remove_road(cell: int) -> String:
+	if not s.roads.has(cell):
+		return "Choose a road"
+	for person in s.carriers:
+		if cell in person.path.slice(person.cursor):
+			return "A carrier is using this route"
+	s.roads.erase(cell)
+	var old_linked := linked
+	linked = G.connected(s.roads)
+	for site in s.sites:
+		if not connected(site):
+			linked = old_linked
+			if connected(site):
+				s.roads[cell] = true
+				return "Lay another route to this building first"
+			linked = G.connected(s.roads)
+	for person in s.carriers:
+		if not connected(person.cell):
+			s.roads[cell] = true
+			linked = old_linked
+			return "A carrier still needs this road"
+	s.traffic.erase(cell)
+	reindex()
+	return ""
