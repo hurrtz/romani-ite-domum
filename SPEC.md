@@ -47,6 +47,10 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training. Let the player send an experienced guard to a new frontier without abandoning the old one.
 - Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control voices, effects and music independently.
 
+## Life after unification
+
+**Decision · 2026-12-16.** Let each neighbour remain a destination after joining. Use allied trade and friendly games to give late settlements a reason to run their roads, workshops and guard posts. Connect a new food and pottery branch to existing trades. Keep all new orders voluntary, protect the original charter and award each island's relics and unification bonus only once.
+
 ## Domain ownership
 
 - [Island rules](game/core/SPEC.md) define placement, the workforce, cargo, trade and the race.
