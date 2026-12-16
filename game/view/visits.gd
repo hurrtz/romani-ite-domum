@@ -11,6 +11,11 @@ const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
 const SUN := Color("ffdb68")
 const INK := Color("342734")
+const HOST_MAST := Vector2(50,12)
+const ALLY_MAST := Vector2(-57,8)
+
+static func screened(p: Vector2, group: Rect2) -> bool:
+	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
 
 static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 	if m.stage == "packing":
@@ -25,6 +30,22 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 	var pos := March.distance(m,alpha)
 	var end: float = minf(pos,m.route.size()-1-pos)
 	return center.lerp(group.get_center(),smoothstep(0,.61,end))
+
+# Frame the physical party while the camera is following or stopped nearby.
+# Include heads, panniers and the centre of the group on very tight bends.
+static func sight(on) -> Rect2:
+	var s: Dictionary = on.model.s
+	var m: Dictionary = s.mission
+	if m.get("stage") not in ["out","back"]:
+		return Rect2()
+	var area := Rect2()
+	for i in March.count(m):
+		var pos := March.member(s,m,i,on.fraction).origin
+		var frame := Rect2(pos-Vector2(16,35),Vector2(32,36))
+		area = frame if i==0 else area.merge(frame)
+	if on.tracking or (on.subject<0 and on.focus<0 and on.global_scale.x>=1.8 and on.visible_area.get_center().distance_to(area.get_center())<121):
+		return area
+	return Rect2()
 
 static func collect(on, objects: Array) -> void:
 	var s: Dictionary = on.model.s
@@ -44,9 +65,10 @@ static func collect(on, objects: Array) -> void:
 	if m.stage == "meet":
 		objects.append([p.y+185,"meeting",p,m])
 	else:
+		var watching: bool = on.sight.has_area()
 		for i in March.count(m):
 			var pose := March.member(s,m,i,on.fraction)
-			objects.append([pose.origin.y+(170 if on.tracking else 17),"party",pose.origin,m,pose.x,i])
+			objects.append([pose.origin.y+(170 if watching else 17),"party",pose.origin,m,pose.x,i])
 
 static func sparkle(on, p: Vector2, t: float) -> void:
 	for i in 5:
@@ -77,10 +99,13 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 			sparkle(on,p,t)
 		return
 	var other: int = e.id-Atlas.CULTURE
+	if screened(p,on.sight):
+		Pen.dwelling(on,"outpost",p,other,Color(1,1,1,.26))
+		return
 	Pen.dwelling(on,"outpost",p,other)
-	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+Vector2(32,12),1.2)
+	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+HOST_MAST,1.2)
 	if e.resolved >= 0:
-		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+Vector2(-40,8),1.0)
+		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)
 	if not present:
 		var pos := p+Vector2(-13+sin(t*0.83)*17,18+cos(t*0.83)*3)
 		Pen.person(on,other,1,1 if cos(t*0.83)<0 else 0,Pen.Pose.WALK,int(t*8)%8,pos)

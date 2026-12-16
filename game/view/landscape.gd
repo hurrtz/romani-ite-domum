@@ -43,3 +43,4 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	life.modulate = light
 	roads.refresh(town)
 	life.refresh(town, bounds, fraction)
+	weather.sight = life.sight

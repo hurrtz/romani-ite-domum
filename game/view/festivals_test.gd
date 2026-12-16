@@ -40,6 +40,11 @@ func run() -> void:
 		if i in [3,20,35]:
 			game.center = March.sample(m.route,March.distance(m,0)).origin
 			await frame("train%d"%i)
+			var bounds: Rect2 = game.world.life.sight
+			for member in March.count(m):
+				assert(bounds.has_point(March.member(game.sim.s,m,member,0).origin))
+			if i==20:
+				assert(game.world.life.Visits.screened(G.pos(pair.cell),bounds))
 	home("caravan")
 	print("PASS mixed team, final round, extra mule and stable scenes across a save")
 	await finish()

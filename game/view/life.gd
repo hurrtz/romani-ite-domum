@@ -36,6 +36,7 @@ var focus := -1
 var subject := -1
 var show_marker := false
 var tracking := false
+var sight := Rect2()
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or static_revision != town.revision or season != town.season():
@@ -46,6 +47,7 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 	visible_area = bounds.grow(140)
 	fraction = alpha
 	elapsed = (model.s.tick + alpha) * model.STEP
+	sight = Visits.sight(self)
 	queue_redraw()
 
 func prop(point: Vector2, id: int, size: float) -> void:
@@ -200,7 +202,10 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
-	if tracking and not model.s.mission.is_empty():
+	if sight.has_area():
+		inspected = true
+		target = sight.get_center()
+	elif tracking and not model.s.mission.is_empty():
 		inspected = true
 		target = Visits.point(model.s.mission,fraction,model.s)
 	elif not inspected and global_scale.x>=1.8:
@@ -219,6 +224,8 @@ func _draw() -> void:
 	if carriers.has(subject):
 		inspected = true
 		target = carriers[subject]
+	var meeting: Dictionary = model.s.mission
+	var playing: bool = meeting.get("stage")=="meet" and meeting.choice=="games" and G.pos(meeting.cell)==target
 	var cut := -1
 	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
@@ -226,6 +233,10 @@ func _draw() -> void:
 		if inspected and obj[1] in ["tree","prop","house","workshop","plan","crew"]:
 			var distance: Vector2 = obj[2]-target
 			var blocking := distance.y > 0 and distance.y < 103 and absf(distance.x) < 93
+			if sight.has_area():
+				blocking = sight.intersects(Rect2(obj[2]-Vector2(49,92),Vector2(98,102)))
+			if playing:
+				blocking = distance.y > 0 and distance.y < 117 and absf(distance.x) < 201
 			if carriers.has(subject):
 				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < 44
 			if cut >= 0:

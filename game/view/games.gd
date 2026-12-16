@@ -63,7 +63,7 @@ static func draw(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 		var count: int = home if side<0 else away
 		var team: int = s.culture if side<0 else e.id-Atlas.CULTURE
 		var direction := 0 if side<0 else 1
-		var mast := ground+Vector2(side*(position(count-1)+13),-7)
+		var mast := ground+Vector2(side*(position(count-1)+27),-7)
 		Pen.mover(on,Pen.FLAGS,team,int(t*8)%8,mast,1.06)
 		for index in range(count-1,-1,-1):
 			var id := index

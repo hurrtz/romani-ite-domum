@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Visits = preload("visits.gd")
 const Anchors = preload("../art/sockets.gd")
 const Pen = preload("brush.gd")
 
@@ -9,6 +10,7 @@ var seconds := 0.0
 var night := 0.0
 var precipitation := 0.0
 var area: Rect2
+var sight := Rect2()
 var bloom := GradientTexture2D.new()
 var lights := []
 
@@ -40,10 +42,37 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	var color := Color.WHITE.lerp(Color("ffbe8b"),dusk)
 	return color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)
 
-func pool(p: Vector2, width: float, energy: float) -> void:
+func glow(p: Vector2, width: float, energy: float) -> void:
 	var radius := Vector2(width,width)
 	draw_texture_rect(bloom,Rect2(p-radius,2.0*radius),false,Color(Color.WHITE,energy))
+
+func pool(p: Vector2, width: float, energy: float) -> void:
+	glow(p,width,energy)
 	lights.append([p,energy])
+
+# A concealed landing has no night lights. Once found, the windows follow
+# the host architecture and the standards double as lamps at the gate.
+func neighbours(padded: Rect2) -> void:
+	for cell in sim.s.landmarks:
+		var e: Dictionary = sim.s.landmarks[cell]
+		var p := G.pos(cell)
+		if e.found<0 or e.id<Visits.Atlas.CULTURE or not padded.has_point(p):
+			continue
+		if Visits.screened(p,sight):
+			continue
+		var meeting: bool = sim.s.mission.get("cell")==cell and sim.s.mission.stage=="meet"
+		for offset in Anchors.WINDOWS.get(Pen.key(e.id-Visits.Atlas.CULTURE,"outpost"),[]):
+			if offset.y < -10 and (offset.x<34 or offset.y < -16):
+				pool(p+offset,11,night*.54)
+			else:
+				glow(p+offset,13,night*.28)
+		pool(p+Visits.HOST_MAST-Vector2(0,41),19,night*.8)
+		if e.resolved>=0:
+			pool(p+Visits.ALLY_MAST-Vector2(0,34),19,night*.8)
+		if meeting:
+			for side in [-1,1]:
+				glow(p+Vector2(side*43,9),76,night*.29)
+
 
 func _draw() -> void:
 	if not sim:
@@ -66,6 +95,9 @@ func _draw() -> void:
 					var v := Vector2.from_angle(a+f)*Vector2(234,117)
 					draw_colored_polygon(PackedVector2Array([origin,origin+u,origin+v]),Color(1.0,0.83,0.47,0.073*night))
 				pool(origin,45,night)
+		neighbours(padded)
+		if sight.has_area():
+			glow(sight.get_center(),maxf(64,sight.size.x*.85),night*.29)
 		for r in sim.s.roads:
 			if r % 4 == 2 and padded.has_point(G.pos(r)):
 				pool(G.pos(r)+Vector2(0,-29),23,night*0.57)

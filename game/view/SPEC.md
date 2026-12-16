@@ -43,3 +43,5 @@ A valid plot for woodcutters or stonecutters previews the walking route alongsid
 Show a trader and a loaded animal travelling together. At the settlement, unload the offered wares into the partner's hands and bring the payment and traded goods back. A livestock trade sends two animals home. The ordered goods change hands during the meeting, while the council and stock ledger account for the full shipment.
 
 For a friendly match, keep the faces of the chosen guards. They set down their shields and grip the same rope. Mark the centre with a ribbon, pull it over a chalk line and award a point. Both parties play to three. Winning guards return with a medal.
+
+Light a discovered settlement after sunset. Add the second standard and its lamp after unification. Leave hidden settlements dark. Keep travelling parties visible behind roofs in close-up, when following them and when watching them pass at a fixed point.
