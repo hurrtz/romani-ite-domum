@@ -1,8 +1,11 @@
 extends "council.gd"
 
+const Treasury = preload("treasury.gd")
+
 func modal_panel() -> void:
 	match game.modal:
 		"council": council_panel()
+		"treasury": Treasury.draw(self)
 		"battle": battle_question()
 		"garrison": garrison_panel()
 		"relief": relief_panel()

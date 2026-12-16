@@ -101,6 +101,13 @@ func handle(game, action: String, arg: String) -> void:
 				target = first if first >= 0 else s.landmarks.keys().front()
 		view(game,target)
 		return
+	if action == "treasury" and s.landmarks.has(cell):
+		game.modal = "treasury"
+		return
+	if action == "exhibit" and game.modal == "treasury":
+		if s.landmarks.has(int(arg)):
+			cell = int(arg)
+		return
 	if action == "landmark":
 		view(game,int(arg))
 		return

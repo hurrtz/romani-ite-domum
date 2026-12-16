@@ -107,6 +107,7 @@ func council_panel() -> void:
 	var s: Dictionary = sim.s
 	var state = game.council
 	var joined := Atlas.joined(s)
+	button(Rect2(x+457,y+13,201,39),"Treasury    %d / %d" % [sim.relics.size(),s.landmarks.size()],"treasury",false,"Inspect your relics and the benefits they bring","chest")
 	Pen.icon(self,"treaty",Vector2(x+700,y+34),33)
 	write("United on day %d" % (1+floori(s.united_tick/1500.0)) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
 	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
@@ -135,7 +136,7 @@ func council_panel() -> void:
 			Pen.icon(self,"chest" if cache else "home",pos+Vector2(37,39),36)
 			desc += "   ·   Rumour"
 		else:
-			Pen.house(self,art,pos+Vector2(41,54),maxi(0,place.id-Atlas.CULTURE),0.81 if cache else 0.55)
+			Pen.miniature(self,art,maxi(0,place.id-Atlas.CULTURE),Rect2(pos+Vector2(9,8),Vector2(62,62)),1.0)
 			if place.resolved >= 0:
 				desc = Atlas.RELICS[place.id]
 			elif key == s.mission.get("cell"):
@@ -216,7 +217,8 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 		if village:
 			note += " " + People.DESCRIPTIONS[e.id-Atlas.CULTURE]
 		lines(note,x+53,y+345,554,17,IVORY,24)
-		button(Rect2(x+154,y+419,346,48),"Inspect supplies","ledger")
+		button(Rect2(x+49,y+419,270,48),"Inspect supplies","ledger")
+		button(Rect2(x+333,y+419,270,48),"See this relic","treasury",true,"","chest")
 	elif not m.is_empty():
 		in_progress(p,state,m)
 	elif state.posts.is_empty():

@@ -53,3 +53,7 @@ For each material, show units here, assigned (Due), required for a batch (Need) 
 ## Work trails
 
 Survey a valid resource plot before placing the building. Show a count by the cursor and mark the sources in the world. The dotted work trail uses mint and the connecting road uses gold. While a tool legend is visible, stack voice captions above it.
+
+## Island treasury
+
+From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal marks unification and the one-time shell award. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
