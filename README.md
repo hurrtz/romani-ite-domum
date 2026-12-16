@@ -2,6 +2,8 @@
 
 A private macOS settlement game about making a small coastal community thrive.
 
+Double-click [Play Alderwake.command](Play%20Alderwake.command) or open `dist/Alderwake.app`. The app runs offline. Click **First planks**, then a green dot on the meadow to place a sawmill. Press **?** for help or Escape for the island menu. Saves live in `~/Library/Application Support/Alderwake/saves`.
+
 See [the documentation index](DOCS_INDEX.md) for the product, architecture and decisions.
 
 ## Develop on Mac

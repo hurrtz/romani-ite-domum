@@ -11,5 +11,6 @@ Run the Node drawing scripts from the repository root. `pixels.mjs` owns the los
 | `node artwork/buildings.mjs` | `houses.png` | 4 × 4 frames at 128 × 160. Buildings 0–13 and site 14 pivot at (64,128). Windmill sails 15 rotate around (64,80). |
 | `node artwork/nature.mjs` | `nature.png` | 4 × 4 frames at 128 × 160. Pivot (64,128). Trees 0–5, deposits 6–7, meadow 8–11, sign 12, ship 13, flock 14 and grass 15. |
 | `node artwork/residents.mjs` | `people.png` and `goods.png` | 32 × 32 frames. Six residents, four directions and six frames, pivot (16,29). Goods use the catalog order followed by shell, resident and tool icons. |
+| `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |
 
 **Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state.

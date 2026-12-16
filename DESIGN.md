@@ -26,6 +26,10 @@ flowchart LR
 | 2026-12-16 | Godot 4.5.1, GDScript and a local macOS app | Gives us native input, graphics, audio and a standalone export. Large simulations must be profiled for script cost. |
 | 2026-12-16 | Separate deterministic simulation and visual time | Allows pause, fast-forward and reproducible headless playthroughs. Actors need interpolation between ticks. |
 | 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |
+## Local packaging
+
+`scripts/package` exports into `build/`, verifies the ad hoc signature and bundle category, then requires a clean release-mode capture before replacing `dist/Alderwake.app`. The previous build is kept in an ignored staging directory. The Finder launcher opens the app directly and can bootstrap a missing build. No remote service or signing account is involved.
+
 ## Session ownership
 
 The main scene creates a fresh model on successful load or new island. It replaces camera and simulation together and resets transient controls. Save ownership remains in [storage](game/storage/DESIGN.md). Captures and `--sandbox` bypass player save reads and writes. Session tests point storage at disposable folders.
