@@ -46,6 +46,11 @@ func run() -> void:
 		assert(fitted.size.x*10 == fitted.size.y*16)
 	game.isolated = true
 	root.add_child(game)
+	game.capture = "fixed-frame"
+	game._process(0.17)
+	game._process(0.4)
+	assert(game.sim.s.tick == 0 and game.accumulator == 0.0)
+	game.capture = ""
 	await process_frame
 	await process_frame
 	await press(KEY_SPACE)

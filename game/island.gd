@@ -206,6 +206,10 @@ func save_frame() -> void:
 	get_tree().quit(result)
 
 func _process(delta: float) -> void:
+	# A still capture has already advanced the requested number of ticks.
+	# Loading time must not affect its carriers, weather or animation phase.
+	if not capture.is_empty():
+		delta = 0.0
 	var size := get_viewport_rect().size
 	if modal.is_empty():
 		if not isolated and not write_protected:
@@ -232,7 +236,7 @@ func _process(delta: float) -> void:
 		reset_tools()
 	if resident >= 0 and follow:
 		var dest := Landscape.Life.person_pos(shown().s.carriers[resident],shown(),accumulator/Sim.STEP)
-		center = center.lerp(dest,1.0-exp(-8.0*delta))
+		center = dest if not capture.is_empty() else center.lerp(dest,1.0-exp(-8.0*delta))
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
 	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
