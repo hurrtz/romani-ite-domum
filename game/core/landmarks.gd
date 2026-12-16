@@ -180,6 +180,9 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if e.resolved >= 0 and (e.found < 0 or e.resolved < e.found):
 			return false
+		var trades = e.get("trades",0)
+		if not trades is int or trades<0 or trades>s.tick or (trades>0 and (e.id<CULTURE or e.resolved<0)):
+			return false
 		if e.id < CULTURE:
 			if e.choice not in ["","search"] or e.defence != 0:
 				return false

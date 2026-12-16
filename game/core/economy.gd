@@ -42,6 +42,9 @@ func total_stock() -> Dictionary:
 	var result := {}
 	for good in Book.GOODS:
 		result[good] = 0
+	var pack: Dictionary = s.mission.get("pack",{})
+	for good in pack:
+		result[good] += pack[good]
 	for site in s.sites.values():
 		for good in site.stock:
 			result[good] += site.stock[good]
@@ -127,7 +130,7 @@ func supplies(cell: int, good: String) -> bool:
 # the source shelf. It becomes cargo only when a resident collects it.
 func stock_report(good: String) -> Dictionary:
 	var report := {
-		"free":0, "booked":0, "moving":0, "held":0,
+		"free":0, "booked":0, "moving":s.mission.get("pack",{}).get(good,0), "held":0,
 		"producer":"", "workshops":[], "requests":[]
 	}
 	for kind in Book.RECIPES:
@@ -210,7 +213,7 @@ func dispatch() -> void:
 		var b: Dictionary = s.sites[cell]
 		if b.paused or not connected(cell) or cell == G.HOME:
 			continue
-		var rank := 0 if b.priority else (2 if b.ready else 1)
+		var rank := 0 if b.priority or (s.mission.get("choice")=="caravan" and cell==s.mission.post) else (2 if b.ready else 1)
 		queues[rank].append(cell)
 	for group in queues:
 		for cell in group:

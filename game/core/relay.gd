@@ -134,6 +134,9 @@ static func pass_edge(town, q: Dictionary) -> void:
 static func harness(town) -> void:
 	var s: Dictionary = town.s
 	var spare: int = s.team
+	var needed := 0
+	if s.mission.get("choice")=="caravan" and s.mission.stage=="packing":
+		needed = town.missing(s.mission.post,true).get("mule",0)
 	var waiting := []
 	for p in s.carriers:
 		if p.mule:
@@ -145,7 +148,7 @@ static func harness(town) -> void:
 				break
 	for p in waiting:
 		if spare <= 0:
-			if town.available(G.HOME,"mule") <= 0:
+			if town.available(G.HOME,"mule") <= needed:
 				break
 			s.sites[G.HOME].stock.mule -= 1
 			s.team += 1

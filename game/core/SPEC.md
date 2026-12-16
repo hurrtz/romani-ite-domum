@@ -111,3 +111,9 @@ Only one journey runs at a time. Cancel during packing to return goods. Parties 
 **Decision · 2026-12-16.** Let players explore without fighting. The costs favour different supply chains. Persuasion adds a person, victory gives practical experience. The peaceful charter remains playable on every seed.
 
 The [unification playthrough](../tests/unification_test.gd) runs the full economy on the original seed with each community. It builds the charter industries and light, runs barracks from domestic production, brings home three treasures, wins two battles and makes one agreement. No test inventory or site completion shortcuts are needed.
+
+## Return visits
+
+After either an agreement or a victory, the neighbouring settlement remains on the map. All visits still need a connected post that covers its courtyard. Send one party at a time. Recall is possible during packing. No repeat visit can award the initial relic, supplies, recruit or unification payment.
+
+A caravan takes the two listed goods and borrows one mule. The post has first claim over automatic road assignments on a mule at the Hall. Its cargo counts as moving until the exchange, when the returning cargo replaces it. The mule comes back too. The post receives the goods and the island earns the displayed shells on return, including the Harbour bell bonus when owned. Ordinary carriers transfer the stock to the Hall. Each neighbour rotates among three [orders](exchange.gd) in response to completed exchanges.

@@ -3,10 +3,11 @@ extends RefCounted
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const Atlas = preload("landmarks.gd")
+const Exchange = preload("exchange.gd")
 const Watch = preload("garrison.gd")
 const TILE_TICKS := 12
 const ROUND_TICKS := 24
-const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition"}
+const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan"}
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
 
 static func cost(id: int, choice: String, size: int) -> Dictionary:
@@ -59,14 +60,21 @@ static func route(s: Dictionary, site: int, cell: int) -> Array:
 		path = G.path(site,cell,trail)
 	return G.path(site,cell,s.land) if path.is_empty() else path
 
+static func allowed(e: Dictionary, choice: String) -> bool:
+	if not TITLES.has(choice) or e.get("found",-1)<0:
+		return false
+	if e.id<Atlas.CULTURE:
+		return choice=="search" and e.resolved<0
+	return choice=="caravan" if e.resolved>=0 else choice in ["offer","battle"]
+
 static func begin(town, cell: int, site: int, choice: String, size := 0, selected := []) -> String:
 	var s: Dictionary = town.s
 	if not s.mission.is_empty():
 		return "Wait for the current party to return"
 	var e: Dictionary = s.landmarks.get(cell,{})
-	if e.get("found",-1) < 0 or e.resolved >= 0:
+	if e.get("found",-1)<0:
 		return "Choose a discovered place with an open invitation"
-	if not TITLES.has(choice) or (choice == "search") != (e.id < Atlas.CULTURE):
+	if not allowed(e,choice):
 		return "Choose how to approach this place"
 	if not Watch.incoming(s,site).is_empty():
 		return "Wait for the change of watch"
@@ -106,7 +114,10 @@ static func supplies(s: Dictionary) -> Dictionary:
 	var m: Dictionary = s.mission
 	if m.get("stage") != "packing":
 		return {}
-	return cost(s.landmarks[m.cell].id,m.choice,m.crew.size())
+	var e: Dictionary = s.landmarks[m.cell]
+	if m.choice=="caravan":
+		return Exchange.packs(e,false)
+	return cost(e.id,m.choice,m.crew.size())
 
 static func next(m: Dictionary, stage: String) -> void:
 	m.elapsed = 0
@@ -122,6 +133,8 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 	if m.choice != "battle":
 		if m.elapsed >= (46 if m.choice == "search" else 60):
 			m.result = m.choice
+			if m.choice=="caravan":
+				m.pack = Exchange.packs(e,true)
 			next(m,"back")
 		return
 	if m.elapsed % ROUND_TICKS != 0:
@@ -137,9 +150,10 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 		m.result = "battle" if success(m) else "defeat"
 		next(m,"back")
 
-static func report(m: Dictionary, e: Dictionary) -> String:
+static func report(m: Dictionary, e: Dictionary, town) -> String:
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
+		"caravan": return "%s  ·  %s and %d shells" % [name,Book.label(Exchange.deal(e).bring),Exchange.payment(e,town)]
 		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
 		"offer": return "%s joined  ·  A new guard arrived" % name
 		"battle": return "Victory at %s, 3–%d  ·  +4 XP each" % [name,m.rounds.size()-3]
@@ -147,14 +161,21 @@ static func report(m: Dictionary, e: Dictionary) -> String:
 
 static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	var s: Dictionary = town.s
-	var label := report(m,e)
+	var label := report(m,e,town)
 	if m.choice == "battle":
 		e.attempts += 1
 	s.report = {"cell":m.cell,"tick":s.tick,"result":m.result,"label":label}
 	s.mission = {}
-	var news := {"offer":"treaty","battle":"victory","defeat":"defeat"}
+	var news := {"offer":"treaty","battle":"victory","defeat":"defeat","caravan":"exchange"}
 	town.notify(label,news.get(m.result,"recovered"))
 	if not success(m):
+		return
+	var stock: Dictionary = s.sites[m.post].stock
+	if m.choice=="caravan":
+		for good in m.pack:
+			stock[good] = stock.get(good,0)+m.pack[good]
+		s.shells += Exchange.payment(e,town)
+		e.trades = e.get("trades",0)+1
 		return
 	e.resolved = s.tick
 	e.choice = m.choice
@@ -164,7 +185,6 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		var g: Dictionary = s.guards[id]
 		g.wins += 1
 		g.xp = mini(Watch.MAX_XP,g.xp + Watch.RANK_STEP)
-	var stock: Dictionary = s.sites[m.post].stock
 	for good in Atlas.REWARDS[e.id]:
 		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):
@@ -184,7 +204,10 @@ static func advance(town) -> void:
 		"packing":
 			if not town.missing(m.post).is_empty():
 				return
-			town.consume(s.sites[m.post],supplies(s))
+			var goods := supplies(s)
+			town.consume(s.sites[m.post],goods)
+			if m.choice=="caravan":
+				m.pack = goods
 			next(m,"out")
 			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
 		"out":
@@ -206,7 +229,7 @@ static func valid(s: Dictionary) -> bool:
 	if s.has("report"):
 		if not s.report is Dictionary or not s.landmarks.has(s.report.get("cell")) or not s.report.get("label") is String:
 			return false
-		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search"]:
+		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search","caravan"]:
 			return false
 	var m: Dictionary = s.mission
 	if m.is_empty():
@@ -217,11 +240,16 @@ static func valid(s: Dictionary) -> bool:
 	var e: Dictionary = s.landmarks[m.cell]
 	if not Watch.incoming(s,m.post).is_empty():
 		return false
-	if not b.has("beds") or b.closing or not b.ready or e.resolved != -1 or e.found < 0:
+	if not b.has("beds") or b.closing or not b.ready or e.found < 0:
 		return false
-	if not TITLES.has(m.get("choice")) or (m.choice == "search") != (e.id < Atlas.CULTURE):
+	if not m.get("choice") is String or not allowed(e,m.choice):
 		return false
 	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
+		return false
+	if m.choice=="caravan" and m.stage!="packing":
+		if not m.get("pack") is Dictionary or m.pack!=Exchange.packs(e,m.stage=="back"):
+			return false
+	elif m.has("pack"):
 		return false
 	if not m.get("crew") is Array or (m.choice == "battle") == m.crew.is_empty():
 		return false
