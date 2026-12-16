@@ -3,3 +3,7 @@
 A private macOS settlement game about making a small coastal community thrive.
 
 See [the documentation index](DOCS_INDEX.md) for the product, architecture and decisions.
+
+## Develop on Mac
+
+Run `scripts/setup` once to install Godot 4.5.1 and its Mac export template into `.tools`. The setup downloads about 1.5 GB. Use `scripts/engine --headless --import` after fetching new assets, `scripts/engine` to run from source and `scripts/package` to build and verify a local ad hoc signed `dist/Alderwake.app`. Nothing is published.

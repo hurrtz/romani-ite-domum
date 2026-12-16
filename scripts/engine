@@ -1,0 +1,11 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")/.."
+engine="$PWD/.tools/Godot.app/Contents/MacOS/Godot"
+if [[ -n "${GODOT:-}" ]]; then engine="$GODOT"; fi
+if [[ ! -x "$engine" ]]; then
+    echo "Run scripts/setup to install the local Godot editor and Mac export template." >&2
+    exit 1
+fi
+cd "$PWD/game"
+exec "$engine" --path "$PWD" "$@"

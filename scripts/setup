@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Install the pinned editor and template inside this checkout.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p .tools
+cd .tools
+base=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+fetch_verified() {
+    local file="$1" digest="$2"
+    if [[ ! -f "$file" ]]; then
+        curl --fail --location --retry 3 "$base/$file" -o "$file.part"
+        mv "$file.part" "$file"
+    fi
+    echo "$digest  $file" | shasum -a 512 -c -
+}
+if [[ ! -x Godot.app/Contents/MacOS/Godot ]]; then
+    fetch_verified Godot_v4.5.1-stable_macos.universal.zip a91a7c3bb2faefafef41624fbd75705b91aec509823d41db595a38b79819e0f2e9c85eecdc7429c3159d8070604a3f4b4425aaa6094d7bcac147f52c89181ce9
+    ditto -x -k Godot_v4.5.1-stable_macos.universal.zip .
+fi
+if [[ ! -f templates/macos.zip ]]; then
+    fetch_verified Godot_v4.5.1-stable_export_templates.tpz 8a65c73541184fbcf1a7afedb37c9c15ed0f3babdaafe36ff47ccc515548ac84bc7563ba5b94c253e6085b121ac608b7e03d35dfc0b2c8c690a646a8755b57e5
+    unzip -qo Godot_v4.5.1-stable_export_templates.tpz 'templates/macos.zip'
+fi
+./Godot.app/Contents/MacOS/Godot --version
