@@ -1,0 +1,35 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p build logs
+scratch="$(mktemp -d "$PWD/build/audio.XXXXXXXX")"
+trap 'rm -f -- "$scratch/capture.avi"; rmdir "$scratch"' EXIT
+scripts/engine --resolution 480x300 --write-movie "$scratch/capture.avi" --fixed-fps 30 \
+  --disable-vsync --quit-after 900 --script res://tests/mix.gd >logs/mix.log 2>&1 || { tail -25 logs/mix.log; exit 1; }
+if ! grep -q '^PASS isolated audio' logs/mix.log || grep -Eq 'ERROR:|WARNING:' logs/mix.log; then
+  tail -28 logs/mix.log; exit 1
+fi
+ffmpeg -v error -y -i "$scratch/capture.avi" -vn -acodec pcm_s16le -ac 2 -ar 44100 logs/mix.wav
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs'
+const wav=readFileSync('logs/mix.wav')
+const sample=wav.indexOf('data')+8
+const db=x=>20*Math.log10(x)
+const cases=[['Speech',.16,3.8],['World',4.4,8.94],['Music',10.7,13.95],['Full mix',14.2,18.9],['Muted',19.48,21.92]]
+for(const [id,t,end] of cases){
+  let peak=0,l=0,r=0,stereo=0,total=0
+  for(let n=Math.floor(44100*t);n<44100*end;n++){
+    const a=wav.readInt16LE(sample+n*4)/32768,b=wav.readInt16LE(sample+n*4+2)/32768
+    peak=Math.max(peak,Math.abs(a),Math.abs(b))
+    l+=a*a;r+=b*b;stereo+=(a-b)**2;total++
+  }
+  const rms=db(Math.sqrt((l+r)/(total*2)))
+  console.log(id,db(peak).toFixed(1)+' dB peak',rms.toFixed(1)+' dB RMS')
+  if(id==='Muted'){
+    if(peak!==0) throw new Error('Leak into muted mix')
+  }else if(peak>.955||rms < -60 || (id!=='Speech' && stereo<.01)){
+    throw new Error('Missing, mono, or overloaded channel in '+id)
+  }
+}
+console.log('PASS real offline mix and audible channels with headroom')
+JS
