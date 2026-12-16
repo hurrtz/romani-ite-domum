@@ -204,9 +204,14 @@ func stock() -> void:
 	plate(Rect2(x+23,y+216,724,137),OCEAN)
 	Pen.miniature(self,producer,sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
 	write(make,x+157,y+250,20,IVORY,display)
-	var rate := Book.quantity(good,recipe.units) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
+	if report.producers.size()>1:
+		var other: String = report.producers[(report.producers.find(producer)+1)%report.producers.size()]
+		button(Rect2(x+332,y+225,189,34),"See "+Book.NAMES[other],"stock/"+good+"/"+other,false,"Show another source for this good","",14)
+	var rate := Book.quantity(good,Book.products(producer)[good]) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
 	if producer == "lodge":
 		rate = "One log per timber run"
+	if producer=="hunter":
+		rate = "One hide and 1–2 cuts of meat per trip"
 	if recipe.needs.is_empty():
 		write(rate,x+157,y+278,16,GOLD,heavy)
 		lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)

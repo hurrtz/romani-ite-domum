@@ -567,7 +567,14 @@ func act(command: String) -> void:
 				shelf = arg
 		"chain":
 			if Book.GOODS.has(arg):
-				recipes.open(shown(),arg)
+				var producer := parts[2] if parts.size()>2 else ""
+				if not producer and modal=="stock" and commodity==arg:
+					producer = allocation.producer
+				elif not producer and modal=="recipes" and arg in recipes.related:
+					producer = recipes.sources[arg]
+				elif not producer and modal=="" and selected>=0:
+					producer = shown().s.sites.get(selected,{}).get("kind","")
+				recipes.open(shown(),arg,producer)
 				modal = "recipes"
 		"stock":
 			if Book.GOODS.has(arg):
@@ -575,7 +582,12 @@ func act(command: String) -> void:
 					if arg in Book.SHELVES[group_name]:
 						shelf = group_name
 				commodity = arg
-				allocation = shown().stock_report(commodity)
+				var producer := parts[2] if parts.size()>2 else ""
+				if not producer and modal=="recipes":
+					producer = recipes.sources.get(arg,"")
+				elif not producer and modal=="" and selected>=0:
+					producer = shown().s.sites.get(selected,{}).get("kind","")
+				allocation = shown().stock_report(commodity,producer)
 				demand_page = 0
 				modal = "stock"
 		"demand": demand_page = int(arg)

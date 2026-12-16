@@ -9,15 +9,32 @@ const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 
 var game
 var checked := []
 var permitted := {}
-var nursery_key := []
-var trails_to_grove := {}
 
 func walks(sim, cell: int) -> Dictionary:
-	var key := [sim,sim.revision,cell]
-	if key!=nursery_key:
-		nursery_key = key
-		trails_to_grove = sim.Forester.paths(sim.s,cell)
-	return trails_to_grove
+	return sim.woodland_walks(cell)
+
+func tracks(sim, cell: int) -> Array:
+	var paths := walks(sim,cell)
+	var result := []
+	for a in sim.s.wildlife:
+		if paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
+			result.append(a)
+	return result
+
+func game_trails(sim, cell: int) -> void:
+	var range_color := Color("79deda99")
+	var paths := walks(sim,cell)
+	for n in paths:
+		for i in 4:
+			var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+			if n+side!=cell and not paths.has(n+side):
+				draw_line(G.pos(n)+CORNERS[i],G.pos(n)+CORNERS[(i+1)%4],range_color,1.3)
+	for a in tracks(sim,cell):
+		var spot: Vector2 = Life.Fauna.motion(a,sim.s.tick+game.world.life.fraction).pos
+		draw_arc(spot,21,0,TAU,25,Color("82ffbe"),1.8,true)
+		var pin := spot+Vector2(0,-53)
+		draw_circle(pin,13,Color("122f37eb"))
+		Pen.icon(self,"tracks",pin,20)
 
 func nursery(sim, hut: int, cell: int) -> void:
 	var paths := walks(sim,hut)
@@ -143,6 +160,8 @@ func _draw() -> void:
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
 			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),sim.s.culture,1.0,Color(color,0.78))
+		if ok and game.kind=="hunter":
+			game_trails(sim,cell)
 		if ok and game.kind=="forester":
 			var paths := walks(sim,cell)
 			for plot in paths:

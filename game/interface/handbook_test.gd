@@ -80,5 +80,5 @@ func run() -> void:
 	assert(Guide.opening(game)[0]=="yard")
 	hit("crossing")
 	assert(game.modal=="crossing")
-	print("PASS handbook mouse and keys, twelve chapters, paused clock, twelve openings, visiting and voyage")
+	print("PASS handbook mouse and keys, every chapter, paused clock, twelve openings, visiting and voyage")
 	await finish()

@@ -132,6 +132,11 @@ func supplies(cell: int, good: String) -> bool:
 # the source shelf. It becomes cargo only when a resident collects it.
 func stock_report(good: String, preferred := "") -> Dictionary:
 	var producers := Book.producers(good)
+	if producers.size()>1 and preferred not in producers:
+		for kind in producers:
+			if of_kind(kind)>=0:
+				preferred = kind
+				break
 	var report := {
 		"free":0, "booked":0, "moving":s.mission.get("pack",{}).get(good,0), "held":0,
 		"producers":producers, "producer":preferred if preferred in producers else producers.front(),

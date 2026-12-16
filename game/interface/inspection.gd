@@ -40,7 +40,12 @@ static func details(sim, cell: int) -> String:
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d carriers   ·   %d deliveries" % [sim.s.carriers.size(),sim.s.deliveries]
-		"house": return "One fish or loaf feeds a home for 42 s."
+		"house": return "One portion feeds a home for 42 s."
+		"hunter":
+			if b.has("hunt"):
+				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
+				return "%s   ·   %d cuts brought home" % [sim.Wildlife.NAMES[animal.kind],b.output]
+			return "%d cuts brought home" % b.output
 		"forester": return "%d planted   ·   %d plots marked" % [b.output,sim.s.plots.values().count(cell)]
 		"light": return "Ships follow the light home at night."
 	var r: Dictionary = Book.RECIPES[b.kind]
@@ -76,7 +81,9 @@ static func materials(sim, cell: int) -> Array:
 		return rows
 	var inputs: Dictionary = sim.needs(b)
 	if b.kind=="house" and b.ready:
-		inputs = {"bread":0,"fish":0}
+		inputs = {}
+		for food in Book.SUPPER:
+			inputs[food] = 0
 	for good in inputs:
 		var have: int = sim.input_count(cell,good)
 		var booked: int = sim.incoming(cell,good)
@@ -145,7 +152,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var rect := Rect2(p+Vector2(0,21+i*35),Vector2(326,32))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
 			if meal:
-				label = "Either fish or bread will do"
+				label = "Any one of these foods will do"
 			var hot: bool = on.register(rect,"stock/"+good,label)
 			on.plate(rect,on.JADE if hot else on.OCEAN)
 			var pos := rect.position+Vector2(0,6)
@@ -163,7 +170,13 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var summary := "%d here   ·   %d free" % [here,free]
 		on.button(Rect2(point,Vector2(184,36)),summary,"stock/"+out,false,"View %s in stock and in transit" % Book.GOODS[out].to_lower(),out,15)
 		on.button(Rect2(point+Vector2(191,0),Vector2(135,36)),"Production map","chain/"+out,false,"All inputs and uses","",14)
-		if b.kind=="lodge" and not on.game.watching:
+		if b.kind=="hunter":
+			var count: int = sim.amount(cell,"hide")
+			var hides := "%d here   ·   %d free" % [count,sim.available(cell,"hide")]
+			on.button(Rect2(p+Vector2(0,59),Vector2(184,36)),hides,"stock/hide",false,"Hides here and in transit","hide",15)
+			on.button(Rect2(p+Vector2(191,59),Vector2(135,36)),"Hide suppliers","chain/hide",false,"How hides reach your tanner","",14)
+			on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
+		elif b.kind=="lodge" and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Replant stumps within five plots","sapling")
 			on.write("Only a forester can replant stumps.",p.x+3,p.y+139,15,on.FAINT)
 		elif rows.is_empty():

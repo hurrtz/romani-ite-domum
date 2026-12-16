@@ -18,7 +18,7 @@ var downstream := []
 var uses := ""
 var reports := {}
 
-func open(town, good: String) -> void:
+func open(town, good: String, preferred := "") -> void:
 	focus = good
 	nodes.clear()
 	sources.clear()
@@ -29,9 +29,10 @@ func open(town, good: String) -> void:
 	depth = 0
 	for kind in Book.RECIPES:
 		var recipe: Dictionary = Book.RECIPES[kind]
-		sources[recipe.out] = kind
 		if recipe.needs.has(focus):
+			sources[recipe.out] = kind
 			related.append(recipe.out)
+	reports[good] = town.stock_report(good,preferred)
 	place(town,good,0)
 	uses = destinations(good)
 	if depth == 0:
@@ -47,10 +48,11 @@ func open(town, good: String) -> void:
 
 func place(town, good: String, level: int) -> Dictionary:
 	assert(level < Book.GOODS.size(),"Circular production chain")
-	var kind: String = sources[good]
-	var recipe: Dictionary = Book.RECIPES[kind]
 	if not reports.has(good):
 		reports[good] = town.stock_report(good)
+	var kind: String = reports[good].producer
+	sources[good] = kind
+	var recipe: Dictionary = Book.RECIPES[kind]
 	var entry := {"good":good,"kind":kind,"level":level,"children":[],"row":float(rows)}
 	depth = maxi(depth,level)
 	if recipe.needs.is_empty():
@@ -70,7 +72,7 @@ func destinations(good: String) -> String:
 		if cost.has(good):
 			list.append("construction")
 			break
-	if good in ["fish","bread"]: list.append("cottages")
+	if good in Book.SUPPER: list.append("households")
 	if good in Book.RECRUIT: list.append("recruitment")
 	if good in Book.FEAST: list.append("feasts")
 	if good in Book.BANQUET: list.append("banquets at the inn")
@@ -104,6 +106,10 @@ func draw(on) -> void:
 		intro = "Select a workshop to see all the ingredients it uses in one batch." if related else "Each arrow shows the construction cost in stone for one of these buildings."
 	on.write(intro,x+28,y+95,16,on.IVORY)
 	on.write(uses,x+28,y+125,15,on.GOLD,on.heavy)
+	var ways: Array = reports[focus].producers
+	if ways.size()>1:
+		var other: String = ways[(ways.find(sources[focus])+1)%ways.size()]
+		on.button(Rect2(box.end.x-212,y+78,190,42),"See "+Book.NAMES[other],"chain/"+focus+"/"+other,false,"Show another source for this good","",15)
 	var canvas := Rect2(x+20,y+144,size.x-40,size.y-234)
 	on.plate(canvas,on.INK)
 	for node in nodes:
@@ -176,15 +182,15 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	var kind: String = node.kind
 	var good: String = node.good
 	var state: Dictionary = reports[good]
-	var recipe: Dictionary = Book.RECIPES[kind]
 	var picked := focus==good
 	var hot: bool = on.register(area,"stock/"+good,"View "+Book.GOODS[good].to_lower()+" supplies")
 	on.plate(area,on.GOLD if picked else on.LINE)
 	on.plate(area.grow(-1),on.JADE if hot or picked else on.OCEAN)
-	var units: int = recipe.units
+	var units: int = Book.products(kind)[good]
 	Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(54,50)))
 	Pen.icon(on,good,p+Vector2(45,45),21)
-	on.write(Book.quantity(good,units).capitalize(),p.x+63,p.y+26,15,on.IVORY,on.heavy)
+	var output := "1–2 Meat" if good=="meat" else Book.quantity(good,units).capitalize()
+	on.write(output,p.x+63,p.y+26,15,on.IVORY,on.heavy)
 	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)
 	var name: String = Book.NAMES[kind]
 	var slot := Rect2(p+Vector2(5,59),CARD-Vector2(10,64))

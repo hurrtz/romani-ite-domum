@@ -14,6 +14,7 @@ const TOPICS := [
 	["shell","Ships & trade","From fishing hut to shipyard"],
 	["meal","Harvest","From clay to a banquet"],
 	["caravan","Allied villages","Visit an ally again"],
+	["tracks","Woodland","From the forest to the village"],
 	["treaty","Four peoples","People of the four shores"],
 	["book","Controls","Around the island"]
 ]
@@ -29,7 +30,7 @@ const LESSONS := [
 		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
-		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. A cottage takes fish or bread every 42 seconds if it can. Fed households speed up deliveries across the island."],
+		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. A home takes meat, fish or bread every 42 seconds if it can. Fed households speed up deliveries across the island."],
 		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","Choose a good on the top bar. Free stock can leave now. Other goods may be on the road or held for a job. Open Production map for all the ingredients. Give a waiting site high priority."]
 	],
@@ -67,6 +68,11 @@ const LESSONS := [
 		["outpost","treaty","Return to the village","After a treaty or a victory, press E and select that village. Keep a staffed post within reach. Send one party at a time. Recall is possible until the last supplies arrive."],
 		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare mule. It returns with the goods and shells. Every village has three rotating orders."],
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
+	],
+	[
+		["forester","sapling","Start a grove","Woodcutters leave stumps. Place a free forester’s hut within five plots. Foresters replant stumps on their own. Choose Plant a grove to mark empty meadows. Saplings take 32 seconds to mature."],
+		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
+		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. Feed households and supply the tannery with hides and water. If the hunter stops, check which rack is full."]
 	]
 ]
 const SHORTCUTS := [
@@ -98,7 +104,11 @@ static func links(game, page: int) -> Array:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
 			return [["mule","Train a mule","chain/mule"],["caravan","Open Council","council"]]
-		10: return [["book","Island charter","charter"],["home","New island…","new"]]
+		10:
+			if game.watching:
+				return [["home","Back to my island","visit"]]
+			return [["sapling","Forester’s hut","choose/forester"],["tracks","Hunter’s hut","choose/hunter"]]
+		11: return [["book","Island charter","charter"],["home","New island…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
@@ -123,14 +133,15 @@ static func draw(on) -> void:
 	var y := panel.position.y
 	on.window(panel,"Island handbook")
 	on.write("The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
+	var gap := floorf(634.0/TOPICS.size())
 	for i in TOPICS.size():
-		var tab := Rect2(x+24,y+84+i*52,220,46)
+		var tab := Rect2(x+24,y+84+i*gap,220,gap-5)
 		var active := page == i
 		var hot: bool = on.register(tab,"topic/%d" % i)
 		on.plate(tab,on.GOLD if active else on.BRASS if hot else on.LINE)
 		on.plate(tab.grow(-1),on.JADE if active else on.OCEAN if hot else on.DEEP)
-		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,23),28)
-		on.write(TOPICS[i][1],tab.position.x+54,tab.position.y+29,17,on.GOLD if active else on.IVORY,on.heavy)
+		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,tab.size.y*.5),minf(28,tab.size.y-6))
+		on.write(TOPICS[i][1],tab.position.x+54,tab.get_center().y+6,17,on.GOLD if active else on.IVORY,on.heavy)
 	var a := x+272
 	on.write(TOPICS[page][2],a,y+115,24,on.GOLD,on.display)
 	on.write("%02d   /   %02d" % [page+1,TOPICS.size()],panel.end.x-151,y+113,16,on.MINT,on.heavy,on.R,118)

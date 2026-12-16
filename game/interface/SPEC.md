@@ -50,7 +50,7 @@ Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Twe
 
 On a build card, show working time for ground preparation and assembly on hover. At a site, distinguish levelling, waiting for materials, the foundations, frame, walls and finishing. Time remaining counts work, excluding any delivery delays. A crewed workplace lists how many people are on site and who is coming. Hover over the count for the job titles.
 
-For each material, show units here, assigned (Due), required for a batch (Need) and still unassigned (Short). An extra buffer can bring stock above one batch. Cottages accept either fish or bread. Show both without implying they require both. Link a row to island supply and the output to the production map. At the Hall, offer the same shelves as the ledger. Keep construction, frontier deliveries and voyage stages visible as orders change. At the inn, distinguish the active bonus from the next menu. Show a recipe, benefit and any reset cost before changing the order.
+For each material, show units here, assigned (Due), required for a batch (Need) and still unassigned (Short). An extra buffer can bring stock above one batch. Cottages accept any one of the listed foods. Show each without implying they need all of them. Link a row to island supply and the output to the production map. At the Hall, offer the same shelves as the ledger. Keep construction, frontier deliveries and voyage stages visible as orders change. At the inn, distinguish the active bonus from the next menu. Show a recipe, benefit and any reset cost before changing the order.
 
 ## Work trails
 
@@ -75,3 +75,5 @@ From Council or the map, open a joined village. See how the village joined, its 
 ## Marking woodland
 
 **Decision · 2026-12-17.** Inspect the forester's hut and choose **Plant a grove**. This mode shows clear ground in green, stumps in gold and each requested planting with a sapling marker. Click the same spot again or use Clear to withdraw the order. Right-click stops marking. Clicking a stump selects a nearby forester or opens placement for a new one. A visitor can only watch. Exercise the same hit targets in [the nursery check](nursery_test.gd).
+
+**Decision · 2026-12-17.** Mark game in reach when placing a hunter’s hut. Show the area a hunter can walk, the nearby animal count, the current animal and both racks. From the hut or the ledger, inspect all sources for hides. Keep the chosen source when switching between supply and the production map. A different view never reroutes deliveries. See the [walkthrough](gamekeeper_test.gd) and Woodland in the [handbook](handbook.gd).

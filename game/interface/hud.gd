@@ -248,6 +248,8 @@ func tools() -> void:
 			info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
 			if game.kind in Book.GARRISONS:
 				info = Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
+			elif game.kind=="hunter":
+				info = "Hunter’s hut   ·   Tracks mark nearby game   ·   Animals move between plots"
 			elif game.kind in ["lodge","quarry"]:
 				info = Book.NAMES[game.kind] + "   ·   Mint marks the work trail   ·   Gold marks the road"
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
@@ -277,6 +279,9 @@ func world_tip() -> void:
 			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
 		if valid:
 			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
+			if game.kind=="hunter":
+				var nearby: int = game.plans.tracks(sim,cell).size()
+				reason += "  ·  "+(Book.numbered(nearby,"animal")+" in reach" if nearby else "No game here now")
 			if Book.RESOURCE.has(game.kind):
 				var survey: Dictionary = game.plans.prospect(sim,cell,game.kind)
 				if survey.waiting:
