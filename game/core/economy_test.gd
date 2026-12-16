@@ -1,0 +1,41 @@
+extends SceneTree
+
+const Economy = preload("economy.gd")
+const G = preload("grid.gd")
+
+func _init() -> void:
+	var v := Economy.new()
+	v.start()
+	assert(v.s.carriers.size() == 10)
+	assert(v.total_stock().log == 7)
+	assert(v.build(G.at(-2, 2), "saw") == "")
+	assert(v.build(G.at(-1, -1), "mill", false) == "")
+	for i in range(20):
+		v.advance()
+		assert(v.total_stock().log == 7)
+		assert(v.total_stock().stone == 11)
+	assert(v.count("saw") == 0)
+	assert(v.s.deliveries == 0)
+	for i in range(600):
+		v.advance()
+	assert(v.count("saw") == 1)
+	assert(v.s.made.board > 0)
+	assert(v.s.deliveries > 20)
+	assert(v.count("mill") == 0)
+	assert(v.s.sites[G.at(-1, -1)].stock.is_empty())
+	assert(v.pave(G.at(-1, -1), G.at(-1, 1)) == "")
+	assert(v.build(G.at(0, 3), "oven") == "")
+	assert(v.build(G.at(2, 2), "house") == "")
+	for i in range(1500):
+		v.advance()
+		if i % 10 == 0:
+			for cell in v.s.sites:
+				for good in v.s.sites[cell].stock:
+					assert(v.available(cell, good) >= 0)
+	assert(v.s.made.bread >= 4 and v.s.eaten > 0)
+	assert(v.s.carriers.size() == 13)
+	assert(v.total_stock().log == 7 + v.s.made.log - 2 - v.s.made.board / 2)
+	assert(v.total_stock().stone == 11 + v.s.made.stone - 7)
+	assert(v.s.history.size() == 21)
+	print("PASS cargo conservation, manual connections, timber, meals and growth")
+	quit()

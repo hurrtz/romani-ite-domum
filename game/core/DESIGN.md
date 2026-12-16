@@ -12,3 +12,19 @@ Use breadth-first search in a fixed cardinal order for shortest paths and connec
 ## Topology
 
 `village.gd` owns the mutable save dictionary `s`. `reindex` rebuilds the reachable road set, claims and open cells, forgets cached routes and advances a revision for presentation caches. Site placement and previews share validation. Rejected edits leave the board intact.
+## Cargo lifecycle
+
+`economy.gd` extends the board with a 10 Hz clock. Advance movement, then work. Every fifth tick assign trips. Sample inventory every ten seconds and retain six minutes. Edge traffic decays once a second.
+
+```mermaid
+stateDiagram-v2
+    Idle --> Reserved: Assign one unit
+    Reserved --> Carrying: Pickup removes from source
+    Carrying --> Idle: Arrival credits destination
+    Idle --> Visiting: Spare resident
+    Visiting --> Idle: Arrive
+```
+
+Incoming demand counts both reserved and loaded trips. Available stock excludes uncollected reservations. The route combines the approach to a source and the actual delivery. The pickup index separates them. A carrier starts loaded if already at the source. Occupants sharing a road edge slow one another.
+
+**Decision · 2026-12-16.** Keep one persistent resident per carrier. Travel to pickup consumes time, which makes the effect of distance and extra housing visible. Cached site-to-site paths are immutable. Trips own their position along a path.

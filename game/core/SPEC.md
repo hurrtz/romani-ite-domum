@@ -13,3 +13,12 @@
 - A build order can wait for supplies. Automatic connections are optional. A disconnected site waits for a road. A road removal must preserve access to connected buildings and active routes.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. Woodcutters need no materials. A new timber supply can always restart stalled construction.
+## Supply and residents
+
+- Carriers reserve stock, walk to collect it and hand it over at the destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
+- Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
+- Ten residents start on the island. Each further cottage adds three. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
+- Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. Sites need every listed material before any construction progress.
+- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. The sequence repeats after four voyages.
+
+**Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
