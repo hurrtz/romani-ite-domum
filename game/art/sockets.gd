@@ -16,6 +16,7 @@ const WINDOWS := {
 	11: [Vector2(-42, -14), Vector2(-20, -3), Vector2(0, -19)],
 	12: [Vector2(0, -58)],
 	13: [Vector2(1, -82)],
+	16: [],
 }
 
 const FLUES := {
