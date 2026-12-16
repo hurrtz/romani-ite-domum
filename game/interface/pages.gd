@@ -7,6 +7,7 @@ var totals := {}
 func modal_panel() -> void:
 	match game.modal:
 		"ledger": ledger()
+		"stock": stock()
 		"charter": charter()
 		"crossing": crossing()
 		"help": guide()
@@ -97,7 +98,7 @@ func ledger() -> void:
 	window(box, "Island ledger")
 	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
 	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
-	write("All stocks include deliveries on the road and materials at sites.", x+26,y+95,16,FAINT)
+	write("Select a good to trace its supplies. Totals include cargo and materials at sites.", x+26,y+95,16,FAINT)
 	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
 	var offsets := [58,224,325,420,548,755]
 	for i in labels.size():
@@ -105,8 +106,9 @@ func ledger() -> void:
 	var row := 0
 	for good in Book.GOODS:
 		var cy := y + 171 + row*49
-		if row % 2 == 0:
-			plate(Rect2(x+24,cy-21,832,44),OCEAN,3)
+		var hover := register(Rect2(x+24,cy-21,656,44),"stock/"+good,"View supply and demand")
+		if hover or row % 2 == 0:
+			plate(Rect2(x+24,cy-21,832,44),JADE if hover else OCEAN,3)
 		Pen.icon(self,good,Vector2(x+52,cy),31)
 		write(Book.GOODS[good],x+79,cy+6,17,IVORY,heavy)
 		for j in 3:
@@ -124,6 +126,70 @@ func ledger() -> void:
 	write(Book.label(sim.order().cargo) + "   ·   Earn %d shells" % sim.order().pay,x+28,y+667,16,GOLD,heavy)
 	write("%d orders filled" % sim.s.orders,x+614,y+633,16,FAINT,heavy)
 	write("%d trips completed" % sim.s.deliveries,x+614,y+666,16,FAINT,heavy)
+
+func stock() -> void:
+	var good: String = game.commodity
+	var report: Dictionary = game.allocation
+	var box := Rect2(size/2-Vector2(385,326),Vector2(770,652))
+	var x := box.position.x
+	var y := box.position.y
+	window(box,Book.GOODS[good]+" supply")
+	Pen.icon(self,good,Vector2(x+367,y+33),36)
+	write("%d on island" % totals[good],x+392,y+41,17,GOLD,heavy)
+	button(Rect2(x+554,y+15,145,36),"Full ledger","ledger",false,"View all goods","board",15)
+	var labels := ["Free to move","Reserved","On the road","Held at sites"]
+	var values := [report.free,report.booked,report.moving,report.held]
+	for i in 4:
+		var area := Rect2(x+23+i*182,y+85,177,76)
+		plate(area,OCEAN)
+		centered(str(values[i]),Rect2(area.position+Vector2(0,7),Vector2(177,32)),22,MINT if i==0 else IVORY,display)
+		centered(labels[i],Rect2(area.position+Vector2(0,40),Vector2(177,29)),15,FAINT)
+	lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
+	var producer: String = report.producer
+	var recipe: Dictionary = Book.RECIPES[producer]
+	var make: String = Book.NAMES[producer]
+	plate(Rect2(x+23,y+216,724,137),OCEAN)
+	Pen.house(self,producer,Vector2(x+90,y+311),0.94)
+	if producer == "mill":
+		Pen.house(self,"sails",Vector2(x+84,y+259),0.82)
+	write(make,x+157,y+250,20,IVORY,display)
+	var rate := "%d %s every %d s" % [recipe.units,Book.GOODS[good].to_lower(),recipe.seconds]
+	if recipe.needs.is_empty():
+		write(rate,x+157,y+278,16,GOLD,heavy)
+		write(Book.DESCRIPTIONS[producer],x+157,y+317,15,FAINT)
+	else:
+		var part: String = recipe.needs.keys()[0]
+		write(rate+"  ·  Needs "+Book.label(recipe.needs),x+157,y+278,15,GOLD,heavy)
+		button(Rect2(x+157,y+294,180,40),"Trace "+Book.GOODS[part].to_lower(),"stock/"+part,false,"Find the input",part,15)
+	var found: Array = report.workshops
+	if found.size() > 0:
+		button(Rect2(x+536,y+239,191,40),"Find "+make.to_lower(),"inspect/"+str(found[0]),false,"Inspect the first producer","",15)
+	else:
+		centered("None on the island",Rect2(x+516,y+239,211,40),15,FAINT)
+	if not game.watching:
+		button(Rect2(x+536,y+292,191,40),"Build "+make.to_lower(),"choose/"+producer,true,"Choose a plot","",15)
+	var orders: Array = report.requests
+	var page: int = game.demand_page
+	write("Waiting for "+Book.GOODS[good].to_lower(),x+24,y+395,20,IVORY,display)
+	if orders.size() > 3:
+		var pages := ceili(orders.size()/3.0)
+		button(Rect2(x+580,y+365,165,40),"More  ·  %d / %d" % [page+1,pages],"demand/"+str((page+1)%pages))
+	if orders.is_empty():
+		centered("No active sites are short of this good.",Rect2(x+23,y+443,724,83),16,MINT)
+	for j in range(page*3,mini(page*3+3,orders.size())):
+		var item: Dictionary = orders[j]
+		var site: Dictionary = sim.s.sites[item.cell]
+		var top := y+411+(j%3)*57
+		var row := Rect2(x+23,top,724,52)
+		var hot := register(row,"inspect/"+str(item.cell),"Inspect this site")
+		plate(row,JADE if hot else OCEAN)
+		Pen.house(self,site.kind,Vector2(x+55,top+38),0.34)
+		write(Book.NAMES[site.kind],x+87,top+33,17,IVORY,heavy)
+		write("%d short" % item.missing,x+286,top+33,16,ORANGE,heavy)
+		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
+		write(status,x+421,top+33,16,FAINT)
+		write("Inspect  ›",x+648,top+33,16,GOLD,heavy)
+	write("Shortfalls exclude promised deliveries, spare stock and household meals.",x+24,y+619,15,FAINT)
 
 func charter() -> void:
 	var box := Rect2(size/2 - Vector2(414,354),Vector2(828,708))
@@ -201,7 +267,7 @@ func guide() -> void:
 	var entries := [
 		["saw","Start with a sawmill","Click First planks, then a green dot on the meadow. Carriers deliver logs and stone. The sawmill supplies planks for new buildings."],
 		["house","Shape the roads","Auto road connects sites. Press R and click two plots to lay paths. Right-click to finish. Select a busy road to pave it with stone."],
-		["mill","Follow the goods","Click a carrier to follow their route. Inspect a building to prioritize deliveries. A mill and bakery turn grain into bread."],
+		["mill","Follow the goods","Select a good in the top bar to see where it comes from and who needs it. Click a carrier to follow it. Prioritize deliveries at a site."],
 		["post","Grow and trade","Cottages add carriers. A wayhouse extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
 	]
 	for i in entries.size():

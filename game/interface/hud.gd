@@ -78,9 +78,9 @@ func top() -> void:
 			number = sim.s.shells
 			title = "Shells for trade"
 		else:
-			title += "  ·  %d in the hall" % sim.amount(G.HOME, icon)
+			title += "  ·  %d in the hall  ·  View supply" % sim.amount(G.HOME, icon)
 		var slot := Rect2(x, 23, bw, 45)
-		if register(slot, "ledger", title):
+		if register(slot, "stock/"+icon if Book.GOODS.has(icon) else "ledger", title):
 			plate(slot, OCEAN)
 		if i == 1 or i == 10:
 			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)

@@ -26,6 +26,9 @@ var capture := ""
 var isolated := false
 var disk := Saves.new()
 var slot_info := {}
+var commodity := ""
+var allocation := {}
+var demand_page := 0
 var chosen_slot := ""
 var write_protected := false
 var next_seed := 144
@@ -345,6 +348,7 @@ func act(command: String) -> void:
 		"group": group = arg
 		"auto": auto_road = not auto_road
 		"choose":
+			modal = ""
 			reset_tools()
 			kind = arg
 			tool = "build"
@@ -352,6 +356,7 @@ func act(command: String) -> void:
 				if kind in Book.GROUPS[tab]:
 					group = tab
 		"inspect":
+			modal = ""
 			reset_tools()
 			selected = int(arg)
 			center = G.pos(selected)
@@ -391,6 +396,13 @@ func act(command: String) -> void:
 			else:
 				tell(reason)
 		"menu","ledger","charter","help": modal = command
+		"stock":
+			if Book.GOODS.has(arg):
+				commodity = arg
+				allocation = shown().stock_report(commodity)
+				demand_page = 0
+				modal = "stock"
+		"demand": demand_page = int(arg)
 		"crossing":
 			if sim.s.ribbon:
 				survey = Crossing.suggest(sim)
