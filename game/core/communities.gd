@@ -29,9 +29,19 @@ const FAMILY := [
 	["Shu","Han","Zhou","Chen","Sun","Li","Gu","Wen","Luo","Wang","Min","Lan"]
 ]
 
-static func citizen(culture: int, id: int) -> String:
+# A separate set of family names keeps the first reserve guards distinct
+# from carriers with the same badge number.
+const HOUSES := [
+	["Vesta","Caro","Pavo","Nauta","Lito","Tellus","Rosa","Doria","Alto","Pia","Ala","Luna"],
+	["Camara","Diarra","Dembélé","Ka","Diop","Kanté","Ndao","Fall","Coulibaly","Gaye","Sarr","Kane"],
+	["Knut","Storm","Havn","Tarn","Eik","Skog","Vale","Lyng","Frost","Flint","Dune","Moss"],
+	["Ma","Wu","He","Yang","Guo","Hu","Xu","Zhao","Gao","Cheng","Deng","Tang"]
+]
+
+static func citizen(culture: int, id: int, watch := false) -> String:
 	var name: String = GIVEN[culture][id%12]
-	var family: String = FAMILY[culture][(id*7+floori(id/12.0))%12]
+	var pool: Array = HOUSES[culture] if watch else FAMILY[culture]
+	var family: String = pool[(id*7+floori(id/12.0))%12]
 	var suffix := "" if id<144 else " "+str(1+floori(id/144.0))
 	return (family+" "+name if culture==3 else name+" "+family)+suffix
 

@@ -96,3 +96,5 @@ Release unused goods and prizes through real road deliveries. Subtract outbound 
 ## Notices
 
 **Decision · 2026-12-16.** Keep the latest eight notices outside the saveable simulation. Each pairs a display string with a stable event name. The interface chooses whether and when to play a related voice. Rules, turn timing and restored state do not depend on audio or presentation text.
+
+**Decision · 2026-12-16.** A guard's origin supplies their name and clothing. Use the guard index for local recruits. A neighbour sends only one volunteer, so use the island seed and that community's identity for their appearance. This lets the same volunteer walk back with the envoy and join the watch even if the barracks added someone en route. A guard without an origin in an earlier snapshot is local.

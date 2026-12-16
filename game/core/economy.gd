@@ -292,7 +292,7 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			b.output += 1
 			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
-			notify("%s joined the watch" % Communities.citizen(s.culture,s.guards.size()-1),"recruit")
+			notify("%s joined the watch" % Garrison.full_name(s,s.guards.back()),"recruit")
 		return
 	if b.kind == "house":
 		if b.served <= s.tick:

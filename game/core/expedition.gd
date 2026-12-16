@@ -145,7 +145,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	e.resolved = s.tick
 	e.choice = m.choice
 	if m.choice == "offer":
-		Watch.recruit(s,G.HOME,town.route(m.post,G.HOME))
+		Watch.recruit(s,G.HOME,town.route(m.post,G.HOME),e.id-Atlas.CULTURE)
 	for id in m.crew:
 		var g: Dictionary = s.guards[id]
 		g.wins += 1

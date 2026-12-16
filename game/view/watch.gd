@@ -32,10 +32,11 @@ static func collect(on, objects: Array) -> void:
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false) -> void:
 	var moving := not v.is_zero_approx()
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
-	var frame := int(on.elapsed * (14.0 if moving else 4.0) + g.id) % 8
+	var id := Guard.identity(on.model.s,g)
+	var frame := int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
 	var side := (1 if v.x<0 else 0) + (2 if v.y<0 else 0)
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-	Pen.person(on,on.model.s.culture,Pen.WATCH[g.id%Pen.WATCH.size()],side,pose,frame,p)
+	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p)
 	var rank := Guard.rank(g)
 	for i in rank:
 		var bead := p+Vector2(3*i+1-1.5*rank,-40)

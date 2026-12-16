@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
+const People = preload("communities.gd")
 const RANKS := ["Recruit","Guard","Corporal","Sergeant","Captain"]
 const RANK_STEP := 4
 const MAX_XP := 4*RANK_STEP
@@ -13,11 +14,21 @@ static func prepare(b: Dictionary) -> void:
 	b.train = false
 	b.drill = 0.0
 
-static func recruit(s: Dictionary, station := G.HOME, road := []) -> void:
+static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) -> void:
 	s.guards.append({
 		"id":s.guards.size(), "station":station, "path":road, "position":0.0,
-		"xp":0, "wins":0, "trained":0
+		"xp":0, "wins":0, "trained":0, "origin":s.culture if origin < 0 else origin
 	})
+
+# One volunteer per allied community. Keep their face on the return trip
+# even if the barracks adds a different recruit before the envoy gets home.
+static func identity(s: Dictionary, g: Dictionary) -> int:
+	if g.get("origin",s.culture) == s.culture:
+		return g.id
+	return posmod(s.seed+g.origin*17,144)
+
+static func full_name(s: Dictionary, g: Dictionary) -> String:
+	return People.citizen(g.get("origin",s.culture),identity(s,g),true)
 
 static func start(s: Dictionary) -> void:
 	s.guards = []
@@ -111,7 +122,7 @@ static func train(town, cell: int, b: Dictionary) -> void:
 		trainee.trained += 1
 		trainee.xp += 1
 		if trainee.xp % RANK_STEP == 0:
-			town.notify("%s earned a promotion" % town.Communities.citizen(town.s.culture,trainee.id),"promotion")
+			town.notify("%s earned a promotion" % full_name(town.s,trainee),"promotion")
 
 static func assign(town) -> void:
 	var s: Dictionary = town.s
@@ -161,6 +172,9 @@ static func valid(s: Dictionary) -> bool:
 	for id in s.guards.size():
 		var g = s.guards[id]
 		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
+			return false
+		var origin = g.get("origin",s.culture)
+		if not origin is int or origin < 0 or origin >= People.NAMES.size():
 			return false
 		for field in ["xp","wins","trained"]:
 			if not g.get(field) is int or g[field] < 0:

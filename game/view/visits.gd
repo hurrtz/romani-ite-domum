@@ -76,6 +76,9 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2) -> void:
 	if m.choice != "battle":
 		var laden: bool = home or m.choice == "offer"
 		var pos := p+Vector2(0,3)
+		if home and m.choice == "offer":
+			var ally := {"origin":s.landmarks[m.cell].id-Atlas.CULTURE,"xp":0}
+			Watch.soldier(on,pos-v*25.0,ally,v)
 		on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("32223577"),4)
 		Pen.person(on,s.culture,3 if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,pos)
 		if laden:
@@ -125,7 +128,10 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 			var pose := Pen.Pose.GREET if clash>0.85 else Pen.Pose.WALK
 			on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("32223577"),4)
 			var id: int = m.crew[index] if dir<0 else index
-			Pen.person(on,color,Pen.WATCH[id%Pen.WATCH.size()],0 if dir<0 else 1,pose,(int(t*13)+id)%8,pos)
+			var origin: int = on.model.s.guards[id].get("origin",color) if dir<0 else color
+			if dir < 0:
+				id = Watch.Guard.identity(on.model.s,on.model.s.guards[id])
+			Pen.person(on,origin,Pen.WATCH[id%Pen.WATCH.size()],0 if dir<0 else 1,pose,(int(t*13)+id)%8,pos)
 			if index == n-1:
 				Pen.mover(on,Pen.FLAGS,color,int(t*8)%8,pos+Vector2(dir*8,-10),1.05)
 	if clash>0.88:
