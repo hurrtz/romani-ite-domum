@@ -16,7 +16,9 @@ func run() -> void:
 	game.world_click(G.at(-2,2),false)
 	game.act("choose/saw")
 	game.world_click(G.at(-2,2),false)
-	for i in 200:
+	# Allow the original delivery window plus the site's actual working time.
+	var budget: int = 200 + game.sim.Blueprint.seconds("saw")*game.sim.HZ
+	for i in budget:
 		game.sim.advance()
 	assert(game.sim.count("saw") == 1)
 	game.act("saves")
@@ -45,7 +47,7 @@ func run() -> void:
 	loaded.disk = store
 	root.add_child(loaded)
 	assert(loaded.sim.count("saw") == 1)
-	assert(loaded.sim.s.tick >= 200)
+	assert(loaded.sim.s.tick >= budget)
 	loaded.queue_free()
 	await process_frame
 	# The primary and backup are independently protected if neither is readable.
