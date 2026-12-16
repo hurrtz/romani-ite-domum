@@ -25,7 +25,7 @@ const NAMES := {
 	"tanner":"Tannery", "stable":"Stables", "kiln":"Charcoal kiln", "mine":"Iron mine",
 	"foundry":"Foundry", "smith":"Toolsmith", "pan":"Gold wash", "mint":"Mint",
 	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market",
-	"barracks":"Barracks", "fort":"Fort", "citadel":"Citadel",
+	"picket":"Picket", "barracks":"Barracks", "fort":"Fort", "citadel":"Citadel",
 	"claypit":"Clay pit", "potter":"Pottery", "saltern":"Salt pans", "dairy":"Dairy farm",
 	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
@@ -36,7 +36,7 @@ const GROUPS := {
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen"],
-	"Watch": ["post","barracks","fort","citadel"]
+	"Watch": ["picket","post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
@@ -53,6 +53,7 @@ const DESCRIPTIONS := {
 	"fold": "Raises island sheep for their wool.",
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
+	"picket":"One sentry claims four plots of reach and can send scouts.",
 	"post": "Two guards can claim a radius of 5.7 plots.",
 	"barracks":"Recruits guards with bread, ale and leather.",
 	"fort":"Four guards can claim a radius of 7.9 plots.",
@@ -89,7 +90,7 @@ const COST := {
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
 	"pier": {"board": 3}, "fold": {"board": 3, "stone": 1},
 	"loom": {"board": 3, "stone": 2}, "wharf": {"board": 5, "stone": 4},
-	"post": {"board": 3, "stone": 2}, "light": {"board": 8, "stone": 12, "cloth": 4},
+	"picket":{"log":2,"stone":1}, "post": {"board": 3, "stone": 2}, "light": {"board": 8, "stone": 12, "cloth": 4},
 	"yard": {"board": 6, "stone": 4},
 	"well":{"log":2,"stone":2}, "brew":{"board":3,"stone":3},
 	"ranch":{"board":3,"stone":1}, "tanner":{"board":3,"stone":2},
@@ -106,6 +107,7 @@ const COST := {
 	"press":{"board":3,"stone":2}, "kitchen":{"board":4,"stone":4}
 }
 const GARRISONS := {
+	"picket":{"capacity":1,"reach":4.0},
 	"post":{"capacity":2,"reach":5.2},
 	"fort":{"capacity":4,"reach":6.4},
 	"citadel":{"capacity":7,"reach":7.6}

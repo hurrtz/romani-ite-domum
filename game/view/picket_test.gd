@@ -1,0 +1,74 @@
+extends "../tests/play_scene.gd"
+
+const Atlas = preload("../core/landmarks.gd")
+const Party = preload("../core/expedition.gd")
+const Watch = preload("../core/garrison.gd")
+const Book = preload("../core/catalog.gd")
+
+func run() -> void:
+	start()
+	var sim=game.sim
+	var previous_cost:=0
+	var previous_radius:=0.0
+	var first_reach:=0.0
+	var previous_seconds:=0.0
+	var previous_beds:=0
+	for kind in Book.GARRISONS:
+		var cost:=0
+		for good in Book.COST[kind]:
+			cost+=Book.COST[kind][good]*Book.PRICES[good]
+		var beds: int = Book.GARRISONS[kind].capacity
+		var seconds: float = sim.Blueprint.seconds(kind)
+		assert(cost>previous_cost and seconds>previous_seconds and beds>previous_beds)
+		assert(Watch.radius(kind,1)>first_reach)
+		first_reach=Watch.radius(kind,1)
+		assert(Watch.radius(kind,beds)>previous_radius)
+		previous_cost=cost
+		previous_seconds=seconds
+		previous_radius=Watch.radius(kind,beds)
+		previous_beds=beds
+	for culture in range(4):
+		sim.begin(144,"village",culture)
+		var site:=G.at(4,4)
+		var initial: Dictionary=sim.territory
+		var order: String=sim.build(site,"picket")
+		assert(order=="",order)
+		var b: Dictionary=sim.s.sites[site]
+		var on_way:=false
+		for i in 1300:
+			sim.advance()
+			if Watch.roster(sim.s,site):
+				break
+			if Watch.roster(sim.s,site,true):on_way=true
+			assert(sim.territory==initial)
+		assert(b.ready and on_way and Watch.roster(sim.s,site).size()==1)
+		assert(sim.territory.size()>initial.size())
+		for n in sim.territory:
+			if not initial.has(n):
+				assert(G.offset(n).distance_to(G.offset(site))<=4)
+		assert(Watch.set_staff(sim,site,2)!="")
+		game.act("inspect/"+str(site))
+		game.act("watch")
+		await frame("picket"+str(culture))
+		hit("garrison")
+		await frame("duty"+str(culture))
+		hit("staff/1")
+		assert(b.beds==1)
+		hit("close")
+		var discovery:=false
+		for cell in sim.s.landmarks:
+			if site in Atlas.posts(sim,cell) and sim.s.landmarks[cell].id<Atlas.CULTURE:
+				assert(Party.begin(sim,cell,site,"search")=="")
+				discovery=true
+				break
+		assert(discovery)
+		assert(Watch.set_staff(sim,site,0)!="")
+		for i in 710:
+			sim.advance()
+			if sim.s.mission.is_empty():break
+		assert(sim.relics.size()==1)
+		assert(Watch.set_staff(sim,site,0)=="")
+		assert(sim.territory==initial)
+		game.reset_tools()
+	print("PASS one sentry, walking, staffed ground, recall and increasing reach, cost, staffing and time")
+	await finish()

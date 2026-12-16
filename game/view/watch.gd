@@ -57,7 +57,8 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	var mast := p+(Vector2(25,11) if small else Vector2(53,6))
 	if not small and on.model.s.roads.has(cell+1):
 		mast = p+Vector2(-67,5)
-	Pen.mover(on,Pen.FLAGS,on.model.s.culture,f,mast,1.08)
+	if b.kind!="picket":
+		Pen.mover(on,Pen.FLAGS,on.model.s.culture,f,mast,1.08)
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	if teaching:
 		var pupil := Guard.pupil(on.model.s,cell)
@@ -71,7 +72,7 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 		var pos: Vector2 = p+slots[i]
 		var studying := teaching and i==0
 		var clock: float = b.drill*1.7 if studying else on.elapsed*.47+i*.7
-		var patrol := studying or (i>=4 and i<6)
+		var patrol: bool = b.kind=="picket" or studying or (i>=4 and i<6)
 		var walk := Vector2.ZERO
 		if patrol and absf(sin(clock)) < .86:
 			walk = Vector2.RIGHT if cos(clock)>0 else Vector2.LEFT

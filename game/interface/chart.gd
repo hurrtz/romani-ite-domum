@@ -392,7 +392,7 @@ func detail(on,p: Vector2) -> void:
 		if b.has("beds") and b.ready and not b.closing:
 			var count := Guard.roster(s,pin).size()
 			var max_staff: int = Book.GARRISONS[b.kind].capacity
-			description = "%d of %d guards present. At full strength the border reaches %.1f plots." % [count,max_staff,Guard.radius(b.kind,max_staff)]
+			description = "%d of %s present. At full strength the border reaches %.1f plots." % [count,Book.numbered(max_staff,"guard"),Guard.radius(b.kind,max_staff)]
 			if not on.game.watching:
 				command = "staffing"
 				action = "Staffing and ranks"

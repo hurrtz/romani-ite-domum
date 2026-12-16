@@ -10,14 +10,15 @@ func run() -> void:
 	await frame("island")
 	hit("council")
 	await frame("compass")
-	assert(game.council.suggestion.kind == "post")
+	var outpost: String = game.council.suggestion.kind
+	assert(outpost in ["picket","post"])
 	var cache: int = game.council.cell
 	hit("frontier")
 	await frame("survey")
 	assert(game.suggested >= 0)
 	var site: int = game.suggested
 	click(game.world.to_global(G.pos(site)))
-	assert(sim.s.sites[site].kind == "post")
+	assert(sim.s.sites[site].kind == outpost)
 	for i in 1200:
 		sim.advance()
 		if sim.s.landmarks[cache].found >= 0:

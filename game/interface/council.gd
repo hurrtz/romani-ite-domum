@@ -18,7 +18,7 @@ func garrison_panel() -> void:
 	var here := Watch.roster(sim.s,cell)
 	var assigned := Watch.roster(sim.s,cell,true)
 	Pen.house(self,b.kind,Vector2(x+87,y+187),sim.s.culture,0.97)
-	write("%d of %d beds filled" % [here.size(),cap],x+158,y+111,21,IVORY,display)
+	write("%d of %s filled" % [here.size(),Book.numbered(cap,"bed")],x+158,y+111,21,IVORY,display)
 	var change := Watch.incoming(sim.s,cell)
 	var waiting := "%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,G.HOME).size()]
 	if not change.is_empty():
@@ -74,7 +74,10 @@ func garrison_panel() -> void:
 		Pen.house(self,b.kind,map_center+Vector2(0,8),sim.s.culture,0.38)
 		var ty := y2+span/2
 		write("Frontier",text_x,ty-38,19,GOLD,display)
-		lines("Gold marks land within reach. Each guard after the first adds half a plot. Keep enough staff to cover roads and buildings.",text_x,ty-10,307,15,IVORY,20)
+		var advice := "Gold marks land within reach. Each guard after the first adds half a plot. Keep enough staff to cover roads and buildings."
+		if cap==1:
+			advice = "Gold marks land claimed by the sentry. Send scouts, envoys and caravans from here. A battle or friendly match needs a larger garrison."
+		lines(advice,text_x,ty-10,307,15,IVORY,20)
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)
 	Pen.icon(self,"coin",Vector2(right+34,top+36),35)

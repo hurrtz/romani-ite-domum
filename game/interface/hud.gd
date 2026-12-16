@@ -247,7 +247,7 @@ func tools() -> void:
 		"build":
 			info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
 			if game.kind in Book.GARRISONS:
-				info = Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
+				info = "Picket   ·   One sentry claims the area marked in mint" if game.kind=="picket" else Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
 			elif game.kind=="hunter":
 				info = "Hunter’s hut   ·   Tracks mark nearby game   ·   Animals move between plots"
 			elif game.kind in ["lodge","quarry"]:

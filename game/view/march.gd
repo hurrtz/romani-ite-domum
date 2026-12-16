@@ -9,6 +9,7 @@ const TRAIN_GAP := .78
 const ORDER := [0,-1,1]
 
 const POSTS := {
+	"picket":[Vector2(-1,20)],
 	"post":[Vector2(-13,19),Vector2(9,19)],
 	"fort":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-11),Vector2(23,-11)],
 	"citadel":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-24),Vector2(23,-24),Vector2(-38,14),Vector2(38,14),Vector2(0,-42)]

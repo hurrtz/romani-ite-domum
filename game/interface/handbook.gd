@@ -45,8 +45,8 @@ const LESSONS := [
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
 	],
 	[
-		["fort","shield","Send the first sentry","Build a watch post, fort or citadel near your border. Each needs a road to the Hall. The first arrival claims the green area. Extra guards expand the border to the gold marks."],
-		["barracks","ale","Fill the beds","Posts hold two, forts four and citadels seven. Four guards start at the Hall. A cottage adds room for two recruits. Barracks need bread, ale and leather for each recruit."],
+		["fort","shield","Send the first sentry","Build a picket, watch post, fort or citadel by the border. Connect a road. The first sentry claims the green area. Larger garrisons take extra guards to reach the gold marks."],
+		["barracks","ale","Fill the beds","A picket holds one, a post two, a fort four and a citadel seven. Four guards start at the Hall. A cottage adds room for two recruits. Barracks need bread, ale and leather for each recruit."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Paid practice awards one experience point per coin every 45 seconds. Four points earn a rank."]
 	],
 	[
