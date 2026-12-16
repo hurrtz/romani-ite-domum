@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
 const Woodland = preload("woodland.gd")
@@ -17,6 +18,7 @@ const POST_RADIUS := Book.GARRISONS.post.reach
 var s: Dictionary
 var linked: Dictionary
 var territory: Dictionary
+var relics: Dictionary
 var open_land: Dictionary
 var paths := {}
 var revision := 0
@@ -47,6 +49,7 @@ func start(world_seed := 144, culture := 0) -> void:
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
 	s.sites[G.at(2, -1)].stock = {"grain": 3}
 	s.sites[G.at(4, 0)].stock = {"fish": 2}
+	Landmarks.populate(s,HALL_RADIUS)
 	reindex()
 
 func put(cell: int, kind: String, ready: bool) -> void:
@@ -72,11 +75,12 @@ func reindex() -> void:
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads)
 	territory = coverage()
+	relics = Landmarks.discover(self)
 	open_land = {}
 	paths.clear()
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not s.sites.has(cell):
+		if s.land[cell] == "" and not s.sites.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
@@ -160,6 +164,8 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "Choose dry land"
 	if not territory.has(cell):
 		return "Staff a watch post to reach this plot"
+	if Landmarks.blocks(s,cell):
+		return "Visit this place in the council"
 	if s.sites.has(cell) or s.roads.has(cell):
 		return "This plot is in use"
 	if s.land[cell] != "":

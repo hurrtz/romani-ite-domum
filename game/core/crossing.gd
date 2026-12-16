@@ -13,7 +13,7 @@ static func suggest(town) -> Dictionary:
 	var clear := {}
 	var coasts := []
 	for cell in town.s.land:
-		if town.s.land[cell] != "" or town.s.sites.has(cell):
+		if town.s.land[cell] != "" or town.s.sites.has(cell) or town.Landmarks.blocks(town.s,cell):
 			continue
 		clear[cell] = true
 		if not town.s.roads.has(cell) and G.offset(cell).length() > town.HALL_RADIUS and G.coast(town.s.land,cell):

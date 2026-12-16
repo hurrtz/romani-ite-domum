@@ -68,3 +68,9 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 **Decision · 2026-12-16.** Assign a guard a destination at dispatch. A nonempty path reserves a bed while the guard walks there. Derive territory from completed journeys at connected garrisons. Rebuild on arrival and recall. Before a recall, calculate the remaining coverage with the proposed staff and check occupied cells. Keep the existing assignment when the change would strand a building or road. These rules also apply to cancellation.
 
 The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Do not count people as cargo or allow them to be bought with shells.
+
+## Discovery
+
+**Decision · 2026-12-16.** Use a separate deterministic random stream and a rotating ring of six bearings for [landmarks](landmarks.gd). Prefer inland meadows within reach of a garrison on an accessible opening plot. Reserve each settlement and unopened cache without modifying the terrain, the road graph or the original seed. Old towns skip occupied plots. The [placement sweep](landmarks_test.gd) checks 1,536 positions on 256 islands against actual build validation and the intended first-arrival reach.
+
+Discovery latches the tick on the first intersection with a claim. Rebuild the set of collected relics from resolved journeys. A single relic modifies movement speed, shipment capacity or trade income. Every neighbour grants its own production specialties for the rest of the game.

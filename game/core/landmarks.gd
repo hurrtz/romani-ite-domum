@@ -1,0 +1,155 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const People = preload("communities.gd")
+const Watch = preload("garrison.gd")
+const DIRECTIONS := ["East","South-east","South","South-west","West","North-west","North","North-east"]
+const NAMES := ["The reed chest","Old ferry stones","The bell garden","Vela","Banta","Skeld","Linhai"]
+const RELICS := ["Amber clasp","Caravan ledger","Harbour bell","Bronze sun","Indigo sash","Whale brooch","Jade leaf"]
+const REWARDS := [
+	{"board":5,"bread":3,"ration":2}, {"tools":3,"coin":2,"cloth":4}, {"gold":3,"honey":4,"iron":3},
+	{"tools":5,"iron":6}, {"coin":6,"leather":5}, {"mule":2,"board":8}, {"cloth":5,"grain":10}
+]
+const GIFTS := [
+	{"ale":3,"leather":2,"cloth":1}, {"tools":2,"honey":3,"bread":3},
+	{"iron":2,"ale":3,"cloth":2}, {"honey":3,"leather":3,"coin":2}
+]
+const DEFENCE := [3,8,14]
+const MOVEMENT := 0
+const FREIGHT := 1
+const TRADE := 2
+const CULTURE := 3
+
+static func direction(cell: int) -> String:
+	return DIRECTIONS[posmod(roundi(G.pos(cell).angle()*8/TAU),8)]
+
+static func description(id: int) -> String:
+	match id:
+		MOVEMENT: return "Carriers move 10% faster."
+		FREIGHT: return "Send two more consignments at once."
+		TRADE: return "Earn two extra shells on every trade."
+	return "Gain the specialties of the %s community." % People.NAMES[id-CULTURE]
+
+static func blocks(s: Dictionary, cell: int) -> bool:
+	var place: Dictionary = s.landmarks.get(cell,{})
+	return not place.is_empty() and (place.id >= CULTURE or place.choice == "")
+
+# Reserve each site on a meadow within reach of an initial garrison.
+# Vary the bearings without changing the map's terrain or random stream.
+static func populate(s: Dictionary, hall_radius: float) -> void:
+	s.mission = {}
+	s.landmarks = {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s.seed ^ 0x63ac47
+	var turn := rng.randf_range(0,TAU)
+	var ground := {}
+	var places := []
+	var targets := []
+	for cell in s.land:
+		if s.land[cell] != "" or s.sites.has(cell):
+			continue
+		var distance := G.offset(cell).length()
+		if distance <= hall_radius:
+			ground[cell] = true
+		elif not s.roads.has(cell) and distance >= 7.0 and distance < 13.5 and not G.coast(s.land,cell):
+			targets.append(cell)
+	var near := G.connected(ground)
+	for cell in near:
+		if not s.roads.has(cell) and G.offset(cell).length() >= 2.0:
+			places.append(cell)
+	var distances := {}
+	for cell in targets:
+		var best := INF
+		var p := G.offset(cell)
+		for site in places:
+			best = minf(best,p.distance_squared_to(G.offset(site)))
+		distances[cell] = sqrt(best)
+	for i in 6:
+		var angle := turn + i * TAU / 6
+		var village := i%2 == 1
+		var tier := floori(i/2.0)
+		var offset := 8.0 + tier*0.8 + (0.75 if village else 0.0)
+		var goal := Vector2.from_angle(angle)*offset
+		var nearest := INF
+		var pick := -1
+		var reach: float = [5.2,6.4,7.6][tier]
+		for cell in targets:
+			if s.landmarks.has(cell):
+				continue
+			var p := G.offset(cell)
+			var score := p.distance_squared_to(goal)
+			if not places.is_empty() and distances[cell] > reach:
+				score += 150.0 + distances[cell]*10
+			for other in s.landmarks:
+				if p.distance_squared_to(G.offset(other)) < 14:
+					score += 50.0
+			if score < nearest:
+				pick = cell
+				nearest = score
+		if pick == -1:
+			continue
+		var other_culture: int = (s.culture+1+tier)%4
+		var id := CULTURE+other_culture if village else tier
+		s.landmarks[pick] = {
+			"id":id, "found":-1, "resolved":-1, "choice":"", "attempts":0,
+			"defence":DEFENCE[tier] if village else 0
+		}
+
+static func discover(town) -> Dictionary:
+	var s: Dictionary = town.s
+	var relics := {}
+	for cell in s.landmarks:
+		var e: Dictionary = s.landmarks[cell]
+		if e.found < 0 and town.territory.has(cell):
+			e.found = s.tick
+			town.notify("Discovered %s  ·  See Council" % NAMES[e.id])
+		if e.resolved >= 0:
+			relics[e.id] = true
+	return relics
+
+static func joined(s: Dictionary) -> int:
+	var count := 0
+	for e in s.landmarks.values():
+		if e.id >= CULTURE and e.resolved >= 0:
+			count += 1
+	return count
+
+static func posts(town, cell: int) -> Array:
+	var choices := []
+	for site in town.s.sites:
+		var b: Dictionary = town.s.sites[site]
+		if not b.has("beds") or not b.ready or b.closing or not town.connected(site):
+			continue
+		var squad := Watch.roster(town.s,site)
+		if G.offset(cell).distance_to(G.offset(site)) <= Watch.radius(b.kind,squad.size()):
+			choices.append(site)
+	return choices
+
+static func valid(s: Dictionary) -> bool:
+	if not s.get("landmarks") is Dictionary or s.landmarks.size() > 6:
+		return false
+	var seen := {}
+	for cell in s.landmarks:
+		var e = s.landmarks[cell]
+		if s.land.get(cell) != "" or not e is Dictionary:
+			return false
+		for field in ["id","found","resolved","defence","attempts"]:
+			if not e.get(field) is int:
+				return false
+		if e.id < 0 or e.id >= NAMES.size() or e.id == CULTURE+s.culture or seen.has(e.id):
+			return false
+		seen[e.id] = true
+		if e.found < -1 or e.found > s.tick or e.attempts < 0 or e.resolved < -1 or e.resolved > s.tick:
+			return false
+		if not e.get("choice") is String or (e.choice == "") != (e.resolved == -1):
+			return false
+		if e.resolved >= 0 and (e.found < 0 or e.resolved < e.found):
+			return false
+		if e.id < CULTURE:
+			if e.choice not in ["","search"] or e.defence != 0:
+				return false
+		elif e.choice not in ["","offer","battle"] or e.defence not in DEFENCE:
+			return false
+		if blocks(s,cell) and (s.roads.has(cell) or s.sites.has(cell)):
+			return false
+	return true

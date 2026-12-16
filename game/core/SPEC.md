@@ -85,3 +85,17 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
 
 **Decision · 2026-12-16.** Give the settlement enough people for an early expedition and a second frontier. Larger forces draw on the domestic economy. A shortage delays recruitment without evicting current guards.
+
+## The island council
+
+The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Extend a staffed border to a landmark to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
+
+| Journey | Cost | Result |
+| --- | --- | --- |
+| Search | A scout makes the trip | Recover supplies and a relic. The site becomes ordinary ground. |
+| Persuade | Deliver the community's requested gifts to the departure post | The community joins, shares a craft bonus and sends a new guard to the Hall. |
+| Battle | One pack of provisions per participant. One sentry stays behind. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
+
+Only one journey runs at a time. Cancel during packing to return goods. Parties already in the field finish their journey. Both routes to unification bring a relic and supplies home. Each landmark pays once. Unite all three neighbours for the council's seal.
+
+**Decision · 2026-12-16.** Let players explore without fighting. The costs favour different supply chains. Persuasion adds a person, victory gives practical experience. The peaceful charter remains playable on every seed.

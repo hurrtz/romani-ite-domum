@@ -11,7 +11,7 @@ func start(world_seed := 144, culture := 0) -> void:
 	dispatch()
 
 func manifest_limit() -> int:
-	return 7 + count("house") * 3
+	return 7 + count("house") * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
 
 func fed() -> int:
 	var total := 0
@@ -50,10 +50,17 @@ func total_stock() -> Dictionary:
 	return result
 
 func order() -> Dictionary:
-	return Book.ORDERS[s.orders % Book.ORDERS.size()]
+	return paying(Book.ORDERS[s.orders % Book.ORDERS.size()])
 
 func contract() -> Dictionary:
-	return Book.CONTRACTS[s.contracts % Book.CONTRACTS.size()]
+	return paying(Book.CONTRACTS[s.contracts % Book.CONTRACTS.size()])
+
+func paying(trade: Dictionary) -> Dictionary:
+	if not relics.has(Landmarks.TRADE):
+		return trade
+	var enriched := trade.duplicate()
+	enriched.pay += 2
+	return enriched
 
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
@@ -208,7 +215,7 @@ func dispatch() -> void:
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, count("house"))
-	Relay.walk(self,speed)
+	Relay.walk(self,speed * (1.1 if relics.has(Landmarks.MOVEMENT) else 1.0))
 
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
@@ -239,7 +246,11 @@ func producing(cell: int) -> bool:
 	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
 
 func rate(kind: String) -> float:
-	return Communities.bonus(s.culture,kind) * (1.2 if s.feast_until > s.tick else 1.0)
+	var bonus := Communities.bonus(s.culture,kind)
+	for id in relics:
+		if id >= Landmarks.CULTURE:
+			bonus = maxf(bonus,Communities.bonus(id-Landmarks.CULTURE,kind))
+	return bonus * (1.2 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
