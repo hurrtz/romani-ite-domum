@@ -146,7 +146,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   trough(12,15,28);bush(-33,4,9,true);barrel(-30,9)
   // Malt loft, copper kettle yard and an outdoor cellar.
   start(21)
-  chimney(-22,-29,41);chimney(1,-29,35)
+  chimney(-22,-29,58);chimney(1,-29,72)
   house({x:-10,y:-8,a:20,b:19,h:25,pitch:19,roof:tile,loft:true,stone:true})
   cylinder(25,-9,12,24,brass,2);canopy(25,-33,12,8,brass)
   for(let i=0;i<3;i++)barrel(-39+i*8,3+4*i)
@@ -207,11 +207,11 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   }
   crate(28,9);bush(-35,3,6)
   start(27,52)
-  chimney(18,-29,51)
+  chimney(18,-29,68)
   house({x:-13,y:-6,a:18,b:23,h:25,pitch:20,open:true,roof:slate})
   furnace(20,-3,18);crate(-36,10,slate);barrel(-30,13);logs(14,14)
   start(28)
-  chimney(0,-29,39)
+  chimney(0,-29,54)
   house({x:-7,y:-7,a:19,b:24,h:23,pitch:14,stone:true,roof:sea,open:true,mirror:true})
   furnace(-26,0,11)
   strut(22,-24,42,-30);support(29,1,29)
@@ -251,7 +251,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   }
   for(let i=0;i<15;i++)bush(rnd(-47,47),rnd(4,17),4,true)
   start(32)
-  chimney(-18,-31,39)
+  chimney(-18,-31,59)
   house({x:4,y:-8,a:19,b:17,h:29,pitch:20,loft:true,roof:tile,stone:true})
   for(let x of [-39,-12])support(x,14,30,3)
   strut(-40,-20,-11,-20)
@@ -350,7 +350,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       house({x:0,y:0,a:19,b:18,h:46,pitch:23,loft:true,stone:true,roof:slate})
     }else{
       house({x:0,y:-4,a:22,b:23,h:36,pitch:19,stone:true,roof:slate})
-      flag(-8,-48,banner)
+      flag(-8,-70,banner)
     }
     wall(-48,0,1,7,h);wall(6,21,-1,7,h)
     for(let d of [-1,1]){
@@ -412,7 +412,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   start(39,53)
   house({x:8,y:-6,a:18,b:23,h:32,pitch:25,roof:banner,loft:true,smoke:true})
   house({x:-22,y:2,a:14,b:14,h:18,pitch:16,roof:straw})
-  fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-54,banner)
+  fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-78,banner)
 
   harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,hoop,water,
     hay,cylinder,furnace,wheel,crate,trough,strut,banner,brass,

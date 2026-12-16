@@ -195,7 +195,7 @@ export function harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,
 
   // Community kitchen, two flues, racks of smoked fish and herbs.
   start(47,54)
-  chimney(-5,-28,49);chimney(5,-29,41)
+  chimney(-5,-28,64);chimney(9,-29,57)
   house({x:6,y:-11,a:19,b:21,h:23,pitch:19,roof:sea,open:true,stone:true})
   for(const x of [-43,-20])support(x,2,38)
   canopy(-31,-36,18,11,banner,true)

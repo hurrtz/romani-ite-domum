@@ -2,6 +2,7 @@ import { Seasonal } from './winter.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
+import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
 import {writeFileSync} from 'node:fs'
@@ -10,6 +11,7 @@ let s, heritage
 const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
 const stride = 48
 const columns = 8
+const exposedFlues=[]
 const sockets = new Map()
 const flames = new Map()
 const heights = []
@@ -109,12 +111,24 @@ function flag(x,y,tone=red) {
   s.rect(x+5,y-14,2,5,light)
 }
 function chimney(x,y,h) {
-  anchor(flames,x,y-h-3)
-  s.poly([[x-4,y],[x-4,y-h],[x+1,y-h+2],[x+1,y+2]],0xffdb94,ink)
-  s.poly([[x+1,y+2],[x+1,y-h+2],[x+5,y-h],[x+5,y]],0xa17057,ink)
-  for(let z=4;z<h;z+=4) s.rect(x+rnd(-3,-2),y-z,2,1,0xd18c60)
-  s.rect(x-5,y-h-2,12,4,ink); s.rect(x-5,y-h-1,10,2,red[3])
-  s.line(x-5,y-h-2,x+4,y-h-2,red[6]); s.rect(x-3,y-h-2,6,1,ink)
+  h=Math.min(Math.round(h),Math.floor(y)+123)
+  const v=y-h
+  anchor(flames,x,v-3)
+  exposedFlues.push([s.x/s.w+s.y/s.h*s.cols,Math.round(s.flip*x),Math.round(v)])
+  s.poly([[x-5,y],[x-5,v],[x,v+2],[x,y+2]],0xedba82,ink)
+  s.poly([[x,y+2],[x,v+2],[x+5,v],[x+5,y]],0xa36553,ink)
+  s.line(x-4,y,x-4,v+2,0xffffbf)
+  for(let z=4;z<h;z+=4) {
+    s.line(x-4,y-z,x-1,y-z+1,0xc17a5b)
+    s.line(x+1,y-z+1,x+4,y-z,wood)
+    const j=rnd(-3,-1)
+    s.rect(x+j,y-z+1,1,2,0xed9b62)
+  }
+  s.rect(x-6,v-1,13,5,ink)
+  s.rect(x-5,v,6,3,red[4]);s.rect(x+1,v,5,3,red[1])
+  s.ellipse(x,v-1,6,2,light)
+  s.ellipse(x,v-1,4,1,ink)
+  s.line(x-4,v+3,x-1,v+3,0xfab473)
 }
 // Isometric facade in local wall coordinates. The ridge runs along b.
 function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
@@ -157,7 +171,9 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
         }
       }
     }
-    for (let z=1;z<(stone?h:5);z+=4) {
+    const {entrance,pane,store}=joinery({beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
+    if(open)store(len,h,side)
+    for (let z=1;z<(stone&&!open?h:5);z+=4) {
       block(-len,z-1,len*2,4,bright?0x8d6854:0x5b4748)
       for(let t=-len+1;t<len-1;) {
         const w=Math.min(len-t-1,rnd(4,8))
@@ -170,7 +186,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
       block(-len,z,2*len,2,timber,ink)
       beam(-len,z+2,len,z+2,bright?sun:0xa46242)
     }
-    for(let i of [-len+1, len-1, ...(side ? [0]:[-7,7])]) {
+    for(let i of [-len+1, len-1, ...(side ? [0]:[])]) {
       block(i-1,2,2,h-2,timber,ink)
       beam(i-1,3,i-1,h-1,bright?0xb97047:0x86503d)
     }
@@ -180,48 +196,26 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
         beam(f*(len-2),h-11,f*(len-9),h-4,timber)
       }
     }
-    function window(t,z,w=7,ht=9) {
-      anchor(sockets,...at(...v(t+2,z+4)))
-      block(t-1,z-1,w+2,ht+2,wood,ink)
-      block(t,z,w,ht,0x433744,ink)
-      block(t+1,z+1,w-2,ht-3,bright?0xe58142:0xe79845)
-      for(let i=1;i<w-1;i+=3) block(t+i,z+4,1,3,0xffde73)
-      beam(t+3,z,t+3,z+ht,ink); beam(t,z+3,t+w,z+3,ink)
-      block(t-2,z-2,w+4,1,wood,ink)
-      beam(t-2,z,t+w+2,z,sun)
-      if (w>5) {
-        for(let l of [t-3,t+w+1]) {
-          block(l,z+1,1,ht-1,0x28505b,0x283b45)
-          beam(l,z+2,l,z+ht-1,0x4c9690)
-        }
-      }
-    }
     if (side && !open) {
-      if (b>11) { window(-Math.round(b/2)-3,9); window(Math.round(b/2)-3,9) }
-      if (loft) {window(-Math.round(b/2)-3,h-14); window(Math.round(b/2)-3,h-14)}
+      for(const mid of [-Math.round(b/2),Math.round(b/2)]){
+        pane(mid,10,Math.min(5,Math.floor((b-6)/2)),13)
+        if(loft)pane(mid,h-16,4,9)
+      }
     }
     if (!side && !open && door) {
-      block(-6,1,12,15,0x482931,ink)
-      block(-5,1,10,14,0x753839,ink)
-      for(let t=-4;t<5;t+=2) beam(t,1,t,14,bright?0xc2733c:0x965138)
-      for(let z of [4,12]) beam(-5,z,4,z,ink)
-      beam(-7,17,7,17,ink);beam(-7,18,7,18,sun)
-      beam(2,7,3,7,0xffcf56)
+      entrance(len,h)
       for(let z=0;z<3;z++) {
-        line([-7,b+5-2*z,z],[7,b+5-2*z,z],ink)
-        line([-7,b+5-2*z,z+1],[7,b+5-2*z,z+1],0xcfad83)
+        line([-10,b+5-2*z,z],[10,b+5-2*z,z],ink)
+        line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],0xcfad83)
       }
-      if (loft) window(-3,h-14)
-    } else if (!side && open) {
-      for(let z of [7,11,15]) beam(-len+2,z,len-2,z,0x795044)
+      if (loft) pane(0,h-13,5,8)
     }
     if (!side) {
       beam(0,h,0,h+pitch,ink); beam(-1,h,-1,h+pitch-1,wood)
       for(let f of [-1,1]) beam(0,h+3,f*(a-2),h+9,wood)
-      if (pitch>=16) window(-3,h+4,6,7)
+      if (pitch>=16) pane(0,h+4,4,7,'lattice')
     }
   }
-  if(smoke) chimney(u+b-4,y-b/2-h+1,pitch+6)
   // Courses of individually staggered, sunlit roof tiles.
   s.exposed=true
   const A=a+4, B=b+4, base=h-2
@@ -272,6 +266,10 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   const [xp,yp]=at(0,B,h+pitch-4)
   s.ellipse(xp,yp,4,4,ink);s.ellipse(xp,yp,3,3,sea[3])
   s.ellipse(xp,yp,1,1,sun);s.dot(xp-1,yp-1,light)
+  if(smoke){
+    if(!idx)chimney(u-9,y-h-pitch+20,29)
+    else chimney(u+b-4,y-b/2-h-pitch+15,29)
+  }
   s.flip=1
 }
 
@@ -338,7 +336,7 @@ const {house,tower,pagoda,trim} = architecture({
 const pennant = (x,y)=>flag(x,y,trim)
 reseed(27)
 s.frame(0); turf(52)
-house({x:12,y:-2,a:22,b:23,h:35,pitch:26,mirror:true,loft:true,smoke:true})
+house({x:8,y:-3,a:22,b:23,h:35,pitch:26,mirror:true,loft:true,smoke:true})
 tower(-23,3,14,67,sea); pennant(-23,heritage===1?-85:-96)
 house({x:2,y:14,a:12,b:12,h:19,pitch:14,roof:sea})
 bush(-35,11,9,true); bush(29,12,8,true); barrel(38,7)
@@ -392,7 +390,7 @@ for(let j of [2,1,0]){
 fence(17,20,4,-1);barrel(-30,9);bush(-40,0)
 s.frame(6); turf(39); house({x:9,y:2,a:15,b:16,h:17,pitch:18,roof:straw})
 tower(-5,4,20,60,red);barrel(25,11);barrel(34,7);bush(-25,8)
-s.frame(7); turf(); chimney(-18,-31,39); chimney(-5,-33,45)
+s.frame(7); turf(); chimney(-18,-31,59); chimney(-5,-33,48)
 house({x:1,y:0,a:19,b:21,h:23,pitch:21,roof:tile,stone:true,mirror:true})
 for(let i=0;i<9;i++){
   const x=-4+i*4,y=-6-i*2
@@ -411,7 +409,7 @@ bush(31,7,7,true)
 s.frame(11); turf(51);dock()
 house({x:-9,y:-6,a:21,b:22,h:26,pitch:19,roof:sea,mirror:true})
 house({x:18,y:0,a:15,b:17,h:19,pitch:18,roof:red,open:true})
-pennant(-2,-40);barrel(6,17);barrel(15,13);barrel(-4,22)
+pennant(-2,-57);barrel(6,17);barrel(15,13);barrel(-4,22)
 s.frame(12); turf(35);tower(0,3,15,56,moss);pennant(0,heritage===1?-77:-85)
 house({x:7,y:9,a:11,b:11,h:16,pitch:12,roof:moss})
 fence(-32,6,3);bush(-22,11,8,true)
@@ -470,8 +468,15 @@ workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda
   smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y),heritage})
 }
 for(heritage=0;heritage<layouts.length;heritage++){
+  // The smoke point of each masonry flue needs to clear the final roof.
+  exposedFlues.length=0
   s = new Seasonal(160, 176, columns, stride/columns, [80, 128])
   drawVillage()
+  for(const [id,x,y] of exposedFlues){
+    const col = id%columns*s.w+80+x, row = Math.floor(id/columns)*s.h+128+y-1
+    if(s.data.readUIntBE(row*s.stride+col*4+1,3)!==ink)
+      throw new Error('Buried chimney in '+layouts[heritage]+' frame '+id+' at '+x+', '+y)
+  }
   s.winter('house')
   s.save(layouts[heritage])
   // Highest painted row of each elevation. Construction uses the same

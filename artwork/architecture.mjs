@@ -1,5 +1,7 @@
 import { rnd, random, pick, palette, tint } from './pixels.mjs'
 
+import {joinery} from './joinery.mjs'
+
 // Shared projection, separate roof profiles, surface treatments and joinery.
 // +i slopes down to the right, +j down to the left, +z upwards.
 const IVORY = palette('4d3541 765448 997359 c19672 dbb887 f4dba3 fff2ca')
@@ -34,9 +36,15 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
   }
 
   function house(options){
-    const {x=0,y=0,a=17,b=20,h=24,pitch=22,mirror=false,open=false,smoke=false,loft=false,door=true,stone=false}=options
+    const {x=0,y=0,a:face=17,b:depth=20,h:original=24,pitch=22,mirror=false,open=false,smoke=false,loft=false,door=true,stone=false}=options
+    // Keep compound sites inside one plot. The bay behind a tradesperson
+    // needs 30px clearance, the door to a dwelling 32px plus its lintel.
+    const a=face+Math.max(3,Math.round(face*.16))
+    const b=depth+Math.max(2,Math.round(depth*.15))
+    const h=open?Math.max(30,original+12)+(loft?6:0):
+      loft?Math.max(49,original+16):Math.max(36,original+15)
     if(fjord){
-      timberHouse(options)
+      timberHouse({...options,a,b,h})
       return
     }
     s.flip = mirror?-1:1
@@ -67,11 +75,11 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           const t=rnd(-len+1,len-2), z=rnd(2,height-3)
           beam(t,z,t+1,z,tint(skin,pick([-21,-10,11,17])))
         }
-      } else {
-        for(let z=6;z<height-4;z+=5) beam(-len+1,z,len-2,z,0x684039)
       }
+      const {entrance,pane,store}=joinery({beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
+      if(open)store(len,height,side)
       const course=sahel?CLAY:IVORY
-      for(let z=0;z<(stone&&!sahel&&!jade?height-3:5);z+=5){
+      for(let z=0;z<(stone&&!open&&!sahel&&!jade?height-3:5);z+=5){
         for(let t=-len;t<len-1;){
           const w=Math.min(len-t,rnd(5,9))
           block(t,z,w,4,tint(course[bright?4:2],rnd(-11,11)),course[bright?2:1])
@@ -87,46 +95,10 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           beam(t-3,z+2,t+3,z+2,IVORY[6])
         }
       }
-      function arch(t,z,w,ht,entry=false){
-        const top=z+ht
-        const rise=(d)=>Math.round(Math.sqrt(Math.max(w*w-d*d,0))*.72)
-        for(let i=-w;i<=w;i++){
-          const c=entry?(i%3===0?0x633134:0x904537):0x312936
-          beam(t+i,z,t+i,top+rise(i),Math.abs(i)==w?ink:c)
-          beam(t+i,top+rise(i),t+i,top+rise(i)+2,i%3?cap:IVORY[3])
-          if(!entry && Math.abs(i)<w-1)beam(t+i,z+1,t+i,top+rise(i)-2,i<0?0xe58142:0xffde73)
-        }
-        if(!entry){
-          window(...at(...pt(t,z+3)))
-          beam(t,z,t,top+rise(0)-1,wood)
-          beam(t-w,z+3,t+w,z+3,ink)
-        } else {
-          for(const d of [4,10])beam(t-w+1,z+d,t+w-1,z+d,ink)
-          beam(t,z,t,top+2,ink)
-          beam(t+2,8,t+3,8,GOLD[5])
-          beam(t-3,8,t-2,8,GOLD[5])
-        }
-        for(const d of [-w,w]){
-          block(t+d-1,z,2,ht,IVORY[bright?5:3],IVORY[2])
-          beam(t+d-1,z,t+d-1,top,cap)
-        }
-        beam(t-w-2,z-1,t+w+2,z-1,IVORY[1])
-        beam(t-w-2,z,t+w+2,z,cap)
-        block(t-1,top+rise(0),2,3,GOLD[4],IVORY[2])
-      }
-      function screen(t,z,w,h){
-        block(t-w-1,z-1,2*w+2,h+2,wood,ink)
-        block(t-w,z,2*w,h,0x432236,ink)
-        for(let i=-w+1;i<w;i++){
-          beam(t+i,z+1,t+i,z+h-1,i%3===0?ink:(i<0?0xe79845:0xffde73))
-        }
-        for(let i=3;i<h-1;i+=4)beam(t-w,z+i,t+w,z+i,wood)
-        beam(t-w-2,z-2,t+w+2,z-2,ink)
-        beam(t-w-2,z-1,t+w+2,z-1,trim[5])
-        window(...at(...pt(t-2,z+2)))
-      }
+      const width=Math.min(6,Math.floor((len-4)/2))
+      const half=Math.round(len/2)
       if(sahel){
-        for(let z of [height-8,...(height>32?[height-21]:[])]){
+        for(let z of [height-8,...(loft&&!open&&height>52?[height-21]:[])]){
           block(-len+1,z,2*len-2,3,trimTone,CLAY[1])
           for(let t=-len+2;t<len-4;t+=5) {
             beam(t,z+2,t+2,z,light)
@@ -135,14 +107,13 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         }
         if(!open) {
           if(side){
-            for(const t of [-Math.round(len*.48),Math.round(len*.48)]) screen(t,7,3,Math.min(11,height-15))
+            for(const t of [-half,half]){
+              pane(t,10,width,15,'lattice')
+              if(loft)pane(t,height-18,width-1,8,'lattice')
+            }
           }else if(door){
-            block(-6,1,12,15,INDIGO[1],ink)
-            for(let t=-5;t<6;t++)beam(t,1,t,15,INDIGO[t%3?3:2])
-            for(let z of [4,12])beam(-5,z,5,z,light)
-            block(-8,16,16,2,CLAY[5],ink)
-            beam(-8,18,8,18,light)
-            beam(-3,8,-2,8,sun)
+            entrance(len,height)
+            if(loft)pane(0,height-18,5,8,'lattice')
           }
         }
         for(let t of [-len+2,len-2,...(side?[0]:[])]){
@@ -163,24 +134,13 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           beam(-len,z+1,len,z+1,CINNABAR[5])
         }
         if(!open){
-          if(side)for(const t of [-Math.round(len*.49),Math.round(len*.49)]){
-            if(len>12)screen(t,7,Math.min(6,Math.floor(len/3)),Math.min(10,h-10))
-            if(loft && h>31)screen(t,h-14,4,7)
+          if(side)for(const t of [-half,half]){
+            pane(t,10,width,15,'lattice')
+            if(loft)pane(t,h-18,5,10,'lattice')
           }
-          else if(door){
-            block(-7,1,14,15,CINNABAR[2],ink)
-            for(let i of [-4,4]) {
-              screen(i,8,2,6)
-              beam(i-1,5,i+1,5,light)
-            }
-            beam(0,1,0,15,ink)
-            if(h>=23){
-              block(-6,17,12,4,PATINA[1],GOLD[3])
-              for(let i of [-4,0,3])beam(i,18,i+1,20,GOLD[5])
-            }
-          }
+          else if(door)entrance(len,h-1)
         }
-        for(const t of [-len+1,len-1,...(side?[0]:[-8,8])]){
+        for(const t of [-len+1,len-1,...(side?[0]:[])]){
           block(t-1,2,2,h-2,CINNABAR[3],CINNABAR[0])
           beam(t-1,2,t-1,h-1,CINNABAR[5])
           block(t-2,1,4,3,IVORY[4],ink)
@@ -192,13 +152,13 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         block(-len+1,5,2*len-2,1,trimTone)
         if(!open){
           if(side){
-            if(len>12)for(const t of [-Math.round(len*.45),Math.round(len*.45)]){
-              arch(t,7,4,Math.min(7,h-10))
-              if(loft&&h>30)arch(t,h-14,3,6)
+            for(const t of [-half,half]){
+              pane(t,10,width,15,'arch')
+              if(loft)pane(t,h-16,width-1,10,'arch')
             }
           }else if(door){
-            arch(0,1,6,Math.min(12,h-5),true)
-            if(loft&&h>33)arch(0,h-14,4,7)
+            entrance(len,h)
+            if(loft)pane(0,h-13,5,8,'arch')
           }
         }
         for(const t of [-len+2,len-2,...(side&&len>=15?[0]:[])])column(t,height-1)
@@ -207,8 +167,8 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       }
       if(!side && !open && door){
         for(let z=0;z<3;z++){
-          line([-7,b+5-2*z,z],[7,b+5-2*z,z],IVORY[1])
-          line([-7,b+5-2*z,z+1],[7,b+5-2*z,z+1],IVORY[5])
+          line([-10,b+5-2*z,z],[10,b+5-2*z,z],IVORY[1])
+          line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],IVORY[5])
         }
       }
     }
@@ -259,14 +219,16 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         s.line(px-1,py-7,px-2,py-1,CLAY[6])
         s.rect(px-1,py-9,3,3,IVORY[6])
       }
-      if(smoke) chimney(u+b-4,y-b/2-height+1,Math.round(pitch*.8)+6)
+      if(smoke){
+        if(!id)chimney(u-18,y-height+6,30)
+        else chimney(u+b-4,y-b/2-height+1,Math.round(pitch*.8)+9)
+      }
     }else{
       const A=a+(jade?7:4), B=b+(jade?7:4)
       const roofline=(i,j)=>{
         const t=Math.abs(i/A), v=Math.abs(j/B)
         return h+rise*(jade?(1-t)**1.57:1-t)+(jade?Math.round(v**4*(4+t*t*6)):0)
       }
-      if(smoke)chimney(u+b-5,y-b/2-h+1,rise+7)
       // Painted bargeboards and a lit roundel in the shallow pediment.
       for(let z=0;z<3;z++)line([-a,b,h+z],[a,b,h+z],[IVORY[1],trim[3],light][z])
       const [px,py]=at(0,b,h+rise*.43)
@@ -328,6 +290,10 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           const [px,py]=at(i,b+2,h-7)
           lantern(px,py,a<14)
         }
+      }
+      if(smoke){
+        if(!id)chimney(u-9,y-h-rise+20,29)
+        else chimney(u+b-5,y-b/2-h-rise+15,29)
       }
     }
     s.flip=1
