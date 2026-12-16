@@ -70,7 +70,9 @@ func garrison_panel() -> void:
 	write("Paid practice",right+61,top+44,20,IVORY,display)
 	lines("Spend one gold coin for 45 seconds of practice. The least experienced guard gains 1 XP.",right+22,top+83,277,15,IVORY,20)
 	var lesson := "Off"
-	if b.train:
+	if sim.s.mission.get("post") == cell:
+		lesson = "Party away  ·  Practice on hold"
+	elif b.train:
 		if Watch.pupil(sim.s,cell).is_empty():
 			lesson = "Waiting for an eligible guard"
 		elif sim.amount(cell,"coin") == 0:
@@ -84,3 +86,206 @@ func garrison_panel() -> void:
 	button(Rect2(x+27,y+612,279,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
 	button(Rect2(x+324,y+612,278,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+621,y+612,292,46),"Return to the island","close",true)
+
+const Atlas = preload("../core/landmarks.gd")
+const Party = preload("../core/expedition.gd")
+
+func council_panel() -> void:
+	var box := Rect2(size/2-Vector2(526,363),Vector2(1052,726))
+	window(box,"Council of the four shores")
+	var x := box.position.x
+	var y := box.position.y
+	var s: Dictionary = sim.s
+	var state = game.council
+	var joined := Atlas.joined(s)
+	Pen.icon(self,"treaty",Vector2(x+700,y+34),33)
+	write("United on day %d" % (1+floori(s.united_tick/1500.0)) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
+	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
+	var status := "Unite three neighbours by agreement or battle to earn 70 shells."
+	if not s.mission.is_empty():
+		status = "%s   ·   %s" % [Atlas.NAMES[s.landmarks[s.mission.cell].id],Party.STAGES[s.mission.stage]]
+	elif s.has("report"):
+		status = s.report.label
+	write(status,x+380,y+99,16,GOLD,heavy)
+	var i := 0
+	for key in s.landmarks:
+		var place: Dictionary = s.landmarks[key]
+		var unknown: bool = place.found < 0
+		var cache: bool = place.id < Atlas.CULTURE
+		var row := Rect2(x+25,y+122+i*84,325,78)
+		var focus: bool = key == state.cell
+		var hot := register(row,"landmark/%d" % key)
+		plate(row,GOLD if focus else LINE)
+		plate(row.grow(-1),JADE if focus or hot else OCEAN)
+		var desc := Atlas.direction(key)
+		var title: String = Atlas.NAMES[place.id]
+		var art := "cache" if cache else "outpost"
+		var pos := row.position
+		if unknown:
+			title = "Buried cache" if cache else "Distant lights"
+			Pen.icon(self,"chest" if cache else "home",pos+Vector2(37,39),36)
+			desc += "   ·   Rumour"
+		else:
+			Pen.house(self,art,pos+Vector2(41,54),0.81 if cache else 0.55)
+			if place.resolved >= 0:
+				desc = Atlas.RELICS[place.id]
+			elif key == s.mission.get("cell"):
+				desc = Party.STAGES[s.mission.stage]
+			else:
+				desc += "   ·   Discovered"
+		write(title,pos.x+80,pos.y+32,18,GOLD if focus else IVORY,display)
+		write(desc,pos.x+80,pos.y+56,15,FAINT)
+		if place.resolved >= 0:
+			Pen.icon(self,"treaty" if not cache else "chest",pos+Vector2(294,39),28)
+		i += 1
+	var panel := Rect2(x+372,y+122,654,498)
+	plate(panel,LINE)
+	plate(panel.grow(-1),OCEAN)
+	if s.landmarks[state.cell].found < 0:
+		rumour(panel.position,state)
+	else:
+		contact(panel.position,state,s.landmarks[state.cell])
+	button(Rect2(x+25,y+649,325,50),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
+	button(Rect2(x+372,y+649,303,50),"Build a watch post","choose/post",false,"Extend your border","home")
+	button(Rect2(x+690,y+649,336,50),"Return to the island","close",true)
+
+func rumour(p: Vector2, state) -> void:
+	var x := p.x
+	var y := p.y
+	var cell: int = state.cell
+	var origin := p + Vector2(327,134)
+	var goal := G.pos(cell).normalized()
+	draw_circle(origin,105,DEEP)
+	for i in 16:
+		var dir := Vector2.from_angle(PI*i/8)
+		draw_line(origin+dir*(72 if i%4==0 else 85),origin+dir*94,BRASS,2)
+	draw_arc(origin,95,0,TAU,90,BRASS,1.5,true)
+	draw_arc(origin,73,0,TAU,90,LINE,1,true)
+	centered("N",Rect2(origin-Vector2(16,123),Vector2(32,26)),15,GOLD)
+	var side := goal.orthogonal()
+	draw_colored_polygon(PackedVector2Array([origin+goal*78,origin+side*14,origin-side*14]),GOLD)
+	draw_colored_polygon(PackedVector2Array([origin-goal*61,origin+side*14,origin-side*14]),Color("bf6841"))
+	draw_circle(origin,8,INK)
+	draw_circle(origin,5,IVORY)
+	centered("Explore the "+Atlas.direction(cell).to_lower(),Rect2(x+20,y+250,614,36),24,IVORY,display)
+	lines("Bring this place inside your border by staffing a watch post, fort or citadel. The first guard claims land on arrival.",x+50,y+319,558,17,IVORY,24)
+	var hint := "No clear approach. Open a path or extend an existing claim."
+	var title := "Plan a watch post"
+	if not state.suggestion.is_empty():
+		var plan: Dictionary = state.suggestion
+		hint = "%s   ·   %d guard%s needed" % [Book.NAMES[plan.kind],plan.staff,"" if plan.staff == 1 else "s"]
+		title = "Inspect this garrison" if plan.placed else "Show suggested site"
+	centered(hint,Rect2(x+15,y+378,624,30),16,GOLD)
+	button(Rect2(x+150,y+423,354,48),title,"frontier",true)
+
+func contact(p: Vector2, state, e: Dictionary) -> void:
+	var x := p.x
+	var y := p.y
+	var m: Dictionary = sim.s.mission
+	var village: bool = e.id >= Atlas.CULTURE
+	var byline: String = People.NAMES[e.id-Atlas.CULTURE] if village else "Buried treasure"
+	Pen.house(self,"outpost" if village else "cache",p+Vector2(76,97),0.92 if village else 1.24)
+	write(Atlas.NAMES[e.id],x+150,y+54,24,IVORY,display)
+	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
+	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")
+	plate(Rect2(x+20,y+127,614,104),DEEP)
+	Pen.icon(self,"treaty" if village else "chest",p+Vector2(48,157),32)
+	write(Atlas.RELICS[e.id],x+74,y+164,17,GOLD,heavy)
+	write(Atlas.description(e.id),x+36,y+206,15,IVORY)
+	var gift: Dictionary = Atlas.REWARDS[e.id]
+	var index := 0
+	for good in gift:
+		var pos := p+Vector2(408+index*73,157)
+		Pen.icon(self,good,pos,27)
+		write("+%d" % gift[good],pos.x+18,pos.y+6,15,MINT,heavy)
+		register(Rect2(pos-Vector2(16,16),Vector2(66,32)),"stock/"+good,Book.GOODS[good])
+		index += 1
+	if e.resolved >= 0:
+		var result: String = {"search":"Treasure recovered","offer":"Joined by agreement","battle":"United after battle"}[e.choice]
+		centered(result,Rect2(x+10,y+263,634,42),23,MINT,display)
+		var note := "Your community keeps this relic for the rest of the voyage."
+		if village:
+			note += " " + People.DESCRIPTIONS[e.id-Atlas.CULTURE]
+		lines(note,x+53,y+345,554,17,IVORY,24)
+		button(Rect2(x+154,y+419,346,48),"Inspect supplies","ledger")
+	elif not m.is_empty():
+		in_progress(p,state,m)
+	elif state.posts.is_empty():
+		lines("This place is outside your border. Bring it within reach of a staffed garrison before sending anyone.",x+47,y+306,550,18,IVORY,25)
+		button(Rect2(x+154,y+414,346,48),"Plan the frontier","frontier",true)
+	else:
+		prepare_party(p,state,e,village)
+
+func in_progress(p: Vector2, state, m: Dictionary) -> void:
+	var x := p.x
+	var y := p.y
+	var site: Dictionary = sim.s.landmarks[m.cell]
+	var line: String = Party.TITLES[m.choice]+"   ·   "+Party.STAGES[m.stage]
+	if m.cell != state.cell:
+		line = "Party committed to " + Atlas.NAMES[site.id]
+	centered(line,Rect2(x+15,y+251,624,41),21,IVORY,display)
+	if m.stage == "packing":
+		var missing: Dictionary = sim.missing(m.post)
+		centered("Ready to go" if missing.is_empty() else "Waiting for "+Book.label(missing),Rect2(x+20,y+304,614,30),16,GOLD)
+		var i := 0
+		for good in missing:
+			button(Rect2(x+28+i*201,y+350,193,40),Book.GOODS[good],"stock/"+good,false,"Follow this supply",good)
+			i+=1
+		button(Rect2(x+24,y+422,284,48),"Cancel order","recall")
+		button(Rect2(x+320,y+422,307,48),"See departure post","inspect/%d"%m.post,true)
+	else:
+		var desc := "The party will bring the result back to its post."
+		if m.choice == "battle":
+			desc = "Rounds won    %d  –  %d" % [Party.score(m),m.rounds.count(false)]
+		centered(desc,Rect2(x+15,y+311,624,41),17,MINT)
+		button(Rect2(x+156,y+421,342,48),"Follow the party","journey",true)
+
+func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
+	var x := p.x
+	var y := p.y
+	var b: Dictionary = sim.s.sites[state.post]
+	var source: String = Book.NAMES[b.kind] + "   ·   " + Atlas.direction(state.post)
+	write("From   "+source,x+26,y+264,16,IVORY,heavy)
+	if state.posts.size()>1:
+		button(Rect2(x+441,y+238,185,36),"Next garrison","switchpost")
+	if not village:
+		lines("Send a scout to recover the cache. Prizes go to the post and carriers bring them home.",x+44,y+326,554,17,IVORY,24)
+		button(Rect2(x+156,y+421,342,48),"Send scout","send",true,"No supplies needed","chest")
+		return
+	var battle: bool = state.approach == "battle"
+	button(Rect2(x+26,y+286,295,41),"Persuade","approach/offer",not battle,"Send a gift to the village","treaty")
+	button(Rect2(x+331,y+286,295,41),"Battle","approach/battle",battle,"Send guards to win the village","shield")
+	if not battle:
+		write("An agreement also brings one new guard.",x+27,y+359,16,IVORY)
+		var index := 0
+		var cost := Party.cost(e.id,"offer",0)
+		for good in cost:
+			button(Rect2(x+26+202*index,y+373,193,39),"%d %s" % [cost[good],Book.GOODS[good]],"stock/"+good,false,"Follow this supply",good,15)
+			index+=1
+		button(Rect2(x+156,y+431,342,46),"Send an offer","send",true)
+	elif state.squad < 1:
+		lines("One sentry must stay here. Request at least two guards, then return to the council.",x+31,y+362,574,16,IVORY)
+		button(Rect2(x+156,y+419,342,46),"Inspect garrison","inspect/%d"%state.post,true)
+	else:
+		var strength := Party.strength(sim.s,state.people.slice(0,state.squad))
+		write("Strength   %d vs %d" % [strength,e.defence],x+28,y+364,17,MINT if strength >= e.defence else ORANGE,heavy)
+		button(Rect2(x+338,y+342,46,38),"−","squad/-1")
+		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
+		button(Rect2(x+580,y+342,46,38),"+","squad/1")
+		write("First to three rounds wins. A victory earns 4 XP per participant.",x+27,y+406,15,IVORY)
+		button(Rect2(x+26,y+431,239,46),Book.quantity("ration",state.squad),"stock/ration",false,"Follow this supply","ration")
+		button(Rect2(x+278,y+431,348,46),"Review expedition","send",true)
+
+func battle_question() -> void:
+	var state = game.council
+	var e: Dictionary = sim.s.landmarks[state.cell]
+	var strength := Party.strength(sim.s,state.people.slice(0,state.squad))
+	var box := Rect2(size/2-Vector2(304,213),Vector2(608,426))
+	window(box,"March to %s?" % Atlas.NAMES[e.id],"landmark/%d" % state.cell)
+	var p := box.position
+	write("Our strength   %d     ·     Their strength   %d" % [strength,e.defence],p.x+32,p.y+108,19,MINT if strength>=e.defence else ORANGE,heavy)
+	lines("Each side can gain or lose up to two strength per round. Ties go to your party. First to three wins.",p.x+32,p.y+155,538,17,IVORY,23)
+	var expense := Book.quantity("ration",state.squad)
+	lines("Once the guards leave, they will spend %s even if they lose. A victory ends the chance for an agreement."%expense,p.x+32,p.y+239,538,17,FAINT,23)
+	button(Rect2(p+Vector2(29,341),Vector2(244,51)),"Back to council","landmark/%d"%state.cell)
+	button(Rect2(p+Vector2(286,341),Vector2(292,51)),"Send %d guard%s" % [state.squad,"" if state.squad==1 else "s"],"send",true)

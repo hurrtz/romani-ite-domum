@@ -7,7 +7,8 @@ const TOOLS := [
 	["Clear", "remove", "remove", "Clear a road or building  ·  X"],
 	["Traffic", "traffic", "chart", "Show traffic and routes  ·  T"],
 	["Ledger", "ledger", "board", "Stock and trade  ·  L"],
-	["Charter", "charter", "book", "Island milestones  ·  C"]
+	["Charter", "charter", "book", "Island milestones  ·  C"],
+	["Council", "council", "treaty", "Discovery, neighbours and relics  ·  E"]
 ]
 const MAP_SCALE := 0.075
 var map_rect := Rect2()
@@ -21,6 +22,8 @@ func _draw() -> void:
 	pointer = game.pointer_position()
 	top()
 	goal()
+	if not game.watching:
+		report()
 	if game.sim.rival:
 		regatta()
 	minimap()
@@ -38,7 +41,7 @@ func _draw() -> void:
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","ledger","garrison"]:
+	if game.message_left > 0.0 and game.modal in ["","ledger","garrison","council"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
@@ -135,6 +138,30 @@ func goal() -> void:
 		if register(Rect2(27,139,240,100), command, title):
 			draw_line(Vector2(38,166),Vector2(38+length_of(current.title,21,display),166),GOLD)
 
+func report() -> void:
+	var m: Dictionary = sim.s.mission
+	var pending := 0
+	for e in sim.s.landmarks.values():
+		if e.found >= 0 and e.resolved < 0:
+			pending += 1
+	var recent: bool = sim.s.has("report") and sim.s.tick - sim.s.report.tick < 250
+	if m.is_empty() and not pending and not recent:
+		return
+	var y := 156 if game.fold_goal else 263
+	if m.is_empty():
+		button(Rect2(18,y,260,46),("Council report" if not pending else ("%d discoveries" % pending if pending != 1 else "One discovery")),"council",false,"Open the island council","chest")
+		return
+	var box := Rect2(18,y,260,142)
+	border(box,DEEP)
+	register(box,"council","See this journey")
+	var e: Dictionary = sim.s.landmarks[m.cell]
+	write(Atlas.NAMES[e.id],35,y+32,20,IVORY,display)
+	var state: String = Party.STAGES[m.stage]
+	if m.choice == "battle" and m.stage == "meet":
+		state = "Rounds   %d  –  %d" % [Party.score(m),m.rounds.count(false)]
+	write(state,35,y+62,16,GOLD,heavy)
+	button(Rect2(33,y+82,228,41),"Check supplies" if m.stage=="packing" else "Follow the party","council" if m.stage=="packing" else "journey",game.council.following)
+
 func regatta() -> void:
 	var box := Rect2(size.x-276,91,258,123)
 	register(box, "block")
@@ -167,6 +194,17 @@ func minimap() -> void:
 		var dot := Rect2(p - Vector2(3.1,2.1), Vector2(6.2,4.2)).intersection(map_rect)
 		if dot.has_area():
 			draw_rect(dot, color)
+	for cell in sim.s.landmarks:
+		var e: Dictionary = sim.s.landmarks[cell]
+		if e.found >= 0 and Atlas.blocks(sim.s,cell):
+			var p := origin + G.pos(cell) * MAP_SCALE
+			draw_circle(p,4.0,INK)
+			draw_circle(p,3.0,GOLD if e.resolved == -1 else MINT)
+	for cell in sim.s.sites:
+		if sim.s.sites[cell].has("beds"):
+			var p := origin + G.pos(cell) * MAP_SCALE
+			draw_circle(p,3.2,INK)
+			draw_circle(p,2.1,IVORY)
 	var view: Vector2 = size * MAP_SCALE / game.magnification
 	var viewport_box := Rect2(origin + game.center*MAP_SCALE - view/2, view).intersection(map_rect)
 	if viewport_box.has_area():
@@ -179,7 +217,7 @@ func map_position(point: Vector2) -> Vector2:
 	return (point - map_rect.get_center() - Vector2(0, 7)) / MAP_SCALE
 
 func tools() -> void:
-	var w := 738
+	var w := 857 if not game.watching else 738
 	var x := floorf((size.x-w)*0.5)
 	var y := size.y - 90
 	border(Rect2(x, y, w, 72), DEEP, true)
@@ -187,7 +225,7 @@ func tools() -> void:
 	if game.watching:
 		button(Rect2(x+13,y+13,348,46),"Return to my island","visit",true,"","home")
 	for i in TOOLS.size():
-		if game.watching and i<3:
+		if game.watching and (i<3 or i>5):
 			continue
 		var item: Array = TOOLS[i]
 		var active: bool = (item[1] == "palette" and (game.palette or game.tool == "build")) or game.tool == item[1] or (item[1] == "traffic" and game.traffic)
@@ -222,6 +260,8 @@ func world_tip() -> void:
 		if valid:
 			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
 		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):
+		tooltip(Atlas.NAMES[sim.s.landmarks[cell].id] + "  ·  Island council",pointer,GOLD)
 	elif sim.s.sites.has(cell):
 		tooltip(Book.NAMES[sim.s.sites[cell].kind] + "  ·  " + sim.status(cell), pointer)
 	elif game.tool == "road" and not sim.road_point(cell):

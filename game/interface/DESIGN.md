@@ -38,3 +38,5 @@ flowchart LR
 ## Automated input
 
 **Decision · 2026-12-16.** Captures and scripted tours disable live input. Still captures advance exactly the requested number of ticks and freeze the interpolation phase while the first frame renders. A followed carrier is centered immediately. The world and HUD resolve the same pointer position, so typing in another window or moving the mouse cannot move the camera or change tooltips in recorded frames.
+
+[Council pages](council.gd) read the simulation and the temporary selection in [orders](orders.gd). Only the simulation owns a committed journey. Planning pages pause the clock and can discard their selection. The HUD shows a live status and a shortcut back to the current journey, including the selected supplies or the running score.

@@ -2,6 +2,8 @@ extends "council.gd"
 
 func modal_panel() -> void:
 	match game.modal:
+		"council": council_panel()
+		"battle": battle_question()
 		"garrison": garrison_panel()
 		"ledger": ledger()
 		"stock": stock()

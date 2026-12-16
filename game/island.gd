@@ -1,5 +1,6 @@
 extends Node2D
 
+const Orders = preload("interface/orders.gd")
 const Crossing = preload("core/crossing.gd")
 const Sound = preload("audio/sound.gd")
 const Sim = preload("core/voyage.gd")
@@ -12,6 +13,7 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(0, 4)
 const DEFAULT_ZOOM := 1.6
 
+var council := Orders.new()
 var sound := Sound.new()
 var sim := Sim.new()
 var world := Landscape.new()
@@ -242,12 +244,19 @@ func _process(delta: float) -> void:
 		if not move.is_zero_approx():
 			close_up = false
 			follow = false
+			council.following = false
 		center += move.limit_length() * (600.0 * delta / magnification)
 	if resident >= shown().s.carriers.size():
 		reset_tools()
 	if resident >= 0 and follow:
 		var dest := Landscape.Life.person_pos(shown().s.carriers[resident],shown(),accumulator/Sim.STEP)
 		center = dest if not capture.is_empty() else center.lerp(dest,1.0-exp(-8.0*delta))
+	if council.following and (sim.s.mission.is_empty() or watching):
+		council.following = false
+	if council.following:
+		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP)
+		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
+	world.life.tracking = council.following
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
 	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
@@ -277,6 +286,7 @@ func tell(text: String) -> void:
 	message_left = 2.8
 
 func reset_tools() -> void:
+	council.following = false
 	close_up = false
 	palette = false
 	selected = -1
@@ -295,6 +305,8 @@ func cancel(menu_if_idle := false) -> void:
 		save_issue = ""
 	elif road_start >= 0:
 		road_start = -1
+	elif council.following:
+		council.following = false
 	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0:
 		reset_tools()
 	elif watching:
@@ -339,6 +351,14 @@ func pick(point: Vector2) -> int:
 			return flag
 		var best := -1
 		var depth := -INF
+		if tool == "" and not watching:
+			for n in sim.s.landmarks:
+				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
+					continue
+				var diff := pos - G.pos(n)
+				if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
+					best = n
+					depth = G.pos(n).y
 		for cell in shown().s.sites:
 			var base := G.pos(cell)
 			var p := pos - base
@@ -356,6 +376,9 @@ func act(command: String) -> void:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
+		"council","landmark","journey","showland","frontier","switchpost","approach","squad","send","recall":
+			if not watching:
+				council.handle(self,parts[0],arg)
 		"visit": visit()
 		"follow": follow = not follow
 		"person":
@@ -443,6 +466,7 @@ func act(command: String) -> void:
 		"home":
 			close_up = false
 			follow = false
+			council.following = false
 			center = HOME_CAMERA
 			magnification = DEFAULT_ZOOM
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
@@ -578,6 +602,8 @@ func world_click(cell: int, repeat: bool) -> void:
 			reset_tools()
 			if sim.s.sites.has(cell) or sim.s.roads.has(cell):
 				selected = cell
+			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
+				act("landmark/%d" % cell)
 			elif sim.open_land.has(cell):
 				palette = true
 	if not reason.is_empty():
@@ -590,7 +616,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F11:
 			act("full")
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T]:
 				hidden_ui = false
 			key(event)
 		return
@@ -601,15 +627,18 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		if moving_map:
 			follow = false
+			council.following = false
 			center = hud.map_position(event.position)
 		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
 			dragging = true
 			follow = false
+			council.following = false
 			center -= event.relative / magnification
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
 	elif event is InputEventPanGesture and modal == "":
 		follow = false
+		council.following = false
 		center += event.delta * 22.0 / magnification
 
 func mouse_button(event: InputEventMouseButton) -> void:
@@ -632,6 +661,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		dragging = false
 		if moving_map:
 			follow = false
+			council.following = false
 			center = hud.map_position(event.position)
 	else:
 		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:
@@ -666,6 +696,7 @@ func key(event: InputEventKey) -> void:
 		KEY_X: act("remove")
 		KEY_T: act("traffic")
 		KEY_C: act("charter")
+		KEY_E: act("council")
 		KEY_L: act("ledger")
 		KEY_H, KEY_HOME: act("home")
 		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")

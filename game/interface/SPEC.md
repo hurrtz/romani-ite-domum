@@ -33,3 +33,9 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 ## The watch
 
 Select a completed watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
+
+## Council
+
+Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and the sentry requirement. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
+
+**Decision · 2026-12-16.** Visiting another island is read-only. Keep orders unavailable there, including keyboard commands and landmarks. The [Council walkthrough](council_test.gd) follows a rumour, places a post, opens a cache from the map, follows both types of mission and exercises the visitor restriction.

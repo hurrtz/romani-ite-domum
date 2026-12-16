@@ -1,0 +1,127 @@
+extends RefCounted
+
+const Atlas = preload("../core/landmarks.gd")
+const Party = preload("../core/expedition.gd")
+const G = preload("../core/grid.gd")
+const Book = preload("../core/catalog.gd")
+
+var cell := -1
+var posts := []
+var suggestion := {}
+var post := -1
+var squad := 0
+var people := []
+var approach := "offer"
+var following := false
+
+func view(game, target: int) -> void:
+	var sim = game.sim
+	if not sim.s.landmarks.has(target):
+		return
+	game.modal = "council"
+	game.message_left = 0.0
+	cell = target
+	var e: Dictionary = sim.s.landmarks[cell]
+	posts = Atlas.posts(sim,cell)
+	suggestion = {}
+	post = -1
+	people = []
+	squad = 0
+	approach = "search" if e.id < Atlas.CULTURE else "offer"
+	if not sim.s.mission.is_empty():
+		if sim.s.mission.cell == cell:
+			departure(sim,sim.s.mission.post)
+		return
+	if e.resolved >= 0:
+		return
+	if e.found < 0 or posts.is_empty():
+		suggestion = Atlas.suggest(sim,cell)
+	else:
+		departure(sim,posts.front())
+
+func departure(sim, site: int) -> void:
+	post = site
+	people = Party.volunteers(sim.s,site)
+	squad = people.size()
+
+func handle(game, action: String, arg: String) -> void:
+	var sim = game.sim
+	var s: Dictionary = sim.s
+	if action == "council":
+		var target := -1
+		if not s.mission.is_empty():
+			target = s.mission.cell
+		else:
+			var first := -1
+			for key in s.landmarks:
+				var e: Dictionary = s.landmarks[key]
+				if e.resolved < 0:
+					if first < 0:
+						first = key
+					if e.found >= 0:
+						target = key
+						break
+			if target < 0:
+				target = first if first >= 0 else s.landmarks.keys().front()
+		view(game,target)
+		return
+	if action == "landmark":
+		view(game,int(arg))
+		return
+	if action == "journey":
+		if s.mission.is_empty():
+			return
+		game.modal = ""
+		game.reset_tools()
+		following = true
+		game.center = game.Landscape.Life.Visits.point(s.mission,0.0)
+		game.magnification = 2.8
+		return
+	if game.modal not in ["council","battle"] or not s.landmarks.has(cell):
+		return
+	match action:
+		"showland":
+			game.modal = ""
+			game.reset_tools()
+			game.center = G.pos(cell)
+			game.magnification = 2.25
+		"frontier":
+			if suggestion.is_empty():
+				game.act("choose/post")
+			elif suggestion.placed:
+				game.act("inspect/"+str(suggestion.cell))
+			else:
+				game.act("choose/"+suggestion.kind)
+				game.suggested = suggestion.cell
+				game.center = G.pos(suggestion.cell)
+				game.magnification = game.DEFAULT_ZOOM
+				game.tell("Gold marks a suggested plot")
+		"switchpost":
+			if not posts.is_empty():
+				departure(sim,posts[(posts.find(post)+1)%posts.size()])
+		"approach":
+			if arg in ["offer","battle"]:
+				approach = arg
+		"squad":
+			if not people.is_empty():
+				squad = clampi(squad+int(arg),1,people.size())
+		"send":
+			if approach == "battle" and game.modal == "council" and squad > 0:
+				game.modal = "battle"
+				return
+			var reason := Party.begin(sim,cell,post,approach,squad)
+			if not reason.is_empty():
+				game.tell(reason)
+				return
+			game.modal = ""
+			game.reset_tools()
+			game.center = G.pos(post)
+			game.magnification = game.DEFAULT_ZOOM
+			game.sound.cue("place")
+		"recall":
+			var reason := Party.cancel(sim)
+			if reason.is_empty():
+				view(game,cell)
+				game.tell("Order cancelled  ·  Unused supplies will return")
+			else:
+				game.tell(reason)

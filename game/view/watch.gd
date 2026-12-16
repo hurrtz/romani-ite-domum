@@ -24,7 +24,10 @@ static func collect(on, objects: Array) -> void:
 			continue
 		var p := G.pos(cell)
 		if on.visible_area.has_point(p):
-			objects.append([p.y+17,"watch",p,b,Guard.roster(s,cell)])
+			var here := Guard.roster(s,cell)
+			if s.mission.get("post")==cell and s.mission.stage!="packing":
+				here = here.filter(func(g): return g.id not in s.mission.crew)
+			objects.append([p.y+17,"watch",p,b,here])
 
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false) -> void:
 	var moving := not v.is_zero_approx()

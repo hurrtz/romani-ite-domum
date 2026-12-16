@@ -125,6 +125,41 @@ static func posts(town, cell: int) -> Array:
 			choices.append(site)
 	return choices
 
+static func suggest(town, cell: int) -> Dictionary:
+	# Return an order the player can choose to place. Prefer additional
+	# staffing to a new building and a cheaper garrison to a larger one.
+	var goal := G.offset(cell)
+	for site in town.s.sites:
+		var b: Dictionary = town.s.sites[site]
+		if not b.has("beds") or b.closing:
+			continue
+		var distance := goal.distance_to(G.offset(site))
+		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
+			if distance <= Watch.radius(b.kind,size):
+				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
+	for kind in town.Book.GARRISONS:
+		var best := INF
+		var plan := {}
+		for site in town.open_land:
+			var distance := goal.distance_to(G.offset(site))
+			if distance > Watch.radius(kind,town.Book.GARRISONS[kind].capacity):
+				continue
+			if town.can_build(site,kind,false) != "":
+				continue
+			var road: Array = town.spur(site)
+			if road.is_empty():
+				continue
+			var size := 1
+			while distance > Watch.radius(kind,size):
+				size += 1
+			var score := 10.0 * size + 2.0 * road.size() + distance
+			if score < best:
+				best = score
+				plan = {"placed":false,"cell":site,"staff":size,"kind":kind}
+		if not plan.is_empty():
+			return plan
+	return {}
+
 static func valid(s: Dictionary) -> bool:
 	if not s.get("landmarks") is Dictionary or s.landmarks.size() > 6:
 		return false

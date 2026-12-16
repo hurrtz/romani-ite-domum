@@ -21,3 +21,5 @@ Place a fluttering standard at each flag. Stack up to six waiting goods at the f
 ## Frontier
 
 Paint boundary stones in the settlement's colour on land. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. A staffed garrison flies its colours, displays a watch in the yard and lights one pip per occupied bed.
+
+Draw discovered locations, people and party movement at their actual coordinates. Show a scout at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel reserve the party's people and leave a visible sentry. A settlement flies both colours after unification.

@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
@@ -19,6 +20,7 @@ var static_revision := -1
 var season := -1
 var carriers := {}
 var focus := -1
+var tracking := false
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or static_revision != town.revision or season != town.season():
@@ -140,6 +142,7 @@ func _draw() -> void:
 			objects.append(vessel)
 	collect_roadside(objects)
 	Watch.collect(self,objects)
+	Visits.collect(self,objects)
 	carriers.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
@@ -157,8 +160,11 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
+	if tracking and not model.s.mission.is_empty():
+		inspected = true
+		target = Visits.point(model.s.mission,fraction)
 	var cut := -1
-	if inspected and model.s.sites[focus].has("harvest"):
+	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
 	for obj in objects:
 		if inspected and obj[1] in ["tree","prop","house","workshop"]:
@@ -176,6 +182,9 @@ func _draw() -> void:
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
 			"skylark": Activity.draw_skylark(self,obj,elapsed)
+			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
+			"party": Visits.party(self,obj[2],obj[3],obj[4])
+			"meeting": Visits.meeting(self,obj[2],obj[3])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4])
 			"mule": draw_mule(obj[2],obj[3],obj[4])
