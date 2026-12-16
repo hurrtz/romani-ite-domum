@@ -22,6 +22,7 @@ var farms := {}
 var static_revision := -1
 var season := -1
 var carriers := {}
+var mules := {}
 var focus := -1
 var subject := -1
 var show_marker := false
@@ -158,6 +159,7 @@ func _draw() -> void:
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
 	carriers.clear()
+	mules.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
 		if person.velocity < 0 or (person.velocity == 0 and not person.forward):
@@ -166,9 +168,13 @@ func _draw() -> void:
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
-		var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
-		if person.mule or leading:
-			var mule := p + Vector2(-19,4)
+		if has_animal(person,model):
+			var mule := p - team_offset(person,model)
+			mules[person.id] = mule
+			var saddle := mule + Vector2(signf(p.x-mule.x)*10,-14)
+			var hand := p + Vector2(-5*signf(p.x-mule.x),-12)
+			var middle := hand.lerp(saddle,.5)+Vector2(0,3)
+			draw_polyline(PackedVector2Array([saddle,middle,hand]),Color("522f2a"),1.4)
 			objects.append([mule.y,"mule",mule,person,v])
 		var layer := INF if person.id == subject else p.y+2.0
 		objects.append([layer,"person",p,person,v])
@@ -221,17 +227,42 @@ func _draw() -> void:
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
 
+# Give each approach its own spot around the pole. A team shares a lane,
+# so a turn never swaps the mule from one side of the driver to the other.
+static func handoff(v: Vector2) -> Vector2:
+	if v.y < 0:
+		return Vector2(-19,-11) if v.x < 0 else Vector2(8,-10)
+	return Vector2(-10,10) if v.x < 0 else Vector2(19,11)
+
+static func has_animal(p: Dictionary,town) -> bool:
+	return p.mule or (p.loaded and town.s.freight[p.job].good == "mule")
+
+static func team_offset(person: Dictionary,town) -> Vector2:
+	var v := G.pos(person.line.back()) - G.pos(person.line.front())
+	if town.s.sites.has(person.line.back()):
+		return Vector2(27.0*signf(v.x),signf(v.y)*5)
+	return Vector2(27.0*signf(v.x*v.y),6)
+
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
 	var b := G.pos(person.line.back())
 	var v := (b-a).normalized()
 	var along := clampf((person.position + alpha * person.velocity) / (person.line.size()-1),0,1)
-	if town.s.sites.has(person.line.back()):
+	var door: bool = town.s.sites.has(person.line.back())
+	var start := a + handoff(v)
+	var end := b + handoff(-v)
+	if door:
 		if town.s.sites[person.line.back()].kind == "lodge":
-			b += town.Woodland.GATE
+			end = b + town.Woodland.GATE
 		else:
-			b -= Vector2(signf(v.x)*21,signf(v.y)*14)
-	return a.lerp(b,along) + Vector2(-v.y,v.x) * (3.0 + person.badge % 3)
+			end = b - Vector2(signf(v.x)*28,signf(v.y)*15)
+	var lane: Vector2 = Vector2(-v.y,v.x) * (person.badge % 3 - 1.0)
+	if door:
+		lane.y += signf(v.y) * 3.2
+	var p := start.lerp(end,along) + lane * sin(along*PI)
+	if has_animal(person,town):
+		p += team_offset(person,town) * (.08 + .32 * sin(along*PI))
+	return p
 
 func ghost(obj: Array, tree: int) -> bool:
 	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
@@ -262,6 +293,12 @@ func find_person(at: Vector2) -> int:
 		if delta.length_squared() < closest:
 			nearest = index
 			closest = delta.length_squared()
+	if nearest < 0:
+		for index in mules:
+			var delta: Vector2 = (mules[index]-at-Vector2(0,13)) / Vector2(17,14)
+			if delta.length_squared() < closest:
+				nearest = index
+				closest = delta.length_squared()
 	return nearest
 
 func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:

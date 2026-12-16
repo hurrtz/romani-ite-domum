@@ -31,3 +31,5 @@ Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 ## Community textures
 
 **Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use 40 entries per community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.
+
+**Decision · 2026-12-16.** Use four slightly different stopping positions around a flag. Keep the driver and mule on the same side of each other through turns, with the animal on the street side at a door. The animal is a second selection target for its carrier. Put the follow marker below the worker and keep the figure visible through obstacles. The [crowd check](lanes_test.gd) samples traffic across ten minutes in a growing village. It bounds overlap of projected carrier bodies, independently of scene lighting or art.
