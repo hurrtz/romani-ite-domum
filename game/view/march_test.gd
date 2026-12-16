@@ -32,19 +32,20 @@ func _init() -> void:
 				assert(entering.x.dot(leaving.x)>.9999)
 				assert(entering.x.is_normalized() and leaving.y.is_normalized())
 			for stage in ["out","back"]:
-				for choice in ["offer","battle","search"]:
-					var m := {"stage":stage,"choice":choice,"elapsed":0,"crew":[0,1,2,3,4,5] if choice=="battle" else [],
+				for choice in ["offer","battle","search","games","caravan"]:
+					var m := {"stage":stage,"choice":choice,"elapsed":0,"crew":[0,1,2,3,4,5] if choice in Party.MATCHES else [],
+						"pack":{"mule":2 if stage=="back" else 1},
 						"post":origin,"route":path,"cell":path.back()}
 					walk(sim.s,m)
 	print("Camera spread %.2f"%furthest)
 	print("Marching samples %d, largest move %.2f (on road %.2f), short separations %d" % [steps,peak,travel_peak,close])
 	assert(furthest < 90 and travel_peak < 2 and peak < 4)
 	assert(close==0 and steps>39000)
-	print("PASS smooth approach and departure on all bends, rank separation, scout and return with an ally")
+	print("PASS smooth approach and departure on all bends, rank separation, scout, allied return, team and loaded caravan")
 	quit()
 
 func walk(s: Dictionary,m: Dictionary) -> void:
-	var count := 6 if m.choice=="battle" else (2 if m.stage=="back" and m.choice=="offer" else 1)
+	var count := March.count(m)
 	var span: int = (m.route.size()-1)*Party.TILE_TICKS
 	var last := []
 	for i in count:
@@ -58,7 +59,7 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 			var pose := March.member(s,m,index,alpha)
 			var p := pose.origin
 			if distance==0:
-				var station: Vector2 = March.POSTS.citadel[index] if m.choice=="battle" else Vector2(-12 if index else 12,22)
+				var station: Vector2 = March.POSTS.citadel[index] if m.choice in Party.MATCHES else March.gate(m,index)
 				assert(p.distance_to(G.pos(m.post)+station)<.1)
 			if distance==m.route.size()-1:
 				assert(p.distance_to(G.pos(m.cell)+March.meeting(m,index,m.stage=="back"))<.1)

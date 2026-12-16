@@ -45,16 +45,28 @@ static func field(index: int, side: int, clash: float) -> Vector2:
 	var x := side*(35.0+index%3*17.0+row*8.0-23*clash)
 	return Vector2(x,34.0-index%3*6.0-row*21.0)
 
+static func approach(m: Dictionary, arrival: bool) -> Vector2:
+	var i: int = m.route.size()-1 if arrival else 1
+	return (G.pos(m.route[i])-G.pos(m.route[i-1])).normalized()
+
 static func meeting(m: Dictionary, index: int, home: bool) -> Vector2:
 	match m.choice:
 		"search": return Vector2(-20,11)
+		"caravan": return Vector2(signf(approach(m,true).x),1)*[Vector2(-13,26),Vector2(-44,19),Vector2(-69,8)][index]
 		"offer": return Vector2(28 if index else (-28 if home else -37),26)
 	return field(index,-1,0)
 
 static func count(m: Dictionary) -> int:
-	if m.choice=="battle":
+	if m.choice in Party.MATCHES:
 		return m.crew.size()
+	if m.choice=="caravan":
+		return 1+int(m.pack.mule)
 	return 2 if m.stage=="back" and m.choice=="offer" else 1
+
+static func gate(m: Dictionary, index: int) -> Vector2:
+	if m.choice=="caravan":
+		return Vector2(signf(approach(m,false).x),1)*[Vector2(12,28),Vector2(-17,28),Vector2(-47,17)][index]
+	return Vector2(-12 if index else 12,22)
 
 # Sample every pair independently. Late rows start later and have their
 # own heading, even when the leader is already around the next corner.
@@ -63,10 +75,14 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var home: bool = m.stage=="back"
 	var pos := distance(m,alpha)
 	var travel := length-pos if home else pos
-	var crew: bool = m.choice=="battle"
+	var crew: bool = m.choice in Party.MATCHES
 	var row := floori(index*.5) if crew else index
-	var last := floori((m.crew.size()-1)*.5) if crew else int(home and m.choice=="offer")
-	var delay := minf(SPACING,length*.13)
+	var last := floori((m.crew.size()-1)*.5) if crew else count(m)-1
+	if m.choice=="caravan" and home:
+		# Let the train turn in place. On the way home, the mule at the edge
+		# of the courtyard leaves first and the guide brings up the rear.
+		row = last-index
+	var delay := minf(.64 if m.choice=="caravan" else SPACING,length*.13)
 	var phase := clampf(travel/length*(length+delay*last)-row*delay,0,length)
 	var along := length-phase if home else phase
 	var pose := sample(m.route,along)
@@ -78,7 +94,7 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 		pose.y *= -1
 	var reach := minf(.98,length*.45)
 	if along < reach:
-		var start := Vector2(-12 if index else 12,22)
+		var start := gate(m,index)
 		if crew and not s.is_empty():
 			var roster := Guard.roster(s,m.post)
 			var slot := roster.find_custom(func(g): return g.id == m.crew[index])

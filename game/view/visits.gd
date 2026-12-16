@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Party = preload("../core/expedition.gd")
@@ -86,7 +87,10 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
 	var s: Dictionary = on.model.s
 	var f := int(on.elapsed*14)%8
-	if m.choice == "battle":
+	if m.choice=="caravan":
+		Caravan.traveller(on,p,m,v,index)
+		return
+	if m.choice in Party.MATCHES:
 		var g: Dictionary = s.guards[m.crew[index]]
 		Watch.soldier(on,p,g,v)
 		if index == 0:
@@ -108,13 +112,19 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void
 		var point := p+Vector2(0,-62+sin(on.elapsed*4)*1.5)
 		on.draw_circle(point,16,Color("2825448e"))
 		on.draw_arc(point,15,0,TAU,32,SUN,1.0,true)
-		Pen.relic(on,id,point,26)
+		if m.choice=="games":
+			Pen.icon(on,"medal",point,23)
+		else:
+			Pen.relic(on,id,point,26)
 
 static func meeting(on, p: Vector2, m: Dictionary) -> void:
 	var s: Dictionary = on.model.s
 	var e: Dictionary = s.landmarks[m.cell]
 	var t: float = (m.elapsed+on.fraction)*on.model.STEP
 	var f := int(t*8)%8
+	if m.choice=="caravan":
+		Caravan.meet(on,p,m,e,t)
+		return
 	if m.choice=="search":
 		var dig := p+Vector2(-20,11)
 		if t<1.9:

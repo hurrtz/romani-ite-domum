@@ -37,3 +37,7 @@ Snow settles and thaws over the winter. Match the covering on the ground, tree c
 ## Prospecting
 
 A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that every tree must regrow or is reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.
+
+## Neighbour visits
+
+Show a trader and a loaded animal travelling together. At the settlement, unload the offered wares into the partner's hands and bring the payment and traded goods back. A livestock trade sends two animals home. The ordered goods change hands during the meeting, while the council and stock ledger account for the full shipment.
