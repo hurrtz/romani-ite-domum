@@ -73,13 +73,31 @@ func create_groves() -> void:
 					prop(p + delta, 9 if cell % 2 == 0 else 15, 0.88)
 				elif patch > 0.74:
 					prop(p + delta, 8 if cell % 4 != 0 else 11, 0.78)
-	for cell in model.s.roads:
-		var degree := 0
-		for d in G.STEPS:
-			if model.s.roads.has(cell + d):
-				degree += 1
-		if degree >= 3:
-			prop(G.pos(cell) + Vector2(-18, 1), 12, 0.91)
+
+func collect_roadside(objects: Array) -> void:
+	var queues := {}
+	for q in model.s.freight.values():
+		if not q.aboard or (q.runner >= 0 and model.s.carriers[q.runner].loaded):
+			continue
+		var cell: int = q.path[q.cursor]
+		if not queues.has(cell):
+			queues[cell] = []
+		queues[cell].append(q.good)
+	for r in model.sections.flags:
+		var pole := G.pos(r) + Vector2(-14,-4)
+		if visible_area.has_point(pole):
+			objects.append([pole.y, "flag", pole, r, queues.get(r,[])])
+	for r in queues:
+		if not model.sections.flags.has(r):
+			var p := G.pos(r) + Vector2(17,10)
+			if visible_area.has_point(p):
+				objects.append([p.y+5,"stack",p,queues[r]])
+
+func draw_queue(p: Vector2, goods: Array) -> void:
+	for i in mini(6,goods.size()):
+		var point := p + Vector2((i%3)*9.0, -4-floori(i/3.0)*8)
+		draw_line(point + Vector2(-4,4),point + Vector2(5,4),Color("3424398f"),2)
+		Pen.icon(self,goods[i],point,12)
 
 func _draw() -> void:
 	if not model:
@@ -101,10 +119,7 @@ func _draw() -> void:
 		var vessel := Activity.sailing(model,cell,elapsed,channels[cell]) if site.kind == "wharf" else Activity.skylark(model,cell,elapsed,channels[cell])
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel)
-	for r in model.s.roads:
-		var lamp := G.pos(r) + Vector2(0, -13)
-		if r % 4 == 2 and visible_area.has_point(lamp):
-			objects.append([lamp.y, "lamp", lamp])
+	collect_roadside(objects)
 	carriers.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
@@ -114,6 +129,9 @@ func _draw() -> void:
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
+		if person.mule:
+			var mule := p + Vector2(-19,4)
+			objects.append([mule.y,"mule",mule,person,v])
 		objects.append([p.y + 2.0, "person", p, person, v])
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	for obj in objects:
@@ -121,12 +139,12 @@ func _draw() -> void:
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
 			"skylark": Activity.draw_skylark(self,obj,elapsed)
-			"lamp":
-				var base: Vector2 = obj[2]
-				draw_rect(Rect2(base-Vector2(1,14),Vector2(3,15)),Color("533631"))
-				draw_rect(Rect2(base-Vector2(3,19),Vector2(7,7)),Color("493338"))
-				draw_rect(Rect2(base-Vector2(2,18),Vector2(5,5)),Color("ffe082"))
-				draw_rect(Rect2(base-Vector2(4,20),Vector2(9,2)),Color("663d31"))
+			"mule": draw_mule(obj[2],obj[3],obj[4])
+			"flag":
+				var f := int(elapsed*7+obj[3]) % 8
+				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
+				draw_queue(obj[2]+Vector2(-7,1),obj[4])
+			"stack": draw_queue(obj[2],obj[3])
 			"prop": Pen.sprite(self, Pen.NATURE, obj[3], obj[2], obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
@@ -151,13 +169,23 @@ func find_person(at: Vector2) -> int:
 			closest = delta.length_squared()
 	return nearest
 
+func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
+	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
+	var frame := int(elapsed*10 + person.badge)%8 if person.velocity else 0
+	Pen.mover(self,Pen.MULES,angle,frame,point,0.84)
+	if person.loaded:
+		var pair: bool = person.extra >= 0
+		Pen.icon(self,model.s.freight[person.job].good,point + Vector2(-5 if pair else 0,-20),14)
+		if pair:
+			Pen.icon(self,model.s.freight[person.extra].good,point+Vector2(5,-16),13)
+
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
 	var frame := int(elapsed * 9.0 + person.badge) % 6 if person.velocity else 0
 	var step := Vector2(signf(direction.x) * 6.0, -11 - (1 if frame % 3 != 0 else 0))
 	draw_line(p - Vector2(5, 0), p + Vector2(6, 0), Color("36233563"), 3)
 	Pen.person(self, person.badge % 6 * 24 + angle * 6 + frame, p)
-	if person.loaded:
+	if person.loaded and not person.mule:
 		if direction.y < 0:
 			step = Vector2(-signf(direction.x) * 3.0, -12.0)
 		Pen.icon(self, model.s.freight[person.job].good, p + step, 14)

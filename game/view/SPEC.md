@@ -14,4 +14,4 @@ Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gatheri
 
 At the shipyard, show an open hull, fitted rig and unfurled sails as each stage completes. The Skylark moves out to sea after taking on provisions.
 
-Paved roads have a staggered stone surface. Show the extent of the upgrade even with the traffic overlay off.
+Place a fluttering standard at each flag. Stack up to six waiting goods at the foot of the pole and show a driver alongside each assigned mule. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.

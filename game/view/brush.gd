@@ -1,5 +1,7 @@
 extends RefCounted
 
+const MULES = preload("../art/mules.png")
+const FLAGS = preload("../art/flags.png")
 const HOUSES = preload("../art/houses.png")
 const GOODS = preload("../art/goods.png")
 const PEOPLE = preload("../art/people.png")
@@ -25,6 +27,11 @@ static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> 
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2(size, size)
 	on.draw_texture_rect_region(GOODS, Rect2((point - span/2).round(), span), src)
+
+static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: Vector2, scale := 1.0) -> void:
+	var size := Vector2(56,48) if tex == MULES else Vector2(48,48)
+	var origin := Vector2(28,40) if tex == MULES else Vector2(14,43)
+	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
 
 static func person(on: CanvasItem, index: int, point: Vector2) -> void:
 	var src := Rect2(Vector2(index % 12, floori(index / 12.0)) * ICON, ICON)

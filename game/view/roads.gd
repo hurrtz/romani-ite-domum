@@ -51,6 +51,16 @@ func _draw() -> void:
 				stone_lane(here,here.lerp(G.pos(other),0.5),rng)
 		paver(here,Color("d4c6a9"))
 
+	for key in model.s.fortified:
+		var a := G.pos(floori(key / float(G.COUNT)))
+		var b := G.pos(key % G.COUNT)
+		stone_lane(a,a.lerp(b,0.5),rng)
+		stone_lane(b,b.lerp(a,0.5),rng)
+		var side := (b-a).orthogonal().normalized() * 8.5
+		for delta in [side,-side]:
+			draw_dashed_line(a+delta,b+delta,Color("52493aca"),3,5)
+			draw_dashed_line(a+delta-Vector2(0,1),b+delta-Vector2(0,1),Color("ebcc8d"),1.5,5)
+
 func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
 	draw_line(a,b,Color("625c4e"),14)
 	draw_line(a,b,Color("8f8878"),11)
