@@ -11,7 +11,7 @@ func modal_panel() -> void:
 		"recipes": game.recipes.draw(self)
 		"charter": charter()
 		"crossing": crossing()
-		"help": guide()
+		"help": game.Handbook.draw(self)
 		"menu": menu()
 		"audio": sound_settings()
 		"saves": slots()
@@ -304,35 +304,6 @@ func crossing() -> void:
 	centered(hint,Rect2(x+23,y+464,724,48),16,GOLD)
 	button(Rect2(x+23,y+530,215,64),"Close","close")
 	button(Rect2(x+251,y+530,496,64),action,"survey",true)
-
-func guide() -> void:
-	var box := Rect2(size/2 - Vector2(435,335),Vector2(870,670))
-	var x := box.position.x
-	var y := box.position.y
-	window(box, "How to play")
-	var entries := [
-		["saw","Start with a sawmill","Click First planks, then a green dot on the meadow. Carriers deliver logs and stone. The sawmill supplies planks for new buildings."],
-		["house","Shape the roads","Auto road connects sites. Press R and click two plots to lay paths. Right-click to finish. Select a busy road to pave it with stone."],
-		["mill","Follow the goods","Select a good in the top bar to see where it comes from and who needs it. Click a carrier to follow it. Prioritize deliveries at a site."],
-		["post","Grow and trade","Cottages increase capacity. A staffed watch post extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
-	]
-	for i in entries.size():
-		var item: Array = entries[i]
-		var cy := y+105+i*126
-		Pen.house(self,item[0],Vector2(x+70,cy+45),sim.s.culture,0.66)
-		write(item[1],x+128,cy,19,GOLD,display)
-		lines(item[2],x+128,cy+26,383,15,IVORY)
-	draw_line(Vector2(x+545,y+90),Vector2(x+545,y+585),LINE)
-	var keys := [
-		["Move","Drag / WASD"],["Zoom","Pinch / wheel"],["Centre","H"],["Pause","Space"],
-		["Speed","1 / 2 / 4"],["Build","B"],["Repeat","Shift + click"],["Road / Clear","R / X"],
-		["Traffic","T"],["Ledger","L"],["Charter","C"],["Hide controls","F10"],
-		["Full screen","F11"],["Cancel","Esc / right-click"]
-	]
-	for i in keys.size():
-		write(keys[i][0],x+574,y+108+35*i,15,FAINT)
-		write(keys[i][1],x+696,y+108+35*i,15,IVORY,heavy,R,143)
-	centered("Simulation paused while you read.",Rect2(x+20,box.end.y-67,830,40),15,FAINT,normal)
 
 func new_island() -> void:
 	var box := Rect2(size/2-Vector2(510,390),Vector2(1020,780))

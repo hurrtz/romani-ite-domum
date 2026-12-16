@@ -1,5 +1,6 @@
 extends Node2D
 
+const Handbook = preload("interface/handbook.gd")
 const Recipes = preload("interface/recipes.gd")
 const Orders = preload("interface/orders.gd")
 const Crossing = preload("core/crossing.gd")
@@ -65,6 +66,7 @@ var resident_badge := -1
 var hover_person := -1
 var follow := false
 var hover := -1
+var topic := 0
 var modal := ""
 var message := ""
 var message_left := 0.0
@@ -531,6 +533,9 @@ func act(command: String) -> void:
 			else:
 				tell(reason)
 		"menu","ledger","charter","help": modal = command
+		"topic":
+			topic = posmod(int(arg),Handbook.TOPICS.size())
+			modal = "help"
 		"shelf":
 			if Book.SHELVES.has(arg):
 				shelf = arg
@@ -673,6 +678,8 @@ func _input(event: InputEvent) -> void:
 			cancel(true)
 		elif event.keycode == KEY_F11:
 			act("full")
+		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
 			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T]:
 				hidden_ui = false

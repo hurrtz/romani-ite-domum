@@ -41,3 +41,7 @@ Choose **Change of watch** to exchange a guard on duty with someone waiting at t
 Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and the sentry requirement. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
 
 **Decision · 2026-12-16.** Visiting another island is read-only. Keep orders unavailable there, including keyboard commands and landmarks. The [Council walkthrough](council_test.gd) follows a rumour, places a post, opens a cache from the map, follows both types of mission and exercises the visitor restriction.
+
+## Island handbook
+
+Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Ten illustrated chapters cover building, transport, food, trades, metals, the watch, council, shipping, the four peoples and controls. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.

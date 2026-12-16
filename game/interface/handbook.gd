@@ -1,0 +1,171 @@
+extends RefCounted
+
+const Pen = preload("../view/brush.gd")
+const Book = preload("../core/catalog.gd")
+const Peoples = preload("../core/communities.gd")
+const TOPICS := [
+	["home","First settlement","A village by the sea"],
+	["road","Flags & roads","A load changes hands"],
+	["bread","Food & supply","Keep the village fed"],
+	["leather","Country trades","The well and the wheat field"],
+	["iron","Mining & metal","Two trades in the hills"],
+	["shield","The watch","Expand the frontier"],
+	["chest","Council","Follow a rumour"],
+	["shell","Ships & trade","From fishing hut to shipyard"],
+	["treaty","Four peoples","People of the four shores"],
+	["book","Controls","Around the island"]
+]
+const LESSONS := [
+	[
+		["saw","board","Find a site for a sawmill","Click First planks on the left. Choose a green dot near your woodcutters. Leave Auto road on so the crew can bring two logs and one stone to the site."],
+		["lodge","log","Watch the work","Click a building and choose Watch up close. Follow the woodcutter to a tree, then watch the sawyer turn that log into two planks. Press H to find the Hall again."],
+		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
+	],
+	[
+		["hall","road","Plan the handoffs","Press R and click two plots. Keep clicking to extend the road. Right-click to finish. Each stretch between two flags or a flag and a door gets its own carrier."],
+		["house","person","Find a delay","Press T to see busy roads in orange. Click a road to place a flag and split the work, or follow a carrier. A cottage lets you send three more loads at once."],
+		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
+	],
+	[
+		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. A cottage takes fish or bread every 42 seconds if it can. Fed households speed up deliveries across the island."],
+		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
+		["hall","chart","Track a missing delivery","Choose a good on the top bar. Free stock can leave now. Other goods may be on the road or held for a job. Open Production map for all the ingredients. Give a waiting site high priority."]
+	],
+	[
+		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
+		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the stables and barracks first or sell leather at the market."],
+		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
+	],
+	[
+		["mine","ore","Feed the miners","Put an iron mine beside a rock outcrop. The miners take one loaf underground and return with two loads of ore. A charcoal kiln burns logs to supply the foundry."],
+		["smith","tools","Make tools","Smelt ore with charcoal to make iron. The toolsmith fits two handles from one plank to make a pair of tools. Save some for the barracks and citadel."],
+		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
+	],
+	[
+		["fort","shield","Send the first sentry","Build a watch post, fort or citadel near your border. Each needs a road to the Hall. The first arrival claims the green area. Extra guards expand the border to the gold marks."],
+		["barracks","ale","Fill the beds","Posts hold two, forts four and citadels seven. Four guards start at the Hall. A cottage adds room for two recruits. Barracks need bread, ale and leather for each recruit."],
+		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Paid practice awards one experience point per coin every 45 seconds. Four points earn a rank."]
+	],
+	[
+		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. A scout can recover a treasure for free. Wait for the relic to arrive home."],
+		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
+		["citadel","shield","Or challenge a neighbour","Leave a sentry at home. Send provisions with the others and win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
+	],
+	[
+		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
+		["market","shell","Trade inland","The market pays shells for country goods and metalwork. Its contracts run separately from ships. Spend shells on roads or buy a missing ingredient in the ledger."],
+		["yard","cloth","Launch the Skylark","After the light is lit, extend your border to a distant beach. Open The Long Crossing to plan a shipyard. Supply the keel, rigging and provisions for a reward of 60 shells."]
+	]
+]
+const SHORTCUTS := [
+	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],
+	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build","B"],["Repeat a building","Shift + click"],
+	["Draw a road","R"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
+	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
+	["Full screen","F11"],["Cancel","Esc or right-click"]
+]
+
+static func links(game, page: int) -> Array:
+	match page:
+		0:
+			if game.watching:
+				return [["home","Back to my island","visit"],["chart","Island ledger","ledger"]]
+			var next: String = game.sim.next_kind()
+			return [["book","Island charter","charter"],["home",Book.NAMES[next],"track"] if next else ["cloth","The Long Crossing","crossing"]]
+		1: return [["mule","Train a mule","chain/mule"],["chart","Island ledger","ledger"]]
+		2: return [["bread","Bake bread","chain/bread"],["ration","Pack provisions","chain/ration"]]
+		3: return [["ale","Brew ale","chain/ale"],["leather","Tan hides","chain/leather"]]
+		4: return [["tools","Make tools","chain/tools"],["coin","Mint coins","chain/coin"]]
+		5,6:
+			if game.watching:
+				return [["home","Back to my island","visit"]]
+			return [["shield","Watch post","choose/post"],["chest","Open Council","council"]]
+		7: return [["cloth","Weave cloth","chain/cloth"],["chart","Island ledger","ledger"]]
+		8: return [["book","Island charter","charter"],["home","New island…","new"]]
+		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
+
+static func opening(game) -> Array:
+	if game.watching:
+		return ["hall","chart","Visiting Gullhaven","Inspect workshops and follow carriers here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
+	if game.sim.s.ribbon:
+		return ["yard","cloth","Beyond the charter","Your lighthouse is lit. Use The Long Crossing for a shipbuilding challenge or follow a rumour in Council. Neither changes your charter result."]
+	if game.sim.s.mode == "shore" and not game.sim.s.chapter:
+		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Build a sawmill to turn the logs into planks. Green dots mark good sites."]
+	if game.sim.s.chapter == 0 and game.sim.of_kind("saw") < 0:
+		return LESSONS[0][0]
+	var next: String = game.sim.next_kind()
+	return [next,"book","Your next step",game.sim.current_hint()+" Select "+Book.NAMES[next]+" below to find the building or choose a site. Green dots mark valid plots."]
+
+static func draw(on) -> void:
+	var game = on.game
+	var page: int = game.topic
+	var town = game.shown()
+	var culture: int = town.s.culture
+	var panel := Rect2(on.size/2-Vector2(566,370),Vector2(1132,740))
+	var x := panel.position.x
+	var y := panel.position.y
+	on.window(panel,"Island handbook")
+	on.write("The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
+	for i in TOPICS.size():
+		var tab := Rect2(x+24,y+84+i*63,220,53)
+		var active := page == i
+		var hot: bool = on.register(tab,"topic/%d" % i)
+		on.plate(tab,on.GOLD if active else on.BRASS if hot else on.LINE)
+		on.plate(tab.grow(-1),on.JADE if active else on.OCEAN if hot else on.DEEP)
+		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,26),30)
+		on.write(TOPICS[i][1],tab.position.x+54,tab.position.y+33,17,on.GOLD if active else on.IVORY,on.heavy)
+	var a := x+272
+	on.write(TOPICS[page][2],a,y+115,24,on.GOLD,on.display)
+	on.write("%02d   /   %02d" % [page+1,TOPICS.size()],panel.end.x-151,y+113,16,on.MINT,on.heavy,on.R,118)
+	if page < LESSONS.size():
+		for i in 3:
+			var entry: Array = opening(game) if page==0 and i==0 else LESSONS[page][i]
+			spread(on,Vector2(a,y+136+i*165),culture,entry)
+	elif page == 8:
+		peoples(on,Vector2(a,y+136),culture)
+	else:
+		shortcuts(on,Vector2(a,y+137))
+	var foot := y+657
+	on.draw_line(Vector2(a,foot-22),Vector2(panel.end.x-26,foot-22),on.LINE)
+	var buttons := links(game,page)
+	for i in buttons.size():
+		var button: Array = buttons[i]
+		on.button(Rect2(a+i*216,foot,206,48),button[1],button[2],false,"",button[0],16)
+	on.button(Rect2(panel.end.x-296,foot,129,48),"‹   Previous","topic/%d" % posmod(page-1,TOPICS.size()),false,"Previous chapter   ·   Left arrow")
+	on.button(Rect2(panel.end.x-157,foot,129,48),"Next   ›","topic/%d" % posmod(page+1,TOPICS.size()),false,"Next chapter   ·   Right arrow")
+
+static func spread(on, p: Vector2, culture: int, entry: Array) -> void:
+	on.plate(Rect2(p,Vector2(830,153)),on.OCEAN)
+	var base := p+Vector2(87,111)
+	var kind: String = entry[0]
+	on.plate(Rect2(p+Vector2(7,7),Vector2(163,139)),on.DEEP)
+	Pen.house(on,kind,base,culture,.9)
+	if kind=="mill":
+		Pen.house(on,"sails",base+Vector2(-6,-49),culture,.86)
+	var seal := p+Vector2(143,118)
+	on.draw_circle(seal,21,on.INK)
+	on.draw_arc(seal,21,0,TAU,32,on.BRASS,1.5,true)
+	Pen.icon(on,entry[1],seal,31)
+	on.write(entry[2],p.x+191,p.y+37,19,on.GOLD,on.heavy)
+	on.lines(entry[3],p.x+191,p.y+65,613,17,on.IVORY,24)
+
+static func peoples(on, p: Vector2, home: int) -> void:
+	for i in Peoples.NAMES.size():
+		var a := p+Vector2(0,i*123)
+		on.plate(Rect2(a,Vector2(830,112)),on.JADE if i==home else on.OCEAN)
+		Pen.house(on,"hall",a+Vector2(71,83),i,.73)
+		Pen.person(on,i,6,0,Pen.Pose.GREET,3,a+Vector2(119,96),1.75)
+		on.write(Peoples.NAMES[i],a.x+158,a.y+36,21,on.GOLD,on.display)
+		on.write(Peoples.HERITAGE[i],a.x+352,a.y+35,16,on.FAINT,on.heavy)
+		on.write(Peoples.DESCRIPTIONS[i],a.x+158,a.y+68,17,on.IVORY)
+		on.write("25% faster",a.x+698,a.y+68,16,on.MINT,on.heavy)
+		if i==home:
+			on.write("Here",a.x+698,a.y+35,16,on.GOLD,on.heavy)
+
+static func shortcuts(on, p: Vector2) -> void:
+	for i in SHORTCUTS.size():
+		var a := p+Vector2(420*floori(i/9.0),i%9*47)
+		on.plate(Rect2(a,Vector2(410,41)),on.OCEAN)
+		on.write(SHORTCUTS[i][0],a.x+15,a.y+27,16,on.FAINT)
+		on.write(SHORTCUTS[i][1],a.x+165,a.y+27,16,on.IVORY,on.heavy,on.R,229)
+	on.write("Esc opens the island menu when nothing is selected. Autosave runs once a minute.",p.x,p.y+461,17,on.MINT,on.heavy)
