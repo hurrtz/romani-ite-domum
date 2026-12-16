@@ -61,3 +61,7 @@ From Council, open the treasury to browse three caches and three neighbouring co
 ## Island chart
 
 Open or dismiss the chart with M. The corner map also has an M button. While the clock is stopped, choose Settlements, Supply, Roads or Frontier with the tabs or 1–4. Select a plot or name, use the arrows to cycle places in this layer and press Return to travel. Keep an active building or road tool when travelling. Inspect a facility, stalled order, traffic, garrison or known landmark from the chart. The supply arrows visit only plots without a connection or with outstanding demands beyond booked goods. Show reachable ground and potential expansion around a selected garrison. Keep unidentified neighbours off the map. A visitor can travel and inspect without giving orders.
+
+## Expedition review
+
+In a battle review, check or uncheck any guard from the departure post. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Refuse selection of the last sentry. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.

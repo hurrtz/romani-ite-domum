@@ -1,0 +1,88 @@
+extends RefCounted
+
+const Atlas = preload("../core/landmarks.gd")
+const Party = preload("../core/expedition.gd")
+const Guard = preload("../core/garrison.gd")
+const Book = preload("../core/catalog.gd")
+const Pen = preload("../view/brush.gd")
+
+static func chance(own: int,other: int) -> String:
+	var p := Party.estimate(own,other)
+	if p==0.0:
+		return "Cannot win at this strength"
+	if p==1.0:
+		return "Enough to win every round"
+	var number := "<1%" if p<.01 else (">99%" if p>.99 else "%d%%" % roundi(p*100))
+	return "Estimated win chance   "+number
+
+static func draw(on) -> void:
+	var state = on.game.council
+	var s: Dictionary = on.sim.s
+	var e: Dictionary = s.landmarks[state.cell]
+	var crew: Array = state.selected()
+	var roster := Party.muster(s,state.post)
+	var power := Party.strength(s,crew)
+	var count := crew.size()
+	var h := 718.0-maxi(0,7-maxi(4,roster.size()))*42
+	var page := Rect2(on.size/2-Vector2(508,h/2),Vector2(1016,h))
+	var back := "landmark/%d" % state.cell
+	on.window(page,"March to %s?" % Atlas.NAMES[e.id],back)
+	var x := page.position.x
+	var y := page.position.y
+	var floor_y := page.end.y
+	on.write("Choose your party. Leave at least one sentry at the post.",x+27,y+104,17,on.IVORY)
+	on.button(Rect2(x+747,y+76,241,40),"Most experienced","strongest",false,"Restore the strongest available party","shield",15)
+	var left := x+27
+	var right := x+618
+	var span := h-219
+	on.plate(Rect2(right,y+132,371,span),on.OCEAN)
+	var home: String = Book.NAMES[s.sites[state.post].kind]
+	on.write("%s   ·   %d going, %d staying" % [home,count,roster.size()-count],left,y+158,19,on.GOLD,on.display)
+	for i in roster.size():
+		var id: int = roster[i]
+		var g: Dictionary = s.guards[id]
+		var at := Vector2(left,y+179+i*64)
+		var tile := Rect2(at,Vector2(570,59))
+		var going := crew.has(id)
+		var hot: bool = on.register(tile,"crew/%d"%id,"Stay at the post" if going else "Send this guard")
+		on.plate(tile,on.GOLD if hot else on.BRASS if going else on.LINE)
+		on.plate(tile.grow(-1),on.JADE if going else on.OCEAN)
+		var role: int = Pen.WATCH[Guard.identity(s,g)%Pen.WATCH.size()]
+		Pen.person(on,g.get("origin",s.culture),role,0,Pen.Pose.IDLE,0,at+Vector2(29,51),1.29)
+		on.write(Guard.full_name(s,g),at.x+64,at.y+25,17,on.IVORY,on.heavy)
+		on.write("%s   ·   %d XP"%[Guard.RANKS[Guard.rank(g)],g.xp],at.x+64,at.y+46,14,on.FAINT)
+		on.write("Strength   %d" % Party.strength(s,[id]),at.x+270,at.y+35,16,on.IVORY)
+		on.write("Going" if going else "Staying",at.x+424,at.y+35,16,on.GOLD if going else on.FAINT,on.heavy)
+		var toggle := at+Vector2(538,30)
+		on.draw_circle(toggle,11,on.INK)
+		on.draw_arc(toggle,10,0,TAU,32,on.GOLD if going else on.LINE,1.3,true)
+		if going:
+			on.draw_polyline(PackedVector2Array([toggle+Vector2(-5,0),toggle+Vector2(-1,4),toggle+Vector2(6,-4)]),on.GOLD,2.4,true)
+	if roster.size()<=4:
+		var low := y+183+roster.size()*64
+		var height := floor_y-low-88
+		on.plate(Rect2(left,low,570,height),on.INK)
+		var art := Rect2(left+10,low+4,108,height-9)
+		Pen.miniature(on,s.sites[state.post].kind,s.culture,art,1.08)
+		on.lines("Your sentry keeps the border in place. Swap travellers here to give a new recruit a chance to earn a rank.",left+127,low+height*.5-12,426,15,on.FAINT,21)
+	var col := right+22
+	var top := y+171
+	on.write("Strength    %d    to    %d" % [power,e.defence],col,top,21,on.IVORY,on.display)
+	var percent := Party.estimate(power,e.defence)
+	var tint: Color = on.MINT if percent>=.5 else on.ORANGE
+	on.progress_bar(Rect2(col,top+18,327,10),percent if count else 0)
+	on.write(chance(power,e.defence) if count else "Select at least one guard",col,top+60,16,tint,on.heavy)
+	on.lines("First to three rounds wins. Either side can gain or lose up to two points per round. Your party wins ties.",col,top+96,328,16,on.IVORY,22)
+	Pen.icon(on,"ration",Vector2(col+20,top+178),31)
+	on.write(Book.quantity("ration",count),col+44,top+184,17,on.GOLD,on.heavy)
+	on.lines("Spent on departure, even in defeat. A win gives each traveller 4 XP up to Captain. The village joins you and the offer closes.",col,top+226,323,16,on.IVORY,22)
+	if roster.size()>=6:
+		Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(col,top+322,328,span-370),1.35)
+	on.button(Rect2(x+27,floor_y-71,303,46),"Back to council",back)
+	on.button(Rect2(x+342,floor_y-71,255,46),"See provisions","stock/ration",false,"Open supply and demand","ration")
+	var confirm := Rect2(right,floor_y-71,371,46)
+	if count>0:
+		on.button(confirm,"Send %d guard%s"%[count,"" if count==1 else "s"],"send",true)
+	else:
+		on.plate(confirm,on.OCEAN)
+		on.centered("Select guards to continue",confirm,16,on.FAINT)

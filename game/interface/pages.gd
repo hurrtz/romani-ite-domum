@@ -1,5 +1,6 @@
 extends "council.gd"
 
+const Muster = preload("muster.gd")
 const Treasury = preload("treasury.gd")
 const Cartography = preload("cartography.gd")
 var coast := Cartography.new()
@@ -15,7 +16,7 @@ func modal_panel() -> void:
 		"chart": game.chart.draw(self)
 		"council": council_panel()
 		"treasury": Treasury.draw(self)
-		"battle": battle_question()
+		"battle": Muster.draw(self)
 		"garrison": garrison_panel()
 		"relief": relief_panel()
 		"ledger": ledger()

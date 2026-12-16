@@ -89,7 +89,27 @@ func contact(fight: bool) -> void:
 		await frame("retry")
 		hit("send")
 		await frame("confirm-again")
+		hit("crew/3")
+		assert(game.council.selected()==[0,1,2])
+		hit("crew/0")
+		hit("crew/3")
+		await frame("changed")
+		assert(game.council.selected()==[1,2,3])
+		for id in [1,2,3]:
+			hit("crew/%d"%id)
+		await frame("empty")
+		assert(game.council.selected().is_empty())
+		assert(not game.hud.hits.any(func(row): return row[1]=="send"))
+		hit("strongest")
+		hit("crew/0")
+		hit("crew/2")
+		await frame("even")
+		assert(game.council.selected()==[1])
+		hit("crew/3")
+		await frame("chosen")
 	hit("send")
+	if fight:
+		assert(sim.s.mission.crew==[1,3])
 	for i in 10:
 		sim.advance()
 	await frame("shortage")
@@ -106,6 +126,9 @@ func contact(fight: bool) -> void:
 	sim.s.sites[G.HOME].stock.merge(Party.supplies(sim.s),true)
 	await journey("battle" if fight else "offer")
 	assert(sim.s.landmarks[cell].choice == ("battle" if fight else "offer"))
+	if fight:
+		for g in sim.s.guards:
+			assert(g.xp==(4 if g.id in [1,3] else 0))
 	game.act("landmark/%d"%cell)
 	await frame("alliance" if not fight else "victory")
 

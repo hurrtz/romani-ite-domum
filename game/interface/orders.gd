@@ -77,8 +77,28 @@ func view(game, target: int) -> void:
 
 func departure(sim, site: int) -> void:
 	post = site
-	people = Party.volunteers(sim.s,site)
-	squad = people.size()
+	people = Party.muster(sim.s,site)
+	squad = maxi(0,people.size()-1)
+
+func selected() -> Array:
+	return people.slice(0,squad)
+
+func toggle_guard(game,id: int) -> void:
+	var index := people.find(id)
+	if index<0:
+		return
+	if index<squad:
+		people.remove_at(index)
+		people.append(id)
+		squad-=1
+	elif squad<people.size()-1:
+		people.remove_at(index)
+		people.insert(squad,id)
+		squad+=1
+	else:
+		game.tell("Leave one guard here. Remove a traveller from the party first.")
+		return
+	game.message_left=0
 
 func handle(game, action: String, arg: String) -> void:
 	var sim = game.sim
@@ -146,13 +166,20 @@ func handle(game, action: String, arg: String) -> void:
 			if arg in ["offer","battle"]:
 				approach = arg
 		"squad":
-			if not people.is_empty():
-				squad = clampi(squad+int(arg),1,people.size())
+			if people.size()>1:
+				squad = clampi(squad+int(arg),1,people.size()-1)
+		"crew":
+			if game.modal=="battle":
+				toggle_guard(game,int(arg))
+		"strongest":
+			if game.modal=="battle":
+				departure(sim,post)
+				game.message_left = 0
 		"send":
 			if approach == "battle" and game.modal == "council" and squad > 0:
 				game.modal = "battle"
 				return
-			var reason := Party.begin(sim,cell,post,approach,squad)
+			var reason := Party.begin(sim,cell,post,approach,squad,selected() if approach=="battle" else [])
 			if not reason.is_empty():
 				game.tell(reason)
 				return

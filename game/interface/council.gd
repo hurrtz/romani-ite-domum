@@ -283,7 +283,7 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		lines("One sentry must stay here. Request at least two guards, then return to the council.",x+31,y+362,574,16,IVORY)
 		button(Rect2(x+156,y+419,342,46),"Inspect garrison","inspect/%d"%state.post,true)
 	else:
-		var strength := Party.strength(sim.s,state.people.slice(0,state.squad))
+		var strength := Party.strength(sim.s,state.selected())
 		write("Strength   %d vs %d" % [strength,e.defence],x+28,y+364,17,MINT if strength >= e.defence else ORANGE,heavy)
 		button(Rect2(x+338,y+342,46,38),"−","squad/-1")
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
@@ -291,20 +291,6 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		write("First to three rounds wins. A victory earns 4 XP per participant.",x+27,y+406,15,IVORY)
 		button(Rect2(x+26,y+431,239,46),Book.quantity("ration",state.squad),"stock/ration",false,"Follow this supply","ration")
 		button(Rect2(x+278,y+431,348,46),"Review expedition","send",true)
-
-func battle_question() -> void:
-	var state = game.council
-	var e: Dictionary = sim.s.landmarks[state.cell]
-	var strength := Party.strength(sim.s,state.people.slice(0,state.squad))
-	var box := Rect2(size/2-Vector2(304,213),Vector2(608,426))
-	window(box,"March to %s?" % Atlas.NAMES[e.id],"landmark/%d" % state.cell)
-	var p := box.position
-	write("Our strength   %d     ·     Their strength   %d" % [strength,e.defence],p.x+32,p.y+108,19,MINT if strength>=e.defence else ORANGE,heavy)
-	lines("Each side can gain or lose up to two strength per round. Ties go to your party. First to three wins.",p.x+32,p.y+155,538,17,IVORY,23)
-	var expense := Book.quantity("ration",state.squad)
-	lines("Once the guards leave, they will spend %s even if they lose. A victory ends the chance for an agreement."%expense,p.x+32,p.y+239,538,17,FAINT,23)
-	button(Rect2(p+Vector2(29,341),Vector2(244,51)),"Back to council","landmark/%d"%state.cell)
-	button(Rect2(p+Vector2(286,341),Vector2(292,51)),"Send %d guard%s" % [state.squad,"" if state.squad==1 else "s"],"send",true)
 
 func relief_panel() -> void:
 	var s: Dictionary = sim.s

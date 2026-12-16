@@ -41,7 +41,7 @@ func _draw() -> void:
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","ledger","garrison","council","relief"]:
+	if game.message_left > 0.0 and game.modal in ["","ledger","garrison","council","battle","relief"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
