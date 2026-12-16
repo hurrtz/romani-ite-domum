@@ -281,8 +281,9 @@ func inspector(cell: int) -> void:
 	var b: Dictionary = sim.s.sites[cell]
 	var x := size.x - 356
 	var y := 226.0 if game.sim.rival else 100.0
-	var box := Rect2(x, y, 338, 422)
+	var box := Rect2(x, y, 338, 472)
 	window(box,Book.NAMES[b.kind])
+	button(Rect2(x+22,y+416,294,38),"Return to previous view" if game.close_up else "Watch up close","watch",game.close_up,"Focus on this workplace and see through obstructions")
 	Pen.house(self, b.kind, Vector2(x+68,y+149), 0.67)
 	lines(Book.DESCRIPTIONS[b.kind], x+122,y+96,189,15,FAINT)
 	draw_line(Vector2(x+22, y+175), Vector2(x+316,y+175), LINE)

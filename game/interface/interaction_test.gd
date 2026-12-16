@@ -79,6 +79,11 @@ func run() -> void:
 	assert(game.sim.s.sites.size() == 7)
 	await click(plot(cell))
 	assert(game.selected == cell)
+	var prev: Vector2 = game.center
+	await hit_command("watch")
+	assert(game.close_up and game.world.life.focus == cell and game.magnification == 3.2)
+	await hit_command("watch")
+	assert(not game.close_up and game.world.life.focus == -1 and game.center == prev)
 	await hit_command("priority")
 	assert(game.sim.s.sites[cell].priority)
 	await hit_command("hold")

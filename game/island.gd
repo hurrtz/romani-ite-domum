@@ -50,6 +50,9 @@ var fold_goal := false
 var hidden_ui := false
 var road_start := -1
 var selected := -1
+var close_up := false
+var prior_center := Vector2.ZERO
+var prior_zoom := DEFAULT_ZOOM
 var suggested := -1
 var survey := {}
 var resident := -1
@@ -232,6 +235,7 @@ func _process(delta: float) -> void:
 			if Input.is_key_pressed(KEY_A): move.x -= 1
 			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
+			close_up = false
 			follow = false
 		center += move.limit_length() * (600.0 * delta / magnification)
 	if resident >= shown().s.carriers.size():
@@ -246,6 +250,7 @@ func _process(delta: float) -> void:
 		tell(sim.notices.pop_front())
 		sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
+	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	var pointer := pointer_position()
 	hover = -1
@@ -267,6 +272,7 @@ func tell(text: String) -> void:
 	message_left = 2.8
 
 func reset_tools() -> void:
+	close_up = false
 	palette = false
 	selected = -1
 	suggested = -1
@@ -366,6 +372,19 @@ func act(command: String) -> void:
 			for tab in Book.GROUPS:
 				if kind in Book.GROUPS[tab]:
 					group = tab
+		"watch":
+			if not shown().s.sites.has(selected):
+				return
+			if close_up:
+				center = prior_center
+				magnification = prior_zoom
+				close_up = false
+			else:
+				prior_center = center
+				prior_zoom = magnification
+				close_up = true
+				center = G.pos(selected)+Vector2(15,-13)
+				magnification = 3.2
 		"inspect":
 			modal = ""
 			reset_tools()
@@ -396,6 +415,7 @@ func act(command: String) -> void:
 			reset_tools()
 			tool = requested
 		"home":
+			close_up = false
 			follow = false
 			center = HOME_CAMERA
 			magnification = DEFAULT_ZOOM

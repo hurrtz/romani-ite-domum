@@ -2,6 +2,7 @@ extends Node2D
 
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
+const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Anchors = preload("../art/sockets.gd")
@@ -16,6 +17,7 @@ var channels := {}
 var static_revision := -1
 var season := -1
 var carriers := {}
+var focus := -1
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or static_revision != town.revision or season != town.season():
@@ -123,6 +125,9 @@ func _draw() -> void:
 		var p := G.pos(cell)
 		if visible_area.has_point(p):
 			objects.append([p.y, "house", p, cell])
+			var site: Dictionary = model.s.sites[cell]
+			if not site.ready or Workshop.ROLE.has(site.kind):
+				objects.append([p.y+20,"workshop",p,cell])
 			if tours.has(cell) and model.producing(cell):
 				objects.append(Activity.worker(model,cell,tours[cell],fraction))
 	for cell in channels:
@@ -148,10 +153,24 @@ func _draw() -> void:
 			objects.append([mule.y,"mule",mule,person,v])
 		objects.append([p.y + 2.0, "person", p, person, v])
 	objects.sort_custom(func(a, b): return a[0] < b[0])
+	var inspected: bool = model.s.sites.has(focus)
+	var target := G.pos(focus) if inspected else Vector2.ZERO
+	var cut := -1
+	if inspected and model.s.sites[focus].has("harvest"):
+		cut = model.s.sites[focus].harvest.tree
 	for obj in objects:
+		if inspected and obj[1] in ["tree","prop","house","workshop"]:
+			var distance: Vector2 = obj[2]-target
+			var blocking := distance.y > 0 and distance.y < 103 and absf(distance.x) < 93
+			if cut >= 0:
+				var near: Vector2 = obj[2]-trees[cut]
+				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
+			if blocking and ghost(obj,cut):
+				continue
 		match obj[1]:
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
 			"cut": Forestry.draw(self,obj[3])
+			"workshop": Workshop.operate(self,obj[3],obj[2])
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
 			"skylark": Activity.draw_skylark(self,obj,elapsed)
@@ -177,6 +196,27 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 		else:
 			b -= Vector2(signf(v.x)*21,signf(v.y)*14)
 	return a.lerp(b,along) + Vector2(-v.y,v.x) * (3.0 + person.badge % 3)
+
+func ghost(obj: Array, tree: int) -> bool:
+	var pale := Color(1,1,1,0.22)
+	match obj[1]:
+		"house":
+			if obj[3] == focus:
+				return false
+			var b: Dictionary = model.s.sites[obj[3]]
+			Pen.house(self,b.kind if b.ready else "site",obj[2],1.0,pale)
+		"workshop":
+			return obj[3] != focus
+		"tree":
+			if obj[5] == tree:
+				return false
+			if not model.s.regrowth.has(obj[5]):
+				Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+		"prop":
+			if obj[3] > 7:
+				return false
+			Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+	return true
 
 func find_person(at: Vector2) -> int:
 	var nearest := -1
