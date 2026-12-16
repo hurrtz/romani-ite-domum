@@ -10,6 +10,8 @@ func modal_panel() -> void:
 		"charter": charter()
 		"help": guide()
 		"menu": menu()
+		"saves": slots()
+		"new","restore","overwrite","recovery","exit_error": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
@@ -18,15 +20,60 @@ func modal_panel() -> void:
 			button(Rect2(rect.position+Vector2(292,204),Vector2(220,50)),"Clear plot","demolish",true)
 
 func menu() -> void:
-	var box := Rect2(size/2-Vector2(232,230),Vector2(464,460))
+	var box := Rect2(size/2-Vector2(232,276),Vector2(464,552))
 	window(box,"Alderwake")
 	var x := box.position.x
 	var y := box.position.y
 	centered("%s   ·   Day %d   ·   Island %d" % [sim.town_name(),sim.day(),sim.s.seed], Rect2(x,y+72,464,38), 16,GOLD)
 	button(Rect2(x+45,y+130,374,48),"Return to the island", "close",true)
-	button(Rect2(x+45,y+197,374,48),"How to play", "help")
-	button(Rect2(x+45,y+264,374,48),"Toggle full screen", "full")
-	button(Rect2(x+45,y+368,374,48),"Quit", "quit")
+	button(Rect2(x+45,y+192,374,48),"Save or load", "saves")
+	button(Rect2(x+45,y+254,374,48),"New island", "new")
+	button(Rect2(x+45,y+316,374,48),"How to play", "help")
+	button(Rect2(x+45,y+378,374,48),"Toggle full screen", "full")
+	button(Rect2(x+45,y+464,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
+	centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+429,464,29), 14, FAINT)
+
+func slots() -> void:
+	var box := Rect2(size/2-Vector2(375,286),Vector2(750,572))
+	window(box,"Save or load","menu")
+	var x := box.position.x
+	var y := box.position.y
+	for i in game.Saves.SLOTS.size():
+		var slot: String = game.Saves.SLOTS[i]
+		var desc: String = game.slot_info.get(slot,"Empty")
+		var top: float = y+82+i*82
+		plate(Rect2(x+21,top,708,74),OCEAN)
+		write(game.Saves.LABELS[i],x+40,top+29,18,GOLD,heavy)
+		write(desc,x+40,top+53,15,FAINT)
+		if i in [1,2,3]:
+			button(Rect2(x+512,top+18,94,38),"Save","save/"+slot)
+		if desc not in ["Empty","Unreadable"]:
+			button(Rect2(x+616,top+18,94,38),"Load","load/"+slot)
+	centered("Manual saves are separate from the automatic and previous-island slots.",Rect2(x+10,y+503,730,40),15,FAINT,normal)
+
+func save_question() -> void:
+	var box := Rect2(size/2-Vector2(300,186),Vector2(600,372))
+	var x := box.position.x
+	var y := box.position.y
+	var prompt: Array = {
+		"new": ["Settle a new island?", "Your current settlement will stay available in Previous island. Starting again replaces that checkpoint.", "Set sail", "begin"],
+		"restore": ["Load this save?", "Unsaved changes to this island will be lost. Save it in another slot first if you want to keep it.", "Load island", "restore"],
+		"overwrite": ["Replace this slot?", "The current island will replace the previous manual save in this slot.", "Save here", "overwrite"],
+		"recovery": ["Could not resume", "Autosave is off to protect your original files. You can load another island or continue and use a manual slot.", "Save or load", "saves"],
+		"exit_error": ["Could not save", "Check available disk space and try again. Leaving now will lose unsaved changes.", "Leave without saving", "leave"]
+	}[game.modal]
+	window(box,prompt[0])
+	lines(prompt[1],x+34,y+103,530,17,IVORY,24)
+	if game.modal == "new":
+		write("Island %d" % game.next_seed, x+34,y+205,17,GOLD,heavy)
+		button(Rect2(x+224,y+176,158,43),"Another island","seed/random")
+		button(Rect2(x+392,y+176,173,43),"Original bay","seed/first")
+	elif game.modal in ["restore","overwrite"]:
+		write(game.slot_info.get(game.chosen_slot,""), x+34,y+201,16,GOLD,heavy)
+	if game.save_issue != "":
+		lines(game.save_issue,x+34,y+245,530,15,ORANGE)
+	button(Rect2(x+34,y+284,250,51),"Back","saves" if game.modal in ["restore","overwrite"] else "close")
+	button(Rect2(x+310,y+284,256,51),prompt[2],prompt[3],true)
 
 func chart(box: Rect2, good: String) -> void:
 	var series: Array = sim.s.history.map(func(snap): return snap[good])

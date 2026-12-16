@@ -4,6 +4,7 @@ const Sim = preload("core/charter.gd")
 const G = preload("core/grid.gd")
 const Book = preload("core/catalog.gd")
 const Landscape = preload("view/landscape.gd")
+const Saves = preload("storage/saves.gd")
 const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(0, 4)
@@ -20,6 +21,13 @@ var last_speed := 1
 var accumulator := 0.0
 var capture := ""
 var isolated := false
+var disk := Saves.new()
+var slot_info := {}
+var chosen_slot := ""
+var write_protected := false
+var next_seed := 144
+var auto_elapsed := 0.0
+var save_issue := ""
 var palette := false
 var group := "Craft"
 var tool := ""
@@ -41,6 +49,7 @@ var pressed := false
 var moving_map := false
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	sim.start()
 	add_child(world)
 	plans.game = self
@@ -53,11 +62,82 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
+	isolated = isolated or not capture.is_empty() or "--sandbox" in OS.get_cmdline_user_args()
+	if not isolated and disk.exists("auto"):
+		if not resume_game("auto"):
+			write_protected = true
+			modal = "recovery"
 	if not capture.is_empty():
-		isolated = true
 		for i in 63:
 			sim.advance()
 		save_frame()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_safely()
+
+func quit_safely() -> void:
+	if isolated or write_protected or store_game("auto"):
+		get_tree().quit()
+	else:
+		modal = "exit_error"
+
+func store_game(slot: String) -> bool:
+	if isolated:
+		return true
+	if write_protected and slot == "auto":
+		save_issue = "Autosave is protected. Save this island in a manual slot."
+		return false
+	var result := disk.write(slot, sim, center, magnification)
+	if result != OK:
+		save_issue = "Could not save your island. " + error_string(result)
+		return false
+	save_issue = ""
+	if slot == "auto":
+		auto_elapsed = 0.0
+	return true
+
+func replace_game(town, camera: Vector2, factor: float) -> void:
+	sim = town
+	center = camera
+	magnification = clampf(factor,0.52,3.2)
+	reset_tools()
+	modal = ""
+	set_speed(1)
+	accumulator = 0.0
+	auto_elapsed = 0.0
+	message_left = 0.0
+	traffic = false
+	fold_goal = false
+
+func resume_game(slot: String) -> bool:
+	if isolated:
+		return false
+	var record := disk.read(slot)
+	if record.is_empty():
+		save_issue = "This save could not be read. The current island is unchanged."
+		return false
+	var restored := Sim.new()
+	restored.s = record.state
+	restored.reindex()
+	replace_game(restored, record.center, record.zoom)
+	save_issue = ""
+	if record.get("recovered",false):
+		tell("Recovered the last valid backup")
+	else:
+		tell("Welcome back to " + sim.town_name())
+	return true
+
+func begin_island() -> void:
+	if not store_game("previous"):
+		return
+	var town := Sim.new()
+	town.start(next_seed)
+	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
+	if not store_game("auto"):
+		tell(save_issue)
+	else:
+		tell("Welcome to " + sim.town_name())
 
 func save_frame() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -74,6 +154,12 @@ func save_frame() -> void:
 func _process(delta: float) -> void:
 	var size := get_viewport_rect().size
 	if modal.is_empty():
+		if not isolated and not write_protected:
+			auto_elapsed += delta
+			if auto_elapsed >= 60:
+				auto_elapsed = 0.0
+				if not store_game("auto"):
+					tell(save_issue)
 		accumulator += minf(delta, 0.2) * speed
 		while accumulator >= Sim.STEP:
 			sim.advance()
@@ -112,6 +198,7 @@ func cancel(menu_if_idle := false) -> void:
 		hidden_ui = false
 	elif not modal.is_empty():
 		modal = ""
+		save_issue = ""
 	elif road_start >= 0:
 		road_start = -1
 	elif palette or not tool.is_empty() or selected >= 0:
@@ -207,8 +294,30 @@ func act(command: String) -> void:
 		"full":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		"quit":
-			get_tree().quit()
+		"quit": quit_safely()
+		"leave": get_tree().quit()
+		"saves":
+			slot_info = {} if isolated else disk.summaries()
+			modal = "saves"
+		"save":
+			chosen_slot = arg
+			if not isolated and disk.exists(chosen_slot):
+				modal = "overwrite"
+			else:
+				act("overwrite")
+		"overwrite":
+			if store_game(chosen_slot):
+				modal = ""
+				tell("Island saved")
+		"load":
+			chosen_slot = arg
+			modal = "restore"
+		"restore": resume_game(chosen_slot)
+		"new":
+			next_seed = randi_range(1,999999)
+			modal = "new"
+		"seed": next_seed = randi_range(1,999999) if arg != "first" else 144
+		"begin": begin_island()
 
 func world_click(cell: int, repeat: bool) -> void:
 	var reason := ""
@@ -301,6 +410,12 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		moving_map = false
 
 func key(event: InputEventKey) -> void:
+	if event.keycode == KEY_F5 or (event.keycode == KEY_S and event.is_command_or_control_pressed()):
+		if store_game("auto"):
+			tell("Island saved")
+		else:
+			tell(save_issue)
+		return
 	match event.keycode:
 		KEY_SPACE: set_speed(last_speed if speed == 0 else 0)
 		KEY_1: set_speed(1)
