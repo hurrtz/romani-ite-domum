@@ -1,6 +1,7 @@
 extends "village.gd"
 
 const Expedition = preload("expedition.gd")
+const Hunter = preload("hunter.gd")
 const Blueprint = preload("blueprints.gd")
 const HZ := 10
 const STEP := 1.0 / HZ
@@ -218,11 +219,11 @@ func dispatch() -> void:
 		for cell in group:
 			var b: Dictionary = s.sites[cell]
 			if b.kind == "house" and b.ready:
-				if b.served - s.tick > HZ * 7 or amount(cell, "fish") + amount(cell, "bread") > 0:
+				if b.served - s.tick > HZ * 7:
 					continue
-				if incoming(cell, "fish") + incoming(cell, "bread") > 0:
+				if Book.SUPPER.any(func(good):return amount(cell,good)+incoming(cell,good)>0):
 					continue
-				for good in ["fish", "bread"]:
+				for good in Book.SUPPER:
 					var src := source_for(cell, good)
 					if src >= 0:
 						request(src, cell, good)
@@ -265,6 +266,8 @@ func walk() -> void:
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return Blueprint.seconds(site.kind)
+	if site.has("hunt"):
+		return Hunter.times(site.hunt).back()
 	if site.has("tending"):
 		return Forester.times(site.tending).back()
 	if site.has("harvest"):
@@ -338,6 +341,9 @@ func work(cell: int) -> void:
 	if b.has("hiring"):
 		Crew.arrive(s,b)
 		return
+	if b.kind=="hunter":
+		Hunter.work(self,cell,b)
+		return
 	if b.kind=="forester":
 		Forester.work(self,cell,b)
 		return
@@ -358,7 +364,7 @@ func work(cell: int) -> void:
 		return
 	if b.kind == "house":
 		if b.served <= s.tick:
-			for food in ["fish", "bread"]:
+			for food in Book.SUPPER:
 				if amount(cell, food) >= 1:
 					b.stock[food] -= 1
 					b.served = s.tick + SUPPER

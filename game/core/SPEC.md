@@ -23,7 +23,7 @@
 - A timber trunk takes three people, a bundle of boards or load of stone or ore takes two. A pack animal takes the load with a single handler. A pair of loads on one mule still needs one handler.
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
-- The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
+- The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A household eats meat, fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Only foresters replant trees. Granite remains accessible. A workshop stops while paused or disconnected. A connected site can be levelled while supplies arrive. It needs every listed material before the crew begins assembly. The materials stay on site until completion and return to the Hall if the project is cancelled.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
@@ -73,6 +73,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | --- | --- |
 | Well and wheat farm | Supply the brewery and cattle farm. Hides and more water yield leather. |
 | Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
+| Hunter’s hut | Seek the closest unclaimed animal within five plots through fields and woods. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. Let the range recover for 38 seconds after a hare and 62 seconds after a deer. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
 | Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |

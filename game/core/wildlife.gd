@@ -67,8 +67,9 @@ static func target(s: Dictionary, a: Dictionary, taken: Dictionary, key: int) ->
 static func advance(s: Dictionary) -> void:
 	var taken := {}
 	for a in s.wildlife:
-		if a.next>s.tick:
+		if a.next>s.tick or a.has("hunter"):
 			continue
+		a.erase("return_at")
 		if taken.is_empty():
 			for other in s.wildlife:
 				taken[other.cell] = true
@@ -104,6 +105,11 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if G.offset(a.home).distance_squared_to(G.offset(a.cell))>RAMBLE*RAMBLE:
 			return false
+		if a.has("hunter") and not a.hunter is int:
+			return false
+		if a.has("return_at"):
+			if not a.return_at is int or a.next!=a.return_at or a.next<=s.tick or a.next>s.tick+620:
+				return false
 		if a.left>s.tick or a.arrived<a.left or a.next<a.arrived:
 			return false
 		homes[a.home] = true

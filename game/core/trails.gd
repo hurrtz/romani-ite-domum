@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Atlas = preload("landmarks.gd")
 const Book = preload("catalog.gd")
 const RADIUS := 3.1
+const WOODS_RADIUS := 5.1
 
 # Give each reachable deposit its shortest footpath. The placement check
 # considers the mature grove. The work check also accounts for competing
@@ -64,7 +65,7 @@ static func crossings(s: Dictionary) -> Dictionary:
 	return reserved
 
 # Foresters and hunters may walk through woods, including the edge of a grove.
-static func woods(s: Dictionary, cell: int, radius: float) -> Dictionary:
+static func woods(s: Dictionary, cell: int) -> Dictionary:
 	var origin := G.offset(cell)
 	var queue := [cell]
 	var cursor := 0
@@ -76,7 +77,7 @@ static func woods(s: Dictionary, cell: int, radius: float) -> Dictionary:
 			var n: int = prev+delta
 			if result.has(n) or not s.land.has(n) or s.sites.has(n) or s.land[n]=="rock":
 				continue
-			if origin.distance_squared_to(G.offset(n))>radius*radius or Atlas.blocks(s,n):
+			if origin.distance_squared_to(G.offset(n))>WOODS_RADIUS*WOODS_RADIUS or Atlas.blocks(s,n):
 				continue
 			queue.append(n)
 			result[n] = result[prev]+[n]

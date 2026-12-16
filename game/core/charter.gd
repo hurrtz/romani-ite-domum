@@ -103,7 +103,14 @@ func status(cell: int) -> String:
 	if not b.ready:
 		return Blueprint.label(b)
 	match b.kind:
-		"house": return "Supper served" if b.served > s.tick else "Waiting for fish or bread"
+		"house": return "Supper served" if b.served > s.tick else "Waiting for supper"
+		"hunter":
+			if b.has("hunt"):
+				return Hunter.LABELS[Hunter.phase(b.hunt,b.progress)]
+			var full := full_store(cell)
+			if full:
+				return Book.GOODS[full]+" rack full"
+			return "Watching for game"
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
@@ -149,6 +156,8 @@ func retire(cell: int) -> String:
 			b.stock[good] = b.stock.get(good, 0) + salvage
 	if b.kind=="forester":
 		Forester.retire(self,cell)
+	if b.has("hunt"):
+		Hunter.deliver(self,b)
 	b.erase("hiring")
 	Woodland.finish(s,b)
 	b.closing = true

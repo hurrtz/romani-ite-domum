@@ -37,6 +37,7 @@ static func southern_road(town) -> void:
 		var link: String = town.pave(G.at(2,6),G.at(5,6))
 		assert(link.is_empty(),link)
 	develop(town,HARVEST)
+	develop(town,[[-5,5,"hunter"]])
 
 static func develop(town, lots: Array) -> void:
 	for row in lots:

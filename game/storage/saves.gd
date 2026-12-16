@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Records = preload("records.gd")
+const Hunter = preload("../core/hunter.gd")
 const Woodland = preload("../core/woodland.gd")
 const Village = preload("../core/village.gd")
 const Expedition = preload("../core/expedition.gd")
@@ -45,7 +46,7 @@ func valid(envelope: Dictionary) -> bool:
 			return false
 		if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
 			return false
-		if not Village.Wildlife.valid(s):
+		if not Village.Wildlife.valid(s) or not Hunter.valid(s):
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 			return false

@@ -8,16 +8,16 @@ const GOODS := {
 	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "tools":"Tools", "gold":"Gold",
 	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
 	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
-	"fruit":"Apples", "cider":"Cider", "meal":"Meals"
+	"fruit":"Apples", "cider":"Cider", "meal":"Meals", "meat":"Meat"
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
-	"Country":["water","ale","hide","leather","mule","honey","ration"],
+	"Country":["water","ale","hide","leather","mule","honey","ration","meat"],
 	"Mining":["coal","ore","iron","tools","gold","coin"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"]
 }
 const NAMES := {
-	"forester":"Forester’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
+	"forester":"Forester’s hut", "hunter":"Hunter’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
 	"loom": "Weavery", "wharf": "Trading quay", "post": "Watch post", "light": "Lighthouse",
@@ -32,7 +32,7 @@ const NAMES := {
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter"],
-	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry"],
+	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen"],
@@ -41,6 +41,7 @@ const GROUPS := {
 const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs. A forester can replant the stumps.",
+	"hunter":"Tracks deer and hares for meat and hides within five plots.",
 	"forester":"Replants stumps and grows new woodland on marked plots.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
@@ -83,7 +84,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
-	"hall": {}, "lodge": {}, "forester":{}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
+	"hall": {}, "lodge": {}, "forester":{}, "hunter":{"log":2,"board":1}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
 	"house": {"board": 2, "stone": 1}, "farm": {"board": 2, "stone": 1},
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
 	"pier": {"board": 3}, "fold": {"board": 3, "stone": 1},
@@ -140,8 +141,10 @@ const RECIPES := {
 	"cheese":{"needs":{"milk":2,"salt":1}, "out":"cheese", "units":2, "seconds":13},
 	"orchard":{"needs":{"water":1}, "out":"fruit", "units":3, "seconds":15},
 	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
-	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18}
+	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
+	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13}
 }
+const SUPPER := ["meat","fish","bread"]
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},
 	{"name":"Rig the sails", "needs":{"cloth":8, "log":4}, "seconds":20},
@@ -172,7 +175,7 @@ const ORDERS := [
 const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
 	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
 	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
-	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6}
+	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6, "meat":3}
 
 # A producer can supply more than one good. Keep the primary product first
 # for its sign and production counter, then list any other usable outputs.

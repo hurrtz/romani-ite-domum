@@ -160,6 +160,12 @@ func spur(cell: int) -> Array:
 				goals[G.HOME + step] = true
 	return G.path(cell, -1, open_land, goals)
 
+func woodland_walks(cell: int) -> Dictionary:
+	var key := [cell,"woods"]
+	if not footpaths.has(key):
+		footpaths[key] = Trails.woods(s,cell)
+	return footpaths[key]
+
 func gathering_routes(cell: int, kind: String) -> Array:
 	var key := [cell,kind]
 	if not footpaths.has(key):

@@ -2,12 +2,12 @@ extends RefCounted
 
 const G = preload("grid.gd")
 const Trails = preload("trails.gd")
-const RADIUS := 5.1
+const RADIUS := Trails.WOODS_RADIUS
 enum Phase { LEAVE, DIG, PLANT, WATER, HOME }
 const LABELS := ["Walking to the plot","Preparing the soil","Planting a sapling","Watering the roots","Returning to the nursery"]
 
 static func paths(s: Dictionary, cell: int) -> Dictionary:
-	return Trails.woods(s,cell,RADIUS)
+	return Trails.woods(s,cell)
 
 static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 	var s: Dictionary = town.s

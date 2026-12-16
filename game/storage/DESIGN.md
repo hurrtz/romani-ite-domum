@@ -39,3 +39,5 @@ The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a 
 **Decision · 2026-12-16.** The active inn bonus and next menu default to the ordinary feast, joined villages default to zero trades, and only a travelling caravan may hold a pack. Derive and check the goods from the settlement and stage before restoring. This lets existing version 2 islands start new orders. An older build cannot read an island with unknown recipes or an active new trip.
 
 **Decision · 2026-12-17.** Seed wildlife on each older island with respect for existing settlement and landmark positions. Save ordinary animal crossings along with their home and next movement time. Reject overlapping destinations, invalid plots or inconsistent gait clocks.
+
+**Decision · 2026-12-17.** Save a single claim on both the animal and the hut. Check the bidirectional link, the trail to the animal's last grazing place, the stage and the recovery time. The animal cannot move away until a hunter releases it.
