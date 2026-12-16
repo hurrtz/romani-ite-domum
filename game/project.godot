@@ -24,6 +24,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/dpi/allow_hidpi=true
 
+[editor]
+
+import/use_multiple_threads=false
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

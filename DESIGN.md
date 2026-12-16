@@ -52,6 +52,8 @@ The main scene creates a fresh model on successful load or new island. It replac
 
 **Decision · 2026-12-16.** Use a disposable game scene to measure frames and record a tour. In [the tour](game/tests/tour.gd) a scripted player issues the ordinary commands on the starting island. Skip waiting periods by advancing the actual simulation. No free inventory or substitute visuals. Capture at 30 fps using Godot Movie Maker. FFmpeg encodes the local MP4, fades out the last scene and verifies both streams decode before replacing the previous preview. Recording and profiling require no player saves.
 
+**Decision · 2026-12-17.** Import assets serially in the [project](game/project.godot). A clean Godot 4.5.1 import on the Mac crashed in the WAV importer during concurrent resource saves. Keep the setting local to the project and limited to editor import. Clean [test](scripts/test) runs include the entire audio library.
+
 ## Further design
 
 - [Projection, lighting and activity](game/view/DESIGN.md)
