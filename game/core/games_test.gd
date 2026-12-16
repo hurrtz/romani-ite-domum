@@ -1,0 +1,87 @@
+extends SceneTree
+
+const Town = preload("voyage.gd")
+const Party = Town.Expedition
+const Watch = Town.Garrison
+const Disk = preload("../storage/saves.gd")
+const Partner = preload("../tests/partner.gd")
+
+func _init() -> void:
+	for method in ["offer","battle"]:
+		var sim := Town.new()
+		var pair := Partner.meet(sim)
+		assert(Party.begin(sim,pair.cell,pair.post,"games",2)!="")
+		Partner.ally(sim,pair,method)
+		var declaration: Dictionary = pair.place.duplicate(true)
+		var before := sim.total_stock()
+		var shells: int = sim.s.shells
+		var sentry: Dictionary = sim.s.guards[3].duplicate()
+		assert(Party.begin(sim,pair.cell,pair.post,"games",4)!="")
+		assert(Party.begin(sim,pair.cell,pair.post,"games",2,[1,1])!="")
+		assert(Party.begin(sim,pair.cell,pair.post,"games",2,[1,9])!="")
+		for i in 9:
+			var host := Party.opponent(pair.place,"games")
+			assert(host==pair.place.defence+mini(3,i)*2)
+			var crew := [2,0,1]
+			assert(Party.estimate(Party.strength(sim.s,crew),host)==1.0)
+			var earned: int = sim.s.guards[1].xp
+			var victories: int = sim.s.guards[1].wins
+			attend(sim,pair,crew)
+			assert(sim.s.report.result=="medal")
+			assert(sim.s.guards[1].xp==mini(Watch.MAX_XP,earned+2))
+			assert(sim.s.guards[1].wins==victories)
+			assert(sim.s.guards[3]==sentry)
+			assert(pair.place.games==i+1 and pair.place.medals==i+1)
+			for id in crew:
+				assert(sim.s.guards[id].medals==i+1)
+			assert(sim.total_stock()==before)
+			assert(sim.s.shells==shells and sim.relics.size()==1)
+		assert(Watch.rank(sim.s.guards[1])==4)
+		for key in declaration:
+			assert(pair.place[key]==declaration[key])
+		var malformed := sim.s.duplicate(true)
+		malformed.guards[0].medals=-1
+		assert(not Watch.valid(malformed))
+		malformed = sim.s.duplicate(true)
+		malformed.landmarks[pair.cell].medals=12
+		assert(not Town.Landmarks.valid(malformed))
+		# A lone, inexperienced guard cannot overcome the strongest hosts.
+		var lone := [3]
+		assert(Party.estimate(Party.strength(sim.s,lone),Party.opponent(pair.place,"games"))==0.0)
+		attend(sim,pair,lone)
+		assert(sim.s.report.result=="rematch" and sim.s.guards[3]==sentry)
+		assert(pair.place.games==10 and pair.place.medals==9)
+		assert(sim.total_stock()==before)
+	print("PASS voluntary games, exact rounds, loss, 18 wins, named participants, cap, supplies and no repeat spoils")
+	quit()
+
+func attend(sim, pair: Dictionary, crew: Array) -> void:
+	var size := crew.size()
+	var choice := "games"
+	assert(Party.begin(sim,pair.cell,pair.post,choice,size,crew)=="")
+	assert(sim.missing(pair.post)=={"ration":size,"cider":1,"meal":1})
+	Partner.add(sim,Party.supplies(sim.s))
+	var seen := {}
+	var disk := Disk.new()
+	var copy := Town.new()
+	copy.restore(bytes_to_var(var_to_bytes(sim.s)))
+	for i in 3500:
+		sim.advance()
+		copy.advance()
+		if sim.s.mission.is_empty():
+			break
+		var m: Dictionary = sim.s.mission
+		var key := "%s %d" % [m.stage,m.rounds.size()]
+		if not seen.has(key):
+			var envelope := {"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}
+			assert(disk.valid(envelope))
+			if not m.rounds.is_empty():
+				var altered := envelope.duplicate(true)
+				altered.state.mission.rounds[0]=not m.rounds[0]
+				assert(not disk.valid(altered))
+			assert(sim.s==copy.s)
+			copy.restore(bytes_to_var(var_to_bytes(sim.s)))
+			seen[key]=true
+	assert(seen.has_all(["packing 0","out 0","meet 0","meet 1","meet 2","back 3"]))
+	assert(sim.s==copy.s and sim.s.mission.is_empty())
+	assert(Party.valid(sim.s) and Watch.valid(sim.s))

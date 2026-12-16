@@ -7,7 +7,8 @@ const Exchange = preload("exchange.gd")
 const Watch = preload("garrison.gd")
 const TILE_TICKS := 12
 const ROUND_TICKS := 24
-const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan"}
+const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
+const MATCHES := ["battle","games"]
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
 
 static func cost(id: int, choice: String, size: int) -> Dictionary:
@@ -15,6 +16,8 @@ static func cost(id: int, choice: String, size: int) -> Dictionary:
 		return Atlas.GIFTS[id-Atlas.CULTURE]
 	if choice == "battle":
 		return {"ration":size}
+	if choice == "games":
+		return {"ration":size,"cider":1,"meal":1}
 	return {}
 
 static func muster(s: Dictionary, site: int) -> Array:
@@ -65,7 +68,7 @@ static func allowed(e: Dictionary, choice: String) -> bool:
 		return false
 	if e.id<Atlas.CULTURE:
 		return choice=="search" and e.resolved<0
-	return choice=="caravan" if e.resolved>=0 else choice in ["offer","battle"]
+	return choice in ["caravan","games"] if e.resolved>=0 else choice in ["offer","battle"]
 
 static func begin(town, cell: int, site: int, choice: String, size := 0, selected := []) -> String:
 	var s: Dictionary = town.s
@@ -81,7 +84,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	if site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
 	var crew := []
-	if choice == "battle":
+	if choice in MATCHES:
 		var ready := muster(s,site)
 		if size < 1 or size >= ready.size():
 			return "Leave one guard at the post"
@@ -95,7 +98,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 					return "Choose each guard once from this garrison"
 				crew.append(id)
 	elif not selected.is_empty():
-		return "Only a battle needs guards"
+		return "Only battles and games need guards"
 	var trail := route(s,site,cell)
 	if trail.is_empty():
 		return "No land route to this place"
@@ -127,10 +130,29 @@ static func score(m: Dictionary) -> int:
 	return m.rounds.count(true)
 
 static func success(m: Dictionary) -> bool:
-	return m.choice != "battle" or score(m) == 3
+	return m.choice not in MATCHES or score(m) == 3
+
+static func opponent(e: Dictionary, choice: String) -> int:
+	# Three stronger teams accept the challenge as the visitors win medals.
+	return e.defence + (2*mini(3,e.get("medals",0)) if choice=="games" else 0)
+
+static func result(m: Dictionary) -> String:
+	if m.choice=="games":
+		return "medal" if success(m) else "rematch"
+	return m.choice if success(m) else "defeat"
+
+static func round_won(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -> bool:
+	# Neither waiting nor reloading changes an unfinished contest. Keep
+	# the two attempt counters separate and preserve the original battle seed.
+	var rng := RandomNumberGenerator.new()
+	var attempt: int = e.get("games",0)+7003 if m.choice=="games" else e.attempts
+	rng.seed = s.seed*7187 + m.cell*2131 + attempt*31 + index
+	var ours := strength(s,m.crew) + rng.randi_range(-2,2)
+	var theirs := opponent(e,m.choice) + rng.randi_range(-2,2)
+	return ours>=theirs
 
 static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
-	if m.choice != "battle":
+	if m.choice not in MATCHES:
 		if m.elapsed >= (46 if m.choice == "search" else 60):
 			m.result = m.choice
 			if m.choice=="caravan":
@@ -139,21 +161,17 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 		return
 	if m.elapsed % ROUND_TICKS != 0:
 		return
-	# Outcomes use only the seed, place, completed attempts and round number.
-	# Waiting and reloading cannot reroll the next round.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = s.seed*7187 + m.cell*2131 + e.attempts*31 + m.rounds.size()
-	var ours := strength(s,m.crew) + rng.randi_range(-2,2)
-	var theirs: int = e.defence + rng.randi_range(-2,2)
-	m.rounds.append(ours >= theirs)
+	m.rounds.append(round_won(s,m,e,m.rounds.size()))
 	if score(m) >= 3 or m.rounds.size()-score(m) >= 3:
-		m.result = "battle" if success(m) else "defeat"
+		m.result = result(m)
 		next(m,"back")
 
 static func report(m: Dictionary, e: Dictionary, town) -> String:
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
 		"caravan": return "%s  ·  %s and %d shells" % [name,Book.label(Exchange.deal(e).bring),Exchange.payment(e,town)]
+		"medal": return "%s games, 3–%d  ·  Medals and up to 2 XP each" % [name,m.rounds.size()-3]
+		"rematch": return "%s games  ·  Hosts won %d–3" % [name,score(m)]
 		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
 		"offer": return "%s joined  ·  A new guard arrived" % name
 		"battle": return "Victory at %s, 3–%d  ·  +4 XP each" % [name,m.rounds.size()-3]
@@ -166,8 +184,17 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		e.attempts += 1
 	s.report = {"cell":m.cell,"tick":s.tick,"result":m.result,"label":label}
 	s.mission = {}
-	var news := {"offer":"treaty","battle":"victory","defeat":"defeat","caravan":"exchange"}
+	var news := {"offer":"treaty","battle":"victory","defeat":"defeat","caravan":"exchange","medal":"medal","rematch":"rematch"}
 	town.notify(label,news.get(m.result,"recovered"))
+	if m.choice=="games":
+		e.games = e.get("games",0)+1
+		if success(m):
+			e.medals = e.get("medals",0)+1
+			for id in m.crew:
+				var guard: Dictionary = s.guards[id]
+				guard.medals = guard.get("medals",0)+1
+				guard.xp = mini(Watch.MAX_XP,guard.xp+Watch.MEDAL_XP)
+		return
 	if not success(m):
 		return
 	var stock: Dictionary = s.sites[m.post].stock
@@ -226,10 +253,21 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if s.has("united_tick") and (not s.united_tick is int or s.united_tick < 0 or s.united_tick > s.tick):
 		return false
+	var victories := 0
+	for place in s.landmarks.values():
+		victories += int(place.get("medals",0))
+	var issued := 0
+	for g in s.guards:
+		var medals: int = g.get("medals",0)
+		if medals>victories:
+			return false
+		issued+=medals
+	if issued<victories or issued>victories*(Book.GARRISONS.citadel.capacity-1):
+		return false
 	if s.has("report"):
 		if not s.report is Dictionary or not s.landmarks.has(s.report.get("cell")) or not s.report.get("label") is String:
 			return false
-		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search","caravan"]:
+		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search","caravan","medal","rematch"]:
 			return false
 	var m: Dictionary = s.mission
 	if m.is_empty():
@@ -251,7 +289,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 	elif m.has("pack"):
 		return false
-	if not m.get("crew") is Array or (m.choice == "battle") == m.crew.is_empty():
+	if not m.get("crew") is Array or (m.choice in MATCHES) == m.crew.is_empty():
 		return false
 	if Watch.roster(s,m.post).size() <= m.crew.size():
 		return false
@@ -269,12 +307,18 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):
 		return false
-	if m.choice != "battle" or m.stage in ["packing","out"]:
+	if m.choice not in MATCHES or m.stage in ["packing","out"]:
 		if not m.rounds.is_empty():
 			return false
 	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/ROUND_TICKS) or maxi(score(m),m.rounds.count(false)) >= 3):
 		return false
 	elif m.stage == "back" and maxi(score(m),m.rounds.count(false)) != 3:
 		return false
-	var result: String = m.choice if success(m) else "defeat"
-	return m.get("result") == (result if m.stage == "back" else "")
+	if m.stage=="meet" and m.choice not in MATCHES and m.elapsed >= (46 if m.choice=="search" else 60):
+		return false
+	for i in m.rounds.size():
+		if m.rounds[i]!=round_won(s,m,e,i):
+			return false
+		if i<m.rounds.size()-1 and m.rounds.slice(0,i+1).count(m.rounds[i])>=3:
+			return false
+	return m.get("result") == (result(m) if m.stage == "back" else "")

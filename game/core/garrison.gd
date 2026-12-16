@@ -5,6 +5,7 @@ const Book = preload("catalog.gd")
 const People = preload("communities.gd")
 const RANKS := ["Recruit","Guard","Corporal","Sergeant","Captain"]
 const RANK_STEP := 4
+const MEDAL_XP := 2
 const MAX_XP := 4*RANK_STEP
 const TRAIN_SECONDS := 45.0
 const RECRUIT_SECONDS := 22.0
@@ -233,7 +234,10 @@ static func valid(s: Dictionary) -> bool:
 		for field in ["xp","wins","trained"]:
 			if not g.get(field) is int or g[field] < 0:
 				return false
-		if g.xp != mini(MAX_XP,g.trained+g.wins*RANK_STEP):
+		var medals = g.get("medals",0)
+		if not medals is int or medals<0 or medals>s.tick:
+			return false
+		if g.xp != mini(MAX_XP,g.trained+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false
 		if g.station != G.HOME:
 			var b: Dictionary = s.sites[g.station]
