@@ -4,6 +4,7 @@ const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
 const Trails = preload("trails.gd")
+const Crew = preload("crews.gd")
 const Woodland = preload("woodland.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
@@ -268,6 +269,8 @@ func toggle_flag(cell: int) -> String:
 func remove_road(cell: int) -> String:
 	if not s.roads.has(cell):
 		return "Choose a road"
+	if Crew.on_route(s,cell):
+		return "Workers are on their way to a new workshop"
 	if Garrison.marching(s,cell):
 		return "A guard is using this route"
 	for q in s.freight.values():

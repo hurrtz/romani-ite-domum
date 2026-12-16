@@ -18,6 +18,7 @@
 
 ## Supply and residents
 
+- A crewed workshop opens with its lead worker. The rest of the crew must reach the workplace from the Hall before any work starts. Keep accepting deliveries while they travel. Pausing the workshop pauses their journey. Preserve the route until the last person arrives or the site is retired.
 - Each section between two flags or a flag and a door has its own carrier. Carriers collect a reserved unit and pass it to the next section at a flag until it reaches its destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
 - A timber trunk takes three people, a bundle of boards or load of stone or ore takes two. A pack animal takes the load with a single handler. A pair of loads on one mule still needs one handler.
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.

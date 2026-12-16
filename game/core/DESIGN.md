@@ -18,6 +18,10 @@ Use breadth-first search in a fixed cardinal order for construction, connectivit
 
 **Decision · 2026-12-16.** Give each design a [volume and complexity](blueprints.gd). Volume sets the shoveller's time and the size of the crew. Each additional fitting step adds work proportional to the volume being fitted. The same building takes the same time in every community. A well takes 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63 respectively. These are working seconds. Start levelling as deliveries arrive and stop the clock at the boundary if supplies are missing. Consume the materials when the structure is complete. [Checks](blueprints_test.gd) walk each design's clock, resume a paused site during a shortage and test a previous save.
 
+## Workshop staffing
+
+**Decision · 2026-12-17.** Each [staffing plan](crews.gd) names the lead and helpers. Despatch the helpers automatically along a real delivery route at completion. Use the same road times as the watch, staggering the two shipyard arrivals. A single route with a position per helper is enough to reconstruct staffing. When the last member arrives, remove the journey. Existing working buildings therefore keep their whole crew. The [staffing tests](crews_test.gd) cover all multi-person jobs, the route lock, a fully supplied workshop, bad paths, cancellation and repeatable arrivals.
+
 ## Heavy loads
 
 **Decision · 2026-12-16.** Keep one permanent carrier per section. The [relay](relay.gd) assigns helpers for one job on foot. Each person takes a tenth of a second to get a grip and the loaded team loses five percent of its pace per helper. Derive the number from the consignment throughout its assignment. Offer mules to longer reinforced stretches first, reconsidering the queue at a handoff. Do not book a mule halfway through a team lift. A flag edit can shorten the route without duplicating assistants or loads. A mule carries up to two units with the existing paired reservation.

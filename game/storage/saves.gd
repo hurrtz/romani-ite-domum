@@ -43,7 +43,7 @@ func valid(envelope: Dictionary) -> bool:
 			return false
 		if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600:
 			return false
-		if not Transport.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
+		if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s):
 			return false

@@ -48,7 +48,7 @@ Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Twe
 
 ## Inspecting a work site
 
-On a build card, show working time for ground preparation and assembly on hover. At a site, distinguish levelling, waiting for materials, the foundations, frame, walls and finishing. Time remaining counts work, excluding any delivery delays.
+On a build card, show working time for ground preparation and assembly on hover. At a site, distinguish levelling, waiting for materials, the foundations, frame, walls and finishing. Time remaining counts work, excluding any delivery delays. A crewed workplace lists how many people are on site and who is coming. Hover over the count for the job titles.
 
 For each material, show units here, assigned (Due), required for a batch (Need) and still unassigned (Short). An extra buffer can bring stock above one batch. Cottages accept either fish or bread. Show both without implying they require both. Link a row to island supply and the output to the production map. At the Hall, offer the same shelves as the ledger. Keep construction, frontier deliveries and voyage stages visible as orders change. At the inn, distinguish the active bonus from the next menu. Show a recipe, benefit and any reset cost before changing the order.
 

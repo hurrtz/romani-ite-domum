@@ -92,7 +92,7 @@ func deliver(id: String) -> void:
 		play()
 
 func visit(b: Dictionary) -> bool:
-	if not b.ready or b.paused or b.closing:
+	if not b.ready or b.paused or b.closing or b.has("hiring"):
 		return false
 	var role: String = b.kind
 	if role in ["post","fort","citadel"]:

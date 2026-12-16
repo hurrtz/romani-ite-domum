@@ -9,7 +9,7 @@ static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
-	if sim.Blueprint.grading(b):
+	if sim.Blueprint.grading(b) or b.has("hiring"):
 		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
@@ -26,6 +26,10 @@ static func details(sim, cell: int) -> String:
 		if sim.Blueprint.grading(b):
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
+	if b.has("hiring"):
+		var present: int = sim.Crew.count(b)
+		var title: String = sim.Crew.JOBS[b.kind][present]
+		return "%d / %d here   ·   %s on the way" % [present,sim.Crew.size_of(b.kind),title]
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
@@ -46,6 +50,8 @@ static func progress(sim, b: Dictionary) -> float:
 		return -1.0
 	if not b.ready:
 		return b.progress / sim.work_seconds(b)
+	if b.has("hiring"):
+		return maxf(0,b.hiring.positions.back())/(b.hiring.route.size()-1)
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
@@ -85,8 +91,14 @@ static func draw(on, cell: int) -> void:
 	on.window(box,Book.NAMES[b.kind])
 	Pen.miniature(on,b.kind,sim.s.culture,Rect2(x+16,y+67,109,95),.89)
 	on.lines(Book.DESCRIPTIONS[b.kind],x+131,y+91,218,15,on.FAINT,19)
+	if sim.Crew.JOBS.has(b.kind) and b.ready and not b.closing:
+		var team: Array = sim.Crew.JOBS[b.kind]
+		var role := Rect2(x+131,y+136,210,25)
+		on.register(role,"block","  ·  ".join(team))
+		Pen.icon(on,"person",role.position+Vector2(9,12),18)
+		on.write("Crew   %d / %d" % [sim.Crew.count(b),team.size()],x+154,y+154,14,on.GOLD,on.heavy)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
-	var working: bool = b.ready and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
+	var working: bool = b.ready and not b.has("hiring") and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	var tone: Color = on.MINT if working else on.GOLD
 	on.write(status(sim,cell),x+23,y+192,17,tone,on.heavy)
 	var filled := progress(sim,b)

@@ -71,6 +71,8 @@ func status(cell: int) -> String:
 		return "Paused"
 	if not connected(cell):
 		return "Needs a road to the hall"
+	if b.has("hiring"):
+		return "Crew arriving from the Hall"
 	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
 		return "Build cottages to house more guards"
 	if cell == s.mission.get("post"):
@@ -138,6 +140,7 @@ func retire(cell: int) -> String:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
 			b.stock[good] = b.stock.get(good, 0) + salvage
+	b.erase("hiring")
 	Woodland.finish(s,b)
 	b.closing = true
 	b.paused = true

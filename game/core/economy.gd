@@ -288,7 +288,7 @@ func consume(b: Dictionary, goods: Dictionary) -> void:
 
 func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
-	if not b.ready or b.paused or not Book.RECIPES.has(b.kind) or not connected(cell):
+	if not b.ready or b.paused or b.has("hiring") or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
 	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
 
@@ -314,9 +314,13 @@ func work(cell: int) -> void:
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
+			Crew.begin(self,cell,b)
 			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			if b.kind == "farm":
 				revision += 1
+		return
+	if b.has("hiring"):
+		Crew.arrive(s,b)
 		return
 	if b.kind in Book.GARRISONS:
 		if cell != s.mission.get("post"):
