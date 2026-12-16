@@ -6,8 +6,10 @@ const Saves = preload("../storage/saves.gd")
 
 func run() -> void:
 	start()
+	assert(Pen.Measurements.STRIDE==Pen.TYPES.size())
 	for houses in Pen.HOUSES:
-		assert(houses.get_size()==Vector2(640,3520))
+		assert(houses.get_size()==Vector2(160*Pen.Measurements.COLUMNS,352*Pen.Measurements.STRIDE/Pen.Measurements.COLUMNS))
+		assert(houses.get_size().x<=4096 and houses.get_size().y<=4096)
 	assert(Pen.NATURE.get_size()==Vector2(512,3200))
 	assert(Coast.snow_cover(899.9)==0 and Coast.snow_cover(1200)==0)
 	assert(Coast.snow_cover(944)==1 and Coast.snow_cover(1150)==1)

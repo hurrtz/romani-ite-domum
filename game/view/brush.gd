@@ -25,10 +25,13 @@ const FRAME := Vector2(128, 160)
 const ICON := Vector2(40, 40)
 const BASE := Vector2(64, 128)
 
+static func house_origin(id: int) -> Vector2:
+	return Vector2(id%Measurements.COLUMNS,floori(float(id)/Measurements.COLUMNS))*Vector2(160,176)
+
 static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
 	var building := tex in HOUSES
 	var frame := Vector2(160,176) if building else FRAME
-	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * frame, frame)
+	var src := Rect2(house_origin(id) if building else Vector2(id % 4, floori(id / 4.0)) * frame, frame)
 	var pivot := Vector2(80,128) if building else BASE
 	if id % TYPES.size() == 15 and building:
 		pivot = frame * 0.5
@@ -41,7 +44,7 @@ static func winter(on, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint
 	if frost < 1.0:
 		sprite(on,tex,id,pos,scale,tint)
 	if frost > 0.0:
-		sprite(on,tex,id+40,pos,scale,tint*Color(1,1,1,frost))
+		sprite(on,tex,id+(Measurements.STRIDE if tex in HOUSES else 40),pos,scale,tint*Color(1,1,1,frost))
 
 static func key(culture: int, kind: String) -> int:
 	return culture*TYPES.size()+TYPES.find(kind)
