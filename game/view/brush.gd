@@ -1,0 +1,31 @@
+extends RefCounted
+
+const HOUSES = preload("../art/houses.png")
+const GOODS = preload("../art/goods.png")
+const PEOPLE = preload("../art/people.png")
+const NATURE = preload("../art/nature.png")
+const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails"]
+const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book"]
+const FRAME := Vector2(128, 160)
+const ICON := Vector2(32, 32)
+const BASE := Vector2(64, 128)
+
+static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
+	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * FRAME, FRAME)
+	var pivot := BASE
+	if tex == HOUSES and id == 15:
+		pivot = FRAME * 0.5
+	on.draw_texture_rect_region(tex, Rect2((pos - pivot * scale).round(), FRAME * scale), src, tint)
+
+static func house(on: CanvasItem, kind: String, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
+	sprite(on, HOUSES, TYPES.find(kind), pos, scale, tint)
+
+static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
+	var id := ITEMS.find(kind)
+	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
+	var span := Vector2(size, size)
+	on.draw_texture_rect_region(GOODS, Rect2((point - span/2).round(), span), src)
+
+static func person(on: CanvasItem, index: int, point: Vector2) -> void:
+	var src := Rect2(Vector2(index % 12, floori(index / 12.0)) * ICON, ICON)
+	on.draw_texture_rect_region(PEOPLE, Rect2(point.round() - Vector2(16, 29), ICON), src)

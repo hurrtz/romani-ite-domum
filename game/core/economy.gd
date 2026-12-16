@@ -264,6 +264,8 @@ func work(cell: int) -> void:
 			b.ready = true
 			b.progress = 0.0
 			notify(Book.NAMES[b.kind] + " completed")
+			if b.kind == "farm":
+				revision += 1
 			if b.kind == "post":
 				reindex()
 			if b.kind == "house":

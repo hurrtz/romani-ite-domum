@@ -7,3 +7,4 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Game | [Product, goals and terms](SPEC.md) | [System architecture and decisions](DESIGN.md) |
 | World and economy | [Island rules](game/core/SPEC.md) | [Simulation](game/core/DESIGN.md) |
 | Art | [Art direction and sheet contracts](artwork/SPEC.md) | [Pixel routines](artwork/pixels.mjs) |
+| Landscape | [Visual behavior](game/view/SPEC.md) | [Terrain and animation](game/view/DESIGN.md) |
