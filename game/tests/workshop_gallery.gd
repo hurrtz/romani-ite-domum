@@ -35,6 +35,7 @@ func record() -> void:
 	game.set_speed(0)
 	game.hidden_ui = true
 	var town = game.sim
+	town.begin(144,"village",culture)
 	Layout.plan(town)
 	var counts := {}
 	var duration := 0

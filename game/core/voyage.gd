@@ -4,8 +4,8 @@ const Guild = preload("guild.gd")
 const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
 
-func begin(world_seed: int, mode: String) -> void:
-	start(world_seed)
+func begin(world_seed: int, mode: String, culture := 0) -> void:
+	start(world_seed,culture)
 	s.mode = mode
 	rival = null
 	if mode == "shore":
@@ -19,7 +19,7 @@ func begin(world_seed: int, mode: String) -> void:
 		reindex()
 	elif mode == "race":
 		rival = Guild.new()
-		rival.begin(world_seed)
+		rival.begin(world_seed,culture)
 		s.opponent = rival.s
 
 func restore(state: Dictionary) -> void:

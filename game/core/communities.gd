@@ -1,0 +1,39 @@
+extends RefCounted
+
+# Fictional trading communities with equal access to every craft and ending.
+const NAMES := ["Aurelia","Saffron League","Fjord Clans","Jade Rivers"]
+const HERITAGE := ["Roman","West African Sahel","Norse • Viking age","Chinese"]
+const SPECIALTIES := [
+	["mine","foundry","smith"],
+	["pan","mint","tanner"],
+	["pier","lodge","saw"],
+	["farm","loom","well"]
+]
+const DESCRIPTIONS := [
+	"Faster iron mining, smelting and toolmaking.",
+	"Faster gold washing, minting and tanning.",
+	"Faster fishing, logging and sawing.",
+	"Faster farming, weaving and water drawing."
+]
+const ACCENTS := ["d25b32","6065c3","33878b","c53645"]
+const GIVEN := [
+	["Livia","Gaius","Neria","Titus","Lucia","Marus","Vita","Cato","Olia","Felix","Sila","Remo"],
+	["Awa","Moussa","Binta","Idris","Nana","Sékou","Fanta","Malik","Aminata","Yaro","Mari","Issa"],
+	["Edda","Arne","Tove","Finn","Alva","Leif","Signe","Ivar","Liv","Nils","Asta","Roar"],
+	["Mei","Jun","Lin","Hao","Yun","Tao","Li","Wei","Yan","Shen","Jia","Jin"]
+]
+const FAMILY := [
+	["Valen","Novi","Faro","Riva","Sol","Mara","Aster","Vale","Taro","Gala","Neri","Alba"],
+	["Diallo","Keita","Bah","Traoré","Sissoko","Barry","Sy","Bâ","Sow","Koné","Touré","Cissé"],
+	["Holm","Reed","Kerr","Lind","Dahl","Brook","West","Mere","Berg","Fenn","Shaw","Pike"],
+	["Shu","Han","Zhou","Chen","Sun","Li","Gu","Wen","Luo","Wang","Min","Lan"]
+]
+
+static func citizen(culture: int, id: int) -> String:
+	var name: String = GIVEN[culture][id%12]
+	var family: String = FAMILY[culture][(id*7+floori(id/12.0))%12]
+	var suffix := "" if id<144 else " "+str(1+floori(id/144.0))
+	return (family+" "+name if culture==3 else name+" "+family)+suffix
+
+static func bonus(culture: int, kind: String) -> float:
+	return 1.25 if kind in SPECIALTIES[culture] else 1.0

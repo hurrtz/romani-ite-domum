@@ -47,12 +47,14 @@ func _init() -> void:
 	assert(disk.read_file(disk.path("auto")+".bak").state.tick == 71)
 	assert(disk.summaries().two == "Empty")
 	var race := Voyage.new()
-	race.begin(144,"race")
+	race.begin(144,"race",3)
 	for i in 1450:
 		race.advance()
 	assert(disk.write("two",race,Vector2.ZERO,1.6) == OK)
 	var again := Voyage.new()
 	again.restore(disk.read("two").state)
+	assert(again.s.culture == 3 and again.rival.s.culture == 3)
+	assert(again.rate("farm") == 1.25 and again.rate("mine") == 1.0)
 	for i in 1800:
 		race.advance()
 		again.advance()

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Communities = preload("communities.gd")
 const Woodland = preload("woodland.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
@@ -20,9 +21,9 @@ var paths := {}
 var revision := 0
 var notices := []
 
-func start(world_seed := 144) -> void:
+func start(world_seed := 144, culture := 0) -> void:
 	s = {
-		"seed": world_seed, "land": G.generate(world_seed), "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "land": G.generate(world_seed), "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,

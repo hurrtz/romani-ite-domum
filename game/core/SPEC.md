@@ -42,9 +42,11 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## Starting choices
 
-- **Guided village** begins with six buildings, stock, roads and ten residents.
+- **Guided village** begins with six buildings, stock, staffed roads and room for ten shipments.
 - **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
+
+- Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 

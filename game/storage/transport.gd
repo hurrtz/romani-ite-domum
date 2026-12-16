@@ -10,7 +10,7 @@ const Book = preload("../core/catalog.gd")
 static func upgrade(s: Dictionary) -> bool:
 	if not s.get("carriers") is Array or not s.get("roads") is Dictionary or not s.get("sites") is Dictionary:
 		return false
-	s.merge({"contracts":0, "feast_until":0, "regrowth":{}, "markers":{}, "freight":{}, "serial":0, "badges":0,
+	s.merge({"culture":0, "contracts":0, "feast_until":0, "regrowth":{}, "markers":{}, "freight":{}, "serial":0, "badges":0,
 		"fortified":{}, "wear":{}, "handoffs":0, "team":2})
 	for p in s.carriers:
 		if not p is Dictionary or not p.has_all(["cell","path","cursor","from","to","good","aboard","pick"]):

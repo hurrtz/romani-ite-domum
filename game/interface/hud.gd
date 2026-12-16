@@ -54,7 +54,7 @@ func _draw() -> void:
 
 func top() -> void:
 	var intro := Rect2(18, 16, 222, 72)
-	register(intro, "home", "Centre on harbour hall  ·  H")
+	register(intro, "home", sim.Communities.NAMES[sim.s.culture] + "  ·  Centre on harbour hall  ·  H")
 	border(intro, DEEP, true)
 	Pen.house(self, "hall", Vector2(57, 68), 0.42)
 	var town_size := 23
@@ -398,9 +398,7 @@ func road_panel(cell: int) -> void:
 		button(Rect2(x+22,y+358,294,41),"Extend road","extend",false,"Start a path here","road")
 
 func person_name(id: int) -> String:
-	var first := ["Alva","Nils","Pip","Mara","Finn","Edda","Rowan","Elsa","Tove","Jonas","Mika","Nora","Jasper","Tilda","Elin","Arne"]
-	var family := ["Holm","Reed","Kerr","Lind","Dahl","Brook","West","Mere","Berg","Fenn","Shaw","Pike","Field","Rook","Beck","Aster"]
-	return first[id%first.size()] + " " + family[(id*7 + floori(id/16.0)) % family.size()]
+	return sim.Communities.citizen(sim.s.culture,id)
 
 func site_name(cell: int) -> String:
 	if not sim.s.sites.has(cell):

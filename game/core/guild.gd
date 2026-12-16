@@ -4,8 +4,8 @@ extends "charter.gd"
 # Decisions are separated by a work shift. Waiting for cargo costs real time.
 const SHIFT := 32 * HZ
 
-func begin(world_seed: int) -> void:
-	start(world_seed)
+func begin(world_seed: int, culture := 0) -> void:
+	start(world_seed,culture)
 	s.mode = "guild"
 
 func choose() -> String:

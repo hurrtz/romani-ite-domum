@@ -33,6 +33,7 @@ var demand_page := 0
 var chosen_slot := ""
 var write_protected := false
 var next_seed := 144
+var next_culture := 0
 var next_mode := "village"
 var preview := {}
 var watching := false
@@ -115,9 +116,13 @@ func _ready() -> void:
 	if not capture.is_empty():
 		set_process_input(false)
 		var ticks := 63
+		var opening := "village"
 		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--culture="):
+				next_culture = clampi(arg.trim_prefix("--culture=").to_int(),0,3)
 			if arg.begins_with("--scenario="):
-				sim.begin(144,arg.trim_prefix("--scenario="))
+				opening = arg.trim_prefix("--scenario=")
+		sim.begin(144,opening,next_culture)
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--ticks="):
 				ticks = clampi(arg.trim_prefix("--ticks=").to_int(), 0, 36000)
@@ -191,7 +196,7 @@ func begin_island() -> void:
 	if not store_game("previous"):
 		return
 	var town := Sim.new()
-	town.begin(next_seed,next_mode)
+	town.begin(next_seed,next_mode,next_culture)
 	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
 	if not store_game("auto"):
 		tell(save_issue)
@@ -357,6 +362,7 @@ func act(command: String) -> void:
 			reset_tools()
 			resident = int(arg)
 		"mode": next_mode = arg
+		"culture": next_culture = clampi(int(arg),0,3)
 		"close", "dismiss": cancel()
 		"palette":
 			var open := not palette
@@ -506,6 +512,7 @@ func act(command: String) -> void:
 		"new":
 			next_seed = randi_range(1,999999)
 			next_mode = sim.s.mode
+			next_culture = sim.s.culture
 			preview = G.generate(next_seed)
 			modal = "new"
 		"seed":

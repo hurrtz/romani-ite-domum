@@ -6,8 +6,8 @@ const LOCAL_LIMIT := 6
 const STORE_LIMIT := 32
 const SUPPER := 42 * HZ
 
-func start(world_seed := 144) -> void:
-	super.start(world_seed)
+func start(world_seed := 144, culture := 0) -> void:
+	super.start(world_seed,culture)
 	dispatch()
 
 func manifest_limit() -> int:
@@ -230,8 +230,8 @@ func producing(cell: int) -> bool:
 		return false
 	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
 
-func rate(_kind: String) -> float:
-	return 1.2 if s.feast_until > s.tick else 1.0
+func rate(kind: String) -> float:
+	return Communities.bonus(s.culture,kind) * (1.2 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
