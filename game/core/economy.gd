@@ -1,5 +1,6 @@
 extends "village.gd"
 
+const Expedition = preload("expedition.gd")
 const HZ := 10
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
@@ -67,6 +68,8 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.COST[b.kind]
 	if b.kind == "barracks":
 		return Book.RECRUIT if s.guards.size() < Garrison.capacity(self) else {}
+	if not s.mission.is_empty() and is_same(s.sites[s.mission.post],b):
+		return Expedition.supplies(s)
 	if b.kind in Book.GARRISONS and b.train:
 		for g in s.guards:
 			if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
@@ -83,11 +86,15 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.RECIPES[b.kind].needs
 	return {}
 
+func input_count(cell: int, good: String) -> int:
+	# Only departure posts can receive a new order while returning the same good.
+	return available(cell,good) if s.sites[cell].has("beds") else amount(cell,good)
+
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
 	var result := {}
 	for good in target:
-		var left: int = target[good] - amount(cell, good)
+		var left: int = target[good] - input_count(cell, good)
 		if include_routes:
 			left -= incoming(cell, good)
 		if left > 0:
@@ -191,7 +198,7 @@ func dispatch() -> void:
 					var want: int = target[good]
 					if b.ready and Book.RECIPES.has(b.kind):
 						want *= 2
-					var remaining := want - amount(cell, good) - incoming(cell, good)
+					var remaining := want - input_count(cell, good) - incoming(cell, good)
 					for n in range(remaining):
 						var src := source_for(cell, good)
 						if src < 0:
@@ -201,6 +208,9 @@ func dispatch() -> void:
 							return
 			if s.freight.size() >= capacity:
 				return
+	Expedition.returning(self)
+	if s.freight.size() >= capacity:
+		return
 	# Return surplus to the store. Leave room for consignments already coming home.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
@@ -269,7 +279,8 @@ func work(cell: int) -> void:
 				revision += 1
 		return
 	if b.kind in Book.GARRISONS:
-		Garrison.train(self,cell,b)
+		if cell != s.mission.get("post"):
+			Garrison.train(self,cell,b)
 		return
 	if b.kind == "barracks":
 		if s.guards.size() >= Garrison.capacity(self) or not missing(cell).is_empty():
@@ -367,6 +378,7 @@ func advance() -> void:
 	for cell in s.sites:
 		work(cell)
 	Garrison.advance(self)
+	Expedition.advance(self)
 	if s.tick % 5 == 0:
 		dispatch()
 	if s.tick % HZ == 0:

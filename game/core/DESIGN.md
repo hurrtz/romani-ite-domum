@@ -74,3 +74,21 @@ The Hall supplies recruits to empty garrisons before filling extra beds. [Garris
 **Decision · 2026-12-16.** Use a separate deterministic random stream and a rotating ring of six bearings for [landmarks](landmarks.gd). Prefer inland meadows within reach of a garrison on an accessible opening plot. Reserve each settlement and unopened cache without modifying the terrain, the road graph or the original seed. Old towns skip occupied plots. The [placement sweep](landmarks_test.gd) checks 1,536 positions on 256 islands against actual build validation and the intended first-arrival reach.
 
 Discovery latches the tick on the first intersection with a claim. Rebuild the set of collected relics from resolved journeys. A single relic modifies movement speed, shipment capacity or trade income. Every neighbour grants its own production specialties for the rest of the game.
+
+## Expeditions
+
+[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the most experienced guards and always leaves a sentry. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
+
+```mermaid
+stateDiagram-v2
+    Idle --> Packing: Order
+    Packing --> Idle: Cancel and return excess
+    Packing --> Out: Consume delivered goods
+    Out --> Meet: Travel over land
+    Meet --> Back: Search, sign or conclude three winning rounds
+    Back --> Idle: Apply awards at the departure post
+```
+
+**Decision · 2026-12-16.** Prefer meadow trails and allow woodland passes. March at 1.2 seconds per plot. Each 2.4-second round adds independent variation from −2 to +2 to the strength of each side. Ties favour the visiting party. A recruit contributes four strength and each rank adds two. Seed each round by location, island, attempt and round. Loading or pausing cannot reroll the outcome.
+
+Release unused goods and prizes through real road deliveries. Subtract outbound reservations from available input when an order changes. On a victorious return, award experience only to participants. An accepted gift adds one guard who walks to the Hall. The third accession pays 70 shells once. [Scenario tests](expedition_test.gd) check outcomes, exact mid-round continuation, the stationary sentry, cancellation, conservation and duplicate claims.

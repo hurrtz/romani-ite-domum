@@ -19,3 +19,5 @@ The paving index may only refer to existing road plots. The topology rebuild ini
 Race saves include a second village dictionary. Verify that it belongs to the guild and uses the same tick before loading either side. Older snapshots without a mode resume in the guided village.
 
 Version 1 towns acquire the default community and four guards. Give every finished, open wayhouse one sentry, adding people when the old settlement had more than four. Preserve every existing claim. In version 2 retain staffing targets, training, points and individual paths. Reject unreachable path edges and inconsistent experience totals. The [watch tests](../core/garrison_test.gd) exercise loading during a march and again during paid practice.
+
+A version 2 game retains the landmark set, discovery times, in-flight mission, outcome history and unification tick. Validate references, transport stages, counts, saved round scores and the presence of a sentry. Treat completed sites as the source of truth for permanent bonuses. [Expedition tests](../core/expedition_test.gd) also exercise damaged route detection.

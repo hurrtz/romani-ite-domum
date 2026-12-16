@@ -73,6 +73,11 @@ func status(cell: int) -> String:
 		return "Feast  ·  %d s remaining" % ceili((s.feast_until-s.tick)*STEP)
 	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
 		return "Build cottages to house more guards"
+	if cell == s.mission.get("post"):
+		if s.mission.stage == "packing":
+			var cargo := missing(cell)
+			return "Packing" if cargo.is_empty() else "Packing  ·  " + Book.label(cargo)
+		return "Party  ·  " + Expedition.STAGES[s.mission.stage]
 	if b.ready and b.kind in Book.GARRISONS:
 		if b.beds == 0:
 			return "No staff requested"

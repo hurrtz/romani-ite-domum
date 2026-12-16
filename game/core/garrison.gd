@@ -66,6 +66,8 @@ static func set_staff(town, cell: int, target: int) -> String:
 	var b: Dictionary = s.sites.get(cell,{})
 	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
 		return "Choose a finished garrison"
+	if cell == s.mission.get("post"):
+		return "Wait for the party to return"
 	if target < 0 or target > Book.GARRISONS[b.kind].capacity:
 		return "Choose a number of available beds"
 	var assigned := roster(s,cell,true)
@@ -97,7 +99,7 @@ static func pupil(s: Dictionary, cell: int) -> Dictionary:
 	return lowest
 
 static func train(town, cell: int, b: Dictionary) -> void:
-	if not b.train or b.stock.get("coin",0) < 1:
+	if not b.train or town.available(cell,"coin") < 1:
 		return
 	var trainee := pupil(town.s,cell)
 	if trainee.is_empty():

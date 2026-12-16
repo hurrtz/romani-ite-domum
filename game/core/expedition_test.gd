@@ -1,0 +1,147 @@
+extends SceneTree
+
+const Town = preload("voyage.gd")
+const Atlas = Town.Landmarks
+const Party = Town.Expedition
+const Watch = Town.Garrison
+const G = Town.G
+const Disk = preload("../storage/saves.gd")
+var town
+var post: int
+var cell: int
+
+func _init() -> void:
+	explore()
+	diplomacy()
+	battles()
+	print("PASS cache, supply recall, prestige, diplomacy, losses, victory and mid-round resumption")
+	quit()
+
+# Isolate each expedition with a finished fort and only the four starting people.
+func prepare(id: int) -> void:
+	town = Town.new()
+	town.begin(144,"village")
+	for n in town.s.landmarks:
+		if town.s.landmarks[n].id == id:
+			cell = n
+			break
+	var best := INF
+	for n in town.open_land:
+		var d := G.offset(cell).distance_to(G.offset(n))
+		if d < best and town.can_build(n,"fort") == "":
+			best = d
+			post = n
+	assert(best <= Watch.radius("fort",4))
+	assert(Party.begin(town,cell,post,"search") != "")
+	assert(town.build(post,"fort") == "")
+	town.s.sites[post].ready = true
+	for i in 200:
+		town.advance()
+	assert(Watch.roster(town.s,post).size() == 4)
+	assert(town.s.landmarks[cell].found >= 0)
+	assert(Atlas.posts(town,cell).has(post))
+	assert(town.can_build(cell,"house") != "")
+
+func copied():
+	var data := {"version":Disk.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+	var disk := Disk.new()
+	assert(disk.valid(data))
+	if data.state.mission.get("stage") == "meet":
+		var bad := data.duplicate(true)
+		bad.state.mission.route[0] = -1
+		assert(not disk.valid(bad))
+	var copy := Town.new()
+	copy.restore(data.state)
+	return copy
+
+func complete() -> void:
+	var phases := {}
+	var copy = copied()
+	for i in 1400:
+		town.advance()
+		copy.advance()
+		var m: Dictionary = town.s.mission
+		if m.is_empty():
+			break
+		if not phases.has(m.stage) or (m.stage == "meet" and m.elapsed == 31):
+			assert(town.s == copy.s)
+			copy = copied()
+			phases[m.stage] = true
+			if m.stage != "packing":
+				assert(Party.cancel(town) != "")
+	assert(town.s == copy.s and town.s.mission.is_empty())
+	assert(phases.has_all(["out","meet","back"]))
+	assert(Party.valid(town.s))
+	for i in 18:
+		town.advance()
+	assert(town.s.report.cell == cell)
+
+func explore() -> void:
+	for id in 3:
+		prepare(id)
+		var count_before: int = town.manifest_limit()
+		var order: int = town.order().pay
+		assert(Party.begin(town,cell,post,"offer") != "")
+		assert(Party.begin(town,cell,post,"search") == "")
+		assert(town.retire(post) != "")
+		assert(Party.begin(town,cell,post,"search") != "")
+		complete()
+		assert(town.relics.has(id) and town.s.report.result == "search")
+		assert(Party.begin(town,cell,post,"search") != "")
+		assert(town.open_land.has(cell))
+		if id == Atlas.MOVEMENT:
+			assert(town.total_stock().ration == 2)
+		if id == Atlas.FREIGHT:
+			assert(town.manifest_limit() == count_before+2)
+		if id == Atlas.TRADE:
+			assert(town.order().pay == order+2 and town.Book.ORDERS[0].pay == order)
+
+func diplomacy() -> void:
+	prepare(4)
+	assert(Party.begin(town,cell,post,"offer") == "")
+	assert(Watch.set_staff(town,post,1) != "")
+	var supplies := Party.supplies(town.s)
+	town.s.sites[G.HOME].stock.merge(supplies,true)
+	for i in 280:
+		town.advance()
+		if town.amount(post,"tools") > 0:
+			break
+	assert(town.s.mission.stage == "packing" and town.amount(post,"tools") == 1)
+	assert(Party.cancel(town) == "")
+	for i in 1500:
+		town.advance()
+		assert(town.total_stock().tools == 2 and town.total_stock().honey == 3)
+		if town.amount(G.HOME,"tools") == 2 and town.amount(G.HOME,"honey") == 3:
+			break
+	assert(town.amount(G.HOME,"tools") == 2 and town.amount(post,"tools") == 0)
+	assert(town.total_stock().honey == 3 and not town.relics.has(4))
+	town.s.sites[G.HOME].stock.bread = 4
+	assert(Party.begin(town,cell,post,"offer") == "")
+	complete()
+	assert(town.s.report.result == "offer")
+	assert(town.s.guards.size() == 5 and Atlas.joined(town.s) == 1)
+	assert(town.rate("tanner") == 1.25)
+	assert(town.total_stock().honey == 0 and town.total_stock().coin == 6)
+	assert(Party.begin(town,cell,post,"battle",1) != "")
+
+func battles() -> void:
+	prepare(6)
+	town.s.sites[G.HOME].stock.ration = 3
+	assert(Party.begin(town,cell,post,"battle",4) != "")
+	assert(Party.begin(town,cell,post,"battle",1) == "")
+	complete()
+	assert(town.s.report.result == "defeat" and town.total_stock().ration == 2)
+	assert(town.s.landmarks[cell].attempts == 1 and not town.relics.has(6))
+	assert(town.s.guards.all(func(g): return g.xp == 0))
+	assert(Party.begin(town,cell,post,"offer") == "")
+	assert(Party.cancel(town) == "")
+	prepare(4)
+	town.s.sites[G.HOME].stock.ration = 3
+	assert(Party.begin(town,cell,post,"battle",3) == "")
+	complete()
+	assert(town.s.report.result == "battle" and town.total_stock().ration == 0)
+	var veterans: Array = town.s.guards.filter(func(g): return g.xp == 4 and g.wins == 1)
+	assert(veterans.size() == 3 and Watch.valid(town.s))
+	assert(Party.strength(town.s,Party.volunteers(town.s,post)) == 18)
+	assert(town.s.guards[3].xp == 0)
+	assert(town.rate("tanner") == 1.25)

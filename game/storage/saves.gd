@@ -4,6 +4,7 @@ const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Woodland = preload("../core/woodland.gd")
 const Village = preload("../core/village.gd")
+const Expedition = preload("../core/expedition.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
@@ -76,7 +77,7 @@ func valid(envelope: Dictionary) -> bool:
 	for road in state.roads:
 		if state.land.get(road) != "":
 			return false
-	return Transport.valid(state) and Woodland.valid(state) and Garrison.valid(state) and Landmarks.valid(state)
+	return Transport.valid(state) and Woodland.valid(state) and Garrison.valid(state) and Landmarks.valid(state) and Expedition.valid(state)
 
 func migrate(envelope: Dictionary) -> bool:
 	if envelope.get("version") == 1:

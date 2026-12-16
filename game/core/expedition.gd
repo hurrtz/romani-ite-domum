@@ -1,0 +1,235 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const Book = preload("catalog.gd")
+const Atlas = preload("landmarks.gd")
+const Watch = preload("garrison.gd")
+const TILE_TICKS := 12
+const ROUND_TICKS := 24
+const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition"}
+const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
+
+static func cost(id: int, choice: String, size: int) -> Dictionary:
+	if choice == "offer":
+		return Atlas.GIFTS[id-Atlas.CULTURE]
+	if choice == "battle":
+		return {"ration":size}
+	return {}
+
+static func volunteers(s: Dictionary, site: int) -> Array:
+	var people := Watch.roster(s,site)
+	people.sort_custom(func(a,b): return a.xp > b.xp or (a.xp == b.xp and a.id < b.id))
+	if not people.is_empty():
+		people.pop_back()
+	return people.map(func(person): return person.id)
+
+static func strength(s: Dictionary, crew: Array) -> int:
+	var total := 0
+	for id in crew:
+		total += 4 + Watch.rank(s.guards[id])*2
+	return total
+
+static func route(s: Dictionary, site: int, cell: int) -> Array:
+	# Prefer a path through meadows. A woodland pass is better than a dead end.
+	var trail := {}
+	for n in s.land:
+		if not s.sites.has(n) and not Atlas.blocks(s,n) and s.land[n] == "":
+			trail[n] = true
+	var path := G.path(site,cell,trail)
+	if path.is_empty() or path.size() > 2.2 * G.offset(site).distance_to(G.offset(cell)) + 2.0:
+		trail = s.land.duplicate()
+		for n in s.sites:
+			trail.erase(n)
+		path = G.path(site,cell,trail)
+	return G.path(site,cell,s.land) if path.is_empty() else path
+
+static func begin(town, cell: int, site: int, choice: String, size := 0) -> String:
+	var s: Dictionary = town.s
+	if not s.mission.is_empty():
+		return "Wait for the current party to return"
+	var e: Dictionary = s.landmarks.get(cell,{})
+	if e.get("found",-1) < 0 or e.resolved >= 0:
+		return "Choose a discovered place with an open invitation"
+	if not TITLES.has(choice) or (choice == "search") != (e.id < Atlas.CULTURE):
+		return "Choose how to approach this place"
+	if site not in Atlas.posts(town,cell):
+		return "Bring this place within reach of a staffed post"
+	var crew := []
+	if choice == "battle":
+		var ready := volunteers(s,site)
+		if size < 1 or size > ready.size():
+			return "Leave one guard at the post"
+		crew = ready.slice(0,size)
+	var trail := route(s,site,cell)
+	if trail.is_empty():
+		return "No land route to this place"
+	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
+		"stage":"packing","elapsed":0,"rounds":[],"result":""}
+	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
+	return ""
+
+static func cancel(town) -> String:
+	if town.s.mission.get("stage") != "packing":
+		return "The party has already left"
+	town.s.mission = {}
+	return ""
+
+static func supplies(s: Dictionary) -> Dictionary:
+	var m: Dictionary = s.mission
+	if m.get("stage") != "packing":
+		return {}
+	return cost(s.landmarks[m.cell].id,m.choice,m.crew.size())
+
+static func returning(town) -> void:
+	# Carry prizes and unused gifts home with ordinary section traffic.
+	for cell in town.s.sites:
+		var b: Dictionary = town.s.sites[cell]
+		if not b.has("beds") or not b.ready or b.closing or b.stock.is_empty() or not town.connected(cell):
+			continue
+		var required: Dictionary = town.needs(b)
+		for good in b.stock:
+			var extra: int = town.available(cell,good) - required.get(good,0)
+			for i in range(extra):
+				if town.s.freight.size() >= town.manifest_limit():
+					return
+				town.request(cell,G.HOME,good)
+
+static func next(m: Dictionary, stage: String) -> void:
+	m.elapsed = 0
+	m.stage = stage
+
+static func score(m: Dictionary) -> int:
+	return m.rounds.count(true)
+
+static func success(m: Dictionary) -> bool:
+	return m.choice != "battle" or score(m) == 3
+
+static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
+	if m.choice != "battle":
+		if m.elapsed >= (46 if m.choice == "search" else 60):
+			m.result = m.choice
+			next(m,"back")
+		return
+	if m.elapsed % ROUND_TICKS != 0:
+		return
+	# Outcomes use only the seed, place, completed attempts and round number.
+	# Waiting and reloading cannot reroll the next round.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = s.seed*7187 + m.cell*2131 + e.attempts*31 + m.rounds.size()
+	var ours := strength(s,m.crew) + rng.randi_range(-2,2)
+	var theirs: int = e.defence + rng.randi_range(-2,2)
+	m.rounds.append(ours >= theirs)
+	if score(m) >= 3 or m.rounds.size()-score(m) >= 3:
+		m.result = "battle" if success(m) else "defeat"
+		next(m,"back")
+
+static func report(m: Dictionary, e: Dictionary) -> String:
+	var name: String = Atlas.NAMES[e.id]
+	match m.result:
+		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
+		"offer": return "%s joined  ·  A new guard arrived" % name
+		"battle": return "Victory at %s, 3–%d  ·  +4 XP each" % [name,m.rounds.size()-3]
+	return "%s recovered" % Atlas.RELICS[e.id]
+
+static func arrive(town, m: Dictionary, e: Dictionary) -> void:
+	var s: Dictionary = town.s
+	var label := report(m,e)
+	if m.choice == "battle":
+		e.attempts += 1
+	s.report = {"cell":m.cell,"tick":s.tick,"result":m.result,"label":label}
+	s.mission = {}
+	town.notify(label)
+	if not success(m):
+		return
+	e.resolved = s.tick
+	e.choice = m.choice
+	if m.choice == "offer":
+		Watch.recruit(s,G.HOME,town.route(m.post,G.HOME))
+	for id in m.crew:
+		var g: Dictionary = s.guards[id]
+		g.wins += 1
+		g.xp = mini(Watch.MAX_XP,g.xp + Watch.RANK_STEP)
+	var stock: Dictionary = s.sites[m.post].stock
+	for good in Atlas.REWARDS[e.id]:
+		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
+	if Atlas.joined(s) == 3 and not s.has("united_tick"):
+		s.united_tick = s.tick
+		s.shells += 70
+		town.notify("The four shores are united  ·  +70 shells")
+	town.reindex()
+
+static func advance(town) -> void:
+	var s: Dictionary = town.s
+	var m: Dictionary = s.mission
+	if m.is_empty():
+		return
+	var e: Dictionary = s.landmarks[m.cell]
+	m.elapsed += 1
+	match m.stage:
+		"packing":
+			if not town.missing(m.post).is_empty():
+				return
+			town.consume(s.sites[m.post],supplies(s))
+			next(m,"out")
+			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]])
+		"out":
+			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+				next(m,"meet")
+		"meet":
+			visit(s,m,e)
+		"back":
+			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+				arrive(town,m,e)
+
+static func valid(s: Dictionary) -> bool:
+	if not s.get("mission") is Dictionary:
+		return false
+	if s.has("united_tick") != (Atlas.joined(s)==3):
+		return false
+	if s.has("united_tick") and (not s.united_tick is int or s.united_tick < 0 or s.united_tick > s.tick):
+		return false
+	if s.has("report"):
+		if not s.report is Dictionary or not s.landmarks.has(s.report.get("cell")) or not s.report.get("label") is String:
+			return false
+		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search"]:
+			return false
+	var m: Dictionary = s.mission
+	if m.is_empty():
+		return true
+	if not s.landmarks.has(m.get("cell")) or not s.sites.has(m.get("post")):
+		return false
+	var b: Dictionary = s.sites[m.post]
+	var e: Dictionary = s.landmarks[m.cell]
+	if not b.has("beds") or b.closing or not b.ready or e.resolved != -1 or e.found < 0:
+		return false
+	if not TITLES.has(m.get("choice")) or (m.choice == "search") != (e.id < Atlas.CULTURE):
+		return false
+	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
+		return false
+	if not m.get("crew") is Array or (m.choice == "battle") == m.crew.is_empty():
+		return false
+	if Watch.roster(s,m.post).size() <= m.crew.size():
+		return false
+	for id in m.crew:
+		if not id is int or id < 0 or id >= s.guards.size() or m.crew.count(id) != 1:
+			return false
+		if s.guards[id].station != m.post or not s.guards[id].path.is_empty():
+			return false
+	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or m.route.back()!=m.cell:
+		return false
+	for i in range(1,m.route.size()):
+		if not s.land.has(m.route[i]) or m.route[i]-m.route[i-1] not in G.STEPS:
+			return false
+	if m.stage in ["out","back"] and m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+		return false
+	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):
+		return false
+	if m.choice != "battle" or m.stage in ["packing","out"]:
+		if not m.rounds.is_empty():
+			return false
+	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/ROUND_TICKS) or maxi(score(m),m.rounds.count(false)) >= 3):
+		return false
+	elif m.stage == "back" and maxi(score(m),m.rounds.count(false)) != 3:
+		return false
+	var result: String = m.choice if success(m) else "defeat"
+	return m.get("result") == (result if m.stage == "back" else "")
