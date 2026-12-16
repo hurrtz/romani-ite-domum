@@ -38,7 +38,7 @@ func _draw() -> void:
 	var cell: int = game.hover
 	if game.traffic:
 		for r in sim.s.roads:
-			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 18.0, 0, 1)
+			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 8.0, 0, 1)
 			var tone := Color("56e0bc").lerp(Color("ff743b"), pressure)
 			draw_circle(G.pos(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
 		for p in sim.s.freight.values():

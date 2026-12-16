@@ -320,6 +320,9 @@ func visit() -> void:
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
 	if tool == "" or tool == "remove":
+		var flag := G.pick(pos+Vector2(8,21))
+		if shown().sections.flags.has(flag) and Rect2(G.pos(flag)-Vector2(17,35),Vector2(22,31)).has_point(pos):
+			return flag
 		var best := -1
 		var depth := -INF
 		for cell in shown().s.sites:
@@ -335,7 +338,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","extend","pave","remove","buy","hold","priority","retire","demolish","track","crossing","survey"]:
+	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","retire","demolish","track","crossing","survey"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -369,6 +372,13 @@ func act(command: String) -> void:
 			var start := selected
 			act("road")
 			road_start = start
+		"flag":
+			var result := sim.toggle_flag(selected)
+			if result.is_empty():
+				sound.cue("place")
+				tell("Relay flag added" if sim.s.markers.has(selected) else "Relay flag removed")
+			else:
+				tell(result)
 		"pave":
 			var reason := sim.upgrade_road(selected)
 			if reason == "":

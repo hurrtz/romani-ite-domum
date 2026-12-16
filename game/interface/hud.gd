@@ -73,7 +73,7 @@ func top() -> void:
 		var title: String = Book.GOODS.get(icon, "")
 		if icon == "person":
 			number = sim.s.carriers.size()
-			title = "%d carriers  ·  %d of %d homes fed" % [number, sim.fed(), sim.count("house")]
+			title = "%d carriers  ·  %d / %d loads  ·  %d homes fed" % [number,sim.s.freight.size(),sim.manifest_limit(),sim.fed()]
 		elif icon == "shell":
 			number = sim.s.shells
 			title = "Shells for trade"
@@ -220,6 +220,8 @@ func world_tip() -> void:
 		tooltip("Roads need a clear plot in your territory", pointer, ORANGE)
 	elif sim.s.roads.has(cell) and game.tool.is_empty():
 		var surface := "Stone road" if sim.s.paving.has(cell) else "Dirt road"
+		if sim.sections.flags.has(cell):
+			surface = sim.sections.flags[cell] + " flag  ·  " + surface
 		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
 		tooltip("Managed woodland" if sim.s.land[cell] == "tree" else "Granite outcrop", pointer)
@@ -331,30 +333,53 @@ func inspector(cell: int) -> void:
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)
-	return "Busy" if pressure > 12.0 else ("Steady" if pressure > 4.0 else "Light")
+	return "Busy" if pressure > 6.0 else ("Steady" if pressure > 2.0 else "Light")
 
 func road_panel(cell: int) -> void:
 	var x := size.x - 356
 	var y := 226.0 if game.sim.rival else 100.0
 	var stone: bool = sim.s.paving.has(cell)
 	var crossing := 0
-	for person in sim.s.freight.values():
-		if person.path.find(cell,person.cursor) >= 0:
+	var waiting := 0
+	var teams := 0
+	var sections := []
+	for p in sim.s.carriers:
+		if cell in p.line:
+			sections.append(p)
+			if p.mule:
+				teams += 1
+	for q in sim.s.freight.values():
+		if q.path.find(cell,q.cursor) >= 0:
 			crossing += 1
-	window(Rect2(x,y,338,304),"Stone road" if stone else "Dirt road")
+		if q.aboard and q.path[q.cursor] == cell and (q.runner < 0 or not sim.s.carriers[q.runner].loaded):
+			waiting += 1
+	var title := "Stone road" if stone else "Dirt road"
+	if sim.sections.flags.has(cell):
+		title = sim.sections.flags[cell] + " flag"
+	window(Rect2(x,y,338,423),title)
 	write(road_use(cell) + " traffic",x+22,y+96,17,IVORY,heavy)
-	write("%d active trips" % crossing if crossing != 1 else "1 active trip",x+195,y+96,16,FAINT)
-	var pressure := clampf(sim.s.traffic.get(cell,0.0)/18.0,0.0,1.0)
+	write("%d active trips" % crossing if crossing != 1 else "1 active trip",x+190,y+96,16,FAINT)
+	var pressure := clampf(sim.s.traffic.get(cell,0.0)/8.0,0.0,1.0)
 	progress_bar(Rect2(x+22,y+110,294,6),pressure,MINT.lerp(ORANGE,pressure))
-	lines("Stone shortens travel time by 20% on each side and reduces queues.",x+22,y+145,294,16,FAINT)
+	write("%d carriers  ·  %d mules  ·  %d waiting" % [sections.size(),teams,waiting],x+22,y+145,15,IVORY,heavy)
+	lines("Busy routes earn stone paving and a mule when available. Mules take two goods at once.",x+22,y+172,294,15,FAINT,19)
+	for i in sections.size():
+		var p: Dictionary = sections[i]
+		var who: String = person_name(p.badge).get_slice(" ",0)
+		var rect := Rect2(x+22+149*(i%2),y+226+37*floori(i/2.0),144,33)
+		button(rect,who+"  ·  "+str(p.runs),"person/"+str(p.id),p.mule,journey(p))
 	if game.watching:
-		button(Rect2(x+22,y+202,294,46),"Return to my island","visit",true)
+		button(Rect2(x+22,y+310,294,44),"Return to my island","visit",true)
 		return
 	if stone:
-		button(Rect2(x+22,y+190,294,41),"Paved  ·  Show routes" if not game.traffic else "Paved  ·  Hide routes","traffic",game.traffic,"","chart")
+		button(Rect2(x+22,y+307,294,41),"Paved  ·  Show routes" if not game.traffic else "Paved  ·  Hide routes","traffic",game.traffic,"","chart")
 	else:
-		button(Rect2(x+22,y+190,294,41),"Pave road  ·  %d shells" % sim.PAVING_COST,"pave",true,"Upgrade this plot","stone")
-	button(Rect2(x+22,y+241,294,41),"Extend road","extend",false,"Start a path here","road")
+		button(Rect2(x+22,y+307,294,41),"Pave road  ·  %d shells" % sim.PAVING_COST,"pave",true,"Upgrade this plot","stone")
+	if sim.s.markers.has(cell) or not sim.sections.flags.has(cell):
+		button(Rect2(x+22,y+358,143,41),"Lift flag" if sim.s.markers.has(cell) else "Add flag","flag",false,"Change where carriers hand over cargo")
+		button(Rect2(x+173,y+358,143,41),"Extend","extend",false,"Start a path here","road")
+	else:
+		button(Rect2(x+22,y+358,294,41),"Extend road","extend",false,"Start a path here","road")
 
 func person_name(id: int) -> String:
 	var first := ["Alva","Nils","Pip","Mara","Finn","Edda","Rowan","Elsa","Tove","Jonas","Mika","Nora","Jasper","Tilda","Elin","Arne"]

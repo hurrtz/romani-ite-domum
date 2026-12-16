@@ -109,7 +109,17 @@ func run() -> void:
 	assert(game.sim.s.roads.has(G.at(-2, -1)))
 	await click(plot(cell), MOUSE_BUTTON_RIGHT)
 	await press(KEY_ESCAPE)
+	var span := G.at(3,1)
+	game.act("inspect/"+str(span))
+	await process_frame
+	await process_frame
+	await hit_command("flag")
+	assert(game.sim.s.markers.has(span))
+	await hit_command("flag")
+	assert(not game.sim.s.markers.has(span))
+	await hit_command("home")
 	var junction := G.at(1,3)
+	assert(game.pick(plot(junction)+Vector2(-7,-27)*game.magnification) == junction)
 	await click(plot(junction))
 	assert(game.selected == junction)
 	await hit_command("pave")
