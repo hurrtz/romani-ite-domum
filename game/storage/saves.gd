@@ -2,7 +2,8 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
-const VERSION := 1
+const Transport = preload("transport.gd")
+const VERSION := 2
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -65,23 +66,17 @@ func valid(envelope: Dictionary) -> bool:
 	for road in state.roads:
 		if state.land.get(road) != "":
 			return false
-	for person in state.carriers:
-		if not person.has_all(["path","cursor","part","cell","from","to","id","wait","good","aboard","pick"]):
+	return Transport.valid(state)
+
+func migrate(envelope: Dictionary) -> bool:
+	if envelope.get("version") == 1:
+		if not envelope.get("state") is Dictionary or not Transport.upgrade(envelope.state):
 			return false
-		if not person.path.is_empty():
-			if person.cursor < 0 or person.cursor + 1 >= person.path.size():
+		if envelope.state.get("mode") == "race":
+			if not envelope.state.get("opponent") is Dictionary or not Transport.upgrade(envelope.state.opponent):
 				return false
-			if person.cell != person.path[person.cursor] or not state.sites.has(person.to):
-				return false
-			for i in range(person.cursor, person.path.size()):
-				var cell: int = person.path[i]
-				if not state.sites.has(cell) and not state.roads.has(cell):
-					return false
-				if i > person.cursor and not (cell - person.path[i-1]) in G.STEPS:
-					return false
-			if person.good != "" and (not Book.GOODS.has(person.good) or not state.sites.has(person.from)):
-				return false
-	return true
+		envelope.version = VERSION
+	return valid(envelope)
 
 func read_file(filename: String) -> Dictionary:
 	if not FileAccess.file_exists(filename):
@@ -95,7 +90,7 @@ func read_file(filename: String) -> Dictionary:
 	if digest(body) != checksum:
 		return {}
 	var result = bytes_to_var(body)
-	if not result is Dictionary or not valid(result):
+	if not result is Dictionary or not migrate(result):
 		return {}
 	return result
 

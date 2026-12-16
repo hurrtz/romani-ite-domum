@@ -6,6 +6,10 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Preserve integer keys and vector types without a JSON conversion layer. Future schema changes need a new version and an explicit migration or compatibility message.
 
+## Version 2
+
+**Decision · 2026-12-16.** Store consignments and their section workers separately. [Transport validation](transport.gd) recomputes the partition, checks both directions of every assignment and rejects missing edges and overbooked sources. The version 1 reader converts a worker's delivery path into a consignment and drops any empty approach or social walk. An uncollected unit stays on the supplier's shelf. A load in motion waits at its last completed cell for its new carrier. Rebuild the same way for the other town. Migration happens in memory, retaining the existing backup policy.
+
 ## Compatible additions
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.

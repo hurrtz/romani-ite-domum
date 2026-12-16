@@ -1,0 +1,115 @@
+extends RefCounted
+
+const G = preload("../core/grid.gd")
+const Sections = preload("../core/sections.gd")
+const Relay = preload("../core/relay.gd")
+const Book = preload("../core/catalog.gd")
+
+# V1 workers walked to the supplier before carrying a good all the way to
+# its destination. Drop only the empty approach and resume at the last node.
+static func upgrade(s: Dictionary) -> bool:
+	if not s.get("carriers") is Array or not s.get("roads") is Dictionary or not s.get("sites") is Dictionary:
+		return false
+	s.merge({"markers":{}, "freight":{}, "serial":0, "badges":0,
+		"fortified":{}, "wear":{}, "handoffs":0, "team":2})
+	for p in s.carriers:
+		if not p is Dictionary or not p.has_all(["cell","path","cursor","from","to","good","aboard","pick"]):
+			return false
+		if p.good == "":
+			continue
+		if not p.path is Array or not p.pick is int or p.pick < 0 or p.pick >= p.path.size():
+			return false
+		if not p.cursor is int or p.cursor < 0 or p.cursor >= p.path.size() or p.path[p.cursor] != p.cell:
+			return false
+		var path: Array = p.path.slice(p.pick)
+		var cursor: int = p.cursor - p.pick if p.aboard else 0
+		s.freight[s.serial] = {
+			"path":path, "cursor":cursor, "from":p.from, "to":p.to,
+			"good":p.good, "aboard":p.aboard, "runner":-1
+		}
+		s.serial += 1
+	s.carriers = []
+	Relay.rebuild(s,Sections.new(s.roads,s.sites,s.markers))
+	return true
+
+static func valid(s: Dictionary) -> bool:
+	for field in ["markers","freight","wear","fortified"]:
+		if not s.get(field) is Dictionary:
+			return false
+	for field in ["serial","badges","team","handoffs"]:
+		if not s.get(field) is int or s[field] < 0:
+			return false
+	for cell in s.markers:
+		if not s.roads.has(cell):
+			return false
+	var graph := Sections.new(s.roads,s.sites,s.markers)
+	if graph.lines.size() != s.carriers.size():
+		return false
+	for index in [s.wear,s.fortified]:
+		for edge in index:
+			if not graph.owner.has(edge):
+				return false
+	var reserved := {}
+	for key in s.freight:
+		var q = s.freight[key]
+		if not key is int or key < 0 or key >= s.serial or not q is Dictionary:
+			return false
+		if not q.has_all(["path","cursor","from","to","good","aboard","runner"]):
+			return false
+		if not s.sites.has(q.from) or not s.sites.has(q.to) or not Book.GOODS.has(q.good):
+			return false
+		if not q.path is Array or not q.cursor is int or q.cursor < 0 or q.cursor+1 >= q.path.size():
+			return false
+		if q.path[0] != q.from or q.path[-1] != q.to or not q.aboard is bool:
+			return false
+		for i in range(q.cursor+1,q.path.size()):
+			if not q.path[i-1] is int or not q.path[i] is int:
+				return false
+			if not graph.owner.has(Sections.edge(q.path[i-1],q.path[i])):
+				return false
+			if i+1 < q.path.size() and not (s.roads.has(q.path[i]) or q.path[i] == G.HOME):
+				return false
+		if not q.aboard:
+			if q.cursor != 0:
+				return false
+			var pair := [q.from,q.good]
+			reserved[pair] = reserved.get(pair,0) + 1
+			if reserved[pair] > s.sites[q.from].stock.get(q.good,0):
+				return false
+		if q.runner != -1:
+			if q.runner != Relay.owner(q,graph):
+				return false
+			var hand = s.carriers[q.runner]
+			if not hand is Dictionary or key not in [hand.get("job"),hand.get("extra")]:
+				return false
+	var teams := 0
+	var seen := {}
+	for i in s.carriers.size():
+		var p = s.carriers[i]
+		if not p is Dictionary or not p.has_all(["id","line","position","velocity","job","extra","loaded","wait","badge","mule","runs","forward"]):
+			return false
+		if p.id != i or p.line != graph.lines[i] or seen.has(p.badge):
+			return false
+		seen[p.badge] = true
+		if not p.position is float or not is_finite(p.position) or p.position < 0 or p.position > p.line.size()-1:
+			return false
+		if p.mule:
+			teams += 1
+		if p.job < 0 and (p.loaded or p.extra != -1):
+			return false
+		for key in [p.job,p.extra]:
+			if key == -1:
+				continue
+			if not s.freight.has(key):
+				return false
+			var q: Dictionary = s.freight[key]
+			if q.runner != i or (p.loaded and not q.aboard) or p.forward != Relay.forward(q,p.line):
+				return false
+		if p.extra >= 0:
+			if not p.mule or p.job == p.extra:
+				return false
+			var a: Dictionary = s.freight[p.job]
+			var b: Dictionary = s.freight[p.extra]
+			if a.path[a.cursor] != b.path[b.cursor]:
+				return false
+	return teams <= s.team

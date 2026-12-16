@@ -19,7 +19,7 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Question | Where to check |
 | --- | --- |
 | Can all three openings reach the light? | [Charter playthroughs](game/core/charter_test.gd) and [opponent checks](game/core/voyage_test.gd) |
-| Do trips and stock agree? | [Conservation](game/core/economy_test.gd), [allocation](game/core/stock_test.gd) and [route weights](game/core/paving_test.gd) |
+| Do trips and stock agree? | [Sections](game/core/sections_test.gd), [relays](game/core/relay_test.gd), [conservation](game/core/economy_test.gd), [allocation](game/core/stock_test.gd) and [route weights](game/core/paving_test.gd) |
 | Can the player change the layout safely? | [Roads and salvage](game/core/logistics_test.gd), [map indicators](game/view/plans_test.gd) and [input](game/interface/interaction_test.gd) |
 | How does the ship launch? | [Site survey and delivery stages](game/core/shipyard_test.gd), [voyage UI](game/interface/crossing_test.gd) and [coastline checks](game/view/activity_test.gd) |
 | Can an interrupted island resume? | [Backup and equality checks](game/storage/saves_test.gd), [session lifecycle](game/storage/session_test.gd) and [large town](game/tests/growth_test.gd) |

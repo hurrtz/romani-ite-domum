@@ -268,7 +268,7 @@ func guide() -> void:
 		["saw","Start with a sawmill","Click First planks, then a green dot on the meadow. Carriers deliver logs and stone. The sawmill supplies planks for new buildings."],
 		["house","Shape the roads","Auto road connects sites. Press R and click two plots to lay paths. Right-click to finish. Select a busy road to pave it with stone."],
 		["mill","Follow the goods","Select a good in the top bar to see where it comes from and who needs it. Click a carrier to follow it. Prioritize deliveries at a site."],
-		["post","Grow and trade","Cottages add carriers. A wayhouse extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
+		["post","Grow and trade","Cottages increase capacity. A wayhouse extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
 	]
 	for i in entries.size():
 		var item: Array = entries[i]

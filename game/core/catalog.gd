@@ -22,7 +22,7 @@ const DESCRIPTIONS := {
 	"lodge": "Harvests and replants a nearby grove.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
-	"house": "Adds three residents. Supper keeps them swift.",
+	"house": "Supports three more deliveries. Supper speeds up carriers.",
 	"farm": "Grows grain for the windmill.",
 	"mill": "Grinds grain into sacks of flour.",
 	"oven": "Bakes a pair of loaves from one sack of flour.",

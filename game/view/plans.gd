@@ -41,7 +41,7 @@ func _draw() -> void:
 			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 18.0, 0, 1)
 			var tone := Color("56e0bc").lerp(Color("ff743b"), pressure)
 			draw_circle(G.pos(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
-		for p in sim.s.carriers:
+		for p in sim.s.freight.values():
 			if p.path.size() > 0 and p.good != "":
 				for j in range(p.cursor+1,p.path.size()):
 					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
@@ -60,15 +60,10 @@ func _draw() -> void:
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.resident >= 0 and game.resident < sim.s.carriers.size():
 		var person: Dictionary = sim.s.carriers[game.resident]
-		var point := G.pos(person.cell)
-		if not person.path.is_empty():
-			point = Life.person_pos(person,sim,game.accumulator/sim.STEP)
-			var last := point
-			for i in range(person.cursor+1,person.path.size()):
-				var next := G.pos(person.path[i])
-				draw_dashed_line(last,next,Color("fff29c"),2,6)
-				last = next
-			diamond(person.to,Color("ffe16d"),2.0)
+		var point := Life.person_pos(person,sim,game.accumulator/sim.STEP)
+		draw_dashed_line(G.pos(person.line.front()),G.pos(person.line.back()),Color("fff29c"),2,6)
+		for stop in [person.line.front(),person.line.back()]:
+			diamond(stop,Color("ffe16d"),1.8)
 		draw_arc(point-Vector2(0,11),19.0,0,TAU,32,Color("ffe776"),1.8,true)
 	if game.suggested >= 0:
 		diamond(game.suggested,Color("ffe16d"),3.0,true)

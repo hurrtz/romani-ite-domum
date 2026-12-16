@@ -81,7 +81,7 @@ func run() -> void:
 				game.hidden_ui = false
 				game.act("traffic")
 				for person in sim.s.carriers:
-					if person.aboard and person.path.size()-person.cursor >= 4:
+					if person.loaded and person.mule:
 						game.act("person/"+str(person.id))
 						game.act("follow")
 						break

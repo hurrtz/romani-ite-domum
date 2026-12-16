@@ -107,9 +107,9 @@ func _draw() -> void:
 			objects.append([lamp.y, "lamp", lamp])
 	carriers.clear()
 	for person in model.s.carriers:
-		if person.path.is_empty():
-			continue
-		var v := (G.pos(person.path[person.cursor+1]) - G.pos(person.cell)).normalized()
+		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
+		if person.velocity < 0 or (person.velocity == 0 and not person.forward):
+			v *= -1.0
 		var p := person_pos(person,model,fraction)
 		if not visible_area.has_point(p):
 			continue
@@ -133,19 +133,13 @@ func _draw() -> void:
 	draw_wildlife()
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
-	var a := G.pos(person.cell)
-	if person.path.is_empty():
-		return a
-	var next: int = person.path[person.cursor+1]
-	var b := G.pos(next)
-	var step := (b-a).sign()
+	var a := G.pos(person.line.front())
+	var b := G.pos(person.line.back())
 	var v := (b-a).normalized()
-	if town.s.sites.has(person.cell):
-		a += Vector2(step.x * 17, step.y * 16)
-	if town.s.sites.has(next):
-		b -= Vector2(step.x * 17, step.y * 16)
-	var part := clampf(person.part + alpha * person.get("stride",0.0),0.0,1.0)
-	return a.lerp(b,part) + Vector2(-v.y,v.x) * (2.0 + person.id % 3)
+	var along := clampf((person.position + alpha * person.velocity) / (person.line.size()-1),0,1)
+	if town.s.sites.has(person.line.back()):
+		b -= Vector2(signf(v.x)*21,signf(v.y)*14)
+	return a.lerp(b,along) + Vector2(-v.y,v.x) * (3.0 + person.badge % 3)
 
 func find_person(at: Vector2) -> int:
 	var nearest := -1
@@ -159,14 +153,14 @@ func find_person(at: Vector2) -> int:
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
-	var frame := int(elapsed * 9.0 + person.id) % 6
+	var frame := int(elapsed * 9.0 + person.badge) % 6 if person.velocity else 0
 	var step := Vector2(signf(direction.x) * 6.0, -11 - (1 if frame % 3 != 0 else 0))
 	draw_line(p - Vector2(5, 0), p + Vector2(6, 0), Color("36233563"), 3)
-	Pen.person(self, person.id % 6 * 24 + angle * 6 + frame, p)
-	if person.aboard:
+	Pen.person(self, person.badge % 6 * 24 + angle * 6 + frame, p)
+	if person.loaded:
 		if direction.y < 0:
 			step = Vector2(-signf(direction.x) * 3.0, -12.0)
-		Pen.icon(self, person.good, p + step, 14)
+		Pen.icon(self, model.s.freight[person.job].good, p + step, 14)
 		draw_rect(Rect2((p + step + Vector2(-2, 2)).round(), Vector2(3, 2)), Color("f4b76d"))
 
 func draw_house(cell: int, p: Vector2) -> void:

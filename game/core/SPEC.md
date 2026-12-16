@@ -5,7 +5,7 @@
 - A seed fixes the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
 - Buildings occupy a cell. Roads use the four land directions. A route may end at a building. The Hall joins its roads. Other buildings cannot serve as shortcuts.
 - An automatic spur seeks the nearest connected road or the Hall. Manual paths let players plan junctions and alternate routes.
-- Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. Stone also reduces delays when multiple carriers share the lane. Clearing a road removes its paving without a refund.
+- Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
 
 **Decision · 2026-12-16.** Shape the landscape continuously around a square placement grid. This permits predictable road placement without making the coast look like a staircase.
 
@@ -18,14 +18,21 @@
 
 ## Supply and residents
 
-- Carriers reserve stock, walk to collect it and hand it over at the destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
+- Each section between two flags or a flag and a door has its own carrier. Carriers collect a reserved unit and pass it to the next section at a flag until it reaches its destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
-- The guided village starts with ten residents. Each further cottage adds three. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
+- The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. Sites need every listed material before any construction progress.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
+
+## Road traffic
+
+- Bends, branches, entrances and dead ends receive flags. An uninterrupted run may contain up to four edges. A voluntary flag adds a carrier and another handoff.
+- A delivery may be on a shoulder, in a pannier or waiting at a flag. It counts only once and stays booked to its destination. Changing flags preserves all loads.
+- Recent laden crossings add to a stretch's wear. The count decays by 0.8% per second. At ten, reinforce the crossing and pave both adjacent road plots. Assign the village's first two mules to reinforced sections. A mule lets its carrier move 24% faster and take a second load in the same direction.
+- Shell paving buys speed early. It does not award a mule. Clearing an edge removes its accumulated traffic improvements.
 
 ## Charter and exchange
 
@@ -36,7 +43,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 ## Starting choices
 
 - **Guided village** begins with six buildings, stock, roads and ten residents.
-- **Bare shore** starts with a Hall, seven carriers, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
+- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.

@@ -31,7 +31,7 @@ func _init() -> void:
 			assert(town.Book.RECIPES[r.producer].out == good)
 			assert(r.free+r.booked+r.moving+r.held == all[good])
 			var trips := 0
-			for p in town.s.carriers:
+			for p in town.s.freight.values():
 				if p.good == good:
 					trips += 1
 			assert(trips == r.booked+r.moving)

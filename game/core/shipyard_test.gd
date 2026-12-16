@@ -69,7 +69,7 @@ func _init() -> void:
 					town.advance()
 				assert(yard.progress == paused)
 				yard.paused = false
-				assert(disk.valid({"version":1,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
+				assert(disk.valid({"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
 				passes += 1
 			if town.s.has("launch_tick"):
 				assert(town.s.shells >= funds + town.Book.LAUNCH_REWARD)
@@ -81,7 +81,7 @@ func _init() -> void:
 		assert(Crossing.suggest(town).is_empty())
 		assert(town.needs(yard).is_empty())
 		var launched: int = town.s.launch_tick
-		var saved := {"version":1,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+		var saved := {"version":Saves.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 		assert(disk.valid(saved))
 		saved.state.sites[last.cell].stage = 4
 		assert(not disk.valid(saved))

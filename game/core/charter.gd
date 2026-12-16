@@ -3,7 +3,7 @@ extends "economy.gd"
 const MILESTONES := [
 	{"title": "First planks", "hint": "Build a sawmill to turn logs into planks.", "goal": 6, "target": "saw", "unit": "planks"},
 	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
-	{"title": "A growing village", "hint": "Add two cottages for more carriers.", "goal": 3, "target": "house", "unit": "cottages"},
+	{"title": "A growing village", "hint": "Add two cottages to dispatch more goods.", "goal": 3, "target": "house", "unit": "cottages"},
 	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
 	{"title": "A bolt of blue", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
 	{"title": "The island fleet", "hint": "Supply three ships. Inspect the quay for cargo.", "goal": 3, "target": "wharf", "unit": "orders"},
@@ -45,7 +45,7 @@ func current_hint() -> String:
 		"lodge": return "Place woodcutters near trees to get logs."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
-		"house": return "Reach three cottages for more carriers."
+		"house": return "Reach three cottages to ship more goods."
 		"pier": return "Build a fishing hut on the coast for the first ship."
 	return MILESTONES[s.chapter].hint
 
@@ -133,29 +133,21 @@ func finish_salvage() -> void:
 		if not b.closing:
 			continue
 		var waiting := false
-		var idle := []
-		for p in s.carriers:
-			if p.path.is_empty() and p.id < people():
-				idle.append(p)
-			if p.cell == cell and p.path.is_empty():
-				p.path = route(cell, G.HOME)
-				p.to = G.HOME
-				idle.erase(p)
-			if cell in p.path:
+		for q in s.freight.values():
+			if q.to == cell or q.from == cell:
 				waiting = true
 		for good in b.stock:
 			if b.stock[good] > 0:
 				waiting = true
 				for n in range(available(cell, good)):
-					request(idle, cell, G.HOME, good)
-					if idle.is_empty():
+					if s.freight.size() >= manifest_limit():
 						break
+					request(cell, G.HOME, good)
 		if not waiting:
 			s.sites.erase(cell)
 			cleared = true
 	if cleared:
 		reindex()
-		resize_crew()
 
 func day() -> int:
 	return 1 + floori(s.tick / float(150 * HZ))

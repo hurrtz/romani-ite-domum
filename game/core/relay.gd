@@ -1,0 +1,196 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const Sections = preload("sections.gd")
+const REINFORCE := 10
+const SPEED := 1.65
+
+# Exactly one saved worker per section. The edge index is disposable. Waybills
+# own cargo and retain the last fully reached cell, even during a street edit.
+static func rebuild(s: Dictionary, graph: RefCounted) -> void:
+	var old := {}
+	for p in s.carriers:
+		old[[p.line.front(),p.line.back()]] = p
+	var crew := []
+	for line in graph.lines:
+		var key := [line.front(),line.back()]
+		var p: Dictionary = old.get(key,{})
+		if p.is_empty():
+			p = {"line":line, "position":(line.size()-1)*0.5, "velocity":0.0, "job":-1,
+				"extra":-1, "loaded":false, "wait":0, "badge":s.badges, "mule":false,
+				"runs":0, "forward":true}
+			s.badges += 1
+		else:
+			old.erase(key)
+		p.id = crew.size()
+		crew.append(p)
+		if p.job >= 0:
+			s.freight[p.job].runner = p.id
+		if p.extra >= 0:
+			s.freight[p.extra].runner = p.id
+	# Split or merged streets can have several old consignments. Give the
+	# first one the new carrier, let the others wait for collection.
+	for former in old.values():
+		if former.job < 0:
+			continue
+		var q: Dictionary = s.freight[former.job]
+		var hand: Dictionary = crew[owner(q,graph)]
+		q.runner = -1
+		if former.extra >= 0:
+			s.freight[former.extra].runner = -1
+		if hand.job >= 0:
+			continue
+		var cell: int = q.path[q.cursor]
+		var frac: float = former.position - former.line.find(cell)
+		hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
+		hand.badge = former.badge
+		hand.loaded = former.loaded
+		hand.job = former.job
+		hand.forward = forward(q,hand.line)
+		q.runner = hand.id
+	s.carriers = crew
+
+static func owner(q: Dictionary, graph: RefCounted) -> int:
+	return graph.owner[Sections.edge(q.path[q.cursor], q.path[q.cursor+1])]
+
+static func forward(q: Dictionary, line: Array) -> bool:
+	return (q.path[q.cursor+1] - q.path[q.cursor]) == (line[1] - line[0])
+
+static func assign(s: Dictionary, graph: RefCounted) -> void:
+	for key in s.freight:
+		var q: Dictionary = s.freight[key]
+		if q.runner >= 0:
+			continue
+		var p: Dictionary = s.carriers[owner(q,graph)]
+		if p.wait > 0 or p.loaded:
+			continue
+		if p.job == -1:
+			p.job = key
+			p.forward = forward(q,p.line)
+		elif p.mule and p.extra == -1:
+			var first: Dictionary = s.freight[p.job]
+			if first.path[first.cursor] != q.path[q.cursor] or p.forward != forward(q,p.line):
+				continue
+			p.extra = key
+		else:
+			continue
+		q.runner = p.id
+
+static func pickup(s: Dictionary, q: Dictionary) -> void:
+	if q.aboard:
+		return
+	var stock: Dictionary = s.sites[q.from].stock
+	assert(stock[q.good] > 0)
+	stock[q.good] -= 1
+	q.aboard = true
+
+static func unload(s: Dictionary, key: int) -> void:
+	var q: Dictionary = s.freight[key]
+	if q.cursor + 1 == q.path.size():
+		var bag: Dictionary = s.sites[q.to].stock
+		bag[q.good] = bag.get(q.good,0) + 1
+		s.deliveries += 1
+		s.freight.erase(key)
+	else:
+		q.runner = -1
+		s.handoffs += 1
+
+static func pass_edge(town, q: Dictionary) -> void:
+	var s: Dictionary = town.s
+	var start: int = q.path[q.cursor]
+	q.cursor += 1
+	var finish: int = q.path[q.cursor]
+	if s.roads.has(finish):
+		s.traffic[finish] = s.traffic.get(finish,0.0) + 1.0
+	var key := Sections.edge(start,finish)
+	if s.fortified.has(key):
+		return
+	s.wear[key] = s.wear.get(key,0.0) + 1.0
+	if s.wear[key] >= REINFORCE:
+		s.fortified[key] = true
+		s.wear.erase(key)
+		for cell in [start,finish]:
+			if s.roads.has(cell):
+				s.paving[cell] = true
+		town.paths.clear()
+		town.revision += 1
+		if s.fortified.size() == 1:
+			town.notify("Busy road reinforced  ·  First mule assigned")
+
+static func harness(town) -> void:
+	var s: Dictionary = town.s
+	var spare: int = s.team
+	var waiting := []
+	for p in s.carriers:
+		if p.mule:
+			spare -= 1
+			continue
+		var key := Sections.edge(p.line.front(),p.line[1])
+		if s.fortified.has(key):
+			waiting.append(p)
+	for p in waiting:
+		if spare <= 0:
+			if town.available(G.HOME,"mule") <= 0:
+				break
+			s.sites[G.HOME].stock.mule -= 1
+			s.team += 1
+			spare += 1
+		p.mule = true
+		spare -= 1
+
+static func move_hand(town, p: Dictionary, step: float) -> void:
+	p.velocity = 0.0
+	if p.wait > 0:
+		p.wait -= 1
+		return
+	var end: int = p.line.size()-1
+	if p.job < 0:
+		var rest := end * 0.5
+		p.velocity = move_toward(p.position,rest,step*0.68) - p.position
+		p.position += p.velocity
+		return
+	var s: Dictionary = town.s
+	var q: Dictionary = s.freight[p.job]
+	var index: int = p.line.find(q.path[q.cursor])
+	var target: int = index
+	if p.loaded:
+		target += 1 if p.forward else -1
+	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
+	var cost := G.time_cost(p.line[i],p.line[i+1],s.paving)
+	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
+	var next := move_toward(p.position,target,pace * 10 / cost)
+	p.velocity = next - p.position
+	p.position = next
+	if next != target:
+		return
+	p.velocity = 0.0
+	if not p.loaded:
+		pickup(s,q)
+		if p.extra >= 0:
+			pickup(s,s.freight[p.extra])
+		p.loaded = true
+		p.wait = 1
+		return
+	pass_edge(town,q)
+	if p.extra >= 0:
+		pass_edge(town,s.freight[p.extra])
+	if target != 0 and target != end:
+		return
+	unload(s,p.job)
+	if p.extra >= 0:
+		unload(s,p.extra)
+	p.runs += 1
+	p.job = -1
+	p.extra = -1
+	p.loaded = false
+	p.wait = 2
+
+static func walk(town, speed: float) -> void:
+	var s: Dictionary = town.s
+	if s.tick % 10 == 0:
+		for key in s.wear:
+			s.wear[key] *= 0.992
+		harness(town)
+	assign(s,town.sections)
+	for p in s.carriers:
+		move_hand(town,p,SPEED * speed * town.STEP)

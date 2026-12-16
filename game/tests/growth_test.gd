@@ -22,7 +22,7 @@ func _init() -> void:
 	assert(ready >= 45 and town.s.carriers.size() >= 40)
 	assert(town.s.paving.size() >= 20 and town.s.deliveries > 1500)
 	assert(town.s.history.size() == 36)
-	var snapshot := {"state":race.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0,"version":1}
+	var snapshot := {"state":race.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0,"version":Saves.VERSION}
 	assert(Saves.new().valid(snapshot))
 	var resumed := Town.new()
 	resumed.restore(snapshot.state)

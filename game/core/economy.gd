@@ -8,10 +8,9 @@ const SUPPER := 42 * HZ
 
 func start(world_seed := 144) -> void:
 	super.start(world_seed)
-	resize_crew()
 	dispatch()
 
-func people() -> int:
+func manifest_limit() -> int:
 	return 7 + count("house") * 3
 
 func fed() -> int:
@@ -21,31 +20,19 @@ func fed() -> int:
 			total += 1
 	return total
 
-func resize_crew() -> void:
-	var capacity := people()
-	for i in range(s.carriers.size(), capacity):
-		s.carriers.append({
-			"id": i, "cell": G.HOME, "path": [], "cursor": 0, "part": 0.0, "wait": 0,
-			"from": -1, "to": -1, "pick": -1, "good": "", "aboard": false
-		})
-	for i in range(s.carriers.size() - 1, capacity - 1, -1):
-		if not s.carriers[i].path.is_empty():
-			break
-		s.carriers.pop_back()
-
 func amount(cell: int, good: String) -> int:
 	return s.sites[cell].stock.get(good, 0)
 
 func available(cell: int, good: String) -> int:
 	var left := amount(cell, good)
-	for person in s.carriers:
+	for person in s.freight.values():
 		if person.from == cell and not person.aboard and person.good == good:
 			left -= 1
 	return left
 
 func incoming(cell: int, good: String) -> int:
 	var count_goods := 0
-	for person in s.carriers:
+	for person in s.freight.values():
 		if person.to == cell and person.good == good:
 			count_goods += 1
 	return count_goods
@@ -57,7 +44,7 @@ func total_stock() -> Dictionary:
 	for site in s.sites.values():
 		for good in site.stock:
 			result[good] += site.stock[good]
-	for person in s.carriers:
+	for person in s.freight.values():
 		if person.aboard:
 			result[person.good] += 1
 	return result
@@ -104,7 +91,7 @@ func stock_report(good: String) -> Dictionary:
 		if Book.RECIPES[kind].out == good:
 			report.producer = kind
 			break
-	for person in s.carriers:
+	for person in s.freight.values():
 		if person.good == good and person.aboard:
 			report.moving += 1
 	for cell in s.sites:
@@ -142,44 +129,20 @@ func source_for(dest: int, good: String) -> int:
 			nearest = i
 	return nearest
 
-func assign(person: Dictionary, src: int, dst: int, good: String) -> void:
-	var walk := route(person.cell, src).duplicate()
-	person.pick = walk.size() - 1
-	walk.append_array(route(src, dst).slice(1))
-	person.path = walk
-	person.from = src
-	person.to = dst
-	person.good = good
-	person.cursor = 0
-	person.part = 0.0
-	if person.pick == 0:
-		collect(person)
-
-func collect(person: Dictionary) -> void:
-	assert(amount(person.from, person.good) > 0)
-	s.sites[person.from].stock[person.good] -= 1
-	person.aboard = true
-
-func request(idle: Array, src: int, dst: int, good: String) -> void:
-	if src < 0 or idle.is_empty():
+func request(src: int, dst: int, good: String) -> void:
+	if src < 0:
 		return
-	var candidate := -1
-	var minimum := G.COUNT * 10
-	for j in idle.size():
-		var time: int = journey(idle[j].cell,src).time
-		if time < minimum:
-			minimum = time
-			candidate = j
-	if candidate >= 0:
-		assign(idle.pop_at(candidate), src, dst, good)
+	var trip := route(src,dst)
+	assert(trip.size() >= 3)
+	s.freight[s.serial] = {
+		"path":trip, "from":src, "to":dst, "cursor":0,
+		"good":good, "aboard":false, "runner":-1
+	}
+	s.serial += 1
 
 func dispatch() -> void:
-	var idle := []
-	var capacity := people()
-	for p in s.carriers:
-		if p.path.is_empty() and p.wait <= 0 and p.id < capacity:
-			idle.append(p)
-	if idle.is_empty():
+	var capacity := manifest_limit()
+	if s.freight.size() >= capacity:
 		return
 	# Orders in progress outrank storage. Prioritized, unfinished, then operating sites.
 	var queues := [[], [], []]
@@ -200,7 +163,7 @@ func dispatch() -> void:
 				for good in ["fish", "bread"]:
 					var src := source_for(cell, good)
 					if src >= 0:
-						request(idle, src, cell, good)
+						request(src, cell, good)
 						break
 			else:
 				var target := needs(b)
@@ -213,10 +176,10 @@ func dispatch() -> void:
 						var src := source_for(cell, good)
 						if src < 0:
 							break
-						request(idle, src, cell, good)
-						if idle.is_empty():
+						request(src, cell, good)
+						if s.freight.size() >= capacity:
 							return
-			if idle.is_empty():
+			if s.freight.size() >= capacity:
 				return
 	# Return surplus to the store. Leave room for consignments already coming home.
 	for cell in s.sites:
@@ -226,62 +189,13 @@ func dispatch() -> void:
 		var out: String = Book.RECIPES[b.kind].out
 		var space := STORE_LIMIT - amount(G.HOME, out) - incoming(G.HOME, out)
 		for n in range(mini(available(cell, out), space)):
-			request(idle, cell, G.HOME, out)
-			if idle.is_empty():
+			request(cell, G.HOME, out)
+			if s.freight.size() >= capacity:
 				return
-	# Unoccupied residents visit neighbours. Leave capacity for new assignments.
-	if idle.size() > 2 and s.tick % 15 == 0:
-		var index := floori(s.tick / 15.0)
-		var dest: int = s.sites.keys()[index % s.sites.size()]
-		var p: Dictionary = idle[index % idle.size()]
-		if dest != p.cell and connected(dest) and s.sites[dest].ready and not s.sites[dest].closing:
-			p.path = route(p.cell, dest)
-			p.cursor = 0
-			p.part = 0.0
-			p.to = dest
-
-func arrive(person: Dictionary) -> void:
-	if person.aboard:
-		var bag: Dictionary = s.sites[person.to].stock
-		bag[person.good] = bag.get(person.good, 0) + 1
-		s.deliveries += 1
-	person.path = []
-	person.cursor = 0
-	person.part = 0.0
-	person.pick = -1
-	person.wait = 3 + person.id % 5
-	person.aboard = false
-	person.good = ""
-	person.from = -1
-	person.to = -1
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, count("house"))
-	var used := {}
-	for p in s.carriers:
-		if p.path.is_empty():
-			if p.wait > 0:
-				p.wait -= 1
-			continue
-		var next: int = p.path[p.cursor + 1]
-		var edge: int = mini(next, p.cell) * G.COUNT + maxi(next, p.cell)
-		var ahead: int = used.get(edge, 0)
-		used[edge] = ahead + 1
-		var cost := G.time_cost(p.cell,next,s.paving)
-		var queue_delay := 0.28 if cost == 10 else 0.13
-		p.stride = speed * (0.95 + 0.04 * (p.id % 4)) * STEP * 10.0 / cost / (1.0 + queue_delay * ahead)
-		p.part += p.stride
-		if p.part < 1:
-			continue
-		p.part -= 1.0
-		p.cursor += 1
-		p.cell = next
-		if s.roads.has(next):
-			s.traffic[next] = s.traffic.get(next, 0.0) + 1.0
-		if p.cursor == p.pick:
-			collect(p)
-		if p.cursor == p.path.size() - 1:
-			arrive(p)
+	Relay.walk(self,speed)
 
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
@@ -320,8 +234,6 @@ func work(cell: int) -> void:
 				revision += 1
 			if b.kind == "post":
 				reindex()
-			if b.kind == "house":
-				resize_crew()
 		return
 	if b.kind == "house":
 		if b.served <= s.tick:
@@ -378,8 +290,6 @@ func advance() -> void:
 	for cell in s.sites:
 		work(cell)
 	if s.tick % 5 == 0:
-		if s.carriers.size() > people():
-			resize_crew()
 		dispatch()
 	if s.tick % HZ == 0:
 		for cell in s.traffic:

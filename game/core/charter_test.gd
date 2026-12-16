@@ -51,6 +51,6 @@ func _init() -> void:
 		for i in range(400):
 			town.advance()
 		assert(town.count("house") == 2)
-		assert(town.s.carriers.size() == town.people())
+		assert(town.s.carriers.size() == town.sections.lines.size() and town.manifest_limit() == 13)
 	print("PASS charter completion, imports and salvage")
 	quit()

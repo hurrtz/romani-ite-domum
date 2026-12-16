@@ -13,7 +13,7 @@ func _init() -> void:
 	assert(sim.build(G.at(-2,2), "saw") == "")
 	for i in range(71):
 		sim.advance()
-	assert(sim.s.carriers.any(func(p): return p.aboard))
+	assert(sim.s.freight.values().any(func(p): return p.aboard))
 	assert(sim.upgrade_road(G.at(0,1)) == "")
 	assert(disk.write("auto",sim,Vector2(12,9),1.85) == OK)
 	var snapshot := disk.read("auto")

@@ -48,7 +48,7 @@ func _draw() -> void:
 		tooltip(tip(), pointer)
 	elif game.hover_person >= 0 and game.hover_person < sim.s.carriers.size() and game.modal == "":
 		var p: Dictionary = sim.s.carriers[game.hover_person]
-		tooltip(person_name(p.id) + "  ·  " + journey(p),pointer)
+		tooltip(person_name(p.badge) + "  ·  " + journey(p),pointer)
 	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
 		world_tip()
 
@@ -72,7 +72,7 @@ func top() -> void:
 		var number: int = totals.get(icon, 0)
 		var title: String = Book.GOODS.get(icon, "")
 		if icon == "person":
-			number = sim.people()
+			number = sim.s.carriers.size()
 			title = "%d carriers  ·  %d of %d homes fed" % [number, sim.fed(), sim.count("house")]
 		elif icon == "shell":
 			number = sim.s.shells
@@ -292,9 +292,9 @@ func inspector(cell: int) -> void:
 	elif b.kind == "yard":
 		details = "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3  ·  %s" % [b.stage+1,Book.STAGES[b.stage].name]
 	elif b.kind == "hall":
-		details = "%d carriers  ·  %d suppers served" % [sim.people(),sim.s.eaten]
+		details = "%d carriers  ·  %d suppers served" % [sim.s.carriers.size(),sim.s.eaten]
 	elif b.kind == "house":
-		details = "Three carriers live here."
+		details = "Supports three more deliveries at once."
 	elif Book.RECIPES.has(b.kind):
 		var r: Dictionary = Book.RECIPES[b.kind]
 		details = "%d %s every %d s   ·   %d made" % [r.units,Book.GOODS[r.out].to_lower(), r.seconds, b.output]
@@ -338,7 +338,7 @@ func road_panel(cell: int) -> void:
 	var y := 226.0 if game.sim.rival else 100.0
 	var stone: bool = sim.s.paving.has(cell)
 	var crossing := 0
-	for person in sim.s.carriers:
+	for person in sim.s.freight.values():
 		if person.path.find(cell,person.cursor) >= 0:
 			crossing += 1
 	window(Rect2(x,y,338,304),"Stone road" if stone else "Dirt road")
@@ -367,33 +367,36 @@ func site_name(cell: int) -> String:
 	return Book.NAMES[sim.s.sites[cell].kind]
 
 func journey(p: Dictionary) -> String:
-	if p.path.is_empty():
-		return "Resting at " + site_name(p.cell).to_lower()
-	if p.good == "":
-		return "Walking to " + site_name(p.to).to_lower()
-	var goods: String = Book.GOODS[p.good].to_lower()
-	if not p.aboard:
-		return "Collecting " + goods
-	return "Taking " + goods + " to " + site_name(p.to).to_lower()
+	if p.job < 0:
+		return "On duty between stops"
+	var goods: String = Book.GOODS[sim.s.freight[p.job].good].to_lower()
+	var role := "Carrying" if p.loaded else "Collecting"
+	if p.extra >= 0:
+		goods += " + " + Book.GOODS[sim.s.freight[p.extra].good].to_lower()
+	return role + " " + goods
 
 func carrier_panel(p: Dictionary) -> void:
 	var box := Rect2(size.x-356,226 if game.sim.rival else 100,338,326)
 	var x := box.position.x
 	var y := box.position.y
-	window(box,person_name(p.id))
-	var sprite: int = p.id % 6 * 24
+	window(box,person_name(p.badge))
+	var sprite: int = p.badge % 6 * 24
 	var source := Rect2(Vector2(0,floori(sprite/12.0)*32),Vector2(32,32))
 	draw_texture_rect_region(Pen.PEOPLE,Rect2(x+16,y+70,76,76),source)
-	if p.good != "":
-		Pen.icon(self,p.good,Vector2(x+80,y+128),34)
+	if p.job >= 0:
+		Pen.icon(self,sim.s.freight[p.job].good,Vector2(x+80,y+128),34)
 	lines(journey(p),x+105,y+105,198,17,IVORY)
 	draw_line(Vector2(x+22,y+158),Vector2(x+316,y+158),LINE)
-	var from := "On foot" if p.from < 0 else site_name(p.from)
-	var toward := "Waiting for work" if p.to < 0 else site_name(p.to)
-	write("Pickup",x+23,y+186,15,FAINT)
+	var task: Dictionary = sim.s.freight.get(p.job,{})
+	var from := "Mule team" if p.mule else "On foot"
+	var toward := "%d runs" % p.runs
+	if not task.is_empty():
+		from = site_name(task.from)
+		toward = site_name(task.to)
+	write("Origin" if p.job >= 0 else "Section",x+23,y+186,15,FAINT)
 	write(from,x+114,y+186,16,GOLD,heavy)
-	write("Destination",x+23,y+215,15,FAINT)
+	write("Final stop" if p.job >= 0 else "Completed",x+23,y+215,15,FAINT)
 	write(toward,x+114,y+215,16,GOLD,heavy)
-	var ratio := 0.0 if p.path.is_empty() else (float(p.cursor)+float(p.part))/maxi(1,p.path.size()-1)
+	var ratio: float = p.position / (p.line.size()-1)
 	progress_bar(Rect2(x+22,y+233,294,6),ratio,MINT)
 	button(Rect2(x+22,y+259,294,44),"Stop following" if game.follow else "Follow carrier","follow",game.follow)

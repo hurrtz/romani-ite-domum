@@ -1,5 +1,9 @@
 extends RefCounted
 
+const Sections = preload("sections.gd")
+const Relay = preload("relay.gd")
+var sections: RefCounted
+
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const PAVING_COST := 2
@@ -18,7 +22,8 @@ var notices := []
 func start(world_seed := 144) -> void:
 	s = {
 		"seed": world_seed, "land": G.generate(world_seed), "roads": {}, "sites": {},
-		"carriers": [], "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
+		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
+		"fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
 		"ribbon": false
 	}
@@ -51,6 +56,14 @@ func put(cell: int, kind: String, ready: bool) -> void:
 func reindex() -> void:
 	if not s.has("paving"):
 		s.paving = {}
+	sections = Sections.new(s.roads,s.sites,s.markers)
+	for key in s.fortified.keys():
+		if not sections.owner.has(key):
+			s.fortified.erase(key)
+	for key in s.wear.keys():
+		if not sections.owner.has(key):
+			s.wear.erase(key)
+	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads)
 	territory = {}
 	open_land = {}
@@ -202,11 +215,23 @@ func upgrade_road(cell: int) -> String:
 	revision += 1
 	return ""
 
+func toggle_flag(cell: int) -> String:
+	if not s.roads.has(cell):
+		return "Choose a stretch of road"
+	if s.markers.has(cell):
+		s.markers.erase(cell)
+	elif sections.flags.has(cell):
+		return "This stop keeps the road connected"
+	else:
+		s.markers[cell] = true
+	reindex()
+	return ""
+
 func remove_road(cell: int) -> String:
 	if not s.roads.has(cell):
 		return "Choose a road"
-	for person in s.carriers:
-		if cell in person.path.slice(person.cursor):
+	for q in s.freight.values():
+		if cell in q.path.slice(q.cursor):
 			return "A carrier is using this route"
 	s.roads.erase(cell)
 	var old_linked := linked
@@ -218,11 +243,7 @@ func remove_road(cell: int) -> String:
 				s.roads[cell] = true
 				return "Lay another route to this building first"
 			linked = G.connected(s.roads)
-	for person in s.carriers:
-		if not connected(person.cell):
-			s.roads[cell] = true
-			linked = old_linked
-			return "A carrier still needs this road"
+	s.markers.erase(cell)
 	s.traffic.erase(cell)
 	s.paving.erase(cell)
 	reindex()

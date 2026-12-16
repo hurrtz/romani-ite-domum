@@ -19,7 +19,7 @@ func test_return() -> void:
 	var dispatched := false
 	for i in 200:
 		sim.advance()
-		if sim.s.carriers.any(func(p): return p.to == target and p.aboard):
+		if sim.s.freight.values().any(func(p): return p.to == target and p.aboard):
 			dispatched = true
 			break
 	assert(dispatched)
@@ -91,12 +91,12 @@ func test_replanning() -> void:
 						changes += 1
 			for i in 32:
 				town.advance()
-			assert(disk.valid({"version":1,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
+			assert(disk.valid({"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
 			for cell in town.s.sites:
 				assert(town.connected(cell))
 				for good in town.s.sites[cell].stock:
 					assert(town.available(cell,good) >= 0)
-			for person in town.s.carriers:
+			for person in town.s.freight.values():
 				for j in range(1,person.path.size()):
 					assert(not (town.s.sites.has(person.path[j]) and town.s.sites.has(person.path[j-1])))
 	assert(changes > 120)

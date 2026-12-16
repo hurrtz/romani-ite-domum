@@ -6,7 +6,7 @@ const G = preload("grid.gd")
 func _init() -> void:
 	var v := Economy.new()
 	v.start()
-	assert(v.s.carriers.size() == 10)
+	assert(v.manifest_limit() == 10 and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7)
 	assert(v.build(G.at(-2, 2), "saw") == "")
 	assert(v.build(G.at(-1, -1), "mill", false) == "")
@@ -33,7 +33,7 @@ func _init() -> void:
 				for good in v.s.sites[cell].stock:
 					assert(v.available(cell, good) >= 0)
 	assert(v.s.made.bread >= 4 and v.s.eaten > 0)
-	assert(v.s.carriers.size() == 13)
+	assert(v.manifest_limit() == 13 and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7 + v.s.made.log - 2 - v.s.made.board / 2)
 	assert(v.total_stock().stone == 11 + v.s.made.stone - 7)
 	assert(v.s.history.size() == 21)

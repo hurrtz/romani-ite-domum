@@ -8,7 +8,7 @@
 
 Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
 
-**Decision · 2026-12-16.** Once there is paving, Dijkstra selects routes by travel time. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Source and carrier selection use the same sum. Live queues affect movement speed only, so an intermittent jam cannot trigger continual rerouting. Cache the path and its base travel time together, so choosing the nearest idle carrier only needs a lookup. An upgrade invalidates both. Carriers already in motion keep their routes and immediately gain the speed benefit.
+**Decision · 2026-12-16.** Once there is paving, Dijkstra selects routes by travel time. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Choose the nearest eligible source by the same sum. Queues affect handoff time. Cache the path and its base travel time together. An upgrade invalidates both. Carriers already in motion keep their routes and immediately gain the speed benefit.
 
 ## Topology
 
@@ -20,18 +20,18 @@ Use breadth-first search in a fixed cardinal order for construction, connectivit
 
 ```mermaid
 stateDiagram-v2
-    Idle --> Reserved: Assign one unit
-    Reserved --> Carrying: Pickup removes from source
-    Carrying --> Idle: Arrival credits destination
-    Idle --> Visiting: Spare resident
-    Visiting --> Idle: Arrive
+    Supplier --> Reserved: One unit ordered
+    Reserved --> Carrying: Source pickup
+    Carrying --> Waiting: Next flag
+    Waiting --> Carrying: Next carrier picks up
+    Carrying --> Delivered: Destination credited
 ```
 
-Incoming demand counts both reserved and loaded trips. Available stock excludes uncollected reservations. The route combines the approach to a source and the actual delivery. The pickup index separates them. A carrier starts loaded if already at the source. Occupants sharing a road edge slow one another. Keep the latest stride on the trip for visual interpolation.
+Incoming demand counts both reserved and loaded consignments. Available stock excludes uncollected reservations. The route and last completed cell stay on a consignment. [Relay](relay.gd) owns the carrier's position, direction, time spent unloading, primary assignment and optional second assignment. One carrier serves both directions. Oldest eligible freight gets the next turn. Speed follows both paved ends, meals and mule service.
 
 **Decision · 2026-12-16.** Derive the supply report on demand using the same supplier predicate, stock, reservations and recipes as dispatch. Avoid saving a second inventory that can diverge from carrier assignments. The [stock test](stock_test.gd) reconciles every category against physical totals through construction, collection and salvage.
 
-**Decision · 2026-12-16.** Keep one persistent resident per carrier. Travel to pickup consumes time, which makes the effect of distance and extra housing visible. Cached site-to-site paths are immutable. Trips own their position along a path.
+**Decision · 2026-12-16.** Use one resident per section and let housing set the total number of consignments. This keeps all paths usable while cottages enable more concurrent work. Rebuild only on topology edits. Match unchanged sections by endpoints, transfer a moving load to the new section holding its next edge and put additional loads down at their last reached cell. The [relay tests](relay_test.gd) check splitting, merging and resuming a paired load.
 
 ## Progress and removal
 

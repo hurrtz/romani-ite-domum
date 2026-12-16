@@ -22,7 +22,7 @@ func _init() -> void:
 	var town := Town.new()
 	town.begin(144,"village")
 	var first := G.at(0,1)
-	var before: Array = town.s.carriers[0].path.duplicate()
+	var before: Array = town.s.freight[0].path.duplicate()
 	var workshop := G.at(-3,0)
 	var time: int = town.journey(G.HOME,workshop).time
 	assert(town.upgrade_road(G.HOME) != "")
@@ -30,7 +30,7 @@ func _init() -> void:
 	assert(town.s.shells == 6 and town.s.paving.has(first))
 	assert(town.journey(G.HOME,workshop).time == time-4)
 	assert(town.upgrade_road(first) != "")
-	assert(town.s.shells == 6 and town.s.carriers[0].path == before)
+	assert(town.s.shells == 6 and town.s.freight[0].path == before)
 	var last := G.at(1,3)
 	assert(town.upgrade_road(last) == "")
 	assert(town.remove_road(last) == "")

@@ -12,10 +12,10 @@ func begin(world_seed: int, mode: String) -> void:
 		s.sites.clear()
 		s.roads.clear()
 		s.carriers.clear()
+		s.freight.clear()
 		put(G.HOME,"hall",true)
 		s.sites[G.HOME].stock = {"log":3,"bread":2}
 		s.shells = 0
-		resize_crew()
 		reindex()
 	elif mode == "race":
 		rival = Guild.new()
