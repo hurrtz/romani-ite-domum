@@ -2,6 +2,7 @@ extends SceneTree
 
 const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
+const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 
 func _init() -> void:
@@ -23,6 +24,21 @@ func _init() -> void:
 		assert(back[2].distance_to(path[0]) < 8)
 		b.paused = true
 		assert(not sim.producing(cell))
+	var lodge := sim.of_kind("lodge")
+	sim.advance()
+	var b: Dictionary = sim.s.sites[lodge]
+	var origin := G.pos(lodge)+sim.Woodland.GATE
+	var tree := G.pos(b.harvest.tree)
+	var leave := Forestry.job(sim,lodge,tree,0)
+	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(origin)<12)
+	b.progress = 5.0
+	var trim := Forestry.job(sim,lodge,tree,0)
+	assert(trim.phase == sim.Woodland.Phase.TRIM and trim.pose == 3)
+	b.progress = 7.1
+	var drag := Forestry.job(sim,lodge,tree,0)
+	assert(drag.phase == sim.Woodland.Phase.HAUL and drag.log_start.distance_to(drag.log_end) > 30)
+	b.progress = sim.work_seconds(b)-0.25
+	assert(Forestry.job(sim,lodge,tree,0).pos == origin)
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)

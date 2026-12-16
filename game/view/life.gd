@@ -2,6 +2,7 @@ extends Node2D
 
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
+const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Anchors = preload("../art/sockets.gd")
 var model
@@ -10,6 +11,7 @@ var elapsed := 0.0
 var fraction := 0.0
 var scenery := []
 var tours := {}
+var trees := {}
 var channels := {}
 var static_revision := -1
 var season := -1
@@ -32,6 +34,7 @@ func prop(point: Vector2, id: int, size: float) -> void:
 func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
+	trees.clear()
 	channels.clear()
 	for site in model.s.sites:
 		if model.s.sites[site].kind in ["wharf","yard"]:
@@ -50,7 +53,9 @@ func create_groves() -> void:
 					type = 2 if cell % 2 == 0 else 5
 				if cell % 4 == 0:
 					prop(p + Vector2(23, -10), 3, 0.74)
-				prop(p + Vector2(rng.randi_range(-12, 12), rng.randi_range(-6, 6)), type, scale_factor)
+				var anchor := p + Vector2(rng.randi_range(-12, 12), rng.randi_range(-6, 6))
+				trees[cell] = anchor
+				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0:
 					prop(p + Vector2(-23, 10), 8, 0.75)
 			"rock":
@@ -103,6 +108,14 @@ func _draw() -> void:
 	if not model:
 		return
 	var objects := []
+	var jobs := {}
+	for cell in model.s.sites:
+		var b: Dictionary = model.s.sites[cell]
+		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
+			var tree: int = b.harvest.tree
+			var action := Forestry.job(model,cell,trees[tree],fraction)
+			jobs[tree] = action
+			objects.append([action.pos.y + 3.0,"cut",action.pos,action])
 	for obj in scenery:
 		if visible_area.has_point(obj[2]):
 			objects.append(obj)
@@ -136,6 +149,8 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	for obj in objects:
 		match obj[1]:
+			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
+			"cut": Forestry.draw(self,obj[3])
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
 			"skylark": Activity.draw_skylark(self,obj,elapsed)
@@ -156,7 +171,10 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var v := (b-a).normalized()
 	var along := clampf((person.position + alpha * person.velocity) / (person.line.size()-1),0,1)
 	if town.s.sites.has(person.line.back()):
-		b -= Vector2(signf(v.x)*21,signf(v.y)*14)
+		if town.s.sites[person.line.back()].kind == "lodge":
+			b += town.Woodland.GATE
+		else:
+			b -= Vector2(signf(v.x)*21,signf(v.y)*14)
 	return a.lerp(b,along) + Vector2(-v.y,v.x) * (3.0 + person.badge % 3)
 
 func find_person(at: Vector2) -> int:
@@ -201,6 +219,12 @@ func draw_house(cell: int, p: Vector2) -> void:
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO)
 		draw_set_transform(Vector2.ZERO)
+	if kind == "lodge":
+		var gate: Vector2 = p + model.Woodland.GATE
+		Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),int(elapsed*7)%8,gate+Vector2(12,-7),0.66)
+		for n in mini(4,model.amount(cell,"log")):
+			var end := gate + Vector2(-9,-2-n*3)
+			Forestry.trunk(self,end,end+Vector2(19,-9),0.58)
 	if kind == "fold":
 		Pen.sprite(self, Pen.NATURE, 14, p + Vector2(10 + 3 * sin(elapsed * 0.4), 12), 0.95)
 	if kind == "light":

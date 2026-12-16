@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
-const WORKERS := {"lodge":6,"quarry":10,"farm":7,"pier":1,"fold":4}
+const WORKERS := {"quarry":10,"farm":7,"pier":1,"fold":4}
 
 static func seaward(town, cell: int) -> Vector2:
 	var direction := Vector2(1,0)
@@ -79,7 +79,7 @@ static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 	on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("2d242567"),3)
 	var pose := Pen.Pose.WALK
 	if busy:
-		pose = Pen.Pose.STRIKE if kind in ["lodge","quarry"] else Pen.Pose.STIR
+		pose = Pen.Pose.STRIKE if kind == "quarry" else Pen.Pose.STIR
 	elif phase > 0.6875:
 		pose = Pen.Pose.LADEN
 	Pen.person(on,on.model.s.get("culture",0),WORKERS[kind],angle,pose,frame,p)

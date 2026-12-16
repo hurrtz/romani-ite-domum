@@ -90,6 +90,7 @@ func _ready() -> void:
 	add_child(world)
 	plans.game = self
 	world.add_child(plans)
+	world.move_child(plans,world.life.get_index())
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud.game = self
@@ -243,6 +244,7 @@ func _process(delta: float) -> void:
 	if message_left <= 0 and not sim.notices.is_empty():
 		tell(sim.notices.pop_front())
 		sound.cue("bell")
+	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	var pointer := pointer_position()
 	hover = -1

@@ -1,6 +1,6 @@
 import { Sheet, reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
-const s = new Sheet(128,160,4,4,[64,128])
+let s = new Sheet(128,160,4,4,[64,128])
 const bark = palette('322930 573335 814a35 aa6a3b d79545')
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
 const oak = palette('213834 2d4d34 416229 56802d 81932b 9eb42d c5c93c efe455')
@@ -181,3 +181,61 @@ for(let i=0;i<3;i++){
 s.frame(15)
 for(let j=0;j<9;j++) grass(rnd(-38,38),rnd(-9,9),rnd(4,10))
 s.save('nature')
+
+// The falling trunk and each cluster of branches have different mass and
+// height. Project them separately as the crown settles on the grass.
+s = new Sheet(208,192,16,6,[60,133])
+for(let type=0;type<6;type++){
+  const greens=[ash,oak,copper,fir,spruce,birch][type]
+  const cone=type===3||type===4, height=[96,87,84,108,118,81][type]
+  for(let f=0;f<16;f++){
+    s.frame(type*16+f)
+    reseed(44213+type*94)
+    const drop=Math.min(1,(f+1)/10)
+    const trim=Math.max(0,f-9)
+    const turn=drop**1.85*Math.PI/2, z=Math.sin(turn), up=Math.cos(turn)
+    const main=cone?4:6
+    function pos(h,dx=0,dy=0){
+      return [2+z*h*.82+dx, -6+(.12*z-up)*h+dy]
+    }
+    const length=trim>0?Math.max(46,height-11*trim):height
+    const base=pos(0)
+    s.ellipse(6+z*28,0,14+Math.round(z*21),6,0x24352a,70)
+    for(let i=length;i>=0;i--){
+      const radius=Math.max(2,Math.round(main*(1-i/(height*1.6))))
+      const [x,y]=pos(i)
+      s.ellipse(x,y,radius,radius,bark[0])
+      s.ellipse(x-1,y-1,radius-1,radius-1,bark[2])
+      s.ellipse(x-1,y-2,Math.max(0,radius-2),Math.max(0,radius-3),i%7?bark[3]:bark[2])
+    }
+    const branches=cone?8:6
+    for(let i=0;i<branches;i++){
+      const n=i/(branches-1),h=(cone?.22:.39)*height+n*height*(cone?.69:.47)
+      if(trim>=5 || h>length+2 || i<trim)continue
+      const r=cone?(1-n)*18+4:20-n*4
+      const [bx,by]=pos(h-5)
+      const reach=z>0?Math.max(0,drop-.55):0
+      for(const sign of [-1,1]){
+        const spread=(cone?.65:1.04)*r
+        const dx=spread*sign*(1-.5*z)
+        const dy=spread*sign*z*(.72-.27*reach)
+        const [tx,ty]=pos(h,dx,dy)
+        s.line(bx,by,tx,ty,bark[0]);s.line(bx,by-1,tx,ty-1,bark[2])
+        leaves(tx+rnd(-2,2),ty,Math.round(r*.92),greens,sign===1?2:4)
+      }
+      const [x,y]=pos(h+5)
+      leaves(x,y,Math.round(r*1.15),greens,4)
+    }
+    if(trim>0){
+      for(let j=0;j<trim*6;j++){
+        const [x,y]=pos(rnd(12,65),rnd(-6,6),rnd(-12,10))
+        s.line(x,y,x+rnd(1,4),y+1,pick(greens.slice(1,5)))
+      }
+    }
+    s.ellipse(...base,main,main,bark[0])
+    s.ellipse(...base,main-1,main-1,0xefaa58)
+    s.ellipse(...base,main-2,main-2,bark[2])
+    s.ellipse(...base,main-3,main-3,0xffcb74)
+  }
+}
+s.save('timber')
