@@ -5,3 +5,4 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Area | Behavior | Implementation |
 | --- | --- | --- |
 | Game | [Product, goals and terms](SPEC.md) | [System architecture and decisions](DESIGN.md) |
+| World and economy | [Island rules](game/core/SPEC.md) | [Simulation](game/core/DESIGN.md) |

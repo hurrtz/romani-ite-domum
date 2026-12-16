@@ -1,0 +1,129 @@
+extends RefCounted
+
+# Cells use integer keys. The origin of the public offsets is the Hall.
+const SIDE := 37
+const COUNT := SIDE * SIDE
+const CENTER := 18
+const HOME := CENTER * SIDE + CENTER
+const STEPS := [1, SIDE, -1, -SIDE]
+const HALF := Vector2(64, 32)
+
+static func at(x: int, y: int) -> int:
+	if abs(x) > CENTER or abs(y) > CENTER:
+		return -1
+	return HOME + x + y * SIDE
+
+static func offset(cell: int) -> Vector2:
+	return Vector2(cell % SIDE - CENTER, floori(float(cell) / SIDE) - CENTER)
+
+static func project(p: Vector2) -> Vector2:
+	return Vector2(p.x - p.y, p.x + p.y) * HALF
+
+static func pos(cell: int) -> Vector2:
+	return project(offset(cell))
+
+static func unproject(screen: Vector2) -> Vector2:
+	var p := screen / HALF
+	return Vector2(p.y + p.x, p.y - p.x) * 0.5
+
+static func pick(screen: Vector2) -> int:
+	var p := unproject(screen)
+	return at(roundi(p.x), roundi(p.y))
+
+static func near(cell: int, radius: float) -> Array:
+	var result := []
+	var p := offset(cell)
+	var limit := ceili(radius)
+	for x in range(-limit, limit + 1):
+		for y in range(-limit, limit + 1):
+			if x * x + y * y <= radius * radius:
+				var target := at(int(p.x) + x, int(p.y) + y)
+				if target != -1:
+					result.append(target)
+	return result
+
+# A continuous shoreline shared by the land mask and terrain renderer.
+static func elevation(p: Vector2, world_seed: int) -> float:
+	var a := (world_seed % 1009) * 0.063
+	var v := p + Vector2(1.7, 1.8)
+	var angle := v.angle()
+	var r := 13.9 + 1.15 * sin(5 * angle + a) + 0.73 * cos(8 * angle - a)
+	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a)
+	# A sheltered inlet always reaches the landing east of the Hall.
+	var inlet := (p - Vector2(10.3, 0.55)).length() - 5.38
+	var reef := 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, absf(p.y))
+	return minf(r - v.length(), inlet + reef)
+
+static func generate(world_seed: int) -> Dictionary:
+	var land := {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed
+	for i in COUNT:
+		var p := offset(i)
+		var altitude := elevation(p, world_seed)
+		if altitude < 0.36:
+			continue
+		var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
+		var chance := rng.randf()
+		var feature := ""
+		if altitude >= 1.0 and p.length() > 4.15:
+			if chance < 0.065:
+				feature = "rock"
+			elif chance < grove + 0.09:
+				feature = "tree"
+		land[i] = feature
+	# Frame the village and guarantee nearby timber and granite on every seed.
+	for off in [Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-3, -1), Vector2i(-4, -1),
+			Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
+			Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]:
+		land[at(off.x, off.y)] = "tree"
+	for off in [Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4)]:
+		land[at(off.x, off.y)] = "rock"
+	for off in [Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
+		land[at(off.x, off.y)] = ""
+	return land
+
+static func coast(land: Dictionary, cell: int) -> bool:
+	for step in STEPS:
+		if not land.has(cell + step):
+			return true
+	return false
+
+# Find a path through empty cells or follow an existing road graph.
+# A negative end means the nearest cell already connected to the Hall.
+static func path(start: int, end: int, walkable: Dictionary, goals := {}) -> Array:
+	if start < 0 or (end < 0 and goals.is_empty()):
+		return []
+	var parent := {start: -1}
+	var queue := [start]
+	var cursor := 0
+	while cursor < queue.size():
+		var here: int = queue[cursor]
+		cursor += 1
+		if here == end or goals.has(here):
+			var result := []
+			while here != -1:
+				result.append(here)
+				here = parent[here]
+			result.reverse()
+			return result
+		for step in STEPS:
+			var n: int = here + step
+			if not parent.has(n) and (n == end or walkable.has(n) or goals.has(n)):
+				parent[n] = here
+				queue.append(n)
+	return []
+
+static func connected(roads: Dictionary) -> Dictionary:
+	var seen := {HOME: true}
+	var queue := [HOME]
+	var cursor := 0
+	while cursor < queue.size():
+		var here: int = queue[cursor]
+		cursor += 1
+		for step in STEPS:
+			var n: int = here + step
+			if roads.has(n) and not seen.has(n):
+				queue.append(n)
+				seen[n] = true
+	return seen
