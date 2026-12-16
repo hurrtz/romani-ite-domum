@@ -1,0 +1,13 @@
+# Art direction — Spec
+
+Draw each asset from original shapes on an integer pixel lattice. Use a dark warm contour, sunlit upper left facets, cooler shadows, lively silhouettes and small activity cues. Turquoise roofs and vermilion tiles anchor the village. Keep working figures visible against ochre roads. Assets are transparent and independent of terrain.
+
+## Pipeline
+
+Run the Node drawing scripts from the repository root. `pixels.mjs` owns the lossless RGBA encoder, deterministic brush randomness and drawing primitives. Commit source, generated textures in `game/art/` and Godot import metadata together. Check the sheet and a game frame with nearest filtering after changing scale or anchors.
+
+| Script | Texture | Cell and origin |
+| --- | --- | --- |
+| `node artwork/buildings.mjs` | `houses.png` | 4 × 4 frames at 128 × 160. Buildings 0–13 and site 14 pivot at (64,128). Windmill sails 15 rotate around (64,80). |
+
+**Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state.
