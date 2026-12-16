@@ -92,6 +92,13 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void
 		if laden:
 			Pen.cargo(on,"chest" if home else "treaty",p,v,f)
 
+	if index==0 and m.stage=="back" and Party.success(m):
+		var id: int = s.landmarks[m.cell].id
+		var point := p+Vector2(0,-62+sin(on.elapsed*4)*1.5)
+		on.draw_circle(point,16,Color("2825448e"))
+		on.draw_arc(point,15,0,TAU,32,SUN,1.0,true)
+		Pen.relic(on,id,point,26)
+
 static func meeting(on, p: Vector2, m: Dictionary) -> void:
 	var s: Dictionary = on.model.s
 	var e: Dictionary = s.landmarks[m.cell]
@@ -112,6 +119,13 @@ static func meeting(on, p: Vector2, m: Dictionary) -> void:
 			sparkle(on,p,t)
 	else:
 		battle(on,p,m,e,t)
+		return
+	var reveal := smoothstep(2.4,3.8,t) if m.choice=="search" else smoothstep(3.2,4.7,t)
+	if reveal>0.0:
+		var y := 51 if m.choice=="search" else 85
+		var point := p+Vector2(0,-8-y*reveal)
+		sparkle(on,point+Vector2(0,26),t)
+		Pen.relic(on,e.id,point,12+22*reveal,Color(Color.WHITE,reveal))
 
 static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void:
 	var round_time: float = fmod(m.elapsed+on.fraction,Party.ROUND_TICKS)/Party.ROUND_TICKS

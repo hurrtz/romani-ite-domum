@@ -145,7 +145,7 @@ func council_panel() -> void:
 		write(title,pos.x+80,pos.y+32,18,GOLD if focus else IVORY,display)
 		write(desc,pos.x+80,pos.y+56,15,FAINT)
 		if place.resolved >= 0:
-			Pen.icon(self,"treaty" if not cache else "chest",pos+Vector2(294,39),28)
+			Pen.relic(self,place.id,pos+Vector2(293,39),42)
 		i += 1
 	var panel := Rect2(x+372,y+122,654,498)
 	plate(panel,LINE)
@@ -198,9 +198,9 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
 	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")
 	plate(Rect2(x+20,y+127,614,104),DEEP)
-	Pen.icon(self,"treaty" if village else "chest",p+Vector2(48,157),32)
-	write(Atlas.RELICS[e.id],x+74,y+164,17,GOLD,heavy)
-	write(Atlas.description(e.id),x+36,y+206,15,IVORY)
+	Pen.relic(self,e.id,p+Vector2(73,178),72)
+	write(Atlas.RELICS[e.id],x+125,y+164,19,GOLD,heavy)
+	write(Atlas.description(e.id),x+125,y+206,15,IVORY)
 	var gift: Dictionary = Atlas.REWARDS[e.id]
 	var index := 0
 	for good in gift:
