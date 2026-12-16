@@ -48,9 +48,5 @@ func run() -> void:
 	Growth.expand(game.sim)
 	var town = game.shown()
 	await measure("Expanded island, %d plots, %d carriers at 4x" % [town.s.sites.size(),town.s.carriers.size()])
-	game.sound.shutdown()
-	await create_timer(0.15).timeout
-	game.queue_free()
-	await process_frame
 	print("PASS frame sampling")
-	quit()
+	await game.shutdown()

@@ -46,8 +46,4 @@ func start() -> void:
 	game.set_speed(0)
 
 func finish() -> void:
-	game.sound.shutdown()
-	await create_timer(0.15).timeout
-	game.queue_free()
-	await process_frame
-	quit()
+	await game.shutdown()

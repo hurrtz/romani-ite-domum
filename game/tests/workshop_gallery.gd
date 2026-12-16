@@ -69,8 +69,4 @@ func record() -> void:
 	await frame("town",Vector2(0,0),1.22)
 	assert(counts.get("saw",0)==5 and counts.get("brew",0)==5 and counts.get("tanner",0)==5)
 	print("PASS ",duration," active workshop frames")
-	game.sound.shutdown()
-	await create_timer(0.13).timeout
-	game.queue_free()
-	await process_frame
-	quit()
+	await game.shutdown()

@@ -152,7 +152,4 @@ func run() -> void:
 		await process_frame
 	assert(sim.s.ribbon and sim.s.has("launch_tick"))
 	print("PASS isolated gameplay tour from settlement to Skylark")
-	game.sound.shutdown()
-	await create_timer(0.15).timeout
-	game.queue_free()
-	quit()
+	await game.shutdown()
