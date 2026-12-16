@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
@@ -142,7 +143,11 @@ static func meeting(on, p: Vector2, m: Dictionary) -> void:
 		if t>3:
 			sparkle(on,p,t)
 	else:
-		battle(on,p,m,e,t)
+		if m.choice=="games":
+			Games.draw(on,p,m,e,t)
+		else:
+			battle(on,p,m,e,t)
+		scoreboard(on,p,m)
 		return
 	var reveal := smoothstep(2.4,3.8,t) if m.choice=="search" else smoothstep(3.2,4.7,t)
 	if reveal>0.0:
@@ -173,6 +178,8 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 	if clash>0.88:
 		Work.cloud(on,p+Vector2(0,18),t,Color("ffe380"),true)
 		Work.cloud(on,p+Vector2(0,34),t,Color("efd39f91"))
+
+static func scoreboard(on, p: Vector2, m: Dictionary) -> void:
 	# Three lit stones on either side decide the contest.
 	for signum in [-1,1]:
 		var count: int = m.rounds.count(signum<0)

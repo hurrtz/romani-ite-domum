@@ -84,8 +84,8 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
     const index=walk?(frame+(near?0:4))%8:0
     const stride=walk?swing[index]:side,lift=walk?[0,0,0,0,0,2,3,2][index]:0
     const sit=gesture?.sit
-    const x=sit?5+side*2:side*(walk?1:2)+stride, y=(near?0:-2)-lift+round(stride*.28*back)
-    const kneeX=sit?6+side*2:side*2+round(stride*.48)+lift, kneeY=sit?hipY-1:round((hipY+y)/2)+1
+    const x=gesture?.playing?side*5:sit?5+side*2:side*(walk?1:2)+stride, y=(near?0:-2)-lift+round(stride*.28*back)
+    const kneeX=gesture?.playing?side*3+2:sit?6+side*2:side*2+round(stride*.48)+lift, kneeY=sit?hipY-1:round((hipY+y)/2)+1
     tube(side*2,hipY,kneeX,kneeY,outline,near?0x624252:0x432d3c,near?0x886273:0x56384b)
     tube(kneeX,kneeY,x,y-1,outline,near?boot:0x402834,near?leather:0x62322a)
     s.rect(x-2,y-2,6,3,outline);s.line(x-1,y-2,x+2,y-2,near?leather:boot)
@@ -301,7 +301,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
     if(!female){l(-5,-3,-7,-1,c[3]);l(-6,-2,-7,1,c[1])}
   }
   if(pose===poses.strike || salute || gesture?.raised)arm(true)
-  if(guard){
+  if(guard&&!gesture?.playing){
     if(nation===0||nation===3){
       headBox(-9,6,10,13,outline);headBox(-8,7,8,11,brass);headBox(-7,8,6,9,c[1])
       l(-7,7,-3,7,gold);l(-8,8,-8,12,gold)
