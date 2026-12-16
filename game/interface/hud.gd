@@ -483,7 +483,7 @@ func carrier_panel(p: Dictionary) -> void:
 	var x := box.position.x
 	var y := box.position.y
 	window(box,person_name(p.badge))
-	Pen.person(self,sim.s.get("culture",0),p.badge%6,0,Pen.Pose.IDLE,int(sim.s.tick/3.0)%8,Vector2(x+55,y+144),2.1)
+	Pen.person(self,sim.s.get("culture",0),Pen.PORTERS[p.badge%Pen.PORTERS.size()],0,Pen.Pose.IDLE,int(sim.s.tick/3.0)%8,Vector2(x+55,y+144),2.1)
 	if p.job >= 0:
 		Pen.icon(self,sim.s.freight[p.job].good,Vector2(x+80,y+128),34)
 	lines(journey(p),x+105,y+105,198,17,IVORY)

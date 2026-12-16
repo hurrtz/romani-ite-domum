@@ -325,7 +325,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 			var w: int = pair[0]
 			for i in w:
 				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
-	Pen.person(self,model.s.get("culture",0),person.badge%6,angle,pose,frame,p)
+	Pen.person(self,model.s.get("culture",0),Pen.PORTERS[person.badge%Pen.PORTERS.size()],angle,pose,frame,p)
 	if carrying:
 		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame)
 

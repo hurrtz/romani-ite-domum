@@ -8,6 +8,8 @@ const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
 	preload("../art/fjord.png"),preload("../art/jade.png")]
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
+const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
+const WATCH := [18,11,20,19]
 const NATURE = preload("../art/nature.png")
 const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
 	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
@@ -45,7 +47,8 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
-	var source := Rect2((direction*8+frame%8)*48,(role*7+pose)*48,48,48)
+	var bank := 32 if role>=12 else 0
+	var source := Rect2((bank+direction*8+frame%8)*48,((role%12)*7+pose)*48,48,48)
 	var area := Rect2((point - Vector2(24,43)*scale).round(),Vector2(48,48)*scale)
 	on.draw_texture_rect_region(PEOPLE[culture],area,source)
 

@@ -35,10 +35,10 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false) -
 	var frame := int(on.elapsed * (14.0 if moving else 4.0) + g.id) % 8
 	var side := (1 if v.x<0 else 0) + (2 if v.y<0 else 0)
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-	Pen.person(on,on.model.s.culture,11,side,pose,frame,p)
+	Pen.person(on,on.model.s.culture,Pen.WATCH[g.id%Pen.WATCH.size()],side,pose,frame,p)
 	var rank := Guard.rank(g)
 	for i in rank:
-		var bead := p+Vector2(2*i+1-rank,-35)
+		var bead := p+Vector2(3*i+1-1.5*rank,-40)
 		on.draw_rect(Rect2(bead.round(),Vector2(2,3)),Color("6c351d"))
 		on.draw_rect(Rect2(bead.round(),Vector2(1,2)),Color("fff0a0"))
 

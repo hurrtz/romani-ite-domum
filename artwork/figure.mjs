@@ -38,6 +38,15 @@ export const lineages=[
   {file:'fjord',colors:[1,11,4,6,5,2,9,1,8,6,10,1],trim:6,skin:[0,4,1,0,0,4,0,4,0,1,4,0],hair:[1,3,2,1,3,5,1,3,0,1,0,3]},
   {file:'jade',colors:[11,1,6,3,5,4,8,2,10,6,5,11],trim:1,skin:[4,0,4,1,0,4,4,1,4,4,1,4],hair:[4,2,4,4,2,5,4,2,4,2,2,4]}
 ]
+// Second bank. Use another cut of cloth, hair and silhouette, while
+// preserving each community's palette and the same articulated pose rig.
+const uniforms=[
+  [7,10,5,4,0,2,11,0,11,6,9,2],
+  [1,8,7,5,11,6,5,5,10,6,9,2],
+  [2,3,7,10,5,8,1,1,10,6,9,2],
+  [0,5,7,4,11,3,11,1,11,6,9,2]
+]
+const second=[2,10,4,3,0,5,1,8,7,1,6,9]
 export const poses={walk:0,laden:1,idle:2,strike:3,stir:4,tow:5,greet:6}
 const swing=[5,3,1,-2,-5,-4,0,3]
 const round=Math.round
@@ -45,9 +54,11 @@ const delta=(a,b,k)=>round(a+(b-a)*k)
 export function citizen(s,nation,id,dir,pose,frame,seated=false){
   let hand
   const style=lineages[nation]
-  const c=dyes[style.colors[id]],trim=dyes[style.trim], skin=faces[style.skin[id]], hair=locks[style.hair[id]]
-  const rear=dir>=2, female=[1,3,4,7,9].includes(id), beard=(!female && (id===0||id===5||id===6||id===8))
-  const worker=id>=6 && id<11, guard=id===11
+  const actor=id<12?id:second[id-12]
+  const c=dyes[id<12?style.colors[id]:uniforms[nation][id-12]],trim=dyes[style.trim]
+  const skin=faces[style.skin[actor]],hair=locks[id===16?5:style.hair[actor]]
+  const rear=dir>=2, female=[1,3,4,7,9,12,14,16,18,20,21,23].includes(id), beard=[0,5,6,8,15,19,22].includes(id)
+  const worker=id>=6 && id<11 || id>=21, guard=id===11||id>=18&&id<=20
   const walk=pose===poses.walk||pose===poses.laden||pose===poses.tow
   const work=pose===poses.strike||pose===poses.stir
   const holding=pose===poses.laden, salute=pose===poses.greet, tow=pose===poses.tow
@@ -55,11 +66,12 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   const back=rear?-1:1, breath=pose===poses.idle?Math.round(.6*Math.sin(beat)):0
   const bounce=walk?[0,0,-1,0,0,0,-1,0][frame] : Math.max(0,round(push))
   const lean=round(push)+(tow?2:0)+(holding?1:0)
-  const hipY=-10+bounce, shoulder=-17+bounce+breath, top=shoulder-7
+  const tall=[13,16,18,19,22].includes(id)?1:([12,17,20].includes(id)?-1:0)
+  const hipY=-10+bounce-tall, shoulder=-17+bounce+breath-tall, top=shoulder-7
   const front=lean+1, head=lean+round(push*.5), t=top
   const dress=female || nation===1
-  const curl=nation===1||nation===0 && [0,2,3,5,10].includes(id)
-  const hood=nation===2 && [0,4,6,9,11].includes(id)
+  const curl=nation===1||nation===0 && [0,2,3,5,10,13,16,18].includes(id)
+  const hood=nation===2 && [0,4,6,9,11,13,16,18,19,20].includes(id)
   s.flip=dir%2?-1:1
   function tube(x,y,u,v,rim,tone,edge,rad=1){
     const steps=Math.max(Math.abs(x-u),Math.abs(y-v),1)
@@ -124,7 +136,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
     s.line(lean+4,shoulder,-3,waist,brass)
   }
   if(worker&&!rear){
-    const ap=id===9?dyes[6]:dyes[8]
+    const ap=[9,21,23].includes(id)?dyes[6]:id===22?dyes[9]:dyes[8]
     s.line(lean-1,shoulder,0,waist,ap[3]);s.line(lean+4,shoulder+2,4,waist,ap[3])
     s.poly([[lean-1,shoulder+3],[lean+4,shoulder+3],[5,hem-1],[-1,hem]],ap[2],ap[0])
     s.line(1,waist,2,hem-1,ap[3]);s.dot(2,hem-1,ap[4])
@@ -132,6 +144,21 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   s.line(-4,waist,4,waist,outline);s.line(-4,waist-1,4,waist-1,boot)
   if(!rear)s.rect(1,waist-1,2,2,gold)
   s.ellipse(-4,waist+1,2,2,outline);s.rect(-5,waist,3,3,leather);s.line(-5,waist,-3,waist,brass)
+  if(id>=12&&id<18){
+    // Folded sling, short scarf or a satchel. Keep sleeves free to swing.
+    const wrap=dyes[[1,8,6,5,2,11][id-12]]
+    s.line(lean+3,shoulder,-4,waist,wrap[0])
+    s.line(lean+4,shoulder,-3,waist,wrap[3])
+    if(id%2){
+      s.rect(-6,waist-3,6,6,outline);s.rect(-5,waist-2,4,4,leather)
+      s.line(-5,waist-1,-2,waist-1,brass);s.dot(-3,waist,gold)
+    }else{
+      const k=walk?round(Math.sin(beat)):0
+      s.poly([[lean-5,shoulder-2],[lean-6,shoulder+3],[-9+k,hem],[-5+k,hem-2],[lean-2,shoulder]],wrap[2],wrap[0])
+      s.line(lean-4,shoulder,-8+k,hem-1,wrap[4])
+      s.line(-8+k,hem-2,-6+k,hem-3,wrap[3])
+    }
+  }
   if(guard||hood){
     s.poly([[lean-4,shoulder],[lean-6,shoulder+3],[-7+round(Math.sin(beat)),hem-2],[-2,hem-4],[lean-1,shoulder]],c[1],c[0])
     s.line(lean-5,shoulder+2,-6,hem-3,c[3])
@@ -149,7 +176,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   const blink=pose===poses.idle && frame===6
   e(0,0,6,6,outline);e(0,0,5,5,hair[1]);e(-2,1,4,4,hair[1])
   if(female){
-    if(nation===3||nation===0){
+    if(id!==12 && id!==18 && (nation===3||nation===0||id===16)){
       e(-4,-5,3,3,outline);e(-4,-5,2,2,hair[2]);l(-5,-6,-3,-7,hair[3]);l(-7,-3,-3,-4,c[4])
     }else{
       const k=walk?round(Math.sin(beat)):0
@@ -181,18 +208,68 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
     e(x,y,curl?2:1,2,hair[1]);l(x-1,y-1,x,y-1,hair[3]);dot(x+1,y,hair[2])
   }
   if(guard){
-    if(nation===3||nation===0){
+    if(id===18||id===19){
+      const k=walk?round(Math.sin(beat)):0
+      for(const [x,y] of [[-5,-8],[-3,-9],[-1,-10],[1,-10],[3,-9]]){
+        e(x+k,y,2,2,c[0]);e(x+k,y,1,1,c[3]);dot(x+k,y-1,c[4])
+      }
+      l(-4,-7,-7+k,-6,c[1]);l(-6+k,-6,-8+k,-5,c[3])
+    }else if(nation===3||nation===0){
       e(-1,-8,3,2,outline);e(-2,-8,3,1,c[3]);l(-4,-8,-7,-5,c[2]);l(-7,-6,-7,-4,c[1]);dot(-2,-9,gold)
     }
     e(0,-4,6,4,outline);e(0,-4,5,3,0x787581);l(-3,-6,1,-7,0xdedbc3)
     l(-5,-3,5,-3,0x3a394b);l(-5,-4,4,-4,brass);l(-5,-5,-2,-5,gold)
     if(!rear){l(-1,-2,-1,2,0x615764);l(-2,-2,-2,2,brass);dot(-1,2,gold)}
-  }else if(id===7||id===2 && nation===3){
+    if(id===20||id===19){
+      l(-5,-4,5,-4,gold);l(0,-7,0,-3,brass)
+      l(0,-6,0,-5,0xffefb8)
+    }
+  }else if(id===21){
+    for(const [x,y] of [[-5,-6],[-2,-8],[2,-8],[5,-6]]){
+      e(x,y,3,3,outline);e(x,y,2,2,0xffefb7);l(x-1,y-1,x,y-2,0xfff9d6)
+    }
+    headBox(-5,-6,11,4,0xe4c99d);l(-5,-4,5,-4,0xfff4c9)
+    l(-5,-3,5,-3,trim[1]);dot(3,-3,gold)
+  }else if(id===22){
+    e(-1,-5,6,3,outline);e(-1,-5,5,2,0x596071);l(-4,-6,0,-7,0xa9a4a0)
+    headBox(-6,-4,12,2,0x38344b);l(-4,-4,4,-4,0x877b74)
+    e(2,-4,2,2,outline);e(2,-4,1,1,brass);dot(2,-5,0xffef9c)
+  }else if(id===23){
+    for(const x of [-7,6]){l(x,-2,x,6,outline);l(x+1,-2,x+1,6,0xe4cc9a)}
+    for(let i=0;i<5;i++)l(-5+i*2,-2,-5+i*2,5,0x9a8463)
+    l(-7,6,6,6,0xffe6af);l(-6,7,5,7,0xb18a66)
+    e(0,-5,10,3,outline);e(0,-5,9,2,brass);e(0,-7,5,3,brass)
+    l(-4,-8,0,-9,gold);l(-7,-5,8,-5,0xffeb9f);l(-4,-6,4,-6,leather)
+  }else if(id===12){
+    e(-4,-4,4,4,outline);e(-4,-4,3,3,c[2]);l(-6,-6,-3,-7,c[4])
+    l(-6,-5,3,-7,c[3]);l(-6,-4,4,-6,c[1]);l(-6,-3,4,-5,c[4])
+    dot(-2,-3,gold);dot(-4,8,gold)
+  }else if(id===13||id===7||id===2 && nation===3){
     e(0,-3,8,2,outline);e(0,-4,7,1,brass)
     e(-1,-5,5,2,leather);e(-1,-6,4,2,brass);l(-4,-7,0,-8,gold)
     if(nation===3){l(-6,-4,0,-9,brass);l(0,-9,6,-4,brass);l(-5,-5,0,-9,gold)}
     else {l(-5,-5,4,-5,c[2]);l(-3,-5,1,-5,c[4])}
     l(-7,-3,7,-3,gold);l(-7,-4,-2,-4,0xffeba0)
+  }else if(id===14){
+    // Flower at the temple.
+    l(-6,-2,4,-5,c[2]);l(-6,-3,4,-6,c[4])
+    for(const [x,y] of [[-5,-4],[-3,-4],[-4,-3],[-4,-5]]){
+      e(x,y,1,1,0xc5333d);dot(x,y,0xff8870)
+    }
+    dot(-4,-4,0xffee8f)
+  }else if(id===15||id===17){
+    e(0,-5,6,3,outline);e(0,-5,5,2,c[2])
+    if(id===15){
+      l(-4,-6,-7,-4,c[1]);e(-6,-4,2,2,c[2]);dot(-7,-4,c[3])
+      l(-6,-4,5,-4,trim[3]);l(-6,-3,5,-3,trim[1]);dot(4,-4,gold)
+    }else{
+      l(-3,-7,2,-7,c[4]);l(-5,-6,3,-6,c[3]);l(-5,-3,6,-3,c[0])
+      l(3,-4,8,-4,outline);l(1,-5,7,-5,trim[3]);dot(-4,-5,trim[4])
+    }
+  }else if(id===16){
+    for(const x of [-4,-2,0,2]){e(x,-5,2,2,hair[1]);l(x-1,-6,x,-6,hair[3]);dot(x+1,-5,hair[2])}
+    e(-4,-7,3,2,outline);e(-4,-7,2,1,hair[3]);l(-6,-6,-3,-7,trim[3])
+    l(-7,-4,-1,-7,brass);dot(-7,-4,gold)
   }else if(nation===1&&id!==1&&id!==6&&id!==9){
     e(0,-4,6,4,outline);e(0,-4,5,3,c[2]);e(-2,-6,4,2,c[3])
     l(-4,-7,0,-7,c[4]);l(-4,-3,4,-6,c[1]);l(-4,-2,5,-5,c[4]);l(-6,-4,0,-3,trim[3])
@@ -210,8 +287,17 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false){
   }
   if(pose===poses.strike || salute)arm(true)
   if(guard){
-    e(-4,12,5,6,outline);e(-4,12,4,5,brass);e(-4,12,3,4,c[1])
-    l(-4,9,-4,15,c[3]);l(-6,12,-2,12,c[3]);e(-4,12,1,1,gold);dot(-4,11,0xffeba9)
+    if(nation===0||nation===3){
+      headBox(-9,6,10,13,outline);headBox(-8,7,8,11,brass);headBox(-7,8,6,9,c[1])
+      l(-7,7,-3,7,gold);l(-8,8,-8,12,gold)
+    }else{
+      e(-4,12,6,6,outline);e(-4,12,5,5,brass);e(-4,12,4,4,c[1]);l(-8,10,-6,8,gold)
+    }
+    if(nation===0){l(-4,9,-4,15,c[3]);l(-6,12,-2,12,c[3])}
+    if(nation===1){l(-7,12,-4,9,trim[4]);l(-4,9,-1,12,trim[3]);l(-6,13,-4,15,trim[4]);l(-4,15,-2,13,trim[3])}
+    if(nation===2){l(-7,10,-2,15,c[4]);l(-7,14,-2,9,c[3])}
+    if(nation===3){l(-6,10,-2,10,trim[4]);l(-6,13,-2,13,trim[3]);l(-4,9,-4,15,trim[4])}
+    e(-4,12,1,1,gold);dot(-4,11,0xffeba9)
   }
   return hand
 }

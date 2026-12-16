@@ -37,7 +37,7 @@ func garrison_panel() -> void:
 		var g: Dictionary = assigned[i]
 		var rank := Watch.rank(g)
 		var traveling: bool = not g.path.is_empty()
-		Pen.person(self,sim.s.culture,11,0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
+		Pen.person(self,sim.s.culture,Pen.WATCH[g.id%Pen.WATCH.size()],0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
 		write(People.citizen(sim.s.culture,g.id),left+60,row.position.y+23,16,IVORY,heavy)
 		write("Wins  %d   ·   Practice  %d" % [g.wins,g.trained],left+60,row.position.y+41,13,FAINT)
 		write("On the road" if traveling else Watch.RANKS[rank],left+292,row.position.y+31,15,MINT if traveling else GOLD,heavy)

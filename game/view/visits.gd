@@ -124,7 +124,8 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 			var pos := p+Vector2(x,y)
 			var pose := Pen.Pose.GREET if clash>0.85 else Pen.Pose.WALK
 			on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("32223577"),4)
-			Pen.person(on,color,11,0 if dir<0 else 1,pose,(int(t*13)+index)%8,pos)
+			var id: int = m.crew[index] if dir<0 else index
+			Pen.person(on,color,Pen.WATCH[id%Pen.WATCH.size()],0 if dir<0 else 1,pose,(int(t*13)+id)%8,pos)
 			if index == n-1:
 				Pen.mover(on,Pen.FLAGS,color,int(t*8)%8,pos+Vector2(dir*8,-10),1.05)
 	if clash>0.88:

@@ -11,8 +11,8 @@ const LIGHT := Color("ffe6a5")
 const METAL := Color("bfbab0")
 const ROLE := {
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
-	"foundry":8, "smith":8, "pan":7, "mint":10, "apiary":7, "pantry":9, "market":1, "inn":3,
-	"loom":4, "mill":5, "oven":2, "wharf":1, "yard":10, "barracks":11
+	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
+	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
 }
 
 static func prop(on: Node2D, id: int, p: Vector2, scale := 1.0) -> void:
