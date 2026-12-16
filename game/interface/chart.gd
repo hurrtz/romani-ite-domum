@@ -130,6 +130,8 @@ func title(sim, cell: int) -> String:
 	if s.land[cell]=="rock":
 		return "Granite"
 	if s.land[cell]=="tree":
+		if s.stumps.has(cell):
+			return "Stump awaiting a forester"
 		return "Growing grove" if s.regrowth.has(cell) else "Woodland"
 	return "Coast" if G.coast(s.land,cell) else "Meadow"
 

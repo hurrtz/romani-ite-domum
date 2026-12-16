@@ -5,6 +5,7 @@ const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
 const Trails = preload("trails.gd")
 const Crew = preload("crews.gd")
+const Forester = preload("forester.gd")
 const Woodland = preload("woodland.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
@@ -30,7 +31,7 @@ var notices := []
 
 func start(world_seed := 144, culture := 0) -> void:
 	s = {
-		"seed": world_seed, "culture":culture, "land": G.generate(world_seed), "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "land": G.generate(world_seed), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
@@ -44,6 +45,7 @@ func start(world_seed := 144, culture := 0) -> void:
 	put(G.at(-1, 2), "house", true)
 	put(G.at(2, -1), "farm", true)
 	put(G.at(4, 0), "pier", true)
+	put(G.at(-4, 1), "forester", true)
 	for x in range(-3, 5):
 		s.roads[G.at(x, 1)] = true
 	for y in range(-3, 4):
@@ -86,7 +88,7 @@ func reindex() -> void:
 	paths.clear()
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not s.sites.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not s.sites.has(cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
@@ -182,6 +184,8 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "Visit this place in the council"
 	if s.sites.has(cell) or s.roads.has(cell):
 		return "This plot is in use"
+	if s.plots.has(cell):
+		return "Marked for planting"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
 	if crossings.has(cell):

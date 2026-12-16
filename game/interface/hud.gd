@@ -289,7 +289,9 @@ func world_tip() -> void:
 		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
 		var feature := "Managed woodland" if sim.s.land[cell] == "tree" else "Granite outcrop"
-		if sim.s.regrowth.has(cell):
+		if sim.s.stumps.has(cell):
+			feature = "Stump  ·  A forester can replant this plot"
+		elif sim.s.regrowth.has(cell):
 			feature = "New growth  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)
 func build_panel() -> void:

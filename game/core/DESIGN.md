@@ -71,7 +71,9 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 **Decision · 2026-12-16.** Use the same [local search](trails.gd) for placement, the working quarry and timber selection. Cache the permanent trails on each board revision. For each existing workplace try removing each interior plot on its shortest trail in turn. Only these plots can sever all sources. This preserves alternative routes and avoids searching again for every candidate plot. Count reserved and regrowing trees as permanent woodland for placement. Recompute today's paths when a worker chooses a tree, skipping reserved timber and allowing passage through regrowth. The [access tests](trails_test.gd) cover both resources.
 
-**Decision · 2026-12-16.** [Woodland](woodland.gd) saves the selected trail on each lodge and the stacking tick on each stump. Reuse the production clock, with a work duration that scales with walking distance. Break equal path lengths by geometric distance and cell key. The terrain remains woodland throughout regrowth so road construction never consumes the last source of timber. [Woodland checks](woodland_test.gd) cover a second lodge, blocked paths, pause and removal during a cut.
+**Decision · 2026-12-16.** [Woodland](woodland.gd) saves the selected trail on each lodge and records a stump when the harvest ends. Reuse the production clock, with a work duration that scales with walking distance. Break equal path lengths by geometric distance and cell key. The terrain remains woodland after felling so road construction never consumes the last source of timber. [Woodland checks](woodland_test.gd) cover a second lodge, blocked paths, pause and removal during a cut.
+
+**Decision · 2026-12-17.** Keep stumps, orders and growing trees separate. [Foresters](forester.gd) cross woodland with no load. Each claims a single destination and yard path. A planting consumes either a stump or a marked meadow and starts the sapling clock. The terrain index only needs to change when reserving, releasing or converting a meadow. [The shore test](charter_test.gd) uses the same free hut as an established village.
 
 ## Industry
 

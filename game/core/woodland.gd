@@ -38,7 +38,7 @@ static func finish(s: Dictionary, b: Dictionary) -> void:
 	if not b.has("harvest"):
 		return
 	if phase(b.harvest,b.progress) >= Phase.FALL:
-		s.regrowth[b.harvest.tree] = s.tick
+		s.stumps[b.harvest.tree] = s.tick
 	b.erase("harvest")
 
 static func grow(s: Dictionary) -> void:
@@ -50,7 +50,7 @@ static func valid(s: Dictionary) -> bool:
 	if not s.get("regrowth") is Dictionary:
 		return false
 	for cell in s.regrowth:
-		if s.land.get(cell) != "tree" or not s.regrowth[cell] is int or s.regrowth[cell] > s.tick:
+		if s.land.get(cell) != "tree" or not s.regrowth[cell] is int or s.regrowth[cell]<0 or s.regrowth[cell] > s.tick:
 			return false
 	var used := {}
 	for cell in s.sites:
@@ -64,7 +64,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if job.trail.front() != cell or job.trail.back() != job.tree or used.has(job.tree):
 			return false
-		if s.land.get(job.tree) != "tree" or s.regrowth.has(job.tree):
+		if s.land.get(job.tree) != "tree" or s.regrowth.has(job.tree) or s.stumps.has(job.tree):
 			return false
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:

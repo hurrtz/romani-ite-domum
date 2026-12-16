@@ -41,6 +41,7 @@ static func details(sim, cell: int) -> String:
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d carriers   ·   %d deliveries" % [sim.s.carriers.size(),sim.s.deliveries]
 		"house": return "One fish or loaf feeds a home for 42 s."
+		"forester": return "%d planted   ·   %d plots marked" % [b.output,sim.s.plots.values().count(cell)]
 		"light": return "Ships follow the light home at night."
 	var r: Dictionary = Book.RECIPES[b.kind]
 	return Book.quantity(r.out,r.units) + " in %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
@@ -168,6 +169,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var tip := ""
 		if b.kind in Book.GARRISONS:
 			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of Captain."
+		if b.kind=="forester":
+			tip = "Walks up to five plots to replant stumps. Saplings take 32 seconds to mature."
 		if b.kind=="barracks":
 			tip = "Every cottage adds room for two guards."
 		if b.kind=="inn":

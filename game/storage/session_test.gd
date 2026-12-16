@@ -78,7 +78,7 @@ func run() -> void:
 	failed.hidden_ui = true
 	failed.quit_safely()
 	assert(failed.modal == "exit_error" and not failed.hidden_ui)
-	assert(store.read("three").state.sites.size() == 7)
+	assert(store.read("three").state.sites.size() == 8)
 	failed.queue_free()
 	await process_frame
 	for file in DirAccess.get_files_at(dir):

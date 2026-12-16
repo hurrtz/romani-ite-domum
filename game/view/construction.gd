@@ -9,7 +9,7 @@ const WORKERS = preload("../art/raising.png")
 const WIDTHS := [36,44,48]
 const LEVELS := [32,46,68]
 const SIGNS := {
-	"house":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
+	"forester":"sapling","house":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
 	"post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 

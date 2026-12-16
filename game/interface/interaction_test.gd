@@ -93,7 +93,7 @@ func run() -> void:
 	var cell := G.at(-2,2)
 	await click(plot(cell))
 	assert(game.sim.s.sites[cell].kind == "saw")
-	assert(game.sim.s.sites.size() == 7)
+	assert(game.sim.s.sites.size() == 8)
 	await click(plot(cell))
 	assert(game.selected == cell)
 	var prev: Vector2 = game.center

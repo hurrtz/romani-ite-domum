@@ -10,6 +10,8 @@ func _init() -> void:
 	var origin := G.at(-3,0)
 	var other := G.at(-2,0)
 	var tree := G.at(-3,-1)
+	var nursery := sim.of_kind("forester")
+	sim.s.sites[nursery].paused = true
 	assert(sim.build(other,"lodge") == "")
 	var b: Dictionary = sim.s.sites[origin]
 	sim.advance()
@@ -28,14 +30,25 @@ func _init() -> void:
 			var retiring := Sim.new()
 			retiring.restore(sim.s.duplicate(true))
 			assert(retiring.retire(origin) == "")
-			assert(retiring.s.regrowth.has(tree))
+			assert(retiring.s.stumps.has(tree))
 			assert(retiring.s.made.get("log",0) == 0)
 			b.paused = false
 		assert(b.output == 0)
 		sim.advance()
-	assert(phases.size() == 6 and sim.s.regrowth.has(tree) and b.output == 1)
+	assert(phases.size() == 6 and sim.s.stumps.has(tree) and b.output == 1)
 	assert(sim.total_stock().log == 8)
 	sim.s.sites[other].paused = true
+	b.paused = true
+	for i in Wood.REGROW*3:
+		sim.advance()
+		assert(sim.s.stumps.has(tree) and not sim.s.regrowth.has(tree))
+	sim.s.sites[nursery].paused = false
+	for i in 200:
+		sim.advance()
+		if sim.s.regrowth.has(tree):
+			break
+	assert(sim.s.regrowth.has(tree) and not sim.s.stumps.has(tree))
+	assert(sim.s.sites[nursery].output==1)
 	for i in Wood.REGROW-1:
 		sim.advance()
 		assert(sim.s.regrowth.has(tree))
@@ -51,5 +64,5 @@ func _init() -> void:
 	var walk := Wood.choose(blocked.s,origin)
 	assert(walk.size() >= 3 and walk[1] == origin-G.SIDE)
 	assert(Wood.valid(sim.s))
-	print("PASS exclusive nearest grove, six phases, pause, cancellation, regrowth and detour")
+	print("PASS exclusive nearest grove, six phases, pause, cancellation, lasting stump, planted growth and detour")
 	quit()

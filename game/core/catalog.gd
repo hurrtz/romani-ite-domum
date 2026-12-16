@@ -17,7 +17,7 @@ const SHELVES := {
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"]
 }
 const NAMES := {
-	"hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
+	"forester":"Forester’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
 	"loom": "Weavery", "wharf": "Trading quay", "post": "Watch post", "light": "Lighthouse",
@@ -31,7 +31,7 @@ const NAMES := {
 }
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
-	"Craft": ["lodge", "saw", "quarry", "fold", "loom", "claypit", "potter"],
+	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
@@ -40,7 +40,8 @@ const GROUPS := {
 }
 const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
-	"lodge": "Harvests and replants a nearby grove.",
+	"lodge": "Fells trees for logs. A forester can replant the stumps.",
+	"forester":"Replants stumps and grows new woodland on marked plots.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
 	"house": "Supports three more deliveries. Supper speeds up carriers.",
@@ -82,7 +83,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
-	"hall": {}, "lodge": {}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
+	"hall": {}, "lodge": {}, "forester":{}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
 	"house": {"board": 2, "stone": 1}, "farm": {"board": 2, "stone": 1},
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
 	"pier": {"board": 3}, "fold": {"board": 3, "stone": 1},

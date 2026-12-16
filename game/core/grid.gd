@@ -73,13 +73,13 @@ static func generate(world_seed: int) -> Dictionary:
 				feature = "tree"
 		land[i] = feature
 	# Frame the village and guarantee nearby timber and granite on every seed.
-	for off in [Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-3, -1), Vector2i(-4, -1),
+	for off in [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
 			Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
 			Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]:
 		land[at(off.x, off.y)] = "tree"
 	for off in [Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4)]:
 		land[at(off.x, off.y)] = "rock"
-	for off in [Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
+	for off in [Vector2i(-4, 1), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
 		land[at(off.x, off.y)] = ""
 	return land
 

@@ -24,6 +24,13 @@ func _init() -> void:
 		assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
 		assert(sim.build(origin,kind,false)=="")
 		assert(sim.build(through,"house",false).begins_with("Keep the last trail"))
+		var hut := G.at(-1,2)
+		sim.s.land[hut] = ""
+		sim.put(hut,"forester",true)
+		sim.reindex()
+		assert(Sim.Forester.order(sim,hut,through)=="Keep the last gathering trail open")
+		sim.s.sites.erase(hut)
+		sim.reindex()
 		if kind=="lodge":
 			sim.s.regrowth[source] = sim.s.tick
 			assert(Trails.paths(sim.s,origin,kind,true).is_empty())

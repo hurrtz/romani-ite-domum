@@ -10,6 +10,10 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Store consignments and their section workers separately. [Transport validation](transport.gd) recomputes the partition, checks both directions of every assignment and rejects missing edges and overbooked sources. The version 1 reader converts a worker's delivery path into a consignment and drops any empty approach or social walk. An uncollected unit stays on the supplier's shelf. A load in motion waits at its last completed cell for its new carrier. Rebuild the same way for the other town. Migration happens in memory, retaining the existing backup policy.
 
+## Version 4
+
+**Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. Leave old settlements intact and guide players to a free hut. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).
+
 ## Version 3
 
 **Decision · 2026-12-16.** Use a single saved work clock for levelling and assembly. [Construction timings](../core/blueprints.gd) translate older unfinished sites which already started building. The previous share of elapsed assembly time is preserved and the ground counts as already level. New sites and sites still awaiting their first work start at zero. Apply the conversion to both towns once. A [regression test](../core/blueprints_test.gd) migrates a half-built mill and checks repeated reads.

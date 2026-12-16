@@ -81,7 +81,7 @@ func test_replanning() -> void:
 						if town.build(open[rng.randi_range(0,open.size()-1)],kind) == "":
 							changes += 1
 				2:
-					if sites.size() > 6 and town.retire(sites[rng.randi_range(6,sites.size()-1)]) == "":
+					if sites.size() > 7 and town.retire(sites[rng.randi_range(7,sites.size()-1)]) == "":
 						changes += 1
 				3:
 					if roads.size() > 0 and town.remove_road(roads[rng.randi_range(0,roads.size()-1)]) == "":

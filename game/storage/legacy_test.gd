@@ -10,6 +10,9 @@ func version_one() -> Dictionary:
 	# Another worker is already carrying a log, one is just out for a walk.
 	var old := Sim.new()
 	old.begin(144,"village")
+	old.s.sites.erase(G.at(-4,1))
+	old.s.land[G.at(-4,1)] = "tree"
+	old.reindex()
 	var hall := G.HOME
 	var wood: int = old.of_kind("lodge")
 	var stone: int = old.of_kind("quarry")

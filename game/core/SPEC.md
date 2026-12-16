@@ -11,10 +11,10 @@
 
 ## Planning
 
-- A village begins with a Hall, woodcutters, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
+- A village begins with a Hall, woodcutters, a forester, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
 - A build order can wait for supplies. Automatic connections are optional. A disconnected site waits for a road. A road removal must preserve access to connected buildings and active routes.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
-- `catalog.gd` owns all costs, recipes, trade prices and labels. Woodcutters need no materials. A new timber supply can always restart stalled construction.
+- `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Supply and residents
 
@@ -24,7 +24,7 @@
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
 - The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
-- Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. A connected site can be levelled while supplies arrive. It needs every listed material before the crew begins assembly. The materials stay on site until completion and return to the Hall if the project is cancelled.
+- Only foresters replant trees. Granite remains accessible. A workshop stops while paused or disconnected. A connected site can be levelled while supplies arrive. It needs every listed material before the crew begins assembly. The materials stay on site until completion and return to the Hall if the project is cancelled.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
@@ -45,7 +45,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 ## Starting choices
 
 - **Guided village** begins with six buildings, stock, staffed roads and room for ten shipments.
-- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
+- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone production and a forester before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 - Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 
@@ -61,7 +61,9 @@ After the light is lit, a shipyard can be built on a coastal plot outside the Ha
 
 Lodges and quarries need a walkable path to a source within three plots. Roads may share a trail. Another building may divert a trail but must leave a route to at least one source, even once every tree has regrown.
 
-A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a stump, then a sapling, and matures after 32 seconds. A full, disconnected or paused lodge does no work.
+A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a permanent stump. A full, disconnected or paused lodge does no work.
+
+**Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. See the [forestry checks](forester_test.gd).
 
 ## Workshops and market
 

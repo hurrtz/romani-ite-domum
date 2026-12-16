@@ -13,6 +13,7 @@ func _init() -> void:
 	assert(bare.next_kind() == "quarry")
 	assert(bare.build(G.at(0,-3),"quarry") == "")
 	assert(bare.build(G.at(-2,1),"saw") == "")
+	assert(bare.build(G.at(-4,1),"forester") == "")
 	for i in 1500:
 		bare.advance()
 	assert(bare.s.chapter == 1 and bare.s.made.board > 6)
@@ -33,7 +34,7 @@ func _init() -> void:
 		assert(town.s.tick == other.s.tick)
 		assert(other.s.ribbon and town.winner() == "Gullhaven won","stuck on seed %s, plan %s" % [world_seed,other.choose()])
 		assert(other.s.orders >= 3 and other.s.deliveries >= 100)
-		assert(town.s.sites.size() == 6 and town.s.orders == 0)
+		assert(town.s.sites.size() == 7 and town.s.orders == 0)
 		print("Gullhaven finished seed %d in %.1f s" % [world_seed,other.s.tick*0.1])
 	print("PASS bare shore bootstrap and eight independent trading opponents")
 	quit()

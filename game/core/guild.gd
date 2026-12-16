@@ -11,6 +11,8 @@ func begin(world_seed: int, culture := 0) -> void:
 func choose() -> String:
 	if s.ribbon:
 		return ""
+	if count("forester",false) == 0:
+		return "forester"
 	if count("saw",false) < 1:
 		return "saw"
 	if count("house",false) < 2:
@@ -33,7 +35,7 @@ func choose() -> String:
 
 func location(kind: String) -> int:
 	var focus := G.HOME
-	if kind == "saw":
+	if kind in ["saw","forester"]:
 		focus = of_kind("lodge")
 	elif kind == "mill":
 		focus = of_kind("farm")

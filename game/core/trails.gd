@@ -25,12 +25,12 @@ static func paths(s: Dictionary, start: int, kind: String, today := false, avoid
 		cursor += 1
 		for delta in G.STEPS:
 			var n: int = prev+delta
-			if n==avoid or parent.has(n) or not s.land.has(n) or s.sites.has(n):
+			if n==avoid or s.plots.has(n) or parent.has(n) or not s.land.has(n) or s.sites.has(n):
 				continue
 			if origin.distance_squared_to(G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
 				continue
 			parent[n] = prev
-			if s.land[n]=="" or (today and s.regrowth.has(n)):
+			if s.land[n]=="" or (today and (s.regrowth.has(n) or s.stumps.has(n))):
 				queue.append(n)
 			elif s.land[n]==resource and not omitted.has(n):
 				var road := [n]

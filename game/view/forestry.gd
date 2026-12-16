@@ -105,6 +105,9 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var p: Vector2 = object[2]
 	var cell: int = object[5]
 	var s: Dictionary = on.model.s
+	if s.stumps.has(cell):
+		stump(on,p)
+		return
 	if s.regrowth.has(cell):
 		var age := float(s.tick-s.regrowth[cell])/Wood.REGROW
 		stump(on,p)

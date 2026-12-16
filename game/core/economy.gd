@@ -267,6 +267,8 @@ func walk() -> void:
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return Blueprint.seconds(site.kind)
+	if site.has("tending"):
+		return Forester.times(site.tending).back()
 	if site.has("harvest"):
 		return Woodland.times(site.harvest).back()
 	if site.kind == "barracks":
@@ -321,6 +323,9 @@ func work(cell: int) -> void:
 		return
 	if b.has("hiring"):
 		Crew.arrive(s,b)
+		return
+	if b.kind=="forester":
+		Forester.work(self,cell,b)
 		return
 	if b.kind in Book.GARRISONS:
 		if cell != s.mission.get("post"):

@@ -28,6 +28,8 @@ func next_kind() -> String:
 			return "lodge"
 		if count("quarry",false) == 0:
 			return "quarry"
+	if count("forester",false)==0 and count("lodge",false)>0:
+		return "forester"
 	if s.chapter == 1 and count("farm",false) == 0:
 		return "farm"
 	if s.chapter == 3 and count("pier",false) == 0:
@@ -43,6 +45,7 @@ func current_hint() -> String:
 		return "Keep building at your own pace."
 	match next_kind():
 		"lodge": return "Place woodcutters near trees to get logs."
+		"forester": return "Place a free forester near the woodcutters to replant stumps."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
 		"house": return "Reach three cottages to ship more goods."
@@ -101,6 +104,10 @@ func status(cell: int) -> String:
 		return Blueprint.label(b)
 	match b.kind:
 		"house": return "Supper served" if b.served > s.tick else "Waiting for fish or bread"
+		"forester":
+			if b.has("tending"):
+				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
+			return "Ready to plant" if not Forester.choose(s,cell).is_empty() else "Waiting for stumps or orders"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"market": return "Packing the order"
@@ -140,6 +147,8 @@ func retire(cell: int) -> String:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
 			b.stock[good] = b.stock.get(good, 0) + salvage
+	if b.kind=="forester":
+		Forester.retire(self,cell)
 	b.erase("hiring")
 	Woodland.finish(s,b)
 	b.closing = true

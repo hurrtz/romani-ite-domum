@@ -107,7 +107,7 @@ static func opening(game) -> Array:
 	if game.sim.s.ribbon:
 		return ["yard","cloth","Beyond the charter","Your lighthouse is lit. Use The Long Crossing for a shipbuilding challenge or follow a rumour in Council. Neither changes your charter result."]
 	if game.sim.s.mode == "shore" and not game.sim.s.chapter:
-		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Build a sawmill to turn the logs into planks. Green dots mark good sites."]
+		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Add a free forester to replant the stumps. Build a sawmill to turn logs into planks."]
 	if game.sim.s.chapter == 0 and game.sim.of_kind("saw") < 0:
 		return LESSONS[0][0]
 	var next: String = game.sim.next_kind()

@@ -340,8 +340,9 @@ func ghost(obj: Array, tree: int) -> bool:
 		"tree":
 			if obj[5] == tree:
 				return false
-			if not model.s.regrowth.has(obj[5]):
-				Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+			if model.s.stumps.has(obj[5]) or model.s.regrowth.has(obj[5]):
+				return false
+			Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
 		"prop":
 			if obj[3] > 5 and obj[3] not in ROCKS:
 				return false
