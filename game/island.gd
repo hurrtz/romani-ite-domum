@@ -218,6 +218,7 @@ func begin_island() -> void:
 		return
 	var town := Sim.new()
 	town.begin(next_seed,next_mode,next_culture)
+	hud.accept_preview(next_seed)
 	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
 	if not store_game("auto"):
 		tell(save_issue)

@@ -1,0 +1,159 @@
+extends RefCounted
+
+const G = preload("../core/grid.gd")
+const Atlas = preload("../core/landmarks.gd")
+const PIXELS := Vector2(464,272)
+const WIDTH := 3200.0
+const CENTER := Vector2(0,-112)
+const SHADE := Color("244338")
+const SHOAL := [Color("135166"),Color("15586e"),Color("186278"),Color("1c7081"),Color("237f8a"),Color("299090"),Color("3aa7a2"),Color("65b9a2"),Color("91d3b9")]
+const MEADOW := [Color("577c45"),Color("668a4b"),Color("75984e"),Color("86a453"),Color("98ae56"),Color("a7b759"),Color("b8bf65"),Color("c4c870")]
+const TREES := [[Color("195047"),Color("356c42"),Color("8ea849")],[Color("16473d"),Color("20644c"),Color("539050")],[Color("30543c"),Color("568040"),Color("aabd58")]]
+const ROCKS := [Color("554950"),Color("8e7c68"),Color("e5c992"),Color("fff1bf")]
+const SIDES := [-G.SIDE,1,G.SIDE,-1]
+const CORNERS := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
+var texture: ImageTexture
+var current_seed := -1
+
+static func scale_for(box: Rect2) -> float:
+	return box.size.x/WIDTH
+
+static func point(box: Rect2, world: Vector2) -> Vector2:
+	return box.get_center()+(world-CENTER)*scale_for(box)
+
+static func pos(box: Rect2, cell: int) -> Vector2:
+	return point(box,G.pos(cell))
+
+static func world_at(box: Rect2,p: Vector2) -> Vector2:
+	return CENTER+(p-box.get_center())/scale_for(box)
+
+static func coast(seed_value: int) -> Image:
+	var w := int(PIXELS.x)
+	var h := int(PIXELS.y)
+	var image := Image.create(w,h,false,Image.FORMAT_RGB8)
+	var unit := WIDTH/PIXELS.x
+	var wave := Color("85cbb6")
+	var surf := Color("dbf2c8")
+	var sand := Color("e2be69")
+	var rim := Color("ffdb88")
+	var phase := (seed_value%811)*0.27
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for y in h:
+		var b := (CENTER.y + unit*(y+.5-h*.5))/64
+		var stripe := cos(y*.47+phase)
+		for x in w:
+			var a := unit*(x+.5-w*.5)/128.0
+			var height := G.elevation(Vector2(b+a,b-a),seed_value)
+			var small := rng.randf()-.5
+			var noise := sin(x*.12+y*.27)+sin(x*.07-y*.11+phase)+cos(x*.043+y*.18+phase)
+			var v := height+small*.12
+			var color: Color
+			if v<-.05:
+				var water := clampi(roundi(8.13+v*1.48+stripe*.3+noise*.22+small*.25),0,8)
+				color = SHOAL[water]
+				if v>-.68 and v<-.52 and noise>-.22:
+					color = wave
+				elif small>.496 and x>1:
+					image.set_pixel(x-1,y,SHOAL[mini(8,water+1)])
+					color = SHOAL[mini(8,water+1)]
+			elif v<.081:
+				color = surf
+			elif v<.3:
+				color = rim
+			elif v<.49:
+				color = sand
+			else:
+				var shade := 3.4+sin(x*.039-y*.087)*1.1 + noise*.62+small*1.25
+				color = MEADOW[clampi(roundi(shade),0,7)]
+			image.set_pixel(x,y,color)
+	return image
+
+static func engrave(image: Image, land: Dictionary) -> void:
+	var box := Rect2(Vector2.ZERO,PIXELS)
+	var order := land.keys()
+	order.sort_custom(func(a,b): return G.pos(a).y<G.pos(b).y)
+	for cell in order:
+		if land[cell]=="":
+			continue
+		var root := Vector2i(pos(box,cell).round())
+		if root.x<6 or root.y<10 or root.x>=PIXELS.x-6 or root.y>=PIXELS.y-4:
+			continue
+		var tree: bool = land[cell]=="tree"
+		for i in range(-3,4):
+			image.set_pixelv(root+Vector2i(i+1,0),SHADE)
+		if tree:
+			var c: Array = TREES[cell%3]
+			var h: int = 5+cell%3
+			for y in h:
+				var width := floori(y*.46)
+				for x in range(-width,width+1):
+					var level := 0 if y==h-1 or x>0 else (2 if x==-width and y<h-2 else 1)
+					image.set_pixelv(root+Vector2i(x,y-h),c[level])
+			image.set_pixelv(root+Vector2i(0,1),ROCKS[0])
+		else:
+			for y in 6:
+				for x in range(-y,y+1):
+					var level := 0 if y==5 else (3 if y<2 else (1 if x>0 else 2))
+					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
+
+func paper(on: CanvasItem, box: Rect2, seed_value: int, land: Dictionary) -> void:
+	if not texture or current_seed!=seed_value:
+		current_seed=seed_value
+		var image := coast(seed_value)
+		engrave(image,land)
+		texture=ImageTexture.create_from_image(image)
+	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
+	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.
+	on.draw_texture_rect_region(texture,box,Rect2((PIXELS-span)*.5,span))
+
+var revision := -1
+var source
+var border_lines := PackedVector2Array()
+
+func boundary(on: CanvasItem, box: Rect2, town, large := false) -> void:
+	if source!=town or revision!=town.revision:
+		source=town
+		revision=town.revision
+		border_lines.clear()
+		for cell in town.territory:
+			var p := G.pos(cell)
+			for i in SIDES.size():
+				var n: int = cell+SIDES[i]
+				if not town.territory.has(n) and town.s.land.has(n):
+					border_lines.append(p+CORNERS[i])
+					border_lines.append(p+CORNERS[(i+1)%4])
+	if border_lines.is_empty():
+		return
+	var factor := scale_for(box)
+	on.draw_set_transform(point(box,Vector2.ZERO),0,Vector2.ONE*factor)
+	on.draw_multiline(border_lines,Color("3a492ecc"),(4.0 if large else 2.4)/factor,true)
+	on.draw_multiline(border_lines,Color("ffea92"),(1.7 if large else 1.0)/factor,true)
+	on.draw_set_transform(Vector2.ZERO)
+
+static func camera(on, box: Rect2, large := false) -> void:
+	var view: Vector2 = on.size * scale_for(box)/on.game.magnification
+	var area := Rect2(point(box,on.game.center)-view/2,view).intersection(box)
+	if area.has_area():
+		on.draw_rect(area, Color("fff9ccb0"), false, 1.5)
+		if large:
+			for side in [Vector2(1,1),Vector2(-1,1),Vector2(-1,-1),Vector2(1,-1)]:
+				var p: Vector2 = area.get_center()-area.size*.5*side
+				for d in [Vector2.RIGHT,Vector2.DOWN]:
+					on.draw_line(p,p+side*d*9,on.IVORY,2.4)
+
+static func compass(on, p: Vector2, scale := .55) -> void:
+	on.draw_set_transform(p.round(),0,Vector2.ONE*scale)
+	on.draw_circle(Vector2.ZERO,24,on.SHADOW)
+	on.draw_arc(Vector2.ZERO,21,0,TAU,48,on.GOLD,1.3,true)
+	for i in 8:
+		var v := Vector2.from_angle(PI*i*.25)
+		var a := v*.9
+		var b := v.orthogonal()*(5 if i%2==0 else 3)
+		var end := v*(28 if i%2==0 else 19)
+		on.draw_colored_polygon(PackedVector2Array([a,a-b,end]),on.GOLD)
+		on.draw_colored_polygon(PackedVector2Array([a,a+b,end]),on.BRASS)
+	on.draw_circle(Vector2.ZERO,5,on.INK)
+	on.draw_circle(Vector2.ZERO,3,on.GOLD)
+	on.draw_set_transform(Vector2.ZERO)
+	on.centered("N",Rect2(p.x-14,p.y-31*scale-19,28,21),14 if scale<1.0 else 16,on.IVORY)

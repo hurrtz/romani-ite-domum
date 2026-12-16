@@ -11,7 +11,6 @@ const TOOLS := [
 	["Charter", "charter", "book", "Island milestones  ·  C"],
 	["Council", "council", "treaty", "Discovery, neighbours and relics  ·  E"]
 ]
-const MAP_SCALE := 0.075
 var map_rect := Rect2()
 
 func _draw() -> void:
@@ -195,46 +194,32 @@ func regatta() -> void:
 func minimap() -> void:
 	var outer := Rect2(18, size.y-172, 245, 154)
 	border(outer, DEEP, true)
-	map_rect = outer.grow(-10)
+	map_rect = Rect2(outer.position+Vector2(10,11),Vector2(225,132))
 	register(outer, "map", "Move camera")
-	draw_rect(map_rect, Color("19505d"))
-	var base := map_rect.get_center()
-	var origin := base + Vector2(0, 7)
-	for cell in sim.s.land:
-		var p := origin + G.pos(cell) * MAP_SCALE
-		var color := Color("709951") if not sim.territory.has(cell) else Color("adba65")
-		if sim.s.land[cell] == "tree":
-			color = Color("37694c")
-		if sim.s.land[cell] == "rock":
-			color = Color("aa9b88")
-		if sim.s.roads.has(cell):
-			color = Color("e4b761")
-		if sim.s.sites.has(cell):
-			color = Color("fff3de") if cell==G.HOME else Color("b85133")
-		var dot := Rect2(p - Vector2(3.1,2.1), Vector2(6.2,4.2)).intersection(map_rect)
-		if dot.has_area():
-			draw_rect(dot, color)
+	coast.paper(self,map_rect,sim.s.seed,sim.s.land)
+	coast.boundary(self,map_rect,sim)
+	for line in sim.sections.lines:
+		draw_line(Cartography.pos(map_rect,line.front()),Cartography.pos(map_rect,line.back()),Color("eac47f"),1.8,true)
+	for cell in sim.s.sites:
+		var b: Dictionary = sim.s.sites[cell]
+		var p := Cartography.pos(map_rect,cell)
+		if b.has("beds") or cell==G.HOME:
+			draw_circle(p,4.0,INK)
+			draw_circle(p,2.7,GOLD if cell==G.HOME else IVORY)
+		else:
+			draw_rect(Rect2((p-Vector2(2,2)).round(),Vector2(5,4)),INK)
+			draw_rect(Rect2((p-Vector2(1,1)).round(),Vector2(3,2)),Color("ff8751") if b.ready else GOLD)
 	for cell in sim.s.landmarks:
 		var e: Dictionary = sim.s.landmarks[cell]
 		if e.found >= 0 and Atlas.blocks(sim.s,cell):
-			var p := origin + G.pos(cell) * MAP_SCALE
+			var p := Cartography.pos(map_rect,cell)
 			draw_circle(p,4.0,INK)
 			draw_circle(p,3.0,GOLD if e.resolved == -1 else MINT)
-	for cell in sim.s.sites:
-		if sim.s.sites[cell].has("beds"):
-			var p := origin + G.pos(cell) * MAP_SCALE
-			draw_circle(p,3.2,INK)
-			draw_circle(p,2.1,IVORY)
-	var view: Vector2 = size * MAP_SCALE / game.magnification
-	var viewport_box := Rect2(origin + game.center*MAP_SCALE - view/2, view).intersection(map_rect)
-	if viewport_box.has_area():
-		draw_rect(viewport_box, Color("fff9ccb0"), false, 1.5)
-	var north := map_rect.position + Vector2(17, 15)
-	draw_colored_polygon(PackedVector2Array([north + Vector2(0,-10), north+Vector2(-6,6), north, north+Vector2(6,6)]), GOLD)
-	centered("N", Rect2(north.x-10, north.y+4,20,20),12,IVORY)
+	Cartography.camera(self,map_rect)
+	Cartography.compass(self,map_rect.position+Vector2(18,34),.48)
 
 func map_position(point: Vector2) -> Vector2:
-	return (point - map_rect.get_center() - Vector2(0, 7)) / MAP_SCALE
+	return Cartography.world_at(map_rect,point)
 
 func tools() -> void:
 	var w := 857 if not game.watching else 738

@@ -1,6 +1,14 @@
 extends "council.gd"
 
 const Treasury = preload("treasury.gd")
+const Cartography = preload("cartography.gd")
+var coast := Cartography.new()
+var sample := Cartography.new()
+
+func accept_preview(seed_value: int) -> void:
+	if sample.current_seed == seed_value and sample.texture:
+		coast = sample
+		sample = Cartography.new()
 
 func modal_panel() -> void:
 	match game.modal:
@@ -327,19 +335,10 @@ func new_island() -> void:
 		write(game.Sim.MODES[key],b.position.x+17,b.position.y+30,19,GOLD if chosen else IVORY,display)
 		lines(notes[key],b.position.x+17,b.position.y+54,464,15,IVORY,19)
 		row+=1
-	var water := Rect2(x+552,y+84,441,232)
-	plate(water,Color("155665"))
-	var mid := water.get_center()+Vector2(0,10)
-	for cell in game.preview:
-		var point := mid+G.pos(cell)*0.132
-		var tone := Color("8ba551")
-		match game.preview[cell]:
-			"tree": tone = Color("316541")
-			"rock": tone = Color("baab8f")
-		var dot := Rect2(point-Vector2(5,3),Vector2(10,6)).intersection(water)
-		if dot.has_area():
-			draw_rect(dot,tone)
-	Pen.icon(self,"home",mid,24)
+	var water := Rect2(x+552,y+82,441,242)
+	sample.paper(self,water,game.next_seed,game.preview)
+	Pen.icon(self,"home",Cartography.pos(water,G.HOME),24)
+	Cartography.compass(self,water.position+Vector2(39,53),.85)
 	write("Island %d" % game.next_seed,x+553,y+353,15,GOLD,heavy)
 	button(Rect2(x+687,y+329,151,46),"Another island","seed/random")
 	button(Rect2(x+846,y+329,147,46),"Original bay","seed/first")

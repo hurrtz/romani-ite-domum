@@ -48,3 +48,7 @@ flowchart LR
 **Decision · 2026-12-16.** The [site panel](inspection.gd) updates while the world runs. Reuse the dispatcher's input counts and reservations. Do not double-count assigned deliveries when showing a shortage. Keep returning goods at a frontier post separate from the next party's supplies. The [site walkthrough](inspection_test.gd) checks an actual shipment and draws every site, including the four-material citadel, Hall shelves, all orders and a visit.
 
 **Decision · 2026-12-16.** Keep [treasury](treasury.gd) selection in the council's cell field. Derive the shelves, seal and workshop shortcuts from existing landmarks, the return report and production state. This avoids another inventory in saves. Re-enter council through its normal landmark action to recompute the available garrisons. The [treasury walkthrough](treasury_test.gd) plays from opening stock through a return, all six finds and the last workshop link.
+
+## Cartography
+
+**Decision · 2026-12-16.** Use [one projection](cartography.gd) in the dashboard and the island selector. Sample the same elevation function as terrain generation and engrave woodland and outcrops at the actual cell centres. Render this 464 × 272 picture only on seed changes. Keep previews independent and let an accepted preview become the live map. Cache border segments by board revision, draw roads and pins above the terrain and invert the same projection on click. The [map checks](cartography_test.gd) cover all land plots on 256 islands and camera movement after selection.
