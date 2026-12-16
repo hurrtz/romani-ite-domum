@@ -1,0 +1,55 @@
+extends RefCounted
+
+# Volume in building sections, followed by the fit-out difficulty.
+# These measure construction, independent of decorative roof height or style.
+const PLANS := {
+	"house":[3,1], "well":[1,0], "wharf":[5,2], "market":[4,2], "light":[7,5], "yard":[6,3],
+	"lodge":[2,0], "saw":[3,2], "quarry":[2,1], "fold":[3,0], "loom":[3,2],
+	"claypit":[2,0], "potter":[3,2], "farm":[3,1], "mill":[4,3], "oven":[3,2],
+	"pier":[2,1], "apiary":[2,0], "pantry":[3,2], "brew":[4,2], "inn":[5,2],
+	"ranch":[4,1], "tanner":[3,2], "stable":[4,2], "kiln":[2,1], "mine":[4,2],
+	"foundry":[5,3], "smith":[3,3], "pan":[2,1], "mint":[4,4], "saltern":[3,1],
+	"dairy":[4,1], "cheese":[4,2], "orchard":[3,0], "press":[3,2], "kitchen":[4,2],
+	"post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
+}
+
+static func grade(kind: String) -> int:
+	return 2+PLANS[kind][0]
+
+static func crew(kind: String) -> int:
+	var size: int = PLANS[kind][0]
+	return 3+int(size>=3)+int(size>=5)+int(size>=7)
+
+static func assembly(kind: String) -> int:
+	var size: int = PLANS[kind][0]
+	var complexity: int = PLANS[kind][1]
+	return ceili(1.0+1.6*size+complexity*(.85*size+1.25))
+
+static func seconds(kind: String) -> int:
+	return grade(kind)+assembly(kind)
+
+static func grading(b: Dictionary) -> bool:
+	return not b.ready and b.progress+.0001<grade(b.kind)
+
+static func built(kind: String, time: float) -> float:
+	return clampf((time-grade(kind))/assembly(kind),0.0,1.0)
+
+static func label(b: Dictionary) -> String:
+	if grading(b):
+		return "Levelling the ground"
+	var ratio := built(b.kind,b.progress)
+	if ratio<.16:
+		return "Setting the foundations"
+	if ratio<.44:
+		return "Raising the frame"
+	if ratio<.8:
+		return "Building the walls"
+	return "Finishing the roof"
+
+static func upgrade(s: Dictionary) -> void:
+	# Active sites in earlier games had all materials before the clock began.
+	# Preserve the fraction of frame construction already earned.
+	for b in s.sites.values():
+		if not b.ready and b.progress>0.0:
+			var former := 18.0 if b.kind=="light" else 4.0
+			b.progress = grade(b.kind)+clampf(b.progress/former,0.0,1.0)*assembly(b.kind)

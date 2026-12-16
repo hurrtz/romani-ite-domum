@@ -9,6 +9,8 @@ static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
+	if sim.Blueprint.grading(b):
+		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
 	if not b.paused and not b.closing and sim.connected(cell) and not sim.missing(cell,true).is_empty():
@@ -20,7 +22,10 @@ static func details(sim, cell: int) -> String:
 	if b.closing:
 		return "The plot clears after the last pickup."
 	if not b.ready:
-		return "Building time   ·   %d s after delivery" % sim.work_seconds(b)
+		var left := ceili(sim.work_seconds(b)-b.progress)
+		if sim.Blueprint.grading(b):
+			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
+		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:

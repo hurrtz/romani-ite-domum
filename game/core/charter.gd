@@ -87,6 +87,8 @@ func status(cell: int) -> String:
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
+	if Blueprint.grading(b):
+		return Blueprint.label(b)
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -94,7 +96,7 @@ func status(cell: int) -> String:
 			return "Supplies on the road"
 		return "Needs " + Book.label(still)
 	if not b.ready:
-		return "Under construction"
+		return Blueprint.label(b)
 	match b.kind:
 		"house": return "Supper served" if b.served > s.tick else "Waiting for fish or bread"
 		"hall": return "%d trips completed" % s.deliveries

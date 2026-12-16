@@ -332,6 +332,7 @@ func build_panel() -> void:
 				description = "Complete the charter to unlock the shipyard."
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
+			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
 	centered(description,Rect2(x+15,y+225,946,28),15,FAINT,normal)
 
 func road_use(cell: int) -> String:

@@ -1,6 +1,7 @@
 extends "village.gd"
 
 const Expedition = preload("expedition.gd")
+const Blueprint = preload("blueprints.gd")
 const HZ := 10
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
@@ -265,7 +266,7 @@ func walk() -> void:
 
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
-		return 18.0 if site.kind == "light" else 4.0
+		return Blueprint.seconds(site.kind)
 	if site.has("harvest"):
 		return Woodland.times(site.harvest).back()
 	if site.kind == "barracks":
@@ -303,6 +304,9 @@ func work(cell: int) -> void:
 	if b.paused or not connected(cell):
 		return
 	if not b.ready:
+		if Blueprint.grading(b):
+			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
+			return
 		if not missing(cell).is_empty():
 			return
 		b.progress += STEP

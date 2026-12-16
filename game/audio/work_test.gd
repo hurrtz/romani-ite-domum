@@ -79,6 +79,7 @@ func run() -> void:
 			played.append(id)
 		if played.has("planks"):
 			break
+	assert(played.has("rake") and played.find("rake")<played.find("hammer"))
 	assert(played.has("hammer") and played.has("saw") and played.has("planks"))
 	sound.shutdown()
 	await create_timer(.14).timeout

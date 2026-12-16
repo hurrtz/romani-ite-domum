@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 
-# Both save versions use these base fields. Read them before graph
+# All save versions use these base fields. Read them before graph
 # construction, landmark placement or any processing that assumes a type.
 static func stock(goods: Variant) -> bool:
 	if not goods is Dictionary:

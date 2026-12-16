@@ -17,9 +17,11 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var id := Pen.TYPES.find(b.kind)
 	var height: int = Sockets.HEIGHTS[town.s.culture][id]
 	var row := 2 if height > 91 or b.kind=="fort" else (1 if height > 66 else 0)
-	var working: bool = b.progress > 0.0 and not b.paused and not b.closing and town.connected(cell)
+	var grading: bool = town.Blueprint.grading(b)
+	var working: bool = not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
-	var progress := clampf(time/town.work_seconds(b),0.0,1.0)
+	var grade: int = town.Blueprint.grade(b.kind)
+	var progress: float = town.Blueprint.built(b.kind,time)
 	var goods := []
 	var total := 0
 	var present := 0
@@ -31,7 +33,8 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 			goods.append(good)
 	var ordered := float(present)/maxi(1,total) if total else 1.0
 	return {"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
-		"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
+		"grading":grading,"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
+		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 
 static func layer(on: Node2D, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
 	var size := Vector2(176,184)
@@ -83,7 +86,7 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 	var bar := p+Vector2(-22,30)
 	on.draw_rect(Rect2(bar,Vector2(44,6)),Craft.INK)
 	on.draw_rect(Rect2(bar+Vector2.ONE,Vector2(42*data.supplied,4)),Color("aa6837"))
-	on.draw_rect(Rect2(bar+Vector2.ONE,Vector2(42*ratio,4)),Color("ffde70"))
+	on.draw_rect(Rect2(bar+Vector2.ONE,Vector2(42*data.overall,4)),Color("ffde70"))
 	on.draw_rect(Rect2(bar+Vector2.ONE,Vector2(42*data.supplied,1)),Color("ffd398"))
 
 static func hoist(on, p: Vector2, data: Dictionary) -> void:

@@ -22,7 +22,7 @@
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
 - The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
-- Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. Sites need every listed material before any construction progress.
+- Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. A connected site can be levelled while supplies arrive. It needs every listed material before the crew begins assembly. The materials stay on site until completion and return to the Hall if the project is cancelled.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.

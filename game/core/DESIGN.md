@@ -14,6 +14,10 @@ Use breadth-first search in a fixed cardinal order for construction, connectivit
 
 `village.gd` owns the mutable save dictionary `s`. `reindex` rebuilds the reachable road set, claims and open cells, forgets cached routes and advances a revision for presentation caches. Site placement and previews share validation. Rejected edits leave the board intact.
 
+## Construction
+
+**Decision · 2026-12-16.** Give each design a [volume and complexity](blueprints.gd). Volume sets the shoveller's time and the size of the crew. Each additional fitting step adds work proportional to the volume being fitted. The same building takes the same time in every community. A well takes 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63 respectively. These are working seconds. Start levelling as deliveries arrive and stop the clock at the boundary if supplies are missing. Consume the materials when the structure is complete. [Checks](blueprints_test.gd) walk each design's clock, resume a paused site during a shortage and test a previous save.
+
 ## Cargo lifecycle
 
 `economy.gd` extends the board with a 10 Hz clock. Advance movement, then work. Every fifth tick assign trips. Sample inventory every ten seconds and retain six minutes. Edge traffic decays once a second.

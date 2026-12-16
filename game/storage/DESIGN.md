@@ -10,6 +10,10 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Store consignments and their section workers separately. [Transport validation](transport.gd) recomputes the partition, checks both directions of every assignment and rejects missing edges and overbooked sources. The version 1 reader converts a worker's delivery path into a consignment and drops any empty approach or social walk. An uncollected unit stays on the supplier's shelf. A load in motion waits at its last completed cell for its new carrier. Rebuild the same way for the other town. Migration happens in memory, retaining the existing backup policy.
 
+## Version 3
+
+**Decision · 2026-12-16.** Use a single saved work clock for levelling and assembly. [Construction timings](../core/blueprints.gd) translate older unfinished sites which already started building. The previous share of elapsed assembly time is preserved and the ground counts as already level. New sites and sites still awaiting their first work start at zero. Apply the conversion to both towns once. A [regression test](../core/blueprints_test.gd) migrates a half-built mill and checks repeated reads.
+
 ## Compatible additions
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
@@ -22,7 +26,7 @@ Version 1 towns acquire the default community and four guards. Give every finish
 
 A version 2 game retains the landmark set, discovery times, in-flight mission, outcome history and unification tick. Validate references, transport stages, counts, saved round scores and the presence of a sentry. Treat completed sites as the source of truth for permanent bonuses. [Expedition tests](../core/expedition_test.gd) also exercise damaged route detection.
 
-The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a village and a race, each containing an empty walk, a pickup reservation, a carried log, an old post and a construction site. Reading leaves the bytes alone. The first subsequent write retains those exact bytes as the backup and produces a version 2 game that replays deterministically.
+The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a village and a race, each containing an empty walk, a pickup reservation, a carried log, an old post and a construction site. Reading leaves the bytes alone. The first subsequent write retains those exact bytes as the backup and produces a current game that replays deterministically.
 
 **Decision · 2026-12-16.** Validate [shared record fields](records.gd) in both towns before any migration can walk a road, allocate a guard or seed a landmark. Check the camera and metadata as well as positions, stock, history, waits, badges and assignments. A race needs matching seed, community and clock. The [damaged-record checks](invalid_test.gd) cover inconsistent and missing values in both formats. These checks complement the file digest.
 

@@ -104,7 +104,10 @@ static func work(town, cell: int, old: float) -> String:
 	if b.paused or b.progress<=old or not town.connected(cell):
 		return ""
 	if not b.ready:
-		return "hammer" if crossed(old,b.progress,.5,1.0) else ""
+		var grade: int = town.Blueprint.grade(b.kind)
+		if b.progress<=grade:
+			return "rake" if crossed(old,b.progress,.44,1.0) else ""
+		return "hammer" if crossed(old,b.progress,grade+.5,1.0) else ""
 	if b.has("harvest"):
 		return timber(b,old)
 	if not SOUNDS.has(b.kind):
