@@ -61,6 +61,26 @@ var dragging := false
 var pressed := false
 var moving_map := false
 
+# Window dimensions are backing pixels on Retina displays. Leave space for
+# the title bar and Dock and use an exact multiple of the 16:10 aspect.
+static func fit_window(area: Rect2i, density: float) -> Rect2i:
+	var unit := floori(minf(90*density,minf(area.size.x*0.94/16.0,area.size.y*0.91/10.0)))
+	var dimensions := Vector2i(16,10)*maxi(1,unit)
+	return Rect2i(area.get_center()-dimensions/2,dimensions)
+
+func size_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if isolated and not "--fit-window" in OS.get_cmdline_user_args():
+		return
+	var window := get_window()
+	if window.mode != Window.MODE_WINDOWED or "--resolution" in OS.get_cmdline_args():
+		return
+	var screen := window.current_screen
+	var bounds := fit_window(DisplayServer.screen_get_usable_rect(screen),DisplayServer.screen_get_scale(screen))
+	window.size = bounds.size
+	window.position = bounds.position
+
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	sim.begin(144, "village")
@@ -76,6 +96,7 @@ func _ready() -> void:
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
 	isolated = isolated or not capture.is_empty() or "--sandbox" in OS.get_cmdline_user_args()
+	size_window()
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
 	sound.setup(isolated or silent, silent)

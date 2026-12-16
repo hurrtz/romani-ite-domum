@@ -9,6 +9,10 @@
 - Offer mouse, keyboard and Mac trackpad entry points. Keep the controls guide in the game and the launch instructions in the repository.
 
 **Decision · 2026-12-16.** Use a compact teal and brass interface with readable type and illustrated resources. Keep feedback near the world cursor and reserve large dialogs for deliberate review.
+## Window size
+
+Open in a centered 16:10 window. Aim for 1440 × 900 points where the display allows, fitting smaller screens and leaving space for the title bar and Dock. F11 and the menu switch to full screen.
+
 ## Island menu
 
 Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, music and sound switches, and a save-aware exit. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.

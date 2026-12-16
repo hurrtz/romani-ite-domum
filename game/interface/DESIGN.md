@@ -16,6 +16,10 @@ flowchart LR
 `paint.gd` owns primitives and the per-frame hit list. `pages.gd` draws modal views. `hud.gd` composes the active frame. Register panels before their controls. Resolve hits back to front and clear underlying hits for a modal. A click must begin and end on the same command. Panning consumes the click. `view/plans.gd` draws world-aligned previews and route pressure.
 
 **Decision · 2026-12-16.** Keep the screen-space HUD in a CanvasLayer above the moving landscape. Mouse targets derive from the same rectangles as button drawing, so camera zoom cannot change control size. The interaction test exercises the resulting commands with real input event objects.
+## Retina displays
+
+**Decision · 2026-12-16.** Scale the preferred client size by the current display’s backing scale. Fit whole multiples of 16 × 10 into the usable rectangle and retain its origin for secondary displays. Keep the 1440 × 900 canvas and expandable aspect, so HUD layout uses logical coordinates. Isolated captures normally retain their requested pixel dimensions. `--fit-window` exercises the real launch geometry during verification.
+
 ## Viewing another town
 
 `shown()` selects the village presented by both the world and the HUD. Entering a visit clears outstanding tools and preserves the home camera. Read-only behavior is enforced in command handling as well as button visibility. A save taken while visiting still restores the home camera and both simulation states.

@@ -38,6 +38,12 @@ func plot(cell: int) -> Vector2:
 
 func run() -> void:
 	game = Island.instantiate()
+	var retina: Rect2i = game.fit_window(Rect2i(0,66,3456,2168),2.0)
+	assert(retina == Rect2i(288,250,2880,1800))
+	for area in [Rect2i(0,25,1280,775),Rect2i(-2000,0,2000,1080),Rect2i(0,66,2560,1534)]:
+		var fitted: Rect2i = game.fit_window(area,1.0)
+		assert(area.encloses(fitted))
+		assert(fitted.size.x*10 == fitted.size.y*16)
 	game.isolated = true
 	root.add_child(game)
 	await process_frame
