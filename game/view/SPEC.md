@@ -14,6 +14,8 @@ Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gatheri
 
 At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump at the felled tree until the sapling grows back.
 
+The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts a line, reels in the catch and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.
+
 At the shipyard, show an open hull, fitted rig and unfurled sails as each stage completes. The Skylark moves out to sea after taking on provisions.
 
 Place a fluttering standard at each flag. Stack up to six waiting goods at the foot of the pole and show a driver alongside each assigned mule. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.

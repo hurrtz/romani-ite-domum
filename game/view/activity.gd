@@ -17,16 +17,22 @@ static func seaward(town, cell: int) -> Vector2:
 			best = distance
 	return direction
 
+static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVector2Array:
+	var home := G.pos(cell)
+	var heading := (lane[0]-home).normalized()
+	var offset := 16 if small else 40
+	return PackedVector2Array([home + heading*23,lane[0]-heading*offset+Vector2(0,-8)])
+
 # Routes for the gathering phase are local to the job. A finished load enters
 # the workplace stock before an actual road carrier can take it elsewhere.
-static func tour(town, cell: int) -> PackedVector2Array:
+static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2Array:
 	var home := G.pos(cell)
 	var kind: String = town.s.sites[cell].kind
 	var points := PackedVector2Array()
 	if kind == "pier":
-		var v := seaward(town,cell)
-		points.append(home + v*0.28)
-		points.append(home + v*0.65)
+		if lane.is_empty():
+			lane = channel(town,cell,true)
+		return dock(cell,lane,true)
 	elif kind == "fold":
 		points.append(home + Vector2(-14,10))
 		points.append(home + Vector2(18,9))
@@ -58,7 +64,7 @@ static func tour(town, cell: int) -> PackedVector2Array:
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:
 	var site: Dictionary = town.s.sites[cell]
 	var phase: float = (site.progress + town.STEP * town.rate(site.kind) * alpha) / town.work_seconds(site)
-	var amount := clampf(minf(phase, 1.0-phase)*3.2,0.0,1.0)
+	var amount := clampf(minf(phase,1.0-phase)*(10.0 if site.kind=="pier" else 3.2),0.0,1.0)
 	var pos := amount * (path.size()-1)
 	var j := mini(floori(pos),path.size()-2)
 	var point := path[j].lerp(path[j+1],pos-j)
@@ -67,11 +73,18 @@ static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> A
 		direction *= -1.0
 	return [point.y+2,"work",point,site.kind,direction,phase]
 
+static func embarked(phase: float) -> bool:
+	# Round at animation boundaries so the pier and boat always agree.
+	var hundredths := snappedf(phase*100.0,0.0001)
+	return hundredths>10.0 and hundredths<90.0
+
 static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]
 	var kind: String = obj[3]
 	var v: Vector2 = obj[4]
 	var phase: float = obj[5]
+	if kind=="pier" and embarked(phase):
+		return
 	var busy := phase >= 0.3125 and phase <= 0.6875
 	var side := signf(v.x)
 	var angle := (1 if v.x<0 else 0) + (2 if v.y<0 and not busy else 0)
@@ -87,37 +100,54 @@ static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 		Pen.cargo(on,Book.RECIPES[kind].out,p,v,frame)
 	elif busy:
 		var hand := p+Vector2(4*side,-11)
-		if kind == "pier":
-			var tip := hand + Vector2(20*side,-12+sin(t*2.7)*1.8)
-			var bob := p+v*45.0+Vector2(0,sin(t*2.8))
-			on.draw_line(hand,tip,Color("542e27"),1.4)
-			on.draw_line(tip,bob,Color("fff2c483"),0.7)
-			on.draw_arc(bob,4.0+2.0*sin(t*3),0,TAU,14,Color("ecfff998"),0.7)
-			on.draw_rect(Rect2(bob-Vector2(1,1),Vector2(3,3)),Color("ff7c37"))
-		else:
-			var tint := Color("e1e3cc") if kind in ["quarry","fold"] else Color("f4c664")
-			for i in 4:
-				var age := fmod(t*1.3+i*0.25,1.0)
-				var debris := Vector2(side*(8.0+age*7),2.0+age*9.0-sin(age*PI)*7.0)
-				on.draw_rect(Rect2((hand+debris).round(),Vector2(2,2)),Color(tint,1.0-age))
+		var tint := Color("e1e3cc") if kind in ["quarry","fold"] else Color("f4c664")
+		for i in 4:
+			var age := fmod(t*1.3+i*0.25,1.0)
+			var debris := Vector2(side*(8.0+age*7),2.0+age*9.0-sin(age*PI)*7.0)
+			on.draw_rect(Rect2((hand+debris).round(),Vector2(2,2)),Color(tint,1.0-age))
+
+static func harbour(town) -> Dictionary:
+	# Berths keep a stable order even if the player adds a neighbouring yard.
+	var lanes := {}
+	for cell in town.s.sites:
+		var kind: String = town.s.sites[cell].kind
+		if kind in ["pier","wharf","yard"]:
+			lanes[cell] = channel(town,cell,kind == "pier",lanes)
+	return lanes
+
+static func clearance(town, origin: Vector2, dest: Vector2, small: bool, lanes: Dictionary) -> float:
+	var scale := Vector2(1.0,1.65)
+	var cost := 0.0
+	for other in lanes:
+		var lane: PackedVector2Array = lanes[other]
+		var ends := Geometry2D.get_closest_points_between_segments(origin*scale,dest*scale,
+			lane[0]*scale,(lane[0]+lane[1])*scale)
+		var width := (45 if small else 78) + (45 if town.s.sites[other].kind == "pier" else 78)
+		cost += maxf(0,width-ends[0].distance_to(ends[1]))*0.12
+	return cost
 
 # Sample water under the whole hull instead of using the grid's first empty
 # neighbour. The beach extends past the last buildable cell.
-static func channel(town,cell: int) -> PackedVector2Array:
+static func channel(town,cell: int, small := false, lanes := {}) -> PackedVector2Array:
 	var p := G.offset(cell)
 	var best := -INF
 	var result := PackedVector2Array()
-	var side := G.unproject(Vector2(48,0))
+	var side := G.unproject(Vector2(31 if small else 63,0))
+	var target := 0.95 if small else 3.6
+	var preferred := seaward(town,cell).normalized()
 	for i in 32:
 		var direction := Vector2.from_angle(i*TAU/32)
 		var projected := G.project(direction)
 		var berth := 0.0
 		var distance := 0.0
 		var reach := 0.0
-		for k in range(6,35):
+		for k in range(3 if small else 6,35):
 			distance = k*0.2
 			var separation := (projected*distance).abs()
-			if separation.x < 99 and separation.y < 115 and separation.x + separation.y < 150:
+			if small:
+				if separation.x < 62 and separation.y < 66:
+					continue
+			elif separation.x < 104 and separation.y < 124 and separation.x + separation.y < 155:
 				continue
 			var spot := p + direction*distance
 			var level := maxf(G.elevation(spot,town.s.seed),maxf(
@@ -126,13 +156,19 @@ static func channel(town,cell: int) -> PackedVector2Array:
 				if berth == 0.0:
 					berth = distance
 				reach = distance-berth
-				if reach >= 3.6:
+				if reach >= target:
 					break
 			elif berth > 0.0:
 				break
 		if berth == 0:
 			continue
-		var score := minf(3.6,reach)*4.0 - berth + projected.length()*0.004
+		var score := minf(target,reach)*4.0 - berth + projected.length()*0.004
+		if small:
+			score -= (projected*berth).length()*.028
+			score -= (projected.normalized()-preferred).length()*2.5
+		if not lanes.is_empty():
+			var origin := G.pos(cell)+projected*berth
+			score -= clearance(town,origin,origin+projected*reach,small,lanes)
 		if score > best:
 			best = score
 			result = PackedVector2Array([G.pos(cell)+projected*berth,projected*reach])
@@ -140,6 +176,16 @@ static func channel(town,cell: int) -> PackedVector2Array:
 		var out := seaward(town,cell)
 		return PackedVector2Array([G.pos(cell)+out*2.0,out*3.0])
 	return result
+
+static func cargo(town, cell: int, since: float) -> Array:
+	if since >= 0.0 and since < 5.0 and town.s.orders>0:
+		return Book.ORDERS[(town.s.orders-1)%Book.ORDERS.size()].cargo.keys()
+	if since < 8.0 or not town.s.sites.has(cell):
+		return []
+	var b: Dictionary = town.s.sites[cell]
+	var current: Array = town.order().cargo.keys()
+	var units := clampi(floori(current.size()*b.progress/town.work_seconds(b)+0.47),0,current.size())
+	return current.slice(0,units)
 
 static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
 	if route.is_empty():
@@ -149,7 +195,9 @@ static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array
 	var sail := clampf(minf(since,10.0-since)*0.20,0.0,1.0)
 	var point := route[0] + out * (0.8*sail)
 	point += Vector2(3.0*cos(elapsed),sin(elapsed*1.4)*2.0)
-	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail]
+	var worked: float = town.s.sites.get(cell,{}).get("progress",0.0)
+	var moored: bool = worked > 0.0 and worked < 9.6 and since>=9.6
+	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail,since>5.0 and since<10.0,moored,cargo(town,cell,since)]
 
 static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
 	var stage: int = town.s.sites[cell].stage
@@ -163,29 +211,3 @@ static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array
 	var point := route[0] + out * travel
 	point += Vector2(roundf(2.0*sin(elapsed)),roundf(1.7*cos(elapsed*1.6)))
 	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel]
-
-static func draw_skylark(on: Node2D,obj: Array,t: float) -> void:
-	var p: Vector2 = obj[2]
-	var out: Vector2 = obj[4]
-	var fade: float = obj[5]
-	var motion: float = obj[6]
-	if motion > 0:
-		for i in 12:
-			var turn := fmod(t*0.68+i/12.0,1.0)
-			var width := 1.0+turn*6
-			var wake := p-out.normalized()*(33+turn*54)
-			var spread := Vector2(0,turn*10+2)
-			var tint := Color("dafbf5",fade*(1.0-turn)*minf(1.0,motion*32.0))
-			for point in [wake-spread,wake+spread]:
-				on.draw_line(point,point+Vector2(width,0),tint,1.4)
-	on.draw_set_transform(p.round(),0.0,Vector2(-1 if out.x < 0 else 1,1))
-	Pen.sprite(on,Pen.HOUSES[on.model.s.culture],16+obj[3],Vector2.ZERO,1.0,Color(Color.WHITE,fade))
-	on.draw_set_transform(Vector2.ZERO)
-
-static func draw_ship(on: Node2D,obj: Array, t: float) -> void:
-	var p: Vector2 = obj[2]
-	var alpha: float = obj[3]
-	for i in 9:
-		var point := p + Vector2(sin(1.07*i+t)*36,5 + i*0.7)
-		on.draw_line(point,point+Vector2(11,0),Color(0.87,1.0,0.9,0.52*alpha),1.2)
-	Pen.sprite(on, Pen.NATURE, 13, p, 1.0, Color(Color.WHITE,alpha))

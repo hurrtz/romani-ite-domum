@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
 const Pen = preload("brush.gd")
@@ -40,12 +41,12 @@ func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
 	trees.clear()
-	channels.clear()
+	channels = Activity.harbour(model)
 	for site in model.s.sites:
-		if model.s.sites[site].kind in ["wharf","yard"]:
-			channels[site] = Activity.channel(model,site)
-		if Activity.WORKERS.has(model.s.sites[site].kind):
-			tours[site] = Activity.tour(model,site)
+		if model.s.sites[site].kind=="wharf":
+			tours[site] = Activity.dock(site,channels[site],false)
+		elif Activity.WORKERS.has(model.s.sites[site].kind):
+			tours[site] = Activity.tour(model,site,channels.get(site,PackedVector2Array()))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = model.s.seed
 	for cell in model.s.land:
@@ -137,7 +138,13 @@ func _draw() -> void:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
 			continue
-		var vessel := Activity.sailing(model,cell,elapsed,channels[cell]) if site.kind == "wharf" else Activity.skylark(model,cell,elapsed,channels[cell])
+		if site.kind in ["pier","wharf"] and visible_area.has_point(G.pos(cell)):
+			Fleet.jetty(self,tours[cell])
+		var vessel := []
+		match site.kind:
+			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
+			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
+			"pier": vessel = Fleet.skiff(model,cell,elapsed,channels[cell],fraction)
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel)
 	collect_roadside(objects)
@@ -180,8 +187,7 @@ func _draw() -> void:
 			"cut": Forestry.draw(self,obj[3])
 			"workshop": Workshop.operate(self,obj[3],obj[2])
 			"work": Activity.draw_worker(self,obj,elapsed)
-			"boat": Activity.draw_ship(self,obj,elapsed)
-			"skylark": Activity.draw_skylark(self,obj,elapsed)
+			"boat","skylark","skiff": Fleet.draw(self,obj,elapsed)
 			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4])
 			"meeting": Visits.meeting(self,obj[2],obj[3])

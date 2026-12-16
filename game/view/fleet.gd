@@ -1,0 +1,155 @@
+extends RefCounted
+
+const Activity = preload("activity.gd")
+const Pen = preload("brush.gd")
+const FLEETS := [preload("../art/fleet_aurelia.png"),preload("../art/fleet_saffron.png"),
+	preload("../art/fleet_fjord.png"),preload("../art/fleet_jade.png")]
+const FRAME := Vector2(208,192)
+const PIVOT := Vector2(104,151)
+const FOAM := Color("def8da")
+enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK }
+
+static func jetty(on: Node2D, route: PackedVector2Array) -> void:
+	var a := route[0]
+	var b := route[1]
+	var axis := (b-a)*Vector2(1,2)
+	var across := axis.normalized().orthogonal()*Vector2(12,6)
+	var count := maxi(2,roundi(axis.length()/7.0))
+	var edge := Color("402536")
+	var light := Color("f6bb71")
+	on.draw_line(a+Vector2(0,8),b+Vector2(0,8),Color("2c2d426c"),15)
+	for side in [-1,1]:
+		var delta: Vector2 = across*side*0.82
+		on.draw_line(a+delta+Vector2(0,3),b+delta+Vector2(0,3),edge,3.8)
+	for i in count+1:
+		var p := a.lerp(b, float(i)/count).round()
+		var start := (p-across).round()
+		var end := (p+across).round()
+		var h := 7.0-3.0*absf(across.x)/12.0
+		on.draw_line(start,end,edge,h+1.4)
+		on.draw_line(start,end,Color("be7846") if i%2 else Color("da9354"),h-0.8)
+		on.draw_line(start-Vector2(0,1),end-Vector2(0,1),light,1.3)
+		for side in [-1,1]:
+			var q: Vector2 = (p+across*side*.79).round()
+			on.draw_rect(Rect2(q,Vector2(1,1)),edge)
+			if (count-i)%4==0:
+				var base: Vector2 = (p+across*side).round()
+				on.draw_rect(Rect2(base-Vector2(2,6),Vector2(5,15)),edge)
+				on.draw_rect(Rect2(base-Vector2(1,5),Vector2(2,12)),Color("855139"))
+				on.draw_rect(Rect2(base-Vector2(1,5),Vector2(3,2)),light)
+
+static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, alpha: float) -> Array:
+	var b: Dictionary = town.s.sites[cell]
+	var phase: float = b.progress
+	if town.producing(cell):
+		phase += town.STEP*town.rate(b.kind)*alpha
+	phase = clampf(phase/town.work_seconds(b),0.0,1.0)
+	var distance := smoothstep(0.10,0.36,phase)-smoothstep(0.66,0.90,phase)
+	var moving := Activity.embarked(phase)
+	var stage := Stage.SKIFF if moving else Stage.MOORED
+	if phase >= 0.35 and phase <= 0.66:
+		stage = Stage.CAST
+	var heading := route[1].normalized()
+	var p := route[0]+route[1]*distance
+	p += Vector2(sin(elapsed*1.6),cos(elapsed*2.7)*1.5)
+	var velocity := sin(PI*distance) if town.producing(cell) else 0.0
+	# A fisher drifts back on the current after taking the catch.
+	return [p.y,"skiff",p,stage,heading,velocity,phase]
+
+static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, movement: float, alpha: float) -> void:
+	var across := axis.orthogonal()
+	across.y *= 0.56
+	for i in 12:
+		var f := fmod(t*0.62+i*0.08333,1.0)
+		var behind := p-axis*(length*(0.6+f*0.7)+f*31)
+		var width := length*(0.26+f*.42)+sin(i*18.7+t*.85)*3.3
+		var strength := alpha*(1-f)*movement*.77
+		for d in [-1,1]:
+			var q: Vector2 = behind + d*width*across
+			on.draw_line(q,q+Vector2(7.5-f*4,0),Color(FOAM,strength),1.5)
+			if f<0.54:
+				on.draw_line(q+Vector2(4,2),q+Vector2(10,2),Color(FOAM,strength*.46))
+	for i in 16:
+		var f := fmod(i*.0625+t*.25,1.0)
+		var q := p+axis*(f-.5)*length*1.6
+		q.y += sin(f*8.0+t*.92)*2.1+4.0
+		var power := sin(f*PI)*alpha
+		on.draw_line(q,q+Vector2(5,0),Color(FOAM,power*.57),1.2)
+
+static func reflection(on, tex: Texture2D, src: Rect2, t: float, alpha: float) -> void:
+	# Mirrored slices break up with distance, while the actual ship stays rigid.
+	for j in 17:
+		var y := 8+2*j
+		var row := Rect2(src.position+Vector2(0,151-6*j),Vector2(FRAME.x,5))
+		var drift := 1.0 + j*.35
+		var x := drift*(sin(j*3.4+t*2)+cos(t*3.1+j*0.92))
+		var point := Vector2(roundf(x)-PIVOT.x,y)
+		var strength := alpha*(1-j/17.0)*0.36
+		on.draw_texture_rect_region(tex,Rect2(point,Vector2(FRAME.x,2)),row,Color(.53,.86,.96,strength))
+
+static func draw(on: Node2D, obj: Array, t: float) -> void:
+	var p: Vector2 = obj[2]
+	var stage := 0
+	var axis: Vector2 = obj[4].normalized()
+	var alpha := 1.0
+	var motion := 0.0
+	var small: bool = obj[1] == "skiff"
+	var bounce := 0.011
+	var clock := t
+	if small:
+		stage = obj[3]
+		motion = obj[5]
+		bounce = 0.027
+		clock = obj[6]*18
+	elif obj[1] == "boat":
+		alpha = obj[3]
+		stage = Stage.BERTH if obj[7] else Stage.TRADER
+		motion = minf(1.0,obj[5]*5)
+		if obj[6]:
+			axis = -axis
+	else:
+		stage = Stage.KEEL+obj[3]-1
+		alpha = obj[5]
+		motion = minf(1.0,obj[6]*32)
+	if alpha <= 0.0:
+		return
+	var face := Vector2(-1 if axis.x<0 else 1,1)
+	var down := int(axis.y>=0)
+	var row := stage*2+down
+	var frame := int(clock*6)%8
+	var tex: Texture2D = FLEETS[on.model.s.culture]
+	var src := Rect2(Vector2(frame,row)*FRAME,FRAME)
+	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
+	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
+	var wake := -heading if small and obj[6]>0.66 else heading
+	ripples(on,p,wake,t,length,motion,alpha)
+	on.draw_set_transform(p.round(),0.0,face)
+	reflection(on,tex,src,t,alpha)
+	for i in 7:
+		var y := sin(t*1.83+i*.5)*1.3
+		var a := Vector2(-length*.82,(-0.2 if down else 0.2)*length+1+i+y)
+		var b := Vector2(length*.77,(0.2 if down else -0.2)*length+1+i-y)
+		on.draw_line(a,b,Color(.056,.2,.24,alpha*.19),2.6)
+	var rock := sin(t*1.8+p.x*.018)*bounce
+	on.draw_set_transform(p.round(),rock,face)
+	on.draw_texture_rect_region(tex,Rect2(-PIVOT,FRAME),src,Color(Color.WHITE,alpha))
+	if obj[1] == "boat":
+		var load: Array = obj[8]
+		for i in load.size():
+			var center := Vector2(-14+14*i,-19+(i-1)*(3 if down else -3))
+			on.draw_rect(Rect2(center-Vector2(7,6), Vector2(14,12)),Color("432536",alpha))
+			on.draw_rect(Rect2(center-Vector2(6,5), Vector2(12,10)),Color("b47341",alpha))
+			var id := Pen.ITEMS.find(load[i])
+			var rect := Rect2(Vector2(id%4,floori(id/4.0))*Pen.ICON,Pen.ICON)
+			on.draw_texture_rect_region(Pen.GOODS,Rect2(center-Vector2(7,8),Vector2(14,14)),rect,Color(Color.WHITE,alpha))
+	if stage == Stage.CAST:
+		var hook := Vector2(24,15) if down else Vector2(39,-2)
+		for j in 2:
+			var radius := fmod(t*5.0+j*4,8.0)
+			on.draw_arc(hook,radius+1,0,TAU,16,Color(FOAM,0.8-radius*.09),1.2)
+		if obj[6]>0.57:
+			var catch: float = (obj[6]-0.57)/0.09
+			Pen.icon(on,"fish",hook.lerp(Vector2(2,-17),catch)-Vector2(0,sin(PI*catch)*16),14)
+	if small and obj[6]>0.66 and obj[6]<0.9:
+		Pen.icon(on,"fish",Vector2(-13,-16),12)
+	on.draw_set_transform(Vector2.ZERO)

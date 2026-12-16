@@ -10,7 +10,7 @@ const Landscape = preload("view/landscape.gd")
 const Saves = preload("storage/saves.gd")
 const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
-const HOME_CAMERA := Vector2(0, 4)
+const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 
 var council := Orders.new()
@@ -414,6 +414,10 @@ func act(command: String) -> void:
 				close_up = true
 				center = G.pos(selected)+Vector2(15,-13)
 				magnification = 3.2
+				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:
+					var lane: PackedVector2Array = Landscape.Life.Activity.harbour(shown())[selected]
+					var distance := 0.55 if shown().s.sites[selected].kind == "pier" else 0.12
+					center = G.pos(selected).lerp(lane[0]+lane[1]*distance,0.5)+Vector2(48,-23)
 		"inspect":
 			modal = ""
 			reset_tools()

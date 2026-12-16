@@ -63,7 +63,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		"tanner": tannery(on,base+Vector2(10,17),t,ratio,working)
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
-		_: trades(on,base,t,ratio,working,kind,b)
+		_: trades(on,base,t,ratio,working,kind,b,cell)
 
 static func sawmill(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
 	prop(on,0,p,0.93)
@@ -207,7 +207,7 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				if phase>0.25:
 					cloud(on,pan,t,Color("fff367"),true)
 
-static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String, b: Dictionary) -> void:
+static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String, b: Dictionary, cell: int) -> void:
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
@@ -241,7 +241,19 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				if phase>0.35:
 					Pen.icon(on,"bread",end+Vector2(0,-2),13)
 				cloud(on,front-Vector2(0,14),t,Color("fff2e491"))
-		"mill","pantry","market","inn","wharf","yard","barracks":
+		"wharf":
+			var path: PackedVector2Array = on.tours[cell]
+			var cargo: Array = on.model.needs(b).keys()
+			if busy and not cargo.is_empty():
+				var step := phase*cargo.size()
+				var part: String = cargo[mini(int(step),cargo.size()-1)]
+				var fraction := fmod(step,1.0)
+				var amount := smoothstep(0,0.50,fraction)-smoothstep(0.55,1,fraction)
+				var position := path[0].lerp(path[1],amount*0.81)
+				var deliver := fraction<0.53
+				var left := (path[1].x<path[0].x)==deliver
+				hand(on,role,position,Pen.Pose.LADEN if deliver else Pen.Pose.WALK,t,left,part if deliver else "")
+		"mill","pantry","market","inn","yard","barracks":
 			if kind in ["pantry","inn","market"]:
 				prop(on,23,front,0.74)
 			if not busy:
