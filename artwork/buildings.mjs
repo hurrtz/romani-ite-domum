@@ -346,9 +346,20 @@ for (let i of [-1,1]) {
 }
 for (let i=0;i<4;i++) s.line(29,-46+i,-18,-32+i,[ink,sun,wood,ink][i])
 s.line(-15,-29,-15,-9,ink)
-for (let j=0;j<3;j++) for(let i=0;i<4-j;i++) {
-  const x=-31+10*i+4*j,y=5+i*4-6*j
-  s.rect(x,y,11,8,ink);s.rect(x+1,y+1,9,6,0x797987);s.rect(x+1,y+1,9,2,0xc4bdac);s.rect(x+1,y+3,3,4,0xa3a5a4)
+// Dress the crane and build the pile in the same projection as the shed.
+s.ellipse(-15,-29,3,3,ink);s.ellipse(-15,-29,2,2,sun);s.dot(-15,-29,ink)
+s.line(-16,-28,-16,-11,0xf2bd67)
+s.line(-15,-11,-19,-6,wood);s.line(-15,-11,-11,-6,sun)
+for (let i=0;i<4;i++) for(let j=0;j<3-i%2;j++) {
+  const x=-35+10*i,y=6+i*4-j*6
+  const p=(u,v)=>[x+u,y+v]
+  const grey=[0x675e65,0x776a6d,0x716979][(i+j)%3]
+  s.poly([p(-5,-1),p(4,3),p(4,9),p(-5,5)],0x9c9490,ink)
+  s.poly([p(4,3),p(10,0),p(10,6),p(4,9)],grey,ink)
+  s.poly([p(-5,-1),p(1,-4),p(10,0),p(4,3)],0xd6c6a9,ink)
+  s.line(...p(-3,0),...p(3,3),0xf3ddad)
+  s.line(...p(6,5),...p(7,4),0x554b57)
+  s.dot(x-1,y+4,0xc0ad95)
 }
 barrel(15,9)
 s.frame(4); turf(40); house({a:15,b:18,h:23,pitch:22,roof:red,smoke:true,mirror:true})
@@ -357,13 +368,20 @@ for(const x of [-43,-20]){s.rect(x,Math.round((x+44)*.5)-25,2,25,ink);s.rect(x,M
 s.line(-43,-25,-20,-14,ink)
 for(let i=0;i<3;i++){const x=-40+i*6,y=-23+i*3; s.rect(x,y,5,9,[trim[4],0xffedb5,sea[3]][i]);s.line(x,y,x+4,y+2,light)}
 s.frame(5); turf(50)
-for (let i=-26;i<=26;i+=2) for(let j=0;j<6;j++) {
-  const x=i+j*4, y=12-i*.48+j*1.8
-  if (y>27) continue
-  s.line(x,y,x-1,y-9,0x9c5e28);s.line(x,y-5,x+1,y-rnd(9,13),pick([0xffb52f,0xf3cb41,0xffed83]))
-}
 house({x:-11,y:-5,a:16,b:16,h:21,pitch:24,roof:straw,smoke:true})
-fence(1,28,6,-1);barrel(-30,9);bush(-40,0)
+// Thatched sheaves in the yard. Keep the entrance free for the farmer.
+for(let j of [2,1,0]){
+  const x=23+j*7, y=8-j*4
+  s.ellipse(x,y,7,3,0x50302c)
+  for(let n=-5;n<=5;n++){
+    const end=x+n,v=y+Math.round(Math.abs(n)*-.4)
+    s.line(end,v,x+Math.round(n/3),y-9,straw[3+(n+5)%3])
+    s.line(x+Math.round(n/3),y-8,end,y-17+(n*n)%5,straw[4+(n+6)%3])
+    s.line(end,y-14+(n*n)%4,end+Math.sign(n),y-18+(n*n)%4,straw[5+(n+6)%2])
+  }
+  s.line(x-3,y-8,x+4,y-8,ink);s.line(x-3,y-7,x+3,y-7,sun)
+}
+fence(17,20,4,-1);barrel(-30,9);bush(-40,0)
 s.frame(6); turf(39); house({x:9,y:2,a:15,b:16,h:17,pitch:18,roof:straw})
 tower(-5,4,20,60,red);barrel(25,11);barrel(34,7);bush(-25,8)
 s.frame(7); turf(); chimney(-18,-31,39); chimney(-5,-33,45)

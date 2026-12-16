@@ -3,7 +3,8 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
-const WORKERS := {"quarry":10,"farm":7,"pier":1,"fold":4}
+const Workshop = preload("workshop.gd")
+const WORKERS := {"quarry":10,"pier":1}
 
 static func seaward(town, cell: int) -> Vector2:
 	var direction := Vector2(1,0)
@@ -33,15 +34,6 @@ static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2
 		if lane.is_empty():
 			lane = channel(town,cell,true)
 		return dock(cell,lane,true)
-	elif kind == "fold":
-		points.append(home + Vector2(-14,10))
-		points.append(home + Vector2(18,9))
-	elif kind == "farm":
-		points.append(home + Vector2(2,15))
-		for step in G.STEPS:
-			if town.open_land.has(cell+step) and not town.s.roads.has(cell+step):
-				points.append(G.pos(cell+step) + Vector2(0,12))
-				break
 	elif Book.RESOURCE.has(kind):
 		var shortest := []
 		for dest in G.near(cell,3.1):
@@ -63,7 +55,8 @@ static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2
 
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:
 	var site: Dictionary = town.s.sites[cell]
-	var phase: float = (site.progress + town.STEP * town.rate(site.kind) * alpha) / town.work_seconds(site)
+	var extra: float = town.STEP*town.rate(site.kind)*alpha if town.producing(cell) else 0
+	var phase: float = (site.progress+extra)/town.work_seconds(site)
 	var amount := clampf(minf(phase,1.0-phase)*(10.0 if site.kind=="pier" else 3.2),0.0,1.0)
 	var pos := amount * (path.size()-1)
 	var j := mini(floori(pos),path.size()-2)
@@ -71,14 +64,15 @@ static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> A
 	var direction := (path[j+1]-path[j]).normalized()
 	if phase > 0.68:
 		direction *= -1.0
-	return [point.y+2,"work",point,site.kind,direction,phase]
+	return [point.y+2,"work",point,site.kind,direction,phase,site.progress+extra]
 
 static func embarked(phase: float) -> bool:
 	# Round at animation boundaries so the pier and boat always agree.
 	var hundredths := snappedf(phase*100.0,0.0001)
 	return hundredths>10.0 and hundredths<90.0
 
-static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
+static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
+	var t: float = obj[6]
 	var p: Vector2 = obj[2]
 	var kind: String = obj[3]
 	var v: Vector2 = obj[4]
@@ -88,23 +82,25 @@ static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 	var busy := phase >= 0.3125 and phase <= 0.6875
 	var side := signf(v.x)
 	var angle := (1 if v.x<0 else 0) + (2 if v.y<0 and not busy else 0)
-	var frame := int(t * (6 if busy else 12)) % 8
+	var frame := int(t * (8 if busy else 12)) % 8
 	on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("2d242567"),3)
 	var pose := Pen.Pose.WALK
 	if busy:
-		pose = Pen.Pose.STRIKE if kind == "quarry" else Pen.Pose.STIR
+		pose = Pen.Pose.STRIKE
 	elif phase > 0.6875:
 		pose = Pen.Pose.LADEN
 	Pen.person(on,on.model.s.get("culture",0),WORKERS[kind],angle,pose,frame,p)
 	if phase>0.6875:
 		Pen.cargo(on,Book.RECIPES[kind].out,p,v,frame)
 	elif busy:
-		var hand := p+Vector2(4*side,-11)
-		var tint := Color("e1e3cc") if kind in ["quarry","fold"] else Color("f4c664")
-		for i in 4:
-			var age := fmod(t*1.3+i*0.25,1.0)
-			var debris := Vector2(side*(8.0+age*7),2.0+age*9.0-sin(age*PI)*7.0)
-			on.draw_rect(Rect2((hand+debris).round(),Vector2(2,2)),Color(tint,1.0-age))
+		Workshop.mallet(on,p,t,int(side))
+		if frame<4:
+			return
+		var hand := p+Vector2(side*13,-11)
+		for i in 7:
+			var age := fmod(t*1.3+i/7.0,1.0)
+			var debris := Vector2(side*(6.0-age*11),2.0+age*9.0-sin(age*PI)*11.0)
+			on.draw_rect(Rect2((hand+debris).round(),Vector2(3,2)),Color(Color("dedcc6"),1.0-age))
 
 static func harbour(town) -> Dictionary:
 	# Berths keep a stable order even if the player adds a neighbouring yard.

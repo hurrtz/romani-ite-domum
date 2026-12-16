@@ -12,6 +12,8 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. The sawmill feeds and splits a trunk. The brewery pours, stirs and serves. The tannery stretches, scrapes and rolls a hide. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
 
+At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
+
 At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump at the felled tree until the sapling grows back.
 
 The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts a line, reels in the catch and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.

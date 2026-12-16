@@ -26,6 +26,8 @@ Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 
 **Decision · 2026-12-16.** Draw stonework after the dirt road and only up to the midpoint of each adjacent segment. This matches the time saved on each half-crossing. The overlay shares the road revision cache.
 
+**Decision · 2026-12-16.** [Husbandry](husbandry.gd) allocates up to three unbuilt plots to each farm, one per farm per pass. The first is the active crop. Smaller perimeter beds are decorative. The same recipe-clock fraction controls furrows, planted area, height and colour, the harvest edge, the worker and sheaves. Allow infill by moving the work onto a small bed beside the barn. The [rural tests](husbandry_test.gd) include a farm surrounded during a shift.
+
 ## Community textures
 
 **Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use 40 entries per community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.

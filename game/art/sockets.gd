@@ -57,7 +57,7 @@ const WINDOWS := {
 	80: [Vector2(36, -16), Vector2(36, -34), Vector2(-23, -69), Vector2(21, 4), Vector2(9, 10), Vector2(-11, -7)],
 	81: [Vector2(21, -10), Vector2(1, 0), Vector2(-27, -17)],
 	82: [Vector2(-41, -14), Vector2(15, -24)],
-	83: [Vector2(-15, -28)],
+	83: [],
 	84: [Vector2(-25, -10), Vector2(-7, -1), Vector2(19, -22)],
 	85: [Vector2(14, -14), Vector2(-2, -6), Vector2(-28, -26)],
 	86: [Vector2(-5, -61)],

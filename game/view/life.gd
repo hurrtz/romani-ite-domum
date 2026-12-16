@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Husbandry = preload("husbandry.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
@@ -17,6 +18,7 @@ var scenery := []
 var tours := {}
 var trees := {}
 var channels := {}
+var farms := {}
 var static_revision := -1
 var season := -1
 var carriers := {}
@@ -42,6 +44,11 @@ func create_groves() -> void:
 	tours.clear()
 	trees.clear()
 	channels = Activity.harbour(model)
+	farms = Husbandry.plots(model)
+	var cropland := {}
+	for beds in farms.values():
+		for plot in beds:
+			cropland[plot] = true
 	for site in model.s.sites:
 		if model.s.sites[site].kind=="wharf":
 			tours[site] = Activity.dock(site,channels[site],false)
@@ -71,14 +78,7 @@ func create_groves() -> void:
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
 				if model.s.sites.has(cell) or model.s.roads.has(cell):
 					continue
-				var fields := false
-				for d in [1, -1, G.SIDE, -G.SIDE]:
-					var b: Dictionary = model.s.sites.get(cell + d, {})
-					if b.get("kind") == "farm" and b.ready:
-						prop(p, 10, 0.98)
-						fields = true
-						break
-				if fields:
+				if cropland.has(cell):
 					continue
 				if patch < 0.64:
 					prop(p + delta, 9 if cell % 2 == 0 else 15, 0.88)
@@ -115,6 +115,9 @@ func _draw() -> void:
 		return
 	var objects := []
 	var jobs := {}
+	for cell in farms:
+		if visible_area.has_point(G.pos(cell)):
+			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
@@ -132,7 +135,9 @@ func _draw() -> void:
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready or Workshop.ROLE.has(site.kind):
 				objects.append([p.y+20,"workshop",p,cell])
-			if tours.has(cell) and model.producing(cell):
+			if site.ready and site.kind=="fold":
+				objects.append([p.y+23,"flock",p,cell])
+			if tours.has(cell) and site.kind in Activity.WORKERS and (model.producing(cell) or (site.ready and site.progress>0)):
 				objects.append(Activity.worker(model,cell,tours[cell],fraction))
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
@@ -187,6 +192,10 @@ func _draw() -> void:
 			"cut": Forestry.draw(self,obj[3])
 			"workshop": Workshop.operate(self,obj[3],obj[2])
 			"work": Activity.draw_worker(self,obj,elapsed)
+			"farmer": Husbandry.draw_farmer(self,obj)
+			"garden": Husbandry.crop(self,obj[2],obj[3],.42)
+			"flock": Husbandry.flock(self,obj[3],obj[2])
+			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
 			"boat","skylark","skiff": Fleet.draw(self,obj,elapsed)
 			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4])
@@ -286,8 +295,6 @@ func draw_house(cell: int, p: Vector2) -> void:
 		for n in mini(4,model.amount(cell,"log")):
 			var end := gate + Vector2(-9,-2-n*3)
 			Forestry.trunk(self,end,end+Vector2(19,-9),0.58)
-	if kind == "fold":
-		Pen.sprite(self, Pen.NATURE, 14, p + Vector2(10 + 3 * sin(elapsed * 0.4), 12), 0.95)
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
@@ -320,10 +327,15 @@ func draw_house(cell: int, p: Vector2) -> void:
 			draw_circle(badge + Vector2(0, 4), 1.4, Color("ffba78"))
 
 func draw_wildlife() -> void:
+	if season in [0,1] and fmod(elapsed,150.0)<81.0 and not model.raining():
+		for i in 14:
+			var drift := elapsed*(.55+(i%3)*.061)+i
+			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))
+			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
+			if visible_area.has_point(p):
+				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,p,.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)
-		var h := sin(elapsed * 3.4 + i * 5.2) * 3
-		for dx in [-1, 1]:
-			draw_line(p, p + Vector2(dx * 5, h-2), Color("2c505c9f"), 2.8)
-			draw_line(p + Vector2(0, -1), p + Vector2(dx * 5, h-3), Color("fff7cd"), 1.4)
+		var flap := int(elapsed*6.7+i*2)%8
+		Husbandry.animal(self,6,flap,p,.57 if i%2 else .72,i%2==1)
