@@ -3,6 +3,7 @@ extends RefCounted
 const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
+const Trails = preload("trails.gd")
 const Woodland = preload("woodland.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
@@ -21,6 +22,8 @@ var territory: Dictionary
 var relics: Dictionary
 var open_land: Dictionary
 var paths := {}
+var crossings := {}
+var footpaths := {}
 var revision := 0
 var notices := []
 
@@ -76,6 +79,8 @@ func reindex() -> void:
 	linked = G.connected(s.roads)
 	territory = coverage()
 	relics = Landmarks.discover(self)
+	crossings = Trails.crossings(s)
+	footpaths.clear()
 	open_land = {}
 	paths.clear()
 	revision += 1
@@ -150,6 +155,12 @@ func spur(cell: int) -> Array:
 				goals[G.HOME + step] = true
 	return G.path(cell, -1, open_land, goals)
 
+func gathering_routes(cell: int, kind: String) -> Array:
+	var key := [cell,kind]
+	if not footpaths.has(key):
+		footpaths[key] = Trails.paths(s,cell,kind)
+	return footpaths[key]
+
 func can_build(cell: int, kind: String, auto_road := true) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
@@ -172,9 +183,15 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "This plot is in use"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
+	if crossings.has(cell):
+		var existing: String = s.sites[crossings[cell]].kind
+		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
 	if kind in Book.COASTAL and not G.coast(s.land, cell):
 		return "Choose a plot beside the sea"
-	if Book.RESOURCE.has(kind):
+	if kind in ["lodge","quarry"]:
+		if gathering_routes(cell,kind).is_empty():
+			return "Needs a walk to trees within 3 plots" if kind=="lodge" else "Needs a walk to granite within 3 plots"
+	elif Book.RESOURCE.has(kind):
 		var found := false
 		for n in G.near(cell, 3.1):
 			if s.land.get(n) == Book.RESOURCE[kind]:

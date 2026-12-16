@@ -57,6 +57,8 @@ After the light is lit, a shipyard can be built on a coastal plot outside the Ha
 
 ## Woodland
 
+Lodges and quarries need a walkable path to a source within three plots. Roads may share a trail. Another building may divert a trail but must leave a route to at least one source, even once every tree has regrown.
+
 A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a stump, then a sapling, and matures after 32 seconds. A full, disconnected or paused lodge does no work.
 
 ## Workshops and market

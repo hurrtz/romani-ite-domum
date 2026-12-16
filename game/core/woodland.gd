@@ -1,41 +1,15 @@
 extends RefCounted
 
 const G = preload("grid.gd")
-const RADIUS := 3.1
+const Trails = preload("trails.gd")
 const REGROW := 320
 const GATE := Vector2(26,16)
 enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
 const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Dragging a log","Stacking timber"]
 
-# A shortest footpath, breaking ties by distance and then cell key. A trail
-# may cross a road. Avoid occupied yards and walking through a granite face.
 static func choose(s: Dictionary, origin: int) -> Array:
-	var claimed := {}
-	for site in s.sites.values():
-		if site.has("harvest"):
-			claimed[site.harvest.tree] = true
-	var nearby := G.near(origin,RADIUS)
-	var candidates := []
-	var walkable := {}
-	for n in nearby:
-		if s.sites.has(n):
-			continue
-		if s.land.get(n) == "tree" and not s.regrowth.has(n) and not claimed.has(n):
-			candidates.append(n)
-		elif s.land.get(n) == "" or s.regrowth.has(n):
-			walkable[n] = true
-	var path := []
-	var best := INF
-	for tree in candidates:
-		var trail := G.path(origin,tree,walkable)
-		if trail.is_empty():
-			continue
-		var distance := G.offset(origin).distance_squared_to(G.offset(tree))
-		var score: float = trail.size()*100 + distance + tree*0.0001
-		if score < best:
-			path = trail
-			best = score
-	return path
+	var options := Trails.paths(s,origin,"lodge",true)
+	return [] if options.is_empty() else options.front()
 
 static func begin(s: Dictionary, cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]

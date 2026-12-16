@@ -34,16 +34,11 @@ static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2
 		if lane.is_empty():
 			lane = channel(town,cell,true)
 		return dock(cell,lane,true)
-	elif Book.RESOURCE.has(kind):
-		var shortest := []
-		for dest in G.near(cell,3.1):
-			if town.s.land.get(dest) != Book.RESOURCE[kind]:
-				continue
-			var path := G.path(cell,dest,town.open_land)
-			if not path.is_empty() and (shortest.is_empty() or path.size() < shortest.size()):
-				shortest = path
-		for n in shortest:
-			points.append(G.pos(n))
+	elif kind=="quarry":
+		var ways: Array = town.gathering_routes(cell,kind)
+		if not ways.is_empty():
+			for n in ways.front():
+				points.append(G.pos(n))
 		if points.size() > 1:
 			var diff := points[1]-home
 			points[0] = home + Vector2(signf(diff.x)*21,signf(diff.y)*12)

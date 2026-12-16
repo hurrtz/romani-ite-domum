@@ -1,0 +1,42 @@
+extends SceneTree
+
+const G = preload("grid.gd")
+const Sim = preload("voyage.gd")
+const Trails = preload("trails.gd")
+
+func _init() -> void:
+	for kind in ["lodge","quarry"]:
+		var sim := Sim.new()
+		sim.begin(144,"shore")
+		var origin := G.at(-2,1)
+		var through := origin-1
+		var source := origin-2
+		for cell in G.near(origin,Trails.RADIUS):
+			if cell != G.HOME:
+				sim.s.land[cell] = "rock" if kind=="lodge" else "tree"
+		sim.s.land[origin] = ""
+		sim.s.land[source] = sim.Book.RESOURCE[kind]
+		sim.reindex()
+		assert(sim.can_build(origin,kind,false).begins_with("Needs a walk"))
+		assert(sim.gathering_routes(origin,kind).is_empty())
+		sim.s.land[through] = ""
+		sim.reindex()
+		assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
+		assert(sim.build(origin,kind,false)=="")
+		assert(sim.build(through,"house",false).begins_with("Keep the last trail"))
+		if kind=="lodge":
+			sim.s.regrowth[source] = sim.s.tick
+			assert(Trails.paths(sim.s,origin,kind,true).is_empty())
+			assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
+			sim.s.regrowth.clear()
+		assert(sim.pave(origin,through)=="")
+		assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
+		sim.s.roads.erase(through)
+		for tile in [origin,through,source]:
+			sim.s.land[tile+G.SIDE] = ""
+		sim.reindex()
+		assert(sim.build(through,"house",false)=="")
+		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source+G.SIDE,source]])
+		assert(sim.can_build(through+G.SIDE,"house",false).begins_with("Keep the last trail"))
+	print("PASS resource access through growth, road crossings, blocked deposits and detours")
+	quit()
