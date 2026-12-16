@@ -1,31 +1,13 @@
 extends RefCounted
 
 const G = preload("grid.gd")
-const Atlas = preload("landmarks.gd")
+const Trails = preload("trails.gd")
 const RADIUS := 5.1
 enum Phase { LEAVE, DIG, PLANT, WATER, HOME }
 const LABELS := ["Walking to the plot","Preparing the soil","Planting a sapling","Watering the roots","Returning to the nursery"]
 
-# The forester can walk through woodland. Stumps and individual orders are
-# destinations, never a reason to clear a meadow or a road automatically.
 static func paths(s: Dictionary, cell: int) -> Dictionary:
-	var origin := G.offset(cell)
-	var queue := [cell]
-	var cursor := 0
-	var result := {cell:[cell]}
-	while cursor<queue.size():
-		var prev: int = queue[cursor]
-		cursor += 1
-		for delta in G.STEPS:
-			var n: int = prev+delta
-			if result.has(n) or not s.land.has(n) or s.sites.has(n) or s.land[n]=="rock":
-				continue
-			if origin.distance_squared_to(G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
-				continue
-			queue.append(n)
-			result[n] = result[prev]+[n]
-	result.erase(cell)
-	return result
+	return Trails.woods(s,cell,RADIUS)
 
 static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 	var s: Dictionary = town.s

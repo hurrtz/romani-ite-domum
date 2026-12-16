@@ -62,3 +62,23 @@ static func crossings(s: Dictionary) -> Dictionary:
 			if not s.roads.has(n) and not reserved.has(n) and paths(s,cell,b.kind,false,n).is_empty():
 				reserved[n] = cell
 	return reserved
+
+# Foresters and hunters may walk through woods, including the edge of a grove.
+static func woods(s: Dictionary, cell: int, radius: float) -> Dictionary:
+	var origin := G.offset(cell)
+	var queue := [cell]
+	var cursor := 0
+	var result := {cell:[cell]}
+	while cursor<queue.size():
+		var prev: int = queue[cursor]
+		cursor += 1
+		for delta in G.STEPS:
+			var n: int = prev+delta
+			if result.has(n) or not s.land.has(n) or s.sites.has(n) or s.land[n]=="rock":
+				continue
+			if origin.distance_squared_to(G.offset(n))>radius*radius or Atlas.blocks(s,n):
+				continue
+			queue.append(n)
+			result[n] = result[prev]+[n]
+	result.erase(cell)
+	return result
