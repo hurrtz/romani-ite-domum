@@ -1,0 +1,7 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p logs
+scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 1500 --script res://tests/profile.gd > logs/frames.log 2>&1 || { tail -40 logs/frames.log; exit 1; }
+cat logs/frames.log
+grep -q '^PASS' logs/frames.log && ! grep -q 'ERROR:' logs/frames.log

@@ -1,0 +1,47 @@
+extends SceneTree
+
+const Island = preload("../island.tscn")
+var game
+
+func _init() -> void:
+	run.call_deferred()
+
+func measure(label: String) -> void:
+	for i in 45:
+		await process_frame
+	var samples := PackedFloat64Array()
+	var peak_nodes := 0
+	var draw_calls := 0.0
+	for i in 180:
+		var t := Time.get_ticks_usec()
+		await process_frame
+		samples.append(float(Time.get_ticks_usec()-t)/1000.0)
+		peak_nodes = maxi(peak_nodes,get_node_count())
+		draw_calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	samples.sort()
+	print("%s | %.1f fps median | %.2f ms p95 | %.2f ms max | %d nodes | %.0f draws" % [
+		label,1000.0/samples[90],samples[171],samples[-1],peak_nodes,draw_calls/180.0
+	])
+
+func run() -> void:
+	game = Island.instantiate()
+	game.isolated = true
+	root.add_child(game)
+	await measure("Starting village")
+	game.sim.begin(144,"race")
+	for i in range(4330):
+		game.sim.advance()
+	game.visit()
+	game.set_speed(4)
+	await measure("Two towns, visiting Gullhaven 4x")
+	game.magnification = 0.56
+	game.traffic = true
+	await measure("Island and traffic 4x")
+	game.act("ledger")
+	await measure("Ledger")
+	game.sound.shutdown()
+	await create_timer(0.15).timeout
+	game.queue_free()
+	await process_frame
+	print("PASS frame sampling")
+	quit()
