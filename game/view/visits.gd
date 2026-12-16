@@ -55,13 +55,24 @@ static func sparkle(on, p: Vector2, t: float) -> void:
 		on.draw_rect(Rect2((star-Vector2(0,size)).round(),Vector2(1,2*size)),color)
 		on.draw_rect(Rect2((star-Vector2(size,0)).round(),Vector2(2*size,1)),color)
 
+static func lid(m: Dictionary, cell: int, alpha: float) -> int:
+	if m.get("cell")!=cell or m.choice!="search":
+		return 0
+	if m.stage=="back":
+		return 9
+	if m.stage!="meet":
+		return 0
+	return roundi(smoothstep(15,27,m.elapsed+alpha)*9)
+
 static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	var s: Dictionary = on.model.s
 	var t: float = on.elapsed
 	var present: bool = s.mission.get("cell") == cell and s.mission.get("stage") == "meet"
 	if e.id < Atlas.CULTURE:
-		Pen.dwelling(on,"cache",p,s.culture)
-		sparkle(on,p,t)
+		var step := lid(s.mission,cell,on.fraction)
+		Pen.cache(on,e.id,step,p,1.0,on.frost)
+		if step<9:
+			sparkle(on,p,t)
 		return
 	var other: int = e.id-Atlas.CULTURE
 	Pen.dwelling(on,"outpost",p,other)
@@ -106,10 +117,13 @@ static func meeting(on, p: Vector2, m: Dictionary) -> void:
 	var f := int(t*8)%8
 	if m.choice=="search":
 		var dig := p+Vector2(-20,11)
-		Pen.person(on,s.culture,3,0,Pen.Pose.STRIKE,f,dig)
-		Work.mallet(on,dig,t,1)
-		if f>=4:
-			Work.cloud(on,dig+Vector2(12,-5),t,SUN,true)
+		if t<1.9:
+			Pen.person(on,s.culture,3,0,Pen.Pose.STRIKE,f,dig)
+			Work.mallet(on,dig,t,1)
+			if f>=4:
+				Work.cloud(on,dig+Vector2(12,-13),t,SUN,true)
+		else:
+			Pen.person(on,s.culture,3,0,Pen.Pose.GREET,f,dig)
 	elif m.choice=="offer":
 		var step := 37-21*smoothstep(0,2,t)+12*smoothstep(4,6,t)
 		Pen.person(on,s.culture,2,0,Pen.Pose.GREET,f,p+Vector2(-step,26))
@@ -122,7 +136,7 @@ static func meeting(on, p: Vector2, m: Dictionary) -> void:
 		return
 	var reveal := smoothstep(2.4,3.8,t) if m.choice=="search" else smoothstep(3.2,4.7,t)
 	if reveal>0.0:
-		var y := 51 if m.choice=="search" else 85
+		var y := (81 if e.id==Atlas.TRADE else 51) if m.choice=="search" else 85
 		var point := p+Vector2(0,-8-y*reveal)
 		sparkle(on,point+Vector2(0,26),t)
 		Pen.relic(on,e.id,point,12+22*reveal,Color(Color.WHITE,reveal))

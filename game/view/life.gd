@@ -203,6 +203,19 @@ func _draw() -> void:
 	if tracking and not model.s.mission.is_empty():
 		inspected = true
 		target = Visits.point(model.s.mission,fraction,model.s)
+	elif not inspected and global_scale.x>=1.8:
+		# A player can centre the map or stop following while a meeting is
+		# under way. Preserve the same sightline in a stationary close-up.
+		var camera := visible_area.get_center()
+		var radius := 112.0
+		for place in model.s.landmarks:
+			if model.s.landmarks[place].found<0 or not Visits.Atlas.blocks(model.s,place):
+				continue
+			var foot := G.pos(place)
+			if foot.distance_to(camera)<radius:
+				inspected = true
+				radius = foot.distance_to(camera)
+				target = foot
 	if carriers.has(subject):
 		inspected = true
 		target = carriers[subject]

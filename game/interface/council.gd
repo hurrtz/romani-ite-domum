@@ -129,14 +129,16 @@ func council_panel() -> void:
 		plate(row.grow(-1),JADE if focus or hot else OCEAN)
 		var desc := Atlas.direction(key)
 		var title: String = Atlas.NAMES[place.id]
-		var art := "cache" if cache else "outpost"
 		var pos := row.position
 		if unknown:
 			title = "Buried cache" if cache else "Distant lights"
 			Pen.icon(self,"chest" if cache else "home",pos+Vector2(37,39),36)
 			desc += "   ·   Rumour"
 		else:
-			Pen.miniature(self,art,maxi(0,place.id-Atlas.CULTURE),Rect2(pos+Vector2(9,8),Vector2(62,62)),1.0)
+			if cache:
+				Pen.cache(self,place.id,9 if place.resolved>=0 else 0,pos+Vector2(40,56 if place.id==Atlas.TRADE else 46),.68)
+			else:
+				Pen.miniature(self,"outpost",place.id-Atlas.CULTURE,Rect2(pos+Vector2(9,8),Vector2(62,62)),1.0)
 			if place.resolved >= 0:
 				desc = Atlas.RELICS[place.id]
 			elif key == s.mission.get("cell"):
@@ -194,7 +196,10 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	var m: Dictionary = sim.s.mission
 	var village: bool = e.id >= Atlas.CULTURE
 	var byline: String = People.NAMES[e.id-Atlas.CULTURE] if village else "Buried treasure"
-	Pen.house(self,"outpost" if village else "cache",p+Vector2(76,97),maxi(0,e.id-Atlas.CULTURE),0.92 if village else 1.24)
+	if village:
+		Pen.miniature(self,"outpost",e.id-Atlas.CULTURE,Rect2(p+Vector2(14,11),Vector2(121,104)))
+	else:
+		Pen.cache(self,e.id,9 if e.resolved>=0 else 0,p+Vector2(76,94 if e.id==Atlas.TRADE else 78),1.18)
 	write(Atlas.NAMES[e.id],x+150,y+54,24,IVORY,display)
 	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
 	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")

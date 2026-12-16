@@ -6,6 +6,7 @@ const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = [preload("../art/houses.png"),preload("../art/houses_saffron.png"),
 	preload("../art/houses_fjord.png"),preload("../art/houses_jade.png")]
+const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
 const SEAL := 7
 const GOODS = preload("../art/goods.png")
@@ -72,6 +73,14 @@ static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> 
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE * roundf(size*1.17)
 	on.draw_texture_rect_region(GOODS, Rect2((point - span/2).round(), span), src)
+
+static func cache(on: CanvasItem, id: int, step: int, point: Vector2, factor := 1.0, frost := 0.0) -> void:
+	var size := Vector2(128,112)
+	var target := Rect2((point-Vector2(64,85)*factor).round(),size*factor)
+	if frost<1.0:
+		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id)*size,size))
+	if frost>0.0:
+		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id+3)*size,size),Color(Color.WHITE,frost))
 
 static func relic(on: CanvasItem, id: int, point: Vector2, width := 72.0, tint := Color.WHITE) -> void:
 	var source := Rect2(Vector2(id%4,floori(id/4.0))*72,Vector2(72,72))
