@@ -4,7 +4,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 ## Experience
 
-- Direct the settlement by placing buildings, connecting roads and changing priorities. Residents choose their own trips.
+- Direct the settlement by placing buildings, connecting roads and changing priorities. Residents work at allocated stretches of road and in workshops. Flags collect deliveries for the next stretch.
 - Every consignment has an origin, a destination and a visible journey. A stalled workshop should tell you what it needs.
 - Start with a working village. Extend its timber and food supply, trade with visiting ships, and restore the island light. Keep building after the light is lit.
 - Make the island interesting to watch when the player puts the mouse down. Keep logistics tools optional and the landscape readable.
@@ -16,11 +16,12 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 | --- | --- |
 | Hall | Main store and center of the initial territory |
 | Site | A building awaiting supplies or construction |
-| Carrier | A resident assigned to move one consignment at a time |
-| Territory | Land available for building, extended by local infrastructure |
+| Carrier | The resident serving a single stretch of road between flags or entrances |
+| Consignment | One unit ordered from a supplier, carried by successive residents |
+| Territory | Land available for building, extended by staffed garrisons |
 | Charter | Seven milestones guiding development through the lighthouse |
 | Shell | Currency earned from trade and milestones, spent on imports and paving |
-| Wayhouse | A building that claims neighbouring territory for the village |
+| Watch post | The smallest garrison, able to extend a village over a short distance |
 | Gullhaven | The independent settlement competing in the optional harbour race |
 
 ## Decisions
@@ -35,6 +36,16 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 ## After the lighthouse
 
 **Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.
+
+## The four shores
+
+**Decision · 2026-12-16.** Extend the economic game with exploration. Add four playable communities with their own architecture, people and specialties. Use original fictional settlements drawing on Roman, West African Sahelian, Norse and Chinese design traditions. They share the same production rules and can each reach every ending. The setting is fictional.
+
+- Each working road section has its own carrier. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
+- Follow a tree from a living grove to a trimmed log and on to a sawmill. Workshop motion must track work and inputs, including brewing and tanning.
+- Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
+- Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training.
+- Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control voices, effects and music independently.
 
 ## Domain ownership
 

@@ -12,6 +12,8 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Saves | [Durability](game/storage/SPEC.md) | [Format and recovery](game/storage/DESIGN.md) |
 | Sound | [Island sound and music](game/audio/SPEC.md) | [Score](artwork/sound.mjs) and [playback](game/audio/sound.gd) |
 
+[Four shores implementation checklist](docs/specs/four-shores/tasks.md) tracks work in progress.
+
 ## Verification entry points
 
 | Question | Where to check |
