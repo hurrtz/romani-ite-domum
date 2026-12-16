@@ -1,5 +1,6 @@
 extends "bench.gd"
 
+const Harvest = preload("harvest.gd")
 const Timber = preload("forestry.gd")
 const ROLE := {
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
@@ -16,6 +17,9 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var t: float = b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
+	if kind in Harvest.JOBS:
+		Harvest.operate(on,kind,base,t,ratio)
+		return
 	if not ROLE.has(kind):
 		return
 	match kind:

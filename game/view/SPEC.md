@@ -14,6 +14,8 @@ Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gatheri
 
 At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
 
+At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
+
 At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump at the felled tree until the sapling grows back.
 
 The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts a line, reels in the catch and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.

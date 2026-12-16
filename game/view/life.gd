@@ -155,7 +155,7 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
 			objects.append([p.y,"house",p,cell])
-			if Workshop.ROLE.has(site.kind):
+			if Workshop.ROLE.has(site.kind) or site.kind in Workshop.Harvest.JOBS:
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
