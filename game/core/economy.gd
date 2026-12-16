@@ -426,6 +426,7 @@ func work(cell: int) -> void:
 func advance() -> void:
 	s.tick += 1
 	Woodland.grow(s)
+	Wildlife.advance(s)
 	walk()
 	for cell in s.sites:
 		work(cell)

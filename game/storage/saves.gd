@@ -45,6 +45,8 @@ func valid(envelope: Dictionary) -> bool:
 			return false
 		if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
 			return false
+		if not Village.Wildlife.valid(s):
+			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 			return false
 	return not towns.is_empty()
@@ -63,6 +65,9 @@ func migrate(envelope: Dictionary) -> bool:
 			if envelope.version<3:
 				preload("../core/blueprints.gd").upgrade(town)
 			town.merge({"stumps":{},"plots":{}})
+			if not town.get("landmarks") is Dictionary:
+				return false
+			Village.Wildlife.start(town)
 		envelope.version = VERSION
 	return valid(envelope)
 

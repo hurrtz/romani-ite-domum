@@ -7,6 +7,7 @@ const Trails = preload("trails.gd")
 const Crew = preload("crews.gd")
 const Forester = preload("forester.gd")
 const Woodland = preload("woodland.gd")
+const Wildlife = preload("wildlife.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
 var sections: RefCounted
@@ -56,6 +57,7 @@ func start(world_seed := 144, culture := 0) -> void:
 	s.sites[G.at(2, -1)].stock = {"grain": 3}
 	s.sites[G.at(4, 0)].stock = {"fish": 2}
 	Landmarks.populate(s,HALL_RADIUS)
+	Wildlife.start(s)
 	reindex()
 
 func put(cell: int, kind: String, ready: bool) -> void:
