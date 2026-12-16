@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim = preload("../core/charter.gd")
+const Voyage = preload("../core/voyage.gd")
 const G = preload("../core/grid.gd")
 const Saves = preload("saves.gd")
 
@@ -34,6 +35,21 @@ func _init() -> void:
 	assert(disk.read("auto").state.tick == 1471)
 	assert(disk.read_file(disk.path("auto")+".bak").state.tick == 71)
 	assert(disk.summaries().two == "Empty")
+	var race := Voyage.new()
+	race.begin(144,"race")
+	for i in 1450:
+		race.advance()
+	assert(disk.write("two",race,Vector2.ZERO,1.6) == OK)
+	var again := Voyage.new()
+	again.restore(disk.read("two").state)
+	for i in 1800:
+		race.advance()
+		again.advance()
+	assert(again.s == race.s and again.rival.s == race.rival.s)
+	assert(again.rival.s.tick == again.s.tick and again.s.opponent.tick == again.s.tick)
+	again.rival.s.tick += 1
+	assert(disk.write("two",again,Vector2.ZERO,1.6) == ERR_INVALID_DATA)
+	assert(disk.read("two").state.tick == 1450)
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)

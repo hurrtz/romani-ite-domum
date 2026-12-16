@@ -29,6 +29,12 @@ func valid(envelope: Dictionary) -> bool:
 	var state: Dictionary = envelope.state
 	if not state.has_all(["land","sites","roads","carriers","traffic","history","seed","tick","chapter","orders","shells","made","deliveries","eaten","ribbon"]):
 		return false
+	if state.get("mode") == "race":
+		var other = state.get("opponent")
+		if not other is Dictionary or other.get("mode") != "guild" or other.get("tick") != state.tick:
+			return false
+		if not valid({"version":VERSION,"state":other,"center":Vector2.ZERO,"zoom":1.0}):
+			return false
 	if not state.sites is Dictionary or not state.sites.has(G.HOME) or state.sites[G.HOME].get("kind") != "hall":
 		return false
 	if not state.land is Dictionary or not state.roads is Dictionary or not state.carriers is Array:
