@@ -28,3 +28,8 @@ stateDiagram-v2
 Incoming demand counts both reserved and loaded trips. Available stock excludes uncollected reservations. The route combines the approach to a source and the actual delivery. The pickup index separates them. A carrier starts loaded if already at the source. Occupants sharing a road edge slow one another.
 
 **Decision · 2026-12-16.** Keep one persistent resident per carrier. Travel to pickup consumes time, which makes the effect of distance and extra housing visible. Cached site-to-site paths are immutable. Trips own their position along a path.
+## Progress and removal
+
+`charter.gd` extends the economy with milestones, status messages, imports and salvage. The simulation owns the time of day, season and weather. Seven completed chapters latch a permanent result. Removal pauses a building, stops new requests and clears the cell only once its stock and all remaining journeys are gone. Refunds travel back to the Hall.
+
+**Decision · 2026-12-16.** Use a fixed introductory charter on seeded landscapes. Independent order and production counters allow flexible build order. The clock keeps running after the ending.

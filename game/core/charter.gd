@@ -1,0 +1,150 @@
+extends "economy.gd"
+
+const MILESTONES := [
+	{"title": "First planks", "hint": "Build a sawmill to turn logs into planks.", "goal": 6, "target": "saw", "unit": "planks"},
+	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
+	{"title": "A growing village", "hint": "Add two cottages for more carriers.", "goal": 3, "target": "house", "unit": "cottages"},
+	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
+	{"title": "A bolt of blue", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
+	{"title": "The island fleet", "hint": "Supply three ships. Inspect the quay for cargo.", "goal": 3, "target": "wharf", "unit": "orders"},
+	{"title": "A light at sea", "hint": "Build the lighthouse on a free stretch of coast.", "goal": 1, "target": "light", "unit": "light"}
+]
+
+func progress(chapter: int) -> int:
+	match chapter:
+		0: return s.made.get("board", 0)
+		1: return s.made.get("bread", 0)
+		2: return count("house")
+		3, 5: return s.orders
+		4: return s.made.get("cloth", 0)
+		6: return count("light")
+	return 0
+
+func next_kind() -> String:
+	if s.ribbon:
+		return ""
+	if s.chapter == 1 and count("mill", false) > 0:
+		return "oven"
+	if s.chapter == 4 and count("fold", false) > 0:
+		return "loom"
+	return MILESTONES[s.chapter].target
+
+func advance() -> void:
+	super.advance()
+	if s.tick % 5 == 0:
+		finish_salvage()
+		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
+			s.shells += 4
+			notify(MILESTONES[s.chapter].title + "  ·  +4 shells")
+			s.chapter += 1
+			s.ribbon = s.chapter == MILESTONES.size()
+
+func status(cell: int) -> String:
+	var b: Dictionary = s.sites[cell]
+	if b.closing:
+		return "Returning supplies to the hall"
+	if b.paused:
+		return "Paused"
+	if not connected(cell):
+		return "Needs a road to the hall"
+	var lacking := missing(cell)
+	if not lacking.is_empty():
+		var still := missing(cell, true)
+		if still.is_empty():
+			return "Supplies on the road"
+		return "Needs " + Book.label(still)
+	if not b.ready:
+		return "Under construction"
+	match b.kind:
+		"house": return "Supper served" if b.served > s.tick else "Waiting for fish or bread"
+		"hall": return "%d trips completed" % s.deliveries
+		"wharf": return "Loading the ship"
+		"post": return "Wayhouse staffed"
+		"light": return "The light is shining"
+	if amount(cell, Book.RECIPES[b.kind].out) >= LOCAL_LIMIT:
+		return "Output store full"
+	return "Working"
+
+func buy(good: String) -> String:
+	if not Book.PRICES.has(good):
+		return "Choose a trade good"
+	if s.shells < Book.PRICES[good]:
+		return "Not enough shells"
+	s.shells -= Book.PRICES[good]
+	s.sites[G.HOME].stock[good] = amount(G.HOME, good) + 1
+	return ""
+
+func retire(cell: int) -> String:
+	if cell == G.HOME or not s.sites.has(cell):
+		return "Choose a workshop or cottage"
+	var b: Dictionary = s.sites[cell]
+	if b.closing:
+		return "Already being cleared"
+	if b.kind == "post" and b.ready:
+		var before := territory
+		territory = {}
+		claim(G.HOME, 6.35)
+		for n in s.sites:
+			if n != cell and s.sites[n].kind == "post" and s.sites[n].ready and not s.sites[n].closing:
+				claim(n, 5.2)
+		for n in before:
+			if not territory.has(n) and (s.roads.has(n) or (s.sites.has(n) and cell != n)):
+				territory = before
+				return "This wayhouse still supports nearby plots"
+		territory = before
+	if b.ready:
+		for good in Book.COST[b.kind]:
+			var salvage := floori(Book.COST[b.kind][good] * 0.5)
+			b.stock[good] = b.stock.get(good, 0) + salvage
+	b.closing = true
+	b.paused = true
+	finish_salvage()
+	return ""
+
+func finish_salvage() -> void:
+	var cleared := false
+	for cell in s.sites.keys():
+		var b: Dictionary = s.sites[cell]
+		if not b.closing:
+			continue
+		var waiting := false
+		var idle := []
+		for p in s.carriers:
+			if p.path.is_empty() and p.id < people():
+				idle.append(p)
+			if p.cell == cell and p.path.is_empty():
+				p.path = route(cell, G.HOME)
+				p.to = G.HOME
+				idle.erase(p)
+			if cell in p.path:
+				waiting = true
+		for good in b.stock:
+			if b.stock[good] > 0:
+				waiting = true
+				for n in range(available(cell, good)):
+					request(idle, cell, G.HOME, good)
+					if idle.is_empty():
+						break
+		if not waiting:
+			s.sites.erase(cell)
+			cleared = true
+	if cleared:
+		reindex()
+		resize_crew()
+
+func day() -> int:
+	return 1 + floori(s.tick / float(150 * HZ))
+
+func season() -> int:
+	return floori((day() - 1) / 2.0) % 4
+
+func raining() -> bool:
+	var phase: int = (s.tick / HZ + s.seed % 45) % 122
+	return phase >= 101
+
+func town_name() -> String:
+	if s.seed == 144:
+		return "Alder Bay"
+	var first := ["Juniper", "Ember", "Moss", "Rowan", "Willow", "Wind", "Hazel", "Bell"]
+	var last := ["Cove", "Reach", "Haven", "Bank", "Sound", "Isle", "Bay"]
+	return first[s.seed % first.size()] + " " + last[floori(s.seed / 8.0) % last.size()]

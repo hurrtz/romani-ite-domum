@@ -39,7 +39,7 @@ func start(world_seed := 144) -> void:
 
 func put(cell: int, kind: String, ready: bool) -> void:
 	s.sites[cell] = {
-		"kind": kind, "ready": ready, "progress": 0.0, "stock": {},
+		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
 	}
 

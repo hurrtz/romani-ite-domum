@@ -22,3 +22,8 @@
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
+## Charter and exchange
+
+The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone awards four shells. The settlement remains playable after victory.
+
+The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. A wayhouse supporting occupied land must stay until another replaces its coverage.

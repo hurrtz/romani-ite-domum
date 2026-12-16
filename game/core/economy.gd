@@ -193,7 +193,7 @@ func dispatch() -> void:
 		var index := floori(s.tick / 15.0)
 		var dest: int = s.sites.keys()[index % s.sites.size()]
 		var p: Dictionary = idle[index % idle.size()]
-		if dest != p.cell and connected(dest) and s.sites[dest].ready:
+		if dest != p.cell and connected(dest) and s.sites[dest].ready and not s.sites[dest].closing:
 			p.path = route(p.cell, dest)
 			p.cursor = 0
 			p.part = 0.0
