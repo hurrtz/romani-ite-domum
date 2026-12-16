@@ -2,8 +2,23 @@
 
 `node artwork/sound.mjs` composes Homewaters, the island's instrumental theme, with soft plucked strings and a reed melody. It also synthesizes the cove, birds, rain, a wood tap, construction and completion cues. Node and FFmpeg with libmp3lame are needed only to rebuild these tracks. Playback uses Godot assets, offline.
 
-**Decision · 2026-12-16.** Use original music with independent music and sound switches. Keep ambience below the melody and use brief effects to mark deliberate actions. Do not change the Mac's audio settings.
+**Decision · 2026-12-16.** Use original music with independent music, effects and voice controls. Keep ambience below the melody and use brief effects to mark deliberate actions. Do not change the Mac's audio settings.
 
 ## Playback
 
 `sound.gd` mixes the theme and two weather beds. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
+
+## Voices
+
+**Decision · 2026-12-16.** Use short original English lines from ten roles. The same cast works across communities. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
+
+The private build uses Kokoro-82M v1.0 at full precision. Only recreating the clips requires the optional local model. From the repository root, install the pinned tool into the ignored tools folder, then render. The first run downloads weights. The dialogue is synthesized on the Mac.
+
+```sh
+npm install --prefix .tools/voice --no-audit --no-fund --ignore-scripts --save-exact kokoro-js@1.2.1
+node artwork/voices.mjs
+scripts/import
+node artwork/voices.mjs --check
+```
+
+Pass one or more scene names to render specific retakes. The offline check compares the generated table with the cast and checks duration, sample layout, peaks and RMS. Review the spoken result separately after a change.

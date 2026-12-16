@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 scripts/check-art
+node artwork/voices.mjs --check
 scripts/import
 for test_file in game/**/*_test.gd; do
     echo "$test_file"
