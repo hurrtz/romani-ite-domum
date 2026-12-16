@@ -61,10 +61,17 @@ func _draw() -> void:
 	if game.resident >= 0 and game.resident < sim.s.carriers.size():
 		var person: Dictionary = sim.s.carriers[game.resident]
 		var point := Life.person_pos(person,sim,game.accumulator/sim.STEP)
-		draw_dashed_line(G.pos(person.line.front()),G.pos(person.line.back()),Color("fff29c"),2,6)
-		for stop in [person.line.front(),person.line.back()]:
-			diamond(stop,Color("ffe16d"),1.8)
-		draw_arc(point-Vector2(0,11),19.0,0,TAU,32,Color("ffe776"),1.8,true)
+		var a := G.pos(person.line.front())
+		var b := G.pos(person.line.back())
+		draw_line(a,b,Color("472a3981"),3.5,true)
+		draw_dashed_line(a,b,Color("fff29c"),2,5)
+		for stop in [a,b]:
+			draw_circle(stop,6,Color("382535"))
+			draw_circle(stop,4,Color("ffe376"))
+		draw_set_transform(point,0,Vector2(1,.48))
+		draw_circle(Vector2.ZERO,14,Color("411e30ae"))
+		draw_arc(Vector2.ZERO,12,0,TAU,30,Color("ffea89"),2.2,true)
+		draw_set_transform(Vector2.ZERO)
 	if game.suggested >= 0:
 		diamond(game.suggested,Color("ffe16d"),3.0,true)
 		draw_arc(G.pos(game.suggested),9,0,TAU,24,Color("ffea92"),2.5)

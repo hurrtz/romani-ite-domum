@@ -59,6 +59,7 @@ var prior_zoom := DEFAULT_ZOOM
 var suggested := -1
 var survey := {}
 var resident := -1
+var resident_badge := -1
 var hover_person := -1
 var follow := false
 var hover := -1
@@ -256,8 +257,12 @@ func _process(delta: float) -> void:
 			follow = false
 			council.following = false
 		center += move.limit_length() * (600.0 * delta / magnification)
-	if resident >= shown().s.carriers.size():
-		reset_tools()
+	if resident >= 0:
+		var hands: Array = shown().s.carriers
+		if resident >= hands.size() or hands[resident].badge != resident_badge:
+			resident = hands.find_custom(func(p): return p.badge == resident_badge)
+			if resident < 0:
+				reset_tools()
 	if resident >= 0 and follow:
 		var dest := Landscape.Life.person_pos(shown().s.carriers[resident],shown(),accumulator/Sim.STEP)
 		center = dest if not capture.is_empty() else center.lerp(dest,1.0-exp(-8.0*delta))
@@ -277,7 +282,9 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
+	plans.z_index = 1 if traffic or not tool.is_empty() else 0
+	world.life.subject = resident if not hidden_ui or follow else -1
+	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
@@ -309,6 +316,7 @@ func reset_tools() -> void:
 	selected = -1
 	suggested = -1
 	resident = -1
+	resident_badge = -1
 	follow = false
 	tool = ""
 	kind = ""
@@ -403,7 +411,9 @@ func act(command: String) -> void:
 				sound.narrator.speak("relay")
 		"person":
 			reset_tools()
-			resident = int(arg)
+			if int(arg) in range(shown().s.carriers.size()):
+				resident = int(arg)
+				resident_badge = shown().s.carriers[resident].badge
 		"mode": next_mode = arg
 		"culture": next_culture = clampi(int(arg),0,3)
 		"close", "dismiss": cancel()

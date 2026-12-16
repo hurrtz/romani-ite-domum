@@ -66,6 +66,23 @@ func run() -> void:
 	assert(game.resident >= 0)
 	await hit_command("follow")
 	assert(game.follow)
+	# Re-index the road graph while watching a worker. For example, another
+	# town's planner can change roads while the player visits.
+	game.act("person/"+str(game.sim.s.carriers.size()-1))
+	game.act("follow")
+	var chosen: int = game.resident
+	var badge: int = game.resident_badge
+	var split := G.at(1,-2)
+	assert(game.sim.toggle_flag(split) == "")
+	await process_frame
+	await process_frame
+	assert(game.follow and game.resident != chosen)
+	assert(game.sim.s.carriers[game.resident].badge == badge)
+	assert(game.world.life.subject == game.resident)
+	assert(game.sim.toggle_flag(split) == "")
+	await process_frame
+	await process_frame
+	assert(game.follow and game.resident == chosen)
 	await press(KEY_ESCAPE)
 	assert(not game.follow and game.resident == -1)
 	await hit_command("home")

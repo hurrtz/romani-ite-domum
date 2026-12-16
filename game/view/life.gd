@@ -23,6 +23,8 @@ var static_revision := -1
 var season := -1
 var carriers := {}
 var focus := -1
+var subject := -1
+var show_marker := false
 var tracking := false
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
@@ -168,13 +170,17 @@ func _draw() -> void:
 		if person.mule or leading:
 			var mule := p + Vector2(-19,4)
 			objects.append([mule.y,"mule",mule,person,v])
-		objects.append([p.y + 2.0, "person", p, person, v])
+		var layer := INF if person.id == subject else p.y+2.0
+		objects.append([layer,"person",p,person,v])
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
 	if tracking and not model.s.mission.is_empty():
 		inspected = true
 		target = Visits.point(model.s.mission,fraction)
+	if carriers.has(subject):
+		inspected = true
+		target = carriers[subject]
 	var cut := -1
 	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
@@ -182,6 +188,8 @@ func _draw() -> void:
 		if inspected and obj[1] in ["tree","prop","house","workshop"]:
 			var distance: Vector2 = obj[2]-target
 			var blocking := distance.y > 0 and distance.y < 103 and absf(distance.x) < 93
+			if carriers.has(subject):
+				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < 44
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
@@ -226,7 +234,7 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	return a.lerp(b,along) + Vector2(-v.y,v.x) * (3.0 + person.badge % 3)
 
 func ghost(obj: Array, tree: int) -> bool:
-	var pale := Color(1,1,1,0.22)
+	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
 	match obj[1]:
 		"house":
 			if obj[3] == focus:
@@ -274,6 +282,12 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var carrying: bool = person.loaded and not person.mule and model.s.freight[person.job].good!="mule"
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
+	if show_marker and person.id == subject:
+		var top := p-Vector2(0,35+roundf(sin(elapsed*6.0)*1.5))
+		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
+			var w: int = pair[0]
+			for i in w:
+				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
 	Pen.person(self,model.s.get("culture",0),person.badge%6,angle,pose,frame,p)
 	if carrying:
 		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame)
