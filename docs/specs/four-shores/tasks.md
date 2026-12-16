@@ -13,7 +13,7 @@ Work against the [product spec](../../../SPEC.md). Complete each item through th
 - [x] Give neighbours lasting value. Add clay digging, salt making, pottery, fruit growing, cider pressing, dairying, cheesemaking and meal preparation. Show each job and teach it in the ledger, building panel, production maps and handbook.
 - [x] Carry real freight between settlements after an agreement or victory. Show traders and loaded mules, then bring the return cargo into the road network.
 - [x] Run optional friendly contests after unification. Verify crew selection, provisions, individual rewards below a victory in battle, the experience cap and the original one-time rewards.
-- [ ] Improve silhouettes, scale, craft props and moving people and vessels. Review stills and motion in actual scenes including near water, at night and in crowded streets.
+- [x] Improve silhouettes, scale, craft props and moving people and vessels. Review stills and motion in actual scenes including near water, at night and in crowded streets.
 - [x] Add a richer, responsive offline soundscape and voiced events. Check individual controls, offline playback and mix levels.
 - [x] Validate loading pre-expansion islands, exact mid-action resumption, backup protection and performance under load.
 - [ ] Rebuild and launch the local app from the committed game. Reconcile documentation and player guides, highlights, verification evidence and remaining playtest questions.

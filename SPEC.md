@@ -51,6 +51,14 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 **Decision · 2026-12-16.** Let each neighbour remain a destination after joining. Use allied trade and friendly games to give late settlements a reason to run their roads, workshops and guard posts. Connect a new food and pottery branch to existing trades. Keep all new orders voluntary, protect the original charter and award each island's relics and unification bonus only once.
 
+## Island life
+
+**Decision · 2026-12-16.** The next playtest should make the work of the settlement visible. Keep pixel art, give people more natural proportions, and build more convincing structures. Level ground before assembling a scaffold. Larger, more intricate structures need more work. Let several builders work together. Use crews to operate larger workshops and carry heavy goods.
+
+Felled trees leave stumps until a forester replants them. Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
+
+Start at an island menu with a campaign and configurable free play. Offer a choice of island size, resource richness and other starting conditions. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
+
 ## Domain ownership
 
 - [Island rules](game/core/SPEC.md) define placement, the workforce, cargo, trade and the race.
