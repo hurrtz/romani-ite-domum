@@ -43,6 +43,15 @@ func test_territory() -> void:
 	for i in 500:
 		sim.advance()
 	assert(sim.territory.size() > base.size())
+	# A wayhouse may stay visible while its salvage is carried home.
+	var clearing := Sim.new()
+	clearing.restore(sim.s.duplicate(true))
+	assert(clearing.retire(extension) == "")
+	assert(clearing.s.sites[extension].closing)
+	assert(clearing.territory == base)
+	var restored := Sim.new()
+	restored.restore(clearing.s.duplicate(true))
+	assert(restored.territory == base)
 	var outside := -1
 	for cell in sim.open_land:
 		if not base.has(cell) and sim.build(cell,"house") == "":

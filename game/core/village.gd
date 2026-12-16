@@ -3,6 +3,8 @@ extends RefCounted
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const PAVING_COST := 2
+const HALL_RADIUS := 6.35
+const POST_RADIUS := 5.2
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
 var s: Dictionary
@@ -52,11 +54,11 @@ func reindex() -> void:
 	open_land = {}
 	paths.clear()
 	revision += 1
-	claim(G.HOME, 6.35)
+	claim(G.HOME, HALL_RADIUS)
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if b.kind == "post" and b.ready and connected(cell):
-			claim(cell, 5.2)
+		if b.kind == "post" and b.ready and not b.closing and connected(cell):
+			claim(cell, POST_RADIUS)
 	for cell in territory:
 		if s.land[cell] == "" and not s.sites.has(cell):
 			open_land[cell] = true

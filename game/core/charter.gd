@@ -105,10 +105,10 @@ func retire(cell: int) -> String:
 	if b.kind == "post" and b.ready:
 		var before := territory
 		territory = {}
-		claim(G.HOME, 6.35)
+		claim(G.HOME, HALL_RADIUS)
 		for n in s.sites:
 			if n != cell and s.sites[n].kind == "post" and s.sites[n].ready and not s.sites[n].closing:
-				claim(n, 5.2)
+				claim(n, POST_RADIUS)
 		for n in before:
 			if not territory.has(n) and (s.roads.has(n) or (s.sites.has(n) and cell != n)):
 				territory = before
@@ -120,6 +120,8 @@ func retire(cell: int) -> String:
 			b.stock[good] = b.stock.get(good, 0) + salvage
 	b.closing = true
 	b.paused = true
+	if b.kind == "post" and b.ready:
+		reindex()
 	finish_salvage()
 	return ""
 
