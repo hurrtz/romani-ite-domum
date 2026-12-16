@@ -11,6 +11,12 @@ const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const ROCKS := [6,7,16,17,18,19,20,21]
+const MEADOWS := [
+	[24,25,26,27,9,24,32,33,34,32,15,15,28,8,23,11],
+	[24,25,9,31,31,27,32,33,34,32,15,15,28,8,23,22],
+	[35,36,37,35,36,37,31,32,34,28,28,29,29,8,23,22],
+	[38,39,39,38,38,39,39,38,38,39,38,39,39,11,22,22]
+]
 const Anchors = preload("../art/sockets.gd")
 var model
 var visible_area: Rect2
@@ -75,7 +81,7 @@ func create_groves() -> void:
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0:
-					prop(p + Vector2(-23, 10), 8, 0.75)
+					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(cell),4)] if season != 3 else 39,.85)
 			"rock":
 				var ridge: int = ROCKS[posmod(hash(Vector2i(cell,model.s.seed)),ROCKS.size())]
 				prop(p,ridge,rng.randf_range(.85,1.14))
@@ -86,10 +92,14 @@ func create_groves() -> void:
 					continue
 				if cropland.has(cell):
 					continue
-				if patch < 0.64:
-					prop(p + delta, 9 if cell % 2 == 0 else 15, 0.88)
-				elif patch > 0.74:
-					prop(p+delta,[8,11,22,23][posmod(hash(cell),4)],.78)
+				if patch < (.63 if season==3 else .78):
+					var sample := posmod(hash(Vector2i(cell,model.s.seed)),127)
+					var id: int = MEADOWS[season][sample%16]
+					if G.coast(model.s.land,cell) and sample%3 > 0 and season < 3:
+						id = 30 if sample%2 else 31
+					if G.elevation(G.unproject(p+delta),model.s.seed) < .35:
+						delta *= .2
+					prop(p+delta,id,.67+(sample%7)*.053)
 
 func collect_roadside(objects: Array) -> void:
 	var queues := {}

@@ -2,7 +2,8 @@ import { Sheet, reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
 import {outcrop,pebbles} from './outcrops.mjs'
-let s = new Sheet(128,160,4,6,[64,128])
+import {meadow} from './meadow.mjs'
+let s = new Sheet(128,160,4,10,[64,128])
 const bark = palette('322930 573335 814a35 aa6a3b d79545')
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
 const oak = palette('213834 2d4d34 416229 56802d 81932b 9eb42d c5c93c efe455')
@@ -150,6 +151,7 @@ for(let i=0;i<3;i++){
 }
 s.frame(15)
 for(let j=0;j<9;j++) grass(rnd(-38,38),rnd(-9,9),rnd(4,10))
+meadow(s)
 s.save('nature')
 
 // The falling trunk and each cluster of branches have different mass and
