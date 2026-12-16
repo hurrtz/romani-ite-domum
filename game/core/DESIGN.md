@@ -25,7 +25,7 @@ stateDiagram-v2
     Visiting --> Idle: Arrive
 ```
 
-Incoming demand counts both reserved and loaded trips. Available stock excludes uncollected reservations. The route combines the approach to a source and the actual delivery. The pickup index separates them. A carrier starts loaded if already at the source. Occupants sharing a road edge slow one another.
+Incoming demand counts both reserved and loaded trips. Available stock excludes uncollected reservations. The route combines the approach to a source and the actual delivery. The pickup index separates them. A carrier starts loaded if already at the source. Occupants sharing a road edge slow one another. Keep the latest stride on the trip for visual interpolation.
 
 **Decision · 2026-12-16.** Keep one persistent resident per carrier. Travel to pickup consumes time, which makes the effect of distance and extra housing visible. Cached site-to-site paths are immutable. Trips own their position along a path.
 ## Progress and removal

@@ -27,6 +27,8 @@ func _draw() -> void:
 	tools()
 	if game.palette:
 		build_panel()
+	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
+		carrier_panel(sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		inspector(game.selected)
 	if game.modal != "":
@@ -42,6 +44,9 @@ func _draw() -> void:
 		centered(game.message, toast, 16, GOLD)
 	if tip() != "":
 		tooltip(tip(), pointer)
+	elif game.hover_person >= 0 and game.hover_person < sim.s.carriers.size() and game.modal == "":
+		var p: Dictionary = sim.s.carriers[game.hover_person]
+		tooltip(person_name(p.id) + "  ·  " + journey(p),pointer)
 	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
 		world_tip()
 
@@ -305,3 +310,44 @@ func inspector(cell: int) -> void:
 		button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
 		button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
 		button(Rect2(x+22,y+372,294,33),"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
+func person_name(id: int) -> String:
+	var first := ["Alva","Nils","Pip","Mara","Finn","Edda","Rowan","Elsa","Tove","Jonas","Mika","Nora","Jasper","Tilda","Elin","Arne"]
+	var family := ["Holm","Reed","Kerr","Lind","Dahl","Brook","West","Mere","Berg","Fenn","Shaw","Pike","Field","Rook","Beck","Aster"]
+	return first[id%first.size()] + " " + family[(id*7 + floori(id/16.0)) % family.size()]
+
+func site_name(cell: int) -> String:
+	if not sim.s.sites.has(cell):
+		return "On the road"
+	return Book.NAMES[sim.s.sites[cell].kind]
+
+func journey(p: Dictionary) -> String:
+	if p.path.is_empty():
+		return "Resting at " + site_name(p.cell).to_lower()
+	if p.good == "":
+		return "Walking to " + site_name(p.to).to_lower()
+	var goods: String = Book.GOODS[p.good].to_lower()
+	if not p.aboard:
+		return "Collecting " + goods
+	return "Taking " + goods + " to " + site_name(p.to).to_lower()
+
+func carrier_panel(p: Dictionary) -> void:
+	var box := Rect2(size.x-356,226 if game.sim.rival else 100,338,326)
+	var x := box.position.x
+	var y := box.position.y
+	window(box,person_name(p.id))
+	var sprite: int = p.id % 6 * 24
+	var source := Rect2(Vector2(0,floori(sprite/12.0)*32),Vector2(32,32))
+	draw_texture_rect_region(Pen.PEOPLE,Rect2(x+16,y+70,76,76),source)
+	if p.good != "":
+		Pen.icon(self,p.good,Vector2(x+80,y+128),34)
+	lines(journey(p),x+105,y+105,198,17,IVORY)
+	draw_line(Vector2(x+22,y+158),Vector2(x+316,y+158),LINE)
+	var from := "On foot" if p.from < 0 else site_name(p.from)
+	var toward := "Waiting for work" if p.to < 0 else site_name(p.to)
+	write("Pickup",x+23,y+186,15,FAINT)
+	write(from,x+114,y+186,16,GOLD,heavy)
+	write("Destination",x+23,y+215,15,FAINT)
+	write(toward,x+114,y+215,16,GOLD,heavy)
+	var ratio := 0.0 if p.path.is_empty() else (float(p.cursor)+float(p.part))/maxi(1,p.path.size()-1)
+	progress_bar(Rect2(x+22,y+233,294,6),ratio,MINT)
+	button(Rect2(x+22,y+259,294,44),"Stop following" if game.follow else "Follow carrier","follow",game.follow)

@@ -45,6 +45,9 @@ var fold_goal := false
 var hidden_ui := false
 var road_start := -1
 var selected := -1
+var resident := -1
+var hover_person := -1
+var follow := false
 var hover := -1
 var modal := ""
 var message := ""
@@ -191,7 +194,14 @@ func _process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_META): move.y += 1
 		if Input.is_key_pressed(KEY_A): move.x -= 1
 		if Input.is_key_pressed(KEY_D): move.x += 1
+		if not move.is_zero_approx():
+			follow = false
 		center += move.limit_length() * (600.0 * delta / magnification)
+	if resident >= shown().s.carriers.size():
+		reset_tools()
+	if resident >= 0 and follow:
+		var dest := Landscape.Life.person_pos(shown().s.carriers[resident],shown(),accumulator/Sim.STEP)
+		center = center.lerp(dest,1.0-exp(-8.0*delta))
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
 	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
@@ -201,8 +211,13 @@ func _process(delta: float) -> void:
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	var pointer := get_viewport().get_mouse_position()
 	hover = -1
+	hover_person = -1
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
+		if tool.is_empty():
+			hover_person = world.life.find_person(world.to_local(pointer))
+			if hover_person >= 0:
+				hover = -1
 	plans.queue_redraw()
 	hud.queue_redraw()
 
@@ -213,6 +228,8 @@ func tell(text: String) -> void:
 func reset_tools() -> void:
 	palette = false
 	selected = -1
+	resident = -1
+	follow = false
 	tool = ""
 	kind = ""
 	road_start = -1
@@ -225,7 +242,7 @@ func cancel(menu_if_idle := false) -> void:
 		save_issue = ""
 	elif road_start >= 0:
 		road_start = -1
-	elif palette or not tool.is_empty() or selected >= 0:
+	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -284,6 +301,10 @@ func act(command: String) -> void:
 		return
 	match parts[0]:
 		"visit": visit()
+		"follow": follow = not follow
+		"person":
+			reset_tools()
+			resident = int(arg)
 		"mode": next_mode = arg
 		"close", "dismiss": cancel()
 		"palette":
@@ -310,6 +331,7 @@ func act(command: String) -> void:
 			reset_tools()
 			tool = requested
 		"home":
+			follow = false
 			center = HOME_CAMERA
 			magnification = DEFAULT_ZOOM
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
@@ -375,6 +397,7 @@ func act(command: String) -> void:
 
 func world_click(cell: int, repeat: bool) -> void:
 	if watching:
+		reset_tools()
 		selected = cell if shown().s.sites.has(cell) else -1
 		return
 	var reason := ""
@@ -429,13 +452,16 @@ func _input(event: InputEvent) -> void:
 		mouse_button(event)
 	elif event is InputEventMouseMotion:
 		if moving_map:
+			follow = false
 			center = hud.map_position(event.position)
 		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
 			dragging = true
+			follow = false
 			center -= event.relative / magnification
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
 	elif event is InputEventPanGesture and modal == "":
+		follow = false
 		center += event.delta * 22.0 / magnification
 
 func mouse_button(event: InputEventMouseButton) -> void:
@@ -457,6 +483,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		pressed = current.is_empty() or event.button_index == MOUSE_BUTTON_MIDDLE
 		dragging = false
 		if moving_map:
+			follow = false
 			center = hud.map_position(event.position)
 	else:
 		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:
@@ -465,7 +492,11 @@ func mouse_button(event: InputEventMouseButton) -> void:
 					sound.cue("touch")
 				act(current)
 			elif pressed and modal == "":
-				world_click(pick(event.position), event.shift_pressed)
+				var person := world.life.find_person(world.to_local(down_at))
+				if tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
+					act("person/"+str(person))
+				else:
+					world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false
 		moving_map = false

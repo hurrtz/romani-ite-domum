@@ -99,16 +99,8 @@ func _draw() -> void:
 	for person in model.s.carriers:
 		if person.path.is_empty():
 			continue
-		var a := G.pos(person.cell)
-		var b := G.pos(person.path[person.cursor + 1])
-		var step := (b - a).sign()
-		if model.s.sites.has(person.cell):
-			a += Vector2(step.x * 17, step.y * 16)
-		if model.s.sites.has(person.path[person.cursor + 1]):
-			b -= Vector2(step.x * 17, step.y * 16)
-		var part := clampf(person.part + fraction * 0.105, 0.0, 1.0)
-		var v := (b - a).normalized()
-		var p: Vector2 = a.lerp(b, part) + Vector2(-v.y, v.x) * (2.0 + person.id % 3)
+		var v := (G.pos(person.path[person.cursor+1]) - G.pos(person.cell)).normalized()
+		var p := person_pos(person,model,fraction)
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
@@ -126,6 +118,31 @@ func _draw() -> void:
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
+
+static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
+	var a := G.pos(person.cell)
+	if person.path.is_empty():
+		return a
+	var next: int = person.path[person.cursor+1]
+	var b := G.pos(next)
+	var step := (b-a).sign()
+	var v := (b-a).normalized()
+	if town.s.sites.has(person.cell):
+		a += Vector2(step.x * 17, step.y * 16)
+	if town.s.sites.has(next):
+		b -= Vector2(step.x * 17, step.y * 16)
+	var part := clampf(person.part + alpha * person.get("stride",0.0),0.0,1.0)
+	return a.lerp(b,part) + Vector2(-v.y,v.x) * (2.0 + person.id % 3)
+
+func find_person(at: Vector2) -> int:
+	var nearest := -1
+	var closest := 1.0
+	for index in carriers:
+		var delta: Vector2 = (carriers[index]-at-Vector2(0,12)) / Vector2(9,14)
+		if delta.length_squared() < closest:
+			nearest = index
+			closest = delta.length_squared()
+	return nearest
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)

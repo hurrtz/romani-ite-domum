@@ -153,7 +153,7 @@ func guide() -> void:
 	var entries := [
 		["saw","Start with a sawmill","Click First planks, then a green dot on the meadow. Carriers deliver logs and stone. The sawmill supplies planks for new buildings."],
 		["house","Shape the roads","Auto road connects new sites. For manual paths, press R and click two points. Continue from the endpoint or right-click to finish."],
-		["mill","Follow the goods","Select a building to see shortages, pause work or prioritize deliveries. Build a windmill and a bakery to turn grain into bread."],
+		["mill","Follow the goods","Click a carrier to follow their route. Inspect a building to prioritize deliveries. A mill and bakery turn grain into bread."],
 		["post","Grow and trade","Cottages add carriers. A wayhouse extends your boundary. Build a trading quay by the sea, supply three ships and light the coast."]
 	]
 	for i in entries.size():

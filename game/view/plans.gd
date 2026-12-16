@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Life = preload("life.gd")
 const Pen = preload("brush.gd")
 const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
 var game
@@ -43,6 +44,18 @@ func _draw() -> void:
 			if game.tool == "road" or sim.can_build(n, game.kind, false) == "":
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
+	if game.resident >= 0 and game.resident < sim.s.carriers.size():
+		var person: Dictionary = sim.s.carriers[game.resident]
+		var point := G.pos(person.cell)
+		if not person.path.is_empty():
+			point = Life.person_pos(person,sim,game.accumulator/sim.STEP)
+			var last := point
+			for i in range(person.cursor+1,person.path.size()):
+				var next := G.pos(person.path[i])
+				draw_dashed_line(last,next,Color("fff29c"),2,6)
+				last = next
+			diamond(person.to,Color("ffe16d"),2.0)
+		draw_arc(point-Vector2(0,11),19.0,0,TAU,32,Color("ffe776"),1.8,true)
 	if game.selected >= 0:
 		diamond(game.selected, Color("fff4a8"), 2.4)
 	if game.road_start >= 0:

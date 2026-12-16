@@ -226,7 +226,8 @@ func walk() -> void:
 		var edge: int = mini(next, p.cell) * G.COUNT + maxi(next, p.cell)
 		var ahead: int = used.get(edge, 0)
 		used[edge] = ahead + 1
-		p.part += speed * (0.95 + 0.04 * (p.id % 4)) * STEP / (1.0 + 0.28 * ahead)
+		p.stride = speed * (0.95 + 0.04 * (p.id % 4)) * STEP / (1.0 + 0.28 * ahead)
+		p.part += p.stride
 		if p.part < 1:
 			continue
 		p.part -= 1.0

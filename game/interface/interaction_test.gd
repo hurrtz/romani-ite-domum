@@ -44,6 +44,20 @@ func run() -> void:
 	await process_frame
 	await press(KEY_SPACE)
 	assert(game.speed == 0)
+	for i in 41:
+		game.sim.advance()
+	await process_frame
+	await process_frame
+	var positions: Dictionary = game.world.life.carriers
+	assert(not positions.is_empty())
+	var pt: Vector2 = positions.values()[0] - Vector2(0,12)
+	await click(game.world.to_global(pt))
+	assert(game.resident >= 0)
+	await hit_command("follow")
+	assert(game.follow)
+	await press(KEY_ESCAPE)
+	assert(not game.follow and game.resident == -1)
+	await hit_command("home")
 	await hit_command("palette")
 	assert(game.palette)
 	await hit_command("choose/saw")

@@ -2,7 +2,7 @@
 
 - Start in a working settlement. The current goal opens its suggested building or finds an existing one. The charter lists all requirements. The build palette groups every site under Village, Craft or Food. Hover cards for descriptions. Hold Shift to repeat placement.
 - Offer automatic spurs by default. Manual road mode connects clicks and leaves the end selected. Right-click ends the chain or cancels an action. Plot previews show the boundary, candidate plots and the proposed road.
-- The toolbar controls planning, clearance and traffic. Inspect a building to see supplies, shortages and progress. Priority and pause are per site. Dismantling a building requires confirmation.
+- The toolbar controls planning, clearance and traffic. Click a carrier to see pickup, cargo and destination. Follow keeps that resident in view until cancelled by camera movement or a change of tool. Inspect a building to see supplies, shortages and progress. Priority and pause are per site. Dismantling a building requires confirmation.
 - The top bar reports island totals. The ledger also shows Hall stock, cumulative output, recent inventory, imports and the next ship. The minimap moves the camera.
 - Pause the simulation during full-page dialogs. Ordinary inspections and placement leave the clock alone. Keep 1×, 2× and 4× plus an explicit pause. A paused player can still plan.
 - Offer mouse, keyboard and Mac trackpad entry points. Keep the controls guide in the game and the launch instructions in the repository.
