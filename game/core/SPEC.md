@@ -53,3 +53,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A wayhouse must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
 
 **Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.
+
+## Woodland
+
+A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a stump, then a sapling, and matures after 32 seconds. A full, disconnected or paused lodge does no work.

@@ -54,3 +54,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 ## Road sections
 
 **Decision · 2026-12-16.** [Sections](sections.gd) partitions every road edge, including the last step to a building. Mark every entrance, bend, dead end and junction. Split the intervening straight runs at voluntary flags or after four edges. Sort road keys to make assignment independent of the order of road edits. Map both directions of each edge to one section so a single carrier serves both. [Coverage checks](sections_test.gd) exercise islands of disconnected paths, squares, crossings and multiple entrances.
+
+## Woodland
+
+**Decision · 2026-12-16.** [Woodland](woodland.gd) saves the selected trail on each lodge and the stacking tick on each stump. Reuse the production clock, with a work duration that scales with walking distance. Break equal path lengths by geometric distance and cell key. The terrain remains woodland throughout regrowth so road construction never consumes the last source of timber. [Woodland checks](woodland_test.gd) cover a second lodge, blocked paths, pause and removal during a cut.

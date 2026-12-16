@@ -1,0 +1,99 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const RADIUS := 3.1
+const REGROW := 320
+const GATE := Vector2(26,16)
+enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
+const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Dragging a log","Stacking timber"]
+
+# A shortest footpath, breaking ties by distance and then cell key. A trail
+# may cross a road. Avoid occupied yards and walking through a granite face.
+static func choose(s: Dictionary, origin: int) -> Array:
+	var claimed := {}
+	for site in s.sites.values():
+		if site.has("harvest"):
+			claimed[site.harvest.tree] = true
+	var nearby := G.near(origin,RADIUS)
+	var candidates := []
+	var walkable := {}
+	for n in nearby:
+		if s.sites.has(n):
+			continue
+		if s.land.get(n) == "tree" and not s.regrowth.has(n) and not claimed.has(n):
+			candidates.append(n)
+		elif s.land.get(n) == "" or s.regrowth.has(n):
+			walkable[n] = true
+	var path := []
+	var best := INF
+	for tree in candidates:
+		var trail := G.path(origin,tree,walkable)
+		if trail.is_empty():
+			continue
+		var distance := G.offset(origin).distance_squared_to(G.offset(tree))
+		var score: float = trail.size()*100 + distance + tree*0.0001
+		if score < best:
+			path = trail
+			best = score
+	return path
+
+static func begin(s: Dictionary, cell: int) -> bool:
+	var b: Dictionary = s.sites[cell]
+	if b.has("harvest"):
+		return true
+	var trail := choose(s,cell)
+	if trail.is_empty():
+		return false
+	b.harvest = {"tree":trail.back(),"trail":trail}
+	return true
+
+static func times(job: Dictionary) -> Array:
+	var steps: int = job.trail.size() - 1
+	var arrival := steps * 1.15
+	var home := arrival + 5.3 + steps * 1.6
+	return [arrival,arrival+2.4,arrival+3.3,arrival+5.3,home,home+0.95]
+
+static func phase(job: Dictionary, elapsed: float) -> int:
+	var ends := times(job)
+	for i in ends.size():
+		if elapsed < ends[i]:
+			return i
+	return Phase.STORE
+
+static func finish(s: Dictionary, b: Dictionary) -> void:
+	if not b.has("harvest"):
+		return
+	if phase(b.harvest,b.progress) >= Phase.FALL:
+		s.regrowth[b.harvest.tree] = s.tick
+	b.erase("harvest")
+
+static func grow(s: Dictionary) -> void:
+	for cell in s.regrowth.keys():
+		if s.tick - s.regrowth[cell] >= REGROW:
+			s.regrowth.erase(cell)
+
+static func valid(s: Dictionary) -> bool:
+	if not s.get("regrowth") is Dictionary:
+		return false
+	for cell in s.regrowth:
+		if s.land.get(cell) != "tree" or not s.regrowth[cell] is int or s.regrowth[cell] > s.tick:
+			return false
+	var used := {}
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if not b.has("harvest"):
+			continue
+		if b.kind != "lodge" or not b.ready or b.closing or not b.harvest is Dictionary:
+			return false
+		var job: Dictionary = b.harvest
+		if not job.get("trail") is Array or job.trail.size()<2 or not job.has("tree"):
+			return false
+		if job.trail.front() != cell or job.trail.back() != job.tree or used.has(job.tree):
+			return false
+		if s.land.get(job.tree) != "tree" or s.regrowth.has(job.tree):
+			return false
+		for i in range(1,job.trail.size()):
+			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:
+				return false
+		used[job.tree] = true
+	return true

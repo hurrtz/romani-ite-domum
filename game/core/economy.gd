@@ -200,6 +200,8 @@ func walk() -> void:
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return 18.0 if site.kind == "light" else 4.0
+	if site.has("harvest"):
+		return Woodland.times(site.harvest).back()
 	if site.kind == "wharf":
 		return 10.0
 	if site.kind == "yard" and site.stage < Book.STAGES.size():
@@ -276,16 +278,22 @@ func work(cell: int) -> void:
 	var recipe: Dictionary = Book.RECIPES[b.kind]
 	if not producing(cell):
 		return
+	if b.kind == "lodge" and not b.has("harvest"):
+		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
+			return
 	b.progress += STEP
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
 		b.stock[recipe.out] = amount(cell, recipe.out) + recipe.units
 		s.made[recipe.out] = s.made.get(recipe.out, 0) + recipe.units
 		b.output += recipe.units
+		if b.kind == "lodge":
+			Woodland.finish(s,b)
 		b.progress = 0.0
 
 func advance() -> void:
 	s.tick += 1
+	Woodland.grow(s)
 	walk()
 	for cell in s.sites:
 		work(cell)

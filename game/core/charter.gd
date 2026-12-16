@@ -86,6 +86,11 @@ func status(cell: int) -> String:
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if amount(cell, Book.RECIPES[b.kind].out) >= LOCAL_LIMIT:
 		return "Output store full"
+	if b.kind == "lodge":
+		if b.has("harvest"):
+			return Woodland.LABELS[Woodland.phase(b.harvest,b.progress)]
+		if Woodland.choose(s,cell).is_empty():
+			return "Waiting for reachable trees"
 	return "Working"
 
 func buy(good: String) -> String:
@@ -119,6 +124,7 @@ func retire(cell: int) -> String:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
 			b.stock[good] = b.stock.get(good, 0) + salvage
+	Woodland.finish(s,b)
 	b.closing = true
 	b.paused = true
 	if b.kind == "post" and b.ready:
