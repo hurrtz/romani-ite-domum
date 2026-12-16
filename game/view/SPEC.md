@@ -16,7 +16,7 @@ At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepf
 
 At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
 
-At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump at the felled tree until the sapling grows back.
+At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump until the forester removes it. Show the forester carrying a new sapling to a marked meadow or stump. At the plot, clear the stump, turn the earth, set the tree and water it. The tree grows where the worker set it. Follow the selected cutter or forester away from the door in close-up. Moving the view by hand releases the camera.
 
 The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts a line, reels in the catch and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.
 
@@ -36,7 +36,7 @@ Snow settles and thaws over the winter. Match the covering on the ground, tree c
 
 ## Prospecting
 
-A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that every tree must regrow or is reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.
+A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.
 
 ## Neighbour visits
 

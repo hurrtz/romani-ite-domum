@@ -3,20 +3,25 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
+const Trees = preload("../core/forester.gd")
 const TREES = preload("../art/timber.png")
 
-static func path(town, cell: int, tree_pos: Vector2) -> PackedVector2Array:
-	var job: Dictionary = town.s.sites[cell].harvest
-	var home := G.pos(cell)
-	var points := PackedVector2Array([home+Wood.GATE])
-	var side := signf(G.pos(job.trail[1]).x-home.x)
+static func root(s: Dictionary, cell: int) -> Vector2:
+	# Planting on an empty meadow has to use the same root as the adult tree.
+	var key := posmod(hash(Vector2i(s.seed,cell)),325)
+	return G.pos(cell)+Vector2(key%25-12,floori(key/25.0)-6)
+
+static func hike(trail: Array, tree_pos: Vector2, gate: Vector2, reach: int, depth: int) -> PackedVector2Array:
+	var home := G.pos(trail[0])
+	var points := PackedVector2Array([home+gate])
+	var side := signf(G.pos(trail[1]).x-home.x)
 	if side < 0:
 		points.append(home+Vector2(-20,19))
 	points.append(home+Vector2(side*43,9))
-	for n in range(1,job.trail.size()-1):
-		points.append(G.pos(job.trail[n]))
+	for n in range(1,trail.size()-1):
+		points.append(G.pos(trail[n]))
 	var lean := signf(tree_pos.x - points[-1].x)
-	points.append(tree_pos+Vector2(-11*lean,8))
+	points.append(tree_pos+Vector2(-reach*lean,depth))
 	return points
 
 static func along(points: PackedVector2Array, ratio: float) -> Vector2:
@@ -38,7 +43,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var phase := Wood.phase(b.harvest,time)
 	var start: float = ends[phase-1] if phase else 0.0
 	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
-	var path_points := path(town,cell,tree_pos)
+	var path_points := hike(b.harvest.trail,tree_pos,Wood.GATE,11,8)
 	var side := signf(tree_pos.x-path_points[-1].x)
 	var p := path_points[-1]
 	var direction := Vector2(side,0)
@@ -106,13 +111,20 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var cell: int = object[5]
 	var s: Dictionary = on.model.s
 	if s.stumps.has(cell):
-		stump(on,p)
+		var phase: int = current.get("phase",0)
+		var buried := 0.0
+		if phase>=Trees.Phase.PLANT:
+			return
+		if phase==Trees.Phase.DIG:
+			buried = smoothstep(.26,.87,current.fraction)
+		if buried<1:
+			on.draw_set_transform(p.round(),0,Vector2.ONE*(1-buried))
+			stump(on,Vector2.ZERO)
+			on.draw_set_transform(Vector2.ZERO)
 		return
 	if s.regrowth.has(cell):
 		var age := float(s.tick-s.regrowth[cell])/Wood.REGROW
-		stump(on,p)
-		if age > 0.16:
-			Pen.winter(on,Pen.NATURE,object[3],p,object[4]*smoothstep(0.05,1,age))
+		Pen.winter(on,Pen.NATURE,object[3],p,lerpf(.18,object[4],smoothstep(.05,1,age)))
 		return
 	if current.is_empty() or current.phase < Wood.Phase.FALL:
 		Pen.winter(on,Pen.NATURE,object[3],p,object[4])

@@ -266,9 +266,7 @@ func _process(delta: float) -> void:
 			if Input.is_key_pressed(KEY_A): move.x -= 1
 			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
-			close_up = false
-			follow = false
-			council.following = false
+			release_camera()
 		center += move.limit_length() * (600.0 * delta / magnification)
 	if resident >= 0:
 		var hands: Array = shown().s.carriers
@@ -284,6 +282,11 @@ func _process(delta: float) -> void:
 	if council.following:
 		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
 		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
+	if close_up and selected>=0:
+		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
+		if not job.is_empty():
+			var aim: Vector2 = job.pos+Vector2(39,-24)
+			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
 	world.life.tracking = council.following
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
 	message_left -= delta
@@ -323,15 +326,18 @@ func tell(text: String) -> void:
 	message = text
 	message_left = 2.8
 
-func reset_tools() -> void:
+func release_camera() -> void:
+	follow = false
 	council.following = false
 	close_up = false
+
+func reset_tools() -> void:
+	release_camera()
 	palette = false
 	selected = -1
 	suggested = -1
 	resident = -1
 	resident_badge = -1
-	follow = false
 	tool = ""
 	kind = ""
 	road_start = -1
@@ -531,9 +537,7 @@ func act(command: String) -> void:
 			reset_tools()
 			tool = requested
 		"home":
-			close_up = false
-			follow = false
-			council.following = false
+			release_camera()
 			center = HOME_CAMERA
 			magnification = DEFAULT_ZOOM
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
@@ -740,19 +744,16 @@ func _input(event: InputEvent) -> void:
 		mouse_button(event)
 	elif event is InputEventMouseMotion:
 		if moving_map:
-			follow = false
-			council.following = false
+			release_camera()
 			center = hud.map_position(event.position)
 		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
 			dragging = true
-			follow = false
-			council.following = false
+			release_camera()
 			center -= event.relative / magnification
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
 	elif event is InputEventPanGesture and modal == "":
-		follow = false
-		council.following = false
+		release_camera()
 		center += event.delta * 22.0 / magnification
 
 func mouse_button(event: InputEventMouseButton) -> void:
@@ -774,8 +775,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		pressed = current.is_empty() or event.button_index == MOUSE_BUTTON_MIDDLE
 		dragging = false
 		if moving_map:
-			follow = false
-			council.following = false
+			release_camera()
 			center = hud.map_position(event.position)
 	else:
 		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:

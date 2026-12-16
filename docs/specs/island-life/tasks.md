@@ -13,7 +13,7 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 
 ## Land, wildlife and trade
 
-- [ ] A felled tree leaves a lasting stump. Foresters select, plant and tend young trees. Provide a way to plant a new grove and to recover a timber shortage even on a bare shore. Test the computer player, restoration and interrupted work.
+- [x] A felled tree leaves a lasting stump. Foresters select, plant and tend young trees. Provide a way to plant a new grove and to recover a timber shortage even on a bare shore. Test the computer player, restoration and interrupted work.
 - [ ] Introduce visibly roaming game. Have a hunter track animals and return with meat for household meals and hide for the tannery. Verify sustainable supply, competing hunters and save resumption.
 - [ ] Expand every building category with useful workshops or facilities. Connect outputs to consumers, local trade and campaign goals. Include the new elevations, layered original art, labour, audio, placement, inspection, rates, handbook and recipes.
 - [ ] Test long settlements for supply deadlocks, road congestion, new objectives and all four communities from ordinary inventory.

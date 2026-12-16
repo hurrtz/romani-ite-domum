@@ -110,6 +110,14 @@ static func work(town, cell: int, old: float) -> String:
 		return "hammer" if crossed(old,b.progress,grade+.5,1.0) else ""
 	if b.has("harvest"):
 		return timber(b,old)
+	if b.has("tending"):
+		var stages: Array = town.Forester.times(b.tending)
+		if crossed(old,b.progress,stages[0]+.39) or crossed(old,b.progress,stages[0]+1.19):
+			return "dig"
+		if crossed(old,b.progress,stages[1]+.88):
+			return "rake"
+		if crossed(old,b.progress,stages[2]+.42):
+			return "water"
 	if not SOUNDS.has(b.kind):
 		return ""
 	var span: float = town.work_seconds(b)
@@ -160,6 +168,8 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		var id := work(town,cell,old)
 		if id:
 			var origin: int = b.harvest.tree if b.has("harvest") and id!="planks" else cell
+			if b.has("tending"):
+				origin = b.tending.tree
 			events.append([id,G.pos(origin),cell,2 if id=="fall" else 0])
 	history = current
 	for p in s.carriers:

@@ -10,6 +10,7 @@ const Freight = preload("freight.gd")
 const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
+const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const ROCKS := [6,7,16,17,18,19,20,21]
@@ -72,8 +73,8 @@ func create_groves() -> void:
 		elif Activity.WORKERS.has(model.s.sites[site].kind):
 			tours[site] = Activity.tour(model,site,channels.get(site,PackedVector2Array()))
 	var rng := RandomNumberGenerator.new()
-	rng.seed = model.s.seed
 	for cell in model.s.land:
+		rng.seed = hash(Vector2i(cell,model.s.seed))
 		var p := G.pos(cell)
 		match model.s.land[cell]:
 			"tree":
@@ -83,7 +84,7 @@ func create_groves() -> void:
 					type = 2 if cell % 2 == 0 else 5
 				if cell % 4 == 0:
 					prop(p + Vector2(23, -10), 3, 0.74)
-				var anchor := p + Vector2(rng.randi_range(-12, 12), rng.randi_range(-6, 6))
+				var anchor := Forestry.root(model.s,cell)
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0:
@@ -132,6 +133,14 @@ func draw_queue(p: Vector2, goods: Array) -> void:
 		draw_line(point + Vector2(-4,4),point + Vector2(5,4),Color("3424398f"),2)
 		Pen.icon(self,goods[i],point,12)
 
+static func field(town, cell: int, alpha: float) -> Dictionary:
+	var b: Dictionary = town.s.sites.get(cell,{})
+	if b.has("tending"):
+		return Nursery.job(town,cell,alpha)
+	if b.has("harvest"):
+		return Forestry.job(town,cell,Forestry.root(town.s,b.harvest.tree),alpha)
+	return {}
+
 func _draw() -> void:
 	if not model:
 		return
@@ -144,11 +153,16 @@ func _draw() -> void:
 		var b: Dictionary = model.s.sites[cell]
 		if b.has("hiring"):
 			Colleagues.collect(self,objects,cell,b)
+		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
+			var motion := Nursery.job(model,cell,fraction)
+			if model.s.stumps.has(motion.tree):
+				jobs[motion.tree] = motion
+			objects.append([motion.pos.y+(112 if focus==cell else 3),"plant",motion.pos,motion])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
 			jobs[tree] = action
-			objects.append([action.pos.y + 3.0,"cut",action.pos,action])
+			objects.append([action.pos.y+(112 if focus==cell else 3),"cut",action.pos,action])
 	for obj in scenery:
 		if visible_area.has_point(obj[2]):
 			objects.append(obj)
@@ -211,6 +225,9 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
+	var fieldwork := field(model,focus,fraction) if inspected else {}
+	if not fieldwork.is_empty():
+		target = fieldwork.pos
 	if sight.has_area():
 		inspected = true
 		target = sight.get_center()
@@ -255,6 +272,7 @@ func _draw() -> void:
 				continue
 		match obj[1]:
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
+			"plant": Nursery.draw(self,obj[3])
 			"cut": Forestry.draw(self,obj[3])
 			"plan": Construction.site(self,obj[4],obj[2])
 			"crew":

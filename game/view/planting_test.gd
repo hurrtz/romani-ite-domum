@@ -1,0 +1,71 @@
+extends "../tests/play_scene.gd"
+
+const Trees = preload("../core/forester.gd")
+const Plant = preload("nursery.gd")
+const Work = preload("../audio/work.gd")
+
+func run() -> void:
+	start()
+	for culture in 4:
+		var sim = game.sim
+		sim.begin(144,"village",culture)
+		var hut:int=sim.of_kind("forester")
+		var lodge:int=sim.of_kind("lodge")
+		var b:Dictionary=sim.s.sites[hut]
+		var plot:=G.at(-2,-2)
+		if culture%2:
+			assert(Trees.order(sim,hut,plot)=="")
+		game.act("inspect/"+str(hut))
+		game.act("watch")
+		game.hidden_ui=false
+		await frame("forest"+str(culture))
+		var anchors:Dictionary=game.world.life.trees.duplicate()
+		var snapshots:={}
+		var effects:=[]
+		var aim:=Vector2.ZERO
+		for i in 410:
+			var before:float=b.progress
+			sim.advance()
+			var tone:=Work.work(sim,hut,before)
+			if tone:effects.append(tone)
+			if not b.has("tending"):
+				if snapshots.size()==5:break
+				continue
+			var action:=Plant.job(sim,hut,0)
+			var n:int=action.phase
+			if aim==Vector2.ZERO:
+				aim=action.root
+				if culture%2:assert(action.tree==plot)
+				else:assert(action.tree in sim.s.stumps)
+			assert(aim==action.root)
+			if snapshots.has(n) or action.fraction<(.59 if n==2 else .41):
+				continue
+			b.paused=true
+			assert(Plant.job(sim,hut,.71)==action)
+			if not snapshots.size():
+				var pan := InputEventPanGesture.new()
+				pan.delta = Vector2(10,4)
+				game._input(pan)
+				assert(not game.close_up)
+				game.act("watch")
+			b.paused=false
+			snapshots[n]=action
+			await frame("plant%d-%d"%[culture,n])
+			assert(game.center.is_equal_approx(action.pos+Vector2(39,-24)))
+			if n==Trees.Phase.WATER:
+				assert(sim.s.regrowth.has(action.tree) and b.output==1)
+				assert(game.world.life.trees[action.tree]==aim)
+				for tree in anchors:
+					assert(anchors[tree]==game.world.life.trees[tree])
+		assert(effects==["dig","dig","rake","water"],str(effects))
+		assert(snapshots.size()==5 and not b.has("tending"))
+		assert(sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1)
+		game.reset_tools()
+		game.hidden_ui=true
+		game.center=aim
+		for i in 104:
+			sim.advance()
+		await frame("sprout"+str(culture))
+		await restore_shot("sprout"+str(culture),"resumed"+str(culture))
+	print("PASS five visible planting stages, stable roots, sounds, camera and seasonal saplings")
+	await finish()

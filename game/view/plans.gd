@@ -78,6 +78,9 @@ func _draw() -> void:
 				for j in range(p.cursor+1,p.path.size()):
 					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
 	for plot in sim.s.plots:
+		var b: Dictionary = sim.s.sites[sim.s.plots[plot]]
+		if b.has("tending") and b.tending.tree==plot and b.progress>=sim.Forester.times(b.tending)[0] and game.tool!="plant":
+			continue
 		var root := G.pos(plot)
 		draw_line(root,root-Vector2(0,21),Color("593445"),3.6)
 		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
