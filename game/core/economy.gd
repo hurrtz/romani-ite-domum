@@ -340,7 +340,7 @@ func work(cell: int) -> void:
 				b.output += 1
 				s.shells += paid.pay
 				s.contracts += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade" if b.kind=="market" else "sailing")
+				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade")
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
@@ -352,7 +352,7 @@ func work(cell: int) -> void:
 				s.shells += paid.pay
 				s.last_sailing = s.tick
 				s.orders += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade" if b.kind=="market" else "sailing")
+				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"sailing")
 		return
 	if not Book.RECIPES.has(b.kind):
 		return
