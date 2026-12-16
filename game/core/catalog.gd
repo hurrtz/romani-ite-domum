@@ -174,6 +174,28 @@ const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "brea
 	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
 	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6}
 
+# A producer can supply more than one good. Keep the primary product first
+# for its sign and production counter, then list any other usable outputs.
+static func makes(kind: String, good: String) -> bool:
+	if not RECIPES.has(kind):
+		return false
+	var recipe: Dictionary = RECIPES[kind]
+	return recipe.out==good or (recipe.has("also") and recipe.also.has(good))
+
+static func products(kind: String) -> Dictionary:
+	var recipe: Dictionary = RECIPES[kind]
+	var result := {recipe.out:recipe.units}
+	if recipe.has("also"):
+		result.merge(recipe.also)
+	return result
+
+static func producers(good: String) -> Array:
+	var result := []
+	for kind in RECIPES:
+		if makes(kind,good):
+			result.append(kind)
+	return result
+
 static func numbered(count: int, noun: String) -> String:
 	return "%d %s%s" % [count,noun,"" if count==1 else "s"]
 

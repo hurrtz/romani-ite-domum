@@ -115,7 +115,7 @@ func status(cell: int) -> String:
 		"barracks": return "Recruiting a guard"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
-	if amount(cell, Book.RECIPES[b.kind].out) >= LOCAL_LIMIT:
+	if full_store(cell)!="":
 		return "Output store full"
 	if b.kind == "lodge":
 		if b.has("harvest"):

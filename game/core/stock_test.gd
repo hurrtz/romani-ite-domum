@@ -28,7 +28,9 @@ func _init() -> void:
 		var all := town.total_stock()
 		for good in town.Book.GOODS:
 			var r := town.stock_report(good)
-			assert(town.Book.RECIPES[r.producer].out == good)
+			assert(r.producer in r.producers and town.Book.makes(r.producer,good))
+			for kind in r.producers:
+				assert(town.Book.products(kind).get(good,0)>0)
 			assert(r.free+r.booked+r.moving+r.held == all[good])
 			var trips := 0
 			for p in town.s.freight.values():

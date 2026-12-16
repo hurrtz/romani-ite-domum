@@ -123,21 +123,19 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 
 func supplies(cell: int, good: String) -> bool:
 	var site: Dictionary = s.sites[cell]
-	if cell != G.HOME and (not Book.RECIPES.has(site.kind) or Book.RECIPES[site.kind].out != good):
+	if cell != G.HOME and not Book.makes(site.kind,good):
 		return false
 	return site.ready and connected(cell)
 
 # Report physical stock in disjoint categories. A reservation is still on
 # the source shelf. It becomes cargo only when a resident collects it.
-func stock_report(good: String) -> Dictionary:
+func stock_report(good: String, preferred := "") -> Dictionary:
+	var producers := Book.producers(good)
 	var report := {
 		"free":0, "booked":0, "moving":s.mission.get("pack",{}).get(good,0), "held":0,
-		"producer":"", "workshops":[], "requests":[]
+		"producers":producers, "producer":preferred if preferred in producers else producers.front(),
+		"workshops":[], "requests":[]
 	}
-	for kind in Book.RECIPES:
-		if Book.RECIPES[kind].out == good:
-			report.producer = kind
-			break
 	for person in s.freight.values():
 		if person.good == good and person.aboard:
 			report.moving += 1
@@ -253,12 +251,12 @@ func dispatch() -> void:
 		var b: Dictionary = s.sites[cell]
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
-		var out: String = Book.RECIPES[b.kind].out
-		var space := STORE_LIMIT - amount(G.HOME, out) - incoming(G.HOME, out)
-		for n in range(mini(available(cell, out), space)):
-			request(cell, G.HOME, out)
-			if s.freight.size() >= capacity:
-				return
+		for out in Book.products(b.kind):
+			var space := STORE_LIMIT - amount(G.HOME, out) - incoming(G.HOME, out)
+			for n in range(mini(available(cell, out), space)):
+				request(cell, G.HOME, out)
+				if s.freight.size() >= capacity:
+					return
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, count("house"))
@@ -292,7 +290,23 @@ func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready or b.paused or b.has("hiring") or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
-	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
+	return full_store(cell)=="" and missing(cell).is_empty()
+
+func full_store(cell: int) -> String:
+	var recipe: Dictionary = Book.RECIPES[s.sites[cell].kind]
+	if amount(cell,recipe.out)>=LOCAL_LIMIT:
+		return recipe.out
+	if recipe.has("also"):
+		for good in recipe.also:
+			if amount(cell,good)>=LOCAL_LIMIT:
+				return good
+	return ""
+
+func deposit(b: Dictionary, goods: Dictionary) -> void:
+	for good in goods:
+		b.stock[good] = b.stock.get(good,0)+goods[good]
+		s.made[good] = s.made.get(good,0)+goods[good]
+	b.output += goods[Book.RECIPES[b.kind].out]
 
 func rate(kind: String) -> float:
 	var bonus := Communities.bonus(s.culture,kind)
@@ -416,9 +430,7 @@ func work(cell: int) -> void:
 	b.progress += STEP * rate(b.kind)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
-		b.stock[recipe.out] = amount(cell, recipe.out) + recipe.units
-		s.made[recipe.out] = s.made.get(recipe.out, 0) + recipe.units
-		b.output += recipe.units
+		deposit(b,Book.products(b.kind))
 		if b.kind == "lodge":
 			Woodland.finish(s,b)
 		b.progress = 0.0
