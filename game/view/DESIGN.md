@@ -16,7 +16,7 @@
 
 ## Work and sailing
 
-**Decision · 2026-12-16.** [Workshop](workshop.gd) reads each recipe clock to position a machine, its materials and its operator. Freeze the illustrated phase on pause. The yard can still contain equipment when idle. In close-up, fade trees and buildings that obscure the workplace. Include a selected lodge's current tree in this test. Never alter placement, harvest access or game speed for a close-up. The [workshop gallery](../tests/workshop_gallery.gd) samples real production phases in a dense town.
+**Decision · 2026-12-16.** [Workshop](workshop.gd) shares [equipment, operators and effects](bench.gd) with specialist workshops. It reads each recipe clock to position a machine, its materials and its operator. Freeze the illustrated phase on pause. The yard can still contain equipment when idle. In close-up, fade trees and buildings that obscure the workplace. Include a selected lodge's current tree in this test. Never alter placement, harvest access or game speed for a close-up. The [workshop gallery](../tests/workshop_gallery.gd) samples real production phases in a dense town.
 
 `activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Timber uses the saved trail and timing in [Woodland](../core/woodland.gd). [Forestry](forestry.gd) follows the tree anchor used for the real grove, projects each job phase and uses the lodge gate for the carrier handoff. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return. The separate shipyard launch tick drives a one-way 22-second departure. Both reconstruct their position from elapsed simulation time.
 
@@ -30,7 +30,7 @@ Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 
 ## Community textures
 
-**Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use 40 entries per community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.
+**Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use the 48-frame bank length from the [generated measurements](../art/sockets.gd) for each community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.
 
 **Decision · 2026-12-16.** Use four slightly different stopping positions around a flag. Keep the driver and mule on the same side of each other through turns, with the animal on the street side at a door. The animal is a second selection target for its carrier. Put the follow marker below the worker and keep the figure visible through obstacles. The [crowd check](lanes_test.gd) samples traffic across ten minutes in a growing village. It bounds overlap of projected carrier bodies, independently of scene lighting or art.
 
