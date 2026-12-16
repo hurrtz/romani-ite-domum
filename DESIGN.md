@@ -33,3 +33,7 @@ flowchart LR
 ## Session ownership
 
 The main scene creates a fresh model on successful load or new island. It replaces camera and simulation together and resets transient controls. Save ownership remains in [storage](game/storage/DESIGN.md). Captures and `--sandbox` bypass player save reads and writes. Session tests point storage at disposable folders.
+
+## Recording and profiling
+
+**Decision · 2026-12-16.** Use a disposable game scene to measure frames and record a tour. In [the tour](game/tests/tour.gd) a scripted player issues the ordinary commands on the starting island. Skip waiting periods by advancing the actual simulation. No free inventory or substitute visuals. Capture at 30 fps using Godot Movie Maker. FFmpeg encodes the local MP4, fades out the last scene and verifies both streams decode before replacing the previous preview. Recording and profiling require no player saves.

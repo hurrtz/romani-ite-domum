@@ -1,0 +1,17 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p logs build dist
+command -v ffmpeg >/dev/null || { echo "Install FFmpeg to record a tour." >&2; exit 1; }
+scratch="$(mktemp -d "$PWD/build/tour.XXXXXXXX")"
+trap 'rm -f -- "$scratch/game.avi" "$scratch/tour.mp4"; rmdir "$scratch"' EXIT
+scripts/engine --resolution 1440x900 --write-movie "$scratch/game.avi" --fixed-fps 30 \
+    --disable-vsync --quit-after 1500 --script res://tests/tour.gd > logs/tour.log 2>&1 || { tail -30 logs/tour.log; exit 1; }
+cat logs/tour.log
+grep -q '^PASS isolated gameplay tour' logs/tour.log
+if grep -q 'ERROR:' logs/tour.log; then exit 1; fi
+ffmpeg -nostdin -loglevel error -i "$scratch/game.avi" -ss 0.1 -t 47.8 \
+    -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -vf 'fade=t=out:st=47.1:d=0.7' \
+    -c:a aac -b:a 192k -af 'volume=5dB,afade=t=out:st=46.2:d=1.6' -movflags +faststart "$scratch/tour.mp4"
+ffmpeg -nostdin -xerror -v error -i "$scratch/tour.mp4" -map 0:v:0 -map 0:a:0 -f null -
+mv "$scratch/tour.mp4" dist/Alderwake-tour.mp4
