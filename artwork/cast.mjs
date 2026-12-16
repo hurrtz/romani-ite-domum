@@ -10,7 +10,11 @@ export const cast = {
   cook: ['Cook','bf_alice',1.0],
   smith: ['Smith','bm_fable',1.01],
   envoy: ['Envoy','af_kore',1.0],
-  miller: ['Miller','am_michael',1.06]
+  miller: ['Miller','am_michael',1.06],
+  potter: ['Potter','bf_isabella',1.01],
+  farmer: ['Farmer','af_sarah',1.01],
+  presser: ['Cider maker','am_liam',1.04],
+  herald: ['Herald','bm_lewis',1.04]
 }
 
 export const scenes = {
@@ -91,6 +95,20 @@ export const scenes = {
   pantry: [['cook','Packed and ready for the road.']],
   market: [['envoy','Come and see what’s on the stalls.']],
   inn: [['cook','Come in! We saved you a seat.']],
+  claypit: [['builder','This red clay is just right for pots.']],
+  potter: [['potter','Watch the clay rise between my hands.']],
+  saltern: [['fisher','Sun and sea. That’s all we need for salt.']],
+  dairy: [['farmer','Hold still, love. The bucket’s nearly full.']],
+  cheese: [['miller','A pinch of sea salt makes all the difference.']],
+  orchard: [['farmer','The sweetest apples grow at the top.']],
+  press: [['presser','Just one more turn. There’s the juice!']],
+  kitchen: [['cook','Apples and cheese, hot from the pan!']],
+  banquet: [['cook','The tables are set. Let the banquet begin!']],
+  caravan: [['carter','The packs are full. Let’s visit our friends.']],
+  exchange: [['envoy','Our traders are back, and the packs are full!']],
+  games: [['herald','Welcome to the games! May the best team win.']],
+  medal: [['herald','Three cheers for the champions!']],
+  rematch: [['captain','Well played, friends. Until next time!']],
   barracks: [['captain','Today’s recruits will be tomorrow’s watch.']],
   guard: [['scout','I can see for miles from up here.']],
   hall: [['steward','Let’s see what’s in the storehouse.']],

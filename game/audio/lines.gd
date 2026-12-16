@@ -189,6 +189,48 @@ const LINES := {
 	"inn": [
 		["Cook","Come in! We saved you a seat.",preload("voice/inn-0.wav")],
 	],
+	"claypit": [
+		["Builder","This red clay is just right for pots.",preload("voice/claypit-0.wav")],
+	],
+	"potter": [
+		["Potter","Watch the clay rise between my hands.",preload("voice/potter-0.wav")],
+	],
+	"saltern": [
+		["Fisher","Sun and sea. That’s all we need for salt.",preload("voice/saltern-0.wav")],
+	],
+	"dairy": [
+		["Farmer","Hold still, love. The bucket’s nearly full.",preload("voice/dairy-0.wav")],
+	],
+	"cheese": [
+		["Miller","A pinch of sea salt makes all the difference.",preload("voice/cheese-0.wav")],
+	],
+	"orchard": [
+		["Farmer","The sweetest apples grow at the top.",preload("voice/orchard-0.wav")],
+	],
+	"press": [
+		["Cider maker","Just one more turn. There’s the juice!",preload("voice/press-0.wav")],
+	],
+	"kitchen": [
+		["Cook","Apples and cheese, hot from the pan!",preload("voice/kitchen-0.wav")],
+	],
+	"banquet": [
+		["Cook","The tables are set. Let the banquet begin!",preload("voice/banquet-0.wav")],
+	],
+	"caravan": [
+		["Carrier","The packs are full. Let’s visit our friends.",preload("voice/caravan-0.wav")],
+	],
+	"exchange": [
+		["Envoy","Our traders are back, and the packs are full!",preload("voice/exchange-0.wav")],
+	],
+	"games": [
+		["Herald","Welcome to the games! May the best team win.",preload("voice/games-0.wav")],
+	],
+	"medal": [
+		["Herald","Three cheers for the champions!",preload("voice/medal-0.wav")],
+	],
+	"rematch": [
+		["Captain","Well played, friends. Until next time!",preload("voice/rematch-0.wav")],
+	],
 	"barracks": [
 		["Captain","Today’s recruits will be tomorrow’s watch.",preload("voice/barracks-0.wav")],
 	],
