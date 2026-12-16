@@ -28,6 +28,7 @@ func _init() -> void:
 			if town.s.ribbon:
 				break
 		assert(town.s.ribbon, "Chapter %d, orders %d, made %s" % [town.s.chapter, town.s.orders, town.s.made])
+		assert(town.s.last_sailing > 0 and town.s.last_sailing <= town.s.tick)
 		assert(town.s.shells >= 80)
 		assert(town.s.deliveries > 100)
 		print("Charter %d completed in %.1f s with %d deliveries" % [world_seed, town.s.tick * Sim.STEP, town.s.deliveries])

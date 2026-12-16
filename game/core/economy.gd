@@ -252,6 +252,12 @@ func consume(b: Dictionary, goods: Dictionary) -> void:
 		b.stock[good] -= goods[good]
 		assert(b.stock[good] >= 0)
 
+func producing(cell: int) -> bool:
+	var b: Dictionary = s.sites[cell]
+	if not b.ready or b.paused or not Book.RECIPES.has(b.kind) or not connected(cell):
+		return false
+	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
+
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
 	if b.paused or not connected(cell):
@@ -289,13 +295,14 @@ func work(cell: int) -> void:
 				consume(b, paid.cargo)
 				b.progress = 0.0
 				s.shells += paid.pay
+				s.last_sailing = s.tick
 				s.orders += 1
 				notify("%s  ·  +%d shells" % [paid.name, paid.pay])
 		return
 	if not Book.RECIPES.has(b.kind):
 		return
 	var recipe: Dictionary = Book.RECIPES[b.kind]
-	if amount(cell, recipe.out) >= LOCAL_LIMIT or not missing(cell).is_empty():
+	if not producing(cell):
 		return
 	b.progress += STEP
 	if b.progress + 0.0001 >= work_seconds(b):

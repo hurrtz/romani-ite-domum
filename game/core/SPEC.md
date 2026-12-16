@@ -19,7 +19,7 @@
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
 - Ten residents start on the island. Each further cottage adds three. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. Sites need every listed material before any construction progress.
-- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. The sequence repeats after four voyages.
+- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
 ## Charter and exchange
