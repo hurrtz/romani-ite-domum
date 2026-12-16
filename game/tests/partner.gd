@@ -25,7 +25,8 @@ static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	assert(Party.begin(town,cell,post,"caravan")!="")
 	add(town,town.Book.COST[kind])
 	assert(town.build(post,kind)=="")
-	for i in 1500:
+	# Budget deliveries and the walk separately from the real building clock.
+	for i in 1500+town.Blueprint.seconds(kind)*town.HZ:
 		town.advance()
 		if Watch.roster(town.s,post).size()==capacity:
 			break
