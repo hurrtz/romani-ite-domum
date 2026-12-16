@@ -6,9 +6,12 @@ const Layout = preload("workshop_town.gd")
 var game
 var album := ""
 var culture := 0
+var harvest := false
 
 func _init() -> void:
 	for arg in OS.get_cmdline_user_args():
+		if arg=="--harvest":
+			harvest = true
 		if arg.begins_with("--album="):
 			album = arg.trim_prefix("--album=")
 		if arg.begins_with("--culture="):
@@ -36,7 +39,10 @@ func record() -> void:
 	game.hidden_ui = true
 	var town = game.sim
 	town.begin(144,"village",culture)
-	Layout.plan(town)
+	if harvest:
+		Layout.develop(town,Layout.GARDEN)
+	else:
+		Layout.plan(town)
 	var counts := {}
 	var duration := 0
 	for tick in 11500:
@@ -46,13 +52,15 @@ func record() -> void:
 		var time: int = town.s.tick%1500
 		if time > 670:
 			continue
-		for entry in Layout.ORDERS:
+		for entry in (Layout.GARDEN if harvest else Layout.ORDERS):
 			var kind: String = entry[2]
+			if harvest and kind not in ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]:
+				continue
 			var cell := G.at(entry[0],entry[1])
 			var site: Dictionary = town.s.sites[cell]
 			if not site.ready or site.progress <= 0.0:
 				continue
-			var seq: Array = [0.08,0.36,0.58,0.74,0.91] if kind in ["saw","brew","tanner"] else [0.56]
+			var seq: Array = [0.08,0.36,0.58,0.74,0.91] if harvest or kind in ["saw","brew","tanner"] else [0.56]
 			var counter: int = counts.get(kind,0)
 			if counter >= seq.size():
 				continue
@@ -63,10 +71,10 @@ func record() -> void:
 				await frame(kind+str(counter),G.pos(cell)+Vector2(0,-16),3.2)
 				counts[kind] = counter+1
 				duration += 1
-		if town.s.contracts >= 3 and duration>=32:
+		if (harvest and duration==40) or (not harvest and town.s.contracts >= 3 and duration>=32):
 			break
 	game.reset_tools()
 	await frame("town",Vector2(0,0),1.22)
-	assert(counts.get("saw",0)==5 and counts.get("brew",0)==5 and counts.get("tanner",0)==5)
+	assert(duration==40 if harvest else (counts.get("saw",0)==5 and counts.get("brew",0)==5 and counts.get("tanner",0)==5))
 	print("PASS ",duration," active workshop frames")
 	await game.shutdown()
