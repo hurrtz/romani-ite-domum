@@ -10,6 +10,7 @@ var elapsed := 0.0
 var fraction := 0.0
 var scenery := []
 var tours := {}
+var channels := {}
 var static_revision := -1
 var season := -1
 var carriers := {}
@@ -31,7 +32,10 @@ func prop(point: Vector2, id: int, size: float) -> void:
 func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
+	channels.clear()
 	for site in model.s.sites:
+		if model.s.sites[site].kind in ["wharf","yard"]:
+			channels[site] = Activity.channel(model,site)
 		if Activity.WORKERS.has(model.s.sites[site].kind):
 			tours[site] = Activity.tour(model,site)
 	var rng := RandomNumberGenerator.new()
@@ -88,11 +92,15 @@ func _draw() -> void:
 		var p := G.pos(cell)
 		if visible_area.has_point(p):
 			objects.append([p.y, "house", p, cell])
-			var site: Dictionary = model.s.sites[cell]
-			if site.ready and site.kind == "wharf":
-				objects.append(Activity.sailing(model,cell,elapsed))
 			if tours.has(cell) and model.producing(cell):
 				objects.append(Activity.worker(model,cell,tours[cell],fraction))
+	for cell in channels:
+		var site: Dictionary = model.s.sites[cell]
+		if not site.ready:
+			continue
+		var vessel := Activity.sailing(model,cell,elapsed,channels[cell]) if site.kind == "wharf" else Activity.skylark(model,cell,elapsed,channels[cell])
+		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
+			objects.append(vessel)
 	for r in model.s.roads:
 		var lamp := G.pos(r) + Vector2(0, -13)
 		if r % 4 == 2 and visible_area.has_point(lamp):
@@ -112,6 +120,7 @@ func _draw() -> void:
 		match obj[1]:
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
+			"skylark": Activity.draw_skylark(self,obj,elapsed)
 			"lamp":
 				var base: Vector2 = obj[2]
 				draw_rect(Rect2(base-Vector2(1,14),Vector2(3,15)),Color("533631"))

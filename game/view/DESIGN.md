@@ -11,6 +11,8 @@
 `weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. Additive night lighting and precipitation draw after the people. `art/sockets.gd` is generated from the house drawing pass so chimney and exposed window positions match the building geometry.
 
 **Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
-`activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return.
+`activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return. The separate shipyard launch tick drives a one-way 22-second departure. Both reconstruct their position from elapsed simulation time.
+
+**Decision · 2026-12-16.** Sample 32 directions from each quay or shipyard, checking the continuous depth beneath the middle and both ends of a hull. Cache the berth and travel vector when scenery changes. Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 
 **Decision · 2026-12-16.** Draw stonework after the dirt road and only up to the midpoint of each adjacent segment. This matches the time saved on each half-crossing. The overlay shares the road revision cache.

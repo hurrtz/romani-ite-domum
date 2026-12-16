@@ -98,13 +98,86 @@ static func draw_worker(on: Node2D, obj: Array, t: float) -> void:
 				var debris := Vector2(side*(8.0+age*7),2.0+age*9.0-sin(age*PI)*7.0)
 				on.draw_rect(Rect2((hand+debris).round(),Vector2(2,2)),Color(tint,1.0-age))
 
-static func sailing(town, cell: int, elapsed: float) -> Array:
-	var out := seaward(town,cell)
+# Sample water under the whole hull instead of using the grid's first empty
+# neighbour. The beach extends past the last buildable cell.
+static func channel(town,cell: int) -> PackedVector2Array:
+	var p := G.offset(cell)
+	var best := -INF
+	var result := PackedVector2Array()
+	var side := G.unproject(Vector2(48,0))
+	for i in 32:
+		var direction := Vector2.from_angle(i*TAU/32)
+		var projected := G.project(direction)
+		var berth := 0.0
+		var distance := 0.0
+		var reach := 0.0
+		for k in range(6,35):
+			distance = k*0.2
+			var separation := (projected*distance).abs()
+			if separation.x < 99 and separation.y < 115 and separation.x + separation.y < 150:
+				continue
+			var spot := p + direction*distance
+			var level := maxf(G.elevation(spot,town.s.seed),maxf(
+				G.elevation(spot-side,town.s.seed),G.elevation(spot+side,town.s.seed)))
+			if level < -0.22:
+				if berth == 0.0:
+					berth = distance
+				reach = distance-berth
+				if reach >= 3.6:
+					break
+			elif berth > 0.0:
+				break
+		if berth == 0:
+			continue
+		var score := minf(3.6,reach)*4.0 - berth + projected.length()*0.004
+		if score > best:
+			best = score
+			result = PackedVector2Array([G.pos(cell)+projected*berth,projected*reach])
+	if result.is_empty():
+		var out := seaward(town,cell)
+		return PackedVector2Array([G.pos(cell)+out*2.0,out*3.0])
+	return result
+
+static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
+	if route.is_empty():
+		route = channel(town,cell)
+	var out := route[1]
 	var since: float = elapsed-town.s.get("last_sailing",-300)*town.STEP
 	var sail := clampf(minf(since,10.0-since)*0.20,0.0,1.0)
-	var point := G.pos(cell) + out * (1.56 + 2.45*sail)
+	var point := route[0] + out * (0.8*sail)
 	point += Vector2(3.0*cos(elapsed),sin(elapsed*1.4)*2.0)
 	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail]
+
+static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
+	var stage: int = town.s.sites[cell].stage
+	var age := maxf(0.0,elapsed-town.s.get("launch_tick",town.s.tick)*town.STEP) if town.s.has("launch_tick") else 0.0
+	if stage == 0 or age >= 22.0:
+		return []
+	if route.is_empty():
+		route = channel(town,cell)
+	var out := route[1]
+	var travel := smoothstep(0.0,25.0,age)
+	var point := route[0] + out * travel
+	point += Vector2(roundf(2.0*sin(elapsed)),roundf(1.7*cos(elapsed*1.6)))
+	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel]
+
+static func draw_skylark(on: Node2D,obj: Array,t: float) -> void:
+	var p: Vector2 = obj[2]
+	var out: Vector2 = obj[4]
+	var fade: float = obj[5]
+	var motion: float = obj[6]
+	if motion > 0:
+		for i in 12:
+			var turn := fmod(t*0.68+i/12.0,1.0)
+			var width := 1.0+turn*6
+			var wake := p-out.normalized()*(33+turn*54)
+			var spread := Vector2(0,turn*10+2)
+			var tint := Color("dafbf5",fade*(1.0-turn)*minf(1.0,motion*32.0))
+			for point in [wake-spread,wake+spread]:
+				on.draw_line(point,point+Vector2(width,0),tint,1.4)
+	on.draw_set_transform(p.round(),0.0,Vector2(-1 if out.x < 0 else 1,1))
+	Pen.sprite(on,Pen.HOUSES,16+obj[3],Vector2.ZERO,1.0,Color(Color.WHITE,fade))
+	on.draw_set_transform(Vector2.ZERO)
 
 static func draw_ship(on: Node2D,obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]

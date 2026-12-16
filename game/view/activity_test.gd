@@ -30,5 +30,25 @@ func _init() -> void:
 	var next := Activity.sailing(sim,shore,20)
 	assert(docked[3] == 1 and away[3] == 0 and next[3] == 1)
 	assert(docked[2].distance_to(away[2]) > 120)
-	print("PASS workshop activity, gathering cycle and ship departures")
+	sim.put(shore,"yard",true)
+	assert(Activity.skylark(sim,shore,10).is_empty())
+	sim.s.sites[shore].stage = 1
+	var hull := Activity.skylark(sim,shore,10)
+	assert(hull[3] == 1 and hull[5] == 1.0)
+	sim.s.sites[shore].stage = 3
+	sim.s.launch_tick = 100
+	var sailing := Activity.skylark(sim,shore,25)
+	assert(sailing[2].distance_to(hull[2]) > 120 and sailing[5] < 1)
+	assert(Activity.skylark(sim,shore,33).is_empty())
+	for seed_value in [0,9,118,144,431,10833]:
+		sim.begin(seed_value,"village")
+		for cell in sim.s.land:
+			if sim.s.land[cell] != "" or not G.coast(sim.s.land,cell):
+				continue
+			var lane := Activity.channel(sim,cell)
+			for j in 17:
+				for offset in [-48,0,48]:
+					var p := lane[0] + lane[1]*j/16.0 + Vector2(offset,0)
+					assert(G.elevation(G.unproject(p),seed_value) < -0.1)
+	print("PASS workshop activity, gathering cycle, hull clearance and ship departures")
 	quit()
