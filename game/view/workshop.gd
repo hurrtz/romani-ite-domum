@@ -2,6 +2,7 @@ extends "bench.gd"
 
 const Harvest = preload("harvest.gd")
 const Craft = preload("craft.gd")
+const Colleagues = preload("colleagues.gd")
 const ROLE := {
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
 	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
@@ -17,6 +18,15 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var t: float = b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
+	if b.has("hiring"):
+		Colleagues.open(on,b,base,ROLE.get(kind,21))
+	elif working:
+		Colleagues.work(on,b,base,t,ratio,cell)
+		if kind=="smith":
+			hand(on,10,base+Vector2(26,20),Pen.Pose.STRIKE,t+.5,true)
+			mallet(on,base+Vector2(26,20),t+.5,-1)
+		elif kind=="yard":
+			mallet(on,base+Vector2(43,15),t+.46,-1)
 	if kind in Harvest.JOBS:
 		Harvest.operate(on,kind,base,t,ratio)
 		return

@@ -7,6 +7,7 @@ const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
 const Freight = preload("freight.gd")
+const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
@@ -141,6 +142,8 @@ func _draw() -> void:
 			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
+		if b.has("hiring"):
+			Colleagues.collect(self,objects,cell,b)
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
@@ -260,6 +263,7 @@ func _draw() -> void:
 				if not site.closing and (site.paused or not model.connected(obj[3])):
 					status_badge(obj[2]+Vector2(12,-44),site.paused)
 			"workshop": Workshop.operate(self,obj[3],obj[2])
+			"hire": Colleagues.walk(self,obj)
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"farmer": Husbandry.draw_farmer(self,obj)
 			"garden": Husbandry.crop(self,obj[2],obj[3],.42)
