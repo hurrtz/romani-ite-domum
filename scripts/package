@@ -1,7 +1,19 @@
 #!/bin/zsh
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p dist
+mkdir -p build dist logs
 scripts/engine --headless --import
-scripts/engine --headless --export-release macOS "$PWD/dist/Alderwake.app"
-codesign --verify --deep --strict --verbose=2 dist/Alderwake.app
+scripts/engine --headless --export-release macOS "$PWD/build/Alderwake.app"
+app="$PWD/build/Alderwake.app"
+codesign --verify --deep --strict --verbose=2 "$app"
+test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
+"$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/package.png" > logs/package.out 2>&1 || { cat logs/package.out; exit 1; }
+cat logs/package.out
+grep -q 'Captured' logs/package.out
+if grep -q 'ERROR:' logs/package.out; then exit 1; fi
+if [[ -d dist/Alderwake.app ]]; then
+    prior="$(mktemp -d "$PWD/build/previous.XXXXXXXX")"
+    mv dist/Alderwake.app "$prior/"
+    echo "Previous build kept in $prior"
+fi
+mv "$app" dist/Alderwake.app
