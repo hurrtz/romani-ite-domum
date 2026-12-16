@@ -1,5 +1,6 @@
 extends Node2D
 
+const Recipes = preload("interface/recipes.gd")
 const Orders = preload("interface/orders.gd")
 const Crossing = preload("core/crossing.gd")
 const Sound = preload("audio/sound.gd")
@@ -14,6 +15,7 @@ const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 
 var council := Orders.new()
+var recipes := Recipes.new()
 var sound := Sound.new()
 var sim := Sim.new()
 var world := Landscape.new()
@@ -532,6 +534,10 @@ func act(command: String) -> void:
 		"shelf":
 			if Book.SHELVES.has(arg):
 				shelf = arg
+		"chain":
+			if Book.GOODS.has(arg):
+				recipes.open(shown(),arg)
+				modal = "recipes"
 		"stock":
 			if Book.GOODS.has(arg):
 				for group_name in Book.SHELVES:

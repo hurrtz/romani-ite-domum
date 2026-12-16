@@ -1,0 +1,198 @@
+extends RefCounted
+
+const Book = preload("../core/catalog.gd")
+const Pen = preload("../view/brush.gd")
+const G = preload("../core/grid.gd")
+const CARD := Vector2(166,96)
+const GAP := Vector2(209,107)
+
+# A recipe is shown once per branch. For example, the kiln and sawmill
+# each take logs. Both cards refer to the same island stock report.
+var focus := ""
+var nodes := []
+var sources := {}
+var rows := 0
+var depth := 0
+var related := []
+var downstream := []
+var uses := ""
+var reports := {}
+
+func open(town, good: String) -> void:
+	focus = good
+	nodes.clear()
+	sources.clear()
+	related.clear()
+	downstream.clear()
+	reports.clear()
+	rows = 0
+	depth = 0
+	for kind in Book.RECIPES:
+		var recipe: Dictionary = Book.RECIPES[kind]
+		sources[recipe.out] = kind
+		if recipe.needs.has(focus):
+			related.append(recipe.out)
+	place(town,good,0)
+	uses = destinations(good)
+	if depth == 0:
+		for product in related:
+			var kind: String = sources[product]
+			downstream.append([kind,Book.RECIPES[kind].needs[good],product])
+		if downstream.is_empty():
+			for kind in Book.COST:
+				if Book.COST[kind].has(focus):
+					downstream.append([kind,Book.COST[kind][focus],""])
+				if downstream.size()==4:
+					break
+
+func place(town, good: String, level: int) -> Dictionary:
+	assert(level < Book.GOODS.size(),"Circular production chain")
+	var kind: String = sources[good]
+	var recipe: Dictionary = Book.RECIPES[kind]
+	if not reports.has(good):
+		reports[good] = town.stock_report(good)
+	var entry := {"good":good,"kind":kind,"level":level,"children":[],"row":float(rows)}
+	depth = maxi(depth,level)
+	if recipe.needs.is_empty():
+		rows += 1
+	else:
+		for part in recipe.needs:
+			entry.children.append(place(town,part,level+1))
+		entry.row = (entry.children.front().row+entry.children.back().row)*.5
+	nodes.append(entry)
+	return entry
+
+func destinations(good: String) -> String:
+	var list := PackedStringArray()
+	for product in related:
+		list.append(Book.NAMES[sources[product]])
+	for cost in Book.COST.values():
+		if cost.has(good):
+			list.append("construction")
+			break
+	if good in ["fish","bread"]: list.append("cottages")
+	if good in Book.RECRUIT: list.append("recruitment")
+	if good in Book.FEAST: list.append("feasts")
+	if good == "mule": list.append("busy roads")
+	if good == "coin": list.append("paid practice")
+	if good == "ration": list.append("expeditions")
+	if Book.CONTRACTS.any(func(o): return o.cargo.has(good)): list.append("market")
+	if Book.ORDERS.any(func(o): return o.cargo.has(good)): list.append("ship orders")
+	if Book.STAGES.any(func(o): return o.needs.has(good)): list.append("shipyard")
+	if preload("../core/landmarks.gd").GIFTS.any(func(o): return o.has(good)): list.append("gifts")
+	return "Used by   ·   "+", ".join(list)
+
+func card(node: Dictionary, center: Vector2) -> Rect2:
+	var offset := Vector2(depth*.5-node.level,node.row-(rows-1)*.5)
+	if not downstream.is_empty():
+		center.x -= 213
+	return Rect2((center + GAP*offset - CARD*.5).round(),CARD)
+
+func draw(on) -> void:
+	var size := Vector2(maxf(maxf(892,366+related.size()*136),depth*GAP.x+CARD.x+58),maxf(458,maxf(rows*GAP.y,downstream.size()*91)+238))
+	var box := Rect2((on.size-size)*.5,size)
+	var x := box.position.x
+	var y := box.position.y
+	var center := box.get_center()+Vector2(0,27)
+	on.window(box,"Production map   ·   "+Book.GOODS[focus])
+	on.button(Rect2(box.end.x-297,y+15,223,36),"Supply and demand","stock/"+focus,false,"Inspect this good","chart",15)
+	var intro := "Read left to right. Each arrow shows what the next workshop uses for one batch."
+	if not downstream.is_empty():
+		intro = "Select a workshop to see all the ingredients it uses in one batch." if related else "Each arrow shows the construction cost in stone for one of these buildings."
+	on.write(intro,x+28,y+95,16,on.IVORY)
+	on.write(uses,x+28,y+125,15,on.GOLD,on.heavy)
+	var canvas := Rect2(x+20,y+144,size.x-40,size.y-234)
+	on.plate(canvas,on.INK)
+	for node in nodes:
+		var a := card(node,center)
+		for child in node.children:
+			var b := card(child,center)
+			var n: int = Book.RECIPES[node.kind].needs[child.good]
+			link(on,Vector2(b.end.x,b.get_center().y),Vector2(a.position.x,a.get_center().y),n)
+	if not downstream.is_empty():
+		distribute(on,card(nodes.back(),center),center)
+	for node in nodes:
+		illustrate(on,card(node,center),node)
+	var top := box.end.y-69
+	var links := not related.is_empty() and downstream.is_empty()
+	on.write("Feeds" if links else "Select a good for stock. Use + to plan a missing workshop." if not on.game.watching else "Select a good to see what the other town has in stock.",x+28,top+27,15,on.FAINT,on.heavy)
+	for i in (related.size() if links else 0):
+		var product: String = related[i]
+		var item := Rect2(x+144+i*136,top,130,43)
+		on.button(item,Book.GOODS[product],"chain/"+product,false,"Show the chain for "+Book.GOODS[product],product,14)
+	on.button(Rect2(box.end.x-205,top,178,43),"Island ledger","ledger",false,"All resources","book",15)
+
+func distribute(on, source: Rect2, center: Vector2) -> void:
+	var a := Vector2(source.end.x,source.get_center().y)
+	var slots := []
+	for i in downstream.size():
+		var entry: Array = downstream[i]
+		var y: float = center.y+91*(i-(downstream.size()-1)*.5)
+		var b := Vector2(center.x+11,y)
+		slots.append(Rect2(b-Vector2(0,40),Vector2(334,80)))
+		link(on,a,b,entry[1],true)
+	for i in downstream.size():
+		var panel: Rect2 = slots[i]
+		var p := panel.position
+		var kind: String = downstream[i][0]
+		var product: String = downstream[i][2]
+		var label: String = "See all ingredients"
+		var command := "chain/"+product
+		var detail := ""
+		if product:
+			var recipe: Dictionary = Book.RECIPES[kind]
+			detail = "Makes "+Book.quantity(product,recipe.units)
+		else:
+			var cell: int = on.sim.of_kind(kind)
+			label = "Inspect this site" if cell>=0 else "Plan this building"
+			command = "inspect/"+str(cell) if cell>=0 else ("block" if on.game.watching else "choose/"+kind)
+			detail = "On the island" if cell>=0 else ("Unbuilt" if on.game.watching else "Choose a site")
+		var hot: bool = on.register(panel,command,label if command!="block" else "")
+		on.plate(panel,on.BRASS if hot else on.LINE)
+		on.plate(panel.grow(-1),on.JADE if hot else on.OCEAN)
+		Pen.house(on,kind,p+Vector2(47,57),on.sim.s.culture,.61)
+		if kind=="mill":
+			Pen.house(on,"sails",p+Vector2(43,23),on.sim.s.culture,.6)
+		on.write(Book.NAMES[kind],p.x+95,p.y+32,17,on.IVORY,on.heavy)
+		on.write(detail,p.x+95,p.y+56,15,on.MINT)
+		if product:
+			Pen.icon(on,product,p+Vector2(269,40),30)
+		if command!="block":
+			on.write("›",p.x+305,p.y+47,22,on.GOLD,on.heavy)
+
+func link(on, a: Vector2, b: Vector2, count: int, fan := false) -> void:
+	var bend := a.lerp(b,.55).x
+	var points := PackedVector2Array([a,Vector2(bend,a.y),Vector2(bend,b.y),b])
+	on.draw_polyline(points,on.MINT,1.8,true)
+	on.draw_colored_polygon(PackedVector2Array([b-Vector2(7,4),b,b-Vector2(7,-4)]),on.MINT)
+	var spot := b-Vector2(25,0) if fan else a+Vector2(16,0)
+	on.draw_circle(spot,11,on.LINE)
+	on.draw_circle(spot,10,on.DEEP)
+	on.centered(str(count),Rect2(spot-Vector2(10,11),Vector2(20,22)),14,on.IVORY)
+
+func illustrate(on, area: Rect2, node: Dictionary) -> void:
+	var p := area.position
+	var kind: String = node.kind
+	var good: String = node.good
+	var state: Dictionary = reports[good]
+	var recipe: Dictionary = Book.RECIPES[kind]
+	var picked := focus==good
+	var hot: bool = on.register(area,"stock/"+good,"View "+Book.GOODS[good].to_lower()+" supplies")
+	on.plate(area,on.GOLD if picked else on.LINE)
+	on.plate(area.grow(-1),on.JADE if hot or picked else on.OCEAN)
+	var units: int = recipe.units
+	Pen.house(on,kind,p+Vector2(31,43),on.sim.s.culture,.46)
+	if kind=="mill":
+		Pen.house(on,"sails",p+Vector2(28,18),on.sim.s.culture,.42)
+	Pen.icon(on,good,p+Vector2(45,45),21)
+	on.write(Book.quantity(good,units).capitalize(),p.x+63,p.y+26,15,on.IVORY,on.heavy)
+	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)
+	var name: String = Book.NAMES[kind]
+	var slot := Rect2(p+Vector2(5,59),CARD-Vector2(10,64))
+	if not state.workshops.is_empty():
+		var target: int = state.workshops.front()
+		on.button(slot,name+"  ›","inspect/"+str(target),false,on.sim.status(target),"",14)
+	elif on.game.watching:
+		on.centered("No "+name.to_lower(),slot,14,on.FAINT)
+	else:
+		on.button(slot,"+  "+name,"choose/"+kind,false,"Choose a site for this workshop","",14)

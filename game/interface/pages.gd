@@ -8,6 +8,7 @@ func modal_panel() -> void:
 		"relief": relief_panel()
 		"ledger": ledger()
 		"stock": stock()
+		"recipes": game.recipes.draw(self)
 		"charter": charter()
 		"crossing": crossing()
 		"help": guide()
@@ -233,7 +234,8 @@ func stock() -> void:
 		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
 		write(status,x+421,top+33,16,FAINT)
 		write("Inspect  ›",x+648,top+33,16,GOLD,heavy)
-	write("Shortfalls exclude promised deliveries, spare stock and household meals.",x+24,y+619,15,FAINT)
+	write("Shortfalls exclude incoming goods, buffers and meals.",x+24,y+619,15,FAINT)
+	button(Rect2(x+536,y+591,208,42),"Production map","chain/"+good,false,"See the whole chain","chart",15)
 
 func charter() -> void:
 	var box := Rect2(size/2 - Vector2(414,354),Vector2(828,708))
