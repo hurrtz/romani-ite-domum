@@ -5,6 +5,7 @@ uniform float island_seed;
 uniform float year;
 uniform float shower;
 uniform float elapsed;
+uniform vec4 tint : source_color;
 
 float rand_at(vec2 p) {
 	vec3 v = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
@@ -89,5 +90,5 @@ void fragment() {
 	float cloud = noise_at(w * vec2(0.0033, 0.006) + vec2(elapsed*0.026, elapsed*0.012));
 	pigment *= 1.0 - 0.125 * smoothstep(0.63, 0.93, cloud);
 	pigment *= vec3(1.0 - 0.12 * shower, 1.0 - 0.055 * shower, 1.0);
-	COLOR = vec4(pigment, 1.0);
+	COLOR = vec4(pigment * tint.rgb, 1.0);
 }

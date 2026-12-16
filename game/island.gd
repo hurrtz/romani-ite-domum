@@ -73,7 +73,11 @@ func _ready() -> void:
 			write_protected = true
 			modal = "recovery"
 	if not capture.is_empty():
-		for i in 63:
+		var ticks := 63
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--ticks="):
+				ticks = clampi(arg.trim_prefix("--ticks=").to_int(), 0, 36000)
+		for i in ticks:
 			sim.advance()
 		save_frame()
 

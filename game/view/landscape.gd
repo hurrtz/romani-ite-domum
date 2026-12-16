@@ -2,11 +2,13 @@ extends Node2D
 
 const Paths = preload("roads.gd")
 const Life = preload("life.gd")
+const Weather = preload("weather.gd")
 const Terrain = preload("land.gdshader")
 
 var ground := ColorRect.new()
 var roads := Paths.new()
 var life := Life.new()
+var weather := Weather.new()
 var surface := ShaderMaterial.new()
 
 func _ready() -> void:
@@ -18,6 +20,7 @@ func _ready() -> void:
 	add_child(ground)
 	add_child(roads)
 	add_child(life)
+	add_child(weather)
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
@@ -26,6 +29,11 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	surface.set_shader_parameter("elapsed", seconds)
 	surface.set_shader_parameter("island_seed", float(town.s.seed))
 	surface.set_shader_parameter("year", float(town.season()))
-	surface.set_shader_parameter("shower", 1.0 if town.raining() else 0.0)
+	var bounds := Rect2(center - size / zoom / 2, size / zoom)
+	var light := weather.update_time(town, seconds, bounds)
+	surface.set_shader_parameter("tint",light)
+	surface.set_shader_parameter("shower",weather.precipitation)
+	roads.modulate = light
+	life.modulate = light
 	roads.refresh(town)
-	life.refresh(town, Rect2(center - size / zoom / 2, size / zoom), fraction)
+	life.refresh(town, bounds, fraction)

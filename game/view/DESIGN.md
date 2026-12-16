@@ -6,3 +6,8 @@
 - `brush.gd` centralizes the atlas contract from [artwork](../../artwork/SPEC.md). Scenery, buildings and residents sort by foot position. Carrier coordinates interpolate between simulation updates. The mill rotor follows actual production progress.
 
 **Decision · 2026-12-16.** Share one draw list for small animated objects. Drawing is camera-dependent and disposable. The simulation owns time and all cargo changes.
+## Sky and seasons
+
+`weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. Additive night lighting and precipitation draw after the people. `art/sockets.gd` is generated from the house drawing pass so chimney and exposed window positions match the building geometry.
+
+**Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.

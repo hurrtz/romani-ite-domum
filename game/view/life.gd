@@ -2,10 +2,7 @@ extends Node2D
 
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
-const FLUES := {
-	"hall": Vector2(4, -76), "lodge": Vector2(11, -52), "oven": Vector2(-14, -73),
-	"house": Vector2(-14, -57), "farm": Vector2(1, -60), "loom": Vector2(-17, -68)
-}
+const Anchors = preload("../art/sockets.gd")
 var model
 var visible_area: Rect2
 var elapsed := 0.0
@@ -94,6 +91,10 @@ func _draw() -> void:
 						break
 				var boat := p + dock + Vector2(3.0 * cos(elapsed), sin(elapsed * 1.4) * 2.0)
 				objects.append([boat.y, "prop", boat, 13, 1.0])
+	for r in model.s.roads:
+		var lamp := G.pos(r) + Vector2(0, -13)
+		if r % 4 == 2 and visible_area.has_point(lamp):
+			objects.append([lamp.y, "lamp", lamp])
 	carriers.clear()
 	for person in model.s.carriers:
 		if person.path.is_empty():
@@ -115,6 +116,12 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	for obj in objects:
 		match obj[1]:
+			"lamp":
+				var base: Vector2 = obj[2]
+				draw_rect(Rect2(base-Vector2(1,14),Vector2(3,15)),Color("533631"))
+				draw_rect(Rect2(base-Vector2(3,19),Vector2(7,7)),Color("493338"))
+				draw_rect(Rect2(base-Vector2(2,18),Vector2(5,5)),Color("ffe082"))
+				draw_rect(Rect2(base-Vector2(4,20),Vector2(9,2)),Color("663d31"))
 			"prop": Pen.sprite(self, Pen.NATURE, obj[3], obj[2], obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
@@ -147,12 +154,13 @@ func draw_house(cell: int, p: Vector2) -> void:
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
-	if active and FLUES.has(kind):
-		for n in range(6):
-			var age := fmod(elapsed * 0.55 + n / 6.0 + cell * 0.1, 1.0)
-			var pos: Vector2 = p + FLUES[kind] + Vector2(age*13 + sin(age*5.2)*2.8, -age*30)
-			var r := 2.0 + age * 3.7
-			draw_rect(Rect2(pos.round() - Vector2(r, r), Vector2(r*2, r*1.6)), Color(0.98, 0.93, 0.79, 0.55 * (1.0-age)))
+	if active:
+		for flue in Anchors.FLUES.get(Pen.TYPES.find(kind),[]):
+			for n in range(6):
+				var age := fmod(elapsed * 0.55 + n / 6.0 + cell * 0.1, 1.0)
+				var pos: Vector2 = p + flue + Vector2(age*13 + sin(age*5.2)*2.8, -age*30)
+				var r := 2.0 + age * 3.7
+				draw_rect(Rect2(pos.round() - Vector2(r, r), Vector2(r*2, r*1.6)), Color(0.98, 0.93, 0.79, 0.55 * (1.0-age)))
 	if not site.ready and not site.closing:
 		var bar := p + Vector2(-19, 22)
 		var all := 0
