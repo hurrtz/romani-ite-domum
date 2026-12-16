@@ -9,9 +9,11 @@
 Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
 
 **Decision · 2026-12-16.** Once there is paving, Dijkstra selects routes by travel time. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Source and carrier selection use the same sum. Live queues affect movement speed only, so an intermittent jam cannot trigger continual rerouting. Cache the path and its base travel time together, so choosing the nearest idle carrier only needs a lookup. An upgrade invalidates both. Carriers already in motion keep their routes and immediately gain the speed benefit.
+
 ## Topology
 
 `village.gd` owns the mutable save dictionary `s`. `reindex` rebuilds the reachable road set, claims and open cells, forgets cached routes and advances a revision for presentation caches. Site placement and previews share validation. Rejected edits leave the board intact.
+
 ## Cargo lifecycle
 
 `economy.gd` extends the board with a 10 Hz clock. Advance movement, then work. Every fifth tick assign trips. Sample inventory every ten seconds and retain six minutes. Edge traffic decays once a second.
@@ -30,11 +32,13 @@ Incoming demand counts both reserved and loaded trips. Available stock excludes 
 **Decision · 2026-12-16.** Derive the supply report on demand using the same supplier predicate, stock, reservations and recipes as dispatch. Avoid saving a second inventory that can diverge from carrier assignments. The [stock test](stock_test.gd) reconciles every category against physical totals through construction, collection and salvage.
 
 **Decision · 2026-12-16.** Keep one persistent resident per carrier. Travel to pickup consumes time, which makes the effect of distance and extra housing visible. Cached site-to-site paths are immutable. Trips own their position along a path.
+
 ## Progress and removal
 
 `charter.gd` extends the economy with milestones, status messages, imports and salvage. The simulation owns the time of day, season and weather. Seven completed chapters latch a permanent result. Removal pauses a building, stops new requests and clears the cell only once its stock and all remaining journeys are gone. Refunds travel back to the Hall.
 
 **Decision · 2026-12-16.** Use a fixed introductory charter on seeded landscapes. Independent order and production counters allow flexible build order. The clock keeps running after the ending.
+
 ## Rival planning
 
 `voyage.gd` sets up each opening. In a race, run the player and a `guild.gd` instance of the same charter on each tick. The second model owns separate road indexes and the state dictionary held in `s.opponent`. Every 32 simulation seconds it checks missing capacity, scores valid plots by feeder distance and spur length, and protects coastal land for the quay and light. Its commands use normal building validation. No free inventory or accelerated movement. Winner comparison uses recorded finish ticks.

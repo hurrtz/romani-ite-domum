@@ -8,27 +8,31 @@
 - Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. Stone also reduces delays when multiple carriers share the lane. Clearing a road removes its paving without a refund.
 
 **Decision · 2026-12-16.** Shape the landscape continuously around a square placement grid. This permits predictable road placement without making the coast look like a staircase.
+
 ## Planning
 
 - A village begins with a Hall, woodcutters, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. Each finished connected wayhouse claims a 5.2 plot radius.
 - A build order can wait for supplies. Automatic connections are optional. A disconnected site waits for a road. A road removal must preserve access to connected buildings and active routes.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. Woodcutters need no materials. A new timber supply can always restart stalled construction.
+
 ## Supply and residents
 
 - Carriers reserve stock, walk to collect it and hand it over at the destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
-- Ten residents start on the island. Each further cottage adds three. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
+- The guided village starts with ten residents. Each further cottage adds three. A cottage eats fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Working landscapes are renewable. Woodcutters replant and granite remains accessible. A workshop stops while paused or disconnected. Sites need every listed material before any construction progress.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
+
 ## Charter and exchange
 
 The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone awards four shells. The settlement remains playable after victory.
 
 The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. A wayhouse supporting occupied land must stay until another replaces its coverage. A wayhouse being dismantled stops granting plots as soon as removal is confirmed.
+
 ## Starting choices
 
 - **Guided village** begins with six buildings, stock, roads and ten residents.

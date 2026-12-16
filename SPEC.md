@@ -18,12 +18,16 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 | Site | A building awaiting supplies or construction |
 | Carrier | A resident assigned to move one consignment at a time |
 | Territory | Land available for building, extended by local infrastructure |
-| Charter | A series of milestones guiding development on one island |
+| Charter | Seven milestones guiding development through the lighthouse |
+| Shell | Currency earned from trade and milestones, spent on imports and paving |
+| Wayhouse | A building that claims neighbouring territory for the village |
+| Gullhaven | The independent settlement competing in the optional harbour race |
 
 ## Decisions
 
-- **2026-12-16 · Art direction.** The owner chose option B. Draw a new isometric world with crisp, detailed pixel clusters and modern camera controls. Preserve the pleasure of watching people work.
-- **2026-12-16 · Initial scenario.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The first target is a playable single-player economy. Multiplayer and a story campaign are outside this first scenario.
+- **Decision · 2026-12-16.** Use high-resolution pixel art with an isometric projection and modern camera controls. Small moving figures make logistics readable while the player watches the village.
+- **Decision · 2026-12-16.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The first target is a playable single-player economy. Multiplayer and a story campaign are outside this first scenario.
+
 ## Ways to play
 
 Start with the guided village, settle a bare shore or race a computer-controlled neighbour. The [island spec](game/core/SPEC.md) owns the rules, opening stock and trade sequence. The race uses independent economies on matching terrain. All modes remain local single-player games.
@@ -31,3 +35,12 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 ## After the lighthouse
 
 **Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.
+
+## Domain ownership
+
+- [Island rules](game/core/SPEC.md) define placement, the workforce, cargo, trade and the race.
+- [Controls](game/interface/SPEC.md) define player actions, navigation and inspection.
+- [World presentation](game/view/SPEC.md), [artwork](artwork/SPEC.md) and [sound](game/audio/SPEC.md) define how activity is shown and heard.
+- [Persistence](game/storage/SPEC.md) defines the promises made when leaving and resuming a settlement.
+
+**Open question · Owner playtest.** Does the starter charter give enough guidance and time to enjoy watching the village? Automated runs verify completion. The owner’s first session will inform pacing.

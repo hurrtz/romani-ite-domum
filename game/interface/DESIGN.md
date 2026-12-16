@@ -16,6 +16,7 @@ flowchart LR
 `paint.gd` owns primitives and the per-frame hit list. `pages.gd` draws modal views. `hud.gd` composes the active frame. Register panels before their controls. Resolve hits back to front and clear underlying hits for a modal. A click must begin and end on the same command. Panning consumes the click. `view/plans.gd` draws world-aligned previews and route pressure.
 
 **Decision · 2026-12-16.** Keep the screen-space HUD in a CanvasLayer above the moving landscape. Mouse targets derive from the same rectangles as button drawing, so camera zoom cannot change control size. The interaction test exercises the resulting commands with real input event objects.
+
 ## Supply view
 
 **Decision · 2026-12-16.** Selecting a good pauses the clock and requests the displayed town's [inventory breakdown](../core/economy.gd). Follow a recipe input to refresh the page, or jump straight to map inspection or construction. The report remains a transient snapshot. A visiting player can inspect but cannot order new workshops.
@@ -28,8 +29,12 @@ flowchart LR
 
 `shown()` selects the village presented by both the world and the HUD. Entering a visit clears outstanding tools and preserves the home camera. Read-only behavior is enforced in command handling as well as button visibility. A save taken while visiting still restores the home camera and both simulation states.
 
+## Road and site selection
+
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining path so a resident who crossed earlier does not count twice. The current tool can select sites, roads or carriers. Only the matching inspector is active.
 
 **Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
+
+## Automated input
 
 **Decision · 2026-12-16.** Captures and scripted tours disable live input. The world and HUD resolve the same pointer position, so typing in another window or moving the mouse cannot move the camera or change tooltips in recorded frames.
