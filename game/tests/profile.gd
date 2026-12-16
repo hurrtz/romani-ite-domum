@@ -34,8 +34,7 @@ func run() -> void:
 	print("Render size ",root.get_texture().get_image().get_size())
 	await measure("Starting village")
 	game.sim.begin(144,"race")
-	for i in range(4330):
-		game.sim.advance()
+	Growth.reach_light(game.sim)
 	game.visit()
 	game.set_speed(4)
 	await measure("Two towns, visiting Gullhaven 4x")

@@ -7,8 +7,7 @@ const Saves = preload("../storage/saves.gd")
 func _init() -> void:
 	var race := Town.new()
 	race.begin(144,"race")
-	for i in 4330:
-		race.advance()
+	Growth.reach_light(race)
 	assert(race.rival.s.ribbon)
 	Growth.expand(race)
 	var town = race.rival
