@@ -87,7 +87,7 @@ stateDiagram-v2
     Packing --> Idle: Cancel and return excess
     Packing --> Out: Consume delivered goods
     Out --> Meet: Travel over land
-    Meet --> Back: Search, sign or conclude three winning rounds
+    Meet --> Back: Search, sign, exchange or conclude three winning rounds
     Back --> Idle: Apply awards at the departure post
 ```
 
@@ -106,4 +106,7 @@ Release unused goods and prizes through real road deliveries. Subtract outbound 
 The [busy harbour test](../tests/harbour_test.gd) runs one simulated hour from a regular racing start. It uses ordinary construction and expedition commands, edits active roads, tests the save contract and reconciles every stock category once a minute. Check the shipyard, all six discoveries, continued trade and paid training together. Keep the baseline reproducible without giving the player any extra supplies.
 
 **Decision · 2026-12-16.** Keep first contact and repeat visits on the same party clock. [Exchange](exchange.gd) looks up an order by culture and the number of completed trades. During a journey the current order cannot change. Require the exact outgoing pack for travel and meeting and the exact return pack on the way home. [The trade checks](exchange_test.gd) reconcile each phase with the stock report, replay after saving, and exercise recall, a waiting mule crew and repeat visits to every partner.
+
 **Decision · 2026-12-16.** Store completed games and victories separately for each village, and medals for each guard. Use an independent deterministic sequence for matches. Derive the target strength from first contact and completed medals. Preserve battle seeds. On restore recompute completed rounds and require the first three winning rounds to end the match. A match log, medal count or pack inconsistent with the saved party invalidates that copy.
+
+The [unification runs](../tests/unification_test.gd) start each community on island 144 with ordinary provisions. After unification and the lighthouse, build the harvest district, switch the inn to banquets and visit each neighbour for every order. The post, market, inn and ships must share supplies while the colony produces all thirty goods. Reconcile available, reserved, moving and held stock at each journey stage.

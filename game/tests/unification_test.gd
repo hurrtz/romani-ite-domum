@@ -1,13 +1,15 @@
 extends SceneTree
 
 const Town = preload("../core/voyage.gd")
+const Party = Town.Expedition
+const Exchange = Party.Exchange
 const Plan = preload("unification.gd")
 const Disk = preload("../storage/saves.gd")
 
 func _init() -> void:
 	for origin in 4:
 		play(origin)
-	print("PASS charter and unification for all four communities")
+	print("PASS charter, unification, banquets, 36 trades and four friendly matches from starting inventory")
 	quit()
 
 func play(origin: int) -> void:
@@ -46,3 +48,59 @@ func play(origin: int) -> void:
 		for kind in sim.Communities.SPECIALTIES[culture]:
 			assert(sim.rate(kind) >= 1.25)
 	print("%s united in %.1f min with %d guards and %d deliveries" % [sim.Communities.NAMES[origin],sim.s.tick/600.0,sim.s.guards.size(),sim.s.deliveries])
+	run_trades(sim)
+
+# Keep the settlement running. These orders must contend with ships,
+# markets, hungry cottages and the inn, using just the player's economy.
+func run_trades(sim) -> void:
+	var s: Dictionary = sim.s
+	var start: int = s.tick
+	var ships: int = s.orders
+	var market: int = s.contracts
+	var ledger: Array = s.landmarks.keys()
+	Plan.Layout.southern_road(sim)
+	var inn: int = sim.of_kind("inn")
+	assert(sim.order_menu(inn,true)=="")
+	for round_index in 3:
+		if round_index==1:
+			visit(sim,ledger[1],Plan.WEST,true)
+		for index in 3:
+			var cell: int = ledger[1+index*2]
+			var post: int = [Plan.WEST,Plan.NORTH,Plan.SOUTH][index]
+			visit(sim,cell,post,false)
+			assert(s.landmarks[cell].trades==round_index+1)
+	assert(s.landmarks[ledger[1]].medals==1)
+	assert(s.banquet_served and s.contracts>market and s.orders>ships)
+	assert(s.tick-start<=13000)
+	for good in Town.Book.GOODS:
+		assert(s.made.get(good,0)>0,"Never made "+good)
+	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
+
+func visit(sim, cell: int, post: int, games: bool) -> void:
+	var s: Dictionary = sim.s
+	var e: Dictionary = s.landmarks[cell]
+	var choice := "games" if games else "caravan"
+	var price := Exchange.payment(e,sim)
+	assert(price==Exchange.deal(e).pay+2)
+	var order := Party.begin(sim,cell,post,choice,2 if games else 0)
+	assert(order=="",order)
+	var verified := {}
+	var disk := Disk.new()
+	for i in 5600:
+		var shells: int = s.shells
+		sim.advance()
+		if s.mission.is_empty():
+			assert(s.shells>=shells+(0 if games else price))
+			break
+		var stage: String = s.mission.stage
+		if verified.has(stage):
+			continue
+		verified[stage]=true
+		assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
+		var inventory: Dictionary = sim.total_stock()
+		for good in inventory:
+			var r: Dictionary = sim.stock_report(good)
+			assert(r.free+r.moving+r.booked+r.held==inventory[good])
+	assert(s.mission.is_empty() and verified.has_all(["out","meet","back"]))
+	assert(s.report.cell==cell and s.report.result==("medal" if games else "caravan"))
+	assert(sim.relics.size()==6)
