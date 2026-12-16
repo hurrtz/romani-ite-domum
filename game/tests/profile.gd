@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Island = preload("../island.tscn")
+const Growth = preload("growth.gd")
 var game
 
 func _init() -> void:
@@ -43,6 +44,10 @@ func run() -> void:
 	await measure("Island and traffic 4x")
 	game.act("ledger")
 	await measure("Ledger")
+	game.act("close")
+	Growth.expand(game.sim)
+	var town = game.shown()
+	await measure("Expanded island, %d plots, %d carriers at 4x" % [town.s.sites.size(),town.s.carriers.size()])
 	game.sound.shutdown()
 	await create_timer(0.15).timeout
 	game.queue_free()
