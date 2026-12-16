@@ -72,7 +72,12 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
 | Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
+| Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
+| Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
+| Orchard | A well waters the apple trees. The press stores cider in pots. The kitchen needs pots, cheese and apples for meals. |
 | Market | Four recurring orders for country goods and metalwork. Deliver and pack a complete order to earn shells. These trades are independent of ships and the charter. |
+
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses a staffed post for a southern street. It produces all 30 goods, operates the inn, fulfils all four types of market orders and trains mules from the same starting stock.
 
 ## The watch
 

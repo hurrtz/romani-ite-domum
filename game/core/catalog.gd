@@ -6,12 +6,15 @@ const GOODS := {
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
 	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
 	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "tools":"Tools", "gold":"Gold",
-	"coin":"Coins", "honey":"Honey", "ration":"Provisions"
+	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
+	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
+	"fruit":"Apples", "cider":"Cider", "meal":"Meals"
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
 	"Country":["water","ale","hide","leather","mule","honey","ration"],
-	"Mining":["coal","ore","iron","tools","gold","coin"]
+	"Mining":["coal","ore","iron","tools","gold","coin"],
+	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"]
 }
 const NAMES := {
 	"hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
@@ -22,14 +25,17 @@ const NAMES := {
 	"tanner":"Tannery", "stable":"Stables", "kiln":"Charcoal kiln", "mine":"Iron mine",
 	"foundry":"Foundry", "smith":"Toolsmith", "pan":"Gold wash", "mint":"Mint",
 	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market",
-	"barracks":"Barracks", "fort":"Fort", "citadel":"Citadel"
+	"barracks":"Barracks", "fort":"Fort", "citadel":"Citadel",
+	"claypit":"Clay pit", "potter":"Pottery", "saltern":"Salt pans", "dairy":"Dairy farm",
+	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
-	"Craft": ["lodge", "saw", "quarry", "fold", "loom"],
+	"Craft": ["lodge", "saw", "quarry", "fold", "loom", "claypit", "potter"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
+	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen"],
 	"Watch": ["post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
@@ -65,7 +71,15 @@ const DESCRIPTIONS := {
 	"apiary":"Keeps bees near the flowering woodland.",
 	"pantry":"Preserves fish with honey and packs travel provisions.",
 	"inn":"Serves honey and ale. All workshops work 20% faster for 45 s.",
-	"market":"Supplies merchants with craft goods in return for shells."
+	"market":"Supplies merchants with craft goods in return for shells.",
+	"claypit":"Digs up red clay and cuts blocks for the potter.",
+	"potter":"Shapes clay into pots and fires them with charcoal.",
+	"saltern":"Dries seawater in shallow pools on the coast to make salt.",
+	"dairy":"Feeds grain and water to cows and collects fresh milk.",
+	"cheese":"Turns milk and sea salt into wheels of cheese.",
+	"orchard":"Waters fruit trees and picks ripe apples.",
+	"press":"Presses apples and stores the cider in clay pots.",
+	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
 	"hall": {}, "lodge": {}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
@@ -83,7 +97,11 @@ const COST := {
 	"mint":{"board":3,"stone":5,"iron":2}, "apiary":{"log":2,"board":1},
 	"pantry":{"board":3,"stone":3}, "inn":{"board":5,"stone":3,"cloth":1},
 	"market":{"board":4,"stone":2,"cloth":2}, "barracks":{"board":5,"stone":4,"tools":1},
-	"fort":{"board":6,"stone":6,"cloth":2}, "citadel":{"board":8,"stone":12,"iron":3,"tools":2}
+	"fort":{"board":6,"stone":6,"cloth":2}, "citadel":{"board":8,"stone":12,"iron":3,"tools":2},
+	"claypit":{"log":2,"stone":1}, "potter":{"board":3,"stone":3},
+	"saltern":{"log":3,"stone":2}, "dairy":{"board":4,"stone":2},
+	"cheese":{"board":3,"stone":4}, "orchard":{"log":2,"board":1},
+	"press":{"board":3,"stone":2}, "kitchen":{"board":4,"stone":4}
 }
 const GARRISONS := {
 	"post":{"capacity":2,"reach":5.2},
@@ -113,7 +131,15 @@ const RECIPES := {
 	"pan":{"needs":{"fish":1,"water":1}, "out":"gold", "units":1, "seconds":18},
 	"mint":{"needs":{"gold":1,"coal":1}, "out":"coin", "units":2, "seconds":16},
 	"apiary":{"needs":{}, "out":"honey", "units":2, "seconds":18},
-	"pantry":{"needs":{"fish":1,"bread":1,"honey":1}, "out":"ration", "units":3, "seconds":14}
+	"pantry":{"needs":{"fish":1,"bread":1,"honey":1}, "out":"ration", "units":3, "seconds":14},
+	"claypit":{"needs":{}, "out":"clay", "units":2, "seconds":14},
+	"potter":{"needs":{"clay":2,"coal":1}, "out":"pot", "units":3, "seconds":14},
+	"saltern":{"needs":{}, "out":"salt", "units":2, "seconds":16},
+	"dairy":{"needs":{"grain":1,"water":1}, "out":"milk", "units":3, "seconds":15},
+	"cheese":{"needs":{"milk":2,"salt":1}, "out":"cheese", "units":2, "seconds":13},
+	"orchard":{"needs":{"water":1}, "out":"fruit", "units":3, "seconds":15},
+	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
+	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18}
 }
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},
@@ -121,7 +147,7 @@ const STAGES := [
 	{"name":"Load provisions", "needs":{"bread":12, "fish":8}, "seconds":16}
 ]
 const LAUNCH_REWARD := 60
-const COASTAL := ["pier", "wharf", "light", "yard"]
+const COASTAL := ["pier", "wharf", "light", "yard", "saltern"]
 const RESOURCE := {"lodge":"tree","quarry":"rock","mine":"rock","pan":"rock","apiary":"tree"}
 const FEAST := {"honey":1,"ale":1}
 const CONTRACTS := [
@@ -139,13 +165,14 @@ const ORDERS := [
 ]
 const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
 	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
-	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5}
+	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
+	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6}
 
 static func quantity(good: String, units: int) -> String:
 	var name: String = GOODS[good].to_lower()
 	if units == 1:
 		name = {"log":"log","board":"plank","hide":"hide","mule":"mule","tools":"tool",
-			"coin":"coin","ration":"provision pack"}.get(good,name)
+			"coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal"}.get(good,name)
 	return "%d %s" % [units,name]
 
 static func label(goods: Dictionary) -> String:

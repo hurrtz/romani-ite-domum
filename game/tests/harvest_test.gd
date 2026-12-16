@@ -1,0 +1,32 @@
+extends SceneTree
+
+const Town = preload("../core/voyage.gd")
+const Layout = preload("workshop_town.gd")
+const Disk = preload("../storage/saves.gd")
+const G = Town.G
+const Book = Town.Book
+
+func _init() -> void:
+	var sim := Town.new()
+	sim.begin(144,"village")
+	assert(not G.coast(sim.s.land,G.at(2,0)))
+	assert(sim.can_build(G.at(2,0),"saltern")=="Choose a plot beside the sea")
+	Layout.develop(sim,Layout.GARDEN)
+	for tick in 10000:
+		sim.advance()
+		if sim.s.made.get("meal",0)>=3 and sim.s.made.get("cider",0)>=2:
+			break
+	for good in Book.SHELVES.Harvest:
+		assert(sim.s.made.get(good,0)>0,"Never made "+good)
+		var total := 0
+		for site in sim.s.sites.values():
+			if site.ready and Book.RECIPES.has(site.kind):
+				var r: Dictionary = Book.RECIPES[site.kind]
+				total+=int(site.output/float(r.units))*int(r.needs.get(good,0))
+		assert(total+sim.total_stock()[good]==sim.s.made[good],"Lost or duplicated "+good)
+	assert(sim.s.guards.size()==4 and sim.of_kind("post")==-1)
+	assert(sim.s.shells==8+4*sim.s.chapter)
+	var disk := Disk.new()
+	assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+	print("PASS domestic cider and meals without imports or expansion after %.1f s" % (sim.s.tick*sim.STEP))
+	quit()

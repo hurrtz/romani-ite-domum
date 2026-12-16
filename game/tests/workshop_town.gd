@@ -20,3 +20,26 @@ static func plan(town) -> void:
 		var cell := G.at(entry[0],entry[1])
 		var reason: String = town.build(cell,entry[2])
 		assert(reason.is_empty(),"%s at %s, %s" % [entry[2],G.offset(cell),reason])
+
+const HARVEST := [
+	[6,4,"saltern"], [6,9,"press"], [2,7,"claypit"], [3,7,"potter"],
+	[4,5,"dairy"], [4,7,"orchard"], [4,8,"kitchen"], [6,8,"cheese"]
+]
+const GARDEN := [
+	[-2,2,"saw"], [2,0,"well"], [0,-1,"kiln"], [4,2,"saltern"],
+	[-2,0,"claypit"], [3,2,"potter"], [0,2,"dairy"], [4,-1,"orchard"],
+	[0,-2,"cheese"], [2,2,"press"], [2,-2,"kitchen"]
+]
+
+static func southern_road(town) -> void:
+	# Leave the cache at (6,6) undisturbed. Some larger settlements already have this street.
+	if not town.s.roads.has(G.at(5,6)):
+		var link: String = town.pave(G.at(2,6),G.at(5,6))
+		assert(link.is_empty(),link)
+	develop(town,HARVEST)
+
+static func develop(town, lots: Array) -> void:
+	for row in lots:
+		var cell := G.at(row[0], row[1])
+		var why: String = town.build(cell,row[2])
+		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])

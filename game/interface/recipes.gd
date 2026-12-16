@@ -80,7 +80,7 @@ func destinations(good: String) -> String:
 	if Book.ORDERS.any(func(o): return o.cargo.has(good)): list.append("ship orders")
 	if Book.STAGES.any(func(o): return o.needs.has(good)): list.append("shipyard")
 	if preload("../core/landmarks.gd").GIFTS.any(func(o): return o.has(good)): list.append("gifts")
-	return "Used by   ·   "+", ".join(list)
+	return ("Used by   ·   "+", ".join(list)) if list else "Finished goods   ·   Carriers take surplus to the Hall"
 
 func card(node: Dictionary, center: Vector2) -> Rect2:
 	var offset := Vector2(depth*.5-node.level,node.row-(rows-1)*.5)
