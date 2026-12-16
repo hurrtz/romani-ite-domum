@@ -1,7 +1,6 @@
 extends RefCounted
 
-const G = preload("../core/grid.gd")
-const Book = preload("../core/catalog.gd")
+const Records = preload("records.gd")
 const Woodland = preload("../core/woodland.gd")
 const Village = preload("../core/village.gd")
 const Expedition = preload("../core/expedition.gd")
@@ -28,68 +27,36 @@ func digest(data: PackedByteArray) -> PackedByteArray:
 	return sha.finish()
 
 func valid(envelope: Dictionary) -> bool:
-	if envelope.get("version") != VERSION or not envelope.get("state") is Dictionary:
+	if not envelope.get("version") is int or envelope.version != VERSION:
 		return false
-	if not envelope.get("center") is Vector2 or not envelope.get("zoom") is float:
+	if not envelope.get("center") is Vector2 or not envelope.center.is_finite():
 		return false
-	var state: Dictionary = envelope.state
-	if not state.has_all(["land","sites","roads","carriers","traffic","history","seed","tick","chapter","orders","shells","made","deliveries","eaten","ribbon"]):
+	if not envelope.get("zoom") is float or not is_finite(envelope.zoom) or envelope.zoom<=0:
 		return false
-	if state.get("mode") == "race":
-		var other = state.get("opponent")
-		if not other is Dictionary or other.get("mode") != "guild" or other.get("tick") != state.tick:
+	if not envelope.get("day",1) is int or not envelope.get("name","") is String or not envelope.get("date","") is String:
+		return false
+	var towns := Records.towns(envelope.get("state"))
+	for s in towns:
+		if not s.get("culture") is int or s.culture<0 or s.culture>=4:
 			return false
-		if other.get("culture") != state.get("culture"):
+		if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
 			return false
-		if not valid({"version":VERSION,"state":other,"center":Vector2.ZERO,"zoom":1.0}):
+		if not Transport.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
 			return false
-	if not state.sites is Dictionary or not state.sites.has(G.HOME) or state.sites[G.HOME].get("kind") != "hall":
-		return false
-	if not state.land is Dictionary or not state.roads is Dictionary or not state.carriers is Array:
-		return false
-	if not state.get("culture") is int or state.culture<0 or state.culture>=4:
-		return false
-	if not state.get("feast_until") is int or not state.get("contracts") is int or state.contracts < 0:
-		return false
-	if state.tick < 0 or state.chapter < 0 or state.chapter > 7 or state.ribbon != (state.chapter == 7):
-		return false
-	if state.has("launch_tick") and (not state.launch_tick is int or not state.ribbon or state.launch_tick < 0 or state.launch_tick > state.tick):
-		return false
-	for cell in state.sites:
-		var b: Dictionary = state.sites[cell]
-		if not Book.NAMES.has(b.get("kind")) or not b.has_all(["stock","ready","progress","priority","paused","served","output","closing"]):
+		if not Landmarks.valid(s) or not Expedition.valid(s):
 			return false
-		if state.land.get(cell) != "" or state.roads.has(cell):
-			return false
-		if b.kind == "yard":
-			if not state.ribbon or not b.get("stage") is int or b.stage < 0 or b.stage > Book.STAGES.size():
-				return false
-			if (b.stage == Book.STAGES.size()) != state.has("launch_tick") or (b.stage > 0 and not b.ready):
-				return false
-		for good in b.stock:
-			if not Book.GOODS.has(good) or b.stock[good] < 0:
-				return false
-	if not state.get("paving",{}) is Dictionary:
-		return false
-	for cell in state.get("paving",{}):
-		if not state.roads.has(cell):
-			return false
-	for road in state.roads:
-		if state.land.get(road) != "":
-			return false
-	return Transport.valid(state) and Woodland.valid(state) and Garrison.valid(state) and Landmarks.valid(state) and Expedition.valid(state)
+	return not towns.is_empty()
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") == 1:
-		if not envelope.get("state") is Dictionary or not Transport.upgrade(envelope.state):
+	if envelope.get("version") is int and envelope.version == 1:
+		var towns := Records.towns(envelope.get("state"))
+		if towns.is_empty():
 			return false
-		Garrison.upgrade(envelope.state)
-		Landmarks.populate(envelope.state,Village.HALL_RADIUS)
-		if envelope.state.get("mode") == "race":
-			if not envelope.state.get("opponent") is Dictionary or not Transport.upgrade(envelope.state.opponent):
+		for town in towns:
+			if not Transport.upgrade(town):
 				return false
-			Garrison.upgrade(envelope.state.opponent)
-			Landmarks.populate(envelope.state.opponent,Village.HALL_RADIUS)
+			Garrison.upgrade(town)
+			Landmarks.populate(town,Village.HALL_RADIUS)
 		envelope.version = VERSION
 	return valid(envelope)
 

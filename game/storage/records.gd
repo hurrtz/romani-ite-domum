@@ -1,0 +1,93 @@
+extends RefCounted
+
+const G = preload("../core/grid.gd")
+const Book = preload("../core/catalog.gd")
+
+# Both save versions use these base fields. Read them before graph
+# construction, landmark placement or any processing that assumes a type.
+static func stock(goods: Variant) -> bool:
+	if not goods is Dictionary:
+		return false
+	for good in goods:
+		if not Book.GOODS.has(good) or not goods[good] is int or goods[good]<0:
+			return false
+	return true
+
+static func site(s: Dictionary, cell: int, b: Variant) -> bool:
+	if not b is Dictionary or not Book.NAMES.has(b.get("kind")):
+		return false
+	if (b.kind=="hall")!=(cell==G.HOME) or not stock(b.get("stock")):
+		return false
+	if not b.get("progress") is float or not is_finite(b.progress) or b.progress<0:
+		return false
+	for flag in ["priority","ready","paused","closing"]:
+		if not b.get(flag) is bool:
+			return false
+	for field in ["output","served"]:
+		if not b.get(field) is int or b[field]<0:
+			return false
+	if b.kind=="hall" and (not b.ready or b.closing):
+		return false
+	if b.kind not in Book.GARRISONS and b.has("beds"):
+		return false
+	if b.kind == "yard":
+		if not s.ribbon or not b.get("stage") is int or b.stage < 0 or b.stage > Book.STAGES.size():
+			return false
+		if (b.stage == Book.STAGES.size()) != s.has("launch_tick") or (b.stage > 0 and not b.ready):
+			return false
+	return true
+
+static func base(s: Variant) -> bool:
+	if not s is Dictionary or not s.get("seed") is int:
+		return false
+	for field in ["tick","chapter","orders","shells","deliveries","eaten"]:
+		if not s.get(field) is int or s[field]<0:
+			return false
+	if not s.get("ribbon") is bool or s.chapter > 7 or s.ribbon != (s.chapter == 7):
+		return false
+	for field in ["finished_tick","launch_tick","last_sailing"]:
+		if s.has(field) and (not s[field] is int or s[field] < 0 or s[field] > s.tick):
+			return false
+	if not s.ribbon and (s.has("launch_tick") or s.has("finished_tick")):
+		return false
+	for field in ["land","sites","roads","traffic"]:
+		if not s.get(field) is Dictionary:
+			return false
+	if not s.get("carriers") is Array or not s.get("paving",{}) is Dictionary:
+		return false
+	for cell in s.land:
+		if not cell is int or cell<0 or cell>=G.COUNT or s.land[cell] not in ["","rock","tree"]:
+			return false
+	if not s.sites.has(G.HOME):
+		return false
+	for cell in s.sites:
+		if not cell is int or s.land.get(cell)!="" or not site(s,cell,s.sites[cell]):
+			return false
+	for road in s.roads:
+		if not road is int or s.land.get(road)!="" or s.sites.has(road):
+			return false
+	for road in s.get("paving",{}):
+		if not s.roads.has(road):
+			return false
+	for road in s.traffic:
+		var hits = s.traffic[road]
+		if not s.roads.has(road) or not hits is float or not is_finite(hits) or hits<0:
+			return false
+	if not stock(s.get("made")) or not s.get("history") is Array:
+		return false
+	for frame in s.history:
+		if not stock(frame):
+			return false
+	return true
+
+static func towns(state: Variant) -> Array:
+	if not base(state) or state.get("mode","village") not in ["village","shore","race"]:
+		return []
+	if state.get("mode") != "race":
+		return [] if state.has("opponent") else [state]
+	var other = state.get("opponent")
+	if not base(other) or other.get("mode")!="guild" or other.has("opponent"):
+		return []
+	if other.seed!=state.seed or other.tick!=state.tick or other.get("culture")!=state.get("culture"):
+		return []
+	return [state,other]

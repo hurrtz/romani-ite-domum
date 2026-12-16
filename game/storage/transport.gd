@@ -11,15 +11,21 @@ static func upgrade(s: Dictionary) -> bool:
 	if not s.get("carriers") is Array or not s.get("roads") is Dictionary or not s.get("sites") is Dictionary:
 		return false
 	s.merge({"culture":0, "contracts":0, "feast_until":0, "regrowth":{}, "markers":{}, "freight":{}, "serial":0, "badges":0,
-		"fortified":{}, "wear":{}, "handoffs":0, "team":2})
+		"fortified":{}, "wear":{}, "handoffs":0, "team":2},true)
 	for p in s.carriers:
 		if not p is Dictionary or not p.has_all(["cell","path","cursor","from","to","good","aboard","pick"]):
 			return false
+		if not p.aboard is bool or not p.good is String:
+			return false
 		if p.good == "":
+			if p.aboard:
+				return false
 			continue
 		if not p.path is Array or not p.pick is int or p.pick < 0 or p.pick >= p.path.size():
 			return false
 		if not p.cursor is int or p.cursor < 0 or p.cursor >= p.path.size() or p.path[p.cursor] != p.cell:
+			return false
+		if (p.cursor>=p.pick) != p.aboard:
 			return false
 		var path: Array = p.path.slice(p.pick)
 		var cursor: int = p.cursor - p.pick if p.aboard else 0
@@ -49,6 +55,9 @@ static func valid(s: Dictionary) -> bool:
 		for edge in index:
 			if not graph.owner.has(edge):
 				return false
+	for value in s.wear.values():
+		if not value is float or not is_finite(value) or value<0 or value>=Relay.REINFORCE:
+			return false
 	var reserved := {}
 	for key in s.freight:
 		var q = s.freight[key]
@@ -76,6 +85,8 @@ static func valid(s: Dictionary) -> bool:
 			reserved[pair] = reserved.get(pair,0) + 1
 			if reserved[pair] > s.sites[q.from].stock.get(q.good,0):
 				return false
+		if not q.runner is int or q.runner < -1:
+			return false
 		if q.runner != -1:
 			if q.runner != Relay.owner(q,graph):
 				return false
@@ -88,7 +99,15 @@ static func valid(s: Dictionary) -> bool:
 		var p = s.carriers[i]
 		if not p is Dictionary or not p.has_all(["id","line","position","velocity","job","extra","loaded","wait","badge","mule","runs","forward"]):
 			return false
-		if p.id != i or p.line != graph.lines[i] or seen.has(p.badge):
+		for field in ["id","badge","runs","wait"]:
+			if not p[field] is int or p[field]<0:
+				return false
+		for field in ["loaded","mule","forward"]:
+			if not p[field] is bool:
+				return false
+		if not p.job is int or not p.extra is int or not p.velocity is float or not is_finite(p.velocity):
+			return false
+		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
 			return false
 		seen[p.badge] = true
 		if not p.position is float or not is_finite(p.position) or p.position < 0 or p.position > p.line.size()-1:
