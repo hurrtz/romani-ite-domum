@@ -1,4 +1,5 @@
-import { Sheet, rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
+import { Seasonal } from './winter.mjs'
+import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
 import {architecture} from './architecture.mjs'
@@ -221,6 +222,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   }
   if(smoke) chimney(u+b-4,y-b/2-h+1,pitch+6)
   // Courses of individually staggered, sunlit roof tiles.
+  s.exposed=true
   const A=a+4, B=b+4, base=h-2
   poly([[0,-B,h+pitch],[0,B,h+pitch],[A,B,base],[A,-B,base]],roof[1])
   for(let i=A-1;i>=0;i--) {
@@ -241,6 +243,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     line([A,-B,base+z],[A,B,base+z],[ink,roof[1],roof[4]][z])
     line([0,-B,h+pitch+z],[0,B,h+pitch+z],[roof[1],roof[4],roof[6]][z])
   }
+  s.exposed=false
   for(let dir of [-1,1]) for(let z=0;z<5;z++) {
     line([0,B,h+pitch+z-2],[dir*A,B,base+z-2],[ink,wood,0xb15635,roof[4],roof[6]][z])
   }
@@ -300,6 +303,7 @@ function timberTower(x,y,r,h,roof,beacon=false) {
     s.rect(x+i+1,v-10,3,9,beacon?0xffab3d:0x405159)
     s.rect(x+i+1,v-9,2,5,beacon?0xfffa99:0x76aaa3)
   }
+  s.exposed=true
   s.ellipse(x,v-10,w+2,5,ink)
   for(let i=0;i<=w+2;i++){
     const yy=v-12-i*1.38, ww=w+2-i
@@ -307,6 +311,7 @@ function timberTower(x,y,r,h,roof,beacon=false) {
     s.line(x-ww,yy,x+ww*.25,yy,roof[i%3===2?3:4])
     s.line(x-ww*.7,yy,x-ww*.36,yy,roof[i%3===2?4:5])
   }
+  s.exposed=false
   s.ellipse(x,v-13-w*1.38,2,2,light)
 }
 const paletteStone=palette('423443 655155 907364 b69478 dab487 ffdf9f fff5ca')
@@ -464,8 +469,9 @@ workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda
   smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y),heritage})
 }
 for(heritage=0;heritage<layouts.length;heritage++){
-  s = new Sheet(160, 176, 4, 10, [80, 128])
+  s = new Seasonal(160, 176, 4, 10, [80, 128])
   drawVillage()
+  s.winter('house')
   s.save(layouts[heritage])
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.

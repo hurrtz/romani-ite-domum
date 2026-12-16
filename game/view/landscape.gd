@@ -22,6 +22,10 @@ func _ready() -> void:
 	add_child(life)
 	add_child(weather)
 
+static func snow_cover(seconds: float) -> float:
+	var day := fmod(seconds/150.0,8.0)
+	return smoothstep(6.0,6.21,day)*(1.0-smoothstep(7.78,8.0,day))
+
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
 	position = (size / 2 - center * zoom).round()
@@ -29,6 +33,8 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	surface.set_shader_parameter("elapsed", seconds)
 	surface.set_shader_parameter("island_seed", float(town.s.seed))
 	surface.set_shader_parameter("year", float(town.season()))
+	life.frost = snow_cover(seconds)
+	surface.set_shader_parameter("snow",life.frost)
 	var bounds := Rect2(center - size / zoom / 2, size / zoom)
 	var light := weather.update_time(town, seconds, bounds)
 	surface.set_shader_parameter("tint",light)

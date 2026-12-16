@@ -43,7 +43,7 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# leaving the painted ground, door, eaves and ridge at their final height.
 	var ratio := smoothstep(.04,.94,data.progress)
 	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
-	var source := Vector2(data.id%4*160,floori(data.id/4.0)*176)
+	var source := Vector2(data.id%4*160,floori(data.id/4.0)*176+(1760 if on.frost>.5 else 0))
 	for i in 10:
 		var y: int = 128+top+[1,0,3,-2,0,-1,2,-2,0,2][i]
 		y = clampi(y,0,174)

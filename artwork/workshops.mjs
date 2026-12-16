@@ -65,6 +65,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       s.line(x-w,y,x+w,y,banner[4])
       return
     }
+    s.exposed=true
     for(let i=-w;i<=w;i++){
       const rel=i/w,top=y-h+Math.round(Math.abs(rel)*h)
       const bottom=y+Math.round((1-rel*rel)*w*.27)
@@ -82,6 +83,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
         s.line(x+i,bottom,x+i,edge,colors[4]);s.dot(x+i,edge,ink)
       }
     }
+    s.exposed=false
     s.ellipse(x,y-h,2,2,ink);s.dot(x-1,y-h,light)
   }
   function hay(x,y,r=8){

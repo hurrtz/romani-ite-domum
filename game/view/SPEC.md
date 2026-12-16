@@ -29,3 +29,5 @@ Paint boundary stones in the settlement's colour on land. A build preview outlin
 Draw discovered locations, people and party movement at their actual coordinates. Show a scout at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel reserve the party's people and leave a visible sentry. A settlement flies both colours after unification.
 
 Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants.
+
+Snow settles and thaws over the winter. Match the covering on the ground, tree crowns, rocks and roofs. Keep characters, doors, flags and lamps visible. Scattered snow comes off a falling tree with the leaves. Art follows the clock without a seasonal penalty to production or movement.

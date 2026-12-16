@@ -1,0 +1,90 @@
+// Top half of a sheet is the usual island. The lower half is its winter
+// counterpart. Both banks share the same silhouettes, anchors and gutters.
+import {Sheet, palette} from './pixels.mjs'
+
+const snow = palette('495968 5b7586 7791a1 93abba b2c9d0 d1e2e4 ebf7ef ffffe9')
+const grove = palette('172635 1e3741 304952 455e64 5b766f 798878 899580 92a290')
+const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x))
+
+export class Seasonal extends Sheet {
+  constructor(w,h,cols,rows,pivot){
+    super(w,h,cols,rows*2,pivot)
+    this.layer = new Uint8Array(this.width*this.height/2)
+  }
+  frame(n) {
+    this.exposed=false
+    return super.frame(n)
+  }
+  dot(x,y,c,a=255) {
+    super.dot(x,y,c,a)
+    x=Math.round(x)*this.flip+this.pivot[0];y=Math.round(y)+this.pivot[1]
+    if(x>=0 && y>=0 && x<this.w && y<this.h)
+      this.layer[(y+this.y)*this.width+x+this.x]=Number(this.exposed)
+  }
+  winter(kind) {
+    const split=this.height/2
+    this.data.copy(this.data,this.stride*split,0,this.stride*split)
+    for(let id=0;id<this.cols*this.rows/2;id++){
+      const left=(id%this.cols)*this.w
+      const top=Math.floor(id/this.cols)*this.h
+      const conifer = [3,4].includes(kind==='timber'?Math.floor(id/16):id)
+      const foliage = (kind==='nature' && id<6) || (kind==='timber' && id%16<15)
+      const rock = kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
+      const mast = kind==='house' && [14,15,17,18,19].includes(id)
+      if(!foliage && !rock && (kind!=='house'||mast))continue
+      const first=new Int16Array(this.w).fill(this.h)
+      const index=(x,y)=>(top+y)*this.stride+(left+x)*4+1
+      const exposed=(x,y)=>this.layer[(top+y)*this.width+left+x]===1
+      const bright=(x,y)=>{
+        const k=index(x,y)
+        return (.36*this.data[k]+.55*this.data[k+1]+.09*this.data[k+2])/255
+      }
+      const steps=kind==='timber'?id%16:0
+      const key=kind==='timber'?Math.floor(id/16):id
+      for(let y=1;y<this.h-1;y++) for(let x=1;x<this.w-1;x++){
+        const k=index(x,y)
+        if(this.data[k+3]<216)continue
+        const localY=y-this.pivot[1]
+        const above=this.data[k-this.stride+3]<216
+        const light=bright(x,y)
+        const drift=Math.sin(x*.31-y*.21+key)+Math.cos(x*.17+y*.45+key*2.7)+.62*Math.sin(x*.9+y*.73+key*.69)
+        const speckle=Math.sin(Math.floor(x*.5)*18+y*31+key*27)*.23
+        let color
+        if(rock){
+          if(light<.63 || light+drift*.14+speckle*.2<.77)continue
+          color=snow[clamp(Math.floor(2+4.5*light+speckle),3,7)]
+        } else if (foliage) {
+          // Colour only the crown. Bark, wood and cut ends keep their colour.
+          if(!exposed(x,y))continue
+          if(above)first[x]=y
+          const depth=y-first[x]
+          const ridge = light-bright(x,y+1)
+          const fringe = depth < 1+2.7*light+.66*drift
+          const b=light+(conifer?.135:0)+drift*.077+speckle*.2
+          if(steps < 12 && ((fringe && b>.31) || (b+ridge*.25)>(conifer?.55:.612)+steps*.023)){
+            color=snow[clamp(Math.floor(.58+6.6*b+ridge*2.0+(fringe?1:0)),1,7)]
+          } else {
+            color=grove[clamp(Math.floor(8.2*light+speckle),0,7)]
+          }
+        }else{
+          if(localY>-6)continue
+          if(!exposed(x,y)){
+            // A narrow dusting on unmarked sills, fences and stone lintels.
+            if(!above || this.data[k+7]<230 || this.data[k-1]<230 || light<.32 || drift<.12)continue
+            color=snow[5]
+          }else{
+            if(!exposed(x,y-1))first[x]=y
+            const d=y-first[x]
+            const lip=d<1.6+drift*.55
+            const sheet=.6+drift*.21+Math.sin((x+y*.6+key)*.13)*.38+speckle*.33
+            if(!lip && (sheet<.34 || light<.16)) continue
+            const eave=!exposed(x,y+1) || !exposed(x+1,y+1)
+            const level=3.68+light*3.4+drift*.3+speckle*.96+(lip?1.52:0)-(eave?1.14:0)
+            color=snow[clamp(Math.floor(level),2,7)]
+          }
+        }
+        this.data.writeUIntBE(color,k+split*this.stride,3)
+      }
+    }
+  }
+}

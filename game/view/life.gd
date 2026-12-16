@@ -29,6 +29,7 @@ var channels := {}
 var farms := {}
 var static_revision := -1
 var season := -1
+var frost := 0.0
 var carriers := {}
 var mules := {}
 var focus := -1
@@ -246,7 +247,7 @@ func _draw() -> void:
 				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
 				draw_queue(obj[2]+Vector2(-7,1),obj[4])
 			"stack": draw_queue(obj[2],obj[3])
-			"prop": Pen.sprite(self, Pen.NATURE, obj[3], obj[2], obj[4])
+			"prop": Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
@@ -295,7 +296,7 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[3] == focus:
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
-			Pen.house(self,b.kind,obj[2],model.s.culture,1.0,pale)
+			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale)
 		"plan":
 			if obj[3] == focus:
 				return false
@@ -306,11 +307,11 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[5] == tree:
 				return false
 			if not model.s.regrowth.has(obj[5]):
-				Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+				Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
 		"prop":
 			if obj[3] > 5 and obj[3] not in ROCKS:
 				return false
-			Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+			Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
 	return true
 
 func find_person(at: Vector2) -> int:
@@ -361,7 +362,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
 	var kind: String = site.kind
 	var active: bool = not site.paused and model.connected(cell)
-	Pen.house(self, kind, p, model.s.culture, 1.0, Color.WHITE if active else Color("c6b8a6"))
+	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
 		var hub := p + Pen.MILL_HUB
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)

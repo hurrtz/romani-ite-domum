@@ -214,11 +214,13 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
     }
     if(sahel){
       // A sunlit terrace with a thick rim, raised corner caps and shade cloth.
+      s.exposed=true
       const H=height+1
       poly([[-a,-b,H],[a,-b,H],[a,b,H],[-a,b,H]],CLAY[4],CLAY[1])
       for(let j=-b+1;j<b-1;j++){
         line([-a+1,j,H],[a-1,j,H],CLAY[j%4?5:4])
       }
+      s.exposed=false
       for(const front of [false,true]){
         const end=front?a:b
         const atWall=(v,z)=>front?[v,b,z]:[a,v,z]
@@ -238,6 +240,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           line([i,j,H],[i,j,z+1],wood)
           line([i-1,j,H],[i-1,j,z+1],ink)
         }
+        s.exposed=true
         for(let i=-w;i<=w;i++){
           const dip=Math.round(3*(1-(i/w)**2))
           const band=(i+w)%7
@@ -248,6 +251,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         }
         for(let k=0;k<4;k++)line([w,-l,z-k],[w,l,z-k],shade[4-k])
         line([-w,-l,z],[-w,l,z],light)
+        s.exposed=false
       }
       for(let i of [-a+1,a-1])for(let j of [-b+1,b-1]){
         const [px,py]=at(i,j,H)
@@ -277,6 +281,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         s.dot(px-1,py-1,0xfff0a2)
       }
       // Draw a continuous surface between curved courses so there are no gaps.
+      s.exposed=true
       for(let i=0;i<A;i++){
         for(let j=-B;j<B;j++){
           const q=(k,t)=>[k,t,roofline(k,t)]
@@ -296,6 +301,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           s.dot(dx,dy+1,light)
         }
       }
+      s.exposed=false
       for(const sign of [-1,1]){
         for(let i=0;i<A;i++){
           const z=roofline(i,B), next=roofline(i+1,B)
@@ -328,6 +334,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
   }
 
   function pagoda(x,y,w,h,tone){
+    s.exposed=true
     for(let i=-w;i<=w;i++){
       const n=Math.abs(i)/w
       const high=y-h*(1-n)**1.6-n**5*6
@@ -344,6 +351,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       s.line(x+dir*w,y-5,x+dir*(w+3),y-10,ink)
       s.dot(x+dir*(w+2),y-10,light)
     }
+    s.exposed=false
     s.ellipse(x,y-h,2,3,GOLD[4]);s.dot(x-1,y-h-1,GOLD[6])
   }
 
@@ -419,6 +427,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       }
       s.line(x-w-2,v-15,x+w+2,v-15,sun)
     }else{
+      s.exposed=true
       const top=beacon?BRICK:PATINA
       const y0=v-15
       for(let i=-w-3;i<=w+3;i++){
@@ -428,6 +437,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       }
       s.line(x-w-3,y0,x+w+3,y0,light)
       s.line(x-w-3,y0+1,x+w+3,y0+1,ink)
+      s.exposed=false
       s.ellipse(x,y0-16,2,2,GOLD[5])
     }
   }

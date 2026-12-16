@@ -1,9 +1,10 @@
-import { Sheet, reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
+import { Seasonal } from './winter.mjs'
+import { reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
 import {outcrop,pebbles} from './outcrops.mjs'
 import {meadow} from './meadow.mjs'
-let s = new Sheet(128,160,4,10,[64,128])
+let s = new Seasonal(128,160,4,10,[64,128])
 const bark = palette('322930 573335 814a35 aa6a3b d79545')
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
 const oak = palette('213834 2d4d34 416229 56802d 81932b 9eb42d c5c93c efe455')
@@ -45,6 +46,7 @@ function branch(x,y,dx,dy,w) {
   }
 }
 function leaves(x,y,r,c,l) {
+  s.exposed = true
   const ht=Math.round(.8*r)
   const tone=n=>c[Math.max(0, Math.min(7,n))]
   s.ellipse(x,y,r,ht,tone(l-2))
@@ -67,6 +69,7 @@ function leaves(x,y,r,c,l) {
     s.line(x+u,y+v,x+u+w,y+v,tone(id))
     if(random()<.66) s.line(x+u,y+v-1,x+u+1,y+v-1,tone(id+1))
   }
+  s.exposed = false
 }
 function deciduous(c,sz) {
   shadow(3,0,Math.round(27*sz)); grass(0,0,18)
@@ -90,6 +93,7 @@ function deciduous(c,sz) {
 function pine(x,y,height,c) {
   shadow(x,y,Math.round(height*.19))
   branch(x,y,0,-height*.65,3)
+  s.exposed = true
   for(let i=0;i<8;i++){
     const r=Math.round((.25-i*.024)*height), v=y-height*(.12+i*.105)
     for(let k=0;k<12;k++) {
@@ -102,6 +106,7 @@ function pine(x,y,height,c) {
       }
     }
   }
+  s.exposed = false
   grass(x,y,10)
 }
 function field(){
@@ -152,11 +157,12 @@ for(let i=0;i<3;i++){
 s.frame(15)
 for(let j=0;j<9;j++) grass(rnd(-38,38),rnd(-9,9),rnd(4,10))
 meadow(s)
+s.winter('nature')
 s.save('nature')
 
 // The falling trunk and each cluster of branches have different mass and
 // height. Project them separately as the crown settles on the grass.
-s = new Sheet(208,192,16,6,[60,133])
+s = new Seasonal(208,192,16,6,[60,133])
 for(let type=0;type<6;type++){
   const greens=[ash,oak,copper,fir,spruce,birch][type]
   const cone=type===3||type===4, height=[96,87,84,108,118,81][type]
@@ -210,4 +216,5 @@ for(let type=0;type<6;type++){
     s.ellipse(...base,main-3,main-3,0xffcb74)
   }
 }
+s.winter('timber')
 s.save('timber')

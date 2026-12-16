@@ -27,15 +27,27 @@ static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale 
 	var frame := Vector2(160,176) if building else FRAME
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * frame, frame)
 	var pivot := Vector2(80,128) if building else BASE
-	if id == 15 and building:
+	if id % TYPES.size() == 15 and building:
 		pivot = frame * 0.5
 	on.draw_texture_rect_region(tex, Rect2((pos - pivot * scale).round(), frame * scale), src, tint)
+
+# Ordinary and winter paintings share a texture, so most of the year
+# each object costs a single draw. Blend only while snow settles or melts.
+static func winter(on, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
+	var frost: float = on.frost
+	if frost < 1.0:
+		sprite(on,tex,id,pos,scale,tint)
+	if frost > 0.0:
+		sprite(on,tex,id+40,pos,scale,tint*Color(1,1,1,frost))
 
 static func key(culture: int, kind: String) -> int:
 	return culture*TYPES.size()+TYPES.find(kind)
 
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
 	sprite(on, HOUSES[culture], TYPES.find(kind), pos, scale, tint)
+
+static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE) -> void:
+	winter(on,HOUSES[culture],TYPES.find(kind),pos,1.0,tint)
 
 static func silhouette(kind: String, culture: int) -> Rect2:
 	var visible: Rect2 = Measurements.BOUNDS[key(culture,kind)]

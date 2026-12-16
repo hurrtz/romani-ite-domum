@@ -109,10 +109,10 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 		var age := float(s.tick-s.regrowth[cell])/Wood.REGROW
 		stump(on,p)
 		if age > 0.16:
-			Pen.sprite(on,Pen.NATURE,object[3],p,object[4]*smoothstep(0.05,1,age))
+			Pen.winter(on,Pen.NATURE,object[3],p,object[4]*smoothstep(0.05,1,age))
 		return
 	if current.is_empty() or current.phase < Wood.Phase.FALL:
-		Pen.sprite(on,Pen.NATURE,object[3],p,object[4])
+		Pen.winter(on,Pen.NATURE,object[3],p,object[4])
 		return
 	stump(on,p)
 	if current.phase > Wood.Phase.TRIM:
@@ -120,13 +120,19 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var f := mini(int(current.fraction*10),9) if current.phase == Wood.Phase.FALL else 10+mini(int(current.fraction*6),5)
 	var scale: float = object[4]
 	on.draw_set_transform(p.round(),0.0,Vector2(scale*current.side,scale))
-	on.draw_texture_rect_region(TREES,Rect2(-60,-133,208,192),Rect2(f*208,object[3]*192,208,192))
+	var target := Rect2(-60,-133,208,192)
+	var source := Rect2(f*208,object[3]*192,208,192)
+	if on.frost < 1:
+		on.draw_texture_rect_region(TREES,target,source)
+	if on.frost > 0:
+		source.position.y += 6*192
+		on.draw_texture_rect_region(TREES,target,source,Color(1,1,1,on.frost))
 	on.draw_set_transform(Vector2.ZERO)
 	if f >= 6:
 		for i in 12:
 			var t := fmod(current.fraction+i*0.17,1.0)
 			var leaf := p+Vector2(current.side*(20+i*4+t*9),2-14*sin(t*PI)+i%4)
-			on.draw_rect(Rect2(leaf.round(),Vector2(3,2)),Color("92b735" if i%2 else "edd758",1.0-t))
+			on.draw_rect(Rect2(leaf.round(),Vector2(3,2)),Color("edf7ec" if on.frost>.44 else ("92b735" if i%2 else "edd758"),1.0-t))
 
 static func trunk(on: Node2D, a: Vector2, b: Vector2, width := 1.0) -> void:
 	on.draw_line(a+Vector2(0,3),b+Vector2(0,3),Color("33273565"),10*width)

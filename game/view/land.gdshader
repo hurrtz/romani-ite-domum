@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform float island_seed;
 uniform float year;
+uniform float snow;
 uniform float shower;
 uniform float elapsed;
 uniform vec4 tint : source_color;
@@ -43,8 +44,11 @@ vec3 meadow(vec2 w, float shore, float grain, float detail, float slope) {
 	if (year == 1.0) { grass += vec3(0.064, 0.012, -0.033); }
 	if (year == 2.0) { grass += vec3(0.215, 0.018, -0.015); }
 	if (year == 3.0) {
-		float frost = noise_at(w * 0.031) + grain * 0.2;
-		grass = mix(grass * vec3(0.84, 0.90, 1.14), vec3(0.86, 0.895, 0.83), smoothstep(0.54, 0.72, frost));
+		float frost = noise_at(w * vec2(0.012,0.023))*0.73 + noise_at(w*0.066)*0.27;
+		frost += grain * 0.13 - (1.0-snow)*0.6;
+		grass *= mix(vec3(1.0), vec3(0.88, 0.89, 1.22), snow);
+		vec3 ice = mix(vec3(0.648,0.753,0.81),vec3(0.98, 0.986, 0.894),floor(detail*4.0)*0.15+grain*0.39+0.14);
+		grass = mix(grass,ice,smoothstep(0.314,0.568,frost));
 	}
 	float blade = rand_at(floor(w / vec2(3.0, 1.0)));
 	if (blade > 0.97) { grass += vec3(0.09, 0.085, 0.02); }
