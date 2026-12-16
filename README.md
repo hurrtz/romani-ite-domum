@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Run a small island economy, watch carriers deliver each load, supply visiting ships and light the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 41 building types and 30 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -18,6 +18,8 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 - Click a road and add a flag to split a long stretch. Each section has its own worker. Traffic brings stone reinforcement and mule teams. Build stables for more mules.
 - Press **E** and follow a rumour. Build and connect a watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
 - Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
+- Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
+- Return to a joined village through **Council**. Keep the post staffed to send a loaded mule and earn trade income. Or choose a team for tug-of-war. A medal earns each participant 2 XP.
 - Press **M** to see settlements, supply issues, road traffic or territorial reach. Press 1–4 for the layers, use the arrows to cycle places and Return to move there.
 - Use **Escape → Sound and voices** to adjust the music, effects, spoken lines and captions. The English voices are locally generated speech. The recordings play offline.
 
