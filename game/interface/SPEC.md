@@ -10,4 +10,4 @@
 **Decision · 2026-12-16.** Use a compact teal and brass interface with readable type and illustrated resources. Keep feedback near the world cursor and reserve large dialogs for deliberate review.
 ## Island menu
 
-Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen and a save-aware exit. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.
+Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, music and sound switches, and a save-aware exit. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.

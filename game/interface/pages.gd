@@ -20,7 +20,7 @@ func modal_panel() -> void:
 			button(Rect2(rect.position+Vector2(292,204),Vector2(220,50)),"Clear plot","demolish",true)
 
 func menu() -> void:
-	var box := Rect2(size/2-Vector2(232,276),Vector2(464,552))
+	var box := Rect2(size/2-Vector2(232,307),Vector2(464,614))
 	window(box,"Alderwake")
 	var x := box.position.x
 	var y := box.position.y
@@ -30,8 +30,10 @@ func menu() -> void:
 	button(Rect2(x+45,y+254,374,48),"New island", "new")
 	button(Rect2(x+45,y+316,374,48),"How to play", "help")
 	button(Rect2(x+45,y+378,374,48),"Toggle full screen", "full")
-	button(Rect2(x+45,y+464,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
-	centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+429,464,29), 14, FAINT)
+	button(Rect2(x+45,y+440,181,48),"Music " + ("on" if game.sound.music else "off"),"music",game.sound.music)
+	button(Rect2(x+238,y+440,181,48),"Sounds " + ("on" if game.sound.effects else "off"),"effects",game.sound.effects)
+	button(Rect2(x+45,y+526,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
+	centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+490,464,29), 14, FAINT)
 
 func slots() -> void:
 	var box := Rect2(size/2-Vector2(375,286),Vector2(750,572))

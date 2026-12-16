@@ -1,5 +1,6 @@
 extends Node2D
 
+const Sound = preload("audio/sound.gd")
 const Sim = preload("core/charter.gd")
 const G = preload("core/grid.gd")
 const Book = preload("core/catalog.gd")
@@ -10,6 +11,7 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(0, 4)
 const DEFAULT_ZOOM := 1.6
 
+var sound := Sound.new()
 var sim := Sim.new()
 var world := Landscape.new()
 var plans := Plans.new()
@@ -63,6 +65,9 @@ func _ready() -> void:
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
 	isolated = isolated or not capture.is_empty() or "--sandbox" in OS.get_cmdline_user_args()
+	add_child(sound)
+	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
+	sound.setup(isolated or silent, silent)
 	if not isolated and disk.exists("auto"):
 		if not resume_game("auto"):
 			write_protected = true
@@ -78,9 +83,14 @@ func _notification(what: int) -> void:
 
 func quit_safely() -> void:
 	if isolated or write_protected or store_game("auto"):
-		get_tree().quit()
+		shutdown()
 	else:
 		modal = "exit_error"
+
+func shutdown() -> void:
+	sound.shutdown()
+	await get_tree().create_timer(0.12).timeout
+	get_tree().quit()
 
 func store_game(slot: String) -> bool:
 	if isolated:
@@ -171,9 +181,11 @@ func _process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_D): move.x += 1
 		center += move.limit_length() * (600.0 * delta / magnification)
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
+	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
 	if message_left <= 0 and not sim.notices.is_empty():
 		tell(sim.notices.pop_front())
+		sound.cue("bell")
 	world.render(sim, center, magnification, size, accumulator / Sim.STEP)
 	var pointer := get_viewport().get_mouse_position()
 	hover = -1
@@ -294,8 +306,9 @@ func act(command: String) -> void:
 		"full":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		"music","effects": sound.toggle(command)
 		"quit": quit_safely()
-		"leave": get_tree().quit()
+		"leave": shutdown()
 		"saves":
 			slot_info = {} if isolated else disk.summaries()
 			modal = "saves"
@@ -325,6 +338,7 @@ func world_click(cell: int, repeat: bool) -> void:
 		"build":
 			reason = sim.build(cell, kind, auto_road)
 			if reason.is_empty():
+				sound.cue("place")
 				tell(Book.NAMES[kind] + " planned")
 				if not repeat:
 					reset_tools()
@@ -336,6 +350,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			else:
 				reason = sim.pave(road_start, cell)
 				if reason == "":
+					sound.cue("place")
 					road_start = cell
 		"remove":
 			if sim.s.sites.has(cell):
@@ -402,6 +417,8 @@ func mouse_button(event: InputEventMouseButton) -> void:
 	else:
 		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:
 			if current != "":
+				if current != "block":
+					sound.cue("touch")
 				act(current)
 			elif pressed and modal == "":
 				world_click(pick(event.position), event.shift_pressed)
