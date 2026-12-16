@@ -8,7 +8,7 @@ import {writeFileSync} from 'node:fs'
 
 let s, heritage
 const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
-const stride = 40
+const stride = 48
 const columns = 8
 const sockets = new Map()
 const flames = new Map()

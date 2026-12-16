@@ -1,5 +1,7 @@
 import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
 
+import {harvest} from './harvest.mjs'
+
 // Leave the apron of each building open for the working figures. Approach,
 // machine and finished goods are anchored relative to this same origin.
 export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,pagoda,trim,
@@ -411,4 +413,8 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   house({x:8,y:-6,a:18,b:23,h:32,pitch:25,roof:banner,loft:true,smoke:true})
   house({x:-22,y:2,a:14,b:14,h:18,pitch:16,roof:straw})
   fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-54,banner)
+
+  harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,hoop,water,
+    hay,cylinder,furnace,wheel,crate,trough,strut,banner,brass,
+    timber,sea,slate,moss,straw,tile,stone})
 }
