@@ -23,39 +23,11 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	match kind:
-		"saw": Craft.draw(on,kind,base,ratio)
-		"brew": brewery(on,base+Vector2(4,20),t,ratio,working)
+		"saw","brew": Craft.draw(on,kind,base,ratio)
 		"tanner": tannery(on,base+Vector2(10,17),t,ratio,working)
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 		_: trades(on,base,t,ratio,working,kind,b,cell)
-
-static func brewery(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
-	if busy:
-		var pour := phase < 0.19
-		var serve := phase > 0.87
-		var item := ("grain" if phase<0.1 else "water") if pour else ("ale" if serve else "")
-		var worker := p+Vector2(-23-absf(phase-0.5)*6,3)
-		hand(on,9,worker,Pen.Pose.LADEN if item else Pen.Pose.STIR,t,serve,item)
-	prop(on,3,p,0.9)
-	if not busy:
-		return
-	var top := p+Vector2(0,-21)
-	if phase < 0.19:
-		for i in 7:
-			var a := fmod(t*1.6+i/7.0,1.0)
-			var q := top+Vector2(-20+17*a,5*(1-a)-sin(a*PI)*7+i%2)
-			on.draw_rect(Rect2(q.round(),Vector2(2,2)),Color("f9d56a") if phase<0.1 else Color("85e8ec"))
-	elif phase <= 0.87:
-		var dir := t*TAU
-		var paddle := top+Vector2(sin(dir)*8,cos(dir)*2)
-		var grip := top+Vector2(-19+sin(dir)*3,-5)
-		on.draw_line(grip,paddle,INK,4)
-		on.draw_line(grip-Vector2.DOWN,paddle-Vector2.DOWN,SUN,2)
-		for i in 8:
-			var point := top + Vector2(sin(i*.97+dir)*10,cos(dir+i*.97)*3)
-			on.draw_circle(point.round(),1.4,LIGHT)
-		cloud(on,top,t,Color("fff0d69f"))
 
 static func tannery(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
 	prop(on,4,p)

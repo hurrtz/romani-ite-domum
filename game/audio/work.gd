@@ -20,7 +20,7 @@ const CLIPS := {
 # recipe seconds, before the community bonus or game speed is applied.
 const SOUNDS := {
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
-	"brew":[["water",.12],["brew",.23,1.8,.82],["flag",.91]],
+	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["scrape",.21,1.1,.85]],
 	"well":[["water",.49]],
 	"oven":[["fire",.38],["scrape",.75]],
