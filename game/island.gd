@@ -1,28 +1,69 @@
 extends Node2D
 
 const Sim = preload("core/charter.gd")
+const G = preload("core/grid.gd")
+const Book = preload("core/catalog.gd")
 const Landscape = preload("view/landscape.gd")
+const Plans = preload("view/plans.gd")
+const Hud = preload("interface/hud.gd")
+const HOME_CAMERA := Vector2(0, 4)
+const DEFAULT_ZOOM := 1.6
 
 var sim := Sim.new()
 var world := Landscape.new()
-var center := Vector2(0, 4)
-var magnification := 1.6
+var plans := Plans.new()
+var hud := Hud.new()
+var center := HOME_CAMERA
+var magnification := DEFAULT_ZOOM
 var speed := 1
+var last_speed := 1
 var accumulator := 0.0
 var capture := ""
+var isolated := false
+var palette := false
+var group := "Craft"
+var tool := ""
+var kind := ""
+var auto_road := true
+var traffic := false
+var fold_goal := false
+var hidden_ui := false
+var road_start := -1
+var selected := -1
+var hover := -1
+var modal := ""
+var message := ""
+var message_left := 0.0
+var down_at := Vector2.ZERO
+var down_action := ""
+var dragging := false
+var pressed := false
+var moving_map := false
 
 func _ready() -> void:
 	sim.start()
 	add_child(world)
+	plans.game = self
+	world.add_child(plans)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	hud.game = self
+	layer.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
 	if not capture.is_empty():
+		isolated = true
 		for i in 63:
 			sim.advance()
 		save_frame()
 
 func save_frame() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--show="):
+			for cmd in arg.trim_prefix("--show=").split(","):
+				act(cmd)
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
@@ -31,8 +72,248 @@ func save_frame() -> void:
 	get_tree().quit(result)
 
 func _process(delta: float) -> void:
-	accumulator += minf(delta, 0.2) * speed
-	while accumulator >= Sim.STEP:
-		sim.advance()
-		accumulator -= Sim.STEP
-	world.render(sim, center, magnification, get_viewport_rect().size, accumulator / Sim.STEP)
+	var size := get_viewport_rect().size
+	if modal.is_empty():
+		accumulator += minf(delta, 0.2) * speed
+		while accumulator >= Sim.STEP:
+			sim.advance()
+			accumulator -= Sim.STEP
+		var move := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+		if Input.is_key_pressed(KEY_W): move.y -= 1
+		if Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_META): move.y += 1
+		if Input.is_key_pressed(KEY_A): move.x -= 1
+		if Input.is_key_pressed(KEY_D): move.x += 1
+		center += move.limit_length() * (600.0 * delta / magnification)
+	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))
+	message_left -= delta
+	if message_left <= 0 and not sim.notices.is_empty():
+		tell(sim.notices.pop_front())
+	world.render(sim, center, magnification, size, accumulator / Sim.STEP)
+	var pointer := get_viewport().get_mouse_position()
+	hover = -1
+	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
+		hover = pick(pointer)
+	plans.queue_redraw()
+	hud.queue_redraw()
+
+func tell(text: String) -> void:
+	message = text
+	message_left = 2.8
+
+func reset_tools() -> void:
+	palette = false
+	selected = -1
+	tool = ""
+	kind = ""
+	road_start = -1
+
+func cancel(menu_if_idle := false) -> void:
+	if hidden_ui:
+		hidden_ui = false
+	elif not modal.is_empty():
+		modal = ""
+	elif road_start >= 0:
+		road_start = -1
+	elif palette or not tool.is_empty() or selected >= 0:
+		reset_tools()
+	elif menu_if_idle:
+		modal = "menu"
+
+func set_speed(rate: int) -> void:
+	speed = rate
+	if rate > 0:
+		last_speed = rate
+
+func zoom_at(factor: float, point: Vector2) -> void:
+	var delta := point - get_viewport_rect().size / 2
+	var old := magnification
+	magnification = clampf(old * factor, 0.52, 3.2)
+	center += delta * (1.0/old - 1.0/magnification)
+
+func pick(point: Vector2) -> int:
+	var pos := world.to_local(point)
+	if tool == "" or tool == "remove":
+		var best := -1
+		var depth := -INF
+		for cell in sim.s.sites:
+			var base := G.pos(cell)
+			var p := pos - base
+			if base.y > depth and absf(p.x) < 34.0 and p.y <= 12.0 and p.y >= -52.0:
+				best = cell
+				depth = base.y
+		if best >= 0:
+			return best
+	return G.pick(pos)
+
+func act(command: String) -> void:
+	var parts := command.split("/")
+	var arg := parts[1] if parts.size() > 1 else ""
+	match parts[0]:
+		"close", "dismiss": cancel()
+		"palette":
+			var open := not palette
+			reset_tools()
+			palette = open
+		"group": group = arg
+		"auto": auto_road = not auto_road
+		"choose":
+			reset_tools()
+			kind = arg
+			tool = "build"
+			for tab in Book.GROUPS:
+				if kind in Book.GROUPS[tab]:
+					group = tab
+		"inspect":
+			reset_tools()
+			selected = int(arg)
+			center = G.pos(selected)
+		"traffic": traffic = not traffic
+		"fold": fold_goal = not fold_goal
+		"road","remove":
+			var requested := "" if tool == command else command
+			reset_tools()
+			tool = requested
+		"home":
+			center = HOME_CAMERA
+			magnification = DEFAULT_ZOOM
+		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
+		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
+		"speed": set_speed(int(arg))
+		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
+		"hold": sim.s.sites[selected].paused = not sim.s.sites[selected].paused
+		"retire": modal = "confirm"
+		"demolish":
+			var reason := sim.retire(selected)
+			modal = ""
+			if reason == "":
+				reset_tools()
+				tell("Clearing the plot")
+			else:
+				tell(reason)
+		"menu","ledger","charter","help": modal = command
+		"track":
+			var target := sim.next_kind()
+			modal = ""
+			if target != "house" and sim.of_kind(target) >= 0:
+				act("inspect/" + str(sim.of_kind(target)))
+			elif not target.is_empty():
+				act("choose/" + target)
+		"buy":
+			var reason := sim.buy(arg)
+			if not reason.is_empty():
+				tell(reason)
+			else:
+				tell(Book.GOODS[arg] + " delivered to the hall")
+		"full":
+			var window := get_window()
+			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		"quit":
+			get_tree().quit()
+
+func world_click(cell: int, repeat: bool) -> void:
+	var reason := ""
+	match tool:
+		"build":
+			reason = sim.build(cell, kind, auto_road)
+			if reason.is_empty():
+				tell(Book.NAMES[kind] + " planned")
+				if not repeat:
+					reset_tools()
+		"road":
+			if not sim.road_point(cell):
+				reason = "Choose a clear plot in your territory"
+			elif road_start == -1:
+				road_start = cell
+			else:
+				reason = sim.pave(road_start, cell)
+				if reason == "":
+					road_start = cell
+		"remove":
+			if sim.s.sites.has(cell):
+				if cell == G.HOME:
+					reason = "The harbour hall must stay"
+				else:
+					selected = cell
+					modal = "confirm"
+			else:
+				reason = sim.remove_road(cell)
+		_:
+			reset_tools()
+			if sim.s.sites.has(cell):
+				selected = cell
+			elif sim.open_land.has(cell) and not sim.s.roads.has(cell):
+				palette = true
+	if not reason.is_empty():
+		tell(reason)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			cancel(true)
+		elif event.keycode == KEY_F11:
+			act("full")
+		elif modal.is_empty():
+			key(event)
+		return
+	if hidden_ui:
+		return
+	if event is InputEventMouseButton:
+		mouse_button(event)
+	elif event is InputEventMouseMotion:
+		if moving_map:
+			center = hud.map_position(event.position)
+		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
+			dragging = true
+			center -= event.relative / magnification
+	elif event is InputEventMagnifyGesture and modal == "":
+		zoom_at(event.factor, event.position)
+	elif event is InputEventPanGesture and modal == "":
+		center += event.delta * 22.0 / magnification
+
+func mouse_button(event: InputEventMouseButton) -> void:
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if modal == "" and event.pressed:
+			zoom_at(1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.12,event.position)
+		return
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			cancel()
+		return
+	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
+		return
+	var current := hud.hit(event.position)
+	if event.pressed:
+		down_at = event.position
+		down_action = current
+		moving_map = current == "map"
+		pressed = current.is_empty() or event.button_index == MOUSE_BUTTON_MIDDLE
+		dragging = false
+		if moving_map:
+			center = hud.map_position(event.position)
+	else:
+		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:
+			if current != "":
+				act(current)
+			elif pressed and modal == "":
+				world_click(pick(event.position), event.shift_pressed)
+		pressed = false
+		dragging = false
+		moving_map = false
+
+func key(event: InputEventKey) -> void:
+	match event.keycode:
+		KEY_SPACE: set_speed(last_speed if speed == 0 else 0)
+		KEY_1: set_speed(1)
+		KEY_2: set_speed(2)
+		KEY_3,KEY_4: set_speed(4)
+		KEY_B: act("palette")
+		KEY_R: act("road")
+		KEY_X: act("remove")
+		KEY_T: act("traffic")
+		KEY_C: act("charter")
+		KEY_L: act("ledger")
+		KEY_H, KEY_HOME: act("home")
+		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")
+		KEY_MINUS, KEY_KP_SUBTRACT: act("zoomout")
+		KEY_SLASH, KEY_QUESTION, KEY_F1: act("help")
+		KEY_F10: hidden_ui = not hidden_ui

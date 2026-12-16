@@ -1,0 +1,95 @@
+extends SceneTree
+
+const G = preload("../core/grid.gd")
+const Island = preload("../island.tscn")
+var game
+
+func _init() -> void:
+	run.call_deferred()
+
+func click(p: Vector2, mouse_button := MOUSE_BUTTON_LEFT) -> void:
+	for is_down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = mouse_button
+		event.position = p
+		event.pressed = is_down
+		game._input(event)
+	await process_frame
+	await process_frame
+
+func press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	game._input(event)
+	await process_frame
+	await process_frame
+
+func hit_command(cmd: String) -> void:
+	for i in range(game.hud.hits.size()-1,-1,-1):
+		var hit: Array = game.hud.hits[i]
+		if hit[1] == cmd and game.hud.hit(hit[0].get_center()) == cmd:
+			await click(hit[0].get_center())
+			return
+	assert(false, "Missing control " + cmd)
+
+func plot(cell: int) -> Vector2:
+	return game.world.to_global(G.pos(cell))
+
+func run() -> void:
+	game = Island.instantiate()
+	game.isolated = true
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	await press(KEY_SPACE)
+	assert(game.speed == 0)
+	await hit_command("palette")
+	assert(game.palette)
+	await hit_command("choose/saw")
+	assert(game.tool == "build" and game.kind == "saw")
+	var cell := G.at(-2,2)
+	await click(plot(cell))
+	assert(game.sim.s.sites[cell].kind == "saw")
+	assert(game.sim.s.sites.size() == 7)
+	await click(plot(cell))
+	assert(game.selected == cell)
+	await hit_command("priority")
+	assert(game.sim.s.sites[cell].priority)
+	await hit_command("hold")
+	assert(game.sim.s.sites[cell].paused)
+	await hit_command("hold")
+	await press(KEY_ESCAPE)
+	await press(KEY_R)
+	await click(plot(G.at(-2, 1)))
+	await click(plot(G.at(-2, -1)))
+	assert(game.sim.s.roads.has(G.at(-2, -1)))
+	await click(plot(cell), MOUSE_BUTTON_RIGHT)
+	await press(KEY_ESCAPE)
+	await press(KEY_T)
+	assert(game.traffic)
+	await press(KEY_L)
+	var tick: int = game.sim.s.tick
+	await hit_command("buy/log")
+	assert(game.sim.s.shells == 6)
+	assert(game.sim.s.tick == tick)
+	await press(KEY_ESCAPE)
+	await hit_command("charter")
+	await hit_command("track")
+	assert(game.selected == cell)
+	await hit_command("retire")
+	await hit_command("close")
+	assert(game.sim.s.sites.has(cell))
+	await hit_command("retire")
+	await hit_command("demolish")
+	assert(not game.sim.s.sites.has(cell))
+	await hit_command("zoomin")
+	assert(game.magnification > 1.6)
+	await hit_command("home")
+	assert(game.center == game.HOME_CAMERA)
+	await press(KEY_SPACE)
+	assert(game.speed == 1)
+	print("PASS HUD, construction, manual roads, trade, inspection, camera and cancellation")
+	game.queue_free()
+	await process_frame
+	quit()

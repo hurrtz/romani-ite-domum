@@ -1,0 +1,73 @@
+extends Node2D
+
+const G = preload("../core/grid.gd")
+const Pen = preload("brush.gd")
+const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
+var game
+
+func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
+	if cell < 0:
+		return
+	var p := G.pos(cell)
+	var ring := PackedVector2Array()
+	for d in CORNERS:
+		ring.append(p+d)
+	if fill:
+		draw_colored_polygon(ring, Color(color, 0.2))
+	ring.append(ring[0])
+	draw_polyline(ring, color, thickness, true)
+
+func _draw() -> void:
+	if not game or game.hidden_ui:
+		return
+	var sim = game.sim
+	var cell: int = game.hover
+	if game.traffic:
+		for r in sim.s.roads:
+			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 18.0, 0, 1)
+			var tone := Color("56e0bc").lerp(Color("ff743b"), pressure)
+			draw_circle(G.pos(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
+		for p in sim.s.carriers:
+			if p.path.size() > 0 and p.good != "":
+				for j in range(p.cursor+1,p.path.size()):
+					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
+	if game.tool in ["build","road"]:
+		for n in sim.territory:
+			var origin := G.pos(n)
+			for i in range(4):
+				var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+				if not sim.territory.has(n + side):
+					draw_line(origin + CORNERS[i], origin + CORNERS[(i+1)%4], Color("ffe6a4b9"), 2, true)
+			if not sim.open_land.has(n) or sim.s.roads.has(n):
+				continue
+			if game.tool == "road" or sim.can_build(n, game.kind, false) == "":
+				draw_circle(origin, 4, Color("2c4d38b3"))
+				draw_circle(origin, 2.5, Color("e0f6a0d4"))
+	if game.selected >= 0:
+		diamond(game.selected, Color("fff4a8"), 2.4)
+	if game.road_start >= 0:
+		diamond(game.road_start, Color("ffd361"), 2.4, true)
+	if cell < 0 or game.modal != "":
+		return
+	if game.tool == "build":
+		var ok: bool = sim.can_build(cell, game.kind, game.auto_road) == ""
+		var color := Color("baffb5") if ok else Color("ff7352")
+		if ok and game.auto_road:
+			trace(sim.spur(cell))
+		diamond(cell, color, 2.2, true)
+		Pen.house(self, game.kind, G.pos(cell), 1.0, Color(color, 0.78))
+	elif game.tool == "road":
+		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
+		if game.road_start >= 0:
+			trace(sim.plan_road(game.road_start, cell))
+	elif game.tool == "remove":
+		diamond(cell, Color("ff7256"), 2.1, true)
+	elif sim.s.sites.has(cell):
+		diamond(cell, Color("ffeda2b8"), 1.6)
+
+func trace(path: Array) -> void:
+	for i in range(1, path.size()):
+		var a := G.pos(path[i-1])
+		var b := G.pos(path[i])
+		draw_line(a, b, Color("543a2aa1"), 8.0)
+		draw_dashed_line(a, b, Color("ffed99"), 4.0, 9.0)

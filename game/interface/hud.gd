@@ -1,0 +1,289 @@
+extends "pages.gd"
+
+const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
+const TOOLS := [
+	["Build", "palette", "home", "Choose a building  ·  B"],
+	["Road", "road", "road", "Lay a road  ·  R"],
+	["Clear", "remove", "remove", "Clear a road or building  ·  X"],
+	["Traffic", "traffic", "chart", "Show traffic and routes  ·  T"],
+	["Ledger", "ledger", "board", "Stock and trade  ·  L"],
+	["Charter", "charter", "book", "Island milestones  ·  C"]
+]
+const MAP_SCALE := 0.075
+var map_rect := Rect2()
+
+func _draw() -> void:
+	hits.clear()
+	if not game or game.hidden_ui:
+		return
+	sim = game.sim
+	totals = sim.total_stock()
+	pointer = get_local_mouse_position()
+	top()
+	goal()
+	minimap()
+	tools()
+	if game.palette:
+		build_panel()
+	elif game.selected >= 0 and sim.s.sites.has(game.selected):
+		inspector(game.selected)
+	if game.modal != "":
+		draw_rect(Rect2(Vector2.ZERO, size), Color("071518a9"))
+		hits.clear()
+		register(Rect2(Vector2.ZERO, size), "dismiss")
+		modal_panel()
+	if game.message_left > 0.0 and game.modal in ["","ledger"]:
+		var w := length_of(game.message, 16, heavy) + 52
+		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
+		plate(toast, SHADOW)
+		plate(toast.grow(-2), DEEP)
+		centered(game.message, toast, 16, GOLD)
+	if tip() != "":
+		tooltip(tip(), pointer)
+	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
+		world_tip()
+
+func top() -> void:
+	var intro := Rect2(18, 16, 222, 72)
+	register(intro, "home", "Centre on harbour hall  ·  H")
+	border(intro, DEEP, true)
+	Pen.house(self, "hall", Vector2(57, 68), 0.42)
+	var town_size := 23
+	while town_size > 13 and length_of(sim.town_name(),town_size,display) > 136:
+		town_size -= 1
+	write(sim.town_name(), 94, 48, town_size, IVORY, display)
+	write("Day %d  ·  %s" % [sim.day(), SEASONS[sim.season()]], 94, 70, 15, GOLD, heavy)
+	var items := ["person","log","board","stone","grain","flour","bread","fish","wool","cloth","shell"]
+	var mid := Rect2(252, 16, size.x-252-274, 59)
+	border(mid)
+	var bw := (mid.size.x-20) / items.size()
+	for i in items.size():
+		var icon: String = items[i]
+		var x := mid.position.x+10+bw*i
+		var number: int = totals.get(icon, 0)
+		var title: String = Book.GOODS.get(icon, "")
+		if icon == "person":
+			number = sim.people()
+			title = "%d residents  ·  %d of %d homes fed" % [number, sim.fed(), sim.count("house")]
+		elif icon == "shell":
+			number = sim.s.shells
+			title = "Shells for trade"
+		else:
+			title += "  ·  %d in the hall" % sim.amount(G.HOME, icon)
+		var slot := Rect2(x, 23, bw, 45)
+		if register(slot, "ledger", title):
+			plate(slot, OCEAN)
+		if i == 1 or i == 10:
+			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)
+		Pen.icon(self, icon, Vector2(x + bw * 0.29, 45), 31)
+		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,10] else IVORY, heavy)
+	var time := Rect2(size.x-262, 16, 244, 59)
+	border(time)
+	for i in 4:
+		var n: int = [0,1,2,4][i]
+		var label: String = ["Ⅱ", "1×", "2×", "4×"][i]
+		button(Rect2(time.position.x+10+i*43, 26, 40, 39), label, "speed/"+str(n), n==game.speed, "Pause  ·  Space" if n==0 else "Game speed  ·  "+label)
+	var m := Rect2(time.end.x-55, 26, 44, 39)
+	button(m, "", "menu", false, "Island menu  ·  Esc")
+	for y in [39,45,51]:
+		draw_line(Vector2(m.position.x+12,y), Vector2(m.end.x-12,y), IVORY, 2)
+
+func goal() -> void:
+	var folded: bool = game.fold_goal
+	var box := Rect2(18, 101, 260, 46 if folded else 153)
+	border(box, DEEP)
+	register(box, "charter", "See the full charter")
+	write("ISLAND CHARTER", 37, 130, 13, GOLD, heavy)
+	write("%d / 7" % [mini(sim.s.chapter+1, 7)], 181, 130, 14, FAINT, heavy)
+	button(Rect2(229, 110, 38, 27), "+" if folded else "−", "fold", false, "Show or hide goal")
+	if folded:
+		return
+	if sim.s.ribbon:
+		write("The light is lit", 37, 160, 21, IVORY, display)
+		lines("The fleet has a way home. Keep building at your own pace.", 37, 186, 218, 15, MINT)
+		progress_bar(Rect2(37, 230, 219, 6), 1.0, MINT)
+		return
+	var current: Dictionary = sim.MILESTONES[sim.s.chapter]
+	var done: int = sim.progress(sim.s.chapter)
+	write(current.title, 37, 161, 21, IVORY, display)
+	lines(current.hint, 37, 184, 222, 15, IVORY, 19)
+	progress_bar(Rect2(37, 222, 146, 8), float(done) / current.goal)
+	write("%d / %d" % [done, current.goal], 189, 232, 15, GOLD, heavy, R, 66)
+	var next: String = sim.next_kind()
+	if next != "":
+		var command := "choose/" + next
+		var title: String = "Place " + Book.NAMES[next].to_lower()
+		if next != "house" and sim.count(next, false) > 0:
+			command = "inspect/" + str(sim.of_kind(next))
+			title = "Find " + Book.NAMES[next].to_lower()
+		if register(Rect2(27,139,240,100), command, title):
+			draw_line(Vector2(38,166),Vector2(38+length_of(current.title,21,display),166),GOLD)
+
+func minimap() -> void:
+	var outer := Rect2(18, size.y-172, 245, 154)
+	border(outer, DEEP, true)
+	map_rect = outer.grow(-10)
+	register(outer, "map", "Move camera")
+	draw_rect(map_rect, Color("19505d"))
+	var base := map_rect.get_center()
+	var origin := base + Vector2(0, 7)
+	for cell in sim.s.land:
+		var p := origin + G.pos(cell) * MAP_SCALE
+		var color := Color("709951") if not sim.territory.has(cell) else Color("adba65")
+		if sim.s.land[cell] == "tree":
+			color = Color("37694c")
+		if sim.s.land[cell] == "rock":
+			color = Color("aa9b88")
+		if sim.s.roads.has(cell):
+			color = Color("e4b761")
+		if sim.s.sites.has(cell):
+			color = Color("fff3de") if cell==G.HOME else Color("b85133")
+		var dot := Rect2(p - Vector2(3.1,2.1), Vector2(6.2,4.2)).intersection(map_rect)
+		if dot.has_area():
+			draw_rect(dot, color)
+	var view: Vector2 = size * MAP_SCALE / game.magnification
+	var viewport_box := Rect2(origin + game.center*MAP_SCALE - view/2, view).intersection(map_rect)
+	if viewport_box.has_area():
+		draw_rect(viewport_box, Color("fff9ccb0"), false, 1.5)
+	var north := map_rect.position + Vector2(17, 15)
+	draw_colored_polygon(PackedVector2Array([north + Vector2(0,-10), north+Vector2(-6,6), north, north+Vector2(6,6)]), GOLD)
+	centered("N", Rect2(north.x-10, north.y+4,20,20),12,IVORY)
+
+func map_position(point: Vector2) -> Vector2:
+	return (point - map_rect.get_center() - Vector2(0, 7)) / MAP_SCALE
+
+func tools() -> void:
+	var w := 738
+	var x := floorf((size.x-w)*0.5)
+	var y := size.y - 90
+	border(Rect2(x, y, w, 72), DEEP, true)
+	register(Rect2(x, y, w, 72), "block")
+	for i in TOOLS.size():
+		var item: Array = TOOLS[i]
+		var active: bool = (item[1] == "palette" and (game.palette or game.tool == "build")) or game.tool == item[1] or (item[1] == "traffic" and game.traffic)
+		button(Rect2(x+13+i*119, y+13, 115, 46), item[0], item[1], active, item[3], item[2])
+	var key := Rect2(size.x - 219, y + 13, 201, 59)
+	border(key)
+	for i in 4:
+		button(Rect2(key.position.x + 10 + i*46, y+23,43,39), ["−","+","⌂","?"][i], ["zoomout","zoomin","home","help"][i], false, ["Zoom out","Zoom in","Find hall  ·  H","How to play  ·  ?"][i], "", 22)
+	var info := ""
+	match game.tool:
+		"build": info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
+		"road": info = "Choose a starting plot" if game.road_start < 0 else "Click the next plot to lay road   ·   Right-click ends"
+		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
+	if info.is_empty() and game.traffic:
+		info = "Traffic   ·   Green is quiet, orange is busy   ·   White lines show deliveries"
+	if not info.is_empty() and not game.palette:
+		var length := length_of(info, 15, heavy) + 38
+		var rect := Rect2((size.x-length)*0.5, y-49, length, 38)
+		plate(rect, DEEP)
+		centered(info, rect, 15)
+
+func world_tip() -> void:
+	var cell: int = game.hover
+	if game.tool == "build":
+		var reason: String = sim.can_build(cell, game.kind, game.auto_road)
+		var valid := reason.is_empty()
+		if valid:
+			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
+		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif sim.s.sites.has(cell):
+		tooltip(Book.NAMES[sim.s.sites[cell].kind] + "  ·  " + sim.status(cell), pointer)
+	elif game.tool == "road" and not sim.road_point(cell):
+		tooltip("Roads need a clear plot in your territory", pointer, ORANGE)
+	elif sim.s.roads.has(cell) and game.traffic:
+		tooltip("Traffic  ·  %d recent crossings" % roundi(sim.s.traffic.get(cell,0)), pointer)
+	elif sim.s.land.get(cell) in ["tree", "rock"]:
+		tooltip("Managed woodland" if sim.s.land[cell] == "tree" else "Granite outcrop", pointer)
+func build_panel() -> void:
+	var box := Rect2(size.x/2 - 382, size.y-369, 764, 268)
+	var x := box.position.x
+	var y := box.position.y
+	register(box, "block")
+	border(box, DEEP, true)
+	var tabs := Book.GROUPS.keys()
+	for i in tabs.size():
+		button(Rect2(x+20+i*117, y+18, 110,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
+	button(Rect2(x+511,y+18,175,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
+	button(Rect2(x+704,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
+	var selection: Array = Book.GROUPS[game.group]
+	var w := 729.0 / selection.size()
+	var description := "Choose a building, then click a meadow. Sites can wait for supplies."
+	for i in selection.size():
+		var kind: String = selection[i]
+		var card := Rect2(x+19+i*w,y+69,w-4,151)
+		var focused := register(card, "choose/"+kind)
+		plate(card, GOLD if focused else LINE)
+		plate(card.grow(-1), JADE if focused else OCEAN)
+		var mid := card.get_center().x
+		var art_scale := 0.62 if kind in ["light", "post"] else 0.76
+		Pen.house(self, kind, Vector2(mid, y+145), art_scale)
+		if kind == "mill":
+			Pen.house(self, "sails", Vector2(mid-5,y+104), 0.57)
+		centered(Book.NAMES[kind], Rect2(card.position.x,y+162,card.size.x,23), 16, IVORY)
+		var cost: Dictionary = Book.COST[kind]
+		if cost.is_empty():
+			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)
+		else:
+			var start := mid - cost.size()*21.0
+			for good in cost:
+				Pen.icon(self, good, Vector2(start+10,y+198),22)
+				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
+				start += 42
+		if focused:
+			description = Book.DESCRIPTIONS[kind]
+			if kind == "light" and sim.s.orders < 3:
+				description = "Fulfil three trade orders to unlock the lighthouse."
+	centered(description,Rect2(x+15,y+225,734,28),15,FAINT,normal)
+
+func inspector(cell: int) -> void:
+	var b: Dictionary = sim.s.sites[cell]
+	var x := size.x - 356
+	var y := 100.0
+	var box := Rect2(x, y, 338, 422)
+	window(box,Book.NAMES[b.kind])
+	Pen.house(self, b.kind, Vector2(x+68,y+149), 0.67)
+	lines(Book.DESCRIPTIONS[b.kind], x+122,y+96,189,15,FAINT)
+	draw_line(Vector2(x+22, y+175), Vector2(x+316,y+175), LINE)
+	var active: bool = b.ready and not b.paused and sim.connected(cell)
+	lines(sim.status(cell),x+23,y+201,293,16,MINT if active else GOLD)
+	var filled: float = b.progress / sim.work_seconds(b)
+	if b.ready and b.kind == "house":
+		filled = float(b.served - sim.s.tick) / sim.SUPPER
+	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf"]:
+		progress_bar(Rect2(x+22,y+228,294,6),filled)
+	var details := ""
+	if not b.ready:
+		details = "Build with " + Book.label(Book.COST[b.kind])
+	elif b.kind == "wharf":
+		details = sim.order().name + "  ·  %d shells" % sim.order().pay
+	elif b.kind == "hall":
+		details = "%d residents  ·  %d suppers served" % [sim.people(),sim.s.eaten]
+	elif b.kind == "house":
+		details = "Three carriers live here."
+	elif Book.RECIPES.has(b.kind):
+		var r: Dictionary = Book.RECIPES[b.kind]
+		details = "%d %s every %d s   ·   %d made" % [r.units,Book.GOODS[r.out].to_lower(), r.seconds, b.output]
+	lines(details,x+23,y+259,291,15,IVORY)
+	var i := 0
+	if b.kind == "wharf" and b.ready:
+		write(Book.label(sim.order().cargo), x+23,y+283,14,GOLD,heavy)
+	else:
+		for good in Book.GOODS:
+			var n: int = sim.amount(cell, good)
+			if not n:
+				continue
+			var px := x+34+i%5*56
+			var py := y+282+floori(i/5.0)*27
+			Pen.icon(self, good, Vector2(px, py),23)
+			write(str(n),px+14,py+5,15,IVORY,heavy)
+			i+=1
+	if cell == G.HOME:
+		button(Rect2(x+22,y+348,294,47),"Stock and trade", "ledger",false,"","chart")
+	elif not b.closing:
+		if b.kind == "wharf" and b.ready:
+			var remain: Dictionary = sim.missing(cell)
+			write("Ready for loading" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
+		button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
+		button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
+		button(Rect2(x+22,y+372,294,33),"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")

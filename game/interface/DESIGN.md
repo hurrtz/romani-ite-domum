@@ -1,0 +1,18 @@
+# Controls — Design
+
+`island.gd` owns input, current mode, transient selection, clock and camera. World coordinates come from the inverse canvas transform. Use footprint picking during placement and a facade hit area during inspection. Gestures and keyboard shortcuts feed the same commands as the HUD.
+
+```mermaid
+flowchart LR
+    Event --> Hit{Topmost hit}
+    Hit -->|Panel| Command
+    Hit -->|Terrain| Pick
+    Pick --> Intent[Current tool]
+    Intent --> Model
+    Command --> Model
+    Model --> UI[Status and drawing]
+```
+
+`paint.gd` owns primitives and the per-frame hit list. `pages.gd` draws modal views. `hud.gd` composes the active frame. Register panels before their controls. Resolve hits back to front and clear underlying hits for a modal. A click must begin and end on the same command. Panning consumes the click. `view/plans.gd` draws world-aligned previews and route pressure.
+
+**Decision · 2026-12-16.** Keep the screen-space HUD in a CanvasLayer above the moving landscape. Mouse targets derive from the same rectangles as button drawing, so camera zoom cannot change control size. The interaction test exercises the resulting commands with real input event objects.
