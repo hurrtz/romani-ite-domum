@@ -57,3 +57,7 @@ Survey a valid resource plot before placing the building. Show a count by the cu
 ## Island treasury
 
 From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal marks unification and the one-time shell award. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
+
+## Island chart
+
+Open or dismiss the chart with M. The corner map also has an M button. While the clock is stopped, choose Settlements, Supply, Roads or Frontier with the tabs or 1–4. Select a plot or name, use the arrows to cycle places in this layer and press Return to travel. Keep an active building or road tool when travelling. Inspect a facility, stalled order, traffic, garrison or known landmark from the chart. The supply arrows visit only plots without a connection or with outstanding demands beyond booked goods. Show reachable ground and potential expansion around a selected garrison. Keep unidentified neighbours off the map. A visitor can travel and inspect without giving orders.

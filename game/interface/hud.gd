@@ -217,6 +217,7 @@ func minimap() -> void:
 			draw_circle(p,3.0,GOLD if e.resolved == -1 else MINT)
 	Cartography.camera(self,map_rect)
 	Cartography.compass(self,map_rect.position+Vector2(18,34),.48)
+	button(Rect2(map_rect.end-Vector2(37,34),Vector2(34,31)),"M","chart",false,"Open island chart  ·  M","",16)
 
 func map_position(point: Vector2) -> Vector2:
 	return Cartography.world_at(map_rect,point)

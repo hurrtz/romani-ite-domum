@@ -52,3 +52,5 @@ flowchart LR
 ## Cartography
 
 **Decision · 2026-12-16.** Use [one projection](cartography.gd) in the dashboard and the island selector. Sample the same elevation function as terrain generation and engrave woodland and outcrops at the actual cell centres. Render this 464 × 272 picture only on seed changes. Keep previews independent and let an accepted preview become the live map. Cache border segments by board revision, draw roads and pins above the terrain and invert the same projection on click. The [map checks](cartography_test.gd) cover all land plots on 256 islands and camera movement after selection.
+
+**Decision · 2026-12-16.** Snapshot the [chart](chart.gd) classifications and section membership when the dialog pauses the game. Project each plot into the existing map space. Fit known names in order of length, trying successively wider positions that avoid crossing icons, labels and the compass. Use the same calculated rectangles for drawing and hit testing. [Chart navigation checks](chart_test.gd) exercise all four layers and a real journey. They test label collisions and click targets separately from the rendered dense settlement.

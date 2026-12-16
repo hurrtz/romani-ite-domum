@@ -1,0 +1,453 @@
+extends RefCounted
+
+const Paper = preload("cartography.gd")
+const Atlas = preload("../core/landmarks.gd")
+const Guard = preload("../core/garrison.gd")
+const Book = preload("../core/catalog.gd")
+const Pen = preload("../view/brush.gd")
+const G = preload("../core/grid.gd")
+const Visits = preload("../view/visits.gd")
+enum { TOWNS, SUPPLY, TRAFFIC, BORDER }
+enum { WORKING, BUILDING, SHORT, ISOLATED, PAUSED }
+const LAYERS := ["Settlements","Supply","Roads","Frontier"]
+const ICONS := ["home","board","road","shield"]
+const CONDITION := [Color("81edbe"),Color("ffdc6b"),Color("ff864c"),Color("ee5553"),Color("b8add2")]
+const NOTES := [
+	"Select any plot. The cream rectangle is your view. Gold lines trace the border.",
+	"Orange marks shortages. Red means no road. Gold is construction and lilac is paused.",
+	"Mint roads are quiet. Orange is busy. Dots mark flags and gold rings mark mule routes.",
+	"Select a garrison to see its reach. Empty beds can extend the line as guards arrive."
+]
+var box := Rect2()
+var layer := TOWNS
+var pin := G.HOME
+var checks := {}
+var places := []
+var lines := {}
+var shortages := 0
+var tags := {}
+var last_box := Rect2()
+
+static func known(s: Dictionary, cell: int) -> bool:
+	return s.landmarks.get(cell,{}).get("found",-1)>=0 and Atlas.blocks(s,cell)
+
+static func condition(sim,cell: int) -> int:
+	var b: Dictionary = sim.s.sites[cell]
+	if b.closing or b.paused:
+		return PAUSED
+	if not sim.connected(cell):
+		return ISOLATED
+	if not sim.missing(cell,true).is_empty():
+		return SHORT
+	return WORKING if b.ready else BUILDING
+
+func open(game) -> void:
+	var sim = game.shown()
+	var s: Dictionary = sim.s
+	pin = game.selected if s.land.has(game.selected) else G.HOME
+	checks.clear()
+	tags.clear()
+	places.clear()
+	lines.clear()
+	shortages = 0
+	for cell in s.sites:
+		checks[cell] = condition(sim,cell)
+		if checks[cell] in [SHORT,ISOLATED]:
+			shortages += 1
+	for hand in s.carriers:
+		for tile in hand.line:
+			if not lines.has(tile):
+				lines[tile] = []
+			lines[tile].append(hand.id)
+	for cell in s.landmarks:
+		if known(s,cell):
+			places.append(cell)
+	game.modal = "chart"
+
+func visitable(sim) -> Array:
+	var s: Dictionary = sim.s
+	var cells := []
+	for cell in s.sites:
+		if layer==TOWNS or (layer==SUPPLY and checks.get(cell) in [SHORT,ISOLATED]) or (layer==BORDER and s.sites[cell].has("beds")):
+			cells.append(cell)
+	if layer==TRAFFIC:
+		cells = s.roads.keys()
+	if layer in [BORDER,TOWNS]:
+		cells.append_array(places)
+	cells.sort()
+	return cells
+
+func handle(game, action: String,arg: String) -> void:
+	var sim = game.shown()
+	if action=="chart":
+		if game.modal=="chart":
+			game.cancel()
+		else:
+			open(game)
+		return
+	if game.modal!="chart":
+		return
+	match action:
+		"layer":
+			layer=posmod(int(arg),LAYERS.size())
+		"maptag":
+			if int(arg) in places:
+				pin = int(arg)
+		"point":
+			var cell := G.pick(Paper.world_at(box,game.down_at))
+			if sim.s.land.has(cell):
+				pin = cell
+		"nextpin":
+			var cells := visitable(sim)
+			if not cells.is_empty():
+				var i := cells.find(pin)
+				if i<0 and int(arg)<0:
+					i=0
+				pin=cells[posmod(i+int(arg),cells.size())]
+		"travel":
+			game.modal=""
+			if game.tool.is_empty():
+				game.reset_tools()
+			game.center = G.pos(pin)
+			game.magnification = maxf(game.magnification,game.DEFAULT_ZOOM)
+		"staffing":
+			if not game.watching and sim.s.sites.get(pin,{}).has("beds"):
+				game.act("inspect/"+str(pin))
+				game.act("garrison")
+
+func title(sim, cell: int) -> String:
+	var s: Dictionary = sim.s
+	if not s.land.has(cell):
+		return ""
+	if s.sites.has(cell):
+		return Book.NAMES[s.sites[cell].kind]
+	if s.roads.has(cell):
+		if sim.sections.flags.has(cell):
+			return sim.sections.flags[cell]+" flag"
+		return "Stone road" if s.paving.has(cell) else "Dirt road"
+	if known(s,cell):
+		return Atlas.NAMES[s.landmarks[cell].id]
+	if s.land[cell]=="rock":
+		return "Granite"
+	if s.land[cell]=="tree":
+		return "Growing grove" if s.regrowth.has(cell) else "Woodland"
+	return "Coast" if G.coast(s.land,cell) else "Meadow"
+
+func draw(on) -> void:
+	var sim = on.sim
+	var s: Dictionary = sim.s
+	var page := Rect2(on.size/2-Vector2(650,379),Vector2(1300,758))
+	var x := page.position.x
+	var y := page.position.y
+	on.window(page,"Island chart   ·   "+sim.town_name())
+	on.write("The clock is paused    /    M to return",x+796,y+39,16,on.FAINT,on.normal,on.R,408)
+	for i in LAYERS.size():
+		on.button(Rect2(x+25+i*234,y+78,226,43),LAYERS[i],"layer/%d"%i,layer==i,"Layer %d"%(i+1),ICONS[i])
+	box = Rect2(x+25,y+136,928,544)
+	on.plate(box.grow(3),on.LINE)
+	on.coast.paper(on,box,s.seed,s.land)
+	on.coast.boundary(on,box,sim,true)
+	if layer==BORDER and s.sites.get(pin,{}).has("beds"):
+		reach(on,pin)
+	roads(on)
+	Paper.camera(on,box,true)
+	diamond(on,pin,on.GOLD,3.0)
+	towns(on)
+	neighbours(on)
+	if not s.mission.is_empty():
+		journey(on,s.mission)
+	Paper.compass(on,box.position+Vector2(61,74),1.18)
+	selection(on)
+	var hover := G.pick(Paper.world_at(box,on.pointer))
+	if on.register(box,"point",title(sim,hover)) and s.land.has(hover):
+		diamond(on,hover,on.IVORY,1.3)
+	on.write(NOTES[layer],x+26,y+721,16,on.IVORY,on.heavy)
+	if layer==BORDER:
+		labels(on)
+	var a := x+971
+	var targets := visitable(sim)
+	var noun: String = ["place","issue","road plot","place"][layer]
+	if targets.size()!=1:
+		noun += "s"
+	if not targets.is_empty():
+		on.button(Rect2(a,y+78,46,43),"‹","nextpin/-1",false,"Previous  ·  Left arrow","",22)
+		on.button(Rect2(a+258,y+78,46,43),"›","nextpin/1",false,"Next  ·  Right arrow","",22)
+	on.centered("%d %s" % [targets.size(),noun],Rect2(a+49,y+78,205,43),17,on.MINT)
+	detail(on,Vector2(a,y+136))
+	on.button(Rect2(a,y+694,304,42),"Go to this plot","travel",true,"Move camera  ·  Return")
+
+func selection(on) -> void:
+	var p := Paper.pos(box,pin)
+	for side in [-1,1]:
+		var dir := Vector2(side,0)
+		var a := p+dir*17
+		var b := p+dir*24
+		var h := Vector2(0,6)
+		var points := PackedVector2Array([a,b+h,b-h,a])
+		on.draw_polyline(points,on.INK,2.4,true)
+		on.draw_colored_polygon(points,on.GOLD)
+
+func diamond(on,cell: int,tone: Color,w: float) -> void:
+	var p := Paper.pos(box,cell)
+	var radius := Paper.scale_for(box)
+	var corners := PackedVector2Array()
+	for i in 5:
+		corners.append(p+Paper.CORNERS[i%4]*radius)
+	on.draw_polyline(corners,on.INK,w+2.2,true)
+	on.draw_polyline(corners,tone,w,true)
+
+func reach(on,cell: int) -> void:
+	var sim = on.sim
+	var b: Dictionary = sim.s.sites[cell]
+	var present := Guard.roster(sim.s,cell).size()
+	var now := Guard.radius(b.kind,present)
+	var total := Guard.radius(b.kind,Book.GARRISONS[b.kind].capacity)
+	for n in G.near(cell,total):
+		if not sim.s.land.has(n):
+			continue
+		var point := Paper.pos(box,n)
+		var dist := G.offset(cell).distance_to(G.offset(n))
+		var full := dist>now
+		on.draw_circle(point,2.1 if full else 2.7,on.INK)
+		on.draw_circle(point,1.3 if full else 1.9,on.GOLD if full else on.MINT)
+
+func roads(on) -> void:
+	var sim = on.sim
+	var s: Dictionary = sim.s
+	var transport := layer==TRAFFIC
+	var line_keys: Array = lines.get(pin,[])
+	for hand in s.carriers:
+		var a := Paper.pos(box,hand.line.front())
+		var b := Paper.pos(box,hand.line.back())
+		var color := Color("fbce83")
+		if transport:
+			var pressure := 0.0
+			for r in hand.line:
+				pressure = maxf(pressure,s.traffic.get(r,0.0))
+			color = Color("6cf6d4").lerp(Color("ff8737"),minf(1,pressure/8))
+		on.draw_line(a,b,Color("3b302f"),6.2 if transport else 4.0,true)
+		on.draw_line(a,b,color,3.8 if transport else 2.0,true)
+		if transport and hand.mule:
+			var at := a.lerp(b,.5)
+			on.draw_circle(at,5.2,on.INK)
+			on.draw_arc(at,3.8,0,TAU,18,on.GOLD,1.8,true)
+		if transport and hand.id in line_keys:
+			on.draw_dashed_line(a,b,on.IVORY,2.0,4)
+	for cell in s.roads:
+		if lines.has(cell) and (not transport or not sim.sections.flags.has(cell)):
+			continue
+		var point := Paper.pos(box,cell)
+		on.draw_circle(point,3.1,on.INK)
+		on.draw_circle(point,1.9,on.IVORY)
+		if s.markers.has(cell):
+			on.draw_line(point,point+Vector2(0,-9),on.INK,2)
+			on.draw_rect(Rect2(point+Vector2(0,-9),Vector2(7,4)),on.ORANGE)
+
+func towns(on) -> void:
+	var s: Dictionary = on.sim.s
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		var point := Paper.pos(box,cell)
+		var prominent: bool = cell==G.HOME or b.has("beds")
+		if layer==TOWNS or (layer==BORDER and prominent):
+			var w := 35 if prominent else 25
+			var rect := Rect2(point-Vector2(w*.5,w*.69),Vector2.ONE*w)
+			on.draw_circle(point,7,on.SHADOW)
+			Pen.miniature(on,b.kind if b.ready else "site",s.culture,rect)
+		elif layer==SUPPLY:
+			on.draw_circle(point,8.5,on.INK)
+			on.draw_circle(point,6.6,CONDITION[checks[cell]])
+			if checks[cell] in [SHORT,ISOLATED]:
+				on.centered("!",Rect2(point-Vector2(8,9),Vector2(16,18)),14,on.INK)
+		else:
+			var rect := Rect2(point-Vector2(4,4),Vector2(8,8))
+			on.draw_rect(rect,on.INK)
+			on.draw_rect(rect.grow(-1.5),on.GOLD if prominent else on.FAINT)
+
+func neighbours(on) -> void:
+	var s: Dictionary = on.sim.s
+	for cell in places:
+		var p := Paper.pos(box,cell)
+		var e: Dictionary = s.landmarks[cell]
+		var tint: Color = on.GOLD if e.resolved<0 else on.MINT
+		if layer==BORDER or layer==TOWNS:
+			on.draw_circle(p,12,on.SHADOW)
+			on.draw_arc(p,11,0,TAU,28,tint,2,true)
+			if e.id>=Atlas.CULTURE:
+				Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(p-Vector2(21,33),Vector2(42,40)))
+			else:
+				Pen.icon(on,"chest",p-Vector2(0,7),26)
+		else:
+			on.draw_circle(p,6,on.INK)
+			on.draw_circle(p,4,tint)
+
+func labels(on) -> void:
+	if last_box!=box or tags.is_empty():
+		tags = arrange(on,on.sim.s,places,box)
+		last_box = box
+	for cell in tags:
+		var e: Dictionary = on.sim.s.landmarks[cell]
+		var tag: Rect2 = tags[cell]
+		var hot: bool = on.register(tag,"maptag/%d"%cell,"Select "+Atlas.NAMES[e.id])
+		var color: Color = on.GOLD if e.resolved<0 else on.MINT
+		var point := Paper.pos(box,cell)
+		var endpoint := point.clamp(tag.position,tag.end)
+		var start := point+point.direction_to(endpoint)*13
+		on.draw_line(start,endpoint,on.INK,3,true)
+		on.draw_line(start,endpoint,color,1.3,true)
+		on.plate(tag,on.JADE if hot or cell==pin else on.DEEP)
+		on.centered(Atlas.NAMES[e.id],tag,15,color)
+
+static func arrange(on,s: Dictionary, visible: Array, frame: Rect2) -> Dictionary:
+	var reserved := [Rect2(frame.position+Vector2(12,9),Vector2(98,107))]
+	var widths := {}
+	for cell in visible:
+		var e: Dictionary = s.landmarks[cell]
+		reserved.append(Rect2(Paper.pos(frame,cell)-Vector2(25,36),Vector2(50,53)))
+		widths[cell] = ceilf(on.length_of(Atlas.NAMES[e.id],15,on.heavy))+24
+	var sites := []
+	for cell in s.sites:
+		var at := Paper.pos(frame,cell)
+		var large: bool = cell==G.HOME or s.sites[cell].has("beds")
+		sites.append(Rect2(at-Vector2(17,26),Vector2(34,37)) if large else Rect2(at-Vector2(5,5),Vector2(10,10)))
+	for cell in s.roads:
+		sites.append(Rect2(Paper.pos(frame,cell)-Vector2(5,5),Vector2(10,10)))
+	var by_length := visible.duplicate()
+	by_length.sort_custom(func(a,b): return widths[a]>widths[b])
+	var placed := {}
+	for cell in by_length:
+		var a := Paper.pos(frame,cell)
+		var w: float = widths[cell]
+		var span := Vector2(w,29)
+		var dir := (a-frame.get_center()).normalized()
+		var best := INF
+		var selected := Rect2()
+		# Prefer a short leader pointing away from the village. Try a wider
+		# ring only if every nearby position would hide an icon or road.
+		for extra in [0,34,68,102,136,170]:
+			for u in 16:
+				var v := Vector2.from_angle(PI*u/8)
+				var offset: Vector2 = v*(Vector2(31+w*.5,47)+Vector2.ONE*extra)
+				var rect := Rect2((a+offset-span*.5-Vector2(0,8)).round(),span)
+				if not frame.grow(-6).encloses(rect):
+					continue
+				var cost: float = offset.length()*.28 - dir.dot(v)*10.0 + extra
+				if cost>=best:
+					continue
+				if reserved.any(func(r): return r.intersects(rect.grow(3))):
+					continue
+				if sites.any(func(r): return r.intersects(rect.grow(2))):
+					cost+=1000
+				if cost<best:
+					best=cost
+					selected=rect
+			if best<1000:
+				break
+		if selected.has_area():
+			placed[cell]=selected
+			reserved.append(selected)
+	return placed
+
+func journey(on,m: Dictionary) -> void:
+	if m.stage=="packing":
+		return
+	for i in range(1,m.route.size()):
+		var a := Paper.pos(box,m.route[i-1])
+		var b := Paper.pos(box,m.route[i])
+		on.draw_line(a,b,on.SHADOW,4)
+		on.draw_dashed_line(a,b,on.GOLD,2.5,4)
+	var p := Paper.point(box,Visits.point(m,on.game.accumulator/on.sim.STEP,on.sim.s))
+	on.draw_circle(p,7,on.INK)
+	on.draw_circle(p,5,on.GOLD)
+	on.draw_circle(p,2,on.INK)
+
+func detail(on,p: Vector2) -> void:
+	var sim = on.sim
+	var s: Dictionary = sim.s
+	var x := p.x+21
+	var y := p.y
+	on.plate(Rect2(p,Vector2(304,544)),on.LINE)
+	on.plate(Rect2(p+Vector2.ONE,Vector2(302,542)),on.OCEAN)
+	var label := title(sim,pin)
+	on.centered(label,Rect2(x,y+15,262,42),23,on.GOLD,on.display)
+	var tagline := "Inside the border" if sim.territory.has(pin) else "Outside the border"
+	if pin!=G.HOME:
+		tagline = Atlas.direction(pin)+"   ·   "+tagline
+	on.centered(tagline,Rect2(x,y+54,262,29),15,on.FAINT)
+	var spot := Rect2(x,y+100,262,143)
+	on.plate(spot,on.DEEP)
+	var command := ""
+	var action := ""
+	var status := ""
+	var description := ""
+	if s.sites.has(pin):
+		var b: Dictionary = s.sites[pin]
+		Pen.miniature(on,b.kind,s.culture,spot.grow(-10),1.36)
+		command = "inspect/%d"%pin
+		action = "Inspect building" if b.ready else "Inspect construction"
+		status = sim.status(pin)
+		description = Book.DESCRIPTIONS[b.kind]
+		if b.has("beds") and b.ready and not b.closing:
+			var count := Guard.roster(s,pin).size()
+			var max_staff: int = Book.GARRISONS[b.kind].capacity
+			description = "%d of %d guards present. At full strength the border reaches %.1f plots." % [count,max_staff,Guard.radius(b.kind,max_staff)]
+			if not on.game.watching:
+				command = "staffing"
+				action = "Staffing and ranks"
+			if layer==BORDER:
+				description += " Mint dots mark current reach."
+				if count<max_staff:
+					description += " Gold dots need more staff."
+		if pin==G.HOME:
+			description = "%d buildings and sites, %d carriers and %d guards. " % [s.sites.size(),s.carriers.size(),s.guards.size()]
+			if shortages==0:
+				description += "All current orders are covered."
+			else:
+				description += ("One place needs" if shortages==1 else "%d places need" % shortages)+" supplies or a road."
+	elif s.roads.has(pin):
+		var hands: Array = lines.get(pin,[])
+		var teams := 0
+		for i in hands:
+			if s.carriers[i].mule:
+				teams+=1
+		var origin := spot.get_center()+Vector2(-20,33)
+		Pen.person(on,s.culture,0,0,Pen.Pose.IDLE,0,origin,2.45)
+		if teams:
+			Pen.mover(on,Pen.MULES,0,0,origin+Vector2(72,10),1.9)
+		else:
+			Pen.mover(on,Pen.FLAGS,s.culture,1,origin+Vector2(44,0),2.6)
+		status = on.road_use(pin)+" traffic"
+		description = "Carriers here   %d   ·   Pack mules   %d" % [hands.size(),teams]
+		command = "inspect/%d"%pin
+		action = "Inspect road"
+	elif known(s,pin):
+		var e: Dictionary = s.landmarks[pin]
+		if e.id>=Atlas.CULTURE:
+			Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,spot.grow(-15),1.3)
+		else:
+			Pen.cache(on,e.id,0,spot.get_center()+Vector2(0,41 if e.id==Atlas.TRADE else 21),1.42)
+		status = Atlas.RELICS[e.id]
+		description = Atlas.description(e.id)
+		if not on.game.watching:
+			command = "landmark/%d"%pin
+			action = "Visit council"
+	else:
+		var feature: String = s.land[pin]
+		var art := {"rock":6,"tree":0,"":15}
+		Pen.sprite(on,Pen.NATURE,art[feature],spot.get_center()+Vector2(0,45 if feature else 0),1.1)
+		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
+		if feature=="rock":
+			description = "Work granite here from stonecutters nearby. Mines and gold washers also need outcrops."
+		elif feature=="tree":
+			description = "Woodcutters can reach trees from up to three plots away. Bees also thrive near woodland."
+		else:
+			description = "New buildings need a clear patch of meadow with a path back to the Hall."
+		if not sim.territory.has(pin) and not on.game.watching:
+			command = "choose/post"
+			action = "Place a watch post"
+	on.lines(status,x,y+281,262,18,on.MINT,23)
+	on.lines(description,x,y+359,262,16,on.IVORY,22)
+	if action:
+		on.button(Rect2(x,y+478,262,46),action,command)
+	else:
+		on.centered("Choose a plot on the chart",Rect2(x,y+478,262,46),15,on.FAINT)

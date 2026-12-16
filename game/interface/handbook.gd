@@ -58,7 +58,7 @@ const LESSONS := [
 	]
 ]
 const SHORTCUTS := [
-	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],
+	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M"],
 	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build","B"],["Repeat a building","Shift + click"],
 	["Draw a road","R"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
@@ -161,8 +161,8 @@ static func peoples(on, p: Vector2, home: int) -> void:
 
 static func shortcuts(on, p: Vector2) -> void:
 	for i in SHORTCUTS.size():
-		var a := p+Vector2(420*floori(i/9.0),i%9*47)
-		on.plate(Rect2(a,Vector2(410,41)),on.OCEAN)
-		on.write(SHORTCUTS[i][0],a.x+15,a.y+27,16,on.FAINT)
-		on.write(SHORTCUTS[i][1],a.x+165,a.y+27,16,on.IVORY,on.heavy,on.R,229)
+		var a := p+Vector2(420*floori(i/10.0),i%10*43)
+		on.plate(Rect2(a,Vector2(410,38)),on.OCEAN)
+		on.write(SHORTCUTS[i][0],a.x+15,a.y+25,16,on.FAINT)
+		on.write(SHORTCUTS[i][1],a.x+165,a.y+25,16,on.IVORY,on.heavy,on.R,229)
 	on.write("Esc opens the island menu when nothing is selected. Autosave runs once a minute.",p.x,p.y+461,17,on.MINT,on.heavy)
