@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Keep root-to-leaf navigation and the evidence linked from the living specs usable.
+const fs = require('node:fs')
+const path = require('node:path')
+const root = path.resolve(__dirname, '..')
+const files = []
+function collect(folder) {
+  for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+    const file = path.join(folder, entry.name)
+    if (entry.name.startsWith('.') || ['build', 'dist', 'logs', 'tmp'].includes(entry.name)) continue
+    if (entry.isDirectory()) collect(file)
+    else if (entry.name.endsWith('.md')) files.push(file)
+  }
+}
+collect(root)
+const index = path.join(root, 'DOCS_INDEX.md')
+const indexed = new Set()
+const errors = []
+let links = 0
+for (const file of files) {
+  const relative = path.relative(root, file)
+  const contents = fs.readFileSync(file, 'utf8')
+  for (const match of contents.matchAll(/\[[^\]\n]+\]\(([^\s)#]+)(?:#[^)]*)?\)/g)) {
+    if (/^[a-z]+:/i.test(match[1])) continue
+    const target = path.resolve(path.dirname(file), decodeURIComponent(match[1]))
+    links++
+    if (file === index) indexed.add(target)
+    if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) {
+      errors.push(relative + ' has a missing or external local target ' + match[1])
+    }
+  }
+}
+for (const file of files) {
+  if (['SPEC.md','DESIGN.md'].includes(path.basename(file)) && !indexed.has(file)) {
+    errors.push('Add ' + path.relative(root, file) + ' to DOCS_INDEX.md')
+  }
+}
+if (errors.length) {
+  console.error(errors.join('\n'))
+  process.exitCode = 1
+} else {
+  console.log('PASS '+links+' local links and spec navigation across '+files.length+' documents')
+}
