@@ -1,0 +1,28 @@
+# Alderwake — System design
+
+## Runtime boundaries
+
+```mermaid
+flowchart LR
+    Player --> Controls
+    Controls -->|commands| Simulation
+    Clock -->|fixed steps| Simulation
+    Simulation -->|read model| Landscape
+    Simulation -->|stock and status| Controls
+    Simulation <-->|versioned state| Saves[(Local saves)]
+    Artwork --> Landscape
+    Artwork --> Controls
+```
+
+- A Godot main scene owns the clock, current game, camera and user intent.
+- The model owns all durable state. World presentation and sound may interpolate, but never award goods, complete buildings or move the economic clock.
+- Rendering projects square land cells onto a 2:1 isometric plane. World pixels and interface type have separate scales.
+- Build tools and tests run outside the playable scene. Keep generated art needed by the game in version control.
+
+## Architecture decisions
+
+| Date | Decision | Rationale and cost |
+| --- | --- | --- |
+| 2026-12-16 | Godot 4.5.1, GDScript and a local macOS app | Gives us native input, graphics, audio and a standalone export. Large simulations must be profiled for script cost. |
+| 2026-12-16 | Separate deterministic simulation and visual time | Allows pause, fast-forward and reproducible headless playthroughs. Actors need interpolation between ticks. |
+| 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |

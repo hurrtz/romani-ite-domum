@@ -1,0 +1,10 @@
+.tools/
+.godot/
+logs/
+build/
+dist/
+.DS_Store
+__pycache__/
+.venv/
+*.tmp
+tmp/

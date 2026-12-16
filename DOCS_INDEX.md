@@ -1,0 +1,7 @@
+# Docs index
+
+Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working rules](AGENTS.md). Follow the relevant rows below. The specs and designs own the decisions. This index only points to them.
+
+| Area | Behavior | Implementation |
+| --- | --- | --- |
+| Game | [Product, goals and terms](SPEC.md) | [System architecture and decisions](DESIGN.md) |
