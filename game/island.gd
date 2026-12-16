@@ -84,6 +84,7 @@ func _ready() -> void:
 			write_protected = true
 			modal = "recovery"
 	if not capture.is_empty():
+		set_process_input(false)
 		var ticks := 63
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--scenario="):
@@ -192,11 +193,13 @@ func _process(delta: float) -> void:
 		while accumulator >= Sim.STEP:
 			sim.advance()
 			accumulator -= Sim.STEP
-		var move := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-		if Input.is_key_pressed(KEY_W): move.y -= 1
-		if Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_META): move.y += 1
-		if Input.is_key_pressed(KEY_A): move.x -= 1
-		if Input.is_key_pressed(KEY_D): move.x += 1
+		var move := Vector2.ZERO
+		if is_processing_input():
+			move = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+			if Input.is_key_pressed(KEY_W): move.y -= 1
+			if Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_META): move.y += 1
+			if Input.is_key_pressed(KEY_A): move.x -= 1
+			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
 			follow = false
 		center += move.limit_length() * (600.0 * delta / magnification)
@@ -212,7 +215,7 @@ func _process(delta: float) -> void:
 		tell(sim.notices.pop_front())
 		sound.cue("bell")
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
-	var pointer := get_viewport().get_mouse_position()
+	var pointer := pointer_position()
 	hover = -1
 	hover_person = -1
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
@@ -223,6 +226,9 @@ func _process(delta: float) -> void:
 				hover = -1
 	plans.queue_redraw()
 	hud.queue_redraw()
+
+func pointer_position() -> Vector2:
+	return get_viewport().get_mouse_position() if is_processing_input() else Vector2(-1,-1)
 
 func tell(text: String) -> void:
 	message = text

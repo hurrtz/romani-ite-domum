@@ -18,7 +18,7 @@ func _draw() -> void:
 		return
 	sim = game.shown()
 	totals = sim.total_stock()
-	pointer = get_local_mouse_position()
+	pointer = game.pointer_position()
 	top()
 	goal()
 	if game.sim.rival:

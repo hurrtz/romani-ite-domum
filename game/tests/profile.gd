@@ -27,6 +27,7 @@ func run() -> void:
 	game = Island.instantiate()
 	game.isolated = true
 	root.add_child(game)
+	game.set_process_input(false)
 	await measure("Starting village")
 	game.sim.begin(144,"race")
 	for i in range(4330):

@@ -39,6 +39,7 @@ func run() -> void:
 	game = Island.instantiate()
 	game.isolated = true
 	root.add_child(game)
+	game.set_process_input(false)
 	game.set_speed(0)
 	var sim = game.sim
 	var queue := {
