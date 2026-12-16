@@ -455,6 +455,8 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F11:
 			act("full")
 		elif modal.is_empty():
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T]:
+				hidden_ui = false
 			key(event)
 		return
 	if hidden_ui:
@@ -534,4 +536,8 @@ func key(event: InputEventKey) -> void:
 		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")
 		KEY_MINUS, KEY_KP_SUBTRACT: act("zoomout")
 		KEY_SLASH, KEY_QUESTION, KEY_F1: act("help")
-		KEY_F10: hidden_ui = not hidden_ui
+		KEY_F10:
+			hidden_ui = not hidden_ui
+			pressed = false
+			dragging = false
+			moving_map = false

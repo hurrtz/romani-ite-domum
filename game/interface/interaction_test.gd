@@ -91,7 +91,10 @@ func run() -> void:
 	await press(KEY_ESCAPE)
 	await press(KEY_T)
 	assert(game.traffic)
+	await press(KEY_F10)
+	assert(game.hidden_ui)
 	await press(KEY_L)
+	assert(not game.hidden_ui and game.modal == "ledger")
 	var tick: int = game.sim.s.tick
 	await hit_command("buy/log")
 	assert(game.sim.s.shells == 4)

@@ -5,6 +5,7 @@
 - The toolbar controls planning, clearance and traffic. Click a carrier to see pickup, cargo and destination. Follow keeps that resident in view until cancelled by camera movement or a change of tool. Inspect a building to see supplies, shortages and progress. Priority and pause are per site. Dismantling a building requires confirmation.
 - The top bar reports island totals. The ledger also shows Hall stock, cumulative output, recent inventory, imports and the next ship. The minimap moves the camera.
 - Pause the simulation during full-page dialogs. Ordinary inspections and placement leave the clock alone. Keep 1×, 2× and 4× plus an explicit pause. A paused player can still plan.
+- F10 hides the interface. Escape restores it. Opening a tool or dialog by shortcut also brings the controls back.
 - Offer mouse, keyboard and Mac trackpad entry points. Keep the controls guide in the game and the launch instructions in the repository.
 
 **Decision · 2026-12-16.** Use a compact teal and brass interface with readable type and illustrated resources. Keep feedback near the world cursor and reserve large dialogs for deliberate review.
