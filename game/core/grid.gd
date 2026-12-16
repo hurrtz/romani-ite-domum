@@ -91,7 +91,7 @@ static func coast(land: Dictionary, cell: int) -> bool:
 
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
 	var parent := {start: -1}
@@ -109,6 +109,9 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}) -> Arr
 			return result
 		for step in STEPS:
 			var n: int = here + step
+			# Every building entrance opens onto a road, including those beside the Hall.
+			if freight and (here == start or here == HOME) and (n == end or n == HOME):
+				continue
 			if not parent.has(n) and (n == end or walkable.has(n) or goals.has(n)):
 				parent[n] = here
 				queue.append(n)

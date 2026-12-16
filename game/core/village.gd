@@ -92,7 +92,7 @@ func notify(message: String) -> void:
 func route(start_cell: int, end_cell: int) -> Array:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		paths[key] = G.path(start_cell, end_cell, linked)
+		paths[key] = G.path(start_cell, end_cell, linked, {}, true)
 	return paths[key]
 
 func spur(cell: int) -> Array:
