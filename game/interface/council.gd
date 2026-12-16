@@ -36,14 +36,15 @@ func garrison_panel() -> void:
 			continue
 		var g: Dictionary = assigned[i]
 		var rank := Watch.rank(g)
-		var traveling: bool = not g.path.is_empty()
+		var deployed: bool = game.sim.s.mission.get("stage","packing")!="packing" and g.id in sim.s.mission.get("crew",[])
+		var traveling: bool = not g.path.is_empty() or deployed
 		Pen.person(self,g.get("origin",sim.s.culture),Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()],0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
 		write(Watch.full_name(sim.s,g),left+60,row.position.y+23,16,IVORY,heavy)
 		var biography := "%d wins  ·  %d drills" % [g.wins,g.trained]
 		if g.get("origin",sim.s.culture) != sim.s.culture:
 			biography = Atlas.NAMES[g.origin+Atlas.CULTURE]+"  ·  "+biography
 		write(biography,left+60,row.position.y+41,13,FAINT)
-		write("On the road" if traveling else Watch.RANKS[rank],left+292,row.position.y+31,15,MINT if traveling else GOLD,heavy)
+		write(("On mission" if deployed else "On the road") if traveling else Watch.RANKS[rank],left+292,row.position.y+31,15,MINT if traveling else GOLD,heavy)
 		write("Rank %d   ·   %d XP" % [rank+1,g.xp],left+414,row.position.y+23,14,IVORY)
 		progress_bar(Rect2(left+414,row.position.y+31,104,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
 	if cap <= 4:

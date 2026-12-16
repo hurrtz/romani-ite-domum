@@ -27,38 +27,68 @@ static func collect(on, objects: Array) -> void:
 			var here := Guard.roster(s,cell)
 			if s.mission.get("post")==cell and s.mission.stage!="packing":
 				here = here.filter(func(g): return g.id not in s.mission.crew)
-			objects.append([p.y+17,"watch",p,b,here])
+			objects.append([p.y+(130 if on.focus==cell else 17),"watch",p,b,here])
 
-static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false) -> void:
+static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0) -> void:
 	var moving := not v.is_zero_approx()
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
 	var id := Guard.identity(on.model.s,g)
 	var frame := int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
-	var side := (1 if v.x<0 else 0) + (2 if v.y<0 else 0)
+	var side := (1 if v.x<0 or left else 0) + (2 if v.y<0 else 0)
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p)
+	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
 	var rank := Guard.rank(g)
 	for i in rank:
-		var bead := p+Vector2(3*i+1-1.5*rank,-40)
+		var bead := p+Vector2(3*i+1-1.5*rank,-40*size)
 		on.draw_rect(Rect2(bead.round(),Vector2(2,3)),Color("6c351d"))
 		on.draw_rect(Rect2(bead.round(),Vector2(1,2)),Color("fff0a0"))
+
+# Upper sentries stand on the wall platforms. Keep a space at the gate
+# for arriving guards and show all seven at a full citadel.
+const POSTS := {
+	"post":[Vector2(-13,19),Vector2(9,19)],
+	"fort":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-11),Vector2(23,-11)],
+	"citadel":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-24),Vector2(23,-24),Vector2(-38,14),Vector2(38,14),Vector2(0,-42)]
+}
 
 static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	if guards.is_empty():
 		Pen.icon(on,"shield",p+Vector2(0,-46),18)
 		return
 	var f := int(on.elapsed*7)%8
-	Pen.mover(on,Pen.FLAGS,on.model.s.culture,f,p+Vector2(28,13),1.22)
-	var n := mini(guards.size(),3)
-	var training: bool = b.train and b.stock.get("coin",0) > 0
-	for i in n:
-		var pos := p+Vector2(-7+(i-(n-1)*0.5)*16,22-absf(i-(n-1)*0.5)*5)
-		var a: float = fmod(on.elapsed*0.9+i,TAU)
-		if training and sin(a) < 0:
-			pos += Vector2(cos(a)*6,2)
-			soldier(on,pos,guards[i],Vector2.RIGHT)
+	var small: bool = b.kind=="post"
+	var cell: int = guards.front().station
+	var mast := p+(Vector2(25,11) if small else Vector2(53,6))
+	if not small and on.model.s.roads.has(cell+1):
+		mast = p+Vector2(-67,5)
+	Pen.mover(on,Pen.FLAGS,on.model.s.culture,f,mast,1.08)
+	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
+	if teaching:
+		var pupil := Guard.pupil(on.model.s,cell)
+		if not pupil.is_empty():
+			guards.erase(pupil)
+			guards.push_front(pupil)
 		else:
-			soldier(on,pos,guards[i],Vector2.ZERO,training)
+			teaching = false
+	var slots: Array = POSTS[b.kind]
+	for i in range(guards.size()-1,-1,-1):
+		var pos: Vector2 = p+slots[i]
+		var studying := teaching and i==0
+		var clock: float = b.drill*1.7 if studying else on.elapsed*.47+i*.7
+		var patrol := studying or (i>=4 and i<6)
+		var walk := Vector2.ZERO
+		if patrol and absf(sin(clock)) < .86:
+			walk = Vector2.RIGHT if cos(clock)>0 else Vector2.LEFT
+		if patrol:
+			pos += Vector2(6.5,2.5*signf(p.x-pos.x))*clampf(sin(clock),-.86,.86)
+		soldier(on,pos,guards[i],walk,studying,walk==Vector2.ZERO and pos.x>p.x,.81 if i in [2,3,6] else 1.0)
+		if i in [2,3,6]:
+			# Capstone under each raised guard.
+			var dir := signf(p.x-pos.x)
+			var a := pos+Vector2(-7,1-dir*3)
+			var z := pos+Vector2(7,1+dir*3)
+			on.draw_line(a,z,Color("48303c"),4)
+			on.draw_line(a-Vector2.DOWN,z-Vector2.DOWN,Color("f6ddaf"),2)
 	var capacity: int = Book.GARRISONS[b.kind].capacity
 	for i in capacity:
 		var point := p+Vector2((i-(capacity-1)*0.5)*5,29)

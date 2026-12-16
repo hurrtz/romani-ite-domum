@@ -1,0 +1,68 @@
+extends "../tests/play_scene.gd"
+
+const Watch = preload("watch.gd")
+const Party = preload("../core/expedition.gd")
+const Atlas = preload("../core/landmarks.gd")
+
+func run() -> void:
+	start()
+	var sim = game.sim
+	for culture in 4:
+		sim.begin(144,"village",culture)
+		var target: int = sim.s.landmarks.keys()[1]
+		var site: int = Atlas.suggest(sim,target).cell
+		# Isolate the parade from recruitment timing. Include one of each
+		# neighbour's volunteers and one decorated local at the gate.
+		assert(sim.build(site,"citadel")=="")
+		var b: Dictionary = sim.s.sites[site]
+		b.ready = true
+		for i in 3:
+			Watch.Guard.recruit(sim.s,site,[],(culture+i+1)%4)
+		sim.s.guards[0].wins = 3
+		sim.s.guards[0].xp = 12
+		for i in 220:
+			sim.advance()
+		assert(Watch.Guard.valid(sim.s))
+		game.act("inspect/"+str(site))
+		game.act("watch")
+		game.center = G.pos(site)+Vector2(12,-36)
+		await frame("citadel%d"%culture)
+		assert(onsite() == 7)
+		hit("garrison")
+		await frame("muster%d"%culture)
+		hit("train")
+		hit("close")
+		b.stock.coin = 1
+		for i in 35:
+			sim.advance()
+		assert(b.drill>0)
+		await frame("exercise%d"%culture)
+		b.stock.ration = 6
+		assert(Party.begin(sim,target,site,"battle",6)=="")
+		sim.advance()
+		assert(sim.s.mission.stage == "out" and onsite()==1)
+		for i in 31:
+			sim.advance()
+		await frame("sentry%d"%culture)
+		hit("garrison")
+		await frame("away%d"%culture)
+		hit("close")
+		for i in 910:
+			sim.advance()
+			if sim.s.mission.is_empty():
+				break
+		assert(onsite()==7 and sim.s.guards[0].xp==16)
+		await frame("returned%d"%culture)
+		game.reset_tools()
+	print("PASS seven visible posts, one sentry, homecoming and captain across all four communities")
+	await finish()
+
+func onsite() -> int:
+	var items := []
+	Watch.collect(game.world.life,items)
+	for item in items:
+		if item[1]=="watch":
+			var count: int = item[4].size()
+			assert(count <= Watch.POSTS[item[3].kind].size())
+			return count
+	return 0

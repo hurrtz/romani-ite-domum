@@ -32,7 +32,7 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 ## The watch
 
-Select a completed watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
+Select a completed watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
 
 ## Council
 

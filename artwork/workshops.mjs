@@ -305,13 +305,44 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       if(j%2===0){s.rect(u,v-h-5,6,7,ink);s.rect(u+1,v-h-4,4,5,stone[4]);s.line(u+1,v-h-4,u+4,v-h-4,light)}
     }
   }
+  function gallery(x,y,dir,arch=false) {
+    // A projecting gallery at the sentry's foot level. Braces and a
+    // recessed doorway join it to the keep even while the post is empty.
+    if(arch){
+      s.rect(x-11,y-20,23,20,stone[1])
+      s.ellipse(x,y-20,11,8,stone[1])
+      s.rect(x-9,y-20,19,19,stone[4])
+      s.ellipse(x,y-20,9,7,stone[4])
+      s.rect(x-6,y-19,13,19,ink)
+      s.ellipse(x,y-19,6,6,ink)
+      for(const side of [-1,1]) {
+        support(x+side*9,y,23,4,stone)
+        s.line(x+side*8,y-22,x,y-27,stone[6])
+      }
+      s.line(x-2,y-27,x+2,y-27,light)
+    }
+    for(const z of [-6,6]){
+      const v=y+Math.round(dir*z*.4)
+      s.rect(x+z-2,v,5,11,stone[0])
+      s.rect(x+z-1,v+2,3,7,stone[2])
+      s.line(x+z-1,v+5,x+z-1,v+8,stone[4])
+      s.rect(x+z-2,v+6,5,2,stone[2])
+    }
+    for(let i=-10;i<=10;i++) {
+      const row=y+Math.round(dir*i*.4)
+      s.line(x+i,row-2,x+i,row+5,ink)
+      s.line(x+i,row-1,x+i,row+4,stone[i<0?4:2])
+      s.dot(x+i,row-1,stone[6]);s.dot(x+i,row+1,stone[5])
+      if(i%5===0)s.dot(x+i,row+3,stone[1])
+    }
+  }
   for(const grand of [false,true]){
     start(grand?37:36,55)
     const h=grand?38:25
     wall(-48,0,-1,8,h-8);wall(0,-24,1,8,h-8)
     if(grand){
       tower(-17,-8,15,63,banner)
-      tower(14,-9,16,70,banner);flag(14,-105,banner)
+      tower(14,-9,16,70,banner);s.rect(14,-105,2,9,ink);s.line(14,-104,14,-97,sun);flag(14,-105,banner)
       house({x:0,y:0,a:19,b:18,h:46,pitch:23,loft:true,stone:true,roof:slate})
     }else{
       house({x:0,y:-4,a:22,b:23,h:36,pitch:19,stone:true,roof:slate})
@@ -323,7 +354,11 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       cylinder(x,5,14,h+17,stone,heritage===1?5:2)
       cylinder(x,5-h-16,15,8,stone,0)
       canopy(x,-h-21,18,grand?23:15,banner)
-      if(grand)flag(x,-h-42,banner)
+      if(grand){
+        const base=heritage===1?-h-33:-h-42
+        s.rect(x,base,2,heritage===1?4:6,ink);s.line(x,base,x,base+3,sun)
+        flag(x,base,banner)
+      }
       for(let j=-1;j<2;j++){
         s.rect(x+j*7-1,-h-14,3,6,ink);s.rect(x+j*7,-h-13,1,4,light)
       }
@@ -356,6 +391,8 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     s.line(-7,2,0,-3,sun);s.line(0,-3,7,2,sun)
     canopy(0,15-h,17,15,banner,true)
     if(grand){s.ellipse(0,9-h,4,4,brass[2]);s.ellipse(0,9-h,3,3,brass[5]);s.dot(0,9-h,light)}
+    if(grand)gallery(0,-42,0,true)
+    for(const d of [-1,1])gallery(d*23,14-h,-d)
     bush(-44,11,6);bush(42,9,8)
   }
   // An old cache and a small meeting hall on the far shore.
