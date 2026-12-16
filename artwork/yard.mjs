@@ -45,7 +45,7 @@ export function actor(s,nation,role,frame,xy,joints,held=null){
     s.line(u-1,v-1,u+1,v-1,skin[4]);s.dot(u+1,v+1,skin[1])
   }
   s.ellipse(x,y,9,2,0x291e34,115)
-  at(s,x,y,()=>citizen(s,nation,role,left?1:0,step?poses.walk:poses.stir,frame%8,false,{
+  at(s,x,y,()=>citizen(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
     lean:round(lean),dip:round(dip),nod:round(nod),near:local(near),far:local(far),raised:true
   }))
   if(held){

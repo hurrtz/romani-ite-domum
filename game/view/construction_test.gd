@@ -10,11 +10,11 @@ func run() -> void:
 			assert(Staging.sign_for(kind) in Staging.Pen.ITEMS)
 			for culture in 4:
 				assert(Staging.Sockets.HEIGHTS[culture][Staging.Pen.TYPES.find(kind)] > 33)
-	for i in 4:
+	for i in 6:
 		var sim = game.sim
-		sim.begin(144,"village",i)
+		sim.begin(144,"village",i%4)
 		var cell := G.at(-3,2)
-		var kind: String = ["brew","lodge","post","house"][i]
+		var kind: String = ["brew","lodge","post","house","well","citadel"][i]
 		if kind=="lodge":
 			for candidate in sim.open_land:
 				if sim.can_build(candidate,kind) == "" and G.offset(candidate).length() < 4.5:
@@ -24,13 +24,23 @@ func run() -> void:
 		game.act("inspect/"+str(cell))
 		game.act("watch")
 		var b: Dictionary = sim.s.sites[cell]
+		if kind=="citadel":
+			# Isolate the longest crew near home without waiting for the
+			# metal chain or assigning guards to the completed stronghold.
+			b.stock = Book.COST.citadel.duplicate()
 		var step := 0
+		var level := 0
 		await frame(kind+"0")
-		for tick in 610:
+		for tick in 610+sim.Blueprint.seconds(kind)*sim.HZ:
 			sim.advance()
 			if b.ready:
 				break
 			var data := Staging.plan(sim,cell,.5)
+			assert(data.workers==sim.Blueprint.crew(kind))
+			if data.grading and data.graded>.12+level*.38 and level<3:
+				assert(data.progress==0 and data.overall>0)
+				level += 1
+				await frame(kind+"-grade"+str(level))
 			if data.progress <= 0.0:
 				continue
 			assert(data.supplied == 1.0 and data.goods.size() == Book.COST[kind].size())
@@ -44,8 +54,8 @@ func run() -> void:
 						sim.advance()
 					assert(frozen == Staging.plan(sim,cell,.8))
 					game.act("hold")
-		assert(b.ready and step==4,kind)
+		assert(b.ready and step==4 and level==3,kind)
 		await frame(kind+"5")
 		game.reset_tools()
-	print("PASS building signs, measured rooflines, real deliveries, four jobs and frozen hoists")
+	print("PASS building signs, measured rooflines, real deliveries, six jobs, levelling and frozen hoists")
 	await finish()

@@ -9,7 +9,7 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 - [ ] Add architectural depth and working details across the elevations, with consistent doors, roof thickness, windows, weathering, light and scale. Include the new buildings.
 - [ ] Give staffed workshops real crew requirements and visible supporting jobs. Verify connected, paused and understaffed operation.
 - [ ] Lift planks with two workers, raw timber with three, and other heavy consignments with a team. Suit the load to the animal on mule sections. Verify turns, handovers, split and merge, and a clear street at ordinary zoom.
-- [ ] Level new plots with a shovel before raising the frame. Allocate work by building volume and complexity. Show several builders sharing the work and give the player an accurate phase, timing and material count.
+- [x] Level new plots with a shovel before raising the frame. Allocate work by building volume and complexity. Show several builders sharing the work and give the player an accurate phase, timing and material count.
 
 ## Land, wildlife and trade
 

@@ -5,6 +5,7 @@ const Sockets = preload("../art/sockets.gd")
 const Book = preload("../core/catalog.gd")
 const Craft = preload("workshop.gd")
 const KIT = preload("../art/scaffold.png")
+const WORKERS = preload("../art/raising.png")
 const WIDTHS := [36,44,48]
 const LEVELS := [32,46,68]
 const SIGNS := {
@@ -33,7 +34,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 			goods.append(good)
 	var ordered := float(present)/maxi(1,total) if total else 1.0
 	return {"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
-		"grading":grading,"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
+		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 
 static func layer(on: Node2D, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
@@ -61,10 +62,12 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 	var row: int = data.row
 	var ratio: float = data.progress
 	var w: int = WIDTHS[row]
-	if ratio < .34:
-		layer(on,row,0,p,Color(1,1,1,1.0-smoothstep(.04,.34,ratio)))
+	if ratio < .49:
+		layer(on,row,0,p,Color(1,1,1,1.0-smoothstep(.22,.49,ratio)))
 		if ratio < .04:
 			Pen.icon(on,sign_for(data.kind),p+Vector2(-12,-w*.5-19),16)
+	if ratio==0:
+		earth(on,p,data)
 	if ratio >= .04:
 		if ratio < .78:
 			layer(on,row,1,p)
@@ -79,9 +82,11 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 		for i in data.goods.size():
 			var x: float = 16.0*(i-(data.goods.size()-1)*.5)
 			var pos := p+Vector2(x,w*.47+4-absf(x)*.24)
+			if ratio>.04:
+				pos = p+Vector2(w+14-(i%2)*14,15+floorf(i*.5)*10)
 			on.draw_line(pos-Vector2(7,0),pos+Vector2(8,0),Color("3526329c"),4)
 			Pen.icon(on,data.goods[i],pos-Vector2(0,5),16)
-	if ratio > .1 and ratio < .9:
+	if data.workers >= 4 and ratio > .1 and ratio < .9:
 		hoist(on,p,data)
 	var bar := p+Vector2(-22,30)
 	on.draw_rect(Rect2(bar,Vector2(44,6)),Craft.INK)
@@ -93,7 +98,8 @@ static func hoist(on, p: Vector2, data: Dictionary) -> void:
 	var row: int = data.row
 	layer(on,row,3,p)
 	var hook := p+Vector2(WIDTHS[row]-23,-LEVELS[row]-27)
-	var cycle := fmod((data.progress-.10)*2.5,1.0)
+	var rounds := maxf(2,roundf(data.duration*.8/4.0))
+	var cycle := fmod((data.progress-.10)*rounds/.8,1.0)
 	var raised := smoothstep(.02,.47,cycle) - smoothstep(.61,.96,cycle)
 	var tray := Vector2(hook.x-3,p.y+6).lerp(hook+Vector2(-3,27),raised)
 	on.draw_line(hook+Vector2(-4,0),tray-Vector2(1,17),Craft.INK,2)
@@ -104,14 +110,19 @@ static func hoist(on, p: Vector2, data: Dictionary) -> void:
 	layer(on,row,4,tray)
 
 static func crew(on, p: Vector2, data: Dictionary) -> void:
-	if data.progress <= 0.0 or data.closing:
+	if data.closing or data.time<=0:
 		return
-	var t: float = data.time
+	if data.grading:
+		shoveller(on,p,data)
+		return
+	if data.progress<=0.0:
+		return
+	var t: float = data.time-data.grade
 	var ratio: float = data.progress
 	var row: int = data.row
 	var lift := smoothstep(.13,.41,ratio)-smoothstep(.76,.94,ratio)
-	var ground := p+Vector2(-WIDTHS[row]+13,18)
-	var pos := ground+Vector2(-4,-LEVELS[row]-9)*lift
+	var ground := p+Vector2(-WIDTHS[row]-2,10)
+	var pos := ground+Vector2(9,-LEVELS[row]+1)*lift
 	var climbing := lift>.02 and lift<.98
 	var frame := int(t*8)%8
 	if climbing:
@@ -121,8 +132,79 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		Craft.mallet(on,pos,t,1)
 		if frame>=4:
 			Craft.cloud(on,pos+Vector2(13,-6),t,Craft.SUN,true)
-	if ratio > .06 and ratio < .96:
-		var crank := p+Vector2(WIDTHS[row]+15,7)
-		Craft.hand(on,13,crank,Pen.Pose.STIR,t,true)
-		var joint := crank-Vector2(10,14)
-		on.draw_line(joint,joint+Vector2.from_angle(t*TAU)*4,Craft.LIGHT,1.5)
+	if data.workers>=4:
+		var crank := p+Vector2(WIDTHS[row]+15,5)
+		if ratio>.1 and ratio<.9:
+			worker(on,crank,data.culture,80+int(t*12)%16)
+		else:
+			Craft.hand(on,13,crank,Pen.Pose.WALK,t,true)
+	if data.workers>=5:
+		var tread := sin(t*2.7)*3
+		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
+	if data.workers>=6:
+		var height := smoothstep(.075,.31,ratio)-smoothstep(.76,.92,ratio)
+		var right := p+Vector2(WIDTHS[row]-9,6-(LEVELS[row]-4)*height)
+		if height>.01 and height<.99:
+			Pen.person(on,data.culture,4,2,Pen.Pose.WALK,frame,right)
+		else:
+			Craft.hand(on,4,right,Pen.Pose.STRIKE,t+.37,true)
+			Craft.mallet(on,right,t+.37,-1)
+	# The pair build one wall at a time around the sill. Once it is
+	# upright, they step away and work at the two front corners.
+	var walls := clampi(roundi(data.duration*.55/4),1,6)
+	var turn := clampf((ratio-.08)/.6,0.0,1.0)*walls
+	var part := mini(walls-1,floori(turn))
+	var start := p+Vector2(0,12+row*2)
+	if ratio>.08 and ratio<.68:
+		var offset := 0 if walls==1 else (-5 if part%2==0 else 5)
+		worker(on,start+Vector2(offset,0),data.culture,32+roundi((turn-part)*47))
+	else:
+		var position := smoothstep(.90,1.0,ratio)
+		for sign in [-1,1]:
+			var foot := start+Vector2(sign*(23.0+position*10.0),5+position*4)
+			var clock := t+(.54 if sign>0 else .03)
+			Craft.hand(on,8 if sign<0 else 1,foot,Pen.Pose.STRIKE,clock,sign>0)
+			Craft.mallet(on,foot,clock,-sign)
+
+static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
+	var size := Vector2(128,72)
+	var index := nation*112+frame
+	var source := Rect2(Vector2(index%16,floori(index/16.0))*size,size)
+	on.draw_texture_rect_region(WORKERS,Rect2(p.round()-Vector2(64,53),size),source)
+
+static func pile(row: int, index: int, count: int) -> Vector2:
+	# Two traverses along the grain of the earth, from rear to front.
+	var lanes := 1 if count<=4 else 2
+	var plates := ceili(count/float(lanes))
+	var back := index<plates
+	var span := plates if back else count-plates
+	var k := index if back else index-plates
+	var ratio := float(k)/maxi(1,span-1)
+	var half: float = WIDTHS[row]*(.57 if lanes==1 else .49)
+	var shift := -6 if back and lanes>1 else (6 if lanes>1 else 0)
+	return Vector2((ratio*2-1)*half*(1 if back else -1),shift+3).round()
+
+static func earth(on, p: Vector2, data: Dictionary) -> void:
+	for i in data.grade:
+		var point := p+pile(data.row,i,data.grade)
+		var leveled := smoothstep(i+.31,i+.59,data.time)
+		var height := 1+roundi((5+((i*7+data.row)%5))*(1.0-leveled))
+		for y in range(height):
+			var w := roundi((10.0-y*.5)*(1.0-y/float(height)*.64))
+			point.x += (i%3-1)*.25
+			on.draw_line(point+Vector2(-w,-y),point+Vector2(w,-y),Color("693332") if y else Color("c18847"),1.2)
+			on.draw_line(point+Vector2(-w,-y),point+Vector2(2,-y),Color("bc6437") if y else Color("edb462"),1.2)
+			if y%2==1:
+				on.draw_line(point+Vector2(-w,-y),point+Vector2(-w+3,-y),Color("ffbf64"),1.2)
+
+static func shoveller(on, p: Vector2, data: Dictionary) -> void:
+	var i := mini(data.grade-1,floori(data.time))
+	var next := mini(data.grade-1,i+1)
+	var phase: float = data.time-i
+	var flip: bool = i>=ceili(data.grade*.5) and data.grade>4
+	var target := pile(data.row,i,data.grade).lerp(pile(data.row,next,data.grade),smoothstep(.72,1.0,phase))
+	var change: bool = next>=ceili(data.grade*.5) and data.grade>4 and not flip
+	var offset := 14.0 if flip else -14.0
+	if change:
+		offset = lerpf(-14,14,smoothstep(.72,1,phase))
+	worker(on,p+target+Vector2(offset,0),data.culture,mini(15,floori(phase*16))+(16 if flip else 0))

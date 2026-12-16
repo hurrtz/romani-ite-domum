@@ -46,7 +46,11 @@ static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	on.draw_line(grip,point,WOOD,3)
 	on.draw_line(grip,point,SUN,1)
 	on.draw_rect(Rect2(point-Vector2(4,3),Vector2(8,6)),INK)
-	on.draw_rect(Rect2(point-Vector2(3,2),Vector2(6,4)),METAL)
+	on.draw_rect(Rect2(point-Vector2(3,2),Vector2(6,4)),Color("625869"))
+	on.draw_line(point+Vector2(-3,-2),point+Vector2(2,-2),METAL,1.0)
+	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,4)),Color("97909b"))
+	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,1)),Color("ffe8a6"))
+	on.draw_rect(Rect2(point-Vector2.ONE,Vector2(1,2)),WOOD)
 
 static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String) -> void:
 	var bench := p+Vector2(9,19)
