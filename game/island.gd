@@ -26,6 +26,7 @@ var capture := ""
 var isolated := false
 var disk := Saves.new()
 var slot_info := {}
+var shelf := "Village"
 var commodity := ""
 var allocation := {}
 var demand_page := 0
@@ -413,8 +414,14 @@ func act(command: String) -> void:
 			else:
 				tell(reason)
 		"menu","ledger","charter","help": modal = command
+		"shelf":
+			if Book.SHELVES.has(arg):
+				shelf = arg
 		"stock":
 			if Book.GOODS.has(arg):
+				for group_name in Book.SHELVES:
+					if arg in Book.SHELVES[group_name]:
+						shelf = group_name
 				commodity = arg
 				allocation = shown().stock_report(commodity)
 				demand_page = 0

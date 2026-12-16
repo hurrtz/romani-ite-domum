@@ -52,11 +52,18 @@ func total_stock() -> Dictionary:
 func order() -> Dictionary:
 	return Book.ORDERS[s.orders % Book.ORDERS.size()]
 
+func contract() -> Dictionary:
+	return Book.CONTRACTS[s.contracts % Book.CONTRACTS.size()]
+
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
 	if b.kind == "wharf":
 		return order().cargo
+	if b.kind == "market":
+		return contract().cargo
+	if b.kind == "inn":
+		return Book.FEAST if s.feast_until - s.tick < 10 * HZ else {}
 	if b.kind == "yard":
 		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
 	if Book.RECIPES.has(b.kind):
@@ -202,6 +209,10 @@ func work_seconds(site: Dictionary) -> float:
 		return 18.0 if site.kind == "light" else 4.0
 	if site.has("harvest"):
 		return Woodland.times(site.harvest).back()
+	if site.kind == "market":
+		return 8.0
+	if site.kind == "inn":
+		return 6.0
 	if site.kind == "wharf":
 		return 10.0
 	if site.kind == "yard" and site.stage < Book.STAGES.size():
@@ -218,6 +229,9 @@ func producing(cell: int) -> bool:
 	if not b.ready or b.paused or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
 	return amount(cell, Book.RECIPES[b.kind].out) < LOCAL_LIMIT and missing(cell).is_empty()
+
+func rate(_kind: String) -> float:
+	return 1.2 if s.feast_until > s.tick else 1.0
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
@@ -261,6 +275,30 @@ func work(cell: int) -> void:
 			else:
 				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
 		return
+	if b.kind == "inn":
+		if s.feast_until > s.tick or not missing(cell).is_empty():
+			return
+		b.progress += STEP
+		if b.progress + 0.0001 >= work_seconds(b):
+			consume(b,Book.FEAST)
+			b.progress = 0.0
+			s.feast_until = s.tick + 45*HZ
+			b.output += 1
+			if b.output == 1:
+				notify("Feast at the inn  ·  Workshops run 20% faster")
+		return
+	if b.kind == "market":
+		if missing(cell).is_empty():
+			b.progress += STEP
+			if b.progress + 0.0001 >= work_seconds(b):
+				var paid := contract()
+				consume(b,paid.cargo)
+				b.progress = 0.0
+				b.output += 1
+				s.shells += paid.pay
+				s.contracts += 1
+				notify("%s  ·  +%d shells" % [paid.name, paid.pay])
+		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
 			b.progress += STEP
@@ -281,7 +319,7 @@ func work(cell: int) -> void:
 	if b.kind == "lodge" and not b.has("harvest"):
 		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
 			return
-	b.progress += STEP
+	b.progress += STEP * rate(b.kind)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
 		b.stock[recipe.out] = amount(cell, recipe.out) + recipe.units

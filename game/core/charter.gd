@@ -69,6 +69,8 @@ func status(cell: int) -> String:
 		return "Paused"
 	if not connected(cell):
 		return "Needs a road to the hall"
+	if b.ready and b.kind == "inn" and s.tick < s.feast_until:
+		return "Feast  ·  %d s remaining" % ceili((s.feast_until-s.tick)*STEP)
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -81,6 +83,8 @@ func status(cell: int) -> String:
 		"house": return "Supper served" if b.served > s.tick else "Waiting for fish or bread"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
+		"market": return "Packing the order"
+		"inn": return "Preparing the feast"
 		"post": return "Wayhouse staffed"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name

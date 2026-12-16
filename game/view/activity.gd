@@ -57,7 +57,7 @@ static func tour(town, cell: int) -> PackedVector2Array:
 
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:
 	var site: Dictionary = town.s.sites[cell]
-	var phase: float = (site.progress + town.STEP * alpha) / town.work_seconds(site)
+	var phase: float = (site.progress + town.STEP * town.rate(site.kind) * alpha) / town.work_seconds(site)
 	var amount := clampf(minf(phase, 1.0-phase)*3.2,0.0,1.0)
 	var pos := amount * (path.size()-1)
 	var j := mini(floori(pos),path.size()-2)

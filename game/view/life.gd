@@ -142,7 +142,8 @@ func _draw() -> void:
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
-		if person.mule:
+		var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
+		if person.mule or leading:
 			var mule := p + Vector2(-19,4)
 			objects.append([mule.y,"mule",mule,person,v])
 		objects.append([p.y + 2.0, "person", p, person, v])
@@ -190,8 +191,9 @@ func find_person(at: Vector2) -> int:
 func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
 	var frame := int(elapsed*10 + person.badge)%8 if person.velocity else 0
-	Pen.mover(self,Pen.MULES,angle,frame,point,0.84)
-	if person.loaded:
+	var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
+	Pen.mover(self,Pen.MULES,angle,frame,point,0.68 if leading else 0.84)
+	if person.loaded and not leading:
 		var pair: bool = person.extra >= 0
 		Pen.icon(self,model.s.freight[person.job].good,point + Vector2(-5 if pair else 0,-20),14)
 		if pair:
@@ -201,7 +203,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
 	var walking: bool = person.velocity != 0
 	var frame := int(elapsed * (15.0 if walking else 3.2) + person.badge) % 8
-	var carrying: bool = person.loaded and not person.mule
+	var carrying: bool = person.loaded and not person.mule and model.s.freight[person.job].good!="mule"
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	Pen.person(self,model.s.get("culture",0),person.badge%6,angle,pose,frame,p)
@@ -215,7 +217,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	Pen.house(self, kind, p, 1.0, Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
 		var hub := p + Vector2(-6, -55)
-		var progress: float = site.progress + (fraction*model.STEP if model.producing(cell) else 0.0)
+		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO)
 		draw_set_transform(Vector2.ZERO)

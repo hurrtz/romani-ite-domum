@@ -69,6 +69,8 @@ static func assign(s: Dictionary, graph: RefCounted) -> void:
 			p.forward = forward(q,p.line)
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
+			if first.good == "mule" or q.good == "mule":
+				continue
 			if first.path[first.cursor] != q.path[q.cursor] or p.forward != forward(q,p.line):
 				continue
 			p.extra = key

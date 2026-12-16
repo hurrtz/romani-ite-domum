@@ -62,10 +62,13 @@ func top() -> void:
 		town_size -= 1
 	write(sim.town_name(), 94, 48, town_size, IVORY, display)
 	write("Day %d  ·  %s" % [sim.day(), SEASONS[sim.season()]], 94, 70, 15, GOLD, heavy)
-	var items := ["person","log","board","stone","grain","flour","bread","fish","wool","cloth","shell"]
+	var items: Array = ["person"] + Book.SHELVES[game.shelf] + ["shell"]
 	var mid := Rect2(252, 16, size.x-252-274, 59)
 	border(mid)
-	var bw := (mid.size.x-20) / items.size()
+	var bw := (mid.size.x-58) / items.size()
+	var groups := Book.SHELVES.keys()
+	var next: String = groups[(groups.find(game.shelf)+1)%groups.size()]
+	button(Rect2(mid.end.x-45,26,34,37),"›","shelf/"+next,false,"Show "+next.to_lower()+" stock","",24)
 	for i in items.size():
 		var icon: String = items[i]
 		var x := mid.position.x+10+bw*i
@@ -82,10 +85,10 @@ func top() -> void:
 		var slot := Rect2(x, 23, bw, 45)
 		if register(slot, "stock/"+icon if Book.GOODS.has(icon) else "ledger", title):
 			plate(slot, OCEAN)
-		if i == 1 or i == 10:
+		if i == 1 or i == items.size()-1:
 			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)
 		Pen.icon(self, icon, Vector2(x + bw * 0.29, 45), 31)
-		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,10] else IVORY, heavy)
+		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,items.size()-1] else IVORY, heavy)
 	var time := Rect2(size.x-262, 16, 244, 59)
 	border(time)
 	for i in 4:
@@ -211,6 +214,8 @@ func world_tip() -> void:
 	if game.tool == "build":
 		var reason: String = sim.can_build(cell, game.kind, game.auto_road)
 		var valid := reason.is_empty()
+		if reason == "No clear road to the village":
+			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
 		if valid:
 			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
 		tooltip(reason, pointer, MINT if valid else ORANGE)
@@ -229,7 +234,7 @@ func world_tip() -> void:
 			feature = "New growth  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)
 func build_panel() -> void:
-	var box := Rect2(size.x/2 - 382, size.y-369, 764, 268)
+	var box := Rect2(size.x/2 - 488, size.y-369, 976, 268)
 	var x := box.position.x
 	var y := box.position.y
 	register(box, "block")
@@ -237,10 +242,10 @@ func build_panel() -> void:
 	var tabs := Book.GROUPS.keys()
 	for i in tabs.size():
 		button(Rect2(x+20+i*117, y+18, 110,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
-	button(Rect2(x+511,y+18,175,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
-	button(Rect2(x+704,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
+	button(Rect2(x+726,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
+	button(Rect2(x+916,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
-	var w := 729.0 / selection.size()
+	var w := 940.0 / selection.size()
 	var description := "Choose a building, then click a meadow. Sites can wait for supplies."
 	for i in selection.size():
 		var kind: String = selection[i]
@@ -249,7 +254,7 @@ func build_panel() -> void:
 		plate(card, GOLD if focused else LINE)
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
-		var art_scale := 0.62 if kind in ["light", "post"] else 0.76
+		var art_scale := 0.62 if kind in ["light", "post","fort","citadel"] else 0.76
 		Pen.house(self, kind, Vector2(mid, y+145), art_scale)
 		if kind == "mill":
 			Pen.house(self, "sails", Vector2(mid-5,y+104), 0.57)
@@ -258,18 +263,19 @@ func build_panel() -> void:
 		if cost.is_empty():
 			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)
 		else:
-			var start := mid - cost.size()*21.0
+			var slot := minf(42.0,(w-5)/cost.size())
+			var start := mid - cost.size()*slot/2
 			for good in cost:
 				Pen.icon(self, good, Vector2(start+10,y+198),22)
 				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
-				start += 42
+				start += slot
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:
 				description = "Complete the charter to unlock the shipyard."
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
-	centered(description,Rect2(x+15,y+225,734,28),15,FAINT,normal)
+	centered(description,Rect2(x+15,y+225,946,28),15,FAINT,normal)
 
 func inspector(cell: int) -> void:
 	var b: Dictionary = sim.s.sites[cell]
@@ -283,15 +289,21 @@ func inspector(cell: int) -> void:
 	var active: bool = b.ready and not b.paused and sim.connected(cell)
 	lines(sim.status(cell),x+23,y+201,293,16,MINT if active else GOLD)
 	var filled: float = b.progress / sim.work_seconds(b)
+	if b.ready and b.kind == "inn" and sim.s.feast_until > sim.s.tick:
+		filled = (sim.s.feast_until-sim.s.tick) / (45.0*sim.HZ)
 	if b.ready and b.kind == "house":
 		filled = float(b.served - sim.s.tick) / sim.SUPPER
 	if b.ready and b.kind == "yard" and sim.s.has("launch_tick"):
 		filled = 1.0
-	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","yard"]:
+	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","market","inn","yard"]:
 		progress_bar(Rect2(x+22,y+228,294,6),filled)
 	var details := ""
 	if not b.ready:
 		details = "Build with " + Book.label(Book.COST[b.kind])
+	elif b.kind == "market":
+		details = sim.contract().name + "  ·  %d shells" % sim.contract().pay
+	elif b.kind == "inn":
+		details = "Each feast takes 1 honey and 1 ale."
 	elif b.kind == "wharf":
 		details = sim.order().name + "  ·  %d shells" % sim.order().pay
 	elif b.kind == "yard":
@@ -302,13 +314,13 @@ func inspector(cell: int) -> void:
 		details = "Supports three more deliveries at once."
 	elif Book.RECIPES.has(b.kind):
 		var r: Dictionary = Book.RECIPES[b.kind]
-		details = "%d %s every %d s   ·   %d made" % [r.units,Book.GOODS[r.out].to_lower(), r.seconds, b.output]
+		details = Book.quantity(r.out,r.units) + " every %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
 	lines(details,x+23,y+259,291,15,IVORY)
 	var i := 0
-	if b.kind in ["wharf","yard"] and b.ready and not sim.needs(b).is_empty():
+	if b.kind in ["wharf","market","yard"] and b.ready and not sim.needs(b).is_empty():
 		write(Book.label(sim.needs(b)), x+23,y+283,14,GOLD,heavy)
 	else:
-		for good in Book.GOODS:
+		for good in (Book.SHELVES[game.shelf] if cell == G.HOME else Book.GOODS.keys()):
 			var n: int = sim.amount(cell, good)
 			if not n:
 				continue
@@ -322,7 +334,7 @@ func inspector(cell: int) -> void:
 	elif cell == G.HOME:
 		button(Rect2(x+22,y+348,294,47),"Stock and trade", "ledger",false,"","chart")
 	elif not b.closing:
-		if b.kind in ["wharf","yard"] and b.ready and not sim.needs(b).is_empty():
+		if b.kind in ["wharf","market","yard"] and b.ready and not sim.needs(b).is_empty():
 			var remain: Dictionary = sim.missing(cell)
 			write("Supplies delivered" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
 		if b.ready and b.kind == "post":

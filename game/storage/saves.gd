@@ -41,6 +41,8 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	if not state.land is Dictionary or not state.roads is Dictionary or not state.carriers is Array:
 		return false
+	if not state.get("feast_until") is int or not state.get("contracts") is int or state.contracts < 0:
+		return false
 	if state.tick < 0 or state.chapter < 0 or state.chapter > 7 or state.ribbon != (state.chapter == 7):
 		return false
 	if state.has("launch_tick") and (not state.launch_tick is int or not state.ribbon or state.launch_tick < 0 or state.launch_tick > state.tick):

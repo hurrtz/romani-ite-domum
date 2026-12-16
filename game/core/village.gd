@@ -24,7 +24,7 @@ func start(world_seed := 144) -> void:
 	s = {
 		"seed": world_seed, "land": G.generate(world_seed), "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
-		"fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
+		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
 		"ribbon": false
 	}
@@ -161,8 +161,8 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 				found = true
 				break
 		if not found:
-			return "Needs a grove within 3 plots" if kind == "lodge" else "Needs granite within 3 plots"
-	if kind in ["wharf", "light"] and count(kind, false) > 0:
+			return "Needs a grove within 3 plots" if Book.RESOURCE[kind] == "tree" else "Needs granite within 3 plots"
+	if kind in ["wharf", "light","market","inn"] and count(kind, false) > 0:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"

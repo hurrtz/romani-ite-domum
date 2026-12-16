@@ -33,7 +33,7 @@ static func along(points: PackedVector2Array, ratio: float) -> Vector2:
 
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
-	var time: float = b.progress + (town.STEP*alpha if town.producing(cell) else 0.0)
+	var time: float = b.progress + (town.STEP*town.rate(b.kind)*alpha if town.producing(cell) else 0.0)
 	var ends := Wood.times(b.harvest)
 	var phase := Wood.phase(b.harvest,time)
 	var start: float = ends[phase-1] if phase else 0.0

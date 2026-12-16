@@ -3,19 +3,33 @@ extends RefCounted
 # Recipes and descriptions are shared by production, inspections and placement.
 const GOODS := {
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
-	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth"
+	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
+	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
+	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "tools":"Tools", "gold":"Gold",
+	"coin":"Coins", "honey":"Honey", "ration":"Provisions"
+}
+const SHELVES := {
+	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
+	"Country":["water","ale","hide","leather","mule","honey","ration"],
+	"Mining":["coal","ore","iron","tools","gold","coin"]
 }
 const NAMES := {
 	"hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
 	"loom": "Weavery", "wharf": "Trading quay", "post": "Wayhouse", "light": "Lighthouse",
-	"yard": "Shipyard"
+	"yard": "Shipyard", "well":"Well", "brew":"Brewery", "ranch":"Cattle farm",
+	"tanner":"Tannery", "stable":"Stables", "kiln":"Charcoal kiln", "mine":"Iron mine",
+	"foundry":"Foundry", "smith":"Toolsmith", "pan":"Gold wash", "mint":"Mint",
+	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market"
 }
 const GROUPS := {
-	"Village": ["house", "post", "wharf", "light", "yard"],
+	"Village": ["house", "well", "wharf", "market", "light", "yard"],
 	"Craft": ["lodge", "saw", "quarry", "fold", "loom"],
-	"Food": ["farm", "mill", "oven", "pier"]
+	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry"],
+	"Guilds": ["brew","inn","ranch","tanner","stable"],
+	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
+	"Watch": ["post"]
 }
 const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
@@ -32,7 +46,22 @@ const DESCRIPTIONS := {
 	"wharf": "Fills orders from visiting merchants.",
 	"post": "Extends your boundary by five plots.",
 	"light": "Lights the way home for the island fleet.",
-	"yard": "Builds the Skylark on a distant stretch of coast."
+	"yard": "Builds the Skylark on a distant stretch of coast.",
+	"well":"Draws water for people, workshops and livestock.",
+	"brew":"Cooks grain and water into golden ale.",
+	"ranch":"Raises cattle on grain and water for hides.",
+	"tanner":"Soaks raw hides and stretches them into leather.",
+	"stable":"Trains pack mules to pair up on busy roads.",
+	"kiln":"Turns a log into charcoal for the metal trades.",
+	"mine":"Feeds miners bread to bring up iron ore near rock.",
+	"foundry":"Smelts iron ore with charcoal into iron bars.",
+	"smith":"Forges tools from iron and wooden handles.",
+	"pan":"Washes gold from rock with water. The crew eats fish.",
+	"mint":"Strikes gold coins for training and exchange.",
+	"apiary":"Keeps bees near the flowering woodland.",
+	"pantry":"Preserves fish with honey and packs travel provisions.",
+	"inn":"Serves honey and ale. All workshops work 20% faster for 45 s.",
+	"market":"Supplies merchants with craft goods in return for shells."
 }
 const COST := {
 	"hall": {}, "lodge": {}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
@@ -41,7 +70,15 @@ const COST := {
 	"pier": {"board": 3}, "fold": {"board": 3, "stone": 1},
 	"loom": {"board": 3, "stone": 2}, "wharf": {"board": 5, "stone": 4},
 	"post": {"board": 3, "stone": 2}, "light": {"board": 8, "stone": 12, "cloth": 4},
-	"yard": {"board": 6, "stone": 4}
+	"yard": {"board": 6, "stone": 4},
+	"well":{"log":2,"stone":2}, "brew":{"board":3,"stone":3},
+	"ranch":{"board":3,"stone":1}, "tanner":{"board":3,"stone":2},
+	"stable":{"board":4,"stone":3,"cloth":1}, "kiln":{"log":3,"stone":2},
+	"mine":{"board":4,"stone":3}, "foundry":{"board":4,"stone":4},
+	"smith":{"board":3,"stone":3,"iron":1}, "pan":{"board":3,"stone":2},
+	"mint":{"board":3,"stone":5,"iron":2}, "apiary":{"log":2,"board":1},
+	"pantry":{"board":3,"stone":3}, "inn":{"board":5,"stone":3,"cloth":1},
+	"market":{"board":4,"stone":2,"cloth":2}
 }
 const RECIPES := {
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
@@ -52,7 +89,20 @@ const RECIPES := {
 	"oven": {"needs": {"flour": 1}, "out": "bread", "units": 2, "seconds": 7},
 	"pier": {"needs": {}, "out": "fish", "units": 2, "seconds": 18},
 	"fold": {"needs": {}, "out": "wool", "units": 2, "seconds": 17},
-	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10}
+	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10},
+	"well":{"needs":{}, "out":"water", "units":3, "seconds":9},
+	"brew":{"needs":{"grain":1,"water":1}, "out":"ale", "units":2, "seconds":14},
+	"ranch":{"needs":{"water":1,"grain":1}, "out":"hide", "units":1, "seconds":17},
+	"tanner":{"needs":{"hide":1,"water":1}, "out":"leather", "units":2, "seconds":11},
+	"stable":{"needs":{"grain":1,"water":1,"leather":1}, "out":"mule", "units":1, "seconds":24},
+	"kiln":{"needs":{"log":1}, "out":"coal", "units":3, "seconds":15},
+	"mine":{"needs":{"bread":1}, "out":"ore", "units":2, "seconds":17},
+	"foundry":{"needs":{"ore":1,"coal":1}, "out":"iron", "units":1, "seconds":13},
+	"smith":{"needs":{"iron":1,"board":1}, "out":"tools", "units":2, "seconds":16},
+	"pan":{"needs":{"fish":1,"water":1}, "out":"gold", "units":1, "seconds":18},
+	"mint":{"needs":{"gold":1,"coal":1}, "out":"coin", "units":2, "seconds":16},
+	"apiary":{"needs":{}, "out":"honey", "units":2, "seconds":18},
+	"pantry":{"needs":{"fish":1,"bread":1,"honey":1}, "out":"ration", "units":3, "seconds":14}
 }
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},
@@ -61,7 +111,14 @@ const STAGES := [
 ]
 const LAUNCH_REWARD := 60
 const COASTAL := ["pier", "wharf", "light", "yard"]
-const RESOURCE := {"lodge": "tree", "quarry": "rock"}
+const RESOURCE := {"lodge":"tree","quarry":"rock","mine":"rock","pan":"rock","apiary":"tree"}
+const FEAST := {"honey":1,"ale":1}
+const CONTRACTS := [
+	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"pay":16},
+	{"name":"Hill builders","cargo":{"tools":2,"iron":1},"pay":21},
+	{"name":"Winding trail","cargo":{"mule":1,"ration":3},"pay":24},
+	{"name":"Guild delegates","cargo":{"honey":2,"coin":2},"pay":20}
+]
 const CURRENCY := "Shells"
 const ORDERS := [
 	{"name": "The ferry crew", "cargo": {"bread": 4, "fish": 3}, "pay": 10},
@@ -69,10 +126,19 @@ const ORDERS := [
 	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "pay": 22},
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
 ]
-const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6}
+const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
+	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
+	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5}
+
+static func quantity(good: String, units: int) -> String:
+	var name: String = GOODS[good].to_lower()
+	if units == 1:
+		name = {"log":"log","board":"plank","hide":"hide","mule":"mule","tools":"tool",
+			"coin":"coin","ration":"provision pack"}.get(good,name)
+	return "%d %s" % [units,name]
 
 static func label(goods: Dictionary) -> String:
 	var words := PackedStringArray()
 	for good in goods:
-		words.append("%d %s" % [goods[good], GOODS[good].to_lower()])
+		words.append(quantity(good,goods[good]))
 	return "  ·  ".join(words) if words.size() > 0 else "No materials"

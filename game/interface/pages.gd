@@ -79,7 +79,7 @@ func save_question() -> void:
 	button(Rect2(x+310,y+284,256,51),prompt[2],prompt[3],true)
 
 func chart(box: Rect2, good: String) -> void:
-	var series: Array = sim.s.history.map(func(snap): return snap[good])
+	var series: Array = sim.s.history.map(func(snap): return snap.get(good,0))
 	series.append(totals[good])
 	var high := maxi(5, series.max())
 	var points := PackedVector2Array()
@@ -98,13 +98,16 @@ func ledger() -> void:
 	window(box, "Island ledger")
 	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
 	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
-	write("Select a good to trace its supplies. Totals include cargo and materials at sites.", x+26,y+95,16,FAINT)
+	var tabs := Book.SHELVES.keys()
+	for i in tabs.size():
+		button(Rect2(x+25+127*i,y+73,121,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
+	write("Choose a good to trace supplies and demand.",x+465,y+98,16,FAINT)
 	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
 	var offsets := [58,224,325,420,548,755]
 	for i in labels.size():
 		write(labels[i],x+offsets[i]-54,y+136,15,GOLD,heavy,C,130)
 	var row := 0
-	for good in Book.GOODS:
+	for good in Book.SHELVES[game.shelf]:
 		var cy := y + 171 + row*49
 		var hover := register(Rect2(x+24,cy-21,656,44),"stock/"+good,"View supply and demand")
 		if hover or row % 2 == 0:
@@ -119,7 +122,7 @@ func ledger() -> void:
 		if game.watching:
 			centered("Visiting",Rect2(x+689,cy-17,150,34),15,FAINT)
 		else:
-			button(Rect2(x+689,cy-17,150,34),"%d shells" % price,"buy/"+good,false,"Buy one unit for the hall","shell",15)
+			button(Rect2(x+689,cy-17,150,34),"1 shell" if price==1 else "%d shells" % price,"buy/"+good,false,"Buy one unit for the hall","shell",15)
 		row+=1
 	draw_line(Vector2(x+25,y+596),Vector2(box.end.x-25,y+596),LINE)
 	write("Next ship   ·   " + sim.order().name,x+28,y+633,20,IVORY,display)
@@ -133,7 +136,7 @@ func stock() -> void:
 	var box := Rect2(size/2-Vector2(385,326),Vector2(770,652))
 	var x := box.position.x
 	var y := box.position.y
-	window(box,Book.GOODS[good]+" supply")
+	window(box,Book.GOODS[good]+"  ·  Supply")
 	Pen.icon(self,good,Vector2(x+367,y+33),36)
 	write("%d on island" % totals[good],x+392,y+41,17,GOLD,heavy)
 	button(Rect2(x+554,y+15,145,36),"Full ledger","ledger",false,"View all goods","board",15)
@@ -153,21 +156,27 @@ func stock() -> void:
 	if producer == "mill":
 		Pen.house(self,"sails",Vector2(x+84,y+259),0.82)
 	write(make,x+157,y+250,20,IVORY,display)
-	var rate := "%d %s every %d s" % [recipe.units,Book.GOODS[good].to_lower(),recipe.seconds]
+	var rate := Book.quantity(good,recipe.units) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
+	if producer == "lodge":
+		rate = "One log per timber run"
 	if recipe.needs.is_empty():
 		write(rate,x+157,y+278,16,GOLD,heavy)
-		write(Book.DESCRIPTIONS[producer],x+157,y+317,15,FAINT)
+		lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)
 	else:
-		var part: String = recipe.needs.keys()[0]
-		write(rate+"  ·  Needs "+Book.label(recipe.needs),x+157,y+278,15,GOLD,heavy)
-		button(Rect2(x+157,y+294,180,40),"Trace "+Book.GOODS[part].to_lower(),"stock/"+part,false,"Find the input",part,15)
+		write(rate+"  ·  Inputs",x+157,y+278,15,GOLD,heavy)
+		var parts: Array = recipe.needs.keys()
+		var step := minf(175,363.0/parts.size())
+		for j in parts.size():
+			var part: String = parts[j]
+			var label := Book.quantity(part,recipe.needs[part])
+			button(Rect2(x+157+step*j,y+294,step-4,40),label,"stock/"+part,false,"Trace "+Book.GOODS[part].to_lower(),part,14)
 	var found: Array = report.workshops
 	if found.size() > 0:
-		button(Rect2(x+536,y+239,191,40),"Find "+make.to_lower(),"inspect/"+str(found[0]),false,"Inspect the first producer","",15)
+		button(Rect2(x+536,y+239,191,40),"Find workshop","inspect/"+str(found[0]),false,"Inspect the first producer","",15)
 	else:
 		centered("None on the island",Rect2(x+516,y+239,211,40),15,FAINT)
 	if not game.watching:
-		button(Rect2(x+536,y+292,191,40),"Build "+make.to_lower(),"choose/"+producer,true,"Choose a plot","",15)
+		button(Rect2(x+536,y+292,191,40),"Plan workshop","choose/"+producer,true,"Choose a plot","",15)
 	var orders: Array = report.requests
 	var page: int = game.demand_page
 	write("Waiting for "+Book.GOODS[good].to_lower(),x+24,y+395,20,IVORY,display)
