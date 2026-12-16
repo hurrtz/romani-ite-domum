@@ -77,6 +77,8 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Orchard | A well waters the apple trees. The press stores cider in pots. The kitchen needs pots, cheese and apples for meals. |
 | Market | Four recurring orders for country goods and metalwork. Deliver and pack a complete order to earn shells. These trades are independent of ships and the charter. |
 
+A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
+
 The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses a staffed post for a southern street. It produces all 30 goods, operates the inn, fulfils all four types of market orders and trains mules from the same starting stock.
 
 ## The watch

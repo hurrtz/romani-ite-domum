@@ -108,20 +108,6 @@ static func supplies(s: Dictionary) -> Dictionary:
 		return {}
 	return cost(s.landmarks[m.cell].id,m.choice,m.crew.size())
 
-static func returning(town) -> void:
-	# Carry prizes and unused gifts home with ordinary section traffic.
-	for cell in town.s.sites:
-		var b: Dictionary = town.s.sites[cell]
-		if not b.has("beds") or not b.ready or b.closing or b.stock.is_empty() or not town.connected(cell):
-			continue
-		var required: Dictionary = town.needs(b)
-		for good in b.stock:
-			var extra: int = town.available(cell,good) - required.get(good,0)
-			for i in range(extra):
-				if town.s.freight.size() >= town.manifest_limit():
-					return
-				town.request(cell,G.HOME,good)
-
 static func next(m: Dictionary, stage: String) -> void:
 	m.elapsed = 0
 	m.stage = stage

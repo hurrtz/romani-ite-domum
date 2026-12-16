@@ -9,6 +9,8 @@ static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
+	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
+		return sim.status(cell)
 	if not b.paused and not b.closing and sim.connected(cell) and not sim.missing(cell,true).is_empty():
 		return "Packing for the journey" if cell == sim.s.mission.get("post") else "Waiting for supplies"
 	return sim.status(cell)
@@ -24,7 +26,7 @@ static func details(sim, cell: int) -> String:
 	match b.kind:
 		"barracks": return "%d of %d guards   ·   %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
 		"market": return sim.contract().name + "   ·   %d shells" % sim.contract().pay
-		"inn": return "%d feasts served" % b.output
+		"inn": return "Order   ·   %s for %d s   ·   %d served" % [sim.menu(b).name,sim.menu(b).seconds,b.output]
 		"wharf": return sim.order().name + "   ·   %d shells" % sim.order().pay
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
@@ -48,7 +50,7 @@ static func progress(sim, b: Dictionary) -> float:
 				return 1.0
 		"inn":
 			if sim.s.feast_until > sim.s.tick:
-				return (sim.s.feast_until-sim.s.tick) / (45.0*sim.HZ)
+				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
 		"hall": return float(sim.s.freight.size())/sim.manifest_limit()
 		"light": return 1.0
 	return b.progress / sim.work_seconds(b)
@@ -152,7 +154,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="barracks":
 			tip = "Every cottage adds room for two guards."
 		if b.kind=="inn":
-			tip = "The next order for honey and ale goes out ten seconds before this feast ends."
+			tip = "Next order   ·   %s. Deliveries begin ten seconds before service ends." % Book.label(sim.menu(b).cargo)
 		if b.kind=="light":
 			tip = "Find a beach beyond the old border for a shipyard. The Long Crossing opens when the charter is complete."
 		if b.closing:
@@ -161,6 +163,13 @@ static func local(on, cell: int, p: Vector2) -> void:
 			on.lines(tip,p.x+3,p.y+29,312,15,on.FAINT)
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
+
+	if b.kind=="inn" and b.ready and not b.closing and not on.game.watching:
+		for i in Book.SERVICE.size():
+			var dish: Dictionary = Book.SERVICE[i]
+			var label := "%s  +%d%%" % [dish.name,dish.boost]
+			var hint := "%s for %d s  ·  Restarts preparation. Unused supplies return home." % [Book.label(dish.cargo),dish.seconds]
+			on.button(Rect2(p+Vector2(167*i,119),Vector2(159,37)),label,"service/"+str(i),sim.menu(b)==dish,hint,"meal" if i else "ale",14)
 
 static func heading(on, p: Vector2, col: int, text: String, tint: Color, pt := 15) -> void:
 	if not col:

@@ -409,7 +409,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -526,6 +526,10 @@ func act(command: String) -> void:
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
 		"speed": set_speed(int(arg))
+		"service":
+			var reason := sim.order_menu(selected,arg=="1")
+			if reason:
+				tell(reason)
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
 		"hold": sim.s.sites[selected].paused = not sim.s.sites[selected].paused
 		"retire": modal = "confirm"

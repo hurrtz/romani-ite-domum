@@ -65,12 +65,12 @@ func status(cell: int) -> String:
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
 		return "Returning supplies to the hall"
+	if b.ready and b.kind == "inn" and s.tick < s.feast_until:
+		return "%s  ·  +%d%% for %d s" % [served().name,served().boost,ceili((s.feast_until-s.tick)*STEP)]
 	if b.paused:
 		return "Paused"
 	if not connected(cell):
 		return "Needs a road to the hall"
-	if b.ready and b.kind == "inn" and s.tick < s.feast_until:
-		return "Feast  ·  %d s remaining" % ceili((s.feast_until-s.tick)*STEP)
 	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
 		return "Build cottages to house more guards"
 	if cell == s.mission.get("post"):
@@ -100,7 +100,7 @@ func status(cell: int) -> String:
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"market": return "Packing the order"
-		"inn": return "Preparing the feast"
+		"inn": return "Preparing the "+menu(b).name.to_lower()
 		"barracks": return "Recruiting a guard"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name

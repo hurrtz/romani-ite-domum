@@ -70,7 +70,7 @@ const DESCRIPTIONS := {
 	"mint":"Strikes gold coins for training and exchange.",
 	"apiary":"Keeps bees near the flowering woodland.",
 	"pantry":"Preserves fish with honey and packs travel provisions.",
-	"inn":"Serves honey and ale. All workshops work 20% faster for 45 s.",
+	"inn":"Serves feasts or banquets to speed up every workshop.",
 	"market":"Supplies merchants with craft goods in return for shells.",
 	"claypit":"Digs up red clay and cuts blocks for the potter.",
 	"potter":"Shapes clay into pots and fires them with charcoal.",
@@ -150,6 +150,11 @@ const LAUNCH_REWARD := 60
 const COASTAL := ["pier", "wharf", "light", "yard", "saltern"]
 const RESOURCE := {"lodge":"tree","quarry":"rock","mine":"rock","pan":"rock","apiary":"tree"}
 const FEAST := {"honey":1,"ale":1}
+const BANQUET := {"meal":2,"cider":1}
+const SERVICE := [
+	{"name":"Feast","cargo":FEAST,"boost":20,"seconds":45},
+	{"name":"Banquet","cargo":BANQUET,"boost":40,"seconds":60}
+]
 const CONTRACTS := [
 	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"pay":16},
 	{"name":"Hill builders","cargo":{"tools":2,"iron":1},"pay":21},

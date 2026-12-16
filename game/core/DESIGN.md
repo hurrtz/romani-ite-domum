@@ -63,7 +63,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 ## Industry
 
-**Decision · 2026-12-16.** Use one recipe per good. The same dispatch process supplies every ingredient and retains a buffer for two batches. Wharf, market and inn consume complete orders directly. Market contracts use their own counter so they never unlock the lighthouse. The inn sets one village deadline for faster production. A spent mule joins the road teams permanently. An idle animal in the Hall is still stock until harnessed. [Workshop town](../tests/workshop_town_test.gd) verifies the chains, feasts and all four contracts through ordinary construction.
+**Decision · 2026-12-16.** Use one recipe per good. The same dispatch process supplies every ingredient and retains a buffer for two batches. Wharf, market and inn consume complete orders directly. Market contracts use their own counter so they never unlock the lighthouse. The inn sets one village deadline for faster production. Keep the menu being ordered at the inn separate from the bonus being served across the island. Both default to the ordinary feast in earlier saves. Use the same excess shipment logic for a changed menu and a cancelled expedition. Only free stock may go home or count towards the next order. The [inn walkthrough](../interface/banquet_test.gd) reorders while ingredients are reserved. A spent mule joins the road teams permanently. An idle animal in the Hall is still stock until harnessed. [Workshop town](../tests/workshop_town_test.gd) verifies the chains, feasts and all four contracts through ordinary construction.
 
 ## Garrison staffing
 

@@ -99,7 +99,7 @@ static func details(on,p: Vector2, cell: int, e: Dictionary) -> void:
 		on.write(heading,x,y+43,23,on.GOLD,on.display)
 		var status := "Active" if active else ("Party away" if party_here else "Unclaimed")
 		if is_village and active and sim.s.feast_until>sim.s.tick:
-			status += "  ·  Feast adds 20%"
+			status += "  ·  %s +%d%%" % [sim.served().name,sim.served().boost]
 		on.write(site+"  ·  "+status,x,y+72,16,on.MINT if active else on.FAINT,on.heavy)
 		on.lines(STORIES[e.id],x,y+111,344,16,on.IVORY,22)
 		on.draw_line(p+Vector2(23,182),p+Vector2(369,182),on.LINE)

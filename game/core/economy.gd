@@ -63,6 +63,21 @@ func paying(trade: Dictionary) -> Dictionary:
 	enriched.pay += 2
 	return enriched
 
+func menu(b: Dictionary) -> Dictionary:
+	return Book.SERVICE[1 if b.get("banquet",false) else 0]
+
+func served() -> Dictionary:
+	return Book.SERVICE[1 if s.get("banquet_served",false) else 0]
+
+func order_menu(cell: int, banquet: bool) -> String:
+	var b: Dictionary = s.sites.get(cell,{})
+	if b.get("kind")!="inn" or not b.ready or b.closing:
+		return "Choose a working inn"
+	if banquet != b.get("banquet",false):
+		b.banquet = banquet
+		b.progress = 0.0
+	return ""
+
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
@@ -79,7 +94,7 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind == "market":
 		return contract().cargo
 	if b.kind == "inn":
-		return Book.FEAST if s.feast_until - s.tick < 10 * HZ else {}
+		return menu(b).cargo if s.feast_until - s.tick < 10 * HZ else {}
 	if b.kind == "yard":
 		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
 	if Book.RECIPES.has(b.kind):
@@ -87,8 +102,9 @@ func needs(b: Dictionary) -> Dictionary:
 	return {}
 
 func input_count(cell: int, good: String) -> int:
-	# Only departure posts can receive a new order while returning the same good.
-	return available(cell,good) if s.sites[cell].has("beds") else amount(cell,good)
+	# A post or inn can receive an order while returning the same good.
+	var site: Dictionary = s.sites[cell]
+	return available(cell,good) if site.has("beds") or site.kind=="inn" else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -168,6 +184,22 @@ func request(src: int, dst: int, good: String) -> void:
 	}
 	s.serial += 1
 
+func return_spares() -> void:
+	# Return prizes and cancelled ingredients as ordinary section traffic.
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if not b.has("beds") and b.kind!="inn":
+			continue
+		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
+			continue
+		var required: Dictionary = needs(b)
+		for good in b.stock:
+			var extra: int = available(cell,good) - required.get(good,0)
+			for i in range(extra):
+				if s.freight.size() >= manifest_limit():
+					return
+				request(cell,G.HOME,good)
+
 func dispatch() -> void:
 	var capacity := manifest_limit()
 	if s.freight.size() >= capacity:
@@ -209,7 +241,7 @@ func dispatch() -> void:
 							return
 			if s.freight.size() >= capacity:
 				return
-	Expedition.returning(self)
+	return_spares()
 	if s.freight.size() >= capacity:
 		return
 	# Return surplus to the store. Leave room for consignments already coming home.
@@ -261,7 +293,7 @@ func rate(kind: String) -> float:
 	for id in relics:
 		if id >= Landmarks.CULTURE:
 			bonus = maxf(bonus,Communities.bonus(id-Landmarks.CULTURE,kind))
-	return bonus * (1.2 if s.feast_until > s.tick else 1.0)
+	return bonus * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
@@ -323,12 +355,15 @@ func work(cell: int) -> void:
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
-			consume(b,Book.FEAST)
+			var service := menu(b)
+			consume(b,service.cargo)
 			b.progress = 0.0
-			s.feast_until = s.tick + 45*HZ
+			var announce: bool = b.output==0 or service!=served()
+			s.banquet_served = b.get("banquet",false)
+			s.feast_until = s.tick + service.seconds*HZ
 			b.output += 1
-			if b.output == 1:
-				notify("Feast at the inn  ·  Workshops run 20% faster","feast")
+			if announce:
+				notify("%s at the inn  ·  Workshops run %d%% faster" % [service.name,service.boost], service.name.to_lower())
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():
