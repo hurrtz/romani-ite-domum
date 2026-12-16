@@ -4,7 +4,7 @@ Draw each asset from original shapes on an integer pixel lattice. Use a dark war
 
 ## Pipeline
 
-Run the Node drawing scripts from the repository root. `pixels.mjs` owns the lossless RGBA encoder, deterministic brush randomness and drawing primitives. Commit source, generated textures in `game/art/` and Godot import metadata together. Check the sheet and a game frame with nearest filtering after changing scale or anchors.
+Run the Node drawing scripts from the repository root. [Check art](../scripts/check-art) rebuilds the atlases away from the working tree, checks each frame for transparent margins, and compares textures and anchors with the committed files. `pixels.mjs` owns the lossless RGBA encoder, deterministic brush randomness and drawing primitives. Commit source, generated textures in `game/art/` and Godot import metadata together. Check the sheet and a game frame with nearest filtering after changing scale or anchors.
 
 | Script | Texture | Cell and origin |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Run the Node drawing scripts from the repository root. `pixels.mjs` owns the los
 | `node artwork/nature.mjs` | `nature.png` | 4 × 4 frames at 128 × 160. Pivot (64,128). Trees 0–5, deposits 6–7, meadow 8–11, sign 12, ship 13, flock 14 and grass 15. |
 | `node artwork/people.mjs` | `aurelia.png`, `saffron.png`, `fjord.png`, `jade.png` | 48 × 48 with pivot (24,43). Eight frames for each of four directions across. Seven poses for each of twelve roles down. The pose order matches `brush.gd`. |
 | `node artwork/nature.mjs` | `timber.png` | Six tree types, ten steps of accelerating fall and six trimming stages. 208 × 192 frames, pivot (60,133). |
-| `node artwork/residents.mjs` | `goods.png` | 32 × 32 icons for goods and the interface. Slots 0–15 are the original village goods and tools. Slots 16–28 cover the new workshops, then a shield, treasure and treaty. Keep trading shells visually distinct from gold coins. |
+| `node artwork/residents.mjs` | `goods.png` | 40 × 40 cells with transparent gutters for goods and interface icons. Slots 0–15 are the original village goods and tools. Slots 16–28 cover the new workshops, then a shield, treasure and treaty. Keep trading shells visually distinct from gold coins. |
 | `node artwork/stations.mjs` | `stations.png` | 8 × 3 frames of 80 × 64 with pivot (40,49). Separate feed bed and saw, hides, boiling kettle, cattle, carts and finishing equipment. |
 | `node artwork/roads.mjs` | `mules.png` and `flags.png` | Eight frames across for each of four directions or communities. Mule frames are 56 × 48 with pivot (28,40). Standards are 48 × 48 with pivot (14,43). |
 | `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |

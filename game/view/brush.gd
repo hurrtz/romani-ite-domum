@@ -15,7 +15,7 @@ const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty"]
 const FRAME := Vector2(128, 160)
-const ICON := Vector2(32, 32)
+const ICON := Vector2(40, 40)
 const BASE := Vector2(64, 128)
 
 static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
@@ -36,7 +36,7 @@ static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
-	var span := Vector2(size, size)
+	var span := Vector2.ONE * roundf(size*1.17)
 	on.draw_texture_rect_region(GOODS, Rect2((point - span/2).round(), span), src)
 
 static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: Vector2, scale := 1.0) -> void:

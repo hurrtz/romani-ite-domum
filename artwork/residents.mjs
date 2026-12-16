@@ -6,7 +6,7 @@ const cloth=[
   palette('213647 245567 2b8a98 44b8ad 9be7ca'),
 ]
 // Tiny goods use distinctive color and shape at both world and menu scales.
-const g = new Sheet(32,32,4,8,[16,16])
+const g = new Sheet(40,40,4,8,[20,20])
 reseed(816)
 const gold=0xffd96c, cream=0xffedad, brown=0x91452a, tan=0xf09a43
 g.frame(0)

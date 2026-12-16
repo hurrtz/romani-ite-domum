@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -eu
 cd "$(dirname "$0")/.."
+scripts/check-art
 scripts/import
 for test_file in game/**/*_test.gd; do
     echo "$test_file"

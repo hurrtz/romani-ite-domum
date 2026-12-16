@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Regenerate to a scratch directory. The working tree and the user's saves
+// are never a target of this check, even when a generator fails.
+const fs = require('node:fs')
+const path = require('node:path')
+const {execFileSync} = require('node:child_process')
+const root = path.resolve(__dirname,'..')
+const scratch = path.join(root,'build')
+fs.mkdirSync(scratch,{recursive:true})
+const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
+const expected = path.join(root,'game/art')
+const generated = path.join(work,'game/art')
+const sources = ['buildings','nature','people','roads','residents','stations','icon']
+try {
+  for (const name of sources) {
+    execFileSync(process.execPath,[path.join(root,'artwork',name+'.mjs')],{
+      cwd:work,stdio:'inherit',env:{...process.env,ALDER_CHECK_FRAMES:'yes'}
+    })
+  }
+  const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n==='sockets.gd'))
+  for (const name of fs.readdirSync(generated)) {
+    const file = path.join(expected,name)
+    if (!names.delete(name) || !fs.readFileSync(file).equals(fs.readFileSync(path.join(generated,name)))) {
+      throw new Error('Generated art differs from game/art/'+name)
+    }
+  }
+  if(names.size) throw new Error('Missing generated files '+[...names].join(', '))
+  console.log('PASS reproducible art, full frames and placement anchors')
+} finally {
+  fs.rmSync(work,{force:true,recursive:true})
+}

@@ -89,7 +89,23 @@ export class Sheet {
     for (let j = 0; j < points.length; j++)
       this.line(...points[j], ...points[(j + 1) % points.length], edge, a)
   }
+  checkFrames(name) {
+    const edges = new Set()
+    for (let row=0; row<this.rows; row++) for(let col=0; col<this.cols; col++){
+      const index=row*this.cols+col
+      let visible=0
+      for(let y=0;y<this.h;y++) for(let x=0;x<this.w;x++){
+        const alpha=this.data[(row*this.h+y)*this.stride+4*(col*this.w+x)+4]
+        if(!alpha) continue
+        visible++
+        if(x===0||x===this.w-1||y===0||y===this.h-1)edges.add(index)
+      }
+      if(!visible) throw new Error(name+' has an empty frame '+index)
+    }
+    if(edges.size)throw new Error(name+' reaches a frame edge at '+[...edges].slice(0,20))
+  }
   save(name) {
+    if(process.env.ALDER_CHECK_FRAMES) this.checkFrames(name)
     const header = Buffer.alloc(13)
     header.writeUInt32BE(this.width); header.writeUInt32BE(this.height, 4)
     header[8] = 8; header[9] = 6
