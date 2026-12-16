@@ -12,6 +12,8 @@ const TOPICS := [
 	["shield","The watch","Expand the frontier"],
 	["chest","Council","Follow a rumour"],
 	["shell","Ships & trade","From fishing hut to shipyard"],
+	["meal","Harvest","From clay to a banquet"],
+	["caravan","Allied villages","Visit an ally again"],
 	["treaty","Four peoples","People of the four shores"],
 	["book","Controls","Around the island"]
 ]
@@ -55,6 +57,16 @@ const LESSONS := [
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
 		["market","shell","Trade inland","The market pays shells for country goods and metalwork. Its contracts run separately from ships. Spend shells on roads or buy a missing ingredient in the ledger."],
 		["yard","cloth","Launch the Skylark","After the light is lit, extend your border to a distant beach. Open The Long Crossing to plan a shipyard. Supply the keel, rigging and provisions for a reward of 60 shells."]
+	],
+	[
+		["potter","pot","Fire the pots","Open Craft to find the clay pit and pottery. Each firing takes two blocks of clay and one load of charcoal from the kiln. Three pots come out. Both the cider press and the kitchen need them."],
+		["cheese","cheese","Prepare the ingredients","Choose Harvest to put salt pans by the sea. Send grain and water to a dairy farm. The creamery needs two pails of milk and one salt to make two cheeses. Water an orchard for apples."],
+		["kitchen","meal","Serve a banquet","Press two apples into cider. Cook cheese and apples for three meals. Open the inn and choose Banquet. Two meals and one cider speed up every workshop by 40% for a minute."]
+	],
+	[
+		["outpost","treaty","Return to the village","After a treaty or a victory, press E and select that village. Keep a staffed post within reach. Send one party at a time. Recall is possible until the last supplies arrive."],
+		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare mule. It returns with the goods and shells. Every village has three rotating orders."],
+		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	]
 ]
 const SHORTCUTS := [
@@ -81,7 +93,12 @@ static func links(game, page: int) -> Array:
 				return [["home","Back to my island","visit"]]
 			return [["shield","Watch post","choose/post"],["chest","Open Council","council"]]
 		7: return [["cloth","Weave cloth","chain/cloth"],["chart","Island ledger","ledger"]]
-		8: return [["book","Island charter","charter"],["home","New island…","new"]]
+		8: return [["meal","Cook a meal","chain/meal"],["cider","Press cider","chain/cider"]]
+		9:
+			if game.watching:
+				return [["home","Back to my island","visit"]]
+			return [["mule","Train a mule","chain/mule"],["caravan","Open Council","council"]]
+		10: return [["book","Island charter","charter"],["home","New island…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
@@ -107,13 +124,13 @@ static func draw(on) -> void:
 	on.window(panel,"Island handbook")
 	on.write("The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
 	for i in TOPICS.size():
-		var tab := Rect2(x+24,y+84+i*63,220,53)
+		var tab := Rect2(x+24,y+84+i*52,220,46)
 		var active := page == i
 		var hot: bool = on.register(tab,"topic/%d" % i)
 		on.plate(tab,on.GOLD if active else on.BRASS if hot else on.LINE)
 		on.plate(tab.grow(-1),on.JADE if active else on.OCEAN if hot else on.DEEP)
-		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,26),30)
-		on.write(TOPICS[i][1],tab.position.x+54,tab.position.y+33,17,on.GOLD if active else on.IVORY,on.heavy)
+		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,23),28)
+		on.write(TOPICS[i][1],tab.position.x+54,tab.position.y+29,17,on.GOLD if active else on.IVORY,on.heavy)
 	var a := x+272
 	on.write(TOPICS[page][2],a,y+115,24,on.GOLD,on.display)
 	on.write("%02d   /   %02d" % [page+1,TOPICS.size()],panel.end.x-151,y+113,16,on.MINT,on.heavy,on.R,118)
@@ -121,7 +138,7 @@ static func draw(on) -> void:
 		for i in 3:
 			var entry: Array = opening(game) if page==0 and i==0 else LESSONS[page][i]
 			spread(on,Vector2(a,y+136+i*165),culture,entry)
-	elif page == 8:
+	elif page == LESSONS.size():
 		peoples(on,Vector2(a,y+136),culture)
 	else:
 		shortcuts(on,Vector2(a,y+137))

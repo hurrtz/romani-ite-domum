@@ -38,6 +38,15 @@ func run() -> void:
 	await frame("challenge")
 	hit("council")
 	assert(game.modal=="council")
+	for good in ["meal","cider"]:
+		game.act("topic/8")
+		await frame("banquet-"+good)
+		hit("chain/"+good)
+		assert(game.modal=="recipes" and game.recipes.focus==good)
+	game.act("topic/9")
+	await frame("partners")
+	hit("council")
+	assert(game.modal=="council")
 	for mode in game.Sim.MODES:
 		for culture in 4:
 			var town = game.Sim.new()
@@ -60,6 +69,9 @@ func run() -> void:
 	hit("topic/5")
 	await frame("guest-watch")
 	assert(not game.hud.hits.any(func(row): return row[1] in ["choose/post","council"]))
+	hit("topic/9")
+	await frame("guest-partners")
+	assert(not game.hud.hits.any(func(row): return row[1]=="council"))
 	hit("visit")
 	assert(not game.watching and game.modal=="")
 	game.sim.s.ribbon = true
@@ -68,5 +80,5 @@ func run() -> void:
 	assert(Guide.opening(game)[0]=="yard")
 	hit("crossing")
 	assert(game.modal=="crossing")
-	print("PASS handbook mouse and keys, ten chapters, paused clock, twelve openings, visiting and voyage")
+	print("PASS handbook mouse and keys, twelve chapters, paused clock, twelve openings, visiting and voyage")
 	await finish()
