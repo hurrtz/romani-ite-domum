@@ -71,7 +71,7 @@ func top() -> void:
 		var title: String = Book.GOODS.get(icon, "")
 		if icon == "person":
 			number = sim.people()
-			title = "%d residents  ·  %d of %d homes fed" % [number, sim.fed(), sim.count("house")]
+			title = "%d carriers  ·  %d of %d homes fed" % [number, sim.fed(), sim.count("house")]
 		elif icon == "shell":
 			number = sim.s.shells
 			title = "Shells for trade"
@@ -279,7 +279,7 @@ func inspector(cell: int) -> void:
 	elif b.kind == "wharf":
 		details = sim.order().name + "  ·  %d shells" % sim.order().pay
 	elif b.kind == "hall":
-		details = "%d residents  ·  %d suppers served" % [sim.people(),sim.s.eaten]
+		details = "%d carriers  ·  %d suppers served" % [sim.people(),sim.s.eaten]
 	elif b.kind == "house":
 		details = "Three carriers live here."
 	elif Book.RECIPES.has(b.kind):

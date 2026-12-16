@@ -11,3 +11,4 @@
 `weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. Additive night lighting and precipitation draw after the people. `art/sockets.gd` is generated from the house drawing pass so chimney and exposed window positions match the building geometry.
 
 **Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
+`activity.gd` maps recipe progress to a trip toward a work area and back. Rebuild local tours on topology changes. Use short yard activity where scenery blocks access. Work animations never add stock. The mill rotor slows to a stop when inputs run out. The last confirmed sailing tick drives a ten-second ship departure and return.

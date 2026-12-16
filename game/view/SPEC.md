@@ -6,3 +6,6 @@ Render the world from the settlement state. Sea, groves, fields, roads and house
 ## Sky and seasons
 
 A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. Lighting never changes the HUD or pauses production.
+## Watching a shift
+
+Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.

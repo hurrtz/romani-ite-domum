@@ -2,12 +2,14 @@ extends Node2D
 
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
+const Activity = preload("activity.gd")
 const Anchors = preload("../art/sockets.gd")
 var model
 var visible_area: Rect2
 var elapsed := 0.0
 var fraction := 0.0
 var scenery := []
+var tours := {}
 var static_revision := -1
 var season := -1
 var carriers := {}
@@ -28,6 +30,10 @@ func prop(point: Vector2, id: int, size: float) -> void:
 
 func create_groves() -> void:
 	scenery.clear()
+	tours.clear()
+	for site in model.s.sites:
+		if Activity.WORKERS.has(model.s.sites[site].kind):
+			tours[site] = Activity.tour(model,site)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = model.s.seed
 	for cell in model.s.land:
@@ -84,13 +90,9 @@ func _draw() -> void:
 			objects.append([p.y, "house", p, cell])
 			var site: Dictionary = model.s.sites[cell]
 			if site.ready and site.kind == "wharf":
-				var dock := Vector2(87, 47)
-				for d in G.STEPS:
-					if not model.s.land.has(cell + d):
-						dock = (G.pos(cell + d) - p) * 1.56
-						break
-				var boat := p + dock + Vector2(3.0 * cos(elapsed), sin(elapsed * 1.4) * 2.0)
-				objects.append([boat.y, "prop", boat, 13, 1.0])
+				objects.append(Activity.sailing(model,cell,elapsed))
+			if tours.has(cell) and model.producing(cell):
+				objects.append(Activity.worker(model,cell,tours[cell],fraction))
 	for r in model.s.roads:
 		var lamp := G.pos(r) + Vector2(0, -13)
 		if r % 4 == 2 and visible_area.has_point(lamp):
@@ -108,6 +110,8 @@ func _draw() -> void:
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	for obj in objects:
 		match obj[1]:
+			"work": Activity.draw_worker(self,obj,elapsed)
+			"boat": Activity.draw_ship(self,obj,elapsed)
 			"lamp":
 				var base: Vector2 = obj[2]
 				draw_rect(Rect2(base-Vector2(1,14),Vector2(3,15)),Color("533631"))
@@ -163,7 +167,8 @@ func draw_house(cell: int, p: Vector2) -> void:
 	Pen.house(self, kind, p, 1.0, Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
 		var hub := p + Vector2(-6, -55)
-		draw_set_transform(hub, fmod(site.output * 1.8 + site.progress * 0.3, TAU), Vector2.ONE)
+		var progress: float = site.progress + (fraction*model.STEP if model.producing(cell) else 0.0)
+		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO)
 		draw_set_transform(Vector2.ZERO)
 	if kind == "fold":
