@@ -39,7 +39,7 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, l
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
 	var rank := Guard.rank(g)
 	for i in rank:
-		var bead := p+Vector2(3*i+1-1.5*rank,-40*size)
+		var bead := p+Vector2(3*i+1-1.5*rank,-44*size)
 		on.draw_rect(Rect2(bead.round(),Vector2(2,3)),Color("6c351d"))
 		on.draw_rect(Rect2(bead.round(),Vector2(1,2)),Color("fff0a0"))
 

@@ -97,16 +97,23 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var origin := Vector2(28,40) if tex == MULES else Vector2(14,43)
 	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
 
-static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
+static func body(role: int, direction: int, pose: int, frame: int) -> Rect2:
 	var bank := 32 if role>=12 else 0
-	var source := Rect2((bank+direction*8+frame%8)*48,((role%12)*7+pose)*48,48,48)
+	return Rect2((bank+direction*8+frame%8)*48,((role%12)*7+pose)*48,48,48)
+
+static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
+	var source := body(role,direction,pose,frame)
 	var area := Rect2((point - Vector2(24,43)*scale).round(),Vector2(48,48)*scale)
 	on.draw_texture_rect_region(PEOPLE[culture],area,source)
 
-static func cargo(on: CanvasItem, good: String, p: Vector2, v: Vector2, frame: int) -> void:
+static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, role: int) -> void:
 	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
 	if v.y < 0:
 		loc += Vector2(-signf(v.x)*4,-2)
 	icon(on,good,loc,14)
-	on.draw_rect(Rect2((loc + Vector2(-3,1)).round(),Vector2(3,3)),Color("83402a"))
-	on.draw_rect(Rect2((loc + Vector2(-3,1)).round(),Vector2(3,2)),Color("f7b76a"))
+	# Reuse the carrier's actual glove and fingers over the near side of the load.
+	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
+	var palm := Vector2(-4 if v.x<0 else 4,-13 - (1 if frame in [2,6] else 0))
+	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
+	var source := body(role,dir,Pose.LADEN,frame).position + Vector2(24,43)
+	on.draw_texture_rect_region(PEOPLE[on.model.s.culture],Rect2(p.round()+patch.position,patch.size),Rect2(source+patch.position,patch.size))

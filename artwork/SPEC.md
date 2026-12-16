@@ -27,6 +27,8 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state. Add a one-pixel light rim along the upper and left edges of working people where their outfits blend into timber or earth. Ignore translucent neighbours so one highlight can never spread into the next.
 
+**Decision · 2026-12-16.** Use a shared [body](figure.mjs) and [facial details](features.mjs) on land and at sea. Keep the eye line about 29 pixels above ground and the hips 14 above it. Use a nine-pixel skull, a bent knee and ankle at each passing step and a counter-swing through the shoulders. The hand in front of each load is a small second draw of the carrier's actual fingers. Test feet, headwear, grips and rank marks in a full scene.
+
 ## Settlements
 
 **Decision · 2026-12-16.** Use four architectural vocabularies and a shared workshop apron. The [facade generator](architecture.mjs) uses arches, stone columns and tile or patina roofs for Aurelia, earthen terraces and indigo sunshades for the Saffron League, timber courses, crossed gables and turf or shingles for the Fjord Clans, and bracketed roofs, latticework and lanterns for Jade Rivers. Hull and rigging in [hull.mjs](hull.mjs) share the same projected deck for the catalogue previews and live vessels. A high square sail, striped lateen, broad striped sail or ribbed fan gives each fleet a visible signature. Keep the four fictional settings consistent across houses, work yards, landmarks, fortifications, the selection cards and the building menu.

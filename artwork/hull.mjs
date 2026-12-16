@@ -105,7 +105,7 @@ export function hull(s,heritage,type,angle,frame,preview=false){
   function sailor(u,v,worker,role){
     const [x,y]=at(u,v,sheer(u)+1)
     const deck=Object.create(s)
-    const dx=Math.round(x), dy=Math.round(y)+(small?7:2)
+    const dx=Math.round(x), dy=Math.round(y)+(small?10:2)
     deck.pivot=[s.pivot[0]+dx,s.pivot[1]+dy]
     const [gx,gy]=citizen(deck,heritage,role,0,worker?poses.stir:poses.idle,frame,small)
     return [dx+gx,dy+gy]

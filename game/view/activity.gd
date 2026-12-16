@@ -86,7 +86,7 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 		pose = Pen.Pose.LADEN
 	Pen.person(on,on.model.s.get("culture",0),WORKERS[kind],angle,pose,frame,p)
 	if phase>0.6875:
-		Pen.cargo(on,Book.RECIPES[kind].out,p,v,frame)
+		Pen.cargo(on,Book.RECIPES[kind].out,p,v,frame,WORKERS[kind])
 	elif busy:
 		Workshop.mallet(on,p,t,int(side))
 		if frame<4:

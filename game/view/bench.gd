@@ -19,7 +19,7 @@ static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left :=
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)
 	Pen.person(on,on.model.s.get("culture",0),role,1 if left else 0,pose,f,p)
 	if cargo:
-		Pen.cargo(on,cargo,p,Vector2.LEFT if left else Vector2.RIGHT,f)
+		Pen.cargo(on,cargo,p,Vector2.LEFT if left else Vector2.RIGHT,f,role)
 
 static func cloud(on: Node2D, p: Vector2, t: float, color: Color, scatter := false) -> void:
 	for i in 6:

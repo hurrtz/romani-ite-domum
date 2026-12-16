@@ -342,7 +342,7 @@ func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
 	for index in carriers:
-		var delta: Vector2 = (carriers[index]-at-Vector2(0,15)) / Vector2(10,17)
+		var delta: Vector2 = (carriers[index]-at-Vector2(0,18)) / Vector2(10,20)
 		if delta.length_squared() < closest:
 			nearest = index
 			closest = delta.length_squared()
@@ -373,14 +373,15 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	if show_marker and person.id == subject:
-		var top := p-Vector2(0,35+roundf(sin(elapsed*6.0)*1.5))
+		var top := p-Vector2(0,44+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
 			var w: int = pair[0]
 			for i in w:
 				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
-	Pen.person(self,model.s.get("culture",0),Pen.PORTERS[person.badge%Pen.PORTERS.size()],angle,pose,frame,p)
+	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
+	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
-		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame)
+		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame,role)
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]

@@ -41,7 +41,7 @@ static func sight(on) -> Rect2:
 	var area := Rect2()
 	for i in March.count(m):
 		var pos := March.member(s,m,i,on.fraction).origin
-		var frame := Rect2(pos-Vector2(16,35),Vector2(32,36))
+		var frame := Rect2(pos-Vector2(16,42),Vector2(32,44))
 		area = frame if i==0 else area.merge(frame)
 	if on.tracking or (on.subject<0 and on.focus<0 and on.global_scale.x>=1.8 and on.visible_area.get_center().distance_to(area.get_center())<121):
 		return area
@@ -131,7 +131,7 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
 		Pen.person(on,s.culture,3 if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
 		if laden:
-			Pen.cargo(on,"chest" if home else "treaty",p,v,f)
+			Pen.cargo(on,"chest" if home else "treaty",p,v,f,3 if m.choice=="search" else 2)
 
 	if index==0 and m.stage=="back" and Party.success(m):
 		var id: int = s.landmarks[m.cell].id
