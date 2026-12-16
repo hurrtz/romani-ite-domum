@@ -17,9 +17,8 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 		var p: Dictionary = old.get(key,{})
 		if p.is_empty():
 			p = {"line":line, "position":(line.size()-1)*0.5, "velocity":0.0, "job":-1,
-				"extra":-1, "loaded":false, "wait":0, "badge":s.badges, "mule":false,
+				"extra":-1, "loaded":false, "wait":0, "badge":-1, "mule":false,
 				"runs":0, "forward":true}
-			s.badges += 1
 		else:
 			old.erase(key)
 		p.id = crew.size()
@@ -28,26 +27,39 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			s.freight[p.job].runner = p.id
 		if p.extra >= 0:
 			s.freight[p.extra].runner = p.id
-	# Split or merged streets can have several old consignments. Give the
-	# first one the new carrier, let the others wait for collection.
-	for former in old.values():
-		if former.job < 0:
-			continue
-		var q: Dictionary = s.freight[former.job]
-		var hand: Dictionary = crew[owner(q,graph)]
-		q.runner = -1
-		if former.extra >= 0:
-			s.freight[former.extra].runner = -1
-		if hand.job >= 0:
-			continue
-		var cell: int = q.path[q.cursor]
-		var frac: float = former.position - former.line.find(cell)
-		hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
-		hand.badge = former.badge
-		hand.loaded = former.loaded
-		hand.job = former.job
-		hand.forward = forward(q,hand.line)
-		q.runner = hand.id
+	# A merge leaves only one post. Keep a laden team first, then a worker
+	# approaching a pickup, then someone at rest on a surviving edge.
+	for stage in 3:
+		for former in old.values():
+			var priority := 0 if former.loaded else (1 if former.job >= 0 else 2)
+			if priority != stage:
+				continue
+			var edge := mini(floori(former.position),former.line.size()-2)
+			var cell: int = former.line[edge]
+			var key := Sections.edge(cell,former.line[edge+1])
+			if former.job >= 0:
+				var q: Dictionary = s.freight[former.job]
+				cell = q.path[q.cursor]
+				key = Sections.edge(cell,q.path[q.cursor+1])
+				q.runner = -1
+				if former.extra >= 0:
+					s.freight[former.extra].runner = -1
+			if not graph.owner.has(key):
+				continue
+			var hand: Dictionary = crew[graph.owner[key]]
+			if hand.badge >= 0:
+				continue
+			var frac: float = former.position - former.line.find(cell)
+			hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
+			for field in ["badge","runs","mule","loaded","job","extra","forward","wait"]:
+				hand[field] = former[field]
+			for load_id in [hand.job,hand.extra]:
+				if load_id >= 0:
+					s.freight[load_id].runner = hand.id
+	for hand in crew:
+		if hand.badge < 0:
+			hand.badge = s.badges
+			s.badges += 1
 	s.carriers = crew
 
 static func owner(q: Dictionary, graph: RefCounted) -> int:
@@ -127,9 +139,10 @@ static func harness(town) -> void:
 		if p.mule:
 			spare -= 1
 			continue
-		var key := Sections.edge(p.line.front(),p.line[1])
-		if s.fortified.has(key):
-			waiting.append(p)
+		for i in range(1,p.line.size()):
+			if s.fortified.has(Sections.edge(p.line[i-1],p.line[i])):
+				waiting.append(p)
+				break
 	for p in waiting:
 		if spare <= 0:
 			if town.available(G.HOME,"mule") <= 0:

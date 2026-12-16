@@ -30,7 +30,7 @@
 ## Road traffic
 
 - Bends, branches, entrances and dead ends receive flags. An uninterrupted run may contain up to four edges. A voluntary flag adds a carrier and another handoff.
-- A delivery may be on a shoulder, in a pannier or waiting at a flag. It counts only once and stays booked to its destination. Changing flags preserves all loads.
+- A delivery may be on a shoulder, in a pannier or waiting at a flag. It counts only once and stays booked to its destination. Changing flags preserves all loads. A split keeps a carrier with their load and mule. A merge gives a laden team the combined section first. Other goods wait at the last plot reached until a carrier comes for them.
 - Recent laden crossings add to a stretch's wear. The count decays by 0.8% per second. At ten, reinforce the crossing and pave both adjacent road plots. Assign the village's first two mules to reinforced sections. A mule lets its carrier move 24% faster and take a second load in the same direction.
 - Shell paving buys speed early. It does not award a mule. Clearing an edge removes its accumulated traffic improvements.
 

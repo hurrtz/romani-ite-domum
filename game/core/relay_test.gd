@@ -43,14 +43,28 @@ func _init() -> void:
 			assert(sim.s.carriers.size() == 3 + edited%2)
 		if tick%10 == 0:
 			assert(disk.valid({"version":Disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
-		if doubled and snapshot.is_empty():
+		if snapshot.is_empty() and sim.s.carriers.any(func(p): return p.loaded and p.extra >= 0 and p.line.size() > 2):
 			snapshot = sim.s.duplicate(true)
 	assert(stops.size() == 3 and waiting and doubled and edited == 10)
 	assert(sim.s.fortified.size() == 5 and sim.s.paving.size() == 4)
 	assert(sim.s.deliveries == 29 and sim.s.handoffs > 50)
 	assert(sim.amount(G.HOME,"log") == 32 and sim.s.freight.is_empty())
 	var copy := Sim.new()
-	copy.restore(snapshot)
+	assert(not snapshot.is_empty())
+	copy.restore(snapshot.duplicate(true))
+	# A flag on a section in use must keep the original team and both loads.
+	var pair: Dictionary = snapshot.carriers.filter(func(p): return p.extra >= 0 and p.loaded and p.line.size() > 2)[0]
+	var change := Sim.new()
+	change.restore(snapshot.duplicate(true))
+	var line: Array = pair.line
+	assert(change.toggle_flag(line[1]) == "")
+	var seated: Dictionary = change.s.carriers[change.s.freight[pair.job].runner]
+	assert(seated.badge == pair.badge and seated.runs == pair.runs)
+	assert(seated.mule and seated.extra == pair.extra and seated.loaded)
+	assert(change.s.freight[pair.extra].runner == seated.id)
+	assert(change.toggle_flag(line[1]) == "")
+	assert(change.s.carriers[pair.id].badge == pair.badge)
+	assert(change.s.carriers[pair.id].extra == pair.extra)
 	while copy.s.tick < sim.s.tick:
 		copy.advance()
 	assert(sim.s == copy.s)
