@@ -138,7 +138,8 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		e.attempts += 1
 	s.report = {"cell":m.cell,"tick":s.tick,"result":m.result,"label":label}
 	s.mission = {}
-	town.notify(label)
+	var news := {"offer":"treaty","battle":"victory","defeat":"defeat"}
+	town.notify(label,news.get(m.result,"recovered"))
 	if not success(m):
 		return
 	e.resolved = s.tick
@@ -155,7 +156,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):
 		s.united_tick = s.tick
 		s.shells += 70
-		town.notify("The four shores are united  ·  +70 shells")
+		town.notify("The four shores are united  ·  +70 shells","united")
 	town.reindex()
 
 static func advance(town) -> void:
@@ -171,7 +172,7 @@ static func advance(town) -> void:
 				return
 			town.consume(s.sites[m.post],supplies(s))
 			next(m,"out")
-			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]])
+			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
 		"out":
 			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
 				next(m,"meet")

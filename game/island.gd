@@ -261,7 +261,8 @@ func _process(delta: float) -> void:
 	sound.mix_frame(delta,sim.raining(),not modal.is_empty())
 	message_left -= delta
 	if message_left <= 0 and not sim.notices.is_empty():
-		tell(sim.notices.pop_front())
+		var note: Dictionary = sim.notices.pop_front()
+		tell(note.text)
 		sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
 	world.life.focus = selected if close_up else -1

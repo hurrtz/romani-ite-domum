@@ -117,7 +117,7 @@ static func pass_edge(town, q: Dictionary) -> void:
 		town.paths.clear()
 		town.revision += 1
 		if s.fortified.size() == 1:
-			town.notify("Busy road reinforced  ·  First mule assigned")
+			town.notify("Busy road reinforced  ·  First mule assigned","mule")
 
 static func harness(town) -> void:
 	var s: Dictionary = town.s

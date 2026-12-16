@@ -275,7 +275,7 @@ func work(cell: int) -> void:
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
-			notify(Book.NAMES[b.kind] + " completed")
+			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			if b.kind == "farm":
 				revision += 1
 		return
@@ -292,7 +292,7 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			b.output += 1
 			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
-			notify("%s joined the watch" % Communities.citizen(s.culture,s.guards.size()-1))
+			notify("%s joined the watch" % Communities.citizen(s.culture,s.guards.size()-1),"recruit")
 		return
 	if b.kind == "house":
 		if b.served <= s.tick:
@@ -314,7 +314,7 @@ func work(cell: int) -> void:
 			if b.stage == Book.STAGES.size():
 				s.launch_tick = s.tick
 				s.shells += Book.LAUNCH_REWARD
-				notify("Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD)
+				notify("Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD,"launch")
 			else:
 				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
 		return
@@ -328,7 +328,7 @@ func work(cell: int) -> void:
 			s.feast_until = s.tick + 45*HZ
 			b.output += 1
 			if b.output == 1:
-				notify("Feast at the inn  ·  Workshops run 20% faster")
+				notify("Feast at the inn  ·  Workshops run 20% faster","feast")
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():
@@ -340,7 +340,7 @@ func work(cell: int) -> void:
 				b.output += 1
 				s.shells += paid.pay
 				s.contracts += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay])
+				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade" if b.kind=="market" else "sailing")
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
@@ -352,7 +352,7 @@ func work(cell: int) -> void:
 				s.shells += paid.pay
 				s.last_sailing = s.tick
 				s.orders += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay])
+				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade" if b.kind=="market" else "sailing")
 		return
 	if not Book.RECIPES.has(b.kind):
 		return

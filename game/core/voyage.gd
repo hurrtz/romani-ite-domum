@@ -38,7 +38,8 @@ func advance() -> void:
 	if rival:
 		rival.advance()
 		if result == "" and winner() != "":
-			notify(winner() + "  ·  Harbour race")
+			var result_key := "won" if s.ribbon else "lost"
+			notify(winner() + "  ·  Harbour race","tie" if winner()=="A draw" else result_key)
 
 func winner() -> String:
 	if not rival:

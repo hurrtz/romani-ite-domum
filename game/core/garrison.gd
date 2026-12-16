@@ -111,7 +111,7 @@ static func train(town, cell: int, b: Dictionary) -> void:
 		trainee.trained += 1
 		trainee.xp += 1
 		if trainee.xp % RANK_STEP == 0:
-			town.notify("%s earned a promotion" % town.Communities.citizen(town.s.culture,trainee.id))
+			town.notify("%s earned a promotion" % town.Communities.citizen(town.s.culture,trainee.id),"promotion")
 
 static func assign(town) -> void:
 	var s: Dictionary = town.s
@@ -148,7 +148,7 @@ static func advance(town) -> void:
 			if g.station != G.HOME:
 				changed = true
 				if roster(s,g.station).size() == 1:
-					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended")
+					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
 	if changed:
 		town.reindex()
 	if s.tick % 8 == 0:

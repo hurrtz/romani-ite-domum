@@ -102,7 +102,7 @@ static func discover(town) -> Dictionary:
 		var e: Dictionary = s.landmarks[cell]
 		if e.found < 0 and town.territory.has(cell):
 			e.found = s.tick
-			town.notify("Discovered %s  ·  See Council" % NAMES[e.id])
+			town.notify("Discovered %s  ·  See Council" % NAMES[e.id],"discovery")
 		if e.resolved >= 0:
 			relics[e.id] = true
 	return relics

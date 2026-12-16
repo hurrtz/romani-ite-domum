@@ -92,3 +92,7 @@ stateDiagram-v2
 **Decision · 2026-12-16.** Prefer meadow trails and allow woodland passes. March at 1.2 seconds per plot. Each 2.4-second round adds independent variation from −2 to +2 to the strength of each side. Ties favour the visiting party. A recruit contributes four strength and each rank adds two. Seed each round by location, island, attempt and round. Loading or pausing cannot reroll the outcome.
 
 Release unused goods and prizes through real road deliveries. Subtract outbound reservations from available input when an order changes. On a victorious return, award experience only to participants. An accepted gift adds one guard who walks to the Hall. The third accession pays 70 shells once. [Scenario tests](expedition_test.gd) check outcomes, exact mid-round continuation, the stationary sentry, cancellation, conservation and duplicate claims.
+
+## Notices
+
+**Decision · 2026-12-16.** Keep the latest eight notices outside the saveable simulation. Each pairs a display string with a stable event name. The interface chooses whether and when to play a related voice. Rules, turn timing and restored state do not depend on audio or presentation text.

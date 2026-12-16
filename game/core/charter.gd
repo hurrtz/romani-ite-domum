@@ -55,7 +55,7 @@ func advance() -> void:
 		finish_salvage()
 		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
 			s.shells += 4
-			notify(MILESTONES[s.chapter].title + "  ·  +4 shells")
+			notify(MILESTONES[s.chapter].title + "  ·  +4 shells","light" if s.chapter == MILESTONES.size()-1 else "milestone")
 			s.chapter += 1
 			s.ribbon = s.chapter == MILESTONES.size()
 			if s.ribbon:

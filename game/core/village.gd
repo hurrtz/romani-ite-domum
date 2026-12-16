@@ -121,8 +121,10 @@ func of_kind(kind: String) -> int:
 			return cell
 	return -1
 
-func notify(message: String) -> void:
-	notices.push_back(message)
+# Player-facing notices are transient. Consumers use stable event names so
+# changing the wording never changes which sound or caption is selected.
+func notify(message: String, event := "") -> void:
+	notices.push_back({"text":message,"event":event})
 	if notices.size() > 8:
 		notices.pop_front()
 
