@@ -176,7 +176,7 @@ func report() -> void:
 	var e: Dictionary = sim.s.landmarks[m.cell]
 	write(Atlas.NAMES[e.id],35,y+32,20,IVORY,display)
 	var state: String = Party.STAGES[m.stage]
-	if m.choice == "battle" and m.stage == "meet":
+	if m.choice in Party.MATCHES and m.stage == "meet":
 		state = "Rounds   %d  –  %d" % [Party.score(m),m.rounds.count(false)]
 	write(state,35,y+62,16,GOLD,heavy)
 	button(Rect2(33,y+82,228,41),"Check supplies" if m.stage=="packing" else "Follow the party","council" if m.stage=="packing" else "journey",game.council.following)

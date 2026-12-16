@@ -173,6 +173,9 @@ const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "brea
 	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
 	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6}
 
+static func numbered(count: int, noun: String) -> String:
+	return "%d %s%s" % [count,noun,"" if count==1 else "s"]
+
 static func quantity(good: String, units: int) -> String:
 	var name: String = GOODS[good].to_lower()
 	if units == 1:

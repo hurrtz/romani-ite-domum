@@ -1,5 +1,6 @@
 extends "paint.gd"
 
+const Partners = preload("partners.gd")
 const Watch = preload("../core/garrison.gd")
 const People = preload("../core/communities.gd")
 var game
@@ -44,10 +45,12 @@ func garrison_panel() -> void:
 		var traveling: bool = not g.path.is_empty() or deployed
 		Pen.person(self,g.get("origin",sim.s.culture),Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()],0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
 		write(Watch.full_name(sim.s,g),left+60,row.position.y+23,16,IVORY,heavy)
-		var biography := "%d wins  ·  %d drills" % [g.wins,g.trained]
+		var biography := Book.numbered(g.wins,"win")+" · "+Book.numbered(g.trained,"drill")
+		if g.get("medals",0)>0:
+			biography += " · "+Book.numbered(g.medals,"medal")
 		if g.get("origin",sim.s.culture) != sim.s.culture:
 			biography = Atlas.NAMES[g.origin+Atlas.CULTURE]+"  ·  "+biography
-		write(biography,left+60,row.position.y+41,13,FAINT)
+		write(biography,left+60,row.position.y+41,12 if length_of(biography,13)>223 else 13,FAINT)
 		write(("On mission" if deployed else "On the road") if traveling else Watch.RANKS[rank],left+292,row.position.y+31,15,MINT if traveling else GOLD,heavy)
 		write("Rank %d   ·   %d XP" % [rank+1,g.xp],left+414,row.position.y+23,14,IVORY)
 		progress_bar(Rect2(left+414,row.position.y+31,104,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
@@ -90,7 +93,7 @@ func garrison_panel() -> void:
 	write(lesson,right+22,top+174,15,GOLD,heavy)
 	progress_bar(Rect2(right+22,top+187,277,8),b.drill/Watch.TRAIN_SECONDS)
 	button(Rect2(right+21,top+211,280,45),"Stop practice" if b.train else "Start practice","train",b.train)
-	lines("Each victory gives every participant 4 XP. Four points earn a new rank, up to Captain.",right+22,top+293,276,15,FAINT,21)
+	lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to Captain.",right+22,top+293,276,15,FAINT,21)
 	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
@@ -139,10 +142,10 @@ func council_panel() -> void:
 				Pen.cache(self,place.id,9 if place.resolved>=0 else 0,pos+Vector2(40,56 if place.id==Atlas.TRADE else 46),.68)
 			else:
 				Pen.miniature(self,"outpost",place.id-Atlas.CULTURE,Rect2(pos+Vector2(9,8),Vector2(62,62)),1.0)
-			if place.resolved >= 0:
-				desc = Atlas.RELICS[place.id]
-			elif key == s.mission.get("cell"):
+			if key == s.mission.get("cell"):
 				desc = Party.STAGES[s.mission.stage]
+			elif place.resolved >= 0:
+				desc = Atlas.RELICS[place.id] if cache else "Trade or play games"
 			else:
 				desc += "   ·   Discovered"
 		write(title,pos.x+80,pos.y+32,18,GOLD if focus else IVORY,display)
@@ -203,6 +206,15 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	write(Atlas.NAMES[e.id],x+150,y+54,24,IVORY,display)
 	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
 	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")
+	if village and e.resolved>=0:
+		Partners.standing(self,p,e)
+		if not m.is_empty():
+			in_progress(p,state,m)
+		elif not state.posts.is_empty():
+			Partners.prepare(self,p,state,e)
+		else:
+			outside_border(p)
+		return
 	plate(Rect2(x+20,y+127,614,104),DEEP)
 	Pen.relic(self,e.id,p+Vector2(73,178),72)
 	write(Atlas.RELICS[e.id],x+125,y+164,19,GOLD,heavy)
@@ -216,21 +228,22 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 		register(Rect2(pos-Vector2(16,16),Vector2(66,32)),"stock/"+good,Book.GOODS[good])
 		index += 1
 	if e.resolved >= 0:
-		var result: String = {"search":"Treasure recovered","offer":"Joined by agreement","battle":"United after battle"}[e.choice]
+		var result := "Treasure recovered"
 		centered(result,Rect2(x+10,y+263,634,42),23,MINT,display)
 		var note := "Your community keeps this relic for the rest of the voyage."
-		if village:
-			note += " " + People.DESCRIPTIONS[e.id-Atlas.CULTURE]
 		lines(note,x+53,y+345,554,17,IVORY,24)
 		button(Rect2(x+49,y+419,270,48),"Inspect supplies","ledger")
 		button(Rect2(x+333,y+419,270,48),"See this relic","treasury",true,"","chest")
 	elif not m.is_empty():
 		in_progress(p,state,m)
 	elif state.posts.is_empty():
-		lines("This place is outside your border. Bring it within reach of a staffed garrison before sending anyone.",x+47,y+306,550,18,IVORY,25)
-		button(Rect2(x+154,y+414,346,48),"Plan the frontier","frontier",true)
+		outside_border(p)
 	else:
 		prepare_party(p,state,e,village)
+
+func outside_border(p: Vector2) -> void:
+	lines("This place is outside your border. Bring it within reach of a staffed garrison before sending anyone.",p.x+47,p.y+306,550,18,IVORY,25)
+	button(Rect2(p.x+154,p.y+414,346,48),"Plan the frontier","frontier",true)
 
 func in_progress(p: Vector2, state, m: Dictionary) -> void:
 	var x := p.x
@@ -251,7 +264,10 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 		button(Rect2(x+320,y+422,307,48),"See departure post","inspect/%d"%m.post,true)
 	else:
 		var desc := "The party will bring the result back to its post."
-		if m.choice == "battle":
+		if m.choice=="caravan":
+			desc = ("Bringing home    " if m.stage=="back" else "Travelling    ")+Book.label(m.pack)
+			Partners.goods(self,p+Vector2(26,365),m.pack)
+		if m.choice in Party.MATCHES:
 			desc = "Rounds won    %d  –  %d" % [Party.score(m),m.rounds.count(false)]
 		centered(desc,Rect2(x+15,y+311,624,41),17,MINT)
 		button(Rect2(x+156,y+421,342,48),"Follow the party","journey",true)

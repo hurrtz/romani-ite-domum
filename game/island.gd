@@ -418,7 +418,7 @@ func act(command: String) -> void:
 		"change","depart","reserve","page","relieve":
 			if not watching:
 				council.change_watch(self,parts[0],arg)
-		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","crew","strongest","send","recall":
+		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","crew","review","strongest","send","recall":
 			if not watching:
 				council.handle(self,parts[0],arg)
 		"visit": visit()

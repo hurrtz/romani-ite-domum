@@ -63,12 +63,12 @@ func view(game, target: int) -> void:
 	post = -1
 	people = []
 	squad = 0
-	approach = "search" if e.id < Atlas.CULTURE else "offer"
+	approach = "search" if e.id < Atlas.CULTURE else ("caravan" if e.resolved>=0 else "offer")
 	if not sim.s.mission.is_empty():
 		if sim.s.mission.cell == cell:
 			departure(sim,sim.s.mission.post)
 		return
-	if e.resolved >= 0:
+	if e.resolved >= 0 and e.id<Atlas.CULTURE:
 		return
 	if e.found < 0 or posts.is_empty():
 		suggestion = Atlas.suggest(sim,cell)
@@ -163,7 +163,7 @@ func handle(game, action: String, arg: String) -> void:
 			if not posts.is_empty():
 				departure(sim,posts[(posts.find(post)+1)%posts.size()])
 		"approach":
-			if arg in ["offer","battle"]:
+			if Party.allowed(s.landmarks[cell],arg) and game.modal=="council":
 				approach = arg
 		"squad":
 			if people.size()>1:
@@ -171,15 +171,21 @@ func handle(game, action: String, arg: String) -> void:
 		"crew":
 			if game.modal=="battle":
 				toggle_guard(game,int(arg))
+		"review":
+			if game.modal=="battle":
+				game.modal="council"
+				game.message_left=0
+				if squad<1:
+					departure(sim,post)
 		"strongest":
 			if game.modal=="battle":
 				departure(sim,post)
 				game.message_left = 0
 		"send":
-			if approach == "battle" and game.modal == "council" and squad > 0:
+			if approach in Party.MATCHES and game.modal == "council" and squad > 0:
 				game.modal = "battle"
 				return
-			var reason := Party.begin(sim,cell,post,approach,squad,selected() if approach=="battle" else [])
+			var reason := Party.begin(sim,cell,post,approach,squad,selected() if approach in Party.MATCHES else [])
 			if not reason.is_empty():
 				game.tell(reason)
 				return

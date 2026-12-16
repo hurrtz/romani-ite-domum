@@ -19,14 +19,16 @@ static func draw(on) -> void:
 	var state = on.game.council
 	var s: Dictionary = on.sim.s
 	var e: Dictionary = s.landmarks[state.cell]
+	var games: bool = state.approach=="games"
+	var vs := Party.opponent(e,state.approach)
 	var crew: Array = state.selected()
 	var roster := Party.muster(s,state.post)
 	var power := Party.strength(s,crew)
 	var count := crew.size()
 	var h := 718.0-maxi(0,7-maxi(4,roster.size()))*42
 	var page := Rect2(on.size/2-Vector2(508,h/2),Vector2(1016,h))
-	var back := "landmark/%d" % state.cell
-	on.window(page,"March to %s?" % Atlas.NAMES[e.id],back)
+	var back := "review" if games else "landmark/%d" % state.cell
+	on.window(page,("Play at %s?" if games else "March to %s?") % Atlas.NAMES[e.id],back)
 	var x := page.position.x
 	var y := page.position.y
 	var floor_y := page.end.y
@@ -67,15 +69,21 @@ static func draw(on) -> void:
 		on.lines("Your sentry keeps the border in place. Swap travellers here to give a new recruit a chance to earn a rank.",left+127,low+height*.5-12,426,15,on.FAINT,21)
 	var col := right+22
 	var top := y+171
-	on.write("Strength    %d    to    %d" % [power,e.defence],col,top,21,on.IVORY,on.display)
-	var percent := Party.estimate(power,e.defence)
+	on.write("Strength    %d    to    %d" % [power,vs],col,top,21,on.IVORY,on.display)
+	var percent := Party.estimate(power,vs)
 	var tint: Color = on.MINT if percent>=.5 else on.ORANGE
 	on.progress_bar(Rect2(col,top+18,327,10),percent if count else 0)
-	on.write(chance(power,e.defence) if count else "Select at least one guard",col,top+60,16,tint,on.heavy)
+	on.write(chance(power,vs) if count else "Select at least one guard",col,top+60,16,tint,on.heavy)
 	on.lines("First to three rounds wins. Either side can gain or lose up to two points per round. Your party wins ties.",col,top+96,328,16,on.IVORY,22)
 	Pen.icon(on,"ration",Vector2(col+20,top+178),31)
 	on.write(Book.quantity("ration",count),col+44,top+184,17,on.GOLD,on.heavy)
-	on.lines("Spent on departure, even in defeat. A win gives each traveller 4 XP up to Captain. The village joins you and the offer closes.",col,top+226,323,16,on.IVORY,22)
+	if games:
+		Pen.icon(on,"meal",Vector2(col+20,top+216),29)
+		Pen.icon(on,"cider",Vector2(col+58,top+216),31)
+		on.write("1 meal and 1 cider",col+88,top+222,16,on.GOLD,on.heavy)
+		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to Captain.",col,top+260,326,16,on.IVORY,22)
+	else:
+		on.lines("Spent on departure, even in defeat. A win gives each traveller 4 XP up to Captain. The village joins you and the offer closes.",col,top+226,323,16,on.IVORY,22)
 	if roster.size()>=6:
 		Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(col,top+322,328,span-370),1.35)
 	on.button(Rect2(x+27,floor_y-71,303,46),"Back to council",back)

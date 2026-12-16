@@ -77,6 +77,8 @@ func destinations(good: String) -> String:
 	if good == "mule": list.append("busy roads")
 	if good == "coin": list.append("paid practice")
 	if good == "ration": list.append("expeditions")
+	if good in ["ration","meal","cider"]: list.append("friendly games")
+	if preload("../core/exchange.gd").uses(good): list.append("caravans")
 	if Book.CONTRACTS.any(func(o): return o.cargo.has(good)): list.append("market")
 	if Book.ORDERS.any(func(o): return o.cargo.has(good)): list.append("ship orders")
 	if Book.STAGES.any(func(o): return o.needs.has(good)): list.append("shipyard")

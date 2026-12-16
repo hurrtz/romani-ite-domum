@@ -65,3 +65,7 @@ Open or dismiss the chart with M. The corner map also has an M button. While the
 ## Expedition review
 
 In a battle review, check or uncheck any guard from the departure post. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Refuse selection of the last sentry. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
+
+## Partners
+
+From Council or the map, open a joined village. See how the village joined, its relic, completed trades and match victories. Show the post and switch departure points when more than one reaches the settlement. Choose a caravan for the next local commission, or tug-of-war for friendly competition. Link ingredients to their stock reports and show actual cargo on each leg. Review a team by name before departure. The [partner walkthrough](partners_test.gd) follows a delivery, a match and withdrawal of the last garrison.
