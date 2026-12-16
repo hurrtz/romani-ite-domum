@@ -47,3 +47,5 @@ For a friendly match, keep the faces of the chosen guards. They set down their s
 Light a discovered settlement after sunset. Add the second standard and its lamp after unification. Leave hidden settlements dark. Keep travelling parties visible behind roofs in close-up, when following them and when watching them pass at a fixed point.
 
 Deer and hares share the landscape with settlers. Let them crop the grass, look up and move with the seasons and the game clock. Let them walk behind foreground trees and cross meadows in front of crops.
+
+Watch the hunter kneel over tracks, look up, follow the animal into cover and tie the hide onto a wrapped parcel. The animal disappears in the brush. Keep the scene non-graphic. Birds scatter, the hunter carries the catch home and both products reach the hut together.

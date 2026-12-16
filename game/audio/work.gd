@@ -14,6 +14,7 @@ const CLIPS := {
 	"dig":preload("work/dig.wav"),"wheel":preload("work/wheel.wav"),"ceramic":preload("work/ceramic.wav"),
 	"rake":preload("work/rake.wav"),"pail":preload("work/pail.wav"),"curds":preload("work/curds.wav"),
 	"pick":preload("work/pick.wav"),"press":preload("work/press.wav"),"sizzle":preload("work/sizzle.wav"),
+	"leaves":preload("work/leaves.wav"),"flush":preload("work/flush.wav"),
 	"pull":preload("work/pull.wav"),"applause":preload("work/applause.wav")
 }
 # The threshold is part of the production cycle. Optional repeats are in
@@ -54,7 +55,7 @@ const SOUNDS := {
 	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
+const TRIM := {"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
 var source
@@ -110,6 +111,16 @@ static func work(town, cell: int, old: float) -> String:
 		return "hammer" if crossed(old,b.progress,grade+.5,1.0) else ""
 	if b.has("harvest"):
 		return timber(b,old)
+	if b.has("hunt"):
+		var times: Array = town.Hunter.times(b.hunt)
+		if crossed(old,b.progress,times[0]+.37):
+			return "leaves"
+		if crossed(old,b.progress,times[1]+.55):
+			return "flush"
+		if crossed(old,b.progress,times[2]+.82):
+			return "cloth"
+		if crossed(old,b.progress,times[4]+.68):
+			return "flag"
 	if b.has("tending"):
 		var stages: Array = town.Forester.times(b.tending)
 		if crossed(old,b.progress,stages[0]+.39) or crossed(old,b.progress,stages[0]+1.19):
@@ -168,6 +179,8 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		var id := work(town,cell,old)
 		if id:
 			var origin: int = b.harvest.tree if b.has("harvest") and id!="planks" else cell
+			if b.has("hunt") and id!="flag":
+				origin = b.hunt.trail.back()
 			if b.has("tending"):
 				origin = b.tending.tree
 			events.append([id,G.pos(origin),cell,2 if id=="fall" else 0])

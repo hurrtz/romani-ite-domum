@@ -332,3 +332,47 @@ for(const [ms,energy] of [[43,.16],[71,.11],[113,.092],[181,.06]]){
   }
 }
 finish()
+
+function leafEcho(){
+  let low=0,mid=0
+  for(let i=0;i<data.length;i++){
+    low+=.35*(data[i]-low)
+    mid+=.56*(low-mid)
+    data[i]=mid*.9+data[i]*.1
+  }
+  for(const [ms,energy] of [[43,.19],[106,.14],[168,.09]]){
+    const shift=Math.round(ms*rate/1000)
+    for(let i=shift;i<data.length;i++)data[i]+=data[i-shift]*energy
+  }
+}
+// Soft footfalls in leaf litter. Light clicks break up the low rustle.
+begin('leaves',.96)
+for(const beat of [.02,.47]){
+  rustle(beat,.34,.58,.13,33)
+  hit(beat+.06,81,[1,1.6,2.1],.18,.16,.29)
+  for(let i=0;i<38;i++){
+    const a=beat+.045+.26*random()**1.5
+    layer(a,.036,.027+.11*random(),(t,f)=>noise()*Math.exp(-f*13))
+  }
+}
+leafEcho()
+finish()
+
+// A quick movement through a bush, with the wingbeats of three startled birds.
+begin('flush',1.62)
+rustle(.007,.61,.58,.16,15)
+for(let i=0;i<40;i++){
+  const a=.12+.34*random()
+  layer(a,.04,.05+.08*random(),(t,f)=>noise()*Math.exp(-f*11))
+}
+for(let j=0;j<3;j++){
+  const at=.20+.125*j
+  for(let i=0;i<6;i++)rustle(at+.162*i,.128,.75*(1-i*.136),.08)
+  let phase=0
+  layer(at+.09,.31,.033,(t,f)=>{
+    phase+=tau/rate*(1680-130*j+750*sine(f*3.1)+62*sine(t*91)+37*noise())
+    return (sine(phase)+.16*sine(2*phase))*sine(Math.PI*f)*(.6+.4*sine(t*59))
+  })
+}
+leafEcho()
+finish()

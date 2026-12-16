@@ -11,6 +11,7 @@ const Freight = preload("freight.gd")
 const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
+const Tracker = preload("tracker.gd")
 const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
@@ -42,6 +43,7 @@ var subject := -1
 var show_marker := false
 var tracking := false
 var sight := Rect2()
+var field_mask := Rect2()
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or static_revision != town.revision or season != town.season():
@@ -53,6 +55,8 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 	fraction = alpha
 	elapsed = (model.s.tick + alpha) * model.STEP
 	sight = Visits.sight(self)
+	var work := field(town,focus,alpha) if focus>=0 else {}
+	field_mask = Rect2() if work.is_empty() else Rect2(work.pos+Vector2(-93,.01),Vector2(186,103))
 	queue_redraw()
 
 func prop(point: Vector2, id: int, size: float) -> void:
@@ -136,6 +140,8 @@ func draw_queue(p: Vector2, goods: Array) -> void:
 
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
+	if b.has("hunt"):
+		return Tracker.job(town,cell,alpha)
 	if b.has("tending"):
 		return Nursery.job(town,cell,alpha)
 	if b.has("harvest"):
@@ -155,6 +161,8 @@ func _draw() -> void:
 		var b: Dictionary = model.s.sites[cell]
 		if b.has("hiring"):
 			Colleagues.collect(self,objects,cell,b)
+		if b.has("hunt") and visible_area.grow(575).has_point(G.pos(cell)):
+			Tracker.collect(self,objects,cell)
 		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
 			var motion := Nursery.job(model,cell,fraction)
 			if model.s.stumps.has(motion.tree):
@@ -273,6 +281,8 @@ func _draw() -> void:
 			if blocking and ghost(obj,cut):
 				continue
 		match obj[1]:
+			"hunt": Tracker.draw(self,obj[3])
+			"bush": Tracker.brush(self,obj[3])
 			"wild": Fauna.draw(self,obj[3],obj[4])
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
 			"plant": Nursery.draw(self,obj[3])
@@ -348,7 +358,7 @@ func ghost(obj: Array, tree: int) -> bool:
 	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
 	match obj[1]:
 		"house":
-			if obj[3] == focus:
+			if obj[3] == focus and not field_mask.has_point(obj[2]):
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
 			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale)

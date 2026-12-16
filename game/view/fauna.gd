@@ -29,7 +29,7 @@ static func motion(a: Dictionary, tick: float) -> Dictionary:
 static func collect(on: Node2D, objects: Array) -> void:
 	var s: Dictionary = on.model.s
 	for a in s.wildlife:
-		if a.has("return_at"):
+		if a.has("return_at") or a.has("hunter"):
 			continue
 		if not on.visible_area.grow(88).has_point(G.pos(a.cell)):
 			continue
@@ -40,5 +40,5 @@ static func draw(on: Node2D, kind: int, anim: Dictionary) -> void:
 	var p: Vector2 = anim.pos
 	var src := Rect2(Vector2(anim.frame,4*kind+anim.pose)*SIZE,SIZE)
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if anim.flip else 1,1))
-	on.draw_texture_rect_region(GAME,Rect2(Vector2(-40,-62),SIZE),src)
+	on.draw_texture_rect_region(GAME,Rect2(Vector2(-40,-62),SIZE),src,Color(1,1,1,anim.get("opacity",1.0)))
 	on.draw_set_transform(Vector2.ZERO)

@@ -44,3 +44,5 @@ Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [C
 **Decision · 2026-12-16.** Use a passing hoofbeat for the caravan and a jingle when the merchant hands over the payment. During a match, hear boots, rope and applause. Battles retain the sound of shields. [Visit checks](visits_test.gd) cross event boundaries by up to seven ticks and require one payment per trade and a separate sound for each round. When following a party favour its sounds over incidental traffic. Keep ordinary volume and repetition limits.
 
 **Decision · 2026-12-17.** Track planting and timber work at the plot. Hear two shovel strokes, earth raked back over the roots and water poured when the sapling is in. The [planting walkthrough](../view/planting_test.gd) checks the sequence for a meadow and a stump across all four communities.
+
+**Decision · 2026-12-17.** Time two quiet footfalls on leaf litter to the tracking phase. Place the sound of the bush and departing birds at the actual grazing spot. Cloth moves as the hunter wraps the parcel. The final tap sounds at the hut.

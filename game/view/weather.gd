@@ -11,6 +11,7 @@ var night := 0.0
 var precipitation := 0.0
 var area: Rect2
 var sight := Rect2()
+var field_mask := Rect2()
 var bloom := GradientTexture2D.new()
 var lights := []
 
@@ -83,7 +84,7 @@ func _draw() -> void:
 		for cell in sim.s.sites:
 			var p := G.pos(cell)
 			var site: Dictionary = sim.s.sites[cell]
-			if not site.ready or not padded.has_point(p):
+			if not site.ready or not padded.has_point(p) or field_mask.has_point(p):
 				continue
 			for offset in Anchors.WINDOWS.get(Pen.key(sim.s.culture,site.kind),[]):
 				pool(p+offset,9,night*0.58)

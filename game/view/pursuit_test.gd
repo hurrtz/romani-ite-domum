@@ -1,0 +1,81 @@
+extends "../tests/play_scene.gd"
+
+const Tracker = preload("tracker.gd")
+const Hunt = Tracker.Hunt
+const Work = preload("../audio/work.gd")
+
+func run() -> void:
+	start()
+	var seen := {}
+	var blocked := false
+	var hut:=G.at(-2,2)
+	for culture in range(4):
+		var town=game.Sim.new()
+		town.begin([144,7,172,927][culture],"village",culture)
+		if culture==1 or culture==3:
+			hut=G.at(-2,0)
+		else:
+			hut=G.at(-2,2)
+		assert(town.build(hut,"hunter")=="")
+		game.replace_game(town,Vector2.ZERO,1.3)
+		game.set_speed(0)
+		var b: Dictionary=town.s.sites[hut]
+		var photos:={}
+		var last:=Vector2.INF
+		var calls:=[]
+		for i in 1500:
+			var before:float=b.progress
+			town.advance()
+			if not b.has("hunt"):
+				if b.output:
+					break
+				continue
+			if game.selected<0:
+				game.act("inspect/"+str(hut))
+				game.act("watch")
+			var sound:=Work.work(town,hut,before)
+			if sound:calls.append(sound)
+			var shot:=Tracker.job(town,hut,0)
+			var n:int=shot.phase
+			seen[shot.kind]=true
+			if n>=Hunt.Phase.WRAP:
+				assert(shot.animal.is_empty() and b.output==0)
+			if last!=Vector2.INF:
+				assert(shot.pos.distance_to(last)<16,str([last,shot.pos,n]))
+			last=shot.pos
+			var moment:float=[.7,.32,.49,.5,.5,.64][n]
+			var key:=str(n)
+			if n==Hunt.Phase.PURSUIT and shot.fraction>.71:key="run"
+			if n==Hunt.Phase.TRACK and shot.fraction>.78:key="look"
+			if photos.has(key) or shot.fraction<moment:continue
+			photos[key]=true
+			b.paused=true
+			assert(Tracker.job(town,hut,.8)==shot)
+			b.paused=false
+			await frame("trail%d-%s"%[culture,key])
+			assert(game.center.is_equal_approx(shot.pos+Vector2(39,-24)))
+			assert(game.world.life.field_mask==game.world.weather.field_mask)
+			if game.world.life.field_mask.has_point(G.pos(hut)):
+				blocked=true
+			if n==Hunt.Phase.PURSUIT and key=="run":
+				game.hidden_ui=true
+				game.close_up=false
+				await frame("flush%d"%culture)
+				assert(Tracker.job(town,hut,0)==shot)
+				game.hidden_ui=false
+				game.close_up=true
+		assert(b.output>0 and photos.size()==8)
+		assert(calls==["leaves","flush","cloth","flag"])
+		for tick in 610:
+			town.advance()
+			if b.has("hunt") and Hunt.phase(b.hunt,b.progress)==Hunt.Phase.HOME:
+				break
+		assert(b.has("hunt"))
+		game.reset_tools()
+		game.hidden_ui=true
+		game.center=Tracker.job(town,hut,0).pos
+		await frame("haul%d"%culture)
+		await restore_shot("haul%d"%culture,"reload%d"%culture)
+	assert(seen.size()==3 and blocked)
+	print("PASS six hunting phases, positions and mid-return replay with game ",seen)
+	await finish()
