@@ -406,6 +406,9 @@ func act(command: String) -> void:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
+		"change","depart","reserve","page","relieve":
+			if not watching:
+				council.change_watch(self,parts[0],arg)
 		"council","landmark","journey","showland","frontier","switchpost","approach","squad","send","recall":
 			if not watching:
 				council.handle(self,parts[0],arg)

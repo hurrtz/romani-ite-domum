@@ -10,7 +10,7 @@ func garrison_panel() -> void:
 	var cell: int = game.selected
 	var b: Dictionary = sim.s.sites[cell]
 	var box := Rect2(size/2-Vector2(470,342),Vector2(940,684))
-	window(box,Book.NAMES[b.kind]+"   ·   The watch")
+	window(box,Book.NAMES[b.kind]+"   ·   Staffing and ranks")
 	var x := box.position.x
 	var y := box.position.y
 	var cap: int = Book.GARRISONS[b.kind].capacity
@@ -18,7 +18,11 @@ func garrison_panel() -> void:
 	var assigned := Watch.roster(sim.s,cell,true)
 	Pen.house(self,b.kind,Vector2(x+87,y+187),sim.s.culture,0.97)
 	write("%d of %d beds filled" % [here.size(),cap],x+158,y+111,21,IVORY,display)
-	write("%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,G.HOME).size()],x+158,y+142,16,FAINT)
+	var change := Watch.incoming(sim.s,cell)
+	var waiting := "%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,G.HOME).size()]
+	if not change.is_empty():
+		waiting = "Relief on the way  ·  "+Watch.full_name(sim.s,change)
+	write(waiting,x+158,y+142,16,FAINT)
 	write("Reach   %.1f plots now   /   %.1f at full strength" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
 	write("REQUESTED GUARDS",x+648,y+111,14,GOLD,heavy)
 	button(Rect2(x+648,y+128,54,48),"−","staff/-1",false,"Recall a guard to the Hall","",22)
@@ -87,9 +91,10 @@ func garrison_panel() -> void:
 	progress_bar(Rect2(right+22,top+187,277,8),b.drill/Watch.TRAIN_SECONDS)
 	button(Rect2(right+21,top+211,280,45),"Stop practice" if b.train else "Start practice","train",b.train)
 	lines("Each victory gives every participant 4 XP. Four points earn a new rank, up to Captain.",right+22,top+293,276,15,FAINT,21)
-	button(Rect2(x+27,y+612,279,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
-	button(Rect2(x+324,y+612,278,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
-	button(Rect2(x+621,y+612,292,46),"Return to the island","close",true)
+	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
+	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
+	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
+	button(Rect2(x+678,y+612,234,46),"Return to the island","close",true)
 
 const Atlas = preload("../core/landmarks.gd")
 const Party = preload("../core/expedition.gd")
@@ -293,3 +298,70 @@ func battle_question() -> void:
 	lines("Once the guards leave, they will spend %s even if they lose. A victory ends the chance for an agreement."%expense,p.x+32,p.y+239,538,17,FAINT,23)
 	button(Rect2(p+Vector2(29,341),Vector2(244,51)),"Back to council","landmark/%d"%state.cell)
 	button(Rect2(p+Vector2(286,341),Vector2(292,51)),"Send %d guard%s" % [state.squad,"" if state.squad==1 else "s"],"send",true)
+
+func relief_panel() -> void:
+	var s: Dictionary = sim.s
+	var state = game.council
+	var here := Watch.roster(s,game.selected)
+	var standby := Watch.roster(s,G.HOME)
+	var rows := clampi(maxi(here.size(),standby.size()),3,state.PAGE)
+	if here.is_empty() or standby.is_empty():
+		rows = state.PAGE
+	var height: float = 714 - (state.PAGE-rows)*55
+	var box := Rect2(size/2-Vector2(490,height*.5),Vector2(980,height))
+	var x := box.position.x
+	var y := box.position.y
+	var station: String = s.sites[game.selected].kind
+	var pages := ceili(standby.size()/float(state.PAGE))
+	window(box,"Change of watch","garrison")
+	write("Choose who returns to the Hall and who takes over. Your border stays where it is.",x+27,y+96,17,IVORY)
+	write(Book.NAMES[station]+"   ·   "+str(here.size())+" on duty",x+27,y+146,19,GOLD,display)
+	write("Hall   ·   "+str(standby.size())+" available",x+504,y+146,19,GOLD,display)
+	if pages>1:
+		button(Rect2(x+787,y+115,40,40),"‹","page/-1",false,"Previous reserves","",22)
+		centered("%d / %d" % [state.reserve_page+1,pages],Rect2(x+830,y+115,80,40),16)
+		button(Rect2(x+913,y+115,40,40),"›","page/1",false,"Next reserves","",22)
+	var skip: int = state.reserve_page*state.PAGE
+	draw_line(Vector2(x+490,y+119),Vector2(x+490,box.end.y-165),LINE)
+	guard_list(Vector2(x+27,y+165),here,"depart",state.outgoing)
+	guard_list(Vector2(x+504,y+165),standby.slice(skip,skip+state.PAGE),"reserve",state.reserve)
+	if here.is_empty():
+		Pen.house(self,station,Vector2(x+252,y+340),s.culture,1.15)
+		centered("Request guards in Staffing and ranks.",Rect2(x+26,y+390,450,42),16,FAINT)
+	if standby.is_empty():
+		Pen.house(self,"hall",Vector2(x+730,y+340),s.culture,1.15)
+		lines("No guards are waiting at the Hall. Recruit at the barracks or reduce the requested guard count at another post.",x+563,y+406,340,16,IVORY,22)
+	var issue := Watch.relief_issue(sim,game.selected,state.outgoing,state.reserve)
+	var instruction := issue
+	if issue=="":
+		instruction = "%s will return when %s arrives." % [Watch.full_name(s,s.guards[state.outgoing]),Watch.full_name(s,s.guards[state.reserve])]
+	y = box.end.y-714
+	plate(Rect2(x+26,y+565,928,46),INK)
+	centered(instruction,Rect2(x+26,y+565,928,46),17,MINT if issue=="" else GOLD)
+	button(Rect2(x+27,y+634,264,52),"Staffing and ranks","garrison")
+	button(Rect2(x+303,y+634,276,52),"Recruit at barracks","recruit",false,"","shield")
+	var confirm := Rect2(x+591,y+634,362,52)
+	if issue=="":
+		button(confirm,"Send replacement","relieve",true,"The current guard leaves only after relief arrives")
+	else:
+		plate(confirm,INK)
+		centered("Send replacement",confirm,16,LINE)
+
+func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void:
+	for i in guards.size():
+		var g: Dictionary = guards[i]
+		var row := Rect2(at+Vector2(0,i*55),Vector2(449,51))
+		var hot := register(row,action+"/"+str(g.id))
+		var picked: bool = chosen==g.id
+		plate(row,GOLD if picked else (BRASS if hot else LINE))
+		plate(row.grow(-1),JADE if picked else OCEAN)
+		var origin: int = g.get("origin",sim.s.culture)
+		var role: int = Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()]
+		Pen.person(self,origin,role,0,Pen.Pose.IDLE,2,row.position+Vector2(30,44),1.1)
+		write(Watch.full_name(sim.s,g),at.x+60,row.position.y+23,16,IVORY,heavy)
+		write(People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
+		write(Watch.RANKS[Watch.rank(g)],at.x+294,row.position.y+23,15,MINT,heavy)
+		write("%d XP" % g.xp,at.x+294,row.position.y+41,14,FAINT)
+		draw_circle(row.position+Vector2(419,25),9,INK)
+		if picked:
+			draw_circle(row.position+Vector2(419,25),6,GOLD)

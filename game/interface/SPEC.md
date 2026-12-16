@@ -34,6 +34,8 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 Select a completed watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
 
+Choose **Change of watch** to exchange a guard on duty with someone waiting at the Hall. Show both names, origins and experience, with seven reserves per page. Confirm the pair before sending a replacement. Explain why an unavailable order must wait. Test the order, a full reserve, an empty reserve and an allied veteran in the [rotation walkthrough](rotation_test.gd).
+
 ## Council
 
 Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and the sentry requirement. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.

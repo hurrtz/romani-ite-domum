@@ -5,6 +5,7 @@ func modal_panel() -> void:
 		"council": council_panel()
 		"battle": battle_question()
 		"garrison": garrison_panel()
+		"relief": relief_panel()
 		"ledger": ledger()
 		"stock": stock()
 		"charter": charter()
