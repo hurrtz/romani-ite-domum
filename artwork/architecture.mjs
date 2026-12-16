@@ -1,5 +1,6 @@
 import { rnd, random, pick, palette, tint } from './pixels.mjs'
 
+import {ground,eaves,agedRoof} from './eaves.mjs'
 import {joinery} from './joinery.mjs'
 
 // Shared projection, separate roof profiles, surface treatments and joinery.
@@ -58,6 +59,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       : ([0,8,11,12,13,16,30].includes(id)?PATINA:([7,10,21,24,36].includes(id)?RUSSET:BRICK))
     const rise=sahel?0:Math.max(Math.round(a*.8),Math.round(pitch*(jade?1.07:.82)))
     const height=h+(sahel?Math.round(pitch*.38):0)
+    ground(s,at,a,b,height)
     if(!sahel){
       poly([[-a,b,height-1],[a,b,height-1],[0,b,height+rise+1]],walls[mirror?3:5])
     }
@@ -165,6 +167,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         block(-len-1,height-3,2*len+2,3,trimTone,IVORY[1])
         beam(-len-2,height-1,len+2,height-1,cap)
       }
+      eaves({s,at:(i,z)=>at(...pt(i,z)),beam,len,height,bright,side,heritage})
       if(!side && !open && door){
         for(let z=0;z<3;z++){
           line([-10,b+5-2*z,z],[10,b+5-2*z,z],IVORY[1])
@@ -178,7 +181,12 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       const H=height+1
       poly([[-a,-b,H],[a,-b,H],[a,b,H],[-a,b,H]],CLAY[4],CLAY[1])
       for(let j=-b+1;j<b-1;j++){
-        line([-a+1,j,H],[a-1,j,H],CLAY[j%4?5:4])
+        line([-a+1,j,H],[a-1,j,H],tint(CLAY[4],rnd(-3,12)))
+        if(j%3===0)line([-a+1,j,H],[a-1,j,H],CLAY[5])
+        for(let i=1;i<4;i++){
+          const x=rnd(2-a,a-3)
+          line([x,j,H],[x+2,j,H],tint(CLAY[4],pick([-11,16,24])))
+        }
       }
       s.exposed=false
       for(const front of [false,true]){
@@ -202,12 +210,15 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         }
         s.exposed=true
         for(let i=-w;i<=w;i++){
-          const dip=Math.round(3*(1-(i/w)**2))
+          const dip=Math.round(4*(1-(i/w)**2))
           const band=(i+w)%7
           const c=band<2?IVORY[6]:shade[3+Number(band===3)]
-          line([i,-l,z-dip],[i,l,z-dip],c)
+          for(let j=-l;j<l;j++){
+            const hang=t=>Math.round((1-(t/l)**2)*2)
+            line([i,j,z-dip-hang(j)],[i,j+1,z-dip-hang(j+1)],tint(c,Math.round(9*j/l+(i%7===1?10:0))))
+          }
           line([i,l,z-dip],[i,l,z-dip-3],band<2?sun:shade[1])
-          line([i,l,z-dip-4],[i,l,z-dip-4],ink)
+          line([i,l,z-dip-4],[i,l,z-dip-4-(band?0:3)],band?ink:IVORY[5])
         }
         for(let k=0;k<4;k++)line([w,-l,z-k],[w,l,z-k],shade[4-k])
         line([-w,-l,z],[-w,l,z],light)
@@ -250,7 +261,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           const band=(j+B)%4
           const weathering = (Math.floor(i/4)*34+Math.floor(j/4)*61+id*13)%6
           const tone=Math.max(1,Math.min(6,[2,3,4,3][band]+(mirror?1:0)+(i%4===0?-1:0)+(weathering===1?1:0)))
-          const fill=roof[tone]
+          const fill=agedRoof(roof[tone],i,j,id)
           poly([q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j)],fill,fill)
         }
       }

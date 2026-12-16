@@ -386,14 +386,40 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
         s.poly([[x,top+4],[x+3,top+8],[x,top+12],[x-3,top+8]],brass[5],brass[2])
         s.dot(x,top+8,banner[2])
       }
-      support(13*d,19,h+2,6,stone)
-      s.ellipse(13*d,1,2,3,ink);s.ellipse(13*d,1,1,2,light);window(13*d,1)
     }
-    s.ellipse(0,7,12,13,ink);s.rect(-11,6,23,17,ink)
-    for(let j=-8;j<10;j+=3){s.rect(j,2,2,20,wood);s.line(j,2,j,20,sun)}
-    s.line(-9,8,9,8,ink);s.line(-9,17,9,17,ink)
-    s.line(-7,2,0,-3,sun);s.line(0,-3,7,2,sun)
-    canopy(0,15-h,17,15,banner,true)
+    // A broad carriage arch under the keep. The front row of guards stands
+    // either side of the door. Their feet share the stone sill at +23.
+    const eave=grand?-26:-20
+    const radius=grand?13:12
+    s.rect(-16,eave,33,23-eave,stone[1])
+    s.rect(-15,eave,31,22-eave,stone[3])
+    for(let i=-radius;i<=radius;i++){
+      const top=-5-Math.round(Math.sqrt(radius*radius-i*i))
+      s.line(i,top-5,i,top-1,stone[i%4===0?2:i<0?5:3])
+      s.line(i,top-1,i,22,ink)
+      if(!i||Math.abs(i)===radius)continue
+      s.line(i,top+2,i,21,timber[i%4===0?0:Math.abs(i)%4===1?4:2])
+      if(Math.abs(i)%4===1)s.line(i,top+2,i,top+7,timber[2])
+    }
+    for(const dir of [-1,1]){
+      const x=dir*15
+      support(x,22,22-eave,5,stone)
+      for(let y=eave+7;y<22;y+=6){
+        s.line(x-2,y,x+1,y,stone[1]);s.line(x-2,y+1,x+1,y+1,stone[5])
+      }
+      for(const y of [-3,14]){
+        s.rect(dir<0?-radius:1,y,radius,3,ink)
+        s.line(dir*3,y,dir*(radius-1),y,stone[3])
+        for(let i=3;i<radius;i+=4)s.dot(dir*i,y+1,light)
+      }
+      s.ellipse(dir*4,7,2,3,ink);s.ellipse(dir*4,6,1,2,brass[4]);s.dot(dir*4,5,light)
+      s.ellipse(x,-4,2,4,ink);s.ellipse(x,-4,1,2,light);window(x,-4)
+    }
+    for(let y=21;y<=25;y+=2){
+      s.line(-y+6,y,y-6,y,stone[5]);s.line(-y+6,y+1,y-6,y+1,stone[1])
+      for(let x=-12;x<=12;x+=8)s.dot(x+y%4,y,stone[2])
+    }
+    canopy(0,eave,19,grand?15:12,banner,true)
     if(grand){s.ellipse(0,9-h,4,4,brass[2]);s.ellipse(0,9-h,3,3,brass[5]);s.dot(0,9-h,light)}
     if(grand)gallery(0,-42,0,true)
     for(const d of [-1,1])gallery(d*23,14-h,-d)

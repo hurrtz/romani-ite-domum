@@ -2,6 +2,7 @@ import { Seasonal } from './winter.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
+import {ground,eaves,agedRoof} from './eaves.mjs'
 import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
@@ -144,6 +145,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   const line = (p,q,c) => s.line(...at(...p), ...at(...q),c)
   const poly = (ps,c,e=ink) => s.poly(ps.map(p=>at(...p)),c,e)
   const gable = (z,c) => poly([[-a,b,z],[a,b,z],[0,b,z+pitch]],c)
+  ground(s,at,a,b,h)
   gable(h,mirror?0x623433:0xc07d44)
   for(let side of [1,0]) {
     const bright = mirror ? side : !side
@@ -210,6 +212,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
       }
       if (loft) pane(0,h-13,5,8)
     }
+    eaves({s,at:(i,z)=>at(...v(i,z)),beam,len,height:h,bright,side,heritage})
     if (!side) {
       beam(0,h,0,h+pitch,ink); beam(-1,h,-1,h+pitch-1,wood)
       for(let f of [-1,1]) beam(0,h+3,f*(a-2),h+9,wood)
@@ -231,7 +234,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
       if ((j+B+shift)%5===0) id-=1
       if (i%3===0 && (j+B+shift)%5!==0) id+=1
       const color=roof[Math.min(6,Math.max(1,id+(mirror?1:0)))]
-      line([i,j,z],[i,j,z-1.6],color)
+      line([i,j,z],[i,j,z-1.6],agedRoof(color,i,j,idx))
     }
   }
   for (let z of [0,1,2]) {
