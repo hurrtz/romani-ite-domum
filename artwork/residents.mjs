@@ -1,12 +1,14 @@
 import { Sheet, palette, reseed } from './pixels.mjs'
 
+import { harvestGoods } from './harvest-goods.mjs'
+
 const ink=0x342538
 const cloth=[
   palette('643033 a03d30 d35132 ff8743 ffb958'),
   palette('213647 245567 2b8a98 44b8ad 9be7ca'),
 ]
 // Tiny goods use distinctive color and shape at both world and menu scales.
-const g = new Sheet(40,40,4,8,[20,20])
+const g = new Sheet(40,40,4,10,[20,20])
 reseed(816)
 const gold=0xffd96c, cream=0xffedad, brown=0x91452a, tan=0xf09a43
 g.frame(0)
@@ -196,4 +198,5 @@ g.poly([[-14,11],[-11,-11],[8,-13],[14,8],[-6,14]],0xe6b55f,ink)
 g.poly([[-12,9],[-10,-10],[7,-12],[12,7],[-5,12]],cream)
 for(let i=0;i<4;i++)g.line(-7,-6+i*3,5,-8+i*3,0xba7549)
 g.ellipse(6,7,5,5,ink);g.ellipse(6,7,4,4,0xca302c);g.ellipse(5,6,2,2,0xff6d45)
+harvestGoods(g)
 g.save('goods')
