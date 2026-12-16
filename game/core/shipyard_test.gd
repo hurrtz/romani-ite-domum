@@ -2,6 +2,7 @@ extends SceneTree
 
 const G = preload("grid.gd")
 const Guild = preload("guild.gd")
+const Sim = preload("voyage.gd")
 const Crossing = preload("crossing.gd")
 const Saves = preload("../storage/saves.gd")
 
@@ -26,15 +27,21 @@ func _init() -> void:
 		if seed_value == 118:
 			assert(count_posts >= 2)
 	for seed_value in [144, 9, 0, 12470]:
-		var town := Guild.new()
-		town.begin(seed_value)
+		# Mirror the neighbour's opening orders for an even race. The shipyard
+		# and every save belong to the player. A guild alone is not playable.
+		var town := Sim.new()
+		town.begin(seed_value,"race")
 		assert(town.can_build(G.at(4,2),"yard") == "Complete the charter to unlock the shipyard")
 		assert(Crossing.suggest(town).is_empty())
 		for i in 8000:
 			town.advance()
+			if town.s.tick%Guild.SHIFT==0:
+				for cell in town.rival.s.sites:
+					if not town.s.sites.has(cell):
+						assert(town.build(cell,town.rival.s.sites[cell].kind)=="")
 			if town.s.ribbon:
 				break
-		assert(town.s.ribbon)
+		assert(town.s.ribbon and town.winner()=="A draw")
 		var finish: int = town.s.finished_tick
 		assert(town.can_build(G.at(4,2),"yard") != "")
 		var first := Crossing.suggest(town)
