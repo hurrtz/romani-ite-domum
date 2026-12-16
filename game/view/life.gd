@@ -10,6 +10,7 @@ const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
+const ROCKS := [6,7,16,17,18,19,20,21]
 const Anchors = preload("../art/sockets.gd")
 var model
 var visible_area: Rect2
@@ -76,7 +77,8 @@ func create_groves() -> void:
 				if cell % 3 == 0:
 					prop(p + Vector2(-23, 10), 8, 0.75)
 			"rock":
-				prop(p, 6 + (cell % 2), rng.randf_range(0.86, 1.2))
+				var ridge: int = ROCKS[posmod(hash(Vector2i(cell,model.s.seed)),ROCKS.size())]
+				prop(p,ridge,rng.randf_range(.85,1.14))
 			_:
 				var patch := rng.randf()
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
@@ -87,7 +89,7 @@ func create_groves() -> void:
 				if patch < 0.64:
 					prop(p + delta, 9 if cell % 2 == 0 else 15, 0.88)
 				elif patch > 0.74:
-					prop(p + delta, 8 if cell % 4 != 0 else 11, 0.78)
+					prop(p+delta,[8,11,22,23][posmod(hash(cell),4)],.78)
 
 func collect_roadside(objects: Array) -> void:
 	var queues := {}
@@ -296,7 +298,7 @@ func ghost(obj: Array, tree: int) -> bool:
 			if not model.s.regrowth.has(obj[5]):
 				Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
 		"prop":
-			if obj[3] > 7:
+			if obj[3] > 5 and obj[3] not in ROCKS:
 				return false
 			Pen.sprite(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
 	return true

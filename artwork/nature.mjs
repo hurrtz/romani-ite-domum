@@ -1,7 +1,8 @@
 import { Sheet, reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
 import {hull} from './hull.mjs'
-let s = new Sheet(128,160,4,4,[64,128])
+import {outcrop,pebbles} from './outcrops.mjs'
+let s = new Sheet(128,160,4,6,[64,128])
 const bark = palette('322930 573335 814a35 aa6a3b d79545')
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
 const oak = palette('213834 2d4d34 416229 56802d 81932b 9eb42d c5c93c efe455')
@@ -102,23 +103,6 @@ function pine(x,y,height,c) {
   }
   grass(x,y,10)
 }
-function rock(x,y,r) {
-  const colors=palette('373642 50505d 696773 84838a a4a6a0 c4c5b6 e5dec4')
-  const p=(a,b)=>[x+a*r,y+b*r]
-  const a=p(-1,-.28), b=p(-.8,-1.2), d=p(-.32,-1.58), e=p(.43,-1.51),
-        f=p(.96,-1), g=p(1,-.37), h=p(.28,.11), j=p(-.58,0), k=p(.13,-.94)
-  s.poly([a,b,d,e,f,g,h,j],colors[1],colors[0])
-  s.poly([a,b,k,h,j],colors[3],colors[2])
-  s.poly([a,b,d,k,j],colors[4],colors[3])
-  s.poly([k,f,g,h],colors[2],colors[1])
-  s.poly([b,d,e,f,k],colors[5],colors[4])
-  s.poly([d,e,k],colors[6],colors[5])
-  s.line(...b,...k,colors[6]);s.line(...k,...h,colors[4])
-  for(let i=0;i<r;i++) {
-    const dx=rnd(-r+2,0), dy=rnd(-r, -2)
-    s.line(x+dx,y+dy,x+dx+rnd(1,3),y+dy,pick(colors.slice(2,6)))
-  }
-}
 function field(){
   for(let j=0;j<10;j++) {
     const x=-43+j*5,y=j*2.5
@@ -139,15 +123,16 @@ s.frame(2);deciduous(copper,.92)
 s.frame(3);pine(-7,1,112,fir);pine(17,3,69,spruce)
 s.frame(4);pine(0,0,121,spruce)
 s.frame(5);deciduous(birch,.86)
-for(let j of [6,7]){
-  s.frame(j);shadow(0,1,37);grass(0,0,26)
-  rock(-7,-3,j===6?21:28); rock(14,3,16); rock(-26,5,11); rock(-6,10,9); rock(30,8,7)
-  grass(10,11,13);grass(-24,10,11,true)
+for (const [i,id] of [6,7,16,17,18,19,20,21].entries()){
+  s.frame(id);outcrop(s,i,grass)
 }
+s.frame(22);grass(-4,-2,18);pebbles(s);grass(5,5,8,true)
+s.frame(23);grass(-8,0,9);leaves(5,-9,9,oak,4);leaves(-7,-3,8,ash,3)
+reseed(3491)
 s.frame(8);shadow(0,0,22);leaves(6,-6,9,ash,3);leaves(-7,-9,12,oak,4);grass(0,0,24,true)
 s.frame(9);grass(-17,-6,17,true);grass(9,-1,20,true);grass(-8,8,11)
 s.frame(10);field()
-s.frame(11); shadow(0,0,16);rock(-4,-2,9);rock(6,2,6);grass(4,4,8)
+s.frame(11); shadow(0,0,16);pebbles(s);grass(4,4,8)
 s.frame(12)
 s.ellipse(1,0,6,2,0x162e29,105)
 s.rect(-2,-21,4,22,ink);s.rect(-1,-20,2,20,0xa55d36);s.rect(-1,-19,1,18,0xedbe72)
