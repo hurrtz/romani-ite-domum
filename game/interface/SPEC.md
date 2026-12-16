@@ -49,3 +49,7 @@ Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Ten
 ## Inspecting a work site
 
 For each material, show units here, assigned (Due), required for a batch (Need) and still unassigned (Short). An extra buffer can bring stock above one batch. Cottages accept either fish or bread. Show both without implying they require both. Link a row to island supply and the output to the production map. At the Hall, offer the same three shelves as the ledger. Keep construction, frontier deliveries and voyage stages visible as orders change.
+
+## Work trails
+
+Survey a valid resource plot before placing the building. Show a count by the cursor and mark the sources in the world. The dotted work trail uses mint and the connecting road uses gold. While a tool legend is visible, stack voice captions above it.

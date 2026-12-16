@@ -64,6 +64,8 @@ func caption() -> void:
 	var label := length_of(speaker,16,heavy)+32
 	var w := label+length_of(words,17,heavy)+39
 	var y := size.y-153 if game.modal=="" else size.y-90
+	if game.modal=="" and not game.palette and (not game.tool.is_empty() or game.traffic):
+		y -= 42
 	if game.modal in ["council","battle","garrison"] and game.message_left>0:
 		return
 	var box := Rect2((size.x-w)*0.5,y,w,43)
@@ -258,6 +260,8 @@ func tools() -> void:
 			info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
 			if game.kind in Book.GARRISONS:
 				info = Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
+			elif game.kind in ["lodge","quarry"]:
+				info = Book.NAMES[game.kind] + "   ·   Mint marks the work trail   ·   Gold marks the road"
 		"road": info = "Choose a starting plot" if game.road_start < 0 else "Click the next plot to lay road   ·   Right-click ends"
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
@@ -277,6 +281,14 @@ func world_tip() -> void:
 			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
 		if valid:
 			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
+			if Book.RESOURCE.has(game.kind):
+				var survey: Dictionary = game.plans.prospect(sim,cell,game.kind)
+				if survey.waiting:
+					reason += "  ·  Waiting for trees"
+				else:
+					var count: int = survey.targets.size()
+					var label := "tree" if survey.wood else "outcrop"
+					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
 	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):
 		tooltip(Atlas.NAMES[sim.s.landmarks[cell].id] + "  ·  Island council",pointer,GOLD)

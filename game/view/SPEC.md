@@ -31,3 +31,7 @@ Draw discovered locations, people and party movement at their actual coordinates
 Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants.
 
 Snow settles and thaws over the winter. Match the covering on the ground, tree crowns, rocks and roofs. Keep characters, doors, flags and lamps visible. Scattered snow comes off a falling tree with the leaves. Art follows the clock without a seasonal penalty to production or movement.
+
+## Prospecting
+
+A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that every tree must regrow or is reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.

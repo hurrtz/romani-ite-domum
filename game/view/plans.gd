@@ -2,6 +2,8 @@ extends Node2D
 
 const G = preload("../core/grid.gd")
 const Life = preload("life.gd")
+const Trails = preload("../core/trails.gd")
+const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
 const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
 var game
@@ -99,6 +101,8 @@ func _draw() -> void:
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
 			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),sim.s.culture,1.0,Color(color,0.78))
+		if ok and Book.RESOURCE.has(game.kind):
+			prospecting(prospect(sim,cell,game.kind))
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
@@ -114,3 +118,54 @@ func trace(path: Array) -> void:
 		var b := G.pos(path[i])
 		draw_line(a, b, Color("543a2aa1"), 8.0)
 		draw_dashed_line(a, b, Color("ffed99"), 4.0, 9.0)
+
+static func prospect(sim, cell: int, kind: String) -> Dictionary:
+	var survey := {"targets":[],"way":[],"wood":Book.RESOURCE[kind]=="tree","waiting":false}
+	if kind in ["lodge","quarry"]:
+		var trails: Array = sim.gathering_routes(cell,kind)
+		if kind=="lodge":
+			var today := Trails.paths(sim.s,cell,kind,true)
+			survey.waiting = today.is_empty()
+			if not survey.waiting:
+				trails = today
+		if not trails.is_empty():
+			survey.way = trails.front()
+		for path in trails:
+			survey.targets.append(path.back())
+	else:
+		for n in G.near(cell,Trails.RADIUS):
+			if sim.s.land.get(n)==Book.RESOURCE[kind]:
+				survey.targets.append(n)
+	return survey
+
+func prospecting(survey: Dictionary) -> void:
+	var color := Color("78ffe8") if not survey.waiting else Color("f6ae66")
+	var shadow := Color("112e31e3")
+	var way: Array = survey.way
+	var points := {}
+	for cell in survey.targets:
+		var point := G.pos(cell)
+		if survey.wood:
+			point = game.world.life.trees.get(cell,point)
+		points[cell] = point
+		var active: bool = not way.is_empty() and cell==way.back()
+		draw_set_transform(point,0,Vector2(1,.51))
+		var radius := 26.0 if active else 18.0
+		draw_arc(Vector2.ZERO,radius,0,TAU,40,shadow,4.0,true)
+		draw_arc(Vector2.ZERO,radius,0,TAU,40,Color(color,1.0 if active else 0.75),2.0,true)
+		draw_set_transform(Vector2.ZERO)
+	if way.is_empty():
+		return
+	var end: Vector2 = points[way.back()]
+	# Translate the entire trail so a road along the same edge stays legible.
+	var a := G.pos(way.front())
+	var side := (G.pos(way[1])-a).orthogonal().normalized()*5.0
+	for i in range(1,way.size()):
+		var b := end if i==way.size()-1 else G.pos(way[i])
+		draw_line(a+side,b+side,shadow,4.8,true)
+		draw_dashed_line(a+side,b+side,color,2.4,5.0)
+		a = b
+	var badge := end+Vector2(0,-54 if survey.wood else -34)
+	draw_circle(badge,15,shadow)
+	draw_arc(badge,14,0,TAU,32,color,1.8,true)
+	Pen.icon(self,"log" if survey.wood else "stone",badge,20)
