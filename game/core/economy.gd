@@ -137,6 +137,7 @@ func stock_report(good: String) -> Dictionary:
 			report.workshops.append(cell)
 		if not site.paused:
 			var target: int = needs(site).get(good,0)
+			stock = input_count(cell,good)
 			if target <= stock:
 				continue
 			var due := incoming(cell,good)
