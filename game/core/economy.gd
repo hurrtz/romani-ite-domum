@@ -87,7 +87,7 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
-	var best := G.COUNT
+	var best := G.COUNT * 10
 	for i in s.sites:
 		var site: Dictionary = s.sites[i]
 		if i == dest or not site.ready or not connected(i):
@@ -96,7 +96,7 @@ func source_for(dest: int, good: String) -> int:
 			continue
 		if available(i, good) <= 0:
 			continue
-		var distance := route(i, dest).size()
+		var distance := G.duration(route(i,dest),s.paving)
 		if distance > 0 and distance < best:
 			best = distance
 			nearest = i
@@ -124,11 +124,12 @@ func request(idle: Array, src: int, dst: int, good: String) -> void:
 	if src < 0 or idle.is_empty():
 		return
 	var candidate := -1
-	var minimum := G.COUNT
+	var minimum := G.COUNT * 10
 	for j in idle.size():
 		var walk := route(idle[j].cell, src)
-		if not walk.is_empty() and walk.size() < minimum:
-			minimum = walk.size()
+		var time := G.duration(walk,s.paving)
+		if time < minimum:
+			minimum = time
 			candidate = j
 	if candidate >= 0:
 		assign(idle.pop_at(candidate), src, dst, good)
@@ -226,7 +227,9 @@ func walk() -> void:
 		var edge: int = mini(next, p.cell) * G.COUNT + maxi(next, p.cell)
 		var ahead: int = used.get(edge, 0)
 		used[edge] = ahead + 1
-		p.stride = speed * (0.95 + 0.04 * (p.id % 4)) * STEP / (1.0 + 0.28 * ahead)
+		var cost := G.time_cost(p.cell,next,s.paving)
+		var queue_delay := 0.28 if cost == 10 else 0.13
+		p.stride = speed * (0.95 + 0.04 * (p.id % 4)) * STEP * 10.0 / cost / (1.0 + queue_delay * ahead)
 		p.part += p.stride
 		if p.part < 1:
 			continue

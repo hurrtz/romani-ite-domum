@@ -89,15 +89,40 @@ static func coast(land: Dictionary, cell: int) -> bool:
 			return true
 	return false
 
+# Tenths of a second at baseline speed. Each paved endpoint cuts two tenths.
+static func time_cost(a: int, b: int, paving: Dictionary) -> int:
+	return 10 - (2 if paving.has(a) else 0) - (2 if paving.has(b) else 0)
+
+static func duration(route: Array, paving: Dictionary) -> int:
+	if route.is_empty():
+		return COUNT * 10
+	if paving.is_empty():
+		return 10 * (route.size()-1)
+	var cost := 0
+	for i in range(1,route.size()):
+		cost += time_cost(route[i-1],route[i],paving)
+	return cost
+
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
+	var weighted := freight and not paving.is_empty()
+	var cost := {start: 0}
 	var parent := {start: -1}
 	var queue := [start]
 	var cursor := 0
 	while cursor < queue.size():
+		if weighted:
+			# Dijkstra with a small frontier and deterministic tie breaking.
+			var first := cursor
+			for i in range(cursor+1,queue.size()):
+				if cost[queue[i]] < cost[queue[first]]:
+					first = i
+			var chosen: int = queue[first]
+			queue[first] = queue[cursor]
+			queue[cursor] = chosen
 		var here: int = queue[cursor]
 		cursor += 1
 		if here == end or goals.has(here):
@@ -112,9 +137,18 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			# Every building entrance opens onto a road, including those beside the Hall.
 			if freight and (here == start or here == HOME) and (n == end or n == HOME):
 				continue
-			if not parent.has(n) and (n == end or walkable.has(n) or goals.has(n)):
-				parent[n] = here
+			if not (n == end or walkable.has(n) or goals.has(n)):
+				continue
+			if not weighted and parent.has(n):
+				continue
+			if weighted:
+				var next_time: int = cost[here] + time_cost(here,n,paving)
+				if next_time >= cost.get(n,COUNT*10):
+					continue
+				cost[n] = next_time
+			if not parent.has(n):
 				queue.append(n)
+			parent[n] = here
 	return []
 
 static func connected(roads: Dictionary) -> Dictionary:

@@ -14,9 +14,20 @@ func _init() -> void:
 	for i in range(71):
 		sim.advance()
 	assert(sim.s.carriers.any(func(p): return p.aboard))
+	assert(sim.upgrade_road(G.at(0,1)) == "")
 	assert(disk.write("auto",sim,Vector2(12,9),1.85) == OK)
 	var snapshot := disk.read("auto")
 	assert(snapshot.center == Vector2(12,9) and snapshot.zoom == 1.85)
+	assert(snapshot.state.paving == {G.at(0,1):true})
+	var legacy := snapshot.duplicate(true)
+	legacy.state.paving[G.HOME] = true
+	assert(not disk.valid(legacy))
+	legacy.state.erase("paving")
+	assert(disk.valid(legacy))
+	var old := Sim.new()
+	old.s = legacy.state
+	old.reindex()
+	assert(old.s.paving == {})
 	var restored := Sim.new()
 	restored.s = snapshot.state
 	restored.reindex()

@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
+const PAVING_COST := 2
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
 var s: Dictionary
@@ -44,6 +45,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 
 func reindex() -> void:
+	if not s.has("paving"):
+		s.paving = {}
 	linked = G.connected(s.roads)
 	territory = {}
 	open_land = {}
@@ -92,7 +95,7 @@ func notify(message: String) -> void:
 func route(start_cell: int, end_cell: int) -> Array:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		paths[key] = G.path(start_cell, end_cell, linked, {}, true)
+		paths[key] = G.path(start_cell, end_cell, linked, {}, true, s.paving)
 	return paths[key]
 
 func spur(cell: int) -> Array:
@@ -171,6 +174,17 @@ func pave(first: int, last: int) -> String:
 	reindex()
 	return ""
 
+func upgrade_road(cell: int) -> String:
+	if not s.roads.has(cell) or s.paving.has(cell):
+		return "Choose an unpaved road"
+	if s.shells < PAVING_COST:
+		return "Not enough shells"
+	s.shells -= PAVING_COST
+	s.paving[cell] = true
+	paths.clear()
+	revision += 1
+	return ""
+
 func remove_road(cell: int) -> String:
 	if not s.roads.has(cell):
 		return "Choose a road"
@@ -193,5 +207,6 @@ func remove_road(cell: int) -> String:
 			linked = old_linked
 			return "A carrier still needs this road"
 	s.traffic.erase(cell)
+	s.paving.erase(cell)
 	reindex()
 	return ""

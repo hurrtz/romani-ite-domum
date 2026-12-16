@@ -6,9 +6,9 @@
 
 ## Routing
 
-Use breadth-first search in a fixed cardinal order for shortest paths and connectivity. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
+Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
 
-**Decision · 2026-12-16.** Uniform road travel cost keeps route selection predictable. There is no diagonal corner cutting.
+**Decision · 2026-12-16.** Once there is paving, Dijkstra selects routes by travel time. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Source and carrier selection use the same sum. Live queues affect movement speed only, so an intermittent jam cannot trigger continual rerouting. An upgrade invalidates the path cache. Carriers already in motion keep their routes and immediately gain the speed benefit.
 ## Topology
 
 `village.gd` owns the mutable save dictionary `s`. `reindex` rebuilds the reachable road set, claims and open cells, forgets cached routes and advances a revision for presentation caches. Site placement and previews share validation. Rejected edits leave the board intact.

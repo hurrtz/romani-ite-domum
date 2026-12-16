@@ -50,6 +50,11 @@ func valid(envelope: Dictionary) -> bool:
 		for good in b.stock:
 			if not Book.GOODS.has(good) or b.stock[good] < 0:
 				return false
+	if not state.get("paving",{}) is Dictionary:
+		return false
+	for cell in state.get("paving",{}):
+		if not state.roads.has(cell):
+			return false
 	for road in state.roads:
 		if state.land.get(road) != "":
 			return false
