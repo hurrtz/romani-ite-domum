@@ -17,3 +17,7 @@ At the lodge the worker follows the saved path, steps clear as the crown falls, 
 At the shipyard, show an open hull, fitted rig and unfurled sails as each stage completes. The Skylark moves out to sea after taking on provisions.
 
 Place a fluttering standard at each flag. Stack up to six waiting goods at the foot of the pole and show a driver alongside each assigned mule. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.
+
+## Frontier
+
+Paint boundary stones in the settlement's colour on land. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. A staffed garrison flies its colours, displays a watch in the yard and lights one pip per occupied bed.

@@ -13,6 +13,7 @@ func refresh(town) -> void:
 func _draw() -> void:
 	if not model:
 		return
+	boundary()
 	var roads: Dictionary = model.s.roads
 	var segments := []
 	for cell in roads:
@@ -60,6 +61,25 @@ func _draw() -> void:
 		for delta in [side,-side]:
 			draw_dashed_line(a+delta,b+delta,Color("52493aca"),3,5)
 			draw_dashed_line(a+delta-Vector2(0,1),b+delta-Vector2(0,1),Color("ebcc8d"),1.5,5)
+
+func boundary() -> void:
+	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
+	var accent := Color(model.Communities.ACCENTS[model.s.culture])
+	for n in model.territory:
+		var origin := G.pos(n)
+		for i in 4:
+			var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+			if model.territory.has(n+side) or not model.s.land.has(n+side):
+				continue
+			var a: Vector2 = origin+corners[i]
+			var b: Vector2 = origin+corners[(i+1)%4]
+			var peg := a.lerp(b,0.5)
+			draw_dashed_line(a,b,Color("d4d1839e"),1.4,6)
+			draw_line(peg,peg+Vector2(7,1),Color("37413374"),4)
+			draw_rect(Rect2(peg-Vector2(3,10),Vector2(7,11)),Color("4e503c"))
+			draw_rect(Rect2(peg-Vector2(2,9),Vector2(3,9)),Color("daba7e"))
+			draw_rect(Rect2(peg-Vector2(3,8),Vector2(7,4)),accent)
+			draw_rect(Rect2(peg-Vector2(2,10),Vector2(5,2)),Color("ffedac"))
 
 func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
 	draw_line(a,b,Color("625c4e"),14)

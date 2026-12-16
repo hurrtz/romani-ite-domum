@@ -77,6 +77,15 @@ func _draw() -> void:
 	if game.tool == "build":
 		var ok: bool = sim.can_build(cell, game.kind, game.auto_road) == ""
 		var color := Color("baffb5") if ok else Color("ff7352")
+		if ok and game.kind in sim.Book.GARRISONS:
+			var cap: int = sim.Book.GARRISONS[game.kind].capacity
+			var first: float = sim.Garrison.radius(game.kind,1)
+			for n in G.near(cell,sim.Garrison.radius(game.kind,cap)):
+				if sim.s.land.has(n) and not sim.territory.has(n):
+					var early := G.offset(cell).distance_to(G.offset(n)) <= first
+					var p := G.pos(n)
+					draw_circle(p,6.0,Color("325140c4"))
+					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))
 		if ok and game.auto_road:
 			trace(sim.spur(cell))
 		diamond(cell, color, 2.2, true)

@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Watch = preload("watch.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
@@ -138,6 +139,7 @@ func _draw() -> void:
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel)
 	collect_roadside(objects)
+	Watch.collect(self,objects)
 	carriers.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
@@ -174,6 +176,8 @@ func _draw() -> void:
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"boat": Activity.draw_ship(self,obj,elapsed)
 			"skylark": Activity.draw_skylark(self,obj,elapsed)
+			"guard": Watch.soldier(self,obj[2],obj[3],obj[4])
+			"watch": Watch.yard(self,obj[2],obj[3],obj[4])
 			"mule": draw_mule(obj[2],obj[3],obj[4])
 			"flag":
 				var f := int(elapsed*7+obj[3]) % 8
