@@ -87,16 +87,54 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 			result[good] = left
 	return result
 
+func supplies(cell: int, good: String) -> bool:
+	var site: Dictionary = s.sites[cell]
+	if not site.ready or not connected(cell):
+		return false
+	return cell == G.HOME or Book.RECIPES.get(site.kind,{}).get("out","") == good
+
+# Report physical stock in disjoint categories. A reservation is still on
+# the source shelf. It becomes cargo only when a resident collects it.
+func stock_report(good: String) -> Dictionary:
+	var report := {
+		"free":0, "booked":0, "moving":0, "held":0,
+		"producer":"", "workshops":[], "requests":[]
+	}
+	for kind in Book.RECIPES:
+		if Book.RECIPES[kind].out == good:
+			report.producer = kind
+			break
+	for person in s.carriers:
+		if person.good == good and person.aboard:
+			report.moving += 1
+	for cell in s.sites:
+		var site: Dictionary = s.sites[cell]
+		var stock := amount(cell,good)
+		if stock > 0:
+			var usable := available(cell,good)
+			report.booked += stock - usable
+			if supplies(cell,good):
+				report.free += usable
+			else:
+				report.held += usable
+		if site.closing:
+			continue
+		if site.kind == report.producer:
+			report.workshops.append(cell)
+		if not site.paused:
+			var target: int = needs(site).get(good,0)
+			if target <= stock:
+				continue
+			var due := incoming(cell,good)
+			if target - stock > due:
+				report.requests.append({"cell":cell,"missing":target-stock-due,"incoming":due})
+	return report
+
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
 	var best := G.COUNT * 10
 	for i in s.sites:
-		var site: Dictionary = s.sites[i]
-		if i == dest or not site.ready or not connected(i):
-			continue
-		if i != G.HOME and Book.RECIPES.get(site.kind, {}).get("out", "") != good:
-			continue
-		if available(i, good) <= 0:
+		if i == dest or not supplies(i,good) or available(i, good) <= 0:
 			continue
 		var distance := G.duration(route(i,dest),s.paving)
 		if distance > 0 and distance < best:
