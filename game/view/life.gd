@@ -6,6 +6,7 @@ const Husbandry = preload("husbandry.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
+const Freight = preload("freight.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
 const Forestry = preload("forestry.gd")
@@ -31,6 +32,7 @@ var static_revision := -1
 var season := -1
 var frost := 0.0
 var carriers := {}
+var lifters := {}
 var mules := {}
 var focus := -1
 var subject := -1
@@ -180,6 +182,7 @@ func _draw() -> void:
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
 	carriers.clear()
+	lifters.clear()
 	mules.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
@@ -189,6 +192,9 @@ func _draw() -> void:
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
+		var hands: int = model.Relay.hands(model.s,person)
+		if hands>1:
+			lifters[person.id] = Freight.formation(p,v,hands)
 		if has_animal(person,model):
 			var mule := p - team_offset(person,model)
 			mules[person.id] = mule
@@ -238,7 +244,7 @@ func _draw() -> void:
 			if playing:
 				blocking = distance.y > 0 and distance.y < 117 and absf(distance.x) < 201
 			if carriers.has(subject):
-				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < 44
+				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < (68 if lifters.has(subject) else 44)
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
@@ -342,10 +348,15 @@ func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
 	for index in carriers:
-		var delta: Vector2 = (carriers[index]-at-Vector2(0,18)) / Vector2(10,20)
-		if delta.length_squared() < closest:
-			nearest = index
-			closest = delta.length_squared()
+		for foot in lifters.get(index,[carriers[index]]):
+			var delta: Vector2 = (foot-at-Vector2(0,18)) / Vector2(10,20)
+			if delta.length_squared() < closest:
+				nearest = index
+				closest = delta.length_squared()
+	if nearest<0:
+		for index in lifters:
+			if carriers[index].distance_to(at+Vector2(0,15))<12:
+				return index
 	if nearest < 0:
 		for index in mules:
 			var delta: Vector2 = (mules[index]-at-Vector2(0,13)) / Vector2(17,14)
@@ -360,10 +371,7 @@ func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
 	Pen.mover(self,Pen.MULES,angle,frame,point,0.68 if leading else 0.84)
 	if person.loaded and not leading:
-		var pair: bool = person.extra >= 0
-		Pen.icon(self,model.s.freight[person.job].good,point + Vector2(-5 if pair else 0,-20),14)
-		if pair:
-			Pen.icon(self,model.s.freight[person.extra].good,point+Vector2(5,-16),13)
+		Freight.panniers(self,point,person,direction,frame)
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
@@ -371,13 +379,17 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var frame := int(elapsed * (15.0 if walking else 3.2) + person.badge) % 8
 	var carrying: bool = person.loaded and not person.mule and model.s.freight[person.job].good!="mule"
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
-	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
+	var group := lifters.has(person.id)
 	if show_marker and person.id == subject:
-		var top := p-Vector2(0,44+roundf(sin(elapsed*6.0)*1.5))
+		var top := p-Vector2(0,(52 if group else 44)+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
 			var w: int = pair[0]
 			for i in w:
 				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
+	if group:
+		Freight.team(self,person,p,direction,angle,frame,lifters[person.id])
+		return
+	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
