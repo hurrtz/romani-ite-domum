@@ -1,11 +1,11 @@
 #!/bin/zsh
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p logs
+scripts/import
 for test_file in game/**/*_test.gd; do
     echo "$test_file"
     log="logs/$(basename "$test_file").log"
     scripts/engine --headless --quit-after 600 --script "res://${test_file#game/}" > "$log" 2>&1 || { cat "$log"; exit 1; }
     cat "$log"
-    if grep -Eq 'ERROR:|SCRIPT ERROR:|Assertion failed' "$log" || ! grep -q '^PASS ' "$log"; then exit 1; fi
+    if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$log" || ! grep -q '^PASS ' "$log"; then exit 1; fi
 done

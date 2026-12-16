@@ -1,0 +1,9 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p logs
+scripts/engine --headless --import > logs/import.log 2>&1 || { tail -60 logs/import.log; exit 1; }
+if grep -E 'ERROR:|WARNING:' logs/import.log; then
+    echo 'Review logs/import.log before continuing.' >&2
+    exit 1
+fi

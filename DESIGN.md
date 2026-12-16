@@ -28,7 +28,7 @@ flowchart LR
 | 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |
 ## Local packaging
 
-`scripts/package` exports into `build/`, verifies the ad hoc signature and bundle category, then requires a clean release-mode capture before replacing `dist/Alderwake.app`. The previous build is kept in an ignored staging directory. The Finder launcher opens the app directly and can bootstrap a missing build. No remote service or signing account is involved.
+[Tests](scripts/test) and [packaging](scripts/package) both [import the project](scripts/import) first so a clean checkout can load its assets. Check the export log for diagnostics and accidentally bundled test scripts. The packager exports into `build/`, verifies both CPU architectures, the ad hoc signature and bundle category, then requires a clean release-mode capture before replacing `dist/Alderwake.app`. The previous build is kept in an ignored staging directory. The Finder launcher opens the app directly and can bootstrap a missing build. No remote service or signing account is involved.
 
 ## Session ownership
 

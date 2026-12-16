@@ -2,15 +2,23 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build dist logs
-scripts/engine --headless --import
-scripts/engine --headless --export-release macOS "$PWD/build/Alderwake.app"
+scripts/import
+scripts/engine --headless --export-release macOS "$PWD/build/Alderwake.app" > logs/export.log 2>&1 || { tail -60 logs/export.log; exit 1; }
+if grep -E 'ERROR:|WARNING:|Storing File: res://(tests/|[^ ]+_test\.gd)' logs/export.log; then
+    echo 'Review logs/export.log before continuing.' >&2
+    exit 1
+fi
 app="$PWD/build/Alderwake.app"
 codesign --verify --deep --strict --verbose=2 "$app"
+for cpu in arm64 x86_64; do
+    lipo "$app/Contents/MacOS/Alderwake" -verify_arch "$cpu"
+done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
 "$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/package.png" > logs/package.out 2>&1 || { cat logs/package.out; exit 1; }
 cat logs/package.out
-grep -q 'Captured' logs/package.out
-if grep -q 'ERROR:' logs/package.out; then exit 1; fi
+grep -q 'Captured (1440, 900).*result 0' logs/package.out
+test -s logs/package.png
+if grep -Eq 'ERROR:|WARNING:' logs/package.out; then exit 1; fi
 if [[ -d dist/Alderwake.app ]]; then
     prior="$(mktemp -d "$PWD/build/previous.XXXXXXXX")"
     mv dist/Alderwake.app "$prior/"
