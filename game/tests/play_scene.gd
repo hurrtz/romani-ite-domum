@@ -19,6 +19,24 @@ func frame(label: String) -> void:
 		var image := root.get_texture().get_image()
 		assert(image.save_png(album.path_join(label+".png")) == OK)
 
+# Save and restore during a paused world shot. Rendered albums also check
+# every pixel, including lighting, interpolated hands and visible cargo.
+func restore_shot(before: String, after: String) -> void:
+	var disk = preload("../storage/saves.gd").new()
+	var record := {"version":disk.VERSION,"state":game.sim.s,"center":game.center,"zoom":game.magnification}
+	var data: Dictionary = bytes_to_var(var_to_bytes(record))
+	assert(disk.valid(data))
+	var copy = game.Sim.new()
+	copy.restore(data.state)
+	game.replace_game(copy,data.center,data.zoom)
+	game.set_speed(0)
+	game.hidden_ui = true
+	await frame(after)
+	if album and DisplayServer.get_name()!="headless":
+		var a := Image.load_from_file(album.path_join(before+".png"))
+		var b := Image.load_from_file(album.path_join(after+".png"))
+		assert(a.get_data()==b.get_data(),"Image changed after loading "+before)
+
 func hit(command: String) -> void:
 	for item in game.hud.hits:
 		var point: Vector2 = item[0].get_center()

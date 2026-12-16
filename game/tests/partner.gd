@@ -5,9 +5,9 @@ const Atlas = preload("../core/landmarks.gd")
 const Watch = preload("../core/garrison.gd")
 const Party = preload("../core/expedition.gd")
 
-# Isolate visits from ordinary production. Build a single fort and use
+# Isolate visits from ordinary production. Build one garrison and use
 # measured Hall inventory so every change of goods is attributable.
-static func meet(town, culture := 0, tier := 0) -> Dictionary:
+static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	town.begin(144,"shore",culture)
 	var cell: int = town.s.landmarks.keys()[tier*2+1]
 	var e: Dictionary = town.s.landmarks[cell]
@@ -15,16 +15,19 @@ static func meet(town, culture := 0, tier := 0) -> Dictionary:
 	var best := INF
 	for n in town.open_land:
 		var d := G.offset(cell).distance_to(G.offset(n))
-		if d < best and town.can_build(n,"fort")=="":
+		if d < best and town.can_build(n,kind)=="":
 			best = d
 			post = n
-	assert(best <= Watch.radius("fort",4))
+	var capacity: int = town.Book.GARRISONS[kind].capacity
+	assert(best <= Watch.radius(kind,capacity))
+	for i in range(4,capacity):
+		Watch.recruit(town.s,G.HOME,[],(culture+i-3)%4)
 	assert(Party.begin(town,cell,post,"caravan")!="")
-	add(town,town.Book.COST.fort)
-	assert(town.build(post,"fort")=="")
+	add(town,town.Book.COST[kind])
+	assert(town.build(post,kind)=="")
 	for i in 1500:
 		town.advance()
-		if Watch.roster(town.s,post).size()==4:
+		if Watch.roster(town.s,post).size()==capacity:
 			break
 	assert(post in Atlas.posts(town,cell))
 	assert(Party.begin(town,cell,post,"caravan")!="")
