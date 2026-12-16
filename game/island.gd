@@ -301,7 +301,8 @@ func _process(delta: float) -> void:
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
 	if not sound.silent and modal=="" and speed>0:
-		sound.work.update(shown(),world.life.focus,center,magnification,size,sound,delta)
+		var listen: int = sim.s.mission.cell if council.following else world.life.focus
+		sound.work.update(shown(),listen,center,magnification,size,sound,delta)
 	var pointer := pointer_position()
 	hover = -1
 	hover_person = -1

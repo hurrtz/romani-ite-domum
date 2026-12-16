@@ -280,3 +280,55 @@ for(let i=0;i<92;i++){
 hit(.61,485,[1,1.11,1.8,3.32],.32,.56,.27)
 hit(.98,723,[1,1.3,1.8],.24,.39,.27)
 finish()
+
+// Shuffling boots and a braided rope taking the load in two pulses.
+begin('pull',1.0)
+for(const [at,n] of [[.013,132],[.386,156]]){
+  hit(at,76,[1,1.31,2.14,3.8],.62,.24,.31)
+  rustle(at,.35,.72,.24,27)
+  for(let i=0;i<14;i++){
+    const length=.13+.067*random()
+    const base=n*(1.9+.38*random())
+    const t0=at+.073+i*.013
+    layer(t0,length,.057,(t,f)=>sine(tau*base*t*(1+.114*f))*sine(Math.PI*f))
+  }
+}
+finish()
+
+// Model each clap as three soft impacts reflecting in a cupped hand.
+// Each spectator has a different rhythm and joins in a little later.
+begin('applause',1.42)
+function clap(at,level,tone){
+  for(const tap of [0,.0036,.0072]){
+    let low=0,mid=0,soft=0
+    layer(at+tap,.122,level,(t,f)=>{
+      low+=.33*(noise()-low)
+      mid+=tone*(low-mid)
+      soft+=.34*(low-mid-soft)
+      return soft*Math.exp(-f*6.8)*Math.min(t*2700,1)
+    })
+  }
+  hit(at,710*tone+.62*730,[1,1.23,1.7,2.04],level*.043,.061,.11)
+}
+for(let i=0;i<7;i++){
+  const pace=.195+.126*random(), first=.018+i*.029+.016*random()
+  const tone=.1+.18*random()
+  for(let j=0;j<4;j++)clap(first+j*pace+.016*noise(),1.7/(1+i*.58),tone)
+}
+// A few distant claps and a rising whistle.
+for(let i=0;i<58;i++)clap(.08+random()*1.08,.14,.13)
+let wh=0
+layer(.165,.63,.038,(t,f)=>{
+  wh+=tau/rate*(1140+288*sine(f*4)+19*sine(t*53)+11*noise())
+  return (sine(wh)+.11*sine(2*wh))*sine(Math.PI*f)**.71
+})
+// Later reflections soften each transient in the open courtyard.
+for(const [ms,energy] of [[43,.16],[71,.11],[113,.092],[181,.06]]){
+  const shift=Math.round(ms*rate/1000)
+  let a=0
+  for(let i=shift;i<data.length;i++){
+    a+=.43*(data[i-shift]-a)
+    data[i]+=a*energy
+  }
+}
+finish()

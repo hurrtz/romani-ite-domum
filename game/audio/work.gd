@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Party = preload("../core/expedition.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
 	"chop":preload("work/chop.wav"),"drag":preload("work/drag.wav"),"fall":preload("work/fall.wav"),
@@ -12,7 +13,8 @@ const CLIPS := {
 	"flag":preload("work/flag.wav"),"sail":preload("work/sail.wav"),"shield":preload("work/shield.wav"),
 	"dig":preload("work/dig.wav"),"wheel":preload("work/wheel.wav"),"ceramic":preload("work/ceramic.wav"),
 	"rake":preload("work/rake.wav"),"pail":preload("work/pail.wav"),"curds":preload("work/curds.wav"),
-	"pick":preload("work/pick.wav"),"press":preload("work/press.wav"),"sizzle":preload("work/sizzle.wav")
+	"pick":preload("work/pick.wav"),"press":preload("work/press.wav"),"sizzle":preload("work/sizzle.wav"),
+	"pull":preload("work/pull.wav"),"applause":preload("work/applause.wav")
 }
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
@@ -53,7 +55,7 @@ const SOUNDS := {
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
 const TRIM := {"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
-	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0}
+	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
 var source
 var history := {}
@@ -116,6 +118,30 @@ static func work(town, cell: int, old: float) -> String:
 			return cue[0]
 	return ""
 
+# Derive effects from the simulation clock so fast play can step past an
+# exact event tick. Ordinary road traffic and expeditions share limits.
+func visit(s: Dictionary, events: Array) -> void:
+	var m: Dictionary = s.mission
+	var count: int = m.get("rounds",[]).size()
+	if count>rounds:
+		events.append(["applause" if m.choice=="games" else "shield",G.pos(m.cell),m.cell,3])
+	rounds = count
+	if m.is_empty() or m.stage=="packing":
+		return
+	var before: int = m.elapsed-clampi(s.tick-tick,1,12)
+	if m.stage=="meet":
+		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
+			events.append(["pull",G.pos(m.cell),m.cell,3])
+		if m.choice=="caravan" and crossed(before,m.elapsed,30):
+			events.append(["coins",G.pos(m.cell),m.cell,3])
+	elif m.choice=="caravan" and crossed(before,m.elapsed,4,13):
+		var along: float = float(m.elapsed)/Party.TILE_TICKS
+		if m.stage=="back":
+			along = m.route.size()-1-along
+		var i := mini(m.route.size()-2,floori(along))
+		var pos := G.pos(m.route[i]).lerp(G.pos(m.route[i+1]),along-i)
+		events.append(["hooves",pos,m.cell,2])
+
 func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Dictionary:
 	var s: Dictionary = town.s
 	var events := []
@@ -142,10 +168,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
 			events.append(["sail",G.pos(town.of_kind(kind)),town.of_kind(kind),2])
-	var count: int = s.mission.get("rounds",[]).size()
-	if count>rounds:
-		events.append(["shield",G.pos(s.mission.cell),s.mission.cell,3])
-	rounds = count
+	visit(s,events)
 	for item in events:
 		var id: String = item[0]
 		var pos: Vector2 = (item[1]-center)*zoom+size/2
