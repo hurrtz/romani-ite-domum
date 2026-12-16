@@ -153,3 +153,51 @@ func battles() -> void:
 	assert(Party.strength(town.s,Party.volunteers(town.s,post)) == 18)
 	assert(town.s.guards[3].xp == 0)
 	assert(town.rate("tanner") == 1.25)
+	relief(veterans.front().id)
+
+func relief(id: int) -> void:
+	var second := G.at(-2,2)
+	if town.can_build(second,"post") != "":
+		second = G.at(2,2)
+	assert(town.build(second,"post") == "")
+	for i in 2:
+		Watch.recruit(town.s)
+	for i in 470:
+		town.advance()
+	assert(Watch.roster(town.s,second).size() == 2)
+	assert(Watch.relieve(town,post,id,-1) != "")
+	assert(Watch.relieve(town,post,id,4) != "")
+	Watch.recruit(town.s)
+	swap(post,id,6)
+	assert(town.s.guards[id].station==G.HOME)
+	swap(second,4,id)
+	assert(Party.strength(town.s,Party.volunteers(town.s,second))==6)
+	assert(town.s.guards[id].station==second and town.s.guards[id].wins==1)
+
+func swap(site: int, outgoing: int, reserve: int) -> void:
+	var reach: Dictionary = town.territory.duplicate()
+	var n := Watch.roster(town.s,site).size()
+	assert(Watch.relieve(town,site,outgoing,reserve) == "")
+	assert(Watch.incoming(town.s,site).id == reserve)
+	assert(town.retire(site) != "" and Watch.set_staff(town,site,0) != "")
+	assert(town.remove_road(town.s.guards[reserve].path[1]) != "")
+	assert(Watch.relieve(town,site,outgoing,reserve) != "")
+	var invalid: Dictionary = town.s.duplicate(true)
+	invalid.guards[reserve].replacing = reserve
+	assert(not Watch.valid(invalid))
+	var copy = copied()
+	var arrived := false
+	for i in 800:
+		town.advance()
+		copy.advance()
+		assert(Watch.valid(town.s))
+		assert(Watch.roster(town.s,site).size() == n and Watch.roster(town.s,site,true).size() == n)
+		assert(town.territory == reach and town.coverage() == reach)
+		if not arrived and town.s.guards[outgoing].station==G.HOME:
+			assert(town.s.guards[outgoing].position == 0.0)
+			assert(town.s.guards[reserve].path.is_empty() and town.s == copy.s)
+			copy = copied()
+			arrived = true
+		if arrived and town.s.guards[outgoing].path.is_empty():
+			break
+	assert(arrived and town.s == copy.s and Watch.incoming(town.s,site).is_empty())

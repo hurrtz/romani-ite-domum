@@ -44,7 +44,7 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 - Each working road section has its own carrier. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
 - Follow a tree from a living grove to a trimmed log and on to a sawmill. Workshop motion must track work and inputs, including brewing and tanning.
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
-- Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training.
+- Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training. Let the player send an experienced guard to a new frontier without abandoning the old one.
 - Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control voices, effects and music independently.
 
 ## Domain ownership

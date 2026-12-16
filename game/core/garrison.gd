@@ -62,7 +62,7 @@ static func capacity(town) -> int:
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []
 	for g in s.guards:
-		if g.station == cell and (include_travellers or g.path.is_empty()):
+		if g.station == cell and not g.has("replacing") and (include_travellers or g.path.is_empty()):
 			people.append(g)
 	return people
 
@@ -72,6 +72,41 @@ static func marching(s: Dictionary, cell: int) -> bool:
 			return true
 	return false
 
+static func incoming(s: Dictionary, cell: int) -> Dictionary:
+	for g in s.guards:
+		if g.station==cell and g.has("replacing"):
+			return g
+	return {}
+
+static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
+	var s: Dictionary = town.s
+	var b: Dictionary = s.sites.get(cell,{})
+	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell):
+		return "Choose a connected garrison"
+	if cell == s.mission.get("post"):
+		return "Wait for the party to return"
+	if not incoming(s,cell).is_empty():
+		return "A replacement is on the road"
+	if outgoing < 0 or outgoing >= s.guards.size() or s.guards[outgoing] not in roster(s,cell):
+		return "Choose a guard on duty here"
+	if reserve < 0 or reserve >= s.guards.size() or s.guards[reserve] not in roster(s,G.HOME):
+		return "Choose a reserve waiting at the Hall"
+	return ""
+
+static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
+	var issue := relief_issue(town,cell,outgoing,reserve)
+	if not issue.is_empty():
+		return issue
+	var road: Array = town.route(G.HOME,cell)
+	if road.is_empty():
+		return "Reconnect this garrison to the Hall"
+	var g: Dictionary = town.s.guards[reserve]
+	g.path = road
+	g.position = 0.0
+	g.station = cell
+	g.replacing = outgoing
+	return ""
+
 static func set_staff(town, cell: int, target: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
@@ -79,6 +114,8 @@ static func set_staff(town, cell: int, target: int) -> String:
 		return "Choose a finished garrison"
 	if cell == s.mission.get("post"):
 		return "Wait for the party to return"
+	if not incoming(s,cell).is_empty():
+		return "Wait for the change of watch"
 	if target < 0 or target > Book.GARRISONS[b.kind].capacity:
 		return "Choose a number of available beds"
 	var assigned := roster(s,cell,true)
@@ -148,18 +185,34 @@ static func assign(town) -> void:
 static func advance(town) -> void:
 	var s: Dictionary = town.s
 	var changed := false
+	var reliefs := []
 	for g in s.guards:
 		if g.path.is_empty():
 			continue
 		var i := floori(g.position)
 		g.position += 1.0 / G.time_cost(g.path[i],g.path[i+1],s.paving)
 		if g.position + 0.0001 >= g.path.size()-1:
+			if g.has("replacing"):
+				reliefs.append(g)
+				continue
 			g.path = []
 			g.position = 0.0
 			if g.station != G.HOME:
 				changed = true
 				if roster(s,g.station).size() == 1:
 					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
+	# Swap after movement so the returning guard gets no extra step based
+	# on roster order. The reverse route is still protected from demolition.
+	for arrival in reliefs:
+		var leaving: Dictionary = s.guards[arrival.replacing]
+		leaving.station = G.HOME
+		leaving.path = arrival.path.duplicate()
+		leaving.path.reverse()
+		leaving.position = 0.0
+		arrival.path = []
+		arrival.position = 0.0
+		arrival.erase("replacing")
+		town.notify("%s took over from %s" % [full_name(s,arrival),full_name(s,leaving)])
 	if changed:
 		town.reindex()
 	if s.tick % 8 == 0:
@@ -169,6 +222,7 @@ static func valid(s: Dictionary) -> bool:
 	if not s.get("guards") is Array or s.guards.size() < 4:
 		return false
 	var counts := {}
+	var changes := {}
 	for id in s.guards.size():
 		var g = s.guards[id]
 		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
@@ -185,7 +239,19 @@ static func valid(s: Dictionary) -> bool:
 			var b: Dictionary = s.sites[g.station]
 			if not Book.GARRISONS.has(b.kind) or b.closing or not b.ready:
 				return false
-			counts[g.station] = counts.get(g.station,0) + 1
+			if not g.has("replacing"):
+				counts[g.station] = counts.get(g.station,0) + 1
+		if g.has("replacing"):
+			if not g.replacing is int or g.replacing < 0 or g.replacing >= s.guards.size():
+				return false
+			if g.station == G.HOME or changes.has(g.station):
+				return false
+			var other = s.guards[g.replacing]
+			if not other is Dictionary or other.get("station") != g.station or other.get("path") != []:
+				return false
+			if not g.get("path") is Array or g.path.is_empty() or g.path.front() != G.HOME:
+				return false
+			changes[g.station] = true
 		if not g.get("path") is Array or not g.get("position") is float or not is_finite(g.position):
 			return false
 		if g.path.is_empty():

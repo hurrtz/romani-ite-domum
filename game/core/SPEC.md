@@ -81,6 +81,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Citadel | 7 | 7.6 | 10.6 |
 
 - Start with four guards at the Hall. Each cottage adds room for two more. Barracks take bread, ale and leather and 22 seconds to recruit one guard. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
+- Swap a specific guard with a reserve at the Hall. The guard stays on duty until their replacement walks in. Keep territory and the original bed count throughout. The outgoing guard walks home and can serve elsewhere. Finish a change of watch before another staffing order or departure at the same garrison.
 - Reach is a radius in plots. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
 

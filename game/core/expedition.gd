@@ -52,6 +52,8 @@ static func begin(town, cell: int, site: int, choice: String, size := 0) -> Stri
 		return "Choose a discovered place with an open invitation"
 	if not TITLES.has(choice) or (choice == "search") != (e.id < Atlas.CULTURE):
 		return "Choose how to approach this place"
+	if not Watch.incoming(s,site).is_empty():
+		return "Wait for the change of watch"
 	if site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
 	var crew := []
@@ -201,6 +203,8 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	var b: Dictionary = s.sites[m.post]
 	var e: Dictionary = s.landmarks[m.cell]
+	if not Watch.incoming(s,m.post).is_empty():
+		return false
 	if not b.has("beds") or b.closing or not b.ready or e.resolved != -1 or e.found < 0:
 		return false
 	if not TITLES.has(m.get("choice")) or (m.choice == "search") != (e.id < Atlas.CULTURE):
