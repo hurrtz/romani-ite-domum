@@ -6,7 +6,7 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 
 - [x] Give the sawyer, brewer and tanner hand positions that stay with the equipment. Show the real changes of material and the helpers' contributions. Keep the existing tree work, ship crews and markets in view.
 - [x] Refine people towards natural proportions and stances while keeping pixel-counted faces, clothes and gestures. Compare small, close, night and moving views in all four communities.
-- [ ] Add architectural depth and working details across the elevations, with consistent doors, roof thickness, windows, weathering, light and scale. Include the new buildings.
+- [x] Add architectural depth and working details across the elevations, with consistent doors, roof thickness, windows, weathering, light and scale. Check the seven citadel stations, lit windows and winter views.
 - [x] Give staffed workshops real crew requirements and visible supporting jobs. Verify connected, paused and understaffed operation.
 - [x] Lift planks with two workers, raw timber with three, and other heavy consignments with a team. Suit the load to the animal on mule sections. Verify turns, handovers, split and merge, and a clear street at ordinary zoom.
 - [x] Level new plots with a shovel before raising the frame. Allocate work by building volume and complexity. Show several builders sharing the work and give the player an accurate phase, timing and material count.
@@ -15,7 +15,7 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 
 - [ ] A felled tree leaves a lasting stump. Foresters select, plant and tend young trees. Provide a way to plant a new grove and to recover a timber shortage even on a bare shore. Test the computer player, restoration and interrupted work.
 - [ ] Introduce visibly roaming game. Have a hunter track animals and return with meat for household meals and hide for the tannery. Verify sustainable supply, competing hunters and save resumption.
-- [ ] Expand every building category with useful workshops or facilities. Connect outputs to consumers, local trade and campaign goals. Include layered original art, labour, audio, placement, inspection, rates, handbook and recipes.
+- [ ] Expand every building category with useful workshops or facilities. Connect outputs to consumers, local trade and campaign goals. Include the new elevations, layered original art, labour, audio, placement, inspection, rates, handbook and recipes.
 - [ ] Test long settlements for supply deadlocks, road congestion, new objectives and all four communities from ordinary inventory.
 
 ## Starting and resuming
