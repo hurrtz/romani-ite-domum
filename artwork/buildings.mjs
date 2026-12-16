@@ -10,7 +10,7 @@ import {writeFileSync} from 'node:fs'
 
 let s, heritage
 const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
-const stride = 48
+const stride = 64
 const columns = 8
 const exposedFlues=[]
 const sockets = new Map()
@@ -136,8 +136,8 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
                 stone=false,open=false,smoke=false,loft=false,door=true}) {
   s.flip = mirror ? -1 : 1
   const idx = s.x/s.w+s.y/s.h*s.cols
-  const sod = [1,4,5,8,9,12,22,23,29,31,34].includes(idx)
-  const grand = [0,11,33,35,36,37,39].includes(idx)
+  const sod = [1,4,5,8,9,12,22,23,29,31,34,48,49,57,62].includes(idx)
+  const grand = [0,11,33,35,36,37,39,59,60,61].includes(idx)
   roof = sod ? moss : (stone ? slate : ([0,11,16,24,27,34,35].includes(idx)?sea:roof))
   if(grand) pitch+=5
   const u = x*s.flip

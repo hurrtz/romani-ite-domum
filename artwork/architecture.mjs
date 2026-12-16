@@ -55,8 +55,8 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
     const poly=(ps,c,e=ink)=>s.poly(ps.map(p=>at(...p)),c,e)
     const walls=sahel?CLAY:(jade?PEARL:IVORY)
     const roof = jade
-      ? ([0,11,30,37].includes(id)?JADE:([3,8,12,16,24,28,32,36].includes(id)?SLATE:PATINA))
-      : ([0,8,11,12,13,16,30].includes(id)?PATINA:([7,10,21,24,36].includes(id)?RUSSET:BRICK))
+      ? ([0,11,30,37,48,52,57,61].includes(id)?JADE:([3,8,12,16,24,28,32,36,49,51,54,55,59,63].includes(id)?SLATE:PATINA))
+      : ([0,8,11,12,13,16,30,48,49,55,59,61,62].includes(id)?PATINA:([7,10,21,24,36,50,53,54,58,60,63].includes(id)?RUSSET:BRICK))
     const rise=sahel?0:Math.max(Math.round(a*.8),Math.round(pitch*(jade?1.07:.82)))
     const height=h+(sahel?Math.round(pitch*.38):0)
     ground(s,at,a,b,height)
