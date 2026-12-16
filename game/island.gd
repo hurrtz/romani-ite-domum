@@ -1,5 +1,6 @@
 extends Node2D
 
+const Crossing = preload("core/crossing.gd")
 const Sound = preload("audio/sound.gd")
 const Sim = preload("core/voyage.gd")
 const G = preload("core/grid.gd")
@@ -45,6 +46,8 @@ var fold_goal := false
 var hidden_ui := false
 var road_start := -1
 var selected := -1
+var suggested := -1
+var survey := {}
 var resident := -1
 var hover_person := -1
 var follow := false
@@ -228,6 +231,7 @@ func tell(text: String) -> void:
 func reset_tools() -> void:
 	palette = false
 	selected = -1
+	suggested = -1
 	resident = -1
 	follow = false
 	tool = ""
@@ -296,7 +300,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","extend","pave","remove","buy","hold","priority","retire","demolish","track"]:
+	if watching and parts[0] in ["choose","palette","road","extend","pave","remove","buy","hold","priority","retire","demolish","track","crossing","survey"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -360,6 +364,26 @@ func act(command: String) -> void:
 			else:
 				tell(reason)
 		"menu","ledger","charter","help": modal = command
+		"crossing":
+			if sim.s.ribbon:
+				survey = Crossing.suggest(sim)
+				modal = "crossing"
+		"survey":
+			modal = ""
+			if survey.is_empty():
+				if sim.s.has("launch_tick"):
+					if sim.of_kind("yard") >= 0:
+						act("inspect/"+str(sim.of_kind("yard")))
+				else:
+					act("choose/post")
+			elif survey.placed:
+				act("inspect/"+str(survey.cell))
+			else:
+				act("choose/"+survey.kind)
+				suggested = survey.cell
+				center = G.pos(suggested)
+				magnification = DEFAULT_ZOOM
+				tell("Gold marks a suggested plot")
 		"track":
 			var target := sim.next_kind()
 			modal = ""
@@ -418,6 +442,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			if reason.is_empty():
 				sound.cue("place")
 				tell(Book.NAMES[kind] + " planned")
+				suggested = -1
 				if not repeat:
 					reset_tools()
 		"road":

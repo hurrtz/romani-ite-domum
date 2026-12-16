@@ -108,9 +108,13 @@ func goal() -> void:
 	if folded:
 		return
 	if sim.s.ribbon:
-		write("The light is lit", 37, 160, 21, IVORY, display)
-		lines("The fleet has a way home. Keep building at your own pace.", 37, 186, 218, 15, MINT)
-		progress_bar(Rect2(37, 230, 219, 6), 1.0, MINT)
+		var sailed: bool = sim.s.has("launch_tick")
+		write("Skylark at sea" if sailed else "The light is lit", 37, 160, 21, IVORY, display)
+		if game.watching:
+			lines("Gullhaven has completed its charter.",37,186,218,15,MINT)
+		else:
+			write("Charter complete",37,185,15,MINT)
+			button(Rect2(36,199,223,38),"Voyage record" if sailed else "The Long Crossing","crossing",false,"Optional shipbuilding project")
 		return
 	var current: Dictionary = sim.MILESTONES[sim.s.chapter]
 	var done: int = sim.progress(sim.s.chapter)
@@ -256,6 +260,8 @@ func build_panel() -> void:
 				start += 42
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
+			if kind == "yard" and not sim.s.ribbon:
+				description = "Complete the charter to unlock the shipyard."
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
 	centered(description,Rect2(x+15,y+225,734,28),15,FAINT,normal)
@@ -274,13 +280,17 @@ func inspector(cell: int) -> void:
 	var filled: float = b.progress / sim.work_seconds(b)
 	if b.ready and b.kind == "house":
 		filled = float(b.served - sim.s.tick) / sim.SUPPER
-	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf"]:
+	if b.ready and b.kind == "yard" and sim.s.has("launch_tick"):
+		filled = 1.0
+	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","yard"]:
 		progress_bar(Rect2(x+22,y+228,294,6),filled)
 	var details := ""
 	if not b.ready:
 		details = "Build with " + Book.label(Book.COST[b.kind])
 	elif b.kind == "wharf":
 		details = sim.order().name + "  ·  %d shells" % sim.order().pay
+	elif b.kind == "yard":
+		details = "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3  ·  %s" % [b.stage+1,Book.STAGES[b.stage].name]
 	elif b.kind == "hall":
 		details = "%d carriers  ·  %d suppers served" % [sim.people(),sim.s.eaten]
 	elif b.kind == "house":
@@ -290,8 +300,8 @@ func inspector(cell: int) -> void:
 		details = "%d %s every %d s   ·   %d made" % [r.units,Book.GOODS[r.out].to_lower(), r.seconds, b.output]
 	lines(details,x+23,y+259,291,15,IVORY)
 	var i := 0
-	if b.kind == "wharf" and b.ready:
-		write(Book.label(sim.order().cargo), x+23,y+283,14,GOLD,heavy)
+	if b.kind in ["wharf","yard"] and b.ready and not sim.needs(b).is_empty():
+		write(Book.label(sim.needs(b)), x+23,y+283,14,GOLD,heavy)
 	else:
 		for good in Book.GOODS:
 			var n: int = sim.amount(cell, good)
@@ -307,11 +317,16 @@ func inspector(cell: int) -> void:
 	elif cell == G.HOME:
 		button(Rect2(x+22,y+348,294,47),"Stock and trade", "ledger",false,"","chart")
 	elif not b.closing:
-		if b.kind == "wharf" and b.ready:
+		if b.kind in ["wharf","yard"] and b.ready and not sim.needs(b).is_empty():
 			var remain: Dictionary = sim.missing(cell)
-			write("Ready for loading" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
-		button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
-		button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
+			write("Supplies delivered" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
+		if b.ready and b.kind == "post":
+			button(Rect2(x+22,y+329,294,34),"Build in the new territory","palette")
+		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):
+			button(Rect2(x+22,y+329,294,34),"Voyage record" if sim.s.has("launch_tick") else "Island charter","crossing" if sim.s.has("launch_tick") else "charter")
+		else:
+			button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
+			button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
 		button(Rect2(x+22,y+372,294,33),"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
 
 func road_use(cell: int) -> String:

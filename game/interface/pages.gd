@@ -8,6 +8,7 @@ func modal_panel() -> void:
 	match game.modal:
 		"ledger": ledger()
 		"charter": charter()
+		"crossing": crossing()
 		"help": guide()
 		"menu": menu()
 		"saves": slots()
@@ -16,7 +17,10 @@ func modal_panel() -> void:
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
-			lines("Carriers will return unused supplies to the hall. Completed buildings also yield half their materials, rounded down.", rect.position.x+28,rect.position.y+110,475)
+			var description := "Carriers will return unused supplies to the hall. Completed buildings also yield half their materials, rounded down."
+			if sim.s.sites[game.selected].kind == "yard" and not sim.s.has("launch_tick"):
+				description = "Clearing the shipyard loses progress on the ship. Carriers return unspent supplies. A new shipyard starts from the keel."
+			lines(description,rect.position.x+28,rect.position.y+110,475)
 			button(Rect2(rect.position+Vector2(28,204),Vector2(220,50)),"Keep building","close")
 			button(Rect2(rect.position+Vector2(292,204),Vector2(220,50)),"Clear plot","demolish",true)
 
@@ -141,9 +145,53 @@ func charter() -> void:
 	if game.watching:
 		button(Rect2(x+24,y+623,780,54),"Return to my island","visit",true)
 	elif sim.s.ribbon:
-		centered("The fleet has found its way home. Your island is yours to keep.",Rect2(x+20,y+619,788,54),18,MINT,display)
+		button(Rect2(x+24,y+623,780,54),"View voyage record" if sim.s.has("launch_tick") else "Optional voyage  ·  The Long Crossing","crossing",true)
 	else:
 		button(Rect2(x+24,y+623,780,54),"Go to " + sim.MILESTONES[sim.s.chapter].title,"track",true)
+
+func elapsed(tick: int) -> String:
+	var seconds := floori(float(tick)/sim.HZ)
+	return "%d min %02d s" % [floori(seconds/60.0),seconds%60]
+
+func crossing() -> void:
+	var box := Rect2(size/2-Vector2(385,314),Vector2(770,628))
+	var x := box.position.x
+	var y := box.position.y
+	var launched: bool = sim.s.has("launch_tick")
+	var yard: int = sim.of_kind("yard")
+	var stage: int = Book.STAGES.size() if launched else (sim.s.sites[yard].stage if yard >= 0 else -1)
+	window(box,"The Long Crossing")
+	plate(Rect2(x+23,y+83,724,154),OCEAN)
+	Pen.sprite(self,Pen.HOUSES,19,Vector2(x+110,y+218),1.02)
+	if launched:
+		write("The Skylark has set sail",x+207,y+123,23,GOLD,display)
+		write("Lighthouse lit after " + elapsed(sim.s.get("finished_tick",0)),x+207,y+162,17,IVORY)
+		write("Ship launched after " + elapsed(sim.s.launch_tick),x+207,y+193,17,IVORY)
+	else:
+		write("A ship of your own",x+207,y+122,23,GOLD,display)
+		lines("Extend your territory with a wayhouse. On a coast beyond the hall’s original reach, build a shipyard and supply it to launch the Skylark.",x+207,y+153,509,17,IVORY,24)
+	for i in Book.STAGES.size():
+		var step: Dictionary = Book.STAGES[i]
+		var top := y+252+i*69
+		var active: bool = stage == i and yard >= 0 and sim.s.sites[yard].ready
+		plate(Rect2(x+23,top,724,63),JADE if active else OCEAN)
+		centered(str(i+1),Rect2(x+28,top,59,63),22,GOLD,display)
+		write(step.name,x+89,top+27,17,IVORY,heavy)
+		write(Book.label(step.needs),x+89,top+50,15,FAINT)
+		var caption := "Complete" if i < stage else ("At the yard" if active else "%d s of work" % step.seconds)
+		centered(caption,Rect2(x+592,top,143,63),16,MINT if i<stage else IVORY)
+	var action := "Choose a wayhouse site"
+	var hint := "No clear route yet. Extend your roads or claim more of the coast."
+	if launched:
+		action = "Visit the shipyard" if yard >= 0 else "Keep building"
+		hint = "Voyage complete  ·  %d shells earned" % Book.LAUNCH_REWARD
+	elif not game.survey.is_empty():
+		var kind: String = game.survey.kind
+		action = ("Visit the " if game.survey.placed else "Suggest a site for the ") + Book.NAMES[kind].to_lower()
+		hint = "Optional project  ·  Earn %d shells when your ship sets sail" % Book.LAUNCH_REWARD
+	centered(hint,Rect2(x+23,y+464,724,48),16,GOLD)
+	button(Rect2(x+23,y+530,215,64),"Close","close")
+	button(Rect2(x+251,y+530,496,64),action,"survey",true)
 
 func guide() -> void:
 	var box := Rect2(size/2 - Vector2(435,335),Vector2(870,670))

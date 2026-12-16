@@ -56,6 +56,9 @@ func _draw() -> void:
 				last = next
 			diamond(person.to,Color("ffe16d"),2.0)
 		draw_arc(point-Vector2(0,11),19.0,0,TAU,32,Color("ffe776"),1.8,true)
+	if game.suggested >= 0:
+		diamond(game.suggested,Color("ffe16d"),3.0,true)
+		draw_arc(G.pos(game.suggested),9,0,TAU,24,Color("ffea92"),2.5)
 	if game.selected >= 0:
 		diamond(game.selected, Color("fff4a8"), 2.4)
 	if game.road_start >= 0:

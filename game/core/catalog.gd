@@ -13,7 +13,7 @@ const NAMES := {
 	"yard": "Shipyard"
 }
 const GROUPS := {
-	"Village": ["house", "post", "wharf", "light"],
+	"Village": ["house", "post", "wharf", "light", "yard"],
 	"Craft": ["lodge", "saw", "quarry", "fold", "loom"],
 	"Food": ["farm", "mill", "oven", "pier"]
 }

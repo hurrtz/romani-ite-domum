@@ -21,3 +21,5 @@ flowchart LR
 `shown()` selects the village presented by both the world and the HUD. Entering a visit clears outstanding tools and preserves the home camera. Read-only behavior is enforced in command handling as well as button visibility. A save taken while visiting still restores the home camera and both simulation states.
 
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining path so a resident who crossed earlier does not count twice. The current tool can select sites, roads or carriers. Only the matching inspector is active.
+
+**Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
