@@ -1,5 +1,6 @@
 import { Sheet, palette, reseed } from './pixels.mjs'
 
+import {tradeGoods} from './trade-goods.mjs'
 import { harvestGoods } from './harvest-goods.mjs'
 
 const ink=0x342538
@@ -9,7 +10,7 @@ const cloth=[
 ]
 // Tiny goods use distinctive color and shape at both world and menu scales.
 import {exchangeIcons} from './exchange.mjs'
-const g = new Sheet(40,40,4,11,[20,20])
+const g = new Sheet(40,40,4,14,[20,20])
 reseed(816)
 const gold=0xffd96c, cream=0xffedad, brown=0x91452a, tan=0xf09a43
 g.frame(0)
@@ -201,4 +202,5 @@ for(let i=0;i<4;i++)g.line(-7,-6+i*3,5,-8+i*3,0xba7549)
 g.ellipse(6,7,5,5,ink);g.ellipse(6,7,4,4,0xca302c);g.ellipse(5,6,2,2,0xff6d45)
 harvestGoods(g)
 exchangeIcons(g)
+tradeGoods(g)
 g.save('goods')
