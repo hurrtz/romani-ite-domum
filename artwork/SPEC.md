@@ -18,6 +18,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/stations.mjs` | `stations.png` | 8 × 3 frames of 80 × 64 with pivot (40,49). Separate feed bed and saw, hides, boiling kettle, cattle, carts and finishing equipment. |
 | `node artwork/roads.mjs` | `mules.png` and `flags.png` | Eight frames across for each of four directions or communities. Mule frames are 56 × 48 with pivot (28,40). Standards are 48 × 48 with pivot (14,43). |
 | `node artwork/fleet.mjs` | `fleet_{aurelia,saffron,fjord,jade}.png` | 208 × 192, pivot (104,151). Eight frames across, rising and falling bearings for the empty skiff, crewed skiff, fishing, sailing trader, loading trader, keel, rigging and Skylark. |
+| `node artwork/cabinet.mjs` | `cabinet.png` | 192 × 154 shelf for empty, identified and collected relics. Align the selected object with the centre of its setting. Round colour offsets before packing RGB to prevent fractional values from affecting the next channel. |
 | `node artwork/relics.mjs` | `relics.png` | 72 × 72 centred finds in [landmark order](../game/core/landmarks.gd), then the seal of the four shores. |
 | `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |
 

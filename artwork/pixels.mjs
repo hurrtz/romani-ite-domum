@@ -12,6 +12,8 @@ export const rnd = (lo, hi) => lo + Math.floor(random() * (hi - lo + 1))
 export const pick = colors => colors[rnd(0, colors.length - 1)]
 export const palette = text => text.trim().split(/\s+/).map(s => parseInt(s, 16))
 export function tint(color, by) {
+  // Round before packing. A fraction of a red channel would spill into green and blue.
+  by = Math.round(by)
   const part = n => Math.max(0, Math.min(255, ((color >> n) & 255) + by))
   return part(16) * 65536 + part(8) * 256 + part(0)
 }
