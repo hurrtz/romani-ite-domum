@@ -10,7 +10,18 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Click a carrier to follow their route. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
 
-**Escape → New island** offers a guided village, a bare shore or a race against Gullhaven. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+**Escape → New island** offers a guided village, a bare shore or a race against Gullhaven. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+
+## Things to try
+
+- Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
+- Click a road and add a flag to split a long stretch. Each section has its own worker. Traffic brings stone reinforcement and mule teams. Build stables for more mules.
+- Press **E** and follow a rumour. Build and connect a watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
+- Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
+- Press **M** to see settlements, supply issues, road traffic or territorial reach. Press 1–4 for the layers, use the arrows to cycle places and Return to move there.
+- Use **Escape → Sound and voices** to adjust the music, effects, spoken lines and captions. The English voices are locally generated speech. The recordings play offline.
+
+## Controls
 
 | Action | Control |
 | --- | --- |
@@ -21,11 +32,12 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 | Lay roads or clear plots | R or X |
 | Inspect or pave a road | Click a road with no tool active |
 | Traffic, ledger or charter | T, L or C |
-| Help or island menu | ? or Escape |
+| Council or island chart | E or M |
+| Handbook or island menu | ? or F1, Escape for menu |
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-The game resumes the autosave at launch. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint.
+The game resumes the autosave at launch. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 are upgraded on load. The first new save keeps the earlier valid file as its backup.
 
 The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
 
@@ -36,7 +48,8 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | Command | Purpose |
 | --- | --- |
 | `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
-| `scripts/test` | Import resources and run the headless suites with isolated saves. |
+| `scripts/test` | Rebuild artwork in a scratch directory with Node.js, check captions and clips, import the game and run the headless suites with isolated saves. |
+| `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
