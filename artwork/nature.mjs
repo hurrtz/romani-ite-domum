@@ -1,5 +1,6 @@
 import { Sheet, reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
+import {hull} from './hull.mjs'
 let s = new Sheet(128,160,4,4,[64,128])
 const bark = palette('322930 573335 814a35 aa6a3b d79545')
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
@@ -154,23 +155,7 @@ s.poly([[-7,-18],[8,-18],[12,-15],[8,-12],[-7,-12]],0xb05a36,ink)
 s.line(-6,-17,8,-17,0xffc767);s.line(-3,-15,6,-15,0x663735)
 s.poly([[6,-10],[-7,-10],[-10,-7],[-7,-5],[6,-5]],0x316469,ink);s.line(-7,-9,5,-9,0x78b391)
 s.frame(13)
-s.ellipse(0,1,43,9,0x184858,125)
-s.poly([[-44,-19],[-21,-9],[25,-15],[42,-24],[35,-8],[-14,6],[-34,-2]],0x683135,ink)
-s.poly([[-44,-19],[-16,-26],[42,-24],[24,-14],[-16,-8]],0xcf884f,ink)
-for(let i of [1,4,8]) {
-  s.line(-40,-17+i,-15,-9+i,0xad5a39);s.line(-15,-9+i,38,-21+i,0xde8c42)
-}
-s.line(-40,-18,-15,-9,0xffdb7d);s.line(-15,-9,39,-22,0xffd878)
-s.rect(-2,-81,4,66,ink);s.rect(-1,-80,1,65,0xe89c50)
-s.line(-34,-21,0,-79,ink);s.line(0,-79,34,-23,ink)
-s.poly([[2,-76],[2,-31],[32,-30]],0xffdb8e,ink)
-for(let i=0;i<6;i++) {
-  const a=-25+i*7
-  s.poly([[a,-68],[a+7,-67],[a+4,-48],[a+7,-32],[a,-33],[a-3,-48]],
-         i%2?0xe66139:0xffe6a3,i%2?0xbd4736:0xd9ac68)
-}
-s.line(-29,-69,20,-67,ink);s.line(-29,-70,20,-68,0xffca72)
-s.poly([[-2,-82],[-21,-82],[-15,-78],[-22,-74],[-2,-76]],0x23818a,ink)
+hull(s,0,3,-.5,3,true)
 s.frame(14)
 for(let i=0;i<3;i++){
   const x=i*14-11,y=i===1?4:-3

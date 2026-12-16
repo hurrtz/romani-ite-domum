@@ -1,5 +1,6 @@
 import { Sheet, rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
+import {hull} from './hull.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
 import {writeFileSync} from 'node:fs'
@@ -433,85 +434,10 @@ s.line(47,-25,38,-9,wood);s.line(47,-25,54,-13,wood)
 for(let i=0;i<5;i++) s.line(36,-10+i,56,-17+i,[ink,light,sun,wood,ink][i])
 logs(-13,15);barrel(-30,9);barrel(-38,6);pennant(22,-63)
 
-function skylark(stage) {
-  // Reflection, stern gallery, blue strakes and a gilt bow.
-  s.ellipse(-1,1,45,7,0x184c59,108)
-  for(let n=0;n<26;n++) {
-    const x=rnd(-40,37),y=rnd(1,9)
-    s.line(x,y,x+rnd(2,9),y,pick([0x8febd6,0xc0ebe1,0x3e919a]),150)
-  }
-  s.poly([[-45,-23],[-20,-21],[28,-20],[50,-33],[38,-9],[17,-2],[-27,1],[-41,-8]],wood,ink)
-  s.poly([[-43,-19],[-4,-13],[29,-18],[48,-30],[38,-11],[23,-7],[-26,-3],[-40,-10]],sea[1],ink)
-  s.poly([[-42,-21],[-31,-29],[21,-27],[48,-31],[25,-18],[-13,-14]],0xab6338,ink)
-  for(let i=0;i<4;i++) s.line(-32+3*i,-28+3*i,29-3*i,-29+3*i,0xd18c52)
-  for(let i=0;i<3;i++) {
-    const c=[sun,sea[3],sea[2]][i]
-    s.line(-41,-19+i*3,-15,-13+i*3,c)
-    s.line(-15,-13+i*3,27,-18+i*3,c)
-    s.line(27,-18+i*3,47,-30+i*3,c)
-  }
-  for(let x=-32;x<30;x+=8) {
-    const y = Math.round(-7 - Math.abs(x+13)*0.14)
-    s.rect(x,y-2,4,4,ink);s.rect(x+1,y-1,2,2,light)
-  }
-  s.poly([[-46,-31],[-30,-33],[-21,-27],[-23,-18],[-42,-20]],0xa95835,ink)
-  for(let x of [-43,-38,-33,-28]) {
-    s.rect(x,-28,4,6,ink);s.rect(x+1,-27,2,4,0xffcb66)
-  }
-  s.line(-46,-31,-32,-33,light);s.line(-32,-33,-21,-27,sun)
-  s.line(36,-26,61,-42,ink);s.line(36,-27,61,-43,light)
-  if(stage===1) {
-    for(let i=-16;i<=24;i+=8) {
-      s.line(i,-17,i+1,-25,ink);s.line(i+1,-17,i+2,-25,sun)
-    }
-    return
-  }
-  for(let [x,h] of [[-21,78],[7,101]]) {
-    s.rect(x,-h,4,h-18,ink);s.rect(x+1,-h+1,2,h-21,wood)
-    s.line(x+1,-h,x+1,-21,sun)
-    s.line(x,-h+6,x-20,-24,ink)
-    for(let j=0;j<7;j++) s.line(x-6-j,-59+j*4,x+2,-59+j*4,wood)
-  }
-  s.line(8,-98,60,-42,ink)
-  flag(7,-100,red);flag(-21,-78,sea)
-  s.line(-21,-75,7,-96,ink)
-  if(stage===2) {
-    for(let [x,y,w] of [[-23,-57,13],[7,-83,13],[8,-60,18]]) {
-      for(let j=0;j<6;j++) s.line(x-w,y+j,x+w,y+j-4,[ink,0xfff0c5,light,0xeab773,0xc27f50,ink][j])
-      for(let k=-w+3;k<w;k+=6) s.line(x+k,y-1-k*.13,x+k+1,y+3-k*.13,wood)
-    }
-    barrel(21,-22)
-    return
-  }
-  // Twin square sails with belly, reef bands and a golden sun on the main.
-  s.poly([[8,-91],[53,-42],[35,-41],[19,-48]],0xffe6ad,ink)
-  s.poly([[12,-84],[49,-45],[38,-46]],0xedb568)
-  for (let [x,y,w,h,shade] of [[-24,-65,15,32,sea],[8,-89,13,22,red],[9,-63,21,34,red]]) {
-    const left=x-w, right=x+w
-    for(let row=0;row<h;row++) {
-      const t=row/h, push=Math.round(Math.sin(Math.PI*t)*5)
-      const used = Math.round(w*(1+t*.13))
-      const c=row===0||row===h-1 ? ink : (row<4||row>h-5 ? light:shade[4])
-      s.line(x-used+push,y+row+2,x+used+push,y+row-3,c)
-      if(row>3 && row<h-4){
-        s.line(x-used+push,y+row+2,x-used*.69+push,y+row+1,shade[2])
-        s.line(x+used*.55+push,y+row-2,x+used+push,y+row-3,shade[5])
-      }
-      s.dot(x-used+push,y+row+2,ink);s.dot(x+used+push,y+row-3,ink)
-    }
-    s.line(left-4,y+2,right+4,y-4,ink)
-    s.line(left-4,y+1,right+4,y-5,sun)
-  }
-  s.ellipse(13,-47,6,6,red[2]);s.ellipse(13,-48,5,5,0xffe59b)
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4
-    s.line(13+7*Math.cos(a),-48+7*Math.sin(a),13+10*Math.cos(a),-48+10*Math.sin(a),0xffedba)
-  }
-}
+// Matching static previews for the crossing panel.
 for(let stage=1;stage<=3;stage++){
   s.frame(16+stage)
-  reseed(246)
-  skylark(stage)
+  hull(s,heritage,stage+4,-.5,2,true)
 }
 workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda,trim,
   red,sea,slate,moss,straw,tile,ink,wood,sun,light,
