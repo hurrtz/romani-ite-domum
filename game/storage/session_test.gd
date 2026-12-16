@@ -48,8 +48,39 @@ func run() -> void:
 	assert(loaded.sim.s.tick >= 200)
 	loaded.queue_free()
 	await process_frame
+	# The primary and backup are independently protected if neither is readable.
+	for suffix in ["",".bak"]:
+		var file := FileAccess.open(store.path("auto")+suffix,FileAccess.WRITE)
+		file.store_string("partial save")
+		file.close()
+	var recovering = Island.instantiate()
+	recovering.disk = store
+	root.add_child(recovering)
+	assert(recovering.write_protected and recovering.modal == "recovery")
+	recovering.act("saves")
+	recovering.act("load/one")
+	recovering.act("restore")
+	assert(recovering.sim.count("saw") == 1 and recovering.write_protected)
+	recovering.auto_elapsed = 120
+	recovering._process(0.1)
+	assert(not recovering.store_game("auto"))
+	for suffix in ["",".bak"]:
+		assert(FileAccess.get_file_as_string(store.path("auto")+suffix) == "partial save")
+	assert(recovering.store_game("three"))
+	assert(store.read("three").state == recovering.sim.s)
+	recovering.queue_free()
+	await process_frame
+	var failed = Island.instantiate()
+	failed.disk = Saves.new(store.path("three"))
+	root.add_child(failed)
+	failed.hidden_ui = true
+	failed.quit_safely()
+	assert(failed.modal == "exit_error" and not failed.hidden_ui)
+	assert(store.read("three").state.sites.size() == 7)
+	failed.queue_free()
+	await process_frame
 	for file in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(file))
 	DirAccess.remove_absolute(dir)
-	print("PASS manual save, overwrite guard, new island checkpoint and automatic resume")
+	print("PASS save slots, checkpoints, automatic resume, protected recovery and quit failure")
 	quit()

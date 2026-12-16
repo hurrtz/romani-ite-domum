@@ -128,6 +128,7 @@ func quit_safely() -> void:
 	if isolated or write_protected or store_game("auto"):
 		shutdown()
 	else:
+		hidden_ui = false
 		modal = "exit_error"
 
 func shutdown() -> void:
