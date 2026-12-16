@@ -115,5 +115,6 @@ export function harvestWorkers(s){
   for(let n=0;n<4;n++)for(let id=0;id<8;id++)for(let f=0;f<8;f++){
     s.frame(64+n*64+id*8+f)
     work(s,id,n,f)
+    s.rim(0xffdf8f,136)
   }
 }

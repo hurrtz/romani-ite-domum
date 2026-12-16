@@ -242,6 +242,19 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
     l(-7,6,6,6,0xffe6af);l(-6,7,5,7,0xb18a66)
     e(0,-5,10,3,outline);e(0,-5,9,2,brass);e(0,-7,5,3,brass)
     l(-4,-8,0,-9,gold);l(-7,-5,8,-5,0xffeb9f);l(-4,-6,4,-6,leather)
+  }else if(id===6){
+    // Cool head wrap keeps the digger distinct from red clay or brown bark.
+    e(-1,-5,6,4,outline);e(-1,-5,5,3,c[2])
+    l(-5,-5,-1,-8,c[4]);l(-2,-7,4,-5,c[3])
+    headBox(-6,-5,13,3,outline);l(-5,-5,5,-5,0x4ab6bc);l(-6,-4,5,-4,0xbce7d1)
+    l(-7,-3,-9,2,outline);l(-6,-4,-8,2,0x63adab);dot(-7,-4,gold)
+  }else if(id===8||id===4){
+    // Bright folded kerchief for the press, saw and dairy.
+    const wrap=id===8?dyes[2]:dyes[6]
+    e(-2,-6,5,3,outline);e(-2,-6,4,2,wrap[2])
+    l(-5,-6,1,-7,wrap[4]);l(-5,-5,4,-6,wrap[3])
+    headBox(-6,-5,13,3,outline);l(-6,-5,5,-5,wrap[4]);l(-6,-4,6,-4,wrap[3])
+    l(-6,-3,-9,-5,outline);l(-7,-4,-10,-1,wrap[3]);dot(-8,-3,0xffefb7)
   }else if(id===12){
     e(-4,-4,4,4,outline);e(-4,-4,3,3,c[2]);l(-6,-6,-3,-7,c[4])
     l(-6,-5,3,-7,c[3]);l(-6,-4,4,-6,c[1]);l(-6,-3,4,-5,c[4])

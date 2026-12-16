@@ -91,6 +91,19 @@ export class Sheet {
     for (let j = 0; j < points.length; j++)
       this.line(...points[j], ...points[(j + 1) % points.length], edge, a)
   }
+  // Light catches the top and left of an actor in front of a dark
+  // facade. Use opaque neighbours only, so the pen never feeds itself.
+  rim(color, opacity) {
+    for(let y=1;y<this.h-1;y++) for(let x=1;x<this.w-1;x++){
+      const n=(this.y+y)*this.stride+4*(this.x+x)+1
+      if(this.data[n+3])continue
+      const upper=this.data[n+this.stride+3]===255, left=this.data[n+7]===255
+      if(upper||left){
+        this.data.writeUIntBE(color,n,3)
+        this.data[n+3]=upper?opacity:Math.round(opacity*.74)
+      }
+    }
+  }
   checkFrames(name) {
     const edges = new Set()
     for (let row=0; row<this.rows; row++) for(let col=0; col<this.cols; col++){

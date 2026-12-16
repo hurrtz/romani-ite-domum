@@ -23,7 +23,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/relics.mjs` | `relics.png` | 72 × 72 centred finds in [landmark order](../game/core/landmarks.gd), then the seal of the four shores. |
 | `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |
 
-**Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state.
+**Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state. Add a one-pixel light rim along the upper and left edges of working people where their outfits blend into timber or earth. Ignore translucent neighbours so one highlight can never spread into the next.
 
 ## Settlements
 
