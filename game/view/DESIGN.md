@@ -23,3 +23,7 @@
 **Decision · 2026-12-16.** Sample 32 directions from each quay or shipyard, checking the continuous depth beneath the middle and both ends of a hull. Cache the berth and travel vector when scenery changes. Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 
 **Decision · 2026-12-16.** Draw stonework after the dirt road and only up to the midpoint of each adjacent segment. This matches the time saved on each half-crossing. The overlay shares the road revision cache.
+
+## Community textures
+
+**Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use 40 entries per community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.

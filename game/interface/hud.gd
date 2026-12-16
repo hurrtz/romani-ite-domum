@@ -59,7 +59,7 @@ func top() -> void:
 	var intro := Rect2(18, 16, 222, 72)
 	register(intro, "home", sim.Communities.NAMES[sim.s.culture] + "  ·  Centre on harbour hall  ·  H")
 	border(intro, DEEP, true)
-	Pen.house(self, "hall", Vector2(57, 68), 0.42)
+	Pen.house(self, "hall", Vector2(57, 68), sim.s.culture,0.42)
 	var town_size := 23
 	while town_size > 13 and length_of(sim.town_name(),town_size,display) > 136:
 		town_size -= 1
@@ -298,9 +298,9 @@ func build_panel() -> void:
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
 		var art_scale := 0.62 if kind in ["light", "post","fort","citadel"] else 0.76
-		Pen.house(self, kind, Vector2(mid, y+145), art_scale)
+		Pen.house(self, kind, Vector2(mid, y+145), sim.s.culture,art_scale)
 		if kind == "mill":
-			Pen.house(self, "sails", Vector2(mid-5,y+104), 0.57)
+			Pen.house(self, "sails", Vector2(mid-5,y+104), sim.s.culture,0.57)
 		centered(Book.NAMES[kind], Rect2(card.position.x,y+162,card.size.x,23), 16, IVORY)
 		var cost: Dictionary = Book.COST[kind]
 		if cost.is_empty():
@@ -327,7 +327,7 @@ func inspector(cell: int) -> void:
 	var box := Rect2(x, y, 338, 472)
 	window(box,Book.NAMES[b.kind])
 	button(Rect2(x+22,y+416,294,38),"Return to previous view" if game.close_up else "Watch up close","watch",game.close_up,"Focus on this workplace and see through obstructions")
-	Pen.house(self, b.kind, Vector2(x+68,y+149), 0.67)
+	Pen.house(self, b.kind, Vector2(x+68,y+149), sim.s.culture,0.67)
 	lines(Book.DESCRIPTIONS[b.kind], x+122,y+96,189,15,FAINT)
 	draw_line(Vector2(x+22, y+175), Vector2(x+316,y+175), LINE)
 	var active: bool = b.ready and not b.paused and sim.connected(cell)

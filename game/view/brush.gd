@@ -2,7 +2,8 @@ extends RefCounted
 
 const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
-const HOUSES = preload("../art/houses.png")
+const HOUSES = [preload("../art/houses.png"),preload("../art/houses_saffron.png"),
+	preload("../art/houses_fjord.png"),preload("../art/houses_jade.png")]
 const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
 	preload("../art/fjord.png"),preload("../art/jade.png")]
@@ -18,14 +19,19 @@ const ICON := Vector2(32, 32)
 const BASE := Vector2(64, 128)
 
 static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
-	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * FRAME, FRAME)
-	var pivot := BASE
-	if tex == HOUSES and id == 15:
-		pivot = FRAME * 0.5
-	on.draw_texture_rect_region(tex, Rect2((pos - pivot * scale).round(), FRAME * scale), src, tint)
+	var building := tex in HOUSES
+	var frame := Vector2(160,176) if building else FRAME
+	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * frame, frame)
+	var pivot := Vector2(80,128) if building else BASE
+	if id == 15 and building:
+		pivot = frame * 0.5
+	on.draw_texture_rect_region(tex, Rect2((pos - pivot * scale).round(), frame * scale), src, tint)
 
-static func house(on: CanvasItem, kind: String, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
-	sprite(on, HOUSES, TYPES.find(kind), pos, scale, tint)
+static func key(culture: int, kind: String) -> int:
+	return culture*TYPES.size()+TYPES.find(kind)
+
+static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
+	sprite(on, HOUSES[culture], TYPES.find(kind), pos, scale, tint)
 
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
 	var id := ITEMS.find(kind)

@@ -179,7 +179,7 @@ static func draw_skylark(on: Node2D,obj: Array,t: float) -> void:
 			for point in [wake-spread,wake+spread]:
 				on.draw_line(point,point+Vector2(width,0),tint,1.4)
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if out.x < 0 else 1,1))
-	Pen.sprite(on,Pen.HOUSES,16+obj[3],Vector2.ZERO,1.0,Color(Color.WHITE,fade))
+	Pen.sprite(on,Pen.HOUSES[on.model.s.culture],16+obj[3],Vector2.ZERO,1.0,Color(Color.WHITE,fade))
 	on.draw_set_transform(Vector2.ZERO)
 
 static func draw_ship(on: Node2D,obj: Array, t: float) -> void:

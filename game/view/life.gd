@@ -217,7 +217,7 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[3] == focus:
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
-			Pen.house(self,b.kind if b.ready else "site",obj[2],1.0,pale)
+			Pen.house(self,b.kind if b.ready else "site",obj[2],model.s.culture,1.0,pale)
 		"workshop":
 			return obj[3] != focus
 		"tree":
@@ -267,12 +267,12 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
 	var kind: String = site.kind if site.ready else "site"
 	var active: bool = not site.paused and model.connected(cell)
-	Pen.house(self, kind, p, 1.0, Color.WHITE if active else Color("c6b8a6"))
+	Pen.house(self, kind, p, model.s.culture, 1.0, Color.WHITE if active else Color("c6b8a6"))
 	if kind == "mill":
 		var hub := p + Vector2(-6, -55)
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
-		Pen.house(self, "sails", Vector2.ZERO)
+		Pen.house(self, "sails", Vector2.ZERO,model.s.culture)
 		draw_set_transform(Vector2.ZERO)
 	if kind == "lodge":
 		var gate: Vector2 = p + model.Woodland.GATE
@@ -286,7 +286,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
 	if active:
-		for flue in Anchors.FLUES.get(Pen.TYPES.find(kind),[]):
+		for flue in Anchors.FLUES.get(Pen.key(model.s.culture,kind),[]):
 			for n in range(6):
 				var age := fmod(elapsed * 0.55 + n / 6.0 + cell * 0.1, 1.0)
 				var pos: Vector2 = p + flue + Vector2(age*13 + sin(age*5.2)*2.8, -age*30)

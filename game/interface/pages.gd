@@ -151,9 +151,9 @@ func stock() -> void:
 	var recipe: Dictionary = Book.RECIPES[producer]
 	var make: String = Book.NAMES[producer]
 	plate(Rect2(x+23,y+216,724,137),OCEAN)
-	Pen.house(self,producer,Vector2(x+90,y+311),0.94)
+	Pen.house(self,producer,Vector2(x+90,y+311),sim.s.culture,0.94)
 	if producer == "mill":
-		Pen.house(self,"sails",Vector2(x+84,y+259),0.82)
+		Pen.house(self,"sails",Vector2(x+84,y+259),sim.s.culture,0.82)
 	write(make,x+157,y+250,20,IVORY,display)
 	var rate := Book.quantity(good,recipe.units) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
 	if producer == "lodge":
@@ -191,7 +191,7 @@ func stock() -> void:
 		var row := Rect2(x+23,top,724,52)
 		var hot := register(row,"inspect/"+str(item.cell),"Inspect this site")
 		plate(row,JADE if hot else OCEAN)
-		Pen.house(self,site.kind,Vector2(x+55,top+38),0.34)
+		Pen.house(self,site.kind,Vector2(x+55,top+38),sim.s.culture,0.34)
 		write(Book.NAMES[site.kind],x+87,top+33,17,IVORY,heavy)
 		write("%d short" % item.missing,x+286,top+33,16,ORANGE,heavy)
 		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
@@ -212,7 +212,7 @@ func charter() -> void:
 		var active: bool = i == sim.s.chapter
 		plate(row, JADE if active else OCEAN)
 		var anchor := row.position
-		Pen.house(self, step.target, anchor+Vector2(38,48), 0.39)
+		Pen.house(self, step.target, anchor+Vector2(38,48), sim.s.culture,0.39)
 		write(step.title,anchor.x+83,anchor.y+26,18,MINT if done else GOLD,heavy)
 		write(step.hint,anchor.x+83,anchor.y+48,15,IVORY)
 		centered("Done" if done else "%d / %d" % [sim.progress(i),step.goal],Rect2(anchor+Vector2(668,0), Vector2(105,64)),16,MINT if done else IVORY)
@@ -236,7 +236,7 @@ func crossing() -> void:
 	var stage: int = Book.STAGES.size() if launched else (sim.s.sites[yard].stage if yard >= 0 else -1)
 	window(box,"The Long Crossing")
 	plate(Rect2(x+23,y+83,724,154),OCEAN)
-	Pen.sprite(self,Pen.HOUSES,19,Vector2(x+110,y+218),1.02)
+	Pen.sprite(self,Pen.HOUSES[sim.s.culture],19,Vector2(x+110,y+218),1.02)
 	if launched:
 		write("The Skylark has set sail",x+207,y+123,23,GOLD,display)
 		write("Lighthouse lit after " + elapsed(sim.s.get("finished_tick",0)),x+207,y+162,17,IVORY)
@@ -281,7 +281,7 @@ func guide() -> void:
 	for i in entries.size():
 		var item: Array = entries[i]
 		var cy := y+105+i*126
-		Pen.house(self,item[0],Vector2(x+70,cy+45),0.66)
+		Pen.house(self,item[0],Vector2(x+70,cy+45),sim.s.culture,0.66)
 		write(item[1],x+128,cy,19,GOLD,display)
 		lines(item[2],x+128,cy+26,383,15,IVORY)
 	draw_line(Vector2(x+545,y+90),Vector2(x+545,y+585),LINE)
@@ -343,9 +343,10 @@ func new_island() -> void:
 		plate(rect,GOLD if focus else LINE)
 		plate(rect.grow(-2),JADE if hot or focus else OCEAN)
 		plate(Rect2(at+Vector2(6,6),Vector2(222,76)),DEEP)
-		Pen.mover(self,Pen.FLAGS,i,1,at+Vector2(165,76),1.55)
-		Pen.person(self,i,0,0,Pen.Pose.IDLE,0,at+Vector2(66,74),1.75)
-		Pen.person(self,i,1,1,Pen.Pose.IDLE,0,at+Vector2(105,74),1.75)
+		Pen.house(self,"hall",at+Vector2(58,67),i,0.5)
+		Pen.mover(self,Pen.FLAGS,i,1,at+Vector2(178,76),1.55)
+		Pen.person(self,i,0,0,Pen.Pose.IDLE,0,at+Vector2(108,74),1.65)
+		Pen.person(self,i,1,1,Pen.Pose.IDLE,0,at+Vector2(143,74),1.65)
 		centered(sim.Communities.NAMES[i],Rect2(at+Vector2(2,88),Vector2(230,27)),19,GOLD if focus else IVORY,display)
 		centered(sim.Communities.HERITAGE[i],Rect2(at+Vector2(2,115),Vector2(230,24)),14,FAINT)
 		lines(sim.Communities.DESCRIPTIONS[i],at.x+14,at.y+158,206,14,IVORY,18)

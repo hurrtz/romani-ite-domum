@@ -56,7 +56,7 @@ func _draw() -> void:
 			var site: Dictionary = sim.s.sites[cell]
 			if not site.ready or not padded.has_point(p):
 				continue
-			for offset in Anchors.WINDOWS.get(Pen.TYPES.find(site.kind),[]):
+			for offset in Anchors.WINDOWS.get(Pen.key(sim.s.culture,site.kind),[]):
 				pool(p+offset,9,night*0.58)
 			if site.kind == "light":
 				var origin := p + Vector2(0,-82)

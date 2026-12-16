@@ -56,11 +56,11 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	var t: float = on.elapsed
 	var present: bool = s.mission.get("cell") == cell and s.mission.get("stage") == "meet"
 	if e.id < Atlas.CULTURE:
-		Pen.house(on,"cache",p)
+		Pen.house(on,"cache",p,s.culture)
 		sparkle(on,p,t)
 		return
 	var other: int = e.id-Atlas.CULTURE
-	Pen.house(on,"outpost",p)
+	Pen.house(on,"outpost",p,other)
 	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+Vector2(32,12),1.2)
 	if e.resolved >= 0:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+Vector2(-40,8),1.0)

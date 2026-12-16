@@ -16,7 +16,7 @@ func garrison_panel() -> void:
 	var cap: int = Book.GARRISONS[b.kind].capacity
 	var here := Watch.roster(sim.s,cell)
 	var assigned := Watch.roster(sim.s,cell,true)
-	Pen.house(self,b.kind,Vector2(x+87,y+187),0.97)
+	Pen.house(self,b.kind,Vector2(x+87,y+187),sim.s.culture,0.97)
 	write("%d of %d beds filled" % [here.size(),cap],x+158,y+111,21,IVORY,display)
 	write("%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,G.HOME).size()],x+158,y+142,16,FAINT)
 	write("Reach   %.1f plots now   /   %.1f at full strength" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
@@ -60,7 +60,7 @@ func garrison_panel() -> void:
 			if G.offset(cell).distance_to(G.offset(n)) <= present and present > 0.0:
 				tint = Color("c69444")
 			draw_rect(Rect2(dot-Vector2(5,3),Vector2(10,6)),tint)
-		Pen.house(self,b.kind,map_center+Vector2(0,8),0.38)
+		Pen.house(self,b.kind,map_center+Vector2(0,8),sim.s.culture,0.38)
 		var ty := y2+span/2
 		write("Frontier",text_x,ty-38,19,GOLD,display)
 		lines("Gold marks land within reach. Each guard after the first adds half a plot. Keep enough staff to cover roads and buildings.",text_x,ty-10,307,15,IVORY,20)
@@ -126,7 +126,7 @@ func council_panel() -> void:
 			Pen.icon(self,"chest" if cache else "home",pos+Vector2(37,39),36)
 			desc += "   ·   Rumour"
 		else:
-			Pen.house(self,art,pos+Vector2(41,54),0.81 if cache else 0.55)
+			Pen.house(self,art,pos+Vector2(41,54),maxi(0,place.id-Atlas.CULTURE),0.81 if cache else 0.55)
 			if place.resolved >= 0:
 				desc = Atlas.RELICS[place.id]
 			elif key == s.mission.get("cell"):
@@ -184,7 +184,7 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	var m: Dictionary = sim.s.mission
 	var village: bool = e.id >= Atlas.CULTURE
 	var byline: String = People.NAMES[e.id-Atlas.CULTURE] if village else "Buried treasure"
-	Pen.house(self,"outpost" if village else "cache",p+Vector2(76,97),0.92 if village else 1.24)
+	Pen.house(self,"outpost" if village else "cache",p+Vector2(76,97),maxi(0,e.id-Atlas.CULTURE),0.92 if village else 1.24)
 	write(Atlas.NAMES[e.id],x+150,y+54,24,IVORY,display)
 	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
 	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")

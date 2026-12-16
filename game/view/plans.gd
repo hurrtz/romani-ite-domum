@@ -89,9 +89,9 @@ func _draw() -> void:
 		if ok and game.auto_road:
 			trace(sim.spur(cell))
 		diamond(cell, color, 2.2, true)
-		Pen.house(self, game.kind, G.pos(cell), 1.0, Color(color, 0.78))
+		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
-			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),1.0,Color(color,0.78))
+			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),sim.s.culture,1.0,Color(color,0.78))
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:

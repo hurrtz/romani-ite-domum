@@ -1,13 +1,16 @@
 import { Sheet, rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
+import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
 import {writeFileSync} from 'node:fs'
 
-const s = new Sheet(128, 160, 4, 10, [64, 128])
+let s, heritage
+const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
+const stride = 40
 const sockets = new Map()
 const flames = new Map()
 function anchor(bank,x,y) {
-  const idx = (s.y / s.h) * s.cols + s.x / s.w
+  const idx = heritage*stride+(s.y / s.h) * s.cols + s.x / s.w
   const list = bank.get(idx) ?? []
   list.push([Math.round(s.flip*x),Math.round(y)])
   bank.set(idx,list)
@@ -53,6 +56,21 @@ function barrel(x,y) {
   s.ellipse(x,y-8,3,1,sun)
   s.line(x-1,y-8,x+2,y-8,0x9a563e)
 }
+function veneer(x,y,w,shade){
+  // Scalloped shop awning in screen space, held up by a pair of stakes.
+  for(let i=-w;i<=w;i++){
+    const v=y-Math.round(i*.46)
+    const color=Math.floor((i+w)/5)%2?shade[4]:0xffdf96
+    s.line(x+i,v,x+i+5,v+6,color)
+    s.line(x+i+5,v+7,x+i+5,v+8-Number((i+w)%5===0),tint(color,-42))
+    s.dot(x+i,v-1,wood);s.dot(x+i+5,v+9,ink)
+  }
+  for (const i of [-w,w]){
+    const v=y-Math.round(i*.46)
+    s.line(x+i+5,v+7,x+i+5,v+24,ink)
+    s.line(x+i+4,v+8,x+i+4,v+24,sun)
+  }
+}
 function fence(x,y,n,dir=1) {
   for (let j of [3,7]) {
     s.line(x,y-j,x+n*7,y-j+dir*n*3.5,ink)
@@ -94,15 +112,20 @@ function chimney(x,y,h) {
   s.line(x-5,y-h-2,x+4,y-h-2,red[6]); s.rect(x-3,y-h-2,6,1,ink)
 }
 // Isometric facade in local wall coordinates. The ridge runs along b.
-function house({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
+function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
                 stone=false,open=false,smoke=false,loft=false,door=true}) {
   s.flip = mirror ? -1 : 1
+  const idx = s.x/s.w+s.y/s.h*s.cols
+  const sod = [1,4,5,8,9,12,22,23,29,31,34].includes(idx)
+  const grand = [0,11,33,35,36,37,39].includes(idx)
+  roof = sod ? moss : (stone ? slate : ([0,11,16,24,27,34,35].includes(idx)?sea:roof))
+  if(grand) pitch+=5
   const u = x*s.flip
   const at = (i,j,z) => [u+i-j,y+(i+j)/2-z]
   const line = (p,q,c) => s.line(...at(...p), ...at(...q),c)
   const poly = (ps,c,e=ink) => s.poly(ps.map(p=>at(...p)),c,e)
   const gable = (z,c) => poly([[-a,b,z],[a,b,z],[0,b,z+pitch]],c)
-  gable(h,mirror?0xa66647:0xf9cd82)
+  gable(h,mirror?0x623433:0xc07d44)
   for(let side of [1,0]) {
     const bright = mirror ? side : !side
     const len = side ? b : a
@@ -110,13 +133,23 @@ function house({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     const beam = (p,r,q,k,c) => line(v(p,r),v(q,k),c)
     const block = (i,z,w,height,c,e=c) =>
       poly([v(i,z),v(i+w,z),v(i+w,z+height),v(i,z+height)],c,e)
-    const stucco = bright ? 0xffdf9a : 0xc98d68
-    const clay = bright ? 0xedb771 : 0x9a6150
+    const stucco = bright ? 0xce8947 : 0x874732
+    const clay = bright ? 0xf2bc62 : 0x9a6150
     const timber = bright ? 0x935039 : 0x60333a
     block(-len,0,2*len,h,open?0x462e32:stucco,ink)
     for (let z=1; z<h-1; z++) {
       for (let i=-len+1; i<len-2; i++) {
         if (random() < 0.045) beam(i,z,i+1,z,open?0x604039:clay)
+      }
+    }
+    if(!stone && !open) {
+      for(let z=4;z<h-3;z+=4){
+        beam(-len,z,len,z,bright?0x884433:0x502e34)
+        beam(-len,z+1,len,z+1,bright?0xe2a451:0xae6438)
+        for(let j=0;j<3;j++){
+          const i=rnd(-len,len-5)
+          beam(i,z+2,i+3,z+2,bright?0xba6c3e:0x663334)
+        }
       }
     }
     for (let z=1;z<(stone?h:5);z+=4) {
@@ -208,10 +241,34 @@ function house({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   for(let dir of [-1,1]) for(let z=0;z<5;z++) {
     line([0,B,h+pitch+z-2],[dir*A,B,base+z-2],[ink,wood,0xb15635,roof[4],roof[6]][z])
   }
+  if(sod) {
+    for(let i=0;i<80;i++){
+      const t=rnd(1,A-1), j=rnd(-B+2,B-2)
+      const [x0,y0]=at(t,j,h+pitch-t*(pitch+2)/A)
+      s.line(x0,y0,x0+rnd(-1,1),y0-rnd(1,3),pick([moss[3],moss[4],moss[5],moss[6]]))
+    }
+    for(let j=-B;j<B;j+=2){
+      line([A,j,h-1],[A,j,h-rnd(2,5)],moss[rnd(2,4)])
+    }
+  }
+  for(const d of [-1,1]){
+    const [xp,yp]=at(0,B,h+pitch)
+    const length=grand?10:6
+    for(let t=-1;t<=2;t++){
+      s.line(xp,yp+t,xp+d*length,yp-length+t,[ink,0xbe6e3a,sun,ink][t+1])
+    }
+    if(grand){
+      s.line(xp+d*length,yp-length,xp+d*(length+3),yp-length+3,wood)
+      s.dot(xp+d*length,yp-length-1,light)
+    }
+  }
+  const [xp,yp]=at(0,B,h+pitch-4)
+  s.ellipse(xp,yp,4,4,ink);s.ellipse(xp,yp,3,3,sea[3])
+  s.ellipse(xp,yp,1,1,sun);s.dot(xp-1,yp-1,light)
   s.flip=1
 }
 
-function tower(x,y,r,h,roof,beacon=false) {
+function timberTower(x,y,r,h,roof,beacon=false) {
   for(let z=0;z<h;z++){
     const width=Math.round(r*(1-z/(h*3)))
     const painted=beacon && Math.floor((z+2)/14)%2===1
@@ -243,11 +300,11 @@ function tower(x,y,r,h,roof,beacon=false) {
   s.ellipse(x,v-10,w+2,5,ink)
   for(let i=0;i<=w+2;i++){
     const yy=v-12-i*1.38, ww=w+2-i
-    s.ellipse(x,yy,ww,Math.round(ww/4),roof[1])
+    s.ellipse(x,yy,ww,1,roof[1])
     s.line(x-ww,yy,x+ww*.25,yy,roof[i%3===2?3:4])
     s.line(x-ww*.7,yy,x-ww*.36,yy,roof[i%3===2?4:5])
   }
-  s.ellipse(x,v-16-w*1.38,2,2,light)
+  s.ellipse(x,v-13-w*1.38,2,2,light)
 }
 const paletteStone=palette('423443 655155 907364 b69478 dab487 ffdf9f fff5ca')
 function dock() {
@@ -255,17 +312,30 @@ function dock() {
     s.poly([[i,18-i*.5],[i+6,15-i*.5],[i+22,23-i*.5],[i+16,26-i*.5]],pick([0x995738,0xc68049,0xa3643c]),ink)
     s.line(i+1,18-i*.5,i+16,25-i*.5,sun)
   }
-  for (let i of [-3,15,32,49]) {s.rect(i,21-i*.5,4,13,ink);s.rect(i+1,21-i*.5,2,11,0x996543);s.ellipse(i+1,21-i*.5,2,1,sun)}
+  for (let i of [-26,-7,11,32,49]) {
+    const y=22-i*.5
+    s.rect(i,y-5,4,14,ink);s.rect(i+1,y-4,2,11,0x996543);s.ellipse(i+1,y-5,2,1,sun)
+    s.line(i,y-1,i+3,y-1,0x4a3540);s.line(i+1,y,i+2,y,0xecc78d)
+  }
+  s.line(-24,31,-16,30,wood);s.line(-16,30,-5,21,wood)
+  s.line(-24,30,-16,29,sun);s.line(-16,29,-5,20,sun)
 }
 
+function drawVillage(){
+const {house,tower,pagoda,trim} = architecture({
+  s,heritage,timberHouse,timberTower,chimney,window:(x,y)=>anchor(sockets,x,y),
+  ink,wood,sun,light
+})
+const pennant = (x,y)=>flag(x,y,trim)
 reseed(27)
 s.frame(0); turf(52)
 house({x:12,y:-2,a:22,b:23,h:35,pitch:26,mirror:true,loft:true,smoke:true})
-tower(-23,3,14,67,sea); flag(-23,-98)
+tower(-23,3,14,67,sea); pennant(-23,heritage===1?-85:-96)
 house({x:2,y:14,a:12,b:12,h:19,pitch:14,roof:sea})
 bush(-35,11,9,true); bush(29,12,8,true); barrel(38,7)
+veneer(34,-19,10,trim)
 s.frame(1); turf(); house({x:-6,y:0,a:16,b:20,h:19,pitch:18,roof:moss,smoke:true})
-fence(8,21,4,-1); bush(-34,4)
+fence(8,21,4,-1); bush(-34,4); logs(24,7)
 s.frame(2); turf(); house({x:-9,y:-4,a:19,b:23,h:23,pitch:20,roof:red,mirror:true,smoke:true})
 house({x:16,y:7,a:14,b:19,h:17,pitch:11,open:true,roof:slate})
 logs(-32,8); barrel(13,19)
@@ -282,6 +352,9 @@ for (let j=0;j<3;j++) for(let i=0;i<4-j;i++) {
 barrel(15,9)
 s.frame(4); turf(40); house({a:15,b:18,h:23,pitch:22,roof:red,smoke:true,mirror:true})
 fence(-43,2,4);bush(-25,13,10,true);bush(35,0,7,true)
+for(const x of [-43,-20]){s.rect(x,Math.round((x+44)*.5)-25,2,25,ink);s.rect(x,Math.round((x+44)*.5)-25,1,25,sun)}
+s.line(-43,-25,-20,-14,ink)
+for(let i=0;i<3;i++){const x=-40+i*6,y=-23+i*3; s.rect(x,y,5,9,[trim[4],0xffedb5,sea[3]][i]);s.line(x,y,x+4,y+2,light)}
 s.frame(5); turf(50)
 for (let i=-26;i<=26;i+=2) for(let j=0;j<6;j++) {
   const x=i+j*4, y=12-i*.48+j*1.8
@@ -311,8 +384,8 @@ bush(31,7,7,true)
 s.frame(11); turf(51);dock()
 house({x:-9,y:-6,a:21,b:22,h:26,pitch:19,roof:sea,mirror:true})
 house({x:18,y:0,a:15,b:17,h:19,pitch:18,roof:red,open:true})
-flag(-2,-52);barrel(6,17);barrel(15,13);barrel(-4,22)
-s.frame(12); turf(35);tower(0,3,15,56,moss);flag(0,-90,sea)
+pennant(-2,-40);barrel(6,17);barrel(15,13);barrel(-4,22)
+s.frame(12); turf(35);tower(0,3,15,56,moss);pennant(0,heritage===1?-77:-85)
 house({x:7,y:9,a:11,b:11,h:16,pitch:12,roof:moss})
 fence(-32,6,3);bush(-22,11,8,true)
 s.frame(13); turf();tower(1,3,18,80,red,true)
@@ -325,9 +398,9 @@ for(let x of [-18,18]) for(let y of [-18,18]) {
 for(let k of [-22,-6,0]) {
   fence(-36,k,5);fence(0,18+k,5,-1)
 }
-logs(-22,11);barrel(19,14);flag(0,-49,straw)
+logs(-22,11);barrel(19,14);pennant(0,-49)
 s.frame(15)
-s.pivot = [64,80] // Rotating blades need the full radius below their anchor.
+s.pivot = [80,88] // Rotating blades need the full radius below their anchor.
 for(let step=0;step<4;step++) {
   const rot=(x,y)=>[[x,y],[-y,x],[-x,-y],[y,-x]][step]
   s.poly([rot(-1,-9),rot(0,-39),rot(8,-38),rot(4,-11)],0xf4d999,ink)
@@ -338,7 +411,7 @@ for(let step=0;step<4;step++) {
 s.ellipse(0,0,5,5,ink);s.ellipse(0,-1,4,4,0x975238);s.ellipse(-1,-2,2,2,light)
 
 // The outer shipyard has a tall hoist with a double block and a sloping slip.
-s.pivot = [64,128]
+s.pivot = [80,128]
 s.frame(16);turf(51);dock()
 house({x:-10,y:-5,a:22,b:21,h:23,pitch:18,roof:slate,open:true,loft:true})
 house({x:-24,y:4,a:12,b:14,h:14,pitch:13,roof:sea,mirror:true})
@@ -358,7 +431,7 @@ for(let x of [45,49]) s.line(x,-57,x,-29,ink)
 s.ellipse(47,-29,4,4,ink);s.ellipse(47,-30,3,2,sun)
 s.line(47,-25,38,-9,wood);s.line(47,-25,54,-13,wood)
 for(let i=0;i<5;i++) s.line(36,-10+i,56,-17+i,[ink,light,sun,wood,ink][i])
-logs(-13,15);barrel(-30,9);barrel(-38,6);flag(22,-63,sea)
+logs(-13,15);barrel(-30,9);barrel(-38,6);pennant(22,-63)
 
 function skylark(stage) {
   // Reflection, stern gallery, blue strakes and a gilt bow.
@@ -440,20 +513,26 @@ for(let stage=1;stage<=3;stage++){
   reseed(246)
   skylark(stage)
 }
-workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,
+workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda,trim,
   red,sea,slate,moss,straw,tile,ink,wood,sun,light,
-  smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y)})
-s.save('houses')
+  smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y),heritage})
+}
+for(heritage=0;heritage<layouts.length;heritage++){
+  s = new Sheet(160, 176, 4, 10, [80, 128])
+  drawVillage()
+  s.save(layouts[heritage])
 // A later roof or turret may hide an earlier pane on the same sprite.
 for (const [id,points] of sockets) {
+  if(Math.floor(id/stride)!==heritage) continue
   sockets.set(id,points.filter(([x,y])=>{
-    const col = id%4*128+64+x, row = Math.floor(id/4)*160+128+y
+    const col = id%4*s.w+80+x, row = Math.floor((id%stride)/4)*s.h+128+y
     for (let dx=-2;dx<=2;dx++) for (let dy=-2;dy<=2;dy++) {
       const px=s.data.readUIntBE((row+dy)*s.stride+(col+dx)*4+1,3)
       if ([0xffde73,0xe58142,0xe79845,0x76aaa3,0xfffa99].includes(px)) return true
     }
     return false
   }))
+}
 }
 function locations(name,bank) {
   const lines=Array.from(bank.entries()).map(([idx,points])=>{

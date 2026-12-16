@@ -2,13 +2,18 @@ import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
 
 // Leave the apron of each building open for the working figures. Approach,
 // machine and finished goods are anchored relative to this same origin.
-export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,
+export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,pagoda,trim,
                             red,sea,slate,moss,straw,tile,ink,wood,sun,light,smoke,window,heritage=0}){
-  const stone=palette('42333c 6b5050 88706a a28879 b29982 d4b791 fbe7b9')
+  const stone = palette([
+    '42333c 6b5050 88706a a28879 b29982 d4b791 fbe7b9',
+    '412432 693337 913f34 aa5739 c67543 e29750 ffd471',
+    '302136 422f39 57393b 714b42 935a40 b97445 eeae63',
+    '362336 553042 6a3945 7f4951 a06055 e1976d ffce80'
+  ][heritage])
   const brick=palette('4b2937 70313a 903733 af5038 ce6a42 ee9055 ffb263')
   const brass=palette('562735 832f2c 9b4524 be6526 db8a2e fab834 ffe369')
   const timber=palette('352333 603334 7d4030 964b32 b96636 da8741 efb45f')
-  const banner=[red,slate,sea,tile][heritage]
+  const banner=trim
   const start=(n,r=47)=>{s.frame(n);reseed(n*299);turf(r)}
   function support(x,y,h,w=4,colors=timber){
     s.rect(x-w/2,y-h,w,h+1,ink)
@@ -46,6 +51,20 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     s.line(x+1,y+1,x+r/2,y,tint(c,35));s.dot(x-1,y,tint(c,90))
   }
   function canopy(x,y,w,h,tone=red,striped=false){
+    if(heritage===3 && tone!==brass) return pagoda(x,y,w,h,sea)
+    if(heritage===1 && [36,37].includes(s.x/s.w+s.y/s.h*s.cols)){
+      s.ellipse(x,y-4,w,6,ink)
+      s.ellipse(x,y-6,w-1,5,stone[4])
+      for(let i=-w+2;i<w;i+=6){
+        const dy=Math.round(4*(1-i*i/(w*w)))
+        s.poly([[x+i-2,y+dy],[x+i-1,y-14+dy],[x+i+1,y-14+dy],[x+i+3,y+dy]],stone[3],stone[1])
+        s.rect(x+i-1,y-16+dy,3,3,light)
+        s.line(x+i-1,y-11+dy,x+i-1,y-3+dy,stone[5])
+      }
+      s.line(x-w,y-1,x+w,y-1,banner[2])
+      s.line(x-w,y,x+w,y,banner[4])
+      return
+    }
     for(let i=-w;i<=w;i++){
       const rel=i/w,top=y-h+Math.round(Math.abs(rel)*h)
       const bottom=y+Math.round((1-rel*rel)*w*.27)
@@ -260,7 +279,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       s.ellipse(n+2,0,3,2,pick([sea[5],red[4],straw[5],moss[5],tile[4]]));s.dot(n,-1,light)
     }
   }
-  flag(0,-54);crate(3,19);barrel(-7,16)
+  flag(0,-49);crate(3,19);barrel(-7,16)
   start(35,52)
   house({x:-4,y:-7,a:21,b:26,h:26,pitch:18,stone:true,loft:true,roof:banner,mirror:true})
   fence(-46,0,6);fence(3,25,6,-1)
@@ -296,19 +315,38 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       house({x:0,y:0,a:19,b:18,h:46,pitch:23,loft:true,stone:true,roof:slate})
     }else{
       house({x:0,y:-4,a:22,b:23,h:36,pitch:19,stone:true,roof:slate})
-      flag(-8,-57,banner)
+      flag(-8,-48,banner)
     }
     wall(-48,0,1,7,h);wall(6,21,-1,7,h)
     for(let d of [-1,1]){
       const x=d*40
-      cylinder(x,5,14,h+17,stone,2)
+      cylinder(x,5,14,h+17,stone,heritage===1?5:2)
       cylinder(x,5-h-16,15,8,stone,0)
       canopy(x,-h-21,18,grand?23:15,banner)
       if(grand)flag(x,-h-42,banner)
       for(let j=-1;j<2;j++){
         s.rect(x+j*7-1,-h-14,3,6,ink);s.rect(x+j*7,-h-13,1,4,light)
       }
+      if(heritage===2) {
+        for(let l=-9;l<12;l+=5){
+          s.line(x+l,5,x+l,-h-9,stone[1]);s.line(x+l+1,3,x+l+1,-h-9,stone[5])
+        }
+      }
+      if(heritage===3)pagoda(x,8-h,18,14,sea)
+      if(heritage===1){
+        for(const y of [5-h,17-h,29-h])for(let i=-8;i<9;i+=5){
+          s.rect(x+i-1,y-2,3,3,ink);s.dot(x+i-1,y-2,sun)
+        }
+      }
       s.rect(x-1,4-h,3,12,ink);s.rect(x,5-h,1,7,sun)
+      if(grand || heritage===0){
+        const top=5-h
+        s.poly([[x-5,top],[x+5,top],[x+5,top+14],[x,top+19],[x-5,top+14]],banner[3],ink)
+        s.line(x-4,top,x+4,top,banner[5])
+        s.line(x-4,top+2,x-4,top+13,banner[5]);s.line(x+3,top+2,x+3,top+13,banner[1])
+        s.poly([[x,top+4],[x+3,top+8],[x,top+12],[x-3,top+8]],brass[5],brass[2])
+        s.dot(x,top+8,banner[2])
+      }
       support(13*d,19,h+2,6,stone)
       s.ellipse(13*d,1,2,3,ink);s.ellipse(13*d,1,1,2,light);window(13*d,1)
     }
@@ -333,5 +371,5 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   start(39,53)
   house({x:8,y:-6,a:18,b:23,h:32,pitch:25,roof:banner,loft:true,smoke:true})
   house({x:-22,y:2,a:14,b:14,h:18,pitch:16,roof:straw})
-  fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-64,banner)
+  fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-54,banner)
 }
