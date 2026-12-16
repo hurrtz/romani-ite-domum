@@ -27,3 +27,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 ## Ways to play
 
 Start with the guided village, settle a bare shore or race a computer-controlled neighbour. The [island spec](game/core/SPEC.md) owns the rules, opening stock and trade sequence. The race uses independent economies on matching terrain. All modes remain local single-player games.
+
+## After the lighthouse
+
+**Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.

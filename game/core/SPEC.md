@@ -35,3 +35,9 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
+
+## The Long Crossing
+
+After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A wayhouse must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. Pause, priority and the ordinary rules for a workshop apply throughout. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
+
+**Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.

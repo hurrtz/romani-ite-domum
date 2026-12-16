@@ -38,3 +38,7 @@ Incoming demand counts both reserved and loaded trips. Available stock excludes 
 `voyage.gd` sets up each opening. In a race, run the player and a `guild.gd` instance of the same charter on each tick. The second model owns separate road indexes and the state dictionary held in `s.opponent`. Every 32 simulation seconds it checks missing capacity, scores valid plots by feeder distance and spur length, and protects coastal land for the quay and light. Its commands use normal building validation. No free inventory or accelerated movement. Winner comparison uses recorded finish ticks.
 
 **Decision · 2026-12-16.** Keep the planner deterministic and inspectable. Each game saves the rival's full state, so loading a checkpoint cannot reset or advance the opponent.
+
+## Shipbuilding
+
+**Decision · 2026-12-16.** Give the shipyard its own sequence of recipes in the catalog. Keep the current stage on the site and the launch tick on the town. Each stage claims its supplies through the normal delivery queue. A launch is a permanent town milestone. The ship's animation can then be reconstructed after a save. Use the existing chapter finish tick for the harbour race, so a victory never depends on which town attempts the crossing.
