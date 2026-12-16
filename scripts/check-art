@@ -26,6 +26,14 @@ try {
   }
   if(names.size) throw new Error('Missing generated files '+[...names].join(', '))
   console.log('PASS reproducible art, full frames and placement anchors')
+  execFileSync(process.execPath,[path.join(root,'artwork/work-sounds.mjs')],{cwd:work})
+  const samples=path.join(root,'game/audio/work')
+  const renders=path.join(work,'game/audio/work')
+  const files=fs.readdirSync(samples).filter(f=>f.endsWith('.wav'))
+  if(files.length!==fs.readdirSync(renders).length || files.some(f=>
+    !fs.readFileSync(path.join(samples,f)).equals(fs.readFileSync(path.join(renders,f)))))
+    throw new Error('Production sound library differs from the original render')
+  console.log('PASS reproducible production sounds')
 } finally {
   fs.rmSync(work,{force:true,recursive:true})
 }

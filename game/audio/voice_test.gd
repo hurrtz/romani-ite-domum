@@ -7,6 +7,8 @@ func _init() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	await process_frame
+	await process_frame
 	var sound := Sound.new()
 	var path := OS.get_cache_dir().path_join("alderwake-mix-%d-%d.cfg" % [OS.get_process_id(),Time.get_ticks_usec()])
 	sound.file = path

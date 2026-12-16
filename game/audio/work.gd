@@ -1,0 +1,185 @@
+extends RefCounted
+
+const G = preload("../core/grid.gd")
+const Wood = preload("../core/woodland.gd")
+const CLIPS := {
+	"chop":preload("work/chop.wav"),"drag":preload("work/drag.wav"),"fall":preload("work/fall.wav"),
+	"planks":preload("work/planks.wav"),"saw":preload("work/saw.wav"),"scrape":preload("work/scrape.wav"),
+	"hammer":preload("work/hammer.wav"),"granite":preload("work/granite.wav"),"anvil":preload("work/anvil.wav"),
+	"brew":preload("work/brew.wav"),"water":preload("work/water.wav"),"cloth":preload("work/cloth.wav"),
+	"mill":preload("work/mill.wav"),"fire":preload("work/fire.wav"),"hooves":preload("work/hooves.wav"),
+	"fleece":preload("work/fleece.wav"),"cow":preload("work/cow.wav"),"coins":preload("work/coins.wav"),
+	"flag":preload("work/flag.wav"),"sail":preload("work/sail.wav"),"shield":preload("work/shield.wav")
+}
+# The threshold is part of the production cycle. Optional repeats are in
+# recipe seconds, before the community bonus or game speed is applied.
+const SOUNDS := {
+	"saw":[["saw",.2,.78,.76],["planks",.83]],
+	"brew":[["water",.12],["brew",.23,1.8,.82],["flag",.91]],
+	"tanner":[["scrape",.21,1.1,.85]],
+	"well":[["water",.49]],
+	"oven":[["fire",.38],["scrape",.75]],
+	"mine":[["mill",.43]],
+	"quarry":[["granite",.34,.66,.68]],
+	"kiln":[["fire",.28,1.64,.8]],
+	"foundry":[["fire",.33,1.76,.75],["water",.8]],
+	"smith":[["anvil",.07,1,.91]],
+	"mint":[["hammer",.32],["coins",.7]],
+	"pan":[["water",.27,2.1,.65],["coins",.83]],
+	"ranch":[["cow",.42]],
+	"stable":[["hooves",.33,3,.8]],
+	"fold":[["fleece",.39],["scrape",.59]],
+	"loom":[["cloth",.12,1.12,.87]],
+	"mill":[["mill",.18,1.48,.9]],
+	"farm":[["cloth",.36,1.9,.61]],
+	"pier":[["sail",.12],["water",.35],["water",.58]],
+	"wharf":[["flag",.27],["flag",.77]],
+	"yard":[["hammer",.025,1,.95]],
+	"market":[["coins",.82]],
+	"pantry":[["cloth",.64]],
+	"inn":[["brew",.35]],
+	"barracks":[["shield",.59]]
+}
+const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
+const TRIM := {"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0}
+var tick := -1
+var source
+var history := {}
+var last := {}
+var clock := 0.0
+var rest := 0.0
+var rounds := 0
+var players := []
+
+func setup(parent: Node) -> void:
+	for i in 5:
+		var player := AudioStreamPlayer2D.new()
+		player.max_distance = 970
+		player.attenuation = 0.8
+		player.panning_strength = 0.86
+		parent.add_child(player)
+		players.append(player)
+
+func stop() -> void:
+	for player in players:
+		player.stop()
+
+static func crossed(before: float, after: float, mark: float, every := 0.0) -> bool:
+	if after<mark or after<=before:
+		return false
+	if before<mark:
+		return true
+	return every>0 and floori((before-mark)/every)<floori((after-mark)/every)
+
+static func timber(b: Dictionary, old: float) -> String:
+	var marks := Wood.times(b.harvest)
+	if crossed(old,b.progress,marks[Wood.Phase.CUT]):
+		return "fall"
+	if crossed(old,b.progress,marks[Wood.Phase.TRIM]):
+		return "drag"
+	if crossed(old,b.progress,marks[Wood.Phase.HAUL]):
+		return "planks"
+	if b.progress<marks[Wood.Phase.CUT] and crossed(old,b.progress,marks[0]+.5,.8):
+		return "chop"
+	if b.progress<marks[Wood.Phase.TRIM] and crossed(old,b.progress,marks[Wood.Phase.FALL]+.42,.6667):
+		return "chop"
+	return ""
+
+static func work(town, cell: int, old: float) -> String:
+	var b: Dictionary = town.s.sites[cell]
+	if b.paused or b.progress<=old or not town.connected(cell):
+		return ""
+	if not b.ready:
+		return "hammer" if crossed(old,b.progress,.5,1.0) else ""
+	if b.has("harvest"):
+		return timber(b,old)
+	if not SOUNDS.has(b.kind):
+		return ""
+	var span: float = town.work_seconds(b)
+	for cue in SOUNDS[b.kind]:
+		var repeat: float = cue[2] if cue.size()>2 else 0.0
+		if cue.size()>3 and b.progress>cue[3]*span:
+			continue
+		if crossed(old,b.progress,cue[1]*span,repeat):
+			return cue[0]
+	return ""
+
+func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Dictionary:
+	var s: Dictionary = town.s
+	var events := []
+	var chosen := {}
+	var best := -INF
+	var current := {}
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		var old: float = history.get(cell,b.progress)
+		current[cell] = b.progress
+		if b.progress <= old:
+			continue
+		var id := work(town,cell,old)
+		if id:
+			var origin: int = b.harvest.tree if b.has("harvest") and id!="planks" else cell
+			events.append([id,G.pos(origin),cell,2 if id=="fall" else 0])
+	history = current
+	for p in s.carriers:
+		if p.wait==2 and not p.loaded and p.runs>0:
+			events.append(["flag",G.pos(p.line.front() if p.position<0.5 else p.line.back()),-2,-2])
+		elif p.mule and p.velocity and (s.tick+p.badge)%11==0:
+			events.append(["hooves",G.pos(p.line.front()).lerp(G.pos(p.line.back()),p.position/(p.line.size()-1)),-2,0])
+	for kind in ["wharf","yard"]:
+		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
+		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
+			events.append(["sail",G.pos(town.of_kind(kind)),town.of_kind(kind),2])
+	var count: int = s.mission.get("rounds",[]).size()
+	if count>rounds:
+		events.append(["shield",G.pos(s.mission.cell),s.mission.cell,3])
+	rounds = count
+	for item in events:
+		var id: String = item[0]
+		var pos: Vector2 = (item[1]-center)*zoom+size/2
+		if not Rect2(Vector2.ZERO,size).grow(30).has_point(pos):
+			continue
+		var featured: bool = focus>=0 and item[2]==focus
+		if clock<rest and not featured and item[3]<2:
+			continue
+		if clock<last.get(id,-INF)+DELAY.get(id,.38):
+			continue
+		var weight: float = item[3] - pos.distance_to(size/2)/170.0 + (5.0 if featured else 0.0)
+		if weight>best:
+			chosen = {"clip":id,"pos":pos,"featured":featured,"cell":item[2]}
+			best = weight
+	return chosen
+
+func update(town, focus: int, center: Vector2, zoom: float, size: Vector2, mixer, delta: float) -> void:
+	clock += delta
+	if source!=town or town.s.tick<tick or town.s.tick>tick+12:
+		source = town
+		tick = town.s.tick-1
+		history.clear()
+		rounds = town.s.mission.get("rounds",[]).size()
+		last.clear()
+		stop()
+	if tick==town.s.tick:
+		return
+	var choice := nearby(town,focus,center,zoom,size)
+	tick = town.s.tick
+	if choice.is_empty():
+		return
+	var id: String = choice.clip
+	last[id] = clock
+	rest = clock + (.22 if choice.featured else .46)
+	if choice.featured and id=="chop":
+		var site: Dictionary = town.s.sites[choice.cell]
+		if site.progress<Wood.times(site.harvest)[Wood.Phase.CUT]:
+			mixer.narrator.speak("timber")
+	if not mixer.effects:
+		return
+	for p in players:
+		if not p.playing:
+			p.position = choice.pos
+			p.stream = CLIPS[id]
+			var db: float = (-13 if choice.featured else -21) + TRIM.get(id,0.0)
+			p.volume_db = db + mixer.gain("effects") + clampf((zoom-1.6)*3.0,-6,2) - (4 if mixer.narrator.playing else 0)
+			p.pitch_scale = 1.0 + 0.043*sin(tick*0.473+choice.cell)
+			p.play()
+			break

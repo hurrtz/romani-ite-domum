@@ -6,6 +6,8 @@ func _init() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	await process_frame
+	await process_frame
 	var mix := Sound.new()
 	root.add_child(mix)
 	mix.setup(true)

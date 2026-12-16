@@ -24,3 +24,9 @@ node artwork/voices.mjs --check
 ```
 
 Pass one or more scene names to render specific retakes. The offline check compares the generated table with the cast and checks duration, sample layout, peaks and RMS. Review the spoken result separately after a change.
+
+## Work and travel
+
+**Decision · 2026-12-16.** Use positional mono samples from [work-sounds.mjs](../../artwork/work-sounds.mjs) for events around the camera. [Work](work.gd) follows each active recipe and harvest clock, delivery, sailing and battle round. A short gap between background sounds, individual limits and a preference for a selected workshop keep a busy village intelligible. Muting effects stops these sources immediately. Paused jobs never trigger new sounds.
+
+Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [Check art](../../scripts/check-art) compares these WAVs byte for byte. [Activity tests](work_test.gd) exercise working and idle sites, offscreen culling and live mute. Stop, clear and detach the streams on normal exit, allowing the mixer to complete its next buffer.

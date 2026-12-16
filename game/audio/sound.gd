@@ -1,17 +1,19 @@
 extends Node
 
+const Work = preload("work.gd")
 const Narrator = preload("narrator.gd")
 const THEME = preload("homewaters.mp3")
 const COVE = preload("cove.mp3")
 const RAIN = preload("rain.mp3")
 const CUES := {
-	"touch":preload("touch.wav"), "place":preload("place.wav"), "bell":preload("bell.wav")
+	"discovery":preload("work/discovery.wav"), "touch":preload("touch.wav"), "place":preload("place.wav"), "bell":preload("bell.wav")
 }
 var music := true
 var effects := true
 var voices := true
 var captions := true
 var narrator := Narrator.new()
+var work := Work.new()
 var levels := {"music":80, "effects":80, "voices":80}
 var isolated := false
 var silent := false
@@ -34,12 +36,16 @@ func setup(sandbox: bool, mute_output := false) -> void:
 			var number = prefs.get_value("sound",key+"_level",80)
 			if number is int:
 				levels[key] = clampi(number,10,100)
+	work.setup(self)
 	add_child(narrator)
 	narrator.silent = silent
 	narrator.configure(voices,captions,-7.0+gain("voices"))
 	song = player(THEME)
 	surf = player(COVE)
 	rain = player(RAIN)
+	song.stream_paused = not music
+	surf.stream_paused = not effects
+	rain.stream_paused = not effects
 	for id in CUES:
 		sounds[id] = player(CUES[id],false)
 
@@ -71,6 +77,8 @@ func cue(id: String) -> void:
 
 func shutdown() -> void:
 	silent = true
+	narrator.silent = true
+	narrator.clear()
 	for p in get_children():
 		p.stop()
 		p.stream = null
@@ -92,9 +100,13 @@ func toggle(channel: String) -> void:
 	configure()
 
 func configure() -> void:
+	song.stream_paused = not music
+	surf.stream_paused = not effects
+	rain.stream_paused = not effects
 	if not music:
 		song.volume_db = -80.0
 	if not effects:
+		work.stop()
 		surf.volume_db = -80.0
 		rain.volume_db = -80.0
 		for p in sounds.values():

@@ -146,7 +146,10 @@ func quit_safely() -> void:
 		modal = "exit_error"
 
 func shutdown() -> void:
+	set_process(false)
+	set_process_input(false)
 	sound.shutdown()
+	await get_tree().process_frame
 	await get_tree().create_timer(0.12).timeout
 	get_tree().quit()
 
@@ -268,11 +271,16 @@ func _process(delta: float) -> void:
 	if message_left <= 0 and not sim.notices.is_empty():
 		var note: Dictionary = sim.notices.pop_front()
 		tell(note.text)
-		if not sound.narrator.speak(note.event):
+		var speaking := sound.narrator.speak(note.event)
+		if note.event in ["discovery","united","victory","recovered","light","launch"]:
+			sound.cue("discovery")
+		elif not speaking:
 			sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or resident >= 0 else 0
 	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
+	if not sound.silent and modal=="" and speed>0:
+		sound.work.update(shown(),world.life.focus,center,magnification,size,sound,delta)
 	var pointer := pointer_position()
 	hover = -1
 	hover_person = -1

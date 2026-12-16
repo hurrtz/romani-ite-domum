@@ -1,0 +1,208 @@
+// Short mono production sounds. The game places each source in the scene.
+// Add resonant partials for the body, shaped noise for the point of contact.
+import {mkdirSync, writeFileSync} from 'node:fs'
+import {reseed,random} from './pixels.mjs'
+const rate=32000,tau=2*Math.PI
+const noise=()=>2*random()-1
+const sine=Math.sin
+const folder='game/audio/work/'
+mkdirSync(folder,{recursive:true})
+let data, name
+function begin(id,seconds){
+  name=id
+  reseed([...name].reduce((n,c)=>n*31+c.charCodeAt(0),437))
+  data=new Float64Array(Math.round(rate*seconds))
+}
+function layer(start,length,gain,sample){
+  const first=Math.round(start*rate)
+  const n=Math.min(data.length-first,Math.round(length*rate))
+  for(let i=0;i<n;i++) data[first+i]+=sample(i/rate,i/n)*gain
+}
+function finish(){
+  let peak=0
+  for(const a of data) peak=Math.max(peak,Math.abs(a))
+  const wav=Buffer.alloc(44+data.length*2)
+  wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8)
+  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22)
+  wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34)
+  wav.write('data',36);wav.writeUInt32LE(data.length*2,40)
+  let dc=0
+  for(const [i,x] of data.entries()){
+    dc=dc*.996+x*.004
+    const env=Math.min(1,(data.length-1-i)/240)
+    wav.writeInt16LE(Math.round(26400*env*Math.tanh((x-dc)*1.68/peak)),44+i*2)
+  }
+  writeFileSync(folder+name+'.wav',wav)
+  console.log(name,data.length/rate)
+}
+function hit(time,pitch,rings,gain,length,grit=.25){
+  for(const [i,ratio] of rings.entries()){
+    const frequency=pitch*ratio*(1+.012*noise())
+    const duration=length/(1+.43*i)
+    layer(time,duration,gain/(1+.66*i),(t,f)=>sine(tau*frequency*t)*Math.exp(-f*6.2)*Math.min(1,t*900))
+  }
+  layer(time,.087,gain*grit,(t,f)=>noise()*Math.exp(-f*8.6))
+}
+function rustle(time,length,gain,depth=.34,grain=0){
+  let slow=0,quick=0
+  layer(time,length,gain,(t,f)=>{
+    const white=noise()
+    slow=slow*.974+white*.026
+    quick=quick*(1-depth)+white*depth
+    const texture=.69+.18*sine(42*t)+.13*sine(111*t)
+    return (quick-slow)*sine(f*Math.PI)**.83*texture*(grain?.62+.38*sine(tau*grain*t):1)
+  })
+}
+function plop(at,freq,gain){
+  layer(at,.119,gain,(t,f)=>sine(tau*freq*t*(1+.44*f))*sine(Math.PI*f**.52)*Math.exp(-f*4.4))
+}
+
+begin('chop',.42)
+rustle(0,.091,.37,.31)
+hit(.071,205,[1,1.51,2.1,3.8,5.51],.82,.29,1.01)
+hit(.086,660,[1,2.17,4.7],.29,.214,.6)
+finish()
+
+begin('fall',1.31)
+for(let i=0;i<36;i++){
+  const p=random()
+  hit(.02+.7*p,170+random()*580,[1,2.3],.09+.18*random(),.125,.61)
+}
+rustle(.13,1.08,1.22,.19)
+rustle(.33,.86,.54,.39)
+hit(.72,67,[1,1.19,1.54,2.78,4.7],1.22,.57,.67)
+for(let i=0;i<12;i++)hit(.74+.32*random(),120+random()*270,[1,1.46,2.44],.15,.22,.33)
+finish()
+
+begin('drag',1.12)
+rustle(0,.68,1.2,.09,21);rustle(.55,.53,.8,.18,29)
+for(let i=0;i<8;i++)hit(.12+random()*.81,98+random()*90,[1,1.7],.068,.17,.42)
+finish()
+
+begin('planks',.49)
+for(const [offset,n] of [[0,294],[.075,351],[.145,382]])
+  hit(offset,n,[1,1.72,2.69,3.82],.63,.32,.65)
+finish()
+
+begin('saw',.79)
+for(let i=0;i<4;i++){
+  let previous=0
+  const p=i%2?184:236
+  layer(i*.184,.209,.88,(t,f)=>{
+    const value=noise()
+    const high=value-previous
+    previous=.63*previous+.37*value
+    return (.45*high+.44*sine(tau*t*p*(1-.09*f))+.07*sine(tau*1264*t))*sine(f*Math.PI)**.68*(.66+.34*sine(tau*p*t*1.27))
+  })
+}
+finish()
+
+begin('scrape',.69)
+rustle(0,.36,1.08,.38,84); rustle(.36,.3,.78,.28,60)
+hit(.027,336,[1,1.86],.32,.19,.53);hit(.38,298,[1,2.32],.24,.15,.86)
+finish()
+
+begin('hammer',.54)
+hit(0,181,[1,1.4,2.31],.63,.29,.85)
+hit(.007,922,[1,1.51,2.7,3.86,6.1],.36,.51,.61)
+finish()
+
+begin('granite',.36)
+hit(0,333,[1,1.12,2.35,5.17,7.77],.84,.184,1.32)
+for(let j=0;j<7;j++) hit(.05+.16*random(),410+random()*580,[1,2.35],.12,.142,1.12)
+finish()
+
+begin('anvil',1.37)
+hit(0,248,[1,1.13,1.9],.75,.28,1.3)
+hit(.007,782,[1,1.002,1.63,2.75,3.34,4.8,7.52],.46,1.34,.66)
+finish()
+
+begin('brew',1.27)
+rustle(.02,1.24,.47,.23)
+for(let i=0;i<48;i++)plop(.05+random()*1.08,165+random()*340,.24+.63*random())
+hit(.58,425,[1,1.85,2.65],.095,.24,.13)
+finish()
+
+begin('water',.87)
+rustle(0,.53,1.09,.44);rustle(.06,.68,.67,.13)
+for(let i=0;i<96;i++){
+  const f=random()
+  plop(f**1.5*.77,250+random()*1160,.15+.42*(1-f)*random())
+}
+finish()
+
+begin('cloth',.67)
+rustle(0,.39,1,.41,37);rustle(.31,.36,1,.22,26)
+hit(.036,317,[1,2.1],.42,.16,.51)
+hit(.348,249,[1,1.72],.53,.21,.51)
+finish()
+
+begin('mill',1.29)
+rustle(0,1.27,1,.072,22)
+for(let i=0;i<4;i++){
+  const p=137+noise()*4
+  hit(.1+i*.27,p,[1,1.51,2.76],.23,.29,.56)
+  layer(.18+i*.27,.18,.18,(t,f)=>sine(tau*t*294*(1+.097*sine(18*t)))*sine(f*Math.PI))
+}
+finish()
+
+begin('fire',1.04)
+rustle(0,1,1,.18,11)
+for(let n=0;n<21;n++)hit(.05+random()*.84,104+random()*250,[1,1.4],.17*random(),.113,.97)
+finish()
+
+begin('hooves',.92)
+for(let i=0;i<4;i++){
+  const at=[.018,.14,.461,.59][i]
+  hit(at,i%2?264:195,[1,1.21,2.57],.67,.24,.48)
+  hit(at+.017,85,[1,1.65],.42,.29,.46)
+  rustle(at,.18,.31,.16)
+}
+finish()
+
+begin('fleece',.94)
+let voice=0
+layer(0,.91,.72,(t,f)=>{
+  voice+=tau*(207+39*sine(Math.PI*f)-36*f+13*sine(t*63)+2*noise())/rate
+  return (sine(voice)+.69*sine(2*voice)+.49*sine(4*voice)+.24*sine(7*voice))*
+    (.76+.24*sine(t*63))*sine(f*Math.PI)**.56
+})
+finish()
+
+begin('cow',1.67)
+voice=0
+layer(0,1.64,.72,(t,f)=>{
+  voice+=tau*(73+29*sine(Math.PI*f)+3*sine(t*22)+3*noise())/rate
+  return (sine(voice)+.86*sine(2*voice)+.38*sine(3*voice)+.21*sine(4*voice)+.04*noise())*
+    (.93+.07*sine(t*72))*sine(f*Math.PI)**.85
+})
+finish()
+
+begin('coins',.89)
+for(let i=0;i<5;i++) hit(.05+.2*random(),1220+random()*440,[1,1.94,3.41],.41,.63,.36)
+finish()
+
+begin('flag',.51)
+rustle(0,.29,.51,.41,28)
+hit(.11,273,[1,1.72,2.9],.54,.29,.49);hit(.173,138,[1,1.85,2.19],.83,.32,.52)
+finish()
+
+begin('sail',1.68)
+rustle(0,1.22,.87,.084,7)
+rustle(.31,1.32,.77,.24,19)
+hit(.06,172,[1,1.67,2.8],.31,.45,.54)
+hit(.67,258,[1,1.79,3.7],.2,.31,.54)
+finish()
+
+begin('shield',.89)
+hit(.005,93,[1,1.6,2.26,3.2],.91,.54,.84)
+hit(.019,477,[1,1.51,2.71,4.34],.38,.85,.58)
+rustle(.07,.55,.47,.14)
+finish()
+
+begin('discovery',2.52)
+for(const [i,n] of [74,81,83,86,90].entries()){
+  const freq=440*2**((n-69)/12)
+  hit(.17*i,freq,[1,2.002,4.001],.51,1.73,.024)
+}
+finish()
