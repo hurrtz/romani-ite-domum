@@ -1,0 +1,7 @@
+# Local saves — Design
+
+`saves.gd` writes a versioned Godot binary Variant without object deserialization. The first 32 bytes are a SHA-256 integrity digest of the body. Bound the file size and check the version, required fields, sites, inventory and active path references before restoring. This is local corruption detection for trusted play data.
+
+Verify the temporary file, move the current valid copy to `.bak`, then rename the temporary file. The loader tries the backup if the primary is missing or damaged. A read failure never replaces a live simulation. Restore `s` and rebuild derived topology. The tests use a unique cache folder and compare two worlds after another 1,400 ticks.
+
+**Decision · 2026-12-16.** Preserve integer keys and vector types without a JSON conversion layer. Future schema changes need a new version and an explicit migration or compatibility message.

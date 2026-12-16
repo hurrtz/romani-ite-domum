@@ -1,0 +1,41 @@
+extends SceneTree
+
+const Sim = preload("../core/charter.gd")
+const G = preload("../core/grid.gd")
+const Saves = preload("saves.gd")
+
+func _init() -> void:
+	var folder := OS.get_cache_dir().path_join("alderwake-test-%d-%d" % [OS.get_process_id(),Time.get_ticks_usec()])
+	var disk := Saves.new(folder)
+	var sim := Sim.new()
+	sim.start()
+	assert(sim.build(G.at(-2,2), "saw") == "")
+	for i in range(71):
+		sim.advance()
+	assert(sim.s.carriers.any(func(p): return p.aboard))
+	assert(disk.write("auto",sim,Vector2(12,9),1.85) == OK)
+	var snapshot := disk.read("auto")
+	assert(snapshot.center == Vector2(12,9) and snapshot.zoom == 1.85)
+	var restored := Sim.new()
+	restored.s = snapshot.state
+	restored.reindex()
+	for i in range(1400):
+		sim.advance()
+		restored.advance()
+	assert(sim.s == restored.s)
+	assert(disk.write("auto",sim,Vector2.ZERO,1.5) == OK)
+	assert(disk.read("auto").state.tick == 1471)
+	var invalid := FileAccess.open(disk.path("auto"),FileAccess.WRITE)
+	invalid.store_string("incomplete")
+	invalid.close()
+	assert(disk.read("auto").recovered)
+	assert(disk.read("auto").state.tick == 71)
+	assert(disk.write("auto",sim,Vector2.ZERO,1.5) == OK)
+	assert(disk.read("auto").state.tick == 1471)
+	assert(disk.read_file(disk.path("auto")+".bak").state.tick == 71)
+	assert(disk.summaries().two == "Empty")
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
+	print("PASS exact delivery resume, corruption detection and backup recovery")
+	quit()
