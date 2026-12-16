@@ -97,7 +97,7 @@ The charter and the race have separate endings from exploration. Every new islan
 | --- | --- | --- |
 | Search | A scout makes the trip | Recover supplies and a relic. The site becomes ordinary ground. |
 | Persuade | Deliver the community's requested gifts to the departure post | The community joins and shares its specialties. A new guard accompanies the envoy home, keeping their own name and colours while serving the island. |
-| Battle | One pack of provisions per participant. One sentry stays behind. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
+| Battle | One pack of provisions per participant. Choose the guards or take the most experienced ones. One sentry stays behind. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
 
 Only one journey runs at a time. Cancel during packing to return goods. Parties already in the field finish their journey. Both routes to unification bring a relic and supplies home. Each landmark pays once. Unite all three neighbours for the council's seal.
 

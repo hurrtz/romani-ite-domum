@@ -79,7 +79,7 @@ Discovery latches the tick on the first intersection with a claim. Rebuild the s
 
 ## Expeditions
 
-[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the most experienced guards and always leaves a sentry. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
+[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
 
 ```mermaid
 stateDiagram-v2
@@ -91,7 +91,7 @@ stateDiagram-v2
     Back --> Idle: Apply awards at the departure post
 ```
 
-**Decision · 2026-12-16.** Prefer meadow trails and allow woodland passes. March at 1.2 seconds per plot. Each 2.4-second round adds independent variation from −2 to +2 to the strength of each side. Ties favour the visiting party. A recruit contributes four strength and each rank adds two. Seed each round by location, island, attempt and round. Loading or pausing cannot reroll the outcome.
+**Decision · 2026-12-16.** Prefer meadow trails and allow woodland passes. March at 1.2 seconds per plot. Each 2.4-second round adds independent variation from −2 to +2 to the strength of each side. Ties favour the visiting party. A recruit contributes four strength and each rank adds two. Seed each round by location, island, attempt and round. Loading or pausing cannot reroll the outcome. The preview counts winning pairs among the 25 possible round offsets. Given single-round win chance `p` and loss chance `q`, the estimate for winning in three to five rounds is `p³(1 + 3q + 6q²)`. Never sample the seed in a preview.
 
 Release unused goods and prizes through real road deliveries. Subtract outbound reservations from available input when an order changes. On a victorious return, award experience only to participants. An accepted gift adds one guard who walks to the Hall. The third accession pays 70 shells once. [Scenario tests](expedition_test.gd) check outcomes, exact mid-round continuation, the stationary sentry, cancellation, conservation and duplicate claims.
 

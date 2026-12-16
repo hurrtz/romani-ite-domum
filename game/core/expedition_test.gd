@@ -13,6 +13,7 @@ var cell: int
 func _init() -> void:
 	explore()
 	diplomacy()
+	selection()
 	battles()
 	print("PASS cache, supply recall, prestige, diplomacy, losses, victory and mid-round resumption")
 	quit()
@@ -154,6 +155,29 @@ func battles() -> void:
 	assert(town.s.guards[3].xp == 0)
 	assert(town.rate("tanner") == 1.25)
 	relief(veterans.front().id)
+
+func selection() -> void:
+	assert(Party.estimate(4,9)==0.0 and Party.estimate(8,4)==1.0)
+	assert(is_equal_approx(Party.estimate(4,4),.68256))
+	for delta in range(-4,5):
+		assert(Party.estimate(9+delta,9)>Party.estimate(8+delta,9))
+	prepare(4)
+	assert(Party.muster(town.s,post)==[0,1,2,3])
+	for bad in [[1,1],[1,4],[1,-1],[0.0,1],[0],[0,2,3]]:
+		assert(Party.begin(town,cell,post,"battle",2,bad)!="")
+		assert(town.s.mission.is_empty())
+	assert(Party.begin(town,cell,post,"offer",2,[1,3])!="")
+	assert(Party.begin(town,cell,post,"battle",4,[3,1,0,2])!="")
+	var ids := [3,1]
+	assert(Party.begin(town,cell,post,"battle",2,ids)=="")
+	ids.clear()
+	assert(town.s.mission.crew==[3,1])
+	town.s.sites[G.HOME].stock.ration=2
+	complete()
+	assert(town.s.report.result=="battle" and town.total_stock().ration==0)
+	assert(Party.muster(town.s,post)==[1,3,0,2])
+	for g in town.s.guards:
+		assert(g.xp==(4 if g.id in [1,3] else 0))
 
 func relief(id: int) -> void:
 	var second := G.at(-2,2)

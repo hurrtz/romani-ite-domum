@@ -16,18 +16,34 @@ static func cost(id: int, choice: String, size: int) -> Dictionary:
 		return {"ration":size}
 	return {}
 
-static func volunteers(s: Dictionary, site: int) -> Array:
+static func muster(s: Dictionary, site: int) -> Array:
 	var people := Watch.roster(s,site)
 	people.sort_custom(func(a,b): return a.xp > b.xp or (a.xp == b.xp and a.id < b.id))
+	return people.map(func(person): return person.id)
+
+static func volunteers(s: Dictionary, site: int) -> Array:
+	var people := muster(s,site)
 	if not people.is_empty():
 		people.pop_back()
-	return people.map(func(person): return person.id)
+	return people
 
 static func strength(s: Dictionary, crew: Array) -> int:
 	var total := 0
 	for id in crew:
 		total += 4 + Watch.rank(s.guards[id])*2
 	return total
+
+# Count the 25 equal roll pairs for one round, then the chance of a win
+# in three, four or five rounds. No samples are drawn from the match seed.
+static func estimate(ours: int, theirs: int) -> float:
+	var wins := 0
+	for a in range(-2,3):
+		for b in range(-2,3):
+			if ours+a>=theirs+b:
+				wins+=1
+	var p := wins/25.0
+	var q := 1.0-p
+	return p*p*p*(1+3*q+6*q*q)
 
 static func route(s: Dictionary, site: int, cell: int) -> Array:
 	# Prefer a path through meadows. A woodland pass is better than a dead end.
@@ -43,7 +59,7 @@ static func route(s: Dictionary, site: int, cell: int) -> Array:
 		path = G.path(site,cell,trail)
 	return G.path(site,cell,s.land) if path.is_empty() else path
 
-static func begin(town, cell: int, site: int, choice: String, size := 0) -> String:
+static func begin(town, cell: int, site: int, choice: String, size := 0, selected := []) -> String:
 	var s: Dictionary = town.s
 	if not s.mission.is_empty():
 		return "Wait for the current party to return"
@@ -58,10 +74,20 @@ static func begin(town, cell: int, site: int, choice: String, size := 0) -> Stri
 		return "Bring this place within reach of a staffed post"
 	var crew := []
 	if choice == "battle":
-		var ready := volunteers(s,site)
-		if size < 1 or size > ready.size():
+		var ready := muster(s,site)
+		if size < 1 or size >= ready.size():
 			return "Leave one guard at the post"
-		crew = ready.slice(0,size)
+		if selected.is_empty():
+			crew = ready.slice(0,size)
+		else:
+			if selected.size()!=size:
+				return "Choose the party from this garrison"
+			for id in selected:
+				if not id is int or id not in ready or id in crew:
+					return "Choose each guard once from this garrison"
+				crew.append(id)
+	elif not selected.is_empty():
+		return "Only a battle needs guards"
 	var trail := route(s,site,cell)
 	if trail.is_empty():
 		return "No land route to this place"
