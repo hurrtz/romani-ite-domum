@@ -47,6 +47,11 @@ func run() -> void:
 		hit("garrison")
 		await frame("away%d"%culture)
 		hit("close")
+		game.act("journey")
+		var members := []
+		game.Landscape.Life.Visits.collect(game.world.life,members)
+		assert(members.filter(func(entry):return entry[1]=="party").size()==6)
+		await frame("march%d"%culture)
 		for i in 910:
 			sim.advance()
 			if sim.s.mission.is_empty():

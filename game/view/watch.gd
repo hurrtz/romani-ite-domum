@@ -1,5 +1,6 @@
 extends RefCounted
 
+const March = preload("march.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
 const Guard = preload("../core/garrison.gd")
@@ -11,11 +12,10 @@ static func collect(on, objects: Array) -> void:
 		if g.path.is_empty():
 			continue
 		var i := floori(g.position)
-		var a := G.pos(g.path[i])
-		var b := G.pos(g.path[i+1])
-		var v := (b-a).normalized()
-		var t: float = clampf(g.position-i+on.fraction/G.time_cost(g.path[i],g.path[i+1],s.paving),0,1)
-		var p := a.lerp(b,t)+v.orthogonal()*7.0
+		var progress: float = g.position+on.fraction/G.time_cost(g.path[i],g.path[i+1],s.paving)
+		var pose := March.sample(g.path,progress)
+		var p := pose.origin+pose.y*7.0
+		var v := pose.x
 		if on.visible_area.has_point(p):
 			objects.append([p.y+2,"guard",p,g,v])
 	for cell in s.sites:
@@ -45,11 +45,7 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, l
 
 # Upper sentries stand on the wall platforms. Keep a space at the gate
 # for arriving guards and show all seven at a full citadel.
-const POSTS := {
-	"post":[Vector2(-13,19),Vector2(9,19)],
-	"fort":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-11),Vector2(23,-11)],
-	"citadel":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-24),Vector2(23,-24),Vector2(-38,14),Vector2(38,14),Vector2(0,-42)]
-}
+const POSTS = March.POSTS
 
 static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	if guards.is_empty():

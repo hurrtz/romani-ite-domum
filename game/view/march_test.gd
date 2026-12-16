@@ -1,0 +1,75 @@
+extends SceneTree
+
+const G = preload("../core/grid.gd")
+const March = preload("march.gd")
+const Party = preload("../core/expedition.gd")
+const Guard = preload("../core/garrison.gd")
+const Visits = preload("visits.gd")
+const Sim = preload("../core/voyage.gd")
+var steps := 0
+var furthest := 0.0
+var peak := 0.0
+var travel_peak := 0.0
+var close := 0
+
+func _init() -> void:
+	var sim := Sim.new()
+	sim.begin(144,"village")
+	var origin := G.at(-2,2)
+	sim.put(origin,"citadel",true)
+	sim.s.guards.clear()
+	for i in 7:
+		Guard.recruit(sim.s,origin)
+	for a in G.STEPS:
+		for b in G.STEPS:
+			if abs(a)==abs(b):
+				continue
+			var path := [origin,origin+a,origin+2*a,origin+2*a+b,origin+2*a+2*b,origin+a+2*b,origin+a+3*b,origin+4*b+a,origin+5*b+a]
+			for i in range(1,path.size()-1):
+				var entering := March.sample(path,i-.0001)
+				var leaving := March.sample(path,i+.0001)
+				assert(entering.origin.distance_to(leaving.origin)<.02)
+				assert(entering.x.dot(leaving.x)>.9999)
+				assert(entering.x.is_normalized() and leaving.y.is_normalized())
+			for stage in ["out","back"]:
+				for choice in ["offer","battle","search"]:
+					var m := {"stage":stage,"choice":choice,"elapsed":0,"crew":[0,1,2,3,4,5] if choice=="battle" else [],
+						"post":origin,"route":path,"cell":path.back()}
+					walk(sim.s,m)
+	print("Camera spread %.2f"%furthest)
+	print("Marching samples %d, largest move %.2f (on road %.2f), short separations %d" % [steps,peak,travel_peak,close])
+	assert(furthest < 90 and travel_peak < 2 and peak < 4)
+	assert(close==0 and steps>39000)
+	print("PASS smooth approach and departure on all bends, rank separation, scout and return with an ally")
+	quit()
+
+func walk(s: Dictionary,m: Dictionary) -> void:
+	var count := 6 if m.choice=="battle" else (2 if m.stage=="back" and m.choice=="offer" else 1)
+	var span: int = (m.route.size()-1)*Party.TILE_TICKS
+	var last := []
+	for i in count:
+		last.append(Vector2.ZERO)
+	for step in span*6+1:
+		m.elapsed = floori(step/6.0)
+		var alpha := (step%6)/6.0
+		var distance := March.distance(m,alpha)
+		var center := Visits.point(m,alpha,s)
+		for index in count:
+			var pose := March.member(s,m,index,alpha)
+			var p := pose.origin
+			if distance==0:
+				var station: Vector2 = March.POSTS.citadel[index] if m.choice=="battle" else Vector2(-12 if index else 12,22)
+				assert(p.distance_to(G.pos(m.post)+station)<.1)
+			if distance==m.route.size()-1:
+				assert(p.distance_to(G.pos(m.cell)+March.meeting(m,index,m.stage=="back"))<.1)
+			furthest = maxf(furthest,center.distance_to(p))
+			if step > 0:
+				var delta := p.distance_to(last[index])
+				peak = maxf(peak,delta)
+				if distance>2 and distance<m.route.size()-3:
+					travel_peak = maxf(travel_peak,delta)
+					steps += 1
+					for j in index:
+						if p.distance_to(last[j]) < 8:
+							close += 1
+			last[index] = p

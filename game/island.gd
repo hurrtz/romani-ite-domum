@@ -278,7 +278,7 @@ func _process(delta: float) -> void:
 	if council.following and (sim.s.mission.is_empty() or watching):
 		council.following = false
 	if council.following:
-		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP)
+		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
 		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
 	world.life.tracking = council.following
 	center = center.clamp(Vector2(-1560,-920), Vector2(1560,920))

@@ -202,7 +202,7 @@ func _draw() -> void:
 	var target := G.pos(focus) if inspected else Vector2.ZERO
 	if tracking and not model.s.mission.is_empty():
 		inspected = true
-		target = Visits.point(model.s.mission,fraction)
+		target = Visits.point(model.s.mission,fraction,model.s)
 	if carriers.has(subject):
 		inspected = true
 		target = carriers[subject]
@@ -237,7 +237,7 @@ func _draw() -> void:
 			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
 			"boat","skylark","skiff": Fleet.draw(self,obj,elapsed)
 			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
-			"party": Visits.party(self,obj[2],obj[3],obj[4])
+			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4])

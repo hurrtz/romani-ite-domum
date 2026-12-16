@@ -110,7 +110,7 @@ func handle(game, action: String, arg: String) -> void:
 		game.modal = ""
 		game.reset_tools()
 		following = true
-		game.center = game.Landscape.Life.Visits.point(s.mission,0.0)
+		game.center = game.Landscape.Life.Visits.point(s.mission,0.0,s)
 		game.magnification = 2.8
 		return
 	if game.modal not in ["council","battle"] or not s.landmarks.has(cell):
