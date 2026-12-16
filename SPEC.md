@@ -24,3 +24,6 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 - **2026-12-16 · Art direction.** The owner chose option B. Draw a new isometric world with crisp, detailed pixel clusters and modern camera controls. Preserve the pleasure of watching people work.
 - **2026-12-16 · Initial scenario.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The first target is a playable single-player economy. Multiplayer and a story campaign are outside this first scenario.
+## Ways to play
+
+Start with the guided village, settle a bare shore or race a computer-controlled neighbour. The [island spec](game/core/SPEC.md) owns the rules, opening stock and trade sequence. The race uses independent economies on matching terrain. All modes remain local single-player games.

@@ -103,7 +103,7 @@ func spur(cell: int) -> Array:
 	goals.erase(G.HOME)
 	if goals.is_empty():
 		for step in G.STEPS:
-			if open_land.has(G.HOME + step):
+			if open_land.has(G.HOME + step) and G.HOME + step != cell:
 				goals[G.HOME + step] = true
 	return G.path(cell, -1, open_land, goals)
 

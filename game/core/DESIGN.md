@@ -33,3 +33,8 @@ Incoming demand counts both reserved and loaded trips. Available stock excludes 
 `charter.gd` extends the economy with milestones, status messages, imports and salvage. The simulation owns the time of day, season and weather. Seven completed chapters latch a permanent result. Removal pauses a building, stops new requests and clears the cell only once its stock and all remaining journeys are gone. Refunds travel back to the Hall.
 
 **Decision · 2026-12-16.** Use a fixed introductory charter on seeded landscapes. Independent order and production counters allow flexible build order. The clock keeps running after the ending.
+## Rival planning
+
+`voyage.gd` sets up each opening. In a race, run the player and a `guild.gd` instance of the same charter on each tick. The second model owns separate road indexes and the state dictionary held in `s.opponent`. Every 32 simulation seconds it checks missing capacity, scores valid plots by feeder distance and spur length, and protects coastal land for the quay and light. Its commands use normal building validation. No free inventory or accelerated movement. Winner comparison uses recorded finish ticks.
+
+**Decision · 2026-12-16.** Keep the planner deterministic and inspectable. Each game saves the rival's full state, so loading a checkpoint cannot reset or advance the opponent.

@@ -79,7 +79,7 @@ static func generate(world_seed: int) -> Dictionary:
 		land[at(off.x, off.y)] = "tree"
 	for off in [Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4)]:
 		land[at(off.x, off.y)] = "rock"
-	for off in [Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
+	for off in [Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
 		land[at(off.x, off.y)] = ""
 	return land
 

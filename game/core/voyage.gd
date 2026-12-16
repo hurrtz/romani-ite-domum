@@ -1,0 +1,54 @@
+extends "charter.gd"
+
+const Guild = preload("guild.gd")
+const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
+var rival
+
+func begin(world_seed: int, mode: String) -> void:
+	start(world_seed)
+	s.mode = mode
+	rival = null
+	if mode == "shore":
+		s.sites.clear()
+		s.roads.clear()
+		s.carriers.clear()
+		put(G.HOME,"hall",true)
+		s.sites[G.HOME].stock = {"log":3,"bread":2}
+		s.shells = 0
+		resize_crew()
+		reindex()
+	elif mode == "race":
+		rival = Guild.new()
+		rival.begin(world_seed)
+		s.opponent = rival.s
+
+func restore(state: Dictionary) -> void:
+	s = state
+	s.mode = s.get("mode","village")
+	reindex()
+	rival = null
+	if s.mode == "race":
+		rival = Guild.new()
+		rival.s = s.opponent
+		rival.reindex()
+
+func advance() -> void:
+	var result := winner()
+	super.advance()
+	if rival:
+		rival.advance()
+		if result == "" and winner() != "":
+			notify(winner() + "  ·  Harbour race")
+
+func winner() -> String:
+	if not rival:
+		return ""
+	var ours: int = s.get("finished_tick",-1)
+	var theirs: int = rival.s.get("finished_tick",-1)
+	if ours < 0 and theirs < 0:
+		return ""
+	if ours == theirs:
+		return "A draw"
+	if theirs < 0 or (ours >= 0 and ours < theirs):
+		return "You won"
+	return "Gullhaven won"

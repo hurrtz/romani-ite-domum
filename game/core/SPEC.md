@@ -27,3 +27,10 @@
 The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone awards four shells. The settlement remains playable after victory.
 
 The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. A wayhouse supporting occupied land must stay until another replaces its coverage.
+## Starting choices
+
+- **Guided village** begins with six buildings, stock, roads and ten residents.
+- **Bare shore** starts with a Hall, seven carriers, three logs and two loaves. The first woodcutters are free. Establish stone and timber production before building the food chain.
+- **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
+
+**Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.

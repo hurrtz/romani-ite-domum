@@ -23,11 +23,31 @@ func progress(chapter: int) -> int:
 func next_kind() -> String:
 	if s.ribbon:
 		return ""
+	if s.chapter == 0:
+		if count("lodge",false) == 0:
+			return "lodge"
+		if count("quarry",false) == 0:
+			return "quarry"
+	if s.chapter == 1 and count("farm",false) == 0:
+		return "farm"
+	if s.chapter == 3 and count("pier",false) == 0:
+		return "pier"
 	if s.chapter == 1 and count("mill", false) > 0:
 		return "oven"
 	if s.chapter == 4 and count("fold", false) > 0:
 		return "loom"
 	return MILESTONES[s.chapter].target
+
+func current_hint() -> String:
+	if s.ribbon:
+		return "Keep building at your own pace."
+	match next_kind():
+		"lodge": return "Place woodcutters near trees to get logs."
+		"quarry": return "Build stonecutters beside a granite outcrop."
+		"farm": return "Build a wheat farm to start growing grain."
+		"house": return "Reach three cottages for more carriers."
+		"pier": return "Build a fishing hut on the coast for the first ship."
+	return MILESTONES[s.chapter].hint
 
 func advance() -> void:
 	super.advance()
@@ -38,6 +58,8 @@ func advance() -> void:
 			notify(MILESTONES[s.chapter].title + "  ·  +4 shells")
 			s.chapter += 1
 			s.ribbon = s.chapter == MILESTONES.size()
+			if s.ribbon:
+				s.finished_tick = s.tick
 
 func status(cell: int) -> String:
 	var b: Dictionary = s.sites[cell]
@@ -143,6 +165,8 @@ func raining() -> bool:
 	return phase >= 101
 
 func town_name() -> String:
+	if s.get("mode") == "guild":
+		return "Gullhaven"
 	if s.seed == 144:
 		return "Alder Bay"
 	var first := ["Juniper", "Ember", "Moss", "Rowan", "Willow", "Wind", "Hazel", "Bell"]
