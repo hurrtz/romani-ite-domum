@@ -25,3 +25,17 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 - [ ] Provide a playable campaign with authored objectives, fresh islands, chapter progression and persistent outcomes. Allow replay and continued settlement.
 - [ ] Test older save versions, interruption and recovery, normal session lifecycle and campaign progress in disposable storage. Check Mac launch, speed, graphics, dialogue and effects.
 - [ ] Refresh the player guide and local gameplay film. Confirm the final app, review and consolidate the spec chain and record the remaining owner playtest questions.
+
+## Building plan
+
+Keep each new business useful even after finishing the charter. New build orders must remain optional for existing islands. Use the same names in the handbook, production map, stock ledger, delivery view, architecture and tests.
+
+- [ ] Village. A storehouse for local supplies and a terrace for three households.
+- [ ] Craft. A free forester for replanting and a joiner for furniture.
+- [ ] Food. A hunter for meat and hides, and a salting house to preserve meat.
+- [ ] Guilds. A cooper, a saddler and a trading house for optional special orders.
+- [ ] Metal. Iron fittings and glass made in separate workshops.
+- [ ] Harvest. A sand pit, an olive grove and an oil press.
+- [ ] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
+
+First add the 16 elevations, the new goods and field markers. Then connect each group, including additional producers of hides and provisions. Measure all four communities with actual settlements using these chains.
