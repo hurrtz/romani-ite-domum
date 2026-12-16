@@ -4,7 +4,8 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const YARDS := {
 	"saw":preload("../art/sawing.png"),
-	"brew":preload("../art/brewing.png")
+	"brew":preload("../art/brewing.png"),
+	"tanner":preload("../art/tanning.png")
 }
 const SIZE := Vector2(128,72)
 const PIVOT := Vector2(64,53)

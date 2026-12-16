@@ -21,7 +21,7 @@ const CLIPS := {
 const SOUNDS := {
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
-	"tanner":[["scrape",.21,1.1,.85]],
+	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
 	"well":[["water",.49]],
 	"oven":[["fire",.38],["scrape",.75]],
 	"mine":[["mill",.43]],

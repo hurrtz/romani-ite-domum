@@ -23,27 +23,10 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	match kind:
-		"saw","brew": Craft.draw(on,kind,base,ratio)
-		"tanner": tannery(on,base+Vector2(10,17),t,ratio,working)
+		"saw","brew","tanner": Craft.draw(on,kind,base,ratio)
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 		_: trades(on,base,t,ratio,working,kind,b,cell)
-
-static func tannery(on: Node2D, p: Vector2, t: float, phase: float, busy: bool) -> void:
-	prop(on,4,p)
-	if not busy:
-		return
-	var worker := p+Vector2(-15+sin(phase*PI)*8,6)
-	if phase < 0.18:
-		hand(on,8,worker,Pen.Pose.LADEN,t,false,"hide")
-	elif phase < 0.87:
-		prop(on,5+mini(2,int(phase*3.4)),p)
-		hand(on,8,worker,Pen.Pose.STIR,t)
-		var v := p+Vector2(3+sin(t*3)*6,-16+cos(t*6)*4)
-		on.draw_line(v-Vector2(4,0),v+Vector2(5,1),INK,4)
-		on.draw_line(v-Vector2(4,1),v+Vector2(5,0),METAL,2)
-	else:
-		hand(on,8,worker,Pen.Pose.LADEN,t,true,"leather")
 
 static func animals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String) -> void:
 	var point := p+Vector2(sin(t*0.82)*9,cos(t*0.82)*2)
