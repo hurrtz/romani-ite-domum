@@ -9,6 +9,36 @@ const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 
 var game
 var checked := []
 var permitted := {}
+var nursery_key := []
+var trails_to_grove := {}
+
+func walks(sim, cell: int) -> Dictionary:
+	var key := [sim,sim.revision,cell]
+	if key!=nursery_key:
+		nursery_key = key
+		trails_to_grove = sim.Forester.paths(sim.s,cell)
+	return trails_to_grove
+
+func nursery(sim, hut: int, cell: int) -> void:
+	var paths := walks(sim,hut)
+	diamond(hut,Color("ffe16d"),2.6)
+	var hint := Color("ff835c")
+	for n in paths:
+		if sim.Forester.can_order(sim,hut,n,paths).is_empty():
+			var p := G.pos(n)
+			draw_circle(p,6,Color("132e2ab2"))
+			draw_circle(p,4,Color("99ee95"))
+			if n==cell:
+				hint = Color("99ee95")
+				trace(paths[n])
+		if sim.s.plots.has(n) and sim.s.plots[n]==hut:
+			diamond(n,Color("ffd35a"),1.8,true)
+			if n==cell:
+				hint = Color("ffd35a")
+		if sim.s.stumps.has(n):
+			draw_arc(G.pos(n),16,0,TAU,20,Color("f6ae66"),2)
+	if cell>=0:
+		diamond(cell,hint,2.4,true)
 
 func plots(sim, kind: String, automatic: bool) -> Dictionary:
 	# Only re-run the route searches when the board or an unlock changes.
@@ -47,6 +77,15 @@ func _draw() -> void:
 			if p.path.size() > 0 and p.good != "":
 				for j in range(p.cursor+1,p.path.size()):
 					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
+	for plot in sim.s.plots:
+		var root := G.pos(plot)
+		draw_line(root,root-Vector2(0,21),Color("593445"),3.6)
+		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
+		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
+		Pen.icon(self,"sapling",root-Vector2(0,20),19)
+	if game.tool=="plant":
+		nursery(sim,game.nursery,cell)
+		return
 	if game.tool in ["build","road"]:
 		var candidates := plots(sim,game.kind,game.auto_road) if game.tool == "build" else {}
 		for n in sim.territory:
@@ -101,6 +140,12 @@ func _draw() -> void:
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
 			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),sim.s.culture,1.0,Color(color,0.78))
+		if ok and game.kind=="forester":
+			var paths := walks(sim,cell)
+			for plot in paths:
+				if sim.s.land[plot]=="tree":
+					var c := Color("ffd66c") if sim.s.stumps.has(plot) else Color("84f4a8")
+					draw_arc(G.pos(plot),22,0,TAU,25,c,2.1,true)
 		if ok and Book.RESOURCE.has(game.kind):
 			prospecting(prospect(sim,cell,game.kind))
 	elif game.tool == "road":

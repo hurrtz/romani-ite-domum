@@ -63,7 +63,9 @@ func caption() -> void:
 	var label := length_of(speaker,16,heavy)+32
 	var w := label+length_of(words,17,heavy)+39
 	var y := size.y-153 if game.modal=="" else size.y-90
-	if game.modal=="" and not game.palette and (not game.tool.is_empty() or game.traffic):
+	if game.modal=="" and game.palette:
+		y = size.y-422
+	elif game.modal=="" and (not game.tool.is_empty() or game.traffic):
 		y -= 42
 	if game.modal in ["council","battle","garrison"] and game.message_left>0:
 		return
@@ -248,6 +250,7 @@ func tools() -> void:
 				info = Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
 			elif game.kind in ["lodge","quarry"]:
 				info = Book.NAMES[game.kind] + "   ·   Mint marks the work trail   ·   Gold marks the road"
+		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road": info = "Choose a starting plot" if game.road_start < 0 else "Click the next plot to lay road   ·   Right-click ends"
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
@@ -260,7 +263,14 @@ func tools() -> void:
 
 func world_tip() -> void:
 	var cell: int = game.hover
-	if game.tool == "build":
+	if game.tool=="plant":
+		var hut: int = game.nursery
+		if sim.s.plots.get(cell)==hut:
+			tooltip("Cancel this planting",pointer,GOLD)
+		else:
+			var why: String = sim.Forester.can_order(sim,hut,cell,game.plans.walks(sim,hut))
+			tooltip(why if why else "Mark this meadow for the forester",pointer,ORANGE if why else MINT)
+	elif game.tool == "build":
 		var reason: String = sim.can_build(cell, game.kind, game.auto_road)
 		var valid := reason.is_empty()
 		if reason == "No clear road to the village":
@@ -276,6 +286,8 @@ func world_tip() -> void:
 					var label := "tree" if survey.wood else "outcrop"
 					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif sim.s.plots.has(cell):
+		tooltip("Marked for planting  ·  Select the forester",pointer,MINT)
 	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):
 		tooltip(Atlas.NAMES[sim.s.landmarks[cell].id] + "  ·  Island council",pointer,GOLD)
 	elif sim.s.sites.has(cell):
@@ -295,19 +307,20 @@ func world_tip() -> void:
 			feature = "New growth  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)
 func build_panel() -> void:
-	var box := Rect2(size.x/2 - 488, size.y-369, 976, 268)
+	var span := minf(1160,size.x-302)
+	var box := Rect2(maxf(284,(size.x-span)*.5),size.y-369,span,268)
 	var x := box.position.x
 	var y := box.position.y
 	register(box, "block")
 	border(box, DEEP, true)
 	var tabs := Book.GROUPS.keys()
-	var width := 700.0 / tabs.size()
+	var width := (span-276) / tabs.size()
 	for i in tabs.size():
 		button(Rect2(x+20+i*width, y+18, width-6,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
-	button(Rect2(x+726,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
-	button(Rect2(x+916,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
+	button(Rect2(box.end.x-250,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
+	button(Rect2(box.end.x-60,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
-	var w := 940.0 / selection.size()
+	var w := (span-36) / selection.size()
 	var description := "Choose a building, then click a meadow. Sites can wait for supplies."
 	for i in selection.size():
 		var kind: String = selection[i]
@@ -317,7 +330,10 @@ func build_panel() -> void:
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
 		Pen.miniature(self,kind,sim.s.culture,Rect2(card.position.x+7,y+75,card.size.x-14,85))
-		centered(Book.NAMES[kind], Rect2(card.position.x,y+162,card.size.x,23), 16, IVORY)
+		var pt := 16
+		while pt>12 and length_of(Book.NAMES[kind],pt,heavy)>card.size.x-6:
+			pt -= 1
+		centered(Book.NAMES[kind],Rect2(card.position.x,y+162,card.size.x,23),pt,IVORY)
 		var cost: Dictionary = Book.COST[kind]
 		if cost.is_empty():
 			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)
@@ -337,7 +353,7 @@ func build_panel() -> void:
 			if sim.Crew.JOBS.has(kind):
 				description += "     ·     Crew of %d" % sim.Crew.size_of(kind)
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
-	centered(description,Rect2(x+15,y+225,946,28),15,FAINT,normal)
+	centered(description,Rect2(x+15,y+225,span-30,28),15,FAINT,normal)
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)

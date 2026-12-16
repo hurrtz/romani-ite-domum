@@ -71,3 +71,7 @@ In a battle review, check or uncheck any guard from the departure post. Show the
 ## Partners
 
 From Council or the map, open a joined village. See how the village joined, its relic, completed trades and match victories. Show the post and switch departure points when more than one reaches the settlement. Choose a caravan for the next local commission, or tug-of-war for friendly competition. Link ingredients to their stock reports and show actual cargo on each leg. Review a team by name before departure. The [partner walkthrough](partners_test.gd) follows a delivery, a match and withdrawal of the last garrison.
+
+## Marking woodland
+
+**Decision · 2026-12-17.** Inspect the forester's hut and choose **Plant a grove**. This mode shows clear ground in green, stumps in gold and each requested planting with a sapling marker. Click the same spot again or use Clear to withdraw the order. Right-click stops marking. Clicking a stump selects a nearby forester or opens placement for a new one. A visitor can only watch. Exercise the same hit targets in [the nursery check](nursery_test.gd).

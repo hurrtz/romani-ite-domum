@@ -163,7 +163,10 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var summary := "%d here   ·   %d free" % [here,free]
 		on.button(Rect2(point,Vector2(184,36)),summary,"stock/"+out,false,"View %s in stock and in transit" % Book.GOODS[out].to_lower(),out,15)
 		on.button(Rect2(point+Vector2(191,0),Vector2(135,36)),"Production map","chain/"+out,false,"All inputs and uses","",14)
-		if rows.is_empty():
+		if b.kind=="lodge" and not on.game.watching:
+			on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Replant stumps within five plots","sapling")
+			on.write("Only a forester can replant stumps.",p.x+3,p.y+139,15,on.FAINT)
+		elif rows.is_empty():
 			on.lines("A carrier collects each assigned load here. Work stops when the store is full.",p.x+3,p.y+84,307,15,on.FAINT)
 	elif rows.is_empty():
 		var tip := ""
@@ -181,6 +184,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 			tip = "All unspent supplies return to the Hall."
 		if tip:
 			on.lines(tip,p.x+3,p.y+29,312,15,on.FAINT)
+		if b.ready and b.kind=="forester" and not b.closing and not on.game.watching:
+			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Plant a grove","plant",true,"Mark meadows for new trees","sapling")
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
@@ -209,6 +214,8 @@ static func controls(on, cell: int, p: Vector2) -> void:
 	elif not b.closing:
 		if b.ready and b.kind in Book.GARRISONS:
 			on.button(row,"Staffing and ranks","garrison",true,"Manage guards and practice","shield")
+		elif b.ready and b.kind=="forester":
+			on.button(row,"Resume planting" if b.paused else "Pause planting","hold",b.paused)
 		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):
 			var sailed: bool = sim.s.has("launch_tick")
 			on.button(row,"Voyage record" if sailed else "Island charter","crossing" if sailed else "charter")

@@ -57,6 +57,7 @@ var traffic := false
 var fold_goal := false
 var hidden_ui := false
 var road_start := -1
+var nursery := -1
 var selected := -1
 var close_up := false
 var prior_center := Vector2.ZERO
@@ -334,6 +335,7 @@ func reset_tools() -> void:
 	tool = ""
 	kind = ""
 	road_start = -1
+	nursery = -1
 
 func cancel(menu_if_idle := false) -> void:
 	if hidden_ui:
@@ -410,7 +412,7 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
-	if watching and parts[0] in ["choose","palette","road","extend","pave","flag","remove","buy","hold","priority","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["choose","plant","palette","road","extend","pave","flag","remove","buy","hold","priority","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -449,6 +451,16 @@ func act(command: String) -> void:
 			for tab in Book.GROUPS:
 				if kind in Book.GROUPS[tab]:
 					group = tab
+		"plant":
+			var site: Dictionary = sim.s.sites.get(selected,{})
+			if site.get("kind")!="forester" or not site.ready or site.closing:
+				return
+			var hut := selected
+			reset_tools()
+			tool = "plant"
+			nursery = hut
+			center = G.pos(hut)
+			magnification = clampf(magnification,1.05,1.32)
 		"watch":
 			if not shown().s.sites.has(selected):
 				return
@@ -642,6 +654,15 @@ func world_click(cell: int, repeat: bool) -> void:
 		return
 	var reason := ""
 	match tool:
+		"plant":
+			if sim.s.plots.get(cell)==nursery:
+				reason = sim.Forester.cancel(sim,cell)
+				if reason.is_empty():
+					sound.cue("touch")
+			else:
+				reason = sim.Forester.order(sim,nursery,cell)
+				if reason.is_empty():
+					sound.cue("place")
 		"build":
 			reason = sim.build(cell, kind, auto_road)
 			if reason.is_empty():
@@ -663,7 +684,9 @@ func world_click(cell: int, repeat: bool) -> void:
 					sound.narrator.speak("road")
 					road_start = cell
 		"remove":
-			if sim.s.sites.has(cell):
+			if sim.s.plots.has(cell):
+				reason = sim.Forester.cancel(sim,cell)
+			elif sim.s.sites.has(cell):
 				if cell == G.HOME:
 					reason = "The harbour hall must stay"
 				else:
@@ -677,6 +700,16 @@ func world_click(cell: int, repeat: bool) -> void:
 				selected = cell
 			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
 				act("landmark/%d" % cell)
+			elif sim.s.plots.has(cell):
+				selected = sim.s.plots[cell]
+			elif sim.s.stumps.has(cell):
+				for candidate in sim.s.sites:
+					var b: Dictionary = sim.s.sites[candidate]
+					if b.kind=="forester" and not b.closing and sim.Forester.paths(sim.s,candidate).has(cell):
+						selected = candidate
+						break
+				if selected<0:
+					act("choose/forester")
 			elif sim.open_land.has(cell):
 				palette = true
 	if not reason.is_empty():
