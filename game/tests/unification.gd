@@ -10,7 +10,7 @@ const NORTH := G.HOME+4-G.SIDE
 const SOUTH := G.HOME+4+G.SIDE*4
 const CAMP := G.HOME-2+G.SIDE*6
 const OPENING := [[-5,3,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
-const HOMES := [[-4,5,"house"],[-3,6,"house"],[-1,7,"house"]]
+const HOMES := [[-3,6,"house"],[-4,6,"house"],[-1,7,"house"]]
 const JOURNEYS := [
 	[0,WEST,"search",0], [1,WEST,"battle",2], [4,SOUTH,"search",0],
 	[3,NORTH,"offer",0], [2,NORTH,"search",0], [5,SOUTH,"battle",5]
@@ -40,7 +40,7 @@ static func order(sim, index: int) -> bool:
 	return true
 
 static func expand(sim) -> void:
-	if sim.count("house",false) == 3 and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,5)):
+	if sim.count("house",false) == 3 and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:
 		assert(sim.build(G.at(5,3),"light") == "")
