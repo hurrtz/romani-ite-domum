@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const Inspection = preload("inspection.gd")
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 const TOOLS := [
 	["Build", "palette", "home", "Choose a building  ·  B"],
@@ -33,7 +34,7 @@ func _draw() -> void:
 	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
 		carrier_panel(sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
-		inspector(game.selected)
+		Inspection.draw(self,game.selected)
 	elif sim.s.roads.has(game.selected):
 		road_panel(game.selected)
 	if game.modal != "":
@@ -336,80 +337,6 @@ func build_panel() -> void:
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
 	centered(description,Rect2(x+15,y+225,946,28),15,FAINT,normal)
-
-func inspector(cell: int) -> void:
-	var b: Dictionary = sim.s.sites[cell]
-	var x := size.x - 356
-	var y := 226.0 if game.sim.rival else 100.0
-	var box := Rect2(x, y, 338, 472)
-	window(box,Book.NAMES[b.kind])
-	button(Rect2(x+22,y+416,294,38),"Return to previous view" if game.close_up else "Watch up close","watch",game.close_up,"Focus on this workplace and see through obstructions")
-	Pen.house(self, b.kind, Vector2(x+68,y+149), sim.s.culture,0.67)
-	lines(Book.DESCRIPTIONS[b.kind], x+122,y+96,189,15,FAINT)
-	draw_line(Vector2(x+22, y+175), Vector2(x+316,y+175), LINE)
-	var active: bool = b.ready and not b.paused and sim.connected(cell)
-	lines(sim.status(cell),x+23,y+201,293,16,MINT if active else GOLD)
-	var filled: float = b.progress / sim.work_seconds(b)
-	if b.ready and b.kind == "inn" and sim.s.feast_until > sim.s.tick:
-		filled = (sim.s.feast_until-sim.s.tick) / (45.0*sim.HZ)
-	if b.ready and b.kind == "house":
-		filled = float(b.served - sim.s.tick) / sim.SUPPER
-	if b.ready and b.kind == "yard" and sim.s.has("launch_tick"):
-		filled = 1.0
-	if not b.ready or Book.RECIPES.has(b.kind) or b.kind in ["house","wharf","market","inn","yard","barracks"]:
-		progress_bar(Rect2(x+22,y+228,294,6),filled)
-	var details := ""
-	if not b.ready:
-		details = "Build with " + Book.label(Book.COST[b.kind])
-	elif b.kind in Book.GARRISONS:
-		details = "Requested %d  ·  %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
-	elif b.kind == "barracks":
-		details = "%d of %d guards  ·  %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
-	elif b.kind == "market":
-		details = sim.contract().name + "  ·  %d shells" % sim.contract().pay
-	elif b.kind == "inn":
-		details = "Each feast takes 1 honey and 1 ale."
-	elif b.kind == "wharf":
-		details = sim.order().name + "  ·  %d shells" % sim.order().pay
-	elif b.kind == "yard":
-		details = "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3  ·  %s" % [b.stage+1,Book.STAGES[b.stage].name]
-	elif b.kind == "hall":
-		details = "%d carriers  ·  %d suppers served" % [sim.s.carriers.size(),sim.s.eaten]
-	elif b.kind == "house":
-		details = "Supports three more deliveries at once."
-	elif Book.RECIPES.has(b.kind):
-		var r: Dictionary = Book.RECIPES[b.kind]
-		details = Book.quantity(r.out,r.units) + " every %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
-	lines(details,x+23,y+259,291,15,IVORY)
-	var i := 0
-	if b.kind in ["wharf","market","yard"] and b.ready and not sim.needs(b).is_empty():
-		write(Book.label(sim.needs(b)), x+23,y+283,14,GOLD,heavy)
-	else:
-		for good in (Book.SHELVES[game.shelf] if cell == G.HOME else Book.GOODS.keys()):
-			var n: int = sim.amount(cell, good)
-			if not n:
-				continue
-			var px := x+34+i%5*56
-			var py := y+282+floori(i/5.0)*27
-			Pen.icon(self, good, Vector2(px, py),23)
-			write(str(n),px+14,py+5,15,IVORY,heavy)
-			i+=1
-	if game.watching:
-		button(Rect2(x+22,y+348,294,47),"Visiting Gullhaven  ·  Return","visit",true)
-	elif cell == G.HOME:
-		button(Rect2(x+22,y+348,294,47),"Stock and trade", "ledger",false,"","chart")
-	elif not b.closing:
-		if b.kind in ["wharf","market","yard"] and b.ready and not sim.needs(b).is_empty():
-			var remain: Dictionary = sim.missing(cell)
-			write("Supplies delivered" if remain.is_empty() else "Awaiting " + Book.label(remain), x+23,y+308,14,FAINT)
-		if b.ready and b.kind in Book.GARRISONS:
-			button(Rect2(x+22,y+329,294,34),"Staffing and ranks","garrison",true,"Manage guards and practice","shield")
-		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):
-			button(Rect2(x+22,y+329,294,34),"Voyage record" if sim.s.has("launch_tick") else "Island charter","crossing" if sim.s.has("launch_tick") else "charter")
-		else:
-			button(Rect2(x+22,y+329,143,34),"High priority","priority",b.priority,"Deliver here first")
-			button(Rect2(x+173,y+329,143,34),"Resume" if b.paused else "Pause work","hold",b.paused)
-		button(Rect2(x+22,y+372,294,33),"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)

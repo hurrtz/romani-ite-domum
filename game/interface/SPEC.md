@@ -45,3 +45,7 @@ Open Council with E or click a discovered landmark. Each rumour gives a bearing.
 ## Island handbook
 
 Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Ten illustrated chapters cover building, transport, food, trades, metals, the watch, council, shipping, the four peoples and controls. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.
+
+## Inspecting a work site
+
+For each material, show units here, assigned (Due), required for a batch (Need) and still unassigned (Short). An extra buffer can bring stock above one batch. Cottages accept either fish or bread. Show both without implying they require both. Link a row to island supply and the output to the production map. At the Hall, offer the same three shelves as the ledger. Keep construction, frontier deliveries and voyage stages visible as orders change.
