@@ -213,6 +213,56 @@ const LINES := {
 	"kitchen": [
 		["Cook","Apples and cheese, hot from the pan!",preload("voice/kitchen-0.wav")],
 	],
+	"forester": [
+		["Forester","Hold the roots here. Now press the soil around them.",preload("voice/forester-0.wav")],
+		["Forester","Every stump will get a new sapling.",preload("voice/forester-1.wav")],
+	],
+	"hunter": [
+		["Hunter","Fresh tracks by the trees. Let’s see where they go.",preload("voice/hunter-0.wav")],
+		["Hunter","Quiet now. I hear something in the bushes.",preload("voice/hunter-1.wav")],
+	],
+	"curer": [
+		["Cook","With a little salt, this meat will last all winter.",preload("voice/curer-0.wav")],
+	],
+	"cooper": [
+		["Craftsman","Just a tap on the rim. That’s a fine barrel.",preload("voice/cooper-0.wav")],
+	],
+	"saddler": [
+		["Farmer","Soft leather makes a good harness.",preload("voice/saddler-0.wav")],
+	],
+	"joiner": [
+		["Builder","Try that chair. I made it this morning.",preload("voice/joiner-0.wav")],
+	],
+	"fitter": [
+		["Smith","Try those hinges. No more squeaking!",preload("voice/fitter-0.wav")],
+	],
+	"glassworks": [
+		["Craftsman","Keep it turning while the glass is hot.",preload("voice/glassworks-0.wav")],
+	],
+	"sandpit": [
+		["Miller","Fill the bucket. I’ll pull it up.",preload("voice/sandpit-0.wav")],
+	],
+	"olive": [
+		["Farmer","Spread the net and shake the branches.",preload("voice/olive-0.wav")],
+	],
+	"oil": [
+		["Oil maker","Just a few more olives for the press.",preload("voice/oil-0.wav")],
+	],
+	"store": [
+		["Storekeeper","Leave it here. I’ll make some room.",preload("voice/store-0.wav")],
+	],
+	"terrace": [
+		["Cook","Three families under one roof!",preload("voice/terrace-0.wav")],
+	],
+	"factor": [
+		["Envoy","Let’s see what the merchants need today.",preload("voice/factor-0.wav")],
+	],
+	"picket": [
+		["Scout","All quiet on the path.",preload("voice/picket-0.wav")],
+	],
+	"quartermaster": [
+		["Storekeeper","Bread, oil and salted meat. Enough for everyone.",preload("voice/quartermaster-0.wav")],
+	],
 	"banquet": [
 		["Cook","The tables are set. Let the banquet begin!",preload("voice/banquet-0.wav")],
 	],

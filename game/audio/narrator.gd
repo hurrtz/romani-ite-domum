@@ -99,6 +99,6 @@ func visit(b: Dictionary) -> bool:
 		role = "guard"
 	if role == "light":
 		role = "beacon"
-	if role in ["yard","wharf","house","guard","beacon","hall","inn","market"] or b.progress>0:
+	if role in ["yard","wharf","house","guard","beacon","hall","inn","market","store","terrace","picket","factor"] or b.progress>0:
 		return speak(role)
 	return false
