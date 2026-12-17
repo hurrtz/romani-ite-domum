@@ -1,4 +1,4 @@
-extends RefCounted
+extends "snapshot.gd"
 
 const Records = preload("records.gd")
 const Hunter = preload("../core/hunter.gd")
@@ -21,12 +21,6 @@ func _init(location := "user://saves") -> void:
 func path(slot: String) -> String:
 	assert(slot in SLOTS)
 	return folder.path_join(slot + ".wake")
-
-func digest(data: PackedByteArray) -> PackedByteArray:
-	var sha := HashingContext.new()
-	sha.start(HashingContext.HASH_SHA256)
-	sha.update(data)
-	return sha.finish()
 
 func valid(envelope: Dictionary) -> bool:
 	if not envelope.get("version") is int or envelope.version != VERSION:
@@ -80,20 +74,8 @@ func migrate(envelope: Dictionary) -> bool:
 	return valid(envelope)
 
 func read_file(filename: String) -> Dictionary:
-	if not FileAccess.file_exists(filename):
-		return {}
-	var input := FileAccess.open(filename, FileAccess.READ)
-	if not input or input.get_length() <= 32 or input.get_length() > MAX_BYTES:
-		return {}
-	var checksum := input.get_buffer(32)
-	var body := input.get_buffer(input.get_length() - 32)
-	input.close()
-	if digest(body) != checksum:
-		return {}
-	var result = bytes_to_var(body)
-	if not result is Dictionary or not migrate(result):
-		return {}
-	return result
+	var result := decode(filename,MAX_BYTES)
+	return result if result and migrate(result) else {}
 
 func read(slot: String) -> Dictionary:
 	var record := read_file(path(slot))
@@ -127,27 +109,7 @@ func checkpoint() -> Error:
 func write_record(slot: String, envelope: Dictionary) -> Error:
 	if not valid(envelope):
 		return ERR_INVALID_DATA
-	var err := DirAccess.make_dir_recursive_absolute(folder)
-	if err != OK:
-		return err
-	var target := path(slot)
-	var tmp := target + ".tmp"
-	var output := FileAccess.open(tmp, FileAccess.WRITE)
-	if not output:
-		return FileAccess.get_open_error()
-	var body := var_to_bytes(envelope)
-	output.store_buffer(digest(body))
-	output.store_buffer(body)
-	output.flush()
-	output.close()
-	if read_file(tmp).is_empty():
-		return ERR_FILE_CORRUPT
-	# Keep the latest valid snapshot available even across an interrupted rename.
-	if not read_file(target).is_empty():
-		err = DirAccess.rename_absolute(target, target + ".bak")
-		if err != OK:
-			return err
-	return DirAccess.rename_absolute(tmp, target)
+	return write_checked(path(slot),envelope,read_file)
 
 func summaries() -> Dictionary:
 	var summary := {}
