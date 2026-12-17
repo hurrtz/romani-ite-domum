@@ -189,8 +189,8 @@ export const scenes = {
 }
 
 // Keep one voice per post across the road, the job and the walk home.
-// The six building parts return to the Hall. Only helpers and builders
-// have an approach, and some professions never have to wait for supplies.
+// A new specialist collects equipment once. The same voice answers on
+// the way to work, at the station and on a return to the household.
 export const replies={}
 for(const [moment,parts] of Object.entries({
   onfoot:{
@@ -204,15 +204,30 @@ for(const [moment,parts] of Object.entries({
     smith:'We’ll be there shortly.',
     fisher:'I know this road. Come along!',
     potter:'There’s our flag. Not far now.',
-    envoy:'I’m coming! Is everyone else there?'
+    envoy:'I’m coming! Is everyone else there?',
+    tracker:'See that trail? It’s a good shortcut.',
+    cook:'I can smell the wood smoke already.',
+    captain:'I’ll meet you up ahead.',
+    scout:'I see you! Just round the bend.',
+    presser:'Nearly there. Hope I’m in time.'
   },
   homeward:{
-    keeper:'Back to the Hall for a bite to eat.',
+    keeper:'I’m off home for a bite to eat.',
     artisan:'That’s our part done. Let’s head home.',
-    builder:'Last one back puts the tools away!',
+    builder:'Home for a rest. I’ve earned it!',
     ranger:'Good to have my feet on solid ground again.',
     miller:'That’s enough winding for today.',
-    farmer:'All done. I’ll see you back at the Hall.'
+    farmer:'Come along. We’re heading home.',
+    carter:'That’s the last of them. Off home now.',
+    fisher:'There’s home. Look for the light in the window.',
+    smith:'My turn to put my feet up.',
+    potter:'I promised I’d be home before supper.',
+    envoy:'I think I’ll take the long way home.',
+    tracker:'Time to head home. You coming?',
+    cook:'I’ve been on my feet all day!',
+    captain:'The next shift can take it from here.',
+    scout:'I’ll see you on the way back.',
+    presser:'I’m off home. See you soon.'
   },
   supply:{
     envoy:'Everything’s ready. We just need the delivery.',
@@ -228,7 +243,26 @@ for(const [moment,parts] of Object.entries({
     potter:'Can you find out what’s holding up the delivery?',
     captain:'We’ll be ready when the next load comes in.',
     cook:'I can’t start without the ingredients.',
-    presser:'We’re a bit short. Could you send more?'
+    presser:'We’re a bit short. Could you send more?',
+    scout:'We’re waiting for the supplies.'
+  },
+  outfit:{
+    builder:'Off to the Hall. I need my tools.',
+    keeper:'They’ve put my things aside at the Hall.',
+    artisan:'I’ll pick up my tools on the way.',
+    ranger:'Just stopping at the Hall for my gear.',
+    miller:'They’ve got what I need at the Hall.',
+    farmer:'A new trade! I’ll need the right tools.',
+    carter:'First stop, the tool chest.',
+    fisher:'I need to pick something up at the Hall.',
+    smith:'I’ll get my tools and be right over.',
+    potter:'I’m picking up my first set of tools.',
+    envoy:'One stop at the Hall before I start.',
+    tracker:'The Hall keeps a bow for me.',
+    cook:'Let me get my things from the Hall.',
+    captain:'I’m on the list for equipment.',
+    scout:'I’m here to collect my shield.',
+    presser:'I need a pail from the Hall.'
   }
 })){
   for(const [index,[actor,text]] of Object.entries(parts).entries()){

@@ -5,61 +5,97 @@ const REPLIES := {
 	"farmer": {
 		"onfoot": "onfoot0",
 		"homeward": "homeward5",
-		"supply": "supply7"
+		"supply": "supply7",
+		"outfit": "outfit5"
 	},
 	"carter": {
 		"onfoot": "onfoot1",
-		"supply": "supply8"
+		"homeward": "homeward6",
+		"supply": "supply8",
+		"outfit": "outfit6"
 	},
 	"builder": {
 		"onfoot": "onfoot2",
 		"homeward": "homeward2",
-		"supply": "supply2"
+		"supply": "supply2",
+		"outfit": "outfit0"
 	},
 	"keeper": {
 		"onfoot": "onfoot3",
 		"homeward": "homeward0",
-		"supply": "supply3"
+		"supply": "supply3",
+		"outfit": "outfit1"
 	},
 	"artisan": {
 		"onfoot": "onfoot4",
 		"homeward": "homeward1",
-		"supply": "supply4"
+		"supply": "supply4",
+		"outfit": "outfit2"
 	},
 	"ranger": {
 		"onfoot": "onfoot5",
 		"homeward": "homeward3",
-		"supply": "supply5"
+		"supply": "supply5",
+		"outfit": "outfit3"
 	},
 	"miller": {
 		"onfoot": "onfoot6",
 		"homeward": "homeward4",
-		"supply": "supply6"
+		"supply": "supply6",
+		"outfit": "outfit4"
 	},
 	"smith": {
 		"onfoot": "onfoot7",
-		"supply": "supply1"
+		"homeward": "homeward8",
+		"supply": "supply1",
+		"outfit": "outfit8"
 	},
 	"fisher": {
 		"onfoot": "onfoot8",
-		"supply": "supply9"
+		"homeward": "homeward7",
+		"supply": "supply9",
+		"outfit": "outfit7"
 	},
 	"potter": {
 		"onfoot": "onfoot9",
-		"supply": "supply10"
+		"homeward": "homeward9",
+		"supply": "supply10",
+		"outfit": "outfit9"
 	},
 	"envoy": {
 		"onfoot": "onfoot10",
-		"supply": "supply0"
+		"homeward": "homeward10",
+		"supply": "supply0",
+		"outfit": "outfit10"
 	},
-	"captain": {
-		"supply": "supply11"
+	"tracker": {
+		"onfoot": "onfoot11",
+		"homeward": "homeward11",
+		"outfit": "outfit11"
 	},
 	"cook": {
-		"supply": "supply12"
+		"onfoot": "onfoot12",
+		"homeward": "homeward12",
+		"supply": "supply12",
+		"outfit": "outfit12"
+	},
+	"captain": {
+		"onfoot": "onfoot13",
+		"homeward": "homeward13",
+		"supply": "supply11",
+		"outfit": "outfit13"
+	},
+	"scout": {
+		"onfoot": "onfoot14",
+		"homeward": "homeward14",
+		"supply": "supply14",
+		"outfit": "outfit14"
 	},
 	"presser": {
-		"supply": "supply13"
+		"onfoot": "onfoot15",
+		"homeward": "homeward15",
+		"supply": "supply13",
+		"outfit": "outfit15"
 	}
 }
 
@@ -527,14 +563,29 @@ const LINES := {
 	"onfoot10": [
 		["Envoy","I’m coming! Is everyone else there?",preload("voice/onfoot10-0.wav"),"envoy"],
 	],
+	"onfoot11": [
+		["Hunter","See that trail? It’s a good shortcut.",preload("voice/onfoot11-0.wav"),"tracker"],
+	],
+	"onfoot12": [
+		["Cook","I can smell the wood smoke already.",preload("voice/onfoot12-0.wav"),"cook"],
+	],
+	"onfoot13": [
+		["Captain","I’ll meet you up ahead.",preload("voice/onfoot13-0.wav"),"captain"],
+	],
+	"onfoot14": [
+		["Scout","I see you! Just round the bend.",preload("voice/onfoot14-0.wav"),"scout"],
+	],
+	"onfoot15": [
+		["Cider maker","Nearly there. Hope I’m in time.",preload("voice/onfoot15-0.wav"),"presser"],
+	],
 	"homeward0": [
-		["Storekeeper","Back to the Hall for a bite to eat.",preload("voice/homeward0-0.wav"),"keeper"],
+		["Storekeeper","I’m off home for a bite to eat.",preload("voice/homeward0-0.wav"),"keeper"],
 	],
 	"homeward1": [
 		["Craftsman","That’s our part done. Let’s head home.",preload("voice/homeward1-0.wav"),"artisan"],
 	],
 	"homeward2": [
-		["Builder","Last one back puts the tools away!",preload("voice/homeward2-0.wav"),"builder"],
+		["Builder","Home for a rest. I’ve earned it!",preload("voice/homeward2-0.wav"),"builder"],
 	],
 	"homeward3": [
 		["Forester","Good to have my feet on solid ground again.",preload("voice/homeward3-0.wav"),"ranger"],
@@ -543,7 +594,37 @@ const LINES := {
 		["Miller","That’s enough winding for today.",preload("voice/homeward4-0.wav"),"miller"],
 	],
 	"homeward5": [
-		["Farmer","All done. I’ll see you back at the Hall.",preload("voice/homeward5-0.wav"),"farmer"],
+		["Farmer","Come along. We’re heading home.",preload("voice/homeward5-0.wav"),"farmer"],
+	],
+	"homeward6": [
+		["Carrier","That’s the last of them. Off home now.",preload("voice/homeward6-0.wav"),"carter"],
+	],
+	"homeward7": [
+		["Fisher","There’s home. Look for the light in the window.",preload("voice/homeward7-0.wav"),"fisher"],
+	],
+	"homeward8": [
+		["Smith","My turn to put my feet up.",preload("voice/homeward8-0.wav"),"smith"],
+	],
+	"homeward9": [
+		["Potter","I promised I’d be home before supper.",preload("voice/homeward9-0.wav"),"potter"],
+	],
+	"homeward10": [
+		["Envoy","I think I’ll take the long way home.",preload("voice/homeward10-0.wav"),"envoy"],
+	],
+	"homeward11": [
+		["Hunter","Time to head home. You coming?",preload("voice/homeward11-0.wav"),"tracker"],
+	],
+	"homeward12": [
+		["Cook","I’ve been on my feet all day!",preload("voice/homeward12-0.wav"),"cook"],
+	],
+	"homeward13": [
+		["Captain","The next shift can take it from here.",preload("voice/homeward13-0.wav"),"captain"],
+	],
+	"homeward14": [
+		["Scout","I’ll see you on the way back.",preload("voice/homeward14-0.wav"),"scout"],
+	],
+	"homeward15": [
+		["Cider maker","I’m off home. See you soon.",preload("voice/homeward15-0.wav"),"presser"],
 	],
 	"supply0": [
 		["Envoy","Everything’s ready. We just need the delivery.",preload("voice/supply0-0.wav"),"envoy"],
@@ -586,5 +667,56 @@ const LINES := {
 	],
 	"supply13": [
 		["Cider maker","We’re a bit short. Could you send more?",preload("voice/supply13-0.wav"),"presser"],
+	],
+	"supply14": [
+		["Scout","We’re waiting for the supplies.",preload("voice/supply14-0.wav"),"scout"],
+	],
+	"outfit0": [
+		["Builder","Off to the Hall. I need my tools.",preload("voice/outfit0-0.wav"),"builder"],
+	],
+	"outfit1": [
+		["Storekeeper","They’ve put my things aside at the Hall.",preload("voice/outfit1-0.wav"),"keeper"],
+	],
+	"outfit2": [
+		["Craftsman","I’ll pick up my tools on the way.",preload("voice/outfit2-0.wav"),"artisan"],
+	],
+	"outfit3": [
+		["Forester","Just stopping at the Hall for my gear.",preload("voice/outfit3-0.wav"),"ranger"],
+	],
+	"outfit4": [
+		["Miller","They’ve got what I need at the Hall.",preload("voice/outfit4-0.wav"),"miller"],
+	],
+	"outfit5": [
+		["Farmer","A new trade! I’ll need the right tools.",preload("voice/outfit5-0.wav"),"farmer"],
+	],
+	"outfit6": [
+		["Carrier","First stop, the tool chest.",preload("voice/outfit6-0.wav"),"carter"],
+	],
+	"outfit7": [
+		["Fisher","I need to pick something up at the Hall.",preload("voice/outfit7-0.wav"),"fisher"],
+	],
+	"outfit8": [
+		["Smith","I’ll get my tools and be right over.",preload("voice/outfit8-0.wav"),"smith"],
+	],
+	"outfit9": [
+		["Potter","I’m picking up my first set of tools.",preload("voice/outfit9-0.wav"),"potter"],
+	],
+	"outfit10": [
+		["Envoy","One stop at the Hall before I start.",preload("voice/outfit10-0.wav"),"envoy"],
+	],
+	"outfit11": [
+		["Hunter","The Hall keeps a bow for me.",preload("voice/outfit11-0.wav"),"tracker"],
+	],
+	"outfit12": [
+		["Cook","Let me get my things from the Hall.",preload("voice/outfit12-0.wav"),"cook"],
+	],
+	"outfit13": [
+		["Captain","I’m on the list for equipment.",preload("voice/outfit13-0.wav"),"captain"],
+	],
+	"outfit14": [
+		["Scout","I’m here to collect my shield.",preload("voice/outfit14-0.wav"),"scout"],
+	],
+	"outfit15": [
+		["Cider maker","I need a pail from the Hall.",preload("voice/outfit15-0.wav"),"presser"],
 	],
 }
