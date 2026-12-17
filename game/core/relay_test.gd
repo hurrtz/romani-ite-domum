@@ -35,6 +35,19 @@ func _init() -> void:
 		opening.advance()
 		if loader.loaded: break
 	assert(loader.loaded and loader.wait==3 and opening.amount(start,"log")==28)
+	# A newly dispatched animal and the last crew on foot finish on the
+	# same tick. The very first save after this handoff must be loadable.
+	for tick in 40:
+		opening.advance()
+		if loader.job<0 and loader.wait==1:break
+	assert(loader.job<0 and loader.wait==1 and not loader.mule)
+	var animal:Dictionary=opening.s.mules.front()
+	opening.s.fortified[G.edge(first,start)]=true
+	Sim.PackTrains.assign_to(opening,loader,animal,first)
+	animal.position=animal.path.size()-1.01
+	opening.advance()
+	assert(animal.phase=="ready" and loader.mule and loader.hitched==opening.s.tick)
+	assert(preload("../storage/settlement.gd").valid(opening.s))
 	# Exercise insertion on the pickup approach, with a laden team on
 	# both sides of the proposed stop, and on a paired mule run.
 	var cases:={}

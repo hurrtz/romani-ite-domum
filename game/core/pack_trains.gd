@@ -45,14 +45,19 @@ static func advance(town) -> void:
 		else:
 			animal.phase="ready"
 	for p in s.carriers:
-		if not p.has("pack") or p.mule or p.has("staff"):
-			continue
-		var animal: Dictionary=s.mules[p.pack]
-		if animal.phase=="ready":
-			p.mule=true
-			p.hitched=s.tick
-			if animal.tack:
-				p.harness=true
+		hitch(s,p)
+
+# A mule may arrive while the last foot crew is still putting down
+# its load. Whichever finishes second completes the handover.
+static func hitch(s: Dictionary,p: Dictionary) -> void:
+	if not p.has("pack") or p.mule or p.has("staff"):
+		return
+	var animal: Dictionary=s.mules[p.pack]
+	if animal.phase=="ready":
+		p.mule=true
+		p.hitched=s.tick
+		if animal.tack:
+			p.harness=true
 
 static func longest(a: Dictionary,b: Dictionary) -> bool:
 	if a.line.size()==b.line.size():

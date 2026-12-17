@@ -45,6 +45,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 	for former in old.values():
 		if former.job>=0 and not former.loaded and former.has("staff"):
 			Posts.turn_back(s,former)
+			PackTrains.hitch(s,former)
 		# An idle animal belongs on the part that retains its hitch.
 		if former.has("pack") and not former.has("staff"):
 			former.position=float(former.line.find(s.mules[former.pack].site))
@@ -214,6 +215,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 				if id>=0:town.s.freight[id].erase("lift")
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
+			PackTrains.hitch(town.s,p)
 		return
 	if p.job < 0:
 		return
