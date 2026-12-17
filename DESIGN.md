@@ -38,6 +38,8 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 
 **Decision · 2026-12-17.** Scale the real time entering the [fixed-step accumulator](game/island.gd) by one half. Preserve the ten steps in a game second, work recipes, transport times, old saves and interpolation. Keep autosave, input and speech on wall time. The [clock test](game/interface/tempo_test.gd) compares identical worlds, both islands and fractional time across speed changes.
 
+**Decision · 2026-12-17.** The stored orientation of a building selects its single road connection. Use that same entrance for previews, routing and painting. Model a final walk through that entrance as part of the current delivery. Keep occupation of a relay place tied to an actual handoff. Preserve the direction of travel at a turn when placing people and goods.
+
 ## Expansion
 
 **Decision · 2026-12-16.** Keep freight, work, garrisons and encounters in the fixed-step simulation. Separate the thing being shipped from the people shipping it so routes can change hands and survive road edits. Work sites and discovered locations own their progress. Presentation reads the same state to place people, show supplies and cue sounds. An old save must be upgraded in memory and validated before replacing a live game.

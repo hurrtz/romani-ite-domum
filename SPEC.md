@@ -22,7 +22,11 @@ Give each flag up to three residents. Let the player choose staffing. People ass
 
 **Decision · 2026-12-17.** Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
 
-Each flag holds eight goods. Set them down before the next crew collects them. Keep them there until physically lifted. If the flag is full, wait for a free place before bringing in another good. Count a mule’s two parcels separately.
+**Decision · 2026-12-17.** Give every building, including the Hall, a single entrance facing one neighbouring plot. Let the player turn a planned building to choose its front and see the flag and connection before ordering work. A second flag beside a wall cannot become a shortcut. Keep the chosen direction when an entrance loses its flag. Reconnect in the same place.
+
+Allow straight horizontal and vertical streets as well as both diagonals in the island view. Use the actual streets and doorways for all trips in the settlement. Keep passing steps small and keep the same carrier at each end of a shared load through every turn. A worker gathering resources in the field still needs a trail from the workplace to the resource.
+
+Each flag holds eight goods. Set them down before the next crew collects them. Keep them there until physically lifted. If the flag is full, wait for a free place before bringing in another good. Count a mule’s two parcels separately. When the current crew can finish the job by walking through the entrance, carry straight in without taking a place at the flag. Keep the same size and appearance for a load on the road and on the ground.
 
 ## Shared terms
 
