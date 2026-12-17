@@ -1,6 +1,7 @@
 import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
 
 import {turret,curtain,gateway,landing} from './rampart.mjs'
+import {exchange} from './shopfront.mjs'
 import {yards} from './hinterland.mjs'
 import {harvest} from './harvest.mjs'
 
@@ -379,4 +380,5 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,hoop,water,
     hay,cylinder,furnace,wheel,crate,trough,strut,banner,brass,
     timber,sea,slate,moss,straw,tile,stone})
+  exchange({s,start,house,bush,barrel,support,crate,strut,banner,timber,sea,brass,heritage,window})
 }

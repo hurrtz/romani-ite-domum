@@ -44,7 +44,7 @@ Cull by vessel position so the camera can watch a ship beyond sight of the yard.
 
 ## Community textures
 
-**Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Use the 64-frame bank length from the [generated measurements](../art/sockets.gd) for each community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.
+**Decision · 2026-12-16.** Pick the settlement texture explicitly in each scene, preview and illustration. A discovered neighbour keeps its own architecture, even after joining. Read the bank length from the [generated measurements](../art/sockets.gd) for each community for the generated lamp and chimney offsets. The larger transparent frame protects dock planks and projecting eaves while keeping every foot and machine anchor fixed.
 
 **Decision · 2026-12-16.** Stagger the four stops around a flag. Allow the road width for both a driver and a mule. Keep each on the same side through turns with two thirds of the available space on the street side at a door. The animal is a second selection target for its carrier. Put the follow marker below the worker and keep the figure visible through obstacles. The [crowd check](lanes_test.gd) samples traffic across ten minutes in a growing village. Check both the carrier positions and the entire party with helpers and mules at intermediate times. Bound partial overlaps and catch feet that coincide on different sections.
 
