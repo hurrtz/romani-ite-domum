@@ -4,6 +4,9 @@ const G = preload("grid.gd")
 # The resident craftsperson opens the site. Other members walk out of the
 # Hall as soon as the frame is complete. A previous working site stays staffed.
 const JOBS := {
+	"sandpit":["Sand digger","Sifter"],
+	"olive":["Olive grower","Picker"],
+	"oil":["Presser","Jar keeper"],
 	"glassworks":["Glassblower","Glazier"],
 	"fitter":["Ironmonger","Bellows operator"],
 	"joiner":["Joiner","Cabinetmaker"],

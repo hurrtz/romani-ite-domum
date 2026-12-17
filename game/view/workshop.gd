@@ -4,6 +4,7 @@ const Harvest = preload("harvest.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
+	"sandpit":6,"olive":7,"oil":9,
 	"curer":21,"saddler":8,
 	"glassworks":22,"fitter":22,
 	"joiner":8,"cooper":8,

@@ -3,6 +3,9 @@ extends RefCounted
 # A single coordinate system for the workers, changing product and apparatus.
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const YARDS := {
+	"sandpit":preload("../art/sifting.png"),
+	"olive":preload("../art/gathering.png"),
+	"oil":preload("../art/oilpress.png"),
 	"curer":preload("../art/salting.png"),
 	"saddler":preload("../art/saddles.png"),
 	"glassworks":preload("../art/molten.png"),
