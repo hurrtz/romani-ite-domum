@@ -15,7 +15,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 	dispatch()
 
 func manifest_limit() -> int:
-	return 7 + households(true) * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
+	return 7 + households(true) * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0) + (4 if Fair.hosted(s,1) else 0)
 
 func servings(b: Dictionary, tick: int) -> int:
 	if b.kind=="house":
@@ -161,6 +161,8 @@ func provision(cell: int, good: String) -> String:
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
+	if b.kind=="pavilion":
+		return Fair.needs(s,b)
 	if b.kind=="stall":
 		return Surplus.needs(b)
 	if b.kind=="factor":
@@ -190,7 +192,7 @@ func needs(b: Dictionary) -> Dictionary:
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall"] else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -283,7 +285,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor","stall"]:
+		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion"]:
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -382,6 +384,7 @@ func dispatch() -> void:
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, households())
+	if Fair.hosted(s,2):speed*=1.1
 	Relay.walk(self,speed * (1.1 if relics.has(Landmarks.MOVEMENT) else 1.0))
 
 func work_seconds(site: Dictionary) -> float:
@@ -395,6 +398,8 @@ func work_seconds(site: Dictionary) -> float:
 		return Woodland.times(site.harvest).back()
 	if site.kind == "barracks":
 		return Garrison.RECRUIT_SECONDS
+	if site.kind=="pavilion":
+		return Fair.SECONDS
 	if site.kind=="stall":
 		return Surplus.SECONDS
 	if site.kind=="factor":
@@ -441,7 +446,7 @@ func rate(kind: String) -> float:
 	for id in relics:
 		if id >= Landmarks.CULTURE:
 			bonus = maxf(bonus,Communities.bonus(id-Landmarks.CULTURE,kind))
-	return bonus * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
+	return bonus * Fair.rate(s,kind) * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
@@ -473,6 +478,9 @@ func work(cell: int) -> void:
 			# Replace the scaffold entrance with this elevation’s actual
 			# sill in the street, stone pavers and outdoor walks.
 			revision += 1
+		return
+	if b.kind=="pavilion":
+		Fair.work(self,cell,b)
 		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
@@ -611,6 +619,7 @@ func advance() -> void:
 			Assignments.release(self,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
+	if s.has("fair"):Fair.depart(s)
 	if s.tick % 5 == 0:
 		dispatch()
 	if s.tick % HZ == 0:

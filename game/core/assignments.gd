@@ -64,6 +64,8 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 			if town.s.guards.size()>=town.Garrison.capacity(town): return false
 		"factor":
 			if b.order<0: return false
+		"pavilion":
+			if not town.Fair.staffed(town,cell):return false
 		"stall":
 			if not b.sale.pair: return false
 		"yard":

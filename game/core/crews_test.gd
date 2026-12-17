@@ -16,6 +16,8 @@ func _init() -> void:
 		var b: Dictionary = sim.s.sites[cell]
 		assert(not Staff.ready(b) and Staff.count(b)==0)
 		# Supply every ingredient now. No production until the last worker.
+		if kind=="pavilion":
+			assert(sim.Fair.request(sim,cell,sim.s.culture)=="")
 		if kind=="factor":
 			assert(sim.commission(cell,0,false)=="")
 		if kind=="stall":

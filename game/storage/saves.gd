@@ -11,6 +11,7 @@ const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Founders = preload("founders.gd")
 const Settlement = preload("settlement.gd")
+const Visitors = preload("visitors.gd")
 const Fronts = preload("fronts.gd")
 const VERSION := 8
 # Only versions six and seven have the old 42-tool Hall. Keep this
@@ -43,7 +44,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
+		if not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
 			return false
 	return not towns.is_empty()
 

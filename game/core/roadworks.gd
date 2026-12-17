@@ -65,6 +65,13 @@ static func order(town, cell: int) -> String:
 	var preview:=plan(town,targets)
 	if preview.disconnected.has(s.mission.get("post")) or (s.mission and crosses(preview,s.mission.route)):
 		return "Wait for the expedition or reconnect its garrison first"
+	if s.has("fair") and town.Fair.locked(s,s.fair.site):
+		var site: int=s.fair.site
+		if preview.disconnected.has(site) or crosses(preview,s.fair.path) or crosses(preview,town.route(G.HOME,site)):
+			return "Wait for the fair to finish"
+		for id in s.sites[site].get("crew",[]):
+			if preview.disconnected.has(s.people[id].home) or crosses(preview,s.people[id].path):
+				return "Wait for the fair hosts to go home"
 	s.cuts=targets
 	town.closing=preview
 	town.revision+=1

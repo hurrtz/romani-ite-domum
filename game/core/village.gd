@@ -6,6 +6,7 @@ const PackTrains = preload("pack_trains.gd")
 const Residents = preload("residents.gd")
 const Hiring = preload("hiring.gd")
 const Trades = preload("trades.gd")
+const Fair = preload("fair.gd")
 const Surplus = preload("surplus.gd")
 const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
@@ -258,13 +259,16 @@ func field_trips() -> Dictionary:
 			var ways:=gathering_routes(cell,"quarry")
 			if ways:trips[cell]=ways.front()
 	if s.mission:trips[s.mission.post]=s.mission.route
+	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
 
 func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	var reason:=site_issue(cell,kind,auto_road,facing)
 	if reason:return reason
 	for path in field_trips().values():
-		if path.has(cell):return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
+		if not path.has(cell):continue
+		if path.front()==s.get("fair",{}).get("site"):return "Wait for the guests to go home"
+		return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
 	return ""
 
 # These conditions last until a board change, unlike a trip in progress.
