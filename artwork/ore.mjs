@@ -15,18 +15,18 @@ export function creel(s,[x,y]){
   }))
 }
 
-// Dark angular ore with a cool split face and thin seams of oxide.
+// Rusty iron ore from the ledger icon, with one cool exposed face.
 export function ore(s,[x,y],size=1){
   const a=round(2*x),b=round(2*y)
   s.fine(()=>{
     const r=round(7*size)
     const p=(u,v)=>[a+round(u*r),b+round(v*r)]
-    s.poly([p(-1,0),p(-.9,-1),p(0,-1.7),p(.8,-1.1),p(1,0),p(0,.3)],iron,ink)
-    s.poly([p(-.88,-1),p(-.1,-1.46),p(.7,-1),p(0,-.55)],steel)
-    s.line(...p(-.68,-1),...p(0,-1.38),0xbadfd5)
-    s.line(...p(0,-.46),...p(.7,-.85),0x6f94a4)
-    s.line(...p(-.66,-.55),...p(-.3,-.24),0xc7653b)
-    s.dot(...p(-.3,-.5),0xffb451)
+    s.poly([p(-1,0),p(-.9,-1),p(0,-1.7),p(.8,-1.1),p(1,0),p(0,.3)],0x974335,ink)
+    s.poly([p(-.88,-1),p(-.1,-1.46),p(.7,-1),p(0,-.55)],0xd67a40)
+    s.line(...p(-.68,-1),...p(0,-1.38),0xffce81)
+    s.line(...p(0,-.46),...p(.7,-.85),0xb16a47)
+    s.line(...p(-.66,-.55),...p(-.3,-.24),steel)
+    s.dot(...p(-.3,-.5),0xe0d4ae)
   })
 }
 
