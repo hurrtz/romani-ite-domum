@@ -407,7 +407,7 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 1 if traffic or not tool.is_empty() else 0
+	plans.z_index = 1 if traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.subject = resident if not hidden_ui or follow else -1
 	if shipment.key>=0:
 		world.life.subject = shipment.runner
@@ -516,12 +516,17 @@ func visit() -> void:
 		center = own_center
 		magnification = own_zoom
 
+func flag_at(pos: Vector2) -> int:
+	var cell:=G.pick(pos+Vector2(8,21))
+	if shown().sections.flags.has(cell) and Rect2(G.pos(cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
+		return cell
+	return -1
+
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
+	var flag:=flag_at(pos)
+	if flag>=0 and tool in ["","remove","road","marker"]: return flag
 	if tool == "" or tool == "remove":
-		var flag := G.pick(pos+Vector2(8,21))
-		if shown().sections.flags.has(flag) and Rect2(G.pos(flag)-Vector2(17,35),Vector2(22,31)).has_point(pos):
-			return flag
 		var best := -1
 		var depth := -INF
 		if tool == "" and not watching:
@@ -547,7 +552,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["choose","plant","palette","road","extend","pave","flag","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -663,12 +668,31 @@ func act(command: String) -> void:
 			var camp := sim.of_kind("barracks")
 			act("inspect/%d"%camp if camp >= 0 else "choose/barracks")
 		"flag":
-			var result := sim.toggle_flag(selected)
-			if result.is_empty():
+			var result := sim.add_flag(selected)
+			if not result:
 				sound.cue("place")
-				tell("Relay flag added" if sim.s.markers.has(selected) else "Relay flag removed")
+				tell("Flag planted")
 			else:
 				tell(result)
+		"quota":
+			var result:=sim.Posts.quota(sim,selected,int(arg))
+			if result:
+				tell(result)
+			else:
+				sound.cue("place")
+		"cut":
+			if sim.s.roads.has(selected):
+				modal="cut"
+		"cutnow":
+			if modal=="cut":
+				modal=""
+				var why:=sim.remove_road(selected)
+				if why:
+					tell(why)
+				else:
+					reset_tools()
+					if sim.closing:
+						tell("Road closing after the last delivery")
 		"pave":
 			var reason := sim.upgrade_road(selected)
 			if reason == "":
@@ -678,7 +702,7 @@ func act(command: String) -> void:
 				tell(reason)
 		"traffic": traffic = not traffic
 		"fold": fold_goal = not fold_goal
-		"road","remove":
+		"road","marker","remove":
 			var requested := "" if tool == command else command
 			reset_tools()
 			tool = requested
@@ -864,6 +888,13 @@ func world_click(cell: int, repeat: bool) -> void:
 				suggested = -1
 				if not repeat:
 					reset_tools()
+		"marker":
+			reason=sim.add_flag(cell)
+			if not reason:
+				sound.cue("place")
+				if not repeat:
+					reset_tools()
+					selected=cell
 		"road":
 			if not sim.road_point(cell):
 				reason = "Choose a clear plot in your territory"
@@ -885,7 +916,11 @@ func world_click(cell: int, repeat: bool) -> void:
 					selected = cell
 					modal = "confirm"
 			else:
-				reason = sim.remove_road(cell)
+				if sim.s.roads.has(cell):
+					selected=cell
+					modal="cut"
+				else:
+					reason="Choose a road, flag or building"
 		_:
 			reset_tools()
 			if sim.s.sites.has(cell) or sim.s.roads.has(cell):
@@ -979,7 +1014,10 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				act(current)
 			elif pressed and modal == "":
 				var person := world.life.find_person(world.to_local(down_at))
-				if tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
+				var pole:=flag_at(world.to_local(down_at))
+				if tool.is_empty() and pole>=0:
+					world_click(pole,false)
+				elif tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
 					act("person/"+str(person))
 				elif not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
 					world_click(pick(event.position), event.shift_pressed)
@@ -1001,6 +1039,7 @@ func key(event: InputEventKey) -> void:
 		KEY_3,KEY_4: set_speed(4)
 		KEY_B: act("palette")
 		KEY_R: act("road")
+		KEY_F: act("marker")
 		KEY_X: act("remove")
 		KEY_T: act("traffic")
 		KEY_C: act("charter")

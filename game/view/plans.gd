@@ -106,7 +106,7 @@ func _draw() -> void:
 	if game.tool=="plant":
 		nursery(sim,game.nursery,cell)
 		return
-	if game.tool in ["build","road"]:
+	if game.tool in ["build","road","marker"]:
 		var candidates := plots(sim,game.kind,game.auto_road) if game.tool == "build" else {}
 		for n in sim.territory:
 			var origin := G.pos(n)
@@ -116,7 +116,7 @@ func _draw() -> void:
 					draw_line(origin + CORNERS[i], origin + CORNERS[(i+1)%4], Color("ffe6a4b9"), 2, true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
-			if game.tool == "road" or candidates.has(n):
+			if game.tool in ["road","marker"] or candidates.has(n):
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.shipment.key>=0:
@@ -145,6 +145,10 @@ func _draw() -> void:
 		diamond(game.selected, Color("fff4a8"), 2.4)
 	if game.road_start >= 0:
 		diamond(game.road_start, Color("ffd361"), 2.4, true)
+	if sim.closing:
+		clearance(sim,sim.closing,Color("ffb448"))
+	if game.modal=="cut":
+		clearance(sim,sim.Roadworks.plan(sim,{game.selected:true}),Color("ff634e"))
 	if cell < 0 or game.modal != "":
 		return
 	if game.tool == "build":
@@ -160,7 +164,9 @@ func _draw() -> void:
 					draw_circle(p,6.0,Color("325140c4"))
 					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))
 		if ok and game.auto_road:
-			trace(sim.spur(cell))
+			var link: Array=sim.spur(cell)
+			trace(link)
+			preview(sim,link,cell)
 		diamond(cell, color, 2.2, true)
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
@@ -178,11 +184,48 @@ func _draw() -> void:
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
-			trace(sim.plan_road(game.road_start, cell))
+			var link: Array=sim.plan_road(game.road_start,cell)
+			trace(link)
+			preview(sim,link)
+		elif sim.road_point(cell):
+			preview(sim,[cell])
+	elif game.tool=="marker":
+		var valid: bool=(sim.open_land.has(cell) or sim.s.roads.has(cell)) and not sim.sections.flags.has(cell)
+		diamond(cell,Color("fff1a6") if valid else Color("ff7352"),2.1,true)
+		if valid: preview(sim,[cell])
 	elif game.tool == "remove":
 		diamond(cell, Color("ff7256"), 2.1, true)
 	elif sim.s.sites.has(cell):
 		diamond(cell, Color("ffeda2b8"), 1.6)
+
+func preview(sim, path: Array, plot := -1) -> void:
+	var road:=path.filter(func(r): return r!=plot and not sim.s.sites.has(r))
+	if road.is_empty(): return
+	for cell in [road.front(),road.back()] if road.size()>1 else [road.front()]:
+		draw_circle(G.pos(cell),8,Color("4b2a25"))
+		draw_circle(G.pos(cell),6,Color("ffe574"))
+		if not sim.s.markers.has(cell):
+			Pen.mover(self,Pen.FLAGS,sim.s.culture,2,G.pos(cell),.84)
+
+func clearance(sim, plan: Dictionary, color: Color) -> void:
+	for index in plan.lines:
+		var line: Array=sim.sections.lines[index]
+		for i in range(1,line.size()):
+			var a:=G.pos(line[i-1])
+			var b:=G.pos(line[i])
+			draw_line(a,b,Color("511f25aa"),13)
+			draw_dashed_line(a,b,color,6,9)
+		for stop in [line.front(),line.back()]:
+			if sim.s.markers.has(stop) and not plan.cells.has(stop):
+				draw_arc(G.pos(stop),12,0,TAU,20,Color("8effca"),3,true)
+	for r in plan.cells:
+		if sim.s.markers.has(r):
+			diamond(r,color,3,true)
+			for d in [-1,1]:
+				var v:=Vector2(12,12*d)
+				draw_line(G.pos(r)-v,G.pos(r)+v,color,5,true)
+	for r in plan.disconnected:
+		diamond(r,Color("ffc35e"),2.5)
 
 func trace(path: Array) -> void:
 	for i in range(1, path.size()):

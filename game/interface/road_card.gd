@@ -1,0 +1,140 @@
+extends RefCounted
+
+const G=preload("../core/grid.gd")
+const Pen=preload("../view/brush.gd")
+const Posts=preload("../core/posts.gd")
+const Works=preload("../core/roadworks.gd")
+
+static func draw(on, cell: int) -> void:
+	var sim=on.sim
+	var s: Dictionary=sim.s
+	var x: float=on.size.x-376
+	var y:=215.0 if on.game.sim.rival else 102.0
+	var stone: bool=s.paving.has(cell)
+	var flagged: bool=s.posts.has(cell)
+	var busy: bool=not sim.closing.is_empty() and sim.closing.cells.has(cell)
+	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else "Dirt road")
+	var box:=Rect2(x,y,358,506 if flagged else 343)
+	on.window(box,title)
+	var passing:=0
+	var held:=0
+	var animals:=0
+	for q in s.freight.values():
+		if q.path.find(cell,q.cursor)>=0:
+			passing+=1
+		if q.aboard and q.path[q.cursor]==cell and (q.runner<0 or not s.carriers[q.runner].loaded):
+			held+=1
+	for p in s.carriers:
+		if p.has("pack") and cell in p.line: animals+=1
+	x+=22
+	on.write(on.road_use(cell)+" traffic",x,y+90,16,on.IVORY,on.heavy)
+	on.write("%d loads  ·  %d waiting"%[passing,held],x+138,y+90,15,on.FAINT,on.normal,on.R,174)
+	var pressure:=clampf(s.traffic.get(cell,0.0)/8.0,0.0,1.0)
+	on.progress_bar(Rect2(x,y+103,314,6),pressure,on.MINT.lerp(on.ORANGE,pressure))
+	if flagged:
+		roster(on,cell,x,y)
+	else:
+		var next: int=sim.Streets.neighbours(s,cell).front()
+		var index: int=sim.sections.owner[G.edge(cell,next)]
+		var lane: Dictionary=s.carriers[index]
+		on.write("%d links  ·  %d trips  ·  %d mules"%[lane.line.size()-1,lane.runs,animals],x,y+139,16,on.GOLD,on.heavy)
+		on.lines("A flag here splits the road in two. Each load will change hands at this stop.",x,y+167,304,15,on.FAINT,19)
+		if lane.has("staff"):
+			on.button(Rect2(x,y+213,314,35),"Follow this delivery","person/"+str(index),false,on.journey(lane),"person")
+	var base: float=box.end.y-111
+	if on.game.watching:
+		on.button(Rect2(x,base+43,314,45),"Return to my island","visit",true)
+		return
+	if busy:
+		on.lines("Closing after the last load. Released crews will walk home.",x,base+29,312,17,on.GOLD,22)
+		return
+	if not flagged:
+		on.button(Rect2(x,base+4,153,39),"Add flag","flag",true,"Add a handoff without removing road")
+	elif stone:
+		on.button(Rect2(x,base+4,153,39),"Traffic","traffic",on.game.traffic,"Show traffic across town","chart")
+	else:
+		on.button(Rect2(x,base+4,153,39),"Pave  ·  %d shells"%sim.PAVING_COST,"pave",false,"Pave this plot","stone",15)
+	on.button(Rect2(x+161,base+4,153,39),"Extend road","extend",false,"Start a path here","road",15)
+	if flagged:
+		on.button(Rect2(x,base+50,314,39),"Destroy flag…","cut",false,"Preview the affected roads","remove")
+	else:
+		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d shells"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
+		on.button(Rect2(x+161,base+50,153,39),"Clear road…","cut",false,"Preview this stretch","remove",15)
+
+static func roster(on, cell: int, x: float, y: float) -> void:
+	var sim=on.sim
+	var s: Dictionary=sim.s
+	var post: Dictionary=s.posts[cell]
+	var here: int=Posts.waiting(s,post).size()
+	var animals:=0
+	for p in s.mules:
+		if p.site==cell and p.phase!="back": animals+=1
+	on.write("Flag crew",x,y+139,18,on.GOLD,on.heavy)
+	on.write("%d here  ·  %d posted  ·  %d mules"%[here,post.crew.size(),animals],x+93,y+139,14,on.FAINT,on.normal,on.R,220)
+	for n in range(-1,4):
+		var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+151,78 if n<0 else 55,35)
+		var label: String="Auto" if n<0 else str(n)
+		var hint: String="Call up to three residents for waiting loads" if n<0 else ("Leave this post empty" if not n else "Keep %d on duty at this flag"%n)
+		if on.game.watching:
+			on.centered(label,rect,16,on.GOLD if post.quota==n else on.FAINT)
+		else:
+			on.button(rect,label,"quota/"+str(n),post.quota==n,hint)
+	for i in 3:
+		var row:=Rect2(x,y+195+38*i,314,35)
+		on.plate(row,on.INK)
+		if i>=post.crew.size():
+			var needed: int=post.need if post.quota<0 else post.quota
+			on.write("Waiting for a resident" if i<needed else "Open place",x+44,row.position.y+23,15,on.FAINT)
+			continue
+		var id: int=post.crew[i]
+		var member: Dictionary=s.people[id]
+		var state: String={"out":"Walking here","post":"Returning","ready":"At the flag","carry":"On the road"}.get(member.phase,"")
+		var action:="inspect/"+str(member.home)
+		var hint:="Visit home"
+		if member.phase=="carry":
+			for lane in s.carriers:
+				if id in lane.get("staff",[]):
+					action="person/"+str(lane.id)
+					state="With mule" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
+					hint="Follow the crew"
+					break
+		if on.register(row,action,hint):
+			on.plate(row,on.JADE)
+		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
+		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+23,15,on.IVORY,on.heavy,on.L,155)
+		on.write(state,x+201,row.position.y+23,14,on.MINT,on.normal,on.R,103)
+	var tip:="A log takes three people, heavy goods two and light goods one. A mule needs one handler."
+	var blocked: bool=post.quota>=0 and post.need>post.quota
+	if not sim.linked.has(cell):
+		tip="No connection to the Hall. Extend this road to a connected flag."
+	elif blocked:
+		tip="A load needs %d. Raise staffing or choose Auto to call enough carriers from home."%post.need
+	elif post.quota==0:
+		tip="This flag is closed to new pickups. Carriers finish their current trip before going home."
+	elif post.quota==Posts.AUTO and not post.need:
+		tip="Auto calls up to three residents as needed. Quiet flags release people to other work."
+	on.lines(tip,x,y+330,311,15,on.GOLD if blocked else on.FAINT,19)
+
+static func confirm(on) -> void:
+	var cell: int=on.game.selected
+	var sim=on.sim
+	var preview:=Works.plan(sim,{cell:true})
+	var raised: bool=sim.s.posts.has(cell)
+	var rect:=Rect2(on.size.x-400,148,382,378)
+	var x: float=rect.position.x+22
+	var y: float=rect.position.y
+	on.window(rect,"Destroy flag?" if raised else "Clear this road?")
+	on.write("Shown in red",x,y+92,17,on.ORANGE,on.heavy)
+	on.lines("Clear the attached roads as far as the next flags. Keep the other flags and all buildings." if raised else "Remove this stretch between the two flags. Both flags stay in place.",x,y+121,330,16,on.IVORY,21)
+	var paused: int=preview.disconnected.size()
+	var count: int=Works.pending(sim,preview)
+	var n: int=preview.lines.size()
+	var roads: String="1 stretch" if n==1 else "%d stretches"%n
+	var trips: String="1 trip affected" if count==1 else "%d trips affected"%count
+	on.write(roads+"  ·  "+trips,x,y+193,16,on.GOLD,on.heavy)
+	var effect: String="All connected buildings keep access"
+	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
+	on.write(effect,x,y+220,16,on.ORANGE if paused else on.MINT,on.heavy)
+	on.lines("Loaded goods finish their trips first. Released carriers walk home and mules return to the Hall.",x,y+252,329,15,on.FAINT,20)
+	on.button(Rect2(x,y+312,122,42),"Cancel","dismiss")
+	on.button(Rect2(x+132,y+312,204,42),"Destroy flag" if raised else "Clear this road","cutnow",true,"Remove the marked roads","remove")

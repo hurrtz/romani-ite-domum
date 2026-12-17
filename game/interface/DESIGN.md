@@ -31,6 +31,8 @@ flowchart LR
 
 ## Road and site selection
 
+**Decision · 2026-12-17.** Give the flag cloth precedence over nearby people on click. The [road inspector](road_card.gd) reads the actual people assigned at that pole, including anyone still coming up the road. Use the same temporary clearance plan for the world highlights, warning count and destructive action. [Walk through](road_card_test.gd) planting, adjusting the crew, adding a branch, cancelling and confirming with pointer events.
+
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining consignment path. The current tool can select sites, roads or carriers. Only the matching inspector is active.
 
 **Decision · 2026-12-17.** Assemble the [carrier panel](carrier.gd) from the section's current reservations. While idle, use its last dated receipt. Keep the follow button in a constant position as cargo changes. Use the same appearance and number of crew members as on the road. The [carrier walkthrough](carrier_test.gd) checks the first order, two load entries, elapsed time, every pair of workplace labels and both follow states.
