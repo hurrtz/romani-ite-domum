@@ -38,6 +38,7 @@ func visit(culture: int) -> void:
 	var distance: int=Fair.duration(f)
 	var old:=[Vector2.INF,Vector2.INF]
 	var passed:=[false,false]
+	var indoors:=[0,0]
 	var before: Vector2=game.center
 	for j in distance*2+Fair.SECONDS*sim.HZ-1:
 		assert(s.fair==f and Guests.away(s,pair.cell))
@@ -51,6 +52,7 @@ func visit(culture: int) -> void:
 					peak=maxf(peak,d)
 				old[i]=p
 				if p.distance_to(G.pos(site)+Way.Doors.entry(s,site))<2:passed[i]=true
+				if p.is_equal_approx(G.pos(site)+Way.Doors.entry(s,site)):indoors[i]+=1
 				samples+=1
 		if j in [4,floori(distance/3.),distance-18,distance+95,distance+Fair.SECONDS*sim.HZ+22,distance*2+Fair.SECONDS*sim.HZ-15]:
 			var label:=n+"-"+str(j)
@@ -80,6 +82,7 @@ func visit(culture: int) -> void:
 			assert(f.stage=="open" and s.sites[site].progress>15.)
 			await frame(n+"-toast")
 		sim.advance()
+	assert(indoors.min()>=12)
 	assert(passed==[true,true] and not s.has("fair") and not Guests.away(s,pair.cell))
 	assert(old[0].distance_to(G.pos(pair.cell)+Guests.host(s.tick*sim.STEP))<3.8)
 	await frame(n+"-home")

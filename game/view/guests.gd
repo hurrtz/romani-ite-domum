@@ -9,6 +9,7 @@ const APRON:=[Vector2(-37,24),Vector2(36,24)]
 const ROLES:=[1,4]
 const YARD:=1.6
 const GAP:=.42
+const INSIDE:=.17
 
 # One of the visitors is the merchant usually walking by the outpost.
 # Join that walk at the exact step where the invitation reaches them.
@@ -41,7 +42,7 @@ static func position(s: Dictionary, i: int, tick: float) -> Vector2:
 	var travel: float=t*(length+YARD+GAP)-GAP*i
 	var u:=travel-YARD if leaving else length-travel
 	if u<=0:
-		return Way.along(Way.yard(s,f.site,APRON[i]),-u/YARD)
+		return Way.along(Way.yard(s,f.site,APRON[i]),(-u-INSIDE)/(YARD-INSIDE))
 	var moment: float=f.since+(duration if leaving else 0)
 	var end:=host(moment/Fair.HZ) if i==0 else Vector2(9,12)
 	return Way.street(f.path,u,Way.Doors.entry(s,f.site),end,side*3.)
@@ -54,9 +55,14 @@ static func collect(on, objects: Array) -> void:
 	var s: Dictionary=on.model.s
 	if not s.get("fair",{}).get("path"):return
 	var tick: float=s.tick+on.fraction
+	var site:int=s.fair.site
+	var gate:=G.pos(site)+Way.Doors.entry(s,site)
 	for i in 2:
 		var p:=position(s,i,tick)
 		if not on.visible_area.has_point(p):continue
+		if travelling(s):
+			Way.Doors.open_gate(on,site,1.-smoothstep(4.,26.,gate.distance_to(p)))
+			if p.is_equal_approx(gate):continue
 		var v:=position(s,i,tick+.22)-position(s,i,tick-.22)
 		var depth:=p.y+2
 		if s.fair.stage=="open" and s.fair.site==on.focus:

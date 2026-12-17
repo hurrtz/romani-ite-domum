@@ -31,6 +31,14 @@ static func entry(s: Dictionary, cell: int) -> Vector2:
 static func landing(s: Dictionary, cell: int) -> Vector2:
 	return G.pos(G.HOME+s.sites[cell].facing)*.64
 
+static func open_gate(on, cell: int, level: float) -> void:
+	if level<=0.:return
+	var s: Dictionary=on.model.s
+	var b: Dictionary=s.sites.get(cell,{})
+	if b.is_empty() or not b.ready or not list(s.culture,b.kind): return
+	var key:=Vector2i(cell,place(s.culture,b.kind).z)
+	on.arrivals[key]=maxf(level,on.arrivals.get(key,0.0))
+
 static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector2, alpha: float) -> void:
 	var path:=Haul.track(person)
 	var u:=Haul.along(person,alpha)*(path.size()-1)

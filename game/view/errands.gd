@@ -122,14 +122,6 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	var u:=Residents.distance(s,p,alpha,1.7 if p.home==G.HOME else Residents.PACE)
 	return point(s,p,u)
 
-static func open_gate(on, cell: int, level: float) -> void:
-	if level<=0.:return
-	var s: Dictionary=on.model.s
-	var b: Dictionary=s.sites.get(cell,{})
-	if b.is_empty() or not b.ready or not Doors.list(s.culture,b.kind): return
-	var key:=Vector2i(cell,Doors.place(s.culture,b.kind).z)
-	on.arrivals[key]=maxf(level,on.arrivals.get(key,0.0))
-
 static func collect(on, items: Array) -> void:
 	var s: Dictionary=on.model.s
 	var alpha: float=on.fraction
@@ -158,12 +150,12 @@ static func collect(on, items: Array) -> void:
 				var d:=u if i==0 else remaining
 				if d>=1.05: continue
 				if s.sites.has(end):
-					open_gate(on,end,1.0-smoothstep(.18,.8,d))
+					Doors.open_gate(on,end,1.0-smoothstep(.18,.8,d))
 			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==G.pos(p.site)+Doors.entry(s,p.site):
-				open_gate(on,p.site,1.)
+				Doors.open_gate(on,p.site,1.)
 				continue
 		elif p.phase=="collect":
-			open_gate(on,G.HOME,1.0)
+			Doors.open_gate(on,G.HOME,1.0)
 			continue
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat])
