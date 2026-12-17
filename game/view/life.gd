@@ -8,6 +8,7 @@ const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
 const Breaks = preload("breaks.gd")
+const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
 const Colleagues = preload("colleagues.gd")
@@ -40,6 +41,7 @@ var frost := 0.0
 var carriers := {}
 var lifters := {}
 var mules := {}
+var rigs := {}
 var focus := -1
 var subject := -1
 var show_marker := false
@@ -235,6 +237,7 @@ func _draw() -> void:
 	carriers.clear()
 	lifters.clear()
 	mules.clear()
+	rigs.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
 		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
@@ -247,15 +250,15 @@ func _draw() -> void:
 		var hands := Haul.hands(model.s,person)
 		if hands>1:
 			lifters[person.id] = Freight.formation(p,v,hands,Haul.gather(model.s,person,fraction))
+		var layer: float = 10000 if person.id==subject else p.y+2.0
 		if has_animal(person,model):
-			var mule := p - team_offset(person,model)
+			var offset := team_offset(person,model)
+			var mule := p-offset
+			var pose := Pack.pose(model,person,v,offset,fraction)
 			mules[person.id] = mule
-			var saddle := mule + Vector2(signf(p.x-mule.x)*10,-14)
-			var hand := p + Vector2(-5*signf(p.x-mule.x),-12)
-			var middle := hand.lerp(saddle,.5)+Vector2(0,3)
-			draw_polyline(PackedVector2Array([saddle,middle,hand]),Color("522f2a"),1.4)
-			objects.append([mule.y,"mule",mule,person,v])
-		var layer := INF if person.id == subject else p.y+2.0
+			rigs[person.id] = pose
+			objects.append([mule.y,"mule",mule,person,v,pose])
+			objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
 		objects.append([layer,"person",p,person,v])
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
@@ -331,7 +334,8 @@ func _draw() -> void:
 			"meeting": Visits.meeting(self,obj[2],obj[3])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4])
-			"mule": draw_mule(obj[2],obj[3],obj[4])
+			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])
+			"rope": Pack.tether(self,obj[2],obj[3],obj[4])
 			"flag":
 				var f := int(elapsed*7+obj[3]) % 8
 				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
@@ -355,8 +359,8 @@ static func has_animal(p: Dictionary,town) -> bool:
 static func team_offset(person: Dictionary,town) -> Vector2:
 	var v := G.pos(person.line.back()) - G.pos(person.line.front())
 	if town.s.sites.has(person.line.back()):
-		return Vector2(26.0*signf(v.x),signf(v.y)*6)
-	return Vector2(24.0*signf(v.x*v.y),8)
+		return Vector2(28.0*signf(v.x),signf(v.y)*6)
+	return Vector2(28.0*signf(v.x*v.y),8)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
@@ -428,19 +432,6 @@ func find_person(at: Vector2) -> int:
 				closest = delta.length_squared()
 	return nearest
 
-func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
-	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
-	var frame := Haul.stride(model,person,fraction,true)
-	if not person.velocity and person.job<0 and not person.wait:
-		frame = 8+int(elapsed*3.2+person.badge)%8
-	var load := Haul.goods(model.s,person)
-	var leading := load=="mule"
-	if person.get("harness",false) and not leading:
-		angle += 4
-	Pen.mover(self,Pen.MULES,angle,frame,point,0.68 if leading else 0.84)
-	if load and not leading:
-		Freight.panniers(self,point,person,direction,frame)
-
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
 	var walking: bool = person.velocity != 0
@@ -455,6 +446,9 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 			var w: int = pair[0]
 			for i in w:
 				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
+	if rigs.has(person.id):
+		Pack.draw_driver(self,p,rigs[person.id])
+		return
 	if group:
 		Freight.team(self,person,p,direction,angle,frame,lifters[person.id])
 		return

@@ -28,7 +28,7 @@ The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, 
 
 At the shipyard, show an open hull, fitted rig and unfurled sails as each stage completes. The Skylark moves out to sea after taking on provisions.
 
-Place a fluttering standard at each flag. Stack up to six waiting goods at the foot of the pole and show a driver alongside each assigned mule. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.
+Place a fluttering standard at each flag. Stack up to six waiting goods at the foot of the pole. Each driver holds the rein on the animal's side. Resting mules can turn to their keeper and lower their head. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.
 
 ## Frontier
 

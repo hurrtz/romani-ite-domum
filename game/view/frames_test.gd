@@ -57,6 +57,7 @@ func _init() -> void:
 			var left: bool = floori(index/24.0)%2==1
 			assert((points[index].x<0)==left)
 			assert(points[index].y<0 and Rect2(-31,-44,62,54).has_point(points[index]))
+	check_sheet(preload("pack.gd").DRIVERS,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("breaks.gd").PEOPLE,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
 	for sheet in Fleet.FLEETS:

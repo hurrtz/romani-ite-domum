@@ -1,0 +1,94 @@
+extends RefCounted
+
+const Haul = preload("hauling.gd")
+const Pen = preload("brush.gd")
+const KNOT = preload("../art/tether.gd")
+const DRIVERS = preload("../art/drivers_atlas.gd")
+const Freight = preload("freight.gd")
+
+static func turn(v: Vector2) -> int:
+	return int(v.x<0)+2*int(v.y<0)
+
+static func resting(p: Dictionary) -> bool:
+	return p.mule and p.job<0 and not p.velocity and not p.wait
+
+static func stroke(s: Dictionary,p: Dictionary,alpha: float) -> int:
+	if not resting(p):
+		return -1
+	var age: float = s.tick+alpha-p.receipt.tick if p.has("receipt") else s.tick+alpha
+	var start: float = 11+(p.badge*13)%37
+	if age<start:
+		return -1
+	var in_turn := fmod(age-start,89.0)
+	return floori(in_turn*.4) if in_turn<20 else -1
+
+static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> Dictionary:
+	var s: Dictionary = town.s
+	var act := stroke(s,p,alpha)
+	var angle := turn(offset if resting(p) else v)
+	var dir := turn(Vector2(-offset.x,1) if resting(p) else v)
+	var span := 24*angle
+	var gait := Haul.stride(town,p,alpha,true)
+	var before := signf(offset.x)!=signf(v.x)
+	var driver := 64+dir+(0 if before else 4)
+	var flip := 1
+	if act>=0:
+		gait = 16+act
+		var height := 0 if offset.y>7 else (1 if offset.y>0 else 2)
+		driver = 72+height*8+act
+		flip = -1 if offset.x>0 else 1
+	elif resting(p):
+		gait = 8+int((s.tick+alpha)*.32+p.badge)%8
+		driver = 64+dir
+	elif p.velocity:
+		driver = dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
+	var leading := Haul.goods(s,p)=="mule"
+	if p.get("harness",false) and not leading:
+		angle += 4
+	var index: int = (s.culture*12+p.badge%12)*96+driver
+	var scale := .68 if leading else .84
+	return {"row":angle,"frame":gait,"scale":scale,"leading":leading,"flip":flip,
+		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[span+gait],"nose":KNOT.MUZZLE[span+gait]}
+
+static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
+	# Round only the same top left corner as the actual sprite.
+	var base := Vector2(32,45)
+	return (mule-base*rig.scale).round()+(base+point)*rig.scale
+
+static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
+	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
+	if Haul.goods(on.model.s,p) and not rig.leading:
+		Freight.panniers(on,foot,p,v,rig.frame)
+
+static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
+	on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269"),4)
+	on.draw_set_transform(foot.round(),0.,Vector2(rig.flip,1))
+	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
+	on.draw_set_transform(Vector2.ZERO)
+
+static func cord(on,hand: Vector2,ring: Vector2) -> void:
+	var drop := clampf(ring.distance_to(hand)*.24,2.4,6.0)
+	var points := PackedVector2Array()
+	for i in 7:
+		var t := i/6.0
+		points.append(ring.lerp(hand,t)+Vector2(0,drop*4*t*(1-t)))
+	on.draw_polyline(points,Color("422233"),1.8)
+	for i in 6:
+		on.draw_line(points[i],points[i+1],Color("edb260") if i%2 else Color("c07b47"),.7)
+
+static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
+	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)
+	cord(on,hand,anchor(mule,rig,rig.ring))
+	on.draw_set_transform(foot.round(),0.,Vector2(rig.flip,1))
+	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
+	on.draw_set_transform(Vector2.ZERO)
+
+static func portrait(on,pos: Vector2,p: Dictionary) -> void:
+	var offset := Vector2(-28,8)
+	var rig := pose(on.sim,p,Vector2(-1,.5),offset,on.game.accumulator/on.sim.STEP)
+	on.draw_set_transform(pos+Vector2(-26,0),0.,Vector2(1.38,1.38))
+	Pen.mover(on,Pen.MULES,rig.row,rig.frame,-offset,rig.scale)
+	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
+	cord(on,rig.hand,anchor(-offset,rig,rig.ring))
+	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
+	on.draw_set_transform(Vector2.ZERO)

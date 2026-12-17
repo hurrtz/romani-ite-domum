@@ -2,6 +2,7 @@ extends RefCounted
 
 const Pen = preload("../view/brush.gd")
 const Book = preload("../core/catalog.gd")
+const Pack = preload("../view/pack.gd")
 const Breaks = preload("../view/breaks.gd")
 const Relay = preload("../core/relay.gd")
 
@@ -9,6 +10,8 @@ static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.job<0:
 		if p.wait>0:
 			return "Setting down"
+		if Pack.stroke(s,p,alpha)>=0:
+			return "Tending the mule"
 		var stage := Breaks.action(s,p,alpha)
 		if stage>=0:
 			return Breaks.description(stage)
@@ -36,14 +39,13 @@ static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 	if stage>=0:
 		Breaks.draw(on,culture,p.badge,pos,false,stage,2.0)
 		return
-	var scale := 1.65 if hands>1 or p.mule else 2.0
 	if p.mule:
-		Pen.mover(on,Pen.MULES,1,0,pos+Vector2(12,-5),1.22)
+		Pack.portrait(on,pos,p)
+		return
+	var scale := 1.65 if hands>1 else 2.0
 	for i in range(hands-1,-1,-1):
 		var place: Vector2 = pos+Vector2(0 if hands==1 else (-24 if i==1 else (23 if i==2 else 0)),-8 if i>0 else 0)
-		if p.mule:
-			place.x -= 19
-		elif hands==2:
+		if hands==2:
 			place.x += 12
 		var role: int = Pen.PORTERS[Relay.helper(p.badge,i)%Pen.PORTERS.size()]
 		Pen.person(on,culture,role,1 if i==2 else 0,Pen.Pose.IDLE,(t+i*3)%8,place,scale)

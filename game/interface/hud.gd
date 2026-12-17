@@ -433,7 +433,7 @@ func person_name(id: int) -> String:
 
 func journey(p: Dictionary) -> String:
 	if p.job < 0:
-		return "On duty between stops"
+		return Carrier.status(sim.s,p,game.accumulator/sim.STEP)
 	var goods: String = Book.GOODS[sim.s.freight[p.job].good].to_lower()
 	var role := "Carrying" if p.loaded else "Collecting"
 	if p.extra >= 0:
