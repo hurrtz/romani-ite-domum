@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Guests = preload("guests.gd")
 const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
@@ -36,6 +37,9 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 # Include heads, panniers and the centre of the group on very tight bends.
 static func sight(on) -> Rect2:
 	var s: Dictionary = on.model.s
+	if Guests.travelling(s) and on.focus==s.fair.site:
+		var group:=Rect2(Guests.position(s,0,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44))
+		return group.merge(Rect2(Guests.position(s,1,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44)))
 	var m: Dictionary = s.mission
 	if m.get("stage") not in ["out","back"]:
 		return Rect2()
@@ -107,8 +111,8 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+HOST_MAST,1.2)
 	if e.resolved >= 0:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)
-	if not present:
-		var pos := p+Vector2(-13+sin(t*0.83)*17,18+cos(t*0.83)*3)
+	if not present and not Guests.away(s,cell):
+		var pos := p+Guests.host(t)
 		Pen.person(on,other,1,1 if cos(t*0.83)<0 else 0,Pen.Pose.WALK,int(t*8)%8,pos)
 
 static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:

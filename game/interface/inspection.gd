@@ -361,4 +361,5 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			on.button(Rect2(p+Vector2(167,0),Vector2(159,36)),"Resume" if b.paused else "Pause work","hold",b.paused)
 		row.position.y += 43
 		on.button(row,"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
-	on.button(Rect2(p+Vector2(0,86),Vector2(326,38)),"Return to previous view" if game.close_up else "Watch up close","watch",game.close_up,"Focus on this workplace and see through obstructions")
+	var view: String="Follow guests" if sim.Fair.active(sim.s,cell).get("stage") in ["arriving","leaving"] else "Watch up close"
+	on.button(Rect2(p+Vector2(0,86),Vector2(326,38)),"Return to previous view" if game.close_up else view,"watch",game.close_up,"Focus on this workplace and see through obstructions")

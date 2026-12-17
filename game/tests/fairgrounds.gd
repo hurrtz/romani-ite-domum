@@ -7,17 +7,17 @@ const G=Partner.G
 # Choose sites on a real road network. Focus these scenarios on
 # supplying and staffing finished buildings. The long village run also
 # constructs the pavilion from a standing start.
-static func pavilion(sim) -> int:
+static func pavilion(sim, side:=0) -> int:
 	for distance in range(1,8):
 		for site in G.near(G.HOME,distance):
-			if sim.can_build(site,"pavilion")=="":
-				assert(sim.build(site,"pavilion")=="")
+			if sim.can_build(site,"pavilion",true,side)=="":
+				assert(sim.build(site,"pavilion",true,side)=="")
 				sim.s.sites[site].ready=true
 				return site
 	assert(false,"No room for the fair")
 	return -1
 
-static func neighbours(sim, culture:=0, games:=true) -> Dictionary:
+static func neighbours(sim, culture:=0, games:=true, side:=0) -> Dictionary:
 	var pair:=Partner.meet(sim,culture)
 	var guest: int=pair.place.id-Partner.Atlas.CULTURE
 	assert(sim.Fair.invitation(sim.s,guest)!="")
@@ -29,5 +29,5 @@ static func neighbours(sim, culture:=0, games:=true) -> Dictionary:
 	assert(Shift.until(sim,func():return not sim.s.mission and not sim.s.freight,4200))
 	assert(sim.Fair.invitation(sim.s,guest)=="")
 	pair.guest=guest
-	pair.site=pavilion(sim)
+	pair.site=pavilion(sim,side)
 	return pair

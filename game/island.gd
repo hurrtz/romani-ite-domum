@@ -392,6 +392,12 @@ func _process(delta: float) -> void:
 		workforce.refresh(self,delta)
 	if close_up and selected>=0 and workforce.pin<0:
 		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
+		if shown().s.sites.get(selected,{}).get("kind")=="pavilion":
+			var s: Dictionary=shown().s
+			if s.get("fair",{}).get("site")==selected and Landscape.Life.Guests.travelling(s):
+				job={"pos":Landscape.Life.Guests.centre(s,accumulator/Sim.STEP)}
+			else:
+				job={"pos":G.pos(selected)+Vector2(0,13)}
 		if not job.is_empty():
 			var aim: Vector2 = job.pos+Vector2(39,-24)
 			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
