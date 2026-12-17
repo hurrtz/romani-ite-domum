@@ -130,6 +130,7 @@ static func cargo(town) -> bool:
 			if key<0:continue
 			s.freight[key].runner=-1
 			s.freight[key].erase("lift")
+			s.freight[key].erase("berth")
 			affected[key]=true
 		release(town,p,obsolete)
 	# Count unaffected arrivals and grounded goods first. Changing routes

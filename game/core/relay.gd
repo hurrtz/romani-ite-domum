@@ -43,6 +43,9 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 		if p.extra >= 0:
 			s.freight[p.extra].runner = p.id
 	for former in old.values():
+		# An inserted flag changes the destination of this stretch.
+		for id in [former.job,former.extra]:
+			if id>=0:s.freight[id].erase("berth")
 		if former.job>=0 and not former.loaded and former.has("staff"):
 			Posts.turn_back(s,former)
 			PackTrains.hitch(s,former)
@@ -104,6 +107,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			hand.badge = s.badges
 			s.badges += 1
 	s.carriers = crew
+	if s.freight:FlagStore.new(s).reconcile(s)
 
 static func owner(q: Dictionary, graph: RefCounted) -> int:
 	return graph.owner[Sections.edge(q.path[q.cursor], q.path[q.cursor+1])]
@@ -143,7 +147,9 @@ static func assign(town) -> void:
 		else:
 			continue
 		q.runner = p.id
-		if s.markers.has(dest): stores.reserve(dest,key)
+		if s.markers.has(dest):
+			stores.reserve(dest,key)
+			stores.book(s,dest,key)
 
 static func pickup(s: Dictionary, q: Dictionary) -> void:
 	if q.has("slot"):
@@ -171,6 +177,7 @@ static func unload(s: Dictionary, key: int) -> void:
 static func pass_edge(town, q: Dictionary) -> void:
 	var s: Dictionary = town.s
 	var start: int = q.path[q.cursor]
+	q.erase("lift")
 	q.cursor += 1
 	var finish: int = q.path[q.cursor]
 	if s.roads.has(finish):
@@ -210,9 +217,6 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
 		p.wait -= 1
-		if p.wait==0 and p.loaded:
-			for id in [p.job,p.extra]:
-				if id>=0:town.s.freight[id].erase("lift")
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
 			PackTrains.hitch(town.s,p)

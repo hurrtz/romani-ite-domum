@@ -68,7 +68,7 @@ static func place(cell: int, slot: int) -> Vector2:
 static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) -> Vector3:
 	if p.loaded:
 		var q:Dictionary=s.freight[p.extra if second else p.job]
-		if not q.has("lift"):return Vector3.ZERO
+		if not p.wait or not q.has("lift"):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=Relay.hands(s,p)
 		var t:=smoothstep(0,count,count-p.wait+alpha)

@@ -33,9 +33,14 @@ func run() -> void:
 	var grips := {}
 	var stages := {}
 	var end_steps := 0
+	var booked:=-1
 	for tick in 300:
 		town.advance()
 		if p.has("staff"):
+			if p.job>=0:
+				var slot:int=town.s.freight[p.job].berth
+				if booked==-1:booked=slot
+				assert(slot==booked and slot==1)
 			assert(from_home and p.staff.size()==3)
 		elif not from_home and town.s.posts[flag].crew:
 			from_home=true
@@ -59,7 +64,7 @@ func run() -> void:
 			assert(waiting(flag)==int(age>=3))
 			if age<3:
 				var to:=Cargo.transfer(town.s,p,.95)
-				assert(Vector2(to.x,to.y)==Cargo.place(flag,0))
+				assert(Vector2(to.x,to.y)==Cargo.place(flag,booked))
 				assert(to.z==1.0 if age==2 else to.z<1.0)
 			if DisplayServer.get_name()!="headless":
 				assert(game.world.life.lifters.has(p.id)==(age<Haul.Relay.RELEASE_TICKS))
@@ -71,7 +76,7 @@ func run() -> void:
 	var crossing: Dictionary = town.s.carriers.filter(func(c):return c.line.has(flag) and c.line.size()>2).front()
 	assert(Shift.until(town,func():return crossing.loaded,180))
 	var raised:=Cargo.transfer(town.s,crossing,0.)
-	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,0) and raised.z==1.)
+	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,booked) and raised.z==1.)
 	for f in 3:
 		assert(Cargo.transfer(town.s,crossing,.9).z<raised.z)
 		raised=Cargo.transfer(town.s,crossing,.9)

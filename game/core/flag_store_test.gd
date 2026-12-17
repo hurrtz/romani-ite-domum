@@ -50,10 +50,23 @@ func exercise(with_mule: bool) -> void:
 	var store:=Store.new(s)
 	assert(store.waiting[start].size()==7 and store.arriving[start]==[key])
 	assert(s.freight[key+1].runner==-1 and s.freight[key+2].runner==-1)
+	var promised:int=s.freight[key].berth
+	var incoming:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	assert(Disk.new().valid(incoming))
+	for value in [-1,8,null,4.0,s.freight[store.waiting[start][0]].slot]:
+		var corrupt:Dictionary=incoming.duplicate(true)
+		corrupt.state.freight[key].berth=value
+		assert(not Disk.new().valid(corrupt))
+	var earlier:=s.duplicate(true)
+	earlier.freight[key].erase("berth")
+	var prior:=Sim.new()
+	prior.restore(earlier)
+	assert(prior.s.freight[key].berth==promised)
 	for i in 120:
 		sim.advance()
 		assert(Store.new(s).valid(s))
 	assert(Store.new(s).waiting[start].size()==8 and s.freight.size()==10)
+	assert(s.freight[key].slot==promised and not s.freight[key].has("berth"))
 	assert(sim.amount(a,"grain")+sim.amount(b,"grain")==2)
 	var file:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	var disk:=Disk.new()

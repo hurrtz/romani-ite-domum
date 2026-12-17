@@ -121,6 +121,7 @@ static func transport(town) -> void:
 	# Goods already on the ground have the first claim on those places.
 	for q in s.freight.values():
 		q.erase("slot")
+		q.erase("berth")
 		if Store.grounded(s,q):
 			if q.runner>=0: q.runner=-1
 			var stop: int=q.path[q.cursor]

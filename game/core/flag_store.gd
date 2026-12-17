@@ -1,5 +1,6 @@
 extends RefCounted
 
+const G=preload("grid.gd")
 const CAPACITY := 8
 
 # A place can hold one good or be promised to one incoming load.
@@ -10,11 +11,17 @@ var arriving := {}
 static func grounded(s: Dictionary, q: Dictionary) -> bool:
 	return q.aboard and (q.runner<0 or not s.carriers[q.runner].loaded)
 
-# A ground place belongs to the unit, including while its next team
-# walks up. Promises constrain the count but have no physical position.
+# The approach and the ground share one place number. A reservation
+# remains empty until the delivery. Keep occupied places on their rails
+# even when a lower one is freed or a new team is walking up.
 static func put_down(s: Dictionary, q: Dictionary) -> void:
 	var cell: int=q.path[q.cursor]
+	if q.has("berth"):
+		q.slot=q.berth
+		q.erase("berth")
+		return
 	if not s.markers.has(cell): return
+	# Older saves have a waiting parcel but no recorded slot.
 	var used:=0
 	for other in s.freight.values():
 		if other.has("slot") and other.path[other.cursor]==cell:
@@ -61,19 +68,65 @@ func reserve(cell: int, key: int) -> void:
 	if not arriving.has(cell): arriving[cell]=[]
 	arriving[cell].append(key)
 
+# Choose an actual space as soon as the job is booked. Prefer the
+# lower shelves on the approach side. Put the second pannier above
+# the first when possible so both can unload beside the same post.
+func book(s:Dictionary, cell:int, key:int) -> void:
+	var q:Dictionary=s.freight[key]
+	var p:Dictionary=s.carriers[q.runner]
+	var used:=0
+	for id in waiting.get(cell,[]):used|=1<<s.freight[id].slot
+	for id in arriving[cell]:
+		var other:Dictionary=s.freight[id]
+		if id!=key and other.has("berth"):used|=1<<other.berth
+	var track_line:=track(p)
+	var neighbour:int=track_line[-2] if p.forward else track_line[1]
+	var side:=int(G.pos(neighbour).x>G.pos(cell).x)
+	if p.extra==key and s.freight[p.job].has("berth"):
+		var first:int=s.freight[p.job].berth
+		side=first%2
+		if first+2<CAPACITY and not (used&(1<<(first+2))):
+			q.berth=first+2
+			return
+	for index in CAPACITY:
+		var place:=index^side
+		if not (used&(1<<place)):
+			q.berth=place
+			return
+	assert(false,"No space in a reserved flag")
+
+# Rebuild only missing promises after opening a previous island or
+# splitting an active section. Leave existing bookings at other flags.
+func reconcile(s:Dictionary) -> void:
+	for cell in arriving:
+		for key in arriving[cell]:
+			var q:Dictionary=s.freight[key]
+			# During conversion of a pre-household town the old crews
+			# are still anonymous and the flag has no shelves yet.
+			if not q.has("berth") and s.carriers[q.runner].has("staff"):book(s,cell,key)
+
 func count(cell: int) -> int:
 	return waiting.get(cell,[]).size()+arriving.get(cell,[]).size()
 
 func valid(s: Dictionary) -> bool:
 	var taken:={}
-	for q in s.freight.values():
+	for key in s.freight:
+		var q:Dictionary=s.freight[key]
+		if q.has("berth"):
+			if not q.berth is int or q.berth<0 or q.berth>=CAPACITY or q.runner<0:return false
+			var owner:Dictionary=s.carriers[q.runner]
+			var dest:=target(track(owner),owner.forward)
+			if key not in arriving.get(dest,[]):return false
+			var promise:int=dest*CAPACITY+q.berth
+			if taken.has(promise):return false
+			taken[promise]=true
 		var cell: int=q.path[q.cursor]
 		# During pickup the slot is already free. Keep its old number
-		# just until the crew has raised the load off the rack.
+		# until the first road edge ends so the departing steps stay aligned.
 		if q.has("lift"):
 			if not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0 or not s.markers.has(cell):return false
 			var lane:Dictionary=s.carriers[q.runner]
-			if not lane.loaded or not lane.wait:return false
+			if not lane.loaded or target(track(lane),not lane.forward)!=cell:return false
 		if not grounded(s,q) or not s.markers.has(cell):
 			if q.has("slot"): return false
 			continue
