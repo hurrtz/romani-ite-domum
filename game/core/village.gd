@@ -360,11 +360,6 @@ func add_flag(cell: int) -> String:
 	reindex()
 	return ""
 
-func toggle_flag(cell: int) -> String:
-	if not s.markers.has(cell):
-		return add_flag(cell)
-	return "Choose Destroy flag to clear its roads"
-
 func remove_road(cell: int) -> String:
 	return Roadworks.order(self,cell)
 

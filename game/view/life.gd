@@ -342,11 +342,7 @@ func _draw() -> void:
 		objects.append([layer,"person",p,person,v])
 	if staff.selected!=Workers.NONE:
 		for item in objects:
-			if item[1]=="builder" and staff.selected==Vector3i(item[4],item[5],Workers.RETURN if item[6] else Workers.BUILD):
-				item[0]=10000.0
-			elif item[1]=="hire" and staff.selected==Vector3i(item[4],item[3].role,Workers.SHOP):
-				item[0]=10000.0
-			elif item[1]=="farmer" and item[6]==staff.selected.x or item[1] in ["work","skiff"] and item[7]==staff.selected.x:
+			if item[1]=="farmer" and item[6]==staff.selected.x or item[1] in ["work","skiff"] and item[7]==staff.selected.x:
 				item[0]=10000.0
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)

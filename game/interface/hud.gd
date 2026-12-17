@@ -391,7 +391,7 @@ func build_panel() -> void:
 				description = "Complete the charter to unlock the shipyard."
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
-			if sim.Crew.JOBS.has(kind):
+			if sim.Trades.JOBS.has(kind):
 				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
 	centered(description,Rect2(x+15,y+225,span-30,28),15,FAINT,normal)

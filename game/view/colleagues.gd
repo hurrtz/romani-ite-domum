@@ -1,10 +1,6 @@
 extends "bench.gd"
 
-const Staff = preload("../core/crews.gd")
-const Brigade = preload("brigade.gd")
 const Craft = preload("craft.gd")
-const Doors = preload("doors.gd")
-const G = preload("../core/grid.gd")
 const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES := {
 	"stall":[13],"quartermaster":[14],"factor":[15],
@@ -26,39 +22,6 @@ static func waiting(kind: String, role: int, seat: int) -> Vector2:
 	if kind=="yard" and seat==2:
 		return Vector2(-16,26)
 	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
-
-static func approach(s: Dictionary, b: Dictionary, i: int, alpha: float) -> Dictionary:
-	var u := Staff.position(s,b,i,alpha)
-	var path: Array = b.hiring.route
-	var role: int = ROLES[b.kind][i]
-	var sill := Doors.threshold(s.culture,"hall")
-	var end := waiting(b.kind,role,i+1)
-	var pos := Brigade.route(path,u,sill,end)
-	var delta := Brigade.route(path,u+.024,sill,end)-Brigade.route(path,u-.024,sill,end)
-	return {"pos":pos,"direction":Brigade.facing(delta),"u":u,"frame":floori(u*12)%8,
-		"role":role,"there":u>=path.size()-1}
-
-static func collect(on, items: Array, cell: int, b: Dictionary) -> void:
-	for i in b.hiring.positions.size():
-		var walk := approach(on.model.s,b,i,on.fraction)
-		if walk.u<=0 or walk.there:
-			continue
-		if walk.u<.96:
-			var gate:=Doors.place(on.model.s.culture,"hall")
-			var key:=Vector2i(G.HOME,gate.z)
-			on.arrivals[key]=maxf(1.0-smoothstep(.35,.96,walk.u),on.arrivals.get(key,0.0))
-		var pos: Vector2 = walk.pos
-		if on.visible_area.has_point(pos):
-			var front: bool = on.focus==cell and walk.u>b.hiring.route.size()-2.35
-			items.append([pos.y+(139.0 if front else 3.0),"hire",pos,walk,cell,b.paused])
-
-static func walk(on, obj: Array) -> void:
-	var data: Dictionary = obj[3]
-	var pos: Vector2 = obj[2]
-	on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("35243370"),4)
-	Pen.person(on,on.model.s.culture,data.role,data.direction,Pen.Pose.IDLE if obj[5] else Pen.Pose.WALK,data.frame,pos)
-	if on.focus==obj[4] and on.show_marker and on.staff.selected.x<0:
-		Pen.icon(on,"person",pos-Vector2(0,47),13)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
 	var foot := p+Vector2(-6 if left else 6,2) if id==1 else p

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+# Only for validating earlier workshop arrivals before conversion.
 const Trades = preload("trades.gd")
 const JOBS := Trades.JOBS
 
@@ -10,43 +11,11 @@ static func size_of(kind: String) -> int:
 static func count(b: Dictionary) -> int:
 	if not b.ready or b.closing:
 		return 0
-	if not b.has("hiring"):
-		return mini(size_of(b.kind),preload("assignments.gd").count(b))
 	var n := 1
 	for pos in b.hiring.positions:
 		if pos>=b.hiring.route.size()-1:
 			n += 1
 	return n
-
-static func begin(town, cell: int, b: Dictionary) -> void:
-	if not JOBS.has(b.kind):
-		return
-	var route: Array = town.route(G.HOME,cell)
-	assert(route.size()>=3)
-	var positions := []
-	for i in range(size_of(b.kind)-1):
-		positions.append(-.54*i)
-	b.hiring = {"route":route,"positions":positions}
-
-static func position(s: Dictionary, b: Dictionary, i: int, alpha: float) -> float:
-	var p: float = b.hiring.positions[i]
-	var path: Array = b.hiring.route
-	if b.paused or p>=path.size()-1:
-		return p
-	var edge := maxi(0,floori(p))
-	return minf(path.size()-1,p+alpha/G.time_cost(path[edge],path[edge+1],s.paving))
-
-static func arrive(s: Dictionary, b: Dictionary) -> void:
-	for i in b.hiring.positions.size():
-		b.hiring.positions[i] = position(s,b,i,1.0)
-	if count(b)==size_of(b.kind):
-		b.erase("hiring")
-
-static func on_route(s: Dictionary, cell: int) -> bool:
-	for b in s.sites.values():
-		if b.has("hiring") and cell in b.hiring.route:
-			return true
-	return false
 
 static func valid(s: Dictionary) -> bool:
 	for cell in s.sites:
