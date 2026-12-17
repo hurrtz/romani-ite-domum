@@ -14,9 +14,22 @@ func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
 		assert(cut.has_area() and frame.encloses(cut))
 		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
 
+func check_grips(sheet) -> void:
+	var hands := {Pen.Pose.LADEN:Pen.Hands.LADEN,Pen.Pose.STRIKE:Pen.Hands.STRIKE,Pen.Pose.TOW:Pen.Hands.TOW}
+	for pose in hands:
+		assert(hands[pose].size()==8)
+		for f in 8:
+			for dir in 4:
+				var point: Vector2 = sheet.PIVOT+hands[pose][f]*Vector2(-1 if dir%2 else 1,1)*sheet.DENSITY
+				for role in 24:
+					var cut := Frames.bounds(sheet,Pen.body(role,dir,pose,f))
+					assert(cut.has_point(point))
+
 func _init() -> void:
 	for sheet in Pen.PEOPLE:
 		check_sheet(sheet,Vector2(48,48),Vector2(24,43))
+		assert(sheet.DENSITY==2)
+		check_grips(sheet)
 		var cells := {}
 		for role in 24:
 			for dir in 4:

@@ -167,12 +167,14 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
 	if data.phase >= Wood.Phase.HAUL:
 		trunk(on,data.log_start,data.log_end)
-		on.draw_line(p-Vector2(signf(v.x)*5,10),data.log_start,Color("eac373"),1.6)
+	if data.phase == Wood.Phase.HAUL:
+		var palm: Vector2 = p.round()+Pen.Hands.TOW[data.frame]*Vector2(-1 if v.x<0 else 1,1)
+		on.draw_line(palm,data.log_start,Color("eac373"),1.6)
 	Pen.person(on,on.model.s.get("culture",0),6,face,data.pose,data.frame,p)
 	if data.pose == Pen.Pose.STRIKE:
 		var frame: int = data.frame
 		var side: float = data.side
-		var home := p + Vector2(side*([4,3,1,4,8,9,7,6][frame]),[-17,-22,-24,-18,-11,-9,-11,-13][frame])
+		var home: Vector2 = p.round()+Pen.Hands.STRIKE[frame]*Vector2(side,1)
 		var head := home + Vector2(side*([7,3,-4,4,9,8,9,8][frame]),[-9,-10,-10,-8,-1,3,1,-1][frame])
 		on.draw_line(home,head,Color("4c2b2c"),3)
 		on.draw_line(home,head,Color("d7924f"),1)

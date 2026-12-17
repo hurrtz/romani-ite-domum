@@ -74,7 +74,7 @@ static func animals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, 
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
-	var grip := p+Vector2(side*[4,3,1,4,8,9,7,6][f],[-17,-22,-24,-18,-11,-9,-11,-13][f])
+	var grip: Vector2 = p.round()+Pen.Hands.STRIKE[f]*Vector2(side,1)
 	var point := grip + Vector2(side*([6,3,-2,4,7,7,8,7][f]),[-7,-9,-10,-9,-5,-4,-4,-5][f])
 	on.draw_line(grip,point,WOOD,3)
 	on.draw_line(grip,point,SUN,1)

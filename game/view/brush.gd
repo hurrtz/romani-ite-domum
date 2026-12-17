@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
@@ -115,6 +116,6 @@ static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, 
 	icon(on,good,loc,14)
 	# Reuse the carrier's actual glove and fingers over the near side of the load.
 	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
-	var palm := Vector2(-4 if v.x<0 else 4,-13 - (1 if frame in [2,6] else 0))
+	var palm: Vector2 = Hands.LADEN[frame]*Vector2(-1 if v.x<0 else 1,1)
 	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
 	Frames.patch(on,PEOPLE[on.model.s.culture],body(role,dir,Pose.LADEN,frame),p,patch)
