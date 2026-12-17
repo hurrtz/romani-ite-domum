@@ -64,7 +64,7 @@ function carpenters(s,n,f){
     const py=round(4+3*cos(angle))
     const a=point([px-sign*4,py-11],top(sign*17),grasp)
     const b=point([px-sign*7,py-13],top(sign*12),grasp)
-    actor(s,n,right?1:8,f,[px,py],{near:a,far:b,lean:1+3*grasp,dip:round(cos(angle)*6*grasp),nod:cos(angle),left:right,grips:2,step:u<.1||u>.87},()=>{})
+    actor(s,n,right?1:6,f,[px,py],{near:a,far:b,lean:1+3*grasp,dip:round(cos(angle)*6*grasp),nod:cos(angle),left:right,grips:2,step:u<.1||u>.87},()=>{})
   }
   if(f>34){
     const shift=round((u-.72)*30)

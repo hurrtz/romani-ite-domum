@@ -190,7 +190,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		for sign in [-1,1]:
 			var foot := start+Vector2(sign*(23.0+position*10.0),5+position*4)
 			var clock := t+(.54 if sign>0 else .03)
-			Craft.hand(on,8 if sign<0 else 1,foot,Pen.Pose.STRIKE,clock,sign>0)
+			Craft.hand(on,6 if sign<0 else 1,foot,Pen.Pose.STRIKE,clock,sign>0)
 			Craft.mallet(on,foot,clock,-sign)
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
