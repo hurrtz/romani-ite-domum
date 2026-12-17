@@ -25,11 +25,11 @@ function sunlight(u,shape){
   return 3.27-1.42*u+cos(u*3.1+.92)
 }
 
-function face(u,r,shape){
+export function face(u,r,shape){
   return half(.41*r*depth(u/r,shape))
 }
 
-function moulding(s,x,y,r,shape,tone,profile){
+export function moulding(s,x,y,r,shape,tone,profile){
   for(let i=-r;i<=r;i+=.5){
     const j=y+face(i,r,shape)
     const sun=sunlight(i/r,shape)

@@ -24,6 +24,8 @@
 
 **Decision · 2026-12-17.** In [the timber yard](forestry.gd) take the direction of the tow from the trail just behind the cutter. Rotate the trailing end around its attachment. Move the log onto the nearest end of the next slot as the cutter reaches the flag. Keep the 45-unit length on the ground through the bend. The [timber check](timber_test.gd) covers the six stack positions, movement and saved phases.
 
+**Decision · 2026-12-17.** Fade the gate swing in and out over the first and last sections of the guards' routes. Curve the last approach around a corner when arriving from behind the wall. A party needs more time to clear the court than one sentry. Use [the same route clock](march.gd) in both directions. [Gate checks](gates_test.gd) cover all four communities and restoration.
+
 **Decision · 2026-12-17.** Read the [doors](doors.gd) from the artwork. Use the same threshold for household visits and for the three jobs in the woods. Keep the timber rack at the pickup flag. Choose the widest opening requested by a worker, resident or carrier at a given door and derive it from their existing elapsed time or approach. This keeps simultaneous visits deterministic without saving a second clock. Verify [gates, deliveries, pauses and restores](doors_test.gd).
 
 **Decision · 2026-12-17.** Bind [hearths](hearth.gd) to the existing smoke outlets. Draw one complete plume per flue. Offset each by position so neighbouring chimneys do not rise together. Match the kitchen to current meals, workshops to active batches, woodland huts to a field job and the village Hall to its steady fire. Compare the [warm and cold frames](hearth_test.gd) and the precise shape after restoring a batch.

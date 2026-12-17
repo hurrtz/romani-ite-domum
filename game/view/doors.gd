@@ -3,6 +3,7 @@ extends RefCounted
 const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
+const March = preload("march.gd")
 const Haul = preload("hauling.gd")
 const Leaves = preload("../art/doors_atlas.gd")
 const Sills = Pen.Measurements.DOORS
@@ -52,11 +53,35 @@ static func goes_inside(cell: int, i: int) -> float:
 static func crossing(t: float) -> float:
 	return smoothstep(0,.27,t)-smoothstep(.58,1.02,t)
 
+static func distance(guard: Dictionary, alpha: float, surface: Dictionary) -> float:
+	var i:=floori(guard.position)
+	var cost:=G.time_cost(guard.path[i],guard.path[i+1],surface)
+	return guard.position+alpha/cost
+
+# A moving guard uses the first and last edges. A party can be several
+# files long, so leave more room before closing the gate behind them.
+static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
+	var level := 0.0
+	for g in s.guards:
+		if g.path.is_empty() or (g.path.front()!=cell and g.path.back()!=cell):
+			continue
+		var d := distance(g,alpha,s.paving)
+		if g.path.back()==cell:
+			d=g.path.size()-1-d
+		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))
+	var mission: Dictionary=s.mission
+	if mission.get("post")==cell and mission.stage in ["out","back"]:
+		var d:=March.distance(mission,alpha)
+		level=maxf(level,smoothstep(0,.14,d)-smoothstep(.95,1.58,d))
+	return level
+
 static func visit(sim, cell: int, alpha: float, door: Vector3i) -> float:
 	var b: Dictionary = sim.s.sites[cell]
 	if b.closing or not b.ready:
 		return 0.0
 	var level := 0.0
+	if b.kind in Book.GARRISONS or b.kind=="hall":
+		return sentries(sim.s,cell,alpha)
 	if b.kind in Book.HOMES:
 		for i in Book.HOMES[b.kind]:
 			if place(sim.s.culture,b.kind,i)!=door:

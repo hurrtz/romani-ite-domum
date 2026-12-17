@@ -1,21 +1,41 @@
 extends RefCounted
 
+const Doors = preload("doors.gd")
 const March = preload("march.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
 const Guard = preload("../core/garrison.gd")
 const Book = preload("../core/catalog.gd")
 
+static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
+	var pos:=Doors.distance(g,alpha,s.paving)
+	var pose:=March.sample(g.path,pos)
+	var point:=pose.origin+pose.y*7.0
+	var first:=pos<1
+	var d:float=pos if first else g.path.size()-1-pos
+	if d>=1:
+		return point
+	var to:int=g.path.front() if first else g.path.back()
+	if not s.sites.has(to):
+		return point
+	var kind: String=s.sites[to].kind
+	if not Doors.list(s.culture,kind):
+		return point
+	var near:int=g.path[1] if first else g.path[-2]
+	var sill:=G.pos(to)+Doors.threshold(s.culture,kind)
+	var corner:=G.pos(near)-G.pos(to)
+	point=point.lerp(sill,1.0-smoothstep(0,1,d))
+	if corner.y<0:
+		point+=Vector2(signf(corner.x)*34,16)*sin(d*PI)
+	return point
+
 static func collect(on, objects: Array) -> void:
 	var s: Dictionary = on.model.s
 	for g in s.guards:
 		if g.path.is_empty():
 			continue
-		var i := floori(g.position)
-		var progress: float = g.position+on.fraction/G.time_cost(g.path[i],g.path[i+1],s.paving)
-		var pose := March.sample(g.path,progress)
-		var p := pose.origin+pose.y*7.0
-		var v := pose.x
+		var p:=road(s,g,on.fraction)
+		var v:=(road(s,g,on.fraction+.01)-p).normalized()
 		if on.visible_area.has_point(p):
 			objects.append([p.y+2,"guard",p,g,v])
 	for cell in s.sites:

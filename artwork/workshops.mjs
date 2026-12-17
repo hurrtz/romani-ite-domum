@@ -1,5 +1,6 @@
 import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
 
+import {turret,curtain,gateway,landing} from './rampart.mjs'
 import {yards} from './hinterland.mjs'
 import {harvest} from './harvest.mjs'
 
@@ -303,18 +304,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   for(const x of [-18,-11,-4]){s.ellipse(x,-4,4,6,ink);s.ellipse(x,-4,3,5,banner[2]);s.ellipse(x,-4,1,2,sun)}
   barrel(-26,12)
   // Two enclosed keeps with crenellated walls, lamps, court and gate.
-  function wall(x,y,dir,n,h){
-    for(let j=0;j<n;j++){
-      const u=x+j*6, v=y+j*3*dir
-      s.poly([[u,v],[u+6,v+3*dir],[u+6,v+3*dir-h],[u,v-h]],stone[3],ink)
-      for(let z=2;z<h-1;z+=4){
-        s.line(u+1,v-z,u+5,v-z+2*dir,stone[dir===1?4:2])
-        s.line(u,v-z-1,u+5,v-z-1+2*dir,stone[dir===1?5:3])
-      }
-      s.line(u,v-h,u+6,v-h+3*dir,light)
-      if(j%2===0){s.rect(u,v-h-5,6,7,ink);s.rect(u+1,v-h-4,4,5,stone[4]);s.line(u+1,v-h-4,u+4,v-h-4,light)}
-    }
-  }
+  const wall=(...wall)=>curtain(s,...wall,stone)
   function gallery(x,y,dir,arch=false) {
     // A projecting gallery at the sentry's foot level. Braces and a
     // recessed doorway join it to the keep even while the post is empty.
@@ -325,6 +315,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
       s.ellipse(x,y-20,9,7,stone[4])
       s.rect(x-6,y-19,13,19,ink)
       s.ellipse(x,y-19,6,6,ink)
+      landing(s,x,y,stone)
       for(const side of [-1,1]) {
         support(x+side*9,y,23,4,stone)
         s.line(x+side*8,y-22,x,y-27,stone[6])
@@ -361,74 +352,9 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     wall(-48,0,1,7,h);wall(6,21,-1,7,h)
     for(let d of [-1,1]){
       const x=d*40
-      cylinder(x,5,14,h+17,stone,heritage===1?5:2)
-      cylinder(x,5-h-16,15,8,stone,0)
-      canopy(x,-h-21,18,grand?23:15,banner)
-      if(grand){
-        const base=heritage===1?-h-33:-h-42
-        s.rect(x,base,2,heritage===1?4:6,ink);s.line(x,base,x,base+3,sun)
-        flag(x,base,banner)
-      }
-      for(let j=-1;j<2;j++){
-        s.rect(x+j*7-1,-h-14,3,6,ink)
-        s.illuminated(()=>s.rect(x+j*7,-h-13,1,4,light))
-        if(j===0)window(x,-h-11)
-      }
-      if(heritage===2) {
-        for(let l=-9;l<12;l+=5){
-          s.line(x+l,5,x+l,-h-9,stone[1]);s.line(x+l+1,3,x+l+1,-h-9,stone[5])
-        }
-      }
-      if(heritage===3)pagoda(x,8-h,18,14,sea)
-      if(heritage===1){
-        for(const y of [5-h,17-h,29-h])for(let i=-8;i<9;i+=5){
-          s.rect(x+i-1,y-2,3,3,ink);s.dot(x+i-1,y-2,sun)
-        }
-      }
-      s.rect(x-1,4-h,3,12,ink);s.rect(x,5-h,1,7,sun)
-      if(grand || heritage===0){
-        const top=5-h
-        s.poly([[x-5,top],[x+5,top],[x+5,top+14],[x,top+19],[x-5,top+14]],banner[3],ink)
-        s.line(x-4,top,x+4,top,banner[5])
-        s.line(x-4,top+2,x-4,top+13,banner[5]);s.line(x+3,top+2,x+3,top+13,banner[1])
-        s.poly([[x,top+4],[x+3,top+8],[x,top+12],[x-3,top+8]],brass[5],brass[2])
-        s.dot(x,top+8,banner[2])
-      }
+      turret(s,{x,h,stone,heritage,grand,banner,sea,flag,window})
     }
-    // A broad carriage arch under the keep. The front row of guards stands
-    // either side of the door. Their feet share the stone sill at +23.
-    const eave=grand?-26:-20
-    const radius=grand?13:12
-    s.rect(-16,eave,33,23-eave,stone[1])
-    s.rect(-15,eave,31,22-eave,stone[3])
-    for(let i=-radius;i<=radius;i++){
-      const top=-5-Math.round(Math.sqrt(radius*radius-i*i))
-      s.line(i,top-5,i,top-1,stone[i%4===0?2:i<0?5:3])
-      s.line(i,top-1,i,22,ink)
-      if(!i||Math.abs(i)===radius)continue
-      s.line(i,top+2,i,21,timber[i%4===0?0:Math.abs(i)%4===1?4:2])
-      if(Math.abs(i)%4===1)s.line(i,top+2,i,top+7,timber[2])
-    }
-    for(const dir of [-1,1]){
-      const x=dir*15
-      support(x,22,22-eave,5,stone)
-      for(let y=eave+7;y<22;y+=6){
-        s.line(x-2,y,x+1,y,stone[1]);s.line(x-2,y+1,x+1,y+1,stone[5])
-      }
-      for(const y of [-3,14]){
-        s.rect(dir<0?-radius:1,y,radius,3,ink)
-        s.line(dir*3,y,dir*(radius-1),y,stone[3])
-        for(let i=3;i<radius;i+=4)s.dot(dir*i,y+1,light)
-      }
-      s.ellipse(dir*4,7,2,3,ink);s.ellipse(dir*4,6,1,2,brass[4]);s.dot(dir*4,5,light)
-      s.ellipse(x,-4,2,4,ink);s.illuminated(()=>s.ellipse(x,-4,1,2,light));window(x,-4)
-    }
-    for(let y=21;y<=25;y+=2){
-      s.line(-y+6,y,y-6,y,stone[5]);s.line(-y+6,y+1,y-6,y+1,stone[1])
-      for(let x=-12;x<=12;x+=8)s.dot(x+y%4,y,stone[2])
-    }
-    canopy(0,eave,19,grand?15:12,banner,true)
-    if(grand){s.ellipse(0,9-h,4,4,brass[2]);s.ellipse(0,9-h,3,3,brass[5]);s.dot(0,9-h,light)}
+    gateway(s,{grand,stone,banner,heritage,window})
     if(grand)gallery(0,-42,0,true)
     for(const d of [-1,1])gallery(d*23,14-h,-d)
     bush(-44,11,6);bush(42,9,8)

@@ -53,6 +53,8 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-16.** Use a second bank in each seasonal atlas for snow. The [winter drawing pass](winter.mjs) tracks the final exposed pixels as the roof, foliage and later objects are painted. Overlaying a door, window or chimney removes those pixels from the roof. Split the original sheets halfway down before packing. All pivots and silhouettes match, including the cut timber frames. This increases texture memory and avoids making the renderer infer snow placement from sprite colours.
 
+**Decision · 2026-12-17.** Build [ramparts](rampart.mjs) around the sentry stations. Project a front-facing timber gate beneath the key stone. As the leaves swing in, show the floor behind the sill. Keep the same bearings for both garrisons and preserve room for a seventh guard on the upper landing of the citadel.
+
 **Decision · 2026-12-17.** Hang a [bronze bell](bells.mjs) in the Hall. Save 33 throws of the bell and tongue in `belfry.png`. Export its pivot with the elevation to locate the [sound](../game/audio/work.gd) in the same place as the animation.
 
 **Decision · 2026-12-17.** Project the [watch towers](lookouts.mjs) as tapered square, octagonal or round walls. Reuse the same section for the stone courses, arched slit windows, cornices and metal-framed lantern rooms. Put raised seams on the roofs. Mark individual panes and the caps separately for evening light and drifting snow. Keep the existing flagpole, mill and beam anchors.
