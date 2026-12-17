@@ -52,10 +52,15 @@ func current_hint() -> String:
 		"pier": return "Build a fishing hut on the coast for the first ship."
 	return MILESTONES[s.chapter].hint
 
+# A busy port may refill every empty slot on every dispatch. Give refunded
+# materials a chance to leave before the next wave of ordinary orders.
+func dispatch() -> void:
+	finish_salvage()
+	super.dispatch()
+
 func advance() -> void:
 	super.advance()
 	if s.tick % 5 == 0:
-		finish_salvage()
 		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
 			s.shells += 4
 			notify(MILESTONES[s.chapter].title + "  ·  +4 shells","light" if s.chapter == MILESTONES.size()-1 else "milestone")
@@ -190,7 +195,7 @@ func finish_salvage() -> void:
 			if b.stock[good] > 0:
 				waiting = true
 				for n in range(available(cell, good)):
-					if s.freight.size() >= manifest_limit():
+					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
 					request(cell, G.HOME, good)
 		if not waiting:
