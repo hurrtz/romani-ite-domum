@@ -12,7 +12,14 @@ const Transport = preload("transport.gd")
 const Founders = preload("founders.gd")
 const Settlement = preload("settlement.gd")
 const Fronts = preload("fronts.gd")
-const VERSION := 7
+const VERSION := 8
+# Only versions six and seven have the old 42-tool Hall. Keep this
+# migration independent of future changes to the founding inventory.
+const FAIR_KITS := [
+	"billhook","mould","beater","muller","pad","type","folder",
+	"fork","dyestick","grip","scissors","needle","mattock","crucible",
+	"magnet","dividers","brush","whisk","keyring","lute","ingot"
+]
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -60,7 +67,7 @@ func island(s: Dictionary) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version in [1,2,3,4,5,6]:
+	if envelope.get("version") is int and envelope.version in [1,2,3,4,5,6,7]:
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
@@ -85,7 +92,13 @@ func migrate(envelope: Dictionary) -> bool:
 				Village.Wildlife.start(town)
 			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
 				return false
-			if not Settlement.valid(town) or not Fronts.upgrade(town):
+			if envelope.version>=6:
+				if not town.get("equipment") is Dictionary:
+					return false
+				for key in FAIR_KITS:
+					if not town.equipment.has(key):
+						town.equipment[key]=1
+			if envelope.version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
 				return false
 		envelope.version = VERSION
 	return valid(envelope)

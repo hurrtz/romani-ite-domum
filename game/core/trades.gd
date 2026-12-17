@@ -7,6 +7,9 @@ const CARRIER := "Carrier"
 const BUILD := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
 const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 const SINGLE := {
+	"reedbed":"Reed cutter", "inkworks":"Inkmaker", "bindery":"Bookbinder",
+	"dyeplot":"Madder grower", "tailor":"Tailor", "loft":"Flag maker",
+	"copperpit":"Copper miner", "compassmaker":"Instrument maker", "pastryshop":"Confectioner",
 	"store":"Storekeeper","saddler":"Saddler","curer":"Salt curer","forester":"Forester",
 	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
 	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Mule keeper",
@@ -15,6 +18,12 @@ const SINGLE := {
 	"dairy":"Dairy farmer","cheese":"Cheesemaker","orchard":"Apple grower","press":"Cider maker"
 }
 const JOBS := {
+	"papermill":["Papermaker","Pulp beater"],
+	"printer":["Printer","Typesetter"],
+	"dyer":["Dyer","Rinser"],
+	"smeltery":["Coppersmith","Caster"],
+	"chartroom":["Cartographer","Illuminator"],
+	"pavilion":["Steward","Musician"],
 	"stall":["Shopkeeper","Packer"],
 	"quartermaster":["Quartermaster","Packer"],
 	"factor":["Merchant","Clerk"],
@@ -51,7 +60,14 @@ const LABELS := {
 	"file":"File","plane":"Hand plane","awl":"Awl","spindle":"Spindle",
 	"paddle":"Paddle","shield":"Shield","bugle":"Horn","pipes":"Blowpipe",
 	"shovel":"Sand shovel","slice":"Clay knife","sledge":"Sledgehammer",
-	"die":"Coin die","driver":"Hoop driver","pestle":"Pestle"
+	"die":"Coin die","driver":"Hoop driver","pestle":"Pestle",
+	"billhook":"Billhook", "mould":"Paper mould", "beater":"Pulp beater",
+	"muller":"Glass muller", "pad":"Ink ball", "type":"Type case",
+	"folder":"Bone folder", "fork":"Garden fork", "dyestick":"Dye paddle",
+	"grip":"Cloth tongs", "scissors":"Scissors", "needle":"Sail needle",
+	"mattock":"Mattock", "crucible":"Crucible", "magnet":"Magnet",
+	"dividers":"Dividers", "brush":"Paintbrush", "whisk":"Whisk",
+	"keyring":"Hall keys", "lute":"Lute", "ingot":"Ingot mould"
 }
 
 # A tools crate is a trade good. A fitted tool belongs to a particular
@@ -74,7 +90,14 @@ const KIT := {
 	"Coiner":"die","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
 	"Smith":"tongs","Striker":"sledge","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
 	"Joiner":"saw","Cabinetmaker":"plane","Cooper":"plane","Hoop fitter":"driver",
-	"Instructor":"bugle","Drill leader":"shield",WATCH:"shield"
+	"Instructor":"bugle","Drill leader":"shield",WATCH:"shield",
+	"Reed cutter":"billhook", "Papermaker":"mould", "Pulp beater":"beater",
+	"Inkmaker":"muller", "Printer":"pad", "Typesetter":"type",
+	"Bookbinder":"folder", "Madder grower":"fork", "Dyer":"dyestick",
+	"Rinser":"grip", "Tailor":"scissors", "Flag maker":"needle",
+	"Copper miner":"mattock", "Coppersmith":"crucible", "Caster":"ingot",
+	"Instrument maker":"magnet", "Cartographer":"dividers", "Illuminator":"brush",
+	"Confectioner":"whisk", "Steward":"keyring", "Musician":"lute"
 }
 
 static func tools() -> Dictionary:
