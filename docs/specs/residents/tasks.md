@@ -1,0 +1,23 @@
+# Residents, homes and tools
+
+The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was visibly creating extra people for one heavy parcel. Builders and workshop leads could also appear at a new plot. Make the population finite. Finish these changes before continuing the [fair](../island-fair/tasks.md).
+
+## Pace and new homes
+
+- [x] Halve all three speeds without disturbing the clock, saves, sound, keyboard or racing. Verify continuous fractions and exact rates.
+- [ ] Give the three home sizes 4, 10 and 20 residents. Add a distinct middle home in four communities. Integrate the door, chimney, visible meals, snow, lamps and all construction phases.
+- [ ] Start with real homes on the map, including a way to settle bare ground. Keep each opening playable through to the light and give each resident a unique, stable identity. Inspect a home or the island census. Add the entire household on completion.
+
+## Assignments
+
+- [ ] Plan staffing from idle people at connected homes. Reuse an idle qualified worker before drawing anyone new, preferring short routes. Require a specific, unreserved tool in the Hall before training a new specialist. Water drawers and carriers need no tool. Persist the trade and equipment for life.
+- [ ] Draw the walk from the home doorway to the Hall, collection at the counter, then the job, then the journey home. Show the tool in transit and at the workplace. Preserve identity, role, work and cargo through delays and reversals. Account for all workshop posts, builders including the first shoveller and guards.
+- [ ] Keep construction, production, military service, two-person crafts and hiring dependent on actual arrivals. End assignments on completion, allow the next order to recall a returning specialist after they reach home. Avoid reserving people for work blocked indefinitely on missing supplies. Let the player see the cause of a wait, remedy it or change priorities.
+- [ ] Select the number of people at each flag. Send real residents to the post. Let them stand between calls, gather, lift, carry together, set down and walk back. Require three carriers for a trunk, two for a heavy load and one for light goods. Coordinate pack mules. Never create an extra carrier merely to illustrate a heavy load.
+- [ ] Let the player see staffing on roads, the people and stores in the Hall and the home, destination, equipment and profession of a resident. Show specific remedies for missing tools or staff and link to tool production.
+
+## Verification
+
+- [ ] Check scarce workers, unavailable tools, a queue for one specialist, nearby reuse, pausing, multi-worker priority, cancellation on each leg, removing a home, safe route edits and simultaneous handoffs. Cover food, equipment, in-flight reservations and idling.
+- [ ] Upgrade previous games, both shores in a race, chapter saves and interrupted trips. Reject invalid or duplicate assignments and prove deterministic continuation. Keep the player’s saves untouched.
+- [ ] Exercise the guide, campaign, bare shore, large trading town, military, all four communities and all five coasts. Measure live simulation time and frame cost. Inspect close-up walks, handoffs and tools from the game. Package, check and open the signed Mac build. Consolidate the rules and decisions into their owners.
