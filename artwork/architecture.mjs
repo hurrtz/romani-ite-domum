@@ -1,6 +1,7 @@
 import { rnd, random, pick, palette, tint } from './pixels.mjs'
 
-import {ground,eaves,agedRoof} from './eaves.mjs'
+import {ground,eaves} from './eaves.mjs'
+import {courses,verge,terrace,sailcloth} from './roofing.mjs'
 import {joinery} from './joinery.mjs'
 
 // Shared projection, separate roof profiles, surface treatments and joinery.
@@ -180,14 +181,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       s.exposed=true
       const H=height+1
       poly([[-a,-b,H],[a,-b,H],[a,b,H],[-a,b,H]],CLAY[4],CLAY[1])
-      for(let j=-b+1;j<b-1;j++){
-        line([-a+1,j,H],[a-1,j,H],tint(CLAY[4],rnd(-3,12)))
-        if(j%3===0)line([-a+1,j,H],[a-1,j,H],CLAY[5])
-        for(let i=1;i<4;i++){
-          const x=rnd(2-a,a-3)
-          line([x,j,H],[x+2,j,H],tint(CLAY[4],pick([-11,16,24])))
-        }
-      }
+      terrace(s,{at,a,b,H,clay:CLAY,n:id})
       s.exposed=false
       for(const front of [false,true]){
         const end=front?a:b
@@ -204,25 +198,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         const shade=roof===PATINA?INDIGO:([1,4,5,21,31].includes(id)?GOLD:INDIGO)
         const w=Math.min(a-3,13), l=Math.min(b-4,14)
         const z=H+Math.round(.59*pitch)+4
-        for(const i of [-w,w])for(const j of [-l,l]){
-          line([i,j,H],[i,j,z+1],wood)
-          line([i-1,j,H],[i-1,j,z+1],ink)
-        }
-        s.exposed=true
-        for(let i=-w;i<=w;i++){
-          const dip=Math.round(4*(1-(i/w)**2))
-          const band=(i+w)%7
-          const c=band<2?IVORY[6]:shade[3+Number(band===3)]
-          for(let j=-l;j<l;j++){
-            const hang=t=>Math.round((1-(t/l)**2)*2)
-            line([i,j,z-dip-hang(j)],[i,j+1,z-dip-hang(j+1)],tint(c,Math.round(9*j/l+(i%7===1?10:0))))
-          }
-          line([i,l,z-dip],[i,l,z-dip-3],band<2?sun:shade[1])
-          line([i,l,z-dip-4],[i,l,z-dip-4-(band?0:3)],band?ink:IVORY[5])
-        }
-        for(let k=0;k<4;k++)line([w,-l,z-k],[w,l,z-k],shade[4-k])
-        line([-w,-l,z],[-w,l,z],light)
-        s.exposed=false
+        sailcloth(s,{at,w,l,z,H,shade,ivory:IVORY,ink,light,id})
       }
       for(let i of [-a+1,a-1])for(let j of [-b+1,b-1]){
         const [px,py]=at(i,j,H)
@@ -253,27 +229,14 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         s.ellipse(px,py,2,2,GOLD[5])
         s.dot(px-1,py-1,0xfff0a2)
       }
-      // Draw a continuous surface between curved courses so there are no gaps.
-      s.exposed=true
-      for(let i=0;i<A;i++){
-        for(let j=-B;j<B;j++){
-          const q=(k,t)=>[k,t,roofline(k,t)]
-          const band=(j+B)%4
-          const weathering = (Math.floor(i/4)*34+Math.floor(j/4)*61+id*13)%6
-          const tone=Math.max(1,Math.min(6,[2,3,4,3][band]+(mirror?1:0)+(i%4===0?-1:0)+(weathering===1?1:0)))
-          const fill=agedRoof(roof[tone],i,j,id)
-          poly([q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j)],fill,fill)
-        }
-      }
+      const style=jade?'glaze':roof===PATINA?'copper':'clay'
+      courses(s,{at,A,B,mirror,roof,id,profile:roofline,style})
       for(let j=-B;j<B;j++){
         const z=roofline(A,j)
         for(let k=0;k<5;k++)line([A,j,z-k],[A,j+1,roofline(A,j+1)-k],[roof[5],roof[2],jade?GOLD[4]:IVORY[5],wood,ink][k])
         for(let k=0;k<4;k++)line([0,j,roofline(0,j)+k],[0,j+1,roofline(0,j+1)+k],[ink,roof[3],roof[5],jade?GOLD[6]:roof[6]][k])
-        if((j+B)%4===2){
-          const [dx,dy]=at(A,j,z)
-          s.dot(dx,dy+1,light)
-        }
       }
+      verge(s,{at,A,B,roof,profile:roofline,jade,bright:mirror})
       s.exposed=false
       for(const sign of [-1,1]){
         for(let i=0;i<A;i++){

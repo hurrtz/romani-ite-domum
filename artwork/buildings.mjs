@@ -2,7 +2,8 @@ import { Masonry } from './masonry.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {model} from './hull.mjs'
-import {ground,eaves,agedRoof} from './eaves.mjs'
+import {ground,eaves} from './eaves.mjs'
+import {courses} from './roofing.mjs'
 import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
@@ -223,20 +224,8 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   s.exposed=true
   const A=a+4, B=b+4, base=h-2
   poly([[0,-B,h+pitch],[0,B,h+pitch],[A,B,base],[A,-B,base]],roof[1])
-  for(let i=A-1;i>=0;i--) {
-    const z=h+pitch-i*(pitch+2)/A
-    const row=Math.floor(i/3)
-    const shift=(row%2)*2
-    for(let j=-B+1;j<B;j++) {
-      const k=Math.floor((j+B+shift)/5)
-      const tone=[2,2,3,3,3,4][(k*7+row*13+(k*row)%11)%6]
-      let id = (i%3===2) ? tone-1 : tone
-      if ((j+B+shift)%5===0) id-=1
-      if (i%3===0 && (j+B+shift)%5!==0) id+=1
-      const color=roof[Math.min(6,Math.max(1,id+(mirror?1:0)))]
-      line([i,j,z],[i,j,z-1.6],agedRoof(color,i,j,idx))
-    }
-  }
+  const profile=i=>h+pitch-i*(pitch+2)/A
+  courses(s,{at,A,B,mirror,roof,id:idx,profile,style:sod?'sod':'shakes'})
   for (let z of [0,1,2]) {
     line([A,-B,base+z],[A,B,base+z],[ink,roof[1],roof[4]][z])
     line([0,-B,h+pitch+z],[0,B,h+pitch+z],[roof[1],roof[4],roof[6]][z])

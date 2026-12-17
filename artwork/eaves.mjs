@@ -1,8 +1,8 @@
-import {tint,rnd,pick} from './pixels.mjs'
+import {rnd,pick} from './pixels.mjs'
 
 // Paint the shadow into the pixels below a projecting cornice. Preserve
 // transparency (and the underlying geometry) in the openings behind it.
-function shade(s,x,y,t){
+export function shade(s,x,y,t){
   x=Math.round(x*2)*s.flip+s.pivot[0];y=Math.round(y*2)+s.pivot[1]
   if(x<0||y<0||x>=s.w||y>=s.h)return
   const p=(s.y+y)*s.stride+(s.x+x)*4+1
@@ -65,11 +65,4 @@ export function ground(s,at,a,b,height){
       x+=w+1
     }
   }
-}
-
-export function agedRoof(color,i,j,id){
-  const u=Math.floor((j+62)/4),v=Math.floor(i/4)
-  const chip=((u+v*5+id*3)*137+u*v*11)%23
-  const patina=Math.sin((u+id)*.81+v*.45)*9+Math.cos(u*.78-v*.9)*6
-  return tint(color,patina+(chip===1?10:chip<4?-13:0))
 }
