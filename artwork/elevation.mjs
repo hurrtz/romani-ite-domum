@@ -39,7 +39,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   if(home.door){
     const [u,v,width,height,slope]=home.door
     const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
-    if(s.rear) balcony(s,door,width,height,n,window)
+    if(s.rear)(home.back??balcony)(s,door,width,height,n,window,slope)
     else s.entrances.register(s,door,width,t=>height-(home.arch??0)*(t/width)**2,n,id)
     fit={door,width,slope}
   }

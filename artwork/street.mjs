@@ -25,7 +25,7 @@ export function street(s,n,turf,window,smoke,pennant,folder){
     reseed(299*id)
     const source=folder+'/'+kind+'-'+shores[n]+'.png'
     const fit=elevation(s,id,n,turf,window,smoke,source,home)
-    if(s.rear&&fit)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
+    if(s.rear&&fit&&!home.back)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
     for(const mast of home.masts??[])pennant(...local(home,mast).map(Math.round))
     return home
   }
