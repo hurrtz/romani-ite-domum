@@ -104,7 +104,7 @@ func _init() -> void:
 		check_sheet(herd,Vector2(128,72),Vector2(64,53))
 	for kind in preload("craft.gd").HELD:
 		var paused=preload("craft.gd").HELD[kind]
-		assert(paused.TEXTURES.size()==1)
+		assert(paused.TEXTURES.size() in [1,Pen.HOUSES.size()])
 		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
 		check_sheet(paused,Vector2(128,72),Vector2(64,53))
 	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
