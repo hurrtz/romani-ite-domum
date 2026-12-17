@@ -4,11 +4,15 @@ extends RefCounted
 # inside the original frame. Restore the original pivot before scaling.
 static func bounds(sheet, index: int) -> Rect2:
 	var n: int = sheet.FRAMES[index*2+1]
-	return Rect2(n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255)
+	var high: int = (sheet.FRAMES[index*2]>>12)&15
+	if not high:
+		return Rect2(n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255)
+	return Rect2((n&255)+((high&1)<<8),((n>>8)&255)+((high&2)<<7),
+		((n>>16)&255)+((high&4)<<6),((n>>24)&255)+((high&8)<<5))
 
 static func origin(sheet, index: int) -> Vector2:
 	var n: int = sheet.FRAMES[index*2]
-	return Vector2(n&65535,n>>16)
+	return Vector2(n&4095,n>>16)
 
 static func draw(on: CanvasItem, sheet, index: int, point: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
 	var local := bounds(sheet,index)

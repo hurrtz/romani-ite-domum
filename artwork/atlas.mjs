@@ -45,8 +45,9 @@ function arrange(images,width) {
 
 export function pack(sheet,name,density=1) {
   const {w,h,cols,rows,pivot,stride,data}=sheet
-  // A transparent border removes at least one pixel from each edge.
-  if(w>256||h>256)throw new Error('Atlas frame dimensions must fit one byte')
+  // The ninth bit of each local measurement sits in the spare
+  // nibble of the first origin coordinate. A gutter keeps cuts <512.
+  if(w>512||h>512)throw new Error('Atlas cell exceeds 512 on a side')
   const seen=new Map(), slots=[]
   for(let i=0;i<cols*rows;i++){
     const cut=bounds(sheet,i)
@@ -73,8 +74,9 @@ export function pack(sheet,name,density=1) {
   for(const [i,{cut,image}] of slots.entries()){
     const {x,y,w,h}=cut
     const {u,v}=image
-    // The pair is a packed origin followed by four unsigned local bytes.
-    entries.push(((v<<16)|u)>>>0, ((h<<24)|(w<<16)|(y<<8)|x)>>>0)
+    const high=(x>>8)|((y>>8)<<1)|((w>>8)<<2)|((h>>8)<<3)
+    const xywh=(h<<24)|((w&255)<<16)|((y&255)<<8)|(x&255)
+    entries.push((v<<16)|(high<<12)|u,xywh)
     if(!process.env.ALDER_CHECK_FRAMES)continue
     sheet.frame(i)
     for(let j=0;j<h;j++){

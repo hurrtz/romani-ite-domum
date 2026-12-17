@@ -25,7 +25,15 @@ func check_grips(sheet) -> void:
 					var cut := Frames.bounds(sheet,Pen.body(role,dir,pose,f))
 					assert(cut.has_point(point))
 
+class Large:
+	# Two packed origins carrying high bits for all four measurements.
+	const FRAMES := [(1027<<16)|(3<<12)|305,0x15133f02,(6<<16)|(12<<12)|4094,0x0b02122a]
+
 func _init() -> void:
+	assert(Frames.origin(Large,0)==Vector2(305,1027))
+	assert(Frames.bounds(Large,0)==Rect2(258,319,19,21))
+	assert(Frames.origin(Large,1)==Vector2(4094,6))
+	assert(Frames.bounds(Large,1)==Rect2(42,18,258,267))
 	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
 		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
