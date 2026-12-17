@@ -66,7 +66,7 @@ static func assign(town) -> void:
 		reserve=town.missing(s.mission.post,true).get("mule",0)
 	var waiting:=[]
 	for p in s.carriers:
-		if p.has("pack") or not town.linked.has(p.line.front()):
+		if p.has("pack") or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line):
 			continue
 		for i in range(1,p.line.size()):
 			if s.fortified.has(G.edge(p.line[i-1],p.line[i])):

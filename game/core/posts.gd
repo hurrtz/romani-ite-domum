@@ -85,6 +85,7 @@ static func staff(town, pool) -> void:
 	var queue := {}
 	for post in s.posts.values():
 		post.need=0
+		post.erase("finishing")
 	for q in s.freight.values():
 		if q.runner>=0:
 			continue
@@ -92,6 +93,8 @@ static func staff(town, pool) -> void:
 		var cell:=base(s,p,q)
 		var post: Dictionary=s.posts[cell]
 		post.need=maxi(post.need,need(town,p,q))
+		if town.Roadworks.affected(town.closing,q):
+			post.finishing=true
 		post.last=s.tick
 		queue[cell]=true
 	pool.hold()
@@ -103,8 +106,9 @@ static func staff(town, pool) -> void:
 			if person.phase in ["ready","out"] and (s.sites[person.home].closing or pool.recall.has(id)):
 				depart(town,post,id)
 		if post.quota!=AUTO:
-			trim(town,post,post.quota)
-			hire(town,pool,cell,post.quota)
+			var target: int=maxi(post.quota,post.need if post.has("finishing") else 0)
+			trim(town,post,target)
+			hire(town,pool,cell,target)
 		elif s.tick-post.last>=(12 if tight else QUIET):
 			trim(town,post,0)
 		elif tight and post.need:
@@ -119,7 +123,7 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	var cell:=base(s,p,q)
 	var post: Dictionary=s.posts[cell]
 	var n:=need(town,p,q)
-	if post.quota!=AUTO and n>post.quota:
+	if post.quota!=AUTO and n>post.quota and not town.Roadworks.affected(town.closing,q):
 		return false
 	var free:=waiting(s,post)
 	if free.size()<n:
@@ -134,6 +138,7 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	p.post=cell
 	for id in p.staff:
 		s.people[id].phase="carry"
+		s.people[id].last_lane=p.badge
 		s.people[id].since=s.tick
 	post.last=s.tick
 	p.position=float(p.line.find(cell))

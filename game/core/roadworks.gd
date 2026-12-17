@@ -1,0 +1,121 @@
+extends RefCounted
+
+const G = preload("grid.gd")
+const Sections = preload("sections.gd")
+const Streets = Sections.Streets
+
+# Compute the exact view after one or more cuts, with no side effects.
+# A neighbour's flag survives even when it loses its last connection.
+static func plan(town, targets: Dictionary) -> Dictionary:
+	if not targets:
+		return {}
+	var s: Dictionary=town.s
+	var result:={"links":{},"cells":{},"lines":{},"disconnected":{},"posts":{}}
+	var graph=town.sections
+	for cell in targets:
+		var cut:=Streets.clearance(s,graph,cell)
+		if cut.is_empty(): continue
+		result.links.merge(cut.links)
+		result.cells.merge(cut.cells)
+		for index in cut.lines:
+			result.lines[index]=true
+	var copy:={"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
+	Streets.clear(copy,result)
+	var next:=Sections.new(copy)
+	assert(next.complete)
+	var connected:=G.connected(copy.roads,next.owner)
+	for site in s.sites:
+		if site==G.HOME or not town.connected(site): continue
+		var remains:=false
+		for d in G.STEPS:
+			if connected.has(site+d) and next.flags.has(site+d): remains=true
+		if not remains:
+			result.disconnected[site]=true
+	for flag in graph.flags:
+		if result.cells.has(flag) or (town.linked.has(flag) and not connected.has(flag)):
+			result.posts[flag]=true
+		elif graph.ends.has(flag) and not next.ends.has(flag):
+			result.posts[flag]=true
+	return result
+
+static func crosses(plan_data: Dictionary, path: Array, start:=0) -> bool:
+	if not plan_data:
+		return false
+	for i in range(start,path.size()):
+		if plan_data.cells.has(path[i]) or (i>start and plan_data.links.has(G.edge(path[i-1],path[i]))):
+			return true
+	return false
+
+static func affected(plan_data: Dictionary,q: Dictionary) -> bool:
+	return not plan_data.is_empty() and (plan_data.disconnected.has(q.to) or plan_data.disconnected.has(q.from) or crosses(plan_data,q.path,q.cursor))
+
+static func pending(town, preview: Dictionary) -> int:
+	var n:=0
+	var s: Dictionary=town.s
+	for q in s.freight.values():
+		if affected(preview,q):
+			n+=1
+	return n
+
+static func order(town, cell: int) -> String:
+	var s: Dictionary=town.s
+	if not s.roads.has(cell):
+		return "Choose a flag or stretch of road"
+	if town.closing and town.closing.cells.has(cell):
+		return "This road is already closing"
+	var targets: Dictionary=s.get("cuts",{}).duplicate()
+	targets[cell]=true
+	var preview:=plan(town,targets)
+	if preview.disconnected.has(s.mission.get("post")):
+		return "Wait for the expedition or reconnect its garrison first"
+	s.cuts=targets
+	town.closing=preview
+	town.revision+=1
+	# Cancel reservations still on the shelf. Once a person has started
+	# a trip, its physical goods stay booked through the final delivery.
+	for key in s.freight.keys():
+		var q: Dictionary=s.freight[key]
+		if not q.aboard and q.runner<0 and affected(preview,q) and s.sites[q.to].kind!="stall":
+			s.freight.erase(key)
+	finish(town)
+	return ""
+
+static func finish(town) -> void:
+	var cut: Dictionary=town.closing
+	if not cut: return
+	var s: Dictionary=town.s
+	if pending(town,cut): return
+	for g in s.guards:
+		if crosses(cut,g.path): return
+	var gone:={}
+	for p in s.carriers:
+		for id in p.get("staff",[]):
+			if cut.disconnected.has(s.people[id].home): return
+		if cut.lines.has(p.id) or cut.posts.has(p.line.front()) or cut.posts.has(p.line.back()) or cut.posts.has(p.get("post")):
+			if p.has("staff"): return
+			gone[p.badge]=true
+	# Plan every departing journey against the original roads. These
+	# return paths remain walkable once the player has lifted the stones.
+	for cell in s.sites:
+		var b: Dictionary=s.sites[cell]
+		if not b.has("crew"): continue
+		for id in b.crew:
+			var p: Dictionary=s.people[id]
+			if cut.disconnected.has(cell) or cut.disconnected.has(p.home) or crosses(cut,p.path):
+				town.Assignments.release(town,b)
+				break
+	for cell in s.posts:
+		var post: Dictionary=s.posts[cell]
+		for id in post.crew.duplicate():
+			var p: Dictionary=s.people[id]
+			if p.phase=="carry": continue
+			if cut.posts.has(cell) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path):
+				town.Posts.depart(town,post,id)
+	for p in s.carriers:
+		if p.has("pack") and (gone.has(p.badge) or crosses(cut,s.mules[p.pack].path) and s.mules[p.pack].phase=="out"):
+			town.PackTrains.release(town,p)
+	Streets.clear(s,cut)
+	s.erase("cuts")
+	town.closing={}
+	town.reindex()
+	town.notify("Road cleared  ·  Crews released","road")

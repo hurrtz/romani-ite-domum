@@ -17,10 +17,12 @@ const Crew = preload("crews.gd")
 const Forester = preload("forester.gd")
 const Woodland = preload("woodland.gd")
 const Wildlife = preload("wildlife.gd")
+const Roadworks = preload("roadworks.gd")
 const Streets = preload("streets.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
 var sections: RefCounted
+var closing := {}
 
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
@@ -132,6 +134,7 @@ func reindex() -> void:
 	Posts.rebuild(s,sections)
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads,sections.owner)
+	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
 	relics = Landmarks.discover(self)
 	crossings = Trails.crossings(s)
@@ -280,6 +283,8 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"
+	if auto_road and Roadworks.crosses(closing,spur(cell)):
+		return "Wait for the road to clear"
 	if auto_road and spur(cell).is_empty():
 		return "No clear road to the village"
 	return ""
@@ -309,6 +314,8 @@ func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)
 	if line.is_empty():
 		return "No clear path between those plots"
+	if Roadworks.crosses(closing,line):
+		return "Wait for the road to clear"
 	if line.size()<2 or (line.size()==2 and s.sites.has(first) and s.sites.has(last)):
 		return "Leave room for a flag at the door"
 	if line.size()==2 and sections.owner.has(G.edge(first,last)):
@@ -328,47 +335,25 @@ func upgrade_road(cell: int) -> String:
 	revision += 1
 	return ""
 
-func toggle_flag(cell: int) -> String:
-	if not s.roads.has(cell):
-		return "Choose a stretch of road"
+func add_flag(cell: int) -> String:
 	if s.markers.has(cell):
-		if sections.flags[cell]!="Relay":
-			return "Choose Destroy flag to clear its roads"
-		s.markers.erase(cell)
-	else:
-		s.markers[cell] = true
+		return "There is already a flag here"
+	if not s.roads.has(cell) and not open_land.has(cell):
+		return "Choose open ground or a road"
+	if closing and closing.cells.has(cell):
+		return "Wait for the road to clear"
+	s.roads[cell]=true
+	s.markers[cell]=true
 	reindex()
 	return ""
 
+func toggle_flag(cell: int) -> String:
+	if not s.markers.has(cell):
+		return add_flag(cell)
+	return "Choose Destroy flag to clear its roads"
+
 func remove_road(cell: int) -> String:
-	if not s.roads.has(cell):
-		return "Choose a road"
-	if Crew.on_route(s,cell):
-		return "Workers are on their way to a new workshop"
-	if Builders.busy(s,cell):
-		return "Builders are walking this road"
-	if Garrison.marching(s,cell):
-		return "A guard is using this route"
-	for q in s.freight.values():
-		if cell in q.path.slice(q.cursor):
-			return "A carrier is using this route"
-	var plan := Streets.clearance(s,sections,cell)
-	for index in plan.lines:
-		if s.carriers[index].job>=0:
-			return "A carrier is using this route"
-	var preview := {"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
-	Streets.clear(preview,plan)
-	var future := Sections.new(preview)
-	var reachable := G.connected(preview.roads,future.owner)
-	for site in s.sites:
-		if site==G.HOME or not connected(site):
-			continue
-		var remains:=false
-		for d in G.STEPS:
-			if reachable.has(site+d) and future.flags.has(site+d):
-				remains=true
-		if not remains:
-			return "Lay another route to this building first"
-	Streets.clear(s,plan)
-	reindex()
-	return ""
+	return Roadworks.order(self,cell)
+
+func open_trip(a: int,b: int) -> bool:
+	return closing.is_empty() or (not closing.disconnected.has(a) and not closing.disconnected.has(b) and not Roadworks.crosses(closing,route(a,b)))

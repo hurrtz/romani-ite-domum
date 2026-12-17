@@ -260,7 +260,7 @@ func source_for(dest: int, good: String) -> int:
 		# Two stores must never keep topping up each other.
 		if stocking and s.sites[i].kind=="store":
 			continue
-		if i == dest or not supplies(i,good) or available(i, good) <= 0:
+		if i == dest or not supplies(i,good) or available(i, good) <= 0 or not open_trip(i,dest):
 			continue
 		var distance: int = journey(i,dest).time
 		if distance > 0 and distance < best:
@@ -269,7 +269,7 @@ func source_for(dest: int, good: String) -> int:
 	return nearest
 
 func request(src: int, dst: int, good: String) -> void:
-	if src < 0:
+	if src < 0 or not open_trip(src,dst) or not connected(src) or not connected(dst):
 		return
 	var trip := route(src,dst)
 	assert(trip.size() >= 3)
@@ -358,7 +358,8 @@ func dispatch() -> void:
 	for cell in stalls:
 		if s.freight.size()+Surplus.LOT>capacity:
 			break
-		Surplus.book(self,cell,s.sites[cell])
+		if open_trip(G.HOME,cell):
+			Surplus.book(self,cell,s.sites[cell])
 	if s.freight.size()>=capacity:
 		return
 	# When all slots fill, start next time after the last supplier.
@@ -593,6 +594,7 @@ func advance() -> void:
 		Assignments.hire(self,pool)
 		Posts.staff(self,pool)
 	walk()
+	Roadworks.finish(self)
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]
 		if b.has("crew") and b.paused:

@@ -11,8 +11,8 @@
 
 ## Planning
 
-- A village begins with a Hall, woodcutters, a forester, stonecutters, farm, cottage and fishing hut. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
-- A build order can wait for supplies. Automatic connections are optional. A disconnected site waits for a road. A road removal must preserve access to connected buildings and active routes.
+- A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
+- A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
@@ -42,6 +42,7 @@ Account for stock at the requesting site and parcels already assigned there. Tra
 ## Road traffic
 
 - Mark the two ends of a road. Carry each load from flag to flag over every intervening bend, whatever the length. Add an intermediate flag only by player choice. A branch begins or ends at a flag. Touching streets stay separate unless the player connects them. A door opens onto an adjacent flag.
+- Destroy a flag to clear all its incident roads until the next stop in each direction. Keep the surrounding flags. Let the final cargo pass before lifting a busy road. Return released carriers to their actual homes and pack animals to the Hall.
 - A delivery may be on a shoulder, in a pannier or waiting at a flag. It counts only once and stays booked to its destination. Changing flags preserves all loads. A split keeps a carrier with their load and mule. A merge gives a laden team the combined section first. Other goods wait at the last plot reached until a carrier comes for them.
 - Recent laden crossings add to a stretch's wear. The count decays by 0.8% per second. At ten, reinforce the crossing and pave both adjacent road plots. Assign the village's first two mules to reinforced sections. A mule lets its carrier move 24% faster and take a second load in the same direction.
 - Shell paving buys speed early. It does not award a mule. Clearing an edge removes its accumulated traffic improvements.

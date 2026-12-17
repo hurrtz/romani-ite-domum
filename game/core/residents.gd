@@ -71,6 +71,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
+	p.erase("last_lane")
 	p.duty=""
 	p.site=-1
 	p.seat=-1

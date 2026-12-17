@@ -82,7 +82,7 @@ static func incoming(s: Dictionary, cell: int) -> Dictionary:
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
-	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell):
+	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(G.HOME,cell):
 		return "Choose a connected garrison"
 	if cell == s.mission.get("post"):
 		return "Wait for the party to return"
@@ -171,7 +171,7 @@ static func assign(town) -> void:
 	var fewest := 100
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell):
+		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(G.HOME,cell):
 			continue
 		var number := roster(s,cell,true).size()
 		if number < b.beds and number < fewest:
