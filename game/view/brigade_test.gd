@@ -49,7 +49,10 @@ func run() -> void:
 		var reloaded:=false
 		var total:=c+3
 		for t in 1400+sim.Blueprint.seconds(kind)*sim.HZ:
+			var pending:bool=not here.ready
+			var revision:int=sim.revision
 			sim.advance()
+			if pending and here.ready:assert(sim.revision>revision)
 			for p in sim.s.people.values():
 				if p.duty=="build" or last.has(p.id):trace(sim.s,p,last)
 			if here.ready:

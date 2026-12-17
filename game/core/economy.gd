@@ -470,8 +470,9 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			Residents.settle(s,cell)
 			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
-			if b.kind == "farm":
-				revision += 1
+			# Replace the scaffold entrance with this elevation’s actual
+			# sill in the street, stone pavers and outdoor walks.
+			revision += 1
 		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
