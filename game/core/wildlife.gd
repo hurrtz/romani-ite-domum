@@ -10,7 +10,7 @@ const RAMBLE := 3.3
 # All species stand a little in front of a tree root. Follow this
 # individual spot when the hunter reads the tracks, even on a reload.
 static func ground(a:Dictionary,plot:int) -> Vector2:
-	return G.pos(plot)+Vector2(posmod(a.home*7,21)-10,10+posmod(a.home,5))
+	return G.pos(plot)+Vector2(posmod(G.seed_key(a.home)*7,21)-10,10+posmod(G.seed_key(a.home),5))
 
 static func clear(s: Dictionary, cell: int) -> bool:
 	return s.land.get(cell) in ["","tree"] and not s.sites.has(cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
@@ -82,7 +82,7 @@ static func advance(s: Dictionary) -> void:
 				if other.arrived>s.tick:
 					taken[other.from] = true
 		a.cycle += 1
-		var key := hash(Vector3i(s.seed,a.home,a.cycle))
+		var key := hash(Vector3i(s.seed,G.seed_key(a.home),a.cycle))
 		var goal := target(s,a,taken,key)
 		a.from = a.cell
 		a.cell = goal

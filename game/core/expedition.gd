@@ -185,7 +185,7 @@ static func round_won(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -
 	# the two attempt counters separate and preserve the original battle seed.
 	var rng := RandomNumberGenerator.new()
 	var attempt: int = e.get("games",0)+7003 if m.choice=="games" else e.attempts
-	rng.seed = s.seed*7187 + m.cell*2131 + attempt*31 + index
+	rng.seed = s.seed*7187 + G.seed_key(m.cell)*2131 + attempt*31 + index
 	var ours := strength(s,m.crew) + rng.randi_range(-2,2)
 	var theirs := opponent(e,m.choice) + rng.randi_range(-2,2)
 	return ours>=theirs

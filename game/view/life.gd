@@ -143,7 +143,7 @@ func create_groves() -> void:
 			tours[site] = Activity.tour(model,site,channels.get(site,PackedVector2Array()))
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
-		rng.seed = hash(Vector2i(cell,model.s.seed))
+		rng.seed = hash(Vector2i(G.seed_key(cell),model.s.seed))
 		var p := G.pos(cell)
 		match model.s.land[cell]:
 			"tree":
@@ -155,9 +155,9 @@ func create_groves() -> void:
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0:
-					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(cell),4)] if season != 3 else 39,.85)
+					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(G.seed_key(cell)),4)] if season != 3 else 39,.85)
 			"rock":
-				var ridge: int = ROCKS[posmod(hash(Vector2i(cell,model.s.seed)),ROCKS.size())]
+				var ridge: int = ROCKS[posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),ROCKS.size())]
 				prop(p,ridge,rng.randf_range(.85,1.14))
 			_:
 				var patch := rng.randf()
@@ -167,7 +167,7 @@ func create_groves() -> void:
 				if cropland.has(cell):
 					continue
 				if patch < (.63 if season==3 else .78):
-					var sample := posmod(hash(Vector2i(cell,model.s.seed)),127)
+					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)
 					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
 					if G.elevation(G.unproject(p+delta),model.s.seed,model.s.options["size"],shape) < .35:
 						delta *= .2

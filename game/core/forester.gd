@@ -126,7 +126,7 @@ static func phase(job: Dictionary, elapsed: float) -> int:
 static func work(town, cell: int, b: Dictionary) -> void:
 	var s: Dictionary = town.s
 	if not b.has("tending"):
-		if (s.tick+cell)%5:
+		if (s.tick+G.seed_key(cell))%5:
 			return
 		var path := choose(s,cell)
 		if path.is_empty():

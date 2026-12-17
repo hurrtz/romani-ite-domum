@@ -13,7 +13,8 @@ const Founders = preload("founders.gd")
 const Settlement = preload("settlement.gd")
 const Visitors = preload("visitors.gd")
 const Fronts = preload("fronts.gd")
-const VERSION := 8
+const OldGrid=preload("old_grid.gd")
+const VERSION := 9
 # Only versions six and seven have the old 42-tool Hall. Keep this
 # migration independent of future changes to the founding inventory.
 const FAIR_KITS := [
@@ -68,7 +69,8 @@ func island(s: Dictionary) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version in [1,2,3,4,5,6,7]:
+	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=8:
+		if not OldGrid.upgrade(envelope.get("state")):return false
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
@@ -93,7 +95,7 @@ func migrate(envelope: Dictionary) -> bool:
 				Village.Wildlife.start(town)
 			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
 				return false
-			if envelope.version>=6:
+			if envelope.version in [6,7]:
 				if not town.get("equipment") is Dictionary:
 					return false
 				for key in FAIR_KITS:

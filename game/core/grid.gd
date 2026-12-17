@@ -4,9 +4,9 @@ const Shores = preload("shores.gd")
 const Options = preload("island_options.gd")
 
 # Cells use integer keys. The origin of the public offsets is the Hall.
-const SIDE := 37
+const SIDE := 117
 const COUNT := SIDE * SIDE
-const CENTER := 18
+const CENTER := 58
 const HOME := CENTER * SIDE + CENTER
 const STEPS := [1, SIDE, -1, -SIDE]
 # Keep field trails and shoreline sampling cardinal in map space. Roads
@@ -21,6 +21,13 @@ static func at(x: int, y: int) -> int:
 
 static func offset(cell: int) -> Vector2:
 	return Vector2(cell % SIDE - CENTER, floori(float(cell) / SIDE) - CENTER)
+
+# Preserve draws in the original square when enlarging the address space.
+# New cells get disjoint keys even on the first and last rows.
+static func seed_key(cell:int) -> int:
+	var p:=offset(cell)
+	if absf(p.x)<=18 and absf(p.y)<=18:return 684+int(p.x)+37*int(p.y)
+	return 1369+cell
 
 static func project(p: Vector2) -> Vector2:
 	return Vector2(p.x - p.y, p.x + p.y) * HALF
@@ -83,7 +90,8 @@ static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
 	var pieces:=Shores.profile(world_seed,options)
-	for i in COUNT:
+	for address in 37*37:
+		var i:=at(address%37-18,floori(address/37.)-18)
 		var p := offset(i)
 		var altitude := elevation(p, world_seed,options["size"],pieces)
 		if altitude < 0.36:
@@ -98,7 +106,7 @@ static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary
 				feature = "tree"
 			# Preserve all ordinary draws. Change only a subset of the
 			# existing groves on sparse islands or open ground on rich ones.
-			var sample := posmod(hash(Vector2i(i,world_seed)),1000)
+			var sample := posmod(hash(Vector2i(address,world_seed)),1000)
 			if options.resources==0 and sample<468:
 				feature = ""
 			elif options.resources==2 and feature=="" and sample<195:

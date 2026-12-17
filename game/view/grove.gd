@@ -1,5 +1,6 @@
 extends RefCounted
 
+const G = preload("../core/grid.gd")
 const Frames = preload("frames.gd")
 const Trees = preload("../art/crowns.gd")
 const STANDING = preload("../art/grove_atlas.gd")
@@ -19,13 +20,13 @@ const HABITATS := [
 
 static func species(s: Dictionary, cell: int) -> int:
 	var choices: Array = HABITATS[s.options.get("landscape",0)]
-	return choices[posmod(hash(Vector2i(cell,s.seed)),choices.size())]
+	return choices[posmod(hash(Vector2i(G.seed_key(cell),s.seed)),choices.size())]
 
 static func label(s: Dictionary, cell: int) -> String:
 	return Trees.NAMES[species(s,cell)]
 
 static func form(s: Dictionary, cell: int) -> int:
-	var other := posmod(hash(Vector2i(s.seed,cell)),2)
+	var other := posmod(hash(Vector2i(s.seed,G.seed_key(cell))),2)
 	return species(s,cell)+other*TYPES
 
 static func colour(model: int, season: int) -> Color:

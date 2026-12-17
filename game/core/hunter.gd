@@ -70,7 +70,7 @@ static func deliver(town, b: Dictionary) -> void:
 static func work(town, cell: int, b: Dictionary) -> void:
 	var s: Dictionary = town.s
 	if not b.has("hunt"):
-		if (s.tick+cell)%9 or not town.producing(cell):
+		if (s.tick+G.seed_key(cell))%9 or not town.producing(cell):
 			return
 		var trails: Dictionary = town.woodland_walks(cell)
 		var job := choose(s,trails)

@@ -10,7 +10,7 @@ const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees}
 
 static func root(s:Dictionary,cell:int) -> Vector2:
 	# Planting on a meadow must use the same root as the adult tree.
-	var key:=posmod(hash(Vector2i(s.seed,cell)),325)
+	var key:=posmod(hash(Vector2i(s.seed,G.seed_key(cell))),325)
 	return G.pos(cell)+Vector2(key%25-12,floori(key/25.)-6)
 
 static func trim(swings:float,side:float) -> Vector2:

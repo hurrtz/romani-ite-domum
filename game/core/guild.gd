@@ -60,7 +60,7 @@ func location(kind: String) -> int:
 		if crosses_cove:
 			continue
 		var score := 3.2 * road.size() + G.offset(cell).distance_to(G.offset(focus))
-		score += G.offset(cell).length() * 0.3 + fmod(cell*0.577 + s.seed*0.018, 1.0)*0.9
+		score += G.offset(cell).length() * 0.3 + fmod(G.seed_key(cell)*0.577 + s.seed*0.018, 1.0)*0.9
 		if score < best:
 			best = score
 			choice = cell
