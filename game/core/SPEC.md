@@ -32,7 +32,7 @@ A finished cottage houses four residents, a courtyard house ten, terraced homes 
 - The guided village can ship ten consignments at once. Each further household adds room for three. A household eats salted or fresh meat, fish or bread every 42 seconds if available. Remember which portion each family actually ate until it needs another. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Keep new foundations clear of a current field trip or expedition until the return. A party leaves through the staffed building’s entrance and follows roads and clear ground when possible. A blocked land route prevents departure.
 - Only foresters replant trees. Granite remains accessible. A workshop stops while paused or disconnected. Let a surveyor walk to the site, then level the plot while supplies arrive. Wait for level ground, a full construction crew and every material before assembly. Keep materials on site until completion and return them to the Hall if the project is cancelled.
-- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
+- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. Count the walk along the quay before loading begins. Let the crew go home along the same planks. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
 
@@ -71,7 +71,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## The Long Crossing
 
-After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A staffed watch post or larger garrison must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
+After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A staffed watch post or larger garrison must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Each worker walks through the one gate, around the yard and along a slipway to a separate position beside the hull. The length of that walk contributes to the time needed to staff the yard. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
 
 **Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.
 
