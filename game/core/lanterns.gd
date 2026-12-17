@@ -100,7 +100,7 @@ static func culture(port: int, chosen: int) -> int:
 
 static func start(town, port: int, chosen: int) -> void:
 	var chapter: Dictionary = PORTS[port]
-	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings)
+	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings,chapter.settings["size"]==2)
 	var s: Dictionary = town.s
 	s.campaign = {"port":port,"done":-1}
 	if port==1:

@@ -169,7 +169,7 @@ func create_groves() -> void:
 				if patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)
 					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
-					if G.elevation(G.unproject(p+delta),model.s.seed,model.s.options["size"],shape) < .35:
+					if G.elevation(G.unproject(p+delta),model.s.seed,G.Options.chart(model.s),shape) < .35:
 						delta *= .2
 					prop(p+delta,id,.67+(sample%7)*.053)
 

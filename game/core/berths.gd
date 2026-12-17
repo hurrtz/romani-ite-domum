@@ -42,7 +42,7 @@ static func channel(s:Dictionary,cell: int, small := false, lanes := {}) -> Pack
 	var best := -INF
 	var result := PackedVector2Array()
 	var side := G.unproject(Vector2(31 if small else 63,0))
-	var size: int = s.options["size"]
+	var size:=G.Options.chart(s)
 	var shape:=G.Shores.profile(s.seed,s.options)
 	var target := 0.95 if small else 3.6
 	var preferred := seaward(s,cell).normalized()
@@ -97,7 +97,7 @@ static var _surveys := {}
 # Both the hull and the workers use one survey. Only the terrain and the
 # ordered list of coastal berths affect it. Never retain a settlement here.
 static func survey(s:Dictionary) -> Dictionary:
-	var key:=[s.seed,s.options["size"],s.options.get("landscape",0)]
+	var key:=[s.seed,G.Options.chart(s),s.options.get("landscape",0)]
 	for cell in s.sites:
 		var kind:String=s.sites[cell].kind
 		if kind=="pier" or kind in JOBS:key.append(Vector2i(cell,JOBS.find(kind)))

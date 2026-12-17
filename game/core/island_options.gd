@@ -10,7 +10,10 @@ const LABELS := {
 	"resources":["Sparse","Balanced","Abundant"],
 	"supplies":["Lean","Standard","Generous"]
 }
-const RADII := [11.4,13.9,16.3]
+const ORIGINAL:=3
+const RADII := [11.4,13.9,16.3,16.3]
+const WIDE_MEADOW:=2.5
+const WIDE_COAST:=3.15
 const GAME_DENSITY := [.64,1.0,1.42]
 const VILLAGE := [
 	{"goods":{"board":3,"stone":2,"bread":1},"shells":0},
@@ -22,6 +25,16 @@ const SHORE := [
 	{"goods":{"log":3,"bread":2},"shells":0},
 	{"goods":{"log":6,"board":8,"stone":5,"bread":5},"shells":12}
 ]
+
+static func chart(s:Dictionary) -> int:
+	return ORIGINAL if s.get("original_coast",false) else s.options["size"]
+
+static func extent(size:int,headlands:bool) -> float:
+	if size!=2:return 1.
+	return WIDE_COAST if headlands else WIDE_MEADOW
+
+static func scale_of(s:Dictionary) -> float:
+	return extent(chart(s),s.options.has("landscape"))
 
 static func valid(values: Variant) -> bool:
 	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape")):

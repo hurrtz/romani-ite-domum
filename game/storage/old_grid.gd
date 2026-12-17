@@ -42,6 +42,7 @@ static func record(value:Variant, points:=[], paths:=[]) -> bool:
 static func town(s:Variant) -> bool:
 	if not s is Dictionary or not s.get("sites") is Dictionary:return false
 	if not s.sites.has(HALL):return s.sites.has(G.HOME)
+	if s.get("options") is Dictionary and s.options.get("size")==2:s.original_coast=true
 	for field in PLOTS+EDGES:
 		if not s.has(field):continue
 		if not s[field] is Dictionary:return false

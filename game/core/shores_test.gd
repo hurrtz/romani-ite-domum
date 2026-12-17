@@ -21,7 +21,7 @@ func _init() -> void:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=1234
 	var cases:=0
-	var low:=999
+	var low:=G.COUNT
 	var high:=0
 	for r in range(1,Shores.NAMES.size()):
 		Options.choose_coast(settings,r)
@@ -45,7 +45,7 @@ func _init() -> void:
 				for plot in [G.at(4,0),G.at(4,-1)]:assert(G.coast(s.land,plot) and s.land[plot]=="")
 				for point in s.land:
 					var v:=G.offset(point)
-					assert(absf(v.x)<18 and absf(v.y)<18)
+					assert(absf(v.x)<G.CENTER and absf(v.y)<G.CENTER)
 					assert(G.elevation(v,number,i,shape)>.35,str([v,settings,number]))
 				last=s.land.size()
 				low=mini(low,last)

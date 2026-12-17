@@ -64,54 +64,63 @@ static func near(cell: int, radius: float) -> Array:
 # A continuous shoreline shared by the land mask and terrain renderer.
 static func elevation(p: Vector2, world_seed: int, size := 1, pieces := PackedVector4Array()) -> float:
 	var a := (world_seed % 1009) * 0.063
-	var v := p + Vector2(1.7, 1.8)
+	var scale:=Options.extent(size,not pieces.is_empty())
+	var q:=p/scale
+	var v := q + Vector2(1.7, 1.8)
 	var angle := v.angle()
 	var r: float = Options.RADII[size] + 1.15 * sin(5 * angle + a) + 0.73 * cos(8 * angle - a)
-	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a)
-	# A sheltered inlet always reaches the landing east of the Hall.
-	var inlet := (p - Vector2(10.3, 0.55)).length() - 5.38
-	var reef := 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, absf(p.y))
+	r += 0.45 * sin(q.x * 1.25 - q.y * 0.62 + a) + 0.35 * sin(q.y * 1.65 + a)
 	var level:=r-v.length()
 	if not pieces.is_empty():
-		level=Shores.shape(p,level,pieces)
+		level=Shores.shape(q,level,pieces)
+	# Keep the landing, beach and first sea lane at their usual scale.
+	var inlet := (p - Vector2(10.3, 0.55)).length() - 5.38
+	var reef := 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, absf(p.y))
+	if scale>1.0:
+		level=level*scale+.32*sin(p.y*1.1+a)*cos(p.x*.9-a)+.17*sin(p.x*1.55+p.y*.63)
 	level=minf(level,inlet+reef)
-	if size==2 or not pieces.is_empty():
-		# Roll off the outer headlands before the last row of the integer
-		# grid. Keep the inlet open to the east even on the widest island.
-		var rim := 17.76-maxf(absf(p.x),absf(p.y))
+	if size>=2 or not pieces.is_empty():
+		var rim := 17.76*scale-maxf(absf(p.x),absf(p.y))
 		var mix_rim := maxf(0.0,1.6-absf(level-rim))
 		level = minf(level,rim)-mix_rim*mix_rim/6.4
 		if p.x>10.3:
-			level = minf(level,absf(p.y-.55)-3.5+reef)
+			var gulf:=p.y-.55
+			var width:=3.5
+			if scale>1.0:
+				var east:=p.x-10.3
+				gulf-=2.2*sin(east*.23)*smoothstep(0.,8.,east)
+				width+=east*.22
+			level = minf(level,absf(gulf)-width+reef)
 	return level
 
-static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary:
+static func generate(world_seed: int, options := Options.STANDARD, original:=false) -> Dictionary:
 	var land := {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
 	var pieces:=Shores.profile(world_seed,options)
-	for address in 37*37:
-		var i:=at(address%37-18,floori(address/37.)-18)
-		var p := offset(i)
-		var altitude := elevation(p, world_seed,options["size"],pieces)
-		if altitude < 0.36:
-			continue
-		var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
-		var chance := rng.randf()
-		var feature := ""
-		if altitude >= 1.0 and p.length() > 4.15:
-			if chance < 0.065:
-				feature = "rock"
-			elif chance < grove + 0.09:
-				feature = "tree"
-			# Preserve all ordinary draws. Change only a subset of the
-			# existing groves on sparse islands or open ground on rich ones.
-			var sample := posmod(hash(Vector2i(address,world_seed)),1000)
-			if options.resources==0 and sample<468:
-				feature = ""
-			elif options.resources==2 and feature=="" and sample<195:
-				feature = "rock" if sample<41 else "tree"
-		land[i] = feature
+	var size:int=Options.ORIGINAL if original else options["size"]
+	var radius:=ceili(17.76*Options.extent(size,not pieces.is_empty()))
+	for y in range(-radius,radius+1):
+		for x in range(-radius,radius+1):
+			var p:=Vector2(x,y)
+			var altitude := elevation(p,world_seed,size,pieces)
+			if altitude < 0.36:
+				continue
+			var i:=at(x,y)
+			var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
+			var chance := rng.randf()
+			var feature := ""
+			if altitude >= 1.0 and p.length() > 4.15:
+				if chance < 0.065:
+					feature = "rock"
+				elif chance < grove + 0.09:
+					feature = "tree"
+				var sample := posmod(hash(Vector2i(seed_key(i),world_seed)),1000)
+				if options.resources==0 and sample<468:
+					feature = ""
+				elif options.resources==2 and feature=="" and sample<195:
+					feature = "rock" if sample<41 else "tree"
+			land[i] = feature
 	# Frame the village and guarantee nearby timber and granite on every seed.
 	for off in [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
 			Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
@@ -121,7 +130,7 @@ static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary
 		land[at(off.x, off.y)] = "rock"
 	for off in [Vector2i(-4, 1), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
 		land[at(off.x, off.y)] = ""
-	if not pieces.is_empty():
+	if size==2 or not pieces.is_empty():
 		# A beach may include offshore sandbars. No plot, tree, animal
 		# or discovery belongs there if a road cannot reach it.
 		var mainland:=connected(land)

@@ -45,15 +45,16 @@ var footpaths := {}
 var revision := 0
 var notices := []
 
-func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void:
-	assert(Options.valid(options))
+func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
+	assert(Options.valid(options) and (not original or options["size"]==2))
 	s = {
-		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
 		"ribbon": false
 	}
+	if original:s.original_coast=true
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)

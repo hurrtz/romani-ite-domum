@@ -20,13 +20,14 @@ static func start(s: Dictionary) -> void:
 	var homes := {}
 	var places := [G.at(-2,3),G.at(-2,-2),G.at(3,-2),G.at(0,4)]
 	var density: float = G.Options.GAME_DENSITY[s.get("options",G.Options.STANDARD).resources]
-	var count := clampi(roundi(s.land.size()/24.0*density),8,52)
+	var wide:bool=s.land.size()>1000
+	var count := clampi(roundi(s.land.size()/(32. if wide else 24.)*density),8,320 if wide else 52)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(s.seed,1743))
 	var choices: Array = s.land.keys()
 	# Seed a few familiar clearings and then spread out across the island.
 	# Avoid global RNG and iteration over all pairs of land plots.
-	for turn in 420:
+	for turn in maxi(420,count*7):
 		var cell: int = places[turn] if turn<places.size() else choices[rng.randi_range(0,choices.size()-1)]
 		if homes.has(cell) or not clear(s,cell):
 			continue
@@ -93,7 +94,7 @@ static func advance(s: Dictionary) -> void:
 		a.next = a.arrived+23+key%42
 
 static func valid(s: Dictionary) -> bool:
-	if not s.get("wildlife") is Array or s.wildlife.size()>64:
+	if not s.get("wildlife") is Array or s.wildlife.size()>(320 if s.land.size()>1000 else 64):
 		return false
 	var occupied := {}
 	var homes := {}

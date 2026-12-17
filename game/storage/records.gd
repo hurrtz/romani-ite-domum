@@ -105,8 +105,9 @@ static func base(s: Variant) -> bool:
 			return false
 	# Buildings and planting change a plot's contents. Their locations
 	# survive a reload only if the chart still shows the same dry land.
-	if s.has("options") and (s.options.has("landscape") or s.has("campaign")):
-		var coast := G.generate(s.seed,s.options)
+	if s.has("original_coast") and (not is_same(s.original_coast,true) or not s.has("options") or s.options["size"]!=2):return false
+	if s.has("options") and (s.options.has("landscape") or s.has("campaign") or s.options["size"]==2):
+		var coast := G.generate(s.seed,s.options,s.has("original_coast"))
 		if coast.size()!=s.land.size() or not s.land.has_all(coast.keys()):
 			return false
 	if not s.sites.has(G.HOME):
@@ -141,6 +142,6 @@ static func towns(state: Variant) -> Array:
 		return []
 	if other.seed!=state.seed or other.tick!=state.tick or other.get("culture")!=state.get("culture"):
 		return []
-	if other.get("options")!=state.get("options"):
+	if other.get("options")!=state.get("options") or other.has("original_coast")!=state.has("original_coast"):
 		return []
 	return [state,other]

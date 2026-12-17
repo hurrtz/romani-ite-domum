@@ -16,7 +16,7 @@ func _init() -> void:
 		var town := Sim.new()
 		var old: Dictionary = c.settings.duplicate()
 		old.erase("landscape")
-		town.begin(c.seed,c.mode,Story.culture(i,0),old)
+		town.begin(c.seed,c.mode,Story.culture(i,0),old,old["size"]==2)
 		town.s.campaign = {"port":i,"done":-1}
 		assert(hash(town.s.land.keys().map(Sim.G.seed_key))==MEADOW[i])
 		assert(disk.valid(envelope(town.s)))
