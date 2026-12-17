@@ -72,7 +72,7 @@ const SOUNDS := {
 	"well":[["water",.49]],
 	"oven":[["fire",.38],["scrape",.75]],
 	"mine":[["mill",.43]],
-	"quarry":[["granite",.34,.66,.68]],
+	"quarry":[["granite",.32],["granite",.384],["granite",.448],["granite",.512],["winch",.842]],
 	"kiln":[["fire",.28,1.64,.8]],
 	"foundry":[["fire",.33,1.76,.75],["water",.8]],
 	"smith":[["anvil",.07,1,.91]],
@@ -239,6 +239,20 @@ func visit(s: Dictionary, events: Array) -> void:
 		var pos := G.pos(m.route[i]).lerp(G.pos(m.route[i+1]),along-i)
 		events.append(["hooves",pos,m.cell,2])
 
+static func source_point(town, cell: int, id: String) -> Vector2:
+	var b:Dictionary=town.s.sites[cell]
+	if b.has("harvest") and id!="planks":return G.pos(b.harvest.tree)
+	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
+	if b.has("tending"):return G.pos(b.tending.tree)
+	if b.kind=="quarry" and id=="granite":
+		var ways:Array=town.gathering_routes(cell,"quarry")
+		if ways:return G.pos(ways[0][-1])
+	if b.kind=="quarry" and id=="winch":
+		# The crane is opposite the side of the door on every shore.
+		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
+		return G.pos(cell)+Anchors.PULLEYS[town.s.culture]*side
+	return G.pos(cell)
+
 func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Dictionary:
 	var s: Dictionary = town.s
 	var events := []
@@ -253,12 +267,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 			continue
 		var id := work(town,cell,old)
 		if id:
-			var origin: int = b.harvest.tree if b.has("harvest") and id!="planks" else cell
-			if b.has("hunt") and id!="flag":
-				origin = b.hunt.trail.back()
-			if b.has("tending"):
-				origin = b.tending.tree
-			events.append([id,G.pos(origin),cell,2 if id=="fall" else 0])
+			events.append([id,source_point(town,cell,id),cell,2 if id=="fall" else 0])
 	history = current
 	for p in s.carriers:
 		if p.has("receipt") and p.receipt.tick>tick and p.receipt.tick<=s.tick and p.job<0:

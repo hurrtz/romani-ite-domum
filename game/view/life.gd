@@ -230,6 +230,9 @@ func mark_parcel() -> void:
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
 	if not town.Assignments.ready(b): return {}
+	if b.kind=="quarry" and (b.progress>0 or town.producing(cell)):
+		var path:=Activity.tour(town,cell)
+		return Activity.Quarry.job(town,cell,path,alpha)
 	if b.has("hunt"):
 		return Tracker.job(town,cell,alpha)
 	if b.has("tending"):
@@ -458,7 +461,7 @@ func _draw() -> void:
 				staff.cell=-1
 			"resident","pack","tend": Errands.draw(self,obj)
 			"work":
-				if obj[3]!="pier" or not Activity.embarked(obj[5]):
+				if Activity.visible(obj):
 					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
 				Activity.draw_worker(self,obj,elapsed)
 			"farmer":
@@ -713,6 +716,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
+	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
 	if kind == "mill":
 		var hub := p + Pen.MILL_HUB*Pen.direction(model.s.culture,kind,site.facing)
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)

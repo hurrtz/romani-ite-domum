@@ -124,8 +124,8 @@
     },
     {
       "piece": "quarry-saffron",
-      "image": "98a28412-8e7d-402d-a73a-71569c277ca4",
-      "seed": 85309,
+      "image": "e9d9d4be-7d86-42dc-b7c9-34579fed3a8b",
+      "seed": 103724,
       "width": 248,
       "height": 248
     },
@@ -138,10 +138,10 @@
     },
     {
       "piece": "quarry-jade",
-      "image": "f9ad61df-3fdf-4c8c-a265-44379c55982a",
-      "seed": 62982,
-      "width": 216,
-      "height": 208
+      "image": "635c7ead-418e-421e-9acb-4cbca8d05554",
+      "seed": 105182,
+      "width": 248,
+      "height": 248
     },
     {
       "piece": "farm-aur",
