@@ -32,7 +32,7 @@ static func apron(s: Dictionary, cell: int) -> Rect2:
 static func hides(s: Dictionary, obj: Array, area: Rect2, depth: float) -> bool:
 	if obj[1] not in ["tree","house","plan","prop"]:return false
 	var place: Vector2=obj[2]
-	if place.y<=depth or place.y>depth+166 or place.x<area.position.x-86 or place.x>area.end.x+86:
+	if place.y<=depth or place.y>depth+206 or place.x<area.position.x-104 or place.x>area.end.x+104:
 		return false
 	match obj[1]:
 		"tree":return Forestry.screens(s,obj,area,depth)

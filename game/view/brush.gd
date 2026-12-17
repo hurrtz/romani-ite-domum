@@ -91,7 +91,7 @@ static func swing(seconds: float) -> int:
 
 static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale: float, tint: Color, seconds: float) -> void:
 	if kind=="hall":
-		Frames.draw(on,BELL,swing(seconds),p+Measurements.BELLS[culture]*scale,scale,tint)
+		Frames.draw(on,BELL,swing(seconds),p+Measurements.BELLS[culture]*scale,scale*Measurements.BELL_SCALE[culture],tint)
 	var site := key(culture,kind)
 	if not Measurements.MASTS.has(site):
 		return
@@ -179,6 +179,23 @@ static func street_light(on: Node2D, pole: Vector2, night: float) -> void:
 	if night>.03:
 		var light: Color = on.modulate
 		on.draw_rect(Rect2(a-Vector2(1.5,2),Vector2(3,4)),Color(1.0/light.r,.87/light.g,.44/light.b,night))
+
+# One bit per world pixel. No texture readback on the first hover.
+static var hall_masks:={}
+static func hall_at(culture:int,side:int,point:Vector2) -> bool:
+	var sheet=FACADES[profile(culture,side)]
+	if reflected(culture,"hall",side):point.x=-point.x
+	var bell:Vector2=Measurements.BELLS[culture]
+	if Rect2(bell-Vector2(7,1),Vector2(14,12)).has_point(point):return true
+	for mast in Measurements.MASTS.get(key(culture,"hall"),[]):
+		if Rect2(Vector2(mast.x,mast.y-18),Vector2(23,15)).has_point(point):return true
+	var at:Vector2=point+sheet.PIVOT/sheet.DENSITY
+	var size:Vector2=sheet.SIZE/sheet.DENSITY
+	if not Rect2(Vector2.ZERO,size).has_point(at):return false
+	if not hall_masks.has(culture):
+		hall_masks[culture]=Marshalls.base64_to_raw(Measurements.HALLS[culture])
+	var i:=floori(at.y)*int(size.x)+floori(at.x)
+	return (hall_masks[culture][i>>3]&(1<<(i&7)))!=0
 
 static func silhouette(kind: String, culture: int, side:=0) -> Rect2:
 	var site := key(culture,kind)

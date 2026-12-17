@@ -275,7 +275,7 @@ func _draw() -> void:
 			objects.append(obj)
 	for cell in model.s.sites:
 		var p := G.pos(cell)
-		if visible_area.has_point(p):
+		if visible_area.has_point(p) or (cell==G.HOME and visible_area.grow(52.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready:
 				var work := Construction.plan(model,cell,fraction)
@@ -424,6 +424,8 @@ func _draw() -> void:
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
+			if obj[1]=="house" and obj[3]==G.HOME and distance.y>0:
+				blocking=Sightline.hides(model.s,obj,area,depth)
 			if blocking and ghost(obj,cut):
 				continue
 		match obj[1]:

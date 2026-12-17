@@ -563,7 +563,12 @@ func pick(point: Vector2) -> int:
 		for cell in shown().s.sites:
 			var base := G.pos(cell)
 			var p := pos - base
-			if base.y > depth and absf(p.x) < 34.0 and p.y <= 12.0 and p.y >= -52.0:
+			if base.y<=depth:continue
+			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
+			if cell==G.HOME and tool=="":
+				var s: Dictionary=shown().s
+				covers=world.life.Pen.hall_at(s.culture,s.sites[cell].facing,p)
+			if covers:
 				best = cell
 				depth = base.y
 		if best >= 0:
