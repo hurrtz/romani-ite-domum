@@ -213,8 +213,8 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pago
   house({x:-22,y:2,a:14,b:14,h:18,pitch:16,roof:straw})
   fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-78,banner)
 
-  yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimney,hoop,water,hay,cylinder,furnace,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
-    timber,sea,slate,moss,straw,tile,stone,heritage})
+  yards({s,start,house,bush,barrel,fence,support,canopy,hoop,water,cylinder,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
+    timber,sea,slate,moss,straw,tile,stone})
   harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,hoop,water,
     hay,cylinder,furnace,wheel,crate,trough,strut,banner,brass,
     timber,sea,slate,moss,straw,tile,stone})

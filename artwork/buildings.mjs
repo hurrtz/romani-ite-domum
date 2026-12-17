@@ -5,6 +5,7 @@ import {shore,windmills,ovens,boards} from './shoreline.mjs'
 import {Ramparts} from './rampart.mjs'
 import {aprons} from './aprons.mjs'
 import {guilds} from './guilds.mjs'
+import {woodtrades} from './woodtrades.mjs'
 import {watch,targets,castles} from './garrison.mjs'
 import {villagePlots} from './street.mjs'
 import {waterfront,beacons,sheaves,troughs} from './waterfront.mjs'
@@ -276,6 +277,7 @@ shore(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),penna
 waterfront(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 watch(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 guilds(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
+woodtrades(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 }
 const ramparts=new Ramparts()
 for(let profile=0;profile<layouts.length*2;profile++){

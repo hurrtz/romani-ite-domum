@@ -1,4 +1,4 @@
-import {rnd, pick, palette, tint} from './pixels.mjs'
+import {rnd, palette} from './pixels.mjs'
 import {vessel} from './harvest.mjs'
 
 // Woodland and workshop yards. Preserve the path from the trade equipment
@@ -11,9 +11,9 @@ const skin=palette('381e34 6d2532 962a35 b53e36 d17141 f4a455 f9d187')
 const steel=palette('292638 343544 475261 74797e 83a3a0 accebe fffad5')
 const glass=palette('12263c 154155 185e70 338880 64c8a9 91dcc2 dcffc7')
 
-export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimney,
-    hoop,water,hay,cylinder,furnace,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
-    timber,sea,slate,moss,straw,tile,stone,heritage}){
+export function yards({s,start,house,bush,barrel,fence,support,canopy,
+    hoop,water,cylinder,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
+    timber,sea,slate,moss,straw,tile,stone}){
   const lantern=(x,y)=>{
     s.line(x,y-6,x,y+6,ink)
     s.ellipse(x,y,4,5,ink)
@@ -47,123 +47,6 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
       s.dot(x+dx-1,y-10+dy,col[6])
     }
   }
-  function fir(x,y,h){
-    s.ellipse(x,y,10,4,0x243633,130)
-    support(x,y,h-4,5)
-    s.exposed=true
-    for(let i=0;i<4;i++){
-      const w=12-2*i, ty=y-7-i*(h-16)/3
-      for(let f=-w;f<=w;f++){
-        const toe=ty-Math.round(Math.abs(f)*.2)-rnd(0,2)
-        const top=ty-Math.round(13*(1-Math.abs(f/w)))-4
-        const hue=f<0?4:2
-        s.line(x+f,toe,x+f,top,olive[1])
-        s.line(x+f,toe-3,x+f,top,olive[Math.max(hue+rnd(-1,0),1)])
-        if(f%2)s.line(x+f,top+2,x+f,top,olive[hue+1])
-      }
-    }
-    s.exposed=false
-  }
-
-  // Forest shelter. Drying furs and a weathered board with a hoof mark.
-  start(49,54)
-  fir(40,0,45);fir(30,-9,58)
-  house({x:-10,y:-7,a:14,b:21,h:23,pitch:27,roof:slate,mirror:true,smoke:true})
-  rack(26,12,14,32)
-  for(const k of [-1,1]){
-    const x=26+k*6,y=-15,c=k<0?milk:bark
-    s.line(x-3,y-3,x-3,y,ink);s.line(x+3,y-3,x+3,y,ink)
-    s.poly([[x-5,y],[x,y+2],[x+5,y],[x+3,y+9],[x+5,y+18],[x,y+16],[x-5,y+18],[x-3,y+9]],c[3],ink)
-    s.line(x-2,y+2,x-2,y+14,c[4]);s.line(x-1,y+4,x,y+15,c[5])
-    for(let j=0;j<11;j++)s.dot(x+rnd(-3,3),y+rnd(2,15),pick([c[2],c[4]]))
-  }
-  support(-36,10,29)
-  s.rect(-44,-19,18,14,ink);s.rect(-43,-18,16,12,wood)
-  s.line(-42,-18,-28,-18,sun)
-  for(const k of [-1,1]){
-    s.line(-35+k,-16,-35+3*k,-10,light);s.line(-35+2*k,-16,-35+4*k,-11,light)
-    s.dot(-35+3*k,-8,sun)
-  }
-  bush(-37,14,8,true);barrel(-21,14)
-
-  // Salt house. Drain table, drying rack and sea salt in a timber vat.
-  start(50,49)
-  house({x:-8,y:-9,a:18,b:20,h:22,pitch:19,roof:tile,open:true,smoke:true})
-  rack(28,6,16,37)
-  for(let i=0;i<5;i++){
-    const x=15+6*i,y=-22+rnd(-3,3)
-    s.line(x,-29,x,y,ink)
-    s.ellipse(x,y+5,3,9,ink);s.ellipse(x,y+5,2,8,skin[i%2+1])
-    s.line(x-1,y-2,x-1,y+8,skin[4]);s.line(x-1,y+8,x,y+10,skin[6])
-    for(let j=1;j<=3;j++)s.line(x-2,y+j,x+2,y+j-2,cream(j))
-  }
-  function cream(j){return j%2?milk[4]:milk[2]}
-  tray(-33,11,milk);tray(-18,17,milk);barrel(-43,6)
-  trough(5,24,36);bush(-38,1)
-
-  // Cooperage. Half assembled staves and iron hoops hang along the forecourt.
-  start(51,51)
-  house({x:4,y:-9,a:17,b:23,h:25,pitch:18,roof:straw,open:true,loft:true})
-  for(const [x,y] of [[26,9],[39,4],[33,13]]) {
-    cylinder(x,y,8,16,timber)
-    for(const j of [2,12])s.line(x-6,y-j+3,x+5,y-j+3,steel[2])
-  }
-  for(let i=0;i<6;i++)strut(-44+3*i,5,-36+i*3,-23)
-  for(let i=0;i<3;i++)hoop(-23+i*3,11+i*2,9,steel)
-  support(42,-3,31);strut(39,-34,51,-34)
-  for(let i=0;i<2;i++){
-    s.ellipse(47,-26+8*i,6,7,steel[0]);s.ellipse(47,-26+8*i,5,6,steel[4]);s.ellipse(47,-26+8*i,4,5,timber[2])
-  }
-
-  // Saddlery and joinery. The display pieces are finished stock.
-  start(52)
-  house({x:2,y:-9,a:18,b:22,h:26,pitch:18,mirror:true,roof:straw})
-  rack(-28,10,16,37)
-  for(const x of [-36,-26,-17]){
-    for(let r=7;r>=5;r--){
-      const color=r==6?bark[4]:ink
-      for(let n=0;n<40;n++){
-        const a=n*Math.PI/19
-        s.line(x+(.65*r)*Math.cos(a),-13+1.6*r*Math.sin(a),
-          x+(.65*r)*Math.cos(a+.18),-13+1.6*r*Math.sin(a+.18),color)
-      }
-    }
-    s.rect(x-2,-7,4,5,ink);s.rect(x-2,-6,4,3,brass[4]);s.dot(x-1,-5,light)
-  }
-  for(const x of [19,28])support(x,14,14)
-  s.poly([[12,-3],[22,-10],[34,-6],[32,5],[21,2],[13,7]],skin[2],ink)
-  s.line(13,-3,22,-8,sun);s.line(22,-8,32,-5,skin[5])
-  s.rect(27,0,3,9,ink);s.rect(27,5,3,2,brass[5])
-  tray(-11,20,skin);bush(42,1,7,true)
-
-  start(53,50)
-  house({x:-6,y:-11,a:20,b:22,h:25,pitch:17,roof:moss,mirror:true,open:true})
-  logs(-46,4);logs(-36,9)
-  for(let i=0;i<5;i++)strut(33+2*i,3,38+2*i,-32)
-  for(const [x,y] of [[16,13],[27,8]]){
-    support(x-5,y,28);support(x+5,y,28)
-    for(let j=1;j<4;j++)strut(x-5,y-14-4*j,x+5,y-14-4*j)
-    support(x-9,y+3,14);support(x+1,y+4,12)
-    s.poly([[x-9,y-9],[x-5,y-13],[x+6,y-12],[x+1,y-7]],timber[5],ink)
-    s.line(x-7,y-9,x+1,y-8,light)
-  }
-  crate(-11,17);bush(-44,13,7)
-
-  // Ironmonger. Riveted bands, a chain sign and a separate firebox.
-  start(54,50)
-  house({x:-6,y:-9,a:18,b:23,h:25,pitch:17,roof:slate,open:true,loft:true})
-  furnace(-26,4,13);crate(-40,10,steel)
-  rack(31,7,12,39)
-  for(const x of [25,31,37]){
-    for(let i=0;i<5;i++){
-      const n=-26+i*5+Math.round(Math.sin(x)*2)
-      const w=i%2?1:2
-      s.ellipse(x,n,w+1,4,ink);s.ellipse(x,n,w,3,steel[4]);s.ellipse(x,n,w-1,2,ink)
-      s.dot(x-1,n-2,steel[6])
-    }
-  }
-  hoop(21,16,10,steel);hoop(19,13,9,steel)
-  crate(34,12,steel)
 
   // Glass furnace. Annealing kiln and a rack of tall translucent panes.
   start(55,51)

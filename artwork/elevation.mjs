@@ -16,11 +16,12 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   const [ox,oy]=home.pivot
   const [cols,rows]=home.size??[240,248]
   const scene=rgba(file,cols,rows)
+  const omit=home.cable??home.trim
   const {roof,bare=[],glass=[],lanterns=[],fire=[]}=home
   s.frame(id);turf(home.radius??47)
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const i=4*(y*cols+x),opacity=scene[i+3]
-    if(!opacity||home.cable&&inside(x,y,home.cable))continue
+    if(!opacity||omit&&inside(x,y,omit))continue
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
     const pane=glass.some(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
     const lamp=lanterns.some(([u,v])=>(x-u)**2+(y-v)**2<24)
