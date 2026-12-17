@@ -66,6 +66,14 @@ export function posture(person,dir,pose,frame,gesture){
 
   function leg(near){
     const side=near?-face:face
+    if(gesture?.boots){
+      const shoe=gesture.boots[near?0:1], [x,y]=twice(shoe)
+      const start=[shift+side*4,hip-1],end=[x,y-4]
+      const dx=x-start[0],dy=end[1]-start[1],reach=Math.max(1,Math.hypot(dx,dy))
+      const bend=Math.min(4+shoe[2]*6,Math.sqrt(Math.max(0,17*17-reach*reach*.25)))
+      const knee=[round((start[0]+x)/2+bend*dy/reach),round((start[1]+end[1])/2-bend*dx/reach)]
+      return {start,knee,end,x,y,toe:-round(shoe[2]*2)}
+    }
     const f=walk?(frame+(near?0:4))%8:0
     const step=walk?stride[f]:seated?0:side+side*(id%2)
     const up=walk?lift[f]:0

@@ -81,7 +81,8 @@ func prepare_art() -> void:
 		if Workshop.Craft.YARDS.has(kind):
 			Pen.Frames.texture(Workshop.Craft.YARDS[kind],Workshop.Craft.source(kind,culture,0))
 		if not site.ready:
-			Pen.Frames.texture(Construction.WORKERS,culture*112)
+			Pen.Frames.texture(Construction.WORKERS,culture*Construction.WORKERS.PER_BANK)
+			Pen.Frames.texture(Construction.CLIMBERS,culture*Construction.CLIMBERS.PER_BANK)
 
 func prop(point: Vector2, id: int, size: float) -> void:
 	scenery.append([point.y, "prop", point, id, size])

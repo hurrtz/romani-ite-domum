@@ -5,6 +5,8 @@ const Sockets = preload("../art/sockets.gd")
 const Book = preload("../core/catalog.gd")
 const Craft = preload("workshop.gd")
 const KIT = preload("../art/scaffold_atlas.gd")
+const CLIMBERS = preload("../art/climbers_atlas.gd")
+const Rungs = preload("../art/rungs.gd")
 const Layout = preload("../art/scaffold_layout.gd")
 const WORKERS = preload("../art/raising_atlas.gd")
 const WIDTHS := Layout.WIDTHS
@@ -14,11 +16,14 @@ const SIGNS := {
 	"picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
+static func scaffold(kind: String, height: int) -> int:
+	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
+
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var id := Pen.TYPES.find(b.kind)
 	var height: int = Sockets.HEIGHTS[town.s.culture][id]
-	var row := 2 if height > 91 or b.kind=="fort" else (1 if height > 66 else 0)
+	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
 	var working: bool = not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
@@ -114,6 +119,40 @@ static func hoist(on, p: Vector2, data: Dictionary) -> void:
 		Pen.icon(on,good,tray-Vector2(0,10),14)
 	layer(on,row,4,tray)
 
+static func ascent(data: Dictionary, side: int) -> Dictionary:
+	var row: int = data.row
+	var steps := 1+roundi(float(LEVELS[row])/Layout.STEP)
+	var count := steps*Rungs.FRAMES
+	# Reserve a fixed time per rung on long jobs, leaving the rest for roof work.
+	var duration := minf(steps*.32,data.duration*.29)
+	var t: float = data.time-data.grade
+	var up := minf(3.0,data.duration*.11)+(.48 if side>0 else 0.0)
+	var down: float = data.duration*.91-(.68 if side<0 and data.workers==6 else .0)
+	var progress := clampf(minf(t-up,down-t)/duration,0,1)
+	var phase := floori(progress*count)
+	var position := Vector2(0,0)
+	var pose := -1
+	if progress>=1:
+		position = Vector2(Layout.LEAN,LEVELS[row])
+	elif progress>0:
+		var frame: int = Rungs.FIRST[row]+phase
+		position = Rungs.POSES[frame]
+		pose = data.culture*CLIMBERS.PER_BANK+int(side>0)*Rungs.POSES.size()+frame
+	var standing := Vector2(side*(WIDTHS[row]+2-position.x),Layout.HEEL-position.y)
+	return {"pos":standing,"pose":pose,"up":progress>=1,"returning":t>(up+down)*.5}
+
+static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
+	var work := ascent(data,side)
+	var foot: Vector2 = p+work.pos
+	if work.pose>=0:
+		Pen.Frames.draw(on,CLIMBERS,work.pose,foot)
+		return
+	var t: float = data.time-data.grade+(.37 if side>0 else 0.0)
+	Craft.hand(on,10 if side<0 else 4,foot,Pen.Pose.STRIKE,t,side>0)
+	Craft.mallet(on,foot,t,-side)
+	if int(t*8)%8>=4:
+		Craft.cloud(on,foot+Vector2(-13*side,-6),t,Craft.SUN,true)
+
 static func crew(on, p: Vector2, data: Dictionary) -> void:
 	if data.closing or data.time<=0:
 		return
@@ -125,18 +164,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 	var t: float = data.time-data.grade
 	var ratio: float = data.progress
 	var row: int = data.row
-	var lift := smoothstep(.13,.41,ratio)-smoothstep(.76,.94,ratio)
-	var ground := p+Vector2(-WIDTHS[row]-2,Layout.HEEL)
-	var pos := ground+Vector2(Layout.LEAN,-LEVELS[row])*lift
-	var climbing := lift>.02 and lift<.98
-	var frame := int(t*8)%8
-	if climbing:
-		Pen.person(on,data.culture,10,3,Pen.Pose.WALK,frame,pos)
-	else:
-		Craft.hand(on,10,pos,Pen.Pose.STRIKE,t)
-		Craft.mallet(on,pos,t,1)
-		if frame>=4:
-			Craft.cloud(on,pos+Vector2(13,-6),t,Craft.SUN,true)
+	roofer(on,p,data,-1)
 	if data.workers>=4:
 		var crank := p+Vector2(WIDTHS[row]+19,5)
 		if ratio>.1 and ratio<.9:
@@ -147,13 +175,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		var tread := sin(t*2.7)*3
 		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
 	if data.workers>=6:
-		var height := smoothstep(.075,.31,ratio)-smoothstep(.76,.92,ratio)
-		var right := p+Vector2(WIDTHS[row]+2-Layout.LEAN*height,Layout.HEEL-LEVELS[row]*height)
-		if height>.01 and height<.99:
-			Pen.person(on,data.culture,4,2,Pen.Pose.WALK,frame,right)
-		else:
-			Craft.hand(on,4,right,Pen.Pose.STRIKE,t+.37,true)
-			Craft.mallet(on,right,t+.37,-1)
+		roofer(on,p,data,1)
 	# The pair build one wall at a time around the sill. Once it is
 	# upright, they step away and work at the two front corners.
 	var walls := clampi(roundi(data.duration*.55/4),1,6)
