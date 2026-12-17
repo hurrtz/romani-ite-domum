@@ -12,6 +12,10 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-17.** Save the last receiver per service priority in `turns`. A town without this field starts at the first receiver. Check class and cell ranges but allow a former receiver to have closed or changed priority.
 
+## Version 7
+
+**Decision · 2026-12-17.** Check the previous road graph, assignments and freight before converting [entrances](fronts.gd). Count current journeys when several flags reach a workplace. Prefer the visible front of the Hall and reconnect any dependent streets between their own surviving flags. Map an invalid walk to the closest point of the replacement route. On an obsolete door link return the crew to its own flag and the mule to the Hall. Preserve occupied places and honour promised ones before putting cargo down. Rebuild the street index and validate the converted state in both towns. The [door conversion test](fronts_test.gd) follows a three-gate Hall before pickup, in transit and at the flag, with people and a harnessed mule.
+
 ## Version 6
 
 **Decision · 2026-12-17.** Save the links between road cells and the complete set of chosen flags. Earlier versions linked every pair of adjacent road cells and placed stops on bends and long straight roads. [Recover](../core/streets.gd) those links and stops once during conversion so existing teams keep the same section numbers. Preserve the island settings supplied by version 5. Reject missing links, unfinished runs and invalid endpoints on read.

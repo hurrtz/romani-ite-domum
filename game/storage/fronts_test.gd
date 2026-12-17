@@ -1,0 +1,81 @@
+extends SceneTree
+
+const Disk=preload("saves.gd")
+const Town=preload("../core/voyage.gd")
+const G=Town.G
+var disk:=Disk.new()
+
+func old_town(mule: bool):
+	var town:=Town.new()
+	town.begin(144,"shore")
+	var s:=town.s
+	var north:=G.at(1,0)
+	var gate:=G.at(0,1)
+	var west:=G.at(-1,0)
+	# Reproduce three independent door streets from version six.
+	s.links.erase(G.edge(gate,north))
+	s.markers[north]=true
+	town.Streets.lay(s,[west,G.at(-2,0)])
+	for b in s.sites.values():
+		b.paused=true
+		b.erase("facing")
+	town.reindex()
+	assert(town.sections.ends[G.HOME].size()==3)
+	s.sites[G.HOME].stock.log=6
+	assert(town.Posts.quota(town,north,3)=="")
+	assert(town.Posts.quota(town,west,1)=="")
+	if mule:
+		s.fortified[G.edge(north,G.HOME)]=true
+		s.sites[G.HOME].stock.harness=1
+		town.Relay.harness(town)
+	for i in 180:town.advance()
+	return town
+
+func trial(mode: int, mule: bool) -> void:
+	var town=old_town(mule)
+	var s: Dictionary=town.s
+	var dest: int=town.of_kind("terrace")
+	var order: int=s.serial
+	var n:=2 if mule else 1
+	for i in n: town.request(G.HOME,dest,"log")
+	var q: Dictionary=s.freight[order]
+	var link: Dictionary=s.carriers[town.sections.owner[G.edge(G.HOME,G.at(1,0))]]
+	for i in 100:
+		town.advance()
+		if mode==0 and link.has("staff") and not link.loaded:break
+		if mode==1 and link.loaded:break
+		if mode==2 and q.has("slot"):break
+	assert(q.has("slot") if mode==2 else (link.loaded==(mode==1) and link.has("staff")))
+	var saved:={"version":6,"state":s.duplicate(true),"center":Vector2(12,-44),"zoom":1.7}
+	var back:=saved.duplicate(true)
+	assert(disk.migrate(saved) and disk.migrate(back) and saved==back)
+	assert(saved.version==Disk.VERSION and disk.migrate(saved) and saved==back)
+	var next:=Town.new()
+	next.restore(saved.state)
+	assert(next.total_stock()==town.total_stock() and next.s.equipment==s.equipment)
+	assert(next.s.people.size()==s.people.size() and next.s.guards.size()==s.guards.size())
+	assert(next.sections.ends[G.HOME].size()==1)
+	assert(next.s.markers==s.markers and next.s.posts[G.at(1,0)].quota==3)
+	assert(next.s.mules[0].tack==mule)
+	assert(next.linked.has_all([G.at(-2,0),G.at(1,0),G.at(0,1)]))
+	assert(next.s.freight.size()==n)
+	if mode==2:assert(next.s.freight[order].slot==q.slot)
+	for i in 900:
+		next.advance()
+		if i%50==0:assert(disk.valid(saved))
+		if next.amount(dest,"log")==n:break
+	assert(next.amount(dest,"log")==n and next.total_stock()==town.total_stock())
+	assert(disk.valid(saved))
+	for side in [0,-999,"",null,G.SIDE+1]:
+		var broken:=saved.duplicate(true)
+		broken.state.sites[G.HOME].facing=side
+		assert(not disk.migrate(broken))
+	var broken:=saved.duplicate(true)
+	broken.state.sites[dest].erase("facing")
+	assert(not disk.migrate(broken))
+
+func _init() -> void:
+	for mule in [false,true]:
+		for mode in 3:trial(mode,mule)
+	print("PASS three former Hall gates, before and after pickup, waiting goods, paired mule loads, connected streets and corrupt orientations")
+	quit()

@@ -11,7 +11,8 @@ const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Founders = preload("founders.gd")
 const Settlement = preload("settlement.gd")
-const VERSION := 6
+const Fronts = preload("fronts.gd")
+const VERSION := 7
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -35,7 +36,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not island(s) or not Settlement.valid(s):
+		if not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
 			return false
 	return not towns.is_empty()
 
@@ -59,7 +60,7 @@ func island(s: Dictionary) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version in [1,2,3,4,5]:
+	if envelope.get("version") is int and envelope.version in [1,2,3,4,5,6]:
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
@@ -82,7 +83,9 @@ func migrate(envelope: Dictionary) -> bool:
 				if not town.get("landmarks") is Dictionary:
 					return false
 				Village.Wildlife.start(town)
-			if not island(town) or not Founders.upgrade(town):
+			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
+				return false
+			if not Settlement.valid(town) or not Fronts.upgrade(town):
 				return false
 		envelope.version = VERSION
 	return valid(envelope)

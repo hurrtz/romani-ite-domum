@@ -11,7 +11,9 @@ func historical(s: Dictionary) -> Dictionary:
 	for field in ["posts","people","equipment","next_person","mules","links","shift"]:
 		s.erase(field)
 	for g in s.guards: g.erase("resident")
-	for b in s.sites.values(): b.erase("family")
+	for b in s.sites.values():
+		b.erase("family")
+		b.erase("facing")
 	s.markers={}
 	return {"version":5,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 
@@ -26,7 +28,10 @@ func _init() -> void:
 	var bare:=original.duplicate(true)
 	assert(disk.migrate(bare))
 	assert(bare.state.people.size()==20)
-	assert(bare.state.sites[G.HOME]==original.state.sites[G.HOME])
+	assert(bare.state.sites[G.HOME].has("facing"))
+	var hall:Dictionary=bare.state.sites[G.HOME].duplicate()
+	hall.erase("facing")
+	assert(hall==original.state.sites[G.HOME])
 	assert(bare.state.land==original.state.land and bare.state.wildlife==original.state.wildlife)
 	sim.restore(bare.state)
 	assert(sim.connected(sim.of_kind("terrace")))
@@ -43,6 +48,10 @@ func _init() -> void:
 		var cell:=sim.of_kind(kind)
 		s.sites.erase(cell)
 		sim.put(cell,"lodge",true)
+	# Partition the old streets before assigning exports. In v5 both
+	# sides of the Hall had a doorway and each turn was a stop.
+	for b in s.sites.values(): b.erase("facing")
+	Sim.Streets.survey(s,true)
 	sim.reindex()
 	var source:=G.at(-3,0)
 	var post:=G.at(-3,1)

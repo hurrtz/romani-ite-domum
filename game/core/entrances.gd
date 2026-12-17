@@ -21,6 +21,7 @@ static func opens(s: Dictionary, site: int, r: int) -> bool:
 	return not b is Dictionary or b.get("facing",r-site)==r-site
 
 static func valid(s: Dictionary) -> bool:
+	if not s.get("plots") is Dictionary or not s.get("markers") is Dictionary:return false
 	for site in s.sites:
 		var b: Dictionary=s.sites[site]
 		if not b.get("facing") is int or b.facing not in G.STEPS:return false
