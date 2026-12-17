@@ -5,6 +5,7 @@ const Party = Town.Expedition
 const Exchange = Party.Exchange
 const Plan = preload("unification.gd")
 const Disk = preload("../storage/saves.gd")
+const TRADE_TICKS := 13000
 
 func _init() -> void:
 	for origin in 4:
@@ -63,15 +64,15 @@ func run_trades(sim) -> void:
 	assert(sim.order_menu(inn,true)=="")
 	for round_index in 3:
 		if round_index==1:
-			visit(sim,ledger[1],Plan.WEST,true)
+			visit(sim,ledger[1],Plan.WEST,true,start+TRADE_TICKS)
 		for index in 3:
 			var cell: int = ledger[1+index*2]
 			var post: int = [Plan.WEST,Plan.NORTH,Plan.SOUTH][index]
-			visit(sim,cell,post,false)
+			visit(sim,cell,post,false,start+TRADE_TICKS)
 			assert(s.landmarks[cell].trades==round_index+1)
 	assert(s.landmarks[ledger[1]].medals==1)
 	assert(s.banquet_served and s.contracts>market and s.orders>ships)
-	assert(s.tick-start<=13000)
+	assert(s.tick-start<=TRADE_TICKS)
 	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
 	# The west street can finish after the final caravan. Keep the
 	# journey time bound above and test its supply clock independently.
@@ -85,7 +86,7 @@ func run_trades(sim) -> void:
 	assert(depot.output>=10 and s.get("rigged",0)>0)
 	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
 
-func visit(sim, cell: int, post: int, games: bool) -> void:
+func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void:
 	var s: Dictionary = sim.s
 	var e: Dictionary = s.landmarks[cell]
 	var choice := "games" if games else "caravan"
@@ -95,7 +96,9 @@ func visit(sim, cell: int, post: int, games: bool) -> void:
 	assert(order=="",order)
 	var verified := {}
 	var disk := Disk.new()
-	for i in 5600:
+	# The first caravan can wait for the entire cheese trade to be built.
+	# Charge its construction and all ten trips to the same budget.
+	while s.tick<deadline:
 		var shells: int = s.shells
 		sim.advance()
 		if s.mission.is_empty():
@@ -110,6 +113,7 @@ func visit(sim, cell: int, post: int, games: bool) -> void:
 		for good in inventory:
 			var r: Dictionary = sim.stock_report(good)
 			assert(r.free+r.moving+r.booked+r.held==inventory[good])
-	assert(s.mission.is_empty() and verified.has_all(["out","meet","back"]))
+	assert(s.mission.is_empty(),"Overdue at %d, %s, waiting for %s" % [cell,s.mission.get("stage",""),sim.missing(post)])
+	assert(verified.has_all(["out","meet","back"]))
 	assert(s.report.cell==cell and s.report.result==("medal" if games else "caravan"))
 	assert(sim.relics.size()==6)
