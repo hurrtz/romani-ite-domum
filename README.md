@@ -73,6 +73,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Move and zoom | Drag, WASD, arrows, pinch or wheel |
 | Return to the hall | H |
 | Pause and change speed | Space, 1, 2 or 4 |
+| Compare sites by size | P, click a site, choose a building, Enter to confirm |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |
 | Lay roads, add flags or clear plots | R, F or X |

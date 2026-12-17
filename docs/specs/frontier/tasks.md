@@ -5,7 +5,7 @@ Follow the [playtest requirements](../../../SPEC.md#building-sites-scouting-and-
 Follow the [mechanics review](reference.md) for additional compatible ideas. Keep these changes in the relevant building, road, inventory and reporting flows.
 
 - [x] Show the grades of planned roads and travel estimates for both directions.
-- [ ] Offer construction hints before choosing a building.
+- [x] Offer construction hints before choosing a building.
 - [ ] Keep location reports for surveys, depleted resources, contacts and the military. Add a shortcut to the actual site.
 - [ ] Check transport priority, orders for missing tools, recent workshop activity and recovery from timber shortages against the real economy.
 

@@ -12,6 +12,7 @@
 ## Planning
 
 - A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
+- Each building requires a small, medium or large foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size depends on the slope across the actual footprint and room next to it. A well, picket and cottage fit a small plot. A courtyard house, barracks and watch post need medium. A fort, citadel, terraced homes and Harbour Hall require large. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
