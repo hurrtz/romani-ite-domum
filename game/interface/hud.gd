@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const SiteMark=preload("../view/site_mark.gd")
 const Grove = preload("../view/grove.gd")
 const RoadCard = preload("road_card.gd")
 const Carrier = preload("carrier.gd")
@@ -274,7 +275,7 @@ func placement(x: float, y: float, width: float) -> void:
 		var q:=p+where*10
 		draw_line(p-where*10,q,tint,2.4,true)
 		draw_polyline([q-where.rotated(.65)*9,q,q-where.rotated(-.65)*9],tint,2.4,true)
-	var text: String=Book.NAMES[game.kind]
+	var text: String=Book.NAMES[game.kind]+"   ·   "+sim.Blueprint.SIZES[sim.Blueprint.size_of(game.kind)]
 	if side:text+="   ·   "+sim.Entrances.label(side)+" entrance"
 	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.preview_side)+" entrance"
 	var tip_line:="Shift repeats   ·   Right-click cancels"
@@ -285,6 +286,7 @@ func placement(x: float, y: float, width: float) -> void:
 	elif game.kind in ["lodge","quarry"]:
 		tip_line="Mint marks the work trail   ·   Gold marks the road"
 	elif not game.auto_road:tip_line="Place the entrance flag now and connect its road later"
+	if game.chosen_plot>=0:tip_line="Enter builds on the gold plot   ·   Click to place elsewhere"
 	draw_line(Vector2(x+389,line),Vector2(x+389,line+35),LINE)
 	write(text,x+405,line+13,16,GOLD,heavy)
 	write(tip_line,x+405,line+34,14,IVORY)
@@ -312,6 +314,7 @@ func tools() -> void:
 		"build":
 			placement(x,y,w)
 			return
+		"plots": info="Choose a plot   ·   S  Small      M  Medium      L  Large   ·   P to hide"
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			var flagging: bool=game.tool=="marker"
@@ -348,7 +351,7 @@ func world_tip() -> void:
 		if reason == "No clear road to the village":
 			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
 		if valid:
-			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
+			reason = sim.Blueprint.SIZES[sim.capacity(cell)] + " plot  ·  " + Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
 			if game.kind=="hunter":
 				var nearby: int = game.plans.tracks(sim,cell).size()
 				reason += "  ·  "+(Book.numbered(nearby,"animal")+" in reach" if nearby else "No game here now")
@@ -361,6 +364,9 @@ func world_tip() -> void:
 					var label := "tree" if survey.wood else "outcrop"
 					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif (game.tool=="plots" or game.palette) and sim.open_land.has(cell) and sim.capacity(cell):
+		var why:String=sim.can_build(cell,"well",game.auto_road)
+		tooltip(why if why else sim.Blueprint.SIZES[sim.capacity(cell)]+" plot  ·  Choose a building",pointer,ORANGE if why else MINT)
 	elif game.tool=="road" and game.road_start>=0 and game.road_start!=cell and sim.road_point(cell):
 		var route:Dictionary=game.plans.forecast(sim,game.road_start,cell)
 		if route.line.size()>=2 and (route.up or route.down):
@@ -401,11 +407,17 @@ func build_panel() -> void:
 	button(Rect2(box.end.x-60,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
 	var w := (span-36) / selection.size()
-	var description := "Choose a building, then click a meadow. Sites can wait for supplies."
+	var chosen:int=game.chosen_plot
+	var description := "S  Small     M  Medium     L  Large     ·     Choose a building or click a plot."
+	if chosen>=0:
+		description=sim.Blueprint.SIZES[sim.capacity(chosen)]+" plot     ·     Choose a building to preview its entrance."
+	button(Rect2(x+20,y+225,128,30),"Site map  ·  P","plots",false,"Close the menu and show available ground","",14)
 	for i in selection.size():
 		var kind: String = selection[i]
 		var card := Rect2(x+19+i*w,y+69,w-4,151)
-		var focused := register(card, "choose/"+kind)
+		var needs:int=sim.Blueprint.size_of(kind)
+		var issue:String=sim.can_build(chosen,kind,game.auto_road) if chosen>=0 else ""
+		var focused := register(card, ("atplot/" if chosen>=0 else "choose/")+kind,issue)
 		plate(card, GOLD if focused else LINE)
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
@@ -424,6 +436,8 @@ func build_panel() -> void:
 				Pen.icon(self, good, Vector2(start+10,y+198),22)
 				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
 				start += slot
+		if issue:plate(card.grow(-1),Color("0f252697"))
+		SiteMark.draw(self,card.position+Vector2(15,15),needs,1.,heavy,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:
@@ -433,7 +447,10 @@ func build_panel() -> void:
 			if sim.Trades.JOBS.has(kind):
 				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
-	centered(description,Rect2(x+15,y+225,span-30,28),15,FAINT,normal)
+			description=issue if issue else sim.Blueprint.SIZES[needs]+"  ·  "+description
+	var pt:=15
+	while pt>12 and length_of(description,pt,normal)>span-180:pt-=1
+	centered(description,Rect2(x+155,y+225,span-170,30),pt,FAINT,normal)
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)

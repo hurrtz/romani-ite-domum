@@ -7,6 +7,7 @@ const Life = preload("life.gd")
 const Trails = preload("../core/trails.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
+const SiteMark=preload("site_mark.gd")
 const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
 var game
 var checked := []
@@ -75,8 +76,8 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	if checked != key:
 		permitted = {}
 		for cell in sim.open_land:
-			if sim.site_issue(cell,kind,automatic,side) == "":
-				permitted[cell] = true
+			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
+				permitted[cell] = sim.capacity(cell)
 		checked = key
 	var free:=permitted.duplicate()
 	for path in sim.field_trips().values():
@@ -121,8 +122,9 @@ func _draw() -> void:
 	if game.tool=="plant":
 		nursery(sim,game.nursery,cell)
 		return
-	if game.tool in ["build","road","marker"]:
-		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if game.tool == "build" else {}
+	var planning:bool=game.tool in ["build","plots"] or game.palette
+	if planning or game.tool in ["road","marker"]:
+		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if planning else {}
 		for n in sim.territory:
 			var origin := pin_at(n)
 			for i in range(4):
@@ -131,7 +133,9 @@ func _draw() -> void:
 					draw_polyline(edge(n,i),Color("ffe6a4b9"),2,true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
-			if game.tool in ["road","marker"] or candidates.has(n):
+			if candidates.has(n):
+				SiteMark.draw(self,origin,candidates[n],game.magnification,game.hud.heavy)
+			elif game.tool in ["road","marker"]:
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.shipment.key>=0:
@@ -174,6 +178,7 @@ func _draw() -> void:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
 		clearance(sim,sim.Roadworks.plan(sim,{game.selected:true}),Color("ff634e"))
+	if game.tool=="build" and cell<0:cell=game.chosen_plot
 	if cell < 0 or game.modal != "":
 		return
 	if game.tool == "build":

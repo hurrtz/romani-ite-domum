@@ -76,6 +76,7 @@ var own_zoom := DEFAULT_ZOOM
 var auto_elapsed := 0.0
 var save_issue := ""
 var palette := false
+var chosen_plot := -1
 var group := "Craft"
 var tool := ""
 var kind := ""
@@ -414,7 +415,7 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 1 if traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
+	plans.z_index = 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.citizen=citizen
 	world.life.parcel=shipment.key
 	world.life.subject = resident if not hidden_ui or follow else -1
@@ -442,7 +443,7 @@ func _process(delta: float) -> void:
 		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
 			var link:=Sim.Entrances.plan(sim,hover,auto_road)
 			if link:preview_side=link[1]-hover
-		if tool.is_empty() and flag_at(world.to_local(pointer))<0:
+		if not palette and tool.is_empty() and flag_at(world.to_local(pointer))<0:
 			hover_person = world.life.find_person(world.to_local(pointer))
 			if hover_person>=0 and hover_person<shown().s.carriers.size():
 				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))
@@ -472,6 +473,7 @@ func reset_tools() -> void:
 	release_camera()
 	workforce.clear(self)
 	palette = false
+	chosen_plot = -1
 	selected = -1
 	suggested = -1
 	resident = -1
@@ -556,6 +558,9 @@ func flag_at(pos: Vector2) -> int:
 
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
+	if palette:
+		var lot:=G.pick(Sim.Relief.flatten(shown().s,pos))
+		if sim.open_land.has(lot) and sim.capacity(lot):return lot
 	var flag:=flag_at(pos)
 	if flag>=0 and tool in ["","remove","road","marker"]: return flag
 	if tool == "" or tool == "remove":
@@ -591,7 +596,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","plots","atplot","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -630,6 +635,22 @@ func act(command: String) -> void:
 		"mode","seed","culture","option":
 			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
+		"plots":
+			var open:=tool!="plots"
+			reset_tools()
+			if open:tool="plots"
+		"atplot":
+			if chosen_plot<0 or not palette:return
+			var why:=sim.can_build(chosen_plot,arg,auto_road)
+			if why:
+				tell(why)
+				return
+			var place:=chosen_plot
+			var approach:=Sim.Entrances.plan(sim,place,auto_road)
+			act("choose/"+arg)
+			chosen_plot=place
+			suggested=place
+			preview_side=approach[1]-place
 		"palette":
 			if arg in Book.GROUPS: group=arg
 			var open := not palette or arg in Book.GROUPS
@@ -945,6 +966,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				sound.narrator.speak("build")
 				tell(Book.NAMES[kind] + " planned")
 				suggested = -1
+				chosen_plot = -1
 				if not repeat:
 					reset_tools()
 		"marker":
@@ -999,6 +1021,9 @@ func world_click(cell: int, repeat: bool) -> void:
 					act("choose/forester")
 			elif sim.open_land.has(cell):
 				palette = true
+				if sim.capacity(cell)>0:
+					chosen_plot=cell
+					suggested=cell
 	if not reason.is_empty():
 		tell(reason)
 
@@ -1033,7 +1058,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_P,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
 				hidden_ui = false
 			key(event)
 		return
@@ -1088,13 +1113,13 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				var person := world.life.find_person(world.to_local(down_at))
 				var foot:=Citizen.walker(world.life,shown().s,world.to_local(down_at))
 				var pole:=flag_at(world.to_local(down_at))
-				if tool.is_empty() and pole>=0:
+				if not palette and tool.is_empty() and pole>=0:
 					world_click(pole,false)
-				elif tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
+				elif not palette and tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
 					Citizen.open(self,Citizen.active_person(world.life,shown().s.carriers[person],world.to_local(down_at)),false)
-				elif tool.is_empty() and foot>=0:
+				elif not palette and tool.is_empty() and foot>=0:
 					Citizen.open(self,foot)
-				elif not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
+				elif palette or not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
 					world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false
@@ -1112,6 +1137,9 @@ func key(event: InputEventKey) -> void:
 		KEY_1: set_speed(1)
 		KEY_2: set_speed(2)
 		KEY_3,KEY_4: set_speed(4)
+		KEY_P: act("plots")
+		KEY_ENTER,KEY_KP_ENTER:
+			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)
 		KEY_B: act("palette")
 		KEY_R:
 			if tool=="build":act("rotate/back" if event.shift_pressed else "rotate")
