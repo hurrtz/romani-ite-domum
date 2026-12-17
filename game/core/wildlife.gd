@@ -7,6 +7,11 @@ const HARE := 2
 const NAMES := ["Stag","Hind","Hare"]
 const RAMBLE := 3.3
 
+# All species stand a little in front of a tree root. Follow this
+# individual spot when the hunter reads the tracks, even on a reload.
+static func ground(a:Dictionary,plot:int) -> Vector2:
+	return G.pos(plot)+Vector2(posmod(a.home*7,21)-10,10+posmod(a.home,5))
+
 static func clear(s: Dictionary, cell: int) -> bool:
 	return s.land.get(cell) in ["","tree"] and not s.sites.has(cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
 

@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const RangeWork = preload("../art/drilling_atlas.gd")
+const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
@@ -217,6 +218,8 @@ static func work(town, cell: int, old: float) -> String:
 		var times: Array = town.Hunter.times(b.hunt)
 		if crossed(old,b.progress,times[0]+.37):
 			return "leaves"
+		if crossed(old,b.progress,times[1]+town.Hunter.RELEASE):
+			return "bow"
 		if crossed(old,b.progress,times[1]+.55):
 			return "flush"
 		if crossed(old,b.progress,times[2]+.82):
@@ -281,6 +284,8 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			"strain":return pier.berth-Vector2(0,46)
 			_:return pier.berth-Vector2(0,20)
 	if b.has("harvest") and id!="planks":return G.pos(b.harvest.tree)
+	if b.has("hunt") and id=="bow":
+		return town.Hunter.stand(town.s,b.hunt)+Tracker.HAND*Vector2(town.Hunter.direction(b.hunt),1)
 	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
 	if b.has("tending"):return G.pos(b.tending.tree)
 	if b.kind=="quarry" and id=="granite":

@@ -6,13 +6,9 @@ const GAME = preload("../art/wildlife.png")
 const SIZE := Vector2(80,72)
 enum Gait { ALERT, GRAZE, WALK, RUN }
 
-static func ground(a: Dictionary, plot: int) -> Vector2:
-	# Leave individual hoof prints slightly in front of the tree root.
-	return G.pos(plot)+Vector2(posmod(a.home*7,21)-10,10+posmod(a.home,5))
-
 static func motion(a: Dictionary, tick: float) -> Dictionary:
-	var start := ground(a,a.from)
-	var dest := ground(a,a.cell)
+	var start := Herd.ground(a,a.from)
+	var dest := Herd.ground(a,a.cell)
 	var flip: bool = start.x>dest.x or (start==dest and a.home%2==1)
 	if tick<a.arrived and a.arrived>a.left:
 		var step := clampf((tick-a.left)/(a.arrived-a.left),0,1)

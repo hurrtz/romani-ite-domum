@@ -1,8 +1,11 @@
+import {appendFileSync} from 'node:fs'
+import {arrow,bow} from './archery.mjs'
 import {palette} from './pixels.mjs'
 import {Stage,worker,complexion,poses} from './stage.mjs'
 import {tau,sin,cos,ease,mix,round,point,at,actor,ink,oak,sun,light,wood} from './yard.mjs'
 
-const s=new Stage(80,64,16,36,[40,49])
+const length=176,snap=27,posesForBow=32
+const s=new Stage(80,64,16,4*length/16,[40,49])
 const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
 const role=15
@@ -60,10 +63,16 @@ function hood(x,y,f,back){
   })
 }
 
+// The same bow that left the Hall rests over the pack between shots.
+function sling(side=0,dip=0){
+  at(s,0,dip,()=>bow(s,[-10,-18],[-5,-20],0,-.415),side%2===1)
+}
+
 function walk(n,d,f,carrying){
   const dip=round(.7*cos(f*tau/4))
   const skin=complexion(n,role),near=[5,-14+dip],far=[13,-16+dip]
   s.ellipse(0,0,9,2,ink,115)
+  sling(d,dip)
   if(carrying){
     worker(s,n,role,d,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
     hood(0,-29+dip,f,d>1)
@@ -83,6 +92,7 @@ function inspect(n,u,f){
   const fing=round(2*sin(u*tau*2))
   const near=point([0,-15],[8+fing,-2],squat)
   const far=point(point([6,-13],[13,-6],squat),[8,-31],look)
+  sling(0,dip/3)
   actor(s,n,role,f,[0,0],{near,far,lean,dip,nod:1,grips:2},()=>{})
   hood(lean+1,-29+dip,f,false)
   if(look>.7)s.line(6,-31,10,-31,complexion(n,role)[3])
@@ -96,6 +106,7 @@ function wrap(n,u,f,arrive){
   const near=[x-6+4*lower*(1-tie),y+press*2-2*lower]
   const far=[x+5+5*lower*(1-tie),y-6-2*press]
   const back=arrive?ease(.53,.92,u):0
+  sling(0,dip/3)
   actor(s,n,role,f,[0,0],{near:point(near,[1,-15],back),far:point(far,[6,-13],back),lean:lean*(1-back),dip:dip*(1-back),nod:lower,grips:2},()=>{
     parcel(x,y,tie,arrive?1:ease(.1,.45,u))
     if(!arrive&&u<.65){
@@ -104,12 +115,36 @@ function wrap(n,u,f,arrive){
   })
   hood(lean*(1-back)+lower,-29+dip*(1-back),f,false)
 }
-for(let n=0;n<4;n++)for(let f=0;f<144;f++){
-  s.frame(n*144+f)
+const nock=[1,-21],grip=[13,-21]
+// A hand and string separate on the release frame. The arrow after
+// release uses its own ground projection and the exact same tip drawing.
+function drawBow(n,f){
+  const u=Math.min(1,f/(snap-1))
+  const raise=ease(.03,.46,u),pull=ease(.37,.88,u)
+  const relax=ease(snap-1,posesForBow-1,f)
+  const hand=point(point([9,-13],grip,raise),[8,-14],relax)
+  const elbow=point([hand[0]-4,hand[1]],nock,pull)
+  const string=point(elbow,[hand[0]-4,hand[1]],ease(snap-1,snap+1,f))
+  const fingers=point(elbow,[-1,-13],relax)
+  const lean=round(2*raise-pull)
+  actor(s,n,role,f,[0,0],{near:fingers,far:hand,lean,grips:2,dip:1-raise},()=>{
+    at(s,0,0,()=>bow(s,[-hand[0],hand[1]],[-string[0],string[1]],pull*(1-relax)),true)
+    if(f<snap)arrow(s,[elbow[0]+16,elbow[1]],0)
+  })
+  hood(lean+1,-29,f,false)
+}
+
+for(let n=0;n<4;n++)for(let f=0;f<length;f++){
+  s.frame(n*length+f)
   if(f<64)walk(n,Math.floor(f%32/8),f%8,f>=32)
   else if(f<88)inspect(n,(f-64)/23,f-64)
   else if(f<120)wrap(n,(f-88)/31,f-88,false)
-  else wrap(n,(f-120)/23,f-120,true)
+  else if(f<144)wrap(n,(f-120)/23,f-120,true)
+  else drawBow(n,f-144)
   s.rim(0xffdf8f,123)
 }
 s.save('tracker')
+appendFileSync('game/art/tracker_atlas.gd','\nconst STAGES := '+length+'\nconst DRAW := 144\nconst RELEASE := '+snap+
+  '\nconst HAND := Vector2('+grip+')\nconst TIP := Vector2('+(nock[0]+16)+','+nock[1]+')\n')
+const dart=new Stage(28,16,1,1,[20,8])
+dart.frame(0);arrow(dart,[0,0],0);dart.rim(0xffdf8f,123);dart.save('flight')

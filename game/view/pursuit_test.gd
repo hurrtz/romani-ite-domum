@@ -7,6 +7,8 @@ const Work = preload("../audio/work.gd")
 func run() -> void:
 	start()
 	var seen := {}
+	var checked:=0
+	var flights:=0
 	var blocked := false
 	var hut:=G.at(-2,2)
 	for culture in range(4):
@@ -37,6 +39,46 @@ func run() -> void:
 			if sound:calls.append(sound)
 			var shot:=Tracker.job(town,hut,0)
 			var n:int=shot.phase
+			if sound=="bow":
+				assert(Work.source_point(town,hut,sound)==shot.point+Vector2(13*shot.side,-21))
+			if shot.flight>=Hunt.DRAW and shot.flight<Hunt.CHASE:
+				assert(shot.pos==shot.point and shot.frame>=Tracker.HANDS.DRAW)
+				if shot.flight<Hunt.RELEASE:
+					assert(shot.frame<Tracker.HANDS.DRAW+Tracker.HANDS.RELEASE)
+					assert(town.status(hut)=="Drawing the bow")
+				else:
+					assert(shot.frame>=Tracker.HANDS.DRAW+Tracker.HANDS.RELEASE)
+					assert(town.status(hut)=="Releasing the arrow")
+				checked+=1
+			if shot.flight>=Hunt.RELEASE and shot.flight<Hunt.HIDDEN:
+				var pos:=Tracker.arrow(shot.point,shot.cover,shot.side,shot.flight)
+				for k in 6:
+					var alpha:=k/6.
+					var after:=Tracker.job(town,hut,alpha)
+					var tip:=Tracker.arrow(after.point,after.cover,after.side,after.flight)
+					assert(tip.distance_to(pos)<2.2 and (tip.x-pos.x)*shot.side>=0)
+					pos=tip
+					flights+=1
+			if n==Hunt.Phase.TRACK and shot.flight>=-.23 and not photos.has("nock"):
+				photos.nock=true
+				game.center=shot.pos+Vector2(39,-24)
+				await frame("nock%d"%culture)
+			if n==Hunt.Phase.PURSUIT and shot.flight>=.36 and not photos.has("arrow"):
+				photos.arrow=true
+				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.RELEASE)==shot.point+Vector2(17*shot.side,-21))
+				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.HIDDEN)==shot.cover-Vector2(0,8))
+				game.center=shot.pos+Vector2(39,-24)
+				await frame("release%d"%culture)
+				game.reset_tools()
+				game.hidden_ui=true
+				await frame("shot%d"%culture)
+				await restore_shot("shot%d"%culture,"flight%d"%culture)
+				assert(Tracker.job(game.sim,hut,0.)==shot)
+				game.replace_game(town,game.center,3.2)
+				game.set_speed(0)
+				game.hidden_ui=false
+				game.act("inspect/"+str(hut))
+				game.act("watch")
 			seen[shot.kind]=true
 			if n>=Hunt.Phase.WRAP:
 				assert(shot.animal.is_empty() and b.output==0)
@@ -64,8 +106,8 @@ func run() -> void:
 				assert(Tracker.job(town,hut,0)==shot)
 				game.hidden_ui=false
 				game.close_up=true
-		assert(b.output>0 and photos.size()==8)
-		assert(calls==["leaves","flush","cloth","flag"])
+		assert(b.output>0 and photos.size()==10)
+		assert(calls==["leaves","bow","flush","cloth","flag"])
 		# A later delivery can change which animal is in range on opening
 		# day. Follow consecutive actual hunts, including a trail behind the
 		# hut that may only cross the facade between two key poses.
@@ -96,5 +138,6 @@ func run() -> void:
 		await restore_shot("haul%d"%culture,"reload%d"%culture)
 	assert(seen.size()==3, str(seen))
 	assert(blocked, "The camera never had to fade the hunter's own hut")
-	print("PASS six hunting phases, positions and mid-return replay with game ",seen)
+	assert(checked>=36 and flights>=138)
+	print("PASS six hunting phases, ",checked," bow poses and ",flights," arrow positions, mid-flight and return replay with ",seen)
 	await finish()

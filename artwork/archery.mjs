@@ -22,13 +22,14 @@ export function arrow(s,tip,angle){
   })
 }
 
-export function bow(s,grip,string,pull){
+export function bow(s,grip,string,pull,tilt=0){
   s.fine(()=>{
     for(const side of [-1,1]){
       let a=grip
       const limb=[[1,4],[1,8],[3+pull,12],[4+pull*2,15]]
       for(const [x,y] of limb){
-        const b=add(grip,[x,side*y*(1-pull*.12)])
+        const h=side*y*(1-pull*.12)
+        const b=add(grip,[x*cos(tilt)-h*sin(tilt),x*sin(tilt)+h*cos(tilt)])
         for(const k of [-1,-.5,0,.5,1])mark(s,add(a,[k,0]),add(b,[k,0]),Math.abs(k)==1?ink:k<0?light:oak)
         a=b
       }

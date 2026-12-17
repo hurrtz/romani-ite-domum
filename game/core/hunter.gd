@@ -6,6 +6,27 @@ const RADIUS = preload("trails.gd").WOODS_RADIUS
 enum Phase { LEAVE, TRACK, PURSUIT, WRAP, HOME, STORE }
 const LABELS := ["Following the trail","Reading the tracks","Through the brush","Packing meat and hide","Carrying the catch","Unpacking at the flag"]
 
+# Seconds from the moment the animal bolts. Keep the shot inside
+# the existing pursuit so a saved walk or wrap retains its schedule.
+const DRAW:=-.88
+const RELEASE:=.26
+const CHASE:=.47
+const HIDDEN:=1.12
+
+static func direction(job:Dictionary) -> float:
+	var path:Array=job.trail
+	return signf(G.pos(path[-1]).x-G.pos(path[-2]).x)
+
+static func stand(s:Dictionary,job:Dictionary) -> Vector2:
+	var animal:Dictionary=s.wildlife[job.animal]
+	return Herd.ground(animal,animal.cell)+Vector2(-39*direction(job),5)
+
+static func task(job:Dictionary,elapsed:float) -> String:
+	var since:float=elapsed-times(job)[Phase.TRACK]
+	if since>=DRAW and since<RELEASE:return "Drawing the bow"
+	if since>=RELEASE and since<CHASE:return "Releasing the arrow"
+	return LABELS[phase(job,elapsed)]
+
 static func choose(s: Dictionary, trails: Dictionary) -> Dictionary:
 	var shortest := G.COUNT
 	var job := {}

@@ -121,7 +121,7 @@ func status(cell: int) -> String:
 		"house": return "Supper served" if b.served > s.tick else "Waiting for supper"
 		"hunter":
 			if b.has("hunt"):
-				return Hunter.LABELS[Hunter.phase(b.hunt,b.progress)]
+				return Hunter.task(b.hunt,b.progress)
 			var full := full_store(cell)
 			if full:
 				return Book.GOODS[full]+" rack full"

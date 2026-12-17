@@ -3,7 +3,7 @@ extends Node2D
 const G=preload("../core/grid.gd")
 const Way=preload("walkway.gd")
 const Wood=preload("forestry.gd")
-const Herd=preload("fauna.gd")
+const Herd=preload("../core/wildlife.gd")
 
 var village
 var revision:=-1

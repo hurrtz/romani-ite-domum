@@ -68,7 +68,7 @@ Light a discovered settlement after sunset. Add the second standard and its lamp
 
 Deer and hares share the landscape with settlers. Let them crop the grass, look up and move with the seasons and the game clock. Let them walk behind foreground trees and cross meadows in front of crops.
 
-Watch the hunter kneel over tracks, look up, follow the animal into cover and tie the hide onto a wrapped parcel. The animal disappears in the brush. Keep the scene non-graphic. Birds scatter, the hunter carries the catch home and both products reach the hut together.
+Watch the hunter kneel over tracks, look up, draw the bow from the Hall and shoot as the animal takes cover. Follow the arrow into the brush. Let the hunter follow and tie the hide onto a wrapped parcel. The animal disappears in the brush. Keep the scene non-graphic. Birds scatter, the hunter carries the catch home and both products reach the hut together.
 
 ## Title
 

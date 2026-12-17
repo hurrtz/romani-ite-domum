@@ -445,6 +445,7 @@ func _draw() -> void:
 				if obj[3].visible:staff.mark(obj[4],15,obj[2])
 				Tracker.draw(self,obj[3])
 			"bush": Tracker.brush(self,obj[3])
+			"arrow": Tracker.shoot(self,obj[3])
 			"wild": Fauna.draw(self,obj[3],obj[4])
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
 			"plant":

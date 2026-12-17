@@ -109,6 +109,7 @@ func _init() -> void:
 		check_sheet(paused,Vector2(128,72),Vector2(64,53))
 	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
 		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
+	check_sheet(preload("tracker.gd").FLIGHT,Vector2(28,16),Vector2(20,8))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
 			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
