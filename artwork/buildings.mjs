@@ -259,9 +259,7 @@ for (let i=0;i<4;i++) for(let j=0;j<3-i%2;j++) {
   s.dot(x-1,y+4,0xc0ad95)
 }
 barrel(15,9)
-s.frame(4); turf(40); house({a:15,b:18,h:23,pitch:22,roof:red,smoke:true,mirror:true})
-fence(-43,2,4);bush(-25,13,10,true);bush(35,0,7,true)
-clothesline(s,0)
+reseed([2412309691,3328421316,4162588942,360081610,2919246451,2719481695,2957096437,1761717920][s.profile])
 s.frame(5); turf(50)
 house({x:-11,y:-5,a:16,b:16,h:21,pitch:24,roof:straw,smoke:true})
 // Thatched sheaves in the yard. Keep the entrance free for the farmer.

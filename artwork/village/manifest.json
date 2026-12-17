@@ -86,6 +86,34 @@
       "seed": 80440,
       "width": 252,
       "height": 252
+    },
+    {
+      "piece": "house-aur",
+      "image": "b31ff246-3653-4817-8a6f-89bf29cfe5c4",
+      "seed": 98106,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "house-saffron",
+      "image": "a6edc258-23c1-4088-9c3d-4ba5cc4e23d5",
+      "seed": 98835,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "house-fjord",
+      "image": "be6192eb-d41c-4596-81a3-69041088db19",
+      "seed": 99564,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "house-jade",
+      "image": "49c2c4da-61d6-4d31-881f-99586fcda829",
+      "seed": 100293,
+      "width": 208,
+      "height": 216
     }
   ]
 }

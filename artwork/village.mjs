@@ -41,6 +41,31 @@ const terrace=[
   }
 ]
 
+const house=[
+  {
+    pivot:[95,141],door:[136,164,6.6,18.5,.46],chimney:[80,32],
+    roof:[[31,97,66,47,142,85,107,135],[142,86,176,98,173,101,142,91]],
+    bare:[[70,22,90,22,90,73,81,81,70,78]],
+    glass:[[63,133,4,9,.5],[88,148,5,9,.5]]
+  },{
+    pivot:[94,141],door:[135,164,7.2,20.5,.43],chimney:[78,31],
+    roof:[[46,80,63,69,101,39,148,57,160,79,112,107]],
+    bare:[[64,22,84,20,86,48,69,57]],
+    glass:[[64,130,5,9,.46],[90,144,5,8,.46]]
+  },{
+    pivot:[97,142],door:[139,165,7.3,18,.44],chimney:[77,27],
+    roof:[[29,99,66,38,141,76,105,139],[148,76,180,102,178,108,149,82]],
+    bare:[[68,18,87,20,87,51,78,59,68,55],[126,59,168,54,164,80,145,82]],
+    glass:[[62,133,4,6,.45],[87,148,4,6,.45]],bright:116
+  },{
+    pivot:[97,143],door:[139,165,7.2,18.5,.46],chimney:[80,39],
+    roof:[[20,80,32,76,64,32,142,76,146,78,127,111,102,130,77,125,39,108],
+      [146,78,174,88,189,78,183,89,163,96]],
+    bare:[[70,31,90,32,90,61,80,72,70,65]],
+    glass:[[62,133,5,9,.5],[91,148,5,8,.5]],lanterns:[[113,137],[166,112]]
+  }
+]
+
 // The axe, chopping block and covered racks stand away from the cutters’
 // route out. Saplings and a watering can distinguish the nursery.
 const lodge=[
@@ -97,6 +122,8 @@ export function village(s,n,turf,window,smoke){
     if(s.rear)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
   }
   show(1,'lodge',lodge[n])
+  show(4,'house',{size:[208,216],radius:39,...house[n]})
+  clothesline(s,0,n)
   show(48,'forester',{size:[252,252],radius:51,...forester[n]})
   show(60,'terrace',{size:[272,284],radius:55,...terrace[n]})
   clothesline(s,2,n)
