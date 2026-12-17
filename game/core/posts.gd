@@ -38,8 +38,6 @@ static func depart(town, post: Dictionary, id: int) -> void:
 	var people: Dictionary=town.s.people
 	Residents.recall(town,people[id])
 	post.crew.erase(id)
-	for i in post.crew.size():
-		people[post.crew[i]].seat=i
 
 static func trim(town, post: Dictionary, n: int) -> void:
 	for i in range(post.crew.size()-1,-1,-1):
@@ -75,6 +73,9 @@ static func hire(town, pool, cell: int, n: int) -> bool:
 	jobs.resize(extra)
 	jobs.fill(Trades.CARRIER)
 	var crew: Array=pool.call_up(town,cell,jobs,"flag",post.crew.size(),true)
+	var places:=[0,1,2]
+	for id in post.crew: places.erase(s.people[id].seat)
+	for id in crew: s.people[id].seat=places.pop_front()
 	post.crew.append_array(crew)
 	return not crew.is_empty()
 

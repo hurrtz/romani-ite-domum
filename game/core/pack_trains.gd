@@ -40,6 +40,7 @@ static func advance(town) -> void:
 		animal.since=s.tick
 		if animal.phase=="back":
 			animal.phase="idle"
+			animal.erase("reversing")
 			animal.site=-1
 		else:
 			animal.phase="ready"

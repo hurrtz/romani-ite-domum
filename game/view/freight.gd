@@ -10,7 +10,8 @@ const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay",
 
 static func formation(centre: Vector2, v: Vector2, hands: int, gather := 1.0) -> Array:
 	# Keep each end in the same pair of hands when everyone turns.
-	var axis := Vector2(signf(v.x*v.y),.5)
+	var horizontal:=clampf(v.x*v.y*3.0,-1.,1.)
+	var axis:=Vector2(horizontal,lerpf(.82,.5,absf(horizontal)))
 	if hands==3:
 		return [centre,centre+axis*(12+4*gather),centre-axis*(12+4*gather)]
 	if hands==2:

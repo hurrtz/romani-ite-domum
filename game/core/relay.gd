@@ -8,6 +8,7 @@ const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
 const ASSEMBLE_TICKS := 4
+const RELEASE_TICKS := 4
 const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
 
@@ -248,7 +249,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.job = -1
 	p.extra = -1
 	p.loaded = false
-	p.wait = 2
+	p.wait = RELEASE_TICKS
 
 static func walk(town, speed: float) -> void:
 	var s: Dictionary = town.s
@@ -260,7 +261,7 @@ static func walk(town, speed: float) -> void:
 	var released := false
 	for p in s.carriers:
 		move_hand(town,p,SPEED * speed * town.STEP)
-		if p.wait==2 and not p.loaded and not p.mule:
+		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true
 	if released and not s.fortified.is_empty():
 		harness(town)

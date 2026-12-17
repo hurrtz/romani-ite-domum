@@ -6,13 +6,13 @@ const G = preload("../core/grid.gd")
 # The final step is still being drawn for one tick after the consignment
 # has changed hands. Use the receipt for that tick, then rise empty handed.
 static func finished(s: Dictionary,p: Dictionary) -> bool:
-	return p.job<0 and p.has("receipt") and s.tick-p.receipt.tick<3
+	return p.job<0 and p.has("receipt") and p.wait>0 and s.tick-p.receipt.tick<Relay.RELEASE_TICKS
 
 static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
 	if p.loaded:
 		var id: int = p.extra if second else p.job
 		return s.freight[id].good if id>=0 else ""
-	if p.wait!=2 or not finished(s,p):
+	if p.wait!=Relay.RELEASE_TICKS or not finished(s,p):
 		return ""
 	var loads: Array = p.receipt.loads
 	return loads[int(second)].good if loads.size()>int(second) else ""
@@ -29,7 +29,7 @@ static func animal(s: Dictionary,p: Dictionary) -> bool:
 
 static func shift(s: Dictionary,p: Dictionary,alpha: float) -> float:
 	if not p.mule:
-		if p.wait==2 and not p.loaded:
+		if p.wait==Relay.RELEASE_TICKS and not p.loaded:
 			return 1.0-alpha
 		return alpha if p.wait==1 else 1.0
 	if not p.has("hitched"):
@@ -42,8 +42,8 @@ static func shift(s: Dictionary,p: Dictionary,alpha: float) -> float:
 
 static func gather(s: Dictionary,p: Dictionary,alpha: float) -> float:
 	if finished(s,p):
-		return 1.0-smoothstep(1.0,3.0,s.tick-p.receipt.tick+alpha)
-	if p.has("called"):
+		return 1.0-smoothstep(1.0,Relay.RELEASE_TICKS,s.tick-p.receipt.tick+alpha)
+	if not p.loaded and p.has("called"):
 		return smoothstep(0,Relay.ASSEMBLE_TICKS,s.tick-p.called+alpha)
 	return 1.0
 
@@ -83,10 +83,10 @@ static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) 
 		var distance := absf(along(p,alpha)*(p.line.size()-1)-pickup)
 		bend = 1.0-smoothstep(.15,.43,distance)
 	elif finished(s,p):
-		if p.wait==2:
+		if p.wait==Relay.RELEASE_TICKS:
 			var distance := absf(p.velocity)*(1.0-alpha)
 			bend = 1.0-smoothstep(0,.27,distance)
-		elif p.wait==1:
+		elif p.wait==Relay.RELEASE_TICKS-1:
 			bend = 1.0-smoothstep(0,1,alpha)
 	var f := roundi(bend*4)
 	if f:

@@ -28,7 +28,7 @@ func _init() -> void:
 			assert(p.has("called")==bool(p.job>=0))
 			if not p.runs or p.receipt.tick!=sim.s.tick:
 				continue
-			assert(p.wait==2 and p.job<0)
+			assert(p.wait==Sim.Relay.RELEASE_TICKS and p.job<0)
 			assert(last.get(p.badge,-1)<p.receipt.tick)
 			last[p.badge] = p.receipt.tick
 			for item in p.receipt.loads:
@@ -44,7 +44,7 @@ func _init() -> void:
 	while restored.s.tick<sim.s.tick:
 		restored.advance()
 	assert(sim.s==restored.s)
-	# The receipt protects both parcels during a two-tick handoff.
+	# The receipt protects both parcels while the crew finishes setting down.
 	# Inactive historical receipts remain optional.
 	var legacy := captured.duplicate(true)
 	for p in legacy.carriers:

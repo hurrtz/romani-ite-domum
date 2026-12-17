@@ -72,6 +72,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("last_lane")
+	p.erase("reversing")
 	p.erase("kind")
 	p.duty=""
 	p.site=-1
@@ -140,10 +141,11 @@ static func recall(town, p: Dictionary) -> void:
 	var path := []
 	var pos := 0.0
 	var from: int = p.site
+	var reverse: String=p.phase if p.position>0.0 else ""
 	if p.phase in ["fetch","out","post"]:
-		path=p.path.slice(0,ceili(p.position)+1)
+		path=p.path.duplicate() if reverse else [p.path.front()]
 		path.reverse()
-		pos=ceili(p.position)-p.position
+		pos=path.size()-1-p.position
 		from=path.back()
 	elif p.phase=="collect":
 		from=G.HOME
@@ -160,6 +162,7 @@ static func recall(town, p: Dictionary) -> void:
 			home(s,p)
 	else:
 		leave(s,p,"back",path,pos)
+		if reverse: p.reversing=reverse
 
 static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE) -> float:
 	var path: Array=p.path
@@ -181,7 +184,7 @@ static func advance(town) -> void:
 				p.trade=p.role
 				leave(s,p,"out",town.route(G.HOME,p.site))
 			continue
-		if p.path.is_empty():
+		if p.path.is_empty() or s.tick<=p.since:
 			continue
 		p.position=distance(s,p,1.0)
 		if p.position<p.path.size()-1:

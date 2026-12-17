@@ -61,7 +61,7 @@ func run() -> void:
 		town.advance()
 	game.center = G.pos(crossing.line.back())+Vector2(-24,-15)
 	await frame("arrival")
-	assert(crossing.wait==2 and Haul.goods(town.s,crossing)=="log")
+	assert(crossing.wait==Haul.Relay.RELEASE_TICKS and Haul.goods(town.s,crossing)=="log")
 	await restore_shot("arrival","arrival_loaded")
 	var restored = game.sim
 	var worker: Dictionary = restored.s.carriers[crossing.id]

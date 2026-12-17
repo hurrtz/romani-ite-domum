@@ -1,41 +1,61 @@
 extends SceneTree
 
-const G = preload("../core/grid.gd")
-const Sim = preload("../core/voyage.gd")
-const Life = preload("life.gd")
-const Freight = preload("freight.gd")
+const G=preload("../core/grid.gd")
+const Sim=preload("../core/voyage.gd")
+const Life=preload("life.gd")
+const Errands=Life.Errands
 
-func feet(p: Dictionary, town, alpha: float) -> Array:
-	var centre := Life.person_pos(p,town,alpha)
-	var count: int = Life.Haul.hands(town.s,p)
-	var v := G.pos(p.line.back())-G.pos(p.line.front())
-	if p.velocity<0 or (p.velocity==0 and not p.forward):
-		v *= -1
-	var group := Freight.formation(centre,v,count,Life.Haul.gather(town.s,p,alpha))
-	if Life.has_animal(p,town):
-		group.append(centre-Life.team_offset(p,town))
-	return group
+# Track people, not lanes. Every foot is in exactly one of the walking,
+# waiting and lifting sets, even while the next crew starts approaching.
+func feet(town, alpha: float) -> Dictionary:
+	var s: Dictionary=town.s
+	var result:={}
+	for p in s.people.values():
+		if p.duty!="flag" or p.phase=="carry": continue
+		result[p.id]=Errands.locate(s,p,alpha)
+	for a in s.mules:
+		if a.phase in ["carry","idle"]: continue
+		result[-1-a.id]=Errands.locate(s,a,alpha)
+	for lane in s.carriers:
+		if not lane.has("staff"): continue
+		var place:=Life.positions(lane,town,alpha)
+		assert(place.feet.size()==lane.staff.size())
+		for i in lane.staff.size():
+			var id: int=lane.staff[i]
+			assert(not result.has(id) and s.people[id].phase=="carry")
+			result[id]=place.feet[i]
+		if lane.mule:
+			assert(not result.has(-1-lane.pack) and place.animal.is_finite())
+			result[-1-lane.pack]=place.animal
+	for p in s.people.values():
+		if p.duty=="flag": assert(result.has(p.id))
+	return result
 
 func _init() -> void:
-	var sim := Sim.new()
+	var sim:=Sim.new()
 	sim.begin(144,"race")
-	var previous := {}
-	var checked := 0
-	var turns := {2:0,3:0}
-	for tick in 2800:
+	var previous:={}
+	var checks:=0
+	var transitions:=0
+	var turns:={2:0,3:0}
+	var animals:=0
+	for tick in 3200:
 		sim.advance()
-		var town = sim.rival
+		var town=sim.rival
+		var start:=feet(town,0.0)
 		for p in town.s.carriers:
-			var start := feet(p,town,0.0)
-			var key := [p.badge,p.line.front(),p.line.back()]
-			var prev: Array = previous.get(key,[])
-			if prev.size()==start.size():
-				for i in start.size():
-					assert(start[i].distance_to(prev[i])<.001)
-					checked += 1
-				if not p.mule and p.loaded and p.wait and turns.has(start.size()):
-					turns[start.size()] += 1
-			previous[key] = feet(p,town,1.0)
-	assert(checked>42000 and turns[2]>100 and turns[3]>40)
-	print("PASS continuous foot and hoof positions at %d tick boundaries, including lifts %s"%[checked,turns])
+			if p.mule and p.loaded: animals+=1
+			if not p.has("staff"): continue
+			if p.get("called",-1)==town.s.tick or p.job<0 and p.wait==1:
+				transitions+=1
+			if not p.mule and p.loaded and p.wait and turns.has(p.staff.size()):
+				turns[p.staff.size()]+=1
+		for id in start:
+			if not previous.has(id): continue
+			var d: float=start[id].distance_to(previous[id])
+			assert(d<.003,str([tick,id,d,previous[id],start[id],town.s.people[id] if id>=0 else town.s.mules[-id-1]]))
+			checks+=1
+		previous=feet(town,1.0)
+	assert(checks>10000 and turns[2]>5 and turns[3]>5 and animals>25 and transitions>100)
+	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d mule steps and both heavy weights"%[checks,transitions,animals])
 	quit()

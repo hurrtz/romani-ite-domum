@@ -71,11 +71,13 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var from:=stop(s,p,path.front())
 	var to:=stop(s,p,path.back())
 	var remaining: float=path.size()-1-u
-	var w:=smoothstep(0,.82,u)
-	var end:=smoothstep(0,.82,remaining)
+	var reach:=minf(.82,(path.size()-1)*.5)
+	var w:=smoothstep(0,reach,u)
+	var end:=smoothstep(0,reach,remaining)
 	var side: float=-6.5+(p.id%4)*4.5
-	if p.phase=="post":
+	if p.phase=="post" or p.get("reversing")=="post":
 		side=5.0+p.id%3*3.0
+	if p.has("reversing"): side=-side
 	var offset:=turn.y*side
 	return turn.origin+offset.lerp(from,1.0-w).lerp(to,1.0-end)
 

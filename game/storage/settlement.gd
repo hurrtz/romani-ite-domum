@@ -16,6 +16,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	if not p.get("since") is int or p.since<0 or not p.get("site") is int:
 		return false
+	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
 	var animal: bool=p.home==G.HOME
 	if p.since>s.tick:
 		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
@@ -84,13 +85,15 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 
 static func roster(s: Dictionary, address: int, team: Array, duty: String, assigned: Dictionary) -> int:
 	var bits:=0
+	var seats:={}
 	for i in team.size():
 		var id=team[i]
 		if not id is int or assigned.has(id) or not s.people.has(id): return -1
 		var p: Dictionary=s.people[id]
-		if p.phase in ["idle","watch","back"] or p.seat!=i or p.duty!=duty or p.site!=address:
+		if p.phase in ["idle","watch","back"] or seats.has(p.seat) or p.duty!=duty or p.site!=address:
 			return -1
-		if duty!="flag" and p.kind!=s.sites[address].kind: return -1
+		seats[p.seat]=true
+		if duty!="flag" and (p.seat!=i or p.kind!=s.sites[address].kind): return -1
 		if p.phase=="ready": bits|=1<<i
 		assigned[id]=true
 	return bits
@@ -180,7 +183,7 @@ static func teams(s: Dictionary) -> bool:
 		var required:=Relay.hands(s,lane)
 		if lane.job<0:
 			if not lane.has("receipt") or lane.receipt.mule!=lane.mule: return false
-			if lane.wait not in [1,2] or s.tick-lane.receipt.tick!=2-lane.wait: return false
+			if lane.wait<1 or lane.wait>Relay.RELEASE_TICKS or s.tick-lane.receipt.tick!=Relay.RELEASE_TICKS-lane.wait: return false
 			if not lane.mule: required=Relay.HANDS.get(lane.receipt.loads[0].good,1)
 		elif lane.wait>required or (not lane.loaded and lane.wait): return false
 		if required!=lane.staff.size(): return false

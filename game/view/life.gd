@@ -166,7 +166,7 @@ func collect_roadside(objects: Array) -> void:
 	var queues := {}
 	var unloading := {}
 	for p in model.s.carriers:
-		if p.wait==2 and Haul.finished(model.s,p):
+		if p.wait==Haul.Relay.RELEASE_TICKS and Haul.finished(model.s,p):
 			for item in p.receipt.loads:
 				unloading[item.order] = true
 	for key in model.s.freight:
@@ -290,18 +290,19 @@ func _draw() -> void:
 		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
 		if not facing:
 			v *= -1.0
-		var p := person_pos(person,model,fraction)
+		var stance:=positions(person,model,fraction)
+		var p: Vector2=stance.centre
 		if not visible_area.has_point(p):
 			continue
 		Doors.approach(arrivals,model,person,p,fraction)
 		carriers[person.id] = p
 		var hands := Haul.hands(model.s,person)
 		if hands>1:
-			lifters[person.id] = Freight.formation(p,v,hands,Haul.gather(model.s,person,fraction))
+			lifters[person.id] = stance.feet
 		var layer: float = 10000 if person.id==subject else p.y+2.0
 		if has_animal(person,model):
-			var offset := team_offset(person,model,fraction)
-			var mule := p-offset
+			var mule: Vector2=stance.animal
+			var offset:=p-mule
 			var pose := Pack.pose(model,person,v,offset,fraction)
 			mules[person.id] = mule
 			rigs[person.id] = pose
@@ -482,13 +483,39 @@ static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
 	return Vector2(28.0*dir*signf(first.x),8)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
+	return positions(person,town,alpha).centre
+
+# Interpolate each participant from their actual place by the pole.
+# Keep the animal tethered to the same person through the change of pace.
+static func positions(person: Dictionary,town,alpha: float) -> Dictionary:
+	var s: Dictionary=town.s
+	var centre:=midpoint(person,town,alpha)
+	var count:=Haul.hands(s,person)
+	var feet:=Freight.formation(centre,road_direction(person,alpha),count)
+	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
+	var group:=Haul.gather(s,person,alpha)
+	if group<1.0 and person.has("staff"):
+		var cell: int=person.post if person.job>=0 else person.line[roundi(person.position)]
+		centre=Vector2.ZERO
+		for i in feet.size():
+			var member: Dictionary=s.people[person.staff[i]]
+			var anchor:=G.pos(cell)+Errands.stop(s,member,cell)
+			feet[i]=anchor.lerp(feet[i],group)
+			centre+=feet[i]
+		centre/=float(count)
+		if person.mule:
+			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell)
+			animal=tether.lerp(animal,group)
+	return {"centre":centre,"feet":feet,"animal":animal}
+
+static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
 	var b := G.pos(person.line.back())
 	var v := road_direction(person,alpha)
 	var along := Haul.along(person,alpha)
 	var door: bool = town.s.sites.has(person.line.back())
-	var start := a + handoff(v)
-	var end := b + handoff(-v)
+	var start := a + handoff(G.pos(person.line[1])-a)
+	var end := b + handoff(G.pos(person.line[-2])-b)
 	if door:
 		if town.s.sites[person.line.back()].kind == "lodge":
 			end = b + town.Woodland.GATE
@@ -559,7 +586,7 @@ func find_person(at: Vector2) -> int:
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
-	var walking: bool = person.velocity != 0
+	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0
 	var frame := Haul.stride(model,person,fraction)
 	var load := Haul.goods(model.s,person)
 	var carrying: bool = load!="" and not has_animal(person,model)

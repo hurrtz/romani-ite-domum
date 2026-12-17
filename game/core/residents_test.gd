@@ -50,7 +50,9 @@ func _init() -> void:
 	assert(lead.phase=="fetch" and lead.path.front()==lead.home and lead.path.back()==G.HOME)
 	assert(lead.tool=="" and s.equipment.saw==1 and People.unclaimed(s,"saw")==0)
 	assert(Hiring.new(s).call_up(sim,plot,["Sawyer"],"shop").is_empty())
-	for i in 5: People.advance(sim)
+	for i in 5:
+		s.tick+=1
+		People.advance(sim)
 	var point:=G.point(lead.path,lead.position)
 	People.recall(sim,lead)
 	assert(lead.phase=="back" and lead.trade=="" and People.unclaimed(s,"saw")==1)
