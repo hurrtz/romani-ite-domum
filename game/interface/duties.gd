@@ -67,7 +67,7 @@ const SHIFTS := {
 	"foundry":[["Feeding the furnace",.17,"Smelting the ore",.32,"Lifting the crucible",.45,"Pouring the iron",.65,"Gripping the bar",.74,"Quenching the iron",.87,"Laying down the bar"],["Pumping the bellows",.54,"Banking the fire"]],
 	"smith":[["Drawing out the iron",.2,"Holding the iron steady",.6,"Fitting the handle",.74,"Packing the tools"],["Taking the sledge",.2,"Striking the iron",.62,"Checking the edge"]],
 	"pan":[["Filling the trough",.1,"Washing the gravel",.36,"Rinsing the sieve",.55,"Checking the flakes",.74,"Taking out gold",.92,"Setting down gold"]],
-	"mint":[["Lowering the press",.45,"Striking coins"]],
+	"mint":[["Heating the gold",.09,"Placing the blank",.31,"Setting the die",.42,"Striking the coin",.59,"Raising the lever",.73,"Collecting the coin"]],
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
 	"pantry":[["Setting the spit",.13,"Smoking fish",.28,"Glazing with honey",.55,"Bringing fish to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
 	"inn":[
@@ -120,7 +120,7 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith"]:
+	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint"]:
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

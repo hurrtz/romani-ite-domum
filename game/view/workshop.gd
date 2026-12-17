@@ -86,9 +86,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			var parcel: String = parts[mini(parts.size()-1,floori(loading))]
 			var rise := 3.0*absf(sin(loading*PI))
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
-		return
-	match kind:
-		"mint": metals(on,base,t,ratio,working,kind)
+
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
@@ -102,17 +100,3 @@ static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,4)),Color("97909b"))
 	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,1)),Color("ffe8a6"))
 	on.draw_rect(Rect2(point-Vector2.ONE,Vector2(1,2)),WOOD)
-
-static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String) -> void:
-	var bench := p+Vector2(9,19)
-	var role: int = ROLE[kind]
-	match kind:
-		"mint":
-			prop(on,20,bench,0.82)
-			if busy:
-				hand(on,role,bench+Vector2(-18,1),Pen.Pose.STIR,t)
-				var press := bench+Vector2(0,-11+4*sin(t*5))
-				on.draw_rect(Rect2(press-Vector2(7,3),Vector2(14,5)),INK)
-				on.draw_rect(Rect2(press-Vector2(6,2),Vector2(12,2)),SUN)
-				if phase>0.45:
-					Pen.icon(on,"coin",bench+Vector2(13,-6),16)

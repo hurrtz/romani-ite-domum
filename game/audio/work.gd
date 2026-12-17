@@ -82,7 +82,7 @@ const SOUNDS := {
 	"kiln":preload("../art/charcoal_atlas.gd").CUES,
 	"foundry":preload("../art/ironbars_atlas.gd").CUES,
 	"smith":preload("../art/toolkits_atlas.gd").CUES,
-	"mint":[["hammer",.32],["coins",.7]],
+	"mint":preload("../art/minting_atlas.gd").CUES,
 	"pan":preload("../art/washing_atlas.gd").CUES,
 	"ranch":[["water",.094],["sift",.251],["cow",.426],["cloth",.857]],
 	"stable":[["water",.096],["sift",.232],["cloth",.527],["coins",.661],["hooves",.794,1.65,.964]],
@@ -316,7 +316,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			if id=="stitch":tool.x-=12*unit
 			if id=="cloth":tool.x-=13*unit
 		if b.kind=="saddler" and id=="cloth" and b.progress>.5*town.work_seconds(b):tool.x-=21
-		if id=="planks" and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
+		if id in ["planks","coins"] and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
 		return G.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)

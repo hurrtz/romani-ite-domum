@@ -29,7 +29,9 @@ func completed(kind:String,units:int,sounds:Array) -> void:
 			assert(units==2 and sounds==unit+unit)
 		"pan":
 			assert(units==1 and sounds==["water","sift","sift","water","sift","sift","coins"])
+		"mint":
+			assert(units==2 and sounds==["fire","hammer","coins","fire","hammer","coins"])
 		_:assert(false,kind)
 
 func run() -> void:
-	await compare(["kiln","mine","foundry","smith","pan"])
+	await compare(["kiln","mine","foundry","smith","pan","mint"])
