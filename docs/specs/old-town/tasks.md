@@ -10,7 +10,7 @@ Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../islan
 ## From the first street to a full settlement
 
 - [x] Mill, bakery, sheepfold, weavery, lighthouse and well. Fit canvas, axle, pulley, lamps and moving water. Check both jobs at the mill and loom, two loaves and three buckets per batch.
-- [ ] Trading quay and shipyard. Keep vessels in their own channels. Walk the two or three residents through the entrance and along the actual jetty. Let the loading and shipbuilding happen where the ship is moored. Check pauses, staffing time, return walks and the saved view.
+- [x] Trading quay and shipyard. Keep vessels in their own channels. Walk the two or three residents through the entrance and along the actual jetty. Let the loading and shipbuilding happen where the ship is moored. Check pauses, staffing time, return walks and the saved view.
 - [ ] Picket, watch post, barracks, fort, citadel and quartermaster. Check sight lines for every garrison size, training, marches and arrival. Preserve the purpose of each building.
 - [ ] Brewery, cattle farm, tannery, stable, apiary, pantry, inn and market. Keep the trades, livestock and the distinction between local supplies and a sale visible.
 - [ ] Hunter, smokehouse, cooper, saddler, joiner and fitter. Check tools, benches and the connection between field and workshop.
