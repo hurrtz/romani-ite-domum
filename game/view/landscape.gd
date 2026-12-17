@@ -8,7 +8,7 @@ const Life = preload("life.gd")
 const Weather = preload("weather.gd")
 const Terrain = preload("land.gdshader")
 
-var ground := ColorRect.new()
+var ground:=preload("terrain_mesh.gd").new()
 var tracks := Tracks.new()
 var roads := Paths.new()
 var life := Life.new()
@@ -18,9 +18,6 @@ var chart := Vector3i(-1,-1,-1)
 
 func _ready() -> void:
 	surface.shader = Terrain
-	ground.size = Vector2(20480, 12288)
-	ground.position = -ground.size / 2
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground.material = surface
 	add_child(ground)
 	add_child(tracks)
@@ -36,6 +33,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	scale = Vector2.ONE * zoom
 	position = (size / 2 - center * zoom).round()
 	var seconds: float = (town.s.tick + fraction) * town.STEP
+	ground.refresh(town.s)
 	surface.set_shader_parameter("elapsed", seconds)
 	var key:=Vector3i(town.s.seed,town.Options.chart(town.s),town.s.options.get("landscape",0))
 	if chart!=key:

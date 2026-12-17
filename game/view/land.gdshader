@@ -1,6 +1,10 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform sampler2D height_map : filter_nearest, repeat_disable;
+uniform float tree_line = 40.;
+varying vec2 world;
+varying vec4 earth;
 uniform float island_seed;
 uniform float extent = 1.0;
 uniform float island_radius = 13.9;
@@ -285,8 +289,51 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 	return blue;
 }
 
+// Pixel colours are attached to the land before projection. Recover
+// the two planar gradients of the triangles for raking sunlight.
+vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch) {
+	float h = earth.r;
+	float till = earth.g;
+	vec3 normal = normalize(vec3(-incline*vec2(2.85,1.52),1.));
+	vec3 sun = normalize(vec3(-.84,-.64,1.));
+	float light = dot(sun,normal)-sun.z;
+	float strata = h + (patch-.5)*12. + (grain-.5)*4.;
+	float outcrop = smoothstep(tree_line-6.,tree_line+13.,strata);
+	if (outcrop > .01) {
+		float face = clamp(.54-incline.y*.3+patch*.12,0.,1.);
+		float course = noise_at(w * vec2(.021,.071) + vec2(.043,-.044)*h);
+		float stone = smoothstep(.18,.55,outcrop*.39+course*.36+detail*.18-.05);
+		vec3 bed = shingle(w + vec2(0.,-.56*h),face,grain,detail,patch,normal.xy);
+		vec3 heath = base * vec3(1.11,1.01,1.17);
+		if (landscape != SAVANNA) {
+			float cap = smoothstep(tree_line+26.,tree_line+41.,strata+course*9.+snow*32.);
+			vec3 frost = mix(vec3(.64,.74,.84),vec3(.99,.97,.86),floor(5.*course)*.18+grain*.14);
+			bed = mix(bed,frost,cap);
+		}
+		base = mix(base,mix(heath,bed,stone),outcrop);
+	}
+	float soil = smoothstep(.03,.78,till+.18*(patch-.5)+.07*(grain-.5));
+	if (till > 0.) {
+		vec3 loam = mix(vec3(.40,.242,.112),vec3(.855,.653,.342),floor((patch*.45+detail*.31+grain*.24)*9.)/9.);
+		if (landscape==SAVANNA) { loam*=vec3(1.06,.87,.81); }
+		base = mix(base,loam,soil*(1.-snow*.8));
+	}
+	float tone = floor((light+.04*(grain-.5))*25.+.5)/25.;
+	base *= vec3(1.)+min(tone,0.)*vec3(.74,.67,.40);
+	base += max(tone,0.)*vec3(.42,.34,.15);
+	return base;
+}
+
+void vertex() {
+	earth = textureLod(height_map,UV,0.);
+	world = VERTEX;
+	VERTEX.y -= earth.r;
+}
+
 void fragment() {
-	vec2 position = (UV - vec2(.5)) * vec2(20480.0,12288.0);
+	vec2 position = world;
+	float dy = dFdy(earth.r) / max(.0001,dFdy(world.y));
+	float dx = (dFdx(earth.r)-dy*dFdx(world.y))/max(.0001,dFdx(world.x));
 	vec2 w = floor(position);
 	vec2 p = vec2(position.x / 128.0 + position.y / 64.0, position.y / 64.0 - position.x / 128.0);
 	// Derive the direction of the bank before snapping to the pixel grid.
@@ -301,6 +348,7 @@ void fragment() {
 	vec3 pigment;
 	if (shore >= 0.0) {
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
+		pigment = highland(pigment,w,vec2(dx,dy),detail,grain,slope);
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
 	}
