@@ -8,6 +8,12 @@ The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was vi
 - [ ] Give the three home sizes 4, 10 and 20 residents. Add a distinct middle home in four communities. Integrate the door, chimney, visible meals, snow, lamps and all construction phases.
 - [ ] Start with real homes on the map, including a way to settle bare ground. Keep each opening playable through to the light and give each resident a unique, stable identity. Inspect a home or the island census. Add the entire household on completion.
 
+## Roads and flags
+
+- [ ] Store actual road links. Prevent a bend, long road, parallel road or building next door from adding an unwanted stop. Route along connected links only. Let the player select each endpoint and add a flag on a road.
+- [ ] Inspect and destroy any flag. Preview all the attached stretches and preserve neighbouring flags, buildings and unrelated roads. Return actual residents and pack mules to their homes and the Hall. Keep goods safe, make disconnected sites wait and allow reconnection.
+- [ ] Check isolated flags, winding paths, close parallel roads, a single link, a fork, disconnection and removal during a delivery. Exercise the pointer and save and resume during a return.
+
 ## Assignments
 
 - [ ] Plan staffing from idle people at connected homes. Reuse an idle qualified worker before drawing anyone new, preferring short routes. Require a specific, unreserved tool in the Hall before training a new specialist. Water drawers and carriers need no tool. Persist the trade and equipment for life.

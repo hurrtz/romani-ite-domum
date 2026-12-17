@@ -18,6 +18,10 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 Give each flag up to three residents. Let the player choose staffing. People assigned to a flag remain visible between trips. A light load needs one carrier, a heavy one two and a raw log three. Wait for enough people to arrive. A pack mule can take a heavy load with its handler. Account for work at both the roadside and the workshop, including during cancellation, road changes, new construction and save recovery.
 
+## Roads and flags
+
+**Decision · 2026-12-17.** Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
+
 ## Shared terms
 
 | Term | Meaning |
