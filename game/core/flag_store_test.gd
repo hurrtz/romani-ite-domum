@@ -104,6 +104,11 @@ func exercise(with_mule: bool) -> void:
 					lifted=true
 					vacant=original[lane.job]
 					assert(not s.freight[lane.job].has("slot") and disk.valid(file))
+					assert(s.freight[lane.job].lift==vacant)
+					for slot in [-1,8,2.0,null]:
+						var wrong:=file.duplicate(true)
+						wrong.state.freight[lane.job].lift=slot
+						assert(not disk.valid(wrong))
 				elif lane.velocity!=0.0:
 					approaching=true
 					assert(store.waiting[start].size()==8 and store.count(start)==8)

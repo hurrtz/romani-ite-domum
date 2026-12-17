@@ -133,7 +133,9 @@ static func assign(town) -> void:
 		if s.markers.has(dest): stores.reserve(dest,key)
 
 static func pickup(s: Dictionary, q: Dictionary) -> void:
-	q.erase("slot")
+	if q.has("slot"):
+		q.lift=q.slot
+		q.erase("slot")
 	if q.aboard:
 		return
 	var stock: Dictionary = s.sites[q.from].stock
@@ -195,6 +197,9 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
 		p.wait -= 1
+		if p.wait==0 and p.loaded:
+			for id in [p.job,p.extra]:
+				if id>=0:town.s.freight[id].erase("lift")
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
 		return

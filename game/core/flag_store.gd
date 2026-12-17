@@ -53,6 +53,12 @@ func valid(s: Dictionary) -> bool:
 	var taken:={}
 	for q in s.freight.values():
 		var cell: int=q.path[q.cursor]
+		# During pickup the slot is already free. Keep its old number
+		# just until the crew has raised the load off the rack.
+		if q.has("lift"):
+			if not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0 or not s.markers.has(cell):return false
+			var lane:Dictionary=s.carriers[q.runner]
+			if not lane.loaded or not lane.wait:return false
 		if not grounded(s,q) or not s.markers.has(cell):
 			if q.has("slot"): return false
 			continue
