@@ -5,6 +5,7 @@ import { Masonry } from './masonry.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {model} from './hull.mjs'
+import {facing,honeysuckle} from './facing.mjs'
 import {ground,eaves} from './eaves.mjs'
 import {chimneyPot} from './chimneys.mjs'
 import {courses} from './roofing.mjs'
@@ -36,6 +37,7 @@ const red = palette('682f38 933837 b64834 d45a34 ef7539 ff9c4c ffbe65')
 const sea = palette('273046 24495d 276275 348098 4f9fa8 71bab6 9ed4c2')
 const moss = palette('3d3437 49523c 5d6e41 7c8b43 99a443 bdc657 e9d87c')
 const straw = palette('683f33 8f5432 ae6c31 d7943b ecae44 f6c95d ffe488')
+const ashlar = palette('362739 644346 856859 a18b7e baa183 dbc196 f6dfa9')
 const slate = palette('252638 313654 424963 535b75 747f96 889bae b9bfc2')
 const tile = palette('523248 71364a 904057 ab4d59 c8625f e27f70 f69b7a')
 
@@ -142,35 +144,12 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     const block = (i,z,w,height,c,e=c) =>
       poly([v(i,z),v(i+w,z),v(i+w,z+height),v(i,z+height)],c,e)
     const stucco = bright ? 0xce8947 : 0x874732
-    const clay = bright ? 0xf2bc62 : 0x9a6150
     const timber = bright ? 0x935039 : 0x60333a
     block(-len,0,2*len,h,open?0x462e32:stucco,ink)
-    for (let z=1; z<h-1; z++) {
-      for (let i=-len+1; i<len-2; i++) {
-        if (random() < 0.045) beam(i,z,i+1,z,open?0x604039:clay)
-      }
-    }
-    if(!stone && !open) {
-      for(let z=4;z<h-3;z+=4){
-        beam(-len,z,len,z,bright?0x884433:0x502e34)
-        beam(-len,z+1,len,z+1,bright?0xe2a451:0xae6438)
-        for(let j=0;j<3;j++){
-          const i=rnd(-len,len-5)
-          beam(i,z+2,i+3,z+2,bright?0xba6c3e:0x663334)
-        }
-      }
-    }
     const {entrance,pane,store}=joinery({s,at:(...p)=>at(...v(...p)),beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
     if(open)store(len,h,side)
-    for (let z=1;z<(stone&&!open?h:5);z+=4) {
-      block(-len,z-1,len*2,4,bright?0x8d6854:0x5b4748)
-      for(let t=-len+1;t<len-1;) {
-        const w=Math.min(len-t-1,rnd(4,8))
-        block(t,z,w,2,tint(bright?0xc1aa83:0x877369,rnd(-13,15)))
-        beam(t,z+2,t+w-1,z+2,bright?0xefd498:0xb19274)
-        t+=w+2
-      }
-    }
+    facing(s,{at:(...p)=>at(...v(...p)),len,height:h,bright,heritage,id:idx,skin:stucco,
+      course:ashlar,stone,open})
     for (let z of [4, h-2, ...(loft?[h-18]:[])]) {
       block(-len,z,2*len,2,timber,ink)
       beam(-len,z+2,len,z+2,bright?sun:0xa46242)
@@ -193,6 +172,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     }
     if (!side && !open && door) {
       entrance(len,h)
+      honeysuckle(s,(...p)=>at(...v(...p)),len,h,idx,heritage)
       for(let z=0;z<3;z++) {
         line([-10,b+5-2*z,z],[10,b+5-2*z,z],ink)
         line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],0xcfad83)

@@ -1,5 +1,6 @@
-import { rnd, random, pick, palette, tint } from './pixels.mjs'
+import { random, palette } from './pixels.mjs'
 
+import {facing,pilaster,honeysuckle} from './facing.mjs'
 import {ground,eaves} from './eaves.mjs'
 import {courses,verge,terrace,sailcloth} from './roofing.mjs'
 import {joinery} from './joinery.mjs'
@@ -75,31 +76,11 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
       const cap=walls[bright?6:4]
       const trimTone=trim[bright?4:2]
       block(-len,0,2*len,height,open?0x412737:skin,ink)
-      if(!open){
-        for(let i=0;i<len*height*.08;i++){
-          const t=rnd(-len+1,len-2), z=rnd(2,height-3)
-          beam(t,z,t+1,z,tint(skin,pick([-21,-10,11,17])))
-        }
-      }
+      const surface=(...p)=>at(...pt(...p))
       const {entrance,pane,store}=joinery({s,at:(...p)=>at(...pt(...p)),beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
       if(open)store(len,height,side)
-      const course=sahel?CLAY:IVORY
-      for(let z=0;z<(stone&&!open&&!sahel&&!jade?height-3:5);z+=5){
-        for(let t=-len;t<len-1;){
-          const w=Math.min(len-t,rnd(5,9))
-          block(t,z,w,4,tint(course[bright?4:2],rnd(-11,11)),course[bright?2:1])
-          beam(t+1,z+4,t+w-1,z+4,course[bright?6:3])
-          t+=w
-        }
-      }
-      function column(t,top){
-        block(t-2,2,4,top-2,IVORY[bright?4:3],IVORY[2])
-        for(let j=0;j<4;j++)beam(t-2+j,4,t-2+j,top,[IVORY[3],IVORY[6],IVORY[5],IVORY[4]][j])
-        for(const z of [1,top-3]){
-          block(t-3,z,6,3,IVORY[4],IVORY[1])
-          beam(t-3,z+2,t+3,z+2,IVORY[6])
-        }
-      }
+      facing(s,{at:surface,len,height,bright,heritage,id,skin,course:sahel?CLAY:IVORY,
+        stone:stone&&!sahel&&!jade,open})
       const width=Math.min(6,Math.floor((len-4)/2))
       const half=Math.round(len/2)
       if(sahel){
@@ -166,12 +147,13 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
             if(loft)pane(0,h-13,5,8,'arch')
           }
         }
-        for(const t of [-len+2,len-2,...(side&&len>=15?[0]:[])])column(t,height-1)
+        for(const t of [-len+2,len-2,...(side&&len>=15?[0]:[])])pilaster(s,surface,t,height-1,len,IVORY,bright)
         block(-len-1,height-3,2*len+2,3,trimTone,IVORY[1])
         beam(-len-2,height-1,len+2,height-1,cap)
       }
       eaves({s,at:(i,z)=>at(...pt(i,z)),beam,len,height,bright,side,heritage})
       if(!side && !open && door){
+        honeysuckle(s,surface,len,h,id,heritage)
         for(let z=0;z<3;z++){
           line([-10,b+5-2*z,z],[10,b+5-2*z,z],IVORY[1])
           line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],IVORY[5])

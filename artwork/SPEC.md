@@ -53,6 +53,8 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-16.** Use a second bank in each seasonal atlas for snow. The [winter drawing pass](winter.mjs) tracks the final exposed pixels as the roof, foliage and later objects are painted. Overlaying a door, window or chimney removes those pixels from the roof. Split the original sheets halfway down before packing. All pivots and silhouettes match, including the cut timber frames. This increases texture memory and avoids making the renderer infer snow placement from sprite colours.
 
+**Decision · 2026-12-17.** Draw [wall finishes](facing.mjs) in each wall’s own plane. Use alternating courses of cut stone, limewash, ribbed boards or earthen render behind the glazed openings. Give the pilasters their own cast shadows and train flowering vines up some exposed corners. The doorway mask and glass are collected after any foreground decorations, so a hidden opening stays hidden in every season.
+
 **Decision · 2026-12-17.** Preserve each pair of doors and its threshold in the [entrance generator](threshold.mjs). Rotate the two leaves into a dark room or slide them apart in Willow Cove. Keep overhanging trim and foreground walls by intersecting the projection with the visible surface. Pack eight stages in `doors.png`. A severely obscured doorway stays closed.
 
 **Decision · 2026-12-17.** Mount [eight poses](standards.mjs) on each building mast using the [same embroidery](heraldry.mjs) as on the roads. Preserve any foreground roof by masking each flag as the rest of the house is painted. Reuse identical frames. Account for the longest reach in the preview and verify all phases with [frame checks](../game/view/frames_test.gd).
