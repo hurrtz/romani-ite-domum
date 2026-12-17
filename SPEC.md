@@ -24,9 +24,15 @@ Give each flag up to three residents. Let the player choose staffing. People ass
 
 **Decision · 2026-12-17.** Give every building, including the Hall, a single entrance facing one neighbouring plot. Let the player turn a planned building to choose its front and see the flag and connection before ordering work. A second flag beside a wall cannot become a shortcut. Keep the chosen direction when an entrance loses its flag. Reconnect in the same place.
 
-Allow straight horizontal and vertical streets as well as both diagonals in the island view. Use the actual streets and doorways for all trips in the settlement. Keep passing steps small and keep the same carrier at each end of a shared load through every turn. A worker gathering resources in the field still needs a trail from the workplace to the resource.
+Allow straight horizontal and vertical streets as well as both diagonals in the island view. Use the actual streets and doorways for all trips in the settlement. Use steady lanes even when a crowd is passing. Keep the same carrier at each end of a shared load through every turn. A worker gathering resources in the field still needs a trail from the workplace to the resource.
 
 Each flag holds eight goods. Set them down before the next crew collects them. Keep them there until physically lifted. If the flag is full, wait for a free place before bringing in another good. Count a mule’s two parcels separately. When the current crew can finish the job by walking through the entrance, carry straight in without taking a place at the flag. Keep the same size and appearance for a load on the road and on the ground.
+
+## Streets around the Harbour Hall
+
+**Decision · 2026-12-17.** Make the Harbour Hall the largest visible civic store, with the scale and detail of a town centre. Keep its one door and existing roads. A person visiting an interior should pass through the door, disappear briefly and come back out at the same opening. Give people waiting outdoors real rests punctuated by walks at a normal pace. Use one fixed place for a parcel from the moment a carrier puts it down until another carrier reaches it. These [playtest notes](docs/specs/harbour-square/tasks.md) take priority over avoiding all overlap between passers-by.
+
+**Decision · 2026-12-17.** Move each garrison up one step in reach. Use the former Watch post, Fort and Citadel radii for the first sentry at a Picket, Watch post and Fort. Continue the spacing for a Citadel. Extra guards still claim half a plot of radius each. Keep recruitment and border duties separate.
 
 ## Shared terms
 
