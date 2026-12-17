@@ -21,7 +21,7 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 ## Starting and resuming
 
 - [ ] Start on a dedicated menu. Preserve real play data on entry and exit. Provide continue, load, campaign, free play, sound, help and quit.
-- [ ] Give free play a reproducible island preview, size, resource richness, stock, opening, seed and cultural choice. Match terrain, simulation, navigation, discoveries, racing opponent and save data.
+- [x] Give free play a reproducible island preview, size, resource richness, stock, opening, seed and cultural choice. Match terrain, simulation, navigation, discoveries, racing opponent and save data.
 - [ ] Provide a playable campaign with authored objectives, fresh islands, objectives for the new trades, chapter progression and persistent outcomes. Allow replay and continued settlement.
 - [ ] Test older save versions, interruption and recovery, normal session lifecycle and campaign progress in disposable storage. Check Mac launch, speed, graphics, dialogue and effects.
 - [ ] Refresh the player guide and local gameplay film. Confirm the final app, review and consolidate the spec chain and record the remaining owner playtest questions.

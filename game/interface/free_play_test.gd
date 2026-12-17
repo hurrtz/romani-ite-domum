@@ -1,0 +1,74 @@
+extends "../tests/play_scene.gd"
+
+func press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	game._input(event)
+
+func run() -> void:
+	start()
+	var stored: Dictionary = game.sim.s.duplicate(true)
+	var panel = game.free_play
+	game.act("new")
+	await frame("entry")
+	hit("seed/first")
+	await frame("home")
+	assert(panel.preview.s==stored and panel.preview!=game.sim)
+	hit("seed/edit")
+	press(KEY_BACKSPACE)
+	press(KEY_KP_0)
+	assert(game.next_seed==0)
+	press(KEY_1)
+	press(KEY_3)
+	press(KEY_8)
+	await frame("entry138")
+	assert(game.next_seed==138)
+	press(KEY_ESCAPE)
+	assert(game.modal=="new" and not panel.editing and game.next_seed==144)
+	hit("seed/edit")
+	for code in [KEY_9,KEY_1,KEY_3,KEY_9,KEY_9,KEY_8,KEY_1]:
+		press(code)
+	assert(game.next_seed==913998)
+	press(KEY_BACKSPACE)
+	press(KEY_6)
+	press(KEY_ENTER)
+	assert(not panel.editing and game.next_seed==913996)
+	hit("mode/shore")
+	for key in G.Options.STANDARD:
+		hit("option/"+key+"/0")
+	await frame("small")
+	var empty = panel.preview.s
+	assert(empty.sites.size()==1 and empty.sites[G.HOME].stock=={} and not empty.shells)
+	var trees: int = panel.trees
+	var rocks: int = panel.rocks
+	var initial: Image = game.hud.sample.terrain
+	hit("option/resources/2")
+	await frame("small_rich")
+	assert(panel.trees>trees and panel.rocks>=rocks and panel.preview.s.wildlife.size()>empty.wildlife.size())
+	assert(game.hud.sample.terrain==initial)
+	hit("option/size/2")
+	hit("option/supplies/2")
+	hit("mode/race")
+	hit("culture/1")
+	await frame("race")
+	var preview = panel.preview.s.duplicate(true)
+	assert(game.hud.sample.terrain!=initial and game.sim.s==stored)
+	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
+	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and preview.shells==36)
+	var picture: ImageTexture = game.hud.sample.texture
+	hit("begin")
+	game.set_speed(0)
+	await frame("harbour")
+	assert(game.sim.s==preview and game.hud.coast.texture==picture)
+	assert(game.sim.rival.s.land==preview.land and game.sim.rival.s.options==preview.options)
+	hit("menu")
+	await frame("menu")
+	hit("new")
+	assert(game.next_options==preview.options and game.next_culture==1 and game.next_mode=="race")
+	await frame("again")
+	hit("option/size/0")
+	press(KEY_ESCAPE)
+	assert(game.sim.s==preview and game.modal=="menu")
+	print("PASS free play, six-digit islands, resource counts, both starting stocks, matching rival and cancellation")
+	await finish()

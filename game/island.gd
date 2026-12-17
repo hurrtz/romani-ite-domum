@@ -1,5 +1,6 @@
 extends Node2D
 
+const FreePlay = preload("interface/free_play.gd")
 const Chart = preload("interface/chart.gd")
 const Handbook = preload("interface/handbook.gd")
 const Recipes = preload("interface/recipes.gd")
@@ -42,7 +43,8 @@ var write_protected := false
 var next_seed := 144
 var next_culture := 0
 var next_mode := "village"
-var preview := {}
+var free_play := FreePlay.new()
+var next_options := G.Options.STANDARD.duplicate()
 var watching := false
 var own_center := HOME_CAMERA
 var own_zoom := DEFAULT_ZOOM
@@ -134,7 +136,13 @@ func _ready() -> void:
 				next_culture = clampi(arg.trim_prefix("--culture=").to_int(),0,3)
 			if arg.begins_with("--scenario="):
 				opening = arg.trim_prefix("--scenario=")
-		sim.begin(144,opening,next_culture)
+			if arg.begins_with("--island="):
+				next_seed = clampi(arg.trim_prefix("--island=").to_int(),0,999999)
+			for key in G.Options.STANDARD:
+				var option := "--%s="%key
+				if arg.begins_with(option):
+					next_options[key] = clampi(arg.trim_prefix(option).to_int(),0,2)
+		sim.begin(next_seed,opening,next_culture,next_options)
 		sound.select_song(next_culture)
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--ticks="):
@@ -220,7 +228,7 @@ func begin_island() -> void:
 	if not store_game("previous"):
 		return
 	var town := Sim.new()
-	town.begin(next_seed,next_mode,next_culture)
+	town.begin(next_seed,next_mode,next_culture,next_options)
 	hud.accept_preview(next_seed)
 	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
 	if not store_game("auto"):
@@ -247,6 +255,8 @@ func _process(delta: float) -> void:
 	if not capture.is_empty():
 		delta = 0.0
 	var size := get_viewport_rect().size
+	if modal=="new":
+		free_play.clock += delta
 	if modal.is_empty():
 		if not isolated and not write_protected:
 			auto_elapsed += delta
@@ -347,6 +357,11 @@ func reset_tools() -> void:
 func cancel(menu_if_idle := false) -> void:
 	if hidden_ui:
 		hidden_ui = false
+	elif modal=="new" and free_play.editing:
+		free_play.enter(self,KEY_ESCAPE)
+	elif modal=="new":
+		modal = "menu"
+		save_issue = ""
 	elif not modal.is_empty():
 		modal = ""
 		save_issue = ""
@@ -441,8 +456,8 @@ func act(command: String) -> void:
 			if int(arg) in range(shown().s.carriers.size()):
 				resident = int(arg)
 				resident_badge = shown().s.carriers[resident].badge
-		"mode": next_mode = arg
-		"culture": next_culture = clampi(int(arg),0,3)
+		"mode","seed","culture","option":
+			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
 		"palette":
 			var open := not palette
@@ -674,15 +689,7 @@ func act(command: String) -> void:
 			chosen_slot = arg
 			modal = "restore"
 		"restore": resume_game(chosen_slot)
-		"new":
-			next_seed = randi_range(1,999999)
-			next_mode = sim.s.mode
-			next_culture = sim.s.culture
-			preview = G.generate(next_seed)
-			modal = "new"
-		"seed":
-			next_seed = randi_range(1,999999) if arg != "first" else 144
-			preview = G.generate(next_seed)
+		"new": free_play.open(self)
 		"begin": begin_island()
 
 func world_click(cell: int, repeat: bool) -> void:
@@ -759,6 +766,8 @@ func _input(event: InputEvent) -> void:
 			cancel(true)
 		elif event.keycode == KEY_F11:
 			act("full")
+		elif modal=="new":
+			free_play.enter(self,event.keycode)
 		elif modal=="chart":
 			match event.keycode:
 				KEY_M: cancel()

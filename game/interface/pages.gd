@@ -31,7 +31,7 @@ func modal_panel() -> void:
 		"menu": menu()
 		"audio": sound_settings()
 		"saves": slots()
-		"new": new_island()
+		"new": game.free_play.draw(self)
 		"restore","overwrite","recovery","exit_error": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
@@ -51,7 +51,7 @@ func menu() -> void:
 	centered("%s   ·   Day %d   ·   Island %d" % [sim.town_name(),sim.day(),sim.s.seed], Rect2(x,y+72,464,38), 16,GOLD)
 	button(Rect2(x+45,y+130,374,48),"Return to the island", "close",true)
 	button(Rect2(x+45,y+192,374,48),"Save or load", "saves")
-	button(Rect2(x+45,y+254,374,48),"New island", "new")
+	button(Rect2(x+45,y+254,374,48),"Free play", "new")
 	button(Rect2(x+45,y+316,374,48),"How to play", "help")
 	button(Rect2(x+45,y+378,374,48),"Toggle full screen", "full")
 	button(Rect2(x+45,y+440,374,48),"Sound and voices","audio")
@@ -325,53 +325,3 @@ func crossing() -> void:
 	centered(hint,Rect2(x+23,y+464,724,48),16,GOLD)
 	button(Rect2(x+23,y+530,215,64),"Close","close")
 	button(Rect2(x+251,y+530,496,64),action,"survey",true)
-
-func new_island() -> void:
-	var box := Rect2(size/2-Vector2(510,390),Vector2(1020,780))
-	window(box,"Settle a new island","menu")
-	var x := box.position.x
-	var y := box.position.y
-	var active: String = game.next_mode
-	var notes := {
-		"village":"Start with six buildings, staffed roads and a charter to guide you.",
-		"shore":"Begin with only the hall, three logs and two loaves. Plan every road and industry.",
-		"race":"Race Gullhaven to finish the charter. Visit your rival at any time."
-	}
-	var row := 0
-	for key in game.Sim.MODES:
-		var b := Rect2(x+25,y+84+row*101,506,92)
-		var hot := register(b,"mode/"+key)
-		var chosen: bool = key == active
-		plate(b,GOLD if chosen else LINE)
-		plate(b.grow(-1),JADE if (chosen or hot) else OCEAN)
-		write(game.Sim.MODES[key],b.position.x+17,b.position.y+30,19,GOLD if chosen else IVORY,display)
-		lines(notes[key],b.position.x+17,b.position.y+54,464,15,IVORY,19)
-		row+=1
-	var water := Rect2(x+552,y+82,441,242)
-	sample.paper(self,water,game.next_seed,game.preview)
-	Pen.icon(self,"home",Cartography.pos(water,G.HOME),24)
-	Cartography.compass(self,water.position+Vector2(39,53),.85)
-	write("Island %d" % game.next_seed,x+553,y+353,15,GOLD,heavy)
-	button(Rect2(x+687,y+329,151,46),"Another island","seed/random")
-	button(Rect2(x+846,y+329,147,46),"Original bay","seed/first")
-	write("Choose your people",x+26,y+417,21,IVORY,display)
-	write("Specialties work 25% faster. Every trade is available to every community.",x+313,y+417,15,FAINT)
-	for i in 4:
-		var rect := Rect2(x+25+245*i,y+438,234,201)
-		var at := rect.position
-		var focus: bool = game.next_culture == i
-		var hot := register(rect,"culture/%d"%i)
-		plate(rect,GOLD if focus else LINE)
-		plate(rect.grow(-2),JADE if hot or focus else OCEAN)
-		plate(Rect2(at+Vector2(6,6),Vector2(222,76)),DEEP)
-		Pen.miniature(self,"hall",i,Rect2(at+Vector2(12,5),Vector2(91,77)))
-		Pen.mover(self,Pen.FLAGS,i,1,at+Vector2(178,76),1.55)
-		Pen.person(self,i,0,0,Pen.Pose.IDLE,0,at+Vector2(108,74),1.65)
-		Pen.person(self,i,1,1,Pen.Pose.IDLE,0,at+Vector2(143,74),1.65)
-		centered(sim.Communities.NAMES[i],Rect2(at+Vector2(2,88),Vector2(230,27)),19,GOLD if focus else IVORY,display)
-		centered(sim.Communities.HERITAGE[i],Rect2(at+Vector2(2,115),Vector2(230,24)),14,FAINT)
-		lines(sim.Communities.DESCRIPTIONS[i],at.x+14,at.y+158,206,14,IVORY,18)
-	var notice := "Your current settlement will replace the Previous island checkpoint."
-	centered(notice if game.save_issue == "" else game.save_issue,Rect2(x+23,y+648,974,44),16,FAINT if game.save_issue == "" else ORANGE,normal)
-	button(Rect2(x+25,y+700,476,54),"Back","menu")
-	button(Rect2(x+515,y+700,478,54),"Set sail","begin",true)
