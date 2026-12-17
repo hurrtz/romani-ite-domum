@@ -803,10 +803,8 @@ func act(command: String) -> void:
 			if Book.SHELVES.has(arg):
 				shelf = arg
 		"trace":
-			if modal=="recipes" and recipes.folded and recipes.reports.has(arg):
-				var parent: String = recipes.sources[recipes.focus]
-				recipes.open(shown(),arg,recipes.sources[arg])
-				recipes.previous = parent
+			if modal=="recipes":
+				recipes.trace(shown(),arg)
 		"chain":
 			if Book.GOODS.has(arg):
 				var producer := parts[2] if parts.size()>2 else ""
@@ -816,7 +814,7 @@ func act(command: String) -> void:
 					producer = recipes.sources[arg]
 				elif not producer and modal=="" and selected>=0:
 					producer = shown().s.sites.get(selected,{}).get("kind","")
-				recipes.open(shown(),arg,producer)
+				recipes.open(shown(),arg,producer,modal=="recipes")
 				modal = "recipes"
 		"stock":
 			if Book.GOODS.has(arg):

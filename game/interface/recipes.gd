@@ -16,21 +16,36 @@ var depth := 0
 var related := []
 var consumers := []
 var folded := false
-var previous := ""
+var parents: Array[String] = []
+var previous: String:
+	get: return parents.back() if parents else ""
 var downstream := []
 var uses := ""
 var reports := {}
 var gap := GAP
 var pitch := 91.0
 
-func open(town, good: String, preferred := "") -> void:
+func trace(town, good: String) -> void:
+	if folded and good!=focus and nodes.any(func(node):return node.good==good):
+		parents.append(sources[focus])
+		display(town,good,sources[good])
+
+func open(town, good: String, preferred := "", within_map := false) -> void:
+	# Return one workshop at a time. Switching producers for this same
+	# ingredient also keeps the path, while a fresh map starts at its root.
+	if within_map and previous and preferred==previous and Book.RECIPES[previous].out==good:
+		parents.pop_back()
+	elif not within_map or good!=focus:
+		parents.clear()
+	display(town,good,preferred)
+
+func display(town, good: String, preferred: String) -> void:
 	focus = good
 	nodes.clear()
 	sources.clear()
 	related.clear()
 	consumers.clear()
 	folded = false
-	previous = ""
 	downstream.clear()
 	reports.clear()
 	rows = 0
