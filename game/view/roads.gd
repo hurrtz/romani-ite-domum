@@ -1,5 +1,6 @@
 extends Node2D
 
+const STONES = preload("../art/boundary.png")
 const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 var model
@@ -68,7 +69,7 @@ func _draw() -> void:
 
 func boundary() -> void:
 	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
-	var accent := Color(model.Communities.ACCENTS[model.s.culture])
+	var stone:=Rect2(48*model.s.culture,0,48,48)
 	for n in model.territory:
 		var origin := G.pos(n)
 		for i in 4:
@@ -79,11 +80,7 @@ func boundary() -> void:
 			var b: Vector2 = origin+corners[(i+1)%4]
 			var peg := a.lerp(b,0.5)
 			draw_dashed_line(a,b,Color("d4d1839e"),1.4,6)
-			draw_line(peg,peg+Vector2(7,1),Color("37413374"),4)
-			draw_rect(Rect2(peg-Vector2(3,10),Vector2(7,11)),Color("4e503c"))
-			draw_rect(Rect2(peg-Vector2(2,9),Vector2(3,9)),Color("daba7e"))
-			draw_rect(Rect2(peg-Vector2(3,8),Vector2(7,4)),accent)
-			draw_rect(Rect2(peg-Vector2(2,10),Vector2(5,2)),Color("ffedac"))
+			draw_texture_rect_region(STONES,Rect2(peg-Vector2(10,19),Vector2(24,24)),stone)
 
 func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
 	draw_line(a,b,Color("625c4e"),14)

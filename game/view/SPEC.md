@@ -44,7 +44,7 @@ Place a fluttering standard at each flag. Stack up to eight waiting goods at the
 
 ## Frontier
 
-Paint boundary stones in the settlement's colour on land. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. A staffed garrison flies its colours and displays each guard at a gate, balcony or patrol station. Show only those present, with a matching row of pips. Show paid drills where the pupil is posted. Leave the other guards in place. Follow each chosen guard to the gate and use the stairs for tower duty. A [muster check](parade_test.gd) follows a full citadel through departure and return.
+Carve boundary stones in the settlement’s colours with the same crest as its flags. Place one on each unclaimed land edge of the territory. Check the [change of border](picket_test.gd) before arrival, on duty and after recall. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. A staffed garrison flies its colours and displays each guard at a gate, balcony or patrol station. Show only those present, with a matching row of pips. Show paid drills where the pupil is posted. Leave the other guards in place. Follow each chosen guard to the gate and use the stairs for tower duty. A [muster check](parade_test.gd) follows a full citadel through departure and return.
 
 At the barracks show two trainers coaching one resident, with bow practice, arrow retrieval, a signal and supervised sword work. Show that same trainee once, going inside to change into service kit before marching to the Hall.
 

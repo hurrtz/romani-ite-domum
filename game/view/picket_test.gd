@@ -8,6 +8,7 @@ const Book = preload("../core/catalog.gd")
 func run() -> void:
 	start()
 	var sim=game.sim
+	assert(game.world.roads.STONES.get_size()==Vector2(4*48,48))
 	var previous_cost:=0
 	var previous_radius:=0.0
 	var first_reach:=0.0
@@ -31,6 +32,11 @@ func run() -> void:
 		sim.begin(144,"village",culture)
 		var site:=G.at(4,4)
 		var initial: Dictionary=sim.territory
+		game.hidden_ui=true
+		game.center=G.pos(site)
+		game.magnification=3.2
+		await frame("before"+str(culture))
+		game.hidden_ui=false
 		var order: String=sim.build(site,"picket")
 		assert(order=="",order)
 		var b: Dictionary=sim.s.sites[site]
@@ -49,6 +55,11 @@ func run() -> void:
 			assert(sim.territory.has(n)==(initial.has(n) or distance<=5.2))
 			if not initial.has(n) and sim.territory.has(n) and distance>4.:farther+=1
 		assert(farther>0)
+		game.hidden_ui=true
+		game.center=G.pos(site)
+		await frame("claimed"+str(culture))
+		assert(game.world.roads.drawn_revision==sim.revision)
+		game.hidden_ui=false
 		assert(Watch.set_staff(sim,site,2)!="")
 		for i in 10:sim.advance()
 		game.act("inspect/"+str(site))
@@ -74,5 +85,11 @@ func run() -> void:
 		assert(Watch.set_staff(sim,site,0)=="")
 		assert(sim.territory==initial)
 		game.reset_tools()
+		game.hidden_ui=true
+		game.center=G.pos(site)
+		game.magnification=3.2
+		await frame("recalled"+str(culture))
+		assert(game.world.roads.drawn_revision==sim.revision)
+		game.hidden_ui=false
 	print("PASS one sentry, walking, staffed ground, recall and increasing reach, cost, staffing and time")
 	await finish()
