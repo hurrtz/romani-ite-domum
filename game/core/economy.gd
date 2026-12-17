@@ -9,8 +9,8 @@ const LOCAL_LIMIT := 6
 const STORE_LIMIT := 32
 const SUPPER := 42 * HZ
 
-func start(world_seed := 144, culture := 0) -> void:
-	super.start(world_seed,culture)
+func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void:
+	super.start(world_seed,culture,options)
 	dispatch()
 
 func manifest_limit() -> int:

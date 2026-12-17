@@ -2,7 +2,7 @@
 
 ## Land and movement
 
-- A seed fixes the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
+- The seed, size and resource choice determine the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
 - Buildings occupy a cell. Roads use the four land directions. A route may end at a building. The Hall joins its roads. Other buildings cannot serve as shortcuts.
 - An automatic spur seeks the nearest connected road or the Hall. Manual paths let players plan junctions and alternate routes.
 - Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
@@ -44,8 +44,11 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## Starting choices
 
+- **Size** changes the radius of the island, keeping a way out of the bay and the same claims and travel costs per tile. The same seed on Medium reproduces the original coastline.
+- **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
+- **Supplies** sets the stock of the Hall and the number of shells. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
 - **Guided village** begins with seven buildings, stock, staffed roads and room for ten shipments.
-- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone production and a forester before building the food chain.
+- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves on Standard. Lean starts empty. The first woodcutters are free. Establish stone production and a forester before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 - Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Options = preload("island_options.gd")
+
 # Cells use integer keys. The origin of the public offsets is the Hall.
 const SIDE := 37
 const COUNT := SIDE * SIDE
@@ -43,24 +45,33 @@ static func near(cell: int, radius: float) -> Array:
 	return result
 
 # A continuous shoreline shared by the land mask and terrain renderer.
-static func elevation(p: Vector2, world_seed: int) -> float:
+static func elevation(p: Vector2, world_seed: int, size := 1) -> float:
 	var a := (world_seed % 1009) * 0.063
 	var v := p + Vector2(1.7, 1.8)
 	var angle := v.angle()
-	var r := 13.9 + 1.15 * sin(5 * angle + a) + 0.73 * cos(8 * angle - a)
+	var r: float = Options.RADII[size] + 1.15 * sin(5 * angle + a) + 0.73 * cos(8 * angle - a)
 	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a)
 	# A sheltered inlet always reaches the landing east of the Hall.
 	var inlet := (p - Vector2(10.3, 0.55)).length() - 5.38
 	var reef := 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, absf(p.y))
-	return minf(r - v.length(), inlet + reef)
+	var level := minf(r - v.length(), inlet + reef)
+	if size==2:
+		# Roll off the outer headlands before the last row of the integer
+		# grid. Keep the inlet open to the east even on the widest island.
+		var rim := 17.76-maxf(absf(p.x),absf(p.y))
+		var mix_rim := maxf(0.0,1.6-absf(level-rim))
+		level = minf(level,rim)-mix_rim*mix_rim/6.4
+		if p.x>10.3:
+			level = minf(level,absf(p.y-.55)-3.5+reef)
+	return level
 
-static func generate(world_seed: int) -> Dictionary:
+static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary:
 	var land := {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
 	for i in COUNT:
 		var p := offset(i)
-		var altitude := elevation(p, world_seed)
+		var altitude := elevation(p, world_seed,options["size"])
 		if altitude < 0.36:
 			continue
 		var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
@@ -71,6 +82,13 @@ static func generate(world_seed: int) -> Dictionary:
 				feature = "rock"
 			elif chance < grove + 0.09:
 				feature = "tree"
+			# Preserve all ordinary draws. Change only a subset of the
+			# existing groves on sparse islands or open ground on rich ones.
+			var sample := posmod(hash(Vector2i(i,world_seed)),1000)
+			if options.resources==0 and sample<468:
+				feature = ""
+			elif options.resources==2 and feature=="" and sample<195:
+				feature = "rock" if sample<41 else "tree"
 		land[i] = feature
 	# Frame the village and guarantee nearby timber and granite on every seed.
 	for off in [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),

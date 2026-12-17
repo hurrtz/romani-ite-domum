@@ -14,7 +14,8 @@ static func start(s: Dictionary) -> void:
 	s.wildlife = []
 	var homes := {}
 	var places := [G.at(-2,3),G.at(-2,-2),G.at(3,-2),G.at(0,4)]
-	var count := clampi(roundi(s.land.size()/24.0),12,36)
+	var density: float = G.Options.GAME_DENSITY[s.get("options",G.Options.STANDARD).resources]
+	var count := clampi(roundi(s.land.size()/24.0*density),8,52)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(s.seed,1743))
 	var choices: Array = s.land.keys()

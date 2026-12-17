@@ -4,8 +4,8 @@ const Guild = preload("guild.gd")
 const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
 
-func begin(world_seed: int, mode: String, culture := 0) -> void:
-	start(world_seed,culture)
+func begin(world_seed: int, mode: String, culture := 0, options := Options.STANDARD) -> void:
+	start(world_seed,culture,options)
 	s.mode = mode
 	rival = null
 	if mode == "shore":
@@ -14,12 +14,11 @@ func begin(world_seed: int, mode: String, culture := 0) -> void:
 		s.carriers.clear()
 		s.freight.clear()
 		put(G.HOME,"hall",true)
-		s.sites[G.HOME].stock = {"log":3,"bread":2}
-		s.shells = 0
+		Options.fund(s,G.HOME,true)
 		reindex()
 	elif mode == "race":
 		rival = Guild.new()
-		rival.begin(world_seed,culture)
+		rival.begin(world_seed,culture,options)
 		s.opponent = rival.s
 
 func restore(state: Dictionary) -> void:

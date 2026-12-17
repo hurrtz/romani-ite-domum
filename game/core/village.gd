@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
 const Communities = preload("communities.gd")
@@ -30,9 +31,10 @@ var footpaths := {}
 var revision := 0
 var notices := []
 
-func start(world_seed := 144, culture := 0) -> void:
+func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void:
+	assert(Options.valid(options))
 	s = {
-		"seed": world_seed, "culture":culture, "land": G.generate(world_seed), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
@@ -51,7 +53,7 @@ func start(world_seed := 144, culture := 0) -> void:
 		s.roads[G.at(x, 1)] = true
 	for y in range(-3, 4):
 		s.roads[G.at(1, y)] = true
-	s.sites[G.HOME].stock = {"board": 15, "stone": 9, "log": 4, "bread": 5}
+	Options.fund(s,G.HOME,false)
 	s.sites[G.at(-3, 0)].stock = {"log": 3}
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
 	s.sites[G.at(2, -1)].stock = {"grain": 3}
