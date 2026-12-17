@@ -27,17 +27,17 @@ var current_region := -1
 var terrain: Image
 var features := 0
 
-static func scale_for(box: Rect2) -> float:
-	return box.size.x/WIDTH
+static func scale_for(box: Rect2, extent:=1.) -> float:
+	return box.size.x/(WIDTH*extent)
 
-static func point(box: Rect2, world: Vector2) -> Vector2:
-	return box.get_center()+(world-CENTER)*scale_for(box)
+static func point(box: Rect2, world: Vector2, extent:=1.) -> Vector2:
+	return box.get_center()+(world-CENTER*extent)*scale_for(box,extent)
 
-static func pos(box: Rect2, cell: int) -> Vector2:
-	return point(box,G.pos(cell))
+static func pos(box: Rect2, cell: int, extent:=1.) -> Vector2:
+	return point(box,G.pos(cell),extent)
 
-static func world_at(box: Rect2,p: Vector2) -> Vector2:
-	return CENTER+(p-box.get_center())/scale_for(box)
+static func world_at(box: Rect2,p: Vector2, extent:=1.) -> Vector2:
+	return CENTER*extent+(p-box.get_center())/scale_for(box,extent)
 
 static func steps(start: Color, end: Color, count: int) -> Array:
 	var result:=[]
@@ -49,12 +49,13 @@ static func coast(seed_value: int, size := 1, region := 0) -> Image:
 	var w := int(PIXELS.x)
 	var h := int(PIXELS.y)
 	var image := Image.create(w,h,false,Image.FORMAT_RGB8)
-	var unit := WIDTH/PIXELS.x
+	var extent:=G.Options.extent(size,region!=0)
+	var unit := WIDTH*extent/PIXELS.x
 	var wave := Color("85cbb6")
 	var surf := Color("dbf2c8")
 	var sand := Color("e2be69")
 	var rim := Color("ffdb88")
-	var pieces:=G.Shores.profile(seed_value,{"size":size,"landscape":region})
+	var pieces:=G.Shores.profile(seed_value,{"size":mini(2,size),"landscape":region})
 	var water_colors:=SHOAL
 	var land_colors:=MEADOW
 	if region:
@@ -68,7 +69,7 @@ static func coast(seed_value: int, size := 1, region := 0) -> Image:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for y in h:
-		var b := (CENTER.y + unit*(y+.5-h*.5))/64
+		var b := (CENTER.y*extent + unit*(y+.5-h*.5))/64
 		var stripe := cos(y*.47+phase)
 		for x in w:
 			var a := unit*(x+.5-w*.5)/128.0
@@ -97,7 +98,7 @@ static func coast(seed_value: int, size := 1, region := 0) -> Image:
 			image.set_pixel(x,y,color)
 	return image
 
-static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0) -> void:
+static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, extent:=1.) -> void:
 	var box := Rect2(Vector2.ZERO,PIXELS)
 	var colors: Array=TREES
 	if region:
@@ -111,10 +112,18 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0) -
 	for cell in order:
 		if land[cell]=="" or stumps.has(cell):
 			continue
-		var root := Vector2i(pos(box,cell).round())
+		var root := Vector2i(pos(box,cell,extent).round())
 		if root.x<6 or root.y<10 or root.x>=PIXELS.x-6 or root.y>=PIXELS.y-4:
 			continue
 		var tree: bool = land[cell]=="tree"
+		if extent>1.:
+			var paint:Array=colors[G.seed_key(cell)%3] if tree else ROCKS
+			image.set_pixelv(root,paint[0])
+			image.set_pixelv(root+Vector2i.UP,paint[1])
+			image.set_pixelv(root+Vector2i(0,-2),paint[2])
+			image.set_pixelv(root+Vector2i(-1,-1),paint[1])
+			image.set_pixelv(root+Vector2i(1,-1),paint[0])
+			continue
 		for i in range(-3,4):
 			image.set_pixelv(root+Vector2i(i+1,0),SHADE)
 		if tree:
@@ -132,19 +141,20 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0) -
 					var level := 0 if y==5 else (3 if y<2 else (1 if x>0 else 2))
 					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
 
-func paper(on: CanvasItem, box: Rect2, seed_value: int, land: Dictionary, options := G.Options.STANDARD, stumps := {}) -> void:
-	var region:int=options.get("landscape",0)
-	var replace: bool = not terrain or current_seed!=seed_value or current_size!=options["size"] or current_region!=region
+func paper(on: CanvasItem, box: Rect2, s:Dictionary) -> void:
+	var region:int=s.options.get("landscape",0)
+	var size:=G.Options.chart(s)
+	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region
 	if replace:
-		current_seed=seed_value
-		current_size=options["size"]
+		current_seed=s.seed
+		current_size=size
 		current_region=region
-		terrain=coast(seed_value,current_size,region)
-	var signature := hash([land,stumps])
+		terrain=coast(s.seed,size,region)
+	var signature := hash([s.land,s.stumps])
 	if replace or features!=signature:
 		features=signature
 		var image: Image = terrain.duplicate()
-		engrave(image,land,stumps,region)
+		engrave(image,s.land,s.stumps,region,G.Options.scale_of(s))
 		texture=ImageTexture.create_from_image(image)
 	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
 	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.
@@ -168,15 +178,17 @@ func boundary(on: CanvasItem, box: Rect2, town, large := false) -> void:
 					border_lines.append(p+CORNERS[(i+1)%4])
 	if border_lines.is_empty():
 		return
-	var factor := scale_for(box)
-	on.draw_set_transform(point(box,Vector2.ZERO),0,Vector2.ONE*factor)
+	var extent:=G.Options.scale_of(town.s)
+	var factor := scale_for(box,extent)
+	on.draw_set_transform(point(box,Vector2.ZERO,extent),0,Vector2.ONE*factor)
 	on.draw_multiline(border_lines,Color("3a492ecc"),(4.0 if large else 2.4)/factor,true)
 	on.draw_multiline(border_lines,Color("ffea92"),(1.7 if large else 1.0)/factor,true)
 	on.draw_set_transform(Vector2.ZERO)
 
 static func camera(on, box: Rect2, large := false) -> void:
-	var view: Vector2 = on.size * scale_for(box)/on.game.magnification
-	var area := Rect2(point(box,on.game.center)-view/2,view).intersection(box)
+	var extent:=G.Options.scale_of(on.sim.s)
+	var view: Vector2 = on.size * scale_for(box,extent)/on.game.magnification
+	var area := Rect2(point(box,on.game.center,extent)-view/2,view).intersection(box)
 	if area.has_area():
 		on.draw_rect(area, Color("fff9ccb0"), false, 1.5)
 		if large:

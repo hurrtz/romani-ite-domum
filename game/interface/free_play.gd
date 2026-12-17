@@ -127,9 +127,9 @@ func island(on, x: float, y: float) -> void:
 	var s: Dictionary = preview.s
 	var water := Rect2(x,y,534,305)
 	on.plate(water.grow(2),on.LINE,3)
-	on.sample.paper(on,water,s.seed,s.land,s.options)
+	on.sample.paper(on,water,s)
 	on.sample.boundary(on,water,preview)
-	Pen.icon(on,"home",Map.pos(water,G.HOME),26)
+	Pen.icon(on,"home",Map.pos(water,G.HOME,G.Options.scale_of(s)),26)
 	Map.compass(on,water.position+Vector2(38,51),.8)
 	var width: float = on.length_of(preview.town_name(),20,on.display)
 	on.plate(Rect2(x+69,y+8,width+26,35),Color("0d2b32d8"))

@@ -18,7 +18,7 @@ var chart := Vector3i(-1,-1,-1)
 
 func _ready() -> void:
 	surface.shader = Terrain
-	ground.size = Vector2(9216, 5120)
+	ground.size = Vector2(20480, 12288)
 	ground.position = -ground.size / 2
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground.material = surface
@@ -37,11 +37,12 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	position = (size / 2 - center * zoom).round()
 	var seconds: float = (town.s.tick + fraction) * town.STEP
 	surface.set_shader_parameter("elapsed", seconds)
-	var key:=Vector3i(town.s.seed,town.s.options["size"],town.s.options.get("landscape",0))
+	var key:=Vector3i(town.s.seed,town.Options.chart(town.s),town.s.options.get("landscape",0))
 	if chart!=key:
 		chart=key
 		var shape:=Shores.profile(key.x,town.s.options)
 		surface.set_shader_parameter("island_seed",float(key.x))
+		surface.set_shader_parameter("extent",town.Options.scale_of(town.s))
 		surface.set_shader_parameter("island_radius",town.Options.RADII[key.y])
 		surface.set_shader_parameter("landscape",key.z)
 		surface.set_shader_parameter("part_count",shape.size())

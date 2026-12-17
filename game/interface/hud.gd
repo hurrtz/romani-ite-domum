@@ -229,13 +229,14 @@ func minimap() -> void:
 	border(outer, DEEP, true)
 	map_rect = Rect2(outer.position+Vector2(10,11),Vector2(225,132))
 	register(outer, "map", "Move camera")
-	coast.paper(self,map_rect,sim.s.seed,sim.s.land,sim.s.options,sim.s.stumps)
+	var extent:=G.Options.scale_of(sim.s)
+	coast.paper(self,map_rect,sim.s)
 	coast.boundary(self,map_rect,sim)
 	for line in sim.sections.lines:
-		draw_line(Cartography.pos(map_rect,line.front()),Cartography.pos(map_rect,line.back()),Color("eac47f"),1.8,true)
+		draw_line(Cartography.pos(map_rect,line.front(),extent),Cartography.pos(map_rect,line.back(),extent),Color("eac47f"),1.8,true)
 	for cell in sim.s.sites:
 		var b: Dictionary = sim.s.sites[cell]
-		var p := Cartography.pos(map_rect,cell)
+		var p := Cartography.pos(map_rect,cell,extent)
 		if b.has("beds") or cell==G.HOME:
 			draw_circle(p,4.0,INK)
 			draw_circle(p,2.7,GOLD if cell==G.HOME else IVORY)
@@ -245,7 +246,7 @@ func minimap() -> void:
 	for cell in sim.s.landmarks:
 		var e: Dictionary = sim.s.landmarks[cell]
 		if e.found >= 0 and Atlas.blocks(sim.s,cell):
-			var p := Cartography.pos(map_rect,cell)
+			var p := Cartography.pos(map_rect,cell,extent)
 			draw_circle(p,4.0,INK)
 			draw_circle(p,3.0,GOLD if e.resolved == -1 else MINT)
 	Cartography.camera(self,map_rect)
@@ -253,7 +254,7 @@ func minimap() -> void:
 	button(Rect2(map_rect.end-Vector2(37,34),Vector2(34,31)),"M","chart",false,"Open island chart  ·  M","",16)
 
 func map_position(point: Vector2) -> Vector2:
-	return Cartography.world_at(map_rect,point)
+	return Cartography.world_at(map_rect,point,G.Options.scale_of(sim.s))
 
 func placement(x: float, y: float, width: float) -> void:
 	var box:=Rect2(x,y-59,width,54)

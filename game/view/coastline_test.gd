@@ -17,9 +17,9 @@ func run() -> void:
 		assert(is_equal_approx(game.world.surface.get_shader_parameter("island_radius"),Options.RADII[size]))
 		assert(atlas.current_size==size)
 		for cell in sim.s.land:
-			var p := Map.pos(game.hud.map_rect,cell)
+			var p := Map.pos(game.hud.map_rect,cell,Options.scale_of(sim.s))
 			assert(game.hud.map_rect.has_point(p))
-			assert(G.pick(Map.world_at(game.hud.map_rect,p))==cell)
+			assert(G.pick(Map.world_at(game.hud.map_rect,p,Options.scale_of(sim.s)))==cell)
 		game.act("chart")
 		await frame("chart%d"%size)
 		game.act("close")

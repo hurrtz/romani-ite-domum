@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float island_seed;
+uniform float extent = 1.0;
 uniform float island_radius = 13.9;
 uniform int landscape = 0;
 uniform int part_count = 0;
@@ -56,21 +57,32 @@ float mainland(vec2 p, float level) {
 
 float height_at(vec2 p) {
 	float a = mod(island_seed, 1009.0) * 0.063;
-	vec2 v = p + vec2(1.7, 1.8);
+	vec2 q = p / extent;
+	vec2 v = q + vec2(1.7, 1.8);
 	float angle = atan(v.y, v.x);
 	float r = island_radius + 1.15 * sin(5.0 * angle + a) + 0.73 * cos(8.0 * angle - a);
-	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a);
+	r += 0.45 * sin(q.x * 1.25 - q.y * 0.62 + a) + 0.35 * sin(q.y * 1.65 + a);
+	float level = r - length(v);
+	if (part_count > 0) { level = mainland(q, level); }
 	float inlet = length(p - vec2(10.3, 0.55)) - 5.38;
 	float reef = 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, abs(p.y));
-	float level = r - length(v);
-	if (part_count > 0) { level = mainland(p, level); }
+	if (extent > 1.0) {
+		level = level*extent+.32*sin(p.y*1.1+a)*cos(p.x*.9-a)+.17*sin(p.x*1.55+p.y*.63);
+	}
 	level = min(level, inlet + reef);
 	if (island_radius > 15.0 || part_count > 0) {
-		float rim = 17.76 - max(abs(p.x), abs(p.y));
+		float rim = 17.76 * extent - max(abs(p.x), abs(p.y));
 		float roll = max(0.0, 1.6 - abs(level - rim));
 		level = min(level, rim) - roll * roll / 6.4;
 		if (p.x > 10.3) {
-			level = min(level, abs(p.y - .55) - 3.5 + reef);
+			float gulf = p.y - .55;
+			float width = 3.5;
+			if (extent > 1.0) {
+				float east = p.x - 10.3;
+				gulf -= 2.2*sin(east*.23)*smoothstep(0.0,8.0,east);
+				width += east*.22;
+			}
+			level = min(level, abs(gulf) - width + reef);
 		}
 	}
 	return level;
@@ -274,7 +286,7 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 }
 
 void fragment() {
-	vec2 position = (UV - vec2(.5)) * vec2(9216.0,5120.0);
+	vec2 position = (UV - vec2(.5)) * vec2(20480.0,12288.0);
 	vec2 w = floor(position);
 	vec2 p = vec2(position.x / 128.0 + position.y / 64.0, position.y / 64.0 - position.x / 128.0);
 	// Derive the direction of the bank before snapping to the pixel grid.
