@@ -16,6 +16,9 @@ for(const name of ['laden','strike','tow']){
   }
   hands.push('const '+name.toUpperCase()+' := ['+offsets.join(',')+']')
 }
+// Index the two interleaved lists of given names in each community.
+const groups=Array.from({length:24},(_,id)=>resident(0,id).female?0:1)
+hands.push('const NAME_GROUP := ['+groups.join(',')+']')
 writeFileSync('game/art/hands.gd',hands.join('\n')+'\n')
 
 for(let n=0;n<lineages.length;n++){
