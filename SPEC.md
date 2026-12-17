@@ -34,6 +34,10 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-17.** Move each garrison up one step in reach. Use the former Watch post, Fort and Citadel radii for the first sentry at a Picket, Watch post and Fort. Continue the spacing for a Citadel. Extra guards still claim half a plot of radius each. Keep recruitment and border duties separate.
 
+## Homes and workplaces
+
+**Decision · 2026-12-17.** Give the [opening village](docs/specs/old-town/tasks.md) the variety and craftsmanship of the fair district. Make the size of the household visible in the building. Roofs, materials and details should tell the player what happens inside and who lives here. Keep the larger Hall dominant and leave room for traffic, doorways and work. Judge alternatives in the game at ordinary size, by day and at night. Keep the residents’ appearance unchanged during this work.
+
 ## Shared terms
 
 | Term | Meaning |
