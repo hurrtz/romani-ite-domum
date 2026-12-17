@@ -3,6 +3,7 @@ import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {model} from './hull.mjs'
 import {ground,eaves} from './eaves.mjs'
+import {chimneyPot} from './chimneys.mjs'
 import {courses} from './roofing.mjs'
 import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
@@ -117,20 +118,7 @@ function chimney(x,y,h) {
   const v=y-h
   anchor(flames,x,v-3)
   exposedFlues.push([s.x/s.w+s.y/s.h*s.cols,Math.round(s.flip*x),Math.round(v)])
-  s.poly([[x-5,y],[x-5,v],[x,v+2],[x,y+2]],0xedba82,ink)
-  s.poly([[x,y+2],[x,v+2],[x+5,v],[x+5,y]],0xa36553,ink)
-  s.line(x-4,y,x-4,v+2,0xffffbf)
-  for(let z=4;z<h;z+=4) {
-    s.line(x-4,y-z,x-1,y-z+1,0xc17a5b)
-    s.line(x+1,y-z+1,x+4,y-z,wood)
-    const j=rnd(-3,-1)
-    s.rect(x+j,y-z+1,1,2,0xed9b62)
-  }
-  s.rect(x-6,v-1,13,5,ink)
-  s.rect(x-5,v,6,3,red[4]);s.rect(x+1,v,5,3,red[1])
-  s.ellipse(x,v-1,6,2,light)
-  s.ellipse(x,v-1,4,1,ink)
-  s.line(x-4,v+3,x-1,v+3,0xfab473)
+  chimneyPot(s,heritage,x,y,h)
 }
 // Isometric facade in local wall coordinates. The ridge runs along b.
 function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
