@@ -11,7 +11,7 @@ Continue the owner's [Island life](../island-life/tasks.md) playtest in the orig
 
 ## The island
 
-- [ ] Check the shapes and materials of occupied buildings and the impression of scale. Improve any site that is hard to distinguish from its neighbours. Carry the changes through winter, night and construction.
+- [x] Check the shapes and materials of occupied buildings and the impression of scale. Improve any site that is hard to distinguish from its neighbours. Carry the changes through winter, night and construction.
 - [ ] Compare the beginnings of different islands. Strengthen local character, variety and atmosphere. Test the actual voyages, terrain, route suggestions, resources and charter from day one.
 - [ ] Review the paths through the production network, common bottlenecks and the later reasons to visit a neighbour. Improve the parts that cause unnecessary confusion or waiting.
 - [ ] Compare normal-speed play and busy 4× scenes. Re-check the packaged game, music, voices and loading over a long session. Regenerate the gameplay preview and consolidate the living specs.
