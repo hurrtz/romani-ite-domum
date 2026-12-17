@@ -44,7 +44,7 @@ static func southern_road(town) -> void:
 		assert(link=="",link)
 	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
 		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
-		[-9,6,"joiner"]])
+		[-9,6,"joiner"],[-8,7,"quartermaster"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
 	develop(town,[beach])
 

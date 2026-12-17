@@ -21,6 +21,7 @@ const SHELVES := {
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"quartermaster":"Quartermaster",
 	"terrace":"Terraced homes",
 	"joiner":"Joinery", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
@@ -45,9 +46,10 @@ const GROUPS := {
 	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
-	"Watch": ["picket","post","barracks","fort","citadel"]
+	"Watch": ["picket","post","barracks","fort","citadel","quartermaster"]
 }
 const DESCRIPTIONS := {
+	"quartermaster":"Packs ten provisions for long expeditions.",
 	"terrace":"Houses three families and adds nine delivery slots.",
 	"joiner":"Fits hinges to planks for chairs and cupboards.",
 	"cooper":"Binds staves with iron hoops to make barrels.",
@@ -104,6 +106,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"quartermaster":{"board":5,"stone":4,"iron":1},
 	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},
 	"joiner":{"board":4,"stone":2}, "cooper":{"board":3,"stone":2},
 	"saddler":{"board":3,"stone":3},
@@ -179,7 +182,8 @@ const RECIPES := {
 	"orchard":{"needs":{"water":1}, "out":"fruit", "units":3, "seconds":15},
 	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
-	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13}
+	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13},
+	"quartermaster":{"needs":{"cured":2,"bread":2,"oil":1,"barrel":1},"out":"ration","units":10,"seconds":26}
 }
 const HOMES := {"house":1,"terrace":3}
 const SUPPER := ["cured","meat","fish","bread"]

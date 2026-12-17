@@ -72,9 +72,18 @@ func run_trades(sim) -> void:
 	assert(s.landmarks[ledger[1]].medals==1)
 	assert(s.banquet_served and s.contracts>market and s.orders>ships)
 	assert(s.tick-start<=13000)
+	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
+	# The west street can finish after the final caravan. Keep the
+	# journey time bound above and test its supply clock independently.
+	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
+	for i in 9000:
+		if depot.output>=10 and s.made.size()==Town.Book.GOODS.size() and s.get("rigged",0):
+			break
+		sim.advance()
 	for good in Town.Book.GOODS:
 		assert(s.made.get(good,0)>0,"Never made "+good)
-	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
+	assert(depot.output>=10 and s.get("rigged",0)>0)
+	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
 
 func visit(sim, cell: int, post: int, games: bool) -> void:
 	var s: Dictionary = sim.s

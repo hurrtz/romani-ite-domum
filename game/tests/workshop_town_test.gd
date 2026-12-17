@@ -32,7 +32,10 @@ func _init() -> void:
 		old_coins = sim.s.shells
 		if sim.s.made.size()!=Book.GOODS.size() or last<4 or not feast or sim.s.team<=2:
 			continue
-		if sim.count("terrace") and sim.servings(sim.s.sites[sim.of_kind("terrace")],sim.s.tick)==3:
+		if not sim.s.get("rigged",0) or not sim.count("terrace"):
+			continue
+		var families := sim.servings(sim.s.sites[sim.of_kind("terrace")],sim.s.tick)
+		if families==3 and sim.s.sites[sim.of_kind("quartermaster")].output>=10:
 			complete = true
 			break
 	for cell in sim.s.sites:
