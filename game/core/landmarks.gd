@@ -72,13 +72,15 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 		var goal := Vector2.from_angle(angle)*offset
 		var nearest := INF
 		var pick := -1
-		var reach: float = [5.2,6.4,7.6][tier]
+		# Keep seeded treasure and village placement stable across
+		# balance changes. Live Council advice uses staffed radii below.
+		var survey_range: float = [5.2,6.4,7.6][tier]
 		for cell in targets:
 			if s.landmarks.has(cell):
 				continue
 			var p := G.offset(cell)
 			var score := p.distance_squared_to(goal)
-			if not places.is_empty() and distances[cell] > reach:
+			if not places.is_empty() and distances[cell] > survey_range:
 				score += 150.0 + distances[cell]*10
 			for other in s.landmarks:
 				if p.distance_squared_to(G.offset(other)) < 14:

@@ -109,11 +109,11 @@ const DESCRIPTIONS := {
 	"fold": "Raises island sheep for their wool.",
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
-	"picket":"One sentry claims four plots of reach and can send scouts.",
-	"post": "Two guards can claim a radius of 5.7 plots.",
+	"picket":"One sentry claims a radius of 5.2 plots and can send scouts.",
+	"post": "Two guards can claim a radius of 6.9 plots.",
 	"barracks":"Two trainers send one new guard to the Hall. Staff border posts to claim land.",
-	"fort":"Four guards can claim a radius of 7.9 plots.",
-	"citadel":"Seven guards can claim a radius of 10.6 plots.",
+	"fort":"Four guards can claim a radius of 9.1 plots.",
+	"citadel":"Seven guards can claim a radius of 11.8 plots.",
 	"light": "Lights the way home for the island fleet.",
 	"yard": "Builds the Skylark on a distant stretch of coast.",
 	"well":"Draws water for people, workshops and livestock.",
@@ -183,10 +183,10 @@ const COST := {
 	"press":{"board":3,"stone":2}, "kitchen":{"board":4,"stone":4}
 }
 const GARRISONS := {
-	"picket":{"capacity":1,"reach":4.0},
-	"post":{"capacity":2,"reach":5.2},
-	"fort":{"capacity":4,"reach":6.4},
-	"citadel":{"capacity":7,"reach":7.6}
+	"picket":{"capacity":1,"reach":5.2},
+	"post":{"capacity":2,"reach":6.4},
+	"fort":{"capacity":4,"reach":7.6},
+	"citadel":{"capacity":7,"reach":8.8}
 }
 const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {

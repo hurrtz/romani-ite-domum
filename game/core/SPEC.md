@@ -108,15 +108,15 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 | Building | Guards | Reach on first arrival | Fully staffed |
 | --- | ---: | ---: | ---: |
-| Picket | 1 | 4.0 | 4.0 |
-| Watch post | 2 | 5.2 | 5.7 |
-| Fort | 4 | 6.4 | 7.9 |
-| Citadel | 7 | 7.6 | 10.6 |
+| Picket | 1 | 5.2 | 5.2 |
+| Watch post | 2 | 6.4 | 6.9 |
+| Fort | 4 | 7.6 | 9.1 |
+| Citadel | 7 | 8.8 | 11.8 |
 
 - A picket can send a scout, an envoy or a caravan. A match or battle needs at least two stationed guards so one stays on duty. When recommending a new building for a village, the Council suggests at least a watch post to keep both choices available.
 - Start with four guards at the Hall. Each additional household adds room for two more. The barracks uses one bread, one ale and one leather to train one resident in 22 game seconds. The instructor and drill leader return home. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
 - Swap a specific guard with a reserve at the Hall. The guard stays on duty until their replacement walks in. Keep territory and the original bed count throughout. The outgoing guard walks home and can serve elsewhere. Finish a change of watch before another staffing order or departure at the same garrison.
-- Reach is a radius in plots. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
+- Reach is a radius in plots. Recalculate it for existing garrisons when an island loads. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
 
 **Decision · 2026-12-16.** Give the settlement enough people for an early expedition and a second frontier. Larger forces draw on the domestic economy. A shortage delays recruitment without evicting current guards.

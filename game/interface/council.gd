@@ -187,7 +187,7 @@ func rumour(p: Vector2, state) -> void:
 	draw_circle(origin,8,INK)
 	draw_circle(origin,5,IVORY)
 	centered("Explore the "+Atlas.direction(cell).to_lower(),Rect2(x+20,y+250,614,36),24,IVORY,display)
-	lines("Bring this place inside your border by staffing a watch post, fort or citadel. The first guard claims land on arrival.",x+50,y+319,558,17,IVORY,24)
+	lines("Bring this place inside your border by staffing a picket, watch post, fort or citadel. The first guard claims land on arrival.",x+50,y+319,558,17,IVORY,24)
 	var hint := "No clear approach. Open a path or extend an existing claim."
 	var title := "Plan a watch post"
 	if not state.suggestion.is_empty():

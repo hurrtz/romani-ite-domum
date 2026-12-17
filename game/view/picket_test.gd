@@ -43,9 +43,12 @@ func run() -> void:
 			assert(sim.territory==initial)
 		assert(b.ready and on_way and Watch.roster(sim.s,site).size()==1)
 		assert(sim.territory.size()>initial.size())
-		for n in sim.territory:
-			if not initial.has(n):
-				assert(G.offset(n).distance_to(G.offset(site))<=4)
+		var farther:=0
+		for n in sim.s.land:
+			var distance:=G.offset(n).distance_to(G.offset(site))
+			assert(sim.territory.has(n)==(initial.has(n) or distance<=5.2))
+			if not initial.has(n) and sim.territory.has(n) and distance>4.:farther+=1
+		assert(farther>0)
 		assert(Watch.set_staff(sim,site,2)!="")
 		game.act("inspect/"+str(site))
 		game.act("watch")

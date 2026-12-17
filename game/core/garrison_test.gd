@@ -6,6 +6,11 @@ const Watch = Town.Garrison
 const Saves = preload("../storage/saves.gd")
 
 func _init() -> void:
+	for kind in ["picket","post","fort","citadel"]:
+		var radius:float={"picket":5.2,"post":6.4,"fort":7.6,"citadel":8.8}[kind]
+		assert(Watch.radius(kind,0)==0.)
+		for count in range(1,Town.Book.GARRISONS[kind].capacity+1):
+			assert(is_equal_approx(Watch.radius(kind,count),radius+.5*(count-1)))
 	staffing()
 	training()
 	print("PASS guard arrivals, supply, training, recall and return to the Hall")
@@ -45,7 +50,7 @@ func staffing() -> void:
 	for i in 70:
 		sim.advance()
 	assert(Watch.roster(sim.s,G.HOME).size() == 4)
-	assert(Watch.radius("citadel",7) == 10.6)
+	assert(Watch.radius("citadel",7) == 11.8)
 	assert(Watch.radius("fort",1) > Watch.radius("post",2))
 	assert(Watch.radius("fort",4) > Watch.radius("fort",1))
 
