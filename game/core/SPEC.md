@@ -83,6 +83,8 @@ A lodge sends one woodcutter to the nearest unclaimed tree reachable within thre
 
 **Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree in reach once across all connected working huts. For visits and stump selection, prefer an active forester already tending the grove, then the hut reaching the most of its trees, then the shortest walk. See the [forestry checks](forester_test.gd).
 
+Pausing a woodcutter, forester or hunter sends the worker home along the same trail, through the workplace and onto the street. Resuming the job takes a real walk back to the place work stopped. If a planting order is cancelled or the building is cleared, leave the trail open until the worker reaches the street. [Exercise all phases and directions](../view/outing_test.gd).
+
 ## Workshops and market
 
 The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace ingredients from any good's supply view. Ordinary supplies can still support the whole charter.

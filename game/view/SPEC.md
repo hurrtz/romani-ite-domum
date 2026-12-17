@@ -101,3 +101,5 @@ Let the crew turn malt in the kettle, tap two mugs and scrape the hide on the ra
 In the market show actual deliveries, leaving spaces for goods still on the road. Tether the mule beside the desk on the Winding Trail order. Let the clerk mark the ledger and count out the agreed number of shells, including any relic bonus. At the inn serve honey and ale or two hot meals and cider. Keep the table set for as long as that service helps the workshops. A new menu takes effect on the next service.
 
 Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contracts](merchants_test.gd), [both menus](taproom_test.gd) and [the walk home](homeward_test.gd) with the game running and on reload.
+
+**Decision · 2026-12-17.** When a woodland shift is interrupted, keep the cut trunk, opened soil, young tree or parcel where the resident left it. Leave wildlife grazing until the chase. Avoid holding a flying arrow or bird in the air while a hunter is off duty. Check the [departure and return](outing_test.gd) with the same job before and after a reload.
