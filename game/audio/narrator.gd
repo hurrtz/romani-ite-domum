@@ -91,7 +91,18 @@ func deliver(id: String) -> void:
 	if voice_ok and not silent:
 		play()
 
-func visit(b: Dictionary) -> bool:
+# Keep a personal greeting out of the report queue. By the time the
+# report finishes a walker may already be working or the camera elsewhere.
+func greet(id: String, person: String, moment := "") -> bool:
+	if not Library.LINES.has(id):return false
+	if moment:
+		var actor: String = Library.LINES[id][0][3]
+		id=Library.REPLIES.get(actor,{}).get(moment,"")
+	if not id or not speak(id):return false
+	if person:speaker=person
+	return true
+
+func visit(b: Dictionary, credit := "") -> bool:
 	if not b.ready or b.paused or b.closing or b.has("hiring"):
 		return false
 	var role: String = b.kind
@@ -100,5 +111,5 @@ func visit(b: Dictionary) -> bool:
 	if role == "light":
 		role = "beacon"
 	if role in ["yard","wharf","house","guard","beacon","hall","inn","market","store","terrace","picket","factor"] or b.progress>0:
-		return speak(role)
+		return greet(role,credit)
 	return false

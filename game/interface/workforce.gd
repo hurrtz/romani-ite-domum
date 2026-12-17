@@ -56,10 +56,39 @@ func choose(game, index: int, direct := false) -> void:
 		return
 	if pin<0:
 		was_close=game.close_up
+	pin=index
 	if not game.close_up:
 		game.act("watch")
-	pin=index
 	refresh(game,.0,true)
+	if pin>=0:
+		greet(game.shown(),site,team,pin,game.sound.narrator)
+
+static func greet(town, cell: int, party: int, i: int, voice) -> bool:
+	var b: Dictionary=town.s.sites[cell]
+	if b.closing:return false
+	var credit:=Roster.name_for(town.s,cell,i,party)
+	if party!=Workers.SHOP:
+		var seat:=Roster.seat(b.kind,i)
+		var track:="frame%d"%seat
+		if party==Workers.RETURN:
+			return voice.greet(track,credit,"homeward")
+		if b.paused or not b.progress or not town.connected(cell):return false
+		if i>=town.Builders.count(b):
+			if b.has("builders") and b.builders.positions[i-1]<=0:return false
+			return voice.greet(track,credit,"onfoot")
+		if town.Blueprint.grading(b):
+			return voice.greet("level",credit) if i==0 else false
+		if not town.missing(cell).is_empty():return voice.greet(track,credit,"supply")
+		if not b.has("builders"):return voice.greet(track,credit)
+		return false
+	if b.paused or not town.connected(cell):return false
+	var id: String=b.kind+(str(i) if i else "")
+	if b.has("hiring"):
+		if i>=town.Crew.count(b) and b.hiring.positions[i-1]>0:return voice.greet(id,credit,"onfoot")
+		return false
+	if b.progress>0:return voice.greet(id,credit)
+	if b.kind!="store" and not town.missing(cell).is_empty():return voice.greet(id,credit,"supply")
+	return voice.visit(b,credit) if not i else false
 
 func pick(game, at: Vector2) -> bool:
 	var who: Vector3i = game.world.life.staff.find(at)
