@@ -126,6 +126,7 @@ func _init() -> void:
 	assert(kit.COLUMNS==8 and kit.ROWS==6)
 	for i in 24:
 		assert(Frames.bounds(kit,i)==Frames.bounds(kit,i+24))
+	check_sheet(Pen.WHEEL,Vector2(72,72),Vector2(36,36))
 	check_sheet(Pen.BELL,Vector2(24,20),Vector2(12,5))
 	check_sheet(Pen.LINES,Vector2(104,64),Vector2(52,45))
 	check_sheet(Pen.STANDARDS,Vector2(28,24),Vector2(2,20))
