@@ -292,9 +292,17 @@ func dispatch() -> void:
 		if rank==2 and b.kind=="store":
 			rank = 3
 		queues[rank].append(cell)
-	for group in queues:
-		for cell in group:
+	# Round-robin inside each priority class. A congested road can
+	# otherwise leave later workshops without a turn for a whole season.
+	if not s.has("turns"):
+		s.turns = {}
+	for rank in queues.size():
+		var group: Array = queues[rank]
+		var first := group.find(s.turns.get(rank,-1))+1
+		for offset in group.size():
+			var cell: int = group[(first+offset)%group.size()]
 			var b: Dictionary = s.sites[cell]
+			var count_orders: int = s.freight.size()
 			if b.kind in Book.HOMES and b.ready:
 				order_supper(cell,b,capacity)
 			else:
@@ -310,7 +318,10 @@ func dispatch() -> void:
 							break
 						request(src, cell, good)
 						if s.freight.size() >= capacity:
+							s.turns[rank] = cell
 							return
+			if s.freight.size()>count_orders:
+				s.turns[rank] = cell
 			if s.freight.size() >= capacity:
 				return
 	# Harnesses for waiting road teams are useful now. Ordinary orders

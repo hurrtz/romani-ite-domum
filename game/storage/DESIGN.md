@@ -10,6 +10,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Store consignments and their section workers separately. [Transport validation](transport.gd) recomputes the partition, checks both directions of every assignment and rejects missing edges and overbooked sources. The version 1 reader converts a worker's delivery path into a consignment and drops any empty approach or social walk. An uncollected unit stays on the supplier's shelf. A load in motion waits at its last completed cell for its new carrier. Rebuild the same way for the other town. Migration happens in memory, retaining the existing backup policy.
 
+**Decision · 2026-12-17.** Save the last receiver per service priority in `turns`. A town without this field starts at the first receiver. Check class and cell ranges but allow a former receiver to have closed or changed priority.
+
 ## Version 4
 
 **Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. Leave old settlements intact and guide players to a free hut. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).

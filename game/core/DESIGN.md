@@ -47,6 +47,8 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 **Decision · 2026-12-16.** Use one resident per section and let housing set the total number of consignments. This keeps all paths usable while cottages enable more concurrent work. Rebuild only on topology edits. Match unchanged sections by endpoints, transfer a moving load to the new section holding its next edge and put additional loads down at their last reached cell. The [relay tests](relay_test.gd) check splitting, merging and resuming a paired load.
 
+**Decision · 2026-12-17.** Under heavy traffic a kiln can deliver over ninety loads of charcoal without the last workshop getting a turn. Begin each priority level after its last receiver. Record the cell after allocating a shipment, even when it fills the last slot. A moved or retired recipient can drop out of its group. Then start at the first remaining site. [Scarce fuel](allocation_test.gd) checks allocation order and [the full town](../tests/workshop_town_test.gd) exercises metal fittings during the fifth merchant order.
+
 ## Progress and removal
 
 `charter.gd` extends the economy with milestones, status messages, imports and salvage. The simulation owns the time of day, season and weather. Seven completed chapters latch a permanent result. Removal pauses a building, stops new requests and clears the cell only once its stock and all remaining journeys are gone. Refunds travel back to the Hall.

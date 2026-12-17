@@ -69,6 +69,12 @@ static func base(s: Variant) -> bool:
 			return false
 		if not s.commissions[order] is int or s.commissions[order]<1:
 			return false
+	if not s.get("turns",{}) is Dictionary:
+		return false
+	for rank in s.get("turns",{}):
+		var cell = s.turns[rank]
+		if not rank is int or rank<0 or rank>3 or not cell is int or cell<0 or cell>=G.COUNT:
+			return false
 	if s.has("last_supplier") and (not s.last_supplier is int or s.last_supplier<0 or s.last_supplier>=G.COUNT):
 		return false
 	for field in ["tick","chapter","orders","shells","deliveries","eaten"]:
