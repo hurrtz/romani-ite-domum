@@ -69,6 +69,7 @@ func run() -> void:
 		check(cell)
 		var b: Dictionary = sim.s.sites[cell]
 		b.ready = true
+		sim.Residents.settle(sim.s,cell)
 		if b.kind in Book.GARRISONS:
 			b.train = true
 		sim.reindex()
