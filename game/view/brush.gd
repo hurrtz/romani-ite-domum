@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
 const MULES = preload("../art/mules.png")
@@ -10,8 +11,8 @@ const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
 const SEAL := 7
 const GOODS = preload("../art/goods.png")
-const PEOPLE = [preload("../art/aurelia.png"),preload("../art/saffron.png"),
-	preload("../art/fjord.png"),preload("../art/jade.png")]
+const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas.gd"),
+	preload("../art/fjord_atlas.gd"),preload("../art/jade_atlas.gd")]
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
@@ -100,14 +101,12 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var origin := Vector2(28,40) if tex == MULES else Vector2(14,43)
 	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
 
-static func body(role: int, direction: int, pose: int, frame: int) -> Rect2:
+static func body(role: int, direction: int, pose: int, frame: int) -> int:
 	var bank := 32 if role>=12 else 0
-	return Rect2((bank+direction*8+frame%8)*48,((role%12)*7+pose)*48,48,48)
+	return ((role%12)*7+pose)*64+bank+direction*8+frame%8
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
-	var source := body(role,direction,pose,frame)
-	var area := Rect2((point - Vector2(24,43)*scale).round(),Vector2(48,48)*scale)
-	on.draw_texture_rect_region(PEOPLE[culture],area,source)
+	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 
 static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, role: int) -> void:
 	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
@@ -118,5 +117,4 @@ static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, 
 	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
 	var palm := Vector2(-4 if v.x<0 else 4,-13 - (1 if frame in [2,6] else 0))
 	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
-	var source := body(role,dir,Pose.LADEN,frame).position + Vector2(24,43)
-	on.draw_texture_rect_region(PEOPLE[on.model.s.culture],Rect2(p.round()+patch.position,patch.size),Rect2(source+patch.position,patch.size))
+	Frames.patch(on,PEOPLE[on.model.s.culture],body(role,dir,Pose.LADEN,frame),p,patch)

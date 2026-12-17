@@ -17,7 +17,7 @@ try {
       cwd:work,stdio:'inherit',env:{...process.env,ALDER_CHECK_FRAMES:'yes'}
     })
   }
-  const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n==='sockets.gd'))
+  const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n.endsWith('_atlas.gd') || n==='sockets.gd'))
   for (const name of fs.readdirSync(generated)) {
     const file = path.join(expected,name)
     if (!names.delete(name) || !fs.readFileSync(file).equals(fs.readFileSync(path.join(generated,name)))) {

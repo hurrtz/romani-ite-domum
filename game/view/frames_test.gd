@@ -1,0 +1,31 @@
+extends SceneTree
+
+const Pen = preload("brush.gd")
+const Frames = Pen.Frames
+
+func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
+	assert(sheet.SIZE==size*sheet.DENSITY and sheet.PIVOT==pivot*sheet.DENSITY)
+	var frame := Rect2(Vector2.ONE,sheet.SIZE-Vector2(2,2))
+	var texture := Rect2(Vector2.ONE,sheet.ART.get_size()-Vector2(2,2))
+	assert(sheet.ART.get_width()<=4096 and sheet.ART.get_height()<=4096)
+	assert(sheet.FRAMES.size()==2*sheet.COLUMNS*sheet.ROWS)
+	for i in sheet.COLUMNS*sheet.ROWS:
+		var cut := Frames.bounds(sheet,i)
+		assert(cut.has_area() and frame.encloses(cut))
+		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
+
+func _init() -> void:
+	for sheet in Pen.PEOPLE:
+		check_sheet(sheet,Vector2(48,48),Vector2(24,43))
+		var cells := {}
+		for role in 24:
+			for dir in 4:
+				for pose in Pen.Pose.size():
+					for f in 8:
+						var index := Pen.body(role,dir,pose,f)
+						assert(index>=0 and index<sheet.COLUMNS*sheet.ROWS)
+						assert(not cells.has(index))
+						cells[index] = true
+		assert(cells.size()==sheet.COLUMNS*sheet.ROWS)
+	print("PASS complete pose banks, correct pivots and sampling within trimmed textures")
+	quit()

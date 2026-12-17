@@ -1,3 +1,4 @@
+import {pack} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
 import {citizen,lineages} from './figure.mjs'
 
@@ -9,5 +10,5 @@ for(let n=0;n<lineages.length;n++){
       citizen(sheet,n,id,dir,pose,f)
       sheet.rim(0xffdf8f,id>=6&&id<=10||id>20?136:88)
     }
-  sheet.save(lineages[n].file)
+  pack(sheet,lineages[n].file)
 }
