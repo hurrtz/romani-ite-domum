@@ -25,11 +25,11 @@ static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) 
 # even if the barracks adds a different recruit before the envoy gets home.
 static func identity(s: Dictionary, g: Dictionary) -> int:
 	if g.get("origin",s.culture) == s.culture:
-		return g.id
+		return g.get("resident",g.id)
 	return posmod(s.seed+g.origin*17,144)
 
 static func full_name(s: Dictionary, g: Dictionary) -> String:
-	return People.citizen(g.get("origin",s.culture),identity(s,g),true)
+	return People.citizen(g.get("origin",s.culture),identity(s,g),not g.has("resident"))
 
 static func start(s: Dictionary) -> void:
 	s.guards = []
@@ -58,7 +58,7 @@ static func radius(kind: String, people: int) -> float:
 	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
 
 static func capacity(town) -> int:
-	return 4 + 2 * town.households()
+	return 4 + 2 * town.households(true)
 
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []

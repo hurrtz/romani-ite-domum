@@ -22,6 +22,8 @@ A finished cottage houses four residents, a courtyard house ten, terraced homes 
 
 ## Supply and residents
 
+**Decision · 2026-12-17.** A completed cottage, courtyard house or terrace settles four, ten or twenty people. Each resident has a permanent identity. Count the initial four defenders among the founding residents. Founding homes supply people, take meals and contribute to the delivery bonus. Charter expansion, extra guard beds and consignment slots count newly settled households and the guided cottage. Keep at least one home and preserve all active guard addresses.
+
 - A crewed workshop opens with its lead worker. The rest of the crew must reach the workplace from the Hall before any work starts. Keep accepting deliveries while they travel. Pausing the workshop pauses their journey. Preserve the route until the last person arrives or the site is retired.
 - Each section between two flags or a flag and a door has its own carrier. Carriers collect a reserved unit and pass it to the next section at a flag until it reaches its destination. Reserved stock remains visible at its source until pickup. Island totals include cargo in transit, goods committed to sites and local buffers.
 - A timber trunk takes three people. Helpers join their carrier before pickup. An empty approach of at least two ticks allows them to assemble on the way. Planks, stone, ore, furniture, barrels, glass, clay and sand take two. A pack animal takes the load with a single handler. A pair of loads on one mule still needs one handler.
@@ -56,8 +58,8 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 - **Size** changes the radius of the island, keeping a way out of the bay and the same claims and travel costs per tile. The same seed on Meadow and Medium reproduces the original coastline.
 - **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
 - **Supplies** sets the stock of the Hall and the number of shells. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
-- **Guided village** begins with seven buildings, stock, staffed roads and room for ten shipments.
-- **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves on Standard. Lean starts empty. The first woodcutters are free. Establish stone production and a forester before building the food chain.
+- **Guided village** begins with nine buildings including all three home sizes, 34 residents, opening stock and room for ten shipments.
+- **Bare shore** starts with a Hall, one large founding home for 20 people, seven consignment slots, three logs and two loaves on Standard. Lean starts empty. The first woodcutters are free. Establish stone production and a forester before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 - Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 

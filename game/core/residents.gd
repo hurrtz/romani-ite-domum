@@ -13,7 +13,46 @@ static func start(s: Dictionary) -> void:
 	s.equipment = Trades.tools()
 	s.posts = {}
 	for cell in s.sites:
+		s.sites[cell].erase("family")
 		settle(s,cell)
+
+static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
+	var p: Dictionary = s.people[id]
+	g.resident=id
+	p.trade=Trades.WATCH
+	p.tool=Trades.KIT[Trades.WATCH]
+	p.phase="watch"
+	p.duty="watch"
+	p.role=Trades.WATCH
+	p.seat=g.id
+	p.site=G.HOME
+	p.path=[]
+	p.position=0.0
+	p.since=s.tick
+
+static func founders(s: Dictionary) -> void:
+	for g in s.guards:
+		if g.get("origin",s.culture)!=s.culture:
+			continue
+		var place := []
+		for b in s.sites.values():
+			if b.has("family") and not b.closing and b.family.size()>place.size():
+				for id in b.family:
+					if s.people[id].phase=="idle":
+						place=b.family
+						break
+		for id in place:
+			if s.people[id].phase=="idle":
+				watch(s,g,id)
+				break
+
+static func depart(s: Dictionary, b: Dictionary) -> void:
+	for id in b.get("family",[]):
+		var p: Dictionary=s.people[id]
+		assert(p.phase=="idle")
+		if p.tool:
+			s.equipment[p.tool]+=1
+		s.people.erase(id)
 
 static func settle(s: Dictionary, cell: int) -> void:
 	var b: Dictionary = s.sites[cell]

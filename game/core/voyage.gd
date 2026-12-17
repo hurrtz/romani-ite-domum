@@ -11,6 +11,7 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 	rival = null
 	if mode == "shore":
 		s.sites.clear()
+		s.erase("people")
 		s.roads.clear()
 		s.links.clear()
 		s.markers.clear()
@@ -19,6 +20,8 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.erase("turns")
 		s.erase("last_supplier")
 		put(G.HOME,"hall",true)
+		founding_homes(true)
+		Wildlife.start(s)
 		Options.fund(s,G.HOME,true)
 		reindex()
 	elif mode == "race":

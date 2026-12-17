@@ -14,7 +14,7 @@ func progress(chapter: int) -> int:
 	match chapter:
 		0: return s.made.get("board", 0)
 		1: return s.made.get("bread", 0)
-		2: return households()
+		2: return households(true)
 		3, 5: return s.orders
 		4: return s.made.get("cloth", 0)
 		6: return count("light")
@@ -48,7 +48,7 @@ func current_hint() -> String:
 		"forester": return "Place a free forester near the woodcutters to replant stumps."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
-		"house": return "House three families to ship more goods."
+		"house": return "House three more families beyond the founding district."
 		"pier": return "Build a fishing hut on the coast for the first ship."
 	return MILESTONES[s.chapter].hint
 
@@ -159,6 +159,12 @@ func retire(cell: int) -> String:
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
 		return "Already being cleared"
+	if b.has("family"):
+		if s.people.size()<=b.family.size():
+			return "Keep one home for your residents"
+		for id in b.family:
+			if s.people[id].phase=="watch":
+				return "This is a guard’s home"
 	if b.kind in Book.GARRISONS and b.ready:
 		var reason := Garrison.set_staff(self,cell,0)
 		if reason != "":
@@ -188,6 +194,8 @@ func finish_salvage() -> void:
 		if not b.closing:
 			continue
 		var waiting := Garrison.marching(s,cell)
+		for id in b.get("family",[]):
+			if s.people[id].phase!="idle": waiting=true
 		for q in s.freight.values():
 			if q.to == cell or q.from == cell:
 				waiting = true
@@ -199,6 +207,7 @@ func finish_salvage() -> void:
 						break
 					request(cell, G.HOME, good)
 		if not waiting:
+			Residents.depart(s,b)
 			s.sites.erase(cell)
 			cleared = true
 	if cleared:

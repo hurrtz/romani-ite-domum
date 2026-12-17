@@ -21,11 +21,8 @@ func _init() -> void:
 	var far:=G.at(2,-2)
 	var other:=G.at(2,-3)
 	var near:=G.at(-1,2)
-	sim.put(far,"terrace",true)
-	sim.put(other,"court",true)
 	sim.put(plot,"saw",true)
 	sim.reindex()
-	People.start(s)
 	People.settle(s,near)
 	assert(s.people.size()==34)
 	assert(s.sites[near].family.size()==4 and s.sites[other].family.size()==10 and s.sites[far].family.size()==20)
@@ -34,7 +31,9 @@ func _init() -> void:
 	s.equipment.hook=0
 	var pool:=Hiring.new(s)
 	assert(pool.call_up(sim,plot,roles,"shop").is_empty() and pool.missing=="hook")
-	assert(s.people.values().all(func(p):return p.phase=="idle"))
+	assert(s.people.values().filter(func(p):return p.phase=="idle").size()==30)
+	for guard in s.guards:
+		assert(s.people[guard.resident].phase=="watch" and s.people[guard.resident].tool=="shield")
 	assert(People.fit(sim,"hook")!="" and People.fit(sim,"not-a-tool")!="")
 	s.sites[G.HOME].stock.tools=1
 	sim.request(G.HOME,plot,"tools")
@@ -81,6 +80,6 @@ func _init() -> void:
 	assert(s.people[water[0]].phase=="out" and s.people[water[0]].tool=="")
 	for p in s.people.values():
 		if p.trade: n+=1
-	assert(n==3)
+	assert(n==7)
 	print("PASS 34 real residents, a complete crew, scarce tools, cancelled trips, collection at the Hall, nearest expert and water")
 	quit()

@@ -15,7 +15,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 	dispatch()
 
 func manifest_limit() -> int:
-	return 7 + households() * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
+	return 7 + households(true) * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
 
 func servings(b: Dictionary, tick: int) -> int:
 	if b.kind=="house":
@@ -459,6 +459,7 @@ func work(cell: int) -> void:
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
+			Residents.settle(s,cell)
 			Crew.begin(self,cell,b)
 			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			if b.kind == "farm":

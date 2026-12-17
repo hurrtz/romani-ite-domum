@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Residents = preload("residents.gd")
+const Hiring = preload("hiring.gd")
+const Trades = preload("trades.gd")
 const Surplus = preload("surplus.gd")
 const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
@@ -56,7 +59,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 		s.roads[G.at(x, 1)] = true
 	for y in range(-3, 4):
 		s.roads[G.at(1, y)] = true
-	Streets.survey(s)
+	founding_homes(false)
 	Options.fund(s,G.HOME,false)
 	s.sites[G.at(-3, 0)].stock = {"log": 3}
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
@@ -65,6 +68,22 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 	Landmarks.populate(s,HALL_RADIUS)
 	Wildlife.start(s)
 	reindex()
+
+# The two eastern doors face the northern street. The first large home
+# and a short lane to the Hall also support a bare landing with no stock.
+func founding_homes(shore: bool) -> void:
+	for y in range(-2,1):
+		s.roads[G.at(1,y)]=true
+	var plot:=G.at(2,-2)
+	put(plot,"terrace",true)
+	s.sites[plot].founding=true
+	if not shore:
+		plot=G.at(2,-3)
+		put(plot,"court",true)
+		s.sites[plot].founding=true
+	Streets.survey(s)
+	Residents.start(s)
+	Residents.founders(s)
 
 # Installed districts explicitly include their entrance flags. Player orders
 # get only the connections in the chosen preview.
@@ -92,6 +111,8 @@ func put(cell: int, kind: String, ready: bool, district := true) -> void:
 		s.sites[cell].meals.fill(0)
 	if kind in Book.GARRISONS:
 		Garrison.prepare(s.sites[cell])
+	if s.has("people"):
+		Residents.settle(s,cell)
 
 func reindex() -> void:
 	if not s.has("paving"):
@@ -149,10 +170,10 @@ func count(kind: String, ready_only := true) -> int:
 			total += 1
 	return total
 
-func households() -> int:
+func households(expansion := false) -> int:
 	var homes := 0
 	for b in s.sites.values():
-		if b.ready and not b.closing:
+		if b.ready and not b.closing and not (expansion and b.has("founding")):
 			homes += Book.HOMES.get(b.kind,0)
 	return homes
 

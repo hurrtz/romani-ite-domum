@@ -22,7 +22,7 @@ func _init() -> void:
 			assert(s.culture==(entry.culture if entry.culture>=0 else culture))
 			assert(s.options.get("landscape",0)==i)
 			assert(s.stumps.size()==(3 if i==1 else 0))
-			assert(s.sites.size()==[7,1,13,17,15][i])
+			assert(s.sites.size()==[9,2,15,19,17][i])
 			for cell in s.sites:
 				assert(town.connected(cell))
 			for animal in s.wildlife:

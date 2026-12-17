@@ -13,12 +13,12 @@ const PORTS := [
 		"settings":{"size":1,"resources":1,"supplies":1}, "sign":"light", "gift":{},
 		"writer":"Livia, keeper of the light",
 		"letter":"The winter fog took our trading ships past the bay three times. Last night the pilots left a lantern in my window. They want one big enough to see from the open sea.",
-		"arrival":"You have seven buildings and a crew on each road. Follow the charter to raise the light.",
+		"arrival":"You have nine buildings and 34 residents. Follow the charter to raise the light.",
 		"ending":"The first ship to see the light rang its bell twice. A boat from Juniper Reach answered. Her crew brought us a letter sealed with pine resin.",
 		"keepsake":"Keeper’s lantern",
 		"goals":[
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
-			["charter",3,"Bake six loaves and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and bring the island to three households."],
+			["charter",3,"Bake six loaves and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and house two families beyond the first cottage."],
 			["charter",6,"Supply three trading ships","cloth","track","Build a quay on the coast. Add a sheepfold and a loom to make cloth for the ships."],
 			["charter",7,"Light the headland","shell","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
 		]
@@ -28,7 +28,7 @@ const PORTS := [
 		"settings":{"landscape":1,"size":0,"resources":2,"supplies":1}, "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"I marked the stumps where my grandfather cut the first jetty. If our children are to rebuild it, we must plant today. And before the crossings freeze, our neighbours need food and dry boots.",
-		"arrival":"Just the Hall, three logs and two loaves. The forester and woodcutters need no materials.",
+		"arrival":"A founding home, the Hall, three logs and two loaves. The forester and woodcutters need no materials.",
 		"ending":"The salting shed smells of the sea. The last sapling is in. Our boots are bound for Ember Bank, where the old road has fallen silent.",
 		"keepsake":"Juniper sprig",
 		"goals":[
