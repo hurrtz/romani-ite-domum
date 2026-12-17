@@ -236,6 +236,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if target != 0 and target != end:
 		return
 	p.receipt = receipt(s,p)
+	for id in p.staff:
+		var resident: Dictionary=s.people[id]
+		resident.last_trip=p.receipt
+		resident.trips=resident.get("trips",0)+1
 	p.erase("called")
 	unload(s,p.job)
 	if p.extra >= 0:

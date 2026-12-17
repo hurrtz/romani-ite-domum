@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Transport=preload("transport.gd")
 const Village=preload("../core/village.gd")
 const G=Village.G
 const Book=Village.Book
@@ -51,6 +52,9 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return false
 	if not p.get("trade") is String or not p.get("tool") is String or not p.get("duty") is String:
 		return false
+	if p.has("trips") or p.has("last_trip"):
+		if not p.get("trips") is int or p.trips<=0 or p.trips>s.tick or not Transport.receipt(s,p.get("last_trip")):
+			return false
 	if p.trade=="":
 		if p.tool!="": return false
 	elif Trades.KIT.get(p.trade)!=p.tool:

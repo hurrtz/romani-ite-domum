@@ -47,10 +47,14 @@ static func history(s: Dictionary, p: Dictionary) -> bool:
 		return false
 	if not p.has("receipt"):
 		return true
-	var info = p.receipt
+	if p.runs<1 or not receipt(s,p.receipt):
+		return false
+	return not p.receipt.mule or p.mule or s.has("people")
+
+static func receipt(s: Dictionary, info) -> bool:
 	if not info is Dictionary or not info.get("tick") is int or info.tick<0 or info.tick>s.tick:
 		return false
-	if p.runs<1 or not info.get("mule") is bool or (info.mule and not p.mule and not s.has("people")):
+	if not info.get("mule") is bool:
 		return false
 	if not info.get("loads") is Array or info.loads.size() not in [1,2]:
 		return false

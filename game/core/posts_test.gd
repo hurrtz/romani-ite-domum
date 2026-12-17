@@ -57,6 +57,11 @@ func _init() -> void:
 				retreat=true
 	assert(roster.size()==3 and crossed and retreat and sim.amount(G.HOME,"log")==4)
 	assert(roster[start].all(func(id):return id not in roster[middle] and id not in roster[end]))
+	for cell in roster:
+		for id in roster[cell]:
+			var member: Dictionary=s.people[id]
+			assert(member.last_trip.loads[0].order==log_id)
+			assert(member.trips==(2 if cell==end else 1))
 	var repeat:=Sim.new()
 	repeat.restore(snapshot)
 	while repeat.s.tick<s.tick: repeat.advance()
