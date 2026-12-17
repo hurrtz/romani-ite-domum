@@ -3,7 +3,7 @@ extends RefCounted
 const Pen=preload("brush.gd")
 const Sheet=preload("../art/equipment.gd")
 const TOOLS=preload("../art/instruments.png")
-const LONG:=["spade","rake","crook","rod","pick","saw","bow","hoe","paddle","ladle","pipes","sickle"]
+const LONG:=["spade","rake","crook","rod","pick","saw","bow","hoe","paddle","ladle","pipes","sickle","billhook","beater","fork","dyestick","mattock"]
 
 static func icon(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false) -> void:
 	var index:=Sheet.KEYS.find(key)
@@ -26,7 +26,7 @@ static func carry(on, culture: int, role: int, direction: int, frame: int, kit: 
 	if kit in LONG:
 		size=26.
 		reach=Vector2(-3 if left else 3,-4)
-	elif kit in ["shield","basket","bellows","pail"]:
+	elif kit in ["shield","basket","bellows","pail","mould","type","lute","ingot"]:
 		size=20.
 	icon(on,kit,point+palm+reach,size,left)
 	var patch:=Rect2(palm-Vector2(1,2),Vector2(3,4))
