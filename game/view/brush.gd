@@ -28,13 +28,8 @@ enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
 const NATURE = preload("../art/nature_atlas.gd")
-const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
-	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
-	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
-	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
-	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
-	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
-const TYPES = TOWN + Measurements.DISTRICT
+const Approach = preload("../core/approach.gd")
+const TYPES = Approach.TYPES
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
@@ -57,7 +52,7 @@ static func winter(on, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE)
 		Frames.draw(on,NATURE,id+40,pos,scale,tint*Color(1,1,1,frost))
 
 static func key(culture: int, kind: String) -> int:
-	return culture*TYPES.size()+TYPES.find(kind)
+	return Approach.key(culture,kind)
 
 # The two other views are reflections in the vertical through the plot.
 # Use that one axis for every attachment, right down to the moving latch.
@@ -65,13 +60,10 @@ static func profile(culture: int, side: int) -> int:
 	return culture+(HOUSES.size() if side<0 else 0)
 
 static func reflected(culture: int, kind: String, side: int) -> bool:
-	if not side:return false
-	var gates: Array=Measurements.DOORS.get(key(culture,kind),[])
-	var right: bool=not gates or gates[0].x>=0
-	return (absi(side)==1)!=right
+	return Approach.reflected(culture,kind,side)
 
 static func direction(culture: int, kind: String, side: int) -> Vector2:
-	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
+	return Approach.direction(culture,kind,side)
 
 static func beacon(culture:int,side:int) -> Vector2:
 	return Measurements.BEACONS[culture]*direction(culture,"light",side)

@@ -22,10 +22,6 @@ static func place(culture: int, kind: String) -> Vector3i:
 # One entrance even on a terrace. A rear sill sits behind the elevation.
 # A shed without a door still has a specific opening into its work yard.
 static func entry(s: Dictionary, cell: int) -> Vector2:
-	var b: Dictionary=s.sites[cell]
-	if b.ready and b.facing>0 and list(s.culture,b.kind):
-		var gate:=place(s.culture,b.kind)
-		return Vector2(gate.x,gate.y)*Pen.direction(s.culture,b.kind,b.facing)
 	return Approach.entry(s,cell)
 
 # Resource workers unload on the edge of this plot, beside the flag.
