@@ -177,6 +177,12 @@ func link(on, a: Vector2, b: Vector2, count: int, fan := false) -> void:
 	on.draw_circle(spot,10,on.DEEP)
 	on.centered(str(count),Rect2(spot-Vector2(10,11),Vector2(20,22)),14,on.IVORY)
 
+static func text_size(on, words: String) -> int:
+	for pt in [15,14,13]:
+		if on.length_of(words,pt,on.heavy)<=CARD.x-66:
+			return pt
+	return 12
+
 func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	var p := area.position
 	var kind: String = node.kind
@@ -190,7 +196,7 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(54,50)))
 	Pen.icon(on,good,p+Vector2(45,45),21)
 	var output := "1–2 Meat" if good=="meat" else Book.quantity(good,units).capitalize()
-	on.write(output,p.x+63,p.y+26,15,on.IVORY,on.heavy)
+	on.write(output,p.x+63,p.y+26,text_size(on,output),on.IVORY,on.heavy)
 	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)
 	var name: String = Book.NAMES[kind]
 	var slot := Rect2(p+Vector2(5,59),CARD-Vector2(10,64))

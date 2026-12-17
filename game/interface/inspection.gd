@@ -125,7 +125,7 @@ static func stores(on, p: Vector2) -> void:
 	var width := 330.0 / Book.SHELVES.size()
 	for i in Book.SHELVES.size():
 		var tab: String = Book.SHELVES.keys()[i]
-		on.button(Rect2(p+Vector2(i*width,0),Vector2(width-4,33)),tab,"shelf/"+tab,shelf==tab,"","",14)
+		on.button(Rect2(p+Vector2(i*width,0),Vector2(width-4,33)),tab,"shelf/"+tab,shelf==tab,"","",13)
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]

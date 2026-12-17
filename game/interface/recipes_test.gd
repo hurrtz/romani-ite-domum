@@ -29,7 +29,8 @@ func run() -> void:
 				assert(Book.RECIPES[node.kind].needs[child.good]>0)
 			var card: Rect2 = graph.card(node,game.hud.size/2+Vector2(0,27))
 			assert(panel.encloses(card))
-			assert(game.hud.length_of(Book.quantity(node.good,Book.RECIPES[node.kind].units).capitalize(),15,game.hud.heavy) < Graph.CARD.x-66)
+			var output := Book.quantity(node.good,Book.products(node.kind)[node.good]).capitalize()
+			assert(game.hud.length_of(output,Graph.text_size(game.hud,output),game.hud.heavy) <= Graph.CARD.x-66,output)
 			for prior in areas:
 				assert(not card.intersects(prior))
 			areas.append(card)
