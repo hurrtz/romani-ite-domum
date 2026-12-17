@@ -97,7 +97,7 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 			var f := .36 if i==1 else .53
 			crop(on,G.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
 	if sim.producing(cell) or b.progress>0:
-		objects.append(farmer(cell,where,phase,scale))
+		objects.append(farmer(cell,where,phase,scale)+[cell])
 	var barn := G.pos(cell)
 	for i in 2:
 		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))

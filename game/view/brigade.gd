@@ -7,6 +7,7 @@ const Doors = preload("doors.gd")
 const March = preload("march.gd")
 const Layout = preload("../art/scaffold_layout.gd")
 const PEOPLE = preload("../art/builders_atlas.gd")
+const CAST := [6,1,10,4,13,7]
 const TRADES := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
 const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 
@@ -91,7 +92,7 @@ static func collect(on, items: Array, team: Dictionary, kind: String, back := fa
 			# Keep the crew in front of the unfinished lot and Hall door.
 			var focus: bool = on.focus==cell and u>=team.route.size()-2.35
 			var layer := p.y+(135.0 if focus else 3.0)
-			items.append([layer,"builder",p,walk.pose,cell])
+			items.append([layer,"builder",p,walk.pose,cell,CAST[walk.role],back])
 
 static func draw(on, pos: Vector2, frame: int) -> void:
 	on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("35243370"),4)
@@ -100,4 +101,5 @@ static func draw(on, pos: Vector2, frame: int) -> void:
 static func wait_at(on, p: Vector2, data: Dictionary, role: int) -> void:
 	var dest := post(data.row,role)
 	var frame := 0 if data.paused else floori(on.elapsed*3.1)+role*3
+	on.staff.place(CAST[role],p+dest)
 	draw(on,p+dest,pose(data.culture,role,int(dest.x>0),frame,true))

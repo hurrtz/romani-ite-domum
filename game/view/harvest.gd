@@ -13,6 +13,7 @@ const DOORS := [
 enum Task { DIG, SHAPE, RAKE, MILK, CURE, PICK, PRESS, COOK }
 
 static func work(on: Node2D, id: int, point: Vector2, t: float, speed := 8.0) -> void:
+	on.staff.place(ROLES[id],point)
 	var frame := int(t*speed)%8
 	var nation: int = on.model.s.culture
 	on.draw_line(point-Vector2(6,0),point+Vector2(7,0),Color("34243974"),4)

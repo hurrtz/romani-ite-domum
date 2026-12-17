@@ -28,4 +28,9 @@ static func source(kind: String, culture: int, phase: float) -> int:
 
 static func draw(on: Node2D, kind: String, base: Vector2, phase: float) -> void:
 	var index := source(kind,on.model.s.culture,phase)
-	Frames.draw(on,YARDS[kind],index,base+Vector2(1,20))
+	var sheet = YARDS[kind]
+	var p := base+Vector2(1,20)
+	if phase>0:
+		for role in sheet.CAST:
+			on.staff.place(role,p+sheet.CAST[role][index%sheet.PER_BANK])
+	Frames.draw(on,sheet,index,p)

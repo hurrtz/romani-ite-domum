@@ -86,7 +86,7 @@ static func collect(on: Node2D, objects: Array, cell: int) -> void:
 		objects.append([a.pos.y+layer,"wild",a.pos,motion.kind,a])
 	if motion.leaves>0:
 		objects.append([motion.cover.y+9+layer,"bush",motion.cover,motion])
-	objects.append([motion.pos.y+3+layer,"hunt",motion.pos,motion])
+	objects.append([motion.pos.y+3+layer,"hunt",motion.pos,motion,cell])
 
 static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover

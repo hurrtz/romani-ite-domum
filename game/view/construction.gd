@@ -154,6 +154,7 @@ static func ascent(data: Dictionary, side: int) -> Dictionary:
 static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 	var work := ascent(data,side)
 	var foot: Vector2 = p+work.pos
+	on.staff.place(10 if side<0 else 4,foot)
 	if work.pose>=0:
 		Pen.Frames.draw(on,CLIMBERS,work.pose,foot)
 		return
@@ -227,6 +228,10 @@ static func frames(on, p: Vector2, data: Dictionary) -> void:
 		Craft.mallet(on,foot,clock,-side)
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
+	for role in WORKERS.CAST:
+		var point = WORKERS.CAST[role][frame]
+		if point!=null:
+			on.staff.place(role,p+point)
 	Pen.Frames.draw(on,WORKERS,nation*WORKERS.PER_BANK+frame,p)
 
 static func pile(row: int, index: int, count: int) -> Vector2:

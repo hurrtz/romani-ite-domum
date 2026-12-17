@@ -13,6 +13,7 @@ static func prop(on: Node2D, id: int, p: Vector2, scale := 1.0) -> void:
 	Pen.Frames.draw(on,STATIONS,id,p,scale)
 
 static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "") -> void:
+	on.staff.place(role,p)
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0
 	var f := int(t*speed) % 8
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)

@@ -56,10 +56,12 @@ static func walk(on, obj: Array) -> void:
 	var pos: Vector2 = obj[2]
 	on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("35243370"),4)
 	Pen.person(on,on.model.s.culture,data.role,data.direction,Pen.Pose.IDLE if obj[5] else Pen.Pose.WALK,data.frame,pos)
-	if on.focus==obj[4] and on.show_marker:
+	if on.focus==obj[4] and on.show_marker and on.staff.selected.x<0:
 		Pen.icon(on,"person",pos-Vector2(0,47),13)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
+	var foot := p+Vector2(-6 if left else 6,2) if id==1 else p
+	on.staff.place([6,16,15,9,14,9][id],foot)
 	var index: int = (on.model.s.culture*6+id)*16+int(phase*16)%16
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if left else 1,1))
 	Pen.Frames.draw(on,TOOLS,index,Vector2.ZERO)

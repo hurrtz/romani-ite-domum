@@ -62,6 +62,7 @@ static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	if b.paused or b.closing or not on.model.connected(cell):
 		return
 	if transfer(on.model,cell):
+		on.staff.place(15,p+Vector2(-19,24))
 		show(on,21,int(on.elapsed*13.0),p+Vector2(-11,22))
 	elif amount:
 		hand(on,15,p+Vector2(-13,15),Pen.Pose.IDLE,on.elapsed)

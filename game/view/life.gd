@@ -1,5 +1,6 @@
 extends Node2D
 
+const Workers = preload("workers.gd")
 const G = preload("../core/grid.gd")
 const Doors = preload("doors.gd")
 const Construction = preload("construction.gd")
@@ -42,6 +43,7 @@ var season := -1
 var frost := 0.0
 var night := 0.0
 var arrivals := {}
+var staff := Workers.new()
 var carriers := {}
 var lifters := {}
 var mules := {}
@@ -54,6 +56,8 @@ var sight := Rect2()
 var field_mask := Rect2()
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
+	if town != model:
+		staff.clear()
 	if town != model or static_revision != town.revision or season != town.season():
 		model = town
 		static_revision = town.revision
@@ -190,6 +194,8 @@ func _draw() -> void:
 		return
 	var objects := []
 	var jobs := {}
+	var worker: Vector2 = staff.feet.get(staff.selected,Vector2.INF)
+	staff.clear()
 	arrivals.clear()
 	for team in model.s.get("returning",[]):
 		Brigade.collect(self,objects,team,team.kind,true)
@@ -209,12 +215,12 @@ func _draw() -> void:
 			var motion := Nursery.job(model,cell,fraction)
 			if model.s.stumps.has(motion.tree):
 				jobs[motion.tree] = motion
-			objects.append([motion.pos.y+(112 if focus==cell else 3),"plant",motion.pos,motion])
+			objects.append([motion.pos.y+(112 if focus==cell else 3),"plant",motion.pos,motion,cell])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
 			jobs[tree] = action
-			objects.append([action.pos.y+(112 if focus==cell else 3),"cut",action.pos,action])
+			objects.append([action.pos.y+(112 if focus==cell else 3),"cut",action.pos,action,cell])
 	for obj in scenery:
 		if visible_area.has_point(obj[2]):
 			objects.append(obj)
@@ -233,7 +239,7 @@ func _draw() -> void:
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
 			if tours.has(cell) and site.kind in Activity.WORKERS and (model.producing(cell) or (site.ready and site.progress>0)):
-				objects.append(Activity.worker(model,cell,tours[cell],fraction))
+				objects.append(Activity.worker(model,cell,tours[cell],fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
@@ -246,7 +252,7 @@ func _draw() -> void:
 			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
 			"pier": vessel = Fleet.skiff(model,cell,elapsed,channels[cell],fraction)
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
-			objects.append(vessel)
+			objects.append(vessel+[cell])
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
@@ -277,12 +283,23 @@ func _draw() -> void:
 			objects.append([mule.y,"mule",mule,person,v,pose])
 			objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
 		objects.append([layer,"person",p,person,v])
+	if staff.selected!=Workers.NONE:
+		for item in objects:
+			if item[1]=="builder" and staff.selected==Vector3i(item[4],item[5],Workers.RETURN if item[6] else Workers.BUILD):
+				item[0]=10000.0
+			elif item[1]=="hire" and staff.selected==Vector3i(item[4],item[3].role,Workers.SHOP):
+				item[0]=10000.0
+			elif item[1]=="farmer" and item[6]==staff.selected.x or item[1] in ["work","skiff"] and item[7]==staff.selected.x:
+				item[0]=10000.0
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
 	var fieldwork := field(model,focus,fraction) if inspected else {}
 	if not fieldwork.is_empty():
 		target = fieldwork.pos
+	if worker!=Vector2.INF:
+		inspected=true
+		target=worker
 	if sight.has_area():
 		inspected = true
 		target = sight.get_center()
@@ -320,7 +337,7 @@ func _draw() -> void:
 		area = Rect2(target-Vector2(span,41),Vector2(span*2,53))
 	elif playing:
 		area = Rect2(target-Vector2(165,64),Vector2(330,102))
-	elif not fieldwork.is_empty():
+	elif worker!=Vector2.INF or not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
 		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture)
@@ -343,33 +360,64 @@ func _draw() -> void:
 				blocking = distance.y > 0 and distance.y < 117 and absf(distance.x) < 201
 			if carriers.has(subject):
 				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < (68 if lifters.has(subject) else 44)
+			if worker!=Vector2.INF and not fieldwork:
+				blocking = distance.y>0 and distance.y<109 and absf(distance.x)<68
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
 			if blocking and ghost(obj,cut):
 				continue
 		match obj[1]:
-			"hunt": Tracker.draw(self,obj[3])
+			"hunt":
+				if obj[3].visible:staff.mark(obj[4],15,obj[2])
+				Tracker.draw(self,obj[3])
 			"bush": Tracker.brush(self,obj[3])
 			"wild": Fauna.draw(self,obj[3],obj[4])
 			"tree": Forestry.tree(self,obj,jobs.get(obj[5],{}))
-			"plant": Nursery.draw(self,obj[3])
-			"cut": Forestry.draw(self,obj[3])
+			"plant":
+				if obj[3].visible:staff.mark(obj[4],21,obj[2])
+				Nursery.draw(self,obj[3])
+			"cut":
+				if obj[3].visible:staff.mark(obj[4],6,obj[2])
+				Forestry.draw(self,obj[3])
 			"plan": Construction.site(self,obj[4],obj[2])
 			"crew":
+				staff.cell=obj[3]
+				staff.team=Workers.BUILD
 				Construction.crew(self,obj[2],obj[4])
+				staff.cell=-1
+				staff.team=Workers.SHOP
 				var site: Dictionary = model.s.sites[obj[3]]
 				if not site.closing and (site.paused or not model.connected(obj[3])):
 					status_badge(obj[2]+Vector2(12,-44),site.paused)
-			"workshop": Workshop.operate(self,obj[3],obj[2])
-			"builder": Brigade.draw(self,obj[2],obj[3])
-			"hire": Colleagues.walk(self,obj)
-			"work": Activity.draw_worker(self,obj,elapsed)
-			"farmer": Husbandry.draw_farmer(self,obj)
+			"workshop":
+				if not model.s.sites[obj[3]].kind in Workshop.Book.HOMES:
+					staff.cell=obj[3]
+				Workshop.operate(self,obj[3],obj[2])
+				staff.cell=-1
+			"builder":
+				staff.mark(obj[4],obj[5],obj[2],Workers.RETURN if obj[6] else Workers.BUILD)
+				Brigade.draw(self,obj[2],obj[3])
+			"hire":
+				staff.mark(obj[4],obj[3].role,obj[2])
+				Colleagues.walk(self,obj)
+			"work":
+				if obj[3]!="pier" or not Activity.embarked(obj[5]):
+					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
+				Activity.draw_worker(self,obj,elapsed)
+			"farmer":
+				staff.mark(obj[6],7,obj[2])
+				Husbandry.draw_farmer(self,obj)
 			"garden": Husbandry.crop(self,obj[2],obj[3],.42)
-			"flock": Husbandry.flock(self,obj[3],obj[2])
+			"flock":
+				staff.cell=obj[3]
+				Husbandry.flock(self,obj[3],obj[2])
+				staff.cell=-1
 			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
-			"boat","skylark","skiff": Fleet.draw(self,obj,elapsed)
+			"boat","skylark","skiff":
+				if obj[1]=="skiff" and Activity.embarked(obj[6]):
+					staff.mark(obj[7],1,obj[2])
+				Fleet.draw(self,obj,elapsed)
 			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])
@@ -388,6 +436,7 @@ func _draw() -> void:
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
+	staff.draw(self)
 
 # Give each approach its own spot around the pole. A team shares a lane,
 # so a turn never swaps the mule from one side of the driver to the other.
