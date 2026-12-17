@@ -13,7 +13,7 @@ const ROLES := {
 	"joiner":[10],"cooper":[12],
 	"saw":[10],"brew":[6],"tanner":[12],"foundry":[6],"smith":[10],
 	"mill":[12],"loom":[16],"market":[15],"inn":[9],"wharf":[14],
-	"yard":[8,14],"kitchen":[9],"barracks":[19]
+	"yard":[8,14],"kitchen":[9],"barracks":[19,18]
 }
 
 static func waiting(kind: String, role: int, seat: int) -> Vector2:
@@ -22,6 +22,7 @@ static func waiting(kind: String, role: int, seat: int) -> Vector2:
 		return feet[1]+Vector2(1,20)
 	if not seat:
 		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
+	if kind=="barracks" and seat==2: return Vector2(3,25)
 	if kind=="yard" and seat==2:
 		return Vector2(-16,26)
 	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
@@ -68,7 +69,7 @@ static func station(on, p: Vector2, id: int, phase: float, left := true) -> void
 	on.draw_set_transform(Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
-	for i in Staff.size_of(b.kind):
+	for i in b.crew.size():
 		if not b.get("present",0)&(1<<i): continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
 		var pos := waiting(b.kind,role,i)
@@ -106,6 +107,8 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: in
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)
 		"barracks":
+			var phase:=sin(t*1.65)
+			hand(on,18,p+Vector2(phase*14,26+phase*6),Pen.Pose.WALK,t,cos(t*1.65)<0)
 			var pos := p+Vector2(40,18)
 			hand(on,19,pos,Pen.Pose.GREET,t*.51,true)
 			Pen.mover(on,Pen.FLAGS,on.model.s.culture,int(t*8)%8,pos-Vector2(11,10))

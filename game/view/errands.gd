@@ -19,8 +19,6 @@ const HITCH := [Vector2(27,14),Vector2(-9,21),Vector2(-33,-9),Vector2(24,-20)]
 static func role(kind: String, i: int, team: int) -> int:
 	if team!=Workers.SHOP:
 		return Brigade.CAST[Brigade.seat(Residents.Trades.Plans.crew(kind),i)]
-	if kind=="barracks" and i==2:
-		return 11
 	if i:
 		return Colleagues.ROLES[kind][i-1]
 	if kind in Harvest.JOBS:
@@ -37,8 +35,6 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.duty=="build":
 		var index:=Brigade.seat(Residents.Trades.Plans.crew(p.kind),p.seat)
 		return Brigade.post(Brigade.size_of(p.kind,s.culture),index)
-	if p.kind=="barracks" and p.seat==2:
-		return Vector2(3,25)
 	if p.kind in Residents.Trades.JOBS:
 		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat)
 	if p.kind=="farm": return Vector2(0,14)
@@ -134,7 +130,7 @@ static func collect(on, items: Array) -> void:
 			continue
 		if p.duty!="flag":
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
-			if p.role!=Residents.Trades.WATCH:
+			if p.phase!="back" or p.duty=="build":
 				on.staff.feet[key]=loc
 				if key==on.staff.selected: z=10000.
 			if on.focus==p.site and loc.distance_to(G.pos(p.site))<136: z+=138.

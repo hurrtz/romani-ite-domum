@@ -13,11 +13,13 @@ const Inspection = preload("inspection.gd")
 var site := -1
 var team := Workers.SHOP
 var pin := -1
+var identity := -1
 var was_close := false
 var hover := Workers.NONE
 
 func release(game) -> void:
 	pin=-1
+	identity=-1
 	game.world.life.staff.selected=Workers.NONE
 	hover=Workers.NONE
 
@@ -54,6 +56,9 @@ func choose(game, index: int, direct := false) -> void:
 	if pin==index and not direct:
 		stop(game)
 		return
+	var id:=Roster.resident(game.shown().s,site,index,team)
+	if id<0: return
+	identity=id
 	if pin<0:
 		was_close=game.close_up
 	pin=index
@@ -67,27 +72,20 @@ static func greet(town, cell: int, party: int, i: int, voice) -> bool:
 	var b: Dictionary=town.s.sites[cell]
 	if b.closing:return false
 	var credit:=Roster.name_for(town.s,cell,i,party)
+	var member:=Roster.resident(town.s,cell,i,party)
+	if member<0: return false
+	var p: Dictionary=town.s.people[member]
+	var track: String=b.kind+(str(i) if i else "") if party==Workers.SHOP else "frame%d"%Roster.seat(b.kind,i)
+	if p.phase=="back": return voice.greet(track,credit,"homeward")
+	if b.paused or not town.connected(cell): return false
+	if p.phase in ["out","fetch","collect"]: return voice.greet(track,credit,"onfoot")
+	if p.phase!="ready": return false
 	if party!=Workers.SHOP:
-		var seat:=Roster.seat(b.kind,i)
-		var track:="frame%d"%seat
-		if party==Workers.RETURN:
-			return voice.greet(track,credit,"homeward")
-		if b.paused or not b.progress or not town.connected(cell):return false
-		if i>=town.Builders.count(b):
-			if b.has("builders") and b.builders.positions[i-1]<=0:return false
-			return voice.greet(track,credit,"onfoot")
-		if town.Blueprint.grading(b):
-			return voice.greet("level",credit) if i==0 else false
-		if not town.missing(cell).is_empty():return voice.greet(track,credit,"supply")
-		if not b.has("builders"):return voice.greet(track,credit)
-		return false
-	if b.paused or not town.connected(cell):return false
-	var id: String=b.kind+(str(i) if i else "")
-	if b.has("hiring"):
-		if i>=town.Crew.count(b) and b.hiring.positions[i-1]>0:return voice.greet(id,credit,"onfoot")
-		return false
-	if b.progress>0:return voice.greet(id,credit)
-	if b.kind!="store" and not town.missing(cell).is_empty():return voice.greet(id,credit,"supply")
+		if town.Blueprint.grading(b): return voice.greet("level",credit) if i==0 else false
+		if not town.missing(cell).is_empty(): return voice.greet(track,credit,"supply")
+		return voice.greet(track,credit) if town.Assignments.ready(b) else false
+	if b.progress>0: return voice.greet(track,credit)
+	if b.kind!="store" and not town.missing(cell).is_empty(): return voice.greet(track,credit,"supply")
 	return voice.visit(b,credit) if not i else false
 
 func pick(game, at: Vector2) -> bool:
@@ -112,16 +110,10 @@ func target(game, b: Dictionary, alpha: float) -> Vector2:
 	visible.staff.selected=marker
 	# Use the route even when the walker is off screen. At work use
 	# the last drawn pose, including any height on a ladder or a boat.
-	if team==Workers.RETURN:
-		return Brigade.spot(s,Roster.returning(s,site),b.kind,pin,true,false,alpha).pos
-	if team==Workers.BUILD and pin and b.has("builders"):
-		var spot:=Brigade.spot(s,b.builders,b.kind,pin-1,false,b.paused,alpha)
-		if spot.u<b.builders.route.size()-1:
-			return spot.pos
-	if team==Workers.SHOP:
-		if pin and b.has("hiring"):
-			var hire:=Colleagues.approach(s,b,pin-1,alpha)
-			if not hire.there:return hire.pos
+	var person: Dictionary=s.people[identity]
+	if person.phase!="ready":
+		return Roster.Errands.locate(s,person,alpha)
+	if team==Workers.SHOP and pin==0:
 		var field: Dictionary=visible.field(game.shown(),site,alpha)
 		if field:return field.pos
 		if b.kind=="pier" and visible.channels.has(site):
@@ -134,16 +126,18 @@ func target(game, b: Dictionary, alpha: float) -> Vector2:
 func refresh(game, delta: float, snap := false) -> void:
 	var town=game.shown()
 	var b: Dictionary=town.s.sites.get(site,{})
+	if pin>=0 and identity>=0 and town.s.people.has(identity):
+		var person: Dictionary=town.s.people[identity]
+		if person.phase in ["back","idle","watch"] or Roster.resident(town.s,site,pin,team)!=identity:
+			# The place can be filled by someone else immediately. Follow
+			# the person we chose through their own journey home.
+			game.act("resident/"+str(identity))
+			return
 	if b.is_empty() or site!=game.selected or b.closing:
 		clear(game)
 		return
 	if team==Workers.BUILD and b.ready:
-		team=Workers.RETURN if pin>=0 else Workers.SHOP
-	if team==Workers.RETURN:
-		var team_back:=Roster.returning(town.s,site)
-		if not team_back or pin>=0 and team_back.positions[pin]<=0:
-			stop(game)
-			team=Workers.SHOP
+		team=Workers.SHOP
 	if team==Workers.SHOP and (not b.ready or not Roster.available(b)):
 		clear(game)
 		return
@@ -171,13 +165,18 @@ func row(on, p: Vector2, b: Dictionary, i: int) -> void:
 	var name:=Roster.name_for(on.sim.s,site,i,team)
 	var title:=Roster.job(b.kind,i,team)
 	var doing:=Duties.task(on.sim,site,team,i,on.game.accumulator/on.game.Sim.STEP)
-	var inside:=team==Workers.RETURN and doing=="Back at the Hall"
+	var inside:=Roster.resident(on.sim.s,site,i,team)<0
 	var hot: bool = on.register(rect,"block" if inside else "worker/%d"%i,
-		"Back at the Hall" if inside else ("Stop following" if selected else "Follow "+name))
+		doing if inside else ("Stop following" if selected else "Follow "+name))
 	on.plate(rect,on.GOLD if selected else (on.BRASS if hot and not inside else on.LINE))
 	on.plate(rect.grow(-1),Color("764327") if selected else (on.JADE if hot and not inside else on.OCEAN))
 	on.plate(Rect2(p+Vector2(4,4),Vector2(39,46)),on.INK)
-	portrait(on,p+Vector2(24,46),b.kind,team,i,int(on.sim.s.tick*.37+i)%8)
+	if inside:
+		var kit: String=Roster.Trades.KIT.get(title,"")
+		if kit: Roster.Errands.Outfit.icon(on,kit,p+Vector2(24,27),33)
+		else: Pen.icon(on,"water",p+Vector2(24,27),26)
+	else:
+		portrait(on,p+Vector2(24,46),b.kind,team,i,int(on.sim.s.tick*.37+i)%8)
 	on.write(name,p.x+54,p.y+22,15,on.IVORY,on.heavy)
 	on.write(title,p.x+185,p.y+22,13,on.GOLD,on.normal,on.R,129)
 	on.write(doing,p.x+54,p.y+43,14,on.IVORY if selected else on.FAINT)
@@ -192,17 +191,11 @@ func draw(on) -> void:
 	var h := 210+58*total
 	on.window(Rect2(x,y,370,h),Book.NAMES[b.kind],"workforce")
 	var caption: String = "Work crew" if team==Workers.SHOP else "Construction crew"
-	var present: int = on.sim.Builders.count(b) if team==Workers.BUILD else on.sim.Crew.count(b)
+	var present: int=on.sim.Assignments.count(b)
 	var progress:=Inspection.progress(on.sim,b)
 	var count:="%d of %d here"%[present,total]
 	if team==Workers.SHOP and present==total:
 		count="%d on shift"%total
-	if team==Workers.RETURN:
-		caption="Returning to the Hall"
-		var trip:=Roster.returning(on.sim.s,site)
-		present=trip.positions.count(0.0)
-		count="%d of %d home"%[present,total]
-		progress=1.0-minf(1,trip.positions[0]/(trip.route.size()-1))
 	on.write(caption,x+23,y+89,16,on.GOLD,on.heavy)
 	on.write(count,x+212,y+89,14,on.IVORY,on.normal,on.R,135)
 	if progress>=0:
@@ -211,6 +204,9 @@ func draw(on) -> void:
 		row(on,Vector2(x+22,y+116+58*i),b,i)
 	var bottom:=y+h
 	var hint:="Choose a person to follow." if pin<0 else "Drag the map to stop following."
-	on.write(hint,x+23,bottom-67,14,on.FAINT)
+	if b.has("lacking"):
+		on.button(Rect2(x+22,bottom-86,326,27),"View "+Roster.Trades.LABELS[b.lacking].to_lower()+" supply","equipment/"+b.lacking,false,"","tools",14)
+	else:
+		on.write(hint,x+23,bottom-67,14,on.FAINT)
 	on.button(Rect2(x+22,bottom-54,148,35),"Site details","workforce",false,"Back to the inspection  ·  J","",15)
 	on.button(Rect2(x+177,bottom-54,171,35),"Previous view" if on.game.close_up else "Watch up close","watch",on.game.close_up,"","",15)

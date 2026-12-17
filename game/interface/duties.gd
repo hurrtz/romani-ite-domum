@@ -55,7 +55,7 @@ const SHIFTS := {
 	"pantry":[["Smoking fish",.75,"Packing provisions"]],
 	"inn":[["Preparing the feast"],["Serving at the table"]],
 	"market":[["Laying out the goods"],["Checking the ledger"]],
-	"barracks":[["Leading the march"],["Signalling the drill"]],
+	"barracks":[["Leading the march"],["Signalling the drill"],["Training with a shield"]],
 	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
 	"potter":[["Throwing the pot"]],
 	"saltern":[["Raking sea salt"]],
@@ -109,26 +109,25 @@ static func builder(data: Dictionary, seat: int) -> String:
 
 static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 	var b: Dictionary = town.s.sites[cell]
-	if team==Workers.RETURN:
-		var team_back:=Roster.returning(town.s,cell)
-		if team_back.is_empty() or team_back.positions[i]<=0:
-			return "Back at the Hall"
-		return "Walking home"
-	if b.paused:return "Paused"
-	if not town.connected(cell):return "Waiting for a road"
+	var id:=Roster.resident(town.s,cell,i,team)
+	if id<0:
+		if b.paused: return "Paused"
+		if not town.connected(cell): return "Waiting for a road"
+		if b.has("lacking"): return "Needs "+town.Trades.LABELS[b.lacking].to_lower()
+		if b.has("vacancy"): return "Waiting for staff"
+		if not b.ready and i>0 and town.Blueprint.grading(b): return "After levelling"
+		if not town.missing(cell).is_empty(): return "Awaiting supplies"
+		return "Between shifts"
+	var person: Dictionary=town.s.people[id]
+	match person.phase:
+		"fetch": return "Going to the Hall" if person.since<=town.s.tick else "Leaving home"
+		"collect": return "Collecting "+town.Trades.LABELS[town.Trades.KIT[person.role]].to_lower()
+		"out": return "On the way to work"
+		"back": return "Walking home"
+	if b.paused: return "Paused"
+	if not town.Assignments.ready(b): return "Waiting for the crew"
 	if team==Workers.BUILD:
-		if b.progress==0:return "Preparing to leave"
-		if i>0 and b.has("builders"):
-			var u:float=town.Builders.step(town.s,b.builders,i-1,alpha,false)
-			if u<=0:return "At the Hall"
-			if u<b.builders.route.size()-1:return "Walking to the site"
 		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))
-	if b.has("hiring"):
-		if i>0:
-			var hire:=Workshop.Colleagues.approach(town.s,b,i-1,alpha)
-			if hire.u<=0:return "At the Hall"
-			if not hire.there:return "Walking to work"
-		return "Waiting for the crew"
 	if b.has("harvest") or b.has("hunt") or b.has("tending"):
 		return town.status(cell)
 	if b.kind=="store":
