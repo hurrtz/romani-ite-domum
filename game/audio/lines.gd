@@ -223,6 +223,21 @@ const LINES := {
 	"light": [
 		["Steward","The light is shining. Our ships can find their way home.",preload("voice/light-0.wav"),"steward"],
 	],
+	"guild_fair": [
+		["Smith","The guild taught us a faster way to make tools!",preload("voice/guild_fair-0.wav"),"smith"],
+	],
+	"dyers_parade": [
+		["Storekeeper","We can send four more loads at a time!",preload("voice/dyers_parade-0.wav"),"keeper"],
+	],
+	"wayfinders_day": [
+		["Carrier","Those shortcuts will speed up our deliveries.",preload("voice/wayfinders_day-0.wav"),"carter"],
+	],
+	"lantern_nights": [
+		["Cook","With that new trick, we can bake much faster!",preload("voice/lantern_nights-0.wav"),"cook"],
+	],
+	"after_fair": [
+		["Steward","Twenty-six shells from the fair. Well done!",preload("voice/after_fair-0.wav"),"envoy"],
+	],
 	"milestone": [
 		["Steward","One step closer to the lighthouse.",preload("voice/milestone-0.wav"),"steward"],
 		["Steward","The charter is coming along nicely.",preload("voice/milestone-1.wav"),"steward"],

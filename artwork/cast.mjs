@@ -80,6 +80,11 @@ export const scenes = {
   sailing: [['captain','All aboard. We sail with the tide!'],['fisher','Safe travels! Come back soon.']],
   launch: [['captain','The Skylark is under way! Farewell, friends.']],
   light: [['steward','The light is shining. Our ships can find their way home.']],
+  guild_fair: [['smith','The guild taught us a faster way to make tools!']],
+  dyers_parade: [['keeper','We can send four more loads at a time!']],
+  wayfinders_day: [['carter','Those shortcuts will speed up our deliveries.']],
+  lantern_nights: [['cook','With that new trick, we can bake much faster!']],
+  after_fair: [['envoy','Twenty-six shells from the fair. Well done!','Steward']],
   milestone: [
     ['steward','One step closer to the lighthouse.'],
     ['steward','The charter is coming along nicely.']

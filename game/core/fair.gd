@@ -8,10 +8,10 @@ const HZ=preload("calendar.gd").HZ
 const SECONDS:=20
 const PAY:=26
 const EVENTS:=[
-	{"name":"Guild Fair","cost":{"books":3,"compass":2,"pastry":3},"gift":"Joinery, sawing and toolmaking run 20% faster."},
-	{"name":"Dyers’ Parade","cost":{"clothes":3,"pennant":2,"pastry":3},"gift":"Dispatch four more consignments at once."},
-	{"name":"Wayfinders’ Day","cost":{"charts":2,"copper":3,"pennant":1},"gift":"Carriers and pack trains move 10% faster."},
-	{"name":"Lantern Nights","cost":{"books":3,"charts":1,"pastry":2},"gift":"Milling, baking and cooking run 20% faster."}
+	{"name":"Guild Fair","report":"guild_fair","cost":{"books":3,"compass":2,"pastry":3},"gift":"Joinery, sawing and toolmaking run 20% faster."},
+	{"name":"Dyers’ Parade","report":"dyers_parade","cost":{"clothes":3,"pennant":2,"pastry":3},"gift":"Dispatch four more consignments at once."},
+	{"name":"Wayfinders’ Day","report":"wayfinders_day","cost":{"charts":2,"copper":3,"pennant":1},"gift":"Carriers and pack trains move 10% faster."},
+	{"name":"Lantern Nights","report":"lantern_nights","cost":{"books":3,"charts":1,"pastry":2},"gift":"Milling, baking and cooking run 20% faster."}
 ]
 const CRAFTS:=["joiner","saw","smith"]
 const FOOD:=["mill","oven","pastryshop","kitchen"]
@@ -149,7 +149,8 @@ static func work(town, site: int, b: Dictionary) -> void:
 	s.shells+=PAY
 	if not s.has("fairs"):s.fairs={}
 	s.fairs[f.guest]=s.fairs.get(f.guest,0)+1
-	town.notify(event.name+"  ·  +%d shells"%PAY+("  ·  New benefit" if s.fairs[f.guest]==1 else ""),"milestone")
+	var first: bool=s.fairs[f.guest]==1
+	town.notify(event.name+"  ·  +%d shells"%PAY+("  ·  New benefit" if first else ""),event.report if first else "after_fair")
 	if f.path:
 		f.stage="leaving"
 		f.since=s.tick

@@ -11,7 +11,10 @@ func run() -> void:
 	sound.silent=false
 	sound.narrator.silent=false
 	var solo: Dance=sound.dance
+	assert(sound.narrator.Library.LINES.has("after_fair"))
 	for guest in 4:
+		var report: String=Fair.EVENTS[guest].report
+		assert(sound.narrator.Library.LINES.has(report) and report in sound.narrator.IMPORTANT)
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",guest)
 		var site:=Plan.pavilion(sim)

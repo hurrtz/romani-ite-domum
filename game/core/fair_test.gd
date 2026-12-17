@@ -61,6 +61,8 @@ func local(culture: int) -> void:
 		assert(Shift.until(sim,func():return not s.has("fair"),210))
 		assert(s.tick>0 and s.shells==pay+(round_id+1)*Fair.PAY and sim.total_stock()==before)
 		assert(b.output==round_id+1 and s.fairs=={culture:round_id+1} and not b.has("crew"))
+		var report: String=Fair.EVENTS[culture].report if not round_id else "after_fair"
+		assert(sim.notices.any(func(n):return n.event==report and n.text.contains("+26 shells")))
 		for id in hosts:assert(s.people[id].phase=="back")
 		assert(sim.manifest_limit()==limit+(4 if culture==1 else 0))
 		assert(is_equal_approx(sim.rate("saw"),saw*(1.2 if culture==0 else 1.)))
