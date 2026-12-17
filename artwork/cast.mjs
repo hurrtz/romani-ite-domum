@@ -184,6 +184,7 @@ export const scenes = {
   yard2: [['ranger','Pass me the rope. I’ll take out the slack.']],
   kitchen1: [['potter','I’ll chop the apples. You stir the pot.']],
   barracks1: [['smith','Keep your eyes on the flag!']],
+  barracks2: [['scout','Shield up. One more round.']],
   preview: [['scout','Can you hear me from the water?'],['miller','Loud and clear, Captain!']]
 }
 

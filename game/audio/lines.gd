@@ -487,6 +487,9 @@ const LINES := {
 	"barracks1": [
 		["Smith","Keep your eyes on the flag!",preload("voice/barracks1-0.wav"),"smith"],
 	],
+	"barracks2": [
+		["Scout","Shield up. One more round.",preload("voice/barracks2-0.wav"),"scout"],
+	],
 	"preview": [
 		["Scout","Can you hear me from the water?",preload("voice/preview-0.wav"),"scout"],
 		["Miller","Loud and clear, Captain!",preload("voice/preview-1.wav"),"miller"],
