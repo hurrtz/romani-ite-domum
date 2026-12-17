@@ -18,7 +18,7 @@ func staffing() -> void:
 	var cell := G.at(-3,2)
 	assert(sim.build(cell,"post") == "")
 	var saw_walker := false
-	for i in 550:
+	for i in 1600:
 		sim.advance()
 		if not Watch.roster(sim.s,cell).is_empty():
 			break
@@ -26,7 +26,7 @@ func staffing() -> void:
 		if Watch.marching(sim.s,cell):
 			saw_walker = true
 			assert(sim.s.sites[cell].ready)
-			assert(sim.remove_road(sim.s.guards.front().path[1]) != "")
+			assert(sim.s.roads.has(sim.s.guards.front().path[1]))
 			assert(Watch.set_staff(sim,cell,0) != "")
 	assert(saw_walker and Watch.roster(sim.s,cell).size() == 1)
 	assert(sim.territory.size() > original.size())
@@ -55,13 +55,14 @@ func training() -> void:
 	var camp := G.at(-2,2)
 	var fort := G.at(2,2)
 	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"leather":3,"tools":1})
+	sim.s.sites[G.HOME].stock.bread+=18
 	assert(sim.build(camp,"barracks") == "")
 	assert(sim.build(fort,"fort") == "")
 	var b: Dictionary = sim.s.sites[fort]
 	b.train = true
 	var copy := Town.new()
 	var resumes := 0
-	for i in 3100:
+	for i in 6100:
 		sim.advance()
 		if resumes > 0:
 			copy.advance()

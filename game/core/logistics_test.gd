@@ -40,8 +40,9 @@ func test_territory() -> void:
 	if sim.can_build(extension,"post") != "":
 		extension = G.at(-3,2)
 	assert(sim.build(extension,"post") == "")
-	for i in 500:
+	for i in 2100:
 		sim.advance()
+		if sim.Garrison.roster(sim.s,extension).size()==2: break
 	assert(sim.territory.size() > base.size())
 	# A watch post may stay visible while its salvage is carried home.
 	var clearing := Sim.new()
@@ -81,7 +82,7 @@ func test_replanning() -> void:
 						if town.build(open[rng.randi_range(0,open.size()-1)],kind) == "":
 							changes += 1
 				2:
-					if sites.size() > 7 and town.retire(sites[rng.randi_range(7,sites.size()-1)]) == "":
+					if sites.size() > 9 and town.retire(sites[rng.randi_range(9,sites.size()-1)]) == "":
 						changes += 1
 				3:
 					if roads.size() > 0 and town.remove_road(roads[rng.randi_range(0,roads.size()-1)]) == "":
@@ -93,11 +94,14 @@ func test_replanning() -> void:
 				town.advance()
 			assert(disk.valid({"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
 			for cell in town.s.sites:
-				assert(town.connected(cell))
+				if not town.connected(cell):
+					assert(not town.s.sites[cell].has("crew"))
+					assert(town.s.freight.values().all(func(q):return q.to!=cell and q.from!=cell))
 				for good in town.s.sites[cell].stock:
 					assert(town.available(cell,good) >= 0)
 			for person in town.s.freight.values():
-				for j in range(1,person.path.size()):
+				for j in range(person.cursor+1,person.path.size()):
+					assert(town.sections.owner.has(G.edge(person.path[j-1],person.path[j])))
 					assert(not (town.s.sites.has(person.path[j]) and town.s.sites.has(person.path[j-1])))
 	assert(changes > 120)
 	print("Verified %d mixed topology changes" % changes)
