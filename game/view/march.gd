@@ -17,16 +17,16 @@ const POSTS := {
 
 # The two axes are forward and across. Round just the bend so even a
 # guard on the outside of a corner keeps walking through the turn.
-static func sample(path: Array, distance: float) -> Transform2D:
+static func sample(path: Array, distance: float, bend:=CURVE) -> Transform2D:
 	var along := clampf(distance,0.0,path.size()-1)
 	var corner := roundi(along)
 	var p: Vector2
 	var v: Vector2
-	if corner > 0 and corner < path.size()-1 and absf(along-corner)<CURVE:
-		var t := (along-corner+CURVE)/(2*CURVE)
+	if corner > 0 and corner < path.size()-1 and absf(along-corner)<bend:
+		var t := (along-corner+bend)/(2*bend)
 		var b := G.pos(path[corner])
-		var start := b.lerp(G.pos(path[corner-1]),CURVE)
-		var end := b.lerp(G.pos(path[corner+1]),CURVE)
+		var start := b.lerp(G.pos(path[corner-1]),bend)
+		var end := b.lerp(G.pos(path[corner+1]),bend)
 		var a := start.lerp(b,t)
 		var c := b.lerp(end,t)
 		p = a.lerp(c,t)

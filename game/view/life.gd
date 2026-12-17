@@ -329,7 +329,7 @@ func _draw() -> void:
 		var hands := Haul.hands(model.s,person)
 		if hands>1:
 			lifters[person.id] = stance.feet
-		var layer: float = 10000 if person.id==subject else p.y+2.0
+		var layer: float = p.y+2.0
 		if has_animal(person,model):
 			var mule: Vector2=stance.animal
 			var offset:=p-mule
@@ -339,10 +339,6 @@ func _draw() -> void:
 			objects.append([mule.y,"mule",mule,person,v,pose])
 			objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
 		objects.append([layer,"person",p,person,v])
-	if staff.selected!=Workers.NONE:
-		for item in objects:
-			if item[1]=="farmer" and item[6]==staff.selected.x or item[1] in ["work","skiff"] and item[7]==staff.selected.x:
-				item[0]=10000.0
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
@@ -488,9 +484,9 @@ func _draw() -> void:
 # Give each approach its own spot around the pole. A team shares a lane,
 # so a turn never swaps the mule from one side of the driver to the other.
 static func handoff(v: Vector2) -> Vector2:
-	if v.y < 0:
-		return Vector2(-24,-13) if v.x < 0 else Vector2(16,-12)
-	return Vector2(-16,12) if v.x < 0 else Vector2(24,13)
+	if v.x==0 or v.y==0:return v.normalized()*23.
+	if v.y<0:return Vector2(-24,-13) if v.x<0 else Vector2(16,-12)
+	return Vector2(-16,12) if v.x<0 else Vector2(24,13)
 
 static func has_animal(p: Dictionary,town) -> bool:
 	return Haul.animal(town.s,p)
@@ -578,42 +574,34 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 			animal=tether.lerp(animal,group)
 	return {"centre":centre,"feet":feet,"animal":animal,"gather":group}
 
+# At a doorway the first pair of hands goes to the sill. The rest of
+# the crew and a laden animal stay behind them on the approach.
+static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
+	var v:=G.pos(road)-G.pos(cell)
+	if not town.s.sites.has(cell):return handoff(v)
+	var sill:=Doors.entry(town.s,cell)
+	var size:=Haul.hands(town.s,person)
+	var back:=18. if size==3 else (13.5 if size==2 else 3.)
+	if has_animal(person,town):back=maxf(back,11.)
+	return sill+(v-sill).normalized()*minf(back,(v-sill).length()*.65)
+
 static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	var path:=Haul.track(person)
-	var a:=G.pos(path.front())
-	var b:=G.pos(path.back())
-	var v:=road_direction(person,alpha)
-	var along:=Haul.along(person,alpha)
-	var door:bool=town.s.sites.has(path.back()) or town.s.sites.has(path.front())
-	var start:=a+handoff(G.pos(path[1])-a)
-	var end:=b+handoff(G.pos(path[-2])-b)
-	if town.s.sites.has(path.front()):
-		start=a+(G.pos(path[1])-a)*.44
-	if town.s.sites.has(path.back()):
-		if town.s.sites[path.back()].kind=="lodge":
-			end=b+town.Woodland.GATE
-		else:
-			end=b+(G.pos(path[-2])-b)*.44
-	var lane:Vector2=Vector2(-v.y,v.x)*(person.badge%3-1.)
-	if door and path.size()==2:lane.y+=signf(v.y)*3.2
-	var reach:=path.size()-1
-	var offset:=along*reach
-	var p:=G.point(path,offset)+lane*sin(along*PI)
-	if offset<1:
-		p += (start-a)*(1-offset)
-	if offset>reach-1:
-		p += (end-b)*(1-reach+offset)
+	var start:=endpoint(person,town,path.front(),path[1])
+	var end:=endpoint(person,town,path.back(),path[-2])
+	var u:=Haul.along(person,alpha)*(path.size()-1)
+	var point:=Errands.Way.street(path,u,start,end,person.badge%3-1.)
 	if has_animal(person,town):
-		# Reserve room on both sides of the centre line. At a door
-		# leave more of that width on the street side for the animal.
-		p += team_offset(person,town,alpha) * (1.0/3.0 if door else .5) * Haul.shift(town.s,person,alpha)
-	return p
+		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)
+		if town.s.sites.has(path.back()):clearance=minf(clearance,path.size()-1-u)
+		point+=team_offset(person,town,alpha)*.5*Haul.shift(town.s,person,alpha)*smoothstep(0,1,clearance)
+	return point
 
 func ghost(obj: Array, tree: int) -> bool:
 	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
 	match obj[1]:
 		"house":
-			if obj[3] == focus and not field_mask.has_point(obj[2]):
+			if obj[3] == focus and not field_mask.has_point(obj[2]) and not walkers.has(citizen):
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
 			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale,obj[3])

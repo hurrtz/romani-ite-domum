@@ -1,5 +1,6 @@
 extends Node2D
 
+const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 var model
 var drawn_revision := -1
@@ -20,7 +21,9 @@ func _draw() -> void:
 		for step in G.ROADS:
 			var n: int = cell + step
 			if model.sections.owner.has(G.edge(cell,n)) and (step > 0 or model.s.sites.has(n)):
-				segments.append([G.pos(cell), G.pos(n)])
+				var end:=G.pos(n)
+				if model.s.sites.has(n):end+=Doors.entry(model.s,n)*.76
+				segments.append([G.pos(cell),end])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = model.s.seed
 	for pair in [[24, "758538"], [21, "a58240"], [18, "bc8946"], [15, "d99f55"], [11, "e6b365"]]:

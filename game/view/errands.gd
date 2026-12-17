@@ -9,14 +9,14 @@ const Brigade=preload("brigade.gd")
 const Workshop=preload("workshop.gd")
 const Harvest=Workshop.Harvest
 const Colleagues=Workshop.Colleagues
-const March=preload("march.gd")
+const Way=preload("walkway.gd")
 const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"hunter":15,"store":15,"quarry":10,"pier":1}
-const PLACES := [Vector2(9,-8),Vector2(-33,-9),Vector2(33,-9)]
+const PLACES := [Vector2(1,-6),Vector2(-40,-7),Vector2(41,-7)]
 # Leave room between the hitching rails and the eight parcel places.
-const HITCH := [Vector2(37,-14),Vector2(-19,-16),Vector2(-8,2),Vector2(1,7)]
+const HITCH := [Vector2(29,-12),Vector2(-27,-14),Vector2(-12,-1),Vector2(13,-1)]
 const HANDLER := [0,0,1,2]
 
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
@@ -61,8 +61,8 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# the post on that same street, even when delivering to one's home.
 	if road>=0 and s.sites.has(cell) and (p.phase in ["carry","post"] or p.get("reversing")=="post"):
 		var direction:=(G.pos(road)-G.pos(cell)).normalized()
-		var back:float=52. if p.home==G.HOME else (23.+14.*p.seat)
-		return direction*back
+		if p.home==G.HOME:return direction*55.
+		return Doors.entry(s,cell)+direction*(5.+11.*p.seat)
 	if p.home==cell:
 		return Doors.entry(s,cell)
 	if p.site==cell:
@@ -77,19 +77,30 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 # A small lateral offset keeps departures and returning people distinct.
 static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var path: Array=p.path
-	var turn:=March.sample(path,u)
 	var from:=stop(s,p,path.front(),path[1])
 	var to:=stop(s,p,path.back(),path[-2])
 	var remaining: float=path.size()-1-u
-	var reach:=minf(.82,(path.size()-1)*.5)
-	var w:=smoothstep(0,reach,u)
-	var end:=smoothstep(0,reach,remaining)
-	var side: float=-6.5+(p.id%4)*4.5
-	if p.phase=="post" or p.get("reversing")=="post":
-		side=5.0+p.id%3*3.0
-	if p.has("reversing"): side=-side
-	var offset:=turn.y*side
-	return turn.origin+offset.lerp(from,1.0-w).lerp(to,1.0-end)
+	var post:bool=p.phase=="post" or p.get("reversing")=="post"
+	var shoulder:float=-4.5+(p.id%4)*3.0
+	if post:shoulder=3.0+p.id%3
+	if p.has("reversing"):shoulder=-shoulder
+	# On the last part of a shift change use the yard, starting at
+	# its one street entrance and going round to the assigned station.
+	if p.home!=G.HOME and p.duty!="flag" and p.site in [path.front(),path.back()] and s.sites.has(p.site):
+		var leaving:bool=path.front()==p.site
+		var d:=u if leaving else remaining
+		var gate:=Doors.entry(s,p.site)
+		var spot:=from if leaving else to
+		if spot!=gate:
+			if d<.86:
+				var steps:=Way.yard(s,p.site,spot)
+				steps.insert(0,G.pos(p.site)+gate.lerp(G.pos(G.HOME+s.sites[p.site].facing),.86))
+				return Way.along(steps,1.-d/.86)
+			if leaving:from=gate
+			else:to=gate
+			shoulder*=smoothstep(.86,1.08,d)
+	var rails:=Vector2i(int(not s.sites.has(path.front())),int(not s.sites.has(path.back())))
+	return Way.street(path,u,from,to,shoulder,rails)
 
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	if p.phase=="collect": return G.pos(G.HOME)+Doors.entry(s,G.HOME)
@@ -133,14 +144,11 @@ static func collect(on, items: Array) -> void:
 				var end: int=p.path[i]
 				var d:=u if i==0 else remaining
 				if d>=1.05: continue
-				if end==p.home or end==G.HOME:
-					open_gate(on,end,1.0-smoothstep(.35,1.04,d))
 				if s.sites.has(end):
-					z=maxf(z,G.pos(end).y+23)
+					open_gate(on,end,1.0-smoothstep(.18,.8,d))
 		elif p.phase=="collect":
 			open_gate(on,G.HOME,1.0)
 			facing=1
-			z=maxf(z,G.pos(G.HOME).y+23)
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat])
 			continue
@@ -148,8 +156,6 @@ static func collect(on, items: Array) -> void:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
 				on.staff.feet[key]=loc
-				if key==on.staff.selected: z=10000.
-			if on.focus==p.site and loc.distance_to(G.pos(p.site))<136: z+=138.
 		on.walkers[p.id]=loc
 		var touch:=care(s,p,alpha)
 		if touch:

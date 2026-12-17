@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Doors = preload("doors.gd")
+const Way = preload("walkway.gd")
 const March = preload("march.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
@@ -9,18 +10,11 @@ const Book = preload("../core/catalog.gd")
 
 static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 	var pos:=Doors.distance(g,alpha,s.paving)
-	var pose:=March.sample(g.path,pos)
-	var point:=pose.origin+pose.y*7.0
-	var first:=pos<1
-	var d:float=pos if first else g.path.size()-1-pos
-	if d>=1:
-		return point
-	var to:int=g.path.front() if first else g.path.back()
-	if not s.sites.has(to):
-		return point
-	var sill:=G.pos(to)+Doors.entry(s,to)
-	point=point.lerp(sill,1.0-smoothstep(0,1,d))
-	return point
+	var first:int=g.path.front()
+	var last:int=g.path.back()
+	var start:=Doors.entry(s,first) if s.sites.has(first) else Vector2.ZERO
+	var end:=Doors.entry(s,last) if s.sites.has(last) else Vector2.ZERO
+	return Way.street(g.path,pos,start,end,3.8)
 
 static func collect(on, objects: Array) -> void:
 	var s: Dictionary = on.model.s
@@ -64,14 +58,7 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	if guards.is_empty():
 		Pen.icon(on,"shield",p+Vector2(0,-46),18)
 		return
-	var f := int(on.elapsed*7)%8
-	var small: bool = b.kind=="post"
 	var cell: int = guards.front().station
-	var mast := p+(Vector2(25,11) if small else Vector2(53,6))
-	if not small and on.model.s.roads.has(cell+1):
-		mast = p+Vector2(-67,5)
-	if b.kind!="picket":
-		Pen.mover(on,Pen.FLAGS,on.model.s.culture,f,mast,1.08)
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	if teaching:
 		var pupil := Guard.pupil(on.model.s,cell)
