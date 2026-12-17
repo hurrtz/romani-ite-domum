@@ -23,7 +23,7 @@ else
     test ! -L "$dest" && test -d "$dest" || exit 1
     test "$(plutil -extract CFBundleIdentifier raw "$dest/Contents/Info.plist")" = "$identifier"
     if /usr/sbin/lsof -t "$dest/Contents/MacOS/Alderwake" >/dev/null 2>&1; then
-        echo "Still running at $dest. Kept the new candidate at $app." >&2
+        echo "Close the running game at $dest before replacing it." >&2
         exit 1
     fi
     # Keep one rollback path only for the duration of this move.

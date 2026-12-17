@@ -1,0 +1,39 @@
+#!/bin/zsh
+# Package the committed game in a separate Mac save profile.
+set -eu
+cd "$(dirname "$0")/.."
+version="${1:-}"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]];then
+    echo "Usage: scripts/preview <major.minor.patch>" >&2; exit 1
+fi
+mkdir -p build logs dist
+revision="$(git rev-parse --short HEAD)"
+scratch="$(mktemp -d "$PWD/build/preview.$revision.XXXXXXXX")"
+trap '/bin/rm -rf "$scratch"' EXIT
+git archive "$revision" | tar -xf - -C "$scratch"
+ln -s "$PWD/.tools" "$scratch/.tools"
+(
+    cd "$scratch"
+    node --input-type=module - "$version" <<'JS'
+import fs from 'node:fs'
+for(const [file,settings] of Object.entries({
+  'game/project.godot':{'config/custom_user_dir_name':'Alderwake Preview','config/version':process.argv[2]},
+  'game/export_presets.cfg':{'application/bundle_identifier':'local.alderwake.preview',
+     'application/short_version':process.argv[2],'application/version':process.argv[2]}
+})){
+  let text=fs.readFileSync(file,'utf8')
+  for(const [key,value] of Object.entries(settings)){
+    const pattern=new RegExp('^'+key+'="[^"]+"$','m')
+    if(!pattern.test(text))throw Error('Missing '+key)
+    text=text.replace(pattern,key+'="'+value+'"')
+  }
+  fs.writeFileSync(file,text)
+}
+JS
+    scripts/check-specs
+    scripts/package
+)
+candidate="$scratch/dist/Alderwake Preview.app"
+test "$(plutil -extract CFBundleShortVersionString raw "$candidate/Contents/Info.plist")" = "$version"
+scripts/install-build "$candidate"
+echo "Preview $version from $revision"
