@@ -1,11 +1,13 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Inspect = preload("inspection.gd")
 
 func run() -> void:
 	start()
 	var sim = game.sim
 	var cell := G.at(-2,2)
+	assert(sim.add_flag(G.at(-2,1))=="")
 	sim.put(cell,"factor",true)
 	sim.reindex()
 	var b: Dictionary = sim.s.sites[cell]
@@ -25,6 +27,7 @@ func run() -> void:
 				hit("merchants")
 				await frame("repeat")
 		b.stock = order.cargo.duplicate()
+		Shift.staff(sim,cell)
 		var balance: int = sim.s.shells
 		for i in 140:
 			sim.work(cell)

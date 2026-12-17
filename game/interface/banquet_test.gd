@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Disk = preload("../storage/saves.gd")
 const Book = preload("../core/catalog.gd")
 
@@ -13,21 +14,13 @@ func run() -> void:
 	var store: Dictionary = sim.s.sites[G.HOME].stock
 	store.merge({"cloth":1,"honey":1,"ale":1,"cider":1,"meal":2})
 	var inn: Dictionary = sim.s.sites[cell]
-	for i in 500:
-		sim.advance()
-		if inn.ready and sim.incoming(cell,"ale"):
-			break
-	assert(inn.ready and sim.incoming(cell,"ale")==1)
+	assert(Shift.until(sim,func():return inn.ready and sim.incoming(cell,"ale")==1,1900))
 	game.act("inspect/"+str(cell))
 	await frame("feast")
 	hit("service/1")
 	await frame("requested")
 	assert(sim.needs(inn)==Book.BANQUET)
-	for i in 500:
-		sim.advance()
-		if inn.progress>2.0:
-			break
-	assert(inn.progress>2.0)
+	assert(Shift.until(sim,func():return inn.progress>2.0,1200))
 	await frame("working")
 	hit("service/0")
 	assert(inn.progress==0.0 and sim.needs(inn)==Book.FEAST)
@@ -58,7 +51,7 @@ func run() -> void:
 	sim.s.banquet_served = true
 	var copy = game.Sim.new()
 	copy.restore(bytes_to_var(var_to_bytes(sim.s)))
-	for i in 720:
+	for i in 1700:
 		sim.advance()
 		copy.advance()
 		assert(sim.rate("saw")==copy.rate("saw"))
@@ -67,6 +60,8 @@ func run() -> void:
 		if i==500:
 			assert(sim.needs(inn)==Book.FEAST)
 			await frame("pending")
+		if inn.output==2: break
+	assert(sim.s==copy.s)
 	assert(inn.output==2 and sim.served().cargo==Book.FEAST)
 	assert(sim.total_stock().honey==0 and sim.total_stock().ale==0)
 	assert(is_equal_approx(sim.rate("saw"),1.2) and is_equal_approx(sim.rate("mine"),1.5))

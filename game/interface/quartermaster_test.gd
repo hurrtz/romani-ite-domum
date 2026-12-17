@@ -1,11 +1,13 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Inspect = preload("inspection.gd")
 
 func run() -> void:
 	start()
 	var sim = game.sim
 	var cell := G.at(-2,2)
+	assert(sim.add_flag(G.at(-2,1))=="")
 	sim.put(cell,"quartermaster",true)
 	sim.reindex()
 	var b: Dictionary = sim.s.sites[cell]
@@ -41,6 +43,7 @@ func run() -> void:
 	await frame("again")
 	assert(game.allocation.producer=="quartermaster")
 	hit("inspect/"+str(cell))
+	Shift.staff(sim,cell)
 	b.stock.oil = 0
 	for i in 300: sim.work(cell)
 	assert(b.output==0 and sim.missing(cell)=={"oil":1})

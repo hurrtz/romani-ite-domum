@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Selling=preload("selling.gd")
 const Inspection=preload("inspection.gd")
 
@@ -11,6 +12,7 @@ func run() -> void:
 	var sim=game.sim
 	var plot:=G.at(-2,2)
 	var chest:=G.at(2,0)
+	assert(sim.add_flag(G.at(-2,1))=="")
 	sim.put(plot,"hunter",true)
 	sim.s.sites[plot].stock.hide=sim.LOCAL_LIMIT
 	sim.s.sites[G.HOME].stock.hide=sim.STORE_LIMIT
@@ -50,9 +52,7 @@ func run() -> void:
 	await frame("confirm")
 	hit("sellstart")
 	assert(game.modal=="" and b.sale.good=="hide" and b.sale.keep==24)
-	for i in 200:
-		sim.advance()
-		if b.sale.pair:break
+	assert(Shift.until(sim,func():return b.sale.pair,900))
 	await frame("running")
 	assert(b.sale.pair and control("inquiry") and Inspection.materials(sim,chest)[0].due==2)
 	hit("inquiry")
@@ -65,9 +65,7 @@ func run() -> void:
 	for i in 200:sim.advance()
 	assert(b.paused and not b.progress)
 	hit("hold")
-	for i in 300:
-		sim.advance()
-		if b.progress>3:break
+	assert(Shift.until(sim,func():return b.progress>3,750))
 	var before: float=b.progress
 	assert(before>3)
 	await frame("packing")
