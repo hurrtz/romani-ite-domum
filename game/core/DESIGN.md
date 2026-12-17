@@ -53,6 +53,8 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 **Decision · 2026-12-17.** Under heavy traffic a kiln can deliver over ninety loads of charcoal without the last workshop getting a turn. Begin each priority level after its last receiver. Record the cell after allocating a shipment, even when it fills the last slot. A moved or retired recipient can drop out of its group. Then start at the first remaining site. [Scarce fuel](allocation_test.gd) checks allocation order and [the full town](../tests/workshop_town_test.gd) exercises metal fittings during the fifth merchant order.
 
+**Decision · 2026-12-17.** Derive a [trace](supply_trace.gd) for each outstanding ingredient when the player opens a delayed order. Prefer a booked delivery to that site, then the supplier used by dispatch, incoming stock to the Hall and a plausible producer. Check working, reachable alternatives before a paused one, including hunters, ranchers and both provision workshops. Trace the first input with no free source at each subsequent stop. Limit the walk to one visit per site to break construction cycles. This is advice for one point in time. Keep reservations and routing with dispatch. The [trace test](supply_trace_test.gd) checks actual orders against the saved simulation as the village grows.
+
 ## Progress and removal
 
 `charter.gd` extends the economy with milestones, status messages, imports and salvage. The simulation owns the time of day, season and weather. Seven completed chapters latch a permanent result. Removal pauses a building, stops new requests and clears the cell only once its stock and all remaining journeys are gone. Refunds travel back to the Hall.

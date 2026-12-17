@@ -29,6 +29,10 @@
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
 
+### Order tracing
+
+Account for stock at the requesting site and parcels already assigned there. Trace only the current batch or building, excluding optional buffer stock. Distinguish units already in transit from a likely source for the next delivery. A workshop on hold can still supply goods it made earlier. If no stock is free, check what the producers themselves need to open and to work. A courier already carrying the good to a different workshop cannot satisfy this request.
+
 ## Road traffic
 
 - Bends, branches, entrances and dead ends receive flags. An uninterrupted run may contain up to four edges. A voluntary flag adds a carrier and another handoff.

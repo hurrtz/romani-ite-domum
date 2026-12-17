@@ -1,0 +1,127 @@
+extends SceneTree
+
+const G = preload("grid.gd")
+const Sim = preload("voyage.gd")
+const Trace = preload("supply_trace.gd")
+const Layout = preload("../tests/workshop_town.gd")
+var town := Sim.new()
+var fort := G.at(-2,2)
+var foundry := G.at(2,2)
+var mine := G.at(2,0)
+var oven := G.at(-2,0)
+var mill := G.at(0,2)
+
+func row(cell: int, good: String) -> Dictionary:
+	for item in Trace.orders(town,cell):
+		if item.good==good:
+			return item
+	assert(false,"No requirement for "+good)
+	return {}
+
+func last(cell: int, good: String) -> Dictionary:
+	return row(cell,good).steps.back()
+
+func _init() -> void:
+	town.begin(144,"village")
+	var s: Dictionary=town.s
+	assert(town.build(fort,"citadel")=="")
+	assert(last(fort,"iron").state=="plan")
+	assert(last(fort,"iron").kind=="foundry")
+	assert(last(fort,"board").state=="busy",str(last(fort,"board")))
+	# Fixtures with no stock, all on the existing starter street.
+	s.freight.clear()
+	s.sites[G.HOME].stock.clear()
+	for cell in s.sites:
+		s.sites[cell].stock.clear()
+	town.put(foundry,"foundry",false)
+	town.reindex()
+	assert(last(fort,"iron").kind=="saw")
+	assert(row(fort,"iron").steps.front().state=="build")
+	s.sites[foundry].ready=true
+	town.put(mine,"mine",true)
+	town.put(oven,"oven",true)
+	town.put(mill,"mill",true)
+	town.reindex()
+	var ladder: Array=row(fort,"iron").steps
+	assert(ladder.map(func(p):return p.kind)==["foundry","mine","oven","mill","farm"])
+	assert(ladder.back().state=="working")
+	s.sites[oven].paused=true
+	assert(last(fort,"iron").cell==oven and last(fort,"iron").state=="paused")
+	s.sites[oven].paused=false
+	town.Crew.begin(town,mill,s.sites[mill])
+	s.sites[mill].stock.grain=1
+	assert(last(fort,"iron").state=="crew")
+	s.sites[mill].stock.flour=1
+	# Dispatch uses free finished products even from paused suppliers.
+	s.sites[mill].paused=true
+	assert(last(fort,"iron").state=="free" and last(fort,"iron").cell==mill)
+	town.request(mill,oven,"flour")
+	assert(last(fort,"iron").state=="pickup" and last(fort,"iron").parcel==s.serial-1)
+	var spare:=G.at(-5,-4)
+	town.put(spare,"kiln",true)
+	town.reindex()
+	assert(last(foundry,"coal").state=="road")
+	var nearby:=G.at(0,-1)
+	town.put(nearby,"kiln",true)
+	town.reindex()
+	assert(last(foundry,"coal").kind=="lodge")
+	var logger:=town.of_kind("lodge")
+	var hut:=town.of_kind("forester")
+	for cell in s.land:
+		if s.land[cell]=="tree":
+			s.stumps[cell]=0
+	s.sites[hut].paused=true
+	assert(last(nearby,"log").state=="forester" and last(nearby,"log").hut==hut)
+	s.sites[hut].paused=false
+	assert(last(nearby,"log").state=="trees")
+	s.sites[logger].stock.log=1
+	town.request(logger,G.HOME,"log")
+	assert(last(nearby,"log").state=="inbound")
+	town.put(mill,"hunter",true)
+	town.put(oven,"tanner",true)
+	s.freight.clear()
+	s.wildlife.clear()
+	assert(last(oven,"hide").state=="wildlife")
+	s.sites[mill].stock.meat=town.LOCAL_LIMIT
+	assert(last(oven,"hide").state=="full" and last(oven,"hide").rack=="meat")
+	town.put(nearby,"ranch",true)
+	s.sites[nearby].stock={"grain":1,"water":1}
+	assert(last(oven,"hide").state=="working" and last(oven,"hide").cell==nearby)
+	town.put(nearby,"store",true)
+	s.sites[nearby].stocking="hide"
+	s.sites[nearby].stock.hide=3
+	assert(last(oven,"hide").cell==nearby and last(oven,"hide").units==3)
+	real_orders()
+	print("PASS tracing delays, source choice, forest, game, alternative supplies, incoming parcels and no change to dispatch")
+	quit()
+
+func real_orders() -> void:
+	town.begin(144,"village")
+	Layout.plan(town)
+	var seen := {}
+	var partial := false
+	for i in 4700:
+		town.advance()
+		if i%23:
+			continue
+		var before := hash(town.s)
+		for cell in town.s.sites:
+			var needs:=town.missing(cell)
+			var rows:=Trace.orders(town,cell)
+			assert(rows.size()==needs.size())
+			for r in rows:
+				assert(r.need-r.here==needs[r.good] and r.short==maxi(0,needs[r.good]-r.due))
+				assert((r.parcel>=0)==(r.due>0))
+				if r.parcel>=0:
+					var item: Dictionary=town.s.freight[r.parcel]
+					assert(item.good==r.good and item.to==cell)
+					partial=partial or r.short>0
+				for step in r.steps:
+					seen[step.state]=true
+					assert(step.state!="loop")
+					if step.has("parcel"):
+						var load: Dictionary=town.s.freight[step.parcel]
+						assert(load.good==step.good)
+						assert(load.to==(G.HOME if step.state=="inbound" else step.to))
+		assert(before==hash(town.s))
+	assert(partial and seen.has_all(["free","busy","pickup","moving","working","supply","build"]),str(seen))
