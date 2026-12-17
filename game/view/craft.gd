@@ -22,7 +22,7 @@ const Frames = preload("frames.gd")
 
 static func source(kind: String, culture: int, phase: float) -> int:
 	var sheet = YARDS[kind]
-	var count := int(sheet.FRAMES.size()/8.0)
+	var count: int = sheet.PER_BANK
 	var index := 0 if phase<=0 else 1+roundi(clampf(phase,0,1)*(count-2))
 	return index+count*culture
 

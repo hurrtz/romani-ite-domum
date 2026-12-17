@@ -3,6 +3,7 @@ extends Node2D
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
 const Welcome = preload("interface/welcome.gd")
+const Frames = preload("view/frames.gd")
 const Daybreak = preload("view/daybreak.gd")
 const FreePlay = preload("interface/free_play.gd")
 const Chart = preload("interface/chart.gd")
@@ -182,6 +183,7 @@ func shutdown() -> void:
 	set_process(false)
 	set_process_input(false)
 	sound.shutdown()
+	Frames.release()
 	# The audio callback runs on wall time. Frames catching up after a long
 	# simulation step can exhaust a scene timer before the mixer has run.
 	var until := Time.get_ticks_msec()+180
@@ -217,6 +219,7 @@ func press_reset() -> void:
 	hud.hits.clear()
 
 func replace_game(town, camera: Vector2, factor: float) -> void:
+	Frames.release()
 	front = false
 	world.show()
 	daybreak.hide()

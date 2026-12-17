@@ -88,6 +88,7 @@ static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, move
 static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 	# Sample the trimmed art in the ship's own coordinates. Shorter hulls
 	# stop reflecting long before the top of a tall sail.
+	var art := Pen.Frames.texture(sheet,index)
 	var cut := Pen.Frames.bounds(sheet,index)
 	var origin := Pen.Frames.origin(sheet,index)
 	var rate: float = sheet.DENSITY
@@ -103,7 +104,7 @@ static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 		var area := Rect2(port.x+roundf(x),y,cut.size.x/rate,row.size.y/rate*.4)
 		var strength := alpha*(1-j/17.0)*.36
 		var src := Rect2(origin+row.position-cut.position,row.size)
-		on.draw_texture_rect_region(sheet.ART,area,src,Color(.53,.86,.96,strength))
+		on.draw_texture_rect_region(art,area,src,Color(.53,.86,.96,strength))
 
 static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]

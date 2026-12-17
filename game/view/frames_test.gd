@@ -7,13 +7,22 @@ const Frames = Pen.Frames
 func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
 	assert(sheet.SIZE==size*sheet.DENSITY and sheet.PIVOT==pivot*sheet.DENSITY)
 	var frame := Rect2(Vector2.ONE,sheet.SIZE-Vector2(2,2))
-	var texture := Rect2(Vector2.ONE,sheet.ART.get_size()-Vector2(2,2))
-	assert(sheet.ART.get_width()<=4096 and sheet.ART.get_height()<=4096)
+	assert(sheet.TEXTURES.size()*sheet.PER_BANK==sheet.COLUMNS*sheet.ROWS)
+	var areas := []
+	for i in sheet.TEXTURES.size():
+		var file: String = sheet.TEXTURES[i]
+		var first: int = i*sheet.PER_BANK
+		assert(Frames.path(sheet,first)==file and Frames.path(sheet,first+sheet.PER_BANK-1)==file)
+		var art := Frames.texture(sheet,first)
+		assert(art.get_width()<=4096 and art.get_height()<=4096)
+		areas.append(Rect2(Vector2.ONE,art.get_size()-Vector2(2,2)))
 	assert(sheet.FRAMES.size()==2*sheet.COLUMNS*sheet.ROWS)
 	for i in sheet.COLUMNS*sheet.ROWS:
 		var cut := Frames.bounds(sheet,i)
 		assert(cut.has_area() and frame.encloses(cut))
+		var texture: Rect2 = areas[floori(float(i)/sheet.PER_BANK)]
 		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
+	Frames.release()
 
 func check_grips(sheet) -> void:
 	var hands := {Pen.Pose.LADEN:Pen.Hands.LADEN,Pen.Pose.STRIKE:Pen.Hands.STRIKE,Pen.Pose.TOW:Pen.Hands.TOW}

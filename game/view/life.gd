@@ -51,6 +51,8 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 		static_revision = town.revision
 		season = town.season()
 		create_groves()
+		if DisplayServer.get_name()!="headless":
+			prepare_art()
 	visible_area = bounds.grow(140)
 	fraction = alpha
 	elapsed = (model.s.tick + alpha) * model.STEP
@@ -58,6 +60,18 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 	var work := field(town,focus,alpha) if focus>=0 else {}
 	field_mask = Rect2() if work.is_empty() else Rect2(work.pos+Vector2(-93,.01),Vector2(186,103))
 	queue_redraw()
+
+func prepare_art() -> void:
+	var culture: int = model.s.culture
+	Pen.Frames.texture(Pen.PEOPLE[culture],0)
+	if not channels.is_empty():
+		Pen.Frames.texture(Fleet.FLEETS[culture],0)
+	for site in model.s.sites.values():
+		var kind: String = site.kind
+		if Workshop.Craft.YARDS.has(kind):
+			Pen.Frames.texture(Workshop.Craft.YARDS[kind],Workshop.Craft.source(kind,culture,0))
+		if not site.ready:
+			Pen.Frames.texture(Construction.WORKERS,culture*112)
 
 func prop(point: Vector2, id: int, size: float) -> void:
 	scenery.append([point.y, "prop", point, id, size])

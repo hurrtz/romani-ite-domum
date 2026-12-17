@@ -33,8 +33,8 @@ export class Stage extends Sheet {
     this.data.writeUInt32BE(pixel,top+this.stride)
     this.data.writeUInt32BE(pixel,top+this.stride+4)
   }
-  save(name){
-    this.fine(()=>pack(this,name,2))
+  save(name,banks){
+    this.fine(()=>pack(this,name,2,banks))
   }
 }
 

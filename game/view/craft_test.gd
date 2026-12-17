@@ -21,7 +21,7 @@ func run() -> void:
 		assert(kind in Book.NAMES and Workshop.ROLE.has(kind))
 		var sheet = Craft.YARDS[kind]
 		var frame_count := int(sheet.ROWS*sheet.COLUMNS/4.0)
-		assert(sheet.COLUMNS==16 and frame_count>=80 and sheet.DENSITY==2)
+		assert(sheet.COLUMNS==16 and frame_count>=80 and sheet.DENSITY==2 and sheet.PER_BANK==frame_count)
 		for community in 4:
 			var first := Craft.source(kind,community,0)
 			var last := Craft.source(kind,community,1)

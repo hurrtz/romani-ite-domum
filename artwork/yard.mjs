@@ -65,5 +65,5 @@ export function sheet(name,frames,draw){
     draw(s,n,f,(f-1)/(frames-2))
     s.rim(0xffdf8f,101)
   }
-  s.save(name)
+  s.save(name,['','_saffron','_fjord','_jade'])
 }
