@@ -4,6 +4,7 @@ const Harvest = preload("harvest.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
+	"joiner":8,"cooper":8,
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
 	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
 	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
@@ -32,8 +33,10 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if not ROLE.has(kind):
 		return
+	if Craft.YARDS.has(kind):
+		Craft.draw(on,kind,base,ratio)
+		return
 	match kind:
-		"saw","brew","tanner": Craft.draw(on,kind,base,ratio)
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 		_: trades(on,base,t,ratio,working,kind,b,cell)
