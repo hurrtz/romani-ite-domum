@@ -37,7 +37,8 @@ const TYPES = TOWN + Measurements.DISTRICT
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
-	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks"]
+	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",
+	"reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host"]
 const ICON := Vector2(40, 40)
 const OUTCROPS := [6,7,16,17,18,19,20,21]
 const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Color(.896,1.03,.86),Color(.863,.9,1.04)]
