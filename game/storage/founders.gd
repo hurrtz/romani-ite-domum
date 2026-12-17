@@ -120,6 +120,7 @@ static func transport(town) -> void:
 	var occupied:={}
 	# Goods already on the ground have the first claim on those places.
 	for q in s.freight.values():
+		q.erase("slot")
 		if Store.grounded(s,q):
 			if q.runner>=0: q.runner=-1
 			var stop: int=q.path[q.cursor]
@@ -156,6 +157,8 @@ static func transport(town) -> void:
 		p.wait=0
 		p.loaded=false
 		p.velocity=0.0
+	for q in s.freight.values():
+		if Store.grounded(s,q): Store.put_down(s,q)
 	for a in s.mules:
 		if saddles<=0: break
 		if not a.tack:

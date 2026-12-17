@@ -133,6 +133,7 @@ static func assign(town) -> void:
 		if s.markers.has(dest): stores.reserve(dest,key)
 
 static func pickup(s: Dictionary, q: Dictionary) -> void:
+	q.erase("slot")
 	if q.aboard:
 		return
 	var stock: Dictionary = s.sites[q.from].stock
@@ -149,6 +150,7 @@ static func unload(s: Dictionary, key: int) -> void:
 		s.freight.erase(key)
 	else:
 		q.runner = -1
+		FlagStore.put_down(s,q)
 		s.handoffs += 1
 
 static func pass_edge(town, q: Dictionary) -> void:

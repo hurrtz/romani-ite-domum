@@ -10,6 +10,21 @@ var arriving := {}
 static func grounded(s: Dictionary, q: Dictionary) -> bool:
 	return q.aboard and (q.runner<0 or not s.carriers[q.runner].loaded)
 
+# A ground place belongs to the unit, including while its next team
+# walks up. Promises constrain the count but have no physical position.
+static func put_down(s: Dictionary, q: Dictionary) -> void:
+	var cell: int=q.path[q.cursor]
+	if not s.markers.has(cell): return
+	var used:=0
+	for other in s.freight.values():
+		if other.has("slot") and other.path[other.cursor]==cell:
+			used|=1<<other.slot
+	for i in CAPACITY:
+		if not (used & (1<<i)):
+			q.slot=i
+			return
+	assert(false,"Arrival without an empty place")
+
 static func target(line: Array, forward: bool) -> int:
 	return line.back() if forward else line.front()
 
@@ -35,6 +50,16 @@ func count(cell: int) -> int:
 	return waiting.get(cell,[]).size()+arriving.get(cell,[]).size()
 
 func valid(s: Dictionary) -> bool:
+	var taken:={}
+	for q in s.freight.values():
+		var cell: int=q.path[q.cursor]
+		if not grounded(s,q) or not s.markers.has(cell):
+			if q.has("slot"): return false
+			continue
+		if not q.get("slot") is int or q.slot<0 or q.slot>=CAPACITY: return false
+		var place: int=cell*CAPACITY+q.slot
+		if taken.has(place): return false
+		taken[place]=true
 	for places in [waiting,arriving]:
 		for cell in places:
 			if s.markers.has(cell) and count(cell)>CAPACITY:

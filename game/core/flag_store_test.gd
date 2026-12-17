@@ -58,6 +58,19 @@ func exercise(with_mule: bool) -> void:
 	var file:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	var disk:=Disk.new()
 	assert(disk.valid(file))
+	var original:={}
+	for id in Store.new(s).waiting[start]:
+		original[id]=s.freight[id].slot
+	var missing:=file.duplicate(true)
+	missing.state.freight[key].erase("slot")
+	assert(not disk.valid(missing))
+	for slot in [-1,8,2.0,original[original.keys()[0]]]:
+		var broken:=file.duplicate(true)
+		broken.state.freight[key].slot=slot
+		assert(not disk.valid(broken))
+	var shelf:=file.duplicate(true)
+	shelf.state.freight[key+1].slot=0
+	assert(not disk.valid(shelf))
 	var invalid: Dictionary=file.duplicate(true)
 	var spare: Dictionary=invalid.state.freight[key+1]
 	invalid.state.sites[spare.from].stock.grain-=1
@@ -68,6 +81,8 @@ func exercise(with_mule: bool) -> void:
 	assert(Posts.quota(sim,end,1)=="")
 	var approaching:=false
 	var lifted:=false
+	var vacant:=-1
+	var refilled:=false
 	var replay:=Sim.new()
 	replay.restore(s.duplicate(true))
 	for i in 970:
@@ -75,17 +90,25 @@ func exercise(with_mule: bool) -> void:
 		replay.advance()
 		store=Store.new(s)
 		assert(store.valid(s) and sim.total_stock().grain==total)
+		for id in store.waiting.get(start,[]):
+			if original.has(id):
+				assert(s.freight[id].slot==original[id])
+			elif not refilled:
+				assert(vacant>=0 and s.freight[id].slot==vacant)
+				refilled=true
 		if not lifted:
 			for lane in s.carriers:
 				if lane.line.size()!=4 or lane.job<0: continue
 				if lane.loaded:
 					assert(approaching and store.count(start)==7)
 					lifted=true
+					vacant=original[lane.job]
+					assert(not s.freight[lane.job].has("slot") and disk.valid(file))
 				elif lane.velocity!=0.0:
 					approaching=true
 					assert(store.waiting[start].size()==8 and store.count(start)==8)
 		if not s.freight: break
-	assert(lifted and s==replay.s and s.deliveries==10 and sim.amount(G.HOME,"grain")==total)
+	assert(lifted and refilled and s==replay.s and s.deliveries==10 and sim.amount(G.HOME,"grain")==total)
 	# Dismantling a full stop releases the two untouched reservations,
 	# while the eight parcels already there still reach their destination.
 	var cut:=Sim.new()
