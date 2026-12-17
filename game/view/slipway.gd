@@ -1,36 +1,65 @@
 extends RefCounted
 
+const Dock=preload("longshore.gd")
+const GEAR=preload("../art/riggers_atlas.gd")
 const Fleet=preload("fleet.gd")
 const Work=preload("workshop.gd")
 const Pen=preload("brush.gd")
 const G=preload("../core/grid.gd")
 
-static func collect(on,objects:Array,cell:int,pier:Dictionary) -> void:
+static func collect(on,objects:Array,cell:int,pier:Dictionary,vessel:Array) -> void:
 	var deck:PackedVector2Array=pier.planks
 	var bounds:=Rect2(deck[0],Vector2.ZERO).expand(deck[1]).expand(deck[2])
 	if not on.visible_area.intersects(bounds.grow(32)):return
 	Fleet.span(on,deck[0],deck[1])
 	Fleet.span(on,deck[1],deck[2])
-	objects.append([pier.berth.y+30.,"pier",pier.centre,cell])
+	objects.append([pier.berth.y+30.,"pier",pier.centre,cell,vessel])
 
-static func draw(on,cell:int,pier:Dictionary) -> void:
-	var b:Dictionary=on.model.s.sites[cell]
-	if not b.has("crew") or b.closing:return
-	if b.progress<=0. or not on.model.Assignments.ready(b):
-		Work.Colleagues.open(on,b,G.pos(cell),Work.ROLE[b.kind])
-		return
-	var t:=Fleet.Activity.worked(on.model,cell,on.elapsed)
-	var left:bool=pier.axis.x>0
-	var places:PackedVector2Array=pier.places
-	var phase:float=t/on.model.work_seconds(b)
-	if b.kind=="wharf":
-		Work.Colleagues.station(on,places[1],4,t*.54,not left)
-		var goods:Array=on.model.needs(b).keys()
-		var item:String=goods[mini(goods.size()-1,int(phase*goods.size()))]
-		Work.hand(on,1,places[0],Pen.Pose.LADEN,t,left,item)
+enum Action{WIND,STRIKE,SAW,STEADY,BRACE,HEAVE}
+const ROLES:=[14,10,8,1,10,8]
+
+static func crew(on,point:Vector2,face:float,action:int,time:float,present:bool,lead:Vector2) -> void:
+	if not present and action>=Action.STEADY:return
+	if present:
+		on.staff.place(ROLES[action],point)
+		if action>=Action.STEADY:
+			var end:=point.round()+Vector2(13*face,-27.)
+			Dock.cord(on,end,lead)
+	on.draw_set_transform(point.round(),0.,Vector2(face,1))
+	if present:
+		var frame:=posmod(floori(time*16.),16)
+		var id:int=on.model.s.culture*GEAR.PER_BANK+action*16+frame
+		Pen.Frames.draw(on,GEAR,id,Vector2.ZERO)
 	else:
-		Work.Colleagues.station(on,places[2],4,t*.57,not left)
-		for i in 2:
-			var swing:float=t+.46*i
-			Work.hand(on,10 if not i else 8,places[i],Pen.Pose.STRIKE,swing,left)
-			Work.mallet(on,places[i],swing,-1 if left else 1)
+		Pen.Frames.draw(on,Fleet.GEAR,action,Vector2.ZERO)
+	on.draw_set_transform(Vector2.ZERO)
+
+static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
+	var b:Dictionary=on.model.s.sites[cell]
+	var t:=Fleet.Activity.worked(on.model,cell,on.elapsed)
+	var wharf:bool=b.kind=="wharf"
+	var active:bool=t>0. and not b.closing and on.model.Assignments.ready(b)
+	var facing:float=pier.axis.x
+	var places:PackedVector2Array=pier.places
+	var lift:=Dock.idle(pier)
+	if t>0. and not vessel.is_empty():
+		var ratio:=clampf(t/on.model.work_seconds(b),0.,1.)
+		var run:=Dock.delivery(b,ratio,on.model.needs(b).keys())
+		lift=Dock.motion(pier,vessel,on.elapsed,run)
+	Dock.trolley(on,pier,lift)
+	Dock.derrick(on,pier,lift)
+	Dock.suspended(on,lift)
+	crew(on,places[-1],facing,Action.WIND,t*.824,active,lift.tip)
+	if wharf:
+		crew(on,places[0],-facing,Action.STEADY,t*.72,active,lift.hook-Vector2(0,12))
+	elif b.stage==0:
+		crew(on,places[1],facing,Action.SAW,t/Dock.Load.SAW,active,lift.tip)
+		crew(on,places[0],-facing,Action.STRIKE,t,active,lift.tip)
+	else:
+		var head:Vector2=lift.tip
+		if b.stage==1 and not vessel.is_empty():
+			head=Fleet.mast(vessel,on.model.s.culture,on.elapsed)
+		crew(on,places[1],-facing,Action.HEAVE,t*.73,active,head)
+		crew(on,places[0],-facing,Action.BRACE,t*.62+.4,active,lift.hook-Vector2(0,12))
+	if not active and b.has("crew") and not b.closing:
+		Work.Colleagues.open(on,b,G.pos(cell),Work.ROLE[b.kind])

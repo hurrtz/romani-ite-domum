@@ -109,8 +109,19 @@ func _init() -> void:
 	check_sheet(preload("pack.gd").DRIVERS,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("breaks.gd").PEOPLE,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
+	for gear in [Fleet.GEAR,preload("slipway.gd").GEAR]:
+		check_sheet(gear,Vector2(80,64),Vector2(40,49))
 	check_sheet(Fleet.BUILD,Fleet.FRAME,Fleet.PIVOT)
 	assert(Fleet.BUILD.PER_BANK==144 and Fleet.BUILD.TEXTURES.size()==8)
+	assert(Fleet.BUILD.TACKLES.size()==512)
+	for i in Fleet.BUILD.TACKLES.size():
+		var pin=Fleet.BUILD.TACKLES[i]
+		var frame:=i%64
+		if pin==null:
+			assert(frame<8)
+			continue
+		var art:=floori(i/64.)*Fleet.BUILD.PER_BANK+64+frame
+		assert(Frames.bounds(Fleet.BUILD,art).has_point(Fleet.BUILD.PIVOT+pin*2))
 	for sheet in Fleet.FLEETS:
 		check_sheet(sheet,Fleet.FRAME,Fleet.PIVOT)
 		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)

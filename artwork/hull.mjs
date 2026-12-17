@@ -202,8 +202,9 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
       s.ellipse(x+1,y-2,3,3,ink);s.ellipse(x+1,y-2,2,2,gold)
     }
   }
-  if(!bare) rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview,rigged,unfurled})
+  const tie=bare?null:rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview,rigged,unfurled})
   if(outside)outside()
+  return tie
 }
 // Curved cloth is built from material coordinates. Seams, stripes and crests
 // move with the cloth as the reflected light shifts across each inflated panel.
@@ -346,18 +347,20 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
   }
 
   const masts=large && !nordic?[-size*.42,size*.12]:[size*.19]
+  let tie
   for(const u of masts){
     const aft=u<0
     const h=Math.round(head*(aft?.78:1))
     const raised=span(rigged,aft?.34:.123,aft||nordic?.58:.34)
     if(!raised)continue
     if(raised<1){
-      stepMast(s,at,u,height+2,h,raised)
+      tie=stepMast(s,at,u,height+2,h,raised)
       continue
     }
     const [x,y]=at(u,0,h)
     const bottom=at(u,0,height+2)
     spar(x,y,Math.round(bottom[1]-y))
+    if(!tie)tie=[x,y+8]
     for(const dir of [-1,1]){
       const target=edge(dir*size*.92,-1,6)
       s.line(x,y+8,...target,rope,225)
@@ -382,4 +385,5 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       sail(centre,y+(small?12:jade?24:17),width,tall,false)
     }
   }
+  return tie
 }

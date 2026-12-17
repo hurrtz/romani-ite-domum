@@ -4,6 +4,7 @@ const Activity = preload("activity.gd")
 const Pen = preload("brush.gd")
 const FLEETS := [preload("../art/fleet_aurelia_atlas.gd"),preload("../art/fleet_saffron_atlas.gd"),
 	preload("../art/fleet_fjord_atlas.gd"),preload("../art/fleet_jade_atlas.gd")]
+const GEAR=preload("../art/dockgear_atlas.gd")
 const BUILD=preload("../art/shipbuilding_atlas.gd")
 const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
@@ -134,6 +135,39 @@ static func assembling(vessel:Array) -> int:
 		3:if progress>0. and progress<1.:return 128+clampi(ceili(progress*16.)-1,0,15)
 	return -1
 
+static func roll(p:Vector2,t:float,amplitude:=.011) -> float:
+	return sin(t*1.8+p.x*.018)*amplitude
+
+# The line runs from the carpenter's hand to the moving masthead. Read
+# the pin from the same model that set the spar and its tackle.
+static func mast(vessel:Array,culture:int,t:float) -> Vector2:
+	var frame:=assembling(vessel)-64
+	if frame<0:return deck(vessel,0,t)
+	var p:Vector2=vessel[2]
+	var axis:Vector2=vessel[4]
+	var bank:=culture*2+int(axis.y>=0)
+	var eye=BUILD.TACKLES[bank*64+frame]
+	if eye==null:return deck(vessel,0,t)
+	if axis.x<0:eye.x*=-1
+	return p.round()+eye.rotated(roll(p,t))
+
+# The end of the hoist and the landed crate use one deck position.
+# Keep the label facing the player on either heading.
+static func deck(vessel:Array,i:int,t:float) -> Vector2:
+	var p:Vector2=vessel[2]
+	var axis:Vector2=vessel[4]
+	var large:bool=vessel[1]=="skylark"
+	var u:=(-6 if large else -4)+16*i
+	var offset:=Vector2(u*(-1 if axis.x<0 else 1),(-24 if large else -21)+u*(.2677 if axis.y>=0 else -.2677))
+	return p.round()+offset.rotated(roll(p,t))
+
+static func crate(on:CanvasItem,good:String,p:Vector2,alpha:=1.) -> void:
+	var tint:=Color(Color.WHITE,alpha)
+	Pen.Frames.draw(on,GEAR,4,p,1.,tint)
+	var id:=Pen.ITEMS.find(good)
+	var tile:=Vector2(id%4,floori(id/4.))*Pen.ICON
+	on.draw_texture_rect_region(Pen.GOODS,Rect2(p.round()-Vector2(7,7),Vector2(14,14)),Rect2(tile,Pen.ICON),tint)
+
 static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]
 	var stage := 0
@@ -152,8 +186,6 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		alpha = obj[3]
 		stage = Stage.BERTH if obj[7] else Stage.TRADER
 		motion = minf(1.0,obj[5]*5)
-		if obj[6]:
-			axis = -axis
 	else:
 		stage=Stage.KEEL+maxi(0,obj[3]-1)
 		if obj[3]==0:bounce*=smoothstep(.85,1.,obj[7])
@@ -181,7 +213,8 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 			index=bearing(on.model.s.culture,axis)+build
 	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
 	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
-	var wake := -heading if small and obj[6]>0.66 else heading
+	var astern:bool=(small and obj[6]>.66) or (obj[1]=="boat" and obj[6])
+	var wake:=-heading if astern else heading
 	ripples(on,p,wake,t,length,motion,alpha)
 	on.draw_set_transform(p.round(),0.0,face)
 	reflection(on,sheet,index,t,alpha)
@@ -190,18 +223,9 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		var a := Vector2(-length*.82,(-0.2 if down else 0.2)*length+1+i+y)
 		var b := Vector2(length*.77,(0.2 if down else -0.2)*length+1+i-y)
 		on.draw_line(a,b,Color(.056,.2,.24,alpha*.19),2.6)
-	var rock := sin(t*1.8+p.x*.018)*bounce
+	var rock := roll(p,t,bounce)
 	on.draw_set_transform(p.round(),rock,face)
 	Pen.Frames.draw(on,sheet,index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
-	if obj[1] == "boat":
-		var load: Array = obj[8]
-		for i in load.size():
-			var center := Vector2(-14+14*i,-19+(i-1)*(3 if down else -3))
-			on.draw_rect(Rect2(center-Vector2(7,6), Vector2(14,12)),Color("432536",alpha))
-			on.draw_rect(Rect2(center-Vector2(6,5), Vector2(12,10)),Color("b47341",alpha))
-			var id := Pen.ITEMS.find(load[i])
-			var rect := Rect2(Vector2(id%4,floori(id/4.0))*Pen.ICON,Pen.ICON)
-			on.draw_texture_rect_region(Pen.GOODS,Rect2(center-Vector2(7,8),Vector2(14,14)),rect,Color(Color.WHITE,alpha))
 	if stage in [Stage.CAST,Stage.REEL] and landing%16 in [3,4,5,6,7,8,9,10,11]:
 		var hook := Vector2(24,15) if down else Vector2(39,-2)
 		for j in 2:
@@ -212,3 +236,5 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		for i in landing>>4:
 			Pen.icon(on,"fish",basket+Vector2(-1+2*i,-2*i),11)
 	on.draw_set_transform(Vector2.ZERO)
+	if not small:
+		for i in obj[8].size():crate(on,obj[8][i],deck(obj,i,t),alpha)

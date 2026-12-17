@@ -305,15 +305,14 @@ func _draw() -> void:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
 			continue
-		if piers.has(cell):
-			Slip.collect(self,objects,cell,piers[cell])
-		elif visible_area.has_point(G.pos(cell)):
+		if not piers.has(cell) and visible_area.has_point(G.pos(cell)):
 			Fleet.jetty(self,tours[cell])
 		var vessel := []
 		match site.kind:
 			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
 			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
 			"pier": vessel = Fleet.skiff(model,cell,elapsed,channels[cell],fraction)
+		if piers.has(cell):Slip.collect(self,objects,cell,piers[cell],vessel)
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel+[cell])
 	collect_roadside(objects)
@@ -463,7 +462,7 @@ func _draw() -> void:
 					status_badge(obj[2]+Vector2(12,-44),site.paused)
 			"pier":
 				staff.cell=obj[3]
-				Slip.draw(self,obj[3],piers[obj[3]])
+				Slip.draw(self,obj[3],piers[obj[3]],obj[4])
 				staff.cell=-1
 			"workshop":
 				if not model.s.sites[obj[3]].kind in Workshop.Book.HOMES:

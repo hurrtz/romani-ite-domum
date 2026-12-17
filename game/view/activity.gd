@@ -7,6 +7,7 @@ const Pen = preload("brush.gd")
 const Quarry = preload("quarry.gd")
 const WORKERS := {"quarry":10,"pier":1}
 
+const Load=preload("../core/loading.gd")
 const Berths = preload("../core/berths.gd")
 
 static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVector2Array:
@@ -87,27 +88,28 @@ static func worked(town,cell:int,elapsed:float) -> float:
 		return b.progress
 	return b.progress+clampf(elapsed-town.s.tick*town.STEP,0.,town.STEP)
 
-static func cargo(town, cell: int, since: float) -> Array:
-	if since >= 0.0 and since < 5.0 and town.s.orders>0:
+static func cargo(town,cell:int,since:float,phase:float) -> Array:
+	if since>=0. and since<5. and town.s.orders>0:
 		return Book.ORDERS[(town.s.orders-1)%Book.ORDERS.size()].cargo.keys()
-	if since < 8.0 or not town.s.sites.has(cell):
-		return []
-	var b: Dictionary = town.s.sites[cell]
-	var current: Array = town.order().cargo.keys()
-	var units := clampi(floori(current.size()*b.progress/town.work_seconds(b)+0.47),0,current.size())
-	return current.slice(0,units)
+	if since<8. or not town.s.sites.has(cell):return []
+	return Load.stowed(phase,town.order().cargo.keys())
 
 static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
 	if route.is_empty():
 		route = channel(town,cell)
 	var out := route[1]
 	var since: float = elapsed-town.s.get("last_sailing",-300)*town.STEP
+	var phase:=0.
+	if town.s.sites.has(cell):
+		phase=clampf(worked(town,cell,elapsed)/town.work_seconds(town.s.sites[cell]),0.,1.)
+	# Make room for a second order even when all supplies have already
+	# reached the store. A ship has to be alongside before the first lift.
+	since=maxf(since,10.*phase/Load.ARRIVE)
 	var sail := clampf(minf(since,10.0-since)*0.20,0.0,1.0)
 	var point := route[0] + out * (0.8*sail)
 	point += Vector2(3.0*cos(elapsed),sin(elapsed*1.4)*2.0)
-	var worked: float = town.s.sites.get(cell,{}).get("progress",0.0)
-	var moored: bool = worked > 0.0 and worked < 9.6 and since>=9.6
-	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail,since>5.0 and since<10.0,moored,cargo(town,cell,since)]
+	var moored:=phase>0. and phase<.96 and since>=9.6
+	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail,since>5.0 and since<10.0,moored,cargo(town,cell,since,phase)]
 
 const UNFURL:=2.4
 
@@ -126,4 +128,7 @@ static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array
 	# Leave the keel on its stocks until the planking is watertight.
 	var afloat:=smoothstep(.85,1.,progress) if stage==0 else 1.
 	point+=Vector2(roundf(1.3*sin(elapsed)*afloat),roundf(1.25*cos(elapsed*1.6)*afloat))
-	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel,progress]
+	var supplies:Array=[]
+	if stage==2:supplies=Load.stowed(progress,Book.STAGES[2].needs.keys())
+	if stage==3:supplies=Book.STAGES[2].needs.keys()
+	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel,progress,supplies]

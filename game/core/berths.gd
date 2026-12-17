@@ -91,7 +91,7 @@ static func channel(s:Dictionary,cell: int, small := false, lanes := {}) -> Pack
 # The pier belongs to this plot. It does not create road sections, flag
 # capacity or a second entrance. A crew must pass through the street door.
 const JOBS := ["wharf","yard"]
-const PLACES := {"wharf":[19,-22],"yard":[39,1,-37]}
+const PLACES := {"wharf":[24,-32],"yard":[39,1,-37]}
 const HOLD := 2.2
 const DISTANCE_PER_TICK := 7.1
 static var _surveys := {}
@@ -119,7 +119,7 @@ static func survey(s:Dictionary) -> Dictionary:
 static func pier(cell:int,kind:String,lane:PackedVector2Array) -> Dictionary:
 	var direction:=Vector2(-1 if lane[1].x<0 else 1,-1 if lane[1].y<0 else 1)
 	var along:=direction*Vector2(1,.49*tan(.5))
-	var centre:=lane[0]+Vector2(0,10 if kind=="yard" else 9)
+	var centre:=lane[0]+Vector2(0,19)
 	var reach:=68. if kind=="yard" else 55.
 	var stern:=centre-along*reach
 	var home:=G.pos(cell)

@@ -106,4 +106,5 @@ export function stepMast(s,at,u,base,head,f){
     s.ellipse(...pix(top),2,2,sun)
     s.dot(...pix(shift(top,-.5)),wax)
   })
+  return top
 }
