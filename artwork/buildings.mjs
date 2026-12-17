@@ -365,7 +365,7 @@ for(heritage=0;heritage<layouts.length;heritage++){
   }
   standards.collect(s,heritage,stride)
   entrances.collect(s,heritage,stride)
-  s.winter('house')
+  s.winter('house',2)
   s.save(layouts[heritage])
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.
