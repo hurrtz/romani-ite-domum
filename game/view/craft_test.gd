@@ -19,15 +19,15 @@ func run() -> void:
 		if only and not kind in only.split(","):
 			continue
 		assert(kind in Book.NAMES and Workshop.ROLE.has(kind))
-		var image: Texture2D = Craft.YARDS[kind]
-		var frame_count := roundi(image.get_height()/Craft.SIZE.y)*4
-		assert(image.get_width()==16*Craft.SIZE.x and frame_count>=80)
+		var sheet = Craft.YARDS[kind]
+		var frame_count := int(sheet.ROWS*sheet.COLUMNS/4.0)
+		assert(sheet.COLUMNS==16 and frame_count>=80 and sheet.DENSITY==2)
 		for community in 4:
 			var first := Craft.source(kind,community,0)
 			var last := Craft.source(kind,community,1)
-			assert(first.position.x==0 and last.end.x==image.get_width())
-			assert(first.position.y==community*image.get_height()/4.0)
-			assert(last.end.y==(community+1)*image.get_height()/4.0)
+			assert(first==community*frame_count)
+			assert(last==(community+1)*frame_count-1)
+			assert(Craft.source(kind,community,.00001)==first+1)
 		var sim = game.sim
 		sim.begin(144,"village",culture if culture>=0 else Craft.YARDS.keys().find(kind)%4)
 		var cell := G.at(4,2) if kind in Book.COASTAL else G.at(-2,2)
@@ -48,10 +48,10 @@ func run() -> void:
 			await frame(kind+str(index))
 			if not index:
 				continue
-			var rect := Craft.source(kind,sim.s.culture,STAGES[index])
+			var pose := Craft.source(kind,sim.s.culture,STAGES[index])
 			b.paused = true
 			for i in 12: sim.work(cell)
-			assert(Craft.source(kind,sim.s.culture,b.progress/sim.work_seconds(b))==rect)
+			assert(Craft.source(kind,sim.s.culture,b.progress/sim.work_seconds(b))==pose)
 			b.paused = false
 		b.progress = sim.work_seconds(b)-sim.STEP
 		sim.work(cell)

@@ -2,7 +2,7 @@ extends "bench.gd"
 
 const Staff = preload("../core/crews.gd")
 const March = preload("march.gd")
-const TOOLS = preload("../art/helpers.png")
+const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES := {
 	"quartermaster":[14],"factor":[15],
 	"sandpit":[10],"olive":[4],"oil":[15],
@@ -37,11 +37,9 @@ static func walk(on, obj: Array) -> void:
 		Pen.icon(on,"person",pos-Vector2(0,47),13)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
-	var size := Vector2(80,64)
-	var index: int = on.model.s.culture*6+id
-	var source := Rect2(Vector2(int(phase*16)%16,index)*size,size)
+	var index: int = (on.model.s.culture*6+id)*16+int(phase*16)%16
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if left else 1,1))
-	on.draw_texture_rect_region(TOOLS,Rect2(Vector2(-40,-49),size),source)
+	Pen.Frames.draw(on,TOOLS,index,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:

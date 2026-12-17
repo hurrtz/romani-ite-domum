@@ -26,6 +26,12 @@ func check_grips(sheet) -> void:
 					assert(cut.has_point(point))
 
 func _init() -> void:
+	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
+		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
+	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
+			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
+		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
+	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
 	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	for sheet in Pen.PEOPLE:

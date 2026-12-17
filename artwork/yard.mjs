@@ -1,5 +1,4 @@
-import {Sheet} from './pixels.mjs'
-import {citizen,complexion,poses} from './figure.mjs'
+import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 
 export const ink=0x342333,wood=0x6a2f2c,oak=0xa95532,sun=0xe99648,light=0xffdb86
 export const iron=0x4c4557,steel=0x918894,silver=0xd6d2c3,shine=0xfff0b5
@@ -40,18 +39,14 @@ export function actor(s,nation,role,frame,xy,joints,held=null){
   const {near,far,lean=0,dip=0,nod=0,left=false,step=false,grips=1,sit=false}=joints
   const [x,y]=xy.map(round),skin=complexion(nation,role)
   const local=([u,v])=>[round(u-x)*(left?-1:1),round(v-y)]
-  const grip=([u,v])=>{
-    s.ellipse(u,v,2,2,ink);s.ellipse(u,v,1,1,skin[3])
-    s.line(u-1,v-1,u+1,v-1,skin[4]);s.dot(u+1,v+1,skin[1])
-  }
   s.ellipse(x,y,9,2,0x291e34,115)
-  at(s,x,y,()=>citizen(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
+  at(s,x,y,()=>worker(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
     lean:round(lean),dip:round(dip),nod:round(nod),near:local(near),far:local(far),raised:true,sit
   }))
   if(held){
     held(near,far)
-    if(grips>1)grip(far)
-    if(grips>0)grip(near)
+    if(grips>1)grip(s,far,skin,false)
+    if(grips>0)grip(s,near,skin)
   }
 }
 
@@ -64,7 +59,7 @@ export function beam(s,x,y,w,h){
 
 export function sheet(name,frames,draw){
   // Idle is row zero's first frame. The timing comes from the recipe.
-  const s=new Sheet(128,72,16,frames*4/16,[64,53])
+  const s=new Stage(128,72,16,frames*4/16,[64,53])
   for(let n=0;n<4;n++)for(let f=0;f<frames;f++){
     s.frame(n*frames+f)
     draw(s,n,f,(f-1)/(frames-2))

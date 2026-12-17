@@ -45,7 +45,8 @@ function arrange(images,width) {
 
 export function pack(sheet,name,density=1) {
   const {w,h,cols,rows,pivot,stride,data}=sheet
-  if(w>255||h>255)throw new Error('Atlas frame dimensions must fit one byte')
+  // A transparent border removes at least one pixel from each edge.
+  if(w>256||h>256)throw new Error('Atlas frame dimensions must fit one byte')
   const seen=new Map(), slots=[]
   for(let i=0;i<cols*rows;i++){
     const cut=bounds(sheet,i)

@@ -56,6 +56,10 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-17.** Fit a 32-pixel entrance to the villagers. Use [joinery](joinery.mjs) to draw double doors, a three-step sill, mortised hinges, panes and bays full of stores. [Shadows and wear](eaves.mjs) follow each projection, even for reflected walls. The local light points are derived from the finished elevation. Fail the art build if a later roof covers a chimney mouth. Keep the citadel's three upper stations and four ground stations aligned with the [guard positions](../game/view/march.gd).
 
+## Artwork in motion
+
+**Decision · 2026-12-17.** Compose a workshop on a [stage](stage.mjs). Work surfaces, products and grips remain in world units. The people and hands that cross in front of those products use two pixels per unit. The same applies to the porch, scaffold, tracker and forester. All workshop sizes above are logical, before doubling, trimming and sharing identical poses. A batch or building stage selects a frame in one of four banks. Display the tools alone at rest.
+
 ## Trimmed poses
 
 Use [the atlas writer](atlas.mjs) when transparent space or repeated poses would dominate a sheet. Draw a whole frame with its normal grid and pivot, then remove transparent margins, share equal pixels, sort by height and place into rows with a gutter. Commit both the texture and the generated `*_atlas.gd` table with their import identifiers. The first integer of each pair holds the texture origin as two 16-bit coordinates. The second holds the local x, y, width and height in four unsigned bytes. Densities other than one scale the cell and pivot together. `scripts/check-art` compares every pose with its packed pixels as well as rebuilding the committed files.

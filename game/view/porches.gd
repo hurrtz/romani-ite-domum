@@ -1,16 +1,13 @@
 extends "bench.gd"
 
-const PEOPLE = preload("../art/porches.png")
+const PEOPLE = preload("../art/porches_atlas.gd")
 const SEATS := [Vector2(-32,20),Vector2(-4,28),Vector2(35,21)]
 const ROLES := [16,2,13]
-const SIZE := Vector2(64,56)
-const PIVOT := Vector2(32,46)
 
 static func show(on: Node2D, row: int, f: int, pos: Vector2, left := false) -> void:
 	var index: int = (on.model.s.culture*10+row)*32+f%32
-	var source := Rect2(Vector2(index%16,floori(index/16.0))*SIZE,SIZE)
 	on.draw_set_transform(pos.round(),0.0,Vector2(-1 if left else 1,1))
-	on.draw_texture_rect_region(PEOPLE,Rect2(-PIVOT,SIZE),source)
+	Pen.Frames.draw(on,PEOPLE,index,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)
 
 # Each household's own supper timer controls the appearance, activity

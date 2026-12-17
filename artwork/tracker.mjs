@@ -1,8 +1,8 @@
-import {Sheet,palette} from './pixels.mjs'
-import {citizen,complexion,poses} from './figure.mjs'
+import {palette} from './pixels.mjs'
+import {Stage,worker,complexion,poses} from './stage.mjs'
 import {tau,sin,cos,ease,mix,round,point,at,actor,ink,oak,sun,light,wood} from './yard.mjs'
 
-const s=new Sheet(80,64,16,36,[40,49])
+const s=new Stage(80,64,16,36,[40,49])
 const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
 const role=15
@@ -65,13 +65,13 @@ function walk(n,d,f,carrying){
   const skin=complexion(n,role),near=[5,-14+dip],far=[13,-16+dip]
   s.ellipse(0,0,9,2,ink,115)
   if(carrying){
-    citizen(s,n,role,d,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
+    worker(s,n,role,d,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
     hood(0,-29+dip,f,d>1)
     parcel(10,-14+dip)
     s.ellipse(...near,2,2,ink);s.ellipse(...near,1,1,skin[3]);s.dot(5,near[1]-1,skin[4])
     s.line(14,far[1]+1,15,far[1],skin[3])
   }else{
-    citizen(s,n,role,d,poses.walk,f)
+    worker(s,n,role,d,poses.walk,f)
     hood(0,-29-Number(f%4===2),f,d>1)
   }
 }

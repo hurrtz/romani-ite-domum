@@ -2,7 +2,7 @@ extends RefCounted
 
 const Pen = preload("brush.gd")
 const Book = preload("../core/catalog.gd")
-const STATIONS = preload("../art/stations.png")
+const STATIONS = preload("../art/stations_atlas.gd")
 const INK := Color("3c2631")
 const WOOD := Color("81402a")
 const SUN := Color("e4a654")
@@ -10,8 +10,7 @@ const LIGHT := Color("ffe6a5")
 const METAL := Color("bfbab0")
 
 static func prop(on: Node2D, id: int, p: Vector2, scale := 1.0) -> void:
-	var source := Rect2(id%8*80,floori(id/8.0)*64,80,64)
-	on.draw_texture_rect_region(STATIONS,Rect2((p-Vector2(40,49)*scale).round(),Vector2(80,64)*scale),source)
+	Pen.Frames.draw(on,STATIONS,id,p,scale)
 
 static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "") -> void:
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0

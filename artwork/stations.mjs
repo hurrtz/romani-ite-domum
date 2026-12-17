@@ -1,9 +1,10 @@
-import {Sheet, palette, pick, rnd, reseed} from './pixels.mjs'
+import {Stage} from './stage.mjs'
+import {palette, pick, rnd, reseed} from './pixels.mjs'
 
 import {harvestTools} from './harvest-tools.mjs'
 import {harvestWorkers} from './harvest-workers.mjs'
 
-const s=new Sheet(80,64,8,40,[40,49])
+const s=new Stage(80,64,8,40,[40,49])
 const ink=0x342333,wood=0x71322c,sun=0xf5b455,light=0xffe6a1,oak=0xab5c2e
 const copper=palette('4d242b 702938 903d2d b94928 e96a2e ff963c ffb94b ffe69d')
 const iron=palette('292634 41353e 534450 797381 a79993 d5cfc4 fff3db')

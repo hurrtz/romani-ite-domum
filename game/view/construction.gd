@@ -5,7 +5,7 @@ const Sockets = preload("../art/sockets.gd")
 const Book = preload("../core/catalog.gd")
 const Craft = preload("workshop.gd")
 const KIT = preload("../art/scaffold.png")
-const WORKERS = preload("../art/raising.png")
+const WORKERS = preload("../art/raising_atlas.gd")
 const WIDTHS := [36,44,48]
 const LEVELS := [32,46,68]
 const SIGNS := {
@@ -167,10 +167,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 			Craft.mallet(on,foot,clock,-sign)
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
-	var size := Vector2(128,72)
-	var index := nation*112+frame
-	var source := Rect2(Vector2(index%16,floori(index/16.0))*size,size)
-	on.draw_texture_rect_region(WORKERS,Rect2(p.round()-Vector2(64,53),size),source)
+	Pen.Frames.draw(on,WORKERS,nation*112+frame,p)
 
 static func pile(row: int, index: int, count: int) -> Vector2:
 	# Two traverses along the grain of the earth, from rear to front.

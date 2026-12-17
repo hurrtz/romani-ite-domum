@@ -1,8 +1,8 @@
-import {Sheet,palette} from './pixels.mjs'
-import {citizen,complexion,poses} from './figure.mjs'
+import {palette} from './pixels.mjs'
+import {Stage,worker,complexion,poses} from './stage.mjs'
 import {actor,shaft,ink,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 
-const s=new Sheet(80,64,16,24,[40,49])
+const s=new Stage(80,64,16,24,[40,49])
 const soil=0x5c3427, earth=0x9b5931, copper=0xd5773e, job=21
 const leaf=palette('173328 1e4a31 2c7531 54a63a a3d837 f0fa7e')
 
@@ -30,7 +30,7 @@ function walk(n,dir,f) {
   const near=[6,-14+dip], far=[10,-17+dip]
   const skin=complexion(n,job)
   s.ellipse(0,0,9,2,0x291e34,115)
-  citizen(s,n,job,dir,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
+  worker(s,n,job,dir,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
   sapling(10,-11+dip,sway)
   s.ellipse(...near,2,2,ink);s.ellipse(...near,1,1,skin[3]);s.dot(5,near[1]-1,skin[4])
   s.line(11,far[1]-2,12,far[1],skin[3])

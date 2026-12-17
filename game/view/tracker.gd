@@ -6,7 +6,7 @@ const Fauna = preload("fauna.gd")
 const Walk = preload("forestry.gd")
 const Birds = preload("husbandry.gd")
 const Pen = preload("brush.gd")
-const HANDS = preload("../art/tracker.png")
+const HANDS = preload("../art/tracker_atlas.gd")
 const DOOR := Vector2(9,18)
 
 static func job(town, cell: int, alpha: float) -> Dictionary:
@@ -107,8 +107,6 @@ static func draw(on: Node2D, motion: Dictionary) -> void:
 			on.draw_line(at,at+Vector2(motion.side,-1),Color("59351e"),2)
 			on.draw_line(at+Vector2(0,2),at+Vector2(motion.side,2),Color("efc367"),1)
 	var index: int = on.model.s.culture*144+motion.frame
-	var size := Vector2(80,64)
-	var src := Rect2(Vector2(index%16,floori(index/16.0))*size,size)
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if motion.flip else 1,1))
-	on.draw_texture_rect_region(HANDS,Rect2(-40,-49,80,64),src)
+	Pen.Frames.draw(on,HANDS,index,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)

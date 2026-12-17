@@ -4,7 +4,7 @@ const G = preload("../core/grid.gd")
 const Trees = preload("../core/forester.gd")
 const Walk = preload("forestry.gd")
 const Pen = preload("brush.gd")
-const HANDS = preload("../art/forester.png")
+const HANDS = preload("../art/forester_atlas.gd")
 const DOOR := Vector2(18,16)
 
 static func job(town, cell: int, alpha: float) -> Dictionary:
@@ -53,9 +53,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 			var offset := Vector2((i*5)%18-9,(i*i)%7-3)
 			var color := Color("75432d") if i%2 else Color("af6b38")
 			on.draw_line(data.root+offset,data.root+offset+Vector2(4,0),color,2)
-	var size := Vector2(80,64)
 	var index: int = culture*96+data.frame
-	var src := Rect2(Vector2(index%16,floori(index/16.0))*size,size)
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if data.flip else 1,1))
-	on.draw_texture_rect_region(HANDS,Rect2(-40,-49,80,64),src)
+	Pen.Frames.draw(on,HANDS,index,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)

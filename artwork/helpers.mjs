@@ -1,7 +1,7 @@
-import {Sheet} from './pixels.mjs'
+import {Stage} from './stage.mjs'
 import {actor,beam,rivet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos} from './yard.mjs'
 
-const s=new Sheet(80,64,16,24,[40,49])
+const s=new Stage(80,64,16,24,[40,49])
 const teal=0x218687,sky=0x78dfd7
 function bellows(n,f){
   const u=f*tau/16

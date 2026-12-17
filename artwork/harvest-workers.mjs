@@ -1,4 +1,4 @@
-import {citizen, poses} from './figure.mjs'
+import {worker,poses} from './stage.mjs'
 import {apple} from './harvest.mjs'
 
 // Local joint tracks for work at a fixed station. The near hand is the
@@ -102,7 +102,7 @@ function work(s,id,n,f){
       break
     }
   }
-  citizen(s,n,roles[id],0,poses.stir,f,false,pose)
+  worker(s,n,roles[id],0,poses.stir,f,false,pose)
   draw()
   if([0,2,4,6,7].includes(id)){
     const [x,y]=pose.near

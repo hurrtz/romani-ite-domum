@@ -1,4 +1,4 @@
-import {Sheet} from './pixels.mjs'
+import {Stage} from './stage.mjs'
 import {actor,beam,shaft,ink,wood,oak,sun,light,iron,silver,shine,round,sin,cos,ease,mix,point,tau} from './yard.mjs'
 import {table} from './shopfloor.mjs'
 
@@ -84,7 +84,7 @@ function tally(s,n,f,q){
   })
 }
 
-const s=new Sheet(64,56,16,80,[32,46])
+const s=new Stage(64,56,16,80,[32,46])
 for(let n=0;n<4;n++)for(let row=0;row<10;row++)for(let f=0;f<32;f++){
   s.frame((n*10+row)*32+f)
   if(row===9)tally(s,n,f,f/32)
