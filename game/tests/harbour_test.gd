@@ -37,6 +37,12 @@ func _init() -> void:
 			# The final sailing consumes twelve loaves and eight fish.
 			# Secure them ahead of regular ships and household suppers.
 			s.sites[site.cell].priority=true
+		if s.has("launch_tick") and s.orders<=40:
+			# The final sailing has its supplies. Give the regular
+			# shipping line priority until it has sailed forty-one times.
+			s.sites[sim.of_kind("wharf")].priority=true
+		elif s.orders>40:
+			s.sites[sim.of_kind("wharf")].priority=false
 		if s.has("united_tick") and not trained:
 			trained=true
 			for b in s.sites.values():

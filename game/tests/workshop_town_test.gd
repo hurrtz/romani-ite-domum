@@ -37,7 +37,12 @@ func _init() -> void:
 		if not sim.s.get("rigged",0) or sim.count("terrace")<2:
 			continue
 		var families := sim.servings(sim.s.sites[Town.G.at(-3,6)],sim.s.tick)
-		if families==3 and sim.s.sites[sim.of_kind("quartermaster")].output>=10:
+		if sim.s.sites[sim.of_kind("quartermaster")].output<10:continue
+		# Once the ten provisions have gone out, give the remote terrace
+		# first choice at supper until three families eat together.
+		sim.s.sites[Town.G.at(-3,6)].priority=true
+		if families==3:
+			sim.s.sites[Town.G.at(-3,6)].priority=false
 			complete = true
 			break
 	for cell in sim.s.sites:
