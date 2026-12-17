@@ -225,6 +225,4 @@ func run() -> void:
 	await hit_command("choose/lodge")
 	assert(game.kind == "lodge")
 	print("PASS HUD, construction, manual roads, trade, inspection, camera and cancellation")
-	game.queue_free()
-	await process_frame
-	quit()
+	await game.shutdown()
