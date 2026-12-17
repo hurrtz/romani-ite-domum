@@ -309,7 +309,7 @@ func dispatch() -> void:
 		if b.ready and b.kind=="stall":
 			stalls.append(cell)
 			continue
-		var rank := 0 if b.priority or (s.mission.get("choice")=="caravan" and cell==s.mission.post) else (2 if b.ready else 1)
+		var rank := 0 if b.priority or (s.mission.get("stage")=="packing" and cell==s.mission.post) else (2 if b.ready else 1)
 		if rank==2 and b.kind=="store":
 			rank = 3
 		queues[rank].append(cell)

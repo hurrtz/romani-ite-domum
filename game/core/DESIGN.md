@@ -113,7 +113,7 @@ Discovery latches the tick on the first intersection with a claim. Rebuild the s
 
 ## Expeditions
 
-[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
+[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. Pack every chosen expedition in the priority queue. This lets a gift of bread reach an envoy across several booking cycles even when hungry households need it too. Existing food reservations remain intact. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
 
 ```mermaid
 stateDiagram-v2

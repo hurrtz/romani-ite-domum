@@ -185,13 +185,14 @@ func relief(id: int) -> void:
 		second = G.at(2,2)
 	assert(town.build(second,"post") == "")
 	for i in 2:
-		Watch.recruit(town.s)
-	for i in 470:
+		Watch.recruit(town.s,G.HOME,[],i+1)
+	for i in 1900:
 		town.advance()
+		if Watch.roster(town.s,second).size()==2: break
 	assert(Watch.roster(town.s,second).size() == 2)
 	assert(Watch.relieve(town,post,id,-1) != "")
 	assert(Watch.relieve(town,post,id,4) != "")
-	Watch.recruit(town.s)
+	Watch.recruit(town.s,G.HOME,[],3)
 	swap(post,id,6)
 	assert(town.s.guards[id].station==G.HOME)
 	swap(second,4,id)
@@ -204,7 +205,17 @@ func swap(site: int, outgoing: int, reserve: int) -> void:
 	assert(Watch.relieve(town,site,outgoing,reserve) == "")
 	assert(Watch.incoming(town.s,site).id == reserve)
 	assert(town.retire(site) != "" and Watch.set_staff(town,site,0) != "")
-	assert(town.remove_road(town.s.guards[reserve].path[1]) != "")
+	# A requested cut waits for the replacement and return trip. Exercise
+	# it on a copy so the second relief can still use the same route.
+	var changing=copied()
+	var road: int=changing.s.guards[reserve].path[1]
+	assert(changing.remove_road(road)=="")
+	assert(changing.s.cuts.has(road) and changing.s.roads.has(road))
+	for step in 800:
+		changing.advance()
+		if not changing.s.roads.has(road): break
+	assert(not changing.s.roads.has(road))
+	assert(changing.s.guards[outgoing].station==G.HOME and changing.s.guards[outgoing].path.is_empty())
 	assert(Watch.relieve(town,site,outgoing,reserve) != "")
 	var invalid: Dictionary = town.s.duplicate(true)
 	invalid.guards[reserve].replacing = reserve

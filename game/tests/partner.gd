@@ -26,7 +26,7 @@ static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	add(town,town.Book.COST[kind])
 	assert(town.build(post,kind)=="")
 	# Budget deliveries and the walk separately from the real building clock.
-	for i in 1500+town.Blueprint.seconds(kind)*town.HZ:
+	for i in 5600+town.Blueprint.seconds(kind)*town.HZ:
 		town.advance()
 		if Watch.roster(town.s,post).size()==capacity:
 			break
