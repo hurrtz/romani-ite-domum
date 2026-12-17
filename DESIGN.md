@@ -72,3 +72,5 @@ The main scene creates a fresh model on successful load or new island. It replac
 - [Command handling and screen layout](game/interface/DESIGN.md)
 - [Save validation and recovery](game/storage/DESIGN.md)
 - [Verification entry points](DOCS_INDEX.md)
+
+**Decision · 2026-12-17.** Use Godot’s Mobile renderer for this 2D game on macOS. This selects native Metal on the playtest Mac. A 144-resident town at 4× reached the 60-frame cap in the busiest street view at 2880 × 1800. The earlier OpenGL compatibility renderer averaged about 48 there. Keep the engine’s automatic fallback on other hardware. Test the actual drawable, including reloads in all seasons. Screenshots from different rendering backends can differ slightly at blended edges.
