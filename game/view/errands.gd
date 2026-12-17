@@ -14,7 +14,7 @@ const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"hunter":15,"store":15,"quarry":10,"pier":1}
-const PLACES := [Vector2(9,-8),Vector2(-36,8),Vector2(29,13)]
+const PLACES := [Vector2(9,-8),Vector2(-33,-9),Vector2(33,-9)]
 # Leave room between the hitching rails and the eight parcel places.
 const HITCH := [Vector2(37,-14),Vector2(-19,-16),Vector2(-8,2),Vector2(1,7)]
 const HANDLER := [0,0,1,2]

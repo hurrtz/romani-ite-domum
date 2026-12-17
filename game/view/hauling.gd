@@ -3,8 +3,8 @@ extends RefCounted
 const Relay = preload("../core/relay.gd")
 const G = preload("../core/grid.gd")
 
-# The final step is still being drawn for one tick after the consignment
-# has changed hands. Use the receipt for that tick, then rise empty handed.
+# A receipt bridges the last interpolated step. At a relay keep drawing
+# the single unit as it moves down from the hands to its assigned place.
 static func finished(s: Dictionary,p: Dictionary) -> bool:
 	return p.job<0 and p.has("receipt") and p.wait>0 and s.tick-p.receipt.tick<Relay.RELEASE_TICKS
 
@@ -12,10 +12,15 @@ static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
 	if p.loaded:
 		var id: int = p.extra if second else p.job
 		return s.freight[id].good if id>=0 else ""
-	if p.wait!=Relay.RELEASE_TICKS or not finished(s,p):
-		return ""
-	var loads: Array = p.receipt.loads
-	return loads[int(second)].good if loads.size()>int(second) else ""
+	if not finished(s,p): return ""
+	var loads: Array=p.receipt.loads
+	if loads.size()<=int(second):return ""
+	var item:Dictionary=loads[int(second)]
+	if p.wait==Relay.RELEASE_TICKS or lowering(s,p,item.order):return item.good
+	return ""
+
+static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
+	return p.wait>=2 and finished(s,p) and s.freight.get(order,{}).has("slot")
 
 static func hands(s: Dictionary,p: Dictionary) -> int:
 	if finished(s,p) and not p.receipt.mule:

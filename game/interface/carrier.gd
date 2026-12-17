@@ -45,7 +45,7 @@ static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 		on.draw_set_transform_matrix(base)
 		if hands>1:
 			var group:=Freight.formation(Vector2.ZERO,direction,hands)
-			Freight.team(on,on.sim.s,alpha,p,Vector2.ZERO,direction,0,stride,group,base)
+			Freight.team(on,on.sim.s,alpha,p,Vector2.ZERO,direction,0,stride,group,true)
 		else:
 			var role: int=Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()]
 			Pen.person(on,culture,role,0,Pen.Pose.LADEN,stride,Vector2.ZERO)

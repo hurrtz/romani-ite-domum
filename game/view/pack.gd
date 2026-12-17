@@ -50,7 +50,8 @@ static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
 static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
 	if Haul.goods(on.model.s,p) and not rig.leading:
-		Freight.panniers(on,on.model.s,foot,p,v,rig.frame)
+		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction)
+		Freight.bridle(on,foot,rig)
 
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
 	on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269"),4)
@@ -82,7 +83,8 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	on.draw_set_transform_matrix(base)
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,-offset,rig.scale)
 	if p.loaded and not rig.leading:
-		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame,base)
+		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
+		Freight.bridle(on,-offset,rig)
 	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
 	cord(on,rig.hand,anchor(-offset,rig,rig.ring))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))

@@ -173,9 +173,9 @@ func collect_roadside(objects: Array) -> void:
 	var queues := {}
 	var unloading := {}
 	for p in model.s.carriers:
-		if p.wait==Haul.Relay.RELEASE_TICKS and Haul.finished(model.s,p):
+		if Haul.finished(model.s,p):
 			for item in p.receipt.loads:
-				unloading[item.order] = true
+				if Haul.lowering(model.s,p,item.order):unloading[item.order] = true
 	for key in model.s.freight:
 		if unloading.has(key):
 			continue
@@ -193,43 +193,42 @@ func collect_roadside(objects: Array) -> void:
 			# stop, including the rear member of a three-person lift.
 			objects.append([pole.y-19, "flag", pole, r])
 			if queues.has(r):
-				objects.append([pole.y+20,"stack",pole+Vector2(7,14),r,queues[r]])
+				objects.append([pole.y+29,"stack",G.pos(r),r,queues[r]])
 	for r in queues:
 		if not model.sections.flags.has(r):
-			var p := G.pos(r) + Vector2(17,10)
+			var p := G.pos(r)
 			if visible_area.has_point(p):
 				objects.append([p.y+5,"stack",p,r,queues[r]])
 
-static func queue_offset(i: int) -> Vector2:
-	var col:=i%4
-	var row:=floori(i/4.0)
-	return Vector2((col-row-1)*11.0,(col+row-2)*5.5)
-
 static func queue_spot(cell: int, slot: int) -> Vector2:
-	return G.pos(cell)+Vector2(-7,10)+queue_offset(slot)
+	return Freight.place(cell,slot)
 
 func draw_queue(p: Vector2, goods: Dictionary) -> void:
 	var places:=goods.keys()
 	places.sort()
+	Freight.battens(self,p,places)
 	for i in places:
-		var point:=p+queue_offset(i)
-		draw_line(point + Vector2(-5,2),point + Vector2(5,5),Color("31212c7a"),4)
-		draw_line(point + Vector2(-4,3),point + Vector2(3,5),Color("33212aba"),2)
-		Pen.icon(self,model.s.freight[goods[i]].good,point,13)
+		var point:=p+Freight.rack(i)
+		var good:String=model.s.freight[goods[i]].good
+		var w:=20 if good in Freight.LOADS else 6
+		draw_line(point + Vector2(-w,4),point + Vector2(w,5),Color("31212c7a"),5)
+		draw_line(point + Vector2(-w,5),point + Vector2(w,6),Color("33212aba"),2)
+		Freight.parcel(self,good,point)
 
 func mark_parcel() -> void:
 	if not show_marker or not model.s.freight.has(parcel): return
 	var q: Dictionary=model.s.freight[parcel]
 	if not q.has("slot"): return
-	# On the last interpolated step the goods are still in the crew’s hands.
 	for lane in model.s.carriers:
-		if lane.wait==Haul.Relay.RELEASE_TICKS and Haul.finished(model.s,lane):
+		if Haul.lowering(model.s,lane,parcel):
 			for item in lane.receipt.loads:
-				if item.order==parcel: return
+				if item.order==parcel:return
 	var point:=queue_spot(q.path[q.cursor],q.slot)
-	draw_circle(point,9,Color("221620be"))
-	draw_arc(point,8,0,TAU,24,Color("ffe07c"),1.4,true)
-	Pen.icon(self,q.good,point,13)
+	var width:=26 if q.good in Freight.LOADS or q.good=="mule" else 10
+	var rim:=Rect2(point-Vector2(width,10),Vector2(2*width,20))
+	draw_rect(rim.grow(1),Color("221620be"),false,3.)
+	draw_rect(rim,Color("ffe07c"),false,1.4)
+	Freight.parcel(self,q.good,point)
 
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
@@ -556,6 +555,9 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	var axis:=road_direction(person,alpha)*(1. if person.forward else -1.)
 	var feet:=Freight.formation(centre,axis,count)
 	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
+	if not person.mule and animal.is_finite():
+		var shift:=Freight.transfer(s,person,alpha)
+		animal=animal.lerp(Vector2(shift.x,shift.y+7),shift.z)
 	var group:=Haul.gather(s,person,alpha)
 	if group<1.0 and person.has("staff"):
 		var cell: int=person.post if person.job>=0 else person.line[roundi(person.position)]
@@ -674,7 +676,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
-		Pen.cargo(self,model.s.culture,load,p,direction,frame,role)
+		Pen.cargo(self,model.s.culture,load,p,direction,frame,role,Freight.transfer(model.s,person,fraction))
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]

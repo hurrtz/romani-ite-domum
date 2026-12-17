@@ -28,17 +28,89 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 	else:
 		Pen.icon(on,good,point,14)
 
-static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, _base:=Transform2D.IDENTITY) -> void:
+# Two stacks at the foot of the flag. Keep the bottom row fixed even
+# when the person collecting the top parcel is still on the way.
+static func rack(slot: int) -> Vector2:
+	var tier:=floori(slot/2.)
+	return Vector2((24 if slot%2 else -24)+(tier%2)*2,19-11*tier)
+
+# Timber battens keep a pile of mixed goods off wet ground. Leave a
+# single good loose and only show the occupied part of a rack.
+static func battens(on:CanvasItem, origin:Vector2, occupied:Array) -> void:
+	for side in 2:
+		var high:=-1
+		for i in occupied:
+			if i%2==side:high=maxi(i,high)
+		if high<2:continue
+		var bottom:=origin+rack(side)+Vector2(1,6)
+		var top:=origin+rack(high)+Vector2(-1,5)
+		on.draw_line(bottom-Vector2(19,1),bottom+Vector2(21,1),Color("2d202c64"),7)
+		for x in [-16,16]:
+			var foot:=bottom+Vector2(x,1)
+			var head:=Vector2(foot.x,top.y-3)
+			on.draw_line(foot,head,Color("3c2631"),3)
+			on.draw_line(foot-Vector2(0,1),head,Color("ae6340"),1)
+			on.draw_line(head-Vector2(1,0),head+Vector2(1,0),Color("f4b65b"),1)
+		for i in range(side,high+1,2):
+			if i not in occupied:continue
+			var y:=origin.y+rack(i).y+5
+			var a:=Vector2(bottom.x-19,y)
+			var b:=Vector2(bottom.x+19,y)
+			on.draw_line(a,b,Color("492c29"),3)
+			on.draw_line(a,b,Color("c08443"),1.5)
+			on.draw_line(a+Vector2(1,-1),b-Vector2(2,1),Color("e7b671"),1)
+
+static func place(cell: int, slot: int) -> Vector2:
+	return Haul.G.pos(cell)+rack(slot)
+
+# Carry the real parcel down onto the rack and back up from there.
+# The transfer record never owns another unit of inventory.
+static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) -> Vector3:
+	if p.loaded:
+		var q:Dictionary=s.freight[p.extra if second else p.job]
+		if not q.has("lift"):return Vector3.ZERO
+		var point:=place(q.path[q.cursor],q.lift)
+		var count:=Relay.hands(s,p)
+		var t:=smoothstep(0,count,count-p.wait+alpha)
+		return Vector3(point.x,point.y,1.-t)
+	if Haul.finished(s,p):
+		var id:int=p.receipt.loads[int(second)].order
+		if Haul.lowering(s,p,id):
+			var q:Dictionary=s.freight[id]
+			var point:=place(q.path[q.cursor],q.slot)
+			var t:=smoothstep(.2,2.75,Relay.RELEASE_TICKS-p.wait+alpha)
+			return Vector3(point.x,point.y,t)
+	return Vector3.ZERO
+
+static func travel(on: CanvasItem, good: String, point: Vector2, axis: Vector2, shift:Vector3) -> void:
+	if shift.z:
+		point=point.lerp(Vector2(shift.x,shift.y),shift.z)
+		var tilt:=fposmod(axis.angle()+PI*.5,PI)-PI*.5
+		axis=Vector2.from_angle(tilt*(1.-shift.z))
+	parcel(on,good,point,axis)
+
+# The pack sits behind the animal’s neck and bridle.
+static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
+	var size:=Vector2(128,112)
+	var offset:=Vector2(76 if rig.row%2==0 else 0,0)
+	var crop:=Vector2(52,65)
+	var unit:float=.5*rig.scale
+	var point:Vector2=(foot-Vector2(64,90)*unit).round()+offset*unit
+	var cell:=Vector2(rig.frame,rig.row)
+	on.draw_texture_rect_region(Pen.MULES,Rect2(point,crop*unit),Rect2(cell*size+offset,crop))
+
+static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1.) -> void:
 	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))
 	var load:=Haul.goods(s,person)
 	var extra:=Haul.goods(s,person,true)
 	if extra:
-		parcel(on,extra,saddle+Vector2(1,-10))
+		var shift:=transfer(s,person,alpha,true) if alpha>=0 else Vector3.ZERO
+		travel(on,extra,saddle+Vector2(1,-10),Vector2.RIGHT,shift)
 		saddle+=Vector2(-1,2)
-	parcel(on,load,saddle)
+	travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha) if alpha>=0 else Vector3.ZERO)
 
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
-		v: Vector2, dir: int, step: int, positions: Array, _base:=Transform2D.IDENTITY) -> void:
+		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:
 	var n: int = s.culture
 	var f := Haul.lift(s,person,alpha,positions.size(),step)
 	var gather := Haul.gather(s,person,alpha)
@@ -63,7 +135,8 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		Pen.Frames.draw(on,CREW,index,foot,1.0,tint)
 		wrists.append([index,foot,tint])
 	if load:
-		parcel(on,load,p+Vector2(0,dy),v)
+		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
+		travel(on,load,p+Vector2(0,dy),v,shift)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Pen.Frames.draw(on,GRIPS,pair[0],pair[1],1.0,pair[2])

@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Shift = preload("../tests/shift.gd")
+const Cargo = preload("freight.gd")
 const Haul = preload("hauling.gd")
 
 func waiting(cell: int) -> int:
@@ -53,10 +54,13 @@ func run() -> void:
 		if age>=0:
 			stages[age] = true
 			assert(crew==(3 if age<Haul.Relay.RELEASE_TICKS else 1))
-			assert(load==("log" if age==0 else ""))
+			assert(load==("log" if age<3 else ""))
 			assert(town.s.handoffs==1 and town.s.deliveries==0)
-			if age<2:
-				assert(waiting(flag)==age)
+			assert(waiting(flag)==int(age>=3))
+			if age<3:
+				var to:=Cargo.transfer(town.s,p,.95)
+				assert(Vector2(to.x,to.y)==Cargo.place(flag,0))
+				assert(to.z==1.0 if age==2 else to.z<1.0)
 			if DisplayServer.get_name()!="headless":
 				assert(game.world.life.lifters.has(p.id)==(age<Haul.Relay.RELEASE_TICKS))
 			if age==Haul.Relay.RELEASE_TICKS:
@@ -65,6 +69,14 @@ func run() -> void:
 			end_steps += 1
 	assert(grips.has_all([8,9,10,11]) and stages.has_all([0,1,2,3,4]) and end_steps>=3)
 	var crossing: Dictionary = town.s.carriers.filter(func(c):return c.line.has(flag) and c.line.size()>2).front()
+	assert(Shift.until(town,func():return crossing.loaded,180))
+	var raised:=Cargo.transfer(town.s,crossing,0.)
+	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,0) and raised.z==1.)
+	for f in 3:
+		assert(Cargo.transfer(town.s,crossing,.9).z<raised.z)
+		raised=Cargo.transfer(town.s,crossing,.9)
+		town.advance()
+	assert(Cargo.transfer(town.s,crossing,0.)==Vector3.ZERO)
 	assert(Shift.until(town,func():return crossing.runs>0,240))
 	game.center = G.pos(crossing.line.back())+Vector2(-24,-15)
 	await frame("arrival")

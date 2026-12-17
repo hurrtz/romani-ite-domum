@@ -189,11 +189,11 @@ static func body(role: int, direction: int, pose: int, frame: int) -> int:
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 
-static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int) -> void:
+static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
 	if v.y < 0:
 		loc += Vector2(-signf(v.x)*4,-2)
-	icon(on,good,loc,14)
+	icon(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z),14)
 	# Reuse the carrier's actual glove and fingers over the near side of the load.
 	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
 	var palm: Vector2 = Hands.LADEN[frame]*Vector2(-1 if v.x<0 else 1,1)
