@@ -4,6 +4,7 @@ const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const PIXELS := Vector2(464,272)
 const WIDTH := 3456.0
+const DETAIL:=.61
 const CENTER := Vector2(0,-112)
 const SHADE := Color("244338")
 const SHOAL := [Color("135166"),Color("15586e"),Color("186278"),Color("1c7081"),Color("237f8a"),Color("299090"),Color("3aa7a2"),Color("65b9a2"),Color("91d3b9")]
@@ -21,6 +22,7 @@ const ROCKS := [Color("554950"),Color("8e7c68"),Color("e5c992"),Color("fff1bf")]
 const SIDES := [-G.SIDE,1,G.SIDE,-1]
 const CORNERS := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 var texture: ImageTexture
+var current_focus:=Vector2.INF
 var current_seed := -1
 var current_size := -1
 var current_region := -1
@@ -30,14 +32,38 @@ var features := 0
 static func scale_for(box: Rect2, extent:=1.) -> float:
 	return box.size.x/(WIDTH*extent)
 
-static func point(box: Rect2, world: Vector2, extent:=1.) -> Vector2:
-	return box.get_center()+(world-CENTER*extent)*scale_for(box,extent)
+static func focus_scale(size:int,region:int,focus:Vector2) -> float:
+	return DETAIL if focus.is_finite() else G.Options.extent(size,region!=0)
 
-static func pos(box: Rect2, cell: int, extent:=1.) -> Vector2:
-	return point(box,G.pos(cell),extent)
+static func origin(extent:float,focus:Vector2) -> Vector2:
+	return focus if focus.is_finite() else CENTER*extent
 
-static func world_at(box: Rect2,p: Vector2, extent:=1.) -> Vector2:
-	return CENTER*extent+(p-box.get_center())/scale_for(box,extent)
+static func point(box: Rect2, world: Vector2, extent:=1.,focus:=Vector2.INF) -> Vector2:
+	return box.get_center()+(world-origin(extent,focus))*scale_for(box,extent)
+
+static func pos(box: Rect2, cell: int, extent:=1.,focus:=Vector2.INF) -> Vector2:
+	return point(box,G.pos(cell),extent,focus)
+
+static func world_at(box: Rect2,p: Vector2, extent:=1.,focus:=Vector2.INF) -> Vector2:
+	return origin(extent,focus)+(p-box.get_center())/scale_for(box,extent)
+
+# Only lines crossing the rim need clipping. A street can leave the chart
+# and enter again, so keep the visible stretches separate.
+static func visible(box:Rect2,line:PackedVector2Array) -> Array:
+	var whole:=true
+	var spans:=false
+	for p in line:
+		if box.has_point(p):spans=true
+		else:whole=false
+	if whole:return [line]
+	if not spans:
+		var low:=line[0]
+		var high:=line[0]
+		for p in line:
+			low=low.min(p)
+			high=high.max(p)
+		if not box.intersects(Rect2(low,high-low),true):return []
+	return Geometry2D.intersect_polyline_with_polygon(line,PackedVector2Array([box.position,Vector2(box.end.x,box.position.y),box.end,Vector2(box.position.x,box.end.y)]))
 
 static func steps(start: Color, end: Color, count: int) -> Array:
 	var result:=[]
@@ -45,11 +71,12 @@ static func steps(start: Color, end: Color, count: int) -> Array:
 		result.append(start.lerp(end,i/float(count-1)))
 	return result
 
-static func coast(seed_value: int, size := 1, region := 0) -> Image:
+static func coast(seed_value: int, size := 1, region := 0, focus:=Vector2.INF) -> Image:
 	var w := int(PIXELS.x)
 	var h := int(PIXELS.y)
 	var image := Image.create(w,h,false,Image.FORMAT_RGB8)
-	var extent:=G.Options.extent(size,region!=0)
+	var extent:=focus_scale(size,region,focus)
+	var at:=origin(extent,focus)
 	var unit := WIDTH*extent/PIXELS.x
 	var wave := Color("85cbb6")
 	var surf := Color("dbf2c8")
@@ -69,10 +96,10 @@ static func coast(seed_value: int, size := 1, region := 0) -> Image:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for y in h:
-		var b := (CENTER.y*extent + unit*(y+.5-h*.5))/64
+		var b := (at.y + unit*(y+.5-h*.5))/64
 		var stripe := cos(y*.47+phase)
 		for x in w:
-			var a := unit*(x+.5-w*.5)/128.0
+			var a := (at.x+unit*(x+.5-w*.5))/128.0
 			var height := G.elevation(Vector2(b+a,b-a),seed_value,size,pieces)
 			var small := rng.randf()-.5
 			var noise := sin(x*.12+y*.27)+sin(x*.07-y*.11+phase)+cos(x*.043+y*.18+phase)
@@ -98,7 +125,7 @@ static func coast(seed_value: int, size := 1, region := 0) -> Image:
 			image.set_pixel(x,y,color)
 	return image
 
-static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, extent:=1.) -> void:
+static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, extent:=1.,focus:=Vector2.INF) -> void:
 	var box := Rect2(Vector2.ZERO,PIXELS)
 	var colors: Array=TREES
 	if region:
@@ -112,7 +139,7 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, e
 	for cell in order:
 		if land[cell]=="" or stumps.has(cell):
 			continue
-		var root := Vector2i(pos(box,cell,extent).round())
+		var root := Vector2i(pos(box,cell,extent,focus).round())
 		if root.x<6 or root.y<10 or root.x>=PIXELS.x-6 or root.y>=PIXELS.y-4:
 			continue
 		var tree: bool = land[cell]=="tree"
@@ -141,20 +168,21 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, e
 					var level := 0 if y==5 else (3 if y<2 else (1 if x>0 else 2))
 					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
 
-func paper(on: CanvasItem, box: Rect2, s:Dictionary) -> void:
+func paper(on: CanvasItem, box: Rect2, s:Dictionary, focus:=Vector2.INF) -> void:
 	var region:int=s.options.get("landscape",0)
 	var size:=G.Options.chart(s)
-	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region
+	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region or current_focus!=focus
 	if replace:
 		current_seed=s.seed
 		current_size=size
 		current_region=region
-		terrain=coast(s.seed,size,region)
+		current_focus=focus
+		terrain=coast(s.seed,size,region,focus)
 	var signature := hash([s.land,s.stumps])
 	if replace or features!=signature:
 		features=signature
 		var image: Image = terrain.duplicate()
-		engrave(image,s.land,s.stumps,region,G.Options.scale_of(s))
+		engrave(image,s.land,s.stumps,region,focus_scale(size,region,focus),focus)
 		texture=ImageTexture.create_from_image(image)
 	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
 	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.
@@ -164,7 +192,7 @@ var revision := -1
 var source
 var border_lines := PackedVector2Array()
 
-func boundary(on: CanvasItem, box: Rect2, town, large := false) -> void:
+func boundary(on: CanvasItem, box: Rect2, town, large := false,focus:=Vector2.INF) -> void:
 	if source!=town or revision!=town.revision:
 		source=town
 		revision=town.revision
@@ -178,17 +206,25 @@ func boundary(on: CanvasItem, box: Rect2, town, large := false) -> void:
 					border_lines.append(p+CORNERS[(i+1)%4])
 	if border_lines.is_empty():
 		return
-	var extent:=G.Options.scale_of(town.s)
+	var extent:=focus_scale(G.Options.chart(town.s),town.s.options.get("landscape",0),focus)
 	var factor := scale_for(box,extent)
-	on.draw_set_transform(point(box,Vector2.ZERO,extent),0,Vector2.ONE*factor)
-	on.draw_multiline(border_lines,Color("3a492ecc"),(4.0 if large else 2.4)/factor,true)
-	on.draw_multiline(border_lines,Color("ffea92"),(1.7 if large else 1.0)/factor,true)
+	var strokes:=border_lines
+	if focus.is_finite():
+		strokes=PackedVector2Array()
+		var bounds:=Rect2(world_at(box,box.position,extent,focus),box.size/factor).grow(-3./factor)
+		for j in range(0,border_lines.size(),2):
+			for segment in visible(bounds,border_lines.slice(j,j+2)):
+				if segment.size()>=2:strokes.append_array(PackedVector2Array([segment[0],segment[-1]]))
+		if strokes.is_empty():return
+	on.draw_set_transform(point(box,Vector2.ZERO,extent,focus),0,Vector2.ONE*factor)
+	on.draw_multiline(strokes,Color("3a492ecc"),(4.0 if large else 2.4)/factor,true)
+	on.draw_multiline(strokes,Color("ffea92"),(1.7 if large else 1.0)/factor,true)
 	on.draw_set_transform(Vector2.ZERO)
 
-static func camera(on, box: Rect2, large := false) -> void:
-	var extent:=G.Options.scale_of(on.sim.s)
+static func camera(on, box: Rect2, large := false,focus:=Vector2.INF) -> void:
+	var extent:=focus_scale(G.Options.chart(on.sim.s),on.sim.s.options.get("landscape",0),focus)
 	var view: Vector2 = on.size * scale_for(box,extent)/on.game.magnification
-	var area := Rect2(point(box,on.game.center,extent)-view/2,view).intersection(box)
+	var area := Rect2(point(box,on.game.center,extent,focus)-view/2,view).intersection(box)
 	if area.has_area():
 		on.draw_rect(area, Color("fff9ccb0"), false, 1.5)
 		if large:

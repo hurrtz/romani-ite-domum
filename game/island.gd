@@ -585,7 +585,7 @@ func act(command: String) -> void:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
-		"chart","layer","maptag","point","nextpin","travel","staffing":
+		"chart","layer","district","maptag","point","nextpin","travel","staffing":
 			chart.handle(self,parts[0],arg)
 		"change","depart","reserve","page","relieve":
 			if not watching:
@@ -1012,6 +1012,7 @@ func _input(event: InputEvent) -> void:
 		elif modal=="chart":
 			match event.keycode:
 				KEY_M: cancel()
+				KEY_Z: act("district")
 				KEY_LEFT,KEY_RIGHT: act("nextpin/"+("-1" if event.keycode==KEY_LEFT else "1"))
 				KEY_1,KEY_2,KEY_3,KEY_4: act("layer/%d" % (event.keycode-KEY_1))
 				KEY_ENTER,KEY_KP_ENTER: act("travel")

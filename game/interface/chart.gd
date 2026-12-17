@@ -23,6 +23,8 @@ var box := Rect2()
 var layer := TOWNS
 var pin := G.HOME
 var extent:=1.0
+var focus:=Vector2.INF
+var district:=Paper.new()
 var checks := {}
 var places := []
 var lines := {}
@@ -46,6 +48,7 @@ static func condition(sim,cell: int) -> int:
 func open(game) -> void:
 	var sim = game.shown()
 	var s: Dictionary = sim.s
+	focus=Vector2.INF
 	extent=G.Options.scale_of(s)
 	pin = game.selected if s.land.has(game.selected) else G.HOME
 	checks.clear()
@@ -91,15 +94,22 @@ func handle(game, action: String,arg: String) -> void:
 	if game.modal!="chart":
 		return
 	match action:
+		"district":
+			focus=Vector2.INF if focus.is_finite() else G.pos(pin)
+			extent=Paper.DETAIL if focus.is_finite() else G.Options.scale_of(sim.s)
+			tags.clear()
 		"layer":
 			layer=posmod(int(arg),LAYERS.size())
 		"maptag":
 			if int(arg) in places:
 				pin = int(arg)
 		"point":
-			var cell := G.pick(Paper.world_at(box,game.down_at,extent))
+			var cell := G.pick(Paper.world_at(box,game.down_at,extent,focus))
 			if sim.s.land.has(cell):
 				pin = cell
+				if focus.is_finite() and not box.grow(-38).has_point(Paper.pos(box,pin,extent,focus)):
+					focus=G.pos(pin)
+					tags.clear()
 		"nextpin":
 			var cells := visitable(sim)
 			if not cells.is_empty():
@@ -107,6 +117,9 @@ func handle(game, action: String,arg: String) -> void:
 				if i<0 and int(arg)<0:
 					i=0
 				pin=cells[posmod(i+int(arg),cells.size())]
+				if focus.is_finite() and not box.grow(-48).has_point(Paper.pos(box,pin,extent,focus)):
+					focus=G.pos(pin)
+					tags.clear()
 		"travel":
 			game.modal=""
 			if game.tool.is_empty():
@@ -143,17 +156,19 @@ func draw(on) -> void:
 	var x := page.position.x
 	var y := page.position.y
 	on.window(page,"Island chart   ·   "+sim.town_name())
+	on.button(Rect2(x+536,y+12,192,42),"Whole island" if focus.is_finite() else "Zoom to plot","district",focus.is_finite(),"Toggle chart scale  ·  Z","chart")
 	on.write("The clock is paused    /    M to return",x+796,y+39,16,on.FAINT,on.normal,on.R,408)
 	for i in LAYERS.size():
 		on.button(Rect2(x+25+i*234,y+78,226,43),LAYERS[i],"layer/%d"%i,layer==i,"Layer %d"%(i+1),ICONS[i])
 	box = Rect2(x+25,y+136,928,544)
 	on.plate(box.grow(3),on.LINE)
-	on.coast.paper(on,box,s)
-	on.coast.boundary(on,box,sim,true)
+	var paper:Paper=district if focus.is_finite() else on.coast
+	paper.paper(on,box,s,focus)
+	paper.boundary(on,box,sim,true,focus)
 	if layer==BORDER and s.sites.get(pin,{}).has("beds"):
 		reach(on,pin)
 	roads(on)
-	Paper.camera(on,box,true)
+	Paper.camera(on,box,true,focus)
 	diamond(on,pin,on.GOLD,3.0)
 	towns(on)
 	neighbours(on)
@@ -161,8 +176,8 @@ func draw(on) -> void:
 		journey(on,s.mission)
 	Paper.compass(on,box.position+Vector2(61,74),1.18)
 	selection(on)
-	var hover := G.pick(Paper.world_at(box,on.pointer,extent))
-	if on.register(box,"point",title(sim,hover)) and s.land.has(hover):
+	var hover := G.pick(Paper.world_at(box,on.pointer,extent,focus))
+	if on.register(box,"point",title(sim,hover)) and s.land.has(hover) and box.grow(-16).has_point(on.pointer):
 		diamond(on,hover,on.IVORY,1.3)
 	on.write(NOTES[layer],x+26,y+721,16,on.IVORY,on.heavy)
 	if layer==BORDER:
@@ -180,7 +195,7 @@ func draw(on) -> void:
 	on.button(Rect2(a,y+694,304,42),"Go to this plot","travel",true,"Move camera  ·  Return")
 
 func selection(on) -> void:
-	var p := Paper.pos(box,pin,extent)
+	var p := Paper.pos(box,pin,extent,focus)
 	for side in [-1,1]:
 		var dir := Vector2(side,0)
 		var a := p+dir*17
@@ -191,7 +206,7 @@ func selection(on) -> void:
 		on.draw_colored_polygon(points,on.GOLD)
 
 func diamond(on,cell: int,tone: Color,w: float) -> void:
-	var p := Paper.pos(box,cell,extent)
+	var p := Paper.pos(box,cell,extent,focus)
 	var radius := Paper.scale_for(box,extent)
 	var corners := PackedVector2Array()
 	for i in 5:
@@ -208,7 +223,8 @@ func reach(on,cell: int) -> void:
 	for n in G.near(cell,total):
 		if not sim.s.land.has(n):
 			continue
-		var point := Paper.pos(box,n,extent)
+		var point := Paper.pos(box,n,extent,focus)
+		if not box.grow(-4).has_point(point):continue
 		var dist := G.offset(cell).distance_to(G.offset(n))
 		var full := dist>now
 		on.draw_circle(point,2.1 if full else 2.7,on.INK)
@@ -222,27 +238,36 @@ func roads(on) -> void:
 	for hand in s.carriers:
 		var points := PackedVector2Array()
 		for r in hand.line:
-			points.append(Paper.pos(box,r,extent))
+			points.append(Paper.pos(box,r,extent,focus))
 		var color := Color("fbce83")
 		if transport:
 			var pressure := 0.0
 			for r in hand.line:
 				pressure = maxf(pressure,s.traffic.get(r,0.0))
 			color = Color("6cf6d4").lerp(Color("ff8737"),minf(1,pressure/8))
-		on.draw_polyline(points,Color("3b302f"),6.2 if transport else 4.0,true)
-		on.draw_polyline(points,color,3.8 if transport else 2.0,true)
+		var outside:=6.2 if transport else 4.0
+		var inside:=3.8 if transport else 2.0
+		if extent>1.:
+			outside*=.68
+			inside*=.68
+		for stroke in Paper.visible(box.grow(-4),points):
+			if stroke.size()<2:continue
+			on.draw_polyline(stroke,Color("3b302f"),outside,true)
+			on.draw_polyline(stroke,color,inside,true)
+			if transport and hand.id in line_keys:
+				for i in range(1,stroke.size()):
+					on.draw_dashed_line(stroke[i-1],stroke[i],on.IVORY,2.0,4)
 		if transport and hand.mule:
 			var mid := floori((points.size()-1)*.5)
 			var at := points[mid].lerp(points[mid+1],.5 if points.size()%2==0 else .0)
+			if not box.grow(-6).has_point(at):continue
 			on.draw_circle(at,5.2,on.INK)
 			on.draw_arc(at,3.8,0,TAU,18,on.GOLD,1.8,true)
-		if transport and hand.id in line_keys:
-			for i in range(1,points.size()):
-				on.draw_dashed_line(points[i-1],points[i],on.IVORY,2.0,4)
 	for cell in s.roads:
 		if lines.has(cell) and (not transport or not sim.sections.flags.has(cell)):
 			continue
-		var point := Paper.pos(box,cell,extent)
+		var point := Paper.pos(box,cell,extent,focus)
+		if not box.grow(-10).has_point(point):continue
 		on.draw_circle(point,3.1,on.INK)
 		on.draw_circle(point,1.9,on.IVORY)
 		if s.markers.has(cell):
@@ -253,8 +278,15 @@ func towns(on) -> void:
 	var s: Dictionary = on.sim.s
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		var point := Paper.pos(box,cell,extent)
+		var point := Paper.pos(box,cell,extent,focus)
+		if not box.grow(-26).has_point(point):continue
 		var prominent: bool = cell==G.HOME or b.has("beds")
+		if extent>1.:
+			var hue:Color=CONDITION[checks[cell]] if layer==SUPPLY else (on.GOLD if prominent else on.ORANGE)
+			var size:=4.0 if prominent else 2.7
+			on.draw_circle(point,size+1.,on.INK)
+			on.draw_circle(point,size,hue)
+			continue
 		if layer==TOWNS or (layer==BORDER and prominent):
 			var w := 35 if prominent else 25
 			var rect := Rect2(point-Vector2(w*.5,w*.69),Vector2.ONE*w)
@@ -273,9 +305,15 @@ func towns(on) -> void:
 func neighbours(on) -> void:
 	var s: Dictionary = on.sim.s
 	for cell in places:
-		var p := Paper.pos(box,cell,extent)
+		var p := Paper.pos(box,cell,extent,focus)
 		var e: Dictionary = s.landmarks[cell]
+		if not box.grow(-34).has_point(p):continue
 		var tint: Color = on.GOLD if e.resolved<0 else on.MINT
+		if extent>1.:
+			on.draw_circle(p,7,on.INK)
+			on.draw_circle(p,5,tint)
+			on.draw_circle(p,2,on.JADE)
+			continue
 		if layer==BORDER or layer==TOWNS:
 			on.draw_circle(p,12,on.SHADOW)
 			on.draw_arc(p,11,0,TAU,28,tint,2,true)
@@ -289,14 +327,14 @@ func neighbours(on) -> void:
 
 func labels(on) -> void:
 	if last_box!=box or tags.is_empty():
-		tags = arrange(on,on.sim.s,places,box)
+		tags = arrange(on,on.sim.s,places,box,focus)
 		last_box = box
 	for cell in tags:
 		var e: Dictionary = on.sim.s.landmarks[cell]
 		var tag: Rect2 = tags[cell]
 		var hot: bool = on.register(tag,"maptag/%d"%cell,"Select "+Atlas.NAMES[e.id])
 		var color: Color = on.GOLD if e.resolved<0 else on.MINT
-		var point := Paper.pos(box,cell,extent)
+		var point := Paper.pos(box,cell,extent,focus)
 		var endpoint := point.clamp(tag.position,tag.end)
 		var start := point+point.direction_to(endpoint)*13
 		on.draw_line(start,endpoint,on.INK,3,true)
@@ -304,26 +342,27 @@ func labels(on) -> void:
 		on.plate(tag,on.JADE if hot or cell==pin else on.DEEP)
 		on.centered(Atlas.NAMES[e.id],tag,15,color)
 
-static func arrange(on,s: Dictionary, visible: Array, frame: Rect2) -> Dictionary:
-	var spread:=G.Options.scale_of(s)
+static func arrange(on,s: Dictionary, visible: Array, frame: Rect2,anchor:=Vector2.INF) -> Dictionary:
+	var spread:=Paper.DETAIL if anchor.is_finite() else G.Options.scale_of(s)
 	var reserved := [Rect2(frame.position+Vector2(12,9),Vector2(98,107))]
 	var widths := {}
 	for cell in visible:
 		var e: Dictionary = s.landmarks[cell]
-		reserved.append(Rect2(Paper.pos(frame,cell,spread)-Vector2(25,36),Vector2(50,53)))
+		reserved.append(Rect2(Paper.pos(frame,cell,spread,anchor)-Vector2(25,36),Vector2(50,53)))
 		widths[cell] = ceilf(on.length_of(Atlas.NAMES[e.id],15,on.heavy))+24
 	var sites := []
 	for cell in s.sites:
-		var at := Paper.pos(frame,cell,spread)
+		var at := Paper.pos(frame,cell,spread,anchor)
 		var large: bool = cell==G.HOME or s.sites[cell].has("beds")
 		sites.append(Rect2(at-Vector2(17,26),Vector2(34,37)) if large else Rect2(at-Vector2(5,5),Vector2(10,10)))
 	for cell in s.roads:
-		sites.append(Rect2(Paper.pos(frame,cell,spread)-Vector2(5,5),Vector2(10,10)))
+		sites.append(Rect2(Paper.pos(frame,cell,spread,anchor)-Vector2(5,5),Vector2(10,10)))
 	var by_length := visible.duplicate()
 	by_length.sort_custom(func(a,b): return widths[a]>widths[b])
 	var placed := {}
 	for cell in by_length:
-		var a := Paper.pos(frame,cell,spread)
+		var a := Paper.pos(frame,cell,spread,anchor)
+		if not frame.grow(-34).has_point(a):continue
 		var w: float = widths[cell]
 		var span := Vector2(w,29)
 		var dir := (a-frame.get_center()).normalized()
@@ -359,11 +398,14 @@ func journey(on,m: Dictionary) -> void:
 	if m.stage=="packing":
 		return
 	for i in range(1,m.route.size()):
-		var a := Paper.pos(box,m.route[i-1],extent)
-		var b := Paper.pos(box,m.route[i],extent)
-		on.draw_line(a,b,on.SHADOW,4)
-		on.draw_dashed_line(a,b,on.GOLD,2.5,4)
-	var p := Paper.point(box,Visits.point(m,on.game.accumulator/on.sim.STEP,on.sim.s),extent)
+		var a := Paper.pos(box,m.route[i-1],extent,focus)
+		var b := Paper.pos(box,m.route[i],extent,focus)
+		for segment in Paper.visible(box.grow(-3),PackedVector2Array([a,b])):
+			if segment.size()<2:continue
+			on.draw_line(segment[0],segment[-1],on.SHADOW,4)
+			on.draw_dashed_line(segment[0],segment[-1],on.GOLD,2.5,4)
+	var p := Paper.point(box,Visits.point(m,on.game.accumulator/on.sim.STEP,on.sim.s),extent,focus)
+	if not box.grow(-8).has_point(p):return
 	on.draw_circle(p,7,on.INK)
 	on.draw_circle(p,5,on.GOLD)
 	on.draw_circle(p,2,on.INK)
