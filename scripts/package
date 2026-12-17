@@ -14,13 +14,14 @@ for cpu in arm64 x86_64; do
     lipo "$app/Contents/MacOS/Alderwake" -verify_arch "$cpu"
 done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
-for view in package title freeplay campaign objective; do
+for view in package title freeplay campaign objective town0 town1 town2 town3; do
     flags=()
-    if [[ "$view" != package ]]; then flags+=(--title --ticks=0); fi
+    if [[ "$view" != package && "$view" != town* ]]; then flags+=(--title --ticks=0); fi
     case "$view" in
         freeplay) flags+=(--show=new) ;;
         campaign) flags+=(--show=campaign) ;;
         objective) flags+=(--show=campaign,setsail,logbook) ;;
+        town*) flags+=(--culture="${view#town}" --scenario=race --ticks=3870 --show=visit,zoomout) ;;
     esac
     log="logs/$view.out"
     "$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$view.png" "${flags[@]}" > "$log" 2>&1 || { cat "$log"; exit 1; }
@@ -29,7 +30,7 @@ for view in package title freeplay campaign objective; do
     test -s "logs/$view.png"
     if grep -Eq 'ERROR:|WARNING:' "$log"; then exit 1; fi
 done
-if [[ "$(shasum -a 256 logs/{package,title,freeplay,campaign,objective}.png | cut -d' ' -f1 | sort -u | wc -l)" -ne 5 ]]; then
+if [[ "$(shasum -a 256 logs/{package,title,freeplay,campaign,objective,town0,town1,town2,town3}.png | cut -d' ' -f1 | sort -u | wc -l)" -ne 9 ]]; then
     echo 'At least two launch captures unexpectedly match.' >&2
     exit 1
 fi
