@@ -159,7 +159,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"pantry","market","inn":
+		"market","inn":
 			prop(on,23,front,0.74)
 			if not busy:
 				return

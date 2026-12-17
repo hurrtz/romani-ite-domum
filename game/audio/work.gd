@@ -92,7 +92,7 @@ const SOUNDS := {
 	"pier":[["sail",.12],["water",.38],["water",.535],["sail",.67]],
 	"market":[["coins",.82]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
-	"pantry":[["cloth",.64]],
+	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
 	"inn":[["brew",.35]],
 	"barracks":RangeWork.CUES,
 	"claypit":[["dig",.207,1.333,.69]],

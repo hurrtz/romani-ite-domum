@@ -67,7 +67,7 @@ const SHIFTS := {
 	"pan":[["Washing gravel",.25,"Panning for gold"]],
 	"mint":[["Lowering the press",.45,"Striking coins"]],
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
-	"pantry":[["Smoking fish",.75,"Packing provisions"]],
+	"pantry":[["Setting the spit",.13,"Smoking fish",.28,"Glazing with honey",.55,"Bringing fish to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
 	"inn":[["Preparing the feast"],["Serving at the table"]],
 	"market":[["Laying out the goods"],["Checking the ledger"]],
 	"barracks":[
