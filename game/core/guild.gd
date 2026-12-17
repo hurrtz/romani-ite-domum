@@ -66,6 +66,16 @@ func location(kind: String) -> int:
 			choice = cell
 	return choice
 
+# When a cove lies beyond the middle of an unbroken road, use the
+# normal flag order to open that side of the street.
+func junction(kind: String) -> int:
+	for cell in open_land:
+		if kind not in Book.COASTAL and G.coast(s.land,cell): continue
+		if can_build(cell,kind,false)!="": continue
+		var flag:=branch_point(cell)
+		if flag>=0: return flag
+	return -1
+
 func advance() -> void:
 	super.advance()
 	if s.tick % SHIFT != 0:
@@ -74,6 +84,10 @@ func advance() -> void:
 	if kind.is_empty():
 		return
 	var plot := location(kind)
+	if plot<0:
+		var flag:=junction(kind)
+		if flag>=0 and add_flag(flag)=="":
+			plot=location(kind)
 	if plot >= 0:
 		build(plot,kind)
 	elif count("post",false) < 2:

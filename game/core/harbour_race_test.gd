@@ -19,7 +19,7 @@ func _init() -> void:
 			assert(not is_same(rival.s.options,town.s.options))
 			assert(town.s.land==rival.s.land and town.s.landmarks==rival.s.landmarks)
 			assert(town.s.wildlife==rival.s.wildlife and town.total_stock()==rival.total_stock())
-			for i in 9500:
+			for i in 17500:
 				town.advance()
 				if rival.s.ribbon: break
 			print(settings,"  ",rival.s.tick*.1," seconds, ",rival.s.orders," trades")

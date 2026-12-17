@@ -225,6 +225,19 @@ func spur(cell: int) -> Array:
 			goals[G.HOME + step] = true
 	return G.path(cell,-1,empty,goals)
 
+# Suggest one optional stop for an otherwise isolated building. Looking
+# at a preview never changes a road. A player must order the flag first.
+func branch_point(cell: int) -> int:
+	var goals:={}
+	var empty:=open_land.duplicate()
+	for r in s.roads:
+		empty.erase(r)
+		if linked.has(r) and not sections.flags.has(r):
+			goals[r]=true
+	var result:=G.path(cell,-1,empty,goals)
+	if result.is_empty() or Roadworks.crosses(closing,result): return -1
+	return result.back()
+
 func woodland_walks(cell: int) -> Dictionary:
 	var key := [cell,"woods"]
 	if not footpaths.has(key):

@@ -69,7 +69,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 ## Rival planning
 
-`voyage.gd` sets up each opening. In a race, run the player and a `guild.gd` instance of the same charter on each tick. The second model owns separate road indexes and the state dictionary held in `s.opponent`. Every 32 simulation seconds it checks missing capacity, scores valid plots by feeder distance and spur length, and protects coastal land for the quay and light. Its commands use normal building validation. No free inventory or accelerated movement. Winner comparison uses recorded finish ticks.
+`voyage.gd` sets up each opening. In a race, run the player and a `guild.gd` instance of the same charter on each tick. The second model owns separate road indexes and the state dictionary held in `s.opponent`. Every 32 simulation seconds it checks missing capacity, scores valid plots by feeder distance and spur length, and protects coastal land for the quay and light. When existing flag connections leave no site open, the neighbour can choose a junction on its own road before it builds. Mirror both decisions in the [draw test](shipyard_test.gd). Its commands use normal building validation. No free inventory or accelerated movement. Winner comparison uses recorded finish ticks.
 
 **Decision · 2026-12-16.** Keep the planner deterministic and inspectable. Each game saves the rival's full state, so loading a checkpoint cannot reset or advance the opponent.
 

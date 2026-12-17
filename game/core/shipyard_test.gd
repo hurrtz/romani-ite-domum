@@ -23,6 +23,11 @@ func _init() -> void:
 			plan = Crossing.suggest(survey)
 			count_posts += 1
 		assert(plan.get("kind") == "yard", "No coastal site on seed %d" % seed_value)
+		if plan.has("flag"):
+			assert(not survey.s.markers.has(plan.flag) and survey.s.roads.has(plan.flag))
+			assert(survey.can_build(plan.cell,plan.kind)!="")
+			assert(survey.add_flag(plan.flag)=="")
+			assert(not Crossing.suggest(survey).has("flag"))
 		assert(survey.build(plan.cell,plan.kind) == "")
 		if seed_value == 118:
 			assert(count_posts >= 2)
@@ -33,9 +38,11 @@ func _init() -> void:
 		town.begin(seed_value,"race")
 		assert(town.can_build(G.at(4,2),"yard") == "Complete the charter to unlock the shipyard")
 		assert(Crossing.suggest(town).is_empty())
-		for i in 8000:
+		for i in 17500:
 			town.advance()
 			if town.s.tick%Guild.SHIFT==0:
+				for r in town.rival.s.markers:
+					if town.s.roads.has(r) and not town.s.markers.has(r): assert(town.add_flag(r)=="")
 				for cell in town.rival.s.sites:
 					if not town.s.sites.has(cell):
 						assert(town.build(cell,town.rival.s.sites[cell].kind)=="")
@@ -54,6 +61,7 @@ func _init() -> void:
 				break
 		var last := Crossing.suggest(town)
 		assert(last.get("kind") == "yard" and not last.placed)
+		if last.has("flag"): assert(town.add_flag(last.flag)=="")
 		assert(town.build(last.cell,"yard") == "")
 		assert(town.retire(first.cell) != "")
 		assert(Crossing.suggest(town).placed)
