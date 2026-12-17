@@ -1,5 +1,6 @@
 extends Node2D
 
+const Surface=preload("surface.gd")
 const G=preload("../core/grid.gd")
 const Way=preload("walkway.gd")
 const Wood=preload("forestry.gd")
@@ -7,6 +8,7 @@ const Herd=preload("../core/wildlife.gd")
 
 var village
 var revision:=-1
+var height:=-1
 var tick:=-1
 var routes:={}
 var trails:={}
@@ -30,8 +32,9 @@ static func feet(s: Dictionary, path: Array) -> PackedVector2Array:
 		end=Herd.ground(s.wildlife[site.hunt.animal],path[-1])
 	return Way.trail(s,path,door,end)
 
-func refresh(town, life) -> void:
-	var changed:bool=village!=town or revision!=town.revision
+func refresh(town, life, version:=0) -> void:
+	var changed:bool=village!=town or revision!=town.revision or height!=version
+	height=version
 	if not changed and tick==town.s.tick:return
 	tick=town.s.tick
 	var active:Dictionary=town.field_trips()
@@ -52,8 +55,9 @@ func _draw() -> void:
 	for cell in trails:
 		var points:PackedVector2Array=trails[cell]
 		rng.seed=cell
-		draw_polyline(points,Color("76562f29"),10.)
-		draw_polyline(points,Color("c49c5550"),6.)
+		var raised:=Surface.route(village.s,points)
+		draw_polyline(raised,Color("76562f29"),10.)
+		draw_polyline(raised,Color("c49c5550"),6.)
 		for i in range(1,points.size()):
 			var a:=points[i-1]
 			var b:=points[i]
@@ -63,7 +67,7 @@ func _draw() -> void:
 			for j in floori(length*.56):
 				var center:=a+v*rng.randf_range(0,length)+side*rng.randf_range(-4.8,4.8)
 				var tint:=Color("75493170") if j%3==0 else Color("edca775d")
-				draw_rect(Rect2(center.round(),Vector2(rng.randi_range(1,4),1)),tint)
+				draw_rect(Rect2(Surface.Relief.lift(village.s,center).round(),Vector2(rng.randi_range(1,4),1)),tint)
 			for step in floori(length/7.):
 				var p:=a+v*(3.+7.*step)+side*(1.4 if step%2==0 else -1.4)
-				draw_line(p.round(),(p+v*2.7).round(),Color("64412e80"),1.8)
+				draw_line(Surface.Relief.lift(village.s,p).round(),Surface.Relief.lift(village.s,p+v*2.7).round(),Color("64412e80"),1.8)

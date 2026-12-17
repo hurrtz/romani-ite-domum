@@ -60,6 +60,6 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	life.night = weather.night
 	roads.refresh(town)
 	life.refresh(town, bounds, fraction)
-	tracks.refresh(town,life)
+	tracks.refresh(town,life,ground.version)
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask
