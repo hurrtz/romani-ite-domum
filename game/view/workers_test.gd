@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Errands = preload("errands.gd")
 const Workers = preload("workers.gd")
 const Brigade = preload("brigade.gd")
 const Plot = preload("construction.gd")
@@ -33,23 +34,22 @@ func run() -> void:
 		game.close_up=true
 		var hands=game.world.life.staff
 		var done:={}
-		for t in 1000:
+		for t in 1100+sim.Blueprint.seconds(kind)*sim.HZ:
 			sim.advance()
 			var check:={}
 			if here.ready:
-				if not sim.s.has("returning"):break
-				var team:Dictionary=sim.s.returning.front()
-				if team.positions.back()<=1.2 or done.has("back"):continue
-				for i in team.positions.size():
-					var march:=Brigade.spot(sim.s,team,kind,i,true,false,0)
-					check[Vector3i(cell,Brigade.CAST[march.role],Workers.RETURN)]=march.pos
-				if here.has("hiring"):
-					check[Vector3i(cell,Plot.Craft.ROLE[kind],Workers.SHOP)]=Vector2.INF
+				var team:Array=sim.s.people.values().filter(func(p):return p.phase=="back" and p.duty=="build" and p.site==cell)
+				if team.is_empty():break
+				if team.front().position<=1.2 or done.has("back"):continue
+				assert(team.size()==sim.Blueprint.crew(kind))
+				for member in team:
+					var role:=Errands.role(kind,member.seat,Workers.RETURN)
+					check[Vector3i(cell,role,Workers.RETURN)]=Errands.locate(sim.s,member,0)
 				done.back=true
 			else:
 				var work:=Plot.plan(sim,cell,.0)
 				var state:="start" if work.grading else ("end" if work.progress>.85 else ("rise" if work.progress>.27 else ""))
-				if not state or done.has(state):continue
+				if not state or done.has(state) or not work.full:continue
 				for i in work.present:
 					var artist:int=Brigade.CAST[Brigade.seat(work.workers,i)]
 					check[Vector3i(cell,artist,Workers.BUILD)]=Vector2.INF
