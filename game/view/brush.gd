@@ -4,6 +4,7 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
+const STANDARDS = preload("../art/standards_atlas.gd")
 const LAMPLIGHT = preload("../art/lamplight_atlas.gd")
 const SCONCE := Vector2(-4,-10)
 const MULES = preload("../art/mules.png")
@@ -56,16 +57,30 @@ static func elevation(on: CanvasItem, culture: int, id: int, pos: Vector2, scale
 		pos.y += 40*scale
 	Frames.draw(on,HOUSES[culture],id,pos,scale,tint)
 
+static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale: float, tint: Color, seconds: float) -> void:
+	var site := key(culture,kind)
+	if not Measurements.MASTS.has(site):
+		return
+	var gust := int(seconds*7.0+sin(seconds*2.35)*.72)
+	for mast in Measurements.MASTS[site]:
+		var pin := p+Vector2(mast.x,mast.y)*scale
+		var id: int = mast.z*8+posmod(gust+mast.x,8)
+		Frames.draw(on,STANDARDS,id,pin,scale,tint)
+
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
 	elevation(on,culture,TYPES.find(kind),pos,scale,tint)
+	hoist(on,kind,pos,culture,scale,tint,0)
 
-static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE) -> void:
+static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
 	var id := TYPES.find(kind)
 	var frost: float = on.frost
 	if frost<1.0:
 		elevation(on,culture,id,pos,1.0,tint)
 	if frost>0.0:
 		elevation(on,culture,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
+	if cell>=0:
+		lamps(on,kind,pos,culture,on.night,on.elapsed,cell)
+	hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
 
 # Draw the lamp in the same pass as its owner, so later shutters, tools,
 # porters and animals all mask its bright centre. Counter the twilight tint.
@@ -95,7 +110,10 @@ static func street_light(on: Node2D, pole: Vector2, night: float) -> void:
 		on.draw_rect(Rect2(a-Vector2(1.5,2),Vector2(3,4)),Color(1.0/light.r,.87/light.g,.44/light.b,night))
 
 static func silhouette(kind: String, culture: int) -> Rect2:
-	var visible: Rect2 = Measurements.BOUNDS[key(culture,kind)]
+	var site := key(culture,kind)
+	var visible: Rect2 = Measurements.BOUNDS[site]
+	for mast in Measurements.MASTS.get(site,[]):
+		visible = visible.merge(Rect2(Vector2(mast.x,mast.y-19),Vector2(24,18)))
 	if kind == "mill":
 		var sails: Rect2 = Measurements.BOUNDS[key(culture,"sails")]
 		sails.position += MILL_HUB

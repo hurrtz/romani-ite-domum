@@ -471,8 +471,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
 	var kind: String = site.kind
 	var active: bool = not site.paused and model.connected(cell)
-	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"))
-	Pen.lamps(self,kind,p,model.s.culture,night,elapsed,cell)
+	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	if kind == "mill":
 		var hub := p + Pen.MILL_HUB
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)

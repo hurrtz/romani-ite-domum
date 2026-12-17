@@ -102,8 +102,7 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	if screened(p,on.sight):
 		Pen.dwelling(on,"outpost",p,other,Color(1,1,1,.26))
 		return
-	Pen.dwelling(on,"outpost",p,other)
-	Pen.lamps(on,"outpost",p,other,on.night,t,cell)
+	Pen.dwelling(on,"outpost",p,other,Color.WHITE,cell)
 	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+HOST_MAST,1.2)
 	if e.resolved >= 0:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)

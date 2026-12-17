@@ -66,6 +66,19 @@ func _init() -> void:
 		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)
 	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
+	check_sheet(Pen.STANDARDS,Vector2(28,24),Vector2(2,20))
+	var poles := {}
+	for site in Pen.Measurements.MASTS:
+		var nation := floori(float(site)/Pen.Measurements.STRIDE)
+		var outline := Pen.silhouette(Pen.TYPES[site%Pen.Measurements.STRIDE],nation)
+		for mast in Pen.Measurements.MASTS[site]:
+			assert(not poles.has(mast.z))
+			poles[mast.z]=true
+			for phase in 8:
+				var cut := Frames.bounds(Pen.STANDARDS,mast.z*8+phase)
+				var point := Vector2(mast.x,mast.y)+(cut.position-Pen.STANDARDS.PIVOT)/2
+				assert(outline.encloses(Rect2(point,cut.size/2)))
+	assert(poles.size()==Pen.STANDARDS.ROWS)
 	check_sheet(Pen.LAMPLIGHT,Vector2(160,176),Vector2(80,128))
 	for culture in Pen.HOUSES.size():
 		var sheet = Pen.HOUSES[culture]
