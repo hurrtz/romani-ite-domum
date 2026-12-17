@@ -330,8 +330,8 @@ static func quantity(good: String, units: int) -> String:
 			"olives":"olive","fittings":"fitting","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
 			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
 			"prints":"print", "books":"book", "madder":"madder root",
-			"dyed":"bolt of dyed cloth", "clothes":"fine coat", "pennant":"pennant",
-			"malachite":"load of copper ore", "copper":"copper ingot", "compass":"compass",
+			"dyed":"dyed bolt", "clothes":"fine coat", "pennant":"pennant",
+			"malachite":"copper ore", "copper":"copper ingot", "compass":"compass",
 			"charts":"sea chart", "pastry":"apple tart"}.get(good,name)
 	return "%d %s" % [units,name]
 

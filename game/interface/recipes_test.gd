@@ -24,7 +24,14 @@ func run() -> void:
 			var report: Dictionary = graph.reports[node.good]
 			assert(report.producer == node.kind)
 			assert(report == game.sim.stock_report(node.good))
-			assert(node.children.size() == Book.RECIPES[node.kind].needs.size())
+			var inputs: Dictionary=Book.RECIPES[node.kind].needs
+			if graph.folded and node.level==1:
+				assert(node.children.is_empty() and not graph.nodes.back().children.is_empty())
+				if inputs:
+					var action: String="trace/"+node.good
+					assert(game.hud.hits.any(func(row): return row[1]==action and game.hud.hit(row[0].get_center())==action))
+			else:
+				assert(node.children.size()==inputs.size())
 			for child in node.children:
 				assert(Book.RECIPES[node.kind].needs[child.good]>0)
 			var card: Rect2 = graph.card(node,game.hud.size/2+Vector2(0,27))
