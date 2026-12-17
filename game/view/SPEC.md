@@ -103,3 +103,5 @@ In the market show actual deliveries, leaving spaces for goods still on the road
 Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contracts](merchants_test.gd), [both menus](taproom_test.gd) and [the walk home](homeward_test.gd) with the game running and on reload.
 
 **Decision · 2026-12-17.** When a woodland shift is interrupted, keep the cut trunk, opened soil, young tree or parcel where the resident left it. Leave wildlife grazing until the chase. Avoid holding a flying arrow or bird in the air while a hunter is off duty. Check the [departure and return](outing_test.gd) with the same job before and after a reload.
+
+**Decision · 2026-12-17.** Show all three fittings as the ironmonger fires, strikes and cools them. The joiner saws and the cabinetmaker planes. Let a cooper and hoop fitter drive both rings into place. Keep completed pieces beside the bench until the rest of the batch is ready. Pair the icons and task labels with actual work, including slicing, salting, stitching and hanging. [Verify the equipment, worker positions, sounds and output](fitted_test.gd).
