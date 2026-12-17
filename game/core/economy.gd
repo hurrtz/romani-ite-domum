@@ -3,7 +3,8 @@ extends "village.gd"
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
 const Blueprint = preload("blueprints.gd")
-const HZ := 10
+const Calendar = preload("calendar.gd")
+const HZ := Calendar.HZ
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
 const STORE_LIMIT := 32

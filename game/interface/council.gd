@@ -2,6 +2,7 @@ extends "paint.gd"
 
 const Partners = preload("partners.gd")
 const Watch = preload("../core/garrison.gd")
+const Calendar = preload("../core/calendar.gd")
 const People = preload("../core/communities.gd")
 var game
 var sim
@@ -115,7 +116,7 @@ func council_panel() -> void:
 	var joined := Atlas.joined(s)
 	button(Rect2(x+457,y+13,201,39),"Treasury    %d / %d" % [sim.relics.size(),s.landmarks.size()],"treasury",false,"Inspect your relics and the benefits they bring","chest")
 	Pen.icon(self,"treaty",Vector2(x+700,y+34),33)
-	write("United on day %d" % (1+floori(s.united_tick/1500.0)) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
+	write("United on day %d" % Calendar.day(s.united_tick) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
 	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
 	var status := "Unite three neighbours by agreement or battle to earn 70 shells."
 	if not s.mission.is_empty():

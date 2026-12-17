@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Atlas = preload("../core/landmarks.gd")
+const Calendar = preload("../core/calendar.gd")
 const People = preload("../core/communities.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
@@ -51,7 +52,7 @@ static func draw(on) -> void:
 	on.button(Rect2(x+781,y+598,220,48),"Inspect stores","ledger",false,"Open the island ledger","book")
 
 static func day(tick: int) -> int:
-	return floori(tick/1500.0)+1
+	return Calendar.day(tick)
 
 static func showpiece(on, p: Vector2, cell: int, e: Dictionary, selected: bool) -> void:
 	var box := Rect2(p,Vector2(194,220))

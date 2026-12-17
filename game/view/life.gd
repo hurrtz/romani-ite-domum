@@ -508,7 +508,7 @@ func status_badge(badge: Vector2, paused: bool) -> void:
 		draw_circle(badge + Vector2(0, 4), 1.4, Color("ffba78"))
 
 func draw_wildlife() -> void:
-	if season in [0,1] and fmod(elapsed,150.0)<81.0 and not model.raining():
+	if season in [0,1] and fmod(elapsed,model.Calendar.DAY)<81.0 and not model.raining():
 		for i in 14:
 			var drift := elapsed*(.55+(i%3)*.061)+i
 			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))

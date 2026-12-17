@@ -1,6 +1,7 @@
 extends Node2D
 
 const Paths = preload("roads.gd")
+const Calendar = preload("../core/calendar.gd")
 const Life = preload("life.gd")
 const Weather = preload("weather.gd")
 const Terrain = preload("land.gdshader")
@@ -23,7 +24,7 @@ func _ready() -> void:
 	add_child(weather)
 
 static func snow_cover(seconds: float) -> float:
-	var day := fmod(seconds/150.0,8.0)
+	var day := fmod(seconds/Calendar.DAY,8.0)
 	return smoothstep(6.0,6.21,day)*(1.0-smoothstep(7.78,8.0,day))
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:

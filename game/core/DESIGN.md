@@ -6,6 +6,8 @@
 
 **Decision · 2026-12-17.** Fix the Hall, cell keys and landing for all three radii. On large islands ease the last ridges down before the grid margin and leave water east of the inlet. Use a separate deterministic sample per cell to thin or enrich a seed, preserving ordinary terrain and the guaranteed village ring. Duplicate the [choices](island_options.gd) into each race participant. The [island checks](island_options_test.gd) cover monotonic resource counts and restarting from an empty Hall. The [races](harbour_race_test.gd) run the other town all the way to a lit beacon.
 
+**Decision · 2026-12-17.** Keep the [island clock](calendar.gd) in game time. One second lasts ten steps, one day lasts 150 seconds and the four seasons take two days each. Use the same calendar for dusk, dawn and the days recorded in the council and treasury.
+
 ## Routing
 
 Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.

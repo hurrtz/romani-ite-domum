@@ -193,7 +193,7 @@ func finish_salvage() -> void:
 		reindex()
 
 func day() -> int:
-	return 1 + floori(s.tick / float(150 * HZ))
+	return Calendar.day(s.tick)
 
 func season() -> int:
 	return floori((day() - 1) / 2.0) % 4

@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Calendar = preload("../core/calendar.gd")
 const Visits = preload("visits.gd")
 const Anchors = preload("../art/sockets.gd")
 const Pen = preload("brush.gd")
@@ -32,7 +33,7 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	sim = model
 	seconds = t
 	area = bounds
-	var phase := fmod(seconds / 150.0,1.0)
+	var phase := fmod(seconds / Calendar.DAY,1.0)
 	night = smoothstep(0.5,0.66,phase) * (1.0 - smoothstep(0.8,0.99,phase))
 	var dusk := smoothstep(0.34,0.5,phase) * (1.0-smoothstep(0.51,0.66,phase))
 	dusk += smoothstep(0.83,0.94,phase) * (1.0-smoothstep(0.94,1.0,phase))*0.6
