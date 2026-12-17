@@ -71,6 +71,7 @@ func _init() -> void:
 	var grove=preload("grove.gd")
 	check_sheet(preload("forestry.gd").CHOP,Vector2(80,64),Vector2(40,49))
 	check_sheet(Pen.NATURE,Vector2(128,160),Vector2(64,128))
+	check_sheet(Pen.STONE,Vector2(108,96),Vector2(54,68))
 	check_sheet(grove.STANDING,Vector2(160,160),Vector2(80,132))
 	Frames.prepare(grove.FALL,0)
 	Frames.prepare(grove.FALL,1)

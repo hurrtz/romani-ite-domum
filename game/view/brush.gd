@@ -28,6 +28,8 @@ enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
 const NATURE = preload("../art/nature_atlas.gd")
+const STONE = preload("../art/granite_atlas.gd")
+const Granite = preload("../core/granite.gd")
 const Approach = preload("../core/approach.gd")
 const TYPES = Approach.TYPES
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
@@ -42,6 +44,17 @@ const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Col
 # Use the same stone on the chart and in the settlement.
 static func stone(s: Dictionary) -> Color:
 	return STONE_TINT[s.options.get("landscape",0)]
+
+static func outcrop(s:Dictionary,cell:int) -> int:
+	return OUTCROPS[posmod(hash(Vector2i(Approach.G.seed_key(cell),s.seed)),OUTCROPS.size())]
+
+static func rock(on,s:Dictionary,cell:int,pos:Vector2,scale:float,frost:float,tint:=Color.WHITE) -> void:
+	var step:=Granite.stage(s,cell)
+	var model:=outcrop(s,cell)
+	var atlas=NATURE if step==0 else STONE
+	var frame:int=model if step==0 else (step-1)*OUTCROPS.size()+OUTCROPS.find(model)
+	if frost<1.:Frames.draw(on,atlas,frame,pos,scale,stone(s)*tint)
+	if frost>0.:Frames.draw(on,atlas,frame+(40 if step==0 else 48),pos,scale,tint*Color(1,1,1,frost))
 
 static func winter(on, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
 	var frost: float = on.frost

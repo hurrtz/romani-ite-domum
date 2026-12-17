@@ -12,7 +12,7 @@ const lichen = palette('343939 474d38 606436 7d833d 989d41 b7b74a d6cc62')
 const stratum = n => Math.sin(n) + .42*Math.cos(n*2.7) + .21*Math.sin(n*6.31)
 const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v))
 
-function block(s,x,y,rx,h,stone,moss){
+function block(s,x,y,rx,h,stone,moss,cut=0){
   const shift = rnd(0,599), angle = (random()-.5)*.37
   const side = random()*.44-.02
   const shear = rnd(-3,4)*2
@@ -66,6 +66,16 @@ function block(s,x,y,rx,h,stone,moss){
         stratum(u*6+shift)+Math.sin(yy*1.45+shift)*.62+random()*.6>1.08)
       const ramp = spot?lichen:stone
       const idx = clamp(Math.floor(level+summit*.09)-(spot?2:0),0,ramp.length-1)
+      if(cut>0){
+        // A newly split bench keeps the bottom of the original rock.
+        const lip=cut+.067*r+.033*stratum(u*9+shift)+.06*u
+        if(b<lip)continue
+        if(b<lip+.105){
+          const pale=clamp(Math.round(7.7+depth*1.6-u+.35*stratum(i+shift)),5,9)
+          s.speck(x+i*.5,y+(yy-n)*.5,stone[pale])
+          continue
+        }
+      }
       row.set(i,[ramp,idx])
       s.speck(x+i*.5,y+(yy-n)*.5,ramp[idx])
     }
@@ -98,10 +108,19 @@ const shelves = [
   [[-12,-4,20,24],[11,-4,16,26],[26,1,11,17],[-23,5,15,17],[3,6,22,18],[19,10,8,8],[-18,11,12,8]]
 ]
 
-export function outcrop(s,index,grass) {
+// Work away the high shelves first. The last split comes out of a
+// central block, so the hammer and sledge keep a point of contact.
+// Consume the same noise for an absent slab to preserve the grain on
+// every surviving face, the surrounding grass and the fallen pebbles.
+const discarded={ellipse(){},speck(){}}
+const cuts=[
+  [0,1,3,2,5,6,4],[0,2,3,5,6,1,4],[0,3,2,5,6,4,1],[1,2,0,4,5,6,3],
+  [0,1,3,2,5,6,4],[2,0,3,1,4,6,5],[1,0,3,4,5,6,2],[0,1,3,2,6,5,4],
+]
+export function outcrop(s,index,grass,stage=0) {
   reseed(915+index*1981)
-  s.ellipse(6,0,42,16,0x293628,87)
-  s.ellipse(2,1,38,14,0x233434,136)
+  s.ellipse(6,0,42,16,0x293628,87-6*stage)
+  s.ellipse(2,1,38,14,0x233434,136-12*stage)
   const stone=gneiss[[0,1,0,2,1,0,1,2][index]]
   for(let i=0;i<36;i++){
     const x=rnd(-39,38)
@@ -109,8 +128,9 @@ export function outcrop(s,index,grass) {
     s.ellipse(x,y,rnd(2,9),rnd(1,3),pick([0x303828,0x624a35,0x7d7939]),120)
   }
   grass(-28,0,14);grass(26,3,13)
-  for(const [x,y,rx,h] of shelves[index]){
-    block(s,x,y,rx,h,stone,.68)
+  for(const [id,[x,y,rx,h]] of shelves[index].entries()){
+    const split=Math.max(0,1-[55,47,37,29,23,17,11][stage]/h)
+    block(cuts[index].indexOf(id)<stage?discarded:s,x,y,rx,h,stone,.68,split)
     if (random()<.81) grass(x+rnd(-rx,rx),y+1,rnd(3,8))
   }
   for(let i=0;i<29;i++){

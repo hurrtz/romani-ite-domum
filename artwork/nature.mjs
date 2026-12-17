@@ -4,7 +4,7 @@ import { reseed, rnd, random, pick, palette } from './pixels.mjs'
 
 import {outcrop,pebbles} from './outcrops.mjs'
 import {meadow} from './meadow.mjs'
-const s = new Masonry(128,160,4,10,[64,128])
+let s = new Masonry(128,160,4,10,[64,128])
 const ash = palette('183932 215239 326a38 4b882e 70a032 93ba32 c2da49 e1e75a')
 const oak = palette('213834 2d4d34 416229 56802d 81932b 9eb42d c5c93c efe455')
 const moss = palette('263c35 476133 67883b 95a737 d7c84c')
@@ -84,3 +84,12 @@ for (const [x,y,r] of [[-11,-9,10],[4,-15,14],[11,-6,9],[-3,-7,8]]){
 }
 s.winter('nature',2)
 s.save('nature')
+
+// Six progressively exposed faces for each of the eight island shapes.
+s=new Masonry(108,96,8,6,[54,68])
+for(let step=1;step<=6;step++)for(let i=0;i<8;i++){
+  s.frame((step-1)*8+i)
+  outcrop(s,i,grass,step)
+}
+s.winter('granite',2,null,[128,256])
+s.save('granite')
