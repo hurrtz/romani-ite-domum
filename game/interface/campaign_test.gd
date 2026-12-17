@@ -58,7 +58,7 @@ func cross(port: int) -> void:
 	var plan := Plan.new()
 	plan.plan(game.sim)
 	var visited := {}
-	for tick in 26000:
+	for tick in 42000:
 		if game.step():
 			break
 		if tick%10!=0:

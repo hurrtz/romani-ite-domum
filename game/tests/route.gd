@@ -8,16 +8,17 @@ const G = Sim.G
 const Crossing = preload("../core/crossing.gd")
 const ORDERS := [
 	["saw","mill","oven","house","house","fold","loom","wharf"],
-	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer","house"],
+	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer","court"],
 	["fold","loom","ranch","tanner","stable","saltern"],
-	["saltern","sandpit","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
-	["wharf","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks"]
+	["saltern","sandpit","court","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
+	["wharf","court","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks","court"]
 ]
 var stops := []
 var stage := 0
 
 static func place(sim, kind: String) -> int:
 	var site := -1
+	var stop := -1
 	var best := INF
 	for cell in sim.open_land:
 		if cell==G.at(4,-1) and kind!="light" and sim.s.campaign.port in [0,4]:
@@ -27,21 +28,26 @@ static func place(sim, kind: String) -> int:
 		if sim.can_build(cell,kind,false)!="":
 			continue
 		var route: Array = sim.spur(cell)
-		if route.is_empty():
-			continue
-		var score := 3.0*route.size()+G.offset(cell).length()
+		var flag: int=sim.branch_point(cell) if route.is_empty() else -1
+		if route.is_empty() and flag<0: continue
+		var score := 3.0*(route.size() if route else 7)+G.offset(cell).length()
 		if kind in ["lodge","forester","hunter"]:
 			score+=G.offset(cell).distance_to(Vector2(-3,0))
 		if score<best:
 			best=score
 			site=cell
+			stop=flag
 	assert(site>=0,"No room for "+kind)
+	if stop>=0: assert(sim.add_flag(stop)=="")
 	var reason: String = sim.build(site,kind)
 	assert(reason=="",kind+" "+reason)
 	return site
 
 func plan(sim) -> void:
 	var port: int = sim.s.campaign.port
+	for x in [-2,2,3]:
+		var crossing:=G.at(x,1)
+		if sim.s.roads.has(crossing) and not sim.s.markers.has(crossing): assert(sim.add_flag(crossing)=="")
 	if port in [2,4]:
 		var known: Array = sim.s.landmarks.keys()
 		for n in ([0,1] if port==2 else [1,3,5]):
@@ -53,6 +59,10 @@ func plan(sim) -> void:
 			stops.append([cell,idea.cell,"search" if n==0 else "offer",idea.staff])
 		if port==2:
 			stops.append([known[1],stops.back()[1],"caravan",stops.back()[3]])
+	if port==4:
+		# Keep the valley west of the barracks accessible once the
+		# foundry, smithy and brewery occupy the first street.
+		assert(sim.pave(G.at(0,5),G.at(-2,5))=="")
 	for kind in ORDERS[port]:
 		place(sim,kind)
 
