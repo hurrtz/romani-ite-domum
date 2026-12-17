@@ -3,6 +3,7 @@ extends SceneTree
 const Town = preload("../core/voyage.gd")
 const Layout = preload("workshop_town.gd")
 const Book = Town.Book
+const Disk = preload("../storage/saves.gd")
 
 func _init() -> void:
 	var sim := Town.new()
@@ -48,5 +49,41 @@ func _init() -> void:
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
 	assert(sim.s.team <= sim.s.made.mule+2)
 	assert(sim.households()==7 and sim.s.rigged>0)
+	print("All %d goods on the island at %.1f s" % [Book.GOODS.size(),sim.s.tick*sim.STEP])
+	trades(sim)
 	print("PASS all %d goods, %d market orders, mule training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
 	quit()
+
+func trades(sim) -> void:
+	var s: Dictionary = sim.s
+	Layout.develop(sim,[[-4,6,"factor"],[-3,7,"store"]])
+	var warehouse: int = sim.of_kind("store")
+	var trading: int = sim.of_kind("factor")
+	var factor: Dictionary = s.sites[trading]
+	for i in 4200:
+		sim.advance()
+		if factor.ready and s.sites[warehouse].ready:break
+	assert(factor.ready and s.sites[warehouse].ready)
+	assert(sim.provision(warehouse,"barrel")=="")
+	factor.priority = true
+	var filled := false
+	var minimum := 0
+	var opening: int = s.shells
+	for index in Book.COMMISSIONS.size():
+		var order: Dictionary = Book.COMMISSIONS[index]
+		assert(sim.commission(trading,index,false)=="")
+		for i in 7000:
+			sim.advance()
+			if sim.amount(warehouse,"barrel"):
+				filled = true
+			if factor.order<0:break
+		if factor.order>=0:
+			print(order.name, "  ",sim.status(trading), "  ",factor.stock)
+			print(sim.total_stock())
+		assert(factor.order<0 and s.commissions[index]==1)
+		minimum += order.pay
+		assert(s.shells>=opening+minimum)
+		print("%s fulfilled at %.1f s" % [order.name,s.tick*sim.STEP])
+	assert(filled and factor.output==Book.COMMISSIONS.size())
+	assert(Disk.new().valid({"version":Disk.VERSION,"center":Vector2.ZERO,"zoom":1.0,"state":s}))
+	print("Supplied a storehouse and all special orders with %d active sites and %d carriers" % [s.sites.size(),s.carriers.size()])

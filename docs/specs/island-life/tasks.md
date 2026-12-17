@@ -30,12 +30,12 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 
 Keep each new business useful even after finishing the charter. New build orders must remain optional for existing islands. Use the same names in the handbook, production map, stock ledger, delivery view, architecture and tests.
 
-- [ ] Village. A storehouse for local supplies and a terrace for three households.
-- [ ] Craft. A free forester for replanting and a joiner for furniture.
-- [ ] Food. A hunter for meat and hides, and a salting house to preserve meat.
-- [ ] Guilds. A cooper, a saddler and a trading house for optional special orders.
-- [ ] Metal. Iron fittings and glass made in separate workshops.
-- [ ] Harvest. A sand pit, an olive grove and an oil press.
-- [ ] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
+- [x] Village. A storehouse for local supplies and a terrace for three households.
+- [x] Craft. A free forester for replanting and a joiner for furniture.
+- [x] Food. A hunter for meat and hides, and a salting house to preserve meat.
+- [x] Guilds. A cooper, a saddler and a trading house for optional special orders.
+- [x] Metal. Iron fittings and glass made in separate workshops.
+- [x] Harvest. A sand pit, an olive grove and an oil press.
+- [x] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
 
-First add the 16 elevations, the new goods and field markers. Then connect each group, including additional producers of hides and provisions. Measure all four communities with actual settlements using these chains.
+The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. Still to check across these businesses are the handwork frames, crews, handbook and Mac playtest build.
