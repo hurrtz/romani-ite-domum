@@ -5,6 +5,7 @@ const Trees = preload("../core/forester.gd")
 const Way = preload("walkway.gd")
 const Field=preload("../core/field_walk.gd")
 const Pen = preload("brush.gd")
+const SAPLING=preload("../art/held_sapling_atlas.gd")
 const HANDS = preload("../art/forester_atlas.gd")
 const Doors = preload("doors.gd")
 
@@ -55,8 +56,14 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 			var color := Color("75432d") if i%2 else Color("af6b38")
 			on.draw_line(data.root+offset,data.root+offset+Vector2(4,0),color,2)
 	if not data.visible:
-		if data.phase==Trees.Phase.PLANT:
-			Pen.icon(on,"sapling",data.root+Vector2(0,-10),20)
+		if data.phase in [Trees.Phase.DIG,Trees.Phase.PLANT]:
+			var carrying:=smoothstep(0,.65,data.fraction) if data.phase==Trees.Phase.PLANT else 0.
+			var shift:=lerpf(-10.,13.,carrying)
+			var place:=p+Vector2(-shift if data.flip else shift,-1)
+			var opened:bool=data.phase==Trees.Phase.PLANT and data.frame>=65
+			Pen.Frames.draw(on,SAPLING,int(opened),place)
+		elif data.phase==Trees.Phase.LEAVE and data.fraction>.12:
+			Pen.Frames.draw(on,SAPLING,0,p+Vector2(8,-1))
 		return
 	var index: int = culture*96+data.frame
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if data.flip else 1,1))

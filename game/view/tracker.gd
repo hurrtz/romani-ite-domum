@@ -9,6 +9,7 @@ const Birds = preload("husbandry.gd")
 const Pen = preload("brush.gd")
 const HANDS = preload("../art/tracker_atlas.gd")
 const Doors = preload("doors.gd")
+const BUNDLE=preload("../art/held_catch_atlas.gd")
 const FLIGHT=preload("../art/flight_atlas.gd")
 
 static func shooting(t:float) -> int:
@@ -121,12 +122,17 @@ static func collect(on: Node2D, objects: Array, cell: int) -> void:
 	if working:
 		objects.append([motion.pos.y+3,"hunt",motion.pos,motion,cell])
 	elif motion.phase>=Hunt.Phase.WRAP:
-		objects.append([motion.pos.y+1,"catch",motion.pos])
+		var place:Vector2=motion.pos
+		var stage:=31
+		if motion.phase==Hunt.Phase.WRAP:
+			place.x+=14*motion.side
+			stage=motion.frame-88
+		objects.append([place.y+1,"catch",place,stage,motion.flip])
 
-static func bundle(on:Node2D,where:Vector2) -> void:
-	on.draw_line(where-Vector2(7,0),where+Vector2(6,0),Color("30233a64"),4)
-	Pen.icon(on,"hide",where+Vector2(0,-4),17)
-	Pen.icon(on,"meat",where+Vector2(-3,-8),12)
+static func bundle(on:Node2D,item:Array) -> void:
+	on.draw_set_transform(item[2].round(),0.,Vector2(-1 if item[4] else 1,1))
+	Pen.Frames.draw(on,BUNDLE,item[3],Vector2.ZERO)
+	on.draw_set_transform(Vector2.ZERO)
 
 static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover

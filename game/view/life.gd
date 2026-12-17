@@ -445,7 +445,7 @@ func _draw() -> void:
 			"hunt":
 				if obj[3].visible:staff.mark(obj[4],15,obj[2])
 				Tracker.draw(self,obj[3])
-			"catch": Tracker.bundle(self,obj[2])
+			"catch": Tracker.bundle(self,obj)
 			"bush": Tracker.brush(self,obj[3])
 			"arrow": Tracker.shoot(self,obj[3])
 			"wild": Fauna.draw(self,obj[3],obj[4])

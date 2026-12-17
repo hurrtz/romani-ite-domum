@@ -6,7 +6,8 @@ const s=new Stage(80,64,16,24,[40,49])
 const soil=0x5c3427, earth=0x9b5931, copper=0xd5773e, job=21
 const leaf=palette('173328 1e4a31 2c7531 54a63a a3d837 f0fa7e')
 
-function sapling(x,y,breeze=0,wrapped=true){
+function sapling(x,y,breeze=0,wrapped=true,surface=s){
+  const s=surface
   if(wrapped){
     s.ellipse(x,y,5,4,ink);s.ellipse(x,y-1,4,3,soil)
     s.line(x-4,y,x+2,y+2,sun);s.line(x-3,y-2,x+4,y+1,light)
@@ -115,3 +116,12 @@ for(let n=0;n<4;n++)for(let f=0;f<96;f++){
   s.rim(0xffdf8f,128)
 }
 s.save('forester')
+
+const bed=new Stage(28,32,2,1,[14,25])
+for(let i=0;i<2;i++){
+  bed.frame(i)
+  bed.ellipse(0,0,7,2,soil)
+  sapling(0,-1,1,!i,bed)
+  bed.rim(0xffdf8f,128)
+}
+bed.save('held_sapling')

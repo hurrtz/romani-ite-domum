@@ -10,7 +10,8 @@ const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
 const role=15
 
-function parcel(x,y,tied=1,rolled=1){
+function parcel(x,y,tied=1,rolled=1,surface=s){
+  const s=surface
   const u=round(x),v=round(y)
   at(s,u,v,()=>{
     s.poly([[-7,-1],[-5,-5],[4,-6],[8,-1],[6,4],[-6,4]],canvas[1],ink)
@@ -148,3 +149,15 @@ appendFileSync('game/art/tracker_atlas.gd','\nconst STAGES := '+length+'\nconst 
   '\nconst HAND := Vector2('+grip+')\nconst TIP := Vector2('+(nock[0]+16)+','+nock[1]+')\n')
 const dart=new Stage(28,16,1,1,[20,8])
 dart.frame(0);arrow(dart,[0,0],0);dart.rim(0xffdf8f,123);dart.save('flight')
+
+// If the shift ends while wrapping, leave the same parcel on the
+// ground with the hide rolled as far as the hunter actually got.
+const rest=new Stage(40,24,8,4,[17,19])
+for(let i=0;i<32;i++){
+  const u=i/31
+  rest.frame(i)
+  rest.ellipse(0,0,9,2,ink,96)
+  parcel(0,-4,ease(.23,.68,u),ease(.1,.45,u),rest)
+  rest.rim(0xffdf8f,123)
+}
+rest.save('held_catch')
