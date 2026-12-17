@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const IslandFrames = preload("../view/frames.gd")
 const Disk = preload("saves.gd")
 const Plan = preload("../tests/route.gd")
 var folder := OS.get_cache_dir().path_join("alderwake-story-%d"%Time.get_ticks_usec())
@@ -29,6 +30,7 @@ func run() -> void:
 	assert(game.front and game.journal.times.is_empty())
 	game.queue_free()
 	await process_frame
+	assert(IslandFrames._loading.is_empty(),"A removed island still holds a pending texture read")
 	boot()
 	assert(game.welcome.current.port==0 and game.journal.unlocked==0)
 	game.act("continue")
@@ -60,6 +62,7 @@ func run() -> void:
 	assert(FileAccess.file_exists(seal))
 	game.queue_free()
 	await process_frame
+	assert(IslandFrames._loading.is_empty(),"A removed island still holds a pending texture read")
 	boot()
 	assert(game.journal.best(0)==done and game.journal.unlocked==1)
 	game.act("continue")
@@ -73,6 +76,7 @@ func run() -> void:
 	assert(not game.sim.s.has("campaign") and game.journal.unlocked==1)
 	game.queue_free()
 	await process_frame
+	assert(IslandFrames._loading.is_empty(),"A removed island still holds a pending texture read")
 	# Recover the chapter from its finished manual slot. A failure to
 	# write the stamp must not prevent the island from loading.
 	assert(DirAccess.remove_absolute(seal)==OK)
@@ -93,6 +97,7 @@ func run() -> void:
 	assert(game.sim.s.campaign.done<0 and game.sim.s.tick==0)
 	game.queue_free()
 	await process_frame
+	assert(IslandFrames._loading.is_empty(),"A removed island still holds a pending texture read")
 	for name in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)

@@ -190,9 +190,13 @@ func shutdown() -> void:
 	set_process(false)
 	set_process_input(false)
 	sound.shutdown()
-	Frames.release()
 	await sound.drain()
 	get_tree().quit()
+
+func _exit_tree() -> void:
+	# An already queued draw can request another tree while audio drains.
+	# This also covers a scene removed without a window close.
+	Frames.release()
 
 func store_game(slot: String) -> bool:
 	if front:
