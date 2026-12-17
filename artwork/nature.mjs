@@ -1,7 +1,6 @@
 import { Seasonal } from './winter.mjs'
 import { reseed, rnd, random, pick, tint, palette } from './pixels.mjs'
 
-import {hull} from './hull.mjs'
 import {outcrop,pebbles} from './outcrops.mjs'
 import {meadow} from './meadow.mjs'
 let s = new Seasonal(128,160,4,10,[64,128])
@@ -145,8 +144,6 @@ s.rect(-2,-21,4,22,ink);s.rect(-1,-20,2,20,0xa55d36);s.rect(-1,-19,1,18,0xedbe72
 s.poly([[-7,-18],[8,-18],[12,-15],[8,-12],[-7,-12]],0xb05a36,ink)
 s.line(-6,-17,8,-17,0xffc767);s.line(-3,-15,6,-15,0x663735)
 s.poly([[6,-10],[-7,-10],[-10,-7],[-7,-5],[6,-5]],0x316469,ink);s.line(-7,-9,5,-9,0x78b391)
-s.frame(13)
-hull(s,0,3,-.5,3,true)
 s.frame(14)
 for(let i=0;i<3;i++){
   const x=i*14-11,y=i===1?4:-3
@@ -157,6 +154,21 @@ for(let i=0;i<3;i++){
 s.frame(15)
 for(let j=0;j<9;j++) grass(rnd(-38,38),rnd(-9,9),rnd(4,10))
 meadow(s)
+// Wild roses bloom along the sunny paths in summer. Maritime art now
+// lives entirely in the fleet and shipyard sheets.
+s.frame(13)
+reseed(3955)
+shadow(0,0,26);grass(1,1,18)
+for (const [x,y,r] of [[-11,-9,10],[4,-15,14],[11,-6,9],[-3,-7,8]]){
+  leaves(x,y,r,ash,3)
+  for(let n=0;n<r*.42;n++){
+    const u=x+rnd(-r+3,r-3),v=y+rnd(-5,3)
+    s.ellipse(u,v,2,2,0x762f34)
+    s.line(u-2,v,u+1,v,0xe73938)
+    s.line(u-1,v-1,u+1,v-2,0xff8071)
+    s.dot(u,v,0xffbf60)
+  }
+}
 s.winter('nature')
 s.save('nature')
 
