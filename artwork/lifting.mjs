@@ -1,29 +1,40 @@
+import {bole} from './bark.mjs'
+import {Stage} from './stage.mjs'
 import {Sheet} from './pixels.mjs'
+import {resident} from './identity.mjs'
+import {arm} from './limbs.mjs'
+import {posture} from './posture.mjs'
 import {citizen,poses} from './citizen.mjs'
 import {pack} from './atlas.mjs'
 import {chair,cask,pane,hod} from './trade-props.mjs'
 import {at,ink,wood,oak,sun,light,iron,steel,shine,round} from './yard.mjs'
 
 const lifters=new Sheet(96,96,48,48,[48,86])
+const arms=new Sheet(96,96,48,48,[48,86])
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 for(let n=0;n<4;n++)for(const [i,role] of roles.entries()){
   for(let d=0;d<4;d++)for(let f=0;f<12;f++){
     lifters.frame((n*12+i)*48+d*12+f)
     const walk=f<8,drop=walk?([2,6].includes(f)?-1:0):2*(f-7)
     const grip=drop-15,side=d>=2?-1:1
-    citizen(lifters,n,role,d,walk?poses.walk:poses.idle,f%8,false,{
-      near:[-2,grip+1-side],far:[5,grip+side*2],lean:1+round(drop*.4),dip:drop,nod:0,raised:true
-    })
+    const pose=walk?poses.walk:poses.idle
+    const hands={near:[-2,grip+1-side],far:[5,grip+side*2],lean:1+round(drop*.4),dip:drop,nod:0,raised:true}
+    citizen(lifters,n,role,d,pose,f%8,false,hands)
+    const person=resident(n,role)
+    const limb=posture(person,d,pose,f%8,hands).near
+    arms.frame((n*12+i)*48+d*12+f).flip=lifters.flip
+    arm(arms,person,limb,true)
     lifters.rim(0xffdf8f,101)
   }
 }
 pack(lifters,'lifters',2)
+pack(arms,'grips',2)
 
 // The same stocks in transit across a downhill road or lashed to a saddle.
 // Flip horizontally for the other slope. Feet, cargo and palms share a rise.
-const s=new Sheet(72,52,9,2,[36,27])
+const s=new Stage(72,52,9,2,[36,27])
 function draw(type,onAnimal){
-  const half=(onAnimal?16:type===0?26:21)
+  const half=onAnimal?16:21
   const step=x=>round(x*(onAnimal?.21:.50))
   const line=(dy,c,a=-half,b=half)=>s.line(a,step(a)+dy,b,step(b)+dy,c)
   function strap(x,h){
@@ -35,29 +46,43 @@ function draw(type,onAnimal){
     s.dot(x-1,y+1,shine)
   }
   if(type===0){
-    // Full round trunk, lighter vertical split, growth rings, tied ends.
-    for(const [j,col] of [ink,sun,0xc96d30,0x82372a,0xb05d2c,oak,0x79312c,wood,wood,ink].entries())line(j-5,col)
-    for(let i=-half+1;i<=half-4;i+=5){
-      const y=step(i)
-      s.line(i,y-4,i+3,y-2,light)
-      s.line(i+1,y,i+3,y+1,wood);s.dot(i+2,y+2,0xa34b2c)
-    }
-    const a=step(half)
-    s.ellipse(half,a,4,5,ink);s.ellipse(half,a,3,4,light)
-    s.ellipse(half,a,2,3,oak);s.ellipse(half,a,1,2,sun)
-    s.dot(half,a,wood);s.dot(half-2,a-2,shine)
-    strap(-half+5,4);strap(half-9,4)
+    const u=2*half,v=2*step(half)
+    s.fine(()=>bole(s,-u,-v,u,v,onAnimal?8:9,true))
   }else if(type===1){
-    for(const z of [-3,1]){
-      line(z-2,ink)
-      line(z-1,shine);line(z,light);line(z+1,0xdf8334);line(z+2,wood)
-      const y=step(half)
-      s.line(half-1,y+z-2,half+3,y+z-4,ink)
-      s.rect(half,y+z-2,4,4,wood)
-      s.line(half,y+z-1,half+2,y+z-2,sun)
-      line(z,0xec922e,-5,4)
-    }
-    strap(-half+6,5);strap(half-6,5)
+    s.fine(()=>{
+      const k=x=>round(x*(onAnimal?.21:.50))
+      const a=half*2-3, b=k(a)
+      // Two sawn planks. The cut ends are perpendicular to the long face.
+      for(let z of [1,-7]){
+        for(const [j,c] of [ink,shine,light,0xf5c15f,sun,0xc67332,wood,ink].entries()){
+          s.line(-a,-b+z+j,a,b+z+j,c)
+        }
+        s.poly([[a,b+z],[a+6,b+z-3],[a+6,b+z+3],[a,b+z+7]],oak,ink)
+        s.line(a+2,b+z,a+5,b+z-2,light)
+        s.line(a+1,b+z+4,a+4,b+z+2,wood)
+        s.line(-a+6,-b+3+z,a-5,b-3+z,0xf4c357)
+        for(let x of [-16,5,14]){
+          s.line(x,k(x)+z+3,x+4,k(x+4)+z+3,0xe49242)
+          s.dot(x+1,k(x)+z+4,0xc26c35)
+        }
+        if(z<0){
+          s.poly([[-a,-b+z],[-a+6,-b+z-3],[a+6,b+z-3],[a,b+z]],0xedb34e,ink)
+          s.line(-a+3,-b+z,a+1,b+z-1,shine)
+          s.line(-a+7,-b+z-2,a+3,b+z-3,light)
+          s.line(-a+15,-b+z+4,a-15,b+z-10,sun)
+        }
+      }
+      for(const x of [10-a,a-9]){
+        const v=k(x)
+        for(let j=-3;j<=3;j++){
+          const c=[ink,0x29716d,0x89e2bd,0x144757,0x40999b,0x207176,ink][j+3]
+          s.line(x+j+4,v-10,x+j,v-7,c)
+          s.line(x+j,v-7,x+j-1,v+7,c)
+        }
+        s.ellipse(x,v+2,3,2,ink);s.dot(x-1,v+1,shine)
+        s.line(x-1,v,x+1,v+2,0x87ddd3)
+      }
+    })
   }else if(type>=4){
     const y=onAnimal?2:7
     if(!onAnimal){

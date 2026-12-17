@@ -4,7 +4,8 @@ const Relay = preload("../core/relay.gd")
 const Haul = preload("hauling.gd")
 const Pen = preload("brush.gd")
 const CREW = preload("../art/lifters_atlas.gd")
-const CARGO = preload("../art/freight.png")
+const GRIPS = preload("../art/grips_atlas.gd")
+const CARGO = preload("../art/freight_atlas.gd")
 const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
 
 static func formation(centre: Vector2, v: Vector2, hands: int, gather := 1.0) -> Array:
@@ -17,11 +18,10 @@ static func formation(centre: Vector2, v: Vector2, hands: int, gather := 1.0) ->
 	return [centre]
 
 static func parcel(on: Node2D, good: String, p: Vector2, v: Vector2, animal: bool, small := false) -> void:
-	var size := Vector2(72,52)
-	var source := Rect2(Vector2(LOADS.find(good),int(animal))*size,size)
+	var i := LOADS.find(good)+int(animal)*LOADS.size()
 	var scale := (.59 if small else .73) if animal else 1.0
 	on.draw_set_transform(p.round(),0.0,Vector2(-scale if v.x*v.y<0 else scale,scale))
-	on.draw_texture_rect_region(CARGO,Rect2(Vector2(-36,-27),size),source)
+	Pen.Frames.draw(on,CARGO,i,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)
 
 static func panniers(on: Node2D, point: Vector2, person: Dictionary, v: Vector2, step: int) -> void:
@@ -72,11 +72,9 @@ static func team(on: Node2D, person: Dictionary, p: Vector2, v: Vector2, dir: in
 			continue
 		var index: int = (n*12+slot)*48+dir*12+f
 		Pen.Frames.draw(on,CREW,index,foot,1.0,tint)
-		var wrist := Vector2(-2*signf(v.x),dy+(0 if v.y>0 else 2))-Vector2(2,2)
-		wrists.append([index,foot,wrist])
+		wrists.append([index,foot,tint])
 	if load:
 		parcel(on,load,p+Vector2(0,dy),v,false)
-		# The near hand overlaps the bark, lashings or shoulder pole.
-		var palm := Vector2(5,5)
+		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
-			Pen.Frames.patch(on,CREW,pair[0],pair[1],Rect2(pair[2],palm))
+			Pen.Frames.draw(on,GRIPS,pair[0],pair[1],1.0,pair[2])
