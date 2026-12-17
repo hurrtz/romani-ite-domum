@@ -66,7 +66,13 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 	Wildlife.start(s)
 	reindex()
 
-func put(cell: int, kind: String, ready: bool) -> void:
+# Installed districts explicitly include their entrance flags. Player orders
+# get only the connections in the chosen preview.
+func put(cell: int, kind: String, ready: bool, district := true) -> void:
+	if district:
+		for d in G.STEPS:
+			if s.roads.has(cell+d):
+				s.markers[cell+d]=true
 	s.sites[cell] = {
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
@@ -257,7 +263,7 @@ func build(cell: int, kind: String, auto_road := true) -> String:
 	if reason != "":
 		return reason
 	var link := spur(cell) if auto_road else []
-	put(cell, kind, false)
+	put(cell, kind, false, false)
 	Streets.lay(s,link)
 	reindex()
 	return ""
