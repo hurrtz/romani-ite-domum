@@ -379,7 +379,7 @@ func _process(delta: float) -> void:
 			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
 			release_camera()
-		pan(move.limit_length() * (600.0 * delta / magnification))
+			pan(move.limit_length() * (600.0 * delta / magnification))
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
 	if citizen>=0:

@@ -51,7 +51,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	life.frost = snow_cover(seconds)
 	surface.set_shader_parameter("snow",life.frost)
 	var bounds := Rect2(center - size / zoom / 2, size / zoom)
-	var light := weather.update_time(town, seconds, bounds)
+	var light := weather.update_time(town,seconds,Rect2(-position/scale,size/scale))
 	surface.set_shader_parameter("tint",light)
 	surface.set_shader_parameter("shower",weather.precipitation)
 	tracks.modulate = light
