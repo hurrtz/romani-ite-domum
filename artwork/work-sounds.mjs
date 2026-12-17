@@ -376,3 +376,82 @@ for(let j=0;j<3;j++){
 }
 leafEcho()
 finish()
+
+// Air in a long hollow pipe, and the soft trilling resonance of a pane.
+begin('breath',1.31)
+for(const span of [[.02,1.12],[.86,.39]]){
+  const [a,d]=span
+  rustle(a,d,.38,.29)
+  let air=0
+  layer(a,d,.034,(t,f)=>{
+    air+=tau/rate*(338-135*f+164*noise())
+    return (sine(air)+.15*sine(2*air))*sine(f*Math.PI)**2
+  })
+}
+leafEcho()
+finish()
+
+begin('crystal',1.33)
+for(const [at,freq,vol] of [[.01,1134,.15],[.095,892,.179]]){
+  for(const [i,r] of [1,1.008,2.38,4.14,6.91].entries()){
+    const k=freq*r
+    layer(at,1.18/(1+.38*i),vol/(1+.39*i),(t,f)=>sine(tau*k*t)*Math.exp(-5.4*f)*Math.min(1,t*1200))
+  }
+  rustle(at,.04,.16,.66)
+}
+hit(.11,182,[1,1.97],.241,.31,.68)
+rustle(.13,.25,.24,.18)
+finish()
+
+begin('hoop',.76)
+rustle(.01,.13,.33,.31)
+hit(.071,127,[1,1.56,2.32,2.67],.68,.37,.56)
+hit(.073,632,[1,1.06,2.42,3.98],.22,.65,.31)
+hit(.108,320,[1,1.44],.12,.28,.52)
+finish()
+
+begin('sift',1.34)
+for(const a of [.01,.31,.72]){
+  rustle(a,.48,.21,.78)
+  hit(a+.05,187+noise()*12,[1,1.45,3.8],.15,.22,.33)
+  for(let i=0;i<100;i++){
+    layer(a+.27*random(),.012,.014+.058*random(),(t,f)=>noise()*Math.exp(-f*13))
+  }
+}
+leafEcho()
+finish()
+
+begin('stitch',.83)
+hit(.048,281,[1,1.49,2.61],.15,.14,.53)
+rustle(.027,.29,.43,.45,35)
+rustle(.273,.31,.47,.23,18)
+let fibre=0
+layer(.301,.17,.082,(t,f)=>{
+  fibre+=tau/rate*(413+625*f+128*sine(t*119)+105*noise())
+  return sine(fibre)*sine(f*Math.PI)**.86*(.54+.34*sine(t*207))
+})
+hit(.45,261,[1,1.24,2.67],.137,.21,.76)
+leafEcho()
+finish()
+
+begin('stamp',.52)
+rustle(.005,.101,.39,.33,19)
+hit(.077,92,[1,1.14,1.83,2.6,3.94,5.6],.68,.39,.68)
+hit(.097,211,[1,1.34],.21,.19,.88)
+rustle(.189,.18,.16,.55)
+finish()
+
+begin('quill',1.22)
+for(const [start,length] of [[.013,.16],[.132,.107],[.204,.31],[.598,.19],[.71,.12],[.878,.24]]){
+  const pitch=650+120*random()
+  rustle(start,length,.27+.23*random(),.52)
+  let grain=0
+  layer(start,length,.029,(t,f)=>{
+    grain+=tau/rate*(pitch+358*f+161*noise())
+    return sine(grain)*sine(f*Math.PI)**1.62
+  })
+}
+hit(.018,247,[1,1.43,2.2,3.1],.12,.13,.3)
+hit(.61,233,[1,1.34,2.4],.077,.13,.5)
+leafEcho()
+finish()

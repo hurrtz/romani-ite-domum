@@ -51,11 +51,11 @@ func run() -> void:
 			assert(cue[1]>0 and cue[1]<1)
 	# Every production cue must actually trigger at the right speed, including
 	# very short phases as the pottery and cider press finish their batches.
-	for row in preload("../tests/workshop_town.gd").GARDEN:
-		var kind: String = row[2]
-		assert(kind in Work.SOUNDS,kind)
+	for kind in Work.SOUNDS:
 		var plot := G.at(2,0)
 		sim.put(plot,kind,true)
+		if kind=="factor":
+			assert(sim.commission(plot,0,false)=="")
 		var site: Dictionary = sim.s.sites[plot]
 		var heard := []
 		var span := sim.work_seconds(site)

@@ -4,6 +4,8 @@ const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"breath":preload("work/breath.wav"),"crystal":preload("work/crystal.wav"),"hoop":preload("work/hoop.wav"),
+	"sift":preload("work/sift.wav"),"stitch":preload("work/stitch.wav"),"quill":preload("work/quill.wav"),"stamp":preload("work/stamp.wav"),
 	"chop":preload("work/chop.wav"),"drag":preload("work/drag.wav"),"fall":preload("work/fall.wav"),
 	"planks":preload("work/planks.wav"),"saw":preload("work/saw.wav"),"scrape":preload("work/scrape.wav"),
 	"hammer":preload("work/hammer.wav"),"granite":preload("work/granite.wav"),"anvil":preload("work/anvil.wav"),
@@ -20,17 +22,17 @@ const CLIPS := {
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
 const SOUNDS := {
-	"factor":[["cloth",0.23],["planks",0.55],["coins",0.93]],
-	"quartermaster":[["cloth",0.17],["ceramic",0.44],["planks",0.82]],
-	"joiner":[["scrape",0.2],["hammer",0.31,1,0.65],["planks",0.84]],
-	"cooper":[["planks",0.14],["hammer",0.36,1,0.75]],
-	"saddler":[["scrape",0.2],["cloth",0.3,1.48,0.75],["coins",0.89]],
-	"sandpit":[["dig",0.18,1.33,0.75],["pail",0.84]],
+	"factor":[["quill",.08,2.14,.42],["coins",.47],["stamp",.78],["cloth",.94]],
+	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13],["planks",.425,13]],
+	"joiner":[["scrape",.111,1.275,.405],["hammer",.453,1.0,.85],["planks",.86]],
+	"cooper":[["planks",.14],["hoop",.226,1,.79]],
+	"saddler":[["scrape",0.2],["stitch",.29,1.214,.75],["coins",0.89]],
+	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85],["pail",.895]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
-	"oil":[["press",0.16,1.33,0.72],["ceramic",0.83]],
-	"glassworks":[["fire",0.17,2,0.75],["ceramic",0.91]],
+	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765],["ceramic",.88]],
+	"glassworks":[["fire",.06],["breath",.179,1.83,.42],["scrape",.56],["crystal",.779]],
 	"fitter":[["anvil",0.16,1,0.75],["coins",0.93]],
-	"curer":[["rake",0.31],["cloth",0.76]],
+	"curer":[["sift",.18,1.61,.53],["cloth",.65],["stitch",.795]],
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
@@ -66,7 +68,8 @@ const SOUNDS := {
 	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
+const TRIM := {"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
+	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
 var source
