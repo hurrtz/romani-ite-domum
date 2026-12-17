@@ -3,6 +3,7 @@ extends "bench.gd"
 const Harvest = preload("harvest.gd")
 const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
+const Merchants = preload("merchants.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
 	"reedbed":7,
@@ -67,7 +68,9 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if Craft.YARDS.has(kind):
 		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
+		if kind=="market":Merchants.hitch(on,base,b)
 		Craft.draw(on,kind,base,ratio,b.facing,held)
+		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
 			if celebration.get("stage")=="open":
@@ -159,7 +162,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"market","inn":
+		"inn":
 			prop(on,23,front,0.74)
 			if not busy:
 				return
@@ -168,7 +171,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 			if not goods.is_empty():
 				var list := goods.keys()
 				part = list[mini(list.size()-1,int(phase*list.size()))]
-			if kind in ["inn","market"]:
+			if kind=="inn":
 				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
 				if part:
 					Pen.icon(on,part,front-Vector2(1,14),15)

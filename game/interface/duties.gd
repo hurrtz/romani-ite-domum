@@ -69,7 +69,10 @@ const SHIFTS := {
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
 	"pantry":[["Setting the spit",.13,"Smoking fish",.28,"Glazing with honey",.55,"Bringing fish to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
 	"inn":[["Preparing the feast"],["Serving at the table"]],
-	"market":[["Laying out the goods"],["Checking the ledger"]],
+	"market":[
+		["Setting the blind",.23,"Showing the goods",.55,"Packing the sale",.81,"Reopening the stall"],
+		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Counting shells"]
+	],
 	"barracks":[
 		["Coaching the shots",.36,"Collecting arrows",.49,"Bracing the shield",.79,"Ending the drill"],
 		["Giving the signal",.38,"Watching the line",.49,"Calling the strikes",.8,"Taking the salute"],

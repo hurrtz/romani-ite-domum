@@ -19,6 +19,10 @@ static func work_area(kind: String, culture: int, side:=0) -> Rect2:
 		for index in range(first+1,first+sheet.PER_BANK):
 			bounds=bounds.merge(Pen.Frames.bounds(sheet,index))
 		footprints[key]=Rect2(Workshop.Craft.pivot(kind,culture)+(bounds.position-sheet.PIVOT)/sheet.DENSITY,bounds.size/sheet.DENSITY)
+	if kind=="market":
+			var hitch:Rect2=Workshop.Merchants.MULE_BOUNDS
+			hitch.position+=Workshop.Craft.pivot(kind,culture)
+			footprints[key]=footprints[key].merge(hitch)
 	var area:Rect2=footprints[key]
 	if Workshop.Craft.axis(kind,culture,side).x<0:area.position.x=-area.end.x
 	return area

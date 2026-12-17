@@ -57,8 +57,6 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float) -> void:
 	match b.kind:
 		"foundry":
 			station(on,p+Vector2(39,14),0,t*.84)
-		"market":
-			station(on,p+Vector2(32,19),2,t*.49)
 		"inn":
 			var u := smoothstep(.1,.45,ratio)-smoothstep(.59,.98,ratio)
 			var pos := p+Vector2(-38+u*7,5+u*17)

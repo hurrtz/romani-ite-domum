@@ -243,11 +243,21 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 	var point := box.get_center()-visible.get_center()*factor
 	house(on,kind,point,culture,factor)
 
-static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
+static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF) -> void:
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE * roundf(size*1.17)
-	on.draw_texture_rect_region(GOODS, Rect2((point - span/2).round(), span), src)
+	var target:=Rect2((point-span/2).round(),span)
+	if top>=target.end.y:return
+	if top>target.position.y:
+		# Clip the source and destination equally. A blind passing over
+		# a shelf conceals its contents without moving or scaling them.
+		var edge:=src.size.y*(top-target.position.y)/target.size.y
+		src.position.y+=edge
+		src.size.y-=edge
+		target.size.y=target.end.y-top
+		target.position.y=top
+	on.draw_texture_rect_region(GOODS,target,src)
 
 static func cache(on: CanvasItem, id: int, step: int, point: Vector2, factor := 1.0, frost := 0.0) -> void:
 	var size := Vector2(128,112)
