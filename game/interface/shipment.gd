@@ -59,7 +59,9 @@ func refresh(game, delta: float) -> void:
 	runner = q.runner
 	var position := G.pos(q.path[q.cursor])
 	spot = position
-	if runner>=0:
+	if q.has("slot"):
+		spot=Life.queue_spot(q.path[q.cursor],q.slot)
+	elif runner>=0:
 		var p: Dictionary = town.s.carriers[runner]
 		var person := Life.person_pos(p,town,game.accumulator/town.STEP)
 		# An empty worker is still on the way to collect the parcel.
@@ -86,7 +88,7 @@ func mark(on: Node2D, town) -> void:
 		if town.sections.flags.has(q.path[i]) or q.path[i]==target:
 			on.draw_circle(b,6,Color("402827"))
 			on.draw_circle(b,4,Color("ffdf77"))
-	if runner<0:
+	if runner<0 and not q.has("slot"):
 		on.draw_set_transform(spot,0,Vector2(1,.48))
 		on.draw_arc(Vector2.ZERO,18,0,TAU,32,Color("ffde74"),3,true)
 		on.draw_set_transform(Vector2.ZERO)

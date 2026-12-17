@@ -63,6 +63,7 @@ var mules := {}
 var rigs := {}
 var focus := -1
 var subject := -1
+var parcel := -1
 var citizen := -1
 var show_marker := false
 var tracking := false
@@ -178,8 +179,8 @@ func collect_roadside(objects: Array) -> void:
 			continue
 		var cell: int = q.path[q.cursor]
 		if not queues.has(cell):
-			queues[cell] = []
-		queues[cell].append(q.good)
+			queues[cell] = {}
+		queues[cell][q.get("slot",queues[cell].size())]=key
 	for r in model.sections.flags:
 		var pole := G.pos(r) + Vector2(-14,-4)
 		if visible_area.has_point(pole):
@@ -187,21 +188,38 @@ func collect_roadside(objects: Array) -> void:
 			# stop, including the rear member of a three-person lift.
 			objects.append([pole.y-19, "flag", pole, r])
 			if queues.has(r):
-				objects.append([pole.y+20,"stack",pole+Vector2(7,14),queues[r]])
+				objects.append([pole.y+20,"stack",pole+Vector2(7,14),r,queues[r]])
 	for r in queues:
 		if not model.sections.flags.has(r):
 			var p := G.pos(r) + Vector2(17,10)
 			if visible_area.has_point(p):
-				objects.append([p.y+5,"stack",p,queues[r]])
+				objects.append([p.y+5,"stack",p,r,queues[r]])
 
-func draw_queue(p: Vector2, goods: Array) -> void:
-	for i in goods.size():
-		var col:=i%4
-		var row:=floori(i/4.0)
-		var point:=p+Vector2((col-row-1)*11.0,(col+row-2)*5.5)
+static func queue_offset(i: int) -> Vector2:
+	var col:=i%4
+	var row:=floori(i/4.0)
+	return Vector2((col-row-1)*11.0,(col+row-2)*5.5)
+
+static func queue_spot(cell: int, slot: int) -> Vector2:
+	return G.pos(cell)+Vector2(-7,10)+queue_offset(slot)
+
+func draw_queue(p: Vector2, goods: Dictionary) -> void:
+	var places:=goods.keys()
+	places.sort()
+	for i in places:
+		var point:=p+queue_offset(i)
 		draw_line(point + Vector2(-5,2),point + Vector2(5,5),Color("31212c7a"),4)
 		draw_line(point + Vector2(-4,3),point + Vector2(3,5),Color("33212aba"),2)
-		Pen.icon(self,goods[i],point,13)
+		Pen.icon(self,model.s.freight[goods[i]].good,point,13)
+
+func mark_parcel() -> void:
+	if not show_marker or not model.s.freight.has(parcel): return
+	var q: Dictionary=model.s.freight[parcel]
+	if not q.has("slot"): return
+	var point:=queue_spot(q.path[q.cursor],q.slot)
+	draw_circle(point,9,Color("221620be"))
+	draw_arc(point,8,0,TAU,24,Color("ffe07c"),1.4,true)
+	Pen.icon(self,q.good,point,13)
 
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
@@ -452,12 +470,13 @@ func _draw() -> void:
 				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
 				if obj[3]%4==2:
 					Pen.street_light(self,obj[2],night)
-			"stack": draw_queue(obj[2],obj[3])
+			"stack": draw_queue(obj[2],obj[4])
 			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
 	staff.draw(self)
+	mark_parcel()
 
 # Give each approach its own spot around the pole. A team shares a lane,
 # so a turn never swaps the mule from one side of the driver to the other.

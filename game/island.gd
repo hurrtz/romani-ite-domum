@@ -406,6 +406,7 @@ func _process(delta: float) -> void:
 			sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.citizen=citizen
+	world.life.parcel=shipment.key
 	world.life.subject = resident if not hidden_ui or follow else -1
 	if shipment.key>=0:
 		world.life.subject = shipment.runner

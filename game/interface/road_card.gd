@@ -70,15 +70,25 @@ static func slots(on, cell: int, x: float, y: float) -> void:
 	var inbound: Array=store.arriving.get(cell,[])
 	var count:="%d / %d here  ·  %d due"%[held.size(),Store.CAPACITY,inbound.size()]
 	on.write(count,x+132,y+90,15,on.ORANGE if held.size()==Store.CAPACITY else on.IVORY,on.heavy,on.R,182)
-	var ids:=held+inbound
+	var ids:={}
+	for key in held:
+		ids[s.freight[key].slot]=key
+	# Reservations appear in the remaining spaces. Only a physical
+	# delivery claims a particular spot until its next pickup.
+	var due:=0
+	for i in Store.CAPACITY:
+		if due==inbound.size(): break
+		if not ids.has(i):
+			ids[i]=inbound[due]
+			due+=1
 	for i in Store.CAPACITY:
 		var frame:=Rect2(x+40*i,y+121,34,35)
-		if i>=ids.size():
+		if not ids.has(i):
 			on.plate(frame,on.INK,4)
 			on.draw_circle(frame.get_center(),1.6,on.LINE)
 			continue
 		var q: Dictionary=s.freight[ids[i]]
-		var here:=i<held.size()
+		var here:=q.has("slot")
 		var label: String=Book.GOODS[q.good]+"  ·  "+("At flag" if here else "On the way")
 		var hot: bool=on.register(frame,"parcel/"+str(ids[i]),label+"  ·  Follow to "+Book.NAMES[s.sites[q.to].kind])
 		on.plate(frame,on.GOLD if hot else (on.LINE if here else on.MINT),4)

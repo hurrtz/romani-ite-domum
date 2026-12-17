@@ -57,8 +57,10 @@ func run() -> void:
 			places[cell] = true
 			await frame("queue"+str(places.size()))
 			assert(camera.key==order and camera.runner==-1)
-			assert(camera.spot.distance_to(G.pos(cell))<18.0)
+			assert(camera.spot==camera.Life.queue_spot(cell,target.slot))
 		camera.refresh(game,1./60)
+		if target.has("slot"):
+			assert(camera.spot==camera.Life.queue_spot(cell,target.slot))
 		assert(camera.key==order)
 	await frame("delivered")
 	assert(game.selected==G.HOME and camera.key==-1 and sim.s.deliveries==1)
