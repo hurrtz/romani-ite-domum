@@ -74,3 +74,24 @@ const FRAMES := [
 	71631209,1500914006,71631329,1500914006,71631449,1500914006,71631569,1500914006,71631689,1500914006,71631809,1500914006,71631929,1500914006,77594625,1500914006,
 	77594745,1500914006,77594865,1500914006,77594985,1500914006,77595105,1500914006,77595225,1500914006,77595345,1500914006,77595465,1500914006,77595585,1500914006,
 ]
+
+const CAST := {
+	21:[
+		null,Vector2(-30,3),Vector2(-30,3),Vector2(-30,3),Vector2(-29,3),Vector2(-28,3),Vector2(-28,3),Vector2(-27,3),
+		Vector2(-26,3),Vector2(-25,3),Vector2(-24,3),Vector2(-23,3),Vector2(-22,3),Vector2(-21,3),Vector2(-20,3),Vector2(-19,3),
+		Vector2(-18,3),Vector2(-18,3),Vector2(-17,3),Vector2(-17,3),Vector2(-17,4),Vector2(-17,4),Vector2(-19,4),Vector2(-21,4),
+		Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),
+		Vector2(-21,4),Vector2(-20,4),Vector2(-18,4),Vector2(-17,4),Vector2(-17,4),Vector2(-18,4),Vector2(-20,4),Vector2(-22,4),
+		Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),
+		Vector2(-21,4),Vector2(-19,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-19,4),Vector2(-21,4),Vector2(-22,4),
+		Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),
+		Vector2(-22,4),Vector2(-22,4),Vector2(-22,4),Vector2(-19,4),Vector2(-19,4),Vector2(-19,4),Vector2(-19,4),Vector2(-19,4),
+		Vector2(-19,4),Vector2(-19,4),Vector2(-19,4),Vector2(-19,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),
+		Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),
+		Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),
+		Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-18,5),Vector2(-18,5),
+		Vector2(-17,5),Vector2(-17,5),Vector2(-16,5),Vector2(-15,5),Vector2(-13,5),Vector2(-12,5),Vector2(-11,5),Vector2(-9,5),
+		Vector2(-8,5),Vector2(-6,5),Vector2(-5,5),Vector2(-4,5),Vector2(-2,5),Vector2(-1,5),Vector2(0,5),Vector2(1,5),
+		Vector2(1,5),Vector2(2,5),Vector2(2,5),Vector2(2,5),Vector2(1,5),Vector2(0,5),Vector2(-1,5),Vector2(-1,5),
+	],
+}

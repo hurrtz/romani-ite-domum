@@ -24,6 +24,28 @@ func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
 		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
 	Frames.release()
 
+func check_workers() -> void:
+	var shop = preload("workshop.gd")
+	var team = preload("colleagues.gd")
+	for kind in shop.Craft.YARDS:
+		var sheet = shop.Craft.YARDS[kind]
+		var roles := [shop.ROLE[kind]]
+		roles.append_array(team.ROLES.get(kind,[]))
+		assert(sheet.CAST.size()==roles.size() and roles.size()==team.Staff.size_of(kind))
+		for role in roles:
+			assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
+			for frame in range(1,sheet.PER_BANK):
+				var foot:Vector2=sheet.CAST[role][frame]
+				var sample:Vector2=sheet.PIVOT+(foot-Vector2(0,12))*sheet.DENSITY
+				for culture in 4:
+					var pose:int=frame+culture*sheet.PER_BANK
+					assert(Frames.bounds(sheet,pose).has_point(sample),str([kind,frame,role]))
+	var build = preload("construction.gd").WORKERS
+	for part in [96,192]:
+		for role in [6,1]:
+			for f in 95:assert(build.CAST[role][part+f] is Vector2)
+			assert(build.CAST[role][part+95]==null)
+
 func check_grips(sheet) -> void:
 	var hands := {Pen.Pose.LADEN:Pen.Hands.LADEN,Pen.Pose.STRIKE:Pen.Hands.STRIKE,Pen.Pose.TOW:Pen.Hands.TOW}
 	for pose in hands:
@@ -40,6 +62,7 @@ class Large:
 	const FRAMES := [(1027<<16)|(3<<12)|305,0x15133f02,(6<<16)|(12<<12)|4094,0x0b02122a]
 
 func _init() -> void:
+	check_workers()
 	assert(Frames.origin(Large,0)==Vector2(305,1027))
 	assert(Frames.bounds(Large,0)==Rect2(258,319,19,21))
 	assert(Frames.origin(Large,1)==Vector2(4094,6))

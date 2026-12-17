@@ -1,3 +1,4 @@
+import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 
 export const ink=0x342333,wood=0x6a2f2c,oak=0xa95532,sun=0xe99648,light=0xffdb86
@@ -38,6 +39,7 @@ export function rivet(s,x,y){
 export function actor(s,nation,role,frame,xy,joints,held=null){
   const {near,far,lean=0,dip=0,nod=0,left=false,step=false,grips=1,sit=false}=joints
   const [x,y]=xy.map(round),skin=complexion(nation,role)
+  if(s.cast)s.cast(role,s.pivot[0]+x*s.flip,s.pivot[1]+y)
   const local=([u,v])=>[round(u-x)*(left?-1:1),round(v-y)]
   s.ellipse(x,y,9,2,0x291e34,115)
   at(s,x,y,()=>worker(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
@@ -60,10 +62,35 @@ export function beam(s,x,y,w,h){
 export function sheet(name,frames,draw){
   // Idle is row zero's first frame. The timing comes from the recipe.
   const s=new Stage(128,72,16,frames*4/16,[64,53])
+  const cast=Array.from({length:frames},()=>({}))
   for(let n=0;n<4;n++)for(let f=0;f<frames;f++){
+    const onStage={}
+    s.cast=(id,x,y)=>{
+      if(id in onStage)throw new Error(name+' has two workers in role '+id+' at '+f)
+      onStage[id]=[x-64,y-53]
+    }
     s.frame(n*frames+f)
     draw(s,n,f,(f-1)/(frames-2))
+    if(n===0)cast[f]=onStage
+    else if(JSON.stringify(onStage)!==JSON.stringify(cast[f]))throw new Error(name+' differs by community at '+f)
     s.rim(0xffdf8f,101)
   }
   s.save(name,['','_saffron','_fjord','_jade'])
+  footprints(name,cast)
+}
+
+// The same footprints serve all communities. A null means that trade is
+// out of view, for example when moving through a workshop doorway.
+function footprints(name,cast){
+  const result=['','const CAST := {']
+  const all=new Set(cast.flatMap(row=>Object.keys(row)))
+  for(const id of all){
+    const points=cast.map(row=>id in row?'Vector2('+row[id].join(',')+')':'null')
+    result.push('\t'+id+':[')
+    for(let i=0;i<points.length;i+=8)result.push('\t\t'+points.slice(i,i+8).join(',')+',')
+    result.push('\t],')
+    if(process.env.ALDER_STATS)console.log(name,id,points.filter(v=>v!=='null').length,'of',cast.length)
+  }
+  result.push('}','')
+  appendFileSync('game/art/'+name+'_atlas.gd',result.join('\n'))
 }

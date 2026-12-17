@@ -93,6 +93,8 @@ Use [the atlas writer](atlas.mjs) when transparent space or repeated poses would
 
 **Decision · 2026-12-17.** Split each large workshop and construction sheet into four PNGs, one per community. The base name is Aurelia. Append `_saffron`, `_fjord` or `_jade` to the others. All four share a table with `PER_BANK` logical frames per file. This keeps the renderer's pose numbering stable and makes the memory cost depend on the sites present. The extra margins and separate compression cost a little more disk space.
 
+The [yard writer](yard.mjs) records foot positions in each packed table’s `CAST`, keyed by actor and frame inside one community. All four casts must agree. Record a null when offstage. Stop the art build on a duplicate person. [Frame checks](../game/view/frames_test.gd) verify that every occupied workstation in a recipe has one illustrated worker throughout.
+
 Generate [crown profiles](../game/art/crowns.gd) from the six [standing trees](nature.mjs). Each tree has one trunk at the saved planting point. Ignore the shadow when recording the width of each eight-pixel strip. Winter and summer share a profile.
 
 **Decision · 2026-12-17.** Give the [building crew](tradesmen.mjs) six distinct silhouettes and tools. Keep their height, dress, face and head covering through [levelling and framing](raising.mjs), [climbing](climbing.mjs) and walking. Use one walking and one resting cycle per tool and direction. Rotate each hanging tool around the near grip and draw the fingers last.

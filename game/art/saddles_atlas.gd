@@ -82,3 +82,26 @@ const FRAMES := [
 	66233,1534206296,66349,1534206296,66581,1500652376,66697,1500652376,6291457,1500652376,6291689,1467098456,6291805,1467098456,6291921,1467098456,
 	6292037,1467098456,12255467,1433544536,12255583,1433544536,12255233,1433675608,6292153,1433806680,6292273,1433806680,6292393,1433806680,6292513,1433806680,
 ]
+
+const CAST := {
+	8:[
+		null,Vector2(-30,5),Vector2(-30,5),Vector2(-30,5),Vector2(-30,5),Vector2(-29,5),Vector2(-29,5),Vector2(-28,5),
+		Vector2(-28,5),Vector2(-27,5),Vector2(-27,5),Vector2(-26,5),Vector2(-25,5),Vector2(-25,5),Vector2(-24,5),Vector2(-23,5),
+		Vector2(-23,5),Vector2(-22,5),Vector2(-21,5),Vector2(-21,5),Vector2(-20,5),Vector2(-20,5),Vector2(-20,5),Vector2(-19,5),
+		Vector2(-19,5),Vector2(-19,5),Vector2(-18,4),Vector2(-18,4),Vector2(-18,4),Vector2(-18,4),Vector2(-18,4),Vector2(-18,4),
+		Vector2(-18,4),Vector2(-18,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),Vector2(-17,4),
+		Vector2(-17,4),Vector2(-16,4),Vector2(-16,4),Vector2(-16,4),Vector2(-16,4),Vector2(-16,4),Vector2(-16,4),Vector2(-15,4),
+		Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),Vector2(-15,4),Vector2(-14,4),Vector2(-14,4),Vector2(-14,4),Vector2(-14,4),
+		Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-13,4),Vector2(-12,4),Vector2(-12,4),Vector2(-12,4),
+		Vector2(-12,4),Vector2(-12,4),Vector2(-12,4),Vector2(-11,4),Vector2(-11,4),Vector2(-11,4),Vector2(-11,4),Vector2(-11,4),
+		Vector2(-11,4),Vector2(-11,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),
+		Vector2(-10,4),Vector2(-10,4),Vector2(-10,4),Vector2(-9,4),Vector2(-8,4),Vector2(-7,4),Vector2(-6,4),Vector2(-5,4),
+		Vector2(-3,4),Vector2(-2,4),Vector2(0,4),Vector2(2,4),Vector2(3,4),Vector2(5,4),Vector2(6,4),Vector2(8,4),
+		Vector2(9,4),Vector2(10,4),Vector2(11,4),Vector2(12,4),Vector2(13,4),Vector2(13,4),Vector2(13,4),Vector2(13,4),
+	],
+}
