@@ -8,7 +8,7 @@ Continue the owner’s [playtest](../people-and-places/tasks.md) of [Alderwake](
 - [x] Give the player a low-cost stall. Wait for pairs of goods above a chosen reserve at the Hall. Pack and sell a pair only after both loads arrive. Protect the supply of homes, workshops and sites and prevent profitable resale of imports.
 - [x] Check the merchant and customer on all four shores, their voices, stock changing hands, winter and night. Show the job, reserve and price on the stall. Link a full rack to the exchange.
 - [x] Verify several seasons of play with living hunting grounds, household consumption, all stock accounted for, changes during transit, cancellation and reloading.
-- [ ] Release a clean signed Mac playtest with the exchange, [supply tracing](../../../game/core/supply_trace.gd) and the existing campaign.
+- [x] Release a clean signed Mac playtest with the exchange, [supply tracing](../../../game/core/supply_trace.gd) and the existing campaign.
 
 ## More ways to make a living
 
