@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Hearth = preload("hearth.gd")
 
 func run() -> void:
@@ -25,6 +26,8 @@ func run() -> void:
 				assert(Hearth.heat(town,cell)>last)
 		else:
 			b.stock=town.Book.RECIPES[kind].needs.duplicate()
+			assert(Hearth.heat(town,cell)==0.0)
+			Shift.staff(town,cell)
 			town.work(cell)
 			assert(Hearth.heat(town,cell)==1.0)
 			var input: String = b.stock.keys().front()

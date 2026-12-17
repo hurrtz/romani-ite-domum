@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Pen = preload("brush.gd")
 const Porches = preload("porches.gd")
 
@@ -70,6 +71,7 @@ func run() -> void:
 	sim.reindex()
 	var loom: Dictionary=sim.s.sites[cell]
 	loom.stock.wool=2*sim.LOCAL_LIMIT
+	Shift.staff(sim,cell)
 	assert(Pen.hanging("loom",0)==-1)
 	await focus(cell,"empty")
 	for count in range(1,sim.LOCAL_LIMIT+1):

@@ -41,11 +41,13 @@ func run() -> void:
 		var b: Dictionary=sim.s.sites[lodge]
 		var trail:={}
 		var last:=Vector2.INF
-		for i in 210:
+		for i in 400:
 			sim.advance()
+			var stances: Dictionary=game.world.life.roads(sim,0.)
 			for porter in sim.s.carriers:
+				if not porter.has("staff"): continue
 				var spots:={}
-				var p:Vector2=game.world.life.person_pos(porter,sim,0.0)
+				var p:Vector2=stances[porter.id].centre
 				Doors.approach(spots,sim,porter,p,0)
 				for k in spots:
 					assert(k.x==porter.line.back() and spots[k]>0 and spots[k]<=1)
@@ -57,7 +59,7 @@ func run() -> void:
 			var tree := Walk.root(sim.s,b.harvest.tree)
 			var shot := Walk.job(sim,lodge,tree,0)
 			var opening := Doors.visit(sim,lodge,0,culture_gate)
-			if not trail and i==0:
+			if last==Vector2.INF:
 				assert(shot.pos==entrance and opening>0)
 			if last!=Vector2.INF:
 				assert(last.distance_to(shot.pos)<16.0,str([last,shot.pos,shot.phase]))
@@ -77,6 +79,11 @@ func run() -> void:
 					await frame("return%d"%culture)
 		assert(trail.size()==3 and last.distance_to(entrance)<3 and b.output==1,
 			str([culture,trail,last,entrance,b.output,last.distance_to(entrance)]))
+		# A household cannot sit down to eat if everyone is outside.
+		# Start the meal on a quiet shore without open jobs.
+		sim.begin(144,"shore",culture)
+		sim.s.sites[sim.of_kind("terrace")].paused=true
+		assert(sim.pave(G.at(-2,1),G.at(0,1))=="")
 		sim.put(home,"house",true)
 		sim.reindex()
 		game.center=G.pos(home)-Vector2(0,20)

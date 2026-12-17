@@ -14,7 +14,7 @@ const FLUES := {
 
 static func heat(sim, cell: int) -> float:
 	var b: Dictionary = sim.s.sites[cell]
-	if not b.ready or b.paused or b.closing or b.has("hiring") or not sim.connected(cell):
+	if not b.ready or b.paused or b.closing or not sim.connected(cell):
 		return 0.0
 	match b.kind:
 		"hall":
@@ -35,7 +35,7 @@ static func heat(sim, cell: int) -> float:
 			return .54 if b.has("tending") else 0.0
 		"hunter":
 			return .54 if b.has("hunt") else 0.0
-	if b.progress<=0.0:
+	if b.progress<=0.0 or not sim.Assignments.ready(b):
 		return 0.0
 	if sim.Book.RECIPES.has(b.kind) and not sim.producing(cell):
 		return 0.0

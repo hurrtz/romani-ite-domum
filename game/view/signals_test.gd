@@ -11,6 +11,7 @@ func run() -> void:
 	for culture in 4:
 		var town=game.Sim.new()
 		town.begin(144,"shore",culture)
+		town.s.sites[town.of_kind("terrace")].paused=true
 		var focus:=G.pos(G.HOME)+Vector2(0,-38)
 		game.replace_game(town,focus,3.2)
 		game.set_speed(0)

@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Craft = preload("craft.gd")
 const Workshop = preload("workshop.gd")
 const Book = preload("../core/catalog.gd")
@@ -42,6 +43,7 @@ func run() -> void:
 		# Inspect a funded batch at eight precise stages. Separately run
 		# the 54-site simulation from normal supplies in workshop_town_test.
 		b.stock = sim.needs(b).duplicate()
+		Shift.staff(sim,cell)
 		game.selected = cell
 		game.close_up = true
 		game.magnification = 3.2
