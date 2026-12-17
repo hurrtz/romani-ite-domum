@@ -94,6 +94,9 @@ static func valid(s: Dictionary) -> bool:
 			if not hand is Dictionary or key not in [hand.get("job"),hand.get("extra")]:
 				return false
 	var teams := 0
+	var issued = s.get("rigged",0)
+	if not issued is int or issued<0 or issued>s.team:
+		return false
 	var seen := {}
 	for i in s.carriers.size():
 		var p = s.carriers[i]
@@ -114,6 +117,10 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if p.mule:
 			teams += 1
+		if p.has("harness"):
+			if not p.harness is bool or not p.harness or not p.mule:
+				return false
+			issued -= 1
 		if p.job < 0 and (p.loaded or p.extra != -1):
 			return false
 		for key in [p.job,p.extra]:
@@ -131,4 +138,4 @@ static func valid(s: Dictionary) -> bool:
 			var b: Dictionary = s.freight[p.extra]
 			if a.path[a.cursor] != b.path[b.cursor]:
 				return false
-	return teams <= s.team
+	return teams <= s.team and issued>=0

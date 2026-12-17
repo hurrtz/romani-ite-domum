@@ -79,6 +79,7 @@ func destinations(good: String) -> String:
 	if good in Book.FEAST: list.append("feasts")
 	if good in Book.BANQUET: list.append("banquets at the inn")
 	if good == "mule": list.append("busy roads")
+	if good == "harness": list.append("mule teams (+15% speed)")
 	if good == "coin": list.append("paid practice")
 	if good == "ration": list.append("expeditions")
 	if good in ["ration","meal","cider"]: list.append("friendly games")

@@ -391,7 +391,7 @@ func road_panel(cell: int) -> void:
 	var pressure := clampf(sim.s.traffic.get(cell,0.0)/8.0,0.0,1.0)
 	progress_bar(Rect2(x+22,y+110,294,6),pressure,MINT.lerp(ORANGE,pressure))
 	write("%d carriers  ·  %d mules  ·  %d waiting" % [sections.size(),teams,waiting],x+22,y+145,15,IVORY,heavy)
-	lines("Busy routes earn stone paving and a mule when available. Mules take two goods at once.",x+22,y+172,294,15,FAINT,19)
+	lines("Busy roads gain paving and mules. They carry two loads. A harness from the Hall adds 15% speed.",x+22,y+172,294,15,FAINT,19)
 	for i in sections.size():
 		var p: Dictionary = sections[i]
 		var who: String = person_name(p.badge).get_slice(" ",0)
@@ -424,7 +424,11 @@ func journey(p: Dictionary) -> String:
 	var goods: String = Book.GOODS[sim.s.freight[p.job].good].to_lower()
 	var role := "Carrying" if p.loaded else "Collecting"
 	if p.extra >= 0:
-		goods += " + " + Book.GOODS[sim.s.freight[p.extra].good].to_lower()
+		var second: String = sim.s.freight[p.extra].good
+		if second==sim.s.freight[p.job].good:
+			goods = Book.quantity(second,2)
+		else:
+			goods += " + " + Book.GOODS[second].to_lower()
 	var hands: int = sim.Relay.hands(sim.s,p)
 	if hands>1:
 		role = "Crew of %d carrying" % hands if p.loaded else "Crew of %d collecting" % hands
@@ -440,7 +444,11 @@ func carrier_panel(p: Dictionary) -> void:
 	Pen.person(self,sim.s.get("culture",0),Pen.PORTERS[p.badge%Pen.PORTERS.size()],0,Pen.Pose.IDLE,int(sim.s.tick/3.0)%8,Vector2(x+55,y+144),2.1)
 	if p.job >= 0:
 		Pen.icon(self,sim.s.freight[p.job].good,Vector2(x+80,y+128),34)
-	lines(journey(p),x+105,y+105,198,17,IVORY)
+	if p.get("harness",false):
+		write("Harness   ·   +15% pace",x+105,y+95,15,GOLD,heavy)
+		lines(journey(p),x+105,y+117,204,15,IVORY,17)
+	else:
+		lines(journey(p),x+105,y+105,198,17,IVORY)
 	draw_line(Vector2(x+22,y+158),Vector2(x+316,y+158),LINE)
 	var task: Dictionary = sim.s.freight.get(p.job,{})
 	var from := "Mule team" if p.mule else "On foot"

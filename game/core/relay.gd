@@ -65,6 +65,8 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
 			for field in ["badge","runs","mule","loaded","job","extra","forward","wait"]:
 				hand[field] = former[field]
+			if former.get("harness",false):
+				hand.harness = true
 			for load_id in [hand.job,hand.extra]:
 				if load_id >= 0:
 					s.freight[load_id].runner = hand.id
@@ -176,6 +178,33 @@ static func harness(town) -> void:
 			spare += 1
 		p.mule = true
 		spare -= 1
+	fit_teams(town)
+
+static func fit_teams(town) -> void:
+	var s: Dictionary = town.s
+	var spare: int = s.get("rigged",0)
+	if spare==0 and not town.amount(G.HOME,"harness"):
+		return
+	var teams := []
+	for p in s.carriers:
+		if p.get("harness",false):
+			spare -= 1
+		elif p.mule:
+			teams.append(p)
+	# Issued tack belongs to the island, even when a section is cleared.
+	teams.sort_custom(func(a,b):
+		if a.line.size()==b.line.size():
+			return a.id<b.id
+		return a.line.size()>b.line.size())
+	for p in teams:
+		if not spare:
+			if town.available(G.HOME,"harness")<=0:
+				break
+			s.sites[G.HOME].stock.harness -= 1
+			s.rigged = s.get("rigged",0)+1
+			spare += 1
+		p.harness = true
+		spare -= 1
 
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
@@ -197,6 +226,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
 	var cost := G.time_cost(p.line[i],p.line[i+1],s.paving)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
+	if p.get("harness",false):
+		pace *= 1.15
 	if p.loaded:
 		pace *= 1.0-.05*(hands(s,p)-1)
 	var next := move_toward(p.position,target,pace * 10 / cost)

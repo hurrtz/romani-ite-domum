@@ -49,7 +49,7 @@ const GROUPS := {
 const DESCRIPTIONS := {
 	"joiner":"Fits hinges to planks for chairs and cupboards.",
 	"cooper":"Binds staves with iron hoops to make barrels.",
-	"saddler":"Stitches leather and cloth into mule harnesses.",
+	"saddler":"Stitches harnesses for 15% faster mule teams.",
 	"sandpit":"Collects fine sand on a sheltered stretch of coast.",
 	"olive":"Waters the grove and gathers olives in a net.",
 	"oil":"Presses olives and fills the potter’s jars with oil.",

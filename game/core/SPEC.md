@@ -137,3 +137,5 @@ Friendly games cost a provision per traveller plus a meal and a cider for the te
 - Sand from the beach and charcoal make glass. Water the olive grove and press its crop into oil, bottled in clay pots.
 - An ironmonger makes fittings. Coopers use them for barrels and joiners for furniture. A saddler combines leather with cloth to make harnesses.
 - A terrace uses furniture and glass for three households in one plot. A storehouse brings a chosen good closer to its users. The trading house lets a player choose special orders for new products independently of the market.
+
+Each free harness reaching the Hall outfits one mule team. Give fitted teams a further 15% travel speed and mark them with a red saddle pad in the world and a speed readout in the carrier panel.
