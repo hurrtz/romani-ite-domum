@@ -599,6 +599,10 @@ func advance() -> void:
 		var b: Dictionary=s.sites[cell]
 		if b.has("crew") and b.paused:
 			Assignments.release(self,b)
+		# The last step onto the scaffold takes this tick. Turning the
+		# winch starts on the next one, including after a paused job.
+		if not b.ready and b.has("crew") and b.crew.any(func(id):return s.people[id].since==s.tick):
+			continue
 		var before: float=b.progress
 		work(cell)
 		# Each production batch or work order ends at its own door.

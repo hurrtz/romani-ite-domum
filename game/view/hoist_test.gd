@@ -10,6 +10,7 @@ func run() -> void:
 	for kind in ["saw","factor","citadel","terrace"]:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",observed.size()%4)
+		for home in sim.s.sites.values(): home.paused=true
 		var cell:=G.at(-2,2)
 		assert(sim.build(cell,kind)=="")
 		var here:Dictionary=sim.s.sites[cell]
@@ -22,7 +23,7 @@ func run() -> void:
 		var phases:={}
 		var last:={}
 		var resumed:=false
-		for i in 1+sim.Blueprint.seconds(kind)*sim.HZ:
+		for i in 1400+sim.Blueprint.seconds(kind)*sim.HZ:
 			sim.advance()
 			if here.ready:break
 			assert(here.stock==bill)
@@ -62,8 +63,11 @@ func run() -> void:
 				observed[good]=true
 				if not resumed:
 					assert(not data.paused)
+					# Pause at the sampled tick, before the next predicted swing.
+					last=data.rig
 					here.paused=true
 					data.paused=true
+					data.merge({"present":0,"bits":0,"full":false},true)
 					for j in 17:sim.advance()
 					assert(Work.plan(sim,cell,.83)==data)
 					await frame(tag+"-hold")

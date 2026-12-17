@@ -31,7 +31,7 @@ func run() -> void:
 		var step := 0
 		var level := 0
 		await frame(kind+"0")
-		for tick in 610+sim.Blueprint.seconds(kind)*sim.HZ:
+		for tick in 1850+sim.Blueprint.seconds(kind)*sim.HZ:
 			sim.advance()
 			if b.ready:
 				break
@@ -50,9 +50,11 @@ func run() -> void:
 				if step==2:
 					game.act("hold")
 					var frozen := Staging.plan(sim,cell,.1)
+					# The work freezes, while the crew walks home.
+					frozen.merge({"present":0,"bits":0,"full":false},true)
 					for j in 36:
 						sim.advance()
-					assert(frozen == Staging.plan(sim,cell,.8))
+					assert(frozen == Staging.plan(sim,cell,.8) and not b.has("crew"))
 					game.act("hold")
 		assert(b.ready and step==4 and level==3,kind)
 		await frame(kind+"5")

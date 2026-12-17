@@ -64,7 +64,7 @@ func run() -> void:
 		game.set_speed(0)
 		game.hidden_ui=true
 		var phases:={}
-		for i in 740:
+		for i in 460+sim.Blueprint.seconds(here.kind)*sim.HZ:
 			sim.advance()
 			if here.ready:break
 			var data:=Jobs.plan(sim,cell,0)
