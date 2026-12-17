@@ -4,7 +4,24 @@ const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
 const Life = preload("life.gd")
 
+# A passing pair has the same clearance wherever it crosses the map,
+# including exactly on and astride negative strip boundaries.
+func crossing(at: float, signum: float) -> void:
+	var s:={"people":{},"carriers":[],"mules":[]}
+	var places:={}
+	for i in 2:
+		var foot:=Vector2(at+(i-.5)*8.*signum,-32)
+		s.people[i]={"id":i,"duty":"flag","home":1}
+		s.carriers.append({"staff":[i],"mule":false})
+		places[i]={"feet":[foot],"gather":1.}
+	Life.Passing.clear_path(places,s,0.)
+	assert(places[0].by.is_equal_approx(Vector2(-5.*signum,0)))
+	assert(places[1].by.is_equal_approx(Vector2(5.*signum,0)))
+
 func _init() -> void:
+	for x in [-129,-64,-27,0,45,63,64,126]:
+		crossing(x,1.)
+		crossing(x,-1.)
 	var sim := Sim.new()
 	sim.begin(144,"race")
 	var samples := 0

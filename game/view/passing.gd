@@ -54,14 +54,22 @@ static func clear_path(places: Dictionary,s: Dictionary,alpha: float) -> void:
 	var bodies:=bodies(places,s,alpha)
 	var pairs:=[]
 	var meeting:=[]
-	for i in bodies.size():
-		var a: Dictionary=bodies[i]
-		for j in i:
-			var b: Dictionary=bodies[j]
-			if a.pos.distance_squared_to(b.pos)>2304 or is_same(a.group,b.group): continue
+	# The contact radius is 48 pixels. A body can only touch its own
+	# 64-pixel strip or either neighbour. File bodies in all three in
+	# resident order so nearby pairs resolve in exactly the same order.
+	var strips:={}
+	for a in bodies:
+		var point: Vector2=a.pos
+		var strip:=floori(point.x/64.)
+		for b in strips.get(strip,[]):
+			if point.distance_squared_to(b.pos)>2304 or is_same(a.group,b.group): continue
 			if a.group.gather+b.group.gather>0:
-				pairs.append([a,b])
-				if a.group.gather>0 and b.group.gather>0: meeting.append([a,b])
+				var pair:=[a,b]
+				pairs.append(pair)
+				if a.group.gather>0 and b.group.gather>0: meeting.append(pair)
+		for index in range(strip-1,strip+2):
+			if not strips.has(index): strips[index]=[]
+			strips[index].append(a)
 	for k in 4:
 		for pair in pairs: separate(pair[0],pair[1])
 	# Resolve once at each end of a step. Re-solving on every draw would
