@@ -17,6 +17,17 @@ func run() -> void:
 			assert(sim.commission(site,2,false)=="")
 		Staff.begin(sim,site,b)
 		assert(Painter.ROLES[kind].size()+1==Staff.size_of(kind))
+		for i in b.hiring.positions.size():
+			var launch:=Painter.approach(sim.s,b,i,0)
+			assert(launch.pos==Painter.Doors.threshold(sim.s.culture,"hall"))
+			var id:int=Painter.ROLES[kind][i]
+			var spot:=Painter.waiting(kind,id,i+1)
+			assert(not i or spot!=Painter.waiting(kind,Painter.ROLES[kind][0],1))
+			var saved:float=b.hiring.positions[i]
+			b.hiring.positions[i]=float(b.hiring.route.size()-1)
+			var arrived:=Painter.approach(sim.s,b,i,0)
+			assert(arrived.there and arrived.pos==G.pos(site)+spot)
+			b.hiring.positions[i]=saved
 		for i in 12:
 			sim.advance()
 		assert(b.has("hiring"))
@@ -36,14 +47,16 @@ func run() -> void:
 		for i in 25:
 			sim.advance()
 		Painter.collect(game.world.life,items,site,b)
+		assert(items.size()==stopped.size())
 		for i in items.size():
-			assert(items[i][2]==stopped[i][2])
+			assert(items[i][2]==stopped[i][2] and items[i][3]==stopped[i][3])
 		b.paused = false
 		for i in 200:
 			sim.advance()
 			if not b.has("hiring"):
 				break
 		assert(Staff.count(b)==Staff.size_of(kind))
+		await frame(kind+"-here")
 		# Fund the current batch in this isolated illustration. The
 		# inspector must agree with the work pose.
 		for good in sim.needs(b):

@@ -1,7 +1,10 @@
 extends "bench.gd"
 
 const Staff = preload("../core/crews.gd")
-const March = preload("march.gd")
+const Brigade = preload("brigade.gd")
+const Craft = preload("craft.gd")
+const Doors = preload("doors.gd")
+const G = preload("../core/grid.gd")
 const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES := {
 	"quartermaster":[14],"factor":[15],
@@ -13,27 +16,47 @@ const ROLES := {
 	"yard":[8,14],"kitchen":[9],"barracks":[19]
 }
 
-# The road and arrival clock belong to the simulation. Keep the two
-# shipyard workers in order through corners, including on stone streets.
+static func waiting(kind: String, role: int, seat: int) -> Vector2:
+	if Craft.YARDS.has(kind):
+		var feet: Array = Craft.YARDS[kind].CAST[role]
+		return feet[1]+Vector2(1,20)
+	if not seat:
+		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
+	if kind=="yard" and seat==2:
+		return Vector2(-16,26)
+	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
+
+static func approach(s: Dictionary, b: Dictionary, i: int, alpha: float) -> Dictionary:
+	var u := Staff.position(s,b,i,alpha)
+	var path: Array = b.hiring.route
+	var role: int = ROLES[b.kind][i]
+	var sill := Doors.threshold(s.culture,"hall")
+	var end := waiting(b.kind,role,i+1)
+	var pos := Brigade.route(path,u,sill,end)
+	var delta := Brigade.route(path,u+.024,sill,end)-Brigade.route(path,u-.024,sill,end)
+	return {"pos":pos,"direction":Brigade.facing(delta),"u":u,"frame":floori(u*12)%8,
+		"role":role,"there":u>=path.size()-1}
+
 static func collect(on, items: Array, cell: int, b: Dictionary) -> void:
-	var h: Dictionary = b.hiring
-	for i in h.positions.size():
-		var u := Staff.position(on.model.s,b,i,on.fraction)
-		if u<0 or u>=h.route.size()-1:
+	for i in b.hiring.positions.size():
+		var walk := approach(on.model.s,b,i,on.fraction)
+		if walk.u<=0 or walk.there:
 			continue
-		var loc := March.sample(h.route,u)
-		var pos := loc.origin-loc.y*10.0
+		if walk.u<.96:
+			var gate:=Doors.place(on.model.s.culture,"hall")
+			var key:=Vector2i(G.HOME,gate.z)
+			on.arrivals[key]=maxf(1.0-smoothstep(.35,.96,walk.u),on.arrivals.get(key,0.0))
+		var pos: Vector2 = walk.pos
 		if on.visible_area.has_point(pos):
-			items.append([pos.y+3.0,"hire",pos,ROLES[b.kind][i],loc.x,cell,b.paused])
+			var front: bool = on.focus==cell and walk.u>b.hiring.route.size()-2.35
+			items.append([pos.y+(139.0 if front else 3.0),"hire",pos,walk,cell,b.paused])
 
 static func walk(on, obj: Array) -> void:
-	var v: Vector2 = obj[4]
-	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
+	var data: Dictionary = obj[3]
 	var pos: Vector2 = obj[2]
-	var f := 0 if obj[6] else int(on.elapsed*13.0)%8
 	on.draw_line(pos-Vector2(7,0),pos+Vector2(7,0),Color("35243370"),4)
-	Pen.person(on,on.model.s.culture,obj[3],dir,Pen.Pose.IDLE if obj[6] else Pen.Pose.WALK,f,pos)
-	if on.focus==obj[5]:
+	Pen.person(on,on.model.s.culture,data.role,data.direction,Pen.Pose.IDLE if obj[5] else Pen.Pose.WALK,data.frame,pos)
+	if on.focus==obj[4] and on.show_marker:
 		Pen.icon(on,"person",pos-Vector2(0,47),13)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
@@ -43,10 +66,18 @@ static func station(on, p: Vector2, id: int, phase: float, left := true) -> void
 	on.draw_set_transform(Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
-	var t: float = on.elapsed if not b.paused else 0.0
-	hand(on,lead,p+Vector2(-24,17),Pen.Pose.GREET if int(t)%4==0 else Pen.Pose.IDLE,t)
-	for i in Staff.count(b)-1:
-		hand(on,ROLES[b.kind][i],p+Vector2(28,16),Pen.Pose.IDLE,t,true)
+	var count := Staff.count(b)
+	if b.has("hiring"):
+		count=1
+		for i in b.hiring.positions.size():
+			if Staff.position(on.model.s,b,i,on.fraction)>=b.hiring.route.size()-1:
+				count+=1
+	for i in count:
+		var role: int = ROLES[b.kind][i-1] if i else lead
+		var pos := waiting(b.kind,role,i)
+		var t: float = on.elapsed+.57*role if not b.paused else 0
+		var greet: bool = t>0 and b.has("hiring") and not i and fmod(t,5.0)<.91
+		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)
 
 static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: int) -> void:
 	match b.kind:

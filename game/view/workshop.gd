@@ -33,7 +33,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var t: float = b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
-	if b.has("hiring"):
+	if not working and not b.closing and (b.has("hiring") or kind in sim.Crew.JOBS or kind in Craft.YARDS):
 		Colleagues.open(on,b,base,ROLE.get(kind,21))
 	elif working:
 		Colleagues.work(on,b,base,t,ratio,cell)
