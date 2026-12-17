@@ -37,6 +37,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/fleet.mjs` | `fleet_{aurelia,saffron,fjord,jade}.png` | 208 × 192, pivot (104,151). Eight frames across, rising and falling bearings for the empty skiff, crewed skiff, fishing, sailing trader, loading trader, keel, rigging and Skylark. |
 | `node artwork/cabinet.mjs` | `cabinet.png` | 192 × 154 shelf for empty, identified and collected relics. Align the selected object with the centre of its setting. Round colour offsets before packing RGB to prevent fractional values from affecting the next channel. |
 | `node artwork/finds.mjs` | `finds.png` | 128 × 112 with pivot (64,85). Ten lid frames along a projected hinge, three landmarks, then winter duplicates. |
+| `node artwork/soundings.mjs` | `soundings.png` and `vellum.png` | 292 × 302 for the decorated sea under the five plotted islands and 292 × 98 for the letter paper. Draw both at 2×. |
 | `node artwork/keepsakes.mjs` | `keepsakes.png` | Five centred 96 × 96 chapter gifts in [route order](../game/core/lanterns.gd). Each represents an exchange on that island, from the first lantern to the pennant of the Skylark. |
 | `node artwork/relics.mjs` | `relics.png` | 72 × 72 centred finds in [landmark order](../game/core/landmarks.gd), then the seal of the four shores. |
 | `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |
