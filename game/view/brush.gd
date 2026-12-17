@@ -29,7 +29,7 @@ const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier
 	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
 	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
-	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall"]
+	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",

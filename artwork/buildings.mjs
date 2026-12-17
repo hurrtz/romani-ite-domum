@@ -1,3 +1,4 @@
+import {courtyard} from './courtyard.mjs'
 import {bells} from './bells.mjs'
 import {timber} from './bark.mjs'
 import {fittings} from './piles.mjs'
@@ -20,8 +21,8 @@ import {writeFileSync} from 'node:fs'
 
 let s, heritage
 const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
-const stride = 65
-const columns = 13
+const stride = 66
+const columns = 11
 const belfries=[]
 const exposedFlues=[]
 const sockets = new Map()
@@ -349,6 +350,7 @@ for(let stage=1;stage<=3;stage++){
 workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda,trim,
   red,sea,slate,moss,straw,tile,ink,wood,sun,light,
   smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y),heritage})
+courtyard(s,65,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y))
 }
 for(heritage=0;heritage<layouts.length;heritage++){
   // The smoke point of each masonry flue needs to clear the final roof.
