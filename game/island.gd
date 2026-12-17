@@ -79,6 +79,8 @@ var group := "Craft"
 var tool := ""
 var kind := ""
 var auto_road := true
+var facing := Sim.Entrances.AUTO
+var preview_side := G.SIDE
 var traffic := false
 var fold_goal := false
 var hidden_ui := false
@@ -424,6 +426,9 @@ func _process(delta: float) -> void:
 	workforce.hover=Workers.NONE
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
+		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
+			var link:=Sim.Entrances.plan(sim,hover,auto_road)
+			if link:preview_side=link[1]-hover
 		if tool.is_empty() and flag_at(world.to_local(pointer))<0:
 			hover_person = world.life.find_person(world.to_local(pointer))
 			if hover_person>=0 and hover_person<shown().s.carriers.size():
@@ -460,6 +465,8 @@ func reset_tools() -> void:
 	citizen = -1
 	tool = ""
 	kind = ""
+	facing=Sim.Entrances.AUTO
+	preview_side=G.SIDE
 	road_start = -1
 	nursery = -1
 
@@ -602,6 +609,12 @@ func act(command: String) -> void:
 			palette = open
 		"group": group = arg
 		"auto": auto_road = not auto_road
+		"orient":
+			if tool=="build" and arg.is_valid_int() and (int(arg)==Sim.Entrances.AUTO or int(arg) in G.STEPS):
+				facing=int(arg)
+		"rotate":
+			if tool=="build":
+				facing=Sim.Entrances.turn(facing if facing else preview_side,-1 if arg=="back" else 1)
 		"choose":
 			modal = ""
 			reset_tools()
@@ -892,7 +905,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				if reason.is_empty():
 					sound.cue("place")
 		"build":
-			reason = sim.build(cell, kind, auto_road)
+			reason = sim.build(cell, kind, auto_road, facing)
 			if reason.is_empty():
 				sound.cue("place")
 				sound.narrator.speak("build")
@@ -1065,7 +1078,9 @@ func key(event: InputEventKey) -> void:
 		KEY_2: set_speed(2)
 		KEY_3,KEY_4: set_speed(4)
 		KEY_B: act("palette")
-		KEY_R: act("road")
+		KEY_R:
+			if tool=="build":act("rotate/back" if event.shift_pressed else "rotate")
+			else:act("road")
 		KEY_F: act("marker")
 		KEY_X: act("remove")
 		KEY_T: act("traffic")

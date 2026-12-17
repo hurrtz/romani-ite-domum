@@ -24,13 +24,13 @@ const TOPICS := [
 ]
 const LESSONS := [
 	[
-		["saw","board","Find a site for a sawmill","Click First planks on the left. Choose a green dot near your woodcutters. Leave Auto road on so the crew can bring two logs and one stone to the site."],
+		["saw","board","Find a site for a sawmill","Click First planks. Choose a green dot near your woodcutters. Press R to turn the entrance toward a road. With Auto road on, the crew can bring two logs and a stone."],
 		["lodge","log","Watch the work","Click a building and choose Watch up close. Follow the woodcutter to a tree, then watch the sawyer turn that log into two planks. Press H to find the Hall again."],
 		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
 	[
-		["hall","road","Plan the handoffs","Press R and click two plots. Keep clicking to extend the road. Right-click to finish. Each stretch between two flags or a flag and a door gets its own carrier."],
-		["house","person","Find a delay","Press T to see busy roads in orange. Click a road to place a flag and split the work, or follow a carrier. A cottage lets you send three more loads at once."],
+		["hall","road","Plan the handoffs","Press R and click two plots. Right-click to finish. Add a flag with F to split a long stretch. A flag holds eight goods. Carriers take the last load straight to the door."],
+		["house","person","Find a delay","Press T to see busy roads in orange. Click a flag to assign one to three carriers. Auto sends idle carriers home. Each cottage brings four residents."],
 		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
@@ -101,8 +101,8 @@ const VOYAGES := [
 ]
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M"],
-	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build","B"],["Repeat a building","Shift + click"],
-	["Draw a road","R"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
+	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
+	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
 	["Full screen","F11"],["Cancel","Esc or right-click"],["Captain’s log","V in a chapter"]
 ]

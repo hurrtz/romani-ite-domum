@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 57 building types and 40 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 59 building types and 40 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -37,10 +37,13 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 - Select a **Fishing hut → Watch up close**. Follow the fisher down the jetty to the tiller. Two casts fill the basket before the return trip. Choose the trading quay to watch a larger crew load orders.
 - Press **M** and click a tree to see its species, growth or stump. From a stump you can go to the forester or place a hut. Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. The woodcutters show how many trees are covered. **Visit forester** opens the hut serving them. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
 - Open **Food → Hunter’s hut** to see game in reach. A hunter follows tracks and returns to the flag with meat for household suppers and a hide for the tannery. Inspect hides to switch between the hunter and the cattle farm.
-- Click a road and add a flag to split a long stretch. Each section has its own worker. Two people carry planks, iron ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
+- While placing a building, press **R** to turn its entrance, **Shift + R** to turn back or click an arrow. **Auto** chooses an open side. Turn off **Auto road** to place the entrance flag now and connect it later.
+- Click a road and add a flag to split a long stretch. Each flag holds eight goods. The next crew collects them there. On the final stretch, carriers walk straight to the door. **Auto** sends quiet crews home. Click the flag to keep one, two or three people there. Two people carry planks, iron ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
+- Press **N** to see residents, their professions and tools. Cottages house four, courtyard houses ten and terraces twenty. New specialists collect their tools at the Hall and keep them between jobs.
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
 - Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
+- A **Barracks** trains one guard per shift with two trainers and one recruit. Supply bread, ale and leather. Trainers go home and the graduate joins the Hall reserves. The guard count covers the whole town.
 - Press **E** and follow a rumour. Build and connect a picket, watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
 - Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
 - Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
@@ -56,7 +59,9 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 | Return to the hall | H |
 | Pause and change speed | Space, 1, 2 or 4 |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
-| Lay roads or clear plots | R or X |
+| Turn the entrance during placement | R or Shift + R |
+| Lay roads, add flags or clear plots | R, F or X |
+| Residents and tools | N |
 | Inspect or pave a road | Click a road with no tool active |
 | Traffic, ledger or charter | T, L or C |
 | Council or island chart | E or M |

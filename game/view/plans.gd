@@ -57,13 +57,13 @@ func nursery(sim, hut: int, cell: int) -> void:
 	if cell>=0:
 		diamond(cell,hint,2.4,true)
 
-func plots(sim, kind: String, automatic: bool) -> Dictionary:
+func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	# Only re-run the route searches when the board or an unlock changes.
-	var key := [sim,sim.revision,kind,automatic,sim.s.orders >= 3,sim.s.ribbon,sim.s.has("launch_tick")]
+	var key := [sim,sim.revision,kind,automatic,side,sim.s.orders >= 3,sim.s.ribbon,sim.s.has("launch_tick")]
 	if checked != key:
 		permitted = {}
 		for cell in sim.open_land:
-			if sim.can_build(cell,kind,automatic) == "":
+			if sim.can_build(cell,kind,automatic,side) == "":
 				permitted[cell] = true
 		checked = key
 	return permitted
@@ -107,7 +107,7 @@ func _draw() -> void:
 		nursery(sim,game.nursery,cell)
 		return
 	if game.tool in ["build","road","marker"]:
-		var candidates := plots(sim,game.kind,game.auto_road) if game.tool == "build" else {}
+		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if game.tool == "build" else {}
 		for n in sim.territory:
 			var origin := G.pos(n)
 			for i in range(4):
@@ -167,7 +167,7 @@ func _draw() -> void:
 	if cell < 0 or game.modal != "":
 		return
 	if game.tool == "build":
-		var ok: bool = sim.can_build(cell, game.kind, game.auto_road) == ""
+		var ok: bool = sim.can_build(cell, game.kind, game.auto_road, game.facing) == ""
 		var color := Color("baffb5") if ok else Color("ff7352")
 		if ok and game.kind in sim.Book.GARRISONS:
 			var cap: int = sim.Book.GARRISONS[game.kind].capacity
@@ -178,14 +178,27 @@ func _draw() -> void:
 					var p := G.pos(n)
 					draw_circle(p,6.0,Color("325140c4"))
 					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))
-		if ok and game.auto_road:
-			var link: Array=sim.spur(cell)
-			trace(link)
-			preview(sim,link,cell)
+		var link: Array=sim.Entrances.plan(sim,cell,game.auto_road,game.facing) if ok else []
+		if link:trace(link)
 		diamond(cell, color, 2.2, true)
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78))
 		if game.kind == "mill":
 			Pen.house(self,"sails",G.pos(cell)+Vector2(-6,-55),sim.s.culture,1.0,Color(color,0.78))
+		var side: int=link[1]-cell if link else game.facing
+		if side:
+			var door:=G.pos(cell+side)
+			var dir:=(door-G.pos(cell)).normalized()
+			var cross:=dir.orthogonal()
+			var point:=door-dir*15.
+			var fill:=Color("ffde74") if ok else Color("ff775d")
+			draw_colored_polygon([point+dir*6.,point-dir*9.+cross*10.,point-dir*9.-cross*10.],Color("321e22"))
+			draw_colored_polygon([point+dir*3.,point-dir*7.+cross*7.,point-dir*7.-cross*7.],fill)
+			if link:preview(sim,link,cell)
+			elif sim.open_land.has(cell):
+				for sign in [-1,1]:
+					var stroke:=Vector2(7,7*sign)
+					draw_line(door-stroke,door+stroke,Color("421819"),6.)
+					draw_line(door-stroke,door+stroke,fill,3.)
 		if ok and game.kind=="hunter":
 			game_trails(sim,cell)
 		if ok and game.kind=="forester":

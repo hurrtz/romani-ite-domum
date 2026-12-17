@@ -1,0 +1,77 @@
+extends "../tests/play_scene.gd"
+
+func turn(reverse:=false) -> void:
+	var key:=InputEventKey.new()
+	key.pressed=true
+	key.keycode=KEY_R
+	key.shift_pressed=reverse
+	game._input(key)
+
+func preview(site:int, label:String) -> void:
+	game.set_process(false)
+	game.hover=site
+	game.plans.queue_redraw()
+	game.hud.queue_redraw()
+	await frame(label)
+	game.set_process(true)
+
+func run() -> void:
+	start()
+	var sim=game.sim
+	var plot:=G.at(-2,0)
+	sim.begin(144,"shore")
+	game.center=G.pos(plot)
+	game.magnification=2.15
+	await frame("start")
+	hit("palette")
+	await frame("menu")
+	hit("group/Village")
+	await frame("village")
+	hit("choose/house")
+	var before:=hash(sim.s)
+	await frame("choosing")
+	hit("orient/1")
+	for i in 4:
+		var side:int=G.STEPS[i]
+		assert(game.facing==side and game.tool=="build")
+		var plan:Array=sim.Entrances.plan(sim,plot,game.auto_road,side)
+		assert(plan[1]==plot+side)
+		await preview(plot,"direction%d"%i)
+		if i%2:hit("rotate")
+		else:turn()
+	assert(game.facing==1)
+	turn(true)
+	assert(game.facing==-G.SIDE)
+	hit("orient/0")
+	assert(game.facing==0 and hash(sim.s)==before)
+	hit("orient/37")
+	await preview(plot,"lower-left")
+	for down in [true,false]:
+		var event:=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.pressed=down
+		event.shift_pressed=true
+		event.position=game.world.to_global(G.pos(plot))
+		game.mouse_button(event)
+	assert(sim.front(plot)==plot+G.SIDE and sim.connected(plot))
+	assert(game.tool=="build" and game.facing==G.SIDE)
+	var blocked:=G.at(-2,-1)
+	await preview(blocked,"blocked")
+	assert(not game.plans.plots(sim,"house",true,G.SIDE).has(blocked))
+	assert(sim.build(blocked,"house",true,G.SIDE).contains("Turn"))
+	hit("orient/1")
+	assert(game.plans.plots(sim,"house",true,1).has(blocked))
+	game.act("auto")
+	await preview(blocked,"manual")
+	click(game.world.to_global(G.pos(blocked)))
+	assert(sim.front(blocked)==blocked+1 and sim.s.markers.has(blocked+1) and not sim.connected(blocked))
+	assert(game.tool=="" and game.facing==0)
+	turn()
+	assert(game.tool=="road")
+	await frame("road")
+	click(game.world.to_global(G.pos(blocked)))
+	click(game.world.to_global(G.pos(G.HOME)))
+	assert(sim.connected(blocked))
+	await frame("connected")
+	print("PASS clicked orientation, R and Shift+R, preview validity, Shift repeat, manual flag and road to the Hall")
+	await finish()

@@ -31,6 +31,8 @@ flowchart LR
 
 ## Road and site selection
 
+**Decision · 2026-12-17.** [Placement](../island.gd) remembers the side that Auto last offered so the first turn advances from the visible entrance. Use the same [entrance plan](../core/entrances.gd) for the road guide, candidate plots and order. Clear the override on cancellation or after a single build. R draws a road outside building mode. Check [both input methods](facing_test.gd).
+
 **Decision · 2026-12-17.** Give the flag cloth precedence over nearby people on click. The [road inspector](road_card.gd) reads the actual people assigned at that pole, including anyone still coming up the road. Use the same temporary clearance plan for the world highlights, warning count and destructive action. [Walk through](road_card_test.gd) planting, adjusting the crew, adding a branch, cancelling and confirming with pointer events.
 
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining consignment path. The current tool can select sites, roads or carriers. Only the matching inspector is active.

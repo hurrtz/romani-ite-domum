@@ -96,7 +96,7 @@ func caption() -> void:
 	if game.modal=="" and game.palette:
 		y = size.y-422
 	elif game.modal=="" and (not game.tool.is_empty() or game.traffic):
-		y -= 42
+		y -= 53 if game.tool=="build" else 42
 	if game.modal in ["council","battle","garrison"] and game.message_left>0:
 		return
 	var box := Rect2((size.x-w)*0.5,y,w,43)
@@ -255,6 +255,39 @@ func minimap() -> void:
 func map_position(point: Vector2) -> Vector2:
 	return Cartography.world_at(map_rect,point)
 
+func placement(x: float, y: float, width: float) -> void:
+	var box:=Rect2(x,y-59,width,54)
+	register(box,"block")
+	border(box)
+	var line:=box.position.y+9
+	var side:int=game.facing
+	button(Rect2(x+10,line,114,36),"Rotate  ·  R","rotate",false,"Turn clockwise  ·  Shift + R turns back","",15)
+	button(Rect2(x+130,line,69,36),"Auto","orient/0",not side,"Choose the nearest available entrance","",15)
+	for i in G.STEPS.size():
+		var d:int=G.STEPS[i]
+		var rect:=Rect2(x+206+44*i,line,40,36)
+		var where:=G.pos(G.HOME+d).normalized()
+		var tint:=GOLD if side==d else IVORY
+		button(rect,"","orient/"+str(d),side==d,sim.Entrances.label(d)+" entrance")
+		var p:=rect.get_center()
+		var q:=p+where*10
+		draw_line(p-where*10,q,tint,2.4,true)
+		draw_polyline([q-where.rotated(.65)*9,q,q-where.rotated(-.65)*9],tint,2.4,true)
+	var text: String=Book.NAMES[game.kind]
+	if side:text+="   ·   "+sim.Entrances.label(side)+" entrance"
+	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.preview_side)+" entrance"
+	var tip_line:="Shift repeats   ·   Right-click cancels"
+	if game.kind in Book.GARRISONS:
+		tip_line="Mint marks the first claim   ·   Gold needs more guards"
+	elif game.kind=="hunter":
+		tip_line="Tracks mark nearby game   ·   Animals move between plots"
+	elif game.kind in ["lodge","quarry"]:
+		tip_line="Mint marks the work trail   ·   Gold marks the road"
+	elif not game.auto_road:tip_line="Place the entrance flag now and connect its road later"
+	draw_line(Vector2(x+389,line),Vector2(x+389,line+35),LINE)
+	write(text,x+405,line+13,16,GOLD,heavy)
+	write(tip_line,x+405,line+34,14,IVORY)
+
 func tools() -> void:
 	var w := 857 if not game.watching else 738
 	var x := floorf((size.x-w)*0.5)
@@ -276,13 +309,8 @@ func tools() -> void:
 	var info := ""
 	match game.tool:
 		"build":
-			info = "Place " + Book.NAMES[game.kind].to_lower() + "   ·   Shift repeats   ·   Right-click cancels"
-			if game.kind in Book.GARRISONS:
-				info = "Picket   ·   One sentry claims the area marked in mint" if game.kind=="picket" else Book.NAMES[game.kind] + "   ·   Mint marks first arrival   ·   Gold needs more guards"
-			elif game.kind=="hunter":
-				info = "Hunter’s hut   ·   Tracks mark nearby game   ·   Animals move between plots"
-			elif game.kind in ["lodge","quarry"]:
-				info = Book.NAMES[game.kind] + "   ·   Mint marks the work trail   ·   Gold marks the road"
+			placement(x,y,w)
+			return
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			var flagging: bool=game.tool=="marker"
@@ -308,7 +336,7 @@ func world_tip() -> void:
 			var why: String = sim.Forester.can_order(sim,hut,cell,game.plans.walks(sim,hut))
 			tooltip(why if why else "Mark this meadow for the forester",pointer,ORANGE if why else MINT)
 	elif game.tool == "build":
-		var reason: String = sim.can_build(cell, game.kind, game.auto_road)
+		var reason: String = sim.can_build(cell, game.kind, game.auto_road, game.facing)
 		var valid := reason.is_empty()
 		if reason == "No clear road to the village":
 			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
