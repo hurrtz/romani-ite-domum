@@ -14,7 +14,7 @@ const BROWN:=Color("bb6638")
 static func delivery(b:Dictionary,ratio:float,cargo:Array) -> Dictionary:
 	if b.kind!="yard" or b.stage>=2:
 		return {"lot":cargo,"phase":ratio,"supply":-1}
-	var runs:=3 if b.stage==0 else 2
+	var runs:=Load.trips(b)
 	var lap:=mini(runs-1,floori(ratio*runs))
 	var material:int=0 if lap==0 else b.stage+1
 	var kind:String=["log","board","cloth"][material]

@@ -5,6 +5,8 @@ const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
 const Assembly = preload("../core/assembly.gd")
+const Berths = preload("../core/berths.gd")
+const Load = preload("../core/loading.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
 	"deckle":preload("work/deckle.wav"),
@@ -85,8 +87,6 @@ const SOUNDS := {
 	"mill":[["mill",.18,1.48,.9]],
 	"farm":[["cloth",.36,1.9,.61]],
 	"pier":[["sail",.12],["water",.38],["water",.535],["sail",.67]],
-	"wharf":[["flag",.27],["flag",.77]],
-	"yard":[["hammer",.025,1,.95]],
 	"market":[["coins",.82]],
 	"pantry":[["cloth",.64]],
 	"inn":[["brew",.35]],
@@ -178,6 +178,28 @@ static func builders(kind: String, old: float, progress: float) -> String:
 				return "mallet" if hand else "hammer"
 	return ""
 
+# A recorded visit to the pier can straddle a hammer stroke and the
+# landing of a whole load. Give the landing priority. The stage clock
+# repeats for each run of the same trolley.
+static func waterfront(town,b:Dictionary,old:float) -> String:
+	var building:bool=b.kind=="yard" and b.stage<2
+	var lots:int=2 if building else town.needs(b).size()
+	var lap:float=town.work_seconds(b)/Load.trips(b)
+	for slot in lots:
+		if crossed(old,b.progress,Load.mark(slot,lots,Load.LAND)*lap,lap):
+			if not building:return "flag"
+			return "planks" if b.stage==0 or b.progress<lap else "cloth"
+		if crossed(old,b.progress,Load.mark(slot,lots,Load.LIFT)*lap,lap):
+			return "winch"
+	if building:
+		if b.stage==0:
+			if crossed(old,b.progress,Load.STRIKE,1.):return "hammer"
+			if crossed(old,b.progress,Load.SAW*.125,Load.SAW):return "saw"
+		else:
+			if crossed(old,b.progress,2.6,4.4) and b.progress<12.:return "strain"
+			if crossed(old,b.progress,12.1,4.):return "cloth"
+	return ""
+
 static func work(town, cell: int, old: float) -> String:
 	var b: Dictionary = town.s.sites[cell]
 	if b.paused or b.progress<=old or not town.connected(cell):
@@ -204,6 +226,7 @@ static func work(town, cell: int, old: float) -> String:
 			return "rake"
 		if crossed(old,b.progress,stages[2]+.42):
 			return "water"
+	if b.kind in Berths.JOBS:return waterfront(town,b,old)
 	if not SOUNDS.has(b.kind):
 		return ""
 	var span: float = town.work_seconds(b)
@@ -241,6 +264,16 @@ func visit(s: Dictionary, events: Array) -> void:
 
 static func source_point(town, cell: int, id: String) -> Vector2:
 	var b:Dictionary=town.s.sites[cell]
+	if b.ready and b.kind in Berths.JOBS:
+		var pier:Dictionary=Berths.survey(town.s).docks[cell]
+		var along:float=pier.axis.x
+		match id:
+			"winch":return pier.places[-1]+Vector2(12*along,-16)
+			"hammer":return pier.places[0]+Vector2(-16*along,-14)
+			"saw":return pier.places[1]+Vector2(11*along,-14)
+			"sail":return pier.berth-Vector2(0,72)
+			"strain":return pier.berth-Vector2(0,46)
+			_:return pier.berth-Vector2(0,20)
 	if b.has("harvest") and id!="planks":return G.pos(b.harvest.tree)
 	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
 	if b.has("tending"):return G.pos(b.tending.tree)
@@ -281,7 +314,8 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 	for kind in ["wharf","yard"]:
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
-			events.append(["sail",G.pos(town.of_kind(kind)),town.of_kind(kind),2])
+			var berth:int=town.of_kind(kind)
+			events.append(["sail",source_point(town,berth,"sail"),berth,2])
 	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
 		events.append(["belfry",G.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)

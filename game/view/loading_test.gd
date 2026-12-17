@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Work=preload("../audio/work.gd")
 const Shift=preload("../tests/shift.gd")
 const Dock=preload("longshore.gd")
 const Fleet=Dock.Fleet
@@ -80,6 +81,7 @@ func shifts(n:int) -> void:
 		b.stock=order.duplicate()
 		var cash:int=s.shells
 		var previous:={}
+		var heard:=[]
 		var paid:int=sim.order().pay
 		var lane:PackedVector2Array=survey.lanes[cell]
 		var goods:=order.keys()
@@ -113,8 +115,18 @@ func shifts(n:int) -> void:
 					assert(b.progress==waiting)
 			for sub in STEPS:inspect(sim,cell,order,previous,sub)
 			s.tick+=1
+			var old:float=b.progress
 			sim.work(cell)
+			var clip:=Work.work(sim,cell,old)
+			if clip:
+				var pos:=Work.source_point(sim,cell,clip)
+				assert(clip==("flag" if heard.size()%2 else "winch"))
+				var mark:=Load.mark(heard.size()>>1,goods.size(),Load.LAND if clip=="flag" else Load.LIFT)*10.
+				assert(old<mark and b.progress>=mark)
+				assert(pos.distance_to(pier.berth if clip=="flag" else pier.places[-1])<=21.)
+				heard.append(clip)
 			if tick<99:assert(s.orders==i and s.shells==cash and b.stock==order)
+		assert(heard.size()==2*order.size())
 		assert(s.orders==i+1 and s.shells==cash+paid)
 		assert(b.progress==0. and b.stock.values().all(func(k):return k==0))
 		var departing:=Activity.sailing(sim,cell,s.tick*sim.STEP,lane)

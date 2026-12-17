@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Work=preload("../audio/work.gd")
 const Fleet=preload("fleet.gd")
 const Activity=Fleet.Activity
 const Berths=Activity.Berths
@@ -48,6 +49,7 @@ func shipyard(nation:int) -> void:
 		if stage<3:
 			b.stock=sim.needs(b).duplicate()
 		var total:=roundi((sim.work_seconds(b) if stage<3 else Activity.UNFURL)/sim.STEP)
+		var heard:=[]
 		var prev:=0.
 		var sample:=0
 		for i in total:
@@ -73,11 +75,27 @@ func shipyard(nation:int) -> void:
 				var id:=Fleet.assembling(vessel)
 				if id>=0:frames[id]=true
 			s.tick+=1
+			var old:float=b.progress
 			sim.work(PLOT)
+			var cue:=Work.work(sim,PLOT,old)
+			if cue:
+				assert(Work.CLIPS.has(cue))
+				var source:=Work.source_point(sim,PLOT,cue)
+				assert(source.distance_to(lane[0])<64.)
+				heard.append(cue)
 			if sample<VIEWS[stage].size() and float(i+1)/total>=VIEWS[stage][sample]:
 				await look(sim,"%d-%d-%d"%[nation,stage,sample],sample==2)
 				sample+=1
 		assert(sample==VIEWS[stage].size())
+		match stage:
+			0:
+				assert(heard.count("hammer")>=20 and heard.count("saw")>=12,str(heard))
+				assert(heard.count("winch")==6 and heard.count("planks")==6)
+			1:
+				assert(heard.count("strain")>=2 and heard.count("cloth")>=2)
+				assert(heard.count("planks")==2 and heard.count("winch")==4)
+			2:assert(heard==["winch","flag","winch","flag"])
+			3:assert(heard.is_empty())
 		if stage<3:assert(b.stage==stage+1 and b.progress==0.)
 	for i in 144:assert(frames.has(i),str(i))
 	assert(s.launch_tick==s.tick-roundi(Activity.UNFURL/sim.STEP))

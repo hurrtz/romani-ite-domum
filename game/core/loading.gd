@@ -13,6 +13,10 @@ const UNHOOK:=.75
 const STRIKE:=.5625
 const SAW:=1.5
 
+static func trips(b:Dictionary) -> int:
+	if b.kind!="yard":return 1
+	return maxi(1,3-b.stage)
+
 static func travel(phase:float) -> float:
 	return smoothstep(0.,ARRIVE,phase)-smoothstep(DEPART,1.,phase)
 
