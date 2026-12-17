@@ -349,6 +349,9 @@ const LINES := {
 	"store": [
 		["Carrier","Leave it here. I’ll make some room.",preload("voice/store-0.wav"),"carter"],
 	],
+	"court": [
+		["Envoy","The upstairs family just moved in.",preload("voice/court-0.wav"),"envoy"],
+	],
 	"terrace": [
 		["Cook","Three families under one roof!",preload("voice/terrace-0.wav"),"cook"],
 	],
