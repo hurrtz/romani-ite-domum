@@ -1,5 +1,6 @@
 extends Node2D
 
+const Inquiries = preload("interface/inquiries.gd")
 const Workforce = preload("interface/workforce.gd")
 const Workers = preload("view/workers.gd")
 const Shipment = preload("interface/shipment.gd")
@@ -26,6 +27,7 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 
+var inquiry := Inquiries.new()
 var workforce := Workforce.new()
 var shipment := Shipment.new()
 var council := Orders.new()
@@ -554,6 +556,13 @@ func act(command: String) -> void:
 		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","crew","review","strongest","send","recall":
 			if not watching:
 				council.handle(self,parts[0],arg)
+		"inquiry": inquiry.open(self)
+		"input":
+			if modal=="inquiry" and int(arg) in range(inquiry.rows.size()):
+				inquiry.select(int(arg))
+		"moresteps":
+			if modal=="inquiry":
+				inquiry.first=0 if inquiry.first else maxi(0,inquiry.rows[inquiry.index].steps.size()-inquiry.MAX_STEPS)
 		"visit": visit()
 		"parcel": shipment.open(self,int(arg))
 		"follow":
@@ -899,6 +908,8 @@ func _input(event: InputEvent) -> void:
 			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
+		elif modal=="inquiry" and event.keycode==KEY_K:
+			cancel()
 		elif modal=="logbook" and event.keycode==KEY_V:
 			cancel()
 		elif modal=="campaign":
@@ -912,7 +923,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J,KEY_K]:
 				hidden_ui = false
 			key(event)
 		return
@@ -990,6 +1001,7 @@ func key(event: InputEventKey) -> void:
 		KEY_C: act("charter")
 		KEY_V: act("logbook")
 		KEY_J: act("workforce")
+		KEY_K: act("inquiry")
 		KEY_M: act("chart")
 		KEY_E: act("council")
 		KEY_L: act("ledger")

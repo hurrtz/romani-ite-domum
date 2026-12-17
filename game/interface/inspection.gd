@@ -162,7 +162,13 @@ static func draw(on, cell: int) -> void:
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and not b.has("hiring") and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	var tone: Color = on.MINT if working else on.GOLD
-	on.write(status(sim,cell),x+23,y+192,17,tone,on.heavy)
+	var title:=status(sim,cell)
+	var size:=17
+	if not b.closing and not sim.missing(cell).is_empty():
+		on.button(Rect2(x+228,y+171,120,29),"Trace supplies","inquiry",false,"Follow the delay through suppliers   ·   K","",14)
+		while size>13 and on.length_of(title,size,on.heavy)>200:
+			size-=1
+	on.write(title,x+23,y+192,size,tone,on.heavy)
 	var filled := progress(sim,b)
 	if filled >= 0:
 		on.progress_bar(Rect2(x+22,y+205,326,7),filled,tone)

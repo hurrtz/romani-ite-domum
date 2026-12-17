@@ -23,6 +23,7 @@ func modal_panel() -> void:
 		"stores": Trading.stores(self)
 		"merchants": Trading.orders(self)
 		"ledger": ledger()
+		"inquiry": game.inquiry.draw(self)
 		"stock": stock()
 		"recipes": game.recipes.draw(self)
 		"charter": charter()

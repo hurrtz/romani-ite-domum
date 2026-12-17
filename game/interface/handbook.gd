@@ -36,7 +36,7 @@ const LESSONS := [
 	[
 		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
 		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
-		["hall","chart","Track a missing delivery","Choose a good on the top bar. Free stock can leave now. Other goods may be on the road or held for a job. Open Production map for all the ingredients. Give a waiting site high priority."]
+		["hall","chart","Track a missing delivery","At a waiting site, press K to trace supplies and follow a load. Choose a good on the top bar for all stock and orders. Open its production map to see every ingredient."]
 	],
 	[
 		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
@@ -242,4 +242,4 @@ static func shortcuts(on, p: Vector2) -> void:
 		on.plate(Rect2(a,Vector2(410,38)),on.OCEAN)
 		on.write(SHORTCUTS[i][0],a.x+15,a.y+25,16,on.FAINT)
 		on.write(SHORTCUTS[i][1],a.x+165,a.y+25,16,on.IVORY,on.heavy,on.R,229)
-	on.write("J shows the crew. Esc opens the menu after deselection. Autosave runs every minute.",p.x,p.y+461,17,on.MINT,on.heavy)
+	on.write("J shows the crew. K traces supplies. Esc closes panels. Autosave runs every minute.",p.x,p.y+461,17,on.MINT,on.heavy)
