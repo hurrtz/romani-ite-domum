@@ -66,16 +66,35 @@ func run() -> void:
 				game.close_up=true
 		assert(b.output>0 and photos.size()==8)
 		assert(calls==["leaves","flush","cloth","flag"])
-		for tick in 610:
+		# A later delivery can change which animal is in range on opening
+		# day. Follow consecutive actual hunts, including a trail behind the
+		# hut that may only cross the facade between two key poses.
+		var returning := false
+		for tick in 2400:
 			town.advance()
-			if b.has("hunt") and Hunt.phase(b.hunt,b.progress)==Hunt.Phase.HOME:
+			if not b.has("hunt"):
+				continue
+			var shot := Tracker.job(town,hut,0)
+			if shot.phase==Hunt.Phase.TRACK and not seen.has(shot.kind):
+				await frame("tracks%d"%culture)
+				assert(not shot.animal.is_empty() and game.center.is_equal_approx(shot.pos+Vector2(39,-24)))
+				seen[shot.kind]=true
+			var gap: Vector2 = G.pos(hut)-shot.pos
+			if not blocked and absf(gap.x)<80 and gap.y>10 and gap.y<65:
+				await frame("behind%d"%culture)
+				assert(game.world.life.field_mask==game.world.weather.field_mask)
+				assert(game.world.life.field_mask.has_point(G.pos(hut)))
+				blocked=true
+			if shot.phase==Hunt.Phase.HOME and ((seen.size()==3 and blocked) or tick>1400):
+				returning=true
 				break
-		assert(b.has("hunt"))
+		assert(returning)
 		game.reset_tools()
 		game.hidden_ui=true
 		game.center=Tracker.job(town,hut,0).pos
 		await frame("haul%d"%culture)
 		await restore_shot("haul%d"%culture,"reload%d"%culture)
-	assert(seen.size()==3 and blocked)
+	assert(seen.size()==3, str(seen))
+	assert(blocked, "The camera never had to fade the hunter's own hut")
 	print("PASS six hunting phases, positions and mid-return replay with game ",seen)
 	await finish()
