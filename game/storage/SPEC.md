@@ -11,3 +11,7 @@ Keep island size, natural resources and starting supplies with the settlement, i
 Start at the title without writing a save. Continue resumes the autosave at normal speed. Quitting from the title, cancelling setup and paging through the handbook leave the save files intact. Save every minute of real play outside modal pages, on Cmd+S or F5, and when leaving a played island for the title or quitting. A failed quit save restores hidden controls and offers an explicit exit without saving. If neither automatic copy is readable at startup, protect both by disabling automatic writes for the session.
 
 Starting a new island with **Set sail** confirms the displayed checkpoint notice. Preserve the active settlement or last valid automatic record in the previous slot first. Leave an empty first-launch checkpoint alone. Stay on setup if writing a required save fails. In protected sessions allow manual saves and warn before leaving play. Require confirmation to overwrite a manual save or load a slot. Only activate a loaded island after validation. The [launch walkthrough](launch_test.gd) runs the real menu and exits without changing the last automatic record.
+
+## Lantern Route
+
+A victory opens the next island and stamps the finished one. Keep the fastest finish per island and per community, even after replacing an island or starting free play. Replaying a chapter is optional. A damaged chapter stamp cannot remove the other stamps. If a stamp cannot be saved, explain the problem and allow a retry. Loading a finished settlement can restore its stamp.
