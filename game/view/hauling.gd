@@ -23,6 +23,7 @@ static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
 	return p.wait>=2 and finished(s,p) and s.freight.get(order,{}).has("slot")
 
 static func hands(s: Dictionary,p: Dictionary) -> int:
+	if p.has("staff"):return p.staff.size()
 	if finished(s,p) and not p.receipt.mule:
 		return Relay.HANDS.get(p.receipt.loads[0].good,1)
 	return Relay.hands(s,p)
