@@ -8,7 +8,7 @@ func run() -> void:
 	for i in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",i)
-		var cell:=G.at(-2,2)
+		var cell:=G.at(2,2)
 		assert(sim.build(cell,"stall")=="")
 		for t in 950:
 			sim.advance()
