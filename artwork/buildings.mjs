@@ -237,44 +237,7 @@ reseed([1840604516,777568042,3340797421,930531057,1584530539,36785593,1125251871
 s.frame(2); turf(); house({x:-9,y:-4,a:19,b:23,h:23,pitch:20,roof:red,mirror:true,smoke:true})
 house({x:16,y:7,a:14,b:19,h:17,pitch:11,open:true,roof:slate})
 logs(-32,8); barrel(13,19)
-s.frame(3); turf(); house({x:2,y:-6,a:20,b:16,h:22,pitch:17,roof:slate,open:true,stone:true})
-for (let i of [-1,1]) {
-  s.rect(27+i*3,-45,4,49,ink);s.rect(28+i*3,-44,2,47,0x99603f)
-}
-for (let i=0;i<4;i++) s.line(29,-46+i,-18,-32+i,[ink,sun,wood,ink][i])
-s.line(-15,-29,-15,-9,ink)
-// Dress the crane and build the pile in the same projection as the shed.
-s.ellipse(-15,-29,3,3,ink);s.ellipse(-15,-29,2,2,sun);s.dot(-15,-29,ink)
-s.line(-16,-28,-16,-11,0xf2bd67)
-s.line(-15,-11,-19,-6,wood);s.line(-15,-11,-11,-6,sun)
-for (let i=0;i<4;i++) for(let j=0;j<3-i%2;j++) {
-  const x=-35+10*i,y=6+i*4-j*6
-  const p=(u,v)=>[x+u,y+v]
-  const grey=[0x675e65,0x776a6d,0x716979][(i+j)%3]
-  s.poly([p(-5,-1),p(4,3),p(4,9),p(-5,5)],0x9c9490,ink)
-  s.poly([p(4,3),p(10,0),p(10,6),p(4,9)],grey,ink)
-  s.poly([p(-5,-1),p(1,-4),p(10,0),p(4,3)],0xd6c6a9,ink)
-  s.line(...p(-3,0),...p(3,3),0xf3ddad)
-  s.line(...p(6,5),...p(7,4),0x554b57)
-  s.dot(x-1,y+4,0xc0ad95)
-}
-barrel(15,9)
-reseed([2412309691,3328421316,4162588942,360081610,2919246451,2719481695,2957096437,1761717920][s.profile])
-s.frame(5); turf(50)
-house({x:-11,y:-5,a:16,b:16,h:21,pitch:24,roof:straw,smoke:true})
-// Thatched sheaves in the yard. Keep the entrance free for the farmer.
-for(let j of [2,1,0]){
-  const x=23+j*7, y=8-j*4
-  s.ellipse(x,y,7,3,0x50302c)
-  for(let n=-5;n<=5;n++){
-    const end=x+n,v=y+Math.round(Math.abs(n)*-.4)
-    s.line(end,v,x+Math.round(n/3),y-9,straw[3+(n+5)%3])
-    s.line(x+Math.round(n/3),y-8,end,y-17+(n*n)%5,straw[4+(n+6)%3])
-    s.line(end,y-14+(n*n)%4,end+Math.sign(n),y-18+(n*n)%4,straw[5+(n+6)%2])
-  }
-  s.line(x-3,y-8,x+4,y-8,ink);s.line(x-3,y-7,x+3,y-7,sun)
-}
-fence(17,20,4,-1);barrel(-30,9);bush(-40,0)
+reseed([2693422655,364765896,3983877375,3585535603,1129356955,2526430102,4262185630,2066759101][s.profile])
 s.frame(6); turf(39); house({x:9,y:2,a:15,b:16,h:17,pitch:18,roof:straw})
 tower(-5,4,20,60,red);barrel(25,11);barrel(34,7);bush(-25,8)
 s.frame(7); turf(); chimney(-18,-31,59); chimney(-5,-33,48)

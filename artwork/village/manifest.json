@@ -114,6 +114,62 @@
       "seed": 100293,
       "width": 208,
       "height": 216
+    },
+    {
+      "piece": "quarry-aur",
+      "image": "18b77c87-6e69-4ce5-9722-31ab0df9b925",
+      "seed": 78450,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "quarry-saffron",
+      "image": "98a28412-8e7d-402d-a73a-71569c277ca4",
+      "seed": 85309,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "quarry-fjord",
+      "image": "2467a962-e395-446d-8297-e32552adfed9",
+      "seed": 62963,
+      "width": 216,
+      "height": 208
+    },
+    {
+      "piece": "quarry-jade",
+      "image": "f9ad61df-3fdf-4c8c-a265-44379c55982a",
+      "seed": 62982,
+      "width": 216,
+      "height": 208
+    },
+    {
+      "piece": "farm-aur",
+      "image": "50cf797e-04c4-4cd2-b926-d36c0ca3a822",
+      "seed": 63081,
+      "width": 216,
+      "height": 208
+    },
+    {
+      "piece": "farm-saffron",
+      "image": "111ba9d1-4b6e-488b-a4dc-648c43973fd2",
+      "seed": 79376,
+      "width": 244,
+      "height": 248
+    },
+    {
+      "piece": "farm-fjord",
+      "image": "d2903cbf-263e-4f45-92bd-c3f3a3c643f5",
+      "seed": 80105,
+      "width": 244,
+      "height": 248
+    },
+    {
+      "piece": "farm-jade",
+      "image": "7548a4d2-fd0d-4db6-89e8-06204312c976",
+      "seed": 80834,
+      "width": 244,
+      "height": 248
     }
   ]
 }
