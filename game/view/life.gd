@@ -109,7 +109,7 @@ func create_groves() -> void:
 					var id: int = MEADOWS[season][sample%16]
 					if G.coast(model.s.land,cell) and sample%3 > 0 and season < 3:
 						id = 30 if sample%2 else 31
-					if G.elevation(G.unproject(p+delta),model.s.seed) < .35:
+					if G.elevation(G.unproject(p+delta),model.s.seed,model.s.options["size"]) < .35:
 						delta *= .2
 					prop(p+delta,id,.67+(sample%7)*.053)
 

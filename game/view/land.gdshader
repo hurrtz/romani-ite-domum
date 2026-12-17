@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float island_seed;
+uniform float island_radius = 13.9;
 uniform float year;
 uniform float snow;
 uniform float shower;
@@ -28,11 +29,20 @@ float height_at(vec2 p) {
 	float a = mod(island_seed, 1009.0) * 0.063;
 	vec2 v = p + vec2(1.7, 1.8);
 	float angle = atan(v.y, v.x);
-	float r = 13.9 + 1.15 * sin(5.0 * angle + a) + 0.73 * cos(8.0 * angle - a);
+	float r = island_radius + 1.15 * sin(5.0 * angle + a) + 0.73 * cos(8.0 * angle - a);
 	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a);
 	float inlet = length(p - vec2(10.3, 0.55)) - 5.38;
 	float reef = 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, abs(p.y));
-	return min(r - length(v), inlet + reef);
+	float level = min(r - length(v), inlet + reef);
+	if (island_radius > 15.0) {
+		float rim = 17.76 - max(abs(p.x), abs(p.y));
+		float roll = max(0.0, 1.6 - abs(level - rim));
+		level = min(level, rim) - roll * roll / 6.4;
+		if (p.x > 10.3) {
+			level = min(level, abs(p.y - .55) - 3.5 + reef);
+		}
+	}
+	return level;
 }
 
 vec3 meadow(vec2 w, float shore, float grain, float detail, float slope) {

@@ -32,6 +32,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	var seconds: float = (town.s.tick + fraction) * town.STEP
 	surface.set_shader_parameter("elapsed", seconds)
 	surface.set_shader_parameter("island_seed", float(town.s.seed))
+	surface.set_shader_parameter("island_radius", town.Options.RADII[town.s.options["size"]])
 	surface.set_shader_parameter("year", float(town.season()))
 	life.frost = snow_cover(seconds)
 	surface.set_shader_parameter("snow",life.frost)

@@ -198,7 +198,7 @@ func minimap() -> void:
 	border(outer, DEEP, true)
 	map_rect = Rect2(outer.position+Vector2(10,11),Vector2(225,132))
 	register(outer, "map", "Move camera")
-	coast.paper(self,map_rect,sim.s.seed,sim.s.land)
+	coast.paper(self,map_rect,sim.s.seed,sim.s.land,sim.s.options,sim.s.stumps)
 	coast.boundary(self,map_rect,sim)
 	for line in sim.sections.lines:
 		draw_line(Cartography.pos(map_rect,line.front()),Cartography.pos(map_rect,line.back()),Color("eac47f"),1.8,true)

@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const PIXELS := Vector2(464,272)
-const WIDTH := 3200.0
+const WIDTH := 3456.0
 const CENTER := Vector2(0,-112)
 const SHADE := Color("244338")
 const SHOAL := [Color("135166"),Color("15586e"),Color("186278"),Color("1c7081"),Color("237f8a"),Color("299090"),Color("3aa7a2"),Color("65b9a2"),Color("91d3b9")]
@@ -14,6 +14,9 @@ const SIDES := [-G.SIDE,1,G.SIDE,-1]
 const CORNERS := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 var texture: ImageTexture
 var current_seed := -1
+var current_size := -1
+var terrain: Image
+var features := 0
 
 static func scale_for(box: Rect2) -> float:
 	return box.size.x/WIDTH
@@ -27,7 +30,7 @@ static func pos(box: Rect2, cell: int) -> Vector2:
 static func world_at(box: Rect2,p: Vector2) -> Vector2:
 	return CENTER+(p-box.get_center())/scale_for(box)
 
-static func coast(seed_value: int) -> Image:
+static func coast(seed_value: int, size := 1) -> Image:
 	var w := int(PIXELS.x)
 	var h := int(PIXELS.y)
 	var image := Image.create(w,h,false,Image.FORMAT_RGB8)
@@ -44,7 +47,7 @@ static func coast(seed_value: int) -> Image:
 		var stripe := cos(y*.47+phase)
 		for x in w:
 			var a := unit*(x+.5-w*.5)/128.0
-			var height := G.elevation(Vector2(b+a,b-a),seed_value)
+			var height := G.elevation(Vector2(b+a,b-a),seed_value,size)
 			var small := rng.randf()-.5
 			var noise := sin(x*.12+y*.27)+sin(x*.07-y*.11+phase)+cos(x*.043+y*.18+phase)
 			var v := height+small*.12
@@ -69,12 +72,12 @@ static func coast(seed_value: int) -> Image:
 			image.set_pixel(x,y,color)
 	return image
 
-static func engrave(image: Image, land: Dictionary) -> void:
+static func engrave(image: Image, land: Dictionary, stumps := {}) -> void:
 	var box := Rect2(Vector2.ZERO,PIXELS)
 	var order := land.keys()
 	order.sort_custom(func(a,b): return G.pos(a).y<G.pos(b).y)
 	for cell in order:
-		if land[cell]=="":
+		if land[cell]=="" or stumps.has(cell):
 			continue
 		var root := Vector2i(pos(box,cell).round())
 		if root.x<6 or root.y<10 or root.x>=PIXELS.x-6 or root.y>=PIXELS.y-4:
@@ -97,11 +100,17 @@ static func engrave(image: Image, land: Dictionary) -> void:
 					var level := 0 if y==5 else (3 if y<2 else (1 if x>0 else 2))
 					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
 
-func paper(on: CanvasItem, box: Rect2, seed_value: int, land: Dictionary) -> void:
-	if not texture or current_seed!=seed_value:
+func paper(on: CanvasItem, box: Rect2, seed_value: int, land: Dictionary, options := G.Options.STANDARD, stumps := {}) -> void:
+	var replace: bool = not terrain or current_seed!=seed_value or current_size!=options["size"]
+	if replace:
 		current_seed=seed_value
-		var image := coast(seed_value)
-		engrave(image,land)
+		current_size=options["size"]
+		terrain=coast(seed_value,current_size)
+	var signature := hash([land,stumps])
+	if replace or features!=signature:
+		features=signature
+		var image: Image = terrain.duplicate()
+		engrave(image,land,stumps)
 		texture=ImageTexture.create_from_image(image)
 	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
 	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.

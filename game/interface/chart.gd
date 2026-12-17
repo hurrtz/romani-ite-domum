@@ -147,7 +147,7 @@ func draw(on) -> void:
 		on.button(Rect2(x+25+i*234,y+78,226,43),LAYERS[i],"layer/%d"%i,layer==i,"Layer %d"%(i+1),ICONS[i])
 	box = Rect2(x+25,y+136,928,544)
 	on.plate(box.grow(3),on.LINE)
-	on.coast.paper(on,box,s.seed,s.land)
+	on.coast.paper(on,box,s.seed,s.land,s.options,s.stumps)
 	on.coast.boundary(on,box,sim,true)
 	if layer==BORDER and s.sites.get(pin,{}).has("beds"):
 		reach(on,pin)
