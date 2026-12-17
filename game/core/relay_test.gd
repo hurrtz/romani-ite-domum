@@ -26,6 +26,18 @@ func _init() -> void:
 		foreman.mule = true
 		assert(Sim.Relay.hands(shifts,foreman)==1)
 		foreman.mule = false
+	# Even with the lead already at the door, both helpers get to the
+	# pickup before the log disappears from stock.
+	var opening := Sim.new()
+	opening.restore(sim.s.duplicate(true))
+	opening.request(start,G.HOME,"log")
+	var loader: Dictionary = opening.s.carriers.filter(func(c):return c.line.back()==start).front()
+	loader.position = 1.0
+	for tick in Sim.Relay.ASSEMBLE_TICKS:
+		opening.advance()
+		assert(loader.job>=0 and not loader.loaded and opening.amount(start,"log")==29)
+	opening.advance()
+	assert(loader.loaded and loader.wait==3 and opening.amount(start,"log")==28)
 	var first: int = sim.s.serial
 	var stops := {}
 	var waiting := false

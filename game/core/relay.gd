@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
+const ASSEMBLE_TICKS := 2
 const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
 
@@ -254,6 +255,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if next != target:
 		return
 	if not p.loaded:
+		# A crew already at the pickup still needs a moment to assemble.
+		# The approach counts, so a walk across a section needs no delay.
+		if hands(s,p)>1 and s.tick-p.get("called",s.tick-ASSEMBLE_TICKS)<ASSEMBLE_TICKS:
+			return
 		pickup(s,q)
 		if p.extra >= 0:
 			pickup(s,s.freight[p.extra])

@@ -26,7 +26,7 @@ Use breadth-first search in a fixed cardinal order for construction, connectivit
 
 ## Heavy loads
 
-**Decision · 2026-12-16.** Keep one permanent carrier per section. The [relay](relay.gd) assigns helpers for one job on foot. Each person takes a tenth of a second to get a grip and the loaded team loses five percent of its pace per helper. Derive the number from the consignment throughout its assignment. Offer mules to longer reinforced stretches first, reconsidering the queue at a handoff. Do not book a mule halfway through a team lift. A flag edit can shorten the route without duplicating assistants or loads. A mule carries up to two units with the existing paired reservation.
+**Decision · 2026-12-16.** Keep one permanent carrier per section. The [relay](relay.gd) assigns helpers for one job on foot. Allow a pair or trio two ticks to assemble, counting their approach toward the load. At pickup each person takes a tenth of a second to get a grip. The loaded team loses five percent of its pace per helper. Derive the number from the consignment throughout its assignment. Offer mules to longer reinforced stretches first, reconsidering the queue at a handoff. Do not book a mule halfway through a team lift. A flag edit can shorten the route without duplicating assistants or loads. A mule carries up to two units with the existing paired reservation.
 
 ## Cargo lifecycle
 
