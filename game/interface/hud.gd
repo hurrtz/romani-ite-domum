@@ -52,6 +52,8 @@ func _draw() -> void:
 		game.shipment.draw(self)
 	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
 		Carrier.draw(self,sim.s.carriers[game.resident])
+	elif sim.s.people.has(game.citizen):
+		game.Citizen.draw(self,sim.s.people[game.citizen])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		if game.workforce.site==game.selected:
 			game.workforce.draw(self)
@@ -74,9 +76,12 @@ func _draw() -> void:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
-	elif game.hover_person >= 0 and game.hover_person < sim.s.carriers.size() and game.modal == "":
-		var p: Dictionary = sim.s.carriers[game.hover_person]
-		tooltip(person_name(p.badge) + "  ·  " + journey(p),pointer)
+	elif sim.s.people.has(game.hover_citizen) and game.modal=="":
+		var member: Dictionary=sim.s.people[game.hover_citizen]
+		var label: String=game.Citizen.task(sim,member)
+		if game.hover_person in range(sim.s.carriers.size()):
+			label=journey(sim.s.carriers[game.hover_person])
+		tooltip(person_name(member.id)+"  ·  "+label,pointer)
 	elif game.workforce.hover.x>=0 and game.modal=="":
 		tooltip(game.workforce.tooltip(self),pointer)
 	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
@@ -126,14 +131,14 @@ func top() -> void:
 		if icon == "person":
 			number = sim.s.people.size()
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
-			title = "%d residents  ·  %d idle at home  ·  %d / %d loads" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
+			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
 		elif icon == "shell":
 			number = sim.s.shells
 			title = "Shells for trade"
 		else:
 			title += "  ·  %d in the hall  ·  View supply" % sim.amount(G.HOME, icon)
 		var slot := Rect2(x, 23, bw, 45)
-		if register(slot, "stock/"+icon if Book.GOODS.has(icon) else "ledger", title):
+		if register(slot, "census" if icon=="person" else ("stock/"+icon if Book.GOODS.has(icon) else "ledger"), title):
 			plate(slot, OCEAN)
 		if i == 1 or i == items.size()-1:
 			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)
@@ -387,7 +392,7 @@ func build_panel() -> void:
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
 			if sim.Crew.JOBS.has(kind):
-				description += "     ·     Crew of %d" % sim.Crew.size_of(kind)
+				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
 	centered(description,Rect2(x+15,y+225,span-30,28),15,FAINT,normal)
 

@@ -116,12 +116,11 @@ static func roster(on, cell: int, x: float, y: float) -> void:
 		var id: int=post.crew[i]
 		var member: Dictionary=s.people[id]
 		var state: String={"out":"Walking here","post":"Returning","ready":"At the flag","carry":"On the road"}.get(member.phase,"")
-		var action:="inspect/"+str(member.home)
-		var hint:="Visit home"
+		var action:="resident/"+str(id)
+		var hint: String="Follow "+sim.Residents.name_of(s,id)
 		if member.phase=="carry":
 			for lane in s.carriers:
 				if id in lane.get("staff",[]):
-					action="person/"+str(lane.id)
 					state="With mule" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
 					hint="Follow the crew"
 					break

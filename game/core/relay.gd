@@ -19,9 +19,6 @@ static func hands(s: Dictionary, p: Dictionary) -> int:
 		return 1
 	return HANDS.get(s.freight[p.job].good,1)
 
-static func helper(badge: int, index: int) -> int:
-	return badge+5*index
-
 
 # One persistent badge per section. The edge index is disposable. Waybills
 # own cargo and retain the last fully reached cell, even during a street edit.

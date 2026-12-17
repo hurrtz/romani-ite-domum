@@ -37,7 +37,7 @@ static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
-	if sim.Blueprint.grading(b) or b.has("hiring") or (b.ready and b.kind=="store"):
+	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" or (b.ready and b.kind=="store"):
 		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
@@ -51,15 +51,15 @@ static func details(sim, cell: int) -> String:
 		return "The plot clears after the last pickup."
 	if not b.ready:
 		var left := ceili(sim.work_seconds(b)-b.progress)
-		if b.has("builders"):
-			return "%d / %d builders here   ·   %d s of work" % [sim.Builders.count(b),sim.Blueprint.crew(b.kind),left]
+		if b.has("crew") and not sim.Blueprint.grading(b):
+			return "%d / %d builders here   ·   %d s of work" % [sim.Assignments.count(b),sim.Blueprint.crew(b.kind),left]
 		if sim.Blueprint.grading(b):
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
-	if b.has("hiring"):
-		var present: int = sim.Crew.count(b)
-		var title: String = sim.Crew.JOBS[b.kind][present]
-		return "%d / %d here   ·   %s on the way" % [present,sim.Crew.size_of(b.kind),title]
+	if b.has("crew") and not sim.Assignments.ready(b):
+		var present: int=sim.Assignments.count(b)
+		var traveling: int=b.crew.size()-present
+		return "%d / %d here   ·   %d on the way" % [present,b.crew.size(),traveling]
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
@@ -76,13 +76,14 @@ static func details(sim, cell: int) -> String:
 		"wharf": return sim.order().name + "   ·   %d shells" % sim.order().pay
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
-		"hall": return "%d carriers   ·   %d deliveries" % [sim.s.carriers.size(),sim.s.deliveries]
+		"hall": return "%d residents   ·   %d deliveries" % [sim.s.people.size(),sim.s.deliveries]
 		"store":
 			if not b.stocking:
 				return "Returns spare goods to the Hall."
 			return "%s   ·   %d free for delivery" % [Book.GOODS[b.stocking],sim.available(cell,b.stocking)]
-		"court","terrace": return "One supper per family every 42 s."
-		"house": return "One portion feeds a home for 42 s."
+		"house","court","terrace":
+			var idle: int=b.family.filter(func(id):return sim.s.people[id].phase=="idle").size()
+			return "%d at home   ·   %d away   ·   Supper every 42 s"%[idle,b.family.size()-idle]
 		"hunter":
 			if b.has("hunt"):
 				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
@@ -98,8 +99,8 @@ static func progress(sim, b: Dictionary) -> float:
 		return -1.0
 	if not b.ready:
 		return b.progress / sim.work_seconds(b)
-	if b.has("hiring"):
-		return maxf(0,b.hiring.positions.back())/(b.hiring.route.size()-1)
+	if b.has("crew") and not sim.Assignments.ready(b):
+		return float(sim.Assignments.count(b))/b.crew.size()
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
@@ -160,18 +161,27 @@ static func draw(on, cell: int) -> void:
 		var jobs:=[]
 		for i in Roster.slots(b.kind,team):
 			jobs.append(Roster.job(b.kind,i,team))
-		var present: int=sim.Crew.count(b) if b.ready else sim.Builders.count(b)
+		var present: int=sim.Assignments.count(b)
 		var label:="Meet crew   %d / %d" % [present,jobs.size()]
 		on.button(Rect2(x+131,y+134,210,28),label,"workforce",false,"  ·  ".join(jobs)+"   ·   J","person",14)
+	elif b.has("family"):
+		on.button(Rect2(x+131,y+134,210,28),"%d residents"%b.family.size(),"census/"+str(cell),false,"Meet this household","person",14)
+	elif cell==G.HOME:
+		on.button(Rect2(x+131,y+134,102,28),"Census","census",false,"All residents   ·   N","person",14)
+		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Fit and inspect equipment","tools",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
-	var working: bool = b.ready and not b.has("hiring") and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
+	var working: bool = b.ready and (not Roster.available(b) or sim.Assignments.ready(b)) and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.full_store(cell)):
 		working=false
 	var tone: Color = on.MINT if working else on.GOLD
 	var title:=status(sim,cell)
+	if b.has("lacking"): title="Needs "+Roster.Trades.LABELS[b.lacking].to_lower()
 	var size:=17
-	if not b.closing and not sim.missing(cell).is_empty():
-		on.button(Rect2(x+228,y+171,120,29),"Trace supplies","inquiry",false,"Follow the delay through suppliers   ·   K","",14)
+	if b.has("lacking") or (not b.closing and not sim.missing(cell).is_empty()):
+		if b.has("lacking"):
+			on.button(Rect2(x+228,y+171,120,29),"Tool chest","equipment/"+b.lacking,false,"View the missing tool","tools",14)
+		else:
+			on.button(Rect2(x+228,y+171,120,29),"Trace supplies","inquiry",false,"Follow the delay through suppliers   ·   K","",14)
 		while size>13 and on.length_of(title,size,on.heavy)>200:
 			size-=1
 	on.write(title,x+23,y+192,size,tone,on.heavy)

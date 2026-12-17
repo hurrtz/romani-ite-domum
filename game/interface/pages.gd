@@ -14,6 +14,7 @@ func accept_preview(seed_value: int) -> void:
 
 func modal_panel() -> void:
 	match game.modal:
+		"census": game.census.draw(self)
 		"chart": game.chart.draw(self)
 		"council": council_panel()
 		"treasury": Treasury.draw(self)

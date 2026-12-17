@@ -2,6 +2,8 @@ extends Node2D
 
 const Selling = preload("interface/selling.gd")
 const Inquiries = preload("interface/inquiries.gd")
+const Census = preload("interface/census.gd")
+const Citizen = Census.Citizen
 const Workforce = preload("interface/workforce.gd")
 const Workers = preload("view/workers.gd")
 const Shipment = preload("interface/shipment.gd")
@@ -32,6 +34,7 @@ const GAME_SECONDS_PER_SECOND := .5
 var selling := Selling.new()
 var inquiry := Inquiries.new()
 var workforce := Workforce.new()
+var census:=Census.new()
 var shipment := Shipment.new()
 var council := Orders.new()
 var chart := Chart.new()
@@ -88,7 +91,8 @@ var prior_zoom := DEFAULT_ZOOM
 var suggested := -1
 var survey := {}
 var resident := -1
-var resident_badge := -1
+var citizen := -1
+var hover_citizen := -1
 var hover_person := -1
 var follow := false
 var hover := -1
@@ -374,15 +378,8 @@ func _process(delta: float) -> void:
 		center += move.limit_length() * (600.0 * delta / magnification)
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
-	if resident >= 0:
-		var hands: Array = shown().s.carriers
-		if resident >= hands.size() or hands[resident].badge != resident_badge:
-			resident = hands.find_custom(func(p): return p.badge == resident_badge)
-			if resident < 0:
-				reset_tools()
-	if resident >= 0 and follow:
-		var dest := Landscape.Life.person_pos(shown().s.carriers[resident],shown(),accumulator/Sim.STEP)
-		center = dest if not capture.is_empty() else center.lerp(dest,1.0-exp(-8.0*delta))
+	if citizen>=0:
+		Citizen.refresh(self,delta)
 	if council.following and (sim.s.mission.is_empty() or watching):
 		council.following = false
 	if council.following:
@@ -408,6 +405,7 @@ func _process(delta: float) -> void:
 		elif not speaking:
 			sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
+	world.life.citizen=citizen
 	world.life.subject = resident if not hidden_ui or follow else -1
 	if shipment.key>=0:
 		world.life.subject = shipment.runner
@@ -421,14 +419,18 @@ func _process(delta: float) -> void:
 	var pointer := pointer_position()
 	hover = -1
 	hover_person = -1
+	hover_citizen = -1
 	workforce.hover=Workers.NONE
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
 		if tool.is_empty():
 			hover_person = world.life.find_person(world.to_local(pointer))
-			if hover_person<0:
-				workforce.hover=world.life.staff.find(world.to_local(pointer))
-			if hover_person >= 0 or workforce.hover!=Workers.NONE:
+			if hover_person>=0 and hover_person<shown().s.carriers.size():
+				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))
+			else:
+				hover_citizen=Citizen.walker(world.life,shown().s,world.to_local(pointer))
+				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer))
+			if hover_citizen>=0 or workforce.hover!=Workers.NONE:
 				hover = -1
 	plans.queue_redraw()
 	hud.queue_redraw()
@@ -454,7 +456,7 @@ func reset_tools() -> void:
 	selected = -1
 	suggested = -1
 	resident = -1
-	resident_badge = -1
+	citizen = -1
 	tool = ""
 	kind = ""
 	road_start = -1
@@ -480,7 +482,7 @@ func cancel(menu_if_idle := false) -> void:
 		council.following = false
 	elif workforce.site>=0:
 		workforce.toggle(self)
-	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0 or shipment.key>=0:
+	elif palette or not tool.is_empty() or selected >= 0 or citizen >= 0 or shipment.key>=0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -552,7 +554,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["crate","fit","choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -575,13 +577,16 @@ func act(command: String) -> void:
 		"parcel": shipment.open(self,int(arg))
 		"follow":
 			follow = not follow
-			if follow:
+			if follow and resident>=0:
 				sound.narrator.speak("relay")
 		"person":
-			reset_tools()
 			if int(arg) in range(shown().s.carriers.size()):
-				resident = int(arg)
-				resident_badge = shown().s.carriers[resident].badge
+				var hand: Dictionary=shown().s.carriers[int(arg)]
+				if hand.has("staff"): Citizen.open(self,hand.staff[0],false)
+				else: act("inspect/"+str(hand.line.front()))
+		"resident": Citizen.open(self,int(arg))
+		"census","equipment": census.open(self,parts[0],arg)
+		"roll","people","kit","fit","crate": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)
@@ -954,6 +959,11 @@ func _input(event: InputEvent) -> void:
 			cancel()
 		elif modal=="campaign":
 			campaign.press(self,event.keycode)
+		elif modal=="census":
+			match event.keycode:
+				KEY_N: cancel()
+				KEY_LEFT,KEY_RIGHT: act("roll/"+("-1" if event.keycode==KEY_LEFT else "1"))
+				KEY_TAB: act("people/0" if census.kit else "equipment")
 		elif modal=="chart":
 			match event.keycode:
 				KEY_M: cancel()
@@ -963,7 +973,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J,KEY_K]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
 				hidden_ui = false
 			key(event)
 		return
@@ -987,7 +997,9 @@ func _input(event: InputEvent) -> void:
 
 func mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if modal == "" and event.pressed:
+		if modal=="census" and event.pressed and not census.kit:
+			act("roll/"+("-1" if event.button_index==MOUSE_BUTTON_WHEEL_UP else "1"))
+		elif modal == "" and event.pressed:
 			zoom_at(1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.12,event.position)
 		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -1014,11 +1026,14 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				act(current)
 			elif pressed and modal == "":
 				var person := world.life.find_person(world.to_local(down_at))
+				var foot:=Citizen.walker(world.life,shown().s,world.to_local(down_at))
 				var pole:=flag_at(world.to_local(down_at))
 				if tool.is_empty() and pole>=0:
 					world_click(pole,false)
 				elif tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
-					act("person/"+str(person))
+					Citizen.open(self,Citizen.active_person(world.life,shown().s.carriers[person],world.to_local(down_at)),false)
+				elif tool.is_empty() and foot>=0:
+					Citizen.open(self,foot)
 				elif not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
 					world_click(pick(event.position), event.shift_pressed)
 		pressed = false
@@ -1044,6 +1059,7 @@ func key(event: InputEventKey) -> void:
 		KEY_T: act("traffic")
 		KEY_C: act("charter")
 		KEY_V: act("logbook")
+		KEY_N: act("census")
 		KEY_J: act("workforce")
 		KEY_K: act("inquiry")
 		KEY_M: act("chart")

@@ -63,6 +63,7 @@ var mules := {}
 var rigs := {}
 var focus := -1
 var subject := -1
+var citizen := -1
 var show_marker := false
 var tracking := false
 var sight := Rect2()
@@ -593,7 +594,10 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	var group := lifters.has(person.id)
 	if show_marker and person.id == subject:
-		var top := p-Vector2(0,(52 if group else 44)+roundf(sin(elapsed*6.0)*1.5))
+		var at:=p
+		if group and citizen in person.staff:
+			at=lifters[person.id][person.staff.find(citizen)]
+		var top := at-Vector2(0,(52 if group else 44)+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
 			var w: int = pair[0]
 			for i in w:

@@ -1,0 +1,177 @@
+extends RefCounted
+
+const Citizen=preload("citizen.gd")
+const Outfit=Citizen.Outfit
+const Residents=Citizen.Residents
+const Trades=Citizen.Trades
+const Book=Citizen.Book
+const Pen=Citizen.Pen
+const G=Citizen.G
+const PAGE:=10
+const GROUPS:=["Everyone","At home","Transport","Work","Guard"]
+var house:=-1
+var tab:=0
+var page:=0
+var pages:=1
+var kit:=""
+var message:=""
+
+func open(game, command: String, arg: String) -> void:
+	var s: Dictionary=game.shown().s
+	if command=="equipment":
+		kit=arg if arg in Trades.LABELS else "spade"
+		if game.modal!="census": house=-1
+	else:
+		kit=""
+		house=int(arg) if arg and s.sites.get(int(arg),{}).has("family") else -1
+	tab=0
+	page=0
+	message=""
+	game.modal="census"
+
+func act(game, command: String, arg: String) -> void:
+	if game.modal!="census": return
+	message=""
+	match command:
+		"people":
+			kit=""
+			tab=clampi(int(arg),0,GROUPS.size()-1)
+			page=0
+		"roll": page=posmod(page+int(arg),maxi(1,pages))
+		"kit":
+			if arg in Trades.LABELS: kit=arg
+		"fit":
+			if game.watching or not kit: return
+			var why:=Residents.fit(game.sim,kit)
+			message=why if why else Trades.LABELS[kit]+" ready at the Hall"
+			if not why: game.sound.cue("bell")
+		"crate":
+			if game.watching: return
+			var why: String=game.sim.buy("tools")
+			message=why if why else "One tool crate arrived"
+
+static func group(p: Dictionary) -> int:
+	if p.phase=="idle": return 1
+	if p.duty=="flag": return 2
+	if p.duty=="watch": return 4
+	return 3
+
+func draw(on) -> void:
+	var box:=Rect2((on.size-Vector2(976,752))*.5,Vector2(976,752))
+	var x:=box.position.x
+	var y:=box.position.y
+	var s: Dictionary=on.sim.s
+	var label: String="Hall tool chest" if kit else ("Residents" if house<0 else Book.NAMES[s.sites[house].kind])
+	on.window(box,label)
+	on.button(Rect2(x+494,y+14,203,36),"Island census" if house<0 else "Household","people/0",not kit,"See the residents","person",15)
+	on.button(Rect2(x+705,y+14,201,36),"Equipment","equipment/"+kit,kit!="","Tool stock and fitting","tools",15)
+	if kit: chest(on,x+26,y)
+	else: register(on,x+26,y)
+
+func register(on, x: float,y: float) -> void:
+	var s: Dictionary=on.sim.s
+	var ids: Array=s.sites[house].family if house>=0 else s.people.keys()
+	var counts:=[ids.size(),0,0,0,0]
+	var rows:=[]
+	for id in ids:
+		var category:=group(s.people[id])
+		counts[category]+=1
+		if not tab or tab==category: rows.append(id)
+	for i in GROUPS.size():
+		var label: String="%s  ·  %d"%[GROUPS[i],counts[i]]
+		on.button(Rect2(x+186*i,y+79,180,40),label,"people/"+str(i),i==tab,"","",16)
+	pages=maxi(1,ceili(float(rows.size())/PAGE))
+	page=clampi(page,0,pages-1)
+	for col in [["RESIDENT",11],["TRADE",239],["TOOL",443],["CURRENT TASK",498],["PLACE",712]]:
+		on.write(col[0],x+col[1],y+150,13,on.FAINT,on.heavy)
+	for i in PAGE:
+		var n:=page*PAGE+i
+		var r:=Rect2(x,y+163+47*i,924,44)
+		if n>=rows.size():
+			on.plate(r,Color("16272b"))
+			continue
+		var p: Dictionary=s.people[rows[n]]
+		var at:=r.position
+		var name:=Residents.name_of(s,p.id)
+		var title: String=p.trade if p.trade else ("Apprentice" if p.phase in ["fetch","collect"] else "Untrained")
+		var action:=Citizen.task(on.sim,p)
+		var here:=Citizen.station(s,p)
+		var tool: String=p.tool if p.tool else Residents.held(p)
+		var hint:="Follow "+name+"  ·  "+Citizen.job(p)
+		if tool: hint+="  ·  "+Trades.LABELS[tool]+(" reserved" if not p.tool else "")
+		var hot: bool=on.register(r,"resident/"+str(p.id),hint)
+		on.plate(r,on.JADE if hot else (on.OCEAN if i%2==0 else Color("1b3538")))
+		Citizen.portrait(on,p,at+Vector2(23,39),.93)
+		on.write(name,at.x+47,at.y+28,16,on.GOLD if hot else on.IVORY,on.heavy)
+		on.write(title,at.x+239,at.y+28,15,on.IVORY if p.trade else on.FAINT)
+		if tool: Outfit.icon(on,tool,at+Vector2(462,22),35)
+		else: on.draw_line(at+Vector2(457,22),at+Vector2(467,22),on.LINE,2)
+		on.write(action,at.x+498,at.y+28,15,on.MINT if p.phase=="idle" else on.IVORY)
+		on.write(here,at.x+712,at.y+28,15,on.FAINT)
+		on.write("›",at.x+897,at.y+30,22,on.GOLD,on.heavy)
+	if rows.is_empty():
+		on.centered("No residents in this group.",Rect2(x,y+358,924,40),19,on.IVORY)
+	var about:="%d homes  ·  %d people  ·  %d available at home"%[s.sites.values().filter(func(b):return b.has("family")).size(),ids.size(),counts[1]]
+	if house>=0: about="%d residents  ·  %d at home  ·  %d away"%[ids.size(),counts[1],ids.size()-counts[1]]
+	on.write(about,x,y+666,17,on.GOLD,on.heavy)
+	on.write("Select a resident to see their route, assignment and equipment.",x,y+698,15,on.FAINT)
+	if house>=0: on.button(Rect2(x+512,y+661,149,42),"Whole island","census",false,"All homes")
+	if pages>1:
+		on.button(Rect2(x+682,y+661,51,42),"‹","roll/-1",false,"Previous page","",25)
+		on.centered("%d / %d"%[page+1,pages],Rect2(x+741,y+661,122,42),17,on.IVORY)
+		on.button(Rect2(x+873,y+661,51,42),"›","roll/1",false,"Next page","",25)
+
+func chest(on, x: float, y: float) -> void:
+	var s: Dictionary=on.sim.s
+	var held:={}
+	var used:={}
+	for p in s.people.values():
+		var reserved:=Residents.held(p)
+		if reserved: held[reserved]=held.get(reserved,0)+1
+		if p.tool: used[p.tool]=used.get(p.tool,0)+1
+	var waiting:={}
+	for b in s.sites.values():
+		if b.has("lacking"): waiting[b.lacking]=waiting.get(b.lacking,0)+1
+	on.write("A new specialist takes one tool at the Hall and keeps it for life.",x,y+94,17,on.IVORY,on.heavy)
+	on.write("Held for pickup   ·   Out with residents",x+595,y+94,15,on.FAINT,on.normal,on.R,328)
+	for column in 3:
+		var left:=x+312*column
+		for heading in [["TOOL",8],["FREE",162],["HELD",210],["OUT",260]]:
+			on.write(heading[0],left+heading[1],y+129,13,on.FAINT,on.heavy)
+	var tools:=Trades.LABELS.keys()
+	for i in tools.size():
+		var key: String=tools[i]
+		var at:=Vector2(x+floori(i/12.0)*312,y+140+(i%12)*37)
+		var box:=Rect2(at,Vector2(300,34))
+		var title: String=Trades.LABELS[key]
+		var selected: bool=kit==key
+		var trades: Array=[]
+		for job in Trades.KIT:
+			if Trades.KIT[job]==key: trades.append(job)
+		var hot: bool=on.register(box,"kit/"+key,"  ·  ".join(trades))
+		var low: bool=waiting.has(key)
+		var free: int=s.equipment[key]-held.get(key,0)
+		on.plate(box,on.GOLD if selected else (on.JADE if hot else on.OCEAN),4)
+		if selected: on.plate(box.grow(-1),Color("784323"),3)
+		Outfit.icon(on,key,at+Vector2(20,17),30)
+		on.write(title,at.x+42,at.y+23,15,on.ORANGE if low else on.IVORY,on.heavy)
+		for j in 3:
+			var number: int=[free,held.get(key,0),used.get(key,0)][j]
+			var color: Color=on.FAINT if j else (on.MINT if free else on.ORANGE)
+			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,34)),15,color)
+	var crates: int=on.sim.available(G.HOME,"tools")
+	var roles: Array=[]
+	for job in Trades.KIT:
+		if Trades.KIT[job]==kit: roles.append(job)
+	var detail: String=Trades.LABELS[kit]+"   ·   "+", ".join(roles)
+	on.write(detail,x,y+616,16,on.GOLD,on.heavy)
+	var need: int=waiting.get(kit,0)
+	on.write("Waiting sites   %d"%need,x+718,y+616,15,on.ORANGE if need else on.FAINT,on.normal,on.R,206)
+	on.write("%d free tool crates   ·   %d shells"%[crates,s.shells],x,y+650,16,on.IVORY,on.heavy)
+	on.write(message if message else "Fit one crate into one tool.",x,y+691,15,on.MINT if message else on.FAINT)
+	if on.game.watching:
+		on.button(Rect2(x+675,y+652,249,50),"Return to my island","visit",true)
+		return
+	on.button(Rect2(x+323,y+652,168,50),"Crate supply","stock/tools",false,"Find the smith or follow a delivery","tools",15)
+	on.button(Rect2(x+498,y+652,205,50),"Buy crate  ·  %d"%Book.PRICES.tools,"crate",false,"Import one tool crate","shell",15)
+	on.button(Rect2(x+710,y+652,214,50),"Fit "+Trades.LABELS[kit].to_lower(),"fit",crates>0,"Use one free tool crate","",16)

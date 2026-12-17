@@ -65,7 +65,7 @@ func refresh(game, delta: float) -> void:
 		# An empty worker is still on the way to collect the parcel.
 		spot = person if p.loaded else position.lerp(person,.36)
 		if p.mule and p.loaded:
-			spot -= Life.team_offset(p,town)*.5
+			spot=person.lerp(Life.positions(p,town,game.accumulator/town.STEP).animal,.5)
 	elif town.sections.flags.has(q.path[q.cursor]):
 		spot += Vector2(-14,-4)
 	var aim := spot+Vector2(45,-18)
@@ -118,7 +118,7 @@ func draw(on) -> void:
 	var description := "Awaiting a carrier"
 	if runner>=0:
 		var p: Dictionary = s.carriers[runner]
-		description = on.person_name(p.badge)
+		description = on.person_name(p.staff[0])
 		stage = Carrier.status(s,p)
 		if p.loaded and p.mule and p.extra>=0:
 			stage = "Two on a mule"
