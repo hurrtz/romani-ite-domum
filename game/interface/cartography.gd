@@ -9,12 +9,21 @@ const SHADE := Color("244338")
 const SHOAL := [Color("135166"),Color("15586e"),Color("186278"),Color("1c7081"),Color("237f8a"),Color("299090"),Color("3aa7a2"),Color("65b9a2"),Color("91d3b9")]
 const MEADOW := [Color("577c45"),Color("668a4b"),Color("75984e"),Color("86a453"),Color("98ae56"),Color("a7b759"),Color("b8bf65"),Color("c4c870")]
 const TREES := [[Color("195047"),Color("356c42"),Color("8ea849")],[Color("16473d"),Color("20644c"),Color("539050")],[Color("30543c"),Color("568040"),Color("aabd58")]]
+# Offshore, surf, beach, dark and light grass, tree shadow, leaf, tree light.
+const REGIONS := [
+	[],
+	["16344b","79bbb8","c3baa0","315759","96ad6d","192f37","1e514b","69a183"],
+	["15405c","80c8bc","f1bb66","925735","efcb5d","4d3925","637834","adb33e"],
+	["103e49","72b18c","b1b967","386b48","acd367","193d32","326338","8cac42"],
+	["1f385b","69c7bd","ddca9e","42604d","bbab6e","203238","38605b","87a572"]
+]
 const ROCKS := [Color("554950"),Color("8e7c68"),Color("e5c992"),Color("fff1bf")]
 const SIDES := [-G.SIDE,1,G.SIDE,-1]
 const CORNERS := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 var texture: ImageTexture
 var current_seed := -1
 var current_size := -1
+var current_region := -1
 var terrain: Image
 var features := 0
 
@@ -30,7 +39,13 @@ static func pos(box: Rect2, cell: int) -> Vector2:
 static func world_at(box: Rect2,p: Vector2) -> Vector2:
 	return CENTER+(p-box.get_center())/scale_for(box)
 
-static func coast(seed_value: int, size := 1) -> Image:
+static func steps(start: Color, end: Color, count: int) -> Array:
+	var result:=[]
+	for i in count:
+		result.append(start.lerp(end,i/float(count-1)))
+	return result
+
+static func coast(seed_value: int, size := 1, region := 0) -> Image:
 	var w := int(PIXELS.x)
 	var h := int(PIXELS.y)
 	var image := Image.create(w,h,false,Image.FORMAT_RGB8)
@@ -39,6 +54,16 @@ static func coast(seed_value: int, size := 1) -> Image:
 	var surf := Color("dbf2c8")
 	var sand := Color("e2be69")
 	var rim := Color("ffdb88")
+	var pieces:=G.Shores.profile(seed_value,{"size":size,"landscape":region})
+	var water_colors:=SHOAL
+	var land_colors:=MEADOW
+	if region:
+		var tint:Array=REGIONS[region]
+		water_colors=steps(Color(tint[0]),Color(tint[1]),9)
+		land_colors=steps(Color(tint[3]),Color(tint[4]),8)
+		wave=Color(tint[1]).lightened(.28)
+		sand=Color(tint[2])
+		rim=sand.lightened(.23)
 	var phase := (seed_value%811)*0.27
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -47,19 +72,19 @@ static func coast(seed_value: int, size := 1) -> Image:
 		var stripe := cos(y*.47+phase)
 		for x in w:
 			var a := unit*(x+.5-w*.5)/128.0
-			var height := G.elevation(Vector2(b+a,b-a),seed_value,size)
+			var height := G.elevation(Vector2(b+a,b-a),seed_value,size,pieces)
 			var small := rng.randf()-.5
 			var noise := sin(x*.12+y*.27)+sin(x*.07-y*.11+phase)+cos(x*.043+y*.18+phase)
 			var v := height+small*.12
 			var color: Color
 			if v<-.05:
 				var water := clampi(roundi(8.13+v*1.48+stripe*.3+noise*.22+small*.25),0,8)
-				color = SHOAL[water]
+				color = water_colors[water]
 				if v>-.68 and v<-.52 and noise>-.22:
 					color = wave
 				elif small>.496 and x>1:
-					image.set_pixel(x-1,y,SHOAL[mini(8,water+1)])
-					color = SHOAL[mini(8,water+1)]
+					image.set_pixel(x-1,y,water_colors[mini(8,water+1)])
+					color = water_colors[mini(8,water+1)]
 			elif v<.081:
 				color = surf
 			elif v<.3:
@@ -68,12 +93,19 @@ static func coast(seed_value: int, size := 1) -> Image:
 				color = sand
 			else:
 				var shade := 3.4+sin(x*.039-y*.087)*1.1 + noise*.62+small*1.25
-				color = MEADOW[clampi(roundi(shade),0,7)]
+				color = land_colors[clampi(roundi(shade),0,7)]
 			image.set_pixel(x,y,color)
 	return image
 
-static func engrave(image: Image, land: Dictionary, stumps := {}) -> void:
+static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0) -> void:
 	var box := Rect2(Vector2.ZERO,PIXELS)
+	var colors: Array=TREES
+	if region:
+		var dye: Array=REGIONS[region]
+		var dark:=Color(dye[5])
+		var mid:=Color(dye[6])
+		var light:=Color(dye[7])
+		colors=[[dark,mid,light],[dark,mid.darkened(.09),light.darkened(.09)],[dark,mid.lightened(.085),light.lightened(.085)]]
 	var order := land.keys()
 	order.sort_custom(func(a,b): return G.pos(a).y<G.pos(b).y)
 	for cell in order:
@@ -86,7 +118,7 @@ static func engrave(image: Image, land: Dictionary, stumps := {}) -> void:
 		for i in range(-3,4):
 			image.set_pixelv(root+Vector2i(i+1,0),SHADE)
 		if tree:
-			var c: Array = TREES[cell%3]
+			var c: Array = colors[cell%3]
 			var h: int = 5+cell%3
 			for y in h:
 				var width := floori(y*.46)
@@ -101,16 +133,18 @@ static func engrave(image: Image, land: Dictionary, stumps := {}) -> void:
 					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
 
 func paper(on: CanvasItem, box: Rect2, seed_value: int, land: Dictionary, options := G.Options.STANDARD, stumps := {}) -> void:
-	var replace: bool = not terrain or current_seed!=seed_value or current_size!=options["size"]
+	var region:int=options.get("landscape",0)
+	var replace: bool = not terrain or current_seed!=seed_value or current_size!=options["size"] or current_region!=region
 	if replace:
 		current_seed=seed_value
 		current_size=options["size"]
-		terrain=coast(seed_value,current_size)
+		current_region=region
+		terrain=coast(seed_value,current_size,region)
 	var signature := hash([land,stumps])
 	if replace or features!=signature:
 		features=signature
 		var image: Image = terrain.duplicate()
-		engrave(image,land,stumps)
+		engrave(image,land,stumps,region)
 		texture=ImageTexture.create_from_image(image)
 	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
 	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.

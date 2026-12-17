@@ -125,6 +125,7 @@ static func channel(town,cell: int, small := false, lanes := {}) -> PackedVector
 	var result := PackedVector2Array()
 	var side := G.unproject(Vector2(31 if small else 63,0))
 	var size: int = town.s.options["size"]
+	var shape:=G.Shores.profile(town.s.seed,town.s.options)
 	var target := 0.95 if small else 3.6
 	var preferred := seaward(town,cell).normalized()
 	for i in 32:
@@ -142,8 +143,8 @@ static func channel(town,cell: int, small := false, lanes := {}) -> PackedVector
 			elif separation.x < 104 and separation.y < 124 and separation.x + separation.y < 155:
 				continue
 			var spot := p + direction*distance
-			var level := maxf(G.elevation(spot,town.s.seed,size),maxf(
-				G.elevation(spot-side,town.s.seed,size),G.elevation(spot+side,town.s.seed,size)))
+			var level := maxf(G.elevation(spot,town.s.seed,size,shape),maxf(
+				G.elevation(spot-side,town.s.seed,size,shape),G.elevation(spot+side,town.s.seed,size,shape)))
 			if level < -0.22:
 				if berth == 0.0:
 					berth = distance

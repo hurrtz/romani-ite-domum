@@ -28,10 +28,11 @@ static func draw_island(index: int) -> ImageTexture:
 	var random := RandomNumberGenerator.new()
 	random.seed = c.seed
 	var field: Array = COLOURS[index]
+	var shape:=G.Shores.profile(c.seed,c.settings)
 	for y in 74:
 		for x in 128:
 			var p := G.unproject((Vector2(x,y)-Vector2(64,37))*28 + Cartography.CENTER)
-			var elevation := G.elevation(p,c.seed,c.settings["size"])
+			var elevation := G.elevation(p,c.seed,c.settings["size"],shape)
 			var noise := random.randf()-.5
 			var h := elevation+noise*.21
 			var fill: Color

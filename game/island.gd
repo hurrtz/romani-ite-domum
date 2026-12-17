@@ -156,6 +156,8 @@ func _ready() -> void:
 				opening = arg.trim_prefix("--scenario=")
 			if arg.begins_with("--island="):
 				next_seed = clampi(arg.trim_prefix("--island=").to_int(),0,999999)
+			if arg.begins_with("--landscape="):
+				G.Options.choose_coast(next_options,arg.trim_prefix("--landscape=").to_int())
 			for key in G.Options.STANDARD:
 				var option := "--%s="%key
 				if arg.begins_with(option):

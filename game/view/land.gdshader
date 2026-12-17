@@ -3,6 +3,9 @@ render_mode unshaded;
 
 uniform float island_seed;
 uniform float island_radius = 13.9;
+uniform int landscape = 0;
+uniform int part_count = 0;
+uniform vec4 profile[8];
 uniform float year;
 uniform float snow;
 uniform float shower;
@@ -25,6 +28,26 @@ float noise_at(vec2 p) {
 		f.y);
 }
 
+// Match Shores.shape in grid space. The signs distinguish capes and bays.
+float mainland(vec2 p, float level) {
+	for (int i = 0; i < 8; i++) {
+		if (i >= part_count) { break; }
+		vec4 q = profile[i];
+		vec2 radii = abs(q.zw);
+		float value = (1.0 - length((p - q.xy) / radii)) * min(radii.x, radii.y);
+		if (q.z > 0.0) {
+			float taper = max(0.0, 1.9 - abs(value - level));
+			level = max(level, value) + taper * taper / 7.6;
+		} else {
+			float taper = max(0.0, 1.1 - abs(value + level));
+			level = min(level, -value) - taper * taper / 4.4;
+		}
+	}
+	float cape = min(9.8 - p.x, 16.3 - p.x * 0.88 + p.y * 0.9);
+	float edge = max(0.0, 2.4 - abs(cape - level));
+	return min(cape, level) - edge * edge / 9.6;
+}
+
 float height_at(vec2 p) {
 	float a = mod(island_seed, 1009.0) * 0.063;
 	vec2 v = p + vec2(1.7, 1.8);
@@ -33,8 +56,10 @@ float height_at(vec2 p) {
 	r += 0.45 * sin(p.x * 1.25 - p.y * 0.62 + a) + 0.35 * sin(p.y * 1.65 + a);
 	float inlet = length(p - vec2(10.3, 0.55)) - 5.38;
 	float reef = 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, abs(p.y));
-	float level = min(r - length(v), inlet + reef);
-	if (island_radius > 15.0) {
+	float level = r - length(v);
+	if (part_count > 0) { level = mainland(p, level); }
+	level = min(level, inlet + reef);
+	if (island_radius > 15.0 || part_count > 0) {
 		float rim = 17.76 - max(abs(p.x), abs(p.y));
 		float roll = max(0.0, 1.6 - abs(level - rim));
 		level = min(level, rim) - roll * roll / 6.4;

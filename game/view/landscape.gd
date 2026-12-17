@@ -1,5 +1,6 @@
 extends Node2D
 
+const Shores = preload("../core/shores.gd")
 const Paths = preload("roads.gd")
 const Calendar = preload("../core/calendar.gd")
 const Life = preload("life.gd")
@@ -11,6 +12,7 @@ var roads := Paths.new()
 var life := Life.new()
 var weather := Weather.new()
 var surface := ShaderMaterial.new()
+var chart := Vector3i(-1,-1,-1)
 
 func _ready() -> void:
 	surface.shader = Terrain
@@ -32,8 +34,16 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	position = (size / 2 - center * zoom).round()
 	var seconds: float = (town.s.tick + fraction) * town.STEP
 	surface.set_shader_parameter("elapsed", seconds)
-	surface.set_shader_parameter("island_seed", float(town.s.seed))
-	surface.set_shader_parameter("island_radius", town.Options.RADII[town.s.options["size"]])
+	var key:=Vector3i(town.s.seed,town.s.options["size"],town.s.options.get("landscape",0))
+	if chart!=key:
+		chart=key
+		var shape:=Shores.profile(key.x,town.s.options)
+		surface.set_shader_parameter("island_seed",float(key.x))
+		surface.set_shader_parameter("island_radius",town.Options.RADII[key.y])
+		surface.set_shader_parameter("landscape",key.z)
+		surface.set_shader_parameter("part_count",shape.size())
+		shape.resize(Shores.LIMIT)
+		surface.set_shader_parameter("profile",shape)
 	surface.set_shader_parameter("year", float(town.season()))
 	life.frost = snow_cover(seconds)
 	surface.set_shader_parameter("snow",life.frost)
