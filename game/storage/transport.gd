@@ -38,6 +38,34 @@ static func upgrade(s: Dictionary) -> bool:
 	Relay.rebuild(s,Sections.new(s.roads,s.sites,s.markers))
 	return true
 
+static func history(s: Dictionary, p: Dictionary) -> bool:
+	for stamp in ["called","hitched"]:
+		if p.has(stamp) and (not p[stamp] is int or p[stamp]<0 or p[stamp]>s.tick):
+			return false
+	if (p.has("called") and p.job<0) or (p.has("hitched") and not p.mule):
+		return false
+	if not p.has("receipt"):
+		return true
+	var info = p.receipt
+	if not info is Dictionary or not info.get("tick") is int or info.tick<0 or info.tick>s.tick:
+		return false
+	if p.runs<1 or not info.get("mule") is bool or (info.mule and not p.mule):
+		return false
+	if not info.get("loads") is Array or info.loads.size() not in [1,2]:
+		return false
+	var seen := {}
+	for item in info.loads:
+		if not item is Dictionary or not item.get("order") is int or item.order<0 or item.order>=s.serial:
+			return false
+		if seen.has(item.order) or not Book.GOODS.has(item.get("good")):
+			return false
+		if not Book.NAMES.has(item.get("from")) or not Book.NAMES.has(item.get("to")):
+			return false
+		if info.loads.size()==2 and (not info.mule or item.good=="mule"):
+			return false
+		seen[item.order] = true
+	return true
+
 static func valid(s: Dictionary) -> bool:
 	for field in ["markers","freight","wear","fortified"]:
 		if not s.get(field) is Dictionary:
@@ -114,6 +142,8 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		seen[p.badge] = true
 		if not p.position is float or not is_finite(p.position) or p.position < 0 or p.position > p.line.size()-1:
+			return false
+		if not history(s,p):
 			return false
 		if p.mule:
 			teams += 1

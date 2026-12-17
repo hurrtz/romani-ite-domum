@@ -43,6 +43,8 @@ stateDiagram-v2
 
 Incoming demand counts both reserved and loaded consignments. Available stock excludes uncollected reservations. The route and last completed cell stay on a consignment. [Relay](relay.gd) owns the carrier's position, direction, time spent unloading, primary assignment and optional second assignment. One carrier serves both directions. Oldest eligible freight gets the next turn. Speed follows both paved ends, meals and mule service.
 
+**Decision · 2026-12-17.** Retain one receipt per carrier, including the time of handoff, the mode of transport and each parcel's order number, good, original workshop and final workplace. Save the kinds of buildings independently of plots that may close. Record when a new crew or mule joins the section. These fields travel with the badge and never participate in assigning goods, computing arrivals or totaling stock.
+
 **Decision · 2026-12-16.** Derive the supply report on demand using the same supplier predicate, stock, reservations and recipes as dispatch. Avoid saving a second inventory that can diverge from carrier assignments. The [stock test](stock_test.gd) reconciles every category against physical totals through construction, collection and salvage.
 
 **Decision · 2026-12-16.** Use one resident per section and let housing set the total number of consignments. This keeps all paths usable while cottages enable more concurrent work. Rebuild only on topology edits. Match unchanged sections by endpoints, transfer a moving load to the new section holding its next edge and put additional loads down at their last reached cell. The [relay tests](relay_test.gd) check splitting, merging and resuming a paired load.

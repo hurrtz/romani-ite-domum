@@ -1,0 +1,74 @@
+extends SceneTree
+
+const G = preload("../core/grid.gd")
+const Sim = preload("../core/voyage.gd")
+const Disk = preload("saves.gd")
+
+func valid(s: Dictionary) -> bool:
+	return Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0})
+
+func _init() -> void:
+	var sim := Sim.new()
+	sim.begin(144,"shore")
+	var source := G.at(-3,0)
+	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
+	sim.put(source,"lodge",true)
+	sim.s.sites[source].paused = true
+	sim.s.sites[source].stock = {"log":29}
+	sim.reindex()
+	var captured := {}
+	var counter := 0
+	var last := {}
+	for tick in 1600:
+		sim.advance()
+		assert(sim.total_stock().log==32)
+		for p in sim.s.carriers:
+			assert(p.has("receipt")==bool(p.runs))
+			assert(p.has("hitched")==p.mule)
+			assert(p.has("called")==bool(p.job>=0))
+			if not p.runs or p.receipt.tick!=sim.s.tick:
+				continue
+			assert(p.wait==2 and p.job<0)
+			assert(last.get(p.badge,-1)<p.receipt.tick)
+			last[p.badge] = p.receipt.tick
+			for item in p.receipt.loads:
+				assert(item.good=="log" and item.from=="lodge" and item.to=="hall")
+				counter += 1
+			if p.receipt.loads.size()>1 and captured.is_empty():
+				captured = sim.s.duplicate(true)
+	assert(counter==29*3 and sim.s.deliveries==29)
+	assert(not captured.is_empty() and valid(captured))
+	var restored := Sim.new()
+	restored.restore(captured.duplicate(true))
+	while restored.s.tick<sim.s.tick:
+		restored.advance()
+	assert(sim.s==restored.s)
+	# Receipts are optional on older islands and can't become inventory.
+	var legacy := captured.duplicate(true)
+	for p in legacy.carriers:
+		for field in ["hitched","called","receipt"]:
+			p.erase(field)
+	assert(valid(legacy))
+	restored.restore(legacy)
+	while restored.s.tick<sim.s.tick:
+		restored.advance()
+	assert(restored.s.deliveries==29 and restored.total_stock()==sim.total_stock())
+	var tampered := captured.duplicate(true)
+	var p: Dictionary = tampered.carriers.filter(func(c):return c.get("receipt",{}).get("loads",[]).size()==2).front()
+	for field in ["called","hitched"]:
+		p[field] = captured.tick+1
+		assert(not valid(tampered))
+		p.erase(field)
+	for change in [{"tick":-1},{"mule":false},{"loads":[]},{"loads":[12]}]:
+		var receipt: Dictionary = p.receipt
+		p.receipt = receipt.merged(change,true)
+		assert(not valid(tampered))
+		p.receipt = receipt
+	for change in [{"good":"magic"},{"from":0},{"to":"not a trade"},{"order":p.receipt.loads[1].order}]:
+		var first: Dictionary = p.receipt.loads[0]
+		p.receipt.loads[0] = first.merged(change,true)
+		assert(not valid(tampered))
+		p.receipt.loads[0] = first
+	assert(valid(tampered))
+	print("PASS 87 section handoffs, paired loads, preserved receipts, malformed data and receipt-free resume")
+	quit()

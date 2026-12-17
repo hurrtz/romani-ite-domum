@@ -66,6 +66,9 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
 			for field in ["badge","runs","mule","loaded","job","extra","forward","wait"]:
 				hand[field] = former[field]
+			for field in ["receipt","called","hitched"]:
+				if former.has(field):
+					hand[field] = former[field]
 			if former.get("harness",false):
 				hand.harness = true
 			for load_id in [hand.job,hand.extra]:
@@ -93,6 +96,7 @@ static func assign(s: Dictionary, graph: RefCounted) -> void:
 			continue
 		if p.job == -1:
 			p.job = key
+			p.called = s.tick
 			p.forward = forward(q,p.line)
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
@@ -178,6 +182,7 @@ static func harness(town) -> void:
 			s.team += 1
 			spare += 1
 		p.mule = true
+		p.hitched = s.tick
 		spare -= 1
 	fit_teams(town)
 
@@ -206,6 +211,16 @@ static func fit_teams(town) -> void:
 			spare += 1
 		p.harness = true
 		spare -= 1
+
+# Keep just the last handoff, even when the rest of the route changes or
+# either workshop later closes. This note never counts as stock.
+static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
+	var loads := []
+	for key in [p.job,p.extra]:
+		if key>=0:
+			var q: Dictionary = s.freight[key]
+			loads.append({"order":key,"good":q.good,"from":s.sites[q.from].kind,"to":s.sites[q.to].kind})
+	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
@@ -250,6 +265,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		pass_edge(town,s.freight[p.extra])
 	if target != 0 and target != end:
 		return
+	p.receipt = receipt(s,p)
+	p.erase("called")
 	unload(s,p.job)
 	if p.extra >= 0:
 		unload(s,p.extra)

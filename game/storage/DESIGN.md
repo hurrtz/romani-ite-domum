@@ -14,6 +14,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Version 5
 
+**Decision · 2026-12-17.** Keep crew arrival times and the last carrier receipt optional. An old section with no receipt starts keeping them at the next handoff. Validate the stamps, goods, trades and distinct order numbers in a paired load. The [receipt checks](receipts_test.gd) exercise all three sections of a timber delivery, including a save after a mule drops two loads at a flag.
+
 **Decision · 2026-12-17.** Store [island settings](../core/island_options.gd) in both towns, validating the keys and values and requiring the race to match. Never regenerate saved terrain or apply a new starting stock during a resume. Only versions below four need wildlife added. The [migration checks](settings_test.gd) load a running hunt and verify the opponent, active forest work and exact next steps.
 
 ## Version 4
