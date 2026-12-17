@@ -1,108 +1,100 @@
-import {actor,at,sheet,shaft,ink,wood,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
-import {table,carry} from './shopfloor.mjs'
+import {actor,at,cues,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
+import {table} from './shopfloor.mjs'
 import {pane} from './trade-props.mjs'
+import {coals,hot,blend} from './fire.mjs'
+import {origins} from './metals.mjs'
+import {layouts} from './aprons.mjs'
 
-import {hot,blend} from './fire.mjs'
+const bench=layouts.glassworks
+const hotEnds=origins.glassworks.map(p=>p.map((v,i)=>v-bench.at[i]))
 const cool=[0x20617b,0x28a8b8,0x6cebe1,0xf2ffff]
+const frames=384
+const stops=[bench.crystal,bench.second,bench.third].map(([x,y])=>[x,y+8])
 
-function furnace(s,x,y,t){
-  at(s,x,y,()=>{
-    s.ellipse(2,0,18,4,0x211c33,103)
-    s.rect(-13,-22,27,23,ink);s.ellipse(0,-22,13,11,ink)
-    for(let j=0;j<8;j++){
-      const w=j<6?12:j===6?10:7,h=-4*(j+1)
-      for(let i=-w;i<=w;i++){
-        const a=i+20+4*(j%2)
-        const top=i<-6?0xffc079:i<6?0xd7754d:0x9e4341
-        s.line(i,h,i,h+3,(a%8)?wood:ink)
-        if(a%8){
-          s.dot(i,h,top);s.line(i,h+1,i,h+2,i<-7?0xc15a34:i<5?0x9d3e2e:0x6a2f2c)
-        }
-      }
+function glass(s,[x,y],size,heat,spread,q){
+  const c=hot.map((v,i)=>blend(v,cool[i],1-heat))
+  s.fine(()=>{
+    const a=round(2*x),b=round(2*y)
+    const w=round(4+11*size+4*spread),h=round(4+9*size-spread*8)
+    for(let i=-w;i<=w;i++){
+      const z=round(h*Math.sqrt(1-(i/w)**2))
+      const y=b+round(i*.21*spread)
+      s.line(a+i,y-z-1,a+i,y+z+1,ink)
+      if(!z)continue
+      s.line(a+i,y-z,a+i,y+z,c[0])
+      s.line(a+i,y-z,a+i,y+round(z*.61),c[1])
+      s.line(a+i,y-z+1,a+i,y-round(z*.052),c[2])
+      if(i<-2&&i>-w+4)s.dot(a+i,y-z+2,c[3])
     }
-    s.ellipse(0,-21,9,8,ink);s.rect(-9,-21,19,7,ink)
-    s.ellipse(0,-21,7,6,0x20182d);s.rect(-7,-21,15,6,0x20182d)
-    if(t>=0&&t<.62){
-      for(let i=-7;i<=7;i++){
-        const q=t*113+i*18
-        const reach=round((7-Math.abs(i))*(.98+.43*sin(q)+.19*cos(i*11+t*91)))
-        s.line(i,-15,i,-16-reach,hot[0])
-        s.line(i,-15,i,-16-reach*.7,hot[1])
-        s.line(i,-15,i,-16-reach*.4,hot[2])
-        if(Math.abs(i)<4)s.dot(i,-17,hot[3])
-      }
-      s.ellipse(0,-18,6,2,hot[2])
-      s.line(-5,-19,4,-19,hot[3])
-    }
-    s.rect(-13,-15,27,4,ink);s.rect(-12,-14,25,2,iron);s.line(-12,-14,8,-14,steel)
-    s.rect(-14,-3,29,4,ink);s.line(-12,-2,13,-2,steel)
+    const u=round(cos(q)*w*.73)
+    s.line(a+u,b-2,a+u+1,b-5,c[3])
   })
 }
 
-function glass(s,n,f,t){
-  furnace(s,16,-4,t)
-  table(s,0,-10,14,12)
+function rack(s){
+  for(const [x,y] of stops){
+    shaft(s,[x-9,y-4],[x+10,y+2],wood,sun)
+    shaft(s,[x-6,y-3],[x-8,y-11],oak,light)
+    shaft(s,[x+7,y+1],[x+9,y-7],oak,sun)
+  }
+}
+
+function scene(s,n,f,t,active){
+  const batch=f?Math.min(2,Math.floor(t*3)):0
+  const u=f?t*3-batch:0
+  const q=tau*(u*4+batch)
+  const hearth=hotEnds[n],delivery=stops[batch]
+  const gather=ease(.024,.237,u)
+  const land=ease(.43,.58,u)
+  const press=ease(.55,.693,u)
+  const lift=ease(.704,.873,u)
+  const leave=batch<2?ease(.862,1,u):0
+  const piece=point(hearth,[0,-24+9*land],gather)
+  piece[1]+=(1-land)*sin(q)
+  const size=ease(.09,.431,u)
+  const heat=1-ease(.38,.702,u)
+  const where=point([0,-11],delivery,lift)
+  where[1]-=5*sin(lift*Math.PI)
+  if(active&&f)coals(s,hearth,t,.75+.2*sin(q),6)
+  table(s,0,-10,13,12)
+  rack(s)
+  for(let i=0;i<batch;i++)at(s,...stops[i],()=>pane(s))
   if(!f)return
-  if(t>.85){
-    carry(s,n,f,t,22,9,.85,1,pane)
+  if(!active){
+    if(u<.06)return
+    if(u<.69)glass(s,[0,-15],size,0,press,0)
+    else at(s,...(u<.795?[0,-11]:delivery),()=>pane(s))
     return
   }
-  const reach=ease(.01,.13,t)-ease(.18,.37,t)
-  const set=ease(.405,.565,t)
-  const q=t*tau*6
-  const raise=ease(.56,.74,t)
-  const tool=ease(.33,.51,t)
-  const heat=ease(.46,.79,t)
-  const size=ease(.16,.43,t)
-  const x=round(14*reach-2-2*set)
-  const y=round(-23-reach*2+set*6+(1-set)*sin(q))
-  // The glassblower's lips stay on the pipe. Both palms roll around its
-  // axis and the glazier steadies the hot end on a second rod.
-  const worker=round(-30+14*reach+set*10)
-  const mate=round(33-tool*13)
-  const a=round(15-7*raise)
-  const track=round(-25+4*tool-2*raise)
-  actor(s,n,9,f,[mate,0],{near:[a+7,track],far:[a+4,track-2],lean:3,dip:2+sin(q+.7),nod:1,left:true,grips:2,step:t>.32&&t<.5},()=>{
-    if(t<.67){
-      const tip=point([13,-22],[x+5,y+4],tool)
-      shaft(s,[a+8,track-1],tip,iron,silver)
-      s.line(tip[0]-1,tip[1],tip[0]+4,tip[1],shine)
-    }else{
-      shaft(s,[a+6,track],[9,-14],iron,silver)
-    }
+  // The mouth of the pipe starts inside this shore's real firebox.
+  // Keep the worker's hands on that line as the gather expands.
+  const step=ease(0,.229,u)-ease(.75,.992,u)
+  const x=round(-43+20*step)
+  const pressDown=ease(.48,.62,u)-ease(.71,.796,u)
+  const lip=[x+5,-22+5*pressDown]
+  const end=point([piece[0]-3,piece[1]],[x+16,-13],ease(.446,.58,u))
+  const hand=point(lip,end,8/Math.max(11,end[0]-lip[0]))
+  const far=point(lip,end,11/Math.max(11,end[0]-lip[0]))
+  actor(s,n,22,f,[x,4],{near:hand,far,lean:2+pressDown,dip:1+3*pressDown,
+    nod:1,step:step>0&&step<1,grips:2},()=>{
+    s.fine(()=>shaft(s,lip.map(v=>round(2*v)),end.map(v=>round(2*v)),iron,silver))
+    if(u>=.039&&u<.69)glass(s,piece,size,heat,press,q)
   })
-  const away=ease(.5,.62,t)
-  const press=ease(.61,.68,t)-ease(.725,.79,t)
-  const wrist=point([worker+9,-25+sin(q)],[worker+10+press*5,-17],away)
-  const off=point([worker+16,-25-sin(q)],[worker+13,-20],away)
-  actor(s,n,22,f,[worker,4],{near:wrist,far:off,lean:2+press*2,dip:1+3*away,nod:1,step:reach>0&&reach<1||set>0&&set<1,grips:2},()=>{
-    if(t<.6){
-      const end=[x-2-19*away,y-2*away]
-      const mouth=[worker+6,-26+away*10]
-      for(let i=0;i<3;i++)s.line(mouth[0],mouth[1]+i,end[0],end[1]+i,[ink,silver,iron][i])
-    }else if(t<.74){
-      shaft(s,wrist,[-4+press*7,-15],iron,silver)
-      s.line(-6+press*7,-14,press*7,-14,shine)
-    }
-    if(t<.115)return
-    if(t>=.74){
-      at(s,0,-11,()=>pane(s))
-      return
-    }
-    const p=hot.map((c,i)=>blend(c,cool[i],heat))
-    if(t<.57){
-      const rx=round(3+5*size),ry=round(3+3*size)
-      s.ellipse(x,y,rx+1,ry+1,ink);s.ellipse(x,y,rx,ry,p[0])
-      s.ellipse(x,y-1,rx-1,ry-1,p[1]);s.ellipse(x-1,y-2,rx-2,ry-2,p[2])
-      s.line(x-2,y-ry+1,x+1,y-ry+1,p[3])
-      s.dot(x+round(rx*.7*cos(q)),y+1,p[3])
-    }else{
-      const k=ease(.57,.74,t)
-      const u=round(-18-k*11),v=round(-14-k*10)
-      s.poly([[-10,u],[8,v],[9,-11],[-9,-16]],p[1],ink)
-      s.poly([[-8,u+1],[7,v+1],[7,-13],[-8,-17]],p[2],p[0])
-      s.line(-7,-18,0,u+4,p[3]);s.line(-8,u+1,7,v+1,p[3])
-    }
+  const reach=ease(.183,.432,u)
+  const move=lift-leave
+  const z=round(30-13*(reach-leave)+(delivery[0]-4)*move)
+  const height=round(2+5*move)
+  const nick=ease(.501,.598,u)-ease(.61,.676,u)
+  const grip=[z-9,height-20+4*nick+4*move]
+  const fingertip=[z-12,grip[1]+2]
+  actor(s,n,9,f,[z,height],{near:grip,far:fingertip,lean:3,dip:1+2*nick+4*move,
+    nod:1,left:true,grips:2,step:reach>0&&reach<1||move>0&&move<1},()=>{
+    if(u<.69){
+      const edge=point([16,-18],[7-9*nick,piece[1]-1],reach)
+      shaft(s,grip,edge,iron,silver)
+      s.line(edge[0]-2,edge[1],edge[0]+1,edge[1],shine)
+    }else at(s,...where,()=>pane(s))
   })
 }
-sheet('molten',160,glass)
+sheet('molten',frames,(s,n,f,t)=>scene(s,n,f,t,true),(s,f,t)=>scene(s,0,f,t,false))
+cues('molten',frames,[['fire',.04],['breath',.26],['scrape',.594],['crystal',.873]],3)

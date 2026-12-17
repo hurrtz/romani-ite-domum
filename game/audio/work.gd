@@ -69,7 +69,7 @@ const SOUNDS := {
 	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85],["pail",.895]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
 	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765],["ceramic",.88]],
-	"glassworks":[["fire",.06],["breath",.179,1.83,.42],["scrape",.56],["crystal",.779]],
+	"glassworks":preload("../art/molten_atlas.gd").CUES,
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
 	"curer":preload("../art/salting_atlas.gd").CUES,
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
@@ -298,6 +298,9 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
 			return G.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
+		if b.kind=="glassworks" and id=="crystal":
+			var i:=clampi(floori(3.*b.progress/town.work_seconds(b)),0,2)
+			tool=[bench.crystal,bench.second,bench.third][i]
 		if b.kind=="mine":
 			if id=="pail":
 				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]

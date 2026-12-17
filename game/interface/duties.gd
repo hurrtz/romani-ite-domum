@@ -39,7 +39,7 @@ const SHIFTS := {
 	"olive":[["Watering the tree",.2,"Shaking the branches",.75,"Gathering olives"],["Setting the net",.2,"Catching olives",.75,"Filling the basket"]],
 	"oil":[["Tipping in olives",.35,"Turning the mill"],["Setting the jar",.35,"Turning the mill",.62,"Filling the jar",.82,"Carrying the oil"]],
 	"curer":[["Slicing three portions",.185,"Salting the meat",.41,"Tying the portion",.61,"Hanging it to cure",.81,"Returning to the table"]],
-	"glassworks":[["Gathering hot glass",.6,"Shaping the pane",.85,"Lifting the pane"],["Working the glass",.74,"Cooling the pane",.85,"Lifting the pane"]],
+	"glassworks":[["Gathering hot glass",.21,"Blowing the glass",.46,"Rolling the glass",.68,"Clearing the pipe"],["Preparing the file",.3,"Steadying the glass",.51,"Smoothing the glass",.7,"Racking the pane"]],
 	"fitter":[["Taking the hot iron",.24,"Hammering the strap",.58,"Quenching the iron",.71,"Stacking fittings",.81,"Returning to the forge"],["Pumping the bellows"]],
 	"joiner":[["Sawing the planks",.256,"Holding the board",.417,"Fitting the chair",.72,"Lifting the chair",.867,"Returning to the bench"],
 		["Steadying the wood",.256,"Planing the board",.417,"Joining the pieces",.72,"Lifting the chair",.867,"Returning to the bench"]],
@@ -120,8 +120,8 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint"]:
-		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
+	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
+		phase=fmod(phase*(3 if kind in ["fitter","glassworks"] else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:
 			return actions[j-1]

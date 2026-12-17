@@ -25,7 +25,7 @@ const BENCHES := {
 	"smith":{"at":Vector2(-3,26), "anvil":Vector2(4,-16), "hammer":Vector2(8,-14), "planks":Vector2(24,-5), "second":Vector2(42,0)},
 	"pan":{"at":Vector2(-3,27), "sift":Vector2(-15,-16), "coins":Vector2(24,-14)},
 	"mint":{"at":Vector2(-3,26), "fire":Vector2(-26,-20), "hammer":Vector2(-4,-16), "coins":Vector2(18,-16), "second":Vector2(32,-16)},
-	"glassworks":{"at":Vector2(-3,26), "breath":Vector2(-8,-20), "scrape":Vector2(3,-16), "crystal":Vector2(36,-16)},
+	"glassworks":{"at":Vector2(-3,26), "breath":Vector2(-19,-23), "scrape":Vector2(3,-16), "crystal":Vector2(24,-9), "second":Vector2(30,-5), "third":Vector2(36,-1)},
 	"kiln":{"at":Vector2(-3,26), "rake":Vector2(-21,-15), "sift":Vector2(-18,2), "planks":Vector2(10,-12)},
 	"curer":{"at":Vector2(-3,26), "slice":Vector2(-6,-18), "sift":Vector2(-9,-22), "stitch":Vector2(12,-18), "cloth":Vector2(46,-23)},
 	"saddler":{"at":Vector2(-2,27), "scrape":Vector2(0,-19), "stitch":Vector2(0,-25), "coins":Vector2(0,-14), "cloth":Vector2(42,-27)},

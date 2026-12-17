@@ -6,7 +6,7 @@ export const layouts={
   smith:{at:[-3,26],anvil:[4,-16],hammer:[8,-14],planks:[24,-5],second:[42,0]},
   pan:{at:[-3,27],sift:[-15,-16],coins:[24,-14]},
   mint:{at:[-3,26],fire:[-26,-20],hammer:[-4,-16],coins:[18,-16],second:[32,-16]},
-  glassworks:{at:[-3,26],breath:[-8,-20],scrape:[3,-16],crystal:[36,-16]},
+  glassworks:{at:[-3,26],breath:[-19,-23],scrape:[3,-16],crystal:[24,-9],second:[30,-5],third:[36,-1]},
   kiln:{at:[-3,26],rake:[-21,-15],sift:[-18,2],planks:[10,-12]},
   curer:{at:[-3,26],slice:[-6,-18],sift:[-9,-22],stitch:[12,-18],cloth:[46,-23]},
   saddler:{at:[-2,27],scrape:[0,-19],stitch:[0,-25],coins:[0,-14],cloth:[42,-27]},

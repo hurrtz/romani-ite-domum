@@ -13,6 +13,7 @@ func origin(kind:String,culture:int,id:String,repetition:int) -> Vector2:
 		if id=="pail":return Vector2([-25.5,-2.5,-5,-23.5][culture],[-7,-6.5,-7,-2][culture])
 		if id=="sift":pin=Vector2(11,7) if repetition==0 else Vector2(28,8)
 	if kind=="smith" and id=="planks":pin=Vector2(24,-5) if repetition==0 else Vector2(42,0)
+	if kind=="glassworks" and id=="crystal":pin=Vector2(24,-9)+Vector2(6,4)*repetition
 	return bench.at+pin
 
 func completed(kind:String,units:int,sounds:Array) -> void:
@@ -31,7 +32,10 @@ func completed(kind:String,units:int,sounds:Array) -> void:
 			assert(units==1 and sounds==["water","sift","sift","water","sift","sift","coins"])
 		"mint":
 			assert(units==2 and sounds==["fire","hammer","coins","fire","hammer","coins"])
+		"glassworks":
+			var pane:=["fire","breath","scrape","crystal"]
+			assert(units==3 and sounds==pane+pane+pane)
 		_:assert(false,kind)
 
 func run() -> void:
-	await compare(["kiln","mine","foundry","smith","pan","mint"])
+	await compare(["kiln","mine","foundry","smith","pan","mint","glassworks"])
