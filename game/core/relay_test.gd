@@ -20,7 +20,7 @@ func _init() -> void:
 	# One work order remains one item, regardless of the hands on the lift.
 	var foreman: Dictionary = sim.s.carriers.front().duplicate()
 	foreman.job = 8
-	for good in ["log","board","ore","stone","bread"]:
+	for good in Sim.Relay.HANDS.keys()+["bread"]:
 		var shifts := {"freight":{8:{"good":good}}}
 		assert(Sim.Relay.hands(shifts,foreman)==(3 if good=="log" else (1 if good=="bread" else 2)))
 		foreman.mule = true

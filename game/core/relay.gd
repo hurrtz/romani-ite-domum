@@ -4,7 +4,8 @@ const G = preload("grid.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
-const HANDS := {"log":3,"board":2,"stone":2,"ore":2}
+const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
+	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
 
 # Each section has one permanent carrier. Extra hands join that carrier
 # on assignment and release together at the nearest flag, even on a split.

@@ -4,15 +4,16 @@ const Cargo = preload("freight.gd")
 
 func run() -> void:
 	start()
-	for i in 4:
+	assert(Cargo.LOADS==game.sim.Relay.HANDS.keys())
+	for i in Cargo.LOADS.size():
 		var good: String = Cargo.LOADS[i]
 		var east := i%2==0
 		var town = game.sim
-		town.begin(144,"shore",i)
+		town.begin(144,"shore",i%4)
 		var a := G.at(-3,0) if east else G.at(0,-3)
 		var b := G.at(-3,1) if east else G.at(1,-3)
 		assert(town.pave(b,G.at(0,1) if east else G.at(1,0))=="")
-		town.put(a,["lodge","saw","quarry","mine"][i],true)
+		town.put(a,["lodge","saw","quarry","mine","joiner","cooper","glassworks","claypit","sandpit"][i],true)
 		town.s.sites[a].paused = true
 		town.s.sites[a].stock[good] = 28
 		if i%2:

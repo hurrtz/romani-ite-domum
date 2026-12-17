@@ -4,7 +4,7 @@ const Relay = preload("../core/relay.gd")
 const Pen = preload("brush.gd")
 const CREW = preload("../art/lifters.png")
 const CARGO = preload("../art/freight.png")
-const LOADS := ["log","board","stone","ore"]
+const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
 
 static func formation(centre: Vector2, v: Vector2, hands: int) -> Array:
 	var axis := Vector2(signf(v.x),signf(v.y)*.5)
@@ -14,10 +14,10 @@ static func formation(centre: Vector2, v: Vector2, hands: int) -> Array:
 		return [centre+axis*12,centre-axis*12]
 	return [centre]
 
-static func parcel(on: Node2D, good: String, p: Vector2, v: Vector2, animal: bool) -> void:
+static func parcel(on: Node2D, good: String, p: Vector2, v: Vector2, animal: bool, small := false) -> void:
 	var size := Vector2(72,52)
 	var source := Rect2(Vector2(LOADS.find(good),int(animal))*size,size)
-	var scale := .73 if animal else 1.0
+	var scale := (.59 if small else .73) if animal else 1.0
 	on.draw_set_transform(p.round(),0.0,Vector2(-scale if v.x*v.y<0 else scale,scale))
 	on.draw_texture_rect_region(CARGO,Rect2(Vector2(-36,-27),size),source)
 	on.draw_set_transform(Vector2.ZERO)
@@ -30,6 +30,12 @@ static func panniers(on: Node2D, point: Vector2, person: Dictionary, v: Vector2,
 		var swap := load
 		load = extra
 		extra = swap
+	if LOADS.find(load)>=4 and LOADS.find(extra)>=4:
+		# Wide parcels balance one per side. The farther basket sits
+		# higher in the projection, close to the back of the saddle.
+		parcel(on,extra,saddle+Vector2(-1*signf(v.x),-2),v,true,true)
+		parcel(on,load,saddle+Vector2(7*signf(v.x),4),v,true,true)
+		return
 	if load in LOADS:
 		parcel(on,load,saddle,v,true)
 	else:

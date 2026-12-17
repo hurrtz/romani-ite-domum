@@ -1,6 +1,7 @@
 import {Sheet} from './pixels.mjs'
 import {citizen,poses} from './figure.mjs'
-import {ink,wood,oak,sun,light,iron,steel,shine,round} from './yard.mjs'
+import {chair,cask,pane,hod} from './trade-props.mjs'
+import {at,ink,wood,oak,sun,light,iron,steel,shine,round} from './yard.mjs'
 
 const lifters=new Sheet(48,48,48,48,[24,43])
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
@@ -19,7 +20,7 @@ lifters.save('lifters')
 
 // The same stocks in transit across a downhill road or lashed to a saddle.
 // Flip horizontally for the other slope. Feet, cargo and palms share a rise.
-const s=new Sheet(72,52,4,2,[36,27])
+const s=new Sheet(72,52,9,2,[36,27])
 function draw(type,onAnimal){
   const half=(onAnimal?16:type===0?26:21)
   const step=x=>round(x*(onAnimal?.21:.50))
@@ -56,6 +57,27 @@ function draw(type,onAnimal){
       line(z,0xec922e,-5,4)
     }
     strap(-half+6,5);strap(half-6,5)
+  }else if(type>=4){
+    const y=onAnimal?2:7
+    if(!onAnimal){
+      for(const x of [-10,10]){
+        s.line(x,step(x),x*.5,y+1,ink)
+        s.line(x+1,step(x),x*.5+1,y+1,sun)
+      }
+    }
+    at(s,0,y,()=>{
+      if(type===4)chair(s)
+      else if(type===5)cask(s)
+      else if(type===6)pane(s)
+      else hod(s,type===8)
+    })
+    if(!onAnimal){
+      line(-1,ink);line(0,light);line(1,oak);line(2,ink)
+      strap(-8,2);strap(8,2)
+    }else{
+      line(1,wood,-10,10);line(0,sun,-10,10)
+      s.line(6,-6,5,2,wood);s.line(5,-6,4,2,light)
+    }
   }else{
     // A wide sling or a pair of tied panniers under a wooden crossbar.
     const tint=type===2?[iron,0x8c8580,0xbfb5a2,0xf5dfb9]:[0x4c2b37,0x8e473a,0xd66c3a,0xefa963]
@@ -76,9 +98,9 @@ function draw(type,onAnimal){
     else {strap(-8,3);strap(7,3)}
   }
 }
-for(let i=0;i<8;i++){
+for(let i=0;i<18;i++){
   s.frame(i)
-  draw(i%4,i>=4)
+  draw(i%9,i>=9)
   s.rim(0xffdb82,85)
 }
 s.save('freight')
