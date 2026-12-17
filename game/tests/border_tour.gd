@@ -14,6 +14,7 @@ var game
 var sim
 var camp:=G.at(0,6)
 var post:=G.at(-3,5)
+var dispatch:=-1
 var origin:={}
 var first:={}
 var frames:=""
@@ -99,6 +100,19 @@ func inspect(cell:int) -> void:
 	game.center=G.pos(cell)+Vector2(33,-17)
 	game.magnification=2.7
 
+# Use a private copy to locate each event before filming it. Freight
+# timing can change the arrival of the last piece of construction stock.
+func ahead(recruit:bool) -> int:
+	var future=game.Sim.new()
+	future.restore(sim.s.duplicate(true))
+	for i in 4200:
+		future.advance()
+		if recruit:
+			if future.s.guards.size()>sim.s.guards.size():return future.s.tick
+		elif Guard.marching(future.s,post):return future.s.tick
+	assert(false,"The planned shift did not finish")
+	return -1
+
 func prepare() -> void:
 	game=Island.instantiate()
 	game.isolated=true
@@ -110,7 +124,7 @@ func prepare() -> void:
 	sim.begin(144,"village",0,{"size":1,"resources":1,"supplies":2})
 	for good in ["ale","leather","tools"]:assert(sim.buy(good)=="")
 	Plan.develop(sim,[[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
-	skip(1763)
+	skip(ahead(true)-192)
 	assert(sim.Assignments.count(sim.s.sites[camp])==3 and Guard.roster(sim.s,G.HOME).size()==3)
 	origin=sim.territory.duplicate()
 	inspect(camp)
@@ -157,16 +171,18 @@ func action(f:int) -> void:
 			game.sound.cue("touch")
 			caption("WATCH POST     /     PLACEMENT","Green dots mark the first guard’s reach.","",true)
 		790:
-			skip(2541)
+			skip(sim.s.tick+285)
 			game.world_click(post,false)
 			assert(sim.s.sites[post].kind=="post")
 			game.hidden_ui=true
 			caption("WATCH POST     /     CONSTRUCTION","The builders prepare the new post.")
 		814:
-			skip(3196)
+			dispatch=ahead(false)
+			skip(dispatch-68)
 			assert(not sim.s.sites[post].ready)
 		860:
-			skip(3261)
+			skip(dispatch)
+			assert(Guard.marching(sim.s,post))
 			assert(sim.s.sites[post].ready and sim.territory==origin)
 			assert(Guard.set_staff(sim,post,1)=="")
 			game.set_speed(1)
