@@ -54,13 +54,7 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.kind=="farm": return Vector2(0,14)
 	if p.kind=="fold": return Vector2(-9,8)
 	if p.kind=="store": return Vector2(-13,15)
-	return gate(s,p.site)
-
-static func gate(s: Dictionary, cell: int, seat:=0) -> Vector2:
-	var b: Dictionary=s.sites.get(cell,{})
-	if b.is_empty() or not b.ready or not Doors.list(s.culture,b.kind):
-		return Vector2(2,17)
-	return Doors.threshold(s.culture,b.kind,seat)
+	return Doors.entry(s,p.site)
 
 static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# Hand the last load in from the street side. Line up to return to
@@ -70,12 +64,12 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		var back:float=52. if p.home==G.HOME else (23.+14.*p.seat)
 		return direction*back
 	if p.home==cell:
-		return gate(s,cell,p.id%2)
+		return Doors.entry(s,cell)
 	if p.site==cell:
 		return HITCH[p.id%4] if p.home==G.HOME else station(s,p)
-	if cell==G.HOME: return gate(s,cell)
+	if cell==G.HOME: return Doors.entry(s,cell)
 	if s.sites.has(cell):
-		return gate(s,cell)
+		return Doors.entry(s,cell)
 	if p.home==G.HOME: return HITCH[p.id%4]
 	return PLACES[p.seat%3]
 
@@ -98,18 +92,18 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	return turn.origin+offset.lerp(from,1.0-w).lerp(to,1.0-end)
 
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
-	if p.phase=="collect": return G.pos(G.HOME)+gate(s,G.HOME)
+	if p.phase=="collect": return G.pos(G.HOME)+Doors.entry(s,G.HOME)
 	if p.phase=="idle": return G.pos(p.home)+stop(s,p,p.home)
 	if p.path.is_empty(): return G.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,1.7 if p.home==G.HOME else Residents.PACE)
 	return point(s,p,u)
 
-static func open_gate(on, cell: int, seat: int, level: float) -> void:
+static func open_gate(on, cell: int, level: float) -> void:
 	if level<=0.:return
 	var s: Dictionary=on.model.s
 	var b: Dictionary=s.sites.get(cell,{})
 	if b.is_empty() or not b.ready or not Doors.list(s.culture,b.kind): return
-	var key:=Vector2i(cell,Doors.place(s.culture,b.kind,seat).z)
+	var key:=Vector2i(cell,Doors.place(s.culture,b.kind).z)
 	on.arrivals[key]=maxf(level,on.arrivals.get(key,0.0))
 
 static func collect(on, items: Array) -> void:
@@ -140,11 +134,11 @@ static func collect(on, items: Array) -> void:
 				var d:=u if i==0 else remaining
 				if d>=1.05: continue
 				if end==p.home or end==G.HOME:
-					open_gate(on,end,p.id%2 if end==p.home else 0,1.0-smoothstep(.35,1.04,d))
+					open_gate(on,end,1.0-smoothstep(.35,1.04,d))
 				if s.sites.has(end):
 					z=maxf(z,G.pos(end).y+23)
 		elif p.phase=="collect":
-			open_gate(on,G.HOME,0,1.0)
+			open_gate(on,G.HOME,1.0)
 			facing=1
 			z=maxf(z,G.pos(G.HOME).y+23)
 		if animal:

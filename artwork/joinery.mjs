@@ -20,7 +20,19 @@ export function joinery({s,at,beam,block,glow,bright,id,nation}) {
     return Math.round(Math.sqrt(Math.max(w*w-i*i,0))*.78)
   }
 
+  // In a compound the lower wing owns the street. The upstairs
+  // household and the inn's second room share that same door.
+  const back=s.rear||([0,33,60].includes(id)&&at(0,0)[0]*s.flip>0)
   function entrance(length,h) {
+    if(back){
+      const size=Math.min(7,Math.floor((length-4)*.5))
+      const style=['arch','lattice','shutter','lattice'][nation]
+      const half=h>=44?16:13
+      if(length>17){
+        for(const x of [-1,1])pane(x*(size+2),10,size-1,half,style)
+      }else pane(0,10,size,half,style)
+      return
+    }
     const w=Math.min(9,length-5), top=Math.min(34,h-4)
     const curved=nation===0
     const cap=(i)=>top+(curved?arch(i,w)-arch(0,w):0)
@@ -95,6 +107,24 @@ export function joinery({s,at,beam,block,glow,bright,id,nation}) {
   const pane=glazier({s,at,glow,bright,id,nation,trim,stone,oak})
 
   function store(length,height,side){
+    if(s.rear&&!side){
+      // A slatted service wall encloses the back of an open shed.
+      // Let light through above the work surface.
+      const level=Math.floor(height*.38)
+      for(let x=1-length;x<length;x++){
+        beam(x,2,x,height-3,oak[x%4?3+offset:1])
+        if(x%4===1)beam(x,level,x,height-4,oak[4+offset])
+      }
+      block(1-length,level-2,2*length-2,3,trim[3+offset],ink)
+      beam(2-length,level+1,length-2,level+1,oak[5])
+      for(const d of [-1,1]){
+        const middle=d*Math.round(length*.48)
+        pane(middle,level+3,Math.max(3,Math.min(6,length*.5-3)),Math.min(11,height-level-8),'lattice',false)
+        beam(d*(length-2),4,0,level-2,ink)
+        beam(d*(length-2),5,0,level-1,oak[4+offset])
+      }
+      return
+    }
     const burnt=[7,21,24,28,30,41,47].includes(id)
     const dark=burnt?0x49232a:0x372632
     const shelf=Math.floor(height*.45)
@@ -140,5 +170,5 @@ export function joinery({s,at,beam,block,glow,bright,id,nation}) {
       beam(t+1,height-5,t+1,height-2,oak[4])
     }
   }
-  return {entrance,pane,store}
+  return {entrance,pane,store,back}
 }

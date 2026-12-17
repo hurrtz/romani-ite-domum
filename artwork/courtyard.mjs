@@ -58,8 +58,37 @@ export function courtyard(s,id,n,turf,window,smoke){
   s.exposed=false
   const [u,v,width,height,slope]=home.door
   const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
-  s.entrances.register(s,door,width,()=>height,n,id)
+  if(s.rear) balcony(s,door,width,height,n,window)
+  else s.entrances.register(s,door,width,()=>height,n,id)
   for(const [x,y] of glass.concat(lanterns))window((x-ox)*.5,(y-oy)*.5)
   const [x,y]=home.chimney
   smoke((x-ox)*.5,(y-oy)*.5-2)
+}
+// Project a recessed window and a planter into the measured opening of
+// the far elevation. Keep the two-storey silhouette and its original trim.
+function balcony(s,at,w,h,n,window){
+  const wood=[0x884331,0x353461,0x603028,0xa42331][n]
+  const ink=0x312232
+  const sill=Math.floor(h*.38)
+  const bar=(x,y,u,z,c)=>s.stroke(...at(x,y),...at(u,z),c)
+  for(let i=-Math.floor(w);i<=w;i+=.5){
+    bar(i,1,i,h,ink)
+    if(Math.abs(i)<w-1){
+      bar(i,2,i,sill+1,wood)
+      s.illuminated(()=>bar(i,sill+1,i,h-2,Math.abs(i)>.6?0xecac61:0x502e31))
+    }
+    if(i%3===0)bar(i,sill+1,i,h-1,ink)
+  }
+  bar(-w,h*.72,w,h*.72,ink)
+  bar(-w,1,w,1,0x49302a)
+  bar(-w,2,w,2,0xf5c371)
+  bar(-w-1,sill,w+1,sill,ink)
+  bar(-w-2,sill+1,w+2,sill+1,0xf9cb85)
+  for(let j=-Math.floor(w);j<w;j++){
+    const [u,v]=at(j,sill)
+    s.line(u,v,u,v-(j*j%3)-1,0x375124)
+    s.dot(u,v-(j*j%3)-.5,j%3===1?0xf35235:0x87a536)
+    if(j%3===0)s.speck(u,v-(j*j%3)-1,0xffe98a)
+  }
+  window(...at(0,h*.72))
 }

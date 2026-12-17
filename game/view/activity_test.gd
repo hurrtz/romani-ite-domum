@@ -31,7 +31,7 @@ func _init() -> void:
 	var b: Dictionary = sim.s.sites[lodge]
 	assert(Shift.until(sim,func():return b.has("harvest"),300))
 	var origin := G.pos(lodge)+sim.Woodland.GATE
-	var doorway := G.pos(lodge)+Forestry.Doors.threshold(sim.s.culture,"lodge")
+	var doorway := G.pos(lodge)+Forestry.Doors.entry(sim.s,lodge)
 	var tree := G.pos(b.harvest.tree)
 	var leave := Forestry.job(sim,lodge,tree,0)
 	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(doorway)<12 and leave.pos.distance_to(origin)>32)

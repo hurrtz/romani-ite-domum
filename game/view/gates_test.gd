@@ -56,7 +56,7 @@ func run() -> void:
 					break
 			assert(poses.size()==4 and open and Doors.visit(town,cell,0,gate)==0.0)
 			for p in poses.values():
-				assert(p.distance_to(G.pos(cell)+Vector2(0,23))<4)
+				assert(p.distance_to(G.pos(cell)+Doors.entry(town.s,cell))<4)
 			visits+=4
 			await frame(name+"-stood")
 			if kind=="fort":

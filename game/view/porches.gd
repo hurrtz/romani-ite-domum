@@ -27,7 +27,7 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		var parts := Doors.goes_inside(cell,i)
 		if t<.16 or t>parts-.16:
 			continue
-		var loc := p+Doors.threshold(on.model.s.culture,b.kind,i)
+		var loc := p+Doors.entry(on.model.s,cell)
 		var step := smoothstep(.16,1.35,t)-smoothstep(parts-1.35,parts-.16,t)
 		if step<1.0:
 			var point:=loc.lerp(pos,step)

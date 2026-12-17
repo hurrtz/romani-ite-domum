@@ -31,7 +31,7 @@ func run() -> void:
 		sim.begin(144,"village",culture)
 		var lodge: int=sim.of_kind("lodge")
 		var culture_gate := Doors.place(culture,"lodge")
-		var sill := Doors.threshold(culture,"lodge")
+		var sill := Doors.entry(sim.s,lodge)
 		var entrance := G.pos(lodge)+sill
 		var rack := G.pos(lodge)+Wood.GATE
 		assert(sill.x<0 and Wood.GATE.x>0)

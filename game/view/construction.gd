@@ -25,7 +25,8 @@ static func scaffold(kind: String, height: int) -> int:
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var id := Pen.TYPES.find(b.kind)
-	var height: int = Sockets.HEIGHTS[town.s.culture][id]
+	var face:=Pen.profile(town.s.culture,b.facing)
+	var height: int = Sockets.HEIGHTS[face][id]
 	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
 	var working: bool = town.Assignments.ready(b) and not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
@@ -47,6 +48,8 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var data := {"stores":Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
+	data.face=face
+	data.flip=Pen.reflected(town.s.culture,b.kind,b.facing)
 	data.paused=b.paused
 	data.present=town.Assignments.count(b)
 	data.bits=b.get("present",0)
@@ -74,11 +77,13 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	var ratio := built_height(data.kind,data.height,data.progress)
 	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
 	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
+	if data.flip:Pen.reflect(on,p)
 	for i in 10:
 		var y: int = 128+top+[1,0,3,-2,0,-1,2,-2,0,2][i]
 		y = clampi(y,0,174)
 		var clip := Rect2(Vector2(16*i-80,y-128),Vector2(16,176-y))
-		Pen.Frames.patch(on,Pen.HOUSES[data.culture],index,p,clip)
+		Pen.Frames.patch(on,Pen.FACADES[data.face],index,p,clip)
+	if data.flip:on.draw_set_transform(Vector2.ZERO)
 
 static func sign_for(kind: String) -> String:
 	return Book.RECIPES[kind].out if Book.RECIPES.has(kind) else SIGNS[kind]

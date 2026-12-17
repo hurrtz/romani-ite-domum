@@ -18,15 +18,8 @@ static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 	var to:int=g.path.front() if first else g.path.back()
 	if not s.sites.has(to):
 		return point
-	var kind: String=s.sites[to].kind
-	if not Doors.list(s.culture,kind):
-		return point
-	var near:int=g.path[1] if first else g.path[-2]
-	var sill:=G.pos(to)+Doors.threshold(s.culture,kind)
-	var corner:=G.pos(near)-G.pos(to)
+	var sill:=G.pos(to)+Doors.entry(s,to)
 	point=point.lerp(sill,1.0-smoothstep(0,1,d))
-	if corner.y<0:
-		point+=Vector2(signf(corner.x)*34,16)*sin(d*PI)
 	return point
 
 static func collect(on, objects: Array) -> void:

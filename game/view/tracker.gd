@@ -8,7 +8,6 @@ const Birds = preload("husbandry.gd")
 const Pen = preload("brush.gd")
 const HANDS = preload("../art/tracker_atlas.gd")
 const Doors = preload("doors.gd")
-const STORE := Vector2(9,18)
 
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
@@ -29,13 +28,14 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var fraction := clampf((elapsed-start)/(ends[stage]-start),0,1)
 	var flip := side<0
 	var worker := point
-	var door := Doors.threshold(town.s.culture,"hunter")
+	var door := Doors.entry(town.s,cell)
+	var store := Doors.landing(town.s,cell)
 	var going_inside := false
 	var id := 0
 	match stage:
 		Hunt.Phase.LEAVE,Hunt.Phase.HOME:
 			var depart := stage==Hunt.Phase.LEAVE
-			var path := Walk.hike(trail,mark,door if depart else STORE,0,0)
+			var path := Walk.hike(trail,mark,door if depart else store,0,0)
 			path[-1] = point if depart else kneel
 			var ratio := maxf(0,(elapsed-.16)/(ends[0]-.16)) if depart else 1.0-fraction
 			worker = Walk.along(path,ratio)
@@ -55,7 +55,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			worker = kneel
 		Hunt.Phase.STORE:
 			var putting_down := minf(1.0,fraction/.63)
-			worker = G.pos(cell)+STORE.lerp(door,smoothstep(.64,.9,fraction))
+			worker = G.pos(cell)+store.lerp(door,smoothstep(.62,.95,fraction))
 			flip = false
 			going_inside = fraction>.64
 			id = 120+mini(23,int(putting_down*24))
@@ -73,7 +73,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			animal.frame = int(flight*29)%16
 			animal.opacity = 1.0-smoothstep(.64,1.17,flight)
 	var leaves := smoothstep(0,.66,elapsed)*(1-smoothstep(4,5,flight))
-	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,
+	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":int(store.x>door.x)+2*int(store.y>door.y),
 		"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
 		"side":side,"animal":animal,"kind":a.kind}
@@ -110,7 +110,7 @@ static func draw(on: Node2D, motion: Dictionary) -> void:
 		return
 	var p: Vector2 = motion.pos
 	if motion.going_inside:
-		Pen.person(on,on.model.s.culture,15,2,Pen.Pose.WALK,int(motion.fraction*21)%8,p)
+		Pen.person(on,on.model.s.culture,15,motion.inside,Pen.Pose.WALK,int(motion.fraction*21)%8,p)
 		return
 	if motion.phase==Hunt.Phase.TRACK or motion.phase==Hunt.Phase.PURSUIT:
 		for i in 6:

@@ -28,12 +28,12 @@ const exposedFlues=[]
 const sockets = new Map()
 const standards = new Standards()
 const entrances = new Entrances()
-const lamps = new Lamplight(layouts.length*stride)
+const lamps = new Lamplight(2*layouts.length*stride)
 const flames = new Map()
 const heights = []
 const bounds = []
 function anchor(bank,x,y) {
-  const idx = heritage*stride+(s.y / s.h) * s.cols + s.x / s.w
+  const idx = s.profile*stride+(s.y / s.h) * s.cols + s.x / s.w
   const list = bank.get(idx) ?? []
   list.push([Math.round(s.flip*x),Math.round(y)])
   bank.set(idx,list)
@@ -114,7 +114,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     const stucco = bright ? 0xce8947 : 0x874732
     const timber = bright ? 0x935039 : 0x60333a
     block(-len,0,2*len,h,open?0x462e32:stucco,ink)
-    const {entrance,pane,store}=joinery({s,at:(...p)=>at(...v(...p)),beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
+    const {entrance,pane,store,back}=joinery({s,at:(...p)=>at(...v(...p)),beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
     if(open)store(len,h,side)
     facing(s,{at:(...p)=>at(...v(...p)),len,height:h,bright,heritage,id:idx,skin:stucco,
       course:ashlar,stone,open})
@@ -141,7 +141,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
     if (!side && !open && door) {
       entrance(len,h)
       honeysuckle(s,(...p)=>at(...v(...p)),len,h,idx,heritage)
-      for(let z=0;z<3;z++) {
+      if(!back)for(let z=0;z<3;z++) {
         line([-10,b+5-2*z,z],[10,b+5-2*z,z],ink)
         line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],0xcfad83)
       }
@@ -352,14 +352,17 @@ workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda
   smoke:(x,y)=>anchor(flames,x,y),window:(x,y)=>anchor(sockets,x,y),heritage})
 courtyard(s,65,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y))
 }
-for(heritage=0;heritage<layouts.length;heritage++){
+for(let profile=0;profile<layouts.length*2;profile++){
+  heritage=profile%layouts.length
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
   s = new Masonry(160, 176, columns, stride/columns, [80, 128])
   s.entrances=entrances
+  s.profile=profile
+  s.rear=profile>=layouts.length
   drawVillage()
   if(!s.bell)throw new Error('Hall needs a bell')
-  belfries.push('Vector2('+s.bell.join(', ')+')')
+  if(!s.rear)belfries.push('Vector2('+s.bell.join(', ')+')')
   for(const [id,x,y] of exposedFlues){
     const col = id%columns*s.w+160+2*x, row = Math.floor(id/columns)*s.h+256+2*y-2
     if(s.data.readUIntBE(row*s.stride+col*4+1,3)!==ink)
@@ -368,7 +371,7 @@ for(heritage=0;heritage<layouts.length;heritage++){
   standards.collect(s,heritage,stride)
   entrances.collect(s,heritage,stride)
   s.winter('house',2)
-  s.save(layouts[heritage])
+  s.save(layouts[heritage]+(s.rear?'_rear':''))
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.
   const row = []
@@ -393,7 +396,7 @@ for(heritage=0;heritage<layouts.length;heritage++){
   }
   heights.push(row)
   for(let id=0;id<stride;id++){
-    const site=heritage*stride+id
+    const site=profile*stride+id
     const points=lamps.collect(s,site,id,sockets.get(site)??[])
     if(points.length)sockets.set(site,points)
     else sockets.delete(site)

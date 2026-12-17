@@ -75,7 +75,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var phase := Wood.phase(b.harvest,time)
 	var start: float = ends[phase-1] if phase else 0.0
 	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
-	var sill := Doors.threshold(town.s.culture,"lodge")
+	var sill := Doors.entry(town.s,cell)
 	var gate := sill if phase==Wood.Phase.LEAVE else Wood.GATE
 	var path_points := hike(b.harvest.trail,tree_pos,gate,16,8)
 	var side := signf(tree_pos.x-path_points[-1].x)

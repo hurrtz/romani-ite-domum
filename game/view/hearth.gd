@@ -42,7 +42,8 @@ static func heat(sim, cell: int) -> float:
 	return 1.0 if FLUES.has(b.kind) else .56
 
 static func chimney(on, cell: int, p: Vector2, culture: int, kind: String) -> void:
-	var key := Pen.key(culture,kind)
+	var side:int=on.model.s.sites.get(cell,{}).get("facing",0)
+	var key := Pen.key(Pen.profile(culture,side),kind)
 	if not ANCHORS.FLUES.has(key):
 		return
 	var level := .47 if kind=="outpost" else heat(on.model,cell)
@@ -53,4 +54,4 @@ static func chimney(on, cell: int, p: Vector2, culture: int, kind: String) -> vo
 	for flue in ANCHORS.FLUES[key]:
 		var f := posmod(int(t*13.0)+cell*7+int(flue.x)*3,64)
 		var strength := level*(.94+.06*sin(cell*.7+t*2.83))
-		Pen.Frames.draw(on,PLUMES,tone*64+f,p+flue,1.0,Color(1.0,1.0,1.0,strength))
+		Pen.Frames.draw(on,PLUMES,tone*64+f,p+flue*Pen.direction(culture,kind,side),1.0,Color(1.0,1.0,1.0,strength))

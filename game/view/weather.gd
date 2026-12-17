@@ -81,8 +81,10 @@ func _draw() -> void:
 			var site: Dictionary = sim.s.sites[cell]
 			if not site.ready or not padded.has_point(p) or field_mask.has_point(p):
 				continue
-			for offset in Anchors.WINDOWS.get(Pen.key(sim.s.culture,site.kind),[]):
-				glow(p+offset,14,night*.39)
+			var face:=Pen.profile(sim.s.culture,site.facing)
+			var sign_xy:=Pen.direction(sim.s.culture,site.kind,site.facing)
+			for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
+				glow(p+offset*sign_xy,14,night*.39)
 			if site.kind == "light":
 				var origin := p + Vector2(0,-82)
 				var a := seconds * 0.68

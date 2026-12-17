@@ -16,7 +16,7 @@ func aperture_test() -> void:
 		var culture := floori(float(slot)/Anchors.STRIDE)
 		var id: int = slot%Anchors.STRIDE
 		var mask := Pen.Frames.bounds(Lamps,frame)
-		var house := Pen.Frames.bounds(Pen.HOUSES[culture],id)
+		var house := Pen.Frames.bounds(Pen.FACADES[culture],id)
 		assert(house.encloses(mask))
 		var pos := Pen.Frames.origin(Lamps,frame)
 		for p in Anchors.WINDOWS.get(slot,[]):

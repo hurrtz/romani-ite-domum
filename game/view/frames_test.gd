@@ -139,8 +139,8 @@ func _init() -> void:
 				assert(outline.encloses(Rect2(point,cut.size/2)))
 	assert(poles.size()==Pen.STANDARDS.ROWS)
 	check_sheet(Pen.LAMPLIGHT,Vector2(160,176),Vector2(80,128))
-	for culture in Pen.HOUSES.size():
-		var sheet = Pen.HOUSES[culture]
+	for culture in Pen.FACADES.size():
+		var sheet = Pen.FACADES[culture]
 		check_sheet(sheet,Vector2(160,176),Vector2(80,128))
 		assert(sheet.DENSITY==2)
 		for i in Pen.TYPES.size():

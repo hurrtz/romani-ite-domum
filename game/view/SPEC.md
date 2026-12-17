@@ -10,7 +10,9 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 ## Watching a shift
 
-Walk each new hire from the Hall doorway to their own side of the workshop. Show the lead and helpers waiting at their stations until the other workers and materials have arrived.
+Show one entrance, facing its flag, in the preview, as the walls rise and after completion. For a rear entrance the door is out of sight. Keep the lamp glow, visible leaves, bell, chimney smoke, roof flags, washing line, snow and windmill hub aligned with the chosen side.
+
+Walk each new hire from their home, calling at the Hall only when they need a tool. Follow the road to the workplace entrance. Show the lead and helpers waiting at their stations until the other workers and materials have arrived.
 
 Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. At the sawmill, roll a log into the guide while the other worker checks the outfeed. Two sawyers take the planks away together. The brewery pours, stirs and serves. The tannery stretches, scrapes and rolls a hide. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
 

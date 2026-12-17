@@ -177,8 +177,25 @@ export function gateway(s,{grand,stone,banner,heritage,window}){
   }
   s.stroke(-16,y+1.5,16,y+1.5,stone[5])
   s.stroke(-16,y+2,16,y+2,stone[1])
-  leaf(s,r,cap)
-  s.entrances.register(s,(t,z)=>[t,23-z],r,cap,heritage,grand?37:36)
+  if(s.rear){
+    s.rect(-13,y+3,27,19-y,stone[1])
+    for(let n=0,v=y+3.5;v<22;n++,v+=4.5){
+      for(let u=-14-(n%2)*4;u<13;u+=8)block(s,u,v,stone,u<0,8)
+    }
+    for(const x of [-6,6]){
+      s.rect(x-1,-9,3,14,stone[1])
+      s.stroke(x,-8,x,4,ink)
+      s.stroke(x+2,-9,x+2,4,stone[5])
+      s.stroke(x-2,5,x+2,5,stone[6])
+    }
+    for(const j of [9,15,20]){
+      s.rect(-15,j,31,2,stone[2])
+      s.stroke(-15,j,15,j,stone[5])
+    }
+  }else{
+    leaf(s,r,cap)
+    s.entrances.register(s,(t,z)=>[t,23-z],r,cap,heritage,grand?37:36)
+  }
   for(const dir of [-1,1]){
     const x=dir*14
     s.rect(x-2.5,y,5,22-y,ink)
@@ -196,7 +213,7 @@ export function gateway(s,{grand,stone,banner,heritage,window}){
     s.stroke(x-1.5,b-4.5,x+1,b-4.5,copper[4])
     window(x-1,b)
   }
-  for(let j=0;j<3;j++){
+  if(!s.rear)for(let j=0;j<3;j++){
     const n=14+j
     s.line(-n,21+2*j,n,21+2*j,stone[1])
     s.stroke(-n,20+2*j,n,20+2*j,stone[5])

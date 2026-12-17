@@ -28,6 +28,7 @@ export class Standards {
     s.ellipse(x+.5,y-18,1.5,1.5,ink)
     s.ellipse(x+.5,y-18,1,1,sun)
     s.speck(x,y-18.5,light)
+    if(s.rear)return // The same masts and cloth serve both elevations.
     const id=s.x/s.w+s.y/s.h*s.cols
     const px=x*2+160-4,py=y*2+256-40
     this.pending.push({id,x,y,px,py})

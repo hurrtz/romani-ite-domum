@@ -78,7 +78,7 @@ export function architecture({s,heritage,timberHouse,chimney,window,ink,wood,sun
       const trimTone=trim[bright?4:2]
       block(-len,0,2*len,height,open?0x412737:skin,ink)
       const surface=(...p)=>at(...pt(...p))
-      const {entrance,pane,store}=joinery({s,at:(...p)=>at(...pt(...p)),beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
+      const {entrance,pane,store,back}=joinery({s,at:(...p)=>at(...pt(...p)),beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
       if(open)store(len,height,side)
       facing(s,{at:surface,len,height,bright,heritage,id,skin,course:sahel?CLAY:IVORY,
         stone:stone&&!sahel&&!jade,open})
@@ -155,7 +155,7 @@ export function architecture({s,heritage,timberHouse,chimney,window,ink,wood,sun
       eaves({s,at:(i,z)=>at(...pt(i,z)),beam,len,height,bright,side,heritage})
       if(!side && !open && door){
         honeysuckle(s,surface,len,h,id,heritage)
-        for(let z=0;z<3;z++){
+        if(!back)for(let z=0;z<3;z++){
           line([-10,b+5-2*z,z],[10,b+5-2*z,z],IVORY[1])
           line([-10,b+5-2*z,z+1],[10,b+5-2*z,z+1],IVORY[5])
         }

@@ -13,16 +13,23 @@ const Sills = Pen.Measurements.DOORS
 static func list(culture: int, kind: String) -> Array:
 	return Sills.get(Pen.key(culture,kind),[])
 
-static func place(culture: int, kind: String, seat := 0) -> Vector3i:
+static func place(culture: int, kind: String) -> Vector3i:
 	var doors := list(culture,kind)
-	assert(not doors.is_empty())
-	if doors.size()==1:
-		return doors.front()
-	return doors.back() if seat==0 else doors.front()
+	assert(doors.size()==1)
+	return doors.front()
 
-static func threshold(culture: int, kind: String, seat := 0) -> Vector2:
-	var gate := place(culture,kind,seat)
-	return Vector2(gate.x,gate.y)
+# One entrance even on a terrace. A rear sill sits behind the elevation.
+# A shed without a door still has a specific opening into its work yard.
+static func entry(s: Dictionary, cell: int) -> Vector2:
+	var b: Dictionary=s.sites[cell]
+	if b.ready and b.facing>0 and list(s.culture,b.kind):
+		var gate:=place(s.culture,b.kind)
+		return Vector2(gate.x,gate.y)*Pen.direction(s.culture,b.kind,b.facing)
+	return G.pos(G.HOME+b.facing)*.375
+
+# Resource workers unload on the edge of this plot, beside the flag.
+static func landing(s: Dictionary, cell: int) -> Vector2:
+	return G.pos(G.HOME+s.sites[cell].facing)*.64
 
 static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector2, alpha: float) -> void:
 	var path:=Haul.track(person)
@@ -35,7 +42,7 @@ static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector
 		if not b or not b.ready or b.closing: continue
 		var level:=1.-smoothstep(.06,.55,d)
 		for door in list(town.s.culture,b.kind):
-			var spot:=G.pos(cell)+Vector2(door.x,door.y)
+			var spot:=G.pos(cell)+entry(town.s,cell)
 			if spot.distance_squared_to(point)<37*37:
 				var key:=Vector2i(cell,door.z)
 				nearby[key]=maxf(level,nearby.get(key,0.0))
@@ -79,7 +86,7 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 		level=maxf(level,smoothstep(0,.14,d)-smoothstep(.95,1.58,d))
 	return level
 
-static func visit(sim, cell: int, alpha: float, door: Vector3i) -> float:
+static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 	var b: Dictionary = sim.s.sites[cell]
 	if b.closing or not b.ready:
 		return 0.0
@@ -88,8 +95,6 @@ static func visit(sim, cell: int, alpha: float, door: Vector3i) -> float:
 		return sentries(sim.s,cell,alpha)
 	if b.kind in Book.HOMES:
 		for i in Book.HOMES[b.kind]:
-			if place(sim.s.culture,b.kind,i)!=door:
-				continue
 			var t := outdoors(sim,b,i,alpha)
 			level=maxf(level,crossing(t))
 			level=maxf(level,crossing(goes_inside(cell,i)-t))
@@ -104,10 +109,15 @@ static func visit(sim, cell: int, alpha: float, door: Vector3i) -> float:
 	return level
 
 static func draw(on, cell: int, p: Vector2, kind: String) -> void:
+	var site:Dictionary=on.model.s.sites[cell]
+	if site.facing<0:return
 	for gate in list(on.model.s.culture,kind):
 		var level := visit(on.model,cell,on.fraction,gate)
 		level = maxf(level,on.arrivals.get(Vector2i(cell,gate.z),0.0))
 		var frame := roundi(level*8)
 		if frame>0:
 			var point := p+Vector2(gate.x,gate.y)
+			var flip:=Pen.reflected(on.model.s.culture,kind,site.facing)
+			if flip:Pen.reflect(on,p)
 			Pen.Frames.draw(on,Leaves,gate.z*8+frame-1,point)
+			if flip:on.draw_set_transform(Vector2.ZERO)

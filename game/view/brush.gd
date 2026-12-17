@@ -14,6 +14,9 @@ const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = [preload("../art/houses_atlas.gd"),preload("../art/houses_saffron_atlas.gd"),
 	preload("../art/houses_fjord_atlas.gd"),preload("../art/houses_jade_atlas.gd")]
+const BACKS = [preload("../art/houses_rear_atlas.gd"),preload("../art/houses_saffron_rear_atlas.gd"),
+	preload("../art/houses_fjord_rear_atlas.gd"),preload("../art/houses_jade_rear_atlas.gd")]
+const FACADES = HOUSES + BACKS
 const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
 const SEAL := 7
@@ -53,11 +56,28 @@ static func winter(on, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE)
 static func key(culture: int, kind: String) -> int:
 	return culture*TYPES.size()+TYPES.find(kind)
 
+# The two other views are reflections in the vertical through the plot.
+# Use that one axis for every attachment, right down to the moving latch.
+static func profile(culture: int, side: int) -> int:
+	return culture+(HOUSES.size() if side<0 else 0)
+
+static func reflected(culture: int, kind: String, side: int) -> bool:
+	if not side:return false
+	var gates: Array=Measurements.DOORS.get(key(culture,kind),[])
+	var right: bool=not gates or gates[0].x>=0
+	return (absi(side)==1)!=right
+
+static func direction(culture: int, kind: String, side: int) -> Vector2:
+	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
+
+static func reflect(on: CanvasItem, p: Vector2) -> void:
+	on.draw_set_transform(Vector2(2*p.x,0),0,Vector2(-1,1))
+
 static func elevation(on: CanvasItem, culture: int, id: int, pos: Vector2, scale: float, tint: Color) -> void:
 	# Sails have an additional 40 world units below their axis.
 	if id%Measurements.STRIDE==15:
 		pos.y += 40*scale
-	Frames.draw(on,HOUSES[culture],id,pos,scale,tint)
+	Frames.draw(on,FACADES[culture],id,pos,scale,tint)
 
 static func swing(seconds: float) -> int:
 	if seconds<Calendar.HALF_DAY:
@@ -92,23 +112,31 @@ static func linen(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	var gust := int(seconds*8.0+sin(seconds*2.35)*1.6+pos.x*.027)
 	Frames.draw(on,LINES,(culture*8+row)*16+posmod(gust,16),pos,scale,tint)
 
-static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
-	elevation(on,culture,TYPES.find(kind),pos,scale,tint)
+static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE, side:=0) -> void:
+	var flip:=reflected(culture,kind,side)
+	if flip:reflect(on,pos)
+	elevation(on,profile(culture,side),TYPES.find(kind),pos,scale,tint)
 	linen(on,kind,pos,culture,scale,tint,0,6)
 	hoist(on,kind,pos,culture,scale,tint,0)
+	if flip:on.draw_set_transform(Vector2.ZERO)
 
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
 	var id := TYPES.find(kind)
 	var frost: float = on.frost
+	var side: int=on.model.s.sites.get(cell,{}).get("facing",0)
+	var face:=profile(culture,side)
+	var flip:=reflected(culture,kind,side)
+	if flip:reflect(on,pos)
 	if frost<1.0:
-		elevation(on,culture,id,pos,1.0,tint)
+		elevation(on,face,id,pos,1.0,tint)
 	if frost>0.0:
-		elevation(on,culture,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
+		elevation(on,face,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
 	if cell>=0 and tint.a==1.0:
-		lamps(on,kind,pos,culture,on.night,on.elapsed,cell)
+		lamps(on,kind,pos,face,on.night,on.elapsed,cell)
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
+	if flip:on.draw_set_transform(Vector2.ZERO)
 
 # Draw the lamp in the same pass as its owner, so later shutters, tools,
 # porters and animals all mask its bright centre. Counter the twilight tint.
@@ -137,15 +165,16 @@ static func street_light(on: Node2D, pole: Vector2, night: float) -> void:
 		var light: Color = on.modulate
 		on.draw_rect(Rect2(a-Vector2(1.5,2),Vector2(3,4)),Color(1.0/light.r,.87/light.g,.44/light.b,night))
 
-static func silhouette(kind: String, culture: int) -> Rect2:
+static func silhouette(kind: String, culture: int, side:=0) -> Rect2:
 	var site := key(culture,kind)
-	var visible: Rect2 = Measurements.BOUNDS[site]
+	var visible: Rect2 = Measurements.BOUNDS[key(profile(culture,side),kind)]
 	for mast in Measurements.MASTS.get(site,[]):
 		visible = visible.merge(Rect2(Vector2(mast.x,mast.y-19),Vector2(24,18)))
 	if kind == "mill":
 		var sails: Rect2 = Measurements.BOUNDS[key(culture,"sails")]
 		sails.position += MILL_HUB
 		visible = visible.merge(sails)
+	if reflected(culture,kind,side):visible.position.x=-visible.end.x
 	return visible
 
 static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, limit := 1.0) -> void:

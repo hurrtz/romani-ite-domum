@@ -392,7 +392,7 @@ func _draw() -> void:
 	elif worker!=Vector2.INF or not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
-		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture)
+		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,model.s.sites[focus].facing)
 		bounds.position += target
 		area = area.merge(bounds)
 	for obj in objects:
@@ -692,7 +692,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
 	if kind == "mill":
-		var hub := p + Pen.MILL_HUB
+		var hub := p + Pen.MILL_HUB*Pen.direction(model.s.culture,kind,site.facing)
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO,model.s.culture)

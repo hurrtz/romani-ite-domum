@@ -11,7 +11,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.tending
 	var root := Walk.root(town.s,task.tree)
-	var path := Walk.hike(task.trail,root,Doors.threshold(town.s.culture,"forester"),13,2)
+	var path := Walk.hike(task.trail,root,Doors.entry(town.s,cell),13,2)
 	var elapsed: float = b.progress
 	if not b.paused and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
