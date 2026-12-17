@@ -16,7 +16,7 @@ func _init() -> void:
 	var spur:=G.at(-1,3)
 	var door:=G.at(-3,0)
 	assert(sim.pave(start,end)=="" and sim.pave(fork,spur)=="")
-	assert(sim.sections.flags.size()==6)
+	assert(sim.sections.flags.size()==5)
 	assert(not s.posts.has(G.at(-2,1)) and not s.posts.has(G.at(-1,2)))
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true

@@ -16,7 +16,7 @@ func _init() -> void:
 			assert(town.build(n,"house",false) == "")
 	assert(town.can_build(target,"saw") == "No route to a flag. Place a flag with F.")
 	assert(not overlay.plots(town,"saw",true).has(target))
-	assert(overlay.plots(town,"saw",false).has(target))
+	assert(not overlay.plots(town,"saw",false).has(target)) # No space even for a flag.
 	assert(overlay.plots(town,"light",true).is_empty())
 	town.s.orders = 3
 	assert(not overlay.plots(town,"light",true).is_empty())

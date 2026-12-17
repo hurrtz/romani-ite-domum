@@ -39,6 +39,8 @@ static func southern_road(town) -> void:
 	if not town.s.roads.has(G.at(5,6)):
 		var link: String = town.pave(G.at(2,6),G.at(5,6))
 		assert(link.is_empty(),link)
+	# Approach the cider press from the west, leaving the dairy street clear.
+	assert(town.pave(G.at(5,6),G.at(5,9))=="")
 	develop(town,HARVEST)
 	# Continue the cart track past the western watch instead of filling the
 	# single pass between the outcrop and the south-western landing.

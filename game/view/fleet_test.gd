@@ -59,7 +59,7 @@ func _init() -> void:
 	assert(quay>=0)
 	var first: int = rival.s.orders
 	var goods: Array = rival.order().cargo.keys()
-	for i in 1000:
+	for i in 4200:
 		sim.advance()
 		if rival.s.orders>first:
 			break

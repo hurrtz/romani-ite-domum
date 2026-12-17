@@ -25,7 +25,9 @@ func run() -> void:
 	hit("service/0")
 	assert(inn.progress==0.0 and sim.needs(inn)==Book.FEAST)
 	sim.dispatch()
-	assert(sim.available(cell,"cider")==0 and sim.amount(cell,"meal")==2)
+	assert(sim.amount(cell,"cider")==1 and sim.amount(cell,"meal")==2)
+	# A busy manifest may have space for only part of the return order.
+	assert(Shift.until(sim,func():return sim.available(cell,"cider")==0 and sim.available(cell,"meal")==0,350))
 	hit("service/1")
 	assert(sim.missing(cell)==Book.BANQUET)
 	for i in 1000:

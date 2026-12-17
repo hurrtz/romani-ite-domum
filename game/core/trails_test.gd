@@ -12,7 +12,7 @@ func _init() -> void:
 		var through := origin-1
 		var source := origin-2
 		for cell in G.near(origin,Trails.RADIUS):
-			if cell != G.HOME:
+			if cell!=G.HOME and not sim.s.roads.has(cell):
 				sim.s.land[cell] = "rock" if kind=="lodge" else "tree"
 		sim.s.land[origin] = ""
 		sim.s.land[source] = sim.Book.RESOURCE[kind]
@@ -20,9 +20,10 @@ func _init() -> void:
 		assert(sim.can_build(origin,kind,false).begins_with("Needs a walk"))
 		assert(sim.gathering_routes(origin,kind).is_empty())
 		sim.s.land[through] = ""
+		sim.s.land[origin+G.SIDE]=""
 		sim.reindex()
 		assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
-		assert(sim.build(origin,kind,false)=="")
+		assert(sim.build(origin,kind,false,G.SIDE)=="")
 		assert(sim.build(through,"house",false).begins_with("Keep the last trail"))
 		var hut := G.at(-1,2)
 		sim.s.land[hut] = ""
@@ -42,7 +43,9 @@ func _init() -> void:
 		for tile in [origin,through,source]:
 			sim.s.land[tile+G.SIDE] = ""
 		sim.reindex()
-		assert(sim.build(through,"house",false)=="")
+		sim.s.land[through-G.SIDE]=""
+		sim.reindex()
+		assert(sim.build(through,"house",false,-G.SIDE)=="")
 		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source+G.SIDE,source]])
 		assert(sim.can_build(through+G.SIDE,"house",false).begins_with("Keep the last trail"))
 	print("PASS resource access through growth, road crossings, blocked deposits and detours")

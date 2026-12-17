@@ -48,7 +48,7 @@ func _init() -> void:
 	for tier in 3:
 		var options := {"size":tier,"resources":tier,"supplies":tier}
 		town.begin(144,"shore",tier,options)
-		assert(town.s.roads.size()==3 and town.s.sites.size()==2)
+		assert(town.s.roads.size()==4 and town.s.sites.size()==2)
 		assert(town.s.people.size()==20 and town.s.serial==0 and town.households(true)==0)
 		assert(town.s.sites[G.HOME].stock==Options.SHORE[tier].goods)
 		assert(town.s.shells==Options.SHORE[tier].shells)

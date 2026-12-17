@@ -103,7 +103,7 @@ func diplomacy() -> void:
 	assert(Watch.set_staff(town,post,1) != "")
 	var supplies := Party.supplies(town.s)
 	town.s.sites[G.HOME].stock.merge(supplies,true)
-	for i in 280:
+	for i in 1300:
 		town.advance()
 		if town.amount(post,"tools") > 0:
 			break

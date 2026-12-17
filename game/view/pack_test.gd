@@ -16,6 +16,7 @@ func run() -> void:
 		var start := G.at(-3,1) if n%2==0 else G.at(-1,-3)
 		var dest := G.at(0,1) if n%2==0 else G.at(-1,0)
 		assert(sim.pave(start,dest)=="")
+		if n%2:assert(sim.pave(dest,sim.front(G.HOME))=="")
 		assert(sim.Posts.quota(sim,dest,3)=="")
 		sim.put(src,"lodge",true)
 		sim.s.sites[src].paused = true

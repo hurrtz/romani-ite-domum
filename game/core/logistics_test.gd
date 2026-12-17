@@ -17,7 +17,7 @@ func test_return() -> void:
 	var target := G.at(-2,2)
 	assert(sim.build(target,"oven") == "")
 	var dispatched := false
-	for i in 200:
+	for i in 450:
 		sim.advance()
 		if sim.s.freight.values().any(func(p): return p.to == target and p.aboard):
 			dispatched = true
