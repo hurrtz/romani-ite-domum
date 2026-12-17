@@ -55,8 +55,8 @@ const SHIFTS := {
 	"pier":[["Boarding the skiff",.1,"Sailing out",.66,"Returning to shore",.9,"Carrying fish"]],
 	"fold":[["Walking to the flock",.27,"Shearing a sheep",.76,"Carrying the wool"]],
 	"loom":[["Passing the shuttle"],["Spinning yarn"]],
-	"wharf":[["Loading the ship"],["Securing the cargo"]],
-	"yard":[["Hammering timbers"],["Fitting the planks"],["Making the rigging"]],
+	"wharf":[["Guiding the cargo"],["Working the winch"]],
+	"yard":[["Driving wooden pegs"],["Sawing the planks"],["Hoisting timber"]],
 	"well":[["Winding up the bucket",.62,"Drawing water"]],
 	"ranch":[["Carrying the feed",.3,"Tending the cattle"]],
 	"stable":[["Carrying the feed",.3,"Tending a mule"]],
@@ -81,7 +81,17 @@ const SHIFTS := {
 	"kitchen":[["Adding ingredients",.25,"Stirring the pot",.73,"Serving the meal"],["Preparing ingredients"]]
 }
 
-static func busy(kind: String, i: int, phase: float) -> String:
+static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
+	if kind=="yard" and stage==1:
+		if i==1:return "Stepping the mast" if phase<.58 else "Raising the yards"
+		if i==2:return "Hoisting spars" if phase<.5 else "Hoisting canvas"
+		return "Guiding the spars" if phase<.5 else "Guiding the sails"
+	if kind=="wharf" or (kind=="yard" and stage==2):
+		if i==(1 if kind=="wharf" else 2):
+			if phase<Fleet.Activity.Load.ARRIVE:return "Drawing out the cart"
+			if phase>=Fleet.Activity.Load.DEPART:return "Returning the cart"
+			return "Working the winch"
+		if kind=="yard":return "Managing the tackle" if i else "Guiding the cargo"
 	if kind=="pier" and phase>=Fleet.CAST_START and phase<=Fleet.CAST_END:
 		return "Casting a line" if Fleet.fishing(phase)%16<8 else "Reeling in a fish"
 	if kind in Workshop.Harvest.JOBS and not i:
@@ -159,4 +169,4 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind in ["hunter","forester","lodge"]:return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
-	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0))
+	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),b.get("stage",0))

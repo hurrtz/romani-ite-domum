@@ -59,6 +59,17 @@ func run() -> void:
 		b.progress=sim.work_seconds(b)*.58
 		for i in jobs.size():
 			assert(Duties.task(sim,site,Workers.SHOP,i,.0)==Duties.busy(kind,i,.58),kind)
+		if kind=="yard":
+			for stage in [1,2]:
+				b.stage=stage
+				b.stock=sim.needs(b).duplicate()
+				for ratio in [.1,.45,.56,.63,.94]:
+					b.progress=sim.work_seconds(b)*ratio
+					for i in 3:
+						var action:=Duties.task(sim,site,Workers.SHOP,i,.0)
+						assert(action==Duties.busy(kind,i,ratio,stage))
+						assert(action!=Duties.busy(kind,i,ratio))
+						measure(action)
 	for kind in ["well","brew","factor","citadel"]:
 		sim.begin(144,"shore")
 		var cell:=G.at(-2,2)
