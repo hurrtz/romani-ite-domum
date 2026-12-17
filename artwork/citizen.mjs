@@ -43,9 +43,28 @@ function badge(s,person,state){
   s.line(x-1,y,x,y-1,gold);s.dot(x-1,y-1,cream)
 }
 
+// A long tool or a dropping tray can move faster than its holder.
+// Catch an unreachable grip in the art build, including the back arm.
+function checkPose(state,role,frame){
+  function reach(a,b,max){
+    const length=Math.hypot(a[0]-b[0],a[1]-b[1])
+    if(!(length<=max))throw new Error('Unreachable joint for role '+role+' frame '+frame+
+      ' from '+a+' to '+b+' ('+length.toFixed(1)+' > '+max+')')
+  }
+  for(const limb of [state.near,state.far]){
+    reach(limb.elbow,limb.hand,15)
+    reach(limb.elbow,limb.start,15)
+  }
+  for(const limb of [state.left,state.right]){
+    reach(limb.knee,limb.end,18)
+    reach(limb.knee,limb.start,18)
+  }
+}
+
 export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
   const person=resident(nation,id)
   const state=posture(person,dir,pose,frame,gesture)
+  if(process.env.ALDER_CHECK_FRAMES)checkPose(state,id,frame)
   s.flip=dir%2?-1:1
   if(!seated){
     leg(s,person,state.right,false)

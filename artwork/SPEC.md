@@ -60,6 +60,8 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-17.** Compose a workshop on a [stage](stage.mjs). Work surfaces, products and grips remain in world units. The people and hands that cross in front of those products use two pixels per unit. The same applies to the porch, scaffold, tracker and forester. All workshop sizes above are logical, before doubling, trimming and sharing identical poses. A batch or building stage selects a frame in one of four banks. Display the tools alone at rest.
 
+Let a fixed grip move the shoulder first, then turn the upper body and bend both knees. Keep the elbow on the perpendicular bisector of the upper arm and forearm, turning in depth when a hand crosses the chest. The art check bounds the projected length between joints, including the hidden arm and seated poses. Change the stance or move the tool when a reach would overextend the arm.
+
 ## Trimmed poses
 
 Use [the atlas writer](atlas.mjs) when transparent space or repeated poses would dominate a sheet. Draw a whole frame with its normal grid and pivot, then remove transparent margins, share equal pixels, sort by height and place into rows with a gutter. Commit both the texture and the generated `*_atlas.gd` table with their import identifiers. The first integer of each pair holds the texture origin as two 16-bit coordinates. The second holds the local x, y, width and height in four unsigned bytes. Densities other than one scale the cell and pivot together. `scripts/check-art` compares every pose with its packed pixels as well as rebuilding the committed files.

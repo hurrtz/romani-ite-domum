@@ -159,10 +159,10 @@ function mug(s,x,y,fill){
 
 function serve(s,n,f,t){
   const a=ease(.764,.808,t),b=ease(.86,.88,t),c=ease(.945,1,t)
-  const px=round(-28+8*a-9*b-7*c),py=round(3+8*a-12*c)
-  const spout=-15,x=spout+round(10*(1-b)-2*(1-a)-13*c),y=round(6-7*c)
+  const px=round(-24+4*a-6*b-9*c),py=round(11+1*a-9*c)
+  const spout=-15,x=spout+round(10*(1-b)-2*(1-a)-13*c),y=round(-1+7*a-14*c)
   const grip=[x-11,y+1]
-  actor(s,n,9,f,[px,py],{near:grip,far:[x-3,y],lean:3-3*c,dip:5*a*(1-c),grips:1,step:a<1||(b>0&&b<1)||c>0},()=>{
+  actor(s,n,9,f,[px,py],{near:grip,far:[x-3,y],lean:3-3*c,dip:(4+2*a)*(1-c),grips:1,step:a<1||(b>0&&b<1)||c>0},()=>{
     shaft(s,[x-16,y+1],[x+5,y+1])
     if(t>.807&&t<.858||t>.88&&t<.937){
       s.line(spout,-7,spout,y-7,amber);s.line(spout+1,-7,spout+1,y-7,light)

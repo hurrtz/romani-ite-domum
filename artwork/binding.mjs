@@ -33,7 +33,7 @@ function salting(s,n,f,t){
     const u=((t-.15)/.37*3)%1
     const scoop=ease(.06,.24,u)-(t<.42?ease(.71,.99,u):0)
     const back=ease(.58,.69,u)
-    const hand=[round(-2-scoop*12+back*3),round(-19-scoop*13+2*cos(t*tau*17))]
+    const hand=[round(-2-scoop*12+back*3),round(-19-scoop*10+2*cos(t*tau*17))]
     const a=round(-17-5*scoop)
     actor(s,n,21,f,[a,4],{near:hand,far:[-9,-16],lean:3-2*scoop,dip:3-3*scoop,nod:1,step:Math.abs(cos(u*tau))<.5},()=>{
       at(s,x,y,()=>cured(s,0))
@@ -53,7 +53,7 @@ function salting(s,n,f,t){
     const strand=Math.min(3,Math.floor(step))
     const pull=step%1
     const hand=[round(-11+2*strand-4*sin(pull*tau)),round(-22-4*cos(pull*tau))]
-    actor(s,n,21,f,[-23+strand,4],{near:hand,far:[-7+strand,-18],lean:2+sin(pull*tau),dip:2+sin(pull*tau),nod:1},()=>{
+    actor(s,n,21,f,[-19+strand*2,4],{near:hand,far:[-7+strand,-18],lean:2+sin(pull*tau),dip:2+sin(pull*tau),nod:1},()=>{
       at(s,x,y,()=>cured(s,strand+1))
       s.line(hand[0],hand[1],x-5+strand*3,-23,shine)
       s.dot(hand[0]+1,hand[1]-1,linen)
@@ -121,7 +121,7 @@ function saddler(s,n,f,t){
   const q=t*tau*14
   const v=ease(.17,.57,t)
   const edge=[round(-7+v*9),round(-24-3*sin(v*Math.PI))]
-  const neck=round(-21+v*5+26*done)
+  const neck=round(-18+v*8+23*done)
   const dip=round(2+sin(q))
   // Stitch, repeat on the far edge and fit the brass plates.
   const pull=(1+sin(q))*.5

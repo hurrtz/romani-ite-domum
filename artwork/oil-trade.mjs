@@ -129,7 +129,7 @@ function gathering(s,n,f,t){
     })
   }else if(t<.75){
     const grip=point([-9,-20],b,tug)
-    actor(s,n,7,f,[-20+round(2*sin(u)),4],{near:grip,far:[grip[0]+3,grip[1]+2],lean:2+sin(u),dip:1+cos(u),nod:-1,grips:2},()=>{
+    actor(s,n,7,f,[-16+round(2*sin(u)),1],{near:grip,far:[grip[0]+3,grip[1]+2],lean:2+sin(u),dip:cos(u),nod:-1,grips:2},()=>{
       shaft(s,[grip[0]+1,grip[1]-3],[2+bend,-22],wood,sun)
     })
   }

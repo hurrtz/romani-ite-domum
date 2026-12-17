@@ -32,7 +32,7 @@ function spin(n,f){
   const bob=[cx+round(cos(t)*5),cy+round(sin(t)*5)]
   const strand=[x(7,2),-21+round(sin(t)*2)]
   function x(v,d){return v+round(cos(t)*d)}
-  actor(s,n,16,f,[0,0],{near:bob,far:strand,lean:2+cos(t),dip:sin(t),nod:1,grips:1},()=>{
+  actor(s,n,16,f,[6,2],{near:strand,far:bob,lean:2+cos(t),dip:1+sin(t),nod:1,grips:1},()=>{
     s.line(cx,cy,...strand,shine)
     s.ellipse(...strand,4,3,0xecc285);s.ellipse(strand[0]-1,strand[1]-1,3,2,0xffffcf)
     s.line(...bob,cx,cy,sun)
