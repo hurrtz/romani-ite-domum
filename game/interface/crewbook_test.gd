@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift = preload("../tests/shift.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
 const Book = preload("../core/catalog.gd")
@@ -20,7 +21,17 @@ func run() -> void:
 			if b.ready and not shop:continue
 			assert(Roster.available(b))
 			for c in 4:
-				var s:={"seed":144,"culture":c,"sites":{cell:b}}
+				var sim=game.Sim.new()
+				sim.begin(144,"village",c)
+				sim.put(cell,kind,team==Workers.SHOP)
+				sim.reindex()
+				var s:Dictionary=sim.s
+				var post:Dictionary=s.sites[cell]
+				if not post.ready:post.progress=float(sim.Blueprint.grade(kind))
+				assert(Roster.name_for(s,cell,0,team)=="Vacant")
+				Shift.staff(sim,cell)
+				assert(post.crew.size()==Roster.slots(kind,team))
+				var crew:Array=post.crew.duplicate()
 				var cast:={}
 				var named:={}
 				for i in Roster.slots(kind,team):
@@ -36,10 +47,13 @@ func run() -> void:
 					assert(person==Roster.name_for(bytes_to_var(var_to_bytes(s)),cell,i,team))
 					assert(game.hud.length_of(title,14)<145, title)
 					assert(game.hud.length_of(person,15,game.hud.heavy)<167, person)
-					if not b.ready:
-						assert(person==Roster.name_for(s,cell,i,Workers.RETURN))
-					elif kind in Roster.Workshop.Craft.YARDS:
-						assert(role in Roster.Workshop.Craft.YARDS[kind].CAST)
+					if post.ready and kind in Roster.Errands.Workshop.Craft.YARDS:
+						assert(role in Roster.Errands.Workshop.Craft.YARDS[kind].CAST)
+				sim.Assignments.release(sim,post)
+				if team==Workers.BUILD:
+					for i in crew.size():
+						assert(Roster.resident(s,cell,i,Workers.RETURN)==crew[i])
+						assert(Roster.name_for(s,cell,i,Workers.RETURN) in named)
 		b.closing=true
 		assert(not Roster.available(b))
 	assert(residents>70)
