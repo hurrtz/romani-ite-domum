@@ -10,7 +10,7 @@ fs.mkdirSync(scratch,{recursive:true})
 const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
 const expected = path.join(root,'game/art')
 const generated = path.join(work,'game/art')
-const sources = ['bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','daybreak','drill','finds','fleet','shipbuilding','felling','fittings','embers','forester','grist','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','lifting','longshore','materials','nature','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','icon']
+const sources = ['bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','daybreak','drill','finds','fleet','shipbuilding','felling','fittings','embers','winder','forester','grist','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','lifting','longshore','materials','nature','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','icon']
 try {
   for (const name of sources) {
     execFileSync(process.execPath,[path.join(root,'artwork',name+'.mjs')],{

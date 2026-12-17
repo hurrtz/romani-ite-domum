@@ -27,21 +27,21 @@ const mines=[
   {
     pivot:[116,159],door:[164,183,6.25,18,.48],
     roof:[[48,56,70,30,99,47,83,72],[70,29,121,53,105,51],[90,137,119,76,164,104,129,155]],
-    glass:[[117,167,4,10,.45]],lanterns:[[96,166]],bucket:[53,148],wheel:[73,84]
+    glass:[[117,167,4,10,.45]],lanterns:[[96,166]],bucket:[51,148],trim:[45,108,58,108,58,158,45,158]
   },{
     pivot:[110,158],door:[158,182,6,20,.46],
     roof:[[56,55,82,41,108,55,80,66],[102,73,128,56,170,75,131,101,102,92],[100,111,139,92,181,101,132,126]],
-    lanterns:[[123,201]],bucket:[91,159],wheel:[80,81]
+    lanterns:[[123,201]],bucket:[91,159],tunnel:[85,148,97,167]
   },{
     pivot:[122,154],door:[170,178,6.5,18,.47],
     roof:[[43,89,64,47,97,62,81,104],[99,60,103,50,166,83,133,153,115,144,113,89],
       [173,90,207,127,201,125]],
-    lanterns:[[131,186]],bucket:[98,153],wheel:[82,116]
+    lanterns:[[131,186]],bucket:[98,153],tunnel:[92,145,104,164]
   },{
     pivot:[117,160],door:[165,184,5.5,17,.47],
     roof:[[39,59,56,47,101,24,124,56,80,75,57,55],[111,68,167,92,130,142,108,134,115,96],
       [170,96,189,109,210,102,202,112]],
-    lanterns:[[134,159],[196,130],[94,177]],bucket:[55,170],wheel:[66,102]
+    lanterns:[[134,159],[196,130],[94,177]],bucket:[56,170],trim:[50,149,63,149,63,181,50,181]
   }
 ]
 
@@ -167,7 +167,6 @@ const entries=Object.entries(stations).map(([kind,rows])=>[
   kind,rows.map(h=>({...h,mouth:(h.fire?.[0]??h.bucket??h.trough).slice(0,2)}))
 ])
 export const origins=Object.fromEntries(entries.map(([k,rows])=>[k,rows.map(h=>local(h,h.mouth))]))
-export const gears=mines.map(h=>local(h,h.wheel))
 export const springs=sluices.map(h=>local(h,h.spring))
 export const hearths='const HEARTHS := {\n'+entries.map(([kind,rows])=>
   '\t"'+kind+'":'+points(rows,'mouth')+',').join('\n')+'\n}\n'
@@ -175,7 +174,16 @@ export const hearths='const HEARTHS := {\n'+entries.map(([kind,rows])=>
 export function metals(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'metals')
   place(25,'kiln',[240,240],43,kilns)
-  place(26,'mine',[252,256],51,mines)
+  const tower=place(26,'mine',[252,256],51,mines)
+  // Two of the winders sit over open air. The others have an
+  // enclosed shaft behind the bucket as it winds up and down.
+  if(tower.tunnel){
+    const [u,v,w,h]=tower.tunnel
+    for(let i=u;i<w;i++)for(let j=v;j<h;j++){
+      const c=i===u?0x432533:j===v?0x291e33:0x1e1728
+      s.speck(...local(tower,[i,j]),c)
+    }
+  }
   place(27,'foundry',[252,256],55,foundries)
   place(28,'smith',[244,244],49,smithies)
   place(29,'pan',[232,232],47,sluices)

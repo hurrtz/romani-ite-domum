@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"mine":preload("../art/ironmine_atlas.gd"),
 	"kiln":preload("../art/charcoal_atlas.gd"),
 	"inn":preload("../art/serving_atlas.gd"),
 	"market":preload("../art/checking_atlas.gd"),
@@ -53,6 +54,7 @@ const ANIMALS := {
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"mine":preload("../art/held_ironmine_atlas.gd"),
 	"kiln":preload("../art/held_charcoal_atlas.gd"),
 	"saddler":preload("../art/held_saddles_atlas.gd"),
 	"curer":preload("../art/held_salting_atlas.gd"),
@@ -124,7 +126,7 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
 	elif held>0. and kind in HELD:
 		sheet=SERVED if banquet_menu else HELD[kind]
-		index=source(kind,0,held)
+		index=source(kind,nation%sheet.TEXTURES.size(),held)
 	elif kind in ANIMALS:
 		sheet=ANIMALS[kind]
 		index=graze(kind,nation,on.staff.cell,on.elapsed)

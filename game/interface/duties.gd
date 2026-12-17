@@ -63,7 +63,7 @@ const SHIFTS := {
 	"ranch":[["Filling the trough",.17,"Pouring grain",.31,"Tending the cow",.45,"Brushing the cow",.79,"Taking down a hide",.9,"Carrying the hide"]],
 	"stable":[["Filling the trough",.17,"Pouring grain",.29,"Brushing the mule",.46,"Lifting the pack",.61,"Fastening the cinch",.69,"Taking the lead",.76,"Leading the mule"]],
 	"kiln":[["Feeding the kiln",.21,"Raking the coals",.52,"Filling the first basket",.68,"Filling the next basket",.84,"Filling the last basket"]],
-	"mine":[["Pushing the cart",.1,"Loading the ore",.5,"Hauling the ore"]],
+	"mine":[["Winding up the skip",.26,"Tipping out the ore",.45,"Splitting the ore",.72,"Filling the basket",.86,"Lowering the skip"]],
 	"foundry":[["Charging the furnace",.28,"Smelting the ore",.82,"Lifting an iron bar"],["Pumping the bellows"]],
 	"smith":[["Forging tools"],["Striking the iron"]],
 	"pan":[["Washing gravel",.25,"Panning for gold"]],
@@ -120,7 +120,7 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler"]:
+	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine"]:
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

@@ -1,6 +1,7 @@
 // The pivot is measured from the plot. A sound is measured from the
 // pivot, next to the object struck or handled during this batch.
 export const layouts={
+  mine:{at:[-2,22],granite:[15,-13],winch:[-5,-16],pail:[4,-11],sift:[28,-8]},
   kiln:{at:[-3,26],rake:[-21,-15],sift:[-18,2],planks:[10,-12]},
   curer:{at:[-3,26],slice:[-6,-18],sift:[-9,-22],stitch:[12,-18],cloth:[46,-23]},
   saddler:{at:[-2,27],scrape:[0,-19],stitch:[0,-25],coins:[0,-14],cloth:[42,-27]},

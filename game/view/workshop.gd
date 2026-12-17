@@ -91,7 +91,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
 		return
 	match kind:
-		"mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
+		"foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
@@ -119,13 +119,6 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				mallet(on,pos,t,1)
 				if fmod(t,1.0)>0.51:
 					cloud(on,bench+Vector2(-5,-17),t,Color("ffe53b"),true)
-		"mine":
-			var cart := p + Vector2(-14,1) + Vector2(26,13)*sin(phase*PI)
-			if busy:
-				hand(on,role,cart+Vector2(-18,1),Pen.Pose.STIR,t)
-			prop(on,16,cart,0.83)
-			if phase>0.1 and phase<0.7:
-				prop(on,17,cart,0.83)
 		"mint":
 			prop(on,20,bench,0.82)
 			if busy:

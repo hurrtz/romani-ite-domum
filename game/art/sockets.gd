@@ -20,6 +20,7 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"mine":{"at":Vector2(-2,22), "granite":Vector2(15,-13), "winch":Vector2(-5,-16), "pail":Vector2(4,-11), "sift":Vector2(28,-8)},
 	"kiln":{"at":Vector2(-3,26), "rake":Vector2(-21,-15), "sift":Vector2(-18,2), "planks":Vector2(10,-12)},
 	"curer":{"at":Vector2(-3,26), "slice":Vector2(-6,-18), "sift":Vector2(-9,-22), "stitch":Vector2(12,-18), "cloth":Vector2(46,-23)},
 	"saddler":{"at":Vector2(-2,27), "scrape":Vector2(0,-19), "stitch":Vector2(0,-25), "coins":Vector2(0,-14), "cloth":Vector2(42,-27)},
@@ -37,7 +38,7 @@ const BENCHES := {
 }
 const HEARTHS := {
 	"kiln":[Vector2(-22.5, 11.5), Vector2(-24, 10), Vector2(-27, 11.5), Vector2(-27, 13.5)],
-	"mine":[Vector2(-31.5, -5.5), Vector2(-9.5, 0.5), Vector2(-12, -0.5), Vector2(-31, 5)],
+	"mine":[Vector2(-32.5, -5.5), Vector2(-9.5, 0.5), Vector2(-12, -0.5), Vector2(-30.5, 5)],
 	"foundry":[Vector2(-28, 11.5), Vector2(-38.5, 11.5), Vector2(-26.5, 10), Vector2(-27.5, 14.5)],
 	"smith":[Vector2(-32, -5), Vector2(-30, -7), Vector2(-29.5, 4.5), Vector2(-22.5, 3.5)],
 	"pan":[Vector2(-22.5, -0.5), Vector2(-26, 6.5), Vector2(-29, 4), Vector2(-28, 6)],

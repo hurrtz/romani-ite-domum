@@ -1,3 +1,4 @@
+import {creel} from './ore.mjs'
 import {actor,at,cues,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,ease,mix,point,tau} from './yard.mjs'
 import {coals,blend} from './fire.mjs'
 import {layouts} from './aprons.mjs'
@@ -21,21 +22,6 @@ function woodpile(s,[x,y],size=1){
       s.ellipse(u+w,v,2,2,sun);s.dot(u+w,v,oak)
     }
   })
-}
-
-function creel(s,[x,y]){
-  at(s,x,y,()=>s.fine(()=>{
-    s.ellipse(0,12,16,5,0x211c33,122)
-    s.poly([[-14,0],[14,0],[11,12],[0,15],[-11,12]],iron,ink)
-    for(let i=-11;i<12;i++){
-      const lo=round(13-Math.abs(i)*.27)
-      s.line(i,2,i,lo,i%4===0?wood:i>3?oak:i<0?sun:oak)
-      s.dot(i,lo-4,i%4===0?sun:wood)
-      s.dot(i,lo-3,i%4===0?oak:light)
-    }
-    s.ellipse(0,0,14,4,ink);s.ellipse(0,-1,13,3,light)
-    s.ellipse(0,0,12,3,wood);s.ellipse(0,-1,11,2,ink)
-  }))
 }
 
 function briquettes(s,[x,y],temp=0){

@@ -8,13 +8,19 @@ func origin(kind:String,culture:int,id:String,repetition:int) -> Vector2:
 		return mouth
 	var pin:Vector2=bench[id]
 	if kind=="kiln" and id=="sift":pin=Vector2([-18,-2,14][repetition],[2,5,8][repetition])
+	if kind=="mine":
+		if id=="pail":return Vector2([-25.5,-2.5,-5,-23.5][culture],[-7,-6.5,-7,-2][culture])
+		if id=="sift":pin=Vector2(11,7) if repetition==0 else Vector2(28,8)
 	return bench.at+pin
 
 func completed(kind:String,units:int,sounds:Array) -> void:
 	match kind:
 		"kiln":
 			assert(units==3 and sounds==["planks","fire","rake","rake","rake","rake","fire","sift","sift","sift"])
+		"mine":
+			var batch:=["winch","pail","granite","granite","granite","sift"]
+			assert(units==2 and sounds==batch+batch)
 		_:assert(false,kind)
 
 func run() -> void:
-	await compare(["kiln"])
+	await compare(["kiln","mine"])
