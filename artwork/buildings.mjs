@@ -378,7 +378,8 @@ for(let profile=0;profile<layouts.length*2;profile++){
   }
   standards.collect(s,heritage,stride)
   entrances.collect(s,heritage,stride)
-  s.winter('house',2)
+  // The enlarged elevations keep snow anchored to the original roof grid.
+  s.winter('house',2,null,[160,256])
   s.save(layouts[heritage]+(s.rear?'_rear':''))
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.

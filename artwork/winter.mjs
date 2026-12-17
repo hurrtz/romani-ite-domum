@@ -21,7 +21,7 @@ export class Seasonal extends Sheet {
     if(x>=0 && y>=0 && x<this.w && y<this.h)
       this.layer[(y+this.y)*this.width+x+this.x]=Number(this.exposed)
   }
-  winter(kind,density=1,plant=null) {
+  winter(kind,density=1,plant=null,snowOrigin=this.pivot) {
     const split=this.height/2
     this.data.copy(this.data,this.stride*split,0,this.stride*split)
     for(let id=0;id<this.cols*this.rows/2;id++){
@@ -49,8 +49,8 @@ export class Seasonal extends Sheet {
         const above=this.data[k-this.stride+3]<216
         const light=bright(x,y)
         // Keep the drifts on their own roof when transparent margins grow.
-        const u=kind==='house'?x-this.pivot[0]+160:x
-        const v=kind==='house'?y-this.pivot[1]+256:y
+        const u=x-this.pivot[0]+snowOrigin[0]
+        const v=y-this.pivot[1]+snowOrigin[1]
         const drift=Math.sin(u*.31-v*.21+key)+Math.cos(u*.17+v*.45+key*2.7)+.62*Math.sin(u*.9+v*.73+key*.69)
         const speckle=Math.sin(Math.floor(u*.5)*18+v*31+key*27)*.23
         let color
