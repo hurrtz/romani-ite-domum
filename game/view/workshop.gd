@@ -160,6 +160,17 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
+		"dyeplot","dyer","tailor","loft","copperpit","smeltery","compassmaker","chartroom","pastryshop","pavilion":
+			prop(on,23,front,0.82)
+			if not busy:return
+			var cargo: Dictionary=on.model.needs(b)
+			var part: String=cargo.keys()[0] if cargo else ""
+			if phase>.67 and kind in Book.RECIPES:part=Book.RECIPES[kind].out
+			if part:Pen.icon(on,part,front-Vector2(2,14),16)
+			var stride:=Vector2(4*sin(phase*TAU),0)
+			hand(on,role,front-Vector2(19,0)+stride,Pen.Pose.STIR,t)
+			for other in Colleagues.ROLES.get(kind,[]):
+				hand(on,other,front+Vector2(17,1)-stride,Pen.Pose.GREET if kind=="pavilion" else Pen.Pose.STIR,t+.35,true)
 		"loom":
 			prop(on,21,front,0.92)
 			if busy:
