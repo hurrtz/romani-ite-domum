@@ -537,7 +537,7 @@ static func passages(town) -> Array:
 	var end:=layout(town,1.)
 	Passing.clear_path(start,town.s,0.)
 	Passing.clear_path(end,town.s,1.)
-	Passing.curves(start,end)
+	Passing.curves(start,end,layout(town,.5))
 	return [start,end]
 
 static func roads(town,alpha: float,paths: Array=[]) -> Dictionary:
@@ -583,9 +583,14 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 # the crew and a laden animal stay behind them on the approach.
 static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 	var v:=G.pos(road)-G.pos(cell)
-	if not town.s.sites.has(cell):return handoff(v)
-	var sill:=Doors.entry(town.s,cell)
 	var size:=Haul.hands(town.s,person)
+	if not town.s.sites.has(cell):
+		# Keep a long load clear of the waiting rail. The closest
+		# carrier remains by the parcel, the rest stand on the street.
+		if size>1 and Haul.track(person).size()>2:
+			return v.normalized()*(34. if size==2 else 38.) + Vector2(0,signf(v.y)*5.)
+		return handoff(v)
+	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
 	return sill+(v-sill).normalized()*minf(back,(v-sill).length()*.65)

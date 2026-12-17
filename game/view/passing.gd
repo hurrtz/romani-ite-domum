@@ -2,7 +2,7 @@ extends RefCounted
 
 const Errands=preload("errands.gd")
 const ROOM:=Vector2(18.,31.)
-const PASS:=Vector2(12.,22.)
+const PASS:=Vector2(13.,24.)
 
 # Always resolve contacts in resident order, even while someone changes
 # roles. Move each team and its load together. Leave waiting feet fixed.
@@ -108,6 +108,12 @@ static func space(pairs: Array, team: Dictionary, offset: Vector2) -> float:
 # A correction for one pair of feet can send a second pair through
 # each other. Find the smallest shared bend that clears the whole party,
 # including any animal and both ends of a heavy load.
+static func arc_weight(t:float) -> float:
+	# Leave and rejoin the straight line gently, keeping the full
+	# shoulder width while the two crews are beside each other.
+	var edge:=1.-2.*t
+	return sin(PI*t)*(1.-.2*edge*edge*edge*edge)
+
 static func clearance(paths: Array, bend: Vector2, cutoff: float) -> float:
 	var result:=1.
 	for span in paths:
@@ -115,23 +121,28 @@ static func clearance(paths: Array, bend: Vector2, cutoff: float) -> float:
 		var step: Vector2=span[1]
 		for k in range(1,16):
 			var t:=k*.0625
-			var distance:=(u+step*t+bend*(4.*t*(1.-t))).length_squared()
+			var gap:Vector2=u+step*t+(bend+span[2])*arc_weight(t)
+			var distance:=maxf(absf(gap.x),absf(gap.y))
 			if distance<result:
 				result=distance
 				if result<=cutoff:return result
 	return result
 
-static func round_corner(first: Dictionary,last: Dictionary,other: Dictionary,finish: Dictionary) -> void:
+static func round_corner(first: Dictionary,last: Dictionary,other: Dictionary,finish: Dictionary, centre:Dictionary, across:Dictionary) -> void:
 	var a: Array=first.feet.duplicate()
 	var b: Array=last.feet.duplicate()
 	var c: Array=other.feet.duplicate()
 	var d: Array=finish.feet.duplicate()
+	var e: Array=centre.feet.duplicate()
+	var f: Array=across.feet.duplicate()
 	if first.animal.is_finite():
 		a.append(first.animal)
 		b.append(last.animal)
+		e.append(centre.animal)
 	if other.animal.is_finite():
 		c.append(other.animal)
 		d.append(finish.animal)
+		f.append(across.animal)
 	var paths:=[]
 	var original:Vector2=(first.arc-other.arc)/PASS
 	var clear:=true
@@ -142,37 +153,38 @@ static func round_corner(first: Dictionary,last: Dictionary,other: Dictionary,fi
 			if u.distance_squared_to(v)<.001:continue
 			var delta:=v-u
 			var t:=clampf(-u.dot(delta)/delta.length_squared(),.1,.9)
-			if (u.lerp(v,t)+original*(4.*t*(1.-t))).length_squared()<1.:clear=false
-			paths.append([u,delta])
+			var bias:Vector2=(e[i]-f[j]-(a[i]-c[j]+b[i]-d[j])*.5)/PASS
+			if (u.lerp(v,t)+(original+bias)*arc_weight(t)).length_squared()<1.:clear=false
+			paths.append([u,delta,bias])
 	if clear:return
 	var score:=clearance(paths,original,0.)
 	var move:=Vector2.ZERO
-	for width in [3.,6.,10.]:
+	for width in [3.,5.,7.,8.]:
 		if score>=1.:break
-		for i in 12:
-			var by:=Vector2.from_angle(PI*i/6.)*float(width)
-			var bend:Vector2=((first.arc+by).limit_length(10.)-(other.arc-by).limit_length(10.))/PASS
+		for i in 24:
+			var by:=Vector2.from_angle(PI*i/12.)*float(width)
+			var bend:Vector2=((first.arc+by).limit_length(8.)-(other.arc-by).limit_length(8.))/PASS
 			var r:=clearance(paths,bend,score)
 			if r>score:
 				score=r
 				move=by
 				if score>=1.:break
-	first.arc=(first.arc+move).limit_length(10.)
-	other.arc=(other.arc-move).limit_length(10.)
+	first.arc=(first.arc+move).limit_length(8.)
+	other.arc=(other.arc-move).limit_length(8.)
 
-static func curves(start: Dictionary,end: Dictionary) -> void:
+static func curves(start: Dictionary,end: Dictionary,mid:Dictionary) -> void:
 	var team:=start.keys()
 	for i in team.size():
 		var a: int=team[i]
 		for j in i:
 			var b: int=team[j]
 			if start[a].centre.distance_squared_to(start[b].centre)<9216:
-				round_corner(start[a],end[a],start[b],end[b])
+				round_corner(start[a],end[a],start[b],end[b],mid[a],mid[b])
 
 static func apply(places: Dictionary, start: Dictionary, end: Dictionary, alpha: float) -> void:
 	for id in places:
 		var team: Dictionary=places[id]
-		var by: Vector2=start[id].by.lerp(end[id].by,alpha)+start[id].arc*4.0*alpha*(1.0-alpha)
+		var by: Vector2=start[id].by.lerp(end[id].by,alpha)+start[id].arc*arc_weight(alpha)
 		team.centre+=by
 		for i in team.feet.size(): team.feet[i]+=by
 		if team.animal.is_finite(): team.animal+=by
