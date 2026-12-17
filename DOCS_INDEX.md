@@ -12,7 +12,7 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Saves | [Durability](game/storage/SPEC.md) | [Format and recovery](game/storage/DESIGN.md) |
 | Sound | [Island sound and music](game/audio/SPEC.md) | [Score](artwork/sound.mjs) and [playback](game/audio/sound.gd) |
 
-See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first expansion and [Island life](docs/specs/island-life/tasks.md) for the follow-up playtest. [People and places](docs/specs/people-and-places/tasks.md) covers the continuing graphics, movement and playability review.
+See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first expansion and [Island life](docs/specs/island-life/tasks.md) for the follow-up playtest. [People and places](docs/specs/people-and-places/tasks.md) covers the continuing graphics, movement and playability review. [The island fair](docs/specs/island-fair/tasks.md) covers the market for surplus goods, new enterprises and the long game.
 
 ## Verification entry points
 

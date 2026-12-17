@@ -65,6 +65,12 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-17.** Let people follow a shortage from a building through the workshops that supply it. Show the next practical step on this island. Keep the player in charge of where to build, change an order or import a good. When a delivery has already been arranged, let the player follow that particular load.
 
+## From a village to a trading town
+
+**Decision · 2026-12-17.** Let a village sell a chosen surplus. A hunter can have no room left for hides while households still need meat. Keep both outputs real. Give ordinary orders first claim and let the player name a reserve, watch a pair of loads leave the Hall, and see money change hands at a small exchange.
+
+For a longer game, connect more local businesses to the four communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
+
 ## Domain ownership
 
 - [Island rules](game/core/SPEC.md) define placement, the workforce, cargo, trade and the race.
