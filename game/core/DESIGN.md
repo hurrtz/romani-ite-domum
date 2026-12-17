@@ -119,6 +119,8 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Do not count people as cargo or allow them to be bought with shells.
 
+**Decision · 2026-12-17.** Assign the first free station on arrival. Preserve it for training and during deployment. A relief guard inherits the outgoing position. Keep the same people on the towers until an actual staffing change. For older islands derive the positions in roster order until the next change. Check [relief, training and recall](../view/change_test.gd).
+
 ## Discovery
 
 **Decision · 2026-12-16.** Use a separate deterministic random stream and a rotating ring of six bearings for [landmarks](landmarks.gd). Prefer inland meadows within reach of a garrison on an accessible opening plot. Reserve each settlement and unopened cache without modifying the terrain, the road graph or the original seed. Old towns skip occupied plots. The [placement sweep](landmarks_test.gd) checks 1,536 positions on 256 islands against actual build validation and the intended first-arrival reach.
@@ -127,7 +129,7 @@ Discovery latches the tick on the first intersection with a claim. Rebuild the s
 
 ## Expeditions
 
-[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. Pack every chosen expedition in the priority queue. This lets a gift of bread reach an envoy across several booking cycles even when hungry households need it too. Existing food reservations remain intact. The assignment holds the existing border during service. A post cannot be dismantled, change staffing or conduct paid training until the party returns.
+[Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. Pack every chosen expedition in the priority queue. This lets a gift of bread reach an envoy across several booking cycles even when hungry households need it too. Existing food reservations remain intact. The assignment holds the existing border during service. A funded battle or match begins with an assembly interval of 15, 18 or 23 ticks for the watch post, fort or citadel. A rear gate needs 27, 34 or 42 ticks. These bounds cover the longest walk in each yard, so a short walk can finish with a brief wait inside. Keep the march clock at zero until departure. Test [every yard and approach](../view/muster_test.gd). A post cannot be dismantled, change staffing or conduct paid training until the party returns.
 
 ```mermaid
 stateDiagram-v2

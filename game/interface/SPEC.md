@@ -35,7 +35,7 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 ## The watch
 
-At the barracks, distinguish the three people on shift, guards across town, guards currently at the Hall and the number trained here. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
+At the barracks, distinguish the three people on shift, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the two instructors and the trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
 
 Select a completed picket, watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
 
@@ -73,7 +73,7 @@ Open or dismiss the chart with M. The corner map also has an M button. While the
 
 ## Expedition review
 
-In a battle review, check or uncheck any guard from the departure post. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Refuse selection of the last sentry. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
+Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any guard from the departure post. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Refuse selection of the last sentry. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
 
 ## Partners
 
