@@ -32,7 +32,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-17.** Make the Harbour Hall the largest visible civic store, with the scale and detail of a town centre. Keep its one door and existing roads. A person visiting an interior should pass through the door, disappear briefly and come back out at the same opening. Give people waiting outdoors real rests punctuated by walks at a normal pace. Use one fixed place for a parcel from the moment a carrier puts it down until another carrier reaches it. These [playtest notes](docs/specs/harbour-square/tasks.md) take priority over avoiding all overlap between passers-by.
 
-**Decision · 2026-12-17.** Move each garrison up one step in reach. Use the former Watch post, Fort and Citadel radii for the first sentry at a Picket, Watch post and Fort. Continue the spacing for a Citadel. Extra guards still claim half a plot of radius each. Keep recruitment and border duties separate.
+**Decision · 2026-12-17.** Move each garrison up one step in reach. Use the former Watch post, Fort and Citadel radii for the first sentry at a Picket, Watch post and Fort. Continue the spacing for a Citadel. Extra guards still claim half a plot of radius each. Fly the garrison’s colours while it claims land. Keep recruitment and border duties separate.
 
 ## Homes and workplaces
 

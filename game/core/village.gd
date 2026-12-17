@@ -157,19 +157,24 @@ func reindex() -> void:
 		if s.land[cell] == "" and not s.sites.has(cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
+# A sentry secures ground only when present at a connected post.
+# Use the same rule for map coverage and for flying the roof standard.
+func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
+	var b:Dictionary=s.sites[cell]
+	if not b.has("beds") or not b.ready or b.closing or not connected(cell):
+		return 0
+	return staff if cell==change_cell else Garrison.roster(s,cell).size()
+
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
 	for cell in G.near(G.HOME,HALL_RADIUS):
 		if s.land.has(cell):
 			land[cell] = true
 	for cell in s.sites:
-		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") or not b.ready or b.closing or not connected(cell):
-			continue
-		var number := staff if cell == change_cell else Garrison.roster(s,cell).size()
+		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
 			continue
-		for n in G.near(cell,Garrison.radius(b.kind,number)):
+		for n in G.near(cell,Garrison.radius(s.sites[cell].kind,number)):
 			if s.land.has(n):
 				land[n] = true
 	return land

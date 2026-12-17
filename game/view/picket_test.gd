@@ -45,10 +45,15 @@ func run() -> void:
 			sim.advance()
 			if Watch.roster(sim.s,site):
 				break
-			if Watch.roster(sim.s,site,true):on_way=true
+			assert(sim.on_watch(site)==0)
+			if not on_way and Watch.roster(sim.s,site,true):
+				on_way=true
+				game.hidden_ui=true
+				await frame("waiting"+str(culture))
+				game.hidden_ui=false
 			assert(sim.territory==initial)
 		assert(b.ready and on_way and Watch.roster(sim.s,site).size()==1)
-		assert(sim.territory.size()>initial.size())
+		assert(sim.on_watch(site)==1 and sim.territory.size()>initial.size())
 		var farther:=0
 		for n in sim.s.land:
 			var distance:=G.offset(n).distance_to(G.offset(site))
@@ -83,7 +88,7 @@ func run() -> void:
 			if sim.s.mission.is_empty():break
 		assert(sim.relics.size()==1)
 		assert(Watch.set_staff(sim,site,0)=="")
-		assert(sim.territory==initial)
+		assert(sim.territory==initial and sim.on_watch(site)==0)
 		game.reset_tools()
 		game.hidden_ui=true
 		game.center=G.pos(site)

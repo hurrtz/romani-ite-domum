@@ -160,7 +160,8 @@ static func axle(sim, cell: int, fraction: float) -> int:
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
 	var id := TYPES.find(kind)
 	var frost: float = on.frost
-	var side: int=on.model.s.sites.get(cell,{}).get("facing",0)
+	var site:Dictionary=on.model.s.sites.get(cell,{})
+	var side:int=site.get("facing",0)
 	var face:=profile(culture,side)
 	var flip:=reflected(culture,kind,side)
 	if flip:reflect(on,pos)
@@ -174,7 +175,8 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		Frames.draw(on,WHEEL,axle(on.model,cell,on.fraction),pos+WHEEL.AXLES[culture],1.0,tint)
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
-	hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
+	if not site.has("beds") or on.model.on_watch(cell)>0:
+		hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
 	if flip:on.draw_set_transform(Vector2.ZERO)
 	if kind=="mill":
 		var angle:=mill_angle(on.model,cell,on.fraction) if cell>=0 else 0.
