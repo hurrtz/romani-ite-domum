@@ -59,13 +59,13 @@ func run() -> void:
 		if age>=0:
 			stages[age] = true
 			assert(crew==(3 if age<Haul.Relay.RELEASE_TICKS else 1))
-			assert(load==("log" if age<3 else ""))
+			assert(load==("log" if age<2 else ""))
 			assert(town.s.handoffs==1 and town.s.deliveries==0)
-			assert(waiting(flag)==int(age>=3))
-			if age<3:
+			assert(waiting(flag)==int(age>=2))
+			if age<2:
 				var to:=Cargo.transfer(town.s,p,.95)
 				assert(Vector2(to.x,to.y)==Cargo.place(flag,booked))
-				assert(to.z==1.0 if age==2 else to.z<1.0)
+				assert(to.z>.98 if age==1 else to.z==0.)
 			if DisplayServer.get_name()!="headless":
 				assert(game.world.life.lifters.has(p.id)==(age<Haul.Relay.RELEASE_TICKS))
 			if age==Haul.Relay.RELEASE_TICKS:
@@ -77,6 +77,8 @@ func run() -> void:
 	assert(Shift.until(town,func():return crossing.loaded,180))
 	var raised:=Cargo.transfer(town.s,crossing,0.)
 	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,booked) and raised.z==1.)
+	assert(Cargo.transfer(town.s,crossing,.99)==raised)
+	town.advance()
 	for f in 3:
 		assert(Cargo.transfer(town.s,crossing,.9).z<raised.z)
 		raised=Cargo.transfer(town.s,crossing,.9)

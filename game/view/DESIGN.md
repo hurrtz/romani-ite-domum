@@ -134,7 +134,7 @@ The [festival replay](festivals_test.gd) follows a fifth round, a full visiting 
 
 **Decision · 2026-12-17.** Each [team](freight.gd) follows a directed road tangent interpolated through the corner. Use the delivery direction for resident order even on the empty approach. Sort indices by depth only for painting. Use the same angle to choose one of 32 views of the load. The [winding road test](formation_test.gd) checks every carrier against the direction of the actual road in both directions. The [walk check](stride_test.gd) follows each individual across changes of job.
 
-**Decision · 2026-12-17.** Project the eight places as two stacks in front of the waiting crew. Use the same asset at the same scale on the road, saddle and ground. While a load is being lowered, keep painting it once from the receipt, then draw it on the rack. The first step of a lift frees the slot but keeps its number in the waybill until the unit reaches the shoulders. Verify the [handoff](handoff_test.gd) in both directions and the [occupied places](../interface/flag_store_test.gd) while someone approaches.
+**Decision · 2026-12-17.** Project the eight places as two stacks in front of the waiting crew. Give the approach that actual endpoint. Line up the whole team, wrists and log parallel to the rack before lowering. Use the same asset at the same scale on the road, saddle and ground. Hold a parcel motionless while the next carrier finishes the approach. Draw one copy through the whole exchange. Keep the place on the waybill and the last receipt through the step away. Verify the [handoff](handoff_test.gd) in both directions and the [occupied places](../interface/flag_store_test.gd) while someone approaches.
 
 ## Keeping a selected yard visible
 

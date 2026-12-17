@@ -32,7 +32,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 # when the person collecting the top parcel is still on the way.
 static func rack(slot: int) -> Vector2:
 	var tier:=floori(slot/2.)
-	return Vector2((24 if slot%2 else -24)+(tier%2)*2,19-11*tier)
+	return Vector2(23 if slot%2 else -23,14-11*tier)
 
 # Timber battens keep a pile of mixed goods off wet ground. Leave a
 # single good loose and only show the occupied part of a rack.
@@ -63,22 +63,35 @@ static func battens(on:CanvasItem, origin:Vector2, occupied:Array) -> void:
 static func place(cell: int, slot: int) -> Vector2:
 	return Haul.G.pos(cell)+rack(slot)
 
+# Close the last part of the walk with feet on either side of the
+# shelf. A passed order still names the place while its crew lets go.
+static func slot(s:Dictionary,p:Dictionary,pickup:bool) -> int:
+	if p.job>=0:
+		var q:Dictionary=s.freight[p.job]
+		if pickup:return q.get("lift",-1) if p.loaded else q.get("slot",-1)
+		return q.get("berth",-1) if p.loaded and not (p.wait and p.velocity) else -1
+	if Haul.finished(s,p):
+		var item:Dictionary=p.receipt.loads[0]
+		if pickup:return item.get("lift",-1)
+		return item.get("berth",s.freight.get(item.order,{}).get("slot",-1))
+	return -1
+
 # Carry the real parcel down onto the rack and back up from there.
 # The transfer record never owns another unit of inventory.
 static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) -> Vector3:
 	if p.loaded:
 		var q:Dictionary=s.freight[p.extra if second else p.job]
-		if not p.wait or not q.has("lift"):return Vector3.ZERO
+		if not q.has("lift") or (not p.wait and p.velocity):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=Relay.hands(s,p)
-		var t:=smoothstep(0,count,count-p.wait+alpha)
+		var t:=smoothstep(1.,count+1.,count-p.wait+alpha)
 		return Vector3(point.x,point.y,1.-t)
 	if Haul.finished(s,p):
 		var id:int=p.receipt.loads[int(second)].order
 		if Haul.lowering(s,p,id):
 			var q:Dictionary=s.freight[id]
 			var point:=place(q.path[q.cursor],q.slot)
-			var t:=smoothstep(.2,2.75,Relay.RELEASE_TICKS-p.wait+alpha)
+			var t:=smoothstep(1.,2.,Relay.RELEASE_TICKS-p.wait+alpha)
 			return Vector3(point.x,point.y,t)
 	return Vector3.ZERO
 
@@ -136,7 +149,11 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		wrists.append([index,foot,tint])
 	if load:
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
-		travel(on,load,p+Vector2(0,dy),v,shift)
+		# The fingers grip a shared load at y=-7 in their lowest pose.
+		# Keep it in the fingers until then. Only the grounded one is
+		# drawn while the next team finishes its empty approach.
+		if shift.z>=1.:parcel(on,load,Vector2(shift.x,shift.y))
+		else:parcel(on,load,p+Vector2(0,dy),v)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Pen.Frames.draw(on,GRIPS,pair[0],pair[1],1.0,pair[2])

@@ -322,6 +322,7 @@ func _draw() -> void:
 		if not facing:
 			v *= -1.0
 		var stance: Dictionary=traffic[person.id]
+		if person.loaded or Haul.finished(model.s,person):v=stance.axis
 		var p: Vector2=stance.centre
 		if not visible_area.has_point(p):
 			continue
@@ -541,8 +542,39 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	var centre:=midpoint(person,town,alpha)
 	var count:=Haul.hands(s,person)
 	var axis:=road_direction(person,alpha)*(1. if person.forward else -1.)
-	var feet:=Freight.formation(centre,axis,count)
 	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
+	var line:=Haul.track(person)
+	var length:=line.size()-1
+	var u:=Haul.along(person,alpha)*length
+	for first in [true,false]:
+		var d:=u if first else length-u
+		if d>=1.:continue
+		var cell:int=line.front() if first else line.back()
+		if not s.markers.has(cell):continue
+		var slot:=Freight.slot(s,person,first==person.forward)
+		if slot<0:continue
+		# Walk up to the shelf. Turn timber parallel to the rack before
+		# stooping so the whole team, wrists and log arrive together.
+		var point:=Freight.place(cell,slot)
+		var road:int=line[1] if first else line[-2]
+		var street:=(G.pos(road)-G.pos(cell)).normalized()
+		var delta:=street if first==person.forward else -street
+		var side:=1. if delta.x>0 or (not delta.x and delta.y>0) else -1.
+		var weight:=1.-smoothstep(0.,.69,d)
+		axis=Vector2.from_angle(lerp_angle(axis.angle(),0. if side>0 else PI,weight))
+		if weight==1.:axis=Vector2.RIGHT*side
+		# Replace just the endpoint of the interpolated walk. Blending
+		# the whole moving body toward it would double the stride.
+		var base:=G.pos(cell)+endpoint(person,town,cell,road)
+		if animal.is_finite():
+			var pack:=point+Vector2(9.*side,10.) if person.mule else point+Vector2(0.,7.)
+			var old:Vector2=team_offset(person,town,alpha)
+			var here:=pack+street*24.
+			centre+=(here-base-old*.5)*(1.-d)
+			animal+=(pack-base+old*.5)*(1.-d)
+		else:
+			centre+=(point+Vector2(0,7)-base)*(1.-d)
+	var feet:=Freight.formation(centre,axis,count)
 	if not person.mule and animal.is_finite():
 		var shift:=Freight.transfer(s,person,alpha)
 		animal=animal.lerp(Vector2(shift.x,shift.y+7),shift.z)
@@ -561,7 +593,7 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		if person.mule:
 			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
 			animal=tether.lerp(animal,group)
-	return {"centre":centre,"feet":feet,"animal":animal,"gather":group}
+	return {"centre":centre,"feet":feet,"animal":animal,"gather":group,"axis":axis}
 
 # At a doorway the first pair of hands goes to the sill. The rest of
 # the crew and a laden animal stay behind them on the approach.
@@ -663,14 +695,12 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	if rigs.has(person.id):
 		Pack.draw_driver(self,p,rigs[person.id])
 		return
-	if group:
-		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters[person.id])
+	if group or carrying:
+		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters.get(person.id,[p]))
 		return
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
-	if carrying:
-		Pen.cargo(self,model.s.culture,load,p,direction,frame,role,Freight.transfer(model.s,person,fraction))
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]

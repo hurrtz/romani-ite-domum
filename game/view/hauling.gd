@@ -20,7 +20,7 @@ static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
 	return ""
 
 static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
-	return p.wait>=2 and finished(s,p) and s.freight.get(order,{}).has("slot")
+	return p.wait>=Relay.RELEASE_TICKS-1 and finished(s,p) and s.freight.get(order,{}).has("slot")
 
 static func hands(s: Dictionary,p: Dictionary) -> int:
 	if p.has("staff"):return p.staff.size()
@@ -48,7 +48,11 @@ static func shift(s: Dictionary,p: Dictionary,alpha: float) -> float:
 
 static func gather(s: Dictionary,p: Dictionary,alpha: float) -> float:
 	if finished(s,p):
-		return 1.0-smoothstep(1.0,Relay.RELEASE_TICKS,s.tick-p.receipt.tick+alpha)
+		var age:float=s.tick-p.receipt.tick+alpha
+		var item:Dictionary=p.receipt.loads[0]
+		if item.has("berth") or s.freight.get(item.order,{}).has("slot"):
+			return clampf((Relay.RELEASE_TICKS-age)/(Relay.RELEASE_TICKS-2.),0.,1.)
+		return 1.0-smoothstep(1.,Relay.RELEASE_TICKS,age)
 	if not p.loaded and p.has("called"):
 		return smoothstep(0,Relay.ASSEMBLE_TICKS,s.tick-p.called+alpha)
 	return 1.0
@@ -79,10 +83,16 @@ static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
 
 static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) -> int:
 	var bend := 0.0
-	if p.loaded:
+	if finished(s,p) and s.freight.get(p.receipt.loads[0].order,{}).has("slot"):
+		var age:float=Relay.RELEASE_TICKS-p.wait+alpha
+		bend=smoothstep(1.,2.,age)*(1.-smoothstep(2.,2.8,age))
+	elif p.loaded and s.freight[p.job].has("lift"):
+		if p.wait:bend=1.-smoothstep(1.,count+1.,count-p.wait+alpha)
+		elif not p.velocity:bend=1.-smoothstep(1.,count+1.,count+alpha)
+	elif p.loaded:
 		if p.wait:
 			# Hold low until every hand is in place, then rise in unison.
-			bend = minf(1.0,(p.wait-alpha)/(count-1))
+			bend = minf(1.0,(p.wait-alpha)/maxi(1,count-1))
 		else:
 			var progress := along(p,alpha)
 			var left: float = ((1.0-progress) if p.forward else progress)*(track(p).size()-1)
