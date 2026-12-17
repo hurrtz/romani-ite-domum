@@ -19,6 +19,7 @@ const Brigade = preload("brigade.gd")
 const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
+const Sightline = preload("sightline.gd")
 const Tracker = preload("tracker.gd")
 const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
@@ -65,6 +66,7 @@ var lifters := {}
 var mules := {}
 var rigs := {}
 var focus := -1
+var yard := -1
 var subject := -1
 var parcel := -1
 var citizen := -1
@@ -397,7 +399,13 @@ func _draw() -> void:
 		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,model.s.sites[focus].facing)
 		bounds.position += target
 		area = area.merge(bounds)
+	# Inspect a workplace at map scale without following its employees,
+	# changing the sound mix or hiding the neighbours' own workers.
+	var apron:=Sightline.apron(model.s,yard) if not inspected and yard>=0 else Rect2()
+	var apron_y:=G.pos(yard).y if apron.has_area() else 0.
 	for obj in objects:
+		if apron.has_area() and Sightline.hides(model.s,obj,apron,apron_y) and ghost(obj,-1):
+			continue
 		if inspected and obj[1]=="tree":
 			var obscures := Forestry.screens(model.s,obj,area,depth)
 			if not obscures and cut>=0:

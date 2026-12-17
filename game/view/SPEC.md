@@ -73,3 +73,7 @@ Keep the harbour, two travellers and light visible on the opening screen. Render
 ## Landscapes
 
 Show the contrast between a grassy bay, fir-lined fjords, warm savanna, willow wetlands and windy narrows. Keep the land grid hidden. A tree retains its identity when it falls. A stump remains visible until planting. Show the same coast and local colours on the chart and the island. Give the hull enough water to leave its mooring. Hand-placed buildings, lamplight, snow and working people must stay legible in each region.
+
+## Inspecting a work yard
+
+A regular click on a workplace or building site keeps the map at the current position and scale. Fade an intervening tree, rock, house or scaffold when it covers the selected yard. Other workers, carriers and flags remain visible. Clearing the selection restores the ordinary map. **Watch** and following a person retain their separate close-ups.

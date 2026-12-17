@@ -1,0 +1,46 @@
+extends RefCounted
+
+const G=preload("../core/grid.gd")
+const Pen=preload("brush.gd")
+const Workshop=preload("workshop.gd")
+const Forestry=preload("forestry.gd")
+static var footprints:={}
+
+# Use all poses in a batch. A neighbour stays equally translucent as a
+# hammer swings up or a worker goes to the other end of the bench.
+static func work_area(kind: String, culture: int) -> Rect2:
+	if kind not in Workshop.Craft.YARDS:
+		return Rect2(-47,-22,94,58)
+	var key:=Pen.key(culture,kind)
+	if not footprints.has(key):
+		var sheet=Workshop.Craft.YARDS[kind]
+		var first: int=culture*sheet.PER_BANK
+		var bounds:=Pen.Frames.bounds(sheet,first)
+		for index in range(first+1,first+sheet.PER_BANK):
+			bounds=bounds.merge(Pen.Frames.bounds(sheet,index))
+		footprints[key]=Rect2(Vector2(1,20)+(bounds.position-sheet.PIVOT)/sheet.DENSITY,bounds.size/sheet.DENSITY)
+	return footprints[key]
+
+static func apron(s: Dictionary, cell: int) -> Rect2:
+	var b: Dictionary=s.sites.get(cell,{})
+	if not b:return Rect2()
+	if b.ready and not Workshop.illustrated(b.kind):return Rect2()
+	var area:=work_area(b.kind,s.culture) if b.ready else Rect2(-43,-47,86,80)
+	area.position+=G.pos(cell)
+	return area
+
+static func hides(s: Dictionary, obj: Array, area: Rect2, depth: float) -> bool:
+	if obj[1] not in ["tree","house","plan","prop"]:return false
+	var place: Vector2=obj[2]
+	if place.y<=depth or place.y>depth+166 or place.x<area.position.x-86 or place.x>area.end.x+86:
+		return false
+	match obj[1]:
+		"tree":return Forestry.screens(s,obj,area,depth)
+		"house","plan":
+			var b: Dictionary=s.sites[obj[3]]
+			var bounds:=Pen.silhouette(b.kind,s.culture,b.facing)
+			bounds.position+=place
+			return area.intersects(bounds.grow(-5))
+		"prop":
+			return obj[3] in Pen.OUTCROPS and area.intersects(Rect2(place-Vector2(29,35),Vector2(58,41)))
+	return false

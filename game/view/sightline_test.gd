@@ -1,0 +1,58 @@
+extends "../tests/play_scene.gd"
+
+const Shift=preload("../tests/shift.gd")
+const Sight=preload("sightline.gd")
+const Craft=preload("craft.gd")
+
+func run() -> void:
+	start()
+	for kind in Craft.YARDS:
+		for n in 4:
+			var area:=Sight.work_area(kind,n)
+			var sheet=Craft.YARDS[kind]
+			for cast in sheet.CAST.values():
+				for foot in cast:
+					if foot!=null:assert(area.grow(1).has_point(foot+Vector2(1,20)),kind)
+	var sim=game.sim
+	sim.begin(144,"village",1)
+	var site:=G.at(-2,2)
+	var origin:=G.pos(site)
+	var next:=G.at(-1,2)
+	assert(sim.s.sites[next].kind=="house")
+	sim.put(site,"papermill",true)
+	sim.reindex()
+	var view:=Sight.apron(sim.s,site)
+	assert(view.has_area() and not Sight.apron(sim.s,-1).has_area())
+	assert(Sight.hides(sim.s,[0,"house",G.pos(next),next],view,origin.y))
+	assert(not Sight.hides(sim.s,[0,"workshop",G.pos(next),next],view,origin.y))
+	assert(not Sight.hides(sim.s,[0,"house",origin,site],view,origin.y))
+	assert(not Sight.hides(sim.s,[0,"house",origin+Vector2(200,40),next],view,origin.y))
+	var b: Dictionary=sim.s.sites[site]
+	b.stock=sim.needs(b).duplicate()
+	Shift.staff(sim,site)
+	for i in 66:sim.work(site)
+	game.center=origin+Vector2(0,-12)
+	var original: Vector2=game.center
+	game.hidden_ui=true
+	await frame("before")
+	var life=game.world.life
+	assert(life.yard<0)
+	game.world_click(site,false)
+	await frame("selected")
+	assert(game.center==original and game.magnification==game.DEFAULT_ZOOM)
+	assert(life.yard==site and life.focus<0 and not game.close_up)
+	game.act("watch")
+	await frame("watch")
+	assert(life.yard<0 and life.focus==site)
+	game.act("watch")
+	assert(game.center==original)
+	game.reset_tools()
+	await frame("after")
+	assert(life.yard<0 and life.focus<0)
+	if album and DisplayServer.get_name()!="headless":
+		var a:=Image.load_from_file(album.path_join("before.png")).get_data()
+		var shown:=Image.load_from_file(album.path_join("selected.png")).get_data()
+		var restored:=Image.load_from_file(album.path_join("after.png")).get_data()
+		assert(a!=shown and a==restored)
+	print("PASS map selection reveals each work area separately from Watch and restores the ordinary view")
+	await finish()
