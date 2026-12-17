@@ -64,6 +64,11 @@ func _init() -> void:
 					reject(s,["people",p.id,"position"],NAN)
 					reject(s,["people",p.id,"position"],float(p.path.size()-1))
 					reject(s,["people",p.id,"since"],s.tick+10000)
+					if p.phase=="fetch":
+						# Every individual edge exists, but a detour back
+						# through the Hall is not a street.
+						var detour:Array=p.path+[p.path[-2],G.HOME]
+						reject(s,["people",p.id,"path"],detour)
 				"ready":
 					reject(s,["people",p.id,"seat"],9)
 				"collect":

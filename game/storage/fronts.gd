@@ -60,6 +60,7 @@ static func reconnect(town, previous: Dictionary) -> bool:
 
 static func intact(town, path: Array, from:=0) -> bool:
 	for i in range(from+1,path.size()):
+		if i<path.size()-1 and town.s.sites.has(path[i]):return false
 		if not town.sections.owner.has(G.edge(path[i-1],path[i])):return false
 	return true
 
