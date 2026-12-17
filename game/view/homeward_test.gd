@@ -1,0 +1,135 @@
+extends "../tests/play_scene.gd"
+
+const Shift=preload("../tests/shift.gd")
+const Errands=preload("errands.gd")
+const Craft=Errands.Workshop.Craft
+const Drill=preload("drill.gd")
+const Settlement=preload("../storage/settlement.gd")
+var exits:=0
+var restarts:=0
+
+# Read the working feet independently of the return path. On a pause
+# the next resident inherits the same work, even after the first is home.
+func place(sim,cell:int,person:Dictionary,ratio:float) -> Vector2:
+	var site:Dictionary=sim.s.sites[cell]
+	var role:=Errands.role(site.kind,person.seat,Errands.Workers.SHOP)
+	var index:=Craft.source(site.kind,0,ratio)
+	if site.kind=="barracks" and role==Drill.ROLE and index>=Drill.Sheet.LEAVING:
+		var span:float=sim.work_seconds(site)
+		return Drill.route(sim.s,cell,ratio*span,span).point
+	return G.pos(cell)+Craft.station(site.kind,sim.s.culture,site.facing,role,index)
+
+func at_departure(sim,cell:int,team:Array,ratio:float) -> void:
+	for id in team:
+		var p:Dictionary=sim.s.people[id]
+		if p.phase=="watch":
+			assert(ratio==1. and not p.has("work_at"))
+			continue
+		assert(p.phase=="back" and p.position==0. and p.path.front()==cell)
+		var old:=place(sim,cell,p,ratio)
+		assert(Errands.locate(sim.s,p,0.)==old,str([p.kind,p.seat,old,Errands.locate(sim.s,p,0.)]))
+		exits+=1
+
+func validate(sim,id:int) -> void:
+	var worker:Dictionary=sim.s.people[id]
+	var phase:float=worker.work_at
+	assert(Settlement.valid(sim.s))
+	for bad in [-.5,0.,1.5,1,NAN,INF,false]:
+		worker.work_at=bad
+		assert(not Settlement.valid(sim.s))
+	worker.erase("work_at")
+	assert(Settlement.valid(sim.s))
+	worker.work_at=phase
+
+func exercise(kind:String,n:int) -> void:
+	var sim=game.Sim.new()
+	var options:Dictionary=sim.Options.STANDARD.duplicate()
+	if kind in sim.Book.COASTAL:
+		options.size=0
+		options.landscape=1
+	sim.begin(144,"village",n,options)
+	var cell:=Shift.fit(sim,kind,G.STEPS[n])
+	var b:Dictionary=sim.s.sites[cell]
+	if kind=="factor":
+		assert(sim.commission(cell,0,true)=="")
+		b.stock=sim.needs(b).duplicate()
+	if kind=="stall":
+		assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")
+		b.sale.pair=true
+		b.stock=sim.needs(b).duplicate()
+	var crew:Array=b.crew.duplicate()
+	var span:float=sim.work_seconds(b)
+	var phase:float=[.17,.54,.87,.96][n]
+	b.progress=span*phase
+	b.paused=true
+	var label:="%s-%d"%[kind,n]
+	var before:Vector2
+	if kind=="tanner" and DisplayServer.get_name()!="headless":
+		game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
+		game.set_speed(0)
+		game.hidden_ui=true
+		await frame(label+"-working")
+		var role:=Errands.role(kind,0,Errands.Workers.SHOP)
+		before=game.world.life.staff.feet[Vector3i(cell,role,Errands.Workers.SHOP)]
+		assert(before==place(sim,cell,sim.s.people[crew.front()],phase))
+	sim.advance()
+	assert(not b.has("crew") and b.progress==span*phase)
+	at_departure(sim,cell,crew,phase)
+	if kind=="tanner" or kind=="barracks":
+		validate(sim,crew.front())
+		game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
+		game.set_speed(0)
+		game.hidden_ui=true
+		await frame(label)
+		if kind=="tanner" and DisplayServer.get_name()!="headless":
+			assert(game.world.life.walkers[crew.front()]==before)
+		await restore_shot(label,label+"-restored")
+		sim=game.sim
+		b=sim.s.sites[cell]
+		at_departure(sim,cell,crew,phase)
+	# Let the original team reach home. The receipt is for this return only.
+	for k in 300:
+		if crew.all(func(id):return sim.s.people[id].phase=="idle"):break
+		Shift.step(sim)
+	for id in crew:
+		var person:Dictionary=sim.s.people[id]
+		assert(person.phase=="idle" and not person.has("work_at"))
+	b.paused=false
+	Shift.staff(sim,cell)
+	crew=b.crew.duplicate()
+	for id in crew:
+		var p:Dictionary=sim.s.people[id]
+		assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,phase))
+		restarts+=1
+	b.progress=span-.001
+	sim.advance()
+	assert(b.output>0 and b.progress==0.,kind)
+	at_departure(sim,cell,crew,1.)
+	if kind=="tanner":
+		# Starting a different batch cannot drag the old crew back.
+		b.progress=.37*span
+		at_departure(sim,cell,crew,1.)
+
+func fair_exit(n:int) -> void:
+	var sim=game.Sim.new()
+	sim.begin(144,"village",n)
+	var cell:=Shift.fit(sim,"pavilion",G.STEPS[n])
+	var b:Dictionary=sim.s.sites[cell]
+	var team:Array=b.crew.duplicate()
+	assert(sim.Fair.request(sim,cell,n)=="")
+	b.stock=sim.needs(b).duplicate()
+	sim.work(cell)
+	assert(sim.s.fair.stage=="open")
+	b.progress=sim.Fair.SECONDS-sim.STEP
+	sim.advance()
+	assert(b.output==1 and not b.has("crew"))
+	at_departure(sim,cell,team,1.)
+
+func run() -> void:
+	start()
+	for n in 4:fair_exit(n)
+	for kind in Craft.YARDS:
+		if kind=="pavilion":continue
+		for n in 4:await exercise(kind,n)
+	print("PASS %d end and pause positions, %d returns to work, separate batches, old saves and reloads"%[exits,restarts])
+	await finish()

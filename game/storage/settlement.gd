@@ -63,6 +63,8 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	elif Trades.KIT.get(p.trade)!=p.tool:
 		return false
 	if not route(s,graph,p): return false
+	if p.has("work_at") and (p.duty!="shop" or not p.work_at is float or not is_finite(p.work_at) or p.work_at<=0. or p.work_at>1.):
+		return false
 	if p.has("last_lane") and (p.duty!="flag" or not p.last_lane is int or p.last_lane<0 or p.last_lane>=s.badges):
 		return false
 	if p.phase=="idle":

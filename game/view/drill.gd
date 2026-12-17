@@ -1,10 +1,10 @@
 extends RefCounted
 
-const Workshop=preload("workshop.gd")
-const Craft=Workshop.Craft
+const Craft=preload("craft.gd")
+const Guard=preload("../core/garrison.gd")
 const Sheet=preload("../art/drilling_atlas.gd")
-const Rounds=Workshop.Rounds
-const Pen=Workshop.Pen
+const Rounds=preload("rounds.gd")
+const Pen=Craft.Pen
 const Way=preload("walkway.gd")
 const Doors=Way.Doors
 const ROLE:=18
@@ -29,8 +29,8 @@ static func route(s:Dictionary,cell:int,t:float,span:float) -> Dictionary:
 	return {"point":point,"inside":left<=0,"dir":dir,"frame":beat%8,"walking":walking,
 		"gate":1.-smoothstep(3.,20.,left)}
 
-static func collect(on,objects:Array,cell:int,b:Dictionary) -> void:
-	var pose:=route(on.model.s,cell,Workshop.time_at(on,cell,b),on.model.work_seconds(b))
+static func collect(on,objects:Array,cell:int,seconds:float) -> void:
+	var pose:=route(on.model.s,cell,seconds,Guard.RECRUIT_SECONDS)
 	if not pose:return
 	Doors.open_gate(on,cell,pose.gate)
 	if not pose.inside:

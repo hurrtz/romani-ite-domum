@@ -20,6 +20,7 @@ static func start(s: Dictionary) -> void:
 static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	var p: Dictionary = s.people[id]
 	g.resident=id
+	p.erase("work_at")
 	p.trade=Trades.WATCH
 	p.tool=Trades.KIT[Trades.WATCH]
 	p.phase="watch"
@@ -72,6 +73,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
+	p.erase("work_at")
 	p.erase("last_lane")
 	p.erase("reversing")
 	p.erase("kind")
@@ -127,6 +129,9 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.role=role
 	p.duty=duty
 	if duty!="flag": p.kind=s.sites[cell].kind
+	if duty=="shop" and s.sites[cell].progress>0.:
+		var b:Dictionary=s.sites[cell]
+		p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		leave(s,p,"fetch",town.route(p.home,G.HOME))

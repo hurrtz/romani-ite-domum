@@ -292,7 +292,7 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
 			objects.append([p.y,"house",p,cell])
-			if site.kind=="barracks":Drill.collect(self,objects,cell,site)
+			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
 			if site.kind=="lodge":
 				var landing:=Doors.landing(model.s,cell)
 				var stack:=p+landing

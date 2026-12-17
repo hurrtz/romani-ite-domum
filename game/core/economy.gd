@@ -616,7 +616,7 @@ func advance() -> void:
 		work(cell)
 		# Each production batch or work order ends at its own door.
 		if b.ready and b.has("crew") and before>0 and b.progress==0:
-			Assignments.release(self,b)
+			Assignments.release(self,b,true)
 	Garrison.advance(self)
 	Expedition.advance(self)
 	if s.has("fair"):Fair.depart(s)

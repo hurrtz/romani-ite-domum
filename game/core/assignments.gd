@@ -27,9 +27,15 @@ static func ready(b: Dictionary) -> bool:
 		return bool(b.present&1)
 	return b.present==(1<<b.crew.size())-1 and (b.ready or b.crew.size()==Plans.crew(b.kind))
 
-static func release(town, b: Dictionary) -> void:
+static func release(town, b: Dictionary, completed:=false) -> void:
 	for id in b.get("crew",[]):
 		var p: Dictionary=town.s.people[id]
+		# The batch clock resets before the return walk begins. Keep the
+		# point each person reached until they get home, even if a new
+		# crew has started the next batch in the meantime.
+		if p.phase=="ready" and p.duty=="shop":
+			if completed:p.work_at=1.
+			elif b.progress>0.:p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
 		if p.phase!="watch":
 			Residents.recall(town,p)
 	b.erase("crew")
