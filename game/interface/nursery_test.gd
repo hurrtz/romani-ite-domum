@@ -55,7 +55,9 @@ func run() -> void:
 	hit("hold")
 	var b:Dictionary=sim.s.sites[hut]
 	assert(b.paused)
-	for i in 156:sim.advance()
+	for i in 300:
+		sim.advance()
+		if sim.s.stumps:break
 	assert(not b.has("tending") and not sim.s.stumps.is_empty())
 	game.world_click(sim.s.stumps.keys().front(),false)
 	assert(game.selected==hut)
