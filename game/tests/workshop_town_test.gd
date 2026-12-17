@@ -89,4 +89,4 @@ func trades(sim) -> void:
 		print("%s fulfilled at %.1f s" % [order.name,s.tick*sim.STEP])
 	assert(filled and factor.output==Book.COMMISSIONS.size())
 	assert(Disk.new().valid({"version":Disk.VERSION,"center":Vector2.ZERO,"zoom":1.0,"state":s}))
-	print("Supplied a storehouse and all special orders with %d active sites and %d carriers" % [s.sites.size(),s.carriers.size()])
+	print("Supplied a storehouse and all special orders with %d active sites and %d road sections" % [s.sites.size(),s.carriers.size()])

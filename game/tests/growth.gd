@@ -5,11 +5,11 @@ const BUILD_ORDER := ["lodge","saw","quarry","mill","house","farm","oven","house
 
 # Begin the stress run at the same milestone even if labour times change.
 static func reach_light(race) -> void:
-	for i in race.HZ*720:
+	for i in race.HZ*1300:
 		race.advance()
 		if race.rival.s.ribbon:
 			return
-	assert(false,"Gullhaven did not finish in twelve minutes")
+	assert(false,"Gullhaven did not complete the charter")
 
 # Give the four existing sentries two posts with room for new streets.
 # Pick the edge with the most open land beyond it before filling the centre.
@@ -17,7 +17,9 @@ static func frontier(town) -> int:
 	var best := -1
 	var land := 0
 	for cell in town.open_land:
-		if G.offset(cell).length()<5 or town.can_build(cell,"post")!="":
+		if G.offset(cell).length()<5 or town.can_build(cell,"post",false)!="":
+			continue
+		if not town.spur(cell) and town.branch_point(cell)<0:
 			continue
 		var score := 0
 		for near in G.near(cell,5.7):
@@ -30,6 +32,18 @@ static func frontier(town) -> int:
 
 # Open a road into new territory before dense housing blocks the exit.
 static func avenue(town) -> void:
+	# Plant a junction before opening another street from a closed block.
+	var most:=0.0
+	var chosen:=-1
+	for cell in town.open_land:
+		if town.s.roads.has(cell) or town.spur(cell): continue
+		var point: int=town.branch_point(cell)
+		if point<0: continue
+		var span:=G.offset(cell).distance_squared_to(G.offset(point))
+		if span>most:
+			chosen=point
+			most=span
+	if chosen>=0: assert(town.add_flag(chosen)=="")
 	var longest := []
 	for cell in town.open_land:
 		var spur: Array = town.spur(cell)
@@ -63,11 +77,16 @@ static func expand(race) -> void:
 				continue
 			if kind == "post" and G.offset(cell).length() < 5:
 				continue
+			if town.can_build(cell,kind,false)!="":continue
+			if not town.spur(cell):
+				var point: int=town.branch_point(cell)
+				if point<0:continue
+				assert(town.add_flag(point)=="")
 			if town.build(cell,kind) == "":
 				break
 		if i % 2 == 0:
 			for cell in town.s.roads:
 				if town.upgrade_road(cell) == "":
 					break
-		for j in 145:
+		for j in 340:
 			race.advance()

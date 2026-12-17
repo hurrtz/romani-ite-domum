@@ -16,7 +16,7 @@ func _init() -> void:
 		assert(town.connected(cell))
 		if town.s.sites[cell].ready:
 			ready += 1
-	print("After %.1f minutes  ·  %d buildings  ·  %d sites  ·  %d carriers  ·  %d deliveries  ·  %d paved roads" % [
+	print("After %.1f minutes  ·  %d buildings  ·  %d sites  ·  %d road sections  ·  %d deliveries  ·  %d paved roads" % [
 		town.s.tick/600.0,ready,town.s.sites.size()-ready,town.s.carriers.size(),town.s.deliveries,town.s.paving.size()])
 	assert(ready >= 45 and town.s.carriers.size() >= 40)
 	assert(town.s.paving.size() >= 20 and town.s.deliveries > 1500)

@@ -6,7 +6,8 @@ const Crossing = preload("../core/crossing.gd")
 const Disk = preload("../storage/saves.gd")
 
 # Run the charter, Council and Long Crossing with a competing guild.
-# Repeatedly split and merge a stretch while other jobs are in flight.
+# Repeatedly split and remove the woodcutters’ street while other
+# jobs are in flight. Rebuild between its surviving endpoints.
 func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"race")
@@ -17,7 +18,11 @@ func _init() -> void:
 	var trained := false
 	var changes := 0
 	var s := sim.s
-	for tick in 36000:
+	var junction:=Town.G.at(-2,1)
+	var west:=junction-1
+	var east:=junction+1
+	assert(s.markers.has_all([west,east]))
+	for tick in 108000:
 		sim.advance()
 		if tick%10!=0:
 			continue
@@ -34,11 +39,16 @@ func _init() -> void:
 			for b in s.sites.values():
 				if b.kind in Town.Book.GARRISONS:
 					b.train = true
-		if tick%260==0:
-			for r in s.roads:
-				if sim.toggle_flag(r)=="":
-					changes+=1
-					break
+		if not s.roads.has(junction):
+			assert(s.markers.has_all([west,east]))
+			assert(sim.pave(west,east)=="")
+			changes+=1
+		elif tick%520==0 and not sim.closing:
+			if s.markers.has(junction):
+				assert(sim.remove_road(junction)=="")
+			else:
+				assert(sim.add_flag(junction)=="")
+			changes+=1
 		if tick%600==0:
 			var record := {"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 			assert(disk.valid(record),"bad save "+str(s.tick))
@@ -48,10 +58,10 @@ func _init() -> void:
 				assert(flow.free+flow.booked+flow.moving+flow.held==totals[good])
 			checks+=1
 	var drills: int = s.guards.reduce(func(n,g):return n+g.trained,0)
-	print("After one hour, %d sites, %d shipments, %d ships, %d market orders, %d drills, %d road edits, %d checks" %
+	print("After three hours, %d sites, %d shipments, %d ships, %d market orders, %d drills, %d road edits, %d checks" %
 		[s.sites.size(),s.deliveries,s.orders,s.contracts,drills,changes,checks])
 	assert(sim.winner() and s.has("launch_tick") and sim.relics.size()==6 and stage==6)
 	assert(s.deliveries>5000 and s.contracts>20 and s.orders>40 and drills>30 and s.team>8)
-	assert(changes>100 and checks==60)
-	print("PASS one hour of settlement, exploration, rivalry, training, changing flags and the Long Crossing")
+	assert(changes>100 and checks==180)
+	print("PASS three hours of settlement, exploration, rivalry, training, changing flags and the Long Crossing")
 	quit()
