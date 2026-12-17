@@ -70,7 +70,11 @@ const SHIFTS := {
 	"pantry":[["Smoking fish",.75,"Packing provisions"]],
 	"inn":[["Preparing the feast"],["Serving at the table"]],
 	"market":[["Laying out the goods"],["Checking the ledger"]],
-	"barracks":[["Leading the march"],["Signalling the drill"],["Training with a shield"]],
+	"barracks":[
+		["Coaching the shots",.36,"Collecting arrows",.49,"Bracing the shield",.79,"Ending the drill"],
+		["Giving the signal",.38,"Watching the line",.49,"Calling the strikes",.8,"Taking the salute"],
+		["Drawing the bow",.38,"Taking a sword",.49,"Sparring",.78,"Returning the sword",.86,"Joining the watch"]
+	],
 	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
 	"potter":[["Throwing the pot"]],
 	"saltern":[["Raking sea salt"]],
