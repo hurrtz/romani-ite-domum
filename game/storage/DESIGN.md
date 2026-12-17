@@ -105,3 +105,5 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 [Exhaust the old square](old_grid_test.gd), check both islands, then check addresses and ids with the same numeric values. Older synthetic records built using current addresses can skip the conversion when their Hall is already on the new grid. New records go directly to the ordinary validators.
 
 A pre-v9 Large island keeps `original_coast`. This also applies to authored Large campaign openings. The flag must be true when present and both sides of a race must agree. [Reject](records.gd) a saved chart with missing or additional land relative to its coast. Keep the player's changes to the contents of each plot.
+
+**Decision · 2026-12-18.** Historic outcrops start at full yield. Recover an active stonecutter’s route from the former nearest-face rule and finish that shift on the 13-second clock. Allow shared claims only for overlapping legacy shifts and always check the remaining balance. Validate a new job against the real trail and grade in both directions. Interrupted workers retain a separate return path. See the [outdoor shift scenarios](../view/outing_test.gd).

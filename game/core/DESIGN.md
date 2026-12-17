@@ -223,3 +223,9 @@ The model owns nine samples in each worked plot. A shovel stroke changes the uph
 **Decision · 2026-12-18.** Estimate travel on the same integer clock as walking. Divide the rise by the horizontal distance in plots and clamp to 13 pixels either way. Add 3.6% per pixel uphill or save 1.9% per pixel downhill, rounding the adjustment to ticks with a minimum change of one for a nonzero slope. Base the adjustment on the paved or dirt time. Keep the two directions of a route separate. Carry unused time through a bend. [Gradient checks](gradient_test.gd) cover routing and actual footsteps.
 
 On a long [field walk](waytimes.gd), keep two cumulative profiles in the job. Work and return journeys have individual durations. Use the same profile to interpolate movement between stations. Off-road travel is independent of later paving. Validate both profiles against the terrain on restore. Finish older trips on their original clock.
+
+### Working a seam
+
+**Decision · 2026-12-18.** The [granite job](granite.gd) reserves the shortest reachable free rock face from the start of the walk through the last turn of the winch. Keep only the trail and its directional grades on the site. Add distance and climbing effort to the outward walk and pulling effort to the loaded return. Preserve the cadence of the four blows and the hoist. Use the same position for a working resident and a pause or recall at any stage.
+
+Derive the full yield from the island seed and stable plot key. Store a balance only for partially cut outcrops. Credit stock and debit the face together when the block reaches the stack. Dismantling before delivery releases the claim. On the last delivery remove the outcrop, refresh placement and paths and tell the player. A crew with no more reachable work can transfer to another workshop. The [granite test](granite_test.gd) follows a whole outcrop and checks competing crews, exhaustion, save validation and new construction.

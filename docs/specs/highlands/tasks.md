@@ -14,7 +14,7 @@ Follow the [playtest requirements](../../../SPEC.md#highlands-working-ground-and
 ## Work and place
 
 - [x] Finish a tree, reuse its plot for a building or road, plant on different open ground, mature that sapling. Check interruption, competing claims and old stumps.
-- [ ] Work one outcrop in stages until it is gone. Check the yield and exposed plot, other stonecutters, old loads, and movement to the next face.
+- [x] Work one outcrop in stages until it is gone. Check the yield and exposed plot, other stonecutters, old loads, and movement to the next face.
 - [ ] Identify mountain districts visually. Survey in person, remember results and require a matching proven deposit for each new mine. Check no tool, no access, recall, mixed deposits, saves and an existing working mine.
 - [ ] Check all entrances against a resident, including the watch post in all communities and orientations. Keep the Harbour Hall prominent.
 - [ ] Exercise the entire economy, founded and bare starts, campaigns, rival, Council, fairs and extended play. Refresh the handbook and tour. Check saves, graphics, sound, performance and both local Mac profiles. Leave one installed copy per profile.
