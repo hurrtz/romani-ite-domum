@@ -49,3 +49,5 @@ The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a 
 **Decision · 2026-12-17.** Save a single claim on both the animal and the hut. Check the bidirectional link, the trail to the animal's last grazing place, the stage and the recovery time. The animal cannot move away until a hunter releases it.
 
 **Decision · 2026-12-17.** When departing from the title, [checkpoint](saves.gd) the last valid automatic record directly. This preserves the camera, simulation and date, avoids a spurious island on first launch and leaves both automatic copies untouched until a new voyage has been chosen. Treat recovery as a property of the read. The [checkpoint test](checkpoint_test.gd) checks the source bytes and a race with both copies damaged in turn.
+
+**Decision · 2026-12-17.** Keep an optional campaign record on the played island. Require a real port, correct opening, matching seed, community and rules, and agreement between completion and the permanent objectives. A free play island using the same settings has no campaign record. Keep the port number independent of `chapter`, the existing index into the local charter.

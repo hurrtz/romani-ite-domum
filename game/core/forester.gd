@@ -109,6 +109,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		s.regrowth[plot] = s.tick
 		job.planted = true
 		b.output += 1
+		s.planted = s.get("planted",0)+1
 		if meadow:
 			s.land[plot] = "tree"
 			town.reindex()

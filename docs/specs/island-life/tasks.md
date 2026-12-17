@@ -43,7 +43,7 @@ The [complete economy](../../../game/tests/workshop_town_test.gd) ships six spec
 ## The Lantern Route
 
 - [x] Open a painted harbour with Continue, loading, read-only help and sound settings. Check the real export and leave saves alone during menu navigation.
-- [ ] Author five maps and story chapters. Vary opening industries and let the player choose the final community. Test every chapter from its initial inventory.
+- [x] Author five maps and story chapters. Vary opening industries and let the player choose the final community. Test every chapter from its initial inventory.
 - [ ] Persist results and unlocks across sessions. Keep replay, a damaged record and continuing a finished settlement safe.
 - [ ] Illustrate chapter selection and the captain’s log. Guide each task with a direct route to working controls and use original voices for story events.
 - [ ] Test resuming a chapter and a finished voyage, replay, reaching the final harbour and playing on afterward.

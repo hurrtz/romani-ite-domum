@@ -1,5 +1,6 @@
 extends "charter.gd"
 
+const Lanterns = preload("lanterns.gd")
 const Guild = preload("guild.gd")
 const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
@@ -36,6 +37,8 @@ func restore(state: Dictionary) -> void:
 func advance() -> void:
 	var result := winner()
 	super.advance()
+	if s.has("campaign"):
+		Lanterns.update(s)
 	if rival:
 		rival.advance()
 		if result == "" and winner() != "":

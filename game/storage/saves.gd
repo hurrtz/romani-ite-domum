@@ -5,6 +5,7 @@ const Hunter = preload("../core/hunter.gd")
 const Woodland = preload("../core/woodland.gd")
 const Village = preload("../core/village.gd")
 const Expedition = preload("../core/expedition.gd")
+const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
@@ -51,6 +52,8 @@ func valid(envelope: Dictionary) -> bool:
 		if not Village.Wildlife.valid(s) or not Hunter.valid(s):
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
+			return false
+		if not Lanterns.valid(s):
 			return false
 	return not towns.is_empty()
 

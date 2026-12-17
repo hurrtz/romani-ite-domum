@@ -484,6 +484,8 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			var announce: bool = b.output==0 or service!=served()
 			s.banquet_served = b.get("banquet",false)
+			if s.banquet_served:
+				s.banquets = s.get("banquets",0)+1
 			s.feast_until = s.tick + service.seconds*HZ
 			b.output += 1
 			if announce:
