@@ -79,7 +79,7 @@ const LESSONS := [
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
-		["forester","sapling","Start a grove","Woodcutters leave stumps. Place a free forester’s hut within five plots. Foresters replant stumps on their own. Choose Plant a grove to mark empty meadows. Saplings take 32 seconds to mature."],
+		["forester","sapling","Start a grove","Foresters plant on free land within five plots. A fresh cut stays open for 45 seconds. Replant only keeps new meadows free. Orders only takes marked plots. Saplings mature in 32 seconds."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. When a rack is full, build an Exchange under Village. Sell spare goods in pairs above your reserve at the Hall."]
 	],
@@ -203,7 +203,7 @@ static func opening(game) -> Array:
 	if game.sim.s.ribbon:
 		return ["yard","cloth","Beyond the charter","Your lighthouse is lit. Use The Long Crossing for a shipbuilding challenge or follow a rumour in Council. Neither changes your charter result."]
 	if game.sim.s.mode == "shore" and not game.sim.s.chapter:
-		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Add a free forester to replant the stumps. Build a sawmill to turn logs into planks."]
+		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Add a free forester to plant new trees. Build a sawmill to turn logs into planks."]
 	if game.sim.s.chapter == 0 and game.sim.of_kind("saw") < 0:
 		return LESSONS[0][0]
 	var next: String = game.sim.next_kind()

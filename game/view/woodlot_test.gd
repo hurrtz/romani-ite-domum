@@ -34,7 +34,8 @@ func run() -> void:
 			var b:Dictionary=s.sites[cell]
 			if b.output:
 				assert(s.stumps.has(anchored))
-				await frame("stump%d"%r)
+				await frame("cleared%d"%r)
+				assert(s.land[anchored]=="" and not game.world.life.trees.has(anchored))
 				assert(not game.world.tracks.trails.has(cell))
 				break
 			if not b.has("harvest"):continue
@@ -74,5 +75,5 @@ func run() -> void:
 				var dry:=Grove.Frames.bounds(Grove.FALL,first+i)
 				assert(dry==Grove.Frames.bounds(Grove.FALL,first+i+64))
 				assert(dry.has_point(Grove.FALL.PIVOT+Vector2(4,-11)))
-	print("PASS all 40 regional tree shapes, exposed trunks, mirrored cuts, exact mid-fall reloads and planted stumps")
+	print("PASS all 40 regional tree shapes, exposed trunks, mirrored cuts, exact mid-fall reloads and reusable clearings")
 	await finish()

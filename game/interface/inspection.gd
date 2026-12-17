@@ -10,7 +10,7 @@ const Watch = preload("../core/garrison.gd")
 const Pen = preload("../view/brush.gd")
 
 static func grove(sim, cell: int) -> Dictionary:
-	var trees := []
+	var trees:Array=sim.Forester.clearings(sim,cell)
 	for path in sim.gathering_routes(cell,"lodge"):
 		trees.append(path.back())
 	return sim.Forester.coverage(sim,trees)
@@ -19,10 +19,10 @@ static func foresters(on, sim, cell: int, p: Vector2) -> void:
 	var service := grove(sim,cell)
 	var hut: int = service.hut
 	if hut<0:
-		on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Replant stumps within five plots","sapling")
-		on.write("Only a forester can replant stumps.",p.x+3,p.y+139,15,on.FAINT)
+		on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Plant saplings within five plots","sapling")
+		on.write("Only a forester plants new trees.",p.x+3,p.y+139,15,on.FAINT)
 		return
-	var title := "Replanting covers %d of %d trees."%[service.active,service.total]
+	var title := "Replanting covers %d of %d plots."%[service.active,service.total]
 	if not service.active:
 		var b: Dictionary = sim.s.sites[hut]
 		title = "The forester needs a road."
@@ -292,7 +292,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind in Book.GARRISONS:
 			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of Captain."
 		if b.kind=="forester":
-			tip = "Walks up to five plots to replant stumps. Saplings take 32 seconds to mature."
+			tip = "Plants up to five plots away. New cuts stay open for 45 s. Saplings grow in 32 s."
 		if b.kind=="barracks":
 			tip = "Each new household makes room for two more guards."
 		if b.kind=="inn":
@@ -304,7 +304,9 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if tip:
 			on.lines(tip,p.x+3,p.y+29,312,15,on.FAINT)
 		if b.ready and b.kind=="forester" and not b.closing and not on.game.watching:
-			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Plant a grove","plant",true,"Mark meadows for new trees","sapling")
+			on.button(Rect2(p+Vector2(0,112),Vector2(166,40)),"Plant a grove","plant",true,"Mark meadows for new trees","sapling",15)
+			var policy:int=b.get("planting",0)
+			on.button(Rect2(p+Vector2(173,112),Vector2(153,40)),sim.Forester.MODES[policy],"groves",policy>0,"Cycle between free planting, replanting cleared woodland and marked plots only. Current work will finish.","",15)
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 

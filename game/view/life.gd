@@ -291,8 +291,6 @@ func _draw() -> void:
 		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
 			var motion := Nursery.job(model,cell,fraction)
 			if not model.Assignments.ready(b):motion.visible=false
-			if model.s.stumps.has(motion.tree):
-				jobs[motion.tree] = motion
 			objects.append([motion.pos.y+3,"plant",motion.pos,motion,cell])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
@@ -698,8 +696,6 @@ func ghost(obj: Array, tree: int) -> bool:
 			return obj[3] != focus
 		"tree":
 			if obj[5] == tree:
-				return false
-			if model.s.stumps.has(obj[5]):
 				return false
 			Forestry.Grove.paint(self,obj[3],obj[2],Forestry.height_scale(model.s,obj),season,frost,pale)
 		"prop":

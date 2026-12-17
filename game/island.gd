@@ -591,7 +591,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -651,6 +651,10 @@ func act(command: String) -> void:
 			for tab in Book.GROUPS:
 				if kind in Book.GROUPS[tab]:
 					group = tab
+		"groves":
+			var site:Dictionary=sim.s.sites.get(selected,{})
+			if site.get("kind")=="forester" and site.ready and not site.closing:
+				sim.Forester.cycle(site)
 		"plant":
 			var site: Dictionary = sim.s.sites.get(selected,{})
 			if site.get("kind")!="forester" or not site.ready or site.closing:
@@ -989,7 +993,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				act("landmark/%d" % cell)
 			elif sim.s.plots.has(cell):
 				selected = sim.s.plots[cell]
-			elif sim.s.stumps.has(cell):
+			elif sim.s.stumps.has(cell) and not sim.open_land.has(cell):
 				selected = sim.Forester.coverage(sim,[cell]).hut
 				if selected<0:
 					act("choose/forester")

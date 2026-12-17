@@ -145,6 +145,7 @@ func title(sim, cell: int) -> String:
 		return Atlas.NAMES[s.landmarks[cell].id]
 	if s.land[cell]=="rock":
 		return "Granite"
+	if s.stumps.has(cell):return "Clearing"
 	if s.land[cell]=="tree":
 		return Grove.label(s,cell)
 	return "Coast" if G.coast(s.land,cell) else "Meadow"
@@ -481,7 +482,7 @@ func detail(on,p: Vector2) -> void:
 			command = "landmark/%d"%pin
 			action = "Visit council"
 	else:
-		var feature: String = s.land[pin]
+		var feature: String = "tree" if s.stumps.has(pin) else s.land[pin]
 		if feature!="tree":
 			Pen.Frames.draw(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,15 if feature else 0),1.55,Pen.stone(s) if feature else Color.WHITE)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
@@ -495,10 +496,10 @@ func detail(on,p: Vector2) -> void:
 			description = "Woodcutters can reach trees from up to three plots away. Bees also thrive near woodland."
 			if s.stumps.has(pin):
 				var hut: int = sim.Forester.coverage(sim,[pin]).hut
-				status = "Stump"
-				description = "A forester must plant the next tree. Build a hut within five plots and leave a path through the woods."
+				status = "Clearing"
+				description = "You can build on this clearing. A forester can also plant a sapling within five plots of the hut."
 				if hut>=0:
-					description = "There is a forester within reach. They dig out the old stump, plant the new tree and water it."
+					description = "This plot is free for construction. A nearby forester can also plant and water a new tree."
 				if not on.game.watching:
 					command = "inspect/%d"%hut if hut>=0 else "choose/forester"
 					action = "Visit forester" if hut>=0 else "Build a forester’s hut"

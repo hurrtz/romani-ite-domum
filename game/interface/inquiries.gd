@@ -60,7 +60,7 @@ static func advice(town, step: Dictionary) -> Array:
 		"trees":return ["Waiting for timber","No mature tree is free. Newly planted saplings take 32 seconds to grow.",label,visit]
 		"forester":
 			if step.hut<0:
-				return ["No one is replanting","A forester can replant the stumps within five plots of the hut.","Plan a forester’s hut","choose/forester"]
+				return ["No one is replanting","A forester can use clearings within five plots of the hut.","Plan a forester’s hut","choose/forester"]
 			return ["No one is replanting","Check the hut serving the grove. The forester needs a finished, connected workplace and permission to work.","Visit forester","inspect/%d"%step.hut]
 		"full":
 			var sale:=Selling.outlet(town,step.rack)

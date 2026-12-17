@@ -6,7 +6,6 @@ const Doors = preload("doors.gd")
 const Field=preload("../core/field_walk.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
-const Trees = preload("../core/forester.gd")
 const Crowns = preload("../art/crowns.gd")
 const CHOP = preload("../art/felling_atlas.gd")
 const STOCK = preload("../art/stockwood_atlas.gd")
@@ -146,13 +145,6 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var s: Dictionary = on.model.s
 	var form: int = object[3]
 	var stump := form+Grove.MODELS
-	if s.stumps.has(cell):
-		var phase: int = current.get("phase",0)
-		if phase>=Trees.Phase.PLANT:return
-		var buried := smoothstep(.26,.87,current.fraction) if phase==Trees.Phase.DIG else 0.0
-		if buried<1.0:
-			Grove.paint(on,stump,p,object[4]*(1-buried),on.season,on.frost)
-		return
 	if s.regrowth.has(cell) or current.is_empty() or current.phase < Wood.Phase.FALL:
 		Grove.paint(on,form,p,height_scale(s,object),on.season,on.frost)
 		return

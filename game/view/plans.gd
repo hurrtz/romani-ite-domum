@@ -212,7 +212,7 @@ func _draw() -> void:
 		if ok and game.kind=="forester":
 			var paths := walks(sim,cell)
 			for plot in paths:
-				if sim.s.land[plot]=="tree":
+				if sim.s.land[plot]=="tree" or sim.s.stumps.has(plot):
 					var c := Color("ffd66c") if sim.s.stumps.has(plot) else Color("84f4a8")
 					draw_arc(pin_at(plot),22,0,TAU,25,c,2.1,true)
 		if ok and Book.RESOURCE.has(game.kind):
