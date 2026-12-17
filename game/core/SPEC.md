@@ -102,7 +102,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 
 A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
 
-The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern and western streets. It produces all 40 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 54 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
 
 ## The watch
 
@@ -183,3 +183,23 @@ The Lantern Route gives five settlements a linked story. Every chapter has a per
 | The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |
 
 Start each chapter on its own chart with fixed opening conditions. Later districts may include workshops, staffed streets and supplies at the start. Give no production or journey credit for them. The story is separate from the local charter. A solved chapter stays playable. A victory in battle and an accepted offer both qualify as a welcome.
+
+## The island fair
+
+**Decision · 2026-12-17.** Keep the four fairs optional. Each one uses materials made in nearby trades. A town can prepare all four with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.
+
+- Water a reed bed and pulp its reeds with water at a paper mill. Grind coal with oil for ink. Print two sheets with a pot of ink to make three prints. Bind two prints in leather to make two books.
+- Water madder and combine its roots with cloth and salt in the dye house. A tailor can make two outfits with dyed cloth and wool. A signal loft can make two pennants with dyed cloth and fittings.
+- Supply ale for copper mining and coal for smelting. Fit two compasses with copper, iron and glass. Draw three sea charts with a compass, paper and ink.
+- Send fruit, honey and flour to a pastry shop for three apple tarts. Like the other workshops it needs its own specialist and a connected entrance.
+
+Build a pavilion to host one event at a time. Your own community is ready to attend. For another, discover its village, bring it into the union by treaty or victory, then complete a return trip for trade or friendly games. Keep a road to a staffed post within reach of the village. Let the player change plans until the guests set off or the local fair opens. Preserve their way home until the last guest returns.
+
+| Gathering | Supplies used on opening | Permanent benefit on first completion |
+| --- | --- | --- |
+| Guild Fair | 3 books, 2 compasses, 3 tarts | 20% faster sawing, joinery and toolmaking |
+| Dyers’ Parade | 3 outfits, 2 pennants, 3 tarts | 4 more consignments at once |
+| Wayfinders’ Day | 2 charts, 3 ingots of copper, 1 pennant | 10% faster freight |
+| Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
+
+Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat it for the income. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
