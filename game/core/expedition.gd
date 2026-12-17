@@ -209,6 +209,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		e.attempts += 1
 	s.report = {"cell":m.cell,"tick":s.tick,"result":m.result,"label":label}
 	s.mission = {}
+	for id in m.crew:s.guards[id].arrived=s.tick
 	var news := {"offer":"treaty","battle":"victory","defeat":"defeat","caravan":"exchange","medal":"medal","rematch":"rematch"}
 	town.notify(label,news.get(m.result,"recovered"))
 	if m.choice=="games":

@@ -74,6 +74,9 @@ static func distance(guard: Dictionary, alpha: float, surface: Dictionary) -> fl
 static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 	var level := 0.0
 	for g in s.guards:
+		if g.station==cell and g.has("arrived"):
+			var age:float=s.tick-g.arrived+alpha
+			level=maxf(level,smoothstep(1.7,3.,age)-smoothstep(4.,6.,age))
 		if g.path.is_empty() or (g.path.front()!=cell and g.path.back()!=cell):
 			continue
 		var d := distance(g,alpha,s.paving)

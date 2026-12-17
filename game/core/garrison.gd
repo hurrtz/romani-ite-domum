@@ -133,6 +133,7 @@ static func set_staff(town, cell: int, target: int) -> String:
 		# Keep veterans at their post. Extra guards become available on reaching home.
 		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)
 		for g in assigned.slice(target):
+			g.erase("arrived")
 			g.station = G.HOME
 			g.path = road
 			g.position = 0.0
@@ -199,6 +200,7 @@ static func advance(town) -> void:
 			g.path = []
 			g.position = 0.0
 			if g.station != G.HOME:
+				g.arrived = s.tick
 				changed = true
 				if roster(s,g.station).size() == 1:
 					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
@@ -206,6 +208,7 @@ static func advance(town) -> void:
 	# on roster order. The reverse route is still protected from demolition.
 	for arrival in reliefs:
 		var leaving: Dictionary = s.guards[arrival.replacing]
+		leaving.erase("arrived")
 		leaving.station = G.HOME
 		leaving.path = arrival.path.duplicate()
 		leaving.path.reverse()
@@ -213,6 +216,7 @@ static func advance(town) -> void:
 		arrival.path = []
 		arrival.position = 0.0
 		arrival.erase("replacing")
+		arrival.arrived = s.tick
 		town.notify("%s took over from %s" % [full_name(s,arrival),full_name(s,leaving)])
 	if changed:
 		town.reindex()
@@ -228,6 +232,9 @@ static func valid(s: Dictionary) -> bool:
 		var g = s.guards[id]
 		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
 			return false
+		if g.has("arrived"):
+			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or g.station==G.HOME or g.get("path")!=[]:
+				return false
 		var origin = g.get("origin",s.culture)
 		if not origin is int or origin < 0 or origin >= People.NAMES.size():
 			return false

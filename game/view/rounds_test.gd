@@ -45,7 +45,28 @@ func run() -> void:
 	game.center=G.pos(cell)+Vector2(12,-34)
 	game.magnification=3.2
 	game.hidden_ui=true
+	var guard:Dictionary=Watch.Guard.roster(sim.s,cell).front()
+	assert(guard.arrived==sim.s.tick and Watch.Guard.valid(sim.s))
+	for bad in [-1,sim.s.tick+1,0.,true]:
+		guard.arrived=bad
+		assert(not Watch.Guard.valid(sim.s))
+	guard.arrived=sim.s.tick
+	await frame("entered")
+	await restore_shot("entered","inside")
+	sim=game.sim
+	guard=Watch.Guard.roster(sim.s,cell).front()
+	var last:=Vector2.INF
 	for i in 72:
+		for j in 6:
+			var spot:=Watch.duty(sim,guard,0,j/6.,false)
+			if i<3:
+				assert(not spot)
+				continue
+			assert(spot)
+			if last==Vector2.INF:assert(spot.point==Watch.Doors.entry(sim.s,cell))
+			else:assert(last.distance_to(spot.point)<1.33)
+			last=spot.point
+		if i in [3,6,9]:await frame("step%d"%i)
 		sim.advance()
 		if i in [31,35,39,43,47,51,55,59,63,67]:
 			await frame("patrol%d"%i)

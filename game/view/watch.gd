@@ -67,6 +67,27 @@ static func patrol(kind:String,seat:int,t:float,studying:bool) -> Dictionary:
 	if kind=="citadel":span*=.94
 	return Rounds.between(centre-span,centre+span,t,rest)
 
+# A guard counts for the border on arrival, ducks inside, then comes
+# out on the correct side to join the round. The upper watch uses the
+# stairs inside the tower. Older saves already have everyone on duty.
+static func duty(town,g:Dictionary,seat:int,alpha:float,studying:bool) -> Dictionary:
+	var s: Dictionary=town.s
+	var kind:String=s.sites[g.station].kind
+	if not g.has("arrived"):
+		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,studying)
+	var age:float=s.tick+alpha-g.arrived
+	if seat in [2,3,6]:
+		return {} if age<6. else patrol(kind,seat,(age-6.)*town.STEP,studying)
+	if age<3.:return {}
+	var steps:=Way.yard(s,g.station,patrol(kind,seat,0.,studying).point)
+	var distance:=Way.span(steps)
+	var walked:float=Rounds.PACE*(age-3.)*town.STEP
+	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,studying)
+	var point:=Way.along(steps,walked/distance)
+	var toward:=Way.along(steps,(walked+1.)/distance)-point
+	return {"point":point-G.pos(g.station),"walking":true,"left":toward.x<0,
+		"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
+
 static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	if guards.is_empty():
 		Pen.icon(on,"shield",p+Vector2(0,-46),18)
@@ -86,11 +107,11 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	for i in range(guards.size()-1,-1,-1):
 		var seat:=remaining.find(guards[i])
 		var studying := teaching and i==0
-		var clock: float=on.elapsed+guards[i].id*.93+cell*.17
-		var stance:=patrol(b.kind,seat,clock,studying)
+		var stance:=duty(on.model,guards[i],seat,on.fraction,studying)
+		if stance.is_empty():continue
 		var pos:Vector2=p+stance.point
 		var walk:=Vector2.ZERO
-		if stance.walking:walk=Vector2.LEFT if stance.left else Vector2.RIGHT
+		if stance.walking:walk=stance.get("toward",Vector2.LEFT if stance.left else Vector2.RIGHT)
 		soldier(on,pos,guards[i],walk,studying,stance.left,.81 if seat in [2,3,6] else 1.0,stance.frame)
 		if seat in [2,3,6]:
 			# Capstone under each raised guard.

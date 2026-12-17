@@ -50,6 +50,7 @@ func run() -> void:
 			if not initial.has(n) and sim.territory.has(n) and distance>4.:farther+=1
 		assert(farther>0)
 		assert(Watch.set_staff(sim,site,2)!="")
+		for i in 10:sim.advance()
 		game.act("inspect/"+str(site))
 		game.act("watch")
 		await frame("picket"+str(culture))

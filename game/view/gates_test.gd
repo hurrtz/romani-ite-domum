@@ -77,6 +77,10 @@ func run() -> void:
 						seen[mission.stage]=true
 						await frame(name+"-"+mission.stage)
 				assert(seen=={"out":true,"back":true} and Doors.visit(town,cell,0,gate)==0)
+				var inside:=0
+				for g in Guard.roster(town.s,cell):
+					if g.get("arrived")==town.s.tick:inside+=1
+				assert(inside==3)
 			game.reset_tools()
 	print("PASS %d guards at the sill, %.2f px peak at 60 Hz, changes of watch, outbound and returning parties"%[visits,peak])
 	await finish()
