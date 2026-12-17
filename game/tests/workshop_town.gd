@@ -37,7 +37,12 @@ static func southern_road(town) -> void:
 		var link: String = town.pave(G.at(2,6),G.at(5,6))
 		assert(link.is_empty(),link)
 	develop(town,HARVEST)
-	develop(town,[[-5,5,"hunter"]])
+	# Continue the cart track past the western watch instead of filling the
+	# single pass between the outcrop and the south-western landing.
+	for road in [[-4,4,-8,5],[-7,5,-7,2]]:
+		var link: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
+		assert(link=="",link)
+	develop(town,[[-7,1,"hunter"]])
 
 static func develop(town, lots: Array) -> void:
 	for row in lots:
