@@ -2,6 +2,7 @@ extends RefCounted
 
 # Recipes and descriptions are shared by production, inspections and placement.
 const GOODS := {
+	"cured":"Salted meat",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
 	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
@@ -14,9 +15,11 @@ const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
 	"Country":["water","ale","hide","leather","mule","honey","ration","meat"],
 	"Mining":["coal","ore","iron","tools","gold","coin"],
-	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"]
+	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"],
+	"Trades":["cured"]
 }
 const NAMES := {
+	"curer":"Salting house",
 	"forester":"Forester’s hut", "hunter":"Hunter’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
@@ -32,13 +35,14 @@ const NAMES := {
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter"],
-	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter"],
+	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen"],
 	"Watch": ["picket","post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
+	"curer":"Salt a cut of meat for three preserved suppers.",
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs. A forester can replant the stumps.",
 	"hunter":"Tracks deer and hares for meat and hides within five plots.",
@@ -85,6 +89,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"curer":{"board":3,"stone":2},
 	"hall": {}, "lodge": {}, "forester":{}, "hunter":{"log":2,"board":1}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
 	"house": {"board": 2, "stone": 1}, "farm": {"board": 2, "stone": 1},
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
@@ -114,6 +119,7 @@ const GARRISONS := {
 }
 const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {
+	"curer":{"needs":{"meat":1,"salt":1},"out":"cured","units":3,"seconds":13},
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
 	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 13},
 	"saw": {"needs": {"log": 1}, "out": "board", "units": 2, "seconds": 7},
@@ -146,7 +152,7 @@ const RECIPES := {
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
 	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13}
 }
-const SUPPER := ["meat","fish","bread"]
+const SUPPER := ["cured","meat","fish","bread"]
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},
 	{"name":"Rig the sails", "needs":{"cloth":8, "log":4}, "seconds":20},
@@ -174,7 +180,9 @@ const ORDERS := [
 	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "pay": 22},
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
 ]
-const PRICES := {"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
+const PRICES := {
+	"cured":4,
+	"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
 	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
 	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
 	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6, "meat":3}

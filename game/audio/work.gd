@@ -20,6 +20,7 @@ const CLIPS := {
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
 const SOUNDS := {
+	"curer":[["rake",0.31],["cloth",0.76]],
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],

@@ -42,7 +42,7 @@ static func southern_road(town) -> void:
 	for road in [[-4,4,-8,5],[-7,5,-7,2]]:
 		var link: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
 		assert(link=="",link)
-	develop(town,[[-7,1,"hunter"]])
+	develop(town,[[-7,1,"hunter"],[-6,2,"curer"]])
 
 static func develop(town, lots: Array) -> void:
 	for row in lots:

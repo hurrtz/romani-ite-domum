@@ -3,6 +3,7 @@ extends RefCounted
 # Volume in building sections, followed by the fit-out difficulty.
 # These measure construction, independent of decorative roof height or style.
 const PLANS := {
+	"curer":[3,1],
 	"house":[3,1], "well":[1,0], "wharf":[5,2], "market":[4,2], "light":[7,5], "yard":[6,3],
 	"forester":[2,0], "hunter":[2,1], "lodge":[2,0], "saw":[3,2], "quarry":[2,1], "fold":[3,0], "loom":[3,2],
 	"claypit":[2,0], "potter":[3,2], "farm":[3,1], "mill":[4,3], "oven":[3,2],

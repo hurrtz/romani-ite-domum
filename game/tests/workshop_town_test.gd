@@ -29,7 +29,7 @@ func _init() -> void:
 			assert(sim.s.shells > old_coins)
 			last = sim.s.contracts
 		old_coins = sim.s.shells
-		if sim.s.made.get("meat",0) and last >= 4 and feast and sim.s.team>2 and sim.s.made.get("meal",0) and sim.s.made.get("cider",0):
+		if sim.s.made.size()==Book.GOODS.size() and last >= 4 and feast and sim.s.team>2 and sim.s.made.get("meal",0) and sim.s.made.get("cider",0):
 			complete = true
 			break
 	for cell in sim.s.sites:
