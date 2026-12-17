@@ -34,7 +34,9 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 ## The watch
 
-Select a completed watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
+At the barracks, distinguish the three people on shift, guards across town, guards currently at the Hall and the number trained here. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
+
+Select a completed picket, watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
 
 Choose **Change of watch** to exchange a guard on duty with someone waiting at the Hall. Show both names, origins and experience, with seven reserves per page. Confirm the pair before sending a replacement. Explain why an unavailable order must wait. Test the order, a full reserve, an empty reserve and an allied veteran in the [rotation walkthrough](rotation_test.gd).
 

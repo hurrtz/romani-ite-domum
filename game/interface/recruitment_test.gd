@@ -1,0 +1,52 @@
+extends "../tests/play_scene.gd"
+
+const Info=preload("inspection.gd")
+const Watch=preload("../core/garrison.gd")
+
+func run() -> void:
+	start()
+	var sim=game.sim
+	var hall: Dictionary=sim.s.sites[G.HOME]
+	hall.stock.merge({"ale":1,"leather":1,"tools":5})
+	hall.stock.bread+=18
+	hall.stock.board+=9
+	hall.stock.stone+=7
+	for c in [G.at(2,2),G.at(-3,2)]: assert(sim.build(c,"house")=="")
+	var site:=G.at(0,6)
+	assert(sim.build(site,"barracks")=="")
+	assert(sim.build(G.at(-2,2),"picket")=="")
+	var b: Dictionary=sim.s.sites[site]
+	for i in 5500:
+		sim.advance()
+		if b.ready and b.progress>0: break
+	assert(b.ready and b.progress>0 and sim.Assignments.count(b)==3)
+	var before:Dictionary=sim.territory.duplicate()
+	var crew: Array=b.crew.duplicate()
+	assert(Info.Roster.job(b.kind,2,Info.Workers.SHOP)=="Guard trainee")
+	assert(Info.details(sim,site)=="Town guards   4 / 10      ·      At the Hall   3")
+	game.act("inspect/"+str(site))
+	await frame("drill")
+	hit("workforce")
+	await frame("trainers")
+	hit("workforce")
+	for i in 350:
+		sim.advance()
+		if b.output: break
+	assert(b.output==1 and not b.has("crew") and sim.territory==before)
+	assert(Info.details(sim,site)=="Town guards   5 / 10      ·      At the Hall   3")
+	for id in crew.slice(0,2): assert(sim.s.people[id].phase=="back")
+	var recruit: Dictionary=sim.s.guards.back()
+	assert(recruit.resident==crew.back() and recruit.path==sim.route(site,G.HOME))
+	await frame("graduate")
+	for i in 480: sim.advance()
+	for id in crew.slice(0,2): assert(sim.s.people[id].phase=="idle")
+	assert(Info.details(sim,site)=="Town guards   5 / 10      ·      At the Hall   4")
+	assert(recruit in Watch.roster(sim.s,G.HOME) and sim.territory==before)
+	await frame("at-hall")
+	hit("palette/Watch")
+	assert(game.group=="Watch" and game.palette)
+	await frame("posts")
+	hit("choose/post")
+	assert(game.tool=="build" and game.kind=="post")
+	print("PASS two trainers return, one recruit reaches the Hall, town guard total, unchanged border and expansion choices")
+	await finish()

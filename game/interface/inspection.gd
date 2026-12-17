@@ -56,6 +56,8 @@ static func details(sim, cell: int) -> String:
 		if sim.Blueprint.grading(b):
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
+	if b.kind=="barracks":
+		return "Town guards   %d / %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.capacity(sim),Watch.roster(sim.s,G.HOME).size()]
 	if b.has("crew") and not sim.Assignments.ready(b):
 		var present: int=sim.Assignments.count(b)
 		var traveling: int=b.crew.size()-present
@@ -63,7 +65,6 @@ static func details(sim, cell: int) -> String:
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
-		"barracks": return "%d of %d guards   ·   %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
 		"stall":
 			return "%d goods sold   ·   %d shells earned"%[sim.Surplus.LOT*b.output,b.sale.paid]
 		"factor":
@@ -278,7 +279,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="forester":
 			tip = "Walks up to five plots to replant stumps. Saplings take 32 seconds to mature."
 		if b.kind=="barracks":
-			tip = "Every household adds room for two guards."
+			tip = "Each new household makes room for two more guards."
 		if b.kind=="inn":
 			tip = "Next order   ·   %s. Deliveries begin ten seconds before service ends." % Book.label(sim.menu(b).cargo)
 		if b.kind=="light":
@@ -292,6 +293,10 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
+	if b.kind=="barracks" and b.ready and not b.closing:
+		on.write("Trained here   %d"%b.output,p.x+4,p.y+150,15,on.IVORY,on.heavy)
+		if not on.game.watching:
+			on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a picket, watch post, fort or citadel near your border","shield",15)
 	if b.kind=="stall" and b.ready and not b.closing:
 		Selling.details(on,b,p)
 	if b.kind=="factor" and b.ready and not b.closing:

@@ -83,7 +83,7 @@ const DESCRIPTIONS := {
 	"wharf": "Fills orders from visiting merchants.",
 	"picket":"One sentry claims four plots of reach and can send scouts.",
 	"post": "Two guards can claim a radius of 5.7 plots.",
-	"barracks":"Recruits guards with bread, ale and leather.",
+	"barracks":"Two trainers send one new guard to the Hall. Staff border posts to claim land.",
 	"fort":"Four guards can claim a radius of 7.9 plots.",
 	"citadel":"Seven guards can claim a radius of 10.6 plots.",
 	"light": "Lights the way home for the island fleet.",

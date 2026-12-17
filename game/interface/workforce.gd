@@ -190,7 +190,7 @@ func row(on, p: Vector2, b: Dictionary, i: int) -> void:
 	on.plate(rect.grow(-1),Color("764327") if selected else (on.JADE if hot and not inside else on.OCEAN))
 	on.plate(Rect2(p+Vector2(4,4),Vector2(39,46)),on.INK)
 	if inside:
-		var kit: String=Roster.Trades.KIT.get(title,"")
+		var kit: String=Roster.Trades.KIT.get(Roster.Assignments.jobs(b)[i],"")
 		if kit: Roster.Errands.Outfit.icon(on,kit,p+Vector2(24,27),33)
 		else: Pen.icon(on,"water",p+Vector2(24,27),26)
 	else:

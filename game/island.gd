@@ -595,7 +595,8 @@ func act(command: String) -> void:
 			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
 		"palette":
-			var open := not palette
+			if arg in Book.GROUPS: group=arg
+			var open := not palette or arg in Book.GROUPS
 			reset_tools()
 			palette = open
 		"group": group = arg
