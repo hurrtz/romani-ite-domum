@@ -16,6 +16,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-17.** Check the previous road graph, assignments and freight before converting [entrances](fronts.gd). Count current journeys when several flags reach a workplace. Prefer the visible front of the Hall and reconnect any dependent streets between their own surviving flags. Map an invalid walk to the closest point of the replacement route. On an obsolete door link return the crew to its own flag and the mule to the Hall. Preserve occupied places and honour promised ones before putting cargo down. Rebuild the street index and validate the converted state in both towns. The [door conversion test](fronts_test.gd) follows a three-gate Hall before pickup, in transit and at the flag, with people and a harnessed mule.
 
+**Decision · 2026-12-17.** Keep an old manual site with no possible entrance dormant. The first free adjacent plot or neighbouring flag fixes its direction. Keep unmarked roads intact. An old walk through an intervening building gets a new route. Match an expedition’s fractional progress and preserve the stage and progress of a field job on an available detour. If no trail remains, release the unfinished job without issuing its output. Already planted trees stay planted.
+
 ## Version 6
 
 **Decision · 2026-12-17.** Save the links between road cells and the complete set of chosen flags. Earlier versions linked every pair of adjacent road cells and placed stops on bends and long straight roads. [Recover](../core/streets.gd) those links and stops once during conversion so existing teams keep the same section numbers. Preserve the island settings supplied by version 5. Reject missing links, unfinished runs and invalid endpoints on read.
@@ -42,7 +44,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Use a single saved work clock for levelling and assembly. [Construction timings](../core/blueprints.gd) translate older unfinished sites which already started building. The previous share of elapsed assembly time is preserved and the ground counts as already level. New sites and sites still awaiting their first work start at zero. Apply the conversion to both towns once. A [regression test](../core/blueprints_test.gd) migrates a half-built mill and checks repeated reads.
 
-Save an active [staffing journey](../core/crews.gd) as part of the site. Validate the road, endpoints, number of positions and walking order. A building without a journey is fully staffed when ready. Earlier saves never need to recruit their existing staff again.
+Read the [old staffing journey](../core/crews.gd) only for conversion. Validate the road, endpoints, number of positions and walking order before assigning residents from households.
 
 ## Compatible additions
 

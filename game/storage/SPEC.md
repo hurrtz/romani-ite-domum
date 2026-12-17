@@ -8,7 +8,7 @@ Keep landscape, island size, natural resources and starting supplies with the se
 
 **Decision · 2026-12-17.** Preserve every resident’s address, trade, personal tool, any pending tool collection and their exact trip. Save flag quotas and all waiting and reserved places, coupled crews, returning mules and pending demolition. Reject inconsistent home rolls, duplicate appointments, impossible routes, unclaimed workers, overfilled flags or a second claim on the same tool. Check both islands in a race before replacing either.
 
-**Decision · 2026-12-17.** Each site saves its one entrance direction. When loading an older settlement, keep the old flags and connect streets that used to meet through the Hall. Keep valid trips, reserves and parcels already waiting at a flag. Redirect trips using a retired gate. If that delivery cannot continue on the road, return the unit to its supplier with the same order. Check that the town loses no goods or people.
+**Decision · 2026-12-17.** Each site saves its one entrance direction. When loading an older settlement, keep the old flags and connect streets that used to meet through the Hall. Keep valid trips, reserves and parcels already waiting at a flag. Redirect trips using a retired gate. If that delivery cannot continue on the road, return the unit to its supplier with the same order. Check that the town loses no goods or people. A former manual foundation may lack space for a flag. Keep it until the player frees an entrance. Preserve unmarked roads and tell the player when placing a flag will help.
 
 ## Session lifecycle
 
