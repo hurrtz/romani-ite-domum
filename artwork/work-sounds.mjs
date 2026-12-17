@@ -239,6 +239,36 @@ hit(.06,172,[1,1.67,2.8],.31,.45,.54)
 hit(.67,258,[1,1.79,3.7],.2,.31,.54)
 finish()
 
+// The last fraction of the draw releases the string. Its pitch drops
+// quickly while the arrow hisses past, then the straw catches it.
+begin('bow',.47)
+hit(.001,396,[1,1.52,2.4,4.7,8.2],.54,.052,.28)
+for(const [part,gain] of [[1,.31],[2.015,.15],[3.16,.11],[4.12,.14],[7.83,.047]]){
+  layer(.006,.33,gain,(t,f)=>{
+    const stretch=.009*(1-Math.exp(-t*47))
+    const fall=Math.exp(-f*(4+part*.58))
+    return sine(tau*part*271*(t+stretch))*fall*Math.min(t*530,1)
+  })
+}
+rustle(.009,.11,.44,.47)
+let wind=0,lip=0
+layer(.008,.404,.009,(t,f)=>{
+  const slide=1660-1140*f
+  const next=2*.972*Math.cos(tau*slide/rate)*wind-.972**2*lip+noise()
+  lip=wind
+  wind=next
+  return next*Math.pow(sine(f*Math.PI),1.4)
+})
+finish()
+
+begin('straw',.42)
+hit(.002,108,[1,1.79,2.64,4.85],1,.254,.24)
+hit(.006,360,[1,1.94,3.72],.13,.14,.38)
+rustle(.004,.13,.85,.29,72)
+rustle(.044,.27,.39,.29,23)
+for(let i=0;i<8;i++)hit(.01+random()*.17,360+random()*580,[1,2.13],.036,.068,.47)
+finish()
+
 begin('shield',.89)
 hit(.005,93,[1,1.6,2.26,3.2],.91,.54,.84)
 hit(.019,477,[1,1.51,2.71,4.34],.38,.85,.58)

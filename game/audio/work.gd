@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const RangeWork = preload("../art/drilling_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
@@ -9,6 +10,7 @@ const Berths = preload("../core/berths.gd")
 const Load = preload("../core/loading.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"bow":preload("work/bow.wav"),"straw":preload("work/straw.wav"),
 	"deckle":preload("work/deckle.wav"),
 	"pulp":preload("work/pulp.wav"),
 	"muller":preload("work/muller.wav"),
@@ -90,7 +92,7 @@ const SOUNDS := {
 	"market":[["coins",.82]],
 	"pantry":[["cloth",.64]],
 	"inn":[["brew",.35]],
-	"barracks":[["shield",.59]],
+	"barracks":RangeWork.CUES,
 	"claypit":[["dig",.207,1.333,.69]],
 	"potter":[["wheel",.19,1.33,.68],["ceramic",.83]],
 	"saltern":[["rake",.15,1.333,.84]],
@@ -104,7 +106,7 @@ const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"co
 const TRIM := {
 	"deckle":-9.0,"pulp":-6.0,"muller":-10.0,"type":-6.0,"page":-10.0,"snip":-8.0,"dye":-10.0,"pour":-9.0,"needle":-9.0,"whisk":-12.0,"slice":-6.0,"toast":-12.0,
 	"mallet":-4.0,"hammer":-3.5,"strain":-7.5,"sill":-2.0,"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
-	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
+	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,"bow":-3.0,"straw":-2.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
 var source
@@ -280,10 +282,13 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.kind=="quarry" and id=="granite":
 		var ways:Array=town.gathering_routes(cell,"quarry")
 		if ways:return G.pos(ways[0][-1])
-	if b.ready and (b.kind in ["well","oven"] or (b.kind=="quarry" and id=="winch")):
+	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
 		var pin:Vector2
 		match b.kind:
+			"barracks":
+				if id=="straw":pin=Anchors.TARGETS[town.s.culture]
+				else:pin=RangeWork.LINE+(RangeWork.RELEASE if id=="bow" else RangeWork.IMPACT)
 			"well":pin=Anchors.TROUGHS[town.s.culture]
 			"oven":pin=Anchors.OVENS[town.s.culture]
 			_:pin=Anchors.PULLEYS[town.s.culture]

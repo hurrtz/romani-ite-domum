@@ -5,6 +5,7 @@ const Drill=preload("drill.gd")
 const Craft=Drill.Craft
 const Sheet=Drill.Sheet
 const Pen=Drill.Pen
+const Sound=preload("../audio/work.gd")
 const Watch=preload("watch.gd")
 const Errands=preload("errands.gd")
 
@@ -44,9 +45,21 @@ func check_exit(sim,cell:int) -> int:
 		var member:Dictionary=sim.s.people[identities[j]]
 		var role:=Errands.role("barracks",j,Errands.Workers.SHOP)
 		assert(G.pos(cell)+Craft.station("barracks",sim.s.culture,b.facing,role)==Errands.locate(sim.s,member,0.))
+	var heard:=[]
 	for k in 220:
+		var old:float=b.progress
 		sim.work(cell)
 		assert(b.output==int(k==219))
+		var id:=Sound.work(sim,cell,old)
+		if not id:continue
+		var cue:Array=Sheet.CUES[heard.size()]
+		heard.append(id)
+		assert(cue[0]==id and absf(span*cue[1]-b.progress)<sim.STEP+.001)
+		var pin:Vector2=Pen.Measurements.TARGETS[sim.s.culture]
+		if id=="bow":pin=Sheet.LINE+Sheet.RELEASE
+		if id=="shield":pin=Sheet.LINE+Sheet.IMPACT
+		assert(Sound.source_point(sim,cell,id)==G.pos(cell)+pin*Craft.axis("barracks",sim.s.culture,b.facing))
+	assert(heard==["bow","straw","bow","straw","bow","straw","shield","shield","shield"])
 	var g:Dictionary=sim.s.guards.back()
 	assert(g.resident==identities[2] and Watch.road(sim.s,g,0.)==sill)
 	assert(g.path.front()==cell and g.path.back()==G.HOME)
