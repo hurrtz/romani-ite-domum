@@ -1,6 +1,4 @@
-import {reseed} from './pixels.mjs'
-import {elevation} from './elevation.mjs'
-import {shopBack} from './shopbacks.mjs'
+import {street} from './street.mjs'
 import {clothesline} from './textiles.mjs'
 
 // A ground-floor entrance below an open gallery. Each landing also has
@@ -215,22 +213,16 @@ const pier=[
   }
 ]
 
-const shores=['aur','saffron','fjord','jade']
-export function village(s,n,turf,window,smoke){
-  const show=(id,kind,home)=>{
-    reseed(299*id)
-    const source='village/'+kind+'-'+shores[n]+'.png'
-    const fit=elevation(s,id,n,turf,window,smoke,source,home)
-    if(s.rear)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
-  }
-  show(1,'lodge',lodge[n])
-  show(2,'saw',{size:[256,256],radius:53,...saw[n]})
-  show(3,'quarry',quarry[n])
-  show(4,'house',{size:[208,216],radius:39,...house[n]})
+export function village(s,n,turf,window,smoke,pennant){
+  const show=street(s,n,turf,window,smoke,pennant,'village')
+  show(1,'lodge',[240,248],47,lodge)
+  show(2,'saw',[256,256],53,saw)
+  show(3,'quarry',[240,248],47,quarry)
+  show(4,'house',[208,216],39,house)
   clothesline(s,0,n)
-  show(5,'farm',{size:[244,248],radius:50,...farm[n]})
-  show(8,'pier',{size:[240,240],radius:45,...pier[n]})
-  show(48,'forester',{size:[252,252],radius:51,...forester[n]})
-  show(60,'terrace',{size:[272,284],radius:55,...terrace[n]})
+  show(5,'farm',[244,248],50,farm)
+  show(8,'pier',[240,240],45,pier)
+  show(48,'forester',[252,252],51,forester)
+  show(60,'terrace',[272,284],55,terrace)
   clothesline(s,2,n)
 }

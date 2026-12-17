@@ -284,19 +284,6 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
   }
   s.ellipse(0,-18,3,3,brass[3]);s.ellipse(0,-19,2,2,light)
 
-  // A road picket. One sentry stands at the foot of the signal mast.
-  start(62,41)
-  house({x:-10,y:-6,a:11,b:14,h:14,pitch:19,open:true,roof:banner})
-  for(let i=-1;i<=1;i++)support(21+i*3,2,i===0?68:47,4)
-  strut(19,-44,5,-11);strut(22,-41,36,-4)
-  for(const i of [2,13,28,40])strut(16,-i,26,-i)
-  strut(4,-52,32,-52);lantern(5,-44);flag(21,-66)
-  for(let i=0;i<4;i++){
-    const x=-35+i*6
-    support(x,4+i*3,14,6);s.ellipse(x,-10+i*3,2,2,milk[4])
-  }
-  strut(-39,-4,-15,8);fence(21,15,3,-1);barrel(-30,13);bush(34,8)
-
   // Quartermaster. A canvas packing tent beside the provision shelves.
   start(63,55)
   house({x:-8,y:-10,a:18,b:23,h:25,pitch:16,open:true,loft:true,roof:tile})

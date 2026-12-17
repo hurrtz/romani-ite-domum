@@ -2,6 +2,7 @@ import {reseed} from './pixels.mjs'
 import {elevation} from './elevation.mjs'
 import {shopBack} from './shopbacks.mjs'
 
+export const villagePlots=new Set()
 const shores=['aur','saffron','fjord','jade']
 export function local(home,point){
   return point.map((v,i)=>(v-home.pivot[i])*.5)
@@ -16,6 +17,7 @@ export function points(rows,key){
 // so a change in one garden does not move scatter on an adjacent plot.
 export function street(s,n,turf,window,smoke,pennant,folder){
   return function place(id,kind,size,radius,variants){
+    villagePlots.add(kind)
     const home={size,radius,...variants[n]}
     const [x,y]=home.pivot
     if(!Number.isInteger(x+y)||x<=0||y<=0||x>=home.size[0]||y>=home.size[1])
