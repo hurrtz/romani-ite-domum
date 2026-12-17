@@ -58,7 +58,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		"lodge":
 			return town.full_store(cell)=="" and (b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty())
 		"forester":
-			return b.has("tending") or not town.Forester.choose(town.s,cell).is_empty()
+			return b.has("tending") or not town.Forester.choose(town,cell).is_empty()
 		"hunter":
 			if town.full_store(cell)!="":
 				return false

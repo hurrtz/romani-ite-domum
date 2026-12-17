@@ -45,7 +45,7 @@ func current_hint() -> String:
 		return "Keep building at your own pace."
 	match next_kind():
 		"lodge": return "Place woodcutters near trees to get logs."
-		"forester": return "Place a free forester near the woodcutters to replant stumps."
+		"forester": return "Place a free forester near the woodcutters to replant clearings."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
 		"house": return "House three more families beyond the founding district."
@@ -129,7 +129,7 @@ func status(cell: int) -> String:
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
-			return "Ready to plant" if not Forester.choose(s,cell).is_empty() else "Waiting for stumps or orders"
+			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "Waiting for a free plot or orders"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
@@ -186,7 +186,7 @@ func retire(cell: int) -> String:
 		Forester.retire(self,cell)
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
-	Woodland.finish(s,b)
+	Woodland.finish(self,b)
 	b.closing = true
 	b.paused = true
 	finish_salvage()

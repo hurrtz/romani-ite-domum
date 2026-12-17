@@ -132,10 +132,7 @@ static func working(town, cell: int, step: Dictionary) -> String:
 		if town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty():
 			return "wildlife"
 	if maker.kind=="lodge" and not maker.has("harvest") and town.Woodland.choose(town.s,cell).is_empty():
-		var stumps := []
-		for trail in town.gathering_routes(cell,"lodge"):
-			if trail.back() in town.s.stumps:
-				stumps.append(trail.back())
+		var stumps:Array=town.Forester.clearings(town,cell)
 		if stumps:
 			var coverage: Dictionary = town.Forester.coverage(town,stumps)
 			if not coverage.active:

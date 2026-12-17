@@ -33,7 +33,7 @@ const PORTS := [
 		"keepsake":"Juniper sprig",
 		"goals":[
 			["board",6,"Saw planks","board","track","Begin with woodcutters, stonecutters and a forester near the timber. Build a sawmill once the stone starts coming in."],
-			["plant",5,"Plant saplings","sapling","forester","A forester replants stumps within walking distance. Choose Plant a grove at the hut to mark extra plots."],
+			["plant",5,"Plant saplings","sapling","forester","A forester plants saplings on free ground. Choose Plant a grove at the hut to mark extra plots."],
 			["meat",5,"Bring meat home","meat","hunter","Place a hunter’s hut within reach of game. Each return supplies meat and one hide."],
 			["leather",4,"Tan the hides","leather","tanner","Dig a well and build a tannery. Each batch turns a hide and a bucket of water into two pieces of leather."],
 			["cured",6,"Salt meat for the crossing","cured","curer","Build salt pans on a free stretch of coast. A salting house packs three portions from one salt and one meat."]
@@ -104,11 +104,13 @@ static func start(town, port: int, chosen: int) -> void:
 	var s: Dictionary = town.s
 	s.campaign = {"port":port,"done":-1}
 	if port==1:
-		# Timbers of the old jetty. These are footprint-free tree cells,
+		# Timbers of the old jetty. These are now vacant meadows,
 		# waiting for the first forester to walk out and replant them.
 		for cell in [G.at(-3,-1),G.at(-2,-3),G.at(2,4)]:
 			assert(s.land[cell]=="tree")
 			s.stumps[cell] = 0
+			s.land[cell]=""
+		town.refresh_land()
 	if port<2:
 		return
 	var sites := DISTRICT.duplicate()

@@ -152,10 +152,17 @@ func reindex() -> void:
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
 	relics = Landmarks.discover(self)
+	paths.clear()
+	refresh_land()
+
+# Cutting, planting and quarrying change which plots and footpaths
+# are available without breaking up any of the existing road crews.
+func refresh_land() -> void:
+	for plot in s.stumps.keys():
+		if s.roads.has(plot) or s.sites.has(plot):s.stumps.erase(plot)
 	crossings = Trails.crossings(s)
 	footpaths.clear()
 	open_land = {}
-	paths.clear()
 	revision += 1
 	for cell in territory:
 		if s.land[cell] == "" and not s.sites.has(cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):

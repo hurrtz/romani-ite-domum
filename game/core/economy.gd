@@ -592,7 +592,7 @@ func work(cell: int) -> void:
 		consume(b, recipe.needs)
 		deposit(b,Book.products(b.kind))
 		if b.kind == "lodge":
-			Woodland.finish(s,b)
+			Woodland.finish(self,b)
 		b.progress = 0.0
 
 func advance() -> void:

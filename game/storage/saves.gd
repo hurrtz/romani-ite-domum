@@ -94,6 +94,11 @@ func migrate(envelope: Dictionary) -> bool:
 				if not town.get("landmarks") is Dictionary:
 					return false
 				Village.Wildlife.start(town)
+			# Earlier stumps were still solid trees. Retain the date of
+			# felling for the forester and immediately release the land.
+			if not town.get("stumps") is Dictionary:return false
+			for plot in town.stumps:
+				if town.land.get(plot)=="tree":town.land[plot]=""
 			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
 				return false
 			if envelope.version in [6,7]:

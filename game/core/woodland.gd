@@ -46,11 +46,18 @@ static func phase(job: Dictionary, elapsed: float) -> int:
 			return i
 	return Phase.STORE
 
-static func finish(s: Dictionary, b: Dictionary) -> void:
+static func finish(town, b: Dictionary) -> void:
+	var s:Dictionary=town.s
 	if not b.has("harvest"):
 		return
 	if phase(b.harvest,b.progress) >= Phase.FALL:
-		s.stumps[b.harvest.tree] = s.tick
+		var cell:int=b.harvest.tree
+		s.land[cell]=""
+		# A dated clearing is just a trace for the forester. It owns
+		# nothing on the ground, consumes no space and never sprouts.
+		s.stumps[cell]=s.tick
+		s.get("cultivated",{}).erase(cell)
+		town.refresh_land()
 	b.erase("harvest")
 
 static func grow(s: Dictionary) -> void:
