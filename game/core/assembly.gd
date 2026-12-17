@@ -1,0 +1,69 @@
+extends RefCounted
+
+const Plans = preload("blueprints.gd")
+const Book = preload("catalog.gd")
+const ORDER := ["stone","log","board","iron","cloth","glass","furniture","tools"]
+const START := .10
+const END := .90
+const LOAD := .04
+const RISE := .14
+const TOP := .49
+const UNLOAD := .56
+const LOWER := .69
+const RESET := .96
+
+# This schedule is shared by the crew, the stock piles and the sound
+# of the winch. It never removes goods from the settlement. A cancelled
+# construction order can still return all its materials until completion.
+static func batches(kind: String) -> Array:
+	var result := []
+	var cost: Dictionary = Book.COST[kind]
+	var slots := {}
+	var count := 0
+	for good in ORDER:
+		if not cost.has(good):
+			continue
+		var amount: int = cost[good]
+		slots[good] = ceili(amount/3.0)
+		count += slots[good]
+	if Plans.crew(kind)>=4:
+		var turns := roundi(Plans.assembly(kind)*(END-START)/3.7)
+		while count<turns:
+			var split := ""
+			for good in slots:
+				if slots[good]<cost[good] and (split=="" or cost[good]*slots[split]>cost[split]*slots[good]):
+					split = good
+			if not split:
+				break
+			count += 1
+			slots[split] += 1
+	for good in slots:
+		var left: int = cost[good]
+		for batch in slots[good]:
+			var amount := ceili(float(left)/(slots[good]-batch))
+			result.append({"good":good,"count":amount})
+			left -= amount
+	return result
+
+static func course(stage: float, count: int) -> float:
+	return clampf((stage-START)/(END-START)*count,0,count)
+
+static func place(kind: String, stage: float, stock: Dictionary) -> Dictionary:
+	var loads := batches(kind)
+	var progress := course(stage,loads.size())
+	var done := floori(progress)
+	var time := progress-done
+	var raised := smoothstep(RISE,TOP,time)-smoothstep(LOWER,RESET,time)
+	var out := {"stock":stock.duplicate(),"time":time,"raised":raised,"index":done,"size":loads.size(),
+			"cargo":{},"rig":stage>=START and stage<END and Plans.crew(kind)>=4}
+	for i in loads.size():
+		if i>done or (i==done and time<LOAD):
+			break
+		var load: Dictionary = loads[i]
+		var taken := mini(out.stock.get(load.good,0),load.count)
+		if not taken:
+			continue
+		out.stock[load.good] -= taken
+		if i==done and time<LOWER and out.rig:
+			out.cargo = {"good":load.good,"count":taken}
+	return out
