@@ -53,6 +53,12 @@ var center := HOME_CAMERA
 var magnification := DEFAULT_ZOOM
 var speed := 1
 var last_speed := 1
+# Optional controls belong to the current play session, never the save.
+var winter := false
+var reveal := false
+var sequence := 0
+var expires := 0
+const PASSPHRASE := [KEY_W,KEY_I,KEY_N,KEY_T,KEY_E,KEY_R]
 var accumulator := 0.0
 var capture := ""
 var isolated := false
@@ -250,6 +256,9 @@ func replace_game(town, camera: Vector2, factor: float) -> void:
 	magnification = clampf(factor,0.52,3.2)
 	reset_tools()
 	modal = ""
+	winter=false
+	reveal=false
+	sequence=0
 	set_speed(1)
 	accumulator = 0.0
 	auto_elapsed = 0.0
@@ -783,7 +792,7 @@ func act(command: String) -> void:
 			magnification = DEFAULT_ZOOM
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
-		"speed": set_speed(int(arg))
+		"pause": set_speed(last_speed if not speed else 0)
 		"fairs","host","withdraw":
 			Invitations.handle(self,parts[0],arg)
 		"selling","sellgood","sellkeep","sellstart","sellstop":
@@ -1029,6 +1038,10 @@ func world_click(cell: int, repeat: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if modal!="" or front:
+			sequence=0
+		elif playtest_key(event):
+			return
 		if event.keycode == KEY_ESCAPE:
 			cancel(true)
 		elif event.keycode == KEY_F11:
@@ -1125,6 +1138,37 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		dragging = false
 		moving_map = false
 
+func playtest_key(event:InputEventKey) -> bool:
+	var code:=event.keycode
+	if event.alt_pressed and not event.is_command_or_control_pressed():
+		sequence=0
+		# Option produces symbols on some Mac keyboards.
+		if event.physical_keycode in range(KEY_1,KEY_6+1):code=event.physical_keycode
+		if winter and code in range(KEY_1,KEY_6+1):
+			set_speed(1+code-KEY_1)
+			tell("Clock  ·  %d×"%speed)
+			return true
+		return false
+	if event.is_command_or_control_pressed():
+		sequence=0
+		return false
+	if winter and code==KEY_F7:
+		reveal=not reveal
+		tell("Fog lifted" if reveal else "Fog restored")
+		return true
+	# W and I have no single-press shortcut. Start consuming keys only
+	# on that prefix, and let every mismatch through to ordinary controls.
+	var now:=Time.get_ticks_msec()
+	if now>expires or code!=PASSPHRASE[sequence]:sequence=0
+	if code!=PASSPHRASE[sequence]:return false
+	expires=now+1700
+	sequence+=1
+	if sequence==PASSPHRASE.size():
+		winter=true
+		sequence=0
+		tell("Winter  ·  F7 for fog  ·  Option + 1–6 for speed")
+	return true
+
 func key(event: InputEventKey) -> void:
 	if event.keycode == KEY_F5 or (event.keycode == KEY_S and event.is_command_or_control_pressed()):
 		if store_game("auto"):
@@ -1133,10 +1177,7 @@ func key(event: InputEventKey) -> void:
 			tell(save_issue)
 		return
 	match event.keycode:
-		KEY_SPACE: set_speed(last_speed if speed == 0 else 0)
-		KEY_1: set_speed(1)
-		KEY_2: set_speed(2)
-		KEY_3,KEY_4: set_speed(4)
+		KEY_SPACE: act("pause")
 		KEY_P: act("plots")
 		KEY_ENTER,KEY_KP_ENTER:
 			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)

@@ -147,10 +147,13 @@ func top() -> void:
 		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,items.size()-1] else IVORY, heavy)
 	var time := Rect2(size.x-262, 16, 244, 59)
 	border(time)
-	for i in 4:
-		var n: int = [0,1,2,4][i]
-		var label: String = ["Ⅱ", "1×", "2×", "4×"][i]
-		button(Rect2(time.position.x+10+i*43, 26, 40, 39), label, "speed/"+str(n), n==game.speed, "Pause  ·  Space" if n==0 else label+"  ·  "+["","5 minutes","2 min 30 s","75 seconds"][i]+" per day")
+	var pause:String="Pause" if game.speed else "Resume"
+	if game.winter and game.last_speed>1:pause+=" %d×"%game.last_speed
+	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  Space","",15)
+	if not game.watching:
+		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  P","",15)
+	else:
+		centered("Visiting",Rect2(time.position.x+116,26,68,39),14,FAINT)
 	var m := Rect2(time.end.x-55, 26, 44, 39)
 	button(m, "", "menu", false, "Island menu  ·  Esc")
 	for y in [39,45,51]:
