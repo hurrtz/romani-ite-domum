@@ -1,0 +1,231 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-17",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "brew-aur",
+      "image": "1fda272f-7703-4aa4-bc89-e161183962ee",
+      "seed": 1442146,
+      "width": 244,
+      "height": 256
+    },
+    {
+      "piece": "brew-saffron",
+      "image": "ac670155-7abb-4978-bd9f-4f76f60a7479",
+      "seed": 1442875,
+      "width": 244,
+      "height": 256
+    },
+    {
+      "piece": "brew-fjord",
+      "image": "94e848c2-49c7-4b57-bbb4-3485718b72e9",
+      "seed": 1443604,
+      "width": 244,
+      "height": 256
+    },
+    {
+      "piece": "brew-jade",
+      "image": "ffced76c-799f-48d1-8190-ab2df3729535",
+      "seed": 1444333,
+      "width": 244,
+      "height": 256
+    },
+    {
+      "piece": "ranch-aur",
+      "image": "7d0e3129-5aab-416d-bcb4-9512a87bfa9c",
+      "seed": 2280438,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "ranch-saffron",
+      "image": "768af104-45a1-4663-8e21-1e209a1d2a45",
+      "seed": 2281167,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "ranch-fjord",
+      "image": "1222540a-40ba-42c9-9ec8-4b6f3f035223",
+      "seed": 2281896,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "ranch-jade",
+      "image": "e8f78602-17fc-4d49-a9f9-cd97eef942e4",
+      "seed": 2282625,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "tanner-aur",
+      "image": "4e5373fa-adfe-4ffe-9f80-7837256cd7d7",
+      "seed": 1442540,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "tanner-saffron",
+      "image": "8fd99814-7a4f-4654-ba12-2121115cd4b1",
+      "seed": 1443269,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "tanner-fjord",
+      "image": "06fe96a2-d208-45a5-b19f-3d967f18b14c",
+      "seed": 1443998,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "tanner-jade",
+      "image": "93dfd66e-5cdb-4d12-b8e4-b2215bf2e8d1",
+      "seed": 2282822,
+      "width": 240,
+      "height": 240
+    },
+    {
+      "piece": "stable-aur",
+      "image": "6b26cb91-1e00-4207-9ce2-f9095f8e30ea",
+      "seed": 2280832,
+      "width": 250,
+      "height": 252
+    },
+    {
+      "piece": "stable-saffron",
+      "image": "f050288f-5165-480e-b1a9-008c2cae65c4",
+      "seed": 2281561,
+      "width": 250,
+      "height": 252
+    },
+    {
+      "piece": "stable-fjord",
+      "image": "cb49dbeb-05b1-4c80-bb93-2a674de51a18",
+      "seed": 1444195,
+      "width": 244,
+      "height": 236
+    },
+    {
+      "piece": "stable-jade",
+      "image": "1194bcdb-88b8-4d85-b72b-f595e0ca1c47",
+      "seed": 2283019,
+      "width": 250,
+      "height": 252
+    },
+    {
+      "piece": "apiary-aur",
+      "image": "09b1f6e8-4fa6-4b49-a00c-2d675d07933c",
+      "seed": 2281029,
+      "width": 216,
+      "height": 220
+    },
+    {
+      "piece": "apiary-saffron",
+      "image": "0c3049aa-eb50-48c0-aafe-b78949da58ae",
+      "seed": 2281758,
+      "width": 216,
+      "height": 220
+    },
+    {
+      "piece": "apiary-fjord",
+      "image": "25366eb0-9b9b-4512-ba9a-084251f23148",
+      "seed": 2282487,
+      "width": 216,
+      "height": 220
+    },
+    {
+      "piece": "apiary-jade",
+      "image": "9da3c626-3af1-40e0-bfc6-4add5212c696",
+      "seed": 2283216,
+      "width": 216,
+      "height": 220
+    },
+    {
+      "piece": "pantry-aur",
+      "image": "5f871746-bd83-4872-b4de-5309263d122a",
+      "seed": 1249209,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "pantry-saffron",
+      "image": "cb317f57-d454-483e-91a9-f16f538a4f6a",
+      "seed": 2281955,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "pantry-fjord",
+      "image": "f426ef6e-97a6-4919-abc5-65deadf1c37b",
+      "seed": 2282684,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "pantry-jade",
+      "image": "a3f045eb-ed45-4257-87df-81b03848f2aa",
+      "seed": 2283413,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "inn-aur",
+      "image": "94d276c9-0bc4-4d4b-8c64-0439f17eb17b",
+      "seed": 1249406,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "inn-saffron",
+      "image": "f3b3248e-4df1-441d-8ea8-8027af31cbd9",
+      "seed": 1250135,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "inn-fjord",
+      "image": "ca059c04-60fc-479d-a783-f37251255915",
+      "seed": 1250864,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "inn-jade",
+      "image": "11edbaf4-394f-4913-bb6c-4ec93f9864a2",
+      "seed": 1251593,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "market-aur",
+      "image": "f905e658-c0db-496e-aa75-987771d3e9de",
+      "seed": 1249603,
+      "width": 252,
+      "height": 240
+    },
+    {
+      "piece": "market-saffron",
+      "image": "a64b38bb-bae6-4ff9-a226-6dd5098d5d9e",
+      "seed": 1250332,
+      "width": 252,
+      "height": 240
+    },
+    {
+      "piece": "market-fjord",
+      "image": "720630b0-a763-466d-ad9a-623402ff133a",
+      "seed": 1251061,
+      "width": 252,
+      "height": 240
+    },
+    {
+      "piece": "market-jade",
+      "image": "acfee116-fd48-4602-917f-2b52d3a25049",
+      "seed": 2283807,
+      "width": 252,
+      "height": 240
+    }
+  ]
+}
