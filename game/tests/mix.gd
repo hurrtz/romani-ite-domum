@@ -36,7 +36,7 @@ func run() -> void:
 				for channel in ["music","effects","voices"]:
 					game.act("volume/"+channel+"/100")
 				game.act("home")
-				game.act("speed/4")
+				game.set_speed(4)
 				game.act("listen")
 				game.sound.cue("discovery")
 			495:

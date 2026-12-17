@@ -27,8 +27,8 @@ func run() -> void:
 		for tick in 78:sim.advance()
 		await frame("playing")
 		assert(solo.playing and solo.guest==guest)
-		for speed in [1,2,4,1]:
-			game.act("speed/"+str(speed))
+		for speed in [1,2,3,4,5,6,1]:
+			game.set_speed(speed)
 			await frame("tempo"+str(speed))
 			var tune: AudioStreamMP3=Dance.TUNES[guest][speed]
 			var rate: float=speed*game.GAME_SECONDS_PER_SECOND
