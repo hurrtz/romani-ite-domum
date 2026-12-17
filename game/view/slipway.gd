@@ -19,8 +19,7 @@ static func draw(on,cell:int,pier:Dictionary) -> void:
 	if b.progress<=0. or not on.model.Assignments.ready(b):
 		Work.Colleagues.open(on,b,G.pos(cell),Work.ROLE[b.kind])
 		return
-	var t:float=b.progress
-	if not b.paused and on.model.connected(cell):t+=on.fraction*on.model.STEP
+	var t:=Fleet.Activity.worked(on.model,cell,on.elapsed)
 	var left:bool=pier.axis.x>0
 	var places:PackedVector2Array=pier.places
 	var phase:float=t/on.model.work_seconds(b)

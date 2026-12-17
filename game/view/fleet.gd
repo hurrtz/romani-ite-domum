@@ -4,6 +4,7 @@ const Activity = preload("activity.gd")
 const Pen = preload("brush.gd")
 const FLEETS := [preload("../art/fleet_aurelia_atlas.gd"),preload("../art/fleet_saffron_atlas.gd"),
 	preload("../art/fleet_fjord_atlas.gd"),preload("../art/fleet_jade_atlas.gd")]
+const BUILD=preload("../art/shipbuilding_atlas.gd")
 const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
@@ -120,6 +121,19 @@ static func fisher(vessel: Array, clock: float) -> Vector2:
 	var rock:=sin(clock*1.8+p.x*.018)*.027
 	return p.round()+seat.rotated(rock)
 
+static func bearing(culture:int,axis:Vector2) -> int:
+	return (culture*2+int(axis.y>=0))*BUILD.PER_BANK
+
+# Match the last 64th of each phase to the finished fleet artwork.
+# The same vessel then has sixteen poses as the wind fills the sails.
+static func assembling(vessel:Array) -> int:
+	var progress:float=vessel[7]
+	match vessel[3]:
+		0:return clampi(ceili(progress*64.)-1,0,63)
+		1:if progress>0.:return 64+clampi(ceili(progress*64.)-1,0,63)
+		3:if progress>0. and progress<1.:return 128+clampi(ceili(progress*16.)-1,0,15)
+	return -1
+
 static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]
 	var stage := 0
@@ -141,7 +155,9 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		if obj[6]:
 			axis = -axis
 	else:
-		stage = Stage.KEEL+obj[3]-1
+		stage=Stage.KEEL+maxi(0,obj[3]-1)
+		if obj[3]==0:bounce*=smoothstep(.85,1.,obj[7])
+		if obj[3]==3 and obj[7]==0.:stage=Stage.RIG
 		alpha = obj[5]
 		motion = minf(1.0,obj[6]*32)
 	if alpha <= 0.0:
@@ -158,6 +174,11 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var row := stage*2+down
 	var sheet = FLEETS[on.model.s.culture]
 	var index := row*8+frame
+	if obj[1]=="skylark":
+		var build:=assembling(obj)
+		if build>=0:
+			sheet=BUILD
+			index=bearing(on.model.s.culture,axis)+build
 	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
 	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
 	var wake := -heading if small and obj[6]>0.66 else heading

@@ -109,6 +109,8 @@ func _init() -> void:
 	check_sheet(preload("pack.gd").DRIVERS,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("breaks.gd").PEOPLE,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
+	check_sheet(Fleet.BUILD,Fleet.FRAME,Fleet.PIVOT)
+	assert(Fleet.BUILD.PER_BANK==144 and Fleet.BUILD.TEXTURES.size()==8)
 	for sheet in Fleet.FLEETS:
 		check_sheet(sheet,Fleet.FRAME,Fleet.PIVOT)
 		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)

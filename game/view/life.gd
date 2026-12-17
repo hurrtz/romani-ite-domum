@@ -97,6 +97,9 @@ func prepare_art() -> void:
 	Pen.Frames.texture(Pen.PEOPLE[culture],0)
 	if not channels.is_empty():
 		Pen.Frames.texture(Fleet.FLEETS[culture],0)
+	for cell in piers:
+		if model.s.sites[cell].kind=="yard" and not model.s.has("launch_tick"):
+			Pen.Frames.prepare(Fleet.BUILD,Fleet.bearing(culture,piers[cell].axis))
 	for site in model.s.sites.values():
 		var kind: String = site.kind
 		if kind in Workshop.Book.HOMES or kind=="store":

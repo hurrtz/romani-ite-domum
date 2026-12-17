@@ -79,6 +79,14 @@ static func harbour(town) -> Dictionary:
 static func channel(town, cell:int, small:=false) -> PackedVector2Array:
 	return Berths.channel(town.s,cell,small)
 
+# The quay and yard each make a single timed shipment. Both jobs use
+# the unmodified work clock and keep their progress between crews.
+static func worked(town,cell:int,elapsed:float) -> float:
+	var b:Dictionary=town.s.sites[cell]
+	if b.progress<=0. or b.paused or b.closing or not town.Assignments.ready(b) or not town.connected(cell) or not town.missing(cell).is_empty():
+		return b.progress
+	return b.progress+clampf(elapsed-town.s.tick*town.STEP,0.,town.STEP)
+
 static func cargo(town, cell: int, since: float) -> Array:
 	if since >= 0.0 and since < 5.0 and town.s.orders>0:
 		return Book.ORDERS[(town.s.orders-1)%Book.ORDERS.size()].cargo.keys()
@@ -101,15 +109,21 @@ static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array
 	var moored: bool = worked > 0.0 and worked < 9.6 and since>=9.6
 	return [point.y,"boat",point,1.0-smoothstep(0.65,1.0,sail),out.normalized(),sail,since>5.0 and since<10.0,moored,cargo(town,cell,since)]
 
+const UNFURL:=2.4
+
 static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
 	var stage: int = town.s.sites[cell].stage
 	var age := maxf(0.0,elapsed-town.s.get("launch_tick",town.s.tick)*town.STEP) if town.s.has("launch_tick") else 0.0
-	if stage == 0 or age >= 22.0:
+	var progress:=clampf(worked(town,cell,elapsed)/town.work_seconds(town.s.sites[cell]),0.,1.)
+	if stage>=Book.STAGES.size():progress=minf(1.,age/UNFURL)
+	if (stage==0 and progress<=0.) or age>=22.:
 		return []
 	if route.is_empty():
 		route = channel(town,cell)
 	var out := route[1]
 	var travel := smoothstep(0.0,25.0,age)
 	var point := route[0] + out * travel
-	point += Vector2(roundf(2.0*sin(elapsed)),roundf(1.7*cos(elapsed*1.6)))
-	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel]
+	# Leave the keel on its stocks until the planking is watertight.
+	var afloat:=smoothstep(.85,1.,progress) if stage==0 else 1.
+	point+=Vector2(roundf(1.3*sin(elapsed)*afloat),roundf(1.25*cos(elapsed*1.6)*afloat))
+	return [point.y,"skylark",point,stage,out,1.0-smoothstep(14.0,22.0,age),travel,progress]
