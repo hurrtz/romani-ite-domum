@@ -7,6 +7,7 @@ const Fauna = preload("fauna.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
+const Breaks = preload("breaks.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
 const Colleagues = preload("colleagues.gd")
@@ -456,6 +457,10 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 		Freight.team(self,person,p,direction,angle,frame,lifters[person.id])
 		return
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
+	var stage := Breaks.action(model.s,person,fraction)
+	if stage>=0:
+		Breaks.draw(self,model.s.culture,person.badge,p,direction.x<0,stage)
+		return
 	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:

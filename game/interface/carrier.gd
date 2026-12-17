@@ -2,12 +2,16 @@ extends RefCounted
 
 const Pen = preload("../view/brush.gd")
 const Book = preload("../core/catalog.gd")
+const Breaks = preload("../view/breaks.gd")
 const Relay = preload("../core/relay.gd")
 
-static func status(s: Dictionary,p: Dictionary) -> String:
+static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.job<0:
 		if p.wait>0:
 			return "Setting down"
+		var stage := Breaks.action(s,p,alpha)
+		if stage>=0:
+			return Breaks.description(stage)
 		return "Returning to post" if p.velocity else "On duty"
 	if not p.loaded:
 		return "Going to collect"
@@ -28,6 +32,10 @@ static func passage(load: Dictionary) -> String:
 static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 	var culture: int = on.sim.s.culture
 	var t: int = int(on.sim.s.tick/3.0)
+	var stage := Breaks.action(on.sim.s,p,on.game.accumulator/on.sim.STEP)
+	if stage>=0:
+		Breaks.draw(on,culture,p.badge,pos,false,stage,2.0)
+		return
 	var scale := 1.65 if hands>1 or p.mule else 2.0
 	if p.mule:
 		Pen.mover(on,Pen.MULES,1,0,pos+Vector2(12,-5),1.22)
@@ -59,7 +67,7 @@ static func draw(on, p: Dictionary) -> void:
 	var transport := "On foot" if hands==1 else "Crew of %d"%hands
 	if p.mule:
 		transport = "Harness   ·   +15% pace" if p.get("harness",false) else "Pack mule"
-	on.write(status(s,p),x+123,y+91,19,on.IVORY,on.heavy)
+	on.write(status(s,p,on.game.accumulator/on.sim.STEP),x+123,y+91,19,on.IVORY,on.heavy)
 	on.write(transport,x+123,y+116,16,on.GOLD,on.heavy)
 	var runs := "1 run" if p.runs==1 else "%d runs"%p.runs
 	on.write(runs+" completed",x+123,y+140,15,on.FAINT)
