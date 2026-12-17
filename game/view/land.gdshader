@@ -196,21 +196,80 @@ vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 norm
 	return sand;
 }
 
-vec3 sea(vec2 w, float shore, float grain, float detail) {
-	float swell = noise_at(w * vec2(0.026, 0.074) + vec2(elapsed * 0.13, 0.0));
-	float d = -shore + (detail - 0.5) * 0.18 + (swell - 0.5) * 0.2;
-	vec3 shallow = vec3(0.25, 0.79, 0.755);
-	vec3 mid = vec3(0.047, 0.56, 0.659);
-	vec3 deep = vec3(0.045, 0.293, 0.456);
-	vec3 blue = mix(shallow, mid, smoothstep(0.15, 2.2, d));
-	blue = mix(blue, deep, smoothstep(1.6, 6.8, d));
-	blue += vec3(0.035, 0.07, 0.07) * (floor(swell * 6.0) / 6.0 - 0.5);
-	float wave = sin(12.0 * shore + elapsed * 1.85 + detail * 2.0);
-	if (d < 0.035 || (d < 0.9 && wave > 0.84 && swell > 0.37)) {
-		blue = mix(blue, vec3(0.91, 0.994, 0.87), 0.65 + 0.31 * grain);
+// The long swell goes inshore while the wind travels across it. Break
+// a crest into foam only in the shallows. All motion uses the village clock.
+vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
+	vec3 shallows = vec3(.228,.786,.753);
+	vec3 mid = vec3(.042,.568,.661);
+	vec3 deep = vec3(.035,.272,.446);
+	float wind = .79;
+	float shelf = 1.0;
+	if (landscape == FJORDS) {
+		shallows = vec3(.337,.727,.714);
+		mid = vec3(.061,.381,.531);
+		deep = vec3(.048,.167,.268);
+		shelf = .73;
+		wind = .59;
+	} else if (landscape == SAVANNA) {
+		shallows = vec3(.269,.807,.711);
+		mid = vec3(.034,.535,.623);
+		deep = vec3(.044,.228,.364);
+		shelf = .94;
+		wind = .69;
+	} else if (landscape == WETLANDS) {
+		shallows = vec3(.417,.695,.451);
+		mid = vec3(.061,.443,.418);
+		deep = vec3(.042,.208,.281);
+		shelf = 1.34;
+		wind = .17;
+	} else if (landscape == STRAIT) {
+		shallows = vec3(.266,.748,.736);
+		mid = vec3(.119,.459,.601);
+		deep = vec3(.085,.175,.332);
+		wind = 1.28;
 	}
-	float glint = rand_at(floor(w * vec2(0.133, 0.7) + vec2(floor(elapsed * 3.0) * 0.161, 0.0)));
-	if (glint > 0.975 && swell > 0.62) { blue += vec3(0.35, 0.35, 0.30); }
+	// Keep phase independent of weather and position over a long game.
+	float time = elapsed * (.55 + wind*.52);
+	wind *= .68 + .32*apron + shower*.29;
+	float swell = noise_at(w * vec2(.021,.055) - vec2(time*.133,time*.047));
+	float ripple = noise_at(w * vec2(.032,.277) + vec2(time*.104,time*.32));
+	float d = -shore + (detail-.5)*.117 + (swell-.5)*.18 + (ripple-.5)*.053;
+	// Darker sandbars under the outer ripples. Turquoise over shallow water.
+	float depth = d/shelf + .195*(detail-.5) + .36*(swell-.5);
+	vec3 blue = mix(shallows,mid,smoothstep(.04,2.1,depth));
+	blue = mix(blue,deep,smoothstep(1.48,6.1,depth));
+	float sun = noise_at(w*vec2(.004,.009) - vec2(.012,.006)*time);
+	float flicker = floor((swell*.64+ripple*.36)*8.0)*.125;
+	blue += vec3(.077,.127,.123)*(flicker-.474)*(.6+wind*.55);
+	blue += vec3(.04,.087,.064)*(sun-.42);
+	float wave = sin(10.49*d + time*1.95 + 1.06*swell + .37*ripple);
+	float crest = wave + .38*(swell-.5) + .16*(grain-.5);
+	float surge = smoothstep(.28,.99,crest) * (1.0-smoothstep(.5,1.92,d))*wind;
+	blue += vec3(.079,.129,.114)*surge;
+	float wash = .024 + .053*wind*(.5+.5*wave) + .017*swell;
+	if (landscape == WETLANDS) {
+		if (d < wash) { blue = mix(blue,vec3(.731,.865,.521),.23+.6*swell); }
+		if (d > .08 && d < .48 && crest > 1.045) { blue += vec3(.091,.133,.119); }
+	} else {
+		float beach = 1.0-smoothstep(.04,.138,d-wash);
+		float foam = max(beach,surge);
+		if (d < wash || (foam > .328 && crest > .975-wind*.038 && swell > .36)) {
+			blue = mix(blue,vec3(.889,.992,.925),.59+.34*grain);
+		} else if (foam > .28 && detail+grain*.28 > .78) {
+			blue += vec3(.163,.221,.19)*foam;
+		}
+	}
+	// Thin broken lines on the surface. Avoid a field of independent
+	// blinking dots by sampling an advancing crest at two scales.
+	float glint = noise_at(w*vec2(.092,.704)-vec2(time*.248,time*.477));
+	if (ripple > .687 && glint+swell*.34 > .968) {
+		blue += vec3(.36,.342,.286)*(.12+wind*.26+sun*.74);
+	} else if (glint < .26 && ripple < .339) {
+		blue *= vec3(.956,.918,.941);
+	}
+	if (wind > 1.0 && d > 1.2 && ripple > .83 && swell > .719 && glint > .34) {
+		blue = mix(blue,vec3(.804,.958,.985),.56);
+	}
 	return blue;
 }
 
@@ -226,12 +285,12 @@ void fragment() {
 	float slope = noise_at(w * vec2(.021,.038));
 	float grain = rand_at(w);
 	float shore = elevation - dot(fract(position),grad) + .17*(slope-.5) + .055*(detail-.5);
+	float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
 	vec3 pigment;
 	if (shore >= 0.0) {
-		float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
 	} else {
-		pigment = sea(w,shore,grain,detail);
+		pigment = sea(w,shore,grain,detail,apron);
 	}
 	float cloud = noise_at(w * vec2(0.0033, 0.006) + vec2(elapsed*0.026, elapsed*0.012));
 	pigment *= 1.0 - 0.125 * smoothstep(0.63, 0.93, cloud);
