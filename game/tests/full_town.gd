@@ -1,0 +1,121 @@
+extends RefCounted
+
+const Town = preload("../core/voyage.gd")
+const Party = Town.Expedition
+const Exchange = Party.Exchange
+const Plan = preload("unification.gd")
+const Disk = preload("../storage/saves.gd")
+const TRADE_TICKS := 41000
+
+static func play(origin: int) -> RefCounted:
+	var sim := Town.new()
+	sim.begin(144,"village",origin)
+	Plan.start(sim)
+	var stage := 0
+	var last := -1
+	var disk := Disk.new()
+	for i in 63000:
+		sim.advance()
+		Plan.Layout.tools(sim,16)
+		if i%10 != 0:
+			continue
+		Plan.expand(sim)
+		if sim.s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
+			stage += 1
+			print("Journey %d begins after %.1f s with %d guards" % [stage,sim.s.tick*sim.STEP,sim.s.guards.size()])
+		if sim.s.has("report") and sim.s.report.tick != last:
+			last = sim.s.report.tick
+			print(sim.s.report.label)
+			assert(sim.s.report.result != "defeat")
+			assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+		if sim.s.has("united_tick") and sim.s.ribbon:
+			break
+	if not sim.s.has("united_tick") or not sim.s.ribbon:
+		print(sim.s.mission," guard count ",sim.s.guards.size()," stage ",stage)
+		for cell in sim.s.sites:
+			print(sim.s.sites[cell].kind,"  ",sim.status(cell),"  ",sim.s.sites[cell].stock)
+		print(sim.total_stock())
+	assert(sim.s.has("united_tick") and sim.s.ribbon)
+	assert(sim.relics.size()==6 and stage==6)
+	assert(sim.s.guards.filter(func(g): return g.wins > 0).size()==7)
+	assert(sim.s.sites[Plan.CAMP].output >= 11)
+	assert(sim.manifest_limit() == 7+3*15+2)
+	for culture in 4:
+		for kind in sim.Communities.SPECIALTIES[culture]:
+			assert(sim.rate(kind) >= 1.25)
+	print("%s united in %.1f min with %d guards and %d deliveries" % [sim.Communities.NAMES[origin],sim.s.tick/600.0,sim.s.guards.size(),sim.s.deliveries])
+	run_trades(sim)
+	return sim
+
+# Keep the settlement running. These orders must contend with ships,
+# markets, hungry cottages and the inn, using just the player's economy.
+static func run_trades(sim) -> void:
+	var s: Dictionary = sim.s
+	var start: int = s.tick
+	var ships: int = s.orders
+	var market: int = s.contracts
+	var ledger: Array = s.landmarks.keys()
+	Plan.Layout.southern_road(sim)
+	# Reserve the first cuts for preserving, before the fifteen households
+	# order all of the hunter's meat or the salting house's output.
+	for kind in ["curer","quartermaster"]:
+		s.sites[sim.of_kind(kind)].priority=true
+	var inn: int = sim.of_kind("inn")
+	assert(sim.order_menu(inn,true)=="")
+	for round_index in 3:
+		if round_index==1:
+			visit(sim,ledger[1],Plan.WEST,true,start+TRADE_TICKS)
+		for index in 3:
+			var cell: int = ledger[1+index*2]
+			var post: int = [Plan.WEST,Plan.NORTH,Plan.SOUTH][index]
+			visit(sim,cell,post,false,start+TRADE_TICKS)
+			assert(s.landmarks[cell].trades==round_index+1)
+	assert(s.landmarks[ledger[1]].medals==1)
+	assert(s.banquet_served and s.contracts>market and s.orders>ships)
+	assert(s.tick-start<=TRADE_TICKS)
+	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
+	# The west street can finish after the final caravan. Keep the
+	# journey time bound above and test its supply clock independently.
+	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
+	for i in 9000:
+		if depot.output>=10 and Plan.Layout.village_goods(sim) and s.get("rigged",0):
+			break
+		sim.advance()
+		Plan.Layout.tools(sim,16)
+	Plan.Layout.northern_road(sim,[s.culture,(s.culture+1)%4,(s.culture+2)%4,(s.culture+3)%4])
+	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
+	assert(depot.output>=10 and s.get("rigged",0)>0)
+	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
+
+static func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void:
+	var s: Dictionary = sim.s
+	var e: Dictionary = s.landmarks[cell]
+	var choice := "games" if games else "caravan"
+	var price := Exchange.payment(e,sim)
+	assert(price==Exchange.deal(e).pay+2)
+	var order := Party.begin(sim,cell,post,choice,2 if games else 0)
+	assert(order=="",order)
+	var verified := {}
+	var disk := Disk.new()
+	# The first caravan can wait for the entire cheese trade to be built.
+	# Charge its construction and all ten trips to the same budget.
+	while s.tick<deadline:
+		var shells: int = s.shells
+		sim.advance()
+		Plan.Layout.tools(sim,16)
+		if s.mission.is_empty():
+			assert(s.shells>=shells+(0 if games else price))
+			break
+		var stage: String = s.mission.stage
+		if verified.has(stage):
+			continue
+		verified[stage]=true
+		assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
+		var inventory: Dictionary = sim.total_stock()
+		for good in inventory:
+			var r: Dictionary = sim.stock_report(good)
+			assert(r.free+r.moving+r.booked+r.held==inventory[good])
+	assert(s.mission.is_empty(),"Overdue at %d, %s, waiting for %s" % [cell,s.mission.get("stage",""),sim.missing(post)])
+	assert(verified.has_all(["out","meet","back"]))
+	assert(s.report.cell==cell and s.report.result==("medal" if games else "caravan"))
+	assert(sim.relics.size()==6)
