@@ -30,7 +30,7 @@ Select a road to see recent traffic and the number of active trips still crossin
 
 ## The Long Crossing
 
-The completed charter links to the optional shipyard. Show all three loads, their work times, the current stage and a suggested next step. A suggestion centers a highlighted plot for the player to choose or ignore. Existing sites open for inspection. After launching, the page becomes a voyage record. The final reward can only be earned once.
+The completed charter links to the optional shipyard. Show all three loads, their work times, the current stage and a suggested next step. A suggestion centers a highlighted plot for the player to choose or ignore. If the last stretch of coast needs an intermediate stop, first highlight that flag. Let the player place it before highlighting a shipyard plot. Existing sites open for inspection. After launching, the page becomes a voyage record. The final reward can only be earned once.
 
 ## The watch
 

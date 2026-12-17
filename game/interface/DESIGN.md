@@ -39,7 +39,7 @@ flowchart LR
 
 **Decision · 2026-12-17.** Assemble the [carrier panel](carrier.gd) from the section's current reservations. While idle, use the resident’s own last dated receipt. A badge identifies a road section. Each lifter is independently selectable by resident ID, even within a team. Keep the follow button in a constant position as cargo changes. Use the same appearance and number of crew members as on the road. The [carrier walkthrough](carrier_test.gd) checks the first order, two load entries, elapsed time, every pair of workplace labels and both follow states.
 
-**Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
+**Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. If every in-range coast is cut off, [look for an optional flag](../core/crossing.gd) on a connected road the coast can reach. Surveying and dismissing have no simulation effects. After the player chooses that flag, recheck access before offering the shipyard. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
 
 ## Automated input
 

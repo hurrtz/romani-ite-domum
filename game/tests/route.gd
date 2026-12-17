@@ -73,6 +73,7 @@ func command(sim) -> void:
 	if s.campaign.port==4 and s.ribbon and sim.of_kind("yard")<0:
 		var site := Crossing.suggest(sim)
 		if site and not site.placed:
+			if site.has("flag"): assert(sim.add_flag(site.flag)=="")
 			var why: String = sim.build(site.cell,site.kind)
 			assert(why=="",why)
 	for stop in stops:

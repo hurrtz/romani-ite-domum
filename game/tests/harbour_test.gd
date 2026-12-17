@@ -27,6 +27,7 @@ func _init() -> void:
 		if s.ribbon and sim.of_kind("yard")<0:
 			var site := Crossing.suggest(sim)
 			assert(not site.is_empty() and site.kind=="yard")
+			if site.has("flag"): assert(sim.add_flag(site.flag)=="")
 			assert(sim.build(site.cell,site.kind)=="")
 		if s.has("united_tick") and not trained:
 			trained=true

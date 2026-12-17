@@ -341,6 +341,9 @@ func crossing() -> void:
 	if launched:
 		action = "Visit the shipyard" if yard >= 0 else "Keep building"
 		hint = "Voyage complete  ·  %d shells earned" % Book.LAUNCH_REWARD
+	elif game.survey.has("flag"):
+		action = "Show a flag site for the shipyard"
+		hint = "Add a stop on an existing road to connect the coast."
 	elif not game.survey.is_empty():
 		var kind: String = game.survey.kind
 		action = ("Visit the " if game.survey.placed else "Suggest a site for the ") + Book.NAMES[kind].to_lower()

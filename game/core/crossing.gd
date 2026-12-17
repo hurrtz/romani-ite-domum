@@ -22,6 +22,13 @@ static func suggest(town) -> Dictionary:
 	for cell in coasts:
 		if town.can_build(cell,"yard") == "":
 			return {"kind":"yard", "cell":cell, "placed":false}
+	# A post may have opened a long coast road. The player can choose
+	# to put down a stop before deciding where to place the shipyard.
+	for cell in coasts:
+		if town.can_build(cell,"yard",false)!="": continue
+		var flag: int=town.branch_point(cell)
+		if flag>=0:
+			return {"kind":"yard","cell":cell,"placed":false,"flag":flag}
 	var goals: Dictionary = town.linked.duplicate()
 	goals.erase(G.HOME)
 	var best := {}

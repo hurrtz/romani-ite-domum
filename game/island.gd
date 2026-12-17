@@ -815,6 +815,13 @@ func act(command: String) -> void:
 						act("inspect/"+str(sim.of_kind("yard")))
 				else:
 					act("choose/post")
+			elif survey.has("flag"):
+				reset_tools()
+				tool="marker"
+				suggested=survey.flag
+				center=G.pos(suggested)
+				magnification=DEFAULT_ZOOM
+				tell("Place a flag on the gold mark to open the coast")
 			elif survey.placed:
 				act("inspect/"+str(survey.cell))
 			else:
@@ -897,7 +904,12 @@ func world_click(cell: int, repeat: bool) -> void:
 			reason=sim.add_flag(cell)
 			if not reason:
 				sound.cue("place")
-				if not repeat:
+				if cell==suggested and survey.get("flag")==cell and not repeat and sim.can_build(survey.cell,"yard")=="":
+					act("choose/yard")
+					suggested=survey.cell
+					center=G.pos(suggested)
+					tell("Choose the shipyard plot marked in gold")
+				elif not repeat:
 					reset_tools()
 					selected=cell
 		"road":
