@@ -49,6 +49,9 @@ func _init() -> void:
 		var lone := [3]
 		assert(Party.estimate(Party.strength(sim.s,lone),Party.opponent(pair.place,"games"))==0.0)
 		attend(sim,pair,lone)
+		# Only the entrance clock changes on coming home from a lost match.
+		assert(sim.s.tick>sentry.arrived)
+		sentry.arrived=sim.s.tick
 		assert(sim.s.report.result=="rematch" and sim.s.guards[3]==sentry)
 		assert(pair.place.games==10 and pair.place.medals==9)
 		assert(sim.total_stock()==before)
