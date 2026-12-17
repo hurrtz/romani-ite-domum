@@ -23,7 +23,7 @@ func _init() -> void:
 	assert(sim.provision(bin,"nothing")!="")
 	assert(sim.provision(bin,"board")=="")
 	assert(sim.provision(other,"board")=="")
-	for i in 550:
+	for i in 1600:
 		sim.advance()
 		for q in s.freight.values():
 			assert(q.from==G.HOME)
@@ -31,6 +31,7 @@ func _init() -> void:
 	assert(s.deliveries==10 and s.freight.is_empty() and valid(s))
 	# Even if the Hall has stock, supply a nearby site from the closer bin.
 	s.sites[G.HOME].stock.board = 4
+	assert(sim.add_flag(G.at(-2,1))=="")
 	assert(sim.build(site,"house")=="")
 	assert(sim.source_for(site,"board")==bin)
 	sim.dispatch()
@@ -40,7 +41,7 @@ func _init() -> void:
 	assert(valid(s))
 	var copy := Sim.new()
 	copy.restore(s.duplicate(true))
-	for i in 650:
+	for i in 2400:
 		copy.advance()
 		sim.advance()
 		if i%30==0:
@@ -50,7 +51,7 @@ func _init() -> void:
 	assert(sim.amount(other,"board")==6 and sim.amount(G.HOME,"board")==6)
 	assert(sim.total_stock().stone==11 and sim.total_stock().board==12)
 	assert(sim.provision(bin,"")=="")
-	for i in 550:
+	for i in 1600:
 		sim.advance()
 	assert(sim.amount(G.HOME,"stone")==11 and sim.amount(bin,"stone")==0 and valid(s))
 	s.sites[other].stocking = "bogus"

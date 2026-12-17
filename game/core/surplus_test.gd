@@ -14,6 +14,7 @@ func valid(s: Dictionary) -> bool:
 
 func district() -> Dictionary:
 	town.begin(144,"shore")
+	town.s.sites[town.of_kind("terrace")].paused=true
 	assert(town.pave(G.at(-2,1),G.at(0,1))=="")
 	town.put(stall,"stall",true)
 	town.reindex()

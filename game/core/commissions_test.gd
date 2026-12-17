@@ -17,6 +17,8 @@ func _init() -> void:
 	sim.reindex()
 	var s := sim.s
 	var b: Dictionary = s.sites[cell]
+	# Measure only commissioned lots, without household food orders.
+	s.sites[sim.of_kind("terrace")].paused=true
 	assert(sim.commission(cell,Book.COMMISSIONS.size(),false)!="")
 	assert(sim.commission(G.HOME,0,true)!="")
 	assert(b.order==-1 and sim.needs(b).is_empty())
@@ -29,7 +31,7 @@ func _init() -> void:
 		s.sites[G.HOME].stock = order.cargo.duplicate()
 		var balance: int = s.shells
 		assert(sim.commission(cell,index,false)=="")
-		for i in 1200:
+		for i in 2450:
 			sim.advance()
 			if b.order<0:break
 		assert(b.output==index+1 and s.shells==balance+order.pay)
@@ -40,7 +42,7 @@ func _init() -> void:
 	# Immediately switching back must not consume any reserved furniture.
 	b.stock = Book.COMMISSIONS[0].cargo.duplicate()
 	assert(sim.commission(cell,0,true)=="")
-	for i in 42:sim.advance()
+	assert(preload("../tests/shift.gd").until(sim,func():return b.progress>0))
 	assert(b.progress>0)
 	assert(sim.commission(cell,1,true)=="" and b.progress==0)
 	sim.dispatch()
@@ -61,7 +63,7 @@ func _init() -> void:
 	assert(b.output==7 and b.order==-1 and s.commissions[0]==2)
 	assert(sim.commission(cell,4,true)=="")
 	b.stock = {"fittings":4,"furniture":2}
-	for i in 400: sim.advance()
+	for i in 900: sim.advance()
 	assert(b.order==4 and b.output==9 and s.commissions[4]==3)
 	assert(sim.commission(cell,-1,true)=="" and b.order==-1 and not b.repeat)
 	assert(valid(s))

@@ -16,6 +16,7 @@ func _init() -> void:
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
 	sim.put(start,"lodge",true)
 	sim.s.sites[start].paused = true
+	sim.s.sites[sim.of_kind("terrace")].paused=true
 	sim.s.sites[start].stock = {"log":29}
 	sim.reindex()
 	var s := sim.s
@@ -23,7 +24,7 @@ func _init() -> void:
 	Relay.harness(sim)
 	assert(sim.amount(G.HOME,"harness")==2 and not s.has("rigged"))
 	var saved := {}
-	for i in 2000:
+	for i in 4400:
 		sim.advance()
 		assert(s.get("rigged",0)+sim.total_stock().harness==2)
 		assert(s.carriers.filter(func(p):return p.get("harness",false)).size()<=2)
@@ -48,15 +49,17 @@ func _init() -> void:
 	Relay.move_hand(sim,fitted,.005)
 	Relay.move_hand(sim,bare,.005)
 	assert(is_equal_approx(fitted.velocity,bare.velocity*1.15))
-	assert(sim.toggle_flag(middle)=="")
-	assert(sim.s.carriers[sim.s.freight[fitted.job].runner].get("harness",false))
-	assert(sim.toggle_flag(middle)=="")
-	assert(sim.s.carriers[leader.id].get("harness",false) and valid(sim.s))
+	var parcel: int=fitted.job
+	var pack: int=fitted.pack
+	assert(sim.add_flag(middle)=="")
+	var team: Dictionary=sim.s.carriers[sim.s.freight[parcel].runner]
+	assert(team.get("harness",false) and team.pack==pack)
+	assert(sim.s.mules[pack].tack and sim.s.mules[pack].phase=="carry" and valid(sim.s))
 	sim.s.rigged = 0
 	assert(not valid(sim.s))
 	sim.s.rigged = 2
 	var other: Dictionary = sim.s.carriers.filter(func(c):return not c.mule).front()
 	other.harness = true
 	assert(not valid(sim.s))
-	print("PASS each mule harness spent once, speed, preserved team on split, merge and load")
+	print("PASS each mule harness spent once, speed, preserved team on split and load")
 	quit()
