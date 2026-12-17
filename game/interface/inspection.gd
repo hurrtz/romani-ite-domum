@@ -100,7 +100,17 @@ static func materials(sim, cell: int) -> Array:
 	for good in inputs:
 		var have: int = sim.input_count(cell,good)
 		var booked: int = sim.incoming(cell,good)
-		rows.append({"good":good,"need":inputs[good],"here":have,"due":booked,"short":maxi(0,inputs[good]-have-booked)})
+		var row := {"good":good,"need":inputs[good],"here":have,"due":booked,"short":maxi(0,inputs[good]-have-booked)}
+		if b.kind in Book.HOMES and b.ready:
+			row.fed=0
+			row.left=0
+			for i in Book.HOMES[b.kind]:
+				if sim.dish(b,i)==good:
+					var duration: int = sim.next_meal(b,i)-sim.s.tick
+					var rest := ceili(duration/float(sim.HZ))
+					row.left=min(row.left,rest) if row.fed else rest
+					row.fed+=1
+		rows.append(row)
 	return rows
 
 static func draw(on, cell: int) -> void:
@@ -157,7 +167,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 	var meal: bool = b.kind in Book.HOMES and b.ready
 	var store: bool = b.kind=="store" and b.ready
 	if rows:
-		var headers := ["Supper" if meal else "Supply","Here","Due","Keep" if store else "Need","Short"]
+		var headers := ["Supper" if meal else "Supply","Here","Due","Keep" if store else ("Fed" if meal else "Need"),"Left" if meal else "Short"]
 		for i in headers.size():
 			heading(on,p,i,headers[i],on.FAINT,13)
 		for i in rows.size():
@@ -170,7 +180,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			if store:
 				label = "Here includes assigned pickups. Keep is the target stock for this good."
 			if meal:
-				label = "Any one of these foods will do"
+				label = "Any one food will do. Fed counts families eating this food. Left is time to their next meal."
 			var hot: bool = on.register(rect,"stock/"+good,label)
 			on.plate(rect,on.JADE if hot else on.OCEAN)
 			var mid := rect.get_center().y
@@ -179,8 +189,12 @@ static func local(on, cell: int, p: Vector2) -> void:
 			on.write(Book.GOODS[good],p.x+30,mid+5,14,on.IVORY,on.heavy)
 			heading(on,pos,1,str(row.here),on.IVORY)
 			heading(on,pos,2,str(row.due),on.GOLD if row.due else on.FAINT)
-			heading(on,pos,3,"–" if meal else str(row.need),on.FAINT)
-			heading(on,pos,4,"–" if meal else str(row.short),on.ORANGE if row.short else on.MINT)
+			if meal:
+				heading(on,pos,3,str(row.fed) if row.fed else "–",on.MINT if row.fed else on.FAINT)
+				heading(on,pos,4,"%d s"%row.left if row.left else "–",on.IVORY if row.fed else on.FAINT)
+			else:
+				heading(on,pos,3,str(row.need),on.FAINT)
+				heading(on,pos,4,str(row.short),on.ORANGE if row.short else on.MINT)
 	if b.ready and not b.closing and Book.RECIPES.has(b.kind):
 		var out: String = Book.RECIPES[b.kind].out
 		var point := p+Vector2(0,126) if rows else p+Vector2(0,16)

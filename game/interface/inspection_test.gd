@@ -74,6 +74,19 @@ func run() -> void:
 		sim.reindex()
 		await frame(kind)
 		check(cell)
+		if kind=="terrace":
+			b.stock={"bread":1,"meat":1}
+			sim.work(cell)
+			for j in 17:
+				sim.advance()
+			b.stock.bread=1
+			sim.work(cell)
+			var tally:=Inspection.materials(sim,cell)
+			for row in tally:
+				assert(row.fed=={"bread":2,"meat":1}.get(row.good,0))
+				assert(row.left==(41 if row.fed else 0))
+			await frame("terrace-table")
+			check(cell)
 		if control("hold"):
 			hit("hold")
 			assert(b.paused)
