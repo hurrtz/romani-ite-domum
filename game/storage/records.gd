@@ -103,6 +103,12 @@ static func base(s: Variant) -> bool:
 	for cell in s.land:
 		if not cell is int or cell<0 or cell>=G.COUNT or s.land[cell] not in ["","rock","tree"]:
 			return false
+	# Buildings and planting change a plot's contents. Their locations
+	# survive a reload only if the chart still shows the same dry land.
+	if s.has("options") and (s.options.has("landscape") or s.has("campaign")):
+		var coast := G.generate(s.seed,s.options)
+		if coast.size()!=s.land.size() or not s.land.has_all(coast.keys()):
+			return false
 	if not s.sites.has(G.HOME):
 		return false
 	for cell in s.sites:

@@ -1,0 +1,49 @@
+extends SceneTree
+
+const Sim = preload("../core/voyage.gd")
+const Story = Sim.Lanterns
+const Disk = preload("saves.gd")
+# Hash the ordered playable plots of every pre-landscape chapter in 0.12.0.
+const MEADOW := [4260292328,169842240,1402225476,58812787,335394369]
+
+func envelope(s: Dictionary) -> Dictionary:
+	return {"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+
+func _init() -> void:
+	var disk := Disk.new()
+	for i in Story.PORTS.size():
+		var c: Dictionary = Story.PORTS[i]
+		var town := Sim.new()
+		var old: Dictionary = c.settings.duplicate()
+		old.erase("landscape")
+		town.begin(c.seed,c.mode,Story.culture(i,0),old)
+		town.s.campaign = {"port":i,"done":-1}
+		assert(hash(town.s.land.keys())==MEADOW[i])
+		assert(disk.valid(envelope(town.s)))
+		town.s.options.landscape = maxi(i,1)
+		assert(not disk.valid(envelope(town.s)))
+		Story.start(town,i,0)
+		var fresh := envelope(town.s)
+		assert(disk.valid(fresh))
+		if i==0:continue
+		fresh.state.options.erase("landscape")
+		assert(not disk.valid(fresh))
+		town.begin(c.seed,"race",i%4,c.settings)
+		for j in 470:town.advance()
+		var both := envelope(town.s)
+		assert(disk.valid(both))
+		var copy := Sim.new()
+		copy.restore(bytes_to_var(var_to_bytes(town.s)))
+		for j in 275:
+			town.advance()
+			copy.advance()
+		assert(copy.s==town.s)
+		both.state.opponent.land[0]=""
+		assert(not disk.valid(both))
+		both = envelope(town.s)
+		for wrong in [false,"3",0,-1,5,1.0,1+i%4]:
+			both.state.options.landscape=wrong
+			both.state.opponent.options.landscape=wrong
+			assert(not disk.valid(both))
+	print("PASS all original campaign coasts, new shores, swapped landscape rejection and two-town resumes")
+	quit()
