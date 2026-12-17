@@ -4,6 +4,7 @@ const Staff = preload("../core/crews.gd")
 const March = preload("march.gd")
 const TOOLS = preload("../art/helpers.png")
 const ROLES := {
+	"quartermaster":[14],"factor":[15],
 	"sandpit":[10],"olive":[4],"oil":[15],
 	"glassworks":[9],"fitter":[6],
 	"joiner":[10],"cooper":[12],

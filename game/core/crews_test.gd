@@ -19,6 +19,8 @@ func _init() -> void:
 		assert(b.ready and Staff.count(b)==1 and b.has("hiring"),kind)
 		assert(Staff.valid(sim.s))
 		# Supply every ingredient now. No production until the last worker.
+		if kind=="factor":
+			assert(sim.commission(cell,0,false)=="")
 		b.stock = sim.needs(b).duplicate()
 		assert(sim.missing(cell).is_empty() and not sim.producing(cell))
 		assert(sim.remove_road(b.hiring.route[1])=="Workers are on their way to a new workshop")

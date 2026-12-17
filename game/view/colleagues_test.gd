@@ -9,10 +9,12 @@ func run() -> void:
 	var sim = game.sim
 	for kind in Staff.JOBS:
 		sim.begin(144,"village",hash(kind)%4)
-		var site := G.at(4,2) if kind in ["wharf","yard"] else G.at(-2,2)
+		var site := G.at(4,2) if kind in sim.Book.COASTAL else G.at(-2,2)
 		sim.put(site,kind,true)
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[site]
+		if kind=="factor":
+			assert(sim.commission(site,2,false)=="")
 		Staff.begin(sim,site,b)
 		assert(Painter.ROLES[kind].size()+1==Staff.size_of(kind))
 		for i in 12:

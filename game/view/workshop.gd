@@ -4,6 +4,7 @@ const Harvest = preload("harvest.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
+	"quartermaster":10,"factor":1,
 	"sandpit":6,"olive":7,"oil":9,
 	"curer":21,"saddler":8,
 	"glassworks":22,"fitter":22,
@@ -38,6 +39,12 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if Craft.YARDS.has(kind):
 		Craft.draw(on,kind,base,ratio)
+		if kind=="factor" and b.order>=0 and ratio>0 and ratio<.71:
+			var parts: Array = Book.COMMISSIONS[b.order].cargo.keys()
+			var loading := ratio/.71*parts.size()
+			var parcel: String = parts[mini(parts.size()-1,floori(loading))]
+			var rise := 3.0*absf(sin(loading*PI))
+			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
 		return
 	match kind:
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
