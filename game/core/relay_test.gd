@@ -1,110 +1,116 @@
 extends SceneTree
 
-const G = preload("grid.gd")
-const Sim = preload("voyage.gd")
-const Disk = preload("../storage/saves.gd")
+const Sim=preload("voyage.gd")
+const G=Sim.G
+const Transport=preload("../storage/transport.gd")
+const Store=Sim.Relay.FlagStore
 
 func _init() -> void:
-	var sim := Sim.new()
+	var sim:=Sim.new()
 	sim.begin(144,"shore")
-	var start := G.at(-3,0)
-	var middle := G.at(-2,1)
-	assert(sim.pave(G.at(-3,1),G.at(0,1)) == "")
+	var s:=sim.s
+	for b in s.sites.values(): b.paused=true
+	var start:=G.at(-3,0)
+	var first:=G.at(-3,1)
+	var end:=G.at(0,1)
+	assert(sim.pave(first,end)=="")
 	sim.put(start,"lodge",true)
-	sim.s.sites[start].paused = true
-	sim.s.sites[start].stock = {"log":29}
+	s.sites[start].paused=true
+	s.sites[start].stock={"log":29}
 	sim.reindex()
-	var disk := Disk.new()
-	assert(sim.s.carriers.size() == 3)
-	assert(sim.toggle_flag(G.at(-3,1)) != "")
-	# One work order remains one item, regardless of the hands on the lift.
-	var foreman: Dictionary = sim.s.carriers.front().duplicate()
-	foreman.job = 8
-	for good in Sim.Relay.HANDS.keys()+["bread"]:
-		var shifts := {"freight":{8:{"good":good}}}
-		assert(Sim.Relay.hands(shifts,foreman)==(3 if good=="log" else (1 if good=="bread" else 2)))
-		foreman.mule = true
-		assert(Sim.Relay.hands(shifts,foreman)==1)
-		foreman.mule = false
-	# Even with the lead already at the door, both helpers get to the
-	# pickup before the log disappears from stock.
-	var opening := Sim.new()
-	opening.restore(sim.s.duplicate(true))
+	var initial: int=s.carriers.size()
+	assert(initial==sim.sections.lines.size() and sim.add_flag(first)!="")
+	var opening:=Sim.new()
+	opening.restore(s.duplicate(true))
 	opening.request(start,G.HOME,"log")
-	var loader: Dictionary = opening.s.carriers.filter(func(c):return c.line.back()==start).front()
-	loader.position = 1.0
-	for tick in Sim.Relay.ASSEMBLE_TICKS:
+	var loader: Dictionary=opening.s.carriers.filter(func(c):return c.line.back()==start).front()
+	for tick in 160:
 		opening.advance()
-		assert(loader.job>=0 and not loader.loaded and opening.amount(start,"log")==29)
-	opening.advance()
+		if loader.job>=0: break
+	assert(loader.job>=0 and not loader.loaded and loader.position==0.0 and loader.staff.size()==3)
+	for tick in Sim.Relay.ASSEMBLE_TICKS-1:
+		opening.advance()
+		assert(not loader.loaded and opening.amount(start,"log")==29 and loader.position==0.0)
+	for tick in 20:
+		opening.advance()
+		if loader.loaded: break
 	assert(loader.loaded and loader.wait==3 and opening.amount(start,"log")==28)
-	var first: int = sim.s.serial
-	var stops := {}
-	var waiting := false
-	var doubled := false
-	var edited := 0
-	var snapshot := {}
-	var three := {}
-	for tick in 2200:
+	# Exercise insertion on the pickup approach, with a laden team on
+	# both sides of the proposed stop, and on a paired mule run.
+	var cases:={}
+	var checks:={}
+	var first_id: int=s.serial
+	var stops:={}
+	var waiting:=false
+	for tick in 3400:
 		sim.advance()
-		assert(sim.total_stock().log == 32)
-		assert(sim.s.carriers.size() == sim.sections.lines.size())
-		for key in sim.s.freight:
-			var q: Dictionary = sim.s.freight[key]
-			if q.aboard and q.runner == -1:
-				waiting = waiting or sim.sections.flags.has(q.path[q.cursor])
-			if q.runner >= 0:
-				var p: Dictionary = sim.s.carriers[q.runner]
-				assert(key in [p.job,p.extra])
-				assert(sim.Relay.hands(sim.s,p)==(1 if p.mule else 3))
-				if three.is_empty() and not p.mule and p.loaded and p.wait==3 and p.line.size()>2:
-					three = sim.s.duplicate(true)
-				if key == first:
-					stops[p.id] = true
-				doubled = doubled or (p.mule and p.extra >= 0 and p.loaded)
-		if sim.s.deliveries > 0 and edited < 10 and tick % 23 == 0:
-			assert(sim.toggle_flag(middle) == "")
-			edited += 1
-			assert(sim.s.carriers.size() == 3 + edited%2)
-		if tick%10 == 0:
-			assert(disk.valid({"version":Disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
-		if snapshot.is_empty() and sim.s.carriers.any(func(p): return p.loaded and p.extra >= 0 and p.line.size() > 2):
-			snapshot = sim.s.duplicate(true)
-	assert(stops.size() == 3 and waiting and doubled and edited == 10)
-	assert(sim.s.fortified.size() == 5 and sim.s.paving.size() == 4)
-	assert(sim.s.deliveries == 29 and sim.s.handoffs > 50)
-	assert(sim.amount(G.HOME,"log") == 32 and sim.s.freight.is_empty())
-	assert(not three.is_empty())
-	var team := Sim.new()
-	team.restore(three)
-	var lead: Dictionary = team.s.carriers.filter(func(p):return p.loaded and p.wait==3 and p.line.size()>2).front()
-	var section: int = lead.line[1]
-	var task: int = lead.job
-	assert(team.toggle_flag(section)=="")
-	lead = team.s.carriers[team.s.freight[task].runner]
-	assert(lead.wait==3 and team.Relay.hands(team.s,lead)==3)
-	assert(team.toggle_flag(section)=="")
-	lead = team.s.carriers[team.s.freight[task].runner]
-	assert(lead.wait==3 and team.Relay.hands(team.s,lead)==3)
-	assert(team.total_stock().log==32)
-	var copy := Sim.new()
-	assert(not snapshot.is_empty())
-	copy.restore(snapshot.duplicate(true))
-	# A flag on a section in use must keep the original team and both loads.
-	var pair: Dictionary = snapshot.carriers.filter(func(p): return p.extra >= 0 and p.loaded and p.line.size() > 2)[0]
-	var change := Sim.new()
-	change.restore(snapshot.duplicate(true))
-	var line: Array = pair.line
-	assert(change.toggle_flag(line[1]) == "")
-	var seated: Dictionary = change.s.carriers[change.s.freight[pair.job].runner]
-	assert(seated.badge == pair.badge and seated.runs == pair.runs)
-	assert(seated.mule and seated.extra == pair.extra and seated.loaded)
-	assert(change.s.freight[pair.extra].runner == seated.id)
-	assert(change.toggle_flag(line[1]) == "")
-	assert(change.s.carriers[pair.id].badge == pair.badge)
-	assert(change.s.carriers[pair.id].extra == pair.extra)
-	while copy.s.tick < sim.s.tick:
-		copy.advance()
-	assert(sim.s == copy.s)
-	print("PASS staffed relay, real queues, ten edits in flight, stone, mule pairs and exact resumption")
+		assert(sim.total_stock().log==32)
+		assert(s.carriers.size()==initial and Store.new(s).valid(s))
+		if tick%10==0: assert(Transport.valid(s))
+		for key in s.freight:
+			var q: Dictionary=s.freight[key]
+			if q.aboard and q.runner<0: waiting=waiting or sim.sections.flags.has(q.path[q.cursor])
+			if q.runner<0: continue
+			var p: Dictionary=s.carriers[q.runner]
+			assert(key in [p.job,p.extra] and p.staff.size()==(1 if p.mule else 3))
+			if key==first_id: stops[p.badge]=true
+			if p.line.size()<4 or p.job!=key: continue
+			var stage: String=""
+			if not p.loaded and p.velocity and 1.0<p.position and p.position<2.0:
+				stage="approach"
+			elif p.loaded and not p.mule:
+				if p.wait==3: stage="lift"
+				elif p.position>1.0 and p.position<2.0: stage="mid"
+			elif p.loaded and p.extra>=0 and p.position<1.0:
+				stage="paired"
+			if stage and not cases.has(stage):
+				cases[stage]=s.duplicate(true)
+				checks[stage]=key
+		if s.deliveries==29: break
+	assert(stops.size()==3 and waiting and cases.size()==4,str(cases.keys()))
+	assert(s.fortified.size()==5 and s.paving.size()==4)
+	assert(s.deliveries==29 and s.handoffs==58)
+	assert(sim.amount(G.HOME,"log")==32 and s.freight.is_empty())
+	var replay:=Sim.new()
+	replay.restore(cases.paired.duplicate(true))
+	while replay.s.tick<s.tick: replay.advance()
+	assert(replay.s==s)
+	for stage in cases:
+		for split in [first+1,first+2]:
+			exercise(cases[stage],checks[stage],split,stage)
+	print("PASS three posts, walking back to a real pickup, 29 logs, eight live splits, paired panniers and exact replay")
 	quit()
+
+func exercise(original: Dictionary, key: int, cell: int, stage: String) -> void:
+	var sim:=Sim.new()
+	sim.restore(original.duplicate(true))
+	var s:=sim.s
+	var q: Dictionary=s.freight[key]
+	var old: Dictionary=original.carriers[q.runner]
+	var pos:=G.point(old.line,old.position)
+	assert(sim.add_flag(cell)=="")
+	assert(s.carriers.size()==original.carriers.size()+1 and Transport.valid(s))
+	if stage=="approach":
+		assert(q.runner==-1 and Store.grounded(s,q))
+		for id in old.staff:
+			var member: Dictionary=s.people[id]
+			assert(member.phase=="post" and member.path.back()==old.post)
+			assert(G.point(member.path,member.position).is_equal_approx(pos))
+	else:
+		var team: Dictionary=s.carriers[q.runner]
+		assert(team.badge==old.badge and team.runs==old.runs)
+		assert(team.loaded and team.staff==old.staff and team.wait==old.wait)
+		assert(G.point(team.line,team.position).is_equal_approx(pos))
+		if stage=="paired":
+			assert(team.mule and team.pack==old.pack and team.extra==old.extra)
+			assert(s.freight[team.extra].runner==team.id)
+	var copy:=Sim.new()
+	copy.restore(s.duplicate(true))
+	for i in 470:
+		sim.advance()
+		copy.advance()
+		assert(Store.new(s).valid(s) and sim.total_stock().log==32)
+		if i%20==0: assert(Transport.valid(s))
+		if not s.freight.has(key) and (old.extra<0 or not s.freight.has(old.extra)): break
+	assert(not s.freight.has(key) and s==copy.s)
+	if old.extra>=0: assert(not s.freight.has(old.extra))

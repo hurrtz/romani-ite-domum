@@ -55,7 +55,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 **Decision · 2026-12-16.** Derive the supply report on demand using the same supplier predicate, stock, reservations and recipes as dispatch. Avoid saving a second inventory that can diverge from carrier assignments. The [stock test](stock_test.gd) reconciles every category against physical totals through construction, collection and salvage.
 
-**Decision · 2026-12-17.** Let housing set the total number of consignments. Rebuild sections only on topology edits. Match unchanged paths, keep a moving load on the section holding its next edge and keep both parcels of a paired lift together. The [relay tests](relay_test.gd) exercise working roads.
+**Decision · 2026-12-17.** Let housing set the total number of consignments. Rebuild sections only on topology edits. Match unchanged paths, keep a moving load on the section holding its next edge and keep both parcels of a paired lift together. When the cut falls ahead of a laden team, it stops at the new flag. When an approaching crew has yet to lift the load, it turns back along its actual steps. An idle mule stays at its hitch. The [relay tests](relay_test.gd) exercise both sides of each split.
 
 **Decision · 2026-12-17.** Under heavy traffic a kiln can deliver over ninety loads of charcoal without the last workshop getting a turn. Begin each priority level after its last receiver. Record the cell after allocating a shipment, even when it fills the last slot. A moved or retired recipient can drop out of its group. Then start at the first remaining site. [Scarce fuel](allocation_test.gd) checks allocation order and [the full town](../tests/workshop_town_test.gd) exercises metal fittings during the fifth merchant order.
 

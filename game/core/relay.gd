@@ -44,6 +44,12 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			s.freight[p.job].runner = p.id
 		if p.extra >= 0:
 			s.freight[p.extra].runner = p.id
+	for former in old.values():
+		if former.job>=0 and not former.loaded and former.has("staff"):
+			Posts.turn_back(s,former)
+		# An idle animal belongs on the part that retains its hitch.
+		if former.has("pack") and not former.has("staff"):
+			former.position=float(former.line.find(s.mules[former.pack].site))
 	# A merge leaves only one post. Keep a laden team first, then a worker
 	# approaching a pickup, then someone at rest on a surviving edge.
 	for stage in 3:

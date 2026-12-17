@@ -150,6 +150,31 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	p.velocity=0.0
 	return true
 
+# A newly planted flag may cut an empty approach in half. Leave the
+# consignment in its place and reverse the actual steps back to base.
+static func turn_back(s: Dictionary, lane: Dictionary) -> void:
+	var people: Array=[]
+	for id in lane.staff: people.append(s.people[id])
+	if lane.mule: people.append(s.mules[lane.pack])
+	var toward_end: bool=lane.post==lane.line.back()
+	var pos: float=lane.position if toward_end else lane.line.size()-1-lane.position
+	var route: Array=lane.line.duplicate()
+	if not toward_end: route.reverse()
+	route=route.slice(floori(pos))
+	for member in people:
+		if route.size()==1:
+			member.phase="ready"
+			member.since=s.tick
+		else:
+			Residents.leave(s,member,"post",route,pos-floorf(pos))
+	for id in [lane.job,lane.extra]:
+		if id>=0: s.freight[id].runner=-1
+	lane.job=-1
+	lane.extra=-1
+	lane.wait=0
+	lane.velocity=0.0
+	for field in ["called","staff","post"]: lane.erase(field)
+
 # Everyone walks back after putting down the load. A section is free for
 # another trip once its last people have released the goods.
 static func stand_down(town, p: Dictionary) -> void:
@@ -177,3 +202,5 @@ static func stand_down(town, p: Dictionary) -> void:
 	s.posts[p.post].last=s.tick
 	p.erase("staff")
 	p.erase("post")
+	if p.has("pack") and not p.line.has(s.mules[p.pack].site):
+		town.PackTrains.release(town,p)
