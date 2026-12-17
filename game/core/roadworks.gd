@@ -107,9 +107,13 @@ static func finish(town) -> void:
 			var p: Dictionary=s.people[id]
 			if p.phase=="carry": continue
 			if cut.posts.has(cell) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path):
+				# Finish walking away from the last doorstep before
+				# changing destinations. Never reverse through the building.
+				if p.phase=="post":return
 				town.Posts.depart(town,post,id)
 	for p in s.carriers:
 		if p.has("pack") and (gone.has(p.badge) or crosses(cut,s.mules[p.pack].path) and s.mules[p.pack].phase=="out"):
+			if s.mules[p.pack].phase=="post":return
 			town.PackTrains.release(town,p)
 	for person in s.people.values():
 		if crosses(cut,person.path):return

@@ -152,7 +152,19 @@ static func recall(town, p: Dictionary) -> void:
 	if from!=p.home:
 		var rest: Array=town.route(from,p.home)
 		assert(not rest.is_empty())
-		path.append_array(rest.slice(1 if path else 0))
+		# A new specialist has already left the Hall. Use the shared
+		# part of the trip once, without doubling back through its door.
+		if reverse=="out" and from==G.HOME:
+			var joint:=0
+			while joint+1<mini(rest.size(),p.path.size()) and rest[joint+1]==p.path[joint+1]:
+				joint+=1
+			if p.position<=joint:
+				leave(s,p,"back",rest,p.position)
+				return
+			path.resize(path.size()-joint)
+			path.append_array(rest.slice(joint+1))
+		else:
+			path.append_array(rest.slice(1 if path else 0))
 	if path.size()<2:
 		if p.home==G.HOME:
 			p.phase="idle"

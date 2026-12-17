@@ -64,6 +64,17 @@ func _init() -> void:
 	assert(lead.tool=="" and lead.trade=="" and s.equipment.saw==1)
 	walk(sim,lead,"out")
 	assert(lead.tool=="saw" and lead.trade=="Sawyer" and s.equipment.saw==0 and lead.path.front()==G.HOME)
+	# Cancelling a job on either side of the Hall flag must keep
+	# the same road position without crossing back through the Hall.
+	var duration: int=lead.path.size()-1
+	for i in range(1,duration*8):
+		var recalled:=lead.duplicate(true)
+		recalled.position=i/8.0
+		var feet:=G.point(lead.path,recalled.position)
+		People.recall(sim,recalled)
+		assert(recalled.phase=="back" and recalled.path.back()==lead.home)
+		assert(feet.distance_to(G.point(recalled.path,recalled.position))<.001)
+		for tile in recalled.path.slice(1,-1):assert(not s.sites.has(tile))
 	walk(sim,lead,"ready")
 	assert(hand.phase=="ready" and s.sites[plot].present==3)
 	for p in [lead,hand]: People.recall(sim,p)
