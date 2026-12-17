@@ -2,9 +2,9 @@ extends RefCounted
 
 # Recipes and descriptions are shared by production, inspections and placement.
 const GOODS := {
+	"furniture":"Furniture", "barrel":"Barrels", "harness":"Harnesses",
 	"sand":"Sand", "olives":"Olives", "oil":"Olive oil", "glass":"Glass",
-	"fittings":"Fittings",
-	"cured":"Salted meat",
+	"fittings":"Fittings", "cured":"Salted meat",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
 	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
@@ -18,9 +18,10 @@ const SHELVES := {
 	"Country":["water","ale","hide","leather","mule","honey","ration","meat"],
 	"Mining":["coal","ore","iron","tools","gold","coin"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"],
-	"Trades":["sand","olives","oil","glass","fittings","cured"]
+	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"joiner":"Joinery", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
 	"glassworks":"Glassworks", "fitter":"Ironmonger",
 	"curer":"Salting house",
@@ -38,14 +39,17 @@ const NAMES := {
 }
 const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard"],
-	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter"],
+	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
-	"Guilds": ["brew","inn","ranch","tanner","stable"],
+	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
+	"joiner":"Fits hinges to planks for chairs and cupboards.",
+	"cooper":"Binds staves with iron hoops to make barrels.",
+	"saddler":"Stitches leather and cloth into mule harnesses.",
 	"sandpit":"Collects fine sand on a sheltered stretch of coast.",
 	"olive":"Waters the grove and gathers olives in a net.",
 	"oil":"Presses olives and fills the potter’s jars with oil.",
@@ -98,6 +102,8 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"joiner":{"board":4,"stone":2}, "cooper":{"board":3,"stone":2},
+	"saddler":{"board":3,"stone":3},
 	"sandpit":{"log":2,"board":1}, "olive":{"log":3,"board":1},
 	"oil":{"board":4,"stone":3}, "glassworks":{"board":3,"stone":5},
 	"fitter":{"board":3,"stone":4},
@@ -131,6 +137,9 @@ const GARRISONS := {
 }
 const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {
+	"joiner":{"needs":{"board":2,"fittings":1},"out":"furniture","units":2,"seconds":17},
+	"cooper":{"needs":{"board":2,"fittings":1},"out":"barrel","units":2,"seconds":15},
+	"saddler":{"needs":{"leather":2,"cloth":1},"out":"harness","units":2,"seconds":17},
 	"sandpit":{"needs":{},"out":"sand","units":3,"seconds":16},
 	"olive":{"needs":{"water":1},"out":"olives","units":3,"seconds":18},
 	"oil":{"needs":{"olives":2,"pot":1},"out":"oil","units":2,"seconds":15},
@@ -198,6 +207,7 @@ const ORDERS := [
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
 ]
 const PRICES := {
+	"furniture":11, "barrel":9, "harness":12,
 	"sand":2, "olives":3, "oil":6, "glass":6, "fittings":5,
 	"cured":4,
 	"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
@@ -234,7 +244,7 @@ static func quantity(good: String, units: int) -> String:
 	var name: String = GOODS[good].to_lower()
 	if units == 1:
 		name = {"log":"log","board":"plank","hide":"hide","mule":"mule","tools":"tool",
-			"olives":"olive","fittings":"fitting","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal"}.get(good,name)
+			"olives":"olive","fittings":"fitting","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal"}.get(good,name)
 	return "%d %s" % [units,name]
 
 static func label(goods: Dictionary) -> String:

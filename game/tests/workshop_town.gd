@@ -39,11 +39,12 @@ static func southern_road(town) -> void:
 	develop(town,HARVEST)
 	# Continue the cart track past the western watch instead of filling the
 	# single pass between the outcrop and the south-western landing.
-	for road in [[-4,4,-8,5],[-7,5,-7,2]]:
+	for road in [[-4,4,-8,5],[-7,5,-7,2],[-8,4,-8,6]]:
 		var link: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
 		assert(link=="",link)
 	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
-		[-6,6,"glassworks"],[-7,6,"fitter"]])
+		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
+		[-9,6,"joiner"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
 	develop(town,[beach])
 
