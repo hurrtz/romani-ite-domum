@@ -80,6 +80,8 @@ static func draw(on, p: Dictionary) -> void:
 			var row: float = y+(216 if info.loads.size()==2 else 240)+55*i
 			Pen.icon(on,item.good,Vector2(x+43,row+11),36)
 			on.write(Book.GOODS[item.good],x+72,row+4,16,on.IVORY,on.heavy)
+			if s.freight.has(item.order):
+				on.button(Rect2(x+235,row-16,99,26),"Follow  ›","parcel/"+str(item.order),false,"Follow this parcel through every flag","",14)
 			var route := passage(item)
 			var pt := 14 if on.length_of(route,15)>259 else 15
 			on.write(route,x+72,row+25,pt,on.FAINT)

@@ -46,6 +46,8 @@ func _draw() -> void:
 	tools()
 	if game.palette:
 		build_panel()
+	elif game.shipment.key>=0:
+		game.shipment.draw(self)
 	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
 		Carrier.draw(self,sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):

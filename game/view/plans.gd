@@ -119,6 +119,8 @@ func _draw() -> void:
 			if game.tool == "road" or candidates.has(n):
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
+	if game.shipment.key>=0:
+		game.shipment.mark(self,sim)
 	if game.resident >= 0 and game.resident < sim.s.carriers.size():
 		var person: Dictionary = sim.s.carriers[game.resident]
 		var point := Life.person_pos(person,sim,game.accumulator/sim.STEP)

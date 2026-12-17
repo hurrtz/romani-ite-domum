@@ -214,7 +214,12 @@ func stock() -> void:
 		plate(area,OCEAN)
 		centered(str(values[i]),Rect2(area.position+Vector2(0,7),Vector2(177,32)),22,MINT if i==0 else IVORY,display)
 		centered(labels[i],Rect2(area.position+Vector2(0,40),Vector2(177,29)),15,FAINT)
-	lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
+	var parcel: int = game.shipment.choose(sim,good)
+	if parcel>=0:
+		write("Reserved goods await pickup. Held goods stay at their site.",x+24,y+191,15,FAINT)
+		button(Rect2(x+535,y+169,210,35),"Follow a shipment","parcel/"+str(parcel),true,"Watch this parcel all the way to its destination","",15)
+	else:
+		lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
 	var producer: String = report.producer
 	var recipe: Dictionary = Book.RECIPES[producer]
 	var make: String = Book.NAMES[producer]

@@ -7,7 +7,7 @@ A private, offline settlement game for macOS. Choose one of four communities. Le
 Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files.
 
 1. Choose **Campaign → First Light → Set sail**. Click **Plan sawmill** and place it on a green dot near your woodcutters. Carriers will deliver the timber and stone. New sites get a road automatically.
-2. Select a good in the top bar to see where it comes from and which sites are waiting. Click a carrier to follow their route. The ledger also offers imports.
+2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a carrier for the current or last trip. **Follow carrier** stays with that person. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
 
 **Campaign** follows five letters along the Lantern Route. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.

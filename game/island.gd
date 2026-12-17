@@ -1,5 +1,6 @@
 extends Node2D
 
+const Shipment = preload("interface/shipment.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
 const Welcome = preload("interface/welcome.gd")
@@ -23,6 +24,7 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 
+var shipment := Shipment.new()
 var council := Orders.new()
 var chart := Chart.new()
 var recipes := Recipes.new()
@@ -362,6 +364,8 @@ func _process(delta: float) -> void:
 		if not move.is_zero_approx():
 			release_camera()
 		center += move.limit_length() * (600.0 * delta / magnification)
+	if shipment.key>=0:
+		shipment.refresh(self,delta)
 	if resident >= 0:
 		var hands: Array = shown().s.carriers
 		if resident >= hands.size() or hands[resident].badge != resident_badge:
@@ -395,6 +399,8 @@ func _process(delta: float) -> void:
 			sound.cue("bell")
 	plans.z_index = 1 if traffic or not tool.is_empty() else 0
 	world.life.subject = resident if not hidden_ui or follow else -1
+	if shipment.key>=0:
+		world.life.subject = shipment.runner
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
@@ -422,6 +428,7 @@ func tell(text: String) -> void:
 	message_left = 2.8
 
 func release_camera() -> void:
+	shipment.clear()
 	follow = false
 	council.following = false
 	close_up = false
@@ -456,7 +463,7 @@ func cancel(menu_if_idle := false) -> void:
 		road_start = -1
 	elif council.following:
 		council.following = false
-	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0:
+	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0 or shipment.key>=0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -536,6 +543,7 @@ func act(command: String) -> void:
 			if not watching:
 				council.handle(self,parts[0],arg)
 		"visit": visit()
+		"parcel": shipment.open(self,int(arg))
 		"follow":
 			follow = not follow
 			if follow:
