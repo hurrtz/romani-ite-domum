@@ -17,6 +17,8 @@ var related := []
 var downstream := []
 var uses := ""
 var reports := {}
+var gap := GAP
+var pitch := 91.0
 
 func open(town, good: String, preferred := "") -> void:
 	focus = good
@@ -91,10 +93,17 @@ func card(node: Dictionary, center: Vector2) -> Rect2:
 	var offset := Vector2(depth*.5-node.level,node.row-(rows-1)*.5)
 	if not downstream.is_empty():
 		center.x -= 213
-	return Rect2((center + GAP*offset - CARD*.5).round(),CARD)
+	return Rect2((center + gap*offset - CARD*.5).round(),CARD)
 
 func draw(on) -> void:
-	var size := Vector2(maxf(maxf(892,366+related.size()*136),depth*GAP.x+CARD.x+58),maxf(458,maxf(rows*GAP.y,downstream.size()*91)+238))
+	# Fit up to eight consumers or seven generations on the original
+	# 1440 × 900 canvas. The text and the mouse targets keep their size.
+	gap.x = minf(GAP.x,floorf((on.size.x-CARD.x-86)/maxi(1,depth)))
+	pitch = minf(91,floorf((on.size.y-262)/maxi(1,downstream.size())))
+	var width := maxf(892,on.length_of(uses,15,on.heavy)+68)
+	if downstream.is_empty():
+		width = maxf(width,366+related.size()*136)
+	var size := Vector2(maxf(width,depth*gap.x+CARD.x+58),maxf(458,maxf(rows*gap.y,downstream.size()*pitch)+238))
 	var box := Rect2((on.size-size)*.5,size)
 	var x := box.position.x
 	var y := box.position.y
@@ -136,13 +145,14 @@ func distribute(on, source: Rect2, center: Vector2) -> void:
 	var slots := []
 	for i in downstream.size():
 		var entry: Array = downstream[i]
-		var y: float = center.y+91*(i-(downstream.size()-1)*.5)
+		var y: float = center.y+pitch*(i-(downstream.size()-1)*.5)
 		var b := Vector2(center.x+11,y)
-		slots.append(Rect2(b-Vector2(0,40),Vector2(334,80)))
+		var height := minf(80,pitch-5)
+		slots.append(Rect2(b-Vector2(0,height*.5),Vector2(334,height)))
 		link(on,a,b,entry[1],true)
 	for i in downstream.size():
 		var panel: Rect2 = slots[i]
-		var p := panel.position
+		var p := Vector2(panel.position.x,panel.get_center().y-40)
 		var kind: String = downstream[i][0]
 		var product: String = downstream[i][2]
 		var label: String = "See all ingredients"
