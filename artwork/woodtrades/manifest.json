@@ -1,0 +1,175 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-17",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "hunter-aur",
+      "image": "4fd13e71-fa37-44fe-8adb-7fc962cebcc4",
+      "seed": 4243722,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "hunter-saffron",
+      "image": "2592b81b-2ce7-478a-9753-9a0e6d37fa67",
+      "seed": 4244451,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "hunter-fjord",
+      "image": "38e9adbd-6c4a-4812-8459-337a65d7a641",
+      "seed": 4245180,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "hunter-jade",
+      "image": "12fec181-d8ac-46c9-8005-3378af86348b",
+      "seed": 4245909,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "curer-aur",
+      "image": "7a286488-5d0b-4a84-b3b3-6d134bd51abd",
+      "seed": 4243919,
+      "width": 224,
+      "height": 224
+    },
+    {
+      "piece": "curer-saffron",
+      "image": "e55c5c6f-794d-4596-87aa-0616c2c7f459",
+      "seed": 4244648,
+      "width": 224,
+      "height": 224
+    },
+    {
+      "piece": "curer-fjord",
+      "image": "561ad930-f378-4900-bd49-32f3f2fe1980",
+      "seed": 4245377,
+      "width": 224,
+      "height": 224
+    },
+    {
+      "piece": "curer-jade",
+      "image": "2948f0b8-d6cd-404e-95e4-494c6c49fde4",
+      "seed": 4246106,
+      "width": 224,
+      "height": 224
+    },
+    {
+      "piece": "cooper-aur",
+      "image": "1302561f-7f5f-44bd-9e75-67202e54ed79",
+      "seed": 8844229,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "cooper-saffron",
+      "image": "638dc1c9-0f5f-445b-a2e1-7aa9004f5483",
+      "seed": 4244845,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "cooper-fjord",
+      "image": "5573ad67-afa8-4d21-8d2c-f1c3186c2ac9",
+      "seed": 4245574,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "cooper-jade",
+      "image": "6382b091-7cb5-4af4-b71e-b808207d72c3",
+      "seed": 4246303,
+      "width": 236,
+      "height": 240
+    },
+    {
+      "piece": "saddler-aur",
+      "image": "046a0f67-9c04-4098-bafc-e95735005ffc",
+      "seed": 4244313,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "saddler-saffron",
+      "image": "681ac9e5-ec8f-436d-84b2-a814838bcd18",
+      "seed": 4245042,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "saddler-fjord",
+      "image": "4470cbd7-04eb-4a7c-aa0d-57f112685e47",
+      "seed": 4245771,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "saddler-jade",
+      "image": "44d087f9-0638-4d64-a864-f8f1f729330b",
+      "seed": 4246500,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "joiner-aur",
+      "image": "89ee4ef1-f240-4297-84df-54b97503d7d2",
+      "seed": 4255999,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "joiner-saffron",
+      "image": "b1ab7cfa-beaf-45bb-b3ef-4f44ff32cd51",
+      "seed": 4256728,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "joiner-fjord",
+      "image": "95338a08-47ba-438f-8650-c028a8bb8eb8",
+      "seed": 4257457,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "joiner-jade",
+      "image": "6e3060ee-d2f5-4fed-abea-60e678608f5d",
+      "seed": 4258186,
+      "width": 232,
+      "height": 232
+    },
+    {
+      "piece": "fitter-aur",
+      "image": "75733fba-81ba-4846-828c-51aaac52e99a",
+      "seed": 4256196,
+      "width": 244,
+      "height": 244
+    },
+    {
+      "piece": "fitter-saffron",
+      "image": "0bcd8f05-627a-4130-8a2d-3f7f6c62467f",
+      "seed": 4256925,
+      "width": 244,
+      "height": 244
+    },
+    {
+      "piece": "fitter-fjord",
+      "image": "0d40b3b9-da7c-4d08-a6dd-13c760daf70c",
+      "seed": 4257654,
+      "width": 244,
+      "height": 244
+    },
+    {
+      "piece": "fitter-jade",
+      "image": "285cd749-8084-462b-97c2-16abbcdaa6b5",
+      "seed": 4258383,
+      "width": 244,
+      "height": 244
+    }
+  ]
+}
