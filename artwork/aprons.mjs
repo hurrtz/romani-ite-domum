@@ -1,6 +1,7 @@
 // The pivot is measured from the plot. A sound is measured from the
 // pivot, next to the object struck or handled during this batch.
 const layouts={
+  stable:{at:[-4,24],water:[21,-8],sift:[11,-8],cloth:[-45,-16],coins:[-18,-18],hooves:[3,0]},
   ranch:{at:[-3,26],water:[15,-2],sift:[6,-3],cow:[8,-8],cloth:[-45,-15]},
   brew:{at:[-3,30],water:[4,-22],brew:[4,-22],flag:[-15,-7]},
   tanner:{at:[-2,31],water:[-27,-10],scrape:[12,-20],cloth:[12,-10]}

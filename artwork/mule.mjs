@@ -226,6 +226,13 @@ export function mule(s,dir,frame,saddled=true){
   oval(spine(-17,-28),7,8,rust)
   oval(spine(-20,-31),5,7,dun)
   if(rear)tail();else head()
-  if(saddled)tack()
+  if(Array.isArray(saddled)){
+    // The keeper can lift the complete pack from the stand onto the
+    // animal. Offsets are measured in the same units as the tether.
+    const pivot=s.pivot
+    s.pivot=add(pivot,round(2*saddled[0]),round(2*saddled[1]))
+    tack()
+    s.pivot=pivot
+  }else if(saddled)tack()
   return harness
 }

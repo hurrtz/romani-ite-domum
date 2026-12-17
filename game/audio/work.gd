@@ -83,7 +83,7 @@ const SOUNDS := {
 	"mint":[["hammer",.32],["coins",.7]],
 	"pan":[["water",.27,2.1,.65],["coins",.83]],
 	"ranch":[["water",.094],["sift",.251],["cow",.426],["cloth",.857]],
-	"stable":[["hooves",.33,3,.8]],
+	"stable":[["water",.096],["sift",.232],["cloth",.527],["coins",.661],["hooves",.794,1.65,.964]],
 	"fold":[["fleece",.39],["scrape",.59]],
 	"loom":[["cloth",.12,1.12,.87]],
 	"mill":[["mill",.18,1.48,.9]],

@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"stable":preload("../art/training_atlas.gd"),
 	"ranch":preload("../art/husbandry_atlas.gd"),
 	"barracks":preload("../art/drilling_atlas.gd"),
 	"loom":preload("../art/spinning_atlas.gd"),
@@ -42,9 +43,11 @@ const YARDS := {
 	"tanner":preload("../art/tanning_atlas.gd")
 }
 const ANIMALS := {
+	"stable":preload("../art/paddock_atlas.gd"),
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"stable":preload("../art/held_training_atlas.gd"),
 	"brew":preload("../art/held_brewing_atlas.gd"),
 	"tanner":preload("../art/held_tanning_atlas.gd")
 }

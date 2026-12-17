@@ -59,7 +59,7 @@ const SHIFTS := {
 	"yard":[["Driving wooden pegs"],["Sawing the planks"],["Hoisting timber"]],
 	"well":[["Winding up the bucket",.62,"Drawing water"]],
 	"ranch":[["Filling the trough",.17,"Pouring grain",.31,"Tending the cow",.45,"Brushing the cow",.79,"Taking down a hide",.9,"Carrying the hide"]],
-	"stable":[["Carrying the feed",.3,"Tending a mule"]],
+	"stable":[["Filling the trough",.17,"Pouring grain",.29,"Brushing the mule",.46,"Lifting the pack",.61,"Fastening the cinch",.69,"Taking the lead",.76,"Leading the mule"]],
 	"kiln":[["Bringing in timber",.28,"Tending the kiln",.82,"Carrying charcoal"]],
 	"mine":[["Pushing the cart",.1,"Loading the ore",.5,"Hauling the ore"]],
 	"foundry":[["Charging the furnace",.28,"Smelting the ore",.82,"Lifting an iron bar"],["Pumping the bellows"]],
