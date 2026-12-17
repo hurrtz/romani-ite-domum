@@ -202,7 +202,7 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 	if s.tick<p.since or path.size()<=1 or pos>=path.size()-1:
 		return pos
 	var i:=floori(pos)
-	var next:=pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving)
+	var next:=G.walk(s,path,pos,fraction*pace)
 	if outside(p) and s.sites.has(p.site):
 		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
 			next=pos+fraction/approach_ticks(s,p)

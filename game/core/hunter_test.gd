@@ -23,7 +23,7 @@ func _init() -> void:
 	var deliveries := {}
 	var served := 0
 	var last := 0
-	for i in 3100:
+	for i in 6400:
 		sim.advance()
 		if b.has("hunt"):
 			var id: int = b.hunt.animal
@@ -70,6 +70,9 @@ func _init() -> void:
 			var stock:=sim.total_stock()
 			served=last-stock.meat
 			assert(sim.s.made.get("hide",0)==stock.hide+sim.s.made.get("leather",0)/2)
+			# Direct household deliveries can absorb the entire catch before
+			# the first surplus shipment to storage on a slower hill road.
+			if i>=3100 and deliveries.has_all(["hall","house","tanner"]) and both.size()==2 and served>=2 and sim.s.made.get("leather",0)>=8 and returners.size()<sim.s.made.hide:break
 	assert(phases.size()==6 and both.size()==2)
 	assert(served>=2 and sim.s.made.leather>=8)
 	assert(deliveries.has_all(["hall","house","tanner"]))

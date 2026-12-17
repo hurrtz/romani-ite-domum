@@ -263,7 +263,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if p.loaded:
 		target += 1 if p.forward else -1
 	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
-	var cost := G.time_cost(line[i],line[i+1],s.paving)
+	var backward:=int(target<p.position)
+	var cost:=G.time_cost(line[i+backward],line[i+1-backward],s.paving,s.rise)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
 	if p.get("harness",false):
 		pace *= 1.15

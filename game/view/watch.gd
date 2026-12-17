@@ -9,7 +9,7 @@ const Guard = preload("../core/garrison.gd")
 const Book = preload("../core/catalog.gd")
 
 static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
-	var pos:=Doors.distance(g,alpha,s.paving)
+	var pos:=G.walk(s,g.path,g.position,alpha)
 	var first:int=g.path.front()
 	var last:int=g.path.back()
 	var start:=Doors.entry(s,first) if s.sites.has(first) else Vector2.ZERO

@@ -219,8 +219,8 @@ func notify(message: String, event := "") -> void:
 func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner)
-		paths[key] = {"path":path, "time":G.duration(path,s.paving)}
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner,{},[],s.rise)
+		paths[key] = {"path":path, "time":G.duration(path,s.paving,s.rise)}
 	return paths[key]
 
 func route(start_cell: int, end_cell: int) -> Array:
