@@ -50,6 +50,8 @@ func run() -> void:
 	assert(sim.pave(high,low)=="")
 	assert(s.rise[high]>s.rise[low]+9)
 	s.tick=10
+	assert(Relay.stride(.32,5,1.)>Relay.stride(.32,6,1.))
+	assert(Relay.stride(.32,5,1.)<.405)
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:
@@ -69,7 +71,7 @@ func run() -> void:
 			for loaded in [false,true]:
 				var up:=pace(sim,low,high,true,loaded,animal)
 				var downhill:=pace(sim,low,high,false,loaded,animal)
-				assert(up<downhill and absf(up*outward-downhill*inward)<.0001)
+				assert(up<downhill and downhill*sqrt(2.)<.405)
 				assert(is_equal_approx(up,pace(sim,high,low,false,loaded,animal)))
 		var speed:=pace(sim,low,high,true,true,false)
 		assert(speed>previous)

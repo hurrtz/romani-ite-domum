@@ -238,6 +238,16 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
+# Leave room for a full stride at a shelf or corner. A mule with
+# provisions, paving and a harness can otherwise slip nearly half a
+# plot downhill in one step. Each bonus still helps at a fast trot.
+static func stride(step:float,cost:int,span:float) -> float:
+	var progress:=step*10./cost*span
+	if progress>.26:
+		var surplus:=progress-.26
+		progress=.26+surplus/(1.+7.*surplus)
+	return progress/span
+
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
@@ -270,7 +280,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		pace *= 1.15
 	if p.loaded:
 		pace *= 1.0-.05*(hands(s,p)-1)
-	var next := move_toward(p.position,target,pace * 10 / cost)
+	var span:=1. if line[i+1]-line[i] in G.STEPS else sqrt(2.)
+	var next := move_toward(p.position,target,stride(pace,cost,span))
 	p.velocity = next - p.position
 	p.position = next
 	# Keep the distance actually travelled, even on the last fractional
