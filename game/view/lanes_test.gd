@@ -16,15 +16,18 @@ func _init() -> void:
 	var obscured := 0
 	var through := 0
 	var scene := Life.new()
-	for tick in 6100:
+	for tick in 10800:
 		sim.advance()
-		if tick%5 != 0:
-			continue
 		var town = sim.rival
+		var stances:=Life.roads(town,tick%17/17.0)
 		var spots := PackedVector2Array()
 		var bodies := PackedVector2Array()
 		for p in town.s.carriers:
-			var pos := Life.person_pos(p,town,0.0)
+			if not p.has("staff"): continue
+			var stance: Dictionary=stances[p.id]
+			# The centre of a two-person load is unoccupied. Measure the lead
+			# resident, then every member of both teams, including the mule.
+			var pos: Vector2=stance.feet[0]
 			samples += 1
 			for prev in spots:
 				var gap := (pos-prev).abs()
@@ -35,11 +38,8 @@ func _init() -> void:
 			spots.append(pos)
 			# Every helper and pack animal needs room, even when both
 			# endpoints of the next section are busy. Sample between ticks.
-			var here := Life.person_pos(p,town,tick%17/17.0)
-			var v := G.pos(p.line.back())-G.pos(p.line.front())
-			var group := Life.Freight.formation(here,v,Life.Haul.hands(town.s,p),Life.Haul.gather(town.s,p,tick%17/17.0))
-			if Life.has_animal(p,town):
-				group.append(here-Life.team_offset(p,town))
+			var group: Array=stance.feet.duplicate()
+			if stance.animal.is_finite(): group.append(stance.animal)
 			for foot in group:
 				participants += 1
 				for prev in bodies:
@@ -54,7 +54,7 @@ func _init() -> void:
 			if not p.mule or not p.loaded:
 				continue
 			teams += 1
-			var animal := pos - Life.team_offset(p,town)
+			var animal: Vector2=stance.animal
 			scene.carriers = {p.id:pos}
 			scene.mules = {p.id:animal}
 			assert(scene.find_person(animal - Vector2(0,12)) == p.id)
@@ -64,7 +64,7 @@ func _init() -> void:
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	assert(samples > 30000 and teams > 1)
-	assert(close*40 < samples and hidden*1000 < samples)
+	assert(close*40 < samples and hidden*1000 < samples,str([samples,close,hidden]))
 	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
 	assert(participants>41000 and overlaps*30<participants)
 	assert(obscured*500<participants and through==0)

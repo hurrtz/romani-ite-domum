@@ -52,7 +52,7 @@ func run() -> void:
 	game.act("close")
 	Growth.expand(game.sim)
 	var town = game.shown()
-	await measure("Expanded island, %d plots, %d carriers at 4x" % [town.s.sites.size(),town.s.carriers.size()])
+	await measure("Expanded island, %d plots, %d residents, %d road sections at 4x" % [town.s.sites.size(),town.s.people.size(),town.s.carriers.size()])
 	usage("Full town")
 	for region in range(1,5):
 		var island=game.Sim.new()
