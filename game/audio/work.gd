@@ -282,6 +282,10 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.kind=="quarry" and id=="granite":
 		var ways:Array=town.gathering_routes(cell,"quarry")
 		if ways:return G.pos(ways[0][-1])
+	if b.ready and b.kind in Anchors.BENCHES:
+		var bench:Dictionary=Anchors.BENCHES[b.kind]
+		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
+		return G.pos(cell)+(bench.at+bench.get(id,Vector2.ZERO))*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
 		var pin:Vector2

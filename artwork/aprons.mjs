@@ -1,0 +1,15 @@
+// The pivot is measured from the plot. A sound is measured from the
+// pivot, next to the object struck or handled during this batch.
+const layouts={
+  brew:{at:[-3,30],water:[4,-22],brew:[4,-22],flag:[-15,-7]},
+  tanner:{at:[-2,31],water:[-27,-10],scrape:[12,-20],cloth:[12,-10]}
+}
+
+export function aprons(){
+  const lines=['const BENCHES := {']
+  for(const [kind,{at,...pins}] of Object.entries(layouts)){
+    const parts=Object.entries({at,...pins}).map(([name,[x,y]])=>'"'+name+'":Vector2('+x+','+y+')')
+    lines.push('\t"'+kind+'":{'+parts.join(', ')+'},')
+  }
+  return lines.join('\n')+'\n}\n'
+}

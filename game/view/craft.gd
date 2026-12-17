@@ -51,6 +51,7 @@ static func source(kind: String, culture: int, phase: float) -> int:
 # Freestanding benches stay in the forecourt. A prop fitted into a
 # building moves with that elevation, right down to the worker's feet.
 static func pivot(kind:String, nation:int) -> Vector2:
+	if kind in Pen.Measurements.BENCHES:return Pen.Measurements.BENCHES[kind].at
 	if kind=="barracks":return YARDS.barracks.LINE
 	if kind in ["loom","mill"]:return Vector2(-1,23)
 	if kind=="well":return Vector2(0,12)
@@ -61,7 +62,9 @@ static func axis(kind:String,nation:int,side:int) -> Vector2:
 	if kind=="well":
 		var toward:Vector2=Pen.Measurements.TROUGHS[nation]
 		return Pen.direction(nation,kind,side)*Vector2(signf(toward.x),1)
-	return Pen.direction(nation,kind,side) if kind in ["oven","mill","loom","barracks","quartermaster"] else Vector2.ONE
+	if kind in ["oven","mill","loom","barracks","quartermaster"] or kind in Pen.Measurements.BENCHES:
+		return Pen.direction(nation,kind,side)
+	return Vector2.ONE
 
 static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector2:
 	var foot:Vector2=YARDS[kind].CAST[role][frame]

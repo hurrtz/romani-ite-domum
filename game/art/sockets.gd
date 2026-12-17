@@ -19,6 +19,10 @@ const WALLS := {
 		[Vector3(-67, -42, 17), Vector3(50, -43, 18), Vector3(-11, -11, 19)]
 	],
 }
+const BENCHES := {
+	"brew":{"at":Vector2(-3,30), "water":Vector2(4,-22), "brew":Vector2(4,-22), "flag":Vector2(-15,-7)},
+	"tanner":{"at":Vector2(-2,31), "water":Vector2(-27,-10), "scrape":Vector2(12,-20), "cloth":Vector2(12,-10)},
+}
 const TARGETS := [Vector2(-49.5, -12.5), Vector2(-47, -12.5), Vector2(-38, -10), Vector2(-44.5, 0.5)]
 const VILLAGE := ["lodge","saw","quarry","house","farm","pier","forester","terrace","mill","oven","fold","loom","wharf","light","yard","well","picket","post","barracks","fort","citadel","quartermaster","brew","ranch","tanner","stable","apiary","pantry","inn","market"]
 const BEACONS := [Vector2(-25, -75.5), Vector2(-19, -72), Vector2(-22, -80), Vector2(-21, -72)]
