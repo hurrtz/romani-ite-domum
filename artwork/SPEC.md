@@ -124,3 +124,7 @@ The generation used a two-storey home, balcony and laundry, with the door on the
 | Saffron League | [saffron.png](homes/saffron.png) | `840e404b-aaab-58f4-a55e-f1c481afcee9` |
 | Fjord Clans | [fjord.png](homes/fjord.png) | `2156b26a-0aea-5b82-818f-d0af9f1adc6d` |
 | Jade Rivers | [jade.png](homes/jade.png) | `cf34e62b-179a-5161-8eb7-9118808a9705` |
+
+## Tools at the Hall
+
+**Decision · 2026-12-17.** Give the Hall's 36 types of equipment an identifiable silhouette at inventory size. Keep the tool kit trade good distinct from the fitted tools a resident can carry. Use [local sources](tools/sources.json) commissioned via PixelLab with the village's existing kit as the style reference. [Assemble](tools.mjs) the selected transparent 48-pixel sources and the matching key order offline. Run `node artwork/tools.mjs` to rebuild these assets. Verify the sheet, margins and key order with `scripts/check-art`.

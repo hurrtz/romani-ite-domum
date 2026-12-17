@@ -1,0 +1,332 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-17",
+  "style": "Alderwake tool kit from goods.png",
+  "requests": [
+    {
+      "piece": "spade",
+      "image": "7ea9e5e3-8939-50a7-b32b-4750ae191cfb",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Sturdy iron spade with a D-shaped wooden grip and a long ash handle, wide silver blade at bottom left"
+    },
+    {
+      "piece": "hammer",
+      "image": "703ce8a8-f59e-5bb2-83f9-2419732d16f7",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Joiner's iron claw hammer with a hickory handle, iron head at upper right"
+    },
+    {
+      "piece": "mallet",
+      "image": "ddd6474b-7de5-58d1-979c-82f7ba68a607",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Wooden roofer's mallet with a cylindrical oak head bound in two bronze hoops"
+    },
+    {
+      "piece": "block",
+      "image": "93446d2c-01a5-511c-b2b2-4c6e61b0254a",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Oak pulley block with a loop of hemp rope and glinting iron hook"
+    },
+    {
+      "piece": "chisel",
+      "image": "07fd06c6-cec6-571e-b506-36e076451224",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Stonemason's great steel chisel with a knurled grip and bright flat cutting edge"
+    },
+    {
+      "piece": "axe",
+      "image": "4eae86d5-a8e5-5af7-9a0d-ce503454c036",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Small woodcutting axe with a wedge steel head and curved oak handle, blade at upper right"
+    },
+    {
+      "piece": "saw",
+      "image": "d5cf567a-0ea7-574c-bf51-013a585e3c8c",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Traditional carpentry handsaw, triangular silver blade with sharp serrations and a carved wooden handle at lower left"
+    },
+    {
+      "piece": "pick",
+      "image": "2a5f78a4-c178-58a5-959d-30663c7890ce",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Two point steel pickaxe, long wood handle, dark steel glinting head at top"
+    },
+    {
+      "piece": "sickle",
+      "image": "7e31ed26-d2f4-5133-a27a-7b8d1a9d3ad4",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Curved harvesting sickle with a wide crescent silver blade and short ash wood grip"
+    },
+    {
+      "piece": "shears",
+      "image": "82824216-c84d-5ae7-9f5f-8decc0924b30",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Old wool shears made of forged spring steel, V-shaped with a loop at one end and two blades at the other"
+    },
+    {
+      "piece": "hoe",
+      "image": "3a9caa56-f59f-56d7-90dc-a14fa8ee5a4d",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Gardener's hoe, slim wooden pole with a flat broad angled iron blade"
+    },
+    {
+      "piece": "bow",
+      "image": "04cc38d7-5978-5f16-ace3-5151bf0d5340",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Hunter's wooden recurve hunting bow with a gold leather handgrip and visible taut string, unarmed by itself"
+    },
+    {
+      "piece": "rod",
+      "image": "726c5e25-b044-5f33-86bc-b19994dcf145",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Simple wooden fishing rod with a reel, curved line and small red and white bobber"
+    },
+    {
+      "piece": "pan",
+      "image": "c3ebae80-83ca-5faf-9fae-9ba04158e271",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Black cast iron frying pan with polished rim and a short curved handle"
+    },
+    {
+      "piece": "ladle",
+      "image": "bb08c5e1-78db-5c99-b235-7193dff800e9",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Long traditional wooden brewer's stirring paddle with three holes in the spoon bowl"
+    },
+    {
+      "piece": "knife",
+      "image": "018630fc-a75d-5489-8b5b-e4b4153893a8",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Curved broad leatherworker's paring knife with short wooden handle"
+    },
+    {
+      "piece": "peel",
+      "image": "617d2be8-20c9-5dd9-8f42-f2e8f1030999",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Warm wooden baker's peel. Flat round spade with short handle and a small golden baguette on the paddle"
+    },
+    {
+      "piece": "crook",
+      "image": "c4968a55-8b19-5251-b5fd-b28e0787092a",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Long crook made of golden ash, gracefully curved tip with leather grip, tending livestock"
+    },
+    {
+      "piece": "shuttle",
+      "image": "012c53ed-5df1-52a4-b34b-ce49a3b5d9a1",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Weaving shuttle of orange oak with blue thread coiled on the bobbin, diagonally slanted"
+    },
+    {
+      "piece": "pail",
+      "image": "13176b65-b577-5d22-80bf-de5606c1c6d5",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Wooden bucket with dark iron hoops and a loop handle, half full of milk"
+    },
+    {
+      "piece": "book",
+      "image": "18457bf1-9aae-51c2-a43a-e51bc813eefe",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Closed dark teal leather accounts book with gold fittings, a little red ribbon and parchment page edges"
+    },
+    {
+      "piece": "quill",
+      "image": "d0db7195-b08e-5a7a-a93f-c53db472c79a",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Large white goose quill with dark nib in a tiny dark blue ink pot"
+    },
+    {
+      "piece": "basket",
+      "image": "cf98fa4b-5c73-5695-8688-f5621efb542d",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Slanting golden woven wicker gathering basket with large handle"
+    },
+    {
+      "piece": "hook",
+      "image": "fe5c4d54-0b09-544a-858e-d40077948f3f",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Large iron cargo hook with a short brown handle and red wrapping, used by dock porters"
+    },
+    {
+      "piece": "rake",
+      "image": "d6a6c790-e4e6-5528-9383-a25ea63ae1e9",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Wooden rake with six broad teeth and long wooden handle, to rake salt or grain"
+    },
+    {
+      "piece": "sieve",
+      "image": "bbcfd40c-0772-59b0-acdc-413d38d8d626",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Small round wooden grain sieve with a fine mesh bottom and a tan rim, seen from above at an angle"
+    },
+    {
+      "piece": "tongs",
+      "image": "916922c3-cea7-5a98-af57-4433f2ae16e9",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Forged blacksmith's tongs, two long wrought iron levers riveted at the middle with gripping jaws, bright steel edges"
+    },
+    {
+      "piece": "bellows",
+      "image": "4d836dc6-f1bd-5568-a463-4b8f89b7a567",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Red leather and oak hand bellows with brass nozzle, blacksmith's forge tool"
+    },
+    {
+      "piece": "file",
+      "image": "cfa1d83d-13d6-5f96-833f-02e5e2d2aa5d",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Long metalworking file with crosshatched steel flat blade and hardwood handle"
+    },
+    {
+      "piece": "plane",
+      "image": "2aa8da34-c02f-5585-8711-0f2b87b0e9fe",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Compact maple joiner's hand plane, steel metal cutter and two turned wooden knobs top"
+    },
+    {
+      "piece": "awl",
+      "image": "e5da3c80-7d51-5e04-a022-51845ed44bba",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Saddler's stout leather stitching awl with oak knob handle, curved steel point and yellow thread"
+    },
+    {
+      "piece": "spindle",
+      "image": "91f86725-62eb-548c-980f-8af360562d6b",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Traditional wooden drop spindle wound with fluffy white yarn and hanging thread"
+    },
+    {
+      "piece": "paddle",
+      "image": "00e13954-f357-5838-84dd-87638bf8f857",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Wooden rowing oar, long shaft with a single flat wide blade in blue and gold"
+    },
+    {
+      "piece": "shield",
+      "image": "b93872ea-1d1f-5d2d-8abd-e578c4250f65",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Small round circular wooden shield with a brass boss and steel rim, painted vermilion and gold"
+    },
+    {
+      "piece": "bugle",
+      "image": "279843aa-70ce-54ee-aa9d-f33be405ac94",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Curved polished brass signal horn with a leather strap, simple horn, no valves"
+    },
+    {
+      "piece": "pipes",
+      "image": "3ceabb7e-1b2f-5787-bff2-a38efb18cc01",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Glass blower's long iron blowing tube with a bright orange molten glass bubble at the end"
+    }
+  ],
+  "prompt": "One isolated object on a completely transparent background. {subject}. Clear iconic silhouette recognizable when displayed tiny, rich saturated flat pixel clusters with selective dark plum outlines, warm light and polished highlights like a high quality medieval inventory sprite. Diagonal composition, the object nearly fills a square tile with a small margin. No text, no decorations, no frame, no ground or people."
+}
