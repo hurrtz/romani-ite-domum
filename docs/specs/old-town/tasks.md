@@ -14,7 +14,7 @@ Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../islan
 - [x] Picket, watch post, barracks, fort, citadel and quartermaster. Check sight lines for every garrison size, training, marches and arrival. Preserve the purpose of each building.
 - [x] Brewery, cattle farm, tannery, stable, apiary, smokehouse, inn and market. Keep the trades, livestock and the distinction between local supplies and a sale visible.
 - [x] Hunter, salting house, cooper, saddler, joiner and fitter. Check tools, benches and the connection between field and workshop.
-- [ ] Kiln, mine, foundry, smith, gold panning, mint and glassworks. Align flues and fire with working machinery.
+- [x] Kiln, mine, foundry, smith, gold panning, mint and glassworks. Align flues and fire with working machinery.
 - [ ] Clay, pottery, salt, milk, cheese, orchard, fruit press, kitchen, sand, olive grove and oil press. Preserve the outdoor work areas and recognise each crop and product from the street.
 - [ ] Storehouse, trading house and exchange. Show the real stock, sales and portions that actually change hands. Check nearby roads and moving goods.
 - [ ] Look at the plan, building site, finished street and miniatures on all shores at normal and close zoom. Check the morning, winter, dusk and a busy crossing. Verify movement, saving, sound and the exported Mac build.

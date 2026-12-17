@@ -84,3 +84,5 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 **Decision · 2026-12-17.** Sound the market blind, pen, stamp and shell payment where the seller and clerk use them. Let the listener hear the inn tap, a tray set down, honey dripping or the cook stirring a meal, then a toast. The [inn](../view/taproom_test.gd) and [market](../view/merchants_test.gd) check the timing and position of each cue on all four shores.
 
 **Decision · 2026-12-17.** [Record tool contacts](../../artwork/yard.mjs) as positions in each piece’s animation. Repeat across the batch and round to the nearest work frame. Use the actual hearth of each ironmonger. Follow the curer down the hooks, the saddler from the first collar to the second, and the two carpenters to each landing place. [Verify](../view/fitted_test.gd) the number and order of calls on top of the output counts.
+
+**Decision · 2026-12-17.** Match the working sounds to the rake, mine bucket, anvil, sluice, coin die and glass bench. Use the aperture and hand positions of the current building. A [paused batch](../view/metal_test.gd) makes no further working sounds, even with a hot furnace visible.
