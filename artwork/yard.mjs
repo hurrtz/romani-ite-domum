@@ -107,3 +107,17 @@ function footprints(name,cast){
   result.push('}','')
   appendFileSync('game/art/'+name+'_atlas.gd',result.join('\n'))
 }
+
+// Count only work frames. Repeated pieces in a batch share the
+// choreography. Round once to the frame that actually shows contact.
+export function cues(name,count,events,times=1){
+  const list=[]
+  let last=0
+  for(let i=0;i<times;i++)for(const [id,t] of events){
+    const f=round((i+t)/times*(count-2))
+    if(f<=last||f>=count-2)throw Error('Overlapping or missing cue for '+name+' '+id)
+    list.push('["'+id+'",'+(f/(count-2)).toFixed(8)+']')
+    last=f
+  }
+  appendFileSync('game/art/'+name+'_atlas.gd','\nconst CUES := ['+list.join(',')+']\n')
+}

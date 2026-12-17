@@ -1,5 +1,4 @@
-import {appendFileSync} from 'node:fs'
-import {actor,at,rivet,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
+import {actor,cues,at,rivet,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 import {openings} from './woodtrades.mjs'
 import {layouts} from './aprons.mjs'
 import {coals,hot,blend} from './fire.mjs'
@@ -179,11 +178,4 @@ function scene(s,n,f,t,active){
 }
 
 sheet('fittings',frames,(s,n,f,t)=>scene(s,n,f,t,true),(s,f,t)=>scene(s,0,f,t,false))
-const cues=[]
-for(let i=0;i<3;i++){
-  for(const [id,t] of [['fire',.04],...waves.map(t=>['anvil',t]),['sizzle',.664],['coins',.81]]){
-    const f=round((i+t)/3*(frames-2))
-    cues.push('["'+id+'",'+(f/(frames-2)).toFixed(8)+']')
-  }
-}
-appendFileSync('game/art/fittings_atlas.gd','\nconst CUES := ['+cues.join(',')+']\n')
+cues('fittings',frames,[['fire',.04],...waves.map(t=>['anvil',t]),['sizzle',.664],['coins',.81]],3)
