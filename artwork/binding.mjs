@@ -64,7 +64,7 @@ function salting(s,n,f,t){
   const hang=ease(.8,.96,t)
   const load=[round(-4+hang*20),round(-14-hang*1-4*sin(hang*Math.PI))]
   const away=ease(.965,1,t)*6
-  actor(s,n,21,f,[load[0]-14-away*.5,5],{near:[load[0]-4-away,load[1]-6],far:[load[0]-away,load[1]-9],lean:1,dip:1,nod:-1,step:true},()=>{
+  actor(s,n,21,f,[load[0]-14-away*.5+5*(1-ease(.8,.838,t)),5],{near:[load[0]-4-away,load[1]-6],far:[load[0]-away,load[1]-9],lean:1,dip:1,nod:-1,step:true},()=>{
     s.line(load[0]-4,load[1]-9,load[0],load[1]-12,shine)
     s.line(load[0],load[1]-12,load[0]+1,load[1]-8,light)
     at(s,...load,()=>cured(s))

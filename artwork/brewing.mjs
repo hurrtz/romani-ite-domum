@@ -105,7 +105,7 @@ function tip(s,n,f,t,bucket){
 function mash(s,n,f,t){
   const u=ease(.17,.24,t),v=ease(.712,.774,t),phase=t*10.4*tau
   const stir=u-v
-  const x=round(-29+7*u+v*-5+sin(phase)*stir*1.6),y=3
+  const x=round(-29+7*u+v*-2+sin(phase)*stir*1.6),y=round(3+8*v)
   const tip=[round(mix(-18,3+cos(phase)*10,stir)),round(mix(-1,rim+sin(phase)*3,stir))]
   const grip=[round(x+6+stir*2+cos(phase)*2*stir),round(-19-(8+sin(phase)*2)*stir)]
   const forward=point(grip,tip,.38)

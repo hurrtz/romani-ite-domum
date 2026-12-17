@@ -33,7 +33,7 @@ function digging(s,n,f,t){
   const down=ease(.01,.21,u)-ease(.33,.56,u)
   const tip=ease(.27,.58,u)-ease(.71,1,u)
   const shake=sin(t*tau*18)
-  const rise=ease(.825,.85,t)
+  const rise=ease(.804,.85,t)
   const sway=round(shake*2+rise*17),level=round(-18+shake-2*rise)
   const basketY=round(4-rise*15)
   at(s,0,basketY,()=>{
@@ -57,7 +57,7 @@ function digging(s,n,f,t){
       s.dot(sway+sin(i*4)*6,level+2+v*9,sand[i%3])
     }
   })
-  const x=round(-31+6*tip+13*rise)
+  const x=round(-31+6*tip*(1-rise)+13*rise)
   const near=[x+3,round(-20+11*down-2*tip)]
   const end=[round(-17+tip*12),round(-11+9*down-12*tip)]
   const angle=Math.atan2(end[1]-near[1],end[0]-near[0])

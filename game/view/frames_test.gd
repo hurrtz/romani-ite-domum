@@ -36,6 +36,9 @@ func check_workers() -> void:
 			assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
 			for frame in range(1,sheet.PER_BANK):
 				var foot:Vector2=sheet.CAST[role][frame]
+				if frame>1:
+					var last:Vector2=sheet.CAST[role][frame-1]
+					assert(last.distance_to(foot)<4.5,str([kind,frame,role,last,foot]))
 				var sample:Vector2=sheet.PIVOT+(foot-Vector2(0,12))*sheet.DENSITY
 				for culture in 4:
 					var pose:int=frame+culture*sheet.PER_BANK

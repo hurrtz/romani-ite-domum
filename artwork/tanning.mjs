@@ -52,7 +52,7 @@ function roll(s,x,y,col,wet=false){
 }
 
 function dip(s,n,f,t){
-  const enter=ease(0,.067,t),lift=ease(.19,.245,t)
+  const enter=ease(0,.067,t),lift=ease(.128,.25,t)
   const soak=enter*(1-lift)
   const bob=sin(t*tau*14)
   const x=round(-49+enter*9+lift*35),y=round(-6+11*enter+lift*5)

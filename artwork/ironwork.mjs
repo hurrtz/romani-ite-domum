@@ -144,17 +144,17 @@ function ironmonger(s,n,f,t){
   if(!f)return
   const batch=Math.min(2,Math.floor(t*3))
   const u=t*3-batch
-  const begin=ease(.03,.24,u)
-  const finish=ease(.77,.91,u)
-  const back=batch<2?ease(.91,1,u):0
-  const glow=1-ease(.22,.91,u)
+  const begin=ease(.0,.18,u)
+  const finish=ease(.58,.765,u)
+  const back=batch<2?ease(.77,1,u):0
+  const glow=1-ease(.18,.765,u)
   const walk=1-begin-finish+back*2
   const x=round(-17+walk*14),p=round(4+Math.abs(walk)*3)
   const plate=round(7-13*begin-20*finish)
   const h=round(-23+4*begin+13*finish)
-  const len=round(10+ease(.19,.75,u)*7)
-  const m=toolstroke([-3,h-2],u*7)
-  const hitting=u>.2&&u<.79
+  const len=round(10+ease(.18,.58,u)*7)
+  const m=toolstroke([-3,h-2],u*9)
+  const hitting=u>.16&&u<.60
   const tong=[plate-6+back*32,h-2-back*15]
   const lift=round(m.down*2)
   actor(s,n,22,f,[x,p],{near:hitting?m.wrist:[x-3,p-15],far:tong,lean:hitting?2+lift:2,dip:hitting?lift:(finish-back)*6,nod:1,grips:2,step:walk!==0},()=>{
@@ -162,7 +162,7 @@ function ironmonger(s,n,f,t){
     strap(s,plate,h,glow,len)
     if(hitting){
       tap(s,m,true)
-      if(m.down>.8)flecks(s,6,m.head,u*7,16,12,[light,hot[1],shine])
+      if(m.down>.8)flecks(s,6,m.head,u*9,16,12,[light,hot[1],shine])
     }
   })
   for(let j=0;j<batch;j++)strap(s,-32+j,-1-j*3,0,17)

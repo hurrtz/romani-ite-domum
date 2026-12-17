@@ -38,24 +38,25 @@ function packs(s,n,f,t){
   if(!f)return
   // Five packs at each table on two successive turns of the shift.
   const part=t>=1?1:t*2%1
-  const p=ease(.05,.2,part)
+  const p=ease(.01,.13,part)-ease(.14,.24,part)
   const u=ease(.26,.41,part)
   const v=ease(.44,.57,part)
-  const bind=ease(.61,.76,part)
-  const out=ease(.78,1,part)
+  const bind=ease(.58,.696,part)
+  const out=ease(.696,.818,part)
+  const back=ease(.818,1,part)
   const step=sin(part*tau*12)
   const food=part>.23&&part<.46
   const x=round(-16+(food?u:p)*12)
   const y=round(-17-1*(food?u:p)-2*sin((food?u:p)*Math.PI))
   const joint=[x,y]
   const jar=[round(19-10*v),round(-9-6*v)]
-  const a=round((part<.46?x-15:-18)+out*26)
-  const b=round(30-v*7-4*bind+out*26)
+  const a=round((part<.46?x-15:-18)+out*26-39*back)
+  const b=round(30-v*7-4*bind+out*26-15*back)
   const px=round(out*26),py=round(-11+out*6-4*sin(out*Math.PI))
   const folding=part>.6
   if(t>.5)for(let i=0;i<3;i++)bag(s,27+i*8,1+i*3,1)
-  const l=part<.46?[x-5,y-1]:[px-8+step*2,py-7+step*2]
-  const r=folding?[px+9-step*2,py-7-step*2]:[jar[0]+5,jar[1]-7]
+  const l=part<.46?[x-5,y-1]:[px-8+step*2-39*back,py-7+step*2-6*back]
+  const r=folding?[px+9-step*2-12*back,py-7-step*2-8*back]:[jar[0]+5,jar[1]-7]
   actor(s,n,14,f,[b,0],{near:r,far:[r[0]-5,r[1]-3],left:true,dip:1+sin(t*tau*9),lean:3,nod:1,step:out>0||v>0&&v<1,grips:2},()=>{
     if(!folding){
       vessel(s,...jar,5,true)
@@ -69,7 +70,7 @@ function packs(s,n,f,t){
     if(part<.24)at(s,...joint,()=>cured(s))
     else if(food)loaf(s,x,y-3)
     bag(s,px,py,Math.min(part*1.12,1))
-    if(part>.55&&part<.82){
+    if(part>.55&&part<.696){
       s.line(l[0],l[1],0,-18,shine)
       s.line(r[0],r[1],0,-18,shine)
       s.dot(-2,-18,light)

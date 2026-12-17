@@ -14,8 +14,8 @@ function joiner(s,n,f,t){
     const enter=ease(0,.105,t)
     const x=round(-20+enter*5),y=round(-19+enter*6)
     const q=(t-.1)*tau*4/.3
-    const u=round(-4+(t>.1?sin(q)*6:0)),v=y-7
-    const px=round(-17+sin(q)*5)
+    const px=round(-22+(5+sin(q)*4)*ease(.105,.157,t)-3*ease(.36,.4,t))
+    const u=Math.min(px+13,round(-4+(t>.1?sin(q)*6:0))),v=y-7
     if(t<.105){
       const offset=round(4*(1-enter))
       actor(s,n,10,f,[x+41,-2-offset],{near:[x+31,y-1],far:[x+29,y-4],lean:2,dip:2*enter,left:true,step:true,nod:1})
@@ -25,7 +25,7 @@ function joiner(s,n,f,t){
       return
     }
     const progress=ease(.105,.18,t)
-    actor(s,n,10,f,[26,0],{near:[x+31,y-1],far:[x+28,y-2],lean:3,dip:2+sin(q),left:true,nod:1})
+    actor(s,n,10,f,[26-round(6*ease(.35,.4,t)),0],{near:[x+31,y-1],far:[x+28,y-2],lean:3,dip:2+sin(q),left:true,nod:1})
     actor(s,n,8,f,[px,4],{near:[u-3,v+1],far:[u+3,v],lean:4+2*sin(q),dip:2+cos(q),nod:1,step:progress<1,grips:2},()=>{
       plank(s,x,y,31)
       s.rect(u-7,v,15,4,ink);s.rect(u-6,v+1,13,2,oak)
