@@ -60,7 +60,15 @@ func run() -> void:
 			sim.advance()
 			if sim.s.mission.is_empty():
 				break
-		assert(onsite()==7 and sim.s.guards[0].xp==16)
+		assert(sim.s.mission.is_empty() and sim.s.guards[0].xp==16)
+		# Six guards pass indoors together. The sentry stays on watch.
+		assert(Watch.Guard.roster(sim.s,site).size()==7 and onsite()==1)
+		assert(sim.s.guards.filter(func(g):return g.get("arrived")==sim.s.tick).size()==6)
+		await frame("inside%d"%culture)
+		for i in 45:
+			sim.advance()
+			if onsite()==7:break
+		assert(onsite()==7)
 		await frame("returned%d"%culture)
 		assert(not game.world.tracks.trails.has(site))
 		game.reset_tools()
