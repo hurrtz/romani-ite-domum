@@ -10,6 +10,21 @@ const Book = preload("../core/catalog.gd")
 # Each entry follows a particular worker in the order of the workshop
 # roster. A number is the start of the next gesture, in fractions of a batch.
 const SHIFTS := {
+	"reedbed":[["Cutting the reeds",0.53,"Binding the stalks",0.83,"Lifting the bundle"]],
+	"papermill":[["Dipping the mould",0.42,"Draining the pulp",0.69,"Laying out the sheets"],["Soaking the reeds",0.22,"Beating pulp",0.62,"Turning the press"]],
+	"inkworks":[["Pouring in the oil",0.2,"Grinding charcoal",0.76,"Filling the inkwell"]],
+	"printer":[["Inking the type",0.35,"Pulling the press",0.76,"Lifting the print"],["Setting letters",0.35,"Laying the paper",0.76,"Stacking prints"]],
+	"bindery":[["Folding the pages",0.37,"Stitching the spine",0.78,"Closing the cover"]],
+	"dyeplot":[["Loosening the soil",0.47,"Digging up madder",0.8,"Bundling the roots"]],
+	"dyer":[["Stirring the dye",0.61,"Lifting the cloth"],["Dipping the cloth",0.51,"Rinsing the dye",0.82,"Hanging it to dry"]],
+	"tailor":[["Cutting the wool",0.28,"Sewing the lining",0.8,"Hanging up the coat"]],
+	"loft":[["Cutting long strips",0.19,"Sewing the pennant",0.68,"Hoisting the pennant"]],
+	"copperpit":[["Breaking the rock",0.49,"Loading the bucket",0.74,"Hauling up the ore"]],
+	"smeltery":[["Charging the furnace",0.36,"Lifting the crucible",0.59,"Pouring copper"],["Lining up the moulds",0.59,"Holding the mould",0.81,"Lifting a copper bar"]],
+	"compassmaker":[["Shaping the case",0.34,"Magnetising the needle",0.72,"Fitting the glass"]],
+	"chartroom":[["Measuring the coast",0.62,"Plotting a course"],["Drawing islands",0.62,"Marking the shoals",0.85,"Rolling the chart"]],
+	"pastryshop":[["Mixing the filling",0.26,"Slicing the apples",0.56,"Baking the tarts",0.83,"Drawing out a tart"]],
+	"pavilion":[["Receiving the guests",0.29,"Serving the table",0.69,"Leading the toast"],["Tuning the lute",0.15,"Playing a dance",0.82,"Playing the last verse"]],
 	"lodge":[["Looking for timber"]],
 	"forester":[["Checking the nursery"]],
 	"hunter":[["Watching for game"]],

@@ -3,6 +3,12 @@ extends "bench.gd"
 const Craft = preload("craft.gd")
 const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES := {
+	"papermill":[10],
+	"printer":[15],
+	"dyer":[12],
+	"smeltery":[9],
+	"chartroom":[16],
+	"pavilion":[15],
 	"stall":[13],"quartermaster":[14],"factor":[15],
 	"sandpit":[10],"olive":[4],"oil":[15],
 	"glassworks":[9],"fitter":[6],

@@ -5,6 +5,21 @@ const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
+	"reedbed":7,
+	"papermill":5,
+	"inkworks":9,
+	"printer":1,
+	"bindery":8,
+	"dyeplot":7,
+	"dyer":4,
+	"tailor":16,
+	"loft":4,
+	"copperpit":10,
+	"smeltery":22,
+	"compassmaker":8,
+	"chartroom":1,
+	"pastryshop":21,
+	"pavilion":3,
 	"stall":3,"quartermaster":10,"factor":1,
 	"sandpit":6,"olive":7,"oil":9,
 	"curer":21,"saddler":8,
