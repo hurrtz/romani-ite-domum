@@ -47,15 +47,6 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
       s.dot(x+dx-1,y-10+dy,col[6])
     }
   }
-  function sapling(x,y,h){
-    s.line(x,y,x-1,y-h,ink);s.line(x+1,y,x,y-h,bark[4])
-    for(let j=0;j<4;j++){
-      const p=y-h+2*j,d=j%2===0?-1:1
-      s.line(x,p+2,x+d*3,p,wood)
-      s.ellipse(x+3*d,p-1,3,2,olive[1])
-      s.line(x+2*d,p,x+5*d,p-2,olive[4]);s.dot(x+3*d,p-2,olive[6])
-    }
-  }
   function fir(x,y,h){
     s.ellipse(x,y,10,4,0x243633,130)
     support(x,y,h-4,5)
@@ -73,23 +64,6 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
     }
     s.exposed=false
   }
-
-  // Seed beds, a water butt and a tool rack under two evergreens.
-  start(48,52)
-  fir(-41,-6,42);fir(-26,-13,57)
-  house({x:2,y:-8,a:15,b:18,h:19,pitch:22,roof:moss,smoke:true,mirror:true})
-  for(const [x,y] of [[-45,3],[-32,9],[-19,15]]){
-    s.poly([[x-6,y],[x+10,y-8],[x+19,y-4],[x+3,y+4]],wood,ink)
-    for(let j=0;j<3;j++){
-      const u=x+j*6,v=y-j*3
-      s.line(u-2,v,u+4,v-3,bark[2])
-      sapling(u,v,rnd(10,17))
-    }
-    s.line(x+3,y+4,x+19,y-4,sun);s.line(x-6,y,x+3,y+4,bark[4])
-  }
-  cylinder(31,13,9,14,timber);water(31,-1,6)
-  support(40,8,28,3);strut(38,-21,46,-21)
-  lantern(45,-14);bush(-44,11,7,true)
 
   // Forest shelter. Drying furs and a weathered board with a hoof mark.
   start(49,54)

@@ -233,10 +233,7 @@ reseed(27)
 harbour(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 if(!s.rear)masks.push(outline(s))
 // Keep the original roof tiles and garden scatter on every other plot.
-const cottageSeeds=[4051923592,270404835,4244501431,367329177,2895087636,223275977,3403973843,620684174]
-reseed(cottageSeeds[s.profile])
-s.frame(1); turf(); house({x:-6,y:0,a:16,b:20,h:19,pitch:18,roof:moss,smoke:true})
-fence(8,21,4,-1); bush(-34,4)
+reseed([1840604516,777568042,3340797421,930531057,1584530539,36785593,1125251871,1135606165][s.profile])
 s.frame(2); turf(); house({x:-9,y:-4,a:19,b:23,h:23,pitch:20,roof:red,mirror:true,smoke:true})
 house({x:16,y:7,a:14,b:19,h:17,pitch:11,open:true,roof:slate})
 logs(-32,8); barrel(13,19)

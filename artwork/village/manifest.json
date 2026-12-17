@@ -30,6 +30,62 @@
       "seed": 62514,
       "width": 272,
       "height": 284
+    },
+    {
+      "piece": "lodge-aur",
+      "image": "918c0159-fff0-49a1-a2bc-5da47ef1e2de",
+      "seed": 62613,
+      "width": 200,
+      "height": 200
+    },
+    {
+      "piece": "lodge-saffron",
+      "image": "54094f18-930f-410c-80e6-cda239a5f4bc",
+      "seed": 78785,
+      "width": 244,
+      "height": 248
+    },
+    {
+      "piece": "lodge-fjord",
+      "image": "edd52e8c-17ca-4681-96fe-a299a113e163",
+      "seed": 62651,
+      "width": 200,
+      "height": 200
+    },
+    {
+      "piece": "lodge-jade",
+      "image": "b4d2ee6d-5099-4a65-8f3a-c4bdbbf234a4",
+      "seed": 84493,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "forester-aur",
+      "image": "81371dd6-2e1f-40a1-8e4c-9e26ded10c0b",
+      "seed": 78253,
+      "width": 252,
+      "height": 252
+    },
+    {
+      "piece": "forester-saffron",
+      "image": "079f2e66-980a-4b49-8210-f3039a86c77b",
+      "seed": 78982,
+      "width": 252,
+      "height": 252
+    },
+    {
+      "piece": "forester-fjord",
+      "image": "a23f2953-79c2-49cb-a564-6806053bbe61",
+      "seed": 79711,
+      "width": 252,
+      "height": 252
+    },
+    {
+      "piece": "forester-jade",
+      "image": "fb6c73f6-cfe3-451b-9b9e-8bca206339ba",
+      "seed": 80440,
+      "width": 252,
+      "height": 252
     }
   ]
 }
