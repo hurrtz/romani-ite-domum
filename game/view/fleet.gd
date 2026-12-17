@@ -7,7 +7,16 @@ const FLEETS := [preload("../art/fleet_aurelia_atlas.gd"),preload("../art/fleet_
 const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
-enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK }
+enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK, REEL }
+const CAST_START := .35
+const CAST_END := .66
+const CATCH := int(Activity.Book.RECIPES.pier.units)
+
+# Each catch has sixteen poses, from the first cast to the full basket.
+static func fishing(phase: float) -> int:
+	var landed := clampf((phase-CAST_START)/(CAST_END-CAST_START),0,1)*CATCH
+	return floori(landed*16+.00001)
+
 
 static func jetty(on: Node2D, route: PackedVector2Array) -> void:
 	var a := route[0]
@@ -47,7 +56,7 @@ static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, al
 	var distance := smoothstep(0.10,0.36,phase)-smoothstep(0.66,0.90,phase)
 	var moving := Activity.embarked(phase)
 	var stage := Stage.SKIFF if moving else Stage.MOORED
-	if phase >= 0.35 and phase <= 0.66:
+	if phase >= CAST_START and phase <= CAST_END:
 		stage = Stage.CAST
 	var heading := route[1].normalized()
 	var p := route[0]+route[1]*distance
@@ -124,8 +133,14 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		return
 	var face := Vector2(-1 if axis.x<0 else 1,1)
 	var down := int(axis.y>=0)
-	var row := stage*2+down
 	var frame := int(clock*6)%8
+	var landing := fishing(obj[6]) if small else 0
+	if stage==Stage.CAST:
+		var action := mini(landing,CATCH*16-1)%16
+		frame = action%8
+		if action>=8:
+			stage = Stage.REEL
+	var row := stage*2+down
 	var sheet = FLEETS[on.model.s.culture]
 	var index := row*8+frame
 	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
@@ -151,14 +166,13 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 			var id := Pen.ITEMS.find(load[i])
 			var rect := Rect2(Vector2(id%4,floori(id/4.0))*Pen.ICON,Pen.ICON)
 			on.draw_texture_rect_region(Pen.GOODS,Rect2(center-Vector2(7,8),Vector2(14,14)),rect,Color(Color.WHITE,alpha))
-	if stage == Stage.CAST:
+	if stage in [Stage.CAST,Stage.REEL] and landing%16 in [3,4,5,6,7,8,9,10,11]:
 		var hook := Vector2(24,15) if down else Vector2(39,-2)
 		for j in 2:
 			var radius := fmod(t*5.0+j*4,8.0)
 			on.draw_arc(hook,radius+1,0,TAU,16,Color(FOAM,0.8-radius*.09),1.2)
-		if obj[6]>0.57:
-			var catch: float = (obj[6]-0.57)/0.09
-			Pen.icon(on,"fish",hook.lerp(Vector2(2,-17),catch)-Vector2(0,sin(PI*catch)*16),14)
-	if small and obj[6]>0.66 and obj[6]<0.9:
-		Pen.icon(on,"fish",Vector2(-13,-16),12)
+	if small and Activity.embarked(obj[6]):
+		var basket := Vector2(11,-12) if down else Vector2(12,-18)
+		for i in landing>>4:
+			Pen.icon(on,"fish",basket+Vector2(-1+2*i,-2*i),11)
 	on.draw_set_transform(Vector2.ZERO)

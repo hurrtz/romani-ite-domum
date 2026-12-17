@@ -1,3 +1,4 @@
+import {skiff,hamper} from './fishing.mjs'
 import { palette } from './pixels.mjs'
 import {Stage,worker as citizen,poses} from './stage.mjs'
 
@@ -28,8 +29,8 @@ export function model(s,heritage,type) {
 }
 
 export function hull(s,heritage,type,angle,frame,preview=false){
-  const small=type<=2, merchant=type===3||type===4, large=type>=5
-  const bare=type===5, furled=[0,2,4,6].includes(type)
+  const small=type<=2||type===8, merchant=type===3||type===4, large=type>=5&&type<=7
+  const bare=type===5, furled=[0,2,4,6,8].includes(type)
   const size=small?35:merchant?53:preview?52:69
   const beam=small?10:merchant?16:21
   const height=small?8:merchant?14:18
@@ -115,26 +116,19 @@ export function hull(s,heritage,type,angle,frame,preview=false){
   function sailor(u,v,worker,role){
     const [x,y]=at(u,v,sheer(u)+1)
     const deck=Object.create(s)
-    const dx=Math.round(x), dy=Math.round(y)+(small?10:2)
+    const dx=Math.round(x), dy=Math.round(y)+2
     deck.pivot=[s.pivot[0]+dx,s.pivot[1]+dy]
-    const [gx,gy]=citizen(deck,heritage,role,0,worker?poses.stir:poses.idle,frame,small)
+    const [gx,gy]=citizen(deck,heritage,role,0,worker?poses.stir:poses.idle,frame)
     return [dx+gx,dy+gy]
   }
 
+  let outside
   if(!bare){
     if(cabin)cabinHouse()
     if(small){
-      barrel(...at(-18,1,sheer(-18)),4)
-      if(type!==0){
-        const grip=sailor(-12,1,type===2,1)
-        if(type===2){
-          const tip=[grip[0]+38,grip[1]-17+wave(frame)*3]
-          segment(grip,tip,woodTone);s.line(grip[0]-1,grip[1],tip[0]-1,tip[1],gold)
-          const hook=at(36,15,0)
-          segment(tip,hook,linen[6])
-          s.rect(hook[0]-1,hook[1]-2,3,3,0xfe6640)
-        }
-      }
+      barrel(...at(-23,1,sheer(-23)),4)
+      outside=skiff(s,heritage,type,at,frame)
+      hamper(s,at)
     } else {
       barrel(...at(19,5,sheer(19)),5)
       barrel(...at(25,2,sheer(25)),4)
@@ -204,6 +198,7 @@ export function hull(s,heritage,type,angle,frame,preview=false){
     }
   }
   if(!bare) rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview})
+  if(outside)outside()
 }
 // Curved cloth is built from material coordinates. Seams, stripes and crests
 // move with the cloth as the reflected light shifts across each inflated panel.

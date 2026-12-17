@@ -24,7 +24,7 @@ At the clay pit, show the digger working wet earth into blocks. Let the pot rise
 
 At the lodge the worker follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump until the forester removes it. Show the forester carrying a new sapling to a marked meadow or stump. At the plot, clear the stump, turn the earth, set the tree and water it. The tree grows where the worker set it. Follow the selected cutter or forester away from the door in close-up. Moving the view by hand releases the camera.
 
-The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts a line, reels in the catch and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.
+The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts once for each fish in the batch, reels the catch into the basket and returns to the store. Pausing work holds this trip. The trading quay hands one visible crate per commodity to the ship during the order and keeps those goods on deck until it leaves. Watch up close includes the water alongside the selected workplace.
 
 At the shipyard, show an open hull, fitted rig and unfurled sails as each stage completes. The Skylark moves out to sea after taking on provisions.
 
