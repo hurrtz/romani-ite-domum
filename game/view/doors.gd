@@ -41,7 +41,7 @@ static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector
 			nearby[key]=maxf(level,nearby.get(key,0.0))
 
 static func outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
-	var until: int = b.meals[i] if b.kind=="terrace" else b.served
+	var until: int = sim.next_meal(b,i)
 	if until<=sim.s.tick or b.paused or b.closing:
 		return -1.0
 	return (sim.s.tick+alpha+sim.SUPPER-until)*sim.STEP

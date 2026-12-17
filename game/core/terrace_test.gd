@@ -22,22 +22,29 @@ func _init() -> void:
 	b.stock.cured = 1
 	sim.work(cell)
 	assert(s.eaten==1 and sim.fed()==1)
+	assert(sim.dish(b,0)=="cured" and sim.dish(b,1)=="" and sim.dish(b,2)=="")
 	s.tick += 13
 	b.stock.fish = 2
 	sim.work(cell)
 	assert(s.eaten==3 and sim.fed()==3)
+	assert(b.dishes==["cured","fish","fish"])
 	s.tick = sim.SUPPER-7*sim.HZ
 	sim.order_supper(cell,b,19)
 	sim.order_supper(cell,b,19)
 	assert(sim.incoming(cell,"bread")==1)
 	s.tick += 7*sim.HZ
-	assert(sim.fed()==2)
+	assert(sim.fed()==2 and sim.dish(b,0)=="" and sim.dish(b,1)=="fish")
 	s.tick += 13
 	assert(sim.fed()==0)
 	sim.order_supper(cell,b,19)
 	assert(sim.incoming(cell,"bread")==3)
 	var disk := Disk.new()
 	var entry := {"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	assert(disk.valid(entry))
+	for bad in [["bread"],"bread",["cured","leather","fish"],[3,"fish","fish"]]:
+		b.dishes=bad
+		assert(not disk.valid(entry))
+	b.erase("dishes")
 	assert(disk.valid(entry))
 	b.meals.pop_back()
 	assert(not disk.valid(entry))

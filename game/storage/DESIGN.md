@@ -30,6 +30,8 @@ Save an active [staffing journey](../core/crews.gd) as part of the site. Validat
 
 ## Compatible additions
 
+**Decision · 2026-12-17.** Keep [each household's dish](../core/terrace_test.gd) in an optional array beside the current expiry times, in seat order. Empty slots have no known dish, including families already fed when loading an older file. Reject the wrong number of entries, inedible cargo or a table at an unfinished home. The food has already left the store.
+
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
 
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.

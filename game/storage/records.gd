@@ -46,6 +46,12 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 				return false
 	elif b.has("meals"):
 		return false
+	if b.has("dishes"):
+		if b.kind not in Book.HOMES or not b.ready or not b.dishes is Array or b.dishes.size()!=Book.HOMES[b.kind]:
+			return false
+		for food in b.dishes:
+			if not food is String or (food!="" and not food in Book.SUPPER):
+				return false
 	if b.has("banquet") and (b.kind!="inn" or not b.ready or not b.banquet is bool):
 		return false
 	if b.kind=="hall" and (not b.ready or b.closing):

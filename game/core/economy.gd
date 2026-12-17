@@ -46,16 +46,30 @@ func order_supper(cell: int, b: Dictionary, capacity: int) -> void:
 			request(src,cell,good)
 			hungry -= 1
 
+func next_meal(b: Dictionary, i: int) -> int:
+	return b.served if b.kind=="house" else b.meals[i]
+
+# A serving leaves stock at once. Remember the dish while the household
+# is fed so the table and inspection can distinguish it from the next load.
+func dish(b: Dictionary, i: int) -> String:
+	if b.has("dishes") and next_meal(b,i)>s.tick:
+		return b.dishes[i]
+	return ""
+
 func feed(cell: int, b: Dictionary) -> void:
 	for i in Book.HOMES[b.kind]:
-		var until: int = b.served if b.kind=="house" else b.meals[i]
-		if until>s.tick:
+		if next_meal(b,i)>s.tick:
 			continue
 		for good in Book.SUPPER:
 			if amount(cell,good)<=0:
 				continue
 			b.stock[good] -= 1
 			s.eaten += 1
+			if not b.has("dishes"):
+				b.dishes = []
+				b.dishes.resize(Book.HOMES[b.kind])
+				b.dishes.fill("")
+			b.dishes[i]=good
 			if b.kind=="house":
 				b.served = s.tick+SUPPER
 			else:
