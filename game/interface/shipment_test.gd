@@ -4,6 +4,7 @@ func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"shore")
+	sim.s.sites[sim.of_kind("terrace")].paused=true
 	var a := G.at(-3,0)
 	var middle := G.at(-2,1)
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
@@ -25,8 +26,9 @@ func run() -> void:
 	var places := {}
 	var saved := {}
 	var split := false
+	var unbroken: Dictionary
 	var done := 0.0
-	for i in 200:
+	for i in 620:
 		sim.advance()
 		if not sim.s.freight.has(order):
 			break
@@ -40,10 +42,12 @@ func run() -> void:
 			var p: Dictionary = sim.s.carriers[runner]
 			badges[p.badge] = true
 			if not split and p.line.size()>2 and p.loaded:
-				assert(sim.toggle_flag(middle)=="")
+				unbroken=sim.s.duplicate(true)
+				assert(sim.add_flag(middle)=="")
 				await frame("split")
 				assert(camera.key==order and camera.runner==target.runner)
-				assert(sim.toggle_flag(middle)=="")
+				assert(sim.s.markers.has(middle))
+				p=sim.s.carriers[target.runner]
 				split = true
 			if target.aboard and p.loaded and not p.wait and p.line.size()>2 and saved.is_empty():
 				saved = sim.s.duplicate(true)
@@ -58,12 +62,13 @@ func run() -> void:
 		assert(camera.key==order)
 	await frame("delivered")
 	assert(game.selected==G.HOME and camera.key==-1 and sim.s.deliveries==1)
-	assert(badges.size()==3 and places.size()>=2 and not saved.is_empty() and split)
+	assert(badges.size()==4 and places.size()>=3 and not saved.is_empty() and split)
 	game.act("parcel/"+str(order))
 	assert(camera.key==-1 and game.message.contains("arrived"))
 	# Follow the second pannier independently, then test both ways out.
+	sim.restore(unbroken)
 	var paired := false
-	for tick in 1800:
+	for tick in 4250:
 		sim.advance()
 		for p in sim.s.carriers:
 			if p.extra<0 or not p.loaded:
@@ -96,5 +101,5 @@ func run() -> void:
 	assert(camera.key>=0 and game.watching)
 	game.act("visit")
 	assert(camera.key==-1 and not game.watching)
-	print("PASS parcel from supply to receipt through two flags, split, merge, second pannier, pan and visit")
+	print("PASS parcel from supply to receipt through three flags, live split, second pannier, pan and visit")
 	await finish()

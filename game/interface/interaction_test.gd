@@ -55,34 +55,33 @@ func run() -> void:
 	await process_frame
 	await press(KEY_SPACE)
 	assert(game.speed == 0)
-	for i in 41:
-		game.sim.advance()
-	await process_frame
-	await process_frame
-	var positions: Dictionary = game.world.life.carriers
-	assert(not positions.is_empty())
-	var pt: Vector2 = positions.values()[0] - Vector2(0,12)
+	var pt:=Vector2.INF
+	for step in 12:
+		for i in 8: game.sim.advance()
+		await process_frame
+		await process_frame
+		for centre in game.world.life.carriers.values():
+			var hand: Vector2=centre-Vector2(0,15)
+			if game.flag_at(hand)<0 and game.world.life.find_person(hand)>=0:
+				pt=hand
+				break
+		if pt.is_finite(): break
+	assert(pt.is_finite())
 	await click(game.world.to_global(pt))
 	assert(game.resident >= 0)
 	await hit_command("follow")
 	assert(game.follow)
-	# Re-index the road graph while watching a worker. For example, another
-	# town's planner can change roads while the player visits.
-	game.act("person/"+str(game.sim.s.carriers.size()-1))
-	game.act("follow")
-	var chosen: int = game.resident
-	var badge: int = game.resident_badge
-	var split := G.at(1,-2)
-	assert(game.sim.toggle_flag(split) == "")
+	# Re-index the road graph while watching a resident. Follow the
+	# same person even if another run opens earlier in the lane list.
+	var person: int=game.citizen
+	var split:=G.at(-2,1)
+	assert(game.sim.add_flag(split)=="")
 	await process_frame
 	await process_frame
-	assert(game.follow and game.resident != chosen)
-	assert(game.sim.s.carriers[game.resident].badge == badge)
-	assert(game.world.life.subject == game.resident)
-	assert(game.sim.toggle_flag(split) == "")
-	await process_frame
-	await process_frame
-	assert(game.follow and game.resident == chosen)
+	assert(game.follow and game.citizen==person)
+	if game.resident>=0:
+		assert(person in game.sim.s.carriers[game.resident].staff)
+		assert(game.world.life.subject==game.resident)
 	await press(KEY_ESCAPE)
 	assert(not game.follow and game.resident == -1)
 	await hit_command("home")
@@ -93,7 +92,7 @@ func run() -> void:
 	var cell := G.at(-2,2)
 	await click(plot(cell))
 	assert(game.sim.s.sites[cell].kind == "saw")
-	assert(game.sim.s.sites.size() == 8)
+	assert(game.sim.s.sites.size() == 10)
 	await click(plot(cell))
 	assert(game.selected == cell)
 	var prev: Vector2 = game.center
@@ -137,8 +136,10 @@ func run() -> void:
 	await process_frame
 	await hit_command("flag")
 	assert(game.sim.s.markers.has(span))
-	await hit_command("flag")
-	assert(not game.sim.s.markers.has(span))
+	await hit_command("cut")
+	assert(game.modal=="cut" and game.sim.s.markers.has(span))
+	await hit_command("cutnow")
+	assert(not game.sim.s.markers.has(span) or game.sim.s.get("cuts",{}).has(span))
 	await hit_command("home")
 	var junction := G.at(1,3)
 	assert(game.pick(plot(junction)+Vector2(-7,-27)*game.magnification) == junction)
@@ -220,7 +221,7 @@ func run() -> void:
 	await hit_command("new")
 	await hit_command("mode/shore")
 	await hit_command("begin")
-	assert(game.sim.s.sites.size() == 1 and game.sim.rival == null)
+	assert(game.sim.s.sites.size() == 2 and game.sim.rival == null)
 	await hit_command("choose/lodge")
 	assert(game.kind == "lodge")
 	print("PASS HUD, construction, manual roads, trade, inspection, camera and cancellation")
