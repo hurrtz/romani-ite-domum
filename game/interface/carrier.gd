@@ -5,18 +5,12 @@ const Book = preload("../core/catalog.gd")
 const Haul = preload("../view/hauling.gd")
 const Freight = preload("../view/freight.gd")
 const Pack = preload("../view/pack.gd")
-const Breaks = preload("../view/breaks.gd")
 const Relay = preload("../core/relay.gd")
 
-static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
+static func status(s: Dictionary,p: Dictionary, _alpha := 0.0) -> String:
 	if p.job<0:
 		if p.wait>0:
 			return "Setting down"
-		if Pack.stroke(s,p,alpha)>=0:
-			return "Tending the mule"
-		var stage := Breaks.action(s,p,alpha)
-		if stage>=0:
-			return Breaks.description(stage)
 		return "Returning to post" if p.velocity else "On duty"
 	if not p.loaded:
 		return "Going to collect"
@@ -37,10 +31,6 @@ static func passage(load: Dictionary) -> String:
 static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 	var culture: int = on.sim.s.culture
 	var t: int = int(on.sim.s.tick/3.0)
-	var stage := Breaks.action(on.sim.s,p,on.game.accumulator/on.sim.STEP)
-	if stage>=0:
-		Breaks.draw(on,culture,p.staff[0],pos,false,stage,2.0)
-		return
 	if p.mule or Haul.goods(on.sim.s,p)=="mule":
 		Pack.portrait(on,pos,p)
 		return

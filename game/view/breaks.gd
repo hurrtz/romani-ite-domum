@@ -5,15 +5,13 @@ const PEOPLE = preload("../art/breaks_atlas.gd")
 const ACTIONS := ["Taking a drink","Checking a route","Looking out","Wiping brow"]
 const FRAMES := 16
 
-# Count island time since a delivery. A new task interrupts the rest on
-# the first tick. Stagger the start and duration by badge and trip count.
+# Start a break only while the same resident is standing at their flag.
 static func action(s: Dictionary,p: Dictionary,alpha: float) -> int:
-	if p.job>=0 or p.wait or p.velocity or p.mule:
-		return -1
-	var age: float = s.tick+alpha-p.receipt.tick if p.has("receipt") else s.tick+alpha
-	var key: int = posmod(hash(Vector2i(p.badge*173+p.runs,s.seed)),2101)
+	if p.phase!="ready" or p.duty!="flag": return -1
+	var age: float=s.tick+alpha-p.since
+	var key: int=posmod(hash(Vector2i(p.id*173+p.site,s.seed)),2101)
 	var interval := 84+key%71
-	var start := 15.0+key%72 if p.has("receipt") else float(key%interval)-12.0
+	var start := 15.0+key%72
 	if age<start:
 		return -1
 	var cycle := floori((age-start)/interval)

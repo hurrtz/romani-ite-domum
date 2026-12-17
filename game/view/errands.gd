@@ -11,10 +11,24 @@ const Harvest=Workshop.Harvest
 const Colleagues=Workshop.Colleagues
 const March=preload("march.gd")
 const Doors=preload("doors.gd")
+const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"hunter":15,"store":15,"quarry":10,"pier":1}
-const PLACES := [Vector2(8,7),Vector2(-29,9),Vector2(28,-3)]
-const HITCH := [Vector2(27,14),Vector2(-9,21),Vector2(-33,-9),Vector2(24,-20)]
+const PLACES := [Vector2(9,-8),Vector2(-36,8),Vector2(29,13)]
+# Leave room between the hitching rails and the eight parcel places.
+const HITCH := [Vector2(37,-14),Vector2(-19,-16),Vector2(-8,2),Vector2(1,7)]
+const HANDLER := [0,0,1,2]
+
+static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
+	if person.phase!="ready" or person.duty!="flag": return {}
+	for animal in s.mules:
+		var j: int=animal.id%HITCH.size()
+		if HANDLER[j]!=person.seat: continue
+		var act:=Pack.stroke(s,person,animal,alpha)
+		if act>=0:
+			var offset: Vector2=PLACES[person.seat]-HITCH[j]
+			return {"animal":animal,"offset":offset,"rig":Pack.tend(s,person,animal,offset,act)}
+	return {}
 
 static func role(kind: String, i: int, team: int) -> int:
 	if team!=Workers.SHOP:
@@ -95,12 +109,14 @@ static func open_gate(on, cell: int, seat: int, level: float) -> void:
 static func collect(on, items: Array) -> void:
 	var s: Dictionary=on.model.s
 	var alpha: float=on.fraction
+	var in_care:={}
 	for p in s.people.values()+s.mules:
 		var animal: bool=p.home==G.HOME
 		if p.phase in ["carry","watch","idle"] or p.since>s.tick:
 			continue
 		if p.phase=="ready" and not animal and p.duty!="flag":
 			if p.role!=Residents.Trades.WATCH: continue
+		if animal and in_care.has(p.id): continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue
 		var facing: int=p.id%2
@@ -135,12 +151,25 @@ static func collect(on, items: Array) -> void:
 				if key==on.staff.selected: z=10000.
 			if on.focus==p.site and loc.distance_to(G.pos(p.site))<136: z+=138.
 		on.walkers[p.id]=loc
-		items.append([z,"resident",loc,p,facing,beat])
+		var touch:=care(s,p,alpha)
+		if touch:
+			in_care[touch.animal.id]=true
+			items.append([z,"tend",loc,p,touch])
+		else:
+			items.append([z,"resident",loc,p,facing,beat])
 
 static func draw(on, item: Array) -> void:
 	var s: Dictionary=on.model.s
 	var loc: Vector2=item[2]
 	var p: Dictionary=item[3]
+	if item[1]=="tend":
+		var touch: Dictionary=item[4]
+		var foot: Vector2=loc-touch.offset
+		var rig: Dictionary=touch.rig
+		Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
+		Pack.draw_driver(on,loc,rig)
+		Pack.tether(on,loc,foot,rig)
+		return
 	var dir: int=item[4]
 	var beat: int=item[5]
 	var walking: bool=not p.path.is_empty()
@@ -153,8 +182,7 @@ static func draw(on, item: Array) -> void:
 		model=role(p.kind,p.seat,team(p))
 	on.draw_line(loc-Vector2(7,0),loc+Vector2(7,0),Color("35243370"),4)
 	if porter and not walking:
-		var rest:={"job":-1,"velocity":0.0,"mule":false,"wait":0,"badge":p.id,"runs":p.site,"receipt":{"tick":p.since}}
-		var stage:=Breaks.action(s,rest,on.fraction)
+		var stage:=Breaks.action(s,p,on.fraction)
 		if stage>=0:
 			Breaks.draw(on,s.culture,p.id,loc,dir==1,stage)
 			return

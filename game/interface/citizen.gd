@@ -46,7 +46,10 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 			for lane in s.carriers:
 				if p.id in lane.get("staff",[]): return Carrier.status(s,lane,alpha)
 		"ready":
-			if p.duty=="flag": return "At the flag"
+			if p.duty=="flag":
+				if Errands.care(s,p,alpha): return "Tending the mule"
+				var stage:=Errands.Breaks.action(s,p,alpha)
+				return Errands.Breaks.description(stage) if stage>=0 else "At the flag"
 			return Duties.task(town,p.site,Errands.team(p),p.seat,alpha)
 	return "On duty"
 

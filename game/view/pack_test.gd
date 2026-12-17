@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Pack = preload("pack.gd")
+const Citizen=preload("../interface/citizen.gd")
 const Life = preload("life.gd")
 
 func run() -> void:
@@ -10,10 +11,12 @@ func run() -> void:
 	for n in 4:
 		var sim = game.Sim.new()
 		sim.begin(144,"shore",n)
+		for b in sim.s.sites.values(): b.paused=true
 		var src := G.at(-3,0) if n%2==0 else G.at(0,-3)
-		var start := G.at(-3,1) if n%2==0 else G.at(1,-3)
-		var dest := G.at(0,1) if n%2==0 else G.at(1,0)
+		var start := G.at(-3,1) if n%2==0 else G.at(-1,-3)
+		var dest := G.at(0,1) if n%2==0 else G.at(-1,0)
 		assert(sim.pave(start,dest)=="")
+		assert(sim.Posts.quota(sim,dest,3)=="")
 		sim.put(src,"lodge",true)
 		sim.s.sites[src].paused = true
 		sim.s.sites[src].stock.log = 20
@@ -22,46 +25,57 @@ func run() -> void:
 		sim.reindex()
 		game.replace_game(sim,G.pos(start),3.2)
 		game.set_speed(0)
-		var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.size()>2).front()
+		var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.has(start) and c.line.has(dest)).front()
+		var keeper: int=-1
 		var phases := {}
 		var angles := {}
-		for tick in 1600:
+		for tick in 2600:
 			sim.advance()
-			if not p.mule or not Life.has_animal(p,sim):
+			if not p.mule: continue
+			if p.has("staff"):
+				var stance:=Life.positions(p,sim,0.)
+				var direction:=Life.road_direction(p,0.)*(1 if p.velocity>=0 else -1)
+				var rig:=Pack.pose(sim,p,direction,stance.centre-stance.animal,0.)
+				var palm: Vector2=stance.centre.round()+rig.hand*Vector2(rig.flip,1)
+				var ring:=Pack.anchor(stance.animal,rig,rig.ring)
+				assert(ring.distance_to(palm)<48)
+				if p.velocity: angles[rig.row]=true
 				continue
-			var foot := Life.person_pos(p,sim,0.)
-			var offset := Life.team_offset(p,sim)
-			var direction := (G.pos(p.line.back())-G.pos(p.line.front())).normalized()
-			if p.velocity<0:
-				direction = -direction
-			var rig := Pack.pose(sim,p,direction,offset,0.)
-			var palm: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)
-			var ring := Pack.anchor(foot-offset,rig,rig.ring)
-			assert(ring.distance_to(palm)<48)
-			if p.velocity:
-				angles[rig.row] = true
-			if Pack.stroke(sim.s,p,0.)<0:
-				continue
+			var animal: Dictionary=sim.s.mules[p.pack]
+			if animal.phase!="ready" or sim.s.posts[animal.site].crew.is_empty(): continue
+			var person: Dictionary=sim.s.people[sim.s.posts[animal.site].crew.front()]
+			var care:=Life.Errands.care(sim.s,person,0.)
+			if not care or care.animal.id!=animal.id: continue
+			var foot:=Life.Errands.locate(sim.s,person,0.)
+			var offset: Vector2=care.offset
+			var rig: Dictionary=care.rig
+			assert(foot-offset==Life.Errands.locate(sim.s,animal,0.))
+			assert(Citizen.task(sim,person)=="Tending the mule")
 			assert(rig.frame>=16 and rig.frame<24)
 			for side in [Vector2(28,6),Vector2(28,-6),Vector2(28,8),Vector2(-28,8),Vector2(-28,6),Vector2(-28,-6)]:
-				var place := Pack.pose(sim,p,direction,side,0.)
-				var hand: Vector2 = foot.round()+place.hand*Vector2(place.flip,1)
-				var nose := Pack.anchor(foot-side,place,place.nose)
-				max_gap = maxf(max_gap,hand.distance_to(nose))
-				touched += 1
+				var place:=Pack.tend(sim.s,person,animal,side,rig.frame-16)
+				var hand: Vector2=foot.round()+place.hand*Vector2(place.flip,1)
+				var nose:=Pack.anchor(foot-side,place,place.nose)
+				max_gap=maxf(max_gap,hand.distance_to(nose))
+				touched+=1
 			if phases.has(rig.frame):
 				continue
-			game.act("person/"+str(p.id))
+			keeper=person.id
+			game.act("resident/"+str(keeper))
 			game.center = foot-offset*.5+Vector2(0,-17)
 			phases[rig.frame] = true
 			if rig.frame in [16,18,20,23]:
 				await frame("mule%d-%d"%[n,rig.frame])
 			if phases.size()==8:
 				break
-		assert(phases.size()==8 and angles.size()>=2)
+		assert(phases.size()==8 and angles.size()>=2 and keeper>=0,str([n,angles,phases,keeper,p,sim.s.mules]))
 		game.hidden_ui = true
 		await frame("pet%d"%n)
 		await restore_shot("pet%d"%n,"pet%d-loaded"%n)
+		var s: Dictionary=game.sim.s
+		assert(Life.Errands.care(s,s.people[keeper],0.))
+		assert(game.sim.Posts.quota(game.sim,s.people[keeper].site,0)=="")
+		assert(not Life.Errands.care(s,s.people[keeper],0.))
 	assert(touched>=192 and max_gap<3.0)
 	print("PASS harness, rein, idle handler, %d touches within %.2f pixels of the moving muzzle, all sides and reload"%[touched,max_gap])
 	await finish()

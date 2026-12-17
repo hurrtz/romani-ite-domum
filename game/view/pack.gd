@@ -9,46 +9,38 @@ const Freight = preload("freight.gd")
 static func turn(v: Vector2) -> int:
 	return int(v.x<0)+2*int(v.y<0)
 
-static func resting(p: Dictionary) -> bool:
-	return p.mule and p.job<0 and not p.velocity and not p.wait
-
-static func stroke(s: Dictionary,p: Dictionary,alpha: float) -> int:
-	if not resting(p):
+# Only actual neighbours at a post can interact. Telling a resident to
+# move, or calling the animal out, ends the gesture on the same tick.
+static func stroke(s: Dictionary, person: Dictionary, animal: Dictionary, alpha: float) -> int:
+	if person.phase!="ready" or person.duty!="flag" or animal.phase!="ready" or animal.site!=person.site:
 		return -1
-	var age: float = s.tick+alpha-p.receipt.tick if p.has("receipt") else s.tick+alpha
-	var start: float = 11+(p.badge*13)%37
-	if age<start:
-		return -1
-	var in_turn := fmod(age-start,89.0)
+	var age: float=s.tick+alpha-maxi(person.since,animal.since)
+	var start: float=11+(person.id*13+animal.id*29)%37
+	if age<start: return -1
+	var in_turn:=fmod(age-start,89.0)
 	return floori(in_turn*.4) if in_turn<20 else -1
 
+static func rig(s: Dictionary,id: int,angle: int,driver: int,gait: int,flip: int,leading: bool,harness: bool) -> Dictionary:
+	var index: int=(s.culture*12+id%12)*96+driver
+	var bone:=24*angle+gait
+	return {"row":angle+(4 if harness and not leading else 0),"frame":gait,
+		"scale":.68 if leading else .84,"leading":leading,"flip":flip,
+		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[bone],"nose":KNOT.MUZZLE[bone]}
+
+static func tend(s: Dictionary, person: Dictionary, animal: Dictionary, offset: Vector2, act: int) -> Dictionary:
+	var height:=0 if offset.y>7 else (1 if offset.y>0 else 2)
+	var driver:=72+height*8+act
+	return rig(s,person.id,turn(offset),driver,16+act,-1 if offset.x>0 else 1,false,animal.tack)
+
 static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> Dictionary:
-	var s: Dictionary = town.s
-	var act := stroke(s,p,alpha)
-	var angle := turn(offset if resting(p) else v)
-	var dir := turn(Vector2(-offset.x,1) if resting(p) else v)
-	var span := 24*angle
-	var gait := Haul.stride(town,p,alpha,true)
-	var before := signf(offset.x)!=signf(v.x)
-	var driver := 64+dir+(0 if before else 4)
-	var flip := 1
-	if act>=0:
-		gait = 16+act
-		var height := 0 if offset.y>7 else (1 if offset.y>0 else 2)
-		driver = 72+height*8+act
-		flip = -1 if offset.x>0 else 1
-	elif resting(p):
-		gait = 8+int((s.tick+alpha)*.32+p.badge)%8
-		driver = 64+dir
-	elif p.velocity:
-		driver = dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
-	var leading := Haul.goods(s,p)=="mule"
-	if p.get("harness",false) and not leading:
-		angle += 4
-	var index: int = (s.culture*12+p.staff[0]%12)*96+driver
-	var scale := .68 if leading else .84
-	return {"row":angle,"frame":gait,"scale":scale,"leading":leading,"flip":flip,
-		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[span+gait],"nose":KNOT.MUZZLE[span+gait]}
+	var s: Dictionary=town.s
+	var dir:=turn(v)
+	var gait:=Haul.stride(town,p,alpha,true)
+	var before:=signf(offset.x)!=signf(v.x)
+	var driver:=64+dir+(0 if before else 4)
+	if p.velocity:
+		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
+	return rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
 
 static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
 	# Round only the same top left corner as the actual sprite.

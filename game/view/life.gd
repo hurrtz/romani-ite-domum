@@ -10,7 +10,6 @@ const Fauna = preload("fauna.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
-const Breaks = preload("breaks.gd")
 const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
@@ -445,7 +444,7 @@ func _draw() -> void:
 					staff.cell=obj[3]
 				Workshop.operate(self,obj[3],obj[2])
 				staff.cell=-1
-			"resident","pack": Errands.draw(self,obj)
+			"resident","pack","tend": Errands.draw(self,obj)
 			"work":
 				if obj[3]!="pier" or not Activity.embarked(obj[5]):
 					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
@@ -633,10 +632,6 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters[person.id])
 		return
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
-	var stage := Breaks.action(model.s,person,fraction)
-	if stage>=0:
-		Breaks.draw(self,model.s.culture,person.staff[0],p,direction.x<0,stage)
-		return
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
