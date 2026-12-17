@@ -44,11 +44,13 @@ func _init() -> void:
 	town.reindex()
 	var ladder: Array=row(fort,"iron").steps
 	assert(ladder.map(func(p):return p.kind)==["foundry","mine","oven","mill","farm"])
-	assert(ladder.back().state=="working")
+	assert(ladder.back().state=="crew")
+	preload("../tests/shift.gd").staff(town,town.of_kind("farm"))
+	assert(last(fort,"iron").state=="working")
 	s.sites[oven].paused=true
 	assert(last(fort,"iron").cell==oven and last(fort,"iron").state=="paused")
 	s.sites[oven].paused=false
-	town.Crew.begin(town,mill,s.sites[mill])
+	assert(town.Assignments.offer(town,town.Hiring.new(s),mill,s.sites[mill]))
 	s.sites[mill].stock.grain=1
 	assert(last(fort,"iron").state=="crew")
 	s.sites[mill].stock.flour=1
@@ -77,6 +79,7 @@ func _init() -> void:
 	s.sites[logger].stock.log=1
 	town.request(logger,G.HOME,"log")
 	assert(last(nearby,"log").state=="inbound")
+	town.Assignments.release(town,s.sites[mill])
 	town.put(mill,"hunter",true)
 	town.put(oven,"tanner",true)
 	s.freight.clear()
@@ -86,7 +89,10 @@ func _init() -> void:
 	assert(last(oven,"hide").state=="full" and last(oven,"hide").rack=="meat")
 	town.put(nearby,"ranch",true)
 	s.sites[nearby].stock={"grain":1,"water":1}
+	assert(last(oven,"hide").state=="crew" and last(oven,"hide").cell==nearby)
+	preload("../tests/shift.gd").staff(town,nearby)
 	assert(last(oven,"hide").state=="working" and last(oven,"hide").cell==nearby)
+	town.Assignments.release(town,s.sites[nearby])
 	town.put(nearby,"store",true)
 	s.sites[nearby].stocking="hide"
 	s.sites[nearby].stock.hide=3

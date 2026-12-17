@@ -106,6 +106,7 @@ static func producer(town, dest: int, good: String) -> int:
 		var available: bool = road and not b.paused
 		var distance: int = town.journey(cell,dest).time if road and cell!=dest else 0
 		var score := [int(available),int(b.ready),int(town.producing(cell)),
+			int(not b.ready or not town.full_store(cell)),
 			int(town.missing(cell,true).is_empty()),int(road),-distance]
 		if score>best:
 			best=score
@@ -141,4 +142,4 @@ static func working(town, cell: int, step: Dictionary) -> String:
 				step.hut=coverage.hut
 				return "forester"
 		return "trees"
-	return "working"
+	return "working" if town.Assignments.ready(maker) else "crew"
