@@ -42,11 +42,11 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 
 ## Local packaging
 
-[Tests](scripts/test) and [packaging](scripts/package) both [import the project](scripts/import) first so a clean checkout can load its assets. Check the export log for diagnostics and accidentally bundled test scripts. The packager exports into `build/`, verifies both CPU architectures, the ad hoc signature and bundle category, then requires a clean release-mode capture before replacing `dist/Alderwake.app`. The previous build is kept in an ignored staging directory. The Finder launcher opens the app directly and can bootstrap a missing build. No remote service or signing account is involved.
+[Tests](scripts/test) and [packaging](scripts/package) both [import the project](scripts/import) first so a clean checkout can load its assets. Check the export log for diagnostics and accidentally bundled test scripts. The packager exports into `build/`, verifies both CPU architectures, the ad hoc signature and bundle category, then requires distinct, clean release-mode captures of the island, title, campaign map, first objective and free play before replacing `dist/Alderwake.app`. The previous build is kept in an ignored staging directory. The Finder launcher opens the app directly and can bootstrap a missing build. No remote service or signing account is involved.
 
 ## Session ownership
 
-The main scene creates a fresh model on successful load or new island. It replaces camera and simulation together and resets transient controls. Save ownership remains in [storage](game/storage/DESIGN.md). Captures and `--sandbox` bypass player save reads and writes. Session tests point storage at disposable folders.
+The main scene creates a fresh model on successful load or new island. It replaces camera and simulation together and resets transient controls. Save ownership remains in [storage](game/storage/DESIGN.md). Captures and `--sandbox` bypass player save reads and writes. Session tests point storage at disposable folders. The title reads the existing checkpoint and the independent [chapter journal](game/storage/journal.gd) without replacing either. Use the same game controller for campaign and free play. The island model owns chapter completion. The session owns unlocks and results across islands.
 
 ## Recording and profiling
 

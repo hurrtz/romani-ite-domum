@@ -1,0 +1,17 @@
+# People and places
+
+Continue the owner's [Island life](../island-life/tasks.md) playtest in the original [game](../../../SPEC.md). Keep a launchable Mac build and measure on the actual device. Give activities a visible beginning and end. Keep the economy and save compatibility covered as the art changes.
+
+## Working people
+
+- [ ] Compare the current worker and candidate art at normal scale, in close-up and working around other residents. Check body proportions, colour, posture, the rear three-quarter view and a natural repeating step.
+- [ ] Keep all four communities consistent from the title through the handbook, crewed workshops, escorts, boats and long roads. Check foot placement, tool contact, heavy freight and silhouettes. Profile the cost of the new frames.
+- [ ] Look at dense settlements for motion problems. Improve waiting, yielding, contact at flags and cooperative lifting. Preserve selection, following, pauses and exact resumes.
+- [ ] Show the people behind construction and a busy workplace. Ensure a player can tell who actually serves each post.
+
+## The island
+
+- [ ] Check the shapes and materials of occupied buildings and the impression of scale. Improve any site that is hard to distinguish from its neighbours. Carry the changes through winter, night and construction.
+- [ ] Compare the beginnings of different islands. Strengthen local character, variety and atmosphere. Test the actual voyages, terrain, route suggestions, resources and charter from day one.
+- [ ] Review the paths through the production network, common bottlenecks and the later reasons to visit a neighbour. Improve the parts that cause unnecessary confusion or waiting.
+- [ ] Compare normal-speed play and busy 4× scenes. Re-check the packaged game, music, voices and loading over a long session. Regenerate the gameplay preview and consolidate the living specs.

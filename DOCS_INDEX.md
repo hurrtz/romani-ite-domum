@@ -12,12 +12,13 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 | Saves | [Durability](game/storage/SPEC.md) | [Format and recovery](game/storage/DESIGN.md) |
 | Sound | [Island sound and music](game/audio/SPEC.md) | [Score](artwork/sound.mjs) and [playback](game/audio/sound.gd) |
 
-See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first expansion and [Island life](docs/specs/island-life/tasks.md) for the follow-up playtest.
+See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first expansion and [Island life](docs/specs/island-life/tasks.md) for the follow-up playtest. [People and places](docs/specs/people-and-places/tasks.md) covers the continuing graphics, movement and playability review.
 
 ## Verification entry points
 
 | Question | Where to check |
 | --- | --- |
+| How do I start a chapter or free play? | [Title](game/storage/launch_test.gd), [island settings](game/interface/free_play_test.gd), [campaign](game/interface/campaign_test.gd) and [results](game/storage/chapters_test.gd) |
 | Can all three openings reach the light? | [Charter playthroughs](game/core/charter_test.gd) and [opponent checks](game/core/voyage_test.gd) |
 | Do trips and stock agree? | [Sections](game/core/sections_test.gd), [relays](game/core/relay_test.gd), [conservation](game/core/economy_test.gd), [allocation](game/core/stock_test.gd) and [route weights](game/core/paving_test.gd) |
 | Can the player change the layout safely? | [Roads and salvage](game/core/logistics_test.gd), [map indicators](game/view/plans_test.gd) and [input](game/interface/interaction_test.gd) |
