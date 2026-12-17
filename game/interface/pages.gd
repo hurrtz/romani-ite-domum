@@ -32,7 +32,7 @@ func modal_panel() -> void:
 		"audio": sound_settings()
 		"saves": slots()
 		"new": game.free_play.draw(self)
-		"restore","overwrite","recovery","exit_error": save_question()
+		"restore","overwrite","recovery","exit_error","unsaved": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
@@ -44,7 +44,7 @@ func modal_panel() -> void:
 			button(Rect2(rect.position+Vector2(292,204),Vector2(220,50)),"Clear plot","demolish",true)
 
 func menu() -> void:
-	var box := Rect2(size/2-Vector2(232,307),Vector2(464,614))
+	var box := Rect2(size/2-Vector2(232,344),Vector2(464,688))
 	window(box,"Alderwake")
 	var x := box.position.x
 	var y := box.position.y
@@ -55,8 +55,12 @@ func menu() -> void:
 	button(Rect2(x+45,y+316,374,48),"How to play", "help")
 	button(Rect2(x+45,y+378,374,48),"Toggle full screen", "full")
 	button(Rect2(x+45,y+440,374,48),"Sound and voices","audio")
-	button(Rect2(x+45,y+526,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
-	centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+490,464,29), 14, FAINT)
+	button(Rect2(x+45,y+502,374,48),"Save and return to main menu" if not game.write_protected else "Main menu", "title")
+	button(Rect2(x+45,y+600,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
+	if game.save_issue:
+		centered(game.save_issue,Rect2(x+15,y+555,434,37),14,ORANGE)
+	else:
+		centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+557,464,29), 14, FAINT)
 
 func sound_settings() -> void:
 	var box := Rect2(size/2-Vector2(336,252), Vector2(672,504))
@@ -90,12 +94,15 @@ func sound_settings() -> void:
 	else:
 		centered("Voices and captions off",Rect2(x+335,y+321,313,43),15,FAINT)
 	centered("These settings apply to all islands on this Mac.",Rect2(x+25,y+370,622,44),15,FAINT,normal)
-	button(Rect2(x+24,y+428,299,46),"Back to menu","menu")
-	button(Rect2(x+335,y+428,313,46),"Return to the island","close",true)
+	if game.front:
+		button(Rect2(x+24,y+428,624,46),"Main menu","menu",true)
+	else:
+		button(Rect2(x+24,y+428,299,46),"Back to menu","menu")
+		button(Rect2(x+335,y+428,313,46),"Return to the island","close",true)
 
 func slots() -> void:
 	var box := Rect2(size/2-Vector2(375,286),Vector2(750,572))
-	window(box,"Save or load","menu")
+	window(box,"Load island" if game.front else "Save or load","menu")
 	var x := box.position.x
 	var y := box.position.y
 	for i in game.Saves.SLOTS.size():
@@ -105,7 +112,7 @@ func slots() -> void:
 		plate(Rect2(x+21,top,708,74),OCEAN)
 		write(game.Saves.LABELS[i],x+40,top+29,18,GOLD,heavy)
 		write(desc,x+40,top+53,15,FAINT)
-		if i in [1,2,3]:
+		if not game.front and i in [1,2,3]:
 			button(Rect2(x+512,top+18,94,38),"Save","save/"+slot)
 		if desc not in ["Empty","Unreadable"]:
 			button(Rect2(x+616,top+18,94,38),"Load","load/"+slot)
@@ -118,9 +125,12 @@ func save_question() -> void:
 	var prompt: Array = {
 		"restore": ["Load this save?", "Unsaved changes to this island will be lost. Save it in another slot first if you want to keep it.", "Load island", "restore"],
 		"overwrite": ["Replace this slot?", "The current island will replace the previous manual save in this slot.", "Save here", "overwrite"],
-		"recovery": ["Could not resume", "Autosave is off to protect your original files. You can load another island or continue and use a manual slot.", "Save or load", "saves"],
+		"recovery": ["Could not resume", "Neither automatic save could be read. Both files are protected. Start or load another island and use a manual slot to save your progress.", "Load island", "saves"],
+		"unsaved": ["Leave this island?", "Autosave is off to protect the original files. Use a manual slot to keep your progress before returning to the main menu.", "Leave without saving", "return_now"],
 		"exit_error": ["Could not save", "Check available disk space and try again. Leaving now will lose unsaved changes.", "Leave without saving", "leave"]
 	}[game.modal]
+	if game.modal=="restore" and game.front:
+		prompt[1] = "Your manual saves stay in their slots. The next autosave will record the loaded island." if not game.write_protected else "Autosave is off for this session. Keep using a manual slot for this island."
 	window(box,prompt[0])
 	lines(prompt[1],x+34,y+103,530,17,IVORY,24)
 	if game.modal in ["restore","overwrite"]:

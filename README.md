@@ -6,11 +6,11 @@ A private, offline settlement game for macOS. Choose one of four communities. Le
 
 Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files.
 
-1. Click **First planks** and place a sawmill on a green dot. Carriers will deliver the timber and stone. New sites get a road automatically.
+1. Choose **Free play → Guided village → Set sail**. Click **First planks** and place a sawmill on a green dot. Carriers will deliver the timber and stone. New sites get a road automatically.
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Click a carrier to follow their route. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
 
-**Escape → New island** offers a guided village, a bare shore or a race against Gullhaven. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+**Free play** offers a guided village, a bare shore or a race against Gullhaven. Set island size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
 ## Things to try
 
@@ -45,7 +45,7 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-The game resumes the autosave at launch. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.5 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
+Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.6 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
 
 The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
 

@@ -102,6 +102,8 @@ const SHORTCUTS := [
 ]
 
 static func links(game, page: int) -> Array:
+	if game.front:
+		return [["home","Main menu","menu"],["chart","Free play","new"]]
 	match page:
 		0:
 			if game.watching:
@@ -132,10 +134,12 @@ static func links(game, page: int) -> Array:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
 			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
-		14: return [["book","Island charter","charter"],["home","New island…","new"]]
+		14: return [["book","Island charter","charter"],["home","Free play…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
+	if game.front:
+		return LESSONS[0][0]
 	if game.watching:
 		return ["hall","chart","Visiting Gullhaven","Inspect workshops and follow carriers here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
 	if game.sim.s.ribbon:
@@ -156,7 +160,7 @@ static func draw(on) -> void:
 	var x := panel.position.x
 	var y := panel.position.y
 	on.window(panel,"Island handbook")
-	on.write("The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
+	on.write("Press the arrow keys to browse." if game.front else "The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
 	var gap := floorf(634.0/TOPICS.size())
 	for i in TOPICS.size():
 		var tab := Rect2(x+24,y+84+i*gap,220,gap-5)

@@ -13,6 +13,10 @@ func run() -> void:
 	var game = Island.instantiate()
 	game.disk = store
 	root.add_child(game)
+	assert(game.front and game.modal=="title" and not store.exists("auto"))
+	game.act("new")
+	game.act("begin")
+	assert(not game.front and not store.exists("previous") and store.read("auto").state.seed==144)
 	game.world_click(G.at(-2,2),false)
 	game.act("choose/saw")
 	game.world_click(G.at(-2,2),false)
@@ -46,6 +50,9 @@ func run() -> void:
 	var loaded = Island.instantiate()
 	loaded.disk = store
 	root.add_child(loaded)
+	assert(loaded.front and loaded.modal=="title" and not loaded.welcome.current.is_empty())
+	loaded.act("continue")
+	assert(not loaded.front)
 	assert(loaded.sim.count("saw") == 1)
 	assert(loaded.sim.s.tick >= budget)
 	loaded.queue_free()
@@ -75,6 +82,14 @@ func run() -> void:
 	var failed = Island.instantiate()
 	failed.disk = Saves.new(store.path("three"))
 	root.add_child(failed)
+	failed.act("new")
+	failed.act("begin")
+	assert(failed.front and failed.modal=="new" and not failed.save_issue.is_empty())
+	failed.disk = store
+	failed.act("begin")
+	assert(failed.front and not failed.save_issue.is_empty())
+	assert(failed.resume_game("three") and not failed.front)
+	failed.disk = Saves.new(store.path("three"))
 	failed.hidden_ui = true
 	failed.quit_safely()
 	assert(failed.modal == "exit_error" and not failed.hidden_ui)
@@ -84,5 +99,5 @@ func run() -> void:
 	for file in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(file))
 	DirAccess.remove_absolute(dir)
-	print("PASS save slots, checkpoints, automatic resume, protected recovery and quit failure")
+	print("PASS save slots, checkpoints, Continue, protected recovery and quit failure")
 	quit()

@@ -8,6 +8,6 @@ Keep island size, natural resources and starting supplies with the settlement, i
 
 ## Session lifecycle
 
-The player resumes the autosave at normal speed. Save every minute of real play outside modal pages, on Cmd+S or F5, and when quitting. A failed quit save restores hidden controls and offers an explicit exit without saving. If neither automatic copy is readable at startup, protect both by disabling automatic writes for the session.
+Start at the title without writing a save. Continue resumes the autosave at normal speed. Quitting from the title, cancelling setup and paging through the handbook leave the save files intact. Save every minute of real play outside modal pages, on Cmd+S or F5, and when leaving a played island for the title or quitting. A failed quit save restores hidden controls and offers an explicit exit without saving. If neither automatic copy is readable at startup, protect both by disabling automatic writes for the session.
 
-Starting over preserves the current island in the previous slot first. Require confirmation to replace that slot, overwrite a manual save, or load a checkpoint. Only activate a loaded island after validation.
+Starting a new island with **Set sail** confirms the displayed checkpoint notice. Preserve the active settlement or last valid automatic record in the previous slot first. Leave an empty first-launch checkpoint alone. Stay on setup if writing a required save fails. In protected sessions allow manual saves and warn before leaving play. Require confirmation to overwrite a manual save or load a slot. Only activate a loaded island after validation. The [launch walkthrough](launch_test.gd) runs the real menu and exits without changing the last automatic record.

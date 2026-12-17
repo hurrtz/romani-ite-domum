@@ -20,6 +20,18 @@ func _draw() -> void:
 	sim = game.shown()
 	totals = sim.total_stock()
 	pointer = game.pointer_position()
+	if game.front:
+		register(Rect2(Vector2.ZERO,size),"block" if game.modal=="title" else "dismiss")
+		if game.modal=="title":
+			game.welcome.draw(self)
+		else:
+			draw_rect(Rect2(Vector2.ZERO,size),Color("071518a9"))
+			modal_panel()
+			if game.modal=="audio" and game.sound.captions and game.sound.narrator.subtitle:
+				caption()
+		if tip():
+			tooltip(tip(),pointer)
+		return
 	top()
 	goal()
 	if not game.watching:

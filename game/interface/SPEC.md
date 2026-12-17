@@ -1,6 +1,6 @@
 # Village controls — Spec
 
-- Start in a working settlement. The current goal opens its suggested building or finds an existing one. The charter lists all requirements. The build palette groups every site under Village, Craft, Food, Guilds, Metal, Harvest or Watch. Hover cards for descriptions. Hold Shift to repeat placement.
+- In a guided village, start in a working settlement. The current goal opens its suggested building or finds an existing one. The charter lists all requirements. The build palette groups every site under Village, Craft, Food, Guilds, Metal, Harvest or Watch. Hover cards for descriptions. Hold Shift to repeat placement.
 - Offer automatic spurs by default. Manual road mode connects clicks and leaves the end selected. Right-click ends the chain or cancels an action. Plot previews show the boundary, candidate plots and the proposed road. In automatic mode a green dot requires a valid connection. Manual mode also permits disconnected plots.
 - The toolbar controls planning, clearance and traffic. Click a carrier to see pickup, cargo and destination. Follow keeps that resident in view until cancelled by camera movement or a change of tool. If the street network changes, follow the same person by badge or stop following when the assignment ends. Inspect a building to see supplies, shortages and progress. Watch up close zooms to that workplace and fades obstacles. The same control restores the previous camera. Priority and pause are per site. Dismantling a building requires confirmation.
 - The top bar reports island totals for one ledger shelf at a time. Cycle shelves with the arrow or select Village, Country, Mining, Harvest or Trades in the ledger. Select a commodity there or in the ledger to see availability, current assignments and unmet needs. Follow each ingredient button to trace a processing step upstream, inspect a waiting site or plan a new producer. Open **Production map** for the whole recipe. Each arrow gives the input for one batch at its destination. On raw materials show where they go, with examples of construction for stone. The ledger also shows Hall stock, cumulative output, recent inventory, imports and the next ship. The minimap moves the camera.
@@ -15,6 +15,8 @@
 Open in a centered 16:10 window. Aim for 1440 × 900 points where the display allows, fitting smaller screens and leaving space for the title bar and Dock. F11 and the menu switch to full screen.
 
 ## Island menu
+
+On launch, offer Continue when a readable automatic save exists, Free play, Load island, How to play, Sound and voices and Quit. Use the up and down arrows and Enter to choose. Never expose a manual save button or a building shortcut on the title. In play, offer a return to the main menu with a save. Use the protection and error paths in [local saves](../storage/SPEC.md).
 
 Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, sound settings and a save-aware exit. Allow separate music, island sound and voice levels and mute buttons. Caption dialogue even when speech is muted. Offer a sample so the player can check both. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.
 

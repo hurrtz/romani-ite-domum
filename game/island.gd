@@ -1,5 +1,7 @@
 extends Node2D
 
+const Welcome = preload("interface/welcome.gd")
+const Daybreak = preload("view/daybreak.gd")
 const FreePlay = preload("interface/free_play.gd")
 const Chart = preload("interface/chart.gd")
 const Handbook = preload("interface/handbook.gd")
@@ -22,6 +24,9 @@ var chart := Chart.new()
 var recipes := Recipes.new()
 var sound := Sound.new()
 var sim := Sim.new()
+var front := false
+var welcome := Welcome.new()
+var daybreak := Daybreak.new()
 var world := Landscape.new()
 var plans := Plans.new()
 var hud := Hud.new()
@@ -105,6 +110,8 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	sim.begin(144, "village")
 	add_child(world)
+	daybreak.hide()
+	add_child(daybreak)
 	plans.game = self
 	world.add_child(plans)
 	world.move_child(plans,world.life.get_index())
@@ -121,10 +128,8 @@ func _ready() -> void:
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
 	sound.setup(isolated or silent, silent)
-	if not isolated and disk.exists("auto"):
-		if not resume_game("auto"):
-			write_protected = true
-			modal = "recovery"
+	if not isolated or "--title" in OS.get_cmdline_user_args():
+		welcome.open(self)
 	elif not silent:
 		sound.narrator.speak("welcome")
 	if not capture.is_empty():
@@ -143,7 +148,8 @@ func _ready() -> void:
 				if arg.begins_with(option):
 					next_options[key] = clampi(arg.trim_prefix(option).to_int(),0,2)
 		sim.begin(next_seed,opening,next_culture,next_options)
-		sound.select_song(next_culture)
+		if not front:
+			sound.select_song(next_culture)
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--ticks="):
 				ticks = clampi(arg.trim_prefix("--ticks=").to_int(), 0, 36000)
@@ -156,7 +162,7 @@ func _notification(what: int) -> void:
 		quit_safely()
 
 func quit_safely() -> void:
-	if isolated or write_protected or store_game("auto"):
+	if front or isolated or write_protected or store_game("auto"):
 		shutdown()
 	else:
 		hidden_ui = false
@@ -176,6 +182,8 @@ func shutdown() -> void:
 	get_tree().quit()
 
 func store_game(slot: String) -> bool:
+	if front:
+		return false
 	if isolated:
 		return true
 	if write_protected and slot == "auto":
@@ -190,7 +198,19 @@ func store_game(slot: String) -> bool:
 		auto_elapsed = 0.0
 	return true
 
+func press_reset() -> void:
+	pressed = false
+	dragging = false
+	moving_map = false
+	down_action = ""
+	hidden_ui = false
+	hud.hits.clear()
+
 func replace_game(town, camera: Vector2, factor: float) -> void:
+	front = false
+	world.show()
+	daybreak.hide()
+	press_reset()
 	sound.narrator.clear()
 	sound.select_song(town.s.culture)
 	sim = town
@@ -224,18 +244,32 @@ func resume_game(slot: String) -> bool:
 	sound.narrator.speak("resume")
 	return true
 
+func embark(town) -> bool:
+	if not isolated:
+		if front and not write_protected:
+			var checkpoint := disk.checkpoint()
+			if checkpoint!=OK:
+				save_issue = "Could not preserve your last island. " + error_string(checkpoint)
+				return false
+		elif not front and not store_game("previous"):
+			return false
+		if not write_protected:
+			var saved := disk.write("auto",town,HOME_CAMERA,DEFAULT_ZOOM)
+			if saved!=OK:
+				save_issue = "Could not save your new island. " + error_string(saved)
+				return false
+	if modal=="new":
+		hud.accept_preview(town.s.seed)
+	replace_game(town,HOME_CAMERA,DEFAULT_ZOOM)
+	save_issue = ""
+	tell("Welcome to " + sim.town_name() if not write_protected else "Autosave is off. Use a manual slot.")
+	return true
+
 func begin_island() -> void:
-	if not store_game("previous"):
-		return
 	var town := Sim.new()
 	town.begin(next_seed,next_mode,next_culture,next_options)
-	hud.accept_preview(next_seed)
-	replace_game(town, HOME_CAMERA, DEFAULT_ZOOM)
-	if not store_game("auto"):
-		tell(save_issue)
-	else:
-		tell("Welcome to " + sim.town_name())
-	sound.narrator.speak("welcome" if next_mode=="village" else next_mode)
+	if embark(town):
+		sound.narrator.speak("welcome" if next_mode=="village" else next_mode)
 
 func save_frame() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -257,6 +291,12 @@ func _process(delta: float) -> void:
 	var size := get_viewport_rect().size
 	if modal=="new":
 		free_play.clock += delta
+	if front:
+		welcome.clock += delta
+		daybreak.render(size,welcome.clock)
+		sound.mix_frame(delta,false,modal!="title",0.0)
+		hud.queue_redraw()
+		return
 	if modal.is_empty():
 		if not isolated and not write_protected:
 			auto_elapsed += delta
@@ -359,6 +399,9 @@ func cancel(menu_if_idle := false) -> void:
 		hidden_ui = false
 	elif modal=="new" and free_play.editing:
 		free_play.enter(self,KEY_ESCAPE)
+	elif front:
+		modal = "saves" if modal=="restore" else "title"
+		save_issue = ""
 	elif modal=="new":
 		modal = "menu"
 		save_issue = ""
@@ -434,6 +477,8 @@ func pick(point: Vector2) -> int:
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
+	if front and not parts[0] in Welcome.ALLOWED:
+		return
 	if watching and parts[0] in ["choose","plant","palette","road","extend","pave","flag","remove","buy","hold","priority","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
@@ -590,7 +635,21 @@ func act(command: String) -> void:
 				tell("Clearing the plot")
 			else:
 				tell(reason)
-		"menu","ledger","charter","help": modal = command
+		"title":
+			if front:
+				modal = "title"
+			elif write_protected:
+				modal = "unsaved"
+			elif store_game("auto"):
+				welcome.open(self)
+		"return_now": welcome.open(self)
+		"continue":
+			if front and not welcome.current.is_empty():
+				resume_game("auto")
+		"menu":
+			save_issue = ""
+			modal = "title" if front else "menu"
+		"ledger","charter","help": modal = command
 		"topic":
 			topic = posmod(int(arg),Handbook.TOPICS.size())
 			modal = "help"
@@ -766,6 +825,8 @@ func _input(event: InputEvent) -> void:
 			cancel(true)
 		elif event.keycode == KEY_F11:
 			act("full")
+		elif modal=="title":
+			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
 		elif modal=="chart":

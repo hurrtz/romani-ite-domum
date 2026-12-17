@@ -33,10 +33,11 @@ func refresh(game) -> void:
 	rocks = features.count("rock")
 
 func open(game) -> void:
-	game.next_seed = randi_range(0,999999)
-	game.next_mode = game.sim.s.mode
-	game.next_culture = game.sim.s.culture
-	game.next_options = game.sim.s.options.duplicate()
+	var source: Dictionary = game.welcome.current if game.front else game.sim.s
+	game.next_seed = 144 if source.is_empty() else randi_range(0,999999)
+	game.next_mode = source.get("mode","village")
+	game.next_culture = source.get("culture",0)
+	game.next_options = source.get("options",G.Options.STANDARD).duplicate()
 	editing = false
 	clock = 0.0
 	refresh(game)
@@ -172,6 +173,6 @@ func draw(on) -> void:
 	for i in 4:
 		culture(on,i,Rect2(x+28+297*i,y+541,285,213))
 	on.button(Rect2(x+28,y+773,186,46),"Back","menu")
-	var notice := "Your current settlement will replace the Previous island checkpoint."
+	var notice: String = game.welcome.notice(game)
 	on.centered(notice if game.save_issue=="" else game.save_issue,Rect2(x+226,y+771,686,50),15,on.FAINT if game.save_issue=="" else on.ORANGE,on.normal)
 	on.button(Rect2(x+925,y+773,279,46),"Set sail","begin",true)
