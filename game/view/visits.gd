@@ -112,8 +112,8 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	if e.resolved >= 0:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)
 	if not present and not Guests.away(s,cell):
-		var pos := p+Guests.host(t)
-		Pen.person(on,other,1,1 if cos(t*0.83)<0 else 0,Pen.Pose.WALK,int(t*8)%8,pos)
+		var host:=Guests.greeting(t)
+		Pen.person(on,other,1,int(host.left),Pen.Pose.WALK if host.walking else Pen.Pose.IDLE,host.frame,p+host.point)
 
 static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
 	var s: Dictionary = on.model.s

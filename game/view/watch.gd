@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Rounds=preload("rounds.gd")
 const Doors = preload("doors.gd")
 const Way = preload("walkway.gd")
 const March = preload("march.gd")
@@ -36,11 +37,11 @@ static func collect(on, objects: Array) -> void:
 				here = here.filter(func(g): return g.id not in s.mission.crew)
 			objects.append([p.y+(130 if on.focus==cell else 17),"watch",p,b,here])
 
-static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0) -> void:
+static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1) -> void:
 	var moving := not v.is_zero_approx()
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
 	var id := Guard.identity(on.model.s,g)
-	var frame := int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
+	var frame := step if step>=0 else int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
 	var side := (1 if v.x<0 or left else 0) + (2 if v.y<0 else 0)
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
@@ -53,6 +54,18 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, l
 # Upper sentries stand on the wall platforms. Keep a space at the gate
 # for arriving guards and show all seven at a full citadel.
 const POSTS = March.POSTS
+
+static func patrol(kind:String,seat:int,t:float,studying:bool) -> Dictionary:
+	var centre:Vector2=POSTS[kind][seat]
+	var rest:=.62 if studying else 1.25+.17*seat
+	if kind=="picket":
+		return Rounds.between(Vector2(-24,13),Vector2(23,14),t,rest,8.)
+	if seat in [2,3,6]:
+		# On the upper walls look out, occasionally turning inland.
+		return {"point":centre,"walking":false,"left":(centre.x>0)!=(fposmod(t,7.3)>5.9),"frame":floori(t*4.)%8}
+	var span:=Vector2(9,3 if centre.x<0 else -3)
+	if kind=="citadel":span*=.94
+	return Rounds.between(centre-span,centre+span,t,rest)
 
 static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	if guards.is_empty():
@@ -67,22 +80,18 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 			guards.push_front(pupil)
 		else:
 			teaching = false
-	var slots: Array = POSTS[b.kind]
 	# Keep the sentry on their own wall while the others go down to
 	# the courtyard. The empty posts are reserved for the return.
 	var remaining := Guard.roster(on.model.s,cell) if on.model.s.mission.get("post")==cell else guards
 	for i in range(guards.size()-1,-1,-1):
 		var seat:=remaining.find(guards[i])
-		var pos: Vector2 = p+slots[seat]
 		var studying := teaching and i==0
-		var clock: float = b.drill*1.7 if studying else on.elapsed*.47+i*.7
-		var patrol: bool = b.kind=="picket" or studying or (seat>=4 and seat<6)
-		var walk := Vector2.ZERO
-		if patrol and absf(sin(clock)) < .86:
-			walk = Vector2.RIGHT if cos(clock)>0 else Vector2.LEFT
-		if patrol:
-			pos += Vector2(6.5,2.5*signf(p.x-pos.x))*clampf(sin(clock),-.86,.86)
-		soldier(on,pos,guards[i],walk,studying,walk==Vector2.ZERO and pos.x>p.x,.81 if seat in [2,3,6] else 1.0)
+		var clock: float=on.elapsed+guards[i].id*.93+cell*.17
+		var stance:=patrol(b.kind,seat,clock,studying)
+		var pos:Vector2=p+stance.point
+		var walk:=Vector2.ZERO
+		if stance.walking:walk=Vector2.LEFT if stance.left else Vector2.RIGHT
+		soldier(on,pos,guards[i],walk,studying,stance.left,.81 if seat in [2,3,6] else 1.0,stance.frame)
 		if seat in [2,3,6]:
 			# Capstone under each raised guard.
 			var dir := signf(p.x-pos.x)

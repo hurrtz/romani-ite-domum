@@ -76,8 +76,8 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: in
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)
 		"barracks":
-			var phase:=sin(t*1.65)
-			hand(on,18,p+Vector2(phase*14,26+phase*6),Pen.Pose.WALK,t,cos(t*1.65)<0)
+			var drill:=Rounds.between(p+Vector2(1,25),p+Vector2(23,18),t,.68,2.)
+			rounds(on,18,drill,t)
 			var pos := p+Vector2(40,18)
 			hand(on,19,pos,Pen.Pose.GREET,t*.51,true)
 			Pen.mover(on,Pen.FLAGS,on.model.s.culture,int(t*8)%8,pos-Vector2(11,10))

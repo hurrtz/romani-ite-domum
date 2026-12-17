@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Rounds=preload("rounds.gd")
 const Pen = preload("brush.gd")
 const Book = preload("../core/catalog.gd")
 const STATIONS = preload("../art/stations_atlas.gd")
@@ -12,10 +13,16 @@ const METAL := Color("bfbab0")
 static func prop(on: Node2D, id: int, p: Vector2, scale := 1.0) -> void:
 	Pen.Frames.draw(on,STATIONS,id,p,scale)
 
-static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "") -> void:
+static func rounds(on:Node2D,role:int,walk:Dictionary,t:float,gesture:=false,part:="") -> void:
+	var pose:=Pen.Pose.WALK if walk.walking else (Pen.Pose.GREET if gesture else Pen.Pose.IDLE)
+	if part:pose=Pen.Pose.LADEN
+	var frame:int=walk.frame if walk.walking else (0 if part else -1)
+	hand(on,role,walk.point,pose,t*.55,walk.left,part,frame)
+
+static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "", frame:=-1) -> void:
 	on.staff.place(role,p)
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0
-	var f := int(t*speed) % 8
+	var f := frame if frame>=0 else int(t*speed) % 8
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)
 	Pen.person(on,on.model.s.get("culture",0),role,1 if left else 0,pose,f,p)
 	if cargo:

@@ -139,3 +139,5 @@ The [festival replay](festivals_test.gd) follows a fifth round, a full visiting 
 ## Keeping a selected yard visible
 
 **Decision · 2026-12-17.** A neighbouring roof could hide the second worker at ordinary zoom. Keep map selection separate from the close-up camera and its sound mix. [Sightline](sightline.gd) takes the union of an entire working cycle once per trade and community. The slightly larger cutaway keeps a nearby roof from flickering as a hammer rises and falls. Compare the [ordinary, selected, focused and restored views](sightline_test.gd) and check every footprint in the working cycle.
+
+**Decision · 2026-12-17.** Use a short [patrol](rounds.gd) in front of the gate and at working yards. Cover the route at street pace, hold position, turn and walk back. Pick walk frames by distance and use actual rests at the ends. Keep wall sentries on the capstones. The visiting merchant leaves from the same point in this walk. [Patrol checks](rounds_test.gd) measure planted feet and moving speed, with a rendered pause and restore.

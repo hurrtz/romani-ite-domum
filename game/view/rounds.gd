@@ -1,0 +1,22 @@
+extends RefCounted
+
+# A short walk at street pace, with a proper halt at each end. Use
+# distance covered for the feet, including the first and last stride.
+const PACE:=62.
+const STRIDE:=38.
+
+static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.) -> Dictionary:
+	var span:=a.distance_to(b)
+	var travel:=span/PACE
+	var lap:=travel+pause
+	var clock:=fposmod(time,2.*lap)
+	var returning:=clock>=lap
+	var t:=clock-lap if returning else clock
+	var walking:=t<travel
+	var u:=minf(t/travel,1.)
+	var x:=1.-u if returning else u
+	var point:=a.lerp(b,x)+Vector2(0.,bow*4.*x*(1.-x))
+	var frame:=floori((u*span/STRIDE)*8.)%8 if walking else floori((t-travel)*4.)%8
+	var left:bool=returning if b.x>a.x else not returning
+	if t>travel+.46*pause:left=not left
+	return {"point":point,"left":left,"walking":walking,"frame":frame}

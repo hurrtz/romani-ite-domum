@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Rounds=preload("rounds.gd")
 const Fair=preload("../core/fair.gd")
 const G=Fair.G
 const Way=preload("walkway.gd")
@@ -11,8 +12,11 @@ const GAP:=.42
 
 # One of the visitors is the merchant usually walking by the outpost.
 # Join that walk at the exact step where the invitation reaches them.
+static func greeting(t:float) -> Dictionary:
+	return Rounds.between(Vector2(-30,15),Vector2(4,20),t,1.58,2.)
+
 static func host(t: float) -> Vector2:
-	return Vector2(-13+sin(t*.83)*17,18+cos(t*.83)*3)
+	return greeting(t).point
 
 static func away(s: Dictionary, cell: int) -> bool:
 	var path: Array=s.get("fair",{}).get("path",[])

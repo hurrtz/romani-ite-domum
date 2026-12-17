@@ -219,13 +219,12 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 			if not goods.is_empty():
 				var list := goods.keys()
 				part = list[mini(list.size()-1,int(phase*list.size()))]
-			var offset := 19.0*sin(phase*PI*2)
-			var walk := front+Vector2(offset-12,3-offset*0.21)
 			if kind == "yard":
 				hand(on,role,front,Pen.Pose.STRIKE,t)
 				mallet(on,front,t,1)
 			elif kind == "barracks":
-				hand(on,role,walk,Pen.Pose.WALK,t,phase>0.3 and phase<0.7)
+				var drill:=Rounds.between(p+Vector2(-40,11),p+Vector2(-15,20),t,1.54)
+				rounds(on,role,drill,t,true)
 			elif kind in ["inn","market"]:
 				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
 				if part:
@@ -233,7 +232,8 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 			else:
 				if phase > 0.75 and Book.RECIPES.has(kind):
 					part = Book.RECIPES[kind].out
-				hand(on,role,walk,Pen.Pose.LADEN,t,phase>0.25 and phase<0.75,part)
+				var portage:=Rounds.between(p+Vector2(-24,25),p+Vector2(17,17),t,.94)
+				rounds(on,role,portage,t,false,part)
 		"apiary":
 			if busy:
 				hand(on,role,front-Vector2(21,0),Pen.Pose.STIR,t)
