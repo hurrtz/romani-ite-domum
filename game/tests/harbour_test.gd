@@ -37,7 +37,9 @@ func _init() -> void:
 			# The final sailing consumes twelve loaves and eight fish.
 			# Secure them ahead of regular ships and household suppers.
 			s.sites[site.cell].priority=true
-		if s.has("launch_tick"):s.sites[sim.of_kind("wharf")].priority=true
+		# Fund the first trade fleet, then let the shipyard go first
+		# until launch. Keep the port busy afterwards.
+		s.sites[sim.of_kind("wharf")].priority=not s.ribbon or s.has("launch_tick")
 		if sim.count("quarry",false)==1 and not sim.gathering_routes(sim.of_kind("quarry"),"quarry"):
 			# Regular orders still need four blocks for ship repairs.
 			Plan.Layout.western_quarry(sim)
