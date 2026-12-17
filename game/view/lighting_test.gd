@@ -30,13 +30,22 @@ func aperture_test() -> void:
 	for culture in Pen.HOUSES.size():
 		for kind in ["hall","house","lodge","fort","outpost","mine","kiln"]:
 			assert(Anchors.LAMPS.has(Pen.key(culture,kind)),str([culture,kind]))
-	for kind in Anchors.DISTRICT+["terrace","lodge","forester","house","quarry","farm","saw","pier","mill","oven","fold","loom"]:
+	for kind in Anchors.DISTRICT+["terrace","lodge","forester","house","quarry","farm","saw","pier","mill","oven","fold","loom","wharf","light","yard","well"]:
 		for n in Pen.FACADES.size():
 			var site:=Pen.key(n,kind)
 			assert(Anchors.LAMPS.has(site) and Anchors.WINDOWS.has(site),str([n,kind]))
 			var sheet=Pen.FACADES[n]
 			var id:=Pen.TYPES.find(kind)
 			assert(Pen.Frames.origin(sheet,id)!=Pen.Frames.origin(sheet,id+Anchors.STRIDE),str([kind,n]))
+	for n in Pen.HOUSES.size():
+		for side in G.STEPS:
+			var site:=Pen.key(Pen.profile(n,side),"light")
+			var axis:=Pen.direction(n,"light",side)
+			var lens:=Pen.beacon(n,side)
+			var distance:=INF
+			for offset in Anchors.WINDOWS[site]:
+				distance=minf(distance,lens.distance_to(offset*axis))
+			assert(distance<1 and lens.y< -62 and (lens.x<0)==(absi(side)==1),str([site,side,distance,lens]))
 	assert(count>=300 and seen.size()==Lamps.PER_BANK)
 
 func run() -> void:

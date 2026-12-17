@@ -139,16 +139,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     window(x-2,y)
   }
 
-  // Well with a counterweight, pulley, mossy stone lip and a trough.
-  start(20,36)
-  cylinder(-6,-2,18,11)
-  water(-6,-13,15)
-  for(const x of [-23,11])support(x,-3,40,5)
-  strut(-25,-45,15,-45)
-  wheel(-6,-37,6)
-  s.line(-6,-37,-6,-16,wood);s.line(-5,-36,-5,-16,sun)
-  canopy(-6,-42,27,18,sea)
-  trough(12,15,28);bush(-33,4,9,true);barrel(-30,9)
   // Malt loft, copper kettle yard and an outdoor cellar.
   start(21)
   chimney(-22,-29,58);chimney(1,-29,72)

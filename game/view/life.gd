@@ -719,7 +719,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
 	if kind == "light":
 		for radius in [24, 15, 9]:
-			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
+			draw_circle(p + Pen.beacon(model.s.culture,site.facing), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
 	if active:
 		Hearth.chimney(self,cell,p,model.s.culture,kind)
 	if not active:

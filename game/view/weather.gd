@@ -86,7 +86,7 @@ func _draw() -> void:
 			for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
 				glow(p+offset*sign_xy,14,night*.39)
 			if site.kind == "light":
-				var origin := p + Vector2(0,-82)
+				var origin := p + Pen.beacon(sim.s.culture,site.facing)
 				var a := seconds * 0.68
 				for f in [0.09,0.16,0.21]:
 					var u := Vector2.from_angle(a-f)*Vector2(234,117)

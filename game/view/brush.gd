@@ -72,6 +72,9 @@ static func reflected(culture: int, kind: String, side: int) -> bool:
 static func direction(culture: int, kind: String, side: int) -> Vector2:
 	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
 
+static func beacon(culture:int,side:int) -> Vector2:
+	return Measurements.BEACONS[culture]*direction(culture,"light",side)
+
 static func reflect(on: CanvasItem, p: Vector2) -> void:
 	on.draw_set_transform(Vector2(2*p.x,0),0,Vector2(-1,1))
 

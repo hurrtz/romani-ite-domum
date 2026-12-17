@@ -114,6 +114,118 @@
       "seed": 573058,
       "width": 256,
       "height": 256
+    },
+    {
+      "piece": "light-aur",
+      "image": "66eb0a36-4ab6-4cd6-8cc7-240d3f89ec66",
+      "seed": 206752,
+      "width": 252,
+      "height": 320
+    },
+    {
+      "piece": "light-saffron",
+      "image": "f830d4b8-c2a6-4f50-8070-78f23050caac",
+      "seed": 207481,
+      "width": 252,
+      "height": 320
+    },
+    {
+      "piece": "light-fjord",
+      "image": "2d6938fc-d424-4ad0-b64b-e023989d1419",
+      "seed": 208210,
+      "width": 252,
+      "height": 320
+    },
+    {
+      "piece": "light-jade",
+      "image": "b55c9e30-b839-4086-a25c-dd2f338ec773",
+      "seed": 208939,
+      "width": 252,
+      "height": 320
+    },
+    {
+      "piece": "wharf-aur",
+      "image": "7319a7b9-b30f-4063-807e-49bfe1f509db",
+      "seed": 206555,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "wharf-saffron",
+      "image": "57c267e9-ca15-4fab-9399-0825a282f1e8",
+      "seed": 101694,
+      "width": 272,
+      "height": 284
+    },
+    {
+      "piece": "wharf-fjord",
+      "image": "96c77c13-cc5c-4d44-852d-0c450c20022f",
+      "seed": 208013,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "wharf-jade",
+      "image": "0849d462-5ef6-482c-8ee8-ad9ac26944bf",
+      "seed": 103152,
+      "width": 272,
+      "height": 284
+    },
+    {
+      "piece": "yard-aur",
+      "image": "48fa0533-b959-4d42-af66-a2102fd8c44c",
+      "seed": 101359,
+      "width": 284,
+      "height": 292
+    },
+    {
+      "piece": "yard-saffron",
+      "image": "e106de25-8024-428e-a492-7366f8485a95",
+      "seed": 207678,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "yard-fjord",
+      "image": "9feba5c3-7707-4a13-8e60-a17994cedaa1",
+      "seed": 208407,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "yard-jade",
+      "image": "fab7d5f6-c755-4999-8c2a-831e044f96b3",
+      "seed": 103546,
+      "width": 284,
+      "height": 292
+    },
+    {
+      "piece": "well-aur",
+      "image": "1de48c9f-a2de-4337-8991-655950bb456f",
+      "seed": 101556,
+      "width": 216,
+      "height": 232
+    },
+    {
+      "piece": "well-saffron",
+      "image": "ec3e6a29-0a06-47f2-b4d0-1e6ae172a42b",
+      "seed": 102285,
+      "width": 216,
+      "height": 232
+    },
+    {
+      "piece": "well-fjord",
+      "image": "f3338f1a-b56e-4a93-a8f2-c7e6a8c4801a",
+      "seed": 208604,
+      "width": 208,
+      "height": 216
+    },
+    {
+      "piece": "well-jade",
+      "image": "9f950782-331f-4705-9e12-b77a73ff4070",
+      "seed": 209333,
+      "width": 208,
+      "height": 216
     }
   ]
 }
