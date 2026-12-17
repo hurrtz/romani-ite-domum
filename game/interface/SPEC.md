@@ -26,7 +26,7 @@ Escape cancels the top action or opens the menu. Offer a way back to play, manua
 
 ## Road inspection
 
-Select a road to see recent traffic and the number of active trips still crossing it. Inspect a stop to see the workers, waiting cargo and mules, then choose a worker to follow. Add a relay on an uninterrupted stretch. Choose Auto or zero through three carriers at any flag. Confirm Destroy flag after reviewing the stretches in red, the surviving flags in mint and every building losing access in gold. Clearing the middle of a road preserves both flags. Extend the road or spend shells to pave a plot. Visiting another town only allows inspection. Use Traffic to locate busy intersections.
+Select a road to see recent traffic and the number of active trips still crossing it. Inspect a stop to see the workers, each of eight goods places, inbound reservations and mules. Select a parcel or a worker to follow. Add a relay on an uninterrupted stretch. Choose Auto or zero through three carriers at any flag. Confirm Destroy flag after reviewing the stretches in red, the surviving flags in mint and every building losing access in gold. Clearing the middle of a road preserves both flags. Extend the road or spend shells to pave a plot. Visiting another town only allows inspection. Use Traffic to locate busy intersections.
 
 ## The Long Crossing
 

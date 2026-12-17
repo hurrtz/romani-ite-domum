@@ -22,6 +22,8 @@ Give each flag up to three residents. Let the player choose staffing. People ass
 
 **Decision · 2026-12-17.** Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
 
+Each flag holds eight goods. Set them down before the next crew collects them. Keep them there until physically lifted. If the flag is full, wait for a free place before bringing in another good. Count a mule’s two parcels separately.
+
 ## Shared terms
 
 | Term | Meaning |
@@ -53,7 +55,7 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 **Decision · 2026-12-16.** Extend the economic game with exploration. Add four playable communities with their own architecture, people and specialties. Use original fictional settlements drawing on Roman, West African Sahelian, Norse and Chinese design traditions. They share the same production rules and can each reach every ending. The setting is fictional.
 
-- Each working road section has its own carrier. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
+- Each working road section uses residents from an adjoining flag. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
 - Follow a tree from a living grove to a trimmed log and on to a sawmill. Workshop motion must track work and inputs, including brewing and tanning.
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training. Let the player send an experienced guard to a new frontier without abandoning the old one.

@@ -12,6 +12,7 @@ The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was vi
 
 - [ ] Store actual road links. Prevent a bend, long road, parallel road or building next door from adding an unwanted stop. Route along connected links only. Let the player select each endpoint and add a flag on a road.
 - [ ] Inspect and destroy any flag. Preview all the attached stretches and preserve neighbouring flags, buildings and unrelated roads. Return actual residents and pack mules to their homes and the Hall. Keep goods safe, make disconnected sites wait and allow reconnection.
+- [ ] Limit each flag to eight goods. Show every parcel waiting on the ground, the next crew coming to get it, and the difference between inbound and occupied places. Test simultaneous arrivals, empty approaches, paired cargo, two-way congestion and demolition.
 - [ ] Check isolated flags, winding paths, close parallel roads, a single link, a fork, disconnection and removal during a delivery. Exercise the pointer and save and resume during a return.
 
 ## Assignments
