@@ -17,6 +17,13 @@ func _init() -> void:
 	var b: Dictionary = sim.s.sites[origin]
 	assert(Shift.until(sim,func():return b.has("harvest")))
 	assert(b.harvest.tree == tree and b.harvest.trail == [origin,tree])
+	assert(b.harvest.turns==2 and Wood.valid(sim.s))
+	var old:Dictionary=b.harvest.duplicate()
+	old.erase("turns")
+	assert(Wood.times(old)[0]==1.15 and Wood.times(b.harvest).back()>Wood.times(old).back())
+	b.harvest.turns=1
+	assert(not Wood.valid(sim.s))
+	b.harvest.turns=2
 	assert(tree not in Wood.choose(sim.s,other))
 	var phases := {}
 	var checked:=false

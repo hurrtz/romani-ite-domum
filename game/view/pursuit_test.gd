@@ -70,7 +70,7 @@ func run() -> void:
 		# day. Follow consecutive actual hunts, including a trail behind the
 		# hut that may only cross the facade between two key poses.
 		var returning := false
-		for tick in 2400:
+		for tick in 4800:
 			town.advance()
 			if not b.has("hunt"):
 				continue
@@ -85,7 +85,7 @@ func run() -> void:
 				assert(game.world.life.field_mask==game.world.weather.field_mask)
 				assert(game.world.life.field_mask.has_point(G.pos(hut)))
 				blocked=true
-			if shot.phase==Hunt.Phase.HOME and ((seen.size()==3 and blocked) or tick>1400):
+			if shot.phase==Hunt.Phase.HOME and ((seen.size()==3 and blocked) or tick>3900):
 				returning=true
 				break
 		assert(returning)

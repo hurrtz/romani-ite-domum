@@ -33,8 +33,9 @@ func run() -> void:
 		var culture_gate := Doors.place(culture,"lodge")
 		var sill := Doors.entry(sim.s,lodge)
 		var entrance := G.pos(lodge)+sill
-		var rack := G.pos(lodge)+Wood.GATE
-		assert(sill.x<0 and Wood.GATE.x>0)
+		var rack := G.pos(lodge)+Doors.landing(sim.s,lodge)
+		var flag:=G.pos(sim.front(lodge))
+		assert(rack.distance_to(flag)<entrance.distance_to(flag) and sill.dot(rack-G.pos(lodge))>0)
 		game.replace_game(sim,G.pos(lodge)-Vector2(0,29),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true

@@ -73,19 +73,5 @@ export function fittings(s){
       }
     }
   }
-  function rack(x,y){
-    for(let i of [1,21]){
-      const v=y-.5*i,u=x+i
-      for(let j=0;j<7;j++){
-        const c=oak[[0,2,3,4,4,6,7][j]]
-        s.stroke(u-3,v-1-j*.5,u+16,v+8.5-j*.5,c)
-      }
-      for(const d of [-3,16]){
-        s.rect(u+d-1,v+d*.5-7,2,7,oak[0])
-        s.stroke(u+d-.5,v+d*.5-6,u+d-.5,v+d*.5-2,oak[5])
-        s.stroke(u+d-.5,v+d*.5-7,u+d+.5,v+d*.5-7,oak[7])
-      }
-    }
-  }
-  return {fence,barrel,logs,rack}
+  return {fence,barrel,logs}
 }

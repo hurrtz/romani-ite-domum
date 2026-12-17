@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Hunt = preload("../core/hunter.gd")
 const Fauna = preload("fauna.gd")
-const Walk = preload("forestry.gd")
+const Way = preload("walkway.gd")
 const Birds = preload("husbandry.gd")
 const Pen = preload("brush.gd")
 const HANDS = preload("../art/tracker_atlas.gd")
@@ -35,11 +35,10 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	match stage:
 		Hunt.Phase.LEAVE,Hunt.Phase.HOME:
 			var depart := stage==Hunt.Phase.LEAVE
-			var path := Walk.hike(trail,mark,door if depart else store,0,0)
-			path[-1] = point if depart else kneel
+			var path:=Way.trail(town.s,trail,door if depart else store,point if depart else kneel)
 			var ratio := maxf(0,(elapsed-.16)/(ends[0]-.16)) if depart else 1.0-fraction
-			worker = Walk.along(path,ratio)
-			var heading := Walk.along(path,ratio+.02)-Walk.along(path,ratio-.02)
+			worker = Way.along(path,ratio)
+			var heading := Way.along(path,ratio+.02)-Way.along(path,ratio-.02)
 			if not depart:
 				heading = -heading
 			var face := int(heading.x<0)+2*int(heading.y<0)
@@ -80,13 +79,12 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 
 static func collect(on: Node2D, objects: Array, cell: int) -> void:
 	var motion := job(on.model,cell,on.fraction)
-	var layer := 114 if cell==on.focus else 0
 	if not motion.animal.is_empty():
 		var a: Dictionary = motion.animal
-		objects.append([a.pos.y+layer,"wild",a.pos,motion.kind,a])
+		objects.append([a.pos.y,"wild",a.pos,motion.kind,a])
 	if motion.leaves>0:
-		objects.append([motion.cover.y+9+layer,"bush",motion.cover,motion])
-	objects.append([motion.pos.y+3+layer,"hunt",motion.pos,motion,cell])
+		objects.append([motion.cover.y+9,"bush",motion.cover,motion])
+	objects.append([motion.pos.y+3,"hunt",motion.pos,motion,cell])
 
 static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover

@@ -30,15 +30,17 @@ func _init() -> void:
 	var lodge := sim.of_kind("lodge")
 	var b: Dictionary = sim.s.sites[lodge]
 	assert(Shift.until(sim,func():return b.has("harvest"),300))
-	var origin := G.pos(lodge)+sim.Woodland.GATE
+	var origin := G.pos(lodge)+Forestry.Doors.landing(sim.s,lodge)
 	var doorway := G.pos(lodge)+Forestry.Doors.entry(sim.s,lodge)
 	var tree := G.pos(b.harvest.tree)
 	var leave := Forestry.job(sim,lodge,tree,0)
-	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(doorway)<12 and leave.pos.distance_to(origin)>32)
-	b.progress = 5.0
+	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(doorway)<12 and doorway!=origin)
+	assert(origin.distance_to(G.pos(sim.front(lodge)))<27)
+	var stages:=sim.Woodland.times(b.harvest)
+	b.progress=stages[sim.Woodland.Phase.FALL]+.5
 	var trim := Forestry.job(sim,lodge,tree,0)
 	assert(trim.phase == sim.Woodland.Phase.TRIM and trim.pose == 3)
-	b.progress = 7.1
+	b.progress=stages[sim.Woodland.Phase.TRIM]+.6
 	var drag := Forestry.job(sim,lodge,tree,0)
 	assert(drag.phase == sim.Woodland.Phase.HAUL and is_equal_approx(((drag.log_end-drag.log_start)*Vector2(1,2)).length(),45))
 	b.progress = sim.work_seconds(b)-.81

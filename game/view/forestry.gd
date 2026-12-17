@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Way = preload("walkway.gd")
 const Doors = preload("doors.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
@@ -8,39 +9,14 @@ const Trees = preload("../core/forester.gd")
 const Crowns = preload("../art/crowns.gd")
 const CHOP = preload("../art/felling_atlas.gd")
 const STOCK = preload("../art/stockwood_atlas.gd")
-const SLOTS := [Vector2(-12,-7),Vector2(-5,-3.5),Vector2(2,0),Vector2(-8.5,-10.5),Vector2(-1.5,-7),Vector2(-5,-14)]
-const RACK := Vector2(32,-16)
+const SLOTS := [Vector2(-7,0),Vector2(0,3.5),Vector2(7,7),Vector2(-3.5,-3.5),Vector2(3.5,0),Vector2(0,-7)]
+const RACK := Vector2(32,16)
 const Grove = preload("grove.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
 	# Planting on an empty meadow has to use the same root as the adult tree.
 	var key := posmod(hash(Vector2i(s.seed,cell)),325)
 	return G.pos(cell)+Vector2(key%25-12,floori(key/25.0)-6)
-
-static func hike(trail: Array, tree_pos: Vector2, gate: Vector2, reach: int, depth: int) -> PackedVector2Array:
-	var home := G.pos(trail[0])
-	var points := PackedVector2Array([home+gate])
-	var side := signf(G.pos(trail[1]).x-home.x)
-	if gate.x*side<0:
-		points.append(home+Vector2(side*20,21))
-	points.append(home+Vector2(side*43,9))
-	for n in range(1,trail.size()-1):
-		points.append(G.pos(trail[n]))
-	var lean := signf(tree_pos.x - points[-1].x)
-	points.append(tree_pos+Vector2(-reach*lean,depth))
-	return points
-
-static func along(points: PackedVector2Array, ratio: float) -> Vector2:
-	var length := 0.0
-	for i in range(1,points.size()):
-		length += points[i-1].distance_to(points[i])
-	var left := length*clampf(ratio,0,1)
-	for i in range(1,points.size()):
-		var span := points[i-1].distance_to(points[i])
-		if span > 0 and left <= span:
-			return points[i-1].lerp(points[i],left/span)
-		left -= span
-	return points[-1]
 
 # Follow the changing slope of the trail without growing shorter at a bend.
 # The same oblique projection is used to paint each orientation of the wood.
@@ -50,20 +26,25 @@ static func axis(angle: float) -> Vector2:
 static func yaw(vector: Vector2) -> float:
 	return atan2(vector.y*2.0,vector.x)
 
-static func load_at(gate: Vector2, n: int) -> Vector2:
-	return gate+SLOTS[clampi(n,0,SLOTS.size()-1)]
+# Point the long end along the shoulder of this particular entrance.
+# Higher courses sit above their supporting logs even behind a house.
+static func load_at(gate: Vector2, n: int, face:Vector2) -> Vector2:
+	n=clampi(n,0,SLOTS.size()-1)
+	var slot:Vector2=SLOTS[n]
+	var local:=Vector2(-27-slot.x,slot.y) if face.y>0 else Vector2(8+slot.x,18+slot.y)
+	return gate+Vector2(local.x*face.x,local.y)
 
 static func towed(points: PackedVector2Array, tree_pos: Vector2, side: float, ratio: float) -> Dictionary:
 	var along_trail := 1.0-ratio
-	var p := along(points,along_trail)
-	var behind := along(points,along_trail+.09)
-	var v := (along(points,along_trail-.025)-behind).normalized()
+	var p := Way.along(points,along_trail)
+	var behind := Way.along(points,along_trail+.09)
+	var v := (Way.along(points,along_trail-.025)-behind).normalized()
 	if v.is_zero_approx():
 		v=Vector2(-side,.15)
 	var first := tree_pos+Vector2(2*side,-6)
 	var start := first.lerp(p-v*13+Vector2(0,-3),smoothstep(0,.29,ratio))
 	var angle := yaw(Vector2(side,.14))
-	var last := along(points,along_trail+.36)-p
+	var last := Way.along(points,along_trail+.36)-p
 	if not last.is_zero_approx():
 		angle=lerp_angle(angle,yaw(last),smoothstep(.05,.46,ratio))
 	return {"pos":p,"facing":v,"start":start,"end":start+axis(angle)}
@@ -76,9 +57,10 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var start: float = ends[phase-1] if phase else 0.0
 	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
 	var sill := Doors.entry(town.s,cell)
-	var gate := sill if phase==Wood.Phase.LEAVE else Wood.GATE
-	var path_points := hike(b.harvest.trail,tree_pos,gate,16,8)
-	var side := signf(tree_pos.x-path_points[-1].x)
+	var platform:=Doors.landing(town.s,cell)
+	var gate := sill if phase==Wood.Phase.LEAVE else platform
+	var side:=signf(tree_pos.x-G.pos(b.harvest.trail[-2]).x)
+	var path_points:=Way.trail(town.s,b.harvest.trail,gate,tree_pos+Vector2(-16*side,8))
 	var p := path_points[-1]
 	var direction := Vector2(side,0)
 	var pose := Pen.Pose.IDLE
@@ -89,8 +71,8 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	match phase:
 		Wood.Phase.LEAVE:
 			var walking := maxf(0,(time-.13)/(ends[0]-.13))
-			p = along(path_points,walking)
-			direction = (along(path_points,walking+0.03)-p).normalized()
+			p = Way.along(path_points,walking)
+			direction = (Way.along(path_points,walking+0.03)-p).normalized()
 			pose = Pen.Pose.WALK
 			rate = 13
 		Wood.Phase.FALL:
@@ -122,25 +104,25 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			rate = 8
 			var tilt := towed(path_points,tree_pos,side,1.0)
 			var entry := yaw(tilt.end-tilt.start)
-			var dest := yaw(RACK)
+			var beam:=RACK*platform.sign()
+			var dest := yaw(beam)
 			if cos(dest-entry)<0:
 				dest+=PI
-			var rack := load_at(p,town.amount(cell,"log"))
+			var rack := load_at(p,town.amount(cell,"log"),platform.sign())
 			var stacked := smoothstep(0,.27,fraction)
 			var centre: Vector2 = (tilt.start+tilt.end)*.5
-			centre=centre.lerp(rack+RACK*.5,stacked)
+			centre=centre.lerp(rack+beam*.5,stacked)
 			centre.y-=sin(stacked*PI)*5
 			var pivot := axis(lerp_angle(entry,dest,stacked))*.5
 			log_start=centre-pivot
 			log_end=centre+pivot
 			direction=Vector2(signf(centre.x-p.x),0)
 			if stacked>=1:
-				var waypoint:=G.pos(cell)+Vector2(1,23)
 				var porch:=G.pos(cell)+sill
-				var steps:=PackedVector2Array([p,waypoint,porch])
+				var steps:=PackedVector2Array([p,porch])
 				var ratio:=minf(1.0,(fraction-.27)/.58)
-				p=along(steps,ratio)
-				direction=along(steps,ratio+.02)-along(steps,ratio-.02)
+				p=Way.along(steps,ratio)
+				direction=Way.along(steps,ratio+.02)-Way.along(steps,ratio-.02)
 				pose=Pen.Pose.WALK
 				rate=16
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
@@ -208,14 +190,24 @@ static func trunk(on: Node2D, a: Vector2, b: Vector2, shadow := true) -> void:
 	var frame := posmod(roundi(yaw(b-a)*64/PI),128)
 	Pen.Frames.draw(on,STOCK,frame,(a+b)*.5)
 
-static func stockpile(on: Node2D, gate: Vector2, count: int) -> void:
+static func stockpile(on: Node2D, gate: Vector2, count: int, face:Vector2) -> void:
+	var beam:=RACK*face
+	for offset in [.18,.82]:
+		var a:=load_at(gate,0,face)+beam*float(offset)+Vector2(0,4)
+		var b:=load_at(gate,2,face)+beam*float(offset)+Vector2(0,4)
+		var edge:=(b-a).normalized()*4.
+		on.draw_line(a-edge,b+edge,Color("3e2530"),5)
+		on.draw_line(a-edge,b+edge,Color("bb7941"),2)
+		for p in [a-edge,b+edge]:
+			on.draw_line(p,p-Vector2(0,9),Color("342033"),3)
+			on.draw_line(p-Vector2(1,0),p-Vector2(1,8),Color("d59853"),1)
 	for n in mini(3,count):
-		var shadow := load_at(gate,n)+Vector2(4,6)
-		on.draw_line(shadow,shadow+RACK,Color("261b3261"),9)
-		on.draw_circle(shadow+RACK,4.0,Color("261b3245"))
+		var shadow := load_at(gate,n,face)+Vector2(4,6)
+		on.draw_line(shadow,shadow+beam,Color("261b3261"),9)
+		on.draw_circle(shadow+beam,4.0,Color("261b3245"))
 	for n in mini(SLOTS.size(),count):
-		var a := load_at(gate,n)
-		trunk(on,a,a+RACK,false)
+		var a := load_at(gate,n,face)
+		trunk(on,a,a+beam,false)
 
 static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos

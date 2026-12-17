@@ -15,7 +15,8 @@ func run() -> void:
 		sim.begin(144,"village",c)
 		var cell:int=sim.of_kind("lodge")
 		var p:=G.pos(cell)
-		var gate:=p+Wood.Wood.GATE
+		var landing:=Wood.Doors.landing(sim.s,cell)
+		var gate:=p+landing
 		game.replace_game(sim,p-Vector2(0,20),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true
@@ -53,7 +54,7 @@ func run() -> void:
 					worst=maxf(worst,displacement)
 					assert(displacement<13.0,str([c,step,j,w.phase,w.fraction,a,z,end,tail,displacement]))
 				if w.phase==Phase.STORE and w.fraction>=.27:
-					var expected:=Wood.load_at(gate,sim.amount(cell,"log"))
+					var expected:=Wood.load_at(gate,sim.amount(cell,"log"),landing.sign())
 					assert(minf(a.distance_to(expected),z.distance_to(expected))<.2)
 				if w.phase==Phase.HAUL and b.harvest.trail.size()>2:
 					bends+=1

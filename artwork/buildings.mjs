@@ -214,7 +214,7 @@ function dock() {
 }
 
 function drawVillage(){
-const {fence,barrel,logs,rack}=fittings(s)
+const {fence,barrel,logs}=fittings(s)
 const {house,tower,pagoda,trim} = architecture({
   s,heritage,timberHouse,chimney,window:(x,y)=>anchor(sockets,x,y),
   ink,wood,sun,light
@@ -228,7 +228,7 @@ house({x:2,y:14,a:12,b:12,h:19,pitch:14,roof:sea})
 bush(-35,11,9,true); bush(29,12,8,true); barrel(38,7)
 veneer(34,-19,10,trim)
 s.frame(1); turf(); house({x:-6,y:0,a:16,b:20,h:19,pitch:18,roof:moss,smoke:true})
-fence(8,21,4,-1); bush(-34,4); rack(14,14)
+fence(8,21,4,-1); bush(-34,4)
 s.frame(2); turf(); house({x:-9,y:-4,a:19,b:23,h:23,pitch:20,roof:red,mirror:true,smoke:true})
 house({x:16,y:7,a:14,b:19,h:17,pitch:11,open:true,roof:slate})
 logs(-32,8); barrel(13,19)

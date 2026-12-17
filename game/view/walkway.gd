@@ -48,6 +48,19 @@ static func yard(s: Dictionary, cell: int, station: Vector2) -> PackedVector2Arr
 		points.append(centre+station)
 	return points
 
+# Leave via the assigned flag side even when the nearest tree or
+# outcrop is behind the workshop. Continue round the edge of the yard.
+static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2) -> PackedVector2Array:
+	var home:=G.pos(path[0])
+	var gate:=Doors.landing(s,path[0])
+	var steps:=PackedVector2Array([home+start])
+	if start!=gate:steps.append(home+gate)
+	around(steps,home,G.STEPS.find(s.sites[path[0]].facing),G.STEPS.find(path[1]-path[0]))
+	for i in range(1,path.size()-1):
+		steps.append(G.pos(path[i]))
+	steps.append(target)
+	return steps
+
 # At a flag the three waiting places and the hitch run along a rail.
 # Join the road over the first half plot rather than walking across grass.
 static func approach(spot: Vector2, axis: Vector2, distance: float) -> Vector2:

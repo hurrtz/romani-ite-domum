@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Trees = preload("../core/forester.gd")
+const Way = preload("walkway.gd")
 const Walk = preload("forestry.gd")
 const Pen = preload("brush.gd")
 const HANDS = preload("../art/forester_atlas.gd")
@@ -11,7 +12,8 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.tending
 	var root := Walk.root(town.s,task.tree)
-	var path := Walk.hike(task.trail,root,Doors.entry(town.s,cell),13,2)
+	var lean:=signf(root.x-G.pos(task.trail[-2]).x)
+	var path:=Way.trail(town.s,task.trail,Doors.entry(town.s,cell),root+Vector2(-13*lean,2))
 	var elapsed: float = b.progress
 	if not b.paused and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
@@ -26,8 +28,8 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	if stage in [Trees.Phase.LEAVE,Trees.Phase.HOME]:
 		var depart := stage==Trees.Phase.LEAVE
 		var point := maxf(0,(elapsed-.16)/(ends[0]-.16)) if depart else maxf(0,(ends.back()-elapsed-.16)/(ends.back()-start-.16))
-		worker = Walk.along(path,point)
-		var heading := Walk.along(path,point+.02)-Walk.along(path,point-.02)
+		worker = Way.along(path,point)
+		var heading := Way.along(path,point+.02)-Way.along(path,point-.02)
 		if not depart:
 			heading = -heading
 		face = int(heading.x<0)+2*int(heading.y<0)

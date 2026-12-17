@@ -3,7 +3,6 @@ extends RefCounted
 const G = preload("grid.gd")
 const Trails = preload("trails.gd")
 const REGROW := 320
-const GATE := Vector2(26,16)
 enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
 const STROKES := 3
 const IMPACT := .625
@@ -13,6 +12,10 @@ static func choose(s: Dictionary, origin: int) -> Array:
 	var options := Trails.paths(s,origin,"lodge",true)
 	return [] if options.is_empty() else options.front()
 
+static func turns(side:int, first:int) -> int:
+	if side==first:return 0
+	return 2 if side==-first else 1
+
 static func begin(s: Dictionary, cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if b.has("harvest"):
@@ -20,7 +23,7 @@ static func begin(s: Dictionary, cell: int) -> bool:
 	var trail := choose(s,cell)
 	if trail.is_empty():
 		return false
-	b.harvest = {"tree":trail.back(),"trail":trail}
+	b.harvest = {"tree":trail.back(),"trail":trail,"turns":turns(b.facing,trail[1]-cell)}
 	return true
 
 static func swing(phase_id: int) -> float:
@@ -28,8 +31,11 @@ static func swing(phase_id: int) -> float:
 
 static func times(job: Dictionary) -> Array:
 	var steps: int = job.trail.size() - 1
-	var arrival := steps * 1.15
-	var home := arrival + 5.3 + steps * 1.6
+	# Extra yard edges count on the way out and with a heavier load
+	# on the way home. An older shift keeps its original timing.
+	var corners:int=job.get("turns",0)
+	var arrival := steps * 1.15 + corners*.35
+	var home := arrival + 5.3 + steps * 1.6 + corners*.5
 	return [arrival,arrival+2.4,arrival+3.3,arrival+5.3,home,home+0.95]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
@@ -74,5 +80,7 @@ static func valid(s: Dictionary) -> bool:
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:
 				return false
+		if job.has("turns") and (not job.turns is int or not b.has("facing") or job.turns!=turns(b.facing,job.trail[1]-cell)):
+			return false
 		used[job.tree] = true
 	return true

@@ -264,7 +264,7 @@ func _draw() -> void:
 			var motion := Nursery.job(model,cell,fraction)
 			if model.s.stumps.has(motion.tree):
 				jobs[motion.tree] = motion
-			objects.append([motion.pos.y+(112 if focus==cell else 3),"plant",motion.pos,motion,cell])
+			objects.append([motion.pos.y+3,"plant",motion.pos,motion,cell])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
@@ -272,7 +272,7 @@ func _draw() -> void:
 				var bank:=Forestry.Grove.species(model.s,tree)
 				Pen.Frames.prepare(Forestry.Grove.FALL,bank*Forestry.Grove.FALL.PER_BANK)
 			jobs[tree] = action
-			objects.append([action.pos.y+(112 if focus==cell else 3),"cut",action.pos,action,cell])
+			objects.append([action.pos.y+3,"cut",action.pos,action,cell])
 	for obj in scenery:
 		if visible_area.has_point(obj[2]):
 			objects.append(obj)
@@ -286,6 +286,10 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
 			objects.append([p.y,"house",p,cell])
+			if site.kind=="lodge":
+				var landing:=Doors.landing(model.s,cell)
+				var stack:=p+landing
+				objects.append([stack.y+14,"timber",stack,model.amount(cell,"log"),landing.sign()])
 			if Workshop.illustrated(site.kind):
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
@@ -475,6 +479,7 @@ func _draw() -> void:
 					Pen.street_light(self,obj[2],night)
 			"stack": draw_queue(obj[2],obj[4])
 			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
+			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
@@ -685,10 +690,6 @@ func draw_house(cell: int, p: Vector2) -> void:
 		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
 		Pen.house(self, "sails", Vector2.ZERO,model.s.culture)
 		draw_set_transform(Vector2.ZERO)
-	if kind == "lodge":
-		var gate: Vector2 = p + model.Woodland.GATE
-		Forestry.stockpile(self,gate,model.amount(cell,"log"))
-		Pen.mover(self,Pen.FLAGS,model.s.culture,int(elapsed*7)%8,gate+Vector2(10,4),.84)
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
