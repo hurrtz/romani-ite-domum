@@ -477,3 +477,26 @@ for(let i=data.length-1;i>0;i--){
   }
 }
 finish()
+
+// Hemp over a wooden pulley. The pawl skips slowly at first and catches
+// a little faster as the load clears the ground. Keep the hub resonant.
+begin('winch',.92)
+rustle(.018,.73,.83,.155,13)
+rustle(.16,.59,.22,.33,9)
+for(const [i,t] of [.022,.158,.268,.365,.453,.54,.633,.758].entries()){
+  const stress=sine(Math.PI*i/7)
+  const amount=.42+.47*stress
+  hit(t,230-21*stress,[1,1.93,2.77,3.8,5.02],amount*.64,.098,.53)
+  hit(t+.025,438+random()*54,[1,1.64,4.2],.18,.083,.32)
+  rustle(t-.019,.091,.26,.18)
+}
+for(const [start,len,freq,amount] of [[.06,.22,421,.155],[.225,.25,456,.134],[.49,.18,471,.091]]){
+  let angle=0
+  layer(start,len,amount,(t,u)=>{
+    angle+=tau/rate*(freq+u*90+26*sine(t*210)+74*noise())
+    return (sine(angle)+.48*sine(angle*2.03)+.23*sine(angle*3.01))*
+      sine(u*Math.PI)**1.21*(.43+.28*sine(t*315)+.29*noise())
+  })
+}
+hit(.78,135,[1,1.46,2.5,4.31],.46,.13,.25)
+finish()

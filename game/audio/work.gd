@@ -4,8 +4,10 @@ const G = preload("../core/grid.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
+const Assembly = preload("../core/assembly.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"winch":preload("work/winch.wav"),
 	"belfry":preload("work/belfry.wav"),
 	"breath":preload("work/breath.wav"),"crystal":preload("work/crystal.wav"),"hoop":preload("work/hoop.wav"),
 	"sift":preload("work/sift.wav"),"stitch":preload("work/stitch.wav"),"quill":preload("work/quill.wav"),"stamp":preload("work/stamp.wav"),
@@ -71,7 +73,7 @@ const SOUNDS := {
 	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
+const TRIM := {"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
 	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
@@ -117,15 +119,27 @@ static func timber(b: Dictionary, old: float) -> String:
 		return "chop"
 	return ""
 
+static func builders(kind: String, old: float, progress: float) -> String:
+	var grade := Assembly.Plans.grade(kind)
+	if progress<=grade:
+		return "rake" if crossed(old,progress,.44,1.0) else ""
+	if Assembly.Plans.crew(kind)>=4:
+		var lift := Assembly.window(kind)
+		var stage := Assembly.Plans.built(kind,progress)
+		if stage>=lift.x and Assembly.Plans.built(kind,old)<lift.y:
+			var count := Assembly.batches(kind).size()
+			var prev := Assembly.course(Assembly.Plans.built(kind,old),count,lift)
+			var now := Assembly.course(stage,count,lift)
+			if crossed(prev,now,Assembly.RISE,1.0):
+				return "winch"
+	return "hammer" if crossed(old,progress,grade+.5,1.0) else ""
+
 static func work(town, cell: int, old: float) -> String:
 	var b: Dictionary = town.s.sites[cell]
 	if b.paused or b.progress<=old or not town.connected(cell):
 		return ""
 	if not b.ready:
-		var grade: int = town.Blueprint.grade(b.kind)
-		if b.progress<=grade:
-			return "rake" if crossed(old,b.progress,.44,1.0) else ""
-		return "hammer" if crossed(old,b.progress,grade+.5,1.0) else ""
+		return builders(b.kind,old,b.progress)
 	if b.has("harvest"):
 		return timber(b,old)
 	if b.has("hunt"):

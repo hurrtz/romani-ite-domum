@@ -68,6 +68,20 @@ func run() -> void:
 		for cue in Work.SOUNDS[kind]:
 			assert(heard.has(cue[0]),kind+": "+str(heard))
 	sim.begin(144,"village")
+	# Cues follow the trip rather than the texture or the rendered speed.
+	var trips:=0
+	for kind in sim.Blueprint.PLANS:
+		var beats:=0
+		for i in sim.Blueprint.seconds(kind)*sim.HZ:
+			var clip:=Work.builders(kind,i*sim.STEP,(i+1)*sim.STEP)
+			if clip=="winch":
+				var stage:=sim.Blueprint.built(kind,(i+1)*sim.STEP)
+				var view:=Work.Assembly.place(kind,stage,sim.Book.COST[kind])
+				assert(view.rig and not view.cargo.is_empty() and view.time>=Work.Assembly.RISE)
+				beats+=1
+		assert(beats==(Work.Assembly.batches(kind).size() if sim.Blueprint.crew(kind)>=4 else 0))
+		trips+=beats
+	print("One pulley cue as each of %d loaded trays begins to rise"%trips)
 	var next := G.at(-2,2)
 	assert(sim.build(next,"saw")=="")
 	var played := []
@@ -80,7 +94,7 @@ func run() -> void:
 		if played.has("planks"):
 			break
 	assert(played.has("rake") and played.find("rake")<played.find("hammer"))
-	assert(played.has("hammer") and played.has("saw") and played.has("planks"))
+	assert(played.has("winch") and played.has("hammer") and played.has("saw") and played.has("planks"))
 	sound.shutdown()
 	await create_timer(.14).timeout
 	sound.queue_free()

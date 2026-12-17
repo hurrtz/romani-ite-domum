@@ -52,3 +52,5 @@ Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [C
 **Decision · 2026-12-17.** Track planting and timber work at the plot. Hear two shovel strokes, earth raked back over the roots and water poured when the sapling is in. The [planting walkthrough](../view/planting_test.gd) checks the sequence for a meadow and a stump across all four communities.
 
 **Decision · 2026-12-17.** Time two quiet footfalls on leaf litter to the tracking phase. Place the sound of the bush and departing birds at the actual grazing spot. Cloth moves as the hunter wraps the parcel. The final tap sounds at the hut.
+
+**Decision · 2026-12-17.** At a building site, sound the loaded winch once at the start of the upward turn. Let the pawl accelerate slightly with the rope. Its quiet creak and clicks take precedence over a hammer that would sound on the same tick. The [sound check](work_test.gd) follows each [lift](../core/assembly.gd) over the complete set of designs.
