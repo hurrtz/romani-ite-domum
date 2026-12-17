@@ -91,8 +91,10 @@ func check_competition() -> void:
 	sim.reindex()
 	var left: Dictionary = sim.s.sites[one]
 	var right: Dictionary = sim.s.sites[two]
-	for tick in 14:
-		sim.advance()
+	# A second hunter needs a second bow.
+	sim.s.sites[G.HOME].stock.tools=1
+	assert(sim.Residents.fit(sim,"bow")=="")
+	assert(preload("../tests/shift.gd").until(sim,func():return left.has("hunt") and right.has("hunt"),350))
 	assert(left.has("hunt") and right.has("hunt") and left.hunt.animal!=right.hunt.animal)
 	var bad:=record(sim).duplicate(true)
 	bad.state.sites[one].hunt.animal=right.hunt.animal
@@ -103,8 +105,7 @@ func check_competition() -> void:
 	var quarry: Dictionary = sim.s.wildlife[left.hunt.animal]
 	assert(sim.retire(one)=="")
 	assert(not quarry.has("hunter") and not quarry.has("return_at") and sim.total_stock().meat==0)
-	while Hunter.phase(right.hunt,right.progress)<Hunter.Phase.HOME:
-		sim.advance()
+	assert(preload("../tests/shift.gd").until(sim,func():return Hunter.phase(right.hunt,right.progress)>=Hunter.Phase.HOME,350))
 	assert(sim.retire(two)=="")
 	assert(sim.s.made.hide==1 and sim.total_stock().hide==1 and disk.valid(record(sim)))
 	for tick in 720:

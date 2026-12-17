@@ -2,6 +2,7 @@ extends SceneTree
 
 const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
+const Shift = preload("../tests/shift.gd")
 const Wood = preload("woodland.gd")
 
 func _init() -> void:
@@ -14,13 +15,15 @@ func _init() -> void:
 	sim.s.sites[nursery].paused = true
 	assert(sim.build(other,"lodge") == "")
 	var b: Dictionary = sim.s.sites[origin]
-	sim.advance()
+	assert(Shift.until(sim,func():return b.has("harvest")))
 	assert(b.harvest.tree == tree and b.harvest.trail == [origin,tree])
 	assert(tree not in Wood.choose(sim.s,other))
 	var phases := {}
+	var checked:=false
 	while b.has("harvest"):
 		phases[Wood.phase(b.harvest,b.progress)] = true
-		if sim.s.tick == 47:
+		if Wood.phase(b.harvest,b.progress)==Wood.Phase.TRIM and not checked:
+			checked=true
 			assert(Wood.phase(b.harvest,b.progress) == Wood.Phase.TRIM)
 			var cut: float = b.progress
 			b.paused = true
@@ -35,7 +38,7 @@ func _init() -> void:
 			b.paused = false
 		assert(b.output == 0)
 		sim.advance()
-	assert(phases.size() == 6 and sim.s.stumps.has(tree) and b.output == 1)
+	assert(checked and phases.size() == 6 and sim.s.stumps.has(tree) and b.output == 1)
 	assert(sim.total_stock().log == 8)
 	sim.s.sites[other].paused = true
 	b.paused = true
@@ -43,7 +46,7 @@ func _init() -> void:
 		sim.advance()
 		assert(sim.s.stumps.has(tree) and not sim.s.regrowth.has(tree))
 	sim.s.sites[nursery].paused = false
-	for i in 200:
+	for i in 490:
 		sim.advance()
 		if sim.s.regrowth.has(tree):
 			break

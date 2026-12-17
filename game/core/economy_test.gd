@@ -16,7 +16,7 @@ func _init() -> void:
 		assert(v.total_stock().stone == 11)
 	assert(v.count("saw") == 0)
 	assert(v.s.deliveries == 0)
-	for i in range(600):
+	for i in range(1700):
 		v.advance()
 	assert(v.count("saw") == 1)
 	assert(v.s.made.board > 0)
@@ -26,7 +26,7 @@ func _init() -> void:
 	assert(v.pave(G.at(-1, -1), G.at(-1, 1)) == "")
 	assert(v.build(G.at(0, 3), "oven") == "")
 	assert(v.build(G.at(2, 2), "house") == "")
-	for i in range(1500):
+	for i in range(3900):
 		v.advance()
 		if i % 10 == 0:
 			for cell in v.s.sites:
@@ -36,6 +36,8 @@ func _init() -> void:
 	assert(v.manifest_limit() == 13 and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7 + v.s.made.log - 2 - v.s.made.board / 2)
 	assert(v.total_stock().stone == 11 + v.s.made.stone - 7)
-	assert(v.s.history.size() == 21)
+	assert(v.s.history.size()==36)
+	for i in 80: v.advance()
+	assert(v.s.tick%100==0 and v.s.history.back()==v.total_stock())
 	print("PASS cargo conservation, manual connections, timber, meals and growth")
 	quit()

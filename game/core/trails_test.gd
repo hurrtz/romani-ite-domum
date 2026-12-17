@@ -38,7 +38,7 @@ func _init() -> void:
 			sim.s.regrowth.clear()
 		assert(sim.pave(origin,through)=="")
 		assert(sim.gathering_routes(origin,kind)==[[origin,through,source]])
-		sim.s.roads.erase(through)
+		assert(sim.remove_road(through)=="")
 		for tile in [origin,through,source]:
 			sim.s.land[tile+G.SIDE] = ""
 		sim.reindex()

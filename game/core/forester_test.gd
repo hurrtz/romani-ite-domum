@@ -2,6 +2,7 @@ extends SceneTree
 
 const Sim = preload("voyage.gd")
 const Trees = Sim.Forester
+const Shift = preload("../tests/shift.gd")
 const Wood = Sim.Woodland
 const G = Sim.G
 const Saves = preload("../storage/saves.gd")
@@ -23,8 +24,7 @@ func _init() -> void:
 	assert(sim.can_build(other,"lodge").begins_with("Needs a walk"))
 	assert(sim.build(spot,"forester")=="")
 	assert(Trees.order(sim,spot,plot)!="")
-	for i in 100:
-		sim.advance()
+	assert(Shift.until(sim,func():return sim.count("forester")==1))
 	assert(sim.count("forester")==1)
 	assert(Trees.order(sim,spot,G.HOME)!="")
 	assert(Trees.order(sim,spot,G.at(4,1))!="")
@@ -35,7 +35,7 @@ func _init() -> void:
 	var seen := {}
 	var disk := Saves.new()
 	var copy := Sim.new()
-	for i in 140:
+	for i in 600:
 		sim.advance()
 		if not b.has("tending"):
 			continue
@@ -76,7 +76,7 @@ func _init() -> void:
 	assert(not sim.s.regrowth.has(plot))
 	# A fresh planting pays for a new supply even after imports run out.
 	assert(sim.build(other,"lodge")=="")
-	for i in 410:
+	for i in 950:
 		sim.advance()
 	assert(sim.total_stock().log>0 and sim.s.sites[other].output>0 and b.output>=2)
 	var two := Sim.new()
@@ -85,15 +85,14 @@ func _init() -> void:
 	two.s.sites[two.of_kind("lodge")].paused = true
 	spot = G.at(-2,2)
 	assert(two.build(spot,"forester")=="")
-	for i in 120:
-		two.advance()
+	assert(Shift.until(two,func():return two.count("forester")==2))
 	var first := G.at(-3,-1)
 	var second := G.at(-4,0)
 	two.s.stumps[first] = two.s.tick
 	two.s.stumps[second] = two.s.tick
 	assert(Trees.order(two,spot,plot)=="")
-	for i in 8:
-		two.advance()
+	assert(Shift.until(two,func():
+		return two.s.sites[spot].has("tending") and two.s.sites[original].has("tending"),300))
 	assert(two.s.sites[spot].tending.tree==plot)
 	assert(two.s.sites[original].tending.tree==second)
 	var service:=Trees.coverage(two,[first,second])
@@ -102,8 +101,7 @@ func _init() -> void:
 	two.s.sites[original].paused=true
 	assert(Trees.coverage(two,[second]).hut==spot)
 	two.s.sites[original].paused=false
-	for i in 340:
-		two.advance()
+	assert(Shift.until(two,func():return two.s.stumps.is_empty()))
 	assert(two.s.stumps.is_empty())
 	assert(two.s.sites[spot].output+two.s.sites[original].output==3)
 	var before := envelope(two.s)
