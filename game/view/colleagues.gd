@@ -53,7 +53,5 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 
 static func work(on, b: Dictionary, p: Vector2, t: float) -> void:
 	match b.kind:
-		"foundry":
-			station(on,p+Vector2(39,14),0,t*.84)
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)

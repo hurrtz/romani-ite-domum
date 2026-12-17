@@ -21,6 +21,8 @@ const WALLS := {
 }
 const BENCHES := {
 	"mine":{"at":Vector2(-2,22), "granite":Vector2(15,-13), "winch":Vector2(-5,-16), "pail":Vector2(4,-11), "sift":Vector2(28,-8)},
+	"foundry":{"at":Vector2(-2,26), "pour":Vector2(1,-17), "sizzle":Vector2(23,-5), "anvil":Vector2(32,7)},
+	"smith":{"at":Vector2(-3,26), "anvil":Vector2(4,-16), "hammer":Vector2(8,-14), "planks":Vector2(24,-5), "second":Vector2(42,0)},
 	"kiln":{"at":Vector2(-3,26), "rake":Vector2(-21,-15), "sift":Vector2(-18,2), "planks":Vector2(10,-12)},
 	"curer":{"at":Vector2(-3,26), "slice":Vector2(-6,-18), "sift":Vector2(-9,-22), "stitch":Vector2(12,-18), "cloth":Vector2(46,-23)},
 	"saddler":{"at":Vector2(-2,27), "scrape":Vector2(0,-19), "stitch":Vector2(0,-25), "coins":Vector2(0,-14), "cloth":Vector2(42,-27)},

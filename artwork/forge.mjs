@@ -136,3 +136,17 @@ export function crucible(s,x,y,angle){
   const [u,v]=atPoint(9,-5)
   return [x+u,y+v]
 }
+
+// Cross both jaws at the pivot. Make one grip follow the working end
+// and let the other hand steady the tool back at the heel.
+export function tongs(s,near,far,tip){
+  s.fine(()=>{
+    const [u,v]=tip.map(x=>round(2*x)),pin=[round(.67*u+.33*near[0]*2),round(.67*v+.33*near[1]*2)]
+    for(const [i,p] of [near,far].entries()){
+      shaft(s,p.map(x=>round(2*x)),pin,iron,steel)
+      shaft(s,pin,[u,v+(i?4:-4)],iron,silver)
+      s.line(u,v+(i?4:-4),u-3,v+(i?3:-3),steel)
+    }
+    rivet(s,...pin)
+  })
+}

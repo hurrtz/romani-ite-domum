@@ -58,9 +58,6 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		Colleagues.open(on,b,base,ROLE.get(kind,21))
 	elif working:
 		Colleagues.work(on,b,base,t)
-		if kind=="smith":
-			hand(on,10,base+Vector2(26,20),Pen.Pose.STRIKE,t+.5,true)
-			mallet(on,base+Vector2(26,20),t+.5,-1)
 	if kind in Harvest.JOBS:
 		Harvest.operate(on,kind,base,t,ratio)
 		return
@@ -91,7 +88,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
 		return
 	match kind:
-		"foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
+		"pan","mint": metals(on,base,t,ratio,working,kind)
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
@@ -110,15 +107,6 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var bench := p+Vector2(9,19)
 	var role: int = ROLE[kind]
 	match kind:
-		"smith":
-			prop(on,19,bench)
-			if busy:
-				var pos := bench+Vector2(-16,1)
-				hand(on,role,pos,Pen.Pose.STRIKE,t)
-				on.draw_line(bench+Vector2(-9,-18),bench+Vector2(4,-18),Color("ff9420"),3)
-				mallet(on,pos,t,1)
-				if fmod(t,1.0)>0.51:
-					cloud(on,bench+Vector2(-5,-17),t,Color("ffe53b"),true)
 		"mint":
 			prop(on,20,bench,0.82)
 			if busy:
@@ -128,20 +116,6 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				on.draw_rect(Rect2(press-Vector2(6,2),Vector2(12,2)),SUN)
 				if phase>0.45:
 					Pen.icon(on,"coin",bench+Vector2(13,-6),16)
-		"foundry":
-			if not busy:
-				return
-			var turn := phase>0.82
-			var item: String = Book.RECIPES[kind].out if turn else "ore"
-			var carrying := phase<0.28 or turn
-			var at := p+Vector2(-14+14*sin(phase*PI),12)
-			hand(on,role,at,Pen.Pose.LADEN if carrying else Pen.Pose.STIR,t,turn,item if carrying else "")
-			if not carrying:
-				cloud(on,p+Vector2(16,-4),t,Color("ffa235"),true)
-				on.draw_circle(p+Vector2(16,-3),9+sin(t*12),Color("ff952258"))
-				if kind == "foundry":
-					on.draw_line(p+Vector2(16,-2),p+Vector2(10,9),Color("ff7c15"),4)
-					on.draw_line(p+Vector2(15,-2),p+Vector2(10,9),Color("ffed78"),1.5)
 		"pan":
 			if busy:
 				hand(on,role,bench-Vector2(15,0),Pen.Pose.STIR,t)

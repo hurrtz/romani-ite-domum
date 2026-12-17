@@ -64,8 +64,8 @@ const SHIFTS := {
 	"stable":[["Filling the trough",.17,"Pouring grain",.29,"Brushing the mule",.46,"Lifting the pack",.61,"Fastening the cinch",.69,"Taking the lead",.76,"Leading the mule"]],
 	"kiln":[["Feeding the kiln",.21,"Raking the coals",.52,"Filling the first basket",.68,"Filling the next basket",.84,"Filling the last basket"]],
 	"mine":[["Winding up the skip",.26,"Tipping out the ore",.45,"Splitting the ore",.72,"Filling the basket",.86,"Lowering the skip"]],
-	"foundry":[["Charging the furnace",.28,"Smelting the ore",.82,"Lifting an iron bar"],["Pumping the bellows"]],
-	"smith":[["Forging tools"],["Striking the iron"]],
+	"foundry":[["Feeding the furnace",.17,"Smelting the ore",.32,"Lifting the crucible",.45,"Pouring the iron",.65,"Gripping the bar",.74,"Quenching the iron",.87,"Laying down the bar"],["Pumping the bellows",.54,"Banking the fire"]],
+	"smith":[["Drawing out the iron",.2,"Holding the iron steady",.6,"Fitting the handle",.74,"Packing the tools"],["Taking the sledge",.2,"Striking the iron",.62,"Checking the edge"]],
 	"pan":[["Washing gravel",.25,"Panning for gold"]],
 	"mint":[["Lowering the press",.45,"Striking coins"]],
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
@@ -120,7 +120,7 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine"]:
+	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith"]:
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:
