@@ -152,7 +152,9 @@ static func collect(on, items: Array) -> void:
 		if p.phase in ["carry","watch","idle"] or p.since>s.tick:
 			continue
 		if p.phase=="ready" and not animal and p.duty!="flag":
-			if p.role!=Residents.Trades.WATCH: continue
+			# A trainee takes the third workshop seat just like the two
+			# trainers. Once present the yard owns their only drawing.
+			continue
 		if animal and in_care.has(p.id): continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue

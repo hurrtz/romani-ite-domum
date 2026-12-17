@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Info=preload("inspection.gd")
+const Life=preload("../view/life.gd")
 const Watch=preload("../core/garrison.gd")
 
 func run() -> void:
@@ -22,6 +23,19 @@ func run() -> void:
 	assert(b.ready and b.progress>0 and sim.Assignments.count(b)==3)
 	var before:Dictionary=sim.territory.duplicate()
 	var crew: Array=b.crew.duplicate()
+	assert(crew.size()==3)
+	# Look across the entire yard. The ordinary road layer must let go
+	# of the trainee too, or the same person stands beside their drill.
+	var street:=Life.new()
+	street.model=sim
+	street.visible_area=Rect2(G.pos(site)-Vector2(80,80),Vector2(160,160))
+	var actors:=[]
+	Life.Errands.collect(street,actors)
+	for id in crew:
+		assert(street.visible_area.has_point(Life.Errands.locate(sim.s,sim.s.people[id],0)))
+		assert(not street.walkers.has(id))
+		assert(not actors.any(func(obj): return obj[1]=="resident" and obj[3].id==id))
+	street.free()
 	assert(Info.Roster.job(b.kind,2,Info.Workers.SHOP)=="Guard trainee")
 	assert(Info.details(sim,site)=="Town guards   4 / 10      ·      At the Hall   3")
 	game.act("inspect/"+str(site))
