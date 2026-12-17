@@ -61,7 +61,9 @@ func run() -> void:
 				phases[good]=true
 				observed[good]=true
 				if not resumed:
+					assert(not data.paused)
 					here.paused=true
+					data.paused=true
 					for j in 17:sim.advance()
 					assert(Work.plan(sim,cell,.83)==data)
 					await frame(tag+"-hold")
