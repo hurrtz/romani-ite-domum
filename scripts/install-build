@@ -1,0 +1,41 @@
+#!/bin/zsh
+# Install an already tested local export. Never touch the player data directory.
+set -eu
+cd "$(dirname "$0")/.."
+app="$1"
+test -d "$app" && test ! -L "$app" || exit 1
+app="${app:A}"
+case "$app" in
+    "$PWD"/build/*) ;;
+    *) echo "Use a candidate from this project’s build folder." >&2; exit 1 ;;
+esac
+codesign --verify --deep --strict --verbose=2 "$app"
+identifier="$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
+case "$identifier" in
+    local.alderwake.game) dest="$PWD/dist/Alderwake.app" ;;
+    local.alderwake.preview) dest="$PWD/dist/Alderwake Preview.app" ;;
+    *) echo 'Unknown app identifier.' >&2; exit 1 ;;
+esac
+mkdir -p dist
+if [[ ! -e "$dest" && ! -L "$dest" ]]; then
+    mv "$app" "$dest"
+else
+    test ! -L "$dest" && test -d "$dest" || exit 1
+    test "$(plutil -extract CFBundleIdentifier raw "$dest/Contents/Info.plist")" = "$identifier"
+    if /usr/sbin/lsof -t "$dest/Contents/MacOS/Alderwake" >/dev/null 2>&1; then
+        echo "Still running at $dest. Kept the new candidate at $app." >&2
+        exit 1
+    fi
+    # Keep one rollback path only for the duration of this move.
+    slot="$(mktemp -d "$PWD/build/install.XXXXXXXX")"
+    mv "$dest" "$slot/old.app"
+    if ! mv "$app" "$dest" || ! codesign --verify --deep --strict "$dest"; then
+        if [[ -d "$dest" ]]; then mv "$dest" "$app"; fi
+        mv "$slot/old.app" "$dest"
+        rmdir "$slot"
+        exit 1
+    fi
+    /bin/rm -rf "$slot/old.app"
+    rmdir "$slot"
+fi
+echo "Installed $dest"

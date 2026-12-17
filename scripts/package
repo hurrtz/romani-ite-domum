@@ -24,7 +24,9 @@ for view in package title freeplay campaign objective town0 town1 town2 town3; d
         town*) flags+=(--culture="${view#town}" --scenario=race --ticks=3870 --show=visit,zoomout) ;;
     esac
     log="logs/$view.out"
-    "$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$view.png" "${flags[@]}" > "$log" 2>&1 || { cat "$log"; exit 1; }
+    : > "$log"
+    open -gj -n -W "$app" --args --position -4100,-3400 --log-file "$PWD/$log" \
+      --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$view.png" "${flags[@]}"
     cat "$log"
     grep -q 'Captured (1440, 900).*result 0' "$log"
     test -s "logs/$view.png"
@@ -34,9 +36,4 @@ if [[ "$(shasum -a 256 logs/{package,title,freeplay,campaign,objective,town0,tow
     echo 'At least two launch captures unexpectedly match.' >&2
     exit 1
 fi
-if [[ -d dist/Alderwake.app ]]; then
-    prior="$(mktemp -d "$PWD/build/previous.XXXXXXXX")"
-    mv dist/Alderwake.app "$prior/"
-    echo "Previous build kept in $prior"
-fi
-mv "$app" dist/Alderwake.app
+scripts/install-build "$app"
