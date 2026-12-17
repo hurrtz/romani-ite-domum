@@ -28,7 +28,8 @@ static func play(origin: int) -> RefCounted:
 			print(sim.s.report.label)
 			assert(sim.s.report.result != "defeat")
 			assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
-		if sim.s.has("united_tick") and sim.s.ribbon:
+		# The last party can return while the eleventh recruit is still training.
+		if sim.s.has("united_tick") and sim.s.ribbon and sim.s.sites[Plan.CAMP].output >= 11:
 			break
 	if not sim.s.has("united_tick") or not sim.s.ribbon:
 		print(sim.s.mission," guard count ",sim.s.guards.size()," stage ",stage)
@@ -38,12 +39,12 @@ static func play(origin: int) -> RefCounted:
 	assert(sim.s.has("united_tick") and sim.s.ribbon)
 	assert(sim.relics.size()==6 and stage==6)
 	assert(sim.s.guards.filter(func(g): return g.wins > 0).size()==7)
-	assert(sim.s.sites[Plan.CAMP].output >= 11)
+	assert(sim.s.sites[Plan.CAMP].output >= 11 and sim.s.guards.size()>=16)
 	assert(sim.manifest_limit() == 7+3*15+2)
 	for culture in 4:
 		for kind in sim.Communities.SPECIALTIES[culture]:
 			assert(sim.rate(kind) >= 1.25)
-	print("%s united in %.1f min with %d guards and %d deliveries" % [sim.Communities.NAMES[origin],sim.s.tick/600.0,sim.s.guards.size(),sim.s.deliveries])
+	print("%s united in %.1f min, mustered %d guards after %.1f min and %d deliveries" % [sim.Communities.NAMES[origin],sim.s.united_tick/600.0,sim.s.guards.size(),sim.s.tick/600.0,sim.s.deliveries])
 	run_trades(sim)
 	return sim
 
