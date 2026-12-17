@@ -1,6 +1,7 @@
 import {skiff,hamper} from './fishing.mjs'
 import { palette } from './pixels.mjs'
-import {Stage,worker as citizen,poses} from './stage.mjs'
+import {Stage} from './stage.mjs'
+import {boards,sailor,fittings,seams,carving} from './deck.mjs'
 
 // A projected wooden hull with a raised bow, sheer strakes and deck furniture.
 // One function draws the fishing boat, the trading vessel and all yard stages.
@@ -113,15 +114,6 @@ export function hull(s,heritage,type,angle,frame,preview=false){
     line(a-2,0,ridge+1,b+2,0,ridge+1,gold)
   }
 
-  function sailor(u,v,worker,role){
-    const [x,y]=at(u,v,sheer(u)+1)
-    const deck=Object.create(s)
-    const dx=Math.round(x), dy=Math.round(y)+2
-    deck.pivot=[s.pivot[0]+dx,s.pivot[1]+dy]
-    const [gx,gy]=citizen(deck,heritage,role,0,worker?poses.stir:poses.idle,frame)
-    return [dx+gx,dy+gy]
-  }
-
   let outside
   if(!bare){
     if(cabin)cabinHouse()
@@ -130,11 +122,12 @@ export function hull(s,heritage,type,angle,frame,preview=false){
       outside=skiff(s,heritage,type,at,frame)
       hamper(s,at)
     } else {
+      fittings(s,at,size,height,large)
       barrel(...at(19,5,sheer(19)),5)
       barrel(...at(25,2,sheer(25)),4)
-      sailor(merchant&&!nordic?size*.54:-size*.31,9,true,2)
-      if(large || nordic)sailor(size*.57,6,false,3)
-      if(nordic && !merchant)sailor(-size*.7,-2,false,5)
+      sailor(s,heritage,2,at,sheer,size,merchant&&!nordic?size*.54:-size*.32,9,frame,true,large&&!nordic)
+      if(large||nordic)sailor(s,heritage,3,at,sheer,size,size*.59,6,frame,false)
+      if(nordic&&!merchant)sailor(s,heritage,5,at,sheer,size,-size*.7,-2,frame,false)
     }
   }
 
@@ -167,6 +160,7 @@ export function hull(s,heritage,type,angle,frame,preview=false){
     s.rect(x-1,y-1,3,2,ink)
     s.dot(x-1,y-1,sunTone())
   }
+  boards(s,plank,edge,size,height,rail,small,bare)
   if(!small&&!bare) {
     for(let i=-size+14;i<size-10;i+=nordic?11:14){
       const [x,y]=plank(i,.68)
@@ -189,8 +183,7 @@ export function hull(s,heritage,type,angle,frame,preview=false){
       const up=small?12:19
       s.poly([[x-3,y],[x-3,y-up+5],[x+1,y-up],[x+d*8,y-up+1],[x+d*9,y-up+6],[x+2*d,y-up+6],[x+1,y]],bronze[4],ink)
       s.line(x-d,y-2,x-d,y-up+3,bronze[6])
-      s.line(x-2*d,y-up+1,x-5*d,y-up-4,bronze[5])
-      s.dot(x+d,y-up+2,ink)
+      carving(s,x,y,d,small,colour)
     }else if(!small && d>0 && !bare){
       s.line(x-4,y,x+13,y-12,ink);s.line(x-4,y-1,x+13,y-13,bronze[6])
       s.line(x-2,y+5,x+12,y-11,cedar[2])
@@ -204,7 +197,7 @@ export function hull(s,heritage,type,angle,frame,preview=false){
 // move with the cloth as the reflected light shifts across each inflated panel.
 function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview}){
   const jade=heritage===3, lateen=heritage===1, nordic=heritage===2
-  const head=small?64:merchant?112:preview?104:132
+  const head=small?64:merchant?125:preview?104:139
   function streamer(x,y,long){
     const len=long?26:16
     for(let i=0;i<len;i++){
@@ -290,6 +283,7 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       const a=j/segments,b=(j+1)/segments
       for(const side of [0,1])inkLine(tx(side,a),tx(side,b),ink)
     }
+    if(!small)seams(s,tx,w,h,top,variant,colour,linen)
     if(fan){
       for(let k=1;k<7;k++){
         const a=tx(0,k/7), b=tx(1,k/7)
@@ -347,13 +341,13 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       }
     }
     streamer(x,y+1,!small&&!aft)
-    if(aft)sail(x-1,y+17,preview?24:30,Math.round(h*.42),true)
+    if(aft)sail(x-1,y+17,preview?24:30,Math.round(h*.36),true)
     else if(large&&!lateen&&!jade&&!nordic){
-      sail(x,y+14,Math.round(size*.54),Math.round(h*.23),true)
-      sail(x+2,y+h*.4,Math.round(size*.88),Math.round(h*.36),false)
+      sail(x,y+12,Math.round(size*.54),Math.round(h*.20),true)
+      sail(x+2,y+h*.325,Math.round(size*.88),Math.round(h*.29),false)
     }else{
       const width=small?26:Math.round((nordic?1.09:lateen?1.02:.91)*size)
-      const tall=small?24:Math.round((lateen?.43:.46)*h)
+      const tall=small?24:Math.round((lateen?.37:nordic?.394:.383)*h)
       const centre=x+(lateen?3:2)
       sail(centre,y+(small?12:jade?24:17),width,tall,false)
     }
