@@ -48,6 +48,8 @@ static func details(sim, cell: int) -> String:
 		return "The plot clears after the last pickup."
 	if not b.ready:
 		var left := ceili(sim.work_seconds(b)-b.progress)
+		if b.has("builders"):
+			return "%d / %d builders here   ·   %d s of work" % [sim.Builders.count(b),sim.Blueprint.crew(b.kind),left]
 		if sim.Blueprint.grading(b):
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]

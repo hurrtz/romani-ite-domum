@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Brigade = preload("brigade.gd")
 const Assembly = preload("../core/assembly.gd")
 const Stockyard = preload("stockyard.gd")
 const Pen = preload("brush.gd")
@@ -19,7 +20,7 @@ const SIGNS := {
 }
 
 static func scaffold(kind: String, height: int) -> int:
-	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
+	return Brigade.scaffold(kind,height)
 
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
@@ -46,6 +47,13 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var data := {"stores":Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
+	data.paused=b.paused
+	data.present=town.Builders.count(b)
+	if not b.paused and b.has("builders"):
+		data.present=1
+		for i in b.builders.positions.size():
+			if town.Builders.step(town.s,b.builders,i,alpha,false)>=b.builders.route.size()-1:
+				data.present+=1
 	if data.stores.rig:
 		data.rig=Stockyard.positions(data)
 	return data
@@ -155,10 +163,12 @@ static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 static func crew(on, p: Vector2, data: Dictionary) -> void:
 	if data.closing or data.time<=0:
 		return
-	if data.grading:
-		shoveller(on,p,data)
-		return
 	if data.progress<=0.0:
+		for i in range(data.present-1,-1,-1):
+			if i>0 or not data.grading:
+				Brigade.wait_at(on,p,data,Brigade.seat(data.workers,i))
+		if data.grading:
+			shoveller(on,p,data)
 		return
 	var t: float = data.time-data.grade
 	var ratio: float = data.progress
@@ -170,7 +180,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		if data.stores.rig:
 			worker(on,crank,data.culture,80+data.rig.turn)
 		else:
-			Craft.hand(on,13,crank,Pen.Pose.WALK,t,true)
+			Brigade.wait_at(on,p,data,4)
 	if data.workers>=5:
 		var tread := sin(t*2.7)*3
 		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
@@ -231,4 +241,7 @@ static func shoveller(on, p: Vector2, data: Dictionary) -> void:
 	var offset := 14.0 if flip else -14.0
 	if change:
 		offset = lerpf(-14,14,smoothstep(.72,1,phase))
-	worker(on,p+target+Vector2(offset,0),data.culture,mini(15,floori(phase*16))+(16 if flip else 0))
+	var foot := target+Vector2(offset,0)
+	if i==data.grade-1:
+		foot=foot.lerp(Brigade.post(data.row,0),smoothstep(.72,1.0,phase))
+	worker(on,p+foot,data.culture,mini(15,floori(phase*16))+(16 if flip else 0))

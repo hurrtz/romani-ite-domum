@@ -12,6 +12,7 @@ const Breaks = preload("breaks.gd")
 const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
+const Brigade = preload("brigade.gd")
 const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
@@ -81,6 +82,7 @@ func prepare_art() -> void:
 		if Workshop.Craft.YARDS.has(kind):
 			Pen.Frames.texture(Workshop.Craft.YARDS[kind],Workshop.Craft.source(kind,culture,0))
 		if not site.ready:
+			Pen.Frames.texture(Brigade.PEOPLE,culture*Brigade.PEOPLE.PER_BANK)
 			Pen.Frames.texture(Construction.WORKERS,culture*Construction.WORKERS.PER_BANK)
 			Pen.Frames.texture(Construction.CLIMBERS,culture*Construction.CLIMBERS.PER_BANK)
 
@@ -188,12 +190,17 @@ func _draw() -> void:
 		return
 	var objects := []
 	var jobs := {}
+	arrivals.clear()
+	for team in model.s.get("returning",[]):
+		Brigade.collect(self,objects,team,team.kind,true)
 	Fauna.collect(self,objects)
 	for cell in farms:
 		if visible_area.has_point(G.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
+		if b.has("builders"):
+			Brigade.collect(self,objects,b.builders,b.kind,false,b.paused)
 		if b.has("hiring"):
 			Colleagues.collect(self,objects,cell,b)
 		if b.has("hunt") and visible_area.grow(575).has_point(G.pos(cell)):
@@ -243,7 +250,6 @@ func _draw() -> void:
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
-	arrivals.clear()
 	carriers.clear()
 	lifters.clear()
 	mules.clear()
@@ -356,6 +362,7 @@ func _draw() -> void:
 				if not site.closing and (site.paused or not model.connected(obj[3])):
 					status_badge(obj[2]+Vector2(12,-44),site.paused)
 			"workshop": Workshop.operate(self,obj[3],obj[2])
+			"builder": Brigade.draw(self,obj[2],obj[3])
 			"hire": Colleagues.walk(self,obj)
 			"work": Activity.draw_worker(self,obj,elapsed)
 			"farmer": Husbandry.draw_farmer(self,obj)
