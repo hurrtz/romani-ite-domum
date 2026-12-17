@@ -716,6 +716,12 @@ func elevated(p:Vector2) -> Vector2:
 func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
+	# A carrier may pass in front of a stationary worker. Let the
+	# visible body nearest the cursor win in either direction.
+	var worker:=staff.find(at,true)
+	if worker!=Workers.NONE:
+		var offset:Vector2=(staff.projected[worker]-at-Vector2(0,17))/Vector2(9,19)
+		closest=offset.length_squared()
 	for index in carriers:
 		for foot in lifters.get(index,[carriers[index]]):
 			var delta: Vector2 = (elevated(foot)-at-Vector2(0,18)) / Vector2(10,20)
@@ -724,7 +730,7 @@ func find_person(at: Vector2) -> int:
 				closest = delta.length_squared()
 	if nearest<0:
 		for index in lifters:
-			if elevated(carriers[index]).distance_to(at+Vector2(0,15))<12:
+			if elevated(carriers[index]).distance_squared_to(at+Vector2(0,15))<144*closest:
 				return index
 	if nearest < 0:
 		for index in mules:
