@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"barracks":preload("../art/drilling_atlas.gd"),
 	"loom":preload("../art/spinning_atlas.gd"),
 	"mill":preload("../art/grinding_atlas.gd"),
 	"well":preload("../art/drawing_atlas.gd"),
@@ -50,6 +51,7 @@ static func source(kind: String, culture: int, phase: float) -> int:
 # Freestanding benches stay in the forecourt. A prop fitted into a
 # building moves with that elevation, right down to the worker's feet.
 static func pivot(kind:String, nation:int) -> Vector2:
+	if kind=="barracks":return YARDS.barracks.LINE
 	if kind in ["loom","mill"]:return Vector2(-1,23)
 	if kind=="well":return Vector2(0,12)
 	if kind=="oven":return Pen.Measurements.BAKING[nation]
@@ -59,7 +61,7 @@ static func axis(kind:String,nation:int,side:int) -> Vector2:
 	if kind=="well":
 		var toward:Vector2=Pen.Measurements.TROUGHS[nation]
 		return Pen.direction(nation,kind,side)*Vector2(signf(toward.x),1)
-	return Pen.direction(nation,kind,side) if kind in ["oven","mill","loom"] else Vector2.ONE
+	return Pen.direction(nation,kind,side) if kind in ["oven","mill","loom","barracks","quartermaster"] else Vector2.ONE
 
 static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector2:
 	var foot:Vector2=YARDS[kind].CAST[role][frame]
@@ -72,6 +74,7 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 	var flip:=axis(kind,nation,side).x<0
 	if phase>0:
 		for role in sheet.CAST:
+			if sheet.CAST[role][index%sheet.PER_BANK]==null:continue
 			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
 	if flip:Pen.reflect(on,base)
 	Frames.draw(on,sheet,index,base+pivot(kind,nation))

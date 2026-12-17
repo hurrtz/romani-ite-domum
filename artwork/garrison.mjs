@@ -1,4 +1,4 @@
-import {street,points} from './street.mjs'
+import {street,points,local} from './street.mjs'
 
 // A palisade and a shield distinguish the outlying picket from a home.
 // Give the watch post its own bell lights and a signal above the roof.
@@ -93,6 +93,7 @@ const stores=[
   }
 ]
 
+export const aim=barracks.map(home=>local(home,home.target))
 export const targets=points(barracks,'target')
 
 export function watch(s,n,turf,window,smoke,pennant){

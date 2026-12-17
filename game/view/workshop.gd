@@ -33,6 +33,13 @@ const ROLE := {
 static func illustrated(kind: String) -> bool:
 	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind=="store"
 
+static func time_at(on,cell:int,b:Dictionary) -> float:
+	var sim=on.model
+	if b.progress<=0. or not sim.Assignments.ready(b):return 0.
+	if b.paused or not sim.connected(cell):return b.progress
+	var bonus: float=sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
+	return b.progress+on.fraction*sim.STEP*bonus
+
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
@@ -42,10 +49,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind=="store":
 		Porches.store(on,cell,b,base)
 		return
-	var working: bool = b.progress>0.0 and sim.Assignments.ready(b)
-	var active: bool = working and not b.paused and sim.connected(cell)
-	var bonus: float = sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
-	var t: float = (b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)) if working else 0.
+	var t:=time_at(on,cell,b)
+	var working:=t>0.
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
 	if not working and not b.closing and b.has("crew") and (kind in sim.Trades.JOBS or kind in Craft.YARDS):
@@ -165,9 +170,8 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"pantry","market","inn","barracks":
-			if kind in ["pantry","inn","market"]:
-				prop(on,23,front,0.74)
+		"pantry","market","inn":
+			prop(on,23,front,0.74)
 			if not busy:
 				return
 			var goods: Dictionary = on.model.needs(b)
@@ -175,10 +179,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 			if not goods.is_empty():
 				var list := goods.keys()
 				part = list[mini(list.size()-1,int(phase*list.size()))]
-			if kind == "barracks":
-				var drill:=Rounds.between(p+Vector2(-40,11),p+Vector2(-15,20),t,1.54)
-				rounds(on,role,drill,t,true)
-			elif kind in ["inn","market"]:
+			if kind in ["inn","market"]:
 				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
 				if part:
 					Pen.icon(on,part,front-Vector2(1,14),15)

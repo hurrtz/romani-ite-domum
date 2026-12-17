@@ -12,6 +12,7 @@ const Fleet = preload("fleet.gd")
 const Guests = preload("guests.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
+const Drill = preload("drill.gd")
 const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
@@ -291,6 +292,7 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
 			objects.append([p.y,"house",p,cell])
+			if site.kind=="barracks":Drill.collect(self,objects,cell,site)
 			if site.kind=="lodge":
 				var landing:=Doors.landing(model.s,cell)
 				var stack:=p+landing
@@ -491,6 +493,7 @@ func _draw() -> void:
 			"guests": Guests.draw(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])
+			"trainee": Drill.draw(self,obj[3],obj[4])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4],false,false,1.,obj[5])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4],obj[5])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])

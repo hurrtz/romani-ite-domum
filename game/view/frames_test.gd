@@ -35,6 +35,9 @@ func check_workers() -> void:
 		for role in roles:
 			assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
 			for frame in range(1,sheet.PER_BANK):
+				if kind=="barracks" and role==18 and frame>=sheet.LEAVING:
+					assert(sheet.CAST[role][frame]==null)
+					continue
 				var foot:Vector2=sheet.CAST[role][frame]
 				if frame>1:
 					var last:Vector2=sheet.CAST[role][frame-1]

@@ -26,7 +26,6 @@ static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int) 
 		return Craft.station(kind,s.culture,s.sites.get(cell,{}).get("facing",0),role)
 	if not seat:
 		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
-	if kind=="barracks" and seat==2: return Vector2(3,25)
 	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
@@ -60,9 +59,3 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float) -> void:
 				station(on,pos,3,t*.7,ratio>.57)
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)
-		"barracks":
-			var drill:=Rounds.between(p+Vector2(1,25),p+Vector2(23,18),t,.68,2.)
-			rounds(on,18,drill,t)
-			var pos := p+Vector2(40,18)
-			hand(on,19,pos,Pen.Pose.GREET,t*.51,true)
-			Pen.mover(on,Pen.FLAGS,on.model.s.culture,int(t*8)%8,pos-Vector2(11,10))

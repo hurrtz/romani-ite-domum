@@ -13,6 +13,9 @@ func run() -> void:
 				var sheet=Craft.YARDS[kind]
 				for role in sheet.CAST:
 					for pose in range(1,sheet.PER_BANK):
+						if kind=="barracks" and role==18 and pose>=sheet.LEAVING:
+							assert(sheet.CAST[role][pose]==null)
+							continue
 						var point:=Craft.station(kind,n,step,role,pose)
 						assert(area.grow(1).has_point(point),kind)
 	var sim=game.sim

@@ -102,7 +102,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 	if b.closing or not b.ready:
 		return 0.0
 	var level := 0.0
-	if b.kind in Book.GARRISONS or b.kind=="hall":
+	if b.kind in Book.GARRISONS or b.kind in ["hall","barracks"]:
 		return sentries(sim.s,cell,alpha)
 	if b.kind in Book.HOMES:
 		for i in Book.HOMES[b.kind]:
