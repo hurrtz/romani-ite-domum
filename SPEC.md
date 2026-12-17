@@ -87,9 +87,19 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 Give the player a way to meet a site’s crew and follow a worker from the Hall to their job. Identify the trade and what that person is doing. Keep ordinary building selection, travel controls and road crews available.
 
-Felled trees leave stumps until a forester replants them. Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
+Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
 
 Start at an island menu with a campaign and configurable free play. Offer a choice of landscape, island size, resource richness and starting stock. Give the five chapters distinct shores. Let each community settle any landscape in free play. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
+
+## Highlands, working ground and access
+
+**Decision · 2026-12-17.** Give the island [rolling hills and mountain ranges](docs/specs/highlands/tasks.md). People climb more slowly and descend more quickly. The same ground supports the roads, feet, buildings and planting. The resident with a shovel changes the grade of the site before the frame goes up. Keep those earthworks after the job ends.
+
+- Give new Large free-play islands at least five times the previous playable area. Count connected plots on land. Keep established settlements on their original coastlines.
+- Give dirt paths worn tracks and soft edges. Lay individual stones in paved streets. Keep the two easy to distinguish on a slope and at crossings.
+- Free the plot when a woodcutter removes a tree. A forester chooses vacant ground, walks out and plants a sapling. Each granite outcrop gets visibly smaller as stone is removed and ultimately leaves a usable plot.
+- Show where mountain ground can be tested. Send a resident with the right tool to prospect it. The player learns the deposit in the field and can then build the matching mine. Keep that knowledge on the map.
+- Size the watch post and the other buildings around the people who use them. Check doors, thresholds, work clearances and military sight lines together. Keep the existing appearance of the townsfolk.
 
 ## Following an order
 

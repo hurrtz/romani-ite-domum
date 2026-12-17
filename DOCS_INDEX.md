@@ -14,7 +14,7 @@ Start with the [project spec](SPEC.md), [system design](DESIGN.md) and [working 
 
 See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first expansion and [Island life](docs/specs/island-life/tasks.md) for the follow-up playtest. [People and places](docs/specs/people-and-places/tasks.md) covers the continuing graphics, movement and playability review. [The island fair](docs/specs/island-fair/tasks.md) covers the market for surplus goods, new enterprises and the long game.
 
-[Residents](docs/specs/residents/tasks.md) follows the owner’s playtest on pace, staffing, homes and tools. [Streets and entrances](docs/specs/streets/tasks.md) covers orientation, handoffs, load size and walking routes. [Harbour Square](docs/specs/harbour-square/tasks.md) tracks the new Hall, movement, garrisons and occupied flag places. [The opening village](docs/specs/old-town/tasks.md) tracks the older home and workshop illustrations.
+[Residents](docs/specs/residents/tasks.md) follows the owner’s playtest on pace, staffing, homes and tools. [Streets and entrances](docs/specs/streets/tasks.md) covers orientation, handoffs, load size and walking routes. [Harbour Square](docs/specs/harbour-square/tasks.md) tracks the new Hall, movement, garrisons and occupied flag places. [The opening village](docs/specs/old-town/tasks.md) tracks the older home and workshop illustrations. [Highlands](docs/specs/highlands/tasks.md) covers elevation, construction, resource extraction, surveying, roads and building scale.
 
 ## Verification entry points
 
