@@ -26,6 +26,7 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 
 ## Things to try
 
+- Click a worker on the island, or select a workplace and choose **Meet crew** or press **J**. Choose a person to follow them. Try a roofer on a citadel or a fisher taking the skiff out. A builder can take you all the way back to the Hall. Drag to stop following. **J** or **Escape** returns to the site panel.
 - Select a cottage or terrace after a delivery. **Watch up close** to see a household eat what arrived, then take up an evening activity. Select a fort and change the watch to see the guards pass through the gates. Listen near the Hall for its bell at sunrise and sunset.
 - Select a construction site and choose **Watch up close**. See the shoveller level the plot while others walk out from the Hall. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63. Allow time for deliveries and travel. Watch the pair raise and turn a frame, then look up at the roofer receiving cargo on the winch. Everyone goes home when done. Larger workshops have their own crews.
 - Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
@@ -61,7 +62,7 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.9 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
+Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.11 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
 
 The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
 

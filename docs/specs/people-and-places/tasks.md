@@ -8,7 +8,7 @@ Continue the owner's [Island life](../island-life/tasks.md) playtest in the orig
 - [x] Keep all four communities consistent from the title through the handbook, crewed workshops, escorts, boats and long roads. Check foot placement, tool contact, heavy freight and silhouettes. Profile the cost of the new frames.
 - [x] Look at dense settlements for motion problems. Improve waiting, yielding, contact at flags and cooperative lifting. Preserve selection, following, pauses and exact resumes.
 - [x] Show the people behind construction. Watch the trades arrive and go home. Check turning a wall, climbing to the working deck, winding and receiving each load, the signals from the work yard, cancellation, pauses and exact resumes.
-- [ ] Show the people behind a busy workplace. Ensure a player can tell who actually serves each post.
+- [x] [Meet the crew](../../../game/interface/SPEC.md) and follow a worker from the Hall to their job. Check that they keep their name, voice and trade at the workplace and on the way home.
 
 ## The island
 
