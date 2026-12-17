@@ -1,9 +1,10 @@
 import {Sheet} from './pixels.mjs'
-import {citizen,poses} from './figure.mjs'
+import {citizen,poses} from './citizen.mjs'
+import {pack} from './atlas.mjs'
 
 // The competitors set down their shields and brace their feet. Hands
 // stay at rope height while elbows, shoulders and knees take the strain.
-const arena=new Sheet(48,48,16,16,[24,43])
+const arena=new Sheet(96,96,16,16,[48,86])
 const roles=[18,11,20,19]
 for(let nation=0;nation<4;nation++)for(const [row,id] of roles.entries())
   for(let dir=0;dir<2;dir++)for(let f=0;f<8;f++){
@@ -17,4 +18,4 @@ for(let nation=0;nation<4;nation++)for(const [row,id] of roles.entries())
     })
     arena.rim(0xffdf8f,136)
   }
-arena.save('games')
+pack(arena,'games',2)

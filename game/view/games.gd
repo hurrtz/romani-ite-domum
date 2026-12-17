@@ -1,6 +1,6 @@
 extends RefCounted
 
-const PEOPLE = preload("../art/games.png")
+const PEOPLE = preload("../art/games_atlas.gd")
 const Party = preload("../core/expedition.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Pen = preload("brush.gd")
@@ -80,8 +80,8 @@ static func draw(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 				Pen.person(on,origin,Pen.WATCH[role],direction,Pen.Pose.WALK,(int(t*13)+id)%8,pos)
 				continue
 			var frame := (int(phase*16)+index%2+(4 if side==victor else 0))%8
-			var src := Rect2((direction*8+frame)*48,(origin*4+role)*48,48,48)
-			on.draw_texture_rect_region(PEOPLE,Rect2(pos-Vector2(24,43),Vector2(48,48)),src)
+			var index_in_team: int = (origin*4+role)*16+direction*8+frame
+			Pen.Frames.draw(on,PEOPLE,index_in_team,pos)
 			if signalled and side!=victor and index%2==0:
 				Bench.cloud(on,pos+Vector2(0,1),t,Color("f9d595ce"),true)
 	if signalled:

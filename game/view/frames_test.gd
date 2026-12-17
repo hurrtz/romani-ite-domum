@@ -26,6 +26,8 @@ func check_grips(sheet) -> void:
 					assert(cut.has_point(point))
 
 func _init() -> void:
+	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
+		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	for sheet in Pen.PEOPLE:
 		check_sheet(sheet,Vector2(48,48),Vector2(24,43))
 		assert(sheet.DENSITY==2)

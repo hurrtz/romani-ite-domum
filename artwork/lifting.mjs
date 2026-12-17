@@ -1,9 +1,10 @@
 import {Sheet} from './pixels.mjs'
-import {citizen,poses} from './figure.mjs'
+import {citizen,poses} from './citizen.mjs'
+import {pack} from './atlas.mjs'
 import {chair,cask,pane,hod} from './trade-props.mjs'
 import {at,ink,wood,oak,sun,light,iron,steel,shine,round} from './yard.mjs'
 
-const lifters=new Sheet(48,48,48,48,[24,43])
+const lifters=new Sheet(96,96,48,48,[48,86])
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 for(let n=0;n<4;n++)for(const [i,role] of roles.entries()){
   for(let d=0;d<4;d++)for(let f=0;f<12;f++){
@@ -16,7 +17,7 @@ for(let n=0;n<4;n++)for(const [i,role] of roles.entries()){
     lifters.rim(0xffdf8f,101)
   }
 }
-lifters.save('lifters')
+pack(lifters,'lifters',2)
 
 // The same stocks in transit across a downhill road or lashed to a saddle.
 // Flip horizontally for the other slope. Feet, cargo and palms share a rise.

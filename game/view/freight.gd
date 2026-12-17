@@ -2,7 +2,7 @@ extends RefCounted
 
 const Relay = preload("../core/relay.gd")
 const Pen = preload("brush.gd")
-const CREW = preload("../art/lifters.png")
+const CREW = preload("../art/lifters_atlas.gd")
 const CARGO = preload("../art/freight.png")
 const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
 
@@ -57,7 +57,6 @@ static func team(on: Node2D, person: Dictionary, p: Vector2, v: Vector2, dir: in
 	var f := frame(person,positions.size(),step)
 	var dy := -15+(2*(f-7) if f>=8 else (-1 if f in [2,6] else 0))
 	var wrists := []
-	var size := Vector2(48,48)
 	for i in positions.size():
 		var foot: Vector2 = positions[i].round()
 		var slot: int = Relay.helper(person.badge,i)%Pen.PORTERS.size()
@@ -65,14 +64,13 @@ static func team(on: Node2D, person: Dictionary, p: Vector2, v: Vector2, dir: in
 		if not person.loaded:
 			Pen.person(on,n,Pen.PORTERS[slot],dir,Pen.Pose.WALK if person.velocity else Pen.Pose.IDLE,(f+2*i)%8,foot)
 			continue
-		var cell := Vector2(12*dir+f,n*12+slot)*size
-		var origin := Vector2(24,43)
-		on.draw_texture_rect_region(CREW,Rect2(foot-origin,size),Rect2(cell,size))
+		var index: int = (n*12+slot)*48+dir*12+f
+		Pen.Frames.draw(on,CREW,index,foot)
 		var wrist := Vector2(-2*signf(v.x),dy+(0 if v.y>0 else 2))-Vector2(2,2)
-		wrists.append([foot+wrist,cell+origin+wrist])
+		wrists.append([index,foot,wrist])
 	if person.loaded:
 		parcel(on,on.model.s.freight[person.job].good,p+Vector2(0,dy),v,false)
 		# The near hand overlaps the bark, lashings or shoulder pole.
 		var palm := Vector2(5,5)
 		for pair in wrists:
-			on.draw_texture_rect_region(CREW,Rect2(pair[0],palm),Rect2(pair[1],palm))
+			Pen.Frames.patch(on,CREW,pair[0],pair[1],Rect2(pair[2],palm))
