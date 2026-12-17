@@ -124,11 +124,12 @@ func _draw() -> void:
 	if game.resident >= 0 and game.resident < sim.s.carriers.size():
 		var person: Dictionary = sim.s.carriers[game.resident]
 		var point: Vector2=game.Citizen.point(game,sim.s.people[game.citizen],game.accumulator/sim.STEP)
-		var a := G.pos(person.line.front())
-		var b := G.pos(person.line.back())
-		for i in range(1,person.line.size()):
-			var from := G.pos(person.line[i-1])
-			var to := G.pos(person.line[i])
+		var track:=Life.Haul.track(person)
+		var a := G.pos(track.front())
+		var b := G.pos(track.back())
+		for i in range(1,track.size()):
+			var from := G.pos(track[i-1])
+			var to := G.pos(track[i])
 			draw_line(from,to,Color("472a3981"),3.5,true)
 			draw_dashed_line(from,to,Color("fff29c"),2,5)
 		for stop in [a,b]:

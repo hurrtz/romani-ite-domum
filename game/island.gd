@@ -548,6 +548,7 @@ func pick(point: Vector2) -> int:
 				depth = base.y
 		if best >= 0:
 			return best
+	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,pos)
 	return G.pick(pos)
 
 func act(command: String) -> void:

@@ -12,9 +12,9 @@
 
 ## Routing
 
-Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
+Use breadth-first search for terrain walks and connectivity. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.
 
-**Decision · 2026-12-16.** Once there is paving, Dijkstra selects routes by travel time. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Choose the nearest eligible source by the same sum. Queues affect handoff time. Cache the path and its base travel time together. An upgrade invalidates both. Carriers already in motion keep their routes and immediately gain the speed benefit.
+**Decision · 2026-12-17.** Dijkstra selects routes by travel time even on dirt. The eight [street directions](grid.gd) have unequal lengths in the world. Integer edge weights are 10, 8 or 6 depending on the number of paved ends. Multiply by √2 and round to whole ticks for plot diagonals, which run horizontally or vertically in projection. Reject a crossing halfway between plots or across a missing corner of the island. Exercise [both new axes](../view/avenues_test.gd) through planning, paving, resident travel and dismantling. Choose the nearest eligible source by the same sum. Queues affect handoff time. Cache the path and its base travel time together. An upgrade invalidates both. Carriers already in motion keep their routes and immediately gain the speed benefit.
 
 ## Topology
 

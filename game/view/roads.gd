@@ -17,7 +17,7 @@ func _draw() -> void:
 	var roads: Dictionary = model.s.roads
 	var segments := []
 	for cell in roads:
-		for step in G.STEPS:
+		for step in G.ROADS:
 			var n: int = cell + step
 			if model.sections.owner.has(G.edge(cell,n)) and (step > 0 or model.s.sites.has(n)):
 				segments.append([G.pos(cell), G.pos(n)])
@@ -34,7 +34,8 @@ func _draw() -> void:
 	for segment in segments:
 		var a: Vector2 = segment[0]
 		var b: Vector2 = segment[1]
-		for i in 115:
+		var side:=(b-a).orthogonal().normalized()
+		for i in roundi(a.distance_to(b)*1.6):
 			var point := a.lerp(b, rng.randf())
 			var off := rng.randf_range(-10, 10)
 			var color := Color("bd884977") if rng.randf() > 0.47 else Color("ffdb8d9f")
@@ -42,11 +43,11 @@ func _draw() -> void:
 				color = Color("849036ab")
 			if absf(off) < 6 and rng.randf() > 0.96:
 				color = Color("94633b7a")
-			draw_rect(Rect2((point + Vector2(0, off)).round(), Vector2(rng.randi_range(1, 4), 1)), color)
+			draw_rect(Rect2((point+side*off).round(), Vector2(rng.randi_range(1, 4), 1)), color)
 	for cell in model.s.paving:
 		var here := G.pos(cell)
 		draw_circle(here,8,Color("636355"))
-		for step in G.STEPS:
+		for step in G.ROADS:
 			var other: int = cell + step
 			if model.sections.owner.has(G.edge(cell,other)):
 				stone_lane(here,here.lerp(G.pos(other),0.5),rng)
@@ -84,9 +85,10 @@ func boundary() -> void:
 func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
 	draw_line(a,b,Color("625c4e"),14)
 	draw_line(a,b,Color("8f8878"),11)
-	var step := (b-a)/6
-	var row := Vector2(-step.x,step.y) * 0.87
-	for i in 6:
+	var count:=maxi(1,roundi(a.distance_to(b)/6.))
+	var step:=(b-a)/count
+	var row:=step.orthogonal().normalized()*4.6
+	for i in count:
 		for j in range(-1,2):
 			var site := a + (i + (0.25 if j == 0 else 0.75)) * step + j * row
 			var shade := Color("a99e8b").lerp(Color("e5d7b6"),rng.randf())

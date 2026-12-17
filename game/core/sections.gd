@@ -22,9 +22,9 @@ func _init(s: Dictionary) -> void:
 	var links := 0
 	for r in cells:
 		var door := false
-		for d in G.STEPS:
+		for d in G.ROADS:
 			var n: int = r+d
-			if s.sites.has(n):
+			if d in G.STEPS and s.sites.has(n):
 				add([r,n])
 				door = true
 				continue

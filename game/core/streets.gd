@@ -47,10 +47,29 @@ static func survey(s: Dictionary, legacy := false) -> void:
 
 static func neighbours(s: Dictionary, r: int) -> Array:
 	var result := []
-	for d in G.STEPS:
+	for d in G.ROADS:
 		if s.links.has(G.edge(r,r+d)):
 			result.append(r+d)
 	return result
+
+# At the midpoint of a screen-horizontal or vertical stretch, rounding
+# the unprojected pointer can select either neighbouring plot. Test the
+# one crossing in that square against the visible width of the street.
+static func pick(s: Dictionary, point: Vector2) -> int:
+	var cell:=G.pick(point)
+	if cell<0: return cell
+	var p:=G.unproject(point)
+	var corner:=G.at(floori(p.x),floori(p.y))
+	if corner<0:return cell
+	for a in [corner,corner+1]:
+		var b: int=2*corner+G.SIDE+1-a
+		if not s.links.has(G.edge(a,b)): continue
+		var from:=G.pos(a)
+		var to:=G.pos(b)
+		var t:=clampf((point-from).dot(to-from)/from.distance_squared_to(to),0.,1.)
+		if point.distance_squared_to(from.lerp(to,t))>81:continue
+		return a if t<=.5 else b
+	return cell
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("links") is Dictionary or not s.get("markers") is Dictionary:
@@ -60,7 +79,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		var a := floori(key/float(G.COUNT))
 		var b: int = key%G.COUNT
-		if not s.roads.has(a) or not s.roads.has(b) or b-a not in [1,G.SIDE]:
+		if not s.roads.has(a) or not s.roads.has(b) or a>=b or not G.road_edge(s.get("land",{}),s.links,a,b):
 			return false
 	for r in s.markers:
 		if not s.roads.has(r) or not is_same(s.markers[r],true):

@@ -19,7 +19,7 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 		result.cells.merge(cut.cells)
 		for index in cut.lines:
 			result.lines[index]=true
-	var copy:={"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
+	var copy:={"land":s.land,"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
 	Streets.clear(copy,result)
 	var next:=Sections.new(copy)
 	assert(next.complete)

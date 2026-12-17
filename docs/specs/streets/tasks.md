@@ -10,7 +10,7 @@ The owner’s [playtest](../../../SPEC.md) of 0.15.0 calls for streets and doors
 
 ## World and controls
 
-- [ ] Support horizontal and vertical streets on screen as well as the existing diagonals. Preview, build, follow, upgrade, split, save and remove each kind. Preserve player control of intermediate flags.
+- [x] Support horizontal and vertical streets on screen as well as the existing diagonals. Preview, build, follow, upgrade, split, save and remove each kind. Preserve player control of intermediate flags.
 - [ ] Orient each building toward one entrance flag. Rotate in the placement preview. Respect this choice for the Hall, housing, shops, construction, manual roads, automatic spurs, garrisons and the rival.
 - [ ] Stay on the street from door to door. Inspect ordinary and crowded corners, rear entrances, changing jobs and returning home after clearing roads. Keep resource and expedition trails clear of other buildings.
 - [ ] Recover previous saves, including in-flight loads on old door links. Check disconnected buildings and reconnection. Replay the campaign, a race, a long trading game and a busy town under road edits.

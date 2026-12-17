@@ -9,6 +9,9 @@ const COUNT := SIDE * SIDE
 const CENTER := 18
 const HOME := CENTER * SIDE + CENTER
 const STEPS := [1, SIDE, -1, -SIDE]
+# Keep field trails and shoreline sampling cardinal in map space. Roads
+# also cross a plot diagonal, which reads as vertical or horizontal.
+const ROADS := [1, SIDE, -1, -SIDE, SIDE+1, SIDE-1, 1-SIDE, -SIDE-1]
 const HALF := Vector2(64, 32)
 
 static func at(x: int, y: int) -> int:
@@ -125,15 +128,14 @@ static func coast(land: Dictionary, cell: int) -> bool:
 			return true
 	return false
 
-# Tenths of a second at baseline speed. Each paved endpoint cuts two tenths.
+# Tenths of a second at baseline speed. Each paved endpoint saves 20%.
 static func time_cost(a: int, b: int, paving: Dictionary) -> int:
-	return 10 - (2 if paving.has(a) else 0) - (2 if paving.has(b) else 0)
+	var cost:=10 - (2 if paving.has(a) else 0) - (2 if paving.has(b) else 0)
+	return cost if b-a in STEPS else roundi(cost*sqrt(2.))
 
 static func duration(route: Array, paving: Dictionary) -> int:
 	if route.is_empty():
 		return COUNT * 10
-	if paving.is_empty():
-		return 10 * (route.size()-1)
 	var cost := 0
 	for i in range(1,route.size()):
 		cost += time_cost(route[i-1],route[i],paving)
@@ -144,12 +146,23 @@ static func duration(route: Array, paving: Dictionary) -> int:
 static func edge(a: int, b: int) -> int:
 	return mini(a,b) * COUNT + maxi(a,b)
 
+static func road_edge(land: Dictionary, links: Dictionary, a: int, b: int) -> bool:
+	var d:=b-a
+	if d not in ROADS or absi(b%SIDE-a%SIDE)>1:return false
+	if d in STEPS:return true
+	# Two sloping grid links can cross halfway between plots. There is
+	# no flag there, so they cannot intersect. Never bridge the water.
+	var x:=a+(b%SIDE-a%SIDE)
+	var y:=b-(b%SIDE-a%SIDE)
+	return land.has(x) and land.has(y) and not links.has(edge(x,y))
+
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
-	var weighted := freight and not paving.is_empty()
+	var streets:bool=edges!=null or not survey.is_empty()
+	var weighted:=streets or (freight and not paving.is_empty())
 	var cost := {start: 0}
 	var parent := {start: -1}
 	var queue := [start]
@@ -173,15 +186,16 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 				here = parent[here]
 			result.reverse()
 			return result
-		for step in STEPS:
+		for step in ROADS if streets else STEPS:
 			var n: int = here + step
-			# Every building entrance opens onto a road, including those beside the Hall.
 			if edges != null and not edges.has(edge(here,n)):
 				continue
 			if edges == null and freight and (here == start or here == HOME) and (n == end or n == HOME):
 				continue
 			if not (n == end or walkable.has(n) or goals.has(n)):
 				continue
+			if survey and step not in STEPS:
+				if survey.sites.has(here) or survey.sites.has(n) or not road_edge(survey.land,survey.links,here,n):continue
 			if not weighted and parent.has(n):
 				continue
 			if weighted:
@@ -201,7 +215,7 @@ static func connected(roads: Dictionary, edges = null) -> Dictionary:
 	while cursor < queue.size():
 		var here: int = queue[cursor]
 		cursor += 1
-		for step in STEPS:
+		for step in ROADS if edges!=null else STEPS:
 			var n: int = here + step
 			if roads.has(n) and not seen.has(n) and (edges == null or edges.has(edge(here,n))):
 				queue.append(n)

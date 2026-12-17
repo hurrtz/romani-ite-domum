@@ -321,7 +321,7 @@ func plan_road(first: int, last: int) -> Array:
 	var empty := open_land.duplicate()
 	for cell in s.roads:
 		empty.erase(cell)
-	return G.path(first, last, empty)
+	return G.path(first,last,empty,{},false,{},null,s)
 
 func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)

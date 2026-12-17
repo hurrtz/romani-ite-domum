@@ -40,7 +40,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if not n is int or not s.land.has(n): return false
 		if i==0: continue
 		var prev: int=p.path[i-1]
-		if n-prev not in G.STEPS: return false
+		if n-prev not in G.ROADS: return false
 		if p.phase!="back" and not graph.owner.has(G.edge(prev,n)): return false
 	return true
 

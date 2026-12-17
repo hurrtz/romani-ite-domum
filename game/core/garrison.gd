@@ -267,7 +267,7 @@ static func valid(s: Dictionary) -> bool:
 		if not s.sites.has(g.path[0]) or G.HOME not in [g.path[0],g.station]:
 			return false
 		for i in range(1,g.path.size()):
-			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.STEPS:
+			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.ROADS:
 				return false
 			if i < g.path.size()-1 and not s.roads.has(g.path[i]):
 				return false

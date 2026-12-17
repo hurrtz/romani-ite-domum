@@ -1,0 +1,96 @@
+extends "../tests/play_scene.gd"
+
+const Streets=preload("../core/streets.gd")
+
+func path(first: int, step: int, count: int) -> Array:
+	var result:=[]
+	for i in count:
+		result.append(first+i*step)
+	return result
+
+func show_plan(line: Array, title: String) -> void:
+	var sim=game.sim
+	assert(sim.plan_road(line.front(),line.back())==line)
+	game.act("road")
+	await frame(title+"-tool")
+	click(game.world.to_global(G.pos(line.front())))
+	assert(game.road_start==line.front())
+	game.set_process(false)
+	game.hover=line.back()
+	game.plans.queue_redraw()
+	await frame(title+"-preview")
+	game.set_process(true)
+	click(game.world.to_global(G.pos(line.back())))
+	assert(game.road_start==line.back())
+	game.reset_tools()
+	await frame(title)
+	for i in range(1,line.size()):
+		var first:=G.pos(line[i-1])
+		var last:=G.pos(line[i])
+		assert(sim.s.links.has(G.edge(line[i-1],line[i])))
+		var side:=(last-first).orthogonal().normalized()*6.
+		for offset in [side,-side]:
+			assert(Streets.pick(sim.s,first.lerp(last,.49)+offset)==line[i-1])
+			assert(Streets.pick(sim.s,first.lerp(last,.51)+offset)==line[i])
+	for r in line.slice(1,-1):assert(not sim.s.markers.has(r))
+
+func run() -> void:
+	start()
+	var sim=game.sim
+	sim.begin(144,"shore")
+	for b in sim.s.sites.values(): b.paused=true
+	var left:=G.at(-3,2)
+	var mid:=G.at(-1,0)
+	var up:=G.at(-3,-2)
+	var down:=G.at(0,1)
+	var across:=path(left,1-G.SIDE,5)
+	var vertical:=path(up,1+G.SIDE,3)
+	game.center=G.pos(mid)
+	game.magnification=1.72
+	await frame("start")
+	await show_plan(across,"across")
+	assert(G.duration(across,{})==56)
+	var a:=G.at(-2,0)
+	var b:=G.at(-1,1)
+	assert(not G.road_edge(sim.s.land,sim.s.links,a,b))
+	assert(sim.plan_road(a,b).size()>=3)
+	assert(not G.road_edge({a:true,b:true},{},a,b))
+	assert(not G.road_edge(sim.s.land,{},G.SIDE-1,G.SIDE))
+	click(game.world.to_global(G.pos(mid)))
+	await frame("interior")
+	assert(game.selected==mid)
+	hit("flag")
+	await frame("relay")
+	await show_plan(vertical,"vertical")
+	await show_plan([mid,down],"down")
+	assert(sim.upgrade_road(across[1])=="Not enough shells")
+	sim.s.shells=2*sim.PAVING_COST
+	assert(sim.upgrade_road(across[1])=="")
+	assert(sim.upgrade_road(vertical[1])=="")
+	for n in [a,b]:
+		assert(sim.pave(mid,n)=="")
+	assert(sim.sections.ends[mid].size()>=6)
+	assert(G.duration(across,sim.s.paving)==50 and Streets.valid(sim.s))
+	for flag in [left,up]: assert(sim.Posts.quota(sim,flag,2)=="")
+	for i in 12: sim.advance()
+	for flag in [left,up]:
+		assert(sim.s.posts[flag].crew.size()==2)
+		for id in sim.s.posts[flag].crew:
+			var p: Dictionary=sim.s.people[id]
+			assert(p.path==sim.route(p.home,flag) and mid in p.path)
+	game.hidden_ui=true
+	await frame("leaving")
+	await restore_shot("leaving","resumed")
+	sim=game.sim
+	for i in 150: sim.advance()
+	for flag in [left,up]:
+		assert(sim.Posts.waiting(sim.s,sim.s.posts[flag]).size()==2)
+	await frame("staffed")
+	assert(sim.remove_road(mid)=="")
+	for i in 200:sim.advance()
+	assert(not sim.s.roads.has(mid) and sim.s.markers.has_all([a,b,left,up,down,across.back()]))
+	assert(not sim.s.roads.has(across[1]) and not sim.s.roads.has(vertical[1]))
+	assert(sim.s.paving.is_empty() and Streets.valid(sim.s))
+	await frame("cleared")
+	print("PASS screen-horizontal and vertical roads, hit width, crossing detour, paving, crew, flag removal and saved positions")
+	await finish()
