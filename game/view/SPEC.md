@@ -93,3 +93,11 @@ Show paper being pressed, type being set, print bound into books, cloth changing
 Wait for the miller and sack carrier before turning the sails and grinding grain. Feed one measure into the hopper, catch the flour as it falls and tie one sack. Knead two loaves and put them into the bakery’s hot oven. At the well, draw and tip three buckets into the trough. Keep the water carrier’s feet clear of it. Show two fleeces becoming one patterned bolt as the spinner turns the wheel and the weaver works the shuttle. Preserve these movements through pausing, a shortage or a saved game.
 
 At dusk the lighthouse beam turns around the centre of its lantern room, including a lighthouse that looks out towards the far coast.
+
+## Guilds, livestock and the market
+
+Let the crew turn malt in the kettle, tap two mugs and scrape the hide on the rack. See a cow feed and the mule practise with its pack. Use the same halter when an animal leaves the stable and travels to the Hall. Bees and livestock remain at their buildings when the people go home. Let the beekeeper fill two jars and the smokehouse turn honey, bread and fish into three rations.
+
+In the market show actual deliveries, leaving spaces for goods still on the road. Tether the mule beside the desk on the Winding Trail order. Let the clerk mark the ledger and count out the agreed number of shells, including any relic bonus. At the inn serve honey and ale or two hot meals and cider. Keep the table set for as long as that service helps the workshops. A new menu takes effect on the next service.
+
+Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contracts](merchants_test.gd), [both menus](taproom_test.gd) and [the walk home](homeward_test.gd) with the game running and on reload.

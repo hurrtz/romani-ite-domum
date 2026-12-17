@@ -80,3 +80,5 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 **Decision · 2026-12-17.** Each [yard](../../artwork/aprons.mjs) can record sound positions relative to its working equipment. Rotate the sources with the tools. In the brewery the water and bubbles come from the kettle, the mugs from the tap. In the tannery the splash belongs to the tub and the scrape to the drying rack. [Compare each contact](../view/fitted_test.gd) in all four orientations.
 
 **Decision · 2026-12-17.** Give the apiary a brief wing sound while the smoker is out. Keep it quiet beneath speech and play it once per working batch. Move the sound of filling the first pot to the second when the beekeeper moves the comb. Keep the [two pots](../view/fitted_test.gd) in step with each batch.
+
+**Decision · 2026-12-17.** Sound the market blind, pen, stamp and shell payment where the seller and clerk use them. Let the listener hear the inn tap, a tray set down, honey dripping or the cook stirring a meal, then a toast. The [inn](../view/taproom_test.gd) and [market](../view/merchants_test.gd) check the timing and position of each cue on all four shores.

@@ -118,3 +118,5 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 **Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 54 goods, six shelf names and every purchase area.
 
 **Decision · 2026-12-17.** Show [pier duties](duties.gd) by role and project stage. Distinguish timber, raising the rig and loading provisions. Tell the operator drawing in the cart from the person guiding the cargo. [Check the wording](duties_test.gd) with actual crew assignments and the available panel width.
+
+**Decision · 2026-12-17.** Show the work of the seller and the clerk separately. At the inn, use the actual menu to distinguish ale and honey from cider and two meals. [Measure](duties_test.gd) both sets of duties at the width of the crew panel.
