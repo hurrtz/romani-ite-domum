@@ -28,7 +28,7 @@ func _init() -> void:
 			var why := town.build(cell, queue[cell])
 			assert(why == "", "%s %s" % [queue[cell], why])
 		assert(town.build(G.at(4, -1), "light") != "")
-		for i in range(10000):
+		for i in range(18000):
 			town.advance()
 			if town.s.orders >= 3 and town.of_kind("light") < 0:
 				var found := false
@@ -51,8 +51,9 @@ func _init() -> void:
 		assert(town.s.shells == before - 6)
 		assert(town.retire(G.HOME) != "")
 		assert(town.retire(G.at(2, 2)) == "")
-		for i in range(400):
+		for i in range(1800):
 			town.advance()
+			if not town.s.sites.has(G.at(2,2)): break
 		assert(town.count("house") == 2)
 		assert(town.s.carriers.size() == town.sections.lines.size() and town.manifest_limit() == 13)
 	print("PASS charter completion, imports and salvage")

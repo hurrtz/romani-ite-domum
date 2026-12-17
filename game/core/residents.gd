@@ -141,7 +141,12 @@ static func recall(town, p: Dictionary) -> void:
 		assert(not rest.is_empty())
 		path.append_array(rest.slice(1 if path else 0))
 	if path.size()<2:
-		home(s,p)
+		if p.home==G.HOME:
+			p.phase="idle"
+			p.path=[]
+			p.position=0.0
+		else:
+			home(s,p)
 	else:
 		leave(s,p,"back",path,pos)
 

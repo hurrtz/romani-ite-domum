@@ -1,6 +1,8 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Posts = preload("posts.gd")
+const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
@@ -8,8 +10,8 @@ const ASSEMBLE_TICKS := 2
 const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
 
-# Each section has one permanent carrier. Extra hands join that carrier
-# on assignment and release together at the nearest flag, even on a split.
+# One active transport per section. The people belong to an endpoint
+# and have individual homes and identities, separate from the lane.
 static func hands(s: Dictionary, p: Dictionary) -> int:
 	if p.mule or p.job<0:
 		return 1
@@ -30,7 +32,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 		var key: Array = line
 		var p: Dictionary = old.get(key,{})
 		if p.is_empty():
-			p = {"line":line, "position":(line.size()-1)*0.5, "velocity":0.0, "job":-1,
+			p = {"line":line, "position":0.0, "velocity":0.0, "job":-1,
 				"extra":-1, "loaded":false, "wait":0, "badge":-1, "mule":false,
 				"runs":0, "forward":true}
 		else:
@@ -73,7 +75,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 				hand[field] = former[field]
 			if direction<0:
 				hand.forward = not hand.forward
-			for field in ["receipt","called","hitched"]:
+			for field in ["receipt","called","hitched","post","staff","pack"]:
 				if former.has(field):
 					hand[field] = former[field]
 			if former.get("harness",false):
@@ -93,7 +95,9 @@ static func owner(q: Dictionary, graph: RefCounted) -> int:
 static func forward(q: Dictionary, line: Array) -> bool:
 	return line.find(q.path[q.cursor+1]) > line.find(q.path[q.cursor])
 
-static func assign(s: Dictionary, graph: RefCounted) -> void:
+static func assign(town) -> void:
+	var s: Dictionary=town.s
+	var graph=town.sections
 	for key in s.freight:
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
@@ -102,6 +106,8 @@ static func assign(s: Dictionary, graph: RefCounted) -> void:
 		if p.wait > 0 or p.loaded:
 			continue
 		if p.job == -1:
+			if p.has("staff") or not Posts.join(town,p,q):
+				continue
 			p.job = key
 			p.called = s.tick
 			p.forward = forward(q,p.line)
@@ -158,66 +164,10 @@ static func pass_edge(town, q: Dictionary) -> void:
 			town.notify("Busy road reinforced  ·  First mule assigned","mule")
 
 static func harness(town) -> void:
-	var s: Dictionary = town.s
-	var spare: int = s.team
-	var needed := 0
-	if s.mission.get("choice")=="caravan" and s.mission.stage=="packing":
-		needed = town.missing(s.mission.post,true).get("mule",0)
-	var waiting := []
-	for p in s.carriers:
-		if p.mule:
-			spare -= 1
-			continue
-		for i in range(1,p.line.size()):
-			if s.fortified.has(Sections.edge(p.line[i-1],p.line[i])):
-				waiting.append(p)
-				break
-	# Longer paved routes gain the most from paired loads. Reserve a
-	# place in line when the selected team is already carrying a weight.
-	waiting.sort_custom(func(a,b):
-		if a.line.size()==b.line.size():
-			return a.id<b.id
-		return a.line.size()>b.line.size())
-	for p in waiting:
-		if hands(s,p)>1:
-			spare = maxi(spare-1,0)
-			continue
-		if spare <= 0:
-			if town.available(G.HOME,"mule") <= needed:
-				break
-			s.sites[G.HOME].stock.mule -= 1
-			s.team += 1
-			spare += 1
-		p.mule = true
-		p.hitched = s.tick
-		spare -= 1
-	fit_teams(town)
+	PackTrains.assign(town)
 
 static func fit_teams(town) -> void:
-	var s: Dictionary = town.s
-	var spare: int = s.get("rigged",0)
-	if spare==0 and not town.amount(G.HOME,"harness"):
-		return
-	var teams := []
-	for p in s.carriers:
-		if p.get("harness",false):
-			spare -= 1
-		elif p.mule:
-			teams.append(p)
-	# Issued tack belongs to the island, even when a section is cleared.
-	teams.sort_custom(func(a,b):
-		if a.line.size()==b.line.size():
-			return a.id<b.id
-		return a.line.size()>b.line.size())
-	for p in teams:
-		if not spare:
-			if town.available(G.HOME,"harness")<=0:
-				break
-			s.sites[G.HOME].stock.harness -= 1
-			s.rigged = s.get("rigged",0)+1
-			spare += 1
-		p.harness = true
-		spare -= 1
+	PackTrains.fit(town)
 
 # Keep just the last handoff, even when the rest of the route changes or
 # either workshop later closes. This note never counts as stock.
@@ -233,15 +183,16 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
 		p.wait -= 1
+		if p.wait==0 and p.job<0 and p.has("staff"):
+			Posts.stand_down(town,p)
 		return
 	var end: int = p.line.size()-1
 	if p.job < 0:
-		var rest := end * 0.5
-		p.velocity = move_toward(p.position,rest,step*0.68) - p.position
-		p.position += p.velocity
 		return
 	var s: Dictionary = town.s
 	var q: Dictionary = s.freight[p.job]
+	if not p.loaded and s.tick-p.called<ASSEMBLE_TICKS:
+		return
 	var index: int = p.line.find(q.path[q.cursor])
 	var target: int = index
 	if p.loaded:
@@ -261,10 +212,6 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if next != target:
 		return
 	if not p.loaded:
-		# A crew already at the pickup still needs a moment to assemble.
-		# The approach counts, so a walk across a section needs no delay.
-		if hands(s,p)>1 and s.tick-p.get("called",s.tick-ASSEMBLE_TICKS)<ASSEMBLE_TICKS:
-			return
 		pickup(s,q)
 		if p.extra >= 0:
 			pickup(s,s.freight[p.extra])
@@ -293,7 +240,7 @@ static func walk(town, speed: float) -> void:
 		for key in s.wear:
 			s.wear[key] *= 0.992
 		harness(town)
-	assign(s,town.sections)
+	assign(town)
 	var released := false
 	for p in s.carriers:
 		move_hand(town,p,SPEED * speed * town.STEP)

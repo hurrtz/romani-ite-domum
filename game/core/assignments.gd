@@ -91,6 +91,7 @@ static func offer(town, pool, cell: int, b: Dictionary) -> bool:
 	var duty: String="shop" if b.ready else "build"
 	var picks: Array=pool.call_up(town,cell,roles.slice(current),duty,current,b.kind=="well")
 	if picks.is_empty():
+		pool.await_crew(roles.slice(current))
 		b.vacancy=pool.problem
 		if pool.missing:
 			b.lacking=pool.missing

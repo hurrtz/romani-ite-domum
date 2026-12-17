@@ -587,8 +587,11 @@ func advance() -> void:
 	Woodland.grow(s)
 	Wildlife.advance(s)
 	Residents.advance(self)
+	PackTrains.advance(self)
 	if s.tick%5==1:
-		Assignments.hire(self,Hiring.new(s))
+		var pool:=Hiring.new(s)
+		Assignments.hire(self,pool)
+		Posts.staff(self,pool)
 	walk()
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]

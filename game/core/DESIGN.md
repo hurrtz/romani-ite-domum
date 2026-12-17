@@ -32,7 +32,7 @@ Use breadth-first search in a fixed cardinal order for construction, connectivit
 
 ## Heavy loads
 
-**Decision · 2026-12-16.** Keep one permanent carrier per section. The [relay](relay.gd) assigns helpers for one job on foot. Allow a pair or trio two ticks to assemble, counting their approach toward the load. At pickup each person takes a tenth of a second to get a grip. The loaded team loses five percent of its pace per helper. Derive the number from the consignment throughout its assignment. Offer mules to longer reinforced stretches first, reconsidering the queue at a handoff. Do not book a mule halfway through a team lift. A flag edit can shorten the route without duplicating assistants or loads. A mule carries up to two units with the existing paired reservation.
+**Decision · 2026-12-17.** A [flag](posts.gd) owns up to three real residents. A [section](relay.gd) books a group for the duration of a lift. Derive their size from weight. Keep the group with the cargo until it is set down, then walk each member back to their own flag. Dispatch automatic crews in consignment order. Request the entire missing group at once to avoid stranding workers at different logs. Return borrowed specialists to their trade before issuing more tools. Pinned staffing takes precedence. [Pack mules](pack_trains.gd) come from the Hall and keep their tack and identity on their trips home. [Exercise](posts_test.gd) an understaffed flag, handovers, walking back and reducing the quota mid-shift.
 
 ## Cargo lifecycle
 

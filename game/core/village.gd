@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Assignments = preload("assignments.gd")
+const Posts = preload("posts.gd")
+const PackTrains = preload("pack_trains.gd")
 const Residents = preload("residents.gd")
 const Hiring = preload("hiring.gd")
 const Trades = preload("trades.gd")
@@ -85,6 +87,7 @@ func founding_homes(shore: bool) -> void:
 	Streets.survey(s)
 	Residents.start(s)
 	Residents.founders(s)
+	PackTrains.start(s)
 
 # Installed districts explicitly include their entrance flags. Player orders
 # get only the connections in the chosen preview.
@@ -126,6 +129,7 @@ func reindex() -> void:
 	for key in s.wear.keys():
 		if not sections.owner.has(key):
 			s.wear.erase(key)
+	Posts.rebuild(s,sections)
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads,sections.owner)
 	territory = coverage()

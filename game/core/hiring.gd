@@ -10,12 +10,19 @@ var idle := {}
 var supply := {}
 var all := []
 var returning := {}
+var loan := {}
+var recall := {}
+var protected_ids := {}
+var apprentices := 0
 var problem := ""
 var missing := ""
 
 func _init(s: Dictionary) -> void:
 	supply=s.equipment.duplicate()
 	for p in s.people.values():
+		if p.duty=="flag" and (p.phase=="back" or s.posts[p.site].quota<0):
+			if not loan.has(p.trade): loan[p.trade]=[]
+			loan[p.trade].append(p.id)
 		if p.phase=="idle":
 			if s.sites[p.home].closing:
 				continue
@@ -56,7 +63,7 @@ func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
 		if kit:
 			id=nearest(town,idle.get(role,[]),picks,cell)
 			if id<0:
-				if returning.has([cell,role]):
+				if returning.has([cell,role]) or loan.has(role):
 					problem=role+" walking home"
 					return []
 				if supply[kit]<=taken.get(kit,0):
@@ -74,6 +81,38 @@ func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
 			return []
 		picks.append(id)
 	return picks
+
+# An automatically posted specialist may finish a lift. Call that person
+# home before issuing a duplicate kit. Hold available colleagues out of
+# the relief pool until the team can leave together.
+func await_crew(jobs: Array) -> void:
+	var requested:={}
+	var new_people:=0
+	for role in jobs:
+		if role not in Trades.KIT: continue
+		var n: int=requested.get(role,0)
+		requested[role]=n+1
+		var skilled: Array=idle.get(role,[])
+		if n<skilled.size():
+			protected_ids[skilled[n]]=true
+		elif loan.has(role) and n-skilled.size()<loan[role].size():
+			recall[loan[role][n-skilled.size()]]=true
+		else:
+			new_people+=1
+	if new_people>0 and not missing:
+		apprentices=maxi(apprentices,new_people)
+
+func hold() -> void:
+	var available: Array=idle.get("",[])
+	var short: int=apprentices-available.size()
+	for id in available.slice(0,apprentices):
+		protected_ids[id]=true
+	for id in protected_ids:
+		all.erase(id)
+		available.erase(id)
+	if short>0:
+		for id in loan.get("",[]).slice(0,short):
+			recall[id]=true
 
 func call_up(town, cell: int, jobs: Array, duty: String, seat := 0, borrow := false) -> Array:
 	var crew := choose(town,cell,jobs,borrow)
