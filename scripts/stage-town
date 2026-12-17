@@ -1,0 +1,13 @@
+#!/bin/zsh
+# The caller owns a fresh build/stage.* directory and removes it on exit.
+set -eu
+cd "$(dirname "$0")/.."
+dest="${1:A}"
+[[ -d "$dest" && "$dest:h" = "$PWD/build" && "$dest:t" = stage.* ]] || exit 1
+log="$dest/stage.log"
+scripts/engine --headless --quit-after 10 --script res://tests/busy_shore.gd -- --sample="$dest" > "$log" 2>&1 || { tail -30 "$log"; exit 1; }
+if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$log" || ! grep -q '^PASS playable island' "$log"; then
+    tail -30 "$log"
+    exit 1
+fi
+tail -1 "$log"
