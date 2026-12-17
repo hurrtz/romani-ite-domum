@@ -14,6 +14,11 @@ static func prepare(sheet, index: int) -> void:
 	var file := path(sheet,index)
 	if file in _ready_art or file in _loading:
 		return
+	# The headless texture store can lose an allocation when two
+	# requests finish together. Keep the same cache and serialize reads.
+	if DisplayServer.get_name()=="headless":
+		texture(sheet,index)
+		return
 	if ResourceLoader.load_threaded_request(file,"Texture2D")==OK:
 		_loading[file]=true
 

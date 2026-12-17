@@ -74,7 +74,10 @@ func _init() -> void:
 	check_sheet(grove.STANDING,Vector2(160,160),Vector2(80,132))
 	Frames.prepare(grove.FALL,0)
 	Frames.prepare(grove.FALL,1)
-	assert(Frames._loading.size()==1)
+	if DisplayServer.get_name()=="headless":
+		assert(Frames._loading.is_empty() and Frames._ready_art.keys()==[Frames.path(grove.FALL,0)])
+	else:
+		assert(Frames._loading.size()==1 and Frames._ready_art.is_empty())
 	var falling := Frames.texture(grove.FALL,3)
 	assert(Frames._loading.is_empty() and falling==Frames.texture(grove.FALL,0))
 	Frames.prepare(grove.FALL,0)
