@@ -20,6 +20,13 @@ func check_portals() -> void:
 				var point := sill+(crop.position-Doors.Leaves.PIVOT)/2
 				assert(house.encloses(Rect2(point,crop.size/2)))
 	assert(seen.size()==Doors.Leaves.ROWS)
+	for kind in Pen.Measurements.DISTRICT:
+		for culture in Pen.HOUSES.size():
+			var gate:=Doors.place(culture,kind)
+			assert(gate.x>0 and gate.y>0 and gate.z in seen)
+			assert(Doors.list(culture+Pen.HOUSES.size(),kind).is_empty())
+			var face: Vector2=Vector2(gate.x,gate.y)
+			assert(face.distance_to(G.pos(G.HOME+1)*.375)<8.0,str([kind,culture,face]))
 
 func run() -> void:
 	check_portals()

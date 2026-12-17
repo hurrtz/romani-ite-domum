@@ -43,6 +43,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const [x,y]=home.chimney
     smoke((x-ox)*.5,(y-oy)*.5-2)
   }
+  return {door,width,slope}
 }
 // Project a recessed window and a planter into the measured opening of
 // the far elevation. Keep the two-storey silhouette and its original trim.

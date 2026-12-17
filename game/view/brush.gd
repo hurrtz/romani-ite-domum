@@ -27,12 +27,13 @@ enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
 const NATURE = preload("../art/nature_atlas.gd")
-const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
+const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
 	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
 	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
 	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
+const TYPES = TOWN + Measurements.DISTRICT
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
