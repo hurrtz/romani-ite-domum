@@ -141,3 +141,13 @@ The [festival replay](festivals_test.gd) follows a fifth round, a full visiting 
 **Decision · 2026-12-17.** A neighbouring roof could hide the second worker at ordinary zoom. Keep map selection separate from the close-up camera and its sound mix. [Sightline](sightline.gd) takes the union of an entire working cycle once per trade and community. The slightly larger cutaway keeps a nearby roof from flickering as a hammer rises and falls. Compare the [ordinary, selected, focused and restored views](sightline_test.gd) and check every footprint in the working cycle.
 
 **Decision · 2026-12-17.** Use a short [patrol](rounds.gd) in front of the gate and at working yards. Cover the route at street pace, hold position, turn and walk back. Pick walk frames by distance and use actual rests at the ends. Keep wall sentries on the capstones. The visiting merchant leaves from the same point in this walk. [Patrol checks](rounds_test.gd) measure planted feet and moving speed, with a rendered pause and restore.
+
+## Arrivals
+
+**Decision · 2026-12-17.** Keep the [Hall silhouette](brush.gd) in a compact bit mask per shore. Convert a click to local coordinates with the same pivot and reflection as the drawing. This keeps the upper floors selectable without treating transparent sky as a wall or reading textures back from the GPU. Residents and flags remain selectable in front of it. Check the [four Halls](hall_test.gd) and the [entrances](doors_test.gd).
+
+Use the simulation’s pickup and delivery intervals to decide [which hand is indoors](hauling.gd). At a pickup the nearest person is at the back of the departing crew. At delivery it is the leader. Suppress that person and any cargo already inside the building. Keep their place in the formation, identity and assignment. [Check the door](threshold_test.gd) during collection, return, delivery and reload. For a [change of guard](watch.gd) allow three ticks inside the entrance or six for stairs. Use the measured street depth until the guard reaches the door, then the wall height on a rampart. Test [handover and homecoming](gates_test.gd).
+
+## Working at the fair
+
+**Decision · 2026-12-17.** Use production time for the [crafts](craft.gd) and the [waterwheel](waterwheel_test.gd). Place a mill’s rotating parts on its own axle, also when the door faces away. Keep event supplies separate from the hosts’ actions. [Guests](guests.gd) traverse the recorded street and trail in opposite directions on arrival and departure. Draw them at the performance only during the celebration. Match the [work frames](craft_test.gd) and the [party](guests_test.gd) to the same saved clock. The [local musician](../audio/dance.gd) follows the guest’s community and playback speed.

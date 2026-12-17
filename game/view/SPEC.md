@@ -77,3 +77,9 @@ Show the contrast between a grassy bay, fir-lined fjords, warm savanna, willow w
 ## Inspecting a work yard
 
 A regular click on a workplace or building site keeps the map at the current position and scale. Fade an intervening tree, rock, house or scaffold when it covers the selected yard. Other workers, carriers and flags remain visible. Clearing the selection restores the ordinary map. **Watch** and following a person retain their separate close-ups.
+
+## At the Hall and the fair
+
+Make the Harbour Hall the easiest building to find from across town. Keep the neighbouring doors, residents and flags accessible. Clicking the upper storeys or the belfry should open the Hall. A person who goes through a door spends a short time out of sight before coming out again. Let the closest carrier go inside while the rest of the crew waits. Show a guard disappear through the gate before they reappear in the yard or on a parapet. Give the sentry a normal stride, a turn and a real pause.
+
+Show paper being pressed, type being set, print bound into books, cloth changing colour, hot copper being poured and tarts being taken out of the oven. Tie waterwheel motion to actual work. At the pavilion put the goods of the chosen event on the table. Let the hosts start the celebration when everyone has reached the gate. Follow arriving neighbours along their path and show them go home when it ends. Retain the same moment of work, song and movement after a pause or reload.
