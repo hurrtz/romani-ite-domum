@@ -19,7 +19,6 @@ export const cast = {
   potter: ['Potter','bf_isabella',1.01],
   farmer: ['Farmer','af_sarah',1.01],
   presser: ['Cider maker','am_liam',1.04],
-  grower: ['Oil maker','am_liam',.96],
   ranger: ['Forester','af_alloy',.99],
   tracker: ['Hunter','bm_daniel',1.0],
   artisan: ['Craftsman','am_eric',1.0],
@@ -89,7 +88,7 @@ export const scenes = {
   lost: [['captain','They’ve lit their beacon first. Well sailed.']],
   tie: [['captain','A dead heat! Both lights at once.']],
   lodge: [['builder','I’ll trim those branches before I haul it back.']],
-  timber: [['builder','Stand clear! Timber!']],
+  timber: [['builder','Stand clear! Timber!','Woodcutter']],
   saw: [['miller','One log in, two planks out.']],
   pier: [['fisher','Look! They’re biting in the shallows.']],
   wharf: [['fisher','I’ll help load the next ship.']],
@@ -100,7 +99,7 @@ export const scenes = {
   mill: [['miller','Listen to those stones turn!']],
   farm: [['cook','Look at those golden ears.']],
   well: [['fisher','Cold, clear water. Here you go.']],
-  ranch: [['miller','Easy now. There’s grain for everyone.']],
+  ranch: [['farmer','Easy now. There’s grain for everyone.']],
   stable: [['smith','Steady, little one. Let’s get that pack on.']],
   fold: [['fisher','A good fleece will keep us warm.']],
   loom: [['envoy','Over, under, and back again.']],
@@ -127,18 +126,18 @@ export const scenes = {
   hunter: [['tracker','Fresh tracks by the trees. Let’s see where they go.'],['tracker','Quiet now. I hear something in the bushes.']],
   curer: [['cook','With a little salt, this meat will last all winter.']],
   cooper: [['artisan','Just a tap on the rim. That’s a fine barrel.']],
-  saddler: [['farmer','Soft leather makes a good harness.']],
+  saddler: [['artisan','Soft leather makes a good harness.']],
   joiner: [['builder','Try that chair. I made it this morning.']],
   fitter: [['smith','Try those hinges. No more squeaking!']],
   glassworks: [['artisan','Keep it turning while the glass is hot.']],
   sandpit: [['miller','Fill the bucket. I’ll pull it up.']],
   olive: [['farmer','Spread the net and shake the branches.']],
-  oil: [['grower','Just a few more olives for the press.']],
-  store: [['keeper','Leave it here. I’ll make some room.']],
+  oil: [['ranger','Just a few more olives for the press.']],
+  store: [['carter','Leave it here. I’ll make some room.']],
   terrace: [['cook','Three families under one roof!']],
   factor: [['envoy','Let’s see what the merchants need today.']],
   picket: [['scout','All quiet on the path.']],
-  quartermaster: [['keeper','Bread, oil and salted meat. Enough for everyone.']],
+  quartermaster: [['captain','Bread, oil and salted meat. Enough for everyone.']],
   banquet: [['cook','The tables are set. Let the banquet begin!']],
   caravan: [['carter','The packs are full. Let’s visit our friends.']],
   exchange: [['envoy','Our traders are back, and the packs are full!']],
@@ -150,5 +149,88 @@ export const scenes = {
   hall: [['steward','Let’s see what’s in the storehouse.']],
   house: [['fisher','Make yourself at home.']],
   beacon: [['captain','You can see that light for miles.']],
+  // Greetings are prompted by a personal visit. Anyone on the way
+  // or waiting for the delivery uses a line appropriate to that state.
+  level: [['builder','See that peg? That’s how high the ground should be.']],
+  frame0: [['builder','The corners line up. We can pin them now.']],
+  frame1: [['keeper','We can lift a whole wall between us.']],
+  frame2: [['artisan','I always take the high jobs.']],
+  frame3: [['ranger','Steady the ladder for me, will you?']],
+  frame4: [['miller','One turn at a time. Easy does it.']],
+  frame5: [['farmer','A tap here, and the stone sits flat.']],
+  saw1: [['builder','I’ve got this end. Push it through.']],
+  brew1: [['smith','A few more coals will keep it warm.']],
+  tanner1: [['farmer','Pull the corners tight. That’ll do.']],
+  sandpit1: [['carter','Shake it twice. That keeps the pebbles out.']],
+  olive1: [['fisher','Give that branch a shake. I’ve got the net!']],
+  oil1: [['artisan','Slow down a little. The jar’s nearly full.']],
+  glassworks1: [['potter','Look through it. Clear as spring water.']],
+  fitter1: [['builder','More air? Give me a moment.']],
+  joiner1: [['miller','All four legs, and no wobble.']],
+  cooper1: [['envoy','One more hoop will hold it tight.']],
+  quartermaster1: [['farmer','Tie the ends together. Now it’ll keep.']],
+  factor1: [['smith','Hang on. Let me check that total.']],
+  foundry1: [['artisan','That’s it. Keep the coals glowing.']],
+  smith1: [['builder','I’ll strike where you point.']],
+  mill1: [['fisher','Make room! Another sack coming through.']],
+  loom1: [['potter','Spin it slowly for a finer thread.']],
+  market1: [['carter','I’ll keep a tally of the sales.']],
+  inn1: [['fisher','You can sit here by the window.']],
+  wharf1: [['farmer','Hold that line. We’ve still got cargo.']],
+  yard1: [['artisan','A little closer. I’ll pin this plank.']],
+  yard2: [['ranger','Pass me the rope. I’ll take out the slack.']],
+  kitchen1: [['potter','I’ll chop the apples. You stir the pot.']],
+  barracks1: [['smith','Keep your eyes on the flag!']],
   preview: [['scout','Can you hear me from the water?'],['miller','Loud and clear, Captain!']]
+}
+
+// Keep one voice per post across the road, the job and the walk home.
+// The six building parts return to the Hall. Only helpers and builders
+// have an approach, and some professions never have to wait for supplies.
+export const replies={}
+for(const [moment,parts] of Object.entries({
+  onfoot:{
+    farmer:'I’ll meet you there. Just follow the road.',
+    carter:'I’m on my way. Save me a place.',
+    builder:'Give me a minute. I’ve only just set out.',
+    keeper:'I can see the flags from here.',
+    artisan:'I’ll catch up with the others.',
+    ranger:'Can you see me on the road?',
+    miller:'I’ll follow the flags all the way.',
+    smith:'We’ll be there shortly.',
+    fisher:'I know this road. Come along!',
+    potter:'There’s our flag. Not far now.',
+    envoy:'I’m coming! Is everyone else there?'
+  },
+  homeward:{
+    keeper:'Back to the Hall for a bite to eat.',
+    artisan:'That’s our part done. Let’s head home.',
+    builder:'Last one back puts the tools away!',
+    ranger:'Good to have my feet on solid ground again.',
+    miller:'That’s enough winding for today.',
+    farmer:'All done. I’ll see you back at the Hall.'
+  },
+  supply:{
+    envoy:'Everything’s ready. We just need the delivery.',
+    smith:'Once the supplies get here, we can start.',
+    builder:'I’ll keep an eye out for the next load.',
+    keeper:'Could you check what’s coming down the road?',
+    artisan:'Still waiting. What have we got in store?',
+    ranger:'I hope they send the supplies soon.',
+    miller:'Can you see the carriers coming?',
+    farmer:'I’ll start as soon as the supplies arrive.',
+    carter:'We’re still short of supplies here.',
+    fisher:'I think we’re due another delivery.',
+    potter:'Can you find out what’s holding up the delivery?',
+    captain:'We’ll be ready when the next load comes in.',
+    cook:'I can’t start without the ingredients.',
+    presser:'We’re a bit short. Could you send more?'
+  }
+})){
+  for(const [index,[actor,text]] of Object.entries(parts).entries()){
+    const key=moment+index
+    scenes[key]=[[actor,text]]
+    replies[actor]??={}
+    replies[actor][moment]=key
+  }
 }
