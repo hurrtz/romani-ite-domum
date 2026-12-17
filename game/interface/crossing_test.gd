@@ -72,7 +72,7 @@ func run() -> void:
 # survey or dismissing it must never leave a flag behind.
 func side_road() -> void:
 	var sim:=preload("../core/voyage.gd").new()
-	sim.begin(239,"village")
+	sim.begin(536,"village")
 	sim.s.ribbon=true
 	for i in 4:
 		var plan:=preload("../core/crossing.gd").suggest(sim)

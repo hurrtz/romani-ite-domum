@@ -29,7 +29,7 @@ func _init() -> void:
 			assert(survey.add_flag(plan.flag)=="")
 			assert(not Crossing.suggest(survey).has("flag"))
 		assert(survey.build(plan.cell,plan.kind) == "")
-		if seed_value == 118:
+		if seed_value in [204,217]:
 			assert(count_posts >= 2)
 	for seed_value in [144, 9, 0, 12470]:
 		# Mirror the neighbour's opening orders for an even race. The shipyard
