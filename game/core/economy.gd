@@ -122,9 +122,20 @@ func order_menu(cell: int, banquet: bool) -> String:
 		b.progress = 0.0
 	return ""
 
+func provision(cell: int, good: String) -> String:
+	var b: Dictionary = s.sites.get(cell,{})
+	if b.get("kind")!="store" or not b.ready or b.closing:
+		return "Choose a working storehouse"
+	if good!="" and not Book.GOODS.has(good):
+		return "Choose a trade good"
+	b.stocking = good
+	return ""
+
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
+	if b.kind=="store":
+		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
 		return Book.RECRUIT if s.guards.size() < Garrison.capacity(self) else {}
 	if not s.mission.is_empty() and is_same(s.sites[s.mission.post],b):
@@ -163,6 +174,8 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 
 func supplies(cell: int, good: String) -> bool:
 	var site: Dictionary = s.sites[cell]
+	if site.kind=="store":
+		return site.ready and site.stocking==good and not site.closing and connected(cell)
 	if cell != G.HOME and not Book.makes(site.kind,good):
 		return false
 	return site.ready and connected(cell)
@@ -211,7 +224,11 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
 	var best := G.COUNT * 10
+	var stocking: bool = s.sites[dest].kind=="store" and s.sites[dest].ready
 	for i in s.sites:
+		# Two stores must never keep topping up each other.
+		if stocking and s.sites[i].kind=="store":
+			continue
 		if i == dest or not supplies(i,good) or available(i, good) <= 0:
 			continue
 		var distance: int = journey(i,dest).time
@@ -235,7 +252,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind!="inn":
+		if not b.has("beds") and b.kind not in ["inn","store"]:
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -252,12 +269,14 @@ func dispatch() -> void:
 	if s.freight.size() >= capacity:
 		return
 	# Orders in progress outrank storage. Prioritized, unfinished, then operating sites.
-	var queues := [[], [], []]
+	var queues := [[], [], [], []]
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if b.paused or not connected(cell) or cell == G.HOME:
 			continue
 		var rank := 0 if b.priority or (s.mission.get("choice")=="caravan" and cell==s.mission.post) else (2 if b.ready else 1)
+		if rank==2 and b.kind=="store":
+			rank = 3
 		queues[rank].append(cell)
 	for group in queues:
 		for cell in group:

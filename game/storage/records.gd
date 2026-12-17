@@ -26,6 +26,11 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	for field in ["output","served"]:
 		if not b.get(field) is int or b[field]<0:
 			return false
+	if b.kind=="store":
+		if not b.get("stocking") is String or (b.stocking!="" and (not b.ready or not Book.GOODS.has(b.stocking))):
+			return false
+	elif b.has("stocking"):
+		return false
 	if b.kind=="terrace":
 		if not b.get("meals") is Array or b.meals.size()!=Book.HOMES.terrace:
 			return false

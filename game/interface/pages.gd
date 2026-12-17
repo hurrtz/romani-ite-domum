@@ -1,5 +1,6 @@
 extends "council.gd"
 
+const Trading = preload("trading.gd")
 const Muster = preload("muster.gd")
 const Treasury = preload("treasury.gd")
 const Cartography = preload("cartography.gd")
@@ -19,6 +20,7 @@ func modal_panel() -> void:
 		"battle": Muster.draw(self)
 		"garrison": garrison_panel()
 		"relief": relief_panel()
+		"stores": Trading.stores(self)
 		"ledger": ledger()
 		"stock": stock()
 		"recipes": game.recipes.draw(self)

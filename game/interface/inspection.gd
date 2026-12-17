@@ -9,7 +9,7 @@ static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
-	if sim.Blueprint.grading(b) or b.has("hiring"):
+	if sim.Blueprint.grading(b) or b.has("hiring") or (b.ready and b.kind=="store"):
 		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
@@ -40,6 +40,10 @@ static func details(sim, cell: int) -> String:
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d carriers   ·   %d deliveries" % [sim.s.carriers.size(),sim.s.deliveries]
+		"store":
+			if not b.stocking:
+				return "Returns spare goods to the Hall."
+			return "%s   ·   %d free for delivery" % [Book.GOODS[b.stocking],sim.available(cell,b.stocking)]
 		"terrace": return "One supper per family every 42 s."
 		"house": return "One portion feeds a home for 42 s."
 		"hunter":
@@ -62,6 +66,7 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
+		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
 		"terrace": return sim.servings(b,sim.s.tick)/3.0
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
@@ -144,8 +149,9 @@ static func local(on, cell: int, p: Vector2) -> void:
 	var b: Dictionary = sim.s.sites[cell]
 	var rows := materials(sim,cell)
 	var meal: bool = b.kind in Book.HOMES and b.ready
+	var store: bool = b.kind=="store" and b.ready
 	if rows:
-		var headers := ["Supper" if meal else "Supply","Here","Due","Need","Short"]
+		var headers := ["Supper" if meal else "Supply","Here","Due","Keep" if store else "Need","Short"]
 		for i in headers.size():
 			heading(on,p,i,headers[i],on.FAINT,13)
 		for i in rows.size():
@@ -154,6 +160,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var step := 26 if rows.size()==4 and b.ready and Book.RECIPES.has(b.kind) else 35
 			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
+			if store:
+				label = "Here includes assigned pickups. Keep is the target stock for this good."
 			if meal:
 				label = "Any one of these foods will do"
 			var hot: bool = on.register(rect,"stock/"+good,label)
@@ -206,6 +214,11 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
+	if store and not b.closing:
+		var hint := "Supplies nearby orders. Pausing stops new deliveries to this building." if b.stocking else "Choose a good from the Hall or a workshop. Local orders use the shortest available route."
+		on.lines(hint,p.x+3,p.y+(79 if b.stocking else 32),318,15,on.FAINT,18)
+		if not on.game.watching:
+			on.button(Rect2(p+Vector2(0,120),Vector2(326,38)),"Change good" if b.stocking else "Choose a good","stores",true,"Choose a local reserve","chest",15)
 	if b.kind=="inn" and b.ready and not b.closing and not on.game.watching:
 		for i in Book.SERVICE.size():
 			var dish: Dictionary = Book.SERVICE[i]

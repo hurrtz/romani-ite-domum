@@ -67,6 +67,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 	if kind == "yard":
 		s.sites[cell].stage = 0
+	if kind=="store":
+		s.sites[cell].stocking = ""
 	if kind=="terrace":
 		s.sites[cell].meals = [0,0,0]
 	if kind in Book.GARRISONS:
