@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Grove = preload("../view/grove.gd")
 const Paper = preload("cartography.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Guard = preload("../core/garrison.gd")
@@ -130,9 +131,7 @@ func title(sim, cell: int) -> String:
 	if s.land[cell]=="rock":
 		return "Granite"
 	if s.land[cell]=="tree":
-		if s.stumps.has(cell):
-			return "Stump awaiting a forester"
-		return "Growing grove" if s.regrowth.has(cell) else "Woodland"
+		return Grove.label(s,cell)
 	return "Coast" if G.coast(s.land,cell) else "Meadow"
 
 func draw(on) -> void:
@@ -435,13 +434,34 @@ func detail(on,p: Vector2) -> void:
 			action = "Visit council"
 	else:
 		var feature: String = s.land[pin]
-		var art := {"rock":6,"tree":0,"":15}
-		Pen.sprite(on,Pen.NATURE,art[feature],spot.get_center()+Vector2(0,45 if feature else 0),1.1)
+		if feature!="tree":
+			Pen.sprite(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,45 if feature else 0),1.1)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
 		if feature=="rock":
 			description = "Work granite here from stonecutters nearby. Mines and gold washers also need outcrops."
 		elif feature=="tree":
+			var form := Grove.form(s,pin)
+			var art := form+Grove.MODELS if s.stumps.has(pin) else form
+			var bounds := Pen.Frames.bounds(Grove.STANDING,art)
+			var factor := minf(1.7,(spot.size.y-16)*2/bounds.size.y)
 			description = "Woodcutters can reach trees from up to three plots away. Bees also thrive near woodland."
+			if s.stumps.has(pin):
+				var hut: int = sim.Forester.coverage(sim,[pin]).hut
+				status = "Stump"
+				description = "A forester must plant the next tree. Build a hut within five plots and leave a path through the woods."
+				if hut>=0:
+					description = "There is a forester within reach. They dig out the old stump, plant the new tree and water it."
+				if not on.game.watching:
+					command = "inspect/%d"%hut if hut>=0 else "choose/forester"
+					action = "Visit forester" if hut>=0 else "Build a forester’s hut"
+			elif s.regrowth.has(pin):
+				var age:float=(s.tick-s.regrowth[pin])*sim.STEP
+				var time:float=sim.Woodland.REGROW*sim.STEP
+				factor *= lerpf(.25,1.0,smoothstep(.05,1,age/time))
+				status = "Sapling  ·  %d s to maturity"%ceili(time-age)
+				description = "The forester has finished planting. Woodcutters will wait until the tree is full grown."
+			var center := spot.get_center()+(Grove.STANDING.PIVOT-bounds.get_center())*factor*.5
+			Grove.paint(on,art,center,factor,sim.season(),on.game.world.life.frost)
 		else:
 			description = "New buildings need a clear patch of meadow with a path back to the Hall."
 		if not sim.territory.has(pin) and not on.game.watching:

@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const Grove = preload("../view/grove.gd")
 const Carrier = preload("carrier.gd")
 const Inspection = preload("inspection.gd")
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
@@ -328,12 +329,13 @@ func world_tip() -> void:
 			surface = sim.sections.flags[cell] + " flag  ·  " + surface
 		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
-		var feature := "Managed woodland" if sim.s.land[cell] == "tree" else "Granite outcrop"
+		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite outcrop"
 		if sim.s.stumps.has(cell):
-			feature = "Stump  ·  A forester can replant this plot"
+			feature += " stump  ·  A forester can replant this plot"
 		elif sim.s.regrowth.has(cell):
-			feature = "New growth  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
+			feature += " sapling  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)
+
 func build_panel() -> void:
 	var span := minf(1160,size.x-302)
 	var box := Rect2(maxf(284,(size.x-span)*.5),size.y-369,span,268)
