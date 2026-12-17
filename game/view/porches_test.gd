@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Pen = preload("brush.gd")
 const Porches = preload("porches.gd")
 
 func focus(cell: int, label: String) -> void:
@@ -63,5 +64,31 @@ func run() -> void:
 	assert(sim.amount(cell,"board")==8 and not Porches.transfer(sim,cell))
 	await frame("full")
 	await focus(cell,"full")
-	print("PASS each household takes its own supper, pauses and resumes. Store counts change at handoff")
+	sim=game.sim
+	sim.begin(144,"village",0)
+	sim.put(cell,"loom",true)
+	sim.reindex()
+	var loom: Dictionary=sim.s.sites[cell]
+	loom.stock.wool=2*sim.LOCAL_LIMIT
+	assert(Pen.hanging("loom",0)==-1)
+	await focus(cell,"empty")
+	for count in range(1,sim.LOCAL_LIMIT+1):
+		for step in 120:
+			sim.work(cell)
+			if sim.amount(cell,"cloth")==count:
+				break
+		assert(Pen.hanging("loom",sim.amount(cell,"cloth"))==count)
+		await focus(cell,"cloth%d"%count)
+	sim.request(cell,G.HOME,"cloth")
+	assert(sim.available(cell,"cloth")==sim.LOCAL_LIMIT-1)
+	assert(Pen.hanging("loom",sim.amount(cell,"cloth"))==sim.LOCAL_LIMIT)
+	for step in 240:
+		sim.advance()
+		if sim.amount(cell,"cloth")==sim.LOCAL_LIMIT-1:
+			break
+	assert(Pen.hanging("loom",sim.amount(cell,"cloth"))==sim.LOCAL_LIMIT-1)
+	await frame("picked")
+	await restore_shot("picked","steadied")
+	await focus(cell,"picked")
+	print("PASS each household takes its own supper, pauses and resumes. Store and washing line counts change at handoff")
 	await finish()

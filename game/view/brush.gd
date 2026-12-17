@@ -4,6 +4,7 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
+const LINES = preload("../art/lines_atlas.gd")
 const STANDARDS = preload("../art/standards_atlas.gd")
 const LAMPLIGHT = preload("../art/lamplight_atlas.gd")
 const SCONCE := Vector2(-4,-10)
@@ -67,8 +68,23 @@ static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale:
 		var id: int = mast.z*8+posmod(gust+mast.x,8)
 		Frames.draw(on,STANDARDS,id,pin,scale,tint)
 
+static func hanging(kind: String, stock: int) -> int:
+	match kind:
+		"house": return 0
+		"terrace": return 7
+		"loom": return mini(stock,6) if stock>0 else -1
+	return -1
+
+static func linen(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale: float, tint: Color, seconds: float, stock: int) -> void:
+	var row := hanging(kind,stock)
+	if row<0:
+		return
+	var gust := int(seconds*8.0+sin(seconds*2.35)*1.6+pos.x*.027)
+	Frames.draw(on,LINES,(culture*8+row)*16+posmod(gust,16),pos,scale,tint)
+
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
 	elevation(on,culture,TYPES.find(kind),pos,scale,tint)
+	linen(on,kind,pos,culture,scale,tint,0,6)
 	hoist(on,kind,pos,culture,scale,tint,0)
 
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
@@ -78,8 +94,10 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		elevation(on,culture,id,pos,1.0,tint)
 	if frost>0.0:
 		elevation(on,culture,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
-	if cell>=0:
+	if cell>=0 and tint.a==1.0:
 		lamps(on,kind,pos,culture,on.night,on.elapsed,cell)
+	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
+	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
 
 # Draw the lamp in the same pass as its owner, so later shutters, tools,

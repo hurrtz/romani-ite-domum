@@ -404,7 +404,7 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[3] == focus and not field_mask.has_point(obj[2]):
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
-			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale)
+			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale,obj[3])
 		"plan":
 			if obj[3] == focus:
 				return false

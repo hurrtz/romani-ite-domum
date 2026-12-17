@@ -1,3 +1,4 @@
+import {clothesline} from './textiles.mjs'
 import {rnd, pick, palette, tint} from './pixels.mjs'
 import {vessel} from './harvest.mjs'
 
@@ -301,11 +302,7 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
     for(const d of [-1,1])strut(x,v-20,x+7*d,v-31-3*d)
   }
   strut(6,-13,48,-34);fence(6,-12,6,-1)
-  for(let i=0;i<4;i++){
-    const x=10+i*8,y=-22-i*4,c=[banner,milk,sea,milk][i]
-    s.poly([[x,y],[x+6,y-3],[x+7,y+6],[x+1,y+9]],c[4],ink)
-    s.line(x+1,y,x+6,y-3,c[6]);s.line(x+2,y+5,x+6,y+3,c[5])
-  }
+  clothesline(s,2)
   bush(34,8,10,true);bush(-35,10,7,true);barrel(-18,20)
 
   // Caravan contract house with scales and two striped stalls.
