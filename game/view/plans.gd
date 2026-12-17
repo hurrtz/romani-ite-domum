@@ -11,6 +11,8 @@ const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 
 var game
 var checked := []
 var permitted := {}
+var last_route:=[]
+var proposal:={}
 
 func pin_at(cell:int) -> Vector2:
 	return Relief.pos(game.shown().s,cell)
@@ -218,8 +220,8 @@ func _draw() -> void:
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
-			var link: Array=sim.plan_road(game.road_start,cell)
-			trace(link)
+			var link:Array=forecast(sim,game.road_start,cell).line
+			trace(link,true)
 			preview(sim,link)
 		elif sim.road_point(cell):
 			preview(sim,[cell])
@@ -258,9 +260,46 @@ func clearance(sim, plan: Dictionary, color: Color) -> void:
 	for r in plan.disconnected:
 		diamond(r,Color("ffc35e"),2.5)
 
-func trace(path: Array) -> void:
-	for i in range(1, path.size()):
-		Surface.line(self,game.shown().s,path[i-1],path[i],Color("ffed99"),4,9,Color("543a2aa1"),8)
+# Show an unladen resident's journey at ordinary game speed. The two
+# directions use the same proposed line, even if a faster return exists.
+func forecast(sim,first:int,last:int) -> Dictionary:
+	var check:=[sim,sim.revision,sim.s.tick,first,last]
+	if check==last_route:return proposal
+	last_route=check
+	var path:Array=sim.plan_road(first,last)
+	proposal={"line":path,"out":0.,"back":0.,"up":0,"down":0}
+	if path.size()<2:return proposal
+	var s:Dictionary=sim.s
+	var home:=path.duplicate()
+	home.reverse()
+	var unit:float=sim.STEP/(game.GAME_SECONDS_PER_SECOND*sim.Residents.PACE)
+	proposal.out=unit*G.duration(path,s.paving,s.rise)
+	proposal.back=unit*G.duration(home,s.paving,s.rise)
+	for i in range(1,path.size()):
+		var slope:int=s.rise[path[i]]-s.rise[path[i-1]]
+		proposal.up+=int(slope>0)
+		proposal.down+=int(slope<0)
+	return proposal
+
+func trace(path:Array,grades:=false) -> void:
+	var s:Dictionary=game.shown().s
+	for i in range(1,path.size()):
+		var start:int=path[i-1]
+		var finish:int=path[i]
+		var delta:int=s.rise[finish]-s.rise[start] if grades else 0
+		var mark:=Color("ffed99")
+		if delta>0:mark=Color("ff8150") if delta>=9 else Color("ffaf53")
+		elif delta<0:mark=Color("78eff4")
+		Surface.line(self,s,start,finish,mark,4.,9.,Color("412632be"),8.)
+		if delta==0:continue
+		var p:=Relief.lift(s,G.pos(start).lerp(G.pos(finish),.5))
+		var v:=pin_at(start).direction_to(pin_at(finish))
+		var side:=v.orthogonal()
+		for j in (2 if absi(delta)>=9 else 1):
+			var point:=p+v*(4-j*9)
+			var arrow:=PackedVector2Array([point-7*v+6*side,point,point-7*v-6*side])
+			draw_polyline(arrow,Color("42253b"),5.8,true)
+			draw_polyline(arrow,mark,2.7,true)
 
 static func prospect(sim, cell: int, kind: String) -> Dictionary:
 	var survey := {"targets":[],"way":[],"wood":Book.RESOURCE[kind]=="tree","waiting":false}

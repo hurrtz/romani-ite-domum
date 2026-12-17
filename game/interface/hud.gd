@@ -318,6 +318,12 @@ func tools() -> void:
 			var call: String="Lay road  ·  R" if flagging else "Place flag  ·  F"
 			button(Rect2(x+10,y-49,135,38),call,"road" if flagging else "marker",false,"Switch planning tool")
 			info="Click a road or meadow to plant a flag" if flagging else ("Choose a start flag or place one on open land" if game.road_start<0 else "Choose the end flag   ·   Right-click ends")
+			if not flagging and game.road_start>=0 and game.hover>=0 and game.hover!=game.road_start:
+				var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
+				if plan.line.size()>=2:
+					info="Walk at 1×  ·  %.1f s out  ·  %.1f s back"%[plan.out,plan.back]
+					if plan.up or plan.down:info+="   ·   %d up   %d down"%[plan.up,plan.down]
+				elif sim.road_point(game.hover):info="No clear road between these flags"
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
 		info = "Traffic   ·   Green is quiet, orange is busy   ·   White lines show deliveries"
@@ -355,6 +361,10 @@ func world_tip() -> void:
 					var label := "tree" if survey.wood else "outcrop"
 					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif game.tool=="road" and game.road_start>=0 and game.road_start!=cell and sim.road_point(cell):
+		var route:Dictionary=game.plans.forecast(sim,game.road_start,cell)
+		if route.line.size()>=2 and (route.up or route.down):
+			tooltip("Orange climbs   ·   Blue descends   ·   Double arrows mark steep slopes",pointer)
 	elif sim.s.plots.has(cell):
 		tooltip("Marked for planting  ·  Select the forester",pointer,MINT)
 	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):

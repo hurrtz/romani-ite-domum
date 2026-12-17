@@ -17,6 +17,11 @@ func show_plan(line: Array, title: String) -> void:
 	assert(game.road_start==line.front())
 	game.set_process(false)
 	game.hover=line.back()
+	var trip:Dictionary=game.plans.forecast(sim,line.front(),line.back())
+	assert(trip.line==line and trip.out>0. and trip.back>0.)
+	if title=="vertical":
+		assert(trip.up==0 and trip.down==2 and trip.out<trip.back)
+	game.hud.queue_redraw()
 	game.plans.queue_redraw()
 	await frame(title+"-preview")
 	game.set_process(true)
