@@ -37,13 +37,14 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 				for f in range(1,sheet.PER_BANK):
 					var foot:=Craft.station("well",culture,step,3,f)
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12 and foot.y>trough.y+6)
+	if site.kind=="mill":assert(sounds==["mill","mill","mill"])
 	if site.kind=="well":assert(sounds==["water","water","water"])
 	if site.kind=="oven":assert(sounds==["fire","scrape","scrape","scrape"])
 	assert(sim.amount(cell,recipe.out)==recipe.units and site.output==recipe.units)
 
 func run() -> void:
 	start()
-	for kind in ["oven","well"]:
+	for kind in ["oven","well","mill"]:
 		for n in 4:
 			for i in 4:
 				var sim=game.Sim.new()

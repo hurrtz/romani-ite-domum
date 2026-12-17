@@ -189,7 +189,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				var deliver := fraction<0.53
 				var left := (path[1].x<path[0].x)==deliver
 				hand(on,role,position,Pen.Pose.LADEN if deliver else Pen.Pose.WALK,t,left,part if deliver else "")
-		"mill","pantry","market","inn","yard","barracks":
+		"pantry","market","inn","yard","barracks":
 			if kind in ["pantry","inn","market"]:
 				prop(on,23,front,0.74)
 			if not busy:

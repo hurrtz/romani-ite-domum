@@ -51,10 +51,6 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: in
 			station(on,p+Vector2(39,14),0,t*.84)
 		"loom":
 			station(on,p+Vector2(42,19),1,t*.93)
-		"mill":
-			var out := ratio>.63
-			var stride := sin(ratio*TAU)
-			hand(on,12,p+Vector2(33+stride*9,13+stride*4),Pen.Pose.LADEN,t,not out,"flour" if out else "grain")
 		"market":
 			station(on,p+Vector2(32,19),2,t*.49)
 		"inn":
