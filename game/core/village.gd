@@ -218,11 +218,8 @@ func spur(cell: int) -> Array:
 	var empty := open_land.duplicate()
 	for r in s.roads:
 		empty.erase(r)
-	var road := G.path(cell,-1,empty,goals)
-	if road:
-		return road
-	# Buildings can enclose every existing street. A different side of
-	# the Hall is still a valid starting point for the next district.
+	# A fresh entrance on another side of the Hall can be much nearer.
+	# Consider it alongside existing flags, including on a bare shore.
 	for step in G.STEPS:
 		if empty.has(G.HOME + step) and G.HOME + step != cell:
 			goals[G.HOME + step] = true

@@ -17,6 +17,8 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.markers.clear()
 		s.carriers.clear()
 		s.freight.clear()
+		s.serial=0
+		s.badges=0
 		s.erase("turns")
 		s.erase("last_supplier")
 		put(G.HOME,"hall",true)

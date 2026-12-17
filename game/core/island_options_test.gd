@@ -48,12 +48,13 @@ func _init() -> void:
 	for tier in 3:
 		var options := {"size":tier,"resources":tier,"supplies":tier}
 		town.begin(144,"shore",tier,options)
-		assert(town.s.roads.is_empty() and town.s.sites.size()==1)
+		assert(town.s.roads.size()==3 and town.s.sites.size()==2)
+		assert(town.s.people.size()==20 and town.s.serial==0 and town.households(true)==0)
 		assert(town.s.sites[G.HOME].stock==Options.SHORE[tier].goods)
 		assert(town.s.shells==Options.SHORE[tier].shells)
 		for entry in [[-3,0,"lodge"],[0,-3,"quarry"],[-2,1,"saw"],[-4,1,"forester"]]:
 			assert(town.build(G.at(entry[0],entry[1]),entry[2])=="")
-		for n in 2100: town.advance()
+		for n in 3600: town.advance()
 		assert(town.s.chapter>0 and town.s.made.board>=6)
 	print("PASS %d island choices preserve resources, outcrops, coast, independent stocks and six discoveries" % samples)
 	quit()
