@@ -112,6 +112,15 @@ func shutdown() -> void:
 		p.stop()
 		p.stream = null
 
+func drain() -> void:
+	# Audio runs on wall time. A scene timer can expire before the next
+	# buffer if a test or a long simulation step is catching up.
+	var until := Time.get_ticks_msec()+180
+	for i in 4:
+		await get_tree().process_frame
+	while Time.get_ticks_msec()<until:
+		await get_tree().process_frame
+
 func gain(channel: String) -> float:
 	return linear_to_db(levels[channel]/80.0)
 

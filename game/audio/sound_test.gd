@@ -43,7 +43,7 @@ func run() -> void:
 	mix.toggle("effects")
 	assert(not mix.sounds.place.playing and mix.surf.volume_db == -80)
 	mix.shutdown()
-	await create_timer(0.12).timeout
+	await mix.drain()
 	mix.queue_free()
 	await process_frame
 	print("PASS community scores, day and night, rain fade and independent mute controls")

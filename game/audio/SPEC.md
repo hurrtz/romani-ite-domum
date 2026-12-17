@@ -6,7 +6,7 @@
 
 ## Playback
 
-**Decision · 2026-12-16.** On exit stop all players, detach the streams and give the mixer four frames and at least 180 ms of wall time to release them. The scene clock can catch up rapidly after a long simulation step. Use the same shutdown in the playable scene, live gallery, tour and frame sampling. The [mix recording](../tests/mix.gd) deliberately exits with active dialogue and effects.
+**Decision · 2026-12-16.** On exit stop all players, detach the streams and give the mixer four frames and at least 180 ms of wall time to release them. The scene clock can catch up rapidly after a long simulation step. Use the same [mixer drain](sound.gd) in the playable scene, audio tests, live gallery, tour and frame sampling. The [mix recording](../tests/mix.gd) deliberately exits with active dialogue and effects.
 
 `sound.gd` mixes five instrumental pieces with the cove, night and rain. Fade rain in with the weather and lower music and outdoor levels while reading. Store player switches and levels in `user://preferences.cfg`, separate from island saves. Still captures use silent output. The movie tour records its own mix. Both leave player preferences untouched. Stop and detach active streams before closing the game so the mixer releases them.
 

@@ -96,7 +96,7 @@ func run() -> void:
 	assert(played.has("rake") and played.find("rake")<played.find("hammer"))
 	assert(played.has("winch") and played.has("hammer") and played.has("saw") and played.has("planks"))
 	sound.shutdown()
-	await create_timer(.14).timeout
+	await sound.drain()
 	sound.queue_free()
 	await process_frame
 	print("PASS work sounds follow actions, stages, camera culling and immediate mute")

@@ -186,13 +186,7 @@ func shutdown() -> void:
 	set_process_input(false)
 	sound.shutdown()
 	Frames.release()
-	# The audio callback runs on wall time. Frames catching up after a long
-	# simulation step can exhaust a scene timer before the mixer has run.
-	var until := Time.get_ticks_msec()+180
-	for i in 4:
-		await get_tree().process_frame
-	while Time.get_ticks_msec() < until:
-		await get_tree().process_frame
+	await sound.drain()
 	get_tree().quit()
 
 func store_game(slot: String) -> bool:

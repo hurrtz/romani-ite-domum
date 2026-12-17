@@ -62,7 +62,7 @@ func run() -> void:
 		assert(not next.narrator.visit(b))
 	assert(DirAccess.remove_absolute(path)==OK)
 	next.shutdown()
-	await create_timer(0.13).timeout
+	await next.drain()
 	sound.queue_free()
 	next.queue_free()
 	await process_frame
