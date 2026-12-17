@@ -98,11 +98,25 @@ function mason(s,n,f){
   })
 }
 
+function receiving(s,n,f){
+  // Lean over the lip and draw the slung parcel across the deck with
+  // both hands. The final pose releases it and returns to a safe stance.
+  const forward=ease(0,8,f)-ease(24,31,f)
+  const bring=ease(13,24,f)
+  const arc=sin(Math.PI*bring)
+  const x=-12+8*bring,y=-10-3*arc
+  const a=point([-4,-16],[x+2,y+1],forward)
+  const b=point([-7,-15],[x-3,y-1],forward)
+  actor(s,n,4,f,[0,0],{near:a,far:b,lean:(4-3*bring)*forward,dip:5*forward-2*arc,
+    nod:forward,left:true,grips:2},()=>{})
+}
+
 function draw(s,n,f){
   if(f<32)at(s,0,0,()=>scoop(s,n,f%16),f>=16)
   else if(f<80)carpenters(s,n,f-32)
   else if(f<96)crank(s,n,f-80)
-  else at(s,0,0,()=>mason(s,n,f-96),true)
+  else if(f<112)at(s,0,0,()=>mason(s,n,f-96),true)
+  else receiving(s,n,f-112)
 }
 
-sheet('raising',112,draw)
+sheet('raising',144,draw)

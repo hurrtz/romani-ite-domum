@@ -143,6 +143,9 @@ static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 	if work.pose>=0:
 		Pen.Frames.draw(on,CLIMBERS,work.pose,foot)
 		return
+	if side>0 and work.up and data.stores.rig and data.rig.reach>=0:
+		worker(on,foot,data.culture,112+data.rig.reach)
+		return
 	var t: float = data.time-data.grade+(.37 if side>0 else 0.0)
 	Craft.hand(on,10 if side<0 else 4,foot,Pen.Pose.STRIKE,t,side>0)
 	Craft.mallet(on,foot,t,-side)
@@ -191,7 +194,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 			Craft.mallet(on,foot,clock,-sign)
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
-	Pen.Frames.draw(on,WORKERS,nation*112+frame,p)
+	Pen.Frames.draw(on,WORKERS,nation*WORKERS.PER_BANK+frame,p)
 
 static func pile(row: int, index: int, count: int) -> Vector2:
 	# Two traverses along the grain of the earth, from rear to front.

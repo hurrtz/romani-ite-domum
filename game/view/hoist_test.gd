@@ -33,6 +33,12 @@ func run() -> void:
 				if not work.has("rig"):continue
 				assert(Work.ascent(work,1).up)
 				var rig:Dictionary=work.rig
+				assert(rig.reach>=-1 and rig.reach<=31)
+				if work.stores.time>=Assembly.TOP and work.stores.time<Assembly.LOWER:
+					assert(rig.reach in range(8,25))
+					var pull:=smoothstep(13,24,rig.reach)
+					var grip:Vector2=Work.ascent(work,1).pos+Vector2(-12+8*pull,-10-sin(PI*pull)*3)
+					assert(grip.distance_to(rig.load-Vector2(0,5))<3.2)
 				assert(rig.hook.y+17<rig.tray.y and rig.turn>=0 and rig.turn<16)
 				if not last.is_empty():
 					largest=maxf(largest,rig.tray.distance_to(last.tray))

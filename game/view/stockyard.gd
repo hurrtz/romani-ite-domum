@@ -55,14 +55,22 @@ static func positions(data: Dictionary) -> Dictionary:
 	var top := Layout.HEEL-height
 	var distance: float = data.stores.raised*(6-top)
 	var imbalance := sin((phase-Assembly.RISE)*TAU*1.6)*sin(phase*PI)*2.5
-	var guide := smoothstep(.44,.55,phase)-smoothstep(.65,.73,phase)
+	var guide := smoothstep(.38,Assembly.TOP,phase)-smoothstep(Assembly.LOWER,.80,phase)
 	var rest := Vector2(hook.x,6)
-	var tray := rest+Vector2(imbalance+guide*5,-distance)
+	var tray := rest+Vector2(lerpf(imbalance,7.5,guide),-distance)
 	var spins := distance/(TAU*5.0)
 	var cargo := tray-Vector2(0,5)
 	var tilt := smoothstep(Assembly.UNLOAD,Assembly.LOWER,phase)
-	cargo += Vector2(9*tilt,-sin(tilt*PI)*3)
-	return {"hook":hook,"tray":tray,"load":cargo,"turn":posmod(roundi(16*spins),16)}
+	cargo += Vector2(8*tilt,-sin(tilt*PI)*3)
+	var reach := -1
+	if phase>=.37 and phase<.81:
+		if phase<Assembly.UNLOAD:
+			reach = roundi(13*(phase-.37)/(Assembly.UNLOAD-.37))
+		elif phase<Assembly.LOWER:
+			reach = 13+roundi(11*(phase-Assembly.UNLOAD)/(Assembly.LOWER-Assembly.UNLOAD))
+		else:
+			reach = 24+roundi(7*(phase-Assembly.LOWER)/(.81-Assembly.LOWER))
+	return {"hook":hook,"tray":tray,"load":cargo,"turn":posmod(roundi(16*spins),16),"reach":reach}
 
 static func cable(on, a: Vector2, b: Vector2) -> void:
 	on.draw_line(a,b,Color("3c2631"),1.8)
