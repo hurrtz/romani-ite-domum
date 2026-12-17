@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift = preload("../tests/shift.gd")
 const Duties = preload("duties.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
@@ -14,7 +15,7 @@ func measure(text: String) -> void:
 func run() -> void:
 	start()
 	var sim=game.sim
-	assert(Duties.SHIFTS.size()==Roster.TRADES.size()+sim.Crew.JOBS.size())
+	assert(Duties.SHIFTS.size()==Roster.TRADES.size()+sim.Trades.JOBS.size())
 	for kind in Duties.SHIFTS:
 		var jobs:Array=Duties.SHIFTS[kind]
 		assert(Roster.slots(kind,Workers.SHOP)==jobs.size())
@@ -37,13 +38,20 @@ func run() -> void:
 			measure(Duties.task(sim,site,Workers.SHOP,i,.95))
 		if kind=="factor":
 			assert(sim.commission(site,2,false)=="")
-		if kind in sim.Crew.JOBS:
-			sim.Crew.begin(sim,site,b)
-			assert(Duties.task(sim,site,Workers.SHOP,0,.0)=="Waiting for the crew")
-			assert(Duties.task(sim,site,Workers.SHOP,1,.0)=="At the Hall")
-			sim.Crew.arrive(sim.s,b)
-			assert(Duties.task(sim,site,Workers.SHOP,1,.0)=="Walking to work")
-			b.erase("hiring")
+		assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),site,b))
+		for i in b.crew.size():
+			assert(Roster.resident(sim.s,site,i,Workers.SHOP)==b.crew[i])
+			assert(Duties.task(sim,site,Workers.SHOP,i,.0) in ["On the way to work","Leaving home","Going to the Hall"])
+		var early:=false
+		for t in 450:
+			if sim.Assignments.ready(b): break
+			for i in b.crew.size():
+				var task:=Duties.task(sim,site,Workers.SHOP,i,.0)
+				measure(task)
+				if task=="Waiting for the crew": early=true
+			Shift.step(sim)
+		assert(sim.Assignments.ready(b))
+		if jobs.size()>1: assert(early,kind)
 		if kind in ["hunter","forester","lodge","store"]:continue
 		if not sim.needs(b).is_empty():
 			assert(Duties.task(sim,site,Workers.SHOP,0,.0)=="Waiting for supplies",kind)
@@ -58,13 +66,17 @@ func run() -> void:
 		var b:Dictionary=sim.s.sites[cell]
 		b.stock=sim.Book.COST[kind].duplicate()
 		var count:=Roster.slots(kind,Workers.BUILD)
-		for t in 1000:
+		var back:=false
+		for t in 1600:
 			var team:=Workers.RETURN if b.ready else Workers.BUILD
 			for i in count:
 				measure(Duties.task(sim,cell,team,i,.1))
-			if b.ready and not sim.s.has("returning"):break
+			if b.ready:
+				if Roster.resident(sim.s,cell,0,Workers.RETURN)<0: break
+				back=true
 			sim.advance()
-	for action in ["Levelling the soil","Raising the frame","Climbing the ladder","Climbing down","Receiving the load","Working the winch","Walking home","Back at the Hall"]:
+		assert(b.ready and back)
+	for action in ["Levelling the soil","Raising the frame","Climbing the ladder","Climbing down","Receiving the load","Working the winch","Walking home","Going to the Hall","On the way to work","Waiting for the crew"]:
 		assert(gestures.has(action),action)
 	print("PASS %d distinct activities across every trade and four sizes of construction crew"%gestures.size())
 	await finish()

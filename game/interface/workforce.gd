@@ -68,19 +68,37 @@ func choose(game, index: int, direct := false) -> void:
 	if pin>=0:
 		greet(game.shown(),site,team,pin,game.sound.narrator)
 
-static func greet(town, cell: int, party: int, i: int, voice) -> bool:
+# A visit to a workplace can only be answered by somebody at work.
+# A player following the same person directly may also greet them en route.
+static func welcome(town, cell: int, voice) -> bool:
 	var b: Dictionary=town.s.sites[cell]
-	if b.closing:return false
-	var credit:=Roster.name_for(town.s,cell,i,party)
-	var member:=Roster.resident(town.s,cell,i,party)
-	if member<0: return false
-	var p: Dictionary=town.s.people[member]
-	var track: String=b.kind+(str(i) if i else "") if party==Workers.SHOP else "frame%d"%Roster.seat(b.kind,i)
+	if not b.ready or b.paused or b.closing: return false
+	if b.kind in Book.GARRISONS:
+		return not town.Garrison.roster(town.s,cell).is_empty() and voice.visit(b)
+	if Roster.available(b):
+		if not town.Assignments.ready(b): return false
+		return greet(town,cell,Workers.SHOP,0,voice)
+	if b.has("family") and not b.family.any(func(id):return town.s.people[id].phase=="idle"): return false
+	return voice.visit(b)
+
+static func greet(town, cell: int, party: int, i: int, voice) -> bool:
+	var id:=Roster.resident(town.s,cell,i,party)
+	return id>=0 and greet_person(town,town.s.people[id],voice)
+
+static func greet_person(town, p: Dictionary, voice) -> bool:
+	if p.duty not in ["build","shop"]: return false
+	var credit:=Roster.Residents.name_of(town.s,p.id)
+	var i: int=p.seat
+	var shop: bool=p.duty=="shop"
+	var track: String=p.kind+(str(i) if i else "") if shop else "frame%d"%Roster.seat(p.kind,i)
 	if p.phase=="back": return voice.greet(track,credit,"homeward")
-	if b.paused or not town.connected(cell): return false
-	if p.phase in ["out","fetch","collect"]: return voice.greet(track,credit,"onfoot")
+	var cell: int=p.site
+	var b: Dictionary=town.s.sites.get(cell,{})
+	if b.is_empty() or b.closing or b.paused or not town.connected(cell): return false
+	if p.phase in ["fetch","collect"]: return voice.greet(track,credit,"outfit")
+	if p.phase=="out": return voice.greet(track,credit,"onfoot")
 	if p.phase!="ready": return false
-	if party!=Workers.SHOP:
+	if not shop:
 		if town.Blueprint.grading(b): return voice.greet("level",credit) if i==0 else false
 		if not town.missing(cell).is_empty(): return voice.greet(track,credit,"supply")
 		return voice.greet(track,credit) if town.Assignments.ready(b) else false

@@ -633,11 +633,8 @@ func act(command: String) -> void:
 				prior_zoom = magnification
 				close_up = true
 				var work: Dictionary = shown().s.sites[selected]
-				if workforce.pin<0 and (work.kind not in Book.GARRISONS or not Sim.Garrison.roster(shown().s,selected).is_empty()):
-					var credit:=""
-					if work.ready and Workforce.Roster.available(work):
-						credit=Workforce.Roster.job(work.kind,0,Workers.SHOP)
-					sound.narrator.visit(work,credit)
+				if workforce.pin<0:
+					Workforce.welcome(shown(),selected,sound.narrator)
 				center = G.pos(selected)+Vector2(15,-13)
 				magnification = 3.2
 				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:

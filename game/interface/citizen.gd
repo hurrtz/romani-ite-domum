@@ -130,6 +130,7 @@ static func open(game, id: int, track:=true) -> void:
 	game.citizen=id
 	game.follow=track
 	refresh(game,0.0,true)
+	game.workforce.greet_person(game.shown(),game.shown().s.people[id],game.sound.narrator)
 
 static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	var role: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]

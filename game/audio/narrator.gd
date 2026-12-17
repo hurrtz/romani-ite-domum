@@ -103,7 +103,7 @@ func greet(id: String, person: String, moment := "") -> bool:
 	return true
 
 func visit(b: Dictionary, credit := "") -> bool:
-	if not b.ready or b.paused or b.closing or b.has("hiring"):
+	if not b.ready or b.paused or b.closing:
 		return false
 	var role: String = b.kind
 	if role in ["post","fort","citadel"]:

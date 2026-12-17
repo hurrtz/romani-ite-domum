@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift = preload("../tests/shift.gd")
 const Workforce = preload("../interface/workforce.gd")
 const Roster = preload("../interface/crewbook.gd")
 const Workers = preload("../view/workers.gd")
@@ -42,37 +43,60 @@ func run() -> void:
 			b.sale.pair=true
 		if kind=="factor":
 			assert(sim.commission(site,2,false)=="")
-		if kind in sim.Crew.JOBS:
-			sim.Crew.begin(sim,site,b)
-			narrate.clear()
-			assert(not Workforce.greet(sim,site,Workers.SHOP,1,narrate))
-			for j in 10:sim.Crew.arrive(sim.s,b)
-			for i in range(1,sim.Crew.size_of(kind)):
-				check(sim,site,Workers.SHOP,i,"onfoot")
-			b.erase("hiring")
+		narrate.clear()
+		assert(not Workforce.welcome(sim,site,narrate))
+		assert(not Workforce.greet(sim,site,Workers.SHOP,0,narrate))
+		assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),site,b))
+		assert(not Workforce.welcome(sim,site,narrate))
+		var seen:={}
+		for i in b.crew.size():
+			var p: Dictionary=sim.s.people[b.crew[i]]
+			if p.phase=="fetch": check(sim,site,Workers.SHOP,i,"outfit")
+		for t in 250:
+			for i in b.crew.size():
+				if not seen.has(i) and sim.s.people[b.crew[i]].phase=="out":
+					check(sim,site,Workers.SHOP,i,"onfoot")
+					seen[i]=true
+			if seen.size()==b.crew.size(): break
+			Shift.step(sim)
+		assert(seen.size()==b.crew.size(),kind)
+		Shift.staff(sim,site)
 		if sim.missing(site):
-			for i in sim.Crew.size_of(kind):
+			for i in b.crew.size():
 				check(sim,site,Workers.SHOP,i,"supply")
 		b.stock=sim.needs(b).duplicate()
 		b.progress=0.0 if kind=="store" else 1.0
-		for i in sim.Crew.size_of(kind):
+		for i in b.crew.size():
 			check(sim,site,Workers.SHOP,i,"")
+		narrate.clear()
+		assert(Workforce.welcome(sim,site,narrate),kind)
+		assert(narrate.speaker==sim.Residents.name_of(sim.s,b.crew[0]))
 		narrate.clear()
 		b.paused=true
 		assert(not Workforce.greet(sim,site,Workers.SHOP,0,narrate))
+		var crew: Array=b.crew
+		sim.Assignments.release(sim,b)
+		for id in crew:
+			narrate.clear()
+			var person: Dictionary=sim.s.people[id]
+			assert(Workforce.greet_person(sim,person,narrate))
+			assert(narrate.event.begins_with("homeward") and narrate.speaker==sim.Residents.name_of(sim.s,id))
+			greetings+=1
 	sim.begin(144,"shore",2)
 	var plot:=G.at(-2,2)
 	assert(sim.build(plot,"citadel")=="")
 	var b:Dictionary=sim.s.sites[plot]
-	for i in 20:sim.advance()
+	assert(Shift.until(sim,func():return b.progress>0,300))
 	check(sim,plot,Workers.BUILD,0,"level")
-	for i in range(1,6):check(sim,plot,Workers.BUILD,i,"onfoot")
-	while sim.Blueprint.grading(b):sim.advance()
-	for i in 6:check(sim,plot,Workers.BUILD,i,"supply")
+	for i in range(1,6):assert(not Workforce.greet(sim,plot,Workers.BUILD,i,narrate))
+	assert(Shift.until(sim,func():return not sim.Blueprint.grading(b),250))
+	check(sim,plot,Workers.BUILD,0,"supply")
 	b.stock=Book.COST.citadel.duplicate()
-	for i in 20:sim.advance()
+	assert(Shift.until(sim,func():return b.get("crew",[]).size()==6,120))
+	for i in range(1,6):check(sim,plot,Workers.BUILD,i,"outfit")
+	assert(Shift.until(sim,func():return sim.Assignments.ready(b),300))
 	for i in 6:check(sim,plot,Workers.BUILD,i,"")
-	while not b.ready:sim.advance()
+	assert(Shift.until(sim,func():return b.ready,1000))
 	for i in 6:check(sim,plot,Workers.RETURN,i,"homeward")
 	narrate.clear()
 	assert(narrate.speak("discovery"))
