@@ -8,6 +8,14 @@ export class Masonry extends Seasonal {
   constructor(w,h,cols,rows,pivot){
     super(w*2,h*2,cols,rows,pivot.map(n=>n*2))
   }
+  // Seasonal records the visible material for each painted pixel.
+  // 0 is sheltered, 1 exposed to snow, 2 glass and 3 open fire.
+  illuminated(paint,fire=false){
+    const was=this.exposed
+    this.exposed=fire?3:2
+    paint()
+    this.exposed=was
+  }
   speck(x,y,c,a=255){
     super.dot(x*2,y*2,c,a)
   }

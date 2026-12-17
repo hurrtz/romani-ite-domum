@@ -42,6 +42,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	surface.set_shader_parameter("shower",weather.precipitation)
 	roads.modulate = light
 	life.modulate = light
+	life.night = weather.night
 	roads.refresh(town)
 	life.refresh(town, bounds, fraction)
 	weather.sight = life.sight

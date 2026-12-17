@@ -27,9 +27,11 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
     const r = small?2:3
     s.line(x,y-8,x,y+7,ink)
     s.ellipse(x,y,r+1,r+2,ink)
-    s.ellipse(x,y,r,r+1,CINNABAR[3])
-    s.ellipse(x-1,y,1,r,CINNABAR[5])
-    s.dot(x-1,y-1,0xffde73)
+    s.illuminated(()=>{
+      s.ellipse(x,y,r,r+1,CINNABAR[3])
+      s.ellipse(x-1,y,1,r,CINNABAR[5])
+      s.dot(x-1,y-1,0xffde73)
+    })
     for (const dir of [-1,1]) {
       s.rect(x-r+1,y+dir*(r+1),2*r-1,1,GOLD[5])
     }
@@ -327,8 +329,10 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
         if(z+12>=h) continue
         const px=x+d*Math.round(w*.56), top=py-13-Math.round(w*.25)
         s.rect(px-2,top,5,10,ink)
-        s.rect(px-1,top+1,2,7,0xe58142)
-        s.line(px-1,top+2,px-1,top+6,0xffde73)
+        s.illuminated(()=>{
+          s.rect(px-1,top+1,2,7,0xe58142)
+          s.line(px-1,top+2,px-1,top+6,0xffde73)
+        })
         window(px-1,top+4)
       }
       if(jade && z>7 && z<h-9)pagoda(x,y-z-3,w+5,9,PATINA)
@@ -346,8 +350,10 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
     }
     s.rect(x-w+1,v-15,w*2-1,19,ink)
     for(let i=-w+2;i<w-3;i+=5){
-      s.rect(x+i,v-13,3,14,beacon?0xffab3d:0x405159)
-      s.rect(x+i,v-11,2,9,beacon?0xfffa99:0x76aaa3)
+      s.illuminated(()=>{
+        s.rect(x+i,v-13,3,14,beacon?0xffab3d:0x405159)
+        s.rect(x+i,v-11,2,9,beacon?0xfffa99:0x76aaa3)
+      })
       s.line(x+i+3,v-14,x+i+3,v+1,sahel?sun:IVORY[4])
       if((i+w)%10===2)window(x+i,v-6)
     }

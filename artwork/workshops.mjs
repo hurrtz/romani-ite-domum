@@ -130,8 +130,10 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     cylinder(x,y-30,6,12,brick,1)
     smoke(x,y-43)
     s.ellipse(x-2,y-4,9,10,ink);s.rect(x-11,y-6,19,10,ink)
-    s.ellipse(x-2,y-3,6,7,0x8c2826);s.ellipse(x-2,y-1,5,4,0xde4a22)
-    s.ellipse(x-3,y,4,2,0xff9832);s.line(x-6,y,x,y-2,light)
+    s.illuminated(()=>{
+      s.ellipse(x-2,y-3,6,7,0x8c2826);s.ellipse(x-2,y-1,5,4,0xde4a22)
+      s.ellipse(x-3,y,4,2,0xff9832);s.line(x-6,y,x,y-2,light)
+    },true)
     window(x-2,y)
   }
 
@@ -177,7 +179,10 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   house({x:-10,y:-9,a:14,b:18,h:14,pitch:14,open:true,roof:slate})
   cylinder(14,-4,23,10,stone,2)
   cylinder(14,-13,21,21,slate,13);smoke(14,-35)
-  s.ellipse(14,-3,6,6,ink);s.ellipse(14,-3,4,4,0xbe3829);s.ellipse(13,-2,3,2,0xf3962a)
+  s.ellipse(14,-3,6,6,ink)
+  s.illuminated(()=>{
+    s.ellipse(14,-3,4,4,0xbe3829);s.ellipse(13,-2,3,2,0xf3962a)
+  },true)
   window(14,-3);logs(-38,6);logs(-27,13);bush(37,6)
   start(26,52)
   for(let i=0;i<42;i++){
@@ -200,7 +205,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     s.line(x,4+i*2,x+18,-3+i*2,timber[5])
   }
   for(const x of [-23,2]){
-    s.line(x,-13,x,-7,wood);s.ellipse(x,-6,2,3,brass[3]);s.ellipse(x,-6,1,2,light)
+    s.line(x,-13,x,-7,wood);s.ellipse(x,-6,2,3,brass[3]);s.illuminated(()=>s.ellipse(x,-6,1,2,light))
     window(x,-6)
   }
   for(let x of [-20,-5]){
@@ -365,7 +370,9 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
         flag(x,base,banner)
       }
       for(let j=-1;j<2;j++){
-        s.rect(x+j*7-1,-h-14,3,6,ink);s.rect(x+j*7,-h-13,1,4,light)
+        s.rect(x+j*7-1,-h-14,3,6,ink)
+        s.illuminated(()=>s.rect(x+j*7,-h-13,1,4,light))
+        if(j===0)window(x,-h-11)
       }
       if(heritage===2) {
         for(let l=-9;l<12;l+=5){
@@ -414,7 +421,7 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
         for(let i=3;i<radius;i+=4)s.dot(dir*i,y+1,light)
       }
       s.ellipse(dir*4,7,2,3,ink);s.ellipse(dir*4,6,1,2,brass[4]);s.dot(dir*4,5,light)
-      s.ellipse(x,-4,2,4,ink);s.ellipse(x,-4,1,2,light);window(x,-4)
+      s.ellipse(x,-4,2,4,ink);s.illuminated(()=>s.ellipse(x,-4,1,2,light));window(x,-4)
     }
     for(let y=21;y<=25;y+=2){
       s.line(-y+6,y,y-6,y,stone[5]);s.line(-y+6,y+1,y-6,y+1,stone[1])

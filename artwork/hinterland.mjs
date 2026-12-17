@@ -16,9 +16,13 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
     timber,sea,slate,moss,straw,tile,stone,heritage}){
   const lantern=(x,y)=>{
     s.line(x,y-6,x,y+6,ink)
-    s.ellipse(x,y,4,5,ink);s.ellipse(x,y,3,4,0xe58142)
-    s.rect(x-2,y-2,3,5,0xffde73)
-    s.rect(x-2,y-3,1,3,0xffffba);s.line(x-2,y-5,x+2,y-5,brass[5])
+    s.ellipse(x,y,4,5,ink)
+    s.illuminated(()=>{
+      s.ellipse(x,y,3,4,0xe58142)
+      s.rect(x-2,y-2,3,5,0xffde73)
+      s.rect(x-2,y-3,1,3,0xffffba)
+    })
+    s.line(x-2,y-5,x+2,y-5,brass[5])
     window(x-1,y)
   }
   function rack(x,y,w,h,top=true){
@@ -195,7 +199,9 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
   cylinder(23,-47,8,19,stone,2)
   hoop(23,-65,8,brass);smoke(23,-67)
   s.ellipse(20,-8,8,10,ink)
-  for(let i=0;i<4;i++)s.ellipse(20,-5-i,7-i,6-i,brass[3+i])
+  s.illuminated(()=>{
+    for(let i=0;i<4;i++)s.ellipse(20,-5-i,7-i,6-i,brass[3+i])
+  },true)
   window(20,-7)
   for(let k=0;k<4;k++){
     const x=-42+5*k,y=8+k*3

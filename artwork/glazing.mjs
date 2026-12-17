@@ -69,7 +69,7 @@ export function glazier({s,at,glow,bright,id,nation,trim,stone,oak}) {
           let c=high?sky[b-Number(v>end-1)]:pane[b]
           if(reflection>.32 && reflection<.40 && edge<w-2)c=pane[7-dim]
           if(high && reflection>.79 && reflection<.86)c=tint(c,32)
-          spot(u,v,c)
+          s.illuminated(()=>spot(u,v,c))
         }
         mark(u,end,u,stop-.5,pane[1])
         spot(u,z+.5,jamb[1])

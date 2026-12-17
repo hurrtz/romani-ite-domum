@@ -13,7 +13,6 @@ var area: Rect2
 var sight := Rect2()
 var field_mask := Rect2()
 var bloom := GradientTexture2D.new()
-var lights := []
 
 func _ready() -> void:
 	var blend := CanvasItemMaterial.new()
@@ -47,10 +46,6 @@ func glow(p: Vector2, width: float, energy: float) -> void:
 	var radius := Vector2(width,width)
 	draw_texture_rect(bloom,Rect2(p-radius,2.0*radius),false,Color(Color.WHITE,energy))
 
-func pool(p: Vector2, width: float, energy: float) -> void:
-	glow(p,width,energy)
-	lights.append([p,energy])
-
 # A concealed landing has no night lights. Once found, the windows follow
 # the host architecture and the standards double as lamps at the gate.
 func neighbours(padded: Rect2) -> void:
@@ -64,12 +59,12 @@ func neighbours(padded: Rect2) -> void:
 		var meeting: bool = sim.s.mission.get("cell")==cell and sim.s.mission.stage=="meet"
 		for offset in Anchors.WINDOWS.get(Pen.key(e.id-Visits.Atlas.CULTURE,"outpost"),[]):
 			if offset.y < -10 and (offset.x<34 or offset.y < -16):
-				pool(p+offset,11,night*.54)
+				glow(p+offset,14,night*.42)
 			else:
 				glow(p+offset,13,night*.28)
-		pool(p+Visits.HOST_MAST-Vector2(0,41),19,night*.8)
+		glow(p+Visits.HOST_MAST-Vector2(0,41),19,night*.8)
 		if e.resolved>=0:
-			pool(p+Visits.ALLY_MAST-Vector2(0,34),19,night*.8)
+			glow(p+Visits.ALLY_MAST-Vector2(0,34),19,night*.8)
 		if meeting:
 			for side in [-1,1]:
 				glow(p+Vector2(side*43,9),76,night*.29)
@@ -79,7 +74,6 @@ func _draw() -> void:
 	if not sim:
 		return
 	if night > 0.03:
-		lights.clear()
 		var padded := area.grow(140)
 		for cell in sim.s.sites:
 			var p := G.pos(cell)
@@ -87,7 +81,7 @@ func _draw() -> void:
 			if not site.ready or not padded.has_point(p) or field_mask.has_point(p):
 				continue
 			for offset in Anchors.WINDOWS.get(Pen.key(sim.s.culture,site.kind),[]):
-				pool(p+offset,9,night*0.58)
+				glow(p+offset,14,night*.39)
 			if site.kind == "light":
 				var origin := p + Vector2(0,-82)
 				var a := seconds * 0.68
@@ -95,16 +89,13 @@ func _draw() -> void:
 					var u := Vector2.from_angle(a-f)*Vector2(234,117)
 					var v := Vector2.from_angle(a+f)*Vector2(234,117)
 					draw_colored_polygon(PackedVector2Array([origin,origin+u,origin+v]),Color(1.0,0.83,0.47,0.073*night))
-				pool(origin,45,night)
+				glow(origin,45,night)
 		neighbours(padded)
 		if sight.has_area():
 			glow(sight.get_center(),maxf(64,sight.size.x*.85),night*.29)
-		for r in sim.s.roads:
-			if r % 4 == 2 and padded.has_point(G.pos(r)):
-				pool(G.pos(r)+Vector2(0,-29),23,night*0.57)
-		# Batch the halos first, then the small bright panes.
-		for light in lights:
-			draw_rect(Rect2(light[0].round()-Vector2(1,2),Vector2(3,4)), Color(1.0,0.79,0.32,light[1]))
+		for r in sim.sections.flags:
+			if r%4==2 and padded.has_point(G.pos(r)):
+				glow(G.pos(r)+Vector2(-14,-4)+Pen.SCONCE,22,night*.46)
 		for i in 44:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)

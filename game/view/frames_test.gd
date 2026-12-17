@@ -66,6 +66,7 @@ func _init() -> void:
 		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)
 	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
+	check_sheet(Pen.LAMPLIGHT,Vector2(160,176),Vector2(80,128))
 	for culture in Pen.HOUSES.size():
 		var sheet = Pen.HOUSES[culture]
 		check_sheet(sheet,Vector2(160,176),Vector2(80,128))

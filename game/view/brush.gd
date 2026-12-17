@@ -4,6 +4,8 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
+const LAMPLIGHT = preload("../art/lamplight_atlas.gd")
+const SCONCE := Vector2(-4,-10)
 const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = [preload("../art/houses_atlas.gd"),preload("../art/houses_saffron_atlas.gd"),
@@ -64,6 +66,33 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		elevation(on,culture,id,pos,1.0,tint)
 	if frost>0.0:
 		elevation(on,culture,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
+
+# Draw the lamp in the same pass as its owner, so later shutters, tools,
+# porters and animals all mask its bright centre. Counter the twilight tint.
+static func lamps(on: Node2D, kind: String, p: Vector2, culture: int, night: float, seconds: float, cell: int) -> void:
+	if night<=.03:
+		return
+	var index: int = Measurements.LAMPS.get(key(culture,kind),-1)
+	if index<0:
+		return
+	var light: Color = on.modulate
+	var phase := seconds*1.83+cell*.27
+	var intensity := night*(.924+.048*sin(phase)+.028*cos(phase*3.1))
+	var tint := Color(1.0/light.r,1.0/light.g,1.0/light.b,intensity)
+	Frames.draw(on,LAMPLIGHT,index,p,1.0,tint)
+
+static func street_light(on: Node2D, pole: Vector2, night: float) -> void:
+	var a := pole+SCONCE
+	var ink := Color("382331")
+	on.draw_line(a-Vector2(1,6),pole+Vector2(0,-16),ink,1)
+	on.draw_line(a-Vector2(0,6),a,Color("d9994e"),1)
+	on.draw_rect(Rect2(a-Vector2(2.5,4),Vector2(5,8)),ink)
+	on.draw_rect(Rect2(a-Vector2(1.5,3),Vector2(3,5)),Color("ae7745"))
+	on.draw_line(a-Vector2(2,3),a+Vector2(2,-3),Color("efbb55"),1)
+	on.draw_line(a-Vector2(2,-2),a+Vector2(2,2),Color("b26a39"),1)
+	if night>.03:
+		var light: Color = on.modulate
+		on.draw_rect(Rect2(a-Vector2(1.5,2),Vector2(3,4)),Color(1.0/light.r,.87/light.g,.44/light.b,night))
 
 static func silhouette(kind: String, culture: int) -> Rect2:
 	var visible: Rect2 = Measurements.BOUNDS[key(culture,kind)]

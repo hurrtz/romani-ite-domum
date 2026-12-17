@@ -10,7 +10,7 @@
 
 ## Sky and seasons
 
-`weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. Additive night lighting and precipitation draw after the people. Reuse a radial texture for lamps and windows. Draw their halos together before the bright centers to limit draw calls across a large village. `art/sockets.gd` is generated from the house drawing pass so chimney and exposed window positions match the building geometry.
+`weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. **Decision · 2026-12-17.** Paint the bright part of a [lamp or fire](../../artwork/lamplight.mjs) in the same pass as its owner, before the next person, tree or fence. Use the inverse scene tint with a slight flicker from the position and simulation time. Only diffuse glows and precipitation draw after the people. Keep light out of undiscovered settlements and off faded buildings. Hang street lamps off real flagpoles. Use the [lighting checks](lighting_test.gd) to verify each generated halo position against a visible pane and compare a reload at night.
 
 **Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
 

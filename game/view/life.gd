@@ -38,6 +38,7 @@ var farms := {}
 var static_revision := -1
 var season := -1
 var frost := 0.0
+var night := 0.0
 var carriers := {}
 var lifters := {}
 var mules := {}
@@ -341,6 +342,8 @@ func _draw() -> void:
 			"flag":
 				var f := int(elapsed*7+obj[3]) % 8
 				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
+				if obj[3]%4==2:
+					Pen.street_light(self,obj[2],night)
 				draw_queue(obj[2]+Vector2(-7,1),obj[4])
 			"stack": draw_queue(obj[2],obj[3])
 			"prop": Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4])
@@ -469,6 +472,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var kind: String = site.kind
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"))
+	Pen.lamps(self,kind,p,model.s.culture,night,elapsed,cell)
 	if kind == "mill":
 		var hub := p + Pen.MILL_HUB
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
