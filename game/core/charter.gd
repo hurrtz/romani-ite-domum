@@ -77,6 +77,8 @@ func status(cell: int) -> String:
 		return "%s  ·  +%d%% for %d s" % [served().name,served().boost,ceili((s.feast_until-s.tick)*STEP)]
 	if b.paused:
 		return "Paused"
+	if b.has("boxed"):
+		return "Add a flag on the neighbouring road" if s.roads.has(front(cell)) else "Clear a plot beside this building"
 	if not connected(cell):
 		return "Needs a road to the hall"
 	var staffing := Assignments.status(b)

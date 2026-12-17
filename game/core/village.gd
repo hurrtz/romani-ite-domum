@@ -131,6 +131,7 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 func reindex() -> void:
 	if not s.has("paving"):
 		s.paving = {}
+	Entrances.admit(s)
 	entrances=Entrances.reserve(s)
 	sections = Sections.new(s)
 	assert(sections.complete)

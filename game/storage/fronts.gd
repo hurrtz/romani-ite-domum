@@ -183,7 +183,9 @@ static func upgrade(s: Dictionary) -> bool:
 			if not b.facing is int or b.facing not in G.STEPS:return false
 			continue
 		b.facing=choose(s,site,previous,used)
-		if not b.facing:return false
+		if not b.facing:
+			b.boxed=true
+			b.facing=Doors.district(s,site)
 	var town:=Village.new()
 	town.s=s
 	if not reconnect(town,previous) or not cargo(town) or not party(s):return false

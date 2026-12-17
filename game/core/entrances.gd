@@ -20,12 +20,38 @@ static func opens(s: Dictionary, site: int, r: int) -> bool:
 	var b=s.sites[site]
 	return not b is Dictionary or b.get("facing",r-site)==r-site
 
+# A former manual foundation could be completely surrounded. It can
+# wait without changing somebody else's road. Free a side or add a
+# flag on an adjacent street to give it its first permanent opening.
+static func opening(s: Dictionary, site: int) -> int:
+	var chosen:=0
+	var places=s.get("landmarks",{})
+	if not places is Dictionary:return 0
+	for d in G.STEPS:
+		var r: int=site+d
+		if s.land.get(r)!="" or s.sites.has(r) or s.plots.has(r):continue
+		if s.markers.has(r):return d
+		if not chosen and not s.roads.has(r) and not places.has(r):chosen=d
+	return chosen
+
+static func admit(s: Dictionary) -> void:
+	for site in s.sites:
+		var b: Dictionary=s.sites[site]
+		if not b.has("boxed"):continue
+		var face:=opening(s,site)
+		if face:
+			b.facing=face
+			b.erase("boxed")
+
 static func valid(s: Dictionary) -> bool:
 	if not s.get("plots") is Dictionary or not s.get("markers") is Dictionary:return false
 	for site in s.sites:
 		var b: Dictionary=s.sites[site]
 		if not b.get("facing") is int or b.facing not in G.STEPS:return false
 		var r:=front(s,site)
+		if b.has("boxed"):
+			if not is_same(b.boxed,true) or opening(s,site):return false
+			continue
 		if s.land.get(r)!="" or s.sites.has(r) or s.plots.has(r):return false
 		if s.roads.has(r) and not s.markers.has(r):return false
 	return true
@@ -56,7 +82,7 @@ static func survey(s: Dictionary) -> void:
 static func reserve(s: Dictionary) -> Dictionary:
 	var cells:={}
 	for site in s.sites:
-		if s.sites[site].has("facing"):cells[front(s,site)]=true
+		if s.sites[site].has("facing") and not s.sites[site].has("boxed"):cells[front(s,site)]=true
 	return cells
 
 static func connected(s: Dictionary, linked: Dictionary, site: int) -> bool:
@@ -120,6 +146,8 @@ static func road(town, first: int, last: int) -> Array:
 	var s: Dictionary=town.s
 	var a:=front(s,first) if s.sites.has(first) else first
 	var b:=front(s,last) if s.sites.has(last) else last
+	if s.sites.get(first,{}).has("boxed") and not s.roads.has(a):return []
+	if s.sites.get(last,{}).has("boxed") and not s.roads.has(b):return []
 	var line:=G.path(a,b,ground(town),{},false,{},null,s)
 	if line:
 		if a!=first:line.push_front(first)

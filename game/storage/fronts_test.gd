@@ -101,9 +101,51 @@ func former_expedition() -> void:
 		assert(party.route==m.route)
 		assert(party.elapsed==((m.route.size()-1)*6 if stage in ["out","back"] else 0))
 
+# Version six allowed manual foundations with no space for an entrance.
+# Preserve the site without silently putting a relay on the player's road.
+func enclosed(on_lane:bool) -> void:
+	var sim:=Town.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	var site:=G.at(-2,0)
+	var gate:=site+1
+	sim.put(site,"well",false,false)
+	for d in G.STEPS:
+		if d!=1 or not on_lane:sim.put(site+d,"well",false,false)
+	if on_lane:
+		sim.Streets.lay(s,[G.at(-1,-1),gate,G.at(-1,1)])
+		sim.Streets.lay(s,[G.at(-1,1),G.at(0,1)])
+	for b in s.sites.values():b.erase("facing")
+	sim.reindex()
+	var saved:={"version":6,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	var flags:Dictionary=s.markers.duplicate()
+	assert(disk.migrate(saved))
+	sim.restore(saved.state)
+	assert(sim.s.markers==flags and sim.s.sites.has(site) and not sim.connected(site))
+	assert(sim.s.sites[site].get("boxed",false))
+	assert(disk.valid(saved))
+	if on_lane:
+		assert(sim.status(site).contains("flag"))
+		assert(sim.front(site)==gate)
+		assert(sim.add_flag(gate)=="")
+	else:
+		assert(sim.status(site).contains("Clear a plot"))
+		assert(sim.plan_road(site,G.HOME).is_empty())
+		assert(sim.retire(gate)=="")
+		for i in 12:sim.advance()
+		assert(sim.front(site)==gate)
+		assert(sim.pave(site,G.HOME)=="")
+	assert(sim.connected(site) and not sim.s.sites[site].has("boxed"))
+	assert(disk.valid(saved))
+	var invalid:=saved.duplicate(true)
+	invalid.state.sites[site].boxed=true
+	assert(not disk.valid(invalid))
+
 func _init() -> void:
+	enclosed(true)
+	enclosed(false)
 	former_expedition()
 	for mule in [false,true]:
 		for mode in 3:trial(mode,mule)
-	print("PASS three former Hall gates, before and after pickup, waiting goods, paired mule loads, connected streets and corrupt orientations")
+	print("PASS enclosed sites, three former Hall gates, before and after pickup, waiting goods, paired mule loads, connected streets and corrupt orientations")
 	quit()
