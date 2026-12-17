@@ -9,6 +9,7 @@ const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
+const Founders = preload("founders.gd")
 const Settlement = preload("settlement.gd")
 const VERSION := 6
 const MAX_BYTES := 16777216
@@ -34,25 +35,28 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not s.has("options"):
-			return false
-		if not s.get("culture") is int or s.culture<0 or s.culture>=4:
-			return false
-		if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
-			return false
-		if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600:
-			return false
-		if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
-			return false
-		if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
-			return false
-		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
-			return false
-		if not Settlement.valid(s):
-			return false
-		if not Village.Surplus.valid(s) or not Lanterns.valid(s):
+		if not island(s) or not Settlement.valid(s):
 			return false
 	return not towns.is_empty()
+
+func island(s: Dictionary) -> bool:
+	if not s.has("options"):
+		return false
+	if not s.get("culture") is int or s.culture<0 or s.culture>=4:
+		return false
+	if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
+		return false
+	if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600:
+		return false
+	if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
+		return false
+	if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
+		return false
+	if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
+		return false
+	if not Village.Surplus.valid(s) or not Lanterns.valid(s):
+		return false
+	return true
 
 func migrate(envelope: Dictionary) -> bool:
 	if envelope.get("version") is int and envelope.version in [1,2,3,4,5]:
@@ -71,12 +75,15 @@ func migrate(envelope: Dictionary) -> bool:
 				town.options = Village.Options.STANDARD.duplicate()
 			if not town.get("markers") is Dictionary:
 				return false
-			Village.Streets.survey(town,true)
+			if not town.has("people"):
+				Village.Streets.survey(town,true)
 			if envelope.version<4:
 				town.merge({"stumps":{},"plots":{}})
 				if not town.get("landmarks") is Dictionary:
 					return false
 				Village.Wildlife.start(town)
+			if not island(town) or not Founders.upgrade(town):
+				return false
 		envelope.version = VERSION
 	return valid(envelope)
 

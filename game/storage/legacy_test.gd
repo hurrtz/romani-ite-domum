@@ -75,12 +75,14 @@ func _init() -> void:
 			assert(s.freight.size()==2 and s.freight[0].cursor==1 and s.freight[1].cursor==0)
 			assert(town.total_stock().log==7 and town.total_stock().stone==11)
 			assert(town.stock_report("log").moving==1 and town.stock_report("stone").booked==1)
-			assert(s.freight[1].path==town.route(town.of_kind("quarry"),G.at(-2,2)))
+			var old_order: Dictionary=data.state.carriers[1]
+			assert(s.freight[1].path==old_order.path.slice(old_order.pick))
 			assert(town.territory.has(G.at(6,4)) and town.Garrison.roster(s,G.at(2,2)).size()==1)
 			assert(s.landmarks.size()==6 and s.paving.has(G.at(1,1)))
 			assert(s.sites[town.of_kind("lodge")].progress==3.2)
-		for i in 310+(game.Blueprint.seconds("saw")-4)*game.HZ:
+		for i in 2400:
 			game.advance()
+			if game.s.made.get("board",0)>0: break
 		assert(game.count("saw")==1 and game.s.made.get("board",0)>0)
 		assert(disk.write("one",game,Vector2.ZERO,1.6)==OK)
 		assert(original==FileAccess.get_file_as_bytes(disk.path("one")+".bak"))

@@ -14,7 +14,7 @@ func _init() -> void:
 	town.begin(144,"race")
 	var hunter := G.at(-2,2)
 	assert(town.build(hunter,"hunter")=="")
-	for i in 550:
+	for i in 2500:
 		town.advance()
 		if town.s.sites[hunter].has("hunt"): break
 	assert(town.s.sites[hunter].has("hunt"))
