@@ -61,6 +61,10 @@ func run_trades(sim) -> void:
 	var market: int = s.contracts
 	var ledger: Array = s.landmarks.keys()
 	Plan.Layout.southern_road(sim)
+	# Reserve the first cuts for preserving, before the fifteen households
+	# order all of the hunter's meat or the salting house's output.
+	for kind in ["curer","quartermaster"]:
+		s.sites[sim.of_kind(kind)].priority=true
 	var inn: int = sim.of_kind("inn")
 	assert(sim.order_menu(inn,true)=="")
 	for round_index in 3:

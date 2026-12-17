@@ -34,6 +34,9 @@ func _init() -> void:
 			assert(not site.is_empty() and site.kind=="yard")
 			if site.has("flag"): assert(sim.add_flag(site.flag)=="")
 			assert(sim.build(site.cell,site.kind)=="")
+			# The final sailing consumes twelve loaves and eight fish.
+			# Secure them ahead of regular ships and household suppers.
+			s.sites[site.cell].priority=true
 		if s.has("united_tick") and not trained:
 			trained=true
 			for b in s.sites.values():
