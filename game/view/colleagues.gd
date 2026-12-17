@@ -29,8 +29,7 @@ static func waiting(kind: String, role: int, seat: int, nation:int, side:int) ->
 	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
-	var foot := p+Vector2(-6 if left else 6,2) if id==1 else p
-	on.staff.place([6,16,15,9,14,9][id],foot)
+	on.staff.place([6,16,15,9,14,9][id],p)
 	var index: int = (on.model.s.culture*6+id)*16+int(phase*16)%16
 	on.draw_set_transform(p.round(),0.0,Vector2(-1 if left else 1,1))
 	Pen.Frames.draw(on,TOOLS,index,Vector2.ZERO)
@@ -49,8 +48,6 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: in
 	match b.kind:
 		"foundry":
 			station(on,p+Vector2(39,14),0,t*.84)
-		"loom":
-			station(on,p+Vector2(42,19),1,t*.93)
 		"market":
 			station(on,p+Vector2(32,19),2,t*.49)
 		"inn":

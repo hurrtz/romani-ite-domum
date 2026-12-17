@@ -167,16 +167,6 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"loom":
-			prop(on,21,front,0.92)
-			if busy:
-				var reach := int(16*phase)
-				for i in reach:
-					var v := front+Vector2(-11,-6-i)
-					on.draw_line(v,v+Vector2(22,0),Color("458ea4") if i%4 else LIGHT)
-				var shuttle := front+Vector2(9*sin(t*9),-8-reach)
-				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
-				on.draw_rect(Rect2(shuttle,Vector2(8,3)),SUN)
 		"wharf":
 			var path: PackedVector2Array = on.tours[cell]
 			var cargo: Array = on.model.needs(b).keys()
