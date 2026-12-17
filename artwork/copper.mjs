@@ -1,3 +1,4 @@
+import {glow,crucible} from './forge.mjs'
 import {actor,at,rivet,sheet,shaft,beam,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 import {flecks,toolstroke,tap} from './shopfloor.mjs'
 import {bench,winch} from './workyard.mjs'
@@ -5,7 +6,6 @@ import {page,inkwell,sheetWhite} from './paper.mjs'
 import {hearth} from './hotplate.mjs'
 
 const green=[0x12313a,0x195351,0x098575,0x07ba95,0x6ff5bb]
-const glow=[0xb5332c,0xfa561e,0xff8622,0xffcc37,0xffffa7]
 const copper=[0x601d2b,0x9f3631,0xe15d35,0xfe9863,0xffdb9e]
 
 function ore(s,x,y){
@@ -127,25 +127,6 @@ function bar(s,x,y,t){
     s.line(-14,-3,-9,0,c[2]);s.line(-15,0,-9,3,c[3])
     s.line(4,-4,9,-6,c[2]);s.dot(12,-7,shine)
   }))
-}
-
-function crucible(s,x,y,angle){
-  const atPoint=(a,b)=>[a*cos(angle)-b*sin(angle),a*sin(angle)+b*cos(angle)]
-  at(s,x,y,()=>s.fine(()=>{
-    const pt=(a,b)=>atPoint(2*a,2*b)
-    const shape=coords=>coords.map(([a,b])=>pt(a,b))
-    s.poly(shape([[-9,-5],[10,-5],[6,4],[3,6],[-5,6],[-8,3]]),iron,ink)
-    s.poly(shape([[-7,-3],[7,-3],[4,4],[-4,4]]),0x6a3641)
-    for(let i=0;i<4;i++){
-      s.line(...pt(-6+i*.5,i),...pt(3,i),glow[3-i])
-    }
-    s.poly(shape([[-9,-5],[-5,-7],[6,-7],[9,-4],[4,-2],[-7,-3]]),glow[2],ink)
-    s.line(...pt(-7,-5),...pt(5,-5),glow[4])
-    s.line(...pt(-3,-6),...pt(8,-5),glow[3])
-    s.line(...pt(-8,-4),...pt(-6,2),silver)
-  }))
-  const [u,v]=atPoint(9,-5)
-  return [x+u,y+v]
 }
 
 function pour(s,n,f,t){
