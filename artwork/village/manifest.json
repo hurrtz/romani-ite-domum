@@ -1,0 +1,35 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-17",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "terrace-aur",
+      "image": "d5aafae2-04e2-4baa-b451-6f654e8a2d4e",
+      "seed": 62457,
+      "width": 272,
+      "height": 284
+    },
+    {
+      "piece": "terrace-saffron",
+      "image": "a5787602-d2bd-43a0-9441-0158243026cb",
+      "seed": 62476,
+      "width": 272,
+      "height": 284
+    },
+    {
+      "piece": "terrace-fjord",
+      "image": "b6bbf716-f832-4cc6-9165-d6cace67a0b0",
+      "seed": 62495,
+      "width": 272,
+      "height": 284
+    },
+    {
+      "piece": "terrace-jade",
+      "image": "68b280e1-3970-4ea1-8450-340a0c362195",
+      "seed": 62514,
+      "width": 272,
+      "height": 284
+    }
+  ]
+}

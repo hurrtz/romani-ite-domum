@@ -4,7 +4,12 @@ import {pack} from './atlas.mjs'
 const indigo=0x4562a3, jade=0x2a8676, cream=0xf6dca3, russet=0xc94a32
 const dyes=[russet,indigo,jade,0xe73932]
 const pin=palette('3a2431 73402c be7240 f7c36e')
-const lines=[[-43,-25,23,1],[-43,-10,35,1],[8,-21,36,-1]]
+const terrace=[[2,-10,36,-1],[2,-10,36,-1],[4,-9,34,-1],[1,-10,36,-1]]
+function line(which,n) {
+  if(which===0)return [-43,-25,23,1]
+  if(which===1)return [-43,-10,35,1]
+  return terrace[n]
+}
 const {sin,cos,round}=Math
 function thread(y,w,d,u) {
   return 2*y+u*.5*d+1.6*(1-((u-w)/w)**2)
@@ -13,7 +18,7 @@ function thread(y,w,d,u) {
 // Both ends of the line are fixed. The pointed folds lag behind the upper
 // part, swinging further with the wind towards each unpinned hem.
 function across(s,n,which,count,frame){
-  const [x,y,w,d]=lines[which]
+  const [x,y,w,d]=line(which,n)
   const number=which===0?2:(which===1?6:4)
   const gap=2*w/number
   for(let j=0;j<count;j++){
@@ -61,8 +66,8 @@ function across(s,n,which,count,frame){
   }
 }
 
-export function clothesline(s,type){
-  const [x,y,w,d]=lines[type]
+export function clothesline(s,type,n){
+  const [x,y,w,d]=line(type,n)
   if(type!==2)for(const edge of [0,w]){
     const a=x+edge,b=y+edge*d/2,h=type===1?11:25
     s.rect(a-1,b-2,2,h+3,pin[0])

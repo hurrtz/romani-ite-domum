@@ -1,4 +1,3 @@
-import {clothesline} from './textiles.mjs'
 import {rnd, pick, palette, tint} from './pixels.mjs'
 import {vessel} from './harvest.mjs'
 
@@ -291,19 +290,6 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
   for(let i=0;i<2;i++)s.line(-7+i,-21,-14+i*14,-10,brass[5])
   for(const [x,y] of [[-40,9],[-27,15],[-34,-3],[32,11],[41,6]])crate(x,y)
   barrel(14,22);barrel(23,18);barrel(32,14)
-
-  // Terraced homes. Morning laundry on a balcony and window boxes.
-  start(60,55)
-  house({x:6,y:-11,a:20,b:25,h:40,pitch:21,mirror:true,loft:true,stone:true,smoke:true,roof:tile})
-  house({x:-17,y:2,a:16,b:20,h:29,pitch:17,loft:true,roof:tile,smoke:true})
-  for(const x of [12,26,40]){
-    const v=17-x*.5
-    support(x,v,32,4)
-    for(const d of [-1,1])strut(x,v-20,x+7*d,v-31-3*d)
-  }
-  strut(6,-13,48,-34);fence(6,-12,6,-1)
-  clothesline(s,2)
-  bush(34,8,10,true);bush(-35,10,7,true);barrel(-18,20)
 
   // Caravan contract house with scales and two striped stalls.
   start(61,56)

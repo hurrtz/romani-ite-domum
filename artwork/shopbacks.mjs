@@ -44,7 +44,7 @@ export function shopBack(s,door,w,n,slope,kind){
     }
     return
   }
-  if(['reedbed','dyeplot','pastryshop','pavilion'].includes(kind)){
+  if(['house','terrace','forester','reedbed','dyeplot','pastryshop','pavilion'].includes(kind)){
     for(let j=-rim+.5;j<rim;j+=.5){
       const z=ledge+Math.round(Math.abs(Math.cos(j*2.7))*3)
       line(j,ledge,j,z,j%2?0x355925:0x779b35,3.5)
