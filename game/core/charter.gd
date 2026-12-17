@@ -204,7 +204,12 @@ func finish_salvage() -> void:
 					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
 					request(cell, G.HOME, good)
+		for index in sections.ends.get(cell,[]):
+			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:
+			for index in sections.ends.get(cell,[]):
+				var lane: Dictionary=s.carriers[index]
+				if lane.has("pack"): PackTrains.release(self,lane)
 			Residents.depart(s,b)
 			s.sites.erase(cell)
 			cleared = true

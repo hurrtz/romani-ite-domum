@@ -85,5 +85,38 @@ func _init() -> void:
 	assert(sim.amount(G.HOME,"log")==5 and sim.total_stock().log==5)
 	assert(sim.add_flag(G.at(-3,2))=="")
 	assert(sim.remove_road(G.at(-3,2))=="" and s.markers.has(start))
-	print("PASS three-way demolition, cancelled reservation, last load home, five residents and a saddled mule return, reconnect and exact replay")
+	salvage()
+	print("PASS three-way demolition, cancelled reservation, last load home, five residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
+
+func salvage() -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	for b in s.sites.values(): b.paused=true
+	var source:=G.at(-3,0)
+	var front:=G.at(-3,1)
+	assert(sim.pave(front,G.at(0,1))=="")
+	sim.put(source,"well",false)
+	s.sites[source].stock.grain=1
+	s.sites[source].paused=true
+	sim.reindex()
+	s.fortified[G.edge(source,front)]=true
+	assert(Posts.quota(sim,front,1)=="")
+	for i in 150: sim.advance()
+	var p: Dictionary=s.carriers[sim.sections.owner[G.edge(source,front)]]
+	assert(p.mule and sim.retire(source)=="")
+	var animal: Dictionary=s.mules[p.pack]
+	# A worksite can lose its final parcel on the same tick its
+	# section crew is still putting it down at the door flag.
+	var served:=false
+	for i in 180:
+		sim.advance()
+		if p.has("staff") and p.job<0:
+			served=true
+			assert(s.sites.has(source))
+		if not s.sites.has(source): break
+	assert(served and not s.sites.has(source) and not p.has("staff") and not p.has("pack"))
+	assert(animal.phase in ["back","idle"])
+	for i in 70: sim.advance()
+	assert(animal.phase=="idle")
