@@ -3,7 +3,7 @@ import {tint,rnd,pick} from './pixels.mjs'
 // Paint the shadow into the pixels below a projecting cornice. Preserve
 // transparency (and the underlying geometry) in the openings behind it.
 function shade(s,x,y,t){
-  x=Math.round(x)*s.flip+s.pivot[0];y=Math.round(y)+s.pivot[1]
+  x=Math.round(x*2)*s.flip+s.pivot[0];y=Math.round(y*2)+s.pivot[1]
   if(x<0||y<0||x>=s.w||y>=s.h)return
   const p=(s.y+y)*s.stride+(s.x+x)*4+1
   if(s.data[p+3]<238)return
@@ -16,16 +16,16 @@ export function eaves({s,at,beam,len,height,bright,side,heritage}) {
   const jade=heritage===3, sahel=heritage===1
   const shadeHeight=sahel?5:jade?12:9
   const wood=jade?0x853330:sahel?0x7d3731:0x753935
-  for(let i=1-len;i<len;i++){
+  for(let i=.5-len;i<len;i+=.5){
     const depth=shadeHeight-(bright?1:0)-Math.round(jade?6*(i/len)**4:0)
     const drop=Math.round((side?1:.6)*depth)
     const [x,y]=at(i,height)
-    for(let n=0;n<drop;n++) {
-      const t=n===drop-1?.34:n<drop-3?.68:.53
+    for(let n=0;n<drop;n+=.5) {
+      const t=n>=drop-1?.34:n<drop-3?.68:.53
       shade(s,x,y+n,t)
     }
     const [ax,ay]=at(i,1)
-    for(let j=0;j<3;j++)shade(s,ax,ay-j,.22-.04*j)
+    for(let j=0;j<3;j+=.5)shade(s,ax,ay-j,.22-.04*j)
   }
   if(!side||sahel)return
   for(let i=-len+3;i<len;i+=6) {

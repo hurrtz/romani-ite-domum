@@ -47,13 +47,12 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# leaving the painted ground, door, eaves and ridge at their final height.
 	var ratio := smoothstep(.04,.94,data.progress)
 	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
-	var source := Pen.house_origin(data.id+(Sockets.STRIDE if on.frost>.5 else 0))
+	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
 	for i in 10:
 		var y: int = 128+top+[1,0,3,-2,0,-1,2,-2,0,2][i]
 		y = clampi(y,0,174)
-		var clip := Rect2(Vector2(16*i,y),Vector2(16,176-y))
-		var dest := Rect2(p.round()+clip.position-Vector2(80,128),clip.size)
-		on.draw_texture_rect_region(Pen.HOUSES[data.culture],dest,Rect2(source+clip.position,clip.size))
+		var clip := Rect2(Vector2(16*i-80,y-128),Vector2(16,176-y))
+		Pen.Frames.patch(on,Pen.HOUSES[data.culture],index,p,clip)
 
 static func sign_for(kind: String) -> String:
 	return Book.RECIPES[kind].out if Book.RECIPES.has(kind) else SIGNS[kind]

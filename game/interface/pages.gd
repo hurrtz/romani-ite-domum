@@ -314,7 +314,7 @@ func crossing() -> void:
 	var stage: int = Book.STAGES.size() if launched else (sim.s.sites[yard].stage if yard >= 0 else -1)
 	window(box,"The Long Crossing")
 	plate(Rect2(x+23,y+83,724,154),OCEAN)
-	Pen.sprite(self,Pen.HOUSES[sim.s.culture],19,Vector2(x+110,y+218),1.02)
+	Pen.house(self,"skylark",Vector2(x+110,y+218),sim.s.culture,1.02)
 	if launched:
 		write("The Skylark has set sail",x+207,y+123,23,GOLD,display)
 		write("Lighthouse lit after " + elapsed(sim.s.get("finished_tick",0)),x+207,y+162,17,IVORY)

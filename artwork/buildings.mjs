@@ -1,4 +1,4 @@
-import { Seasonal } from './winter.mjs'
+import { Masonry } from './masonry.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
 import {model} from './hull.mjs'
@@ -428,7 +428,7 @@ for(let k of [-22,-6,0]) {
 }
 logs(-22,11);barrel(19,14);pennant(0,-49)
 s.frame(15)
-s.pivot = [80,88] // Rotating blades need the full radius below their anchor.
+s.pivot = [160,176] // Rotating blades need the full radius below their anchor.
 for(let step=0;step<4;step++) {
   const rot=(x,y)=>[[x,y],[-y,x],[-x,-y],[y,-x]][step]
   s.poly([rot(-1,-9),rot(0,-39),rot(8,-38),rot(4,-11)],0xf4d999,ink)
@@ -439,7 +439,7 @@ for(let step=0;step<4;step++) {
 s.ellipse(0,0,5,5,ink);s.ellipse(0,-1,4,4,0x975238);s.ellipse(-1,-2,2,2,light)
 
 // The outer shipyard has a tall hoist with a double block and a sloping slip.
-s.pivot = [80,128]
+s.pivot = [160,256]
 s.frame(16);turf(51);dock()
 house({x:-10,y:-5,a:22,b:21,h:23,pitch:18,roof:slate,open:true,loft:true})
 house({x:-24,y:4,a:12,b:14,h:14,pitch:13,roof:sea,mirror:true})
@@ -473,10 +473,10 @@ workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda
 for(heritage=0;heritage<layouts.length;heritage++){
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
-  s = new Seasonal(160, 176, columns, stride/columns, [80, 128])
+  s = new Masonry(160, 176, columns, stride/columns, [80, 128])
   drawVillage()
   for(const [id,x,y] of exposedFlues){
-    const col = id%columns*s.w+80+x, row = Math.floor(id/columns)*s.h+128+y-1
+    const col = id%columns*s.w+160+2*x, row = Math.floor(id/columns)*s.h+256+2*y-2
     if(s.data.readUIntBE(row*s.stride+col*4+1,3)!==ink)
       throw new Error('Buried chimney in '+layouts[heritage]+' frame '+id+' at '+x+', '+y)
   }
@@ -487,11 +487,11 @@ for(heritage=0;heritage<layouts.length;heritage++){
   const row = []
   for(let id=0;id<stride;id++){
     s.frame(id)
-    let top = 128
+    let top = 256
     for(let y=0;y<top;y++) for(let x=0;x<s.w;x++){
       if(s.data[(s.y+y)*s.stride+(s.x+x)*4+4] > 80) { top=y;break }
     }
-    row.push(128-top)
+    row.push(128-Math.floor(top/2))
     let left = s.w, right = 0, bottom = 0, edge = s.h
     for(let y=0;y<s.h;y++) for(let x=0;x<s.w;x++){
       if(!s.data[(s.y+y)*s.stride+(s.x+x)*4+4]) continue
@@ -500,7 +500,7 @@ for(heritage=0;heritage<layouts.length;heritage++){
       right = Math.max(right,x+1)
       bottom = Math.max(bottom,y+1)
     }
-    const rect = [left-80,edge-(id===15?88:128),right-left,bottom-edge]
+    const rect = [left/2-80,edge/2-(id===15?88:128),(right-left)/2,(bottom-edge)/2]
     if(rect[2]<=0 || rect[3]<=0) throw new Error('Empty elevation in frame '+id)
     bounds.push('\tRect2('+rect.join(', ')+'),')
   }
@@ -509,8 +509,8 @@ for(heritage=0;heritage<layouts.length;heritage++){
 for (const [id,points] of sockets) {
   if(Math.floor(id/stride)!==heritage) continue
   sockets.set(id,points.filter(([x,y])=>{
-    const col = id%columns*s.w+80+x, row = Math.floor((id%stride)/columns)*s.h+128+y
-    for (let dx=-2;dx<=2;dx++) for (let dy=-2;dy<=2;dy++) {
+    const col = id%columns*s.w+160+2*x, row = Math.floor((id%stride)/columns)*s.h+256+2*y
+    for (let dx=-4;dx<=4;dx++) for (let dy=-4;dy<=4;dy++) {
       const px=s.data.readUIntBE((row+dy)*s.stride+(col+dx)*4+1,3)
       if ([0xffde73,0xe58142,0xe79845,0x76aaa3,0xfffa99].includes(px)) return true
     }

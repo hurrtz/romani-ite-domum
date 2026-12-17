@@ -6,8 +6,8 @@ const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
 const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
-const HOUSES = [preload("../art/houses.png"),preload("../art/houses_saffron.png"),
-	preload("../art/houses_fjord.png"),preload("../art/houses_jade.png")]
+const HOUSES = [preload("../art/houses_atlas.gd"),preload("../art/houses_saffron_atlas.gd"),
+	preload("../art/houses_fjord_atlas.gd"),preload("../art/houses_jade_atlas.gd")]
 const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
 const SEAL := 7
@@ -32,17 +32,9 @@ const FRAME := Vector2(128, 160)
 const ICON := Vector2(40, 40)
 const BASE := Vector2(64, 128)
 
-static func house_origin(id: int) -> Vector2:
-	return Vector2(id%Measurements.COLUMNS,floori(float(id)/Measurements.COLUMNS))*Vector2(160,176)
-
 static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
-	var building := tex in HOUSES
-	var frame := Vector2(160,176) if building else FRAME
-	var src := Rect2(house_origin(id) if building else Vector2(id % 4, floori(id / 4.0)) * frame, frame)
-	var pivot := Vector2(80,128) if building else BASE
-	if id % TYPES.size() == 15 and building:
-		pivot = frame * 0.5
-	on.draw_texture_rect_region(tex, Rect2((pos - pivot * scale).round(), frame * scale), src, tint)
+	var src := Rect2(Vector2(id%4,floori(id/4.0))*FRAME,FRAME)
+	on.draw_texture_rect_region(tex,Rect2((pos-BASE*scale).round(),FRAME*scale),src,tint)
 
 # Ordinary and winter paintings share a texture, so most of the year
 # each object costs a single draw. Blend only while snow settles or melts.
@@ -51,16 +43,27 @@ static func winter(on, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint
 	if frost < 1.0:
 		sprite(on,tex,id,pos,scale,tint)
 	if frost > 0.0:
-		sprite(on,tex,id+(Measurements.STRIDE if tex in HOUSES else 40),pos,scale,tint*Color(1,1,1,frost))
+		sprite(on,tex,id+40,pos,scale,tint*Color(1,1,1,frost))
 
 static func key(culture: int, kind: String) -> int:
 	return culture*TYPES.size()+TYPES.find(kind)
 
+static func elevation(on: CanvasItem, culture: int, id: int, pos: Vector2, scale: float, tint: Color) -> void:
+	# Sails have an additional 40 world units below their axis.
+	if id%Measurements.STRIDE==15:
+		pos.y += 40*scale
+	Frames.draw(on,HOUSES[culture],id,pos,scale,tint)
+
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE) -> void:
-	sprite(on, HOUSES[culture], TYPES.find(kind), pos, scale, tint)
+	elevation(on,culture,TYPES.find(kind),pos,scale,tint)
 
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE) -> void:
-	winter(on,HOUSES[culture],TYPES.find(kind),pos,1.0,tint)
+	var id := TYPES.find(kind)
+	var frost: float = on.frost
+	if frost<1.0:
+		elevation(on,culture,id,pos,1.0,tint)
+	if frost>0.0:
+		elevation(on,culture,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
 
 static func silhouette(kind: String, culture: int) -> Rect2:
 	var visible: Rect2 = Measurements.BOUNDS[key(culture,kind)]

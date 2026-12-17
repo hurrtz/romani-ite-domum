@@ -44,7 +44,7 @@ export class Seasonal extends Sheet {
       for(let y=1;y<this.h-1;y++) for(let x=1;x<this.w-1;x++){
         const k=index(x,y)
         if(this.data[k+3]<216)continue
-        const localY=y-this.pivot[1]
+        const localY=(y-this.pivot[1])/(kind==='house'?2:1)
         const above=this.data[k-this.stride+3]<216
         const light=bright(x,y)
         const drift=Math.sin(x*.31-y*.21+key)+Math.cos(x*.17+y*.45+key*2.7)+.62*Math.sin(x*.9+y*.73+key*.69)
@@ -74,7 +74,7 @@ export class Seasonal extends Sheet {
             color=snow[5]
           }else{
             if(!exposed(x,y-1))first[x]=y
-            const d=y-first[x]
+            const d=(y-first[x])/2
             const lip=d<1.6+drift*.55
             const sheet=.6+drift*.21+Math.sin((x+y*.6+key)*.13)*.38+speckle*.33
             if(!lip && (sheet<.34 || light<.16)) continue
