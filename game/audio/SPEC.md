@@ -70,3 +70,5 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 **Decision · 2026-12-17.** Give the pastry knife a short sound of skin splitting and steel meeting a board. Trigger four strokes at the low points of the [baker’s knife](../../artwork/festival.mjs). Only a real felling job can call out a timber warning. Verify both jobs through the [close-up mixer](work_test.gd), including the intervals between contacts.
 
 **Decision · 2026-12-17.** Place the four granite strikes at the working face and the sound of the returning crane at its measured pulley. The [quarry check](../view/quarry_test.gd) covers the position and timing of both, including a reflected yard. The building still owns the sounds, so a close-up can bring its work to the front of the mix.
+
+**Decision · 2026-12-17.** Place the peel sounds in the actual oven and each splash at the trough of its well. Tie three pours to nine seconds of production. The loom’s seven beats, the millstone and the two loaves use the same production clock as their crew. [Exercise](../view/fitted_test.gd) normal batches with real workers, including the reflected positions of the oven and trough.

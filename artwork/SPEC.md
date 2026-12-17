@@ -155,3 +155,9 @@ Keep each [winter roof](winter.mjs) anchored to the previous building grid so th
 **Decision · 2026-12-17.** Use the [32 original village drawings](village/manifest.json) for the cottages, terraces, lodge, forester, stonecutters, wheat farm, sawmill and fishing hut. Match each to the cottage palette of its community. Preserve a clear increase in both width and height from the cottage through the courtyard house and terrace to the Hall. [Test the hierarchy](../game/view/village_test.gd) in every direction.
 
 [Measure](village.mjs) the door, glass, lanterns and any chimney on the source pixels. Use the same measurements for the lit room and the moving door. Reserve separate space for [washing](textiles.mjs) and equipment. Repaint the wall and steps for a rear view. At the quarry, remove the static cable and store the location of the pulley so a real load can move underneath it. Retain the actual jetty and boat route at the fishing hut.
+
+## Workshops by the shore
+
+**Decision · 2026-12-17.** Register each [shoreline drawing](shoreline/manifest.json) in the corresponding [mill and cloth](shoreline.mjs) or [waterfront](waterfront.mjs) measurements. Position the complete building around a single sill and the same apron as the surrounding [street](street.mjs). Mark the spindle, oven mouth, pulley, trough and lantern room in source coordinates. Retain the open sides of the well under its canopy. Mark the cloth line and both of its posts together. Give trading quays a cargo platform while leaving room for the jetty to reach the actual berth.
+
+Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spindle and loom](weavery.mjs) and [water bucket](waterworks.mjs) separate from the masonry. Use the existing crew artwork. Draw hands on the same coordinates as the prop and return the actual foot positions for selection. Use `scripts/check-art` to reproduce the frames from the local sources.
