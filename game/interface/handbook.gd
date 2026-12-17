@@ -18,6 +18,11 @@ const TOPICS := [
 	["furniture","Building a town","Room for three families"],
 	["oil","Preserving food","Stores for a long journey"],
 	["scales","Merchant orders","Supplying the hinterland"],
+	["tools","Work crews","How to staff a workplace"],
+	["books","Printed books","From wet reeds to bound books"],
+	["pennant","Cloth & dyes","A parade in your colours"],
+	["compass","Sea charts","A needle under glass"],
+	["rosette","Island fairs","Invite the four shores"],
 	["treaty","Four peoples","People of the four shores"],
 	["shell","New voyages","Campaign and free play"],
 	["book","Controls","Around the island"]
@@ -92,6 +97,31 @@ const LESSONS := [
 		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six orders for shells. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
 		["store","chest","Keep supplies nearby","Place a storehouse close to a busy workshop and choose a good. Up to eight units wait here. Nearby orders take the shortest route. Switch goods to send the previous stock back."],
 		["saddler","harness","Outfit the mules","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one mule team an extra 15% speed."]
+	],
+	[
+		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
+		["hall","tools","Equip the next specialist","An idle specialist gets the call first. A new one walks to the Hall for a tool and keeps it for life. Open Equipment and fit a tool from a crate if the chest is empty."],
+		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to follow a worker. Carriers and water drawers can work without a tool."]
+	],
+	[
+		["papermill","paper","Lift the sheets","Under Science, choose Reed beds and Paper mill. A well supplies both. The mill beats a bundle of reeds in water, then the papermaker lifts two sheets from the vat."],
+		["printer","ink","Ink the press","The ink works grinds charcoal into olive oil for three pots of ink. A typesetter and printer run the press. Two sheets and one pot of ink give you three prints."],
+		["bindery","books","Sew the spines","Each pair of prints needs a piece of leather. The binder stitches two books. Deliver them to the pavilion for the Guild Fair or Lantern Nights."]
+	],
+	[
+		["dyeplot","madder","Dig the roots","Choose Fair and plant a dye garden. One bucket of water grows three madder roots. Give a sheepfold room to work and send wool to a weavery for cloth."],
+		["dyer","dyed","Fix the colour","Build salt pans on the coast under Harvest. The dye house uses one salt, one madder root and one cloth per dyed bolt. Watch the dyer lower the fabric into the vat."],
+		["loft","pennant","Raise the pennants","At the signal loft, a dyed bolt and one iron fitting make two pennants. Save wool for the tailor. One wool and another bolt make two fine coats for the Dyers’ Parade."]
+	],
+	[
+		["copperpit","malachite","Find copper ore","Choose Metal and put a copper mine by rock. One ale supplies a trip for two loads of ore. Each load takes two carriers or a mule. Build the copper works under Science."],
+		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and charcoal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
+		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
+	],
+	[
+		["pavilion","host","Open your own fair","Choose Fair and build a pavilion. Select it to choose a fair for your own community. Check the supplies and click any good to find its suppliers. A steward and musician host the event."],
+		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Each fair pays 26 shells. The first time you host each one, its benefit lasts for the rest of the game."],
+		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
 	]
 ]
 const VOYAGES := [
@@ -109,7 +139,7 @@ const SHORTCUTS := [
 
 static func links(game, page: int) -> Array:
 	if game.front:
-		if page in [0,15]:
+		if page in [0,20]:
 			return [["home","Main menu","menu"],["book","Campaign","campaign"]]
 		return [["home","Main menu","menu"],["chart","Free play","new"]]
 	match page:
@@ -144,8 +174,18 @@ static func links(game, page: int) -> Array:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
 			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
-		14: return [["book","Island charter","charter"],["home","Free play…","new"]]
-		15: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
+		14: return [["person","Residents","census"],["tools","Equipment","equipment"]]
+		15: return [["paper","Make paper","chain/paper"],["books","Bind books","chain/books"]]
+		16: return [["clothes","Sew coats","chain/clothes"],["pennant","Sew pennants","chain/pennant"]]
+		17: return [["compass","Make compasses","chain/compass"],["charts","Draw charts","chain/charts"]]
+		18:
+			if game.watching:
+				return [["home","Back to my island","visit"],["pastry","Bake tarts","chain/pastry"]]
+			var site: int=game.sim.s.get("fair",{}).get("site",game.sim.of_kind("pavilion"))
+			var visit:="inspect/"+str(site) if site>=0 else "choose/pavilion"
+			return [["host","Find pavilion" if site>=0 else "Build pavilion",visit],["pastry","Bake tarts","chain/pastry"]]
+		19: return [["book","Island charter","charter"],["home","Free play…","new"]]
+		20: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
@@ -174,35 +214,35 @@ static func draw(on) -> void:
 	var page: int = game.topic
 	var town = game.shown()
 	var culture: int = town.s.culture
-	var panel := Rect2(on.size/2-Vector2(566,370),Vector2(1132,740))
+	var panel := Rect2(on.size/2-Vector2(566,406),Vector2(1132,812))
 	var x := panel.position.x
 	var y := panel.position.y
 	on.window(panel,"Island handbook")
 	on.write("Press the arrow keys to browse." if game.front else "The clock stops while you read.",panel.end.x-416,y+39,15,on.FAINT,on.normal,on.R,335)
-	var gap := floorf(634.0/TOPICS.size())
+	var gap := floorf((panel.size.y-105)/TOPICS.size())
 	for i in TOPICS.size():
-		var tab := Rect2(x+24,y+84+i*gap,220,gap-5)
+		var tab := Rect2(x+24,y+84+i*gap,220,gap-3)
 		var active := page == i
 		var hot: bool = on.register(tab,"topic/%d" % i)
 		on.plate(tab,on.GOLD if active else on.BRASS if hot else on.LINE)
 		on.plate(tab.grow(-1),on.JADE if active else on.OCEAN if hot else on.DEEP)
-		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,tab.size.y*.5),minf(28,tab.size.y-6))
-		on.write(TOPICS[i][1],tab.position.x+54,tab.get_center().y+6,17,on.GOLD if active else on.IVORY,on.heavy)
+		Pen.icon(on,TOPICS[i][0],tab.position+Vector2(26,tab.size.y*.5),minf(28,tab.size.y-4))
+		on.write(TOPICS[i][1],tab.position.x+54,floorf(tab.get_center().y)+6,17,on.GOLD if active else on.IVORY,on.heavy)
 	var a := x+272
 	on.write(TOPICS[page][2],a,y+115,24,on.GOLD,on.display)
 	on.write("%02d   /   %02d" % [page+1,TOPICS.size()],panel.end.x-151,y+113,16,on.MINT,on.heavy,on.R,118)
 	if page < LESSONS.size():
 		for i in 3:
 			var entry: Array = opening(game) if page==0 and i==0 else LESSONS[page][i]
-			spread(on,Vector2(a,y+136+i*165),culture,entry)
+			spread(on,Vector2(a,y+146+i*186),culture,entry)
 	elif page == LESSONS.size():
-		peoples(on,Vector2(a,y+136),culture)
-	elif page==15:
+		peoples(on,Vector2(a,y+146),culture)
+	elif page==20:
 		for i in 3:
-			spread(on,Vector2(a,y+136+i*165),culture,VOYAGES[i])
+			spread(on,Vector2(a,y+146+i*186),culture,VOYAGES[i])
 	else:
-		shortcuts(on,Vector2(a,y+137))
-	var foot := y+657
+		shortcuts(on,Vector2(a,y+149))
+	var foot := panel.end.y-84
 	on.draw_line(Vector2(a,foot-22),Vector2(panel.end.x-26,foot-22),on.LINE)
 	var buttons := links(game,page)
 	for i in buttons.size():
@@ -212,21 +252,21 @@ static func draw(on) -> void:
 	on.button(Rect2(panel.end.x-157,foot,129,48),"Next   ›","topic/%d" % posmod(page+1,TOPICS.size()),false,"Next chapter   ·   Right arrow")
 
 static func spread(on, p: Vector2, culture: int, entry: Array) -> void:
-	on.plate(Rect2(p,Vector2(830,153)),on.OCEAN)
+	on.plate(Rect2(p,Vector2(830,173)),on.OCEAN)
 	var kind: String = entry[0]
-	on.plate(Rect2(p+Vector2(7,7),Vector2(163,139)),on.DEEP)
-	Pen.miniature(on,kind,culture,Rect2(p+Vector2(10,11),Vector2(151,131)),1.28)
-	var seal := p+Vector2(143,118)
+	on.plate(Rect2(p+Vector2(7,7),Vector2(163,159)),on.DEEP)
+	Pen.miniature(on,kind,culture,Rect2(p+Vector2(10,11),Vector2(151,151)),1.4)
+	var seal := p+Vector2(143,138)
 	on.draw_circle(seal,21,on.INK)
 	on.draw_arc(seal,21,0,TAU,32,on.BRASS,1.5,true)
 	Pen.icon(on,entry[1],seal,31)
-	on.write(entry[2],p.x+191,p.y+37,19,on.GOLD,on.heavy)
-	on.lines(entry[3],p.x+191,p.y+65,613,17,on.IVORY,24)
+	on.write(entry[2],p.x+191,p.y+42,20,on.GOLD,on.heavy)
+	on.lines(entry[3],p.x+191,p.y+75,613,18,on.IVORY,25)
 
 static func peoples(on, p: Vector2, home: int) -> void:
 	for i in Peoples.NAMES.size():
-		var a := p+Vector2(0,i*123)
-		on.plate(Rect2(a,Vector2(830,112)),on.JADE if i==home else on.OCEAN)
+		var a := p+Vector2(0,i*139)
+		on.plate(Rect2(a,Vector2(830,127)),on.JADE if i==home else on.OCEAN)
 		Pen.miniature(on,"hall",i,Rect2(a+Vector2(7,4),Vector2(116,104)))
 		Pen.person(on,i,6,0,Pen.Pose.GREET,3,a+Vector2(119,96),1.75)
 		on.write(Peoples.NAMES[i],a.x+158,a.y+36,21,on.GOLD,on.display)
@@ -238,8 +278,8 @@ static func peoples(on, p: Vector2, home: int) -> void:
 
 static func shortcuts(on, p: Vector2) -> void:
 	for i in SHORTCUTS.size():
-		var a := p+Vector2(420*floori(i/10.0),i%10*43)
-		on.plate(Rect2(a,Vector2(410,38)),on.OCEAN)
-		on.write(SHORTCUTS[i][0],a.x+15,a.y+25,16,on.FAINT)
-		on.write(SHORTCUTS[i][1],a.x+165,a.y+25,16,on.IVORY,on.heavy,on.R,229)
-	on.write("J shows the crew. K traces supplies. Esc closes panels. Autosave runs every minute.",p.x,p.y+461,17,on.MINT,on.heavy)
+		var a := p+Vector2(420*floori(i/10.0),i%10*49)
+		on.plate(Rect2(a,Vector2(410,44)),on.OCEAN)
+		on.write(SHORTCUTS[i][0],a.x+15,a.y+28,16,on.FAINT)
+		on.write(SHORTCUTS[i][1],a.x+165,a.y+28,16,on.IVORY,on.heavy,on.R,229)
+	on.write("J shows the crew. K traces supplies. N lists residents. Autosave runs every minute.",p.x,p.y+522,17,on.MINT,on.heavy)
