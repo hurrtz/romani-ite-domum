@@ -1,73 +1,64 @@
 extends Node2D
 
 const STONES = preload("../art/boundary.png")
-const Doors = preload("doors.gd")
-const G = preload("../core/grid.gd")
+const Surface=preload("surface.gd")
+const G=Surface.G
+const STEPS:=[1,G.SIDE,G.SIDE+1,G.SIDE-1]
+const LINK:=1
+const FIRST:=2
+const LAST:=4
+const KERB:=8
+const DOOR_A:=16
+const DOOR_B:=32
+const PLOT:=64
+const PAVED:=128
 var model
 var drawn_revision := -1
+var relief:=-1
+var network:=Image.create(G.SIDE,G.SIDE,false,Image.FORMAT_RGBA8)
+var links:ImageTexture
 
-func refresh(town) -> void:
-	if model != town or drawn_revision != town.revision:
-		model = town
-		drawn_revision = town.revision
+# One byte per increasing edge at its lower numbered end. The texture
+# describes actual connections, never joins two passing streets. Keep
+# lone ends and the last half-course of a road upgraded at just one flag.
+func paint(town) -> void:
+	var s:Dictionary=town.s
+	network.fill(Color(0,0,0,0))
+	for cell in s.roads:
+		var flag:=PLOT|(PAVED if s.paving.has(cell) else 0)
+		network.set_pixel(cell%G.SIDE,floori(cell/float(G.SIDE)),Color(flag/255.,0,0,0))
+	for key in town.sections.owner:
+		var a:=floori(key/float(G.COUNT))
+		var b:int=key%G.COUNT
+		var axis:=STEPS.find(b-a)
+		if axis<0:continue
+		var code:=LINK
+		if s.paving.has(a):code|=FIRST
+		if s.paving.has(b):code|=LAST
+		if s.fortified.has(key):code|=KERB
+		if s.sites.has(a):code|=DOOR_A
+		if s.sites.has(b):code|=DOOR_B
+		var at:=Vector2i(a%G.SIDE,floori(a/float(G.SIDE)))
+		var texel:=network.get_pixelv(at)
+		texel[axis]+=code/255.
+		network.set_pixelv(at,texel)
+
+func refresh(town,land:ShaderMaterial,version:int) -> void:
+	if model!=town or drawn_revision!=town.revision:
+		model=town
+		drawn_revision=town.revision
+		paint(town)
+		if not links:
+			links=ImageTexture.create_from_image(network)
+			land.set_shader_parameter("streets",links)
+		else:links.update(network)
+		queue_redraw()
+	if version!=relief:
+		relief=version
 		queue_redraw()
 
 func _draw() -> void:
-	if not model:
-		return
-	boundary()
-	var roads: Dictionary = model.s.roads
-	var segments := []
-	for cell in roads:
-		for step in G.ROADS:
-			var n: int = cell + step
-			if model.sections.owner.has(G.edge(cell,n)) and (step > 0 or model.s.sites.has(n)):
-				var end:=G.pos(n)
-				if model.s.sites.has(n):end+=Doors.entry(model.s,n)*.76
-				segments.append([G.pos(cell),end])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = model.s.seed
-	for pair in [[24, "758538"], [21, "a58240"], [18, "bc8946"], [15, "d99f55"], [11, "e6b365"]]:
-		var color := Color(pair[1])
-		for segment in segments:
-			var a: Vector2 = segment[0]
-			var b: Vector2 = segment[1]
-			draw_line(a, b, color, pair[0] * 0.75)
-		for cell in roads:
-			draw_circle(G.pos(cell), pair[0] * 0.39, color)
-	for segment in segments:
-		var a: Vector2 = segment[0]
-		var b: Vector2 = segment[1]
-		var side:=(b-a).orthogonal().normalized()
-		for i in roundi(a.distance_to(b)*1.6):
-			var point := a.lerp(b, rng.randf())
-			var off := rng.randf_range(-10, 10)
-			var color := Color("bd884977") if rng.randf() > 0.47 else Color("ffdb8d9f")
-			if absf(off) > 8:
-				color = Color("849036ab")
-			if absf(off) < 6 and rng.randf() > 0.96:
-				color = Color("94633b7a")
-			draw_rect(Rect2((point+side*off).round(), Vector2(rng.randi_range(1, 4), 1)), color)
-	for cell in model.s.paving:
-		var here := G.pos(cell)
-		draw_circle(here,8,Color("636355"))
-		for step in G.ROADS:
-			var other: int = cell + step
-			if model.sections.owner.has(G.edge(cell,other)):
-				stone_lane(here,here.lerp(G.pos(other),0.5),rng)
-		paver(here,Color("d4c6a9"))
-
-	for key in model.s.fortified:
-		var a := G.pos(floori(key / float(G.COUNT)))
-		var b := G.pos(key % G.COUNT)
-		stone_lane(a,a.lerp(b,0.5),rng)
-		stone_lane(b,b.lerp(a,0.5),rng)
-		var side := (b-a).orthogonal().normalized() * 8.5
-		for delta in [side,-side]:
-			draw_dashed_line(a+delta,b+delta,Color("52493aca"),3,5)
-			draw_dashed_line(a+delta-Vector2(0,1),b+delta-Vector2(0,1),Color("ebcc8d"),1.5,5)
-
-func boundary() -> void:
+	if not model:return
 	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 	var stone:=Rect2(48*model.s.culture,0,48,48)
 	for n in model.territory:
@@ -78,23 +69,6 @@ func boundary() -> void:
 				continue
 			var a: Vector2 = origin+corners[i]
 			var b: Vector2 = origin+corners[(i+1)%4]
-			var peg := a.lerp(b,0.5)
-			draw_dashed_line(a,b,Color("d4d1839e"),1.4,6)
+			var peg:=Surface.Relief.lift(model.s,a.lerp(b,0.5))
+			Surface.dashes(self,Surface.segment(model.s,a,b),Color("d4d1839e"),1.4,6)
 			draw_texture_rect_region(STONES,Rect2(peg-Vector2(10,19),Vector2(24,24)),stone)
-
-func stone_lane(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
-	draw_line(a,b,Color("625c4e"),14)
-	draw_line(a,b,Color("8f8878"),11)
-	var count:=maxi(1,roundi(a.distance_to(b)/6.))
-	var step:=(b-a)/count
-	var row:=step.orthogonal().normalized()*4.6
-	for i in count:
-		for j in range(-1,2):
-			var site := a + (i + (0.25 if j == 0 else 0.75)) * step + j * row
-			var shade := Color("a99e8b").lerp(Color("e5d7b6"),rng.randf())
-			paver(site.round(), shade)
-
-func paver(p: Vector2, tone: Color) -> void:
-	draw_rect(Rect2(p.x-4,p.y-1,8,2),tone)
-	draw_rect(Rect2(p.x-2,p.y-2,4,1),tone.lightened(0.25))
-	draw_rect(Rect2(p.x-2,p.y+1,4,1),tone.darkened(0.25))

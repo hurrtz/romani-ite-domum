@@ -5,6 +5,7 @@ uniform sampler2D height_map : filter_nearest, repeat_disable;
 uniform float tree_line = 40.;
 varying vec2 world;
 varying vec4 earth;
+varying vec2 hillside;
 uniform float island_seed;
 uniform float extent = 1.0;
 uniform float island_radius = 13.9;
@@ -289,6 +290,8 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 	return blue;
 }
 
+#include "streets.gdshaderinc"
+
 // Pixel colours are attached to the land before projection. Recover
 // the two planar gradients of the triangles for raking sunlight.
 vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch) {
@@ -318,6 +321,7 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 		if (landscape==SAVANNA) { loam*=vec3(1.06,.87,.81); }
 		base = mix(base,loam,soil*(1.-snow*.8));
 	}
+	base = trackway(base,grain,detail,patch);
 	float tone = floor((light+.04*(grain-.5))*25.+.5)/25.;
 	base *= vec3(1.)+min(tone,0.)*vec3(.74,.67,.40);
 	base += max(tone,0.)*vec3(.42,.34,.15);
@@ -326,6 +330,12 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 
 void vertex() {
 	earth = textureLod(height_map,UV,0.);
+	// Central differences smooth the light across natural slopes.
+	// Keep the crease of a terrace where the crew cuts into the hill.
+	vec2 step_by = 1./vec2(textureSize(height_map,0));
+	vec2 east = vec2(step_by.x,-step_by.y);
+	hillside.x=(textureLod(height_map,UV+east,0.).r-textureLod(height_map,UV-east,0.).r)*.01171875;
+	hillside.y=(textureLod(height_map,UV+step_by,0.).r-textureLod(height_map,UV-step_by,0.).r)*.0234375;
 	world = VERTEX;
 	VERTEX.y -= earth.r;
 }
@@ -348,7 +358,8 @@ void fragment() {
 	vec3 pigment;
 	if (shore >= 0.0) {
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
-		pigment = highland(pigment,w,vec2(dx,dy),detail,grain,slope);
+		vec2 incline=mix(hillside,vec2(dx,dy),mix(.085,.91,smoothstep(.04,.44,earth.g)));
+		pigment = highland(pigment,w,incline,detail,grain,slope);
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
 	}

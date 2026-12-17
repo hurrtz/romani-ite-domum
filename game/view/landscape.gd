@@ -58,7 +58,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	roads.modulate = light
 	life.modulate = light
 	life.night = weather.night
-	roads.refresh(town)
+	roads.refresh(town,surface,ground.version)
 	life.refresh(town, bounds, fraction)
 	tracks.refresh(town,life,ground.version)
 	weather.sight = life.sight
