@@ -424,7 +424,7 @@ func _process(delta: float) -> void:
 	workforce.hover=Workers.NONE
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
-		if tool.is_empty():
+		if tool.is_empty() and flag_at(world.to_local(pointer))<0:
 			hover_person = world.life.find_person(world.to_local(pointer))
 			if hover_person>=0 and hover_person<shown().s.carriers.size():
 				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))

@@ -72,6 +72,12 @@ static func active_person(life, lane: Dictionary, at: Vector2) -> int:
 static func walker(life, s: Dictionary, at: Vector2) -> int:
 	var id:=-1
 	var best:=1.
+	# During a shift change a passing walker may overlap a worker. Hit
+	# whichever body is closer, including a worker in the field.
+	var worker: Vector3i=life.staff.find(at)
+	if worker!=Workers.NONE:
+		var offset: Vector2=(life.staff.feet[worker]-at-Vector2(0,17))/Vector2(9,19)
+		best=offset.length_squared()
 	for key in life.walkers:
 		if not s.people.has(key): continue
 		var p: Dictionary=s.people[key]

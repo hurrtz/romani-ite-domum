@@ -166,6 +166,12 @@ func fieldwork() -> void:
 	assert(staff.feet.has(key))
 	var point:Vector2=staff.feet[key]-Vector2(0,17)
 	assert(game.world.life.find_person(point)<0)
+	# A carrier on their way home can pass just behind the cutter.
+	var id: int=sim.s.people.values().filter(func(p):return p.duty=="flag").front().id
+	var near: Vector2=point+Vector2(7,0)
+	game.world.life.walkers[id]=near+Vector2(0,17)
+	assert(game.Citizen.walker(game.world.life,sim.s,near)==id)
+	assert(game.Citizen.walker(game.world.life,sim.s,point)<0)
 	click(game.world.to_global(point))
 	await frame("logs")
 	check(0,Workers.SHOP)
