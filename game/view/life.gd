@@ -7,6 +7,7 @@ const Doors = preload("doors.gd")
 const Construction = preload("construction.gd")
 const Husbandry = preload("husbandry.gd")
 const Fauna = preload("fauna.gd")
+const Slip = preload("slipway.gd")
 const Fleet = preload("fleet.gd")
 const Guests = preload("guests.gd")
 const Visits = preload("visits.gd")
@@ -50,6 +51,7 @@ var scenery := []
 var tours := {}
 var trees := {}
 var channels := {}
+var piers := {}
 var farms := {}
 var static_revision := -1
 var season := -1
@@ -121,7 +123,9 @@ func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
 	trees.clear()
-	channels = Activity.harbour(model)
+	var survey:=Activity.Berths.survey(model.s)
+	channels=survey.lanes
+	piers=survey.docks
 	farms = Husbandry.plots(model)
 	var shape:=G.Shores.profile(model.s.seed,model.s.options)
 	var region:int=model.s.options.get("landscape",0)
@@ -130,9 +134,7 @@ func create_groves() -> void:
 		for plot in beds:
 			cropland[plot] = true
 	for site in model.s.sites:
-		if model.s.sites[site].kind=="wharf":
-			tours[site] = Activity.dock(site,channels[site],false)
-		elif Activity.WORKERS.has(model.s.sites[site].kind):
+		if Activity.WORKERS.has(model.s.sites[site].kind):
 			tours[site] = Activity.tour(model,site,channels.get(site,PackedVector2Array()))
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
@@ -290,7 +292,7 @@ func _draw() -> void:
 				var landing:=Doors.landing(model.s,cell)
 				var stack:=p+landing
 				objects.append([stack.y+14,"timber",stack,model.amount(cell,"log"),landing.sign()])
-			if Workshop.illustrated(site.kind):
+			if Workshop.illustrated(site.kind) and not piers.has(cell):
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
@@ -300,7 +302,9 @@ func _draw() -> void:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
 			continue
-		if site.kind in ["pier","wharf"] and visible_area.has_point(G.pos(cell)):
+		if piers.has(cell):
+			Slip.collect(self,objects,cell,piers[cell])
+		elif visible_area.has_point(G.pos(cell)):
 			Fleet.jetty(self,tours[cell])
 		var vessel := []
 		match site.kind:
@@ -454,6 +458,10 @@ func _draw() -> void:
 				var site: Dictionary = model.s.sites[obj[3]]
 				if not site.closing and (site.paused or not model.connected(obj[3])):
 					status_badge(obj[2]+Vector2(12,-44),site.paused)
+			"pier":
+				staff.cell=obj[3]
+				Slip.draw(self,obj[3],piers[obj[3]])
+				staff.cell=-1
 			"workshop":
 				if not model.s.sites[obj[3]].kind in Workshop.Book.HOMES:
 					staff.cell=obj[3]

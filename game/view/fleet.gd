@@ -21,8 +21,9 @@ static func fishing(phase: float) -> int:
 static func jetty(on: Node2D, route: PackedVector2Array) -> void:
 	# The walk to the jetty may start on the opposite side of the
 	# building. Only the last edge of that walk lies over the water.
-	var a := route[-2]
-	var b := route[-1]
+	span(on,route[-2],route[-1])
+
+static func span(on: Node2D, a:Vector2, b:Vector2) -> void:
 	var axis := (b-a)*Vector2(1,2)
 	var across := axis.normalized().orthogonal()*Vector2(12,6)
 	var count := maxi(2,roundi(axis.length()/7.0))

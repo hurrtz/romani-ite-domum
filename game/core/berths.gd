@@ -87,3 +87,65 @@ static func channel(s:Dictionary,cell: int, small := false, lanes := {}) -> Pack
 		var out := seaward(s,cell)
 		return PackedVector2Array([G.pos(cell)+out*2.0,out*3.0])
 	return result
+
+# The pier belongs to this plot. It does not create road sections, flag
+# capacity or a second entrance. A crew must pass through the street door.
+const JOBS := ["wharf","yard"]
+const PLACES := {"wharf":[19,-22],"yard":[39,1,-37]}
+const HOLD := 2.2
+const DISTANCE_PER_TICK := 7.1
+static var _surveys := {}
+
+# Both the hull and the workers use one survey. Only the terrain and the
+# ordered list of coastal berths affect it. Never retain a settlement here.
+static func survey(s:Dictionary) -> Dictionary:
+	var key:=[s.seed,s.options["size"],s.options.get("landscape",0)]
+	for cell in s.sites:
+		var kind:String=s.sites[cell].kind
+		if kind=="pier" or kind in JOBS:key.append(Vector2i(cell,JOBS.find(kind)))
+	if _surveys.has(key):return _surveys[key]
+	var lanes:=harbour(s)
+	var docks:={}
+	for cell in lanes:
+		var kind:String=s.sites[cell].kind
+		if kind in JOBS:docks[cell]=pier(cell,kind,lanes[cell])
+	if _surveys.size()>=8:_surveys.erase(_surveys.keys().front())
+	_surveys[key]={"lanes":lanes,"docks":docks}
+	return _surveys[key]
+
+# In the side view a mast stands upright and a ship's rail recedes at
+# 0.49 * tan(0.5). Leave a clear gangway around its stern, even on a
+# beach where the channel runs directly towards the player.
+static func pier(cell:int,kind:String,lane:PackedVector2Array) -> Dictionary:
+	var direction:=Vector2(-1 if lane[1].x<0 else 1,-1 if lane[1].y<0 else 1)
+	var along:=direction*Vector2(1,.49*tan(.5))
+	var centre:=lane[0]+Vector2(0,10 if kind=="yard" else 9)
+	var reach:=68. if kind=="yard" else 55.
+	var stern:=centre-along*reach
+	var home:=G.pos(cell)
+	var delta:=stern-home
+	var radius:=absf(delta.x)+2.*absf(delta.y)
+	var start:=home+delta*(minf(57.,radius*.74)/maxf(1.,radius))
+	var places:=PackedVector2Array()
+	for u in PLACES[kind]:
+		places.append(centre+along*u)
+	return {"planks":PackedVector2Array([start,stern,centre+along*(reach-13.)]),
+		"places":places,"axis":along,"centre":centre,"berth":lane[0]}
+
+static func path(s:Dictionary,cell:int,seat:int,gate:Vector2) -> PackedVector2Array:
+	var jetty:Dictionary=survey(s).docks[cell]
+	var planks:PackedVector2Array=jetty.planks
+	var home:=G.pos(cell)
+	var directions:=Approach.through(home,s.sites[cell].facing,gate,planks[0]-home)
+	directions.append(planks[1])
+	directions.append(jetty.places[seat])
+	return directions
+
+# The final leg includes flag to threshold, a moment indoors and the
+# length of the planked walk. The ordinary fractional position can be
+# reversed midway or saved without a separate timer or a new save field.
+static func ticks(s:Dictionary,p:Dictionary) -> float:
+	var street:=G.pos(p.site+s.sites[p.site].facing)-G.pos(p.site)
+	var gate:=street*.375
+	var pier_walk:=path(s,p.site,p.seat,gate)
+	return HOLD+(street.distance_to(gate)+Approach.span(pier_walk))/DISTANCE_PER_TICK

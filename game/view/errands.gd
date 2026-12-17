@@ -2,6 +2,7 @@ extends RefCounted
 
 const G=preload("../core/grid.gd")
 const Residents=preload("../core/residents.gd")
+const Berths=Residents.Berths
 const Pen=preload("brush.gd")
 const Outfit=preload("outfit.gd")
 const Workers=preload("workers.gd")
@@ -51,8 +52,7 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 		var index:=Brigade.seat(Residents.Trades.Plans.crew(p.kind),p.seat)
 		return Brigade.post(Brigade.size_of(p.kind,s.culture),index)
 	if p.kind in Residents.Trades.JOBS or p.kind in Workshop.Craft.YARDS:
-		var side:int=s.sites.get(p.site,{}).get("facing",0)
-		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat,s.culture,side)
+		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat,s,p.site)
 	if p.kind=="fold": return Vector2(-9,8)
 	if p.kind=="store": return Vector2(-13,15)
 	return Doors.entry(s,p.site)
@@ -76,6 +76,18 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	if p.home==G.HOME: return HITCH[p.id%4]
 	return PLACES[p.seat%3]
 
+# The ordinary road ends at the flag. On the shared last leg, walk
+# through the real entrance and follow each bend out to the berth.
+static func waterfront(s:Dictionary,p:Dictionary,approach:float,gate:Vector2,flag:Vector2) -> Vector2:
+	var path:=Berths.path(s,p.site,p.seat,gate)
+	var first:=flag.distance_to(path[0])
+	var span:=Way.span(path)
+	var delay:=Berths.HOLD*Berths.DISTANCE_PER_TICK
+	var walk:=(first+span+delay)*(1.-clampf(approach,0.,1.))
+	if walk<first:return flag.lerp(path[0],walk/first)
+	if walk<=first+delay:return path[0]
+	return Way.along(path,(walk-first-delay)/span)
+
 # Use the actual door and the assigned stool or post at opposite ends.
 # A small lateral offset keeps departures and returning people distinct.
 static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
@@ -96,6 +108,12 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	if (leaving or arriving) and p.home!=G.HOME and p.duty!="flag" and s.sites.has(p.site):
 		var d:=u if leaving else remaining
 		var gate:=Doors.entry(s,p.site)
+		if p.duty=="shop" and p.kind in Berths.JOBS:
+			if d<=1.:
+				# Keep the rounded flag corner of the connecting street.
+				var flag:=Way.street(path,1. if leaving else path.size()-2.,from,to,0.)
+				return waterfront(s,p,d,gate,flag)
+			shoulder*=smoothstep(1.,APPROACH,d)
 		var spot:=from if leaving else to
 		var indoor:bool=p.duty=="shop" and s.sites[p.site].ready
 		if spot!=gate or indoor:
@@ -152,8 +170,18 @@ static func collect(on, items: Array) -> void:
 				var end: int=p.path[i]
 				var d:=u if i==0 else remaining
 				if d>=1.05: continue
-				if s.sites.has(end):
-					Doors.open_gate(on,end,1.0-smoothstep(.18,.8,d))
+				if not s.sites.has(end):continue
+				if not animal and p.duty=="shop" and p.site==end and p.kind in Berths.JOBS:
+					var here:=G.pos(end)+Doors.entry(s,end)
+					Doors.open_gate(on,end,1.-smoothstep(4.,25.,here.distance_to(loc)))
+					if d<1.:
+						var span:=Berths.ticks(s,p)*Berths.DISTANCE_PER_TICK
+						beat=floori((d if i==0 else 1.-d)*span*8./38.)%8
+						var pier:Dictionary=Berths.survey(s).docks[end]
+						var deck:PackedVector2Array=pier.planks
+						if Geometry2D.get_closest_point_to_segment(loc,deck[1],deck[2]).distance_to(loc)<6.:
+							z=maxf(z,pier.berth.y+8.)
+				else:Doors.open_gate(on,end,1.0-smoothstep(.18,.8,d))
 			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==G.pos(p.site)+Doors.entry(s,p.site):
 				Doors.open_gate(on,p.site,1.)
 				continue

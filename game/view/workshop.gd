@@ -51,12 +51,10 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not working and not b.closing and b.has("crew") and (kind in sim.Trades.JOBS or kind in Craft.YARDS):
 		Colleagues.open(on,b,base,ROLE.get(kind,21))
 	elif working:
-		Colleagues.work(on,b,base,t,ratio,cell)
+		Colleagues.work(on,b,base,t,ratio)
 		if kind=="smith":
 			hand(on,10,base+Vector2(26,20),Pen.Pose.STRIKE,t+.5,true)
 			mallet(on,base+Vector2(26,20),t+.5,-1)
-		elif kind=="yard":
-			mallet(on,base+Vector2(43,15),t+.46,-1)
 	if kind in Harvest.JOBS:
 		Harvest.operate(on,kind,base,t,ratio)
 		return
@@ -85,7 +83,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	match kind:
 		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
-		_: trades(on,base,t,ratio,working,kind,b,cell)
+		_: trades(on,base,t,ratio,working,kind,b)
 
 static func animals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String) -> void:
 	var point := p+Vector2(sin(t*0.82)*9,cos(t*0.82)*2)
@@ -163,23 +161,11 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				if phase>0.25:
 					cloud(on,pan,t,Color("fff367"),true)
 
-static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String, b: Dictionary, cell: int) -> void:
+static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String, b: Dictionary) -> void:
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"wharf":
-			var path: PackedVector2Array = on.tours[cell]
-			var cargo: Array = on.model.needs(b).keys()
-			if busy and not cargo.is_empty():
-				var step := phase*cargo.size()
-				var part: String = cargo[mini(int(step),cargo.size()-1)]
-				var fraction := fmod(step,1.0)
-				var amount := smoothstep(0,0.50,fraction)-smoothstep(0.55,1,fraction)
-				var position := path[0].lerp(path[1],amount*0.81)
-				var deliver := fraction<0.53
-				var left := (path[1].x<path[0].x)==deliver
-				hand(on,role,position,Pen.Pose.LADEN if deliver else Pen.Pose.WALK,t,left,part if deliver else "")
-		"pantry","market","inn","yard","barracks":
+		"pantry","market","inn","barracks":
 			if kind in ["pantry","inn","market"]:
 				prop(on,23,front,0.74)
 			if not busy:
@@ -189,10 +175,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 			if not goods.is_empty():
 				var list := goods.keys()
 				part = list[mini(list.size()-1,int(phase*list.size()))]
-			if kind == "yard":
-				hand(on,role,front,Pen.Pose.STRIKE,t)
-				mallet(on,front,t,1)
-			elif kind == "barracks":
+			if kind == "barracks":
 				var drill:=Rounds.between(p+Vector2(-40,11),p+Vector2(-15,20),t,1.54)
 				rounds(on,role,drill,t,true)
 			elif kind in ["inn","market"]:

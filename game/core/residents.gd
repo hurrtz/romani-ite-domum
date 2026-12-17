@@ -2,6 +2,7 @@ extends RefCounted
 
 const Trades = preload("trades.gd")
 const G = preload("grid.gd")
+const Berths = preload("berths.gd")
 const Book = preload("catalog.gd")
 const Communities = preload("communities.gd")
 const PACE := 1.48
@@ -182,7 +183,14 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 	if s.tick<p.since or path.size()<=1 or pos>=path.size()-1:
 		return pos
 	var i:=floori(pos)
-	return minf(path.size()-1,pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving))
+	var next:=pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving)
+	if p.get("duty")=="shop" and p.kind in Berths.JOBS and s.sites.has(p.site):
+		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
+			next=pos+fraction/Berths.ticks(s,p)
+		elif i==path.size()-3 and path.back()==p.site:
+			# Start the longer approach exactly at the flag.
+			next=minf(next,i+1.)
+	return minf(path.size()-1,next)
 
 static func advance(town) -> void:
 	var s: Dictionary=town.s

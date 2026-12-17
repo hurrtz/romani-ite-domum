@@ -74,7 +74,7 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 		Pen.cargo(on,on.model.s.culture,Book.RECIPES.pier.out,p,v,frame,WORKERS.pier)
 
 static func harbour(town) -> Dictionary:
-	return Berths.harbour(town.s)
+	return Berths.survey(town.s).lanes
 
 static func channel(town, cell:int, small:=false) -> PackedVector2Array:
 	return Berths.channel(town.s,cell,small)

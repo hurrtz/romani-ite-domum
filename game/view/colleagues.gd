@@ -1,5 +1,6 @@
 extends "bench.gd"
 
+const Berths = preload("../core/berths.gd")
 const Craft = preload("craft.gd")
 const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES := {
@@ -18,14 +19,14 @@ const ROLES := {
 	"yard":[8,14],"kitchen":[9],"barracks":[19,18]
 }
 
-static func waiting(kind: String, role: int, seat: int, nation:int, side:int) -> Vector2:
+static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int) -> Vector2:
+	if kind in Berths.JOBS and s.sites.has(cell):
+		return Berths.survey(s).docks[cell].places[seat]-Berths.G.pos(cell)
 	if Craft.YARDS.has(kind):
-		return Craft.station(kind,nation,side,role)
+		return Craft.station(kind,s.culture,s.sites.get(cell,{}).get("facing",0),role)
 	if not seat:
 		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
 	if kind=="barracks" and seat==2: return Vector2(3,25)
-	if kind=="yard" and seat==2:
-		return Vector2(-16,26)
 	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
@@ -39,12 +40,12 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 	for i in b.crew.size():
 		if not b.get("present",0)&(1<<i): continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
-		var pos := waiting(b.kind,role,i,on.model.s.culture,b.facing)
+		var pos := waiting(b.kind,role,i,on.model.s,on.staff.cell)
 		var t: float = on.elapsed+.57*role if not b.paused else 0
 		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91
 		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)
 
-static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: int) -> void:
+static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float) -> void:
 	match b.kind:
 		"foundry":
 			station(on,p+Vector2(39,14),0,t*.84)
@@ -57,14 +58,6 @@ static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: in
 				hand(on,9,pos,Pen.Pose.LADEN,t,ratio>.57,"meal" if ratio<.58 else "cider")
 			else:
 				station(on,pos,3,t*.7,ratio>.57)
-		"wharf":
-			var mooring: PackedVector2Array = on.tours[cell]
-			var dock := mooring[0].lerp(mooring[1],.76)
-			var left := mooring[1].x<mooring[0].x
-			station(on,dock+Vector2(16 if left else -16,5),4,t*.54,left)
-		"yard":
-			station(on,p+Vector2(-39,12),4,t*.57,false)
-			hand(on,8,p+Vector2(43,15),Pen.Pose.STRIKE,t+.46,true)
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)
 		"barracks":
