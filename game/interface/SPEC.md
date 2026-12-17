@@ -69,6 +69,8 @@ From Council, open the treasury to browse three caches and three neighbouring co
 
 ## Island chart
 
+**Decision · 2026-12-17.** Show the whole island even on the widest Free Play maps. Use compact symbols for settlements at this scale. Select a plot and choose **Zoom to plot** or press Z. Display nearby buildings and road segments individually. Selecting a nearby plot keeps the chart still. Keep a distant selection in view, including when using the arrows. **Whole island** or Z returns to the overview with the selection intact. Apply the same controls when visiting Gullhaven.
+
 Open or dismiss the chart with M. The corner map also has an M button. While the clock is stopped, choose Settlements, Supply, Roads or Frontier with the tabs or 1–4. Select a plot or name, use the arrows to cycle places in this layer and press Return to travel. Keep an active building or road tool when travelling. Inspect a facility, stalled order, traffic, garrison or known landmark from the chart. The supply arrows visit only plots without a connection or with outstanding demands beyond booked goods. Show reachable ground and potential expansion around a selected garrison. Keep unidentified neighbours off the map. A visitor can travel and inspect without giving orders.
 
 ## Expedition review

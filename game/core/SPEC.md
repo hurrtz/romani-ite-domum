@@ -59,7 +59,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 ## Starting choices
 
 - **Landscape** sets the coast and vegetation. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
-- **Size** changes the radius of the island, keeping a way out of the bay and the same claims and travel costs per tile. The same seed on Meadow and Medium reproduces the original coastline.
+- **Size** changes the coastline while keeping a navigable bay and the same claim distances. [Large](large_islands_test.gd) in Free Play gives at least five times as many connected land plots as the earlier Large setting on the same shore and seed. Keep the land of older saves, hand-set campaign openings and Small and Medium islands. Scale wildlife on new Large islands with both land and resources.
 - **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
 - **Supplies** sets the stock of the Hall and the number of shells. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
 - **Guided village** begins with nine buildings including all three home sizes, 34 residents, opening stock and room for ten shipments.

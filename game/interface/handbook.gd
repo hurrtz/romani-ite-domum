@@ -130,7 +130,7 @@ const VOYAGES := [
 	["hall","chart","Design an island","Choose a village, a bare shore or a race. Click the seed to type a number. Use the same landscape, size, seed and resources to revisit an island. Starting stock changes the Hall. Continue opens your last autosave."]
 ]
 const SHORTCUTS := [
-	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M"],
+	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M, then Z to zoom"],
 	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
 	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
