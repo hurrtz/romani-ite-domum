@@ -115,8 +115,8 @@ function gathering(s,n,f,t){
   }
   if(!f)return
   if(t<.2){
-    const pour=ease(.005,.07,t)-ease(.15,.193,t)
-    const p=[round(-17+9*pour),round(-14+5*pour)]
+    const pour=ease(.005,.07,t)-ease(.148,.182,t)
+    const p=[round(-17+9*pour+5*ease(.175,.2,t)),round(-14+5*pour)]
     actor(s,n,7,f,[p[0]-11,5],{near:[p[0]-5,p[1]-2],far:[p[0]+3,p[1]],lean:3,dip:1+3*pour,nod:1,step:pour>0&&pour<1,grips:2},()=>{
       vessel(s,p[0],p[1]+8,5,true)
       if(pour>.4){
@@ -128,9 +128,12 @@ function gathering(s,n,f,t){
       }
     })
   }else if(t<.75){
-    const grip=point([-9,-20],b,tug)
-    actor(s,n,7,f,[-16+round(2*sin(u)),1],{near:grip,far:[grip[0]+3,grip[1]+2],lean:2+sin(u),dip:cos(u),nod:-1,grips:2},()=>{
-      shaft(s,[grip[0]+1,grip[1]-3],[2+bend,-22],wood,sun)
+    const approach=ease(.2,.252,t),release=ease(.69,.75,t)
+    const grip=point(point([-16,-16],[-9,-20],approach),b,tug)
+    const wrist=point(grip,[-12,-14],release)
+    const pos=point([-23,5],[-16+round(2*sin(u)),1],approach*(1-release))
+    actor(s,n,7,f,pos,{near:wrist,far:[wrist[0]+3,wrist[1]+2],lean:2+sin(u),dip:cos(u),nod:-1,step:approach<1||release>0,grips:2},()=>{
+      if(release<.72)shaft(s,[wrist[0]+1,wrist[1]-3],[2+bend,-22],wood,sun)
     })
   }
   const gather=ease(.72,.86,t)
@@ -138,7 +141,7 @@ function gathering(s,n,f,t){
   const x=round(21*move),h=round(-11+gather*7-move*9)
   const left=round(-13+gather*9)
   const a=[left+x,h-3],z=[round(12-7*gather)+x,h-1]
-  if(t>.74){
+  if(t>=.75){
     actor(s,n,7,f,[x+left-10,6],{near:a,far:[a[0]+3,h-5],lean:3,dip:4-2*move,nod:1,step:true})
   }
   const held=point([25,-15],z,ease(0,.22,t))
