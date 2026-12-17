@@ -102,6 +102,8 @@ func status(cell: int) -> String:
 		if still.is_empty():
 			return "Supplies on the road"
 		return "Needs " + Book.label(still)
+	if b.has("builders"):
+		return "Builders on the road"
 	if not b.ready:
 		return Blueprint.label(b)
 	match b.kind:
@@ -162,6 +164,7 @@ func retire(cell: int) -> String:
 		Forester.retire(self,cell)
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
+	Builders.release(self,cell,b)
 	b.erase("hiring")
 	Woodland.finish(s,b)
 	b.closing = true

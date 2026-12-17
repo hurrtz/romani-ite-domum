@@ -22,9 +22,16 @@ func _init() -> void:
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
 		b.stock = Book.COST[kind].duplicate()
-		for i in Plan.seconds(kind)*sim.HZ:
+		# This prepared site has no paving. The last member walks the
+		# full route plus an additional stagger behind each colleague.
+		var edges := float(sim.route(G.HOME,cell).size()-1)
+		var walk: int = ceili((edges+sim.Builders.GAP*(Plan.crew(kind)-2))*sim.HZ/sim.Builders.PACE)
+		var wait := maxi(0,walk-1-Plan.grade(kind)*sim.HZ)
+		for i in Plan.seconds(kind)*sim.HZ+wait:
 			assert(not b.ready and b.stock == Book.COST[kind],kind)
 			assert(Plan.grading(b)==(i<Plan.grade(kind)*sim.HZ),kind)
+			if i>=Plan.grade(kind)*sim.HZ and i<Plan.grade(kind)*sim.HZ+wait:
+				assert(b.progress==Plan.grade(kind) and sim.status(cell)=="Builders on the road")
 			sim.work(cell)
 		assert(b.ready and b.progress==0.0,kind)
 		assert(b.stock.values().all(func(n):return n==0))

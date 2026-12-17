@@ -43,7 +43,7 @@ func valid(envelope: Dictionary) -> bool:
 			return false
 		if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
 			return false
-		if not Village.Wildlife.valid(s) or not Hunter.valid(s):
+		if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 			return false

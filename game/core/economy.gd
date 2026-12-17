@@ -432,13 +432,15 @@ func work(cell: int) -> void:
 	if b.paused or not connected(cell):
 		return
 	if not b.ready:
+		Builders.approach(self,cell,b)
 		if Blueprint.grading(b):
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
 			return
-		if not missing(cell).is_empty():
+		if b.has("builders") or not missing(cell).is_empty():
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
+			Builders.release(self,cell,b)
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
@@ -568,6 +570,7 @@ func advance() -> void:
 	Woodland.grow(s)
 	Wildlife.advance(s)
 	walk()
+	Builders.home(s)
 	for cell in s.sites:
 		work(cell)
 	Garrison.advance(self)

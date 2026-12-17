@@ -27,7 +27,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var height: int = Sockets.HEIGHTS[town.s.culture][id]
 	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
-	var working: bool = not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
+	var working: bool = not b.paused and not b.closing and town.connected(cell) and (grading or (not b.has("builders") and town.missing(cell).is_empty()))
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
 	var grade: int = town.Blueprint.grade(b.kind)
 	var progress: float = town.Blueprint.built(b.kind,time)
