@@ -173,7 +173,7 @@ func collect_roadside(objects: Array) -> void:
 		if unloading.has(key):
 			continue
 		var q: Dictionary = model.s.freight[key]
-		if not q.aboard or (q.runner >= 0 and model.s.carriers[q.runner].loaded):
+		if not Haul.Relay.FlagStore.grounded(model.s,q):
 			continue
 		var cell: int = q.path[q.cursor]
 		if not queues.has(cell):
@@ -184,7 +184,9 @@ func collect_roadside(objects: Array) -> void:
 		if visible_area.has_point(pole):
 			# Keep the fabric behind people working on either side of the
 			# stop, including the rear member of a three-person lift.
-			objects.append([pole.y-19, "flag", pole, r, queues.get(r,[])])
+			objects.append([pole.y-19, "flag", pole, r])
+			if queues.has(r):
+				objects.append([pole.y+20,"stack",pole+Vector2(7,14),queues[r]])
 	for r in queues:
 		if not model.sections.flags.has(r):
 			var p := G.pos(r) + Vector2(17,10)
@@ -192,10 +194,13 @@ func collect_roadside(objects: Array) -> void:
 				objects.append([p.y+5,"stack",p,queues[r]])
 
 func draw_queue(p: Vector2, goods: Array) -> void:
-	for i in mini(6,goods.size()):
-		var point := p + Vector2((i%3)*9.0, -4-floori(i/3.0)*8)
-		draw_line(point + Vector2(-4,4),point + Vector2(5,4),Color("3424398f"),2)
-		Pen.icon(self,goods[i],point,12)
+	for i in goods.size():
+		var col:=i%4
+		var row:=floori(i/4.0)
+		var point:=p+Vector2((col-row-1)*11.0,(col+row-2)*5.5)
+		draw_line(point + Vector2(-5,2),point + Vector2(5,5),Color("31212c7a"),4)
+		draw_line(point + Vector2(-4,3),point + Vector2(3,5),Color("33212aba"),2)
+		Pen.icon(self,goods[i],point,13)
 
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
@@ -445,7 +450,6 @@ func _draw() -> void:
 				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
 				if obj[3]%4==2:
 					Pen.street_light(self,obj[2],night)
-				draw_queue(obj[2]+Vector2(-7,1),obj[4])
 			"stack": draw_queue(obj[2],obj[3])
 			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])

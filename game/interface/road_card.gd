@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Store=preload("../core/flag_store.gd")
+const Book=preload("../core/catalog.gd")
 const G=preload("../core/grid.gd")
 const Pen=preload("../view/brush.gd")
 const Posts=preload("../core/posts.gd")
@@ -14,25 +16,25 @@ static func draw(on, cell: int) -> void:
 	var flagged: bool=s.posts.has(cell)
 	var busy: bool=not sim.closing.is_empty() and sim.closing.cells.has(cell)
 	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else "Dirt road")
-	var box:=Rect2(x,y,358,506 if flagged else 343)
+	var box:=Rect2(x,y,358,553 if flagged else 343)
 	on.window(box,title)
 	var passing:=0
-	var held:=0
 	var animals:=0
 	for q in s.freight.values():
 		if q.path.find(cell,q.cursor)>=0:
 			passing+=1
-		if q.aboard and q.path[q.cursor]==cell and (q.runner<0 or not s.carriers[q.runner].loaded):
-			held+=1
 	for p in s.carriers:
 		if p.has("pack") and cell in p.line: animals+=1
 	x+=22
 	on.write(on.road_use(cell)+" traffic",x,y+90,16,on.IVORY,on.heavy)
-	on.write("%d loads  ·  %d waiting"%[passing,held],x+138,y+90,15,on.FAINT,on.normal,on.R,174)
+	if flagged:
+		slots(on,cell,x,y)
+	else:
+		on.write("%d loads"%passing,x+138,y+90,15,on.FAINT,on.normal,on.R,174)
 	var pressure:=clampf(s.traffic.get(cell,0.0)/8.0,0.0,1.0)
 	on.progress_bar(Rect2(x,y+103,314,6),pressure,on.MINT.lerp(on.ORANGE,pressure))
 	if flagged:
-		roster(on,cell,x,y)
+		roster(on,cell,x,y+47)
 	else:
 		var next: int=sim.Streets.neighbours(s,cell).front()
 		var index: int=sim.sections.owner[G.edge(cell,next)]
@@ -60,6 +62,31 @@ static func draw(on, cell: int) -> void:
 	else:
 		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d shells"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
 		on.button(Rect2(x+161,base+50,153,39),"Clear road…","cut",false,"Preview this stretch","remove",15)
+
+static func slots(on, cell: int, x: float, y: float) -> void:
+	var s: Dictionary=on.sim.s
+	var store:=Store.new(s)
+	var held: Array=store.waiting.get(cell,[])
+	var inbound: Array=store.arriving.get(cell,[])
+	var count:="%d / %d here  ·  %d due"%[held.size(),Store.CAPACITY,inbound.size()]
+	on.write(count,x+132,y+90,15,on.ORANGE if held.size()==Store.CAPACITY else on.IVORY,on.heavy,on.R,182)
+	var ids:=held+inbound
+	for i in Store.CAPACITY:
+		var frame:=Rect2(x+40*i,y+121,34,35)
+		if i>=ids.size():
+			on.plate(frame,on.INK,4)
+			on.draw_circle(frame.get_center(),1.6,on.LINE)
+			continue
+		var q: Dictionary=s.freight[ids[i]]
+		var here:=i<held.size()
+		var label: String=Book.GOODS[q.good]+"  ·  "+("At flag" if here else "On the way")
+		var hot: bool=on.register(frame,"parcel/"+str(ids[i]),label+"  ·  Follow to "+Book.NAMES[s.sites[q.to].kind])
+		on.plate(frame,on.GOLD if hot else (on.LINE if here else on.MINT),4)
+		on.plate(frame.grow(-1),on.JADE if hot else on.INK,3)
+		Pen.icon(on,q.good,frame.get_center(),28)
+		if not here:
+			on.plate(frame.grow(-1),Color("0d202689"),3)
+			on.draw_line(frame.position+Vector2(7,32),frame.end-Vector2(7,3),on.MINT,2)
 
 static func roster(on, cell: int, x: float, y: float) -> void:
 	var sim=on.sim
@@ -107,6 +134,8 @@ static func roster(on, cell: int, x: float, y: float) -> void:
 	var blocked: bool=post.quota>=0 and post.need>post.quota
 	if not sim.linked.has(cell):
 		tip="No connection to the Hall. Extend this road to a connected flag."
+	elif Store.new(s).waiting.get(cell,[]).size()==Store.CAPACITY:
+		tip="Full. New loads wait until a crew picks up goods here. Select any parcel to follow it."
 	elif blocked:
 		tip="A load needs %d. Raise staffing or choose Auto to call enough carriers from home."%post.need
 	elif post.quota==0:
