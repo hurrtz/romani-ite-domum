@@ -79,9 +79,11 @@ After the light is lit, a shipyard can be built on a coastal plot outside the Ha
 
 Lodges and quarries need a walkable path to a source within three plots. Roads may share a trail. Another building may divert a trail but must leave a route to at least one source, even once every tree has regrown.
 
-A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a permanent stump. A full, disconnected or paused lodge does no work.
+A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. After felling, the worker takes the timber away. The clearing immediately becomes usable again for a road or building. A full, disconnected or paused lodge does no work.
 
-**Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree in reach once across all connected working huts. For visits and stump selection, prefer an active forester already tending the grove, then the hut reaching the most of its trees, then the shortest walk. See the [forestry checks](forester_test.gd).
+**Decision · 2026-12-18.** Choose a planting policy at each hut. Every policy honours marked ground first. **Automatic** also renews harvested woodland and starts small groves on free land within five plots. Prefer the woodland edge near a woodcutter over the middle of town. Once four planted trees are alive in reach, limit further automatic work to renewals. **Replant only** preserves untouched meadows. **Orders only** leaves all other ground free. Give every fresh clearing 45 seconds before automatic reuse. A manual order may claim it sooner. Each second here measures simulation time.
+
+Stay within the border. Leave roads, doorways, other buildings, the last path to resources and busy trails clear. A job reserves one plot. Walk, prepare the ground, set the tree, water it and return. A tree takes 32 seconds from planting to maturity. A paused crew retains its job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree or clearing once across all connected working huts. For visits prefer an active forester already tending the grove, then the hut reaching the most of its plots, then the shortest walk. See the [forestry checks](forester_test.gd) and [land reuse checks](clearings_test.gd).
 
 Pausing a woodcutter, forester or hunter sends the worker home along the same trail, through the workplace and onto the street. Resuming the job takes a real walk back to the place work stopped. If a planting order is cancelled or the building is cleared, leave the trail open until the worker reaches the street. [Exercise all phases and directions](../view/outing_test.gd).
 
@@ -181,7 +183,7 @@ The Lantern Route gives five settlements a linked story. Every chapter has a per
 | Chapter | Community | What advances the story |
 | --- | --- | --- |
 | First Light | Aurelia | Finish the seven charter goals at Alder Bay |
-| Winter Stores | Fjord Clans | Begin among three stumps from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
+| Winter Stores | Fjord Clans | Begin among three clearings from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
 | A Shared Road | Saffron League | Recover a cache, welcome a neighbouring settlement and complete a caravan or win friendly games |
 | Lantern Fair | Jade Rivers | Blow glass, press oil, ship a Lantern festival commission and host a banquet |
 | The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |

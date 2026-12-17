@@ -38,7 +38,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Version 4
 
-**Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. Leave old settlements intact and guide players to a free hut. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).
+**Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. When loading through version 8, turn harvested tree cells into vacant meadow and preserve the felling dates and any active planting. Keep existing groves intact. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).
 
 ## Version 3
 
