@@ -5,7 +5,7 @@ const Party = Town.Expedition
 const Exchange = Party.Exchange
 const Plan = preload("unification.gd")
 const Disk = preload("../storage/saves.gd")
-const TRADE_TICKS := 13000
+const TRADE_TICKS := 41000
 
 func _init() -> void:
 	for origin in 4:
@@ -20,8 +20,9 @@ func play(origin: int) -> void:
 	var stage := 0
 	var last := -1
 	var disk := Disk.new()
-	for i in 38000:
+	for i in 63000:
 		sim.advance()
+		Plan.Layout.tools(sim,16)
 		if i%10 != 0:
 			continue
 		Plan.expand(sim)
@@ -44,7 +45,7 @@ func play(origin: int) -> void:
 	assert(sim.relics.size()==6 and stage==6)
 	assert(sim.s.guards.filter(func(g): return g.wins > 0).size()==7)
 	assert(sim.s.sites[Plan.CAMP].output >= 11)
-	assert(sim.manifest_limit() == 7+3*6+2)
+	assert(sim.manifest_limit() == 7+3*15+2)
 	for culture in 4:
 		for kind in sim.Communities.SPECIALTIES[culture]:
 			assert(sim.rate(kind) >= 1.25)
@@ -81,6 +82,7 @@ func run_trades(sim) -> void:
 		if depot.output>=10 and s.made.size()==Town.Book.GOODS.size() and s.get("rigged",0):
 			break
 		sim.advance()
+		Plan.Layout.tools(sim,16)
 	for good in Town.Book.GOODS:
 		assert(s.made.get(good,0)>0,"Never made "+good)
 	assert(depot.output>=10 and s.get("rigged",0)>0)
@@ -101,6 +103,7 @@ func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void:
 	while s.tick<deadline:
 		var shells: int = s.shells
 		sim.advance()
+		Plan.Layout.tools(sim,16)
 		if s.mission.is_empty():
 			assert(s.shells>=shells+(0 if games else price))
 			break

@@ -52,7 +52,7 @@ func run() -> void:
 	game.reset_tools()
 	sim.begin(144,"village",3)
 	Plan.start(sim)
-	for i in 16300:
+	for i in 56000:
 		sim.advance()
 		if i%10==0:
 			Plan.expand(sim)

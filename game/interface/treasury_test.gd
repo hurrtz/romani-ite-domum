@@ -23,7 +23,7 @@ func run() -> void:
 	Plan.start(sim)
 	var stage := 0
 	var saw_return := false
-	for i in 20000:
+	for i in 56000:
 		sim.advance()
 		if i%10:
 			continue
