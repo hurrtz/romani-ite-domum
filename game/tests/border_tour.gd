@@ -180,9 +180,9 @@ func action(f:int) -> void:
 			caption("WATCH POST     /     FIRST ARRIVAL","Watch the boundary stones.")
 		1075:
 			assert(Guard.roster(sim.s,post).size()==1)
-			assert(sim.territory.size()-origin.size()==44)
+			assert(sim.territory.size()-origin.size()==52)
 			first=sim.territory.duplicate()
-			caption("WATCH POST     /     ONE GUARD","The first guard claims 44 plots.")
+			caption("WATCH POST     /     ONE GUARD","The first guard claims 52 plots.")
 		1130:
 			game.hidden_ui=false
 			inspect(post)
@@ -198,8 +198,8 @@ func action(f:int) -> void:
 			caption("WATCH POST     /     SECOND ARRIVAL","A second guard extends the border.")
 		1328:
 			assert(Guard.roster(sim.s,post).size()==2)
-			assert(sim.territory.size()-first.size()==8)
-			caption("WATCH POST     /     TWO GUARDS","Eight more plots. A gain of 52 in all.")
+			assert(sim.territory.size()-first.size()==11)
+			caption("WATCH POST     /     TWO GUARDS","Eleven more plots. A gain of 63 in all.")
 
 func camera(f:int) -> void:
 	var t:=f/float(FPS)

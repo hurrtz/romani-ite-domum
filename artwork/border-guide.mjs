@@ -13,8 +13,8 @@ const cues=[
   [23.18,"Green dots mark the land one guard can claim."],
   [27.6,"A finished post still needs a guard to claim land."],
   [32.04,"Watch the boundary stones when the guard steps inside."],
-  [36.23,"Forty-four new plots. Let's request a second guard."],
-  [41.35,"With both guards on duty, we gain another eight plots."]
+  [36.23,"Fifty-two new plots. Let's request a second guard."],
+  [41.35,"With both guards on duty, we gain eleven more plots."]
 ]
 
 function timecode(t) {
