@@ -10,6 +10,17 @@ func _init() -> void:
 	var overlay := Plans.new()
 	var target := G.at(-2,-1)
 	assert(overlay.plots(town,"saw",true).has(target))
+	# A hunter or planter can start a shift while placement stays open.
+	# Its protection changes without an edit to the street network.
+	var hut:=town.of_kind("forester")
+	var b:Dictionary=town.s.sites[hut]
+	var track:Array=town.woodland_walks(hut)[target]
+	for task in ["hunt","tending"]:
+		b[task]={"trail":track}
+		assert(town.can_build(target,"saw",true)=="Wait for the worker to return")
+		assert(not overlay.plots(town,"saw",true).has(target))
+		b.erase(task)
+		assert(overlay.plots(town,"saw",true).has(target))
 	for step in G.STEPS:
 		var n: int = target+step
 		if town.can_build(n,"house",false) == "":

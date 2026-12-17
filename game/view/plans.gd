@@ -63,10 +63,13 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	if checked != key:
 		permitted = {}
 		for cell in sim.open_land:
-			if sim.can_build(cell,kind,automatic,side) == "":
+			if sim.site_issue(cell,kind,automatic,side) == "":
 				permitted[cell] = true
 		checked = key
-	return permitted
+	var free:=permitted.duplicate()
+	for path in sim.field_trips().values():
+		for n in path:free.erase(n)
+	return free
 
 func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if cell < 0:

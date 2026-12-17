@@ -45,6 +45,16 @@ func _init() -> void:
 		sim.reindex()
 		sim.s.land[through-G.SIDE]=""
 		sim.reindex()
+		# A second route exists. An active worker still needs the old
+		# one for the homeward trip.
+		var b:Dictionary=sim.s.sites[origin]
+		b.ready=true
+		b.progress=.1
+		if kind=="lodge":assert(sim.Woodland.begin(sim.s,origin))
+		assert(sim.field_trips()[origin]==[origin,through,source])
+		assert(sim.build(through,"house",false,-G.SIDE)=="Wait for the worker to return")
+		if kind=="lodge":sim.Woodland.finish(sim.s,b)
+		b.progress=0.
 		assert(sim.build(through,"house",false,-G.SIDE)=="")
 		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source+G.SIDE,source]])
 		assert(sim.can_build(through+G.SIDE,"house",false).begins_with("Keep the last trail"))

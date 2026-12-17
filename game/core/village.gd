@@ -243,7 +243,31 @@ func gathering_routes(cell: int, kind: String) -> Array:
 		footpaths[key] = Trails.paths(s,cell,kind)
 	return footpaths[key]
 
+# Keep both halves of an outdoor shift clear until the worker returns.
+# A quarry route is chosen on the current terrain. The other jobs have
+# an explicit trail, which can run past a new building plot.
+func field_trips() -> Dictionary:
+	var trips:={}
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.has("harvest"):trips[cell]=b.harvest.trail
+		elif b.has("tending"):trips[cell]=b.tending.trail
+		elif b.has("hunt"):trips[cell]=b.hunt.trail
+		elif b.kind=="quarry" and b.ready and b.progress>0:
+			var ways:=gathering_routes(cell,"quarry")
+			if ways:trips[cell]=ways.front()
+	if s.mission:trips[s.mission.post]=s.mission.route
+	return trips
+
 func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
+	var reason:=site_issue(cell,kind,auto_road,facing)
+	if reason:return reason
+	for path in field_trips().values():
+		if path.has(cell):return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
+	return ""
+
+# These conditions last until a board change, unlike a trip in progress.
+func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
 	if kind == "yard":
