@@ -1,0 +1,175 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-17",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "picket-aur",
+      "image": "675fd0f2-22ad-43b1-9c77-9985bae7e1c3",
+      "seed": 124665,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "picket-saffron",
+      "image": "7643b19a-b9ef-42e1-aaed-de64d7745b71",
+      "seed": 425554,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "picket-fjord",
+      "image": "d5594e74-b503-4696-92a5-680db13e3fc8",
+      "seed": 426283,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "picket-jade",
+      "image": "71c936c6-4cd4-43b2-bf23-85e468e28981",
+      "seed": 427012,
+      "width": 224,
+      "height": 236
+    },
+    {
+      "piece": "post-aur",
+      "image": "c15b57b5-1920-45ab-b3ca-efee6e0e0566",
+      "seed": 425022,
+      "width": 252,
+      "height": 300
+    },
+    {
+      "piece": "post-saffron",
+      "image": "f91b796e-9ea1-4313-9e70-4b6bf4d1f16a",
+      "seed": 425751,
+      "width": 252,
+      "height": 300
+    },
+    {
+      "piece": "post-fjord",
+      "image": "c85bb9e4-ee53-4f5c-ae3c-7b8e6d3f0bff",
+      "seed": 426480,
+      "width": 252,
+      "height": 300
+    },
+    {
+      "piece": "post-jade",
+      "image": "99180e7b-1d9c-4da2-b49f-791b9811c4d9",
+      "seed": 427209,
+      "width": 252,
+      "height": 300
+    },
+    {
+      "piece": "fort-aur",
+      "image": "0a4bff6d-82d2-4dbb-aff3-fd00ddc6ac77",
+      "seed": 940925,
+      "width": 300,
+      "height": 300
+    },
+    {
+      "piece": "fort-saffron",
+      "image": "1b7cf461-d66f-418a-9bb8-5fe7a4c1bc81",
+      "seed": 127922,
+      "width": 308,
+      "height": 304
+    },
+    {
+      "piece": "fort-fjord",
+      "image": "72484b03-7f96-4baa-ba1f-5359046ab7df",
+      "seed": 126714,
+      "width": 292,
+      "height": 292
+    },
+    {
+      "piece": "fort-jade",
+      "image": "4a278daa-227d-4d0d-b28a-8309df5f5e7f",
+      "seed": 427603,
+      "width": 300,
+      "height": 300
+    },
+    {
+      "piece": "barracks-aur",
+      "image": "026f129f-0e8b-4482-b0c4-f44502704663",
+      "seed": 940728,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "barracks-saffron",
+      "image": "49ca71e9-59ec-4142-a64c-cce5af14f82d",
+      "seed": 941457,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "barracks-fjord",
+      "image": "0df20ca5-0209-43c4-986c-1af162fd3e4f",
+      "seed": 942186,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "barracks-jade",
+      "image": "633cb1d1-f476-4eae-9091-8cdbe7a57549",
+      "seed": 942915,
+      "width": 276,
+      "height": 264
+    },
+    {
+      "piece": "citadel-aur",
+      "image": "14cd655f-68ab-4ede-b65c-431a7bb4a4e2",
+      "seed": 941122,
+      "width": 340,
+      "height": 340
+    },
+    {
+      "piece": "citadel-saffron",
+      "image": "9a7c5d1c-2959-4181-894c-3ba493352211",
+      "seed": 941851,
+      "width": 340,
+      "height": 340
+    },
+    {
+      "piece": "citadel-fjord",
+      "image": "a3a42120-b3e6-498b-a9b6-c82e785a5fee",
+      "seed": 942580,
+      "width": 340,
+      "height": 340
+    },
+    {
+      "piece": "citadel-jade",
+      "image": "57c6fa28-e016-49d5-93f4-3340907628c1",
+      "seed": 943309,
+      "width": 340,
+      "height": 340
+    },
+    {
+      "piece": "quartermaster-aur",
+      "image": "90d95bfe-f4ff-402d-9863-05baefa09cc8",
+      "seed": 941319,
+      "width": 264,
+      "height": 258
+    },
+    {
+      "piece": "quartermaster-saffron",
+      "image": "192e7a95-a992-4a7b-8dec-d6784d9e0948",
+      "seed": 942048,
+      "width": 264,
+      "height": 258
+    },
+    {
+      "piece": "quartermaster-fjord",
+      "image": "0fa1b99c-400a-4eb2-a020-f8d724117e47",
+      "seed": 942777,
+      "width": 264,
+      "height": 258
+    },
+    {
+      "piece": "quartermaster-jade",
+      "image": "29871a48-8728-40ba-a8dc-061afa27db8c",
+      "seed": 943506,
+      "width": 264,
+      "height": 258
+    }
+  ]
+}
