@@ -127,4 +127,4 @@ The generation used a two-storey home, balcony and laundry, with the door on the
 
 ## Tools at the Hall
 
-**Decision · 2026-12-17.** Give the Hall's 36 types of equipment an identifiable silhouette at inventory size. Keep the tool kit trade good distinct from the fitted tools a resident can carry. Use [local sources](tools/sources.json) commissioned via PixelLab with the village's existing kit as the style reference. [Assemble](tools.mjs) the selected transparent 48-pixel sources and the matching key order offline. Run `node artwork/tools.mjs` to rebuild these assets. Verify the sheet, margins and key order with `scripts/check-art`.
+**Decision · 2026-12-17.** Give the Hall's 42 types of equipment an identifiable silhouette at inventory size. Keep the tool kit trade good distinct from the fitted tools a resident can carry. Use [local sources](tools/sources.json) commissioned via PixelLab with the village's existing kit as the style reference. [Assemble](tools.mjs) the selected transparent 48-pixel sources and the matching key order offline. Run `node artwork/tools.mjs` to rebuild these assets. Verify the sheet, margins and key order with `scripts/check-art`.

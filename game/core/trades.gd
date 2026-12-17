@@ -49,7 +49,9 @@ const LABELS := {
 	"book":"Ledger","quill":"Quill","basket":"Basket","hook":"Cargo hook",
 	"rake":"Rake","sieve":"Sieve","tongs":"Tongs","bellows":"Bellows",
 	"file":"File","plane":"Hand plane","awl":"Awl","spindle":"Spindle",
-	"paddle":"Paddle","shield":"Shield","bugle":"Horn","pipes":"Blowpipe"
+	"paddle":"Paddle","shield":"Shield","bugle":"Horn","pipes":"Blowpipe",
+	"shovel":"Sand shovel","slice":"Clay knife","sledge":"Sledgehammer",
+	"die":"Coin die","driver":"Hoop driver","pestle":"Pestle"
 }
 
 # A tools crate is a trade good. A fitted tool belongs to a particular
@@ -66,12 +68,12 @@ const KIT := {
 	"Mule keeper":"crook","Beekeeper":"basket","Apple grower":"sickle","Cider maker":"pail",
 	"Dairy farmer":"pail","Cheesemaker":"ladle","Brewer":"ladle","Fire tender":"rake",
 	"Innkeeper":"book","Server":"pail","Cook":"pan","Kitchen hand":"knife",
-	"Olive grower":"hoe","Picker":"basket","Presser":"block","Jar keeper":"pail",
-	"Clay digger":"spade","Potter":"awl","Salt raker":"rake","Gold washer":"sieve",
-	"Iron miner":"pick","Sand digger":"spade","Sifter":"sieve","Glassblower":"pipes","Glazier":"file",
-	"Coiner":"hammer","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
-	"Smith":"tongs","Striker":"hammer","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
-	"Joiner":"saw","Cabinetmaker":"plane","Cooper":"plane","Hoop fitter":"mallet",
+	"Olive grower":"hoe","Picker":"basket","Presser":"pestle","Jar keeper":"pail",
+	"Clay digger":"slice","Potter":"awl","Salt raker":"rake","Gold washer":"sieve",
+	"Iron miner":"pick","Sand digger":"shovel","Sifter":"sieve","Glassblower":"pipes","Glazier":"file",
+	"Coiner":"die","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
+	"Smith":"tongs","Striker":"sledge","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
+	"Joiner":"saw","Cabinetmaker":"plane","Cooper":"plane","Hoop fitter":"driver",
 	"Instructor":"bugle","Drill leader":"shield",WATCH:"shield"
 }
 
@@ -82,6 +84,11 @@ static func tools() -> Dictionary:
 	var result := {}
 	for kit in KIT.values():
 		result[kit]=result.get(kit,0)+1
+	# Two construction teams can start together. Never spend the
+	# toolsmith's striking hammer or an extractor's shovel on a build.
+	result.spade+=2
+	result.hammer+=1
+	result.block+=1
 	result.mallet+=1
 	result.shield+=4
 	return result

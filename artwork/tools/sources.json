@@ -326,6 +326,60 @@
       "seed": 39201,
       "max_colors": 28,
       "subject": "Glass blower's long iron blowing tube with a bright orange molten glass bubble at the end"
+    },
+    {
+      "piece": "shovel",
+      "image": "aca8dd6e-97ce-546a-bda5-697fe3b26098",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A very broad square metal shovel for lifting sand with a beechwood handle and wrapped grip, blue steel rectangular blade and turned up sides at bottom left"
+    },
+    {
+      "piece": "slice",
+      "image": "1077fa78-da8d-59de-a2ae-cea0db103263",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A clay digger's heavy rectangular steel turf cutter on a short thick wooden T handle. A wide blue trapezoidal chisel blade and light iron edge at bottom left. A single sturdy tool"
+    },
+    {
+      "piece": "sledge",
+      "image": "df9e2ed5-4d95-58a5-aa01-ba565a5dd6d6",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A blacksmith's large two handed sledge hammer with big rectangular dark steel head with slanted end corners at top right, bright white shine along its bevels and long smooth warm ash handle wrapped in red leather at bottom left"
+    },
+    {
+      "piece": "die",
+      "image": "1b814cf6-decf-5c99-97c2-3c7021e4abcb",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A hand-held medieval cylindrical steel coin striking die with an engraved gold face showing a tiny six-pointed star, bright raised golden rim and a notched dark blue barrel held with a brass band"
+    },
+    {
+      "piece": "driver",
+      "image": "f5234718-d107-5c64-83bd-e0aa3e5306e0",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A cooper's traditional hoop-setting driver, dark blue steel chisel with broad notched end, wrapped leather hand grip and brass cap for striking with a mallet"
+    },
+    {
+      "piece": "pestle",
+      "image": "b9954595-2c0f-51b6-9a0d-438067ff3898",
+      "width": 48,
+      "height": 48,
+      "seed": 59471,
+      "max_colors": 28,
+      "subject": "A single olive wood hand pestle, a long narrow hand-carved wooden handle with bands of brass flaring out to a heavy smooth round crushing end at the bottom left, with beautiful wood grain"
     }
   ],
   "prompt": "One isolated object on a completely transparent background. {subject}. Clear iconic silhouette recognizable when displayed tiny, rich saturated flat pixel clusters with selective dark plum outlines, warm light and polished highlights like a high quality medieval inventory sprite. Diagonal composition, the object nearly fills a square tile with a small margin. No text, no decorations, no frame, no ground or people."

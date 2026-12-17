@@ -141,8 +141,8 @@ func chest(on, x: float, y: float) -> void:
 	var tools:=Trades.LABELS.keys()
 	for i in tools.size():
 		var key: String=tools[i]
-		var at:=Vector2(x+floori(i/12.0)*312,y+140+(i%12)*37)
-		var box:=Rect2(at,Vector2(300,34))
+		var at:=Vector2(x+floori(i/14.0)*312,y+140+(i%14)*32)
+		var box:=Rect2(at,Vector2(300,30))
 		var title: String=Trades.LABELS[key]
 		var selected: bool=kit==key
 		var trades: Array=[]
@@ -153,12 +153,12 @@ func chest(on, x: float, y: float) -> void:
 		var free: int=s.equipment[key]-held.get(key,0)
 		on.plate(box,on.GOLD if selected else (on.JADE if hot else on.OCEAN),4)
 		if selected: on.plate(box.grow(-1),Color("784323"),3)
-		Outfit.icon(on,key,at+Vector2(20,17),30)
-		on.write(title,at.x+42,at.y+23,15,on.ORANGE if low else on.IVORY,on.heavy)
+		Outfit.icon(on,key,at+Vector2(19,15),28)
+		on.write(title,at.x+38,at.y+20,14,on.ORANGE if low else on.IVORY,on.heavy)
 		for j in 3:
 			var number: int=[free,held.get(key,0),used.get(key,0)][j]
 			var color: Color=on.FAINT if j else (on.MINT if free else on.ORANGE)
-			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,34)),15,color)
+			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,30)),15,color)
 	var crates: int=on.sim.available(G.HOME,"tools")
 	var roles: Array=[]
 	for job in Trades.KIT:

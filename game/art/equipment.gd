@@ -3,4 +3,4 @@ extends RefCounted
 
 const ROW := 6
 const TILE := 48
-const KEYS := ["spade","hammer","mallet","block","chisel","axe","saw","pick","sickle","shears","hoe","bow","rod","pan","ladle","knife","peel","crook","shuttle","pail","book","quill","basket","hook","rake","sieve","tongs","bellows","file","plane","awl","spindle","paddle","shield","bugle","pipes"]
+const KEYS := ["spade","hammer","mallet","block","chisel","axe","saw","pick","sickle","shears","hoe","bow","rod","pan","ladle","knife","peel","crook","shuttle","pail","book","quill","basket","hook","rake","sieve","tongs","bellows","file","plane","awl","spindle","paddle","shield","bugle","pipes","shovel","slice","sledge","die","driver","pestle"]
