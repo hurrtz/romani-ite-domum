@@ -5,6 +5,7 @@ const G=Village.G
 const Doors=Village.Entrances
 const Store=Village.Relay.FlagStore
 const Party=preload("../core/expedition.gd")
+const Hunt=preload("../core/hunter.gd")
 const Founders=preload("founders.gd")
 
 # Prior to v7 a single frontage could serve every street around a
@@ -171,6 +172,31 @@ static func party(s:Dictionary) -> bool:
 	m.route=trail
 	return true
 
+# An old foundation could interrupt an active trail. Keep the same stage
+# and fraction of the swing, walk or planting cycle on an open detour.
+static func field(s:Dictionary, cell:int, b:Dictionary, action:String, work) -> void:
+	var job:Dictionary=b[action]
+	if not job.trail.slice(1).any(func(n):return s.sites.has(n)):return
+	var path:Array=Village.Trails.woods(s,cell).get(job.trail[-1],[])
+	if not path:
+		# No possible return. Release the claim for another shift. No
+		# unearned goods enter stock and planted saplings keep growing.
+		if action=="hunt":
+			var animal:Dictionary=s.wildlife[job.animal]
+			animal.erase("hunter")
+			animal.next=s.tick+10
+		b.erase(action)
+		b.progress=0.
+		return
+	var before:Array=work.times(job)
+	var stage:int=work.phase(job,b.progress)
+	var start:float=before[stage-1] if stage else 0.
+	var ratio:=clampf(inverse_lerp(start,before[stage],b.progress),0.,1.)
+	job.trail=path
+	if action=="harvest":job.turns=Village.Woodland.turns(b.facing,path[1]-cell)
+	var after:Array=work.times(job)
+	b.progress=lerpf(after[stage-1] if stage else 0.,after[stage],ratio)
+
 static func upgrade(s: Dictionary) -> bool:
 	var old:=Village.Sections.new(s)
 	if not old.complete:return false
@@ -187,6 +213,11 @@ static func upgrade(s: Dictionary) -> bool:
 		if not b.facing:
 			b.boxed=true
 			b.facing=Doors.district(s,site)
+	for site in s.sites:
+		var b:Dictionary=s.sites[site]
+		if b.has("harvest"):field(s,site,b,"harvest",Village.Woodland)
+		if b.has("tending"):field(s,site,b,"tending",Village.Forester)
+		if b.has("hunt"):field(s,site,b,"hunt",Hunt)
 	var town:=Village.new()
 	town.s=s
 	if not reconnect(town,previous) or not cargo(town) or not party(s):return false

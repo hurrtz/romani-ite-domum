@@ -141,7 +141,30 @@ func enclosed(on_lane:bool) -> void:
 	invalid.state.sites[site].boxed=true
 	assert(not disk.valid(invalid))
 
+func detour() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var state:=sim.s
+	var home:int=sim.of_kind("lodge")
+	var b:Dictionary=state.sites[home]
+	for i in 310:
+		sim.advance()
+		if b.has("harvest"):break
+	var before:Array=b.harvest.trail.duplicate()
+	# The old hand walked past an occupied plot before reaching the tree.
+	b.harvest.trail=[home,home+1]+before
+	b.harvest.erase("turns")
+	var ends:=sim.Woodland.times(b.harvest)
+	b.progress=lerpf(ends[3],ends[4],.625)
+	var record:={"version":Disk.VERSION,"state":state,"center":Vector2.ZERO,"zoom":1.0}
+	assert(not disk.valid(record))
+	Disk.Fronts.field(state,home,b,"harvest",sim.Woodland)
+	assert(disk.valid(record) and b.harvest.trail==before)
+	ends=sim.Woodland.times(b.harvest)
+	assert(is_equal_approx(b.progress,lerpf(ends[3],ends[4],.625)))
+
 func _init() -> void:
+	detour()
 	enclosed(true)
 	enclosed(false)
 	former_expedition()

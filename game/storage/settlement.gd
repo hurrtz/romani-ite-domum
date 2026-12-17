@@ -214,6 +214,10 @@ static func valid(s: Dictionary) -> bool:
 		if s.cuts.is_empty(): return false
 		for cell in s.cuts:
 			if not cell is int or not s.roads.has(cell) or not is_same(s.cuts[cell],true): return false
+	if s.sites[G.HOME].has("facing"):
+		for b in s.sites.values():
+			for task in ["harvest","hunt","tending"]:
+				if b.has(task) and b[task].trail.slice(1).any(func(n):return s.sites.has(n)):return false
 	var graph:=Village.Sections.new(s)
 	var claims: Dictionary=s.equipment.duplicate()
 	for id in s.people:
