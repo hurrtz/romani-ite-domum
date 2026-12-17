@@ -32,7 +32,7 @@ func modal_panel() -> void:
 		"audio": sound_settings()
 		"saves": slots()
 		"new": game.free_play.draw(self)
-		"restore","overwrite","recovery","exit_error","unsaved": save_question()
+		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
@@ -127,6 +127,7 @@ func save_question() -> void:
 		"overwrite": ["Replace this slot?", "The current island will replace the previous manual save in this slot.", "Save here", "overwrite"],
 		"recovery": ["Could not resume", "Neither automatic save could be read. Both files are protected. Start or load another island and use a manual slot to save your progress.", "Load island", "saves"],
 		"unsaved": ["Leave this island?", "Autosave is off to protect the original files. Use a manual slot to keep your progress before returning to the main menu.", "Leave without saving", "return_now"],
+		"exit_story": ["Chapter record pending", "Your result is still in memory. Back lets you try again. A finished island in a save slot can restore the result later.", "Quit without record", "leave"],
 		"exit_error": ["Could not save", "Check available disk space and try again. Leaving now will lose unsaved changes.", "Leave without saving", "leave"]
 	}[game.modal]
 	if game.modal=="restore" and game.front:

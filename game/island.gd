@@ -14,6 +14,7 @@ const G = preload("core/grid.gd")
 const Book = preload("core/catalog.gd")
 const Landscape = preload("view/landscape.gd")
 const Saves = preload("storage/saves.gd")
+const Journal = preload("storage/journal.gd")
 const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
@@ -38,6 +39,7 @@ var accumulator := 0.0
 var capture := ""
 var isolated := false
 var disk := Saves.new()
+var journal := Journal.new()
 var slot_info := {}
 var shelf := "Village"
 var commodity := ""
@@ -124,6 +126,8 @@ func _ready() -> void:
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
 	isolated = isolated or not capture.is_empty() or "--sandbox" in OS.get_cmdline_user_args()
+	if not isolated:
+		journal = Journal.new(disk.folder)
 	size_window()
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
@@ -162,11 +166,14 @@ func _notification(what: int) -> void:
 		quit_safely()
 
 func quit_safely() -> void:
-	if front or isolated or write_protected or store_game("auto"):
-		shutdown()
-	else:
+	if not front and not isolated and not write_protected and not store_game("auto"):
 		hidden_ui = false
 		modal = "exit_error"
+	elif not journal.retry():
+		hidden_ui = false
+		modal = "exit_story"
+	else:
+		shutdown()
 
 func shutdown() -> void:
 	set_process(false)
@@ -241,6 +248,9 @@ func resume_game(slot: String) -> bool:
 		tell("Recovered the last valid backup")
 	else:
 		tell("Welcome back to " + sim.town_name())
+	if sim.s.has("campaign") and sim.s.campaign.done>0:
+		if journal.finish(sim.s)!=OK:
+			tell(journal.notice())
 	sound.narrator.speak("resume")
 	return true
 
@@ -270,6 +280,33 @@ func begin_island() -> void:
 	town.begin(next_seed,next_mode,next_culture,next_options)
 	if embark(town):
 		sound.narrator.speak("welcome" if next_mode=="village" else next_mode)
+
+func begin_chapter(port: int, people: int) -> bool:
+	if not front or port>journal.unlocked or port not in range(Sim.Lanterns.PORTS.size()):
+		return false
+	var town := Sim.new()
+	Sim.Lanterns.start(town,port,people)
+	if not embark(town):
+		return false
+	sound.narrator.speak("story%d"%port)
+	return true
+
+# Stop the game clock on the exact step of completion, even at 4×. The
+# saved time is permanent. Resuming the island never repeats this scene.
+func step() -> bool:
+	sim.advance()
+	if not sim.s.has("campaign") or sim.s.campaign.done!=sim.s.tick:
+		return false
+	journal.finish(sim.s)
+	if not write_protected:
+		store_game("auto")
+	press_reset()
+	modal = "arrival"
+	accumulator = 0.0
+	sound.narrator.clear()
+	sound.narrator.speak("landfall%d"%sim.s.campaign.port)
+	sound.cue("discovery")
+	return true
 
 func save_frame() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -306,8 +343,9 @@ func _process(delta: float) -> void:
 					tell(save_issue)
 		accumulator += minf(delta, 0.2) * speed
 		while accumulator >= Sim.STEP:
-			sim.advance()
 			accumulator -= Sim.STEP
+			if step():
+				break
 		var move := Vector2.ZERO
 		if is_processing_input():
 			move = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
@@ -729,6 +767,7 @@ func act(command: String) -> void:
 		"volume":
 			if parts.size()==3:
 				sound.level(arg,parts[2].to_int())
+		"retry": journal.retry()
 		"quit": quit_safely()
 		"leave": shutdown()
 		"saves":

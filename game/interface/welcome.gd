@@ -1,9 +1,10 @@
 extends RefCounted
 
+const Story = preload("../core/lanterns.gd")
 const Sign = preload("../art/wordmark.png")
 const Pen = preload("../view/brush.gd")
 const ALLOWED := [
-	"title","menu","help","topic","close","dismiss","quit","full","continue",
+	"title","leave","retry","menu","help","topic","close","dismiss","quit","full","continue",
 	"saves","load","restore","new","begin","seed","option","mode","culture",
 	"audio","music","effects","voices","captions","listen","volume"
 ]
@@ -23,6 +24,7 @@ func open(game) -> void:
 			current = {
 				"name":record.get("name","Island"),"day":record.get("day",1),
 				"backup":record.get("recovered",false),"seed":town.seed,
+				"port":town.campaign.port if town.has("campaign") else -1,
 				"mode":town.get("mode","village"),"culture":town.culture,"options":town.options
 			}
 	game.reset_tools()
@@ -44,6 +46,8 @@ func list_actions() -> void:
 	entries.clear()
 	if current:
 		var label := "%s   ·   Day %d"%[current.name,current.day]
+		if current.port>=0:
+			label = "Chapter %s   ·   "%Story.ROMAN[current.port]+label
 		if current.backup: label += "   ·   Backup"
 		entries.append(["continue","Continue",label,"hall"])
 	entries.append(["new","Free play","Choose your island and people","mill"])

@@ -14,4 +14,4 @@ Starting a new island with **Set sail** confirms the displayed checkpoint notice
 
 ## Lantern Route
 
-A victory opens the next island and stamps the finished one. Keep the fastest finish per island and per community, even after replacing an island or starting free play. Replaying a chapter is optional. A damaged chapter stamp cannot remove the other stamps. If a stamp cannot be saved, explain the problem and allow a retry. Loading a finished settlement can restore its stamp.
+A victory opens the next island and stamps the finished one. Keep the fastest finish per island and per community, even after replacing an island or starting free play. Replaying a chapter is optional. A damaged chapter stamp cannot remove the other stamps. If a stamp cannot be saved, explain the problem and allow a retry. Loading a finished settlement can restore its stamp. On completing a chapter at any speed pause on that exact tick and save automatically unless protection is on. Keep the time unchanged when the player continues. The [session test](chapters_test.gd) follows a real charter through pause, resume, replay and record recovery.
