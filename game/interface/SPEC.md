@@ -79,3 +79,5 @@ From Council or the map, open a joined village. See how the village joined, its 
 **Decision · 2026-12-17.** Mark game in reach when placing a hunter’s hut. Show the area a hunter can walk, the nearby animal count, the current animal and both racks. From the hut or the ledger, inspect all sources for hides. Keep the chosen source when switching between supply and the production map. A different view never reroutes deliveries. See the [walkthrough](gamekeeper_test.gd) and Woodland in the [handbook](handbook.gd).
 
 In the storehouse, [choose a good](stores_test.gd) from the five shelves. Show island totals beside each option. Show the selected stock, incoming deliveries, target and outstanding amount at the store itself. Allow return to the Hall and keep the visiting town read-only.
+
+The trading house shows [all six merchant orders](merchants_test.gd), required goods, island totals and payout. Trace any item through supply. Allow a single shipment, repeated deliveries or cancellation. Show whether an order is active or already fulfilled.

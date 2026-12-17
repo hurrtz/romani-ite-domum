@@ -67,6 +67,9 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 	if kind == "yard":
 		s.sites[cell].stage = 0
+	if kind=="factor":
+		s.sites[cell].order = -1
+		s.sites[cell].repeat = false
 	if kind=="store":
 		s.sites[cell].stocking = ""
 	if kind=="terrace":

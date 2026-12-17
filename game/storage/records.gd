@@ -26,6 +26,13 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	for field in ["output","served"]:
 		if not b.get(field) is int or b[field]<0:
 			return false
+	if b.kind=="factor":
+		if not b.get("repeat") is bool or not b.get("order") is int or b.order < -1 or b.order>=Book.COMMISSIONS.size():
+			return false
+		if (b.order<0 and b.repeat) or (not b.ready and b.order>=0):
+			return false
+	elif b.has("order") or b.has("repeat"):
+		return false
 	if b.kind=="store":
 		if not b.get("stocking") is String or (b.stocking!="" and (not b.ready or not Book.GOODS.has(b.stocking))):
 			return false
@@ -55,6 +62,13 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 static func base(s: Variant) -> bool:
 	if not s is Dictionary or not s.get("seed") is int:
 		return false
+	if not s.get("commissions",{}) is Dictionary:
+		return false
+	for order in s.get("commissions",{}):
+		if not order is int or order<0 or order>=Book.COMMISSIONS.size():
+			return false
+		if not s.commissions[order] is int or s.commissions[order]<1:
+			return false
 	if s.has("last_supplier") and (not s.last_supplier is int or s.last_supplier<0 or s.last_supplier>=G.COUNT):
 		return false
 	for field in ["tick","chapter","orders","shells","deliveries","eaten"]:

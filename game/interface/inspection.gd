@@ -34,6 +34,11 @@ static func details(sim, cell: int) -> String:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
 		"barracks": return "%d of %d guards   ·   %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
+		"factor":
+			if b.order<0:
+				return "Orders fulfilled here   ·   %d" % b.output
+			var order: Dictionary = sim.paying(Book.COMMISSIONS[b.order])
+			return "%s   ·   %d shells   ·   %s" % [order.name,order.pay,"Repeat" if b.repeat else "Once"]
 		"market": return sim.contract().name + "   ·   %d shells" % sim.contract().pay
 		"inn": return "Order   ·   %s for %d s   ·   %d served" % [sim.menu(b).name,sim.menu(b).seconds,b.output]
 		"wharf": return sim.order().name + "   ·   %d shells" % sim.order().pay
@@ -66,6 +71,7 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
+		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
 		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
 		"terrace": return sim.servings(b,sim.s.tick)/3.0
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
@@ -157,7 +163,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 		for i in rows.size():
 			var row: Dictionary = rows[i]
 			var good: String = row.good
-			var step := 26 if rows.size()==4 and b.ready and Book.RECIPES.has(b.kind) else 35
+			var compact: bool = b.kind=="factor" or (rows.size()==4 and Book.RECIPES.has(b.kind))
+			var step := 26 if b.ready and compact else 35
 			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
 			if store:
@@ -214,6 +221,11 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
+	if b.kind=="factor" and b.ready and not b.closing:
+		if b.order<0:
+			on.lines("Choose one of six orders for the trading house. These merchants are independent of ships and the market.",p.x+3,p.y+29,312,15,on.FAINT,20)
+		if not on.game.watching:
+			on.button(Rect2(p+Vector2(0,120),Vector2(326,38)),"Merchant orders","merchants",true,"Choose a one-time or repeating order","scales",15)
 	if store and not b.closing:
 		var hint := "Supplies nearby orders. Pausing stops new deliveries to this building." if b.stocking else "Choose a good from the Hall or a workshop. Local orders use the shortest available route."
 		on.lines(hint,p.x+3,p.y+(79 if b.stocking else 32),318,15,on.FAINT,18)

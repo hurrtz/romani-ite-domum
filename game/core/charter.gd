@@ -120,6 +120,7 @@ func status(cell: int) -> String:
 			return "Ready to plant" if not Forester.choose(s,cell).is_empty() else "Waiting for stumps or orders"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
+		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
 		"market": return "Packing the order"
 		"inn": return "Preparing the "+menu(b).name.to_lower()
 		"barracks": return "Recruiting a guard"

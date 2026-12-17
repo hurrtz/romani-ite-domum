@@ -122,6 +122,18 @@ func order_menu(cell: int, banquet: bool) -> String:
 		b.progress = 0.0
 	return ""
 
+func commission(cell: int, index: int, repeat_order: bool) -> String:
+	var b: Dictionary = s.sites.get(cell,{})
+	if b.get("kind")!="factor" or not b.ready or b.closing:
+		return "Choose a working trading house"
+	if index < -1 or index>=Book.COMMISSIONS.size():
+		return "Choose a merchant order"
+	if index!=b.order:
+		b.progress = 0.0
+		b.order = index
+	b.repeat = repeat_order and index>=0
+	return ""
+
 func provision(cell: int, good: String) -> String:
 	var b: Dictionary = s.sites.get(cell,{})
 	if b.get("kind")!="store" or not b.ready or b.closing:
@@ -134,6 +146,8 @@ func provision(cell: int, good: String) -> String:
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
+	if b.kind=="factor":
+		return Book.COMMISSIONS[b.order].cargo if b.order>=0 else {}
 	if b.kind=="store":
 		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
@@ -157,9 +171,9 @@ func needs(b: Dictionary) -> Dictionary:
 	return {}
 
 func input_count(cell: int, good: String) -> int:
-	# A post or inn can receive an order while returning the same good.
+	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind=="inn" else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -252,7 +266,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store"]:
+		if not b.has("beds") and b.kind not in ["inn","store","factor"]:
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -341,6 +355,8 @@ func work_seconds(site: Dictionary) -> float:
 		return Woodland.times(site.harvest).back()
 	if site.kind == "barracks":
 		return Garrison.RECRUIT_SECONDS
+	if site.kind=="factor":
+		return 14.0
 	if site.kind == "market":
 		return 8.0
 	if site.kind == "inn":
@@ -461,6 +477,23 @@ func work(cell: int) -> void:
 			b.output += 1
 			if announce:
 				notify("%s at the inn  ·  Workshops run %d%% faster" % [service.name,service.boost], service.name.to_lower())
+		return
+	if b.kind=="factor":
+		if b.order<0 or not missing(cell).is_empty():
+			return
+		b.progress += STEP
+		if b.progress+.0001 >= work_seconds(b):
+			var paid := paying(Book.COMMISSIONS[b.order])
+			consume(b,paid.cargo)
+			b.progress = 0.0
+			b.output += 1
+			s.shells += paid.pay
+			if not s.has("commissions"):
+				s.commissions = {}
+			s.commissions[b.order] = s.commissions.get(b.order,0)+1
+			if not b.repeat:
+				b.order = -1
+			notify("%s  ·  +%d shells" % [paid.name,paid.pay],"trade")
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():

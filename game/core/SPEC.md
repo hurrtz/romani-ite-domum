@@ -141,3 +141,5 @@ Friendly games cost a provision per traveller plus a meal and a cider for the te
 Each free harness reaching the Hall outfits one mule team. Give fitted teams a further 15% travel speed and mark them with a red saddle pad in the world and a speed readout in the carrier panel.
 
 A storehouse keeps up to eight units of one selected good for nearby orders. Replenishment normally follows workshop and building orders. A high priority storehouse can request earlier. Pausing suspends replenishment while allowing outgoing deliveries. Change or stop a stocking order to send spare supplies back to the Hall.
+
+The trading house offers [six commissions](catalog.gd) in any order. Request one shipment or a standing order. Keep food, containers and finished work in the order until packing ends after 14 seconds. Count and pay for a shipment once. The Harbour bell adds two shells. Even with that bonus the price stays below the cost of importing the whole order. Changing merchants restarts packing and sends unneeded stock back. Switching between one shipment and repeat preserves progress.

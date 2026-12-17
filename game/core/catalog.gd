@@ -21,6 +21,7 @@ const SHELVES := {
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"factor":"Trading house",
 	"store":"Storehouse",
 	"quartermaster":"Quartermaster",
 	"terrace":"Terraced homes",
@@ -44,12 +45,13 @@ const GROUPS := {
 	"Village": ["house", "well", "wharf", "market", "light", "yard","terrace","store"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
-	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler"],
+	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","factor"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster"]
 }
 const DESCRIPTIONS := {
+	"factor":"Packs special orders for merchants abroad.",
 	"store":"Keeps eight units of a chosen good near its users.",
 	"quartermaster":"Packs ten provisions for long expeditions.",
 	"terrace":"Houses three families and adds nine delivery slots.",
@@ -108,6 +110,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"factor":{"board":5,"stone":3,"cloth":2},
 	"store":{"board":3,"stone":3},
 	"quartermaster":{"board":5,"stone":4,"iron":1},
 	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},
@@ -204,6 +207,14 @@ const BANQUET := {"meal":2,"cider":1}
 const SERVICE := [
 	{"name":"Feast","cargo":FEAST,"boost":20,"seconds":45},
 	{"name":"Banquet","cargo":BANQUET,"boost":40,"seconds":60}
+]
+const COMMISSIONS := [
+	{"name":"Harbour library","cargo":{"furniture":3,"glass":2},"pay":39},
+	{"name":"Mountain route","cargo":{"harness":2,"barrel":1},"pay":28},
+	{"name":"Lantern festival","cargo":{"oil":3,"glass":2},"pay":25},
+	{"name":"Winter kitchen","cargo":{"cured":4,"barrel":1,"oil":1},"pay":26},
+	{"name":"The guildhall","cargo":{"fittings":2,"furniture":1},"pay":17},
+	{"name":"Long voyages","cargo":{"barrel":2,"ration":5},"pay":38}
 ]
 const CONTRACTS := [
 	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"pay":16},
