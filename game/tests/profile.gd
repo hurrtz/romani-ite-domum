@@ -7,6 +7,11 @@ var game
 func _init() -> void:
 	run.call_deferred()
 
+func usage(label: String) -> void:
+	var elapsed := Time.get_ticks_msec()
+	var textures := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/1048576.0
+	print("%s | %d ms since engine start | %.1f MiB allocated textures"%[label,elapsed,textures])
+
 func measure(label: String) -> void:
 	for i in 45:
 		await process_frame
@@ -31,6 +36,7 @@ func run() -> void:
 	game.set_process_input(false)
 	await process_frame
 	await RenderingServer.frame_post_draw
+	usage("First frame")
 	print("Render size ",root.get_texture().get_image().get_size())
 	await measure("Starting village")
 	game.sim.begin(144,"race")
@@ -47,5 +53,6 @@ func run() -> void:
 	Growth.expand(game.sim)
 	var town = game.shown()
 	await measure("Expanded island, %d plots, %d carriers at 4x" % [town.s.sites.size(),town.s.carriers.size()])
+	usage("Full town")
 	print("PASS frame sampling")
 	await game.shutdown()
