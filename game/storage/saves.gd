@@ -45,7 +45,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
+		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
 			return false
 	return not towns.is_empty()
 

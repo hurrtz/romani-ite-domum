@@ -1,0 +1,54 @@
+extends RefCounted
+
+const G=preload("grid.gd")
+const HERE:=-1
+const RETURN_TICKS:=120
+const TOWER_REACH:=15.
+const SCOUT_REACH:=4.4
+
+# The island owns its own survey. Neither the camera nor a playtest
+# override can make a discovery, grant territory or alter a saved map.
+static func circle(lit:Dictionary,cell:int,radius:float) -> void:
+	for n in G.near(cell,radius):lit[n]=true
+
+static func rebuild(town) -> void:
+	var s:Dictionary=town.s
+	var lit:={}
+	var exploring:={}
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind=="hall":
+			circle(lit,cell,town.HALL_RADIUS+1.6)
+		elif b.has("beds"):
+			var guards:int=town.on_watch(cell)
+			if guards:circle(lit,cell,town.Garrison.radius(b.kind,guards)+1.6)
+		elif b.kind=="lookout" and b.ready and not b.closing and not b.paused and town.connected(cell) and town.Assignments.ready(b):
+			circle(exploring,cell,TOWER_REACH)
+	for trip in s.get("patrols",{}).values():
+		if trip.has("at"):circle(exploring,trip.at,SCOUT_REACH if trip.job=="scout" else 2.2)
+	lit.merge(exploring)
+	if not s.has("sight"):
+		s.sight={}
+		# Chart the locations of contacts retained by an older save.
+		for place in s.landmarks:
+			if s.landmarks[place].found>=0:s.sight[place]=s.tick
+	for cell in s.sight:
+		if s.sight[cell]==HERE and not lit.has(cell):s.sight[cell]=s.tick
+	for cell in lit:s.sight[cell]=HERE
+	town.exploring=exploring
+	town.sight_revision+=1
+
+static func light(s:Dictionary,cell:int,partial:=0.) -> float:
+	if not s.sight.has(cell):return 0.
+	var seen:int=s.sight[cell]
+	if seen==HERE:return 1.
+	return 1.-.62*smoothstep(0.,RETURN_TICKS,s.tick+partial-seen)
+
+static func valid(s:Dictionary) -> bool:
+	if not s.has("sight"):return true
+	if not s.sight is Dictionary or s.sight.size()>G.COUNT:return false
+	for cell in s.sight:
+		if not cell is int or cell<0 or cell>=G.COUNT:return false
+		var seen=s.sight[cell]
+		if not seen is int or seen<HERE or seen>s.tick:return false
+	return true

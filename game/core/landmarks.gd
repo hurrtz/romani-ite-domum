@@ -106,7 +106,7 @@ static func discover(town) -> Dictionary:
 	var relics := {}
 	for cell in s.landmarks:
 		var e: Dictionary = s.landmarks[cell]
-		if e.found < 0 and town.territory.has(cell):
+		if e.found < 0 and (town.territory.has(cell) or town.exploring.has(cell)):
 			e.found = s.tick
 			town.notify("Discovered %s  ·  See Council" % NAMES[e.id],"discovery")
 		if e.resolved >= 0:

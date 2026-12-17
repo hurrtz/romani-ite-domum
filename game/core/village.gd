@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Blueprint = preload("blueprints.gd")
+const Vision=preload("vision.gd")
 const Lots = preload("building_sites.gd")
 const Relief=preload("relief.gd")
 const Granite=preload("granite.gd")
@@ -48,9 +49,23 @@ var crossings := {}
 var footpaths := {}
 var revision := 0
 var notices := []
+var exploring:={}
+var sight_revision:=0
+var revealed:=false
+
+func sees(cell:int) -> bool:
+	return revealed or s.sight.get(cell,-2)==Vision.HERE
+
+func charted(cell:int) -> bool:
+	return revealed or s.sight.has(cell)
+
+func update_sight() -> void:
+	Vision.rebuild(self)
+	relics = Landmarks.discover(self)
 
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
+	revealed=false
 	s = {
 		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
@@ -154,7 +169,7 @@ func reindex() -> void:
 	linked = G.connected(s.roads,sections.owner)
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
-	relics = Landmarks.discover(self)
+	update_sight()
 	paths.clear()
 	refresh_land()
 
