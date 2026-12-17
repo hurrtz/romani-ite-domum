@@ -14,7 +14,8 @@ func _init() -> void:
 		var home := sim.of_kind("pier")
 		var lane := Activity.channel(sim,home,true)
 		var path := Activity.tour(sim,home,lane)
-		assert(path[1].distance_to(lane[0])<25)
+		assert(path[0]==G.pos(home)+Activity.Way.Doors.entry(sim.s,home))
+		assert(path[-1].distance_to(lane[0])<25)
 		var b: Dictionary = sim.s.sites[home]
 		assert(Fleet.skiff(sim,home,4.0,lane,0)[3]==Fleet.Stage.MOORED)
 		Shift.staff(sim,home)

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Way = preload("walkway.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
@@ -29,34 +30,30 @@ static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVect
 static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2Array:
 	var home := G.pos(cell)
 	var kind: String = town.s.sites[cell].kind
-	var points := PackedVector2Array()
-	if kind == "pier":
-		if lane.is_empty():
-			lane = channel(town,cell,true)
-		return dock(cell,lane,true)
-	elif kind=="quarry":
-		var ways: Array = town.gathering_routes(cell,kind)
-		if not ways.is_empty():
-			for n in ways.front():
-				points.append(G.pos(n))
-		if points.size() > 1:
-			var diff := points[1]-home
-			points[0] = home + Vector2(signf(diff.x)*21,signf(diff.y)*12)
-			var toward := (points[-2]-points[-1]).normalized()
-			points[-1] += Vector2(toward.x*19,12)
-	if points.size() < 2:
-		points = PackedVector2Array([home+Vector2(-12,10),home+Vector2(12,21)])
-	return points
+	var sill:=Way.Doors.entry(town.s,cell)
+	if kind=="pier":
+		if lane.is_empty():lane=channel(town,cell,true)
+		var planks:=dock(cell,lane,true)
+		var path:=Way.yard(town.s,cell,planks[0]-home)
+		path.append(planks[1])
+		return path
+	if kind=="quarry":
+		var ways:Array=town.gathering_routes(cell,kind)
+		if ways:
+			var trail:Array=ways.front()
+			var ridge:=G.pos(trail[-1])
+			var toward:=(G.pos(trail[-2])-ridge).normalized()
+			return Way.trail(town.s,trail,sill,ridge+Vector2(toward.x*19,12))
+	return Way.yard(town.s,cell,Vector2(12,21))
 
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:
 	var site: Dictionary = town.s.sites[cell]
 	var extra: float = town.STEP*town.rate(site.kind)*alpha if town.producing(cell) else 0
 	var phase: float = (site.progress+extra)/town.work_seconds(site)
 	var amount := clampf(minf(phase,1.0-phase)*(10.0 if site.kind=="pier" else 3.2),0.0,1.0)
-	var pos := amount * (path.size()-1)
-	var j := mini(floori(pos),path.size()-2)
-	var point := path[j].lerp(path[j+1],pos-j)
-	var direction := (path[j+1]-path[j]).normalized()
+	if site.kind=="pier":amount=smoothstep(0.,1.,amount)
+	var point:=Way.along(path,amount)
+	var direction:=(Way.along(path,amount+.01)-Way.along(path,amount-.01)).normalized()
 	if phase > 0.68:
 		direction *= -1.0
 	return [point.y+2,"work",point,site.kind,direction,phase,site.progress+extra]

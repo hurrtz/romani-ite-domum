@@ -16,7 +16,7 @@ func _init() -> void:
 		assert(not sim.producing(cell))
 		Shift.staff(sim,cell)
 		var path := Activity.tour(sim,cell)
-		assert(path.size() >= 2)
+		assert(path.size() >= 2 and path[0]==G.pos(cell)+Forestry.Doors.entry(sim.s,cell))
 		assert(sim.producing(cell))
 		var departure := Activity.worker(sim,cell,path,0)
 		b.progress = sim.work_seconds(b)*0.5
