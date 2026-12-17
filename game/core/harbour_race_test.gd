@@ -4,11 +4,15 @@ const Sim = preload("voyage.gd")
 
 func _init() -> void:
 	var finished := 0
-	for size in 3:
-		for tier in 3:
+	for region in Sim.G.Shores.NAMES.size():
+		for n in (9 if region==0 else 3):
+			var size:=n%3
+			var tier:=int(n/3.0) if not region else (n+region)%3
 			var town := Sim.new()
 			var settings := {"size":size,"resources":tier,"supplies":posmod(size-tier,3)}
-			var number := 243719+size*101+tier
+			Sim.Options.choose_coast(settings,region)
+			var seed_value: int=[243719,960,1145,2132,2151][region]
+			var number := seed_value+size*101+tier
 			town.begin(number,"race",finished%4,settings)
 			var rival = town.rival
 			assert(rival.s.options==settings and town.s.options==settings)
@@ -22,5 +26,5 @@ func _init() -> void:
 			assert(rival.s.ribbon and town.winner()=="Gullhaven won",str([number,rival.choose()]))
 			assert(town.s.orders==0 and rival.s.orders>=3)
 			finished+=1
-	print("PASS %d independent economies to the beacon across sizes, starting supplies and resource densities" % finished)
+	print("PASS %d independent economies to the beacon across five landscapes, sizes, starting supplies and resource densities" % finished)
 	quit()
