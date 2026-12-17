@@ -41,8 +41,10 @@ const SHIFTS := {
 	"curer":[["Laying out the meat",.15,"Salting the meat",.52,"Tying up the joint",.8,"Hanging it to cure"]],
 	"glassworks":[["Gathering hot glass",.6,"Shaping the pane",.85,"Lifting the pane"],["Working the glass",.74,"Cooling the pane",.85,"Lifting the pane"]],
 	"fitter":[["Taking the hot iron",.24,"Hammering the strap",.58,"Quenching the iron",.71,"Stacking fittings",.81,"Returning to the forge"],["Pumping the bellows"]],
-	"joiner":[["Cutting the planks",.4,"Fitting the chair",.85,"Lifting the chair"],["Steadying the wood",.4,"Joining the pieces",.85,"Lifting the chair"]],
-	"cooper":[["Setting the staves",.61,"Closing the cask",.85,"Lifting the cask"],["Fitting the hoops",.61,"Tightening the hoops",.85,"Lifting the cask"]],
+	"joiner":[["Sawing the planks",.256,"Holding the board",.417,"Fitting the chair",.72,"Lifting the chair",.867,"Returning to the bench"],
+		["Steadying the wood",.256,"Planing the board",.417,"Joining the pieces",.72,"Lifting the chair",.867,"Returning to the bench"]],
+	"cooper":[["Planing the staves",.155,"Setting the staves",.547,"Closing the cask",.72,"Lifting the cask",.867,"Returning to the bench"],
+		["Gathering the staves",.155,"Driving the hoops",.547,"Fitting the lid",.72,"Lifting the cask",.867,"Returning to the bench"]],
 	"saddler":[["Laying out leather",.17,"Sewing the collar",.72,"Fitting the buckles"]],
 	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
 		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
@@ -115,7 +117,7 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	var actions: Array = SHIFTS[kind][i]
 	if kind=="fitter" and phase>=.937:
 		return "Banking the coals" if i else "Checking the fittings"
-	if kind=="fitter" or kind=="quartermaster":
+	if kind in ["fitter","quartermaster","joiner","cooper"]:
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

@@ -63,8 +63,8 @@ const SOUNDS := {
 	"stall":[["quill",.08],["stitch",.29],["coins",.51],["wheel",.78]],
 	"factor":[["quill",.08,2.14,.42],["coins",.47],["stamp",.78],["cloth",.94]],
 	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13],["planks",.425,13]],
-	"joiner":[["scrape",.111,1.275,.405],["hammer",.453,1.0,.85],["planks",.86]],
-	"cooper":[["planks",.14],["hoop",.226,1,.79]],
+	"joiner":preload("../art/chairs_atlas.gd").CUES,
+	"cooper":preload("../art/casks_atlas.gd").CUES,
 	"saddler":[["scrape",0.2],["stitch",.29,1.214,.75],["coins",0.89]],
 	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85],["pail",.895]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
@@ -298,6 +298,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
 		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
 			tool=bench.ceramic
+		if id=="planks" and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
 		return G.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)

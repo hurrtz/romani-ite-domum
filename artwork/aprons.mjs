@@ -1,6 +1,8 @@
 // The pivot is measured from the plot. A sound is measured from the
 // pivot, next to the object struck or handled during this batch.
 export const layouts={
+  joiner:{at:[-3,27],saw:[-4,-17],scrape:[3,-18],hammer:[-5,-24],planks:[32,2],second:[12,10]},
+  cooper:{at:[-3,27],scrape:[-3,-18],hoop:[-6,-23],hammer:[-4,-26],planks:[32,2],second:[12,10]},
   fitter:{at:[-3,27],anvil:[3,-16],sizzle:[23,-5],coins:[33,7]},
   inn:{at:[-3,28],brew:[-15,-22],ceramic:[12,-10],honey:[6,-14],whisk:[18,-16],toast:[-18,-12]},
   market:{at:[-3,28],cloth:[-29,-22],quill:[18,-14],stamp:[19,-13],coins:[12,-12]},
