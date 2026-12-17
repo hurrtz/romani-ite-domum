@@ -93,8 +93,8 @@ static func brush(on: Node2D, motion: Dictionary) -> void:
 	var t: float = motion.flight
 	var shake := sin(31*t)*smoothstep(.45,.83,t)*(1-smoothstep(1.13,2.1,t))
 	var tint := Color(1,1,1,motion.leaves)
-	Pen.winter(on,Pen.NATURE,23,p+Vector2(shake*3,3),1.42,tint)
-	Pen.winter(on,Pen.NATURE,23,p+Vector2(12-shake*3,6),.84,tint)
+	Pen.winter(on,23,p+Vector2(shake*3,3),1.42,tint)
+	Pen.winter(on,23,p+Vector2(12-shake*3,6),.84,tint)
 	if t<=.52 or t>=2.6:
 		return
 	for i in 3:

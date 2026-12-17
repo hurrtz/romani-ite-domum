@@ -67,6 +67,7 @@ class Large:
 func _init() -> void:
 	var grove=preload("grove.gd")
 	check_sheet(preload("forestry.gd").CHOP,Vector2(80,64),Vector2(40,49))
+	check_sheet(Pen.NATURE,Vector2(128,160),Vector2(64,128))
 	check_sheet(grove.STANDING,Vector2(160,160),Vector2(80,132))
 	check_sheet(grove.FALL,Vector2(240,208),Vector2(70,138))
 	assert(grove.Trees.NAMES.size()==grove.TYPES)

@@ -435,7 +435,7 @@ func detail(on,p: Vector2) -> void:
 	else:
 		var feature: String = s.land[pin]
 		if feature!="tree":
-			Pen.sprite(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,45 if feature else 0),1.1)
+			Pen.Frames.draw(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,15 if feature else 0),1.55,Pen.stone(s) if feature else Color.WHITE)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
 		if feature=="rock":
 			description = "Work granite here from stonecutters nearby. Mines and gold washers also need outcrops."

@@ -21,7 +21,18 @@ const Tracker = preload("tracker.gd")
 const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
-const ROCKS := [6,7,16,17,18,19,20,21]
+const ROCKS := Pen.OUTCROPS
+const HABITATS := [
+	[],
+	[0,0,5,28,5,0,11,26,29,15,0,23,5,22,32,28],
+	[1,2,2,10,2,10,4,22,2,1,31,2,10,15,4,11],
+	[3,12,28,12,30,3,33,12,28,8,3,27,23,9,12,30],
+	[4,5,0,0,4,2,4,15,4,29,0,5,22,4,5,11]
+]
+const COAST := [
+	[30,31,30,14,31], [5,14,0,14,11], [14,2,10,14,1],
+	[30,3,12,3,3], [4,14,31,14,2]
+]
 const MEADOWS := [
 	[24,25,26,27,9,24,32,33,34,32,15,15,28,8,23,11],
 	[24,25,9,13,31,27,32,33,34,32,15,15,28,8,23,22],
@@ -93,6 +104,13 @@ func prepare_art() -> void:
 func prop(point: Vector2, id: int, size: float) -> void:
 	scenery.append([point.y, "prop", point, id, size])
 
+static func flora(region: int, time: int, sample: int, edge: bool) -> int:
+	if time<3:
+		if edge and sample%3!=0:return COAST[region][sample%5]
+		if region and (sample%4!=3 or region==2) and (time<2 or sample%3==0 or region==2):
+			return HABITATS[region][sample%16]
+	return MEADOWS[time][sample%16]
+
 func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
@@ -100,6 +118,7 @@ func create_groves() -> void:
 	channels = Activity.harbour(model)
 	farms = Husbandry.plots(model)
 	var shape:=G.Shores.profile(model.s.seed,model.s.options)
+	var region:int=model.s.options.get("landscape",0)
 	var cropland := {}
 	for beds in farms.values():
 		for plot in beds:
@@ -136,9 +155,7 @@ func create_groves() -> void:
 					continue
 				if patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(cell,model.s.seed)),127)
-					var id: int = MEADOWS[season][sample%16]
-					if G.coast(model.s.land,cell) and sample%3 > 0 and season < 3:
-						id = 30 if sample%2 else 31
+					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
 					if G.elevation(G.unproject(p+delta),model.s.seed,model.s.options["size"],shape) < .35:
 						delta *= .2
 					prop(p+delta,id,.67+(sample%7)*.053)
@@ -431,7 +448,7 @@ func _draw() -> void:
 					Pen.street_light(self,obj[2],night)
 				draw_queue(obj[2]+Vector2(-7,1),obj[4])
 			"stack": draw_queue(obj[2],obj[3])
-			"prop": Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4])
+			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	draw_wildlife()
@@ -497,9 +514,9 @@ func ghost(obj: Array, tree: int) -> bool:
 				return false
 			Forestry.Grove.paint(self,obj[3],obj[2],Forestry.height_scale(model.s,obj),season,frost,pale)
 		"prop":
-			if obj[3] > 5 and obj[3] not in ROCKS:
+			if obj[3] not in ROCKS:
 				return false
-			Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+			Pen.winter(self,obj[3],obj[2],obj[4],pale)
 	return true
 
 func find_person(at: Vector2) -> int:

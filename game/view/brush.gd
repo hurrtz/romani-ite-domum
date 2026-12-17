@@ -23,7 +23,7 @@ const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
-const NATURE = preload("../art/nature.png")
+const NATURE = preload("../art/nature_atlas.gd")
 const TYPES := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
 	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
 	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
@@ -34,22 +34,21 @@ const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","clo
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
 	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks"]
-const FRAME := Vector2(128, 160)
 const ICON := Vector2(40, 40)
-const BASE := Vector2(64, 128)
+const OUTCROPS := [6,7,16,17,18,19,20,21]
+const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Color(.896,1.03,.86),Color(.863,.9,1.04)]
 
-static func sprite(on: CanvasItem, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
-	var src := Rect2(Vector2(id%4,floori(id/4.0))*FRAME,FRAME)
-	on.draw_texture_rect_region(tex,Rect2((pos-BASE*scale).round(),FRAME*scale),src,tint)
+# Use the same stone on the chart and in the settlement.
+static func stone(s: Dictionary) -> Color:
+	return STONE_TINT[s.options.get("landscape",0)]
 
-# Ordinary and winter paintings share a texture, so most of the year
-# each object costs a single draw. Blend only while snow settles or melts.
-static func winter(on, tex: Texture2D, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
+static func winter(on, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE) -> void:
 	var frost: float = on.frost
 	if frost < 1.0:
-		sprite(on,tex,id,pos,scale,tint)
+		var light := stone(on.model.s) if id in OUTCROPS else Color.WHITE
+		Frames.draw(on,NATURE,id,pos,scale,light*tint)
 	if frost > 0.0:
-		sprite(on,tex,id+40,pos,scale,tint*Color(1,1,1,frost))
+		Frames.draw(on,NATURE,id+40,pos,scale,tint*Color(1,1,1,frost))
 
 static func key(culture: int, kind: String) -> int:
 	return culture*TYPES.size()+TYPES.find(kind)

@@ -15,15 +15,15 @@ const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v))
 function block(s,x,y,rx,h,stone,moss){
   const shift = rnd(0,599), angle = (random()-.5)*.37
   const side = random()*.44-.02
-  const shear = rnd(-3,4)
+  const shear = rnd(-3,4)*2
   const ridge = rnd(4,9)*.01
   const cap = .23+.19*random()
   const bevel = .08+.24*random()
   const summit = rnd(0,4)
   const green = random()<moss
   const horizontal = .25+random()*.49
-  const n = Math.round(h)
-  const width = Math.round(rx)
+  const n = Math.round(2*h)
+  const width = Math.round(2*rx)
   const stoneMask = []
   s.ellipse(x+2,y,rx+1,Math.max(1,Math.round(rx*.25)),0x252731,175)
   // Bounding profile cut from a larger, tilted slab. Recesses leave a
@@ -67,7 +67,7 @@ function block(s,x,y,rx,h,stone,moss){
       const ramp = spot?lichen:stone
       const idx = clamp(Math.floor(level+summit*.09)-(spot?2:0),0,ramp.length-1)
       row.set(i,[ramp,idx])
-      s.dot(x+i,y+yy-n,ramp[idx])
+      s.speck(x+i*.5,y+(yy-n)*.5,ramp[idx])
     }
     stoneMask[yy]=row
   }
@@ -82,7 +82,7 @@ function block(s,x,y,rx,h,stone,moss){
       const cell=stoneMask[yy]?.get(i)
       if(!cell)continue
       const level=clamp(cell[1]+(i===a?-2.8:1.04),1,cell[0].length-1)
-      s.dot(x+i,y+yy-n,cell[0][Math.floor(level)])
+      s.speck(x+i*.5,y+(yy-n)*.5,cell[0][Math.floor(level)])
     }
   }
 }

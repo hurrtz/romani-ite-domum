@@ -28,8 +28,8 @@ export class Seasonal extends Sheet {
       const left=(id%this.cols)*this.w
       const top=Math.floor(id/this.cols)*this.h
       const species = plant?.(id)
-      const conifer = species?.needle ?? (kind==='nature' && [3,4].includes(id))
-      const foliage = !!species || (kind==='nature' && id<6)
+      const conifer = species?.needle
+      const foliage = !!species
       const rock = kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
       const mast = kind==='house' && [14,15,17,18,19].includes(id)
       if(!foliage && !rock && (kind!=='scaffold'&&(kind!=='house'||mast)))continue

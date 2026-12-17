@@ -12,7 +12,19 @@ func run() -> void:
 		assert(houses.PER_BANK==2*Pen.Measurements.STRIDE)
 		for id in Pen.Measurements.STRIDE:
 			assert(Pen.Frames.bounds(houses,id)==Pen.Frames.bounds(houses,id+Pen.Measurements.STRIDE))
-	assert(Pen.NATURE.get_size()==Vector2(512,3200))
+	assert(Pen.NATURE.PER_BANK==80)
+	for id in 40:
+		assert(Pen.Frames.bounds(Pen.NATURE,id)==Pen.Frames.bounds(Pen.NATURE,id+40))
+	var plants := {}
+	for region in 5:
+		for season in 4:
+			for coast in [false,true]:
+				for sample in 127:
+					var plant:=Coast.Life.flora(region,season,sample,coast)
+					assert(plant>=0 and plant<40 and plant not in Pen.OUTCROPS)
+					if season==3:assert(plant in [11,22,38,39])
+					plants[plant]=true
+	assert(plants.size()+Pen.OUTCROPS.size()==40)
 	assert(Coast.snow_cover(899.9)==0 and Coast.snow_cover(1200)==0)
 	assert(Coast.snow_cover(944)==1 and Coast.snow_cover(1150)==1)
 	for sec in 32:
