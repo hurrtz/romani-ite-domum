@@ -1,9 +1,12 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Anchors = preload("../art/sockets.gd")
+const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"belfry":preload("work/belfry.wav"),
 	"breath":preload("work/breath.wav"),"crystal":preload("work/crystal.wav"),"hoop":preload("work/hoop.wav"),
 	"sift":preload("work/sift.wav"),"stitch":preload("work/stitch.wav"),"quill":preload("work/quill.wav"),"stamp":preload("work/stamp.wav"),
 	"chop":preload("work/chop.wav"),"drag":preload("work/drag.wav"),"fall":preload("work/fall.wav"),
@@ -68,7 +71,7 @@ const SOUNDS := {
 	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
+const TRIM := {"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
 	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
@@ -208,6 +211,8 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
 			events.append(["sail",G.pos(town.of_kind(kind)),town.of_kind(kind),2])
+	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
+		events.append(["belfry",G.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	for item in events:
 		var id: String = item[0]

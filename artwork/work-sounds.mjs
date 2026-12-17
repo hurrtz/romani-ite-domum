@@ -455,3 +455,25 @@ hit(.018,247,[1,1.43,2.2,3.1],.12,.13,.3)
 hit(.61,233,[1,1.34,2.4],.077,.13,.5)
 leafEcho()
 finish()
+
+// A distant bronze bell. Spread the pairs of partials just enough to
+// hear them beat as they die away across the bay.
+begin('belfry',3.65)
+for(const [freq,energy,decay] of [
+  [146.6,.24,1.08],[293.4,.51,1.19],[348.9,.26,1.67],[436.6,.22,1.68],
+  [588.6,.41,1.71],[761,.12,3.54],[902,.13,2.4],[1167,.19,2.9],[1488,.11,3.46],[2072,.08,4.7]
+]){
+  const offset=random()*tau
+  const spread=freq*(.0012+.0018*random())
+  layer(0,3.65,energy,t=>(.65*sine(t*tau*freq+offset)+.35*sine(t*tau*(freq+spread)+offset))*
+    Math.exp(-t*decay)*Math.min(1,t*245))
+}
+hit(0,232,[1,2.6,4.25],.2,.15,.23)
+rustle(.003,.084,.085)
+for(let i=data.length-1;i>0;i--){
+  for(const [delay,gain] of [[.078,.24],[.107,.11],[.179,.18],[.246,.065],[.31,.1]]){
+    const j=i-Math.round(delay*rate)
+    if(j>=0)data[i]+=data[j]*gain
+  }
+}
+finish()

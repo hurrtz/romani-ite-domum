@@ -4,6 +4,8 @@ extends RefCounted
 const COLUMNS := 8
 const STRIDE := 64
 
+const BELLS := [Vector2(-23, -70), Vector2(-23, -70), Vector2(-23, -70), Vector2(-23, -70)]
+
 const DOORS := {
 	0: [Vector3i(-12, 21, 0)],
 	1: [Vector3i(-29, 12, 1)],
@@ -376,7 +378,7 @@ const LAMPS := {
 }
 
 const WINDOWS := {
-	0: [Vector2(-29.5, -9), Vector2(-29.5, -30.5), Vector2(32, -30), Vector2(-30, -5), Vector2(-29, -26), Vector2(-17, -27.5), Vector2(-29, -48), Vector2(-17, -48), Vector2(-34, -70), Vector2(-30, -68), Vector2(-25, -68), Vector2(-20, -68), Vector2(-16, -68), Vector2(-11, -70), Vector2(21, 5), Vector2(7.5, 12)],
+	0: [Vector2(-29.5, -9), Vector2(-29.5, -30.5), Vector2(32, -30), Vector2(-30, -5), Vector2(-29, -26), Vector2(-17, -27.5), Vector2(-29, -48), Vector2(-17, -48), Vector2(-34, -70), Vector2(-33.5, -68), Vector2(-12.5, -68), Vector2(-11, -70), Vector2(21, 5), Vector2(7.5, 12)],
 	1: [Vector2(21, -9), Vector2(-3, 3)],
 	2: [Vector2(-40, -12), Vector2(20.5, 3)],
 	3: [Vector2(14.5, -12)],
@@ -430,7 +432,7 @@ const WINDOWS := {
 	44: [Vector2(3, -7)],
 	45: [Vector2(-17.5, -13)],
 	46: [Vector2(-4.5, -30)],
-	64: [Vector2(-29.5, -9), Vector2(-28.5, -41), Vector2(31, -34), Vector2(-30, -7), Vector2(-29, -24), Vector2(-29, -41), Vector2(-17, -42.5), Vector2(-34, -71), Vector2(-29, -70), Vector2(-25, -68), Vector2(-21, -68), Vector2(-16, -70), Vector2(-12, -71), Vector2(21, 5), Vector2(9, 11)],
+	64: [Vector2(-29.5, -9), Vector2(-28.5, -41), Vector2(31, -34), Vector2(-30, -7), Vector2(-29, -24), Vector2(-29, -41), Vector2(-17, -42.5), Vector2(-34, -71), Vector2(-33.5, -70), Vector2(-13, -70), Vector2(-12, -71), Vector2(21, 5), Vector2(9, 11)],
 	65: [Vector2(21, -9), Vector2(-3, 3)],
 	66: [Vector2(-40, -12), Vector2(20.5, -1)],
 	67: [Vector2(14.5, -18)],
@@ -484,7 +486,7 @@ const WINDOWS := {
 	108: [Vector2(3.5, -6.5)],
 	109: [Vector2(-17.5, -17)],
 	110: [Vector2(-4.5, -36)],
-	128: [Vector2(-29.5, -9), Vector2(-29.5, -30.5), Vector2(33, -30.5), Vector2(31.5, -46), Vector2(-30, -5), Vector2(-29, -26.5), Vector2(-15, -23), Vector2(-28, -48), Vector2(-18, -48), Vector2(-34, -69), Vector2(-29, -68), Vector2(-25, -68), Vector2(-21, -68), Vector2(-16, -68), Vector2(-12, -69), Vector2(21.5, 5), Vector2(7.5, 12), Vector2(-10.5, -20)],
+	128: [Vector2(-29.5, -9), Vector2(-29.5, -30.5), Vector2(33, -30.5), Vector2(31.5, -46), Vector2(-30, -5), Vector2(-29, -26.5), Vector2(-15, -23), Vector2(-28, -48), Vector2(-18, -48), Vector2(-34, -69), Vector2(-33.5, -68), Vector2(-13, -68), Vector2(-12, -69), Vector2(21.5, 5), Vector2(7.5, 12), Vector2(-10.5, -20)],
 	129: [Vector2(22, -9), Vector2(-2, 3), Vector2(-27.5, -29)],
 	130: [Vector2(-41, -12), Vector2(15.5, -36), Vector2(20.5, 3)],
 	131: [Vector2(14.5, -12), Vector2(-14.5, -36)],
@@ -541,7 +543,7 @@ const WINDOWS := {
 	173: [Vector2(-17.5, -13)],
 	174: [Vector2(-4.5, -30), Vector2(-34.5, -48.5)],
 	175: [Vector2(-16.5, -39)],
-	192: [Vector2(-27, -10.5), Vector2(-28.5, -30), Vector2(-1, 3.5), Vector2(37, -13), Vector2(28, -7), Vector2(61, -45), Vector2(-30, -5), Vector2(-17, -5), Vector2(-29, -30), Vector2(-30, -48.5), Vector2(-17, -49.5), Vector2(-34, -70), Vector2(-30, -68), Vector2(-25, -68), Vector2(-20, -68), Vector2(-16, -68), Vector2(-11, -70), Vector2(-36, -68), Vector2(-10, -68), Vector2(21, 5), Vector2(7, 12), Vector2(-15, -2), Vector2(-7, 2), Vector2(-28, -14), Vector2(0, 0)],
+	192: [Vector2(-27, -10.5), Vector2(-28.5, -30), Vector2(-1, 3.5), Vector2(37, -13), Vector2(28, -7), Vector2(61, -45), Vector2(-30, -5), Vector2(-17, -5), Vector2(-29, -30), Vector2(-30, -48.5), Vector2(-17, -49.5), Vector2(-34, -70), Vector2(-33.5, -68), Vector2(-12, -68), Vector2(-11, -70), Vector2(-36, -68), Vector2(-10, -68), Vector2(21, 5), Vector2(7, 12), Vector2(-15, -2), Vector2(-7, 2), Vector2(-28, -14), Vector2(0, 0)],
 	193: [Vector2(21, -9), Vector2(-3, 3), Vector2(-32, -11.5), Vector2(-24, -7.5), Vector2(-49, -25), Vector2(-13, -7)],
 	194: [Vector2(-40, -12), Vector2(20.5, 3), Vector2(-24, -12), Vector2(8, 4)],
 	195: [Vector2(14.5, -12), Vector2(-40, -34), Vector2(4, -12)],

@@ -1,3 +1,4 @@
+import {chamber} from './bells.mjs'
 import {palette,tint} from './pixels.mjs'
 
 const ink=0x291e2b
@@ -214,7 +215,7 @@ function lanternRoom(s,{x,y,r,shape,tone,band,beacon,window}){
   }
 }
 
-export function lookout({s,x,y,r,h,heritage,tone,trim,roof,beacon,red,jade,lantern,window}){
+export function lookout({s,x,y,r,h,heritage,tone,trim,roof,beacon,hall,red,jade,lantern,window}){
   const sahel=heritage===1,north=heritage===2,east=heritage===3
   const top=round(r*(sahel?.72:north?.74:.82))
   const v=y-h
@@ -252,6 +253,7 @@ export function lookout({s,x,y,r,h,heritage,tone,trim,roof,beacon,red,jade,lante
   }
   const radius=top+3
   lanternRoom(s,{x,y:v,r:radius,shape,tone:north?oak:tone,band:trim,beacon,window})
+  if(hall)chamber(s,x,v-6,oak)
   if(sahel){
     parapet(s,x,v-18,radius+2,4,tone,trim)
   }else{

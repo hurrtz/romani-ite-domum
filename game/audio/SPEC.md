@@ -37,6 +37,8 @@ Pass one or more scene names to render specific retakes. The offline check compa
 
 ## Work and travel
 
+**Decision · 2026-12-17.** Sound the Hall bell on the first full swing four ticks into each dusk or dawn. Skip the initial landing. Leave this bronze tone in the same mix as outdoor work. Keep it separate from notification sounds so the camera controls its audibility. The [signal test](../view/signals_test.gd) checks skipped ticks, distance and reloading the swing.
+
 **Decision · 2026-12-16.** Use positional mono samples from [work-sounds.mjs](../../artwork/work-sounds.mjs) for events around the camera. [Work](work.gd) follows each active recipe and harvest clock, delivery, sailing and battle round. A short gap between background sounds, individual limits and a preference for a selected workshop keep a busy village intelligible. Muting effects stops these sources immediately. Paused jobs never trigger new sounds. Harvest jobs have sounds for digging wet clay, turning the wheel, clinking pottery, scraping crystals, filling a pail, stirring curds, plucking an apple, running the screw press and cooking over a flame.
 
 **Decision · 2026-12-17.** Coordinate the breath and glass chime with the hot bulb and framed pane. Use hollow hoop taps at the cooperage, loose grains against the sand sieve and a thread pull for the leather collar. At the merchant's counter use pen strokes, a payment and the thud of a stamp. Check sound marks for all job types against the corresponding recipe duration. Allow the same material sounds to recur across trades.

@@ -264,7 +264,7 @@ export function architecture({s,heritage,timberHouse,chimney,window,ink,wood,sun
 
   function tower(x,y,r,h,roof,beacon=false){
     lookout({s,x,y,r,h,heritage,tone:sahel?CLAY:(jade?PEARL:IVORY),
-      trim,roof,beacon,red:BRICK,jade:PATINA,lantern,window})
+      trim,roof,beacon,hall:frame()===0,red:BRICK,jade:PATINA,lantern,window})
   }
   return {house,tower,pagoda,trim}
 }

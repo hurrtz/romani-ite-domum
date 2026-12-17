@@ -4,6 +4,8 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const MILL_HUB := Vector2(-6,-55)
+const Calendar = preload("../core/calendar.gd")
+const BELL = preload("../art/belfry_atlas.gd")
 const LINES = preload("../art/lines_atlas.gd")
 const STANDARDS = preload("../art/standards_atlas.gd")
 const LAMPLIGHT = preload("../art/lamplight_atlas.gd")
@@ -58,7 +60,16 @@ static func elevation(on: CanvasItem, culture: int, id: int, pos: Vector2, scale
 		pos.y += 40*scale
 	Frames.draw(on,HOUSES[culture],id,pos,scale,tint)
 
+static func swing(seconds: float) -> int:
+	if seconds<Calendar.HALF_DAY:
+		return 16
+	var age := fmod(seconds,Calendar.HALF_DAY)
+	var pull := sin(age*PI/(2.0*Calendar.BELL_DELAY))
+	return 16+roundi(16*pull*exp(-1.26*maxf(0,age-Calendar.BELL_DELAY)))
+
 static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale: float, tint: Color, seconds: float) -> void:
+	if kind=="hall":
+		Frames.draw(on,BELL,swing(seconds),p+Measurements.BELLS[culture]*scale,scale,tint)
 	var site := key(culture,kind)
 	if not Measurements.MASTS.has(site):
 		return

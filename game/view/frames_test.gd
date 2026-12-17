@@ -70,6 +70,7 @@ func _init() -> void:
 	check_sheet(preload("doors.gd").Leaves,Vector2(24,50),Vector2(12,42))
 	check_sheet(preload("forestry.gd").STOCK,Vector2(64,40),Vector2(32,20))
 	check_sheet(preload("freight.gd").CARGO,Vector2(72,52),Vector2(36,27))
+	check_sheet(Pen.BELL,Vector2(24,20),Vector2(12,5))
 	check_sheet(Pen.LINES,Vector2(104,64),Vector2(52,45))
 	check_sheet(Pen.STANDARDS,Vector2(28,24),Vector2(2,20))
 	var poles := {}
