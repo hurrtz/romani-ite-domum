@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Way = preload("walkway.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
@@ -49,8 +50,13 @@ static func clock(town, cell: int, alpha: float) -> float:
 static func field(cell: int, plots_for_site: Array) -> Vector2:
 	return G.pos(cell)+Vector2(5,19) if plots_for_site.is_empty() else G.pos(plots_for_site[0])
 
-static func farmer(cell: int, where: Vector2, phase: float, scale: float) -> Array:
-	var home := G.pos(cell)+Vector2(0,14)
+static func trail(s: Dictionary, cell: int, where: Vector2, target: Vector2) -> PackedVector2Array:
+	var field_cell:=G.pick(where)
+	if cell==field_cell:
+		return Way.yard(s,cell,target-G.pos(cell))
+	return Way.trail(s,[cell,field_cell],Way.Doors.entry(s,cell),target)
+
+static func farmer(s: Dictionary, cell: int, where: Vector2, phase: float, scale: float) -> Array:
 	var a := where+Vector2(-39,6)*scale
 	var b := where+Vector2(34,8)*scale
 	var end := where+Vector2(9,15)*scale
@@ -58,8 +64,10 @@ static func farmer(cell: int, where: Vector2, phase: float, scale: float) -> Arr
 	var v: Vector2
 	var pose := Pen.Pose.WALK
 	if phase<.13:
-		p = home.lerp(a,phase/.13)
-		v = a-home
+		var path:=trail(s,cell,where,a)
+		var u:=phase/.13
+		p=Way.along(path,u)
+		v=Way.along(path,u+.02)-Way.along(path,u-.02)
 	elif phase<.31:
 		p = a.lerp(b,(phase-.13)/.18)
 		v = Vector2.RIGHT
@@ -77,8 +85,10 @@ static func farmer(cell: int, where: Vector2, phase: float, scale: float) -> Arr
 		v = Vector2.LEFT
 		pose = Pen.Pose.STIR
 	else:
-		p = end.lerp(home,(phase-.845)/.155)
-		v = home-end
+		var path:=trail(s,cell,where,end)
+		var u:=(1.-phase)/.155
+		p=Way.along(path,u)
+		v=Way.along(path,u-.02)-Way.along(path,u+.02)
 		pose = Pen.Pose.LADEN
 	return [p.y+3.0,"farmer",p,v,phase,pose]
 
@@ -97,7 +107,7 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 			var f := .36 if i==1 else .53
 			crop(on,G.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
 	if sim.Assignments.ready(b) and (sim.producing(cell) or b.progress>0):
-		objects.append(farmer(cell,where,phase,scale)+[cell])
+		objects.append(farmer(sim.s,cell,where,phase,scale)+[cell])
 	var barn := G.pos(cell)
 	for i in 2:
 		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))

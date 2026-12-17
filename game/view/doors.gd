@@ -98,7 +98,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 			var t := outdoors(sim,b,i,alpha)
 			level=maxf(level,crossing(t))
 			level=maxf(level,crossing(goes_inside(cell,i)-t))
-	elif b.has("hunt") or b.has("tending") or b.has("harvest"):
+	elif b.has("hunt") or b.has("tending") or b.has("harvest") or (b.kind=="farm" and sim.producing(cell)):
 		var t: float = b.progress
 		if not b.paused and sim.connected(cell):
 			t += alpha*sim.STEP*sim.rate(b.kind)
