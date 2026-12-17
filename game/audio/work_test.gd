@@ -47,6 +47,19 @@ func run() -> void:
 		sim.advance()
 		fx.update(sim,-1,Vector2(1520,-900),3.2,screen,sound,.1)
 	assert(fx.last.is_empty())
+	for kind in Work.Anchors.DISTRICT:
+		assert(kind in Work.SOUNDS and Work.SOUNDS[kind].size()>=3,kind)
+	# A skipped frame may contain the contact. Revisiting that same
+	# instant or pausing the workshop must not play it twice.
+	var near:=G.at(-2,2)
+	sim.put(near,"papermill",true)
+	sim.reindex()
+	var paper: Dictionary=sim.s.sites[near]
+	paper.progress=6.7
+	assert(Work.work(sim,near,6.43)=="deckle")
+	assert(Work.work(sim,near,6.7)=="")
+	paper.paused=true
+	assert(Work.work(sim,near,6.43)=="")
 	for key in Work.SOUNDS:
 		for cue in Work.SOUNDS[key]:
 			assert(Work.CLIPS.has(cue[0]))

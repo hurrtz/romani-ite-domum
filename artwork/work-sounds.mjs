@@ -545,3 +545,171 @@ for(const [start,len,freq,amount] of [[.06,.22,421,.155],[.225,.25,456,.134],[.4
 }
 hit(.78,135,[1,1.46,2.5,4.31],.46,.13,.25)
 finish()
+// Short, damped bubbles in moving liquid. The smallest ones collapse
+// before they can ring out. Most of the energy stays in the surface noise.
+function drop(at,freq,gain){
+  const duration=(.033+random()*.048)*Math.min(1,950/freq)
+  let rough=0
+  layer(at,duration,gain,(t,f)=>{
+    rough+=.44*(noise()-rough)
+    const p=tau*t*freq*(1+.051*f+.0012*rough)
+    const body=sine(p)+sine(1.65*p)*.24+sine(p*2.7)*.09
+    return (body+rough*2.1)*sine(f*Math.PI)**.64*Math.exp(-f*6.6)
+  })
+}
+
+function room(focus,echo=.13){
+  // The roof, benchtop and nearby yard wall return a little of the
+  // detail. Roll off the top of each return before the next reflection.
+  let low=0,mid=0
+  for(let i=0;i<data.length;i++){
+    low+=focus*(data[i]-low)
+    mid+=focus*(low-mid)
+    data[i]=mid*.92+data[i]*.08
+  }
+  for(const [ms,energy] of [[17,1.3],[39,1],[57,.7],[114,.58]]){
+    const shift=Math.round(ms*rate/1000)
+    let tap=0
+    for(let i=shift;i<data.length;i++){
+      tap+=.28*(data[i-shift]-tap)
+      data[i]+=tap*energy*echo
+    }
+  }
+}
+
+function bed(at,length,amplitude){
+  for(let i=0;i<180;i++){
+    const u=random(),shape=sine(Math.PI*u)**.45
+    drop(at+u*length,170+2400*random()**1.5,amplitude*shape*(.36+random()**3))
+  }
+}
+
+// Wet fibres break away from the screen, then the last drops hit the bath.
+begin('deckle',1.18)
+rustle(.018,.39,.57,.32)
+rustle(.10,.52,.49,.18,12)
+for(let i=0;i<36;i++){
+  const p=random()**1.62
+  const t=.14+p*.85
+  drop(t,320+random()*890,(.15+.34*random())*(1-p*.31))
+  rustle(t,.036,.12,.43)
+}
+bed(.08,.47,.21)
+knock(.52,1.38,.13,false)
+drop(.827,831,.37);drop(.964,1147,.25)
+room(.37)
+finish()
+
+begin('pulp',.53)
+rustle(0,.15,.44,.17,7)
+hit(.08,138,[1,1.63,2.77],.78,.274,1.15)
+hit(.107,240,[1,1.8,2.3],.38,.13,.56)
+for(let i=0;i<12;i++){
+  const u=random()
+  drop(.11+u*.23,235+912*random(),.46*(1-u*.61))
+}
+rustle(.128,.35,.3,.28)
+bed(.071,.23,.47);room(.33)
+finish()
+
+begin('muller',.84)
+for(let i=0;i<2;i++){
+  const at=i*.415
+  rustle(at,.39,.71,.12,37)
+  rustle(at+.067,.27,.25,.49,87)
+  hit(at+.063,410,[1,2.58,4.27],.11,.124,.23)
+  for(let j=0;j<21;j++)hit(at+.018+random()*.29,520+650*random(),[1,1.78],.012+random()*.024,.017,.19)
+}
+room(.34,.08)
+finish()
+
+begin('type',.67)
+for(const [i,t] of [.012,.156,.23,.46,.53].entries()){
+  hit(t,1180+310*random(),[1,1.617,2.31,4.73],i%2?.23:.36,.084,1.5)
+  hit(t+.008,247+40*random(),[1,1.12,2.51],.52,.083,.92)
+  rustle(t+.003,.053,.73,.61)
+}
+room(.44)
+finish()
+
+// Two very light surfaces sliding past one another, then a soft slap.
+begin('page',.76)
+rustle(.012,.29,.43,.66)
+rustle(.082,.44,.88,.36,9)
+rustle(.3,.31,.52,.58,19)
+for(let i=0;i<9;i++){
+  const u=i*.016+.366
+  rustle(u,.088,.43,.42)
+  hit(u,218+random()*181,[1,2.3],.092,.045,2.8)
+}
+rustle(.53,.19,.28,.21)
+room(.51,.09)
+finish()
+
+begin('snip',.536)
+rustle(0,.224,.44,.48,51)
+hit(.023,1432,[1,1.72,3.04],.23,.12,.27)
+rustle(.19,.168,.96,.63,81)
+hit(.307,1280,[1,1.97,3.63,6.51],.45,.168,1.14)
+hit(.319,411,[1,1.7,2.11],.48,.13,.41)
+hit(.333,2470,[1,1.27,2.12],.29,.168,.56)
+room(.67)
+finish()
+
+begin('dye',1.33)
+rustle(.03,.61,.41,.09,21)
+rustle(.34,.69,.32,.14,18)
+for(let i=0;i<52;i++){
+  const u=random()**1.5
+  const f=137+u*533+random()*210
+  drop(.07+u*.86,f,.09+random()*.28)
+}
+drop(.82,359,.33);drop(.983,604,.22);drop(1.11,433,.16)
+bed(.015,.39,.39);bed(.42,.54,.23)
+room(.31,.1)
+finish()
+
+begin('pour',1.48)
+hit(.038,513,[1,1.8,3.71],.29,.21,.56)
+rustle(.061,1.27,1.24,.088,26);rustle(.21,1.12,.54,.51)
+for(let i=0;i<117;i++){
+  const u=.117+random()*1.14
+  rustle(u,.036,.43,.52)
+  hit(u,350+1900*random()**3,[1,1.59,1.85],random()*.067,.08,.51)
+}
+for(const v of [.131,.224,.32,.61,.69,.77,1.061,1.217]){
+  drop(v,182+random()*270,.23)
+}
+hit(.29,163,[1,1.35,2.27],.17,.23,.96)
+room(.41,.19)
+finish()
+
+begin('needle',.66)
+for(const [i,t] of [.02,.09,.181,.292,.452].entries()){
+  hit(t,866+i*95,[1,1.58,2.55,3.7],.32/(1+i*.7),.12,.43)
+  hit(t+.004,328,[1,.87,2.51],.17/(1+i*.9),.088,.73)
+}
+room(.43,.11)
+finish()
+
+begin('whisk',1.16)
+for(let i=0;i<5;i++){
+  const t=.01+i*.19
+  rustle(t,.17,.56,.14,38)
+  rustle(t+.004,.10,.41,.37,72)
+  hit(t+.041,702,[1,2.142,3.807,5.98],.19+random()*.082,.229,.44)
+  hit(t+.063,382+random()*51,[1,1.63,1.97],.09,.12,.88)
+  bed(t+.04,.121,.155)
+}
+room(.32)
+finish()
+
+begin('toast',1.22)
+for(const [i,t] of [.028,.12,.29].entries()){
+  const f=876+210*i
+  hit(t,f,[1,2.68,4.81,6.2],.54-i*.09,.86,.12)
+  hit(t+.003,f*1.03,[1,1.695,3.809],.2,.89,.16)
+  hit(t+.009,384,[1,1.47,2.34],.24,.22,.85)
+}
+room(.37,.21)
+finish()
