@@ -192,6 +192,10 @@ func finish_salvage() -> void:
 		if not b.closing:
 			continue
 		var waiting := Garrison.marching(s,cell)
+		for person in s.people.values():
+			if cell in person.path:waiting=true
+		for animal in s.mules:
+			if cell in animal.path:waiting=true
 		for lane in s.carriers:
 			if lane.has("trip") and cell in lane.trip: waiting=true
 		for id in b.get("family",[]):

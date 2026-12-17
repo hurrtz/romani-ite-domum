@@ -91,8 +91,8 @@ static func finish(town) -> void:
 		if cut.lines.has(p.id) or cut.posts.has(p.line.front()) or cut.posts.has(p.line.back()) or cut.posts.has(p.get("post")):
 			if p.has("staff"): return
 			gone[p.badge]=true
-	# Plan every departing journey against the original roads. These
-	# return paths remain walkable once the player has lifted the stones.
+	# Release crews on the original network. The last traveler has
+	# the right of way. A save in this interval still has every link.
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]
 		if not b.has("crew"): continue
@@ -111,8 +111,12 @@ static func finish(town) -> void:
 	for p in s.carriers:
 		if p.has("pack") and (gone.has(p.badge) or crosses(cut,s.mules[p.pack].path) and s.mules[p.pack].phase=="out"):
 			town.PackTrains.release(town,p)
+	for person in s.people.values():
+		if crosses(cut,person.path):return
+	for animal in s.mules:
+		if crosses(cut,animal.path):return
 	Streets.clear(s,cut)
 	s.erase("cuts")
 	town.closing={}
 	town.reindex()
-	town.notify("Road cleared  ·  Crews released","road")
+	town.notify("Road cleared  ·  Last crossing complete","road")

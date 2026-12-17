@@ -83,6 +83,8 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "Wait for the change of watch"
 	if site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
+	if not town.open_trip(G.HOME,site):
+		return "Wait for the road to clear or reconnect the post"
 	var crew := []
 	if choice in MATCHES:
 		var ready := muster(s,site)

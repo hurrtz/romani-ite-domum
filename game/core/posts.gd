@@ -67,6 +67,8 @@ static func hire(town, pool, cell: int, n: int) -> bool:
 	var extra: int=n-post.crew.size()
 	if extra<=0:
 		return true
+	if not post.has("finishing") and town.closing and (town.closing.posts.has(cell) or not town.open_trip(G.HOME,cell)):
+		return false
 	if not town.linked.has(cell):
 		return false
 	var jobs:=[]

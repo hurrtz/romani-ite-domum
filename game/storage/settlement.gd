@@ -10,7 +10,8 @@ const Assignments=Village.Assignments
 const Relay=Village.Relay
 
 # Validate the stored journey before any component tries to sample it.
-# A recalled person can finish on the path that was just dismantled.
+# Old saves could remove a road during a recall. Fronts remaps those
+# journeys. Current islands retain all links until the walk ends.
 static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if not p.get("path") is Array or not p.get("position") is float or not is_finite(p.position):
 		return false
@@ -41,7 +42,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if i==0: continue
 		var prev: int=p.path[i-1]
 		if n-prev not in G.ROADS: return false
-		if p.phase!="back" and not graph.owner.has(G.edge(prev,n)): return false
+		if not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.HOME].has("facing")): return false
 	return true
 
 static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bool:

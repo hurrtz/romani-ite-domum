@@ -60,19 +60,42 @@ func _init() -> void:
 	var job:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	assert(disk.valid(job))
 	replay.restore(bytes_to_var(var_to_bytes(s)))
+	var seen:={}
+	var mounted:=false
+	var mid_return:=false
 	for i in 260:
 		sim.advance()
 		replay.advance()
+		assert(s==replay.s)
+		assert(disk.valid(job),str(["broken route",s.tick]))
 		if not sim.closing: break
+		assert(s.markers.has(fork) and s.fortified.has(edge))
+		for id in released:
+			var resident:Dictionary=s.people[id]
+			if resident.phase=="back":
+				seen[id]=true
+				assert(resident.path.back()==resident.home)
+		if mule.phase=="back":
+			mounted=true
+			assert(mule.path.back()==G.HOME and mule.tack)
+			if not mid_return:
+				mid_return=true
+				var broken:Dictionary=job.duplicate(true)
+				var path:Array=broken.state.mules[mule.id].path
+				# Adjacent dry ground but never a street.
+				path.insert(1,spur-G.SIDE)
+				assert(not disk.valid(broken))
+				replay=Sim.new()
+				replay.restore(bytes_to_var(var_to_bytes(s)))
+	assert(seen.size()==released.size() and mounted and mid_return)
 	assert(s==replay.s)
 	assert(not sim.closing and not sim.connected(door) and not s.markers.has(fork))
 	assert(s.markers.has_all([start,end,spur]) and not s.roads.has(start+1) and not s.roads.has(spur-G.SIDE))
 	assert(not s.fortified.has(edge) and sim.total_stock().log==5)
 	assert(sim.amount(G.HOME,"log")==4 and sim.amount(door,"log")==1)
-	assert(mule.phase=="back" and mule.path.back()==G.HOME and mule.tack)
+	assert(mule.phase=="idle" and mule.tack)
 	for id in released:
-		var resident: Dictionary=s.people[id]
-		assert(resident.phase=="back" and resident.path.back()==resident.home)
+		assert(s.people[id].phase=="idle")
 	var returning:=Sim.new()
 	assert(disk.valid(job))
 	returning.restore(bytes_to_var(var_to_bytes(s)))

@@ -46,6 +46,10 @@ func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 		var cell: int = town.s.people[id].home
 		if not town.connected(cell):
 			continue
+		# Only the crews completing an existing delivery may take a
+		# closing road. Avoid sending a replacement through the cut.
+		if town.closing and not town.s.posts.get(dest,{}).has("finishing") and not town.open_trip(cell,dest):
+			continue
 		var time: int = town.journey(cell,dest).time
 		if time<best:
 			best=time

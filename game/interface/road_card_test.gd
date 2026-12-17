@@ -52,8 +52,14 @@ func run() -> void:
 	hit("cut")
 	await frame("again")
 	hit("cutnow")
+	await frame("leaving")
+	assert(game.modal=="" and sim.s.cuts.has(relay) and sim.s.roads.has(relay))
+	assert(game.speed==0 and game.message.contains("Resume"))
+	for i in 150:
+		sim.advance()
+		if not sim.closing:break
 	await frame("remove")
-	assert(game.modal=="" and sim.s.markers.has_all([left,right,other]) and not sim.s.roads.has(relay))
+	assert(not sim.closing and sim.s.markers.has_all([left,right,other]) and not sim.s.roads.has(relay))
 	assert(not sim.s.roads.has(G.at(-2,1)) and not sim.s.roads.has(G.at(-1,2)))
 	hit("road")
 	await frame("tools")

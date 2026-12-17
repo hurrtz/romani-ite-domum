@@ -173,6 +173,6 @@ static func confirm(on) -> void:
 	var effect: String="All connected buildings keep access"
 	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
 	on.write(effect,x,y+220,16,on.ORANGE if paused else on.MINT,on.heavy)
-	on.lines("Loaded goods finish their trips first. Released carriers walk home and mules return to the Hall.",x,y+252,329,15,on.FAINT,20)
+	on.lines("Goods arrive first. The road stays until the crews walk home and mules reach the Hall.",x,y+252,329,15,on.FAINT,20)
 	on.button(Rect2(x,y+312,122,42),"Cancel","dismiss")
 	on.button(Rect2(x+132,y+312,204,42),"Destroy flag" if raised else "Clear this road","cutnow",true,"Remove the marked roads","remove")

@@ -710,7 +710,7 @@ func act(command: String) -> void:
 				else:
 					reset_tools()
 					if sim.closing:
-						tell("Road closing after the last delivery")
+						tell("Resume to let crews clear the road" if not speed else "Road closing when traffic clears")
 		"pave":
 			var reason := sim.upgrade_road(selected)
 			if reason == "":
