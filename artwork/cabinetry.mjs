@@ -1,20 +1,6 @@
-import {actor,at,rivet,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix} from './yard.mjs'
-import {table,plank,toolstroke,tap,flecks} from './shopfloor.mjs'
+import {actor,at,rivet,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease} from './yard.mjs'
+import {carry,table,plank,toolstroke,tap,flecks} from './shopfloor.mjs'
 import {chair,cask} from './trade-props.mjs'
-
-// A pair of hands at each end. The working edge and the object are
-// positioned before calculating the arm poses on each side.
-function carry(s,n,f,t,role,helper,u,v,draw,width=18){
-  const shift=ease(u,v,t)
-  const rise=ease(u,u+.03,t)-ease(v-.055,v,t)
-  const x=round(shift*28),y=round(-11+shift*12-rise*2)
-  const a=x-width,b=x+width
-  const p=round(2+shift*3+sin(shift*tau)*2)
-  actor(s,n,helper,f,[b,p-3],{near:[x+8,y-5],far:[x+5,y-7],step:true,lean:2,left:true,dip:5*shift,nod:1})
-  actor(s,n,role,f,[a,p],{near:[x-7,y-5],far:[x-4,y-8],step:true,lean:3,dip:5*shift,nod:1},()=>{
-    at(s,x,y,()=>draw(s))
-  })
-}
 
 function joiner(s,n,f,t){
   for(let i=0;i<3;i++)plank(s,-46+i,-1-4*i,17)
