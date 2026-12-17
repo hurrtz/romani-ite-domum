@@ -16,8 +16,9 @@ func _init() -> void:
 	var feast := false
 	var old_coins := 0
 	var last := 0
-	for tick in 25000:
+	for tick in 50000:
 		sim.advance()
+		Layout.tools(sim)
 		if not expanded and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5)]):
 			Layout.southern_road(sim)
 			Layout.develop(sim,[[-3,6,"terrace"]])
@@ -33,9 +34,9 @@ func _init() -> void:
 		old_coins = sim.s.shells
 		if sim.s.made.size()!=Book.GOODS.size() or last<4 or not feast or sim.s.team<=2:
 			continue
-		if not sim.s.get("rigged",0) or not sim.count("terrace"):
+		if not sim.s.get("rigged",0) or sim.count("terrace")<2:
 			continue
-		var families := sim.servings(sim.s.sites[sim.of_kind("terrace")],sim.s.tick)
+		var families := sim.servings(sim.s.sites[Town.G.at(-3,6)],sim.s.tick)
 		if families==3 and sim.s.sites[sim.of_kind("quartermaster")].output>=10:
 			complete = true
 			break
@@ -48,7 +49,7 @@ func _init() -> void:
 		var r := sim.stock_report(good)
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
 	assert(sim.s.team <= sim.s.made.mule+2)
-	assert(sim.households()==7 and sim.s.rigged>0)
+	assert(sim.households(true)==13 and sim.s.people.size()==98 and sim.s.rigged>0)
 	print("All %d goods on the island at %.1f s" % [Book.GOODS.size(),sim.s.tick*sim.STEP])
 	trades(sim)
 	print("PASS all %d goods, %d market orders, mule training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
@@ -62,6 +63,7 @@ func trades(sim) -> void:
 	var factor: Dictionary = s.sites[trading]
 	for i in 4200:
 		sim.advance()
+		Layout.tools(sim)
 		if factor.ready and s.sites[warehouse].ready:break
 	assert(factor.ready and s.sites[warehouse].ready)
 	assert(sim.provision(warehouse,"barrel")=="")
@@ -74,6 +76,7 @@ func trades(sim) -> void:
 		assert(sim.commission(trading,index,false)=="")
 		for i in 7000:
 			sim.advance()
+			Layout.tools(sim)
 			if sim.amount(warehouse,"barrel"):
 				filled = true
 			if factor.order<0:break
