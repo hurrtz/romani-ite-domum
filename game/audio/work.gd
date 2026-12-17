@@ -79,7 +79,7 @@ const SOUNDS := {
 	"oven":[["fire",.31],["scrape",.55],["scrape",.635],["scrape",.86]],
 	"mine":[["mill",.43]],
 	"quarry":[["granite",.32],["granite",.384],["granite",.448],["granite",.512],["winch",.842]],
-	"kiln":[["fire",.28,1.64,.8]],
+	"kiln":preload("../art/charcoal_atlas.gd").CUES,
 	"foundry":[["fire",.33,1.76,.75],["water",.8]],
 	"smith":[["anvil",.07,1,.91]],
 	"mint":[["hammer",.32],["coins",.7]],
@@ -295,7 +295,12 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
 		if b.kind=="fitter" and id=="fire":return G.pos(cell)+Anchors.FORGES[town.s.culture]*side
+		if b.kind in Anchors.HEARTHS and (id=="fire" or (b.kind=="kiln" and id=="rake")):
+			return G.pos(cell)+Anchors.HEARTHS[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
+		if b.kind=="kiln" and id=="sift":
+			var i:=clampi(floori((b.progress/town.work_seconds(b)-.52)/.16),0,2)
+			tool+=Vector2(16*i,3*i)
 		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
 			tool=bench.ceramic
 		if b.kind=="curer":
