@@ -65,10 +65,16 @@ static func layer(on, row: int, part: int, p: Vector2, color := Color.WHITE) -> 
 	if on.frost>0:
 		Pen.Frames.draw(on,KIT,frame+24,p,1.0,color*Color(1,1,1,on.frost))
 
+static func built_height(kind: String, height: int, progress: float) -> float:
+	# Fit the last wall at ground level. Only then add the upper floors.
+	var turn := .68 if Assembly.sections(kind)==2 else .61
+	var sill := 41.0/(height+20.0)
+	return sill*smoothstep(.04,turn,progress)+(1.0-sill)*smoothstep(turn-.03,.94,progress)
+
 static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# Build in short courses. Stagger the top row to follow the masonry,
 	# leaving the painted ground, door, eaves and ridge at their final height.
-	var ratio := smoothstep(.04,.94,data.progress)
+	var ratio := built_height(data.kind,data.height,data.progress)
 	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
 	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
 	for i in 10:
@@ -94,7 +100,7 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 		if ratio < .78:
 			layer(on,row,1,p)
 		rise(on,data,p)
-		if ratio < .32:
+		if ratio < .38:
 			layer(on,row,5,p)
 		if ratio < .94:
 			layer(on,row,2,p)
@@ -152,7 +158,7 @@ static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 		Pen.Frames.draw(on,CLIMBERS,work.pose,foot)
 		return
 	if side>0 and work.up and data.stores.rig and data.rig.reach>=0:
-		worker(on,foot,data.culture,112+data.rig.reach)
+		worker(on,foot,data.culture,64+data.rig.reach)
 		return
 	var t: float = data.time-data.grade+(.37 if side>0 else 0.0)
 	Craft.hand(on,10 if side<0 else 4,foot,Pen.Pose.STRIKE,t,side>0)
@@ -171,37 +177,54 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 			shoveller(on,p,data)
 		return
 	var t: float = data.time-data.grade
-	var ratio: float = data.progress
 	var row: int = data.row
 	if data.workers==3 or data.workers==6:
 		roofer(on,p,data,-1)
 	if data.workers>=4:
 		var crank := p+Vector2(WIDTHS[row]+19,5)
 		if data.stores.rig:
-			worker(on,crank,data.culture,80+data.rig.turn)
+			worker(on,crank,data.culture,32+data.rig.turn)
 		else:
 			Brigade.wait_at(on,p,data,4)
 	if data.workers>=5:
 		var tread := sin(t*2.7)*3
-		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
+		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,48+int(t*9)%16)
 	if data.workers>=4:
 		roofer(on,p,data,1)
-	# The pair build one wall at a time around the sill. Once it is
-	# upright, they step away and work at the two front corners.
-	var walls := clampi(roundi(data.duration*.55/4),1,6)
-	var turn := clampf((ratio-.08)/.6,0.0,1.0)*walls
-	var part := mini(walls-1,floori(turn))
-	var start := p+Vector2(0,12+row*2)
-	if ratio>.08 and ratio<.68:
-		var offset := 0 if walls==1 else (-5 if part%2==0 else 5)
-		worker(on,start+Vector2(offset,0),data.culture,32+roundi((turn-part)*47))
-	else:
-		var position := smoothstep(.90,1.0,ratio)
-		for sign in [-1,1]:
-			var foot := start+Vector2(sign*(23.0+position*10.0),5+position*4)
-			var clock := t+(.54 if sign>0 else .03)
-			Craft.hand(on,6 if sign<0 else 1,foot,Pen.Pose.STRIKE,clock,sign>0)
-			Craft.mallet(on,foot,clock,-sign)
+	frames(on,p,data)
+
+static func walls(kind: String, t: float) -> Dictionary:
+	var active := -1
+	var fitted := []
+	for i in Assembly.sections(kind):
+		var window := Assembly.framing(kind,i)
+		var index := 96+i*96
+		if t<window.x:
+			break
+		if t<window.y:
+			active=index+roundi(inverse_lerp(window.x,window.y,t)*Assembly.PICKS)
+			break
+		var duration := float(Assembly.Plans.assembly(kind))
+		var fade := smoothstep(window.y+duration*.03,window.y+duration*.2,t)
+		if fade<1.0:
+			fitted.append([index+95,1.0-fade])
+	return {"active":active,"fitted":fitted}
+
+static func frames(on, p: Vector2, data: Dictionary) -> void:
+	var start := p+Vector2(0,12+data.row*2)
+	var t: float = data.time-data.grade
+	var section := walls(data.kind,t)
+	for part in section.fitted:
+		var index: int = data.culture*WORKERS.PER_BANK+part[0]
+		Pen.Frames.draw(on,WORKERS,index,start,1.0,Color(1,1,1,part[1]))
+	if section.active>=0:
+		worker(on,start,data.culture,section.active)
+		return
+	for side in [-1,1]:
+		var foot := start+Vector2(side*26,9)
+		var clock := t+(.54 if side>0 else .03)
+		Craft.hand(on,6 if side<0 else 1,foot,Pen.Pose.STRIKE,clock,side>0)
+		Craft.mallet(on,foot,clock,-side)
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
 	Pen.Frames.draw(on,WORKERS,nation*WORKERS.PER_BANK+frame,p)

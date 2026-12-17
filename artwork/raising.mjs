@@ -1,3 +1,4 @@
+import {carpenters} from './walls.mjs'
 import {actor,at,rivet,shaft,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 
 const soil=0x66332b,dirt=0xa0522b,clay=0xcc823e
@@ -30,49 +31,6 @@ function scoop(s,n,f){
       }
     }
   })
-}
-
-function plank(s,a,b){
-  const [x,y]=a,[u,v]=b
-  s.poly([[x,y-3],[u,v-3],[u,v+2],[x,y+2]],oak,ink)
-  s.line(x+1,y-2,u-1,v-2,light);s.line(x+1,y-1,u-1,v-1,sun)
-  s.line(x+5,y,u-5,v,0xc96a32)
-  for(const z of [x+3,u-3])rivet(s,z,z===x+3?y:v)
-}
-
-function carpenters(s,n,f){
-  // The frame turns around its bottom sill. Its top edge follows both
-  // pairs of hands as the studs rise from the ground in front of them.
-  const u=f/47
-  const grasp=ease(.04,.19,u)-ease(.75,.89,u)
-  const angle=ease(.14,.74,u)*tau*.25
-  const cx=round(3*cos(angle))
-  const y=round(-4-23*sin(angle)+8*cos(angle))
-  const top=(x)=>[x+cx,y]
-  const foot=(x)=>[x,-4]
-  const size=19
-  const build=()=>{
-    plank(s,foot(-size),foot(size))
-    for(const a of [-16,0,16])shaft(s,foot(a),top(a))
-    shaft(s,foot(-13),top(-3),oak,sun);shaft(s,foot(12),top(3),oak,sun)
-    plank(s,top(-size),top(size))
-  }
-  build()
-  for(const right of [false,true]){
-    const sign=right?1:-1
-    const px=round(sign*(30-5*grasp))
-    const py=round(4+3*cos(angle))
-    const a=point([px-sign*4,py-11],top(sign*17),grasp)
-    const b=point([px-sign*7,py-13],top(sign*12),grasp)
-    actor(s,n,right?1:6,f,[px,py],{near:a,far:b,lean:1+3*grasp,dip:round(cos(angle)*6*grasp),nod:cos(angle),left:right,grips:2,step:u<.1||u>.87},()=>{})
-  }
-  if(f>34){
-    const shift=round((u-.72)*30)
-    for(const x of [-16,16])for(let i=0;i<Math.min(3,shift);i++){
-      s.line(x-2+i,y-2,x+i,y+3,wood)
-      s.line(x-1+i,y-2,x+1+i,y+3,light)
-    }
-  }
 }
 
 function crank(s,n,f){
@@ -113,10 +71,10 @@ function receiving(s,n,f){
 
 function draw(s,n,f){
   if(f<32)at(s,0,0,()=>scoop(s,n,f%16),f>=16)
-  else if(f<80)carpenters(s,n,f-32)
-  else if(f<96)crank(s,n,f-80)
-  else if(f<112)at(s,0,0,()=>mason(s,n,f-96),true)
-  else receiving(s,n,f-112)
+  else if(f<48)crank(s,n,f-32)
+  else if(f<64)at(s,0,0,()=>mason(s,n,f-48),true)
+  else if(f<96)receiving(s,n,f-64)
+  else carpenters(s,n,f<192?-1:1,f%96)
 }
 
-sheet('raising',144,draw)
+sheet('raising',288,draw)

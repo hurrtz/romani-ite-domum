@@ -12,6 +12,21 @@ const UNLOAD := .56
 const LOWER := .69
 const RESET := .96
 
+const PICKS := 94
+const SWING := 13
+const LOWER_SILL := 76
+
+static func sections(kind: String) -> int:
+	return 2 if Plans.crew(kind)>=4 else 1
+
+# In seconds from the end of levelling. Large structures can spend
+# longer fixing the braces without slowing the hands lifting a section.
+static func framing(kind: String, index: int) -> Vector2:
+	var duration := float(Plans.assembly(kind))
+	var length := minf(6.6,duration*.55/sections(kind))
+	var start := minf(duration*.092,2.4) if index==0 else .40*duration
+	return Vector2(start,start+length)
+
 static func window(kind: String) -> Vector2:
 	if Plans.crew(kind)<4:
 		return Vector2(.1,.9)
