@@ -28,17 +28,21 @@ func _init() -> void:
 	sim.advance()
 	var b: Dictionary = sim.s.sites[lodge]
 	var origin := G.pos(lodge)+sim.Woodland.GATE
+	var doorway := G.pos(lodge)+Forestry.Doors.threshold(sim.s.culture,"lodge")
 	var tree := G.pos(b.harvest.tree)
 	var leave := Forestry.job(sim,lodge,tree,0)
-	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(origin)<12)
+	assert(leave.phase == sim.Woodland.Phase.LEAVE and leave.pos.distance_to(doorway)<12 and leave.pos.distance_to(origin)>32)
 	b.progress = 5.0
 	var trim := Forestry.job(sim,lodge,tree,0)
 	assert(trim.phase == sim.Woodland.Phase.TRIM and trim.pose == 3)
 	b.progress = 7.1
 	var drag := Forestry.job(sim,lodge,tree,0)
 	assert(drag.phase == sim.Woodland.Phase.HAUL and drag.log_start.distance_to(drag.log_end) > 30)
-	b.progress = sim.work_seconds(b)-0.25
-	assert(Forestry.job(sim,lodge,tree,0).pos == origin)
+	b.progress = sim.work_seconds(b)-.81
+	assert(Forestry.job(sim,lodge,tree,0).pos==origin)
+	b.progress = sim.work_seconds(b)-.08
+	var indoors:=Forestry.job(sim,lodge,tree,0)
+	assert(indoors.pos.distance_to(doorway)<2 and indoors.log_start.distance_to(origin)<20)
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)

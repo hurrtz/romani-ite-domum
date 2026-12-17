@@ -1,0 +1,112 @@
+extends "../tests/play_scene.gd"
+
+const Doors = preload("doors.gd")
+const Walk = preload("forestry.gd")
+const Pen = preload("brush.gd")
+const Wood = Walk.Wood
+
+func check_portals() -> void:
+	var seen := {}
+	for site in Doors.Sills:
+		var culture := floori(float(site)/Pen.Measurements.STRIDE)
+		var kind: String = Pen.TYPES[site%Pen.Measurements.STRIDE]
+		var house := Pen.silhouette(kind,culture)
+		for gate in Doors.list(culture,kind):
+			assert(not seen.has(gate.z))
+			seen[gate.z]=true
+			var sill:=Vector2(gate.x,gate.y)
+			for i in 8:
+				var crop:=Pen.Frames.bounds(Doors.Leaves,gate.z*8+i)
+				var point := sill+(crop.position-Doors.Leaves.PIVOT)/2
+				assert(house.encloses(Rect2(point,crop.size/2)))
+	assert(seen.size()==Doors.Leaves.ROWS)
+
+func run() -> void:
+	check_portals()
+	start()
+	var visited:=0
+	var home:=G.at(-2,2)
+	for culture in 4:
+		var sim=game.Sim.new()
+		sim.begin(144,"village",culture)
+		var lodge: int=sim.of_kind("lodge")
+		var culture_gate := Doors.place(culture,"lodge")
+		var sill := Doors.threshold(culture,"lodge")
+		var entrance := G.pos(lodge)+sill
+		var rack := G.pos(lodge)+Wood.GATE
+		assert(sill.x<0 and Wood.GATE.x>0)
+		game.replace_game(sim,G.pos(lodge)-Vector2(0,29),3.2)
+		game.set_speed(0)
+		game.hidden_ui=true
+		var b: Dictionary=sim.s.sites[lodge]
+		var trail:={}
+		var last:=Vector2.INF
+		for i in 210:
+			sim.advance()
+			for porter in sim.s.carriers:
+				var spots:={}
+				var p:Vector2=game.world.life.person_pos(porter,sim,0.0)
+				Doors.approach(spots,sim,porter,p,0)
+				for k in spots:
+					assert(k.x==porter.line.back() and spots[k]>0 and spots[k]<=1)
+					visited+=1
+			if not b.has("harvest"):
+				if b.output:
+					break
+				continue
+			var tree := Walk.root(sim.s,b.harvest.tree)
+			var shot := Walk.job(sim,lodge,tree,0)
+			var opening := Doors.visit(sim,lodge,0,culture_gate)
+			if not trail and i==0:
+				assert(shot.pos==entrance and opening>0)
+			if last!=Vector2.INF:
+				assert(last.distance_to(shot.pos)<16.0,str([last,shot.pos,shot.phase]))
+			last=shot.pos
+			if shot.phase==Wood.Phase.LEAVE and opening==1 and not trail.has("out"):
+				trail.out=true
+				await frame("leaving%d"%culture)
+			if shot.phase==Wood.Phase.CUT:
+				assert(opening==0)
+			if shot.phase==Wood.Phase.STORE:
+				assert(shot.log_start.distance_to(rack)<31)
+				if shot.fraction<=.24:
+					assert(shot.pos==rack)
+					trail.stacked=true
+				if shot.fraction>=.6 and not trail.has("back"):
+					trail.back=true
+					await frame("return%d"%culture)
+		assert(trail.size()==3 and last.distance_to(entrance)<3 and b.output==1,
+			str([culture,trail,last,entrance,b.output,last.distance_to(entrance)]))
+		sim.put(home,"house",true)
+		sim.reindex()
+		game.center=G.pos(home)-Vector2(0,20)
+		game.selected=home
+		game.close_up=true
+		var house:Dictionary=sim.s.sites[home]
+		var gate:=Doors.place(culture,"house")
+		assert(Doors.visit(sim,home,0,gate)==0)
+		house.stock.meat=1
+		sim.work(home)
+		for t in 17:
+			if t in [0,2,4,8,11,15]:
+				await frame("supper%d-%d"%[culture,t])
+			if t==2:
+				var leaf := Doors.visit(sim,home,0,gate)
+				assert(leaf>0 and leaf<1)
+				game.reset_tools()
+				await frame("ajar%d"%culture)
+				await restore_shot("ajar%d"%culture,"swing%d"%culture)
+				sim=game.sim
+				game.act("inspect/"+str(home))
+				game.act("watch")
+				assert(game.close_up and game.selected==home)
+			if t==4:
+				assert(Doors.visit(sim,home,0,gate)==1)
+			sim.advance()
+		assert(Doors.visit(sim,home,0,gate)==0)
+		game.reset_tools()
+		await frame("seated%d"%culture)
+		await restore_shot("seated%d"%culture,"restored%d"%culture)
+	assert(visited>10)
+	print("PASS %d doors, %d carrier approaches, walk from the sill, deposit at the flag and return before supper"%[Doors.Leaves.ROWS,visited])
+	await finish()

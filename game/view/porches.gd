@@ -1,6 +1,7 @@
 extends "bench.gd"
 
 const PEOPLE = preload("../art/porches_atlas.gd")
+const Doors = preload("doors.gd")
 const SEATS := [Vector2(-32,20),Vector2(-4,28),Vector2(35,21)]
 const ROLES := [16,2,13]
 
@@ -13,10 +14,7 @@ static func show(on: Node2D, row: int, f: int, pos: Vector2, left := false) -> v
 # Each household's own supper timer controls the appearance, activity
 # and departure of one resident. Households without a delivery have no one eating outside.
 static func time_outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
-	var until: int = b.meals[i] if b.kind=="terrace" else b.served
-	if until<=sim.s.tick or b.paused or b.closing:
-		return -1.0
-	return (sim.s.tick+alpha+sim.SUPPER-until)*sim.STEP
+	return Doors.outdoors(sim,b,i,alpha)
 
 static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	for i in Book.HOMES[b.kind]:
@@ -24,11 +22,11 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		var cast: int = (cell+i)%3
 		var village: bool = b.kind=="terrace"
 		var pos: Vector2 = p+(SEATS[i] if village else Vector2(16,21))
-		var parts := 19.0+posmod(cell+5*i,13)
-		if t<0 or t>parts:
+		var parts := Doors.goes_inside(cell,i)
+		if t<.16 or t>parts-.16:
 			continue
-		var loc := p+Vector2(-4,6)
-		var step := smoothstep(0,1.35,t)-smoothstep(parts-1.35,parts,t)
+		var loc := p+Doors.threshold(on.model.s.culture,b.kind,i)
+		var step := smoothstep(.16,1.35,t)-smoothstep(parts-1.35,parts-.16,t)
 		if step<1.0:
 			hand(on,ROLES[cast],loc.lerp(pos,step),Pen.Pose.WALK,t,(loc.x>pos.x)==(t<2.0))
 		else:

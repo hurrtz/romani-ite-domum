@@ -67,6 +67,7 @@ func _init() -> void:
 	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	check_sheet(preload("hearth.gd").PLUMES,Vector2(72,72),Vector2(19,65))
+	check_sheet(preload("doors.gd").Leaves,Vector2(24,50),Vector2(12,42))
 	check_sheet(Pen.STANDARDS,Vector2(28,24),Vector2(2,20))
 	var poles := {}
 	for site in Pen.Measurements.MASTS:

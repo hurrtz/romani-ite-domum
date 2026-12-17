@@ -89,6 +89,7 @@ export function joinery({s,at,beam,block,glow,bright,id,nation}) {
     }
     beam(-w,2,w,2,iron[1])
     beam(-w,3,w,3,toe[4])
+    s.entrances.register(s,at,w,cap,nation,id)
   }
 
   const pane=glazier({s,at,glow,bright,id,nation,trim,stone,oak})

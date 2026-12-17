@@ -1,6 +1,7 @@
 extends Node2D
 
 const G = preload("../core/grid.gd")
+const Doors = preload("doors.gd")
 const Construction = preload("construction.gd")
 const Husbandry = preload("husbandry.gd")
 const Fauna = preload("fauna.gd")
@@ -39,6 +40,7 @@ var static_revision := -1
 var season := -1
 var frost := 0.0
 var night := 0.0
+var arrivals := {}
 var carriers := {}
 var lifters := {}
 var mules := {}
@@ -237,6 +239,7 @@ func _draw() -> void:
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
+	arrivals.clear()
 	carriers.clear()
 	lifters.clear()
 	mules.clear()
@@ -249,6 +252,7 @@ func _draw() -> void:
 		var p := person_pos(person,model,fraction)
 		if not visible_area.has_point(p):
 			continue
+		Doors.approach(arrivals,model,person,p,fraction)
 		carriers[person.id] = p
 		var hands := Haul.hands(model.s,person)
 		if hands>1:
@@ -472,6 +476,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var kind: String = site.kind
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
+	Doors.draw(self,cell,p,kind)
 	if kind == "mill":
 		var hub := p + Pen.MILL_HUB
 		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)

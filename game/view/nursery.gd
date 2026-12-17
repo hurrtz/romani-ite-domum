@@ -5,13 +5,13 @@ const Trees = preload("../core/forester.gd")
 const Walk = preload("forestry.gd")
 const Pen = preload("brush.gd")
 const HANDS = preload("../art/forester_atlas.gd")
-const DOOR := Vector2(18,16)
+const Doors = preload("doors.gd")
 
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.tending
 	var root := Walk.root(town.s,task.tree)
-	var path := Walk.hike(task.trail,root,DOOR,13,2)
+	var path := Walk.hike(task.trail,root,Doors.threshold(town.s.culture,"forester"),13,2)
 	var elapsed: float = b.progress
 	if not b.paused and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
@@ -25,7 +25,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var face := 0
 	if stage in [Trees.Phase.LEAVE,Trees.Phase.HOME]:
 		var depart := stage==Trees.Phase.LEAVE
-		var point := fraction if depart else 1.0-fraction
+		var point := maxf(0,(elapsed-.16)/(ends[0]-.16)) if depart else maxf(0,(ends.back()-elapsed-.16)/(ends.back()-start-.16))
 		worker = Walk.along(path,point)
 		var heading := Walk.along(path,point+.02)-Walk.along(path,point-.02)
 		if not depart:
@@ -39,9 +39,11 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 		id = 48+mini(23,int(fraction*24))
 	else:
 		id = 72+mini(23,int(fraction*24))
-	return {"pos":worker,"root":root,"phase":stage,"flip":flip,"frame":id,"face":face,"fraction":fraction,"tree":task.tree}
+	return {"visible":elapsed>=.16 and elapsed<ends.back()-.16,"pos":worker,"root":root,"phase":stage,"flip":flip,"frame":id,"face":face,"fraction":fraction,"tree":task.tree}
 
 static func draw(on: Node2D, data: Dictionary) -> void:
+	if not data.visible:
+		return
 	var p: Vector2 = data.pos
 	var culture: int = on.model.s.culture
 	if data.phase==Trees.Phase.HOME:

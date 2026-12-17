@@ -22,6 +22,8 @@
 
 **Decision · 2026-12-17.** Use [shared frames](craft.gd) for actions where two workers hold opposite ends of the same piece. Include equipment with articulated poses so hands stay on the material. Frame zero shows the idle bench. Scale remaining frames to the recipe and interpolate only when working. Check stage limits, paused positions and completion with the [yard tests](craft_test.gd). Sample the currently selected cargo on the trading house balance.
 
+**Decision · 2026-12-17.** Read the [doors](doors.gd) from the artwork. Use the same threshold for household visits and for the three jobs in the woods. Keep the timber rack at the pickup flag. Choose the widest opening requested by a worker, resident or carrier at a given door and derive it from their existing elapsed time or approach. This keeps simultaneous visits deterministic without saving a second clock. Verify [gates, deliveries, pauses and restores](doors_test.gd).
+
 **Decision · 2026-12-17.** Bind [hearths](hearth.gd) to the existing smoke outlets. Draw one complete plume per flue. Offset each by position so neighbouring chimneys do not rise together. Match the kitchen to current meals, workshops to active batches, woodland huts to a field job and the village Hall to its steady fire. Compare the [warm and cold frames](hearth_test.gd) and the precise shape after restoring a batch.
 
 **Decision · 2026-12-17.** Derive [household and store activity](porches.gd) from existing meal deadlines, stock and freight. When a seated resident or tally clerk is visible the picture survives a save using the ordinary settlement fields. [Verification](porches_test.gd) checks actual freight in both states and meals for three separate families.

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Doors = preload("doors.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Trees = preload("../core/forester.gd")
@@ -15,8 +16,8 @@ static func hike(trail: Array, tree_pos: Vector2, gate: Vector2, reach: int, dep
 	var home := G.pos(trail[0])
 	var points := PackedVector2Array([home+gate])
 	var side := signf(G.pos(trail[1]).x-home.x)
-	if side < 0:
-		points.append(home+Vector2(-20,19))
+	if gate.x*side<0:
+		points.append(home+Vector2(side*20,21))
 	points.append(home+Vector2(side*43,9))
 	for n in range(1,trail.size()-1):
 		points.append(G.pos(trail[n]))
@@ -43,7 +44,9 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var phase := Wood.phase(b.harvest,time)
 	var start: float = ends[phase-1] if phase else 0.0
 	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
-	var path_points := hike(b.harvest.trail,tree_pos,Wood.GATE,11,8)
+	var sill := Doors.threshold(town.s.culture,"lodge")
+	var gate := sill if phase==Wood.Phase.LEAVE else Wood.GATE
+	var path_points := hike(b.harvest.trail,tree_pos,gate,11,8)
 	var side := signf(tree_pos.x-path_points[-1].x)
 	var p := path_points[-1]
 	var direction := Vector2(side,0)
@@ -53,8 +56,9 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var log_end := Vector2.ZERO
 	match phase:
 		Wood.Phase.LEAVE:
-			p = along(path_points,fraction)
-			direction = (along(path_points,fraction+0.03)-p).normalized()
+			var walking := maxf(0,(time-.13)/(ends[0]-.13))
+			p = along(path_points,walking)
+			direction = (along(path_points,walking+0.03)-p).normalized()
 			pose = Pen.Pose.WALK
 			rate = 13
 		Wood.Phase.CUT:
@@ -90,9 +94,19 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			var finish := p + Vector2(-9,-7)
 			var home := signf(path_points[1].x-p.x)
 			var rack := finish if home>0 else finish+Vector2(24,-12)
-			log_start = (p+Vector2(12*home,-8)).lerp(rack,fraction)
-			log_end = log_start + Vector2(home*33,-10).lerp(Vector2(home*24,-12*home),fraction)
-	return {"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
+			var stacked := smoothstep(0,.27,fraction)
+			log_start = (p+Vector2(12*home,-8)).lerp(rack,stacked)
+			log_end = log_start + Vector2(home*33,-10).lerp(Vector2(home*24,-12*home),stacked)
+			if stacked>=1:
+				var waypoint:=G.pos(cell)+Vector2(1,23)
+				var porch:=G.pos(cell)+sill
+				var steps:=PackedVector2Array([p,waypoint,porch])
+				var ratio:=minf(1.0,(fraction-.27)/.58)
+				p=along(steps,ratio)
+				direction=along(steps,ratio+.02)-along(steps,ratio-.02)
+				pose=Pen.Pose.WALK
+				rate=16
+	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
 		"pose":pose, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
 
 static func stump(on: Node2D, p: Vector2) -> void:
@@ -164,9 +178,11 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
 	var v: Vector2 = data.direction
 	var face := (1 if v.x<0 else 0) + (2 if v.y<0 else 0)
-	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
 	if data.phase >= Wood.Phase.HAUL:
 		trunk(on,data.log_start,data.log_end)
+	if not data.visible:
+		return
+	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
 	if data.phase == Wood.Phase.HAUL:
 		var palm: Vector2 = p.round()+Pen.Hands.TOW[data.frame]*Vector2(-1 if v.x<0 else 1,1)
 		on.draw_line(palm,data.log_start,Color("eac373"),1.6)

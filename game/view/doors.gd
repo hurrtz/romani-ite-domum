@@ -1,0 +1,84 @@
+extends RefCounted
+
+const Pen = preload("brush.gd")
+const G = preload("../core/grid.gd")
+const Book = preload("../core/catalog.gd")
+const Haul = preload("hauling.gd")
+const Leaves = preload("../art/doors_atlas.gd")
+const Sills = Pen.Measurements.DOORS
+
+# Each visible gate has its own row of leaves. Reuse its measured
+# threshold for the approaching porter, the outdoor job and the household.
+static func list(culture: int, kind: String) -> Array:
+	return Sills.get(Pen.key(culture,kind),[])
+
+static func place(culture: int, kind: String, seat := 0) -> Vector3i:
+	var doors := list(culture,kind)
+	assert(not doors.is_empty())
+	if doors.size()==1:
+		return doors.front()
+	return doors.back() if seat==0 else doors.front()
+
+static func threshold(culture: int, kind: String, seat := 0) -> Vector2:
+	var gate := place(culture,kind,seat)
+	return Vector2(gate.x,gate.y)
+
+static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector2, alpha: float) -> void:
+	var cell: int = person.line.back()
+	if not town.s.sites.has(cell):
+		return
+	var b: Dictionary = town.s.sites[cell]
+	if not b.ready or b.closing:
+		return
+	var fraction := Haul.along(person,alpha)
+	if fraction<=.5:
+		return
+	var level := smoothstep(.5,.94,fraction)
+	for door in list(town.s.culture,b.kind):
+		var spot := G.pos(cell)+Vector2(door.x,door.y)
+		if spot.distance_squared_to(point)<37*37:
+			var key := Vector2i(cell,door.z)
+			nearby[key]=maxf(level,nearby.get(key,0.0))
+
+static func outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
+	var until: int = b.meals[i] if b.kind=="terrace" else b.served
+	if until<=sim.s.tick or b.paused or b.closing:
+		return -1.0
+	return (sim.s.tick+alpha+sim.SUPPER-until)*sim.STEP
+
+static func goes_inside(cell: int, i: int) -> float:
+	return 19.0+posmod(cell+5*i,13)
+
+static func crossing(t: float) -> float:
+	return smoothstep(0,.27,t)-smoothstep(.58,1.02,t)
+
+static func visit(sim, cell: int, alpha: float, door: Vector3i) -> float:
+	var b: Dictionary = sim.s.sites[cell]
+	if b.closing or not b.ready:
+		return 0.0
+	var level := 0.0
+	if b.kind in Book.HOMES:
+		for i in Book.HOMES[b.kind]:
+			if place(sim.s.culture,b.kind,i)!=door:
+				continue
+			var t := outdoors(sim,b,i,alpha)
+			level=maxf(level,crossing(t))
+			level=maxf(level,crossing(goes_inside(cell,i)-t))
+	elif b.has("hunt") or b.has("tending") or b.has("harvest"):
+		var t: float = b.progress
+		if not b.paused and sim.connected(cell):
+			t += alpha*sim.STEP*sim.rate(b.kind)
+		var remaining: float = sim.work_seconds(b)-t
+		if b.has("harvest"):
+			return maxf(crossing(t*1.6),crossing(remaining*1.45))
+		return maxf(crossing(t),crossing(remaining))
+	return level
+
+static func draw(on, cell: int, p: Vector2, kind: String) -> void:
+	for gate in list(on.model.s.culture,kind):
+		var level := visit(on.model,cell,on.fraction,gate)
+		level = maxf(level,on.arrivals.get(Vector2i(cell,gate.z),0.0))
+		var frame := roundi(level*8)
+		if frame>0:
+			var point := p+Vector2(gate.x,gate.y)
+			Pen.Frames.draw(on,Leaves,gate.z*8+frame-1,point)
