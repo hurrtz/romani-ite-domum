@@ -11,6 +11,7 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 	rival = null
 	if mode == "shore":
 		s.sites.clear()
+		s.earth.clear()
 		s.erase("people")
 		s.roads.clear()
 		s.links.clear()

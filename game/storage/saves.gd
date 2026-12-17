@@ -45,7 +45,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
+		if not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
 			return false
 	return not towns.is_empty()
 
@@ -84,6 +84,7 @@ func migrate(envelope: Dictionary) -> bool:
 				preload("../core/blueprints.gd").upgrade(town)
 			if envelope.version<5:
 				town.options = Village.Options.STANDARD.duplicate()
+			if not town.has("rise"):Village.Relief.start(town)
 			if not town.get("markers") is Dictionary:
 				return false
 			if not town.has("people"):

@@ -466,6 +466,7 @@ func work(cell: int) -> void:
 	if not b.ready:
 		if Blueprint.grading(b):
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
+			Relief.grade(s,cell,Blueprint.grade(b.kind),b.progress)
 			return
 		if not missing(cell).is_empty():
 			return

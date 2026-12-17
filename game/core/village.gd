@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Relief=preload("relief.gd")
 const Assignments = preload("assignments.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
@@ -55,6 +56,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 		"ribbon": false
 	}
 	if original:s.original_coast=true
+	Relief.start(s)
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
@@ -107,6 +109,7 @@ func founding_homes(shore: bool) -> void:
 func put(cell: int, kind: String, ready: bool, district := true, facing := Entrances.AUTO) -> void:
 	if facing==Entrances.AUTO:facing=Entrances.district(s,cell)
 	if district and s.roads.has(cell+facing):s.markers[cell+facing]=true
+	if ready:s.earth[cell]=Relief.flat()
 	s.sites[cell] = {
 		"facing":facing,
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},

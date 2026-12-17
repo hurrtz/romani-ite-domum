@@ -1,0 +1,175 @@
+extends RefCounted
+
+const G=preload("grid.gd")
+const Plans=preload("blueprints.gd")
+# Heights in isometric world pixels. A diagonal towards the viewer
+# projects to 64 pixels. Leave clearance even if both lots are levelled
+# and only the centre third between their terraces remains sloping.
+const MAX_STEP:=13
+const MAX_DIAGONAL:=16
+const SUMMIT:=200
+const SUBDIVISIONS:=3
+const FULL:=255
+const OFFSETS:=[-G.SIDE-1,-G.SIDE,-G.SIDE+1,-1,0,1,G.SIDE-1,G.SIDE,G.SIDE+1]
+
+static func noise(number:int,frequency:float) -> FastNoiseLite:
+	var source:=FastNoiseLite.new()
+	source.seed=number
+	source.noise_type=FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	source.frequency=frequency
+	source.fractal_type=FastNoiseLite.FRACTAL_FBM
+	source.fractal_octaves=3
+	source.fractal_gain=.47
+	return source
+
+# Low waves in grass, larger ridges and two foothills between the
+# landing and the first outlying settlements. Keep the water's edge
+# and the Hall at sea level. No trees, roads or stamps affect this pass.
+static func form(s:Dictionary) -> PackedByteArray:
+	var heights:=PackedByteArray()
+	heights.resize(G.COUNT)
+	var rough:=noise(s.seed^0x7d13,.166)
+	var chain:=noise(s.seed^0x9135,.046)
+	var extent:=G.Options.scale_of(s)
+	var region:int=s.options.get("landscape",0)
+	var bend:=.36*sin(s.seed*.043)
+	for cell in s.land:
+		if G.coast(s.land,cell):continue
+		var p:=G.offset(cell)
+		var d:=p.length()
+		if d<=1.5:continue
+		var small:=rough.get_noise_2dv(p)
+		var high:=chain.get_noise_2dv(p)
+		var hills:=8.+38.*smoothstep(-.46,.65,small)
+		var slope:=smoothstep(-.09,.49,high)
+		var ranges:=slope*(122. if extent>1. else 73.)
+		if region==G.Shores.Region.WETLANDS:ranges*=.63
+		if region==G.Shores.Region.FJORDS:ranges*=1.24
+		var north:=((p-Vector2(-3.6+bend,-6.8)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
+		var west:=((p-Vector2(-6.,5.4+bend)).rotated(.55)/Vector2(5.,4.)).length()
+		var backbone:=maxf(0.,1.16-minf(north,west))
+		var plateau:=maxf(ranges,112.*backbone)
+		var value:float=hills+plateau+9.*small
+		heights[cell]=clampi(roundi(value*smoothstep(1.5,6.1,d)),0,SUMMIT)
+	# Relax the high side of every excessively steep edge. Opposite
+	# corners of the drawn triangles run along the screen's vertical.
+	var order:Array=s.land.keys()
+	order.sort()
+	for pass_no in 2:
+		for direction in [1,-1]:
+			for cell in order:
+				var bound:=mini(heights[cell-direction],heights[cell-G.SIDE*direction])+MAX_STEP
+				bound=mini(bound,heights[cell-(1+G.SIDE)*direction]+MAX_DIAGONAL)
+				heights[cell]=mini(heights[cell],bound)
+			order.reverse()
+	return heights
+
+static func flat() -> PackedByteArray:
+	var soil:=PackedByteArray()
+	soil.resize(9)
+	soil.fill(FULL)
+	return soil
+
+# Each plot owns its nine inner samples. All neighbouring triangles
+# reference the very same samples along the shared edges.
+static func vertex(s:Dictionary,cell:int,k:int) -> float:
+	var centre:int=s.rise[cell]
+	if k==4:return centre
+	var amount:int=s.earth[cell][k] if s.earth.has(cell) else 0
+	if amount==FULL:return centre
+	var delta:int=OFFSETS[k]
+	var step:int=s.rise[cell+delta]-centre
+	if k==2 or k==6:
+		var dir:=1 if k==2 else -1
+		step=s.rise[cell+dir]+s.rise[cell-G.SIDE*dir]-2*centre
+	return centre+step*(FULL-amount)/(3.*FULL)
+
+static func sample(s:Dictionary,i:int,j:int) -> float:
+	var x:=floori((i+1)/3.)
+	var y:=floori((j+1)/3.)
+	if absi(x)>=G.CENTER or absi(y)>=G.CENTER:return 0.
+	return vertex(s,G.HOME+x+G.SIDE*y,4+(i-x*3)+3*(j-y*3))
+
+static func ground(s:Dictionary,p:Vector2) -> float:
+	if not s.has("rise"):return 0.
+	var q:=p*SUBDIVISIONS
+	var x:=floori(q.x)
+	var y:=floori(q.y)
+	var u:=q.x-x
+	var v:=q.y-y
+	var top:=sample(s,x,y)
+	var bottom:=sample(s,x+1,y+1)
+	var third:=sample(s,x+1,y) if u>v else sample(s,x,y+1)
+	return (1.-maxf(u,v))*top+minf(u,v)*bottom+absf(u-v)*third
+
+static func lift(s:Dictionary,flat_point:Vector2) -> Vector2:
+	if not flat_point.is_finite():return flat_point
+	return flat_point-Vector2(0,ground(s,G.unproject(flat_point)))
+
+static func pos(s:Dictionary,cell:int) -> Vector2:
+	return G.pos(cell)-Vector2(0,s.rise[cell]) if s.has("rise") and cell>=0 and cell<G.COUNT else G.pos(cell)
+
+# A vertical ray never leaves one map diagonal. The slope limit makes
+# the projected mesh strictly increasing along it, even between terraces.
+static func flatten(s:Dictionary,screen:Vector2) -> Vector2:
+	if not s.has("rise") or not screen.is_finite():return screen
+	var minimum:=screen.y
+	var maximum:=minimum+SUMMIT
+	for i in 17:
+		var y:float=(minimum+maximum)*.5
+		var at:=Vector2(screen.x,y)
+		var distance:=lift(s,at).y-screen.y
+		if absf(distance)<.0005:return at
+		if distance>0.:maximum=y
+		else:minimum=y
+	return Vector2(screen.x,(minimum+maximum)*.5)
+
+# The same passes guide the shoveller and apportion their work across
+# the footprint. Work reaches the nearest ground first, on tool contact.
+static func stroke(index:int,count:int) -> Vector2:
+	var lanes:=1 if count<=4 else 2
+	var plates:=ceili(count/float(lanes))
+	var back:=index<plates
+	var span:=plates if back else count-plates
+	var k:=index if back else index-plates
+	var ratio:=float(k)/maxi(1,span-1)
+	var half:=24. if lanes==1 else 28.
+	var shift:=0 if lanes==1 else (-8 if back else 8)
+	return Vector2((ratio*2-1)*half*(1 if back else -1),shift).round()
+
+static func grade(s:Dictionary,cell:int,count:int,elapsed:float) -> void:
+	if elapsed>=count:
+		s.earth[cell]=flat()
+		return
+	var soil:PackedByteArray=s.earth.get(cell,PackedByteArray())
+	if soil.is_empty():soil.resize(9)
+	var worked:=0
+	for k in 9:
+		var at:=G.project(G.offset(G.HOME+OFFSETS[k])/3.)
+		var share:=0.
+		var total:=0.
+		for i in count:
+			var d:=(at-stroke(i,count))*Vector2(1.,1.75)
+			var weight:=1./pow(1.+d.length_squared()/264.,2)
+			total+=weight
+			share+=weight*smoothstep(i+.26,i+.63,elapsed)
+		soil[k]=maxi(soil[k],roundi(FULL*share/total))
+		worked+=soil[k]
+	if worked:s.earth[cell]=soil
+
+static func start(s:Dictionary) -> void:
+	s.rise=form(s)
+	s.earth={}
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.ready:s.earth[cell]=flat()
+		elif Plans.PLANS.has(b.kind):grade(s,cell,Plans.grade(b.kind),b.progress)
+
+static func valid(s:Dictionary) -> bool:
+	if not s.get("earth") is Dictionary or not s.get("rise") is PackedByteArray:return false
+	if s.rise.size()!=G.COUNT or s.rise!=form(s):return false
+	for cell in s.earth:
+		if not cell is int or not s.land.has(cell):return false
+		var soil=s.earth[cell]
+		if not soil is PackedByteArray or soil.size()!=9:return false
+	return true
