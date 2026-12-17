@@ -21,6 +21,7 @@ const SHELVES := {
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"stall":"Exchange",
 	"factor":"Trading house",
 	"store":"Storehouse",
 	"quartermaster":"Quartermaster",
@@ -42,7 +43,7 @@ const NAMES := {
 	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
-	"Village": ["house", "well", "wharf", "market", "light", "yard","terrace","store"],
+	"Village": ["house", "well", "wharf", "market", "light", "yard","terrace","store","stall"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","factor"],
@@ -51,6 +52,7 @@ const GROUPS := {
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster"]
 }
 const DESCRIPTIONS := {
+	"stall":"Sells pairs of goods above a chosen reserve at the Hall.",
 	"factor":"Packs special orders for merchants abroad.",
 	"store":"Keeps eight units of a chosen good near its users.",
 	"quartermaster":"Packs ten provisions for long expeditions.",
@@ -110,6 +112,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"stall":{"board":2,"stone":1},
 	"factor":{"board":5,"stone":3,"cloth":2},
 	"store":{"board":3,"stone":3},
 	"quartermaster":{"board":5,"stone":4,"iron":1},

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Surplus = preload("surplus.gd")
 const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
@@ -70,6 +71,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 	if kind == "yard":
 		s.sites[cell].stage = 0
+	if kind=="stall":
+		s.sites[cell].sale=Surplus.start()
 	if kind=="factor":
 		s.sites[cell].order = -1
 		s.sites[cell].repeat = false

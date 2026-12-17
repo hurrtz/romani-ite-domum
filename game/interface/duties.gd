@@ -31,6 +31,7 @@ const SHIFTS := {
 	"saddler":[["Laying out leather",.17,"Sewing the collar",.72,"Fitting the buckles"]],
 	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
 		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
+	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the shells"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
 	"factor":[["Weighing goods",.71,"Stamping the order",.82,"Handing over goods"],["Counting the loads",.71,"Checking the papers",.82,"Collecting payment"]],
 	"quarry":[["Walking to the rock",.3125,"Splitting the rock",.6875,"Carrying stone"]],
 	"farm":[["Walking to the field",.13,"Sowing the wheat",.31,"Watering shoots",.555,"Harvesting wheat",.78,"Binding a sheaf",.845,"Carrying the sheaf"]],
@@ -134,6 +135,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		return "Checking a delivery" if Workshop.Porches.transfer(town,cell) else "Keeping stock"
 	if b.progress<=0:
 		if not town.missing(cell).is_empty():return "Waiting for supplies"
+		if b.kind=="stall" and not b.sale.pair:return "Waiting for surplus" if b.sale.good else "Waiting for a listing"
 		if b.kind=="factor" and b.order<0:return "Waiting for an order"
 		if b.kind=="yard" and town.s.has("launch_tick"):return "Launch complete"
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"

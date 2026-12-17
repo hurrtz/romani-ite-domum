@@ -161,6 +161,8 @@ func provision(cell: int, good: String) -> String:
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
+	if b.kind=="stall":
+		return Surplus.needs(b)
 	if b.kind=="factor":
 		return Book.COMMISSIONS[b.order].cargo if b.order>=0 else {}
 	if b.kind=="store":
@@ -188,7 +190,7 @@ func needs(b: Dictionary) -> Dictionary:
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor"] else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -281,7 +283,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor"]:
+		if not b.has("beds") and b.kind not in ["inn","store","factor","stall"]:
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -298,10 +300,14 @@ func dispatch() -> void:
 	if s.freight.size() >= capacity:
 		return
 	# Orders in progress outrank storage. Prioritized, unfinished, then operating sites.
+	var stalls:=[]
 	var queues := [[], [], [], []]
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if b.paused or not connected(cell) or cell == G.HOME:
+			continue
+		if b.ready and b.kind=="stall":
+			stalls.append(cell)
 			continue
 		var rank := 0 if b.priority or (s.mission.get("choice")=="caravan" and cell==s.mission.post) else (2 if b.ready else 1)
 		if rank==2 and b.kind=="store":
@@ -348,6 +354,13 @@ func dispatch() -> void:
 	return_spares()
 	if s.freight.size() >= capacity:
 		return
+	# Book an entire sale only after ordinary orders and returns.
+	for cell in stalls:
+		if s.freight.size()+Surplus.LOT>capacity:
+			break
+		Surplus.book(self,cell,s.sites[cell])
+	if s.freight.size()>=capacity:
+		return
 	# When all slots fill, start next time after the last supplier.
 	# Always restarting at the first lodge can starve a distant workshop.
 	var cells: Array = s.sites.keys()
@@ -381,6 +394,8 @@ func work_seconds(site: Dictionary) -> float:
 		return Woodland.times(site.harvest).back()
 	if site.kind == "barracks":
 		return Garrison.RECRUIT_SECONDS
+	if site.kind=="stall":
+		return Surplus.SECONDS
 	if site.kind=="factor":
 		return 14.0
 	if site.kind == "market":
@@ -507,6 +522,9 @@ func work(cell: int) -> void:
 			b.output += 1
 			if announce:
 				notify("%s at the inn  ·  Workshops run %d%% faster" % [service.name,service.boost], service.name.to_lower())
+		return
+	if b.kind=="stall":
+		Surplus.work(self,cell,b)
 		return
 	if b.kind=="factor":
 		if b.order<0 or not missing(cell).is_empty():

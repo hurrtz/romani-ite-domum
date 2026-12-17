@@ -47,7 +47,7 @@ func valid(envelope: Dictionary) -> bool:
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 			return false
-		if not Lanterns.valid(s):
+		if not Village.Surplus.valid(s) or not Lanterns.valid(s):
 			return false
 	return not towns.is_empty()
 

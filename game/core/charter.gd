@@ -92,6 +92,8 @@ func status(cell: int) -> String:
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
+	if b.kind=="stall" and b.ready:
+		return Surplus.status(self,cell,b)
 	if b.kind=="store" and b.ready:
 		return "%d / %d in store" % [amount(cell,b.stocking),Book.STOREHOUSE] if b.stocking else "Choose a good to keep here"
 	if Blueprint.grading(b):
@@ -160,6 +162,8 @@ func retire(cell: int) -> String:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
 			b.stock[good] = b.stock.get(good, 0) + salvage
+	if b.kind=="stall" and b.ready:
+		Surplus.list_goods(self,cell,"",b.sale.keep)
 	if b.kind=="forester":
 		Forester.retire(self,cell)
 	if b.has("hunt"):

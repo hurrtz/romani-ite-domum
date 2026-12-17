@@ -5,7 +5,7 @@ const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
-	"quartermaster":10,"factor":1,
+	"stall":3,"quartermaster":10,"factor":1,
 	"sandpit":6,"olive":7,"oil":9,
 	"curer":21,"saddler":8,
 	"glassworks":22,"fitter":22,
@@ -49,6 +49,10 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if Craft.YARDS.has(kind):
 		Craft.draw(on,kind,base,ratio)
+		if kind=="stall" and ratio>0 and b.sale.good:
+			var axle:Vector2=Craft.YARDS.stall.AXLES[Craft.source(kind,0,ratio)]
+			for dx in [-6,6]:
+				Pen.icon(on,b.sale.good,base+axle+Vector2(1+dx,1),12)
 		if kind=="factor" and b.order>=0 and ratio>0 and ratio<.71:
 			var parts: Array = Book.COMMISSIONS[b.order].cargo.keys()
 			var loading := ratio/.71*parts.size()

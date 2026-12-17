@@ -152,6 +152,14 @@ A storehouse keeps up to eight units of one selected good for nearby orders. Rep
 
 The trading house offers [six commissions](catalog.gd) in any order. Request one shipment or a standing order. Keep food, containers and finished work in the order until packing ends after 14 seconds. Count and pay for a shipment once. The Harbour bell adds two shells. Even with that bonus the price stays below the cost of importing the whole order. Changing merchants restarts packing and sends unneeded stock back. Switching between one shipment and repeat preserves progress.
 
+## Selling surplus
+
+**Decision · 2026-12-17.** A village [exchange](surplus.gd) is a standing order for one good. Keep 4, 8, 16, 24 or 30 units at the Hall. The shopkeeper and packer wait for two free units above that level. Book them together after homes, construction, workshops, stores, outfitting and returns. Each parcel travels from the Hall. The reserve protects stock from this stall at the moment of booking. Other customers can still use it.
+
+Both loads must arrive before the shop serves a customer. After nine seconds of work, spend both units and pay 30% of the import cost rounded down, at least one shell. No trade bonus applies. This sale counts separately from the market, quay, trading house, charter and neighbouring villages. Changing goods or the reserve restarts work and sends unused goods home. Pausing protects the current sale. Closing returns the supplies through ordinary salvage.
+
+The [surplus checks](surplus_test.gd) exercise all prices, competing sites, returning goods, an interrupted sale and bad records. In a [longer village test](../tests/overstock_test.gd), the hunter stops for lack of hide storage until the exchange opens.
+
 ## Campaign
 
 The Lantern Route gives five settlements a linked story. Every chapter has a permanent record of completed work on that island. Credit work in any order, including production already used or sold. Buying a finished good does not count as making it. Retiring a building leaves past accomplishments intact.

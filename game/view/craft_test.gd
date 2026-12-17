@@ -34,6 +34,9 @@ func run() -> void:
 		sim.put(cell,kind,true)
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
+		if kind=="stall":
+			assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")
+			b.sale.pair=true
 		if kind=="factor":
 			assert(sim.commission(cell,0,true)=="")
 		# Inspect a funded batch at eight precise stages. Separately run

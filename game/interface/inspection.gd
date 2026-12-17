@@ -63,6 +63,8 @@ static func details(sim, cell: int) -> String:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
 		"barracks": return "%d of %d guards   ·   %d recruited" % [sim.s.guards.size(),Watch.capacity(sim),b.output]
+		"stall":
+			return "%d goods sold   ·   %d shells earned"%[sim.Surplus.LOT*b.output,b.sale.paid]
 		"factor":
 			if b.order<0:
 				return "Orders fulfilled here   ·   %d" % b.output
@@ -100,6 +102,7 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
+		"stall": return b.progress/sim.work_seconds(b) if b.sale.pair else -1.0
 		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
 		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
 		"terrace": return sim.servings(b,sim.s.tick)/3.0

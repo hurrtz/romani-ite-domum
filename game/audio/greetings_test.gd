@@ -37,6 +37,9 @@ func run() -> void:
 		sim.put(site,kind,true)
 		sim.reindex()
 		var b:Dictionary=sim.s.sites[site]
+		if kind=="stall":
+			assert(sim.Surplus.list_goods(sim,site,"hide",16)=="")
+			b.sale.pair=true
 		if kind=="factor":
 			assert(sim.commission(site,2,false)=="")
 		if kind in sim.Crew.JOBS:

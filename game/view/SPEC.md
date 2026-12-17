@@ -18,6 +18,8 @@ Mark the selected person at their real position. Keep the same worker selected a
 
 At the joinery and cooperage, steady the piece before using the plane or mallet. Carry finished furniture and casks together. Work the bellows while the ironmonger forms fittings. Show glass change colour as it cools, and two glaziers carry it away. Tie the salted cut and hang it up. Stitch a harness before fitting the brass buckle.
 
+At the [exchange](../../artwork/bazaar.mjs) the packer ties two parcels to a cart. Both show the good that arrived. The customer hands a shell to the shopkeeper and pushes both away. Only the residents are on the staff list. A paused or disconnected exchange holds its pose.
+
 Sift sand into a shared basket. Water and shake the olive branches over a net. Grind the olives, then collect oil from the press in the same glazed vessel the potter made. At the trading house weigh the chosen cargo and seal the agreement. At the quartermaster's tent pack bread, preserved meat and oil for the road.
 
 When a carrier approaches a finished building's visible door, open it as they arrive. Open the main gates for a change of watch and for an expedition leaving or coming home. The Hall bell swings at dusk and dawn, with a matching sound audible nearby. Bring one resident out of each household's own doorway after supper and have them go back inside when done. Show the bowl with the actual portion, followed by reading or knitting. Use a simple bowl if an older save has no record of the meal. Move the household washing and cloth in the wind. Hang one piece per bolt at the weavery until it is collected. Show the storekeeper recording deliveries and the chosen stock on the shelf. When homes are close together use Watch up close to see through the foreground.

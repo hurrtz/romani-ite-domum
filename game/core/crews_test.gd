@@ -21,6 +21,9 @@ func _init() -> void:
 		# Supply every ingredient now. No production until the last worker.
 		if kind=="factor":
 			assert(sim.commission(cell,0,false)=="")
+		if kind=="stall":
+			assert(sim.Surplus.list_goods(sim,cell,"hide",4)=="")
+			b.sale.pair=true
 		b.stock = sim.needs(b).duplicate()
 		assert(sim.missing(cell).is_empty() and not sim.producing(cell))
 		assert(sim.remove_road(b.hiring.route[1])=="Workers are on their way to a new workshop")
