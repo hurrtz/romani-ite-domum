@@ -16,6 +16,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-17.** Save the links between road cells and the complete set of chosen flags. Earlier versions linked every pair of adjacent road cells and placed stops on bends and long straight roads. [Recover](../core/streets.gd) those links and stops once during conversion so existing teams keep the same section numbers. Preserve the island settings supplied by version 5. Reject missing links, unfinished runs and invalid endpoints on read.
 
+**Decision · 2026-12-17.** Match every [resident](settlement.gd) in both directions. Each person has one address. Each active person has one assignment, with carrying linked to that flag's crew. Match their equipment to their trade, debit pending tool reservations against current stock, verify the on-site bitset and account for every harness. Return paths can follow the old ground after a cut. Other journeys require live steps of the road graph. Derive the eight places from the goods and inbound reservations. Check every phase, [reject corrupt references and replay](settlement_test.gd) a saved tool pickup on both shores.
+
 ## Version 5
 
 **Decision · 2026-12-17.** Keep crew arrival times and the last carrier receipt optional. An old section with no receipt starts keeping them at the next handoff. Validate the stamps, goods, trades and distinct order numbers in a paired load. The [receipt checks](receipts_test.gd) exercise all three sections of a timber delivery, including a save after a mule drops two loads at a flag.

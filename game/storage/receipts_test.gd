@@ -13,13 +13,13 @@ func _init() -> void:
 	var source := G.at(-3,0)
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
 	sim.put(source,"lodge",true)
-	sim.s.sites[source].paused = true
+	for b in sim.s.sites.values(): b.paused=true
 	sim.s.sites[source].stock = {"log":29}
 	sim.reindex()
 	var captured := {}
 	var counter := 0
 	var last := {}
-	for tick in 1600:
+	for tick in 3400:
 		sim.advance()
 		assert(sim.total_stock().log==32)
 		for p in sim.s.carriers:
@@ -36,6 +36,7 @@ func _init() -> void:
 				counter += 1
 			if p.receipt.loads.size()>1 and captured.is_empty():
 				captured = sim.s.duplicate(true)
+		if sim.s.deliveries==29: break
 	assert(counter==29*3 and sim.s.deliveries==29)
 	assert(not captured.is_empty() and valid(captured))
 	var restored := Sim.new()
@@ -43,11 +44,12 @@ func _init() -> void:
 	while restored.s.tick<sim.s.tick:
 		restored.advance()
 	assert(sim.s==restored.s)
-	# Receipts are optional on older islands and can't become inventory.
+	# The receipt protects both parcels during a two-tick handoff.
+	# Inactive historical receipts remain optional.
 	var legacy := captured.duplicate(true)
 	for p in legacy.carriers:
-		for field in ["hitched","called","receipt"]:
-			p.erase(field)
+		if not p.has("staff"):
+			p.erase("receipt")
 	assert(valid(legacy))
 	restored.restore(legacy)
 	while restored.s.tick<sim.s.tick:

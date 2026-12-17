@@ -6,6 +6,8 @@ Store the complete island and camera on this Mac. An autosave, three manual slot
 
 Keep landscape, island size, natural resources and starting supplies with the settlement, including the opponent. An absent landscape means Meadow, even for an older campaign set on another shore today. Saves from before island settings use Medium, Balanced, Standard. Preserve the land, planting, wildlife, construction and stock that have already changed during play.
 
+**Decision · 2026-12-17.** Preserve every resident’s address, trade, personal tool, any pending tool collection and their exact trip. Save flag quotas and all waiting and reserved places, coupled crews, returning mules and pending demolition. Reject inconsistent home rolls, duplicate appointments, impossible routes, unclaimed workers, overfilled flags or a second claim on the same tool. Check both islands in a race before replacing either.
+
 ## Session lifecycle
 
 Start at the title without writing a save. Continue resumes the autosave at normal speed. Quitting from the title, cancelling setup and paging through the handbook leave the save files intact. Save every minute of real play outside modal pages, on Cmd+S or F5, and when leaving a played island for the title or quitting. A failed quit save restores hidden controls and offers an explicit exit without saving. If neither automatic copy is readable at startup, protect both by disabling automatic writes for the session.

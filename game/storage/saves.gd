@@ -9,6 +9,7 @@ const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
+const Settlement = preload("settlement.gd")
 const VERSION := 6
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
@@ -46,6 +47,8 @@ func valid(envelope: Dictionary) -> bool:
 		if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
 			return false
 		if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
+			return false
+		if not Settlement.valid(s):
 			return false
 		if not Village.Surplus.valid(s) or not Lanterns.valid(s):
 			return false

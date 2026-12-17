@@ -1,0 +1,216 @@
+extends RefCounted
+
+const Village=preload("../core/village.gd")
+const G=Village.G
+const Book=Village.Book
+const Trades=Village.Trades
+const Residents=Village.Residents
+const Assignments=Village.Assignments
+const Relay=Village.Relay
+
+# Validate the stored journey before any component tries to sample it.
+# A recalled person can finish on the path that was just dismantled.
+static func route(s: Dictionary, graph, p: Dictionary) -> bool:
+	if not p.get("path") is Array or not p.get("position") is float or not is_finite(p.position):
+		return false
+	if not p.get("since") is int or p.since<0 or not p.get("site") is int:
+		return false
+	var animal: bool=p.home==G.HOME
+	if p.since>s.tick:
+		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
+			return false
+	var moving: bool=p.phase in ["out","fetch","back","post"]
+	if not moving:
+		return p.path.is_empty() and p.position==0.0
+	if p.path.size()<2 or p.position<0.0 or p.position>=p.path.size()-1:
+		return false
+	match p.phase:
+		"fetch":
+			if p.path.front()!=p.home or p.path.back()!=G.HOME: return false
+		"back":
+			if p.path.back()!=p.home: return false
+		"out":
+			if p.path.front() not in [p.home,G.HOME] or p.path.back()!=p.site: return false
+		"post":
+			if p.path.back()!=p.site: return false
+	for i in p.path.size():
+		var n=p.path[i]
+		if not n is int or not s.land.has(n): return false
+		if i==0: continue
+		var prev: int=p.path[i-1]
+		if n-prev not in G.STEPS: return false
+		if p.phase!="back" and not graph.owner.has(G.edge(prev,n)): return false
+	return true
+
+static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bool:
+	if not p is Dictionary or not p.get("id") is int or p.id!=id:
+		return false
+	if not p.get("home") is int or not s.sites.has(p.home) or p.home==G.HOME:
+		return false
+	if not p.get("phase") is String or not p.get("role") is String or not p.get("seat") is int:
+		return false
+	if not p.get("trade") is String or not p.get("tool") is String or not p.get("duty") is String:
+		return false
+	if p.trade=="":
+		if p.tool!="": return false
+	elif Trades.KIT.get(p.trade)!=p.tool:
+		return false
+	if not route(s,graph,p): return false
+	if p.has("last_lane") and (p.duty!="flag" or not p.last_lane is int or p.last_lane<0 or p.last_lane>=s.badges):
+		return false
+	if p.phase=="idle":
+		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
+	if p.seat<0 or not s.land.has(p.site): return false
+	if p.phase=="watch":
+		return p.duty=="watch" and p.role==Trades.WATCH and p.trade==Trades.WATCH and p.site==G.HOME
+	if p.duty=="flag":
+		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
+	if p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
+		return false
+	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
+	if p.seat>=jobs.size() or p.role!=jobs[p.seat]: return false
+	if p.phase in ["fetch","collect"]:
+		if p.trade!="" or p.role not in Trades.KIT: return false
+		var kit: String=Trades.KIT[p.role]
+		claims[kit]-=1
+		return claims[kit]>=0
+	if p.phase not in ["out","ready","back"]: return false
+	# A cancelled apprentice walks home before collecting any tool.
+	return p.role==Trades.WATER or p.trade==p.role or (p.phase=="back" and p.trade=="")
+
+static func roster(s: Dictionary, address: int, team: Array, duty: String, assigned: Dictionary) -> int:
+	var bits:=0
+	for i in team.size():
+		var id=team[i]
+		if not id is int or assigned.has(id) or not s.people.has(id): return -1
+		var p: Dictionary=s.people[id]
+		if p.phase in ["idle","watch","back"] or p.seat!=i or p.duty!=duty or p.site!=address:
+			return -1
+		if duty!="flag" and p.kind!=s.sites[address].kind: return -1
+		if p.phase=="ready": bits|=1<<i
+		assigned[id]=true
+	return bits
+
+static func households(s: Dictionary, assigned: Dictionary) -> bool:
+	var seen:={}
+	for cell in s.sites:
+		var b: Dictionary=s.sites[cell]
+		if b.has("hiring") or b.has("builders"): return false
+		if b.has("founding") and (not is_same(b.founding,true) or b.kind not in Book.RESIDENTS or not b.ready): return false
+		if b.kind in Book.RESIDENTS and b.ready:
+			if not b.get("family") is Array or b.family.size()!=Book.RESIDENTS[b.kind]: return false
+			for id in b.family:
+				if not id is int or seen.has(id) or not s.people.has(id) or s.people[id].home!=cell: return false
+				seen[id]=true
+		elif b.has("family"): return false
+		if not b.get("vacancy","") is String: return false
+		if b.has("lacking") and (not b.has("vacancy") or b.lacking not in Trades.LABELS): return false
+		if not b.has("crew"):
+			if b.has("present"): return false
+			continue
+		if b.closing or not b.crew is Array or b.crew.is_empty() or not b.get("present") is int or b.present<0:
+			return false
+		var jobs:=Assignments.jobs(b)
+		if b.crew.size()!=jobs.size() and (b.ready or b.crew.size()!=1): return false
+		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
+	return not seen.is_empty() and seen.size()==s.people.size()
+
+static func posts(s: Dictionary, assigned: Dictionary) -> bool:
+	if s.posts.size()!=s.markers.size(): return false
+	for cell in s.posts:
+		var b=s.posts[cell]
+		if not s.markers.has(cell) or not b is Dictionary or not b.get("crew") is Array or b.crew.size()>3: return false
+		if not b.get("quota") is int or b.quota< -1 or b.quota>3: return false
+		if not b.get("need") is int or b.need<0 or b.need>3: return false
+		if not b.get("last") is int or b.last<0 or b.last>s.tick or not b.get("finishing",false) is bool: return false
+		if roster(s,cell,b.crew,"flag",assigned)<0: return false
+	return true
+
+static func guards(s: Dictionary, assigned: Dictionary) -> bool:
+	for g in s.guards:
+		if g.get("origin",s.culture)!=s.culture:
+			if g.has("resident"): return false
+			continue
+		var id=g.get("resident")
+		if not id is int or not s.people.has(id) or assigned.has(id): return false
+		if s.people[id].phase!="watch" or s.people[id].seat!=g.id: return false
+		assigned[id]=true
+	return true
+
+static func animals(s: Dictionary, graph) -> bool:
+	if not s.get("mules") is Array or s.mules.size()!=s.team: return false
+	var tack:=0
+	for i in s.mules.size():
+		var a=s.mules[i]
+		if not a is Dictionary or not a.get("id") is int or a.id!=i or not a.get("tack") is bool: return false
+		if not a.get("home") is int or a.home!=G.HOME or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
+		if not route(s,graph,a): return false
+		if a.phase=="idle":
+			if a.site!=-1: return false
+		elif a.phase!="back" and not s.posts.has(a.site): return false
+		if a.tack: tack+=1
+	return tack==s.get("rigged",0)
+
+static func teams(s: Dictionary) -> bool:
+	var carrying:={}
+	var posted:={}
+	for lane in s.carriers:
+		if lane.has("pack"):
+			var n=lane.pack
+			if not n is int or n<0 or n>=s.team or posted.has(n): return false
+			posted[n]=true
+			var a: Dictionary=s.mules[n]
+			if a.phase in ["idle","back"]: return false
+			if lane.mule and a.phase=="out": return false
+			if not lane.mule and a.phase=="ready" and not lane.has("staff"): return false
+			if (a.phase=="carry")!=(lane.mule and lane.has("staff")): return false
+			if a.phase=="carry" and a.site!=lane.get("post"): return false
+			if not lane.has("staff") and not lane.line.has(a.site): return false
+			if lane.get("harness",false)!=(lane.mule and a.tack): return false
+		elif lane.mule: return false
+		if (lane.job>=0)!=lane.has("called"): return false
+		if not lane.has("staff"):
+			if lane.has("post") or lane.job>=0 or lane.wait: return false
+			continue
+		if not lane.staff is Array or not s.posts.has(lane.get("post")): return false
+		var required:=Relay.hands(s,lane)
+		if lane.job<0:
+			if not lane.has("receipt") or lane.receipt.mule!=lane.mule: return false
+			if lane.wait not in [1,2] or s.tick-lane.receipt.tick!=2-lane.wait: return false
+			if not lane.mule: required=Relay.HANDS.get(lane.receipt.loads[0].good,1)
+		elif lane.wait>required or (not lane.loaded and lane.wait): return false
+		if required!=lane.staff.size(): return false
+		for id in lane.staff:
+			if not id is int or not s.people.has(id) or carrying.has(id): return false
+			var member: Dictionary=s.people[id]
+			if member.phase!="carry" or member.site!=lane.post or member.get("last_lane")!=lane.badge: return false
+			carrying[id]=true
+	for p in s.people.values():
+		if (p.phase=="carry")!=carrying.has(p.id): return false
+	for animal in s.mules:
+		if (animal.phase not in ["idle","back"])!=posted.has(animal.id): return false
+	return Relay.FlagStore.new(s).valid(s)
+
+static func valid(s: Dictionary) -> bool:
+	if not s.get("people") is Dictionary or not s.get("posts") is Dictionary or not s.get("equipment") is Dictionary: return false
+	if not s.get("next_person") is int or s.next_person<0 or s.has("returning"): return false
+	if s.equipment.size()!=Trades.LABELS.size(): return false
+	for kit in Trades.LABELS:
+		if not s.equipment.get(kit) is int or s.equipment[kit]<0: return false
+	for field in ["shift","cuts"]:
+		if not s.get(field,{}) is Dictionary: return false
+	for rank in s.get("shift",{}):
+		if not rank is int or rank<0 or rank>3 or not s.shift[rank] is int or not s.land.has(s.shift[rank]): return false
+	if s.has("cuts"):
+		if s.cuts.is_empty(): return false
+		for cell in s.cuts:
+			if not cell is int or not s.roads.has(cell) or not is_same(s.cuts[cell],true): return false
+	var graph:=Village.Sections.new(s)
+	var claims: Dictionary=s.equipment.duplicate()
+	for id in s.people:
+		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
+	var assigned:={}
+	if not households(s,assigned) or not posts(s,assigned) or not guards(s,assigned): return false
+	for person in s.people.values():
+		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
+	return animals(s,graph) and teams(s)

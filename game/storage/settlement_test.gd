@@ -1,0 +1,86 @@
+extends SceneTree
+
+const Sim=preload("../core/voyage.gd")
+const G=Sim.G
+const Disk=preload("saves.gd")
+var disk:=Disk.new()
+var rejects:=0
+
+func valid(s: Dictionary) -> bool:
+	return disk.valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0})
+
+func reject(s: Dictionary, keys: Array, value) -> void:
+	var altered: Dictionary=s.duplicate(true)
+	var node=altered
+	for i in keys.size()-1: node=node[keys[i]]
+	node[keys.back()]=value
+	assert(not valid(altered),"Bad snapshot accepted for "+str(keys))
+	rejects+=1
+
+func _init() -> void:
+	var town:=Sim.new()
+	town.begin(144,"race")
+	assert(town.add_flag(G.at(-2,1))=="")
+	assert(town.build(G.at(-2,2),"saw")=="")
+	assert(town.build(G.at(0,2),"well")=="")
+	assert(town.build(G.at(0,3),"house")=="")
+	var s:=town.s
+	var home:=town.of_kind("terrace")
+	var id: int=s.sites[home].family[0]
+	assert(valid(s))
+	reject(s,["people",id,"home"],G.HOME)
+	reject(s,["people",id,"trade"],"Smith")
+	reject(s,["people",id,"tool"],"axe")
+	reject(s,["people",id,"seat"],99)
+	reject(s,["people",id,"phase"],"idle")
+	reject(s,["people",id,"id"],1.5)
+	reject(s,["sites",home,"family",2],id)
+	reject(s,["sites",home,"family"],[])
+	reject(s,["next_person"],1)
+	reject(s,["guards",1,"resident"],id)
+	reject(s,["opponent","posts"],{})
+	reject(s,["posts",G.at(-2,1),"quota"],4)
+	reject(s,["equipment","axe"],-1)
+	reject(s,["equipment","spade"],"three")
+	reject(s,["equipment"],{})
+	reject(s,["mules",0,"tack"],true)
+	reject(s,["mules",1,"phase"],"carry")
+	reject(s,["mules",1,"home"],home)
+	reject(s,["cuts"],{G.HOME:true})
+	reject(s,["cuts"],{G.at(-2,1):false})
+	reject(s,["cuts"],{})
+	var phases:={}
+	var captured:={}
+	for tick in 2400:
+		town.advance()
+		if tick%11==0: assert(valid(s),"Frame %d"%s.tick)
+		for p in s.people.values():
+			if phases.has(p.phase): continue
+			phases[p.phase]=true
+			assert(valid(s),"Phase "+p.phase)
+			match p.phase:
+				"fetch","out","post","back":
+					reject(s,["people",p.id,"path",1],p.path[0])
+					reject(s,["people",p.id,"position"],NAN)
+					reject(s,["people",p.id,"position"],float(p.path.size()-1))
+					reject(s,["people",p.id,"since"],s.tick+10000)
+				"ready":
+					reject(s,["people",p.id,"seat"],9)
+				"collect":
+					reject(s,["equipment",Sim.Trades.KIT[p.role]],0)
+					reject(s,["people",p.id,"role"],"")
+					captured=s.duplicate(true)
+				"carry":
+					var index: int=s.carriers.find_custom(func(c):return c.get("staff",[]).has(p.id))
+					reject(s,["carriers",index,"staff"],[p.id,p.id])
+					reject(s,["carriers",index,"post"],home)
+					reject(s,["people",p.id,"last_lane"],-1)
+					reject(s,["posts",p.site,"crew"],[])
+		if tick>1200 and phases.size()==9: break
+	assert(phases.has_all(["watch","ready","out","post","back","collect","carry","fetch","idle"]),str(phases))
+	var replay:=Sim.new()
+	replay.restore(bytes_to_var(var_to_bytes(captured)))
+	while replay.s.tick<s.tick: replay.advance()
+	assert(s==replay.s and valid(s))
+	print("PASS registered households, stable roles, nine duty states on two islands, exact replay and %d corrupt assignments rejected"%rejects)
+	quit()
