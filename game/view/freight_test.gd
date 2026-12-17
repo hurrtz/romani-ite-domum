@@ -15,6 +15,8 @@ func run() -> void:
 		town.put(a,["lodge","saw","quarry","mine"][i],true)
 		town.s.sites[a].paused = true
 		town.s.sites[a].stock[good] = 28
+		if i%2:
+			town.s.sites[G.HOME].stock.harness = 2
 		town.reindex()
 		var lifted := false
 		var walked := false
@@ -36,6 +38,7 @@ func run() -> void:
 				if p.mule:
 					assert(count==1)
 					if p.extra>=0 and hauling:
+						assert(p.get("harness",false)==bool(i%2))
 						await frame(good+"-pair")
 						paired = true
 				else:

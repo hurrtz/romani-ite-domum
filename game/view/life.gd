@@ -405,6 +405,8 @@ func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
 	var frame := int(elapsed*10 + person.badge)%8 if person.velocity else 0
 	var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
+	if person.get("harness",false) and not leading:
+		angle += 4
 	Pen.mover(self,Pen.MULES,angle,frame,point,0.68 if leading else 0.84)
 	if person.loaded and not leading:
 		Freight.panniers(self,point,person,direction,frame)

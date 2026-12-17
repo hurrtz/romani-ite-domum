@@ -2,14 +2,14 @@ import {Sheet, palette, tint} from './pixels.mjs'
 
 // A four-direction pack animal. The near and far hooves have individual
 // contact and swing phases. The saddle follows the shoulder rhythm.
-const a = new Sheet(56,48,8,4,[28,40])
+const a = new Sheet(56,48,8,8,[28,40])
 const [ink,shade,bay,russet,dun,cream,light] = palette('322532 56323a 784238 99543a c97b49 eaba88 ffedb1')
 const [dark,blue,teal,pale] = palette('202738 225160 208486 8cdbc3')
 const [brass,gold] = palette('c6772e ffd65d')
-for(let d=0;d<4;d++)for(let f=0;f<8;f++){
+for(let d=0;d<8;d++)for(let f=0;f<8;f++){
   a.frame(d*8+f)
   a.flip = d%2 ? -1 : 1
-  const rear=d>=2, up=rear?-1:1, time=f*Math.PI/4
+  const fitted=d>=4, rear=d%4>=2, up=rear?-1:1, time=f*Math.PI/4
   const bounce=Math.round(-Math.sin(time*2)), tail=Math.round(2*Math.cos(time))
   a.ellipse(-1,0,18,4,0x292639,49)
   a.ellipse(-1,0,12,2,0x2c1f22,63)
@@ -82,6 +82,21 @@ for(let d=0;d<4;d++)for(let f=0;f<8;f++){
   line(-6,-18,3,-18,dun);line(-6,-17,3,-17,cream)
   line(-4,-16,3,-16,russet);line(-4,-14,3,-14,russet)
   line(-2,-18,-2,-12,shade);line(-2,-15,-1,-15,gold)
+  if (fitted) {
+    // Quilted pad, breast strap and brass link at the shoulder.
+    poly([[-10,-19],[-6,-24],[4,-23],[5,-20],[-7,-20],[-9,-16]],0xcc3430,ink)
+    line(-7,-22,3,-22,0xff8653);line(-5,-23,1,-23,light)
+    line(-10,-19,-12,-12,ink);line(-9,-19,-11,-12,brass)
+    line(-9,-17,-8,-11,shade);line(-8,-16,-7,-11,cream)
+    line(3,-21,8,-14,ink);line(4,-21,9,-14,shade)
+    line(4,-20,8,-14,0xef4831);line(5,-19,8,-15,0xffab6e)
+    line(6,-10,11,-14,ink);line(6,-11,11,-15,brass)
+    line(6,-12,10,-15,0xff6742);line(9,-15,12,-18,ink)
+    oval(8,-14,2,2,dark);oval(8,-14,1,1,gold);line(8,-15,8,-15,light)
+    for (const x of [-6,-3,0,3]) {
+      line(x,-11,x,-9,0xc7312e);line(x,-10,x,-10,gold)
+    }
+  }
 }
 a.save('mules')
 
