@@ -25,7 +25,7 @@ const PORTS := [
 	},
 	{
 		"title":"Winter Stores", "seed":960, "culture":2, "mode":"shore",
-		"settings":{"size":0,"resources":2,"supplies":1}, "sign":"hunter", "gift":{},
+		"settings":{"landscape":1,"size":0,"resources":2,"supplies":1}, "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"I marked the stumps where my grandfather cut the first jetty. If our children are to rebuild it, we must plant today. And before the crossings freeze, our neighbours need food and dry boots.",
 		"arrival":"Just the Hall, three logs and two loaves. The forester and woodcutters need no materials.",
@@ -41,7 +41,7 @@ const PORTS := [
 	},
 	{
 		"title":"A Shared Road", "seed":1145, "culture":1, "mode":"village",
-		"settings":{"size":1,"resources":1,"supplies":1}, "sign":"fort",
+		"settings":{"landscape":2,"size":1,"resources":1,"supplies":1}, "sign":"fort",
 		"gift":{"iron":2,"ale":3,"cloth":2,"pot":2},
 		"writer":"Binta, envoy of Ember Bank",
 		"letter":"We have a pot from Skeld, a matching one from the last caravan and nobody left who remembers the road. Look for an old cache. If you find the village too, give them a reason to visit us again.",
@@ -56,7 +56,7 @@ const PORTS := [
 	},
 	{
 		"title":"Lantern Fair", "seed":2132, "culture":3, "mode":"village",
-		"settings":{"size":2,"resources":1,"supplies":2}, "sign":"glassworks",
+		"settings":{"landscape":3,"size":2,"resources":1,"supplies":2}, "sign":"glassworks",
 		"gift":{"salt":2,"pot":2},
 		"writer":"Mei, glassblower at Willow Cove",
 		"letter":"Every family in the valley sent us a clay lamp. One gust and they all went dark. Fit each with glass, press oil for the wicks and lay the long tables. This time the lights must last until dawn.",
@@ -72,7 +72,7 @@ const PORTS := [
 	},
 	{
 		"title":"The Open Strait", "seed":2151, "culture":-1, "mode":"village",
-		"settings":{"size":2,"resources":0,"supplies":2}, "sign":"yard",
+		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "sign":"yard",
 		"gift":{"cured":6,"leather":4,"glass":3,"oil":4},
 		"writer":"The pilots of Bell Haven",
 		"letter":"There is one stretch of water left on our chart. No single crew knows all its reefs. Bring all four shores together and give their pilots a vessel strong enough for the open strait.",
@@ -123,13 +123,17 @@ static func start(town, port: int, chosen: int) -> void:
 	if port>=3:
 		# Open a west street past the workshops and a lane to the
 		# southern fields before the nearest frontages fill up.
+		# The road runs inside the tidal channel. Turn north around Bell
+		# Haven's outcrop on the last voyage.
+		var bend := [G.at(-4,-2)] if port==3 else [G.at(-3,-3),G.at(-4,-3),G.at(-5,-3)]
 		for cell in [
-			G.at(-1,0),G.at(-1,-1),G.at(-1,-2),G.at(-2,-2),G.at(-3,-2),G.at(-4,-2),
-			G.at(-5,-2),G.at(-6,-2),G.at(-6,-1),G.at(-6,0),G.at(-6,1),
+			G.at(-1,0),G.at(-1,-1),G.at(-1,-2),G.at(-2,-2),G.at(-3,-2)
+		]+bend+[
+			G.at(-5,-2),G.at(-5,-1),G.at(-5,0),G.at(-5,1),
 			G.at(2,3),G.at(3,3),G.at(1,4),G.at(0,4),G.at(0,5),
 			G.at(3,0),G.at(3,-1),G.at(3,-2)
 		]:
-			assert(town.open_land.has(cell) and not s.sites.has(cell))
+			assert(town.open_land.has(cell) and not s.sites.has(cell),str(G.offset(cell)))
 			s.roads[cell]=true
 	var hold: Dictionary = s.sites[G.HOME].stock
 	for good in chapter.gift:
@@ -181,7 +185,11 @@ static func valid(s: Dictionary) -> bool:
 	if not story is Dictionary or not story.get("port") is int or story.port<0 or story.port>=PORTS.size():
 		return false
 	var c: Dictionary = PORTS[story.port]
-	if s.seed!=c.seed or s.get("mode")!=c.mode or s.options!=c.settings or s.culture!=culture(story.port,s.culture):
+	# Older voyages keep their original meadow and all its occupied plots.
+	var settings: Dictionary = c.settings.duplicate()
+	if not s.options.has("landscape"):
+		settings.erase("landscape")
+	if s.seed!=c.seed or s.get("mode")!=c.mode or s.options!=settings or s.culture!=culture(story.port,s.culture):
 		return false
 	if not story.get("done") is int or story.done < -1 or story.done==0 or story.done>s.tick:
 		return false

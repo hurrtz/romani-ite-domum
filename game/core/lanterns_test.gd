@@ -20,6 +20,7 @@ func _init() -> void:
 			assert(s.campaign.port==i and s.campaign.done<0 and Story.outstanding(s)==0)
 			assert(s.made.is_empty() and not town.rival and s.seed==entry.seed)
 			assert(s.culture==(entry.culture if entry.culture>=0 else culture))
+			assert(s.options.get("landscape",0)==i)
 			assert(s.stumps.size()==(3 if i==1 else 0))
 			assert(s.sites.size()==[7,1,13,17,15][i])
 			for cell in s.sites:
