@@ -12,16 +12,23 @@ Continue the owner’s [playtest](../people-and-places/tasks.md) of [Alderwake](
 
 ## More ways to make a living
 
-- [ ] Extend the workshop districts. Grow reeds, make paper and ink, print pages and bind them with leather. Grow madder, dye cloth, make fine clothes and sew pennants. Smelt copper for compasses and chart the coast. Give the local baker a new honey and fruit recipe.
+- [x] Extend the workshop districts. Grow reeds, make paper and ink, print pages and bind them with leather. Grow madder, dye cloth, make fine clothes and sew pennants. Smelt copper for compasses and chart the coast. Give the local baker a new honey and fruit recipe.
 - [ ] Add small firms and larger crews, distinct supplies, hand and machine motion, seasonal architecture, flags, sound and a place in the illustrated handbook. Check actual on-screen use across all four communities.
-- [ ] Give the fairs a pavilion. Each shore should have its own reasons to attend. Celebrate one locally and bring neighbours to town after return visits. Give rewards a lasting purpose in the settlement.
+- [x] Give the fairs a pavilion. Each shore should have its own reasons to attend. Celebrate one locally and bring neighbours to town after return visits. Give rewards a lasting purpose in the settlement.
 - [ ] Make every product from village supplies and cover the fair without importing goods. Check the original race, five chapters, saves, recovery, controls and performance on a busy island. Consolidate the rules and decisions into their owners.
 
 ## Workshops and visitors
 
-- [ ] Fit the 15 premises to four local styles, front and rear. Give each a measured entrance, snow coverage, lamps and any flues. Check scaffolds, miniatures, flag placement, doorway motion and restored pictures.
-- [ ] Fit the new goods and tools into the existing inventory and transport. Keep a load of copper ore in the same two carriers’ hands. Test the icon, the resting load and the mule equivalent.
-- [ ] Open the reed beds, paper mill, ink works, printer and bindery. Connect the dye garden, dye house, tailor and signal loft. Add copper mining, smelting, compasses and chart making. Bake apple tarts. Include all the existing ways to get help finding a supply or a trade.
+- [x] Fit the 15 premises to four local styles, front and rear. Give each a measured entrance, snow coverage, lamps and any flues. Check scaffolds, miniatures, flag placement, doorway motion and restored pictures.
+- [x] Fit the new goods and tools into the existing inventory and transport. Keep a load of copper ore in the same two carriers’ hands. Test the icon, the resting load and the mule equivalent.
+- [x] Open the reed beds, paper mill, ink works, printer and bindery. Connect the dye garden, dye house, tailor and signal loft. Add copper mining, smelting, compasses and chart making. Bake apple tarts. Include all the existing ways to get help finding a supply or a trade.
 - [ ] Use actual residents, tools, workplace actions and speech. Leave the appearance of residents unchanged. Preserve previous openings and older settlements. Add the new tools to the Hall of an older save exactly once.
-- [ ] Host a fair for your own community. Unlock the other invitations by establishing ties and returning to each shore. Show which deliveries, invitations and people are outstanding. Watch guests come and leave. Check interruption, cancellation, priority, rewards, repeated visits and reloading.
+- [x] Host a fair for your own community. Unlock the other invitations by establishing ties and returning to each shore. Show which deliveries, invitations and people are outstanding. Watch guests come and leave. Check interruption, cancellation, priority, rewards, repeated visits and reloading.
 - [ ] Prove every new good can reach a fair using the starting economy without imports. Follow work on the four shores and measure the full village at 1× and 4×. Verify the app, the walkthrough and the longer gameplay preview.
+
+## Mac preview · 2026-12-17
+
+- [x] Preserve the current app and saves while the owner tries the new districts. Export `preview-0.16.90` at `dcdc9d2` in a clean archive. Set the version in the archive to 0.16.90, bundle identifier to `local.alderwake.preview` and custom user folder to `Alderwake Preview`. Verify all nine launch captures. Open `dist/Alderwake Preview.app` and check the title at Retina resolution.
+- [x] Supply three isolated samples on the development Mac under **Load island**. Slot 1 uses the [guard walkthrough](../../../game/tests/border_tour.gd) at tick 1763. Slots 2 and 3 resume the [united village](../../../game/tests/unification_test.gd) while the paper mill works and a group comes to the pavilion. Verify each one loads and runs past the event shown.
+- [x] Inspect the five paper workshops on all four shores, two workers at the mill and print shop, all 16 [waterwheel orientations](../../../game/view/waterwheel_test.gd), paused machinery and exact rendered reloads.
+- [ ] Replace the remaining ten simple work scenes. The preview has the new businesses and events, with the original voice library. Complete the new dialogue and sound effects before the next main build.
