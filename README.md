@@ -1,10 +1,12 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 59 building types and 40 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 74 building types and 54 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
-Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files.
+Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
+
+The current playtest on this Mac also has a separate `dist/Alderwake Preview.app`. Its **Load island** screen started with examples of a guard in training, the paper district and guests approaching a fair. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. Replacing the app keeps those saves. The regular game and the preview each have one fixed path.
 
 1. Choose **Campaign → First Light → Set sail**. Click **Plan sawmill** and place it on a green dot near your woodcutters. Carriers will deliver the timber and stone. New sites get a road automatically.
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a carrier for the current or last trip. **Follow carrier** stays with that person. The ledger also offers imports.
@@ -38,18 +40,31 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 - Press **M** and click a tree to see its species, growth or stump. From a stump you can go to the forester or place a hut. Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. The woodcutters show how many trees are covered. **Visit forester** opens the hut serving them. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
 - Open **Food → Hunter’s hut** to see game in reach. A hunter follows tracks and returns to the flag with meat for household suppers and a hide for the tannery. Inspect hides to switch between the hunter and the cattle farm.
 - While placing a building, press **R** to turn its entrance, **Shift + R** to turn back or click an arrow. **Auto** chooses an open side. Turn off **Auto road** to place the entrance flag now and connect it later.
-- With **R**, choose the two ends of a road. Streets can run horizontally, vertically and diagonally. Click a road and add a flag to split a long stretch. Each flag holds eight goods. The next crew collects them there. On the final stretch, carriers walk straight to the door. **Auto** sends quiet crews home. Click the flag to keep one, two or three people there. Two people carry planks, iron ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
-- Press **N** to see residents, their professions and tools. Cottages house four, courtyard houses ten and terraces twenty. New specialists collect their tools at the Hall and keep them between jobs.
+- With **R**, choose the two ends of a road. Streets can run horizontally, vertically and diagonally. Click a road and add a flag to split a long stretch. Each flag holds eight goods. The next crew collects them there. On the final stretch, carriers walk straight to the door. **Auto** sends quiet crews home. Click the flag to keep one, two or three people there. Two people carry planks, iron ore, copper ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
+- Press **N** to see residents, their professions and tools. Use **Tab** to see equipment at the Hall. Its two drawers hold the original 42 tools and 21 more for the fair districts. Cottages house four, courtyard houses ten and terraces twenty. New specialists collect their tools at the Hall and keep them between jobs.
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
 - Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
-- A **Barracks** trains one guard per shift with two trainers and one recruit. Supply bread, ale and leather. Trainers go home and the graduate joins the Hall reserves. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post.
+- A **Barracks** trains one guard per shift with two trainers and one recruit. Supply bread, ale and leather. Trainers go home and the graduate joins the Hall reserves. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
 - Press **E** and follow a rumour. Build and connect a picket, watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
 - Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
 - Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
 - Return to a joined village through **Council**. Keep the post staffed to send a loaded mule and earn trade income. Or choose a team for tug-of-war. A medal earns each participant 2 XP.
 - Press **M** to see settlements, supply issues, road traffic or territorial reach. Press 1–4 for the layers, use the arrows to cycle places and Return to move there.
 - Use **Escape → Sound and voices** to adjust the music, effects, spoken lines and captions. The English voices are locally generated speech. The recordings play offline.
+
+## Hosting a fair
+
+A pavilion is optional in any village. Look under **Fair** to place one. Open its programme to see what the hosts still need. You can host your own gathering right away. For a neighbour, first find their village, welcome them by treaty or victory, then visit again for trade or a friendly match. Keep a staffed post within reach while the visitors travel.
+
+| Community | What to bring | What the first fair gives you |
+| --- | --- | --- |
+| Aurelia | 3 books, 2 compasses, 3 tarts | 20% faster sawing, joinery and toolmaking |
+| Saffron League | 3 outfits, 2 pennants, 3 tarts | Space for 4 more consignments at once |
+| Fjord Clans | 2 charts, 3 copper ingots, 1 pennant | 10% faster freight |
+| Jade Rivers | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
+
+Each gathering earns 26 shells, including repeat visits. Select **Watch up close** for the guests and musician. Press **?** for the paper, dye, map and fair chapters. Under **Science**, follow reeds through a paper mill and a press to a bindery. Combine a compass with paper and ink in a chart room. Look under **Metal** for copper ore and **Food** for the pastry shop.
 
 ## Controls
 
@@ -61,7 +76,8 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |
 | Lay roads, add flags or clear plots | R, F or X |
-| Residents and tools | N |
+| Residents and tools | N, then Tab |
+| Meet a selected crew or trace supplies | J or K |
 | Inspect or pave a road | Click a road with no tool active |
 | Traffic, ledger or charter | T, L or C |
 | Council or island chart | E or M |
@@ -71,9 +87,9 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.15 upgrade on load. The Hall now has one entrance. Old roads through the Hall reconnect around it. For a boxed-in foundation, free an adjacent plot or set a flag on the street beside it. Keep a separate manual save if you plan to use an earlier app. Unfinished buildings keep their share of completed work. Already planted trees keep growing. An older chapter retains its original Meadow coast. Replaying a chapter uses its new landscape. The first new save keeps the earlier valid file as its backup.
+Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.16 upgrade on load. The first upgrade supplies the extra fair tools once and keeps tools already held by workers. The Hall now has one entrance. Old roads through the Hall reconnect around it. For a boxed-in foundation, free an adjacent plot or set a flag on the street beside it. Unfinished buildings keep their share of completed work. Already planted trees keep growing. An older chapter retains its original Meadow coast. Replaying a chapter uses its new landscape. The first new save keeps the earlier valid file as its backup.
 
-The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. For a shorter example, open `dist/Alderwake-Barracks.mp4`. The captain follows a trainee to the Hall and shows how to claim land with a Watch post. Enable English subtitles in the player for a transcript. The app and movies are local build products.
+The three-minute tour at `dist/Alderwake-tour.mp4` has 13 chapters. It starts in Free play, visits each shore and ends in a large trading town. It skips waiting time. The 30-second `dist/Alderwake-Lantern-Nights.mp4` follows the guests and musician. For a 46-second guide, open `dist/Alderwake-Barracks.mp4`. The captain follows a trainee to the Hall and shows how to claim land with a Watch post. Enable English subtitles in the player for a transcript. The app and movies are local build products.
 
 ## Work on the game
 
@@ -91,8 +107,9 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
+| `scripts/profile fair` | Play through a complete island, then compare the harbour, pavilion, full island and traffic view at 1× and 4×. The temporary example is removed on exit. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
-| `scripts/tour` | Record a new gameplay preview using Godot and FFmpeg with H.264 and AAC support. |
+| `scripts/tour` | Record a gameplay tour with Godot, FFmpeg (libx265 and AAC) and FFprobe. Use `--probe` to check each event without encoding the movie. |
 | `scripts/guard-tour` | Record the 46-second guide to recruitment and borders. Also requires the [local speech tool](game/audio/SPEC.md). Use `--probe` to check the sequence without encoding or generating the voice. |
 
 [Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. No publishing or external hosting is configured.
