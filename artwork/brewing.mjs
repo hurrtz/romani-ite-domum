@@ -1,3 +1,4 @@
+import {mug} from './tableware.mjs'
 import {actor,rivet,shaft,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 
 const brass=0xed8d39,gleam=0xffefa4,amber=0xe6921e,water=0x5bcde3,cream=0xffffd6
@@ -140,21 +141,6 @@ function assistant(s,n,f,t){
       s.dot(hand[0]-4,hand[1]-3,0xd3874c)
     }
   })
-}
-
-function mug(s,x,y,fill){
-  s.ellipse(x+4,y-4,2,3,ink);s.ellipse(x+4,y-4,1,2,light)
-  s.rect(x-4,y-8,8,9,ink);s.rect(x-3,y-7,6,7,oak)
-  s.line(x-2,y-6,x-2,y-1,sun);s.line(x-1,y-5,x-1,y-1,brass)
-  s.line(x-3,y-2,x+2,y-2,steel);s.dot(x-2,y-2,shine)
-  s.line(x-3,y-7,x+2,y-7,silver)
-  if(fill>.14){
-    s.ellipse(x,y-7,3,1,amber)
-    if(fill>.66){
-      s.ellipse(x-1,y-8,3,2,gleam);s.ellipse(x+2,y-8,2,1,cream)
-      s.line(x-3,y-8,x-3,y-5,cream);s.dot(x+1,y-10,cream)
-    }
-  }
 }
 
 function serve(s,n,f,t){

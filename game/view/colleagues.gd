@@ -32,9 +32,7 @@ static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, 
 				return Drill.route(s,cell,phase*span,span).point-Berths.G.pos(cell)
 			index=Drill.Sheet.LEAVING-1
 		return Craft.station(kind,s.culture,side,role,index)
-	if not seat:
-		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
-	return Vector2(34,17) if kind!="inn" else Vector2(-38,5)
+	return Vector2(34,17) if seat else Vector2(-40,11)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
 	on.staff.place([6,16,15,9,14,9][id],p)
@@ -53,16 +51,9 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91
 		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)
 
-static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float) -> void:
+static func work(on, b: Dictionary, p: Vector2, t: float) -> void:
 	match b.kind:
 		"foundry":
 			station(on,p+Vector2(39,14),0,t*.84)
-		"inn":
-			var u := smoothstep(.1,.45,ratio)-smoothstep(.59,.98,ratio)
-			var pos := p+Vector2(-38+u*7,5+u*17)
-			if b.get("banquet",false):
-				hand(on,9,pos,Pen.Pose.LADEN,t,ratio>.57,"meal" if ratio<.58 else "cider")
-			else:
-				station(on,pos,3,t*.7,ratio>.57)
 		"kitchen":
 			station(on,p+Vector2(44,14),5,t*.91)

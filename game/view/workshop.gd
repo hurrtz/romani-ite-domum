@@ -57,7 +57,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not working and not b.closing and b.has("crew") and (kind in sim.Trades.JOBS or kind in Craft.YARDS):
 		Colleagues.open(on,b,base,ROLE.get(kind,21))
 	elif working:
-		Colleagues.work(on,b,base,t,ratio)
+		Colleagues.work(on,b,base,t)
 		if kind=="smith":
 			hand(on,10,base+Vector2(26,20),Pen.Pose.STRIKE,t+.5,true)
 			mallet(on,base+Vector2(26,20),t+.5,-1)
@@ -69,7 +69,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if Craft.YARDS.has(kind):
 		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
 		if kind=="market":Merchants.hitch(on,base,b)
-		Craft.draw(on,kind,base,ratio,b.facing,held)
+		if Craft.dining(sim.s,b):held=1.
+		Craft.draw(on,kind,base,ratio,b.facing,held,Craft.banquet(sim.s,b))
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
@@ -91,7 +92,6 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	match kind:
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
-		_: trades(on,base,t,ratio,working,kind,b)
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
@@ -157,26 +157,3 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				on.draw_line(pan-Vector2(6,1),pan+Vector2(6,-1),Color("71cae7"),3)
 				if phase>0.25:
 					cloud(on,pan,t,Color("fff367"),true)
-
-static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String, b: Dictionary) -> void:
-	var role: int = ROLE[kind]
-	var front := p+Vector2(11,19)
-	match kind:
-		"inn":
-			prop(on,23,front,0.74)
-			if not busy:
-				return
-			var goods: Dictionary = on.model.needs(b)
-			var part := ""
-			if not goods.is_empty():
-				var list := goods.keys()
-				part = list[mini(list.size()-1,int(phase*list.size()))]
-			if kind=="inn":
-				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
-				if part:
-					Pen.icon(on,part,front-Vector2(1,14),15)
-			else:
-				if phase > 0.75 and Book.RECIPES.has(kind):
-					part = Book.RECIPES[kind].out
-				var portage:=Rounds.between(p+Vector2(-24,25),p+Vector2(17,17),t,.94)
-				rounds(on,role,portage,t,false,part)

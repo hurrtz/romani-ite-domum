@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"inn":preload("../art/serving_atlas.gd"),
 	"market":preload("../art/checking_atlas.gd"),
 	"pantry":preload("../art/kippering_atlas.gd"),
 	"apiary":preload("../art/nectar_atlas.gd"),
@@ -51,6 +52,7 @@ const ANIMALS := {
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"inn":preload("../art/held_serving_atlas.gd"),
 	"market":preload("../art/held_checking_atlas.gd"),
 	"pantry":preload("../art/held_kippering_atlas.gd"),
 	"apiary":preload("../art/held_nectar_atlas.gd"),
@@ -58,7 +60,18 @@ const HELD := {
 	"brew":preload("../art/held_brewing_atlas.gd"),
 	"tanner":preload("../art/held_tanning_atlas.gd")
 }
+const BANQUET=preload("../art/banquets_atlas.gd")
+const SERVED=preload("../art/held_banquets_atlas.gd")
 const Frames = preload("frames.gd")
+
+# Guests finish the actual meal on the table. Switching the menu only
+# changes the next service, even during the last deliveries of this one.
+static func dining(s:Dictionary,b:Dictionary) -> bool:
+	return b.kind=="inn" and b.output>0 and s.tick<s.feast_until and not b.closing
+
+static func banquet(s:Dictionary,b:Dictionary) -> bool:
+	if b.kind!="inn":return false
+	return s.get("banquet_served",false) if dining(s,b) else b.get("banquet",false)
 
 static func source(kind: String, culture: int, phase: float) -> int:
 	var sheet = YARDS[kind]
@@ -93,17 +106,17 @@ static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
 	var count:int=herd.PER_BANK
 	return (nation%herd.TEXTURES.size())*count+posmod(floori(6.*seconds)+cell*7,count)
 
-static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0.) -> void:
+static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0., banquet_menu:=false) -> void:
 	var nation:int=on.model.s.culture
 	var index:=source(kind,nation,phase)
-	var sheet=YARDS[kind]
+	var sheet=BANQUET if banquet_menu else YARDS[kind]
 	var flip:=axis(kind,nation,side).x<0
 	if phase>0:
 		for role in sheet.CAST:
 			if sheet.CAST[role][index%sheet.PER_BANK]==null:continue
 			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
 	elif held>0. and kind in HELD:
-		sheet=HELD[kind]
+		sheet=SERVED if banquet_menu else HELD[kind]
 		index=source(kind,0,held)
 	elif kind in ANIMALS:
 		sheet=ANIMALS[kind]

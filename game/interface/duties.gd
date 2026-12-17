@@ -68,7 +68,10 @@ const SHIFTS := {
 	"mint":[["Lowering the press",.45,"Striking coins"]],
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
 	"pantry":[["Setting the spit",.13,"Smoking fish",.28,"Glazing with honey",.55,"Bringing fish to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
-	"inn":[["Preparing the feast"],["Serving at the table"]],
+	"inn":[
+		["Bringing a mug",.22,"Drawing ale",.53,"Setting down the ale",.69,"Calling the guests"],
+		["Bringing the tray",.2,"Setting the table",.34,"Dipping into honey",.46,"Drizzling honey",.67,"Serving the feast"]
+	],
 	"market":[
 		["Setting the blind",.23,"Showing the goods",.55,"Packing the sale",.81,"Reopening the stall"],
 		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Counting shells"]
@@ -89,6 +92,9 @@ const SHIFTS := {
 }
 
 static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
+	if kind=="inn" and stage==1:
+		if i and phase>=.34:return "Stirring the meals" if phase<.7 else "Serving the banquet"
+		if not i and phase>=.22 and phase<.69:return "Drawing cider" if phase<.53 else "Setting down the cider"
 	if kind=="yard" and stage==1:
 		if i==1:return "Stepping the mast" if phase<.58 else "Raising the yards"
 		if i==2:return "Hoisting spars" if phase<.5 else "Hoisting canvas"
@@ -176,4 +182,5 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind in ["hunter","forester","lodge"]:return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
-	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),b.get("stage",0))
+	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)
+	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),stage)

@@ -20,6 +20,7 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"inn":{"at":Vector2(-3,28), "brew":Vector2(-15,-22), "ceramic":Vector2(12,-10), "honey":Vector2(6,-14), "whisk":Vector2(18,-16), "toast":Vector2(-18,-12)},
 	"market":{"at":Vector2(-3,28), "cloth":Vector2(-29,-22), "quill":Vector2(18,-14), "stamp":Vector2(19,-13), "coins":Vector2(12,-12)},
 	"pantry":{"at":Vector2(-3,26), "fire":Vector2(-26,-8), "honey":Vector2(-16,-20), "sizzle":Vector2(-26,-18), "slice":Vector2(25,-13), "cloth":Vector2(26,-12)},
 	"apiary":{"at":Vector2(-3,26), "bees":Vector2(-28,-19), "cloth":Vector2(-27,-26), "honey":Vector2(19,-19), "ceramic":Vector2(33,-19)},

@@ -93,7 +93,7 @@ const SOUNDS := {
 	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["coins",.82],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
 	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
-	"inn":[["brew",.35]],
+	"inn":[["brew",.235],["ceramic",.297],["honey",.478],["toast",.679]],
 	"barracks":RangeWork.CUES,
 	"claypit":[["dig",.207,1.333,.69]],
 	"potter":[["wheel",.19,1.33,.68],["ceramic",.83]],
@@ -240,6 +240,7 @@ static func work(town, cell: int, old: float) -> String:
 		if cue.size()>3 and b.progress>cue[3]*span:
 			continue
 		if crossed(old,b.progress,cue[1]*span,repeat):
+			if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
 			return cue[0]
 	return ""
 
