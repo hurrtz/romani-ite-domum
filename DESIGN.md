@@ -56,6 +56,8 @@ The main scene creates a fresh model on successful load or new island. It replac
 
 **Decision · 2026-12-17.** Import assets serially in the [project](game/project.godot). A clean Godot 4.5.1 import on the Mac crashed in the WAV importer during concurrent resource saves. Keep the setting local to the project and limited to editor import. Clean [test](scripts/test) runs include the entire audio library.
 
+**Decision · 2026-12-17.** A workplace assignment belongs to a plot and a role. Keep identities repeatable across loads without a population simulation. The renderer exposes the people it actually draws. Selection and following live in the scene, separate from settlement progress.
+
 ## Further design
 
 - [Projection, lighting and activity](game/view/DESIGN.md)

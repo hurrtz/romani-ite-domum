@@ -55,6 +55,8 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 **Decision · 2026-12-16.** The next playtest should make the work of the settlement visible. Keep pixel art, give people more natural proportions, and build more convincing structures. Level ground before assembling a scaffold. Larger, more intricate structures need more work. Let several builders work together. Keep the surveyor on the plot to level it. Have the other builders come up the road while supplies arrive. Show them walk home after they finish or when the player cancels. Use crews to operate larger workshops and carry heavy goods.
 
+Give the player a way to meet a site’s crew and follow a worker from the Hall to their job. Identify the trade and what that person is doing. Keep ordinary building selection, travel controls and road crews available.
+
 Felled trees leave stumps until a forester replants them. Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
 
 Start at an island menu with a campaign and configurable free play. Offer a choice of island size, resource richness and other starting conditions. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
