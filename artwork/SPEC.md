@@ -98,3 +98,9 @@ The [yard writer](yard.mjs) records foot positions in each packed table’s `CAS
 Generate [crown profiles](../game/art/crowns.gd) from the six [standing trees](nature.mjs). Each tree has one trunk at the saved planting point. Ignore the shadow when recording the width of each eight-pixel strip. Winter and summer share a profile.
 
 **Decision · 2026-12-17.** Give the [building crew](tradesmen.mjs) six distinct silhouettes and tools. Keep their height, dress, face and head covering through [levelling and framing](raising.mjs), [climbing](climbing.mjs) and walking. Use one walking and one resting cycle per tool and direction. Rotate each hanging tool around the near grip and draw the fingers last.
+
+## Regional woodland
+
+**Decision · 2026-12-17.** Model the forks, branches and clusters of foliage of each tree once. Re-project the same tree for either felling direction. Carry the wood from the cut to a single cleaned, loadable log. Keep the stump at its own root. Let the individual leaf masses catch snow while keeping the bark exposed. Give each landscape its own assortment of trees. Preserve the seed, root and silhouette through a season change.
+
+**Decision · 2026-12-17.** Use two physical pixels per world unit. Keep common standing trees together. Trim each type’s falling poses in its own [bank](atlas.mjs) before generating the next one. This bounds the scratch memory needed to render full sized trees. Load only the falling trees needed for logging on the island.
