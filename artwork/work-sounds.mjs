@@ -758,3 +758,40 @@ for(const [i,t] of [.028,.12,.29].entries()){
 }
 room(.37,.21)
 finish()
+
+// Overlapping passes beside the skep. Change the wingbeat smoothly on
+// each approach. Short chirps and a breath of air keep the wings soft.
+begin('bees',1.64)
+for(let i=0;i<8;i++){
+  const start=random()*.48,duration=.72+random()*.42
+  const p=199+random()*54,lift=7+random()*11,offset=random()*tau
+  const run=2.3+random()*2.5
+  let phase=random()*tau,drift=0
+  layer(start,duration,i<2?.25:.09,(t,a)=>{
+    drift=.981*drift+.019*noise()
+    const freq=p+lift*sine(offset+t*run)+sine(44*t+i)*2+drift*29-a*14
+    phase+=tau*freq/rate
+    const flap=.53*sine(phase)+.28*sine(2*phase+.3)+.19*sine(3*phase+.8)+.052*sine(5*phase)
+    const close=sine(Math.PI*a)**(2+i%4)*(.78+.18*sine((22+i*1.7)*t)+.18*drift)
+    return close*(flap+.19*drift)
+  })
+  rustle(start,duration,.11,.08)
+}
+finish()
+
+// Viscous glugs, the rim of a ceramic pot, then one last heavy drop.
+begin('honey',1.25)
+hit(.012,933,[1,1.56,2.96,3.98],.137,.33,.32)
+hit(.014,432,[1,2.3,3.1],.12,.24,.64)
+for(let i=0;i<31;i++){
+  const t=.088+.019*i+random()*.026
+  const p=116+random()*196+i*1.6
+  layer(t,.061,.17+random()*.15,(x,f)=>sine(tau*p*x*(1+.11*f))*sine(Math.PI*f**.49)*Math.exp(-f*3.1))
+  plop(t+.026,630+random()*986,.037)
+  rustle(t,.036+random()*.071,.24,.27)
+}
+plop(.811,286,.16)
+plop(1.047,346,.09)
+rustle(.03,.94,.46,.177)
+room(.24,.13)
+finish()

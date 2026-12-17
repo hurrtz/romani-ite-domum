@@ -1,0 +1,173 @@
+import {actor,at,beam,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
+import {honey,drip,amber,deep,gold,cream} from './preserves.mjs'
+import {bench} from './workyard.mjs'
+import {resting} from './livestock.mjs'
+
+const hive=-28,board=27
+function skep(s,open){
+  at(s,hive,0,()=>{
+    s.ellipse(0,1,18,4,0x211c33,103)
+    s.fine(()=>{
+      for(const x of [-18,15]){
+        s.rect(x,-14,6,16,ink);s.rect(x+1,-13,4,14,oak);s.line(x+1,-9,x+1,-1,sun)
+      }
+      s.rect(-27,-15,54,10,ink);s.rect(-26,-13,52,6,oak);s.line(-26,-12,25,-12,sun)
+      for(let i=0;i<7;i++){
+        const r=23-round(i*i*.26),y=-17-i*5
+        s.ellipse(0,y,r+1,9,ink)
+        s.ellipse(0,y,r,8,wood)
+        for(let x=-r+1;x<r;x++){
+          const a=x/r,b=round(y+7*Math.sqrt(1-a*a))
+          s.line(x,b-4,x,b-1,x<-3?0xffbc47:a<.4?0xdb8022:0xb55426)
+          if(x%4===0)s.line(x,b-1,x+1,b-4,x<-3?0xf9a348:0x9a4226)
+          if((x+i)%3===0)s.dot(x,b-4,x<-1?shine:sun)
+        }
+      }
+      s.ellipse(0,-47,15,6,ink);s.ellipse(0,-47,14,5,light);s.ellipse(0,-47,12,4,wood)
+      for(let dx=-9;dx<10;dx+=5){
+        s.line(dx,-48,dx+2,-45,gold);s.dot(dx,-48,shine)
+      }
+      for(const x of [-13,12]){
+        s.line(x,-42,x*1.6,-14,wood);s.line(x+1,-42,x*1.6+1,-14,light)
+      }
+      s.ellipse(7,-17,7,7,deep);s.ellipse(7,-16,5,6,ink)
+      s.rect(-1,-12,19,3,ink);s.line(0,-11,16,-11,light)
+      // Tip the cap on its rear edge while removing a comb. It drops
+      // back into place under its own weight as the frame clears it.
+      if(open<.01){
+        s.ellipse(0,-47,17,7,ink);s.ellipse(0,-48,16,6,sun);s.ellipse(-1,-50,13,5,light)
+        s.ellipse(0,-54,5,5,ink);s.ellipse(0,-54,4,4,oak);s.ellipse(-1,-56,2,1,shine)
+      }else{
+        const j=-1.52*open,c=cos(j),d=sin(j)
+        const pin=(x,y)=>[-16+(x+16)*c-y*d,-47+(x+16)*d+y*c]
+        s.poly([pin(-16,0),pin(-11,-7),pin(6,-9),pin(16,-4),pin(16,3),pin(8,6),pin(-7,6)],sun,ink)
+        for(let i=-16;i<=16;i++){
+          const r=round(7*Math.sqrt(1-(i/16)**2))
+          s.line(...pin(i,-r-3),...pin(i,r),sun)
+          s.dot(...pin(i,-r-3),ink);s.dot(...pin(i,r),ink)
+          if(r>0){
+            s.line(...pin(i,-r-2),...pin(i,r-1),sun)
+            s.line(...pin(i,-r-1),...pin(i,-r+1),light)
+            if(r>3)s.line(...pin(i,1),...pin(i,r-2),oak)
+          }
+        }
+        s.ellipse(...pin(0,-7),4,4,ink);s.ellipse(...pin(0,-7),3,3,oak)
+        s.dot(...pin(-1,-8),cream)
+      }
+    })
+  })
+}
+
+function swarm(s,t,scatter,count){
+  s.fine(()=>{
+    for(let i=0;i<count;i++){
+      const speed=t*tau*(2+(i*3)%4)+i*2.675
+      const u=round(hive*2+8+cos(speed)*(19+7*(i%3)+scatter*9))
+      const v=round(-37+12*sin(speed*2)+i%4*3+12*cos(speed)-scatter*10)
+      s.ellipse(u,v,3,2,ink);s.rect(u-1,v-1,2,3,gold);s.dot(u-2,v,light)
+      const dir=cos(speed)>0?-1:1
+      s.dot(u+dir*3,v-1,ink)
+      s.line(u,v-2,u-dir*3,v-2-round(2*sin(speed*3)),0xfffeed,202)
+    }
+  })
+}
+
+function smoker(s,x,y,fan,t){
+  at(s,x,y,()=>{
+    s.fine(()=>{
+      s.poly([[-7,-4],[-14,-8],[-19,-7],[-12,-11],[-3,-7],[5,-3],[6,9],[-6,9]],iron,ink)
+      s.line(-17,-8,-11,-10,silver);s.rect(-6,-3,11,11,steel)
+      s.line(-4,-2,-4,7,shine);s.line(3,-2,3,7,iron)
+      for(const v of [-3,6])s.line(-6,v,5,v,sun)
+      s.poly([[6,-4],[14-fan,-2],[14-fan,9],[7,7]],oak,ink)
+      s.line(7,2,13-fan,2,light)
+    })
+    if(t>.058&&t<.177)for(let i=0;i<12;i++){
+      const a=(t*14+i/12)%1
+      s.ellipse(-9-16*a,round(-5-a*(8+i%6)+sin(i)*2),round(1+5*a),round(1+4*a),0xffeed3,round(138*(1-a)))
+    }
+  })
+}
+
+function comb(s,x,y,amount,j){
+  at(s,x,y,()=>s.fine(()=>{
+    const transform=(u,v)=>[cos(j)*u-sin(j)*v,sin(j)*u+cos(j)*v]
+    const edge=[[-14,-10],[14,-10],[12,3],[8,8],[6,6],[1,11],[-6,9],[-12,5]]
+    s.poly(edge.map(a=>transform(...a)),0xd96e12,wood)
+    for(let i=-1;i<3;i++)for(let k=-2;k<3;k++){
+      const a=5*k+2*(i%2),b=i*4-2
+      if(Math.abs(a)>10||b>4&&Math.abs(a)>7)continue
+      const col=(i+2+3*k+6)%4/4<amount?gold:0xb9511d
+      const p=transform(a,b)
+      s.ellipse(...p,2,2,col);s.dot(p[0]-1,p[1]-1,col===gold?cream:light)
+    }
+    for(let v=-12;v<=-8;v++)s.line(...transform(-16,v),...transform(16,v),[ink,light,sun,oak,ink][v+12])
+  }))
+}
+
+const aPos=board-8,bPos=board+6
+function still(s,f,t,attended=false){
+  const a=ease(.506,.621,t),b=ease(.67,.793,t)
+  skep(s,ease(.184,.236,t)-ease(.346,.405,t))
+  bench(s,board,-10,19,11)
+  if(!attended||t<.919){
+    honey(s,aPos,-11,a,t>.849);honey(s,bPos,-11,b,t>.892)
+  }
+  if(!attended&&t>.265&&t<.807)comb(s,2,-4,1-.48*(a+b),0)
+}
+
+function work(s,n,f,t){
+  still(s,f,t,!!f)
+  if(!f)return
+  const enter=ease(.002,.065,t),reach=ease(.17,.254,t),move=ease(.343,.479,t)
+  const second=ease(.616,.692,t),cover=ease(.801,.853,t),leave=ease(.926,1,t)
+  const x=round(12-19*enter-6*reach+20*move+12*second+7*cover+15*leave)
+  const y=round(-5+8*enter-3*move+1*second-4*leave)
+  const phase=sin(t*tau*16)
+  const feet=[x,y],step=round(22+x*.32)
+  if(t<.184){
+    const pin=[x-7,y-14+round(phase*2)]
+    actor(s,n,23,step,feet,{near:[pin[0]+4,pin[1]],far:[pin[0]-1,pin[1]+2],left:true,
+      lean:3,nod:1,dip:2+phase,grips:2,step:enter<1},()=>smoker(s,...pin,round((phase+1)*1.5),t))
+  }else if(t<.253){
+    const p=ease(.183,.245,t)
+    const grip=point([x-8,-22],[x-14,-26],p)
+    actor(s,n,23,f,feet,{near:grip,far:[grip[0]+1,grip[1]+2],left:true,dip:1,lean:4,grips:2},()=>{})
+  }else if(t<.808){
+    const lift=ease(.248,.324,t)
+    const tip=ease(.45,.503,t)-ease(.778,.811,t)
+    const w=ease(.317,.433,t)
+    // Lower the comb to chest height as the keeper turns. Clear the
+    // brim and raise it again only once it is beside the first pot.
+    const cx=round(x-12+22*w+2*tip)
+    const cy=round(-20-7*lift+w+phase*tip+13*sin(Math.PI*w))
+    const a=ease(.506,.621,t),b=ease(.67,.793,t)
+    const high=[cx-4,cy-3],low=[cx+4,cy-2]
+    actor(s,n,23,step,feet,{near:w>.55?high:low,far:w>.55?low:high,left:w<.55,
+      step:move>0&&move<1||second>0&&second<1,lean:3,grips:2,nod:2*tip},()=>{
+      if(t>.448)still(s,f,t,true)
+      if(t>.506&&t<.635)drip(s,[cx+1,cy+4],[aPos,-19],(t-.506)/.129,t)
+      if(t>.67&&t<.799)drip(s,[cx+1,cy+4],[bPos,-19],(t-.67)/.129,t)
+      comb(s,cx,cy,1-.48*(a+b),tip*.35)
+    })
+  }else if(t<.919){
+    const side=ease(.838,.893,t)
+    const xy=[aPos+side*(bPos-aPos),-21+2*phase]
+    actor(s,n,23,step,feet,{near:[xy[0]-2,xy[1]],far:[xy[0]+2,xy[1]],left:xy[0]<x,dip:1+sin(t*tau*18),grips:2},()=>{
+      still(s,f,t,true)
+      s.line(xy[0]-5,xy[1],xy[0]+5,xy[1],light)
+    })
+  }else{
+    const tx=round(board-1+24*leave),ty=round(-10-3*leave)
+    actor(s,n,23,step,feet,{near:[tx-5,ty+1],far:[tx+5,ty+1],step:leave>0,grips:2},()=>{
+      s.rect(tx-12,ty,24,3,ink);s.line(tx-11,ty+1,tx+10,ty+1,sun)
+      honey(s,tx-7,ty,1,true);honey(s,tx+7,ty,1,true)
+    })
+  }
+  swarm(s,t*3,ease(.056,.16,t)-ease(.493,.73,t),5)
+}
+sheet('nectar',240,work,still)
+resting('hives',48,1,(s,n,f,t)=>{
+  skep(s,false);bench(s,board,-10,19,11)
+  swarm(s,t,0,6)
+})

@@ -10,6 +10,7 @@ const Berths = preload("../core/berths.gd")
 const Load = preload("../core/loading.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"bees":preload("work/bees.wav"),"honey":preload("work/honey.wav"),
 	"bow":preload("work/bow.wav"),"straw":preload("work/straw.wav"),
 	"deckle":preload("work/deckle.wav"),
 	"pulp":preload("work/pulp.wav"),
@@ -90,6 +91,7 @@ const SOUNDS := {
 	"farm":[["cloth",.36,1.9,.61]],
 	"pier":[["sail",.12],["water",.38],["water",.535],["sail",.67]],
 	"market":[["coins",.82]],
+	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
 	"pantry":[["cloth",.64]],
 	"inn":[["brew",.35]],
 	"barracks":RangeWork.CUES,
@@ -104,6 +106,7 @@ const SOUNDS := {
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
 const TRIM := {
+	"bees":-14.0,"honey":-7.5,
 	"deckle":-9.0,"pulp":-6.0,"muller":-10.0,"type":-6.0,"page":-10.0,"snip":-8.0,"dye":-10.0,"pour":-9.0,"needle":-9.0,"whisk":-12.0,"slice":-6.0,"toast":-12.0,
 	"mallet":-4.0,"hammer":-3.5,"strain":-7.5,"sill":-2.0,"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
 	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,"bow":-3.0,"straw":-2.0,
@@ -285,7 +288,10 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
-		return G.pos(cell)+(bench.at+bench.get(id,Vector2.ZERO))*side
+		var tool:Vector2=bench.get(id,Vector2.ZERO)
+		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
+			tool=bench.ceramic
+		return G.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
 		var pin:Vector2

@@ -177,10 +177,3 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 					part = Book.RECIPES[kind].out
 				var portage:=Rounds.between(p+Vector2(-24,25),p+Vector2(17,17),t,.94)
 				rounds(on,role,portage,t,false,part)
-		"apiary":
-			if busy:
-				hand(on,role,front-Vector2(21,0),Pen.Pose.STIR,t)
-				for i in 12:
-					var bee := p+Vector2(29*cos(t*1.6+i*30),-6+9*sin(t*3+2*i))
-					on.draw_rect(Rect2(bee.round(),Vector2(3,2)),INK)
-					on.draw_rect(Rect2(bee.round(),Vector2(2,1)),LIGHT)
