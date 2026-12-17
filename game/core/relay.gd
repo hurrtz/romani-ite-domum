@@ -115,11 +115,29 @@ static func owner(q: Dictionary, graph: RefCounted) -> int:
 static func forward(q: Dictionary, line: Array) -> bool:
 	return line.find(q.path[q.cursor+1]) > line.find(q.path[q.cursor])
 
+static func loading_gap(s:Dictionary,p:Dictionary) -> int:
+	if not p.mule or p.extra<0 or not p.loaded:return 0
+	var a:Dictionary=s.freight[p.job]
+	var b:Dictionary=s.freight[p.extra]
+	var first=a.get("lift",-1)
+	var second=b.get("slot",b.get("lift",-1))
+	if not first is int or not second is int:return 0
+	return FlagStore.interval(first,second)
+
+static func unloading_gap(info:Dictionary) -> int:
+	if info.loads.size()<2:return 0
+	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
+
 static func assign(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
 	var stores:=FlagStore.new(s)
+	var lowering:={}
+	for group in s.carriers:
+		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
+			lowering[group.receipt.loads[1].order]=true
 	for key in s.freight:
+		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
 			continue
@@ -224,6 +242,9 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
 		p.wait -= 1
+		if not p.wait and p.loaded and p.extra>=0:
+			var second:Dictionary=town.s.freight[p.extra]
+			if second.has("slot"):pickup(town.s,second)
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
 			PackTrains.hitch(town.s,p)
@@ -257,10 +278,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		return
 	if not p.loaded:
 		pickup(s,q)
-		if p.extra >= 0:
-			pickup(s,s.freight[p.extra])
 		p.loaded = true
-		p.wait = hands(s,p)
+		var gap:=loading_gap(s,p)
+		if p.extra>=0 and not gap:pickup(s,s.freight[p.extra])
+		p.wait = hands(s,p)+gap
 		return
 	pass_edge(town,q)
 	if p.extra >= 0:
@@ -280,7 +301,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.job = -1
 	p.extra = -1
 	p.loaded = false
-	p.wait = RELEASE_TICKS
+	p.wait = RELEASE_TICKS+unloading_gap(p.receipt)
 
 static func walk(town, speed: float) -> void:
 	var s: Dictionary = town.s

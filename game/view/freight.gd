@@ -65,16 +65,42 @@ static func place(cell: int, slot: int) -> Vector2:
 
 # Close the last part of the walk with feet on either side of the
 # shelf. A passed order still names the place while its crew lets go.
-static func slot(s:Dictionary,p:Dictionary,pickup:bool) -> int:
+static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 	if p.job>=0:
-		var q:Dictionary=s.freight[p.job]
-		if pickup:return q.get("lift",-1) if p.loaded else q.get("slot",-1)
+		var id:int=p.extra if index else p.job
+		if id<0:return -1
+		var q:Dictionary=s.freight[id]
+		if pickup:return q.get("lift",q.get("slot",-1))
 		return q.get("berth",-1) if p.loaded and not (p.wait and p.velocity) else -1
-	if Haul.finished(s,p):
-		var item:Dictionary=p.receipt.loads[0]
+	if Haul.finished(s,p) and index<p.receipt.loads.size():
+		var item:Dictionary=p.receipt.loads[index]
 		if pickup:return item.get("lift",-1)
 		return item.get("berth",s.freight.get(item.order,{}).get("slot",-1))
 	return -1
+
+# A stacked pair travels together. For two separate piles, stay by
+# the first for one lift, cross the flag and stop for the other.
+static func rack_walk(s:Dictionary,p:Dictionary,alpha:float) -> float:
+	if not p.mule:return 0.
+	var gap:=0
+	var age:=0.
+	if p.loaded:
+		gap=Relay.loading_gap(s,p)
+		age=gap+1-p.wait+alpha
+	elif Haul.finished(s,p):
+		gap=Relay.unloading_gap(p.receipt)
+		age=s.tick-p.receipt.tick+alpha
+	return clampf((age-2.)/(gap-1.),0.,1.) if gap>1 else 0.
+
+static func landing(s:Dictionary,p:Dictionary,alpha:float,cell:int,first:int,pickup:bool) -> Vector2:
+	var point:=place(cell,first)
+	if not p.mule:return point
+	var second:=slot(s,p,pickup,1)
+	if not Relay.FlagStore.interval(first,second):return point
+	var progress:=rack_walk(s,p,alpha)
+	if pickup and not p.loaded:progress=1. if p.job<0 else 0.
+	if not pickup and p.loaded:progress=0.
+	return point.lerp(place(cell,second),progress)
 
 # Carry the real parcel down onto the rack and back up from there.
 # The transfer record never owns another unit of inventory.
@@ -84,14 +110,16 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) 
 		if not q.has("lift") or (not p.wait and p.velocity):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=Relay.hands(s,p)
-		var t:=smoothstep(1.,count+1.,count-p.wait+alpha)
+		var delay:=0 if second else Relay.loading_gap(s,p)
+		var t:=smoothstep(1.,count+1.,count+delay-p.wait+alpha)
 		return Vector3(point.x,point.y,1.-t)
 	if Haul.finished(s,p):
 		var id:int=p.receipt.loads[int(second)].order
 		if Haul.lowering(s,p,id):
 			var q:Dictionary=s.freight[id]
 			var point:=place(q.path[q.cursor],q.slot)
-			var t:=smoothstep(1.,2.,Relay.RELEASE_TICKS-p.wait+alpha)
+			var delay:=Relay.unloading_gap(p.receipt) if second else 0
+			var t:=smoothstep(1.,2.,s.tick-p.receipt.tick+alpha-delay)
 			return Vector3(point.x,point.y,t)
 	return Vector3.ZERO
 
@@ -118,9 +146,8 @@ static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dict
 	var extra:=Haul.goods(s,person,true)
 	if extra:
 		var shift:=transfer(s,person,alpha,true) if alpha>=0 else Vector3.ZERO
-		travel(on,extra,saddle+Vector2(1,-10),Vector2.RIGHT,shift)
-		saddle+=Vector2(-1,2)
-	travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha) if alpha>=0 else Vector3.ZERO)
+		travel(on,extra,saddle+Vector2(0,-11),Vector2.RIGHT,shift)
+	if load:travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha) if alpha>=0 else Vector3.ZERO)
 
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
 		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:

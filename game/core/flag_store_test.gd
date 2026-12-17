@@ -40,7 +40,7 @@ func exercise(with_mule: bool) -> void:
 	for t in 380:
 		sim.advance()
 		for p in s.carriers:
-			if p.job<0 and p.wait==Sim.Relay.RELEASE_TICKS and p.receipt.tick==s.tick:
+			if p.job<0 and p.wait>0 and p.receipt.tick==s.tick:
 				for item in p.receipt.loads:
 					assert(item.berth==s.freight[item.order].slot)
 					drops[item.order]=item.berth

@@ -9,7 +9,20 @@ var waiting := {}
 var arriving := {}
 
 static func grounded(s: Dictionary, q: Dictionary) -> bool:
-	return q.aboard and (q.runner<0 or not s.carriers[q.runner].loaded)
+	if not q.aboard:return false
+	if q.runner<0:return true
+	var p:Dictionary=s.carriers[q.runner]
+	if not p.loaded:return true
+	# The animal has the first load. The second shelf is still occupied
+	# until the handler has walked the animal across to it.
+	return p.mule and p.extra>=0 and p.wait>0 and q.has("slot") and is_same(q,s.freight[p.extra])
+
+# A pair stacked together can go straight into the panniers.
+# Otherwise allow a lifting beat and a short walk to the other pile.
+static func interval(a:int,b:int) -> int:
+	if a<0 or b<0 or b==a+2:return 0
+	if a%2!=b%2:return 8
+	return 1+ceili(absf(a-b)*.75)
 
 # The approach and the ground share one place number. A reservation
 # remains empty until the delivery. Keep occupied places on their rails
@@ -124,13 +137,17 @@ func valid(s: Dictionary) -> bool:
 		# During pickup the slot is already free. Keep its old number
 		# until the end of the crossing, including the last interpolated step.
 		if q.has("lift"):
-			if not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0:return false
+			if q.has("slot") or not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0:return false
 			var lane:Dictionary=s.carriers[q.runner]
 			if not lane.loaded or not s.markers.has(target(track(lane),not lane.forward)):return false
 		if not grounded(s,q) or not s.markers.has(cell):
 			if q.has("slot"): return false
 			continue
 		if not q.get("slot") is int or q.slot<0 or q.slot>=CAPACITY: return false
+		if q.runner>=0 and s.carriers[q.runner].loaded:
+			var p:Dictionary=s.carriers[q.runner]
+			var first:Dictionary=s.freight[p.job]
+			if not first.get("lift") is int or not interval(first.lift,q.slot):return false
 		var place: int=cell*CAPACITY+q.slot
 		if taken.has(place): return false
 		taken[place]=true

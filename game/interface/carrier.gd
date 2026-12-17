@@ -7,7 +7,10 @@ const Freight = preload("../view/freight.gd")
 const Pack = preload("../view/pack.gd")
 const Relay = preload("../core/relay.gd")
 
-static func status(s: Dictionary,p: Dictionary, _alpha := 0.0) -> String:
+static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
+	if p.mule and p.wait:
+		var step:=Freight.rack_walk(s,p,alpha)
+		if step>0. and step<1.:return "To the next pile"
 	if p.job<0:
 		if p.wait>0:
 			return "Setting down"

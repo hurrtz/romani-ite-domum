@@ -38,7 +38,11 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var gait:=Haul.stride(town,p,alpha,true)
 	var before:=signf(offset.x)!=signf(v.x)
 	var driver:=64+dir+(0 if before else 4)
-	if p.velocity:
+	var along:=Freight.rack_walk(s,p,alpha)
+	if along>0. and along<1.:
+		gait=floori(along*9.)%8
+		driver=dir*8+gait+(0 if before else 32)
+	elif p.velocity:
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
 	return rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
 
@@ -49,7 +53,7 @@ static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
 
 static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
-	if Haul.goods(on.model.s,p) and not rig.leading:
+	if (Haul.goods(on.model.s,p) or Haul.goods(on.model.s,p,true)) and not rig.leading:
 		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction)
 		Freight.bridle(on,foot,rig)
 

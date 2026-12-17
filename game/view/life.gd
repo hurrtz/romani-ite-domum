@@ -555,7 +555,7 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		if slot<0:continue
 		# Walk up to the shelf. Turn timber parallel to the rack before
 		# stooping so the whole team, wrists and log arrive together.
-		var point:=Freight.place(cell,slot)
+		var point:=Freight.landing(s,person,alpha,cell,slot,first==person.forward)
 		var road:int=line[1] if first else line[-2]
 		var street:=(G.pos(road)-G.pos(cell)).normalized()
 		var delta:=street if first==person.forward else -street

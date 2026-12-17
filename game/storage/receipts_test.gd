@@ -28,7 +28,7 @@ func _init() -> void:
 			assert(p.has("called")==bool(p.job>=0))
 			if not p.runs or p.receipt.tick!=sim.s.tick:
 				continue
-			assert(p.wait==Sim.Relay.RELEASE_TICKS and p.job<0)
+			assert(p.wait==Sim.Relay.RELEASE_TICKS+Sim.Relay.unloading_gap(p.receipt) and p.job<0)
 			assert(last.get(p.badge,-1)<p.receipt.tick)
 			last[p.badge] = p.receipt.tick
 			for item in p.receipt.loads:

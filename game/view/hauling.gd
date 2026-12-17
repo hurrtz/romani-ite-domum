@@ -6,21 +6,23 @@ const G = preload("../core/grid.gd")
 # A receipt bridges the last interpolated step. At a relay keep drawing
 # the single unit as it moves down from the hands to its assigned place.
 static func finished(s: Dictionary,p: Dictionary) -> bool:
-	return p.job<0 and p.has("receipt") and p.wait>0 and s.tick-p.receipt.tick<Relay.RELEASE_TICKS
+	return p.job<0 and p.has("receipt") and p.wait>0 and s.tick-p.receipt.tick<Relay.RELEASE_TICKS+Relay.unloading_gap(p.receipt)
 
 static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
 	if p.loaded:
 		var id: int = p.extra if second else p.job
-		return s.freight[id].good if id>=0 else ""
+		return s.freight[id].good if id>=0 and not s.freight[id].has("slot") else ""
 	if not finished(s,p): return ""
 	var loads: Array=p.receipt.loads
 	if loads.size()<=int(second):return ""
 	var item:Dictionary=loads[int(second)]
-	if p.wait==Relay.RELEASE_TICKS or lowering(s,p,item.order):return item.good
+	if s.tick==p.receipt.tick or lowering(s,p,item.order):return item.good
 	return ""
 
 static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
-	return p.wait>=Relay.RELEASE_TICKS-1 and finished(s,p) and s.freight.get(order,{}).has("slot")
+	if not finished(s,p) or not s.freight.get(order,{}).has("slot"):return false
+	var extra:=Relay.unloading_gap(p.receipt) if p.receipt.loads[0].order!=order else 0
+	return s.tick-p.receipt.tick<2+extra
 
 static func hands(s: Dictionary,p: Dictionary) -> int:
 	if p.has("staff"):return p.staff.size()
@@ -51,7 +53,7 @@ static func gather(s: Dictionary,p: Dictionary,alpha: float) -> float:
 		var age:float=s.tick-p.receipt.tick+alpha
 		var item:Dictionary=p.receipt.loads[0]
 		if item.has("berth") or s.freight.get(item.order,{}).has("slot"):
-			return clampf((Relay.RELEASE_TICKS-age)/(Relay.RELEASE_TICKS-2.),0.,1.)
+			return clampf((p.wait-alpha)/(Relay.RELEASE_TICKS-2.),0.,1.)
 		return 1.0-smoothstep(1.,Relay.RELEASE_TICKS,age)
 	if not p.loaded and p.has("called"):
 		return smoothstep(0,Relay.ASSEMBLE_TICKS,s.tick-p.called+alpha)
