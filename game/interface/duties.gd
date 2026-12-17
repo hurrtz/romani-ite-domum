@@ -36,7 +36,7 @@ const SHIFTS := {
 	"farm":[["Walking to the field",.13,"Sowing the wheat",.31,"Watering shoots",.555,"Harvesting wheat",.78,"Binding a sheaf",.845,"Carrying the sheaf"]],
 	"mill":[["Bringing in grain",.75,"Carrying flour"],["Hauling grain sacks",.63,"Stacking flour sacks"]],
 	"oven":[["Tending the oven",.35,"Drawing out bread"]],
-	"pier":[["Boarding the skiff",.1,"Rowing out",.66,"Returning to shore",.9,"Carrying fish"]],
+	"pier":[["Boarding the skiff",.1,"Sailing out",.66,"Returning to shore",.9,"Carrying fish"]],
 	"fold":[["Walking to the flock",.27,"Shearing a sheep",.76,"Carrying the wool"]],
 	"loom":[["Passing the shuttle"],["Spinning yarn"]],
 	"wharf":[["Loading the ship"],["Securing the cargo"]],

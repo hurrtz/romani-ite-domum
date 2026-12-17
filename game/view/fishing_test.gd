@@ -6,6 +6,11 @@ const Work = preload("../audio/work.gd")
 
 func run() -> void:
 	start()
+	for flip in [1,-1]:
+		for side in [1,-1]:
+			var skiff:=[0,"skiff",Vector2.ZERO,1,Vector2(flip,side)]
+			var expected:=Vector2(-13*flip,-9) if side==1 else Vector2(-11*flip,-3)
+			assert(Fleet.fisher(skiff,0.0)==expected)
 	game.hidden_ui = true
 	for culture in 4:
 		var sim = game.sim

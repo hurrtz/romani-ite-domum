@@ -416,7 +416,7 @@ func _draw() -> void:
 			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
 			"boat","skylark","skiff":
 				if obj[1]=="skiff" and Activity.embarked(obj[6]):
-					staff.mark(obj[7],1,obj[2])
+					staff.mark(obj[7],1,Fleet.fisher(obj,elapsed))
 				Fleet.draw(self,obj,elapsed)
 			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])

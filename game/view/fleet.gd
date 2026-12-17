@@ -106,6 +106,17 @@ static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 		var src := Rect2(origin+row.position-cut.position,row.size)
 		on.draw_texture_rect_region(art,area,src,Color(.53,.86,.96,strength))
 
+# Mirror the seated position in artwork/fishing.mjs. Its thwart sits
+# fourteen units aft, two to starboard and seven above the waterline.
+static func fisher(vessel: Array, clock: float) -> Vector2:
+	var p: Vector2 = vessel[2]
+	var axis: Vector2 = vessel[4]
+	var aft:=Vector2(-14,2).rotated(.5 if axis.y>=0 else -.5)
+	var seat:=Vector2(aft.x,aft.y*.49-7.0).round()
+	if axis.x<0:seat.x*=-1
+	var rock:=sin(clock*1.8+p.x*.018)*.027
+	return p.round()+seat.rotated(rock)
+
 static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]
 	var stage := 0
