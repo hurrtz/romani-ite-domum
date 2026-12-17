@@ -160,7 +160,7 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"dyeplot","dyer","tailor","loft","copperpit","smeltery","compassmaker","chartroom","pastryshop","pavilion":
+		"copperpit","smeltery","compassmaker","chartroom","pastryshop","pavilion":
 			prop(on,23,front,0.82)
 			if not busy:return
 			var cargo: Dictionary=on.model.needs(b)
