@@ -60,9 +60,11 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# Hand the last load in from the street side. Line up to return to
 	# the post on that same street, even when delivering to one's home.
 	if road>=0 and s.sites.has(cell) and (p.phase in ["carry","post"] or p.get("reversing")=="post"):
-		var direction:=(G.pos(road)-G.pos(cell)).normalized()
-		if p.home==G.HOME:return direction*55.
-		return Doors.entry(s,cell)+direction*(5.+11.*p.seat)
+		var sill:=Doors.entry(s,cell)
+		var walk:=G.pos(road)-G.pos(cell)-sill
+		var distance:=walk.length()
+		if p.home==G.HOME:return sill+walk.normalized()*maxf(0.,distance-16.)
+		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
 	if p.home==cell:
 		return Doors.entry(s,cell)
 	if p.site==cell:
