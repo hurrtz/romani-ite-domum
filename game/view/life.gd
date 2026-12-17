@@ -327,19 +327,22 @@ func _draw() -> void:
 		if not visible_area.has_point(p):
 			continue
 		Doors.approach(arrivals,model,person,p,fraction)
-		carriers[person.id] = p
+		var indoors:=Haul.inside(model.s,person,fraction)
 		var hands := Haul.hands(model.s,person)
 		if hands>1:
 			lifters[person.id] = stance.feet
+			if indoors>=0:lifters[person.id][indoors]=Vector2.INF
 		var layer: float = p.y+2.0
-		if has_animal(person,model):
+		if has_animal(person,model) and (person.mule or Haul.outside(model.s,person)):
 			var mule: Vector2=stance.animal
 			var offset:=p-mule
 			var pose := Pack.pose(model,person,v,offset,fraction)
 			mules[person.id] = mule
 			rigs[person.id] = pose
 			objects.append([mule.y,"mule",mule,person,v,pose])
-			objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
+			if indoors<0:objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
+		if indoors>=0 and hands==1:continue
+		carriers[person.id] = p
 		objects.append([layer,"person",p,person,v])
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
@@ -679,14 +682,14 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
 	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0
 	var frame := Haul.stride(model,person,fraction)
-	var load := Haul.goods(model.s,person)
+	var load := Haul.outside(model.s,person)
 	var carrying: bool = load!="" and not has_animal(person,model)
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	var group := lifters.has(person.id)
-	if show_marker and person.id == subject:
-		var at:=p
-		if group and citizen in person.staff:
-			at=lifters[person.id][person.staff.find(citizen)]
+	var at:=p
+	if group and citizen in person.staff:
+		at=lifters[person.id][person.staff.find(citizen)]
+	if show_marker and person.id==subject and at.is_finite():
 		var top := at-Vector2(0,(52 if group else 44)+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
 			var w: int = pair[0]

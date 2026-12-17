@@ -19,6 +19,34 @@ static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
 	if s.tick==p.receipt.tick or lowering(s,p,item.order):return item.good
 	return ""
 
+# A load is booked when the last step begins. Only show it outside
+# once its collector has come back out through the door. A flag, open
+# foundation or dismantling crew always stays in the player's sight.
+static func doorway(s: Dictionary,cell: int) -> bool:
+	var b: Dictionary=s.sites.get(cell,{})
+	return b and b.ready and not b.closing
+
+static func collecting(s: Dictionary,p: Dictionary) -> bool:
+	if not p.loaded:return false
+	var line:=track(p)
+	if p.position!=(0 if p.forward else line.size()-1):return false
+	return doorway(s,Relay.FlagStore.target(line,not p.forward))
+
+static func outside(s: Dictionary,p: Dictionary,second:=false) -> String:
+	return "" if collecting(s,p) else goods(s,p,second)
+
+# Only the person nearest the door goes inside. The hands at the other
+# end of a shared load wait just outside, as does a tethered mule.
+static func inside(s: Dictionary,p: Dictionary,alpha: float) -> int:
+	if collecting(s,p):
+		if not p.velocity or absf(p.velocity)*(1.0-alpha)<.034:
+			return hands(s,p)-1
+	elif finished(s,p):
+		var age:float=s.tick-p.receipt.tick+alpha
+		if age>=1. and age<3. and doorway(s,Relay.FlagStore.target(track(p),p.forward)):
+			return 0
+	return -1
+
 static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
 	if not finished(s,p) or not s.freight.get(order,{}).has("slot"):return false
 	var extra:=Relay.unloading_gap(p.receipt) if p.receipt.loads[0].order!=order else 0

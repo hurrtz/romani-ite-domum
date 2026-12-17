@@ -142,8 +142,8 @@ static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
 
 static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1.) -> void:
 	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))
-	var load:=Haul.goods(s,person)
-	var extra:=Haul.goods(s,person,true)
+	var load:=Haul.outside(s,person)
+	var extra:=Haul.outside(s,person,true)
 	if extra:
 		var shift:=transfer(s,person,alpha,true) if alpha>=0 else Vector3.ZERO
 		travel(on,extra,saddle+Vector2(0,-11),Vector2.RIGHT,shift)
@@ -154,12 +154,13 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	var n: int = s.culture
 	var f := Haul.lift(s,person,alpha,positions.size(),step)
 	var gather := Haul.gather(s,person,alpha)
-	var load := Haul.goods(s,person)
+	var load := Haul.goods(s,person) if portrait else Haul.outside(s,person)
 	var dy := -15+(2*(f-7) if f>=8 else (-1 if f in [2,6] else 0))
 	var wrists := []
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
 	for i in order:
+		if not positions[i].is_finite(): continue
 		var foot: Vector2 = positions[i].round()
 		var slot: int = person.staff[i]%Pen.PORTERS.size()
 		var tint := Color.WHITE

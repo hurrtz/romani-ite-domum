@@ -53,7 +53,7 @@ static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
 
 static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
-	if (Haul.goods(on.model.s,p) or Haul.goods(on.model.s,p,true)) and not rig.leading:
+	if (Haul.outside(on.model.s,p) or Haul.outside(on.model.s,p,true)) and not rig.leading:
 		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction)
 		Freight.bridle(on,foot,rig)
 

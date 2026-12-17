@@ -23,11 +23,14 @@ static func around(points: PackedVector2Array, centre: Vector2, first: int, last
 		points.append(centre+CORNERS[first if clockwise else posmod(first-1,4)])
 		first=posmod(first+(1 if clockwise else -1),4)
 
-static func along(points: PackedVector2Array, ratio: float) -> Vector2:
+static func span(points: PackedVector2Array) -> float:
 	var length:=0.0
 	for i in range(1,points.size()):
 		length+=points[i-1].distance_to(points[i])
-	var left:=length*clampf(ratio,0,1)
+	return length
+
+static func along(points: PackedVector2Array, ratio: float) -> Vector2:
+	var left:=span(points)*clampf(ratio,0,1)
 	for i in range(1,points.size()):
 		var span:=points[i-1].distance_to(points[i])
 		if span>0 and left<=span:

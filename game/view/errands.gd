@@ -94,10 +94,20 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 		var d:=u if leaving else remaining
 		var gate:=Doors.entry(s,p.site)
 		var spot:=from if leaving else to
-		if spot!=gate:
+		var indoor:bool=p.duty=="shop" and s.sites[p.site].ready
+		if spot!=gate or indoor:
 			if d<.86:
 				var steps:=Way.yard(s,p.site,spot)
-				steps.insert(0,G.pos(p.site)+gate.lerp(G.pos(G.HOME+s.sites[p.site].facing),.86))
+				var street:=G.pos(p.site)+gate.lerp(G.pos(G.HOME+s.sites[p.site].facing),.86)
+				if indoor:
+					# Pause at the actual sill in either direction. A rear
+					# workshop needs more of the walk for its longer yard.
+					var yard:=Way.span(steps)
+					var outside:=.64*yard/maxf(.01,yard+street.distance_to(steps[0]))
+					if d<outside:return Way.along(steps,1.-d/outside)
+					if d<=outside+.22:return steps[0]
+					return steps[0].lerp(street,(d-outside-.22)/(.64-outside))
+				steps.insert(0,street)
 				return Way.along(steps,1.-d/.86)
 			if leaving:from=gate
 			else:to=gate
@@ -149,9 +159,12 @@ static func collect(on, items: Array) -> void:
 				if d>=1.05: continue
 				if s.sites.has(end):
 					open_gate(on,end,1.0-smoothstep(.18,.8,d))
+			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==G.pos(p.site)+Doors.entry(s,p.site):
+				open_gate(on,p.site,1.)
+				continue
 		elif p.phase=="collect":
 			open_gate(on,G.HOME,1.0)
-			facing=1
+			continue
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat])
 			continue
@@ -195,7 +208,7 @@ static func draw(on, item: Array) -> void:
 		if stage>=0:
 			Breaks.draw(on,s.culture,p.id,loc,dir==1,stage)
 			return
-	var pose:=Pen.Pose.WALK if walking else (Pen.Pose.STIR if p.phase=="collect" else Pen.Pose.IDLE)
+	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	if p.tool and not porter and walking:
 		pose=Pen.Pose.LADEN
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
