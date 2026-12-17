@@ -85,6 +85,7 @@ static func hire(town, pool, cell: int, n: int) -> bool:
 static func staff(town, pool) -> void:
 	var s: Dictionary=town.s
 	var queue := {}
+	var demand:={}
 	var stores:=FlagStore.new(s)
 	for post in s.posts.values():
 		post.need=0
@@ -98,7 +99,11 @@ static func staff(town, pool) -> void:
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		var cell:=base(s,p,q)
 		var post: Dictionary=s.posts[cell]
-		post.need=maxi(post.need,need(town,p,q))
+		var required:=need(town,p,q)
+		post.need=maxi(post.need,required)
+		if post.quota==AUTO:
+			if not demand.has(cell):demand[cell]={}
+			demand[cell][p.id]=maxi(required,demand[cell].get(p.id,0))
 		if town.Roadworks.affected(town.closing,q):
 			post.finishing=true
 		post.last=s.tick
@@ -123,6 +128,20 @@ static func staff(town, pool) -> void:
 		var post: Dictionary=s.posts[cell]
 		if post.quota==AUTO:
 			hire(town,pool,cell,post.need)
+	# With people to spare a junction can work several different streets
+	# at once. Finish filling the first shift everywhere before calling
+	# helpers. A queue of goods on one lane still needs only one team.
+	if pool.all.size()<6 or not demand:return
+	for lane in s.carriers:
+		if lane.has("staff") and demand.has(lane.post):
+			var active:Dictionary=demand[lane.post]
+			active[lane.id]=maxi(lane.staff.size(),active.get(lane.id,0))
+	for cell in demand:
+		var parallel:=0
+		for hands in demand[cell].values():parallel+=hands
+		var goal:=mini(3,parallel)
+		if goal>s.posts[cell].crew.size() and pool.all.size()>=5+goal-s.posts[cell].crew.size():
+			hire(town,pool,cell,goal)
 
 static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	var s: Dictionary=town.s

@@ -38,6 +38,8 @@ Use breadth-first search for terrain walks and connectivity. `path` accepts a de
 
 **Decision · 2026-12-17.** A [flag](posts.gd) owns up to three real residents. A [section](relay.gd) books a group for the duration of a lift. Derive their size from weight. Keep the group with the cargo until it is set down, then walk each member back to their own flag. Dispatch automatic crews in consignment order. Request the entire missing group at once to avoid stranding workers at different logs. Return borrowed specialists to their trade before issuing more tools. Pinned staffing takes precedence. [Pack mules](pack_trains.gd) come from the Hall and keep their tack and identity on their trips home. [Exercise](posts_test.gd) an understaffed flag, handovers, walking back and reducing the quota mid-shift.
 
+**Decision · 2026-12-17.** Give the first pending crew on each route priority over additional helpers at a busy junction. Count demand once per street. Keep five people available before offering spare places on an automatic flag. This allows [simultaneous work](traffic_test.gd) without increasing any quota or breaking a manual order. Quiet flag crews return home.
+
 ## Cargo lifecycle
 
 `economy.gd` extends the board with a 10 Hz clock. Advance movement, then work. Every fifth tick assign trips. Sample inventory every ten seconds and retain six minutes. Edge traffic decays once a second.
