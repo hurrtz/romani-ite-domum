@@ -14,11 +14,20 @@ for cpu in arm64 x86_64; do
     lipo "$app/Contents/MacOS/Alderwake" -verify_arch "$cpu"
 done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
-"$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/package.png" > logs/package.out 2>&1 || { cat logs/package.out; exit 1; }
-cat logs/package.out
-grep -q 'Captured (1440, 900).*result 0' logs/package.out
-test -s logs/package.png
-if grep -Eq 'ERROR:|WARNING:' logs/package.out; then exit 1; fi
+for view in package title; do
+    flags=()
+    if [[ "$view" = title ]]; then flags+=(--title); fi
+    log="logs/$view.out"
+    "$app/Contents/MacOS/Alderwake" --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$view.png" "${flags[@]}" > "$log" 2>&1 || { cat "$log"; exit 1; }
+    cat "$log"
+    grep -q 'Captured (1440, 900).*result 0' "$log"
+    test -s "logs/$view.png"
+    if grep -Eq 'ERROR:|WARNING:' "$log"; then exit 1; fi
+done
+if cmp -s logs/package.png logs/title.png; then
+    echo 'Opening menu and island captures unexpectedly match.' >&2
+    exit 1
+fi
 if [[ -d dist/Alderwake.app ]]; then
     prior="$(mktemp -d "$PWD/build/previous.XXXXXXXX")"
     mv dist/Alderwake.app "$prior/"
