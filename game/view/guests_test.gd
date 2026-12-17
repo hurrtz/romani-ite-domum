@@ -61,18 +61,24 @@ func visit(culture: int) -> void:
 				assert(game.world.life.sight.has_area())
 			assert(game.center!=before)
 			before=game.center
-			if j==floori(distance/3.):
+			if j==floori(distance/3.) or j==distance+95:
+				var during: bool=j==distance+95
+				if during:assert(f.stage=="open" and s.sites[site].progress>0)
 				game.act("watch")
 				game.center=Guests.centre(s,0)
 				game.magnification=2.2
-				await frame(n+"-still")
-				await restore_shot(n+"-still",n+"-restored")
+				var stamp:=n+"-music" if during else n
+				await frame(stamp+"-still")
+				await restore_shot(stamp+"-still",stamp+"-restored")
 				assert(game.sim.s==s)
 				sim=game.sim
 				s=sim.s
 				f=s.fair
 				game.act("inspect/"+str(site))
 				game.act("watch")
+		if j==distance+164:
+			assert(f.stage=="open" and s.sites[site].progress>15.)
+			await frame(n+"-toast")
 		sim.advance()
 	assert(passed==[true,true] and not s.has("fair") and not Guests.away(s,pair.cell))
 	assert(old[0].distance_to(G.pos(pair.cell)+Guests.host(s.tick*sim.STEP))<3.8)

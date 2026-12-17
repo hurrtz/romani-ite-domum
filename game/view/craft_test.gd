@@ -9,11 +9,15 @@ const STAGES := [0.0,.07,.22,.38,.54,.73,.84,.945]
 func run() -> void:
 	start()
 	game.hidden_ui = true
+	var zoom := 3.2
 	var culture := -1
 	var only := ""
 	for opt in OS.get_cmdline_user_args():
 		if opt.begins_with("--culture="):
 			culture = opt.trim_prefix("--culture=").to_int()
+		if opt=="--ordinary":
+			zoom=game.DEFAULT_ZOOM
+			game.hidden_ui=false
 		if opt.begins_with("--only="):
 			only = opt.trim_prefix("--only=")
 	for kind in Craft.YARDS:
@@ -40,20 +44,29 @@ func run() -> void:
 			b.sale.pair=true
 		if kind=="factor":
 			assert(sim.commission(cell,0,true)=="")
+		if kind=="pavilion":
+			assert(sim.Fair.request(sim,cell,sim.s.culture)=="")
 		# Inspect a funded batch at eight precise stages. Separately run
-		# the 54-site simulation from normal supplies in workshop_town_test.
+		# the village from normal supplies in workshop_town_test.
 		b.stock = sim.needs(b).duplicate()
 		Shift.staff(sim,cell)
 		game.selected = cell
-		game.close_up = true
-		game.magnification = 3.2
+		game.close_up = zoom>game.DEFAULT_ZOOM
+		game.magnification = zoom
 		game.center = G.pos(cell)+Vector2(0,-12)
 		for index in STAGES.size():
+			if index==1 and kind=="pavilion":
+				sim.work(cell)
+				assert(sim.s.fair.stage=="open")
 			b.progress = sim.work_seconds(b)*STAGES[index]
 			await frame(kind+str(index))
 			if not index:
 				continue
 			var pose := Craft.source(kind,sim.s.culture,STAGES[index])
+			if kind=="pavilion":
+				var places: Array=sheet.PLACES[pose%sheet.PER_BANK]
+				assert(places.size()<=sim.Fair.EVENTS[sim.s.culture].cost.size())
+				if STAGES[index]>.7:assert(places.size()==3)
 			b.paused = true
 			for i in 12: sim.work(cell)
 			assert(Craft.source(kind,sim.s.culture,b.progress/sim.work_seconds(b))==pose)

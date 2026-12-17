@@ -64,6 +64,13 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if Craft.YARDS.has(kind):
 		Craft.draw(on,kind,base,ratio)
+		if kind=="pavilion" and ratio>0:
+			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
+			if celebration.get("stage")=="open":
+				var gifts: Array=sim.Fair.EVENTS[celebration.guest].cost.keys()
+				var placing: Array=Craft.YARDS.pavilion.PLACES[Craft.source(kind,0,ratio)]
+				for i in placing.size():
+					Pen.icon(on,gifts[i],base+Vector2(1,20)+placing[i],12)
 		if kind=="stall" and ratio>0 and b.sale.good:
 			var axle:Vector2=Craft.YARDS.stall.AXLES[Craft.source(kind,0,ratio)]
 			for dx in [-6,6]:
@@ -160,17 +167,6 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 	var role: int = ROLE[kind]
 	var front := p+Vector2(11,19)
 	match kind:
-		"pastryshop","pavilion":
-			prop(on,23,front,0.82)
-			if not busy:return
-			var cargo: Dictionary=on.model.needs(b)
-			var part: String=cargo.keys()[0] if cargo else ""
-			if phase>.67 and kind in Book.RECIPES:part=Book.RECIPES[kind].out
-			if part:Pen.icon(on,part,front-Vector2(2,14),16)
-			var stride:=Vector2(4*sin(phase*TAU),0)
-			hand(on,role,front-Vector2(19,0)+stride,Pen.Pose.STIR,t)
-			for other in Colleagues.ROLES.get(kind,[]):
-				hand(on,other,front+Vector2(17,1)-stride,Pen.Pose.GREET if kind=="pavilion" else Pen.Pose.STIR,t+.35,true)
 		"loom":
 			prop(on,21,front,0.92)
 			if busy:

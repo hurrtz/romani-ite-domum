@@ -3,6 +3,8 @@ extends RefCounted
 # A single coordinate system for the workers, changing product and apparatus.
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const YARDS := {
+	"pastryshop":preload("../art/tarts_atlas.gd"),
+	"pavilion":preload("../art/recital_atlas.gd"),
 	"copperpit":preload("../art/verdigris_atlas.gd"),
 	"smeltery":preload("../art/casting_atlas.gd"),
 	"compassmaker":preload("../art/compasses_atlas.gd"),
