@@ -30,7 +30,7 @@ export class Standards {
     s.speck(x,y-18.5,light)
     if(s.rear)return // The same masts and cloth serve both elevations.
     const id=s.x/s.w+s.y/s.h*s.cols
-    const px=x*2+160-4,py=y*2+256-40
+    const px=x*2+s.pivot[0]-4,py=y*2+s.pivot[1]-40
     this.pending.push({id,x,y,px,py})
     for(let v=0;v<48;v++)for(let u=0;u<56;u++){
       if(px+u<0 || px+u>=s.w || py+v<0 || py+v>=s.h)continue

@@ -31,7 +31,10 @@ const exposedFlues=[]
 const sockets = new Map()
 const standards = new Standards()
 const entrances = new Entrances()
-const lamps = new Lamplight(2*layouts.length*stride)
+// Keep full-size landmarks and the swinging windmill inside one cell.
+// The atlas only stores the covered pixels of each drawing.
+const width=208, height=240, pivot=[104,184]
+const lamps = new Lamplight(2*layouts.length*stride,width,height,pivot)
 const flames = new Map()
 const heights = []
 const bounds = []
@@ -312,7 +315,7 @@ for(let k of [-22,-6,0]) {
 }
 logs(-22,11);barrel(19,14);pennant(0,-49)
 s.frame(15)
-s.pivot = [160,176] // Rotating blades need the full radius below their anchor.
+s.pivot = [2*pivot[0],2*pivot[1]-80] // Rotating blades need the full radius below their anchor.
 for(let step=0;step<4;step++) {
   const rot=(x,y)=>[[x,y],[-y,x],[-x,-y],[y,-x]][step]
   s.poly([rot(-1,-9),rot(0,-39),rot(8,-38),rot(4,-11)],0xf4d999,ink)
@@ -323,7 +326,7 @@ for(let step=0;step<4;step++) {
 s.ellipse(0,0,5,5,ink);s.ellipse(0,-1,4,4,0x975238);s.ellipse(-1,-2,2,2,light)
 
 // The outer shipyard has a tall hoist with a double block and a sloping slip.
-s.pivot = [160,256]
+s.pivot = pivot.map(n=>n*2)
 s.frame(16);turf(51);dock()
 house({x:-10,y:-5,a:22,b:21,h:23,pitch:18,roof:slate,open:true,loft:true})
 house({x:-24,y:4,a:12,b:14,h:14,pitch:13,roof:sea,mirror:true})
@@ -360,7 +363,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
   heritage=profile%layouts.length
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
-  s = new Masonry(160, 176, columns, stride/columns, [80, 128])
+  s = new Masonry(width,height,columns,stride/columns,pivot)
   s.entrances=entrances
   s.profile=profile
   s.rear=profile>=layouts.length
@@ -368,7 +371,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
   if(!s.bell)throw new Error('Hall needs a bell')
   if(!s.rear)belfries.push('Vector2('+s.bell.join(', ')+')')
   for(const [id,x,y] of exposedFlues){
-    const col = id%columns*s.w+160+2*x, row = Math.floor(id/columns)*s.h+256+2*y-2
+    const col = id%columns*s.w+s.pivot[0]+2*x, row = Math.floor(id/columns)*s.h+s.pivot[1]+2*y-2
     if(s.data.readUIntBE(row*s.stride+col*4+1,3)!==ink)
       throw new Error('Buried chimney in '+layouts[heritage]+' frame '+id+' at '+x+', '+y)
   }
@@ -381,11 +384,11 @@ for(let profile=0;profile<layouts.length*2;profile++){
   const row = []
   for(let id=0;id<stride;id++){
     s.frame(id)
-    let top = 256
+    let top = s.pivot[1]
     for(let y=0;y<top;y++) for(let x=0;x<s.w;x++){
       if(s.data[(s.y+y)*s.stride+(s.x+x)*4+4] > 80) { top=y;break }
     }
-    row.push(128-Math.floor(top/2))
+    row.push(pivot[1]-Math.floor(top/2))
     let left = s.w, right = 0, bottom = 0, edge = s.h
     for(let y=0;y<s.h;y++) for(let x=0;x<s.w;x++){
       if(!s.data[(s.y+y)*s.stride+(s.x+x)*4+4]) continue
@@ -394,7 +397,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
       right = Math.max(right,x+1)
       bottom = Math.max(bottom,y+1)
     }
-    const rect = [left/2-80,edge/2-(id===15?88:128),(right-left)/2,(bottom-edge)/2]
+    const rect = [left/2-pivot[0],edge/2-pivot[1]+(id===15?40:0),(right-left)/2,(bottom-edge)/2]
     if(rect[2]<=0 || rect[3]<=0) throw new Error('Empty elevation in frame '+id)
     bounds.push('\tRect2('+rect.join(', ')+'),')
   }

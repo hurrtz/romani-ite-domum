@@ -7,9 +7,9 @@ const forge=palette('cc4021 e0441e f45c21 ff7121 ff8f22 ffa52b ffd247 ffe688')
 // The last painter of each pixel wins. The outer light can be a halo,
 // but the hot centre belongs behind the grille, the sill and the people.
 export class Lamplight {
-  constructor(count){
+  constructor(count,width,height,pivot){
     this.entries=[]
-    this.masks=new Sheet(320,352,1,count,[160,256])
+    this.masks=new Sheet(2*width,2*height,1,count,pivot.map(n=>2*n))
   }
   collect(s,site,id,anchors){
     s.frame(id)
@@ -25,7 +25,7 @@ export class Lamplight {
       const l=.47*s.data[k]+.45*s.data[k+1]+.08*s.data[k+2]
       const color=layer===3?forge:candle
       const band=Math.max(0,Math.min(7,Math.round((l-57)/28)))
-      out.dot(x-160,y-256,color[band],Math.min(255,144+Math.round(.53*l)))
+      out.dot(x-s.pivot[0],y-s.pivot[1],color[band],Math.min(255,144+Math.round(.53*l)))
       visible++
     }
     const points=[]
@@ -35,7 +35,7 @@ export class Lamplight {
       let best=82,centre
       for(let dx=-9;dx<=9;dx++)for(let dy=-9;dy<=9;dy++){
         const d=dx*dx+dy*dy
-        if(d>=best || s.layer[at(160+x*2+dx,256+y*2+dy)]<2)continue
+        if(d>=best || s.layer[at(s.pivot[0]+x*2+dx,s.pivot[1]+y*2+dy)]<2)continue
         centre=[x+dx*.5,y+dy*.5]
         best=d
       }

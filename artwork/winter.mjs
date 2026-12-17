@@ -48,8 +48,11 @@ export class Seasonal extends Sheet {
         const localY=(y-this.pivot[1])/density
         const above=this.data[k-this.stride+3]<216
         const light=bright(x,y)
-        const drift=Math.sin(x*.31-y*.21+key)+Math.cos(x*.17+y*.45+key*2.7)+.62*Math.sin(x*.9+y*.73+key*.69)
-        const speckle=Math.sin(Math.floor(x*.5)*18+y*31+key*27)*.23
+        // Keep the drifts on their own roof when transparent margins grow.
+        const u=kind==='house'?x-this.pivot[0]+160:x
+        const v=kind==='house'?y-this.pivot[1]+256:y
+        const drift=Math.sin(u*.31-v*.21+key)+Math.cos(u*.17+v*.45+key*2.7)+.62*Math.sin(u*.9+v*.73+key*.69)
+        const speckle=Math.sin(Math.floor(u*.5)*18+v*31+key*27)*.23
         let color
         if(rock){
           if(light<.63 || light+drift*.14+speckle*.2<.77)continue
@@ -77,7 +80,7 @@ export class Seasonal extends Sheet {
             if(!exposed(x,y-1))first[x]=y
             const d=(y-first[x])/density
             const lip=d<1.6+drift*.55
-            const sheet=.6+drift*.21+Math.sin((x+y*.6+key)*.13)*.38+speckle*.33
+            const sheet=.6+drift*.21+Math.sin((u+v*.6+key)*.13)*.38+speckle*.33
             if(!lip && (sheet<.34 || light<.16)) continue
             const eave=!exposed(x,y+1) || !exposed(x+1,y+1)
             const level=3.68+light*3.4+drift*.3+speckle*.96+(lip?1.52:0)-(eave?1.14:0)

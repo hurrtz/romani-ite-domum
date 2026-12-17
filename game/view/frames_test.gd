@@ -142,14 +142,14 @@ func _init() -> void:
 				var point := Vector2(mast.x,mast.y)+(cut.position-Pen.STANDARDS.PIVOT)/2
 				assert(outline.encloses(Rect2(point,cut.size/2)))
 	assert(poles.size()==Pen.STANDARDS.ROWS)
-	check_sheet(Pen.LAMPLIGHT,Vector2(160,176),Vector2(80,128))
+	check_sheet(Pen.LAMPLIGHT,Vector2(208,240),Vector2(104,184))
 	for culture in Pen.FACADES.size():
 		var sheet = Pen.FACADES[culture]
-		check_sheet(sheet,Vector2(160,176),Vector2(80,128))
+		check_sheet(sheet,Vector2(208,240),Vector2(104,184))
 		assert(sheet.DENSITY==2)
 		for i in Pen.TYPES.size():
 			var bounds := Frames.bounds(sheet,i)
-			var pivot := Vector2(80,88 if Pen.TYPES[i]=="sails" else 128)
+			var pivot := Vector2(104,144 if Pen.TYPES[i]=="sails" else 184)
 			var visible := Rect2(bounds.position/2-pivot,bounds.size/2)
 			assert(Pen.Measurements.BOUNDS[culture*Pen.TYPES.size()+i]==visible)
 	for sheet in Pen.PEOPLE:
