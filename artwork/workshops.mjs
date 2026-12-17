@@ -282,18 +282,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     }
   }
   flag(0,-49);crate(3,19);barrel(-7,16)
-  start(35,52)
-  house({x:-4,y:-7,a:21,b:26,h:26,pitch:18,stone:true,loft:true,roof:banner,mirror:true})
-  fence(-46,0,6);fence(3,25,6,-1)
-  for(const side of [-1,1]){
-    support(side*34,9,47)
-    flag(side*34,-35,banner)
-    const x=side*34
-    s.poly([[x-5,-30],[x+5,-30],[x+5,-12],[x,-8],[x-5,-12]],banner[3],ink)
-    s.line(x,-27,x,-13,light);s.line(x-3,-20,x+3,-20,light)
-  }
-  for(const x of [-18,-11,-4]){s.ellipse(x,-4,4,6,ink);s.ellipse(x,-4,3,5,banner[2]);s.ellipse(x,-4,1,2,sun)}
-  barrel(-26,12)
   // Two enclosed keeps with crenellated walls, lamps, court and gate.
   const wall=(...wall)=>curtain(s,...wall,stone)
   function gallery(x,y,dir,arch=false) {

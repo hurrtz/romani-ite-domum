@@ -283,23 +283,4 @@ export function yards({s,start,house,bush,barrel,logs,fence,support,canopy,chimn
     s.ellipse(d*11,-5,6,3,brass[2]);s.ellipse(d*11,-6,5,1,brass[5])
   }
   s.ellipse(0,-18,3,3,brass[3]);s.ellipse(0,-19,2,2,light)
-
-  // Quartermaster. A canvas packing tent beside the provision shelves.
-  start(63,55)
-  house({x:-8,y:-10,a:18,b:23,h:25,pitch:16,open:true,loft:true,roof:tile})
-  const a=[20,-34],b=[39,-43]
-  for(const [x,y] of [b,a])support(x,y+43,47)
-  s.exposed=true
-  s.poly([[0,8],a,b,[18,-1]],milk[4],ink)
-  for(let j=0;j<=20;j++){
-    const x=j+19
-    s.line(x,-34-(j-1)/2,x+19,10-j/2,j%5===0?banner[4]:milk[3+Number(j%2)])
-  }
-  s.poly([[1,10],a,[38,10]],bark[1],ink)
-  s.poly([[1,10],a,[12,12]],milk[5],ink)
-  s.poly([[30,12],a,[38,10]],milk[4],ink)
-  s.exposed=false
-  strut(19,-36,38,-45);flag(39,-44)
-  for(const [x,y] of [[-36,4],[-23,13],[-29,0],[23,14]])crate(x,y)
-  tray(-9,18,milk);barrel(31,13);barrel(-43,11);bush(45,5)
 }
