@@ -38,8 +38,17 @@ func run() -> void:
 	var recruit: Dictionary=sim.s.guards.back()
 	assert(recruit.resident==crew.back() and recruit.path==sim.route(site,G.HOME))
 	await frame("graduate")
-	for i in 480: sim.advance()
-	for id in crew.slice(0,2): assert(sim.s.people[id].phase=="idle")
+	# Watch both arrive home. Auto can call either trainer out to a
+	# quiet posting again before a later snapshot of the Hall.
+	var home:={}
+	for i in 480:
+		sim.advance()
+		for id in crew.slice(0,2):
+			var p:Dictionary=sim.s.people[id]
+			if p.phase=="idle":home[id]=p.trade
+			if not home.has(id):assert(p.phase=="back" and p.path.back()==p.home)
+		if home.size()==2 and recruit.path.is_empty():break
+	assert(home=={crew[0]:"Instructor",crew[1]:"Drill leader"})
 	assert(Info.details(sim,site)=="Town guards   5 / 10      ·      At the Hall   4")
 	assert(recruit in Watch.roster(sim.s,G.HOME) and sim.territory==before)
 	await frame("at-hall")
