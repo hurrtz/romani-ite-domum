@@ -31,7 +31,7 @@ const HARVEST := [
 const GARDEN := [
 	[-2,2,"saw"], [2,0,"well"], [0,-1,"kiln"], [4,2,"saltern"],
 	[-2,0,"claypit"], [3,2,"potter"], [0,2,"dairy"], [4,-1,"orchard"],
-	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"]
+	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"], [-3,2,"dyeplot"]
 ]
 
 static func southern_road(town) -> void:
