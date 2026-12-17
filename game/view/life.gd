@@ -659,7 +659,7 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 		# carrier remains by the parcel, the rest stand on the street.
 		if size>1 and Haul.track(person).size()>2:
 			return v.normalized()*(34. if size==2 else 38.) + Vector2(0,signf(v.y)*5.)
-		return handoff(v)
+		return handoff(v)+v.normalized()*5.
 	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
@@ -674,7 +674,7 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	# does can push this crew or its cargo out of the street.
 	var forward:bool=person.forward if person.loaded or person.job<0 else not person.forward
 	if person.velocity: forward=person.velocity>0
-	var lane:=4.5 if forward else -4.5
+	var lane:=4.9 if forward else -4.9
 	var point:=Errands.Way.street(path,u,start,end,lane)
 	if has_animal(person,town):
 		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)

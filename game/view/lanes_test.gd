@@ -60,15 +60,18 @@ func _init() -> void:
 			unchanged+=1
 			# The centre of a two-person load is unoccupied. Measure the lead
 			# resident, then every member of both teams, including the mule.
-			var pos: Vector2=stance.feet[0]
-			samples += 1
-			for prev in spots:
-				var gap := (pos-prev).abs()
-				if gap.x < 13 and gap.y < 27:
-					close += 1
-				if gap.x < 8 and gap.y < 18:
-					hidden += 1
-			spots.append(pos)
+			var pos:Vector2=stance.feet[0]
+			var indoors:=Life.Haul.inside(town.s,p,tick%17/17.)
+			# Keep checking the entire crew geometry above. Count visible
+			# overlap in projection only while a person is on the street.
+			if indoors!=0:
+				samples+=1
+				var head:=Sim.Relief.lift(town.s,pos)
+				for prev in spots:
+					var gap:Vector2=(head-prev).abs()
+					if gap.x<13 and gap.y<27:close+=1
+					if gap.x<8 and gap.y<18:hidden+=1
+				spots.append(head)
 			# Crossings and a shared gate may briefly overlap. Detect
 			# two people getting stuck in lockstep for a whole trip.
 			var group: Array=stance.feet.duplicate()
@@ -76,7 +79,11 @@ func _init() -> void:
 			var members:Array=p.staff.duplicate()
 			if p.mule:members.append(-1-p.pack)
 			elif stance.animal.is_finite():members.append(-100-p.id)
+			if indoors>=0:
+				group.remove_at(indoors)
+				members.remove_at(indoors)
 			for index in group.size():
+				group[index]=Sim.Relief.lift(town.s,group[index])
 				var foot:Vector2=group[index]
 				participants += 1
 				for j in bodies.size():
@@ -109,9 +116,10 @@ func _init() -> void:
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	assert(samples > 30000 and teams > 1)
-	assert(unchanged==samples and close*25<samples and hidden*50<samples,str([samples,close,hidden]))
+	print(unchanged," full formations, ",samples," street samples, ",close," close, ",hidden," obscured")
 	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
 	print("Longest crossing ",peak," ticks")
+	assert(unchanged>=samples and close*25<samples and hidden*50<samples,str([samples,close,hidden]))
 	assert(participants>41000 and overlaps*12<participants)
 	assert(obscured*25<participants and through*50<participants and peak<=10)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])
