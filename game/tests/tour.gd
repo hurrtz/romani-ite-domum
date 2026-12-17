@@ -1,155 +1,260 @@
 extends SceneTree
 
-# A scripted playthrough for local movie capture. All stock and milestones
-# come from the normal simulation. Cuts omit the wait between deliveries.
+# The only edits are to time, viewpoint and captions. Place the sawmill
+# in Free play, then follow the work on this and other real islands.
 const G = preload("../core/grid.gd")
 const Island = preload("../island.tscn")
-const Activity = preload("../view/activity.gd")
+const Stage = preload("busy_shore.gd")
+const Titles = preload("tour_titles.gd")
+const Shift = preload("shift.gd")
+const Watch = preload("../view/watch.gd")
 const FPS := 30
-const LENGTH := 48
+const LENGTH := 181
+const FADE := [3,6,27,33,38,43,51,59,68,76,80,84,88,95,101,107,114,120,126,131,137,142,150,177]
+const STOPS := [1,4,8,11,13,15,17,20,23,26,29,32,34,35,36,39,42,45,47,50,53,56,58,61,65,68,70,72,74,78,82,86,89,93,97,100,103,106,109,112,117,122,125,128,134,139,145,148,151,154,157,161,167,173,176,179]
 var game
 var sim
-var yard := -1
-var light := -1
-var yard_view := Vector2.ZERO
-var last_view := Vector2.ZERO
-var launch := PackedVector2Array()
+var film := Titles.new()
+var sample := ""
+var probe := false
+var saw := G.at(-2,2)
+var post := G.at(-3,5)
+var origin := {}
+var look := Vector2.ZERO
+var finish := Vector2.ZERO
+var start := 0.
+var end := 1.
+var wide := 1.
+var tight := 1.
+var base := 0
+var fair_count := 0
+var audio := ""
 
 func _init() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg=="--probe":probe=true
+		if arg.begins_with("--frames="):sample=arg.trim_prefix("--frames=")
 	run.call_deferred()
 
-func skip_until(check: Callable, label: String) -> void:
-	for tick in 10000:
-		if check.call():
-			break
-		sim.advance()
-	assert(check.call(), "No progress at " + label)
+func skip(to: int) -> void:
+	assert(sim.s.tick<=to)
+	while sim.s.tick<to:sim.advance()
 	sim.notices.clear()
-	game.message_left = 0.0
-	print("Tour  ·  %s  ·  %.1f s  ·  %d deliveries" % [label,sim.s.tick*sim.STEP,sim.s.deliveries])
+	game.message_left=0.
+	game.accumulator=0.
 
-func site(kind: String, cell: int) -> void:
-	game.act("choose/"+kind)
-	game.world_click(cell,false)
-	assert(sim.s.sites.has(cell) and sim.s.sites[cell].kind == kind,kind)
+func setup(town) -> void:
+	sim=town
+	game.replace_game(sim,Vector2.ZERO,1.6)
+	game.hidden_ui=true
+	sim.notices.clear()
 
-func place_suggestion() -> int:
-	game.act("survey")
-	var cell: int = game.suggested
-	assert(cell >= 0)
-	game.world_click(cell,false)
-	assert(sim.s.sites.has(cell))
-	return cell
+func pan(t: int, duration: float, a: Vector2, b: Vector2, z: float, close: float) -> void:
+	start=float(t)
+	end=start+duration
+	look=a
+	finish=b
+	wide=z
+	tight=close
+
+func landscape(label: String, words: String, speed:=2) -> void:
+	game.reset_tools()
+	game.hidden_ui=true
+	game.set_speed(speed)
+	film.note(label,words)
+
+func work(t: int, duration: int, kind: String, label: String, words: String, speed:=2) -> void:
+	landscape(label,words,speed)
+	var cell: int=sim.of_kind(kind)
+	assert(cell>=0,kind)
+	game.act("inspect/"+str(cell))
+	game.act("watch")
+	var p:=G.pos(cell)+Vector2(0,-6)
+	pan(t,duration,p+Vector2(-13,-3),p+Vector2(15,9),3.,3.)
+	print(t," s  ·  ",kind,"  ·  ",sim.s.tick,"  ·  ",sim.status(cell))
+
+func workshop(t:int, duration:int, kind:String, chapter:String, label:String, earliest:int) -> void:
+	var cell: int=sim.of_kind(kind)
+	var b: Dictionary=sim.s.sites[cell]
+	# Find the start of this job. An earlier batch may already be closing.
+	assert(Shift.until(sim,func():return sim.s.tick>=base+earliest and b.progress>0. and b.progress<1.,6500),kind)
+	skip(sim.s.tick)
+	work(t,duration,kind,chapter,label,4)
+
+func frontier() -> void:
+	skip(2000)
+	assert(sim.build(post,"post")=="")
+	origin=sim.territory.duplicate()
+	var copy=game.Sim.new()
+	copy.restore(sim.s.duplicate(true))
+	assert(Shift.until(copy,func():return Watch.Guard.roster(copy.s,post).size()>0,4200))
+	skip(copy.s.tick-44)
+	assert(sim.s.sites[post].ready and not Watch.Guard.roster(sim.s,post))
+	film.frontier=true
+	landscape("THE WATCH     /     ALDER BAY","A guard walks to the frontier")
+	pan(68,8,G.pos(post)+Vector2(140,-14),G.pos(post)-Vector2(92,2),1.84,1.17)
+
+func community(t:int) -> void:
+	film.frontier=false
+	var culture:=1+floori((t-76)/4.)
+	var town=game.Sim.new()
+	town.begin(144,"village",culture)
+	setup(town)
+	skip(65)
+	landscape("THE FOUR SHORES     /     HARBOUR HALL",town.Communities.NAMES[culture])
+	pan(t,4,Vector2(-38,-73),Vector2(29,-55),2.2,2.2)
+
+func scene(t: int) -> void:
+	match t:
+		3:
+			game.act("new")
+			game.sound.cue("touch")
+		6:
+			game.act("begin")
+			sim=game.sim
+			assert(sim.s.seed==144 and sim.s.mode=="village")
+			game.hidden_ui=true
+			film.note("AURELIA     /     ALDER BAY","The Harbour Hall")
+			pan(t,4,Vector2(0,-62),Vector2(-50,-22),2.25,1.36)
+		10:
+			game.hidden_ui=false
+			game.act("palette/Craft")
+			game.sound.cue("touch")
+		12:
+			game.act("choose/saw")
+			game.act("orient/-1")
+			game.center=G.pos(saw)+Vector2(110,-38)
+			game.magnification=1.77
+			game.sound.cue("touch")
+		14:
+			game.act("rotate/back")
+			game.sound.cue("touch")
+		16:
+			assert(sim.s.tick==50 and game.facing==G.SIDE)
+			game.world_click(saw,false)
+			assert(sim.s.sites[saw].facing==G.SIDE)
+			game.set_speed(2)
+		17:
+			work(t,10,"lodge","THE GROVE     /     WOODCUTTER","From standing tree to timber")
+		27:
+			assert(sim.s.sites[saw].progress>0 and sim.Blueprint.grading(sim.s.sites[saw]))
+			work(t,6,"saw","CONSTRUCTION     /     SURVEYOR","A level foundation",1)
+			game.act("workforce")
+			game.act("worker/0")
+		33:
+			skip(215)
+			landscape("THE RELAY     /     THREE CARRIERS","Timber changes hands at a flag")
+			pan(t,5,Vector2(-226,-50),Vector2(-119,-4),3.,3.)
+		38:
+			skip(574)
+			landscape("THE RELAY     /     MULE TEAMS","Stone roads on the busiest routes")
+			pan(t,5,Vector2(-37,12),Vector2(-90,26),2.6,2.6)
+		43:
+			skip(635)
+			work(t,8,"saw","CONSTRUCTION     /     FOUR BUILDERS","From a timber frame to a roof",4)
+		51:
+			assert(sim.s.sites[saw].ready)
+			skip(1550)
+			assert(sim.s.sites[saw].progress>0)
+			work(t,8,"saw","THE SAWMILL     /     TWO SAWYERS","One log makes two planks")
+		54:game.Workforce.welcome(sim,saw,game.sound.narrator)
+		59:
+			assert(sim.s.sites[saw].output>0)
+			skip(1675)
+			work(t,9,"pier","THE BAY     /     FISHER","A cast beyond the jetty",4)
+			var point: Vector2=game.center
+			pan(t,9,point+Vector2(-50,-20),point+Vector2(32,10),2.,2.)
+		68:frontier()
+		73:
+			assert(sim.territory.size()>origin.size())
+			film.note("WATCH POST     /     FIRST ARRIVAL","%d new plots inside the border" % (sim.territory.size()-origin.size()))
+		76,80,84:community(t)
+		88:
+			setup(Stage.load_town("one"))
+			base=sim.s.tick
+			assert(sim.s.made.size()==54 and sim.s.fairs.size()==4)
+			landscape("AURELIA     /     THE GROWING TOWN","%d buildings and %d residents"%[sim.s.sites.size(),sim.s.people.size()],1)
+			pan(t,7,Vector2(-114,-82),Vector2(114,41),1.,1.)
+		95:workshop(t,6,"brew","THE BREWERY     /     NIGHT SHIFT","Grain and water for the copper mines",360)
+		101:workshop(t,6,"tanner","THE TANNERY     /     LEATHER","Hides for the bookbinder",1140)
+		107:workshop(t,7,"papermill","THE PAPER MILL     /     REEDS","Lift a sheet from the pulp",1620)
+		114:workshop(t,6,"printer","THE PRINT SHOP     /     TYPE","Paper and ink at the press",2100)
+		120:workshop(t,6,"compassmaker","THE COMPASS SHOP     /     NAVIGATION","Set the needle beneath glass",3600)
+		126:workshop(t,5,"chartroom","THE CHART ROOM     /     NAVIGATION","Trace the coast in ink",4700)
+		131:workshop(t,6,"dyer","THE DYE HOUSE     /     MADDER","Cloth for a tailor or a signal loft",5000)
+		137:workshop(t,5,"pastryshop","THE PASTRY SHOP     /     HONEY","A tray of apple tarts",5900)
+		142:
+			workshop(t,8,"wharf","THE TRADING QUAY     /     EXPORTS","A ship leaves the island",6600)
+			var quay: Vector2=game.center
+			pan(t,8,quay+Vector2(-28,-26),quay+Vector2(28,85),1.8,1.8)
+		150:
+			setup(Stage.load_town("two"))
+			assert(sim.s.fair.stage=="arriving")
+			var venue: int=sim.of_kind("pavilion")
+			fair_count=sim.s.fairs[3]
+			work(t,6,"pavilion","LANTERN NIGHTS     /     JADE RIVERS","Guests arrive at the pavilion")
+			var p:=G.pos(venue)
+			pan(t,6,p-Vector2(52,56),p-Vector2(0,5),2.,2.)
+		156:
+			assert(sim.s.fair.stage=="open")
+			work(t,9,"pavilion","LANTERN NIGHTS     /     FOUR SHORES","A lute for the visitors")
+		165:
+			film.note("","")
+			game.hidden_ui=false
+			game.act("workforce")
+		169:game.act("worker/1")
+		173:
+			landscape("LANTERN NIGHTS     /     THE LAST DANCE","Trading partners and neighbours")
+			pan(t,4,G.pos(sim.of_kind("pavilion")),Vector2(310,73),2.24,1.54)
+		177:
+			assert(sim.s.fairs[3]==fair_count+1)
+			film.note("ALDERWAKE     /     THE FOUR SHORES","Alder Bay")
+			pan(t,4,Vector2(310,73),Vector2(0,-91),1.54,.56)
+
+func camera(t: float) -> void:
+	if not game.hidden_ui:return
+	if t>=68. and t<73.:
+		for guard in sim.s.guards:
+			if guard.station==post and guard.path:
+				var pos:=Watch.road(sim.s,guard,game.accumulator/sim.STEP)
+				look=pos+Vector2(0,-18)
+				break
+	var u:=smoothstep(start,end,t)
+	game.magnification=lerpf(wide,tight,u)
+	# A pan moves by whole screen pixels to keep eaves and cobblestones steady.
+	game.center=(look.lerp(finish,u)*game.magnification).round()/game.magnification
 
 func run() -> void:
-	game = Island.instantiate()
-	game.isolated = true
+	game=Island.instantiate()
+	game.isolated=true
 	root.add_child(game)
 	game.set_process_input(false)
-	sim = game.sim
-	for i in 51:
-		sim.advance()
-	var plans := [
-		["mill",G.at(0,3)],["oven",G.at(0,2)],["house",G.at(2,2)],
-		["house",G.at(2,0)],["wharf",G.at(4,2)],["fold",G.at(-2,0)],["loom",G.at(1,4)]
-	]
-	for frame in FPS * LENGTH:
-		var t := float(frame)/FPS
-		match frame:
-			90:
-				game.act("palette")
-				game.sound.cue("touch")
-			147:
-				game.act("choose/saw")
-			171:
-				game.world_click(G.at(-2,2),false)
-				game.set_speed(2)
-			210:
-				game.hidden_ui = true
-				game.set_speed(4)
-			315:
-				skip_until(func(): return sim.count("saw") > 0,"sawmill")
-			450:
-				skip_until(func(): return sim.s.tick >= 675,"working village")
-				game.set_speed(2)
-			555:
-				skip_until(func(): return sim.s.tick >= 1120,"evening")
-				game.set_speed(1)
-			645:
-				skip_until(func(): return sim.s.tick >= 1530,"traffic")
-				game.act("home")
-				game.hidden_ui = false
-				game.act("traffic")
-				for person in sim.s.carriers:
-					if person.loaded and person.mule:
-						game.act("person/"+str(person.id))
-						game.act("follow")
-						break
-			753:
-				game.act("home")
-				game.reset_tools()
-				game.act("traffic")
-				game.hidden_ui = true
-				skip_until(func(): return sim.s.orders >= 3,"third sailing")
-				game.set_speed(2)
-				for cell in sim.open_land:
-					if sim.can_build(cell,"light") == "":
-						light = cell
-						site("light",cell)
-						break
-				assert(light >= 0)
-			870:
-				skip_until(func(): return sim.s.ribbon,"lighthouse")
-				game.set_speed(1)
-			960:
-				game.hidden_ui = false
-				game.act("crossing")
-			1020:
-				place_suggestion()
-				skip_until(func(): return sim.Garrison.roster(sim.s,sim.of_kind("post")).size() > 0,"watch post")
-				skip_until(func(): return sim.s.tick >= 3930,"stock for the outer coast")
-				game.act("crossing")
-				game.act("survey")
-			1050:
-				yard = game.suggested
-				assert(yard >= 0 and game.kind == "yard")
-				game.world_click(yard,false)
-				game.act("inspect/"+str(yard))
-				game.act("priority")
-				game.hidden_ui = true
-				game.reset_tools()
-				skip_until(func(): return sim.count("yard") == 1,"yard")
-				launch = Activity.channel(sim,yard)
-				yard_view = G.pos(yard).lerp(launch[0],0.27)-Vector2(0,26)
-				last_view = launch[0] + launch[1]*0.64 - Vector2(0,37)
-			1100:
-				skip_until(func(): return sim.s.sites[yard].stage == 1,"hull")
-			1165:
-				skip_until(func(): return sim.s.sites[yard].stage == 2,"rigging")
-			1220:
-				skip_until(func(): return sim.s.has("launch_tick"),"launch")
-				game.sound.cue("bell")
-				game.set_speed(2)
-
-		if frame >= 345 and frame < 450 and (frame-345)%15 == 0:
-			var job: Array = plans[floori((frame-345)/15.0)]
-			site(job[0],job[1])
-		if frame >= 210 and frame < 450:
-			var close := smoothstep(7.0,9.5,t)*(1.0-smoothstep(10.5,14.7,t))
-			game.center = game.HOME_CAMERA.lerp(Vector2(-210,-27),close)
-			game.magnification = 1.6+0.33*close-0.31*smoothstep(10.5,15.0,t)
-		elif frame >= 450 and frame < 645:
-			game.center = Vector2(-60,28).lerp(Vector2(68,45),smoothstep(15,21.5,t))
-			game.magnification = 1.29+0.10*smoothstep(15,21.5,t)
-		elif frame >= 753 and frame < 960:
-			var shift := smoothstep(25.1,31.8,t)
-			game.center = Vector2(110,121).lerp(G.pos(light)-Vector2(0,44),shift)
-			game.magnification = 1.42+0.27*shift
-		elif frame >= 1050:
-			var pan := smoothstep(40.9,48.5,t)
-			game.center = yard_view.lerp(last_view,pan)
-			game.magnification = lerpf(1.6,2.1,smoothstep(35.0,40.5,t)) + 0.12*pan
-		await process_frame
-	assert(sim.s.ribbon and sim.s.has("launch_tick"))
-	print("PASS isolated gameplay tour from settlement to Skylark")
+	game.set_process(false)
+	if probe:game.sound.narrator.configure(false,true,0.)
+	film.scene=self
+	game.hud.get_parent().add_child(film)
+	assert(game.front)
+	for frame in FPS*LENGTH:
+		var t:=float(frame)/FPS
+		var second:=floori(t)
+		if frame%FPS==0:scene(second)
+		camera(t)
+		if sim and t<150.:
+			sim.notices.clear()
+			game.message_left=0.
+		game._process(1./FPS)
+		if game.tool=="build":game.hover=saw
+		film.reveal+=1./FPS
+		film.wipe=0.
+		for now in FADE:
+			film.wipe=maxf(film.wipe,1.-smoothstep(0.,.16,absf(t-now)))
+		film.queue_redraw()
+		if game.sound.narrator.subtitle!=audio:
+			audio=game.sound.narrator.subtitle
+			if audio:print("%.1f s   %s"%[t,audio])
+		if not sample.is_empty() and frame%FPS==15 and second in STOPS:
+			await RenderingServer.frame_post_draw
+			assert(root.get_texture().get_image().save_png(sample.path_join(str(second)+".png"))==OK)
+		if not probe:await process_frame
+	print("PASS isolated gameplay tour")
 	await game.shutdown()
