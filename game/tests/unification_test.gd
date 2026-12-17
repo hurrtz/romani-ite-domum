@@ -10,7 +10,7 @@ const TRADE_TICKS := 41000
 func _init() -> void:
 	for origin in 4:
 		play(origin)
-	print("PASS charter, unification, banquets, 36 trades and four friendly matches from starting inventory")
+	print("PASS charter, unification, banquets, 36 trades, four friendly matches and sixteen fairs from starting inventory")
 	quit()
 
 func play(origin: int) -> void:
@@ -83,12 +83,12 @@ func run_trades(sim) -> void:
 	# journey time bound above and test its supply clock independently.
 	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
 	for i in 9000:
-		if depot.output>=10 and s.made.size()==Town.Book.GOODS.size() and s.get("rigged",0):
+		if depot.output>=10 and Plan.Layout.village_goods(sim) and s.get("rigged",0):
 			break
 		sim.advance()
 		Plan.Layout.tools(sim,16)
-	for good in Town.Book.GOODS:
-		assert(s.made.get(good,0)>0,"Never made "+good)
+	Plan.Layout.northern_road(sim,[s.culture,(s.culture+1)%4,(s.culture+2)%4,(s.culture+3)%4])
+	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 	assert(depot.output>=10 and s.get("rigged",0)>0)
 	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
 

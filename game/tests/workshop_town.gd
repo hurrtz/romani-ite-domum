@@ -88,3 +88,68 @@ static func develop(town, lots: Array) -> void:
 		entrance(town,cell)
 		var why: String = town.build(cell,row[2])
 		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])
+
+const NORTH_ROADS:=[
+	[-4,-4,-4,-7], [-4,-7,-4,-9], [-4,-9,-2,-9],
+	[-4,-7,-6,-7], [-4,-9,-5,-9], [-4,-4,-7,-4],
+	[-7,-4,-7,-2], [-7,-3,-9,-3], [-3,-6,-2,-7]
+]
+const NORTH:=[
+	[-6,-3,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
+	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
+	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
+	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
+	[-7,-1,"tailor"], [2,5,"pastryshop"], [0,-8,"chartroom"],
+	[-9,1,"loft"], [5,-2,"pavilion"]
+]
+
+# Keep the original economy and its early time checks independent of
+# this expansion. Every later kind also has to produce before the end.
+static func village_goods(town) -> bool:
+	for good in town.Book.GOODS:
+		if town.s.made.has(good):continue
+		if not NORTH.any(func(row):return town.Book.makes(row[2],good)):return false
+	return true
+
+static func northern_road(town, invitations: Array) -> void:
+	var s: Dictionary=town.s
+	var start: int=s.tick
+	var fort: int=town.of_kind("mine")
+	var west:=G.at(-5,3)
+	var before: int=s.guards.size()
+	var watch=town.Garrison
+	assert(watch.set_staff(town,west,watch.roster(s,west).size()-1)=="")
+	# Move the mine into the southern district. Keep its old entrance.
+	assert(town.retire(fort)=="")
+	develop(town,[[-3,4,"mine"]])
+	for i in 4000:
+		town.advance()
+		if not s.sites.has(fort):break
+	assert(not s.sites.has(fort))
+	develop(town,[[-3,-4,"fort"]])
+	var first:=G.at(-5,-10)
+	for i in 6500:
+		assert(not town.territory.has(first))
+		town.advance()
+		if watch.roster(s,fort):break
+	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first))
+	for row in NORTH_ROADS:
+		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
+		assert(not why,str([row,why]))
+	develop(town,NORTH)
+	var site: int=town.of_kind("pavilion")
+	var hall: Dictionary=s.sites[site]
+	for t in 50000:
+		town.advance()
+		tools(town,16)
+		if t%10!=1 or not hall.ready or s.has("fair"):continue
+		if hall.output==invitations.size() and s.made.size()==town.Book.GOODS.size():break
+		if hall.output<invitations.size():
+			var guest: int=invitations[hall.output]
+			var why: String=town.Fair.request(town,site,guest)
+			assert(not why,str([guest,why]))
+	assert(hall.output==invitations.size() and not s.has("fair"),str([s.tick,s.get("fair"),town.status(site)]))
+	for guest in invitations:assert(s.fairs.get(guest)==1)
+	for good in town.Book.GOODS:
+		assert(s.made.get(good,0)>0,"Never made "+good)
+	print("North in %.1f s. %d residents, %d goods, %d deliveries, fairs held %d"%[(s.tick-start)*town.STEP,s.people.size(),s.made.size(),s.deliveries,hall.output])
