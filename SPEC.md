@@ -59,7 +59,7 @@ Give the player a way to meet a site’s crew and follow a worker from the Hall 
 
 Felled trees leave stumps until a forester replants them. Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
 
-Start at an island menu with a campaign and configurable free play. Offer a choice of island size, resource richness and other starting conditions. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
+Start at an island menu with a campaign and configurable free play. Offer a choice of landscape, island size, resource richness and starting stock. Give the five chapters distinct shores. Let each community settle any landscape in free play. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
 
 ## Domain ownership
 

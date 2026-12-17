@@ -2,7 +2,7 @@
 
 ## Land and movement
 
-- The seed, size and resource choice determine the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
+- The landscape, seed, size and resource choice determine the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
 - Buildings occupy a cell. Roads use the four land directions. A route may end at a building. The Hall joins its roads. Other buildings cannot serve as shortcuts.
 - An automatic spur seeks the nearest connected road or the Hall. Manual paths let players plan junctions and alternate routes.
 - Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
@@ -44,7 +44,8 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## Starting choices
 
-- **Size** changes the radius of the island, keeping a way out of the bay and the same claims and travel costs per tile. The same seed on Medium reproduces the original coastline.
+- **Landscape** sets the coast and vegetation. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
+- **Size** changes the radius of the island, keeping a way out of the bay and the same claims and travel costs per tile. The same seed on Meadow and Medium reproduces the original coastline.
 - **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
 - **Supplies** sets the stock of the Hall and the number of shells. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
 - **Guided village** begins with seven buildings, stock, staffed roads and room for ten shipments.

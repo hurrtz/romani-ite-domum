@@ -22,7 +22,7 @@ Escape cancels the top action or opens the menu. Offer a way back to play, manua
 
 ## New islands and visiting
 
-**Free play** previews the selected island, names it and shows its initial border. Choose a guided village, bare shore or harbour race. Set size, richness and starting stock independently. Show the real number of plots, trees, outcrops and animals along with the contents of the Hall. Choose a community with its specialties. Type a seed from 0 to 999999, roll a random seed or return to Alder Bay with 144. Escape while typing restores the previous seed. Keep the other choices when changing seeds. During the race the score counts completed charter milestones. Visiting Gullhaven allows camera control, inspection and traffic viewing. Construction and purchases remain disabled while visiting.
+**Free play** previews the selected island, names it and shows its initial border. Choose a guided village, bare shore or harbour race. Set landscape, size, richness and starting stock independently. Update the coastline and terrain colours in the preview when the landscape changes. Show the real number of plots, trees, outcrops and animals along with the contents of the Hall. Choose a community with its specialties. Type a seed from 0 to 999999, roll a random seed or return to Alder Bay with 144. Escape while typing restores the previous seed. Keep the other choices when changing seeds. During the race the score counts completed charter milestones. Visiting Gullhaven allows camera control, inspection and traffic viewing. Construction and purchases remain disabled while visiting.
 
 ## Road inspection
 

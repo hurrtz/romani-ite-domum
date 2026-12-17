@@ -63,3 +63,7 @@ Watch the hunter kneel over tracks, look up, follow the animal into cover and ti
 ## Title
 
 Keep the harbour, two travellers and light visible on the opening screen. Render the rising tide, signal, ships and cloth on their own clock. A title screen must run without a saved settlement.
+
+## Landscapes
+
+Show the contrast between a grassy bay, fir-lined fjords, warm savanna, willow wetlands and windy narrows. Keep the land grid hidden. A tree retains its identity when it falls. A stump remains visible until planting. Show the same coast and local colours on the chart and the island. Give the hull enough water to leave its mooring. Hand-placed buildings, lamplight, snow and working people must stay legible in each region.

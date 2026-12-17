@@ -4,7 +4,7 @@ Store the complete island and camera on this Mac. An autosave, three manual slot
 
 **Decision · 2026-12-16.** Save journeys in progress, resident assignments and inventory. Resuming a voyage should not change who has a consignment or require simulating time spent outside the game.
 
-Keep island size, natural resources and starting supplies with the settlement, including the opponent. Earlier saves use Medium, Balanced, Standard. Preserve the land, planting, wildlife, construction and stock that have already changed during play.
+Keep landscape, island size, natural resources and starting supplies with the settlement, including the opponent. An absent landscape means Meadow, even for an older campaign set on another shore today. Saves from before island settings use Medium, Balanced, Standard. Preserve the land, planting, wildlife, construction and stock that have already changed during play.
 
 ## Session lifecycle
 

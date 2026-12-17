@@ -58,6 +58,8 @@ The main scene creates a fresh model on successful load or new island. It replac
 
 **Decision · 2026-12-17.** A workplace assignment belongs to a plot and a role. Keep identities repeatable across loads without a population simulation. The renderer exposes the people it actually draws. Selection and following live in the scene, separate from settlement progress.
 
+**Decision · 2026-12-17.** Give each landscape its own headlands and inlets. Derive coast geometry from the saved seed and settings for the simulation, chart, sea routes and painting. Leave the eastern landing, the starting district and the economic rules shared. The initial setting preserves the existing Meadow shores. Keep the original shoreline on loading an older campaign as well as a free island.
+
 ## Further design
 
 - [Projection, lighting and activity](game/view/DESIGN.md)
