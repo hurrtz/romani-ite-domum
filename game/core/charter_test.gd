@@ -11,6 +11,9 @@ func _init() -> void:
 		if town.s.mode == "shore":
 			for path in [[-3,1,0,1],[0,1,4,1],[1,-3,1,-2],[1,0,1,1],[1,1,1,3]]:
 				assert(town.pave(G.at(path[0],path[1]),G.at(path[2],path[3])) == "")
+			assert(town.add_flag(G.at(1,-1))=="")
+			for x in [-1,0]:
+				if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
 			assert(town.build(G.at(-3,0),"lodge") == "")
 			assert(town.build(G.at(0,-3),"quarry") == "")
 			assert(town.next_kind()=="forester" and town.current_hint().contains("replant"))
@@ -19,6 +22,8 @@ func _init() -> void:
 			assert(town.build(G.at(-1,2),"house") == "")
 			assert(town.build(G.at(2,-1),"farm") == "")
 			assert(town.build(G.at(4,0),"pier") == "")
+		for x in [-2,2,3]:
+			if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
 		var queue := {
 			G.at(-2, 2): "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
 			G.at(2, 2): "house", G.at(2, 0): "house", G.at(4, 2): "wharf",

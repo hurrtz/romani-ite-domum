@@ -211,9 +211,10 @@ func route(start_cell: int, end_cell: int) -> Array:
 func spur(cell: int) -> Array:
 	if connected(cell):
 		return [cell]
-	var goals := linked.duplicate()
-	# Leave a road tile between a site and the entrance to the Hall.
-	goals.erase(G.HOME)
+	# Never split an existing uninterrupted run to reach a side door.
+	var goals := {}
+	for flag in sections.flags:
+		if linked.has(flag): goals[flag]=true
 	var empty := open_land.duplicate()
 	for r in s.roads:
 		empty.erase(r)
@@ -283,10 +284,12 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"
-	if auto_road and Roadworks.crosses(closing,spur(cell)):
-		return "Wait for the road to clear"
-	if auto_road and spur(cell).is_empty():
-		return "No clear road to the village"
+	if auto_road:
+		var path:=spur(cell)
+		if Roadworks.crosses(closing,path):
+			return "Wait for the road to clear"
+		if path.is_empty():
+			return "No route to a flag. Place a flag with F."
 	return ""
 
 func build(cell: int, kind: String, auto_road := true) -> String:
