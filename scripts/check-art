@@ -10,7 +10,7 @@ fs.mkdirSync(scratch,{recursive:true})
 const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
 const expected = path.join(root,'game/art')
 const generated = path.join(work,'game/art')
-const sources = ['breaks','brewing','buildings','cabinet','cabinetry','daybreak','finds','fleet','felling','forester','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchants','printworks','festival','copper','dyers','wheel','lifting','materials','nature','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','stations','soundings','tools','tanning','tracker','tradesmen','wildlife','icon']
+const sources = ['breaks','bread','brewing','buildings','cabinet','cabinetry','daybreak','finds','fleet','felling','forester','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchants','printworks','festival','copper','dyers','wheel','lifting','materials','nature','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','stations','soundings','tools','tanning','tracker','tradesmen','wildlife','icon']
 try {
   for (const name of sources) {
     execFileSync(process.execPath,[path.join(root,'artwork',name+'.mjs')],{

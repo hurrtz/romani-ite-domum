@@ -1,0 +1,66 @@
+extends "../tests/play_scene.gd"
+
+const Shift=preload("../tests/shift.gd")
+const Errands=preload("errands.gd")
+const Craft=Errands.Workshop.Craft
+const Pen=Errands.Pen
+const Sounds=preload("../audio/work.gd")
+
+func operating(sim,cell:int,site:Dictionary) -> void:
+	var culture:int=sim.s.culture
+	var step:int=site.facing
+	for citizen in site.crew:
+		var resident:Dictionary=sim.s.people[citizen]
+		var role:=Errands.role(site.kind,resident.seat,Errands.Workers.SHOP)
+		var feet:=Craft.station(site.kind,culture,step,role)
+		assert(Errands.station(sim.s,resident)==feet)
+		assert(Errands.locate(sim.s,resident,0)==G.pos(cell)+feet)
+		assert(feet.y>0. and feet.length()<59.)
+	var sounds:=[]
+	var recipe:Dictionary=sim.Book.RECIPES[site.kind]
+	while site.output==0:
+		var before:float=site.progress
+		sim.work(cell)
+		assert(site.progress>before or site.output>0)
+		var id:=Sounds.work(sim,cell,before)
+		if id:
+			sounds.append(id)
+			var pin:=Sounds.source_point(sim,cell,id)
+			if site.kind=="oven":
+				assert(pin==G.pos(cell)+Pen.Measurements.OVENS[culture]*Pen.direction(culture,"oven",step))
+	if site.kind=="oven":assert(sounds==["fire","scrape","scrape","scrape"])
+	assert(sim.amount(cell,recipe.out)==recipe.units and site.output==recipe.units)
+
+func run() -> void:
+	start()
+	for kind in ["oven"]:
+		for n in 4:
+			for i in 4:
+				var sim=game.Sim.new()
+				sim.begin(144,"village",n)
+				var step:int=G.STEPS[i]
+				var cell:=Shift.fit(sim,kind,step)
+				var b:Dictionary=sim.s.sites[cell]
+				var label:="%s-%d-%d"%[kind,n,i]
+				game.replace_game(sim,G.pos(cell)+Vector2(0,-16),3.2)
+				game.set_speed(0)
+				game.hidden_ui=true
+				game.selected=cell
+				assert(sim.producing(cell) and b.facing==step)
+				var instant:=.304 if i%2==0 else .853
+				b.progress=sim.work_seconds(b)*instant
+				await frame(label)
+				if DisplayServer.get_name()!="headless":
+					var index:int=Craft.source(kind,n,instant)%Craft.YARDS[kind].PER_BANK
+					for id in Craft.YARDS[kind].CAST:
+						var point:=G.pos(cell)+Craft.station(kind,n,step,id,index)
+						var key:=Vector3i(cell,id,Errands.Workers.SHOP)
+						assert(game.world.life.staff.feet[key]==point)
+				if i==n:
+					game.reset_tools()
+					await frame(label+"-pause")
+					await restore_shot(label+"-pause",label+"-saved")
+				b.progress=0.
+				operating(sim,cell,b)
+	print("PASS measured workstations, arrivals and selection in four directions, sound, output and saved pose")
+	await finish()

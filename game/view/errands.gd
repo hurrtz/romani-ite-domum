@@ -50,8 +50,9 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.duty=="build":
 		var index:=Brigade.seat(Residents.Trades.Plans.crew(p.kind),p.seat)
 		return Brigade.post(Brigade.size_of(p.kind,s.culture),index)
-	if p.kind in Residents.Trades.JOBS:
-		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat)
+	if p.kind in Residents.Trades.JOBS or p.kind in Workshop.Craft.YARDS:
+		var side:int=s.sites.get(p.site,{}).get("facing",0)
+		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat,s.culture,side)
 	if p.kind=="fold": return Vector2(-9,8)
 	if p.kind=="store": return Vector2(-13,15)
 	return Doors.entry(s,p.site)

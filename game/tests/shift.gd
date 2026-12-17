@@ -24,3 +24,18 @@ static func staff(town, cell: int) -> void:
 static func step(town) -> void:
 	town.s.tick+=1
 	town.Residents.advance(town)
+
+# Place a funded production building at a legal flag, with the requested
+# door position. Skip construction only, leaving the shifts and roads live.
+static func fit(town, kind:String, side:int) -> int:
+	for plot in town.G.near(town.G.HOME,6.):
+		if town.can_build(plot,kind,true,side):continue
+		assert(town.build(plot,kind,true,side)=="")
+		var site:Dictionary=town.s.sites[plot]
+		site.ready=true
+		site.stock=town.needs(site).duplicate()
+		town.reindex()
+		staff(town,plot)
+		return plot
+	assert(false,kind+" plot missing")
+	return -1

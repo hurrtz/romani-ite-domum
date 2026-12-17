@@ -3,18 +3,6 @@ extends "../tests/play_scene.gd"
 const Pen=preload("brush.gd")
 const Shift=preload("../tests/shift.gd")
 
-func place(sim,dir:int) -> int:
-	for plot in G.near(G.HOME,6.):
-		if sim.can_build(plot,"mill",true,dir):continue
-		assert(sim.build(plot,"mill",true,dir)=="")
-		var site:Dictionary=sim.s.sites[plot]
-		site.ready=true
-		site.stock=sim.needs(site).duplicate()
-		Shift.staff(sim,plot)
-		return plot
-	assert(false,"Windmill plot missing")
-	return -1
-
 func run() -> void:
 	start()
 	for nation in 4:
@@ -22,7 +10,7 @@ func run() -> void:
 			var step:int=G.STEPS[i]
 			var sim=game.Sim.new()
 			sim.begin(144,"village",nation)
-			var cell:=place(sim,step)
+			var cell:=Shift.fit(sim,"mill",step)
 			var b:Dictionary=sim.s.sites[cell]
 			assert(sim.producing(cell) and b.facing==step)
 			var pin:Vector2=Pen.Measurements.WINDMILLS[nation]*Pen.direction(nation,"mill",step)

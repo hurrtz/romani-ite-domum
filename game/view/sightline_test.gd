@@ -8,11 +8,13 @@ func run() -> void:
 	start()
 	for kind in Craft.YARDS:
 		for n in 4:
-			var area:=Sight.work_area(kind,n)
-			var sheet=Craft.YARDS[kind]
-			for cast in sheet.CAST.values():
-				for foot in cast:
-					if foot!=null:assert(area.grow(1).has_point(foot+Vector2(1,20)),kind)
+			for step in G.STEPS:
+				var area:=Sight.work_area(kind,n,step)
+				var sheet=Craft.YARDS[kind]
+				for role in sheet.CAST:
+					for pose in range(1,sheet.PER_BANK):
+						var point:=Craft.station(kind,n,step,role,pose)
+						assert(area.grow(1).has_point(point),kind)
 	var sim=game.sim
 	sim.begin(144,"village",1)
 	var site:=G.at(-2,2)

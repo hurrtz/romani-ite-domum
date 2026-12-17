@@ -63,7 +63,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	if Craft.YARDS.has(kind):
-		Craft.draw(on,kind,base,ratio)
+		Craft.draw(on,kind,base,ratio,b.facing)
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
 			if celebration.get("stage")=="open":
@@ -186,17 +186,6 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				hand(on,role,p+Vector2(13,10),Pen.Pose.STIR,t,true)
 				if phase > 0.62:
 					cloud(on,p+Vector2(10,2),t,Color("94eeee"),true)
-		"oven":
-			prop(on,22,front)
-			if busy:
-				var pos := front+Vector2(-23,1)
-				hand(on,role,pos,Pen.Pose.STIR,t)
-				var end := front + Vector2(-7+sin(t*3)*6,-8)
-				on.draw_line(pos+Vector2(2,-13),end,WOOD,3)
-				on.draw_line(pos+Vector2(2,-14),end,SUN,1)
-				if phase>0.35:
-					Pen.icon(on,"bread",end+Vector2(0,-2),13)
-				cloud(on,front-Vector2(0,14),t,Color("fff2e491"))
 		"wharf":
 			var path: PackedVector2Array = on.tours[cell]
 			var cargo: Array = on.model.needs(b).keys()

@@ -2,7 +2,9 @@ extends RefCounted
 
 # A single coordinate system for the workers, changing product and apparatus.
 # The idle frame shows only the tools. Each row has sixteen measured poses.
+const Pen=preload("brush.gd")
 const YARDS := {
+	"oven":preload("../art/baking_atlas.gd"),
 	"pastryshop":preload("../art/tarts_atlas.gd"),
 	"pavilion":preload("../art/recital_atlas.gd"),
 	"copperpit":preload("../art/verdigris_atlas.gd"),
@@ -42,11 +44,27 @@ static func source(kind: String, culture: int, phase: float) -> int:
 	var index := 0 if phase<=0 else 1+roundi(clampf(phase,0,1)*(count-2))
 	return index+count*culture
 
-static func draw(on: Node2D, kind: String, base: Vector2, phase: float) -> void:
-	var index := source(kind,on.model.s.culture,phase)
-	var sheet = YARDS[kind]
-	var p := base+Vector2(1,20)
+# Freestanding benches stay in the forecourt. A prop fitted into a
+# building moves with that elevation, right down to the worker's feet.
+static func pivot(kind:String, nation:int) -> Vector2:
+	if kind=="oven":return Pen.Measurements.BAKING[nation]
+	return Vector2(1,20)
+
+static func axis(kind:String,nation:int,side:int) -> Vector2:
+	return Pen.direction(nation,kind,side) if kind=="oven" else Vector2.ONE
+
+static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector2:
+	var foot:Vector2=YARDS[kind].CAST[role][frame]
+	return (pivot(kind,nation)+foot)*axis(kind,nation,side)
+
+static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int) -> void:
+	var nation:int=on.model.s.culture
+	var index:=source(kind,nation,phase)
+	var sheet=YARDS[kind]
+	var flip:=axis(kind,nation,side).x<0
 	if phase>0:
 		for role in sheet.CAST:
-			on.staff.place(role,p+sheet.CAST[role][index%sheet.PER_BANK])
-	Frames.draw(on,sheet,index,p)
+			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
+	if flip:Pen.reflect(on,base)
+	Frames.draw(on,sheet,index,base+pivot(kind,nation))
+	if flip:on.draw_set_transform(Vector2.ZERO)

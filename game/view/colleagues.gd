@@ -18,10 +18,9 @@ const ROLES := {
 	"yard":[8,14],"kitchen":[9],"barracks":[19,18]
 }
 
-static func waiting(kind: String, role: int, seat: int) -> Vector2:
+static func waiting(kind: String, role: int, seat: int, nation:int, side:int) -> Vector2:
 	if Craft.YARDS.has(kind):
-		var feet: Array = Craft.YARDS[kind].CAST[role]
-		return feet[1]+Vector2(1,20)
+		return Craft.station(kind,nation,side,role)
 	if not seat:
 		return Vector2(-40,11) if kind!="inn" else Vector2(26,17)
 	if kind=="barracks" and seat==2: return Vector2(3,25)
@@ -41,7 +40,7 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 	for i in b.crew.size():
 		if not b.get("present",0)&(1<<i): continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
-		var pos := waiting(b.kind,role,i)
+		var pos := waiting(b.kind,role,i,on.model.s.culture,b.facing)
 		var t: float = on.elapsed+.57*role if not b.paused else 0
 		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91
 		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)

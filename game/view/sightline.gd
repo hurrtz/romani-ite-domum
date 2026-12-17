@@ -8,7 +8,7 @@ static var footprints:={}
 
 # Use all poses in a batch. A neighbour stays equally translucent as a
 # hammer swings up or a worker goes to the other end of the bench.
-static func work_area(kind: String, culture: int) -> Rect2:
+static func work_area(kind: String, culture: int, side:=0) -> Rect2:
 	if kind not in Workshop.Craft.YARDS:
 		return Rect2(-47,-22,94,58)
 	var key:=Pen.key(culture,kind)
@@ -18,14 +18,16 @@ static func work_area(kind: String, culture: int) -> Rect2:
 		var bounds:=Pen.Frames.bounds(sheet,first)
 		for index in range(first+1,first+sheet.PER_BANK):
 			bounds=bounds.merge(Pen.Frames.bounds(sheet,index))
-		footprints[key]=Rect2(Vector2(1,20)+(bounds.position-sheet.PIVOT)/sheet.DENSITY,bounds.size/sheet.DENSITY)
-	return footprints[key]
+		footprints[key]=Rect2(Workshop.Craft.pivot(kind,culture)+(bounds.position-sheet.PIVOT)/sheet.DENSITY,bounds.size/sheet.DENSITY)
+	var area:Rect2=footprints[key]
+	if Workshop.Craft.axis(kind,culture,side).x<0:area.position.x=-area.end.x
+	return area
 
 static func apron(s: Dictionary, cell: int) -> Rect2:
 	var b: Dictionary=s.sites.get(cell,{})
 	if not b:return Rect2()
 	if b.ready and not Workshop.illustrated(b.kind):return Rect2()
-	var area:=work_area(b.kind,s.culture) if b.ready else Rect2(-43,-47,86,80)
+	var area:=work_area(b.kind,s.culture,b.facing) if b.ready else Rect2(-43,-47,86,80)
 	area.position+=G.pos(cell)
 	return area
 

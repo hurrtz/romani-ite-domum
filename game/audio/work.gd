@@ -70,7 +70,7 @@ const SOUNDS := {
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
 	"well":[["water",.49]],
-	"oven":[["fire",.38],["scrape",.75]],
+	"oven":[["fire",.31],["scrape",.55],["scrape",.635],["scrape",.86]],
 	"mine":[["mill",.43]],
 	"quarry":[["granite",.32],["granite",.384],["granite",.448],["granite",.512],["winch",.842]],
 	"kiln":[["fire",.28,1.64,.8]],
@@ -247,10 +247,11 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.kind=="quarry" and id=="granite":
 		var ways:Array=town.gathering_routes(cell,"quarry")
 		if ways:return G.pos(ways[0][-1])
-	if b.kind=="quarry" and id=="winch":
-		# The crane is opposite the side of the door on every shore.
+	if b.ready and ((b.kind=="quarry" and id=="winch") or b.kind=="oven"):
+		# Both the crane and oven are opposite the side of the door.
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
-		return G.pos(cell)+Anchors.PULLEYS[town.s.culture]*side
+		var parts:=Anchors.PULLEYS if b.kind=="quarry" else Anchors.OVENS
+		return G.pos(cell)+parts[town.s.culture]*side
 	return G.pos(cell)
 
 func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Dictionary:
