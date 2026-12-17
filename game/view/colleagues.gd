@@ -37,9 +37,9 @@ static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
 	on.staff.place([6,16,15,9,14,9][id],p)
 	var index: int = (on.model.s.culture*6+id)*16+int(phase*16)%16
-	on.draw_set_transform(p.round(),0.0,Vector2(-1 if left else 1,1))
+	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if left else 1,1))
 	Pen.Frames.draw(on,TOOLS,index,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 	for i in b.crew.size():

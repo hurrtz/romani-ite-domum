@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Haul = preload("hauling.gd")
+const Relief=preload("../core/relief.gd")
 const Pen = preload("brush.gd")
 const KNOT = preload("../art/tether.gd")
 const DRIVERS = preload("../art/drivers_atlas.gd")
@@ -59,9 +60,9 @@ static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictiona
 
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
 	on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269"),4)
-	on.draw_set_transform(foot.round(),0.,Vector2(rig.flip,1))
+	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
 	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func cord(on,hand: Vector2,ring: Vector2) -> void:
 	var drop := clampf(ring.distance_to(hand)*.24,2.4,6.0)
@@ -75,16 +76,17 @@ static func cord(on,hand: Vector2,ring: Vector2) -> void:
 
 static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
 	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)
-	cord(on,hand,anchor(mule,rig,rig.ring))
-	on.draw_set_transform(foot.round(),0.,Vector2(rig.flip,1))
+	var height:=Relief.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
+	cord(on,hand,anchor(mule,rig,rig.ring)+height)
+	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	var offset := Vector2(-28,8)
 	var rig := pose(on.sim,p,Vector2(-1,.5),offset,on.game.accumulator/on.sim.STEP)
 	var base:=Transform2D(0,Vector2(1.38,1.38),0,pos+Vector2(-26,0))
-	on.draw_set_transform_matrix(base)
+	Pen.Frames.matrix(on,base)
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,-offset,rig.scale)
 	if p.loaded and not rig.leading:
 		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
@@ -92,4 +94,4 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
 	cord(on,rig.hand,anchor(-offset,rig,rig.ring))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)

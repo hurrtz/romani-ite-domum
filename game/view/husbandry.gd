@@ -34,9 +34,9 @@ static func plots(town) -> Dictionary:
 
 static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := false, tint := Color.WHITE) -> void:
 	var src := Rect2(frame*64,row*64,64,64)
-	on.draw_set_transform(p.round(),0.0,Vector2(-scale if left else scale,scale))
+	Pen.Frames.transform(on,p.round(),0.0,Vector2(-scale if left else scale,scale))
 	on.draw_texture_rect_region(ANIMALS,Rect2(-32,-46,64,64),src,tint)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func crop(on, p: Vector2, phase: float, scale: float) -> void:
 	var index := clampi(roundi(phase*63),0,63)

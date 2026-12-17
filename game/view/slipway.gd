@@ -25,14 +25,14 @@ static func crew(on,point:Vector2,face:float,action:int,time:float,present:bool,
 		if action>=Action.STEADY:
 			var end:=point.round()+Vector2(13*face,-27.)
 			Dock.cord(on,end,lead)
-	on.draw_set_transform(point.round(),0.,Vector2(face,1))
+	Pen.Frames.transform(on,point.round(),0.,Vector2(face,1))
 	if present:
 		var frame:=posmod(floori(time*16.),16)
 		var id:int=on.model.s.culture*GEAR.PER_BANK+action*16+frame
 		Pen.Frames.draw(on,GEAR,id,Vector2.ZERO)
 	else:
 		Pen.Frames.draw(on,Fleet.GEAR,action,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
 	var b:Dictionary=on.model.s.sites[cell]

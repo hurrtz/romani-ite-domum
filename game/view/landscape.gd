@@ -1,5 +1,6 @@
 extends Node2D
 
+const Relief=preload("../core/relief.gd")
 const Shores = preload("../core/shores.gd")
 const Tracks = preload("tracks.gd")
 const Paths = preload("roads.gd")
@@ -31,7 +32,7 @@ static func snow_cover(seconds: float) -> float:
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
-	position = (size / 2 - center * zoom).round()
+	position = (size / 2 - Relief.lift(town.s,center) * zoom).round()
 	var seconds: float = (town.s.tick + fraction) * town.STEP
 	ground.refresh(town.s)
 	surface.set_shader_parameter("elapsed", seconds)

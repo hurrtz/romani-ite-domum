@@ -1,5 +1,6 @@
 extends Node2D
 
+const Relief=preload("../core/relief.gd")
 const Errands = preload("errands.gd")
 const Workers = preload("workers.gd")
 const G = preload("../core/grid.gd")
@@ -74,6 +75,7 @@ var show_marker := false
 var tracking := false
 var sight := Rect2()
 var field_mask := Rect2()
+var soil_offset:=Vector2.ZERO
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model:
@@ -85,7 +87,7 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 		create_groves()
 		if DisplayServer.get_name()!="headless":
 			prepare_art()
-	visible_area = bounds.grow(140)
+	visible_area = bounds.grow(220)
 	fraction = alpha
 	elapsed = (model.s.tick + alpha) * model.STEP
 	sight = Visits.sight(self)
@@ -227,6 +229,7 @@ func mark_parcel() -> void:
 		if Haul.lowering(model.s,lane,parcel):
 			for item in lane.receipt.loads:
 				if item.order==parcel:return
+	place_on_ground(G.pos(q.path[q.cursor]))
 	var point:=queue_spot(q.path[q.cursor],q.slot)
 	var width:=26 if q.good in Freight.LOADS or q.good=="mule" else 10
 	var rim:=Rect2(point-Vector2(width,10),Vector2(2*width,20))
@@ -247,6 +250,25 @@ static func field(town, cell: int, alpha: float) -> Dictionary:
 	if b.has("harvest"):
 		return Forestry.job(town,cell,Forestry.root(town.s,b.harvest.tree),alpha)
 	return {}
+
+# Sort in ground coordinates. Lifting a rooftop never brings a more
+# distant tree in front of it. Rigid scenes sit on one level base.
+func anchor(obj:Array) -> Vector2:
+	match obj[1]:
+		"flag":return G.pos(obj[3])
+		"timber","roster":return G.pos(obj[5])
+		"arrow":return obj[3].cover
+	return obj[2]
+
+func place_on_ground(foot:Vector2) -> void:
+	var rise:=-Relief.ground(model.s,G.unproject(foot)) if foot.is_finite() else 0.
+	if is_equal_approx(soil_offset.y,rise):return
+	set_plane(Vector2(0,rise))
+
+func set_plane(offset:Vector2) -> void:
+	soil_offset=offset
+	staff.offset=offset
+	draw_set_transform(offset)
 
 func _draw() -> void:
 	if not model:
@@ -298,7 +320,7 @@ func _draw() -> void:
 			if site.kind=="lodge":
 				var landing:=Doors.landing(model.s,cell)
 				var stack:=p+landing
-				objects.append([stack.y+14,"timber",stack,model.amount(cell,"log"),landing.sign()])
+				objects.append([stack.y+14,"timber",stack,model.amount(cell,"log"),landing.sign(),cell])
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
@@ -414,6 +436,7 @@ func _draw() -> void:
 	var apron:=Sightline.apron(model.s,yard) if not inspected and yard>=0 else Rect2()
 	var apron_y:=G.pos(yard).y if apron.has_area() else 0.
 	for obj in objects:
+		place_on_ground(anchor(obj))
 		if apron.has_area() and Sightline.hides(model.s,obj,apron,apron_y) and ghost(obj,-1):
 			continue
 		if inspected and obj[1]=="tree":
@@ -513,9 +536,14 @@ func _draw() -> void:
 			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
+	place_on_ground(Vector2.ZERO)
 	draw_wildlife()
-	staff.draw(self)
+	if staff.feet.has(staff.selected):
+		set_plane(staff.projected[staff.selected]-staff.feet[staff.selected])
+		staff.draw(self)
+	place_on_ground(Vector2.ZERO)
 	mark_parcel()
+	place_on_ground(Vector2.ZERO)
 
 # Give each approach its own spot around the pole. A team shares a lane,
 # so a turn never swaps the mule from one side of the driver to the other.
@@ -759,7 +787,7 @@ func draw_wildlife() -> void:
 			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))
 			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
 			if visible_area.has_point(p):
-				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,p,.58)
+				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Relief.lift(model.s,p),.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)

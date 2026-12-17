@@ -216,7 +216,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var astern:bool=(small and obj[6]>.66) or (obj[1]=="boat" and obj[6])
 	var wake:=-heading if astern else heading
 	ripples(on,p,wake,t,length,motion,alpha)
-	on.draw_set_transform(p.round(),0.0,face)
+	Pen.Frames.transform(on,p.round(),0.0,face)
 	reflection(on,sheet,index,t,alpha)
 	for i in 7:
 		var y := sin(t*1.83+i*.5)*1.3
@@ -224,7 +224,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		var b := Vector2(length*.77,(0.2 if down else -0.2)*length+1+i-y)
 		on.draw_line(a,b,Color(.056,.2,.24,alpha*.19),2.6)
 	var rock := roll(p,t,bounce)
-	on.draw_set_transform(p.round(),rock,face)
+	Pen.Frames.transform(on,p.round(),rock,face)
 	Pen.Frames.draw(on,sheet,index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
 	if stage in [Stage.CAST,Stage.REEL] and landing%16 in [3,4,5,6,7,8,9,10,11]:
 		var hook := Vector2(24,15) if down else Vector2(39,-2)
@@ -235,6 +235,6 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		var basket := Vector2(11,-12) if down else Vector2(12,-18)
 		for i in landing>>4:
 			Pen.icon(on,"fish",basket+Vector2(-1+2*i,-2*i),11)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 	if not small:
 		for i in obj[8].size():crate(on,obj[8][i],deck(obj,i,t),alpha)

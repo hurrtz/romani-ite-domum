@@ -8,27 +8,33 @@ const BUILD := 1
 const RETURN := 2
 
 var feet := {}
+var projected:={}
+var offset:=Vector2.ZERO
 var cell := -1
 var team := SHOP
 var selected := NONE
 
 func clear() -> void:
 	feet.clear()
+	projected.clear()
 	cell=-1
 	team=SHOP
 
 func place(role: int, p: Vector2) -> void:
 	if cell>=0:
-		feet[Vector3i(cell,role,team)]=p
+		mark(cell,role,p,team)
 
 func mark(site: int, role: int, p: Vector2, group := SHOP) -> void:
-	feet[Vector3i(site,role,group)]=p
+	var key:=Vector3i(site,role,group)
+	feet[key]=p
+	projected[key]=p+offset
 
-func find(at: Vector2) -> Vector3i:
+func find(at: Vector2, raised:=false) -> Vector3i:
+	var visible:=projected if raised else feet
 	var nearest := NONE
 	var distance := 1.0
-	for key in feet:
-		var d: Vector2 = (feet[key]-at-Vector2(0,17))/Vector2(9,19)
+	for key in visible:
+		var d: Vector2 = (visible[key]-at-Vector2(0,17))/Vector2(9,19)
 		if d.length_squared()<=distance:
 			nearest=key
 			distance=d.length_squared()

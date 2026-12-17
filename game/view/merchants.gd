@@ -34,7 +34,7 @@ static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	var ring:=Pack.anchor(feet,{"scale":.68},Pack.KNOT.RING[24+gait])
 	Pen.mover(on,Pen.MULES,1,gait,feet,.68)
 	Pack.cord(on,corner+Vector2(38,-13),ring)
-	if flip:on.draw_set_transform(Vector2.ZERO)
+	if flip:Pen.Frames.transform(on,Vector2.ZERO)
 
 # Count the agreed price, including any relic bonus. Nest the shells
 # on the desk in small stacks. Only the exposed fan faces the player.
@@ -62,4 +62,4 @@ static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 		for pair in lots(on.model,b):
 			Pen.icon(on,pair[0],corner+pair[1],11,edge)
 	if ratio>.706:payment(on,corner,counted(on.model,ratio))
-	if flip:on.draw_set_transform(Vector2.ZERO)
+	if flip:Pen.Frames.transform(on,Vector2.ZERO)

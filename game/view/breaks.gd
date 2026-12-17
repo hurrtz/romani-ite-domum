@@ -28,6 +28,6 @@ static func description(stage: int) -> String:
 static func draw(on: CanvasItem, culture: int, badge: int, p: Vector2, left: bool, stage: int, scale := 1.0) -> void:
 	var slot := badge%Pen.PORTERS.size()
 	var index := (culture*Pen.PORTERS.size()+slot)*ACTIONS.size()*FRAMES+stage
-	on.draw_set_transform(p.round(),0.,Vector2(-scale if left else scale,scale))
+	Pen.Frames.transform(on,p.round(),0.,Vector2(-scale if left else scale,scale))
 	Pen.Frames.draw(on,PEOPLE,index,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)

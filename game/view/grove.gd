@@ -46,9 +46,9 @@ static func falling(on: CanvasItem, id: int, pos: Vector2, factor: float, season
 	var pose := id%TYPES*FALL.PER_BANK+(32 if id>=TYPES else 0)+(16 if side<0.0 else 0)+frame
 	# Finish at the length of one freight log whatever the crown size.
 	factor = lerpf(factor,1.0,smoothstep(11,15,frame))
-	on.draw_set_transform(pos.round(),0.0,Vector2(factor*side,factor))
+	Frames.transform(on,pos.round(),0.0,Vector2(factor*side,factor))
 	if snow<1.0:
 		Frames.draw(on,FALL,pose,Vector2.ZERO,1.0,colour(id,season))
 	if snow>0.0:
 		Frames.draw(on,FALL,pose+64,Vector2.ZERO,1.0,Color(1,1,1,snow))
-	on.draw_set_transform(Vector2.ZERO)
+	Frames.transform(on,Vector2.ZERO)

@@ -83,7 +83,7 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 		y = clampi(y,0,174)
 		var clip := Rect2(Vector2(16*i-80,y-128),Vector2(16,176-y))
 		Pen.Frames.patch(on,Pen.FACADES[data.face],index,p,clip)
-	if data.flip:on.draw_set_transform(Vector2.ZERO)
+	if data.flip:Pen.Frames.transform(on,Vector2.ZERO)
 
 static func sign_for(kind: String) -> String:
 	return Book.RECIPES[kind].out if Book.RECIPES.has(kind) else SIGNS[kind]

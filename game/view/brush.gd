@@ -77,7 +77,7 @@ static func beacon(culture:int,side:int) -> Vector2:
 	return Measurements.BEACONS[culture]*direction(culture,"light",side)
 
 static func reflect(on: CanvasItem, p: Vector2) -> void:
-	on.draw_set_transform(Vector2(2*p.x,0),0,Vector2(-1,1))
+	Frames.transform(on,Vector2(2*p.x,0),0,Vector2(-1,1))
 
 static func elevation(on: CanvasItem, culture: int, id: int, pos: Vector2, scale: float, tint: Color) -> void:
 	# Sails have an additional 40 world units below their axis.
@@ -129,9 +129,9 @@ static func rotor(culture:int,side:int,point:Vector2,scale:float,angle:float) ->
 	return plane*Transform2D(angle,Vector2.ZERO)
 
 static func sails(on:CanvasItem,culture:int,side:int,point:Vector2,scale:float,tint:Color,angle:float) -> void:
-	on.draw_set_transform_matrix(rotor(culture,side,point,scale,angle))
+	Frames.matrix(on,rotor(culture,side,point,scale,angle))
 	elevation(on,culture,TYPES.find("sails"),Vector2.ZERO,1.,tint)
-	on.draw_set_transform(Vector2.ZERO)
+	Frames.transform(on,Vector2.ZERO)
 
 static func mill_angle(town, cell:int, alpha:float) -> float:
 	var b:Dictionary=town.s.sites[cell]
@@ -144,7 +144,7 @@ static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	elevation(on,profile(culture,side),TYPES.find(kind),pos,scale,tint)
 	linen(on,kind,pos,culture,scale,tint,0,6)
 	hoist(on,kind,pos,culture,scale,tint,0)
-	if flip:on.draw_set_transform(Vector2.ZERO)
+	if flip:Frames.transform(on,Vector2.ZERO)
 	if kind=="mill":sails(on,culture,side,pos,scale,tint,0.)
 
 # Two full revolutions per batch. Eight equal spokes repeat the image
@@ -177,7 +177,7 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	if not site.has("beds") or on.model.on_watch(cell)>0:
 		hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
-	if flip:on.draw_set_transform(Vector2.ZERO)
+	if flip:Frames.transform(on,Vector2.ZERO)
 	if kind=="mill":
 		var angle:=mill_angle(on.model,cell,on.fraction) if cell>=0 else 0.
 		sails(on,culture,side,pos,1.,tint,angle)

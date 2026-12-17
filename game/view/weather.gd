@@ -1,5 +1,6 @@
 extends Node2D
 
+const Relief=preload("../core/relief.gd")
 const G = preload("../core/grid.gd")
 const Calendar = preload("../core/calendar.gd")
 const Visits = preload("visits.gd")
@@ -57,6 +58,7 @@ func neighbours(padded: Rect2) -> void:
 			continue
 		if Visits.screened(p,sight):
 			continue
+		p=Relief.pos(sim.s,cell)
 		var meeting: bool = sim.s.mission.get("cell")==cell and sim.s.mission.stage=="meet"
 		for offset in Anchors.WINDOWS.get(Pen.key(e.id-Visits.Atlas.CULTURE,"outpost"),[]):
 			if offset.y < -10 and (offset.x<34 or offset.y < -16):
@@ -75,12 +77,13 @@ func _draw() -> void:
 	if not sim:
 		return
 	if night > 0.03:
-		var padded := area.grow(140)
+		var padded := area.grow(220)
 		for cell in sim.s.sites:
 			var p := G.pos(cell)
 			var site: Dictionary = sim.s.sites[cell]
 			if not site.ready or not padded.has_point(p) or field_mask.has_point(p):
 				continue
+			p=Relief.pos(sim.s,cell)
 			var face:=Pen.profile(sim.s.culture,site.facing)
 			var sign_xy:=Pen.direction(sim.s.culture,site.kind,site.facing)
 			for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
@@ -95,10 +98,10 @@ func _draw() -> void:
 				glow(origin,45,night)
 		neighbours(padded)
 		if sight.has_area():
-			glow(sight.get_center(),maxf(64,sight.size.x*.85),night*.29)
+			glow(Relief.lift(sim.s,sight.get_center()),maxf(64,sight.size.x*.85),night*.29)
 		for r in sim.sections.flags:
 			if r%4==2 and padded.has_point(G.pos(r)):
-				glow(G.pos(r)+Pen.FLAG_OFFSET+Pen.SCONCE,22,night*.46)
+				glow(Relief.pos(sim.s,r)+Pen.FLAG_OFFSET+Pen.SCONCE,22,night*.46)
 		for i in 44:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)

@@ -9,9 +9,9 @@ const ROLES := [16,2,13]
 
 static func show(on: Node2D, row: int, f: int, pos: Vector2, left := false) -> void:
 	var index: int = on.model.s.culture*PEOPLE.PER_BANK+row*32+f%32
-	on.draw_set_transform(pos.round(),0.0,Vector2(-1 if left else 1,1))
+	Pen.Frames.transform(on,pos.round(),0.0,Vector2(-1 if left else 1,1))
 	Pen.Frames.draw(on,PEOPLE,index,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 # Each household's own supper timer controls the appearance, activity
 # and departure of one resident. Households without a delivery have no one eating outside.

@@ -66,6 +66,6 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 			Pen.Frames.draw(on,SAPLING,0,p+Vector2(8,-1))
 		return
 	var index: int = culture*96+data.frame
-	on.draw_set_transform(p.round(),0.0,Vector2(-1 if data.flip else 1,1))
+	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if data.flip else 1,1))
 	Pen.Frames.draw(on,HANDS,index,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)

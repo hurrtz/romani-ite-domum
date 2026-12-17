@@ -141,4 +141,4 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 		index=graze(kind,nation,on.staff.cell,on.elapsed)
 	if flip:Pen.reflect(on,base)
 	Frames.draw(on,sheet,index,base+pivot(kind,nation))
-	if flip:on.draw_set_transform(Vector2.ZERO)
+	if flip:Frames.transform(on,Vector2.ZERO)

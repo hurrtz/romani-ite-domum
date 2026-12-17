@@ -205,9 +205,9 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 			step=48+data.frame+(8 if v.y<0 else 0)
 		elif data.phase==Wood.Phase.FALL:
 			step=64+data.frame
-		on.draw_set_transform(p.round(),0.0,Vector2(-1 if v.x<0 else 1,1))
+		Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if v.x<0 else 1,1))
 		Pen.Frames.draw(on,CHOP,72*on.model.s.culture+step,Vector2.ZERO)
-		on.draw_set_transform(Vector2.ZERO)
+		Pen.Frames.transform(on,Vector2.ZERO)
 		return
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
 	if data.phase == Wood.Phase.HAUL:

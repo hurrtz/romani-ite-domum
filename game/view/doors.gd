@@ -132,4 +132,4 @@ static func draw(on, cell: int, p: Vector2, kind: String) -> void:
 			var flip:=Pen.reflected(on.model.s.culture,kind,site.facing)
 			if flip:Pen.reflect(on,p)
 			Pen.Frames.draw(on,Leaves,gate.z*8+frame-1,point)
-			if flip:on.draw_set_transform(Vector2.ZERO)
+			if flip:Pen.Frames.transform(on,Vector2.ZERO)

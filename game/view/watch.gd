@@ -179,9 +179,9 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	objects.append([layer,"watch",p,b,posted,guards.size()])
 	if guards.is_empty():return
 	var depth:=51 if b.kind=="citadel" else (44 if b.kind=="fort" else 30)
-	var placard:=p+Vector2(0,depth)
-	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size()])
 	var cell: int = guards.front().station
+	var placard:=p+Vector2(0,depth)
+	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size(),cell])
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	var pupil:int=Guard.pupil(on.model.s,cell).get("id",-1) if teaching else -1
 	# Keep every position reserved during a mission or a training session.
@@ -222,7 +222,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 			if flip:Pen.reflect(on,pos)
 			if on.frost<1.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2,pos)
 			if on.frost>0.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2+1,pos,1.,Color(1,1,1,on.frost))
-			if flip:on.draw_set_transform(Vector2.ZERO)
+			if flip:Pen.Frames.transform(on,Vector2.ZERO)
 
 # The tally sits in front of the patrol, just clear of the last beat.
 static func roster(on,placard:Vector2,kind:String,count:int) -> void:

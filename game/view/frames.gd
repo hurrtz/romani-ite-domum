@@ -5,6 +5,17 @@ extends RefCounted
 static var _ready_art := {}
 static var _loading := {}
 
+# Draw a reflected or articulated pose in the same ground plane as
+# its parent. A portrait in a menu has no terrain displacement.
+static func offset(on:CanvasItem) -> Vector2:
+	return on.soil_offset if "soil_offset" in on else Vector2.ZERO
+
+static func transform(on:CanvasItem,point:Vector2,angle:=0.,scale:=Vector2.ONE) -> void:
+	on.draw_set_transform(point+offset(on),angle,scale)
+
+static func matrix(on:CanvasItem,base:Transform2D) -> void:
+	on.draw_set_transform_matrix(base.translated(offset(on)))
+
 static func path(sheet, index: int) -> String:
 	return sheet.TEXTURES[floori(float(index)/sheet.PER_BANK)]
 

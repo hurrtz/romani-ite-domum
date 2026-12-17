@@ -30,9 +30,9 @@ static func shoot(on,shot:Dictionary) -> void:
 	var direction:=Vector2(shot.side,1)
 	var tip:=arrow(shot.point,shot.cover,shot.side,shot.flight)
 	var previous:=arrow(shot.point,shot.cover,shot.side,shot.flight-.018)
-	on.draw_set_transform(tip,((tip-previous)*shot.side).angle(),direction)
+	Pen.Frames.transform(on,tip,((tip-previous)*shot.side).angle(),direction)
 	Pen.Frames.draw(on,FLIGHT,0,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
@@ -130,9 +130,9 @@ static func collect(on: Node2D, objects: Array, cell: int) -> void:
 		objects.append([place.y+1,"catch",place,stage,motion.flip])
 
 static func bundle(on:Node2D,item:Array) -> void:
-	on.draw_set_transform(item[2].round(),0.,Vector2(-1 if item[4] else 1,1))
+	Pen.Frames.transform(on,item[2].round(),0.,Vector2(-1 if item[4] else 1,1))
 	Pen.Frames.draw(on,BUNDLE,item[3],Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover
@@ -164,6 +164,6 @@ static func draw(on: Node2D, motion: Dictionary) -> void:
 			on.draw_line(at,at+Vector2(motion.side,-1),Color("59351e"),2)
 			on.draw_line(at+Vector2(0,2),at+Vector2(motion.side,2),Color("efc367"),1)
 	var index: int = on.model.s.culture*HANDS.STAGES+motion.frame
-	on.draw_set_transform(p.round(),0.0,Vector2(-1 if motion.flip else 1,1))
+	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if motion.flip else 1,1))
 	Pen.Frames.draw(on,HANDS,index,Vector2.ZERO)
-	on.draw_set_transform(Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
