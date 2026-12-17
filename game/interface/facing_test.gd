@@ -44,7 +44,7 @@ func run() -> void:
 	assert(game.facing==-G.SIDE)
 	hit("orient/0")
 	assert(game.facing==0 and hash(sim.s)==before)
-	hit("orient/37")
+	hit("orient/"+str(G.SIDE))
 	await preview(plot,"lower-left")
 	for down in [true,false]:
 		var event:=InputEventMouseButton.new()

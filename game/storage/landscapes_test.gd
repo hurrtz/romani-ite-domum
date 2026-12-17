@@ -18,7 +18,7 @@ func _init() -> void:
 		old.erase("landscape")
 		town.begin(c.seed,c.mode,Story.culture(i,0),old)
 		town.s.campaign = {"port":i,"done":-1}
-		assert(hash(town.s.land.keys())==MEADOW[i])
+		assert(hash(town.s.land.keys().map(Sim.G.seed_key))==MEADOW[i])
 		assert(disk.valid(envelope(town.s)))
 		town.s.options.landscape = maxi(i,1)
 		assert(not disk.valid(envelope(town.s)))
