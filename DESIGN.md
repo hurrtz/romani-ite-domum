@@ -40,6 +40,8 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 
 **Decision · 2026-12-17.** The stored orientation of a building selects its single road connection. Use that same entrance for previews, routing and painting. Model a final walk through that entrance as part of the current delivery. Keep occupation of a relay place tied to an actual handoff. Preserve the direction of travel at a turn when placing people and goods.
 
+**Decision · 2026-12-17.** Maintain one [three-dimensional ground surface](game/core/relief.gd) in grid space with a fixed orthographic view. Project it through the [terrain mesh](game/view/terrain_mesh.gd). The same triangles locate a shovel strike, a pedestrian, a route and a mouse click. Keep logical map coordinates in saves and on the chart.
+
 ## Expansion
 
 **Decision · 2026-12-16.** Keep freight, work, garrisons and encounters in the fixed-step simulation. Separate the thing being shipped from the people shipping it so routes can change hands and survive road edits. Work sites and discovered locations own their progress. Presentation reads the same state to place people, show supplies and cue sounds. An old save must be upgraded in memory and validated before replacing a live game.

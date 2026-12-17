@@ -5,11 +5,11 @@ Follow the [playtest requirements](../../../SPEC.md#highlands-working-ground-and
 ## Island and movement
 
 - [x] Measure the original Large land area per shore and seed. Expand the grid, migrate historic coordinates, preserve existing coastlines, paths, active cargo and people. Repeat the measurements and check the smallest new island.
-- [ ] Check Free Play, the chart, visiting a rival, sea lanes, the camera and far edges. Keep overview and close zoom responsive.
-- [ ] Generate continuous three-dimensional ground with gradual low hills and pronounced mountain ridges on each shore. Use the same height data to draw, follow, plan and pick.
+- [x] Check Free Play, the chart, visiting a rival, sea lanes, the camera and far edges. Keep overview and close zoom responsive.
+- [x] Generate continuous three-dimensional ground with gradual low hills and pronounced mountain ridges on each shore. Use the same height data to draw, follow, plan and pick.
 - [ ] Walk the same hill in both directions. Check routing, duration, foot speed, handoffs, paving and continuity through bends. Follow teams, field workers and expeditions.
-- [ ] Cut and fill the actual building site with a shovel. Check the first, partial, finished, cancelled and restored grades including neighbouring buildings and roads.
-- [ ] Dress dirt and stone roads along their full incline. Inspect junctions, verges, flags, shadows and straight and winding streets.
+- [x] Cut and fill the actual building site with a shovel. Check the first, partial, finished, cancelled and restored grades including neighbouring buildings and roads.
+- [x] Dress dirt and stone roads along their full incline. Inspect junctions, verges, flags, shadows and straight and winding streets.
 
 ## Work and place
 
