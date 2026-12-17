@@ -53,6 +53,8 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 **Decision · 2026-12-16.** Use a second bank in each seasonal atlas for snow. The [winter drawing pass](winter.mjs) tracks the final exposed pixels as the roof, foliage and later objects are painted. Overlaying a door, window or chimney removes those pixels from the roof. Split the original sheets halfway down before packing. All pivots and silhouettes match, including the cut timber frames. This increases texture memory and avoids making the renderer infer snow placement from sprite colours.
 
+**Decision · 2026-12-17.** Share the [chair, cask, glass and hod](trade-props.mjs) between the workshop and the lifting team. Render stave lines, an iron hoop, packing battens and the reflection on glass at the same detail as the workers' hands. Add the pole and slings only for transport.
+
 **Decision · 2026-12-17.** Turn a [cylindrical trunk](bark.mjs) in ground space. Intersect each camera ray with the bark and end grain. Use the same wood for [woodpiles](piles.mjs) and the 128 projected poses of `stockwood.png`. Keep a bare timber rack beside the working lodge. Its load comes from the game.
 
 **Decision · 2026-12-17.** Pin the shoulders of [garments and cloth](textiles.mjs) to the same rope drawn on the building. Let the hems move later than the shoulders. Save sixteen stages of motion per load and bank in `lines.png`. [The porch check](../game/view/porches_test.gd) follows a full rack of six bolts through reservation, pickup and restore.

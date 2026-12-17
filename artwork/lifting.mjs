@@ -36,14 +36,26 @@ const s=new Stage(72,52,9,2,[36,27])
 function draw(type,onAnimal){
   const half=onAnimal?16:21
   const step=x=>round(x*(onAnimal?.21:.50))
-  const line=(dy,c,a=-half,b=half)=>s.line(a,step(a)+dy,b,step(b)+dy,c)
+  function bar(span=half){
+    const x=span*2,y=round(2*span*(onAnimal?.21:.50))
+    s.fine(()=>{
+      for(const [j,color] of [ink,light,sun,0xbd6e34,oak,wood,ink].entries()){
+        s.line(-x,-y+j-3,x,y+j-3,color)
+      }
+      s.ellipse(x,y,2,3,ink)
+      s.ellipse(x,y,1,2,sun)
+      s.dot(x-1,y-1,shine)
+    })
+  }
   function strap(x,h){
-    const y=step(x)
-    s.line(x+1,y-h,x-2,y+h,ink)
-    s.line(x+2,y-h+1,x-1,y+h,0xb77237)
-    s.line(x+2,y-h+1,x,y,0xffdf83)
-    s.line(x+3,y-h+2,x,y+h,wood)
-    s.dot(x-1,y+1,shine)
+    const a=2*x,b=round(a*(onAnimal?.21:.50))
+    s.fine(()=>{
+      for(let j=0;j<6;j++){
+        s.line(a+j,b-h*2,a-4+j,b+h*2,[ink,light,oak,wood,sun,ink][j])
+      }
+      s.line(a,b,a+2,b-2,shine)
+      s.line(a-1,b+3,a-2,b+6,wood)
+    })
   }
   if(type===0){
     const u=2*half,v=2*step(half)
@@ -98,10 +110,10 @@ function draw(type,onAnimal){
       else hod(s,type===8)
     })
     if(!onAnimal){
-      line(-1,ink);line(0,light);line(1,oak);line(2,ink)
+      bar()
       strap(-8,2);strap(8,2)
     }else{
-      line(1,wood,-10,10);line(0,sun,-10,10)
+      bar(10)
       s.line(6,-6,5,2,wood);s.line(5,-6,4,2,light)
     }
   }else{
@@ -114,12 +126,28 @@ function draw(type,onAnimal){
       s.poly([[x-7,k],[x-3,k-7],[x+4,k-6],[x+5,k-3],[x-1,k]],tint[2])
       s.line(x-6,k-2,x-3,k-6,tint[3]);s.line(x+1,k+3,x+4,k+2,tint[0])
       s.dot(x,k+1,tint[3])
+      s.fine(()=>{
+        const u=x*2,v=k*2
+        s.poly([[u-13,v-2],[u-7,v-15],[u+8,v-12],[u+12,v-7],[u-2,v]],tint[2])
+        for(let i=0;i<20;i++){
+          const a=u+round(10*Math.sin(i*1.1))
+          const b=v-4-((i*3)%8)+round((a-u)*.13)
+          s.dot(a,b,i%2?tint[1]:tint[3])
+          if(type===3&&i%3===0)s.line(a,b,a+1,b+2,shine)
+        }
+        s.line(u-8,v-14,u-3,v-13,tint[3])
+        s.line(u+9,v-6,u+6,v+2,tint[0])
+        s.line(u+6,v+3,u+9,v+2,tint[2])
+        s.line(u-9,v+4,u-4,v+7,tint[2])
+        s.line(u-9,v+12,u+3,v+14,sun)
+        s.line(u-9,v+11,u+4,v+13,wood)
+      })
       for(const d of [-1,1]){
         s.line(x+d*5,k+6,x+d*9,step(x+d*9),wood)
         s.line(x+d*4,k+6,x+d*8,step(x+d*8),light)
       }
     }
-    line(-2,ink);line(-1,light);line(0,sun);line(1,wood);line(2,ink)
+    bar()
     if(onAnimal)strap(0,4)
     else {strap(-8,3);strap(7,3)}
   }
