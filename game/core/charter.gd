@@ -90,7 +90,7 @@ func status(cell: int) -> String:
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)
 			return "Packing" if cargo.is_empty() else "Packing  ·  " + Book.label(cargo)
-		return "Party  ·  " + Expedition.STAGES[s.mission.stage]
+		return "Party  ·  " + Expedition.status(s.mission)
 	if b.ready and b.kind in Book.GARRISONS:
 		if b.beds == 0:
 			return "No staff requested"

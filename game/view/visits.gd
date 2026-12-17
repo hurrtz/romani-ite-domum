@@ -20,7 +20,7 @@ static func screened(p: Vector2, group: Rect2) -> bool:
 	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
 
 static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
-	if m.stage == "packing":
+	if m.stage == "packing" or m.has("rally"):
 		return G.pos(m.post)
 	if m.stage == "meet":
 		return G.pos(m.cell)
@@ -41,7 +41,7 @@ static func sight(on) -> Rect2:
 		var group:=Rect2(Guests.position(s,0,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44))
 		return group.merge(Rect2(Guests.position(s,1,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44)))
 	var m: Dictionary = s.mission
-	if m.get("stage") not in ["out","back"]:
+	if m.get("stage") not in ["out","back"] or m.has("rally"):
 		return Rect2()
 	var area := Rect2()
 	for i in March.count(m):
@@ -62,7 +62,7 @@ static func collect(on, objects: Array) -> void:
 		if on.visible_area.has_point(p):
 			objects.append([p.y,"landmark",p,e,cell])
 	var m: Dictionary = s.mission
-	if m.is_empty() or m.stage=="packing":
+	if m.is_empty() or m.stage=="packing" or m.has("rally"):
 		return
 	var p := point(m,on.fraction,s)
 	if not on.visible_area.has_point(p):
@@ -72,6 +72,7 @@ static func collect(on, objects: Array) -> void:
 	else:
 		for i in March.count(m):
 			var pose := March.member(s,m,i,on.fraction)
+			if pose.y==Vector2.ZERO:continue
 			objects.append([pose.origin.y+2,"party",pose.origin,m,pose.x,i])
 
 static func sparkle(on, p: Vector2, t: float) -> void:

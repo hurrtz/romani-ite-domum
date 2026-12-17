@@ -3,18 +3,10 @@ extends RefCounted
 const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
-const Guard = preload("../core/garrison.gd")
 const CURVE := .22
 const SPACING := .5
 const TRAIN_GAP := .78
 const ORDER := [0,-1,1]
-
-const POSTS := {
-	"picket":[Vector2(-1,20)],
-	"post":[Vector2(-13,19),Vector2(9,19)],
-	"fort":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-11),Vector2(23,-11)],
-	"citadel":[Vector2(-12,23),Vector2(12,23),Vector2(-23,-24),Vector2(23,-24),Vector2(-38,14),Vector2(38,14),Vector2(0,-42)]
-}
 
 # The two axes are forward and across. Round just the bend so even a
 # guard on the outside of a corner keeps walking through the turn.
@@ -114,25 +106,22 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var delay := minf(SPACING,length*.13)
 	var phase := clampf(travel/length*(length+delay*last)-row*delay,0,length)
 	var along := length-phase if home else phase
-	var exit := minf(.47,length*.23) if crew else 0.0
+	var exit := minf(.23+.13*(index%2),length*.23) if crew else 0.0
 	var u := clampf((along-exit)/(1.-exit),0.,1.) if along<1. else along
 	var pose := sample(m.route,u)
 	var offset := (index%2*13.0-6.5) if crew and (index%2 or index+1<m.crew.size()) else 0.0
 	var across := G.unproject(pose.x).normalized().orthogonal()
-	pose.origin += G.project(across)*(offset/64.0)*smoothstep(0,.34,along)
+	pose.origin += G.project(across)*(offset/64.0)*smoothstep(0,.34,u)
 	if home:
 		pose.x *= -1
 		pose.y *= -1
 	var reach := minf(.98,length*.45)
 	if along < 1.:
-		var start := gate(s,m,index)
-		if along<exit and not s.is_empty():
-			var roster := Guard.roster(s,m.post)
-			var slot := roster.find_custom(func(g): return g.id == m.crew[index])
-			if slot>=0:
-				var station: Vector2 = POSTS[s.sites[m.post].kind][slot]
-				start = station.lerp(start,along/exit)
-		pose.origin += start*(1.-u)
+		pose.origin += gate(s,m,index)*(1.-u)
+		# A zero cross axis reserves the member's place inside the gate.
+		if crew and along<=exit:
+			pose.x=Vector2.ZERO
+			pose.y=Vector2.ZERO
 	if length-along < reach:
 		var finish := G.pos(m.cell)+meeting(m,index,home)
 		pose.origin = finish.lerp(pose.origin,smoothstep(0,reach,length-along))

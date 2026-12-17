@@ -120,7 +120,7 @@ func council_panel() -> void:
 	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
 	var status := "Unite three neighbours by agreement or battle to earn 70 shells."
 	if not s.mission.is_empty():
-		status = "%s   ·   %s" % [Atlas.NAMES[s.landmarks[s.mission.cell].id],Party.STAGES[s.mission.stage]]
+		status = "%s   ·   %s" % [Atlas.NAMES[s.landmarks[s.mission.cell].id],Party.status(s.mission)]
 	elif s.has("report"):
 		status = s.report.label
 	write(status,x+380,y+99,16,GOLD,heavy)
@@ -147,7 +147,7 @@ func council_panel() -> void:
 			else:
 				Pen.miniature(self,"outpost",place.id-Atlas.CULTURE,Rect2(pos+Vector2(9,8),Vector2(62,62)),1.0)
 			if key == s.mission.get("cell"):
-				desc = Party.STAGES[s.mission.stage]
+				desc = Party.status(s.mission)
 			elif place.resolved >= 0:
 				desc = Atlas.RELICS[place.id] if cache else "Trade or play games"
 			else:
@@ -253,7 +253,7 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 	var x := p.x
 	var y := p.y
 	var site: Dictionary = sim.s.landmarks[m.cell]
-	var line: String = Party.TITLES[m.choice]+"   ·   "+Party.STAGES[m.stage]
+	var line: String = Party.TITLES[m.choice]+"   ·   "+Party.status(m)
 	if m.cell != state.cell:
 		line = "Party committed to " + Atlas.NAMES[site.id]
 	centered(line,Rect2(x+15,y+251,624,41),21,IVORY,display)
@@ -271,7 +271,9 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 		if m.choice=="caravan":
 			desc = ("Bringing home    " if m.stage=="back" else "Travelling    ")+Book.label(m.pack)
 			Partners.goods(self,p+Vector2(26,365),m.pack)
-		if m.choice in Party.MATCHES:
+		if m.has("rally"):
+			desc = "The guards are gathering at the gate."
+		elif m.choice in Party.MATCHES:
 			desc = "Rounds won    %d  –  %d" % [Party.score(m),m.rounds.count(false)]
 		centered(desc,Rect2(x+15,y+311,624,41),17,MINT)
 		button(Rect2(x+156,y+421,342,48),"Follow the party","journey",true)

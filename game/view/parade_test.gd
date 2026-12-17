@@ -40,7 +40,12 @@ func run() -> void:
 		b.stock.ration = 6
 		assert(Party.begin(sim,target,site,"battle",6)=="")
 		sim.advance()
-		assert(sim.s.mission.stage == "out" and onsite()==1)
+		assert(sim.s.mission.stage=="out" and sim.s.mission.rally==0)
+		var forming:int=Party.assembly_ticks(sim.s,sim.s.mission)
+		for j in forming:
+			if j==4:await frame("gather%d"%culture)
+			sim.advance()
+		assert(sim.s.mission.stage=="out" and not sim.s.mission.has("rally") and onsite()==1)
 		for i in 31:
 			sim.advance()
 		await frame("sentry%d"%culture)
@@ -81,6 +86,6 @@ func onsite() -> int:
 	for item in items:
 		if item[1]=="watch":
 			var count: int = item[4].size()
-			assert(count <= Watch.POSTS[item[3].kind].size())
+			assert(count <= Watch.Book.GARRISONS[item[3].kind].capacity)
 			return count
 	return 0

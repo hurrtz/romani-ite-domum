@@ -11,7 +11,21 @@ const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "cara
 const MATCHES := ["battle","games"]
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
 
+# A funded party is committed. Allow its guards to come down from the
+# towers and reach the gate. Older expeditions are already on the path.
+static func assembly_ticks(s:Dictionary,m:Dictionary) -> int:
+	var b:Dictionary=s.sites[m.post]
+	var rear:bool=b.get("facing",1)<0
+	match b.kind:
+		"citadel":return 42 if rear else 23
+		"fort":return 34 if rear else 18
+	return 27 if rear else 15
+
+static func status(m:Dictionary) -> String:
+	return "Assembling at gate" if m.has("rally") else STAGES[m.stage]
+
 static func distance(m: Dictionary, alpha: float) -> float:
+	if m.has("rally"):return 0.
 	var along := (float(m.elapsed)+alpha)/TILE_TICKS
 	return m.route.size()-1-along if m.stage=="back" else along
 
@@ -252,6 +266,10 @@ static func advance(town) -> void:
 	if m.is_empty():
 		return
 	var e: Dictionary = s.landmarks[m.cell]
+	if m.has("rally"):
+		m.rally+=1
+		if m.rally>=assembly_ticks(s,m):m.erase("rally")
+		return
 	m.elapsed += 1
 	match m.stage:
 		"packing":
@@ -262,6 +280,7 @@ static func advance(town) -> void:
 			if m.choice=="caravan":
 				m.pack = goods
 			next(m,"out")
+			if m.choice in MATCHES:m.rally=0
 			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
 		"out":
 			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
@@ -310,6 +329,9 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
 		return false
+	if m.has("rally"):
+		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
+		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
 	if m.choice=="caravan" and m.stage!="packing":
 		if not m.get("pack") is Dictionary or m.pack!=Exchange.packs(e,m.stage=="back"):
 			return false

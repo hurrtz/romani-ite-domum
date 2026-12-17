@@ -3,7 +3,6 @@ extends RefCounted
 const Rounds=preload("rounds.gd")
 const Doors = preload("doors.gd")
 const Way = preload("walkway.gd")
-const March = preload("march.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
 const Guard = preload("../core/garrison.gd")
@@ -33,16 +32,30 @@ static func collect(on, objects: Array) -> void:
 		var p := G.pos(cell)
 		if on.visible_area.has_point(p):
 			var here := Guard.roster(s,cell)
-			if s.mission.get("post")==cell and s.mission.stage!="packing":
+			if s.mission.get("post")==cell and s.mission.stage!="packing" and not s.mission.has("rally"):
 				here = here.filter(func(g): return g.id not in s.mission.crew)
 			posts(on,objects,p,b,here)
 
-static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1) -> void:
+static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:
 	var moving := not v.is_zero_approx()
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
 	var id := Guard.identity(on.model.s,g)
 	var frame := step if step>=0 else int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
 	var side := (1 if v.x<0 or left else 0) + (2 if v.y<0 else 0)
+	if stairs>0.:
+		# Clip the lowered person at the stairwell. The near parapet is
+		# drawn over the last visible part of the figure by yard().
+		var sheet=Pen.PEOPLE[g.get("origin",on.model.s.culture)]
+		var index:=Pen.body(Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame)
+		var frame_box:=Pen.Frames.bounds(sheet,index)
+		var factor:float=size/sheet.DENSITY
+		var point:Vector2=(p-sheet.PIVOT*factor+Vector2(0,stairs*38.)).round()+frame_box.position*factor
+		var extent:Vector2=frame_box.size*factor
+		extent.y=minf(extent.y,p.y-point.y)
+		if extent.y>0.:
+			on.draw_texture_rect_region(Pen.Frames.texture(sheet,index),Rect2(point,extent),
+				Rect2(Pen.Frames.origin(sheet,index),extent/factor))
+		return
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
 	var rank := Guard.rank(g)
@@ -53,7 +66,6 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, l
 
 # Upper sentries stand on the wall platforms. Keep a space at the gate
 # for arriving guards and show all seven at a full citadel.
-const POSTS = March.POSTS
 const WALLS = Pen.Measurements.WALLS
 const RAMPARTS = preload("../art/ramparts_atlas.gd")
 const LEVELS := [2,3,6]
@@ -117,7 +129,10 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing)
 	var age:float=s.tick+alpha-g.arrived
 	if seat in LEVELS:
-		return {} if age<6. else patrol(kind,seat,(age-6.)*town.STEP,s.culture,facing)
+		if age<6.:return {}
+		var upstairs:=patrol(kind,seat,(age-6.)*town.STEP,s.culture,facing)
+		upstairs.stairs=1.-smoothstep(6.,12.,age)
+		return upstairs
 	if age<3.:return {}
 	var steps:=approach(s,g.station,patrol(kind,seat,0.,s.culture,facing).point)
 	var distance:=Way.span(steps)
@@ -128,6 +143,32 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	return {"point":point-G.pos(g.station),"walking":true,"left":toward.x<0,
 		"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
 
+# Follow the guard back from their exact position when the order was
+# funded, even if they had only just come through the gate at that time.
+static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
+	var s:Dictionary=town.s
+	var ticks:float=s.mission.rally+alpha
+	var start:=duty(town,g,seat,-float(s.mission.rally))
+	if start.is_empty():return {}
+	if seat in LEVELS:
+		if ticks>=6.:return {}
+		start.stairs=lerpf(start.get("stairs",0.),1.,smoothstep(0.,6.,ticks))
+		return start
+	var path:=approach(s,g.station,start.point)
+	var length:=Way.span(path)
+	if start.has("toward"):
+		var b:Dictionary=s.sites[g.station]
+		var station:=patrol(b.kind,seat,0.,s.culture,b.facing)
+		path=approach(s,g.station,station.point)
+		length=Rounds.PACE*(s.tick-s.mission.rally-g.arrived-3.)*town.STEP
+	var left:float=length-ticks*Rounds.PACE*town.STEP
+	if left<=0.:return {}
+	var route_length:=Way.span(path)
+	var p:=Way.along(path,left/route_length)
+	var direction:=Way.along(path,(left-1.)/route_length)-p
+	return {"point":p-G.pos(g.station),"toward":direction,
+		"frame":floori((length-left)*8./Rounds.STRIDE)%8,"gate":1.-smoothstep(0.,20.,left)}
+
 static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var layer:=p.y+(130 if guards and on.focus==guards[0].station else 17)
 	var posted:=[]
@@ -137,12 +178,15 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	var pupil:int=Guard.pupil(on.model.s,cell).get("id",-1) if teaching else -1
 	# Keep every position reserved during a mission or a training session.
-	var remaining:=Guard.roster(on.model.s,cell) if on.model.s.mission.get("post")==cell else guards
+	var mission:Dictionary=on.model.s.mission
+	var remaining:=Guard.roster(on.model.s,cell) if mission.get("post")==cell else guards
 	var positions:=Guard.positions(remaining)
 	for i in range(guards.size()-1,-1,-1):
 		var seat:int=positions[guards[i].id]
 		var studying:bool=pupil==guards[i].id
-		var stance:=duty(on.model,guards[i],seat,on.fraction)
+		var departing:bool=mission.has("rally") and guards[i].id in mission.crew
+		var stance:=gather(on.model,guards[i],seat,on.fraction) if departing else duty(on.model,guards[i],seat,on.fraction)
+		if stance.has("gate"):Doors.open_gate(on,cell,stance.gate)
 		if stance.is_empty():continue
 		# Draw the walk round a rear wall at street depth. Only a
 		# sentry already on the battlements can stand above a roof.
@@ -163,7 +207,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 		var pos:Vector2=p+stance.point
 		var walk:=Vector2.ZERO
 		if stance.walking:walk=Vector2.LEFT if stance.left else Vector2.RIGHT
-		soldier(on,pos,post[0],walk,post[2],stance.left,.81 if seat in LEVELS else 1.0,stance.frame)
+		soldier(on,pos,post[0],walk,post[2],stance.left,.81 if seat in LEVELS else 1.0,stance.frame,stance.get("stairs",0.))
 		if stance.has("lip"):
 			# Restore the crenellations in front of the boots. Both seasons
 			# came from this wall. Reflect the stone but keep the guard's face.

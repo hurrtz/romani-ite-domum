@@ -8,8 +8,8 @@ func run() -> void:
 	var waiting:=0
 	var pace:=0.
 	var frames:={}
-	for kind in Watch.POSTS:
-		for i in Watch.POSTS[kind].size():
+	for kind in Watch.Book.GARRISONS:
+		for i in Watch.Book.GARRISONS[kind].capacity:
 			var prev:Dictionary=Watch.patrol(kind,i,0.)
 			var facing:={}
 			for k in range(1,1201):

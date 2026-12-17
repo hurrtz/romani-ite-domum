@@ -63,7 +63,8 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 			var pose := March.member(s,m,index,alpha)
 			var p := pose.origin
 			if distance==0:
-				var station: Vector2 = March.POSTS.citadel[index] if m.choice in Party.MATCHES else March.gate(s,m,index)
+				var station:=March.gate(s,m,index)
+				if m.choice in Party.MATCHES:assert(pose.y==Vector2.ZERO)
 				assert(p.distance_to(G.pos(m.post)+station)<.1)
 				if index==0 and m.choice not in Party.MATCHES:
 					assert(p==G.pos(m.post)+March.Doors.entry(s,m.post))

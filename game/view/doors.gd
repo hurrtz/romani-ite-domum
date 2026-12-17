@@ -92,7 +92,7 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 			d=g.path.size()-1-d
 		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))
 	var mission: Dictionary=s.mission
-	if mission.get("post")==cell and mission.stage in ["out","back"]:
+	if mission.get("post")==cell and mission.stage in ["out","back"] and not mission.has("rally"):
 		var d:=Party.distance(mission,alpha)
 		level=maxf(level,smoothstep(0,.14,d)-smoothstep(.95,1.58,d))
 	return level

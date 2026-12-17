@@ -208,7 +208,7 @@ func report() -> void:
 	register(box,"council","See this journey")
 	var e: Dictionary = sim.s.landmarks[m.cell]
 	write(Atlas.NAMES[e.id],35,y+32,20,IVORY,display)
-	var state: String = Party.STAGES[m.stage]
+	var state: String = Party.status(m)
 	if m.choice in Party.MATCHES and m.stage == "meet":
 		state = "Rounds   %d  –  %d" % [Party.score(m),m.rounds.count(false)]
 	write(state,35,y+62,16,GOLD,heavy)
