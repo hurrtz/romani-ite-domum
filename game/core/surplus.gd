@@ -26,6 +26,7 @@ static func list_goods(town, cell: int, good: String, keep: int) -> String:
 	if good!=b.sale.good or keep!=b.sale.keep:
 		# Goods already on the road still arrive. Return them to the
 		# Hall the same way as cancelled ingredients at a trading house.
+		if b.progress>0.:town.Assignments.release(town,b)
 		b.sale.good=good
 		b.sale.keep=keep
 		b.sale.pair=false

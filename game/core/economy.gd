@@ -133,6 +133,7 @@ func order_menu(cell: int, banquet: bool) -> String:
 	if b.get("kind")!="inn" or not b.ready or b.closing:
 		return "Choose a working inn"
 	if banquet != b.get("banquet",false):
+		if b.progress>0.:Assignments.release(self,b)
 		b.banquet = banquet
 		b.progress = 0.0
 	return ""
@@ -144,6 +145,7 @@ func commission(cell: int, index: int, repeat_order: bool) -> String:
 	if index < -1 or index>=Book.COMMISSIONS.size():
 		return "Choose a merchant order"
 	if index!=b.order:
+		if b.progress>0.:Assignments.release(self,b)
 		b.progress = 0.0
 		b.order = index
 	b.repeat = repeat_order and index>=0

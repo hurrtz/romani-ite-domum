@@ -110,6 +110,40 @@ func exercise(kind:String,n:int) -> void:
 		b.progress=.37*span
 		at_departure(sim,cell,crew,1.)
 
+func change_order(kind:String) -> void:
+	var sim=game.Sim.new()
+	sim.begin(144,"village",1)
+	var cell:=Shift.fit(sim,kind,G.STEPS[1])
+	var b:Dictionary=sim.s.sites[cell]
+	var team:Array=b.crew.duplicate()
+	if kind=="factor":
+		assert(sim.commission(cell,0,true)=="")
+	if kind=="stall":
+		assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")
+		b.sale.pair=true
+	b.stock=sim.needs(b).duplicate()
+	var goods:Dictionary=b.stock.duplicate()
+	var balance:int=sim.s.shells
+	for k in 27:sim.work(cell)
+	var fraction:float=b.progress/sim.work_seconds(b)
+	assert(fraction>0. and fraction<1.)
+	# Reconfirming an order or toggling repeat keeps the people here.
+	match kind:
+		"inn":assert(sim.order_menu(cell,false)=="")
+		"factor":assert(sim.commission(cell,0,false)=="")
+		"stall":assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")
+	assert(b.crew==team and b.progress==fraction*sim.work_seconds(b))
+	match kind:
+		"inn":assert(sim.order_menu(cell,true)=="")
+		"factor":assert(sim.commission(cell,2,false)=="")
+		"stall":assert(sim.Surplus.list_goods(sim,cell,"log",16)=="")
+	assert(b.stock==goods and sim.s.shells==balance and not b.output and not b.progress)
+	assert(not b.has("crew") and Settlement.valid(sim.s),kind)
+	for id in team:
+		var resident:Dictionary=sim.s.people[id]
+		assert(resident.phase=="back" and resident.work_at==fraction)
+	if Craft.YARDS.has(kind):at_departure(sim,cell,team,fraction)
+
 func fair_exit(n:int) -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"village",n)
@@ -128,6 +162,7 @@ func fair_exit(n:int) -> void:
 func run() -> void:
 	start()
 	for n in 4:fair_exit(n)
+	for kind in ["inn","factor","stall"]:change_order(kind)
 	for kind in Craft.YARDS:
 		if kind=="pavilion":continue
 		for n in 4:await exercise(kind,n)
