@@ -351,7 +351,7 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
 	var b := G.pos(person.line.back())
 	var v := (b-a).normalized()
-	var along := clampf((person.position + alpha * person.velocity) / (person.line.size()-1),0,1)
+	var along := clampf((person.position - (1.0-alpha) * person.velocity) / (person.line.size()-1),0,1)
 	var door: bool = town.s.sites.has(person.line.back())
 	var start := a + handoff(v)
 	var end := b + handoff(-v)

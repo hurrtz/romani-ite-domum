@@ -7,7 +7,8 @@ const CARGO = preload("../art/freight.png")
 const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
 
 static func formation(centre: Vector2, v: Vector2, hands: int) -> Array:
-	var axis := Vector2(signf(v.x),signf(v.y)*.5)
+	# Keep each end in the same pair of hands when everyone turns.
+	var axis := Vector2(signf(v.x*v.y),.5)
 	if hands==3:
 		return [centre,centre+axis*16,centre-axis*16]
 	if hands==2:

@@ -234,9 +234,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var next := move_toward(p.position,target,pace * 10 / cost)
 	p.velocity = next - p.position
 	p.position = next
+	# Keep the distance actually travelled, even on the last fractional
+	# step. A renderer can interpolate a full tick up to every stop.
 	if next != target:
 		return
-	p.velocity = 0.0
 	if not p.loaded:
 		pickup(s,q)
 		if p.extra >= 0:
