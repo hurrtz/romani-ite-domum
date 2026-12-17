@@ -11,6 +11,7 @@ var furthest := 0.0
 var peak := 0.0
 var travel_peak := 0.0
 var close := 0
+var widest := 0.
 
 func _init() -> void:
 	var sim := Sim.new()
@@ -42,6 +43,8 @@ func _init() -> void:
 	print("Marching samples %d, largest move %.2f (on road %.2f), short separations %d" % [steps,peak,travel_peak,close])
 	assert(furthest < 90 and travel_peak < 2 and peak < 4)
 	assert(close==0 and steps>39000)
+	print("Maximum distance from path %.2f pixels"%widest)
+	assert(widest<9.5)
 	print("PASS smooth approach and departure on all bends, rank separation, scout, allied return, team and loaded caravan")
 	quit()
 
@@ -62,6 +65,8 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 			if distance==0:
 				var station: Vector2 = March.POSTS.citadel[index] if m.choice in Party.MATCHES else March.gate(s,m,index)
 				assert(p.distance_to(G.pos(m.post)+station)<.1)
+				if index==0 and m.choice not in Party.MATCHES:
+					assert(p==G.pos(m.post)+March.Doors.entry(s,m.post))
 			if distance==m.route.size()-1:
 				assert(p.distance_to(G.pos(m.cell)+March.meeting(m,index,m.stage=="back"))<.1)
 			furthest = maxf(furthest,center.distance_to(p))
@@ -69,6 +74,12 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 				var delta := p.distance_to(last[index])
 				peak = maxf(peak,delta)
 				if distance>2 and distance<m.route.size()-3:
+					var gap:=INF
+					for i in range(1,m.route.size()):
+						var a:=G.pos(m.route[i-1])
+						var b:=G.pos(m.route[i])
+						gap=minf(gap,p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b)))
+					widest=maxf(widest,gap)
 					travel_peak = maxf(travel_peak,delta)
 					steps += 1
 					for j in index:

@@ -68,18 +68,22 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 		else:
 			teaching = false
 	var slots: Array = POSTS[b.kind]
+	# Keep the sentry on their own wall while the others go down to
+	# the courtyard. The empty posts are reserved for the return.
+	var remaining := Guard.roster(on.model.s,cell) if on.model.s.mission.get("post")==cell else guards
 	for i in range(guards.size()-1,-1,-1):
-		var pos: Vector2 = p+slots[i]
+		var seat:=remaining.find(guards[i])
+		var pos: Vector2 = p+slots[seat]
 		var studying := teaching and i==0
 		var clock: float = b.drill*1.7 if studying else on.elapsed*.47+i*.7
-		var patrol: bool = b.kind=="picket" or studying or (i>=4 and i<6)
+		var patrol: bool = b.kind=="picket" or studying or (seat>=4 and seat<6)
 		var walk := Vector2.ZERO
 		if patrol and absf(sin(clock)) < .86:
 			walk = Vector2.RIGHT if cos(clock)>0 else Vector2.LEFT
 		if patrol:
 			pos += Vector2(6.5,2.5*signf(p.x-pos.x))*clampf(sin(clock),-.86,.86)
-		soldier(on,pos,guards[i],walk,studying,walk==Vector2.ZERO and pos.x>p.x,.81 if i in [2,3,6] else 1.0)
-		if i in [2,3,6]:
+		soldier(on,pos,guards[i],walk,studying,walk==Vector2.ZERO and pos.x>p.x,.81 if seat in [2,3,6] else 1.0)
+		if seat in [2,3,6]:
 			# Capstone under each raised guard.
 			var dir := signf(p.x-pos.x)
 			var a := pos+Vector2(-7,1-dir*3)

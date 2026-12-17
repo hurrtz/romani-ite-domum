@@ -26,6 +26,7 @@ func _init() -> void:
 	quit()
 
 func trip(steps: Array) -> void:
+	var state:={"sites":{G.HOME:{"ready":true,"facing":steps[0],"kind":"citadel"}},"culture":0}
 	var path := [G.HOME]
 	for step in steps:
 		path.append(path.back()+step)
@@ -36,7 +37,7 @@ func trip(steps: Array) -> void:
 		for step in steps.size()*Party.TILE_TICKS*6+1:
 			m.elapsed = floori(step/6.0)
 			for index in March.count(m):
-				var pose := March.member({},m,index,(step%6)/6.0)
+				var pose := March.member(state,m,index,(step%6)/6.0)
 				var p := pose.origin
 				if step>0:
 					var v: Vector2 = p-last[index]

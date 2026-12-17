@@ -45,7 +45,7 @@ static func meet(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 	var mule := p+March.meeting(m,1,false)
 	var saddle := mule-Vector2(0,23)
 	var sender := p+March.meeting(m,0,false)
-	var merchant := p+Vector2(sign_x*(42-23*smoothstep(0,.92,t)+23*smoothstep(5,6,t)),26)
+	var merchant := p+Vector2(sign_x*(42-23*smoothstep(0,.92,t)+23*smoothstep(5,6,t)),18)
 	var receive := merchant-Vector2(sign_x*6,15)
 	var deliver := sender+Vector2(-sign_x*5,-15)
 	var outbound: Array = order.send.keys()

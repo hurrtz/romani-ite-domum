@@ -64,7 +64,7 @@ static func count(m: Dictionary) -> int:
 	return 2 if m.stage=="back" and m.choice=="offer" else 1
 
 # The guard and the scout leave by the same sill. Line up a caravan
-# between the door and the flag, guide first when leaving with one mule.
+# through the opening, guide first when leaving with one mule.
 static func gate(s: Dictionary, m: Dictionary, index: int) -> Vector2:
 	var flag := G.pos(m.route[1])-G.pos(m.route[0])
 	var start := flag*.375 if s.is_empty() else Doors.entry(s,m.post)
@@ -87,11 +87,11 @@ static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: 
 	var at_door := 1.-pos if length==1 else 1.0-smoothstep(0,1.55,pos)
 	var at_host := pos if length==1 else 1.0-smoothstep(0,1.55,length-pos)
 	if at_door>0:
-		var first := approach(m,false)*G.HALF.length()
+		var first := G.pos(m.route[1])-G.pos(m.route[0])
 		pose.origin += first*minf(0,along)
 		pose.origin += (gate(s,m,index)-first*(gap*TRAIN_GAP))*at_door
 	if at_host>0:
-		var last := approach(m,true)*G.HALF.length()
+		var last := G.pos(m.route[-1])-G.pos(m.route[-2])
 		pose.origin += last*maxf(0,along-length)
 		pose.origin += (meeting(m,index,true)-last*(gap*TRAIN_GAP))*at_host
 	if m.stage=="back":
@@ -119,7 +119,7 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var pose := sample(m.route,u)
 	var offset := (index%2*13.0-6.5) if crew and (index%2 or index+1<m.crew.size()) else 0.0
 	var across := G.unproject(pose.x).normalized().orthogonal()
-	pose.origin += G.project(across)*(offset/64.0)*smoothstep(0,.64,u)
+	pose.origin += G.project(across)*(offset/64.0)*smoothstep(0,.34,along)
 	if home:
 		pose.x *= -1
 		pose.y *= -1
