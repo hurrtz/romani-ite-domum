@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
+const Selling = preload("selling.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
 const Watch = preload("../core/garrison.gd")
@@ -164,6 +165,8 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x+131,y+134,210,28),label,"workforce",false,"  ·  ".join(jobs)+"   ·   J","person",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and not b.has("hiring") and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
+	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.full_store(cell)):
+		working=false
 	var tone: Color = on.MINT if working else on.GOLD
 	var title:=status(sim,cell)
 	var size:=17
@@ -248,7 +251,12 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var hides := "%d here   ·   %d free" % [count,sim.available(cell,"hide")]
 			on.button(Rect2(p+Vector2(0,59),Vector2(184,36)),hides,"stock/hide",false,"Hides here and in transit","hide",15)
 			on.button(Rect2(p+Vector2(191,59),Vector2(135,36)),"Hide suppliers","chain/hide",false,"How hides reach your tanner","",14)
-			on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
+			var full: String=sim.full_store(cell)
+			if full and not on.game.watching:
+				var where:=Selling.outlet(sim,full)
+				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Make room for "+Book.GOODS[full].to_lower(),"shell",15)
+			else:
+				on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="lodge" and not on.game.watching:
 			foresters(on,sim,cell,p)
 		elif rows.is_empty():
@@ -274,6 +282,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
+	if b.kind=="stall" and b.ready and not b.closing:
+		Selling.details(on,b,p)
 	if b.kind=="factor" and b.ready and not b.closing:
 		if b.order<0:
 			on.lines("Choose one of six orders for the trading house. These merchants are independent of ships and the market.",p.x+3,p.y+29,312,15,on.FAINT,20)
@@ -315,7 +325,10 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			var sailed: bool = sim.s.has("launch_tick")
 			on.button(row,"Voyage record" if sailed else "Island charter","crossing" if sailed else "charter")
 		else:
-			on.button(Rect2(p,Vector2(159,36)),"High priority","priority",b.priority,"Deliver here first")
+			if b.ready and b.kind=="stall":
+				on.button(Rect2(p,Vector2(159,36)),"Sale terms" if b.sale.good else "Choose goods","selling",true,"Select the good to sell and how much to keep","shell",15)
+			else:
+				on.button(Rect2(p,Vector2(159,36)),"High priority","priority",b.priority,"Deliver here first")
 			on.button(Rect2(p+Vector2(167,0),Vector2(159,36)),"Resume" if b.paused else "Pause work","hold",b.paused)
 		row.position.y += 43
 		on.button(row,"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")

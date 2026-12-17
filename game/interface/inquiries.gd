@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Selling = preload("selling.gd")
 const Trace = preload("../core/supply_trace.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
@@ -58,7 +59,8 @@ static func advice(town, step: Dictionary) -> Array:
 				return ["No one is replanting","A forester can replant the stumps within five plots of the hut.","Plan a forester’s hut","choose/forester"]
 			return ["No one is replanting","Check the hut serving the grove. The forester needs a finished, connected workplace and permission to work.","Visit forester","inspect/%d"%step.hut]
 		"full":
-			return ["Rack full","The "+Book.GOODS[step.rack].to_lower()+" rack has no free space. A storehouse or a customer can make room.","Check stock","stock/"+step.rack]
+			var sale:=Selling.outlet(town,step.rack)
+			return ["Rack full","The "+Book.GOODS[step.rack].to_lower()+" rack is full. Sell spare stock from the Hall to make room for more deliveries.",sale[0],sale[1]]
 		"loop":return ["A supplier needs its own product","Check existing stock or import the missing good to finish the workshop.","Check stock","stock/"+step.good]
 	var b: Dictionary=town.s.sites[step.cell]
 	if b.kind in ["lodge","hunter"]:
@@ -118,7 +120,7 @@ func draw(on) -> void:
 				source(on,rect,steps[first+count-j-1])
 	var advice_row:=advice(town,steps.back())
 	var action: String=advice_row[3]
-	var actionable: bool=not (on.game.watching and action.begins_with("choose/"))
+	var actionable: bool=not (on.game.watching and (action.begins_with("choose/") or action.begins_with("selling/")))
 	on.write(advice_row[0],x+28,y+437,20,on.IVORY,on.display)
 	on.lines(advice_row[1],x+28,y+464,645,16,on.FAINT,22)
 	if actionable:

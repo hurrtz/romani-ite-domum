@@ -76,7 +76,7 @@ const LESSONS := [
 	[
 		["forester","sapling","Start a grove","Woodcutters leave stumps. Place a free forester’s hut within five plots. Foresters replant stumps on their own. Choose Plant a grove to mark empty meadows. Saplings take 32 seconds to mature."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
-		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. Feed households and supply the tannery with hides and water. If the hunter stops, check which rack is full."]
+		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. When a rack is full, build an Exchange under Village. Sell spare goods in pairs above your reserve at the Hall."]
 	],
 	[
 		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the joinery, two planks and one fitting make two pieces of furniture."],

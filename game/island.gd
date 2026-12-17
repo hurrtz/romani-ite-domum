@@ -1,5 +1,6 @@
 extends Node2D
 
+const Selling = preload("interface/selling.gd")
 const Inquiries = preload("interface/inquiries.gd")
 const Workforce = preload("interface/workforce.gd")
 const Workers = preload("view/workers.gd")
@@ -28,6 +29,7 @@ const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 const GAME_SECONDS_PER_SECOND := .5
 
+var selling := Selling.new()
 var inquiry := Inquiries.new()
 var workforce := Workforce.new()
 var shipment := Shipment.new()
@@ -545,7 +547,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["choose","plant","palette","road","extend","pave","flag","remove","buy","hold","priority","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["choose","plant","palette","road","extend","pave","flag","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -687,6 +689,8 @@ func act(command: String) -> void:
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
 		"speed": set_speed(int(arg))
+		"selling","sellgood","sellkeep","sellstart","sellstop":
+			selling.handle(self,parts[0],arg)
 		"merchants":
 			if sim.s.sites.get(selected,{}).get("kind")=="factor":
 				modal = "merchants"

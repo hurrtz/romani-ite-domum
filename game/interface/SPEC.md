@@ -84,6 +84,8 @@ From Council or the map, open a joined village. See how the village joined, its 
 
 In the storehouse, [choose a good](stores_test.gd) from the five shelves. Show island totals beside each option. Show the selected stock, incoming deliveries, target and outstanding amount at the store itself. Allow return to the Hall and keep the visiting town read-only.
 
+At a full hunter’s rack, link to the exchange or plan one. Choose a good, then choose the number of uncommitted units to keep at the Hall. Show live free counts, a quote for a pair and the minimum needed. Editing the draft leaves deliveries and work untouched. Applying changed terms or stopping sales returns unused goods through normal deliveries. An exchange may pause work. Its trade always follows village orders. See [sale controls](selling_test.gd).
+
 The trading house shows [all six merchant orders](merchants_test.gd), required goods, island totals and payout. Trace any item through supply. Allow a single shipment, repeated deliveries or cancellation. Show whether an order is active or already fulfilled.
 
 ## Campaign
