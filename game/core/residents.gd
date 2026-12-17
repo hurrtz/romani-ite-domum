@@ -1,0 +1,143 @@
+extends RefCounted
+
+const Trades = preload("trades.gd")
+const G = preload("grid.gd")
+const Book = preload("catalog.gd")
+const Communities = preload("communities.gd")
+const PACE := 1.48
+const PICKUP := 5
+
+static func start(s: Dictionary) -> void:
+	s.people = {}
+	s.next_person = 0
+	s.equipment = Trades.tools()
+	s.posts = {}
+	for cell in s.sites:
+		settle(s,cell)
+
+static func settle(s: Dictionary, cell: int) -> void:
+	var b: Dictionary = s.sites[cell]
+	if not b.ready or b.kind not in Book.RESIDENTS or b.has("family"):
+		return
+	b.family=[]
+	for i in Book.RESIDENTS[b.kind]:
+		var id: int = s.next_person
+		s.next_person += 1
+		b.family.append(id)
+		s.people[id]={"id":id,"home":cell,"trade":"","tool":"","phase":"idle","duty":"",
+			"site":-1,"seat":-1,"role":"","path":[],"position":0.0,"since":s.tick}
+
+static func name_of(s: Dictionary, id: int) -> String:
+	return Communities.citizen(s.culture,id)
+
+static func home(s: Dictionary, p: Dictionary) -> void:
+	p.phase="idle"
+	p.duty=""
+	p.site=-1
+	p.seat=-1
+	p.role=""
+	p.path=[]
+	p.position=0.0
+	p.since=s.tick
+
+static func held(p: Dictionary) -> String:
+	return Trades.KIT[p.role] if p.phase in ["fetch","collect"] else ""
+
+static func unclaimed(s: Dictionary, kit: String) -> int:
+	var n: int = s.equipment.get(kit,0)
+	for p in s.people.values():
+		if held(p)==kit:
+			n-=1
+	return n
+
+static func fit(town, kit: String) -> String:
+	if not Trades.LABELS.has(kit):
+		return "Choose the tool to make"
+	if town.available(G.HOME,"tools")<1:
+		return "Make a tool crate at a smithy or import one"
+	var s: Dictionary=town.s
+	s.sites[G.HOME].stock.tools-=1
+	s.equipment[kit]+=1
+	return ""
+
+static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, position := 0.0) -> void:
+	assert(not path.is_empty())
+	p.phase=stage
+	p.path=path
+	p.position=position
+	p.since=s.tick
+
+static func send(town, id: int, role: String, duty: String, cell: int, seat: int) -> void:
+	var s: Dictionary=town.s
+	var p: Dictionary=s.people[id]
+	assert(p.phase=="idle")
+	p.site=cell
+	p.seat=seat
+	p.role=role
+	p.duty=duty
+	if role in Trades.KIT and p.trade!=role:
+		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
+		leave(s,p,"fetch",town.route(p.home,G.HOME))
+	else:
+		leave(s,p,"out",town.route(p.home,cell))
+
+# Reverse a trip at the exact fractional distance already walked. Only the
+# leg to a job via the Hall needs another route to get all the way home.
+static func recall(town, p: Dictionary) -> void:
+	var s: Dictionary=town.s
+	if p.phase in ["idle","back"]:
+		return
+	var path := []
+	var pos := 0.0
+	var from: int = p.site
+	if p.phase in ["fetch","out","post"]:
+		path=p.path.slice(0,ceili(p.position)+1)
+		path.reverse()
+		pos=ceili(p.position)-p.position
+		from=path.back()
+	elif p.phase=="collect":
+		from=G.HOME
+	if from!=p.home:
+		var rest: Array=town.route(from,p.home)
+		assert(not rest.is_empty())
+		path.append_array(rest.slice(1 if path else 0))
+	if path.size()<2:
+		home(s,p)
+	else:
+		leave(s,p,"back",path,pos)
+
+static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE) -> float:
+	var path: Array=p.path
+	var pos: float=p.position
+	if path.size()<=1 or pos>=path.size()-1:
+		return pos
+	var i:=floori(pos)
+	return minf(path.size()-1,pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving))
+
+static func advance(town) -> void:
+	var s: Dictionary=town.s
+	for p in s.people.values():
+		if p.phase=="collect":
+			if s.tick-p.since>=PICKUP:
+				var kit: String=Trades.KIT[p.role]
+				assert(s.equipment[kit]>0)
+				s.equipment[kit]-=1
+				p.tool=kit
+				p.trade=p.role
+				leave(s,p,"out",town.route(G.HOME,p.site))
+			continue
+		if p.path.is_empty():
+			continue
+		p.position=distance(s,p,1.0)
+		if p.position<p.path.size()-1:
+			continue
+		p.path=[]
+		p.position=0.0
+		p.since=s.tick
+		match p.phase:
+			"back": home(s,p)
+			"fetch": p.phase="collect"
+			"out","post":
+				p.phase="ready"
+				if p.duty!="flag":
+					s.sites[p.site].present |= 1<<p.seat
