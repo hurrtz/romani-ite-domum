@@ -67,3 +67,9 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 - [Persistence](game/storage/SPEC.md) defines the promises made when leaving and resuming a settlement.
 
 **Open question · Owner playtest.** Does the starter charter give enough guidance and time to enjoy watching the village? Automated runs verify completion. The latest playtest established priorities for construction and crew scale. Further play will inform pacing.
+
+## The Lantern Route
+
+**Decision · 2026-12-17.** Make the campaign a voyage through five islands. Four settlements teach different trades and the last leaves the choice of community to the player. Each island has a local problem to solve and contributes to the same sea route. Keep the people, supplies, claims, journeys and workshops governed by the ordinary simulation. Leave an island running after the player meets its goal. Let the player replay an unlocked chapter or start free play at any time.
+
+Start the first chapter in a guided village. Begin the second with the Hall alone. Open later chapters in established districts to avoid repeating the same early building work. Make it possible to finish peacefully. Save chapter results independently of the current island and keep earlier progress when replaying.

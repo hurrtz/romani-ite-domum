@@ -39,3 +39,11 @@ Keep each new business useful even after finishing the charter. New build orders
 - [x] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
 
 The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. The [crew checks](../../../game/core/crews_test.gd), [handwork](../../../game/view/craft_test.gd), [household scenes](../../../game/view/porches_test.gd) and [handbook](../../../game/interface/handbook_test.gd) cover the operating trades.
+
+## The Lantern Route
+
+- [x] Open a painted harbour with Continue, loading, read-only help and sound settings. Check the real export and leave saves alone during menu navigation.
+- [ ] Author five maps and story chapters. Vary opening industries and let the player choose the final community. Test every chapter from its initial inventory.
+- [ ] Persist results and unlocks across sessions. Keep replay, a damaged record and continuing a finished settlement safe.
+- [ ] Illustrate chapter selection and the captain’s log. Guide each task with a direct route to working controls and use original voices for story events.
+- [ ] Test resuming a chapter and a finished voyage, replay, reaching the final harbour and playing on afterward.

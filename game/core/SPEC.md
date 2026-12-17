@@ -146,3 +146,17 @@ Each free harness reaching the Hall outfits one mule team. Give fitted teams a f
 A storehouse keeps up to eight units of one selected good for nearby orders. Replenishment normally follows workshop and building orders. A high priority storehouse can request earlier. Pausing suspends replenishment while allowing outgoing deliveries. Change or stop a stocking order to send spare supplies back to the Hall.
 
 The trading house offers [six commissions](catalog.gd) in any order. Request one shipment or a standing order. Keep food, containers and finished work in the order until packing ends after 14 seconds. Count and pay for a shipment once. The Harbour bell adds two shells. Even with that bonus the price stays below the cost of importing the whole order. Changing merchants restarts packing and sends unneeded stock back. Switching between one shipment and repeat preserves progress.
+
+## Campaign
+
+The Lantern Route gives five settlements a linked story. Every chapter has a permanent record of completed work on that island. Credit work in any order, including production already used or sold. Buying a finished good does not count as making it. Retiring a building leaves past accomplishments intact.
+
+| Chapter | Community | What advances the story |
+| --- | --- | --- |
+| First Light | Aurelia | Finish the seven charter goals at Alder Bay |
+| Winter Stores | Fjord Clans | Saw planks, plant saplings, bring back meat, tan hides and salt meat |
+| A Shared Road | Saffron League | Recover a cache, welcome a neighbouring settlement and complete a caravan or win friendly games |
+| Lantern Fair | Jade Rivers | Blow glass, press oil, ship a Lantern festival commission and host a banquet |
+| The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |
+
+Start each chapter on its own chart with fixed opening conditions. Later districts may include workshops, staffed streets and supplies at the start. Give no production or journey credit for them. The story is separate from the local charter. A solved chapter stays playable. A victory in battle and an accepted offer both qualify as a welcome.
