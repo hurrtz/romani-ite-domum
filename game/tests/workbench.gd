@@ -26,7 +26,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 		if id:
 			sounds.append(id)
 			var pin:=Sounds.source_point(sim,cell,id)
-			if site.kind in Pen.Measurements.HEARTHS or site.kind=="mint":
+			if site.kind in Pen.Measurements.MACHINES or site.kind=="mint":
 				var axis:=Pen.direction(culture,site.kind,step)
 				assert(Craft.axis(site.kind,culture,step)==axis)
 				assert(pin==G.pos(cell)+origin(site.kind,culture,id,sounds.count(id)-1)*axis)

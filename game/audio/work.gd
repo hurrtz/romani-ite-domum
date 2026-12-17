@@ -83,7 +83,7 @@ const SOUNDS := {
 	"foundry":preload("../art/ironbars_atlas.gd").CUES,
 	"smith":preload("../art/toolkits_atlas.gd").CUES,
 	"mint":[["hammer",.32],["coins",.7]],
-	"pan":[["water",.27,2.1,.65],["coins",.83]],
+	"pan":preload("../art/washing_atlas.gd").CUES,
 	"ranch":[["water",.094],["sift",.251],["cow",.426],["cloth",.857]],
 	"stable":[["water",.096],["sift",.232],["cloth",.527],["coins",.661],["hooves",.794,1.65,.964]],
 	"fold":[["fleece",.39],["scrape",.59]],
@@ -295,12 +295,12 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
 		if b.kind=="fitter" and id=="fire":return G.pos(cell)+Anchors.FORGES[town.s.culture]*side
-		if b.kind in Anchors.HEARTHS and (id=="fire" or (b.kind=="kiln" and id=="rake")):
-			return G.pos(cell)+Anchors.HEARTHS[b.kind][town.s.culture]*side
+		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
+			return G.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
 		if b.kind=="mine":
 			if id=="pail":
-				var pin:Vector2=Anchors.HEARTHS.mine[town.s.culture]
+				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]
 				pin.y=maxf(bench.at.y-36,pin.y-14)
 				return G.pos(cell)+(pin+Vector2(7,7))*side
 			if id=="sift":tool=Vector2(11,7) if b.progress<town.work_seconds(b)*.5 else Vector2(28,8)

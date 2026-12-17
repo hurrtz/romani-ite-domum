@@ -23,6 +23,9 @@ const BENCHES := {
 	"mine":{"at":Vector2(-2,22), "granite":Vector2(15,-13), "winch":Vector2(-5,-16), "pail":Vector2(4,-11), "sift":Vector2(28,-8)},
 	"foundry":{"at":Vector2(-2,26), "pour":Vector2(1,-17), "sizzle":Vector2(23,-5), "anvil":Vector2(32,7)},
 	"smith":{"at":Vector2(-3,26), "anvil":Vector2(4,-16), "hammer":Vector2(8,-14), "planks":Vector2(24,-5), "second":Vector2(42,0)},
+	"pan":{"at":Vector2(-3,27), "sift":Vector2(-15,-16), "coins":Vector2(24,-14)},
+	"mint":{"at":Vector2(-3,26), "fire":Vector2(-26,-20), "hammer":Vector2(-4,-16), "coins":Vector2(18,-16), "second":Vector2(32,-16)},
+	"glassworks":{"at":Vector2(-3,26), "breath":Vector2(-8,-20), "scrape":Vector2(3,-16), "crystal":Vector2(36,-16)},
 	"kiln":{"at":Vector2(-3,26), "rake":Vector2(-21,-15), "sift":Vector2(-18,2), "planks":Vector2(10,-12)},
 	"curer":{"at":Vector2(-3,26), "slice":Vector2(-6,-18), "sift":Vector2(-9,-22), "stitch":Vector2(12,-18), "cloth":Vector2(46,-23)},
 	"saddler":{"at":Vector2(-2,27), "scrape":Vector2(0,-19), "stitch":Vector2(0,-25), "coins":Vector2(0,-14), "cloth":Vector2(42,-27)},
@@ -38,7 +41,7 @@ const BENCHES := {
 	"brew":{"at":Vector2(-3,30), "water":Vector2(4,-22), "brew":Vector2(4,-22), "flag":Vector2(-15,-7)},
 	"tanner":{"at":Vector2(-2,31), "water":Vector2(-27,-10), "scrape":Vector2(12,-20), "cloth":Vector2(12,-10)},
 }
-const HEARTHS := {
+const MACHINES := {
 	"kiln":[Vector2(-22.5, 11.5), Vector2(-24, 10), Vector2(-27, 11.5), Vector2(-27, 13.5)],
 	"mine":[Vector2(-32.5, -5.5), Vector2(-9.5, 0.5), Vector2(-12, -0.5), Vector2(-30.5, 5)],
 	"foundry":[Vector2(-28, 11.5), Vector2(-38.5, 11.5), Vector2(-26.5, 10), Vector2(-27.5, 14.5)],

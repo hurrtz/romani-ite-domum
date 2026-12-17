@@ -2,8 +2,9 @@ extends "../tests/workbench.gd"
 
 func origin(kind:String,culture:int,id:String,repetition:int) -> Vector2:
 	var bench:Dictionary=Pen.Measurements.BENCHES[kind]
-	if id=="fire" or (kind=="kiln" and id=="rake"):
-		var mouth:Vector2=Pen.Measurements.HEARTHS[kind][culture]
+	if kind=="mint" and id=="coins" and repetition==1:return bench.at+Vector2(32,-16)
+	if (kind!="mint" and id=="fire") or (kind=="pan" and id=="water") or (kind=="kiln" and id=="rake"):
+		var mouth:Vector2=Pen.Measurements.MACHINES[kind][culture]
 		assert(mouth.x<0 and mouth.y<16)
 		return mouth
 	var pin:Vector2=bench[id]
@@ -26,7 +27,9 @@ func completed(kind:String,units:int,sounds:Array) -> void:
 		"smith":
 			var unit:=["fire","anvil","anvil","anvil","anvil","hammer","planks"]
 			assert(units==2 and sounds==unit+unit)
+		"pan":
+			assert(units==1 and sounds==["water","sift","sift","water","sift","sift","coins"])
 		_:assert(false,kind)
 
 func run() -> void:
-	await compare(["kiln","mine","foundry","smith"])
+	await compare(["kiln","mine","foundry","smith","pan"])

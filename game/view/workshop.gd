@@ -88,7 +88,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
 		return
 	match kind:
-		"pan","mint": metals(on,base,t,ratio,working,kind)
+		"mint": metals(on,base,t,ratio,working,kind)
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
@@ -116,11 +116,3 @@ static func metals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				on.draw_rect(Rect2(press-Vector2(6,2),Vector2(12,2)),SUN)
 				if phase>0.45:
 					Pen.icon(on,"coin",bench+Vector2(13,-6),16)
-		"pan":
-			if busy:
-				hand(on,role,bench-Vector2(15,0),Pen.Pose.STIR,t)
-				var pan := bench+Vector2(-4+3*sin(t*9),-10)
-				on.draw_line(pan-Vector2(7,0),pan+Vector2(7,0),INK,6)
-				on.draw_line(pan-Vector2(6,1),pan+Vector2(6,-1),Color("71cae7"),3)
-				if phase>0.25:
-					cloud(on,pan,t,Color("fff367"),true)

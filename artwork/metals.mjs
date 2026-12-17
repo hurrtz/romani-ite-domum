@@ -168,7 +168,7 @@ const entries=Object.entries(stations).map(([kind,rows])=>[
 ])
 export const origins=Object.fromEntries(entries.map(([k,rows])=>[k,rows.map(h=>local(h,h.mouth))]))
 export const springs=sluices.map(h=>local(h,h.spring))
-export const hearths='const HEARTHS := {\n'+entries.map(([kind,rows])=>
+export const machines='const MACHINES := {\n'+entries.map(([kind,rows])=>
   '\t"'+kind+'":'+points(rows,'mouth')+',').join('\n')+'\n}\n'
 
 export function metals(s,n,turf,window,smoke,pennant){
