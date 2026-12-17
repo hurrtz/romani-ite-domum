@@ -7,11 +7,11 @@ const Freight = preload("freight.gd")
 
 func feet(p: Dictionary, town, alpha: float) -> Array:
 	var centre := Life.person_pos(p,town,alpha)
-	var count: int = town.Relay.hands(town.s,p)
+	var count: int = Life.Haul.hands(town.s,p)
 	var v := G.pos(p.line.back())-G.pos(p.line.front())
 	if p.velocity<0 or (p.velocity==0 and not p.forward):
 		v *= -1
-	var group := Freight.formation(centre,v,count)
+	var group := Freight.formation(centre,v,count,Life.Haul.gather(town.s,p,alpha))
 	if Life.has_animal(p,town):
 		group.append(centre-Life.team_offset(p,town))
 	return group

@@ -37,7 +37,7 @@ func _init() -> void:
 			# endpoints of the next section are busy. Sample between ticks.
 			var here := Life.person_pos(p,town,tick%17/17.0)
 			var v := G.pos(p.line.back())-G.pos(p.line.front())
-			var group := Life.Freight.formation(here,v,town.Relay.hands(town.s,p))
+			var group := Life.Freight.formation(here,v,Life.Haul.hands(town.s,p),Life.Haul.gather(town.s,p,tick%17/17.0))
 			if Life.has_animal(p,town):
 				group.append(here-Life.team_offset(p,town))
 			for foot in group:

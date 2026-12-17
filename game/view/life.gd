@@ -7,6 +7,7 @@ const Fauna = preload("fauna.gd")
 const Fleet = preload("fleet.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
+const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
 const Colleagues = preload("colleagues.gd")
 const Pen = preload("brush.gd")
@@ -129,7 +130,15 @@ func create_groves() -> void:
 
 func collect_roadside(objects: Array) -> void:
 	var queues := {}
-	for q in model.s.freight.values():
+	var unloading := {}
+	for p in model.s.carriers:
+		if p.wait==2 and Haul.finished(model.s,p):
+			for item in p.receipt.loads:
+				unloading[item.order] = true
+	for key in model.s.freight:
+		if unloading.has(key):
+			continue
+		var q: Dictionary = model.s.freight[key]
 		if not q.aboard or (q.runner >= 0 and model.s.carriers[q.runner].loaded):
 			continue
 		var cell: int = q.path[q.cursor]
@@ -227,15 +236,16 @@ func _draw() -> void:
 	mules.clear()
 	for person in model.s.carriers:
 		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
-		if person.velocity < 0 or (person.velocity == 0 and not person.forward):
+		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
+		if not facing:
 			v *= -1.0
 		var p := person_pos(person,model,fraction)
 		if not visible_area.has_point(p):
 			continue
 		carriers[person.id] = p
-		var hands: int = model.Relay.hands(model.s,person)
+		var hands := Haul.hands(model.s,person)
 		if hands>1:
-			lifters[person.id] = Freight.formation(p,v,hands)
+			lifters[person.id] = Freight.formation(p,v,hands,Haul.gather(model.s,person,fraction))
 		if has_animal(person,model):
 			var mule := p - team_offset(person,model)
 			mules[person.id] = mule
@@ -339,7 +349,7 @@ static func handoff(v: Vector2) -> Vector2:
 	return Vector2(-16,12) if v.x < 0 else Vector2(24,13)
 
 static func has_animal(p: Dictionary,town) -> bool:
-	return p.mule or (p.loaded and town.s.freight[p.job].good == "mule")
+	return Haul.animal(town.s,p)
 
 static func team_offset(person: Dictionary,town) -> Vector2:
 	var v := G.pos(person.line.back()) - G.pos(person.line.front())
@@ -351,7 +361,7 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
 	var b := G.pos(person.line.back())
 	var v := (b-a).normalized()
-	var along := clampf((person.position - (1.0-alpha) * person.velocity) / (person.line.size()-1),0,1)
+	var along := Haul.along(person,alpha)
 	var door: bool = town.s.sites.has(person.line.back())
 	var start := a + handoff(v)
 	var end := b + handoff(-v)
@@ -367,7 +377,7 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	if has_animal(person,town):
 		# Reserve room on both sides of the centre line. At a door
 		# leave more of that width on the street side for the animal.
-		p += team_offset(person,town) * (1.0/3.0 if door else .5)
+		p += team_offset(person,town) * (1.0/3.0 if door else .5) * Haul.shift(town.s,person,alpha)
 	return p
 
 func ghost(obj: Array, tree: int) -> bool:
@@ -419,19 +429,21 @@ func find_person(at: Vector2) -> int:
 
 func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
-	var frame := int(elapsed*10 + person.badge)%8 if person.velocity else 0
-	var leading: bool = person.loaded and model.s.freight[person.job].good=="mule"
+	var frame := Haul.stride(model,person,fraction,true)
+	var load := Haul.goods(model.s,person)
+	var leading := load=="mule"
 	if person.get("harness",false) and not leading:
 		angle += 4
 	Pen.mover(self,Pen.MULES,angle,frame,point,0.68 if leading else 0.84)
-	if person.loaded and not leading:
+	if load and not leading:
 		Freight.panniers(self,point,person,direction,frame)
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
 	var walking: bool = person.velocity != 0
-	var frame := int(elapsed * (15.0 if walking else 3.2) + person.badge) % 8
-	var carrying: bool = person.loaded and not person.mule and model.s.freight[person.job].good!="mule"
+	var frame := Haul.stride(model,person,fraction)
+	var load := Haul.goods(model.s,person)
+	var carrying: bool = load!="" and not has_animal(person,model)
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	var group := lifters.has(person.id)
 	if show_marker and person.id == subject:
@@ -447,7 +459,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
-		Pen.cargo(self,model.s.freight[person.job].good,p,direction,frame,role)
+		Pen.cargo(self,load,p,direction,frame,role)
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
