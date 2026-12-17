@@ -12,6 +12,7 @@ const OPENINGS := {
 	"race":["medal","Race Gullhaven to light the coast. Both villages start on the same island layout."]
 }
 const SETTINGS := {
+	"landscape":["Landscape","Choose your coast and woodland."],
 	"size":["Island size","Change the coastline and the number of plots."],
 	"resources":["Resources","Choose the abundance of trees, outcrops and wildlife."],
 	"supplies":["Starting stock","Change the goods and shells in your Hall."]
@@ -54,7 +55,9 @@ func change(game, action: String, arg: String, index := 0) -> void:
 				return
 			game.next_seed = 144 if arg=="first" else randi_range(0,999999)
 		"option":
-			if arg in SETTINGS:
+			if arg=="landscape":
+				Options.choose_coast(game.next_options,index)
+			elif arg in SETTINGS:
 				game.next_options[arg] = clampi(index,0,2)
 		"mode":
 			if arg in OPENINGS:
@@ -93,11 +96,16 @@ func conditions(on, x: float, y: float) -> void:
 	on.write(OPENINGS[s.mode][1],x,y+115,16,on.FAINT)
 	i=0
 	for key in SETTINGS:
-		var top := y+142+i*55
-		on.write(SETTINGS[key][0],x,top+28,17,on.IVORY,on.heavy)
-		for n in 3:
+		var top := y+128+i*47
+		on.write(SETTINGS[key][0],x,top+26,17,on.IVORY,on.heavy)
+		var coast: bool = key=="landscape"
+		var options: Array = G.Shores.NAMES if coast else Options.LABELS[key]
+		var width := 480.0/options.size()
+		for n in options.size():
 			var command := "option/%s/%d"%[key,n]
-			on.button(Rect2(x+144+n*160,top,152,44),Options.LABELS[key][n],command,s.options[key]==n,SETTINGS[key][1])
+			var hint: String = G.Shores.DESCRIPTIONS[n] if coast else SETTINGS[key][1]
+			var rect := Rect2(x+144+n*width,top,width-7,40)
+			on.button(rect,options[n],command,s.options.get(key,0)==n,hint,"",14 if coast else 16)
 		i+=1
 	var supplies := Rect2(x,y+318,616,76)
 	on.plate(supplies,on.OCEAN)

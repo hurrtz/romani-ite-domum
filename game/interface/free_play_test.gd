@@ -52,6 +52,14 @@ func run() -> void:
 	hit("mode/race")
 	hit("culture/1")
 	await frame("race")
+	var coast: Dictionary = panel.preview.s.land
+	for n in [1,2,3,4,0,3]:
+		var before: Image = game.hud.sample.terrain
+		hit("option/landscape/%d"%n)
+		await frame("region%d"%n)
+		assert(game.hud.sample.current_region==n and game.hud.sample.terrain!=before)
+		assert(panel.preview.s.options.get("landscape",0)==n and G.Options.valid(panel.preview.s.options))
+		assert((panel.preview.s.land==coast)==(n==0))
 	var preview = panel.preview.s.duplicate(true)
 	assert(game.hud.sample.terrain!=initial and game.sim.s==stored)
 	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
@@ -70,5 +78,5 @@ func run() -> void:
 	hit("option/size/0")
 	press(KEY_ESCAPE)
 	assert(game.sim.s==preview and game.modal=="menu")
-	print("PASS free play, six-digit islands, resource counts, both starting stocks, matching rival and cancellation")
+	print("PASS free play across five landscapes, six-digit islands, resource counts, both starting stocks, matching rival and cancellation")
 	await finish()

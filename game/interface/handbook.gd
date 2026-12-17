@@ -97,7 +97,7 @@ const LESSONS := [
 const VOYAGES := [
 	["light","book","The Lantern Route","Choose Campaign at the main menu. Pick First Light to learn the charter. Later letters ask for new forests, supplies for winter, an ally and a festival. Bring all four shores together in the final chapter."],
 	["yard","shell","Keep your place","V opens the captain’s log in a chapter. Use its buttons to choose a site, inspect a workshop or visit Council. When you finish you can stay or open the route map. Replays keep your best time."],
-	["hall","chart","Design an island","Free play offers a village, a bare shore or a race. Click the seed to type a number. The same seed, size and resources give the same terrain. Starting stock changes the Hall. Continue resumes your latest autosave."]
+	["hall","chart","Design an island","Choose a village, a bare shore or a race. Click the seed to type a number. Use the same landscape, size, seed and resources to revisit an island. Starting stock changes the Hall. Continue opens your last autosave."]
 ]
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M"],
