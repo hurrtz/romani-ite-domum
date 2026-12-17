@@ -133,6 +133,8 @@ export const scenes = {
   sandpit: [['miller','Fill the bucket. I’ll pull it up.']],
   olive: [['farmer','Spread the net and shake the branches.']],
   oil: [['ranger','Just a few more olives for the press.']],
+  stall: [['envoy','What would you like to sell today?','Shopkeeper']],
+  stall1: [['carter','Two parcels, tied up tight.','Packer']],
   store: [['carter','Leave it here. I’ll make some room.']],
   terrace: [['cook','Three families under one roof!']],
   factor: [['envoy','Let’s see what the merchants need today.']],

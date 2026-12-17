@@ -340,6 +340,12 @@ const LINES := {
 	"oil": [
 		["Forester","Just a few more olives for the press.",preload("voice/oil-0.wav"),"ranger"],
 	],
+	"stall": [
+		["Shopkeeper","What would you like to sell today?",preload("voice/stall-0.wav"),"envoy"],
+	],
+	"stall1": [
+		["Packer","Two parcels, tied up tight.",preload("voice/stall1-0.wav"),"carter"],
+	],
 	"store": [
 		["Carrier","Leave it here. I’ll make some room.",preload("voice/store-0.wav"),"carter"],
 	],
