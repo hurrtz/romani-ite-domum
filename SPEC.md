@@ -66,4 +66,4 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 - [World presentation](game/view/SPEC.md), [artwork](artwork/SPEC.md) and [sound](game/audio/SPEC.md) define how activity is shown and heard.
 - [Persistence](game/storage/SPEC.md) defines the promises made when leaving and resuming a settlement.
 
-**Open question · Owner playtest.** Does the starter charter give enough guidance and time to enjoy watching the village? Automated runs verify completion. The owner’s first session will inform pacing.
+**Open question · Owner playtest.** Does the starter charter give enough guidance and time to enjoy watching the village? Automated runs verify completion. The latest playtest established priorities for construction and crew scale. Further play will inform pacing.

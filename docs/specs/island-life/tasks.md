@@ -15,14 +15,14 @@ Work from the [playtest goals](../../../SPEC.md) and [living specs](../../../DOC
 
 - [x] A felled tree leaves a lasting stump. Foresters select, plant and tend young trees. Provide a way to plant a new grove and to recover a timber shortage even on a bare shore. Test the computer player, restoration and interrupted work.
 - [x] Introduce visibly roaming game. Have a hunter track animals and return with meat for household meals and hide for the tannery. Verify sustainable supply, competing hunters and save resumption.
-- [ ] Expand every building category with useful workshops or facilities. Connect outputs to consumers, local trade and campaign goals. Include the new elevations, layered original art, labour, audio, placement, inspection, rates, handbook and recipes.
-- [ ] Test long settlements for supply deadlocks, road congestion, new objectives and all four communities from ordinary inventory.
+- [x] Expand every building category with useful workshops or facilities. Connect outputs to consumers and local trade. Include the new elevations, layered original art, labour, audio, placement, inspection, rates, handbook and recipes.
+- [x] Test long settlements for supply deadlocks, road congestion, new objectives and all four communities from ordinary inventory.
 
 ## Starting and resuming
 
 - [ ] Start on a dedicated menu. Preserve real play data on entry and exit. Provide continue, load, campaign, free play, sound, help and quit.
 - [ ] Give free play a reproducible island preview, size, resource richness, stock, opening, seed and cultural choice. Match terrain, simulation, navigation, discoveries, racing opponent and save data.
-- [ ] Provide a playable campaign with authored objectives, fresh islands, chapter progression and persistent outcomes. Allow replay and continued settlement.
+- [ ] Provide a playable campaign with authored objectives, fresh islands, objectives for the new trades, chapter progression and persistent outcomes. Allow replay and continued settlement.
 - [ ] Test older save versions, interruption and recovery, normal session lifecycle and campaign progress in disposable storage. Check Mac launch, speed, graphics, dialogue and effects.
 - [ ] Refresh the player guide and local gameplay film. Confirm the final app, review and consolidate the spec chain and record the remaining owner playtest questions.
 
@@ -38,4 +38,4 @@ Keep each new business useful even after finishing the charter. New build orders
 - [x] Harvest. A sand pit, an olive grove and an oil press.
 - [x] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
 
-The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. Still to check across these businesses are the handwork frames, crews, handbook and Mac playtest build.
+The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. The [crew checks](../../../game/core/crews_test.gd), [handwork](../../../game/view/craft_test.gd), [household scenes](../../../game/view/porches_test.gd) and [handbook](../../../game/interface/handbook_test.gd) cover the operating trades.

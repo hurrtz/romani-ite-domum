@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 43 building types and 31 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 57 building types and 40 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -14,12 +14,15 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 
 ## Things to try
 
-- Select a construction site and watch the ground worker level the ground. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63, plus waiting for deliveries. Larger workshops need several workers. Their inspection panels show who is on the way from the Hall.
+- Select a construction site and watch the shoveller level the plot. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63, plus waiting for deliveries. Larger workshops need several workers. Their inspection panels show who is on the way from the Hall.
 - Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
 - Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
 - Open **Food → Hunter’s hut** to see game in reach. A hunter follows tracks and returns to the flag with meat for household suppers and a hide for the tannery. Inspect hides to switch between the hunter and the cattle farm.
-- Click a road and add a flag to split a long stretch. Each section has its own worker. Two people carry planks, iron ore and stone. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules.
-- Press **E** and follow a rumour. Build and connect a watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
+- Click a road and add a flag to split a long stretch. Each section has its own worker. Two people carry planks, iron ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
+- Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
+- At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
+- Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
+- Press **E** and follow a rumour. Build and connect a picket, watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
 - Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
 - Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
 - Return to a joined village through **Council**. Keep the post staffed to send a loaded mule and earn trade income. Or choose a team for tug-of-war. A medal earns each participant 2 XP.
@@ -42,7 +45,7 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-The game resumes the autosave at launch. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.4 are upgraded on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
+The game resumes the autosave at launch. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.5 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
 
 The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
 
