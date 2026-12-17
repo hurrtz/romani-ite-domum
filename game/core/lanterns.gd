@@ -120,6 +120,8 @@ static func start(town, port: int, chosen: int) -> void:
 		sites.append_array(STRAIT)
 	for entry in sites:
 		var cell := G.at(entry[0],entry[1])
+		# These workshops stand on existing, levelled foundations.
+		s.earth[cell]=town.Relief.flat()
 		assert(town.can_build(cell,entry[2],false)=="",str(entry))
 		town.put(cell,entry[2],true)
 	if port>=3:

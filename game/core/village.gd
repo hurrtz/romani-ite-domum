@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Blueprint = preload("blueprints.gd")
+const Lots = preload("building_sites.gd")
 const Relief=preload("relief.gd")
 const Granite=preload("granite.gd")
 const Assignments = preload("assignments.gd")
@@ -291,6 +293,14 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 		return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
 	return ""
 
+# The instrument measures the ground. Ownership, field workers in transit,
+# supply routes and requirements of individual trades are checked separately.
+func capacity(cell:int) -> int:
+	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
+		or s.sites.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
+		return Blueprint.Size.NONE
+	return Lots.capacity(s,cell)
+
 # These conditions last until a board change, unlike a trip in progress.
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
@@ -346,7 +356,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "No route to a flag. Place a flag with F."
 	if Roadworks.crosses(closing,path):
 		return "Wait for the road to clear"
-	return ""
+	return Lots.issue(s,cell,kind)
 
 func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	var reason := can_build(cell, kind, auto_road, facing)

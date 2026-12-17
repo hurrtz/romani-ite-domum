@@ -2,7 +2,6 @@ extends "village.gd"
 
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
-const Blueprint = preload("blueprints.gd")
 const Calendar = preload("calendar.gd")
 const HZ := Calendar.HZ
 const STEP := 1.0 / HZ

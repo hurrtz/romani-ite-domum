@@ -26,6 +26,18 @@ const PLANS := {
 	"picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
 }
 
+enum Size { NONE, SMALL, MEDIUM, LARGE }
+const SIZES := ["Occupied", "Small", "Medium", "Large"]
+
+# Foundation area and construction effort are separate. A family cottage
+# fits a narrow lot. A mine's working levels extend down into the ridge.
+static func size_of(kind:String) -> int:
+	if kind=="hall":return Size.LARGE
+	if kind in ["house","mine","copperpit"]:return Size.SMALL
+	var volume:int=PLANS[kind][0]
+	if volume>=6:return Size.LARGE
+	return Size.MEDIUM if volume>=3 else Size.SMALL
+
 static func grade(kind: String) -> int:
 	return 2+PLANS[kind][0]
 

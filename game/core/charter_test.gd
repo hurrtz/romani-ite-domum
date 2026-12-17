@@ -24,8 +24,10 @@ func _init() -> void:
 			assert(town.build(G.at(4,0),"pier") == "")
 		for x in [-2,2,3]:
 			if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
+		var saw:=G.at(-2,2)
+		if town.capacity(saw)<Sim.Blueprint.Size.MEDIUM:saw=G.at(-1,0)
 		var queue := {
-			G.at(-2, 2): "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
+			saw: "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
 			G.at(2, 2): "house", G.at(2, 0): "house", G.at(4, 2): "wharf",
 			G.at(-2, 0): "fold", G.at(1, 4): "loom"
 		}

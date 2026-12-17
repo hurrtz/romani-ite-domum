@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Lots=preload("building_sites.gd")
 const G = preload("grid.gd")
 const People = preload("communities.gd")
 const Watch = preload("garrison.gd")
@@ -55,8 +56,11 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 			targets.append(cell)
 	var near := G.connected(ground)
 	for cell in near:
-		if not s.roads.has(cell) and G.offset(cell).length() >= 2.0:
-			places.append(cell)
+		if s.roads.has(cell) or G.offset(cell).length()<2.:continue
+		# New charts need a reachable site for at least a watch post.
+		# Old charts made before the relief survey keep their original draws.
+		if s.has("rise") and (G.offset(cell).length()<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
+		places.append(cell)
 	var distances := {}
 	for cell in targets:
 		var best := INF
