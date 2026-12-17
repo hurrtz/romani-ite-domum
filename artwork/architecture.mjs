@@ -1,4 +1,4 @@
-import {lookout,spire} from './lookouts.mjs'
+import {spire} from './lookouts.mjs'
 import { palette } from './pixels.mjs'
 
 import {facing,pilaster,honeysuckle} from './facing.mjs'
@@ -262,9 +262,5 @@ export function architecture({s,heritage,timberHouse,chimney,window,ink,wood,sun
     spire(s,x,y,w,h,tone,8,'sweep')
   }
 
-  function tower(x,y,r,h,roof,beacon=false){
-    lookout({s,x,y,r,h,heritage,tone:sahel?CLAY:(jade?PEARL:IVORY),
-      trim,roof,beacon,hall:frame()===0,red:BRICK,jade:PATINA,lantern,window})
-  }
-  return {house,tower,pagoda,trim}
+  return {house,pagoda,trim}
 }

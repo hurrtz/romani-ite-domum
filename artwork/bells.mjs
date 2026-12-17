@@ -36,16 +36,3 @@ export function bells(){
   }
   pack(s,'belfry',2)
 }
-
-export function chamber(s,x,y,tone){
-  s.bell=[x,y]
-  s.rect(x-9,y-4,18,14,0x211c29)
-  for(const d of [-1,1]){
-    s.rect(x+d*9-1,y-4,2,14,tone[1])
-    s.stroke(x+d*9-1,y-4,x+d*9-1,y+9.5,tone[5])
-    s.line(x+d*8,y+1,x+d*4,y-3,tone[2])
-    s.stroke(x+d*8,y+1.5,x+d*4,y-2.5,tone[4])
-  }
-  s.stroke(x-8,y-1,x+8,y-1,metal[1])
-  s.stroke(x-8,y-1.5,x+8,y-1.5,metal[4])
-}
