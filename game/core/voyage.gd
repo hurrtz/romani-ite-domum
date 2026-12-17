@@ -13,6 +13,8 @@ func begin(world_seed: int, mode: String, culture := 0) -> void:
 		s.roads.clear()
 		s.carriers.clear()
 		s.freight.clear()
+		s.erase("turns")
+		s.erase("last_supplier")
 		put(G.HOME,"hall",true)
 		s.sites[G.HOME].stock = {"log":3,"bread":2}
 		s.shells = 0
