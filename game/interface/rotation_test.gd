@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift = preload("../tests/shift.gd")
 const Watch = preload("../core/garrison.gd")
 
 func run() -> void:
@@ -8,8 +9,7 @@ func run() -> void:
 	sim.begin(144,"village",3)
 	var site := G.at(-3,2)
 	assert(sim.build(site,"post")=="")
-	for i in 510:
-		sim.advance()
+	assert(Shift.until(sim,func():return Watch.roster(sim.s,site).size()==2,1450))
 	game.act("inspect/"+str(site))
 	await frame("entry")
 	hit("garrison")
@@ -37,8 +37,7 @@ func run() -> void:
 	assert(sim.s.guards[1].station==G.HOME and sim.s.guards[3].station==site)
 	var other := G.at(2,2)
 	assert(sim.build(other,"post")=="")
-	for i in 600:
-		sim.advance()
+	assert(Shift.until(sim,func():return Watch.roster(sim.s,other).size()==2,1450))
 	assert(Watch.roster(sim.s,G.HOME).is_empty())
 	game.act("garrison")
 	game.act("change")

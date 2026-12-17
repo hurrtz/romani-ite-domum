@@ -14,7 +14,7 @@ func run() -> void:
 	click(game.world.to_global(G.pos(cell)))
 	assert(sim.s.sites[cell].kind == "post")
 	var walking := false
-	for i in 550:
+	for i in 1450:
 		sim.advance()
 		if not walking and sim.Garrison.marching(sim.s,cell):
 			for j in 17:
