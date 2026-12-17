@@ -15,6 +15,6 @@ Continue the owner's [Island life](../island-life/tasks.md) playtest in the orig
 - [x] Check the shapes and materials of occupied buildings and the impression of scale. Improve any site that is hard to distinguish from its neighbours. Carry the changes through winter, night and construction.
 - [x] Compare five [coasts](../../../game/core/shores.gd), their [trees](../../../artwork/arboretum.mjs) and seasonal weather. Verify [routes through the campaign](../../../game/tests/route_test.gd), [directions to discoveries](../../../game/core/approaches_test.gd), [rivals](../../../game/core/harbour_race_test.gd), [harbours](../../../game/view/headlands_test.gd) and [older islands](../../../game/storage/landscapes_test.gd).
 - [x] Trace workshop delays through this island’s actual orders. Cover active construction, busy roads, waits for wildlife and forestry, other sources, storehouses and a rival.
-- [ ] Review common bottlenecks under sustained demand. Check that household food and two-output trades can keep working when one product is in surplus.
+- [x] Review common bottlenecks under sustained demand. Check that household food and two-output trades can keep working when one product is in surplus.
 - [ ] Add further destinations for late trade. Link new businesses to supplies, transport, neighbours, construction, paid work, illustrated workers and the player guide.
 - [ ] Compare normal-speed play and busy 4× scenes. Re-check the packaged game, music, voices and loading over a long session. Regenerate the gameplay preview and consolidate the living specs.
