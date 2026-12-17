@@ -18,6 +18,7 @@ const PLACES := [Vector2(1,-6),Vector2(-40,-7),Vector2(41,-7)]
 # Leave room between the hitching rails and the eight parcel places.
 const HITCH := [Vector2(29,-12),Vector2(-27,-14),Vector2(-12,-1),Vector2(13,-1)]
 const HANDLER := [0,0,1,2]
+const APPROACH:=1.08
 
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	if person.phase!="ready" or person.duty!="flag": return {}
@@ -76,17 +77,22 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 # A small lateral offset keeps departures and returning people distinct.
 static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var path: Array=p.path
-	var from:=stop(s,p,path.front(),path[1])
-	var to:=stop(s,p,path.back(),path[-2])
 	var remaining: float=path.size()-1-u
 	var post:bool=p.phase=="post" or p.get("reversing")=="post"
 	var shoulder:float=-4.5+(p.id%4)*3.0
 	if post:shoulder=3.0+p.id%3
 	if p.has("reversing"):shoulder=-shoulder
+	# Only the first and last approach can use a door, rail or work
+	# station. Do not look up either end in the middle of a street.
+	if u>=APPROACH and remaining>=APPROACH:
+		return Way.street(path,u,Vector2.ZERO,Vector2.ZERO,shoulder)
+	var from:=stop(s,p,path.front(),path[1]) if u<APPROACH else Vector2.ZERO
+	var to:=stop(s,p,path.back(),path[-2]) if remaining<APPROACH else Vector2.ZERO
 	# On the last part of a shift change use the yard, starting at
 	# its one street entrance and going round to the assigned station.
-	if p.home!=G.HOME and p.duty!="flag" and p.site in [path.front(),path.back()] and s.sites.has(p.site):
-		var leaving:bool=path.front()==p.site
+	var leaving:bool=u<APPROACH and path.front()==p.site
+	var arriving:bool=remaining<APPROACH and path.back()==p.site
+	if (leaving or arriving) and p.home!=G.HOME and p.duty!="flag" and s.sites.has(p.site):
 		var d:=u if leaving else remaining
 		var gate:=Doors.entry(s,p.site)
 		var spot:=from if leaving else to
@@ -97,7 +103,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 				return Way.along(steps,1.-d/.86)
 			if leaving:from=gate
 			else:to=gate
-			shoulder*=smoothstep(.86,1.08,d)
+			shoulder*=smoothstep(.86,APPROACH,d)
 	var rails:=Vector2i(int(not s.sites.has(path.front())),int(not s.sites.has(path.back())))
 	return Way.street(path,u,from,to,shoulder,rails)
 
