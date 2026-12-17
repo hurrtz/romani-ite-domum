@@ -73,7 +73,7 @@ At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **
 
 Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.15 upgrade on load. The Hall now has one entrance. Old roads through the Hall reconnect around it. For a boxed-in foundation, free an adjacent plot or set a flag on the street beside it. Keep a separate manual save if you plan to use an earlier app. Unfinished buildings keep their share of completed work. Already planted trees keep growing. An older chapter retains its original Meadow coast. Replaying a chapter uses its new landscape. The first new save keeps the earlier valid file as its backup.
 
-The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
+The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. For a shorter example, open `dist/Alderwake-Barracks.mp4`. The captain follows a trainee to the Hall and shows how to claim land with a Watch post. Enable English subtitles in the player for a transcript. The app and movies are local build products.
 
 ## Work on the game
 
@@ -92,5 +92,6 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
 | `scripts/tour` | Record a new gameplay preview using Godot and FFmpeg with H.264 and AAC support. |
+| `scripts/guard-tour` | Record the 46-second guide to recruitment and borders. Also requires the [local speech tool](game/audio/SPEC.md). Use `--probe` to check the sequence without encoding or generating the voice. |
 
 [Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. No publishing or external hosting is configured.
