@@ -354,6 +354,7 @@ func _process(delta: float) -> void:
 	if front:
 		welcome.clock += delta
 		daybreak.render(size,welcome.clock)
+		sound.dance.stop()
 		sound.mix_frame(delta,false,modal!="title",0.0)
 		hud.queue_redraw()
 		return
@@ -423,6 +424,10 @@ func _process(delta: float) -> void:
 	world.life.focus = selected if close_up else -1
 	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
+	if not sound.silent and sound.music and modal.is_empty() and speed>0:
+		sound.dance.listen(shown(),speed,GAME_SECONDS_PER_SECOND,accumulator,center,magnification,size)
+	else:
+		sound.dance.stop()
 	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
 	if not sound.silent and modal=="" and speed>0:
 		var listen: int = sim.s.mission.cell if council.following else world.life.focus

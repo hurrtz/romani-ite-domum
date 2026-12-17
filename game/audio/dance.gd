@@ -1,0 +1,45 @@
+extends AudioStreamPlayer
+
+const Fair=preload("../core/fair.gd")
+const G=Fair.G
+const TUNES:=[
+	{1:preload("dances/guild1.mp3"),2:preload("dances/guild2.mp3"),4:preload("dances/guild4.mp3")},
+	{1:preload("dances/dyers1.mp3"),2:preload("dances/dyers2.mp3"),4:preload("dances/dyers4.mp3")},
+	{1:preload("dances/pilots1.mp3"),2:preload("dances/pilots2.mp3"),4:preload("dances/pilots4.mp3")},
+	{1:preload("dances/lanterns1.mp3"),2:preload("dances/lanterns2.mp3"),4:preload("dances/lanterns4.mp3")}
+]
+const TRIM:=[0.0,0.0,.4,1.3]
+var guest:=0
+var distance:=0.0
+
+# The animation clock holds the note position, even on a restored island.
+# Swap arrangements on speed changes. Never transpose the instrument.
+func listen(town, speed: int, step_rate: float, between: float, center: Vector2, zoom: float, screen: Vector2) -> void:
+	var f: Dictionary=town.s.get("fair",{})
+	if f.get("stage")!="open" or not TUNES[f.guest].has(speed):
+		stop()
+		return
+	var b: Dictionary=town.s.sites[f.site]
+	var offset: Vector2=(G.pos(f.site)-center)*zoom
+	var edge:=maxf(absf(offset.x)/screen.x,absf(offset.y)/screen.y)
+	if edge>.56 or b.paused or b.closing or not town.Assignments.ready(b) or not town.connected(f.site):
+		stop()
+		return
+	distance=smoothstep(.22,.56,edge)
+	guest=f.guest
+	var tune: AudioStreamMP3=TUNES[guest][speed]
+	var time: float=(b.progress+between)/(speed*step_rate)
+	if time>=tune.get_length()-.035:
+		stop()
+		return
+	# On slow frames the simulation caps catch-up time. Correct drift
+	# larger than a fraction of a beat without seeking every audio buffer.
+	if stream!=tune or not playing or absf(time-get_playback_position())>.19:
+		stream=tune
+		volume_db=-35.0
+		play(time)
+
+func mix(delta: float, level: float) -> float:
+	if not playing:return 0.
+	volume_db=move_toward(volume_db,-13.6+level+TRIM[guest]-distance*32.0,delta*50.)
+	return (1.0-distance)*34.
