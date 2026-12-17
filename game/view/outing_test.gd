@@ -4,7 +4,7 @@ const Shift=preload("../tests/shift.gd")
 const Life=preload("life.gd")
 const Errands=preload("errands.gd")
 const Settlement=preload("../storage/settlement.gd")
-const TASK:={"hunter":"hunt","lodge":"harvest","forester":"tending"}
+const TASK:=Errands.Residents.Field.TASK
 
 func assign(sim,kind:String,n:int) -> int:
 	sim.begin(144,"village",n)
@@ -78,7 +78,10 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 	var b:Dictionary=sim.s.sites[cell]
 	var task:Dictionary=b[TASK[kind]]
 	var trail:Array=task.trail
-	var times:Array=Errands.Residents.Field.CLOCK[kind].times(task)
+	var times:Array=[]
+	if kind=="quarry":
+		for f in [.28,.536,.806,.868,.966,1.]:times.append(sim.Granite.moment(task,f))
+	else:times=Errands.Residents.Field.CLOCK[kind].times(task)
 	var first:float=times[stage-1] if stage else 0.
 	var take:=lerpf(first,times[stage],.56)
 	while b.progress<take:

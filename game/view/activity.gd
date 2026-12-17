@@ -21,7 +21,6 @@ static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVect
 static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2Array:
 	var home := G.pos(cell)
 	var kind: String = town.s.sites[cell].kind
-	var sill:=Way.Doors.entry(town.s,cell)
 	if kind=="pier":
 		if lane.is_empty():lane=channel(town,cell,true)
 		var planks:=dock(cell,lane,true)
@@ -29,12 +28,8 @@ static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2
 		path.append(planks[1])
 		return path
 	if kind=="quarry":
-		var ways:Array=town.gathering_routes(cell,kind)
-		if ways:
-			var trail:Array=ways.front()
-			var ridge:=G.pos(trail[-1])
-			var toward:=(G.pos(trail[-2])-ridge).normalized()
-			return Way.trail(town.s,trail,sill,ridge+Vector2(toward.x*19,12))
+		var trail:Array=town.Granite.path(town,cell)
+		if trail:return town.Granite.route(town.s,trail)
 	return Way.yard(town.s,cell,Vector2(12,21))
 
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:

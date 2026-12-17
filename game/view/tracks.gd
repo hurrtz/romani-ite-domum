@@ -47,7 +47,11 @@ func refresh(town, life, version:=0) -> void:
 	trails.clear()
 	for cell in routes:
 		if routes[cell].size()<2:continue
-		trails[cell]=life.tours[cell] if life.tours.has(cell) else feet(town.s,routes[cell])
+		var path:Array=routes[cell]
+		if town.s.sites[path.front()].kind=="quarry":
+			trails[cell]=town.Granite.route(town.s,path)
+		elif life.tours.has(cell):trails[cell]=life.tours[cell]
+		else:trails[cell]=feet(town.s,path)
 	queue_redraw()
 
 func _draw() -> void:

@@ -5,17 +5,16 @@ const Pen=preload("brush.gd")
 const Way=preload("walkway.gd")
 const Workshop=preload("workshop.gd")
 
-# Fractions of the existing quarry shift. The hammer contacts the rock
-# on the sixth of eight poses, four times before the return journey.
-const LEAVE:=.018
-const CUT:=.28
-const STRIKE:=.064
-const HAUL:=CUT+4*STRIKE
-const YARD:=.806
-const FASTEN:=.842
-const RETURN:=.868
-const ENTER:=.983
-const LOWER:=.966
+const Granite=preload("../core/granite.gd")
+const LEAVE:=Granite.LEAVE
+const CUT:=Granite.CUT
+const STRIKE:=Granite.STRIKE
+const HAUL:=Granite.HAUL
+const YARD:=Granite.YARD
+const FASTEN:=Granite.FASTEN
+const RETURN:=Granite.RETURN
+const ENTER:=Granite.ENTER
+const LOWER:=Granite.LOWER
 const Materials=preload("../art/materials_atlas.gd")
 const INK:=Color("362633")
 const TWINE:=Color("ffd079")
@@ -27,11 +26,10 @@ const STACK:=[Vector2(6,-9),Vector2(-6,9),Vector2(18,-3),Vector2(-18,3),Vector2(
 const DEPTH:=[0,2,4,3,5,1]
 
 static func head(s: Dictionary, cell:int) -> Vector2:
-	var sign_x:=Pen.direction(s.culture,"quarry",s.sites[cell].facing)
-	return Pen.Measurements.PULLEYS[s.culture]*sign_x
+	return Granite.head(s,cell)
 
-static func ground(tip: Vector2) -> Vector2:
-	return Vector2(tip.x*.79,25.-absf(tip.x)*.17)
+static func ground(tip:Vector2) -> Vector2:
+	return Granite.ground(tip)
 
 static func stack(tip: Vector2, n: int) -> Vector2:
 	var axis:=-signf(tip.x)
@@ -54,12 +52,6 @@ static func lift(tip: Vector2, output: int, phase: float) -> Vector2:
 	var x:=lerpf(from.x,tip.x,smoothstep(0,.62,u))
 	return Vector2(lerpf(x,to.x,smoothstep(.55,.98,u)),y)
 
-static func returning(s: Dictionary, cell: int, station: Vector2, path: PackedVector2Array) -> PackedVector2Array:
-	var trail:=PackedVector2Array([G.pos(cell)+station])
-	Way.around(trail,G.pos(cell),Way.side_of(station),G.STEPS.find(s.sites[cell].facing))
-	trail.append_array(path.slice(1))
-	return trail
-
 static func direction(path: PackedVector2Array, u: float) -> Vector2:
 	return (Way.along(path,u+.015)-Way.along(path,u-.015)).normalized()
 
@@ -69,30 +61,25 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	var working:bool=town.producing(cell)
 	var extra:float=town.STEP*town.rate(site.kind)*alpha if working else 0.
 	var time:float=site.progress+extra
-	var phase:=clampf(time/town.work_seconds(site),0.,1.)
+	var shift:Dictionary=site.get("cutting",{})
+	var phase:=Granite.phase(shift,time)
+	var motion:=Granite.motion(s,cell,shift,phase,path)
 	var home:=G.pos(cell)
 	var tip:=head(s,cell)
-	var foot:=ground(tip)+Vector2(-signf(tip.x)*14,8)
-	var place:=path[0]
+	var place:Vector2=motion.pos
+	var u:float=motion.walk
 	var facing:=Vector2.RIGHT
 	var pose:=Pen.Pose.WALK
 	var frame:=int(time*12)%8
 	var stone:=Vector2.INF
 	if phase<CUT:
-		var u:=clampf((phase-LEAVE)/(CUT-LEAVE),0.,1.)
-		place=Way.along(path,u)
 		facing=direction(path,u)
 	elif phase<HAUL:
-		place=path[-1]
-		var routes:Array=town.gathering_routes(cell,"quarry")
-		if routes:
-			facing=Vector2(signf(G.pos(routes[0][-1]).x-place.x),0)
+		facing=Vector2(signf(G.pos(G.pick(path[-1])).x-place.x),0)
 		pose=Pen.Pose.STRIKE
 		frame=floori((phase-CUT)*8./STRIKE)%8
 	elif phase<YARD:
-		var trail:=returning(s,cell,foot,path)
-		var u:=1.-(phase-HAUL)/(YARD-HAUL)
-		place=Way.along(trail,u)
+		var trail:PackedVector2Array=motion.route
 		facing=-direction(trail,u)
 		pose=Pen.Pose.TOW
 		frame=int(time*9)%8
@@ -107,14 +94,10 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 		var axle:=place-Vector2(0,8)
 		stone=axle+(stone-axle).limit_length(16.)
 	elif phase<RETURN:
-		place=home+foot
 		facing=Vector2(signf(tip.x),0)
 		pose=Pen.Pose.STIR
 	else:
-		var way:=Way.yard(s,cell,foot)
-		var u:=clampf((ENTER-phase)/(ENTER-RETURN),0.,1.)
-		place=Way.along(way,u)
-		facing=-direction(way,u)
+		facing=-direction(motion.route,u)
 	return {"pos":place,"facing":facing,"pose":pose,"frame":frame,"phase":phase,"stone":stone,
 		"visible":phase>=LEAVE and phase<ENTER}
 
@@ -159,7 +142,7 @@ static func crane(on, cell: int, p: Vector2) -> void:
 	var count:int=sim.amount(cell,"stone")
 	var b:Dictionary=sim.s.sites[cell]
 	var time:float=b.progress+(sim.STEP*sim.rate("quarry")*on.fraction if sim.producing(cell) else 0.)
-	var phase:=clampf(time/sim.work_seconds(b),0.,1.)
+	var phase:=Granite.phase(b.get("cutting",{}),time)
 	var held:=phase>=YARD
 	var block:=p+lift(tip,b.output,phase)
 	var rest:=p+tip+Vector2(0,13)

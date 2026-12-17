@@ -55,6 +55,8 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.progress>0:
 		return true
 	match b.kind:
+		"quarry":
+			return town.full_store(cell)=="" and not town.Granite.path(town,cell).is_empty()
 		"lodge":
 			return town.full_store(cell)=="" and (b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty())
 		"forester":

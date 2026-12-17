@@ -57,6 +57,7 @@ static func advice(town, step: Dictionary) -> Array:
 		"assembly":return ["Site under construction","This supplier has its materials. The building crew must finish before production starts.",label,visit]
 		"crew":return ["Waiting for staff","Open the crew list to check who is travelling and which tools the job needs.",label,visit]
 		"wildlife":return ["Waiting for game","The hunter needs a deer or hare within five plots. Give the local animals time to return or try another clearing.",label,visit]
+		"granite":return ["No granite left","No outcrop is in reach. Build stonecutters near another outcrop or import stone through the Hall.","Plan stonecutters","choose/quarry"]
 		"trees":return ["Waiting for timber","No mature tree is free. Newly planted saplings take 32 seconds to grow.",label,visit]
 		"forester":
 			if step.hut<0:

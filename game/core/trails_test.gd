@@ -51,9 +51,11 @@ func _init() -> void:
 		b.ready=true
 		b.progress=.1
 		if kind=="lodge":assert(sim.Woodland.begin(sim.s,origin))
+		else:assert(sim.Granite.begin(sim,origin))
 		assert(sim.field_trips()[origin]==[origin,through,source])
 		assert(sim.build(through,"house",false,-G.SIDE)=="Wait for the worker to return")
 		if kind=="lodge":sim.Woodland.finish(sim,b)
+		else:sim.Granite.release(sim,b,false)
 		b.progress=0.
 		assert(sim.build(through,"house",false,-G.SIDE)=="")
 		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source+G.SIDE,source]])

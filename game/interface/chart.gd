@@ -483,11 +483,13 @@ func detail(on,p: Vector2) -> void:
 			action = "Visit council"
 	else:
 		var feature: String = "tree" if s.stumps.has(pin) else s.land[pin]
-		if feature!="tree":
-			Pen.Frames.draw(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,15 if feature else 0),1.55,Pen.stone(s) if feature else Color.WHITE)
+		if feature=="rock":
+			Pen.rock(on,s,pin,spot.get_center()+Vector2(0,15),1.55,on.game.world.life.frost)
+		elif feature!="tree":
+			Pen.Frames.draw(on,Pen.NATURE,15,spot.get_center(),1.55)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
 		if feature=="rock":
-			description = "Work granite here from stonecutters nearby. Mines and gold washers also need outcrops."
+			description = "%d stone blocks left. A stonecutter can work this outcrop from up to three plots away. The final block clears the ground."%sim.Granite.left(s,pin)
 		elif feature=="tree":
 			var form := Grove.form(s,pin)
 			var art := form+Grove.MODELS if s.stumps.has(pin) else form

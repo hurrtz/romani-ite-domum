@@ -128,6 +128,8 @@ static func working(town, cell: int, step: Dictionary) -> String:
 		return "assembly"
 	if town.Assignments.status(maker):
 		return "crew"
+	if maker.kind=="quarry" and not town.gathering_routes(cell,"quarry"):
+		return "granite"
 	if maker.kind=="hunter" and not maker.has("hunt"):
 		if town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty():
 			return "wildlife"

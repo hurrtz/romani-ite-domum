@@ -159,8 +159,7 @@ func create_groves() -> void:
 				if cell % 3 == 0:
 					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(G.seed_key(cell)),4)] if season != 3 else 39,.85)
 			"rock":
-				var ridge: int = ROCKS[posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),ROCKS.size())]
-				prop(p,ridge,rng.randf_range(.85,1.14))
+				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
 				var patch := rng.randf()
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
@@ -324,7 +323,8 @@ func _draw() -> void:
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
 			if tours.has(cell) and site.kind in Activity.WORKERS and model.Assignments.ready(site) and (model.producing(cell) or (site.ready and site.progress>0)):
-				objects.append(Activity.worker(model,cell,tours[cell],fraction)+[cell])
+				var path:PackedVector2Array=Activity.tour(model,cell) if site.kind=="quarry" else tours[cell]
+				objects.append(Activity.worker(model,cell,path,fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
@@ -530,7 +530,9 @@ func _draw() -> void:
 				if obj[3]%4==2:
 					Pen.street_light(self,obj[2],night)
 			"stack": draw_queue(obj[2],obj[4])
-			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
+			"prop":
+				if obj.size()>5:Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost)
+				else:Pen.winter(self,obj[3],obj[2],obj[4])
 			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
@@ -701,7 +703,7 @@ func ghost(obj: Array, tree: int) -> bool:
 		"prop":
 			if obj[3] not in ROCKS:
 				return false
-			Pen.winter(self,obj[3],obj[2],obj[4],pale)
+			Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost,pale)
 	return true
 
 # Hit-test what was actually drawn. Unit tests can also exercise the

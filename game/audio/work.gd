@@ -242,7 +242,8 @@ static func work(town, cell: int, old: float) -> String:
 		var repeat: float = cue[2] if cue.size()>2 else 0.0
 		if cue.size()>3 and b.progress>cue[3]*span:
 			continue
-		if crossed(old,b.progress,cue[1]*span,repeat):
+		var mark:float=town.Granite.moment(b.cutting,cue[1]) if b.has("cutting") else cue[1]*span
+		if crossed(old,b.progress,mark,repeat):
 			if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
 			return cue[0]
 	return ""
@@ -287,8 +288,8 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
 	if b.has("tending"):return G.pos(b.tending.tree)
 	if b.kind=="quarry" and id=="granite":
-		var ways:Array=town.gathering_routes(cell,"quarry")
-		if ways:return G.pos(ways[0][-1])
+		var path:Array=town.Granite.path(town,cell)
+		if path:return G.pos(path[-1])
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)

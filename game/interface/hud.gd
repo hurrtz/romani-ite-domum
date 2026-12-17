@@ -381,7 +381,7 @@ func world_tip() -> void:
 	elif sim.s.stumps.has(cell):
 		tooltip("Clearing  ·  Available for building or planting",pointer,MINT)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
-		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite outcrop"
+		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite  ·  %d blocks left"%sim.Granite.left(sim.s,cell)
 		if sim.s.regrowth.has(cell):
 			feature += " sapling  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)

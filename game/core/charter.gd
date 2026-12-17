@@ -140,6 +140,15 @@ func status(cell: int) -> String:
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if full_store(cell)!="":
 		return "Output store full"
+	if b.kind=="quarry":
+		if b.has("cutting"):
+			var step:=Granite.phase(b.cutting,b.progress)
+			if step<Granite.CUT:return "Walking to the granite"
+			if step<Granite.HAUL:return "Splitting a block"
+			if step<Granite.YARD:return "Hauling stone"
+			return "Hoisting the block"
+		if not gathering_routes(cell,"quarry"):return "No reachable granite left"
+		if not Granite.available(self,cell):return "Waiting for a free rock face"
 	if b.kind == "lodge":
 		if b.has("harvest"):
 			return Woodland.LABELS[Woodland.phase(b.harvest,b.progress)]
@@ -187,6 +196,7 @@ func retire(cell: int) -> String:
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
 	Woodland.finish(self,b)
+	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
 	finish_salvage()

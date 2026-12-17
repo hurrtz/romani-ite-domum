@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Relief=preload("relief.gd")
+const Granite=preload("granite.gd")
 const Assignments = preload("assignments.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
@@ -262,8 +263,6 @@ func gathering_routes(cell: int, kind: String) -> Array:
 	return footpaths[key]
 
 # Keep both halves of an outdoor shift clear until the worker returns.
-# A quarry route is chosen on the current terrain. The other jobs have
-# an explicit trail, which can run past a new building plot.
 func field_trips() -> Dictionary:
 	var trips:={}
 	for cell in s.sites:
@@ -271,9 +270,7 @@ func field_trips() -> Dictionary:
 		if b.has("harvest"):trips[cell]=b.harvest.trail
 		elif b.has("tending"):trips[cell]=b.tending.trail
 		elif b.has("hunt"):trips[cell]=b.hunt.trail
-		elif b.kind=="quarry" and b.ready and b.progress>0:
-			var ways:=gathering_routes(cell,"quarry")
-			if ways:trips[cell]=ways.front()
+		elif b.has("cutting"):trips[cell]=b.cutting.trail
 	# Cancelling a plot or clearing a lodge does not remove a route
 	# while the resident is still on it. Another job may start here.
 	for p in s.people.values():

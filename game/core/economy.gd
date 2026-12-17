@@ -392,6 +392,8 @@ func walk() -> void:
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return Blueprint.seconds(site.kind)
+	if site.has("cutting"):
+		return Granite.seconds(site.cutting)
 	if site.has("hunt"):
 		return Hunter.times(site.hunt).back()
 	if site.has("tending"):
@@ -425,6 +427,7 @@ func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready or b.paused or not Assignments.ready(b) or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
+	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	return full_store(cell)=="" and missing(cell).is_empty()
 
 func full_store(cell: int) -> String:
@@ -584,6 +587,7 @@ func work(cell: int) -> void:
 	var recipe: Dictionary = Book.RECIPES[b.kind]
 	if not producing(cell):
 		return
+	if b.kind=="quarry" and not Granite.begin(self,cell):return
 	if b.kind == "lodge" and not b.has("harvest"):
 		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
 			return
@@ -593,6 +597,8 @@ func work(cell: int) -> void:
 		deposit(b,Book.products(b.kind))
 		if b.kind == "lodge":
 			Woodland.finish(self,b)
+		elif b.kind=="quarry":
+			Granite.release(self,b,true)
 		b.progress = 0.0
 
 func advance() -> void:

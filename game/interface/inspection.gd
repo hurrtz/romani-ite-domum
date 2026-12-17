@@ -94,6 +94,11 @@ static func details(sim, cell: int) -> String:
 				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
 				return "%s   ·   %d cuts brought home" % [sim.Wildlife.NAMES[animal.kind],b.output]
 			return "%d cuts brought home" % b.output
+		"quarry":
+			var stone:=0
+			for way in sim.gathering_routes(cell,"quarry"):
+				stone+=sim.Granite.left(sim.s,way.back())
+			return "%d cut   ·   %d blocks in reach"%[b.output,stone]
 		"forester": return "%d planted   ·   %d plots marked" % [b.output,sim.s.plots.values().count(cell)]
 		"light": return "Ships follow the light home at night."
 	var r: Dictionary = Book.RECIPES[b.kind]
