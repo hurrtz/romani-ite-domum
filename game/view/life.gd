@@ -488,10 +488,8 @@ func draw_house(cell: int, p: Vector2) -> void:
 		draw_set_transform(Vector2.ZERO)
 	if kind == "lodge":
 		var gate: Vector2 = p + model.Woodland.GATE
-		Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),int(elapsed*7)%8,gate+Vector2(12,-7),0.66)
-		for n in mini(4,model.amount(cell,"log")):
-			var end := gate + Vector2(-9,-2-n*3)
-			Forestry.trunk(self,end,end+Vector2(19,-9),0.58)
+		Forestry.stockpile(self,gate,model.amount(cell,"log"))
+		Pen.mover(self,Pen.FLAGS,model.s.culture,int(elapsed*7)%8,gate+Vector2(10,4),.84)
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))

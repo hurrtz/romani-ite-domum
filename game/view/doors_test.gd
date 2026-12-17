@@ -68,7 +68,7 @@ func run() -> void:
 			if shot.phase==Wood.Phase.CUT:
 				assert(opening==0)
 			if shot.phase==Wood.Phase.STORE:
-				assert(shot.log_start.distance_to(rack)<31)
+				assert(minf(shot.log_start.distance_to(rack),shot.log_end.distance_to(rack))<31)
 				if shot.fraction<=.24:
 					assert(shot.pos==rack)
 					trail.stacked=true

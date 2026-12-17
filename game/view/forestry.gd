@@ -5,6 +5,9 @@ const Doors = preload("doors.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Trees = preload("../core/forester.gd")
+const STOCK = preload("../art/stockwood_atlas.gd")
+const SLOTS := [Vector2(-12,-7),Vector2(-5,-3.5),Vector2(2,0),Vector2(-8.5,-10.5),Vector2(-1.5,-7),Vector2(-5,-14)]
+const RACK := Vector2(32,-16)
 const TREES = preload("../art/timber.png")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
@@ -36,6 +39,32 @@ static func along(points: PackedVector2Array, ratio: float) -> Vector2:
 			return points[i-1].lerp(points[i],left/span)
 		left -= span
 	return points[-1]
+
+# Follow the changing slope of the trail without growing shorter at a bend.
+# The same oblique projection is used to paint each orientation of the wood.
+static func axis(angle: float) -> Vector2:
+	return Vector2(45*cos(angle),22.5*sin(angle))
+
+static func yaw(vector: Vector2) -> float:
+	return atan2(vector.y*2.0,vector.x)
+
+static func load_at(gate: Vector2, n: int) -> Vector2:
+	return gate+SLOTS[clampi(n,0,SLOTS.size()-1)]
+
+static func towed(points: PackedVector2Array, tree_pos: Vector2, side: float, ratio: float) -> Dictionary:
+	var along_trail := 1.0-ratio
+	var p := along(points,along_trail)
+	var behind := along(points,along_trail+.09)
+	var v := (along(points,along_trail-.025)-behind).normalized()
+	if v.is_zero_approx():
+		v=Vector2(-side,.15)
+	var first := tree_pos+Vector2(2*side,-6)
+	var start := first.lerp(p-v*13+Vector2(0,-3),smoothstep(0,.29,ratio))
+	var angle := yaw(Vector2(side,.14))
+	var last := along(points,along_trail+.36)-p
+	if not last.is_zero_approx():
+		angle=lerp_angle(angle,yaw(last),smoothstep(.05,.46,ratio))
+	return {"pos":p,"facing":v,"start":start,"end":start+axis(angle)}
 
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
@@ -71,32 +100,31 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			pose = Pen.Pose.STRIKE
 			rate = 12
 		Wood.Phase.HAUL:
-			p = along(path_points,1-fraction)
-			direction = (p-along(path_points,1.02-fraction)).normalized()
-			if direction == Vector2.ZERO:
-				direction = Vector2(-side,0.3)
+			var tilt := towed(path_points,tree_pos,side,fraction)
+			p=tilt.pos
+			direction=tilt.facing
 			pose = Pen.Pose.TOW
 			rate = 9
-			log_start = p - direction * 13 + Vector2(0,-3)
-			var behind := along(path_points,1.38-fraction)
-			var axis := (behind-p).normalized()
-			var drag := Vector2(side,0.14).lerp(axis,smoothstep(0.03,0.46,fraction))
-			# A log lies flat on the 2:1 ground plane even when the path
-			# turns sharply beside the lodge.
-			drag.x = signf(drag.x) * maxf(absf(drag.x),0.67)
-			drag.y = clampf(drag.y,-0.5,0.5)
-			log_end = log_start + drag.normalized()*37
+			log_start=tilt.start
+			log_end=tilt.end
 		Wood.Phase.STORE:
 			p = path_points[0]
-			direction = Vector2(1,0)
 			pose = Pen.Pose.STIR
 			rate = 8
-			var finish := p + Vector2(-9,-7)
-			var home := signf(path_points[1].x-p.x)
-			var rack := finish if home>0 else finish+Vector2(24,-12)
+			var tilt := towed(path_points,tree_pos,side,1.0)
+			var entry := yaw(tilt.end-tilt.start)
+			var dest := yaw(RACK)
+			if cos(dest-entry)<0:
+				dest+=PI
+			var rack := load_at(p,town.amount(cell,"log"))
 			var stacked := smoothstep(0,.27,fraction)
-			log_start = (p+Vector2(12*home,-8)).lerp(rack,stacked)
-			log_end = log_start + Vector2(home*33,-10).lerp(Vector2(home*24,-12*home),stacked)
+			var centre: Vector2 = (tilt.start+tilt.end)*.5
+			centre=centre.lerp(rack+RACK*.5,stacked)
+			centre.y-=sin(stacked*PI)*5
+			var pivot := axis(lerp_angle(entry,dest,stacked))*.5
+			log_start=centre-pivot
+			log_end=centre+pivot
+			direction=Vector2(signf(centre.x-p.x),0)
 			if stacked>=1:
 				var waypoint:=G.pos(cell)+Vector2(1,23)
 				var porch:=G.pos(cell)+sill
@@ -163,16 +191,20 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 			var leaf := p+Vector2(current.side*(20+i*4+t*9),2-14*sin(t*PI)+i%4)
 			on.draw_rect(Rect2(leaf.round(),Vector2(3,2)),Color("edf7ec" if on.frost>.44 else ("92b735" if i%2 else "edd758"),1.0-t))
 
-static func trunk(on: Node2D, a: Vector2, b: Vector2, width := 1.0) -> void:
-	on.draw_line(a+Vector2(0,3),b+Vector2(0,3),Color("33273565"),10*width)
-	for pair in [[0,10,"3e2927"],[0,8,"73372d"],[-1,5,"9b4e2c"],[-2,3,"c27536"],[-3,1,"f3a849"]]:
-		var offset := Vector2(0,pair[0]*width)
-		on.draw_line(a+offset,b+offset,Color(pair[2]),pair[1]*width)
-	for i in [0.2,0.45,0.8]:
-		var p := a.lerp(b,i)
-		on.draw_line(p-Vector2(1,3)*width,p+Vector2(1,2)*width,Color("713a2a"),1)
-	for ring in [[5,"382736"],[4,"faba60"],[2,"a35933"],[1,"ffe289"]]:
-		on.draw_circle(a,ring[0]*width,Color(ring[1]))
+static func trunk(on: Node2D, a: Vector2, b: Vector2, shadow := true) -> void:
+	if shadow:
+		on.draw_line(a+Vector2(0,4),b+Vector2(0,4),Color("33273565"),8)
+	var frame := posmod(roundi(yaw(b-a)*64/PI),128)
+	Pen.Frames.draw(on,STOCK,frame,(a+b)*.5)
+
+static func stockpile(on: Node2D, gate: Vector2, count: int) -> void:
+	for n in mini(3,count):
+		var shadow := load_at(gate,n)+Vector2(4,6)
+		on.draw_line(shadow,shadow+RACK,Color("261b3261"),9)
+		on.draw_circle(shadow+RACK,4.0,Color("261b3245"))
+	for n in mini(SLOTS.size(),count):
+		var a := load_at(gate,n)
+		trunk(on,a,a+RACK,false)
 
 static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
