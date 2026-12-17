@@ -16,7 +16,7 @@ Open in a centered 16:10 window. Aim for 1440 × 900 points where the display al
 
 ## Island menu
 
-On launch, offer Continue when a readable automatic save exists, Free play, Load island, How to play, Sound and voices and Quit. Use the up and down arrows and Enter to choose. Never expose a manual save button or a building shortcut on the title. In play, offer a return to the main menu with a save. Use the protection and error paths in [local saves](../storage/SPEC.md).
+On launch, offer Continue when a readable automatic save exists, Campaign, Free play, Load island, How to play, Sound and voices and Quit. Use the up and down arrows and Enter to choose. Never expose a manual save button or a building shortcut on the title. In play, offer a return to the main menu with a save. Use the protection and error paths in [local saves](../storage/SPEC.md).
 
 Escape cancels the top action or opens the menu. Offer a way back to play, manual saves, load, new island, help, full screen, sound settings and a save-aware exit. Allow separate music, island sound and voice levels and mute buttons. Caption dialogue even when speech is muted. Offer a sample so the player can check both. Show the seed, town and day. See [local saves](../storage/SPEC.md) for persistence rules.
 
@@ -83,3 +83,9 @@ From Council or the map, open a joined village. See how the village joined, its 
 In the storehouse, [choose a good](stores_test.gd) from the five shelves. Show island totals beside each option. Show the selected stock, incoming deliveries, target and outstanding amount at the store itself. Allow return to the Hall and keep the visiting town read-only.
 
 The trading house shows [all six merchant orders](merchants_test.gd), required goods, island totals and payout. Trace any item through supply. Allow a single shipment, repeated deliveries or cancellation. Show whether an order is active or already fulfilled.
+
+## Campaign
+
+Choose Campaign or press C at the title to open **The Lantern Route**. Select an island on the chart, select its keepsake, use the arrows or press 1 through 5. All five opening letters are visible from the start. Only an unlocked island can start. Keep a saved finish alongside the reply. Show the selected community's best time at the last port. Make the checkpoint policy visible before starting or replaying.
+
+In a chapter, replace the small charter with the current story objective. V or Log shows the complete list. Show work already done and direct actions for finding or planning a workplace, checking an ingredient or following a particular rumour. Charter stages stay accessible through C. Upon completion offer continued play, a manual save, or the next island via the map. A completed entry remains available from the card. The [campaign walkthrough](campaign_test.gd) follows each path through to replay.

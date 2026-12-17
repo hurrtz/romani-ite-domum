@@ -5,6 +5,7 @@ const Sign = preload("../art/wordmark.png")
 const Pen = preload("../view/brush.gd")
 const ALLOWED := [
 	"title","leave","retry","menu","help","topic","close","dismiss","quit","full","continue",
+	"campaign","port","pilot","reply","setsail",
 	"saves","load","restore","new","begin","seed","option","mode","culture",
 	"audio","music","effects","voices","captions","listen","volume"
 ]
@@ -50,6 +51,7 @@ func list_actions() -> void:
 			label = "Chapter %s   ·   "%Story.ROMAN[current.port]+label
 		if current.backup: label += "   ·   Backup"
 		entries.append(["continue","Continue",label,"hall"])
+	entries.append(["campaign","Campaign",Story.NAME,"light"])
 	entries.append(["new","Free play","Choose your island and people","mill"])
 	entries.append(["saves","Load island",""])
 	entries.append(["help","How to play",""])
@@ -71,6 +73,7 @@ func press(game, code: int) -> void:
 			game.sound.cue("touch")
 			game.act(entries[cursor][0])
 		KEY_SLASH,KEY_QUESTION,KEY_F1: game.act("help")
+		KEY_C: game.act("campaign")
 		KEY_F: game.act("new")
 		KEY_L: game.act("saves")
 		KEY_A: game.act("audio")
@@ -84,7 +87,7 @@ func option(on, item: Array, box: Rect2, focus: bool) -> void:
 	on.plate(box.grow(-1),base)
 	var start := box.position
 	if major:
-		var culture: int = current.get("culture",0) if item[0]=="continue" else 2
+		var culture: int = current.get("culture",0) if item[0]=="continue" else 0 if item[0]=="campaign" else 2
 		Pen.miniature(on,item[3],culture,Rect2(start+Vector2(12,5),Vector2(64,65)))
 		on.write(item[1],start.x+93,start.y+33,23,on.IVORY,on.display)
 		on.write(item[2],start.x+94,start.y+58,16,on.IVORY if active else on.FAINT)

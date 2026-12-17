@@ -33,7 +33,10 @@ func _draw() -> void:
 			tooltip(tip(),pointer)
 		return
 	top()
-	goal()
+	if sim.s.has("campaign"):
+		game.Logbook.card(self)
+	else:
+		goal()
 	if not game.watching:
 		report()
 	if game.sim.rival:
@@ -59,7 +62,7 @@ func _draw() -> void:
 		plate(toast, SHADOW)
 		plate(toast.grow(-2), DEEP)
 		centered(game.message, toast, 16, GOLD)
-	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","battle","garrison"]:
+	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","battle","garrison","arrival"]:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
@@ -180,7 +183,7 @@ func report() -> void:
 	var recent: bool = sim.s.has("report") and sim.s.tick - sim.s.report.tick < 250
 	if m.is_empty() and not pending and not recent:
 		return
-	var y := 156 if game.fold_goal else 263
+	var y := 156 if game.fold_goal else 294 if sim.s.has("campaign") else 263
 	if m.is_empty():
 		button(Rect2(18,y,260,46),("Council report" if not pending else ("%d discoveries" % pending if pending != 1 else "One discovery")),"council",false,"Open the island council","chest")
 		return

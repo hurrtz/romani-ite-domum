@@ -32,6 +32,9 @@ func modal_panel() -> void:
 		"audio": sound_settings()
 		"saves": slots()
 		"new": game.free_play.draw(self)
+		"campaign": game.campaign.draw(self)
+		"logbook": game.Logbook.draw(self)
+		"arrival": game.Logbook.arrival(self)
 		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))

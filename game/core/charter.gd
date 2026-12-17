@@ -205,8 +205,11 @@ func raining() -> bool:
 func town_name() -> String:
 	if s.get("mode") == "guild":
 		return "Gullhaven"
-	if s.seed == 144:
+	return island_name(s.seed)
+
+static func island_name(number: int) -> String:
+	if number == 144:
 		return "Alder Bay"
 	var first := ["Juniper", "Ember", "Moss", "Rowan", "Willow", "Wind", "Hazel", "Bell"]
 	var last := ["Cove", "Reach", "Haven", "Bank", "Sound", "Isle", "Bay"]
-	return first[s.seed % first.size()] + " " + last[floori(s.seed / 8.0) % last.size()]
+	return first[number % first.size()] + " " + last[floori(number / 8.0) % last.size()]

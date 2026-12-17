@@ -13,12 +13,12 @@ const PORTS := [
 		"settings":{"size":1,"resources":1,"supplies":1}, "sign":"light", "gift":{},
 		"writer":"Livia, keeper of the light",
 		"letter":"The winter fog took our trading ships past the bay three times. Last night the pilots left a lantern in my window. They want one big enough to see from the open sea.",
-		"arrival":"Seven buildings, staffed roads and the island charter. Follow the charter to raise the light.",
+		"arrival":"You have seven buildings and a crew on each road. Follow the charter to raise the light.",
 		"ending":"The first ship to see the light rang its bell twice. A boat from Juniper Reach answered. Her crew brought us a letter sealed with pine resin.",
 		"keepsake":"Keeper’s lantern",
 		"goals":[
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
-			["charter",3,"Bake and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and bring the island to three households."],
+			["charter",3,"Bake six loaves and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and bring the island to three households."],
 			["charter",6,"Supply three trading ships","cloth","track","Build a quay on the coast. Add a sheepfold and a loom to make cloth for the ships."],
 			["charter",7,"Light the headland","shell","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
 		]
