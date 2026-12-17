@@ -16,7 +16,7 @@ const CLIPS := {
 	"dye":preload("work/dye.wav"),
 	"pour":preload("work/pour.wav"),
 	"needle":preload("work/needle.wav"),
-	"whisk":preload("work/whisk.wav"),
+	"whisk":preload("work/whisk.wav"),"slice":preload("work/slice.wav"),
 	"toast":preload("work/toast.wav"),
 	"mallet":preload("work/mallet.wav"),"strain":preload("work/strain.wav"),"sill":preload("work/sill.wav"),
 	"winch":preload("work/winch.wav"),
@@ -52,7 +52,7 @@ const SOUNDS := {
 	"smeltery":[["fire",.131],["anvil",.374],["pour",.594],["hoop",.859]],
 	"compassmaker":[["hammer",.048,1.328,.308],["scrape",.386,1.63,.606],["needle",.647],["crystal",.883]],
 	"chartroom":[["needle",.08,1.87,.543],["quill",.159,1.581,.825],["page",.881]],
-	"pastryshop":[["whisk",.032,1.63,.24],["chop",.286,.802,.483],["fire",.583],["scrape",.832]],
+	"pastryshop":[["whisk",.032,1.63,.24],["slice",5./17.,14./17.,.49],["fire",.583],["scrape",.832]],
 	"pavilion":[["cloth",.101],["ceramic",.359,2.746,.666],["toast",.776],["applause",.894]],
 	"stall":[["quill",.08],["stitch",.29],["coins",.51],["wheel",.78]],
 	"factor":[["quill",.08,2.14,.42],["coins",.47],["stamp",.78],["cloth",.94]],
@@ -102,7 +102,7 @@ const SOUNDS := {
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
 const TRIM := {
-	"deckle":-9.0,"pulp":-6.0,"muller":-10.0,"type":-6.0,"page":-10.0,"snip":-8.0,"dye":-10.0,"pour":-9.0,"needle":-9.0,"whisk":-12.0,"toast":-12.0,
+	"deckle":-9.0,"pulp":-6.0,"muller":-10.0,"type":-6.0,"page":-10.0,"snip":-8.0,"dye":-10.0,"pour":-9.0,"needle":-9.0,"whisk":-12.0,"slice":-6.0,"toast":-12.0,
 	"mallet":-4.0,"hammer":-3.5,"strain":-7.5,"sill":-2.0,"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
 	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
@@ -308,7 +308,7 @@ func update(town, focus: int, center: Vector2, zoom: float, size: Vector2, mixer
 	rest = clock + (.22 if choice.featured else .46)
 	if choice.featured and id=="chop":
 		var site: Dictionary = town.s.sites[choice.cell]
-		if site.progress<Wood.times(site.harvest)[Wood.Phase.CUT]:
+		if site.has("harvest") and site.progress<Wood.times(site.harvest)[Wood.Phase.CUT]:
 			mixer.narrator.speak("timber")
 	if not mixer.effects:
 		return

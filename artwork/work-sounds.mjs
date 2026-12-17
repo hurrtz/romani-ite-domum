@@ -704,6 +704,21 @@ for(let i=0;i<5;i++){
 room(.32)
 finish()
 
+// The skin gives way, then a short ring from a knife on a cutting board.
+begin('slice',.284)
+rustle(0,.039,.41,.53,74)
+for(let i=0;i<11;i++){
+  const t=.003+random()*.042
+  rustle(t,.01+random()*.023,.51,.67)
+  hit(t,780+random()*1790,[1,1.43],.04,.018,.4)
+}
+hit(.044,478,[1,1.36,2.25,3.8],.59,.094,.72)
+hit(.046,246,[1,2.3],.38,.14,.15)
+hit(.047,2276,[1,1.63,2.89],.067,.168,.27)
+rustle(.121,.068,.15,.41,18)
+room(.28,.11)
+finish()
+
 begin('toast',1.22)
 for(const [i,t] of [.028,.12,.29].entries()){
   const f=876+210*i
