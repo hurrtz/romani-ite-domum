@@ -1,13 +1,12 @@
 import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
 
-import {turret,curtain,gateway,landing} from './rampart.mjs'
 import {exchange} from './shopfront.mjs'
 import {yards} from './hinterland.mjs'
 import {harvest} from './harvest.mjs'
 
 // Leave the apron of each building open for the working figures. Approach,
 // machine and finished goods are anchored relative to this same origin.
-export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,tower,pagoda,trim,
+export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pagoda,trim,
                             red,sea,slate,moss,straw,tile,ink,wood,sun,light,smoke,window,heritage=0}){
   const stone = palette([
     '42333c 6b5050 88706a a28879 b29982 d4b791 fbe7b9',
@@ -57,19 +56,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
   }
   function canopy(x,y,w,h,tone=red,striped=false){
     if(heritage===3 && tone!==brass) return pagoda(x,y,w,h,sea)
-    if(heritage===1 && [36,37].includes(s.x/s.w+s.y/s.h*s.cols)){
-      s.ellipse(x,y-4,w,6,ink)
-      s.ellipse(x,y-6,w-1,5,stone[4])
-      for(let i=-w+2;i<w;i+=6){
-        const dy=Math.round(4*(1-i*i/(w*w)))
-        s.poly([[x+i-2,y+dy],[x+i-1,y-14+dy],[x+i+1,y-14+dy],[x+i+3,y+dy]],stone[3],stone[1])
-        s.rect(x+i-1,y-16+dy,3,3,light)
-        s.line(x+i-1,y-11+dy,x+i-1,y-3+dy,stone[5])
-      }
-      s.line(x-w,y-1,x+w,y-1,banner[2])
-      s.line(x-w,y,x+w,y,banner[4])
-      return
-    }
     s.exposed=true
     for(let i=-w;i<=w;i++){
       const rel=i/w,top=y-h+Math.round(Math.abs(rel)*h)
@@ -282,62 +268,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,towe
     }
   }
   flag(0,-49);crate(3,19);barrel(-7,16)
-  // Two enclosed keeps with crenellated walls, lamps, court and gate.
-  const wall=(...wall)=>curtain(s,...wall,stone)
-  function gallery(x,y,dir,arch=false) {
-    // A projecting gallery at the sentry's foot level. Braces and a
-    // recessed doorway join it to the keep even while the post is empty.
-    if(arch){
-      s.rect(x-11,y-20,23,20,stone[1])
-      s.ellipse(x,y-20,11,8,stone[1])
-      s.rect(x-9,y-20,19,19,stone[4])
-      s.ellipse(x,y-20,9,7,stone[4])
-      s.rect(x-6,y-19,13,19,ink)
-      s.ellipse(x,y-19,6,6,ink)
-      landing(s,x,y,stone)
-      for(const side of [-1,1]) {
-        support(x+side*9,y,23,4,stone)
-        s.line(x+side*8,y-22,x,y-27,stone[6])
-      }
-      s.line(x-2,y-27,x+2,y-27,light)
-    }
-    for(const z of [-6,6]){
-      const v=y+Math.round(dir*z*.4)
-      s.rect(x+z-2,v,5,11,stone[0])
-      s.rect(x+z-1,v+2,3,7,stone[2])
-      s.line(x+z-1,v+5,x+z-1,v+8,stone[4])
-      s.rect(x+z-2,v+6,5,2,stone[2])
-    }
-    for(let i=-10;i<=10;i++) {
-      const row=y+Math.round(dir*i*.4)
-      s.line(x+i,row-2,x+i,row+5,ink)
-      s.line(x+i,row-1,x+i,row+4,stone[i<0?4:2])
-      s.dot(x+i,row-1,stone[6]);s.dot(x+i,row+1,stone[5])
-      if(i%5===0)s.dot(x+i,row+3,stone[1])
-    }
-  }
-  for(const grand of [false,true]){
-    start(grand?37:36,55)
-    const h=grand?38:25
-    wall(-48,0,-1,8,h-8);wall(0,-24,1,8,h-8)
-    if(grand){
-      tower(-17,-8,15,63,banner)
-      tower(14,-9,16,70,banner);s.rect(14,-105,2,9,ink);s.line(14,-104,14,-97,sun);flag(14,-105,banner)
-      house({x:0,y:0,a:19,b:18,h:46,pitch:23,loft:true,stone:true,roof:slate})
-    }else{
-      house({x:0,y:-4,a:22,b:23,h:36,pitch:19,stone:true,roof:slate})
-      flag(-8,-70,banner)
-    }
-    wall(-48,0,1,7,h);wall(6,21,-1,7,h)
-    for(let d of [-1,1]){
-      const x=d*40
-      turret(s,{x,h,stone,heritage,grand,banner,sea,flag,window})
-    }
-    gateway(s,{grand,stone,banner,heritage,window})
-    if(grand)gallery(0,-42,0,true)
-    for(const d of [-1,1])gallery(d*23,14-h,-d)
-    bush(-44,11,6);bush(42,9,8)
-  }
   // An old cache and a small meeting hall on the far shore.
   start(38,28)
   for(let i=0;i<4;i++)bush(-21+i*11,-5,9,i%2===0)

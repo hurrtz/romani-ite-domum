@@ -28,26 +28,7 @@ function paintRoom(t,z,n){
 function door(leaf,t,z,step){
   const {w,nation:n}=leaf
   let side=0,u,v=z,shade,edge=false
-  if(leaf.id===36||leaf.id===37){
-    const local=(w-Math.abs(t))/Math.cos(1.412*step)
-    if(local>=w){
-      if(z<12){
-        const stone=Math.floor((z+t*.1)*.7)
-        if((2*z+Math.round(.1*t))%4===0)return oak[2]
-        return oak[(stone%2?3:4)+(t>4?1:0)]
-      }
-      if(z<21&&Math.abs(t)<5){
-        if(z<14)return oak[1]
-        return Math.abs(t-2.5)<.51&&z<18?oak[5]:oak[2]
-      }
-      return oak[0]
-    }
-    const depth=Math.sin(1.412*step)*local
-    u=(w-local)*Math.sign(t)
-    v=z-depth*.5
-    edge=local>w-.75
-    shade=depth*4+step*17
-  }else if(n===3){
+  if(n===3){
     u=t-Math.sign(t)*w*step
     if(t===0 || u*t<0)return paintRoom(t,z,n)
     edge=Math.abs(u)<.6

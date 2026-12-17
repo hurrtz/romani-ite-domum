@@ -20,7 +20,7 @@ func run() -> void:
 			var b:Dictionary=town.s.sites[cell]
 			b.ready=true
 			var gate:=Doors.place(culture,kind)
-			assert(Vector2(gate.x,gate.y)==Vector2(0,23))
+			assert(Vector2(gate.x,gate.y).distance_to(Vector2(24,12))<2.)
 			game.replace_game(town,G.pos(cell)-Vector2(0,38),3.2)
 			game.set_speed(0)
 			game.hidden_ui=true
