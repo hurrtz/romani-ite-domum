@@ -1,0 +1,82 @@
+extends "../tests/play_scene.gd"
+
+const Work = preload("construction.gd")
+const Assembly = Work.Stockyard.Assembly
+
+func run() -> void:
+	start()
+	var observed:={}
+	var largest:=0.0
+	for kind in ["saw","factor","citadel","terrace"]:
+		var sim=game.Sim.new()
+		sim.begin(144,"shore",observed.size()%4)
+		var cell:=G.at(-2,2)
+		assert(sim.build(cell,kind)=="")
+		var here:Dictionary=sim.s.sites[cell]
+		var bill:Dictionary=Assembly.Book.COST[kind]
+		here.stock=bill.duplicate()
+		var initial:Dictionary=sim.total_stock()
+		game.replace_game(sim,G.pos(cell)-Vector2(0,32),3.2)
+		game.set_speed(0)
+		game.hidden_ui=true
+		var phases:={}
+		var last:={}
+		var resumed:=false
+		for i in 1+sim.Blueprint.seconds(kind)*sim.HZ:
+			sim.advance()
+			if here.ready:break
+			assert(here.stock==bill)
+			var data:=Work.plan(sim,cell,0)
+			if not data.has("rig"):continue
+			for f in 6:
+				var work:=Work.plan(sim,cell,f/6.0)
+				if not work.has("rig"):continue
+				var rig:Dictionary=work.rig
+				assert(rig.hook.y+17<rig.tray.y and rig.turn>=0 and rig.turn<16)
+				if not last.is_empty():
+					largest=maxf(largest,rig.tray.distance_to(last.tray))
+					var turn:=posmod(rig.turn-last.turn+8,16)-8
+					if rig.tray.y<last.tray.y:assert(turn>=0)
+					if rig.tray.y>last.tray.y:assert(turn<=0)
+					assert(absi(turn)<=2)
+				last=rig
+			var cargo:Dictionary=data.stores.cargo
+			if cargo.is_empty():
+				if data.stores.time>.76 and not phases.has("empty"):
+					await frame(kind+"-empty")
+					phases.empty=true
+				continue
+			assert(data.stores.time<Assembly.LOWER)
+			var good:String=cargo.good
+			var tag:String=kind+"-"+good
+			if data.stores.time>.28 and not phases.has(good):
+				await frame(tag)
+				phases[good]=true
+				observed[good]=true
+				if not resumed:
+					here.paused=true
+					for j in 17:sim.advance()
+					assert(Work.plan(sim,cell,.83)==data)
+					await frame(tag+"-hold")
+					await restore_shot(tag+"-hold",tag+"-reload")
+					sim=game.sim
+					here=sim.s.sites[cell]
+					assert(here.paused and Work.plan(sim,cell,0)==data)
+					here.paused=false
+					resumed=true
+			if data.stores.time>.54 and not phases.has("high"+good):
+				await frame(tag+"-high")
+				phases["high"+good]=true
+				if kind=="citadel" and good=="tools":
+					assert(sim.retire(cell)=="")
+					for tick in 2200:
+						sim.advance()
+						if not sim.s.sites.has(cell):break
+					assert(not sim.s.sites.has(cell) and sim.total_stock()==initial)
+					break
+		assert(kind=="citadel" or here.ready)
+		if kind!="citadel":
+			for good in bill:assert(phases.has(good) and phases.has("high"+good))
+	assert(largest<3.0 and observed.size()==Assembly.ORDER.size(),str([largest,observed]))
+	print("PASS %d materials on the winch, %.2f px peak at 60 Hz. Exact suspended reload, full refund from the deck"%[observed.size(),largest])
+	await finish()

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Stockyard = preload("stockyard.gd")
 const Pen = preload("brush.gd")
 const Sockets = preload("../art/sockets.gd")
 const Book = preload("../core/catalog.gd")
@@ -29,6 +30,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
 	var grade: int = town.Blueprint.grade(b.kind)
 	var progress: float = town.Blueprint.built(b.kind,time)
+	var stock := {}
 	var goods := []
 	var total := 0
 	var present := 0
@@ -38,10 +40,14 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 		present += count
 		if count:
 			goods.append(good)
+			stock[good] = count
 	var ordered := float(present)/maxi(1,total) if total else 1.0
-	return {"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
+	var data := {"stores":Stockyard.Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
+	if data.stores.rig:
+		data.rig=Stockyard.positions(data)
+	return data
 
 static func layer(on, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
 	var frame: int = row*KIT.COLUMNS+part
@@ -71,7 +77,7 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 	var w: int = WIDTHS[row]
 	if ratio < .49:
 		layer(on,row,0,p,Color(1,1,1,1.0-smoothstep(.22,.49,ratio)))
-		if ratio < .04:
+		if ratio < .31:
 			Pen.icon(on,sign_for(data.kind),p+Vector2(-12,-w*.5-19),16)
 	if ratio==0:
 		earth(on,p,data)
@@ -88,15 +94,8 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 				layer(on,row,7,p)
 	if data.closing:
 		return
-	if ratio < .93:
-		for i in data.goods.size():
-			var x: float = 16.0*(i-(data.goods.size()-1)*.5)
-			var pos := p+Vector2(x,w*.47+4-absf(x)*.24)
-			if ratio>.04:
-				pos = p+Vector2(w+14-(i%2)*14,15+floorf(i*.5)*10)
-			on.draw_line(pos-Vector2(7,0),pos+Vector2(8,0),Color("3526329c"),4)
-			Pen.icon(on,data.goods[i],pos-Vector2(0,5),16)
-	if data.workers >= 4 and ratio > .1 and ratio < .9:
+	Stockyard.racks(on,p,data)
+	if data.stores.rig:
 		hoist(on,p,data)
 	var bar := p+Vector2(-22,30)
 	on.draw_rect(Rect2(bar,Vector2(44,6)),Craft.INK)
@@ -107,16 +106,9 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 static func hoist(on, p: Vector2, data: Dictionary) -> void:
 	var row: int = data.row
 	layer(on,row,3,p)
-	var hook := p+Vector2(WIDTHS[row]-28,-LEVELS[row]-29)
-	var rounds := maxf(2,roundf(data.duration*.8/4.0))
-	var cycle := fmod((data.progress-.10)*rounds/.8,1.0)
-	var raised := smoothstep(.02,.47,cycle) - smoothstep(.61,.96,cycle)
-	var tray := Vector2(hook.x,p.y+6).lerp(hook+Vector2(0,41),raised)
-	on.draw_line(hook,tray-Vector2(0,17),Craft.INK,2)
-	on.draw_line(hook,tray-Vector2(0,17),Craft.LIGHT)
-	if cycle<.56 and not data.goods.is_empty():
-		var good: String = data.goods[0 if data.progress<.5 else -1]
-		Pen.icon(on,good,tray-Vector2(0,10),14)
+	var tray: Vector2 = p+data.rig.tray
+	Stockyard.cable(on,p+data.rig.hook,tray-Vector2(0,17))
+	Stockyard.load_tray(on,p,data)
 	layer(on,row,4,tray)
 
 static func ascent(data: Dictionary, side: int) -> Dictionary:
@@ -167,8 +159,8 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 	roofer(on,p,data,-1)
 	if data.workers>=4:
 		var crank := p+Vector2(WIDTHS[row]+19,5)
-		if ratio>.1 and ratio<.9:
-			worker(on,crank,data.culture,80+int(t*12)%16)
+		if data.stores.rig:
+			worker(on,crank,data.culture,80+data.rig.turn)
 		else:
 			Craft.hand(on,13,crank,Pen.Pose.WALK,t,true)
 	if data.workers>=5:
