@@ -33,7 +33,7 @@ func run() -> void:
 	for i in 66:sim.work(site)
 	game.center=origin+Vector2(0,-12)
 	var original: Vector2=game.center
-	game.hidden_ui=true
+	game.hidden_ui=false
 	await frame("before")
 	var life=game.world.life
 	assert(life.yard<0)
@@ -41,6 +41,10 @@ func run() -> void:
 	await frame("selected")
 	assert(game.center==original and game.magnification==game.DEFAULT_ZOOM)
 	assert(life.yard==site and life.focus<0 and not game.close_up)
+	game.hidden_ui=true
+	await frame("hidden")
+	assert(life.yard<0 and game.selected==site)
+	game.hidden_ui=false
 	game.act("watch")
 	await frame("watch")
 	assert(life.yard<0 and life.focus==site)

@@ -421,7 +421,7 @@ func _process(delta: float) -> void:
 		world.life.subject = shipment.runner
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
-	world.life.yard = selected if not close_up and tool.is_empty() else -1
+	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
 	if not sound.silent and modal=="" and speed>0:
