@@ -10,7 +10,7 @@ fs.mkdirSync(scratch,{recursive:true})
 const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
 const expected = path.join(root,'game/art')
 const generated = path.join(work,'game/art')
-const sources = ['brewing','buildings','cabinet','cabinetry','finds','fleet','forester','games','helpers','ironwork','binding','oil-trade','merchants','lifting','nature','pasture','people','raising','roads','residents','relics','sawing','scaffold','stations','tanning','tracker','wildlife','icon']
+const sources = ['brewing','buildings','cabinet','cabinetry','finds','fleet','forester','games','helpers','ironwork','binding','oil-trade','merchants','lifting','nature','pasture','people','porches','raising','roads','residents','relics','sawing','scaffold','stations','tanning','tracker','wildlife','icon']
 try {
   for (const name of sources) {
     execFileSync(process.execPath,[path.join(root,'artwork',name+'.mjs')],{

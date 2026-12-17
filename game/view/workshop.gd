@@ -1,6 +1,7 @@
 extends "bench.gd"
 
 const Harvest = preload("harvest.gd")
+const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
@@ -14,9 +15,18 @@ const ROLE := {
 	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
 }
 
+static func illustrated(kind: String) -> bool:
+	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind=="store"
+
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
+	if b.kind in Book.HOMES:
+		Porches.supper(on,cell,b,base)
+		return
+	if b.kind=="store":
+		Porches.store(on,cell,b,base)
+		return
 	var working: bool = b.progress > 0.0
 	var active: bool = working and not b.paused and sim.connected(cell)
 	var bonus: float = sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0

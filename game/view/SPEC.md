@@ -12,6 +12,12 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. At the sawmill, roll a log into the guide while the other worker checks the outfeed. Two sawyers take the planks away together. The brewery pours, stirs and serves. The tannery stretches, scrapes and rolls a hide. The carrier count and follow control refer to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
 
+At the joinery and cooperage, steady the piece before using the plane or mallet. Carry finished furniture and casks together. Work the bellows while the ironmonger forms fittings. Show glass change colour as it cools, and two glaziers carry it away. Tie the salted cut and hang it up. Stitch a harness before fitting the brass buckle.
+
+Sift sand into a shared basket. Water and shake the olive branches over a net. Grind the olives, then collect oil from the press in the same glazed vessel the potter made. At the trading house weigh the chosen cargo and seal the agreement. At the quartermaster's tent pack bread, preserved meat and oil for the road.
+
+Bring one resident outdoors after each household eats. Show them eating, reading or knitting. Show the storekeeper recording deliveries and the chosen stock on the shelf. When homes are close together use Watch up close to see through the foreground.
+
 At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
 
 At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
