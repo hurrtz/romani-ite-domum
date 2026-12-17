@@ -49,19 +49,36 @@ static func estimate(ours: int, theirs: int) -> float:
 	var q := 1.0-p
 	return p*p*p*(1+3*q+6*q*q)
 
+# Every party leaves by the staffed post's flag. Prefer existing streets
+# and meadows, then a woodland route. Never use a building as a pass.
 static func route(s: Dictionary, site: int, cell: int) -> Array:
-	# Prefer a path through meadows. A woodland pass is better than a dead end.
-	var trail := {}
+	var flag:int=site+s.sites[site].facing
+	if not s.markers.has(flag) or s.sites.has(cell):return []
+	var links:Dictionary=s.links.duplicate()
+	var meadows:={}
+	var country:={}
 	for n in s.land:
-		if not s.sites.has(n) and not Atlas.blocks(s,n) and s.land[n] == "":
-			trail[n] = true
-	var path := G.path(site,cell,trail)
-	if path.is_empty() or path.size() > 2.2 * G.offset(site).distance_to(G.offset(cell)) + 2.0:
-		trail = s.land.duplicate()
-		for n in s.sites:
-			trail.erase(n)
-		path = G.path(site,cell,trail)
-	return G.path(site,cell,s.land) if path.is_empty() else path
+		if s.sites.has(n) or Atlas.blocks(s,n):continue
+		country[n]=true
+		if s.land[n]=="" or s.stumps.has(n):meadows[n]=true
+		for d in G.STEPS:
+			if s.land.has(n+d):links[G.edge(n,n+d)]=true
+	var path:=G.path(flag,cell,meadows,{},false,s.roads,links)
+	if not path or path.size()>2.2*G.offset(site).distance_to(G.offset(cell))+2.:
+		path=G.path(flag,cell,country,{},false,s.roads,links)
+	return [site]+path if path else []
+
+static func passage(s: Dictionary, m: Dictionary) -> bool:
+	var b:Dictionary=s.sites[m.post]
+	var current:=b.has("facing")
+	if current and m.route[1]!=m.post+b.facing:return false
+	for i in range(1,m.route.size()):
+		var cell=m.route[i]
+		var last:int=m.route[i-1]
+		if not cell is int or not s.land.has(cell) or absi(cell%G.SIDE-last%G.SIDE)>1:return false
+		if current and s.sites.has(cell):return false
+		if cell-last not in G.STEPS and (not current or not s.links.has(G.edge(cell,last))):return false
+	return true
 
 static func allowed(e: Dictionary, choice: String) -> bool:
 	if not TITLES.has(choice) or e.get("found",-1)<0:
@@ -302,9 +319,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or m.route.back()!=m.cell:
 		return false
-	for i in range(1,m.route.size()):
-		if not s.land.has(m.route[i]) or m.route[i]-m.route[i-1] not in G.STEPS:
-			return false
+	if not passage(s,m):return false
 	if m.stage in ["out","back"] and m.elapsed >= (m.route.size()-1)*TILE_TICKS:
 		return false
 	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):

@@ -4,6 +4,7 @@ const Village=preload("../core/village.gd")
 const G=Village.G
 const Doors=Village.Entrances
 const Store=Village.Relay.FlagStore
+const Party=preload("../core/expedition.gd")
 const Founders=preload("founders.gd")
 
 # Prior to v7 a single frontage could serve every street around a
@@ -156,6 +157,19 @@ static func cargo(town) -> bool:
 			if q.path.size()<3:return false
 	return true
 
+# The previous escort might have left through a wall. Move only that
+# itinerary to the new gate, preserving the fraction already walked.
+static func party(s:Dictionary) -> bool:
+	var m:Dictionary=s.mission
+	if not m or Party.passage(s,m):return true
+	var trail:=Party.route(s,m.post,m.cell)
+	if not trail:return false
+	if m.stage in ["out","back"]:
+		var progress:float=float(m.elapsed)/((m.route.size()-1)*Party.TILE_TICKS)
+		m.elapsed=floori(progress*(trail.size()-1)*Party.TILE_TICKS)
+	m.route=trail
+	return true
+
 static func upgrade(s: Dictionary) -> bool:
 	var old:=Village.Sections.new(s)
 	if not old.complete:return false
@@ -172,7 +186,7 @@ static func upgrade(s: Dictionary) -> bool:
 		if not b.facing:return false
 	var town:=Village.new()
 	town.s=s
-	if not reconnect(town,previous) or not cargo(town):return false
+	if not reconnect(town,previous) or not cargo(town) or not party(s):return false
 	for person in s.people.values()+s.mules+s.guards:
 		if not redirect(town,person):return false
 	town.reindex()

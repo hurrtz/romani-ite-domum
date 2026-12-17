@@ -11,12 +11,37 @@ var post: int
 var cell: int
 
 func _init() -> void:
+	passage()
 	explore()
 	diplomacy()
 	selection()
 	battles()
 	print("PASS cache, supply recall, prestige, diplomacy, losses, victory and mid-round resumption")
 	quit()
+
+func passage() -> void:
+	var gate:=G.at(0,1)
+	var path:=[G.HOME,gate,G.at(0,2),G.at(1,2),G.at(2,2),G.at(2,1)]
+	var wall:=G.at(1,1)
+	var land:={wall:""}
+	for tile in path:land[tile]=""
+	var s:={"sites":{G.HOME:{"facing":G.SIDE},wall:{}},"land":land,"landmarks":{},
+		"roads":{gate:true},"markers":{gate:true},"links":{},"stumps":{}}
+	assert(Party.route(s,G.HOME,path[-1])==path)
+	# A player-built horizontal or vertical street is available too.
+	s.links[G.edge(gate,path[3])]=true
+	s.roads[path[3]]=true
+	var direct:=path.duplicate()
+	direct.remove_at(2)
+	assert(Party.route(s,G.HOME,path[-1])==direct)
+	var party:={"post":G.HOME,"cell":path[-1],"route":direct}
+	assert(Party.passage(s,party))
+	s.links.clear()
+	assert(not Party.passage(s,party))
+	party.route=[G.HOME,gate,wall,path[-1]]
+	assert(not Party.passage(s,party))
+	s.sites[path[2]]={}
+	assert(Party.route(s,G.HOME,path[-1]).is_empty())
 
 # Isolate each expedition with a finished fort and only the four starting people.
 func prepare(id: int) -> void:
@@ -56,6 +81,13 @@ func copied():
 	return copy
 
 func complete() -> void:
+	var s:Dictionary=town.s
+	var trip:Dictionary=s.mission
+	assert(trip.route[1]==town.front(post) and Party.passage(s,trip))
+	assert(town.remove_road(trip.route[1]).begins_with("Wait for the expedition"))
+	for site in trip.route.slice(1,-1):
+		assert(not s.sites.has(site))
+		if town.site_issue(site,"house",false)=="":assert(town.can_build(site,"house",false)=="Wait for the party to return")
 	var phases := {}
 	var copy = copied()
 	for i in 1400:

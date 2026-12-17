@@ -74,7 +74,35 @@ func trial(mode: int, mule: bool) -> void:
 	broken.state.sites[dest].erase("facing")
 	assert(not disk.migrate(broken))
 
+func former_expedition() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var target:int=sim.s.landmarks.keys()[1]
+	var post:int=sim.Landmarks.suggest(sim,target).cell
+	assert(sim.build(post,"fort")=="")
+	sim.s.sites[post].ready=true
+	for i in 200:sim.advance()
+	assert(sim.Expedition.begin(sim,target,post,"battle",2)=="")
+	var m:Dictionary=sim.s.mission
+	var bad:Array=m.route.duplicate()
+	for step in G.STEPS:
+		if post+step!=sim.front(post) and sim.s.land.has(post+step):
+			bad.insert(1,post)
+			bad.insert(1,post+step)
+			break
+	assert(not sim.Expedition.passage(sim.s,{"post":post,"route":bad}))
+	for stage in ["out","back","meet","packing"]:
+		var party:=m.duplicate(true)
+		party.route=bad
+		party.stage=stage
+		party.elapsed=(bad.size()-1)*6 if stage in ["out","back"] else 0
+		sim.s.mission=party
+		assert(Disk.Fronts.party(sim.s))
+		assert(party.route==m.route)
+		assert(party.elapsed==((m.route.size()-1)*6 if stage in ["out","back"] else 0))
+
 func _init() -> void:
+	former_expedition()
 	for mule in [false,true]:
 		for mode in 3:trial(mode,mule)
 	print("PASS three former Hall gates, before and after pickup, waiting goods, paired mule loads, connected streets and corrupt orientations")
