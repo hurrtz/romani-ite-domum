@@ -12,6 +12,10 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-17.** Save the last receiver per service priority in `turns`. A town without this field starts at the first receiver. Check class and cell ranges but allow a former receiver to have closed or changed priority.
 
+## Version 5
+
+**Decision · 2026-12-17.** Store [island settings](../core/island_options.gd) in both towns, validating the keys and values and requiring the race to match. Never regenerate saved terrain or apply a new starting stock during a resume. Only versions below four need wildlife added. The [migration checks](settings_test.gd) load a running hunt and verify the opponent, active forest work and exact next steps.
+
 ## Version 4
 
 **Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. Leave old settlements intact and guide players to a free hut. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).

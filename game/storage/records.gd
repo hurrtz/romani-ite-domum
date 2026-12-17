@@ -62,6 +62,8 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 static func base(s: Variant) -> bool:
 	if not s is Dictionary or not s.get("seed") is int:
 		return false
+	if s.has("options") and not G.Options.valid(s.options):
+		return false
 	if not s.get("commissions",{}) is Dictionary:
 		return false
 	for order in s.get("commissions",{}):
@@ -126,5 +128,7 @@ static func towns(state: Variant) -> Array:
 	if not base(other) or other.get("mode")!="guild" or other.has("opponent"):
 		return []
 	if other.seed!=state.seed or other.tick!=state.tick or other.get("culture")!=state.get("culture"):
+		return []
+	if other.get("options")!=state.get("options"):
 		return []
 	return [state,other]

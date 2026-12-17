@@ -8,7 +8,7 @@ const Expedition = preload("../core/expedition.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
-const VERSION := 4
+const VERSION := 5
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -38,6 +38,8 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
+		if not s.has("options"):
+			return false
 		if not s.get("culture") is int or s.culture<0 or s.culture>=4:
 			return false
 		if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
@@ -53,7 +55,7 @@ func valid(envelope: Dictionary) -> bool:
 	return not towns.is_empty()
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version in [1,2,3]:
+	if envelope.get("version") is int and envelope.version in [1,2,3,4]:
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
@@ -65,10 +67,12 @@ func migrate(envelope: Dictionary) -> bool:
 				Landmarks.populate(town,Village.HALL_RADIUS)
 			if envelope.version<3:
 				preload("../core/blueprints.gd").upgrade(town)
-			town.merge({"stumps":{},"plots":{}})
-			if not town.get("landmarks") is Dictionary:
-				return false
-			Village.Wildlife.start(town)
+			town.options = Village.Options.STANDARD.duplicate()
+			if envelope.version<4:
+				town.merge({"stumps":{},"plots":{}})
+				if not town.get("landmarks") is Dictionary:
+					return false
+				Village.Wildlife.start(town)
 		envelope.version = VERSION
 	return valid(envelope)
 
