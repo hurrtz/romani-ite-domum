@@ -24,10 +24,10 @@ static func helper(badge: int, index: int) -> int:
 static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 	var old := {}
 	for p in s.carriers:
-		old[[p.line.front(),p.line.back()]] = p
+		old[p.line] = p
 	var crew := []
 	for line in graph.lines:
-		var key := [line.front(),line.back()]
+		var key: Array = line
 		var p: Dictionary = old.get(key,{})
 		if p.is_empty():
 			p = {"line":line, "position":(line.size()-1)*0.5, "velocity":0.0, "job":-1,
@@ -63,10 +63,16 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			var hand: Dictionary = crew[graph.owner[key]]
 			if hand.badge >= 0:
 				continue
-			var frac: float = former.position - former.line.find(cell)
-			hand.position = clampf(hand.line.find(cell) + frac,0.0,hand.line.size()-1)
+			var old_i: int = former.line.find(cell)
+			var new_i: int = hand.line.find(cell)
+			var adjacent: int = former.line[old_i+1] if old_i+1<former.line.size() and hand.line.has(former.line[old_i+1]) else former.line[old_i-1]
+			var direction: int = (hand.line.find(adjacent)-new_i)*(former.line.find(adjacent)-old_i)
+			hand.position = clampf(new_i+(former.position-old_i)*direction,0.0,hand.line.size()-1)
+			hand.velocity = former.velocity*direction
 			for field in ["badge","runs","mule","loaded","job","extra","forward","wait"]:
 				hand[field] = former[field]
+			if direction<0:
+				hand.forward = not hand.forward
 			for field in ["receipt","called","hitched"]:
 				if former.has(field):
 					hand[field] = former[field]
@@ -85,7 +91,7 @@ static func owner(q: Dictionary, graph: RefCounted) -> int:
 	return graph.owner[Sections.edge(q.path[q.cursor], q.path[q.cursor+1])]
 
 static func forward(q: Dictionary, line: Array) -> bool:
-	return (q.path[q.cursor+1] - q.path[q.cursor]) == (line[1] - line[0])
+	return line.find(q.path[q.cursor+1]) > line.find(q.path[q.cursor])
 
 static func assign(s: Dictionary, graph: RefCounted) -> void:
 	for key in s.freight:

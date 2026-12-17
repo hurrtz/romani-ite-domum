@@ -11,6 +11,7 @@ const Crew = preload("crews.gd")
 const Forester = preload("forester.gd")
 const Woodland = preload("woodland.gd")
 const Wildlife = preload("wildlife.gd")
+const Streets = preload("streets.gd")
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
 var sections: RefCounted
@@ -55,6 +56,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 		s.roads[G.at(x, 1)] = true
 	for y in range(-3, 4):
 		s.roads[G.at(1, y)] = true
+	Streets.survey(s)
 	Options.fund(s,G.HOME,false)
 	s.sites[G.at(-3, 0)].stock = {"log": 3}
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
@@ -88,7 +90,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 func reindex() -> void:
 	if not s.has("paving"):
 		s.paving = {}
-	sections = Sections.new(s.roads,s.sites,s.markers)
+	sections = Sections.new(s)
+	assert(sections.complete)
 	for key in s.fortified.keys():
 		if not sections.owner.has(key):
 			s.fortified.erase(key)
@@ -96,7 +99,7 @@ func reindex() -> void:
 		if not sections.owner.has(key):
 			s.wear.erase(key)
 	Relay.rebuild(s,sections)
-	linked = G.connected(s.roads)
+	linked = G.connected(s.roads,sections.owner)
 	territory = coverage()
 	relics = Landmarks.discover(self)
 	crossings = Trails.crossings(s)
@@ -129,7 +132,7 @@ func connected(cell: int) -> bool:
 	if linked.has(cell):
 		return true
 	for step in G.STEPS:
-		if linked.has(cell + step) and cell + step != G.HOME:
+		if linked.has(cell + step) and sections.flags.has(cell + step) and not s.roads.has(cell):
 			return true
 	return false
 
@@ -163,7 +166,7 @@ func notify(message: String, event := "") -> void:
 func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving)
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner)
 		paths[key] = {"path":path, "time":G.duration(path,s.paving)}
 	return paths[key]
 
@@ -176,15 +179,18 @@ func spur(cell: int) -> Array:
 	var goals := linked.duplicate()
 	# Leave a road tile between a site and the entrance to the Hall.
 	goals.erase(G.HOME)
-	var road := G.path(cell,-1,open_land,goals)
+	var empty := open_land.duplicate()
+	for r in s.roads:
+		empty.erase(r)
+	var road := G.path(cell,-1,empty,goals)
 	if road:
 		return road
 	# Buildings can enclose every existing street. A different side of
 	# the Hall is still a valid starting point for the next district.
 	for step in G.STEPS:
-		if open_land.has(G.HOME + step) and G.HOME + step != cell:
+		if empty.has(G.HOME + step) and G.HOME + step != cell:
 			goals[G.HOME + step] = true
-	return G.path(cell,-1,open_land,goals)
+	return G.path(cell,-1,empty,goals)
 
 func woodland_walks(cell: int) -> Dictionary:
 	var key := [cell,"woods"]
@@ -250,12 +256,9 @@ func build(cell: int, kind: String, auto_road := true) -> String:
 	var reason := can_build(cell, kind, auto_road)
 	if reason != "":
 		return reason
-	if auto_road:
-		var link := spur(cell)
-		for n in link:
-			if n != cell:
-				s.roads[n] = true
+	var link := spur(cell) if auto_road else []
 	put(cell, kind, false)
+	Streets.lay(s,link)
 	reindex()
 	return ""
 
@@ -265,19 +268,20 @@ func road_point(cell: int) -> bool:
 func plan_road(first: int, last: int) -> Array:
 	if not road_point(first) or not road_point(last):
 		return []
-	return G.path(first, last, open_land)
+	var empty := open_land.duplicate()
+	for cell in s.roads:
+		empty.erase(cell)
+	return G.path(first, last, empty)
 
 func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)
 	if line.is_empty():
 		return "No clear path between those plots"
-	var changed := false
-	for cell in line:
-		if not s.sites.has(cell) and not s.roads.has(cell):
-			s.roads[cell] = true
-			changed = true
-	if not changed:
-		return "Choose a stretch of open ground"
+	if line.size()<2 or (line.size()==2 and s.sites.has(first) and s.sites.has(last)):
+		return "Leave room for a flag at the door"
+	if line.size()==2 and sections.owner.has(G.edge(first,last)):
+		return "This link is already open"
+	Streets.lay(s,line)
 	reindex()
 	return ""
 
@@ -296,9 +300,9 @@ func toggle_flag(cell: int) -> String:
 	if not s.roads.has(cell):
 		return "Choose a stretch of road"
 	if s.markers.has(cell):
+		if sections.flags[cell]!="Relay":
+			return "Choose Destroy flag to clear its roads"
 		s.markers.erase(cell)
-	elif sections.flags.has(cell):
-		return "This stop keeps the road connected"
 	else:
 		s.markers[cell] = true
 	reindex()
@@ -316,18 +320,23 @@ func remove_road(cell: int) -> String:
 	for q in s.freight.values():
 		if cell in q.path.slice(q.cursor):
 			return "A carrier is using this route"
-	s.roads.erase(cell)
-	var old_linked := linked
-	linked = G.connected(s.roads)
+	var plan := Streets.clearance(s,sections,cell)
+	for index in plan.lines:
+		if s.carriers[index].job>=0:
+			return "A carrier is using this route"
+	var preview := {"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
+	Streets.clear(preview,plan)
+	var future := Sections.new(preview)
+	var reachable := G.connected(preview.roads,future.owner)
 	for site in s.sites:
-		if not connected(site):
-			linked = old_linked
-			if connected(site):
-				s.roads[cell] = true
-				return "Lay another route to this building first"
-			linked = G.connected(s.roads)
-	s.markers.erase(cell)
-	s.traffic.erase(cell)
-	s.paving.erase(cell)
+		if site==G.HOME or not connected(site):
+			continue
+		var remains:=false
+		for d in G.STEPS:
+			if reachable.has(site+d) and future.flags.has(site+d):
+				remains=true
+		if not remains:
+			return "Lay another route to this building first"
+	Streets.clear(s,plan)
 	reindex()
 	return ""

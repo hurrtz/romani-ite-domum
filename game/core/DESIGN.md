@@ -77,7 +77,7 @@ Incoming demand counts both reserved and loaded consignments. Available stock ex
 
 ## Road sections
 
-**Decision · 2026-12-16.** [Sections](sections.gd) partitions every road edge, including the last step to a building. Mark every entrance, bend, dead end and junction. Split the intervening straight runs at voluntary flags or after four edges. Sort road keys to make assignment independent of the order of road edits. Map both directions of each edge to one section so a single carrier serves both. [Coverage checks](sections_test.gd) exercise islands of disconnected paths, squares, crossings and multiple entrances.
+**Decision · 2026-12-17.** [Streets](streets.gd) records occupied cells, undirected links and player-selected flags separately. The extra links keep immediately adjacent roads independent and let us cut a single edge between surviving flags. [Sections](sections.gd) traces each path from a sorted endpoint through any number of bends. Doorways open onto adjacent flags. Search only these actual edges for connectivity and trips. Compare entire paths for continuity when two routes have the same endpoints. [Coverage checks](sections_test.gd) exercise winding and parallel roads, a single edge, forks, missing stops and original layouts.
 
 ## Woodland
 

@@ -12,6 +12,8 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 	if mode == "shore":
 		s.sites.clear()
 		s.roads.clear()
+		s.links.clear()
+		s.markers.clear()
 		s.carriers.clear()
 		s.freight.clear()
 		s.erase("turns")

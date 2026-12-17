@@ -33,6 +33,12 @@ static func pick(screen: Vector2) -> int:
 	var p := unproject(screen)
 	return at(roundi(p.x), roundi(p.y))
 
+static func point(line: Array, distance: float) -> Vector2:
+	if line.size()==1:
+		return pos(line.front())
+	var i := clampi(floori(distance),0,line.size()-2)
+	return pos(line[i]).lerp(pos(line[i+1]),clampf(distance-i,0,1))
+
 static func near(cell: int, radius: float) -> Array:
 	var result := []
 	var p := offset(cell)
@@ -133,9 +139,14 @@ static func duration(route: Array, paving: Dictionary) -> int:
 		cost += time_cost(route[i-1],route[i],paving)
 	return cost
 
+# Road links have the same key in either direction. A null index means open
+# terrain for a proposed road, animal trail or mainland search.
+static func edge(a: int, b: int) -> int:
+	return mini(a,b) * COUNT + maxi(a,b)
+
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
 	var weighted := freight and not paving.is_empty()
@@ -165,7 +176,9 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 		for step in STEPS:
 			var n: int = here + step
 			# Every building entrance opens onto a road, including those beside the Hall.
-			if freight and (here == start or here == HOME) and (n == end or n == HOME):
+			if edges != null and not edges.has(edge(here,n)):
+				continue
+			if edges == null and freight and (here == start or here == HOME) and (n == end or n == HOME):
 				continue
 			if not (n == end or walkable.has(n) or goals.has(n)):
 				continue
@@ -181,7 +194,7 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			parent[n] = here
 	return []
 
-static func connected(roads: Dictionary) -> Dictionary:
+static func connected(roads: Dictionary, edges = null) -> Dictionary:
 	var seen := {HOME: true}
 	var queue := [HOME]
 	var cursor := 0
@@ -190,7 +203,7 @@ static func connected(roads: Dictionary) -> Dictionary:
 		cursor += 1
 		for step in STEPS:
 			var n: int = here + step
-			if roads.has(n) and not seen.has(n):
+			if roads.has(n) and not seen.has(n) and (edges == null or edges.has(edge(here,n))):
 				queue.append(n)
 				seen[n] = true
 	return seen

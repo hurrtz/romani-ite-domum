@@ -8,6 +8,7 @@ func _init() -> void:
 	var town := Sim.new()
 	town.begin(144,"shore")
 	assert(town.pave(G.at(-3,1),G.at(2,1))=="")
+	for x in [-2,-1,0]: assert(town.toggle_flag(G.at(x,1))=="")
 	var cells := []
 	for row in [[-3,0,"foundry"],[-2,2,"mint"],[-1,2,"potter"],[2,0,"glassworks"],[-2,0,"fitter"]]:
 		var cell := G.at(row[0],row[1])

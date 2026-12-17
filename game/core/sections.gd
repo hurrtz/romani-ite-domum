@@ -1,50 +1,46 @@
 extends RefCounted
 
 const G = preload("grid.gd")
-const SPAN := 4
+const Streets = preload("streets.gd")
 
-# The same undirected edge owns freight in both directions.
 static func edge(a: int, b: int) -> int:
-	return mini(a,b) * G.COUNT + maxi(a,b)
+	return G.edge(a,b)
 
 var flags := {}
 var lines := []
 var owner := {}
 var ends := {}
+var complete := false
 
-func _init(roads: Dictionary, sites: Dictionary, markers: Dictionary) -> void:
-	var plots := roads.keys()
-	plots.sort()
-	for r in plots:
-		var steps := []
+# Trace the chosen links from one flag all the way to the next. Walk
+# each undirected link once. A door opens only onto an adjacent flag.
+func _init(s: Dictionary) -> void:
+	if not Streets.valid(s):
+		return
+	var cells: Array = s.markers.keys()
+	cells.sort()
+	var links := 0
+	for r in cells:
 		var door := false
 		for d in G.STEPS:
-			if roads.has(r+d):
-				steps.append(d)
-			elif sites.has(r+d):
+			var n: int = r+d
+			if s.sites.has(n):
+				add([r,n])
 				door = true
-		if door or steps.size() != 2 or steps[0] != -steps[1]:
-			flags[r] = "Entrance" if door else "Junction"
-		elif markers.has(r):
-			flags[r] = "Relay"
-	# Corners are stops, so every remaining run is straight. Visit only its
-	# increasing end. A new stop always lies ahead in row-major order.
-	for r in plots:
-		if not flags.has(r):
-			continue
-		for d in G.STEPS:
-			if sites.has(r+d):
-				add([r,r+d])
-			elif d > 0 and roads.has(r+d):
-				var line := [r]
-				for n in range(1,SPAN+1):
-					var cell: int = r + n*d
-					line.append(cell)
-					if flags.has(cell):
-						break
-					if n == SPAN:
-						flags[cell] = "Distance"
-				add(line)
+				continue
+			if not s.links.has(edge(r,n)) or owner.has(edge(r,n)):
+				continue
+			var line := [r,n]
+			while not s.markers.has(line.back()):
+				var near := Streets.neighbours(s,line.back())
+				line.append(near[0] if near[0]!=line[-2] else near[1])
+			if line.back()==r:
+				return
+			links += line.size()-1
+			add(line)
+		var count: int = ends.get(r,[]).size()
+		flags[r] = "Entrance" if door else ("Junction" if count>2 else ("Relay" if count==2 else "Endpoint"))
+	complete = links==s.links.size()
 
 func add(line: Array) -> void:
 	var index := lines.size()

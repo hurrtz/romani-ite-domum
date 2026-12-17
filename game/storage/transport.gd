@@ -35,7 +35,8 @@ static func upgrade(s: Dictionary) -> bool:
 		}
 		s.serial += 1
 	s.carriers = []
-	Relay.rebuild(s,Sections.new(s.roads,s.sites,s.markers))
+	Sections.Streets.survey(s,true)
+	Relay.rebuild(s,Sections.new(s))
 	return true
 
 static func history(s: Dictionary, p: Dictionary) -> bool:
@@ -76,7 +77,9 @@ static func valid(s: Dictionary) -> bool:
 	for cell in s.markers:
 		if not s.roads.has(cell):
 			return false
-	var graph := Sections.new(s.roads,s.sites,s.markers)
+	var graph := Sections.new(s)
+	if not graph.complete:
+		return false
 	if graph.lines.size() != s.carriers.size():
 		return false
 	for index in [s.wear,s.fortified]:
