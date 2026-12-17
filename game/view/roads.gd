@@ -19,7 +19,7 @@ func _draw() -> void:
 	for cell in roads:
 		for step in G.STEPS:
 			var n: int = cell + step
-			if (roads.has(n) and step > 0) or model.s.sites.has(n):
+			if model.sections.owner.has(G.edge(cell,n)) and (step > 0 or model.s.sites.has(n)):
 				segments.append([G.pos(cell), G.pos(n)])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = model.s.seed
@@ -48,7 +48,7 @@ func _draw() -> void:
 		draw_circle(here,8,Color("636355"))
 		for step in G.STEPS:
 			var other: int = cell + step
-			if roads.has(other) or model.s.sites.has(other):
+			if model.sections.owner.has(G.edge(cell,other)):
 				stone_lane(here,here.lerp(G.pos(other),0.5),rng)
 		paver(here,Color("d4c6a9"))
 

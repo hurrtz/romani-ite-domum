@@ -218,22 +218,25 @@ func roads(on) -> void:
 	var transport := layer==TRAFFIC
 	var line_keys: Array = lines.get(pin,[])
 	for hand in s.carriers:
-		var a := Paper.pos(box,hand.line.front())
-		var b := Paper.pos(box,hand.line.back())
+		var points := PackedVector2Array()
+		for r in hand.line:
+			points.append(Paper.pos(box,r))
 		var color := Color("fbce83")
 		if transport:
 			var pressure := 0.0
 			for r in hand.line:
 				pressure = maxf(pressure,s.traffic.get(r,0.0))
 			color = Color("6cf6d4").lerp(Color("ff8737"),minf(1,pressure/8))
-		on.draw_line(a,b,Color("3b302f"),6.2 if transport else 4.0,true)
-		on.draw_line(a,b,color,3.8 if transport else 2.0,true)
+		on.draw_polyline(points,Color("3b302f"),6.2 if transport else 4.0,true)
+		on.draw_polyline(points,color,3.8 if transport else 2.0,true)
 		if transport and hand.mule:
-			var at := a.lerp(b,.5)
+			var mid := floori((points.size()-1)*.5)
+			var at := points[mid].lerp(points[mid+1],.5 if points.size()%2==0 else .0)
 			on.draw_circle(at,5.2,on.INK)
 			on.draw_arc(at,3.8,0,TAU,18,on.GOLD,1.8,true)
 		if transport and hand.id in line_keys:
-			on.draw_dashed_line(a,b,on.IVORY,2.0,4)
+			for i in range(1,points.size()):
+				on.draw_dashed_line(points[i-1],points[i],on.IVORY,2.0,4)
 	for cell in s.roads:
 		if lines.has(cell) and (not transport or not sim.sections.flags.has(cell)):
 			continue

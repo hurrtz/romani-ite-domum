@@ -236,7 +236,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		if p.wait==2 and not p.loaded and p.runs>0:
 			events.append(["flag",G.pos(p.line.front() if p.position<0.5 else p.line.back()),-2,-2])
 		elif p.mule and p.velocity and (s.tick+p.badge)%11==0:
-			events.append(["hooves",G.pos(p.line.front()).lerp(G.pos(p.line.back()),p.position/(p.line.size()-1)),-2,0])
+			events.append(["hooves",G.point(p.line,p.position),-2,0])
 	for kind in ["wharf","yard"]:
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:

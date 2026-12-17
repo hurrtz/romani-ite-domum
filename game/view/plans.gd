@@ -126,8 +126,11 @@ func _draw() -> void:
 		var point := Life.person_pos(person,sim,game.accumulator/sim.STEP)
 		var a := G.pos(person.line.front())
 		var b := G.pos(person.line.back())
-		draw_line(a,b,Color("472a3981"),3.5,true)
-		draw_dashed_line(a,b,Color("fff29c"),2,5)
+		for i in range(1,person.line.size()):
+			var from := G.pos(person.line[i-1])
+			var to := G.pos(person.line[i])
+			draw_line(from,to,Color("472a3981"),3.5,true)
+			draw_dashed_line(from,to,Color("fff29c"),2,5)
 		for stop in [a,b]:
 			draw_circle(stop,6,Color("382535"))
 			draw_circle(stop,4,Color("ffe376"))

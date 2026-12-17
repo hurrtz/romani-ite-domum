@@ -280,7 +280,7 @@ func _draw() -> void:
 	mules.clear()
 	rigs.clear()
 	for person in model.s.carriers:
-		var v := (G.pos(person.line.back()) - G.pos(person.line.front())).normalized()
+		var v := road_direction(person,fraction)
 		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
 		if not facing:
 			v *= -1.0
@@ -294,7 +294,7 @@ func _draw() -> void:
 			lifters[person.id] = Freight.formation(p,v,hands,Haul.gather(model.s,person,fraction))
 		var layer: float = 10000 if person.id==subject else p.y+2.0
 		if has_animal(person,model):
-			var offset := team_offset(person,model)
+			var offset := team_offset(person,model,fraction)
 			var mule := p-offset
 			var pose := Pack.pose(model,person,v,offset,fraction)
 			mules[person.id] = mule
@@ -467,16 +467,24 @@ static func handoff(v: Vector2) -> Vector2:
 static func has_animal(p: Dictionary,town) -> bool:
 	return Haul.animal(town.s,p)
 
-static func team_offset(person: Dictionary,town) -> Vector2:
-	var v := G.pos(person.line.back()) - G.pos(person.line.front())
+static func road_direction(person: Dictionary, alpha: float) -> Vector2:
+	var line: Array = person.line
+	var step := Haul.along(person,alpha)*(line.size()-1)
+	return (G.point(line,step+.16)-G.point(line,step-.16)).normalized()
+
+static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
+	var v := road_direction(person,alpha)
 	if town.s.sites.has(person.line.back()):
 		return Vector2(28.0*signf(v.x),signf(v.y)*6)
-	return Vector2(28.0*signf(v.x*v.y),8)
+	# Keep the animal on the same side of the road at corners.
+	var first := G.pos(person.line[1])-G.pos(person.line[0])
+	var dir := signf(first.y)
+	return Vector2(28.0*dir*signf(first.x),8)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
 	var b := G.pos(person.line.back())
-	var v := (b-a).normalized()
+	var v := road_direction(person,alpha)
 	var along := Haul.along(person,alpha)
 	var door: bool = town.s.sites.has(person.line.back())
 	var start := a + handoff(v)
@@ -489,11 +497,17 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var lane: Vector2 = Vector2(-v.y,v.x) * (person.badge % 3 - 1.0)
 	if door:
 		lane.y += signf(v.y) * 3.2
-	var p := start.lerp(end,along) + lane * sin(along*PI)
+	var reach: int = person.line.size()-1
+	var offset := along*reach
+	var p := G.point(person.line,offset)+lane*sin(along*PI)
+	if offset<1:
+		p += (start-a)*(1-offset)
+	if offset>reach-1:
+		p += (end-b)*(1-reach+offset)
 	if has_animal(person,town):
 		# Reserve room on both sides of the centre line. At a door
 		# leave more of that width on the street side for the animal.
-		p += team_offset(person,town) * (1.0/3.0 if door else .5) * Haul.shift(town.s,person,alpha)
+		p += team_offset(person,town,alpha) * (1.0/3.0 if door else .5) * Haul.shift(town.s,person,alpha)
 	return p
 
 func ghost(obj: Array, tree: int) -> bool:
