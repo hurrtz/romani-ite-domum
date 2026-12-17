@@ -335,8 +335,8 @@ func _draw() -> void:
 # so a turn never swaps the mule from one side of the driver to the other.
 static func handoff(v: Vector2) -> Vector2:
 	if v.y < 0:
-		return Vector2(-19,-11) if v.x < 0 else Vector2(8,-10)
-	return Vector2(-10,10) if v.x < 0 else Vector2(19,11)
+		return Vector2(-24,-13) if v.x < 0 else Vector2(16,-12)
+	return Vector2(-16,12) if v.x < 0 else Vector2(24,13)
 
 static func has_animal(p: Dictionary,town) -> bool:
 	return p.mule or (p.loaded and town.s.freight[p.job].good == "mule")
@@ -344,8 +344,8 @@ static func has_animal(p: Dictionary,town) -> bool:
 static func team_offset(person: Dictionary,town) -> Vector2:
 	var v := G.pos(person.line.back()) - G.pos(person.line.front())
 	if town.s.sites.has(person.line.back()):
-		return Vector2(27.0*signf(v.x),signf(v.y)*5)
-	return Vector2(27.0*signf(v.x*v.y),6)
+		return Vector2(26.0*signf(v.x),signf(v.y)*6)
+	return Vector2(24.0*signf(v.x*v.y),8)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	var a := G.pos(person.line.front())
@@ -365,7 +365,9 @@ static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 		lane.y += signf(v.y) * 3.2
 	var p := start.lerp(end,along) + lane * sin(along*PI)
 	if has_animal(person,town):
-		p += team_offset(person,town) * (.08 + .32 * sin(along*PI))
+		# Reserve room on both sides of the centre line. At a door
+		# leave more of that width on the street side for the animal.
+		p += team_offset(person,town) * (1.0/3.0 if door else .5)
 	return p
 
 func ghost(obj: Array, tree: int) -> bool:

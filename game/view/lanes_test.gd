@@ -11,6 +11,10 @@ func _init() -> void:
 	var close := 0
 	var hidden := 0
 	var teams := 0
+	var participants := 0
+	var overlaps := 0
+	var obscured := 0
+	var through := 0
 	var scene := Life.new()
 	for tick in 6100:
 		sim.advance()
@@ -18,6 +22,7 @@ func _init() -> void:
 			continue
 		var town = sim.rival
 		var spots := PackedVector2Array()
+		var bodies := PackedVector2Array()
 		for p in town.s.carriers:
 			var pos := Life.person_pos(p,town,0.0)
 			samples += 1
@@ -28,6 +33,24 @@ func _init() -> void:
 				if gap.x < 8 and gap.y < 18:
 					hidden += 1
 			spots.append(pos)
+			# Every helper and pack animal needs room, even when both
+			# endpoints of the next section are busy. Sample between ticks.
+			var here := Life.person_pos(p,town,tick%17/17.0)
+			var v := G.pos(p.line.back())-G.pos(p.line.front())
+			var group := Life.Freight.formation(here,v,town.Relay.hands(town.s,p))
+			if Life.has_animal(p,town):
+				group.append(here-Life.team_offset(p,town))
+			for foot in group:
+				participants += 1
+				for prev in bodies:
+					var gap: Vector2 = (foot-prev).abs()
+					if gap.x<13 and gap.y<27:
+						overlaps += 1
+					if gap.x<8 and gap.y<18:
+						obscured += 1
+					if gap.x<5 and gap.y<10:
+						through += 1
+			bodies.append_array(PackedVector2Array(group))
 			if not p.mule or not p.loaded:
 				continue
 			teams += 1
@@ -42,5 +65,8 @@ func _init() -> void:
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	assert(samples > 30000 and teams > 1)
 	assert(close*40 < samples and hidden*1000 < samples)
+	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
+	assert(participants>41000 and overlaps*30<participants)
+	assert(obscured*500<participants and through==0)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])
 	quit()
