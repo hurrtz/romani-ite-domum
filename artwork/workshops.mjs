@@ -125,33 +125,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pago
     window(x-2,y)
   }
 
-  // Malt loft, copper kettle yard and an outdoor cellar.
-  start(21)
-  chimney(-22,-29,58);chimney(1,-29,72)
-  house({x:-10,y:-8,a:20,b:19,h:25,pitch:19,roof:tile,loft:true,stone:true})
-  cylinder(25,-9,12,24,brass,2);canopy(25,-33,12,8,brass)
-  for(let i=0;i<3;i++)barrel(-39+i*8,3+4*i)
-  barrel(-35,0);bush(34,-5,9)
-  // Cattle yard, stable and bark vats.
-  start(22,51)
-  house({x:-10,y:-8,a:21,b:22,h:26,pitch:20,open:true,loft:true,mirror:true,roof:red})
-  fence(-44,2,6);fence(1,26,6,-1);hay(31,-3,11);hay(40,1,7)
-  trough(-27,11,13);bush(-40,-1)
-  start(23)
-  house({x:-12,y:-7,a:14,b:21,h:23,pitch:18,roof:moss,mirror:true,open:true})
-  for(const [x,y] of [[17,-12],[26,-4],[36,4]]){
-    cylinder(x,y,9,10,timber);water(x,y-9,6,0x773f31)
-  }
-  barrel(-36,8);barrel(-26,12);bush(44,0)
-  start(24,52)
-  house({x:1,y:-8,a:21,b:24,h:23,pitch:24,open:true,loft:true,roof:sea})
-  hay(-34,4,10);hay(-26,8,8);fence(3,25,6,-1);bush(-42,2,6)
-  for(let i=0;i<13;i++){
-    const a=i*Math.PI/9-.5
-    s.ellipse(-20+6*Math.cos(a),-27+6*Math.sin(a),2,2,ink)
-    s.ellipse(-20+6*Math.cos(a),-27+6*Math.sin(a),1,1,light)
-  }
-
   // Charcoal clamp, ore winch, iron furnace, smith and a water sluice.
   start(25)
   house({x:-10,y:-9,a:14,b:18,h:14,pitch:14,open:true,roof:slate})
@@ -225,49 +198,6 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pago
   s.ellipse(1,-32,7,7,ink);s.ellipse(1,-32,6,6,brass[5]);s.ellipse(1,-32,4,4,brass[3])
   s.line(0,-34,3,-32,light);s.line(3,-32,0,-29,light)
   bush(-37,5,8,true);bush(33,8,8,true)
-  // Garden and provisions.
-  start(31)
-  house({x:1,y:-8,a:13,b:15,h:13,pitch:19,open:true,roof:straw})
-  for(let i=-2;i<=2;i++){
-    const x=i*16,y=16-Math.abs(x)*.44
-    hay(x,y,7);s.ellipse(x,y-2,2,2,ink)
-    s.line(x-5,y-7,x+4,y-7,wood)
-  }
-  for(let i=0;i<15;i++)bush(rnd(-47,47),rnd(4,17),4,true)
-  start(32)
-  chimney(-18,-31,59)
-  house({x:4,y:-8,a:19,b:17,h:29,pitch:20,loft:true,roof:tile,stone:true})
-  for(let x of [-39,-12])support(x,14,30,3)
-  strut(-40,-20,-11,-20)
-  for(let i=0;i<4;i++){
-    const x=-36+i*7
-    s.line(x,-19,x,-8,ink)
-    s.ellipse(x,-10,3,7,ink);s.ellipse(x,-10,2,6,0xc97940);s.line(x-1,-12,x,-6,0xfdc765)
-    s.dot(x,-6,ink)
-  }
-  crate(23,8);crate(33,4);barrel(17,11);bush(41,1)
-
-  start(33,53)
-  house({x:4,y:-5,a:23,b:23,h:41,pitch:26,mirror:true,loft:true,roof:red,smoke:true})
-  house({x:-24,y:3,a:12,b:14,h:24,pitch:16,roof:moss})
-  fence(2,1,6,-1);barrel(-30,13);barrel(-20,17);bush(34,5,8,true)
-  support(36,4,43);strut(30,-43,49,-43)
-  s.line(47,-40,47,-33,ink);s.ellipse(47,-27,8,8,ink);s.ellipse(47,-27,7,7,red[2])
-  s.rect(43,-31,6,9,straw[3]);s.rect(43,-31,7,3,light);s.rect(49,-28,3,5,sun)
-  start(34,53)
-  house({x:1,y:-13,a:16,b:20,h:22,pitch:18,loft:true,roof:moss})
-  for(const [x,col] of [[-25,red],[23,sea]]){
-    for(let d of [-1,1])support(x+19*d,9,32,3)
-    canopy(x,-27,24,16,col,true)
-    s.rect(x-18,2,36,11,ink);s.rect(x-17,3,34,8,timber[3])
-    for(let i=0;i<5;i++){
-      const n=x-14+i*7
-      s.line(n,5,n+6,5,sun);s.line(n+6,5,n+6,11,wood)
-      s.ellipse(n+2,1,4,3,ink)
-      s.ellipse(n+2,0,3,2,pick([sea[5],red[4],straw[5],moss[5],tile[4]]));s.dot(n,-1,light)
-    }
-  }
-  flag(0,-49);crate(3,19);barrel(-7,16)
   // An old cache and a small meeting hall on the far shore.
   start(38,28)
   for(let i=0;i<4;i++)bush(-21+i*11,-5,9,i%2===0)
