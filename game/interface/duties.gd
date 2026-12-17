@@ -1,0 +1,145 @@
+extends RefCounted
+
+const Roster = preload("crewbook.gd")
+const Plot = preload("../view/construction.gd")
+const Workers = preload("../view/workers.gd")
+const Workshop = preload("../view/workshop.gd")
+const Fleet = preload("../view/fleet.gd")
+const Book = preload("../core/catalog.gd")
+
+# Each entry follows a particular worker in the order of the workshop
+# roster. A number is the start of the next gesture, in fractions of a batch.
+const SHIFTS := {
+	"lodge":[["Looking for timber"]],
+	"forester":[["Checking the nursery"]],
+	"hunter":[["Watching for game"]],
+	"store":[["Checking the stores"]],
+	"saw":[["Feeding the log",.2,"Sawing boards",.77,"Stacking boards"],
+		["Setting the carriage",.2,"Drawing the saw",.77,"Lifting the boards"]],
+	"brew":[["Pouring in the grain",.176,"Stirring the mash",.768,"Drawing the ale"],
+		["Tending the fire",.57,"Setting out mugs",.69,"Collecting the ale"]],
+	"tanner":[["Soaking the hide",.25,"Stretching the hide",.36,"Scraping the hide",.79,"Rolling the leather",.884,"Carrying the roll"],
+		["Working at the bath",.25,"Pulling the hide taut",.79,"Rolling the leather",.884,"Lifting the roll"]],
+	"sandpit":[["Shovelling sand",.85,"Lifting the basket"],["Sifting sand",.85,"Lifting the basket"]],
+	"olive":[["Watering the tree",.2,"Shaking the branches",.75,"Gathering olives"],["Setting the net",.2,"Catching olives",.75,"Filling the basket"]],
+	"oil":[["Tipping in olives",.35,"Turning the mill"],["Setting the jar",.35,"Turning the mill",.62,"Filling the jar",.82,"Carrying the oil"]],
+	"curer":[["Laying out the meat",.15,"Salting the meat",.52,"Tying up the joint",.8,"Hanging it to cure"]],
+	"glassworks":[["Gathering hot glass",.6,"Shaping the pane",.85,"Lifting the pane"],["Working the glass",.74,"Cooling the pane",.85,"Lifting the pane"]],
+	"fitter":[["Taking the hot iron",.16,"Hammering the strap",.60,"Stacking fittings",.77,"Returning to the forge"],["Pumping the bellows"]],
+	"joiner":[["Cutting the planks",.4,"Fitting the chair",.85,"Lifting the chair"],["Steadying the wood",.4,"Joining the pieces",.85,"Lifting the chair"]],
+	"cooper":[["Setting the staves",.61,"Closing the cask",.85,"Lifting the cask"],["Fitting the hoops",.61,"Tightening the hoops",.85,"Lifting the cask"]],
+	"saddler":[["Laying out leather",.17,"Sewing the collar",.72,"Fitting the buckles"]],
+	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
+		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
+	"factor":[["Weighing goods",.71,"Stamping the order",.82,"Handing over goods"],["Counting the loads",.71,"Checking the papers",.82,"Collecting payment"]],
+	"quarry":[["Walking to the rock",.3125,"Splitting the rock",.6875,"Carrying stone"]],
+	"farm":[["Walking to the field",.13,"Sowing the wheat",.31,"Watering shoots",.555,"Harvesting wheat",.78,"Binding a sheaf",.845,"Carrying the sheaf"]],
+	"mill":[["Bringing in grain",.75,"Carrying flour"],["Hauling grain sacks",.63,"Stacking flour sacks"]],
+	"oven":[["Tending the oven",.35,"Drawing out bread"]],
+	"pier":[["Boarding the skiff",.1,"Rowing out",.66,"Returning to shore",.9,"Carrying fish"]],
+	"fold":[["Walking to the flock",.27,"Shearing a sheep",.76,"Carrying the wool"]],
+	"loom":[["Passing the shuttle"],["Spinning yarn"]],
+	"wharf":[["Loading the ship"],["Securing the cargo"]],
+	"yard":[["Hammering timbers"],["Fitting the planks"],["Making the rigging"]],
+	"well":[["Winding up the bucket",.62,"Drawing water"]],
+	"ranch":[["Carrying the feed",.3,"Tending the cattle"]],
+	"stable":[["Carrying the feed",.3,"Tending a mule"]],
+	"kiln":[["Bringing in timber",.28,"Tending the kiln",.82,"Carrying charcoal"]],
+	"mine":[["Pushing the cart",.1,"Loading the ore",.5,"Hauling the ore"]],
+	"foundry":[["Charging the furnace",.28,"Smelting the ore",.82,"Lifting an iron bar"],["Pumping the bellows"]],
+	"smith":[["Forging tools"],["Striking the iron"]],
+	"pan":[["Washing gravel",.25,"Panning for gold"]],
+	"mint":[["Lowering the press",.45,"Striking coins"]],
+	"apiary":[["Tending the hives"]],
+	"pantry":[["Smoking fish",.75,"Packing provisions"]],
+	"inn":[["Preparing the feast"],["Serving at the table"]],
+	"market":[["Laying out the goods"],["Checking the ledger"]],
+	"barracks":[["Leading the march"],["Signalling the drill"]],
+	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
+	"potter":[["Throwing the pot"]],
+	"saltern":[["Raking sea salt"]],
+	"dairy":[["Milking the cow"]],
+	"cheese":[["Adding the salt",.27,"Stirring the curds"]],
+	"orchard":[["Climbing the ladder",.28,"Picking apples",.72,"Climbing down"]],
+	"press":[["Turning the screw",.45,"Filling a cider jug"]],
+	"kitchen":[["Adding ingredients",.25,"Stirring the pot",.73,"Serving the meal"],["Preparing ingredients"]]
+}
+
+static func busy(kind: String, i: int, phase: float) -> String:
+	if kind=="pier" and phase>=Fleet.CAST_START and phase<=Fleet.CAST_END:
+		return "Casting a line" if Fleet.fishing(phase)%16<8 else "Reeling in a fish"
+	if kind in Workshop.Harvest.JOBS and not i:
+		if phase<.12:
+			return "Going to work" if not Book.RECIPES[kind].needs else "Bringing supplies"
+		if phase>=.87:
+			return "Carrying "+Book.GOODS[Book.RECIPES[kind].out].to_lower()
+	var actions: Array = SHIFTS[kind][i]
+	if kind=="fitter" or kind=="quartermaster":
+		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
+	for j in range(1,actions.size(),2):
+		if phase<actions[j]:
+			return actions[j-1]
+	return actions.back()
+
+static func builder(data: Dictionary, seat: int) -> String:
+	if not data.progress:
+		if data.grading:
+			return "Levelling the soil" if not seat else "Waiting for level ground"
+		return "Waiting for supplies" if data.supplied<1 else "Waiting for the crew"
+	match seat:
+		0,1:
+			var section:=Plot.walls(data.kind,data.time-data.grade)
+			if section.active<0:
+				return "Fixing the timbers"
+			var pose: int = section.active%96
+			if pose<13:return "Taking hold of the frame"
+			if pose<45:return "Raising the frame"
+			if pose<76:return "Turning the frame"
+			return "Seating the frame"
+		2,3:
+			var roof:=Plot.ascent(data,1 if seat==3 else -1)
+			if roof.pose>=0:
+				return "Climbing down" if roof.returning else "Climbing the ladder"
+			if roof.up and seat==3 and data.stores.rig and data.rig.reach>=0:
+				return "Receiving the load"
+			return "Fitting the roof" if roof.up else "Fixing the braces"
+		4: return "Working the winch" if data.stores.rig else "Standing by the winch"
+		_: return "Dressing the stone"
+
+static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
+	var b: Dictionary = town.s.sites[cell]
+	if team==Workers.RETURN:
+		var team_back:=Roster.returning(town.s,cell)
+		if team_back.is_empty() or team_back.positions[i]<=0:
+			return "Back at the Hall"
+		return "Walking home"
+	if b.paused:return "Paused"
+	if not town.connected(cell):return "Waiting for a road"
+	if team==Workers.BUILD:
+		if b.progress==0:return "Preparing to leave"
+		if i>0 and b.has("builders"):
+			var u:float=town.Builders.step(town.s,b.builders,i-1,alpha,false)
+			if u<=0:return "At the Hall"
+			if u<b.builders.route.size()-1:return "Walking to the site"
+		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))
+	if b.has("hiring"):
+		if i>0:
+			var hire:=Workshop.Colleagues.approach(town.s,b,i-1,alpha)
+			if hire.u<=0:return "At the Hall"
+			if not hire.there:return "Walking to work"
+		return "Waiting for the crew"
+	if b.has("harvest") or b.has("hunt") or b.has("tending"):
+		return town.status(cell)
+	if b.kind=="store":
+		return "Checking a delivery" if Workshop.Porches.transfer(town,cell) else "Keeping stock"
+	if b.progress<=0:
+		if not town.missing(cell).is_empty():return "Waiting for supplies"
+		if b.kind=="factor" and b.order<0:return "Waiting for an order"
+		if b.kind=="yard" and town.s.has("launch_tick"):return "Launch complete"
+		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
+		if b.kind=="barracks" and town.s.guards.size()>=town.Garrison.capacity(town):return "Waiting for housing"
+		if b.kind in Book.RECIPES and town.full_store(cell)!="":return "Waiting for pickup"
+		if b.kind in ["hunter","forester","lodge"]:return busy(b.kind,i,0)
+		return "Ready to work"
+	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
+	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0))

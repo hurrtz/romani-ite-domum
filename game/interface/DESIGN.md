@@ -78,3 +78,5 @@ flowchart LR
 ## Meet the crew
 
 **Decision · 2026-12-17.** Keep [workshop names](crewbook.gd) a projection of the island seed, plot, kind and post. Use the same cast as the [illustration](../../artwork/people.mjs) and local name order. This preserves a person's name through loading, the walk to the plot and the return to the Hall. Two different sites can have namesakes. The name identifies a position at this workplace and carries no simulated genealogy or employment history. The [roster check](crewbook_test.gd) checks identities, names and the art for each job across all communities.
+
+**Decision · 2026-12-17.** Derive [work descriptions](duties.gd) from the current batch or building stage. Use separate descriptions for helpers. Gate them behind arrival, supply, storage and pause states. When a gesture has no corresponding simulation event, derive its position from the same clock as the illustration. Keep the text thresholds in step with changes to the illustrated batches. Check the [trade states](duties_test.gd), including both trips to the Hall and every change of construction activity.
