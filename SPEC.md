@@ -38,6 +38,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-17.** Give the [opening village](docs/specs/old-town/tasks.md) the variety and craftsmanship of the fair district. Make the size of the household visible in the building. Roofs, materials and details should tell the player what happens inside and who lives here. Keep the larger Hall dominant and leave room for traffic, doorways and work. Judge alternatives in the game at ordinary size, by day and at night. Keep the residents’ appearance unchanged during this work.
 
+**Decision · 2026-12-17.** Carry the same visual language from that street to the [rest of town](docs/specs/old-town/tasks.md). Distinguish the trades and military buildings even at normal zoom. Use the architecture of each shore and working equipment to make them recognisable. Preserve access to every workplace and save. Keep one current app per save profile. Verify progress through tests and Git without accumulating preview copies.
+
 ## Shared terms
 
 | Term | Meaning |

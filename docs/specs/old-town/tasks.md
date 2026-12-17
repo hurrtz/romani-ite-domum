@@ -6,5 +6,14 @@ Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../islan
 - [x] Give the woodcutter, forester, stonecutter, farm, fishing hut and sawmill distinct silhouettes. Compare the work, output and neighbours visible beside each.
 - [x] Turn the stonecutter towards the actual quarry face on every route. Match the tool and sound. Pull the block back to the yard and show the crane picking up the same material. Check the return to the sill, pausing and replay.
 - [x] Fit doors and reverse walls. Check every orientation, flue, night light, winter roof, apron and any clothesline, boat or equipment. Preserve work and delivery positions in older settlements.
+## From the first street to a full settlement
+
+- [ ] Mill, bakery, sheepfold, weavery, trading quay, shipyard, lighthouse and well. Align canvas, axle, cargo, pulley, lamps and moving water. Keep vessels in their own channels.
+- [ ] Picket, watch post, barracks, fort, citadel and quartermaster. Check sight lines for every garrison size, training, marches and arrival. Preserve the purpose of each building.
+- [ ] Brewery, cattle farm, tannery, stable, apiary, pantry, inn and market. Keep the trades, livestock and the distinction between local supplies and a sale visible.
+- [ ] Hunter, smokehouse, cooper, saddler, joiner and fitter. Check tools, benches and the connection between field and workshop.
+- [ ] Kiln, mine, foundry, smith, gold panning, mint and glassworks. Align flues and fire with working machinery.
+- [ ] Clay, pottery, salt, milk, cheese, orchard, fruit press, kitchen, sand, olive grove and oil press. Preserve the outdoor work areas and recognise each crop and product from the street.
+- [ ] Storehouse, trading house and exchange. Show the real stock, sales and portions that actually change hands. Check nearby roads and moving goods.
 - [ ] Look at the plan, building site, finished street and miniatures on all shores at normal and close zoom. Check the morning, winter, dusk and a busy crossing. Verify movement, saving, sound and the exported Mac build.
 - [ ] Reconcile the player guide and living specs. Preserve a single current build per save profile and remove temporary exports.
