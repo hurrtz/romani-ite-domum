@@ -10,7 +10,9 @@ func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
 	assert(not G.coast(sim.s.land,G.at(2,0)))
-	assert(sim.can_build(G.at(2,0),"saltern")=="Choose a plot beside the sea")
+	for kind in ["saltern","sandpit"]:
+		assert(sim.can_build(G.at(2,0),kind)=="Choose a plot beside the sea")
+		assert(sim.can_build(G.at(4,2),kind)=="")
 	Layout.develop(sim,Layout.GARDEN)
 	for tick in 10000:
 		sim.advance()

@@ -2,6 +2,8 @@ extends RefCounted
 
 # Recipes and descriptions are shared by production, inspections and placement.
 const GOODS := {
+	"sand":"Sand", "olives":"Olives", "oil":"Olive oil", "glass":"Glass",
+	"fittings":"Fittings",
 	"cured":"Salted meat",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
@@ -16,9 +18,11 @@ const SHELVES := {
 	"Country":["water","ale","hide","leather","mule","honey","ration","meat"],
 	"Mining":["coal","ore","iron","tools","gold","coin"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"],
-	"Trades":["cured"]
+	"Trades":["sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
+	"glassworks":"Glassworks", "fitter":"Ironmonger",
 	"curer":"Salting house",
 	"forester":"Forester’s hut", "hunter":"Hunter’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
@@ -37,11 +41,16 @@ const GROUPS := {
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
 	"Guilds": ["brew","inn","ranch","tanner","stable"],
-	"Metal": ["kiln","mine","foundry","smith","pan","mint"],
-	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen"],
+	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter"],
+	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
+	"sandpit":"Collects fine sand on a sheltered stretch of coast.",
+	"olive":"Waters the grove and gathers olives in a net.",
+	"oil":"Presses olives and fills the potter’s jars with oil.",
+	"glassworks":"Fires sand with charcoal and shapes clear glass.",
+	"fitter":"Forms iron into fittings for barrels and furniture.",
 	"curer":"Salt a cut of meat for three preserved suppers.",
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs. A forester can replant the stumps.",
@@ -89,6 +98,9 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"sandpit":{"log":2,"board":1}, "olive":{"log":3,"board":1},
+	"oil":{"board":4,"stone":3}, "glassworks":{"board":3,"stone":5},
+	"fitter":{"board":3,"stone":4},
 	"curer":{"board":3,"stone":2},
 	"hall": {}, "lodge": {}, "forester":{}, "hunter":{"log":2,"board":1}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
 	"house": {"board": 2, "stone": 1}, "farm": {"board": 2, "stone": 1},
@@ -119,6 +131,11 @@ const GARRISONS := {
 }
 const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {
+	"sandpit":{"needs":{},"out":"sand","units":3,"seconds":16},
+	"olive":{"needs":{"water":1},"out":"olives","units":3,"seconds":18},
+	"oil":{"needs":{"olives":2,"pot":1},"out":"oil","units":2,"seconds":15},
+	"glassworks":{"needs":{"sand":2,"coal":1},"out":"glass","units":3,"seconds":18},
+	"fitter":{"needs":{"iron":1,"coal":1},"out":"fittings","units":3,"seconds":15},
 	"curer":{"needs":{"meat":1,"salt":1},"out":"cured","units":3,"seconds":13},
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
 	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 13},
@@ -159,7 +176,7 @@ const STAGES := [
 	{"name":"Load provisions", "needs":{"bread":12, "fish":8}, "seconds":16}
 ]
 const LAUNCH_REWARD := 60
-const COASTAL := ["pier", "wharf", "light", "yard", "saltern"]
+const COASTAL := ["sandpit", "pier", "wharf", "light", "yard", "saltern"]
 const RESOURCE := {"lodge":"tree","quarry":"rock","mine":"rock","pan":"rock","apiary":"tree"}
 const FEAST := {"honey":1,"ale":1}
 const BANQUET := {"meal":2,"cider":1}
@@ -181,6 +198,7 @@ const ORDERS := [
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
 ]
 const PRICES := {
+	"sand":2, "olives":3, "oil":6, "glass":6, "fittings":5,
 	"cured":4,
 	"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
 	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
@@ -216,7 +234,7 @@ static func quantity(good: String, units: int) -> String:
 	var name: String = GOODS[good].to_lower()
 	if units == 1:
 		name = {"log":"log","board":"plank","hide":"hide","mule":"mule","tools":"tool",
-			"coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal"}.get(good,name)
+			"olives":"olive","fittings":"fitting","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal"}.get(good,name)
 	return "%d %s" % [units,name]
 
 static func label(goods: Dictionary) -> String:
