@@ -46,7 +46,7 @@ func run() -> void:
 		game.plans.queue_redraw()
 		await frame("facing"+str(nation))
 		game.set_process(true)
-		click(game.world.to_global(G.pos(plot)))
+		click(game.screen(G.pos(plot)))
 		assert(sim.s.sites.has(plot))
 		var b:Dictionary=sim.s.sites[plot]
 		assert(b.kind=="saw" and not b.ready and sim.front(plot)==plot+side)

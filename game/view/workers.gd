@@ -25,9 +25,11 @@ func place(role: int, p: Vector2) -> void:
 		mark(cell,role,p,team)
 
 func mark(site: int, role: int, p: Vector2, group := SHOP) -> void:
-	var key:=Vector3i(site,role,group)
+	register(Vector3i(site,role,group),p,p+offset)
+
+func register(key:Vector3i,p:Vector2,screen:Vector2) -> void:
 	feet[key]=p
-	projected[key]=p+offset
+	projected[key]=screen
 
 func find(at: Vector2, raised:=false) -> Vector3i:
 	var visible:=projected if raised else feet

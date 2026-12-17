@@ -17,7 +17,7 @@ func run() -> void:
 	await frame("survey")
 	assert(game.suggested >= 0)
 	var site: int = game.suggested
-	click(game.world.to_global(G.pos(site)))
+	click(game.screen(G.pos(site)))
 	assert(sim.s.sites[site].kind == outpost)
 	for i in 1200:
 		sim.advance()
@@ -30,7 +30,7 @@ func run() -> void:
 	assert(game.council.cell == cache)
 	hit("showland")
 	await frame("cache")
-	click(game.world.to_global(G.pos(cache)))
+	click(game.screen(G.pos(cache)))
 	await frame("opened-from-map")
 	assert(game.modal == "council")
 	hit("send")

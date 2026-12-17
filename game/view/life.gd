@@ -708,22 +708,27 @@ func ghost(obj: Array, tree: int) -> bool:
 			Pen.winter(self,obj[3],obj[2],obj[4],pale)
 	return true
 
+# Hit-test what was actually drawn. Unit tests can also exercise the
+# formation geometry without attaching this layer to a particular map.
+func elevated(p:Vector2) -> Vector2:
+	return Relief.lift(model.s,p) if model else p
+
 func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
 	for index in carriers:
 		for foot in lifters.get(index,[carriers[index]]):
-			var delta: Vector2 = (foot-at-Vector2(0,18)) / Vector2(10,20)
+			var delta: Vector2 = (elevated(foot)-at-Vector2(0,18)) / Vector2(10,20)
 			if delta.length_squared() < closest:
 				nearest = index
 				closest = delta.length_squared()
 	if nearest<0:
 		for index in lifters:
-			if carriers[index].distance_to(at+Vector2(0,15))<12:
+			if elevated(carriers[index]).distance_to(at+Vector2(0,15))<12:
 				return index
 	if nearest < 0:
 		for index in mules:
-			var delta: Vector2 = (mules[index]-at-Vector2(0,13)) / Vector2(17,14)
+			var delta: Vector2 = (elevated(mules[index])-at-Vector2(0,13)) / Vector2(17,14)
 			if delta.length_squared() < closest:
 				nearest = index
 				closest = delta.length_squared()

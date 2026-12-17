@@ -36,7 +36,7 @@ func run() -> void:
 		await frame("suggest-"+kind)
 		assert(game.tool == "build" and game.kind == kind and game.suggested >= 0)
 		var plot: int = game.suggested
-		click(game.world.to_global(G.pos(plot)))
+		click(game.screen(G.pos(plot)))
 		assert(sim.s.sites[plot].kind == kind and game.suggested == -1)
 		for tick in 5800:
 			sim.advance()
@@ -95,9 +95,9 @@ func side_road() -> void:
 		assert(sim.s.markers==markers)
 		if i==0: game.cancel()
 	var flag: int=game.suggested
-	click(game.world.to_global(G.pos(flag)))
+	click(game.screen(G.pos(flag)))
 	await frame("coast-ready")
 	assert(sim.s.markers.size()==markers.size()+1 and sim.s.markers.has(flag))
 	assert(game.tool=="build" and game.kind=="yard" and game.suggested==game.survey.cell)
-	click(game.world.to_global(G.pos(game.suggested)))
+	click(game.screen(G.pos(game.suggested)))
 	assert(sim.of_kind("yard")==game.survey.cell)

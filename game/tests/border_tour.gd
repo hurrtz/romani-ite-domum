@@ -46,12 +46,12 @@ class Guide extends "res://interface/paint.gd":
 				if scene.origin.has(n):continue
 				var extra:bool=not scene.first.is_empty() and not scene.first.has(n)
 				var tint:=GOLD if extra else Color("8affe2")
-				var here:Vector2=game.world.to_global(G.pos(n))
+				var here:Vector2=game.screen(G.pos(n))
 				var r:=4.+1.6*sin(clock*4.)
 				draw_circle(here,r+2.,INK)
 				draw_circle(here,r,tint)
 		if circle.is_finite():
-			var foot:Vector2=game.world.to_global(circle)
+			var foot:Vector2=game.screen(circle)
 			draw_set_transform(foot,0.,Vector2(1.,.51))
 			var r:=27.+2.*sin(clock*6.)
 			draw_arc(Vector2.ZERO,r,0.,TAU,48,INK,5.,true)

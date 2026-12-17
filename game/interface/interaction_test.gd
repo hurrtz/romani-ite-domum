@@ -34,7 +34,7 @@ func hit_command(cmd: String) -> void:
 	assert(false, "Missing control " + cmd)
 
 func plot(cell: int) -> Vector2:
-	return game.world.to_global(G.pos(cell))
+	return game.screen(G.pos(cell))
 
 func run() -> void:
 	game = Island.instantiate()
@@ -61,7 +61,7 @@ func run() -> void:
 		await process_frame
 		await process_frame
 		for centre in game.world.life.carriers.values():
-			var hand: Vector2=centre-Vector2(0,15)
+			var hand: Vector2=game.world.life.elevated(centre)-Vector2(0,15)
 			if game.flag_at(hand)<0 and game.world.life.find_person(hand)>=0:
 				pt=hand
 				break

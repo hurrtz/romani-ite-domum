@@ -11,7 +11,7 @@ func run() -> void:
 	await frame("watch-menu")
 	hit("choose/post")
 	await frame("planning")
-	click(game.world.to_global(G.pos(cell)))
+	click(game.screen(G.pos(cell)))
 	assert(sim.s.sites[cell].kind == "post")
 	var walking := false
 	for i in 1450:

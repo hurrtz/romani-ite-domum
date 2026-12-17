@@ -107,7 +107,7 @@ static func greet_person(town, p: Dictionary, voice) -> bool:
 	return voice.visit(b,credit) if not i else false
 
 func pick(game, at: Vector2) -> bool:
-	var who: Vector3i = game.world.life.staff.find(at)
+	var who: Vector3i = game.world.life.staff.find(at,true)
 	if who==Workers.NONE:return false
 	var index:=Roster.identify(game.shown().s,who)
 	if index<0:return false

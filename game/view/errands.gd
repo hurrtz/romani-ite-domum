@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Relief=preload("../core/relief.gd")
 const G=preload("../core/grid.gd")
 const Residents=preload("../core/residents.gd")
 const Berths=Residents.Berths
@@ -201,7 +202,7 @@ static func collect(on, items: Array) -> void:
 		if p.duty!="flag":
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
-				on.staff.feet[key]=loc
+				on.staff.register(key,loc,Relief.lift(s,loc))
 		on.walkers[p.id]=loc
 		var touch:=care(s,p,alpha)
 		if touch:

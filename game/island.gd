@@ -379,7 +379,7 @@ func _process(delta: float) -> void:
 			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
 			release_camera()
-		center += move.limit_length() * (600.0 * delta / magnification)
+		pan(move.limit_length() * (600.0 * delta / magnification))
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
 	if citizen>=0:
@@ -448,7 +448,7 @@ func _process(delta: float) -> void:
 				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))
 			else:
 				hover_citizen=Citizen.walker(world.life,shown().s,world.to_local(pointer))
-				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer))
+				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer),true)
 			if hover_citizen>=0 or workforce.hover!=Workers.NONE:
 				hover = -1
 	plans.queue_redraw()
@@ -519,7 +519,16 @@ func zoom_at(factor: float, point: Vector2) -> void:
 	var delta := point - get_viewport_rect().size / 2
 	var old := magnification
 	magnification = clampf(old * factor, 0.52, 3.2)
-	center += delta * (1.0/old - 1.0/magnification)
+	pan(delta * (1.0/old - 1.0/magnification))
+
+# Store the ground point under the camera, so saves and charts stay
+# in plot coordinates even while a crew is remodelling the hillside.
+func pan(distance:Vector2) -> void:
+	var s:Dictionary=shown().s
+	center=Sim.Relief.flatten(s,Sim.Relief.lift(s,center)+distance)
+
+func screen(foot:Vector2,offset:=Vector2.ZERO) -> Vector2:
+	return world.to_global(Sim.Relief.lift(shown().s,foot)+offset)
 
 func shown():
 	return sim.rival if watching else sim
@@ -540,8 +549,8 @@ func visit() -> void:
 		magnification = own_zoom
 
 func flag_at(pos: Vector2) -> int:
-	var cell:=G.pick(pos+Vector2(8,21))
-	if shown().sections.flags.has(cell) and Rect2(G.pos(cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
+	var cell:=G.pick(Sim.Relief.flatten(shown().s,pos+Vector2(8,21)))
+	if shown().sections.flags.has(cell) and Rect2(Sim.Relief.pos(shown().s,cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
 		return cell
 	return -1
 
@@ -556,13 +565,13 @@ func pick(point: Vector2) -> int:
 			for n in sim.s.landmarks:
 				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
 					continue
-				var diff := pos - G.pos(n)
+				var diff := pos - Sim.Relief.pos(sim.s,n)
 				if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
 					best = n
 					depth = G.pos(n).y
 		for cell in shown().s.sites:
 			var base := G.pos(cell)
-			var p := pos - base
+			var p := pos - Sim.Relief.pos(shown().s,cell)
 			if base.y<=depth:continue
 			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
 			if cell==G.HOME and tool=="":
@@ -573,6 +582,7 @@ func pick(point: Vector2) -> int:
 				depth = base.y
 		if best >= 0:
 			return best
+	pos=Sim.Relief.flatten(shown().s,pos)
 	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,pos)
 	return G.pick(pos)
 
@@ -1034,12 +1044,12 @@ func _input(event: InputEvent) -> void:
 		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
 			dragging = true
 			release_camera()
-			center -= event.relative / magnification
+			pan(-event.relative / magnification)
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
 	elif event is InputEventPanGesture and modal == "":
 		release_camera()
-		center += event.delta * 22.0 / magnification
+		pan(event.delta * 22.0 / magnification)
 
 func mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

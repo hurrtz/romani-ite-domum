@@ -63,7 +63,7 @@ static func active_person(life, lane: Dictionary, at: Vector2) -> int:
 	var best:=INF
 	var feet: Array=life.lifters.get(lane.id,[])
 	for i in mini(lane.staff.size(),feet.size()):
-		var d: float=feet[i].distance_squared_to(at+Vector2(0,16))
+		var d: float=life.elevated(feet[i]).distance_squared_to(at+Vector2(0,16))
 		if d<best:
 			id=lane.staff[i]
 			best=d
@@ -74,15 +74,15 @@ static func walker(life, s: Dictionary, at: Vector2) -> int:
 	var best:=1.
 	# During a shift change a passing walker may overlap a worker. Hit
 	# whichever body is closer, including a worker in the field.
-	var worker: Vector3i=life.staff.find(at)
+	var worker: Vector3i=life.staff.find(at,true)
 	if worker!=Workers.NONE:
-		var offset: Vector2=(life.staff.feet[worker]-at-Vector2(0,17))/Vector2(9,19)
+		var offset: Vector2=(life.staff.projected[worker]-at-Vector2(0,17))/Vector2(9,19)
 		best=offset.length_squared()
 	for key in life.walkers:
 		if not s.people.has(key): continue
 		var p: Dictionary=s.people[key]
 		if p.duty!="flag" and p.phase!="back": continue
-		var delta: Vector2=(life.walkers[key]-at-Vector2(0,17))/Vector2(9,19)
+		var delta: Vector2=(life.elevated(life.walkers[key])-at-Vector2(0,17))/Vector2(9,19)
 		if delta.length_squared()<best:
 			best=delta.length_squared()
 			id=key

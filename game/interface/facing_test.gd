@@ -51,7 +51,7 @@ func run() -> void:
 		event.button_index=MOUSE_BUTTON_LEFT
 		event.pressed=down
 		event.shift_pressed=true
-		event.position=game.world.to_global(G.pos(plot))
+		event.position=game.screen(G.pos(plot))
 		game.mouse_button(event)
 	assert(sim.front(plot)==plot+G.SIDE and sim.connected(plot))
 	assert(game.tool=="build" and game.facing==G.SIDE)
@@ -63,14 +63,14 @@ func run() -> void:
 	assert(game.plans.plots(sim,"house",true,1).has(blocked))
 	game.act("auto")
 	await preview(blocked,"manual")
-	click(game.world.to_global(G.pos(blocked)))
+	click(game.screen(G.pos(blocked)))
 	assert(sim.front(blocked)==blocked+1 and sim.s.markers.has(blocked+1) and not sim.connected(blocked))
 	assert(game.tool=="" and game.facing==0)
 	turn()
 	assert(game.tool=="road")
 	await frame("road")
-	click(game.world.to_global(G.pos(blocked)))
-	click(game.world.to_global(G.pos(G.HOME)))
+	click(game.screen(G.pos(blocked)))
+	click(game.screen(G.pos(G.HOME)))
 	assert(sim.connected(blocked))
 	await frame("connected")
 	print("PASS clicked orientation, R and Shift+R, preview validity, Shift repeat, manual flag and road to the Hall")

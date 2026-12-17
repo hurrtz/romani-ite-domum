@@ -26,6 +26,24 @@ func run() -> void:
 	game.set_speed(0)
 	game.hidden_ui=true
 	await frame("survey")
+	game.tool="build"
+	var count:=0
+	for plot in sim.s.land:
+		var pixel:Vector2=game.world.to_global(R.pos(sim.s,plot))
+		assert(game.pick(pixel)==plot)
+		if sim.s.rise[plot]>20:count+=1
+	assert(count>60)
+	game.tool=""
+	var hill:=G.pos(G.at(-3,-6))
+	var cursor:Vector2=game.screen(hill)
+	game.zoom_at(.65,cursor)
+	await frame("zoom")
+	assert(cursor.distance_to(game.screen(hill))<1.6)
+	game.pan(Vector2(15,-24))
+	await frame("pan")
+	assert(game.screen(hill).distance_to(cursor-Vector2(15,-24)*game.magnification)<2.5)
+	game.center=G.pos(site)+Vector2(0,-12)
+	game.magnification=3.2
 	var virgin:=surface(site)
 	var neighbour:=surface(site+1)
 	var before:int=game.world.ground.version
