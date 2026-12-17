@@ -108,6 +108,20 @@ func write(slot: String, town, center: Vector2, zoom: float) -> Error:
 		"version": VERSION, "state": town.s, "center": center, "zoom": zoom,
 		"name": town.town_name(), "day": town.day(), "date": Time.get_datetime_string_from_system(false,true)
 	}
+	return write_record(slot,envelope)
+
+# Preserve the actual camera, date and simulation the player left behind.
+# The opening screen has no live island of its own to save.
+func checkpoint() -> Error:
+	if not exists("auto"):
+		return OK
+	var current := read("auto")
+	if current.is_empty():
+		return ERR_FILE_CORRUPT
+	current.erase("recovered")
+	return write_record("previous",current)
+
+func write_record(slot: String, envelope: Dictionary) -> Error:
 	if not valid(envelope):
 		return ERR_INVALID_DATA
 	var err := DirAccess.make_dir_recursive_absolute(folder)

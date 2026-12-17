@@ -47,3 +47,5 @@ The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a 
 **Decision · 2026-12-17.** Seed wildlife on each older island with respect for existing settlement and landmark positions. Save ordinary animal crossings along with their home and next movement time. Reject overlapping destinations, invalid plots or inconsistent gait clocks.
 
 **Decision · 2026-12-17.** Save a single claim on both the animal and the hut. Check the bidirectional link, the trail to the animal's last grazing place, the stage and the recovery time. The animal cannot move away until a hunter releases it.
+
+**Decision · 2026-12-17.** When departing from the title, [checkpoint](saves.gd) the last valid automatic record directly. This preserves the camera, simulation and date, avoids a spurious island on first launch and leaves both automatic copies untouched until a new voyage has been chosen. Treat recovery as a property of the read. The [checkpoint test](checkpoint_test.gd) checks the source bytes and a race with both copies damaged in turn.
