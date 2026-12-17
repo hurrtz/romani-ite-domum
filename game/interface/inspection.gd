@@ -209,10 +209,15 @@ static func draw(on, cell: int) -> void:
 
 static func stores(on, p: Vector2) -> void:
 	var shelf: String = on.game.shelf
-	var width := 330.0 / Book.SHELVES.size()
-	for i in Book.SHELVES.size():
-		var tab: String = Book.SHELVES.keys()[i]
-		on.button(Rect2(p+Vector2(i*width,0),Vector2(width-4,33)),tab,"shelf/"+tab,shelf==tab,"","",12)
+	var free:=330.
+	for tab in Book.SHELVES:
+		free-=on.length_of(tab,13,on.heavy)
+	var left:=0.
+	for tab in Book.SHELVES:
+		var right: float=left+on.length_of(tab,13,on.heavy)+free/Book.SHELVES.size()
+		var rect:=Rect2(p+Vector2(roundf(left),0),Vector2(roundf(right)-roundf(left)-4.,33))
+		on.button(rect,tab,"shelf/"+tab,shelf==tab,"","",13)
+		left=right
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]
