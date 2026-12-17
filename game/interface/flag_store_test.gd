@@ -23,6 +23,7 @@ func run() -> void:
 	for good in GOODS:
 		s.sites[door].stock[good]=sim.amount(door,good)+1
 		sim.request(door,G.HOME,good)
+	var last: int=s.serial-1
 	var inbound:=false
 	for i in 500:
 		sim.advance()
@@ -30,28 +31,45 @@ func run() -> void:
 		if places.count(start_flag)<Store.CAPACITY: continue
 		if places.waiting[start_flag].size()==8: break
 		if not inbound:
+			assert(game.shipment.delay(sim,last).title=="Places reserved")
 			await frame("reserved")
 			inbound=true
 	for i in 10: sim.advance()
 	var places:=Store.new(s)
 	assert(inbound and places.waiting[start_flag].size()==8)
 	await frame("eight")
+	game.act("parcel/"+str(last))
+	await frame("full")
+	assert(game.shipment.delay(sim,last).title=="Flag full")
+	hit("inspect/"+str(start_flag))
+	await frame("return")
+	assert(game.selected==start_flag and game.shipment.key<0)
 	var key: int=places.waiting[start_flag][0]
+	var slots:={}
+	for row in game.hud.hits:
+		if row[1].begins_with("parcel/"): slots[row[1]]=row[0].position
 	for id in places.waiting[start_flag]:
 		assert(game.hud.hits.any(func(row):return row[1]=="parcel/"+str(id)))
 	hit("parcel/"+str(key))
 	await frame("inspect")
 	assert(game.shipment.key==key and game.shipment.good==s.freight[key].good)
-	hit("close")
-	game.selected=end
+	assert(game.shipment.delay(sim,key).title=="Needs 2 carriers")
+	hit("inspect/"+str(end))
 	await frame("blocked")
+	assert(game.selected==end and game.shipment.key<0)
 	hit("quota/3")
-	game.selected=start_flag
+	game.act("inspect/"+str(start_flag))
+	# The first returning resident can already collect a light parcel.
+	# Follow the first actual lift, even if a heavy order was older.
 	var approach:=false
+	key=-1
 	for i in 220:
 		sim.advance()
+		if key<0:
+			for id in places.waiting[start_flag]:
+				if s.freight[id].runner>=0: key=id
+		if key<0: continue
 		var q: Dictionary=s.freight[key]
-		if q.runner<0: continue
 		var p: Dictionary=s.carriers[q.runner]
 		if not approach and absf(p.position-1.0)<.1 and not p.loaded:
 			approach=true
@@ -60,6 +78,14 @@ func run() -> void:
 		if p.loaded:
 			assert(approach and Store.new(s).waiting[start_flag].size()==7)
 			await frame("seven")
+			var unchanged:=0
+			for row in game.hud.hits:
+				if row[1].begins_with("parcel/"):
+					assert(row[1]!="parcel/"+str(key))
+					if row[1]=="parcel/"+str(last): continue
+					assert(slots[row[1]]==row[0].position)
+					unchanged+=1
+			assert(unchanged==7)
 			break
 	assert(approach and Store.new(s).waiting[start_flag].size()==7)
 	print("PASS select all eight actual parcels, follow one, call the next flag, keep the place during approach and release at pickup")

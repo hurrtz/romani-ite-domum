@@ -5,6 +5,7 @@ const Trace = preload("../core/supply_trace.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
 const Carrier = preload("carrier.gd")
+const Shipment = preload("shipment.gd")
 const MAX_STEPS := 6
 var rows := []
 var index := 0
@@ -44,9 +45,12 @@ static func advice(town, step: Dictionary) -> Array:
 			return ["Returning to the Hall","A load of "+good+" is bound for the Hall. It can supply another order once it arrives.","Follow the load","parcel/%d"%step.parcel]
 		"moving","pickup":
 			var order: Dictionary=town.s.freight[step.parcel]
-			var text := "A carrier has the goods." if order.runner>=0 else "This load is changing hands at a flag."
-			if not order.aboard:
-				text="The supplier has set this load aside for collection."
+			var stop:=Shipment.delay(town,step.parcel)
+			if stop:
+				return [stop.title,stop.detail+". Follow the load to inspect the flag serving this delivery.","Follow the load","parcel/%d"%step.parcel]
+			var text:="The goods are waiting at a flag." if order.aboard else "The supplier has set this load aside."
+			if order.runner>=0:
+				text="A carrier has the goods." if town.s.carriers[order.runner].loaded else "A crew is on the way to collect the goods."
 			return ["Delivery assigned",text+" Follow it to "+Book.NAMES[town.s.sites[step.to].kind]+".","Follow the load","parcel/%d"%step.parcel]
 		"paused":return ["Work is paused","Resume work at "+site+" to continue filling this order.",label,visit]
 		"road":return ["Road missing","Connect "+site+" to the Hall. Carriers need a continuous road.",label,visit]

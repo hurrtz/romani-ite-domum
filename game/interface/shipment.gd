@@ -5,6 +5,7 @@ const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
 const Life = preload("../view/life.gd")
 const Carrier = preload("carrier.gd")
+const Store = preload("../core/flag_store.gd")
 
 # The order keeps its identity while sections, carriers and mules change.
 # The camera belongs to the player. No part of it is required to deliver.
@@ -106,6 +107,35 @@ static func progress(town, q: Dictionary, alpha: float) -> float:
 				distance += (along-start)*(1 if p.forward else -1)
 	return clampf(distance/(q.path.size()-1),0,1)
 
+# Report the same obstacles that prevent the next pickup. A runner
+# walking empty has already reserved a place and can still collect.
+static func delay(town, id: int) -> Dictionary:
+	var s: Dictionary=town.s
+	var q: Dictionary=s.freight[id]
+	if q.runner>=0: return {}
+	var p: Dictionary=s.carriers[town.Relay.owner(q,town.sections)]
+	var dest:=Store.target(p.line,town.Relay.forward(q,p.line))
+	if s.markers.has(dest):
+		var store:=Store.new(s)
+		if not store.open(s,dest,id):
+			var count: int=store.waiting.get(dest,[]).size()
+			var title:="Flag full" if count==Store.CAPACITY else ("Places reserved" if store.count(dest)==Store.CAPACITY else "Roads congested")
+			var detail:="%d here  ·  %d due"%[count,store.arriving.get(dest,[]).size()]
+			return {"title":title,"detail":detail,"cell":dest,"action":"Inspect flag"}
+	var base: int=town.Posts.base(s,p,q)
+	var post: Dictionary=s.posts[base]
+	var need: int=town.Posts.need(town,p,q)
+	if post.quota>=0 and post.quota<need and not town.Roadworks.affected(town.closing,q):
+		var crew:="a handler" if p.mule else ("a carrier" if need==1 else "%d carriers"%need)
+		var detail:="Flag set to %d"%post.quota
+		return {"title":"Needs "+crew,"detail":detail,"cell":base,"action":"Staff flag"}
+	if p.has("staff") or p.wait: return {}
+	var ready: int=town.Posts.waiting(s,post).size()
+	if ready<need:
+		var info:="%d of %d ready"%[ready,need]
+		return {"title":"Waiting for crew","detail":info,"cell":base,"action":"Inspect flag"}
+	return {}
+
 func draw(on) -> void:
 	var s: Dictionary = on.sim.s
 	var q: Dictionary = s.freight.get(key,{})
@@ -118,7 +148,11 @@ func draw(on) -> void:
 	Pen.icon(on,q.good,Vector2(x+59,y+110),56)
 	var stage := "At the workshop" if not q.aboard else "Waiting at a flag"
 	var description := "Awaiting a carrier"
-	if runner>=0:
+	var stop:=delay(on.sim,key)
+	if stop:
+		stage=stop.title
+		description=stop.detail
+	elif runner>=0:
 		var p: Dictionary = s.carriers[runner]
 		description = on.person_name(p.staff[0])
 		stage = Carrier.status(s,p)
@@ -139,4 +173,8 @@ func draw(on) -> void:
 	on.write(leg,x+22,y+250,16,on.MINT,on.heavy)
 	on.write("Following goods",x+157,y+250,15,on.FAINT,on.normal,on.R,177)
 	on.progress_bar(Rect2(x+22,y+263,314,6),progress(on.sim,q,on.game.accumulator/on.sim.STEP),on.MINT)
-	on.button(Rect2(x+22,y+289,314,43),"Stop following","close",true)
+	if stop:
+		on.button(Rect2(x+22,y+289,153,43),"Stop following","close",false,"","",15)
+		on.button(Rect2(x+183,y+289,153,43),"Inspect flag" if on.game.watching else stop.action,"inspect/"+str(stop.cell),true,"Visit the flag holding up this delivery","",15)
+	else:
+		on.button(Rect2(x+22,y+289,314,43),"Stop following","close",true)

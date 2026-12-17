@@ -216,6 +216,11 @@ func mark_parcel() -> void:
 	if not show_marker or not model.s.freight.has(parcel): return
 	var q: Dictionary=model.s.freight[parcel]
 	if not q.has("slot"): return
+	# On the last interpolated step the goods are still in the crew’s hands.
+	for lane in model.s.carriers:
+		if lane.wait==Haul.Relay.RELEASE_TICKS and Haul.finished(model.s,lane):
+			for item in lane.receipt.loads:
+				if item.order==parcel: return
 	var point:=queue_spot(q.path[q.cursor],q.slot)
 	draw_circle(point,9,Color("221620be"))
 	draw_arc(point,8,0,TAU,24,Color("ffe07c"),1.4,true)

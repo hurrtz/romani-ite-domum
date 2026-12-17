@@ -41,8 +41,8 @@ static func draw(on, cell: int) -> void:
 		var lane: Dictionary=s.carriers[index]
 		on.write("%d links  ·  %d trips  ·  %d mules"%[lane.line.size()-1,lane.runs,animals],x,y+139,16,on.GOLD,on.heavy)
 		on.lines("A flag here splits the road in two. Each load will change hands at this stop.",x,y+167,304,15,on.FAINT,19)
-		if lane.has("staff"):
-			on.button(Rect2(x,y+213,314,35),"Follow this delivery","person/"+str(index),false,on.journey(lane),"person")
+		if lane.job>=0:
+			on.button(Rect2(x,y+213,314,35),"Follow this delivery","parcel/"+str(lane.job),false,on.journey(lane),"person")
 	var base: float=box.end.y-111
 	if on.game.watching:
 		on.button(Rect2(x,base+43,314,45),"Return to my island","visit",true)
@@ -148,9 +148,9 @@ static func roster(on, cell: int, x: float, y: float) -> void:
 	elif blocked:
 		tip="A load needs %d. Raise staffing or choose Auto to call enough carriers from home."%post.need
 	elif post.quota==0:
-		tip="This flag is closed to new pickups. Carriers finish their current trip before going home."
+		tip="No one will collect goods for this flag. Crews from other flags can still take goods away."
 	elif post.quota==Posts.AUTO and not post.need:
-		tip="Auto calls up to three residents as needed. Quiet flags release people to other work."
+		tip="Up to three people walk to the previous flag or a nearby door for a load. They go home when it’s quiet."
 	on.lines(tip,x,y+330,311,15,on.GOLD if blocked else on.FAINT,19)
 
 static func confirm(on) -> void:
