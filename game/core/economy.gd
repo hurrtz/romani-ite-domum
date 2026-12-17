@@ -14,14 +14,53 @@ func start(world_seed := 144, culture := 0) -> void:
 	dispatch()
 
 func manifest_limit() -> int:
-	return 7 + count("house") * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
+	return 7 + households() * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0)
+
+func servings(b: Dictionary, tick: int) -> int:
+	if b.kind=="house":
+		return int(b.served>tick)
+	var total := 0
+	for until in b.meals:
+		if until>tick:
+			total += 1
+	return total
 
 func fed() -> int:
 	var total := 0
-	for site in s.sites.values():
-		if site.kind == "house" and site.served > s.tick:
-			total += 1
+	for b in s.sites.values():
+		if b.kind in Book.HOMES and b.ready and not b.closing:
+			total += servings(b,s.tick)
 	return total
+
+func order_supper(cell: int, b: Dictionary, capacity: int) -> void:
+	var hungry: int = Book.HOMES[b.kind]-servings(b,s.tick+7*HZ)
+	if hungry<=0:
+		return
+	for good in Book.SUPPER:
+		hungry -= amount(cell,good)+incoming(cell,good)
+	for good in Book.SUPPER:
+		while hungry>0 and s.freight.size()<capacity:
+			var src := source_for(cell,good)
+			if src<0:
+				break
+			request(src,cell,good)
+			hungry -= 1
+
+func feed(cell: int, b: Dictionary) -> void:
+	for i in Book.HOMES[b.kind]:
+		var until: int = b.served if b.kind=="house" else b.meals[i]
+		if until>s.tick:
+			continue
+		for good in Book.SUPPER:
+			if amount(cell,good)<=0:
+				continue
+			b.stock[good] -= 1
+			s.eaten += 1
+			if b.kind=="house":
+				b.served = s.tick+SUPPER
+			else:
+				b.meals[i] = s.tick+SUPPER
+			break
 
 func amount(cell: int, good: String) -> int:
 	return s.sites[cell].stock.get(good, 0)
@@ -223,16 +262,8 @@ func dispatch() -> void:
 	for group in queues:
 		for cell in group:
 			var b: Dictionary = s.sites[cell]
-			if b.kind == "house" and b.ready:
-				if b.served - s.tick > HZ * 7:
-					continue
-				if Book.SUPPER.any(func(good):return amount(cell,good)+incoming(cell,good)>0):
-					continue
-				for good in Book.SUPPER:
-					var src := source_for(cell, good)
-					if src >= 0:
-						request(src, cell, good)
-						break
+			if b.kind in Book.HOMES and b.ready:
+				order_supper(cell,b,capacity)
 			else:
 				var target := needs(b)
 				for good in target:
@@ -265,7 +296,7 @@ func dispatch() -> void:
 					return
 
 func walk() -> void:
-	var speed := 1.0 + 0.25 * fed() / maxi(1, count("house"))
+	var speed := 1.0 + 0.25 * fed() / maxi(1, households())
 	Relay.walk(self,speed * (1.1 if relics.has(Landmarks.MOVEMENT) else 1.0))
 
 func work_seconds(site: Dictionary) -> float:
@@ -367,14 +398,8 @@ func work(cell: int) -> void:
 			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
 			notify("%s joined the watch" % Garrison.full_name(s,s.guards.back()),"recruit")
 		return
-	if b.kind == "house":
-		if b.served <= s.tick:
-			for food in Book.SUPPER:
-				if amount(cell, food) >= 1:
-					b.stock[food] -= 1
-					b.served = s.tick + SUPPER
-					s.eaten += 1
-					break
+	if b.kind in Book.HOMES:
+		feed(cell,b)
 		return
 	if b.kind == "yard":
 		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():

@@ -3,7 +3,7 @@ extends "economy.gd"
 const MILESTONES := [
 	{"title": "First planks", "hint": "Build a sawmill to turn logs into planks.", "goal": 6, "target": "saw", "unit": "planks"},
 	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
-	{"title": "A growing village", "hint": "Add two cottages to dispatch more goods.", "goal": 3, "target": "house", "unit": "cottages"},
+	{"title": "A growing village", "hint": "Add two cottages to dispatch more goods.", "goal": 3, "target": "house", "unit": "homes"},
 	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
 	{"title": "A bolt of blue", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
 	{"title": "The island fleet", "hint": "Supply three ships. Inspect the quay for cargo.", "goal": 3, "target": "wharf", "unit": "orders"},
@@ -14,7 +14,7 @@ func progress(chapter: int) -> int:
 	match chapter:
 		0: return s.made.get("board", 0)
 		1: return s.made.get("bread", 0)
-		2: return count("house")
+		2: return households()
 		3, 5: return s.orders
 		4: return s.made.get("cloth", 0)
 		6: return count("light")
@@ -48,7 +48,7 @@ func current_hint() -> String:
 		"forester": return "Place a free forester near the woodcutters to replant stumps."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
-		"house": return "Reach three cottages to ship more goods."
+		"house": return "House three families to ship more goods."
 		"pier": return "Build a fishing hut on the coast for the first ship."
 	return MILESTONES[s.chapter].hint
 
@@ -77,7 +77,7 @@ func status(cell: int) -> String:
 	if b.has("hiring"):
 		return "Crew arriving from the Hall"
 	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
-		return "Build cottages to house more guards"
+		return "Build homes to house more guards"
 	if cell == s.mission.get("post"):
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)
@@ -103,6 +103,7 @@ func status(cell: int) -> String:
 	if not b.ready:
 		return Blueprint.label(b)
 	match b.kind:
+		"terrace": return "%d / 3 families fed" % servings(b,s.tick)
 		"house": return "Supper served" if b.served > s.tick else "Waiting for supper"
 		"hunter":
 			if b.has("hunt"):

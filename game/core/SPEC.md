@@ -23,7 +23,7 @@
 - A timber trunk takes three people. Planks, stone, ore, furniture, barrels, glass, clay and sand take two. A pack animal takes the load with a single handler. A pair of loads on one mule still needs one handler.
 - Stock is either free at a supplier, reserved for pickup, in a carrier’s hands or held at a destination. Outstanding requirements exclude promised deliveries, extra workshop buffers, paused sites and optional meals.
 - Fulfil priority requests, construction and normal demand in that order. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
-- The guided village can ship ten consignments at once. Each further cottage adds room for three. All sections stay staffed. A household eats salted or fresh meat, fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
+- The guided village can ship ten consignments at once. Each further household adds room for three. All sections stay staffed. A household eats salted or fresh meat, fish or bread every 42 seconds if available. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Only foresters replant trees. Granite remains accessible. A workshop stops while paused or disconnected. A connected site can be levelled while supplies arrive. It needs every listed material before the crew begins assembly. The materials stay on site until completion and return to the Hall if the project is cancelled.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. The sequence repeats after four voyages.
 
@@ -96,7 +96,7 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 | Citadel | 7 | 7.6 | 10.6 |
 
 - A picket can send a scout, an envoy or a caravan. A match or battle needs at least two stationed guards so one stays on duty. When recommending a new building for a village, the Council suggests at least a watch post to keep both choices available.
-- Start with four guards at the Hall. Each cottage adds room for two more. Barracks take bread, ale and leather and 22 seconds to recruit one guard. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
+- Start with four guards at the Hall. Each household adds room for two more. Barracks take bread, ale and leather and 22 seconds to recruit one guard. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
 - Swap a specific guard with a reserve at the Hall. The guard stays on duty until their replacement walks in. Keep territory and the original bed count throughout. The outgoing guard walks home and can serve elsewhere. Finish a change of watch before another staffing order or departure at the same garrison.
 - Reach is a radius in plots. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
@@ -136,6 +136,6 @@ Friendly games cost a provision per traveller plus a meal and a cider for the te
 - A salting house preserves meat for supper. A quartermaster can pack preserved food, oil and barrels for the watch. Keep the smaller smokehouse available for early travel.
 - Sand from the beach and charcoal make glass. Water the olive grove and press its crop into oil, bottled in clay pots.
 - An ironmonger makes fittings. Coopers use them for barrels and joiners for furniture. A saddler combines leather with cloth to make harnesses.
-- A terrace uses furniture and glass for three households in one plot. A storehouse brings a chosen good closer to its users. The trading house lets a player choose special orders for new products independently of the market.
+- A terrace uses furniture and glass for three households in one plot. Count each for the charter, transport capacity, food bonus and recruitment. A storehouse brings a chosen good closer to its users. The trading house lets a player choose special orders for new products independently of the market.
 
 Each free harness reaching the Hall outfits one mule team. Give fitted teams a further 15% travel speed and mark them with a red saddle pad in the world and a speed readout in the carrier panel.

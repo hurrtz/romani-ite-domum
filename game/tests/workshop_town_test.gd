@@ -19,6 +19,7 @@ func _init() -> void:
 		sim.advance()
 		if not expanded and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5)]):
 			Layout.southern_road(sim)
+			Layout.develop(sim,[[-3,6,"terrace"]])
 			expanded = true
 		if sim.s.feast_until > sim.s.tick:
 			assert(sim.rate("mine") >= 1.2)
@@ -29,7 +30,9 @@ func _init() -> void:
 			assert(sim.s.shells > old_coins)
 			last = sim.s.contracts
 		old_coins = sim.s.shells
-		if sim.s.made.size()==Book.GOODS.size() and last >= 4 and feast and sim.s.team>2 and sim.s.made.get("meal",0) and sim.s.made.get("cider",0):
+		if sim.s.made.size()!=Book.GOODS.size() or last<4 or not feast or sim.s.team<=2:
+			continue
+		if sim.count("terrace") and sim.servings(sim.s.sites[sim.of_kind("terrace")],sim.s.tick)==3:
 			complete = true
 			break
 	for cell in sim.s.sites:
@@ -41,5 +44,6 @@ func _init() -> void:
 		var r := sim.stock_report(good)
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
 	assert(sim.s.team <= sim.s.made.mule+2)
+	assert(sim.households()==7 and sim.s.rigged>0)
 	print("PASS all %d goods, %d market orders, mule training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
 	quit()

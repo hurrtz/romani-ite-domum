@@ -21,6 +21,7 @@ const SHELVES := {
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"]
 }
 const NAMES := {
+	"terrace":"Terraced homes",
 	"joiner":"Joinery", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
 	"glassworks":"Glassworks", "fitter":"Ironmonger",
@@ -38,7 +39,7 @@ const NAMES := {
 	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
-	"Village": ["house", "well", "wharf", "market", "light", "yard"],
+	"Village": ["house", "well", "wharf", "market", "light", "yard","terrace"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler"],
@@ -47,6 +48,7 @@ const GROUPS := {
 	"Watch": ["picket","post","barracks","fort","citadel"]
 }
 const DESCRIPTIONS := {
+	"terrace":"Houses three families and adds nine delivery slots.",
 	"joiner":"Fits hinges to planks for chairs and cupboards.",
 	"cooper":"Binds staves with iron hoops to make barrels.",
 	"saddler":"Stitches harnesses for 15% faster mule teams.",
@@ -102,6 +104,7 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},
 	"joiner":{"board":4,"stone":2}, "cooper":{"board":3,"stone":2},
 	"saddler":{"board":3,"stone":3},
 	"sandpit":{"log":2,"board":1}, "olive":{"log":3,"board":1},
@@ -178,6 +181,7 @@ const RECIPES := {
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
 	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13}
 }
+const HOMES := {"house":1,"terrace":3}
 const SUPPER := ["cured","meat","fish","bread"]
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},

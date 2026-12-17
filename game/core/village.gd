@@ -67,6 +67,8 @@ func put(cell: int, kind: String, ready: bool) -> void:
 	}
 	if kind == "yard":
 		s.sites[cell].stage = 0
+	if kind=="terrace":
+		s.sites[cell].meals = [0,0,0]
 	if kind in Book.GARRISONS:
 		Garrison.prepare(s.sites[cell])
 
@@ -124,6 +126,13 @@ func count(kind: String, ready_only := true) -> int:
 		if b.kind == kind and (not ready_only or b.ready):
 			total += 1
 	return total
+
+func households() -> int:
+	var homes := 0
+	for b in s.sites.values():
+		if b.ready and not b.closing:
+			homes += Book.HOMES.get(b.kind,0)
+	return homes
 
 func of_kind(kind: String) -> int:
 	for cell in s.sites:

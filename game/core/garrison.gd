@@ -58,7 +58,7 @@ static func radius(kind: String, people: int) -> float:
 	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
 
 static func capacity(town) -> int:
-	return 4 + 2 * town.count("house")
+	return 4 + 2 * town.households()
 
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []

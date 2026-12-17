@@ -40,6 +40,7 @@ static func details(sim, cell: int) -> String:
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d carriers   ·   %d deliveries" % [sim.s.carriers.size(),sim.s.deliveries]
+		"terrace": return "One supper per family every 42 s."
 		"house": return "One portion feeds a home for 42 s."
 		"hunter":
 			if b.has("hunt"):
@@ -61,6 +62,7 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
+		"terrace": return sim.servings(b,sim.s.tick)/3.0
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
 			if sim.s.has("launch_tick"):
@@ -80,7 +82,7 @@ static func materials(sim, cell: int) -> Array:
 	if b.closing:
 		return rows
 	var inputs: Dictionary = sim.needs(b)
-	if b.kind=="house" and b.ready:
+	if b.kind in Book.HOMES and b.ready:
 		inputs = {}
 		for food in Book.SUPPER:
 			inputs[food] = 0
@@ -141,7 +143,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 	var sim = on.sim
 	var b: Dictionary = sim.s.sites[cell]
 	var rows := materials(sim,cell)
-	var meal: bool = b.kind=="house" and b.ready
+	var meal: bool = b.kind in Book.HOMES and b.ready
 	if rows:
 		var headers := ["Supper" if meal else "Supply","Here","Due","Need","Short"]
 		for i in headers.size():
@@ -188,7 +190,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="forester":
 			tip = "Walks up to five plots to replant stumps. Saplings take 32 seconds to mature."
 		if b.kind=="barracks":
-			tip = "Every cottage adds room for two guards."
+			tip = "Every household adds room for two guards."
 		if b.kind=="inn":
 			tip = "Next order   ·   %s. Deliveries begin ten seconds before service ends." % Book.label(sim.menu(b).cargo)
 		if b.kind=="light":
