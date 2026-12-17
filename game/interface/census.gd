@@ -8,6 +8,8 @@ const Book=Citizen.Book
 const Pen=Citizen.Pen
 const G=Citizen.G
 const PAGE:=10
+const DRAWER:=42
+const CHEST_LABELS:=["Village tools","Fair tools"]
 const GROUPS:=["Everyone","At home","Transport","Work","Guard"]
 var house:=-1
 var tab:=0
@@ -37,7 +39,17 @@ func act(game, command: String, arg: String) -> void:
 			kit=""
 			tab=clampi(int(arg),0,GROUPS.size()-1)
 			page=0
-		"roll": page=posmod(page+int(arg),maxi(1,pages))
+		"roll":
+			if kit:
+				var names:=Trades.LABELS.keys()
+				var next:=posmod(drawer()+int(arg),ceili(float(names.size())/DRAWER))
+				if next!=drawer():kit=names[next*DRAWER]
+			else:
+				page=posmod(page+int(arg),maxi(1,pages))
+		"drawer":
+			var slot:=int(arg)*DRAWER
+			if kit and slot>=0 and slot<Trades.LABELS.size() and drawer()!=int(arg):
+				kit=Trades.LABELS.keys()[slot]
 		"kit":
 			if arg in Trades.LABELS: kit=arg
 		"fit":
@@ -121,6 +133,9 @@ func register(on, x: float,y: float) -> void:
 		on.centered("%d / %d"%[page+1,pages],Rect2(x+741,y+661,122,42),17,on.IVORY)
 		on.button(Rect2(x+873,y+661,51,42),"›","roll/1",false,"Next page","",25)
 
+func drawer() -> int:
+	return floori(Trades.LABELS.keys().find(kit)/float(DRAWER))
+
 func chest(on, x: float, y: float) -> void:
 	var s: Dictionary=on.sim.s
 	var held:={}
@@ -132,13 +147,19 @@ func chest(on, x: float, y: float) -> void:
 	var waiting:={}
 	for b in s.sites.values():
 		if b.has("lacking"): waiting[b.lacking]=waiting.get(b.lacking,0)+1
-	on.write("A new specialist takes one tool at the Hall and keeps it for life.",x,y+94,17,on.IVORY,on.heavy)
-	on.write("Held for pickup   ·   Out with residents",x+595,y+94,15,on.FAINT,on.normal,on.R,328)
+	var keys:=Trades.LABELS.keys()
+	var active:=drawer()
+	for n in ceili(float(keys.size())/DRAWER):
+		var group:=keys.slice(n*DRAWER,(n+1)*DRAWER)
+		var short:=group.filter(func(k):return waiting.has(k)).size()
+		var label: String=CHEST_LABELS[n]+("  ·  %d waiting"%short if short>0 else "  ·  %d"%group.size())
+		on.button(Rect2(x+n*210,y+69,202,36),label,"drawer/"+str(n),active==n,"Switch tools   ·   ←  →","",15)
+	on.write("Held for pickup   ·   Out with residents for life",x+430,y+94,15,on.FAINT,on.normal,on.R,494)
 	for column in 3:
 		var left:=x+312*column
 		for heading in [["TOOL",8],["FREE",162],["HELD",210],["OUT",260]]:
 			on.write(heading[0],left+heading[1],y+129,13,on.FAINT,on.heavy)
-	var tools:=Trades.LABELS.keys()
+	var tools:=keys.slice(active*DRAWER,(active+1)*DRAWER)
 	for i in tools.size():
 		var key: String=tools[i]
 		var at:=Vector2(x+floori(i/14.0)*312,y+140+(i%14)*32)

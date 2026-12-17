@@ -595,7 +595,7 @@ func act(command: String) -> void:
 				else: act("inspect/"+str(hand.line.front()))
 		"resident": Citizen.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
-		"roll","people","kit","fit","crate": census.act(self,parts[0],arg)
+		"roll","people","drawer","kit","fit","crate": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)
@@ -1022,7 +1022,7 @@ func _input(event: InputEvent) -> void:
 
 func mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if modal=="census" and event.pressed and not census.kit:
+		if modal=="census" and event.pressed:
 			act("roll/"+("-1" if event.button_index==MOUSE_BUTTON_WHEEL_UP else "1"))
 		elif modal == "" and event.pressed:
 			zoom_at(1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.12,event.position)
