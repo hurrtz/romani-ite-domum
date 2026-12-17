@@ -29,6 +29,9 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 			if site.kind in Pen.Measurements.BENCHES:
 				var bench:Dictionary=Pen.Measurements.BENCHES[site.kind]
 				var axis:=Pen.direction(culture,site.kind,step)
+				if site.kind=="fitter" and id=="fire":
+					assert(pin==G.pos(cell)+Pen.Measurements.FORGES[culture]*axis)
+					continue
 				var pos:Vector2=bench[id]
 				if site.kind=="apiary" and id=="honey" and sounds.count(id)==2:pos=Vector2(33,-19)
 				assert(pin==G.pos(cell)+(Craft.pivot(site.kind,culture)+pos)*axis)
@@ -44,6 +47,9 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 				for f in range(1,sheet.PER_BANK):
 					var foot:=Craft.station("well",culture,step,3,f)
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12 and foot.y>trough.y+6)
+	if site.kind=="fitter":
+		assert(recipe.units==3 and sounds.size()==18)
+		for i in 3:assert(sounds.slice(i*6,i*6+6)==["fire","anvil","anvil","anvil","sizzle","coins"])
 	if site.kind=="pantry":assert(sounds==["fire","sizzle","honey","sizzle","slice","slice","cloth"])
 	if site.kind=="apiary":assert(sounds==["bees","cloth","honey","honey","ceramic"])
 	if site.kind=="stable":assert(sounds==["water","sift","cloth","coins","hooves","hooves","hooves"])
@@ -58,7 +64,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 
 func run() -> void:
 	start()
-	for kind in ["oven","well","mill","loom","brew","tanner","ranch","stable","apiary","pantry"]:
+	for kind in ["oven","well","mill","loom","brew","tanner","ranch","stable","apiary","pantry","fitter"]:
 		for n in 4:
 			for i in 4:
 				var sim=game.Sim.new()

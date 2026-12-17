@@ -1,4 +1,4 @@
-import {street,local} from './street.mjs'
+import {street,local,points} from './street.mjs'
 
 // Register the open firelight and the warm windows of each workshop
 // on the source pixels. The two halves of a shutter leave a dark mullion.
@@ -144,6 +144,10 @@ const ironmongers=[
     lanterns:[[46,114],[130,153],[193,117]],fire:[[77,164,9,7]]
   }
 ]
+
+const fires=ironmongers.map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
+export const forges=points(fires,'mouth')
+export const openings=fires.map(home=>local(home,home.mouth))
 
 export function woodtrades(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'woodtrades')

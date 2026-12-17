@@ -40,7 +40,7 @@ const SHIFTS := {
 	"oil":[["Tipping in olives",.35,"Turning the mill"],["Setting the jar",.35,"Turning the mill",.62,"Filling the jar",.82,"Carrying the oil"]],
 	"curer":[["Laying out the meat",.15,"Salting the meat",.52,"Tying up the joint",.8,"Hanging it to cure"]],
 	"glassworks":[["Gathering hot glass",.6,"Shaping the pane",.85,"Lifting the pane"],["Working the glass",.74,"Cooling the pane",.85,"Lifting the pane"]],
-	"fitter":[["Taking the hot iron",.16,"Hammering the strap",.60,"Stacking fittings",.77,"Returning to the forge"],["Pumping the bellows"]],
+	"fitter":[["Taking the hot iron",.24,"Hammering the strap",.58,"Quenching the iron",.71,"Stacking fittings",.81,"Returning to the forge"],["Pumping the bellows"]],
 	"joiner":[["Cutting the planks",.4,"Fitting the chair",.85,"Lifting the chair"],["Steadying the wood",.4,"Joining the pieces",.85,"Lifting the chair"]],
 	"cooper":[["Setting the staves",.61,"Closing the cask",.85,"Lifting the cask"],["Fitting the hoops",.61,"Tightening the hoops",.85,"Lifting the cask"]],
 	"saddler":[["Laying out leather",.17,"Sewing the collar",.72,"Fitting the buckles"]],
@@ -113,6 +113,8 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 		if phase>=.87:
 			return "Carrying "+Book.GOODS[Book.RECIPES[kind].out].to_lower()
 	var actions: Array = SHIFTS[kind][i]
+	if kind=="fitter" and phase>=.937:
+		return "Banking the coals" if i else "Checking the fittings"
 	if kind=="fitter" or kind=="quartermaster":
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):

@@ -70,7 +70,7 @@ const SOUNDS := {
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
 	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765],["ceramic",.88]],
 	"glassworks":[["fire",.06],["breath",.179,1.83,.42],["scrape",.56],["crystal",.779]],
-	"fitter":[["anvil",0.16,1,0.75],["coins",0.93]],
+	"fitter":preload("../art/fittings_atlas.gd").CUES,
 	"curer":[["sift",.18,1.61,.53],["cloth",.65],["stitch",.795]],
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
@@ -294,6 +294,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
+		if b.kind=="fitter" and id=="fire":return G.pos(cell)+Anchors.FORGES[town.s.culture]*side
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
 		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
 			tool=bench.ceramic

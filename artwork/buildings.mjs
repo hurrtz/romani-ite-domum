@@ -5,7 +5,7 @@ import {shore,windmills,ovens,boards} from './shoreline.mjs'
 import {Ramparts} from './rampart.mjs'
 import {aprons} from './aprons.mjs'
 import {guilds} from './guilds.mjs'
-import {woodtrades} from './woodtrades.mjs'
+import {woodtrades,forges} from './woodtrades.mjs'
 import {watch,targets,castles} from './garrison.mjs'
 import {villagePlots} from './street.mjs'
 import {waterfront,beacons,sheaves,troughs} from './waterfront.mjs'
@@ -349,6 +349,7 @@ writeFileSync('game/art/sockets.gd',
   'const VILLAGE := '+JSON.stringify([...villagePlots])+'\n'+
   'const BEACONS := '+beacons+'\nconst SHEAVES := '+sheaves+'\nconst TROUGHS := '+troughs+'\n'+
   'const BAKING := '+boards+'\n'+
+  'const FORGES := '+forges+'\n'+
   'const OVENS := '+ovens+'\n'+
   'const WINDMILLS := '+windmills+'\n'+
   'const PULLEYS := ['+pulleys.map(p=>'Vector2('+p.join(', ')+')').join(', ')+']\n'+

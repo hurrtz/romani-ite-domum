@@ -1,8 +1,8 @@
-import {actor,at,rivet,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
-import {table,toolstroke,tap,flecks,carry} from './shopfloor.mjs'
+import {actor,at,sheet,shaft,ink,wood,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
+import {table,carry} from './shopfloor.mjs'
 import {pane} from './trade-props.mjs'
 
-const hot=[0xab3030,0xff6820,0xffbc2c,0xffff8c]
+import {hot,blend} from './fire.mjs'
 const cool=[0x20617b,0x28a8b8,0x6cebe1,0xf2ffff]
 
 function furnace(s,x,y,t){
@@ -105,67 +105,4 @@ function glass(s,n,f,t){
     }
   })
 }
-function blend(c,d,t){
-  const channel=i=>round(mix(c>>i&255,d>>i&255,t))
-  return channel(16)*65536+channel(8)*256+channel(0)
-}
-
-function block(s){
-  s.ellipse(1,2,18,4,0x211c33,120)
-  s.ellipse(0,0,11,3,ink)
-  s.rect(-11,-9,23,10,ink)
-  for(let i=-10;i<=10;i++)s.line(i,-9,i,1-(Math.abs(i)>8),i%4?i<-2?sun:oak:wood)
-  s.line(-10,-3,10,-3,ink);s.line(-10,-4,10,-4,steel)
-  s.poly([[-11,-8],[-6,-11],[-6,-13],[-12,-15],[-12,-19],[16,-19],[13,-16],[7,-14],[4,-14],[4,-11],[10,-9],[10,-8]],iron,ink)
-  s.line(-10,-18,14,-18,silver);s.line(-11,-17,8,-17,steel);s.line(-10,-16,-4,-14,steel)
-  s.line(-7,-9,8,-9,steel);rivet(s,-3,-12)
-}
-
-function strap(s,x,y,glow,len){
-  const p=hot.map((c,i)=>blend([iron,steel,silver,shine][i],c,glow))
-  s.rect(x,y-4,len,5,ink);s.rect(x+1,y-3,len-2,3,p[0])
-  s.line(x+1,y-3,x+len-2,y-3,p[2]);s.line(x+1,y-2,x+len-2,y-2,p[1])
-  for(const a of [x+2,x+len-4]){
-    s.dot(a,y-2,ink);s.dot(a+1,y-1,p[3])
-  }
-}
-
-function ironmonger(s,n,f,t){
-  furnace(s,13,-5,t*.68)
-  const breathe=sin(t*tau*9)
-  const y=round(-21+breathe*5)
-  const hand=[27,y]
-  if(f)actor(s,n,6,f,[35,-1],{near:hand,far:[28,-21],left:true,dip:breathe*2+2,lean:2+sin(t*tau*3),nod:1},()=>{
-    s.poly([[18,-20],[23,y-2],[29,y-1],[29,-14],[23,-13],[18,-17]],wood,ink)
-    for(let j=0;j<3;j++)s.line(20,-19+j,28,mix(y,-14,j*.5),j?oak:light)
-    shaft(s,[19,-22],hand)
-  })
-  block(s)
-  if(!f)return
-  const batch=Math.min(2,Math.floor(t*3))
-  const u=t*3-batch
-  const begin=ease(.0,.18,u)
-  const finish=ease(.58,.765,u)
-  const back=batch<2?ease(.77,1,u):0
-  const glow=1-ease(.18,.765,u)
-  const walk=1-begin-finish+back*2
-  const x=round(-17+walk*14),p=round(4+Math.abs(walk)*3)
-  const plate=round(7-13*begin-20*finish)
-  const h=round(-23+4*begin+13*finish)
-  const len=round(10+ease(.18,.58,u)*7)
-  const m=toolstroke([-3,h-2],u*9)
-  const hitting=u>.16&&u<.60
-  const tong=[plate-6+back*32,h-2-back*15]
-  const lift=round(m.down*2)
-  actor(s,n,22,f,[x,p],{near:hitting?m.wrist:[x-3,p-15],far:tong,lean:hitting?2+lift:2,dip:hitting?lift:(finish-back)*6,nod:1,grips:2,step:walk!==0},()=>{
-    shaft(s,tong,[tong[0]+9,tong[1]],iron,steel)
-    strap(s,plate,h,glow,len)
-    if(hitting){
-      tap(s,m,true)
-      if(m.down>.8)flecks(s,6,m.head,u*9,16,12,[light,hot[1],shine])
-    }
-  })
-  for(let j=0;j<batch;j++)strap(s,-32+j,-1-j*3,0,17)
-}
 sheet('molten',160,glass)
-sheet('fittings',144,ironmonger)

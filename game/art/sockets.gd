@@ -20,6 +20,7 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"fitter":{"at":Vector2(-3,27), "anvil":Vector2(3,-16), "sizzle":Vector2(23,-5), "coins":Vector2(33,7)},
 	"inn":{"at":Vector2(-3,28), "brew":Vector2(-15,-22), "ceramic":Vector2(12,-10), "honey":Vector2(6,-14), "whisk":Vector2(18,-16), "toast":Vector2(-18,-12)},
 	"market":{"at":Vector2(-3,28), "cloth":Vector2(-29,-22), "quill":Vector2(18,-14), "stamp":Vector2(19,-13), "coins":Vector2(12,-12)},
 	"pantry":{"at":Vector2(-3,26), "fire":Vector2(-26,-8), "honey":Vector2(-16,-20), "sizzle":Vector2(-26,-18), "slice":Vector2(25,-13), "cloth":Vector2(26,-12)},
@@ -35,6 +36,7 @@ const BEACONS := [Vector2(-25, -75.5), Vector2(-19, -72), Vector2(-22, -80), Vec
 const SHEAVES := [Vector2(0, -35), Vector2(0, -36.5), Vector2(0, -31), Vector2(0, -35)]
 const TROUGHS := [Vector2(21.5, 7.5), Vector2(17, 10.5), Vector2(-15.5, -2.5), Vector2(-16, -3)]
 const BAKING := [Vector2(-12, 27), Vector2(-2.5, 27), Vector2(-0.5, 27), Vector2(-1, 27)]
+const FORGES := [Vector2(-14, 4.5), Vector2(-15, 3.5), Vector2(-22, 0.5), Vector2(-17.5, 3)]
 const OVENS := [Vector2(-48, 2), Vector2(-38.5, -4), Vector2(-36.5, 2), Vector2(-37, -3)]
 const WINDMILLS := [Vector2(-23, -51), Vector2(-15.5, -56), Vector2(-23, -59.5), Vector2(-15, -57)]
 const PULLEYS := [Vector2(-39, -60.5), Vector2(-59, -62), Vector2(-42.5, -41), Vector2(-60, -39)]
