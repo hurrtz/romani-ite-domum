@@ -1,0 +1,91 @@
+extends "../tests/play_scene.gd"
+
+const Watch=preload("watch.gd")
+const Guard=Watch.Guard
+const Shift=preload("../tests/shift.gd")
+
+func yard(town,cell:int,lesson:bool) -> Dictionary:
+	town.s.sites[cell].train=lesson
+	var items:=[]
+	var life=game.world.life
+	life.refresh(town,Rect2(-600,-600,1200,1200),.5)
+	Watch.collect(life,items)
+	var poses:={}
+	for item in items:
+		if item[1]!="watch" or item[2]!=G.pos(cell):continue
+		for post in item[4]:
+			var g:Dictionary=post[0]
+			var training:bool=lesson and town.available(cell,"coin")>0 and Guard.pupil(town.s,cell).get("id")==g.id
+			assert(post[2]==training)
+			poses[g.id]=[post[1],post[3].point]
+	return poses
+
+func run() -> void:
+	start()
+	for n in 4:
+		var sim=game.Sim.new()
+		sim.begin(144,"village",n)
+		var cell: int=-1
+		for plot in G.near(G.HOME,4.):
+			if sim.can_build(plot,"fort",true,G.STEPS[n]):continue
+			cell=plot
+			break
+		assert(cell!=-1)
+		assert(sim.build(cell,"fort",true,G.STEPS[n])=="")
+		var site:Dictionary=sim.s.sites[cell]
+		site.ready=true
+		site.beds=3
+		game.replace_game(sim,G.pos(cell)-Vector2(0,20),3.2)
+		game.set_speed(0)
+		game.hidden_ui=true
+		assert(Shift.until(sim,func():return Guard.roster(sim.s,cell).size()==3))
+		for k in 45:sim.advance()
+		var first:=Guard.positions(Guard.roster(sim.s,cell))
+		assert(first=={0:0,1:1,2:2})
+		sim.s.guards[0].trained=2
+		sim.s.guards[0].xp=2
+		site.stock.coin=1
+		assert(Guard.pupil(sim.s,cell).id==1)
+		for j in 35:
+			var before:=yard(sim,cell,false)
+			assert(before.size()==3 and before==yard(sim,cell,true))
+			sim.advance()
+		site.drill=Guard.TRAIN_SECONDS-.05
+		sim.work(cell)
+		assert(Guard.pupil(sim.s,cell).id==2)
+		assert(site.stock.coin==0)
+		site.stock.coin=1
+		var pupils:=yard(sim,cell,true)
+		assert(pupils==yard(sim,cell,false))
+		assert(Guard.valid(sim.s))
+		# Old saves lack fixed positions. The first relief takes over the
+		# previous guard's place and preserves the other two, even on load.
+		if n%2==0:
+			for g in sim.s.guards:g.erase("stand")
+			assert(Guard.valid(sim.s))
+			assert(yard(sim,cell,false)==pupils)
+		assert(Guard.relieve(sim,cell,0,3)=="")
+		assert(Shift.until(sim,func():return sim.s.guards[3].path.is_empty()))
+		assert(Guard.positions(Guard.roster(sim.s,cell))=={3:0,1:1,2:2})
+		assert(Guard.valid(sim.s) and not sim.s.guards[0].has("stand"))
+		var relief:Dictionary=sim.s.guards[3]
+		for bad in [-1,1,2,4,0.0,true]:
+			relief.stand=bad
+			assert(not Guard.valid(sim.s))
+		relief.stand=0
+		var label:="relief%d"%n
+		await frame(label)
+		await restore_shot(label,label+"-again")
+		sim=game.sim
+		assert(Shift.until(sim,func():return sim.s.guards[0].path.is_empty()))
+		assert(Guard.set_staff(sim,cell,4)=="")
+		assert(Shift.until(sim,func():return Guard.roster(sim.s,cell).size()==4))
+		assert(Guard.positions(Guard.roster(sim.s,cell))=={3:0,1:1,2:2,0:3})
+		for k in 45:sim.advance()
+		var full:=yard(sim,cell,false)
+		assert(full.size()==4 and full==yard(sim,cell,true))
+		assert(Guard.set_staff(sim,cell,2)=="")
+		assert(Guard.positions(Guard.roster(sim.s,cell))=={0:3,1:1})
+		assert(Guard.valid(sim.s))
+	print("PASS unchanged beats during a lesson, relief at the right post, old saves, new arrivals, recall and reload")
+	await finish()

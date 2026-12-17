@@ -67,6 +67,28 @@ static func roster(s: Dictionary, cell: int, include_travellers := false) -> Arr
 			people.append(g)
 	return people
 
+# Each arrival keeps a place until an actual change of watch. Earlier
+# islands have no saved places, so reserve the recorded ones first and
+# fill gaps in roster order without changing state during rendering.
+static func positions(guards:Array) -> Dictionary:
+	var seats:={}
+	var used:=0
+	for g in guards:
+		if g.has("stand"):
+			seats[g.id]=g.stand
+			used|=1<<g.stand
+	var i:=0
+	for g in guards:
+		if not seats.has(g.id):
+			while used&(1<<i):i+=1
+			seats[g.id]=i
+			i+=1
+	return seats
+
+static func settle(guards:Array) -> void:
+	var seats:=positions(guards)
+	for g in guards:g.stand=seats[g.id]
+
 static func marching(s: Dictionary, cell: int) -> bool:
 	for g in s.guards:
 		if cell in g.path:
@@ -131,8 +153,10 @@ static func set_staff(town, cell: int, target: int) -> String:
 		if road.is_empty():
 			return "Reconnect this garrison to the Hall"
 		# Keep veterans at their post. Extra guards become available on reaching home.
+		settle(assigned)
 		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)
 		for g in assigned.slice(target):
+			g.erase("stand")
 			g.erase("arrived")
 			g.station = G.HOME
 			g.path = road
@@ -197,6 +221,10 @@ static func advance(town) -> void:
 			if g.has("replacing"):
 				reliefs.append(g)
 				continue
+			if g.station!=G.HOME:
+				var present:=roster(s,g.station)
+				present.append(g)
+				settle(present)
 			g.path = []
 			g.position = 0.0
 			if g.station != G.HOME:
@@ -208,6 +236,9 @@ static func advance(town) -> void:
 	# on roster order. The reverse route is still protected from demolition.
 	for arrival in reliefs:
 		var leaving: Dictionary = s.guards[arrival.replacing]
+		settle(roster(s,arrival.station))
+		arrival.stand=leaving.stand
+		leaving.erase("stand")
 		leaving.erase("arrived")
 		leaving.station = G.HOME
 		leaving.path = arrival.path.duplicate()
@@ -228,10 +259,19 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	var counts := {}
 	var changes := {}
+	var occupied:={}
 	for id in s.guards.size():
 		var g = s.guards[id]
 		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
 			return false
+		if g.has("stand"):
+			var kind:String=s.sites[g.station].kind
+			if not g.stand is int or g.stand<0 or not kind in Book.GARRISONS or g.get("path")!=[]:
+				return false
+			if g.stand>=Book.GARRISONS[kind].capacity:return false
+			var key:=Vector2i(g.station,g.stand)
+			if occupied.has(key):return false
+			occupied[key]=true
 		if g.has("arrived"):
 			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or g.station==G.HOME or g.get("path")!=[]:
 				return false

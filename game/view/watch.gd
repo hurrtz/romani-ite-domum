@@ -65,7 +65,7 @@ static func front(kind:String,x:float) -> Vector2:
 	var corner:=-11. if kind=="citadel" else -6.
 	return Vector2(x,high-.48*absf(x-corner))
 
-static func patrol(kind:String,seat:int,t:float,_studying:bool,n:=0,facing:=1) -> Dictionary:
+static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1) -> Dictionary:
 	var rest:=1.25+.17*seat
 	if kind=="picket":
 		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,8.)
@@ -109,20 +109,20 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 # A guard counts for the border on arrival, ducks inside, then comes
 # out on the correct side to join the round. The upper watch uses the
 # stairs inside the tower. Older saves already have everyone on duty.
-static func duty(town,g:Dictionary,seat:int,alpha:float,studying:bool) -> Dictionary:
+static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var s: Dictionary=town.s
 	var kind:String=s.sites[g.station].kind
 	var facing:int=s.sites[g.station].facing
 	if not g.has("arrived"):
-		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,studying,s.culture,facing)
+		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing)
 	var age:float=s.tick+alpha-g.arrived
 	if seat in LEVELS:
-		return {} if age<6. else patrol(kind,seat,(age-6.)*town.STEP,studying,s.culture,facing)
+		return {} if age<6. else patrol(kind,seat,(age-6.)*town.STEP,s.culture,facing)
 	if age<3.:return {}
-	var steps:=approach(s,g.station,patrol(kind,seat,0.,studying,s.culture,facing).point)
+	var steps:=approach(s,g.station,patrol(kind,seat,0.,s.culture,facing).point)
 	var distance:=Way.span(steps)
 	var walked:float=Rounds.PACE*(age-3.)*town.STEP
-	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,studying,s.culture,facing)
+	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,s.culture,facing)
 	var point:=Way.along(steps,walked/distance)
 	var toward:=Way.along(steps,(walked+1.)/distance)-point
 	return {"point":point-G.pos(g.station),"walking":true,"left":toward.x<0,
@@ -135,20 +135,14 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	if guards.is_empty():return
 	var cell: int = guards.front().station
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
-	if teaching:
-		var pupil := Guard.pupil(on.model.s,cell)
-		if not pupil.is_empty():
-			guards.erase(pupil)
-			guards.push_front(pupil)
-		else:
-			teaching = false
-	# Keep the sentry on their own wall while the others go down to
-	# the courtyard. The empty posts are reserved for the return.
-	var remaining := Guard.roster(on.model.s,cell) if on.model.s.mission.get("post")==cell else guards
+	var pupil:int=Guard.pupil(on.model.s,cell).get("id",-1) if teaching else -1
+	# Keep every position reserved during a mission or a training session.
+	var remaining:=Guard.roster(on.model.s,cell) if on.model.s.mission.get("post")==cell else guards
+	var positions:=Guard.positions(remaining)
 	for i in range(guards.size()-1,-1,-1):
-		var seat:=remaining.find(guards[i])
-		var studying := teaching and i==0
-		var stance:=duty(on.model,guards[i],seat,on.fraction,studying)
+		var seat:int=positions[guards[i].id]
+		var studying:bool=pupil==guards[i].id
+		var stance:=duty(on.model,guards[i],seat,on.fraction)
 		if stance.is_empty():continue
 		# Draw the walk round a rear wall at street depth. Only a
 		# sentry already on the battlements can stand above a roof.

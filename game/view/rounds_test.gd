@@ -10,10 +10,10 @@ func run() -> void:
 	var frames:={}
 	for kind in Watch.POSTS:
 		for i in Watch.POSTS[kind].size():
-			var prev:Dictionary=Watch.patrol(kind,i,0.,false)
+			var prev:Dictionary=Watch.patrol(kind,i,0.)
 			var facing:={}
 			for k in range(1,1201):
-				var stance:=Watch.patrol(kind,i,k/120.,false)
+				var stance:=Watch.patrol(kind,i,k/120.)
 				var stride:float=prev.point.distance_to(stance.point)*120.
 				if stance.walking and prev.walking:
 					assert(stride>=60. and stride<79.,str([kind,i,k,stride]))
@@ -58,7 +58,7 @@ func run() -> void:
 	var last:=Vector2.INF
 	for i in 72:
 		for j in 6:
-			var spot:=Watch.duty(sim,guard,0,j/6.,false)
+			var spot:=Watch.duty(sim,guard,0,j/6.)
 			if i<3:
 				assert(not spot)
 				continue
