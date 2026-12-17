@@ -20,6 +20,8 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"curer":{"at":Vector2(-3,26), "slice":Vector2(-6,-18), "sift":Vector2(-9,-22), "stitch":Vector2(12,-18), "cloth":Vector2(46,-23)},
+	"saddler":{"at":Vector2(-2,27), "scrape":Vector2(0,-19), "stitch":Vector2(0,-25), "coins":Vector2(0,-14), "cloth":Vector2(42,-27)},
 	"joiner":{"at":Vector2(-3,27), "saw":Vector2(-4,-17), "scrape":Vector2(3,-18), "hammer":Vector2(-5,-24), "planks":Vector2(32,2), "second":Vector2(12,10)},
 	"cooper":{"at":Vector2(-3,27), "scrape":Vector2(-3,-18), "hoop":Vector2(-6,-23), "hammer":Vector2(-4,-26), "planks":Vector2(32,2), "second":Vector2(12,10)},
 	"fitter":{"at":Vector2(-3,27), "anvil":Vector2(3,-16), "sizzle":Vector2(23,-5), "coins":Vector2(33,7)},

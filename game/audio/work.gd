@@ -65,13 +65,13 @@ const SOUNDS := {
 	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13],["planks",.425,13]],
 	"joiner":preload("../art/chairs_atlas.gd").CUES,
 	"cooper":preload("../art/casks_atlas.gd").CUES,
-	"saddler":[["scrape",0.2],["stitch",.29,1.214,.75],["coins",0.89]],
+	"saddler":preload("../art/saddles_atlas.gd").CUES,
 	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85],["pail",.895]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
 	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765],["ceramic",.88]],
 	"glassworks":[["fire",.06],["breath",.179,1.83,.42],["scrape",.56],["crystal",.779]],
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
-	"curer":[["sift",.18,1.61,.53],["cloth",.65],["stitch",.795]],
+	"curer":preload("../art/salting_atlas.gd").CUES,
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
@@ -298,6 +298,13 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		var tool:Vector2=bench.get(id,Vector2.ZERO)
 		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
 			tool=bench.ceramic
+		if b.kind=="curer":
+			var u:float=b.progress/town.work_seconds(b)
+			var unit:=clampi(floori((u-.41)*3./.59),0,2)
+			if id=="slice" and u>.11:tool.x+=12
+			if id=="stitch":tool.x-=12*unit
+			if id=="cloth":tool.x-=13*unit
+		if b.kind=="saddler" and id=="cloth" and b.progress>.5*town.work_seconds(b):tool.x-=21
 		if id=="planks" and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
 		return G.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):

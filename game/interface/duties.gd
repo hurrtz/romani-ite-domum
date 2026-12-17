@@ -38,14 +38,14 @@ const SHIFTS := {
 	"sandpit":[["Shovelling sand",.85,"Lifting the basket"],["Sifting sand",.85,"Lifting the basket"]],
 	"olive":[["Watering the tree",.2,"Shaking the branches",.75,"Gathering olives"],["Setting the net",.2,"Catching olives",.75,"Filling the basket"]],
 	"oil":[["Tipping in olives",.35,"Turning the mill"],["Setting the jar",.35,"Turning the mill",.62,"Filling the jar",.82,"Carrying the oil"]],
-	"curer":[["Laying out the meat",.15,"Salting the meat",.52,"Tying up the joint",.8,"Hanging it to cure"]],
+	"curer":[["Slicing three portions",.185,"Salting the meat",.41,"Tying the portion",.61,"Hanging it to cure",.81,"Returning to the table"]],
 	"glassworks":[["Gathering hot glass",.6,"Shaping the pane",.85,"Lifting the pane"],["Working the glass",.74,"Cooling the pane",.85,"Lifting the pane"]],
 	"fitter":[["Taking the hot iron",.24,"Hammering the strap",.58,"Quenching the iron",.71,"Stacking fittings",.81,"Returning to the forge"],["Pumping the bellows"]],
 	"joiner":[["Sawing the planks",.256,"Holding the board",.417,"Fitting the chair",.72,"Lifting the chair",.867,"Returning to the bench"],
 		["Steadying the wood",.256,"Planing the board",.417,"Joining the pieces",.72,"Lifting the chair",.867,"Returning to the bench"]],
 	"cooper":[["Planing the staves",.155,"Setting the staves",.547,"Closing the cask",.72,"Lifting the cask",.867,"Returning to the bench"],
 		["Gathering the staves",.155,"Driving the hoops",.547,"Fitting the lid",.72,"Lifting the cask",.867,"Returning to the bench"]],
-	"saddler":[["Laying out leather",.17,"Sewing the collar",.72,"Fitting the buckles"]],
+	"saddler":[["Laying out leather",.146,"Sewing the collar",.5,"Fitting the buckles",.648,"Hanging the collar",.82,"Returning to the form"]],
 	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
 		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
 	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the shells"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
@@ -117,7 +117,10 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	var actions: Array = SHIFTS[kind][i]
 	if kind=="fitter" and phase>=.937:
 		return "Banking the coals" if i else "Checking the fittings"
-	if kind in ["fitter","quartermaster","joiner","cooper"]:
+	if kind=="curer" and phase>=.41:
+		if phase>=.936:return "Checking the portions"
+		phase=.41+fmod((phase-.41)*3.,.59)
+	if kind in ["fitter","quartermaster","joiner","cooper","saddler"]:
 		phase=fmod(phase*(3 if kind=="fitter" else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

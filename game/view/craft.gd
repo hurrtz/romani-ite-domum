@@ -52,6 +52,8 @@ const ANIMALS := {
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"saddler":preload("../art/held_saddles_atlas.gd"),
+	"curer":preload("../art/held_salting_atlas.gd"),
 	"cooper":preload("../art/held_casks_atlas.gd"),
 	"joiner":preload("../art/held_chairs_atlas.gd"),
 	"fitter":preload("../art/held_fittings_atlas.gd"),

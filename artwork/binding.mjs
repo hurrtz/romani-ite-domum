@@ -1,74 +1,153 @@
-import {actor,at,rivet,sheet,shaft,beam,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
-import {table} from './shopfloor.mjs'
-import {cured} from './trade-props.mjs'
+import {actor,at,rivet,sheet,cues,shaft,beam,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point,mix} from './yard.mjs'
+import {bench} from './workyard.mjs'
+import {roll,cured} from './trade-props.mjs'
+import {layouts} from './aprons.mjs'
 
-const linen=0xfffff9
-function salt(s,x,y){
-  s.ellipse(x,y-2,7,3,ink)
-  s.ellipse(x,y-4,9,4,ink);s.ellipse(x,y-4,8,3,0xb85a43)
-  s.ellipse(x,y-5,8,3,sun);s.ellipse(x,y-5,7,2,wood)
-  s.ellipse(x,y-6,6,2,silver);s.ellipse(x-2,y-7,3,2,linen);s.dot(x+3,y-7,linen)
+const linen=0xfff9e9
+const pick=layouts.curer.stitch[0]
+const hook=layouts.curer.cloth[0]
+const meat=i=>[pick-i*12,-14],end=i=>[hook-i*13,-14]
+const strap=i=>[layouts.saddler.cloth[0]-21*i,-11]
+
+// A short rail set back behind the bench. Fill the far end first
+// so later work remains visible at normal zoom.
+function rail(s,count,place){
+  const first=place(0)[0],last=place(count-1)[0],centre=round((first+last)/2)
+  s.ellipse(centre,1,12,3,ink,96)
+  beam(s,centre-2,1,5,37)
+  shaft(s,[centre,-12],[centre-8,1],wood,oak)
+  shaft(s,[centre,-12],[centre+8,1],wood,oak)
+  shaft(s,[centre-9,1],[centre+9,1],wood,oak)
+  shaft(s,[centre,-22],[first+2,-32])
+  shaft(s,[last-2,-32],[centre,-22])
+  shaft(s,[last-4,-34],[first+4,-34])
+  rivet(s,centre,-34)
+  for(let i=0;i<count;i++){
+    const [x]=place(i),y=count===2?-27:-23
+    s.fine(()=>{
+      const k=x*2
+      shaft(s,[k,-68],[k,2*y-2],iron,silver)
+      s.line(k,2*y,k-5,2*y,ink)
+      s.line(k-1,2*y-1,k-4,2*y-1,silver)
+      s.line(k-5,2*y-1,k-5,2*y-4,iron)
+      s.dot(k-1,-65,shine)
+    })
+  }
 }
 
-function salting(s,n,f,t){
-  table(s,0,-12,18,14)
-  salt(s,11,-13)
-  beam(s,28,1,6,37)
-  shaft(s,[17,-26],[29,-15])
-  shaft(s,[13,-34],[37,-34])
-  for(let a of [17,27]){
-    s.line(a,-35,a,-26,ink);s.line(a+1,-33,a+1,-26,steel)
-    s.line(a,-26,a-3,-26,steel);s.dot(a-3,-27,silver)
+function salt(s){
+  at(s,-23,-13,()=>s.fine(()=>{
+    s.ellipse(0,-2,10,5,ink)
+    s.ellipse(0,-5,13,6,ink);s.ellipse(0,-5,12,5,0xb85a43)
+    s.ellipse(0,-7,12,5,sun);s.ellipse(0,-7,10,4,wood)
+    s.ellipse(0,-8,9,3,silver);s.ellipse(-2,-9,6,3,linen);s.dot(7,-9,linen)
+    for(let i=0;i<17;i++)s.dot(i-8,-10+(i*7)%4,i%3===0?0xc0e2e9:shine)
+  }))
+}
+
+function supper(s,[x,y],ties=0,loop=false){
+  at(s,x,y,()=>s.fine(()=>{
+    if(loop){
+      s.line(-4,-10,0,-18,wood);s.line(0,-18,3,-9,linen)
+      s.line(-5,-11,-1,-18,light);s.dot(-1,-18,shine)
+    }
+    cured(s,ties)
+    if(ties>0)s.dot(-1,-9,linen)
+  }))
+}
+
+function slab(s,cut,v){
+  for(let j=0;j<3;j++){
+    const [x,y]=meat(j)
+    supper(s,[x,y])
+    if(j&&cut<3-j)at(s,x,y,()=>s.fine(()=>{
+      s.poly([[1,-10],[14,-10],[21,-8],[20,-3],[17,-1],[4,0]],0xa3332c)
+      s.line(3,-9,16,-9,0xf07254)
+      s.line(8,-5,18,-5,0xb73835)
+      s.line(15,-7,19,-6,0xc05245)
+      s.line(8,-7,10,-7,0xdd4d3e)
+    }))
+    if(v>0)for(let i=0;i<9*ease((2-j)*.255,(3-j)*.33,v);i++)s.dot(x+(i*7)%8-4,y-5+i%4,linen)
   }
+}
+
+const slicing=[.065,.149], tying=.41
+function salting(s,n,f,t,active=true){
+  rail(s,3,end)
+  bench(s,-6,-11,24,13)
+  salt(s)
   if(!f)return
-  const enter=ease(0,.15,t)
-  const x=round(-17+enter*13),y=round(-17+enter*3)
-  if(t<.15){
-    actor(s,n,21,f,[x-13,3],{near:[x-3,y-2],far:[x+2,y-3],lean:2,dip:enter*2,nod:1,step:true},()=>{
-      at(s,x,y,()=>cured(s,0))
-    })
+  if(t<.185){
+    const shift=ease(.083,.135,t)
+    const cut=slicing.filter(q=>q<=t).length
+    const down=slicing.reduce((a,q)=>a+ease(q-.038,q,t)-ease(q+.008,q+.041,t),0)
+    const x=-6+12*shift
+    const knuckles=[x-6,-24+down*7]
+    const blade=()=>{
+      slab(s,cut,0)
+      if(!active)return
+      at(s,...knuckles,()=>s.fine(()=>{
+        const tilt=round(11*(1-down))
+        s.poly([[0,-2],[18,-3-tilt],[19,4-tilt],[14,6-tilt],[0,2]],steel,ink)
+        s.line(2,1,16,5-tilt,shine);s.line(2,-1,18,-2-tilt,silver)
+        shaft(s,[-7,-1],[1,0],wood,oak)
+      }))
+    }
+    if(!active){blade();return}
+    actor(s,n,21,f,[-19+12*shift,5],{near:knuckles,far:[x-5,-17],lean:3,dip:2+3*down,nod:1,step:shift>0&&shift<1},blade)
     return
   }
-  if(t<.52){
-    const u=((t-.15)/.37*3)%1
-    const scoop=ease(.06,.24,u)-(t<.42?ease(.71,.99,u):0)
-    const back=ease(.58,.69,u)
-    const hand=[round(-2-scoop*12+back*3),round(-19-scoop*10+2*cos(t*tau*17))]
-    const a=round(-17-5*scoop)
-    actor(s,n,21,f,[a,4],{near:hand,far:[-9,-16],lean:3-2*scoop,dip:3-3*scoop,nod:1,step:Math.abs(cos(u*tau))<.5},()=>{
-      at(s,x,y,()=>cured(s,0))
-      const spoon=[hand[0]+7,hand[1]+round(2-3*scoop)]
-      shaft(s,hand,spoon)
-      s.ellipse(...spoon,3,2,ink);s.ellipse(...spoon,2,1,u<.66?linen:oak)
-      if(u>.215&&u<.72)for(let i=0;i<10;i++){
-        const v=(u*4+i*.372)%1
-        s.dot(spoon[0]+3*sin(i)+v*2,spoon[1]+2+v*10,linen)
-      }
-      for(let j=0;j<(t-.15)*40;j++)s.dot(-9+(j*7)%11,-21+j%5,linen)
-    })
+  if(t<tying){
+    const scoop=ease(.185,.273,t)
+    const dust=ease(.273,.405,t)
+    const foot=-7-24*scoop+29*dust
+    const hand=[foot+8,-17-9*sin(Math.PI*dust)+cos(t*tau*17)]
+    const spread=()=>{
+      slab(s,2,dust)
+      if(!active)return
+      const spoon=[hand[0]+5,hand[1]-1]
+      s.fine(()=>{
+        const u=round(spoon[0]*2),v=round(spoon[1]*2)
+        shaft(s,hand.map(x=>2*x),[u,v])
+        s.ellipse(u,v,6,3,ink);s.ellipse(u,v,5,2,oak)
+        if(scoop>.9&&dust<.96)s.ellipse(u,v-1,4,2,linen)
+        if(dust<=0||dust>=.997)return
+        for(let i=0;i<18;i++){
+          const r=(t*28+i/18)%1
+          s.dot(u+4+7*sin(43*i),v+1+(-34-v)*r,linen)
+        }
+      })
+    }
+    if(!active){spread();return}
+    actor(s,n,21,f,[foot,4],{near:hand,far:[foot+12,-14],lean:2,dip:2,nod:1,step:true},spread)
     return
   }
-  if(t<.8){
-    const step=(t-.52)/.28*4
-    const strand=Math.min(3,Math.floor(step))
-    const pull=step%1
-    const hand=[round(-11+2*strand-4*sin(pull*tau)),round(-22-4*cos(pull*tau))]
-    actor(s,n,21,f,[-19+strand*2,4],{near:hand,far:[-7+strand,-18],lean:2+sin(pull*tau),dip:2+sin(pull*tau),nod:1},()=>{
-      at(s,x,y,()=>cured(s,strand+1))
-      s.line(hand[0],hand[1],x-5+strand*3,-23,shine)
-      s.dot(hand[0]+1,hand[1]-1,linen)
-    })
-    return
+  const task=(t-tying)/(1-tying)*3,k=Math.min(2,Math.floor(task)),u=task-k
+  for(let j=0;j<3;j++){
+    if(j<k)supper(s,end(j),4,true)
+    else if(j>k)supper(s,meat(j))
   }
-  // Loop the tied joint over the first peg.
-  const hang=ease(.8,.96,t)
-  const load=[round(-4+hang*20),round(-14-hang*1-4*sin(hang*Math.PI))]
-  const away=ease(.965,1,t)*6
-  actor(s,n,21,f,[load[0]-14-away*.5+5*(1-ease(.8,.838,t)),5],{near:[load[0]-4-away,load[1]-6],far:[load[0]-away,load[1]-9],lean:1,dip:1,nod:-1,step:true},()=>{
-    s.line(load[0]-4,load[1]-9,load[0],load[1]-12,shine)
-    s.line(load[0],load[1]-12,load[0]+1,load[1]-8,light)
-    at(s,...load,()=>cured(s))
-  })
+  const ties=Math.min(4,Math.floor(u/.086)+1)
+  const lift=ease(.34,.664,u),back=k<2?ease(.676,1,u):0
+  const p=point(meat(k),end(k),lift)
+  p[1]-=5*sin(lift*Math.PI)
+  const x=mix(p[0]-12,meat(k+1)[0]-12,back)
+  const y=4-3*lift*(1-back)
+  const q=(u/.086)*tau
+  const wrapped=()=>{
+    if(!active){
+      supper(s,lift<.7?meat(k):end(k),ties,lift>=.7)
+      return
+    }
+    supper(s,p,ties,ties>=4)
+    if(u<.335){
+      s.line(p[0]-3+ties,p[1]-3,p[0]-6+ties-2*sin(q),-22-3*cos(q),linen)
+    }
+  }
+  if(!active){wrapped();return}
+  const hand=u<.335?[p[0]-6+ties-2*sin(q),-22-3*cos(q)]:[x+8,p[1]-3]
+  actor(s,n,21,f,[x,y],{near:point(hand,[x+7,-13],back),far:[x+11,p[1]-6],
+    lean:3,dip:2+sin(q)*Number(u<.335),nod:1,step:u>.34,grips:2},wrapped)
 }
 
 function collar(s,progress){
@@ -78,58 +157,77 @@ function collar(s,progress){
     shaft(s,b,c,wood,sun)
     shaft(s,c,e,wood,0xd26439)
     shaft(s,e,[0,0],wood,oak)
-    if(progress>.6){
+    if(progress>.69){
       s.rect(d*7-2,-11,5,4,ink)
       s.rect(d*7-1,-10,3,2,light)
       s.dot(d*7,-10,oak)
     }
   }
-  for(let i=0;i<11*progress;i++)s.dot(-7+1.4*i,-12-round(3*Math.sin(i*Math.PI/10)),shine)
-  if(progress>.83){
-    s.rect(-4,-4,8,6,ink);s.rect(-3,-3,6,4,light)
-    s.rect(-2,-2,4,2,wood);s.line(-1,-1,2,-1,sun)
-    s.dot(-3,-3,shine)
-  }
+  s.fine(()=>{
+    for(let i=0;i<19*progress;i++){
+      const a=i/18*Math.PI
+      s.dot(round(-14*cos(a)),round(-22-7*sin(a)),linen)
+    }
+    if(progress>.6)for(const d of [-1,1]){
+      s.line(8*d,-2,13*d,-11,0xdf6256)
+      rivet(s,12*d,-7)
+    }
+    if(progress>.835){
+      s.rect(-6,-7,14,10,ink)
+      s.rect(-4,-6,10,8,light);s.rect(-2,-5,6,5,wood)
+      s.line(0,-3,6,-3,sun);s.line(-4,-6,4,-6,shine)
+    }
+  })
 }
 
-function saddler(s,n,f,t){
-  table(s,0,-10,17,13)
-  for(const x of [21,29]){
-    s.rect(x,-12,8,14,ink);s.rect(x+1,-10,6,11,x===21?oak:0xab3240)
-    s.line(x+2,-10,x+2,0,x===21?sun:0xff6556)
-    s.ellipse(x+3,-11,4,2,ink);s.ellipse(x+3,-11,3,1,light);s.dot(x+3,-11,wood)
-  }
+function saddler(s,n,f,t,active=true){
+  rail(s,2,strap)
+  bench(s,0,-10,16,13)
+  at(s,-31,-2,()=>s.fine(()=>{
+    s.ellipse(-4,4,22,6,ink,98)
+    roll(s,-7,-3,0xce7140,true)
+    roll(s,-3,-11,0xab3240)
+    roll(s,-9,-18,0x378684)
+    shaft(s,[-22,-4],[-20,4],wood,oak)
+    shaft(s,[-20,4],[12,4],wood,oak)
+  }))
   s.ellipse(0,-22,5,5,ink);s.rect(-5,-22,11,11,ink)
   s.rect(-4,-22,9,10,wood);s.ellipse(0,-22,4,4,oak)
   s.line(-3,-24,-3,-14,sun)
   s.ellipse(12,-14,3,3,ink);s.ellipse(12,-14,2,2,shine);s.dot(12,-15,wood)
   if(!f)return
-  if(t<.17){
-    const v=ease(0,.17,t)
-    const end=round(-20+v*11)
+  const k=t>=.5?1:0,u=t*2-k
+  if(k)at(s,...strap(0),()=>collar(s,1))
+  const place=ease(.648,.82,u)
+  const back=ease(.829,1,u)
+  const target=point([0,-11],strap(k),place)
+  target[1]-=6*sin(Math.PI*place)
+  const progress=ease(.142,.655,u)
+  if(!active){
+    at(s,...(place>.82?strap(k):[0,-11]),()=>collar(s,progress))
+    return
+  }
+  if(u<.146){
+    const v=ease(0,.146,u)
+    const edge=round(-20+v*13)
     const h=round(-18-9*v)
-    actor(s,n,8,f,[end-10,5],{near:[end-3,h+1],far:[end+3,h-2],lean:1,dip:1+sin(v*Math.PI),step:true,grips:2},()=>{
-      for(let d of [1,-1])shaft(s,[end+d*4,h+1],[end+d*6,h+13],wood,sun)
-      shaft(s,[end-4,h],[end+4,h],oak,light)
-      s.line(end+3,h+1,end+9,h+11,0xfe8159)
+    actor(s,n,8,f,[edge-10,4],{near:[edge-3,h+1],far:[edge+3,h-2],lean:2,dip:1+sin(v*Math.PI),step:true,grips:2},()=>{
+      for(let d of [1,-1])shaft(s,[edge+d*4,h+1],[edge+d*6,h+13],wood,sun)
+      shaft(s,[edge-4,h],[edge+4,h],oak,light)
+      s.line(edge+3,h+1,edge+9,h+11,0xfe8159)
     })
     return
   }
-  const done=ease(.84,.99,t)
-  const lift=ease(.8,.87,t)
-  const target=[round(25*done),round(-12-7*lift+4*done)]
-  const q=t*tau*14
-  const v=ease(.17,.57,t)
+  const q=(u-.146)*tau*12
+  const v=ease(.146,.49,u)
   const edge=[round(-7+v*9),round(-24-3*sin(v*Math.PI))]
-  const neck=round(-18+v*8+23*done)
-  const dip=round(2+sin(q))
-  // Stitch, repeat on the far edge and fit the brass plates.
-  const pull=(1+sin(q))*.5
-  const sewing=t<.72
-  const grip=sewing?[edge[0]-round(pull*9),edge[1]+round(pull*10)]:[target[0]-4,target[1]-4]
-  const hold=sewing?[edge[0]+1,edge[1]+3]:[target[0]-7,target[1]-9]
-  actor(s,n,8,f,[neck,4],{near:grip,far:hold,lean:1+cos(q),dip,nod:1,step:done>0||v>0&&v<1&&f%12>9,grips:2},()=>{
-    at(s,...target,()=>collar(s,(t-.17)/.63))
+  const x=mix(-17+v*6+place*(strap(k)[0]-2),-30,back)
+  const pull=.5+.5*sin(q)
+  const sewing=u<.498
+  const grip=sewing?[edge[0]-round(pull*9),edge[1]+round(pull*10)]:[x+8,target[1]-4]
+  const hold=sewing?[edge[0]+1,edge[1]+3]:[x+11,target[1]-9]
+  actor(s,n,8,f,[x,4],{near:grip,far:hold,lean:2+cos(q),dip:2+sin(q),nod:1,step:place>0||v>0&&v<1&&f%12>9,grips:2},()=>{
+    at(s,...target,()=>collar(s,progress))
     if(sewing){
       const a=point(grip,edge,.24)
       s.line(...grip,...a,silver)
@@ -139,5 +237,11 @@ function saddler(s,n,f,t){
     }
   })
 }
-sheet('salting',128,salting)
-sheet('saddles',144,saddler)
+
+sheet('salting',304,salting,(s,f,t)=>salting(s,0,f,t,false))
+sheet('saddles',288,saddler,(s,f,t)=>saddler(s,0,f,t,false))
+const moves=[...slicing.map(t=>['slice',t]),['sift',.286]]
+for(let i=0;i<3;i++)for(const [id,u] of [['stitch',.146],['cloth',.664]])
+  moves.push([id,tying+(1-tying)*(i+u)/3])
+cues('salting',304,moves)
+cues('saddles',288,[['scrape',.079],['stitch',.163],['stitch',.246],['stitch',.329],['stitch',.413],['coins',.532],['cloth',.82]],2)
