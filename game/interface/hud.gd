@@ -142,7 +142,7 @@ func top() -> void:
 	for i in 4:
 		var n: int = [0,1,2,4][i]
 		var label: String = ["Ⅱ", "1×", "2×", "4×"][i]
-		button(Rect2(time.position.x+10+i*43, 26, 40, 39), label, "speed/"+str(n), n==game.speed, "Pause  ·  Space" if n==0 else "Game speed  ·  "+label)
+		button(Rect2(time.position.x+10+i*43, 26, 40, 39), label, "speed/"+str(n), n==game.speed, "Pause  ·  Space" if n==0 else label+"  ·  "+["","5 minutes","2 min 30 s","75 seconds"][i]+" per day")
 	var m := Rect2(time.end.x-55, 26, 44, 39)
 	button(m, "", "menu", false, "Island menu  ·  Esc")
 	for y in [39,45,51]:

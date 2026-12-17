@@ -26,6 +26,7 @@ const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
+const GAME_SECONDS_PER_SECOND := .5
 
 var inquiry := Inquiries.new()
 var workforce := Workforce.new()
@@ -354,9 +355,9 @@ func _process(delta: float) -> void:
 				auto_elapsed = 0.0
 				if not store_game("auto"):
 					tell(save_issue)
-		accumulator += minf(delta, 0.2) * speed
-		while accumulator >= Sim.STEP:
-			accumulator -= Sim.STEP
+		accumulator += minf(delta, 0.2) * speed * GAME_SECONDS_PER_SECOND
+		while accumulator + 1e-10 >= Sim.STEP:
+			accumulator = maxf(0.0,accumulator - Sim.STEP)
 			if step():
 				break
 		var move := Vector2.ZERO

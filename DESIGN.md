@@ -36,6 +36,8 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 | 2026-12-16 | Separate deterministic simulation and visual time | Allows pause, fast-forward and reproducible headless playthroughs. Actors need interpolation between ticks. |
 | 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |
 
+**Decision · 2026-12-17.** Scale the real time entering the [fixed-step accumulator](game/island.gd) by one half. Preserve the ten steps in a game second, work recipes, transport times, old saves and interpolation. Keep autosave, input and speech on wall time. The [clock test](game/interface/tempo_test.gd) compares identical worlds, both islands and fractional time across speed changes.
+
 ## Expansion
 
 **Decision · 2026-12-16.** Keep freight, work, garrisons and encounters in the fixed-step simulation. Separate the thing being shipped from the people shipping it so routes can change hands and survive road edits. Work sites and discovered locations own their progress. Presentation reads the same state to place people, show supplies and cue sounds. An old save must be upgraded in memory and validated before replacing a live game.
@@ -56,7 +58,7 @@ The main scene creates a fresh model on successful load or new island. It replac
 
 **Decision · 2026-12-17.** Import assets serially in the [project](game/project.godot). A clean Godot 4.5.1 import on the Mac crashed in the WAV importer during concurrent resource saves. Keep the setting local to the project and limited to editor import. Clean [test](scripts/test) runs include the entire audio library.
 
-**Decision · 2026-12-17.** A workplace assignment belongs to a plot and a role. Keep identities repeatable across loads without a population simulation. The renderer exposes the people it actually draws. Selection and following live in the scene, separate from settlement progress.
+**Decision · 2026-12-17.** The island owns the population. Workplace roles and flag duty refer to a resident whose identity survives walking home and later recall. The renderer exposes the people it actually draws. Selection and following live in the scene, separate from settlement progress.
 
 **Decision · 2026-12-17.** Give each landscape its own headlands and inlets. Derive coast geometry from the saved seed and settings for the simulation, chart, sea routes and painting. Leave the eastern landing, the starting district and the economic rules shared. The initial setting preserves the existing Meadow shores. Keep the original shoreline on loading an older campaign as well as a free island.
 

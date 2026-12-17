@@ -10,13 +10,21 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 - Make the island interesting to watch when the player puts the mouse down. Keep logistics tools optional and the landscape readable.
 - Use original art, world layout, audio, interface and scenarios. No external game files, account or network are needed for play.
 
+## People and time
+
+**Decision · 2026-12-17.** Give the work room to breathe. At 1× a game second takes two real seconds. At 2× and 4× it takes one and half a second respectively. All island motion, production, daylight and competition follow that same clock. Controls, music and speech stay responsive at every speed.
+
+**Decision · 2026-12-17.** A resident has one home, at most one assignment and, once trained, a lasting profession with a tool. A small home contributes four people, a medium home ten and a large home twenty. Fill the household on completion. Send real people along the road from home to each job and home again when released. Prefer a nearby qualified person. Only a new specialist needs to collect a suitable tool from the Hall. Carriers and water drawers can work without a tool.
+
+Give each flag up to three residents. Let the player choose staffing. People assigned to a flag remain visible between trips. A light load needs one carrier, a heavy one two and a raw log three. Wait for enough people to arrive. A pack mule can take a heavy load with its handler. Account for work at both the roadside and the workshop, including during cancellation, road changes, new construction and save recovery.
+
 ## Shared terms
 
 | Term | Meaning |
 | --- | --- |
 | Hall | Main store and center of the initial territory |
 | Site | A building awaiting supplies or construction |
-| Carrier | The resident serving a single stretch of road between flags or entrances |
+| Carrier | A resident assigned to move goods between a flag and a neighbouring stop |
 | Consignment | One unit ordered from a supplier, carried by successive residents |
 | Territory | Land available for building, extended by staffed garrisons |
 | Charter | Seven milestones guiding development through the lighthouse |

@@ -24,6 +24,8 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 
 **Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
+At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **4×** takes 75 seconds. Times shown for jobs and supplies are in game seconds. Press **Space** to pause or resume.
+
 ## Things to try
 
 - Click a worker on the island, or select a workplace and choose **Meet crew** or press **J**. Choose a person to follow them. Try a roofer on a citadel or a fisher taking the skiff out. A builder can take you all the way back to the Hall. Drag to stop following. **J** or **Escape** returns to the site panel.

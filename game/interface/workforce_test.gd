@@ -115,7 +115,7 @@ func shift() -> void:
 	check(0,Workers.SHOP)
 	game.set_speed(1)
 	var tick:int=sim.s.tick
-	game._process(.14)
+	game._process(.20)
 	assert(game.speed==1 and sim.s.tick>tick)
 	game.set_speed(0)
 	game.accumulator=0
