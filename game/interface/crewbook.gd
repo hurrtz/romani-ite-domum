@@ -10,14 +10,7 @@ const Workshop = preload("../view/workshop.gd")
 const Harvest = preload("../view/harvest.gd")
 const Hands = preload("../art/hands.gd")
 
-const TRADES := {
-	"store":"Storekeeper","saddler":"Saddler","curer":"Salt curer","forester":"Forester",
-	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
-	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Mule keeper",
-	"kiln":"Charcoal burner","mine":"Iron miner","pan":"Gold washer","mint":"Coiner","apiary":"Beekeeper",
-	"pantry":"Fish smoker","claypit":"Clay digger","potter":"Potter","saltern":"Salt raker",
-	"dairy":"Dairy farmer","cheese":"Cheesemaker","orchard":"Apple grower","press":"Cider maker"
-}
+const TRADES := Crew.Trades.SINGLE
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"hunter":15,"store":15,"quarry":10,"pier":1}
 const FAMILIES := [
 	["Vero","Silva","Corvi","Lupo","Leone","Fior","Prata","Bruni","Nola","Forte","Galli","Salva"],

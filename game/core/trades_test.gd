@@ -1,0 +1,24 @@
+extends SceneTree
+
+const Book = preload("catalog.gd")
+const Trades = preload("trades.gd")
+const Art = preload("../art/equipment.gd")
+
+func _init() -> void:
+	var jobs := {Trades.WATCH:true}
+	for kind in Book.NAMES:
+		var list := Trades.workshop(kind).duplicate()
+		if kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in ["hall","light"]:
+			assert(not list.is_empty(),kind)
+		if kind!="hall":
+			list.append_array(Trades.builders(kind))
+		for job in list:
+			if job!=Trades.WATER: jobs[job] = true
+	assert(jobs.size()==Trades.KIT.size() and Trades.KIT.has_all(jobs.keys()))
+	var tools := Trades.tools()
+	assert(Art.KEYS.size()==tools.size() and tools.has_all(Art.KEYS))
+	assert(Trades.LABELS.keys()==Art.KEYS)
+	assert(Trades.builders("citadel").count("Roofer")==2 and tools.mallet>=2)
+	assert(not Trades.KIT.has(Trades.WATER) and not Trades.KIT.has(Trades.CARRIER))
+	print("PASS %d specialist professions across construction, work and defence have %d named tools" % [jobs.size(),tools.size()])
+	quit()

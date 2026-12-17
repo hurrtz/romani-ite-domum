@@ -1,33 +1,8 @@
 extends RefCounted
 
 const G = preload("grid.gd")
-# The resident craftsperson opens the site. Other members walk out of the
-# Hall as soon as the frame is complete. A previous working site stays staffed.
-const JOBS := {
-	"stall":["Shopkeeper","Packer"],
-	"quartermaster":["Quartermaster","Packer"],
-	"factor":["Merchant","Clerk"],
-	"sandpit":["Sand digger","Sifter"],
-	"olive":["Olive grower","Picker"],
-	"oil":["Presser","Jar keeper"],
-	"glassworks":["Glassblower","Glazier"],
-	"fitter":["Ironmonger","Bellows operator"],
-	"joiner":["Joiner","Cabinetmaker"],
-	"cooper":["Cooper","Hoop fitter"],
-	"saw":["Sawyer","Carriage hand"],
-	"brew":["Brewer","Fire tender"],
-	"tanner":["Tanner","Hide dresser"],
-	"foundry":["Smelter","Bellows operator"],
-	"smith":["Smith","Striker"],
-	"mill":["Miller","Sack carrier"],
-	"loom":["Weaver","Spinner"],
-	"market":["Trader","Stall keeper"],
-	"inn":["Innkeeper","Server"],
-	"wharf":["Dockhand","Stevedore"],
-	"yard":["Shipwright","Carpenter","Rigger"],
-	"kitchen":["Cook","Kitchen hand"],
-	"barracks":["Instructor","Drill leader"]
-}
+const Trades = preload("trades.gd")
+const JOBS := Trades.JOBS
 
 static func size_of(kind: String) -> int:
 	return JOBS[kind].size() if JOBS.has(kind) else 1

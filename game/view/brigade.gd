@@ -8,8 +8,9 @@ const March = preload("march.gd")
 const Layout = preload("../art/scaffold_layout.gd")
 const PEOPLE = preload("../art/builders_atlas.gd")
 const CAST := [6,1,10,4,13,7]
-const TRADES := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
-const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
+const Trades = preload("../core/trades.gd")
+const TRADES := Trades.BUILD
+const ROSTERS := Trades.ROSTERS
 
 static func scaffold(kind: String, height: int) -> int:
 	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
