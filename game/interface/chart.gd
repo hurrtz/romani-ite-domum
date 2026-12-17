@@ -135,6 +135,7 @@ func title(sim, cell: int) -> String:
 	var s: Dictionary = sim.s
 	if not s.land.has(cell):
 		return ""
+	if not sim.sees(cell) and not known(s,cell):return "Last surveyed" if sim.charted(cell) else "Unexplored"
 	if s.sites.has(cell):
 		return Book.NAMES[s.sites[cell].kind]
 	if s.roads.has(cell):
@@ -164,7 +165,7 @@ func draw(on) -> void:
 	box = Rect2(x+25,y+136,928,544)
 	on.plate(box.grow(3),on.LINE)
 	var paper:Paper=district if focus.is_finite() else on.coast
-	paper.paper(on,box,s,focus)
+	paper.paper(on,box,s,focus,on.sim.revealed)
 	paper.boundary(on,box,sim,true,focus)
 	if layer==BORDER and s.sites.get(pin,{}).has("beds"):
 		reach(on,pin)
@@ -481,6 +482,10 @@ func detail(on,p: Vector2) -> void:
 		if not on.game.watching:
 			command = "landmark/%d"%pin
 			action = "Visit council"
+	elif not sim.sees(pin):
+		Pen.icon(on,"chart",spot.get_center(),74)
+		status="Out of sight" if sim.charted(pin) else "Unexplored"
+		description="Send a scout from a connected flag or staff a lookout to see this ground."
 	else:
 		var feature: String = "tree" if s.stumps.has(pin) else s.land[pin]
 		if feature=="rock":

@@ -363,6 +363,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		events.append(["belfry",G.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	for item in events:
+		if not town.sees(G.pick(item[1])):continue
 		var id: String = item[0]
 		var pos: Vector2 = (item[1]-center)*zoom+size/2
 		if not Rect2(Vector2.ZERO,size).grow(30).has_point(pos):

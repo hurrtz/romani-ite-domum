@@ -168,7 +168,27 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, e
 					var level := 0 if y==5 else (3 if y<2 else (1 if x>0 else 2))
 					image.set_pixelv(root+Vector2i(x,y-6),ROCKS[level])
 
-func paper(on: CanvasItem, box: Rect2, s:Dictionary, focus:=Vector2.INF) -> void:
+# Draw the chart from visited diamonds. Its borders, labels and camera
+# are separate overlays. Unknown ground has no texture or resource symbols.
+static func veil(image:Image,s:Dictionary,extent:float,focus:Vector2) -> void:
+	var box:=Rect2(Vector2.ZERO,PIXELS)
+	var radius:=G.HALF*scale_for(box,extent)
+	var chart:=image.duplicate() as Image
+	image.fill(Color("1d3946"))
+	for cell in s.sight:
+		var root:=pos(box,cell,extent,focus)
+		var known:bool=s.sight[cell]>=0
+		for y in range(maxi(0,ceili(root.y-radius.y)),mini(image.get_height(),floori(root.y+radius.y)+1)):
+			var dx:=(1.-absf(y-root.y)/radius.y)*radius.x+.1
+			var x0:=maxi(0,ceili(root.x-dx))
+			var x1:=mini(image.get_width(),floori(root.x+dx)+1)
+			if x1<=x0:continue
+			if not known:
+				image.blit_rect(chart,Rect2i(x0,y,x1-x0,1),Vector2i(x0,y))
+			else:
+				for x in range(x0,x1):image.set_pixel(x,y,chart.get_pixel(x,y).lerp(Color("264453"),.57))
+
+func paper(on: CanvasItem, box: Rect2, s:Dictionary, focus:=Vector2.INF,reveal:=false) -> void:
 	var region:int=s.options.get("landscape",0)
 	var size:=G.Options.chart(s)
 	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region or current_focus!=focus
@@ -178,11 +198,12 @@ func paper(on: CanvasItem, box: Rect2, s:Dictionary, focus:=Vector2.INF) -> void
 		current_region=region
 		current_focus=focus
 		terrain=coast(s.seed,size,region,focus)
-	var signature := hash([s.land,s.stumps])
+	var signature := hash([s.land,s.stumps,s.get("sight",{}),reveal])
 	if replace or features!=signature:
 		features=signature
 		var image: Image = terrain.duplicate()
 		engrave(image,s.land,s.stumps,region,focus_scale(size,region,focus),focus)
+		if s.has("sight") and not reveal:veil(image,s,focus_scale(size,region,focus),focus)
 		texture=ImageTexture.create_from_image(image)
 	var span := Vector2(PIXELS.x,box.size.y*PIXELS.x/box.size.x)
 	# Centre crop or pad a few rows explicitly, with no change in horizontal scale.

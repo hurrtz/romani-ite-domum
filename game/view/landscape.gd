@@ -10,6 +10,7 @@ const Weather = preload("weather.gd")
 const Terrain = preload("land.gdshader")
 
 var ground:=preload("terrain_mesh.gd").new()
+var mist:=preload("mist.gd").new()
 var tracks := Tracks.new()
 var roads := Paths.new()
 var life := Life.new()
@@ -25,6 +26,7 @@ func _ready() -> void:
 	add_child(roads)
 	add_child(life)
 	add_child(weather)
+	add_child(mist)
 
 static func snow_cover(seconds: float) -> float:
 	var day := fmod(seconds/Calendar.DAY,8.0)
@@ -63,3 +65,4 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	tracks.refresh(town,life,ground.version)
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask
+	mist.refresh(town,ground,seconds,weather.night)

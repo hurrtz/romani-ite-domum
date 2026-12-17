@@ -301,7 +301,7 @@ func _draw() -> void:
 			jobs[tree] = action
 			objects.append([action.pos.y+3,"cut",action.pos,action,cell])
 	for obj in scenery:
-		if visible_area.has_point(obj[2]):
+		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else G.pick(obj[2])):
 			objects.append(obj)
 	for cell in model.s.sites:
 		var p := G.pos(cell)
@@ -795,10 +795,11 @@ func draw_wildlife() -> void:
 			var drift := elapsed*(.55+(i%3)*.061)+i
 			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))
 			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
-			if visible_area.has_point(p):
+			if visible_area.has_point(p) and model.sees(G.pick(p)):
 				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Relief.lift(model.s,p),.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)
+		if not model.sees(G.pick(p)):continue
 		var flap := int(elapsed*6.7+i*2)%8
 		Husbandry.animal(self,6,flap,p,.57 if i%2 else .72,i%2==1)

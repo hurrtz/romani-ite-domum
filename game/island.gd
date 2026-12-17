@@ -433,6 +433,7 @@ func _process(delta: float) -> void:
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
 	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
+	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	if not sound.silent and sound.music and modal.is_empty() and speed>0:
 		sound.dance.listen(shown(),speed,GAME_SECONDS_PER_SECOND,accumulator,center,magnification,size)
@@ -1154,6 +1155,7 @@ func playtest_key(event:InputEventKey) -> bool:
 		return false
 	if winter and code==KEY_F7:
 		reveal=not reveal
+		shown().revealed=reveal
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
 	# W and I have no single-press shortcut. Start consuming keys only

@@ -234,7 +234,7 @@ func minimap() -> void:
 	map_rect = Rect2(outer.position+Vector2(10,11),Vector2(225,132))
 	register(outer, "map", "Move camera")
 	var extent:=G.Options.scale_of(sim.s)
-	coast.paper(self,map_rect,sim.s)
+	coast.paper(self,map_rect,sim.s,Vector2.INF,sim.revealed)
 	coast.boundary(self,map_rect,sim)
 	for line in sim.sections.lines:
 		draw_line(Cartography.pos(map_rect,line.front(),extent),Cartography.pos(map_rect,line.back(),extent),Color("eac47f"),1.8,true)
@@ -341,6 +341,9 @@ func tools() -> void:
 
 func world_tip() -> void:
 	var cell: int = game.hover
+	if not sim.sees(cell):
+		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
+		return
 	if game.tool=="plant":
 		var hut: int = game.nursery
 		if sim.s.plots.get(cell)==hut:

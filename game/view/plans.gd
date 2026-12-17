@@ -29,7 +29,7 @@ func tracks(sim, cell: int) -> Array:
 	var paths := walks(sim,cell)
 	var result := []
 	for a in sim.s.wildlife:
-		if paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
+		if sim.sees(a.cell) and paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
 			result.append(a)
 	return result
 

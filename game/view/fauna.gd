@@ -26,7 +26,7 @@ static func motion(a: Dictionary, tick: float) -> Dictionary:
 static func collect(on: Node2D, objects: Array) -> void:
 	var s: Dictionary = on.model.s
 	for a in s.wildlife:
-		if a.has("return_at") or a.has("hunter"):
+		if a.has("return_at") or a.has("hunter") or not on.model.sees(a.cell):
 			continue
 		if not on.visible_area.grow(88).has_point(G.pos(a.cell)):
 			continue
