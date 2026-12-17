@@ -170,11 +170,15 @@ func spur(cell: int) -> Array:
 	var goals := linked.duplicate()
 	# Leave a road tile between a site and the entrance to the Hall.
 	goals.erase(G.HOME)
-	if goals.is_empty():
-		for step in G.STEPS:
-			if open_land.has(G.HOME + step) and G.HOME + step != cell:
-				goals[G.HOME + step] = true
-	return G.path(cell, -1, open_land, goals)
+	var road := G.path(cell,-1,open_land,goals)
+	if road:
+		return road
+	# Buildings can enclose every existing street. A different side of
+	# the Hall is still a valid starting point for the next district.
+	for step in G.STEPS:
+		if open_land.has(G.HOME + step) and G.HOME + step != cell:
+			goals[G.HOME + step] = true
+	return G.path(cell,-1,open_land,goals)
 
 func woodland_walks(cell: int) -> Dictionary:
 	var key := [cell,"woods"]
