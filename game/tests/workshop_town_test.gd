@@ -9,7 +9,7 @@ func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
 	Layout.plan(sim)
-	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,3,"post"]])
+	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,1,"post"]])
 	var expanded := false
 	assert(sim.can_build(Town.G.at(4,2),"market") != "")
 	var complete := false

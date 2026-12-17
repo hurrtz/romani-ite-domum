@@ -5,11 +5,11 @@ const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Watch = preload("../core/garrison.gd")
 const Party = preload("../core/expedition.gd")
-const WEST := G.HOME-5+G.SIDE*3
+const WEST := G.HOME-5+G.SIDE
 const NORTH := G.HOME+4-G.SIDE
 const SOUTH := G.HOME+4+G.SIDE*4
 const CAMP := G.HOME-2+G.SIDE*6
-const OPENING := [[-5,3,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
+const OPENING := [[-5,1,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
 const HOMES := [[-3,6,"court"],[-4,6,"court"],[-1,7,"court"]]
 const JOURNEYS := [
 	[0,WEST,"search",0], [1,WEST,"battle",2], [4,SOUTH,"search",0],

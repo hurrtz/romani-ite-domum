@@ -6,11 +6,11 @@ const G = preload("../core/grid.gd")
 const ORDERS := [
 	[-5,-3,"court"], [-6,0,"court"],
 	[-2,2,"saw"], [0,2,"mill"], [0,4,"oven"], [2,0,"well"],
-	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-3,2,"apiary"],
+	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-5,3,"apiary"],
 	[-3,-4,"mine"], [-6,-2,"pan"], [0,-1,"kiln"], [0,-2,"foundry"],
 	[-3,-3,"smith"], [-2,-1,"mint"], [4,-2,"pantry"],
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],
-	[4,-3,"market"], [0,5,"court"], [-5,1,"court"]
+	[4,-3,"market"], [0,5,"court"], [-3,2,"court"]
 ]
 
 static func plan(town) -> void:
@@ -60,7 +60,7 @@ static func southern_road(town) -> void:
 		assert(link=="",link)
 	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
 		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
-		[-9,6,"joiner"],[-8,7,"quartermaster"]])
+		[-9,6,"joiner"],[-7,7,"quartermaster"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
 	develop(town,[beach])
 
@@ -110,7 +110,7 @@ const NORTH_ROADS:=[
 	[-7,-4,-7,-2], [-7,-3,-9,-3], [-3,-6,-2,-7]
 ]
 const NORTH:=[
-	[-1,-4,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
+	[-10,-3,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
 	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
 	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
@@ -130,10 +130,10 @@ static func northern_road(town, invitations: Array) -> void:
 	var s: Dictionary=town.s
 	var start: int=s.tick
 	var fort: int=town.of_kind("mine")
-	var west:=G.at(-5,3)
+	var relief:=G.at(4,4) if s.sites[G.at(-5,1)].kind=="post" else G.at(-5,1)
 	var before: int=s.guards.size()
 	var watch=town.Garrison
-	assert(watch.set_staff(town,west,watch.roster(s,west).size()-1)=="")
+	assert(watch.set_staff(town,relief,watch.roster(s,relief).size()-1)=="")
 	# Move the mine to the western ridge. Keep its old entrance.
 	assert(town.retire(fort)=="")
 	for i in 4000:
