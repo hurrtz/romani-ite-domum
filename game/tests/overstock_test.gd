@@ -12,7 +12,8 @@ func tanned() -> void:
 	var tannery:=sim.of_kind("tanner")
 	var s:=sim.s
 	var start:int=s.shells
-	for tick in 24000:
+	# A busy single entrance serves the households, tanner and stall.
+	for tick in 27000:
 		sim.advance()
 		if tick%30:continue
 		var b: Dictionary=s.sites[exchange]
