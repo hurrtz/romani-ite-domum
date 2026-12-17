@@ -2,6 +2,7 @@ extends RefCounted
 
 const Trades = preload("trades.gd")
 const G = preload("grid.gd")
+const Field = preload("field_walk.gd")
 const Berths = preload("berths.gd")
 const Book = preload("catalog.gd")
 const Communities = preload("communities.gd")
@@ -21,6 +22,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	var p: Dictionary = s.people[id]
 	g.resident=id
 	p.erase("work_at")
+	p.erase("outing")
 	p.trade=Trades.WATCH
 	p.tool=Trades.KIT[Trades.WATCH]
 	p.phase="watch"
@@ -74,6 +76,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("work_at")
+	p.erase("outing")
 	p.erase("last_lane")
 	p.erase("reversing")
 	p.erase("kind")
@@ -108,6 +111,7 @@ static func fit(town, kit: String) -> String:
 static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, position := 0.0) -> void:
 	assert(not path.is_empty())
 	p.phase=stage
+	if stage=="back" and (path.front()!=p.site or position>=Field.Way.JOIN):p.erase("outing")
 	p.path=path
 	p.position=position
 	p.since=s.tick
@@ -120,6 +124,11 @@ static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, posi
 				step=maxi(step,other.since+2)
 		p.since=step
 
+static func remember(town,p:Dictionary,b:Dictionary) -> void:
+	if p.duty!="shop" or b.progress<=0.:return
+	p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
+	Field.remember(p,b)
+
 static func send(town, id: int, role: String, duty: String, cell: int, seat: int) -> void:
 	var s: Dictionary=town.s
 	var p: Dictionary=s.people[id]
@@ -129,9 +138,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.role=role
 	p.duty=duty
 	if duty!="flag": p.kind=s.sites[cell].kind
-	if duty=="shop" and s.sites[cell].progress>0.:
-		var b:Dictionary=s.sites[cell]
-		p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
+	if duty=="shop":remember(town,p,s.sites[cell])
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		leave(s,p,"fetch",town.route(p.home,G.HOME))
@@ -182,6 +189,13 @@ static func recall(town, p: Dictionary) -> void:
 		leave(s,p,"back",path,pos)
 		if reverse: p.reversing=reverse
 
+static func outside(p:Dictionary) -> bool:
+	return p.get("duty")=="shop" and (p.has("outing") or p.kind in Berths.JOBS)
+
+static func approach_ticks(s:Dictionary,p:Dictionary) -> float:
+	if p.has("outing"):return Field.Way.ticks(s,p.site,Field.path(s,p))
+	return Berths.ticks(s,p)
+
 static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE) -> float:
 	var path: Array=p.path
 	var pos: float=p.position
@@ -189,9 +203,10 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 		return pos
 	var i:=floori(pos)
 	var next:=pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving)
-	if p.get("duty")=="shop" and p.kind in Berths.JOBS and s.sites.has(p.site):
+	if outside(p) and s.sites.has(p.site):
 		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
-			next=pos+fraction/Berths.ticks(s,p)
+			next=pos+fraction/approach_ticks(s,p)
+			if p.has("outing") and path.front()==p.site:next=minf(next,1.)
 		elif i==path.size()-3 and path.back()==p.site:
 			# Start the longer approach exactly at the flag.
 			next=minf(next,i+1.)
@@ -212,6 +227,7 @@ static func advance(town) -> void:
 		if p.path.is_empty() or s.tick<=p.since:
 			continue
 		p.position=distance(s,p,1.0)
+		if p.phase=="back" and p.position>=Field.Way.JOIN:p.erase("outing")
 		if p.position<p.path.size()-1:
 			continue
 		p.path=[]
@@ -222,5 +238,6 @@ static func advance(town) -> void:
 			"fetch": p.phase="collect"
 			"out","post":
 				p.phase="ready"
+				p.erase("outing")
 				if p.duty!="flag":
 					s.sites[p.site].present |= 1<<p.seat

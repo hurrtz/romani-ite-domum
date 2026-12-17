@@ -73,6 +73,7 @@ static func cancel(town, plot: int) -> String:
 		return "Choose a marked plot"
 	var b: Dictionary = s.sites[s.plots[plot]]
 	if b.get("tending",{}).get("tree")==plot:
+		town.Assignments.release(town,b)
 		b.erase("tending")
 		b.progress = 0.0
 	s.plots.erase(plot)

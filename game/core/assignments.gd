@@ -35,7 +35,7 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 		# crew has started the next batch in the meantime.
 		if p.phase=="ready" and p.duty=="shop":
 			if completed:p.work_at=1.
-			elif b.progress>0.:p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
+			else:Residents.remember(town,p,b)
 		if p.phase!="watch":
 			Residents.recall(town,p)
 	b.erase("crew")

@@ -22,10 +22,10 @@ static func feet(s: Dictionary, path: Array) -> PackedVector2Array:
 		return points
 	var site:Dictionary=s.sites[cell]
 	var end:=G.pos(path[-1])
-	if site.has("harvest") or site.has("tending"):
+	if site.kind in ["lodge","forester"]:
 		end=Wood.root(s,path[-1])
 		var side:=signf(end.x-G.pos(path[-2]).x)
-		end+=Vector2(-16*side,8) if site.has("harvest") else Vector2(-13*side,2)
+		end+=Vector2(-16*side,8) if site.kind=="lodge" else Vector2(-13*side,2)
 	elif site.has("hunt"):
 		end=Herd.ground(s.wildlife[site.hunt.animal],path[-1])
 	return Way.trail(s,path,door,end)

@@ -92,8 +92,6 @@ static func channel(s:Dictionary,cell: int, small := false, lanes := {}) -> Pack
 # capacity or a second entrance. A crew must pass through the street door.
 const JOBS := ["wharf","yard"]
 const PLACES := {"wharf":[24,-32],"yard":[39,1,-37]}
-const HOLD := 2.2
-const DISTANCE_PER_TICK := 7.1
 static var _surveys := {}
 
 # Both the hull and the workers use one survey. Only the terrain and the
@@ -145,7 +143,5 @@ static func path(s:Dictionary,cell:int,seat:int,gate:Vector2) -> PackedVector2Ar
 # length of the planked walk. The ordinary fractional position can be
 # reversed midway or saved without a separate timer or a new save field.
 static func ticks(s:Dictionary,p:Dictionary) -> float:
-	var street:=G.pos(p.site+s.sites[p.site].facing)-G.pos(p.site)
-	var gate:=street*.375
-	var pier_walk:=path(s,p.site,p.seat,gate)
-	return HOLD+(street.distance_to(gate)+Approach.span(pier_walk))/DISTANCE_PER_TICK
+	var gate:=Approach.entry(s,p.site)
+	return Approach.ticks(s,p.site,path(s,p.site,p.seat,gate))

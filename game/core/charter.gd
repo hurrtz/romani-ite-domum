@@ -181,11 +181,11 @@ func retire(cell: int) -> String:
 			b.stock[good] = b.stock.get(good, 0) + salvage
 	if b.kind=="stall" and b.ready:
 		Surplus.list_goods(self,cell,"",b.sale.keep)
+	Assignments.release(self,b)
 	if b.kind=="forester":
 		Forester.retire(self,cell)
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
-	Assignments.release(self,b)
 	Woodland.finish(s,b)
 	b.closing = true
 	b.paused = true

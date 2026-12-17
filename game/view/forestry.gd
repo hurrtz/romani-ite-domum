@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Way = preload("walkway.gd")
 const Doors = preload("doors.gd")
+const Field=preload("../core/field_walk.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Trees = preload("../core/forester.gd")
@@ -14,9 +15,7 @@ const RACK := Vector2(32,16)
 const Grove = preload("grove.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
-	# Planting on an empty meadow has to use the same root as the adult tree.
-	var key := posmod(hash(Vector2i(s.seed,cell)),325)
-	return G.pos(cell)+Vector2(key%25-12,floori(key/25.0)-6)
+	return Field.root(s,cell)
 
 # Follow the changing slope of the trail without growing shorter at a bend.
 # The same oblique projection is used to paint each orientation of the wood.
@@ -52,16 +51,15 @@ static func towed(points: PackedVector2Array, tree_pos: Vector2, side: float, ra
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var time: float = b.progress + (town.STEP*town.rate(b.kind)*alpha if town.producing(cell) else 0.0)
-	var ends := Wood.times(b.harvest)
-	var phase := Wood.phase(b.harvest,time)
-	var start: float = ends[phase-1] if phase else 0.0
-	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
-	var sill := Doors.entry(town.s,cell)
+	var motion:=Field.motion(town.s,b.kind,b.harvest,time,tree_pos)
+	var ends:Array=motion.ends
+	var phase:int=motion.stage
+	var start:float=motion.start
+	var fraction:float=motion.fraction
+	var side:float=motion.side
+	var path_points:PackedVector2Array=motion.get("tow",motion.route)
 	var platform:=Doors.landing(town.s,cell)
-	var gate := sill if phase==Wood.Phase.LEAVE else platform
-	var side:=signf(tree_pos.x-G.pos(b.harvest.trail[-2]).x)
-	var path_points:=Way.trail(town.s,b.harvest.trail,gate,tree_pos+Vector2(-16*side,8))
-	var p := path_points[-1]
+	var p:Vector2=motion.pos
 	var direction := Vector2(side,0)
 	var pose := Pen.Pose.IDLE
 	var rate := 4.0
@@ -70,36 +68,24 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var log_end := Vector2.ZERO
 	match phase:
 		Wood.Phase.LEAVE:
-			var walking := maxf(0,(time-.13)/(ends[0]-.13))
-			p = Way.along(path_points,walking)
+			var walking:float=motion.walk
 			direction = (Way.along(path_points,walking+0.03)-p).normalized()
 			pose = Pen.Pose.WALK
 			rate = 13
 		Wood.Phase.FALL:
 			rate = 8.0/.9
-			p += Vector2(-4*side,2)*sin(fraction*PI)
 		Wood.Phase.CUT, Wood.Phase.TRIM:
 			pose = Pen.Pose.STRIKE
 			var swings := (time-start)/Wood.swing(phase)
 			stroke = floori(swings*24+.00001)%24
-			if phase == Wood.Phase.TRIM:
-				# Walk along the trunk. Set both feet before swinging,
-				# then return to the near end to pick up the tow line.
-				var pass_index:=clampi(floori(swings),0,Wood.STROKES-1)
-				var reach: Array=[0.0,22.0,38.0,12.0]
-				var along:=lerpf(reach[pass_index],reach[pass_index+1],smoothstep(.0,.49,fmod(swings,1)))
-				along *= 1.0-smoothstep(2.78,3.0,swings)
-				p += Vector2(side*along,along*.13-2.0*smoothstep(0,.22,swings)*(1-smoothstep(2.78,3,swings)))
 		Wood.Phase.HAUL:
 			var tilt := towed(path_points,tree_pos,side,fraction)
-			p=tilt.pos
 			direction=tilt.facing
 			pose = Pen.Pose.TOW
 			rate = 9
 			log_start=tilt.start
 			log_end=tilt.end
 		Wood.Phase.STORE:
-			p = path_points[0]
 			pose = Pen.Pose.STIR
 			rate = 8
 			var tilt := towed(path_points,tree_pos,side,1.0)
@@ -108,7 +94,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			var dest := yaw(beam)
 			if cos(dest-entry)<0:
 				dest+=PI
-			var rack := load_at(p,town.amount(cell,"log"),platform.sign())
+			var rack := load_at(path_points[0],town.amount(cell,"log"),platform.sign())
 			var stacked := smoothstep(0,.27,fraction)
 			var centre: Vector2 = (tilt.start+tilt.end)*.5
 			centre=centre.lerp(rack+beam*.5,stacked)
@@ -118,11 +104,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			log_end=centre+pivot
 			direction=Vector2(signf(centre.x-p.x),0)
 			if stacked>=1:
-				var porch:=G.pos(cell)+sill
-				var steps:=PackedVector2Array([p,porch])
-				var ratio:=minf(1.0,(fraction-.27)/.58)
-				p=Way.along(steps,ratio)
-				direction=Way.along(steps,ratio+.02)-Way.along(steps,ratio-.02)
+				direction=motion.route[0]-motion.route[1]
 				pose=Pen.Pose.WALK
 				rate=16
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,

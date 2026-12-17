@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Approach = preload("../core/approach.gd")
 const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
@@ -25,11 +26,11 @@ static func entry(s: Dictionary, cell: int) -> Vector2:
 	if b.ready and b.facing>0 and list(s.culture,b.kind):
 		var gate:=place(s.culture,b.kind)
 		return Vector2(gate.x,gate.y)*Pen.direction(s.culture,b.kind,b.facing)
-	return G.pos(G.HOME+b.facing)*.375
+	return Approach.entry(s,cell)
 
 # Resource workers unload on the edge of this plot, beside the flag.
 static func landing(s: Dictionary, cell: int) -> Vector2:
-	return G.pos(G.HOME+s.sites[cell].facing)*.64
+	return Approach.landing(s,cell)
 
 static func open_gate(on, cell: int, level: float) -> void:
 	if level<=0.:return
@@ -109,7 +110,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 			var t := outdoors(sim,b,i,alpha)
 			level=maxf(level,crossing(t))
 			level=maxf(level,crossing(goes_inside(cell,i)-t))
-	elif b.has("hunt") or b.has("tending") or b.has("harvest") or (b.kind in ["farm","quarry"] and (b.progress>0 or sim.producing(cell))):
+	elif sim.Assignments.ready(b) and (b.has("hunt") or b.has("tending") or b.has("harvest") or (b.kind in ["farm","quarry"] and (b.progress>0 or sim.producing(cell)))):
 		var t: float = b.progress
 		if not b.paused and sim.connected(cell):
 			t += alpha*sim.STEP*sim.rate(b.kind)

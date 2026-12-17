@@ -19,7 +19,7 @@ static func direction(job:Dictionary) -> float:
 
 static func stand(s:Dictionary,job:Dictionary) -> Vector2:
 	var animal:Dictionary=s.wildlife[job.animal]
-	return Herd.ground(animal,animal.cell)+Vector2(-39*direction(job),5)
+	return Herd.ground(animal,job.trail.back())+Vector2(-39*direction(job),5)
 
 static func task(job:Dictionary,elapsed:float) -> String:
 	var since:float=elapsed-times(job)[Phase.TRACK]

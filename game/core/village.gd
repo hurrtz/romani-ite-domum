@@ -263,6 +263,13 @@ func field_trips() -> Dictionary:
 		elif b.kind=="quarry" and b.ready and b.progress>0:
 			var ways:=gathering_routes(cell,"quarry")
 			if ways:trips[cell]=ways.front()
+	# Cancelling a plot or clearing a lodge does not remove a route
+	# while the resident is still on it. Another job may start here.
+	for p in s.people.values():
+		if not p.has("outing") or p.phase!="back":continue
+		if trips.get(p.site)==p.outing.trail:continue
+		var key:int=p.site if not trips.has(p.site) else -1-p.id
+		trips[key]=p.outing.trail
 	if s.mission:trips[s.mission.post]=s.mission.route
 	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips

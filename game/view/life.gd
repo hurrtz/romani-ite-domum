@@ -264,17 +264,18 @@ func _draw() -> void:
 			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
-		if not model.Assignments.ready(b): continue
 		if b.has("hunt") and visible_area.grow(575).has_point(G.pos(cell)):
 			Tracker.collect(self,objects,cell)
 		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
 			var motion := Nursery.job(model,cell,fraction)
+			if not model.Assignments.ready(b):motion.visible=false
 			if model.s.stumps.has(motion.tree):
 				jobs[motion.tree] = motion
 			objects.append([motion.pos.y+3,"plant",motion.pos,motion,cell])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
+			if not model.Assignments.ready(b):action.visible=false
 			if action.phase<Forestry.Wood.Phase.FALL:
 				var bank:=Forestry.Grove.species(model.s,tree)
 				Pen.Frames.prepare(Forestry.Grove.FALL,bank*Forestry.Grove.FALL.PER_BANK)
@@ -444,6 +445,7 @@ func _draw() -> void:
 			"hunt":
 				if obj[3].visible:staff.mark(obj[4],15,obj[2])
 				Tracker.draw(self,obj[3])
+			"catch": Tracker.bundle(self,obj[2])
 			"bush": Tracker.brush(self,obj[3])
 			"arrow": Tracker.shoot(self,obj[3])
 			"wild": Fauna.draw(self,obj[3],obj[4])

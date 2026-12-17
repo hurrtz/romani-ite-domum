@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Field=preload("../core/field_walk.gd")
 const Hunt = preload("../core/hunter.gd")
 const Fauna = preload("fauna.gd")
 const Way = preload("walkway.gd")
@@ -36,32 +37,30 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.hunt
 	var a: Dictionary = town.s.wildlife[task.animal]
-	var trail: Array = task.trail
-	var mark := Hunt.Herd.ground(a,a.cell)
-	var side := Hunt.direction(task)
-	var cover := mark+Vector2(42*side,-6)
-	var kneel := mark+Vector2(24*side,7)
-	var point := Hunt.stand(town.s,task)
 	var elapsed: float = b.progress
-	if not b.paused and town.connected(cell):
+	if not b.paused and town.Assignments.ready(b) and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
-	var ends := Hunt.times(task)
-	var stage := Hunt.phase(task,elapsed)
-	var start: float = ends[stage-1] if stage else 0.0
-	var fraction := clampf((elapsed-start)/(ends[stage]-start),0,1)
-	var flip := side<0
-	var worker := point
+	var motion:=Field.motion(town.s,b.kind,task,elapsed)
+	var ends:Array=motion.ends
+	var stage:int=motion.stage
+	var start:float=motion.start
+	var fraction:float=motion.fraction
+	var side:float=motion.side
+	var mark:Vector2=motion.mark
+	var point:Vector2=motion.point
+	var cover:=mark+Vector2(42*side,-6)
+	var flip:=side<0
+	var worker:Vector2=motion.pos
 	var door := Doors.entry(town.s,cell)
 	var store := Doors.landing(town.s,cell)
 	var going_inside := false
 	var id := 0
-	var flight:float=elapsed-ends[Hunt.Phase.TRACK]
+	var flight:float=motion.flight
 	match stage:
 		Hunt.Phase.LEAVE,Hunt.Phase.HOME:
 			var depart := stage==Hunt.Phase.LEAVE
-			var path:=Way.trail(town.s,trail,door if depart else store,point if depart else kneel)
-			var ratio := maxf(0,(elapsed-.16)/(ends[0]-.16)) if depart else 1.0-fraction
-			worker = Way.along(path,ratio)
+			var path:PackedVector2Array=motion.route
+			var ratio:float=motion.walk
 			var heading := Way.along(path,ratio+.02)-Way.along(path,ratio-.02)
 			if not depart:
 				heading = -heading
@@ -76,13 +75,10 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			else:
 				var dash:=smoothstep(Hunt.CHASE,1.3,flight)
 				id=floori(16*dash)%8
-				worker=point.lerp(kneel,dash)
 		Hunt.Phase.WRAP:
 			id = 88+mini(31,int(fraction*32))
-			worker = kneel
 		Hunt.Phase.STORE:
 			var putting_down := minf(1.0,fraction/.63)
-			worker = G.pos(cell)+store.lerp(door,smoothstep(.62,.95,fraction))
 			flip = false
 			going_inside = fraction>.64
 			id = 120+mini(23,int(putting_down*24))
@@ -106,14 +102,31 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 
 static func collect(on: Node2D, objects: Array, cell: int) -> void:
 	var motion := job(on.model,cell,on.fraction)
+	var b:Dictionary=on.model.s.sites[cell]
+	var working:bool=on.model.Assignments.ready(b)
+	if not working:
+		# A paused shot cannot leave a bird or an arrow in mid-air.
+		# Before the chase the animal grazes. Afterwards it is in cover.
+		if motion.flight<0.:
+			motion.animal=Fauna.motion(on.model.s.wildlife[b.hunt.animal],on.model.s.tick+on.fraction)
+		else:motion.animal={}
 	if not motion.animal.is_empty():
 		var a: Dictionary = motion.animal
 		objects.append([a.pos.y,"wild",a.pos,motion.kind,a])
-	if motion.flight>=Hunt.RELEASE and motion.flight<Hunt.HIDDEN:
+	if working and motion.flight>=Hunt.RELEASE and motion.flight<Hunt.HIDDEN:
 		objects.append([motion.cover.y+7,"arrow",motion.point,motion])
 	if motion.leaves>0:
+		if not working:motion.flight=-1.
 		objects.append([motion.cover.y+9,"bush",motion.cover,motion])
-	objects.append([motion.pos.y+3,"hunt",motion.pos,motion,cell])
+	if working:
+		objects.append([motion.pos.y+3,"hunt",motion.pos,motion,cell])
+	elif motion.phase>=Hunt.Phase.WRAP:
+		objects.append([motion.pos.y+1,"catch",motion.pos])
+
+static func bundle(on:Node2D,where:Vector2) -> void:
+	on.draw_line(where-Vector2(7,0),where+Vector2(6,0),Color("30233a64"),4)
+	Pen.icon(on,"hide",where+Vector2(0,-4),17)
+	Pen.icon(on,"meat",where+Vector2(-3,-8),12)
 
 static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover

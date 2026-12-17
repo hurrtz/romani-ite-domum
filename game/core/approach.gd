@@ -6,6 +6,15 @@ const G=preload("grid.gd")
 # the back gate to a front workbench goes round the wall of the house.
 const CORNERS:=[Vector2(0,29),Vector2(-58,0),Vector2(0,-29),Vector2(58,0)]
 
+# Finish the bend at the first street flag before forgetting a walk.
+const JOIN:=1.08
+const HOLD:=2.2
+const DISTANCE_PER_TICK:=7.1
+
+static func ticks(s:Dictionary,cell:int,walk:PackedVector2Array) -> float:
+	var flag:=G.pos(cell+s.sites[cell].facing)
+	return HOLD+(flag.distance_to(walk[0])+span(walk))/DISTANCE_PER_TICK
+
 static func side_of(p: Vector2) -> int:
 	return (0 if p.x>=0 else 1) if p.y>=0 else (3 if p.x>=0 else 2)
 
@@ -35,6 +44,40 @@ static func along(points: PackedVector2Array, ratio: float) -> Vector2:
 			return points[i-1].lerp(points[i],left/span)
 		left-=span
 	return points[-1]
+
+# A resident on a part-finished walk retraces the same corners. The
+# endpoint uses exactly the same distance and interpolation as along().
+static func first(points:PackedVector2Array,ratio:float) -> PackedVector2Array:
+	if ratio>=1.:return points.duplicate()
+	if ratio<=0.:return points.slice(0,1)
+	var left:=span(points)*ratio
+	for i in range(1,points.size()):
+		var length:=points[i-1].distance_to(points[i])
+		if length>0. and left<=length:
+			var walked:=points.slice(0,i)
+			walked.append(points[i-1].lerp(points[i],left/length))
+			return walked
+		left-=length
+	return points.duplicate()
+
+static func entry(s:Dictionary,cell:int) -> Vector2:
+	return G.pos(G.HOME+s.sites[cell].facing)*.375
+
+static func landing(s:Dictionary,cell:int) -> Vector2:
+	return G.pos(G.HOME+s.sites[cell].facing)*.64
+
+# Leave via the assigned flag side even when the nearest tree or
+# outcrop is behind the workshop. Continue round the edge of the yard.
+static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2) -> PackedVector2Array:
+	var home:=G.pos(path[0])
+	var gate:=landing(s,path[0])
+	var steps:=PackedVector2Array([home+start])
+	if start!=gate:steps.append(home+gate)
+	around(steps,home,G.STEPS.find(s.sites[path[0]].facing),G.STEPS.find(path[1]-path[0]))
+	for i in range(1,path.size()-1):
+		steps.append(G.pos(path[i]))
+	steps.append(target)
+	return steps
 
 static func through(centre:Vector2,direction:int,gate:Vector2,station:Vector2) -> PackedVector2Array:
 	var points:=PackedVector2Array([centre+gate])
