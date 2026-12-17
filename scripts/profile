@@ -10,6 +10,6 @@ if [[ "${1:-}" = window ]]; then
     args=()
     game_options=(-- --fit-window)
 fi
-scripts/engine --audio-driver Dummy "${args[@]}" --quit-after 1500 --script res://tests/profile.gd "${game_options[@]}" > "$log" 2>&1 || { tail -40 "$log"; exit 1; }
+scripts/engine --audio-driver Dummy "${args[@]}" --quit-after 2650 --script res://tests/profile.gd "${game_options[@]}" > "$log" 2>&1 || { tail -40 "$log"; exit 1; }
 cat "$log"
 grep -q '^PASS' "$log" && ! grep -q 'ERROR:' "$log"

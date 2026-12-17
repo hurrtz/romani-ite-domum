@@ -54,5 +54,14 @@ func run() -> void:
 	var town = game.shown()
 	await measure("Expanded island, %d plots, %d carriers at 4x" % [town.s.sites.size(),town.s.carriers.size()])
 	usage("Full town")
+	for region in range(1,5):
+		var island=game.Sim.new()
+		var number:int=[144,960,1145,2132,2151][region]
+		island.begin(number,"village",region%4,{"landscape":region,"size":2,"resources":2,"supplies":1})
+		game.replace_game(island,Vector2(0,-100),.52)
+		game.set_speed(4)
+		var shore: String = island.G.Shores.NAMES[region]
+		await measure(shore+" full view 4x")
+		usage(shore+" after first harvest")
 	print("PASS frame sampling")
 	await game.shutdown()

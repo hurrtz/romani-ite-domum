@@ -22,7 +22,7 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 
 After a chapter you can keep building. **Next chapter** saves and opens the route map under normal save conditions. Replay a letter from the map to start its island afresh. Unlocks, keepsakes and best times are stored separately from your island. The finale remembers a best time for each community.
 
-**Free play** offers a guided village, a bare shore or a race against Gullhaven. Set island size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+**Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
 ## Things to try
 
@@ -31,7 +31,7 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 - Select a construction site and choose **Watch up close**. See the shoveller level the plot while others walk out from the Hall. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63. Allow time for deliveries and travel. Watch the pair raise and turn a frame, then look up at the roofer receiving cargo on the winch. Everyone goes home when done. Larger workshops have their own crews.
 - Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
 - Select a **Fishing hut → Watch up close**. Follow the fisher down the jetty to the tiller. Two casts fill the basket before the return trip. Choose the trading quay to watch a larger crew load orders.
-- Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. The woodcutters show how many trees are covered. **Visit forester** opens the hut serving them. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
+- Press **M** and click a tree to see its species, growth or stump. From a stump you can go to the forester or place a hut. Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. The woodcutters show how many trees are covered. **Visit forester** opens the hut serving them. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
 - Open **Food → Hunter’s hut** to see game in reach. A hunter follows tracks and returns to the flag with meat for household suppers and a hide for the tannery. Inspect hides to switch between the hunter and the cattle farm.
 - Click a road and add a flag to split a long stretch. Each section has its own worker. Two people carry planks, iron ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
@@ -80,7 +80,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
-| `scripts/profile window` | Sample 180 frames after warm-up in five scenes at the fitted window size. Omit `window` to use 1440 × 900. |
+| `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
 | `scripts/tour` | Record a new gameplay preview using Godot and FFmpeg with H.264 and AAC support. |
 
