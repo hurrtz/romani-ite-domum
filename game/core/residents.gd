@@ -72,6 +72,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("last_lane")
+	p.erase("kind")
 	p.duty=""
 	p.site=-1
 	p.seat=-1
@@ -106,6 +107,14 @@ static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, posi
 	p.path=path
 	p.position=position
 	p.since=s.tick
+	# Stagger calls out of one doorway. All residents remain accounted
+	# for while those at the back wait their turn to step outside.
+	if stage in ["fetch","out"] and p.home!=G.HOME:
+		var step: int=s.tick
+		for other in s.people.values():
+			if other.id!=p.id and other.phase in ["out","fetch"] and other.path.front()==path.front():
+				step=maxi(step,other.since+2)
+		p.since=step
 
 static func send(town, id: int, role: String, duty: String, cell: int, seat: int) -> void:
 	var s: Dictionary=town.s
@@ -115,6 +124,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.seat=seat
 	p.role=role
 	p.duty=duty
+	if duty!="flag": p.kind=s.sites[cell].kind
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		leave(s,p,"fetch",town.route(p.home,G.HOME))
@@ -154,7 +164,7 @@ static func recall(town, p: Dictionary) -> void:
 static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE) -> float:
 	var path: Array=p.path
 	var pos: float=p.position
-	if path.size()<=1 or pos>=path.size()-1:
+	if s.tick<p.since or path.size()<=1 or pos>=path.size()-1:
 		return pos
 	var i:=floori(pos)
 	return minf(path.size()-1,pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving))

@@ -6,7 +6,7 @@ const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
 const SPEED := 1.65
-const ASSEMBLE_TICKS := 2
+const ASSEMBLE_TICKS := 4
 const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
 
