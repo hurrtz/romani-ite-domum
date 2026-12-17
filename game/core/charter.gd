@@ -79,8 +79,9 @@ func status(cell: int) -> String:
 		return "Paused"
 	if not connected(cell):
 		return "Needs a road to the hall"
-	if b.has("hiring"):
-		return "Crew arriving from the Hall"
+	var staffing := Assignments.status(b)
+	if staffing:
+		return staffing
 	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
 		return "Build homes to house more guards"
 	if cell == s.mission.get("post"):
@@ -109,8 +110,6 @@ func status(cell: int) -> String:
 		if still.is_empty():
 			return "Supplies on the road"
 		return "Needs " + Book.label(still)
-	if b.has("builders"):
-		return "Builders on the road"
 	if not b.ready:
 		return Blueprint.label(b)
 	match b.kind:
@@ -179,8 +178,7 @@ func retire(cell: int) -> String:
 		Forester.retire(self,cell)
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
-	Builders.release(self,cell,b)
-	b.erase("hiring")
+	Assignments.release(self,b)
 	Woodland.finish(s,b)
 	b.closing = true
 	b.paused = true

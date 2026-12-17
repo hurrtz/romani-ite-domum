@@ -11,7 +11,7 @@ static func count(b: Dictionary) -> int:
 	if not b.ready or b.closing:
 		return 0
 	if not b.has("hiring"):
-		return size_of(b.kind)
+		return mini(size_of(b.kind),preload("assignments.gd").count(b))
 	var n := 1
 	for pos in b.hiring.positions:
 		if pos>=b.hiring.route.size()-1:

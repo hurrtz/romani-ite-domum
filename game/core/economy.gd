@@ -415,7 +415,7 @@ func consume(b: Dictionary, goods: Dictionary) -> void:
 
 func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
-	if not b.ready or b.paused or b.has("hiring") or not Book.RECIPES.has(b.kind) or not connected(cell):
+	if not b.ready or b.paused or not Assignments.ready(b) or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
 	return full_store(cell)=="" and missing(cell).is_empty()
 
@@ -444,39 +444,39 @@ func rate(kind: String) -> float:
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if b.paused or not connected(cell):
+	if b.paused or b.closing or not connected(cell):
+		return
+	if b.ready and b.kind in Book.HOMES:
+		feed(cell,b)
+		return
+	if b.ready and b.kind in Book.GARRISONS:
+		if cell != s.mission.get("post"):
+			Garrison.train(self,cell,b)
+		return
+	if not Assignments.ready(b):
 		return
 	if not b.ready:
-		Builders.approach(self,cell,b)
 		if Blueprint.grading(b):
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
 			return
-		if b.has("builders") or not missing(cell).is_empty():
+		if not missing(cell).is_empty():
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
-			Builders.release(self,cell,b)
+			Assignments.release(self,b)
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
 			Residents.settle(s,cell)
-			Crew.begin(self,cell,b)
 			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			if b.kind == "farm":
 				revision += 1
-		return
-	if b.has("hiring"):
-		Crew.arrive(s,b)
 		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
 		return
 	if b.kind=="forester":
 		Forester.work(self,cell,b)
-		return
-	if b.kind in Book.GARRISONS:
-		if cell != s.mission.get("post"):
-			Garrison.train(self,cell,b)
 		return
 	if b.kind == "barracks":
 		if s.guards.size() >= Garrison.capacity(self) or not missing(cell).is_empty():
@@ -487,10 +487,8 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			b.output += 1
 			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
+			Residents.watch(s,s.guards.back(),b.crew.back())
 			notify("%s joined the watch" % Garrison.full_name(s,s.guards.back()),"recruit")
-		return
-	if b.kind in Book.HOMES:
-		feed(cell,b)
 		return
 	if b.kind == "yard":
 		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
@@ -588,10 +586,19 @@ func advance() -> void:
 	s.tick += 1
 	Woodland.grow(s)
 	Wildlife.advance(s)
+	Residents.advance(self)
+	if s.tick%5==1:
+		Assignments.hire(self,Hiring.new(s))
 	walk()
-	Builders.home(s)
 	for cell in s.sites:
+		var b: Dictionary=s.sites[cell]
+		if b.has("crew") and b.paused:
+			Assignments.release(self,b)
+		var before: float=b.progress
 		work(cell)
+		# Each production batch or work order ends at its own door.
+		if b.ready and b.has("crew") and before>0 and b.progress==0:
+			Assignments.release(self,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
 	if s.tick % 5 == 0:

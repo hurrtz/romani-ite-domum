@@ -1,0 +1,131 @@
+extends RefCounted
+
+const Residents = preload("residents.gd")
+const Hiring = preload("hiring.gd")
+const Trades = Residents.Trades
+const Book = Residents.Book
+const Plans = Trades.Plans
+
+static func count(b: Dictionary) -> int:
+	var n:=0
+	var bits: int=b.get("present",0)
+	while bits>0:
+		n+=bits&1
+		bits>>=1
+	return n
+
+static func jobs(b: Dictionary) -> Array:
+	if not b.ready:
+		return Trades.builders(b.kind)
+	var roles := Trades.workshop(b.kind)
+	return roles+[Trades.WATCH] if b.kind=="barracks" else roles
+
+static func ready(b: Dictionary) -> bool:
+	if not b.has("crew"):
+		return false
+	if Plans.grading(b):
+		return bool(b.present&1)
+	return b.present==(1<<b.crew.size())-1 and (b.ready or b.crew.size()==Plans.crew(b.kind))
+
+static func release(town, b: Dictionary) -> void:
+	for id in b.get("crew",[]):
+		var p: Dictionary=town.s.people[id]
+		if p.phase!="watch":
+			Residents.recall(town,p)
+	b.erase("crew")
+	b.erase("present")
+	b.erase("vacancy")
+	b.erase("lacking")
+
+# A surveyor may work before anyone has delivered materials. Hold the
+# whole construction team only once the site can make use of them.
+static func needed(town, cell: int, b: Dictionary) -> bool:
+	if b.paused or b.closing or not town.connected(cell):
+		return false
+	if not b.ready:
+		return Plans.grading(b) or town.missing(cell).is_empty()
+	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
+		return false
+	if b.progress>0:
+		return true
+	match b.kind:
+		"lodge":
+			return town.full_store(cell)=="" and (b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty())
+		"forester":
+			return b.has("tending") or not town.Forester.choose(town.s,cell).is_empty()
+		"hunter":
+			if town.full_store(cell)!="":
+				return false
+			return b.has("hunt") or not town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty()
+		"store": return b.stocking!=""
+		"inn":
+			if town.s.tick<town.s.feast_until: return false
+		"barracks":
+			if town.s.guards.size()>=town.Garrison.capacity(town): return false
+		"factor":
+			if b.order<0: return false
+		"stall":
+			if not b.sale.pair: return false
+		"yard":
+			if b.stage==Book.STAGES.size(): return false
+	if b.kind in Book.RECIPES and town.full_store(cell)!="":
+		return false
+	return town.missing(cell).is_empty()
+
+static func status(b: Dictionary) -> String:
+	if b.has("vacancy"):
+		return b.vacancy
+	if b.has("crew") and not ready(b):
+		var n:=count(b)
+		var total: int=b.crew.size()
+		return "Surveyor on the way" if total==1 and not b.ready else "Crew arriving  ·  %d / %d here"%[n,total]
+	return ""
+
+static func offer(town, pool, cell: int, b: Dictionary) -> bool:
+	var roles:=jobs(b)
+	var current: int=b.get("crew",[]).size()
+	if not b.ready and Plans.grading(b):
+		roles=roles.slice(0,1)
+	if roles.size()<=current:
+		return false
+	var duty: String="shop" if b.ready else "build"
+	var picks: Array=pool.call_up(town,cell,roles.slice(current),duty,current,b.kind=="well")
+	if picks.is_empty():
+		b.vacancy=pool.problem
+		if pool.missing:
+			b.lacking=pool.missing
+		else:
+			b.erase("lacking")
+		return false
+	b.erase("vacancy")
+	b.erase("lacking")
+	if not current:
+		b.crew=[]
+		b.present=0
+	b.crew.append_array(picks)
+	return true
+
+# Give each waiting workshop a turn after a shift. A team is never split
+# between two workplaces which both need its last available specialist.
+static func hire(town, pool) -> void:
+	var s: Dictionary=town.s
+	var groups:=[[],[],[],[]]
+	for cell in s.sites:
+		var b: Dictionary=s.sites[cell]
+		if not needed(town,cell,b):
+			if b.has("crew") or b.has("vacancy"):
+				release(town,b)
+			continue
+		if ready(b) or (b.has("crew") and (b.ready or Plans.grading(b) or b.crew.size()>1)):
+			continue
+		var rank:=0 if b.priority else (3 if b.ready else (2 if Plans.grading(b) else 1))
+		groups[rank].append(cell)
+	if not s.has("shift"):
+		s.shift={}
+	for rank in groups.size():
+		var queue: Array=groups[rank]
+		var first:=queue.find(s.shift.get(rank,-1))+1
+		for i in queue.size():
+			var cell: int=queue[(first+i)%queue.size()]
+			if offer(town,pool,cell,s.sites[cell]):
+				s.shift[rank]=cell

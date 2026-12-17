@@ -9,7 +9,7 @@ static func count(b: Dictionary) -> int:
 	if b.ready or b.closing:
 		return 0
 	if not b.has("builders"):
-		return Plans.crew(b.kind) if b.progress>0 else 0
+		return preload("assignments.gd").count(b)
 	var n := 1
 	for d in b.builders.positions:
 		if d>=b.builders.route.size()-1:

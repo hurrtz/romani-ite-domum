@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Assignments = preload("assignments.gd")
 const Residents = preload("residents.gd")
 const Hiring = preload("hiring.gd")
 const Trades = preload("trades.gd")

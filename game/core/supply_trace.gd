@@ -125,7 +125,7 @@ static func working(town, cell: int, step: Dictionary) -> String:
 	var maker: Dictionary = town.s.sites[cell]
 	if not maker.ready:
 		return "assembly"
-	if maker.has("hiring"):
+	if town.Assignments.status(maker):
 		return "crew"
 	if maker.kind=="hunter" and not maker.has("hunt"):
 		if town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty():

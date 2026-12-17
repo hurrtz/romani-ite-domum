@@ -1,0 +1,83 @@
+extends SceneTree
+
+const Sim = preload("voyage.gd")
+const G = Sim.G
+
+func _init() -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"village")
+	var s:=sim.s
+	var plot:=G.at(-2,2)
+	assert(sim.build(plot,"saw")=="")
+	var b: Dictionary=s.sites[plot]
+	for entry in s.sites.values():
+		if entry!=b:
+			entry.paused=true
+	for i in 12:
+		sim.advance()
+		assert(b.progress==0 and b.crew.size()==1)
+	var digger: Dictionary=s.people[b.crew[0]]
+	assert(digger.role=="Surveyor" and not digger.tool and digger.phase=="fetch")
+	assert(digger.path.front()==digger.home and digger.path.back()==G.HOME)
+	var found:={}
+	var built:=[]
+	var ready:=false
+	var first_output:=[]
+	for i in 3200:
+		sim.advance()
+		for p in s.people.values():
+			if p.site==plot:
+				if not found.has(p.id): found[p.id]={}
+				found[p.id][p.phase]=true
+		if not b.ready:
+			if b.progress>0 and sim.Blueprint.grading(b):
+				assert(digger.phase=="ready" and digger.tool=="spade")
+			if b.progress>sim.Blueprint.grade(b.kind):
+				assert(sim.Assignments.ready(b) and b.crew.size()==4 and b.present==15)
+				built=b.crew.duplicate()
+		elif not ready:
+			ready=true
+			assert(built.size()==4)
+			for id in built: assert(s.people[id].phase=="back")
+			assert(b.progress==0.0 and b.output==0)
+		elif b.output==0 and b.progress:
+			assert(b.crew.size()==2 and b.present==3)
+			first_output=b.crew.duplicate()
+		elif b.output:
+			assert(first_output.size()==2 and not b.has("crew"))
+			for id in first_output:
+				assert(s.people[id].phase=="back")
+				assert(found[id].has_all(["fetch","collect","out","ready","back"]))
+			b.paused=true
+			break
+	assert(b.output>0)
+	for i in 200: sim.advance()
+	for id in built+first_output:
+		var p: Dictionary=s.people[id]
+		assert(p.phase=="idle" and p.tool==sim.Trades.KIT[p.trade])
+	var qualified: Dictionary=s.people[first_output[0]]
+	b.paused=false
+	for i in 100:
+		sim.advance()
+		if b.has("crew"): break
+	assert(b.crew==first_output and qualified.phase=="out")
+	assert(qualified.path.front()==qualified.home and qualified.path.back()==plot)
+	b.paused=true
+	sim.advance()
+	assert(not b.has("crew") and qualified.phase in ["back","idle"])
+	# One available shovel can never train two workers while both walk.
+	var one:=G.at(2,0)
+	var two:=G.at(2,2)
+	assert(sim.build(one,"house")=="" and sim.build(two,"well")=="")
+	s.equipment.spade=0
+	s.sites[two].priority=true
+	for i in 10: sim.advance()
+	assert(s.sites[two].crew==[digger.id] and not s.sites[one].has("crew"))
+	assert(s.sites[one].lacking=="spade")
+	assert(sim.retire(two)=="")
+	for i in 150:
+		sim.advance()
+		if s.sites[one].has("crew"): break
+	assert(s.sites[one].crew==[digger.id] and digger.tool=="spade")
+	print("PASS surveyor before grading, building crew, real shop arrivals, shift home, priority and scarce shovel reuse")
+	quit()

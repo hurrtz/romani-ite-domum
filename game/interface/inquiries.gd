@@ -51,7 +51,7 @@ static func advice(town, step: Dictionary) -> Array:
 		"paused":return ["Work is paused","Resume work at "+site+" to continue filling this order.",label,visit]
 		"road":return ["Road missing","Connect "+site+" to the Hall. Carriers need a continuous road.",label,visit]
 		"assembly":return ["Site under construction","This supplier has its materials. The building crew must finish before production starts.",label,visit]
-		"crew":return ["Waiting for staff","The workshop will start once the rest of the crew arrives from the Hall.",label,visit]
+		"crew":return ["Waiting for staff","Open the crew list to check who is travelling and which tools the job needs.",label,visit]
 		"wildlife":return ["Waiting for game","The hunter needs a deer or hare within five plots. Give the local animals time to return or try another clearing.",label,visit]
 		"trees":return ["Waiting for timber","No mature tree is free. Newly planted saplings take 32 seconds to grow.",label,visit]
 		"forester":
