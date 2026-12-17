@@ -16,7 +16,7 @@ At the joinery and cooperage, steady the piece before using the plane or mallet.
 
 Sift sand into a shared basket. Water and shake the olive branches over a net. Grind the olives, then collect oil from the press in the same glazed vessel the potter made. At the trading house weigh the chosen cargo and seal the agreement. At the quartermaster's tent pack bread, preserved meat and oil for the road.
 
-When a carrier approaches a finished building's visible door, open it as they arrive. Bring one resident out of each household's own doorway after supper and have them go back inside when done. Show them eating, reading or knitting. Show the storekeeper recording deliveries and the chosen stock on the shelf. When homes are close together use Watch up close to see through the foreground.
+When a carrier approaches a finished building's visible door, open it as they arrive. Bring one resident out of each household's own doorway after supper and have them go back inside when done. Show the bowl with the actual portion, followed by reading or knitting. Use a simple bowl if an older save has no record of the meal. Show the storekeeper recording deliveries and the chosen stock on the shelf. When homes are close together use Watch up close to see through the foreground.
 
 At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
 

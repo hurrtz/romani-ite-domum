@@ -75,6 +75,9 @@ func prepare_art() -> void:
 		Pen.Frames.texture(Fleet.FLEETS[culture],0)
 	for site in model.s.sites.values():
 		var kind: String = site.kind
+		if kind in Workshop.Book.HOMES or kind=="store":
+			var seats=Workshop.Porches.PEOPLE
+			Pen.Frames.texture(seats,culture*seats.PER_BANK)
 		if Workshop.Craft.YARDS.has(kind):
 			Pen.Frames.texture(Workshop.Craft.YARDS[kind],Workshop.Craft.source(kind,culture,0))
 		if not site.ready:

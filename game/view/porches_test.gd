@@ -23,14 +23,19 @@ func run() -> void:
 		var count: int = sim.Book.HOMES[kind]
 		for i in count:
 			assert(Porches.time_outdoors(sim,b,i,0)==-1.0)
-			b.stock.meat = 1
+			var food: String = "meat" if kind=="house" else ["bread","fish","cured"][i]
+			b.stock[food] = 1
 			sim.work(cell)
 			assert(Porches.time_outdoors(sim,b,i,0)==0.0)
+			assert(sim.dish(b,i)==food)
 			for j in 17: sim.advance()
 		assert(sim.s.eaten>=count)
 		for j in 5: sim.advance()
 		await frame(kind+"-meal")
 		await focus(cell,kind+"-meal")
+		await restore_shot(kind+"-meal",kind+"-meal-resume")
+		sim=game.sim
+		b=sim.s.sites[cell]
 		for j in 87: sim.advance()
 		await frame(kind+"-later")
 		if kind=="terrace":

@@ -2,11 +2,12 @@ extends "bench.gd"
 
 const PEOPLE = preload("../art/porches_atlas.gd")
 const Doors = preload("doors.gd")
+const DISHES := {"cured":0,"meat":1,"fish":2,"bread":3,"":4}
 const SEATS := [Vector2(-32,20),Vector2(-4,28),Vector2(35,21)]
 const ROLES := [16,2,13]
 
 static func show(on: Node2D, row: int, f: int, pos: Vector2, left := false) -> void:
-	var index: int = (on.model.s.culture*10+row)*32+f%32
+	var index: int = on.model.s.culture*PEOPLE.PER_BANK+row*32+f%32
 	on.draw_set_transform(pos.round(),0.0,Vector2(-1 if left else 1,1))
 	Pen.Frames.draw(on,PEOPLE,index,Vector2.ZERO)
 	on.draw_set_transform(Vector2.ZERO)
@@ -30,8 +31,8 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		if step<1.0:
 			hand(on,ROLES[cast],loc.lerp(pos,step),Pen.Pose.WALK,t,(loc.x>pos.x)==(t<2.0))
 		else:
-			var action := 0 if t<9.0 else (1 if (cell+i)%2==0 else 2)
-			var period := 3.8 if action==1 else 2.45
+			var action: int = DISHES[on.model.dish(b,i)] if t<9.0 else (5 if (cell+i)%2==0 else 6)
+			var period := 3.8 if action==5 else 2.45
 			show(on,action*3+cast,int((t/period+cast*.23)*32),pos,pos.x>p.x)
 
 static func transfer(sim, cell: int) -> bool:
@@ -61,6 +62,6 @@ static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	if b.paused or b.closing or not on.model.connected(cell):
 		return
 	if transfer(on.model,cell):
-		show(on,9,int(on.elapsed*13.0),p+Vector2(-11,22))
+		show(on,21,int(on.elapsed*13.0),p+Vector2(-11,22))
 	elif amount:
 		hand(on,15,p+Vector2(-13,15),Pen.Pose.IDLE,on.elapsed)
