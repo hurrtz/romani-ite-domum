@@ -16,4 +16,6 @@ Work against the [product spec](../../../SPEC.md). Complete each item through th
 - [x] Improve silhouettes, scale, craft props and moving people and vessels. Review stills and motion in actual scenes including near water, at night and in crowded streets.
 - [x] Add a richer, responsive offline soundscape and voiced events. Check individual controls, offline playback and mix levels.
 - [x] Validate loading pre-expansion islands, exact mid-action resumption, backup protection and performance under load.
-- [ ] Rebuild and launch the local app from the committed game. Reconcile documentation and player guides, highlights, verification evidence and remaining playtest questions.
+- [x] Rebuild and launch the local app from the committed game. Reconcile documentation and player guides, highlights, verification evidence and remaining playtest questions.
+
+See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, [tour](../../../scripts/tour) and remaining owner feedback.
