@@ -7,7 +7,11 @@ scripts/import
 for test_file in game/**/*_test.gd; do
     echo "$test_file"
     log="logs/$(basename "$test_file").log"
-    scripts/engine --headless --quit-after 600 --script "res://${test_file#game/}" > "$log" 2>&1 || { cat "$log"; exit 1; }
+    # A full set of workshop poses now spans more than 600 frames.
+    # Allow for four shores and audio shutdown after the last check.
+    frames=600
+    if [[ "$test_file" == game/view/*_test.gd ]]; then frames=2400; fi
+    scripts/engine --headless --quit-after "$frames" --script "res://${test_file#game/}" > "$log" 2>&1 || { cat "$log"; exit 1; }
     cat "$log"
     if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$log" || ! grep -q '^PASS ' "$log"; then exit 1; fi
 done
