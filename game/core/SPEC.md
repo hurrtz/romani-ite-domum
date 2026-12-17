@@ -44,7 +44,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## Starting choices
 
-- **Guided village** begins with six buildings, stock, staffed roads and room for ten shipments.
+- **Guided village** begins with seven buildings, stock, staffed roads and room for ten shipments.
 - **Bare shore** starts with a Hall, seven consignment slots, three logs and two loaves. The first woodcutters are free. Establish stone production and a forester before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
 - Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
@@ -128,3 +128,12 @@ A caravan takes the two listed goods and borrows one mule. The post has first cl
 Friendly games cost a provision per traveller plus a meal and a cider for the team. Pick the guards and leave a sentry. The first team to three rounds wins. Hosts start at the original village strength and field a team two points stronger after each of the first three visiting wins. Winners each earn a medal and 2 XP up to Captain. A loss consumes the supplies. Keep medals, battle wins and paid lessons separate. See [the games checks](games_test.gd).
 
 **Decision · 2026-12-17.** Stags, hinds and hares graze and roam the island. Start near clearings so a new settlement can see them. They generally stay within three plots of home and prefer open ground. Avoid roads, buildings, water and occupied destinations. Settlers can still build in their range.
+
+## Local industries
+
+**Decision · 2026-12-17.** Give each branch another reason to use the others. All new trades are optional for a village completing the original charter. Use existing roads, inventories and construction clocks. Avoid locking the first ship or the market behind an advanced industry.
+
+- A salting house preserves meat for supper. A quartermaster can pack preserved food, oil and barrels for the watch. Keep the smaller smokehouse available for early travel.
+- Sand from the beach and charcoal make glass. Water the olive grove and press its crop into oil, bottled in clay pots.
+- An ironmonger makes fittings. Coopers use them for barrels and joiners for furniture. A saddler combines leather with cloth to make harnesses.
+- A terrace uses furniture and glass for three households in one plot. A storehouse brings a chosen good closer to its users. The trading house lets a player choose special orders for new products independently of the market.

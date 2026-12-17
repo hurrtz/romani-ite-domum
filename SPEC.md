@@ -21,13 +21,13 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 | Territory | Land available for building, extended by staffed garrisons |
 | Charter | Seven milestones guiding development through the lighthouse |
 | Shell | Currency earned from trade and milestones, spent on imports and paving |
-| Watch post | The smallest garrison, able to extend a village over a short distance |
+| Picket | The smallest garrison, with room for one sentry |
 | Gullhaven | The independent settlement competing in the optional harbour race |
 
 ## Decisions
 
 - **Decision · 2026-12-16.** Use high-resolution pixel art with an isometric projection and modern camera controls. Small moving figures make logistics readable while the player watches the village.
-- **Decision · 2026-12-16.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The first target is a playable single-player economy. Multiplayer and a story campaign are outside this first scenario.
+- **Decision · 2026-12-16.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The charter also works as a standalone single-player goal outside the campaign. Multiplayer is out of scope.
 
 ## Ways to play
 
