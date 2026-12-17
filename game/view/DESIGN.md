@@ -151,3 +151,9 @@ Use the simulation’s pickup and delivery intervals to decide [which hand is in
 ## Working at the fair
 
 **Decision · 2026-12-17.** Use production time for the [crafts](craft.gd) and the [waterwheel](waterwheel_test.gd). Place a mill’s rotating parts on its own axle, also when the door faces away. Keep event supplies separate from the hosts’ actions. [Guests](guests.gd) traverse the recorded street and trail in opposite directions on arrival and departure. Draw them at the performance only during the celebration. Match the [work frames](craft_test.gd) and the [party](guests_test.gd) to the same saved clock. The [local musician](../audio/dance.gd) follows the guest’s community and playback speed.
+
+## The quarry yard
+
+**Decision · 2026-12-17.** Follow the existing production clock and the walk to the first reachable granite face. The [stonecutter](quarry.gd) turns towards that rock even when the last bend points away. Pull the block on a short tether, sampling the same track a few steps behind the worker. Join the return route at the flag side and take the sled round the wall. Keep the same dressed block through the change from sled to sling. Lift from the ground to a height the actual pulley can clear before swinging over the platform.
+
+The yard has six places. The total produced picks the next place modulo six. The current stock occupies the immediately preceding places. Taking the oldest stone first lets the next lift keep its destination even when a carrier leaves mid-lift. This trades the compactness of a vertical stack for visibility and avoids new save fields. Credit the block only when production finishes. The [crane test](quarry_test.gd) checks the contacts, sounds, path, platform, pause and a suspended load on reload.
