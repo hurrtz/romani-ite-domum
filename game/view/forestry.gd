@@ -6,6 +6,7 @@ const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Trees = preload("../core/forester.gd")
 const Crowns = preload("../art/crowns.gd")
+const CHOP = preload("../art/felling_atlas.gd")
 const STOCK = preload("../art/stockwood_atlas.gd")
 const SLOTS := [Vector2(-12,-7),Vector2(-5,-3.5),Vector2(2,0),Vector2(-8.5,-10.5),Vector2(-1.5,-7),Vector2(-5,-14)]
 const RACK := Vector2(32,-16)
@@ -76,12 +77,13 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var fraction := clampf((time-start)/(ends[phase]-start),0,1)
 	var sill := Doors.threshold(town.s.culture,"lodge")
 	var gate := sill if phase==Wood.Phase.LEAVE else Wood.GATE
-	var path_points := hike(b.harvest.trail,tree_pos,gate,11,8)
+	var path_points := hike(b.harvest.trail,tree_pos,gate,16,8)
 	var side := signf(tree_pos.x-path_points[-1].x)
 	var p := path_points[-1]
 	var direction := Vector2(side,0)
 	var pose := Pen.Pose.IDLE
 	var rate := 4.0
+	var stroke := 0
 	var log_start := Vector2.ZERO
 	var log_end := Vector2.ZERO
 	match phase:
@@ -91,15 +93,21 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			direction = (along(path_points,walking+0.03)-p).normalized()
 			pose = Pen.Pose.WALK
 			rate = 13
-		Wood.Phase.CUT:
-			pose = Pen.Pose.STRIKE
-			rate = 10
 		Wood.Phase.FALL:
+			rate = 8.0/.9
 			p += Vector2(-4*side,2)*sin(fraction*PI)
-		Wood.Phase.TRIM:
-			p += Vector2(32*side,6)*sin(fraction*PI)
+		Wood.Phase.CUT, Wood.Phase.TRIM:
 			pose = Pen.Pose.STRIKE
-			rate = 12
+			var swings := (time-start)/Wood.swing(phase)
+			stroke = floori(swings*24+.00001)%24
+			if phase == Wood.Phase.TRIM:
+				# Walk along the trunk. Set both feet before swinging,
+				# then return to the near end to pick up the tow line.
+				var pass_index:=clampi(floori(swings),0,Wood.STROKES-1)
+				var reach: Array=[0.0,22.0,38.0,12.0]
+				var along:=lerpf(reach[pass_index],reach[pass_index+1],smoothstep(.0,.49,fmod(swings,1)))
+				along *= 1.0-smoothstep(2.78,3.0,swings)
+				p += Vector2(side*along,along*.13-2.0*smoothstep(0,.22,swings)*(1-smoothstep(2.78,3,swings)))
 		Wood.Phase.HAUL:
 			var tilt := towed(path_points,tree_pos,side,fraction)
 			p=tilt.pos
@@ -136,7 +144,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 				pose=Pen.Pose.WALK
 				rate=16
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
-		"pose":pose, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
+		"pose":pose,"stroke":stroke, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
 
 static func height_scale(s: Dictionary, object: Array) -> float:
 	var cell: int = object[5]
@@ -158,6 +166,16 @@ static func screens(s: Dictionary, object: Array, area: Rect2, depth: float) -> 
 			return true
 	return false
 
+static func falling_frame(current: Dictionary) -> int:
+	if current.phase==Wood.Phase.FALL:
+		return mini(int(current.fraction*10),9)
+	# Each strike frees a group of branches before they drop away.
+	var swings: float = current.fraction*Wood.STROKES
+	var hits := clampi(floori(swings-Wood.IMPACT+.00001)+1,0,Wood.STROKES)
+	if hits==0:return 9
+	var settled:=int(swings>hits-1+Wood.IMPACT+.202)
+	return 8+hits*2+settled
+
 static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var p: Vector2 = object[2]
 	var cell: int = object[5]
@@ -176,7 +194,7 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 		return
 	Grove.paint(on,stump,p,object[4],on.season,on.frost)
 	if current.phase > Wood.Phase.TRIM:return
-	var f := mini(int(current.fraction*10),9) if current.phase == Wood.Phase.FALL else 10+mini(int(current.fraction*6),5)
+	var f := falling_frame(current)
 	Grove.falling(on,form,p,object[4],on.season,on.frost,current.side,f)
 	if f >= 6:
 		for i in 12:
@@ -207,22 +225,18 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		trunk(on,data.log_start,data.log_end)
 	if not data.visible:
 		return
+	if data.phase<Wood.Phase.HAUL:
+		var step: int = data.stroke+(24 if data.phase==Wood.Phase.TRIM else 0)
+		if data.phase==Wood.Phase.LEAVE:
+			step=48+data.frame+(8 if v.y<0 else 0)
+		elif data.phase==Wood.Phase.FALL:
+			step=64+data.frame
+		on.draw_set_transform(p.round(),0.0,Vector2(-1 if v.x<0 else 1,1))
+		Pen.Frames.draw(on,CHOP,72*on.model.s.culture+step,Vector2.ZERO)
+		on.draw_set_transform(Vector2.ZERO)
+		return
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
 	if data.phase == Wood.Phase.HAUL:
 		var palm: Vector2 = p.round()+Pen.Hands.TOW[data.frame]*Vector2(-1 if v.x<0 else 1,1)
 		on.draw_line(palm,data.log_start,Color("eac373"),1.6)
 	Pen.person(on,on.model.s.get("culture",0),6,face,data.pose,data.frame,p)
-	if data.pose == Pen.Pose.STRIKE:
-		var frame: int = data.frame
-		var side: float = data.side
-		var home: Vector2 = p.round()+Pen.Hands.STRIKE[frame]*Vector2(side,1)
-		var head := home + Vector2(side*([7,3,-4,4,9,8,9,8][frame]),[-9,-10,-10,-8,-1,3,1,-1][frame])
-		on.draw_line(home,head,Color("4c2b2c"),3)
-		on.draw_line(home,head,Color("d7924f"),1)
-		on.draw_rect(Rect2(head-Vector2(3,3),Vector2(6,6)),Color("363242"))
-		on.draw_rect(Rect2(head-Vector2(2,2),Vector2(4,4)),Color("9da9b0"))
-		on.draw_line(head+Vector2(-2,2),head+Vector2(2,2),Color("ebefda"),1)
-		if frame in [5,6,7]:
-			for i in 4:
-				var pos := head+Vector2(side*(i*2-frame),i*i*0.5-(frame-4)*3)
-				on.draw_rect(Rect2(pos.round(),Vector2(2,2)),Color("fbce66"))

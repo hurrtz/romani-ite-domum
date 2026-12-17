@@ -114,10 +114,10 @@ static func timber(b: Dictionary, old: float) -> String:
 		return "drag"
 	if crossed(old,b.progress,marks[Wood.Phase.HAUL]):
 		return "planks"
-	if b.progress<marks[Wood.Phase.CUT] and crossed(old,b.progress,marks[0]+.5,.8):
-		return "chop"
-	if b.progress<marks[Wood.Phase.TRIM] and crossed(old,b.progress,marks[Wood.Phase.FALL]+.42,.6667):
-		return "chop"
+	for stage in [Wood.Phase.CUT,Wood.Phase.TRIM]:
+		var swing:=Wood.swing(stage)
+		if b.progress<marks[stage] and crossed(old,b.progress,marks[stage-1]+swing*Wood.IMPACT,swing):
+			return "chop"
 	return ""
 
 static func builders(kind: String, old: float, progress: float) -> String:

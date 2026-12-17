@@ -5,6 +5,8 @@ const Trails = preload("trails.gd")
 const REGROW := 320
 const GATE := Vector2(26,16)
 enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
+const STROKES := 3
+const IMPACT := .625
 const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Dragging a log","Stacking timber"]
 
 static func choose(s: Dictionary, origin: int) -> Array:
@@ -20,6 +22,9 @@ static func begin(s: Dictionary, cell: int) -> bool:
 		return false
 	b.harvest = {"tree":trail.back(),"trail":trail}
 	return true
+
+static func swing(phase_id: int) -> float:
+	return (2.4 if phase_id==Phase.CUT else 2.0)/STROKES
 
 static func times(job: Dictionary) -> Array:
 	var steps: int = job.trail.size() - 1

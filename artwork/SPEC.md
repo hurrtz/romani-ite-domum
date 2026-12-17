@@ -106,3 +106,5 @@ Generate [crown profiles](../game/art/crowns.gd) from the [standing trees](woodl
 **Decision · 2026-12-17.** Use two physical pixels per world unit. Keep common standing trees together. Trim each type’s falling poses in its own [bank](atlas.mjs) before generating the next one. This bounds the scratch memory needed to render full sized trees. Load only the falling trees needed for logging on the island.
 
 The [tree models](arboretum.mjs) use east, depth and height in world units. The [painter](boughs.mjs) rotates the stem about the cut and projects individual branches and tufts. The canvas mirrors a leftward fall. Mirror the model once before projection in that case to preserve the direction of lean, branch attachment and the lit side of the tree.
+
+**Decision · 2026-12-17.** The [woodcutter](felling.mjs) carries a tool to the tree and steps back holding it while the trunk falls. Render two 24-frame swings per community and two walking directions plus a short step back. Paint both hands over the haft and align the blade on pose 15. Record the point of contact in the [atlas](../game/art/felling_atlas.gd) for comparison with the standing and fallen timber.
