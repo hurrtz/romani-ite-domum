@@ -6,7 +6,7 @@ const Pen = preload("brush.gd")
 const CREW = preload("../art/lifters_atlas.gd")
 const GRIPS = preload("../art/grips_atlas.gd")
 const CARGO = preload("../art/freight_atlas.gd")
-const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
+const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand","malachite"]
 
 # The axis is oriented along the loaded journey, even while the crew
 # walks empty to collect it. Preserve identity at both ends of a bend.

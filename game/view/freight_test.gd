@@ -15,7 +15,7 @@ func run() -> void:
 		var b := G.at(-3,1) if east else G.at(-1,-3)
 		assert(town.pave(b,G.at(0,1) if east else G.at(-1,0))=="")
 		if not east:assert(town.pave(G.at(-1,0),town.front(G.HOME))=="")
-		town.put(a,["lodge","saw","quarry","mine","joiner","cooper","glassworks","claypit","sandpit"][i],true)
+		town.put(a,town.Book.producers(good).front(),true)
 		town.s.sites[a].paused = true
 		town.s.sites[a].stock[good] = 28
 		if i%2:

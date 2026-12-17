@@ -10,7 +10,7 @@ const SPEED := 1.65
 const ASSEMBLE_TICKS := 4
 const RELEASE_TICKS := 4
 const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
-	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2}
+	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2,"malachite":2}
 
 # One active transport per section. The people belong to an endpoint
 # and have individual homes and identities, separate from the lane.
