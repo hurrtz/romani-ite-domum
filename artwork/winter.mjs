@@ -31,7 +31,7 @@ export class Seasonal extends Sheet {
       const foliage = (kind==='nature' && id<6) || (kind==='timber' && id%16<15)
       const rock = kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
       const mast = kind==='house' && [14,15,17,18,19].includes(id)
-      if(!foliage && !rock && (kind!=='house'||mast))continue
+      if(!foliage && !rock && (kind!=='scaffold'&&(kind!=='house'||mast)))continue
       const first=new Int16Array(this.w).fill(this.h)
       const index=(x,y)=>(top+y)*this.stride+(left+x)*4+1
       const exposed=(x,y)=>this.layer[(top+y)*this.width+left+x]===1

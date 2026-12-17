@@ -4,10 +4,11 @@ const Pen = preload("brush.gd")
 const Sockets = preload("../art/sockets.gd")
 const Book = preload("../core/catalog.gd")
 const Craft = preload("workshop.gd")
-const KIT = preload("../art/scaffold.png")
+const KIT = preload("../art/scaffold_atlas.gd")
+const Layout = preload("../art/scaffold_layout.gd")
 const WORKERS = preload("../art/raising_atlas.gd")
-const WIDTHS := [36,44,48]
-const LEVELS := [32,46,68]
+const WIDTHS := Layout.WIDTHS
+const LEVELS := Layout.LEVELS
 const SIGNS := {
 	"forester":"sapling","factor":"scales","store":"chest","house":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
 	"picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
@@ -37,10 +38,12 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 
-static func layer(on: Node2D, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
-	var size := Vector2(176,184)
-	var source := Rect2(Vector2(part,row)*size,size)
-	on.draw_texture_rect_region(KIT,Rect2(p.round()-Vector2(88,132),size),source,color)
+static func layer(on, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
+	var frame: int = row*KIT.COLUMNS+part
+	if on.frost<1:
+		Pen.Frames.draw(on,KIT,frame,p,1.0,color)
+	if on.frost>0:
+		Pen.Frames.draw(on,KIT,frame+24,p,1.0,color*Color(1,1,1,on.frost))
 
 static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# Build in short courses. Stagger the top row to follow the masonry,
@@ -73,8 +76,11 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 		rise(on,data,p)
 		if ratio < .32:
 			layer(on,row,5,p)
-		if ratio < .9:
+		if ratio < .94:
 			layer(on,row,2,p)
+			layer(on,row,6,p)
+			if data.workers>=6:
+				layer(on,row,7,p)
 	if data.closing:
 		return
 	if ratio < .93:
@@ -96,13 +102,13 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 static func hoist(on, p: Vector2, data: Dictionary) -> void:
 	var row: int = data.row
 	layer(on,row,3,p)
-	var hook := p+Vector2(WIDTHS[row]-23,-LEVELS[row]-27)
+	var hook := p+Vector2(WIDTHS[row]-28,-LEVELS[row]-29)
 	var rounds := maxf(2,roundf(data.duration*.8/4.0))
 	var cycle := fmod((data.progress-.10)*rounds/.8,1.0)
 	var raised := smoothstep(.02,.47,cycle) - smoothstep(.61,.96,cycle)
-	var tray := Vector2(hook.x-3,p.y+6).lerp(hook+Vector2(-3,27),raised)
-	on.draw_line(hook+Vector2(-4,0),tray-Vector2(1,17),Craft.INK,2)
-	on.draw_line(hook+Vector2(-4,0),tray-Vector2(1,17),Craft.LIGHT)
+	var tray := Vector2(hook.x,p.y+6).lerp(hook+Vector2(0,41),raised)
+	on.draw_line(hook,tray-Vector2(0,17),Craft.INK,2)
+	on.draw_line(hook,tray-Vector2(0,17),Craft.LIGHT)
 	if cycle<.56 and not data.goods.is_empty():
 		var good: String = data.goods[0 if data.progress<.5 else -1]
 		Pen.icon(on,good,tray-Vector2(0,10),14)
@@ -120,8 +126,8 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 	var ratio: float = data.progress
 	var row: int = data.row
 	var lift := smoothstep(.13,.41,ratio)-smoothstep(.76,.94,ratio)
-	var ground := p+Vector2(-WIDTHS[row]-2,10)
-	var pos := ground+Vector2(9,-LEVELS[row]+1)*lift
+	var ground := p+Vector2(-WIDTHS[row]-2,Layout.HEEL)
+	var pos := ground+Vector2(Layout.LEAN,-LEVELS[row])*lift
 	var climbing := lift>.02 and lift<.98
 	var frame := int(t*8)%8
 	if climbing:
@@ -132,7 +138,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		if frame>=4:
 			Craft.cloud(on,pos+Vector2(13,-6),t,Craft.SUN,true)
 	if data.workers>=4:
-		var crank := p+Vector2(WIDTHS[row]+15,5)
+		var crank := p+Vector2(WIDTHS[row]+19,5)
 		if ratio>.1 and ratio<.9:
 			worker(on,crank,data.culture,80+int(t*12)%16)
 		else:
@@ -142,7 +148,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
 	if data.workers>=6:
 		var height := smoothstep(.075,.31,ratio)-smoothstep(.76,.92,ratio)
-		var right := p+Vector2(WIDTHS[row]-9,6-(LEVELS[row]-4)*height)
+		var right := p+Vector2(WIDTHS[row]+2-Layout.LEAN*height,Layout.HEEL-LEVELS[row]*height)
 		if height>.01 and height<.99:
 			Pen.person(on,data.culture,4,2,Pen.Pose.WALK,frame,right)
 		else:

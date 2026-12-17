@@ -1,126 +1,171 @@
-import {Sheet, palette, pick, rnd, reseed} from './pixels.mjs'
+import {Masonry} from './masonry.mjs'
+import {palette,pick,rnd,reseed} from './pixels.mjs'
+import {fittings} from './framing.mjs'
+import {writeFileSync} from 'node:fs'
 
-// A staked plot, rear frame, front braces, hoist and builder's cradle.
-// Keep the hoist independent so an actual load can travel on its rope.
-const s = new Sheet(176,184,6,3,[88,132])
-const [ink,bark,oak,fir,light,rope,brass] = palette('322535 603135 985234 d47b3a ffcd75 fce3a2 e89632')
-const earth = palette('614031 895035 a86a3b b48140 d7a156 d3a763 e5bd77')
+const s=new Masonry(176,184,8,3,[88,132])
+const {beam,lash,cable,pulley,brick}=fittings(s)
+const [ink,bark,oak,fir,honey,light,rope] = palette('322535 603135 985234 d47b3a eba750 ffcd75 fce3a2')
+const earth = palette('523338 693c33 8c5033 a26339 b77d40 c59451 d3a763 e5bd77')
 const stone = palette('4a3c48 68606a 8b7b76 a9957e d6c2a2 ecd2af')
-function beam(a,b,w=4){
-  const [x,y]=a,[u,v]=b
-  const side=Math.abs(u-x)<Math.abs(v-y)?[1,0]:[0,1]
-  for(let i=0;i<w;i++){
-    const d=i-Math.floor(w/2), col=i===0||i===w-1?ink:i===1?light:i===2?oak:bark
-    s.line(x+d*side[0],y+d*side[1],u+d*side[0],v+d*side[1],col)
-  }
-}
-function lash(x,y){
-  s.rect(x-3,y-2,7,5,bark)
-  for(const z of [-1,1])s.line(x-2,y+z+1,x+2,y+z-1,rope)
-  s.dot(x+2,y+2,brass)
-}
-function pulley(x,y){
-  s.ellipse(x,y,5,5,ink);s.ellipse(x,y,4,4,oak)
-  s.ellipse(x,y,3,3,brass);s.ellipse(x,y,2,2,bark)
-  s.dot(x,y,light);s.line(x-3,y-2,x-1,y-3,rope)
-}
-function brick(x,y){
-  s.poly([[x-5,y-2],[x,y-4],[x+5,y-2],[x+5,y+2],[x,y+4],[x-5,y+2]],stone[rnd(2,3)],stone[0])
-  s.poly([[x-4,y-2],[x,y-4],[x+4,y-2],[x,y]],stone[rnd(4,5)])
-  s.line(x-4,y,x-1,y+1,stone[4]);s.line(x+1,y+1,x+4,y,stone[1])
-}
-for(const [row,[w,h]] of [[36,32],[44,46],[48,68]].entries()){
-  const d=w/2, level=h-6
-  reseed(319+row)
-  s.frame(row*6)
-  s.ellipse(6,6,w+10,d+4,0x263531,74)
-  s.poly([[-w-4,2],[0,-d-2],[w+7,2],[0,d+5]],earth[2],earth[1])
-  for(let i=0;i<w*7;i++){
+const widths=[38,46,54], levels=[30,45,65]
+const rise=5, lean=8, heel=12
+
+function ground(w,d){
+  s.ellipse(6,5,w+11,d+6,0x263531,80)
+  s.poly([[-w-4,2],[0,-d-2],[w+7,2],[0,d+5]],earth[3],earth[1])
+  for(let i=0;i<w*15;i++){
     const x=rnd(-w-12,w+12),y=rnd(-d-3,d+9)
     if(Math.abs(x)+2*Math.abs(y-2)<w+rnd(2,13)){
-      s.line(x,y,x+rnd(1,4),y,pick(earth),rnd(160,235))
-      if(i%8===0)s.dot(x,y-1,pick(stone))
+      const range=rnd(1,4)
+      s.stroke(x,y,x+range,y+.5,pick(earth),rnd(160,235))
+      if(i%8===0)s.speck(x,y-.5,pick(stone))
     }
   }
-  for(const side of [-1,1]){
-    for(const dir of [-1,1]){
-      s.line(side*w,-6,0,dir*d-6,ink);s.line(side*w,-7,0,dir*d-7,rope)
-      for(let j=1;j<5;j++){
-        const x=side*j*w*.2,y=dir*(d-j*d*.2)
-        s.line(x-1,y,x+1,y+side*dir,earth[5])
-      }
+  for(const a of [-1,1])for(const b of [-1,1]){
+    cable(a*w,-7,0,b*d-7)
+    for(let i=1;i<5;i++){
+      const x=a*i*w*.2,y=b*(d-i*d*.2)
+      s.stroke(x-1,y,x+1,y+a*b,earth[5])
     }
   }
   for(const [x,y] of [[-w,0],[0,-d],[w,0],[0,d]]){
-    beam([x,y-10],[x,y+1],5);lash(x,y-7)
-    s.line(x-1,y-10,x+1,y-10,rope)
+    beam([x,y+1],[x,y-11],4)
+    lash(x,y-7,2)
   }
-  for(let i=0;i<5;i++)brick(-w+4+i*8,1+i*4)
-  // Low plan board on the rear corner. Its icon comes from the actual order.
-  beam([-12,-d+3],[-12,-d-27],5)
-  s.rect(-24,-d-31,25,24,ink);s.rect(-23,-d-30,23,22,oak)
+  // Architect's easel. The actual commission sets the symbol.
+  beam([-12,-d+3],[-12,-d-27],4)
+  s.rect(-24,-d-31,25,24,ink)
+  for(let i=0;i<4;i++){
+    const x=-23+i*6
+    s.rect(x,-d-30,5,22,i%2?fir:oak)
+    s.stroke(x,-d-30,x,-d-9,honey)
+  }
   s.rect(-22,-d-29,21,20,0xffd69a)
-  s.line(-22,-d-30,-2,-d-30,rope)
-  for(const x of [-21,-3])for(const y of [-28,-10])s.dot(x,y-d,bark)
-  s.frame(row*6+1)
+  s.stroke(-22,-d-29,-2,-d-29,rope)
+  s.stroke(-2,-d-28,-2,-d-10,0xcf873f)
+  for(const x of [-21,-3])for(const y of [-28,-10]){
+    s.ellipse(x,y-d,.5,.5,bark);s.speck(x,y-d-.5,rope)
+  }
+}
+
+function back(w,h,d){
   for(const side of [-1,1]){
     for(let i=0;i<4;i++)brick(side*(i+1)*w/5,-d+(i+1)*d/5)
-    beam([side*w,0],[side*w,-h],5)
+    beam([side*w,0],[side*w,-h],4)
     beam([0,-d-h+5],[side*w,-h+5])
-    beam([0,-d-1],[side*w,-h+5])
-    beam([side*w,0],[0,-d-h+5])
+    beam([0,-d-1],[side*w,-h+5],3)
+    beam([side*w,0],[0,-d-h+5],3)
     lash(side*w,-h+5)
-    if(row>0)beam([0,-d-h/2],[side*w,-h/2])
+    if(h>40)beam([0,-d-h/2],[side*w,-h/2],3)
   }
-  beam([0,-d],[0,-d-h],5);lash(0,-d-h+5)
-  s.frame(row*6+2)
-  // Each platform projects towards the camera a little.
-  for(const side of [-1,1]){
-    const ax=side*w, bx=side*(w-17)
-    for(const x of [ax,bx]){
-      const y=(w-Math.abs(x))*.5
-      beam([x,y+1],[x,y-h],5)
-      s.line(x-1,y-h,x+1,y-h,rope)
-    }
-    beam([ax,-3],[bx,9-level],3)
-    for(let i=0;i<=level-12;i+=18){
-      beam([ax,-level+i],[bx,9-level+i],5)
-      for(const [x,y] of [[ax,0],[bx,9]])lash(x,y-level+i)
-    }
+  beam([0,-d],[0,-d-h],5)
+  lash(0,-d-h+5)
+}
+
+function deck(w,h,side){
+  const u=w-6,y=heel-h
+  const p=(a,b)=>[side*a,b]
+  const x=w-16,z=w+2
+  beam(p(x,13),p(z,y),3)
+  beam(p(z,4),p(x,y),3)
+  for(const a of [x,z]){
+    const v=a===z?6:14
+    brick(side*a,v)
+    beam(p(a,v),p(a,y-15),4)
+    lash(side*a,v-4)
   }
-  // Ladder against the near side.
-  for(const j of [0,8])beam([-w+j+11,16],[-w+j+4,-level-1],3)
-  for(let j=1;j<level+15;j+=5){
-    const x=-w+11-7*j/(level+16)
-    s.line(x,16-j,x+8,16-j,bark);s.line(x,15-j,x+8,15-j,light)
+  for(let i=y-9;i<=2;i+=20){
+    beam(p(z,i-4),p(x,i+4),3)
+    lash(z*side,i-4)
+    lash(x*side,i+4)
   }
-  s.frame(row*6+3)
-  beam([w+4,-h-24],[w+4,4],6)
-  beam([w+4,-h-6],[w-20,-h-18],4)
-  beam([w+5,-h-12],[w-23,-h-27],5)
-  beam([w+4,-h-16],[w+11,-h-6],4)
-  s.line(w+11,-h-9,w+11,-h+12,bark)
-  s.rect(w+7,-h+10,9,10,ink);s.rect(w+8,-h+11,7,8,stone[2])
-  s.line(w+8,-h+11,w+14,-h+11,stone[5])
-  lash(w+4,-h-13);lash(w+4,-h-6)
-  pulley(w-23,-h-27);pulley(w+4,-h-12)
-  s.line(w-23,-h-32,w+4,-h-17,rope)
-  s.line(w+8,-h-12,w+8,-10,bark);s.line(w+9,-h-12,w+9,-10,rope)
-  pulley(w+5,-10);s.line(w+4,-11,w+12,-14,ink);s.dot(w+12,-13,light)
-  s.frame(row*6+4)
-  for(const dir of [-1,1]){
-    s.line(dir*10,-3,0,-18,ink);s.line(dir*9,-3,0,-17,rope)
+  // A projecting deck with individual end grain and dovetailed rails.
+  for(let i=0;i<4;i++){
+    const a=side*(u-6.5+i*4.5)
+    s.exposed=true
+    s.poly([[a-2,y],[a+2,y],[a+2-side*4,y-8],[a-2-side*4,y-8]],i%2?0xc38651:0xdfa457,bark)
+    s.exposed=false
+    s.stroke(a-1,y-.5,a-1-side*3.5,y-7.5,light)
+    s.rect(a-2,y,4,3,ink)
+    s.line(a-1.5,y+.5,a+1,y+.5,oak)
+    s.stroke(a-2,y,a+1.5,y,light)
+    s.speck(a,y+1,bark)
   }
-  s.rect(-11,-5,23,6,ink)
-  for(let i=-9;i<11;i+=4)s.rect(i,-4,3,4,oak)
-  s.line(-10,-5,10,-5,light);s.line(-10,-2,10,-2,fir)
-  lash(0,-17)
-  s.frame(row*6+5)
-  for(const side of [-1,1]){
-    for(let i=0;i<w/8;i++){
-      brick(i*side*8,d-i*4)
-      if(i>2&&row)brick((i-0.5)*side*8,d-i*4-2)
+}
+
+function ladder(w,h,side){
+  const x=i=>side*(w+2-lean*i/h)
+  for(const d of [-6,6]){
+    beam([x(-3)+d,heel+3],[x(h)+d,heel-h],3)
+    beam([x(h)+d,heel-h],[x(h)+d,heel-h-16],3)
+    lash(x(h)+d,heel-h-13,1.5)
+  }
+  for(let j=0;j<=h;j+=rise){
+    const u=x(j),v=heel-j
+    beam([u-6,v+1],[u+6,v+1],2.5)
+    for(const a of [-6,6]){
+      s.speck(u+a,v+1,bark)
+      s.speck(u+a-.5,v+.5,rope)
     }
   }
 }
+
+function rig(w,h){
+  const x=w+9,y=-h-13
+  brick(x,6);brick(x+6,3)
+  beam([x,6],[x,y-13],6)
+  beam([x,y+10],[x-24,y-12],4)
+  beam([x+1,y],[x-33,y-16],5)
+  beam([x,y-1],[x+10,y+6],4)
+  cable(x+10,y+4,x+10,y+18)
+  brick(x+10,y+21)
+  brick(x+10,y+17)
+  lash(x,y);lash(x,y+9)
+  cable(x-33,y-21,x,y-5)
+  cable(x+4,y,x+4,-10)
+  pulley(x-33,y-16);pulley(x,y)
+  s.ellipse(x,-10,5,5,ink)
+  s.ellipse(x,-10,4,4,oak)
+  s.ellipse(x,-10,1,1,light)
+}
+
+function cradle(){
+  for(const dir of [-1,1])cable(dir*10,-3,0,-18)
+  s.rect(-12,-5,24,6,ink)
+  for(let j=0;j<6;j++){
+    const x=-11+j*4
+    s.rect(x,-4,3,4,j%2?oak:bark)
+    s.stroke(x,-4,x,-1,fir)
+  }
+  s.line(-11,-5,11,-5,light)
+  s.line(-11,-2,11,-2,fir)
+  for(const x of [-10,10]){
+    s.stroke(x,-5,x,-.5,ink);s.stroke(x+.5,-5,x+.5,-.5,stone[3])
+    s.speck(x,-3,rope)
+  }
+  lash(0,-17,1.5)
+}
+
+for(const [row,w] of widths.entries()){
+  const d=w/2,h=levels[row],i=row*8
+  reseed(319+row)
+  s.frame(i);ground(w,d)
+  s.frame(i+1);back(w,h,d)
+  s.frame(i+2);deck(w,h,-1);deck(w,h,1)
+  s.frame(i+3);rig(w,h)
+  s.frame(i+4);cradle()
+  s.frame(i+5)
+  for(const side of [-1,1]){
+    for(let j=0;j<w/8;j++){
+      brick(j*side*8,d-j*4)
+      if(j>2&&row)brick((j-.5)*side*8,d-j*4-2)
+    }
+  }
+  s.frame(i+6);ladder(w,h,-1)
+  s.frame(i+7);ladder(w,h,1)
+}
+s.winter('scaffold',2)
 s.save('scaffold')
+writeFileSync('game/art/scaffold_layout.gd','# Generated by artwork/scaffold.mjs\nextends RefCounted\n\n'+
+  'const WIDTHS := ['+widths+']\nconst LEVELS := ['+levels+']\nconst STEP := '+rise+'\nconst LEAN := '+lean+'\nconst HEEL := '+heel+'\n')
