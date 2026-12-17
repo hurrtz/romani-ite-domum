@@ -1,0 +1,101 @@
+extends SceneTree
+
+const Sim=preload("voyage.gd")
+const G=Sim.G
+const Store=Sim.Relay.FlagStore
+const Posts=Sim.Posts
+
+func _init() -> void:
+	exercise(false)
+	exercise(true)
+	ring()
+	print("PASS eight real places, inbound race, two mule baskets, ground pickup, replay, lifting a full stop and preventing gridlock")
+	quit()
+
+func exercise(with_mule: bool) -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	for b in s.sites.values(): b.paused=true
+	var start:=G.at(-3,1)
+	var end:=G.at(0,1)
+	var a:=G.at(-3,0)
+	var b:=G.at(-4,1)
+	assert(sim.pave(start,end)=="")
+	for door in [a,b]:
+		sim.put(door,"lodge",true)
+		s.sites[door].paused=true
+		s.sites[door].stock.grain=5
+	sim.reindex()
+	var total: int=sim.total_stock().grain
+	assert(Posts.quota(sim,start,3)=="" and Posts.quota(sim,end,0)=="")
+	if with_mule:
+		s.fortified[G.edge(start,a)]=true
+		sim.Relay.harness(sim)
+	for t in 150: sim.advance()
+	for i in 7: sim.request(a if i<3 else b,G.HOME,"grain")
+	var pair:=false
+	for t in 380:
+		sim.advance()
+		pair=pair or s.carriers.any(func(p):return p.mule and p.extra>=0 and p.loaded)
+		if Store.new(s).waiting.get(start,[]).size()==7: break
+	assert(pair==with_mule)
+	for t in 12: sim.advance()
+	assert(Store.new(s).count(start)==7)
+	# Two doors with three waiting parcels and just one place.
+	var key: int=s.serial
+	for src in [a,a,b]: sim.request(src,G.HOME,"grain")
+	sim.advance()
+	var store:=Store.new(s)
+	assert(store.waiting[start].size()==7 and store.arriving[start]==[key])
+	assert(s.freight[key+1].runner==-1 and s.freight[key+2].runner==-1)
+	for i in 120:
+		sim.advance()
+		assert(Store.new(s).valid(s))
+	assert(Store.new(s).waiting[start].size()==8 and s.freight.size()==10)
+	assert(sim.amount(a,"grain")+sim.amount(b,"grain")==2)
+	var stopped: Dictionary=s.duplicate(true)
+	assert(Posts.quota(sim,end,1)=="")
+	var approaching:=false
+	var lifted:=false
+	var replay:=Sim.new()
+	replay.restore(s.duplicate(true))
+	for i in 970:
+		sim.advance()
+		replay.advance()
+		store=Store.new(s)
+		assert(store.valid(s) and sim.total_stock().grain==total)
+		if not lifted:
+			for lane in s.carriers:
+				if lane.line.size()!=4 or lane.job<0: continue
+				if lane.loaded:
+					assert(approaching and store.count(start)==7)
+					lifted=true
+				elif lane.velocity!=0.0:
+					approaching=true
+					assert(store.waiting[start].size()==8 and store.count(start)==8)
+		if not s.freight: break
+	assert(lifted and s==replay.s and s.deliveries==10 and sim.amount(G.HOME,"grain")==total)
+	# Dismantling a full stop releases the two untouched reservations,
+	# while the eight parcels already there still reach their destination.
+	var cut:=Sim.new()
+	cut.restore(stopped)
+	assert(cut.remove_road(start)=="" and cut.closing and cut.s.freight.size()==8)
+	for i in 800:
+		cut.advance()
+		assert(Store.new(cut.s).valid(cut.s))
+		if not cut.closing: break
+	assert(not cut.closing and not cut.s.posts.has(start))
+	assert(cut.total_stock().grain==total and cut.s.deliveries==8 and not cut.s.freight)
+
+func ring() -> void:
+	var s:={"markers":{1:true,2:true,3:true},"sites":{0:true,4:true},"freight":{}}
+	for i in 23:
+		var road: Array=([1,2,4] if i<8 else ([2,3,4] if i<16 else [3,1,4]))
+		s.freight[i]={"path":road,"cursor":0,"aboard":true,"runner":-1}
+	s.freight[23]={"path":[0,3,1,4],"cursor":0,"aboard":false,"runner":-1}
+	var store:=Store.new(s)
+	assert(not store.open(s,3,23))
+	assert(store.open(s,3,10))
+	s.freight[6].path=[1,4]
+	assert(store.open(s,3,23))

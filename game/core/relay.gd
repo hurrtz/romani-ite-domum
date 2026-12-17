@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const FlagStore = preload("flag_store.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
@@ -98,6 +99,7 @@ static func forward(q: Dictionary, line: Array) -> bool:
 static func assign(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
+	var stores:=FlagStore.new(s)
 	for key in s.freight:
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
@@ -105,22 +107,26 @@ static func assign(town) -> void:
 		var p: Dictionary = s.carriers[owner(q,graph)]
 		if p.wait > 0 or p.loaded:
 			continue
+		var direction:=forward(q,p.line)
+		var dest:=FlagStore.target(p.line,direction)
+		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		if p.job == -1:
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
 			p.called = s.tick
-			p.forward = forward(q,p.line)
+			p.forward = direction
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
 			if first.good == "mule" or q.good == "mule":
 				continue
-			if first.path[first.cursor] != q.path[q.cursor] or p.forward != forward(q,p.line):
+			if first.path[first.cursor] != q.path[q.cursor] or p.forward != direction:
 				continue
 			p.extra = key
 		else:
 			continue
 		q.runner = p.id
+		if s.markers.has(dest): stores.reserve(dest,key)
 
 static func pickup(s: Dictionary, q: Dictionary) -> void:
 	if q.aboard:

@@ -35,6 +35,7 @@ func _init() -> void:
 	var snapshot:={}
 	var roster:={}
 	var log_id: int=s.serial-1
+	var crossed:=false
 	var retreat:=false
 	for i in 400:
 		sim.advance()
@@ -47,11 +48,14 @@ func _init() -> void:
 			snapshot=s.duplicate(true)
 		roster[lane.post]=lane.staff.duplicate()
 		if lane.post==middle:
-			for id in roster[start]:
-				if s.people[id].phase=="post":
-					retreat=true
-					assert(s.people[id].path.front()==middle and s.people[id].path.back()==start)
-	assert(roster.size()==3 and retreat and sim.amount(G.HOME,"log")==4)
+			assert(lane.line.has(middle) and lane.line.has(start))
+			if not lane.loaded and lane.velocity!=0.0:
+				crossed=true
+				assert(sim.Relay.FlagStore.grounded(s,q) and q.path[q.cursor]==start)
+				assert(roster[start].all(func(id):return s.people[id].phase=="ready"))
+			if lane.loaded and lane.velocity!=0.0 and crossed:
+				retreat=true
+	assert(roster.size()==3 and crossed and retreat and sim.amount(G.HOME,"log")==4)
 	assert(roster[start].all(func(id):return id not in roster[middle] and id not in roster[end]))
 	var repeat:=Sim.new()
 	repeat.restore(snapshot)
@@ -74,5 +78,5 @@ func _init() -> void:
 	assert(s.posts[end].crew.is_empty() and s.posts[middle].crew==roster[middle])
 	for id in roster[end]: assert(s.people[id].phase=="idle")
 	for id in roster[middle]: assert(s.people[id].phase=="ready")
-	print("PASS chosen quotas, eight real walks from home, a blocked log, three distinct teams, empty returns, lighter goods and exact replay")
+	print("PASS chosen quotas, eight real walks from home, a blocked log, three distinct teams, empty approaches, lighter goods and exact replay")
 	quit()

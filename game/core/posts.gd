@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Residents = preload("residents.gd")
+const FlagStore = preload("flag_store.gd")
 const G = Residents.G
 const Trades = Residents.Trades
 const AUTO := -1
@@ -50,12 +51,12 @@ static func trim(town, post: Dictionary, n: int) -> void:
 			continue
 		depart(town,post,id)
 
-# The sender's flag serves its outward journey. A door shares the
+# The receiving crew walks to the last flag for the load. A door shares the
 # adjacent flag. A pack animal works both directions from its own stop.
 static func base(s: Dictionary, p: Dictionary, q: Dictionary) -> int:
 	if p.mule:
 		return s.mules[p.pack].site
-	if s.posts.has(p.line.back()) and p.line.find(q.path[q.cursor+1])<p.line.find(q.path[q.cursor]):
+	if s.posts.has(p.line.back()) and p.line.find(q.path[q.cursor+1])>p.line.find(q.path[q.cursor]):
 		return p.line.back()
 	return p.line.front()
 
@@ -83,13 +84,17 @@ static func hire(town, pool, cell: int, n: int) -> bool:
 static func staff(town, pool) -> void:
 	var s: Dictionary=town.s
 	var queue := {}
+	var stores:=FlagStore.new(s)
 	for post in s.posts.values():
 		post.need=0
 		post.erase("finishing")
-	for q in s.freight.values():
+	for key in s.freight:
+		var q: Dictionary=s.freight[key]
 		if q.runner>=0:
 			continue
 		var p: Dictionary=s.carriers[town.Relay.owner(q,town.sections)]
+		var dest:=FlagStore.target(p.line,town.Relay.forward(q,p.line))
+		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		var cell:=base(s,p,q)
 		var post: Dictionary=s.posts[cell]
 		post.need=maxi(post.need,need(town,p,q))
