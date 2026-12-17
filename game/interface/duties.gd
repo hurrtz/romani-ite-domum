@@ -149,6 +149,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		return "Checking a delivery" if Workshop.Porches.transfer(town,cell) else "Keeping stock"
 	if b.progress<=0:
 		if not town.missing(cell).is_empty():return "Waiting for supplies"
+		if b.kind=="pavilion" and town.Fair.active(town.s,cell).get("stage")=="arriving":return "Welcoming visitors"
 		if b.kind=="stall" and not b.sale.pair:return "Waiting for surplus" if b.sale.good else "Waiting for a listing"
 		if b.kind=="factor" and b.order<0:return "Waiting for an order"
 		if b.kind=="yard" and town.s.has("launch_tick"):return "Launch complete"

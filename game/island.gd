@@ -1,5 +1,6 @@
 extends Node2D
 
+const Invitations = preload("interface/invitations.gd")
 const Selling = preload("interface/selling.gd")
 const Inquiries = preload("interface/inquiries.gd")
 const Census = preload("interface/census.gd")
@@ -563,7 +564,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["crate","fit","choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -731,6 +732,8 @@ func act(command: String) -> void:
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
 		"speed": set_speed(int(arg))
+		"fairs","host","withdraw":
+			Invitations.handle(self,parts[0],arg)
 		"selling","sellgood","sellkeep","sellstart","sellstop":
 			selling.handle(self,parts[0],arg)
 		"merchants":
@@ -754,7 +757,9 @@ func act(command: String) -> void:
 			if reason:
 				tell(reason)
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
-		"hold": sim.s.sites[selected].paused = not sim.s.sites[selected].paused
+		"hold":
+			if sim.Fair.locked(sim.s,selected):tell("Wait for the fair to finish")
+			else:sim.s.sites[selected].paused = not sim.s.sites[selected].paused
 		"retire": modal = "confirm"
 		"demolish":
 			var reason := sim.retire(selected)

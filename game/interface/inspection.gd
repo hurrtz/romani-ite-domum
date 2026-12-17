@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
+const Invitations = preload("invitations.gd")
 const Selling = preload("selling.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
@@ -65,6 +66,9 @@ static func details(sim, cell: int) -> String:
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
 	match b.kind:
+		"pavilion":
+			var f:Dictionary=sim.Fair.active(sim.s,cell)
+			return sim.Fair.EVENTS[f.guest].name+"   ·   %d shells"%sim.Fair.PAY if f else "Fairs held here   ·   %d"%b.output
 		"stall":
 			return "%d goods sold   ·   %d shells earned"%[sim.Surplus.LOT*b.output,b.sale.paid]
 		"factor":
@@ -105,6 +109,12 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
+		"pavilion":
+			var f:Dictionary=sim.s.get("fair",{})
+			if not f or not is_same(sim.s.sites[f.site],b):return -1.
+			if f.stage=="open":return b.progress/sim.work_seconds(b)
+			if f.stage=="supply":return -1.
+			return (sim.s.tick-f.since)/float(sim.Fair.duration(f))
 		"stall": return b.progress/sim.work_seconds(b) if b.sale.pair else -1.0
 		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
 		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
@@ -202,7 +212,7 @@ static func stores(on, p: Vector2) -> void:
 	var width := 330.0 / Book.SHELVES.size()
 	for i in Book.SHELVES.size():
 		var tab: String = Book.SHELVES.keys()[i]
-		on.button(Rect2(p+Vector2(i*width,0),Vector2(width-4,33)),tab,"shelf/"+tab,shelf==tab,"","",13)
+		on.button(Rect2(p+Vector2(i*width,0),Vector2(width-4,33)),tab,"shelf/"+tab,shelf==tab,"","",12)
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]
@@ -297,6 +307,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 		on.write("Trained here   %d"%b.output,p.x+4,p.y+150,15,on.IVORY,on.heavy)
 		if not on.game.watching:
 			on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a picket, watch post, fort or citadel near your border","shield",15)
+	if b.kind=="pavilion" and b.ready and not b.closing:
+		Invitations.details(on,cell,p)
 	if b.kind=="stall" and b.ready and not b.closing:
 		Selling.details(on,b,p)
 	if b.kind=="factor" and b.ready and not b.closing:
@@ -329,6 +341,8 @@ static func controls(on, cell: int, p: Vector2) -> void:
 	var row := Rect2(p,Vector2(326,36))
 	if game.watching:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Visiting Gullhaven  ·  Return","visit",true)
+	elif sim.Fair.locked(sim.s,cell):
+		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
 	elif cell == G.HOME:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Stock and trade","ledger",false,"","chart")
 	elif not b.closing:
