@@ -40,6 +40,14 @@ static func order(sim, index: int) -> bool:
 	return true
 
 static func expand(sim) -> void:
+	# Sixteen posts in the plan. Six beds in the north reach the last
+	# treasure (9.9 plots). Six in the south leave five volunteers.
+	# Choose each target as soon as the building opens, independently
+	# of which of the two construction crews happens to finish first.
+	for site in [NORTH,SOUTH]:
+		var citadel: Dictionary = sim.s.sites[site]
+		if citadel.ready and citadel.beds>6:
+			assert(Watch.set_staff(sim,site,6)=="")
 	if sim.count("house",false) == 3 and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:
