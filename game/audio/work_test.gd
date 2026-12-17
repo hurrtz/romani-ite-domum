@@ -70,10 +70,27 @@ func run() -> void:
 	sim.begin(144,"village")
 	# Cues follow the trip rather than the texture or the rendered speed.
 	var trips:=0
+	var heard:={}
+	var frame_hits:=0
 	for kind in sim.Blueprint.PLANS:
 		var beats:=0
 		for i in sim.Blueprint.seconds(kind)*sim.HZ:
 			var clip:=Work.builders(kind,i*sim.STEP,(i+1)*sim.STEP)
+			if clip:heard[clip]=true
+			var end:float=(i+1)*sim.STEP-sim.Blueprint.grade(kind)
+			for j in Work.Assembly.sections(kind):
+				var span:=Work.Assembly.framing(kind,j)
+				if end<span.x or end-sim.STEP>=span.y:continue
+				assert(clip not in ["hammer","mallet"])
+				if clip in ["strain","sill"]:
+					var f:=Work.Assembly.SWING if clip=="strain" else Work.Assembly.LOWER_SILL
+					var at:=lerpf(span.x,span.y,f/float(Work.Assembly.PICKS))
+					assert(at<=end+.0001 and at>=end-sim.STEP-.0001)
+					frame_hits+=1
+			if clip in ["hammer","mallet"]:
+				var right:=clip=="mallet"
+				var phase:=Work.Assembly.swing(end-.05,right)
+				assert(floori(phase*8) in [4,5,6])
 			if clip=="winch":
 				var stage:=sim.Blueprint.built(kind,(i+1)*sim.STEP)
 				var view:=Work.Assembly.place(kind,stage,sim.Book.COST[kind])
@@ -81,7 +98,8 @@ func run() -> void:
 				beats+=1
 		assert(beats==(Work.Assembly.batches(kind).size() if sim.Blueprint.crew(kind)>=4 else 0))
 		trips+=beats
-	print("One pulley cue as each of %d loaded trays begins to rise"%trips)
+	assert(frame_hits>=150 and heard.has_all(["hammer","mallet","strain","sill","winch","rake"]))
+	print("%d pulley cues and %d frame cues, both hammer strokes stop while carrying"%[trips,frame_hits])
 	var next := G.at(-2,2)
 	assert(sim.build(next,"saw")=="")
 	var played := []

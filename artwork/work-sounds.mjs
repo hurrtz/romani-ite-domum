@@ -102,9 +102,54 @@ rustle(0,.36,1.08,.38,84); rustle(.36,.3,.78,.28,60)
 hit(.027,336,[1,1.86],.32,.19,.53);hit(.38,298,[1,2.32],.24,.15,.86)
 finish()
 
-begin('hammer',.54)
-hit(0,181,[1,1.4,2.31],.63,.29,.85)
-hit(.007,922,[1,1.51,2.7,3.86,6.1],.36,.51,.61)
+// A wooden cavity responds to each impact, reflecting sound off a
+// nearby wall. The two carpenters use a metal head and a wooden maul.
+function knock(at,weight,level,hard){
+  const n=weight,edge=hard?.71:.36
+  hit(at,128*n,[1,1.66,2.38,4.27,6.32,8.7],level*.73,.165,edge)
+  hit(at+.006,411*n,[1,2.9,4.51,6.1],level*.39,.10,edge*.72)
+  hit(at+.002,937*n,[1,1.67,2.54,4.46],level*(hard?.29:.1),hard?.19:.071,.48)
+  rustle(at,.038,level*1.23,edge*.57)
+  rustle(at+.012,.076,level*1.26,.14)
+  let prev=0
+  for(let i=0;i<rate*.21;i++){
+    const j=i+Math.round(at*rate)
+    prev=prev*.75+data[j]*.25
+    data[j+roundTime(.043)]+=prev*.22
+    data[j+roundTime(.083)]+=prev*.087
+  }
+}
+function roundTime(t){return Math.round(t*rate)}
+begin('hammer',.36)
+knock(.004,1.23,.74,true)
+hit(.021,1652,[1,1.54,2.31],.074,.34,.24)
+finish()
+
+begin('mallet',.39)
+knock(.026,.91,.94,false)
+hit(.077,278,[1,1.74,2.49],.16,.11,.44)
+finish()
+
+begin('sill',.67)
+knock(.014,.78,.85,false)
+knock(.081,.85,.58,false)
+hit(.126,112,[1,2.62,3.575,5.1],.22,.33,.55)
+rustle(.018,.27,.68,.15)
+for(let i=0;i<13;i++)hit(.109+.277*random(),201+random()*260,[1,1.38,2.52],random()*.138,.046,.53)
+finish()
+
+begin('strain',.81)
+rustle(.027,.69,.78,.17,12)
+for(let i=0;i<24;i++){
+  const u=i/24
+  const p=.041+.66*u+.007*noise()
+  const tone=282+127*u+noise()*28+26*sine(14*u)
+  const gain=(.15+.19*random())*sine(Math.PI*u)**.5
+  hit(p,tone,[1,2.77,3.2,5.92],gain,.109,.42)
+  hit(p+.006,tone*.63,[1,2.37,4.53],gain*.48,.146,.3)
+  if(i>=5&&i<17)hit(p+.009,tone*1.87,[1,2.56],.09,.098,.15)
+}
+rustle(.15,.43,.18,.42,65)
 finish()
 
 begin('granite',.36)

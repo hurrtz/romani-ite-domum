@@ -16,6 +16,19 @@ const PICKS := 94
 const SWING := 13
 const LOWER_SILL := 76
 
+# Impact times in a short two-person rhythm. After an impact, the
+# resting pose holds until the next backswing.
+const BAR := 6.4
+const BEATS := [[.49,1.23,1.89,3.22,3.84,4.46,5.48],[.78,1.52,2.52,3.14,4.15,4.91,5.94]]
+
+static func swing(time: float, right: bool) -> float:
+	var phase := fposmod(time,BAR)
+	for contact in BEATS[int(right)]:
+		var d: float = phase-contact
+		if d>=-.36 and d<.2:
+			return clampf(.6875+d/.56,0,.99)
+	return .94
+
 static func sections(kind: String) -> int:
 	return 2 if Plans.crew(kind)>=4 else 1
 

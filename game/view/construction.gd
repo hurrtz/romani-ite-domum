@@ -222,7 +222,7 @@ static func frames(on, p: Vector2, data: Dictionary) -> void:
 		return
 	for side in [-1,1]:
 		var foot := start+Vector2(side*26,9)
-		var clock := t+(.54 if side>0 else .03)
+		var clock := Assembly.swing(t,side>0)
 		Craft.hand(on,6 if side<0 else 1,foot,Pen.Pose.STRIKE,clock,side>0)
 		Craft.mallet(on,foot,clock,-side)
 

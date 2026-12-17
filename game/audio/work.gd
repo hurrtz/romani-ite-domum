@@ -7,6 +7,7 @@ const Party = preload("../core/expedition.gd")
 const Assembly = preload("../core/assembly.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
+	"mallet":preload("work/mallet.wav"),"strain":preload("work/strain.wav"),"sill":preload("work/sill.wav"),
 	"winch":preload("work/winch.wav"),
 	"belfry":preload("work/belfry.wav"),
 	"breath":preload("work/breath.wav"),"crystal":preload("work/crystal.wav"),"hoop":preload("work/hoop.wav"),
@@ -73,7 +74,7 @@ const SOUNDS := {
 	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
-const TRIM := {"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
+const TRIM := {"mallet":-4.0,"hammer":-3.5,"strain":-7.5,"sill":-2.0,"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"hoop":-2.0,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
 	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
@@ -132,7 +133,21 @@ static func builders(kind: String, old: float, progress: float) -> String:
 			var now := Assembly.course(stage,count,lift)
 			if crossed(prev,now,Assembly.RISE,1.0):
 				return "winch"
-	return "hammer" if crossed(old,progress,grade+.5,1.0) else ""
+	var time := progress-grade
+	var before := old-grade
+	for i in Assembly.sections(kind):
+		var span := Assembly.framing(kind,i)
+		if time<span.x or before>=span.y:
+			continue
+		var step := (span.y-span.x)/Assembly.PICKS
+		if crossed(before,time,span.x+Assembly.LOWER_SILL*step):
+			return "sill"
+		return "strain" if crossed(before,time,span.x+Assembly.SWING*step) else ""
+	for hand in 2:
+		for contact in Assembly.BEATS[hand]:
+			if crossed(before,time,contact,Assembly.BAR):
+				return "mallet" if hand else "hammer"
+	return ""
 
 static func work(town, cell: int, old: float) -> String:
 	var b: Dictionary = town.s.sites[cell]
