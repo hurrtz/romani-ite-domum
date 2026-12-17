@@ -10,10 +10,10 @@ The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was vi
 
 ## Roads and flags
 
-- [ ] Store actual road links. Prevent a bend, long road, parallel road or building next door from adding an unwanted stop. Route along connected links only. Let the player select each endpoint and add a flag on a road.
-- [ ] Inspect and destroy any flag. Preview all the attached stretches and preserve neighbouring flags, buildings and unrelated roads. Return actual residents and pack mules to their homes and the Hall. Keep goods safe, make disconnected sites wait and allow reconnection.
-- [ ] Limit each flag to eight goods. Show every parcel waiting on the ground, the next crew coming to get it, and the difference between inbound and occupied places. Test simultaneous arrivals, empty approaches, paired cargo, two-way congestion and demolition.
-- [ ] Check isolated flags, winding paths, close parallel roads, a single link, a fork, disconnection and removal during a delivery. Exercise the pointer and save and resume during a return.
+- [x] Store actual road links. Prevent a bend, long road, parallel road or building next door from adding an unwanted stop. Route along connected links only. Let the player select each endpoint and add a flag on a road.
+- [x] Inspect and destroy any flag. Preview all the attached stretches and preserve neighbouring flags, buildings and unrelated roads. Return actual residents and pack mules to their homes and the Hall. Keep goods safe, make disconnected sites wait and allow reconnection.
+- [x] Limit each flag to eight goods. Show every parcel waiting on the ground, the next crew coming to get it, and the difference between inbound and occupied places. Test simultaneous arrivals, empty approaches, paired cargo, two-way congestion and demolition.
+- [x] Check isolated flags, winding paths, close parallel roads, a single link, a fork, disconnection and removal during a delivery. Exercise the pointer and save and resume during a return.
 
 ## Assignments
 
@@ -26,5 +26,5 @@ The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was vi
 ## Verification
 
 - [ ] Check scarce workers, unavailable tools, a queue for one specialist, nearby reuse, pausing, multi-worker priority, cancellation on each leg, removing a home, safe route edits and simultaneous handoffs. Cover food, equipment, in-flight reservations and idling.
-- [ ] Upgrade previous games, both shores in a race, chapter saves and interrupted trips. Reject invalid or duplicate assignments and prove deterministic continuation. Keep the player’s saves untouched.
+- [x] Upgrade previous games, both shores in a race, chapter saves and interrupted trips. Reject invalid or duplicate assignments and prove deterministic continuation. Keep the player’s saves untouched.
 - [ ] Exercise the guide, campaign, bare shore, large trading town, military, all four communities and all five coasts. Measure live simulation time and frame cost. Inspect close-up walks, handoffs and tools from the game. Package, check and open the signed Mac build. Consolidate the rules and decisions into their owners.

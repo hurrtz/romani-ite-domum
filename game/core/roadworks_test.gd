@@ -3,6 +3,7 @@ extends SceneTree
 const Sim = preload("voyage.gd")
 const G = Sim.G
 const Posts=Sim.Posts
+const Disk=preload("../storage/saves.gd")
 
 func _init() -> void:
 	var sim:=Sim.new()
@@ -55,7 +56,10 @@ func _init() -> void:
 	assert(s.has("cuts") and s.freight.has(key) and not s.freight.has(key+1))
 	assert(sim.amount(door,"log")==1)
 	var replay:=Sim.new()
-	replay.restore(s.duplicate(true))
+	var disk:=Disk.new()
+	var job:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	assert(disk.valid(job))
+	replay.restore(bytes_to_var(var_to_bytes(s)))
 	for i in 260:
 		sim.advance()
 		replay.advance()
@@ -70,7 +74,8 @@ func _init() -> void:
 		var resident: Dictionary=s.people[id]
 		assert(resident.phase=="back" and resident.path.back()==resident.home)
 	var returning:=Sim.new()
-	returning.restore(s.duplicate(true))
+	assert(disk.valid(job))
+	returning.restore(bytes_to_var(var_to_bytes(s)))
 	for i in 150:
 		sim.advance()
 		returning.advance()

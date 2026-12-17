@@ -4,6 +4,7 @@ const Sim=preload("voyage.gd")
 const G=Sim.G
 const Store=Sim.Relay.FlagStore
 const Posts=Sim.Posts
+const Disk=preload("../storage/saves.gd")
 
 func _init() -> void:
 	exercise(false)
@@ -54,7 +55,16 @@ func exercise(with_mule: bool) -> void:
 		assert(Store.new(s).valid(s))
 	assert(Store.new(s).waiting[start].size()==8 and s.freight.size()==10)
 	assert(sim.amount(a,"grain")+sim.amount(b,"grain")==2)
-	var stopped: Dictionary=s.duplicate(true)
+	var file:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	var disk:=Disk.new()
+	assert(disk.valid(file))
+	var invalid: Dictionary=file.duplicate(true)
+	var spare: Dictionary=invalid.state.freight[key+1]
+	invalid.state.sites[spare.from].stock.grain-=1
+	spare.aboard=true
+	spare.cursor=1
+	assert(not disk.valid(invalid))
+	var stopped: Dictionary=bytes_to_var(var_to_bytes(s))
 	assert(Posts.quota(sim,end,1)=="")
 	var approaching:=false
 	var lifted:=false
