@@ -61,6 +61,10 @@ Felled trees leave stumps until a forester replants them. Show wild animals and 
 
 Start at an island menu with a campaign and configurable free play. Offer a choice of landscape, island size, resource richness and starting stock. Give the five chapters distinct shores. Let each community settle any landscape in free play. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
 
+## Following an order
+
+**Decision · 2026-12-17.** Let people follow a shortage from a building through the workshops that supply it. Show the next practical step on this island. Keep the player in charge of where to build, change an order or import a good. When a delivery has already been arranged, let the player follow that particular load.
+
 ## Domain ownership
 
 - [Island rules](game/core/SPEC.md) define placement, the workforce, cargo, trade and the race.
