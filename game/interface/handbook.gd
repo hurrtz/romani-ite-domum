@@ -15,6 +15,9 @@ const TOPICS := [
 	["meal","Harvest","From clay to a banquet"],
 	["caravan","Allied villages","Visit an ally again"],
 	["tracks","Woodland","From the forest to the village"],
+	["furniture","Building a town","Room for three families"],
+	["oil","Preserving food","Stores for a long journey"],
+	["scales","Merchant orders","Supplying the hinterland"],
 	["treaty","Four peoples","People of the four shores"],
 	["book","Controls","Around the island"]
 ]
@@ -30,7 +33,7 @@ const LESSONS := [
 		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
-		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. A home takes meat, fish or bread every 42 seconds if it can. Fed households speed up deliveries across the island."],
+		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
 		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","Choose a good on the top bar. Free stock can leave now. Other goods may be on the road or held for a job. Open Production map for all the ingredients. Give a waiting site high priority."]
 	],
@@ -73,6 +76,21 @@ const LESSONS := [
 		["forester","sapling","Start a grove","Woodcutters leave stumps. Place a free forester’s hut within five plots. Foresters replant stumps on their own. Choose Plant a grove to mark empty meadows. Saplings take 32 seconds to mature."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. Feed households and supply the tannery with hides and water. If the hunter stops, check which rack is full."]
+	],
+	[
+		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the joinery, two planks and one fitting make two pieces of furniture."],
+		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
+		["terrace","person","Build a terrace","Choose Terraced homes under Village. Bring four planks, five stone, two panes and two pieces of furniture. Three households gain a home, with room for nine more deliveries and six recruits."]
+	],
+	[
+		["curer","cured","Keep the catch","Place the salting house near a hunter and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],
+		["oil","oil","Fill the jars","Find the olive grove and oil press under Harvest. Water the trees from a well. Press two loads of olives with one pot from the pottery for two jars of oil."],
+		["quartermaster","ration","Supply the expedition","A cooper makes two barrels from two planks and one fitting. Send one barrel, two loaves, two portions of cured meat and one oil to a quartermaster for ten provision packs."]
+	],
+	[
+		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six orders for shells. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
+		["store","chest","Keep supplies nearby","Place a storehouse close to a busy workshop and choose a good. Up to eight units wait here. Nearby orders take the shortest route. Switch goods to send the previous stock back."],
+		["saddler","harness","Outfit the mules","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one mule team an extra 15% speed."]
 	]
 ]
 const SHORTCUTS := [
@@ -108,7 +126,13 @@ static func links(game, page: int) -> Array:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
 			return [["sapling","Forester’s hut","choose/forester"],["tracks","Hunter’s hut","choose/hunter"]]
-		11: return [["book","Island charter","charter"],["home","New island…","new"]]
+		11: return [["furniture","Make furniture","chain/furniture"],["glass","Blow glass","chain/glass"]]
+		12: return [["cured","Cure meat","chain/cured"],["oil","Press oil","chain/oil"]]
+		13:
+			if game.watching:
+				return [["home","Back to my island","visit"]]
+			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
+		14: return [["book","Island charter","charter"],["home","New island…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:

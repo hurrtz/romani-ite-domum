@@ -47,6 +47,16 @@ func run() -> void:
 	await frame("partners")
 	hit("council")
 	assert(game.modal=="council")
+	for page in [11,12,13]:
+		for link in Guide.links(game,page):
+			game.act("topic/"+str(page))
+			await frame(link[0])
+			hit(link[2])
+			var id: String = link[2].get_slice("/",1)
+			if link[2].begins_with("chain/"):
+				assert(game.modal=="recipes" and game.recipes.focus==id)
+			else:
+				assert(game.tool=="build" and game.kind==id)
 	for mode in game.Sim.MODES:
 		for culture in 4:
 			var town = game.Sim.new()
@@ -72,6 +82,9 @@ func run() -> void:
 	hit("topic/9")
 	await frame("guest-partners")
 	assert(not game.hud.hits.any(func(row): return row[1]=="council"))
+	hit("topic/13")
+	await frame("guest-orders")
+	assert(not game.hud.hits.any(func(row): return row[1] in ["choose/factor","choose/store"]))
 	hit("visit")
 	assert(not game.watching and game.modal=="")
 	game.sim.s.ribbon = true

@@ -44,7 +44,7 @@ Open Council with E or click a discovered landmark. Each rumour gives a bearing.
 
 ## Island handbook
 
-Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Twelve illustrated chapters cover building, transport, food, trades, metals, the watch, council, shipping, the harvest, allied villages, the four peoples and controls. Open the production maps for meals and cider from the harvest page. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.
+Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. Sixteen illustrated chapters cover building, transport, food, trades, metals, the watch, council, shipping, the harvest, allied villages, woodland, terraces, preserving food, merchant orders, the four peoples and controls. Link directly to production maps for meals, cider, furniture, glass, cured meat and oil. From Merchant orders, allow a player to pick a storehouse or a trading house site. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.
 
 ## Inspecting a work site
 
