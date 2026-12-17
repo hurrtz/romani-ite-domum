@@ -12,6 +12,12 @@ uniform float shower;
 uniform float elapsed;
 uniform vec4 tint : source_color;
 
+const int FJORDS = 1;
+const int SAVANNA = 2;
+const int WETLANDS = 3;
+const int STRAIT = 4;
+
+
 float rand_at(vec2 p) {
 	vec3 v = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	v += dot(v, v.yzx + 33.33);
@@ -70,29 +76,124 @@ float height_at(vec2 p) {
 	return level;
 }
 
-vec3 meadow(vec2 w, float shore, float grain, float detail, float slope) {
-	float patch = noise_at(w * vec2(0.008, 0.014)) * 0.56 + slope * 0.32;
-	patch += (detail - 0.5) * 0.16 + grain * 0.14;
+// The shore is continuous in grid space. Paint material in world pixels.
+// Patches range from hollows through grass to high, dry ground.
+vec3 upland(vec2 w, float shore, float grain, float detail, float slope) {
+	float wash = noise_at(w * vec2(.0038, .0065) + mod(island_seed,113.0));
+	float patch = noise_at(w * vec2(.008, .014)) * .51 + slope * .29 + wash * .13;
+	patch += (detail - .5) * .155 + grain * .118;
 	patch = floor(patch * 16.0) / 16.0;
-	vec3 grass = mix(vec3(0.155, 0.391, 0.222), vec3(0.641, 0.771, 0.264), patch);
-	grass += vec3(0.093, 0.039, -0.02) * smoothstep(0.58, 0.83, patch);
-	if (year == 1.0) { grass += vec3(0.064, 0.012, -0.033); }
-	if (year == 2.0) { grass += vec3(0.215, 0.018, -0.015); }
-	if (year == 3.0) {
-		float frost = noise_at(w * vec2(0.012,0.023))*0.73 + noise_at(w*0.066)*0.27;
-		frost += grain * 0.13 - (1.0-snow)*0.6;
-		grass *= mix(vec3(1.0), vec3(0.88, 0.89, 1.22), snow);
-		vec3 ice = mix(vec3(0.648,0.753,0.81),vec3(0.98, 0.986, 0.894),floor(detail*4.0)*0.15+grain*0.39+0.14);
-		grass = mix(grass,ice,smoothstep(0.314,0.568,frost));
+	vec3 grass = mix(vec3(.155,.391,.222), vec3(.641,.771,.264), patch);
+	grass += vec3(.093,.039,-.02) * smoothstep(.58,.83,patch);
+	vec3 late = vec3(.215,.018,-.015);
+	if (landscape == FJORDS) {
+		grass = mix(vec3(.102,.306,.309),vec3(.562,.726,.352), patch);
+		grass += vec3(.11,.06,-.034) * smoothstep(.51,.84,patch);
+		float lichen = wash*.7 + slope*.2 + grain*.1;
+		grass = mix(grass,vec3(.54,.65,.53),smoothstep(.65,.94,lichen)*.65);
+		late = vec3(.18,.022,-.042);
+	} else if (landscape == SAVANNA) {
+		float gold = smoothstep(.20,.82,patch);
+		grass = mix(vec3(.464,.483,.184),vec3(.952,.788,.305),gold);
+		float bare = wash*.44 + slope*.20 + detail*.075 + grain*.04 + (.9-patch)*.4;
+		vec3 ochre = mix(vec3(.672,.335,.164), vec3(.967,.656,.283), slope*.6 + detail*.27 + grain*.13);
+		grass = mix(grass,ochre,smoothstep(.537,.643,bare));
+		late = vec3(.066,-.062,.018);
+	} else if (landscape == WETLANDS) {
+		grass = mix(vec3(.084,.36,.225), vec3(.689,.849,.285), patch);
+		float damp = .72*smoothstep(.2,.8,wash+detail*.16) + .28*(1.0-slope);
+		grass = mix(grass, vec3(.116,.424,.289),smoothstep(.31,.9,damp)*.54);
+		grass += vec3(.086,.048,.02) * step(.61,patch);
+		late = vec3(.213,.043,-.055);
+	} else if (landscape == STRAIT) {
+		grass = mix(vec3(.156,.322,.283), vec3(.697,.704,.296), patch);
+		float heather = noise_at(w*vec2(.01,.027)+slope*.07)*.45 + wash*.4 + detail*.12 + grain*.09;
+		grass = mix(grass,vec3(.604,.403,.395),.62*smoothstep(.63,.86,heather));
+		late = vec3(.142,.044,.017);
 	}
-	float blade = rand_at(floor(w / vec2(3.0, 1.0)));
-	if (blade > 0.97) { grass += vec3(0.09, 0.085, 0.02); }
-	if (blade < 0.025) { grass -= vec3(0.074, 0.065, 0.0); }
-	vec3 sand = mix(vec3(0.83, 0.624, 0.329), vec3(1.0, 0.88, 0.569), detail * 0.7 + grain * 0.3);
-	if (shore < 0.11) { sand *= vec3(0.91, 0.92, 0.93); }
-	if (shore + (detail - 0.52) * 0.25 + 0.07 * grain < 0.46) { return sand; }
-	if (shore < 0.64) { grass = mix(grass, vec3(0.84, 0.77, 0.34), 0.36); }
+	if (year == 1.0) { grass += vec3(.06,.018,-.026); }
+	if (year == 2.0) { grass += late; }
+	if (year == 3.0) {
+		float frost = noise_at(w * vec2(.012,.023))*.73 + noise_at(w*.066)*.27;
+		frost += grain*.13 - (1.0-snow)*.6;
+		grass *= mix(vec3(1.0), vec3(.88,.89,1.22), snow);
+		vec3 ice = mix(vec3(.648,.753,.81), vec3(.98,.986,.894),floor(detail*4.0)*.15+grain*.39+.14);
+		grass = mix(grass,ice,smoothstep(.314,.568,frost));
+	}
+	float blade = rand_at(floor(w / vec2(3.0,1.0)));
+	if (blade > .967) { grass += vec3(.09,.085,.02); }
+	if (blade < .024) { grass -= vec3(.074,.065,0.0); }
 	return grass;
+}
+
+// A broken line of projecting and recessed crags. Vertical joints run
+// through several layers. Shade the little ledges on their lower edge.
+vec3 shingle(vec2 w, float face, float grain, float detail, float slope, vec2 normal) {
+	float x = w.x + w.y*.118 + (detail-.5)*2.0 + slope*5.0;
+	float y = w.y - slope*2.7 + detail*1.6;
+	float pitch = noise_at(vec2(x*.032,0.0));
+	float joint = x*.064 + 1.43*pitch + noise_at(vec2(y*.022,x*.027))*.96;
+	float block = rand_at(vec2(floor(joint),5.0));
+	float layer = y*.121 + block*1.92 - x*.021 + grain*.15 + .63*noise_at(w*.082);
+	float split = rand_at(vec2(floor(joint),floor(layer)));
+	float edge = fract(joint+floor(layer*.4)*.123);
+	float lit = .45 + .32*(block-.47) + .25*(split-.5) + .14*detail + grain*.072;
+	lit += clamp(normal.x*.19,-.165,.175);
+	if (edge < .28) { lit += .093; }
+	if (edge > .67) { lit -= .144; }
+	if (fract(layer) < .24) { lit += .121; }
+	if (edge > .92 || (fract(layer) > .827 && split < .64)) { lit -= .18; }
+	if (edge < .115 && split > .4) { lit += .141; }
+	lit *= .59 + .41*smoothstep(0.0,.38,face);
+	if (face > .86) { lit-=.176; }
+	if (face < .062 || face > .969) { lit-=.101; }
+	lit = clamp(floor(lit*8.0)*.125,.0,1.0);
+	vec3 result = mix(vec3(.091,.133,.191),vec3(.765,.814,.777),lit);
+	if (landscape == STRAIT) { result = mix(vec3(.174,.148,.176),vec3(.904,.776,.606),lit); }
+	if (landscape == SAVANNA) { result = mix(vec3(.327,.108,.103),vec3(.994,.716,.36),lit); }
+	if (landscape != SAVANNA && face+slope*.55-grain*.2 > 1.17) { result *= vec3(.84,.95,.66); }
+	return result;
+}
+
+vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 normal, float apron) {
+	float texture_shade = .76*detail+.24*grain;
+	float shelf = .39 + (.43-detail)*.255 + (.5-grain)*.088 + (.5-slope)*.21;
+	float face = 0.0;
+	vec3 sand = mix(vec3(.83,.624,.329),vec3(1.0,.88,.569),texture_shade);
+	float block = noise_at(w*vec2(.0043,.009)+.57) * .74 + slope*.26;
+	if (landscape == FJORDS || landscape == STRAIT) {
+		float ledge = smoothstep(.16,.60,block)*apron;
+		face = max(0.0,-normal.y + .16)*ledge*(landscape == FJORDS ? .53 : .42);
+		sand = mix(vec3(.514,.474,.424),vec3(.857,.827,.682),texture_shade);
+		if (landscape == STRAIT) { sand += vec3(.082,.043,.005); }
+		shelf += .04*face;
+	} else if (landscape == SAVANNA) {
+		face = max(0.0,-normal.y)*smoothstep(.44,.67,block)*apron*.275;
+		sand = mix(vec3(.77,.436,.20),vec3(1.0,.844,.50),texture_shade);
+		shelf *= 1.18;
+	} else if (landscape == WETLANDS) {
+		shelf *= .49;
+		sand = mix(vec3(.341,.443,.246),vec3(.774,.772,.404),texture_shade);
+	}
+	float crag = smoothstep(.015,.205,face);
+	float lip = .318 + (.5-slope)*.085 + (.5-detail)*.062 + (.5-grain)*.036;
+	float turf = mix(shelf,lip,crag);
+	face = min(face,turf-.036);
+	float line = turf-level;
+	if (line < 0.0) {
+		vec3 grass = upland(w,level,grain,detail,slope);
+		if (line > -.095 && snow < .65) { grass += vec3(.084,.047,-.01); }
+		if (line > -.034 && crag > .5) { grass += vec3(.085,.075,.035); }
+		return grass;
+	}
+	if (line < face && level > .044) {
+		return shingle(w,1.0-line/face,grain,detail,slope,normal);
+	}
+	if (line-face < .06) { sand *= vec3(.87,.86,.81); }
+	if (level < .087 + .048*detail) { sand *= vec3(.858,.889,.936); }
+	if (grain > .963) { sand += vec3(.081,.089,.073); }
+	if (grain < .028 && detail < .33) {sand *= .83;}
+	return sand;
 }
 
 vec3 sea(vec2 w, float shore, float grain, float detail) {
@@ -114,17 +215,23 @@ vec3 sea(vec2 w, float shore, float grain, float detail) {
 }
 
 void fragment() {
-	vec2 w = floor((UV - vec2(0.5)) * vec2(9216.0, 5120.0));
-	vec2 p = vec2(w.x / 128.0 + w.y / 64.0, w.y / 64.0 - w.x / 128.0);
-	float detail = noise_at(w * vec2(0.076, 0.124));
-	float slope = noise_at(w * vec2(0.021, 0.038));
+	vec2 position = (UV - vec2(.5)) * vec2(9216.0,5120.0);
+	vec2 w = floor(position);
+	vec2 p = vec2(position.x / 128.0 + position.y / 64.0, position.y / 64.0 - position.x / 128.0);
+	// Derive the direction of the bank before snapping to the pixel grid.
+	float elevation = height_at(p);
+	vec2 grad = vec2(dFdx(elevation),dFdy(elevation))/max(fwidth(position),vec2(.0001));
+	vec2 facing = grad/max(.002,length(grad));
+	float detail = noise_at(w * vec2(.076,.124));
+	float slope = noise_at(w * vec2(.021,.038));
 	float grain = rand_at(w);
-	float shore = height_at(p) + 0.17 * (slope - 0.5) + 0.055 * (detail - 0.5);
+	float shore = elevation - dot(fract(position),grad) + .17*(slope-.5) + .055*(detail-.5);
 	vec3 pigment;
 	if (shore >= 0.0) {
-		pigment = meadow(w, shore, grain, detail, slope);
+		float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
+		pigment = bank(w,shore,grain,detail,slope,facing,apron);
 	} else {
-		pigment = sea(w, shore, grain, detail);
+		pigment = sea(w,shore,grain,detail);
 	}
 	float cloud = noise_at(w * vec2(0.0033, 0.006) + vec2(elapsed*0.026, elapsed*0.012));
 	pigment *= 1.0 - 0.125 * smoothstep(0.63, 0.93, cloud);
