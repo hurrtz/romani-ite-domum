@@ -33,6 +33,8 @@ flowchart LR
 
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining consignment path. The current tool can select sites, roads or carriers. Only the matching inspector is active.
 
+**Decision · 2026-12-17.** Assemble the [carrier panel](carrier.gd) from the section's current reservations. While idle, use its last dated receipt. Keep the follow button in a constant position as cargo changes. Use the same appearance and number of crew members as on the road. The [carrier walkthrough](carrier_test.gd) checks the first order, two load entries, elapsed time, every pair of workplace labels and both follow states.
+
 **Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
 
 ## Automated input

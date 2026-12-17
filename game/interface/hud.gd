@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const Carrier = preload("carrier.gd")
 const Inspection = preload("inspection.gd")
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 const TOOLS := [
@@ -46,7 +47,7 @@ func _draw() -> void:
 	if game.palette:
 		build_panel()
 	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
-		carrier_panel(sim.s.carriers[game.resident])
+		Carrier.draw(self,sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		Inspection.draw(self,game.selected)
 	elif sim.s.roads.has(game.selected):
@@ -428,11 +429,6 @@ func road_panel(cell: int) -> void:
 func person_name(id: int) -> String:
 	return sim.Communities.citizen(sim.s.culture,id)
 
-func site_name(cell: int) -> String:
-	if not sim.s.sites.has(cell):
-		return "On the road"
-	return Book.NAMES[sim.s.sites[cell].kind]
-
 func journey(p: Dictionary) -> String:
 	if p.job < 0:
 		return "On duty between stops"
@@ -450,31 +446,3 @@ func journey(p: Dictionary) -> String:
 	elif p.mule and p.loaded:
 		role = "Mule carrying"
 	return role + " " + goods
-
-func carrier_panel(p: Dictionary) -> void:
-	var box := Rect2(size.x-356,226 if game.sim.rival else 100,338,326)
-	var x := box.position.x
-	var y := box.position.y
-	window(box,person_name(p.badge))
-	Pen.person(self,sim.s.get("culture",0),Pen.PORTERS[p.badge%Pen.PORTERS.size()],0,Pen.Pose.IDLE,int(sim.s.tick/3.0)%8,Vector2(x+55,y+144),2.1)
-	if p.job >= 0:
-		Pen.icon(self,sim.s.freight[p.job].good,Vector2(x+80,y+128),34)
-	if p.get("harness",false):
-		write("Harness   ·   +15% pace",x+105,y+95,15,GOLD,heavy)
-		lines(journey(p),x+105,y+117,204,15,IVORY,17)
-	else:
-		lines(journey(p),x+105,y+105,198,17,IVORY)
-	draw_line(Vector2(x+22,y+158),Vector2(x+316,y+158),LINE)
-	var task: Dictionary = sim.s.freight.get(p.job,{})
-	var from := "Mule team" if p.mule else "On foot"
-	var toward := "%d runs" % p.runs
-	if not task.is_empty():
-		from = site_name(task.from)
-		toward = site_name(task.to)
-	write("Origin" if p.job >= 0 else "Section",x+23,y+186,15,FAINT)
-	write(from,x+114,y+186,16,GOLD,heavy)
-	write("Final stop" if p.job >= 0 else "Completed",x+23,y+215,15,FAINT)
-	write(toward,x+114,y+215,16,GOLD,heavy)
-	var ratio: float = p.position / (p.line.size()-1)
-	progress_bar(Rect2(x+22,y+233,294,6),ratio,MINT)
-	button(Rect2(x+22,y+259,294,44),"Stop following" if game.follow else "Follow carrier","follow",game.follow)
