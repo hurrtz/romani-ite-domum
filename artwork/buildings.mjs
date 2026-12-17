@@ -196,49 +196,6 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   s.flip=1
 }
 
-function timberTower(x,y,r,h,roof,beacon=false) {
-  for(let z=0;z<h;z++){
-    const width=Math.round(r*(1-z/(h*3)))
-    const painted=beacon && Math.floor((z+2)/14)%2===1
-    const col=painted?red:paletteStone
-    for(let i=-width;i<=width;i++) {
-      const t=i/width, v=y-z+Math.round(0.27*width*(1-t*t))
-      let band=t < -0.75 ? 4 : t < -0.1 ? 5 : t < 0.18 ? 4 : t<0.7 ? 3 : 2
-      if (rnd(1,16)===1 || z%6===0) band--
-      if (Math.abs(i)===width) band=0
-      s.dot(x+i,v,col[band])
-    }
-    if(z===5 || z===h-7) {
-      s.ellipse(x,y-z,width+1,4,ink)
-      s.ellipse(x,y-z-1,width+1,4,wood)
-    }
-  }
-  for (let z=16;z<h-3;z+=18) {
-    const u=x+(z%36>18?-4:5)
-    s.rect(u-1,y-z-2,4,8,ink); s.illuminated(()=>s.rect(u,y-z,1,5,light))
-  }
-  const w=Math.round(r*.8)+3, v=y-h
-  anchor(sockets,x,v-5)
-  s.ellipse(x,v+2,w,5,ink); s.ellipse(x,v,w,5,wood)
-  for(let i=-w+2;i<w-1;i+=5) {
-    s.rect(x+i,v-11,5,11,ink)
-    s.illuminated(()=>{
-      s.rect(x+i+1,v-10,3,9,beacon?0xffab3d:0x405159)
-      s.rect(x+i+1,v-9,2,5,beacon?0xfffa99:0x76aaa3)
-    })
-  }
-  s.exposed=true
-  s.ellipse(x,v-10,w+2,5,ink)
-  for(let i=0;i<=w+2;i++){
-    const yy=v-12-i*1.38, ww=w+2-i
-    s.ellipse(x,yy,ww,1,roof[1])
-    s.line(x-ww,yy,x+ww*.25,yy,roof[i%3===2?3:4])
-    s.line(x-ww*.7,yy,x-ww*.36,yy,roof[i%3===2?4:5])
-  }
-  s.exposed=false
-  s.ellipse(x,v-13-w*1.38,2,2,light)
-}
-const paletteStone=palette('423443 655155 907364 b69478 dab487 ffdf9f fff5ca')
 function dock() {
   for(let i=-34;i<=35;i+=7) {
     s.poly([[i,18-i*.5],[i+6,15-i*.5],[i+22,23-i*.5],[i+16,26-i*.5]],pick([0x995738,0xc68049,0xa3643c]),ink)
@@ -256,7 +213,7 @@ function dock() {
 function drawVillage(){
 const {fence,barrel,logs,rack}=fittings(s)
 const {house,tower,pagoda,trim} = architecture({
-  s,heritage,timberHouse,timberTower,chimney,window:(x,y)=>anchor(sockets,x,y),
+  s,heritage,timberHouse,chimney,window:(x,y)=>anchor(sockets,x,y),
   ink,wood,sun,light
 })
 const pennant = (x,y)=>standards.mark(s,x,y)

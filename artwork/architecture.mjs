@@ -1,4 +1,5 @@
-import { random, palette } from './pixels.mjs'
+import {lookout,spire} from './lookouts.mjs'
+import { palette } from './pixels.mjs'
 
 import {facing,pilaster,honeysuckle} from './facing.mjs'
 import {ground,eaves} from './eaves.mjs'
@@ -19,7 +20,7 @@ const BRICK = palette('5b2833 79302d 9b4239 c75435 e66535 f4873e ffba63')
 const RUSSET = palette('472239 6f2c39 893639 a5433f bf5d47 e17c56 fba767')
 const JADE = palette('143134 154442 116359 128068 2c9c74 63c280 a9ee9a')
 
-export function architecture({s,heritage,timberHouse,timberTower,chimney,window,ink,wood,sun,light}) {
+export function architecture({s,heritage,timberHouse,chimney,window,ink,wood,sun,light}) {
   const frame = () => s.x/s.w+s.y/s.h*s.cols
   const sahel = heritage===1, fjord = heritage===2, jade = heritage===3
   const trim = [BRICK,INDIGO,PATINA,CINNABAR][heritage]
@@ -258,116 +259,12 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
   }
 
   function pagoda(x,y,w,h,tone){
-    s.exposed=true
-    for(let i=-w;i<=w;i++){
-      const n=Math.abs(i)/w
-      const high=y-h*(1-n)**1.6-n**5*6
-      const low=y+5-10*n**3
-      for(let j=Math.round(high);j<=Math.round(low);j++){
-        let band=(i<0?4:2)+(Math.abs(i)%4===1?1:0)-(j%5===0?1:0)
-        if(j===Math.round(high))band=5
-        s.dot(x+i,j,tone[band])
-      }
-      s.dot(x+i,low,ink);s.dot(x+i,low-1,GOLD[5])
-      s.dot(x+i,low-2,tone[2])
-    }
-    for(const dir of [-1,1]){
-      s.line(x+dir*w,y-5,x+dir*(w+3),y-10,ink)
-      s.dot(x+dir*(w+2),y-10,light)
-    }
-    s.exposed=false
-    s.ellipse(x,y-h,2,3,GOLD[4]);s.dot(x-1,y-h-1,GOLD[6])
+    spire(s,x,y,w,h,tone,8,'sweep')
   }
 
   function tower(x,y,r,h,roof,beacon=false){
-    if(fjord){
-      timberTower(x,y,r,h,roof===undefined?SLATE:roof,beacon)
-      return
-    }
-    const stone=sahel?CLAY:(jade?PEARL:IVORY)
-    const v=y-h
-    let ledge=0
-    for(let z=0;z<h;z++){
-      const w=Math.round(r*(1-z/(h*(sahel?3:5))))
-      ledge=w
-      const brick=(beacon && !sahel && !jade && Math.floor((z+2)/16)%2===1)?BRICK:stone
-      for(let i=-w;i<=w;i++){
-        const edge=Math.abs(i), lightSide=i<0
-        const py=y-z+Math.round((w-edge)*.48)
-        let band=lightSide?5:3
-        if(z%5===0 || random()<.06)band--
-        if(edge===w)band=0
-        if(i===-1)band=6
-        if(i===0)band=2
-        if(!sahel && (i+Math.floor(z/5)*4)%9===0 && z%5>0)band--
-        s.dot(x+i,py,brick[Math.max(0,band)])
-      }
-    }
-    for(let z=4;z<h-3;z+=sahel?14:21){
-      const w=Math.round(r*(1-z/(h*(sahel?3:5))))
-      for(let d of [-1,1]){
-        const py=y-z+Math.round(w*.48)
-        for(let k=0;k<5;k++)s.line(x,py-k,x+d*w,y-z-k,[ink,trim[1],trim[3],sun,light][k])
-        if(z+12>=h) continue
-        const px=x+d*Math.round(w*.56), top=py-13-Math.round(w*.25)
-        s.rect(px-2,top,5,10,ink)
-        s.illuminated(()=>{
-          s.rect(px-1,top+1,2,7,0xe58142)
-          s.line(px-1,top+2,px-1,top+6,0xffde73)
-        })
-        window(px-1,top+4)
-      }
-      if(jade && z>7 && z<h-9)pagoda(x,y-z-3,w+5,9,PATINA)
-    }
-    const w=ledge+4
-    if(sahel){
-      for(const side of [-1,0,1]){
-        const u=x+side*(ledge-1), base=y+(side?1:Math.round(r*.45))
-        s.poly([[u-3,base],[u-1,v-13],[u+2,v-13],[u+4,base]],CLAY[side>0?2:4],CLAY[1])
-        s.line(u-2,base-1,u,v-13,CLAY[6])
-        for(let z=6;z<h;z+=10){
-          s.rect(u-3,base-z,6,3,ink);s.rect(u-3,base-z,3,1,sun)
-        }
-      }
-    }
-    s.rect(x-w+1,v-15,w*2-1,19,ink)
-    for(let i=-w+2;i<w-3;i+=5){
-      s.illuminated(()=>{
-        s.rect(x+i,v-13,3,14,beacon?0xffab3d:0x405159)
-        s.rect(x+i,v-11,2,9,beacon?0xfffa99:0x76aaa3)
-      })
-      s.line(x+i+3,v-14,x+i+3,v+1,sahel?sun:IVORY[4])
-      if((i+w)%10===2)window(x+i,v-6)
-    }
-    for(let d of [-1,1]){
-      for(let k=0;k<4;k++)s.line(x,v+6-k,x+d*(w+2),v-k,[ink,trim[2],trim[4],light][k])
-    }
-    if(jade){
-      pagoda(x,v-15,w+7,17,PATINA)
-      lantern(x-w+1,v-7,true)
-      lantern(x+w-1,v-7,true)
-    }else if(sahel){
-      s.rect(x-w-2,v-21,w*2+5,8,ink)
-      s.rect(x-w-1,v-21,w*2+3,6,CLAY[4])
-      for(let i=-w+1;i<w;i+=5){
-        s.rect(x+i,v-23,4,9,CLAY[3]);s.rect(x+i,v-25,3,3,light)
-        s.dot(x+i+1,v-18,INDIGO[3]);s.dot(x+i+2,v-17,IVORY[6])
-      }
-      s.line(x-w-2,v-15,x+w+2,v-15,sun)
-    }else{
-      s.exposed=true
-      const top=beacon?BRICK:PATINA
-      const y0=v-15
-      for(let i=-w-3;i<=w+3;i++){
-        const t=Math.abs(i/(w+3)), py=Math.round(y0-16*(1-t))
-        for(let j=py;j<=y0;j++)s.dot(x+i,j,top[(i<0?4:2)+(i%3===0?1:0)-(j%4===0?1:0)])
-        s.dot(x+i,py-1,ink);s.dot(x+i,py,top[6])
-      }
-      s.line(x-w-3,y0,x+w+3,y0,light)
-      s.line(x-w-3,y0+1,x+w+3,y0+1,ink)
-      s.exposed=false
-      s.ellipse(x,y0-16,2,2,GOLD[5])
-    }
+    lookout({s,x,y,r,h,heritage,tone:sahel?CLAY:(jade?PEARL:IVORY),
+      trim,roof,beacon,red:BRICK,jade:PATINA,lantern,window})
   }
   return {house,tower,pagoda,trim}
 }
