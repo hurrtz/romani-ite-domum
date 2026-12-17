@@ -19,6 +19,7 @@ const TOPICS := [
 	["oil","Preserving food","Stores for a long journey"],
 	["scales","Merchant orders","Supplying the hinterland"],
 	["treaty","Four peoples","People of the four shores"],
+	["shell","New voyages","Campaign and free play"],
 	["book","Controls","Around the island"]
 ]
 const LESSONS := [
@@ -93,21 +94,30 @@ const LESSONS := [
 		["saddler","harness","Outfit the mules","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one mule team an extra 15% speed."]
 	]
 ]
+const VOYAGES := [
+	["light","book","The Lantern Route","Choose Campaign at the main menu. Pick First Light to learn the charter. Later letters ask for new forests, supplies for winter, an ally and a festival. Bring all four shores together in the final chapter."],
+	["yard","shell","Keep your place","V opens the captain’s log in a chapter. Use its buttons to choose a site, inspect a workshop or visit Council. When you finish you can stay or open the route map. Replays keep your best time."],
+	["hall","chart","Design an island","Free play offers a village, a bare shore or a race. Click the seed to type a number. The same seed, size and resources give the same terrain. Starting stock changes the Hall. Continue resumes your latest autosave."]
+]
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M"],
 	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build","B"],["Repeat a building","Shift + click"],
 	["Draw a road","R"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
-	["Full screen","F11"],["Cancel","Esc or right-click"]
+	["Full screen","F11"],["Cancel","Esc or right-click"],["Captain’s log","V in a chapter"]
 ]
 
 static func links(game, page: int) -> Array:
 	if game.front:
+		if page in [0,15]:
+			return [["home","Main menu","menu"],["book","Campaign","campaign"]]
 		return [["home","Main menu","menu"],["chart","Free play","new"]]
 	match page:
 		0:
 			if game.watching:
 				return [["home","Back to my island","visit"],["chart","Island ledger","ledger"]]
+			if game.sim.s.has("campaign"):
+				return [["book","Captain’s log","logbook"],["chart","Island charter","charter"]]
 			var next: String = game.sim.next_kind()
 			return [["book","Island charter","charter"],["home",Book.NAMES[next],"track"] if next else ["cloth","The Long Crossing","crossing"]]
 		1: return [["mule","Train a mule","chain/mule"],["chart","Island ledger","ledger"]]
@@ -135,13 +145,21 @@ static func links(game, page: int) -> Array:
 				return [["home","Back to my island","visit"]]
 			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
 		14: return [["book","Island charter","charter"],["home","Free play…","new"]]
+		15: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
 		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
 	if game.front:
-		return LESSONS[0][0]
+		return ["light","book","Your first voyage","Choose Campaign for five islands with letters and objectives. In First Light, click Plan sawmill and choose a green dot near your woodcutters. Or go to Free play to choose your own island."]
 	if game.watching:
 		return ["hall","chart","Visiting Gullhaven","Inspect workshops and follow carriers here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
+	if game.sim.s.has("campaign"):
+		var s: Dictionary = game.sim.s
+		var c: Dictionary = game.Sim.Lanterns.PORTS[s.campaign.port]
+		var i: int = game.Sim.Lanterns.outstanding(s)
+		if i<0:
+			return ["yard","book","The reply","Open the captain’s log with V and read the reply. You can keep playing after a chapter is done. To return to the route, choose Next chapter or use the island menu."]
+		return [c.sign,c.goals[i][3],c.title,c.goals[i][5]+" Press V to open the captain’s log."]
 	if game.sim.s.ribbon:
 		return ["yard","cloth","Beyond the charter","Your lighthouse is lit. Use The Long Crossing for a shipbuilding challenge or follow a rumour in Council. Neither changes your charter result."]
 	if game.sim.s.mode == "shore" and not game.sim.s.chapter:
@@ -179,6 +197,9 @@ static func draw(on) -> void:
 			spread(on,Vector2(a,y+136+i*165),culture,entry)
 	elif page == LESSONS.size():
 		peoples(on,Vector2(a,y+136),culture)
+	elif page==15:
+		for i in 3:
+			spread(on,Vector2(a,y+136+i*165),culture,VOYAGES[i])
 	else:
 		shortcuts(on,Vector2(a,y+137))
 	var foot := y+657

@@ -6,9 +6,21 @@ A private, offline settlement game for macOS. Choose one of four communities. Le
 
 Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files.
 
-1. Choose **Free play → Guided village → Set sail**. Click **First planks** and place a sawmill on a green dot. Carriers will deliver the timber and stone. New sites get a road automatically.
+1. Choose **Campaign → First Light → Set sail**. Click **Plan sawmill** and place it on a green dot near your woodcutters. Carriers will deliver the timber and stone. New sites get a road automatically.
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Click a carrier to follow their route. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
+
+**Campaign** follows five letters along the Lantern Route. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.
+
+| Chapter | Island | What to try |
+| --- | --- | --- |
+| First Light | Alder Bay | Follow the seven charter milestones to light the headland. |
+| Winter Stores | Juniper Reach | Start with the Hall. Plan woodcutters and stonecutters, replant stumps, hunt game and prepare leather and salted meat. |
+| A Shared Road | Ember Bank | Follow a rumour, recover a cache, welcome a village, then return to trade or play a friendly match. |
+| Lantern Fair | Willow Cove | Make glass and oil, supply the festival from a trading house and serve a banquet at the inn. |
+| The Open Strait | Bell Haven | Choose your people, finish the charter, unite all four shores and launch the Skylark. |
+
+After a chapter you can keep building. **Next chapter** saves and opens the route map under normal save conditions. Replay a letter from the map to start its island afresh. Unlocks, keepsakes and best times are stored separately from your island. The finale remembers a best time for each community.
 
 **Free play** offers a guided village, a bare shore or a race against Gullhaven. Set island size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
@@ -41,6 +53,8 @@ Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.c
 | Inspect or pave a road | Click a road with no tool active |
 | Traffic, ledger or charter | T, L or C |
 | Council or island chart | E or M |
+| Captain’s log during a chapter | V |
+| Browse campaign islands | Arrows or 1–5 |
 | Handbook or island menu | ? or F1, Escape for menu |
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
@@ -58,7 +72,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
 | `scripts/test` | Rebuild artwork in a scratch directory with Node.js, check captions and clips, import the game and run the headless suites with isolated saves. |
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
-| `scripts/engine` | Run the game from source. Add `-- --sandbox` to play without accessing player saves or preferences. |
+| `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
