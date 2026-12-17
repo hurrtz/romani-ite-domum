@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const Atlas = preload("landmarks.gd")
 const Exchange = preload("exchange.gd")
+const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
 const TILE_TICKS := 12
 const ROUND_TICKS := 24
@@ -24,10 +25,15 @@ static func assembly_ticks(s:Dictionary,m:Dictionary) -> int:
 static func status(m:Dictionary) -> String:
 	return "Assembling at gate" if m.has("rally") else STAGES[m.stage]
 
+static func duration(m:Dictionary) -> int:
+	return roundi(TILE_TICKS*Waytimes.length(m,m.route,m.stage=="back"))
+
 static func distance(m: Dictionary, alpha: float) -> float:
 	if m.has("rally"):return 0.
-	var along := (float(m.elapsed)+alpha)/TILE_TICKS
-	return m.route.size()-1-along if m.stage=="back" else along
+	var back:bool=m.stage=="back"
+	var t:=clampf((float(m.elapsed)+alpha)/duration(m),0.,1.)
+	var part:=Waytimes.fraction(m,t,back)
+	return (1.-part if back else part)*(m.route.size()-1)
 
 static func cost(id: int, choice: String, size: int) -> Dictionary:
 	if choice == "offer":
@@ -81,9 +87,9 @@ static func route(s: Dictionary, site: int, cell: int) -> Array:
 		if s.land[n]=="" or s.stumps.has(n):meadows[n]=true
 		for d in G.STEPS:
 			if s.land.has(n+d):links[G.edge(n,n+d)]=true
-	var path:=G.path(flag,cell,meadows,{},false,s.roads,links)
+	var path:=G.path(flag,cell,meadows,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
 	if not path or path.size()>2.2*G.offset(site).distance_to(G.offset(cell))+2.:
-		path=G.path(flag,cell,country,{},false,s.roads,links)
+		path=G.path(flag,cell,country,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
 	return [site]+path if path else []
 
 static func passage(s: Dictionary, m: Dictionary) -> bool:
@@ -142,7 +148,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	if trail.is_empty():
 		return "No land route to this place"
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
-		"stage":"packing","elapsed":0,"rounds":[],"result":""}
+		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
 	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
 	return ""
 
@@ -283,12 +289,12 @@ static func advance(town) -> void:
 			if m.choice in MATCHES:m.rally=0
 			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
 		"out":
-			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+			if m.elapsed >= duration(m):
 				next(m,"meet")
 		"meet":
 			visit(s,m,e)
 		"back":
-			if m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+			if m.elapsed >= duration(m):
 				arrive(town,m,e)
 
 static func valid(s: Dictionary) -> bool:
@@ -348,8 +354,8 @@ static func valid(s: Dictionary) -> bool:
 			return false
 	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or m.route.back()!=m.cell:
 		return false
-	if not passage(s,m):return false
-	if m.stage in ["out","back"] and m.elapsed >= (m.route.size()-1)*TILE_TICKS:
+	if not passage(s,m) or not Waytimes.valid(s,m,m.route):return false
+	if m.stage in ["out","back"] and m.elapsed >= duration(m):
 		return false
 	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):
 		return false

@@ -39,7 +39,8 @@ static func position(s: Dictionary, i: int, tick: float) -> Vector2:
 	var leaving: bool=f.stage=="leaving"
 	var length: float=f.path.size()-1
 	var t:=clampf((tick-f.since)/duration,0,1)
-	var travel: float=t*(length+YARD+GAP)-GAP*i
+	var along:=Fair.Expedition.Waytimes.fraction(f,t,not leaving)
+	var travel: float=along*(length+YARD+GAP)-GAP*i
 	var u:=travel-YARD if leaving else length-travel
 	if u<=0:
 		return Way.along(Way.yard(s,f.site,APRON[i]),(-u-INSIDE)/(YARD-INSIDE))

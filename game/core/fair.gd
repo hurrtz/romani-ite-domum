@@ -95,8 +95,9 @@ static func needs(s: Dictionary, b: Dictionary) -> Dictionary:
 		return EVENTS[f.guest].cost
 	return {}
 
-static func duration(f: Dictionary) -> int:
-	return (f.path.size()-1)*Expedition.TILE_TICKS
+static func duration(f: Dictionary, stage:="") -> int:
+	var inward:bool=(stage if stage else f.stage)=="arriving"
+	return roundi(Expedition.Waytimes.length(f,f.path,inward)*Expedition.TILE_TICKS)
 
 static func staffed(town, site: int) -> bool:
 	var s: Dictionary=town.s
@@ -132,6 +133,7 @@ static func work(town, site: int, b: Dictionary) -> void:
 			var way:=route(town,site,f.guest)
 			if not way:return
 			f.path=way.path
+			f.grades=Expedition.Waytimes.profile(s,f.path)
 			f.edge=way.edge
 			f.stage="arriving"
 			f.since=s.tick

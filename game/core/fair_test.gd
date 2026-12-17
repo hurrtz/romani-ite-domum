@@ -144,7 +144,7 @@ func visit(culture: int) -> void:
 			assert(not valid(broken))
 		elif f.stage=="open":
 			assert(not sim.needs(b) and b.progress==Town.STEP and not b.output)
-			assert(s.tick-stages.arriving==Fair.duration(f))
+			assert(s.tick-stages.arriving==Fair.duration(f,"arriving"))
 		else:
 			assert(not b.has("crew") and b.output==1 and s.tick-stages.open==Fair.SECONDS*Town.HZ-1)
 	assert(s==replay.s and not s.has("fair") and valid(s))

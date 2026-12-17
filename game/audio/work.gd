@@ -264,9 +264,7 @@ func visit(s: Dictionary, events: Array) -> void:
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):
 			events.append(["coins",G.pos(m.cell),m.cell,3])
 	elif m.choice=="caravan" and crossed(before,m.elapsed,4,13):
-		var along: float = float(m.elapsed)/Party.TILE_TICKS
-		if m.stage=="back":
-			along = m.route.size()-1-along
+		var along:=Party.distance(m,0.)
 		var i := mini(m.route.size()-2,floori(along))
 		var pos := G.pos(m.route[i]).lerp(G.pos(m.route[i+1]),along-i)
 		events.append(["hooves",pos,m.cell,2])
