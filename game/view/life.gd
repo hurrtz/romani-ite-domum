@@ -431,6 +431,8 @@ func find_person(at: Vector2) -> int:
 func draw_mule(point: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x<0 else 0) + (2 if direction.y<0 else 0)
 	var frame := Haul.stride(model,person,fraction,true)
+	if not person.velocity and person.job<0 and not person.wait:
+		frame = 8+int(elapsed*3.2+person.badge)%8
 	var load := Haul.goods(model.s,person)
 	var leading := load=="mule"
 	if person.get("harness",false) and not leading:

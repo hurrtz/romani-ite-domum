@@ -49,6 +49,14 @@ func _init() -> void:
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
 			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
+	assert(Pen.MULES.get_size()==Vector2(128*24,112*8))
+	var tether = preload("../art/tether.gd")
+	for points in [tether.RING,tether.MUZZLE]:
+		assert(points.size()==24*8)
+		for index in points.size():
+			var left: bool = floori(index/24.0)%2==1
+			assert((points[index].x<0)==left)
+			assert(points[index].y<0 and Rect2(-31,-44,62,54).has_point(points[index]))
 	check_sheet(preload("breaks.gd").PEOPLE,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
 	for sheet in Fleet.FLEETS:

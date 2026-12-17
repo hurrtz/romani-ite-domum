@@ -98,9 +98,11 @@ static func relic(on: CanvasItem, id: int, point: Vector2, width := 72.0, tint :
 	on.draw_texture_rect_region(RELICS,Rect2((point-span*.5).round(),span),source,tint)
 
 static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: Vector2, scale := 1.0) -> void:
-	var size := Vector2(56,48) if tex == MULES else Vector2(48,48)
-	var origin := Vector2(28,40) if tex == MULES else Vector2(14,43)
-	on.draw_texture_rect_region(tex,Rect2((point-origin*scale).round(),size * scale),Rect2(Vector2(frame,row)*size,size))
+	var animal := tex==MULES
+	var cell := Vector2(128,112) if animal else Vector2(48,48)
+	var origin := Vector2(64,90) if animal else Vector2(14,43)
+	var unit := .5*scale if animal else scale
+	on.draw_texture_rect_region(tex,Rect2((point-origin*unit).round(),cell*unit),Rect2(Vector2(frame,row)*cell,cell))
 
 static func body(role: int, direction: int, pose: int, frame: int) -> int:
 	var bank := 32 if role>=12 else 0
