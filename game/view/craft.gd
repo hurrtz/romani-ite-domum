@@ -40,6 +40,10 @@ const YARDS := {
 	"brew":preload("../art/brewing_atlas.gd"),
 	"tanner":preload("../art/tanning_atlas.gd")
 }
+const HELD := {
+	"brew":preload("../art/held_brewing_atlas.gd"),
+	"tanner":preload("../art/held_tanning_atlas.gd")
+}
 const Frames = preload("frames.gd")
 
 static func source(kind: String, culture: int, phase: float) -> int:
@@ -70,7 +74,7 @@ static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector
 	var foot:Vector2=YARDS[kind].CAST[role][frame]
 	return (pivot(kind,nation)+foot)*axis(kind,nation,side)
 
-static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int) -> void:
+static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0.) -> void:
 	var nation:int=on.model.s.culture
 	var index:=source(kind,nation,phase)
 	var sheet=YARDS[kind]
@@ -79,6 +83,9 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 		for role in sheet.CAST:
 			if sheet.CAST[role][index%sheet.PER_BANK]==null:continue
 			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
+	elif held>0. and kind in HELD:
+		sheet=HELD[kind]
+		index=source(kind,0,held)
 	if flip:Pen.reflect(on,base)
 	Frames.draw(on,sheet,index,base+pivot(kind,nation))
 	if flip:on.draw_set_transform(Vector2.ZERO)

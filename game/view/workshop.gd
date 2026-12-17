@@ -66,7 +66,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	if Craft.YARDS.has(kind):
-		Craft.draw(on,kind,base,ratio,b.facing)
+		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
+		Craft.draw(on,kind,base,ratio,b.facing,held)
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
 			if celebration.get("stage")=="open":

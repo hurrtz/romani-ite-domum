@@ -182,4 +182,21 @@ function draw(s,n,f,t){
   else serve(s,n,f,t)
 }
 
-sheet('brewing',160,draw)
+function stored(s,f,t){
+  kettle(s,false,0)
+  // Bank the fire, rest the paddle across the rim and set the tray
+  // beside the spout. Nothing bubbles or pours without the brewers.
+  if(t>.064&&t<.958){
+    const fill=ease(.135,.21,t)-ease(.812,.937,t)
+    s.ellipse(4,rim,14,3,amber)
+    s.ellipse(4,rim,13,2,0xce641f)
+    for(let i=0;i<9;i++)s.dot(i-4,rim+1,fill>.5?gleam:light)
+    if(t<.768)shaft(s,[-14,rim+2],[22,rim-4])
+  }
+  if(t>=.768){
+    shaft(s,[-35,3],[-13,3])
+    mug(s,-30,2,ease(.807,.856,t));mug(s,-19,2,ease(.88,.937,t))
+  }
+}
+
+sheet('brewing',160,draw,stored)

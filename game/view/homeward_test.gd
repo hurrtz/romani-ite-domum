@@ -64,7 +64,7 @@ func exercise(kind:String,n:int) -> void:
 	b.paused=true
 	var label:="%s-%d"%[kind,n]
 	var before:Vector2
-	if kind=="tanner" and DisplayServer.get_name()!="headless":
+	if kind in Craft.HELD and DisplayServer.get_name()!="headless":
 		game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true
@@ -75,13 +75,13 @@ func exercise(kind:String,n:int) -> void:
 	sim.advance()
 	assert(not b.has("crew") and b.progress==span*phase)
 	at_departure(sim,cell,crew,phase)
-	if kind=="tanner" or kind=="barracks":
+	if kind in Craft.HELD or kind=="barracks":
 		validate(sim,crew.front())
 		game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true
 		await frame(label)
-		if kind=="tanner" and DisplayServer.get_name()!="headless":
+		if kind in Craft.HELD and DisplayServer.get_name()!="headless":
 			assert(game.world.life.walkers[crew.front()]==before)
 		await restore_shot(label,label+"-restored")
 		sim=game.sim
@@ -94,6 +94,18 @@ func exercise(kind:String,n:int) -> void:
 	for id in crew:
 		var person:Dictionary=sim.s.people[id]
 		assert(person.phase=="idle" and not person.has("work_at"))
+	if kind in Craft.HELD:
+		var goods:Dictionary=b.stock.duplicate()
+		await frame(label+"-empty")
+		assert(b.progress==span*phase and b.output==0 and b.stock==goods)
+		if DisplayServer.get_name()!="headless":
+			for id in crew:assert(not game.world.life.walkers.has(id))
+			for role in Craft.YARDS[kind].CAST:
+				assert(not game.world.life.staff.feet.has(Vector3i(cell,role,Errands.Workers.SHOP)))
+		await restore_shot(label+"-empty",label+"-preserved")
+		sim=game.sim
+		b=sim.s.sites[cell]
+		assert(b.progress==span*phase and b.stock==goods)
 	b.paused=false
 	Shift.staff(sim,cell)
 	crew=b.crew.duplicate()

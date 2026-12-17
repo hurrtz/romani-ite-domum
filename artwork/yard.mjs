@@ -60,7 +60,7 @@ export function beam(s,x,y,w,h){
   rivet(s,x+2,y-h+3)
 }
 
-export function sheet(name,frames,draw){
+export function sheet(name,frames,draw,paused=null){
   // Idle is row zero's first frame. The timing comes from the recipe.
   const s=new Stage(128,72,16,frames*4/16,[64,53])
   const cast=Array.from({length:frames},()=>({}))
@@ -78,6 +78,18 @@ export function sheet(name,frames,draw){
   }
   s.save(name,['','_saffron','_fjord','_jade'])
   footprints(name,cast)
+  if(!paused)return
+  // The resident can leave while the work remains. Record the same
+  // frame without a crew. The atlas shares repeated cuts and all shores
+  // use the same material. These small textures load only when needed.
+  const part=new Stage(128,72,16,frames/16,[64,53])
+  for(let f=0;f<frames;f++){
+    part.frame(f)
+    if(f)paused(part,f,(f-1)/(frames-2))
+    else draw(part,0,0,-1/(frames-2))
+    part.rim(0xffdf8f,101)
+  }
+  part.save('held_'+name)
 }
 
 // The same footprints serve all communities. A null means that trade is

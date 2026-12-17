@@ -169,4 +169,12 @@ function tan(s,n,f,t){
   }
 }
 
-sheet('tanning',128,tan)
+function stored(s,f,t){
+  rack(s)
+  bath(s,false)
+  if(t<.25)roll(s,tub,-11,flax,true)
+  else if(t<.884)stretch(s,ease(.256,.36,t)-ease(.8,.886,t),ease(.372,.79,t))
+  else for(const z of [-1,1])roll(s,centre+z*9,-4,russet)
+}
+
+sheet('tanning',128,tan,stored)

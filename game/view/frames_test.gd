@@ -95,6 +95,11 @@ func _init() -> void:
 	assert(Frames.bounds(Large,0)==Rect2(258,319,19,21))
 	assert(Frames.origin(Large,1)==Vector2(4094,6))
 	assert(Frames.bounds(Large,1)==Rect2(42,18,258,267))
+	for kind in preload("craft.gd").HELD:
+		var paused=preload("craft.gd").HELD[kind]
+		assert(paused.TEXTURES.size()==1)
+		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
+		check_sheet(paused,Vector2(128,72),Vector2(64,53))
 	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
 		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
