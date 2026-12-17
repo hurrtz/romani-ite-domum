@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Relief=preload("../core/relief.gd")
 const Brigade = preload("brigade.gd")
 const Assembly = preload("../core/assembly.gd")
 const Stockyard = preload("stockyard.gd")
@@ -93,11 +94,7 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 	var ratio: float = data.progress
 	var w: int = WIDTHS[row]
 	if ratio < .49:
-		layer(on,row,0,p,Color(1,1,1,1.0-smoothstep(.22,.49,ratio)))
-		if ratio < .31:
-			Pen.icon(on,sign_for(data.kind),p+Vector2(-12,-w*.5-19),16)
-	if ratio==0:
-		earth(on,p,data)
+		survey(on,p,data,1.0-smoothstep(.22,.49,ratio))
 	if ratio >= .04:
 		if ratio < .78:
 			layer(on,row,1,p)
@@ -236,42 +233,44 @@ static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
 			on.staff.place(role,p+point)
 	Pen.Frames.draw(on,WORKERS,nation*WORKERS.PER_BANK+frame,p)
 
-static func pile(row: int, index: int, count: int) -> Vector2:
-	# Two traverses along the grain of the earth, from rear to front.
-	var lanes := 1 if count<=4 else 2
-	var plates := ceili(count/float(lanes))
-	var back := index<plates
-	var span := plates if back else count-plates
-	var k := index if back else index-plates
-	var ratio := float(k)/maxi(1,span-1)
-	var half: float = WIDTHS[row]*(.57 if lanes==1 else .49)
-	var shift := -6 if back and lanes>1 else (6 if lanes>1 else 0)
-	return Vector2((ratio*2-1)*half*(1 if back else -1),shift+3).round()
-
-static func earth(on, p: Vector2, data: Dictionary) -> void:
-	for i in data.grade:
-		var point := p+pile(data.row,i,data.grade)
-		var leveled := smoothstep(i+.31,i+.59,data.time)
-		var height := 1+roundi((5+((i*7+data.row)%5))*(1.0-leveled))
-		for y in range(height):
-			var w := roundi((10.0-y*.5)*(1.0-y/float(height)*.64))
-			point.x += (i%3-1)*.25
-			on.draw_line(point+Vector2(-w,-y),point+Vector2(w,-y),Color("693332") if y else Color("c18847"),1.2)
-			on.draw_line(point+Vector2(-w,-y),point+Vector2(2,-y),Color("bc6437") if y else Color("edb462"),1.2)
-			if y%2==1:
-				on.draw_line(point+Vector2(-w,-y),point+Vector2(-w+3,-y),Color("ffbf64"),1.2)
+# Of the original architect's kit only the wooden sign travels with
+# the pegs. The actual soil and its changing slope belong to the land.
+static func survey(on,p:Vector2,data:Dictionary,opacity:float) -> void:
+	var w:int=WIDTHS[data.row]
+	var d:=roundi(w*.5)
+	var tint:=Color(1,1,1,opacity)
+	var s:Dictionary=on.model.s
+	var cord:=PackedVector2Array()
+	var rear:=p+Vector2(0,-d)
+	for foot in [rear,p+Vector2(w,0),p+Vector2(0,d),p-Vector2(w,0)]:
+		var end:Vector2=(Relief.lift(s,foot)-on.soil_offset).round()
+		cord.append(end-Vector2(0,7))
+		on.draw_line(end-Vector2(0,1),end+Vector2(7,2),Color("35283c80")*tint,3.)
+		on.draw_rect(Rect2(end-Vector2(2,12),Vector2(4,13)),Color("593333")*tint)
+		on.draw_rect(Rect2(end-Vector2(1,11),Vector2(2,10)),Color("d8853a")*tint)
+		on.draw_rect(Rect2(end-Vector2(2,12),Vector2(3,2)),Color("ffe08c")*tint)
+	cord.append(cord[0])
+	on.draw_polyline(cord,Color("683637")*tint,1.8)
+	on.draw_polyline(cord,Color("ffe799")*tint,.86)
+	if data.progress>=.31:return
+	var base:=cord[0]+Vector2(0,d+7)
+	on.draw_line(base+Vector2(-12,-d),base+Vector2(-12,-d-12),Color("602d2f")*tint,4.)
+	Pen.Frames.patch(on,KIT,data.row*KIT.COLUMNS,base,Rect2(-25,-d-32,27,25))
+	Pen.icon(on,sign_for(data.kind),base+Vector2(-12,-d-19),16)
 
 static func shoveller(on, p: Vector2, data: Dictionary) -> void:
 	var i := mini(data.grade-1,floori(data.time))
 	var next := mini(data.grade-1,i+1)
 	var phase: float = data.time-i
 	var flip: bool = i>=ceili(data.grade*.5) and data.grade>4
-	var target := pile(data.row,i,data.grade).lerp(pile(data.row,next,data.grade),smoothstep(.72,1.0,phase))
+	var target := Relief.stroke(i,data.grade).lerp(Relief.stroke(next,data.grade),smoothstep(.72,1.0,phase))
 	var change: bool = next>=ceili(data.grade*.5) and data.grade>4 and not flip
 	var offset := 14.0 if flip else -14.0
 	if change:
 		offset = lerpf(-14,14,smoothstep(.72,1,phase))
 	var foot := target+Vector2(offset,0)
+	if i==0:foot=Brigade.post(data.row,0).lerp(foot,smoothstep(.0,.25,phase))
 	if i==data.grade-1:
 		foot=foot.lerp(Brigade.post(data.row,0),smoothstep(.72,1.0,phase))
+	on.place_on_ground(p+foot)
 	worker(on,p+foot,data.culture,mini(15,floori(phase*16))+(16 if flip else 0))

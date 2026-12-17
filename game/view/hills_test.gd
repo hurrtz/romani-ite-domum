@@ -1,0 +1,52 @@
+extends "../tests/play_scene.gd"
+
+const R=preload("../core/relief.gd")
+const Shift=preload("../tests/shift.gd")
+
+func surface(site:int) -> Array[float]:
+	var mesh=game.world.ground
+	var center:Vector2i=Vector2i(G.offset(site))*3+Vector2i.ONE*mesh.water
+	var levels:Array[float]=[]
+	for k in 9:
+		var offset:=Vector2i(k%3-1,floori(k/3.)-1)
+		var vertex:Color=mesh.samples.get_pixelv(center+offset)
+		var height:=R.vertex(game.sim.s,site,k)
+		assert(is_equal_approx(vertex.r,height))
+		levels.append(vertex.r)
+	return levels
+
+func run() -> void:
+	start()
+	var sim=game.Sim.new()
+	sim.begin(144,"shore")
+	sim.s.sites[G.HOME].stock.stone=2
+	var site:=G.at(-2,2)
+	assert(sim.build(site,"well")=="")
+	game.replace_game(sim,G.pos(site)+Vector2(0,-12),3.2)
+	game.set_speed(0)
+	game.hidden_ui=true
+	await frame("survey")
+	var virgin:=surface(site)
+	var neighbour:=surface(site+1)
+	var before:int=game.world.ground.version
+	assert(virgin.max()-virgin.min()>3.)
+	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=.56))
+	await frame("first")
+	assert(game.world.ground.version>before and surface(site)!=virgin)
+	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=1.55))
+	await frame("half")
+	var middle:=surface(site)
+	assert(middle!=virgin and surface(site+1)==neighbour)
+	assert(middle.max()-middle.min()<virgin.max()-virgin.min())
+	await restore_shot("half","restored")
+	sim=game.sim
+	assert(surface(site)==middle)
+	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=sim.Blueprint.grade("well")))
+	await frame("terrace")
+	var flat:=surface(site)
+	assert(flat.max()==flat.min() and surface(site+1)==neighbour)
+	assert(Shift.until(sim,func():return sim.s.sites[site].ready))
+	await frame("well")
+	assert(surface(site)==flat and surface(site+1)==neighbour)
+	print("PASS surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
+	await finish()
