@@ -98,7 +98,7 @@ func _draw() -> void:
 			glow(sight.get_center(),maxf(64,sight.size.x*.85),night*.29)
 		for r in sim.sections.flags:
 			if r%4==2 and padded.has_point(G.pos(r)):
-				glow(G.pos(r)+Vector2(-14,-4)+Pen.SCONCE,22,night*.46)
+				glow(G.pos(r)+Pen.FLAG_OFFSET+Pen.SCONCE,22,night*.46)
 		for i in 44:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)

@@ -29,6 +29,14 @@ func run() -> void:
 				prev=stance
 			assert(facing.size()==2)
 	assert(frames.size()==8 and waiting>walking and walking>1900)
+	for kind in Watch.Book.GARRISONS:
+		for side in G.STEPS:
+			var flag:Vector2=G.pos(G.HOME+side)+Watch.Pen.FLAG_OFFSET
+			for i in Watch.Book.GARRISONS[kind].capacity:
+				if i in Watch.LEVELS:continue
+				for k in 601:
+					var foot:Vector2=Watch.patrol(kind,i,k/100.,0,side).point
+					assert(absf(foot.x-flag.x)>10. or absf(foot.y-flag.y)>42.,str([side,kind,i,k,foot,flag]))
 	for k in 700:
 		var t:=k/120.
 		assert(Guests.host(t)==Guests.greeting(t).point)

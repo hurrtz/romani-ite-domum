@@ -90,7 +90,11 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1) -> Dictionary:
 		var centre:=Vector2(mount.x,mount.y)*axis
 		return {"point":centre,"walking":false,"left":(centre.x>0)!=(fposmod(t,7.3)>5.9),
 			"frame":floori(t*4.)%8,"lip":int(mount.z)}
-	var x:float={0:-23,1:7,4:-54,5:49}[seat]
+	# Here the near-side flag stands to the left of the road. Turn
+	# onto the apron before reaching its pole.
+	if seat==5 and facing==1:
+		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest)
+	var x:float={0:-23,1:7,4:-54,5:46}[seat]
 	var span:=8. if seat>3 else 7.
 	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest)
 
@@ -174,6 +178,9 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var posted:=[]
 	objects.append([layer,"watch",p,b,posted,guards.size()])
 	if guards.is_empty():return
+	var depth:=51 if b.kind=="citadel" else (44 if b.kind=="fort" else 30)
+	var placard:=p+Vector2(0,depth)
+	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size()])
 	var cell: int = guards.front().station
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	var pupil:int=Guard.pupil(on.model.s,cell).get("id",-1) if teaching else -1
@@ -216,8 +223,10 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 			if on.frost<1.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2,pos)
 			if on.frost>0.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2+1,pos,1.,Color(1,1,1,on.frost))
 			if flip:on.draw_set_transform(Vector2.ZERO)
-	var capacity: int=Book.GARRISONS[b.kind].capacity
-	var placard:=p+Vector2(0,51 if b.kind=="citadel" else (44 if b.kind=="fort" else 30))
+
+# The tally sits in front of the patrol, just clear of the last beat.
+static func roster(on,placard:Vector2,kind:String,count:int) -> void:
+	var capacity:int=Book.GARRISONS[kind].capacity
 	var half:int=capacity*3+2
 	on.draw_rect(Rect2(placard-Vector2(half,3),Vector2(2*half,7)),Color("35202d"))
 	on.draw_rect(Rect2(placard-Vector2(half-1,2),Vector2(2*half-2,5)),Color("86422a"))

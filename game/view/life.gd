@@ -190,7 +190,7 @@ func collect_roadside(objects: Array) -> void:
 			queues[cell] = {}
 		queues[cell][q.get("slot",queues[cell].size())]=key
 	for r in model.sections.flags:
-		var pole := G.pos(r) + Vector2(-14,-4)
+		var pole := G.pos(r) + Pen.FLAG_OFFSET
 		if visible_area.has_point(pole):
 			# Keep the fabric behind people working on either side of the
 			# stop, including the rear member of a three-person lift.
@@ -496,6 +496,7 @@ func _draw() -> void:
 			"trainee": Drill.draw(self,obj[3],obj[4])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4],false,false,1.,obj[5])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4],obj[5])
+			"roster": Watch.roster(self,obj[2],obj[3],obj[4])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])
 			"rope": Pack.tether(self,obj[2],obj[3],obj[4])
 			"flag":

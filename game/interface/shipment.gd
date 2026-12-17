@@ -70,7 +70,7 @@ func refresh(game, delta: float) -> void:
 		if p.mule and p.loaded:
 			spot=person.lerp(Life.stance(p,town,game.accumulator/town.STEP).animal,.5)
 	elif town.sections.flags.has(q.path[q.cursor]):
-		spot += Vector2(-14,-4)
+		spot += Pen.FLAG_OFFSET
 	var aim := spot+Vector2(45,-18)
 	if game.speed==0 or game.capture:
 		game.center = aim
