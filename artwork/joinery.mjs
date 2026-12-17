@@ -1,4 +1,5 @@
 import {palette,tint,rnd,pick} from './pixels.mjs'
+import {glazier} from './glazing.mjs'
 
 // A wall is in its own local space. One projected pace is two pixels along
 // either isometric axis. The threshold is raised by two pixels above ground.
@@ -8,10 +9,9 @@ const indigo=palette('211f37 272341 392c5f 443982 4d4fa5 798cd4 b4bff3')
 const china=palette('382039 632033 922536 ac3935 d65732 f88a46 ffba67')
 const blue=palette('172334 143646 18505a 236962 357f77 62bfa2 bbebbc')
 const stone=palette('47333f 704b45 996858 c69469 dfb67a f8db9c fff3c8')
-const panes=palette('332334 703a39 ac4d34 e58142 e79845 ffde73 fff6b5')
 const ink=iron[0]
 
-export function joinery({beam,block,glow,bright,id,nation}) {
+export function joinery({s,at,beam,block,glow,bright,id,nation}) {
   const offset=bright?0:-1
   const trim=[stone,indigo,blue,china][nation]
   const doors=[oak,indigo,oak,china][nation]
@@ -91,50 +91,7 @@ export function joinery({beam,block,glow,bright,id,nation}) {
     beam(-w,3,w,3,toe[4])
   }
 
-  function pane(t,z,w,h,kind='shutter',sill=true) {
-    if(h<4)return
-    const archway=kind==='arch', screen=kind==='lattice'
-    const facing=archway?stone:oak
-    const crest=z+h
-    const top=(i)=>crest+(archway?arch(i,w)-arch(0,w):0)
-    for(let i=-w;i<=w;i++){
-      const stop=top(i)
-      beam(t+i,z,t+i,stop,ink)
-      if(i && Math.abs(i)<w){
-        const shade=Number(i<0)+Number(Math.abs(i)===w-1)
-        beam(t+i,z+1,t+i,stop-1,panes[Math.max(2,4-shade)])
-        if(!screen||i%3!==0){
-          if(stop>z+4)beam(t+i,z+2,t+i,stop-2,panes[5-shade])
-          if(stop>z+6 && i===1)beam(t+i,z+3,t+i,z+5,panes[6])
-        }else beam(t+i,z+1,t+i,stop-1,oak[1])
-      }
-      beam(t+i,stop,t+i,stop+1,facing[i%3===0?2:4+offset])
-    }
-    glow(t+Math.max(1,w-2),z+Math.max(2,Math.floor(h*.38)))
-    beam(t,z,t,crest-1,ink)
-    if(screen){
-      for(let i=3;i<h-1;i+=4)beam(t-w,z+i,t+w,z+i,oak[1])
-    } else {
-      const rail=z+Math.floor(h*.52)
-      beam(t-w,rail,t+w,rail,ink)
-    }
-    for(const dir of [-1,1]){
-      const x=t+w*dir
-      beam(x+dir,z-1,x+dir,top(w),facing[3+offset])
-      beam(x+dir,z,x+dir,z+4,facing[5+offset])
-      if(kind==='shutter'&&w>=4){
-        const dark=dir<0
-        block(x+(dark?-4:1),z,3,h,trim[3+offset],ink)
-        beam(x+dir*2,z+2,x+dir*2,crest-1,trim[5+offset])
-        for(let k=3;k<h;k+=5)beam(x+dir,k+z,x+dir*4,k+z,trim[1])
-      }
-    }
-    if(sill){
-      beam(t-w-2,z-3,t+w+2,z-3,ink)
-      beam(t-w-2,z-2,t+w+2,z-2,facing[3+offset])
-      beam(t-w-2,z-1,t+w+2,z-1,facing[5+offset])
-    }
-  }
+  const pane=glazier({s,at,glow,bright,id,nation,trim,stone,oak})
 
   function store(length,height,side){
     const burnt=[7,21,24,28,30,41,47].includes(id)

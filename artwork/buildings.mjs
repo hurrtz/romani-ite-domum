@@ -139,7 +139,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
   for(let side of [1,0]) {
     const bright = mirror ? side : !side
     const len = side ? b : a
-    const v = (t,z) => side ? [a,t,z] : [t,b,z]
+    const v = (t,z,out=0) => side ? [a+out,t,z] : [t,b+out,z]
     const beam = (p,r,q,k,c) => line(v(p,r),v(q,k),c)
     const block = (i,z,w,height,c,e=c) =>
       poly([v(i,z),v(i+w,z),v(i+w,z+height),v(i,z+height)],c,e)
@@ -162,7 +162,7 @@ function timberHouse({x=0,y=0,a=17,b=20,h=24,pitch=22,roof=red,mirror=false,
         }
       }
     }
-    const {entrance,pane,store}=joinery({beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
+    const {entrance,pane,store}=joinery({s,at:(...p)=>at(...v(...p)),beam,block,bright,id:idx,nation:heritage,glow:(t,z)=>anchor(sockets,...at(...v(t,z)))})
     if(open)store(len,h,side)
     for (let z=1;z<(stone&&!open?h:5);z+=4) {
       block(-len,z-1,len*2,4,bright?0x8d6854:0x5b4748)

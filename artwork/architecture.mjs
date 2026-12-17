@@ -79,7 +79,7 @@ export function architecture({s,heritage,timberHouse,timberTower,chimney,window,
           beam(t,z,t+1,z,tint(skin,pick([-21,-10,11,17])))
         }
       }
-      const {entrance,pane,store}=joinery({beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
+      const {entrance,pane,store}=joinery({s,at:(...p)=>at(...pt(...p)),beam,block,id,bright,nation:heritage,glow:(t,z)=>window(...at(...pt(t,z)))})
       if(open)store(len,height,side)
       const course=sahel?CLAY:IVORY
       for(let z=0;z<(stone&&!open&&!sahel&&!jade?height-3:5);z+=5){
