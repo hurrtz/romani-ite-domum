@@ -20,9 +20,7 @@ var missing := ""
 func _init(s: Dictionary) -> void:
 	supply=s.equipment.duplicate()
 	for p in s.people.values():
-		if p.duty=="flag" and (p.phase=="back" or s.posts[p.site].quota<0):
-			if not loan.has(p.trade): loan[p.trade]=[]
-			loan[p.trade].append(p.id)
+		record_loan(s,p)
 		if p.phase=="idle":
 			if s.sites[p.home].closing:
 				continue
@@ -36,6 +34,14 @@ func _init(s: Dictionary) -> void:
 			var kit:=Residents.held(p)
 			if kit:
 				supply[kit]-=1
+
+# A temporary shift does not erase the worker's trade. A bucket has
+# a short round trip. Let the specialist finish it and come home.
+func record_loan(s: Dictionary,p: Dictionary) -> void:
+	var flag:bool=p.duty=="flag" and (p.phase=="back" or s.posts[p.site].quota<0)
+	if flag or (p.role==Trades.WATER and p.trade):
+		if not loan.has(p.trade):loan[p.trade]=[]
+		loan[p.trade].append(p.id)
 
 func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 	var best := G.COUNT*10
@@ -69,6 +75,9 @@ func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
 			if id<0:
 				if returning.has([cell,role]) or loan.has(role):
 					problem=role+" walking home"
+					if loan.has(role):
+						var p:Dictionary=town.s.people[loan[role].front()]
+						if p.phase!="back":problem=role+(" at the well" if p.role==Trades.WATER else " on the road")
 					return []
 				if supply[kit]<=taken.get(kit,0):
 					problem="Waiting for %s or %s"%[role.to_lower(),Trades.LABELS[kit].to_lower()]
@@ -126,6 +135,7 @@ func call_up(town, cell: int, jobs: Array, duty: String, seat := 0, borrow := fa
 		all.erase(id)
 		idle[p.trade].erase(id)
 		Residents.send(town,id,jobs[i],duty,cell,seat+i)
+		if jobs[i]==Trades.WATER:record_loan(town.s,p)
 		var kit := Residents.held(p)
 		if kit:
 			supply[kit]-=1
