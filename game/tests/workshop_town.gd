@@ -37,7 +37,14 @@ const GARDEN := [
 	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"], [-3,2,"dyeplot"]
 ]
 
+static func western_quarry(town) -> void:
+	# Two more granite faces on the western ridge pay for the expansion.
+	# This workshop only needs logs, even after the first cut runs out.
+	develop(town,[[-3,4,"quarry"]])
+	town.s.sites[G.at(-3,4)].priority=true
+
 static func southern_road(town) -> void:
+	western_quarry(town)
 	# Leave the cache at (6,6) undisturbed. Some larger settlements already have this street.
 	if not town.s.roads.has(G.at(5,6)):
 		var link: String = town.pave(G.at(2,6),G.at(5,6))
@@ -103,7 +110,7 @@ const NORTH_ROADS:=[
 	[-7,-4,-7,-2], [-7,-3,-9,-3], [-3,-6,-2,-7]
 ]
 const NORTH:=[
-	[-6,-3,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
+	[-1,-4,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
 	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
 	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
@@ -127,9 +134,8 @@ static func northern_road(town, invitations: Array) -> void:
 	var before: int=s.guards.size()
 	var watch=town.Garrison
 	assert(watch.set_staff(town,west,watch.roster(s,west).size()-1)=="")
-	# Move the mine into the southern district. Keep its old entrance.
+	# Move the mine to the western ridge. Keep its old entrance.
 	assert(town.retire(fort)=="")
-	develop(town,[[-3,4,"mine"]])
 	for i in 4000:
 		town.advance()
 		if not s.sites.has(fort):break
@@ -144,7 +150,10 @@ static func northern_road(town, invitations: Array) -> void:
 	for row in NORTH_ROADS:
 		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
 		assert(not why,str([row,why]))
+	develop(town,[[-6,-3,"mine"]])
 	develop(town,NORTH)
+	# A peaceful settlement leaves the treasure on the ridge undisturbed.
+	develop(town,[[-8,-9,"quarry"]] if town.Landmarks.blocks(s,G.at(-3,-8)) else [[-3,-8,"quarry"]])
 	var site: int=town.of_kind("pavilion")
 	var hall: Dictionary=s.sites[site]
 	for t in 50000:

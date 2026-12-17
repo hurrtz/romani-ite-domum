@@ -19,8 +19,11 @@ func _init() -> void:
 	for tick in 50000:
 		sim.advance()
 		Layout.tools(sim)
-		if not expanded and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5)]):
+		# Secure the iron miner's pick before a second stonecutter
+		# can spend it. The toolsmith needs iron to supply another.
+		if not expanded and sim.s.made.has("ore") and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5)]):
 			Layout.southern_road(sim)
+			for kind in ["curer","quartermaster"]:sim.s.sites[sim.of_kind(kind)].priority=true
 			Layout.develop(sim,[[-3,6,"terrace"]])
 			expanded = true
 		if sim.s.feast_until > sim.s.tick:
@@ -40,6 +43,7 @@ func _init() -> void:
 		if sim.s.sites[sim.of_kind("quartermaster")].output<10:continue
 		# Once the ten provisions have gone out, give the remote terrace
 		# first choice at supper until three families eat together.
+		sim.s.sites[sim.of_kind("quartermaster")].priority=false
 		sim.s.sites[Town.G.at(-3,6)].priority=true
 		if families==3:
 			sim.s.sites[Town.G.at(-3,6)].priority=false
@@ -77,6 +81,7 @@ func trades(sim) -> void:
 	# The winter order needs meat. Make room on the hunter’s hide rack.
 	assert(sim.provision(warehouse,"hide")=="")
 	factor.priority = true
+
 	var filled := false
 	var minimum := 0
 	var opening: int = s.shells
