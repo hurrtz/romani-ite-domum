@@ -1,0 +1,26 @@
+#!/bin/zsh
+# Some restore assertions can only compare pixels with a drawing surface.
+# Use the same view as the gallery. Leave the pairs available for inspection.
+set -eu
+cd "$(dirname "$0")/.."
+scripts/import
+count=0
+for file in game/view/*_test.gd; do
+    if [[ "$file" != game/view/seasons_test.gd ]] && ! grep -q 'await restore_shot(' "$file"; then
+        continue
+    fi
+    name="${file:t:r}"
+    dir="$PWD/logs/resumes/$name"
+    mkdir -p "$dir"
+    echo "$file"
+    scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 600 \
+        --script "res://${file#game/}" -- --album="$dir" > "$dir/output.log" 2>&1 || { tail -30 "$dir/output.log"; exit 1; }
+    if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$dir/output.log" || ! grep -q '^PASS ' "$dir/output.log"; then
+        tail -30 "$dir/output.log"
+        exit 1
+    fi
+    tail -1 "$dir/output.log"
+    count=$((count+1))
+done
+test "$count" -gt 1
+echo "PASS $count rendered save and restore scenarios"

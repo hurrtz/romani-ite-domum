@@ -72,6 +72,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | --- | --- |
 | `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
 | `scripts/test` | Rebuild artwork in a scratch directory with Node.js, check captions and clips, import the game and run the headless suites with isolated saves. |
+| `scripts/check-resumes` | Compare actual 1440 × 900 frames across reloads. See the pairs under `logs/resumes/`. |
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
