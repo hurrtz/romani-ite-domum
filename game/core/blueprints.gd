@@ -7,7 +7,7 @@ const PLANS := {
 	"factor":[5,3],
 	"store":[4,2],
 	"quartermaster":[5,3],
-	"terrace":[6,4],
+	"court":[4,2], "terrace":[6,4],
 	"joiner":[4,2], "cooper":[3,2], "saddler":[3,2],
 	"sandpit":[2,0], "olive":[3,1], "oil":[4,3], "glassworks":[5,3],
 	"fitter":[4,3],

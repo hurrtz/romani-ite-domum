@@ -21,11 +21,11 @@ static func heat(sim, cell: int) -> float:
 			return .74
 		"house":
 			return .78 if b.served>sim.s.tick else 0.0
-		"terrace":
+		"court","terrace":
 			var meals := 0
 			for deadline in b.meals:
 				meals+=int(deadline>sim.s.tick)
-			return meals/3.0
+			return float(meals)/b.meals.size()
 		"inn":
 			if sim.s.feast_until>sim.s.tick and b.output>0:
 				return .54

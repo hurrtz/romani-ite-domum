@@ -109,7 +109,7 @@ func status(cell: int) -> String:
 	if not b.ready:
 		return Blueprint.label(b)
 	match b.kind:
-		"terrace": return "%d / 3 families fed" % servings(b,s.tick)
+		"court","terrace": return "%d / %d families fed" % [servings(b,s.tick),Book.HOMES[b.kind]]
 		"house": return "Supper served" if b.served > s.tick else "Waiting for supper"
 		"hunter":
 			if b.has("hunt"):

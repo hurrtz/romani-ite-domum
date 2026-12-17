@@ -25,7 +25,7 @@ const NAMES := {
 	"factor":"Trading house",
 	"store":"Storehouse",
 	"quartermaster":"Quartermaster",
-	"terrace":"Terraced homes",
+	"court":"Courtyard house", "terrace":"Terraced homes",
 	"joiner":"Joinery", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
 	"glassworks":"Glassworks", "fitter":"Ironmonger",
@@ -43,10 +43,10 @@ const NAMES := {
 	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
-	"Village": ["house", "well", "wharf", "market", "light", "yard","terrace","store","stall"],
+	"Village": ["house","court","terrace","well","store","stall","wharf","light","yard"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer"],
-	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","factor"],
+	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","market","factor"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster"]
@@ -56,7 +56,8 @@ const DESCRIPTIONS := {
 	"factor":"Packs special orders for merchants abroad.",
 	"store":"Keeps eight units of a chosen good near its users.",
 	"quartermaster":"Packs ten provisions for long expeditions.",
-	"terrace":"Houses three families and adds nine delivery slots.",
+	"court":"Medium home for 10 residents. Two families share a yard.",
+	"terrace":"Large home for 20 residents in three households.",
 	"joiner":"Fits hinges to planks for chairs and cupboards.",
 	"cooper":"Binds staves with iron hoops to make barrels.",
 	"saddler":"Stitches harnesses for 15% faster mule teams.",
@@ -72,7 +73,7 @@ const DESCRIPTIONS := {
 	"forester":"Replants stumps and grows new woodland on marked plots.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
-	"house": "Supports three more deliveries. Supper speeds up carriers.",
+	"house": "Small home for 4 residents. Supper speeds up carriers.",
 	"farm": "Grows grain for the windmill.",
 	"mill": "Grinds grain into sacks of flour.",
 	"oven": "Bakes a pair of loaves from one sack of flour.",
@@ -116,6 +117,7 @@ const COST := {
 	"factor":{"board":5,"stone":3,"cloth":2},
 	"store":{"board":3,"stone":3},
 	"quartermaster":{"board":5,"stone":4,"iron":1},
+	"court":{"board":4,"stone":3},
 	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},
 	"joiner":{"board":4,"stone":2}, "cooper":{"board":3,"stone":2},
 	"saddler":{"board":3,"stone":3},
@@ -195,7 +197,9 @@ const RECIPES := {
 	"quartermaster":{"needs":{"cured":2,"bread":2,"oil":1,"barrel":1},"out":"ration","units":10,"seconds":26}
 }
 const STOREHOUSE := 8
-const HOMES := {"house":1,"terrace":3}
+# Meals and deliveries are counted by household, jobs by individual.
+const HOMES := {"house":1,"court":2,"terrace":3}
+const RESIDENTS := {"house":4,"court":10,"terrace":20}
 const SUPPER := ["cured","meat","fish","bread"]
 const STAGES := [
 	{"name":"Lay the keel", "needs":{"board":18, "log":6}, "seconds":24},

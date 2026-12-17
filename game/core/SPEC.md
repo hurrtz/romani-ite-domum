@@ -16,6 +16,10 @@
 - Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
+## Housing
+
+A finished cottage houses four residents, a courtyard house ten, terraced homes twenty. The homes feed one, two or three households respectively. Each family eats separately. A courtyard house costs four planks and three stone, available before the town can furnish or glaze a terrace.
+
 ## Supply and residents
 
 - A crewed workshop opens with its lead worker. The rest of the crew must reach the workplace from the Hall before any work starts. Keep accepting deliveries while they travel. Pausing the workshop pauses their journey. Preserve the route until the last person arrives or the site is retired.

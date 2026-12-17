@@ -16,7 +16,7 @@ func run() -> void:
 	game.magnification = 3.2
 	game.center = G.pos(cell)+Vector2(0,-14)
 	var sim = game.sim
-	for kind in ["house","terrace"]:
+	for kind in ["house","court","terrace"]:
 		sim.begin(144,"village",3 if kind=="house" else 2)
 		sim.put(cell,kind,true)
 		sim.reindex()

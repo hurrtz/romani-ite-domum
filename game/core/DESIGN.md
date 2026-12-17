@@ -8,6 +8,8 @@
 
 **Decision · 2026-12-17.** Keep the [island clock](calendar.gd) in game time. One second lasts ten steps, one day lasts 150 seconds and the four seasons take two days each. Use the same calendar for dusk, dawn and the days recorded in the council and treasury.
 
+**Decision · 2026-12-17.** Count residents and households separately in [the catalog](catalog.gd). The founding meal clock of a cottage remains a single deadline. Larger homes have one deadline per family. Reuse those clocks for food requests, porch activity, smoke, the speed reward and the food supply report. The [courtyard check](../view/courtyard_test.gd) follows two different meals through the same door.
+
 ## Routing
 
 Use breadth-first search in a fixed cardinal order for construction, connectivity and unpaved networks. `path` accepts a destination or a set of goals. Only the endpoints may be outside the supplied walkable set. When routing a trip, every transition into or out of a building requires a road at the other end. This also applies to the Hall. A missing path is an empty array, while a zero-length journey contains its single endpoint.

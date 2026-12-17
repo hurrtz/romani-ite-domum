@@ -38,8 +38,8 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 			return false
 	elif b.has("stocking"):
 		return false
-	if b.kind=="terrace":
-		if not b.get("meals") is Array or b.meals.size()!=Book.HOMES.terrace:
+	if Book.HOMES.get(b.kind,0)>1:
+		if not b.get("meals") is Array or b.meals.size()!=Book.HOMES[b.kind]:
 			return false
 		for until in b.meals:
 			if not until is int or until<0 or (not b.ready and until!=0):

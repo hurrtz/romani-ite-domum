@@ -21,15 +21,21 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	for i in Book.HOMES[b.kind]:
 		var t := time_outdoors(on.model,b,i,on.fraction)
 		var cast: int = (cell+i)%3
-		var village: bool = b.kind=="terrace"
-		var pos: Vector2 = p+(SEATS[i] if village else Vector2(16,21))
+		var pos: Vector2 = p+SEATS[i]
+		if b.kind=="house":pos=p+Vector2(16,21)
+		if b.kind=="court":pos=p+Vector2(-28 if i==0 else 21,25)
 		var parts := Doors.goes_inside(cell,i)
 		if t<.16 or t>parts-.16:
 			continue
 		var loc := p+Doors.threshold(on.model.s.culture,b.kind,i)
 		var step := smoothstep(.16,1.35,t)-smoothstep(parts-1.35,parts-.16,t)
 		if step<1.0:
-			hand(on,ROLES[cast],loc.lerp(pos,step),Pen.Pose.WALK,t,(loc.x>pos.x)==(t<2.0))
+			var point:=loc.lerp(pos,step)
+			if b.kind=="court":
+				var bottom:=loc+Vector2(7,6)
+				var around:=pos+Vector2(9,8)
+				point=loc.lerp(bottom,step*4.0) if step<.25 else bottom.bezier_interpolate(bottom+Vector2(0,20),around,pos,(step-.25)/.75)
+			hand(on,ROLES[cast],point,Pen.Pose.WALK,t,(loc.x>pos.x)==(t<2.0))
 		else:
 			var action: int = DISHES[on.model.dish(b,i)] if t<9.0 else (5 if (cell+i)%2==0 else 6)
 			var period := 3.8 if action==5 else 2.45

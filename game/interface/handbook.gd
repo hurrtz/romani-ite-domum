@@ -81,7 +81,7 @@ const LESSONS := [
 	[
 		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the joinery, two planks and one fitting make two pieces of furniture."],
 		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
-		["terrace","person","Build a terrace","Choose Terraced homes under Village. Bring four planks, five stone, two panes and two pieces of furniture. Three households gain a home, with room for nine more deliveries and six recruits."]
+		["terrace","person","Build a terrace","Under Village, a cottage houses four, a courtyard house ten and terraced homes twenty. The terrace needs four planks, five stone, two panes of glass and two pieces of furniture."]
 	],
 	[
 		["curer","cured","Keep the catch","Place the salting house near a hunter and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],

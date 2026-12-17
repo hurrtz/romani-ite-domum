@@ -81,7 +81,7 @@ static func details(sim, cell: int) -> String:
 			if not b.stocking:
 				return "Returns spare goods to the Hall."
 			return "%s   ·   %d free for delivery" % [Book.GOODS[b.stocking],sim.available(cell,b.stocking)]
-		"terrace": return "One supper per family every 42 s."
+		"court","terrace": return "One supper per family every 42 s."
 		"house": return "One portion feeds a home for 42 s."
 		"hunter":
 			if b.has("hunt"):
@@ -106,7 +106,7 @@ static func progress(sim, b: Dictionary) -> float:
 		"stall": return b.progress/sim.work_seconds(b) if b.sale.pair else -1.0
 		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
 		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
-		"terrace": return sim.servings(b,sim.s.tick)/3.0
+		"court","terrace": return float(sim.servings(b,sim.s.tick))/Book.HOMES[b.kind]
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
 			if sim.s.has("launch_tick"):

@@ -78,8 +78,10 @@ func put(cell: int, kind: String, ready: bool) -> void:
 		s.sites[cell].repeat = false
 	if kind=="store":
 		s.sites[cell].stocking = ""
-	if kind=="terrace":
-		s.sites[cell].meals = [0,0,0]
+	if Book.HOMES.get(kind,0)>1:
+		s.sites[cell].meals = []
+		s.sites[cell].meals.resize(Book.HOMES[kind])
+		s.sites[cell].meals.fill(0)
 	if kind in Book.GARRISONS:
 		Garrison.prepare(s.sites[cell])
 
