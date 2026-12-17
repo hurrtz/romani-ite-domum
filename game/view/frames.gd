@@ -3,17 +3,32 @@ extends RefCounted
 # A drawing only needs the bank containing the requested pose. A new
 # island releases the old textures. Visiting the rival keeps both.
 static var _ready_art := {}
+static var _loading := {}
 
 static func path(sheet, index: int) -> String:
 	return sheet.TEXTURES[floori(float(index)/sheet.PER_BANK)]
 
+# A worker walking out already knows which large pose bank will be
+# needed. Start that read now. A direct load still works on a mid-job save.
+static func prepare(sheet, index: int) -> void:
+	var file := path(sheet,index)
+	if file in _ready_art or file in _loading:
+		return
+	if ResourceLoader.load_threaded_request(file,"Texture2D")==OK:
+		_loading[file]=true
+
 static func texture(sheet, index: int) -> Texture2D:
 	var file := path(sheet,index)
-	if file not in _ready_art:
+	if _loading.erase(file):
+		_ready_art[file] = ResourceLoader.load_threaded_get(file)
+	elif file not in _ready_art:
 		_ready_art[file] = load(file)
 	return _ready_art[file]
 
 static func release() -> void:
+	for file in _loading:
+		ResourceLoader.load_threaded_get(file)
+	_loading.clear()
 	_ready_art.clear()
 
 # A trimmed pose has a location in the packed texture and a rectangle

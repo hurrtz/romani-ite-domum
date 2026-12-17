@@ -235,6 +235,9 @@ func _draw() -> void:
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
+			if action.phase<Forestry.Wood.Phase.FALL:
+				var bank:=Forestry.Grove.species(model.s,tree)
+				Pen.Frames.prepare(Forestry.Grove.FALL,bank*Forestry.Grove.FALL.PER_BANK)
 			jobs[tree] = action
 			objects.append([action.pos.y+(112 if focus==cell else 3),"cut",action.pos,action,cell])
 	for obj in scenery:
