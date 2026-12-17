@@ -222,7 +222,8 @@ func stock() -> void:
 		for j in parts.size():
 			var part: String = parts[j]
 			var label := Book.quantity(part,recipe.needs[part])
-			button(Rect2(x+157+step*j,y+294,step-4,40),label,"stock/"+part,false,"Trace "+Book.GOODS[part].to_lower(),part,14)
+			var caption := str(recipe.needs[part]) if length_of(label,14,heavy)>step-42 else label
+			button(Rect2(x+157+step*j,y+294,step-4,40),caption,"stock/"+part,false,"Trace "+label,part,14)
 	var found: Array = report.workshops
 	if found.size() > 0:
 		button(Rect2(x+536,y+239,191,40),"Find workshop","inspect/"+str(found[0]),false,"Inspect the first producer","",15)

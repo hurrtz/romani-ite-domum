@@ -151,15 +151,17 @@ static func local(on, cell: int, p: Vector2) -> void:
 		for i in rows.size():
 			var row: Dictionary = rows[i]
 			var good: String = row.good
-			var rect := Rect2(p+Vector2(0,21+i*35),Vector2(326,32))
+			var step := 26 if rows.size()==4 and b.ready and Book.RECIPES.has(b.kind) else 35
+			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
 			if meal:
 				label = "Any one of these foods will do"
 			var hot: bool = on.register(rect,"stock/"+good,label)
 			on.plate(rect,on.JADE if hot else on.OCEAN)
-			var pos := rect.position+Vector2(0,6)
-			Pen.icon(on,good,rect.position+Vector2(15,16),21)
-			on.write(Book.GOODS[good],rect.position.x+30,rect.position.y+21,14,on.IVORY,on.heavy)
+			var mid := rect.get_center().y
+			var pos := Vector2(p.x,mid-10)
+			Pen.icon(on,good,Vector2(p.x+15,mid),21)
+			on.write(Book.GOODS[good],p.x+30,mid+5,14,on.IVORY,on.heavy)
 			heading(on,pos,1,str(row.here),on.IVORY)
 			heading(on,pos,2,str(row.due),on.GOLD if row.due else on.FAINT)
 			heading(on,pos,3,"–" if meal else str(row.need),on.FAINT)

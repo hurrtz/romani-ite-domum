@@ -565,6 +565,11 @@ func act(command: String) -> void:
 		"shelf":
 			if Book.SHELVES.has(arg):
 				shelf = arg
+		"trace":
+			if modal=="recipes" and recipes.folded and recipes.reports.has(arg):
+				var parent: String = recipes.sources[recipes.focus]
+				recipes.open(shown(),arg,recipes.sources[arg])
+				recipes.previous = parent
 		"chain":
 			if Book.GOODS.has(arg):
 				var producer := parts[2] if parts.size()>2 else ""

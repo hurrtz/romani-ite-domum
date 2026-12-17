@@ -14,6 +14,9 @@ var sources := {}
 var rows := 0
 var depth := 0
 var related := []
+var consumers := []
+var folded := false
+var previous := ""
 var downstream := []
 var uses := ""
 var reports := {}
@@ -25,6 +28,9 @@ func open(town, good: String, preferred := "") -> void:
 	nodes.clear()
 	sources.clear()
 	related.clear()
+	consumers.clear()
+	folded = false
+	previous = ""
 	downstream.clear()
 	reports.clear()
 	rows = 0
@@ -32,10 +38,20 @@ func open(town, good: String, preferred := "") -> void:
 	for kind in Book.RECIPES:
 		var recipe: Dictionary = Book.RECIPES[kind]
 		if recipe.needs.has(focus):
-			sources[recipe.out] = kind
-			related.append(recipe.out)
+			consumers.append(kind)
+			if not sources.has(recipe.out):
+				sources[recipe.out] = kind
+				related.append(recipe.out)
 	reports[good] = town.stock_report(good,preferred)
 	place(town,good,0)
+	# If the complete tree is wider or taller than the viewport, give
+	# each input its own full map. Preserve the chosen supplier on return.
+	if depth>6 or rows>6:
+		folded = true
+		nodes.clear()
+		depth = 0
+		rows = 0
+		place(town,good,0)
 	uses = destinations(good)
 	if depth == 0:
 		for product in related:
@@ -57,7 +73,7 @@ func place(town, good: String, level: int) -> Dictionary:
 	var recipe: Dictionary = Book.RECIPES[kind]
 	var entry := {"good":good,"kind":kind,"level":level,"children":[],"row":float(rows)}
 	depth = maxi(depth,level)
-	if recipe.needs.is_empty():
+	if recipe.needs.is_empty() or (folded and level==1):
 		rows += 1
 	else:
 		for part in recipe.needs:
@@ -68,8 +84,8 @@ func place(town, good: String, level: int) -> Dictionary:
 
 func destinations(good: String) -> String:
 	var list := PackedStringArray()
-	for product in related:
-		list.append(Book.NAMES[sources[product]])
+	for kind in consumers:
+		list.append(Book.NAMES[kind])
 	for cost in Book.COST.values():
 		if cost.has(good):
 			list.append("construction")
@@ -92,6 +108,8 @@ func destinations(good: String) -> String:
 
 func card(node: Dictionary, center: Vector2) -> Rect2:
 	var offset := Vector2(depth*.5-node.level,node.row-(rows-1)*.5)
+	if folded:
+		center.x += 91
 	if not downstream.is_empty():
 		center.x -= 213
 	return Rect2((center + gap*offset - CARD*.5).round(),CARD)
@@ -101,7 +119,8 @@ func draw(on) -> void:
 	# 1440 × 900 canvas. The text and the mouse targets keep their size.
 	gap.x = minf(GAP.x,floorf((on.size.x-CARD.x-86)/maxi(1,depth)))
 	pitch = minf(91,floorf((on.size.y-262)/maxi(1,downstream.size())))
-	var width := maxf(892,on.length_of(uses,15,on.heavy)+68)
+	var margin := 258 if reports[focus].producers.size()>1 else 68
+	var width := maxf(892,on.length_of(uses,15,on.heavy)+margin)
 	if downstream.is_empty():
 		width = maxf(width,366+related.size()*136)
 	var size := Vector2(maxf(width,depth*gap.x+CARD.x+58),maxf(458,maxf(rows*gap.y,downstream.size()*pitch)+238))
@@ -112,6 +131,8 @@ func draw(on) -> void:
 	on.window(box,"Production map   ·   "+Book.GOODS[focus])
 	on.button(Rect2(box.end.x-297,y+15,223,36),"Supply and demand","stock/"+focus,false,"Inspect this good","chart",15)
 	var intro := "Read left to right. Each arrow shows what the next workshop uses for one batch."
+	if folded:
+		intro = "Trace each input. Arrows show how much one batch needs."
 	if not downstream.is_empty():
 		intro = "Select a workshop to see all the ingredients it uses in one batch." if related else "Each arrow shows the construction cost in stone for one of these buildings."
 	on.write(intro,x+28,y+95,16,on.IVORY)
@@ -119,7 +140,7 @@ func draw(on) -> void:
 	var ways: Array = reports[focus].producers
 	if ways.size()>1:
 		var other: String = ways[(ways.find(sources[focus])+1)%ways.size()]
-		on.button(Rect2(box.end.x-212,y+78,190,42),"See "+Book.NAMES[other],"chain/"+focus+"/"+other,false,"Show another source for this good","",15)
+		on.button(Rect2(box.end.x-218,y+78,196,42),"See "+Book.NAMES[other],"chain/"+focus+"/"+other,false,"Show another source for this good","",15)
 	var canvas := Rect2(x+20,y+144,size.x-40,size.y-234)
 	on.plate(canvas,on.INK)
 	for node in nodes:
@@ -139,7 +160,11 @@ func draw(on) -> void:
 		var product: String = related[i]
 		var item := Rect2(x+144+i*136,top,130,43)
 		on.button(item,Book.GOODS[product],"chain/"+product,false,"Show the chain for "+Book.GOODS[product],product,14)
-	on.button(Rect2(box.end.x-205,top,178,43),"Island ledger","ledger",false,"All resources","book",15)
+	var corner := Rect2(box.end.x-205,top,178,43)
+	if previous:
+		on.button(corner,"‹  "+Book.NAMES[previous],"chain/"+Book.RECIPES[previous].out+"/"+previous,true,"Return to the previous recipe","",15)
+	else:
+		on.button(corner,"Island ledger","ledger",false,"All resources","book",15)
 
 func distribute(on, source: Rect2, center: Vector2) -> void:
 	var a := Vector2(source.end.x,source.get_center().y)
@@ -200,6 +225,8 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	var good: String = node.good
 	var state: Dictionary = reports[good]
 	var picked := focus==good
+	if folded and not picked and not Book.RECIPES[kind].needs.is_empty():
+		on.button(Rect2(p+Vector2(-184,26),Vector2(166,44)),"Trace inputs  ›","trace/"+good,false,"Open this ingredient’s full production map",good,15)
 	var hot: bool = on.register(area,"stock/"+good,"View "+Book.GOODS[good].to_lower()+" supplies")
 	on.plate(area,on.GOLD if picked else on.LINE)
 	on.plate(area.grow(-1),on.JADE if hot or picked else on.OCEAN)
