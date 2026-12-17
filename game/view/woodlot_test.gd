@@ -35,6 +35,7 @@ func run() -> void:
 			if b.output:
 				assert(s.stumps.has(anchored))
 				await frame("stump%d"%r)
+				assert(not game.world.tracks.trails.has(cell))
 				break
 			if not b.has("harvest"):continue
 			if anchored<0:
@@ -50,6 +51,10 @@ func run() -> void:
 			var label:="grove%d-%d"%[r,stage]
 			moments[stage]=true
 			await frame(label)
+			var trail:PackedVector2Array=game.world.tracks.trails[cell]
+			assert(trail[0]==G.pos(cell)+Wood.Doors.entry(s,cell))
+			assert(trail[1]==G.pos(cell)+Wood.Doors.landing(s,cell))
+			assert(trail[-1].distance_to(foot)<19.)
 			if stage==Phase.FALL:
 				await restore_shot(label,"reopen%d"%r)
 		assert(moments.size()==7,str(moments))
