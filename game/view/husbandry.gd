@@ -96,7 +96,7 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 		for i in range(1,beds.size()):
 			var f := .36 if i==1 else .53
 			crop(on,G.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
-	if sim.producing(cell) or b.progress>0:
+	if sim.Assignments.ready(b) and (sim.producing(cell) or b.progress>0):
 		objects.append(farmer(cell,where,phase,scale)+[cell])
 	var barn := G.pos(cell)
 	for i in 2:
@@ -164,7 +164,7 @@ static func flock(on, cell: int, p: Vector2) -> void:
 	var f := int(t*7)%8
 	animal(on,2,int(on.elapsed*4+5)%8,p+Vector2(-19+sin(on.elapsed*.63)*4,12),.76,true)
 	animal(on,0 if moving else 2,f,p+Vector2(4+3*sin(on.elapsed*.59),8),.64)
-	if b.progress>0 or sim.producing(cell):
+	if sim.Assignments.ready(b) and (b.progress>0 or sim.producing(cell)):
 		var place := p+Vector2(-3,21)
 		var approach := smoothstep(0,.27,phase)-smoothstep(.76,1,phase)
 		var worker := (p+Vector2(-9,8)).lerp(place,approach)
@@ -172,7 +172,7 @@ static func flock(on, cell: int, p: Vector2) -> void:
 		var pose := Pen.Pose.STIR if cutting else (Pen.Pose.LADEN if phase>.76 else Pen.Pose.WALK)
 		Workshop.hand(on,4,worker,pose,t,phase>.76,"wool" if phase>.76 else "")
 	animal(on,(0 if moving else 2)+int(phase>.62),f,patient,.96)
-	if phase>.27 and phase<.76:
+	if sim.Assignments.ready(b) and phase>.27 and phase<.76:
 		var grip := patient+Vector2(-7+3*sin(t*6),-10)
 		var span := 2+sin(t*12)
 		for side in [-1,1]:

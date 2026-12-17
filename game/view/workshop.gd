@@ -27,13 +27,13 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind=="store":
 		Porches.store(on,cell,b,base)
 		return
-	var working: bool = b.progress > 0.0
+	var working: bool = b.progress>0.0 and sim.Assignments.ready(b)
 	var active: bool = working and not b.paused and sim.connected(cell)
 	var bonus: float = sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
-	var t: float = b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)
+	var t: float = (b.progress + (on.fraction*sim.STEP*bonus if active else 0.0)) if working else 0.
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
-	if not working and not b.closing and (b.has("hiring") or kind in sim.Crew.JOBS or kind in Craft.YARDS):
+	if not working and not b.closing and b.has("crew") and (kind in sim.Crew.JOBS or kind in Craft.YARDS):
 		Colleagues.open(on,b,base,ROLE.get(kind,21))
 	elif working:
 		Colleagues.work(on,b,base,t,ratio,cell)

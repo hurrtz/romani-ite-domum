@@ -68,17 +68,12 @@ static func station(on, p: Vector2, id: int, phase: float, left := true) -> void
 	on.draw_set_transform(Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
-	var count := Staff.count(b)
-	if b.has("hiring"):
-		count=1
-		for i in b.hiring.positions.size():
-			if Staff.position(on.model.s,b,i,on.fraction)>=b.hiring.route.size()-1:
-				count+=1
-	for i in count:
+	for i in Staff.size_of(b.kind):
+		if not b.get("present",0)&(1<<i): continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
 		var pos := waiting(b.kind,role,i)
 		var t: float = on.elapsed+.57*role if not b.paused else 0
-		var greet: bool = t>0 and b.has("hiring") and not i and fmod(t,5.0)<.91
+		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91
 		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)
 
 static func work(on, b: Dictionary, p: Vector2, t: float, ratio: float, cell: int) -> void:

@@ -49,7 +49,7 @@ static func jetty(on: Node2D, route: PackedVector2Array) -> void:
 
 static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, alpha: float) -> Array:
 	var b: Dictionary = town.s.sites[cell]
-	var phase: float = b.progress
+	var phase: float = b.progress if town.Assignments.ready(b) else 0.0
 	if town.producing(cell):
 		phase += town.STEP*town.rate(b.kind)*alpha
 	phase = clampf(phase/town.work_seconds(b),0.0,1.0)

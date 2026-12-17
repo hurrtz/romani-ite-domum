@@ -1,5 +1,6 @@
 extends Node2D
 
+const Errands = preload("errands.gd")
 const Workers = preload("workers.gd")
 const G = preload("../core/grid.gd")
 const Doors = preload("doors.gd")
@@ -55,6 +56,7 @@ var frost := 0.0
 var night := 0.0
 var arrivals := {}
 var staff := Workers.new()
+var walkers := {}
 var carriers := {}
 var lifters := {}
 var mules := {}
@@ -197,6 +199,7 @@ func draw_queue(p: Vector2, goods: Array) -> void:
 
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
+	if not town.Assignments.ready(b): return {}
 	if b.has("hunt"):
 		return Tracker.job(town,cell,alpha)
 	if b.has("tending"):
@@ -213,18 +216,15 @@ func _draw() -> void:
 	var worker: Vector2 = staff.feet.get(staff.selected,Vector2.INF)
 	staff.clear()
 	arrivals.clear()
-	for team in model.s.get("returning",[]):
-		Brigade.collect(self,objects,team,team.kind,true)
+	walkers.clear()
+	Errands.collect(self,objects)
 	Fauna.collect(self,objects)
 	for cell in farms:
 		if visible_area.has_point(G.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
-		if b.has("builders"):
-			Brigade.collect(self,objects,b.builders,b.kind,false,b.paused)
-		if b.has("hiring"):
-			Colleagues.collect(self,objects,cell,b)
+		if not model.Assignments.ready(b): continue
 		if b.has("hunt") and visible_area.grow(575).has_point(G.pos(cell)):
 			Tracker.collect(self,objects,cell)
 		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
@@ -257,7 +257,7 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
-			if tours.has(cell) and site.kind in Activity.WORKERS and (model.producing(cell) or (site.ready and site.progress>0)):
+			if tours.has(cell) and site.kind in Activity.WORKERS and model.Assignments.ready(site) and (model.producing(cell) or (site.ready and site.progress>0)):
 				objects.append(Activity.worker(model,cell,tours[cell],fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
@@ -280,6 +280,7 @@ func _draw() -> void:
 	mules.clear()
 	rigs.clear()
 	for person in model.s.carriers:
+		if not person.has("staff"): continue
 		var v := road_direction(person,fraction)
 		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
 		if not facing:
@@ -414,12 +415,7 @@ func _draw() -> void:
 					staff.cell=obj[3]
 				Workshop.operate(self,obj[3],obj[2])
 				staff.cell=-1
-			"builder":
-				staff.mark(obj[4],obj[5],obj[2],Workers.RETURN if obj[6] else Workers.BUILD)
-				Brigade.draw(self,obj[2],obj[3])
-			"hire":
-				staff.mark(obj[4],obj[3].role,obj[2])
-				Colleagues.walk(self,obj)
+			"resident","pack": Errands.draw(self,obj)
 			"work":
 				if obj[3]!="pier" or not Activity.embarked(obj[5]):
 					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
@@ -580,9 +576,9 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	var stage := Breaks.action(model.s,person,fraction)
 	if stage>=0:
-		Breaks.draw(self,model.s.culture,person.badge,p,direction.x<0,stage)
+		Breaks.draw(self,model.s.culture,person.staff[0],p,direction.x<0,stage)
 		return
-	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
+	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
 		Pen.cargo(self,model.s.culture,load,p,direction,frame,role)

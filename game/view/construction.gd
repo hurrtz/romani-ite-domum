@@ -28,7 +28,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var height: int = Sockets.HEIGHTS[town.s.culture][id]
 	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
-	var working: bool = not b.paused and not b.closing and town.connected(cell) and (grading or (not b.has("builders") and town.missing(cell).is_empty()))
+	var working: bool = town.Assignments.ready(b) and not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
 	var grade: int = town.Blueprint.grade(b.kind)
 	var progress: float = town.Blueprint.built(b.kind,time)
@@ -48,12 +48,9 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 	data.paused=b.paused
-	data.present=town.Builders.count(b)
-	if not b.paused and b.has("builders"):
-		data.present=1
-		for i in b.builders.positions.size():
-			if town.Builders.step(town.s,b.builders,i,alpha,false)>=b.builders.route.size()-1:
-				data.present+=1
+	data.present=town.Assignments.count(b)
+	data.bits=b.get("present",0)
+	data.full=town.Assignments.ready(b)
 	if data.stores.rig:
 		data.rig=Stockyard.positions(data)
 	return data
@@ -168,13 +165,13 @@ static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 		Craft.cloud(on,foot+Vector2(-13*side,-6),t,Craft.SUN,true)
 
 static func crew(on, p: Vector2, data: Dictionary) -> void:
-	if data.closing or data.time<=0:
+	if data.closing or data.present==0:
 		return
-	if data.progress<=0.0:
-		for i in range(data.present-1,-1,-1):
-			if i>0 or not data.grading:
+	if data.progress<=0.0 or not data.full:
+		for i in range(data.workers-1,-1,-1):
+			if data.bits&(1<<i) and (i>0 or not data.grading):
 				Brigade.wait_at(on,p,data,Brigade.seat(data.workers,i))
-		if data.grading:
+		if data.grading and data.bits&1:
 			shoveller(on,p,data)
 		return
 	var t: float = data.time-data.grade

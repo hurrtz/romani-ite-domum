@@ -65,7 +65,7 @@ static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 			var a := p+Vector2(19+(i%4)*8,22-floori(i/4.0)*8)
 			parcel(on,a)
 		Pen.icon(on,good,p+Vector2(30,-3),19)
-	if b.paused or b.closing or not on.model.connected(cell):
+	if b.paused or b.closing or not on.model.connected(cell) or not on.model.Assignments.ready(b):
 		return
 	if transfer(on.model,cell):
 		on.staff.place(15,p+Vector2(-19,24))

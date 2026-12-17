@@ -59,11 +59,8 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	var wrists := []
 	for i in ([2,0,1] if positions.size()==3 else [1,0]):
 		var foot: Vector2 = positions[i].round()
-		var slot: int = Relay.helper(person.badge,i)%Pen.PORTERS.size()
-		var visible := 1.0 if i==0 else minf(1.0,1.8*gather)
-		if visible<=0:
-			continue
-		var tint := Color(Color.WHITE,visible)
+		var slot: int = person.staff[i]%Pen.PORTERS.size()
+		var tint := Color.WHITE
 		on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269")*tint,4)
 		if not load and f<8:
 			var walking: bool = person.velocity!=0 or gather<1

@@ -45,7 +45,7 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var leading := Haul.goods(s,p)=="mule"
 	if p.get("harness",false) and not leading:
 		angle += 4
-	var index: int = (s.culture*12+p.badge%12)*96+driver
+	var index: int = (s.culture*12+p.staff[0]%12)*96+driver
 	var scale := .68 if leading else .84
 	return {"row":angle,"frame":gait,"scale":scale,"leading":leading,"flip":flip,
 		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[span+gait],"nose":KNOT.MUZZLE[span+gait]}
