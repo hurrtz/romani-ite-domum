@@ -3,14 +3,20 @@ extends RefCounted
 const Plans = preload("blueprints.gd")
 const Book = preload("catalog.gd")
 const ORDER := ["stone","log","board","iron","cloth","glass","furniture","tools"]
-const START := .10
-const END := .90
+const CLIMB := .225
+const LONGEST := 4.2
 const LOAD := .04
 const RISE := .14
 const TOP := .49
 const UNLOAD := .56
 const LOWER := .69
 const RESET := .96
+
+static func window(kind: String) -> Vector2:
+	if Plans.crew(kind)<4:
+		return Vector2(.1,.9)
+	var climb := minf(CLIMB,LONGEST/Plans.assembly(kind))
+	return Vector2(.07+climb,.91-climb)
 
 # This schedule is shared by the crew, the stock piles and the sound
 # of the winch. It never removes goods from the settlement. A cancelled
@@ -27,7 +33,8 @@ static func batches(kind: String) -> Array:
 		slots[good] = ceili(amount/3.0)
 		count += slots[good]
 	if Plans.crew(kind)>=4:
-		var turns := roundi(Plans.assembly(kind)*(END-START)/3.7)
+		var lift := window(kind)
+		var turns := roundi(Plans.assembly(kind)*(lift.y-lift.x)/3.6)
 		while count<turns:
 			var split := ""
 			for good in slots:
@@ -45,17 +52,18 @@ static func batches(kind: String) -> Array:
 			left -= amount
 	return result
 
-static func course(stage: float, count: int) -> float:
-	return clampf((stage-START)/(END-START)*count,0,count)
+static func course(stage: float, count: int, lift: Vector2) -> float:
+	return clampf((stage-lift.x)/(lift.y-lift.x)*count,0,count)
 
 static func place(kind: String, stage: float, stock: Dictionary) -> Dictionary:
 	var loads := batches(kind)
-	var progress := course(stage,loads.size())
+	var lift := window(kind)
+	var progress := course(stage,loads.size(),lift)
 	var done := floori(progress)
 	var time := progress-done
 	var raised := smoothstep(RISE,TOP,time)-smoothstep(LOWER,RESET,time)
 	var out := {"stock":stock.duplicate(),"time":time,"raised":raised,"index":done,"size":loads.size(),
-			"cargo":{},"rig":stage>=START and stage<END and Plans.crew(kind)>=4}
+			"cargo":{},"rig":stage>=lift.x and stage<lift.y and Plans.crew(kind)>=4}
 	for i in loads.size():
 		if i>done or (i==done and time<LOAD):
 			break

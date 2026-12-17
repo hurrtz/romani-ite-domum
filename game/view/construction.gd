@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Assembly = preload("../core/assembly.gd")
 const Stockyard = preload("stockyard.gd")
 const Pen = preload("brush.gd")
 const Sockets = preload("../art/sockets.gd")
@@ -42,7 +43,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 			goods.append(good)
 			stock[good] = count
 	var ordered := float(present)/maxi(1,total) if total else 1.0
-	var data := {"stores":Stockyard.Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
+	var data := {"stores":Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 	if data.stores.rig:
@@ -89,8 +90,9 @@ static func site(on, data: Dictionary, p: Vector2) -> void:
 			layer(on,row,5,p)
 		if ratio < .94:
 			layer(on,row,2,p)
-			layer(on,row,6,p)
-			if data.workers>=6:
+			if data.workers==3 or data.workers==6:
+				layer(on,row,6,p)
+			if data.workers>=4:
 				layer(on,row,7,p)
 	if data.closing:
 		return
@@ -116,10 +118,12 @@ static func ascent(data: Dictionary, side: int) -> Dictionary:
 	var steps := 1+roundi(float(LEVELS[row])/Layout.STEP)
 	var count := steps*Rungs.FRAMES
 	# Reserve a fixed time per rung on long jobs, leaving the rest for roof work.
-	var duration := minf(steps*.32,data.duration*.29)
+	var duration := minf(steps*.30,data.duration*Assembly.CLIMB)
+	if data.workers==3:
+		duration = minf(steps*.32,data.duration*.29)
 	var t: float = data.time-data.grade
-	var up := minf(3.0,data.duration*.11)+(.48 if side>0 else 0.0)
-	var down: float = data.duration*.91-(.68 if side<0 and data.workers==6 else .0)
+	var up: float = data.duration*.058+(.48 if side<0 and data.workers==6 else 0.0)
+	var down: float = data.duration*.92-(.68 if side<0 and data.workers==6 else .0)
 	var progress := clampf(minf(t-up,down-t)/duration,0,1)
 	var phase := floori(progress*count)
 	var position := Vector2(0,0)
@@ -156,7 +160,8 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 	var t: float = data.time-data.grade
 	var ratio: float = data.progress
 	var row: int = data.row
-	roofer(on,p,data,-1)
+	if data.workers==3 or data.workers==6:
+		roofer(on,p,data,-1)
 	if data.workers>=4:
 		var crank := p+Vector2(WIDTHS[row]+19,5)
 		if data.stores.rig:
@@ -166,7 +171,7 @@ static func crew(on, p: Vector2, data: Dictionary) -> void:
 	if data.workers>=5:
 		var tread := sin(t*2.7)*3
 		worker(on,p+Vector2(-WIDTHS[row]-19+tread,6),data.culture,96+int(t*9)%16)
-	if data.workers>=6:
+	if data.workers>=4:
 		roofer(on,p,data,1)
 	# The pair build one wall at a time around the sill. Once it is
 	# upright, they step away and work at the two front corners.

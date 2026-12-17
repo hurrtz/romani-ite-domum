@@ -31,6 +31,7 @@ func run() -> void:
 			for f in 6:
 				var work:=Work.plan(sim,cell,f/6.0)
 				if not work.has("rig"):continue
+				assert(Work.ascent(work,1).up)
 				var rig:Dictionary=work.rig
 				assert(rig.hook.y+17<rig.tray.y and rig.turn>=0 and rig.turn<16)
 				if not last.is_empty():

@@ -17,8 +17,11 @@ func run() -> void:
 			data.row = row
 			data.culture = culture
 			for side in [-1,1]:
-				if side==1 and data.workers<6:
+				if side==1 and data.workers<4:
 					continue
+				if side<0 and data.workers in [4,5]:
+					continue
+				var window:=Jobs.Assembly.window(kind)
 				var last := Vector2.INF
 				var start_pos := Vector2(side*(Jobs.WIDTHS[row]+2),Jobs.Layout.HEEL)
 				var summit := start_pos+Vector2(-side*Jobs.Layout.LEAN,-Jobs.LEVELS[row])
@@ -27,6 +30,9 @@ func run() -> void:
 				for f in 1+data.duration*60:
 					data.time=data.grade+float(f)/60
 					var work:=Jobs.ascent(data,side)
+					var age:float=float(f)/(data.duration*60)
+					if side==1 and age>=window.x and age<window.y:
+						assert(work.up)
 					var now:="top" if work.up else ("base" if work.pose<0 else ("down" if work.returning else "up"))
 					if motion!=now:
 						changes.append(now)
