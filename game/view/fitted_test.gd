@@ -42,6 +42,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 				for f in range(1,sheet.PER_BANK):
 					var foot:=Craft.station("well",culture,step,3,f)
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12 and foot.y>trough.y+6)
+	if site.kind=="ranch":assert(sounds==["water","sift","cow","cloth"])
 	if site.kind=="brew":assert(sounds==["water","brew","brew","brew","brew","brew","flag"])
 	if site.kind=="tanner":assert(sounds==["water","scrape","scrape","scrape","scrape","scrape","scrape","scrape","cloth"])
 	if site.kind=="loom":assert(sounds.size()==7 and sounds.count("cloth")==7)
@@ -52,7 +53,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 
 func run() -> void:
 	start()
-	for kind in ["oven","well","mill","loom","brew","tanner"]:
+	for kind in ["oven","well","mill","loom","brew","tanner","ranch"]:
 		for n in 4:
 			for i in 4:
 				var sim=game.Sim.new()

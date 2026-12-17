@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"ranch":preload("../art/husbandry_atlas.gd"),
 	"barracks":preload("../art/drilling_atlas.gd"),
 	"loom":preload("../art/spinning_atlas.gd"),
 	"mill":preload("../art/grinding_atlas.gd"),
@@ -40,6 +41,9 @@ const YARDS := {
 	"brew":preload("../art/brewing_atlas.gd"),
 	"tanner":preload("../art/tanning_atlas.gd")
 }
+const ANIMALS := {
+	"ranch":preload("../art/cows_atlas.gd")
+}
 const HELD := {
 	"brew":preload("../art/held_brewing_atlas.gd"),
 	"tanner":preload("../art/held_tanning_atlas.gd")
@@ -74,6 +78,11 @@ static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector
 	var foot:Vector2=YARDS[kind].CAST[role][frame]
 	return (pivot(kind,nation)+foot)*axis(kind,nation,side)
 
+static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
+	var herd=ANIMALS[kind]
+	var count:int=herd.PER_BANK
+	return (nation%herd.TEXTURES.size())*count+posmod(floori(6.*seconds)+cell*7,count)
+
 static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0.) -> void:
 	var nation:int=on.model.s.culture
 	var index:=source(kind,nation,phase)
@@ -86,6 +95,9 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 	elif held>0. and kind in HELD:
 		sheet=HELD[kind]
 		index=source(kind,0,held)
+	elif kind in ANIMALS:
+		sheet=ANIMALS[kind]
+		index=graze(kind,nation,on.staff.cell,on.elapsed)
 	if flip:Pen.reflect(on,base)
 	Frames.draw(on,sheet,index,base+pivot(kind,nation))
 	if flip:on.draw_set_transform(Vector2.ZERO)

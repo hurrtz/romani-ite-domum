@@ -20,6 +20,7 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"ranch":{"at":Vector2(-3,26), "water":Vector2(15,-2), "sift":Vector2(6,-3), "cow":Vector2(8,-8), "cloth":Vector2(-45,-15)},
 	"brew":{"at":Vector2(-3,30), "water":Vector2(4,-22), "brew":Vector2(4,-22), "flag":Vector2(-15,-7)},
 	"tanner":{"at":Vector2(-2,31), "water":Vector2(-27,-10), "scrape":Vector2(12,-20), "cloth":Vector2(12,-10)},
 }

@@ -87,17 +87,14 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
 		return
 	match kind:
-		"ranch","stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
+		"stable": animals(on,base+Vector2(6,11),t,ratio,working,kind)
 		"kiln","mine","foundry","smith","pan","mint": metals(on,base,t,ratio,working,kind)
 		_: trades(on,base,t,ratio,working,kind,b)
 
 static func animals(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, kind: String) -> void:
 	var point := p+Vector2(sin(t*0.82)*9,cos(t*0.82)*2)
 	var f := int(t*6)%8
-	if kind == "ranch":
-		prop(on,8+f,point,0.92)
-	else:
-		Pen.mover(on,Pen.MULES,1 if cos(t*0.82)<0 else 0,f,point,0.77)
+	Pen.mover(on,Pen.MULES,1 if cos(t*0.82)<0 else 0,f,point,0.77)
 	if busy:
 		var who := point+Vector2(-22,4)
 		hand(on,ROLE[kind],who,Pen.Pose.STIR if phase>0.3 else Pen.Pose.LADEN,t,false,"grain" if phase<=0.3 else "")

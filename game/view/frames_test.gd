@@ -95,6 +95,8 @@ func _init() -> void:
 	assert(Frames.bounds(Large,0)==Rect2(258,319,19,21))
 	assert(Frames.origin(Large,1)==Vector2(4094,6))
 	assert(Frames.bounds(Large,1)==Rect2(42,18,258,267))
+	for herd in preload("craft.gd").ANIMALS.values():
+		check_sheet(herd,Vector2(128,72),Vector2(64,53))
 	for kind in preload("craft.gd").HELD:
 		var paused=preload("craft.gd").HELD[kind]
 		assert(paused.TEXTURES.size()==1)
