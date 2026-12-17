@@ -31,7 +31,7 @@ func check_workers() -> void:
 		var sheet = shop.Craft.YARDS[kind]
 		var roles := [shop.ROLE[kind]]
 		roles.append_array(team.ROLES.get(kind,[]))
-		assert(sheet.CAST.size()==roles.size() and roles.size()==team.Staff.size_of(kind))
+		assert(sheet.CAST.size()==roles.size() and roles.size()==preload("../core/assignments.gd").jobs({"ready":true,"kind":kind}).size())
 		for role in roles:
 			assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
 			for frame in range(1,sheet.PER_BANK):
@@ -114,7 +114,7 @@ func _init() -> void:
 	check_sheet(preload("hearth.gd").PLUMES,Vector2(72,72),Vector2(19,65))
 	check_sheet(preload("doors.gd").Leaves,Vector2(24,50),Vector2(12,42))
 	check_sheet(preload("forestry.gd").STOCK,Vector2(64,40),Vector2(32,20))
-	check_sheet(preload("freight.gd").CARGO,Vector2(72,52),Vector2(36,27))
+	check_sheet(preload("freight.gd").CARGO,Vector2(72,68),Vector2(36,34))
 	check_sheet(preload("construction.gd").CLIMBERS,Vector2(48,52),Vector2(24,43))
 	check_sheet(preload("../art/builders_atlas.gd"),Vector2(64,58),Vector2(32,49))
 	check_sheet(preload("stockyard.gd").Supply,Vector2(44,40),Vector2(22,32))

@@ -8,57 +8,46 @@ const GRIPS = preload("../art/grips_atlas.gd")
 const CARGO = preload("../art/freight_atlas.gd")
 const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand"]
 
-static func formation(centre: Vector2, v: Vector2, hands: int, gather := 1.0) -> Array:
-	# Keep each end in the same pair of hands when everyone turns.
-	var horizontal:=clampf(v.x*v.y*3.0,-1.,1.)
-	var axis:=Vector2(horizontal,lerpf(.82,.5,absf(horizontal)))
-	if hands==3:
-		return [centre,centre+axis*(12+4*gather),centre-axis*(12+4*gather)]
-	if hands==2:
-		return [centre+axis*(12*gather),centre-axis*12]
-	return [centre]
+# The axis is oriented along the loaded journey, even while the crew
+# walks empty to collect it. Preserve identity at both ends of a bend.
+static func formation(centre: Vector2, axis: Vector2, hands: int) -> Array:
+	if hands<2: return [centre]
+	var step:=axis.normalized()*(17.89 if hands==3 else 13.42)
+	if hands==3:return [centre+step,centre,centre-step]
+	return [centre+step,centre-step]
 
-static func parcel(on: CanvasItem, good: String, p: Vector2, v: Vector2, animal: bool, small: bool, base: Transform2D) -> void:
-	var i := LOADS.find(good)+int(animal)*LOADS.size()
-	var scale := (.59 if small else .73) if animal else 1.0
-	var local:=Transform2D(0,Vector2(-scale if v.x*v.y<0 else scale,scale),0,p.round())
-	on.draw_set_transform_matrix(base*local)
-	Pen.Frames.draw(on,CARGO,i,Vector2.ZERO)
-	on.draw_set_transform_matrix(base)
+static func frame(good: String, axis: Vector2) -> int:
+	var turn:=posmod(roundi(axis.angle()*CARGO.ROWS/PI),CARGO.ROWS)
+	return turn*CARGO.COLUMNS+LOADS.find(good)
 
-static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, base:=Transform2D.IDENTITY) -> void:
-	var saddle := point+Vector2(-7*signf(v.x),-17-roundf(sin(step*PI*.5)))
-	var load := Haul.goods(s,person)
-	var extra := Haul.goods(s,person,true)
-	if load not in LOADS and extra in LOADS:
-		var swap := load
-		load = extra
-		extra = swap
-	if LOADS.find(load)>=4 and LOADS.find(extra)>=4:
-		# Wide parcels balance one per side. The farther basket sits
-		# higher in the projection, close to the back of the saddle.
-		parcel(on,extra,saddle+Vector2(-1*signf(v.x),-2),v,true,true,base)
-		parcel(on,load,saddle+Vector2(7*signf(v.x),4),v,true,true,base)
-		return
-	if load in LOADS:
-		parcel(on,load,saddle,v,true,false,base)
+static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT) -> void:
+	if good in LOADS:
+		Pen.Frames.draw(on,CARGO,frame(good,axis),point)
+	elif good=="mule":
+		Pen.mover(on,Pen.MULES,0,8,point+Vector2(0,7),.68)
 	else:
-		Pen.icon(on,load,point+Vector2(-5 if extra else 0,-20),14)
+		Pen.icon(on,good,point,14)
+
+static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, _base:=Transform2D.IDENTITY) -> void:
+	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))
+	var load:=Haul.goods(s,person)
+	var extra:=Haul.goods(s,person,true)
 	if extra:
-		if extra in LOADS:
-			parcel(on,extra,saddle-Vector2(0,7),v,true,false,base)
-		else:
-			Pen.icon(on,extra,saddle+Vector2(6,-6),13)
+		parcel(on,extra,saddle+Vector2(1,-10))
+		saddle+=Vector2(-1,2)
+	parcel(on,load,saddle)
 
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
-		v: Vector2, dir: int, step: int, positions: Array, base:=Transform2D.IDENTITY) -> void:
+		v: Vector2, dir: int, step: int, positions: Array, _base:=Transform2D.IDENTITY) -> void:
 	var n: int = s.culture
 	var f := Haul.lift(s,person,alpha,positions.size(),step)
 	var gather := Haul.gather(s,person,alpha)
 	var load := Haul.goods(s,person)
 	var dy := -15+(2*(f-7) if f>=8 else (-1 if f in [2,6] else 0))
 	var wrists := []
-	for i in ([2,0,1] if positions.size()==3 else [1,0]):
+	var order:=range(positions.size())
+	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
+	for i in order:
 		var foot: Vector2 = positions[i].round()
 		var slot: int = person.staff[i]%Pen.PORTERS.size()
 		var tint := Color.WHITE
@@ -74,7 +63,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		Pen.Frames.draw(on,CREW,index,foot,1.0,tint)
 		wrists.append([index,foot,tint])
 	if load:
-		parcel(on,load,p+Vector2(0,dy),v,false,false,base)
+		parcel(on,load,p+Vector2(0,dy),v)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Pen.Frames.draw(on,GRIPS,pair[0],pair[1],1.0,pair[2])

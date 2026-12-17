@@ -499,7 +499,15 @@ static func has_animal(p: Dictionary,town) -> bool:
 static func road_direction(person: Dictionary, alpha: float) -> Vector2:
 	var line: Array = person.line
 	var step := Haul.along(person,alpha)*(line.size()-1)
-	return (G.point(line,step+.16)-G.point(line,step-.16)).normalized()
+	var i:=roundi(step)
+	var start:=maxi(0,i-1)
+	var end:=mini(i+1,line.size()-1)
+	var a:=G.pos(line[i])-G.pos(line[start])
+	var b:=G.pos(line[end])-G.pos(line[i])
+	if start==i:return b.normalized()
+	if end==i:return a.normalized()
+	var t:=smoothstep(-.46,.46,step-i)
+	return Vector2.from_angle(lerp_angle(a.angle(),b.angle(),t))
 
 static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
 	var v := road_direction(person,alpha)
@@ -545,7 +553,8 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	var s: Dictionary=town.s
 	var centre:=midpoint(person,town,alpha)
 	var count:=Haul.hands(s,person)
-	var feet:=Freight.formation(centre,road_direction(person,alpha),count)
+	var axis:=road_direction(person,alpha)*(1. if person.forward else -1.)
+	var feet:=Freight.formation(centre,axis,count)
 	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
 	var group:=Haul.gather(s,person,alpha)
 	if group<1.0 and person.has("staff"):
