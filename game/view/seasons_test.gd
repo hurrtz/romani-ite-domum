@@ -36,6 +36,9 @@ func run() -> void:
 	other.restore(copy.state)
 	game.replace_game(other,copy.center,copy.zoom)
 	game.set_speed(0)
+	# Replacing the settlement restores the interface. Hide it on both
+	# sides of the comparison, as in PlayScene.restore_shot.
+	game.hidden_ui = true
 	await frame("reload")
 	assert(game.world.life.frost==1 and other.s.tick==9560)
 	if album and DisplayServer.get_name()!="headless":
