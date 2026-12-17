@@ -154,7 +154,7 @@ The Lantern Route gives five settlements a linked story. Every chapter has a per
 | Chapter | Community | What advances the story |
 | --- | --- | --- |
 | First Light | Aurelia | Finish the seven charter goals at Alder Bay |
-| Winter Stores | Fjord Clans | Saw planks, plant saplings, bring back meat, tan hides and salt meat |
+| Winter Stores | Fjord Clans | Begin among three stumps from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
 | A Shared Road | Saffron League | Recover a cache, welcome a neighbouring settlement and complete a caravan or win friendly games |
 | Lantern Fair | Jade Rivers | Blow glass, press oil, ship a Lantern festival commission and host a banquet |
 | The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |

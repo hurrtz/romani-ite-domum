@@ -103,6 +103,12 @@ static func start(town, port: int, chosen: int) -> void:
 	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings)
 	var s: Dictionary = town.s
 	s.campaign = {"port":port,"done":-1}
+	if port==1:
+		# Timbers of the old jetty. These are footprint-free tree cells,
+		# waiting for the first forester to walk out and replant them.
+		for cell in [G.at(-3,-1),G.at(-2,-3),G.at(2,4)]:
+			assert(s.land[cell]=="tree")
+			s.stumps[cell] = 0
 	if port<2:
 		return
 	var sites := DISTRICT.duplicate()

@@ -20,6 +20,7 @@ func _init() -> void:
 			assert(s.campaign.port==i and s.campaign.done<0 and Story.outstanding(s)==0)
 			assert(s.made.is_empty() and not town.rival and s.seed==entry.seed)
 			assert(s.culture==(entry.culture if entry.culture>=0 else culture))
+			assert(s.stumps.size()==(3 if i==1 else 0))
 			assert(s.sites.size()==[7,1,13,17,15][i])
 			for cell in s.sites:
 				assert(town.connected(cell))
@@ -42,7 +43,7 @@ func _init() -> void:
 			for n in 600:town.advance()
 			assert(disk.valid(snapshot))
 			town.begin(entry.seed,entry.mode,s.culture,entry.settings)
-			assert(not town.s.has("campaign"))
+			assert(not town.s.has("campaign") and not town.s.stumps)
 	assert(Sim.Book.COMMISSIONS[Story.FESTIVAL].name=="Lantern festival")
 	print("PASS five different campaign shores, four final crews, no free objectives, save checks and free play")
 	quit()
