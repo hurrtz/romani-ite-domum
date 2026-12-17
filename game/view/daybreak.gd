@@ -30,17 +30,17 @@ func render(view: Vector2, seconds: float) -> void:
 	queue_redraw()
 
 func sail(at: Vector2, size: float, culture: int, type: int, side: int, phase: float) -> void:
-	var source := Rect2(Vector2(int(phase*6)%8,type*2)*Fleet.FRAME,Fleet.FRAME)
-	var boat: Texture2D = Fleet.FLEETS[culture]
+	var frame := type*16+int(phase*6)%8
+	var boat = Fleet.FLEETS[culture]
 	var tide := Vector2(sin(phase*.54)*1.8,sin(phase*1.53)*1.4)*size
 	var p := (at+tide).round()
 	draw_set_transform(p,0,Vector2(side,1)*size)
-	Fleet.reflection(self,boat,source,phase,.91)
+	Fleet.reflection(self,boat,frame,phase,.91)
 	for i in 12:
 		var u := fposmod((i*15.0+clock*5),86)-43.0
 		draw_line(Vector2(u,-.24*u+4),Vector2(u+5,-.24*u+4),Color("ffbb736a"))
 	draw_set_transform(p,sin(phase*1.57)*.022,Vector2(side,1)*size)
-	draw_texture_rect_region(boat,Rect2(-Fleet.PIVOT,Fleet.FRAME),source,Color("ffdfc7"))
+	Fleet.Pen.Frames.draw(self,boat,frame,Vector2.ZERO,1.0,Color("ffdfc7"))
 	draw_set_transform(Vector2.ZERO)
 
 func mill(at: Vector2, radius: float, turn: float) -> void:

@@ -1,7 +1,7 @@
 import { Seasonal } from './winter.mjs'
 import { rnd, pick, random, reseed, palette, tint } from './pixels.mjs'
 
-import {hull} from './hull.mjs'
+import {model} from './hull.mjs'
 import {ground,eaves,agedRoof} from './eaves.mjs'
 import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
@@ -464,7 +464,7 @@ logs(-13,15);barrel(-30,9);barrel(-38,6);pennant(22,-63)
 // Matching static previews for the crossing panel.
 for(let stage=1;stage<=3;stage++){
   s.frame(16+stage)
-  hull(s,heritage,stage+4,-.5,2,true)
+  model(s,heritage,stage+4)
 }
 workshops({s,turf,bush,barrel,fence,logs,flag:pennant,chimney,house,tower,pagoda,trim,
   red,sea,slate,moss,straw,tile,ink,wood,sun,light,

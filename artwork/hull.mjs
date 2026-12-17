@@ -1,5 +1,5 @@
 import { palette } from './pixels.mjs'
-import {citizen,poses} from './figure.mjs'
+import {Stage,worker as citizen,poses} from './stage.mjs'
 
 // A projected wooden hull with a raised bow, sheer strakes and deck furniture.
 // One function draws the fishing boat, the trading vessel and all yard stages.
@@ -16,6 +16,16 @@ const paint=[
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
 const wave=f=>Math.sin(f*Math.PI*2/8)
 const mix=(a,b,t)=>a+(b-a)*t
+
+export function model(s,heritage,type) {
+  // The crossing panel uses the same artists and rig at a smaller scale.
+  const source=new Stage(160,176,1,1,[80,128])
+  hull(source,heritage,type,-.5,2,true)
+  for(let y=0;y<176;y++)for(let x=0;x<160;x++){
+    const i=(y*2+1)*source.stride+1+(x*2+1)*4
+    if(source.data[i+3])s.dot(x-80,y-128,source.data.readUIntBE(i,3),source.data[i+3])
+  }
+}
 
 export function hull(s,heritage,type,angle,frame,preview=false){
   const small=type<=2, merchant=type===3||type===4, large=type>=5

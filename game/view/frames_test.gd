@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Fleet = preload("fleet.gd")
 const Pen = preload("brush.gd")
 const Frames = Pen.Frames
 
@@ -40,6 +41,9 @@ func _init() -> void:
 			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))
+	for sheet in Fleet.FLEETS:
+		check_sheet(sheet,Fleet.FRAME,Fleet.PIVOT)
+		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)
 	for team in [preload("freight.gd").CREW,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	for sheet in Pen.PEOPLE:

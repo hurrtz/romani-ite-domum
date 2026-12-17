@@ -2,8 +2,8 @@ extends RefCounted
 
 const Activity = preload("activity.gd")
 const Pen = preload("brush.gd")
-const FLEETS := [preload("../art/fleet_aurelia.png"),preload("../art/fleet_saffron.png"),
-	preload("../art/fleet_fjord.png"),preload("../art/fleet_jade.png")]
+const FLEETS := [preload("../art/fleet_aurelia_atlas.gd"),preload("../art/fleet_saffron_atlas.gd"),
+	preload("../art/fleet_fjord_atlas.gd"),preload("../art/fleet_jade_atlas.gd")]
 const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
@@ -76,16 +76,25 @@ static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, move
 		var power := sin(f*PI)*alpha
 		on.draw_line(q,q+Vector2(5,0),Color(FOAM,power*.57),1.2)
 
-static func reflection(on, tex: Texture2D, src: Rect2, t: float, alpha: float) -> void:
-	# Mirrored slices break up with distance, while the actual ship stays rigid.
+static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
+	# Sample the trimmed art in the ship's own coordinates. Shorter hulls
+	# stop reflecting long before the top of a tall sail.
+	var cut := Pen.Frames.bounds(sheet,index)
+	var origin := Pen.Frames.origin(sheet,index)
+	var rate: float = sheet.DENSITY
+	var port: Vector2 = (cut.position-sheet.PIVOT)/rate
 	for j in 17:
-		var y := 8+2*j
-		var row := Rect2(src.position+Vector2(0,151-6*j),Vector2(FRAME.x,5))
-		var drift := 1.0 + j*.35
-		var x := drift*(sin(j*3.4+t*2)+cos(t*3.1+j*0.92))
-		var point := Vector2(roundf(x)-PIVOT.x,y)
-		var strength := alpha*(1-j/17.0)*0.36
-		on.draw_texture_rect_region(tex,Rect2(point,Vector2(FRAME.x,2)),row,Color(.53,.86,.96,strength))
+		var low := -6.0*j
+		var row := Rect2(Vector2(cut.position.x,sheet.PIVOT.y+low*rate),Vector2(cut.size.x,5*rate)).intersection(cut)
+		if not row.has_area():
+			continue
+		var drift := 1.0+j*.35
+		var x := drift*(sin(j*3.4+t*2)+cos(t*3.1+j*.92))
+		var y: float = 8+2*j+((row.position.y-sheet.PIVOT.y)/rate-low)*.4
+		var area := Rect2(port.x+roundf(x),y,cut.size.x/rate,row.size.y/rate*.4)
+		var strength := alpha*(1-j/17.0)*.36
+		var src := Rect2(origin+row.position-cut.position,row.size)
+		on.draw_texture_rect_region(sheet.ART,area,src,Color(.53,.86,.96,strength))
 
 static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var p: Vector2 = obj[2]
@@ -117,14 +126,14 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var down := int(axis.y>=0)
 	var row := stage*2+down
 	var frame := int(clock*6)%8
-	var tex: Texture2D = FLEETS[on.model.s.culture]
-	var src := Rect2(Vector2(frame,row)*FRAME,FRAME)
+	var sheet = FLEETS[on.model.s.culture]
+	var index := row*8+frame
 	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
 	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
 	var wake := -heading if small and obj[6]>0.66 else heading
 	ripples(on,p,wake,t,length,motion,alpha)
 	on.draw_set_transform(p.round(),0.0,face)
-	reflection(on,tex,src,t,alpha)
+	reflection(on,sheet,index,t,alpha)
 	for i in 7:
 		var y := sin(t*1.83+i*.5)*1.3
 		var a := Vector2(-length*.82,(-0.2 if down else 0.2)*length+1+i+y)
@@ -132,7 +141,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		on.draw_line(a,b,Color(.056,.2,.24,alpha*.19),2.6)
 	var rock := sin(t*1.8+p.x*.018)*bounce
 	on.draw_set_transform(p.round(),rock,face)
-	on.draw_texture_rect_region(tex,Rect2(-PIVOT,FRAME),src,Color(Color.WHITE,alpha))
+	Pen.Frames.draw(on,sheet,index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
 	if obj[1] == "boat":
 		var load: Array = obj[8]
 		for i in load.size():
