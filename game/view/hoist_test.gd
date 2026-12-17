@@ -7,7 +7,7 @@ func run() -> void:
 	start()
 	var observed:={}
 	var largest:=0.0
-	for kind in ["saw","factor","citadel","terrace"]:
+	for kind in ["saw","factor","citadel","terrace","papermill","dyer","bindery","pavilion"]:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",observed.size()%4)
 		for home in sim.s.sites.values(): home.paused=true

@@ -3,6 +3,22 @@ import {ink,wood,oak,sun,light,iron,steel,silver,shine,round,rivet} from './yard
 
 // Shared outlines between finished work at the bench and stock in transit.
 // The origin is at the floor underneath the centre of each piece.
+export function roll(s,x,y,col,wet=false){
+  const flax=0xfcc170,deep=0x773633
+  const edge=wet?0xbc8050:0x9c4827
+  s.rect(x-7,y-4,15,9,ink)
+  s.rect(x-6,y-3,13,7,col)
+  s.line(x-6,y-3,x+6,y-3,wet?shine:light)
+  s.line(x-5,y+2,x+6,y+2,edge)
+  s.line(x-5,y+3,x+6,y+3,deep)
+  s.ellipse(x-6,y,3,4,ink);s.ellipse(x-6,y,2,3,edge)
+  s.ellipse(x-6,y,1,2,light);s.dot(x-6,y,wood)
+  if(!wet){
+    s.line(x+2,y-3,x+2,y+3,flax)
+    s.line(x+3,y-3,x+3,y+3,shine);s.dot(x+2,y,deep)
+  }
+}
+
 export function chair(s,stage=3){
   for(const x of [-8,3]){
     s.rect(x,-22,4,20,ink);s.rect(x+1,-21,2,18,oak)

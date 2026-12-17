@@ -1,5 +1,7 @@
 import {actor,beam,rivet,shaft,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix} from './yard.mjs'
 
+import {roll} from './trade-props.mjs'
+
 const water=0x65c6ca,flax=0xfcc170,russet=0xb4522e,deep=0x773633
 const tub=-27,centre=12
 
@@ -36,20 +38,6 @@ function rack(s){
   }
 }
 
-function roll(s,x,y,col,wet=false){
-  const edge=wet?0xbc8050:0x9c4827
-  s.rect(x-7,y-4,15,9,ink)
-  s.rect(x-6,y-3,13,7,col)
-  s.line(x-6,y-3,x+6,y-3,wet?shine:light)
-  s.line(x-5,y+2,x+6,y+2,edge)
-  s.line(x-5,y+3,x+6,y+3,deep)
-  s.ellipse(x-6,y,3,4,ink);s.ellipse(x-6,y,2,3,edge)
-  s.ellipse(x-6,y,1,2,light);s.dot(x-6,y,wood)
-  if(!wet){
-    s.line(x+2,y-3,x+2,y+3,flax)
-    s.line(x+3,y-3,x+3,y+3,shine);s.dot(x+2,y,deep)
-  }
-}
 
 function dip(s,n,f,t){
   const enter=ease(0,.067,t),lift=ease(.128,.25,t)

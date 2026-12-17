@@ -15,7 +15,7 @@ const WORKERS = preload("../art/raising_atlas.gd")
 const WIDTHS := Layout.WIDTHS
 const LEVELS := Layout.LEVELS
 const SIGNS := {
-	"forester":"sapling","stall":"shell","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
+	"pavilion":"rosette","forester":"sapling","stall":"shell","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
 	"picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 

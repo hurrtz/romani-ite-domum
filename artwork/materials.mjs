@@ -1,12 +1,13 @@
 import {Stage} from './stage.mjs'
 import {palette,tint,rnd,reseed} from './pixels.mjs'
 import {bole} from './bark.mjs'
-import {chair,pane} from './trade-props.mjs'
+import {vessel} from './harvest.mjs'
+import {chair,pane,roll} from './trade-props.mjs'
 import {ink,wood,oak,sun,light,steel,iron,silver,shine} from './yard.mjs'
 
 // A single piece with its bottom on the ground. Keep each stack countable.
 // The sequence is the order in which the construction yard takes delivery.
-const s = new Stage(44,40,8,1,[22,32])
+const s = new Stage(44,40,11,1,[22,32])
 const stone=palette('383440 4b4d60 777783 9a968f c7bfaa e7d8bc ffe9be')
 const cloth=palette('372539 71305a 9e3457 cd4c56 f97960 ffbd70 fff5ce')
 function block(c,w,d,h,k){
@@ -77,4 +78,19 @@ s.fine(()=>{
     s.dot(x,-11+x*.22,silver)
   }
 })
+s.frame(8)
+s.fine(()=>{
+  for(const [x,y] of [[-5,-9],[4,-6],[0,-14]]){
+    s.poly([[x-12,y],[x-8,y-5],[x+11,y-1],[x+12,y+4],[x+5,y+5]],steel,ink)
+    s.line(x-8,y-4,x+10,y,shine)
+    s.line(x-9,y,x+10,y+4,iron)
+    for(const a of [-7,6])s.ellipse(x+a,y+(a<0?-1:2),1,1,ink)
+  }
+  for(const x of [-6,7]){
+    s.line(x,-19,x-2,-3,ink)
+    s.line(x+1,-19,x-1,-3,light)
+  }
+})
+s.frame(9);roll(s,1,-4,0xb4522e)
+s.frame(10);vessel(s,0,-1,7,true)
 s.save('materials')
