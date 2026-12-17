@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Shift=preload("../tests/shift.gd")
 const Sound = preload("sound.gd")
 const Sim = preload("../core/voyage.gd")
 const Work = preload("work.gd")
@@ -21,6 +22,7 @@ func run() -> void:
 	var b: Dictionary = sim.s.sites[lodge]
 	var sequence := []
 	var screen := Vector2(1440,900)
+	assert(Shift.until(sim,func():return b.has("harvest"),300))
 	for i in 115:
 		var old: float = b.progress
 		sim.advance()

@@ -14,7 +14,7 @@ func _init() -> void:
 		var n: int = target+step
 		if town.can_build(n,"house",false) == "":
 			assert(town.build(n,"house",false) == "")
-	assert(town.can_build(target,"saw") == "No clear road to the village")
+	assert(town.can_build(target,"saw") == "No route to a flag. Place a flag with F.")
 	assert(not overlay.plots(town,"saw",true).has(target))
 	assert(overlay.plots(town,"saw",false).has(target))
 	assert(overlay.plots(town,"light",true).is_empty())

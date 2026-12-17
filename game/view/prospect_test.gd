@@ -1,5 +1,7 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
+
 func run() -> void:
 	start()
 	game.sim.begin(144,"shore")
@@ -39,10 +41,7 @@ func run() -> void:
 	await frame("placing")
 	click(game.world.to_global(G.pos(site)))
 	assert(game.sim.s.sites[site].kind=="lodge")
-	for i in 200:
-		game.sim.advance()
-		if game.sim.s.sites[site].has("harvest"):
-			break
+	assert(Shift.until(game.sim,func():return game.sim.s.sites[site].has("harvest"),1300))
 	assert(game.sim.s.sites[site].harvest.trail==game.sim.gathering_routes(site,"lodge").front())
 	print("PASS work trail preview, waiting for trees, deposits and a real first cut")
 	await finish()

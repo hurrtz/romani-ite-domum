@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Shift=preload("../tests/shift.gd")
 const Sim = preload("../core/voyage.gd")
 const G = Sim.G
 const Activity = preload("activity.gd")
@@ -15,6 +16,8 @@ func _init() -> void:
 		var path := Activity.tour(sim,home,lane)
 		assert(path[1].distance_to(lane[0])<25)
 		var b: Dictionary = sim.s.sites[home]
+		assert(Fleet.skiff(sim,home,4.0,lane,0)[3]==Fleet.Stage.MOORED)
+		Shift.staff(sim,home)
 		for step in range(0,101,5):
 			b.progress = sim.work_seconds(b)*step/100.0
 			var boat := Fleet.skiff(sim,home,step/10.0,lane,0.0)

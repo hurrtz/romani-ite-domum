@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Shift=preload("../tests/shift.gd")
 const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
 const Forestry = preload("forestry.gd")
@@ -12,6 +13,8 @@ func _init() -> void:
 		var b: Dictionary = sim.s.sites[cell]
 		if not Activity.WORKERS.has(b.kind):
 			continue
+		assert(not sim.producing(cell))
+		Shift.staff(sim,cell)
 		var path := Activity.tour(sim,cell)
 		assert(path.size() >= 2)
 		assert(sim.producing(cell))
@@ -25,8 +28,8 @@ func _init() -> void:
 		b.paused = true
 		assert(not sim.producing(cell))
 	var lodge := sim.of_kind("lodge")
-	sim.advance()
 	var b: Dictionary = sim.s.sites[lodge]
+	assert(Shift.until(sim,func():return b.has("harvest"),300))
 	var origin := G.pos(lodge)+sim.Woodland.GATE
 	var doorway := G.pos(lodge)+Forestry.Doors.threshold(sim.s.culture,"lodge")
 	var tree := G.pos(b.harvest.tree)

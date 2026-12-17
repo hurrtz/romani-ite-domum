@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Fleet = preload("fleet.gd")
 const Activity = preload("activity.gd")
 const Work = preload("../audio/work.gd")
@@ -16,6 +17,7 @@ func run() -> void:
 		var sim = game.sim
 		sim.begin(144,"village",culture)
 		var home := int(sim.of_kind("pier"))
+		Shift.staff(sim,home)
 		var lane := Activity.channel(sim,home,true)
 		var site: Dictionary = sim.s.sites[home]
 		var span := float(sim.work_seconds(site))

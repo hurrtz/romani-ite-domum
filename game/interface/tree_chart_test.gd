@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Chart = preload("chart.gd")
 const Grove = Chart.Grove
 
@@ -20,7 +21,7 @@ func run() -> void:
 		sim.begin(144,"village",r%4,options)
 		var hut:int=sim.of_kind("forester")
 		var lodge:int=sim.of_kind("lodge")
-		sim.advance()
+		assert(Shift.until(sim,func():return sim.s.sites[lodge].has("harvest"),300))
 		var plot:int=sim.s.sites[lodge].harvest.tree
 		var identity:=Grove.form(sim.s,plot)
 		await pin(plot,"tree%d"%r)

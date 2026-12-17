@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Cutter = preload("forestry.gd")
 const Trees = Cutter.Wood
 const Sound = preload("../audio/work.gd")
@@ -14,9 +15,8 @@ func run() -> void:
 		var town=game.sim
 		town.begin(144,"village",culture)
 		var home:int=town.of_kind("lodge")
-		town.advance()
 		var b:Dictionary=town.s.sites[home]
-		assert(b.has("harvest"))
+		assert(Shift.until(town,func():return b.has("harvest"),300))
 		var p:=Cutter.root(town.s,b.harvest.tree)
 		game.center=p+Vector2(12,-29)
 		var limit:=Trees.times(b.harvest)

@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Farm = preload("husbandry.gd")
 const Pen = preload("brush.gd")
 const Activity = preload("activity.gd")
@@ -9,7 +10,11 @@ func run() -> void:
 	var sim = game.sim
 	var barn: int = sim.of_kind("farm")
 	var ground: Dictionary = Farm.plots(sim)
-	assert(ground[barn].size()==3)
+	# The terrace now occupies the north plot in a guided village.
+	assert(ground[barn].size()==2)
+	assert(G.at(2,-2) not in ground[barn])
+	Shift.staff(sim,barn)
+	Shift.staff(sim,sim.of_kind("quarry"))
 	var field := Farm.field(barn,ground[barn])
 	var door := Farm.farmer(barn,field,0,1)
 	var end := Farm.farmer(barn,field,1,1)
@@ -45,18 +50,14 @@ func run() -> void:
 	assert(Farm.plots(sim)[barn].is_empty())
 	await frame("garden")
 	var grain: int = b.output
-	for i in 90:
-		sim.advance()
-	assert(b.output==grain+2)
+	assert(Shift.until(sim,func():return b.output==grain+2,480))
 	var added := G.at(-2,2)
 	assert(sim.build(added,"fold")=="")
 	game.act("inspect/"+str(added))
 	game.act("watch")
-	for i in 1000:
-		sim.advance()
-		if sim.s.sites[added].ready and sim.s.sites[added].progress>10.9:
-			break
-	assert(sim.s.sites[added].ready)
+	var fold: Dictionary=sim.s.sites[added]
+	assert(Shift.until(sim,func():return fold.ready and fold.progress>10.9,1850))
+	assert(sim.Assignments.ready(fold))
 	await frame("shearing")
 	print("PASS farm plots, continuous walking, watering, paused tools, yard and shearing")
 	await finish()
