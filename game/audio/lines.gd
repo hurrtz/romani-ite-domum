@@ -376,6 +376,69 @@ const LINES := {
 	"oil": [
 		["Forester","Just a few more olives for the press.",preload("voice/oil-0.wav"),"ranger"],
 	],
+	"reedbed": [
+		["Reed cutter","Cut just above the water. They’ll grow back.",preload("voice/reedbed-0.wav"),"farmer"],
+	],
+	"papermill": [
+		["Papermaker","See the light through it? That’s a fine sheet.",preload("voice/papermill-0.wav"),"miller"],
+	],
+	"papermill1": [
+		["Pulp beater","A little longer. I can still feel the stalks.",preload("voice/papermill1-0.wav"),"builder"],
+	],
+	"inkworks": [
+		["Inkmaker","One drop of oil. Now grind it smooth.",preload("voice/inkworks-0.wav"),"potter"],
+	],
+	"printer": [
+		["Printer","Mind the ink. That page is still wet.",preload("voice/printer-0.wav"),"artisan"],
+	],
+	"printer1": [
+		["Typesetter","Wait! That letter’s upside down.",preload("voice/printer1-0.wav"),"keeper"],
+	],
+	"bindery": [
+		["Bookbinder","I’ve left a ribbon to mark your place.",preload("voice/bindery-0.wav"),"ranger"],
+	],
+	"dyeplot": [
+		["Madder grower","There’s our red, right down in the roots.",preload("voice/dyeplot-0.wav"),"farmer"],
+	],
+	"dyer": [
+		["Dyer","Leave it in a little longer. I want a deep red.",preload("voice/dyer-0.wav"),"envoy"],
+	],
+	"dyer1": [
+		["Rinser","Give me that end. We’ll hang it in the sun.",preload("voice/dyer1-0.wav"),"carter"],
+	],
+	"tailor": [
+		["Tailor","Feel the lining. Pure wool.",preload("voice/tailor-0.wav"),"keeper"],
+	],
+	"loft": [
+		["Flag maker","They’ll see this one from the far shore.",preload("voice/loft-0.wav"),"fisher"],
+	],
+	"copperpit": [
+		["Copper miner","Look for the green vein in the rock.",preload("voice/copperpit-0.wav"),"builder"],
+	],
+	"smeltery": [
+		["Coppersmith","Stand clear. I’m ready to pour.",preload("voice/smeltery-0.wav"),"smith"],
+	],
+	"smeltery1": [
+		["Caster","Two moulds here, side by side.",preload("voice/smeltery1-0.wav"),"potter"],
+	],
+	"compassmaker": [
+		["Instrument maker","There. The needle swings back to north.",preload("voice/compassmaker-0.wav"),"artisan"],
+	],
+	"chartroom": [
+		["Cartographer","Give those rocks a wide berth.",preload("voice/chartroom-0.wav"),"captain"],
+	],
+	"chartroom1": [
+		["Illuminator","I’ve marked the shallows in blue.",preload("voice/chartroom1-0.wav"),"ranger"],
+	],
+	"pastryshop": [
+		["Confectioner","Try an apple tart. Careful, it’s hot!",preload("voice/pastryshop-0.wav"),"cook"],
+	],
+	"pavilion": [
+		["Steward","Come in! We’ve saved a place for you.",preload("voice/pavilion-0.wav"),"envoy"],
+	],
+	"pavilion1": [
+		["Musician","Know this tune? Come and dance!",preload("voice/pavilion1-0.wav"),"fisher"],
+	],
 	"stall": [
 		["Shopkeeper","What would you like to sell today?",preload("voice/stall-0.wav"),"envoy"],
 	],
