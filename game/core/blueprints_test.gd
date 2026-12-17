@@ -2,6 +2,7 @@ extends SceneTree
 
 const Sim = preload("voyage.gd")
 const Plan = Sim.Blueprint
+const Shift = preload("../tests/shift.gd")
 const Disk = preload("../storage/saves.gd")
 const G = Sim.G
 const Book = Sim.Book
@@ -22,16 +23,21 @@ func _init() -> void:
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
 		b.stock = Book.COST[kind].duplicate()
-		# This prepared site has no paving. The last member walks the
-		# full route plus an additional stagger behind each colleague.
-		var edges := float(sim.route(G.HOME,cell).size()-1)
-		var walk: int = ceili((edges+sim.Builders.GAP*(Plan.crew(kind)-2))*sim.HZ/sim.Builders.PACE)
-		var wait := maxi(0,walk-1-Plan.grade(kind)*sim.HZ)
-		for i in Plan.seconds(kind)*sim.HZ+wait:
-			assert(not b.ready and b.stock == Book.COST[kind],kind)
-			assert(Plan.grading(b)==(i<Plan.grade(kind)*sim.HZ),kind)
-			if i>=Plan.grade(kind)*sim.HZ and i<Plan.grade(kind)*sim.HZ+wait:
-				assert(b.progress==Plan.grade(kind) and sim.status(cell)=="Builders on the road")
+		# The measured grading and assembly intervals start at arrival.
+		# No materials are spent during either walk or the shovel work.
+		Shift.staff(sim,cell)
+		assert(b.crew.size()==1 and sim.s.people[b.crew[0]].tool=="spade")
+		for i in Plan.grade(kind)*sim.HZ:
+			assert(Plan.grading(b) and b.stock==Book.COST[kind])
+			sim.work(cell)
+		assert(not Plan.grading(b) and not sim.Assignments.ready(b))
+		var grade:float=b.progress
+		sim.work(cell)
+		assert(b.progress==grade)
+		Shift.staff(sim,cell)
+		assert(sim.Assignments.count(b)==Plan.crew(kind))
+		for i in Plan.assembly(kind)*sim.HZ:
+			assert(not b.ready and b.stock==Book.COST[kind],kind)
 			sim.work(cell)
 		assert(b.ready and b.progress==0.0,kind)
 		assert(b.stock.values().all(func(n):return n==0))
@@ -50,8 +56,7 @@ func _init() -> void:
 		sim.advance()
 	assert(site.progress==0)
 	assert(sim.pave(G.HOME,plot)=="")
-	for i in 13:
-		sim.advance()
+	assert(Shift.until(sim,func():return site.progress>=1.3))
 	assert(sim.status(plot)=="Levelling the ground" and is_equal_approx(site.progress,1.3))
 	site.paused = true
 	for i in 31:
@@ -68,8 +73,7 @@ func _init() -> void:
 	assert(site.progress==Plan.grade("well") and not site.ready)
 	assert(sim.missing(plot)=={"stone":2})
 	site.stock.stone = 2
-	for i in Plan.assembly("well")*sim.HZ:
-		sim.advance()
+	assert(Shift.until(sim,func():return site.ready))
 	assert(site.ready and site.stock.stone==0)
 	# Half a former assembly period is still half-built on upgrade.
 	sim.begin(144,"race")
