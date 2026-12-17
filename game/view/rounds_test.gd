@@ -66,11 +66,45 @@ func run() -> void:
 			if last==Vector2.INF:assert(spot.point==Watch.Doors.entry(sim.s,cell))
 			else:assert(last.distance_to(spot.point)<1.33)
 			last=spot.point
-		if i in [3,6,9]:await frame("step%d"%i)
+		if i in [3,6,9,12,15,18,21,24,27]:await frame("step%d"%i)
 		sim.advance()
 		if i in [31,35,39,43,47,51,55,59,63,67]:
 			await frame("patrol%d"%i)
 	await frame("rest")
 	await restore_shot("rest","again")
+	for side in G.STEPS:await emerge(side)
 	print("PASS %d patrol steps at %.1f pixels per game second, %d planted rests and both turns at all posts"%[walking,pace/walking,waiting])
 	await finish()
+
+func emerge(side: int) -> void:
+	var town=game.Sim.new()
+	var cell:=G.at(3,3)
+	town.begin(144,"village")
+	assert(town.build(cell,"picket",true,side)=="")
+	town.s.sites[cell].ready=true
+	game.replace_game(town,G.pos(cell)+Vector2(0,-29),3.2)
+	game.set_speed(0)
+	game.hidden_ui=true
+	for i in 250:
+		town.advance()
+		if Watch.Guard.roster(town.s,cell):break
+	var g:Dictionary=Watch.Guard.roster(town.s,cell).front()
+	var walking:=0
+	var behind:=0
+	for i in 38:
+		var life=game.world.life
+		life.refresh(town,Rect2(-600,-600,1200,1200),0.)
+		var items:=[]
+		Watch.collect(life,items)
+		var walk:=items.filter(func(piece):return piece[1]=="guard" and piece[3].id==g.id)
+		var posted:=items.filter(func(piece):return piece[1]=="watch" and piece[2]==G.pos(cell))
+		assert(posted.size()==1)
+		assert(walk.size()+posted[0][4].size()==int(i>=3))
+		if walk:
+			var foot:Vector2=walk[0][2]
+			assert(absf(walk[0][0]-foot.y)<.1)
+			if walk[0][0]<G.pos(cell).y:behind+=1
+			walking+=1
+		if i in [3,9,16,30]:await frame("gate%d-%d"%[side,i])
+		town.advance()
+	assert(walking>0 and (side<0)==(behind>0))

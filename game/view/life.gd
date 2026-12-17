@@ -476,8 +476,8 @@ func _draw() -> void:
 			"guests": Guests.draw(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])
-			"guard": Watch.soldier(self,obj[2],obj[3],obj[4])
-			"watch": Watch.yard(self,obj[2],obj[3],obj[4])
+			"guard": Watch.soldier(self,obj[2],obj[3],obj[4],false,false,1.,obj[5])
+			"watch": Watch.yard(self,obj[2],obj[3],obj[4],obj[5])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])
 			"rope": Pack.tether(self,obj[2],obj[3],obj[4])
 			"flag":

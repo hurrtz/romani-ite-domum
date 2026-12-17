@@ -25,7 +25,7 @@ static func collect(on, objects: Array) -> void:
 		var p:=road(s,g,on.fraction)
 		var v:=(road(s,g,on.fraction+.01)-p).normalized()
 		if on.visible_area.has_point(p):
-			objects.append([p.y+2,"guard",p,g,v])
+			objects.append([p.y+2,"guard",p,g,v,-1])
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") or not b.ready or b.closing:
@@ -35,7 +35,7 @@ static func collect(on, objects: Array) -> void:
 			var here := Guard.roster(s,cell)
 			if s.mission.get("post")==cell and s.mission.stage!="packing":
 				here = here.filter(func(g): return g.id not in s.mission.crew)
-			objects.append([p.y+(130 if on.focus==cell else 17),"watch",p,b,here])
+			posts(on,objects,p,b,here)
 
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1) -> void:
 	var moving := not v.is_zero_approx()
@@ -88,10 +88,11 @@ static func duty(town,g:Dictionary,seat:int,alpha:float,studying:bool) -> Dictio
 	return {"point":point-G.pos(g.station),"walking":true,"left":toward.x<0,
 		"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
 
-static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
-	if guards.is_empty():
-		Pen.icon(on,"shield",p+Vector2(0,-46),18)
-		return
+static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
+	var layer:=p.y+(130 if guards and on.focus==guards[0].station else 17)
+	var posted:=[]
+	objects.append([layer,"watch",p,b,posted,guards.size()])
+	if guards.is_empty():return
 	var cell: int = guards.front().station
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
 	if teaching:
@@ -109,10 +110,25 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 		var studying := teaching and i==0
 		var stance:=duty(on.model,guards[i],seat,on.fraction,studying)
 		if stance.is_empty():continue
+		# Draw the walk round a rear wall at street depth. Only a
+		# sentry already on the battlements can stand above a roof.
+		if stance.has("toward"):
+			var foot:Vector2=p+stance.point
+			objects.append([foot.y+.01,"guard",foot,guards[i],stance.toward,stance.frame])
+		else:
+			posted.append([guards[i],seat,studying,stance])
+
+static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
+	if count==0:
+		Pen.icon(on,"shield",p+Vector2(0,-46),18)
+		return
+	for post in posted:
+		var seat:int=post[1]
+		var stance:Dictionary=post[3]
 		var pos:Vector2=p+stance.point
 		var walk:=Vector2.ZERO
-		if stance.walking:walk=stance.get("toward",Vector2.LEFT if stance.left else Vector2.RIGHT)
-		soldier(on,pos,guards[i],walk,studying,stance.left,.81 if seat in [2,3,6] else 1.0,stance.frame)
+		if stance.walking:walk=Vector2.LEFT if stance.left else Vector2.RIGHT
+		soldier(on,pos,post[0],walk,post[2],stance.left,.81 if seat in [2,3,6] else 1.0,stance.frame)
 		if seat in [2,3,6]:
 			# Capstone under each raised guard.
 			var dir := signf(p.x-pos.x)
@@ -124,4 +140,4 @@ static func yard(on, p: Vector2, b: Dictionary, guards: Array) -> void:
 	for i in capacity:
 		var point := p+Vector2((i-(capacity-1)*0.5)*5,29)
 		on.draw_rect(Rect2(point-Vector2(2,2),Vector2(5,5)),Color("503932"))
-		on.draw_rect(Rect2(point-Vector2.ONE,Vector2(3,3)),Color("ffdc71") if i<guards.size() else Color("8d8670"))
+		on.draw_rect(Rect2(point-Vector2.ONE,Vector2(3,3)),Color("ffdc71") if i<count else Color("8d8670"))
