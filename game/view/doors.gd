@@ -3,7 +3,7 @@ extends RefCounted
 const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
-const March = preload("march.gd")
+const Party = preload("../core/expedition.gd")
 const Haul = preload("hauling.gd")
 const Leaves = preload("../art/doors_atlas.gd")
 const Sills = Pen.Measurements.DOORS
@@ -82,7 +82,7 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))
 	var mission: Dictionary=s.mission
 	if mission.get("post")==cell and mission.stage in ["out","back"]:
-		var d:=March.distance(mission,alpha)
+		var d:=Party.distance(mission,alpha)
 		level=maxf(level,smoothstep(0,.14,d)-smoothstep(.95,1.58,d))
 	return level
 

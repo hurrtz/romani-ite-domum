@@ -115,6 +115,13 @@ func explore() -> void:
 		var count_before: int = town.manifest_limit()
 		var order: int = town.order().pay
 		assert(Party.begin(town,cell,post,"offer") != "")
+		# A road closure after the post must not invalidate an expedition
+		# that starts before the last carrier on that road has gone home.
+		var path:=Party.route(town.s,post,cell)
+		town.closing={"links":{G.edge(path[1],path[2]):true},"cells":{},"disconnected":{}}
+		assert(town.open_trip(G.HOME,post))
+		assert(Party.begin(town,cell,post,"search")=="Wait for the road to clear")
+		town.closing={}
 		assert(Party.begin(town,cell,post,"search") == "")
 		assert(town.retire(post) != "")
 		assert(Party.begin(town,cell,post,"search") != "")

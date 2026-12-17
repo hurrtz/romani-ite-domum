@@ -23,12 +23,12 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 		return G.pos(m.post)
 	if m.stage == "meet":
 		return G.pos(m.cell)
-	var center := March.sample(m.route,March.distance(m,alpha)).origin
+	var center := March.sample(m.route,Party.distance(m,alpha)).origin
 	var group := Rect2(center,Vector2.ZERO)
 	for i in March.count(m):
 		group = group.expand(March.member(state,m,i,alpha).origin)
 	# At the ends of the route the camera belongs to the gate or meeting.
-	var pos := March.distance(m,alpha)
+	var pos := Party.distance(m,alpha)
 	var end: float = minf(pos,m.route.size()-1-pos)
 	return center.lerp(group.get_center(),smoothstep(0,.61,end))
 
@@ -66,10 +66,9 @@ static func collect(on, objects: Array) -> void:
 	if m.stage == "meet":
 		objects.append([p.y+185,"meeting",p,m])
 	else:
-		var watching: bool = on.sight.has_area()
 		for i in March.count(m):
 			var pose := March.member(s,m,i,on.fraction)
-			objects.append([pose.origin.y+(170 if watching else 17),"party",pose.origin,m,pose.x,i])
+			objects.append([pose.origin.y+2,"party",pose.origin,m,pose.x,i])
 
 static func sparkle(on, p: Vector2, t: float) -> void:
 	for i in 5:

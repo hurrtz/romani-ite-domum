@@ -21,6 +21,7 @@ func _init() -> void:
 	for i in 7:
 		Guard.recruit(sim.s,origin)
 	for a in G.STEPS:
+		sim.s.sites[origin].facing=a
 		for b in G.STEPS:
 			if abs(a)==abs(b):
 				continue
@@ -53,13 +54,13 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 	for step in span*6+1:
 		m.elapsed = floori(step/6.0)
 		var alpha := (step%6)/6.0
-		var distance := March.distance(m,alpha)
+		var distance := Party.distance(m,alpha)
 		var center := Visits.point(m,alpha,s)
 		for index in count:
 			var pose := March.member(s,m,index,alpha)
 			var p := pose.origin
 			if distance==0:
-				var station: Vector2 = March.POSTS.citadel[index] if m.choice in Party.MATCHES else March.gate(m,index)
+				var station: Vector2 = March.POSTS.citadel[index] if m.choice in Party.MATCHES else March.gate(s,m,index)
 				assert(p.distance_to(G.pos(m.post)+station)<.1)
 			if distance==m.route.size()-1:
 				assert(p.distance_to(G.pos(m.cell)+March.meeting(m,index,m.stage=="back"))<.1)

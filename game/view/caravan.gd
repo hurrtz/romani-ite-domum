@@ -16,7 +16,7 @@ static func animal(on, p: Vector2, goods: Array, dir: int, f: int, scale := .96)
 static func traveller(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
 	var walking := not v.is_zero_approx()
 	if not walking:
-		var arriving: bool = March.distance(m,on.fraction)>(m.route.size()-1)*.5
+		var arriving: bool = March.Party.distance(m,on.fraction)>(m.route.size()-1)*.5
 		v = March.approach(m,arriving)*(-1 if m.stage=="back" else 1)
 	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
 	var f := int(on.elapsed*12+index*2)%8 if walking else 0

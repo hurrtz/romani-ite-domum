@@ -11,6 +11,10 @@ const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "cara
 const MATCHES := ["battle","games"]
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
 
+static func distance(m: Dictionary, alpha: float) -> float:
+	var along := (float(m.elapsed)+alpha)/TILE_TICKS
+	return m.route.size()-1-along if m.stage=="back" else along
+
 static func cost(id: int, choice: String, size: int) -> Dictionary:
 	if choice == "offer":
 		return Atlas.GIFTS[id-Atlas.CULTURE]
@@ -119,6 +123,8 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	elif not selected.is_empty():
 		return "Only battles and games need guards"
 	var trail := route(s,site,cell)
+	if town.Roadworks.crosses(town.closing,trail):
+		return "Wait for the road to clear"
 	if trail.is_empty():
 		return "No land route to this place"
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,

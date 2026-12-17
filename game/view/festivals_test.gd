@@ -38,7 +38,7 @@ func run() -> void:
 	for i in 36:
 		game.sim.advance()
 		if i in [3,20,35]:
-			game.center = March.sample(m.route,March.distance(m,0)).origin
+			game.center = March.sample(m.route,Party.distance(m,0)).origin
 			await frame("train%d"%i)
 			var bounds: Rect2 = game.world.life.sight
 			for member in March.count(m):
