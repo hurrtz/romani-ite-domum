@@ -62,7 +62,7 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 | Hide controls or toggle full screen | F10 or F11 |
 | Save now | ⌘S or F5 |
 
-Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.11 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. The first new save keeps the earlier valid file as its backup.
+Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. Islands from 0.1 through 0.12 are supported and upgraded as needed on load. Unfinished buildings keep their share of completed work. Already planted trees keep growing. An older chapter retains its original Meadow coast. Replaying a chapter uses its new landscape. The first new save keeps the earlier valid file as its backup.
 
 The condensed playthrough at `dist/Alderwake-tour.mp4` uses a fresh island and skips waiting time. The app and movie are local build products.
 
