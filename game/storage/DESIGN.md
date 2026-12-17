@@ -81,3 +81,9 @@ The [migration fixture](legacy_test.gd) writes a synthetic version 1 file for a 
 **Decision · 2026-12-17.** Keep Meadow implicit in version 5. Store only an optional, bounded landscape identifier in the [island settings](../core/island_options.gd). For campaign islands and the four new landscapes [check the playable plots](records.gd) against the seed, size and profile. Ignore current vegetation in that comparison. Old chapters keep their original surroundings even after the next chapter starts on its new coast. The [landscape test](landscapes_test.gd) covers the original five layouts, new campaign starts, damaged records and a race with both towns running.
 
 **Decision · 2026-12-17.** Store [exchange choices](../core/surplus.gd) only at an exchange. A sale in progress has exactly two units at the stall or inbound from the Hall. Check the choice, minimum reserve, receipts, timing and freight before loading. Earlier settlements have no stalls and require no new field.
+
+## Version 8
+
+**Decision · 2026-12-17.** Give versions 6 and 7 only the missing keys from the explicit `FAIR_KITS` list in the [loader](saves.gd). Earlier saves go through the household migration with a full founding chest. Version 8 must supply the complete equipment list itself. Loading a used or reserved tool can never restock it.
+
+[Validate the event](visitors.gd) before activating a save. Allow one optional `fair` record with site, host community of the event, timing, stage, route and street endpoint. The active pavilion must agree with the route, current road works, assignments, committed stock and stage. During setup a pending delivery is legitimate. During arrival the ingredients must already be there. While guests return the award has already happened and the crew has gone home. Check island-wide counts in `fairs` against elapsed time, neighbour ties and the sum of all surviving pavilion outputs. This keeps rewards when the player replaces an older pavilion.
