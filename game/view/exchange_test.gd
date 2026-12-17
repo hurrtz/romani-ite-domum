@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift=preload("../tests/shift.gd")
 const Craft=preload("craft.gd")
 const Voices=preload("../audio/work.gd")
 
@@ -16,9 +17,21 @@ func run() -> void:
 		var b: Dictionary=sim.s.sites[cell]
 		assert(b.ready)
 		var item: String=["board","fish","log","stone"][i]
-		for t in 1900:
-			if sim.available(G.HOME,item)>=6:break
-			sim.advance()
+		# One rod feeds the village first. Sell spare grain to equip a
+		# second fisher and earn a real surplus instead of seeding fish.
+		if item=="fish":
+			assert(sim.build(G.at(4,2),"pier")=="")
+			assert(sim.s.equipment.rod==0 and sim.buy("tools")=="Not enough shells")
+			assert(sim.Surplus.list_goods(sim,cell,"grain",4)=="")
+			assert(Shift.until(sim,func():return b.output==1,2600))
+			assert(sim.Surplus.list_goods(sim,cell,"",4)=="")
+			assert(sim.buy("tools")=="")
+			assert(sim.Residents.fit(sim,"rod")=="")
+		assert(Shift.until(sim,func():return sim.available(G.HOME,item)>=6,9500),item)
+		if item=="fish":
+			assert(sim.s.people.values().filter(func(p):return p.trade=="Fisher").size()==2)
+			assert(sim.s.eaten>=6 and sim.s.made.fish>6)
+		var sales: int=b.output
 		assert(sim.Surplus.list_goods(sim,cell,item,4)=="")
 		game.replace_game(sim,G.pos(cell)-Vector2(0,22),3.2)
 		game.set_speed(0)
@@ -26,14 +39,14 @@ func run() -> void:
 		var label:="sale%d"%i
 		var axles: Array=Craft.YARDS.stall.AXLES
 		var track:=[]
-		for f in 600:
+		for f in 2400:
 			var before: float=b.progress
 			sim.advance()
 			var fx:=Voices.work(sim,cell,before)
 			if fx:
 				track.append(fx)
 				await frame(label+"-"+fx)
-			if b.output:break
+			if b.output>sales:break
 			if b.progress<=0:continue
 			var pose:=Craft.source("stall",0,b.progress/sim.work_seconds(b))
 			assert(axles[pose].x>=19 and axles[pose].x<=47)
@@ -43,8 +56,8 @@ func run() -> void:
 				sim.s.tick=dusk
 				await frame(label)
 				sim.s.tick=tick
-		assert(track==["quill","stitch","coins","wheel"] and b.output==1)
-		for f in 1000:
+		assert(track==["quill","stitch","coins","wheel"] and b.output==sales+1,item)
+		for f in 2600:
 			sim.advance()
 			if b.progress>4.5:break
 		assert(b.progress>4.5)
