@@ -9,7 +9,6 @@ const milk=palette('653043 795444 b58a63 cdac82 e3ce9f ffe3ad fff6d9')
 const bark=palette('352735 482d2b 734330 a25733 bf7746 da9c51 edd182')
 const skin=palette('381e34 6d2532 962a35 b53e36 d17141 f4a455 f9d187')
 const steel=palette('292638 343544 475261 74797e 83a3a0 accebe fffad5')
-const glass=palette('12263c 154155 185e70 338880 64c8a9 91dcc2 dcffc7')
 
 export function yards({s,start,house,bush,barrel,fence,support,canopy,
     hoop,water,cylinder,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
@@ -47,30 +46,6 @@ export function yards({s,start,house,bush,barrel,fence,support,canopy,
       s.dot(x+dx-1,y-10+dy,col[6])
     }
   }
-
-  // Glass furnace. Annealing kiln and a rack of tall translucent panes.
-  start(55,51)
-  house({x:-11,y:-7,a:14,b:19,h:20,pitch:20,open:true,roof:sea,smoke:true})
-  cylinder(23,0,20,19,stone)
-  cylinder(23,-17,19,31,stone,12)
-  cylinder(23,-47,8,19,stone,2)
-  hoop(23,-65,8,brass);smoke(23,-67)
-  s.ellipse(20,-8,8,10,ink)
-  s.illuminated(()=>{
-    for(let i=0;i<4;i++)s.ellipse(20,-5-i,7-i,6-i,brass[3+i])
-  },true)
-  window(20,-7)
-  for(let k=0;k<4;k++){
-    const x=-42+5*k,y=8+k*3
-    s.poly([[x,y],[x-3,y-27],[x+10,y-33],[x+13,y-6]],glass[2],ink)
-    for(let i=0;i<11;i++){
-      const v=y-4-i*.44
-      const color=glass[i%5===0?5:3]
-      s.line(x+i+1,v,x+i-1,v-21,color)
-    }
-    s.line(x-1,y-22,x+8,y-32,glass[6])
-  }
-  trough(-42,14,18);crate(8,19,steel)
 
   // Sand beds, a sifting screen and a hand winch over the cut.
   start(56,53)
