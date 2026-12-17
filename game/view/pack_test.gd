@@ -34,7 +34,7 @@ func run() -> void:
 			sim.advance()
 			if not p.mule: continue
 			if p.has("staff"):
-				var stance:=Life.positions(p,sim,0.)
+				var stance:=Life.stance(p,sim,0.)
 				var direction:=Life.road_direction(p,0.)*(1 if p.velocity>=0 else -1)
 				var rig:=Pack.pose(sim,p,direction,stance.centre-stance.animal,0.)
 				var palm: Vector2=stance.centre.round()+rig.hand*Vector2(rig.flip,1)

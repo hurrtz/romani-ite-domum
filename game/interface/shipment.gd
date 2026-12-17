@@ -68,7 +68,7 @@ func refresh(game, delta: float) -> void:
 		# An empty worker is still on the way to collect the parcel.
 		spot = person if p.loaded else position.lerp(person,.36)
 		if p.mule and p.loaded:
-			spot=person.lerp(Life.positions(p,town,game.accumulator/town.STEP).animal,.5)
+			spot=person.lerp(Life.stance(p,town,game.accumulator/town.STEP).animal,.5)
 	elif town.sections.flags.has(q.path[q.cursor]):
 		spot += Vector2(-14,-4)
 	var aim := spot+Vector2(45,-18)

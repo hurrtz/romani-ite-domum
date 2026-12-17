@@ -4,24 +4,31 @@ const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
 const Life = preload("life.gd")
 
-# A passing pair has the same clearance wherever it crosses the map,
-# including exactly on and astride negative strip boundaries.
-func crossing(at: float, signum: float) -> void:
-	var s:={"people":{},"carriers":[],"mules":[]}
-	var places:={}
-	for i in 2:
-		var foot:=Vector2(at+(i-.5)*8.*signum,-32)
-		s.people[i]={"id":i,"duty":"flag","home":1}
-		s.carriers.append({"staff":[i],"mule":false})
-		places[i]={"feet":[foot],"gather":1.}
-	Life.Passing.clear_path(places,s,0.)
-	assert(places[0].by.is_equal_approx(Vector2(-5.*signum,0)))
-	assert(places[1].by.is_equal_approx(Vector2(5.*signum,0)))
+# Test the whole curve, independent of which road shapes happen to
+# get used during the race. Reversing the street must mirror the lanes.
+func bends() -> void:
+	var way=Life.Errands.Way
+	var at:=G.at(-5,-6)
+	for approach in G.ROADS:
+		for departure in G.ROADS:
+			if approach==-departure:continue
+			var route:=[at-approach,at,at+departure]
+			var back:=[route[2],at,route[0]]
+			var prev:=G.pos(route[0])
+			for j in range(1,201):
+				var u:=j*.01
+				var foot:Vector2=way.street(route,u,Vector2.ZERO,Vector2.ZERO,5.)
+				var reverse:Vector2=way.street(back,2.-u,Vector2.ZERO,Vector2.ZERO,5.)
+				var centre:Vector2=way.street(route,u,Vector2.ZERO,Vector2.ZERO,0.)
+				assert(foot.lerp(reverse,.5).distance_to(centre)<.001)
+				assert(foot.distance_to(centre)<=5.001)
+				var edge:=G.pos(at)-G.pos(route[0]) if u<=1 else G.pos(route[2])-G.pos(at)
+				if approach==departure:assert((foot-prev).dot(edge)>0.)
+				assert(foot.distance_to(prev)<1.50)
+				prev=foot
 
 func _init() -> void:
-	for x in [-129,-64,-27,0,45,63,64,126]:
-		crossing(x,1.)
-		crossing(x,-1.)
+	bends()
 	var sim := Sim.new()
 	sim.begin(144,"race")
 	var samples := 0
@@ -33,15 +40,24 @@ func _init() -> void:
 	var obscured := 0
 	var through := 0
 	var scene := Life.new()
+	var contact:={}
+	var peak:=0
+	var unchanged:=0
 	for tick in 10800:
 		sim.advance()
 		var town = sim.rival
 		var stances:=Life.roads(town,tick%17/17.0)
 		var spots := PackedVector2Array()
 		var bodies := PackedVector2Array()
+		var ids:=[]
 		for p in town.s.carriers:
 			if not p.has("staff"): continue
 			var stance: Dictionary=stances[p.id]
+			# The position sampled for the camera, with no neighbour
+			# information, must match the one in the entire crowd.
+			var solitary:=Life.stance(p,town,tick%17/17.)
+			assert(stance.feet==solitary.feet and stance.animal==solitary.animal and stance.centre==solitary.centre)
+			unchanged+=1
 			# The centre of a two-person load is unoccupied. Measure the lead
 			# resident, then every member of both teams, including the mule.
 			var pos: Vector2=stance.feet[0]
@@ -53,20 +69,30 @@ func _init() -> void:
 				if gap.x < 8 and gap.y < 18:
 					hidden += 1
 			spots.append(pos)
-			# Every helper and pack animal needs room, even when both
-			# endpoints of the next section are busy. Sample between ticks.
+			# Crossings and a shared gate may briefly overlap. Detect
+			# two people getting stuck in lockstep for a whole trip.
 			var group: Array=stance.feet.duplicate()
 			if stance.animal.is_finite(): group.append(stance.animal)
-			for foot in group:
+			var members:Array=p.staff.duplicate()
+			if p.mule:members.append(-1-p.pack)
+			elif stance.animal.is_finite():members.append(-100-p.id)
+			for index in group.size():
+				var foot:Vector2=group[index]
 				participants += 1
-				for prev in bodies:
-					var gap: Vector2 = (foot-prev).abs()
+				for j in bodies.size():
+					var gap: Vector2 = (foot-bodies[j]).abs()
 					if gap.x<13 and gap.y<27:
 						overlaps += 1
 					if gap.x<8 and gap.y<18:
 						obscured += 1
 					if gap.x<5 and gap.y<10:
 						through += 1
+						var key:=Vector2i(members[index],ids[j])
+						var pair:Vector2i=contact.get(key,Vector2i(-2,0))
+						var duration:=pair.y+1 if pair.x==tick-1 else 1
+						contact[key]=Vector2i(tick,duration)
+						peak=maxi(peak,duration)
+			ids.append_array(members)
 			bodies.append_array(PackedVector2Array(group))
 			if not p.mule or not p.loaded:
 				continue
@@ -83,9 +109,10 @@ func _init() -> void:
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	assert(samples > 30000 and teams > 1)
-	assert(close*40 < samples and hidden*1000 < samples,str([samples,close,hidden]))
+	assert(unchanged==samples and close*25<samples and hidden*50<samples,str([samples,close,hidden]))
 	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
-	assert(participants>41000 and overlaps*30<participants)
-	assert(obscured*500<participants and through==0)
+	print("Longest crossing ",peak," ticks")
+	assert(participants>41000 and overlaps*12<participants)
+	assert(obscured*25<participants and through*50<participants and peak<=10)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])
 	quit()

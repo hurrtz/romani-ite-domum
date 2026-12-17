@@ -94,7 +94,7 @@ static func point(game, p: Dictionary, alpha: float) -> Vector2:
 	var life=game.world.life
 	if p.phase=="carry":
 		var lane: Dictionary=s.carriers[game.resident]
-		return Life.positions(lane,town,alpha).feet[lane.staff.find(p.id)]
+		return Life.stance(lane,town,alpha).feet[lane.staff.find(p.id)]
 	if p.phase=="watch":
 		var g: Dictionary=s.guards[p.seat]
 		if g.path: return Life.Watch.road(s,g,alpha)

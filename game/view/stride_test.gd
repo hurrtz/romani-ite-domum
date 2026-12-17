@@ -7,7 +7,7 @@ const Errands=Life.Errands
 
 # Track people, not lanes. Every foot is in exactly one of the walking,
 # waiting and lifting sets, even while the next crew starts approaching.
-func feet(town, alpha: float, paths: Array) -> Dictionary:
+func feet(town, alpha: float) -> Dictionary:
 	var s: Dictionary=town.s
 	var result:={}
 	for p in s.people.values():
@@ -16,7 +16,7 @@ func feet(town, alpha: float, paths: Array) -> Dictionary:
 	for a in s.mules:
 		if a.phase in ["carry","idle"]: continue
 		result[-1-a.id]=Errands.locate(s,a,alpha)
-	var stances:=Life.roads(town,alpha,paths)
+	var stances:=Life.roads(town,alpha)
 	for lane in s.carriers:
 		if not lane.has("staff"): continue
 		var place: Dictionary=stances[lane.id]
@@ -45,8 +45,7 @@ func _init() -> void:
 	for tick in 3200:
 		sim.advance()
 		var town=sim.rival
-		var paths:=Life.passages(town)
-		var start:=feet(town,0.,paths)
+		var start:=feet(town,0.)
 		for p in town.s.carriers:
 			if p.mule and p.loaded: animals+=1
 			if not p.has("staff"): continue
@@ -63,14 +62,14 @@ func _init() -> void:
 		# display. Watch for sudden reversals between the fixed samples.
 		previous=start
 		for i in range(1,13):
-			var next:=feet(town,i/12.,paths)
+			var next:=feet(town,i/12.)
 			for id in next:
 				var mag:float=next[id].distance_to(previous[id])
 				longest=maxf(mag,longest)
 				frames+=1
 			previous=next
 	print("Checked %d interpolated steps, longest %.2f pixels"%[frames,longest])
-	assert(frames>500000 and longest<6.)
+	assert(frames>500000 and longest<4.2)
 	assert(checks>10000 and turns[2]>5 and turns[3]>5 and animals>25 and transitions>100)
 	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d mule steps and both heavy weights"%[checks,transitions,animals])
 	quit()

@@ -78,9 +78,7 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var path: Array=p.path
 	var remaining: float=path.size()-1-u
-	var post:bool=p.phase=="post" or p.get("reversing")=="post"
-	var shoulder:float=-4.5+(p.id%4)*3.0
-	if post:shoulder=3.0+p.id%3
+	var shoulder:float=3.+p.id%3
 	if p.has("reversing"):shoulder=-shoulder
 	# Only the first and last approach can use a door, rail or work
 	# station. Do not look up either end in the middle of a street.

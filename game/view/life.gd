@@ -12,7 +12,6 @@ const Guests = preload("guests.gd")
 const Visits = preload("visits.gd")
 const Watch = preload("watch.gd")
 const Pack = preload("pack.gd")
-const Passing = preload("passing.gd")
 const Haul = preload("hauling.gd")
 const Freight = preload("freight.gd")
 const Brigade = preload("brigade.gd")
@@ -52,8 +51,6 @@ var tours := {}
 var trees := {}
 var channels := {}
 var farms := {}
-var traffic_step: Array=[]
-var traffic_tick:=-1
 var static_revision := -1
 var season := -1
 var frost := 0.0
@@ -78,9 +75,6 @@ var field_mask := Rect2()
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model:
 		staff.clear()
-	if town!=model or static_revision!=town.revision or traffic_tick!=town.s.tick:
-		traffic_step=[]
-		traffic_tick=town.s.tick
 	if town != model or static_revision != town.revision or season != town.season():
 		model = town
 		static_revision = town.revision
@@ -320,12 +314,11 @@ func _draw() -> void:
 	lifters.clear()
 	mules.clear()
 	rigs.clear()
-	if not traffic_step: traffic_step=passages(model)
-	var traffic:=roads(model,fraction,traffic_step)
+	var traffic:=roads(model,fraction)
 	for person in model.s.carriers:
 		if not person.has("staff"): continue
 		var v := road_direction(person,fraction)
-		var facing: bool = person.velocity>0 if person.velocity and not person.loaded else person.forward
+		var facing: bool = person.velocity>0 if person.velocity else person.forward
 		if not facing:
 			v *= -1.0
 		var stance: Dictionary=traffic[person.id]
@@ -533,33 +526,13 @@ static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
 	return v*(-29. if at_start else 29.)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
-	return positions(person,town,alpha).centre
+	return stance(person,town,alpha).centre
 
-static func layout(town,alpha: float) -> Dictionary:
+static func roads(town,alpha: float) -> Dictionary:
 	var places:={}
 	for lane in town.s.carriers:
 		if lane.has("staff"): places[lane.id]=stance(lane,town,alpha)
 	return places
-
-# Store only the lateral movements for this simulation step. All camera
-# positions and feet are sampled from the same deterministic paths.
-static func passages(town) -> Array:
-	var start:=layout(town,0.)
-	var end:=layout(town,1.)
-	Passing.clear_path(start,town.s,0.)
-	Passing.clear_path(end,town.s,1.)
-	Passing.curves(start,end,layout(town,.5))
-	return [start,end]
-
-static func roads(town,alpha: float,paths: Array=[]) -> Dictionary:
-	if not paths: paths=passages(town)
-	var places:=layout(town,alpha)
-	Passing.apply(places,paths[0],paths[1],alpha)
-	return places
-
-static func positions(person: Dictionary,town,alpha: float) -> Dictionary:
-	if not person.has("staff"): return stance(person,town,alpha)
-	return roads(town,alpha)[person.id]
 
 # Interpolate each participant from their actual place by the pole.
 # Keep the animal tethered to the same person through the change of pace.
@@ -611,7 +584,12 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	var start:=endpoint(person,town,path.front(),path[1])
 	var end:=endpoint(person,town,path.back(),path[-2])
 	var u:=Haul.along(person,alpha)*(path.size()-1)
-	var point:=Errands.Way.street(path,u,start,end,person.badge%3-1.)
+	# A narrow right of way in each direction. Nothing a neighbour
+	# does can push this crew or its cargo out of the street.
+	var forward:bool=person.forward if person.loaded or person.job<0 else not person.forward
+	if person.velocity: forward=person.velocity>0
+	var lane:=4.5 if forward else -4.5
+	var point:=Errands.Way.street(path,u,start,end,lane)
 	if has_animal(person,town):
 		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)
 		if town.s.sites.has(path.back()):clearance=minf(clearance,path.size()-1-u)

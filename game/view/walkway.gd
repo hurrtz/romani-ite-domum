@@ -74,7 +74,16 @@ static func street(path: Array, u: float, start: Vector2, end: Vector2, side: fl
 	u=clampf(u,0,length)
 	var v:=length-u
 	var pose:=March.sample(path,u,.13)
-	var point:=pose.origin+pose.y*side*smoothstep(0,.63,minf(u,v))
+	# Blend the two lane offsets over a full stride. Using the tangent
+	# at a very tight bend can send the inside foot backwards.
+	var across:=pose.y
+	var i:=roundi(u)
+	if i>0 and i<length and absf(u-i)<.36:
+		var here:=G.pos(path[i])
+		var before:=(here-G.pos(path[i-1])).normalized()
+		var after:=(G.pos(path[i+1])-here).normalized()
+		across=before.lerp(after,smoothstep(-.36,.36,u-i)).orthogonal()
+	var point:=pose.origin+across*side*smoothstep(0,.63,minf(u,v))
 	if u<1.:
 		point+=approach(start,G.pos(path[1])-G.pos(path[0]),u) if rails.x else start*(1.-u)
 	if v<1.:
