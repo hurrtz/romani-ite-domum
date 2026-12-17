@@ -112,7 +112,7 @@ func create_groves() -> void:
 				if type < 2 and season == 2:
 					type = 2 if cell % 2 == 0 else 5
 				if cell % 4 == 0:
-					prop(p + Vector2(23, -10), 3, 0.74)
+					prop(p + Vector2(23, -10), 23, 0.85)
 				var anchor := Forestry.root(model.s,cell)
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
@@ -303,8 +303,31 @@ func _draw() -> void:
 	var cut := -1
 	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
+	var area := Rect2(target-Vector2(59,82),Vector2(118,117))
+	var depth := target.y
+	if sight.has_area():
+		area = sight.grow(5)
+		depth = sight.position.y+42
+	elif carriers.has(subject):
+		var span := 44.0 if lifters.has(subject) or mules.has(subject) else 18.0
+		area = Rect2(target-Vector2(span,41),Vector2(span*2,53))
+	elif playing:
+		area = Rect2(target-Vector2(165,64),Vector2(330,102))
+	elif not fieldwork.is_empty():
+		area = Rect2(target-Vector2(39,44),Vector2(78,55))
+	elif model.s.sites.has(focus):
+		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture)
+		bounds.position += target
+		area = area.merge(bounds)
 	for obj in objects:
-		if inspected and obj[1] in ["tree","prop","house","workshop","plan","crew"]:
+		if inspected and obj[1]=="tree":
+			var obscures := Forestry.screens(model.s,obj,area,depth)
+			if not obscures and cut>=0:
+				var work := Rect2(trees[cut]-Vector2(47,97),Vector2(94,117))
+				obscures = Forestry.screens(model.s,obj,work,trees[cut].y)
+			if obscures and ghost(obj,cut):
+				continue
+		elif inspected and obj[1] in ["prop","house","workshop","plan","crew"]:
 			var distance: Vector2 = obj[2]-target
 			var blocking := distance.y > 0 and distance.y < 103 and absf(distance.x) < 93
 			if sight.has_area():
@@ -414,9 +437,9 @@ func ghost(obj: Array, tree: int) -> bool:
 		"tree":
 			if obj[5] == tree:
 				return false
-			if model.s.stumps.has(obj[5]) or model.s.regrowth.has(obj[5]):
+			if model.s.stumps.has(obj[5]):
 				return false
-			Pen.winter(self,Pen.NATURE,obj[3],obj[2],obj[4],pale)
+			Pen.winter(self,Pen.NATURE,obj[3],obj[2],Forestry.height_scale(model.s,obj),pale)
 		"prop":
 			if obj[3] > 5 and obj[3] not in ROCKS:
 				return false

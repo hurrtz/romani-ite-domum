@@ -5,6 +5,7 @@ const Doors = preload("doors.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Trees = preload("../core/forester.gd")
+const Crowns = preload("../art/crowns.gd")
 const STOCK = preload("../art/stockwood_atlas.gd")
 const SLOTS := [Vector2(-12,-7),Vector2(-5,-3.5),Vector2(2,0),Vector2(-8.5,-10.5),Vector2(-1.5,-7),Vector2(-5,-14)]
 const RACK := Vector2(32,-16)
@@ -148,6 +149,26 @@ static func stump(on: Node2D, p: Vector2) -> void:
 	on.draw_line(p+Vector2(-3,-8),p+Vector2(3,-8),Color("ede69f"),1)
 	on.draw_line(p+Vector2(-3,-6),p+Vector2(3,-6),Color("b56b38"),1)
 
+static func height_scale(s: Dictionary, object: Array) -> float:
+	var cell: int = object[5]
+	if not s.regrowth.has(cell):
+		return object[4]
+	var age := float(s.tick-s.regrowth[cell])/Wood.REGROW
+	return lerpf(.18,object[4],smoothstep(.05,1,age))
+
+static func screens(s: Dictionary, object: Array, area: Rect2, depth: float) -> bool:
+	var p: Vector2 = object[2]
+	if p.y<=depth or s.stumps.has(object[5]):
+		return false
+	var scale := height_scale(s,object)
+	var local := Rect2((area.position-p.round())/scale,area.size/scale)
+	if not local.intersects(Rect2(-64,-128,128,128)):
+		return false
+	for row in Crowns.BANDS[object[3]]:
+		if local.intersects(row):
+			return true
+	return false
+
 static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var p: Vector2 = object[2]
 	var cell: int = object[5]
@@ -165,8 +186,7 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 			on.draw_set_transform(Vector2.ZERO)
 		return
 	if s.regrowth.has(cell):
-		var age := float(s.tick-s.regrowth[cell])/Wood.REGROW
-		Pen.winter(on,Pen.NATURE,object[3],p,lerpf(.18,object[4],smoothstep(.05,1,age)))
+		Pen.winter(on,Pen.NATURE,object[3],p,height_scale(s,object))
 		return
 	if current.is_empty() or current.phase < Wood.Phase.FALL:
 		Pen.winter(on,Pen.NATURE,object[3],p,object[4])

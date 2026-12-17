@@ -4,7 +4,31 @@ const Trees = preload("../core/forester.gd")
 const Plant = preload("nursery.gd")
 const Work = preload("../audio/work.gd")
 
+func test_sight() -> void:
+	var wood = preload("forestry.gd")
+	var s := {"stumps":{},"regrowth":{},"tick":320}
+	# A pine well beyond the old 103-point limit can cover the party.
+	var tip := Rect2(-2,-30,4,43)
+	var tree := [129,"tree",Vector2(0,129),4,1.16,77]
+	assert(wood.screens(s,tree,tip,0))
+	assert(not wood.screens(s,tree,tip,130))
+	assert(not wood.screens(s,tree,Rect2(25,0,15,12),0))
+	s.regrowth[77]=s.tick
+	assert(not wood.screens(s,tree,tip,0))
+	assert(wood.screens(s,tree,Rect2(-4,110,8,17),106))
+	s.tick+=wood.Wood.REGROW
+	assert(wood.screens(s,tree,tip,0))
+	s.regrowth.clear()
+	s.stumps[77]=s.tick
+	assert(not wood.screens(s,tree,tip,0))
+	s.stumps.clear()
+	for i in 6:
+		tree[3]=i
+		assert(wood.screens(s,tree,Rect2(-4,69,8,24),50))
+		assert(not wood.screens(s,tree,tip,0) or i in [3,4])
+
 func run() -> void:
+	test_sight()
 	start()
 	for culture in 4:
 		var sim = game.sim
