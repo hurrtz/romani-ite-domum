@@ -160,10 +160,12 @@ func chest(on, x: float, y: float) -> void:
 		for heading in [["TOOL",8],["FREE",162],["HELD",210],["OUT",260]]:
 			on.write(heading[0],left+heading[1],y+129,13,on.FAINT,on.heavy)
 	var tools:=keys.slice(active*DRAWER,(active+1)*DRAWER)
+	var rows:=ceili(float(tools.size())/3)
+	var height:=floori(448.0/rows)
 	for i in tools.size():
 		var key: String=tools[i]
-		var at:=Vector2(x+floori(i/14.0)*312,y+140+(i%14)*32)
-		var box:=Rect2(at,Vector2(300,30))
+		var at:=Vector2(x+floori(float(i)/rows)*312,y+140+(i%rows)*height)
+		var box:=Rect2(at,Vector2(300,height-2))
 		var title: String=Trades.LABELS[key]
 		var selected: bool=kit==key
 		var trades: Array=[]
@@ -174,6 +176,12 @@ func chest(on, x: float, y: float) -> void:
 		var free: int=s.equipment[key]-held.get(key,0)
 		on.plate(box,on.GOLD if selected else (on.JADE if hot else on.OCEAN),4)
 		if selected: on.plate(box.grow(-1),Color("784323"),3)
+		if height>=64:
+			for kind in Book.NAMES:
+				if trades.front() in Trades.workshop(kind):
+					Pen.house(on,kind,at+Vector2(19,53),s.culture,.29)
+					on.write(trades.front()+"   ·   "+Book.NAMES[kind],at.x+43,at.y+48,14,on.IVORY if selected else on.FAINT)
+					break
 		Outfit.icon(on,key,at+Vector2(19,15),28)
 		on.write(title,at.x+38,at.y+20,14,on.ORANGE if low else on.IVORY,on.heavy)
 		for j in 3:
