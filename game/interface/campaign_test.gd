@@ -73,6 +73,8 @@ func cross(port: int) -> void:
 		hit("close")
 		await frame("progress%d-%d"%[port,stage])
 	assert(game.modal=="arrival" and game.journal.unlocked==port+1)
+	if not game.sound.silent:
+		assert(game.sound.narrator.event=="landfall%d"%port)
 	var time: int = game.sim.s.campaign.done
 	assert(time>0 and game.journal.best(port,game.sim.s.culture)==time)
 	await frame("arrived%d"%port)
@@ -111,6 +113,8 @@ func run() -> void:
 		game.set_speed(0)
 		assert(not game.front and game.sim.s.campaign.port==i)
 		assert(game.sim.s.culture==Story.culture(i,2))
+		if not game.sound.silent:
+			assert(game.sound.narrator.event=="story%d"%i)
 		await test_orders(i)
 		await cross(i)
 		await frame("after%d"%i)

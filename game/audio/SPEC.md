@@ -18,7 +18,9 @@ Run `node artwork/shores.mjs` for the four new themes and the night ambience. Bo
 
 ## Voices
 
-**Decision · 2026-12-16.** Use short original English lines from nineteen roles. The same cast works across communities. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
+**Decision · 2026-12-16.** Use short original English lines from nineteen village roles and five named campaign parts. The same cast works across communities. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
+
+**Decision · 2026-12-17.** Give the five letters and their replies ten short spoken lines. The speaker of each pair is the same. Use the same level, mute and caption controls as the rest of the cast. Trigger the opening on embarkation and a reply once on the final tick. A resumed game or a reopened letter keeps the recorded result without repeating that greeting.
 
 [Narrator](narrator.gd) plays a single voice. Limit incidental lines to one after six quiet seconds and the same incidental event to once every 38 seconds. A deliberate close-up is allowed to speak sooner. Store at most one important report behind an active voice. A finale can take that place. Display optional speaker and text captions independently. Lower background levels during speech. Discard lines on island change. Test [voice handling](voice_test.gd) and [the controls](../interface/audio_test.gd) in isolation.
 

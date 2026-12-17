@@ -47,6 +47,12 @@ func run() -> void:
 	assert(next.narrator.speak("resume"))
 	next.toggle("voices")
 	next.toggle("captions")
+	for port in preload("../core/lanterns.gd").PORTS.size():
+		var speaker: String = ["Livia","Edda","Binta","Mei","Pilot"][port]
+		for prefix in ["story","landfall"]:
+			next.narrator.clear()
+			assert(next.narrator.speak(prefix+str(port)))
+			assert(next.narrator.speaker==speaker and next.narrator.subtitle)
 	for kind in Book.NAMES:
 		var b := {"kind":kind,"progress":1.0,"ready":true,"paused":false,"closing":false}
 		next.narrator.clear()

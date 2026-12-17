@@ -2,6 +2,36 @@
 extends RefCounted
 
 const LINES := {
+	"story0": [
+		["Livia","Three ships missed the bay last winter. Let’s build them a light.",preload("voice/story0-0.wav")],
+	],
+	"story1": [
+		["Edda","See those stumps? My grandfather cut the first jetty here.",preload("voice/story1-0.wav")],
+	],
+	"story2": [
+		["Binta","Somewhere out there, our neighbours are waiting.",preload("voice/story2-0.wav")],
+	],
+	"story3": [
+		["Mei","One gust, and every lamp went out. This time we’ll use glass.",preload("voice/story3-0.wav")],
+	],
+	"story4": [
+		["Pilot","Four shores, four crews. We’ll need every one of them.",preload("voice/story4-0.wav")],
+	],
+	"landfall0": [
+		["Livia","Listen! A bell across the water. They can see us!",preload("voice/landfall0-0.wav")],
+	],
+	"landfall1": [
+		["Edda","The stores are full. And just look at those little trees.",preload("voice/landfall1-0.wav")],
+	],
+	"landfall2": [
+		["Binta","Can you see their lantern? The road is open again.",preload("voice/landfall2-0.wav")],
+	],
+	"landfall3": [
+		["Mei","Dawn already? The lamps are still burning!",preload("voice/landfall3-0.wav")],
+	],
+	"landfall4": [
+		["Pilot","There she is. The lights of all four shores have brought her home.",preload("voice/landfall4-0.wav")],
+	],
 	"welcome": [
 		["Steward","Welcome to the bay. Shall we get a sawmill running?",preload("voice/welcome-0.wav")],
 		["Steward","Good to see you. The village needs planks.",preload("voice/welcome-1.wav")],

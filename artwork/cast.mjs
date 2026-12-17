@@ -1,6 +1,11 @@
 // Short in-world lines. Anyone can play any community. The role and line
 // stay consistent across the spoken clip, captions and the preview button.
 export const cast = {
+  livia: ['Livia','bf_emma',.97],
+  edda: ['Edda','af_alloy',.94],
+  binta: ['Binta','af_kore',.97],
+  mei: ['Mei','af_bella',1.0],
+  pilot: ['Pilot','bm_george',.98],
   steward: ['Steward','bf_emma',1.04],
   builder: ['Builder','am_fenrir',1.03],
   captain: ['Captain','bm_george',1.03],
@@ -23,6 +28,16 @@ export const cast = {
 }
 
 export const scenes = {
+  story0: [['livia','Three ships missed the bay last winter. Let’s build them a light.']],
+  story1: [['edda','See those stumps? My grandfather cut the first jetty here.']],
+  story2: [['binta','Somewhere out there, our neighbours are waiting.']],
+  story3: [['mei','One gust, and every lamp went out. This time we’ll use glass.']],
+  story4: [['pilot','Four shores, four crews. We’ll need every one of them.']],
+  landfall0: [['livia','Listen! A bell across the water. They can see us!']],
+  landfall1: [['edda','The stores are full. And just look at those little trees.']],
+  landfall2: [['binta','Can you see their lantern? The road is open again.']],
+  landfall3: [['mei','Dawn already? The lamps are still burning!']],
+  landfall4: [['pilot','There she is. The lights of all four shores have brought her home.']],
   welcome: [
     ['steward','Welcome to the bay. Shall we get a sawmill running?'],
     ['steward','Good to see you. The village needs planks.']
