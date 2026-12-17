@@ -24,7 +24,7 @@ func _init(s: Dictionary) -> void:
 		var door := false
 		for d in G.ROADS:
 			var n: int = r+d
-			if d in G.STEPS and s.sites.has(n):
+			if Streets.Entrances.opens(s,n,r):
 				add([r,n])
 				door = true
 				continue

@@ -138,6 +138,7 @@ static func start(town, port: int, chosen: int) -> void:
 	var hold: Dictionary = s.sites[G.HOME].stock
 	for good in chapter.gift:
 		hold[good] = hold.get(good,0)+chapter.gift[good]
+	town.Entrances.survey(s)
 	town.Streets.survey(s)
 	town.Wildlife.start(s)
 	town.reindex()

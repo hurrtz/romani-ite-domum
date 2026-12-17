@@ -3,8 +3,8 @@
 ## Land and movement
 
 - The landscape, seed, size and resource choice determine the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
-- Buildings occupy a cell. Roads can run horizontally, vertically and along the four diagonals on screen. Meet only at whole plots. Keep the two flanks of a crossing on land. A route may end at a building. The Hall joins its roads. Other buildings cannot serve as shortcuts.
-- An automatic spur seeks the nearest reachable flag or a new entrance to the Hall. Keep an unmarked stretch intact even if it runs beside the proposed building. Manual paths let players plan junctions and alternate routes.
+- Buildings occupy a cell. Roads can run horizontally, vertically and along the four diagonals on screen. Meet only at whole plots. Keep the two flanks of a crossing on land. Every building including the Hall has a single entrance flag on one of its four sides. Reach the door only through that flag. A road may run behind a house without serving it. Routes cannot use any building as a shortcut.
+- An automatic spur starts at the chosen front and seeks a connected flag. Keep unmarked stretches intact even if they run beside the proposed building. With automatic roads turned off, place just the entrance flag and wait for the road. Tearing down the flag leaves the opening in place. Keep that plot clear to reconnect the street.
 - Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
 
 **Decision · 2026-12-16.** Shape the landscape continuously around a square placement grid. This permits predictable road placement without making the coast look like a staircase.

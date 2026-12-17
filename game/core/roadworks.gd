@@ -26,10 +26,7 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 	var connected:=G.connected(copy.roads,next.owner)
 	for site in s.sites:
 		if site==G.HOME or not town.connected(site): continue
-		var remains:=false
-		for d in G.STEPS:
-			if connected.has(site+d) and next.flags.has(site+d): remains=true
-		if not remains:
+		if not Streets.Entrances.connected(copy,connected,site):
 			result.disconnected[site]=true
 	for flag in graph.flags:
 		if result.cells.has(flag) or (town.linked.has(flag) and not connected.has(flag)):

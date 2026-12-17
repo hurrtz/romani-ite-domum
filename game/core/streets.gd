@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Entrances = preload("entrances.gd")
 
 # Install a plan selected by the player. A door uses the first flag outside
 # it. The road in between may turn any number of times without a stop.
@@ -29,7 +30,7 @@ static func survey(s: Dictionary, legacy := false) -> void:
 			if s.roads.has(r+d):
 				steps.append(d)
 				s.links[G.edge(r,r+d)] = true
-			elif s.sites.has(r+d):
+			elif Entrances.opens(s,r+d,r):
 				s.markers[r] = true
 		if steps.size()!=2 or (legacy and steps[0]!=-steps[1]):
 			s.markers[r] = true

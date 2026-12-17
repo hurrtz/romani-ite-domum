@@ -51,7 +51,7 @@ static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 		return "This plot is already marked"
 	if not town.territory.has(plot):
 		return "Choose land inside the border"
-	if s.land.get(plot)!="" or s.sites.has(plot) or s.roads.has(plot) or s.landmarks.has(plot):
+	if s.land.get(plot)!="" or s.sites.has(plot) or s.roads.has(plot) or s.landmarks.has(plot) or town.entrances.has(plot):
 		return "Choose a clear meadow"
 	if town.crossings.has(plot):
 		return "Keep the last gathering trail open"

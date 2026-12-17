@@ -48,7 +48,7 @@ static func place(town, kind: String, preferred: int, reserved: Dictionary) -> b
 		plan=path
 		best=score
 	if site<0: return false
-	town.put(site,kind,true,false)
+	town.put(site,kind,true,false,plan[1]-site)
 	s.sites[site].founding=true
 	Village.Streets.lay(s,plan)
 	return true

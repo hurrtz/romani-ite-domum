@@ -1,0 +1,126 @@
+extends RefCounted
+
+const G=preload("grid.gd")
+const AUTO:=0
+const LABELS:=["Lower right","Lower left","Upper left","Upper right"]
+
+static func turn(step: int, by: int) -> int:
+	return G.STEPS[posmod(G.STEPS.find(step)+by,G.STEPS.size())]
+
+static func label(step: int) -> String:
+	return LABELS[G.STEPS.find(step)] if step in G.STEPS else "Automatic"
+
+static func front(s: Dictionary, site: int) -> int:
+	return site+s.sites[site].facing
+
+# Early saves and the survey of a legacy street lack a facing. They use
+# their earlier topology only while being validated and converted.
+static func opens(s: Dictionary, site: int, r: int) -> bool:
+	if not s.sites.has(site) or r-site not in G.STEPS:return false
+	var b=s.sites[site]
+	return not b is Dictionary or b.get("facing",r-site)==r-site
+
+static func valid(s: Dictionary) -> bool:
+	for site in s.sites:
+		var b: Dictionary=s.sites[site]
+		if not b.get("facing") is int or b.facing not in G.STEPS:return false
+		var r:=front(s,site)
+		if s.land.get(r)!="" or s.sites.has(r) or s.plots.has(r):return false
+		if s.roads.has(r) and not s.markers.has(r):return false
+	return true
+
+# Authored districts are surveyed after all their roads are laid. Prefer
+# an opening onto a flag and a front facade when several serve equally.
+static func district(s: Dictionary, site: int) -> int:
+	var best:=-1
+	var face:=G.SIDE
+	for step in [G.SIDE,1,-1,-G.SIDE]:
+		var r: int=site+step
+		if s.sites.has(r) or s.land.get(r)!="" or s.plots.has(r):continue
+		var score:=2 if s.markers.has(r) else (1 if s.roads.has(r) else 0)
+		if score>best:
+			best=score
+			face=step
+	return face
+
+static func survey(s: Dictionary) -> void:
+	for site in s.sites:
+		var b:Dictionary=s.sites[site]
+		if not s.roads.has(front(s,site)):
+			b.facing=district(s,site)
+		var r:=front(s,site)
+		assert(s.roads.has(r),str([b.kind,G.offset(site),G.offset(r)]))
+		s.markers[r]=true
+
+static func reserve(s: Dictionary) -> Dictionary:
+	var cells:={}
+	for site in s.sites:
+		if s.sites[site].has("facing"):cells[front(s,site)]=true
+	return cells
+
+static func connected(s: Dictionary, linked: Dictionary, site: int) -> bool:
+	if linked.has(site):return true
+	if s.roads.has(site):return false
+	for d in G.STEPS:
+		var r: int=site+d
+		if linked.has(r) and s.markers.has(r) and (not s.sites.has(site) or opens(s,site,r)):
+			return true
+	return false
+
+# Leave reserved doorsteps available as endpoints even after the player
+# removes their flag. Nobody can build over them or run a road across them.
+static func ground(town) -> Dictionary:
+	var clear:Dictionary=town.open_land.duplicate()
+	for r in town.s.roads:clear.erase(r)
+	for r in town.entrances:clear.erase(r)
+	return clear
+
+static func choices(town, cell: int, side: int) -> Array:
+	var result:=[]
+	for d in G.STEPS:
+		if side!=AUTO and d!=side:continue
+		var n: int=cell+d
+		if town.s.markers.has(n) or (town.open_land.has(n) and not town.s.roads.has(n)):
+			result.append(d)
+	return result
+
+# A manual placement still creates its flag. It can face a disconnected
+# road or open space. Always return the door and the flag as two vertices.
+static func plan(town, cell: int, auto_road: bool, side:=AUTO) -> Array:
+	var s: Dictionary=town.s
+	if s.sites.has(cell):side=s.sites[cell].facing
+	var options:=choices(town,cell,side)
+	if options.is_empty():return []
+	for d in options:
+		if s.markers.has(cell+d) and town.linked.has(cell+d):
+			return [cell,cell+d]
+	if not auto_road:
+		for d in options:
+			if s.markers.has(cell+d):return [cell,cell+d]
+		return [cell,cell+options[0]]
+	var goals:={}
+	for r in s.markers:
+		if town.linked.has(r):goals[r]=true
+	var hall:=front(s,G.HOME)
+	if hall!=cell and not s.roads.has(hall):goals[hall]=true
+	var empty:=ground(town)
+	empty.erase(cell)
+	# A disconnected flag can be chosen explicitly. Use it as the start
+	# of the new spur, without making other existing roads passable.
+	if options.size()==1:
+		var mouth: int=cell+options[0]
+		var path:=G.path(mouth,-1,empty,goals,false,{},null,s)
+		return [cell]+path if path else []
+	return G.path(cell,-1,empty,goals,false,{},null,s,options)
+
+# Empty road plots are legal endpoints. A building endpoint is shorthand
+# for its actual flag and cannot select a different wall by proximity.
+static func road(town, first: int, last: int) -> Array:
+	var s: Dictionary=town.s
+	var a:=front(s,first) if s.sites.has(first) else first
+	var b:=front(s,last) if s.sites.has(last) else last
+	var line:=G.path(a,b,ground(town),{},false,{},null,s)
+	if line:
+		if a!=first:line.push_front(first)
+		if b!=last:line.push_back(last)
+	return line

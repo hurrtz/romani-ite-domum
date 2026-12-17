@@ -20,6 +20,8 @@ Use breadth-first search for terrain walks and connectivity. `path` accepts a de
 
 `village.gd` owns the mutable save dictionary `s`. `reindex` rebuilds the reachable road set, claims and open cells, forgets cached routes and advances a revision for presentation caches. Site placement and previews share validation. Rejected edits leave the board intact.
 
+**Decision · 2026-12-17.** Store the direction from a site to its one [entrance](entrances.gd) in grid steps. Use that same choice for the inspector, previews, access, trips and the reach of a garrison. Count an adjacent flag as a door only in that direction. A lone flag at the chosen plot is sufficient for the short link. Two neighbours may share it. A click on a building during road construction means its entrance. Keep the plot free if a player takes the flag down. [Exercise all four facings](entrances_test.gd) with automatic and manual roads, destruction, rebuilding, the campaign and the neighbouring town.
+
 ## Construction
 
 **Decision · 2026-12-16.** Give each design a [volume and complexity](blueprints.gd). Volume sets the shoveller's time and the size of the crew. Each additional fitting step adds work proportional to the volume being fitted. The same building takes the same time in every community. A well takes 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63 respectively. These are working seconds. Start levelling as deliveries arrive and stop the clock at the boundary if supplies are missing. Consume the materials when the structure is complete. [Checks](blueprints_test.gd) walk each design's clock, resume a paused site during a shortage and test a previous save.

@@ -21,7 +21,7 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.badges=0
 		s.erase("turns")
 		s.erase("last_supplier")
-		put(G.HOME,"hall",true)
+		put(G.HOME,"hall",true,true,G.SIDE)
 		founding_homes(true)
 		Wildlife.start(s)
 		Options.fund(s,G.HOME,true)

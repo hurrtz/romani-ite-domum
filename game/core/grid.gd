@@ -158,7 +158,7 @@ static func road_edge(land: Dictionary, links: Dictionary, a: int, b: int) -> bo
 
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}, exits: Array = []) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
 	var streets:bool=edges!=null or not survey.is_empty()
@@ -187,6 +187,7 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			result.reverse()
 			return result
 		for step in ROADS if streets else STEPS:
+			if here==start and exits and step not in exits:continue
 			var n: int = here + step
 			if edges != null and not edges.has(edge(here,n)):
 				continue

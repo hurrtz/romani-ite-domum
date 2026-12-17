@@ -19,6 +19,8 @@ const Woodland = preload("woodland.gd")
 const Wildlife = preload("wildlife.gd")
 const Roadworks = preload("roadworks.gd")
 const Streets = preload("streets.gd")
+const Entrances = Streets.Entrances
+var entrances := {}
 const Sections = preload("sections.gd")
 const Relay = preload("relay.gd")
 var sections: RefCounted
@@ -53,7 +55,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD) -> void
 	}
 	notices.clear()
 	Garrison.start(s)
-	put(G.HOME, "hall", true)
+	put(G.HOME, "hall", true,true,G.SIDE)
 	put(G.at(-3, 0), "lodge", true)
 	put(G.at(0, -3), "quarry", true)
 	put(G.at(-1, 2), "house", true)
@@ -86,19 +88,25 @@ func founding_homes(shore: bool) -> void:
 		plot=G.at(2,-3)
 		put(plot,"court",true)
 		s.sites[plot].founding=true
+	s.roads[G.at(0,1)]=true
+	Entrances.survey(s)
 	Streets.survey(s)
+	if shore:
+		# The terrace lane bends past the Hall and ends at its one flag.
+		var bend:=G.at(1,0)
+		s.markers.erase(bend)
+		s.links[G.edge(bend,G.at(0,1))]=true
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
 
 # Installed districts explicitly include their entrance flags. Player orders
 # get only the connections in the chosen preview.
-func put(cell: int, kind: String, ready: bool, district := true) -> void:
-	if district:
-		for d in G.STEPS:
-			if s.roads.has(cell+d):
-				s.markers[cell+d]=true
+func put(cell: int, kind: String, ready: bool, district := true, facing := Entrances.AUTO) -> void:
+	if facing==Entrances.AUTO:facing=Entrances.district(s,cell)
+	if district and s.roads.has(cell+facing):s.markers[cell+facing]=true
 	s.sites[cell] = {
+		"facing":facing,
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
 	}
@@ -123,6 +131,7 @@ func put(cell: int, kind: String, ready: bool, district := true) -> void:
 func reindex() -> void:
 	if not s.has("paving"):
 		s.paving = {}
+	entrances=Entrances.reserve(s)
 	sections = Sections.new(s)
 	assert(sections.complete)
 	for key in s.fortified.keys():
@@ -164,12 +173,10 @@ func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	return land
 
 func connected(cell: int) -> bool:
-	if linked.has(cell):
-		return true
-	for step in G.STEPS:
-		if linked.has(cell + step) and sections.flags.has(cell + step) and not s.roads.has(cell):
-			return true
-	return false
+	return Entrances.connected(s,linked,cell)
+
+func front(cell: int) -> int:
+	return Entrances.front(s,cell)
 
 func count(kind: String, ready_only := true) -> int:
 	var total := 0
@@ -208,33 +215,19 @@ func journey(start_cell: int, end_cell: int) -> Dictionary:
 func route(start_cell: int, end_cell: int) -> Array:
 	return journey(start_cell,end_cell).path
 
-func spur(cell: int) -> Array:
-	if connected(cell):
-		return [cell]
-	# Never split an existing uninterrupted run to reach a side door.
-	var goals := {}
-	for flag in sections.flags:
-		if linked.has(flag): goals[flag]=true
-	var empty := open_land.duplicate()
-	for r in s.roads:
-		empty.erase(r)
-	# A fresh entrance on another side of the Hall can be much nearer.
-	# Consider it alongside existing flags, including on a bare shore.
-	for step in G.STEPS:
-		if empty.has(G.HOME + step) and G.HOME + step != cell:
-			goals[G.HOME + step] = true
-	return G.path(cell,-1,empty,goals)
+func spur(cell: int, facing := Entrances.AUTO) -> Array:
+	return Entrances.plan(self,cell,true,facing)
 
 # Suggest one optional stop for an otherwise isolated building. Looking
 # at a preview never changes a road. A player must order the flag first.
 func branch_point(cell: int) -> int:
 	var goals:={}
-	var empty:=open_land.duplicate()
+	var empty:=Entrances.ground(self)
 	for r in s.roads:
 		empty.erase(r)
 		if linked.has(r) and not sections.flags.has(r):
 			goals[r]=true
-	var result:=G.path(cell,-1,empty,goals)
+	var result:=G.path(cell,-1,empty,goals,false,{},null,s,G.STEPS)
 	if result.is_empty() or Roadworks.crosses(closing,result): return -1
 	return result.back()
 
@@ -250,7 +243,7 @@ func gathering_routes(cell: int, kind: String) -> Array:
 		footpaths[key] = Trails.paths(s,cell,kind)
 	return footpaths[key]
 
-func can_build(cell: int, kind: String, auto_road := true) -> String:
+func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
 	if kind == "yard":
@@ -270,6 +263,7 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "Visit this place in the council"
 	if s.sites.has(cell) or s.roads.has(cell):
 		return "This plot is in use"
+	if entrances.has(cell):return "Leave the building entrance clear"
 	if s.plots.has(cell):
 		return "Marked for planting"
 	if s.land[cell] != "":
@@ -294,20 +288,23 @@ func can_build(cell: int, kind: String, auto_road := true) -> String:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"
-	if auto_road:
-		var path:=spur(cell)
-		if Roadworks.crosses(closing,path):
-			return "Wait for the road to clear"
-		if path.is_empty():
-			return "No route to a flag. Place a flag with F."
+	var path:=Entrances.plan(self,cell,auto_road,facing)
+	if path.is_empty():
+		if facing!=Entrances.AUTO:
+			if s.roads.has(cell+facing) and not s.markers.has(cell+facing):
+				return "Place a flag here with F or turn with R"
+			return "No entrance this way. Turn with R."
+		return "No route to a flag. Place a flag with F."
+	if Roadworks.crosses(closing,path):
+		return "Wait for the road to clear"
 	return ""
 
-func build(cell: int, kind: String, auto_road := true) -> String:
-	var reason := can_build(cell, kind, auto_road)
+func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
+	var reason := can_build(cell, kind, auto_road, facing)
 	if reason != "":
 		return reason
-	var link := spur(cell) if auto_road else []
-	put(cell, kind, false, false)
+	var link:=Entrances.plan(self,cell,auto_road,facing)
+	put(cell, kind, false, false,link[1]-cell)
 	Streets.lay(s,link)
 	reindex()
 	return ""
@@ -318,10 +315,7 @@ func road_point(cell: int) -> bool:
 func plan_road(first: int, last: int) -> Array:
 	if not road_point(first) or not road_point(last):
 		return []
-	var empty := open_land.duplicate()
-	for cell in s.roads:
-		empty.erase(cell)
-	return G.path(first,last,empty,{},false,{},null,s)
+	return Entrances.road(self,first,last)
 
 func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)
