@@ -103,3 +103,6 @@ flowchart LR
 ### Choosing a site
 
 **Decision · 2026-12-18.** The [planning layer](../view/plans.gd) caches eligible plots by board revision, chosen building, entrance, unlocks and road mode. A well provides the ordinary small-site test. Subtract active field paths each frame. Render [size markers](../view/site_mark.gd) with separate colour and initial at every zoom. The [site selection test](sites_test.gd) checks that the preview retains a selected ground position until cancellation or a successful order and always rechecks permission before placing.
+### Clock and playtest commands
+
+**Decision · 2026-12-18.** [Island](../island.gd) owns pause, the latest rate, and a per-island playtest switch. Let the active page handle keys before the game. Recognise `winter` only over the game with a 1.7 second gap limit. A mismatch immediately goes through to ordinary shortcuts. Read physical digit keys as well as key codes because Option can change the typed character on Mac. Reset the switch and resume normal time when replacing an island. Keep the unlock out of saves. Check all six rates and the rival in [tempo](tempo_test.gd), and sync in [music playback](../audio/dance_test.gd).

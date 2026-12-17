@@ -26,7 +26,7 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 
 **Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
-At **1×** a day lasts five minutes. **2×** takes two and a half minutes and **4×** takes 75 seconds. Times shown for jobs and supplies are in game seconds. Press **Space** to pause or resume.
+A day lasts five minutes at normal speed. Times shown for jobs and supplies are in game seconds. Press **Space** to pause or resume.
 
 ## Things to try
 
@@ -72,7 +72,8 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | --- | --- |
 | Move and zoom | Drag, WASD, arrows, pinch or wheel |
 | Return to the hall | H |
-| Pause and change speed | Space, 1, 2 or 4 |
+| Pause or resume | Space |
+| Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. |
 | Compare sites by size | P, click a site, choose a building, Enter to confirm |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |
