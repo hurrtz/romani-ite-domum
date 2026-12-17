@@ -8,7 +8,7 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	assert(sim.pave(G.at(-3,1),G.at(2,1))=="")
-	for x in [-2,-1,0]: assert(sim.toggle_flag(G.at(x,1))=="")
+	for x in [-2,-1,0]: assert(sim.add_flag(G.at(x,1))=="")
 	var sources := []
 	# More than one full manifest at the first two workshops. Force
 	# contention while keeping construction and normal demand out.

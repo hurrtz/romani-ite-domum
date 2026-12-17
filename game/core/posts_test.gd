@@ -13,7 +13,7 @@ func _init() -> void:
 	var door:=G.at(-3,0)
 	var middle:=G.at(-2,1)
 	assert(sim.pave(start,end)=="")
-	assert(sim.toggle_flag(middle)=="")
+	assert(sim.add_flag(middle)=="")
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
 	s.sites[door].stock={"log":1,"board":1,"grain":1}
