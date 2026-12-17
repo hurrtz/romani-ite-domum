@@ -133,7 +133,7 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
 		Pen.person(on,s.culture,3 if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
 		if laden:
-			Pen.cargo(on,"chest" if home else "treaty",p,v,f,3 if m.choice=="search" else 2)
+			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,3 if m.choice=="search" else 2)
 
 	if index==0 and m.stage=="back" and Party.success(m):
 		var id: int = s.landmarks[m.cell].id

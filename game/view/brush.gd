@@ -189,7 +189,7 @@ static func body(role: int, direction: int, pose: int, frame: int) -> int:
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 
-static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, role: int) -> void:
+static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int) -> void:
 	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
 	if v.y < 0:
 		loc += Vector2(-signf(v.x)*4,-2)
@@ -198,4 +198,4 @@ static func cargo(on: Node2D, good: String, p: Vector2, v: Vector2, frame: int, 
 	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
 	var palm: Vector2 = Hands.LADEN[frame]*Vector2(-1 if v.x<0 else 1,1)
 	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
-	Frames.patch(on,PEOPLE[on.model.s.culture],body(role,dir,Pose.LADEN,frame),p,patch)
+	Frames.patch(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p,patch)

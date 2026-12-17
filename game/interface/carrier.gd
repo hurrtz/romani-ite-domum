@@ -2,6 +2,8 @@ extends RefCounted
 
 const Pen = preload("../view/brush.gd")
 const Book = preload("../core/catalog.gd")
+const Haul = preload("../view/hauling.gd")
+const Freight = preload("../view/freight.gd")
 const Pack = preload("../view/pack.gd")
 const Breaks = preload("../view/breaks.gd")
 const Relay = preload("../core/relay.gd")
@@ -39,8 +41,26 @@ static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 	if stage>=0:
 		Breaks.draw(on,culture,p.badge,pos,false,stage,2.0)
 		return
-	if p.mule:
+	if p.mule or Haul.goods(on.sim.s,p)=="mule":
 		Pack.portrait(on,pos,p)
+		return
+	if p.loaded:
+		var ratio:=1.52 if hands==3 else 1.65
+		if on.game.modal=="inquiry":
+			ratio*=.88
+		var base:=Transform2D(0,Vector2.ONE*ratio,0,pos-Vector2(0,8 if hands>1 else 0))
+		var alpha: float=on.game.accumulator/on.sim.STEP
+		var stride:=Haul.stride(on.sim,p,alpha)
+		var direction:=Vector2(1,.5)
+		on.draw_set_transform_matrix(base)
+		if hands>1:
+			var group:=Freight.formation(Vector2.ZERO,direction,hands)
+			Freight.team(on,on.sim.s,alpha,p,Vector2.ZERO,direction,0,stride,group,base)
+		else:
+			var role: int=Pen.PORTERS[p.badge%Pen.PORTERS.size()]
+			Pen.person(on,culture,role,0,Pen.Pose.LADEN,stride,Vector2.ZERO)
+			Pen.cargo(on,culture,Haul.goods(on.sim.s,p),Vector2.ZERO,direction,stride,role)
+		on.draw_set_transform(Vector2.ZERO)
 		return
 	var scale := 1.65 if hands>1 else 2.0
 	for i in range(hands-1,-1,-1):

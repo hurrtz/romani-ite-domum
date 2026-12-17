@@ -93,6 +93,7 @@ Choose Campaign or press C at the title to open **The Lantern Route**. Select an
 In a chapter, replace the small charter with the current story objective. V or Log shows the complete list. Show work already done and direct actions for finding or planning a workplace, checking an ingredient or following a particular rumour. Charter stages stay accessible through C. Upon completion offer continued play, a manual save, or the next island via the map. A completed entry remains available from the card. The [campaign walkthrough](campaign_test.gd) follows each path through to replay.
 
 **Decision · 2026-12-17.** Name each tree under the pointer and on the island chart. Show its actual form, stump or growing sapling and the seconds left to maturity. A stump inside the border leads to the hut covering it or the forester building tool if no hut can reach it. Keep visitors read-only. Verify the [life of a tree](tree_chart_test.gd) in all five landscapes.
+
 ## Trace supplies
 
 **Decision · 2026-12-17.** Select a building waiting for construction or workshop materials. Choose **Trace supplies** or press **K**. The report pauses both islands. Choose any outstanding ingredient. Show the count needed, here, due and still short. Draw the relevant sequence of workshops from left to right with the requesting site on the right. Follow an assigned load for this site or visit one of its suppliers. A missing producer can be planned on the home island. While visiting, only allow inspection. Keep the existing ledger and production map accessible.

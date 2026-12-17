@@ -561,7 +561,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 		Pack.draw_driver(self,p,rigs[person.id])
 		return
 	if group:
-		Freight.team(self,person,p,direction,angle,frame,lifters[person.id])
+		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters[person.id])
 		return
 	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
 	var stage := Breaks.action(model.s,person,fraction)
@@ -571,7 +571,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var role: int = Pen.PORTERS[person.badge%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 	if carrying:
-		Pen.cargo(self,load,p,direction,frame,role)
+		Pen.cargo(self,model.s.culture,load,p,direction,frame,role)
 
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
