@@ -717,12 +717,6 @@ func draw_house(cell: int, p: Vector2) -> void:
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
 	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
-	if kind == "mill":
-		var hub := p + Pen.MILL_HUB*Pen.direction(model.s.culture,kind,site.facing)
-		var progress: float = site.progress + (fraction*model.STEP*model.rate(site.kind) if model.producing(cell) else 0.0)
-		draw_set_transform(hub, fmod(site.output * 4.8 + progress * 0.8, TAU), Vector2.ONE)
-		Pen.house(self, "sails", Vector2.ZERO,model.s.culture)
-		draw_set_transform(Vector2.ZERO)
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))

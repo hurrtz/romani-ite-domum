@@ -35,16 +35,19 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     s.speck((x-ox)*.5,(y-oy)*.5,scene.readUIntBE(i,3),opacity)
   }
   s.exposed=false
-  const [u,v,width,height,slope]=home.door
-  const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
-  if(s.rear) balcony(s,door,width,height,n,window)
-  else s.entrances.register(s,door,width,t=>height-(home.arch??0)*(t/width)**2,n,id)
+  let fit=null
+  if(home.door){
+    const [u,v,width,height,slope]=home.door
+    const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
+    if(s.rear) balcony(s,door,width,height,n,window)
+    else s.entrances.register(s,door,width,t=>height-(home.arch??0)*(t/width)**2,n,id)
+    fit={door,width,slope}
+  }
   for(const [x,y] of glass.concat(lanterns,fire))window((x-ox)*.5,(y-oy)*.5)
-  if(home.chimney){
-    const [x,y]=home.chimney
+  for(const [x,y] of home.chimneys??(home.chimney?[home.chimney]:[])){
     smoke((x-ox)*.5,(y-oy)*.5-2)
   }
-  return {door,width,slope}
+  return fit
 }
 // Project a recessed window and a planter into the measured opening of
 // the far elevation. Keep the two-storey silhouette and its original trim.

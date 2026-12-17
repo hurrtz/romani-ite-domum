@@ -32,7 +32,7 @@ export function shopBack(s,door,w,n,slope,kind){
   line(-rim+.5,ledge-.5,rim,ledge-.5,lime,depth)
   line(-rim+.5,ledge,rim,ledge,plank,3)
   // Tailors hang lengths of fabric under the glass.
-  if(['dyer','tailor','loft'].includes(kind)){
+  if(['dyer','tailor','loft','loom'].includes(kind)){
     for(let i=0;i<3;i++){
       const left=-rim+2+4*i
       for(let j=0;j<=3;j+=.5){
@@ -44,7 +44,7 @@ export function shopBack(s,door,w,n,slope,kind){
     }
     return
   }
-  if(['house','terrace','forester','reedbed','dyeplot','pastryshop','pavilion'].includes(kind)){
+  if(['house','terrace','forester','reedbed','dyeplot','pastryshop','pavilion','oven','fold'].includes(kind)){
     for(let j=-rim+.5;j<rim;j+=.5){
       const z=ledge+Math.round(Math.abs(Math.cos(j*2.7))*3)
       line(j,ledge,j,z,j%2?0x355925:0x779b35,3.5)

@@ -76,8 +76,8 @@ function door(leaf,t,z,step){
 }
 
 export class Entrances {
-  constructor(){
-    this.canvas=new Sheet(48,100,8,256,[24,84])
+  constructor(sites){
+    this.canvas=new Sheet(48,100,8,sites,[24,84])
     this.sites=new Map()
     this.row=0
     this.pending=[]

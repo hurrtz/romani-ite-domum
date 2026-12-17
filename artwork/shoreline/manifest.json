@@ -1,0 +1,119 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-17",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "mill-aur",
+      "image": "2ea4aec1-5176-4efd-98bc-ee4470cc6a86",
+      "seed": 111959,
+      "width": 240,
+      "height": 264
+    },
+    {
+      "piece": "mill-saffron",
+      "image": "c3ba2ac3-5f6d-4200-93ff-c43fd2914708",
+      "seed": 112688,
+      "width": 240,
+      "height": 264
+    },
+    {
+      "piece": "mill-fjord",
+      "image": "0b9049c5-8583-4b8a-b4da-f082dcea1ac9",
+      "seed": 113417,
+      "width": 240,
+      "height": 264
+    },
+    {
+      "piece": "mill-jade",
+      "image": "897ad040-20da-43c4-b73c-d692ef4b43c1",
+      "seed": 114146,
+      "width": 240,
+      "height": 264
+    },
+    {
+      "piece": "oven-aur",
+      "image": "999d540e-212e-4e27-8638-a921e3d46c58",
+      "seed": 205964,
+      "width": 248,
+      "height": 260
+    },
+    {
+      "piece": "oven-saffron",
+      "image": "d9dd4d9d-fac4-47ad-9894-da16fb80fea9",
+      "seed": 206693,
+      "width": 248,
+      "height": 260
+    },
+    {
+      "piece": "oven-fjord",
+      "image": "561b60c5-8069-417b-a975-f399f14f8cd4",
+      "seed": 207422,
+      "width": 248,
+      "height": 260
+    },
+    {
+      "piece": "oven-jade",
+      "image": "b876cbe0-a99b-4664-ae98-19d4617cf165",
+      "seed": 208151,
+      "width": 248,
+      "height": 260
+    },
+    {
+      "piece": "loom-aur",
+      "image": "3f894fa8-0df8-44e7-bd95-9b5166c316cf",
+      "seed": 206358,
+      "width": 248,
+      "height": 264
+    },
+    {
+      "piece": "loom-saffron",
+      "image": "0afba95f-4f0f-4e68-ae78-adaafe48a423",
+      "seed": 207087,
+      "width": 248,
+      "height": 264
+    },
+    {
+      "piece": "loom-fjord",
+      "image": "77422723-36bc-49cd-b193-fdf6a440e63b",
+      "seed": 207816,
+      "width": 248,
+      "height": 264
+    },
+    {
+      "piece": "loom-jade",
+      "image": "e71040fb-bd25-424e-807d-af9773167d07",
+      "seed": 208545,
+      "width": 248,
+      "height": 264
+    },
+    {
+      "piece": "fold-aur",
+      "image": "0b7e437a-d762-4eee-beec-f04a49b9bbfb",
+      "seed": 206161,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "fold-saffron",
+      "image": "282e5203-8e32-4232-b8af-91a011db98ed",
+      "seed": 206890,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "fold-fjord",
+      "image": "e431be41-c08f-4dd0-b8f7-e4249363d54f",
+      "seed": 207619,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "fold-jade",
+      "image": "6c0ac1c0-0ff0-496b-a16b-ba500d64ee51",
+      "seed": 573058,
+      "width": 256,
+      "height": 256
+    }
+  ]
+}

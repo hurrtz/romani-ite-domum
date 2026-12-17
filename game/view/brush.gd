@@ -4,7 +4,6 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
 const WHEEL = preload("../art/waterwheel_atlas.gd")
-const MILL_HUB := Vector2(-6,-55)
 const Calendar = preload("../core/calendar.gd")
 const BELL = preload("../art/belfry_atlas.gd")
 const LINES = preload("../art/lines_atlas.gd")
@@ -115,6 +114,26 @@ static func linen(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	var gust := int(seconds*8.0+sin(seconds*2.35)*1.6+pos.x*.027)
 	Frames.draw(on,LINES,(culture*8+row)*16+posmod(gust,16),pos,scale,tint)
 
+# Model one vertical plane for the linen sails. Its horizontal spar
+# recedes along the face of the tower. Rotate in that plane before
+# projecting to the screen, including in the reflected view.
+static func rotor(culture:int,side:int,point:Vector2,scale:float,angle:float) -> Transform2D:
+	var facing:=direction(culture,"mill",side)
+	var pivot:Vector2=Measurements.WINDMILLS[culture]*facing
+	var across:=Vector2(.83,.415)*facing
+	var plane:=Transform2D(across*scale,Vector2.DOWN*scale,point+pivot*scale)
+	return plane*Transform2D(angle,Vector2.ZERO)
+
+static func sails(on:CanvasItem,culture:int,side:int,point:Vector2,scale:float,tint:Color,angle:float) -> void:
+	on.draw_set_transform_matrix(rotor(culture,side,point,scale,angle))
+	elevation(on,culture,TYPES.find("sails"),Vector2.ZERO,1.,tint)
+	on.draw_set_transform(Vector2.ZERO)
+
+static func mill_angle(town, cell:int, alpha:float) -> float:
+	var b:Dictionary=town.s.sites[cell]
+	var extra:float=town.STEP*town.rate("mill")*alpha if town.producing(cell) else 0.
+	return fmod((b.output+(b.progress+extra)/town.work_seconds(b))*4.8,TAU)
+
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE, side:=0) -> void:
 	var flip:=reflected(culture,kind,side)
 	if flip:reflect(on,pos)
@@ -122,6 +141,7 @@ static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	linen(on,kind,pos,culture,scale,tint,0,6)
 	hoist(on,kind,pos,culture,scale,tint,0)
 	if flip:on.draw_set_transform(Vector2.ZERO)
+	if kind=="mill":sails(on,culture,side,pos,scale,tint,0.)
 
 # Two full revolutions per batch. Eight equal spokes repeat the image
 # each eighth of a turn. A stopped press holds its last angular position.
@@ -152,6 +172,9 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
 	if flip:on.draw_set_transform(Vector2.ZERO)
+	if kind=="mill":
+		var angle:=mill_angle(on.model,cell,on.fraction) if cell>=0 else 0.
+		sails(on,culture,side,pos,1.,tint,angle)
 
 # Draw the lamp in the same pass as its owner, so later shutters, tools,
 # porters and animals all mask its bright centre. Counter the twilight tint.
@@ -203,9 +226,8 @@ static func silhouette(kind: String, culture: int, side:=0) -> Rect2:
 	for mast in Measurements.MASTS.get(site,[]):
 		visible = visible.merge(Rect2(Vector2(mast.x,mast.y-19),Vector2(24,18)))
 	if kind == "mill":
-		var sails: Rect2 = Measurements.BOUNDS[key(culture,"sails")]
-		sails.position += MILL_HUB
-		visible = visible.merge(sails)
+		# Enclose every angle of a 43-unit spar under the same projection.
+		visible=visible.merge(Rect2(Measurements.WINDMILLS[culture]-Vector2(36,47),Vector2(72,94)))
 	if reflected(culture,kind,side):visible.position.x=-visible.end.x
 	return visible
 
@@ -214,8 +236,6 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 	var factor := minf(limit,minf(box.size.x/visible.size.x,box.size.y/visible.size.y))
 	var point := box.get_center()-visible.get_center()*factor
 	house(on,kind,point,culture,factor)
-	if kind=="mill":
-		house(on,"sails",point+MILL_HUB*factor,culture,factor)
 
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0) -> void:
 	var id := ITEMS.find(kind)

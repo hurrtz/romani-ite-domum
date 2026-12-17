@@ -186,9 +186,6 @@ func _draw() -> void:
 		diamond(cell, color, 2.2, true)
 		var side: int=link[1]-cell if link else game.facing
 		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78),side)
-		if game.kind == "mill":
-			var hub:=Pen.MILL_HUB*Pen.direction(sim.s.culture,game.kind,side)
-			Pen.house(self,"sails",G.pos(cell)+hub,sim.s.culture,1.0,Color(color,0.78))
 		if side:
 			var door:=G.pos(cell+side)
 			var dir:=(door-G.pos(cell)).normalized()
