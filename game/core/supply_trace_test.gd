@@ -106,7 +106,10 @@ func real_orders() -> void:
 	Layout.plan(town)
 	var seen := {}
 	var partial := false
-	for i in 4700:
+	# Watch the supply chain until its first operating workshop needs
+	# inputs. One Hall door changes how quickly the district can open.
+	var states:=["free","busy","pickup","moving","working","supply","build"]
+	for i in 10000:
 		town.advance()
 		if i%23:
 			continue
@@ -130,4 +133,5 @@ func real_orders() -> void:
 						assert(load.good==step.good)
 						assert(load.to==(G.HOME if step.state=="inbound" else step.to))
 		assert(before==hash(town.s))
-	assert(partial and seen.has_all(["free","busy","pickup","moving","working","supply","build"]),str(seen))
+		if partial and seen.has_all(states):break
+	assert(partial and seen.has_all(states),str(seen))
