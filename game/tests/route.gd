@@ -78,6 +78,10 @@ func command(sim) -> void:
 	for stop in stops:
 		var garrison: Dictionary = s.sites[stop[1]]
 		if garrison.ready and garrison.beds>stop[3] and Sim.Garrison.incoming(s,stop[1]).is_empty() and not s.mission:
+			# Replacement duty and the first march are separate. A recall
+			# must wait until the guards being recalled reach their post.
+			if Sim.Garrison.marching(s,stop[1]) and Sim.Garrison.roster(s,stop[1],true).size()>stop[3]:
+				continue
 			var why := Sim.Garrison.set_staff(sim,stop[1],stop[3])
 			assert(why=="",why)
 	if stage>=stops.size() or s.mission:return

@@ -47,6 +47,8 @@ static func expand(sim) -> void:
 	for site in [NORTH,SOUTH]:
 		var citadel: Dictionary = sim.s.sites[site]
 		if citadel.ready and citadel.beds>6:
+			if Watch.marching(sim.s,site) and Watch.roster(sim.s,site,true).size()>6:
+				continue
 			assert(Watch.set_staff(sim,site,6)=="")
 	if sim.count("house",false) == 3 and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
