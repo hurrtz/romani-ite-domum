@@ -86,6 +86,11 @@ static func develop(town, lots: Array) -> void:
 	for row in lots:
 		var cell := G.at(row[0], row[1])
 		entrance(town,cell)
+		# A hunter or forester can be crossing the lot when the order
+		# arrives. Let that round trip finish under the normal placement rule.
+		for i in 480:
+			if town.can_build(cell,row[2])!="Wait for the worker to return":break
+			town.advance()
 		var why: String = town.build(cell,row[2])
 		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])
 

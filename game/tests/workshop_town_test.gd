@@ -63,12 +63,14 @@ func trades(sim) -> void:
 	var warehouse: int = sim.of_kind("store")
 	var trading: int = sim.of_kind("factor")
 	var factor: Dictionary = s.sites[trading]
-	for i in 4200:
+	# Both sites draw from the same supply of eight planks.
+	for i in 7500:
 		sim.advance()
 		Layout.tools(sim)
 		if factor.ready and s.sites[warehouse].ready:break
 	assert(factor.ready and s.sites[warehouse].ready)
-	assert(sim.provision(warehouse,"barrel")=="")
+	# The winter order needs meat. Make room on the hunter’s hide rack.
+	assert(sim.provision(warehouse,"hide")=="")
 	factor.priority = true
 	var filled := false
 	var minimum := 0
@@ -79,7 +81,7 @@ func trades(sim) -> void:
 		for i in 7000:
 			sim.advance()
 			Layout.tools(sim)
-			if sim.amount(warehouse,"barrel"):
+			if sim.amount(warehouse,"hide"):
 				filled = true
 			if factor.order<0:break
 		if factor.order>=0:
