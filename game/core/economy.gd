@@ -280,11 +280,21 @@ func dispatch() -> void:
 							return
 			if s.freight.size() >= capacity:
 				return
+	# Harnesses for waiting road teams are useful now. Ordinary orders
+	# (including a merchant who ordered one) still have the first claim.
+	if s.made.has("harness") and s.team>s.get("rigged",0)+amount(G.HOME,"harness")+incoming(G.HOME,"harness"):
+		request(source_for(G.HOME,"harness"),G.HOME,"harness")
+		if s.freight.size()>=capacity:
+			return
 	return_spares()
 	if s.freight.size() >= capacity:
 		return
-	# Return surplus to the store. Leave room for consignments already coming home.
-	for cell in s.sites:
+	# When all slots fill, start next time after the last supplier.
+	# Always restarting at the first lodge can starve a distant workshop.
+	var cells: Array = s.sites.keys()
+	var start := (cells.find(s.get("last_supplier",-1))+1)%cells.size()
+	for i in cells.size():
+		var cell: int = cells[(i+start)%cells.size()]
 		var b: Dictionary = s.sites[cell]
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
@@ -293,7 +303,9 @@ func dispatch() -> void:
 			for n in range(mini(available(cell, out), space)):
 				request(cell, G.HOME, out)
 				if s.freight.size() >= capacity:
+					s.last_supplier = cell
 					return
+	s.erase("last_supplier")
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, households())

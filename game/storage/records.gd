@@ -50,6 +50,8 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 static func base(s: Variant) -> bool:
 	if not s is Dictionary or not s.get("seed") is int:
 		return false
+	if s.has("last_supplier") and (not s.last_supplier is int or s.last_supplier<0 or s.last_supplier>=G.COUNT):
+		return false
 	for field in ["tick","chapter","orders","shells","deliveries","eaten"]:
 		if not s.get(field) is int or s[field]<0:
 			return false
