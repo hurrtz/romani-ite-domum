@@ -9,7 +9,7 @@ const Crowns = preload("../art/crowns.gd")
 const STOCK = preload("../art/stockwood_atlas.gd")
 const SLOTS := [Vector2(-12,-7),Vector2(-5,-3.5),Vector2(2,0),Vector2(-8.5,-10.5),Vector2(-1.5,-7),Vector2(-5,-14)]
 const RACK := Vector2(32,-16)
-const TREES = preload("../art/timber.png")
+const Grove = preload("grove.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
 	# Planting on an empty meadow has to use the same root as the adult tree.
@@ -138,17 +138,6 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
 		"pose":pose, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
 
-static func stump(on: Node2D, p: Vector2) -> void:
-	on.draw_line(p-Vector2(7,0),p+Vector2(10,0),Color("25392b88"),5)
-	on.draw_rect(Rect2(p.x-5,p.y-7,10,8),Color("452a2a"))
-	for i in [-4,-1,2]:
-		on.draw_rect(Rect2(p.x+i,p.y-5,2,6),Color("996039"))
-	for side in [-1,1]:
-		on.draw_line(p+Vector2(3*side,-4),p+Vector2(8*side,1),Color("5f352a"),2)
-	on.draw_line(p+Vector2(-5,-6),p+Vector2(5,-6),Color("ffcf77"),4)
-	on.draw_line(p+Vector2(-3,-8),p+Vector2(3,-8),Color("ede69f"),1)
-	on.draw_line(p+Vector2(-3,-6),p+Vector2(3,-6),Color("b56b38"),1)
-
 static func height_scale(s: Dictionary, object: Array) -> float:
 	var cell: int = object[5]
 	if not s.regrowth.has(cell):
@@ -162,7 +151,7 @@ static func screens(s: Dictionary, object: Array, area: Rect2, depth: float) -> 
 		return false
 	var scale := height_scale(s,object)
 	var local := Rect2((area.position-p.round())/scale,area.size/scale)
-	if not local.intersects(Rect2(-64,-128,128,128)):
+	if not local.intersects(Rect2(-80,-132,160,132)):
 		return false
 	for row in Crowns.BANDS[object[3]]:
 		if local.intersects(row):
@@ -173,38 +162,22 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var p: Vector2 = object[2]
 	var cell: int = object[5]
 	var s: Dictionary = on.model.s
+	var form: int = object[3]
+	var stump := form+Grove.MODELS
 	if s.stumps.has(cell):
 		var phase: int = current.get("phase",0)
-		var buried := 0.0
-		if phase>=Trees.Phase.PLANT:
-			return
-		if phase==Trees.Phase.DIG:
-			buried = smoothstep(.26,.87,current.fraction)
-		if buried<1:
-			on.draw_set_transform(p.round(),0,Vector2.ONE*(1-buried))
-			stump(on,Vector2.ZERO)
-			on.draw_set_transform(Vector2.ZERO)
+		if phase>=Trees.Phase.PLANT:return
+		var buried := smoothstep(.26,.87,current.fraction) if phase==Trees.Phase.DIG else 0.0
+		if buried<1.0:
+			Grove.paint(on,stump,p,object[4]*(1-buried),on.season,on.frost)
 		return
-	if s.regrowth.has(cell):
-		Pen.winter(on,Pen.NATURE,object[3],p,height_scale(s,object))
+	if s.regrowth.has(cell) or current.is_empty() or current.phase < Wood.Phase.FALL:
+		Grove.paint(on,form,p,height_scale(s,object),on.season,on.frost)
 		return
-	if current.is_empty() or current.phase < Wood.Phase.FALL:
-		Pen.winter(on,Pen.NATURE,object[3],p,object[4])
-		return
-	stump(on,p)
-	if current.phase > Wood.Phase.TRIM:
-		return
+	Grove.paint(on,stump,p,object[4],on.season,on.frost)
+	if current.phase > Wood.Phase.TRIM:return
 	var f := mini(int(current.fraction*10),9) if current.phase == Wood.Phase.FALL else 10+mini(int(current.fraction*6),5)
-	var scale: float = object[4]
-	on.draw_set_transform(p.round(),0.0,Vector2(scale*current.side,scale))
-	var target := Rect2(-60,-133,208,192)
-	var source := Rect2(f*208,object[3]*192,208,192)
-	if on.frost < 1:
-		on.draw_texture_rect_region(TREES,target,source)
-	if on.frost > 0:
-		source.position.y += 6*192
-		on.draw_texture_rect_region(TREES,target,source,Color(1,1,1,on.frost))
-	on.draw_set_transform(Vector2.ZERO)
+	Grove.falling(on,form,p,object[4],on.season,on.frost,current.side,f)
 	if f >= 6:
 		for i in 12:
 			var t := fmod(current.fraction+i*0.17,1.0)

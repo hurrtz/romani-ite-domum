@@ -115,10 +115,8 @@ func create_groves() -> void:
 		var p := G.pos(cell)
 		match model.s.land[cell]:
 			"tree":
-				var type: int = [0, 0, 1, 1, 2, 3, 3, 4, 5][rng.randi_range(0, 8)]
+				var type := Forestry.Grove.form(model.s,cell)
 				var scale_factor := rng.randf_range(0.82, 1.16)
-				if type < 2 and season == 2:
-					type = 2 if cell % 2 == 0 else 5
 				if cell % 4 == 0:
 					prop(p + Vector2(23, -10), 23, 0.85)
 				var anchor := Forestry.root(model.s,cell)
@@ -497,7 +495,7 @@ func ghost(obj: Array, tree: int) -> bool:
 				return false
 			if model.s.stumps.has(obj[5]):
 				return false
-			Pen.winter(self,Pen.NATURE,obj[3],obj[2],Forestry.height_scale(model.s,obj),pale)
+			Forestry.Grove.paint(self,obj[3],obj[2],Forestry.height_scale(model.s,obj),season,frost,pale)
 		"prop":
 			if obj[3] > 5 and obj[3] not in ROCKS:
 				return false

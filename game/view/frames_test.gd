@@ -65,6 +65,12 @@ class Large:
 	const FRAMES := [(1027<<16)|(3<<12)|305,0x15133f02,(6<<16)|(12<<12)|4094,0x0b02122a]
 
 func _init() -> void:
+	var grove=preload("grove.gd")
+	check_sheet(grove.STANDING,Vector2(160,160),Vector2(80,132))
+	check_sheet(grove.FALL,Vector2(240,208),Vector2(70,138))
+	assert(grove.Trees.NAMES.size()==grove.TYPES)
+	assert(grove.STANDING.PER_BANK==4*grove.MODELS and grove.FALL.PER_BANK==128)
+	assert(grove.FALL.ROWS==grove.TYPES*16)
 	check_workers()
 	assert(Frames.origin(Large,0)==Vector2(305,1027))
 	assert(Frames.bounds(Large,0)==Rect2(258,319,19,21))

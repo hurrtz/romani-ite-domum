@@ -21,14 +21,15 @@ export class Seasonal extends Sheet {
     if(x>=0 && y>=0 && x<this.w && y<this.h)
       this.layer[(y+this.y)*this.width+x+this.x]=Number(this.exposed)
   }
-  winter(kind,density=1) {
+  winter(kind,density=1,plant=null) {
     const split=this.height/2
     this.data.copy(this.data,this.stride*split,0,this.stride*split)
     for(let id=0;id<this.cols*this.rows/2;id++){
       const left=(id%this.cols)*this.w
       const top=Math.floor(id/this.cols)*this.h
-      const conifer = [3,4].includes(kind==='timber'?Math.floor(id/16):id)
-      const foliage = (kind==='nature' && id<6) || (kind==='timber' && id%16<15)
+      const species = plant?.(id)
+      const conifer = species?.needle ?? (kind==='nature' && [3,4].includes(id))
+      const foliage = !!species || (kind==='nature' && id<6)
       const rock = kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
       const mast = kind==='house' && [14,15,17,18,19].includes(id)
       if(!foliage && !rock && (kind!=='scaffold'&&(kind!=='house'||mast)))continue
@@ -40,7 +41,7 @@ export class Seasonal extends Sheet {
         return (.36*this.data[k]+.55*this.data[k+1]+.09*this.data[k+2])/255
       }
       const steps=kind==='timber'?id%16:0
-      const key=kind==='timber'?Math.floor(id/16):id
+      const key=species?.id ?? id
       for(let y=1;y<this.h-1;y++) for(let x=1;x<this.w-1;x++){
         const k=index(x,y)
         if(this.data[k+3]<216)continue
@@ -57,7 +58,7 @@ export class Seasonal extends Sheet {
           // Colour only the crown. Bark, wood and cut ends keep their colour.
           if(!exposed(x,y))continue
           if(above)first[x]=y
-          const depth=y-first[x]
+          const depth=(y-first[x])/density
           const ridge = light-bright(x,y+1)
           const fringe = depth < 1+2.7*light+.66*drift
           const b=light+(conifer?.135:0)+drift*.077+speckle*.2
