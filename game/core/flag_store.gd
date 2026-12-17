@@ -122,11 +122,11 @@ func valid(s: Dictionary) -> bool:
 			taken[promise]=true
 		var cell: int=q.path[q.cursor]
 		# During pickup the slot is already free. Keep its old number
-		# until the first road edge ends so the departing steps stay aligned.
+		# until the end of the crossing, including the last interpolated step.
 		if q.has("lift"):
-			if not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0 or not s.markers.has(cell):return false
+			if not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0:return false
 			var lane:Dictionary=s.carriers[q.runner]
-			if not lane.loaded or target(track(lane),not lane.forward)!=cell:return false
+			if not lane.loaded or not s.markers.has(target(track(lane),not lane.forward)):return false
 		if not grounded(s,q) or not s.markers.has(cell):
 			if q.has("slot"): return false
 			continue

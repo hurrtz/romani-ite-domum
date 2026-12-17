@@ -62,6 +62,8 @@ static func receipt(s: Dictionary, info) -> bool:
 	for item in info.loads:
 		if not item is Dictionary or not item.get("order") is int or item.order<0 or item.order>=s.serial:
 			return false
+		for mark in ["lift","berth"]:
+			if item.has(mark) and (not item[mark] is int or item[mark]<0 or item[mark]>=Relay.FlagStore.CAPACITY):return false
 		if seen.has(item.order) or not Book.GOODS.has(item.get("good")):
 			return false
 		if not Book.NAMES.has(item.get("from")) or not Book.NAMES.has(item.get("to")):

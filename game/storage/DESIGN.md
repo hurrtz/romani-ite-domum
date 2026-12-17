@@ -30,7 +30,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Version 5
 
-**Decision · 2026-12-17.** [Validate](transport.gd) a through trip against both the registered section and its last edge into the delivery building. During that extra step the former street still owns the crew. A departing load remembers its vacated slot until the first edge is complete. A reservation for a specific shelf must be in range, belong to an incoming job and share no place with a waiting item or another reservation. Earlier trips without a reservation are assigned a free place when roads are indexed. Drop stale promises for reassigned jobs during old doorway migrations.
+**Decision · 2026-12-17.** [Validate](transport.gd) a through trip against both the registered section and its last edge into the delivery building. During that extra step the former street still owns the crew. A departing load remembers its vacated slot through the journey. Keep both shelf numbers in the receipt for the last interpolated step. A reservation for a specific shelf must be in range, belong to an incoming job and share no place with a waiting item or another reservation. Earlier trips without a reservation are assigned a free place when roads are indexed. Drop stale promises for reassigned jobs during old doorway migrations.
 
 **Decision · 2026-12-17.** Keep crew arrival times and the last carrier receipt optional. An old section with no receipt starts keeping them at the next handoff. Validate the stamps, goods, trades and distinct order numbers in a paired load. The [receipt checks](receipts_test.gd) exercise all three sections of a timber delivery, including a save after a mule drops two loads at a flag.
 

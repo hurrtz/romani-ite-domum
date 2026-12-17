@@ -36,11 +36,17 @@ func exercise(with_mule: bool) -> void:
 	for t in 150: sim.advance()
 	for i in 7: sim.request(a if i<3 else b,G.HOME,"grain")
 	var pair:=false
+	var drops:={}
 	for t in 380:
 		sim.advance()
+		for p in s.carriers:
+			if p.job<0 and p.wait==Sim.Relay.RELEASE_TICKS and p.receipt.tick==s.tick:
+				for item in p.receipt.loads:
+					assert(item.berth==s.freight[item.order].slot)
+					drops[item.order]=item.berth
 		pair=pair or s.carriers.any(func(p):return p.mule and p.extra>=0 and p.loaded)
 		if Store.new(s).waiting.get(start,[]).size()==7: break
-	assert(pair==with_mule)
+	assert(pair==with_mule and drops.size()==7)
 	for t in 12: sim.advance()
 	assert(Store.new(s).count(start)==7)
 	# Two doors with three waiting parcels and just one place.

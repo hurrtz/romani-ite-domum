@@ -136,6 +136,10 @@ static func assign(town) -> void:
 			p.called = s.tick
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
+			# An animal already partway to its pickup must not take
+			# something another crew is still putting down. Pair loads
+			# at a flag on dispatch so the full approach precedes pickup.
+			if q.has("slot") and p.called<s.tick:continue
 			# Both baskets must unload at the same stop. A through load
 			# cannot be set down just to make room for a different order.
 			if dest!=FlagStore.target(FlagStore.track(p),p.forward):continue
@@ -164,6 +168,7 @@ static func pickup(s: Dictionary, q: Dictionary) -> void:
 
 static func unload(s: Dictionary, key: int) -> void:
 	var q: Dictionary = s.freight[key]
+	q.erase("lift")
 	if q.cursor + 1 == q.path.size():
 		var bag: Dictionary = s.sites[q.to].stock
 		bag[q.good] = bag.get(q.good,0) + 1
@@ -177,7 +182,6 @@ static func unload(s: Dictionary, key: int) -> void:
 static func pass_edge(town, q: Dictionary) -> void:
 	var s: Dictionary = town.s
 	var start: int = q.path[q.cursor]
-	q.erase("lift")
 	q.cursor += 1
 	var finish: int = q.path[q.cursor]
 	if s.roads.has(finish):
@@ -210,7 +214,10 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 	for key in [p.job,p.extra]:
 		if key>=0:
 			var q: Dictionary = s.freight[key]
-			loads.append({"order":key,"good":q.good,"from":s.sites[q.from].kind,"to":s.sites[q.to].kind})
+			var item:={"order":key,"good":q.good,"from":s.sites[q.from].kind,"to":s.sites[q.to].kind}
+			if q.has("lift"):item.lift=q.lift
+			if q.has("berth"):item.berth=q.berth
+			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
 static func move_hand(town, p: Dictionary, step: float) -> void:
