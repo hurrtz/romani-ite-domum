@@ -96,6 +96,12 @@ func _init() -> void:
 		two.advance()
 	assert(two.s.sites[spot].tending.tree==plot)
 	assert(two.s.sites[original].tending.tree==second)
+	var service:=Trees.coverage(two,[first,second])
+	assert(service.hut==original and service.total==2 and service.active==2 and service.covered==2)
+	assert(Trees.coverage(two,[plot]).hut==spot)
+	two.s.sites[original].paused=true
+	assert(Trees.coverage(two,[second]).hut==spot)
+	two.s.sites[original].paused=false
 	for i in 340:
 		two.advance()
 	assert(two.s.stumps.is_empty())

@@ -5,6 +5,31 @@ const Book = preload("../core/catalog.gd")
 const Watch = preload("../core/garrison.gd")
 const Pen = preload("../view/brush.gd")
 
+static func grove(sim, cell: int) -> Dictionary:
+	var trees := []
+	for path in sim.gathering_routes(cell,"lodge"):
+		trees.append(path.back())
+	return sim.Forester.coverage(sim,trees)
+
+static func foresters(on, sim, cell: int, p: Vector2) -> void:
+	var service := grove(sim,cell)
+	var hut: int = service.hut
+	if hut<0:
+		on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Replant stumps within five plots","sapling")
+		on.write("Only a forester can replant stumps.",p.x+3,p.y+139,15,on.FAINT)
+		return
+	var title := "Replanting covers %d of %d trees."%[service.active,service.total]
+	if not service.active:
+		var b: Dictionary = sim.s.sites[hut]
+		title = "The forester needs a road."
+		if not b.ready:
+			title = "Forester’s hut under construction."
+		elif b.paused:
+			title = "The forester is paused."
+	on.button(Rect2(p+Vector2(0,68),Vector2(184,36)),"Visit forester","inspect/"+str(hut),false,"Inspect the hut serving this grove","sapling",15)
+	on.button(Rect2(p+Vector2(191,68),Vector2(135,36)),"New hut","choose/forester",false,"Extend replanting with another forester","",15)
+	on.write(title,p.x+3,p.y+139,15,on.MINT if service.active==service.total else on.GOLD)
+
 static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if cell == G.HOME:
@@ -210,8 +235,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			on.button(Rect2(p+Vector2(191,59),Vector2(135,36)),"Hide suppliers","chain/hide",false,"How hides reach your tanner","",14)
 			on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="lodge" and not on.game.watching:
-			on.button(Rect2(p+Vector2(0,68),Vector2(326,36)),"Build a forester’s hut","choose/forester",false,"Replant stumps within five plots","sapling")
-			on.write("Only a forester can replant stumps.",p.x+3,p.y+139,15,on.FAINT)
+			foresters(on,sim,cell,p)
 		elif rows.is_empty():
 			on.lines("A carrier collects each assigned load here. Work stops when the store is full.",p.x+3,p.y+84,307,15,on.FAINT)
 	elif rows.is_empty():

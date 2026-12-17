@@ -76,7 +76,7 @@ From Council or the map, open a joined village. See how the village joined, its 
 
 ## Marking woodland
 
-**Decision · 2026-12-17.** Inspect the forester's hut and choose **Plant a grove**. This mode shows clear ground in green, stumps in gold and each requested planting with a sapling marker. Click the same spot again or use Clear to withdraw the order. Right-click stops marking. Clicking a stump selects a nearby forester or opens placement for a new one. A visitor can only watch. Exercise the same hit targets in [the nursery check](nursery_test.gd).
+**Decision · 2026-12-17.** Inspect the forester's hut and choose **Plant a grove**. This mode shows clear ground in green, stumps in gold and each requested planting with a sapling marker. Click the same spot again or use Clear to withdraw the order. Right-click stops marking. Clicking a stump selects a nearby forester or opens placement for a new one. The woodcutters’ inspector shows how many trees a working forester can replant. Choose **Visit forester** to inspect the serving hut, or start a **New hut**. If every reachable hut is inactive, explain why. A visitor can only watch. Exercise the same hit targets in [the nursery check](nursery_test.gd).
 
 **Decision · 2026-12-17.** Mark game in reach when placing a hunter’s hut. Show the area a hunter can walk, the nearby animal count, the current animal and both racks. From the hut or the ledger, inspect all sources for hides. Keep the chosen source when switching between supply and the production map. A different view never reroutes deliveries. See the [walkthrough](gamekeeper_test.gd) and Woodland in the [handbook](handbook.gd).
 

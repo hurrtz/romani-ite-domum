@@ -863,11 +863,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			elif sim.s.plots.has(cell):
 				selected = sim.s.plots[cell]
 			elif sim.s.stumps.has(cell):
-				for candidate in sim.s.sites:
-					var b: Dictionary = sim.s.sites[candidate]
-					if b.kind=="forester" and not b.closing and sim.Forester.paths(sim.s,candidate).has(cell):
-						selected = candidate
-						break
+				selected = sim.Forester.coverage(sim,[cell]).hut
 				if selected<0:
 					act("choose/forester")
 			elif sim.open_land.has(cell):

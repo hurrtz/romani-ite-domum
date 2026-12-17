@@ -66,7 +66,7 @@ Lodges and quarries need a walkable path to a source within three plots. Roads m
 
 A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a permanent stump. A full, disconnected or paused lodge does no work.
 
-**Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. See the [forestry checks](forester_test.gd).
+**Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree in reach once across all connected working huts. For visits and stump selection, prefer an active forester already tending the grove, then the hut reaching the most of its trees, then the shortest walk. See the [forestry checks](forester_test.gd).
 
 ## Workshops and market
 

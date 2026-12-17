@@ -9,6 +9,21 @@ func run() -> void:
 	var other:=G.at(-3,2)
 	game.act("inspect/"+str(lodge))
 	await frame("timber")
+	var desk=preload("inspection.gd")
+	var service:=desk.grove(sim,lodge)
+	assert(service.hut==hut and service.active>0 and service.total>=service.active)
+	hit("inspect/"+str(hut))
+	assert(game.selected==hut)
+	sim.s.sites[hut].paused=true
+	game.act("inspect/"+str(lodge))
+	await frame("paused")
+	assert(desk.grove(sim,lodge).active==0)
+	sim.s.sites[hut].closing=true
+	await frame("none")
+	assert(desk.grove(sim,lodge).hut<0)
+	sim.s.sites[hut].closing=false
+	sim.s.sites[hut].paused=false
+	await frame("both")
 	hit("choose/forester")
 	await frame("place")
 	assert(game.kind=="forester")
@@ -42,6 +57,8 @@ func run() -> void:
 	assert(b.paused)
 	for i in 156:sim.advance()
 	assert(not b.has("tending") and not sim.s.stumps.is_empty())
+	game.world_click(sim.s.stumps.keys().front(),false)
+	assert(game.selected==hut)
 	await frame("waiting")
 	hit("hold")
 	game.act("remove")

@@ -9,6 +9,39 @@ const LABELS := ["Walking to the plot","Preparing the soil","Planting a sapling"
 static func paths(s: Dictionary, cell: int) -> Dictionary:
 	return Trails.woods(s,cell)
 
+# A grove may be served by several huts. Count a reachable tree once.
+# Select the hut already working here, then the active one covering the
+# most trees. At a stump prefer anyone walking to that individual plot.
+static func coverage(town, trees: Array) -> Dictionary:
+	var covered := {}
+	var active := {}
+	var choice := -1
+	var best := [-1,-1,-1,-1]
+	for cell in town.s.sites:
+		var b: Dictionary = town.s.sites[cell]
+		if b.kind!="forester" or b.closing:
+			continue
+		var working: bool = b.ready and not b.paused and town.connected(cell)
+		var trails: Dictionary = town.woodland_walks(cell)
+		var count := 0
+		var nearest := 10000
+		for tree in trees:
+			if not trails.has(tree):
+				continue
+			nearest = mini(nearest,trails[tree].size())
+			count += 1
+			covered[tree]=true
+			if working:
+				active[tree]=true
+		if not count:
+			continue
+		var here: bool = trees.has(b.get("tending",{}).get("tree",-1))
+		var rank := [int(working),int(here),count,-nearest]
+		if rank>best:
+			best = rank
+			choice = cell
+	return {"hut":choice,"active":active.size(),"covered":covered.size(),"total":trees.size()}
+
 static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
