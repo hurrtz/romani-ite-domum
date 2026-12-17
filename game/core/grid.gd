@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Shores = preload("shores.gd")
 const Options = preload("island_options.gd")
 
 # Cells use integer keys. The origin of the public offsets is the Hall.
@@ -45,7 +46,7 @@ static func near(cell: int, radius: float) -> Array:
 	return result
 
 # A continuous shoreline shared by the land mask and terrain renderer.
-static func elevation(p: Vector2, world_seed: int, size := 1) -> float:
+static func elevation(p: Vector2, world_seed: int, size := 1, pieces := PackedVector4Array()) -> float:
 	var a := (world_seed % 1009) * 0.063
 	var v := p + Vector2(1.7, 1.8)
 	var angle := v.angle()
@@ -54,8 +55,11 @@ static func elevation(p: Vector2, world_seed: int, size := 1) -> float:
 	# A sheltered inlet always reaches the landing east of the Hall.
 	var inlet := (p - Vector2(10.3, 0.55)).length() - 5.38
 	var reef := 0.24 * sin(p.y * 1.3 + a) * smoothstep(0.0, 4.0, absf(p.y))
-	var level := minf(r - v.length(), inlet + reef)
-	if size==2:
+	var level:=r-v.length()
+	if not pieces.is_empty():
+		level=Shores.shape(p,level,pieces)
+	level=minf(level,inlet+reef)
+	if size==2 or not pieces.is_empty():
 		# Roll off the outer headlands before the last row of the integer
 		# grid. Keep the inlet open to the east even on the widest island.
 		var rim := 17.76-maxf(absf(p.x),absf(p.y))
@@ -69,9 +73,10 @@ static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary
 	var land := {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
+	var pieces:=Shores.profile(world_seed,options)
 	for i in COUNT:
 		var p := offset(i)
-		var altitude := elevation(p, world_seed,options["size"])
+		var altitude := elevation(p, world_seed,options["size"],pieces)
 		if altitude < 0.36:
 			continue
 		var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
@@ -99,6 +104,13 @@ static func generate(world_seed: int, options := Options.STANDARD) -> Dictionary
 		land[at(off.x, off.y)] = "rock"
 	for off in [Vector2i(-4, 1), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
 		land[at(off.x, off.y)] = ""
+	if not pieces.is_empty():
+		# A beach may include offshore sandbars. No plot, tree, animal
+		# or discovery belongs there if a road cannot reach it.
+		var mainland:=connected(land)
+		if mainland.size()!=land.size():
+			for cell in land.keys():
+				if not mainland.has(cell):land.erase(cell)
 	return land
 
 static func coast(land: Dictionary, cell: int) -> bool:

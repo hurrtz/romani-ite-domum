@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Shores = preload("shores.gd")
+
 # The middle setting in each row reproduces a classic Alder Bay opening.
 # Keep the seed, mode and community as their original top-level fields.
 const STANDARD := {"size":1,"resources":1,"supplies":1}
@@ -22,13 +24,21 @@ const SHORE := [
 ]
 
 static func valid(values: Variant) -> bool:
-	if not values is Dictionary or values.size()!=STANDARD.size():
+	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape")):
+		return false
+	if values.has("landscape") and (not values.landscape is int or values.landscape<1 or values.landscape>=Shores.NAMES.size()):
 		return false
 	for field in STANDARD:
 		var value = values.get(field)
 		if not value is int or value<0 or value>=LABELS[field].size():
 			return false
 	return true
+
+static func choose_coast(values: Dictionary, region: int) -> void:
+	if region>0 and region<Shores.NAMES.size():
+		values.landscape=region
+	else:
+		values.erase("landscape")
 
 static func fund(state: Dictionary, hall: int, ashore: bool) -> void:
 	var opening: Dictionary = (SHORE if ashore else VILLAGE)[state.options.supplies]
