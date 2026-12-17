@@ -2,7 +2,9 @@
 
 ## Space
 
-`grid.gd` maps signed offsets from the Hall to row-major keys on a 37 × 37 square. Land is inset from the perimeter so neighbor offsets cannot wrap. The renderer and simulation share `elevation` and the projection pair. A cell is land when its center is at least 0.36 above the waterline.
+`grid.gd` maps signed offsets from the Hall to row-major keys on a 117 × 117 square. Land is inset from the perimeter so neighbor offsets cannot wrap. The renderer and simulation share `elevation` and the projection pair. A cell is land when its center is at least 0.36 above the waterline.
+
+**Decision · 2026-12-17.** Widen the [grid](grid.gd) in both directions once. The wider stride keeps the same neighbour arithmetic for an active town, a visiting camera and a second simulation. Only dry plots occupy settlement dictionaries. Preserve the seed key for every coordinate in the original square and give the rest a disjoint range, so enlarging the map leaves the old species, tree roots, animal ranges and expedition draws intact. [Convert](../storage/old_grid.gd) older addresses at load.
 
 **Decision · 2026-12-17.** Fix the Hall, cell keys and landing for all three radii. On large islands ease the last ridges down before the grid margin and leave water east of the inlet. Use a separate deterministic sample per cell to thin or enrich a seed, preserving ordinary terrain and the guaranteed village ring. Duplicate the [choices](island_options.gd) into each race participant. The [island checks](island_options_test.gd) cover monotonic resource counts and restarting from an empty Hall. The [races](harbour_race_test.gd) run the other town all the way to a lit beacon.
 

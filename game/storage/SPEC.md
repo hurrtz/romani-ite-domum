@@ -10,6 +10,8 @@ Keep landscape, island size, natural resources and starting supplies with the se
 
 **Decision · 2026-12-17.** Each site saves its one entrance direction. When loading an older settlement, keep the old flags and connect streets that used to meet through the Hall. Keep valid trips, reserves and parcels already waiting at a flag. Redirect trips using a retired gate. If that delivery cannot continue on the road, return the unit to its supplier with the same order. Check that the town loses no goods or people. A former manual foundation may lack space for a flag. Keep it until the player frees an entrance. Preserve unmarked roads and tell the player when placing a flag will help.
 
+**Decision · 2026-12-17.** Keep the same places relative to the Hall when an old settlement moves to the larger grid. Preserve the camera, entrance directions, route progress, queued and carried goods, expedition reports, tree jobs and the opponent. Keep resident numbers, animal numbers and order numbers even when they happen to match an address.
+
 ## Session lifecycle
 
 Start at the title without writing a save. Continue resumes the autosave at normal speed. Quitting from the title, cancelling setup and paging through the handbook leave the save files intact. Save every minute of real play outside modal pages, on Cmd+S or F5, and when leaving a played island for the title or quitting. A failed quit save restores hidden controls and offers an explicit exit without saving. If neither automatic copy is readable at startup, protect both by disabling automatic writes for the session.

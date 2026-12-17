@@ -97,3 +97,9 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 **Decision · 2026-12-17.** A resident on a workshop assignment can carry `work_at`, the fraction of a shift used for the walk to or from the workplace. [Validate](settlement.gd) a finite positive float up to one. Absence means the original first position. No migration or replacement of old journeys is necessary. [Save and resume](../view/homeward_test.gd) both workshop crews and trainees on the way home.
 
 **Decision · 2026-12-17.** The optional `outing` on a [resident](settlement.gd) records a short, connected, non-repeating trail from an existing workplace. [Check](../core/field_walk.gd) the phase, radius, clear plots, any animal index and the woodcutter’s turn count before sampling. The destination survives a released animal or cancelled plot. Clear the record on arrival or once back on the street. Older walks without this information still use the doorway.
+
+## Version 9
+
+**Decision · 2026-12-17.** [Convert historic addresses](old_grid.gd) once on the decoded copy, before validating topology or running the previous migrations. Each original row contained 37 addresses and each stored link joined two addresses in ascending order. Convert plot tables, edge tables, routes, field assignments, entry directions, team sites and the completed expedition report in both towns. The position on a route stays a fractional index. Leave inventory, timestamps, idle sentinels, receipts and non-spatial identifiers alone. Reject malformed addresses and routes before gameplay can see them.
+
+[Exhaust the old square](old_grid_test.gd), check both islands, then check addresses and ids with the same numeric values. Older synthetic records built using current addresses can skip the conversion when their Hall is already on the new grid. New records go directly to the ordinary validators.
