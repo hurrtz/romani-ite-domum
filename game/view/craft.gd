@@ -4,6 +4,7 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"well":preload("../art/drawing_atlas.gd"),
 	"oven":preload("../art/baking_atlas.gd"),
 	"pastryshop":preload("../art/tarts_atlas.gd"),
 	"pavilion":preload("../art/recital_atlas.gd"),
@@ -47,10 +48,14 @@ static func source(kind: String, culture: int, phase: float) -> int:
 # Freestanding benches stay in the forecourt. A prop fitted into a
 # building moves with that elevation, right down to the worker's feet.
 static func pivot(kind:String, nation:int) -> Vector2:
+	if kind=="well":return Vector2(0,12)
 	if kind=="oven":return Pen.Measurements.BAKING[nation]
 	return Vector2(1,20)
 
 static func axis(kind:String,nation:int,side:int) -> Vector2:
+	if kind=="well":
+		var toward:Vector2=Pen.Measurements.TROUGHS[nation]
+		return Pen.direction(nation,kind,side)*Vector2(signf(toward.x),1)
 	return Pen.direction(nation,kind,side) if kind=="oven" else Vector2.ONE
 
 static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector2:

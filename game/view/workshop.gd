@@ -177,15 +177,6 @@ static func trades(on: Node2D, p: Vector2, t: float, phase: float, busy: bool, k
 				var shuttle := front+Vector2(9*sin(t*9),-8-reach)
 				hand(on,role,front-Vector2(17,0),Pen.Pose.STIR,t)
 				on.draw_rect(Rect2(shuttle,Vector2(8,3)),SUN)
-		"well":
-			var rope := p+Vector2(-6,-37)
-			var bucket := p+Vector2(-6,-16-10*sin(phase*PI))
-			on.draw_line(rope,bucket,WOOD,2)
-			prop(on,18,bucket,0.7)
-			if busy:
-				hand(on,role,p+Vector2(13,10),Pen.Pose.STIR,t,true)
-				if phase > 0.62:
-					cloud(on,p+Vector2(10,2),t,Color("94eeee"),true)
 		"wharf":
 			var path: PackedVector2Array = on.tours[cell]
 			var cargo: Array = on.model.needs(b).keys()
