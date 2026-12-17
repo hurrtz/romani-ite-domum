@@ -25,7 +25,7 @@ const MEADOWS := [
 	[35,36,37,35,36,37,31,32,34,28,28,29,29,8,23,22],
 	[38,39,39,38,38,39,39,38,38,39,38,39,39,11,22,22]
 ]
-const Anchors = preload("../art/sockets.gd")
+const Hearth = preload("hearth.gd")
 var model
 var visible_area: Rect2
 var elapsed := 0.0
@@ -488,12 +488,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 		for radius in [24, 15, 9]:
 			draw_circle(p + Vector2(1, -83), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
 	if active:
-		for flue in Anchors.FLUES.get(Pen.key(model.s.culture,kind),[]):
-			for n in range(6):
-				var age := fmod(elapsed * 0.55 + n / 6.0 + cell * 0.1, 1.0)
-				var pos: Vector2 = p + flue + Vector2(age*13 + sin(age*5.2)*2.8, -age*30)
-				var r := 2.0 + age * 3.7
-				draw_rect(Rect2(pos.round() - Vector2(r, r), Vector2(r*2, r*1.6)), Color(0.98, 0.93, 0.79, 0.55 * (1.0-age)))
+		Hearth.chimney(self,cell,p,model.s.culture,kind)
 	if not active:
 		status_badge(p + Vector2(0,-55),site.paused)
 

@@ -8,6 +8,7 @@ const Party = preload("../core/expedition.gd")
 const Watch = preload("watch.gd")
 const Work = preload("workshop.gd")
 const Pen = preload("brush.gd")
+const Hearth = preload("hearth.gd")
 const G = preload("../core/grid.gd")
 const SUN := Color("ffdb68")
 const INK := Color("342734")
@@ -103,6 +104,7 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 		Pen.dwelling(on,"outpost",p,other,Color(1,1,1,.26))
 		return
 	Pen.dwelling(on,"outpost",p,other,Color.WHITE,cell)
+	Hearth.chimney(on,cell,p,other,"outpost")
 	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+HOST_MAST,1.2)
 	if e.resolved >= 0:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)

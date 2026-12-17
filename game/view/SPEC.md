@@ -6,7 +6,7 @@ Render the world from the settlement state. Sea, groves, fields, roads and house
 
 ## Sky and seasons
 
-A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. A window, fire or roadside lantern glows behind anyone walking past. Its light diffuses softly into the street. Lighting never changes the HUD or pauses production.
+A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. A window, fire or roadside lantern glows behind anyone walking past. Its light diffuses softly into the street. Meals and active batches change the smoke from household and workshop chimneys. Lighting never changes the HUD or pauses production.
 
 ## Watching a shift
 
