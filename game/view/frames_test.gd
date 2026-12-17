@@ -49,6 +49,7 @@ func _init() -> void:
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
 			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
+	assert(Pen.FLAGS.get_size()==Vector2(96*8,96*4))
 	assert(Pen.MULES.get_size()==Vector2(128*24,112*8))
 	var tether = preload("../art/tether.gd")
 	for points in [tether.RING,tether.MUZZLE]:

@@ -151,7 +151,9 @@ func collect_roadside(objects: Array) -> void:
 	for r in model.sections.flags:
 		var pole := G.pos(r) + Vector2(-14,-4)
 		if visible_area.has_point(pole):
-			objects.append([pole.y, "flag", pole, r, queues.get(r,[])])
+			# Keep the fabric behind people working on either side of the
+			# stop, including the rear member of a three-person lift.
+			objects.append([pole.y-19, "flag", pole, r, queues.get(r,[])])
 	for r in queues:
 		if not model.sections.flags.has(r):
 			var p := G.pos(r) + Vector2(17,10)
