@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Shift = preload("../tests/shift.gd")
 const Workers = preload("../view/workers.gd")
 const Roster = preload("crewbook.gd")
 const Duties = preload("duties.gd")
@@ -25,6 +26,7 @@ func check(i: int, team: int) -> void:
 func construction() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",3)
+	sim.s.sites[sim.of_kind("terrace")].paused=true
 	var cell:=G.at(-2,2)
 	assert(sim.build(cell,"citadel")=="")
 	var b:Dictionary=sim.s.sites[cell]
@@ -32,7 +34,8 @@ func construction() -> void:
 	game.replace_game(sim,G.pos(cell),1.6)
 	game.set_speed(0)
 	game.selected=cell
-	for i in 13:sim.advance()
+	assert(Shift.until(sim,func():return b.has("crew") and b.crew.size()==6 and sim.s.people[b.crew[2]].phase=="out"))
+	var person:Dictionary=sim.s.people[b.crew[2]]
 	await frame("citadel")
 	hit("workforce")
 	await frame("trades")
@@ -49,7 +52,7 @@ func construction() -> void:
 	await frame("restored")
 	assert(hash(sim.s)==old)
 	var duties:={}
-	for t in 1000:
+	for t in 1800:
 		sim.advance()
 		if b.ready:break
 		var text:=Duties.task(sim,cell,Workers.BUILD,2,0)
@@ -58,21 +61,25 @@ func construction() -> void:
 		await frame("roof"+str(duties.size()))
 		check(2,Workers.BUILD)
 	assert(duties.has("Climbing the ladder") and duties.has("Receiving the load"))
-	assert(sim.s.has("returning"))
+	assert(b.ready and person.phase=="back")
 	for i in 9:sim.advance()
 	await frame("home")
-	check(2,Workers.RETURN)
-	assert(Roster.name_for(sim.s,cell,2,Workers.RETURN)==name)
-	while sim.s.has("returning"):sim.advance()
+	assert(game.citizen==person.id and game.follow and game.workforce.site<0)
+	assert(sim.Residents.name_of(sim.s,person.id)==name)
+	assert(game.center==game.Citizen.point(game,person,0)+Vector2(38,-18))
+	assert(Shift.until(sim,func():return person.phase=="idle"))
 	await frame("garrison")
-	assert(game.workforce.site<0 and not game.close_up and game.selected==cell)
-	assert(game.center==G.pos(cell))
+	assert(game.citizen==person.id and game.follow)
+	assert(game.center==game.Citizen.point(game,person,0)+Vector2(38,-18))
+	press(KEY_ESCAPE)
+	game.act("inspect/"+str(cell))
 	press(KEY_J)
 	assert(game.workforce.site<0)
 
 func shift() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",1)
+	sim.s.sites[sim.of_kind("terrace")].paused=true
 	var cell:=G.at(-2,2)
 	assert(sim.build(cell,"brew")=="")
 	var b:Dictionary=sim.s.sites[cell]
@@ -82,15 +89,23 @@ func shift() -> void:
 	game.selected=cell
 	press(KEY_J)
 	await frame("empty")
+	game.act("worker/0")
+	assert(game.workforce.pin==-1)
+	assert(Shift.until(sim,func():return b.has("crew") and sim.s.people[b.crew[0]].phase=="out"))
+	var first:int=b.crew[0]
+	await frame("levelcrew")
 	hit("worker/0")
-	for i in 14:sim.advance()
+	for i in 6:sim.advance()
 	await frame("level")
 	check(0,Workers.BUILD)
-	while not b.ready:sim.advance()
+	assert(Shift.until(sim,func():return b.ready))
 	for i in 6:sim.advance()
 	await frame("handover")
-	check(0,Workers.RETURN)
+	assert(game.citizen==first and sim.s.people[first].phase=="back")
 	press(KEY_ESCAPE)
+	b.stock=sim.needs(b).duplicate()
+	assert(Shift.until(sim,func():return b.has("crew") and sim.s.people[b.crew[1]].phase=="out"))
+	game.act("inspect/"+str(cell))
 	await frame("brewery")
 	assert(game.selected==cell and not game.close_up and game.workforce.site<0)
 	hit("workforce")
@@ -103,7 +118,7 @@ func shift() -> void:
 	await frame("walk")
 	check(1,Workers.SHOP)
 	assert(before.distance_to(game.center)>20)
-	while b.has("hiring"):sim.advance()
+	assert(Shift.until(sim,func():return sim.Assignments.ready(b)))
 	await frame("waiting")
 	check(1,Workers.SHOP)
 	b.stock=sim.needs(b).duplicate()
@@ -143,8 +158,8 @@ func fieldwork() -> void:
 	sim.begin(144,"race",0)
 	game.replace_game(sim,Vector2.ZERO,1.3)
 	game.set_speed(0)
-	for i in 43:sim.advance()
 	var cell:=G.at(-3,0)
+	assert(Shift.until(sim,func():return game.world.life.field(sim,cell,0).get("visible",false) and sim.s.sites[G.at(4,0)].has("crew") and game.world.life.field(sim.rival,cell,0).get("visible",false)))
 	var key:=Vector3i(cell,6,Workers.SHOP)
 	await frame("island")
 	var staff=game.world.life.staff
