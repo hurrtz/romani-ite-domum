@@ -59,8 +59,10 @@ func _init() -> void:
 			scene.mules = {p.id:animal}
 			assert(scene.find_person(animal - Vector2(0,12)) == p.id)
 			assert(scene.find_person(pos - Vector2(0,16)) == p.id)
-			if town.s.sites.has(p.line.back()):
-				assert(animal.distance_to(G.pos(p.line.back())) > 40.0)
+			var path:=Sim.Relay.FlagStore.track(p)
+			for cell in [path.front(),path.back()]:
+				if town.s.sites.has(cell):
+					assert(animal.distance_to(G.pos(cell))>40.,str([cell,G.pos(cell),animal,p]))
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	assert(samples > 30000 and teams > 1)

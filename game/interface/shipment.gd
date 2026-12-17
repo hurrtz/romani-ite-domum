@@ -99,7 +99,7 @@ static func progress(town, q: Dictionary, alpha: float) -> float:
 	if q.runner>=0:
 		var p: Dictionary = town.s.carriers[q.runner]
 		if p.loaded:
-			var start: float = p.line.find(q.path[q.cursor])
+			var start: float = Store.track(p).find(q.path[q.cursor])
 			var along: float = p.position-(1.0-alpha)*p.velocity
 			# The runner can be walking to collect when the order is
 			# allocated, so only add forward distance once carrying.
@@ -114,7 +114,7 @@ static func delay(town, id: int) -> Dictionary:
 	var q: Dictionary=s.freight[id]
 	if q.runner>=0: return {}
 	var p: Dictionary=s.carriers[town.Relay.owner(q,town.sections)]
-	var dest:=Store.target(p.line,town.Relay.forward(q,p.line))
+	var dest:=Store.destination(p.line,town.Relay.forward(q,p.line),q)
 	if s.markers.has(dest):
 		var store:=Store.new(s)
 		if not store.open(s,dest,id):

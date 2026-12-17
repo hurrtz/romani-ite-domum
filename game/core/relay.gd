@@ -55,13 +55,20 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			var priority := 0 if former.loaded else (1 if former.job >= 0 else 2)
 			if priority != stage:
 				continue
-			var edge := mini(floori(former.position),former.line.size()-2)
-			var cell: int = former.line[edge]
-			var key := Sections.edge(cell,former.line[edge+1])
-			if former.job >= 0:
-				var q: Dictionary = s.freight[former.job]
-				cell = q.path[q.cursor]
-				key = Sections.edge(cell,q.path[q.cursor+1])
+			var old_path:=FlagStore.track(former)
+			var last:int=former.line.size()-1
+			var edge:=clampi(floori(former.position),0,last-1)
+			if former.has("trip"):edge=last-1 if former.forward else 0
+			var cell:int=former.line[edge]
+			var key:=Sections.edge(cell,former.line[edge+1])
+			if former.job>=0:
+				var q:Dictionary=s.freight[former.job]
+				# During the doorstep step the team is still owned by the
+				# street it just crossed. Keep this identity across a split.
+				var cursor:int=q.cursor
+				if former.has("trip") and cursor==q.path.size()-2:cursor-=1
+				cell=q.path[cursor]
+				key=Sections.edge(cell,q.path[cursor+1])
 				q.runner = -1
 				if former.extra >= 0:
 					s.freight[former.extra].runner = -1
@@ -74,12 +81,15 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			var new_i: int = hand.line.find(cell)
 			var adjacent: int = former.line[old_i+1] if old_i+1<former.line.size() and hand.line.has(former.line[old_i+1]) else former.line[old_i-1]
 			var direction: int = (hand.line.find(adjacent)-new_i)*(former.line.find(adjacent)-old_i)
-			hand.position = clampf(new_i+(former.position-old_i)*direction,0.0,hand.line.size()-1)
 			hand.velocity = former.velocity*direction
 			for field in ["badge","runs","mule","loaded","job","extra","forward","wait"]:
 				hand[field] = former[field]
 			if direction<0:
 				hand.forward = not hand.forward
+			if former.has("trip") and FlagStore.target(hand.line,hand.forward)==FlagStore.target(former.line,former.forward):
+				FlagStore.extend(hand,FlagStore.target(old_path,former.forward))
+			var track:=FlagStore.track(hand)
+			hand.position=clampf(track.find(cell)+(former.position-old_path.find(cell))*direction,0.,track.size()-1)
 			for field in ["receipt","called","hitched","post","staff","pack"]:
 				if former.has(field):
 					hand[field] = former[field]
@@ -112,16 +122,18 @@ static func assign(town) -> void:
 		if p.wait > 0 or p.loaded:
 			continue
 		var direction:=forward(q,p.line)
-		var dest:=FlagStore.target(p.line,direction)
+		var dest:=FlagStore.destination(p.line,direction,q)
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		if p.job == -1:
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
 			p.called = s.tick
-			p.forward = direction
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
+			# Both baskets must unload at the same stop. A through load
+			# cannot be set down just to make room for a different order.
+			if dest!=FlagStore.target(FlagStore.track(p),p.forward):continue
 			if first.good == "mule" or q.good == "mule":
 				continue
 			if first.path[first.cursor] != q.path[q.cursor] or p.forward != direction:
@@ -203,19 +215,21 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
 		return
-	var end: int = p.line.size()-1
 	if p.job < 0:
 		return
 	var s: Dictionary = town.s
 	var q: Dictionary = s.freight[p.job]
 	if not p.loaded and s.tick-p.called<ASSEMBLE_TICKS:
 		return
-	var index: int = p.line.find(q.path[q.cursor])
+	var line:=FlagStore.track(p)
+	var end:=line.size()-1
+	var index: int = line.find(q.path[q.cursor])
+	assert(index>=0)
 	var target: int = index
 	if p.loaded:
 		target += 1 if p.forward else -1
 	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
-	var cost := G.time_cost(p.line[i],p.line[i+1],s.paving)
+	var cost := G.time_cost(line[i],line[i+1],s.paving)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
 	if p.get("harness",false):
 		pace *= 1.15

@@ -71,6 +71,21 @@ static func receipt(s: Dictionary, info) -> bool:
 		seen[item.order] = true
 	return true
 
+# A through delivery adds exactly the last door to an existing lane.
+# No other team can claim this cargo, even while the crew is beyond
+# the flag and the adjoining door lane is collecting something else.
+static func through(s: Dictionary, graph, p: Dictionary) -> bool:
+	if not p.has("trip"):return true
+	if not p.trip is Array or not p.has("staff") or p.trip.size()!=p.line.size()+1:return false
+	var door:int=-1
+	var index:int=p.trip.size()-1 if p.forward else 0
+	if not p.trip[index] is int:return false
+	door=p.trip[index]
+	var flag:=Relay.FlagStore.target(p.line,p.forward)
+	if not s.markers.has(flag) or not s.sites.has(door) or door in p.line:return false
+	if not graph.owner.has(G.edge(flag,door)):return false
+	return p.trip==(p.line+[door] if p.forward else [door]+p.line)
+
 static func valid(s: Dictionary) -> bool:
 	for field in ["markers","freight","wear","fortified"]:
 		if not s.get(field) is Dictionary:
@@ -123,7 +138,7 @@ static func valid(s: Dictionary) -> bool:
 		if not q.runner is int or q.runner < -1:
 			return false
 		if q.runner != -1:
-			if q.runner != Relay.owner(q,graph):
+			if q.runner >= s.carriers.size():
 				return false
 			var hand = s.carriers[q.runner]
 			if not hand is Dictionary or key not in [hand.get("job"),hand.get("extra")]:
@@ -148,7 +163,9 @@ static func valid(s: Dictionary) -> bool:
 		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
 			return false
 		seen[p.badge] = true
-		if not p.position is float or not is_finite(p.position) or p.position < 0 or p.position > p.line.size()-1:
+		if not through(s,graph,p):return false
+		var track:=Relay.FlagStore.track(p)
+		if not p.position is float or not is_finite(p.position) or p.position < 0 or p.position > track.size()-1:
 			return false
 		if not history(s,p):
 			return false
@@ -166,7 +183,14 @@ static func valid(s: Dictionary) -> bool:
 			if not s.freight.has(key):
 				return false
 			var q: Dictionary = s.freight[key]
-			if q.runner != i or (p.loaded and not q.aboard) or p.forward != Relay.forward(q,p.line):
+			var cursor:int=q.cursor
+			if p.has("trip"):
+				if q.to!=Relay.FlagStore.target(track,p.forward) or q.path[-2]!=Relay.FlagStore.target(p.line,p.forward):return false
+				if cursor==q.path.size()-2:
+					if not p.loaded or cursor==0 or not q.path[cursor-1] is int:return false
+					cursor-=1
+			if graph.owner.get(G.edge(q.path[cursor],q.path[cursor+1]))!=i:return false
+			if q.runner != i or (p.loaded and not q.aboard) or p.forward != Relay.forward(q,track):
 				return false
 		if p.extra >= 0:
 			if not p.mule or p.job == p.extra:

@@ -6,7 +6,7 @@ The owner’s [playtest](../../../SPEC.md) of 0.15.0 calls for streets and doors
 
 - [x] Use a consistent order within each crew on winding roads, including the reverse direction, passing other crews and after a save. Test a route with several changes of slope.
 - [x] Use the same art and size in transit and at the flag. Inspect heavy goods, a full flag, a mule and a change of crew.
-- [ ] For a final delivery through a building’s flag, keep the same people and load all the way to the door. Account for the return walk, double loads, a full flag, player orders, road changes and save recovery.
+- [x] For a final delivery through a building’s flag, keep the same people and load all the way to the door. Account for the return walk, double loads, a full flag, player orders, road changes and save recovery.
 
 ## World and controls
 

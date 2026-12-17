@@ -62,7 +62,13 @@ static func gate(s: Dictionary, cell: int, seat:=0) -> Vector2:
 		return Vector2(2,17)
 	return Doors.threshold(s.culture,b.kind,seat)
 
-static func stop(s: Dictionary, p: Dictionary, cell: int) -> Vector2:
+static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
+	# Hand the last load in from the street side. Line up to return to
+	# the post on that same street, even when delivering to one's home.
+	if road>=0 and s.sites.has(cell) and (p.phase in ["carry","post"] or p.get("reversing")=="post"):
+		var direction:=(G.pos(road)-G.pos(cell)).normalized()
+		var back:float=52. if p.home==G.HOME else (23.+14.*p.seat)
+		return direction*back
 	if p.home==cell:
 		return gate(s,cell,p.id%2)
 	if p.site==cell:
@@ -78,8 +84,8 @@ static func stop(s: Dictionary, p: Dictionary, cell: int) -> Vector2:
 static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var path: Array=p.path
 	var turn:=March.sample(path,u)
-	var from:=stop(s,p,path.front())
-	var to:=stop(s,p,path.back())
+	var from:=stop(s,p,path.front(),path[1])
+	var to:=stop(s,p,path.back(),path[-2])
 	var remaining: float=path.size()-1-u
 	var reach:=minf(.82,(path.size()-1)*.5)
 	var w:=smoothstep(0,reach,u)

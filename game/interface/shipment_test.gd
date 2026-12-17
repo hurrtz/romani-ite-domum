@@ -64,7 +64,7 @@ func run() -> void:
 		assert(camera.key==order)
 	await frame("delivered")
 	assert(game.selected==G.HOME and camera.key==-1 and sim.s.deliveries==1)
-	assert(badges.size()==4 and places.size()>=3 and not saved.is_empty() and split)
+	assert(badges.size()==3 and places.size()==2 and not saved.is_empty() and split)
 	game.act("parcel/"+str(order))
 	assert(camera.key==-1 and game.message.contains("arrived"))
 	# Follow the second pannier independently, then test both ways out.

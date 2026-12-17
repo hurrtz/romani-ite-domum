@@ -67,9 +67,9 @@ func _init() -> void:
 				cases[stage]=s.duplicate(true)
 				checks[stage]=key
 		if s.deliveries==29: break
-	assert(stops.size()==3 and waiting and cases.size()==4,str(cases.keys()))
+	assert(stops.size()==2 and waiting and cases.size()==4,str(cases.keys()))
 	assert(s.fortified.size()==5 and s.paving.size()==4)
-	assert(s.deliveries==29 and s.handoffs==58)
+	assert(s.deliveries==29 and s.handoffs==29)
 	assert(sim.amount(G.HOME,"log")==32 and s.freight.is_empty())
 	var replay:=Sim.new()
 	replay.restore(cases.paired.duplicate(true))
@@ -78,7 +78,7 @@ func _init() -> void:
 	for stage in cases:
 		for split in [first+1,first+2]:
 			exercise(cases[stage],checks[stage],split,stage)
-	print("PASS three posts, walking back to a real pickup, 29 logs, eight live splits, paired panniers and exact replay")
+	print("PASS two teams per order, walking back to a real pickup and through the final door, 29 logs, eight live splits, paired panniers and exact replay")
 	quit()
 
 func exercise(original: Dictionary, key: int, cell: int, stage: String) -> void:
@@ -87,7 +87,7 @@ func exercise(original: Dictionary, key: int, cell: int, stage: String) -> void:
 	var s:=sim.s
 	var q: Dictionary=s.freight[key]
 	var old: Dictionary=original.carriers[q.runner]
-	var pos:=G.point(old.line,old.position)
+	var pos:=G.point(Store.track(old),old.position)
 	assert(sim.add_flag(cell)=="")
 	assert(s.carriers.size()==original.carriers.size()+1 and Transport.valid(s))
 	if stage=="approach":
@@ -100,7 +100,7 @@ func exercise(original: Dictionary, key: int, cell: int, stage: String) -> void:
 		var team: Dictionary=s.carriers[q.runner]
 		assert(team.badge==old.badge and team.runs==old.runs)
 		assert(team.loaded and team.staff==old.staff and team.wait==old.wait)
-		assert(G.point(team.line,team.position).is_equal_approx(pos))
+		assert(G.point(Store.track(team),team.position).is_equal_approx(pos))
 		if stage=="paired":
 			assert(team.mule and team.pack==old.pack and team.extra==old.extra)
 			assert(s.freight[team.extra].runner==team.id)

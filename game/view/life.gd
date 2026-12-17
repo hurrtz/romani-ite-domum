@@ -496,7 +496,7 @@ static func has_animal(p: Dictionary,town) -> bool:
 	return Haul.animal(town.s,p)
 
 static func road_direction(person: Dictionary, alpha: float) -> Vector2:
-	var line: Array = person.line
+	var line:=Haul.track(person)
 	var step := Haul.along(person,alpha)*(line.size()-1)
 	var i:=roundi(step)
 	var start:=maxi(0,i-1)
@@ -509,13 +509,16 @@ static func road_direction(person: Dictionary, alpha: float) -> Vector2:
 	return Vector2.from_angle(lerp_angle(a.angle(),b.angle(),t))
 
 static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
-	var v := road_direction(person,alpha)
-	if town.s.sites.has(person.line.back()):
-		return Vector2(28.0*signf(v.x),signf(v.y)*6)
-	# Keep the animal on the same side of the road at corners.
-	var first := G.pos(person.line[1])-G.pos(person.line[0])
-	var dir := signf(first.y)
-	return Vector2(28.0*dir*signf(first.x),8)
+	var path:=Haul.track(person)
+	var v:=road_direction(person,alpha)
+	var at_start:bool=town.s.sites.has(path.front())
+	var at_end:bool=town.s.sites.has(path.back())
+	# At either door leave the animal on the street. On a shared
+	# entrance the driver crosses in front of the mule to lead it in.
+	if at_start and at_end:
+		var t:=smoothstep(.23,.77,Haul.along(person,alpha))
+		return v.rotated(PI*t-PI)*29.
+	return v*(-29. if at_start else 29.)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
 	return positions(person,town,alpha).centre
@@ -560,38 +563,42 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		animal=animal.lerp(Vector2(shift.x,shift.y+7),shift.z)
 	var group:=Haul.gather(s,person,alpha)
 	if group<1.0 and person.has("staff"):
-		var cell: int=person.post if person.job>=0 else person.line[roundi(person.position)]
+		var path:=Haul.track(person)
+		var cell:int=person.post if person.job>=0 else path[roundi(person.position)]
+		var road:int=path[1] if path.front()==cell else path[-2]
 		centre=Vector2.ZERO
 		for i in feet.size():
 			var member: Dictionary=s.people[person.staff[i]]
-			var anchor:=G.pos(cell)+Errands.stop(s,member,cell)
+			var anchor:=G.pos(cell)+Errands.stop(s,member,cell,road)
 			feet[i]=anchor.lerp(feet[i],group)
 			centre+=feet[i]
 		centre/=float(count)
 		if person.mule:
-			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell)
+			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
 			animal=tether.lerp(animal,group)
 	return {"centre":centre,"feet":feet,"animal":animal,"gather":group}
 
 static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
-	var a := G.pos(person.line.front())
-	var b := G.pos(person.line.back())
-	var v := road_direction(person,alpha)
-	var along := Haul.along(person,alpha)
-	var door: bool = town.s.sites.has(person.line.back())
-	var start := a + handoff(G.pos(person.line[1])-a)
-	var end := b + handoff(G.pos(person.line[-2])-b)
-	if door:
-		if town.s.sites[person.line.back()].kind == "lodge":
-			end = b + town.Woodland.GATE
+	var path:=Haul.track(person)
+	var a:=G.pos(path.front())
+	var b:=G.pos(path.back())
+	var v:=road_direction(person,alpha)
+	var along:=Haul.along(person,alpha)
+	var door:bool=town.s.sites.has(path.back()) or town.s.sites.has(path.front())
+	var start:=a+handoff(G.pos(path[1])-a)
+	var end:=b+handoff(G.pos(path[-2])-b)
+	if town.s.sites.has(path.front()):
+		start=a+(G.pos(path[1])-a)*.44
+	if town.s.sites.has(path.back()):
+		if town.s.sites[path.back()].kind=="lodge":
+			end=b+town.Woodland.GATE
 		else:
-			end = b - Vector2(signf(v.x)*28,signf(v.y)*15)
-	var lane: Vector2 = Vector2(-v.y,v.x) * (person.badge % 3 - 1.0)
-	if door:
-		lane.y += signf(v.y) * 3.2
-	var reach: int = person.line.size()-1
-	var offset := along*reach
-	var p := G.point(person.line,offset)+lane*sin(along*PI)
+			end=b+(G.pos(path[-2])-b)*.44
+	var lane:Vector2=Vector2(-v.y,v.x)*(person.badge%3-1.)
+	if door and path.size()==2:lane.y+=signf(v.y)*3.2
+	var reach:=path.size()-1
+	var offset:=along*reach
+	var p:=G.point(path,offset)+lane*sin(along*PI)
 	if offset<1:
 		p += (start-a)*(1-offset)
 	if offset>reach-1:

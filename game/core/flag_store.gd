@@ -28,6 +28,21 @@ static func put_down(s: Dictionary, q: Dictionary) -> void:
 static func target(line: Array, forward: bool) -> int:
 	return line.back() if forward else line.front()
 
+# A crew crosses the final flag without using its ground space. Keep the
+# permanent street separate from the extra step through this one door.
+static func destination(line: Array, forward: bool, q: Dictionary) -> int:
+	var stop:=target(line,forward)
+	return q.to if stop==q.path[-2] else stop
+
+static func track(lane: Dictionary) -> Array:
+	return lane.get("trip",lane.line)
+
+static func extend(lane: Dictionary, door: int) -> void:
+	if lane.forward:
+		lane.trip=lane.line+[door]
+	else:
+		lane.trip=[door]+lane.line
+
 func _init(s: Dictionary) -> void:
 	for key in s.freight:
 		var q: Dictionary=s.freight[key]
@@ -38,7 +53,7 @@ func _init(s: Dictionary) -> void:
 		if q.runner>=0:
 			var lane: Dictionary=s.carriers[q.runner]
 			if lane.job<0: continue
-			var stop:=target(lane.line,lane.forward)
+			var stop:=target(track(lane),lane.forward)
 			if s.markers.has(stop):
 				reserve(stop,key)
 

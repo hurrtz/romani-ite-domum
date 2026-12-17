@@ -94,7 +94,7 @@ static func staff(town, pool) -> void:
 		if q.runner>=0:
 			continue
 		var p: Dictionary=s.carriers[town.Relay.owner(q,town.sections)]
-		var dest:=FlagStore.target(p.line,town.Relay.forward(q,p.line))
+		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q)
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		var cell:=base(s,p,q)
 		var post: Dictionary=s.posts[cell]
@@ -147,7 +147,11 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 		s.people[id].last_lane=p.badge
 		s.people[id].since=s.tick
 	post.last=s.tick
-	p.position=float(p.line.find(cell))
+	p.forward=town.Relay.forward(q,p.line)
+	var dest:=FlagStore.destination(p.line,p.forward,q)
+	if dest!=FlagStore.target(p.line,p.forward):
+		FlagStore.extend(p,dest)
+	p.position=float(FlagStore.track(p).find(cell))
 	p.velocity=0.0
 	return true
 
@@ -157,6 +161,10 @@ static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 	var people: Array=[]
 	for id in lane.staff: people.append(s.people[id])
 	if lane.mule: people.append(s.mules[lane.pack])
+	if lane.has("trip"):
+		# The empty approach never travelled the final door step.
+		if not lane.forward:lane.position-=1.
+		lane.erase("trip")
 	var toward_end: bool=lane.post==lane.line.back()
 	var pos: float=lane.position if toward_end else lane.line.size()-1-lane.position
 	var route: Array=lane.line.duplicate()
@@ -180,13 +188,15 @@ static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 # another trip once its last people have released the goods.
 static func stand_down(town, p: Dictionary) -> void:
 	var s: Dictionary=town.s
-	var at: int=p.line[roundi(p.position)]
+	var track:=FlagStore.track(p)
+	var at: int=track[roundi(p.position)]
 	var path: Array=[at]
 	if at!=p.post:
-		if p.line.has(p.post):
-			path=p.line.duplicate()
+		if track.has(p.post):
+			path=track.duplicate()
 			if path.front()!=at:
 				path.reverse()
+			path.resize(path.find(p.post)+1)
 		else:
 			path=town.route(at,p.post)
 	var team: Array=[]
@@ -200,6 +210,9 @@ static func stand_down(town, p: Dictionary) -> void:
 		else:
 			member.phase="ready"
 			member.since=s.tick
+	if p.has("trip"):
+		p.position=float(p.line.size()-1 if p.forward else 0)
+		p.erase("trip")
 	s.posts[p.post].last=s.tick
 	p.erase("staff")
 	p.erase("post")

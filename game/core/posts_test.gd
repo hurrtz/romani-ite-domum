@@ -61,7 +61,7 @@ func _init() -> void:
 		for id in roster[cell]:
 			var member: Dictionary=s.people[id]
 			assert(member.last_trip.loads[0].order==log_id)
-			assert(member.trips==(2 if cell==end else 1))
+			assert(member.trips==1)
 	var repeat:=Sim.new()
 	repeat.restore(snapshot)
 	while repeat.s.tick<s.tick: repeat.advance()

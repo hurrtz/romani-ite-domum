@@ -37,7 +37,7 @@ func _init() -> void:
 			if p.receipt.loads.size()>1 and captured.is_empty():
 				captured = sim.s.duplicate(true)
 		if sim.s.deliveries==29: break
-	assert(counter==29*3 and sim.s.deliveries==29)
+	assert(counter==29*2 and sim.s.deliveries==29)
 	assert(not captured.is_empty() and valid(captured))
 	var restored := Sim.new()
 	restored.restore(captured.duplicate(true))
@@ -72,5 +72,5 @@ func _init() -> void:
 		assert(not valid(tampered))
 		p.receipt.loads[0] = first
 	assert(valid(tampered))
-	print("PASS 87 section handoffs, paired loads, preserved receipts, malformed data and receipt-free resume")
+	print("PASS 58 crew receipts, paired loads, preserved receipts, malformed data and receipt-free resume")
 	quit()

@@ -25,21 +25,20 @@ static func threshold(culture: int, kind: String, seat := 0) -> Vector2:
 	return Vector2(gate.x,gate.y)
 
 static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector2, alpha: float) -> void:
-	var cell: int = person.line.back()
-	if not town.s.sites.has(cell):
-		return
-	var b: Dictionary = town.s.sites[cell]
-	if not b.ready or b.closing:
-		return
-	var fraction := Haul.along(person,alpha)
-	if fraction<=.5:
-		return
-	var level := smoothstep(.5,.94,fraction)
-	for door in list(town.s.culture,b.kind):
-		var spot := G.pos(cell)+Vector2(door.x,door.y)
-		if spot.distance_squared_to(point)<37*37:
-			var key := Vector2i(cell,door.z)
-			nearby[key]=maxf(level,nearby.get(key,0.0))
+	var path:=Haul.track(person)
+	var u:=Haul.along(person,alpha)*(path.size()-1)
+	for i in [0,-1]:
+		var d:=u if i==0 else path.size()-1-u
+		if d>=.55:continue
+		var cell:int=path[i]
+		var b:Dictionary=town.s.sites.get(cell,{})
+		if not b or not b.ready or b.closing: continue
+		var level:=1.-smoothstep(.06,.55,d)
+		for door in list(town.s.culture,b.kind):
+			var spot:=G.pos(cell)+Vector2(door.x,door.y)
+			if spot.distance_squared_to(point)<37*37:
+				var key:=Vector2i(cell,door.z)
+				nearby[key]=maxf(level,nearby.get(key,0.0))
 
 static func outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
 	var until: int = sim.next_meal(b,i)

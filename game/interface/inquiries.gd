@@ -146,7 +146,7 @@ static func progress(s: Dictionary, order: Dictionary) -> float:
 	if order.runner>=0:
 		var p: Dictionary=s.carriers[order.runner]
 		if p.loaded:
-			var node: int=p.line.find(order.path[order.cursor])
+			var node: int=Shipment.Store.track(p).find(order.path[order.cursor])
 			along+=absf(p.position-node)
 	return along/(order.path.size()-1)
 

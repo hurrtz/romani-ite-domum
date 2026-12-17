@@ -50,7 +50,8 @@ func run() -> void:
 				var p:Vector2=stances[porter.id].centre
 				Doors.approach(spots,sim,porter,p,0)
 				for k in spots:
-					assert(k.x==porter.line.back() and spots[k]>0 and spots[k]<=1)
+					var path:=Doors.Haul.track(porter)
+					assert(k.x in [path.front(),path.back()] and spots[k]>0 and spots[k]<=1)
 					visited+=1
 			if not b.has("harvest"):
 				if b.output:

@@ -1,0 +1,114 @@
+extends SceneTree
+
+const Sim=preload("voyage.gd")
+const G=Sim.G
+const Store=Sim.Relay.FlagStore
+const Disk=preload("../storage/saves.gd")
+const Shift=preload("../tests/shift.gd")
+var disk:=Disk.new()
+var checks:=0
+
+func valid(s: Dictionary) -> bool:
+	return disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0})
+
+func _init() -> void:
+	for shared in [true,false]:
+		for reverse in [true,false]:
+			for mule in [true,false]:exercise(shared,reverse,mule)
+	print("PASS %d doorstep samples on shared and separate flags, loaded crews, paired mules, both directions, splits and exact replay"%checks)
+	quit()
+
+func put_at_flag(town, key: int) -> void:
+	var q:Dictionary=town.s.freight[key]
+	town.Relay.pickup(town.s,q)
+	town.Relay.pass_edge(town,q)
+	town.Relay.unload(town.s,key)
+
+func exercise(shared:bool,reverse:bool,mule:bool) -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"shore")
+	var start:=G.at(-3,1)
+	var end:=G.at(0,1)
+	var left:=G.at(-3,0)
+	var right:=G.at(-4,1) if shared else G.at(0,2)
+	assert(sim.pave(start,end)=="")
+	var from:=right if reverse else left
+	var to:=left if reverse else right
+	sim.put(from,"lodge",true)
+	sim.put(to,"saw",true)
+	var s:=sim.s
+	for b in s.sites.values():b.paused=true
+	var amount:=2 if mule else 1
+	sim.reindex()
+	var path:=sim.route(from,to)
+	assert(path.size()==(3 if shared else 6),str(path))
+	var flag:int=path[-2]
+	var line:Dictionary=s.carriers[sim.sections.owner[G.edge(path[-3],flag)]]
+	for cell in [start,end]:assert(sim.Posts.quota(sim,cell,3)=="")
+	if mule:
+		s.fortified[G.edge(path[-3],flag)]=true
+		sim.Relay.harness(sim)
+		assert(Shift.until(sim,func():return line.mule))
+	for i in 130:sim.advance()
+	# Fill the eight ground places with grain bound for a different
+	# door. Keep that street unstaffed while the log passes through.
+	var remote:int=flag+G.SIDE if flag==start else flag+1
+	assert(sim.pave(flag,remote)=="")
+	var other:int=remote+(1 if flag==start else G.SIDE)
+	sim.put(other,"saw",true,false)
+	s.sites[other].paused=true
+	sim.reindex()
+	assert(sim.Posts.quota(sim,remote,0)=="")
+	s.sites[to].stock.grain=Store.CAPACITY
+	for i in Store.CAPACITY:
+		sim.request(to,other,"grain")
+		put_at_flag(sim,s.serial-1)
+	assert(Store.new(s).waiting[flag].size()==8 and valid(s))
+	s.sites[from].stock={"log":amount}
+	var first:int=s.serial
+	for i in amount:
+		sim.request(from,to,"log")
+		if mule and not shared:put_at_flag(sim,s.serial-1)
+	var route:=[]
+	var after:={}
+	var before:={}
+	var initial:int=sim.total_stock().log
+	for i in 400:
+		sim.advance()
+		assert(Store.new(s).count(flag)==8 and sim.total_stock().log==initial)
+		if not s.freight.has(first):break
+		var q:Dictionary=s.freight[first]
+		if q.runner<0 or not is_same(s.carriers[q.runner],line):continue
+		if not route:route=line.staff.duplicate()
+		assert(route==line.staff and route.size()==(1 if mule else 3))
+		assert(line.has("trip") and Store.target(line.trip,line.forward)==to)
+		if not line.loaded:continue
+		if q.cursor==q.path.size()-2:
+			assert(not q.has("slot") and line.wait==0 and q.runner==line.id)
+			if not after:after=s.duplicate(true)
+		elif not before:
+			before=s.duplicate(true)
+		checks+=1
+	assert(s.deliveries==amount and sim.amount(to,"log")==amount)
+	assert(after and before and s.handoffs==Store.CAPACITY+(0 if shared else amount))
+	assert(line.receipt.loads[0].order==first)
+	for copy in [before,after]:
+		assert(valid(copy))
+		var next:=Sim.new()
+		next.restore(bytes_to_var(var_to_bytes(copy)))
+		var worker:Dictionary=next.s.carriers[line.id]
+		assert(worker.staff==route and worker.mule==mule)
+		var bad:Dictionary=copy.duplicate(true)
+		bad.carriers[line.id].trip[1]=G.HOME
+		assert(not valid(bad))
+		if not shared:
+			assert(next.add_flag(start+1)=="")
+			assert(valid(next.s))
+		var replay:=Sim.new()
+		replay.restore(next.s.duplicate(true))
+		for i in 320:
+			next.advance()
+			replay.advance()
+			if i%10==0:assert(valid(next.s))
+			if next.s.deliveries==amount and route.all(func(id):return next.s.people[id].phase=="ready"):break
+		assert(next.s==replay.s and next.s.deliveries==amount and next.total_stock().log==initial)

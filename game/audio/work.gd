@@ -234,9 +234,9 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 	history = current
 	for p in s.carriers:
 		if p.has("receipt") and p.receipt.tick>tick and p.receipt.tick<=s.tick and p.job<0:
-			events.append(["flag",G.pos(p.line.front() if p.position<0.5 else p.line.back()),-2,-2])
+			events.append(["flag",G.point(town.Relay.FlagStore.track(p),p.position),-2,-2])
 		elif p.mule and p.velocity and (s.tick+p.badge)%11==0:
-			events.append(["hooves",G.point(p.line,p.position),-2,0])
+			events.append(["hooves",G.point(town.Relay.FlagStore.track(p),p.position),-2,0])
 	for kind in ["wharf","yard"]:
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:

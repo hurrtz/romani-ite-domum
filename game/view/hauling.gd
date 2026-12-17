@@ -52,19 +52,23 @@ static func gather(s: Dictionary,p: Dictionary,alpha: float) -> float:
 		return smoothstep(0,Relay.ASSEMBLE_TICKS,s.tick-p.called+alpha)
 	return 1.0
 
+static func track(p: Dictionary) -> Array:
+	return Relay.FlagStore.track(p)
+
 static func along(p: Dictionary,alpha: float) -> float:
-	return clampf((p.position-(1.0-alpha)*p.velocity)/(p.line.size()-1),0,1)
+	return clampf((p.position-(1.0-alpha)*p.velocity)/(track(p).size()-1),0,1)
 
 # Short spurs can fit only a single planted step. Longer routes allow
 # several full strides. Passing a plot boundary never restarts the feet.
 static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
 	if not p.velocity:
 		return 0 if mule else int((town.s.tick+alpha)*.32+p.badge)%8
-	var end: int = p.line.back()
-	var spans: int = p.line.size()-1
+	var path:=track(p)
+	var end:int=path.back()
+	var spans: int = track(p).size()-1
 	var cycles := float(spans) if mule else floorf(spans*2.7)*.5
-	if town.s.sites.has(end):
-		var direction := G.pos(end)-G.pos(p.line.front())
+	if spans==1 and town.s.sites.has(end):
+		var direction := G.pos(end)-G.pos(path.front())
 		if town.s.sites[end].kind=="lodge" and direction.x>0:
 			cycles = 1.5 if mule else 2.5
 		else:
@@ -80,12 +84,12 @@ static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) 
 			bend = minf(1.0,(p.wait-alpha)/(count-1))
 		else:
 			var progress := along(p,alpha)
-			var left: float = ((1.0-progress) if p.forward else progress)*(p.line.size()-1)
+			var left: float = ((1.0-progress) if p.forward else progress)*(track(p).size()-1)
 			bend = 1.0-smoothstep(0,.27,left)
 	elif p.job>=0:
 		var q: Dictionary = s.freight[p.job]
-		var pickup: float = p.line.find(q.path[q.cursor])
-		var distance := absf(along(p,alpha)*(p.line.size()-1)-pickup)
+		var pickup: float = track(p).find(q.path[q.cursor])
+		var distance := absf(along(p,alpha)*(track(p).size()-1)-pickup)
 		bend = 1.0-smoothstep(.15,.43,distance)
 	elif finished(s,p):
 		if p.wait==Relay.RELEASE_TICKS:

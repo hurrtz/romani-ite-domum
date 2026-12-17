@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Errands=preload("errands.gd")
-const ROOM:=Vector2(13.,23.)
-const PASS:=Vector2(9.,17.)
+const ROOM:=Vector2(15.,26.)
+const PASS:=Vector2(11.,21.)
 
 # Always resolve contacts in resident order, even while someone changes
 # roles. Move each team and its load together. Leave waiting feet fixed.

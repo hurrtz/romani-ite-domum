@@ -84,7 +84,7 @@ static func draw(on, p: Dictionary) -> void:
 	on.write(transport,x+123,y+116,16,on.GOLD,on.heavy)
 	var runs := "1 run" if member.get("trips",0)==1 else "%d runs"%member.get("trips",0)
 	on.write(runs+" completed",x+123,y+140,15,on.FAINT)
-	var along: float = (p.position-(1.0-on.game.accumulator/on.sim.STEP)*p.velocity)/(p.line.size()-1)
+	var along: float = Haul.along(p,on.game.accumulator/on.sim.STEP)
 	on.progress_bar(Rect2(x+22,y+160,314,6),along,on.MINT)
 	var info := manifest(s,p)
 	receipt(on,x,y,info,p.job>=0)
