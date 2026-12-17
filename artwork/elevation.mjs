@@ -14,11 +14,12 @@ function inside(x,y,polygon){
 
 export function elevation(s,id,n,turf,window,smoke,file,home){
   const [ox,oy]=home.pivot
-  const scene=rgba(file,240,248)
+  const [cols,rows]=home.size??[240,248]
+  const scene=rgba(file,cols,rows)
   const {roof,bare=[],glass=[],lanterns=[],fire=[]}=home
-  s.frame(id);turf(47)
-  for(let y=0;y<248;y++)for(let x=0;x<240;x++){
-    const i=4*(y*240+x),opacity=scene[i+3]
+  s.frame(id);turf(home.radius??47)
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=4*(y*cols+x),opacity=scene[i+3]
     if(!opacity)continue
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
     const pane=glass.some(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
@@ -37,7 +38,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   const [u,v,width,height,slope]=home.door
   const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
   if(s.rear) balcony(s,door,width,height,n,window)
-  else s.entrances.register(s,door,width,()=>height,n,id)
+  else s.entrances.register(s,door,width,t=>height-(home.arch??0)*(t/width)**2,n,id)
   for(const [x,y] of glass.concat(lanterns,fire))window((x-ox)*.5,(y-oy)*.5)
   if(home.chimney){
     const [x,y]=home.chimney
