@@ -36,15 +36,30 @@ static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	Pack.cord(on,corner+Vector2(38,-13),ring)
 	if flip:on.draw_set_transform(Vector2.ZERO)
 
+# Count the agreed price, including any relic bonus. Nest the shells
+# on the desk in small stacks. Only the exposed fan faces the player.
+static func counted(town,ratio:float) -> int:
+	return floori(town.contract().pay*smoothstep(.706,.922,ratio))
+
+static func payment(on,corner:Vector2,number:int) -> void:
+	for pile in 4:
+		var depth:=clampi(number-7*pile,0,7)
+		if depth==0:break
+		var point:=corner+Vector2(1+pile*6,-10)
+		for j in depth:
+			Pen.icon(on,"shell",point,7 if j==depth-1 else 6)
+			point.y-=1.
+
 static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	# The stock is bundled behind the closed blind. Once the seller
 	# reopens it the counter stays clear until the next delivery.
-	if ratio>=.77:return
 	var n:int=on.model.s.culture
 	var flip:=Craft.axis("market",n,b.facing).x<0
 	var corner:=base+Craft.pivot("market",n)
 	var edge:float=corner.y+Craft.YARDS.market.BLIND[Craft.source("market",0,ratio)]
 	if flip:Pen.reflect(on,base)
-	for pair in lots(on.model,b):
-		Pen.icon(on,pair[0],corner+pair[1],11,edge)
+	if ratio<.77:
+		for pair in lots(on.model,b):
+			Pen.icon(on,pair[0],corner+pair[1],11,edge)
+	if ratio>.706:payment(on,corner,counted(on.model,ratio))
 	if flip:on.draw_set_transform(Vector2.ZERO)

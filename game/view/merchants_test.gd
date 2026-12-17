@@ -34,11 +34,15 @@ func market(n:int,order:int) -> void:
 	var trade:Dictionary=sim.contract()
 	var cash:int=sim.s.shells
 	assert(b.crew.size()==2)
+	sim.relics[sim.Landmarks.TRADE]=true
+	assert(Merchants.counted(sim,.99)==trade.pay+2)
+	sim.relics.erase(sim.Landmarks.TRADE)
 	stocks(sim,b,trade)
 	game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
 	game.set_speed(0)
 	game.hidden_ui=true
 	var cues:=[]
+	var previous:=0
 	var pin:Dictionary=Craft.Pen.Measurements.BENCHES.market
 	for i in 80:
 		var old:float=b.progress
@@ -49,6 +53,15 @@ func market(n:int,order:int) -> void:
 			var mark:=Sounds.source_point(sim,cell,sound)
 			assert(mark==G.pos(cell)+(pin.at+pin[sound])*Craft.axis("market",n,b.facing))
 		if i<79:assert(sim.s.contracts==order and b.stock==trade.cargo and sim.s.shells==cash)
+		var counted:=Merchants.counted(sim,b.progress/8.)
+		if i<79:assert(counted>=previous and counted<=trade.pay)
+		if i==75:
+			assert(counted==trade.pay and counted<=28)
+			game.selected=cell
+			game.close_up=true
+			await frame("payment-%d-%d"%[n,order])
+			game.reset_tools()
+		previous=counted
 		if i==31:
 			game.selected=cell
 			game.close_up=true

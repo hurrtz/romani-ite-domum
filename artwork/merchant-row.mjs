@@ -74,25 +74,8 @@ function ledger(s,t){
   }))
 }
 
-function pay(s,x,y,t){
-  at(s,x,y,()=>s.fine(()=>{
-    s.ellipse(0,0,9,3,ink,101)
-    for(let i=0;i<3;i++){
-      const x=i*7-8,y=-i%2*4-1
-      const count=round(ease(.708+i*.05,.796+i*.05,t)*(4-i))
-      for(let j=0;j<count;j++){
-        const v=y-4*j
-        s.ellipse(x,v,5,3,ink);s.ellipse(x,v-1,4,2,oak)
-        s.ellipse(x,v-2,4,2,brass);s.line(x-2,v-3,x+1,v-3,shine)
-        s.line(x+2,v-2,x+3,v-1,sun)
-      }
-    }
-  }))
-}
-
 function calm(s,f,t){
   casework(s,f,t);ledger(s,t)
-  if(t>.71)pay(s,12,-11,t)
 }
 
 function sell(s,n,f,t){
@@ -136,9 +119,18 @@ function sell(s,n,f,t){
     }else if(t<.68){
       shaft(s,wrist,[wrist[0]-1,wrist[1]+4])
       s.rect(wrist[0]-4,wrist[1]+4,7,3,ink);s.line(wrist[0]-3,wrist[1]+5,wrist[0]+1,wrist[1]+5,sun)
-    }else{
-      const coin=[wrist[0]-3,wrist[1]+2]
-      s.ellipse(...coin,3,2,ink);s.ellipse(...coin,2,1,brass);s.dot(coin[0]-1,coin[1]-1,shine)
+    }else if(t<.923){
+      const x=wrist[0]-3,y=wrist[1]
+      at(s,x,y,()=>s.fine(()=>{
+        s.ellipse(0,0,7,6,ink);s.ellipse(0,-1,6,5,0xe56447)
+        for(const u of [-5,-3,0,3,5]){
+          const v=-5+Math.abs(u)*.6
+          s.line(u,v,u*.3,4,0xffaf73)
+          s.line(u-1,v,u*.3-1,2,shine)
+          s.dot(u,v,0xffffff)
+        }
+        s.line(-2,4,2,4,light)
+      }))
     }
   })
 }
