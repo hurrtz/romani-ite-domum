@@ -242,4 +242,4 @@ static func shortcuts(on, p: Vector2) -> void:
 		on.plate(Rect2(a,Vector2(410,38)),on.OCEAN)
 		on.write(SHORTCUTS[i][0],a.x+15,a.y+25,16,on.FAINT)
 		on.write(SHORTCUTS[i][1],a.x+165,a.y+25,16,on.IVORY,on.heavy,on.R,229)
-	on.write("Esc opens the island menu when nothing is selected. Autosave runs once a minute.",p.x,p.y+461,17,on.MINT,on.heavy)
+	on.write("J shows the crew. Esc opens the menu after deselection. Autosave runs every minute.",p.x,p.y+461,17,on.MINT,on.heavy)

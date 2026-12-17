@@ -1,5 +1,7 @@
 extends Node2D
 
+const Workforce = preload("interface/workforce.gd")
+const Workers = preload("view/workers.gd")
 const Shipment = preload("interface/shipment.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
@@ -24,6 +26,7 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 
+var workforce := Workforce.new()
 var shipment := Shipment.new()
 var council := Orders.new()
 var chart := Chart.new()
@@ -374,7 +377,9 @@ func _process(delta: float) -> void:
 	if council.following:
 		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
 		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
-	if close_up and selected>=0:
+	if workforce.site>=0:
+		workforce.refresh(self,delta)
+	if close_up and selected>=0 and workforce.pin<0:
 		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
 		if not job.is_empty():
 			var aim: Vector2 = job.pos+Vector2(39,-24)
@@ -405,11 +410,14 @@ func _process(delta: float) -> void:
 	var pointer := pointer_position()
 	hover = -1
 	hover_person = -1
+	workforce.hover=Workers.NONE
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
 		if tool.is_empty():
 			hover_person = world.life.find_person(world.to_local(pointer))
-			if hover_person >= 0:
+			if hover_person<0:
+				workforce.hover=world.life.staff.find(world.to_local(pointer))
+			if hover_person >= 0 or workforce.hover!=Workers.NONE:
 				hover = -1
 	plans.queue_redraw()
 	hud.queue_redraw()
@@ -422,6 +430,7 @@ func tell(text: String) -> void:
 	message_left = 2.8
 
 func release_camera() -> void:
+	workforce.release(self)
 	shipment.clear()
 	follow = false
 	council.following = false
@@ -429,6 +438,7 @@ func release_camera() -> void:
 
 func reset_tools() -> void:
 	release_camera()
+	workforce.clear(self)
 	palette = false
 	selected = -1
 	suggested = -1
@@ -457,6 +467,8 @@ func cancel(menu_if_idle := false) -> void:
 		road_start = -1
 	elif council.following:
 		council.following = false
+	elif workforce.site>=0:
+		workforce.toggle(self)
 	elif palette or not tool.is_empty() or selected >= 0 or resident >= 0 or shipment.key>=0:
 		reset_tools()
 	elif watching:
@@ -577,10 +589,13 @@ func act(command: String) -> void:
 			nursery = hut
 			center = G.pos(hut)
 			magnification = clampf(magnification,1.05,1.32)
+		"workforce": workforce.toggle(self)
+		"worker": workforce.choose(self,int(arg))
 		"watch":
 			if not shown().s.sites.has(selected):
 				return
 			if close_up:
+				workforce.release(self)
 				center = prior_center
 				magnification = prior_zoom
 				close_up = false
@@ -888,7 +903,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J]:
 				hidden_ui = false
 			key(event)
 		return
@@ -941,7 +956,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				var person := world.life.find_person(world.to_local(down_at))
 				if tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
 					act("person/"+str(person))
-				else:
+				elif not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
 					world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false
@@ -965,6 +980,7 @@ func key(event: InputEventKey) -> void:
 		KEY_T: act("traffic")
 		KEY_C: act("charter")
 		KEY_V: act("logbook")
+		KEY_J: act("workforce")
 		KEY_M: act("chart")
 		KEY_E: act("council")
 		KEY_L: act("ledger")

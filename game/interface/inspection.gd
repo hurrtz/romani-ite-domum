@@ -2,6 +2,8 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
+const Roster = preload("crewbook.gd")
+const Workers = preload("../view/workers.gd")
 const Watch = preload("../core/garrison.gd")
 const Pen = preload("../view/brush.gd")
 
@@ -149,12 +151,14 @@ static func draw(on, cell: int) -> void:
 	on.window(box,Book.NAMES[b.kind])
 	Pen.miniature(on,b.kind,sim.s.culture,Rect2(x+16,y+67,109,95),.89)
 	on.lines(Book.DESCRIPTIONS[b.kind],x+131,y+91,218,15,on.FAINT,19)
-	if sim.Crew.JOBS.has(b.kind) and b.ready and not b.closing:
-		var team: Array = sim.Crew.JOBS[b.kind]
-		var role := Rect2(x+131,y+136,210,25)
-		on.register(role,"block","  ·  ".join(team))
-		Pen.icon(on,"person",role.position+Vector2(9,12),18)
-		on.write("Crew   %d / %d" % [sim.Crew.count(b),team.size()],x+154,y+154,14,on.GOLD,on.heavy)
+	if Roster.available(b):
+		var team:=Workers.SHOP if b.ready else Workers.BUILD
+		var jobs:=[]
+		for i in Roster.slots(b.kind,team):
+			jobs.append(Roster.job(b.kind,i,team))
+		var present: int=sim.Crew.count(b) if b.ready else sim.Builders.count(b)
+		var label:="Meet crew   %d / %d" % [present,jobs.size()]
+		on.button(Rect2(x+131,y+134,210,28),label,"workforce",false,"  ·  ".join(jobs)+"   ·   J","person",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and not b.has("hiring") and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	var tone: Color = on.MINT if working else on.GOLD

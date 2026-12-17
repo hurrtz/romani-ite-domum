@@ -51,7 +51,10 @@ func _draw() -> void:
 	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
 		Carrier.draw(self,sim.s.carriers[game.resident])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
-		Inspection.draw(self,game.selected)
+		if game.workforce.site==game.selected:
+			game.workforce.draw(self)
+		else:
+			Inspection.draw(self,game.selected)
 	elif sim.s.roads.has(game.selected):
 		road_panel(game.selected)
 	if game.modal != "":
@@ -72,6 +75,8 @@ func _draw() -> void:
 	elif game.hover_person >= 0 and game.hover_person < sim.s.carriers.size() and game.modal == "":
 		var p: Dictionary = sim.s.carriers[game.hover_person]
 		tooltip(person_name(p.badge) + "  ·  " + journey(p),pointer)
+	elif game.workforce.hover.x>=0 and game.modal=="":
+		tooltip(game.workforce.tooltip(self),pointer)
 	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
 		world_tip()
 
