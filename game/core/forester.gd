@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Waytimes=preload("waytimes.gd")
 const G = preload("grid.gd")
 const Trails = preload("trails.gd")
 const RADIUS := Trails.WOODS_RADIUS
@@ -113,8 +114,9 @@ static func choose(s: Dictionary, cell: int) -> Array:
 	return []
 
 static func times(job: Dictionary) -> Array:
-	var walk: float = (job.trail.size()-1)*.92+.6
-	return [walk,walk+1.6,walk+3.0,walk+4.4,walk*2+4.4]
+	var walk:=Waytimes.length(job,job.trail)*.92+.6
+	var home:=Waytimes.length(job,job.trail,true)*.92+.6
+	return [walk,walk+1.6,walk+3.0,walk+4.4,walk+home+4.4]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
 	var ends := times(job)
@@ -131,7 +133,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		var path := choose(s,cell)
 		if path.is_empty():
 			return
-		b.tending = {"tree":path.back(),"trail":path,"planted":false}
+		b.tending = {"tree":path.back(),"trail":path,"grades":Waytimes.profile(s,path),"planted":false}
 	var job: Dictionary = b.tending
 	var plot: int = job.tree
 	b.progress += town.STEP*town.rate(b.kind)
@@ -185,6 +187,7 @@ static func valid(s: Dictionary) -> bool:
 				return false
 			if G.offset(cell).distance_squared_to(G.offset(job.trail[i]))>RADIUS*RADIUS:
 				return false
+		if not Waytimes.valid(s,job,job.trail):return false
 		if job.planted!=(phase(job,b.progress)>=Phase.WATER) or b.progress>=times(job).back():
 			return false
 		if job.planted:

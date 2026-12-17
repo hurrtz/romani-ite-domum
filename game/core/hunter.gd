@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Waytimes=preload("waytimes.gd")
 const G = preload("grid.gd")
 const Herd = preload("wildlife.gd")
 const RADIUS = preload("trails.gd").WOODS_RADIUS
@@ -42,8 +43,9 @@ static func choose(s: Dictionary, trails: Dictionary) -> Dictionary:
 	return job
 
 static func times(job: Dictionary) -> Array:
-	var walk: float = .85+(job.trail.size()-1)*.92
-	return [walk,walk+2.7,walk+4.0,walk+6.6,walk*2+7.7,walk*2+9.1]
+	var walk:=.85+Waytimes.length(job,job.trail)*.92
+	var home:=.85+Waytimes.length(job,job.trail,true)*.92
+	return [walk,walk+2.7,walk+4.0,walk+6.6,walk+home+7.7,walk+home+9.1]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
 	var ends := times(job)
@@ -77,6 +79,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		if job.is_empty():
 			return
 		s.wildlife[job.animal].hunter = cell
+		job.grades=Waytimes.profile(s,job.trail)
 		b.hunt = job
 	b.progress += town.STEP*town.rate(b.kind)
 	if b.progress+.0001>=times(b.hunt).back():
@@ -104,6 +107,7 @@ static func valid(s: Dictionary) -> bool:
 				return false
 			if G.offset(cell).distance_squared_to(G.offset(n))>RADIUS*RADIUS:
 				return false
+		if not Waytimes.valid(s,job,job.trail):return false
 		if b.progress>=times(job).back():
 			return false
 		claimed[job.animal] = true

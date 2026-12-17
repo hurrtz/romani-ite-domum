@@ -79,7 +79,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			var swings := (time-start)/Wood.swing(phase)
 			stroke = floori(swings*24+.00001)%24
 		Wood.Phase.HAUL:
-			var tilt := towed(path_points,tree_pos,side,fraction)
+			var tilt := towed(path_points,tree_pos,side,1.-motion.walk)
 			direction=tilt.facing
 			pose = Pen.Pose.TOW
 			rate = 9

@@ -20,6 +20,7 @@ func _init() -> void:
 	assert(b.harvest.turns==2 and Wood.valid(sim.s))
 	var old:Dictionary=b.harvest.duplicate()
 	old.erase("turns")
+	old.erase("grades")
 	assert(Wood.times(old)[0]==1.15 and Wood.times(b.harvest).back()>Wood.times(old).back())
 	b.harvest.turns=1
 	assert(not Wood.valid(sim.s))
