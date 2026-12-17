@@ -170,6 +170,62 @@
       "seed": 80834,
       "width": 244,
       "height": 248
+    },
+    {
+      "piece": "saw-aur",
+      "image": "248a9d68-375a-4549-993e-cf9e388b22ec",
+      "seed": 63237,
+      "width": 232,
+      "height": 216
+    },
+    {
+      "piece": "saw-saffron",
+      "image": "e81e6632-9496-4e15-bd6c-547aad98a861",
+      "seed": 79573,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "saw-fjord",
+      "image": "f96c9d15-cbf9-470a-93ae-041e66d557c9",
+      "seed": 63275,
+      "width": 232,
+      "height": 216
+    },
+    {
+      "piece": "saw-jade",
+      "image": "ba8fe1a8-3ed3-4289-8042-7dc07f7eb3a4",
+      "seed": 81031,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "pier-aur",
+      "image": "2f482bb3-88d1-42c1-a79a-c69792eccf4b",
+      "seed": 79041,
+      "width": 240,
+      "height": 240
+    },
+    {
+      "piece": "pier-saffron",
+      "image": "762ea95f-b56b-4a08-acb8-ed9a9fe30fae",
+      "seed": 79770,
+      "width": 240,
+      "height": 240
+    },
+    {
+      "piece": "pier-fjord",
+      "image": "08c7789d-63da-47aa-9b84-c6a3e6d22218",
+      "seed": 80499,
+      "width": 240,
+      "height": 240
+    },
+    {
+      "piece": "pier-jade",
+      "image": "75725f66-057a-4af4-88f7-149bf591830e",
+      "seed": 81228,
+      "width": 240,
+      "height": 240
     }
   ]
 }
