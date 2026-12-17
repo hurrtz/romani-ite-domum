@@ -39,7 +39,7 @@ func run() -> void:
 		hit("option/"+key+"/0")
 	await frame("small")
 	var empty = panel.preview.s
-	assert(empty.sites.size()==1 and empty.sites[G.HOME].stock=={} and not empty.shells)
+	assert(empty.sites.size()==2 and empty.people.size()==20 and empty.sites[G.HOME].stock=={} and not empty.shells)
 	var trees: int = panel.trees
 	var rocks: int = panel.rocks
 	var initial: Image = game.hud.sample.terrain

@@ -20,11 +20,9 @@ func run() -> void:
 	game.world_click(G.at(-2,2),false)
 	game.act("choose/saw")
 	game.world_click(G.at(-2,2),false)
-	# Allow the original delivery window plus the site's actual working time.
-	var budget: int = 200 + game.sim.Blueprint.seconds("saw")*game.sim.HZ
-	for i in budget:
-		game.sim.advance()
+	assert(preload("../tests/shift.gd").until(game.sim,func():return game.sim.count("saw")==1))
 	assert(game.sim.count("saw") == 1)
+	var finished: int=game.sim.s.tick
 	game.act("saves")
 	game.act("save/one")
 	assert(store.exists("one"))
@@ -54,7 +52,7 @@ func run() -> void:
 	loaded.act("continue")
 	assert(not loaded.front)
 	assert(loaded.sim.count("saw") == 1)
-	assert(loaded.sim.s.tick >= budget)
+	assert(loaded.sim.s.tick >= finished)
 	loaded.queue_free()
 	await process_frame
 	# The primary and backup are independently protected if neither is readable.
@@ -93,7 +91,7 @@ func run() -> void:
 	failed.hidden_ui = true
 	failed.quit_safely()
 	assert(failed.modal == "exit_error" and not failed.hidden_ui)
-	assert(store.read("three").state.sites.size() == 8)
+	assert(store.read("three").state.sites.size() == 10)
 	failed.queue_free()
 	await process_frame
 	for file in DirAccess.get_files_at(dir):
