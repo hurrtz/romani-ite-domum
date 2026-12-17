@@ -82,3 +82,19 @@ export function hod(s,sand){
   s.poly([[-7,-10],[-3,-11],[1,-14],[4,-12],[2,-10],[-3,-9]],b)
   s.line(-3,-11,0,-13,c);s.dot(-5,-10,c);s.dot(3,-9,b)
 }
+
+// Salted shoulder. The binding is wound from the thick end.
+export function cured(s,wrap=4){
+  s.ellipse(6,-2,2,2,ink);s.dot(7,-2,shine)
+  s.ellipse(8,-5,2,2,ink);s.dot(8,-6,shine)
+  s.line(4,-4,7,-4,light)
+  s.poly([[-8,-7],[-4,-11],[0,-11],[5,-7],[6,-4],[4,-1],[-5,0],[-8,-3]],0xa3332c,ink)
+  s.ellipse(-4,-6,4,4,0xffc583)
+  s.ellipse(-4,-6,3,3,0xd94737)
+  s.ellipse(-5,-6,1,1,0xff9673);s.dot(-3,-8,shine)
+  s.line(0,-9,4,-6,0xff9958);s.line(-4,-2,2,-3,0x732f37)
+  for(let i=0;i<wrap;i++){
+    s.line(-6+3*i,-10+i%3,-3+3*i,-1-i%2,wood)
+    s.line(-6+3*i,-9+i%3,-4+3*i,-2-i%2,shine)
+  }
+}
