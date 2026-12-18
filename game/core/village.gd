@@ -42,7 +42,10 @@ const HALL_RADIUS := 6.35
 const POST_RADIUS := Book.GARRISONS.post.reach
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
-var s: Dictionary
+var s: Dictionary:
+	set(value):
+		s=value
+		veins={}
 var linked: Dictionary
 var territory: Dictionary
 var relics: Dictionary
@@ -180,6 +183,9 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		Residents.settle(s,cell)
 
 func reindex() -> void:
+	# Session restores and headless replays both need the original map
+	# before the next forester chooses a clearing.
+	if not veins:veins=Geology.formations(s)
 	if not s.has("paving"):
 		s.paving = {}
 	Entrances.admit(s)
