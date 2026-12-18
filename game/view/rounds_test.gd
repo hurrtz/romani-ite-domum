@@ -99,6 +99,8 @@ func emerge(side: int) -> void:
 	var g:Dictionary=Watch.Guard.roster(town.s,cell).front()
 	var walking:=0
 	var behind:=0
+	var patrolling:=false
+	var resting:=false
 	for i in 38:
 		var life=game.world.life
 		life.refresh(town,Rect2(-600,-600,1200,1200),0.)
@@ -108,7 +110,14 @@ func emerge(side: int) -> void:
 		var posted:=items.filter(func(piece):return piece[1]=="watch" and piece[2]==G.pos(cell))
 		assert(posted.size()==1)
 		assert(walk.size()+posted[0][4].size()==int(i>=3))
+		if posted[0][4]:
+			var stance:Dictionary=posted[0][4][0][3]
+			if stance.walking:
+				assert(not stance.toward.is_zero_approx())
+				patrolling=true
+			else:resting=true
 		if walk:
+			assert(not patrolling and not resting)
 			var foot:Vector2=walk[0][2]
 			assert(absf(walk[0][0]-foot.y)<.1)
 			if walk[0][0]<G.pos(cell).y:behind+=1
@@ -116,3 +125,4 @@ func emerge(side: int) -> void:
 		if i in [3,9,16,30]:await frame("gate%d-%d"%[side,i])
 		town.advance()
 	assert(walking>0 and (side<0)==(behind>0))
+	assert(patrolling and resting)

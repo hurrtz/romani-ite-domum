@@ -153,7 +153,7 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var point:=Way.along(steps,walked/distance)
 	var toward:=Way.along(steps,(walked+1.)/distance)-point
 	return {"point":point-Lens.pos(g.station),"walking":true,"left":toward.x<0,
-		"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
+		"via_gate":true,"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
 
 # Follow the guard back from their exact position when the order was
 # funded, even if they had only just come through the gate at that time.
@@ -168,7 +168,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 		return start
 	var path:=approach(s,g.station,start.point)
 	var length:=Way.span(path)
-	if start.has("toward"):
+	if start.get("via_gate",false):
 		var b:Dictionary=s.sites[g.station]
 		var station:=patrol(b.kind,seat,0.,s.culture,Lens.side(b.facing))
 		path=approach(s,g.station,station.point)
@@ -178,7 +178,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var route_length:=Way.span(path)
 	var p:=Way.along(path,left/route_length)
 	var direction:=Way.along(path,(left-1.)/route_length)-p
-	return {"point":p-Lens.pos(g.station),"toward":direction,
+	return {"point":p-Lens.pos(g.station),"via_gate":true,"toward":direction,
 		"frame":floori((length-left)*8./Rounds.STRIDE)%8,"gate":1.-smoothstep(0.,20.,left)}
 
 static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
@@ -205,7 +205,7 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 		if stance.is_empty():continue
 		# Draw the walk round a rear wall at street depth. Only a
 		# sentry already on the battlements can stand above a roof.
-		if stance.has("toward"):
+		if stance.get("via_gate",false):
 			var foot:Vector2=p+stance.point
 			objects.append([foot.y+.01,"guard",foot,guards[i],stance.toward,stance.frame])
 		else:

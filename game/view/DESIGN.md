@@ -32,6 +32,8 @@
 
 [Watch](watch.gd) computes the position of each guard on the tick a squad was called up. Retrace the route from there to the sill. A guard who has barely arrived walks back only as far as the part already crossed. Lower a tower guard into the stairwell behind the upper wall. Release the party onto [the march](march.gd) from the very same entrance. Depth-sort each guard going around a rear wall. Draw the tally at the near edge of the yard. Keep the [patrol](rounds_test.gd) clear of the pole.
 
+**Decision · 2026-12-18.** Mark the gate walk explicitly in each direction. Both a yard patrol and an arrival have a walking direction. Using direction to distinguish the two pulled patrolling guards out of [drills](change_test.gd) and made [departing squads](muster_test.gd) retrace an arrival that had already ended. Only the walk to or from the gate needs separate depth sorting.
+
 **Decision · 2026-12-18.** The [drill](drill.gd) shares a single clock with the instructor and recruit. Choose the [active animation](craft.gd) by the current weapon. Use its own feet for a returning resident and its own sounds for each contact. Keep the two classes on the same final mark and release frame. Reserve the combined footprint when fading nearby obstacles. After weapon practice, the last walking section starts early enough to reach the actual sill with 0.3 game seconds to change. Check [target contacts, gates and restored training](drill_test.gd).
 
 **Decision · 2026-12-18.** Use the resident’s [measured walk](../core/residents.gd) in both directions. Fade the lane offset over half a plot on either side of the entrance flag. A narrower change sent feet sideways at speed. [Check unprojected steps](yard_pace_test.gd), including the frame that leaves a paused job.
