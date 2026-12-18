@@ -1,0 +1,37 @@
+# Planning a town
+
+Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SPEC.md), [design](../../../DESIGN.md) and [verification guide](../../../DOCS_INDEX.md). Keep this checklist until the permanent decisions and checks live with the relevant systems.
+
+## Planning and controls
+
+- [ ] Plan disconnected buildings and their individual entrance flags by default. Allow several orders before roads and construction, including after a save.
+- [ ] Compare the terrain survey and immediate reduction beside a new large foundation with the [construction aid](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=10) and the [contemporary Mac account](https://www.atpm.com/4.03/page14.shtml). Check all neighbours, roads, clearance and demolition. Preserve existing towns.
+- [ ] Space toggles floating, distinguishable small, medium and large plot symbols. Move pause, update the key guide and test the interaction from the game.
+- [ ] Special ground supports two distinct landmarks per shore. Give each a visible design, effect, cost, footprint and clear explanation.
+- [ ] Remove passive world tooltips. Remove individual selection and following across all entry points. Keep building and cargo inspection.
+- [ ] Offer persistent building labels with a name and a short live status, including productivity, missing deliveries, full output and staffing.
+- [ ] Rotate the island around the viewed ground. Check terrain, picking, facings, traffic, depth, camera, chart and resume.
+
+## Work and travel
+
+- [ ] Keep a steady pace across roads, flags, work plots, levelling, release and entry. Measure visible movement at intermediate frames.
+- [ ] Send idle residents from a home through the Hall to equip for work, including scouts and treasure parties. Keep the role while needed. Return equipment at the Hall before going home, including on cancellation and demolition.
+- [ ] One carrier per flag-to-flag stretch. Retire helper controls and sharing. Ensure all loads can travel and each flag still has eight places.
+- [ ] Use a narrow path, dirt with one mule, then paving with up to three mules as traffic rises. Show no path for off-road walks. Check stock, animal availability, road changes and migration.
+- [ ] Survey several nearby plots per geologist trip. Show remaining ore, expend it on production and handle exhaustion.
+- [ ] Remove shells across the economy, controls, art, guidance and saves. Keep trade, upgrades and goals playable.
+
+## Treasures and conflict
+
+- [ ] Bring finds home before crediting them. List stored treasures at the owning Hall.
+- [ ] Support Hall loss on either side of a conflict. Goods and treasures survive on site until the winner collects them. Check ownership, interrupted journeys and saves.
+
+## Artwork
+
+- [ ] Review every building and fit its equipment to the architecture. Start with the sawmill. Check idle and working frames across all four shores.
+- [ ] Refine trees, growth stages, undergrowth and animals in pixel art.
+- [ ] Check the eight actual directions of townsfolk and improve detail by community and occupation.
+
+## Release evidence
+
+- [ ] Run the local [test suite](../../../scripts/test), [spec check](../../../scripts/check-specs), [restore captures](../../../scripts/check-resumes) and [Mac packaging](../../../scripts/package). Check prior saves in isolation, the latest visuals and normal-speed gameplay. Keep one current build per save profile.
