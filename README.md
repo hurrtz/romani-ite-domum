@@ -125,7 +125,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
-| `scripts/preview 0.20.1` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
+| `scripts/preview 0.21.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
