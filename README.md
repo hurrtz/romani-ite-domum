@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 81 building types and 61 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 83 building types per shore and 61 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -25,6 +25,8 @@ The current playtest on this Mac also has a separate `dist/Alderwake Preview.app
 After a chapter you can keep building. **Next chapter** saves and opens the route map under normal save conditions. Replay a letter from the map to start its island afresh. Unlocks, keepsakes and best times are stored separately from your island. The finale remembers a best time for each community.
 
 **Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+
+In a race, choose **Challenge** at your founding Hall to compare the guards. **Stake my Hall** commits a loaf and starts the battle. The first side to win three bouts wins the race. The losing Hall falls and that island becomes read-only. If you win, open **Ruins → Send recovery ship** to dispatch a scout with a bow. The stores and relics stay in the ruins until collection, then travel home. You can use them once the scout checks in at your Hall.
 
 Start a new **Large** island to explore the extended coast. Saved islands keep their old shoreline. Press **M** for the island chart, click the area you want to explore, then press **Z** to switch between that district and the whole island.
 
@@ -83,6 +85,7 @@ Guests bring one tool crate to the pavilion each time. Select **Watch up close**
 | Action | Control |
 | --- | --- |
 | Move and zoom | Drag, WASD, arrows, pinch or wheel |
+| Turn the island right or left | Q or Shift + Q, or use the arrows by the minimap. The chart keeps north at the top. |
 | Return to the hall | H |
 | Pause or resume | P |
 | Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. F7 toggles fog. Click a visible Large or Special plot outside your border with space for a flag and home to found a second Harbour Hall. It gets this island’s starting supplies, a household and two mules. Goods stay local until the roads join. |
