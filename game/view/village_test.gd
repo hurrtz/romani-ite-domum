@@ -37,6 +37,7 @@ func run() -> void:
 		game.set_speed(0)
 		game.hidden_ui=false
 		game.act("palette/Craft")
+		if not game.auto_road:game.act("auto")
 		await frame("craft"+str(nation))
 		hit("choose/saw")
 		await frame("preview"+str(nation))
