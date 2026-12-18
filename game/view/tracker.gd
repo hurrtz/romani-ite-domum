@@ -9,6 +9,7 @@ const Fauna = preload("fauna.gd")
 const Way = preload("walkway.gd")
 const Birds = preload("husbandry.gd")
 const Pen = preload("brush.gd")
+const Shrub=preload("understory.gd")
 const HANDS = preload("../art/tracker_atlas.gd")
 const Doors = preload("doors.gd")
 const BUNDLE=preload("../art/held_catch_atlas.gd")
@@ -105,7 +106,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":Pen.Face.of(door-store),
 		"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
-		"side":side,"animal":animal,"kind":a.kind}
+		"side":side,"animal":animal,"kind":a.kind,"cover_id":G.seed_key(task.trail.back())}
 
 static func collect(on: Node2D, objects: Array, cell: int) -> void:
 	var motion := job(on.model,cell,on.fraction)
@@ -144,9 +145,12 @@ static func brush(on: Node2D, motion: Dictionary) -> void:
 	var p: Vector2 = motion.cover
 	var t: float = motion.flight
 	var shake := sin(31*t)*smoothstep(.45,.83,t)*(1-smoothstep(1.13,2.1,t))
-	var tint := Color(1,1,1,motion.leaves)
-	Pen.winter(on,23,p+Vector2(shake*3,3),1.42,tint)
-	Pen.winter(on,23,p+Vector2(12-shake*3,6),.84,tint)
+	var region:int=on.model.s.options.get("landscape",0)
+	var seed_value:=posmod(motion.cover_id,4093)
+	for i in 2:
+		var id:=Shrub.variant(region,seed_value+i*11,false,true)
+		var offset:=Vector2(shake*3,3) if not i else Vector2(12-shake*3,6)
+		Shrub.draw(on,p+offset,id,1.04 if not i else .75,on.season,on.frost,motion.leaves)
 	if t<=.52 or t>=2.6:
 		return
 	for i in 3:

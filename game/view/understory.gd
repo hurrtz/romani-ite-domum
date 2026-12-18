@@ -19,7 +19,7 @@ static func variant(region:int,seed_value:int,coast:bool,wood:bool) -> int:
 	elif wood and region in [0,1,3] and seed_value%3==0:plant=Plant.FERN
 	return plant*4+seed_value%4
 
-static func draw(on:CanvasItem,pos:Vector2,id:int,size:float,season:int,frost:float) -> void:
+static func draw(on:CanvasItem,pos:Vector2,id:int,size:float,season:int,frost:float,opacity:=1.) -> void:
 	var index:=id+BANK*int(season>=2)
-	if frost<1.:Frames.draw(on,PATCHES,index,pos,size)
-	if frost>0.:Frames.draw(on,PATCHES,index+2*BANK,pos,size,Color(1,1,1,frost))
+	if frost<1.:Frames.draw(on,PATCHES,index,pos,size,Color(1,1,1,opacity))
+	if frost>0.:Frames.draw(on,PATCHES,index+2*BANK,pos,size,Color(1,1,1,frost*opacity))
