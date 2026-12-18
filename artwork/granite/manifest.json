@@ -1,0 +1,57 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "Alderwake's own bilberry shrub, second form",
+  "width": 144,
+  "height": 108,
+  "requests": [
+    {
+      "piece": "0",
+      "image": "bb8ca8d2-5134-5a1a-9dcc-97fdd53cf371",
+      "job": "2fde0dc9-284a-4b3b-a6b8-5bba1a17f098",
+      "seed": 61110
+    },
+    {
+      "piece": "1",
+      "image": "a86dce6e-9607-5a76-afd4-0394e17e8a5b",
+      "job": "048a3a95-29fa-4aea-9229-da1d97d05584",
+      "seed": 61111
+    },
+    {
+      "piece": "2",
+      "image": "7eb2b2ed-b026-57d3-bc11-cf4cdc2e9929",
+      "job": "bbe3f4a3-cd26-4540-9534-60ddc6507cf8",
+      "seed": 61112
+    },
+    {
+      "piece": "3",
+      "image": "152ae0b1-fe89-5b31-8875-6ab22100c177",
+      "job": "c1e16665-9a1b-46b2-a5c1-2cae15ecec90",
+      "seed": 61113
+    },
+    {
+      "piece": "4",
+      "image": "117d6abd-b95f-5ef9-b6b4-3302e40f5c97",
+      "job": "fef1e99a-f4df-4fff-9ba0-16903a31d536",
+      "seed": 61114
+    },
+    {
+      "piece": "5",
+      "image": "aac071e3-a51f-5940-a543-1ffaf09e9bb3",
+      "job": "e71b3c71-85f8-4298-a64a-9019b9548c0b",
+      "seed": 61115
+    },
+    {
+      "piece": "6",
+      "image": "ef8dea56-878a-581d-be89-ae8c6de8d692",
+      "job": "a8541181-2409-4131-972b-cee6f10d523c",
+      "seed": 61116
+    },
+    {
+      "piece": "7",
+      "image": "77b8fcbc-2b60-5286-8e4c-432308098d46",
+      "job": "3eeae460-7880-44d0-a0a1-c9f6f54ebd5a",
+      "seed": 61117
+    }
+  ]
+}

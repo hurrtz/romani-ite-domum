@@ -1,65 +1,185 @@
 {
-  "source": "Original PixelLab Pro images for Alderwake. Four variants per request in the order received.",
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "First form of each previous Alderwake shrub",
+  "width": 112,
+  "height": 88,
+  "requests": [
+    {
+      "piece": "rose-1",
+      "image": "c8e87fb5-1bef-5bd9-b03d-db9ce20d6bde",
+      "job": "20b7bbec-6696-4c6a-8e37-c829acada008",
+      "seed": 97404
+    },
+    {
+      "piece": "rose-2",
+      "image": "1d1463b8-a286-5600-a15e-da0bdb223e9f",
+      "job": "29e64b7f-c3cf-4396-b63e-319360071595",
+      "seed": 97405
+    },
+    {
+      "piece": "rose-3",
+      "image": "986808e1-08c6-5b56-b49f-e97100f3380e",
+      "job": "da22ea25-3d40-4289-aed5-d8d2e478c0ac",
+      "seed": 97406
+    },
+    {
+      "piece": "rose-4",
+      "image": "deefc00c-c7a8-5699-a038-87652204cb7a",
+      "job": "cc7b8fd4-f620-49de-b54a-5b10bc4659a6",
+      "seed": 97407
+    },
+    {
+      "piece": "bilberry-1",
+      "image": "7470b222-d6f9-537c-910c-dc090bc98bb7",
+      "job": "bbe673e1-3afc-41fe-b422-89e053cdefeb",
+      "seed": 97408
+    },
+    {
+      "piece": "bilberry-2",
+      "image": "257dd99d-b90c-56d6-b989-ecfd39d8c3b5",
+      "job": "83e4dfed-4eff-4459-9025-a173fc024a54",
+      "seed": 97409
+    },
+    {
+      "piece": "bilberry-3",
+      "image": "2a447795-e0d6-5a6d-b815-0f0655f775c9",
+      "job": "d0570ed2-48ef-4557-b3a4-87acc5e95c6c",
+      "seed": 97410
+    },
+    {
+      "piece": "bilberry-4",
+      "image": "b89a3f2c-be8c-5878-b80f-cee6865ef529",
+      "job": "571d6e7b-4160-4288-ab65-d0d8385975f0",
+      "seed": 97411
+    },
+    {
+      "piece": "fern-1",
+      "image": "23e90ea3-614a-5dd4-a838-3c6306555bab",
+      "job": "dba44c9d-8902-486b-8dd4-0638eb047373",
+      "seed": 97412
+    },
+    {
+      "piece": "fern-2",
+      "image": "95ea3965-0b5b-5097-9a55-60a7996191ab",
+      "job": "173a0543-0ec4-45f2-822d-177f994272e4",
+      "seed": 97413
+    },
+    {
+      "piece": "fern-3",
+      "image": "aaca60d3-7026-5db1-a531-b0cd0d335e53",
+      "job": "65e67912-ebe2-4fec-b73f-3e17be66b245",
+      "seed": 97414
+    },
+    {
+      "piece": "fern-4",
+      "image": "3ddaa75d-1166-5950-bbed-4b4fb9c8a507",
+      "job": "1dae9172-c2a7-4925-8845-9f8bb6cd9241",
+      "seed": 97415
+    },
+    {
+      "piece": "juniper-1",
+      "image": "c74c8d69-3671-554c-b5a1-8217aff3af80",
+      "job": "433f8870-f2d2-4911-b483-7316b05f076c",
+      "seed": 97416
+    },
+    {
+      "piece": "juniper-2",
+      "image": "a29815a7-33a9-5c15-bdd4-da7938ba936a",
+      "job": "3aea4445-b94c-49d4-8b57-36da77f1b6c1",
+      "seed": 97417
+    },
+    {
+      "piece": "juniper-3",
+      "image": "2ef51d61-c3f3-5924-8b49-920ff29dbacf",
+      "job": "5d370573-c728-414f-a53b-0326361c4a1b",
+      "seed": 97418
+    },
+    {
+      "piece": "juniper-4",
+      "image": "6e4b1f3b-0a44-554b-9c47-1e156ed4278a",
+      "job": "ab20d178-fc7b-49c3-8820-62e9e3c72108",
+      "seed": 97419
+    },
+    {
+      "piece": "iris-1",
+      "image": "c75ee2c2-6688-5cf0-9568-033f9485b392",
+      "job": "c37b4ce7-fc75-40d3-a1f8-a8c2aaa5a40a",
+      "seed": 97420
+    },
+    {
+      "piece": "iris-2",
+      "image": "05ca82b4-b801-5e68-a59b-05191685f9c2",
+      "job": "3bbbea8f-6f2d-4688-b4ce-a81bc073ba26",
+      "seed": 97421
+    },
+    {
+      "piece": "iris-3",
+      "image": "3cea0445-8539-5447-b8f2-56dfd171210f",
+      "job": "d8f6ff02-678d-4c4c-baec-86b5878224c5",
+      "seed": 97422
+    },
+    {
+      "piece": "iris-4",
+      "image": "7b210e7a-bae6-5838-a1bf-b65d383f5ce1",
+      "job": "595a53e1-5b11-41ea-9164-40310a0788b9",
+      "seed": 97423
+    },
+    {
+      "piece": "aloe-1",
+      "image": "e8d81b44-a299-50f0-a391-f401db829e01",
+      "job": "f1c4f1f7-1f9a-43b8-809a-3c37691c947d",
+      "seed": 97424
+    },
+    {
+      "piece": "aloe-2",
+      "image": "bbb22b2c-2934-5264-94a6-19a9b3ec672d",
+      "job": "f37ed2fe-46a4-4349-aef8-7e11f625af72",
+      "seed": 97425
+    },
+    {
+      "piece": "aloe-3",
+      "image": "93522bfa-49ec-56a8-b846-debb48090d30",
+      "job": "334f6c1b-43b9-44e3-948d-931e08f39dbd",
+      "seed": 97426
+    },
+    {
+      "piece": "aloe-4",
+      "image": "136a54aa-2332-5311-aa34-425949a4c4ee",
+      "job": "bb9f962d-ad88-4c2e-8237-0afc967463ff",
+      "seed": 97427
+    }
+  ],
   "plants": [
     {
       "name": "rose",
-      "job": "d390d78b-e210-4e5c-b55b-1243ab1eeb33",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild dog rose shrub with an arched cluster of thorny stems and clusters of pale coral and ivory rosettes nestled among olive green leaves, European hedgerow. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98084,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     },
     {
       "name": "bilberry",
-      "job": "f9c0c46a-9011-4b36-8aed-e30188983d0e",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild bilberry shrub bearing clusters of small blue-black berries among many bright spring green leaves, low dense and rounded, woodland edge. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98085,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     },
     {
       "name": "fern",
-      "job": "8eab5353-df6b-4541-bc78-8ccee25e6e6b",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild fern clump, finely divided feathery yellow-green fronds, curled lighter fiddleheads among them and a tiny cluster of amber chanterelle mushrooms at its base. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98086,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     },
     {
       "name": "juniper",
-      "job": "a88c1019-02e5-40eb-973c-58d1a0557c63",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a dwarf juniper with blue-green needles, twisted short grey trunk, tufts of dry straw at its base and little lilac heather flowers, mountain scrub. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98087,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     },
     {
       "name": "iris",
-      "job": "8b377ea6-db4a-41d6-aa55-02c07b42dc54",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a low clump of wetland sedges with russet cattails and violet and gold iris flowers, arching thin leaves and soft sage tones, marsh bank. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98088,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     },
     {
       "name": "aloe",
-      "job": "cfb40c84-0db4-4fa4-acc4-fe6e3a744666",
-      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a grouping of desert aloes with rosettes of fleshy sage blue-green leaves, narrow spikes of vermilion flowers, tiny sand coloured stones among dry grasses, sundrenched scrub. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
       "width": 112,
-      "height": 88,
-      "seed": 98089,
-      "no_background": true,
-      "ref": "artwork/village/house-aur.png"
+      "height": 88
     }
   ]
 }

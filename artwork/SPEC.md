@@ -217,3 +217,5 @@ Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spind
 **Decision · 2026-12-18.** Use original PixelLab images for every cell of the [stock and command sheet](residents.mjs), including a staved bucket filled to the top with blue water. Use a single world size on the street, pack and ground. The 40-pixel sources permit a larger view in the [Hall](../game/interface/shelves_test.gd) without a second drawing.
 
 **Decision · 2026-12-18.** Pack [five original PixelLab site markers](sites/manifest.json) in a single row of 24-pixel cells in `sites.png` with the goods generator. Use the same clear silhouettes in placement, legend and menu cards.
+
+**Decision · 2026-12-18.** Use eight [original granite sprites](granite/manifest.json) for the island rocks and small stone clusters. Each of six cuts removes material from the same outcrop and exposes a fresh bright face. Leave the base in place until the last load. Use the 24 new [understory sprites](understory/manifest.json) for both the full shrubs and the smaller meadow and shore accents. Check the [quarry through exhaustion](../game/view/granite_test.gd).
