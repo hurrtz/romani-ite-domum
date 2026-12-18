@@ -26,6 +26,9 @@ static func place(sim, kind: String, wait:=false) -> int:
 	for cell in sim.open_land:
 		# Keep working clearings available for the next replanting.
 		if sim.s.stumps.has(cell) or (sim.s.campaign.port==4 and cell in [G.at(-4,-1),G.at(-3,-1),G.at(-4,0)]):continue
+		# Keep one meadow open from the eastern watch towards the
+		# strait. Closing it can strand the last delegation inland.
+		if sim.s.campaign.port==4 and cell==G.at(3,4):continue
 		if cell==G.at(4,-1) and kind!="light" and sim.s.campaign.port in [0,4]:
 			continue
 		if kind not in Sim.Book.COASTAL and G.coast(sim.s.land,cell):
