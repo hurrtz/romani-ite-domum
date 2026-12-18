@@ -235,6 +235,20 @@ static func hall_at(culture:int,side:int,point:Vector2) -> bool:
 	var i:=floori(at.y)*int(size.x)+floori(at.x)
 	return (hall_masks[culture][i>>3]&(1<<(i&7)))!=0
 
+# Whether a building's picture hides a point of the ground behind it,
+# measured from its own plot. The Hall has an exact mask. Elsewhere
+# take the body of the picture without eaves, chimney tops and masts.
+static func covers(s:Dictionary,cell:int,point:Vector2) -> bool:
+	var b:Dictionary=s.sites[cell]
+	var side:int=b.get("facing",0)
+	if b.kind=="hall":return hall_at(s.culture,side,point)
+	var id:=TYPES.find(b.kind)
+	if id<0:return false
+	var body:Rect2=Measurements.BOUNDS[profile(s.culture,side)*TYPES.size()+id]
+	if reflected(s.culture,b.kind,side):body.position.x=-body.end.x
+	var eaves:=6.+.1*body.size.x
+	return body.grow_individual(-eaves,-12.,-eaves,0.).has_point(point)
+
 static func silhouette(kind: String, culture: int, side:=0) -> Rect2:
 	var site := key(culture,kind)
 	var visible: Rect2 = Measurements.BOUNDS[key(profile(culture,side),kind)]

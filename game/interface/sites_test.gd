@@ -24,6 +24,20 @@ func run() -> void:
 			assert(ground[site]==sim.capacity(site))
 			total[ground[site]]+=1
 	assert(total.slice(1).min()>0)
+	# No badge stands on a building's picture. The plot behind the Hall
+	# stays valid, and a click on the Hall there is not a click on it.
+	var shown:Dictionary=game.plans.marks(sim,"",true)
+	var behind:=G.at(-1,-1)
+	assert(ground.has(behind),"no plot behind the Hall")
+	assert(not shown.has(behind) and shown.size()*2>ground.size(),str([shown.has(behind),shown.size(),ground.size()]))
+	for cell in shown:assert(ground.has(cell) and not game.plans.covered(sim,cell))
+	for cell in ground:assert(shown.has(cell)!=game.plans.covered(sim,cell))
+	game.palette=true
+	game.tool=""
+	assert(game.pick(game.world.to_global(game.plans.pin_at(behind)))==G.HOME)
+	assert(game.pick(game.world.to_global(game.plans.pin_at(G.at(-5,3))))==G.at(-5,3))
+	game.palette=false
+	game.tool="plots"
 	var site:=G.at(-5,3)
 	assert(ground[site]==1)
 	click(game.screen(G.pos(site)))
@@ -53,5 +67,5 @@ func run() -> void:
 	game.act("choose/terrace")
 	await frame("large")
 	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)==3)
-	print("PASS P and site map, ground sizes %s, rejection, rotation, Enter, building first" % str(total))
+	print("PASS P and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()
