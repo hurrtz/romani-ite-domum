@@ -2,8 +2,9 @@
 extends RefCounted
 
 const PEOPLE := 12
+const DIRECTIONS := 8
 const COLUMNS := 24
-const PER_BANK := 1152
+const PER_BANK := 2304
 const CARRY := 0
 const HAUL := 12
 const SINGLE := [
@@ -11,10 +12,18 @@ const SINGLE := [
 	[Vector2(-5.5,-18),Vector2(-5.5,-17.5),Vector2(-5.5,-18),Vector2(-5.5,-18.5),Vector2(-5.5,-18),Vector2(-5.5,-17.5),Vector2(-5.5,-18),Vector2(-5.5,-18.5),Vector2(-6,-14.5),Vector2(-6.5,-10.5),Vector2(-7,-6.5),Vector2(-7.5,-2)],
 	[Vector2(5.5,-23.5),Vector2(5.5,-23),Vector2(5.5,-23.5),Vector2(5.5,-24),Vector2(5.5,-23.5),Vector2(5.5,-23),Vector2(5.5,-23.5),Vector2(5.5,-24),Vector2(6,-21),Vector2(6.5,-17),Vector2(7,-13.5),Vector2(7.5,-10)],
 	[Vector2(-5.5,-23.5),Vector2(-5.5,-23),Vector2(-5.5,-23.5),Vector2(-5.5,-24),Vector2(-5.5,-23.5),Vector2(-5.5,-23),Vector2(-5.5,-23.5),Vector2(-5.5,-24),Vector2(-6,-21),Vector2(-6.5,-17),Vector2(-7,-13.5),Vector2(-7.5,-10)],
+	[Vector2(8,-21),Vector2(8,-20.5),Vector2(8,-21),Vector2(8,-21.5),Vector2(8,-21),Vector2(8,-20.5),Vector2(8,-21),Vector2(8,-21.5),Vector2(9,-18),Vector2(9.5,-14),Vector2(10,-10),Vector2(11,-6)],
+	[Vector2(-8,-21),Vector2(-8,-20.5),Vector2(-8,-21),Vector2(-8,-21.5),Vector2(-8,-21),Vector2(-8,-20.5),Vector2(-8,-21),Vector2(-8,-21.5),Vector2(-9,-18),Vector2(-9.5,-14),Vector2(-10,-10),Vector2(-11,-6)],
+	[Vector2(0,-16.5),Vector2(0,-16),Vector2(0,-16.5),Vector2(0,-17),Vector2(0,-16.5),Vector2(0,-16),Vector2(0,-16.5),Vector2(0,-17),Vector2(0,-13.5),Vector2(0,-9),Vector2(0,-5),Vector2(0,-0.5)],
+	[Vector2(0,-25),Vector2(0,-24.5),Vector2(0,-25),Vector2(0,-25.5),Vector2(0,-25),Vector2(0,-24.5),Vector2(0,-25),Vector2(0,-25.5),Vector2(0,-22),Vector2(0,-18.5),Vector2(0,-15),Vector2(0,-11.5)],
 ]
 const SHARED := [
 	[Vector2(-1.5,-13),Vector2(-1.5,-12.5),Vector2(-1.5,-13),Vector2(-1.5,-13.5),Vector2(-1.5,-13),Vector2(-1.5,-12.5),Vector2(-1.5,-13),Vector2(-1.5,-13.5),Vector2(-1.5,-11.5),Vector2(-1.5,-8.5),Vector2(-1.5,-6),Vector2(-1.5,-3)],
 	[Vector2(1.5,-13),Vector2(1.5,-12.5),Vector2(1.5,-13),Vector2(1.5,-13.5),Vector2(1.5,-13),Vector2(1.5,-12.5),Vector2(1.5,-13),Vector2(1.5,-13.5),Vector2(1.5,-11.5),Vector2(1.5,-8.5),Vector2(1.5,-6),Vector2(1.5,-3)],
 	[Vector2(4,-14.5),Vector2(4,-14),Vector2(4,-14.5),Vector2(4,-15),Vector2(4,-14.5),Vector2(4,-14),Vector2(4,-14.5),Vector2(4,-15),Vector2(4.5,-13),Vector2(5,-10.5),Vector2(5.5,-8),Vector2(6,-5.5)],
 	[Vector2(-4,-14.5),Vector2(-4,-14),Vector2(-4,-14.5),Vector2(-4,-15),Vector2(-4,-14.5),Vector2(-4,-14),Vector2(-4,-14.5),Vector2(-4,-15),Vector2(-4.5,-13),Vector2(-5,-10.5),Vector2(-5.5,-8),Vector2(-6,-5.5)],
+	[Vector2(1.5,-13),Vector2(1.5,-12.5),Vector2(1.5,-13),Vector2(1.5,-13.5),Vector2(1.5,-13),Vector2(1.5,-12.5),Vector2(1.5,-13),Vector2(1.5,-13.5),Vector2(2,-11.5),Vector2(2.5,-9),Vector2(3,-6),Vector2(3.5,-3.5)],
+	[Vector2(-2,-13),Vector2(-2,-12.5),Vector2(-2,-13),Vector2(-2,-13.5),Vector2(-2,-13),Vector2(-2,-12.5),Vector2(-2,-13),Vector2(-2,-13.5),Vector2(-2,-11.5),Vector2(-2.5,-9),Vector2(-3,-6),Vector2(-3.5,-3.5)],
+	[Vector2(-4,-14.5),Vector2(-4,-14),Vector2(-4,-14.5),Vector2(-4,-15),Vector2(-4,-14.5),Vector2(-4,-14),Vector2(-4,-14.5),Vector2(-4,-15),Vector2(-4.5,-12.5),Vector2(-4.5,-10),Vector2(-5,-7),Vector2(-5,-4.5)],
+	[Vector2(-4,-16),Vector2(-4,-15.5),Vector2(-4,-16),Vector2(-4,-16.5),Vector2(-4,-16),Vector2(-4,-15.5),Vector2(-4,-16),Vector2(-4,-16.5),Vector2(-4.5,-14.5),Vector2(-4.5,-12.5),Vector2(-5,-10),Vector2(-5,-7.5)],
 ]

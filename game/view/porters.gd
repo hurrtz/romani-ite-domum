@@ -10,7 +10,7 @@ const ARMS = preload("../art/porter_arms_atlas.gd")
 
 static func cell(culture: int, slot: int, dir: int, f: int, shared: bool) -> int:
 	var column: int = (Holds.HAUL if shared else Holds.CARRY)+f
-	return culture*Holds.PER_BANK+(posmod(slot,Holds.PEOPLE)*4+dir)*Holds.COLUMNS+column
+	return culture*Holds.PER_BANK+(posmod(slot,Holds.PEOPLE)*Holds.DIRECTIONS+dir)*Holds.COLUMNS+column
 
 # Steps 0–7 walk with the load. Stages 8–11 set it down. One person
 # holds a parcel in both arms. A crew shares a pole in the near hand.

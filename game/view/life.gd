@@ -810,7 +810,7 @@ func follow(key: int, target: Vector2, pace: float) -> Vector2:
 	return target
 
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
-	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
+	var angle:=Pen.Face.of(direction)
 	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0 or lagging.has(person.id)
 	var frame := Haul.stride(model,person,fraction)
 	if lagging.has(person.id) and not person.velocity:
