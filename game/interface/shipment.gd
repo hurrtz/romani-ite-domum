@@ -121,18 +121,19 @@ static func delay(town, id: int) -> Dictionary:
 			var title:="Flag full" if count==Store.CAPACITY else ("Places reserved" if store.count(dest)==Store.CAPACITY else "Roads congested")
 			var detail:="%d here  ·  %d due"%[count,store.arriving.get(dest,[]).size()]
 			return {"title":title,"detail":detail,"cell":dest,"action":"Inspect flag"}
-	var base: int=town.Posts.base(s,p,q)
-	var post: Dictionary=s.posts[base]
+	# The road whose crew carries this load, or lends hands to its door.
 	var need: int=town.Posts.need(town,p,q)
+	var post: Dictionary=town.Posts.host(s,town.sections,p,q,need)
+	var base: int=town.Posts.station(post) if post.line.size()>2 else p.line.front()
 	if post.quota>=0 and post.quota<need and not town.Roadworks.affected(town.closing,q):
 		var crew:="a handler" if p.mule else ("a carrier" if need==1 else "%d carriers"%need)
-		var detail:="Flag set to %d"%post.quota
-		return {"title":"Needs "+crew,"detail":detail,"cell":base,"action":"Staff flag"}
+		var detail:="Road set to %d"%post.quota
+		return {"title":"Needs "+crew,"detail":detail,"cell":base,"action":"Staff road"}
 	if p.has("staff") or p.wait: return {}
 	var ready: int=town.Posts.waiting(s,post).size()
 	if ready<need:
 		var info:="%d of %d ready"%[ready,need]
-		return {"title":"Waiting for crew","detail":info,"cell":base,"action":"Inspect flag"}
+		return {"title":"Waiting for crew","detail":info,"cell":base,"action":"Inspect road"}
 	return {}
 
 func draw(on) -> void:
@@ -174,6 +175,6 @@ func draw(on) -> void:
 	on.progress_bar(Rect2(x+22,y+263,314,6),progress(on.sim,q,on.game.accumulator/on.sim.STEP),on.MINT)
 	if stop:
 		on.button(Rect2(x+22,y+289,153,43),"Stop following","close",false,"","",15)
-		on.button(Rect2(x+183,y+289,153,43),"Inspect flag" if on.game.watching else stop.action,"inspect/"+str(stop.cell),true,"Visit the flag holding up this delivery","",15)
+		on.button(Rect2(x+183,y+289,153,43),"Inspect "+stop.action.get_slice(" ",1) if on.game.watching else stop.action,"inspect/"+str(stop.cell),true,"Visit the stop holding up this delivery","",15)
 	else:
 		on.button(Rect2(x+22,y+289,314,43),"Stop following","close",true)

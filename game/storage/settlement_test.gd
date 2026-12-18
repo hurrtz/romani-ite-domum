@@ -39,7 +39,18 @@ func _init() -> void:
 	reject(s,["next_person"],1)
 	reject(s,["guards",1,"resident"],id)
 	reject(s,["opponent","posts"],{})
-	reject(s,["posts",G.at(-2,1),"quota"],4)
+	var road:=-1
+	var step:=-1
+	for index in town.sections.ends[G.at(-2,1)]:
+		if Sim.Posts.road(s,s.carriers[index]): road=index
+	for index in s.carriers.size():
+		if not Sim.Posts.road(s,s.carriers[index]): step=index
+	assert(road>=0 and step>=0)
+	reject(s,["carriers",road,"quota"],4)
+	reject(s,["carriers",step,"quota"],2)
+	reject(s,["carriers",road,"crew"],[id])
+	reject(s,["carriers",road,"crew"],null)
+	reject(s,["posts"],{})
 	reject(s,["equipment","axe"],-1)
 	reject(s,["equipment","spade"],"three")
 	reject(s,["equipment"],{})
@@ -80,7 +91,7 @@ func _init() -> void:
 					reject(s,["carriers",index,"staff"],[p.id,p.id])
 					reject(s,["carriers",index,"post"],home)
 					reject(s,["people",p.id,"last_lane"],-1)
-					reject(s,["posts",p.site,"crew"],[])
+					reject(s,["carriers",Sim.Posts.of(s,p.id).id,"crew"],[])
 		if tick>1200 and phases.size()==9: break
 	assert(phases.has_all(["watch","ready","out","post","back","collect","carry","fetch","idle"]),str(phases))
 	var replay:=Sim.new()

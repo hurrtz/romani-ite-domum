@@ -3,6 +3,7 @@ extends SceneTree
 const Disk=preload("saves.gd")
 const Town=preload("../core/voyage.gd")
 const G=Town.G
+const Crews=preload("../tests/crews.gd")
 var disk:=Disk.new()
 
 func old_town(mule: bool):
@@ -22,8 +23,8 @@ func old_town(mule: bool):
 	town.reindex()
 	assert(town.sections.ends[G.HOME].size()==3)
 	s.sites[G.HOME].stock.log=6
-	assert(town.Posts.quota(town,north,3)=="")
-	assert(town.Posts.quota(town,west,1)=="")
+	# The flag to the north has no road: its door keeps its own hands.
+	assert(Crews.around(town,west,1)=="")
 	if mule:
 		s.fortified[G.edge(north,G.HOME)]=true
 		s.sites[G.HOME].stock.harness=1
@@ -47,6 +48,8 @@ func trial(mode: int, mule: bool) -> void:
 		if mode==2 and q.has("slot"):break
 	assert(q.has("slot") if mode==2 else (link.loaded==(mode==1) and link.has("staff")))
 	var saved:={"version":6,"state":s.duplicate(true),"center":Vector2(12,-44),"zoom":1.7}
+	# That version kept its crews at flags.
+	Crews.old(saved.state,{G.at(-1,0):1,G.at(-2,0):1})
 	var back:=saved.duplicate(true)
 	assert(disk.migrate(saved) and disk.migrate(back) and saved==back)
 	assert(saved.version==Disk.VERSION and disk.migrate(saved) and saved==back)
@@ -55,7 +58,8 @@ func trial(mode: int, mule: bool) -> void:
 	assert(next.total_stock()==town.total_stock() and next.s.equipment==s.equipment)
 	assert(next.s.people.size()==s.people.size() and next.s.guards.size()==s.guards.size())
 	assert(next.sections.ends[G.HOME].size()==1)
-	assert(next.s.markers==s.markers and next.s.posts[G.at(1,0)].quota==3)
+	assert(next.s.markers==s.markers and not next.s.has("posts"))
+	assert(next.s.carriers[next.sections.owner[G.edge(G.at(-1,0),G.at(-2,0))]].quota==1)
 	assert(next.s.mules[0].tack==mule)
 	assert(next.linked.has_all([G.at(-2,0),G.at(1,0),G.at(0,1)]))
 	assert(next.s.freight.size()==n)

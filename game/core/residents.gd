@@ -13,7 +13,6 @@ static func start(s: Dictionary) -> void:
 	s.people = {}
 	s.next_person = 0
 	s.equipment = Trades.tools()
-	s.posts = {}
 	for cell in s.sites:
 		s.sites[cell].erase("family")
 		settle(s,cell)
@@ -78,6 +77,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.erase("work_at")
 	p.erase("outing")
 	p.erase("last_lane")
+	p.erase("road")
 	p.erase("reversing")
 	p.erase("pickup")
 	p.erase("kind")
@@ -159,6 +159,7 @@ static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, posi
 	p.path=path
 	p.position=position
 	p.since=s.tick
+	p.pace=G.tempo(s,path)
 	# Stagger calls out of one doorway. All residents remain accounted
 	# for while those at the back wait their turn to step outside.
 	if stage in ["fetch","out"] and not G.hall(s,p.home):
@@ -250,7 +251,7 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 	if s.tick<p.since or path.size()<=1 or pos>=path.size()-1:
 		return pos
 	var i:=floori(pos)
-	var next:=G.walk(s,path,pos,fraction*pace)
+	var next:=G.walk(s,path,pos,fraction*pace,-1,p.get("pace",0.))
 	if outside(p) and s.sites.has(p.site):
 		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
 			next=pos+fraction/approach_ticks(s,p)

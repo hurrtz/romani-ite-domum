@@ -7,6 +7,7 @@ const HZ := Calendar.HZ
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
 const STORE_LIMIT := 32
+const GEAR_LIMIT := 4
 const SUPPER := 42 * HZ
 
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
@@ -421,17 +422,21 @@ func dispatch() -> void:
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
 		for out in Book.products(b.kind):
-			# Save raw materials for construction. The workshops also
-			# hold a rack locally and can supply the next class directly.
-			var limit:=4 if out in Book.SHELVES.Gear else STORE_LIMIT
+			# Save raw materials for construction. A maker of ordinary
+			# goods rests when the reserve is complete, so everything
+			# in its rack has a place at the Hall. Gear beyond four
+			# pieces stays with its maker.
 			var home:=depot(cell)
-			var space := limit - amount(home, out) - incoming(home, out)
+			var space := reserve(out) - amount(home, out) - incoming(home, out)
 			for n in range(mini(available(cell, out), space)):
 				request(cell, home, out)
 				if s.freight.size() >= capacity:
 					s.last_supplier = cell
 					return
 	s.erase("last_supplier")
+
+func reserve(good: String) -> int:
+	return GEAR_LIMIT if good in Book.SHELVES.Gear else STORE_LIMIT+LOCAL_LIMIT
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, households())
@@ -479,7 +484,13 @@ func producing(cell: int) -> bool:
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	return full_store(cell)=="" and missing(cell).is_empty()
 
+# Nothing more of this product can be put away: the Hall already
+# keeps its reserve of it, or the rack here is full.
 func full_store(cell: int) -> String:
+	var enough:=stocked(cell)
+	return enough if enough else rack_full(cell)
+
+func rack_full(cell: int) -> String:
 	var recipe: Dictionary = Book.RECIPES[s.sites[cell].kind]
 	if amount(cell,recipe.out)>=LOCAL_LIMIT:
 		return recipe.out
@@ -487,6 +498,20 @@ func full_store(cell: int) -> String:
 		for good in recipe.also:
 			if amount(cell,good)>=LOCAL_LIMIT:
 				return good
+	return ""
+
+# The Hall keeps a reserve of every ordinary product: the 32 it always
+# held and the six of a rack, which used to stay behind at the maker
+# with nobody coming for them. Count what stands at the Hall, what is
+# on the road to it and what still waits here. The maker rests at that
+# point and everything made has a place at the Hall.
+func stocked(cell: int) -> String:
+	var home:=depot(cell)
+	for out in Book.products(s.sites[cell].kind):
+		if out in Book.SHELVES.Gear:
+			continue
+		if amount(home,out)+incoming(home,out)+available(cell,out)>=reserve(out):
+			return out
 	return ""
 
 func deposit(b: Dictionary, goods: Dictionary) -> void:

@@ -165,18 +165,51 @@ static func duration(route:Array,paving:Dictionary,rise:=PackedByteArray()) -> i
 		cost+=time_cost(route[i-1],route[i],paving,rise)
 	return cost
 
-# Spend the remainder of this step at the next edge's pace. Rendering
-# uses the identical operation with a fractional budget between ticks.
-static func walk(s:Dictionary,path:Array,pos:float,budget:float,until:=-1) -> float:
+static func span(a:int,b:int) -> float:
+	return 1. if b-a in STEPS else sqrt(2.)
+
+# Time for one plot of ground at the even pace of a whole walk. Paving
+# and slopes shorten or lengthen the trip. They never change the stride
+# from one plot to the next, so nobody lurches ahead on a stone.
+static func tempo(s:Dictionary,path:Array,reverse:=false) -> float:
+	var cost:=0.
+	var length:=0.
+	var rise:PackedByteArray=s.get("rise",PackedByteArray())
+	for i in range(1,path.size()):
+		cost+=time_cost(path[i],path[i-1],s.paving,rise) if reverse else time_cost(path[i-1],path[i],s.paving,rise)
+		length+=span(path[i-1],path[i])
+	return cost/length if length else 10.
+
+# Spend this step at the pace of the trip. Rendering uses the identical
+# operation with a fractional budget between ticks. A walker who noted
+# the pace on setting out passes it in and keeps it to the end.
+static func walk(s:Dictionary,path:Array,pos:float,budget:float,until:=-1,pace:=0.) -> float:
 	var end:=until if until>=0 else path.size()-1
+	if pos>=end or budget<=0.:return pos
+	if pace<=0.:pace=tempo(s,path)
 	while pos<end and budget>0.:
 		var i:=floori(pos)
-		var rate:=time_cost(path[i],path[i+1],s.paving,s.get("rise",PackedByteArray()))
+		var rate:=pace*span(path[i],path[i+1])
 		var needed:float=(i+1.-pos)*rate
 		if budget+.000001<needed:return pos+budget/rate
 		budget-=needed
 		pos=i+1.
 	return pos
+
+# Cover a distance of ground along a road towards a plot. Return the
+# new position and the part of the distance that was left over.
+static func cover(path:Array,pos:float,target:int,reach:float) -> Array:
+	while reach>0. and pos!=target:
+		var ahead:=target>pos
+		var i:=floori(pos) if ahead else ceili(pos)-1
+		var stop:=float(i+1 if ahead else i)
+		var length:=span(path[i],path[i+1])
+		var room:=absf(stop-pos)*length
+		if reach+.000001<room:
+			return [pos+(reach if ahead else -reach)/length,0.]
+		reach=maxf(0.,reach-room)
+		pos=stop
+	return [pos,reach]
 
 # Road links have the same key in either direction. A null index means open
 # terrain for a proposed road, animal trail or mainland search.

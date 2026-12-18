@@ -17,7 +17,6 @@ func run() -> void:
 		var dest := G.at(0,1) if n%2==0 else G.at(-1,0)
 		assert(sim.pave(start,dest)=="")
 		if n%2:assert(sim.pave(dest,sim.front(G.HOME))=="")
-		assert(sim.Posts.quota(sim,dest,3)=="")
 		sim.put(src,"lodge",true)
 		sim.s.sites[src].paused = true
 		sim.s.sites[src].stock.log = 20
@@ -27,6 +26,7 @@ func run() -> void:
 		game.replace_game(sim,G.pos(start),3.2)
 		game.set_speed(0)
 		var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.has(start) and c.line.has(dest)).front()
+		assert(sim.Posts.quota(sim,p.id,3)=="")
 		var keeper: int=-1
 		var phases := {}
 		var angles := {}
@@ -43,14 +43,20 @@ func run() -> void:
 				if p.velocity: angles[rig.row]=true
 				continue
 			var animal: Dictionary=sim.s.mules[p.pack]
-			if animal.phase!="ready" or sim.s.posts[animal.site].crew.is_empty(): continue
-			var person: Dictionary=sim.s.people[sim.s.posts[animal.site].crew.front()]
-			var care:=Life.Errands.care(sim.s,person,0.)
+			if animal.phase!="ready": continue
+			# One of the crew that waits beside the animal looks after it.
+			var person:={}
+			var care:={}
+			for id in p.crew:
+				care=Life.Errands.care(sim.s,sim.s.people[id],0.)
+				if care:
+					person=sim.s.people[id]
+					break
 			if not care or care.animal.id!=animal.id: continue
 			var foot:=Life.Errands.locate(sim.s,person,0.)
 			var offset: Vector2=care.offset
 			var rig: Dictionary=care.rig
-			assert(foot-offset==Life.Errands.locate(sim.s,animal,0.))
+			assert((foot-offset).is_equal_approx(Life.Errands.locate(sim.s,animal,0.)))
 			assert(Citizen.task(sim,person)=="Tending the mule")
 			assert(rig.frame>=16 and rig.frame<24)
 			for full in [Vector2(28,6),Vector2(28,-6),Vector2(28,8),Vector2(-28,8),Vector2(-28,6),Vector2(-28,-6)]:
@@ -76,7 +82,7 @@ func run() -> void:
 		await restore_shot("pet%d"%n,"pet%d-loaded"%n)
 		var s: Dictionary=game.sim.s
 		assert(Life.Errands.care(s,s.people[keeper],0.))
-		assert(game.sim.Posts.quota(game.sim,s.people[keeper].site,0)=="")
+		assert(game.sim.Posts.quota(game.sim,game.sim.Posts.of(s,keeper).id,0)=="")
 		assert(not Life.Errands.care(s,s.people[keeper],0.))
 	assert(touched>=192 and max_gap<3.0)
 	print("PASS harness, rein, idle handler, %d touches within %.2f pixels of the moving muzzle, all sides and reload"%[touched,max_gap])

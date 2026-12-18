@@ -72,6 +72,16 @@ var subject := -1
 var parcel := -1
 var citizen := -1
 var show_marker := false
+# Where everybody on road duty was last drawn. A carrier is first one
+# of a team, then alone, then waiting, and each of those has its own
+# idea of where the feet belong. Whatever the change, the figure walks
+# from where it stood, at the pace of its road and never faster.
+const WALK := 12.5
+var trail := {}
+var trail_time := -1.0
+var trail_step := 0.0
+var trail_seen := {}
+var lagging := {}
 var tracking := false
 var sight := Rect2()
 var field_mask := Rect2()
@@ -80,6 +90,7 @@ var soil_offset:=Vector2.ZERO
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model:
 		staff.clear()
+		trail.clear()
 	if town != model or static_revision != town.revision or season != town.season():
 		model = town
 		static_revision = town.revision
@@ -199,7 +210,7 @@ func collect_roadside(objects: Array) -> void:
 			# stop, including the rear member of a three-person lift.
 			objects.append([pole.y-19, "flag", pole, r])
 			if queues.has(r):
-				objects.append([pole.y+29,"stack",G.pos(r),r,queues[r]])
+				objects.append([G.pos(r).y+Freight.PILE.y,"stack",G.pos(r),r,queues[r]])
 	for r in queues:
 		if not model.sections.flags.has(r):
 			var p := G.pos(r)
@@ -211,8 +222,11 @@ static func queue_spot(cell: int, slot: int) -> Vector2:
 
 func draw_queue(p: Vector2, goods: Dictionary) -> void:
 	var places:=goods.keys()
-	places.sort()
-	Freight.battens(self,p,places)
+	# One pile on the ground, drawn from the back row to the front.
+	places.sort_custom(func(a,b):
+		var first:=Freight.rack(a)
+		var second:=Freight.rack(b)
+		return first.y<second.y or (first.y==second.y and first.x<second.x))
 	for i in places:
 		var point:=p+Freight.rack(i)
 		var good:String=model.s.freight[goods[i]].good
@@ -280,6 +294,15 @@ func _draw() -> void:
 	staff.clear()
 	arrivals.clear()
 	walkers.clear()
+	var now: float=model.s.tick+fraction
+	trail_step=now-trail_time
+	# After a loaded save, a jump in time or a long stall start afresh.
+	if trail_step<0. or trail_step>1.5:
+		trail.clear()
+		trail_step=0.
+	trail_time=now
+	trail_seen={}
+	lagging.clear()
 	Errands.collect(self,objects)
 	Fauna.collect(self,objects)
 	for cell in farms:
@@ -358,9 +381,23 @@ func _draw() -> void:
 			v *= -1.0
 		var stance: Dictionary=traffic[person.id]
 		if person.loaded or Haul.finished(model.s,person):v=stance.axis
-		var p: Vector2=stance.centre
-		if not visible_area.has_point(p):
+		if not visible_area.has_point(stance.centre):
 			continue
+		# Each pair of feet keeps the pace of the road. The load stays
+		# between the hands that hold it.
+		var track:=Haul.track(person)
+		var link:=Errands.Way.link(track,clampi(floori(person.position-.5*person.velocity),0,track.size()-2))
+		var pace:=absf(person.velocity)*link*1.12
+		var p:=Vector2.ZERO
+		for i in stance.feet.size():
+			var foot:=follow(person.staff[i],stance.feet[i],pace)
+			if foot.distance_squared_to(stance.feet[i])>1.:
+				lagging[person.id]=true
+			stance.feet[i]=foot
+			p+=foot
+		p/=stance.feet.size()
+		if person.mule and stance.animal.is_finite():
+			stance.animal=follow(-1-person.pack,stance.animal,pace)
 		Doors.approach(arrivals,model,person,p,fraction)
 		var indoors:=Haul.inside(model.s,person,fraction)
 		var hands := Haul.hands(model.s,person)
@@ -379,6 +416,9 @@ func _draw() -> void:
 		if indoors>=0 and hands==1:continue
 		carriers[person.id] = p
 		objects.append([layer,"person",p,person,v])
+	for key in trail.keys():
+		if not trail_seen.has(key):
+			trail.erase(key)
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := G.pos(focus) if inspected else Vector2.ZERO
@@ -547,13 +587,6 @@ func _draw() -> void:
 	mark_parcel()
 	place_on_ground(Vector2.ZERO)
 
-# Give each approach its own spot around the pole. A team shares a lane,
-# so a turn never swaps the mule from one side of the driver to the other.
-static func handoff(v: Vector2) -> Vector2:
-	if v.x==0 or v.y==0:return v.normalized()*23.
-	if v.y<0:return Vector2(-24,-13) if v.x<0 else Vector2(16,-12)
-	return Vector2(-16,12) if v.x<0 else Vector2(24,13)
-
 static func has_animal(p: Dictionary,town) -> bool:
 	return Haul.animal(town.s,p)
 
@@ -599,45 +632,16 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	var count:=Haul.hands(s,person)
 	var axis:=road_direction(person,alpha)*(1. if person.forward else -1.)
 	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
-	var line:=Haul.track(person)
-	var length:=line.size()-1
-	var u:=Haul.along(person,alpha)*length
-	for first in [true,false]:
-		var d:=u if first else length-u
-		if d>=1.:continue
-		var cell:int=line.front() if first else line.back()
-		if not s.markers.has(cell):continue
-		var slot:=Freight.slot(s,person,first==person.forward)
-		if slot<0:continue
-		# Walk up to the shelf. Turn timber parallel to the rack before
-		# stooping so the whole team, wrists and log arrive together.
-		var point:=Freight.landing(s,person,alpha,cell,slot,first==person.forward)
-		var road:int=line[1] if first else line[-2]
-		var street:=(G.pos(road)-G.pos(cell)).normalized()
-		var delta:=street if first==person.forward else -street
-		var side:=1. if delta.x>0 or (not delta.x and delta.y>0) else -1.
-		var weight:=1.-smoothstep(0.,.69,d)
-		axis=Vector2.from_angle(lerp_angle(axis.angle(),0. if side>0 else PI,weight))
-		if weight==1.:axis=Vector2.RIGHT*side
-		# Replace just the endpoint of the interpolated walk. Blending
-		# the whole moving body toward it would double the stride.
-		var base:=G.pos(cell)+endpoint(person,town,cell,road)
-		if animal.is_finite():
-			var pack:=point+Vector2(9.*side,10.) if person.mule else point+Vector2(0.,7.)
-			var old:Vector2=team_offset(person,town,alpha)
-			var here:=pack+street*24.
-			centre+=(here-base-old*.5)*(1.-d)
-			animal+=(pack-base+old*.5)*(1.-d)
-		else:
-			centre+=(point+Vector2(0,7)-base)*(1.-d)
 	var feet:=Freight.formation(centre,axis,count)
 	if not person.mule and animal.is_finite():
 		var shift:=Freight.transfer(s,person,alpha)
 		animal=animal.lerp(Vector2(shift.x,shift.y+7),shift.z)
 	var group:=Haul.gather(s,person,alpha)
 	if group<1.0 and person.has("staff"):
+		# Everybody steps from, or back to, their own place in the file
+		# beside the road, wherever along it the team has come to stand.
 		var path:=Haul.track(person)
-		var cell:int=person.post if person.job>=0 else path[roundi(person.position)]
+		var cell:int=path[roundi(person.position)]
 		var road:int=path[1] if path.front()==cell else path[-2]
 		centre=Vector2.ZERO
 		for i in feet.size():
@@ -657,11 +661,14 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 	var v:=G.pos(road)-G.pos(cell)
 	var size:=Haul.hands(town.s,person)
 	if not town.s.sites.has(cell):
-		# Keep a long load clear of the waiting rail. The closest
-		# carrier remains by the parcel, the rest stand on the street.
-		if size>1 and Haul.track(person).size()>2:
-			return v.normalized()*(34. if size==2 else 38.) + Vector2(0,signf(v.y)*5.)
-		return handoff(v)+v.normalized()*5.
+		# Everybody stops on their own road, short of the pile in the
+		# middle of the flag's plot. The nearest pair of hands stands
+		# within reach of it, the rest of a team and a pack animal
+		# behind them in line. Nobody steps aside for another road.
+		var first:=Freight.REACH
+		if has_animal(person,town):
+			return v.normalized()*(first+14.5)
+		return v.normalized()*(first+(17.89 if size==3 else (13.42 if size==2 else 0.)))
 	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
@@ -677,7 +684,7 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	var forward:bool=person.forward if person.loaded or person.job<0 else not person.forward
 	if person.velocity: forward=person.velocity>0
 	var lane:=4.9 if forward else -4.9
-	var point:=Errands.Way.street(path,u,start,end,lane)
+	var point:=Errands.Way.steady(path,u,start,end,lane)
 	if has_animal(person,town):
 		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)
 		if town.s.sites.has(path.back()):clearance=minf(clearance,path.size()-1-u)
@@ -740,10 +747,23 @@ func find_person(at: Vector2) -> int:
 				closest = delta.length_squared()
 	return nearest
 
+# Follow a place at no more than the given pace, in plots of screen
+# per step of the town. Standing figures step aside at a walk.
+func follow(key: int, target: Vector2, pace: float) -> Vector2:
+	if not target.is_finite():
+		return target
+	trail_seen[key]=true
+	if trail.has(key):
+		target=trail[key].move_toward(target,maxf(pace,WALK)*trail_step)
+	trail[key]=target
+	return target
+
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle := (1 if direction.x < 0 else 0) + (2 if direction.y < 0 else 0)
-	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0
+	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0 or lagging.has(person.id)
 	var frame := Haul.stride(model,person,fraction)
+	if lagging.has(person.id) and not person.velocity:
+		frame=floori((model.s.tick+fraction)*2.)%8
 	var load := Haul.outside(model.s,person)
 	var carrying: bool = load!="" and not has_animal(person,model)
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)

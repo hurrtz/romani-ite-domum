@@ -8,6 +8,7 @@ const Trades=Village.Trades
 const Residents=Village.Residents
 const Assignments=Village.Assignments
 const Relay=Village.Relay
+const Posts=Village.Posts
 
 # Validate the stored journey before any component tries to sample it.
 # Old saves could remove a road during a recall. Fronts remaps those
@@ -19,6 +20,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
 	var animal: bool=G.hall(s,p.home)
+	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
 	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
 	if p.since>s.tick:
 		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
@@ -69,6 +71,10 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	if p.has("outing") and not Residents.Field.valid(s,p):return false
 	if p.has("last_lane") and (p.duty!="flag" or not p.last_lane is int or p.last_lane<0 or p.last_lane>=s.badges):
 		return false
+	if p.has("rank") and (p.duty!="flag" or not p.rank is int or p.rank<0 or p.rank>2):
+		return false
+	if p.has("road") and (p.duty!="flag" or p.phase!="back" or not p.road is int or p.road<0 or p.road>=s.badges):
+		return false
 	if p.phase=="idle":
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
 	if p.seat<0 or not s.land.has(p.site): return false
@@ -93,14 +99,17 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	# A cancelled apprentice walks home before collecting any tool.
 	return p.role==Trades.WATER or p.trade==p.role or (p.phase=="back" and p.trade=="")
 
-static func roster(s: Dictionary, address: int, team: Array, duty: String, assigned: Dictionary) -> int:
+# A workshop crew belongs to one address. A road crew may stand at
+# any plot of its own road: beside the middle or at either flag.
+static func roster(s: Dictionary, address, team: Array, duty: String, assigned: Dictionary) -> int:
 	var bits:=0
 	var seats:={}
 	for i in team.size():
 		var id=team[i]
 		if not id is int or assigned.has(id) or not s.people.has(id): return -1
 		var p: Dictionary=s.people[id]
-		if p.phase in ["idle","watch","back"] or seats.has(p.seat) or p.duty!=duty or p.site!=address:
+		var elsewhere: bool=p.site not in address if address is Array else p.site!=address
+		if p.phase in ["idle","watch","back"] or seats.has(p.seat) or p.duty!=duty or elsewhere:
 			return -1
 		seats[p.seat]=true
 		if duty!="flag" and (p.seat!=i or p.kind!=s.sites[address].kind): return -1
@@ -134,15 +143,17 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
 	return not seen.is_empty() and seen.size()==s.people.size()
 
-static func posts(s: Dictionary, assigned: Dictionary) -> bool:
-	if s.posts.size()!=s.markers.size(): return false
-	for cell in s.posts:
-		var b=s.posts[cell]
-		if not s.markers.has(cell) or not b is Dictionary or not b.get("crew") is Array or b.crew.size()>3: return false
+# Every stretch carries its own crew. Only a road between two flags
+# takes a number from the player. A doorstep stays automatic.
+static func crews(s: Dictionary, assigned: Dictionary) -> bool:
+	if s.has("posts"): return false
+	for b in s.carriers:
+		if not b.get("crew") is Array or b.crew.size()>3: return false
 		if not b.get("quota") is int or b.quota< -1 or b.quota>3: return false
+		if b.quota>=0 and not Posts.road(s,b): return false
 		if not b.get("need") is int or b.need<0 or b.need>3: return false
 		if not b.get("last") is int or b.last<0 or b.last>s.tick or not b.get("finishing",false) is bool: return false
-		if roster(s,cell,b.crew,"flag",assigned)<0: return false
+		if roster(s,b.line,b.crew,"flag",assigned)<0: return false
 	return true
 
 static func guards(s: Dictionary, assigned: Dictionary) -> bool:
@@ -165,9 +176,10 @@ static func animals(s: Dictionary, graph) -> bool:
 		if not a is Dictionary or not a.get("id") is int or a.id!=i or not a.get("tack") is bool: return false
 		if not a.get("home") is int or not G.hall(s,a.home) or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
 		if not route(s,graph,a): return false
+		if a.has("road") and (a.phase!="back" or not a.road is int or a.road<0 or a.road>=s.badges): return false
 		if a.phase=="idle":
 			if a.site!=-1: return false
-		elif a.phase!="back" and not s.posts.has(a.site): return false
+		elif a.phase!="back" and not s.roads.has(a.site): return false
 		if a.tack: tack+=1
 	return tack==s.get("rigged",0)
 
@@ -192,7 +204,7 @@ static func teams(s: Dictionary) -> bool:
 		if not lane.has("staff"):
 			if lane.has("post") or lane.job>=0 or lane.wait: return false
 			continue
-		if not lane.staff is Array or not s.posts.has(lane.get("post")): return false
+		if not lane.staff is Array or not lane.get("post") is int or not Relay.FlagStore.track(lane).has(lane.post): return false
 		var required:=Relay.hands(s,lane)
 		if lane.job<0:
 			if not lane.has("receipt") or lane.receipt.mule!=lane.mule: return false
@@ -213,7 +225,7 @@ static func teams(s: Dictionary) -> bool:
 	return Relay.FlagStore.new(s).valid(s)
 
 static func valid(s: Dictionary) -> bool:
-	if not s.get("people") is Dictionary or not s.get("posts") is Dictionary or not s.get("equipment") is Dictionary: return false
+	if not s.get("people") is Dictionary or not s.get("equipment") is Dictionary: return false
 	if not s.get("next_person") is int or s.next_person<0 or s.has("returning"): return false
 	if s.equipment.size()!=Trades.LABELS.size(): return false
 	if s.has("tool_orders"):
@@ -240,7 +252,7 @@ static func valid(s: Dictionary) -> bool:
 	for id in s.people:
 		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
 	var assigned:={}
-	if not households(s,assigned) or not posts(s,assigned) or not guards(s,assigned): return false
+	if not households(s,assigned) or not crews(s,assigned) or not guards(s,assigned): return false
 	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false

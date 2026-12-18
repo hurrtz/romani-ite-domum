@@ -69,7 +69,7 @@ func _init() -> void:
 			if key==first_id: stops[p.badge]=true
 			if p.line.size()<4 or p.job!=key: continue
 			var stage: String=""
-			if not p.loaded and p.velocity and 1.0<p.position and p.position<2.0:
+			if not p.loaded and p.velocity and p.position!=floorf(p.position):
 				stage="approach"
 			elif p.loaded and not p.mule:
 				if p.wait==3: stage="lift"

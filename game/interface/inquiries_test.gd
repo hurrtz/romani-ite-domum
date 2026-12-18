@@ -55,7 +55,9 @@ func run() -> void:
 	var last:=0.0
 	var advanced:=false
 	var handoff:=false
-	for i in 200:
+	# The first planks now arrive while these still lie in the Hall, so
+	# follow them over the whole way.
+	for i in 400:
 		if not s.freight.has(planks.parcel):
 			break
 		var load: Dictionary=s.freight[planks.parcel]

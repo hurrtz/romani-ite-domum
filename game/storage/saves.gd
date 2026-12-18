@@ -14,7 +14,8 @@ const Settlement = preload("settlement.gd")
 const Visitors = preload("visitors.gd")
 const Fronts = preload("fronts.gd")
 const OldGrid=preload("old_grid.gd")
-const VERSION := 9
+const RoadCrews=preload("road_crews.gd")
+const VERSION := 10
 # Only versions six and seven have the old 42-tool Hall. Keep this
 # migration independent of future changes to the founding inventory.
 const FAIR_KITS := [
@@ -69,50 +70,63 @@ func island(s: Dictionary) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=8:
-		if not OldGrid.upgrade(envelope.get("state")):return false
+	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=9:
+		if envelope.version<=8 and not OldGrid.upgrade(envelope.get("state")):return false
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
 		for town in towns:
-			if envelope.version == 1:
-				if not Transport.upgrade(town):
-					return false
-				Garrison.upgrade(town)
-				Landmarks.populate(town,Village.HALL_RADIUS)
-			if envelope.version<3:
-				preload("../core/blueprints.gd").upgrade(town)
-			if envelope.version<5:
-				town.options = Village.Options.STANDARD.duplicate()
-			if not town.has("rise"):Village.Relief.start(town)
-			if not town.get("markers") is Dictionary:
-				return false
-			if not town.has("people"):
-				Village.Streets.survey(town,true)
-			if envelope.version<4:
-				town.merge({"stumps":{},"plots":{}})
-				if not town.get("landmarks") is Dictionary:
-					return false
-				Village.Wildlife.start(town)
-			# Earlier stumps were still solid trees. Retain the date of
-			# felling for the forester and immediately release the land.
-			if not town.get("stumps") is Dictionary:return false
-			for plot in town.stumps:
-				if town.land.get(plot)=="tree":town.land[plot]=""
-			if not Village.Granite.upgrade(town):return false
-			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
-				return false
-			if envelope.version in [6,7]:
-				if not town.get("equipment") is Dictionary:
-					return false
-				for key in FAIR_KITS:
-					if not town.equipment.has(key):
-						town.equipment[key]=1
-			if envelope.version>=6 and not preload("old_classes.gd").upgrade(town):return false
-			if envelope.version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
+			if not earlier(envelope.version,town):
 				return false
 		envelope.version = VERSION
 	return valid(envelope)
+
+# One town through every older format in turn. Version 9 only moves
+# the crews from the flags onto the roads.
+func earlier(version: int, town: Dictionary) -> bool:
+	if version == 1:
+		if not Transport.upgrade(town):
+			return false
+		Garrison.upgrade(town)
+		Landmarks.populate(town,Village.HALL_RADIUS)
+	if version<3:
+		preload("../core/blueprints.gd").upgrade(town)
+	if version<5:
+		town.options = Village.Options.STANDARD.duplicate()
+	if version<=8:
+		if not town.has("rise"):Village.Relief.start(town)
+		if not town.get("markers") is Dictionary:
+			return false
+		if not town.has("people"):
+			Village.Streets.survey(town,true)
+	if version<4:
+		town.merge({"stumps":{},"plots":{}})
+		if not town.get("landmarks") is Dictionary:
+			return false
+		Village.Wildlife.start(town)
+	if version<=8:
+		# Earlier stumps were still solid trees. Retain the date of
+		# felling for the forester and immediately release the land.
+		if not town.get("stumps") is Dictionary:return false
+		for plot in town.stumps:
+			if town.land.get(plot)=="tree":town.land[plot]=""
+		if not Village.Granite.upgrade(town):return false
+	if version==9 and (not Village.Vision.valid(town) or not Village.Relief.valid(town) or not Village.Entrances.valid(town)):
+		return false
+	if not island(town) or (version<=5 and not Founders.upgrade(town)):
+		return false
+	if not RoadCrews.upgrade(town):
+		return false
+	if version in [6,7]:
+		if not town.get("equipment") is Dictionary:
+			return false
+		for key in FAIR_KITS:
+			if not town.equipment.has(key):
+				town.equipment[key]=1
+	if version>=6 and version<=8 and not preload("old_classes.gd").upgrade(town):return false
+	if version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
+		return false
+	return true
 
 func read_file(filename: String) -> Dictionary:
 	var result := decode(filename,MAX_BYTES)

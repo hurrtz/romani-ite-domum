@@ -6,18 +6,21 @@ const Life=preload("life.gd")
 const Errands=Life.Errands
 const Doors=Life.Doors
 const Way=Errands.Way
+const LIMIT:=26.
 var steps:=0
 var yards:=0
 var guards:=0
 var phases:={}
 var widest:=0.
+var verge:=0.
+var roadside:=0
 
 func vertex(s:Dictionary, cell:int) -> Vector2:
 	return G.pos(cell)+(Doors.entry(s,cell) if s.sites.has(cell) else Vector2.ZERO)
 
 # Compare the foot to the painted street, independently of the curve
 # sampler. Use the private yard only at the two ends of the journey.
-func inspect(town, path:Array, foot:Vector2, u:float) -> void:
+func inspect(town, path:Array, foot:Vector2, u:float, crew:={}) -> void:
 	var s:Dictionary=town.s
 	var last:=path.size()-1
 	var i:=clampi(floori(u),0,last-1)
@@ -30,11 +33,16 @@ func inspect(town, path:Array, foot:Vector2, u:float) -> void:
 		if s.sites.has(b):assert(k+1==last and town.front(b)==a)
 		var point:=Geometry2D.get_closest_point_to_segment(foot,vertex(s,a),vertex(s,b))
 		distance=minf(distance,point.distance_to(foot))
-	# A spot on the rail is part of the flag. On horizontal streets the
-	# very tip of a neighbouring plot can also touch the centre line.
-	for n in [0,last]:
-		var cell:int=path[n]
-		if s.markers.has(cell) and absf(n-u)<.58 and foot.distance_to(G.pos(cell))<46.:return
+	# A road crew waits on the verge beside its road and a pack animal
+	# behind the file. The walk joins and leaves the lane there.
+	if crew and minf(u,last-u)<1.5:
+		for k in crew.line.size()-1:
+			var point:=Geometry2D.get_closest_point_to_segment(foot,vertex(s,crew.line[k]),vertex(s,crew.line[k+1]))
+			distance=minf(distance,point.distance_to(foot))
+		assert(distance<LIMIT,str([path,u,foot,distance]))
+		verge=maxf(verge,distance)
+		roadside+=1
+		return
 	var cell:=G.pick(foot)
 	if s.sites.has(cell) and cell not in path:
 		var offset:=G.unproject(foot-G.pos(cell)).abs()
@@ -63,7 +71,7 @@ func travellers(town, fraction:float) -> void:
 					assert((line[i]-G.pos(p.site)).length()>=28.)
 				yards+=1
 				continue
-		inspect(town,p.path,foot,u)
+		inspect(town,p.path,foot,u,Errands.crew(s,p) if p.get("duty")=="flag" or p.home==G.HOME else {})
 	for g in s.guards:
 		if g.path:
 			inspect(town,g.path,Life.Watch.road(s,g,fraction),G.walk(s,g.path,g.position,fraction))
@@ -80,6 +88,6 @@ func _init() -> void:
 			travellers(town,(tick%9)/9.)
 		assert(town.Garrison.roster(town.s,plot).size()==2)
 	assert(phases.has_all(["fetch","out","post","back"]))
-	assert(steps>18000 and yards>100 and guards>160,str([steps,yards,guards]))
-	print("PASS %d street positions within %.1f pixels, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,yards,guards])
+	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))
+	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,roadside,verge,yards,guards])
 	quit()

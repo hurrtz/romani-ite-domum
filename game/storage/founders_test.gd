@@ -22,7 +22,7 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	s.sites.erase(sim.of_kind("terrace"))
-	for field in ["roads","markers","links","posts","people"]: s[field].clear()
+	for field in ["roads","markers","links","people"]: s[field].clear()
 	s.carriers=[]
 	var original:=historical(s)
 	var bare:=original.duplicate(true)

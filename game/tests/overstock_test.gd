@@ -45,8 +45,13 @@ func _init() -> void:
 		if blocked<0:
 			if not sim.s.sites[hut].ready or sim.full_store(hut)!="hide":
 				continue
-			if sim.total_stock().meat or sim.amount(G.HOME,"hide")<sim.STORE_LIMIT:
+			if sim.total_stock().meat or sim.amount(G.HOME,"hide")<sim.reserve("hide"):
 				continue
+			# The hunter rests because the Hall keeps its reserve. Every
+			# hide was collected first: nothing is left on the rack.
+			assert(sim.stocked(hut)=="hide" and sim.rack_full(hut)=="" and sim.amount(hut,"hide")==0)
+			assert(sim.amount(G.HOME,"hide")==sim.STORE_LIMIT+sim.LOCAL_LIMIT)
+			assert(sim.status(hut)=="The Hall has enough hides" and not sim.producing(hut))
 			blocked=tick
 			before=sim.s.made.hide
 			shells=sim.s.shells

@@ -27,6 +27,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 	for p in s.carriers:
 		old[p.line] = p
 	var crew := []
+	var born := []
 	for line in graph.lines:
 		var key: Array = line
 		var p: Dictionary = old.get(key,{})
@@ -34,8 +35,10 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			p = {"line":line, "position":0.0, "velocity":0.0, "job":-1,
 				"extra":-1, "loaded":false, "wait":0, "badge":-1, "mule":false,
 				"runs":0, "forward":true}
+			born.append(p)
 		else:
 			old.erase(key)
+		Posts.enlist(p,s.tick)
 		p.id = crew.size()
 		crew.append(p)
 		if p.job >= 0:
@@ -102,12 +105,70 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			for load_id in [hand.job,hand.extra]:
 				if load_id >= 0:
 					s.freight[load_id].runner = hand.id
+			repost(s,hand)
+	inherit(s,crew,born,old.values())
 	for hand in crew:
 		if hand.badge < 0:
 			hand.badge = s.badges
 			s.badges += 1
 	s.carriers = crew
 	if s.freight:FlagStore.new(s).reconcile(s)
+
+# A team at work on a divided road returns to the middle of its part.
+static func repost(s: Dictionary, hand: Dictionary) -> void:
+	if not hand.has("staff"):
+		return
+	var track:=FlagStore.track(hand)
+	if hand.mule:
+		var animal: Dictionary=s.mules[hand.pack]
+		if not hand.line.has(animal.site):
+			animal.site=Posts.station(hand)
+		hand.post=animal.site
+	elif Posts.road(s,hand):
+		hand.post=Posts.station(hand)
+	elif not track.has(hand.post):
+		hand.post=hand.line.front()
+	for id in hand.staff:
+		s.people[id].site=hand.post
+
+# The crew of a road that a new flag has divided stays with the part
+# it stands on. Both parts keep the number of carriers the player set.
+static func inherit(s: Dictionary, lanes: Array, born: Array, gone: Array) -> void:
+	var before := {}
+	for former in gone:
+		for i in range(1,former.line.size()):
+			before[Sections.edge(former.line[i-1],former.line[i])]=former
+	for p in born:
+		var former: Dictionary=before.get(Sections.edge(p.line[0],p.line[1]),{})
+		if former.has("quota") and Posts.road(s,p):
+			p.quota=former.quota
+	for former in gone:
+		for id in former.get("crew",[]):
+			var member: Dictionary=s.people[id]
+			var home := {}
+			for p in lanes:
+				if id in p.get("staff",[]):
+					if Posts.road(s,p):
+						home=p
+					break
+			for group in [born,lanes]:
+				if home:
+					break
+				for p in group:
+					if p.line.has(member.site) and p.crew.size()<3:
+						home=p
+						break
+			if home.is_empty():
+				# Nowhere to stand, as for the hands of a door that is
+				# gone. The village sends this resident home as soon as
+				# the new network stands.
+				home=lanes.front()
+			var seats:=[0,1,2]
+			for other in home.crew:
+				seats.erase(s.people[other].seat)
+			if member.seat not in seats and seats:
+				member.seat=seats.front()
+			home.crew.append(id)
 
 static func owner(q: Dictionary, graph: RefCounted) -> int:
 	return graph.owner[Sections.edge(q.path[q.cursor], q.path[q.cursor+1])]
@@ -254,16 +315,20 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
-# Leave room for a full stride at a shelf or corner. A mule with
+# Leave room for a full stride at a stop or corner. A mule with
 # provisions, paving and a harness can otherwise slip nearly half a
 # plot downhill in one step. Each bonus still helps at a fast trot.
-static func stride(step:float,cost:int,span:float) -> float:
-	var progress:=step*10./cost*span
+# The tempo is the time for one plot at the even pace of the stretch.
+static func stride(step:float,tempo:float) -> float:
+	var progress:=step*10./tempo
 	if progress>.26:
 		var surplus:=progress-.26
 		progress=.26+surplus/(1.+7.*surplus)
-	return progress/span
+	return progress
 
+# One pace from stop to stop. Paving, slopes, a mule and a good meal
+# set it for the whole stretch. A crew crosses each plot boundary
+# without losing the rest of the step.
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
@@ -285,36 +350,43 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var end:=line.size()-1
 	var index: int = line.find(q.path[q.cursor])
 	assert(index>=0)
-	var target: int = index
-	if p.loaded:
-		target += 1 if p.forward else -1
-	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
-	var backward:=int(target<p.position)
-	var cost:=G.time_cost(line[i+backward],line[i+1-backward],s.paving,s.rise)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
 	if p.get("harness",false):
 		pace *= 1.15
 	if p.loaded:
 		pace *= 1.0-.05*(hands(s,p)-1)
-	var span:=1. if line[i+1]-line[i] in G.STEPS else sqrt(2.)
-	var next := move_toward(p.position,target,stride(pace,cost,span))
-	p.velocity = next - p.position
-	p.position = next
-	# Keep the distance actually travelled, even on the last fractional
-	# step. A renderer can interpolate a full tick up to every stop.
-	if next != target:
-		return
+	var backward: bool=not p.forward if p.loaded else index<p.position
+	var reach:=stride(pace,G.tempo(s,line,backward))
+	var start: float=p.position
 	if not p.loaded:
+		p.position=G.cover(line,p.position,index,reach)[0]
+		p.velocity=p.position-start
+		# Keep the distance actually travelled, even on the last fractional
+		# step. A renderer can interpolate a full tick up to every stop.
+		if p.position!=index:
+			return
 		pickup(s,q)
 		p.loaded = true
 		var gap:=loading_gap(s,p)
 		if p.extra>=0 and not gap:pickup(s,s.freight[p.extra])
 		p.wait = hands(s,p)+gap
 		return
-	pass_edge(town,q)
-	if p.extra >= 0:
-		pass_edge(town,s.freight[p.extra])
-	if target != 0 and target != end:
+	var target:=index
+	while reach>0.:
+		target=index+(1 if p.forward else -1)
+		var moved:=G.cover(line,p.position,target,reach)
+		p.position=moved[0]
+		reach=moved[1]
+		if p.position!=target:
+			break
+		pass_edge(town,q)
+		if p.extra >= 0:
+			pass_edge(town,s.freight[p.extra])
+		index=target
+		if target==0 or target==end:
+			break
+	p.velocity=p.position-start
+	if p.position!=target or (target != 0 and target != end):
 		return
 	p.receipt = receipt(s,p)
 	for id in p.staff:

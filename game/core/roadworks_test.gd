@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim = preload("voyage.gd")
+const Crews = preload("../tests/crews.gd")
 const G = Sim.G
 const Posts=Sim.Posts
 const Disk=preload("../storage/saves.gd")
@@ -17,24 +18,26 @@ func _init() -> void:
 	var door:=G.at(-3,0)
 	assert(sim.pave(start,end)=="" and sim.pave(fork,spur)=="")
 	assert(sim.sections.flags.size()==5)
-	assert(not s.posts.has(G.at(-2,1)) and not s.posts.has(G.at(-1,2)))
+	assert(not s.markers.has(G.at(-2,1)) and not s.markers.has(G.at(-1,2)))
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
 	sim.reindex()
 	var preview:=sim.Roadworks.plan(sim,{fork:true})
 	assert(preview.disconnected.keys()==[door] and preview.cells.size()==3 and preview.lines.size()==3)
 	assert(preview.cells.has_all([fork,G.at(-2,1),G.at(-1,2)]))
-	assert(Posts.quota(sim,start,3)=="" and Posts.quota(sim,fork,2)=="" and Posts.quota(sim,end,1)=="")
+	# Three on the road with the door, for its log. Two on the others at
+	# the fork and one beyond.
+	assert(Crews.around(sim,end,1)=="" and Crews.around(sim,fork,2)=="" and Crews.around(sim,start,3)=="")
 	var edge:=G.edge(start,start+1)
 	s.fortified[edge]=true
 	s.sites[G.HOME].stock.harness=1
 	sim.Relay.harness(sim)
 	var mule: Dictionary=s.mules[0]
-	assert(mule.phase=="out" and mule.path.front()==G.HOME and mule.path.back()==fork and mule.tack)
+	assert(mule.phase=="out" and mule.path.front()==G.HOME and mule.path.back()==G.at(-2,1) and mule.tack)
 	for i in 145: sim.advance()
 	assert(mule.phase=="ready" and s.mules[1].phase=="idle")
-	var released: Array=s.posts[fork].crew+s.posts[start].crew
-	assert(released.size()==5)
+	var released: Array=Crews.at(sim,fork)
+	assert(released.size()==7)
 	s.sites[door].stock={"log":1}
 	var key: int=s.serial
 	sim.request(door,G.HOME,"log")
@@ -106,7 +109,7 @@ func _init() -> void:
 	for id in released: assert(s.people[id].phase=="idle")
 	assert(sim.pave(start,end)=="" and sim.connected(door))
 	assert(not sim.sections.flags.has(fork))
-	assert(Posts.quota(sim,end,3)=="")
+	assert(Crews.around(sim,end,3)=="")
 	for i in 200:
 		sim.advance()
 		if sim.amount(G.HOME,"log")==5: break
@@ -114,7 +117,7 @@ func _init() -> void:
 	assert(sim.add_flag(G.at(-3,2))=="")
 	assert(sim.remove_road(G.at(-3,2))=="" and s.markers.has(start))
 	salvage()
-	print("PASS three-way demolition, cancelled reservation, last load home, five residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
+	print("PASS three-way demolition, cancelled reservation, last load home, seven residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
 
 func salvage() -> void:
@@ -130,7 +133,7 @@ func salvage() -> void:
 	s.sites[source].paused=true
 	sim.reindex()
 	s.fortified[G.edge(source,front)]=true
-	assert(Posts.quota(sim,front,1)=="")
+	assert(Crews.around(sim,front,1)=="")
 	for i in 150: sim.advance()
 	var p: Dictionary=s.carriers[sim.sections.owner[G.edge(source,front)]]
 	assert(p.mule and sim.retire(source)=="")

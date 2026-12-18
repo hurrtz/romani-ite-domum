@@ -169,7 +169,6 @@ func reindex() -> void:
 	for key in s.wear.keys():
 		if not sections.owner.has(key):
 			s.wear.erase(key)
-	Posts.rebuild(s,sections)
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads,sections.owner,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
@@ -177,6 +176,7 @@ func reindex() -> void:
 	update_sight()
 	paths.clear()
 	refresh_land()
+	Posts.stray(self)
 
 # Cutting, planting and quarrying change which plots and footpaths
 # are available without breaking up any of the existing road crews.

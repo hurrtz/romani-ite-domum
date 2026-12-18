@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim=preload("voyage.gd")
+const Crews = preload("../tests/crews.gd")
 const G=Sim.G
 const Store=Sim.Relay.FlagStore
 const Disk=preload("../storage/saves.gd")
@@ -44,7 +45,7 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	assert(path.size()==(3 if shared else 6),str(path))
 	var flag:int=path[-2]
 	var line:Dictionary=s.carriers[sim.sections.owner[G.edge(path[-3],flag)]]
-	for cell in [start,end]:assert(sim.Posts.quota(sim,cell,3)=="")
+	for cell in [start,end]:assert(Crews.around(sim,cell,3)=="")
 	if mule:
 		s.fortified[G.edge(path[-3],flag)]=true
 		sim.Relay.harness(sim)
@@ -58,7 +59,7 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	sim.put(other,"saw",true,false)
 	s.sites[other].paused=true
 	sim.reindex()
-	assert(sim.Posts.quota(sim,remote,0)=="")
+	assert(Crews.around(sim,remote,0)=="")
 	s.sites[to].stock.grain=Store.CAPACITY
 	for i in Store.CAPACITY:
 		sim.request(to,other,"grain")

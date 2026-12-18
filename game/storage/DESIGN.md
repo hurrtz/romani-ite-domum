@@ -52,6 +52,8 @@ Read the [old staffing journey](../core/crews.gd) only for conversion. Validate 
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
 
+**Decision · 2026-12-18.** A walking resident, guard or animal may carry an optional `pace`: the time for one plot at the even pace of the saved route. Reject anything but a positive finite number. An older walk without it derives the value from its route at every step, so no migration is needed.
+
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.
 
 Race saves include a second village dictionary. Verify that it belongs to the guild and uses the same tick before loading either side. Older snapshots without a mode resume in the guided village.
@@ -112,3 +114,9 @@ A pre-v9 Large island keeps `original_coast`. This also applies to authored Larg
 **Decision · 2026-12-18.** [Older classes](old_classes.gd) retire the extra trainer along an actual return path. Retain the old trainee’s identity, the active class clock and any committed tool. A missing weapon means sword. Keep pre-change battles on their original scoring when checking recorded rounds. Validate an optional second Hall against the site table, and check local tool pickup, mule homes and reserve routes against those exact two roots. [Migration cases](old_classes_test.gd) cover a running drill.
 
 **Decision · 2026-12-18.** Keep reports, sampled activity, the selected priority good, the next ordinary dispatch and each carrier’s next ordinary pickup optional. An old save opens with empty history and no preference. Validate [records and report order](records.gd), [carrier turns](transport.gd) and [pending tool orders](settlement.gd) on load. Preserve a partly filled sample window without extrapolating missing history.
+
+## Version 10
+
+**Decision · 2026-12-18.** Crews belong to roads. A lane carries `quota`, `crew`, `last` and `need`, and the state has no `posts` table. A crew member's `site` is a plot on the lane's line and `post` on a working lane is the plot its people return to: the middle of a road, the flag of a doorstep or the place of the animal. A team member may carry a `rank`, and a carrier or animal on the way home the `road` it served. [Validate](settlement.gd) the numbers, unique seats, members on their own line and that only a road has a manual number. A doorstep may hold a crew of its own, always automatic.
+
+[Convert version 9](road_crews.gd) after the older steps. A road takes the larger number of its two flags when both were set by hand and stays automatic otherwise, so no road loses carriers that the player had asked for. People who are carrying stay with their load and join the road that lends hands to their lane. Everybody else joins a road at their old flag, the one they last served first, then a doorstep with room. Whoever finds no place walks home. [Founders](founders.gd) from version 5 and earlier go straight to road crews. The [migration check](road_crews_test.gd) builds the old table from a running town, converts it and plays on.

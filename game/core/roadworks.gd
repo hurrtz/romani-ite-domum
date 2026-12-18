@@ -119,16 +119,15 @@ static func finish(town) -> void:
 			if cut.disconnected.has(cell) or cut.disconnected.has(p.home) or crosses(cut,p.path) or away(town,p,cut):
 				town.Assignments.release(town,b)
 				break
-	for cell in s.posts:
-		var post: Dictionary=s.posts[cell]
-		for id in post.crew.duplicate():
+	for lane in s.carriers:
+		for id in lane.crew.duplicate():
 			var p: Dictionary=s.people[id]
 			if p.phase=="carry": continue
-			if cut.posts.has(cell) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path) or away(town,p,cut):
+			if gone.has(lane.badge) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path) or away(town,p,cut):
 				# Finish walking away from the last doorstep before
 				# changing destinations. Never reverse through the building.
 				if p.phase=="post":return
-				town.Posts.depart(town,post,id)
+				town.Posts.depart(town,lane,id)
 	for p in s.carriers:
 		if not p.has("pack"):continue
 		var animal:Dictionary=s.mules[p.pack]

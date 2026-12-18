@@ -17,22 +17,77 @@ const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
-const PLACES := [Vector2(1,-6),Vector2(-40,-7),Vector2(41,-7)]
-# Leave room between the hitching rails and the eight parcel places.
-# A mule stands within the smaller reach of whoever tends it from PLACES.
-const HITCH := [Vector2(22,-10.5),Vector2(-20,-12),Vector2(-19,-2.5),Vector2(20,-2.5)]
-const HANDLER := [0,0,1,2]
+# A crew waits in a file on the verge of its own road. Along the road
+# the file keeps one order, which is also the order of a team at work,
+# so nobody has to walk round anybody else: seat 0 stands nearest the
+# far flag. Beside the middle of the road the three stand 15 apart. At
+# either flag they queue outwards from the pile, clear of the lanes.
+const VERGE := 10.
+const FILE := 15.
+const QUEUE := [22.,33.,44.]
+const FIELD := Vector2(1,-6)
 const APPROACH:=Way.JOIN
+static var roll_state: Dictionary
+static var roll_lanes: Array
+static var roll_tick := -1
+static var roll := {}
+static var roll_badges := {}
+
+# The road that a carrier or a pack animal belongs to. Looked up once
+# for each step of the town, however many people are drawn.
+static func crew(s: Dictionary, p: Dictionary) -> Dictionary:
+	if roll_tick!=s.tick or not is_same(roll_state,s) or not is_same(roll_lanes,s.carriers):
+		roll_state=s
+		roll_lanes=s.carriers
+		roll_tick=s.tick
+		roll={}
+		roll_badges={}
+		for lane in s.carriers:
+			roll_badges[lane.badge]=lane
+			for id in lane.get("crew",[]):
+				roll[id]=lane
+			if lane.has("pack"):
+				roll[-1-lane.pack]=lane
+	# On the way home the road that was served still tells where the
+	# walk began.
+	return roll.get(-1-p.id if G.hall(s,p.home) else p.id,roll_badges.get(p.get("road",-1),{}))
+
+static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={}) -> Vector2:
+	var line: Array=lane.line
+	var i: int=line.find(cell)
+	if i<0:
+		return Vector2.ZERO
+	if i>0 and i<line.size()-1:
+		var along:=(G.pos(line[i+1])-G.pos(line[i-1])).normalized()
+		var verge:=along.orthogonal()
+		if verge.y<0:
+			verge=-verge
+		# The animal stands at the end of the file, in reach of seat 2.
+		return verge*VERGE+along*(-FILE-28. if animal else FILE*(1-seat))
+	var next: int=line[1] if i==0 else line[-2]
+	var out:=G.pos(next)-G.pos(cell)
+	# The hands of a door queue on the way to its threshold.
+	if s and s.sites.has(next):
+		out+=Doors.entry(s,next)
+	var reach:=out.length()
+	out/=reach
+	var place: int=2-seat if i==0 else seat
+	var distance: float=QUEUE[1 if animal else place]*minf(1.,(reach-26.)/QUEUE[2])
+	# At a flag the animal waits across the road from the queue.
+	return out*distance+out.orthogonal()*(-VERGE-6. if animal else VERGE)
 
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	if person.phase!="ready" or person.duty!="flag": return {}
-	for animal in s.mules:
-		var j: int=animal.id%HITCH.size()
-		if HANDLER[j]!=person.seat: continue
-		var act:=Pack.stroke(s,person,animal,alpha)
-		if act>=0:
-			var offset: Vector2=PLACES[person.seat]-HITCH[j]
-			return {"animal":animal,"offset":offset,"rig":Pack.tend(s,person,animal,offset,act)}
+	var lane:=crew(s,person)
+	if not lane.has("pack"): return {}
+	var animal: Dictionary=s.mules[lane.pack]
+	# Only whoever stands next to the waiting animal can reach it.
+	if animal.phase!="ready" or animal.site!=person.site: return {}
+	var offset:=roadside(lane,person.site,person.seat,false,s)-roadside(lane,person.site,0,true,s)
+	if person.seat!=2 or offset.length()>34.: return {}
+	var act:=Pack.stroke(s,person,animal,alpha)
+	if act>=0:
+		return {"animal":animal,"offset":offset,"rig":Pack.tend(s,person,animal,offset,act)}
 	return {}
 
 static func role(kind: String, i: int, team: int) -> int:
@@ -51,7 +106,7 @@ static func team(p: Dictionary) -> int:
 static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
-		return PLACES[p.seat]
+		return roadside(crew(s,p),p.site,p.seat,false,s)
 	if p.duty=="build":
 		var index:=Brigade.seat(Residents.Trades.Plans.crew(p.kind),p.seat)
 		return Brigade.post(Brigade.size_of(p.kind,s.culture),index)
@@ -76,13 +131,15 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
 	if p.home==cell:
 		return Doors.entry(s,cell)
+	if not s.sites.has(cell) and (G.hall(s,p.home) or p.get("duty")=="flag"):
+		var lane:=crew(s,p)
+		return roadside(lane,cell,p.get("seat",0),G.hall(s,p.home),s) if lane else Vector2.ZERO
 	if p.site==cell:
-		return HITCH[p.id%4] if G.hall(s,p.home) else station(s,p)
+		return station(s,p)
 	if cell==G.HOME: return Doors.entry(s,cell)
 	if s.sites.has(cell):
 		return Doors.entry(s,cell)
-	if G.hall(s,p.home): return HITCH[p.id%4]
-	return PLACES[p.seat%3]
+	return FIELD
 
 # The ordinary road ends at the flag. On the shared last leg, walk
 # through the one entrance to the jetty or a paused job in the woods.
@@ -103,6 +160,10 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	var remaining: float=path.size()-1-u
 	var shoulder:float=3.+p.id%3
 	if p.has("reversing"):shoulder=-shoulder
+	# A carrier or a pack animal keeps the pace of the road all the way
+	# between a door, the file beside its road and a flag.
+	if G.hall(s,p.home) or p.get("duty")=="flag":
+		return Way.steady(path,u,stop(s,p,path.front(),path[1]),stop(s,p,path.back(),path[-2]),shoulder)
 	# Only the first and last approach can use a door, rail or work
 	# station. Do not look up either end in the middle of a street.
 	if u>=APPROACH and remaining>=APPROACH:
@@ -170,13 +231,31 @@ static func collect(on, items: Array) -> void:
 		var facing: int=p.id%2
 		var beat:=floori((s.tick+alpha)*.32+p.id)%8
 		var walking: bool=not p.path.is_empty()
+		# Whoever is on road duty walks from where they stood, at the
+		# pace of the road, whatever they were doing a moment ago.
+		var drift:=Vector2.ZERO
+		if animal or p.get("duty")=="flag":
+			var pace:=0.
+			if walking:
+				var rate:=1.7 if animal else Residents.PACE
+				var here:=Residents.distance(s,p,alpha,rate)
+				var link:=Way.link(p.path,clampi(floori(here),0,p.path.size()-2))
+				pace=absf(Residents.distance(s,p,1.,rate)-p.position)*link*1.12
+			var drawn: Vector2=on.follow(-1-p.id if animal else p.id,loc,pace)
+			drift=loc-drawn
+			loc=drawn
 		var z:=loc.y+3.
 		if walking:
 			var u:=Residents.distance(s,p,alpha,1.7 if animal else Residents.PACE)
 			var remaining: float=p.path.size()-1-u
 			var stride:=point(s,p,u+.02)-point(s,p,u-.02)
+			if stride.length_squared()<.0001:
+				# Waiting at one end of a steady walk: stand, facing the way.
+				stride=point(s,p,minf(u+1.,p.path.size()-1.))-point(s,p,maxf(u-1.,0.))
+				beat=-1
+			else:
+				beat=floori(u*(8 if animal else 12))%8
 			facing=Brigade.facing(stride)
-			beat=floori(u*(8 if animal else 12))%8
 			for i in [0,-1]:
 				var end: int=p.path[i]
 				var d:=u if i==0 else remaining
@@ -204,20 +283,24 @@ static func collect(on, items: Array) -> void:
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
 			continue
+		var stepping:=drift.length_squared()>1.
+		if stepping:
+			facing=Brigade.facing(drift)
+			beat=floori((s.tick+alpha)*2.)%8
 		if animal:
-			items.append([z,"pack",loc,p,facing,beat])
+			items.append([z,"pack",loc,p,facing,beat,stepping])
 			continue
 		if p.duty not in ["flag","field"]:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
 				on.staff.register(key,loc,Relief.lift(s,loc))
 		on.walkers[p.id]=loc
-		var touch:=care(s,p,alpha)
+		var touch:=care(s,p,alpha) if not stepping else {}
 		if touch:
 			in_care[touch.animal.id]=true
 			items.append([z,"tend",loc,p,touch])
 		else:
-			items.append([z,"resident",loc,p,facing,beat])
+			items.append([z,"resident",loc,p,facing,beat,stepping])
 
 static func draw(on, item: Array) -> void:
 	var s: Dictionary=on.model.s
@@ -233,7 +316,9 @@ static func draw(on, item: Array) -> void:
 		return
 	var dir: int=item[4]
 	var beat: int=item[5]
-	var walking: bool=not p.path.is_empty()
+	var walking: bool=(not p.path.is_empty() and beat>=0) or item[6]
+	if beat<0:
+		beat=floori((s.tick+on.fraction)*.32+p.id)%8
 	if G.hall(s,p.home):
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
 		return

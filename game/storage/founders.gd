@@ -5,6 +5,7 @@ const G=Village.G
 const Residents=Village.Residents
 const Relay=Village.Relay
 const Store=Relay.FlagStore
+const Posts=Village.Posts
 
 # Locate the new households on the old island itself. Avoid existing
 # orders, trails, wildlife, landmarks and the scarce coastal plots.
@@ -80,8 +81,9 @@ static func install(town) -> bool:
 # goods needs immediate replacements. Idle posts can hire normally.
 static func crew(town, p: Dictionary, site: int) -> bool:
 	var s: Dictionary=town.s
-	var post: Dictionary=s.posts[site]
 	var need:=Relay.hands(s,p)
+	var post: Dictionary=Posts.host(s,town.sections,p)
+	if post.crew.size()+need>3: post=p
 	if post.crew.size()+need>3: return false
 	var ids:=[]
 	for member in s.people.values():
@@ -99,6 +101,7 @@ static func crew(town, p: Dictionary, site: int) -> bool:
 		person.site=site
 		person.phase="carry"
 		person.seat=post.crew.size()
+		person.rank=ids.find(id)
 		person.last_lane=p.badge
 		post.crew.append(id)
 	if p.mule: s.mules[p.pack].phase="carry"
@@ -125,12 +128,12 @@ static func transport(town) -> void:
 		if Store.grounded(s,q):
 			if q.runner>=0: q.runner=-1
 			var stop: int=q.path[q.cursor]
-			if s.posts.has(stop):
+			if s.markers.has(stop):
 				if occupied.get(stop,0)>=Store.CAPACITY: rebook(s,q)
 				else: occupied[stop]=occupied.get(stop,0)+1
 	for p in s.carriers:
 		var stop:=Store.target(p.line,p.forward)
-		var site: int=stop if s.posts.has(stop) else p.line.front()
+		var site: int=Posts.station(p) if Posts.road(s,p) else p.line.front()
 		if p.mule:
 			var a: Dictionary=s.mules[issued]
 			p.pack=issued
@@ -140,7 +143,7 @@ static func transport(town) -> void:
 			a.tack=p.get("harness",false)
 			if a.tack: saddles-=1
 		var size:=1+int(p.extra>=0)
-		var room: bool=not s.posts.has(stop) or occupied.get(stop,0)+size<=Store.CAPACITY
+		var room: bool=not s.markers.has(stop) or occupied.get(stop,0)+size<=Store.CAPACITY
 		if p.loaded and room and crew(town,p,site):
 			occupied[stop]=occupied.get(stop,0)+size
 			continue
@@ -149,7 +152,7 @@ static func transport(town) -> void:
 			var q: Dictionary=s.freight[key]
 			q.runner=-1
 			var from: int=q.path[q.cursor]
-			if p.loaded and s.posts.has(from):
+			if p.loaded and s.markers.has(from):
 				if occupied.get(from,0)>=Store.CAPACITY: rebook(s,q)
 				else: occupied[from]=occupied.get(from,0)+1
 		p.job=-1

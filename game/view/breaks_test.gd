@@ -12,10 +12,11 @@ func run() -> void:
 		assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
 		var flag:=G.at(-3,1)
 		for b in sim.s.sites.values(): b.paused=true
-		assert(sim.Posts.quota(sim,flag,1)=="")
-		assert(Shift.until(sim,func(): return sim.Posts.waiting(sim.s,sim.s.posts[flag]).size()==1,300))
-		var p: Dictionary=sim.s.people[sim.s.posts[flag].crew.front()]
-		game.replace_game(sim,G.pos(flag),3.2)
+		var road: Dictionary=sim.s.carriers[sim.Posts.at(sim,G.at(-2,1))]
+		assert(sim.Posts.quota(sim,road.id,1)=="")
+		assert(Shift.until(sim,func(): return sim.Posts.waiting(sim.s,road).size()==1,300))
+		var p: Dictionary=sim.s.people[road.crew.front()]
+		game.replace_game(sim,G.pos(sim.Posts.station(road)),3.2)
 		game.set_speed(0)
 		game.act("resident/"+str(p.id))
 		var found := {}

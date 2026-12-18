@@ -1,0 +1,47 @@
+extends RefCounted
+
+# For tests: give every road that meets at a flag the same number of
+# carriers. The player sets one road at a time.
+static func around(sim, flag: int, n: int) -> String:
+	for index in sim.sections.ends.get(flag,[]):
+		if sim.Posts.road(sim.s,sim.s.carriers[index]):
+			var problem: String=sim.Posts.quota(sim,index,n)
+			if problem!="":
+				return problem
+	return ""
+
+# Everybody posted on the roads that meet at a flag.
+static func at(sim, flag: int) -> Array:
+	var people:=[]
+	for index in sim.sections.ends.get(flag,[]):
+		if sim.Posts.road(sim.s,sim.s.carriers[index]):
+			people.append_array(sim.s.carriers[index].crew)
+	return people
+
+# Rewrite a state the way version 9 and earlier kept crews: one table
+# of posts at flags. Each crew goes to a flag of its lane.
+static func old(s: Dictionary, numbers := {}) -> void:
+	s.posts={}
+	for flag in s.markers:
+		s.posts[flag]={"quota":numbers.get(flag,-1),"crew":[],"last":s.tick,"need":0}
+	for lane in s.carriers:
+		var flag: int=lane.line.front() if s.markers.has(lane.line.front()) else lane.line.back()
+		# A crew at work belonged to the flag it was working from.
+		var crew: Array=lane.get("crew",[])
+		for other in s.carriers:
+			if other.has("staff") and other.staff.any(func(id): return id in crew):
+				if s.markers.has(other.post):
+					flag=other.post
+				else:
+					other.post=flag
+		for id in crew:
+			assert(s.posts[flag].crew.size()<3)
+			s.posts[flag].crew.append(id)
+			s.people[id].site=flag
+		for field in ["quota","crew","last","need","finishing"]:
+			lane.erase(field)
+	for p in s.people.values():
+		p.erase("rank")
+		p.erase("road")
+	for m in s.get("mules",[]):
+		m.erase("road")
