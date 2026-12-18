@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Plants=preload("understory.gd")
 const Coast = preload("landscape.gd")
 const Pen = preload("brush.gd")
 const Saves = preload("../storage/saves.gd")
@@ -15,6 +16,21 @@ func run() -> void:
 	assert(Pen.NATURE.PER_BANK==80)
 	for id in 40:
 		assert(Pen.Frames.bounds(Pen.NATURE,id)==Pen.Frames.bounds(Pen.NATURE,id+40))
+	assert(Plants.PATCHES.PER_BANK==4*Plants.BANK)
+	var variants:={}
+	for region in 5:
+		for coast in [false,true]:
+			for wood in [false,true]:
+				for sample in 128:
+					var v:=Plants.variant(region,sample,coast,wood)
+					assert(v>=0 and v<Plants.BANK)
+					if region==2:assert(v/4 in [Plants.Plant.ALOE,Plants.Plant.JUNIPER])
+					if region==3 and coast:assert(v/4==Plants.Plant.IRIS)
+					variants[v]=true
+	assert(variants.size()==Plants.BANK)
+	for v in Plants.BANK:
+		var spring:=Pen.Frames.bounds(Plants.PATCHES,v)
+		for bank in range(1,4):assert(spring==Pen.Frames.bounds(Plants.PATCHES,v+bank*Plants.BANK))
 	var plants := {}
 	for region in 5:
 		for season in 4:

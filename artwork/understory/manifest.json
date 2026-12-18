@@ -1,0 +1,65 @@
+{
+  "source": "Original PixelLab Pro images for Alderwake. Four variants per request in the order received.",
+  "plants": [
+    {
+      "name": "rose",
+      "job": "d390d78b-e210-4e5c-b55b-1243ab1eeb33",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild dog rose shrub with an arched cluster of thorny stems and clusters of pale coral and ivory rosettes nestled among olive green leaves, European hedgerow. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98084,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    },
+    {
+      "name": "bilberry",
+      "job": "f9c0c46a-9011-4b36-8aed-e30188983d0e",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild bilberry shrub bearing clusters of small blue-black berries among many bright spring green leaves, low dense and rounded, woodland edge. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98085,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    },
+    {
+      "name": "fern",
+      "job": "8eab5353-df6b-4541-bc78-8ccee25e6e6b",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a wild fern clump, finely divided feathery yellow-green fronds, curled lighter fiddleheads among them and a tiny cluster of amber chanterelle mushrooms at its base. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98086,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    },
+    {
+      "name": "juniper",
+      "job": "a88c1019-02e5-40eb-973c-58d1a0557c63",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a dwarf juniper with blue-green needles, twisted short grey trunk, tufts of dry straw at its base and little lilac heather flowers, mountain scrub. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98087,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    },
+    {
+      "name": "iris",
+      "job": "8b377ea6-db4a-41d6-aa55-02c07b42dc54",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a low clump of wetland sedges with russet cattails and violet and gold iris flowers, arching thin leaves and soft sage tones, marsh bank. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98088,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    },
+    {
+      "name": "aloe",
+      "job": "cfb40c84-0db4-4fa4-acc4-fe6e3a744666",
+      "description": "One isolated game sprite, exquisite hand-pixelled detailed botanical pixel art of a grouping of desert aloes with rosettes of fleshy sage blue-green leaves, narrow spikes of vermilion flowers, tiny sand coloured stones among dry grasses, sundrenched scrub. Single coherent bushy silhouette viewed from above at a 2:1 isometric angle. Lively, organic and slightly asymmetric. Rich stepped highlights, individual leaf clusters and dark blue-green contact shading at base, light from the upper left. Natural colours and crisp outline in harmony with the landscape of the reference. Fit completely inside transparent canvas. No pot, no border, no house, no characters, no tile, no background. Only the plant.",
+      "width": 112,
+      "height": 88,
+      "seed": 98089,
+      "no_background": true,
+      "ref": "artwork/village/house-aur.png"
+    }
+  ]
+}

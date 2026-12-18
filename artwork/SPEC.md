@@ -138,6 +138,8 @@ Generate [crown profiles](../game/art/crowns.gd) from the [standing trees](woodl
 
 ## Regional woodland
 
+**Decision · 2026-12-18.** Bundle four original [PixelLab variants](understory/manifest.json) of each of six understory plants. The [thicket generator](thickets.mjs) retains the source outlines on the pixel grid, ages the foliage separately from flowers and fruit, and uses the same snow pass as tree crowns. Test all 24 plants in [four seasonal banks](../game/view/seasons_test.gd).
+
 **Decision · 2026-12-17.** Model the forks, branches and clusters of foliage of each tree once. Re-project the same tree for either felling direction. Carry the wood from the cut to a single cleaned, loadable log. Keep the stump at its own root. Let the individual leaf masses catch snow while keeping the bark exposed. Give each landscape its own assortment of trees. Preserve the seed, root and silhouette through a season change.
 
 **Decision · 2026-12-17.** Use two physical pixels per world unit. Keep common standing trees together. Trim each type’s falling poses in its own [bank](atlas.mjs) before generating the next one. This bounds the scratch memory needed to render full sized trees. Load only the falling trees needed for logging on the island.

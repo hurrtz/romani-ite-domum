@@ -28,6 +28,7 @@ const Tracker = preload("tracker.gd")
 const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
+const Understory=preload("understory.gd")
 const ROCKS := Pen.OUTCROPS
 const HABITATS := [
 	[],
@@ -172,8 +173,11 @@ func create_groves() -> void:
 				var anchor := Forestry.root(model.s,cell)
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
-				if cell % 3 == 0:
-					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(G.seed_key(cell)),4)] if season != 3 else 39,.85)
+				if cell % 3 == 0 and not model.s.regrowth.has(cell):
+					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
+					var shrub:=Understory.variant(region,seed_value,false,true)
+					var base:=p+Vector2(-19,9)
+					scenery.append([base.y,"shrub",base,shrub,.54+(seed_value%7)*.035])
 			"rock":
 				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
@@ -183,7 +187,12 @@ func create_groves() -> void:
 					continue
 				if cropland.has(cell):
 					continue
-				if patch < (.63 if season==3 else .78):
+				if patch<.108 and not model.s.markers.has(cell):
+					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
+					var shrub:=Understory.variant(region,seed_value,G.coast(model.s.land,cell),false)
+					var base:=p+delta*.47
+					scenery.append([base.y,"shrub",base,shrub,.51+(seed_value%7)*.035])
+				elif patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)
 					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
 					if G.elevation(Lens.unproject(p+delta),model.s.seed,G.Options.chart(model.s),shape) < .35:
@@ -585,6 +594,7 @@ func _draw() -> void:
 				if obj[3]%4==2:
 					Pen.street_light(self,obj[2],night)
 			"stack": draw_queue(obj[2],obj[4])
+			"shrub":Understory.draw(self,obj[2],obj[3],obj[4],season,frost)
 			"prop":
 				if obj.size()>5:Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost)
 				else:Pen.winter(self,obj[3],obj[2],obj[4])
