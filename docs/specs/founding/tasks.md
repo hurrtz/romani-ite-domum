@@ -32,9 +32,15 @@ The [crowded road check](../../../game/view/lanes_test.gd) in the preceding stor
 
 ## Git playtest checks · 2026-12-18
 
-The regular app and preview stay on 0.21.0. The later game code at `2307ba65` passed a separate Mac export, signature and architecture checks and nine different 1440 × 900 Apple silicon launch frames. The temporary export was removed. Intel hardware remains untested.
+The regular app and preview stayed on 0.21.0 during the owner’s session. The later game code at `2307ba65` passed a separate Mac export, signature and architecture checks and nine different 1440 × 900 Apple silicon launch frames. The temporary export was removed. Intel hardware remains untested.
 
 - Checked [front and rear proportions](../../../game/view/proportions_test.gd) for 89 buildings and 332 community designs. [Staffed activity](../../../game/view/occupied_test.gd) covers 102 working positions. The [building crew](../../../game/view/walls_test.gd) raised 160 frame sections, with matching pixels on reload. A 44-second recording follows the crew from the cleared brewery site to the finished roof at 1×.
 - The final road checks measured 1,279 close passes in 43,899 street samples in the starting district and 1,281 in 35,379 from the Hall. [Flag handoffs](../../../game/view/handoff_test.gd), [road editing](../../../game/interface/road_plan_test.gd) and [tool stock upgrades](../../../game/storage/tool_stock_test.gd) passed.
 - [Menu captures](../../../scripts/menus) at `70117aff` cover 37 menu and dialog types, 11 building tabs, seven stock categories in both panels and 22 handbook topics. The [list](../../../scripts/menu-pages.txt) has 165 examples sharing 163 images. Save failures are staged. All menu images and 43 building views loaded in an offline browser check, including filters, enlargement, keyboard navigation and a 390-pixel viewport.
 - [The full run](../../../scripts/test) passed art, sound and 260 voice checks. One of 253 scenarios missed the first district deadline. The [workshop player](../../../game/tests/workshop_town_test.gd) now prioritizes the sawmill, mine and foundry together until expansion. The separate rerun served three households in 49,127 of 52,000 steps, completed six commissions and produced all 61 goods. The revised [census](../../../game/interface/census_test.gd) and [report](../../../game/interface/reports_test.gd) checks also passed separately. All 253 scenarios have passing results across these runs.
+
+## Mac playtest 0.22.0 · 2026-12-19
+
+Updated both apps from `df2bb3ff` after the owner closed the game. The local tags are `playtest-0.22.0` and `preview-0.22.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../scripts/check-launch.gd) ran the actual Mac releases through Free play, the first campaign objective and four race visits. Ten focused regression tests passed. The game logic and artwork match the rendered export at `2307ba65`. The update used no new graphical launches.
+
+Both existing island records migrated in memory to save format 12 and passed validation after another 120 simulation steps in the installed game. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
