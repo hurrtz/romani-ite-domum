@@ -21,7 +21,7 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 		if person.has("return_step"):
 			var path:=Craft.reset_path(on.model.s,person)
 			var at:=Craft.place(on.model.s,person,on.fraction)
-			hand(on,role,p+at,Pen.Pose.WALK,on.elapsed,path[1].x<path[0].x)
+			walking_hand(on,role,p+at,on.elapsed,path[1]-path[0])
 			continue
 		var pos := Craft.waiting(b.kind,role,i,on.model.s,on.staff.cell,person.get("work_at",0.),Lens.turn)
 		var t: float = on.elapsed+.57*role if not b.paused else 0

@@ -43,7 +43,17 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var driver:=64+dir+(0 if before else 4)
 	if p.velocity:
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
-	return rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
+	var result:=rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
+	# A mule has its own four hoof cycles. The person leading it faces
+	# along the road, even on a head-on approach to a flag.
+	var facing:=Pen.Face.of(v)
+	if facing>=Pen.Face.RIGHT:
+		var role:int=Pen.PORTERS[p.staff[0]%12]
+		var beat:=Haul.stride(town,p,alpha) if p.velocity else 0
+		result.sheet=Pen.PEOPLE[s.culture]
+		result.id=Pen.body(role,facing,Pen.Pose.LADEN,beat)
+		result.hand=Pen.palm(s.culture,role,facing,beat)
+	return result
 
 static func anchor(mule: Vector2,rig: Dictionary,point: Vector2,on:CanvasItem=null) -> Vector2:
 	# Round only the same top left corner as the actual sprite.
@@ -61,7 +71,7 @@ static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictiona
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
 	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269"),3)
 	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
-	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
+	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func cord(on,hand: Vector2,ring: Vector2) -> void:
@@ -75,11 +85,11 @@ static func cord(on,hand: Vector2,ring: Vector2) -> void:
 		on.draw_line(points[i],points[i+1],Color("edb260") if i%2 else Color("c07b47"),.7)
 
 static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
-	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,DRIVERS)
+	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,rig.get("sheet",DRIVERS))
 	var height:=Lens.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
 	cord(on,hand,anchor(mule,rig,rig.ring,on)+height)
 	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
-	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
+	Pen.Frames.patch(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func portrait(on,pos: Vector2,p: Dictionary) -> void:
@@ -91,7 +101,7 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	if p.loaded and not rig.leading:
 		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
 		Freight.bridle(on,-offset,rig)
-	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
+	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
 	cord(on,rig.hand,anchor(-offset,rig,rig.ring,on))
-	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
+	Pen.Frames.patch(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)

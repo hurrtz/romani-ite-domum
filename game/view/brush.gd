@@ -2,6 +2,7 @@ extends RefCounted
 
 const Lens=preload("lens.gd")
 
+const Face=preload("heading.gd")
 const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
@@ -305,13 +306,12 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	on.draw_texture_rect_region(tex,Rect2((point-origin*unit).round(),cell*unit),Rect2(Vector2(frame,row)*cell,cell))
 
 static func body(role: int, direction: int, pose: int, frame: int) -> int:
-	var bank := 32 if role>=12 else 0
-	return ((role%12)*7+pose)*64+bank+direction*8+frame%8
+	return (role*7+pose)*64+direction*8+frame%8
 
-# Where somebody who tows holds the line, from the feet and heading right.
-# Builds differ, so each resident has a track of their own.
-static func tow(culture: int, role: int, away: bool, frame: int) -> Vector2:
-	return (Hands.TOW_REAR if away else Hands.TOW)[culture*24+role][frame]
+# Projected offsets belong to the clothed model seen in this direction.
+# A front or rear wrist is off-centre even on a perfectly vertical road.
+static func palm(culture:int,role:int,direction:int,frame:int,track:=Hands.LADEN) -> Vector2:
+	return track[(culture*24+role)*8+direction][frame%8]
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
@@ -319,15 +319,14 @@ static func person(on: CanvasItem, culture: int, role: int, direction: int, pose
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	# The load rides in the posed hands. Seen from behind they are ahead
 	# of the body, which then covers the load it carries.
-	var away := v.y<0
-	var palm: Vector2 = (Hands.LADEN_REAR if away else Hands.LADEN)[frame]*Vector2(-1 if v.x<0 else 1,1)
-	var loc := p + (palm + Vector2(signf(v.x)*3,0))*Frames.size(on,PEOPLE[culture])
+	var dir:=Face.of(v)
+	var grip:=palm(culture,role,dir,frame)
+	var loc := p + (grip + Vector2(signf(v.x)*3,0))*Frames.size(on,PEOPLE[culture])
 	icon(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z),14)
-	var dir := (1 if v.x<0 else 0)+(2 if away else 0)
-	if away:
+	if Face.rear(dir):
 		if shift.z<=0:
 			Frames.draw(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p)
 		return
 	# Reuse the carrier's actual fingers over the near side of the load.
-	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
+	var patch := Rect2(grip-Vector2(1,2),Vector2(3,4))
 	Frames.patch(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p,patch)

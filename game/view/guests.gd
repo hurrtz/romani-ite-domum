@@ -81,7 +81,7 @@ static func draw(on, p: Vector2, i: int, v: Vector2) -> void:
 static func _draw(on, p: Vector2, i: int, v: Vector2) -> void:
 	var f: Dictionary=on.model.s.fair
 	var walking:=v.length_squared()>.01
-	var dir:=int(v.x<0)+2*int(v.y<0)
+	var dir:=Pen.Face.of(v)
 	var action:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	var frame: int=int(on.elapsed*11+i*3)%8
 	if f.stage=="open":

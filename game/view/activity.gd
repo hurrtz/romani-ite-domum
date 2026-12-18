@@ -63,7 +63,7 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 	if embarked(obj[5]):return
 	var p:Vector2=obj[2]
 	var v:Vector2=obj[4]
-	var angle:=int(v.x<0)+2*int(v.y<0)
+	var angle:=Pen.Face.of(v)
 	var frame:=int(obj[6]*12)%8
 	var loaded:bool=obj[5]>.5
 	on.draw_line(p-Vector2(4,0),p+Vector2(4,0),Color("2d242567"),3)

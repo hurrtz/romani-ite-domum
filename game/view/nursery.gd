@@ -11,6 +11,10 @@ const SAPLING=preload("../art/held_sapling_atlas.gd")
 const HANDS = preload("../art/forester_atlas.gd")
 const Doors = preload("doors.gd")
 
+# The four added travel views follow the gardening cycle.
+static func walk_frame(face:int,step:int) -> int:
+	return (64 if face>=Pen.Face.RIGHT else 0)+8*face+step
+
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.tending
@@ -34,9 +38,9 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 		var heading := Way.along(path,point+.02)-Way.along(path,point-.02)
 		if not depart:
 			heading = -heading
-		face = int(heading.x<0)+2*int(heading.y<0)
+		face = Pen.Face.of(heading)
 		flip = false
-		id = 8*face+int((elapsed-start)*12)%8
+		id = walk_frame(face,int((elapsed-start)*12)%8)
 	elif stage==Trees.Phase.DIG:
 		id = 32+int(fraction*32)%16
 	elif stage==Trees.Phase.PLANT:
@@ -50,7 +54,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 	var culture: int = on.model.s.culture
 	if data.phase==Trees.Phase.HOME:
 		on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("31243866"),3)
-		Pen.person(on,culture,21,data.face,Pen.Pose.WALK,data.frame%8,p)
+		Pen.person(on,culture,7,data.face,Pen.Pose.WALK,data.frame%8,p)
 		return
 	if data.phase in [Trees.Phase.DIG,Trees.Phase.PLANT,Trees.Phase.WATER]:
 		for i in 12:
@@ -67,7 +71,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		elif data.phase==Trees.Phase.LEAVE and data.fraction>.12:
 			Pen.Frames.draw(on,SAPLING,0,p+Vector2(8,-1)*Pen.Frames.size(on,HANDS))
 		return
-	var index: int = culture*96+data.frame
+	var index: int = culture*128+data.frame
 	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if data.flip else 1,1))
 	Pen.Frames.draw(on,HANDS,index,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)

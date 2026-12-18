@@ -215,10 +215,15 @@ static func stockpile(on: Node2D, gate: Vector2, count: int, face:Vector2) -> vo
 static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
 	var v: Vector2 = data.direction
-	var face := (1 if v.x<0 else 0) + (2 if v.y<0 else 0)
+	var face:=Pen.Face.of(v)
 	if data.phase >= Wood.Phase.HAUL:
 		trunk(on,data.log_start,data.log_end)
 	if not data.visible:
+		return
+	if data.phase==Wood.Phase.LEAVE and face>=Pen.Face.RIGHT:
+		var n:int=on.model.s.culture
+		Pen.person(on,n,6,face,Pen.Pose.LADEN,data.frame,p)
+		preload("outfit.gd").carry(on,n,6,face,data.frame,"axe",p)
 		return
 	if data.phase<Wood.Phase.HAUL:
 		var step: int = data.stroke+(24 if data.phase==Wood.Phase.TRIM else 0)
@@ -232,6 +237,6 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		return
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
 	if data.phase == Wood.Phase.HAUL:
-		var palm: Vector2 = p.round()+Pen.tow(on.model.s.get("culture",0),6,v.y<0,data.frame)*Vector2(-1 if v.x<0 else 1,1)*Pen.Frames.scale(on)
+		var palm: Vector2 = p.round()+Pen.palm(on.model.s.get("culture",0),6,face,data.frame,Pen.Hands.TOW)*Pen.Frames.scale(on)
 		on.draw_line(palm,data.log_start,Color("eac373"),1.6)
 	Pen.person(on,on.model.s.get("culture",0),6,face,data.pose,data.frame,p)

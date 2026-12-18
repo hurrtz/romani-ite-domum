@@ -33,7 +33,8 @@ static func operate(on: Node2D, kind: String, base: Vector2, t: float, phase: fl
 		var good: String = recipe.out
 		if arriving:
 			good = recipe.needs.keys()[0] if recipe.needs else ""
-		hand(on,ROLES[id],walk,Pen.Pose.LADEN if good else Pen.Pose.WALK,t,(STANCES[id].x<DOORS[id].x)==arriving,good)
+		var travel:Vector2=STANCES[id]-DOORS[id]
+		walking_hand(on,ROLES[id],walk,t,travel if arriving else -travel,good)
 	match id:
 		Task.DIG: pit(on,point,t,phase,doing)
 		Task.SHAPE: wheel(on,point,t,phase,doing)
@@ -134,7 +135,7 @@ static func trees(on, p: Vector2, t: float, phase: float, active: bool) -> void:
 	var height := smoothstep(.12,.28,phase)-smoothstep(.72,.87,phase)
 	var foot := p+Vector2(3,-14)*height
 	if phase<.28 or phase>.72:
-		hand(on,ROLES[Task.PICK],foot,Pen.Pose.WALK,t)
+		walking_hand(on,ROLES[Task.PICK],foot,t,Vector2.UP if phase<.28 else Vector2.DOWN)
 	else:
 		var cycle := (phase-.28)/.44
 		var clock := cycle*4

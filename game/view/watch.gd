@@ -49,7 +49,7 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
 	var id := Guard.identity(on.model.s,g)
 	var frame := step if step>=0 else int(on.elapsed * (14.0 if moving else 4.0) + id) % 8
-	var side := (1 if v.x<0 or left else 0) + (2 if v.y<0 else 0)
+	var side:=Pen.Face.of(v) if moving else int(left)
 	if stairs>0.:
 		# Clip the lowered person at the stairwell. The near parapet is
 		# drawn over the last visible part of the figure by yard().
@@ -221,7 +221,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 		var stance:Dictionary=post[3]
 		var pos:Vector2=p+stance.point
 		var walk:=Vector2.ZERO
-		if stance.walking:walk=Vector2.LEFT if stance.left else Vector2.RIGHT
+		if stance.walking:walk=stance.toward
 		soldier(on,pos,post[0],walk,post[2],stance.left,.81 if seat in LEVELS else 1.0,stance.frame,stance.get("stairs",0.))
 		if stance.has("lip"):
 			# Restore the crenellations in front of the boots. Both seasons

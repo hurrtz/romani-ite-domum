@@ -262,7 +262,7 @@ static func collect(on, items: Array) -> void:
 				beat=-1
 			else:
 				beat=floori(u*(8 if animal else 12))%8
-			facing=Brigade.facing(stride)
+			facing=Pen.Face.diagonal(stride) if animal else Brigade.facing(stride)
 			for i in [0,-1]:
 				var end: int=p.path[i]
 				var d:=u if i==0 else remaining
@@ -292,7 +292,7 @@ static func collect(on, items: Array) -> void:
 			continue
 		var stepping:=drift.length_squared()>1.
 		if stepping:
-			facing=Brigade.facing(drift)
+			facing=Pen.Face.diagonal(drift) if animal else Brigade.facing(drift)
 			beat=floori((s.tick+alpha)*2.)%8
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat,stepping])
@@ -348,6 +348,6 @@ static func draw(on, item: Array) -> void:
 		beat=floori((s.tick+on.fraction)*.63)%8
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
 	if p.duty=="recovery" and ((s.mission.get("scout")==p.id and s.mission.stage=="delivery") or (s.get("salvage",{}).get("person")==p.id and s.salvage.stage=="deposit")):
-		Pen.cargo(on,s.culture,"chest",loc,Vector2(-1 if dir%2 else 1,-1 if dir>=2 else 1),beat,model)
+		Pen.cargo(on,s.culture,"chest",loc,Pen.Face.vector(dir),beat,model)
 	elif pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

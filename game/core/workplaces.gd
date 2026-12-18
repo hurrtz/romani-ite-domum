@@ -112,7 +112,7 @@ const ROLES := {
 }
 const HARVEST := ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
 const GROWERS := [6,9,7,4,5,7,8,21]
-const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
+const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
 
 static func scaffold(kind: String, height: int) -> int:
 	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)

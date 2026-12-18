@@ -174,12 +174,12 @@ static func draw(on, action: Dictionary) -> void:
 	var v:Vector2=action.facing
 	var f:int=action.frame
 	var side:=-1 if v.x<0 else 1
-	var angle:=int(v.x<0)+2*int(v.y<0)
+	var angle:=int(v.x<0) if action.pose==Pen.Pose.STRIKE else Pen.Face.of(v)
 	var shadow:=Color("36233563")
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),shadow,3)
 	if action.pose==Pen.Pose.TOW:
 		var load:Vector2=action.stone
-		var palm:Vector2=p.round()+Pen.tow(on.model.s.culture,10,v.y<0,f)*Vector2(side,1)*Pen.Frames.scale(on)
+		var palm:Vector2=p.round()+Pen.palm(on.model.s.culture,10,angle,f,Pen.Hands.TOW)*Pen.Frames.scale(on)
 		on.draw_line(load+Vector2(-9,8),load+Vector2(9,8),shadow,3)
 		on.draw_line(load+Vector2(-9,6),load+Vector2(9,6),INK,4)
 		on.draw_line(load+Vector2(-8,6),load+Vector2(8,6),STRANDS,2)

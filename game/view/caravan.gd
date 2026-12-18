@@ -18,12 +18,12 @@ static func traveller(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> 
 	if not walking:
 		var arriving: bool = March.Party.distance(m,on.fraction)>(m.route.size()-1)*.5
 		v = March.approach(m,arriving)*(-1 if m.stage=="back" else 1)
-	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
+	var dir:=Pen.Face.diagonal(v)
 	var f := int(on.elapsed*12+index*2)%8 if walking else 0
 	if index==0:
 		var frame := f if walking else int(on.elapsed*4)%8
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-		Pen.person(on,on.model.s.culture,17,dir,Pen.Pose.WALK if walking else Pen.Pose.IDLE,frame,p)
+		Pen.person(on,on.model.s.culture,17,Pen.Face.of(v),Pen.Pose.WALK if walking else Pen.Pose.IDLE,frame,p)
 		var pin := p+Vector2(0,-46+sin(on.elapsed*3))
 		Pen.icon(on,"caravan",pin,15)
 	else:
@@ -66,7 +66,9 @@ static func meet(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 	var greet := t<.58 or t>4.8
 	var load_mule := (t>=.48 and t<1.10) or (t>=1.55 and t<2.10) or (returning!="mule" and t>=4.05 and t<4.8)
 	Pen.person(on,home,17,1-face if load_mule else face,Pen.Pose.GREET if greet else Pen.Pose.STIR,f,sender)
-	Pen.person(on,away,14,face if t>5 else 1-face,Pen.Pose.WALK if t<.92 or t>5 else Pen.Pose.STIR,f,merchant)
+	var view:=face if t>5 else 1-face
+	var walking:=t<.92 or t>5
+	Pen.person(on,away,14,view+(Pen.Face.RIGHT if walking else 0),Pen.Pose.WALK if walking else Pen.Pose.STIR,f,merchant)
 	for i in outbound.size():
 		var age := t-(.58+i)
 		if age<0 or age>=1.12:

@@ -119,7 +119,8 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)
 	if not present and not Guests.away(s,cell):
 		var host:=Guests.greeting(t)
-		Pen.person(on,other,1,int(host.left),Pen.Pose.WALK if host.walking else Pen.Pose.IDLE,host.frame,p+host.point)
+		var face:=Pen.Face.of(host.toward) if host.walking else int(host.left)
+		Pen.person(on,other,1,face,Pen.Pose.WALK if host.walking else Pen.Pose.IDLE,host.frame,p+host.point)
 
 # Somebody small with all they carry: one plane about the feet (frames.gd).
 static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
@@ -142,7 +143,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		var ally := {"origin":s.landmarks[m.cell].id-Atlas.CULTURE,"xp":0}
 		Watch.soldier(on,p,ally,v)
 	else:
-		var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
+		var dir:=Pen.Face.of(v)
 		var home: bool = m.stage == "back"
 		var laden: bool = home or m.choice == "offer"
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
@@ -249,7 +250,8 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 			var id: int = m.crew[index] if dir<0 else index
 			var origin: int = s.guards[id].get("origin",color) if dir<0 else color
 			if dir < 0:id=Watch.Guard.identity(s,s.guards[id])
-			Pen.person(on,origin,Pen.WATCH[id%Pen.WATCH.size()],0 if dir<0 else 1,pose,(int(t*13)+id)%8,pos)
+			var heading:=Pen.Face.RIGHT if dir<0 else Pen.Face.LEFT
+			Pen.person(on,origin,Pen.WATCH[id%Pen.WATCH.size()],heading,pose,(int(t*13)+id)%8,pos)
 			if index==n-1:
 				Pen.mover(on,Pen.FLAGS,color,int(t*8)%8,pos+Vector2(dir*8,-10),1.05)
 			var grip:=pos-Vector2(dir*8,15)

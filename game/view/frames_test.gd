@@ -57,22 +57,19 @@ func check_workers() -> void:
 			assert(build.CAST[role][part+95]==null)
 
 func check_grips(sheet, culture: int) -> void:
-	# A parcel is carried in every view. A tool is swung in front views.
-	var hands := {Pen.Pose.LADEN:[Pen.Hands.LADEN,Pen.Hands.LADEN_REAR],Pen.Pose.STRIKE:[Pen.Hands.STRIKE]}
-	assert(Pen.Hands.TOW.size()==96 and Pen.Hands.TOW_REAR.size()==96)
 	for f in 8:
-		for dir in 4:
-			var side := Vector2(-1 if dir%2 else 1,1)
+		for dir in 8:
 			for role in 24:
-				for pose in hands:
-					if dir>>1<hands[pose].size():
-						var track: Array = hands[pose][dir>>1]
-						assert(track.size()==8)
-						var cut := Frames.bounds(sheet,Pen.body(role,dir,pose,f))
-						assert(cut.has_point(sheet.PIVOT+track[f]*side*sheet.DENSITY),str([pose,f,dir,role]))
-				# The line is towed from each resident's own hand.
-				var pull := Frames.bounds(sheet,Pen.body(role,dir,Pen.Pose.TOW,f))
-				assert(pull.has_point(sheet.PIVOT+Pen.tow(culture,role,dir>=2,f)*side*sheet.DENSITY),str([culture,f,dir,role]))
+				for pose in [Pen.Pose.LADEN,Pen.Pose.TOW,Pen.Pose.STRIKE]:
+					if pose==Pen.Pose.STRIKE and dir>=2:continue
+					var grip:Vector2
+					if pose==Pen.Pose.STRIKE:
+						grip=Pen.Hands.STRIKE[f]*Vector2(-1 if dir==1 else 1,1)
+					else:
+						var track:Array=Pen.Hands.TOW if pose==Pen.Pose.TOW else Pen.Hands.LADEN
+						grip=Pen.palm(culture,role,dir,f,track)
+					var cut:=Frames.bounds(sheet,Pen.body(role,dir,pose,f))
+					assert(cut.has_point(sheet.PIVOT+grip*sheet.DENSITY),str([culture,pose,f,dir,role,grip]))
 
 class Large:
 	# Two packed origins carrying high bits for all four measurements.
@@ -203,7 +200,7 @@ func _init() -> void:
 		check_grips(sheet,culture)
 		var cells := {}
 		for role in 24:
-			for dir in 4:
+			for dir in 8:
 				for pose in Pen.Pose.size():
 					for f in 8:
 						var index := Pen.body(role,dir,pose,f)

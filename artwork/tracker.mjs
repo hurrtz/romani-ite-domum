@@ -4,7 +4,7 @@ import {palette} from './pixels.mjs'
 import {Stage,worker,grip as fist,complexion,poses} from './stage.mjs'
 import {tau,sin,cos,ease,mix,round,point,at,actor,ink,oak,sun,light,wood} from './yard.mjs'
 
-const length=176,snap=27,posesForBow=32
+const length=240,snap=27,posesForBow=32
 const s=new Stage(80,64,16,4*length/16,[40,49])
 const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
@@ -54,13 +54,13 @@ function sling(side=0,dip=0){
 
 function walk(n,d,f,carrying){
   const dip=round(.7*cos(f*tau/4))
-  const skin=complexion(n,role),near=[5,-14+dip],far=[13,-16+dip]
   s.ellipse(0,0,9,2,ink,115)
   sling(d,dip)
   if(carrying){
-    worker(s,n,role,d,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
-    parcel(10,-14+dip)
-    fist(s,near,skin)
+    const [x,y]=worker(s,n,role,d,poses.laden,f)
+    parcel(d>=6?0:x+3,y)
+    if([2,3,7].includes(d))worker(s,n,role,d,poses.laden,f)
+    else fist(s,[x,y],complexion(n,role))
   }else{
     worker(s,n,role,d,poses.walk,f)
   }
@@ -117,7 +117,8 @@ for(let n=0;n<4;n++)for(let f=0;f<length;f++){
   else if(f<88)inspect(n,(f-64)/23,f-64)
   else if(f<120)wrap(n,(f-88)/31,f-88,false)
   else if(f<144)wrap(n,(f-120)/23,f-120,true)
-  else drawBow(n,f-144)
+  else if(f<176)drawBow(n,f-144)
+  else walk(n,4+Math.floor((f-176)%32/8),f%8,f>=208)
   s.rim(0xffdf8f,123)
 }
 s.save('tracker')

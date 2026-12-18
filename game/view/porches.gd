@@ -28,14 +28,14 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		var parts := Doors.goes_inside(cell,i)
 		if t<.16 or t>parts-.16:
 			continue
-		var loc := p+Doors.entry(on.model.s,cell)
 		var step := smoothstep(.16,1.35,t)-smoothstep(parts-1.35,parts-.16,t)
 		if step<1.0:
 			var path:=Way.yard(on.model.s,cell,pos-p)
 			var point:=Way.along(path,step)
 			# The far side of the house hides someone stepping outside.
 			if point.y<p.y and absf(point.x-p.x)<49:continue
-			hand(on,ROLES[cast],point,Pen.Pose.WALK,t,(loc.x>pos.x)==(t<2.0))
+			var towards:=Way.along(path,step+.02)-Way.along(path,step-.02)
+			walking_hand(on,ROLES[cast],point,t,towards if t<2. else -towards)
 		else:
 			var action: int = DISHES[on.model.dish(b,i)] if t<9.0 else (5 if (cell+i)%2==0 else 6)
 			var period := 3.8 if action==5 else 2.45

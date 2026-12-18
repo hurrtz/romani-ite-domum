@@ -36,6 +36,10 @@ static func shoot(on,shot:Dictionary) -> void:
 	Pen.Frames.draw(on,FLIGHT,0,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
 
+# The four added views of both journeys follow the bow sequence.
+static func walk_frame(face:int,step:int,depart:bool) -> int:
+	return (144 if face>=Pen.Face.RIGHT else 0)+(0 if depart else 32)+8*face+step
+
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.hunt
@@ -67,9 +71,9 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			var heading := Way.along(path,ratio+.02)-Way.along(path,ratio-.02)
 			if not depart:
 				heading = -heading
-			var face := int(heading.x<0)+2*int(heading.y<0)
+			var face:=Pen.Face.of(heading)
 			flip = false
-			id = (0 if depart else 32)+8*face+int((elapsed-start)*12)%8
+			id = walk_frame(face,int((elapsed-start)*12)%8,depart)
 		Hunt.Phase.TRACK:
 			var read:float=(elapsed-start)/(ends[stage]+Hunt.DRAW-start)
 			id=64+mini(23,int(read*24)) if flight<Hunt.DRAW else shooting(flight)
@@ -98,7 +102,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			animal.frame = int(flight*29)%16
 			animal.opacity = 1.0-smoothstep(.64,1.17,flight)
 	var leaves := smoothstep(0,.66,elapsed)*(1-smoothstep(4,5,flight))
-	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":int(store.x>door.x)+2*int(store.y>door.y),
+	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":Pen.Face.of(door-store),
 		"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
 		"side":side,"animal":animal,"kind":a.kind}

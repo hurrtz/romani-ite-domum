@@ -19,4 +19,5 @@ static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.) -> Dicti
 	var frame:=floori((u*span/STRIDE)*8.)%8 if walking else floori((t-travel)*4.)%8
 	var left:bool=returning if b.x>a.x else not returning
 	if t>travel+.46*pause:left=not left
-	return {"point":point,"left":left,"walking":walking,"frame":frame}
+	var tangent:=(b-a+Vector2(0.,bow*4.*(1.-2.*x)))*(-1. if returning else 1.)
+	return {"point":point,"left":left,"walking":walking,"frame":frame,"toward":tangent}

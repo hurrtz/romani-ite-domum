@@ -17,16 +17,22 @@ static func rounds(on:Node2D,role:int,walk:Dictionary,t:float,gesture:=false,par
 	var pose:=Pen.Pose.WALK if walk.walking else (Pen.Pose.GREET if gesture else Pen.Pose.IDLE)
 	if part:pose=Pen.Pose.LADEN
 	var frame:int=walk.frame if walk.walking else (0 if part else -1)
-	hand(on,role,walk.point,pose,t*.55,walk.left,part,frame)
+	hand(on,role,walk.point,pose,t*.55,walk.left,part,frame,walk.toward if walk.walking else Vector2.ZERO)
 
-static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "", frame:=-1) -> void:
+static func walking_hand(on:Node2D,role:int,p:Vector2,t:float,toward:Vector2,cargo:="") -> void:
+	hand(on,role,p,Pen.Pose.LADEN if cargo else Pen.Pose.WALK,t,toward.x<0,cargo,-1,toward)
+
+static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left := false, cargo := "", frame:=-1, toward:=Vector2.ZERO) -> void:
 	on.staff.place(role,p)
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0
 	var f := frame if frame>=0 else int(t*speed) % 8
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("34243974"),3)
-	Pen.person(on,on.model.s.get("culture",0),role,1 if left else 0,pose,f,p)
+	var dir:=int(left)
+	if not toward.is_zero_approx():dir=Pen.Face.of(toward)
+	elif pose in [Pen.Pose.LADEN,Pen.Pose.WALK]:dir=Pen.Face.LEFT if left else Pen.Face.RIGHT
+	Pen.person(on,on.model.s.get("culture",0),role,dir,pose,f,p)
 	if cargo:
-		Pen.cargo(on,on.model.s.culture,cargo,p,Vector2.LEFT if left else Vector2.RIGHT,f,role)
+		Pen.cargo(on,on.model.s.culture,cargo,p,Pen.Face.vector(dir),f,role)
 
 static func cloud(on: Node2D, p: Vector2, t: float, color: Color, scatter := false) -> void:
 	for i in 6:

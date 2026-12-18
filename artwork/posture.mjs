@@ -12,7 +12,7 @@ const twice=([x,y])=>[round(x*2),round(y*2)]
 // handle or the rail, even at the reversal of a working stroke.
 export function posture(person,dir,pose,frame,gesture){
   const {id,female,nation,guard}=person
-  const rear=dir>=2, face=rear?-1:1
+  const rear=dir===2||dir===3||dir===7, face=rear?-1:1
   const seated=gesture?.sit,playing=gesture?.playing
   const walk=pose===poses.walk||pose===poses.laden||pose===poses.tow
   const holding=pose===poses.laden, salute=pose===poses.greet, tow=pose===poses.tow

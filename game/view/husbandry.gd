@@ -128,7 +128,7 @@ static func _draw_farmer(on, obj: Array) -> void:
 	var phase: float = obj[4]
 	var pose: int = obj[5]
 	var side := -1 if v.x<0 else 1
-	var angle := int(v.x<0)+2*int(v.y<0 and pose!=Pen.Pose.STIR)
+	var angle:=int(v.x<0) if pose==Pen.Pose.STIR else Pen.Face.of(v)
 	var t := phase*15.0
 	var frame := int(t*(8 if pose==Pen.Pose.STIR else 13))%8
 	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("35243780"),4)

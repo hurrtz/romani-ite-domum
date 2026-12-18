@@ -26,7 +26,7 @@ static func route(s:Dictionary,cell:int,t:float,span:float) -> Dictionary:
 	var point:=Way.along(path,left/length)
 	var walking:=left>0 and left<length
 	var v:=Way.along(path,(left-1.)/length)-point
-	var dir:=int(v.x<0)+2*int(v.y<0) if walking else int(mark.x>0)
+	var dir:=Pen.Face.of(v) if walking else int(mark.x>0)
 	var beat:=floori((length-left)*8./Rounds.STRIDE) if walking else floori(t*4.)
 	return {"point":point,"inside":left<=0,"dir":dir,"frame":beat%8,"walking":walking,
 		"gate":1.-smoothstep(3.,20.,left)}
