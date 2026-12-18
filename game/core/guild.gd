@@ -11,16 +11,24 @@ func begin(world_seed: int, culture := 0, options := Options.STANDARD, original:
 func choose() -> String:
 	if s.ribbon:
 		return ""
+	if count("lodge",false)==0:
+		return "lodge"
+	if count("quarry",false)==0:
+		return "quarry"
 	if count("forester",false) == 0:
 		return "forester"
 	if count("saw",false) < 1:
 		return "saw"
 	if count("house",false) < 2:
 		return "house"
+	if count("farm",false)==0:
+		return "farm"
 	if count("mill",false) < 1:
 		return "mill"
 	if count("oven",false) < 1:
 		return "oven"
+	if count("pier",false)==0:
+		return "pier"
 	if count("wharf",false) < 1:
 		return "wharf"
 	if count("fold",false) < 1:

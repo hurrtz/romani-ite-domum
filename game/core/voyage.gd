@@ -5,6 +5,18 @@ const Guild = preload("guild.gd")
 const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
 
+# Campaigns can specify an established district. The Free play map
+# preview and Set sail both use this single, independent opening.
+func begin_free(world_seed: int, mode: String, culture := 0, options := Options.STANDARD) -> void:
+	start_at_hall(world_seed,culture,options,mode=="shore")
+	s.mode=mode
+	rival=null
+	if mode=="race":
+		rival=Guild.new()
+		rival.start_at_hall(world_seed,culture,options,false)
+		rival.s.mode="guild"
+		s.opponent=rival.s
+
 func begin(world_seed: int, mode: String, culture := 0, options := Options.STANDARD, original:=false) -> void:
 	start(world_seed,culture,options,original)
 	s.mode = mode

@@ -13,8 +13,9 @@ func _init() -> void:
 			Sim.Options.choose_coast(settings,region)
 			var seed_value: int=[243719,960,1145,2132,2151][region]
 			var number := seed_value+size*101+tier
-			town.begin(number,"race",finished%4,settings)
+			town.begin_free(number,"race",finished%4,settings)
 			var rival = town.rival
+			assert(town.s.sites.keys()==[Sim.G.HOME] and rival.s.sites.keys()==[Sim.G.HOME])
 			assert(rival.s.options==settings and town.s.options==settings)
 			assert(not is_same(rival.s.options,town.s.options))
 			assert(town.s.land==rival.s.land and town.s.landmarks==rival.s.landmarks)

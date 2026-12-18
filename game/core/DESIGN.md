@@ -12,6 +12,10 @@
 
 **Decision · 2026-12-17.** Count residents and households separately in [the catalog](catalog.gd). The founding meal clock of a cottage remains a single deadline. Larger homes have one deadline per family. Reuse those clocks for food requests, porch activity, smoke, the speed reward and the food supply report. The [courtyard check](../view/courtyard_test.gd) follows two different meals through the same door.
 
+**Decision · 2026-12-18.** [Free play](voyage.gd) and its preview both start from the same terrain and guard setup as authored districts. Place the founding family in the Hall before surveying other sites. Keep its doorstep flag so a player can connect a first road. With no meal clock or freight bonus for the Hall, a home remains a useful first investment. [Gullhaven](guild.gd) orders its own timber, stone, food and fishing works under the same rules. Check [the first delivery from empty stores](hall_start_test.gd) and [21 races](harbour_race_test.gd).
+
+When home is the tool counter, [residents](residents.gd) start the collection wait indoors and finish check-in there. Skip travel between identical addresses. Residents still walk from that entrance to their jobs. A pack animal has a tack field even before it receives a harness. Use that field to identify animals in travel, drawing and validation, since people can now share their address.
+
 ## Routing
 
 **Decision · 2026-12-17.** A pier is part of the workplace. Include street flag, entry, short stay indoors, walk around the building and planks to the station in the last fractional edge of [resident travel](residents.gd). Reverse the same edge on recall. The [survey](berths.gd) uses the seed, region, radius and ordered list of coastal berths. Share it with the scene and keep only the eight most recent layouts, without a reference to resident or settlement records. [Check](../view/jetty_test.gd) multiple islands, each approach, recall on the planks and return after a save.

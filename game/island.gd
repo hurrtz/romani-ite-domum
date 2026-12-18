@@ -312,9 +312,9 @@ func embark(town) -> bool:
 
 func begin_island() -> void:
 	var town := Sim.new()
-	town.begin(next_seed,next_mode,next_culture,next_options)
+	town.begin_free(next_seed,next_mode,next_culture,next_options)
 	if embark(town):
-		sound.narrator.speak("welcome" if next_mode=="village" else next_mode)
+		sound.narrator.speak("race" if next_mode=="race" else "shore")
 
 func begin_chapter(port: int, people: int) -> bool:
 	if not front or port>journal.unlocked or port not in range(Sim.Lanterns.PORTS.size()):

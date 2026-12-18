@@ -58,7 +58,7 @@ static func crew(s: Dictionary, p: Dictionary) -> Dictionary:
 				for id in lane.get("spares",[]):roll[-1-id]=lane
 	# On the way home the road that was served still tells where the
 	# walk began.
-	return roll.get(-1-p.id if G.hall(s,p.home) else p.id,roll_badges.get(p.get("road",-1),{}))
+	return roll.get(-1-p.id if Residents.is_mule(p) else p.id,roll_badges.get(p.get("road",-1),{}))
 
 static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={}) -> Vector2:
 	var line: Array=lane.line
@@ -143,18 +143,18 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		var sill:=Doors.entry(s,cell)
 		var walk:=Lens.pos(road)-Lens.pos(cell)-sill
 		var distance:=walk.length()
-		if G.hall(s,p.home):return sill+walk.normalized()*maxf(0.,distance-16.)
+		if Residents.is_mule(p):return sill+walk.normalized()*maxf(0.,distance-16.)
 		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
 	if p.home==cell:
 		return Doors.entry(s,cell)
-	if not s.sites.has(cell) and (G.hall(s,p.home) or p.get("duty")=="flag"):
+	if not s.sites.has(cell) and (Residents.is_mule(p) or p.get("duty")=="flag"):
 		var lane:=crew(s,p)
 		# Lent to another road: the walk over begins where they stood.
 		if p.has("stood") and lane and not lane.line.has(cell):
 			var left: Dictionary=roll_badges.get(p.road,{})
 			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
 		if not lane:return Vector2.ZERO
-		var animal:=G.hall(s,p.home)
+		var animal:=Residents.is_mule(p)
 		var seat:int=1+lane.get("spares",[]).find(p.id) if animal else p.get("seat",0)
 		return roadside(lane,cell,seat,animal,s)
 	if p.site==cell:
@@ -185,7 +185,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	if p.has("reversing"):shoulder=-shoulder
 	# A carrier or a pack animal keeps the pace of the road all the way
 	# between a door, the file beside its road and a flag.
-	if G.hall(s,p.home) or p.get("duty")=="flag":
+	if Residents.is_mule(p) or p.get("duty")=="flag":
 		return Way.steady(path,u,stop(s,p,path.front(),path[1]),stop(s,p,path.back(),path[-2]),shoulder)
 	# Only the first and last approach can use a door, rail or work
 	# station. Do not look up either end in the middle of a street.
@@ -217,7 +217,7 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 			return Lens.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
 	if p.phase=="ready" and p.get("duty")=="field":return Lens.from_map(Patrol.motion(s,s.patrols[p.site],alpha))
 	if p.path.is_empty(): return Lens.pos(p.site)+stop(s,p,p.site)
-	var u:=Residents.distance(s,p,alpha,1.7 if G.hall(s,p.home) else Residents.PACE)
+	var u:=Residents.distance(s,p,alpha,1.7 if Residents.is_mule(p) else Residents.PACE)
 	return point(s,p,u)
 
 static func collect(on, items: Array) -> void:
@@ -225,7 +225,7 @@ static func collect(on, items: Array) -> void:
 	var alpha: float=on.fraction
 	var in_care:={}
 	for p in s.people.values()+s.mules:
-		var animal: bool=G.hall(s,p.home)
+		var animal: bool=Residents.is_mule(p)
 		if p.phase in ["carry","watch","idle"] or p.since>s.tick:
 			continue
 		if p.phase=="ready" and not animal and p.duty not in ["flag","field"]:
@@ -326,7 +326,7 @@ static func draw(on, item: Array) -> void:
 	var walking: bool=(not p.path.is_empty() and beat>=0) or item[6]
 	if beat<0:
 		beat=floori((s.tick+on.fraction)*.32+p.id)%8
-	if G.hall(s,p.home):
+	if Residents.is_mule(p):
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
 		return
 	var model: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]

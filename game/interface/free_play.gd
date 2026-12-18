@@ -7,9 +7,9 @@ const G = Sim.G
 const Peoples = Sim.Communities
 const Pen = preload("../view/brush.gd")
 const OPENINGS := {
-	"village":["home","Start with three homes, 34 residents and a charter to guide you."],
-	"shore":["log","Begin with 20 residents, their home and the Hall. Set up your own industries."],
-	"race":["medal","Race Gullhaven to light the coast. Both villages start on the same island layout."]
+	"village":["home","Start with just the Hall and 20 residents. The charter guides your first builds."],
+	"shore":["log","Start with just the Hall, 20 residents and fewer supplies."],
+	"race":["medal","Race Gullhaven to light the coast. Each side starts with one Hall and 20 residents."]
 }
 const SETTINGS := {
 	"landscape":["Landscape","Choose your coast and woodland."],
@@ -28,7 +28,7 @@ var rocks := 0
 # Preview an actual day-one island. This is separate from the running game,
 # including its routes, inventory, wildlife, flags and fog of discovery.
 func refresh(game) -> void:
-	preview.begin(game.next_seed,game.next_mode,game.next_culture,game.next_options)
+	preview.begin_free(game.next_seed,game.next_mode,game.next_culture,game.next_options)
 	var features: Array = preview.s.land.values()
 	trees = features.count("tree")
 	rocks = features.count("rock")

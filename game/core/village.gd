@@ -68,7 +68,7 @@ func update_sight() -> void:
 	Vision.rebuild(self)
 	relics = Landmarks.discover(self)
 
-func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
+func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
 	revealed=false
 	s = {
@@ -84,6 +84,25 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
+
+# Only the founding Hall houses residents. Its threshold is the first
+# flag, leaving the player every other plot and the first street.
+func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bool) -> void:
+	prepare_island(world_seed,culture,options,false)
+	s.sites[G.HOME].founding=true
+	s.roads[front(G.HOME)]=true
+	Entrances.survey(s)
+	Streets.survey(s)
+	Residents.start(s)
+	Residents.founders(s)
+	PackTrains.start(s)
+	Options.fund(s,G.HOME,shore)
+	Landmarks.populate(s,HALL_RADIUS)
+	Wildlife.start(s)
+	reindex()
+
+func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
+	prepare_island(world_seed,culture,options,original)
 	put(G.at(-3, 0), "lodge", true)
 	put(G.at(0, -3), "quarry", true)
 	put(G.at(-1, 2), "house", true)

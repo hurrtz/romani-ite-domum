@@ -6,6 +6,13 @@ func press(code: Key) -> void:
 	event.pressed = true
 	game._input(event)
 
+func founding(s: Dictionary) -> void:
+	assert(s.sites.keys()==[G.HOME] and s.sites[G.HOME].kind=="hall")
+	var flag:=G.HOME+G.SIDE
+	assert(s.roads.keys()==[flag] and s.markers.keys()==[flag] and s.links.is_empty())
+	assert(s.people.size()==20 and s.people.values().all(func(p):return p.home==G.HOME))
+	assert(s.freight.is_empty() and s.made.is_empty())
+
 func run() -> void:
 	start()
 	var stored: Dictionary = game.sim.s.duplicate(true)
@@ -14,7 +21,8 @@ func run() -> void:
 	await frame("entry")
 	hit("seed/first")
 	await frame("home")
-	assert(panel.preview.s==stored and panel.preview!=game.sim)
+	founding(panel.preview.s)
+	assert(game.sim.s==stored and panel.preview!=game.sim)
 	hit("seed/edit")
 	press(KEY_BACKSPACE)
 	press(KEY_KP_0)
@@ -39,7 +47,8 @@ func run() -> void:
 		hit("option/"+key+"/0")
 	await frame("small")
 	var empty = panel.preview.s
-	assert(empty.sites.size()==2 and empty.people.size()==20 and empty.sites[G.HOME].stock=={} and not empty.has("shells"))
+	founding(empty)
+	assert(empty.sites[G.HOME].stock=={} and not empty.has("shells"))
 	var trees: int = panel.trees
 	var rocks: int = panel.rocks
 	var initial: Image = game.hud.sample.terrain
@@ -61,6 +70,8 @@ func run() -> void:
 		assert(panel.preview.s.options.get("landscape",0)==n and G.Options.valid(panel.preview.s.options))
 		assert((panel.preview.s.land==coast)==(n==0))
 	var preview = panel.preview.s.duplicate(true)
+	founding(preview)
+	founding(preview.opponent)
 	assert(game.hud.sample.terrain!=initial and game.sim.s==stored)
 	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
 	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and not preview.has("shells"))
@@ -70,6 +81,8 @@ func run() -> void:
 	game.set_speed(0)
 	await frame("harbour")
 	assert(game.sim.s==preview and not game.sim.revealed and not game.sim.rival.revealed)
+	founding(game.sim.s)
+	founding(game.sim.rival.s)
 	assert(game.hud.coast.terrain==terrain and game.hud.coast.texture!=picture)
 	if DisplayServer.get_name()!="headless":
 		var setup:=picture.get_image()

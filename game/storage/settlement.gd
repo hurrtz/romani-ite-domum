@@ -20,7 +20,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if not p.get("since") is int or p.since<0 or not p.get("site") is int:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
-	var animal: bool=G.hall(s,p.home)
+	var animal: bool=Residents.is_mule(p)
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
 	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
 	if p.has("return_hall"):
@@ -58,7 +58,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bool:
 	if not p is Dictionary or not p.get("id") is int or p.id!=id:
 		return false
-	if not p.get("home") is int or not s.sites.has(p.home) or p.home==G.HOME:
+	if not p.get("home") is int or not s.sites.has(p.home) or Residents.is_mule(p):
 		return false
 	if not p.get("phase") is String or not p.get("role") is String or not p.get("seat") is int:
 		return false
@@ -143,9 +143,10 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		for key in ["weapon","next_weapon"]:
 			if b.has(key) and (b.kind!="barracks" or not b.ready or b[key] not in Book.WEAPONS):return false
 		if b.has("hiring") or b.has("builders"): return false
-		if b.has("founding") and (not is_same(b.founding,true) or b.kind not in Book.RESIDENTS or not b.ready): return false
-		if b.kind in Book.RESIDENTS and b.ready:
-			if not b.get("family") is Array or b.family.size()!=Book.RESIDENTS[b.kind]: return false
+		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.HOME or b.kind!="hall"))):return false
+		var beds:=Residents.capacity(b)
+		if beds>0 and b.ready:
+			if not b.get("family") is Array or b.family.size()!=beds:return false
 			for id in b.family:
 				if not id is int or seen.has(id) or not s.people.has(id) or s.people[id].home!=cell: return false
 				seen[id]=true

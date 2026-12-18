@@ -81,6 +81,8 @@ flowchart LR
 
 **Decision · 2026-12-17.** Route normal startup through [Welcome](welcome.gd). Keep the title layer independent of the island view. Allow only the visible page's navigation, setup, audio and restore commands there. Stop stepping the game, filter input, leave manual slots read-only and show Continue from validated metadata. Re-read and validate the autosave when chosen. The [session checks](../storage/session_test.gd) exercise startup, write failures and recovery. Tests that need a live game start an isolated scene directly. Use `--title` with an isolated capture to check the opening page.
 
+**Decision · 2026-12-18.** Use the [same Free play opening](../core/voyage.gd) for the island sample and Set sail. Announce woodcutters first. The first job and the supply choice must agree with the preview. Exercise [both towns and all modes](free_play_test.gd).
+
 ## Campaign
 
 **Decision · 2026-12-17.** Compose a [chart](route_map.gd) from the authored sea and five small projections of the actual island elevation. A [page](campaign.gd) holds preview state only. Use separate actions for selection, letters and embarkation. Validate access again in the island controller and use the same checkpoint operation as free play. Display a locked chapter's letter without creating its world.

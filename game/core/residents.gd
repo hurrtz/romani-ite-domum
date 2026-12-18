@@ -10,6 +10,14 @@ const Communities = preload("communities.gd")
 const PACE := 1.48
 const PICKUP := 5
 
+# Residents and pack animals can both live at the Harbour Hall.
+static func is_mule(p: Dictionary) -> bool:
+	return p.has("tack")
+
+static func capacity(b: Dictionary) -> int:
+	if b.kind=="hall" and b.get("founding",false):return Book.RESIDENTS.terrace
+	return Book.RESIDENTS.get(b.kind,0)
+
 static func start(s: Dictionary) -> void:
 	s.people = {}
 	s.next_person = 0
@@ -62,10 +70,10 @@ static func depart(s: Dictionary, b: Dictionary) -> void:
 
 static func settle(s: Dictionary, cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if not b.ready or b.kind not in Book.RESIDENTS or b.has("family"):
+	if not b.ready or capacity(b)==0 or b.has("family"):
 		return
 	b.family=[]
-	for i in Book.RESIDENTS[b.kind]:
+	for i in capacity(b):
 		var id: int = s.next_person
 		s.next_person += 1
 		b.family.append(id)
@@ -168,7 +176,7 @@ static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, posi
 	p.pace=G.tempo(s,path)
 	# Stagger calls out of one doorway. All residents remain accounted
 	# for while those at the back wait their turn to step outside.
-	if stage in ["fetch","out"] and not G.hall(s,p.home):
+	if stage in ["fetch","out"] and not is_mule(p):
 		var step: int=s.tick
 		for other in s.people.values():
 			if other.id!=p.id and other.phase in ["out","fetch"] and other.path.front()==path.front():
@@ -200,7 +208,11 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		var hall:int=town.depot(cell)
 		if hall!=G.HOME:p.pickup=hall
-		leave(s,p,"fetch",town.route(p.home,hall))
+		if p.home==hall:
+			p.phase="collect"
+			p.since=s.tick
+		else:
+			leave(s,p,"fetch",town.route(p.home,hall))
 	else:
 		leave(s,p,"out",town.route(p.home,cell))
 
@@ -219,6 +231,9 @@ static func check_in(town,p:Dictionary) -> void:
 	p.erase("return_step")
 	p.erase("level_at")
 	p.erase("outing")
+	if hall==p.home:
+		home(s,p)
+		return
 	leave(s,p,"back",town.route(hall,p.home))
 	p.since+=PICKUP
 
@@ -261,7 +276,7 @@ static func recall(town, p: Dictionary) -> void:
 	if path.size()<2:
 		if p.has("return_hall"):
 			check_in(town,p)
-		elif G.hall(s,p.home):
+		elif is_mule(p):
 			p.phase="idle"
 			p.path=[]
 			p.position=0.0

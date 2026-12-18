@@ -6,6 +6,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-16.** Preserve integer keys and vector types without a JSON conversion layer. Future schema changes need a new version and an explicit migration or compatibility message.
 
+**Decision · 2026-12-18.** Reuse the optional founding household in version 11. Only the original Hall can hold a Hall household. [Settlement validation](settlement.gd) checks its capacity, unique membership and matching addresses under the same rules as houses. Prior records retain their residences. Check [dispatch and reload](../core/hall_start_test.gd) during collection, travel and return.
+
 ## Version 2
 
 **Decision · 2026-12-16.** Store consignments and their section workers separately. [Transport validation](transport.gd) recomputes the partition, checks both directions of every assignment and rejects missing edges and overbooked sources. The version 1 reader converts a worker's delivery path into a consignment and drops any empty approach or social walk. An uncollected unit stays on the supplier's shelf. A load in motion waits at its last completed cell for its new carrier. Rebuild the same way for the other town. Migration happens in memory, retaining the existing backup policy.

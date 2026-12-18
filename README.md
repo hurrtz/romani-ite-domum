@@ -6,7 +6,7 @@ A private, offline settlement game for macOS. Choose one of four communities. Le
 
 Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
 
-The current playtest on this Mac also has a separate `dist/Alderwake Preview.app`. Its **Load island** screen started with examples of a guard in training, the paper district and guests approaching a fair. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. Replacing the app keeps those saves. The regular game and the preview each have one fixed path.
+The current playtest on this Mac also has a separate `dist/Alderwake Preview.app`. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. Replacing the app keeps those saves. The regular game and the preview each have one fixed path.
 
 1. Choose **Campaign → First Light → Set sail**. Click **Plan sawmill** and place it near your woodcutters. Press **R** and connect the new entrance flag to a flag on the Hall’s network. Carriers will deliver the timber and stone.
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a road to check its current deliveries. The ledger also offers imports.
@@ -26,7 +26,9 @@ The Harbour Hall has unlimited storage for all goods and gear. Carriers serve lo
 
 After a chapter you can keep building. **Next chapter** saves and opens the route map under normal save conditions. Replay a letter from the map to start its island afresh. Unlocks, keepsakes and best times are stored separately from your island. The finale remembers a best time for each community.
 
-**Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
+**Free play** starts with just the Harbour Hall, its entrance flag and 20 residents living inside. Pick Guided village for the usual supplies, Bare shore for fewer supplies or Harbour race to compete with Gullhaven from matching starts. Place woodcutters near trees, then press **R** to connect their flag to the Hall’s flag. Add stonecutters, a forester and a sawmill.
+
+Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
 In a race, choose **Challenge** at your founding Hall to compare the guards. **Stake my Hall** commits a loaf and starts the battle. The first side to win three bouts wins the race. The losing Hall falls and that island becomes read-only. If you win, open **Ruins → Send recovery ship** to dispatch a scout with a bow. The stores and relics stay in the ruins until collection, then travel home. You can use them once the scout checks in at your Hall.
 
