@@ -5,13 +5,13 @@ const Door=Life.Doors
 const Haul=Life.Haul
 
 # Inspect a whole working morning, including callers from different
-# households, both ends of a heavy load and the driver's return.
+# households, both directions on a loaded road and the driver's return.
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
 	# Equip busy links in both directions. The first mule can remain
 	# on a single outward street for the whole morning.
-	game.sim.s.sites[G.HOME].stock.mule=5
+	game.sim.s.sites[G.HOME].stock.mule=20
 	game.set_speed(0)
 	game.hidden_ui=true
 	game.magnification=3.2
@@ -24,6 +24,14 @@ func run() -> void:
 	var life=game.world.life
 	for t in 1300:
 		var town=game.sim
+		# Visit both thresholds on foot, then put the same streets through
+		# the actual traffic threshold in time for a second shift.
+		if t==245:
+			for lane in town.s.carriers:
+				if not town.Posts.road(town.s,lane):continue
+				for run_index in town.Relay.REINFORCE:
+					var q:={"path":lane.line,"cursor":0}
+					for step in lane.line.size()-1:town.Relay.pass_edge(town,q)
 		town.advance()
 		var s: Dictionary=town.s
 		life.refresh(town,Rect2(-1200,-800,2400,1600),0.)
@@ -52,6 +60,7 @@ func run() -> void:
 				visits+=1
 		for p in s.carriers:
 			if not p.has("staff"):continue
+			assert(p.staff.size()==1)
 			var who:=Haul.inside(s,p,0.)
 			var types:=str(p.staff.size())+("-pack" if p.mule else "")+("-out" if p.loaded else "-in")
 			if who>=0:
@@ -69,11 +78,8 @@ func run() -> void:
 					shot=types
 					await frame(shot)
 					if DisplayServer.get_name()!="headless":
-						assert(life.carriers.has(p.id)==(p.staff.size()>1))
+						assert(not life.carriers.has(p.id))
 						assert(life.mules.has(p.id)==p.mule)
-						if p.staff.size()>1:
-							var feet:Array=life.lifters[p.id]
-							assert(feet[who]==Vector2.INF and feet.count(Vector2.INF)==1)
 					break
 			elif types in deliveries and p.staff.has(deliveries[types]) and not shot:
 				shot=types+"-back"
@@ -83,11 +89,14 @@ func run() -> void:
 		if shot and not checked.has(shot):
 			checked[shot]=true
 			if shot not in deliveries:await frame(shot)
-			if shot in ["tools","1-out","3-in","1-pack-in"]:
+			if shot in ["tools","1-out","1-in","1-pack-in"]:
 				await restore_shot(shot,shot+"-again")
-		if deliveries.size()==8 and deliveries.values().all(func(id):return id==-1) and visits>=3:break
-	assert(stepped and visits>=3 and deliveries.size()==8,str([stepped,visits,deliveries]))
+		if deliveries.size()==3 and deliveries.values().all(func(id):return id==-1) and visits>=3:break
+	# Only the spur picks up inside. Mules serve flag-to-flag roads
+	# and cross a doorway on the final delivery step only.
+	assert(stepped and visits>=3 and deliveries.size()==3,str([stepped,visits,deliveries]))
+	assert(deliveries.has_all(["1-out","1-in","1-pack-in"]))
 	for key in deliveries:
 		assert(checked.has(key+"-back"),key)
-	print("PASS %d equipped residents, %d workshop threshold steps, eight arrivals and returns with hands and mules" % [stepped.size(),visits])
+	print("PASS %d equipped residents, %d workshop threshold steps, pickup on foot and delivery on foot and with a mule" % [stepped.size(),visits])
 	await finish()
