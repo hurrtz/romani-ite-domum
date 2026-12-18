@@ -5,7 +5,6 @@ const FlagStore = preload("flag_store.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
-const Book = preload("catalog.gd")
 const REINFORCE := 10
 const SPEED := 1.65
 const ASSEMBLE_TICKS := 4
@@ -129,27 +128,18 @@ static func unloading_gap(info:Dictionary) -> int:
 	if info.loads.size()<2:return 0
 	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
 
-# Goods that nobody ordered, on the way from their maker to a Hall.
-static func surplus(s:Dictionary,q:Dictionary) -> bool:
-	if not G.hall(s,q.to):return false
-	var kind:String=s.sites[q.from].kind
-	return Book.RECIPES.has(kind) and q.good in Book.products(kind)
-
 # Never pre-empt the people already going to collect an order. At a
 # free section, alternate priority lifts with original arrival order.
-# Surplus for the Hall takes a turn when no order is waiting there.
 static func waiting(s:Dictionary,graph) -> Array:
 	var first:=[]
 	var ordinary:=[]
-	var spare:=[]
-	var urgent:String=s.get("priority_good","")
 	for key in s.freight:
 		var q:Dictionary=s.freight[key]
 		if q.runner>=0:continue
-		if urgent and q.good==urgent and not s.carriers[owner(q,graph)].has("ordinary_next"):first.append(key)
-		elif surplus(s,q):spare.append(key)
+		var p:Dictionary=s.carriers[owner(q,graph)]
+		if q.good==s.priority_good and not p.has("ordinary_next"):first.append(key)
 		else:ordinary.append(key)
-	return first+ordinary+spare
+	return first+ordinary
 
 static func assign(town) -> void:
 	var s: Dictionary=town.s
@@ -159,7 +149,7 @@ static func assign(town) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			lowering[group.receipt.loads[1].order]=true
-	for key in waiting(s,graph):
+	for key in (waiting(s,graph) if s.has("priority_good") else s.freight):
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:

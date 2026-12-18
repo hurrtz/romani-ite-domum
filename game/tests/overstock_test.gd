@@ -3,8 +3,6 @@ extends SceneTree
 const Town=preload("../core/voyage.gd")
 const Layout=preload("workshop_town.gd")
 const G=Town.G
-# More than the 32 of a kind that the Hall once accepted.
-const RESERVE:=40
 
 func tanned() -> void:
 	var sim:=Town.new()
@@ -41,25 +39,24 @@ func _init() -> void:
 	var before:=0
 	var stall:=G.at(2,0)
 	var shells:=0
-	var stalled:=0
 	for tick in 21000:
 		sim.advance()
 		if tick%30:continue
 		if blocked<0:
-			# The Hall takes every hide. No stock level there may leave
-			# the hut's own rack full and the hunter without work.
-			if sim.full_store(hut)=="hide":
-				stalled+=1
-				assert(stalled<8)
-			else:
-				stalled=0
-			if not sim.s.sites[hut].ready or sim.amount(G.HOME,"hide")<RESERVE:
+			if not sim.s.sites[hut].ready or sim.full_store(hut)!="hide":
 				continue
+			if sim.total_stock().meat or sim.amount(G.HOME,"hide")<sim.reserve("hide"):
+				continue
+			# The hunter rests because the Hall keeps its reserve. Every
+			# hide was collected first: nothing is left on the rack.
+			assert(sim.stocked(hut)=="hide" and sim.rack_full(hut)=="" and sim.amount(hut,"hide")==0)
+			assert(sim.amount(G.HOME,"hide")==sim.STORE_LIMIT+sim.LOCAL_LIMIT)
+			assert(sim.status(hut)=="The Hall has enough hides" and not sim.producing(hut))
 			blocked=tick
 			before=sim.s.made.hide
 			shells=sim.s.shells
 			assert(sim.build(stall,"stall")=="")
-			print(RESERVE," hides in the Hall after ",before," hunts at ",tick/10.0," s")
+			print("Hides full with no meat after ",before," hunts at ",tick/10.0," s")
 			continue
 		var b: Dictionary=sim.s.sites[stall]
 		if not b.ready:continue

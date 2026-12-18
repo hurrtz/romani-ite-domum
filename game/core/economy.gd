@@ -6,6 +6,7 @@ const Calendar = preload("calendar.gd")
 const HZ := Calendar.HZ
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
+const STORE_LIMIT := 32
 const GEAR_LIMIT := 4
 const SUPPER := 42 * HZ
 
@@ -411,14 +412,6 @@ func dispatch() -> void:
 			Surplus.book(self,cell,s.sites[cell])
 	if s.freight.size()>=capacity:
 		return
-	# The Hall accepts everything, so the workshops never run out of
-	# things to send. While any order is on the road, surplus leaves
-	# half of the consignments free for the next one.
-	var moving:=surplus_on_the_road()
-	var room:=capacity if moving==s.freight.size() else capacity/2
-	var spare: int=room-s.freight.size()
-	if spare<=0:
-		return
 	# When all slots fill, start next time after the last supplier.
 	# Always restarting at the first lodge can starve a distant workshop.
 	var cells: Array = s.sites.keys()
@@ -429,28 +422,21 @@ func dispatch() -> void:
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
 		for out in Book.products(b.kind):
-			# The Hall has room for every ordinary good. A hidden ceiling
-			# here once left full racks that nobody came to collect. Only
-			# gear waits for a call: four pieces of a kind are enough.
+			# Save raw materials for construction. A maker of ordinary
+			# goods rests when the reserve is complete, so everything
+			# in its rack has a place at the Hall. Gear beyond four
+			# pieces stays with its maker.
 			var home:=depot(cell)
-			var space:=available(cell,out)
-			if out in Book.SHELVES.Gear:
-				space=mini(space,GEAR_LIMIT-amount(home,out)-incoming(home,out))
-			for n in range(space):
+			var space := reserve(out) - amount(home, out) - incoming(home, out)
+			for n in range(mini(available(cell, out), space)):
 				request(cell, home, out)
-				spare-=1
-				if s.freight.size() >= capacity or spare<=0:
+				if s.freight.size() >= capacity:
 					s.last_supplier = cell
 					return
 	s.erase("last_supplier")
 
-# Goods on their way from the workshop that made them to a Hall.
-func surplus_on_the_road() -> int:
-	var n:=0
-	for q in s.freight.values():
-		if Relay.surplus(s,q):
-			n+=1
-	return n
+func reserve(good: String) -> int:
+	return GEAR_LIMIT if good in Book.SHELVES.Gear else STORE_LIMIT+LOCAL_LIMIT
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, households())
@@ -498,7 +484,13 @@ func producing(cell: int) -> bool:
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	return full_store(cell)=="" and missing(cell).is_empty()
 
+# Nothing more of this product can be put away: the Hall already
+# keeps its reserve of it, or the rack here is full.
 func full_store(cell: int) -> String:
+	var enough:=stocked(cell)
+	return enough if enough else rack_full(cell)
+
+func rack_full(cell: int) -> String:
 	var recipe: Dictionary = Book.RECIPES[s.sites[cell].kind]
 	if amount(cell,recipe.out)>=LOCAL_LIMIT:
 		return recipe.out
@@ -506,6 +498,20 @@ func full_store(cell: int) -> String:
 		for good in recipe.also:
 			if amount(cell,good)>=LOCAL_LIMIT:
 				return good
+	return ""
+
+# The Hall keeps a reserve of every ordinary product: the 32 it always
+# held and the six of a rack, which used to stay behind at the maker
+# with nobody coming for them. Count what stands at the Hall, what is
+# on the road to it and what still waits here. The maker rests at that
+# point and everything made has a place at the Hall.
+func stocked(cell: int) -> String:
+	var home:=depot(cell)
+	for out in Book.products(s.sites[cell].kind):
+		if out in Book.SHELVES.Gear:
+			continue
+		if amount(home,out)+incoming(home,out)+available(cell,out)>=reserve(out):
+			return out
 	return ""
 
 func deposit(b: Dictionary, goods: Dictionary) -> void:
