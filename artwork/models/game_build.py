@@ -1,10 +1,10 @@
-# The game's carriers as pictures: every one of game_cast.people() that is this body, in the game's four directions,
+# The game's carriers as pictures: every one of game_cast.people() that is this body, in the game's eight directions,
 # walking, standing, carrying in both arms, setting down, carrying one end of a pole, lowering it. Blender's own render
 # at four times the game's cell; game_pack.mjs shrinks and packs them. A load is drawn by the game, so for the laden
 # pictures a second picture says which part of the figure is in front of the load (the arm on the camera's side).
 # Every person has a build of their own (height, girth, arms: game_cast.BUILDS), so one run makes one person.
 # Run: FOLK_CELL=96,96,48,86,3.5 Blender -b --factory-startup --disable-autoexec <rig file> -P game_build.py -- <out dir> slot=3
-#   options: nation=0  clips=walk,carry  dirs=0,2  frames=0,4  blend=<file to save>      (game_render.sh runs all twelve)
+#   options: nation=0  clips=walk,carry  dirs=0,2  frames=0,4  blend=<file to save>      (scripts/render-folk runs all twelve for each community)
 import bpy, sys, os, json, time
 import numpy as np
 
@@ -35,7 +35,7 @@ def render(body, kit, mask, out, clips=None, dirs=None, frames=None):
     os.makedirs(out, exist_ok=True)
     cam, sun = CR.straight_setup(scene)
     n_pic = 0
-    for d in (dirs if dirs is not None else range(4)):
+    for d in (dirs if dirs is not None else range(len(G.DIRS))):
         facing = G.DIRS[d]
         for clip in clips or G.CLIPS:
             key = G.clip_key(clip, d)
@@ -49,7 +49,7 @@ def render(body, kit, mask, out, clips=None, dirs=None, frames=None):
                 n_pic += 1
                 # in front of the load: the near arm. Seen from behind, somebody who carries in both arms hides the load
                 # with the whole body, which needs no second picture.
-                if clip in G.LADEN and (clip in G.ONE_HAND or d < 2):
+                if clip in G.LADEN and (clip in G.ONE_HAND or d not in (2, 3, 7)):
                     hidden = [ob for ob in kit.col.objects if not ob.hide_render]
                     for ob in hidden:
                         ob.hide_render = ob.hide_viewport = True
@@ -88,7 +88,7 @@ if __name__ == '__main__':
         CA.TRADES[key] = G.trade(nation, p)
         kit = CBD.Kit(body, key)
         first = first or kit
-        n = render(body, kit, mask, os.path.join(root, key), clips=opt['clips'].split(',') if opt.get('clips') else None, dirs=nums('dirs'), frames=nums('frames'))
+        n = render(body, kit, mask, os.path.join(root, key), clips=opt['clips'].split(',') if opt.get('clips') else G.LADEN, dirs=nums('dirs'), frames=nums('frames'))
         kit.show(False)
         print('RENDERED', key, n, 'pictures', round(time.time() - t1, 1))
     if opt.get('blend') and first:

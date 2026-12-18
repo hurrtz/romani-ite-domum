@@ -11,8 +11,8 @@ import mech_fit as MF
 from folkrig import add, sub, mul, mix, length, TAU
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DIRS = [1, 7, 3, 5]                  # the game's directions (to the lower right, lower left, upper right, upper left) → facings
-NEAR = ['R', 'L', 'R', 'L']          # the arm on the camera's side in each
+DIRS = [1, 7, 3, 5, 2, 6, 0, 4]   # down-right, down-left, up-right, up-left, right, left, down, up
+NEAR = ['R', 'L'] * 4          # the arm on the camera's side in each
 CLIPS = ['walk', 'idle', 'carry', 'lift', 'haul', 'lower']
 FRAMES = {'walk': 8, 'idle': 8, 'carry': 8, 'lift': 4, 'haul': 8, 'lower': 4}
 LADEN = ('carry', 'lift', 'haul', 'lower')
@@ -230,6 +230,7 @@ def who(nation, p):
     if f.get('long'):
         w['long'] = True
     w.update(outfit(nation, p, k))
+    finish(w, nation, p, k)
     return w
 
 
@@ -271,6 +272,59 @@ def outfit(nation, p, k):
     if hat:
         o['hat'], o['hatmat'] = hat, (trim if hat == 'turban' and i % 2 else dark)
     return o
+
+
+def finish(w, nation, p, k):
+    """Details sized to stay visible at walking distance. Worn by the
+    same rig on the road, in a workshop, on deck and under a load."""
+    i, trim, dark = p['id'], k + 'trim', k + 'cap'
+    hem = ['cream', 'gold', 'linen', 'red'][nation]
+    w.update(trim=hem, buckle=['bronze', 'gold', 'steel', 'gold'][nation])
+    if p['guard']:
+        w.update(scarf=['red', trim, 'hoodBlue', 'red'][nation], armour=w['helm'])
+        w['crest'] = ['red', trim, None, 'red'][nation] if i != 20 else None
+        w['strips'] = nation == 0
+        w['knot'] = nation == 3
+        return
+    if p['worker']:
+        w['mark'] = (['sash', 'front', 'sash', 'cross'][nation], hem)
+        w['bib'] = w['apron']
+        w['scarf'] = [trim, 'ochre', 'red', 'teal'][nation]
+        if i in (6, 8, 10, 22):
+            w.update(pouch='leather', bracer='darkLeather')
+            if i == 10:
+                w.update(hat='lampcap', hatmat=dark)
+            elif i == 22:
+                w.update(hat='kerchief', hatmat=dark, bib='darkLeather')
+            else:
+                w.update(hat=['coif', 'turban', 'softcap', 'kerchief'][nation],
+                         hatmat=trim if i == 6 else dark)
+        elif i == 9:
+            w.update(hat='kerchief', hatmat=trim, sleeve='cream')
+        if i in (7, 23):
+            w['ribbon'] = trim
+        return
+    w['pouch'] = 'darkLeather' if i in (1, 3, 5, 12, 15, 17) else 'leather'
+    if nation == 0:
+        w.update(scarf='red' if i % 2 else 'cream', shaft=0.25)
+        if i in (1, 4, 17):
+            w.update(hat='kerchief', hatmat=trim)
+    elif nation == 1:
+        w.update(scarf='gold', belt=trim, trim=trim)
+        if i in (1, 4, 12, 16):
+            w.update(hat='turban', hatmat=trim if i % 2 else dark)
+    elif nation == 2:
+        w.update(scarf='linen', boot='darkLeather', shaft=0.56)
+        if i in (1, 2, 5, 17):
+            w.update(hat='knit', hatmat=dark)
+        elif i in (0, 3, 4):
+            w.update(cape=dark)
+    else:
+        w.update(belt='red', sleeve=trim, trim=trim)
+        if i in (0, 3, 5, 13):
+            w.update(hat='conical', ribbon=dark)
+        elif i in (1, 4, 16, 17):
+            w.update(hat='coif', hatmat=dark, knot=True)
 
 
 def trade(nation, p):

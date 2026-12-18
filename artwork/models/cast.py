@@ -749,7 +749,7 @@ def head_gear(w, ctx):
         y = 0.52 * hy
         P.append(E(at([0, y, -0.1]), [hx + 1.5, 0.2, hz + 1.5], 'straw', seg=28))
         P.append(E(at([0, y + 0.1, -0.1]), [hx + 0.35, 0.95 * hy, hz + 0.35], 'straw', hole=lambda x, y, z: y < 0.0))
-        P.append(K(at([0, y + 0.15, -0.1]), at([0, y + 0.6, -0.1]), hx + 0.42, hx + 0.36, 'red', seg=20))
+        P.append(K(at([0, y + 0.15, -0.1]), at([0, y + 0.6, -0.1]), hx + 0.42, hx + 0.36, w.get('ribbon', 'red'), seg=20))
     elif hat == 'knit':
         P.append(fitted(m, 0.32))
         P.append(E(at([0, 0.34 * hy, -0.05 * hz]), [hx + 0.5, 0.26 * hy, hz + 0.5], 'white', seg=20, hole=lambda x, y, z: z > 0.2 and y < -0.2))
@@ -789,6 +789,11 @@ def head_gear(w, ctx):
     elif hat == 'flowers':                         # worn in the hair
         for a_, mat_ in ((0.9, w.get('tie', 'red')), (1.5, 'gold'), (2.1, w.get('tie', 'red'))):
             P.append(E(at([math.sin(a_) * (hx + 0.2), 0.55 * hy, math.cos(a_) * (hz + 0.2)]), [0.42, 0.42, 0.42], mat_, seg=8))
+    if w.get('knot'):
+        P.append(E(at([0, hy + 0.18, -hz * 0.42]), [0.65, 0.7, 0.64], w['hair'], seg=12))
+        P.append(K(at([-0.94, hy + 0.04, -hz * 0.42]), at([0.94, hy + 0.04, -hz * 0.42]), 0.18, 0.1, 'gold', seg=8))
+    if hat == 'conical' and w.get('ribbon'):
+        P.append(K(at([0, 0.55 * hy, -0.1]), at([0, 0.55 * hy + 0.28, -0.1]), hx + 2.03, hx + 1.65, w['ribbon'], seg=24))
     return P
 
 

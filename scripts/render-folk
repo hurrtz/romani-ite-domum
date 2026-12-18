@@ -17,15 +17,16 @@ if [[ ! -f "$rig" ]]; then echo "Set ALDER_RIG to the Body Mechanics Rigs file."
 mode="${1:-missing}"
 mkdir -p "$root/build"
 work="$(mktemp -d "$root/build/render-folk.XXXXXX")"
+export MAGICK_MEMORY_LIMIT=512MiB MAGICK_MAP_LIMIT=128MiB MAGICK_DISK_LIMIT=512MiB
 node "$models/looks.mjs" "$root" "$models/looks.json" > /dev/null
 run() {   # <log> <script> <arguments of the script ...>: one Blender, shut out of the rig file's own scripts
   local log="$1" script="$2"; shift 2
-  "$blender" -b --factory-startup --disable-autoexec "$rig" -P "$models/$script" -- "$@" > "$log" 2>&1 || true
+  "$blender" -b --factory-startup --disable-autoexec "$rig" -t 2 -P "$models/$script" -- "$@" > "$log" 2>&1 || true
   if grep -q "RENDERED" "$log"; then grep -h "RENDERED" "$log" | cut -c1-150; else echo "FAILED: see $log" >&2; fi
 }
-together() {   # runs the lines of a job list, at most twelve at any time
+together() {   # runs the lines of a job list, at most six at any time
   while read -r job; do
-    while (( ${#jobstates} >= 12 )); do sleep 0.3; done
+    while (( ${#jobstates} >= 6 )); do sleep 0.3; done
     eval "$job" &
   done
   wait

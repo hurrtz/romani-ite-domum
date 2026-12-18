@@ -73,11 +73,11 @@ if (mode === 'pack') {
   const [holdsFile, out, name = 'aurelia', nation = '0'] = rest
   NATION = +nation
   const info = JSON.parse(readFileSync(holdsFile, 'utf8')), people = info.people
-  const SW = COLS * W, SH = people.length * 4 * H, body = new Uint8Array(SW * SH * 4)
+  const SW = COLS * W, SH = people.length * info.dirs.length * H, body = new Uint8Array(SW * SH * 4)
   const NW = NEAR_COLS * W, near = new Uint8Array(NW * SH * 4)
   const notes = []
-  for (const p of people) for (let d = 0; d < 4; d++) for (const clip of CLIPS) for (let f = 0; f < FRAMES[clip]; f++) {
-    const row = p.slot * 4 + d, c = cell(p.slot, clip, d, f)
+  for (const p of people) for (let d = 0; d < info.dirs.length; d++) for (const clip of CLIPS) for (let f = 0; f < FRAMES[clip]; f++) {
+    const row = p.slot * info.dirs.length + d, c = cell(p.slot, clip, d, f)
     if (edge(c)) notes.push('touches the edge: ' + [p.slot, clip, d, f])
     put(body, SW, c, col(CLIPS, clip, f), row)
     if (LADEN.includes(clip)) {
@@ -90,7 +90,7 @@ if (mode === 'pack') {
   png(near, NW, SH, ['PNG32:' + join(out, name + '-near.png')])
   const before = existsSync(join(out, 'sources.json')) ? JSON.parse(readFileSync(join(out, 'sources.json'), 'utf8')).sheets : {}
   writeFileSync(join(out, 'sources.json'), JSON.stringify({
-    about: 'Carriers under a load, rendered in Blender from the characters Jack and Jill of "Body Mechanics Rigs.blend", dressed and posed by the scripts in the townsfolk prototype (blender/game_cast.py, game_build.py, game_pack.mjs). The pictures are inputs: the art build only packs them.',
+    about: 'Carriers under a load, rendered in Blender from the characters Jack and Jill of "Body Mechanics Rigs.blend", dressed and posed by artwork/models/game_cast.py, game_build.py and game_pack.mjs. The pictures are inputs: the art build only packs them.',
     cell: [W, H], pivot: [info.cell.ox, info.cell.oy], density: 2, unit: info.unit, directions: info.dirs, clips: CLIPS.map(c => [c, FRAMES[c]]), laden: LADEN,
     sheets: {...before, [name]: {nation: NATION, bodies: name + '.png', near: name + '-near.png', people: people.map(p => ({slot: p.slot, resident: p.id, body: p.body}))}},
     holds: info.holds}, null, 1) + '\n')
