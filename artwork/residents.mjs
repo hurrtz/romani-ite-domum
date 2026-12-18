@@ -11,7 +11,7 @@ const cloth=[
 ]
 // Tiny goods use distinctive color and shape at both world and menu scales.
 import {exchangeIcons} from './exchange.mjs'
-const g = new Sheet(40,40,4,18,[20,20])
+const g = new Sheet(40,40,4,20,[20,20])
 reseed(816)
 const gold=0xffd96c, cream=0xffedad, brown=0x91452a, tan=0xf09a43
 g.frame(0)
@@ -204,7 +204,8 @@ g.ellipse(6,7,5,5,ink);g.ellipse(6,7,4,4,0xca302c);g.ellipse(5,6,2,2,0xff6d45)
 harvestGoods(g)
 exchangeIcons(g)
 tradeGoods(g)
-const wares=["reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host"]
+const wares=["reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host",
+  "buckler","sword","mail","helm","boots","longbow","woodkit","spyglass"]
 for(const [i,name] of wares.entries()){
   const data=rgba('wares/'+name+'.png',40,40)
   g.frame(56+i)

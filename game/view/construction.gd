@@ -17,7 +17,7 @@ const WIDTHS := Layout.WIDTHS
 const LEVELS := Layout.LEVELS
 const SIGNS := {
 	"pavilion":"rosette","forester":"sapling","stall":"shell","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
-	"lookout":"compass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
+	"lookout":"spyglass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
 static func scaffold(kind: String, height: int) -> int:
