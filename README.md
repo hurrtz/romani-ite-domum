@@ -26,6 +26,8 @@ After a chapter you can keep building. **Next chapter** saves and opens the rout
 
 **Free play** offers a guided village, a bare shore or a race against Gullhaven. Select Meadow, Fjords, Savanna, Wetlands or Strait, then adjust size, natural resources and starting stock. Enter a seed of up to six digits to revisit a layout with the same settings. Choose **Alder Bay** to return to seed 144. Choose Aurelia, the Saffron League, the Fjord Clans or Jade Rivers. Each community has its own architecture, people, vessels, opening music and workshop specialties. The race runs two independent economies on matching islands. Visit Gullhaven to watch the other village work.
 
+Start a new **Large** island to explore the extended coast. Saved islands keep their old shoreline. Press **M** for the island chart, click the area you want to explore, then press **Z** to switch between that district and the whole island.
+
 A day lasts five minutes at normal speed. Times shown for jobs and supplies are in game seconds. Press **Space** to pause or resume.
 
 ## Things to try
@@ -39,10 +41,13 @@ A day lasts five minutes at normal speed. Times shown for jobs and supplies are 
 - Select a construction site and choose **Watch up close**. See the shoveller level the plot. The rest of the crew leaves home when the materials arrive. Anyone new to a trade stops at the Hall for a tool. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63. Allow time for deliveries and travel. Watch the pair raise and turn a frame, then look up at the roofer receiving cargo on the winch. Everyone goes home when done. Larger workshops have their own crews.
 - Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
 - Select a **Fishing hut → Watch up close**. Follow the fisher down the jetty to the tiller. Two casts fill the basket before the return trip. Choose the trading quay to watch a larger crew load orders.
-- Press **M** and click a tree to see its species, growth or stump. From a stump you can go to the forester or place a hut. Select a forester and choose **Plant a grove**. They replant stumps automatically and give your new meadow orders priority. The woodcutters show how many trees are covered. **Visit forester** opens the hut serving them. A sapling takes 32 seconds to mature. On older islands, place a free hut under **Craft** near the woodcutters to keep timber flowing.
+- Press **M** and click a tree to check its species and growth. A fresh clearing is immediately available for a road or building. The forester waits 45 game seconds before replanting it automatically. Each sapling needs 32 game seconds to mature.
+- Select a forester and choose **Plant a grove** to mark a priority plot. **Automatic** also starts groves on vacant land. Choose **Replant only** to keep meadows free or **Orders only** to reserve every unmarked plot for building. On older islands, place a free hut under **Craft** near your woodcutters.
 - Open **Food → Hunter’s hut** to see game in reach. A hunter follows tracks and returns to the flag with meat for household suppers and a hide for the tannery. Inspect hides to switch between the hunter and the cattle farm.
+- Press **P** to compare sites. Letters show the largest building each plot can fit. A medium plot accepts small and medium buildings. Click a plot to see the choices, then press **Enter** to confirm your selection. Watch the stonecutters use up a granite outcrop and check the newly cleared plot.
 - While placing a building, press **R** to turn its entrance, **Shift + R** to turn back or click an arrow. **Auto** chooses an open side. Turn off **Auto road** to place the entrance flag now and connect it later.
-- With **R**, choose the two ends of a road. Streets can run horizontally, vertically and diagonally. Click a road and add a flag to split a long stretch. Each flag holds eight goods. The next crew collects them there. On the final stretch, carriers walk straight to the door. **Auto** sends quiet crews home. Click the flag to keep one, two or three people there. Two people carry planks, iron ore, copper ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
+- With **R**, choose the two ends of a road. Streets can run horizontally, vertically and diagonally. Compare the outward and return times before you commit. Orange arrows show slower climbs, blue arrows show faster descents and double arrows mark steep slopes.
+- Click a road and add a flag to split a long stretch. Each flag holds eight goods. The next crew collects them there. On the final stretch, carriers walk straight to the door. **Auto** sends quiet crews home. Click the flag to keep one, two or three people there. Two people carry planks, iron ore, copper ore, stone, sand, clay, barrels, glass and furniture. Three lift a whole log. Traffic brings stone reinforcement and mule teams. Build stables for more mules. Leather and cloth at the saddlery make harnesses that speed up each fitted team by 15%.
 - Press **N** to see residents, their professions and tools. Use **Tab** to see equipment at the Hall. Its two drawers hold the original 42 tools and 21 more for the fair districts. Cottages house four, courtyard houses ten and terraces twenty. New specialists collect their tools at the Hall and keep them between jobs.
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
@@ -87,7 +92,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Meet a selected crew or trace supplies | J or K |
 | Inspect or pave a road | Click a road with no tool active |
 | Traffic, ledger, reports or charter | T, L, Y or C |
-| Council or island chart | E or M |
+| Council or island chart | E or M, then Z on the chart to change scale |
 | Captain’s log during a chapter | V |
 | Browse campaign islands | Arrows or 1–5 |
 | Handbook or island menu | ? or F1, Escape for menu |
