@@ -66,6 +66,15 @@ export class Boughs {
       const end=offset(x+run*dx,y+run*dy,r*d*2+Math.sin(d*3+t*4))
       s.line(...start,...end,leaf(c,l+rnd(-2,1)+light))
     }
+    // A dark knot surrounded by a single raised ridge, seen from
+    // either side as the bole tips away from the cutter.
+    if(r1>=3.3 && (this.tree.id+Math.round(a[2]))%3===0){
+      const [u,v]=offset(x+dx*.42,y+dy*.42,-r1*.51)
+      const [a1,b1]=offset(u,v,r1*.96)
+      s.line(u,v,u+dx*.28,v+dy*.28,c[0])
+      s.line(u+1,v+1,a1,b1,c[1]);s.line(u+1,v,a1,b1-1,c[4])
+      s.dot(u-1,v-1,c[2])
+    }
     if(this.tree.id===5 || this.tree.form==='palm'){
       for(let j=2;j<length;j+=this.tree.id===5?9:5){
         const t=j/length, r=(r1+(r2-r1)*t)*2
@@ -80,6 +89,16 @@ export class Boughs {
   roots(stump=false){
     const {s,tree}=this
     reseed(773+tree.id)
+    if(tree.growth){
+      const size=Math.round(tree.growth*22)
+      s.ellipse(3,2,size+7,Math.round(size*.41),0x212e24,94)
+      for(let j=0;j<size+4;j++){
+        const x=rnd(-size,size),y=rnd(0,5)
+        s.line(x,y,x+2,y,pick(tree.bark.slice(1,4)))
+        if(j%2)s.line(x,y,x+1,y-rnd(3,7),pick(ground.slice(2)))
+      }
+      return
+    }
     const width=Math.round(tree.w*1.35)
     s.ellipse(17,2,width+8,Math.round(width*.37),0x1b2c29,55)
     for(let j=0;j<68;j++){
@@ -140,7 +159,7 @@ export class Boughs {
       const dx=Math.cos(a)*d*side,dy=Math.sin(a)*d
       const z=Math.sqrt(1-d*d)
       const u=x+dx*rx,v=y+dy*ry
-      const r=width*(.32+random()*.32)
+      const r=width*(.27+random()*.29)
       const l=tone+z*.84-1.42*dx*side-1.94*dy+random()-.74
       clusters.push([u,v,r,l,z+dy*.14])
     }
@@ -161,7 +180,21 @@ export class Boughs {
         s.line(left-side,top+1,left+w,top+tilt+1,leaf(c,e-1.4))
         s.line(left,top,left+w,top+tilt,leaf(c,e))
         if(j%3===0)s.line(left-side,top-1,left+side,top-1,leaf(c,e+1.6))
-        if(tree.id===7 && j===3){
+        // The growing tip catches light, with paired leaves below.
+        // Keep the same seed through every frame of the fall.
+        if(j%5===1&&!tree.needle){
+          const tip=tilt+(tree.form==='willow'?4:-3)
+          s.line(left,top,left-side*3,top+tip,leaf(c,e-1.6))
+          s.line(left,top-1,left-side*2,top+tip-1,leaf(c,e+.45))
+          s.dot(left-3*side,top+tip-1,leaf(c,e+1.9))
+          s.dot(left+w,top+tilt-1,leaf(c,e+1))
+        }
+        if(!tree.growth && tree.id===16 && j===3){
+          for(const [a,b] of [[-2,-1],[0,-2],[2,0],[1,2],[-1,1]])
+            s.ellipse(left+a,top+b,1,1,leaf(c,e+2.7))
+          s.dot(left,top,0xe39c49)
+        }
+        if(!tree.growth && tree.id===7 && j===3){
           s.ellipse(left,top,2,2,0x762830)
           s.rect(left-2,top-2,2,2,0xfe6733)
           s.dot(left-1,top+1,0xeb421c)
@@ -176,7 +209,7 @@ export class Boughs {
     s.exposed=true
     for(let j=0;j<13;j++){
       const from=add(where,rnd(-10,10)*width*.068,rnd(-5,8),2)
-      const reach=rnd(17,42)
+      const reach=rnd(17,42)*(tree.growth??1)
       const fall=add(from,-1.4,1,-reach)
       const l=tone+rnd(-2,1)
       s.line(...this.p(from),...this.p(fall),leaf(tree.leaf,l-2))
@@ -225,7 +258,7 @@ export class Boughs {
       s.line(...this.p(point),...this.p(along(t+.028)),leaf(c,l+2))
     }
     s.exposed=false
-    if(angle<4){
+    if(!tree.growth&&angle<4){
       const [x,y]=this.p(add(base,-2,2,-2))
       for(let i=0;i<11;i++){
         const u=x+rnd(-5,6),v=y+i
@@ -264,6 +297,12 @@ export class Boughs {
           s.line(sx-side,sy-2,ex-side,ey-2,leaf(c,h+random()*1.54+.57-j*.36))
         }
       }
+    }
+    if(!tree.growth&&branch.seed%7===0&&tree.form!=='larch'){
+      const [x,y]=this.p(along(.78))
+      s.ellipse(x,y+3,2,4,0x38281b)
+      s.line(x-1,y,x,y+5,0xa56836)
+      s.dot(x-1,y+1,0xe9a651);s.dot(x+1,y+3,0xba7946)
     }
     s.exposed=false
   }

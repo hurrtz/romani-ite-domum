@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Frames = preload("frames.gd")
 const Trees = preload("../art/crowns.gd")
+const YOUNG=preload("../art/saplings_atlas.gd")
 const STANDING = preload("../art/grove_atlas.gd")
 const FALL = preload("../art/timber_atlas.gd")
 const TYPES := Trees.COUNT

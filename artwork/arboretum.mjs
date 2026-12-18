@@ -65,9 +65,9 @@ export const add=(a,x,y,z)=>[a[0]+x,a[1]+y,a[2]+z]
 export const at=(a,theta,r,z)=>add(a,Math.cos(theta)*r,Math.sin(theta)*r,z)
 export function axis(tree,z) {
   const t=z/tree.h
-  const offset=['palm','fir','larch','spruce'].includes(tree.form)?.55:1.75
+  const offset=(['palm','fir','larch','spruce'].includes(tree.form)?.55:1.75)*(tree.growth??1)
   const lean=tree.lean*(t*t) + offset*Math.sin(t*7.37)
-  return [lean,1.52*Math.sin(5.9*t),z]
+  return [lean,1.52*Math.sin(5.9*t)*(tree.growth??1),z]
 }
 export const radius=(tree,t)=>tree.r*(tree.form==='palm'?1-.35*t:1-.79*t**(tree.form==='giant'?2.15:1.24))
 
@@ -139,4 +139,28 @@ export function pattern(tree){
   else if(tree.form==='palm')palms(tree,branches)
   else crown(tree,branches)
   return branches
+}
+
+// Each tier develops from the same whorls that make up the adult.
+// Young plants put on height first. Older side shoots fill out later.
+export const stages=[.32,.56,.81]
+export function juvenile(adult,branches,stage){
+  const g=stages[stage], spread=g*[.73,.85,.96][stage]
+  const tree={...adult,growth:g,h:adult.h*g,w:adult.w*spread,lean:adult.lean*g,
+    r:Math.max(.66,adult.r*g*[.48,.67,.85][stage])}
+  const treeLimbs=[]
+  for(const [i,b] of branches.entries()){
+    if(b.type!=='crown' && (i*37+adult.id)%11>[3,6,9][stage])continue
+    const resize=([x,y,z])=>{
+      const [a,c]=axis(adult,z)
+      return add(axis(tree,z*g),(x-a)*spread,(y-c)*spread,0)
+    }
+    const limb={...b,z:b.z*g,base:resize(b.base),mid:resize(b.mid),end:resize(b.end)}
+    if(b.fork)limb.fork=resize(b.fork)
+    if(b.width)limb.width=Math.max(2.4,b.width*spread)
+    if(b.length)limb.length=b.length*spread
+    if(b.r)limb.r=Math.max(.31,b.r*g*.76)
+    treeLimbs.push(limb)
+  }
+  return [tree,treeLimbs]
 }

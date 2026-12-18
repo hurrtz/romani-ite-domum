@@ -759,7 +759,7 @@ func ghost(obj: Array, tree: int) -> bool:
 		"tree":
 			if obj[5] == tree:
 				return false
-			Forestry.Grove.paint(self,obj[3],obj[2],Forestry.height_scale(model.s,obj),season,frost,pale)
+			Forestry.standing(self,obj,pale)
 		"prop":
 			if obj[3] not in ROCKS:
 				return false

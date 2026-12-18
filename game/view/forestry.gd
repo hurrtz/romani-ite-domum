@@ -111,6 +111,28 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
 		"pose":pose,"stroke":stroke, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
 
+# The dates stay in the simulation. These three developing crowns share
+# the seed and roots of the adult, each at a measured fraction of its height.
+static func growth(s:Dictionary,cell:int) -> int:
+	if not s.regrowth.has(cell):return -1
+	var age:float=float(s.tick-s.regrowth[cell])/Wood.REGROW
+	if age<.30:return 0
+	if age<.53:return 1
+	return 2 if age<.78 else -1
+
+static func standing(on:Node2D,object:Array,tint:=Color.WHITE) -> void:
+	var s:Dictionary=on.model.s
+	var form:int=object[3]
+	var stage:=growth(s,object[5])
+	var size:=height_scale(s,object)
+	if stage<0:
+		Grove.paint(on,form,object[2],size,on.season,on.frost,tint)
+	else:
+		var frame:=form+stage*Grove.MODELS
+		var factor:float=size/Crowns.HEIGHTS[stage]
+		if on.frost<1.:Pen.Frames.draw(on,Grove.YOUNG,frame,object[2],factor,Grove.colour(form,on.season)*tint)
+		if on.frost>0.:Pen.Frames.draw(on,Grove.YOUNG,frame+Crowns.YOUNG.size(),object[2],factor,tint*Color(1,1,1,on.frost))
+
 static func height_scale(s: Dictionary, object: Array) -> float:
 	var cell: int = object[5]
 	if not s.regrowth.has(cell):
@@ -123,10 +145,15 @@ static func screens(s: Dictionary, object: Array, area: Rect2, depth: float) -> 
 	if p.y<=depth or s.stumps.has(object[5]):
 		return false
 	var scale := height_scale(s,object)
+	var stage:=growth(s,object[5])
+	var bands:Array=Crowns.BANDS[object[3]]
+	if stage>=0:
+		bands=Crowns.YOUNG[object[3]+stage*Grove.MODELS]
+		scale/=Crowns.HEIGHTS[stage]
 	var local := Rect2((area.position-p.round())/scale,area.size/scale)
 	if not local.intersects(Rect2(-80,-132,160,132)):
 		return false
-	for row in Crowns.BANDS[object[3]]:
+	for row in bands:
 		if local.intersects(row):
 			return true
 	return false
@@ -148,7 +175,7 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var form: int = object[3]
 	var stump := form+Grove.MODELS
 	if s.regrowth.has(cell) or current.is_empty() or current.phase < Wood.Phase.FALL:
-		Grove.paint(on,form,p,height_scale(s,object),on.season,on.frost)
+		standing(on,object)
 		return
 	Grove.paint(on,stump,p,object[4],on.season,on.frost)
 	if current.phase > Wood.Phase.TRIM:return
