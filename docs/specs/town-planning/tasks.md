@@ -33,8 +33,8 @@ Checked Return To The Roots at [ae98f3f](https://github.com/Return-To-The-Roots/
 
 ## Artwork
 
-- [ ] Review every building and fit its equipment to the architecture. Start with the sawmill. Check idle and working frames across all four shores.
-- [ ] Refine trees, growth stages, undergrowth and animals in pixel art.
+- [x] [Review all 83 buildings on each shore](../../../game/tests/building_review.gd) in pairs. Set the sawmill in a braced timber frame and match benches, soaking vats and fired copper pots to the buildings.
+- [x] Refine [three stages of young growth](../../../game/view/growth_test.gd), mature trees and felling, [24 undergrowth forms](../../../game/view/understory.gd) and [wild game](../../../game/view/pursuit_test.gd), livestock and pack animals.
 - [ ] Check the eight actual directions of townsfolk and improve detail by community and occupation.
 
 ## Release evidence

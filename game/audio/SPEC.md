@@ -65,7 +65,7 @@ Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [C
 
 Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../../artwork/fair-dances.mjs) uses two plucked delay lines, a hollow body, room reflections, brushed percussion and a reed response. Keep all 12 MP3s non-looping. Check with [dance_test.gd](dance_test.gd) and the [recorded scene](../tests/mix.gd).
 
-**Decision · 2026-12-17.** Add a spoken line for each of the 21 new jobs and a separate report for each first-time fair benefit. Later fairs pay the same 26 shells and use a shared line. Reserve the lighthouse reports for charter progress. In the workshops, cue each tool on contact. When one display frame spans both a repeating beat and a paper mould lifting, give the mould priority. Check the [trade contacts](work_test.gd) at normal and accelerated speed.
+**Decision · 2026-12-17.** Add a spoken line for each of the 21 new jobs and a separate report for each first-time fair benefit. **Decision · 2026-12-18.** Later fairs bring the same tool crate to the pavilion and use the shared thank-you line. Reserve the lighthouse reports for charter progress. In the workshops, cue each tool on contact. When one display frame spans both a repeating beat and a paper mould lifting, give the mould priority. Check the [trade contacts](work_test.gd) at normal and accelerated speed.
 
 **Decision · 2026-12-17.** Give the pastry knife a short sound of skin splitting and steel meeting a board. Trigger four strokes at the low points of the [baker’s knife](../../artwork/festival.mjs). Only a real felling job can call out a timber warning. Verify both jobs through the [close-up mixer](work_test.gd), including the intervals between contacts.
 
