@@ -18,7 +18,13 @@ static func plan(town) -> void:
 	# Keep new meadows for future workshops, renewing the original woodland.
 	var hut:int=town.of_kind("forester")
 	if hut>=0:town.Forester.cycle(town.s.sites[hut])
+	# Reserve the first clearing for the western post. Resume felling
+	# after the survey so the northern cutters can use a different trail.
+	var lodge:Dictionary=town.s.sites[town.of_kind("lodge")]
+	var paused:bool=lodge.paused
+	lodge.paused=true
 	Shift.survey(town,G.at(-3,-4))
+	lodge.paused=paused
 	for road in [[-1,1,-1,-2],[-1,-2,-4,-2],[3,1,3,-3],[1,3,-2,3],[1,3,4,3],
 		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-4,4]]:
 		var result: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
