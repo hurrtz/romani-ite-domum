@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Archery = preload("../art/archery_atlas.gd")
 const RangeWork = preload("../art/drilling_atlas.gd")
 const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
@@ -244,7 +245,8 @@ static func work(town, cell: int, old: float) -> String:
 	if not SOUNDS.has(b.kind):
 		return ""
 	var span: float = town.work_seconds(b)
-	for cue in SOUNDS[b.kind]:
+	var events:Array=Archery.CUES if b.kind=="barracks" and b.get("weapon")=="longbow" else SOUNDS[b.kind]
+	for cue in events:
 		var repeat: float = cue[2] if cue.size()>2 else 0.0
 		if cue.size()>3 and b.progress>cue[3]*span:
 			continue

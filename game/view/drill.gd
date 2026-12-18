@@ -10,14 +10,14 @@ const Doors=Way.Doors
 const ROLE:=18
 const INSIDE:=.3
 
-# Once the sword is on its peg, detach the trainee from the shared
+# Once the weapon is on its peg, detach the trainee from the shared
 # drill. A far door needs an earlier departure from the salute line.
 # The same resident leaves that sill as a guard, after collecting kit.
 static func route(s:Dictionary,cell:int,t:float,span:float) -> Dictionary:
 	var f:=Craft.source("barracks",0,t/span)
 	if f<Sheet.LEAVING:return {}
 	var facing:int=s.sites[cell].facing
-	var mark:=Craft.station("barracks",s.culture,facing,ROLE,Sheet.LEAVING-1)
+	var mark:=Craft.station("barracks",s.culture,facing,ROLE,Sheet.LEAVING-1,s.sites[cell])
 	var path:=Way.yard(s,cell,mark)
 	var left:=(span-INSIDE-t)*Rounds.PACE
 	var length:=Way.span(path)

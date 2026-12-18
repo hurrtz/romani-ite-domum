@@ -5,9 +5,9 @@ import {aim} from './garrison.mjs'
 
 // A supervised drill takes one full recruitment. Times below are in
 // simulation seconds. Share the actual contact frames with the soundscape.
-const count=352,seconds=22,pivot=23,release=[2.18,4.62,7.06],flight=.36
+const count=352,seconds=22,pivot=23,release=[2.18,4.62,7.06,9.5,11.94,14.38],flight=.36
 const volleys=release.map(t=>t+flight)
-const strikes=[12.15,14.23,16.31]
+const strikes=[3.78,5.86,7.94,10.02,12.10,14.18,16.26]
 const cycle=f=>(f-1)*seconds/(count-2)
 const index=t=>round(t*(count-2)/seconds)+1
 const shots=release.map(t=>cycle(index(t))),hits=volleys.map(t=>cycle(index(t)))
@@ -16,7 +16,8 @@ const leaving=index(18.9)
 const chalk=0xf2dda4
 const colours=[0xbd3423,0x353892,0x21768a,0xd6312a]
 const pulse=(a,b,c,t)=>ease(a,b,t)-ease(b,c,t)
-const land=(n,i)=>add(aim[n],[[2.5,-pivot-3],[-2,-pivot+2],[0,-pivot]][i])
+const rings=[[2.5,-3],[-2,2],[2,2],[-1,0],[.5,-1],[0,0]]
+const land=(n,i)=>add(aim[n],[rings[i][0],rings[i][1]-pivot])
 const rack=[-10,-12],swords=[31,-16],archer=[2,3],rest=[23,-3]
 const shieldPoint=[-8,-10],boss=[-3,-10]
 
@@ -80,7 +81,7 @@ function exercise(s,n,role,f,foot,arms,held){
 
 const line=([x,y],[a,b])=>Math.atan2(b-y,a-x)
 const drawHand=add(archer,[1,-23])
-const starts=[9.33,9.78,10.23]
+const starts=release.map((_,i)=>16.57+.45*i)
 function target(s,n,t){
   for(const [i,landed] of hits.entries()){
     if(t<shots[i]||t>starts[i]+.37)continue
@@ -97,9 +98,9 @@ function target(s,n,t){
 }
 
 function aimBow(s,n,f,t){
-  const i=shots.findIndex(start=>t<start+.6),j=i<0?2:i
+  const i=shots.findIndex(start=>t<start+.6),j=i<0?shots.length-1:i
   const time=t-shots[j]
-  const pick=ease(.28,.92,t)-ease(7.84,8.35,t)
+  const pick=ease(.28,.92,t)-ease(15.16,15.67,t)
   const draw=ease(-.97,-.25,time)-ease(0,.085,time)
   const aim=ease(-1.3,-.74,time)-ease(.16,.56,time)
   const fingertip=point([-1,-14],drawHand,aim)
@@ -107,34 +108,34 @@ function aimBow(s,n,f,t){
   const grip=point(rack,point([-8,-14],polar(drawHand,12,angle),aim),pick)
   const cord=point(add(grip,[4,0]),fingertip,draw)
   const near=point(cord,add(archer,[5,-25]),pulse(-1.66,-1.47,-1.02,time))
-  const far=point(add(archer,[-6,-11]),grip,ease(.04,.31,t)-ease(8.35,8.51,t))
+  const far=point(add(archer,[-6,-11]),grip,ease(.04,.31,t)-ease(15.67,15.83,t))
   const loaded=time>=-1.42&&time<0
   const hand=point(near,add(drawHand,[4,0]),pulse(-.02,.08,.54,time))
-  const arm=point([0,-16],hand,ease(0,.3,t)-ease(8.,8.44,t))
+  const arm=point([0,-16],hand,ease(0,.3,t)-ease(15.32,15.76,t))
   exercise(s,n,18,f,archer,{near:arm,far,left:true,lean:2*aim-draw,nod:1-aim,dip:2-2*aim,grips:2},()=>{
     bow(s,grip,cord,draw)
     if(loaded)arrow(s,polar(arm,16,angle),angle)
   })
 }
 
-// After the last arrow lands, the instructor crosses the clear range,
-// retrieves the arrows in turn and brings the shield into the chalk ring.
-function master(s,n,f,t){
-  const walk=ease(7.86,9.25,t)
-  const turn=ease(10.64,11.38,t)
-  const back=ease(17.31,18.86,t)
-  const handoff=[-32,-9]
-  const recoil=blows.reduce((u,v)=>u+pulse(v,v+.13,v+.53,t),0)
+// The instructor crosses a clear range after the final shot. In a
+// sword class the same instructor steps into the ring with the shield.
+function master(s,n,f,t,range){
+  const walk=range?ease(15.10,16.49,t):ease(.08,1.58,t)
+  const turn=range?0:ease(1.58,2.38,t)
+  const back=range?ease(19.25,20.83,t):ease(17.31,18.86,t)
+  const handoff=range?[-33,-10]:[-19,-4]
+  const recoil=range?0:blows.reduce((u,v)=>u+pulse(v,v+.13,v+.53,t),0)
   const guard=add([-19,6],[-4*recoil,recoil])
   const p=point(point(point(rest,handoff,walk),guard,turn),rest,back)
   const step=(walk>0&&walk<1)||(turn>0&&turn<1)||(back>0&&back<1)
-  const face=t<10.67||t>18.89
+  const face=range||t<1.6||t>18.89
   const held=add(p,[face?9:11,-16])
   const shieldHand=point(held,shieldPoint,turn*(1-back))
   shieldHand[0]-=4*recoil
   let hand=add(p,[-6,-15])
-  if(t>9.14&&t<10.76){
-    for(let i=0;i<3;i++){
+  if(range&&t>16.38&&t<19.22){
+    for(let i=0;i<starts.length;i++){
       const target=land(n,i)
       const reach=ease(starts[i]-.16,starts[i],t)-ease(starts[i]+.12,starts[i]+.31,t)
       hand=point(hand,polar(target,-12-6*ease(starts[i],starts[i]+.16,t),line(drawHand,target)),reach)
@@ -143,14 +144,13 @@ function master(s,n,f,t){
   else hand[1]-=7*pulse(.2,.48,1.,t)
   const stride=round(8*(50*walk+14*turn+43*back)/38)
   exercise(s,n,11,step?stride:f,p,{near:hand,far:shieldHand,step,lean:step?1:2-4*recoil,dip:recoil,nod:recoil,left:face},()=>{
-    shield(s,shieldHand,n)
+    if(!range)shield(s,shieldHand,n)
   })
 }
 
 function practice(s,n,f,t){
-  bow(s,rack,add(rack,[4,0]),0)
-  const approach=ease(8.52,9.12,t),recover=ease(17.94,18.73,t)
-  const ready=ease(9.76,10.54,t)-ease(16.81,17.37,t)
+  const approach=ease(.24,.94,t),recover=ease(17.94,18.73,t)
+  const ready=ease(1.48,2.26,t)-ease(16.81,17.37,t)
   const lunge=blows.reduce((a,v)=>a+pulse(v-.41,v,v+.72,t),0)
   const wind=blows.reduce((a,v)=>a+pulse(v-1.09,v-.35,v,t),0)
   const advance=blows.reduce((a,v)=>a+pulse(v-.32,v,v+.46,t),0)
@@ -158,16 +158,16 @@ function practice(s,n,f,t){
   p[0]+=2*wind-5*lunge;p[1]+=lunge
   const step=approach>0&&approach<1||lunge>0&&lunge<1||recover>0&&recover<1
   const strike=blows.findIndex(v=>Math.abs(t-v)<.78)
-  const impact=add(boss,[0,[-5,4,0][strike]??0])
+  const impact=add(boss,[0,[-5,4,0][strike%3]??0])
   const hand=point(point(swords,add(p,[-7,-18]),ready),add(p,[-2,-25]),wind)
   const near=point(hand,add(p,[-5,-15]),advance)
   const contact=line(near,impact)
   const angle=mix(-Math.PI/2-.62*ready+1.62*wind,contact,advance)
   const end=point(polar(near,15,angle),impact,advance)
-  const carrying=t>=9.27&&t<=17.55
-  const offer=point(add(p,[7,-13]),near,ease(8.95,9.27,t)-ease(17.55,17.84,t))
+  const carrying=t>=1.13&&t<=17.55
+  const offer=point(add(p,[7,-13]),near,ease(.81,1.13,t)-ease(17.55,17.84,t))
   const other=point(add(p,[-6,-13]),add(near,[2,1]),ready)
-  const left=t>10.07&&t<16.99||t>17.91
+  const left=t>1.79&&t<16.99||t>17.91
   const salute=pulse(18.37,18.73,19.15,t)
   offer[1]-=9*salute
   if(!carrying)sword(s,swords,-Math.PI/2,add(swords,[0,-15]))
@@ -179,32 +179,38 @@ function practice(s,n,f,t){
   })
 }
 
-sheet('drilling',count,(s,n,f,phase)=>{
-  const t=phase*seconds
-  yard(s)
-  if(!f){
-    bow(s,rack,add(rack,[4,0]),0)
-    sword(s,swords,-Math.PI/2,add(swords,[0,-15]))
-    return
-  }
-  if(t<11||t>17.5)master(s,n,f,t)
-  target(s,n,t)
-  if(t<8.5){
-    sword(s,swords,-Math.PI/2,add(swords,[0,-15]))
-    aimBow(s,n,f,t)
-  }else practice(s,n,f,t)
-  if(t>=11&&t<=17.5)master(s,n,f,t)
-})
+function exerciseSheet(name,range){
+  sheet(name,count,(s,n,f,phase)=>{
+    const t=phase*seconds
+    yard(s)
+    if(!f){
+      if(range)bow(s,rack,add(rack,[4,0]),0)
+      else sword(s,swords,-Math.PI/2,add(swords,[0,-15]))
+      return
+    }
+    if(range){
+      master(s,n,f,t,true)
+      target(s,n,t)
+      if(f<leaving)aimBow(s,n,f,t)
+      else bow(s,rack,add(rack,[4,0]),0)
+    }else{
+      const cover=t>=2.38&&t<=17.5
+      if(!cover)master(s,n,f,t,false)
+      practice(s,n,f,t)
+      if(cover)master(s,n,f,t,false)
+    }
+  })
+  const contacts=range?shots.flatMap((t,i)=>[[t,'bow'],[hits[i],'straw']]):blows.map(t=>[t,'shield'])
+  const sounds=contacts.map(([t,id])=>'["'+id+'",'+(t/seconds).toFixed(8)+']')
+  appendFileSync('game/art/'+name+'_atlas.gd',[
+    '', 'const LEAVING := '+leaving,
+    'const LINE := Vector2(0,'+pivot+')',
+    'const RELEASE := Vector2('+drawHand.join(',')+')',
+    'const IMPACT := Vector2('+boss.join(',')+')',
+    'const RINGS := ['+rings.map(p=>'Vector2('+p.join(',')+')').join(',')+']',
+    'const CUES := ['+sounds.join(',')+']',''
+  ].join('\n'))
+}
 
-const vectors=rows=>'['+rows.map(p=>'Vector2('+p.join(',')+')').join(',')+']'
-const contacts=[...shots.map(t=>[index(t),'bow']),...hits.map(t=>[index(t),'straw']),...blows.map(t=>[index(t),'shield'])]
-contacts.sort((a,b)=>a[0]-b[0])
-const sounds=contacts.map(([frame,id])=>'["'+id+'",'+((frame-1)/(count-2)).toFixed(8)+']')
-appendFileSync('game/art/drilling_atlas.gd',[
-  '', 'const LEAVING := '+leaving,
-  'const LINE := Vector2(0,'+pivot+')',
-  'const RELEASE := Vector2('+drawHand.join(',')+')',
-  'const IMPACT := Vector2('+boss.join(',')+')',
-  'const RINGS := '+vectors([0,1,2].map(i=>land(0,i).map((v,d)=>v-aim[0][d]+(d?pivot:0)))),
-  'const CUES := ['+sounds.join(',')+']',''
-].join('\n'))
+exerciseSheet('drilling',false)
+exerciseSheet('archery',true)

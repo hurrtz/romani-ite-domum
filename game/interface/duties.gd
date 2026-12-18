@@ -86,8 +86,8 @@ const SHIFTS := {
 		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Counting shells"]
 	],
 	"barracks":[
-		["Coaching the shots",.36,"Collecting arrows",.49,"Bracing the shield",.79,"Ending the drill"],
-		["Drawing the bow",.38,"Taking a sword",.49,"Sparring",.78,"Returning the sword",.86,"Joining the watch"]
+		["Taking position",.11,"Bracing the shield",.79,"Ending the drill"],
+		["Taking a sword",.1,"Sparring",.76,"Returning the sword",.86,"Joining the watch"]
 	],
 	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
 	"potter":[["Throwing the pot"]],
@@ -120,6 +120,10 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 			return "Going to work" if not Book.RECIPES[kind].needs else "Bringing supplies"
 		if phase>=.87:
 			return "Carrying "+Book.GOODS[Book.RECIPES[kind].out].to_lower()
+	if kind=="barracks" and stage==1:
+		if i==0:return "Coaching the shots" if phase<.686 else "Collecting arrows" if phase<.875 else "Ending the drill"
+		if phase>=.86:return "Joining the watch"
+		return "Drawing the bow" if phase<.69 else "Returning the bow" if phase<.721 else "Waiting at the line"
 	var actions: Array = SHIFTS[kind][i]
 	if kind=="fitter" and phase>=.937:
 		return "Banking the coals" if i else "Checking the fittings"
@@ -199,4 +203,5 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
 	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)
+	if b.kind=="barracks":stage=int(b.get("weapon")=="longbow")
 	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),stage)

@@ -33,7 +33,7 @@ func run() -> void:
 					ratio=step
 			for frame_id in 161:
 				measure(Duties.busy(kind,i,frame_id/160.0))
-				if kind=="inn":measure(Duties.busy(kind,i,frame_id/160.0,1))
+				if kind in ["inn","barracks"]:measure(Duties.busy(kind,i,frame_id/160.0,1))
 			b.paused=true
 			assert(Duties.task(sim,site,Workers.SHOP,i,.95)=="Paused")
 			b.paused=false

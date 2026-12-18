@@ -31,7 +31,7 @@ static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, 
 				var span:=Drill.Guard.RECRUIT_SECONDS
 				return Drill.route(s,cell,phase*span,span).point-Berths.G.pos(cell)
 			index=Drill.Sheet.LEAVING-1
-		return Craft.station(kind,s.culture,side,role,index)
+		return Craft.station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
 	return Vector2(34,17) if seat else Vector2(-40,11)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:

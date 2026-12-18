@@ -42,7 +42,7 @@ static func survey(town,cell:int,isolate:=false) -> void:
 
 # Place a funded production building at a legal flag, with the requested
 # door position. Skip construction only, leaving the shifts and roads live.
-static func fit(town, kind:String, side:int) -> int:
+static func fit(town, kind:String, side:int, weapon:="sword") -> int:
 	for plot in town.G.near(town.G.HOME,6.):
 		if kind in town.Geology.MINES:
 			if town.veins.get(plot)!=kind or town.can_build(plot,"well",true,side):continue
@@ -51,6 +51,7 @@ static func fit(town, kind:String, side:int) -> int:
 		assert(town.build(plot,kind,true,side)=="")
 		var site:Dictionary=town.s.sites[plot]
 		site.ready=true
+		if kind=="barracks":assert(town.train_as(plot,weapon)=="")
 		site.stock=town.needs(site).duplicate()
 		town.reindex()
 		staff(town,plot)

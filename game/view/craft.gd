@@ -90,6 +90,7 @@ const HELD := {
 	"brew":preload("../art/held_brewing_atlas.gd"),
 	"tanner":preload("../art/held_tanning_atlas.gd")
 }
+const ARCHERY=preload("../art/archery_atlas.gd")
 const BANQUET=preload("../art/banquets_atlas.gd")
 const SERVED=preload("../art/held_banquets_atlas.gd")
 const Frames = preload("frames.gd")
@@ -127,8 +128,12 @@ static func axis(kind:String,nation:int,side:int) -> Vector2:
 		return Pen.direction(nation,kind,side)
 	return Vector2.ONE
 
-static func station(kind:String,nation:int,side:int,role:int,frame:=1) -> Vector2:
-	var foot:Vector2=YARDS[kind].CAST[role][frame]
+static func training(site:Dictionary):
+	return ARCHERY if site.get("weapon","sword")=="longbow" else YARDS.barracks
+
+static func station(kind:String,nation:int,side:int,role:int,frame:=1,site:Dictionary={}) -> Vector2:
+	var sheet=training(site) if kind=="barracks" else YARDS[kind]
+	var foot:Vector2=sheet.CAST[role][frame]
 	return (pivot(kind,nation)+foot)*axis(kind,nation,side)
 
 static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
@@ -140,11 +145,13 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 	var nation:int=on.model.s.culture
 	var index:=source(kind,nation,phase)
 	var sheet=BANQUET if banquet_menu else YARDS[kind]
+	var site:Dictionary=on.model.s.sites[on.staff.cell] if kind=="barracks" else {}
+	if kind=="barracks":sheet=training(site)
 	var flip:=axis(kind,nation,side).x<0
 	if phase>0:
 		for role in sheet.CAST:
 			if sheet.CAST[role][index%sheet.PER_BANK]==null:continue
-			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK))
+			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK,site))
 	elif held>0. and kind in HELD:
 		sheet=SERVED if banquet_menu else HELD[kind]
 		index=source(kind,nation%sheet.TEXTURES.size(),held)
