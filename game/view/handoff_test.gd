@@ -25,7 +25,7 @@ func run() -> void:
 	town.reindex()
 	var p: Dictionary = town.s.carriers.filter(func(c):return c.line.back()==a).front()
 	for b in town.s.sites.values(): b.paused=true
-	# The road at this flag lends its crew to the door.
+	# The door and the road each have one resident, both walking from home.
 	var crossing: Dictionary = town.s.carriers.filter(func(c):return c.line.has(flag) and c.line.size()>2).front()
 	var from_home:=false
 	town.request(a,G.HOME,"log")
@@ -44,24 +44,24 @@ func run() -> void:
 				if booked==-1:booked=slot
 				# The first place of the pile is its middle.
 				assert(slot==booked and slot==0)
-			assert(from_home and p.staff.size()==3)
-		elif not from_home and crossing.crew:
+			assert(from_home and p.staff.size()==1)
+		elif not from_home and p.crew:
 			from_home=true
-			for id in crossing.crew:
+			for id in p.crew:
 				assert(town.s.people[id].phase=="out")
 		var crew := Haul.hands(town.s,p)
 		var load := Haul.goods(town.s,p)
 		var age: int = town.s.tick-p.receipt.tick if p.runs else -1
 		if age<0 and p.loaded:
-			assert(crew==3 and load=="log" and Haul.gather(town.s,p,0)==1)
+			assert(crew==1 and load=="log" and Haul.gather(town.s,p,0)==1)
 			if p.wait:
-				for phase in [0.,.25,.5,.75]:
-					grips[Haul.lift(town.s,p,phase,3,0)] = true
+				for phase in [0.,.2,.4,.6,.8,.9]:
+					grips[Haul.lift(town.s,p,phase,crew,0)] = true
 		if tick<3 or p.wait or age in [0,1,2,3,4]:
 			await frame("timber%02d"%tick)
 		if age>=0:
 			stages[age] = true
-			assert(crew==(3 if age<Haul.Relay.RELEASE_TICKS else 1))
+			assert(crew==1)
 			assert(load==("log" if age<2 else ""))
 			assert(town.s.handoffs==1 and town.s.deliveries==0)
 			assert(waiting(flag)==int(age>=2))
@@ -70,7 +70,8 @@ func run() -> void:
 				assert(Vector2(to.x,to.y)==Cargo.place(flag,booked))
 				assert(to.z>.98 if age==1 else to.z==0.)
 			if DisplayServer.get_name()!="headless":
-				assert(game.world.life.lifters.has(p.id)==(age<Haul.Relay.RELEASE_TICKS))
+				assert(not game.world.life.lifters.has(p.id))
+				if age<2:assert(game.world.life.carriers.has(p.id))
 			if age==Haul.Relay.RELEASE_TICKS:
 				break
 		elif p.loaded and not p.wait and p.velocity:
@@ -81,10 +82,10 @@ func run() -> void:
 	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,booked) and raised.z==1.)
 	assert(Cargo.transfer(town.s,crossing,.99)==raised)
 	town.advance()
-	for f in 3:
-		assert(Cargo.transfer(town.s,crossing,.9).z<raised.z)
-		raised=Cargo.transfer(town.s,crossing,.9)
-		town.advance()
+	for fraction in [.25,.5,.9]:
+		assert(Cargo.transfer(town.s,crossing,fraction).z<raised.z)
+		raised=Cargo.transfer(town.s,crossing,fraction)
+	town.advance()
 	assert(Cargo.transfer(town.s,crossing,0.)==Vector3.ZERO)
 	assert(Shift.until(town,func():return crossing.runs>0,240))
 	game.center = G.pos(crossing.line.back())+Vector2(-24,-15)
