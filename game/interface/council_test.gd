@@ -17,6 +17,8 @@ func run() -> void:
 	await frame("survey")
 	assert(game.suggested >= 0)
 	var site: int = game.suggested
+	game.act("auto")
+	assert(game.auto_road)
 	click(game.screen(G.pos(site)))
 	assert(sim.s.sites[site].kind == outpost)
 	for i in 1200:
@@ -148,7 +150,7 @@ func journey(choice: String) -> void:
 		if m.is_empty():
 			break
 		if m.elapsed in [10,33,58]:
-			game.center = game.Landscape.Life.Visits.point(m,0.0)+Vector2(0,-8)
+			game.center = game.Landscape.Life.Visits.point(m,0.0,sim.s)+Vector2(0,-8)
 			await frame("%s-%s%d"%[choice,m.stage,m.elapsed])
 	await frame(choice+"-returned")
 	assert(sim.s.mission.is_empty() and not game.council.following)

@@ -32,6 +32,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 		"collect": return "Collecting "+Trades.LABELS[Trades.KIT[p.role]].to_lower()
 		"out": return "Leaving home" if p.since>s.tick and p.path.front()==p.home else ("Going to the road" if p.duty=="flag" else "Going to work")
 		"back":
+			if p.duty=="recovery" and s.mission.get("scout")==p.id:return "Bringing treasure to the Hall"
 			if p.has("return_hall"):return "Returning "+Trades.LABELS[p.tool].to_lower()
 			return "At the Hall" if p.since>s.tick else "Walking home"
 		"post": return "Walking along the road" if p.duty=="flag" else "Returning to flag"
@@ -44,6 +45,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 			for lane in s.carriers:
 				if p.id in lane.get("staff",[]): return Carrier.status(s,lane,alpha)
 		"ready":
+			if p.duty=="recovery":return town.Expedition.status(s.mission)
 			if p.duty=="field":return town.Patrol.status(s.patrols[p.site])
 			if p.duty=="flag":
 				if Errands.care(s,p,alpha): return "Tending the mule"
@@ -55,7 +57,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	var role: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
 	if p.phase=="watch": role=Pen.WATCH[p.id%Pen.WATCH.size()]
-	elif p.duty in ["build","shop","field"] and (p.tool or p.role==Trades.WATER):
+	elif p.duty in ["build","shop","field","recovery"] and (p.tool or p.role==Trades.WATER):
 		role=Errands.role(p.kind,p.seat,Errands.team(p))
 	var frame:=floori(on.sim.s.tick*.28+p.id)%8
 	Pen.person(on,on.sim.s.culture,role,0,Pen.Pose.IDLE,frame,at,scale)

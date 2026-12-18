@@ -44,6 +44,8 @@ Use breadth-first search for terrain walks and connectivity. `path` accepts a de
 
 ## Road staffing
 
+For the [comparison road](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/RoadSegment.cpp#L289-L323), the upgrade requests a donkey for the second slot. Alderwake reserves one human place, then uses a train on stone to support three animals.
+
 **Decision · 2026-12-18.** One active [carrier](posts.gd) per stretch. Call from home, or walk a rested carrier across from a quiet road. Give each door its own outgoing carrier. A through delivery stays with the person who just crossed the street. Jobs and cargo survive a [split](relay_test.gd) by edge and badge. A new lane inherits the mule limit of its parent. [Older teams](../storage/former_team_test.gd) finish a lift already under way.
 
 ## Cargo lifecycle
@@ -140,6 +142,8 @@ The Hall supplies recruits to empty garrisons before filling extra beds. [Garris
 Discovery latches the tick on the first intersection with a claim. Rebuild the set of collected relics from resolved journeys. A single relic modifies movement speed, shipment capacity or trade income. Every neighbour grants its own production specialties for the rest of the game.
 
 ## Expeditions
+
+**Decision · 2026-12-18.** A cache search reserves an actual scout during the normal hiring round. The garrison remains the field route's origin. Once back at that gate the scout carries the chest over the street network to the serving Hall. Commit discovery, reward, release of land and the receiving Hall on the same tick as bow check-in. Before that tick cancellation during preparation or a save must leave the find untouched. Protect the active return path during demolition.
 
 [Expedition](expedition.gd) runs one party in the ordinary simulation. Determine the departure point from the reach of each connected garrison. Check it again when the player commits. A battle party reserves the selected guards and always leaves a sentry. Default to the most experienced volunteers. Copy the ordered list after checking the count, membership and uniqueness of every guard. Pack every chosen expedition in the priority queue. This lets a gift of bread reach an envoy across several booking cycles even when hungry households need it too. Existing food reservations remain intact. The assignment holds the existing border during service. A funded battle or match begins with an assembly interval of 15, 18 or 23 ticks for the watch post, fort or citadel. A rear gate needs 27, 34 or 42 ticks. These bounds cover the longest walk in each yard, so a short walk can finish with a brief wait inside. Keep the march clock at zero until departure. Test [every yard and approach](../view/muster_test.gd). A post cannot be dismantled, change staffing or conduct paid training until the party returns.
 

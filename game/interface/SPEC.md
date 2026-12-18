@@ -71,7 +71,7 @@ Survey a valid resource plot before placing the building. Show a count by the cu
 
 ## Island treasury
 
-From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal records unification. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
+Open **Relics** on a Harbour Hall to see its deposited treasures. Click a relic for its history and effect. Show an empty case or a scout's progress until delivery. From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal records unification. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
 
 ## Island chart
 

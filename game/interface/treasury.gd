@@ -72,7 +72,7 @@ static func showpiece(on, p: Vector2, cell: int, e: Dictionary, selected: bool) 
 		Pen.relic(on,e.id,art,92,Color("98a5ac"))
 		var mission: Dictionary = on.sim.s.mission
 		if cell==mission.get("cell"):
-			label = "On the way" if mission.stage=="back" and mission.result!="defeat" else "Party away"
+			label = "On the way" if mission.stage in ["back","delivery"] and mission.result!="defeat" else "Party away"
 	else:
 		Pen.relic(on,e.id,art,107)
 		label = "%s  ·  Day %d" % [ACTIONS[e.choice],day(e.resolved)]
@@ -127,7 +127,7 @@ static func details(on,p: Vector2, cell: int, e: Dictionary) -> void:
 			elif e.id==Atlas.TRADE:
 				fact = "Next ship   ·   "+Book.label(sim.order().bring)
 			if not active:
-				fact = "Takes effect when the party returns"
+				fact = "Takes effect on arrival at the Hall"
 			on.centered(fact,Rect2(x,y+310,346,48),16,on.MINT if active else on.FAINT)
 	var link := "Visit council" if active else ("Plan a visit" if open else "Follow the rumour")
 	if party_here:

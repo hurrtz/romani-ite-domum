@@ -64,6 +64,7 @@ var disk := Saves.new()
 var journal := Journal.new()
 var slot_info := {}
 var shelf := "Village"
+var hall_relics:=false
 var reports:=preload("interface/reports.gd").new()
 var commodity := ""
 var allocation := {}
@@ -841,7 +842,14 @@ func act(command: String) -> void:
 		"topic":
 			topic = posmod(int(arg),Handbook.TOPICS.size())
 			modal = "help"
+		"hallrelics":
+			hall_relics=true
+		"relic":
+			if not watching and sim.s.landmarks.has(int(arg)):
+				council.cell=int(arg)
+				modal="treasury"
 		"shelf":
+			hall_relics=false
 			if Book.SHELVES.has(arg):
 				shelf = arg
 		"trace":

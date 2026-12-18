@@ -10,7 +10,7 @@ const TILE_TICKS := 12
 const ROUND_TICKS := 24
 const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
-const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home"}
+const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
 
 # A funded party is committed. Allow its guards to come down from the
 # towers and reach the gate. Older expeditions are already on the path.
@@ -195,12 +195,38 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
 	# Leave battles saved before combined arms on their original odds.
 	if choice=="battle":s.mission.paired=true
+	if choice=="search":
+		s.mission.scout=-1
+		offer_scout(town,town.Hiring.new(s))
 	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
 	return ""
+
+# The party renderer takes over from the resident at the garrison
+# gate. The same worker collects the bow and brings it back.
+static func offer_scout(town,pool) -> void:
+	var m:Dictionary=town.s.mission
+	if m.get("scout")!=-1:return
+	var crew:Array=pool.call_up(town,m.post,["Scout"],"recovery")
+	if crew:m.scout=crew[0]
+	else:pool.await_crew(["Scout"])
+
+static func progress(s:Dictionary) -> String:
+	var m:Dictionary=s.mission
+	if m.get("scout",-1)<0:
+		return "Waiting for a bow" if preload("residents.gd").unclaimed(s,"bow")<=0 else "Waiting for a free resident"
+	var p:Dictionary=s.people[m.scout]
+	match p.phase:
+		"fetch":return "Walking from home to the Hall"
+		"collect":return "Collecting a bow"
+		"out":return "Walking to the garrison"
+		"back":return "Returning the chest and bow"
+	return status(m)
 
 static func cancel(town) -> String:
 	if town.s.mission.get("stage") != "packing":
 		return "The party has already left"
+	var m:Dictionary=town.s.mission
+	if m.get("scout",-1)>=0:town.Residents.recall(town,town.s.people[m.scout])
 	town.s.mission = {}
 	return ""
 
@@ -291,13 +317,15 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		return
 	if not success(m):
 		return
-	var stock: Dictionary = s.sites[m.post].stock
+	var depot:int=m.get("hall",town.depot(m.post))
+	var stock: Dictionary = s.sites[depot if m.choice=="search" else m.post].stock
 	if m.choice=="caravan":
 		for good in m.pack:
 			stock[good] = stock.get(good,0)+m.pack[good]
 		e.trades = e.get("trades",0)+1
 		return
 	e.resolved = s.tick
+	e.hall=depot
 	e.choice = m.choice
 	if m.choice == "offer":
 		Watch.recruit(s,town.depot(m.post),town.route(m.post,town.depot(m.post)),e.id-Atlas.CULTURE)
@@ -325,6 +353,7 @@ static func advance(town) -> void:
 	m.elapsed += 1
 	match m.stage:
 		"packing":
+			if m.has("scout") and (m.scout<0 or s.people[m.scout].phase!="ready"):return
 			if not town.missing(m.post).is_empty():
 				return
 			var goods := supplies(s)
@@ -341,7 +370,16 @@ static func advance(town) -> void:
 			visit(s,m,e)
 		"back":
 			if m.elapsed >= duration(m):
-				arrive(town,m,e)
+				if m.has("scout"):
+					var p:Dictionary=s.people[m.scout]
+					town.Residents.recall(town,p)
+					m.hall=p.return_hall
+					next(m,"delivery")
+				else:arrive(town,m,e)
+		"delivery":
+			# Check-in at the Hall returns the bow before the resident
+			# starts the final, unequipped leg home.
+			if not s.people[m.scout].has("return_hall"):arrive(town,m,e)
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("mission") is Dictionary:
@@ -381,6 +419,10 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
 		return false
+	if m.has("former_scout") and (m.choice!="search" or m.has("scout") or m.stage=="packing" or not is_same(m.former_scout,true)):return false
+	if m.has("scout")!=(m.choice=="search" and not m.has("former_scout")):return false
+	if m.has("hall")!=(m.stage=="delivery"):return false
+	if m.stage=="delivery" and (not m.has("scout") or not m.hall is int or not G.hall(s,m.hall)):return false
 	if m.has("paired") and (m.choice!="battle" or not m.paired is bool or not m.paired):return false
 	if m.has("rally"):
 		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
@@ -420,4 +462,4 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if i<m.rounds.size()-1 and m.rounds.slice(0,i+1).count(m.rounds[i])>=3:
 			return false
-	return m.get("result") == (result(m) if m.stage == "back" else "")
+	return m.get("result") == (result(m) if m.stage in ["back","delivery"] else "")

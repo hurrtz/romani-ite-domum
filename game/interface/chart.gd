@@ -401,9 +401,10 @@ static func arrange(on,s: Dictionary, visible: Array, frame: Rect2,anchor:=Vecto
 func journey(on,m: Dictionary) -> void:
 	if m.stage=="packing":
 		return
-	for i in range(1,m.route.size()):
-		var a := Paper.pos(box,m.route[i-1],extent,focus)
-		var b := Paper.pos(box,m.route[i],extent,focus)
+	var route:Array=on.sim.s.people[m.scout].path if m.stage=="delivery" else m.route
+	for i in range(1,route.size()):
+		var a := Paper.pos(box,route[i-1],extent,focus)
+		var b := Paper.pos(box,route[i],extent,focus)
 		for segment in Paper.visible(box.grow(-3),PackedVector2Array([a,b])):
 			if segment.size()<2:continue
 			on.draw_line(segment[0],segment[-1],on.SHADOW,4)

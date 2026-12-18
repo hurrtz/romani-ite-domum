@@ -120,10 +120,11 @@ static func role(kind: String, i: int, team: int) -> int:
 	return Residents.Places.job(kind,i)
 
 static func team(p: Dictionary) -> int:
-	if p.duty in ["shop","field"]: return Workers.SHOP
+	if p.duty in ["shop","field","recovery"]: return Workers.SHOP
 	return Workers.RETURN if p.phase=="back" else Workers.BUILD
 
 static func station(s: Dictionary,p: Dictionary) -> Vector2:
+	if p.duty=="recovery":return Doors.entry(s,p.site)
 	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
 		return roadside(crew(s,p),p.site,p.seat,false,s)
@@ -294,7 +295,7 @@ static func collect(on, items: Array) -> void:
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat,stepping])
 			continue
-		if p.duty not in ["flag","field"]:
+		if p.duty not in ["flag","field","recovery"]:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
 				on.staff.register(key,loc,Relief.lift(s,loc))
@@ -344,5 +345,7 @@ static func draw(on, item: Array) -> void:
 		pose=Pen.Pose.STRIKE if p.role=="Geologist" else Pen.Pose.GREET
 		beat=floori((s.tick+on.fraction)*.63)%8
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
-	if pose==Pen.Pose.LADEN:
+	if p.duty=="recovery" and s.mission.get("scout")==p.id and s.mission.stage=="delivery":
+		Pen.cargo(on,s.culture,"chest",loc,Vector2(-1 if dir%2 else 1,-1 if dir>=2 else 1),beat,model)
+	elif pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

@@ -24,7 +24,7 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 
 ## Treasures and conflict
 
-- [ ] Equip a resident for recovery through the Hall. Bring finds home before crediting them. List stored treasures at the owning Hall.
+- [x] [Equip a resident for recovery](../../../game/interface/recovery_test.gd) through the Hall. Bring finds home before crediting them. List stored treasures at the owning Hall.
 - [ ] Support Hall loss on either side of a conflict. Goods and treasures survive on site until the winner collects them. Check ownership, interrupted journeys and saves.
 
 ## Artwork

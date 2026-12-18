@@ -200,6 +200,8 @@ func report() -> void:
 	var e: Dictionary = sim.s.landmarks[m.cell]
 	write(Atlas.NAMES[e.id],35,y+32,20,IVORY,display)
 	var state: String = Party.status(m)
+	if m.stage=="packing" and m.has("scout"):state=Party.progress(sim.s)
+	elif m.stage=="delivery":state="Chest to the Hall"
 	if m.choice in Party.MATCHES and m.stage == "meet":
 		state = "Rounds   %d  –  %d" % [Party.score(m),m.rounds.count(false)]
 	write(state,35,y+62,16,GOLD,heavy)

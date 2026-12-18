@@ -5,6 +5,7 @@ const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
+const Errands=preload("errands.gd")
 const Party = preload("../core/expedition.gd")
 const Watch = preload("watch.gd")
 const Work = preload("workshop.gd")
@@ -20,6 +21,8 @@ static func screened(p: Vector2, group: Rect2) -> bool:
 	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
 
 static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
+	if m.stage=="delivery":
+		return Errands.locate(state,state.people[m.scout],alpha) if state else G.pos(m.post)
 	if m.stage == "packing" or m.has("rally"):
 		return G.pos(m.post)
 	if m.stage == "meet":
@@ -62,7 +65,7 @@ static func collect(on, objects: Array) -> void:
 		if on.visible_area.has_point(p):
 			objects.append([p.y,"landmark",p,e,cell])
 	var m: Dictionary = s.mission
-	if m.is_empty() or m.stage=="packing" or m.has("rally"):
+	if m.is_empty() or m.stage in ["packing","delivery"] or m.has("rally"):
 		return
 	var p := point(m,on.fraction,s)
 	if not on.visible_area.has_point(p):
@@ -87,7 +90,7 @@ static func sparkle(on, p: Vector2, t: float) -> void:
 static func lid(m: Dictionary, cell: int, alpha: float) -> int:
 	if m.get("cell")!=cell or m.choice!="search":
 		return 0
-	if m.stage=="back":
+	if m.stage in ["back","delivery"]:
 		return 9
 	if m.stage!="meet":
 		return 0

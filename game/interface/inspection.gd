@@ -222,9 +222,13 @@ static func stores(on, p: Vector2,cell:int) -> void:
 	var tabs:=Book.SHELVES.keys()
 	for i in tabs.size():
 		var tab:String=tabs[i]
-		var width:=82.5 if i<4 else 110.
+		var width:=82.5
 		var rect:=Rect2(p+Vector2(roundf(width*(i%4)),0 if i<4 else 29),Vector2(width-4,26))
-		on.button(rect,tab,"shelf/"+tab,shelf==tab,"","",13)
+		on.button(rect,tab,"shelf/"+tab,not on.game.hall_relics and shelf==tab,"","",13)
+	on.button(Rect2(p+Vector2(248,29),Vector2(78,26)),"Relics","hallrelics",on.game.hall_relics,"Treasures held in this Hall","",13)
+	if on.game.hall_relics:
+		relics(on,p+Vector2(0,59),cell)
+		return
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]
@@ -235,6 +239,29 @@ static func stores(on, p: Vector2,cell:int) -> void:
 		on.plate(rect,on.JADE if hot else on.OCEAN)
 		Pen.icon(on,good,rect.position+Vector2(21,19),25)
 		on.write(str(count),rect.position.x+43,rect.position.y+25,16,on.IVORY,on.heavy)
+
+static func relics(on,p:Vector2,hall:int) -> void:
+	var s:Dictionary=on.sim.s
+	var found:=[]
+	for cell in s.landmarks:
+		var e:Dictionary=s.landmarks[cell]
+		if e.resolved>=0 and e.get("hall",G.HOME)==hall:found.append(cell)
+	if not found:
+		on.plate(Rect2(p,Vector2(326,104)),on.OCEAN)
+		Pen.icon(on,"chest",p+Vector2(38,51),42)
+		var text:="No treasures here yet. Send a scout from Council to recover a chest."
+		if s.mission.get("choice")=="search":text=on.sim.Expedition.progress(s)
+		on.lines(text,p.x+76,p.y+31,236,14,on.IVORY,20)
+		return
+	for i in found.size():
+		var cell:int=found[i]
+		var id:int=s.landmarks[cell].id
+		var title:String=on.sim.Landmarks.RELICS[id]
+		var box:=Rect2(p+Vector2(i%2*165,floori(i/2.)*36),Vector2(161,33))
+		var hot:bool=on.register(box,"block" if on.game.watching else "relic/"+str(cell),on.sim.Landmarks.description(id))
+		on.plate(box,on.JADE if hot else on.OCEAN)
+		Pen.relic(on,id,box.position+Vector2(18,16),29)
+		on.write(title,box.position.x+37,box.position.y+22,13,on.IVORY,on.heavy,on.L,122)
 
 static func training(on,b:Dictionary,p:Vector2,rows:Array) -> void:
 	var arm:String=b.get("weapon","sword")

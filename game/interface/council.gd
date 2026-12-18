@@ -260,7 +260,8 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 	centered(line,Rect2(x+15,y+251,624,41),21,IVORY,display)
 	if m.stage == "packing":
 		var missing: Dictionary = sim.missing(m.post)
-		centered("Ready to go" if missing.is_empty() else "Waiting for "+Book.label(missing),Rect2(x+20,y+304,614,30),16,GOLD)
+		var status:String=Party.progress(sim.s) if m.has("scout") else ("Ready to go" if missing.is_empty() else "Waiting for "+Book.label(missing))
+		centered(status,Rect2(x+20,y+304,614,30),16,GOLD)
 		var i := 0
 		for good in missing:
 			button(Rect2(x+28+i*201,y+350,193,40),Book.GOODS[good],"stock/"+good,false,"Follow this supply",good)
@@ -269,6 +270,7 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 		button(Rect2(x+320,y+422,307,48),"See departure post","inspect/%d"%m.post,true)
 	else:
 		var desc := "The party will bring the result back to its post."
+		if m.has("scout"):desc="The relic takes effect when the scout reaches the Hall."
 		if m.choice=="caravan":
 			desc = ("Bringing home    " if m.stage=="back" else "Travelling    ")+Book.label(m.pack)
 			Partners.goods(self,p+Vector2(26,365),m.pack)
@@ -288,8 +290,8 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 	if state.posts.size()>1:
 		button(Rect2(x+441,y+238,185,36),"Next garrison","switchpost")
 	if not village:
-		lines("Send a scout to recover the cache. Prizes go to the post and carriers bring them home.",x+44,y+326,554,17,IVORY,24)
-		button(Rect2(x+156,y+421,342,48),"Send scout","send",true,"No supplies needed","chest")
+		lines("A resident collects a bow at the Hall, visits this garrison and searches the cache. The scout brings the chest back to the Hall.",x+44,y+326,554,17,IVORY,24)
+		button(Rect2(x+156,y+421,342,48),"Send scout","send",true,"Reserve one resident and a bow","chest")
 		return
 	var battle: bool = state.approach == "battle"
 	button(Rect2(x+26,y+286,295,41),"Persuade","approach/offer",not battle,"Send a gift to the village","treaty")

@@ -87,6 +87,10 @@ func migrate(envelope: Dictionary) -> bool:
 			# Retired personal equipment is now Hall stock. An equipped
 			# worker already at a workplace completes that assignment.
 			if not Settlement.valid(town,true):return false
+			# Already-departed scouts in earlier versions have no household.
+			if town.mission.get("choice")=="search" and not town.mission.has("scout"):
+				if town.mission.stage=="packing":town.mission.scout=-1
+				else:town.mission.former_scout=true
 			for lane in town.carriers:
 				lane.quota=Settlement.Posts.AUTO
 				lane.need=mini(lane.need,1)

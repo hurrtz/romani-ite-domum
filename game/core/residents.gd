@@ -192,7 +192,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.seat=seat
 	p.role=role
 	p.duty=duty
-	if duty=="field":p.kind="hunter" if role=="Scout" else "quarry"
+	if duty in ["field","recovery"]:p.kind="hunter" if role=="Scout" else "quarry"
 	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if duty=="build":remember_level(p,s.sites[cell])
@@ -232,7 +232,7 @@ static func recall(town, p: Dictionary) -> void:
 	var pos := 0.0
 	var from: int = p.site
 	var goal:int=p.home
-	if p.get("tool","") and p.get("duty") in ["shop","build","field"]:
+	if p.get("tool","") and p.get("duty") in ["shop","build","field","recovery"]:
 		goal=p.path.front() if p.phase=="out" and G.hall(s,p.path.front()) else town.depot(p.site)
 		p.return_hall=goal
 	var reverse: String=p.phase if p.position>0.0 else ""

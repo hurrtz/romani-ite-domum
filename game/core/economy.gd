@@ -695,6 +695,7 @@ func advance() -> void:
 	PackTrains.advance(self)
 	if s.tick%5==1:
 		var pool:=Hiring.new(s)
+		Expedition.offer_scout(self,pool)
 		for flag in s.get("patrols",{}):Patrol.offer(self,pool,flag)
 		Assignments.hire(self,pool)
 		Posts.staff(self,pool)

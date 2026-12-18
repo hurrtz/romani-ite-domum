@@ -184,6 +184,7 @@ static func valid(s: Dictionary) -> bool:
 		if e.id < 0 or e.id >= NAMES.size() or e.id == CULTURE+s.culture or seen.has(e.id):
 			return false
 		seen[e.id] = true
+		if e.has("hall") and (e.resolved<0 or not e.hall is int or not G.hall(s,e.hall)):return false
 		if e.found < -1 or e.found > s.tick or e.attempts < 0 or e.resolved < -1 or e.resolved > s.tick:
 			return false
 		if not e.get("choice") is String or (e.choice == "") != (e.resolved == -1):

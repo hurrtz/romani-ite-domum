@@ -152,7 +152,7 @@ The charter and the race have separate endings from exploration. Every new islan
 
 | Journey | Cost | Result |
 | --- | --- | --- |
-| Search | A scout makes the trip | Recover supplies and a relic. The site becomes ordinary ground. |
+| Search | A resident fetches a bow at the Hall, visits the garrison and searches the cache. | Walk the chest from the post to the Hall. Only delivery activates the relic, supplies and cleared plot. Return the bow and go home. |
 | Persuade | Deliver the community's requested gifts to the departure post | The community joins and shares its specialties. A new guard accompanies the envoy home, keeping their own name and colours while serving the island. |
 | Battle | One pack of provisions per participant. Choose the guards or take the most experienced ones. One sentry stays behind. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
 
