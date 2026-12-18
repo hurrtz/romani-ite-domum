@@ -13,20 +13,18 @@ static func grounded(s: Dictionary, q: Dictionary) -> bool:
 	if q.runner<0:return true
 	var p:Dictionary=s.carriers[q.runner]
 	if not p.loaded:return true
-	# The animal has the first load. The second shelf is still occupied
-	# until the handler has walked the animal across to it.
+	# The animal has the first load. The second one still lies in the
+	# pile until the handler has lifted it as well.
 	return p.mule and p.extra>=0 and p.wait>0 and q.has("slot") and is_same(q,s.freight[p.extra])
 
-# A pair stacked together can go straight into the panniers.
-# Otherwise allow a lifting beat and a short walk to the other pile.
+# Everything at a flag lies in one pile. A second load for the same
+# animal takes one more beat to lift or to put down.
 static func interval(a:int,b:int) -> int:
-	if a<0 or b<0 or b==a+2:return 0
-	if a%2!=b%2:return 8
-	return 1+ceili(absf(a-b)*.75)
+	return 0 if a<0 or b<0 else 1
 
 # The approach and the ground share one place number. A reservation
-# remains empty until the delivery. Keep occupied places on their rails
-# even when a lower one is freed or a new team is walking up.
+# remains empty until the delivery. Goods keep their place in the pile
+# even when another one is taken or a new team is walking up.
 static func put_down(s: Dictionary, q: Dictionary) -> void:
 	var cell: int=q.path[q.cursor]
 	if q.has("berth"):
@@ -81,28 +79,16 @@ func reserve(cell: int, key: int) -> void:
 	if not arriving.has(cell): arriving[cell]=[]
 	arriving[cell].append(key)
 
-# Choose an actual space as soon as the job is booked. Prefer the
-# lower shelves on the approach side. Put the second pannier above
-# the first when possible so both can unload beside the same post.
+# Choose an actual space as soon as the job is booked. The pile fills
+# from its middle: take the lowest free number.
 func book(s:Dictionary, cell:int, key:int) -> void:
 	var q:Dictionary=s.freight[key]
-	var p:Dictionary=s.carriers[q.runner]
 	var used:=0
 	for id in waiting.get(cell,[]):used|=1<<s.freight[id].slot
 	for id in arriving[cell]:
 		var other:Dictionary=s.freight[id]
 		if id!=key and other.has("berth"):used|=1<<other.berth
-	var track_line:=track(p)
-	var neighbour:int=track_line[-2] if p.forward else track_line[1]
-	var side:=int(G.pos(neighbour).x>G.pos(cell).x)
-	if p.extra==key and s.freight[p.job].has("berth"):
-		var first:int=s.freight[p.job].berth
-		side=first%2
-		if first+2<CAPACITY and not (used&(1<<(first+2))):
-			q.berth=first+2
-			return
-	for index in CAPACITY:
-		var place:=index^side
+	for place in CAPACITY:
 		if not (used&(1<<place)):
 			q.berth=place
 			return

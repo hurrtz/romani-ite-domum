@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim=preload("voyage.gd")
+const Crews = preload("../tests/crews.gd")
 const G=Sim.G
 const Store=Sim.Relay.FlagStore
 const Posts=Sim.Posts
@@ -29,7 +30,8 @@ func exercise(with_mule: bool) -> void:
 		s.sites[door].stock.grain=5
 	sim.reindex()
 	var total: int=sim.total_stock().grain
-	assert(Posts.quota(sim,start,3)=="" and Posts.quota(sim,end,0)=="")
+	# The doors bring their grain to the flag. Nobody works the road.
+	assert(Crews.around(sim,end,0)=="")
 	if with_mule:
 		s.fortified[G.edge(start,a)]=true
 		sim.Relay.harness(sim)
@@ -97,7 +99,7 @@ func exercise(with_mule: bool) -> void:
 	spare.cursor=1
 	assert(not disk.valid(invalid))
 	var stopped: Dictionary=bytes_to_var(var_to_bytes(s))
-	assert(Posts.quota(sim,end,1)=="")
+	assert(Crews.around(sim,end,1)=="")
 	var approaching:=false
 	var lifted:=false
 	var vacant:=-1
@@ -142,7 +144,7 @@ func exercise(with_mule: bool) -> void:
 		cut.advance()
 		assert(Store.new(cut.s).valid(cut.s))
 		if not cut.closing: break
-	assert(not cut.closing and not cut.s.posts.has(start))
+	assert(not cut.closing and not cut.s.markers.has(start))
 	assert(cut.total_stock().grain==total and cut.s.deliveries==8 and not cut.s.freight)
 
 func ring() -> void:

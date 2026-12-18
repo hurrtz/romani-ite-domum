@@ -13,7 +13,6 @@ static func start(s: Dictionary) -> void:
 	s.people = {}
 	s.next_person = 0
 	s.equipment = Trades.tools()
-	s.posts = {}
 	for cell in s.sites:
 		s.sites[cell].erase("family")
 		settle(s,cell)
@@ -78,6 +77,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.erase("work_at")
 	p.erase("outing")
 	p.erase("last_lane")
+	p.erase("road")
 	p.erase("reversing")
 	p.erase("pickup")
 	p.erase("kind")

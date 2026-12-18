@@ -8,9 +8,6 @@ const Pack = preload("../view/pack.gd")
 const Relay = preload("../core/relay.gd")
 
 static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
-	if p.mule and p.wait:
-		var step:=Freight.rack_walk(s,p,alpha)
-		if step>0. and step<1.:return "To the next pile"
 	if p.job<0:
 		if p.wait>0:
 			return "Setting down"
@@ -92,8 +89,8 @@ static func draw(on, p: Dictionary) -> void:
 static func places(on, member: Dictionary, x: float,y: float) -> void:
 	var link: int=member.site
 	if member.phase=="watch": link=on.sim.s.guards[member.seat].station
-	var road: bool=on.sim.s.posts.has(link)
-	var name: String="Flag" if road else ("Visit" if member.phase!="watch" else "Post")
+	var road: bool=on.sim.s.roads.has(link)
+	var name: String="Road" if road else ("Visit" if member.phase!="watch" else "Post")
 	on.button(Rect2(x,y,100,38),"Home","inspect/"+str(member.home),false,"Visit this home","home",14)
 	if road or on.sim.s.sites.has(link):
 		on.button(Rect2(x+106,y,100,38),name,"inspect/"+str(link),false,"Go to this assignment","road" if road else "",14)
@@ -107,7 +104,7 @@ static func receipt(on, x: float, y: float, info: Dictionary, active: bool) -> v
 	var s: Dictionary=on.sim.s
 	if info.is_empty():
 		on.write("Waiting for a first load",x+24,y+206,17,on.GOLD,on.heavy)
-		on.lines("This post serves both directions. Watch for goods at the flags and workshop doors.",x+24,y+238,304,16,on.IVORY,22)
+		on.lines("This crew serves its road in both directions. Watch for goods at the flags and workshop doors.",x+24,y+238,304,16,on.IVORY,22)
 	else:
 		var label := "On this run" if active else "Last run"
 		var subtitle := ("Two parcels" if info.loads.size()==2 else "One parcel") if active else time_since(s.tick-info.tick)

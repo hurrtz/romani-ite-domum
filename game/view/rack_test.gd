@@ -4,9 +4,11 @@ const Life=preload("life.gd")
 const Store=Life.Haul.Relay.FlagStore
 const Cargo=Life.Freight
 const Disk=preload("../storage/saves.gd")
+const RADIUS:=16.2
 
-# Six places full at the next flag force a double load onto the final
-# shelf on each side. Both the pickup and the set-down need a short walk.
+# Six places full at the next flag leave the last two for a double
+# load. Everything lies in one pile in the middle of the plot, and the
+# second load takes one more beat to lift and to put down.
 func consign(sim,source:int,stop:int,good:String) -> int:
 	var s:Dictionary=sim.s
 	var key:int=s.serial
@@ -32,7 +34,16 @@ func run() -> void:
 	sim.reindex()
 	var route:Array=sim.route(source,G.HOME)
 	assert(route.has(first) and route.has(next))
-	assert(sim.Posts.quota(sim,next,1)=="" and sim.Posts.quota(sim,end,0)=="")
+	# One handler on the road with the animal. Nobody beyond it.
+	assert(sim.Posts.quota(sim,sim.sections.owner[G.edge(first,first+1)],1)=="")
+	assert(sim.Posts.quota(sim,sim.sections.owner[G.edge(next,end)],0)=="")
+	# The eight places are spots on the ground around one centre.
+	var spots:={}
+	for place in Store.CAPACITY:
+		var spot:=Cargo.place(next,place)-G.pos(next)
+		assert((spot-Cargo.PILE).length()<=RADIUS and not spots.has(spot))
+		spots[spot]=true
+	assert(Cargo.PILE.length()<6.)
 	s.fortified[G.edge(first,first+1)]=true
 	sim.Relay.harness(sim)
 	for i in 180:sim.advance()
@@ -49,6 +60,7 @@ func run() -> void:
 	var frames:=0
 	var disk:=Disk.new()
 	var samples:=0
+	var checked:=false
 	game.hidden_ui=true
 	game.magnification=3.2
 	for i in 120:
@@ -68,7 +80,8 @@ func run() -> void:
 			if p.loaded and p.wait:
 				assert(s.freight[b].slot==1 and store.waiting[first]==[b])
 				assert(Life.Haul.goods(s,p,true)=="")
-				if p.wait==4:
+				if p.wait==2:
+					checked=true
 					var invalid:Dictionary=s.duplicate(true)
 					invalid.freight[b].lift=1
 					assert(not Store.new(invalid).valid(invalid))
@@ -88,9 +101,10 @@ func run() -> void:
 					if not Life.Haul.goods(s,p,extra):continue
 					var shift:=Cargo.transfer(s,p,phase,extra)
 					if shift.z<=0. or shift.z>=1.:continue
-					# During either lift there is no horizontal gap between
-					# the actual saddle attachment and the place on the rack.
-					assert(absf(now.x-9.*signf(pose.axis.x)-shift.x)<.001)
+					# Either load leaves from and comes to rest in the pile,
+					# and the animal stands beside it meanwhile.
+					assert((Vector2(shift.x,shift.y)-G.pos(cell)-Cargo.PILE).length()<=RADIUS)
+					assert(now.distance_to(G.pos(cell))<Cargo.REACH+40.)
 					samples+=1
 			if previous.is_finite():peak=maxf(peak,previous.distance_to(now))
 			previous=now
@@ -100,12 +114,13 @@ func run() -> void:
 			game.center=G.pos(cell)+Vector2(0,-12)
 			var label:=("pickup" if loading else "setting")+str(p.wait)
 			await frame(label)
-			if p.wait==5:
-				assert(Cargo.rack_walk(s,p,0.)>0. and Cargo.rack_walk(s,p,0.)<1.)
+			# The beat for the second load: one more after the first lift,
+			# one more before the crew lets go.
+			if (p.wait==1 and p.loaded) if loading else p.wait==5:
 				seconds[cell]=true
 				await restore_shot(label,"reloaded"+label)
 				sim=game.sim
 				s=sim.s
-	assert(samples>=40 and seconds.size()==2 and frames>250 and peak<5.,str([seconds,frames,peak]))
-	print("PASS two physical shelf visits at each flag, last two places, exact mid-walk restores, %d steps and %.2f px peak"%[frames,peak])
+	assert(samples>=40 and checked and seconds.size()==2 and frames>250 and peak<5.,str([samples,checked,seconds,frames,peak]))
+	print("PASS a double load lifted from and put down on one pile at each flag, last two places, exact restores, %d steps and %.2f px peak"%[frames,peak])
 	await finish()

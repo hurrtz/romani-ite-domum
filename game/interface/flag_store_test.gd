@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Store=preload("../core/flag_store.gd")
+const Crews=preload("../tests/crews.gd")
 const GOODS:=["stone","board","grain","fish","ale","wool","log","bread","log"]
 
 func run() -> void:
@@ -16,7 +17,8 @@ func run() -> void:
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
 	sim.reindex()
-	assert(sim.Posts.quota(sim,start_flag,3)=="" and sim.Posts.quota(sim,end,0)=="")
+	# The door brings its goods as far as the flag. Nobody works the road.
+	assert(Crews.around(sim,end,0)=="")
 	game.center=G.pos(start_flag)+Vector2(42,-30)
 	game.magnification=3.0
 	game.selected=start_flag
@@ -54,10 +56,13 @@ func run() -> void:
 	await frame("inspect")
 	assert(game.shipment.key==key and game.shipment.good==s.freight[key].good)
 	assert(game.shipment.delay(sim,key).title=="Needs 2 carriers")
-	hit("inspect/"+str(end))
+	# The delay leads to the road, where its crew is set.
+	var road:=G.at(-2,1)
+	hit("inspect/"+str(road))
 	await frame("blocked")
-	assert(game.selected==end and game.shipment.key<0)
+	assert(game.selected==road and game.shipment.key<0)
 	hit("quota/3")
+	assert(s.carriers[sim.Posts.at(sim,road)].quota==3)
 	game.act("inspect/"+str(start_flag))
 	# The first returning resident can already collect a light parcel.
 	# Follow the first actual lift, even if a heavy order was older.
@@ -71,7 +76,7 @@ func run() -> void:
 		if key<0: continue
 		var q: Dictionary=s.freight[key]
 		var p: Dictionary=s.carriers[q.runner]
-		if not approach and absf(p.position-1.0)<.1 and not p.loaded:
+		if not approach and not p.loaded and p.position>0.0:
 			approach=true
 			assert(Store.new(s).waiting[start_flag].size()==8)
 			await frame("approach")
@@ -88,5 +93,5 @@ func run() -> void:
 			assert(unchanged==7)
 			break
 	assert(approach and Store.new(s).waiting[start_flag].size()==7)
-	print("PASS select all eight actual parcels, follow one, call the next flag, keep the place during approach and release at pickup")
+	print("PASS select all eight actual parcels, follow one, staff the road, keep the place during approach and release at pickup")
 	await finish()

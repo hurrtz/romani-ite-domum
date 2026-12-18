@@ -39,11 +39,7 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var gait:=Haul.stride(town,p,alpha,true)
 	var before:=signf(offset.x)!=signf(v.x)
 	var driver:=64+dir+(0 if before else 4)
-	var along:=Freight.rack_walk(s,p,alpha)
-	if along>0. and along<1.:
-		gait=floori(along*9.)%8
-		driver=dir*8+gait+(0 if before else 32)
-	elif p.velocity:
+	if p.velocity:
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
 	return rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
 

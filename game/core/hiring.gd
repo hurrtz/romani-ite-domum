@@ -16,9 +16,14 @@ var protected_ids := {}
 var apprentices := 0
 var problem := ""
 var missing := ""
+var finishing := false
+var automatic := {}
 
 func _init(s: Dictionary) -> void:
 	supply=s.equipment.duplicate()
+	for lane in s.carriers:
+		for id in lane.get("crew",[]):
+			automatic[id]=lane.quota<0
 	for p in s.people.values():
 		record_loan(s,p)
 		if p.phase=="idle":
@@ -38,7 +43,7 @@ func _init(s: Dictionary) -> void:
 # A temporary shift does not erase the worker's trade. A bucket has
 # a short round trip. Let the specialist finish it and come home.
 func record_loan(s: Dictionary,p: Dictionary) -> void:
-	var flag:bool=p.duty=="flag" and (p.phase=="back" or s.posts[p.site].quota<0)
+	var flag:bool=p.duty=="flag" and (p.phase=="back" or automatic.get(p.id,true))
 	if flag or (p.role==Trades.WATER and p.trade):
 		if not loan.has(p.trade):loan[p.trade]=[]
 		loan[p.trade].append(p.id)
@@ -54,7 +59,7 @@ func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 			continue
 		# Only the crews completing an existing delivery may take a
 		# closing road. Avoid sending a replacement through the cut.
-		if town.closing and not town.s.posts.get(dest,{}).has("finishing") and not town.open_trip(cell,dest):
+		if town.closing and not finishing and not town.open_trip(cell,dest):
 			continue
 		var time: int = town.journey(cell,dest).time
 		if time<best:

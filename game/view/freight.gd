@@ -27,37 +27,17 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 	else:
 		Pen.icon(on,good,point,14)
 
-# Two stacks at the foot of the flag. Keep the bottom row fixed even
-# when the person collecting the top parcel is still on the way.
+# One pile in the middle of the flag's plot. Each of the eight places
+# is a spot on the ground, so nothing hangs in the air when a neighbour
+# is taken away and nothing moves when another arrives. The pile fills
+# from its middle outwards in three short rows.
+const PILE := Vector2(2,5)
+const SPOTS := [Vector2(-7,0),Vector2(7,0),Vector2(0,8),Vector2(0,-8),
+	Vector2(-14,8),Vector2(14,8),Vector2(-14,-8),Vector2(14,-8)]
+# Feet of the nearest carrier stay this far from the middle of the plot.
+const REACH := 24.
 static func rack(slot: int) -> Vector2:
-	var tier:=floori(slot/2.)
-	return Vector2(34 if slot%2 else -34,14-11*tier)
-
-# Timber battens keep a pile of mixed goods off wet ground. Leave a
-# single good loose and only show the occupied part of a rack.
-static func battens(on:CanvasItem, origin:Vector2, occupied:Array) -> void:
-	for side in 2:
-		var high:=-1
-		for i in occupied:
-			if i%2==side:high=maxi(i,high)
-		if high<2:continue
-		var bottom:=origin+rack(side)+Vector2(1,6)
-		var top:=origin+rack(high)+Vector2(-1,5)
-		on.draw_line(bottom-Vector2(19,1),bottom+Vector2(21,1),Color("2d202c64"),7)
-		for x in [-16,16]:
-			var foot:=bottom+Vector2(x,1)
-			var head:=Vector2(foot.x,top.y-3)
-			on.draw_line(foot,head,Color("3c2631"),3)
-			on.draw_line(foot-Vector2(0,1),head,Color("ae6340"),1)
-			on.draw_line(head-Vector2(1,0),head+Vector2(1,0),Color("f4b65b"),1)
-		for i in range(side,high+1,2):
-			if i not in occupied:continue
-			var y:=origin.y+rack(i).y+5
-			var a:=Vector2(bottom.x-19,y)
-			var b:=Vector2(bottom.x+19,y)
-			on.draw_line(a,b,Color("492c29"),3)
-			on.draw_line(a,b,Color("c08443"),1.5)
-			on.draw_line(a+Vector2(1,-1),b-Vector2(2,1),Color("e7b671"),1)
+	return PILE+SPOTS[slot]
 
 static func place(cell: int, slot: int) -> Vector2:
 	return Haul.G.pos(cell)+rack(slot)
@@ -77,31 +57,7 @@ static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 		return item.get("berth",s.freight.get(item.order,{}).get("slot",-1))
 	return -1
 
-# A stacked pair travels together. For two separate piles, stay by
-# the first for one lift, cross the flag and stop for the other.
-static func rack_walk(s:Dictionary,p:Dictionary,alpha:float) -> float:
-	if not p.mule:return 0.
-	var gap:=0
-	var age:=0.
-	if p.loaded:
-		gap=Relay.loading_gap(s,p)
-		age=gap+1-p.wait+alpha
-	elif Haul.finished(s,p):
-		gap=Relay.unloading_gap(p.receipt)
-		age=s.tick-p.receipt.tick+alpha
-	return clampf((age-2.)/(gap-1.),0.,1.) if gap>1 else 0.
-
-static func landing(s:Dictionary,p:Dictionary,alpha:float,cell:int,first:int,pickup:bool) -> Vector2:
-	var point:=place(cell,first)
-	if not p.mule:return point
-	var second:=slot(s,p,pickup,1)
-	if not Relay.FlagStore.interval(first,second):return point
-	var progress:=rack_walk(s,p,alpha)
-	if pickup and not p.loaded:progress=1. if p.job<0 else 0.
-	if not pickup and p.loaded:progress=0.
-	return point.lerp(place(cell,second),progress)
-
-# Carry the real parcel down onto the rack and back up from there.
+# Carry the real parcel down onto the pile and back up from there.
 # The transfer record never owns another unit of inventory.
 static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) -> Vector3:
 	if p.loaded:
@@ -171,9 +127,10 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 			foot.x-=grip.x
 		on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269")*tint,4)
 		if not load and f<8:
-			var walking: bool = person.velocity!=0 or gather<1
+			var late: bool = not portrait and on.lagging.has(person.id)
+			var walking: bool = person.velocity!=0 or gather<1 or late
 			var pose := Pen.Pose.WALK if walking else Pen.Pose.IDLE
-			var phase := step if person.velocity else roundi(4*gather)
+			var phase := step if person.velocity else (floori((s.tick+alpha)*2.) if late else roundi(4*gather))
 			var body := Pen.body(Pen.PORTERS[slot],dir,pose,(phase+2*i)%8)
 			Pen.Frames.draw(on,Pen.PEOPLE[n],body,foot,1.0,tint)
 			continue
@@ -182,10 +139,9 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	if load:
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
 		# The fingers grip a shared load at y=-7 in their lowest pose.
-		# Keep it in the fingers until then. Only the grounded one is
-		# drawn while the next team finishes its empty approach.
-		if shift.z>=1.:parcel(on,load,Vector2(shift.x,shift.y))
-		else:parcel(on,load,p+(Vector2(0,grip.y) if shared else grip),v)
+		# From there it goes down onto its place in the pile, or comes
+		# up from it, while the feet stay where they are on the road.
+		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v,shift)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])

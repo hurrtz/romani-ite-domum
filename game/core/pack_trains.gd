@@ -22,6 +22,8 @@ static func release(town, p: Dictionary) -> void:
 	Residents.recall(town,animal)
 	if animal.phase=="idle":
 		animal.site=-1
+	else:
+		animal.road=p.badge
 	p.mule=false
 	p.erase("pack")
 	p.erase("hitched")
@@ -41,6 +43,7 @@ static func advance(town) -> void:
 		if animal.phase=="back":
 			animal.phase="idle"
 			animal.erase("reversing")
+			animal.erase("road")
 			animal.site=-1
 		else:
 			animal.phase="ready"
@@ -72,6 +75,9 @@ static func assign(town) -> void:
 		reserve=town.missing(s.mission.post,true).get("mule",0)
 	var waiting:=[]
 	for p in s.carriers:
+		# An animal needs a handler from the road's own crew.
+		if town.Posts.host(s,town.sections,p).quota==0:
+			continue
 		if p.has("pack") or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line) or not town.open_trip(town.depot(p.line.front()),p.line.front()):
 			continue
 		for i in range(1,p.line.size()):
@@ -89,11 +95,7 @@ static func assign(town) -> void:
 			add(s,hall)
 			available.append(s.mules.back())
 			pick=available.size()-1
-		var base: int=p.line.front()
-		var end: int=p.line.back()
-		if s.posts.has(end) and (s.posts[base].quota==0 or (s.posts[end].quota!=0 and town.journey(hall,end).time<town.journey(hall,base).time)):
-			base=end
-		assign_to(town,p,available.pop_at(pick),base)
+		assign_to(town,p,available.pop_at(pick),town.Posts.station(p))
 	fit(town)
 
 # A saddle stays with its animal when the road disappears. The pair

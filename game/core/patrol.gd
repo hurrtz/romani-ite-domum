@@ -8,7 +8,7 @@ const TEST_TICKS:=42
 
 static func issue(town,flag:int,job:String,cell:int) -> String:
 	var s:Dictionary=town.s
-	if not s.posts.has(flag) or not town.linked.has(flag) or not town.open_trip(town.depot(flag),flag) or town.closing.get("posts",{}).has(flag):
+	if not s.markers.has(flag) or not town.linked.has(flag) or not town.open_trip(town.depot(flag),flag) or town.closing.get("posts",{}).has(flag):
 		return "Choose a flag connected to the Hall"
 	if job not in ROLES:return "Choose a scout or geologist"
 	if s.get("patrols",{}).has(flag):return "A party has already left this flag"
@@ -132,7 +132,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 	if not s.get("patrols",{}) is Dictionary:return false
 	for flag in s.get("patrols",{}):
 		var trip=s.patrols[flag]
-		if not s.posts.has(flag) or not trip is Dictionary or trip.get("job") not in ROLES:return false
+		if not s.markers.has(flag) or not trip is Dictionary or trip.get("job") not in ROLES:return false
 		if not trip.get("target") is int or not s.land.has(trip.target) or not trip.get("trail") is Array:return false
 		if not trip.get("delay") is int or trip.delay<0 or trip.delay>60 or not trip.get("problem") is String:return false
 		if trip.get("phase") not in ["waiting","road","out","work","back"]:return false

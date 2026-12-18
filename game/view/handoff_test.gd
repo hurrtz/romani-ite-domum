@@ -25,6 +25,8 @@ func run() -> void:
 	town.reindex()
 	var p: Dictionary = town.s.carriers.filter(func(c):return c.line.back()==a).front()
 	for b in town.s.sites.values(): b.paused=true
+	# The road at this flag lends its crew to the door.
+	var crossing: Dictionary = town.s.carriers.filter(func(c):return c.line.has(flag) and c.line.size()>2).front()
 	var from_home:=false
 	town.request(a,G.HOME,"log")
 	game.hidden_ui = true
@@ -40,11 +42,12 @@ func run() -> void:
 			if p.job>=0:
 				var slot:int=town.s.freight[p.job].berth
 				if booked==-1:booked=slot
-				assert(slot==booked and slot==1)
+				# The first place of the pile is its middle.
+				assert(slot==booked and slot==0)
 			assert(from_home and p.staff.size()==3)
-		elif not from_home and town.s.posts[flag].crew:
+		elif not from_home and crossing.crew:
 			from_home=true
-			for id in town.s.posts[flag].crew:
+			for id in crossing.crew:
 				assert(town.s.people[id].phase=="out")
 		var crew := Haul.hands(town.s,p)
 		var load := Haul.goods(town.s,p)
@@ -73,7 +76,6 @@ func run() -> void:
 		elif p.loaded and not p.wait and p.velocity:
 			end_steps += 1
 	assert(grips.has_all([8,9,10,11]) and stages.has_all([0,1,2,3,4]) and end_steps>=3)
-	var crossing: Dictionary = town.s.carriers.filter(func(c):return c.line.has(flag) and c.line.size()>2).front()
 	assert(Shift.until(town,func():return crossing.loaded,180))
 	var raised:=Cargo.transfer(town.s,crossing,0.)
 	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,booked) and raised.z==1.)

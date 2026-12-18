@@ -649,7 +649,7 @@ func act(command: String) -> void:
 			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
 		"trail":
-			if arg not in Sim.Patrol.ROLES or not sim.s.posts.has(selected):return
+			if arg not in Sim.Patrol.ROLES or not sim.s.markers.has(selected):return
 			if not sim.linked.has(selected):
 				tell("Choose a flag connected to the Hall")
 				return
@@ -776,7 +776,8 @@ func act(command: String) -> void:
 			else:
 				tell(result)
 		"quota":
-			var result:=sim.Posts.quota(sim,selected,int(arg))
+			var road: int=parts[2].to_int() if parts.size()>2 else sim.Posts.at(sim,selected)
+			var result:=sim.Posts.quota(sim,road,int(arg))
 			if result:
 				tell(result)
 			else:

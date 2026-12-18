@@ -76,20 +76,26 @@ func run() -> void:
 		assert(sim.pave(mid,n)=="")
 	assert(sim.sections.ends[mid].size()>=6)
 	assert(G.duration(across,sim.s.paving)==50 and Streets.valid(sim.s))
-	for flag in [left,up]: assert(sim.Posts.quota(sim,flag,2)=="")
-	for i in 12: sim.advance()
+	# Staff the two roads that lead from the crossing to these flags.
+	var crews:=[]
 	for flag in [left,up]:
-		assert(sim.s.posts[flag].crew.size()==2)
-		for id in sim.s.posts[flag].crew:
+		var road: Dictionary=sim.s.carriers[sim.sections.ends[flag].filter(func(index): return sim.s.carriers[index].line.has(mid)).front()]
+		assert(sim.Posts.quota(sim,road.id,2)=="")
+		crews.append(road.id)
+	for i in 12: sim.advance()
+	for index in crews:
+		var road: Dictionary=sim.s.carriers[index]
+		assert(road.crew.size()==2)
+		for id in road.crew:
 			var p: Dictionary=sim.s.people[id]
-			assert(p.path==sim.route(p.home,flag) and mid in p.path)
+			assert(p.path==sim.route(p.home,sim.Posts.station(road)) and road.line.has(p.path.back()))
 	game.hidden_ui=true
 	await frame("leaving")
 	await restore_shot("leaving","resumed")
 	sim=game.sim
 	for i in 150: sim.advance()
-	for flag in [left,up]:
-		assert(sim.Posts.waiting(sim.s,sim.s.posts[flag]).size()==2)
+	for index in crews:
+		assert(sim.Posts.waiting(sim.s,sim.s.carriers[index]).size()==2)
 	await frame("staffed")
 	assert(sim.remove_road(mid)=="")
 	for i in 200:sim.advance()

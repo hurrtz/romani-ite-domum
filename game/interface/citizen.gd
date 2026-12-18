@@ -22,7 +22,7 @@ static func station(s: Dictionary, p: Dictionary) -> String:
 	if p.phase=="back": return Book.NAMES[s.sites[p.home].kind]
 	if p.duty in ["flag","field"]:
 		var xy:=G.offset(p.site)
-		return "Flag  ·  %d, %d"%[int(xy.x),int(xy.y)]
+		return ("Road" if p.duty=="flag" else "Flag")+"  ·  %d, %d"%[int(xy.x),int(xy.y)]
 	return Book.NAMES[s.sites[assignment(s,p)].kind]
 
 static func job(p: Dictionary) -> String:
@@ -34,9 +34,9 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 		"idle": return "At home" if town.connected(p.home) else "Home needs a road"
 		"fetch": return "Going to the Hall" if p.since<=s.tick else "Leaving home"
 		"collect": return "Collecting "+Trades.LABELS[Trades.KIT[p.role]].to_lower()
-		"out": return "Leaving home" if p.since>s.tick and p.path.front()==p.home else ("Going to flag" if p.duty=="flag" else "Going to work")
+		"out": return "Leaving home" if p.since>s.tick and p.path.front()==p.home else ("Going to the road" if p.duty=="flag" else "Going to work")
 		"back": return "Walking home"
-		"post": return "Returning to flag"
+		"post": return "Walking along the road" if p.duty=="flag" else "Returning to flag"
 		"watch":
 			var guard: Dictionary=s.guards[p.seat]
 			if guard.path: return "On the march"
@@ -50,7 +50,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 			if p.duty=="flag":
 				if Errands.care(s,p,alpha): return "Tending the mule"
 				var stage:=Errands.Breaks.action(s,p,alpha)
-				return Errands.Breaks.description(stage) if stage>=0 else "At the flag"
+				return Errands.Breaks.description(stage) if stage>=0 else "Waiting by the road"
 			return Duties.task(town,p.site,Errands.team(p),p.seat,alpha)
 	return "On duty"
 
