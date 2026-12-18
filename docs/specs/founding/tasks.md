@@ -19,7 +19,7 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 - [ ] Show work at every staffed building, including future additions. Verify every role and each building type.
 - [x] Enhance the construction sequence. Let the player see the crew raise the frame, close in the walls and finish the roof as the actual build advances.
 - [x] Slow pedestrian travel and match walking frames to distance travelled. Check crowded streets, slopes and turns.
-- [ ] Have carriers approach the actual goods slot, put the load down, leave it stationary and pick it up at the same point. Return to the idle position or leave directly for the next job.
+- [x] Have carriers approach the actual goods slot, put the load down, leave it stationary and pick it up at the same point. Return to the idle position or leave directly for the next job.
 - [ ] Make road building the first flag action. Let the player lay and undo individual sections, finishing at a flag or road or by adding a flag.
 - [ ] Removing a building's entrance flag should also dismantle its building by default. Check shared flags, active deliveries, crews and goods.
 
@@ -27,4 +27,4 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 
 Built both profiles from `dae0bc9d` and tagged them locally. Each passed signature and architecture checks and nine distinct Apple silicon launch captures. The two installed apps produced identical opening frames for Standard and for Lean with the woodcutters selected. The Free play screen, first settlement, saved journeys, campaign choices and 21 new races passed. No Intel hardware check.
 
-The [crowded road check](../../../game/view/lanes_test.gd) in the preceding storage run counted 2,002 close passes over 47,454 street samples, above the 4% threshold. All 39 subsequent view scripts passed separately. Recheck approach, placement and spacing on both the established district and the new Hall start.
+The [crowded road check](../../../game/view/lanes_test.gd) in the preceding storage run counted 2,002 close passes over 47,454 street samples, above the 4% threshold. All 39 subsequent view scripts passed separately. The revised check covers both starts. After slowing travel and giving arrivals room, it counted 1,282 close passes in 43,899 samples in the district and 1,282 in 35,379 from the Hall. The original limits apply to both.

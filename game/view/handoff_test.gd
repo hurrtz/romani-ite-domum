@@ -3,6 +3,21 @@ extends "../tests/play_scene.gd"
 const Shift = preload("../tests/shift.gd")
 const Cargo = preload("freight.gd")
 const Haul = preload("hauling.gd")
+const Life = preload("life.gd")
+
+# At the bottom of the stoop the hands must actually reach the same
+# spot as the resting parcel, from either end of the road.
+func contact(town,p:Dictionary,cell:int,slot:int,alpha:float) -> void:
+	var original:=Haul.Lens.turn
+	for bearing in 4:
+		Haul.Lens.turn=bearing
+		var stance:=Life.stance(p,town,alpha)
+		var facing:=Life.Pen.Face.of(stance.axis)
+		var frame:=Haul.lift(town.s,p,alpha,1,0)
+		var hand:Vector2=stance.centre+Cargo.Porters.hold(facing,frame,false)
+		var spot:=Cargo.place(cell,slot)
+		assert(frame==11 and hand.distance_to(spot)<.01,str([bearing,hand,spot,frame]))
+	Haul.Lens.turn=original
 
 func waiting(cell: int) -> int:
 	var objects := []
@@ -69,6 +84,7 @@ func run() -> void:
 				var to:=Cargo.transfer(town.s,p,.95)
 				assert(Vector2(to.x,to.y)==Cargo.place(flag,booked))
 				assert(to.z>.98 if age==1 else to.z==0.)
+				if age==1:contact(town,p,flag,booked,1.)
 			if DisplayServer.get_name()!="headless":
 				assert(not game.world.life.lifters.has(p.id))
 				if age<2:assert(game.world.life.carriers.has(p.id))
@@ -81,6 +97,7 @@ func run() -> void:
 	var raised:=Cargo.transfer(town.s,crossing,0.)
 	assert(Vector2(raised.x,raised.y)==Cargo.place(flag,booked) and raised.z==1.)
 	assert(Cargo.transfer(town.s,crossing,.99)==raised)
+	contact(town,crossing,flag,booked,1.)
 	town.advance()
 	for fraction in [.25,.5,.9]:
 		assert(Cargo.transfer(town.s,crossing,fraction).z<raised.z)

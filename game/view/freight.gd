@@ -36,7 +36,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 const PILE := Vector2(2,5)
 const SPOTS := [Vector2(-7,0),Vector2(7,0),Vector2(0,8),Vector2(0,-8),
 	Vector2(-14,8),Vector2(14,8),Vector2(-14,-8),Vector2(14,-8)]
-# Feet of the nearest carrier stay this far from the middle of the plot.
+# Stand here when no parcel is booked at this end.
 const REACH := 24.
 static func rack(slot: int) -> Vector2:
 	return PILE+SPOTS[slot]
@@ -48,17 +48,29 @@ static func place(cell: int, slot: int) -> Vector2:
 # shelf. A passed order still names the place while its crew lets go.
 static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 	if p.job>=0:
-		var orders:=Relay.FlagStore.manifest(p)
-		var id:int=orders[index] if index<orders.size() else -1
+		var id:int=p.job
+		if index:
+			var orders:=Relay.FlagStore.manifest(p)
+			id=orders[index] if index<orders.size() else -1
 		if id<0:return -1
 		var q:Dictionary=s.freight[id]
 		if pickup:return q.get("lift",q.get("slot",-1))
-		return q.get("berth",-1) if p.loaded and not (p.wait and p.velocity) else -1
+		return q.get("berth",-1)
 	if Haul.finished(s,p) and index<p.receipt.loads.size():
 		var item:Dictionary=p.receipt.loads[index]
 		if pickup:return item.get("lift",-1)
 		return item.get("berth",s.freight.get(item.order,{}).get("slot",-1))
 	return -1
+
+# Stand where the hands in the low pose meet the assigned spot. The
+# worker faces the loaded journey even when arriving empty to lift.
+static func footing(s:Dictionary,p:Dictionary,cell:int,road:int,shared:bool) -> Vector2:
+	var pickup:bool=(Haul.track(p).front()==cell)==p.forward
+	var i:=slot(s,p,pickup)
+	if i<0:return Vector2.INF
+	var axis:=Haul.Lens.pos(road)-Haul.Lens.pos(cell)
+	var grip:=Porters.hold(Pen.Face.of(axis if pickup else -axis),11,shared)
+	return rack(i)-Vector2(0. if shared else grip.x,grip.y)
 
 # Carry the real parcel down onto the pile and back up from there.
 # The transfer record never owns another unit of inventory.
@@ -66,7 +78,7 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 	var index:=2*animal_index+int(second)
 	if p.loaded:
 		var q:Dictionary=s.freight[Relay.FlagStore.manifest(p)[index]]
-		if not q.has("lift") or (not p.wait and p.velocity):return Vector3.ZERO
+		if not q.has("lift") or not Haul.at_pickup(p):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=Relay.hands(s,p)
 		var delay:=0 if second else Relay.loading_gap(s,p)
@@ -89,12 +101,26 @@ static func across(v:Vector2) -> Vector2:
 	var unit:=v.normalized()
 	return Vector2(1.,1.25*unit.x*unit.y)
 
-static func travel(on: CanvasItem, good: String, point: Vector2, axis: Vector2, shift:Vector3, shared:=false) -> void:
+# On a hillside the resting place is projected from the flag. The
+# hands or saddle may be slightly higher or lower on the same plot.
+static func resting(on:CanvasItem,shift:Vector3) -> Vector2:
+	var spot:=Vector2(shift.x,shift.y)
+	var cell:=Haul.Lens.pick(spot)
+	return spot+Haul.Lens.ground(on.model.s,cell)-Haul.Lens.pos(cell)-Pen.Frames.offset(on)
+
+# Loosen a pack with the two ends of its sling. One basket at a time
+# comes off a saddle. The handler waits beside the goods throughout.
+static func basket(on: CanvasItem, good: String, saddle: Vector2, shift:Vector3) -> void:
+	var point:=saddle
 	if shift.z:
-		point=point.lerp(Vector2(shift.x,shift.y),shift.z)
-		var tilt:=fposmod(axis.angle()+PI*.5,PI)-PI*.5
-		axis=Vector2.from_angle(tilt*(1.-shift.z))
-	parcel(on,good,point,axis,shared)
+		point=saddle.lerp(resting(on,shift),shift.z)
+		if shift.z<1.:
+			var knot:=saddle+Vector2(0,-6)
+			for side in [-5.,5.]:
+				var end:=point+Vector2(side,1.)
+				on.draw_line(knot,end,Color("503420"),2.)
+				on.draw_line(knot,end,Color("daa768"),1.)
+	parcel(on,good,point)
 
 # The pack sits behind the animal’s neck and bridle.
 static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
@@ -112,8 +138,8 @@ static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dict
 	var extra:=Haul.outside(s,person,true,animal_index)
 	if extra:
 		var shift:=transfer(s,person,alpha,true,animal_index) if alpha>=0 else Vector3.ZERO
-		travel(on,extra,saddle+Vector2(0,-11),Vector2.RIGHT,shift)
-	if load:travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
+		basket(on,extra,saddle+Vector2(0,-11),shift)
+	if load:basket(on,load,saddle,transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
 
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
 		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:
@@ -149,10 +175,14 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		wrists.append([slot,foot,tint])
 	if load:
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
-		# The fingers grip a shared load at y=-7 in their lowest pose.
-		# From there it goes down onto its place in the pile, or comes
-		# up from it, while the feet stay where they are on the road.
-		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v if shared else across(v),shift,shared)
+		# Follow the hands all the way down. There is no separate
+		# horizontal tween from an arbitrary point on the road.
+		var point:=p+(Vector2(0,grip.y) if shared else grip)
+		if shift.z:
+			var place:=resting(on,shift)
+			if shift.z>=1.:point=place
+			else:point.y+=(place.y-shift.y)*shift.z
+		parcel(on,load,point,v if shared else across(v),shared)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])

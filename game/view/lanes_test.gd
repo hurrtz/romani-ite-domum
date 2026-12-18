@@ -29,8 +29,14 @@ func bends() -> void:
 
 func _init() -> void:
 	bends()
+	race(false)
+	race(true)
+	quit()
+
+func race(single_hall:bool) -> void:
 	var sim := Sim.new()
-	sim.begin(144,"race")
+	if single_hall:sim.begin_free(144,"race")
+	else:sim.begin(144,"race")
 	var samples := 0
 	var close := 0
 	var hidden := 0
@@ -123,4 +129,3 @@ func _init() -> void:
 	assert(participants>41000 and overlaps*12<participants)
 	assert(obscured*25<participants and through*50<participants and peak<=10)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])
-	quit()

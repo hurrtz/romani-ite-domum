@@ -636,6 +636,8 @@ static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
 	if at_start and at_end:
 		var t:=smoothstep(.23,.77,Haul.along(person,alpha))
 		return v.rotated(PI*t-PI)*29.
+	if person.mule and not at_start and not at_end:
+		return v*(29. if person.forward else -29.)
 	return v*(-29. if at_start else 29.)
 
 static func person_pos(person: Dictionary,town,alpha: float) -> Vector2:
@@ -712,14 +714,18 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 	var v:=Lens.pos(road)-Lens.pos(cell)
 	var size:=Haul.hands(town.s,person)
 	if not town.s.sites.has(cell):
-		# Everybody stops on their own road, short of the pile in the
-		# middle of the flag's plot. The nearest pair of hands stands
-		# within reach of it, the rest of a team and a pack animal
-		# behind them in line. Nobody steps aside for another road.
-		var first:=Freight.REACH
+		var foot:=Freight.footing(town.s,person,cell,road,size>1)
+		if person.mule and foot.is_finite():
+			# The handler goes to the pile. The animal stands on the
+			# same street, a rein's length from the handler.
+			var track:=Haul.track(person)
+			var first:bool=track.front()==cell
+			var door:bool=town.s.sites.has(track.back() if first else track.front())
+			return foot+v.normalized()*(14.5 if door or first!=person.forward else -14.5)
 		if has_animal(person,town):
-			return v.normalized()*(first+14.5)
-		return v.normalized()*(first+(17.89 if size==3 else (13.42 if size==2 else 0.)))
+			return v.normalized()*(Freight.REACH+14.5)
+		if foot.is_finite():return foot
+		return v.normalized()*(Freight.REACH+(17.89 if size==3 else (13.42 if size==2 else 0.)))
 	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
@@ -829,7 +835,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	if rigs.has(person.id):
 		Pack.draw_driver(self,p,rigs[person.id])
 		return
-	if group or carrying:
+	if group or carrying or (Haul.finished(model.s,person) and Haul.lift(model.s,person,fraction,1,frame)>=8):
 		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters.get(person.id,[p]))
 		return
 	draw_line(p - Vector2(5, 0), p + Vector2(5, 0), Color("36233563"), 3)

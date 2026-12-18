@@ -32,10 +32,13 @@ static func doorway(s: Dictionary,cell: int) -> bool:
 	var b: Dictionary=s.sites.get(cell,{})
 	return b and b.ready and not b.closing
 
+static func at_pickup(p:Dictionary) -> bool:
+	return p.position==(0 if p.forward else track(p).size()-1)
+
 static func collecting(s: Dictionary,p: Dictionary) -> bool:
 	if not p.loaded:return false
 	var line:=track(p)
-	if p.position!=(0 if p.forward else line.size()-1):return false
+	if not at_pickup(p):return false
 	return doorway(s,Relay.FlagStore.target(line,not p.forward))
 
 static func outside(s: Dictionary,p: Dictionary,second:=false, animal_index:=0) -> String:
@@ -113,7 +116,7 @@ static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) 
 	if finished(s,p) and s.freight.get(p.receipt.loads[0].order,{}).has("slot"):
 		var age:float=Relay.RELEASE_TICKS-p.wait+alpha
 		bend=smoothstep(1.,2.,age)*(1.-smoothstep(2.,2.8,age))
-	elif p.loaded and s.freight[p.job].has("lift"):
+	elif p.loaded and s.freight[p.job].has("lift") and at_pickup(p):
 		if p.wait:bend=1.-smoothstep(1.,count+1.,count-p.wait+alpha)
 		elif not p.velocity:bend=1.-smoothstep(1.,count+1.,count+alpha)
 	elif p.loaded:

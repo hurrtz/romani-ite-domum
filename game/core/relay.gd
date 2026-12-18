@@ -195,7 +195,7 @@ static func waiting(s:Dictionary,graph) -> Array:
 		else:ordinary.append(key)
 	return first+ordinary
 
-static func assign(town) -> void:
+static func assign(town,occupied:Dictionary) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
 	var stores:=FlagStore.new(s)
@@ -215,6 +215,8 @@ static func assign(town) -> void:
 		var dest:=FlagStore.destination(p.line,direction,q)
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		if p.job == -1:
+			var start:int=q.path[q.cursor]
+			if occupied.has(start):continue
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
@@ -222,6 +224,8 @@ static func assign(town) -> void:
 				if p.has("ordinary_next"):p.erase("ordinary_next")
 				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
+			if q.has("slot") and p.position==FlagStore.track(p).find(start):
+				occupied[start]=p.id
 		elif p.mule and FlagStore.manifest(p).size()<2*(1+p.get("train",[]).size()):
 			var first: Dictionary = s.freight[p.job]
 			# An animal already partway to its pickup must not take
@@ -324,10 +328,37 @@ static func stride(step:float,tempo:float) -> float:
 		progress=.26+surplus/(1.+7.*surplus)
 	return progress
 
+# Only one worker bends over a flag's pile at once. A reservation
+# protects storage, while this short queue protects the hands using it.
+# Reconstruct it from existing journeys, including on the first tick
+# after loading a game. Nobody holds two places on adjacent flags.
+const APPROACH:=.42
+static func in_use(s:Dictionary) -> Dictionary:
+	var occupied:={}
+	for p in s.carriers:
+		if not p.has("staff"):continue
+		var line:=FlagStore.track(p)
+		var last:=float(line.size()-1)
+		var left:float=last-p.position if p.forward else p.position
+		if p.job<0:
+			if p.wait>=2 and p.has("receipt") and (p.has("trip") or p.receipt.loads[0].has("berth")):
+				occupied[FlagStore.target(line,p.forward)]=p.id
+			continue
+		var q:Dictionary=s.freight[p.job]
+		if last-left<APPROACH and (q.has("lift") or q.has("slot")):
+			occupied[FlagStore.target(line,not p.forward)]=p.id
+		# A direct delivery also uses the last doorstep. Give it time
+		# to get inside before sending a collector out the same door.
+		elif p.loaded and p.has("trip") and left<1.+APPROACH:
+			occupied[FlagStore.target(line,p.forward)]=p.id
+		elif p.loaded and left<APPROACH and q.has("berth"):
+			occupied[FlagStore.target(line,p.forward)]=p.id
+	return occupied
+
 # One pace from stop to stop. Paving, slopes, a mule and a good meal
 # set it for the whole stretch. A crew crosses each plot boundary
 # without losing the rest of the step.
-static func move_hand(town, p: Dictionary, step: float) -> void:
+static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
 		p.wait -= 1
@@ -358,6 +389,13 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var backward: bool=not p.forward if p.loaded else index<p.position
 	var reach:=stride(pace,G.tempo(s,line,backward))
 	var start: float=p.position
+	if q.has("berth" if p.loaded else "slot"):
+		var to_end:bool=p.forward if p.loaded else not p.forward
+		var left:=end-start if to_end else start
+		if left<APPROACH+reach:
+			var flag:=FlagStore.target(line,to_end)
+			if occupied.has(flag) and occupied[flag]!=p.id:return
+			occupied[flag]=p.id
 	if not p.loaded:
 		p.position=G.cover(line,p.position,index,reach)[0]
 		p.velocity=p.position-start
@@ -409,10 +447,11 @@ static func walk(town, speed: float) -> void:
 		for key in s.wear:
 			s.wear[key] *= 0.992
 		harness(town)
-	assign(town)
+	var occupied:=in_use(s)
+	assign(town,occupied)
 	var released := false
 	for p in s.carriers:
-		move_hand(town,p,SPEED * speed * town.STEP)
+		move_hand(town,p,SPEED * speed * town.STEP,occupied)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true
 	if released and not s.fortified.is_empty():
