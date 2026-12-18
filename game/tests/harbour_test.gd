@@ -54,10 +54,16 @@ func _init() -> void:
 			changes+=1
 		elif tick%520==0 and not sim.closing:
 			if s.markers.has(junction):
-				assert(sim.remove_road(junction)=="")
+				# A party may be using the road or the household of its
+				# scout. Obey the closure guard and retry next round.
+				var why:=sim.remove_road(junction,true)
+				if why:
+					assert(s.mission and why in ["Wait for the scout to return","Wait for the expedition or reconnect its garrison first"],why)
+				else:
+					changes+=1
 			else:
 				assert(sim.add_flag(junction)=="")
-			changes+=1
+				changes+=1
 		if tick%600==0:
 			var record := {"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 			assert(disk.valid(record),"bad save "+str(s.tick))

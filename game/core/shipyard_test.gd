@@ -7,9 +7,19 @@ const Crossing = preload("crossing.gd")
 const Saves = preload("../storage/saves.gd")
 
 func _init() -> void:
-	for seed_value in 256:
+	for trial in 258:
+		var seed_value:int=trial if trial<256 else [204,217][trial-256]
 		var survey := Guild.new()
-		survey.begin(seed_value)
+		if trial<256:survey.begin(seed_value)
+		else:
+			# Preserve a genuinely distant beach on the larger chart.
+			# The cleared mineral seams opened closer plots on these seeds.
+			survey.begin(seed_value,0,{"size":2,"resources":1,"supplies":1})
+			for tile in survey.s.land:
+				var distance:=G.offset(tile).length()
+				if distance>survey.HALL_RADIUS and distance<13. and G.coast(survey.s.land,tile):
+					survey.s.land[tile]="rock"
+			survey.reindex()
 		# Isolate placement across varied shorelines before the full playthroughs below.
 		survey.s.ribbon = true
 		var plan := Crossing.suggest(survey)
@@ -29,7 +39,7 @@ func _init() -> void:
 			assert(survey.add_flag(plan.flag)=="")
 			assert(not Crossing.suggest(survey).has("flag"))
 		assert(survey.build(plan.cell,plan.kind) == "")
-		if seed_value in [204,217]:
+		if trial>=256:
 			assert(count_posts >= 2)
 	for seed_value in [144, 9, 0, 12470]:
 		# Mirror the neighbour's opening orders for an even race. The shipyard

@@ -119,7 +119,9 @@ func explore() -> void:
 		# A road closure after the post must not invalidate an expedition
 		# that starts before the last carrier on that road has gone home.
 		var path:=Party.route(town.s,post,cell)
-		town.closing={"links":{G.edge(path[1],path[2]):true},"cells":{},"disconnected":{}}
+		# A longer spur can share the first edge of the approach.
+		# Use the departure beyond the last shared link.
+		town.closing={"links":{G.edge(path[-2],path[-1]):true},"cells":{},"disconnected":{}}
 		assert(town.open_trip(G.HOME,post))
 		assert(Party.begin(town,cell,post,"search")=="Wait for the road to clear")
 		town.closing={}
