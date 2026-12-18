@@ -117,6 +117,8 @@ The three-minute tour at `dist/Alderwake-tour.mp4` has 13 chapters. It starts in
 
 Read [the living spec index](DOCS_INDEX.md) for the product, system design, decisions and relevant checks. The Godot project opens at [game/project.godot](game/project.godot).
 
+For background work during a playtest, use `scripts/test` or `scripts/engine --headless` and review existing images in `logs/Menus/index.html` and `logs/Buildings/index.html`. Viewing either gallery works offline. On this Mac, rendering new frames can bring game windows forward even with a hidden, offscreen launch. This includes the launch checks in `scripts/package` and `scripts/preview`. The `--sandbox` option isolates saves and preferences only.
+
 | Command | Purpose |
 | --- | --- |
 | `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
