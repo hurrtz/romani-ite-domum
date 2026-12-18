@@ -571,6 +571,9 @@ func flag_at(pos: Vector2) -> int:
 
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
+	if palette or tool in ["plots","build"]:
+		var marked:=plans.mark_at(shown(),pos)
+		if marked>=0:return marked
 	if palette:
 		var lot:=G.pick(Sim.Relief.flatten(shown().s,pos))
 		# A click on a building's picture selects the building, not the ground hidden behind it.
@@ -1118,7 +1121,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_P,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
 				hidden_ui = false
 			key(event)
 		return
@@ -1225,8 +1228,8 @@ func key(event: InputEventKey) -> void:
 			tell(save_issue)
 		return
 	match event.keycode:
-		KEY_SPACE: act("pause")
-		KEY_P: act("plots")
+		KEY_P,KEY_PAUSE: act("pause")
+		KEY_SPACE: act("plots")
 		KEY_ENTER,KEY_KP_ENTER:
 			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)
 		KEY_B: act("palette")

@@ -13,20 +13,20 @@ func run() -> void:
 	game.center=G.pos(G.at(-2,1))
 	game.magnification=1.35
 	await frame("town")
-	press(KEY_P)
-	assert(game.tool=="plots")
+	press(KEY_SPACE)
+	assert(game.tool=="plots" and game.speed==0)
 	await frame("survey")
-	var ground:Dictionary=game.plans.plots(sim,"",true)
+	var ground:Dictionary=game.plans.plots(sim,"",game.auto_road)
 	var total:=[0,0,0,0]
 	for site in sim.territory:
-		assert(ground.has(site)==sim.can_build(site,"well").is_empty())
+		assert(ground.has(site)==sim.can_build(site,"well",game.auto_road).is_empty())
 		if ground.has(site):
 			assert(ground[site]==sim.capacity(site))
 			total[ground[site]]+=1
 	assert(total.slice(1).min()>0)
 	# No badge stands on a building's picture. The plot behind the Hall
 	# stays valid, and a click on the Hall there is not a click on it.
-	var shown:Dictionary=game.plans.marks(sim,"",true)
+	var shown:Dictionary=game.plans.marks(sim,"",game.auto_road)
 	var behind:=G.at(-1,-1)
 	assert(ground.has(behind),"no plot behind the Hall")
 	assert(not shown.has(behind) and shown.size()*2>ground.size(),str([shown.has(behind),shown.size(),ground.size()]))
@@ -40,7 +40,8 @@ func run() -> void:
 	game.tool="plots"
 	var site:=G.at(-5,3)
 	assert(ground[site]==1)
-	click(game.screen(G.pos(site)))
+	var icon:Rect2=game.plans.SiteMark.rect(game.plans.mark_position(sim,site),ground[site],game.magnification)
+	click(game.world.to_global(icon.get_center()))
 	assert(game.palette and game.chosen_plot==site and game.suggested==site)
 	await frame("site")
 	hit("group/Village")
@@ -62,10 +63,10 @@ func run() -> void:
 	await frame("free")
 	hit("plots")
 	assert(game.tool=="plots" and not game.palette)
-	press(KEY_P)
+	press(KEY_SPACE)
 	assert(game.tool=="" and game.chosen_plot<0)
 	game.act("choose/terrace")
 	await frame("large")
 	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)==3)
-	print("PASS P and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
+	print("PASS Space and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()

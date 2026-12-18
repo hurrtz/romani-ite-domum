@@ -4,6 +4,8 @@ Render the world from the settlement state. Sea, groves, fields, roads and house
 
 **Decision · 2026-12-16.** Use a continuous, shaded shoreline and pixel-textured meadows to soften the placement grid. Carriers meet buildings at the near edge of a path so they stay clear of walls.
 
+Lift the site map symbols above the plot they describe, leaving a shadow on the ground. Use a mint cottage, a taller gold guildhall and twin violet towers, with the same silhouettes in the build menu and the legend.
+
 ## Sky and seasons
 
 A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. A window, fire or roadside lantern glows behind anyone walking past. Its light diffuses softly into the street. Meals and active batches change the smoke from household and workshop chimneys. Lighting never changes the HUD or pauses production.

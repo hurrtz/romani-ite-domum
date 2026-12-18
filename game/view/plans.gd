@@ -125,6 +125,21 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 			if (i or j) and sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
 	return false
 
+func mark_position(sim,cell:int) -> Vector2:
+	var mine:bool=game.kind in sim.Geology.MINES or game.tool=="plots" or game.palette
+	return pin_at(cell)+(Vector2(24,7) if mine and sim.veins.has(cell) else Vector2.ZERO)
+
+# At chart zoom the peak of a floating marker can reach beyond the
+# plot diamond. Search only the plots near the pointer.
+func mark_at(sim,pos:Vector2) -> int:
+	var under:=G.pick(Relief.flatten(sim.s,pos))
+	if under<0:return -1
+	var candidates:=marks(sim,game.kind,game.auto_road,game.facing)
+	for cell in [under,under+1,under+G.SIDE,under+1+G.SIDE,under-1,under-G.SIDE]:
+		if candidates.has(cell) and SiteMark.rect(mark_position(sim,cell),candidates[cell],game.magnification).has_point(pos):
+			return cell
+	return -1
+
 func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if cell < 0:
 		return
@@ -208,7 +223,7 @@ func _draw() -> void:
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
 			if candidates.has(n):
-				SiteMark.draw(self,origin+Vector2(24,7) if sim.veins.has(n) and mining else origin,candidates[n],game.magnification,game.hud.heavy)
+				SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)
 			elif game.tool in ["road","marker"]:
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))

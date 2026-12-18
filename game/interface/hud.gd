@@ -149,9 +149,9 @@ func top() -> void:
 	border(time)
 	var pause:String="Pause" if game.speed else "Resume"
 	if game.winter and game.last_speed>1:pause+=" %d×"%game.last_speed
-	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  Space","",15)
+	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  P","",15)
 	if not game.watching:
-		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  P","",15)
+		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  Space","",15)
 	else:
 		centered("Visiting",Rect2(time.position.x+116,26,68,39),14,FAINT)
 	var m := Rect2(time.end.x-55, 26, 44, 39)
@@ -319,7 +319,18 @@ func tools() -> void:
 			return
 		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
 		"survey": info="Choose striped ground for a survey   ·   The geologist will leave a marker"
-		"plots": info="Choose a plot   ·   S  Small      M  Medium      L  Large   ·   P to hide"
+		"plots":
+			var count:int=sim.Blueprint.SIZES.size()-1
+			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
+			plate(panel,DEEP)
+			var left:=panel.position.x
+			write("Choose a plot",left+14,y-26,15,IVORY,heavy)
+			for i in count:
+				var slot:=left+141+i*108
+				SiteMark.draw(self,Vector2(slot,y-32),i+1,1.,true)
+				write(sim.Blueprint.SIZES[i+1],slot+18,y-26,15,IVORY,heavy)
+			write("Space to hide",panel.end.x-125,y-26,15,GOLD,heavy)
+			return
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			var flagging: bool=game.tool=="marker"
@@ -430,10 +441,10 @@ func build_panel() -> void:
 	var selection: Array = Book.GROUPS[game.group]
 	var w := (span-36) / selection.size()
 	var chosen:int=game.chosen_plot
-	var description := "S  Small     M  Medium     L  Large     ·     Choose a building or click a plot."
+	var description := "Match the roof symbol to a plot or select a plot to see what fits."
 	if chosen>=0:
 		description=sim.Blueprint.SIZES[sim.capacity(chosen)]+" plot     ·     Choose a building to preview its entrance."
-	button(Rect2(x+20,y+225,128,30),"Site map  ·  P","plots",false,"Close the menu and show available ground","",14)
+	button(Rect2(x+20,y+225,128,30),"Sites  ·  Space","plots",false,"Close the menu and show available ground","",14)
 	for i in selection.size():
 		var kind: String = selection[i]
 		var card := Rect2(x+19+i*w,y+69,w-4,151)
@@ -459,7 +470,7 @@ func build_panel() -> void:
 				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
 				start += slot
 		if issue:plate(card.grow(-1),Color("0f252697"))
-		SiteMark.draw(self,card.position+Vector2(15,15),needs,1.,heavy,true)
+		SiteMark.draw(self,card.position+Vector2(15,15),needs,1.,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:

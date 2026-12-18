@@ -53,7 +53,7 @@ func run() -> void:
 	game.capture = ""
 	await process_frame
 	await process_frame
-	await press(KEY_SPACE)
+	await press(KEY_P)
 	assert(game.speed == 0)
 	var pt:=Vector2.INF
 	for step in 12:
@@ -190,7 +190,7 @@ func run() -> void:
 	assert(game.magnification > 1.6)
 	await hit_command("home")
 	assert(game.center == game.HOME_CAMERA)
-	await press(KEY_SPACE)
+	await press(KEY_P)
 	assert(game.speed == 1)
 	await hit_command("menu")
 	await hit_command("new")

@@ -16,7 +16,7 @@ func run() -> void:
 	town.begin(144,"race")
 	expected.begin(144,"race")
 	var tick:=0
-	press(KEY_SPACE)
+	press(KEY_P)
 	for n in 6:
 		press(KEY_1+n)
 		press(KEY_1+n,true)
@@ -43,7 +43,7 @@ func run() -> void:
 	press(KEY_UNKNOWN,true,KEY_3)
 	assert(game.speed==3)
 	for rate in [1,2,3,4,5,6,0,1]:
-		if rate==0:press(KEY_SPACE)
+		if rate==0:press(KEY_P)
 		else:press(KEY_1+rate-1,true)
 		assert(game.speed==rate)
 		var frames:=60 if rate!=2 else 120
@@ -64,8 +64,8 @@ func run() -> void:
 	game.act("close")
 	game._process(.025)
 	assert(town.s.tick==tick+1 and game.accumulator<1e-8)
-	press(KEY_SPACE)
-	press(KEY_SPACE)
+	press(KEY_P)
+	press(KEY_P)
 	assert(game.speed==4)
 	game.replace_game(town,Vector2.ZERO,1.)
 	assert(not game.reveal and not game.winter and game.speed==1 and game.last_speed==1)

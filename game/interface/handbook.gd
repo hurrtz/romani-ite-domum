@@ -131,7 +131,7 @@ const VOYAGES := [
 ]
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M, then Z to zoom"],
-	["Pause or resume","Space"],["Site map","P"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
+	["Pause or resume","P"],["Site map","Space"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
 	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Ledger or reports","L or Y"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
 	["Full screen","F11"],["Cancel","Esc or right-click"],["Captain’s log","V in a chapter"]

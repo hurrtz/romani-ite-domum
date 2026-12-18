@@ -8,6 +8,8 @@
 **Decision · 2026-12-16.** Share one draw list for small animated objects. Drawing is camera-dependent and disposable. The simulation owns time and all cargo changes.
 **Decision · 2026-12-16.** Cache buildable plots by simulation identity, revision, building kind, road option and milestone unlocks. Each entry passes the same placement rules as the command. This keeps preview searches off the per-frame path. See the [placement checks](plans_test.gd).
 
+**Decision · 2026-12-18.** Cache one [pixel texture per size](site_mark.gd). Share the rectangle between the placement pass and pointer tests. Limit the on-screen sizes at both zoom extremes so roofs remain distinct and do not obscure nearby paths. [Exercise clicks](../interface/sites_test.gd) in the running scene.
+
 ## Sky and seasons
 
 `weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. **Decision · 2026-12-17.** Paint the bright part of a [lamp or fire](../../artwork/lamplight.mjs) in the same pass as its owner, before the next person, tree or fence. Use the inverse scene tint with a slight flicker from the position and simulation time. Only diffuse glows and precipitation draw after the people. Keep light out of undiscovered settlements and off faded buildings. Hang street lamps off real flagpoles. Use the [lighting checks](lighting_test.gd) to verify each generated halo position against a visible pane and compare a reload at night.
