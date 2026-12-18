@@ -6,6 +6,7 @@ const Craft = preload("craft.gd")
 const Merchants = preload("merchants.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE := {
+	"shieldmaker":8,"swordsmith":6,"armourer":10,"cordwainer":16,"bowyer":15,"toolwright":8,
 	"reedbed":7,
 	"papermill":5,
 	"inkworks":9,

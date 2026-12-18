@@ -216,20 +216,17 @@ static func draw(on, cell: int) -> void:
 
 static func stores(on, p: Vector2) -> void:
 	var shelf: String = on.game.shelf
-	var free:=330.
-	for tab in Book.SHELVES:
-		free-=on.length_of(tab,13,on.heavy)
-	var left:=0.
-	for tab in Book.SHELVES:
-		var right: float=left+on.length_of(tab,13,on.heavy)+free/Book.SHELVES.size()
-		var rect:=Rect2(p+Vector2(roundf(left),0),Vector2(roundf(right)-roundf(left)-4.,33))
+	var tabs:=Book.SHELVES.keys()
+	for i in tabs.size():
+		var tab:String=tabs[i]
+		var width:=82.5 if i<4 else 110.
+		var rect:=Rect2(p+Vector2(roundf(width*(i%4)),0 if i<4 else 29),Vector2(width-4,26))
 		on.button(rect,tab,"shelf/"+tab,shelf==tab,"","",13)
-		left=right
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]
 		var count: int = on.sim.amount(G.HOME,good)
-		var rect := Rect2(p+Vector2((i%3)*110,39+floori(i/3.0)*41),Vector2(106,37))
+		var rect := Rect2(p+Vector2((i%3)*110,59+floori(i/3.0)*36),Vector2(106,33))
 		var tooltip := "%s in store   ·   %d assigned" % [Book.GOODS[good],count-on.sim.available(G.HOME,good)]
 		var hot: bool = on.register(rect,"stock/"+good,tooltip)
 		on.plate(rect,on.JADE if hot else on.OCEAN)

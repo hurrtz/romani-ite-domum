@@ -16,7 +16,9 @@ const GOODS := {
 	"prints":"Prints", "books":"Books", "madder":"Madder",
 	"dyed":"Dyed cloth", "clothes":"Fine coats", "pennant":"Pennants",
 	"malachite":"Copper ore", "copper":"Copper", "compass":"Compasses",
-	"charts":"Sea charts", "pastry":"Apple tarts"
+	"charts":"Sea charts", "pastry":"Apple tarts",
+	"buckler":"Shields", "sword":"Swords", "mail":"Mail", "helm":"Helmets",
+	"boots":"Boots", "longbow":"Bows", "woodkit":"Wooden tools"
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
@@ -24,15 +26,18 @@ const SHELVES := {
 	"Mining":["coal","ore","iron","tools","gold","coin","malachite","copper","compass"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal","madder"],
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"],
-	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"]
+	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
+	"Gear":["buckler","sword","mail","helm","boots","longbow","woodkit"]
 }
 const NAMES := {
+	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
+	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joinery",
 	"stall":"Exchange",
 	"factor":"Trading house",
 	"store":"Storehouse",
 	"quartermaster":"Quartermaster",
 	"court":"Courtyard house", "terrace":"Terraced homes",
-	"joiner":"Joinery", "cooper":"Cooperage", "saddler":"Saddlery",
+	"joiner":"Cabinet shop", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
 	"glassworks":"Glassworks", "fitter":"Ironmonger",
 	"curer":"Salting house",
@@ -62,9 +67,16 @@ const GROUPS := {
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster","lookout"],
 	"Science": ["smeltery","compassmaker","chartroom","reedbed","papermill","inkworks","printer","bindery"],
-	"Fair": ["dyeplot","dyer","tailor","loft","pavilion"]
+	"Fair": ["dyeplot","dyer","tailor","loft","pavilion"],
+	"Arms": ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]
 }
 const DESCRIPTIONS := {
+	"shieldmaker":"Straps leather grips onto round plank shields for the barracks.",
+	"swordsmith":"Tempers iron blades in a charcoal forge for swordsmen.",
+	"armourer":"Links iron rings into mail and hammers a helmet for each suit.",
+	"cordwainer":"Cuts and stitches leather boots for recruits.",
+	"bowyer":"Shapes staves from planks and twists bowstrings from wool.",
+	"toolwright":"Carves wooden tools from planks. Fit them at the Hall.",
 	"reedbed":"Tends a wet garden and cuts stalks for paper.",
 	"papermill":"Beats wet reeds into pulp and lifts out two sheets.",
 	"inkworks":"Grinds charcoal into olive oil for printing ink.",
@@ -142,6 +154,9 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"shieldmaker":{"board":3,"stone":1}, "swordsmith":{"board":3,"stone":3},
+	"armourer":{"board":3,"stone":3}, "cordwainer":{"board":2,"stone":1},
+	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},
 	"reedbed":{"log":2,"board":1}, "papermill":{"board":4,"stone":3,"fittings":1},
 	"inkworks":{"board":2,"stone":3}, "printer":{"board":4,"stone":2,"iron":1},
 	"bindery":{"board":3,"stone":2,"leather":1}, "dyeplot":{"log":2,"board":1},
@@ -191,6 +206,12 @@ const GARRISONS := {
 }
 const RECRUIT := {"bread":1,"ale":1,"leather":1}
 const RECIPES := {
+	"shieldmaker":{"needs":{"board":1,"leather":1},"out":"buckler","units":3,"seconds":16},
+	"swordsmith":{"needs":{"iron":1,"coal":1},"out":"sword","units":3,"seconds":21},
+	"armourer":{"needs":{"iron":1,"coal":1},"out":"mail","units":2,"also":{"helm":2},"seconds":24},
+	"cordwainer":{"needs":{"leather":1},"out":"boots","units":3,"seconds":14},
+	"bowyer":{"needs":{"board":1,"wool":1},"out":"longbow","units":3,"seconds":17},
+	"toolwright":{"needs":{"board":1},"out":"woodkit","units":2,"seconds":13},
 	"reedbed":{"needs":{"water":1},"out":"reeds","units":3,"seconds":16},
 	"papermill":{"needs":{"reeds":1,"water":1},"out":"paper","units":2,"seconds":14},
 	"inkworks":{"needs":{"coal":1,"oil":1},"out":"ink","units":3,"seconds":15},
@@ -288,6 +309,7 @@ const ORDERS := [
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
 ]
 const PRICES := {
+	"buckler":5, "sword":7, "mail":7, "helm":5, "boots":4, "longbow":6, "woodkit":4,
 	"reeds":2, "paper":4, "ink":4, "prints":6, "books":11,
 	"madder":2, "dyed":12, "clothes":11, "pennant":11, "malachite":5,
 	"copper":6, "compass":14, "charts":12, "pastry":4,
@@ -333,6 +355,8 @@ static func quantity(good: String, units: int) -> String:
 			"prints":"print", "books":"book", "madder":"madder root",
 			"dyed":"dyed bolt", "clothes":"fine coat", "pennant":"pennant",
 			"malachite":"copper ore", "copper":"copper ingot", "compass":"compass",
+			"buckler":"shield", "sword":"sword", "helm":"helmet", "boots":"pair of boots",
+			"mail":"mail shirt", "longbow":"bow", "woodkit":"wooden tool",
 			"charts":"sea chart", "pastry":"apple tart"}.get(good,name)
 	return "%d %s" % [units,name]
 

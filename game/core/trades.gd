@@ -7,6 +7,8 @@ const CARRIER := "Carrier"
 const BUILD := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
 const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 const SINGLE := {
+	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
+	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joiner",
 	"lookout":"Scout",
 	"reedbed":"Reed cutter", "inkworks":"Inkmaker", "bindery":"Bookbinder",
 	"dyeplot":"Madder grower", "tailor":"Tailor", "loft":"Flag maker",
@@ -73,7 +75,11 @@ const LABELS := {
 
 # A tools crate is a trade good. A fitted tool belongs to a particular
 # resident after collection, even when two professions use the same type.
+const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","driver","pestle","beater","dyestick","brush"]
+
 const KIT := {
+	"Shield maker":"hammer", "Swordsmith":"tongs", "Armourer":"sledge",
+	"Bootmaker":"awl", "Bowyer":"knife", "Tool joiner":"plane",
 	"Geologist":"chisel","Scout":"bow",
 	"Surveyor":"spade","Carpenter":"hammer","Roofer":"mallet","Rigger":"block","Mason":"chisel",
 	"Woodcutter":"axe","Sawyer":"saw","Carriage hand":"hook","Forester":"hoe","Hunter":"bow",

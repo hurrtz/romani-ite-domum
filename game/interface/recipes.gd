@@ -138,8 +138,9 @@ func draw(on) -> void:
 	pitch = minf(91,floorf((on.size.y-262)/maxi(1,downstream.size())))
 	var margin := 258 if reports[focus].producers.size()>1 else 68
 	var width := maxf(892,on.length_of(uses,15,on.heavy)+margin)
+	var step:=minf(136.,floorf((on.size.x-394.)/maxi(1,related.size())))
 	if downstream.is_empty():
-		width = maxf(width,366+related.size()*136)
+		width = maxf(width,366+related.size()*step)
 	var size := Vector2(maxf(width,depth*gap.x+CARD.x+58),maxf(458,maxf(rows*gap.y,downstream.size()*pitch)+238))
 	var box := Rect2((on.size-size)*.5,size)
 	var x := box.position.x
@@ -175,8 +176,9 @@ func draw(on) -> void:
 	on.write("Feeds" if links else "Select a good for stock. Use + to plan a missing workshop." if not on.game.watching else "Select a good to see what the other town has in stock.",x+28,top+27,15,on.FAINT,on.heavy)
 	for i in (related.size() if links else 0):
 		var product: String = related[i]
-		var item := Rect2(x+144+i*136,top,130,43)
-		on.button(item,Book.GOODS[product],"chain/"+product,false,"Show the chain for "+Book.GOODS[product],product,14)
+		var item := Rect2(x+144+i*step,top,step-6,43)
+		var label:String=Book.GOODS[product] if on.length_of(Book.GOODS[product],14,on.heavy)<step-48 else ""
+		on.button(item,label,"chain/"+product,false,"Show the chain for "+Book.GOODS[product],product,14)
 	var corner := Rect2(box.end.x-205,top,178,43)
 	if previous:
 		on.button(corner,"‹  "+Book.NAMES[previous],"chain/"+Book.RECIPES[previous].out+"/"+previous,true,"Return to the previous recipe","",15)
