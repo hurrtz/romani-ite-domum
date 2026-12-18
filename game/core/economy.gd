@@ -299,6 +299,7 @@ func return_spares() -> void:
 				request(cell,G.HOME,good)
 
 func dispatch() -> void:
+	if s.has("tool_orders"):Residents.fulfil(self)
 	var capacity := manifest_limit()
 	if s.freight.size() >= capacity:
 		return

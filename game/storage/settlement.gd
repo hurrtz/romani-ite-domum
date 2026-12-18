@@ -210,6 +210,11 @@ static func valid(s: Dictionary) -> bool:
 	if not s.get("people") is Dictionary or not s.get("posts") is Dictionary or not s.get("equipment") is Dictionary: return false
 	if not s.get("next_person") is int or s.next_person<0 or s.has("returning"): return false
 	if s.equipment.size()!=Trades.LABELS.size(): return false
+	if s.has("tool_orders"):
+		var orders=s.tool_orders
+		if not orders is Array or orders.is_empty() or orders.size()>Trades.LABELS.size():return false
+		for kit in orders:
+			if not kit is String or not Trades.LABELS.has(kit) or orders.count(kit)>1:return false
 	for kit in Trades.LABELS:
 		if not s.equipment.get(kit) is int or s.equipment[kit]<0: return false
 	for field in ["shift","cuts"]:

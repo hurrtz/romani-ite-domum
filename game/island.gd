@@ -608,7 +608,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -640,7 +640,7 @@ func act(command: String) -> void:
 				else: act("inspect/"+str(hand.line.front()))
 		"resident": Citizen.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
-		"roll","people","drawer","kit","fit","crate": census.act(self,parts[0],arg)
+		"roll","people","drawer","kit","orderkit","fit","crate": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)

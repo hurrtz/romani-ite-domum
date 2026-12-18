@@ -98,15 +98,46 @@ static func unclaimed(s: Dictionary, kit: String) -> int:
 			n-=1
 	return n
 
+static func material(town,kit:String) -> String:
+	return "woodkit" if kit in Trades.WOODEN and town.available(G.HOME,"woodkit")>0 else "tools"
+
 static func fit(town, kit: String) -> String:
 	if not Trades.LABELS.has(kit):
 		return "Choose the tool to make"
-	if town.available(G.HOME,"tools")<1:
-		return "Make a tool crate at a smithy or import one"
+	var crate:=material(town,kit)
+	if town.available(G.HOME,crate)<1:
+		return "Supply a wooden tool or a crate" if kit in Trades.WOODEN else "Supply a tool crate from a smithy or import one"
 	var s: Dictionary=town.s
-	s.sites[G.HOME].stock.tools-=1
+	s.sites[G.HOME].stock[crate]-=1
 	s.equipment[kit]+=1
+	if s.has("tool_orders"):
+		s.tool_orders.erase(kit)
+		if not s.tool_orders:s.erase("tool_orders")
 	return ""
+
+# One outstanding instruction per tool. Book only the shortfall. Inbound
+# crates remain ordinary freight even if their fitting order is cancelled.
+static func toggle(town,kit:String) -> void:
+	if not Trades.KIT.values().has(kit):return
+	var s:Dictionary=town.s
+	if not s.has("tool_orders"):s.tool_orders=[]
+	if kit in s.tool_orders:
+		s.tool_orders.erase(kit)
+		if not s.tool_orders:s.erase("tool_orders")
+	else:
+		s.tool_orders.append(kit)
+
+static func fulfil(town) -> void:
+	var s:Dictionary=town.s
+	var ordered:={}
+	for kit in s.tool_orders.duplicate():
+		if fit(town,kit)=="":
+			town.notify(Trades.LABELS[kit]+" ready at the Hall","done")
+			continue
+		var good:="woodkit" if kit in Trades.WOODEN and town.of_kind("toolwright")>=0 else "tools"
+		ordered[good]=ordered.get(good,0)+1
+		if town.incoming(G.HOME,good)<ordered[good] and s.freight.size()<town.manifest_limit():
+			town.request(town.source_for(G.HOME,good),G.HOME,good)
 
 static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, position := 0.0) -> void:
 	assert(not path.is_empty())
