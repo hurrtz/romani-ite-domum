@@ -70,6 +70,7 @@ export function sheet(name,frames,draw,paused=null,regional=false){
       if(id in onStage)throw new Error(name+' has two workers in role '+id+' at '+f)
       onStage[id]=[x-64,y-53]
     }
+    s.joinery=regional||!paused?n:0
     s.frame(n*frames+f)
     draw(s,n,f,(f-1)/(frames-2))
     if(n===0)cast[f]=onStage
@@ -86,6 +87,7 @@ export function sheet(name,frames,draw,paused=null,regional=false){
   const part=new Stage(128,72,16,frames*banks/16,[64,53])
   part.folk=s.folk
   for(let n=0;n<banks;n++)for(let f=0;f<frames;f++){
+    part.joinery=n
     part.frame(n*frames+f)
     if(f)paused(part,f,(f-1)/(frames-2),n)
     else draw(part,n,0,-1/(frames-2))

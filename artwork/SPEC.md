@@ -118,6 +118,8 @@ Run `scripts/render-folk` after a scene asks for a new pose. It lists what all s
 
 ## Artwork in motion
 
+**Decision · 2026-12-18.** Build [trestles](timber-frame.mjs) on the same fine grid as the architecture, with inset legs, edge light and a shared working surface for [ordinary](shopfloor.mjs) and [reinforced](workyard.mjs) benches. Use the same wood in active and unattended poses. [Brewers](brewing.mjs) work a riveted copper pan above a masonry arch, and [tanners](tanning.mjs) use a bound timber frame with a separate soaking tub. Both retain the local materials when work stops, at the cost of four regional sets of unattended poses. Keep hand targets and audio cues fixed while fitting the mechanisms around them.
+
 **Decision · 2026-12-17.** Compose a workshop on a [stage](stage.mjs). Work surfaces, products and grips remain in world units. The people and hands that cross in front of those products use two pixels per unit. The same applies to the porch, scaffold, tracker and forester. All workshop sizes above are logical, before doubling, trimming and sharing identical poses. A batch or building stage selects a frame in one of four banks. Display the tools alone at rest.
 
 Let a fixed grip move the shoulder first, then turn the upper body and bend both knees. Keep the elbow on the perpendicular bisector of the upper arm and forearm, turning in depth when a hand crosses the chest. The art check bounds the projected length between joints, including the hidden arm and seated poses. Change the stance or move the tool when a reach would overextend the arm.

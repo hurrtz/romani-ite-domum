@@ -1,18 +1,12 @@
 import {actor,at,tau,beam,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,ease,mix} from './yard.mjs'
 
+import {trestle} from './timber-frame.mjs'
+
+// Benches share the same upper surface. Each recipe places the work
+// on that plane, whether its own coordinates are coarse or fine.
 export function table(s,x,y,half=17,height=13){
-  s.ellipse(x,y+height+1,half+3,4,0x211c33,103)
-  for(const d of [-1,1]){
-    const a=x+d*(half-4)
-    shaft(s,[a,y+4],[x+d*5,y+height-2],wood,oak)
-    beam(s,a-2,y+height+1,5,height)
-  }
-  s.rect(x-half,y,half*2+1,5,ink);s.rect(x-half+1,y+1,half*2-1,3,wood)
-  s.line(x-half+1,y+1,x+half-1,y+1,sun)
-  s.line(x-half+1,y+2,x+half-1,y+2,oak)
-  for(const a of [-half+4,0,half-4])s.dot(x+a,y+2,silver)
-  s.poly([[x-half-2,y-3],[x+half-3,y-3],[x+half,y],[x-half,y]],sun,ink)
-  s.line(x-half,y-2,x+half-3,y-2,light)
+  const step=s.detail?1:2
+  s.fine(()=>trestle(s,x*step,y*step,half*step,height*step))
 }
 
 export function plank(s,x,y,width=24){

@@ -22,21 +22,17 @@ function grain(s,x,y,width){
 
 export function bench(s,x,y,half=17,height=13){
   table(s,x,y,half,height)
+  // Iron end straps distinguish presses and heavy workbenches.
   at(s,x,y,()=>s.fine(()=>{
-    const w=2*half
-    s.line(-w+1,1,w-1,1,0x9d4c30)
-    s.line(-w+1,3,w-1,3,0xdd7337)
-    s.line(-w+1,7,w-1,7,0x552539)
-    grain(s,-w+2,4,w*2-4)
     for(const d of [-1,1]){
-      const u=d*(w-8)+1
-      s.rect(u-4,2,9,7,ink);s.rect(u-3,2,7,6,iron)
-      s.line(u-3,2,u+3,2,silver);s.line(u-3,3,u-3,7,steel)
-      bolt(s,u,5)
-      s.line(u-2,11,u-2,2*height-2,0xde7137)
-      s.line(u,13,u+1,2*height-4,wood)
-      s.rect(u-4,2*height-4,9,4,iron);s.line(u-4,2*height-4,u+4,2*height-4,steel)
-      s.dot(u-3,2*height-3,light)
+      const u=d*(2*half-8)
+      s.rect(u-3,0,7,9,0x332728)
+      s.rect(u-2,1,5,7,0x52463f)
+      s.line(u-2,1,u+1,1,0xa39a87)
+      s.line(u-2,2,u-2,5,0x746c5d)
+      s.ellipse(u,4,2,2,0x271f1a)
+      s.ellipse(u,4,1,1,0xb07944)
+      s.dot(u-1,3,0xf0c07c)
     }
   }))
 }

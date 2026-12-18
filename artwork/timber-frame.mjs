@@ -49,3 +49,32 @@ export function brace(s,p,x,y,u,v){
   for(let i=-3;i<=3;i++)
     s.line(x,y+i,u,v+i,[p[0],p[3],p[2],p[2],p[2],p[1],p[0]][i+3])
 }
+
+// x,y identifies the front edge of the work surface in fine pixels.
+// Low blocks have skids instead of legs, so the top stays on the soil.
+export function trestle(s,x,y,w,h){
+  const p=woods(s.joinery??0), [ink,shade,end,face,sun]=p
+  const bottom=y+h+1, inset=Math.min(8,Math.floor(w*.5))
+  s.ellipse(x,bottom,w+6,6,0x211810,74)
+  if(h>12){
+    for(const d of [-1,1]){
+      const leg=x+d*(w-inset)
+      post(s,p,leg-9,bottom-5,h-3,7)
+      brace(s,p,leg,y+5,x+d*4,bottom-4)
+      post(s,p,leg-4,bottom,h,9)
+      s.line(leg-3,bottom-2,leg+8,bottom-2,shade,149)
+    }
+  }
+  plank(s,p,x-w,y,x+w,y,Math.min(8,h),6)
+  // Two boards on the top, knots, end grain and mortise pins.
+  for(let i=1;i<6;i++){
+    s.line(x-w-i+1,y-i,x+w-i-1,y-i,i===3?shade:i===4?sun:face)
+    for(let j=2+i%3;j<2*w-4;j+=13){
+      const start=x-w-i+j
+      if(i!==3)s.line(start,y-i,start+3,y-i,(i+j)%3?end:sun,131)
+    }
+  }
+  s.line(x-w-6,y-6,x+w-6,y-6,ink)
+  s.line(x-w,y-1,x+w,y-1,sun)
+  for(const d of [-1,1])pin(s,x+d*(w-inset),y+4)
+}

@@ -5,44 +5,70 @@ const brass=0xed8d39,gleam=0xffefa4,amber=0xe6921e,water=0x5bcde3,cream=0xffffd6
 const rim=-22
 
 function kettle(s,heated,t){
-  const high=0xffaf55,red=0xcd5e24,deep=0x853323
-  s.ellipse(4,2,23,5,0x231e37,104)
-  // Arch over a banked fire.
-  s.ellipse(4,-2,16,6,ink)
-  for(const [x,y,w] of [[-12,-4,8],[12,-4,8],[-11,-8,29]]){
-    s.rect(x,y,w,6,ink);s.rect(x+1,y+1,w-2,4,iron)
-    s.line(x+1,y+1,x+w-2,y+1,steel)
-    s.dot(x+1,y+2,silver)
-  }
-  if(heated){
-    for(let i=0;i<7;i++){
-      const x=-2+2*i,y=-1+round(sin(i*tau/12)),h=2+round(sin(i*1.03+t*tau*44)*2)
-      s.line(x,y,x+1,y-h-1,red);s.line(x+1,y,x+2,y-h-2,0xf84b26)
-      s.line(x,y,x+1,y-h,brass);s.dot(x,y,gleam)
+  // A low masonry hearth, open in the middle for the stoker. Build
+  // its arch from the same dressed stone or clay as the local chimney.
+  const stone=[
+    [0x312320,0x684239,0x996953,0xd19c71],
+    [0x3e2018,0x71412c,0xa7653a,0xe29d63],
+    [0x282123,0x50443e,0x837364,0xb7aa96],
+    [0x26202a,0x4d4244,0x78605c,0xb19179]
+  ][s.joinery]
+  s.fine(()=>{
+    const [outline,shade,block,sill]=stone
+    s.ellipse(8,3,47,10,0x291e1a,100)
+    s.ellipse(8,-5,34,11,outline)
+    for(const [x,y,w] of [[-25,-6,12],[-12,-5,10],[19,-5,12],[32,-6,11],
+      [-24,-13,15],[-8,-12,9],[17,-12,9],[27,-13,14]]){
+      s.rect(x,y,w,8,outline);s.rect(x+1,y+1,w-2,6,x>18?shade:block)
+      s.line(x+1,y+1,x+w-2,y+1,sill);s.line(x+2,y+6,x+w-2,y+6,shade)
+      s.dot(x+3,y+3,shade)
     }
-  }
-  // Hammered copper, dark belly, flat riveted band, rolled lip.
-  for(const [x,d] of [[-15,-1],[22,1]]){
-    s.ellipse(x,-17,5,4,ink);s.ellipse(x,-17,4,3,brass)
-    s.ellipse(x,-17,3,2,ink);s.line(x-2,-20,x+1,-20,gleam)
-    s.dot(x+d*5,-17,high)
-  }
-  s.ellipse(4,-19,18,14,ink);s.ellipse(4,-19,17,13,deep)
-  s.ellipse(1,-19,14,12,red);s.ellipse(-3,-19,10,10,brass)
-  s.line(-11,-17,-10,-14,high);s.line(-8,-16,-6,-12,light)
-  s.line(-7,-16,-5,-14,gleam);s.line(-4,-10,5,-8,red)
-  for(let i=-16;i<17;i++){
-    const y=round(-11-i*i*.015)
-    s.line(4+i,y,4+i,y+2,deep)
-    s.dot(4+i,y,i<0?high:brass)
-    if(i%5===0)s.dot(4+i,y+1,i<0?gleam:high)
-  }
-  s.ellipse(4,rim,19,7,ink);s.ellipse(4,rim-1,18,6,high)
-  s.ellipse(4,rim-1,16,5,deep);s.ellipse(4,rim-1,15,4,ink)
-  s.line(-10,rim+2,-4,rim+4,light);s.line(-6,rim+4,3,rim+5,gleam)
-  // Draw tap and valve under the nearest handle.
-  shaft(s,[-5,-12],[-15,-10],brass,light);rivet(s,-6,-12)
-  s.rect(-16,-11,4,5,ink);s.line(-15,-10,-15,-8,brass);s.dot(-14,-9,gleam)
+    for(let i=0;i<9;i++){
+      const a=i*Math.PI/9,b=(i+1)*Math.PI/9
+      const pt=(t,r)=>[8+round(r*cos(t)),1-round(r*sin(t))]
+      s.poly([pt(a,9),pt(b,9),pt(b,15),pt(a,15)],i%2?sill:block,outline)
+    }
+    if(heated){
+      for(let i=0;i<13;i++){
+        const x=2+i,y=round(2-i%2),h=round((4+3*sin(i*.88+t*tau*44))*sin(i*Math.PI/12))
+        s.line(x,y,x-1,y-h-1,0xc43e15);s.line(x,y,x,y-h+1,0xfc7f28)
+        s.dot(x,y,0xffcf4d)
+        if(h>4)s.dot(x,y-2,gleam)
+      }
+    }
+    // A wide, burnished copper pan with hammered facets, thin rolled
+    // seams and two iron ring handles. The bright band follows the lip.
+    for(const x of [-30,46]){
+      s.ellipse(x,-34,10,7,0x34211c);s.ellipse(x,-35,8,5,0xa3673e)
+      s.ellipse(x,-35,6,4,0x382019);s.line(x-6,-39,x-1,-40,0xffcf84)
+    }
+    const copper=[0x34201b,0x552c20,0x793623,0x994526,0xb85b2e,0xd0743d,0xe79654,0xffc97e,0xffffb0]
+    for(let i=-35;i<=35;i++){
+      const x=8+i,edge=Math.sqrt(1-(i/35)**2),base=round(-37+26*edge)
+      const band=round(-37+17*edge)
+      for(let y=-44;y<=base;y++){
+        const glitter=.36*sin(x*11+y*15)+.15*cos(x*3-y*7)
+        const light=4.2+1.9*Math.cos((i+16)*.083)+1.2*Math.cos((i+19)*.28)+glitter
+        const c=round(light-2*Math.pow((y+42)/31,2))
+        s.dot(x,y,copper[y===base||!edge?0:Math.min(7,Math.max(1,c))])
+      }
+      s.line(x,band,x,band+2,copper[1])
+      s.dot(x,band-1,copper[i<0?6:4])
+      if(i%8===0){
+        s.ellipse(x,band,2,2,copper[1])
+        s.dot(x-1,band-1,copper[7]);s.dot(x,band,copper[5])
+      }
+    }
+    for(const [rx,ry,c] of [[38,14,0],[36,13,5],[35,12,7],[33,11,2],[31,9,1],[29,7,0]])
+      s.ellipse(8,-45,rx,ry,copper[c])
+    s.line(-18,-35,-6,-32,copper[7]);s.line(-6,-32,7,-31,copper[8])
+    s.line(4,-32,23,-33,copper[7])
+    // Short spigot, bronze ferrule and stopcock.
+    s.ellipse(-10,-24,5,5,copper[0]);s.ellipse(-10,-24,4,4,copper[6])
+    for(let j=-3;j<=3;j++)s.line(-10,-24+j,-30,-20+j,copper[[0,7,6,5,3,2,0][j+3]])
+    s.rect(-33,-23,7,10,copper[0]);s.rect(-32,-22,5,8,copper[4])
+    s.line(-31,-22,-31,-15,copper[7])
+  })
   const open=(t>.807 && t<.858)||(t>.88&&t<.937)
   s.line(-11,-13,-11,-16,ink)
   if(open)s.line(-11,-13,-10,-16,sun)
@@ -185,4 +211,4 @@ function stored(s,f,t){
   }
 }
 
-sheet('brewing',160,draw,stored)
+sheet('brewing',160,draw,stored,true)

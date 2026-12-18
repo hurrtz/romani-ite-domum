@@ -5,39 +5,58 @@ import {roll} from './trade-props.mjs'
 const water=0x65c6ca,flax=0xfcc170,russet=0xb4522e,deep=0x773633
 const tub=-27,centre=12
 
+import {woods,post,plank,brace,pin} from './timber-frame.mjs'
+
 function bath(s,foam){
-  s.ellipse(tub,1,16,4,0x211c33,122)
-  s.ellipse(tub,-3,14,5,ink);s.rect(tub-14,-10,29,8,ink)
-  for(let i=-13;i<14;i++){
-    const foot=round(-2-.017*i*i)
-    const col=i%4===0?wood:i<-4?sun:i%3===0?oak:0xbc6c31
-    s.line(tub+i,-9,tub+i,foot,col)
-    s.dot(tub+i,foot,wood);s.dot(tub+i,foot-2,i<2?steel:iron)
-  }
-  s.ellipse(tub,-10,14,5,ink);s.ellipse(tub,-10,13,4,light)
-  s.ellipse(tub,-10,12,3,wood);s.ellipse(tub,-9,11,2,0x447f8d)
-  s.line(tub-8,-10,tub-2,-10,water)
-  if(foam)s.ellipse(tub,-10,9,2,water)
+  const p=woods(s.joinery)
+  s.fine(()=>{
+    const x=tub*2
+    s.ellipse(x,1,33,8,0x211c23,106)
+    for(let i=-27;i<=27;i++){
+      const foot=round(4-9*(i/27)**2)
+      const board=(i+27)%7
+      const color=board===0?p[0]:board===1?p[4]:i>11?p[1]:i<-7?p[3]:p[2]
+      s.line(x+i,-20,x+i,foot,color)
+      if(i%3===0)s.line(x+i,foot-7,x+i,foot-3,p[1],160)
+      s.dot(x+i,foot,p[0])
+      s.line(x+i,foot-5,x+i,foot-2,p[0])
+      s.line(x+i,foot-4,x+i,foot-3,i>11?0x50443e:0x887968)
+      if(board===3)s.dot(x+i,foot-4,0xe1c48b)
+    }
+    for(const [w,h,c] of [[28,10,p[0]],[27,9,p[4]],[25,8,p[2]],[23,7,p[0]],[21,5,0x365353]])
+      s.ellipse(x,-20,w,h,c)
+    s.ellipse(x,-18,19,3,0x547573)
+    s.line(x-16,-19,x-5,-19,0xa2c9bd)
+    if(foam)for(let i=0;i<18;i++)s.ellipse(x-14+i*17%28,-21+i%4,2,1,i%3?0x8db8ad:0xe6eac9)
+  })
 }
 
 function rack(s){
-  s.ellipse(centre,1,26,4,0x211c33,98)
-  for(const x of [centre-20,centre+19]){
-    shaft(s,[x,-18],[x+5,0])
-    beam(s,x-2,2,5,42)
-    s.line(x-1,-3,x+1,-3,sun)
-    s.line(x-1,-37,x-1,-33,light)
-  }
-  for(const y of [-36,-5]){
-    shaft(s,[centre-23,y],[centre+23,y])
-    s.line(centre-18,y,centre+18,y,sun)
-    for(const x of [centre-20,centre+19]){
-      for(let j=0;j<4;j++)s.line(x-2+j,y-2,x-1+j,y+1,j%2?oak:light)
-      rivet(s,x,y)
+  const p=woods(s.joinery)
+  s.fine(()=>{
+    const x=2*centre
+    s.ellipse(x,1,54,9,0x211915,87)
+    for(const u of [x-40,x+38]){
+      brace(s,p,u,-31,u+13,1)
+      post(s,p,u-4,4,84,9)
+      plank(s,p,u-6,-4,u+12,0,5,4)
     }
-  }
+    for(const y of [-72,-10]){
+      plank(s,p,x-46,y-3,x+46,y-3,7)
+      for(const u of [x-40,x+38]){
+        for(let j=-4;j<=4;j+=2){
+          s.line(u+j-1,y-5,u+j+2,y+5,0x4e301d)
+          s.line(u+j,y-5,u+j+3,y+5,j%4?0xbb8750:0xe4c28b)
+        }
+        pin(s,u,y)
+      }
+      for(let j=-30;j<=30;j+=10){
+        s.line(x+j,y,x+j+1,y+(y===-10?-7:7),p[0])
+        s.dot(x+j,y-1,p[4])
+      }
+    }
+  })
 }
-
 
 function dip(s,n,f,t){
   const enter=ease(0,.067,t),lift=ease(.128,.25,t)
@@ -177,4 +196,4 @@ function stored(s,f,t){
   else for(const z of [-1,1])roll(s,centre+z*9,-4,russet)
 }
 
-sheet('tanning',128,tan,stored)
+sheet('tanning',128,tan,stored,true)
