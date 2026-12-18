@@ -74,18 +74,21 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
 		return false
 	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return false
+	# A return shipment can fill the reserve halfway through a batch.
+	# Preserve its progress but send the idle crew and tools back. A hunt
+	# already afield completes the return before it checks the rack again.
+	if b.kind in Book.RECIPES and not b.has("hunt") and town.full_store(cell)!="":
+		return false
 	if b.progress>0:
 		return true
 	match b.kind:
 		"quarry":
-			return town.full_store(cell)=="" and not town.Granite.path(town,cell).is_empty()
+			return not town.Granite.path(town,cell).is_empty()
 		"lodge":
-			return town.full_store(cell)=="" and (b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty())
+			return b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty()
 		"forester":
 			return b.has("tending") or not town.Forester.choose(town,cell).is_empty()
 		"hunter":
-			if town.full_store(cell)!="":
-				return false
 			return b.has("hunt") or not town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty()
 		"store": return b.stocking!=""
 		"inn":
@@ -98,8 +101,6 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 			if not b.sale.pair: return false
 		"yard":
 			if b.stage==Book.STAGES.size(): return false
-	if b.kind in Book.RECIPES and town.full_store(cell)!="":
-		return false
 	return town.missing(cell).is_empty()
 
 static func status(b: Dictionary) -> String:
