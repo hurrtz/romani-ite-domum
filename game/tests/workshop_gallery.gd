@@ -7,6 +7,8 @@ var game
 var album := ""
 var culture := 0
 var harvest := false
+const GARDEN:=["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
+const SHOPS:=["saw","brew","tanner"]
 
 func _init() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -45,7 +47,9 @@ func record() -> void:
 		Layout.plan(town)
 	var counts := {}
 	var duration := 0
-	for tick in 11500:
+	# The first hide may miss daylight on several successive days.
+	# Wait up to fourteen island days. Never photograph a paused batch.
+	for tick in 21000:
 		town.advance()
 		if tick%3:
 			continue
@@ -54,13 +58,13 @@ func record() -> void:
 			continue
 		for entry in (Layout.GARDEN if harvest else Layout.ORDERS):
 			var kind: String = entry[2]
-			if harvest and kind not in ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]:
+			if harvest and kind not in GARDEN:
 				continue
 			var cell := G.at(entry[0],entry[1])
 			var site: Dictionary = town.s.sites[cell]
-			if not site.ready or site.progress <= 0.0:
+			if not site.ready or site.progress <= 0.0 or not town.Assignments.ready(site):
 				continue
-			var seq: Array = [0.08,0.36,0.58,0.74,0.91] if harvest or kind in ["saw","brew","tanner"] else [0.56]
+			var seq: Array = [0.08,0.36,0.58,0.74,0.91] if harvest or kind in SHOPS else [0.56]
 			var counter: int = counts.get(kind,0)
 			if counter >= seq.size():
 				continue
@@ -71,10 +75,15 @@ func record() -> void:
 				await frame(kind+str(counter),G.pos(cell)+Vector2(0,-16),3.2)
 				counts[kind] = counter+1
 				duration += 1
-		if (harvest and duration==40) or (not harvest and town.s.contracts >= 3 and duration>=32):
+		if complete(counts):
 			break
 	game.reset_tools()
 	await frame("town",Vector2(0,0),1.22)
-	assert(duration==40 if harvest else (counts.get("saw",0)==5 and counts.get("brew",0)==5 and counts.get("tanner",0)==5))
+	assert(complete(counts),str([culture,counts]))
 	print("PASS ",duration," active workshop frames")
 	await game.shutdown()
+
+func complete(counts:Dictionary) -> bool:
+	for kind in (GARDEN if harvest else SHOPS):
+		if counts.get(kind,0)!=5:return false
+	return true
