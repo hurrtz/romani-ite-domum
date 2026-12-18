@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Haul = preload("hauling.gd")
 const Relief=preload("../core/relief.gd")
 const Pen = preload("brush.gd")
@@ -74,7 +76,7 @@ static func cord(on,hand: Vector2,ring: Vector2) -> void:
 
 static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
 	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,DRIVERS)
-	var height:=Relief.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
+	var height:=Lens.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
 	cord(on,hand,anchor(mule,rig,rig.ring,on)+height)
 	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))

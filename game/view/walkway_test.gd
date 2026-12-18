@@ -2,6 +2,7 @@ extends SceneTree
 
 const Town=preload("../core/voyage.gd")
 const G=Town.G
+const Lens=preload("lens.gd")
 const Life=preload("life.gd")
 const Errands=Life.Errands
 const Doors=Life.Doors
@@ -17,7 +18,7 @@ var roadside:=0
 var lent:=0
 
 func vertex(s:Dictionary, cell:int) -> Vector2:
-	return G.pos(cell)+(Doors.entry(s,cell) if s.sites.has(cell) else Vector2.ZERO)
+	return Lens.pos(cell)+(Doors.entry(s,cell) if s.sites.has(cell) else Vector2.ZERO)
 
 # Compare the foot to the painted street, independently of the curve
 # sampler. Use the private yard only at the two ends of the journey.
@@ -51,9 +52,9 @@ func inspect(town, path:Array, foot:Vector2, u:float, crew:={}, left:={}) -> voi
 		verge=maxf(verge,distance)
 		roadside+=1
 		return
-	var cell:=G.pick(foot)
+	var cell:=Lens.pick(foot)
 	if s.sites.has(cell) and cell not in path:
-		var offset:=G.unproject(foot-G.pos(cell)).abs()
+		var offset:=Lens.unproject(foot-Lens.pos(cell)).abs()
 		assert(maxf(offset.x,offset.y)>.35,str([path,cell,u,foot,offset]))
 	assert(distance<9.5,str([path,u,foot,distance]))
 	widest=maxf(widest,distance)
@@ -73,10 +74,10 @@ func travellers(town, fraction:float) -> void:
 				var station:=Errands.station(s,p)
 				var door:=vertex(s,p.site)
 				var line:=Way.yard(s,p.site,station)
-				assert(door==line[0] and line[-1]==G.pos(p.site)+station)
-				assert(foot.distance_to(G.pos(p.site))<85.)
+				assert(door==line[0] and line[-1]==Lens.pos(p.site)+station)
+				assert(foot.distance_to(Lens.pos(p.site))<85.)
 				for i in range(1,line.size()-1):
-					assert((line[i]-G.pos(p.site)).length()>=28.)
+					assert((line[i]-Lens.pos(p.site)).length()>=28.)
 				yards+=1
 				continue
 		var left:={}
@@ -99,8 +100,10 @@ func _init() -> void:
 			town.advance()
 			# One resident per road. Inspect opposite halves of each
 			# actual step as well as the different approach directions.
-			travellers(town,(tick%9)/18.)
-			travellers(town,.5+(tick%9)/18.)
+			for turn in 4:
+				Lens.turn=turn
+				travellers(town,(tick%9)/18.)
+				travellers(town,.5+(tick%9)/18.)
 		assert(town.Garrison.roster(town.s,plot).size()==2)
 	assert(phases.has_all(["fetch","out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))

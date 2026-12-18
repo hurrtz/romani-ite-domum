@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Dock=preload("longshore.gd")
 const GEAR=preload("../art/riggers_atlas.gd")
 const Fleet=preload("fleet.gd")
@@ -62,4 +64,4 @@ static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
 		crew(on,places[1],-facing,Action.HEAVE,t*.73,active,head)
 		crew(on,places[0],-facing,Action.BRACE,t*.62+.4,active,lift.hook-Vector2(0,12))
 	if not active and b.has("crew") and not b.closing:
-		Work.Colleagues.open(on,b,G.pos(cell),Work.ROLE[b.kind])
+		Work.Colleagues.open(on,b,Lens.pos(cell),Work.ROLE[b.kind])

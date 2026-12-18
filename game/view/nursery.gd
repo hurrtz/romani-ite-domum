@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const G = preload("../core/grid.gd")
 const Trees = preload("../core/forester.gd")
 const Way = preload("walkway.gd")
@@ -15,7 +17,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var elapsed: float = b.progress
 	if not b.paused and town.Assignments.ready(b) and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
-	var motion:=Field.motion(town.s,b.kind,task,elapsed)
+	var motion:=Field.motion(town.s,b.kind,task,elapsed,Vector2.INF,Lens.turn)
 	var ends:Array=motion.ends
 	var stage:int=motion.stage
 	var start:float=motion.start

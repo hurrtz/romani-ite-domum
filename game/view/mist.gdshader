@@ -5,6 +5,7 @@ uniform sampler2D chart : filter_linear, repeat_disable;
 uniform float side;
 uniform float elapsed;
 uniform float night;
+uniform vec4 bearing = vec4(1.,0.,0.,1.);
 varying vec2 world;
 
 float grain(vec2 p) {
@@ -21,7 +22,9 @@ float cloud(vec2 p) {
 }
 void vertex() {
 	world=VERTEX;
-	VERTEX.y-=texture(height_map,UV).r;
+	// Keep texture and height samples tied to the unturned ground.
+	VERTEX = vec2(dot(world,bearing.xy),dot(world,bearing.zw));
+	VERTEX.y -=texture(height_map,UV).r;
 }
 void fragment() {
 	vec2 p=floor(world*.5)*2.;

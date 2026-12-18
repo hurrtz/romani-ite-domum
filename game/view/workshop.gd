@@ -1,5 +1,7 @@
 extends "bench.gd"
 
+const Lens=preload("lens.gd")
+
 const Harvest = preload("harvest.gd")
 const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
@@ -42,10 +44,10 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if Craft.YARDS.has(kind):
 		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
 		# The yard and what lies in it are as small as the people who work there.
-		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture)*Craft.axis(kind,sim.s.culture,b.facing))
+		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture)*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
-		Craft.draw(on,kind,base,ratio,b.facing,held,Craft.banquet(sim.s,b))
+		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)

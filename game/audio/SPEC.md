@@ -93,3 +93,5 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 **Decision · 2026-12-18.** A delivery note changes hands at the exchange, market and trading house. Play the paper cue at the counter as well as on caravan handover. The returning fair steward names the crate of tools. [Check all 252 captions](../../artwork/voices.mjs) against the spoken lines.
 
 **Decision · 2026-12-18.** Give the eight civic buildings individual greetings even though their benefits require no production cycle. Use the existing local cast and matching subtitles. The [voice check](voice_test.gd) visits every building and verifies that a suspended workplace stays silent.
+
+**Decision · 2026-12-18.** The fair music and work mix use the active [camera bearing](../view/lens.gd). A forge appearing to the left after a turn also sounds to the left.

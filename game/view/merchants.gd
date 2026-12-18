@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Craft=preload("craft.gd")
 const Pen=Craft.Pen
 const Pack=preload("pack.gd")
@@ -26,7 +28,7 @@ static func tethered(town,b:Dictionary) -> bool:
 static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	if not tethered(on.model,b):return
 	var n:int=on.model.s.culture
-	var flip:=Craft.axis("market",n,b.facing).x<0
+	var flip:=Craft.axis("market",n,Lens.side(b.facing)).x<0
 	if flip:Pen.reflect(on,base)
 	var corner:=base+Craft.pivot("market",n)
 	var feet:=corner+MULE
@@ -49,7 +51,7 @@ static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	# The stock is bundled behind the closed blind. Once the seller
 	# reopens it the counter stays clear until the next delivery.
 	var n:int=on.model.s.culture
-	var flip:=Craft.axis("market",n,b.facing).x<0
+	var flip:=Craft.axis("market",n,Lens.side(b.facing)).x<0
 	var corner:=base+Craft.pivot("market",n)
 	var edge:float=corner.y+Craft.YARDS.market.BLIND[Craft.source("market",0,ratio)]
 	if flip:Pen.reflect(on,base)

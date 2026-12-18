@@ -251,8 +251,18 @@ func minimap() -> void:
 	Cartography.compass(self,map_rect.position+Vector2(18,34),.48)
 	button(Rect2(map_rect.end-Vector2(37,34),Vector2(34,31)),"M","chart",false,"Open island chart  ·  M","",16)
 
+	for i in 2:
+		var box:=Rect2(map_rect.position+Vector2(157+33*i,3),Vector2(30,28))
+		var sign_x:=1 if i else -1
+		var text:="Turn island right  ·  Q" if i else "Turn island left  ·  Shift + Q"
+		button(box,"","turnview/right" if i else "turnview/left",false,text)
+		draw_set_transform(box.get_center(),0,Vector2(sign_x,1))
+		draw_arc(Vector2(0,1),7.,-.54,4.14,18,IVORY,2.,true)
+		draw_colored_polygon([Vector2(9,-8),Vector2(8,0),Vector2(1,-4)],GOLD)
+		draw_set_transform(Vector2.ZERO)
+
 func map_position(point: Vector2) -> Vector2:
-	return Cartography.world_at(map_rect,point,G.Options.scale_of(sim.s))
+	return game.Lens.from_map(Cartography.world_at(map_rect,point,G.Options.scale_of(sim.s)))
 
 func placement(x: float, y: float, width: float) -> void:
 	var box:=Rect2(x,y-59,width,54)
@@ -265,16 +275,16 @@ func placement(x: float, y: float, width: float) -> void:
 	for i in G.STEPS.size():
 		var d:int=G.STEPS[i]
 		var rect:=Rect2(x+206+44*i,line,40,36)
-		var where:=G.pos(G.HOME+d).normalized()
+		var where:Vector2=game.Lens.pos(G.HOME+d).normalized()
 		var tint:=GOLD if side==d else IVORY
-		button(rect,"","orient/"+str(d),side==d,sim.Entrances.label(d)+" entrance")
+		button(rect,"","orient/"+str(d),side==d,sim.Entrances.label(game.Lens.side(d))+" entrance")
 		var p:=rect.get_center()
 		var q:=p+where*10
 		draw_line(p-where*10,q,tint,2.4,true)
 		draw_polyline([q-where.rotated(.65)*9,q,q-where.rotated(-.65)*9],tint,2.4,true)
 	var text: String=Book.NAMES[game.kind]+"   ·   "+sim.Blueprint.SIZES[sim.Blueprint.size_of(game.kind)]
-	if side:text+="   ·   "+sim.Entrances.label(side)+" entrance"
-	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.preview_side)+" entrance"
+	if side:text+="   ·   "+sim.Entrances.label(game.Lens.side(side))+" entrance"
+	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.Lens.side(game.preview_side))+" entrance"
 	var tip_line:="Shift repeats   ·   Right-click cancels"
 	if game.kind in Book.GARRISONS:
 		tip_line="Mint marks the first claim   ·   Gold needs more guards"

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Approach = preload("../core/approach.gd")
 const Pen = preload("brush.gd")
 const G = preload("../core/grid.gd")
@@ -22,11 +24,11 @@ static func place(culture: int, kind: String) -> Vector3i:
 # One entrance even on a terrace. A rear sill sits behind the elevation.
 # A shed without a door still has a specific opening into its work yard.
 static func entry(s: Dictionary, cell: int) -> Vector2:
-	return Approach.entry(s,cell)
+	return Approach.entry(s,cell,Lens.turn)
 
 # Resource workers unload on the edge of this plot, beside the flag.
 static func landing(s: Dictionary, cell: int) -> Vector2:
-	return Approach.landing(s,cell)
+	return Approach.landing(s,cell,Lens.turn)
 
 static func open_gate(on, cell: int, level: float) -> void:
 	if level<=0.:return
@@ -47,7 +49,7 @@ static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector
 		if not b or not b.ready or b.closing: continue
 		var level:=1.-smoothstep(.06,.55,d)
 		for door in list(town.s.culture,b.kind):
-			var spot:=G.pos(cell)+entry(town.s,cell)
+			var spot:=Lens.pos(cell)+entry(town.s,cell)
 			if spot.distance_squared_to(point)<37*37:
 				var key:=Vector2i(cell,door.z)
 				nearby[key]=maxf(level,nearby.get(key,0.0))
@@ -113,14 +115,14 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 
 static func draw(on, cell: int, p: Vector2, kind: String) -> void:
 	var site:Dictionary=on.model.s.sites[cell]
-	if site.facing<0:return
+	if Lens.side(site.facing)<0:return
 	for gate in list(on.model.s.culture,kind):
 		var level := visit(on.model,cell,on.fraction,gate)
 		level = maxf(level,on.arrivals.get(Vector2i(cell,gate.z),0.0))
 		var frame := roundi(level*8)
 		if frame>0:
 			var point := p+Vector2(gate.x,gate.y)
-			var flip:=Pen.reflected(on.model.s.culture,kind,site.facing)
+			var flip:=Pen.reflected(on.model.s.culture,kind,Lens.side(site.facing))
 			if flip:Pen.reflect(on,p)
 			Pen.Frames.draw(on,Leaves,gate.z*8+frame-1,point)
 			if flip:Pen.Frames.transform(on,Vector2.ZERO)

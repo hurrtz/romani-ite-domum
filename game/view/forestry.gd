@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const G = preload("../core/grid.gd")
 const Way = preload("walkway.gd")
 const Doors = preload("doors.gd")
@@ -14,7 +16,7 @@ const RACK := Vector2(32,16)
 const Grove = preload("grove.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
-	return Field.root(s,cell)
+	return Field.root(s,cell,Lens.turn)
 
 # Follow the changing slope of the trail without growing shorter at a bend.
 # The same oblique projection is used to paint each orientation of the wood.
@@ -50,7 +52,7 @@ static func towed(points: PackedVector2Array, tree_pos: Vector2, side: float, ra
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var time: float = b.progress + (town.STEP*town.rate(b.kind)*alpha if town.producing(cell) else 0.0)
-	var motion:=Field.motion(town.s,b.kind,b.harvest,time,tree_pos)
+	var motion:=Field.motion(town.s,b.kind,b.harvest,time,tree_pos,Lens.turn)
 	var ends:Array=motion.ends
 	var phase:int=motion.stage
 	var start:float=motion.start

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const G=preload("../core/grid.gd")
 const Pen=preload("brush.gd")
 const Way=preload("walkway.gd")
@@ -26,7 +28,7 @@ const STACK:=[Vector2(6,-9),Vector2(-6,9),Vector2(18,-3),Vector2(-18,3),Vector2(
 const DEPTH:=[0,2,4,3,5,1]
 
 static func head(s: Dictionary, cell:int) -> Vector2:
-	return Granite.head(s,cell)
+	return Granite.head(s,cell,Lens.turn)
 
 static func ground(tip:Vector2) -> Vector2:
 	return Granite.ground(tip)
@@ -63,8 +65,8 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	var time:float=site.progress+extra
 	var shift:Dictionary=site.get("cutting",{})
 	var phase:=Granite.phase(shift,time)
-	var motion:=Granite.motion(s,cell,shift,phase,path)
-	var home:=G.pos(cell)
+	var motion:=Granite.motion(s,cell,shift,phase,path,Lens.turn)
+	var home:=Lens.pos(cell)
 	var tip:=head(s,cell)
 	var place:Vector2=motion.pos
 	var u:float=motion.walk
@@ -75,7 +77,7 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	if phase<CUT:
 		facing=direction(path,u)
 	elif phase<HAUL:
-		facing=Vector2(signf(G.pos(G.pick(path[-1])).x-place.x),0)
+		facing=Vector2(signf(Lens.pos(Lens.pick(path[-1])).x-place.x),0)
 		pose=Pen.Pose.STRIKE
 		frame=floori((phase-CUT)*8./STRIKE)%8
 	elif phase<YARD:
@@ -88,7 +90,7 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 		stone=Way.along(trail,behind)-Vector2(0,8)
 		stone=stone.lerp(home+ground(tip),smoothstep(.68,1.,1.-u))
 		# The last step from the seam starts beside the split stone.
-		var seam:=G.pos(G.pick(path[-1]))
+		var seam:=Lens.pos(Lens.pick(path[-1]))
 		var split:=path[-1]+Vector2(signf(seam.x-path[-1].x)*12,-6)
 		stone=split.lerp(stone,smoothstep(0,.15,1.-u))
 		var axle:=place-Vector2(0,8)

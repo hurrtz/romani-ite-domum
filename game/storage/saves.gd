@@ -39,6 +39,7 @@ func path(slot: String) -> String:
 func valid(envelope: Dictionary) -> bool:
 	if not envelope.get("version") is int or envelope.version != VERSION:
 		return false
+	if not envelope.get("bearing",0) is int or envelope.get("bearing",0) not in range(4):return false
 	if not envelope.get("center") is Vector2 or not envelope.center.is_finite():
 		return false
 	if not envelope.get("zoom") is float or not is_finite(envelope.zoom) or envelope.zoom<=0:
@@ -166,11 +167,12 @@ func read(slot: String) -> Dictionary:
 func exists(slot: String) -> bool:
 	return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")
 
-func write(slot: String, town, center: Vector2, zoom: float) -> Error:
+func write(slot: String, town, center: Vector2, zoom: float, bearing:=0) -> Error:
 	var envelope := {
 		"version": VERSION, "state": town.s, "center": center, "zoom": zoom,
 		"name": town.town_name(), "day": town.day(), "date": Time.get_datetime_string_from_system(false,true)
 	}
+	if bearing:envelope.bearing=bearing
 	return write_record(slot,envelope)
 
 # Preserve the actual camera, date and simulation the player left behind.

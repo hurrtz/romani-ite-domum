@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const Pen=preload("../view/brush.gd")
 const G=preload("../core/grid.gd")
 const Book=preload("../core/catalog.gd")
@@ -81,9 +83,9 @@ static func draw(on) -> void:
 	for cell in sites:
 		if not town.sees(cell):continue
 		var b:Dictionary=town.s.sites[cell]
-		var base:Vector2=game.screen(G.pos(cell))
+		var base:Vector2=game.screen(Lens.pos(cell))
 		if not area.grow(200).has_point(base):continue
-		var roof:=Pen.silhouette(b.kind,town.s.culture,b.facing).position.y
+		var roof:=Pen.silhouette(b.kind,town.s.culture,Lens.side(b.facing)).position.y
 		var peak:Vector2=base+Vector2(0,(roof if b.ready else -39.)*game.magnification)
 		peak.y=maxf(peak.y,area.position.y+2)
 		for index in panels:

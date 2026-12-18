@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const G = preload("../core/grid.gd")
 const Archery = preload("../art/archery_atlas.gd")
 const RangeWork = preload("../art/drilling_atlas.gd")
@@ -266,7 +268,7 @@ func visit(s: Dictionary, events: Array) -> void:
 	var m: Dictionary = s.mission
 	var count: int = m.get("rounds",[]).size()
 	if count>rounds and not m.get("paired",false):
-		events.append(["applause" if m.choice=="games" else "shield",G.pos(m.cell),m.cell,3])
+		events.append(["applause" if m.choice=="games" else "shield",Lens.pos(m.cell),m.cell,3])
 	rounds = count
 	if m.is_empty() or m.stage=="packing":
 		return
@@ -274,23 +276,23 @@ func visit(s: Dictionary, events: Array) -> void:
 	if m.stage=="meet":
 		if m.get("paired",false):
 			if crossed(before,m.elapsed,5,Party.ROUND_TICKS) and (Party.defenders(s.landmarks[m.cell])[1] or Party.ranks(s,m.crew)[1]):
-				events.append(["bow",G.pos(m.cell),m.cell,3])
+				events.append(["bow",Lens.pos(m.cell),m.cell,3])
 			if crossed(before,m.elapsed,12,Party.ROUND_TICKS):
-				events.append(["shield",G.pos(m.cell),m.cell,3])
+				events.append(["shield",Lens.pos(m.cell),m.cell,3])
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
-			events.append(["pull",G.pos(m.cell),m.cell,3])
+			events.append(["pull",Lens.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):
-			events.append(["page",G.pos(m.cell),m.cell,3])
+			events.append(["page",Lens.pos(m.cell),m.cell,3])
 	elif m.choice=="caravan" and crossed(before,m.elapsed,4,13):
 		var along:=Party.distance(m,0.)
 		var i := mini(m.route.size()-2,floori(along))
-		var pos := G.pos(m.route[i]).lerp(G.pos(m.route[i+1]),along-i)
+		var pos := Lens.pos(m.route[i]).lerp(Lens.pos(m.route[i+1]),along-i)
 		events.append(["hooves",pos,m.cell,2])
 
 static func source_point(town, cell: int, id: String) -> Vector2:
 	var b:Dictionary=town.s.sites[cell]
 	if b.ready and b.kind in Berths.JOBS:
-		var pier:Dictionary=Berths.survey(town.s).docks[cell]
+		var pier:Dictionary=Berths.survey(town.s,Lens.turn).docks[cell]
 		var along:float=pier.axis.x
 		match id:
 			"winch":return pier.places[-1]+Vector2(12*along,-16)
@@ -299,20 +301,20 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			"sail":return pier.berth-Vector2(0,72)
 			"strain":return pier.berth-Vector2(0,46)
 			_:return pier.berth-Vector2(0,20)
-	if b.has("harvest") and id!="planks":return G.pos(b.harvest.tree)
+	if b.has("harvest") and id!="planks":return Lens.pos(b.harvest.tree)
 	if b.has("hunt") and id=="bow":
 		return town.Hunter.stand(town.s,b.hunt)+Tracker.HAND*Vector2(town.Hunter.direction(b.hunt),1)
-	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
-	if b.has("tending"):return G.pos(b.tending.tree)
+	if b.has("hunt") and id!="flag":return Lens.pos(b.hunt.trail.back())
+	if b.has("tending"):return Lens.pos(b.tending.tree)
 	if b.kind=="quarry" and id=="granite":
 		var path:Array=town.Granite.path(town,cell)
-		if path:return G.pos(path[-1])
+		if path:return Lens.pos(path[-1])
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
-		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
-		if b.kind=="fitter" and id=="fire":return G.pos(cell)+Anchors.FORGES[town.s.culture]*side
+		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
+		if b.kind=="fitter" and id=="fire":return Lens.pos(cell)+Anchors.FORGES[town.s.culture]*side
 		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
-			return G.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
+			return Lens.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
 		if b.kind=="glassworks" and id=="crystal":
 			var i:=clampi(floori(3.*b.progress/town.work_seconds(b)),0,2)
@@ -321,7 +323,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			if id=="pail":
 				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]
 				pin.y=maxf(bench.at.y-36,pin.y-14)
-				return G.pos(cell)+(pin+Vector2(7,7))*side
+				return Lens.pos(cell)+(pin+Vector2(7,7))*side
 			if id=="sift":tool=Vector2(11,7) if b.progress<town.work_seconds(b)*.5 else Vector2(28,8)
 		if b.kind=="kiln" and id=="sift":
 			var i:=clampi(floori((b.progress/town.work_seconds(b)-.52)/.16),0,2)
@@ -336,9 +338,9 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			if id=="cloth":tool.x-=13*unit
 		if b.kind=="saddler" and id=="cloth" and b.progress>.5*town.work_seconds(b):tool.x-=21
 		if id in ["planks","coins"] and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
-		return G.pos(cell)+(bench.at+tool)*side
+		return Lens.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
-		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
+		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		var pin:Vector2
 		match b.kind:
 			"barracks":
@@ -347,8 +349,8 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			"well":pin=Anchors.TROUGHS[town.s.culture]
 			"oven":pin=Anchors.OVENS[town.s.culture]
 			_:pin=Anchors.PULLEYS[town.s.culture]
-		return G.pos(cell)+pin*side
-	return G.pos(cell)
+		return Lens.pos(cell)+pin*side
+	return Lens.pos(cell)
 
 func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Dictionary:
 	var s: Dictionary = town.s
@@ -368,19 +370,19 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 	history = current
 	for p in s.carriers:
 		if p.has("receipt") and p.receipt.tick>tick and p.receipt.tick<=s.tick and p.job<0:
-			events.append(["flag",G.point(town.Relay.FlagStore.track(p),p.position),-2,-2])
+			events.append(["flag",Lens.point(town.Relay.FlagStore.track(p),p.position),-2,-2])
 		elif p.mule and p.velocity and (s.tick+p.badge)%11==0:
-			events.append(["hooves",G.point(town.Relay.FlagStore.track(p),p.position),-2,0])
+			events.append(["hooves",Lens.point(town.Relay.FlagStore.track(p),p.position),-2,0])
 	for kind in ["wharf","yard"]:
 		var at: int = s.get("last_sailing" if kind=="wharf" else "launch_tick",-1)
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
 			var berth:int=town.of_kind(kind)
 			events.append(["sail",source_point(town,berth,"sail"),berth,2])
 	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
-		events.append(["belfry",G.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
+		events.append(["belfry",Lens.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	for item in events:
-		if not town.sees(G.pick(item[1])):continue
+		if not town.sees(Lens.pick(item[1])):continue
 		var id: String = item[0]
 		var pos: Vector2 = (item[1]-center)*zoom+size/2
 		if not Rect2(Vector2.ZERO,size).grow(30).has_point(pos):

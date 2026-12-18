@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Relay = preload("../core/relay.gd")
 const G = preload("../core/grid.gd")
 
@@ -105,7 +107,7 @@ static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
 	var spans: int = track(p).size()-1
 	var cycles := float(spans) if mule else floorf(spans*2.7)*.5
 	if spans==1 and town.s.sites.has(end):
-		var direction := G.pos(end)-G.pos(path.front())
+		var direction := Lens.pos(end)-Lens.pos(path.front())
 		if town.s.sites[end].kind=="lodge" and direction.x>0:
 			cycles = 1.5 if mule else 2.5
 		else:

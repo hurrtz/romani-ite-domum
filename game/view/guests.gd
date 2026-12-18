@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Rounds=preload("rounds.gd")
 const Fair=preload("../core/fair.gd")
 const G=Fair.G
@@ -34,7 +36,7 @@ static func position(s: Dictionary, i: int, tick: float) -> Vector2:
 	if f.stage=="open":
 		var phase: float=TAU*(tick-f.since)/(Fair.HZ*Fair.SECONDS)
 		var swing:=sin(phase*6)
-		return G.pos(f.site)+APRON[i]+Vector2(5*swing,1.8*side*sin(phase*12))
+		return Lens.pos(f.site)+APRON[i]+Vector2(5*swing,1.8*side*sin(phase*12))
 	var duration:=Fair.duration(f)
 	var leaving: bool=f.stage=="leaving"
 	var length: float=f.path.size()-1
@@ -57,7 +59,7 @@ static func collect(on, objects: Array) -> void:
 	if not s.get("fair",{}).get("path"):return
 	var tick: float=s.tick+on.fraction
 	var site:int=s.fair.site
-	var gate:=G.pos(site)+Way.Doors.entry(s,site)
+	var gate:=Lens.pos(site)+Way.Doors.entry(s,site)
 	for i in 2:
 		var p:=position(s,i,tick)
 		if not on.visible_area.has_point(p):continue

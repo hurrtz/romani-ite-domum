@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
@@ -17,17 +19,17 @@ static func sample(path: Array, distance: float, bend:=CURVE) -> Transform2D:
 	var v: Vector2
 	if corner > 0 and corner < path.size()-1 and absf(along-corner)<bend:
 		var t := (along-corner+bend)/(2*bend)
-		var b := G.pos(path[corner])
-		var start := b.lerp(G.pos(path[corner-1]),bend)
-		var end := b.lerp(G.pos(path[corner+1]),bend)
+		var b := Lens.pos(path[corner])
+		var start := b.lerp(Lens.pos(path[corner-1]),bend)
+		var end := b.lerp(Lens.pos(path[corner+1]),bend)
 		var a := start.lerp(b,t)
 		var c := b.lerp(end,t)
 		p = a.lerp(c,t)
 		v = (c-a).normalized()
 	else:
 		var i := mini(floori(along),path.size()-2)
-		var a := G.pos(path[i])
-		var b := G.pos(path[i+1])
+		var a := Lens.pos(path[i])
+		var b := Lens.pos(path[i+1])
 		p = a.lerp(b,along-i)
 		v = (b-a).normalized()
 	return Transform2D(v,v.orthogonal(),p)
@@ -39,7 +41,7 @@ static func field(index: int, side: int, clash: float) -> Vector2:
 
 static func approach(m: Dictionary, arrival: bool) -> Vector2:
 	var i: int = m.route.size()-1 if arrival else 1
-	return (G.pos(m.route[i])-G.pos(m.route[i-1])).normalized()
+	return (Lens.pos(m.route[i])-Lens.pos(m.route[i-1])).normalized()
 
 static func meeting(m: Dictionary, index: int, home: bool) -> Vector2:
 	match m.choice:
@@ -58,7 +60,7 @@ static func count(m: Dictionary) -> int:
 # The guard and the scout leave by the same sill. Line up a caravan
 # through the opening, guide first when leaving with one mule.
 static func gate(s: Dictionary, m: Dictionary, index: int) -> Vector2:
-	var flag := G.pos(m.route[1])-G.pos(m.route[0])
+	var flag := Lens.pos(m.route[1])-Lens.pos(m.route[0])
 	var start := flag*.375 if s.is_empty() else Doors.entry(s,m.post)
 	if m.choice=="caravan":
 		return start+flag*(.58*ORDER[index])
@@ -79,11 +81,11 @@ static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: 
 	var at_door := 1.-pos if length==1 else 1.0-smoothstep(0,1.55,pos)
 	var at_host := pos if length==1 else 1.0-smoothstep(0,1.55,length-pos)
 	if at_door>0:
-		var first := G.pos(m.route[1])-G.pos(m.route[0])
+		var first := Lens.pos(m.route[1])-Lens.pos(m.route[0])
 		pose.origin += first*minf(0,along)
 		pose.origin += (gate(s,m,index)-first*(gap*TRAIN_GAP))*at_door
 	if at_host>0:
-		var last := G.pos(m.route[-1])-G.pos(m.route[-2])
+		var last := Lens.pos(m.route[-1])-Lens.pos(m.route[-2])
 		pose.origin += last*maxf(0,along-length)
 		pose.origin += (meeting(m,index,true)-last*(gap*TRAIN_GAP))*at_host
 	if m.stage=="back":
@@ -110,8 +112,8 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var u := clampf((along-exit)/(1.-exit),0.,1.) if along<1. else along
 	var pose := sample(m.route,u)
 	var offset := (index%2*13.0-6.5) if crew and (index%2 or index+1<m.crew.size()) else 0.0
-	var across := G.unproject(pose.x).normalized().orthogonal()
-	pose.origin += G.project(across)*(offset/64.0)*smoothstep(0,.34,u)
+	var across := Lens.unproject(pose.x).normalized().orthogonal()
+	pose.origin += Lens.project(across)*(offset/64.0)*smoothstep(0,.34,u)
 	if home:
 		pose.x *= -1
 		pose.y *= -1
@@ -123,7 +125,7 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 			pose.x=Vector2.ZERO
 			pose.y=Vector2.ZERO
 	if length-along < reach:
-		var finish := G.pos(m.cell)+meeting(m,index,home)
+		var finish := Lens.pos(m.cell)+meeting(m,index,home)
 		pose.origin = finish.lerp(pose.origin,smoothstep(0,reach,length-along))
 	if phase==0 or phase==length:
 		pose.x = Vector2.ZERO

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const Watch = preload("../core/garrison.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Party = preload("../core/expedition.gd")
@@ -146,7 +148,7 @@ func handle(game, action: String, arg: String) -> void:
 		"showland":
 			game.modal = ""
 			game.reset_tools()
-			game.center = G.pos(cell)
+			game.center = Lens.pos(cell)
 			game.magnification = 2.25
 		"frontier":
 			if suggestion.is_empty():
@@ -156,7 +158,7 @@ func handle(game, action: String, arg: String) -> void:
 			else:
 				game.act("choose/"+suggestion.kind)
 				game.suggested = suggestion.cell
-				game.center = G.pos(suggestion.cell)
+				game.center = Lens.pos(suggestion.cell)
 				game.magnification = game.DEFAULT_ZOOM
 				game.tell("Gold marks a suggested plot")
 		"switchpost":
@@ -191,7 +193,7 @@ func handle(game, action: String, arg: String) -> void:
 				return
 			game.modal = ""
 			game.reset_tools()
-			game.center = G.pos(post)
+			game.center = Lens.pos(post)
 			game.magnification = game.DEFAULT_ZOOM
 			game.sound.cue("place")
 		"recall":

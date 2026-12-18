@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("lens.gd")
+
 const Relief=preload("../core/relief.gd")
 const G = preload("../core/grid.gd")
 const Calendar = preload("../core/calendar.gd")
@@ -53,12 +55,12 @@ func glow(p: Vector2, width: float, energy: float) -> void:
 func neighbours(padded: Rect2) -> void:
 	for cell in sim.s.landmarks:
 		var e: Dictionary = sim.s.landmarks[cell]
-		var p := G.pos(cell)
+		var p := Lens.pos(cell)
 		if e.found<0 or e.id<Visits.Atlas.CULTURE or not padded.has_point(p):
 			continue
 		if Visits.screened(p,sight):
 			continue
-		p=Relief.pos(sim.s,cell)
+		p=Lens.ground(sim.s,cell)
 		var meeting: bool = sim.s.mission.get("cell")==cell and sim.s.mission.stage=="meet"
 		for offset in Anchors.WINDOWS.get(Pen.key(e.id-Visits.Atlas.CULTURE,"outpost"),[]):
 			if offset.y < -10 and (offset.x<34 or offset.y < -16):
@@ -79,17 +81,17 @@ func _draw() -> void:
 	if night > 0.03:
 		var padded := area.grow(220)
 		for cell in sim.s.sites:
-			var p := G.pos(cell)
+			var p := Lens.pos(cell)
 			var site: Dictionary = sim.s.sites[cell]
-			if not site.ready or not padded.has_point(p) or field_mask.has_point(p):
+			if site.has("ruined") or not site.ready or not padded.has_point(p) or field_mask.has_point(p):
 				continue
-			p=Relief.pos(sim.s,cell)
-			var face:=Pen.profile(sim.s.culture,site.facing)
-			var sign_xy:=Pen.direction(sim.s.culture,site.kind,site.facing)
+			p=Lens.ground(sim.s,cell)
+			var face:=Pen.profile(sim.s.culture,Lens.side(site.facing))
+			var sign_xy:=Pen.direction(sim.s.culture,site.kind,Lens.side(site.facing))
 			for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
 				glow(p+offset*sign_xy,14,night*.39)
 			if site.kind == "light":
-				var origin := p + Pen.beacon(sim.s.culture,site.facing)
+				var origin := p + Pen.beacon(sim.s.culture,Lens.side(site.facing))
 				var a := seconds * 0.68
 				for f in [0.09,0.16,0.21]:
 					var u := Vector2.from_angle(a-f)*Vector2(234,117)
@@ -98,10 +100,10 @@ func _draw() -> void:
 				glow(origin,45,night)
 		neighbours(padded)
 		if sight.has_area():
-			glow(Relief.lift(sim.s,sight.get_center()),maxf(64,sight.size.x*.85),night*.29)
+			glow(Lens.lift(sim.s,sight.get_center()),maxf(64,sight.size.x*.85),night*.29)
 		for r in sim.sections.flags:
-			if r%4==2 and padded.has_point(G.pos(r)):
-				glow(Relief.pos(sim.s,r)+Pen.FLAG_OFFSET+Pen.SCONCE,22,night*.46)
+			if r%4==2 and padded.has_point(Lens.pos(r)):
+				glow(Lens.ground(sim.s,r)+Pen.FLAG_OFFSET+Pen.SCONCE,22,night*.46)
 		for i in 44:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)

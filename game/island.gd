@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("view/lens.gd")
+
 const Invitations = preload("interface/invitations.gd")
 const Selling = preload("interface/selling.gd")
 const Inquiries = preload("interface/inquiries.gd")
@@ -134,6 +136,7 @@ func size_window() -> void:
 	window.position = bounds.position
 
 func _ready() -> void:
+	Lens.turn=0
 	get_tree().auto_accept_quit = false
 	sim.begin(144, "village")
 	add_child(world)
@@ -223,7 +226,7 @@ func store_game(slot: String) -> bool:
 	if write_protected and slot == "auto":
 		save_issue = "Autosave is protected. Save this island in a manual slot."
 		return false
-	var result := disk.write(slot,sim,own_center if watching else center,own_zoom if watching else magnification)
+	var result := disk.write(slot,sim,own_center if watching else center,own_zoom if watching else magnification,Lens.turn)
 	if result != OK:
 		save_issue = "Could not save your island. " + error_string(result)
 		return false
@@ -240,7 +243,8 @@ func press_reset() -> void:
 	hidden_ui = false
 	hud.hits.clear()
 
-func replace_game(town, camera: Vector2, factor: float) -> void:
+func replace_game(town, camera: Vector2, factor: float, bearing:=0) -> void:
+	Lens.turn=bearing
 	Frames.release()
 	front = false
 	world.show()
@@ -273,7 +277,7 @@ func resume_game(slot: String) -> bool:
 		return false
 	var restored := Sim.new()
 	restored.restore(record.state)
-	replace_game(restored, record.center, record.zoom)
+	replace_game(restored, record.center, record.zoom,record.get("bearing",0))
 	save_issue = ""
 	if record.get("recovered",false):
 		tell("Recovered the last valid backup")
@@ -410,12 +414,13 @@ func _process(delta: float) -> void:
 			if s.get("fair",{}).get("site")==selected and Landscape.Life.Guests.travelling(s):
 				job={"pos":Landscape.Life.Guests.centre(s,accumulator/Sim.STEP)}
 			else:
-				job={"pos":G.pos(selected)+Vector2(0,13)}
+				job={"pos":Lens.pos(selected)+Vector2(0,13)}
 		if not job.is_empty():
 			var aim: Vector2 = job.pos+Vector2(39,-24)
 			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
 	world.life.tracking = council.following
 	var bounds := Vector2(1712,1008)*G.Options.scale_of(shown().s) if shown().s.options["size"]==2 else Vector2(1560,920)
+	if Lens.turn%2:bounds=Vector2(2*bounds.y,.5*bounds.x)
 	center = center.clamp(-bounds,bounds)
 	message_left -= delta
 	if message_left <= 0 and not sim.notices.is_empty():
@@ -506,6 +511,15 @@ func cancel(menu_if_idle := false) -> void:
 	elif menu_if_idle:
 		modal = "menu"
 
+func turn_view(amount:int) -> void:
+	center=G.reorient(center,amount)
+	own_center=G.reorient(own_center,amount)
+	prior_center=G.reorient(prior_center,amount)
+	Lens.turn=(Lens.turn+amount)&3
+	plans.freight_lines.clear()
+	plans.queue_redraw()
+	world.render(shown(),center,magnification,get_viewport_rect().size,accumulator/Sim.STEP)
+
 func set_speed(rate: int) -> void:
 	speed = rate
 	if rate > 0:
@@ -521,10 +535,10 @@ func zoom_at(factor: float, point: Vector2) -> void:
 # in plot coordinates even while a crew is remodelling the hillside.
 func pan(distance:Vector2) -> void:
 	var s:Dictionary=shown().s
-	center=Sim.Relief.flatten(s,Sim.Relief.lift(s,center)+distance)
+	center=Lens.flatten(s,Lens.lift(s,center)+distance)
 
 func screen(foot:Vector2,offset:=Vector2.ZERO) -> Vector2:
-	return world.to_global(Sim.Relief.lift(shown().s,foot)+offset)
+	return world.to_global(Lens.lift(shown().s,foot)+offset)
 
 func shown():
 	return sim.rival if watching else sim
@@ -545,8 +559,8 @@ func visit() -> void:
 		magnification = own_zoom
 
 func flag_at(pos: Vector2) -> int:
-	var cell:=G.pick(Sim.Relief.flatten(shown().s,pos+Vector2(8,21)))
-	if shown().sections.flags.has(cell) and Rect2(Sim.Relief.pos(shown().s,cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
+	var cell:=Lens.pick(Lens.flatten(shown().s,pos+Vector2(8,21)))
+	if shown().sections.flags.has(cell) and Rect2(Lens.ground(shown().s,cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
 		return cell
 	return -1
 
@@ -556,7 +570,7 @@ func pick(point: Vector2) -> int:
 		var marked:=plans.mark_at(shown(),pos)
 		if marked>=0:return marked
 	if palette:
-		var lot:=G.pick(Sim.Relief.flatten(shown().s,pos))
+		var lot:=Lens.pick(Lens.flatten(shown().s,pos))
 		# A click on a building's picture selects the building, not the ground hidden behind it.
 		if sim.open_land.has(lot) and sim.capacity(lot) and not plans.covered(sim,lot,pos):return lot
 	var flag:=flag_at(pos)
@@ -568,26 +582,26 @@ func pick(point: Vector2) -> int:
 			for n in sim.s.landmarks:
 				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
 					continue
-				var diff := pos - Sim.Relief.pos(sim.s,n)
+				var diff := pos - Lens.ground(sim.s,n)
 				if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
 					best = n
-					depth = G.pos(n).y
+					depth = Lens.pos(n).y
 		for cell in shown().s.sites:
-			var base := G.pos(cell)
-			var p := pos - Sim.Relief.pos(shown().s,cell)
+			var base := Lens.pos(cell)
+			var p := pos - Lens.ground(shown().s,cell)
 			if base.y<=depth:continue
 			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
 			if cell==G.HOME and tool=="":
 				var s: Dictionary=shown().s
-				covers=world.life.Pen.hall_at(s.culture,s.sites[cell].facing,p)
+				covers=world.life.Pen.hall_at(s.culture,Lens.side(s.sites[cell].facing),p)
 			if covers:
 				best = cell
 				depth = base.y
 		if best >= 0:
 			return best
-	pos=Sim.Relief.flatten(shown().s,pos)
-	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,pos)
-	return G.pick(pos)
+	pos=Lens.flatten(shown().s,pos)
+	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,Lens.to_map(pos))
+	return Lens.pick(pos)
 
 func read_only() -> bool:
 	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
@@ -682,6 +696,7 @@ func act(command: String) -> void:
 		"orient":
 			if tool=="build" and arg.is_valid_int() and (int(arg)==Sim.Entrances.AUTO or int(arg) in G.STEPS):
 				facing=int(arg)
+		"turnview":turn_view(-1 if arg=="left" else 1)
 		"rotate":
 			if tool=="build":
 				facing=Sim.Entrances.turn(facing if facing else preview_side,-1 if arg=="back" else 1)
@@ -705,7 +720,7 @@ func act(command: String) -> void:
 			reset_tools()
 			tool = "plant"
 			nursery = hut
-			center = G.pos(hut)
+			center = Lens.pos(hut)
 			magnification = clampf(magnification,1.05,1.32)
 		"workforce": workforce.toggle(self)
 		"watch":
@@ -720,17 +735,17 @@ func act(command: String) -> void:
 				prior_zoom = magnification
 				close_up = true
 				Workforce.welcome(shown(),selected,sound.narrator)
-				center = G.pos(selected)+Vector2(15,-13)
+				center = Lens.pos(selected)+Vector2(15,-13)
 				magnification = 3.2
 				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:
 					var lane: PackedVector2Array = Landscape.Life.Activity.harbour(shown())[selected]
 					var distance := 0.55 if shown().s.sites[selected].kind == "pier" else 0.12
-					center = G.pos(selected).lerp(lane[0]+lane[1]*distance,0.5)+Vector2(48,-23)
+					center = Lens.pos(selected).lerp(lane[0]+lane[1]*distance,0.5)+Vector2(48,-23)
 		"inspect":
 			modal = ""
 			reset_tools()
 			selected = int(arg)
-			center = G.pos(selected)
+			center = Lens.pos(selected)
 		"extend":
 			var start := selected
 			act("road")
@@ -922,7 +937,7 @@ func act(command: String) -> void:
 				reset_tools()
 				tool="marker"
 				suggested=survey.flag
-				center=G.pos(suggested)
+				center=Lens.pos(suggested)
 				magnification=DEFAULT_ZOOM
 				tell("Place a flag on the gold mark to open the coast")
 			elif survey.placed:
@@ -930,7 +945,7 @@ func act(command: String) -> void:
 			else:
 				act("choose/"+survey.kind)
 				suggested = survey.cell
-				center = G.pos(suggested)
+				center = Lens.pos(suggested)
 				magnification = DEFAULT_ZOOM
 				tell("Gold marks a suggested plot")
 		"track":
@@ -1025,7 +1040,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				if cell==suggested and survey.get("flag")==cell and not repeat and sim.can_build(survey.cell,"yard")=="":
 					act("choose/yard")
 					suggested=survey.cell
-					center=G.pos(suggested)
+					center=Lens.pos(suggested)
 					tell("Choose the shipyard plot marked in gold")
 				elif not repeat:
 					reset_tools()
@@ -1214,6 +1229,7 @@ func key(event: InputEventKey) -> void:
 	match event.keycode:
 		KEY_P,KEY_PAUSE: act("pause")
 		KEY_SPACE: act("plots")
+		KEY_Q:act("turnview/left" if event.shift_pressed else "turnview/right")
 		KEY_ENTER,KEY_KP_ENTER:
 			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)
 		KEY_B: act("palette")

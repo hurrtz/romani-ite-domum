@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const Log=preload("../core/reports.gd")
 const G=preload("../core/grid.gd")
 const Pen=preload("../view/brush.gd")
@@ -40,7 +42,7 @@ func handle(game, action:String,arg:String) -> void:
 			if game.modal!="reports" or not rows(game.sim).any(func(item):return item.cell==cell):return
 			game.reset_tools()
 			game.modal=""
-			game.center=G.pos(cell)
+			game.center=Lens.pos(cell)
 			game.magnification=maxf(1.5,game.magnification)
 			if game.sim.s.sites.has(cell):game.selected=cell
 			else:game.suggested=cell

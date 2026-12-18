@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Rounds=preload("rounds.gd")
 const Doors = preload("doors.gd")
 const Way = preload("walkway.gd")
@@ -29,7 +31,7 @@ static func collect(on, objects: Array) -> void:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") or not b.ready or b.closing:
 			continue
-		var p := G.pos(cell)
+		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
 			var here := Guard.roster(s,cell)
 			if s.mission.get("post")==cell and s.mission.stage!="packing" and not s.mission.has("rally"):
@@ -111,11 +113,11 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 	var b:Dictionary=s.sites[cell]
 	if not WALLS.has(b.kind):return Way.yard(s,cell,station)
 	var gate:=Doors.entry(s,cell)
-	var p:=G.pos(cell)
-	var axis:=Pen.direction(s.culture,b.kind,b.facing)
+	var p:=Lens.pos(cell)
+	var axis:=Pen.direction(s.culture,b.kind,Lens.side(b.facing))
 	var path:=PackedVector2Array([p+gate])
 	var x:=station.x*axis.x
-	if b.facing<0:
+	if Lens.side(b.facing)<0:
 		# The rear entrance is to the left of the central keep.
 		var edge:=-83. if b.kind=="citadel" else -73.
 		path.append(p+Vector2(edge,-9)*axis)
@@ -134,7 +136,7 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var s: Dictionary=town.s
 	var kind:String=s.sites[g.station].kind
-	var facing:int=s.sites[g.station].facing
+	var facing:int=Lens.side(s.sites[g.station].facing)
 	if not g.has("arrived"):
 		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing)
 	var age:float=s.tick+alpha-g.arrived
@@ -150,7 +152,7 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,s.culture,facing)
 	var point:=Way.along(steps,walked/distance)
 	var toward:=Way.along(steps,(walked+1.)/distance)-point
-	return {"point":point-G.pos(g.station),"walking":true,"left":toward.x<0,
+	return {"point":point-Lens.pos(g.station),"walking":true,"left":toward.x<0,
 		"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
 
 # Follow the guard back from their exact position when the order was
@@ -168,7 +170,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var length:=Way.span(path)
 	if start.has("toward"):
 		var b:Dictionary=s.sites[g.station]
-		var station:=patrol(b.kind,seat,0.,s.culture,b.facing)
+		var station:=patrol(b.kind,seat,0.,s.culture,Lens.side(b.facing))
 		path=approach(s,g.station,station.point)
 		length=Rounds.PACE*(s.tick-s.mission.rally-g.arrived-3.)*town.STEP
 	var left:float=length-ticks*Rounds.PACE*town.STEP
@@ -176,7 +178,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var route_length:=Way.span(path)
 	var p:=Way.along(path,left/route_length)
 	var direction:=Way.along(path,(left-1.)/route_length)-p
-	return {"point":p-G.pos(g.station),"toward":direction,
+	return {"point":p-Lens.pos(g.station),"toward":direction,
 		"frame":floori((length-left)*8./Rounds.STRIDE)%8,"gate":1.-smoothstep(0.,20.,left)}
 
 static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
@@ -224,7 +226,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 		if stance.has("lip"):
 			# Restore the crenellations in front of the boots. Both seasons
 			# came from this wall. Reflect the stone but keep the guard's face.
-			var flip:=Pen.reflected(on.model.s.culture,b.kind,b.facing)
+			var flip:=Pen.reflected(on.model.s.culture,b.kind,Lens.side(b.facing))
 			if flip:Pen.reflect(on,pos)
 			if on.frost<1.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2,pos)
 			if on.frost>0.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2+1,pos,1.,Color(1,1,1,on.frost))

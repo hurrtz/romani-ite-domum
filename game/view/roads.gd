@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("lens.gd")
+
 const STONES = preload("../art/boundary.png")
 const Surface=preload("surface.gd")
 const G=Surface.G
@@ -62,13 +64,13 @@ func _draw() -> void:
 	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 	var stone:=Rect2(48*model.s.culture,0,48,48)
 	for n in model.territory:
-		var origin := G.pos(n)
+		var origin := Lens.pos(n)
 		for i in 4:
-			var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+			var side: int = [-G.SIDE,1,G.SIDE,-1][(i-Lens.turn)&3]
 			if model.territory.has(n+side) or not model.s.land.has(n+side):
 				continue
 			var a: Vector2 = origin+corners[i]
 			var b: Vector2 = origin+corners[(i+1)%4]
-			var peg:=Surface.Relief.lift(model.s,a.lerp(b,0.5))
+			var peg:=Lens.lift(model.s,a.lerp(b,0.5))
 			Surface.dashes(self,Surface.segment(model.s,a,b),Color("d4d1839e"),1.4,6)
 			draw_texture_rect_region(STONES,Rect2(peg-Vector2(10,19),Vector2(24,24)),stone)

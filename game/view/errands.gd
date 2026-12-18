@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Patrol=preload("../core/patrol.gd")
 const Relief=preload("../core/relief.gd")
 const G=preload("../core/grid.gd")
@@ -64,7 +66,7 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 	if i<0:
 		return Vector2.ZERO
 	if i>0 and i<line.size()-1:
-		var along:=(G.pos(line[i+1])-G.pos(line[i-1])).normalized()
+		var along:=(Lens.pos(line[i+1])-Lens.pos(line[i-1])).normalized()
 		var verge:=along.orthogonal()
 		if verge.y<0:
 			verge=-verge
@@ -74,7 +76,7 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 			return verge*VERGE+along*(FILE-28. if lane.crew.size()<=1 else -FILE-28.)
 		return verge*VERGE+along*FILE*(1-seat)
 	var next: int=line[1] if i==0 else line[-2]
-	var out:=G.pos(next)-G.pos(cell)
+	var out:=Lens.pos(next)-Lens.pos(cell)
 	# The hands of a door queue on the way to its threshold.
 	if s and s.sites.has(next):
 		out+=Doors.entry(s,next)
@@ -131,15 +133,15 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.phase=="ready" and Residents.Field.TASK.has(p.kind):
 		var b:Dictionary=s.sites[p.site]
 		var key:String=Residents.Field.TASK[p.kind]
-		if b.has(key):return Residents.Field.motion(s,p.kind,b[key],b.progress).pos-G.pos(p.site)
-	return Residents.Places.place(s,p)
+		if b.has(key):return Residents.Field.motion(s,p.kind,b[key],b.progress,Vector2.INF,Lens.turn).pos-Lens.pos(p.site)
+	return Residents.Places.place(s,p,0.,Lens.turn)
 
 static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# Hand the last load in from the street side. Line up to return to
 	# the post on that same street, even when delivering to one's home.
 	if road>=0 and s.sites.has(cell) and (p.phase in ["carry","post"] or p.get("reversing")=="post"):
 		var sill:=Doors.entry(s,cell)
-		var walk:=G.pos(road)-G.pos(cell)-sill
+		var walk:=Lens.pos(road)-Lens.pos(cell)-sill
 		var distance:=walk.length()
 		if G.hall(s,p.home):return sill+walk.normalized()*maxf(0.,distance-16.)
 		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
@@ -165,7 +167,7 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 # The ordinary road ends at the flag. On the shared last leg, walk
 # through the one entrance to the jetty or a paused job in the woods.
 static func last_leg(s:Dictionary,p:Dictionary,approach:float,flag:Vector2) -> Vector2:
-	var path:=Residents.approach_path(s,p)
+	var path:=Residents.approach_path(s,p,Lens.turn)
 	var first:=flag.distance_to(path[0])
 	var span:=Way.span(path)
 	var delay:=Way.HOLD*Way.DISTANCE_PER_TICK if p.duty=="shop" else 0.
@@ -205,16 +207,16 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	return Way.street(path,u,from,to,shoulder,rails)
 
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
-	if p.phase=="collect": return G.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
-	if p.phase=="idle": return G.pos(p.home)+stop(s,p,p.home)
-	if p.phase=="ready" and p.has("return_step"):return G.pos(p.site)+Residents.Places.place(s,p,alpha)
+	if p.phase=="collect": return Lens.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
+	if p.phase=="idle": return Lens.pos(p.home)+stop(s,p,p.home)
+	if p.phase=="ready" and p.has("return_step"):return Lens.pos(p.site)+Residents.Places.place(s,p,alpha,Lens.turn)
 	if p.phase=="ready" and p.get("duty")=="build" and p.seat==0:
 		var b:Dictionary=s.sites[p.site]
 		if Residents.Trades.Plans.grading(b):
 			var time:float=b.progress+(0. if b.paused or b.closing else alpha/preload("../core/calendar.gd").HZ)
-			return G.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
-	if p.phase=="ready" and p.get("duty")=="field":return Patrol.motion(s,s.patrols[p.site],alpha)
-	if p.path.is_empty(): return G.pos(p.site)+stop(s,p,p.site)
+			return Lens.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
+	if p.phase=="ready" and p.get("duty")=="field":return Lens.from_map(Patrol.motion(s,s.patrols[p.site],alpha))
+	if p.path.is_empty(): return Lens.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,1.7 if G.hall(s,p.home) else Residents.PACE)
 	return point(s,p,u)
 
@@ -267,23 +269,23 @@ static func collect(on, items: Array) -> void:
 				if d>=1.05: continue
 				if not s.sites.has(end):continue
 				if not animal and p.site==end and p.duty in ["shop","build"]:
-					var here:=G.pos(end)+Doors.entry(s,end)
+					var here:=Lens.pos(end)+Doors.entry(s,end)
 					Doors.open_gate(on,end,1.-smoothstep(4.,25.,here.distance_to(loc)))
 					if d<1.:
 						var span:=Residents.approach_ticks(s,p)*Way.DISTANCE_PER_TICK
 						beat=floori((d if i==0 else 1.-d)*span*8./38.)%8
 						if p.duty!="shop" or p.kind not in Berths.JOBS:continue
-						var pier:Dictionary=Berths.survey(s).docks[end]
+						var pier:Dictionary=Berths.survey(s,Lens.turn).docks[end]
 						var deck:PackedVector2Array=pier.planks
 						if Geometry2D.get_closest_point_to_segment(loc,deck[1],deck[2]).distance_to(loc)<6.:
 							z=maxf(z,pier.berth.y+8.)
 				else:Doors.open_gate(on,end,1.0-smoothstep(.18,.8,d))
-			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==G.pos(p.site)+Doors.entry(s,p.site):
+			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==Lens.pos(p.site)+Doors.entry(s,p.site):
 				Doors.open_gate(on,p.site,1.)
 				continue
 		elif not animal and p.duty=="field" and p.phase=="ready":
 			var trip:Dictionary=s.patrols[p.site]
-			facing=Brigade.facing(Patrol.motion(s,trip,alpha+.05)-loc)
+			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
 			beat=floori((s.tick+alpha)*1.25)%8
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
@@ -298,7 +300,7 @@ static func collect(on, items: Array) -> void:
 		if p.duty not in ["flag","field","recovery"]:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
-				on.staff.register(key,loc,Relief.lift(s,loc))
+				on.staff.register(key,loc,Lens.lift(s,loc))
 		on.walkers[p.id]=loc
 		var touch:=care(s,p,alpha) if not stepping else {}
 		if touch:

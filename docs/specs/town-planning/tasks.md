@@ -14,7 +14,7 @@ Checked Return To The Roots at [ae98f3f](https://github.com/Return-To-The-Roots/
 - [x] [Special ground](../../../game/core/monuments_test.gd) supports two distinct landmarks per shore. Give each a visible design, effect, cost, footprint and clear explanation.
 - [x] Remove passive world tooltips. Remove individual selection and following across all entry points. Keep building and cargo inspection.
 - [x] Offer [persistent building labels](../../../game/interface/site_labels_test.gd) with a name and a short live status, including productivity, missing deliveries, full output and staffing.
-- [ ] Rotate the island around the viewed ground. Check terrain, picking, facings, traffic, depth, camera, chart and resume.
+- [x] [Rotate the island](../../../game/interface/orbit_test.gd) around the viewed ground. Check terrain, picking, facings, traffic, depth, camera, chart and resume.
 
 ## Work and travel
 

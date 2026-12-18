@@ -132,3 +132,5 @@ A pre-v9 Large island keeps `original_coast`. This also applies to authored Larg
 **Decision · 2026-12-18.** When importing a version 1–10 town, discard obsolete shell counters on the island and exchange after checking their types. Preserve actual goods, counts of orders and pending transactions. Repeated loading of a converted game cannot mint goods or repeat a completed trade. On older islands any still-active contract settles in goods under the new terms.
 
 **Decision · 2026-12-18.** Only a race with [validated challenge state](challenge.gd) can have unequal clocks. Check island records first, then replay round outcomes, constrain the loser to the original challenge tick, validate exclusive custody of the stores and compare any captured relics with the frozen list. Existing saves have no challenge and retain strict clock equality.
+
+**Decision · 2026-12-18.** Store an optional integer bearing from zero through three with the camera centre and zoom. Zero is implicit. This [restores the same view](../interface/orbit_test.gd) without changing the map, job paths, seed or screen coordinates in the record.

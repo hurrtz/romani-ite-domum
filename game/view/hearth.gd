@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Pen = preload("brush.gd")
 const ANCHORS = Pen.Measurements
 const PLUMES = preload("../art/plumes_atlas.gd")
@@ -42,7 +44,7 @@ static func heat(sim, cell: int) -> float:
 	return 1.0 if FLUES.has(b.kind) else .56
 
 static func chimney(on, cell: int, p: Vector2, culture: int, kind: String) -> void:
-	var side:int=on.model.s.sites.get(cell,{}).get("facing",0)
+	var side:int=Lens.side(on.model.s.sites.get(cell,{}).get("facing",0))
 	var key := Pen.key(Pen.profile(culture,side),kind)
 	if not ANCHORS.FLUES.has(key):
 		return

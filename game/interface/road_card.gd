@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const Store=preload("../core/flag_store.gd")
 const Book=preload("../core/catalog.gd")
 const G=preload("../core/grid.gd")
@@ -110,7 +112,7 @@ const COMPASS:=["East","South-east","South","South-west","West","North-west","No
 
 # Name a road by the way it leaves the flag on the screen.
 static func heading(from: int, to: int) -> String:
-	var v:=G.pos(to)-G.pos(from)
+	var v:=Lens.pos(to)-Lens.pos(from)
 	return COMPASS[posmod(roundi(v.angle()/(PI/4.)),8)]
 
 static func choice(n:int) -> String:

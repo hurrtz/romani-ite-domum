@@ -1,13 +1,15 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Relief=preload("../core/relief.gd")
 const G=Relief.G
 
 # A segment only changes slope at an x, y or x−y grid line in the
 # triangulation. This keeps road surveys and paths tight to a terrace.
 static func segment(s:Dictionary,a:Vector2,b:Vector2) -> PackedVector2Array:
-	var p:=G.unproject(a)*Relief.SUBDIVISIONS
-	var q:=G.unproject(b)*Relief.SUBDIVISIONS
+	var p:=Lens.unproject(a)*Relief.SUBDIVISIONS
+	var q:=Lens.unproject(b)*Relief.SUBDIVISIONS
 	var u:=Vector3(p.x,p.y,p.x-p.y)
 	var v:=Vector3(q.x,q.y,q.x-q.y)
 	var splits:=[0.,1.]
@@ -19,7 +21,7 @@ static func segment(s:Dictionary,a:Vector2,b:Vector2) -> PackedVector2Array:
 	var last:=-1.
 	for t in splits:
 		if t-last>.0001:
-			points.append(Relief.lift(s,a.lerp(b,t)))
+			points.append(Lens.lift(s,a.lerp(b,t)))
 			last=t
 	return points
 
@@ -46,6 +48,6 @@ static func dashes(on:CanvasItem,path:PackedVector2Array,ink:Color,width:float,d
 		position+=length
 
 static func line(on:CanvasItem,s:Dictionary,from:int,to:int,color:Color,width:float,dash:float,outline:=Color.TRANSPARENT,thickness:=0.) -> void:
-	var points:=segment(s,G.pos(from),G.pos(to))
+	var points:=segment(s,Lens.pos(from),Lens.pos(to))
 	if thickness>0.:on.draw_polyline(points,outline,thickness,true)
 	dashes(on,points,color,width,dash)

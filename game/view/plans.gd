@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("lens.gd")
+
 const Surface=preload("surface.gd")
 const Relief=Surface.Relief
 const G = preload("../core/grid.gd")
@@ -20,10 +22,10 @@ var freight_lines:={}
 var freight_version:=Vector2i(-1,-1)
 
 func pin_at(cell:int) -> Vector2:
-	return Relief.pos(game.shown().s,cell)
+	return Lens.ground(game.shown().s,cell)
 
 func edge(cell:int,index:int) -> PackedVector2Array:
-	var p:=G.pos(cell)
+	var p:=Lens.pos(cell)
 	return Surface.segment(game.shown().s,p+CORNERS[index],p+CORNERS[(index+1)%4])
 
 # Many live loads share the same street. Keep its exact bends in
@@ -35,7 +37,7 @@ func freight_line(sim,first:int,last:int) -> PackedVector2Array:
 		freight_lines.clear()
 	var key:=Vector2i(first,last)
 	if not freight_lines.has(key):
-		freight_lines[key]=Surface.segment(sim.s,G.pos(first),G.pos(last))
+		freight_lines[key]=Surface.segment(sim.s,Lens.pos(first),Lens.pos(last))
 	return freight_lines[key]
 
 func walks(sim, cell: int) -> Dictionary:
@@ -54,12 +56,12 @@ func game_trails(sim, cell: int) -> void:
 	var paths := walks(sim,cell)
 	for n in paths:
 		for i in 4:
-			var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+			var side: int = [-G.SIDE,1,G.SIDE,-1][(i-Lens.turn)&3]
 			if n+side!=cell and not paths.has(n+side):
 				draw_polyline(edge(n,i),range_color,1.3)
 	for a in tracks(sim,cell):
 		var spot: Vector2 = Life.Fauna.motion(a,sim.s.tick+game.world.life.fraction).pos
-		spot=Relief.lift(sim.s,spot)
+		spot=Lens.lift(sim.s,spot)
 		draw_arc(spot,21,0,TAU,25,Color("82ffbe"),1.8,true)
 		var pin := spot+Vector2(0,-53)
 		draw_circle(pin,13,Color("122f37eb"))
@@ -121,7 +123,7 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 	if point==Vector2.INF:point=pin_at(cell)
 	for i in 4:
 		for j in 4:
-			var front:int=cell+i+j*G.SIDE
+			var front:int=cell+i*G.side(1,-Lens.turn)+j*G.side(G.SIDE,-Lens.turn)
 			if (i or j) and sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
 	return false
 
@@ -132,10 +134,12 @@ func mark_position(sim,cell:int) -> Vector2:
 # At chart zoom the peak of a floating marker can reach beyond the
 # plot diamond. Search only the plots near the pointer.
 func mark_at(sim,pos:Vector2) -> int:
-	var under:=G.pick(Relief.flatten(sim.s,pos))
+	var under:=Lens.pick(Lens.flatten(sim.s,pos))
 	if under<0:return -1
 	var candidates:=marks(sim,game.kind,game.auto_road,game.facing)
-	for cell in [under,under+1,under+G.SIDE,under+1+G.SIDE,under-1,under-G.SIDE]:
+	var x:=G.side(1,-Lens.turn)
+	var y:=G.side(G.SIDE,-Lens.turn)
+	for cell in [under,under+x,under+y,under+x+y,under-x,under-y,under-x-y,under+x-y,under-x+y]:
 		if candidates.has(cell) and SiteMark.rect(mark_position(sim,cell),candidates[cell],game.magnification).has_point(pos):
 			return cell
 	return -1
@@ -225,7 +229,7 @@ func _draw() -> void:
 		for n in sim.territory:
 			var origin := pin_at(n)
 			for i in range(4):
-				var side: int = [-G.SIDE,1,G.SIDE,-1][i]
+				var side: int = [-G.SIDE,1,G.SIDE,-1][(i-Lens.turn)&3]
 				if not sim.territory.has(n + side):
 					draw_polyline(edge(n,i),Color("ffe6a4b9"),2,true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
@@ -267,7 +271,7 @@ func _draw() -> void:
 		if link:trace(link)
 		diamond(cell, color, 2.2, true)
 		var side: int=link[1]-cell if link else game.facing
-		Pen.house(self, game.kind, pin_at(cell), sim.s.culture, 1.0, Color(color, 0.78),side)
+		Pen.house(self, game.kind, pin_at(cell), sim.s.culture, 1.0, Color(color, 0.78),Lens.side(side))
 		if side:
 			var door:=pin_at(cell+side)
 			var dir:=(door-pin_at(cell)).normalized()
@@ -367,7 +371,7 @@ func trace(path:Array,grades:=false) -> void:
 		elif delta<0:mark=Color("78eff4")
 		Surface.line(self,s,start,finish,mark,4.,9.,Color("412632be"),8.)
 		if delta==0:continue
-		var p:=Relief.lift(s,G.pos(start).lerp(G.pos(finish),.5))
+		var p:=Lens.lift(s,Lens.pos(start).lerp(Lens.pos(finish),.5))
 		var v:=pin_at(start).direction_to(pin_at(finish))
 		var side:=v.orthogonal()
 		for j in (2 if absi(delta)>=9 else 1):
@@ -403,7 +407,7 @@ func prospecting(survey: Dictionary) -> void:
 	for cell in survey.targets:
 		var point := pin_at(cell)
 		if survey.wood:
-			point = Relief.lift(game.shown().s,game.world.life.trees.get(cell,G.pos(cell)))
+			point = Lens.lift(game.shown().s,game.world.life.trees.get(cell,Lens.pos(cell)))
 		points[cell] = point
 		var active: bool = not way.is_empty() and cell==way.back()
 		draw_set_transform(point,0,Vector2(1,.51))

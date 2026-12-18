@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform sampler2D height_map : filter_nearest, repeat_disable;
 uniform float tree_line = 40.;
+uniform vec4 bearing = vec4(1.,0.,0.,1.);
 varying vec2 world;
 varying vec4 earth;
 varying vec2 hillside;
@@ -351,6 +352,8 @@ void vertex() {
 	hillside.x=(textureLod(height_map,UV+east,0.).r-textureLod(height_map,UV-east,0.).r)*.01171875;
 	hillside.y=(textureLod(height_map,UV+step_by,0.).r-textureLod(height_map,UV-step_by,0.).r)*.0234375;
 	world = VERTEX;
+	// Keep texture and height samples tied to the unturned ground.
+	VERTEX = vec2(dot(world,bearing.xy),dot(world,bearing.zw));
 	VERTEX.y -= earth.r;
 }
 
@@ -374,6 +377,7 @@ void fragment() {
 		}
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
 		vec2 incline=mix(hillside,face_slope(UV),mix(.085,.91,smoothstep(.04,.44,earth.g)));
+		incline=vec2(dot(incline,bearing.wz*vec2(1.,-1.)),dot(incline,bearing.yx*vec2(-1.,1.)));
 		pigment = highland(pigment,w,incline,detail,grain,slope);
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);

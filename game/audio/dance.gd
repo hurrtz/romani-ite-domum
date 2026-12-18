@@ -1,5 +1,7 @@
 extends AudioStreamPlayer
 
+const Lens=preload("../view/lens.gd")
+
 const Fair=preload("../core/fair.gd")
 const G=Fair.G
 const TUNES:=[
@@ -20,7 +22,7 @@ func listen(town, speed: int, step_rate: float, between: float, center: Vector2,
 		stop()
 		return
 	var b: Dictionary=town.s.sites[f.site]
-	var offset: Vector2=(G.pos(f.site)-center)*zoom
+	var offset: Vector2=(Lens.pos(f.site)-center)*zoom
 	var edge:=maxf(absf(offset.x)/screen.x,absf(offset.y)/screen.y)
 	if edge>.56 or b.paused or b.closing or not town.Assignments.ready(b) or not town.connected(f.site):
 		stop()

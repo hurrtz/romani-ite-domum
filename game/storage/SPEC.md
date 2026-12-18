@@ -27,3 +27,5 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 **Decision · 2026-12-17.** An older settlement receives the 21 new tools once. Preserve all earlier tools, profession assignments and deliveries, including in the other town. A fair resumes with its hosts, supplies, visiting party and travel clock intact. Keep each first benefit after a pavilion is removed. Check [migration](fair_kits_test.gd) and [round trips during an event](../core/fair_test.gd).
 
 **Decision · 2026-12-18.** Preserve optional challenge rounds, ruins, scout assignment and plunder in either direction of a harbour race. Reject ruins in a peaceful settlement, extra treasure on the losing island or a ship whose scout is working elsewhere.
+
+**Decision · 2026-12-18.** Remember the camera bearing in each save. Older settlements and new shores start facing the original direction.

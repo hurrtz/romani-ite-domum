@@ -1,10 +1,12 @@
 extends "../core/approach.gd"
 
+const Lens=preload("lens.gd")
+
 const Doors=preload("doors.gd")
 const March=preload("march.gd")
 
 static func yard(s: Dictionary, cell: int, station: Vector2) -> PackedVector2Array:
-	return through(G.pos(cell),s.sites[cell].facing,Doors.entry(s,cell),station)
+	return through(Lens.pos(cell),Lens.side(s.sites[cell].facing),Doors.entry(s,cell),station)
 
 # At a flag the three waiting places and the hitch run along a rail.
 # Join the road over the first half plot rather than walking across grass.
@@ -22,14 +24,14 @@ static func lane(path: Array, u: float, side: float) -> Vector2:
 	var across:=pose.y
 	var i:=roundi(u)
 	if i>0 and i<length and absf(u-i)<.36:
-		var here:=G.pos(path[i])
-		var before:=(here-G.pos(path[i-1])).normalized()
-		var after:=(G.pos(path[i+1])-here).normalized()
+		var here:=Lens.pos(path[i])
+		var before:=(here-Lens.pos(path[i-1])).normalized()
+		var after:=(Lens.pos(path[i+1])-here).normalized()
 		across=before.lerp(after,smoothstep(-.36,.36,u-i)).orthogonal()
 	return pose.origin+across*side
 
 static func link(path: Array, i: int) -> float:
-	return G.pos(path[i]).distance_to(G.pos(path[i+1]))
+	return Lens.pos(path[i]).distance_to(Lens.pos(path[i+1]))
 
 # The distance on the screen from the first plot of a street.
 static func covered(path: Array, u: float) -> float:
@@ -81,12 +83,16 @@ const TURN:=2.5
 static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: float) -> Vector2:
 	var length:=path.size()-1
 	u=clampf(u,0,length)
-	var a:=G.pos(path[0])
-	var b:=G.pos(path[-1])
-	var out:=(G.pos(path[1])-a).normalized()
-	var back:=(G.pos(path[-2])-b).normalized()
+	var a:=Lens.pos(path[0])
+	var b:=Lens.pos(path[-1])
+	var out:=(Lens.pos(path[1])-a).normalized()
+	var back:=(Lens.pos(path[-2])-b).normalized()
 	var j0:=maxf(start.dot(out),0.)+TURN*absf(start.dot(out.orthogonal())-side)
 	var j1:=maxf(end.dot(back),0.)+TURN*absf(end.dot(-back.orthogonal())-side)
+	# Join the road on its first segment. A projected diagonal can be
+	# half as long after turning. Reaching past the bend cuts the corner.
+	j0=minf(j0,link(path,0)*.87)
+	j1=minf(j1,link(path,length-1)*.87)
 	var total:=covered(path,length) if length<7 else INF
 	if j0+j1>total:
 		j0*=total/(j0+j1)
@@ -134,13 +140,13 @@ static func street(path: Array, u: float, start: Vector2, end: Vector2, side: fl
 	var across:=pose.y
 	var i:=roundi(u)
 	if i>0 and i<length and absf(u-i)<.36:
-		var here:=G.pos(path[i])
-		var before:=(here-G.pos(path[i-1])).normalized()
-		var after:=(G.pos(path[i+1])-here).normalized()
+		var here:=Lens.pos(path[i])
+		var before:=(here-Lens.pos(path[i-1])).normalized()
+		var after:=(Lens.pos(path[i+1])-here).normalized()
 		across=before.lerp(after,smoothstep(-.36,.36,u-i)).orthogonal()
 	var point:=pose.origin+across*side*smoothstep(0,.63,minf(u,v))
 	if u<1.:
-		point+=approach(start,G.pos(path[1])-G.pos(path[0]),u) if rails.x else start*(1.-u)
+		point+=approach(start,Lens.pos(path[1])-Lens.pos(path[0]),u) if rails.x else start*(1.-u)
 	if v<1.:
-		point+=approach(end,G.pos(path[-2])-G.pos(path[-1]),v) if rails.y else end*(1.-v)
+		point+=approach(end,Lens.pos(path[-2])-Lens.pos(path[-1]),v) if rails.y else end*(1.-v)
 	return point

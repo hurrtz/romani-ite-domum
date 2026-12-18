@@ -124,7 +124,7 @@ func handle(game, action: String,arg: String) -> void:
 			game.modal=""
 			if game.tool.is_empty():
 				game.reset_tools()
-			game.center = G.pos(pin)
+			game.center = game.Lens.pos(pin)
 			game.magnification = maxf(game.magnification,game.DEFAULT_ZOOM)
 		"staffing":
 			if not game.watching and sim.s.sites.get(pin,{}).has("beds"):

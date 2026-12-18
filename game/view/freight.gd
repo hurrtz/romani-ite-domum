@@ -40,7 +40,7 @@ static func rack(slot: int) -> Vector2:
 	return PILE+SPOTS[slot]
 
 static func place(cell: int, slot: int) -> Vector2:
-	return Haul.G.pos(cell)+rack(slot)
+	return Haul.Lens.pos(cell)+rack(slot)
 
 # Close the last part of the walk with feet on either side of the
 # shelf. A passed order still names the place while its crew lets go.

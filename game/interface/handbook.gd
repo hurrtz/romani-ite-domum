@@ -282,4 +282,4 @@ static func shortcuts(on, p: Vector2) -> void:
 		on.plate(Rect2(a,Vector2(410,44)),on.OCEAN)
 		on.write(SHORTCUTS[i][0],a.x+15,a.y+28,16,on.FAINT)
 		on.write(SHORTCUTS[i][1],a.x+165,a.y+28,16,on.IVORY,on.heavy,on.R,229)
-	on.write("J shows the crew. K traces supplies. N lists residents. Autosave runs every minute.",p.x,p.y+522,17,on.MINT,on.heavy)
+	on.write("Turn the island with Q or Shift + Q. J shows crew, K traces supplies and N lists residents.",p.x,p.y+522,17,on.MINT,on.heavy)

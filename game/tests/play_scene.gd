@@ -23,12 +23,12 @@ func frame(label: String) -> void:
 # every pixel, including lighting, interpolated hands and visible cargo.
 func restore_shot(before: String, after: String) -> void:
 	var disk = preload("../storage/saves.gd").new()
-	var record := {"version":disk.VERSION,"state":game.sim.s,"center":game.center,"zoom":game.magnification}
+	var record := {"version":disk.VERSION,"state":game.sim.s,"center":game.center,"zoom":game.magnification,"bearing":game.Lens.turn}
 	var data: Dictionary = bytes_to_var(var_to_bytes(record))
 	assert(disk.valid(data))
 	var copy = game.Sim.new()
 	copy.restore(data.state)
-	game.replace_game(copy,data.center,data.zoom)
+	game.replace_game(copy,data.center,data.zoom,data.bearing)
 	game.set_speed(0)
 	game.hidden_ui = true
 	await frame(after)

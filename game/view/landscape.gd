@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("lens.gd")
+
 const Relief=preload("../core/relief.gd")
 const Shores = preload("../core/shores.gd")
 const Paths = preload("roads.gd")
@@ -14,6 +16,8 @@ var roads := Paths.new()
 var life := Life.new()
 var weather := Weather.new()
 var surface := ShaderMaterial.new()
+var last_turn:=-1
+const BEARINGS:=[Vector4(1,0,0,1),Vector4(0,-2,.5,0),Vector4(-1,0,0,-1),Vector4(0,2,-.5,0)]
 var chart := Vector3i(-1,-1,-1)
 
 func _ready() -> void:
@@ -31,9 +35,14 @@ static func snow_cover(seconds: float) -> float:
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
-	position = (size / 2 - Relief.lift(town.s,center) * zoom).round()
+	position = (size / 2 - Lens.lift(town.s,center) * zoom).round()
 	var seconds: float = (town.s.tick + fraction) * town.STEP
 	ground.refresh(town.s)
+	if last_turn!=Lens.turn:
+		last_turn=Lens.turn
+		surface.set_shader_parameter("bearing",BEARINGS[last_turn])
+		mist.material.set_shader_parameter("bearing",BEARINGS[last_turn])
+		ground.version+=1
 	surface.set_shader_parameter("elapsed", seconds)
 	var key:=Vector3i(town.s.seed,town.Options.chart(town.s),town.s.options.get("landscape",0))
 	if chart!=key:

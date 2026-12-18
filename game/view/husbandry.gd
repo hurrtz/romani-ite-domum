@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Way = preload("walkway.gd")
 const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
@@ -49,13 +51,13 @@ static func clock(town, cell: int, alpha: float) -> float:
 	return b.progress+(alpha*town.STEP*town.rate(b.kind) if town.producing(cell) else 0)
 
 static func field(cell: int, plots_for_site: Array) -> Vector2:
-	return G.pos(cell)+Vector2(5,19) if plots_for_site.is_empty() else G.pos(plots_for_site[0])
+	return Lens.pos(cell)+Vector2(5,19) if plots_for_site.is_empty() else Lens.pos(plots_for_site[0])
 
 static func trail(s: Dictionary, cell: int, where: Vector2, target: Vector2) -> PackedVector2Array:
-	var field_cell:=G.pick(where)
+	var field_cell:=Lens.pick(where)
 	if cell==field_cell:
-		return Way.yard(s,cell,target-G.pos(cell))
-	return Way.trail(s,[cell,field_cell],Way.Doors.entry(s,cell),target)
+		return Way.yard(s,cell,target-Lens.pos(cell))
+	return Way.trail(s,[cell,field_cell],Way.Doors.entry(s,cell),target,Lens.turn)
 
 static func farmer(s: Dictionary, cell: int, where: Vector2, phase: float, scale: float) -> Array:
 	var a := where+Vector2(-39,6)*scale
@@ -106,10 +108,10 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 		# The two smaller perimeter beds show a younger crop and a windbreak.
 		for i in range(1,beds.size()):
 			var f := .36 if i==1 else .53
-			crop(on,G.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
+			crop(on,Lens.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
 	if sim.Assignments.ready(b) and (sim.producing(cell) or b.progress>0):
 		objects.append(farmer(sim.s,cell,where,phase,scale)+[cell])
-	var barn := G.pos(cell)
+	var barn := Lens.pos(cell)
 	for i in 2:
 		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))
 		objects.append([point.y,"hen",point,i])

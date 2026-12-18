@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Outfit=preload("outfit.gd")
 const Relief=preload("../core/relief.gd")
 const Brigade = preload("brigade.gd")
@@ -29,7 +31,7 @@ static func scaffold(kind: String, height: int) -> int:
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var id := Pen.Approach.frame(b.kind)
-	var face:=Pen.profile(town.s.culture,b.facing)
+	var face:=Pen.profile(town.s.culture,Lens.side(b.facing))
 	var height: int = Sockets.HEIGHTS[face][id]
 	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
@@ -53,7 +55,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 	data.face=face
-	data.flip=Pen.reflected(town.s.culture,b.kind,b.facing)
+	data.flip=Pen.reflected(town.s.culture,b.kind,Lens.side(b.facing))
 	data.paused=b.paused
 	data.present=town.Assignments.count(b)
 	data.bits=b.get("present",0)
@@ -245,7 +247,7 @@ static func survey(on,p:Vector2,data:Dictionary,opacity:float) -> void:
 	var cord:=PackedVector2Array()
 	var rear:=p+Vector2(0,-d)
 	for foot in [rear,p+Vector2(w,0),p+Vector2(0,d),p-Vector2(w,0)]:
-		var end:Vector2=(Relief.lift(s,foot)-on.soil_offset).round()
+		var end:Vector2=(Lens.lift(s,foot)-on.soil_offset).round()
 		cord.append(end-Vector2(0,7))
 		on.draw_line(end-Vector2(0,1),end+Vector2(7,2),Color("35283c80")*tint,3.)
 		on.draw_rect(Rect2(end-Vector2(2,12),Vector2(4,13)),Color("593333")*tint)

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Frames=preload("frames.gd")
 const G = preload("../core/grid.gd")
 const Herd = preload("../core/wildlife.gd")
@@ -8,8 +10,8 @@ const SIZE := Vector2(80,72)
 enum Gait { ALERT, GRAZE, WALK, RUN }
 
 static func motion(a: Dictionary, tick: float) -> Dictionary:
-	var start := Herd.ground(a,a.from)
-	var dest := Herd.ground(a,a.cell)
+	var start := Herd.ground(a,a.from,Lens.turn)
+	var dest := Herd.ground(a,a.cell,Lens.turn)
 	var flip: bool = start.x>dest.x or (start==dest and a.home%2==1)
 	if tick<a.arrived and a.arrived>a.left:
 		var step := clampf((tick-a.left)/(a.arrived-a.left),0,1)
@@ -28,7 +30,7 @@ static func collect(on: Node2D, objects: Array) -> void:
 	for a in s.wildlife:
 		if a.has("return_at") or a.has("hunter") or not on.model.sees(a.cell):
 			continue
-		if not on.visible_area.grow(88).has_point(G.pos(a.cell)):
+		if not on.visible_area.grow(88).has_point(Lens.pos(a.cell)):
 			continue
 		var anim := motion(a,s.tick+on.fraction)
 		objects.append([anim.pos.y,"wild",anim.pos,a.kind,anim])

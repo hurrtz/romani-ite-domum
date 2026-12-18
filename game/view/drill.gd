@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Craft=preload("craft.gd")
 const Guard=preload("../core/garrison.gd")
 const Sheet=preload("../art/drilling_atlas.gd")
@@ -16,7 +18,7 @@ const INSIDE:=Craft.INSIDE
 static func route(s:Dictionary,cell:int,t:float,span:float) -> Dictionary:
 	var f:=Craft.source("barracks",0,t/span)
 	if f<Sheet.LEAVING:return {}
-	var facing:int=s.sites[cell].facing
+	var facing:int=Lens.side(s.sites[cell].facing)
 	var mark:=Craft.station("barracks",s.culture,facing,ROLE,Sheet.LEAVING-1,s.sites[cell])
 	var path:=Way.yard(s,cell,mark)
 	var left:=(span-INSIDE-t)*Rounds.PACE

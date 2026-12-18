@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Way = preload("walkway.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
@@ -11,7 +13,7 @@ const Load=preload("../core/loading.gd")
 const Berths = preload("../core/berths.gd")
 
 static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVector2Array:
-	var home := G.pos(cell)
+	var home := Lens.pos(cell)
 	var heading := (lane[0]-home).normalized()
 	var offset := 16 if small else 40
 	return PackedVector2Array([home + heading*23,lane[0]-heading*offset+Vector2(0,-8)])
@@ -19,7 +21,7 @@ static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVect
 # Routes for the gathering phase are local to the job. A finished load enters
 # the workplace stock before an actual road carrier can take it elsewhere.
 static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2Array:
-	var home := G.pos(cell)
+	var home := Lens.pos(cell)
 	var kind: String = town.s.sites[cell].kind
 	if kind=="pier":
 		if lane.is_empty():lane=channel(town,cell,true)
@@ -29,7 +31,7 @@ static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2
 		return path
 	if kind=="quarry":
 		var trail:Array=town.Granite.path(town,cell)
-		if trail:return town.Granite.route(town.s,trail)
+		if trail:return town.Granite.route(town.s,trail,Lens.turn)
 	return Way.yard(town.s,cell,Vector2(12,21))
 
 static func worker(town, cell: int, path: PackedVector2Array, alpha: float) -> Array:
@@ -70,10 +72,11 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 		Pen.cargo(on,on.model.s.culture,Book.RECIPES.pier.out,p,v,frame,WORKERS.pier)
 
 static func harbour(town) -> Dictionary:
-	return Berths.survey(town.s).lanes
+	return Berths.survey(town.s,Lens.turn).lanes
 
 static func channel(town, cell:int, small:=false) -> PackedVector2Array:
-	return Berths.channel(town.s,cell,small)
+	var route:=Berths.channel(town.s,cell,small)
+	return PackedVector2Array([Lens.from_map(route[0]),Lens.from_map(route[1])])
 
 # The quay and yard each make a single timed shipment. Both jobs use
 # the unmodified work clock and keep their progress between crews.

@@ -245,7 +245,8 @@ func boundary(on: CanvasItem, box: Rect2, town, large := false,focus:=Vector2.IN
 static func camera(on, box: Rect2, large := false,focus:=Vector2.INF) -> void:
 	var extent:=focus_scale(G.Options.chart(on.sim.s),on.sim.s.options.get("landscape",0),focus)
 	var view: Vector2 = on.size * scale_for(box,extent)/on.game.magnification
-	var area := Rect2(point(box,on.game.center,extent,focus)-view/2,view).intersection(box)
+	if on.game.Lens.turn%2:view=Vector2(2*view.y,.5*view.x)
+	var area := Rect2(point(box,on.game.Lens.to_map(on.game.center),extent,focus)-view/2,view).intersection(box)
 	if area.has_area():
 		on.draw_rect(area, Color("fff9ccb0"), false, 1.5)
 		if large:

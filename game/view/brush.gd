@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Measurements = preload("../art/sockets.gd")
@@ -167,7 +169,7 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 	var id := Approach.frame(kind)
 	var frost: float = on.frost
 	var site:Dictionary=on.model.s.sites.get(cell,{})
-	var side:int=site.get("facing",0)
+	var side:int=Lens.side(site.get("facing",0))
 	var face:=profile(culture,side)
 	var flip:=reflected(culture,kind,side)
 	if flip:reflect(on,pos)
@@ -240,7 +242,7 @@ static func hall_at(culture:int,side:int,point:Vector2) -> bool:
 # take the body of the picture without eaves, chimney tops and masts.
 static func covers(s:Dictionary,cell:int,point:Vector2) -> bool:
 	var b:Dictionary=s.sites[cell]
-	var side:int=b.get("facing",0)
+	var side:int=Lens.side(b.get("facing",0))
 	if b.kind=="hall":return hall_at(s.culture,side,point)
 	var id:=Approach.frame(b.kind)
 	if id<0:return false

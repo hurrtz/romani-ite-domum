@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("../view/lens.gd")
+
 const Surface=preload("../view/surface.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
@@ -53,13 +55,13 @@ func refresh(game, delta: float) -> void:
 	if not town.s.freight.has(key):
 		if town.s.sites.has(target):
 			game.selected = target
-			game.center = G.pos(target)
+			game.center = Lens.pos(target)
 			game.tell(Book.GOODS[good]+" delivered to "+Book.NAMES[town.s.sites[target].kind])
 		clear()
 		return
 	var q: Dictionary = town.s.freight[key]
 	runner = q.runner
-	var position := G.pos(q.path[q.cursor])
+	var position := Lens.pos(q.path[q.cursor])
 	spot = position
 	if q.has("slot"):
 		spot=Life.queue_spot(q.path[q.cursor],q.slot)
@@ -85,13 +87,13 @@ func mark(on: Node2D, town) -> void:
 	if q.is_empty():
 		return
 	for i in range(q.cursor+1,q.path.size()):
-		var b:=Surface.Relief.pos(town.s,q.path[i])
+		var b:=Lens.ground(town.s,q.path[i])
 		Surface.line(on,town.s,q.path[i-1],q.path[i],Color("ffe07c"),2,5,Color("43252d94"),4)
 		if town.sections.flags.has(q.path[i]) or q.path[i]==target:
 			on.draw_circle(b,6,Color("402827"))
 			on.draw_circle(b,4,Color("ffdf77"))
 	if runner<0 and not q.has("slot"):
-		on.draw_set_transform(Surface.Relief.lift(town.s,spot),0,Vector2(1,.48))
+		on.draw_set_transform(Lens.lift(town.s,spot),0,Vector2(1,.48))
 		on.draw_arc(Vector2.ZERO,18,0,TAU,32,Color("ffde74"),3,true)
 		on.draw_set_transform(Vector2.ZERO)
 

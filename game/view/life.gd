@@ -1,5 +1,7 @@
 extends Node2D
 
+const Lens=preload("lens.gd")
+
 const Relief=preload("../core/relief.gd")
 const Errands = preload("errands.gd")
 const Workers = preload("workers.gd")
@@ -57,6 +59,7 @@ var channels := {}
 var piers := {}
 var farms := {}
 var static_revision := -1
+var last_turn:=-1
 var season := -1
 var frost := 0.0
 var night := 0.0
@@ -88,12 +91,13 @@ var field_mask := Rect2()
 var soil_offset:=Vector2.ZERO
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
-	if town != model:
+	if town != model or last_turn!=Lens.turn:
 		staff.clear()
 		trail.clear()
-	if town != model or static_revision != town.revision or season != town.season():
+	if town != model or last_turn!=Lens.turn or static_revision != town.revision or season != town.season():
 		model = town
 		static_revision = town.revision
+		last_turn=Lens.turn
 		season = town.season()
 		create_groves()
 		if DisplayServer.get_name()!="headless":
@@ -142,7 +146,7 @@ func create_groves() -> void:
 	scenery.clear()
 	tours.clear()
 	trees.clear()
-	var survey:=Activity.Berths.survey(model.s)
+	var survey:=Activity.Berths.survey(model.s,Lens.turn)
 	channels=survey.lanes
 	piers=survey.docks
 	farms = Husbandry.plots(model)
@@ -158,7 +162,7 @@ func create_groves() -> void:
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
 		rng.seed = hash(Vector2i(G.seed_key(cell),model.s.seed))
-		var p := G.pos(cell)
+		var p := Lens.pos(cell)
 		match model.s.land[cell]:
 			"tree":
 				var type := Forestry.Grove.form(model.s,cell)
@@ -182,7 +186,7 @@ func create_groves() -> void:
 				if patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)
 					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
-					if G.elevation(G.unproject(p+delta),model.s.seed,G.Options.chart(model.s),shape) < .35:
+					if G.elevation(Lens.unproject(p+delta),model.s.seed,G.Options.chart(model.s),shape) < .35:
 						delta *= .2
 					prop(p+delta,id,.67+(sample%7)*.053)
 
@@ -204,16 +208,16 @@ func collect_roadside(objects: Array) -> void:
 			queues[cell] = {}
 		queues[cell][q.get("slot",queues[cell].size())]=key
 	for r in model.sections.flags:
-		var pole := G.pos(r) + Pen.FLAG_OFFSET
+		var pole := Lens.pos(r) + Pen.FLAG_OFFSET
 		if visible_area.has_point(pole):
 			# Keep the fabric behind people working on either side of the
 			# stop, including the rear member of a three-person lift.
 			objects.append([pole.y-19, "flag", pole, r])
 			if queues.has(r):
-				objects.append([G.pos(r).y+Freight.PILE.y,"stack",G.pos(r),r,queues[r]])
+				objects.append([Lens.pos(r).y+Freight.PILE.y,"stack",Lens.pos(r),r,queues[r]])
 	for r in queues:
 		if not model.sections.flags.has(r):
-			var p := G.pos(r)
+			var p := Lens.pos(r)
 			if visible_area.has_point(p):
 				objects.append([p.y+5,"stack",p,r,queues[r]])
 
@@ -243,7 +247,7 @@ func mark_parcel() -> void:
 		if Haul.lowering(model.s,lane,parcel):
 			for item in lane.receipt.loads:
 				if item.order==parcel:return
-	place_on_ground(G.pos(q.path[q.cursor]))
+	place_on_ground(Lens.pos(q.path[q.cursor]))
 	var point:=queue_spot(q.path[q.cursor],q.slot)
 	var width:=26 if q.good in Freight.LOADS or q.good=="mule" else 10
 	var rim:=Rect2(point-Vector2(width,10),Vector2(2*width,20))
@@ -269,13 +273,13 @@ static func field(town, cell: int, alpha: float) -> Dictionary:
 # distant tree in front of it. Rigid scenes sit on one level base.
 func anchor(obj:Array) -> Vector2:
 	match obj[1]:
-		"flag":return G.pos(obj[3])
-		"timber","roster":return G.pos(obj[5])
+		"flag":return Lens.pos(obj[3])
+		"timber","roster":return Lens.pos(obj[5])
 		"arrow":return obj[3].cover
 	return obj[2]
 
 func place_on_ground(foot:Vector2) -> void:
-	var rise:=-Relief.ground(model.s,G.unproject(foot)) if foot.is_finite() else 0.
+	var rise:=-Relief.ground(model.s,Lens.unproject(foot)) if foot.is_finite() else 0.
 	if is_equal_approx(soil_offset.y,rise):return
 	set_plane(Vector2(0,rise))
 
@@ -306,17 +310,17 @@ func _draw() -> void:
 	Errands.collect(self,objects)
 	Fauna.collect(self,objects)
 	for cell in farms:
-		if visible_area.has_point(G.pos(cell)):
+		if visible_area.has_point(Lens.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
-		if b.has("hunt") and visible_area.grow(575).has_point(G.pos(cell)):
+		if b.has("hunt") and visible_area.grow(575).has_point(Lens.pos(cell)):
 			Tracker.collect(self,objects,cell)
-		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
+		if b.has("tending") and visible_area.grow(520).has_point(Lens.pos(cell)):
 			var motion := Nursery.job(model,cell,fraction)
 			if not model.Assignments.ready(b):motion.visible=false
 			objects.append([motion.pos.y+3,"plant",motion.pos,motion,cell])
-		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
+		if b.has("harvest") and visible_area.grow(350).has_point(Lens.pos(cell)):
 			var tree: int = b.harvest.tree
 			var action := Forestry.job(model,cell,trees[tree],fraction)
 			if not model.Assignments.ready(b):action.visible=false
@@ -326,10 +330,10 @@ func _draw() -> void:
 			jobs[tree] = action
 			objects.append([action.pos.y+3,"cut",action.pos,action,cell])
 	for obj in scenery:
-		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else G.pick(obj[2])):
+		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else Lens.pick(obj[2])):
 			objects.append(obj)
 	for cell in model.s.sites:
-		var p := G.pos(cell)
+		var p := Lens.pos(cell)
 		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(52.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready:
@@ -355,7 +359,7 @@ func _draw() -> void:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
 			continue
-		if not piers.has(cell) and visible_area.has_point(G.pos(cell)):
+		if not piers.has(cell) and visible_area.has_point(Lens.pos(cell)):
 			Fleet.jetty(self,tours[cell])
 		var vessel := []
 		match site.kind:
@@ -430,7 +434,7 @@ func _draw() -> void:
 			trail.erase(key)
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
-	var target := G.pos(focus) if inspected else Vector2.ZERO
+	var target := Lens.pos(focus) if inspected else Vector2.ZERO
 	var fieldwork := field(model,focus,fraction) if inspected else {}
 	if not fieldwork.is_empty():
 		target = fieldwork.pos
@@ -451,7 +455,7 @@ func _draw() -> void:
 		for place in model.s.landmarks:
 			if model.s.landmarks[place].found<0 or not Visits.Atlas.blocks(model.s,place):
 				continue
-			var foot := G.pos(place)
+			var foot := Lens.pos(place)
 			if foot.distance_to(camera)<radius:
 				inspected = true
 				radius = foot.distance_to(camera)
@@ -460,7 +464,7 @@ func _draw() -> void:
 		inspected = true
 		target = carriers[subject]
 	var meeting: Dictionary = model.s.mission
-	var playing: bool = meeting.get("stage")=="meet" and meeting.choice=="games" and G.pos(meeting.cell)==target
+	var playing: bool = meeting.get("stage")=="meet" and meeting.choice=="games" and Lens.pos(meeting.cell)==target
 	var cut := -1
 	if model.s.sites.has(focus) and model.s.sites[focus].has("harvest"):
 		cut = model.s.sites[focus].harvest.tree
@@ -477,13 +481,13 @@ func _draw() -> void:
 	elif worker!=Vector2.INF or not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
-		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,model.s.sites[focus].facing)
+		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,Lens.side(model.s.sites[focus].facing))
 		bounds.position += target
 		area = area.merge(bounds)
 	# Inspect a workplace at map scale without following its employees,
 	# changing the sound mix or hiding the neighbours' own workers.
 	var apron:=Sightline.apron(model.s,yard) if not inspected and yard>=0 else Rect2()
-	var apron_y:=G.pos(yard).y if apron.has_area() else 0.
+	var apron_y:=Lens.pos(yard).y if apron.has_area() else 0.
 	for obj in objects:
 		place_on_ground(anchor(obj))
 		if apron.has_area() and Sightline.hides(model.s,obj,apron,apron_y) and ghost(obj,-1):
@@ -605,8 +609,8 @@ static func road_direction(person: Dictionary, alpha: float) -> Vector2:
 	var i:=roundi(step)
 	var start:=maxi(0,i-1)
 	var end:=mini(i+1,line.size()-1)
-	var a:=G.pos(line[i])-G.pos(line[start])
-	var b:=G.pos(line[end])-G.pos(line[i])
+	var a:=Lens.pos(line[i])-Lens.pos(line[start])
+	var b:=Lens.pos(line[end])-Lens.pos(line[i])
 	if start==i:return b.normalized()
 	if end==i:return a.normalized()
 	var t:=smoothstep(-.46,.46,step-i)
@@ -655,12 +659,12 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		centre=Vector2.ZERO
 		for i in feet.size():
 			var member: Dictionary=s.people[person.staff[i]]
-			var anchor:=G.pos(cell)+Errands.stop(s,member,cell,road)
+			var anchor:=Lens.pos(cell)+Errands.stop(s,member,cell,road)
 			feet[i]=anchor.lerp(feet[i],group)
 			centre+=feet[i]
 		centre/=float(count)
 		if person.mule:
-			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
+			var tether:=Lens.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
 			animal=tether.lerp(animal,group)
 	var train:=[]
 	var directions:=[]
@@ -680,13 +684,13 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 			var a:=clampf(t+(distance*rank if front else -distance*rank),low,high)
 			var along:=clampf(a,low+distance*(1-i),high-distance*i)
 			if front:along=clampf(a,low+distance*i,high-distance*(1-i))
-			var heading:Vector2=G.point(path,along+.08)-G.point(path,along-.08)
+			var heading:Vector2=Lens.point(path,along+.08)-Lens.point(path,along-.08)
 			heading=heading.normalized()
-			var point:=G.point(path,along)+heading.orthogonal()*(-10. if i==0 else 10.)
+			var point:=Lens.point(path,along)+heading.orthogonal()*(-10. if i==0 else 10.)
 			if group<1.:
 				var origin:int=path[roundi(person.position)]
 				var unit:Dictionary=s.mules[person.train[i]]
-				var hitch:=G.pos(origin)+Errands.stop(s,unit,origin,path[1] if origin==path.front() else path[-2])
+				var hitch:=Lens.pos(origin)+Errands.stop(s,unit,origin,path[1] if origin==path.front() else path[-2])
 				point=hitch.lerp(point,group)
 			train.append(point)
 			directions.append(heading*(-1. if person.velocity<0 or (not person.velocity and not person.forward) else 1.))
@@ -695,7 +699,7 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 # At a doorway the first pair of hands goes to the sill. The rest of
 # the crew and a laden animal stay behind them on the approach.
 static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
-	var v:=G.pos(road)-G.pos(cell)
+	var v:=Lens.pos(road)-Lens.pos(cell)
 	var size:=Haul.hands(town.s,person)
 	if not town.s.sites.has(cell):
 		# Everybody stops on their own road, short of the pile in the
@@ -755,7 +759,7 @@ func ghost(obj: Array, tree: int) -> bool:
 # Hit-test what was actually drawn. Unit tests can also exercise the
 # formation geometry without attaching this layer to a particular map.
 func elevated(p:Vector2) -> Vector2:
-	return Relief.lift(model.s,p) if model else p
+	return Lens.lift(model.s,p) if model else p
 
 func find_person(at: Vector2) -> int:
 	var nearest := -1
@@ -837,7 +841,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
 	if kind == "light":
 		for radius in [24, 15, 9]:
-			draw_circle(p + Pen.beacon(model.s.culture,site.facing), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
+			draw_circle(p + Pen.beacon(model.s.culture,Lens.side(site.facing)), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
 	if active:
 		Hearth.chimney(self,cell,p,model.s.culture,kind)
 	if not active:
@@ -856,13 +860,13 @@ func draw_wildlife() -> void:
 	if season in [0,1] and fmod(elapsed,model.Calendar.DAY)<81.0 and not model.raining():
 		for i in 14:
 			var drift := elapsed*(.55+(i%3)*.061)+i
-			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))
+			var home := Lens.pos(G.at((i*3)%11-5,(i*7)%13-7))
 			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
-			if visible_area.has_point(p) and model.sees(G.pick(p)):
-				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Relief.lift(model.s,p),.58)
+			if visible_area.has_point(p) and model.sees(Lens.pick(p)):
+				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Lens.lift(model.s,p),.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)
-		if not model.sees(G.pick(p)):continue
+		if not model.sees(Lens.pick(p)):continue
 		var flap := int(elapsed*6.7+i*2)%8
 		Husbandry.animal(self,6,flap,p,.57 if i%2 else .72,i%2==1)

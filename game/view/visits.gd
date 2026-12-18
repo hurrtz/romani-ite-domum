@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens=preload("lens.gd")
+
 const Guests = preload("guests.gd")
 const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
@@ -22,11 +24,11 @@ static func screened(p: Vector2, group: Rect2) -> bool:
 
 static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 	if m.stage=="delivery":
-		return Errands.locate(state,state.people[m.scout],alpha) if state else G.pos(m.post)
+		return Errands.locate(state,state.people[m.scout],alpha) if state else Lens.pos(m.post)
 	if m.stage == "packing" or m.has("rally"):
-		return G.pos(m.post)
+		return Lens.pos(m.post)
 	if m.stage == "meet":
-		return G.pos(m.cell)
+		return Lens.pos(m.cell)
 	var center := March.sample(m.route,Party.distance(m,alpha)).origin
 	var group := Rect2(center,Vector2.ZERO)
 	for i in March.count(m):
@@ -61,7 +63,7 @@ static func collect(on, objects: Array) -> void:
 		var e: Dictionary = s.landmarks[cell]
 		if e.found < 0 or not Atlas.blocks(s,cell):
 			continue
-		var p := G.pos(cell)
+		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
 			objects.append([p.y,"landmark",p,e,cell])
 	var m: Dictionary = s.mission
