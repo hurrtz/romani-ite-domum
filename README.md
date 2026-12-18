@@ -46,6 +46,8 @@ A day lasts five minutes at normal speed. Times shown for jobs and supplies are 
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
 - Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
 - A **Barracks** trains one guard per shift with two trainers and one recruit. Supply bread, ale and leather. Trainers go home and the graduate joins the Hall reserves. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
+- Select a connected **flag**. Send a **Scout** into mist or a **Geologist** to a visible striped mountain plot. Follow the resident from the flag card, or recall them. The marker after the test tells you which mine fits. An iron mine takes bread and a copper mine takes ale.
+- A **Scouting tower** needs a scout with a bow. It reveals land up to 15 plots away. The ground darkens again when the last scout leaves. Use a staffed military post to claim land.
 - Press **E** and follow a rumour. Build and connect a picket, watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
 - Send scouts for treasure. For each of the three neighbouring settlements choose an offer or a battle. Take provisions and choose who goes. A victory earns each participant 4 XP, a full rank. Paid training takes a coin and 45 seconds for 1 XP. Open **Council → Treasury** to see your rewards.
 - Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
@@ -73,7 +75,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Move and zoom | Drag, WASD, arrows, pinch or wheel |
 | Return to the hall | H |
 | Pause or resume | Space |
-| Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. |
+| Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. F7 toggles the fog overlay. |
 | Compare sites by size | P, click a site, choose a building, Enter to confirm |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |

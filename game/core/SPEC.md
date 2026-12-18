@@ -14,7 +14,7 @@
 - A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
 - Each building requires a small, medium or large foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size depends on the slope across the actual footprint and room next to it. A well, picket and cottage fit a small plot. A courtyard house, barracks and watch post need medium. A fort, citadel, terraced homes and Harbour Hall require large. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
-- Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
+- Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place a new iron or copper mine only on the matching surveyed mountain plot. Keep an older mine running on its original plot. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Housing
@@ -98,7 +98,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Seek the closest unclaimed animal within five plots through fields and woods. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. Let the range recover for 38 seconds after a hare and 62 seconds after a deer. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
-| Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
+| Kiln and iron mine | The kiln consumes logs. An iron mine needs bread and a surveyed iron seam. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
 | Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
@@ -210,3 +210,9 @@ Build a pavilion to host one event at a time. Your own community is ready to att
 | Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
 
 Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat it for the income. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
+
+## Field trips and sight
+
+A connected flag can send one scout or geologist at a time. Use an idle specialist before equipping an apprentice with a bow or chisel. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist must finish the test before leaving a permanent mark.
+
+The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.

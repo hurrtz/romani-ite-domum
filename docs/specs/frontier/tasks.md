@@ -11,15 +11,15 @@ Follow the [mechanics review](reference.md) for additional compatible ideas. Kee
 
 ## Landscape and exploration
 
-- [ ] Give every building a size. Show current site capacity and useful explanations. Check all three classes, smaller choices, turning, roads, trees, granite, level changes, a survey, the rival and existing saves.
-- [ ] Add persistent unexplored, remembered and visible areas. Check the game, both chart scales, on-screen indicators, audio, selection and actions. Share no discoveries between race participants.
-- [ ] Let a resident scout from a chosen flag, enter the fog and return. Account for the walk from home, equipment, sight, road edits, recalls and a load mid-trip. Keep the geologist a distinct specialist.
-- [ ] Give the scouting tower a broad view. Check staffing, removal, returning fog and overlapping sources. Distinguish seeing a place from claiming it.
+- [x] Give every building a size. Show current site capacity and useful explanations. Check all three classes, smaller choices, turning, roads, trees, granite, level changes, a survey, the rival and existing saves.
+- [x] Add persistent unexplored, remembered and visible areas. Check the game, both chart scales, on-screen indicators, audio, selection and actions. Share no discoveries between race participants.
+- [x] Let a resident scout from a chosen flag, enter the fog and return. Account for the walk from home, equipment, sight, road edits, recalls and a load mid-trip. Keep the geologist a distinct specialist.
+- [x] Give the scouting tower a broad view. Check staffing, removal, returning fog and overlapping sources. Distinguish seeing a place from claiming it.
 
 ## Production and recruitment
 
 - [ ] Add a shield maker, swordsmith, armourer for mail and headgear, shoemaker, bowyer and wooden tool joinery. Keep the existing furniture trade. Check the Hall tool supply, transport, production, professions, shortages and visible work.
-- [ ] Give the scouting tower and six new workshops distinct forms for all four communities. Check entrances, signs, construction, day and night, working scenes and sound without changing the existing resident style.
+- [x] Give the scouting tower and six new workshops distinct forms for all four communities. Check entrances, signs, construction, day and night, working scenes and sound without changing the existing resident style.
 - [ ] Use a single permanent instructor in each barracks. Recruit one person at a time with the complete kit, retain the instructor between classes and count only graduates. Test the default sword, optional bow, changes during a class, interruptions, the roster, and migration.
 - [ ] Use a bowman from the same garrison to support a swordsman. Check paired attacks on both sides, unpaired fighters, assignments, battle results, experience, rewards, group return and saving during a round.
 

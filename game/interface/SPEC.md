@@ -122,3 +122,5 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 **Decision · 2026-12-17.** Show [pier duties](duties.gd) by role and project stage. Distinguish timber, raising the rig and loading provisions. Tell the operator drawing in the cart from the person guiding the cargo. [Check the wording](duties_test.gd) with actual crew assignments and the available panel width.
 
 **Decision · 2026-12-17.** Show the work of the seller and the clerk separately. At the inn, use the actual menu to distinguish ale and honey from cider and two meals. [Measure](duties_test.gd) both sets of duties at the width of the crew panel.
+
+**Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. Show the proposed route and target, then let the player follow or recall the resident. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).

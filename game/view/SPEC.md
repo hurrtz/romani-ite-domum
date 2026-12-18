@@ -56,7 +56,7 @@ Snow settles and thaws over the winter. Match the covering on the ground, tree c
 
 ## Prospecting
 
-A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.
+A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary and gold wash mark the resources in range without suggesting a walking route.
 
 ## Neighbour visits
 
@@ -108,3 +108,5 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 **Decision · 2026-12-17.** Roads, flags, routes, occupants and working scenes share the sloping island. Show the real patch of exposed earth from the first shovel stroke. Put survey stakes on the current ground and leave the site flat once the crew finishes. Roads have trampled, uneven verges, wheel tracks on earth, fitted stone on paved ground and stronger edge stones on busy routes. Leave the walking line legible through rain and snow.
 
 **Decision · 2026-12-18.** Draw a planned road in sections. Indicate the direction and severity of changing height. Show a level pace estimate adjusted for the grade and paving in each direction. Keep road previews, turns, team order and goods on the same terrain. At a flag retain the eight fixed places on two racks separated by the walking lane.
+
+**Decision · 2026-12-18.** Show striped mountain ground before the assay and distinguish iron and copper afterwards. Fit mist to the terrain’s own surface. Conceal wildlife and detail on unseen ground. Keep remembered terrain dim. Hoist a tower’s signal when its scout arrives and lower it on departure. [Check all four towers](lookout_test.gd).
