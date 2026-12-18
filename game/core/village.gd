@@ -418,6 +418,8 @@ func landing(cell:int) -> Dictionary:
 			var home:int=flag+side
 			if home==cell or busy.has(home) or s.landmarks.has(home):continue
 			var room:=capacity(home)
+			# No terrace fits on a plot that touches the new Hall.
+			if G.ROADS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
 			if room<=best.get("room",0):continue
 			var kind:String=["","house","court","terrace"][room]
 			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}

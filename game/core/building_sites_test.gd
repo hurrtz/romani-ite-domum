@@ -13,6 +13,9 @@ func sizes() -> void:
 		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE])
 	for name in ["hall","fort","citadel","terrace"]:
 		assert(Town.Blueprint.size_of(name)==Size.LARGE)
+	# Costly, yet no wider than a workshop.
+	for name in Town.Blueprint.COMPACT:
+		assert(Town.Blueprint.size_of(name)==Size.MEDIUM and Town.Blueprint.PLANS[name][0]>=6)
 	for cell in [G.HOME,G.HOME+1,G.at(80,0),G.at(2,-3)]:assert(sim.capacity(cell)==Size.NONE)
 	var plots:=[G.at(-5,3),G.at(-4,4),G.at(-6,-2)]
 	var builds:=["house","court","terrace"]
@@ -55,6 +58,60 @@ func crowding() -> void:
 	assert(sim.capacity(cell)==Size.LARGE)
 	print("PASS ground clearance responds to trees, granite, reserved plantings and road extensions")
 
+# No large building fits beside another.
+func neighbours() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	var cell:=G.at(-6,-2)
+	var ring:=G.ROADS.map(func(d):return cell+d)
+	var smaller:=["","house","lodge","saw","court","light"]
+	for kind in smaller+["terrace","fort","citadel","hall"]:
+		var fits:=Size.LARGE if kind in smaller else Size.MEDIUM
+		for other in ring:
+			s.sites.clear()
+			if kind:s.sites[other]={"kind":kind}
+			assert(Town.Lots.capacity(s,cell)==fits,str([kind,G.offset(other)]))
+			for order in ["well","court","light"]:assert(Town.Lots.issue(s,cell,order)=="")
+			for order in ["fort","terrace","citadel","hall"]:
+				var why:=Town.Lots.issue(s,cell,order)
+				assert(why.is_empty()==(fits==Size.LARGE),str([kind,order,why]))
+				if why:assert(why=="Too close to a building · Medium plot, needs Large")
+	# Two plots away nothing is lost.
+	s.sites.clear()
+	s.sites[cell+2]={"kind":"citadel"}
+	s.sites[cell-2*G.SIDE]={"kind":"hall"}
+	assert(Town.Lots.capacity(s,cell)==Size.LARGE and Town.Lots.issue(s,cell,"citadel")=="")
+	print("PASS no large building beside another on any of the eight plots around")
+
+# One large building uses up the large foundations around it.
+func hall() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var s:=sim.s
+	for plot in [G.at(-1,0),G.at(-1,-1),G.at(0,-1)]:
+		assert(sim.capacity(plot)==Size.MEDIUM)
+		for kind in ["house","court"]:assert(sim.can_build(plot,kind)=="",kind)
+		for kind in ["citadel","fort","terrace"]:
+			assert(sim.can_build(plot,kind).begins_with("Too close to a building"),kind)
+	var gap:=G.at(-2,0)
+	assert(s.sites[gap-1].kind=="lodge" and s.sites[gap+2].kind=="hall" and sim.capacity(gap)==Size.LARGE)
+	assert(sim.build(gap,"citadel")=="")
+	for delta in G.ROADS:
+		var plot:int=gap+delta
+		assert(sim.capacity(plot)<=Size.MEDIUM)
+		for kind in ["citadel","fort","terrace"]:assert(sim.can_build(plot,kind)!="",str([G.offset(plot),kind]))
+	# An older save can hold large neighbours. They stay as they are.
+	sim.put(G.at(-1,0),"fort",true)
+	var kinds:={}
+	for site in s.sites:kinds[site]=s.sites[site].kind
+	var saved:=Town.new()
+	saved.restore(bytes_to_var(var_to_bytes(s)) as Dictionary)
+	for i in 600:saved.advance()
+	for site in kinds:assert(saved.s.sites.has(site) and saved.s.sites[site].kind==kinds[site])
+	assert(saved.s.sites.size()==kinds.size() and saved.capacity(G.at(-1,-1))==Size.MEDIUM)
+	print("PASS no large foundation beside the Hall, one citadel in the gap and old neighbours kept")
+
 func terrace() -> void:
 	var town:=Town.new()
 	town.begin(144,"village")
@@ -76,5 +133,7 @@ func terrace() -> void:
 func _init() -> void:
 	sizes()
 	crowding()
+	neighbours()
+	hall()
 	terrace()
 	quit()
