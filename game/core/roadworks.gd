@@ -69,6 +69,10 @@ static func order(town, cell: int) -> String:
 		var scout:Dictionary=s.people[s.mission.scout]
 		if preview.disconnected.has(scout.home) or crosses(preview,scout.path) or crosses(preview,town.route(town.depot(scout.site),scout.site)):
 			return "Wait for the scout to return"
+	if s.get("salvage",{}).get("person",-1)>=0:
+		var salvor:Dictionary=s.people[s.salvage.person]
+		if preview.disconnected.has(salvor.home) or crosses(preview,salvor.path) or crosses(preview,[G.HOME,salvor.site]):
+			return "Wait for the recovery ship"
 	if s.has("fair") and town.Fair.locked(s,s.fair.site):
 		var site: int=s.fair.site
 		if preview.disconnected.has(site) or crosses(preview,s.fair.path) or crosses(preview,town.route(town.depot(site),site)):

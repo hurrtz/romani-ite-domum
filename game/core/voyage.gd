@@ -46,6 +46,14 @@ func restore(state: Dictionary) -> void:
 		rival.reindex()
 
 func advance() -> void:
+	if s.has("siege"):
+		if s.siege.stage=="duel":
+			Siege.fight(self)
+			return
+		if Siege.won(s):super.advance()
+		else:rival.advance()
+		Siege.recover(self)
+		return
 	var result := winner()
 	super.advance()
 	if s.has("campaign"):
@@ -59,6 +67,9 @@ func advance() -> void:
 func winner() -> String:
 	if not rival:
 		return ""
+	if s.has("siege"):
+		if s.siege.stage=="duel":return ""
+		return "You won" if Siege.won(s) else "Gullhaven won"
 	var ours: int = s.get("finished_tick",-1)
 	var theirs: int = rival.s.get("finished_tick",-1)
 	if ours < 0 and theirs < 0:

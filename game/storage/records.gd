@@ -150,7 +150,7 @@ static func towns(state: Variant) -> Array:
 	var other = state.get("opponent")
 	if not base(other) or other.get("mode")!="guild" or other.has("opponent"):
 		return []
-	if other.seed!=state.seed or other.tick!=state.tick or other.get("culture")!=state.get("culture"):
+	if other.seed!=state.seed or (other.tick!=state.tick and not state.has("siege")) or other.get("culture")!=state.get("culture"):
 		return []
 	if other.get("options")!=state.get("options") or other.has("original_coast")!=state.has("original_coast"):
 		return []

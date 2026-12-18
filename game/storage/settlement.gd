@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Challenge=preload("challenge.gd")
 const Transport=preload("transport.gd")
 const Village=preload("../core/village.gd")
 const G=Village.G
@@ -302,7 +303,7 @@ static func valid(s: Dictionary,legacy:=false) -> bool:
 		if not legacy and p.tool and (p.phase=="idle" or p.duty=="flag" or p.role==Trades.WATER or p.phase=="back" and not p.has("return_hall")):return false
 	var assigned:={}
 	if not households(s,assigned) or not crews(s,assigned,legacy) or not guards(s,assigned): return false
-	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s) or not scout(s,assigned):return false
+	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s) or not scout(s,assigned) or not Challenge.scout(s,assigned):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
 	return animals(s,graph) and teams(s,legacy)

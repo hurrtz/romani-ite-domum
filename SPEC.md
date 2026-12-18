@@ -61,7 +61,9 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 ## Ways to play
 
-Start with the guided village, settle a bare shore or race a computer-controlled neighbour. The [island spec](game/core/SPEC.md) owns the rules, opening stock and trade sequence. The race uses independent economies on matching terrain. All modes remain local single-player games.
+Start with the guided village, settle a bare shore or race a computer-controlled neighbour. The [island spec](game/core/SPEC.md) owns the rules, opening stock and trade sequence. The race uses independent economies on matching terrain.
+
+**Decision · 2026-12-18.** In an undecided race the player may explicitly stake both founding Halls on a guard challenge. The losing island becomes a read-only record of the defeat. The winner must send a scout and ship before the stores and treasures in the ruins can change hands. Each settlement still owns its own workshops, residents, equipment and outlying depots. All modes remain local single-player games.
 
 ## After the lighthouse
 

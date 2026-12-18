@@ -1,5 +1,6 @@
 extends "snapshot.gd"
 
+const Challenge=preload("challenge.gd")
 const Records = preload("records.gd")
 const Hunter = preload("../core/hunter.gd")
 const Woodland = preload("../core/woodland.gd")
@@ -48,7 +49,7 @@ func valid(envelope: Dictionary) -> bool:
 	for s in towns:
 		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
 			return false
-	return not towns.is_empty()
+	return Challenge.valid(towns)
 
 func island(s: Dictionary) -> bool:
 	if s.has("shells") or not s.has("options"):

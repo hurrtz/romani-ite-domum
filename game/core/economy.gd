@@ -1,5 +1,6 @@
 extends "village.gd"
 
+const Siege=preload("siege.gd")
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
 const Calendar = preload("calendar.gd")
@@ -91,6 +92,7 @@ func total_stock() -> Dictionary:
 	var pack: Dictionary = s.mission.get("pack",{})
 	for good in pack:
 		result[good] += pack[good]
+	for good in s.get("salvage",{}).get("goods",{}):result[good]+=s.salvage.goods[good]
 	for site in s.sites.values():
 		for good in site.stock:
 			result[good] += site.stock[good]
@@ -235,6 +237,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 		"producers":producers, "producer":preferred if preferred in producers else producers.front(),
 		"workshops":[], "requests":[]
 	}
+	report.moving+=s.get("salvage",{}).get("goods",{}).get(good,0)
 	for person in s.freight.values():
 		if person.good == good and person.aboard:
 			report.moving += 1
@@ -695,6 +698,7 @@ func advance() -> void:
 	PackTrains.advance(self)
 	if s.tick%5==1:
 		var pool:=Hiring.new(s)
+		if s.has("salvage"):Siege.hire(self,pool)
 		Expedition.offer_scout(self,pool)
 		for flag in s.get("patrols",{}):Patrol.offer(self,pool,flag)
 		Assignments.hire(self,pool)
