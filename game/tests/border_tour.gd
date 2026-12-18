@@ -147,7 +147,7 @@ func action(f:int) -> void:
 			caption("BARRACKS     /     MEET CREW","One instructor stays to train each recruit.")
 		249:
 			game.act("workforce")
-			caption("BARRACKS     /     ONE SHIFT","Bread, ale, boots, armour, shield and sword.")
+			caption("BARRACKS     /     ONE SHIFT","Choose a sword or bow for each class.")
 		288:
 			assert(sim.s.guards.size()==5 and Guard.roster(sim.s,G.HOME).size()==3)
 			assert(sim.territory==origin)

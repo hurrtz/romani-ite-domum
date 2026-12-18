@@ -6,8 +6,8 @@ import {cast} from "./cast.mjs"
 import {KokoroTTS} from "../.tools/voice/node_modules/kokoro-js/dist/kokoro.js"
 const cues=[
   [0.36,"The barracks train guards, even here at the border."],
-  [5.1,"Three people go in. Two trainers and one recruit."],
-  [9.85,"The trainers head home. The new guard walks to the Hall."],
+  [5.1,"One instructor stays here to train each recruit."],
+  [9.85,"The new guard walks back to the Harbour Hall."],
   [14.15,"We now have four guards in reserve. The border hasn't moved."],
   [18.5,"Choose Expand Borders, then build a watch post."],
   [23.18,"Green dots mark the land one guard can claim."],
