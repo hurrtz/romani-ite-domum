@@ -25,6 +25,7 @@ func modal_panel() -> void:
 		"selling": game.selling.draw(self)
 		"fairs": game.Invitations.draw(self)
 		"merchants": Trading.orders(self)
+		"reports": game.reports.draw(self)
 		"ledger": ledger()
 		"inquiry": game.inquiry.draw(self)
 		"stock": stock()
@@ -180,6 +181,9 @@ func ledger() -> void:
 	var x := box.position.x
 	var y := box.position.y
 	window(box, "Island ledger")
+	if not game.watching:
+		button(Rect2(x+350,y+15,132,36),"Reports  ·  Y","reports",false,"Go to recent events","",15)
+		button(Rect2(x+490,y+15,142,36),"Workshops","reports/Workshops",false,"Work completed in the last minute","",15)
 	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
 	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
 	var tabs := Book.SHELVES.keys()

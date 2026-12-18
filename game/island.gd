@@ -66,6 +66,7 @@ var disk := Saves.new()
 var journal := Journal.new()
 var slot_info := {}
 var shelf := "Village"
+var reports:=preload("interface/reports.gd").new()
 var commodity := ""
 var allocation := {}
 var demand_page := 0
@@ -892,6 +893,7 @@ func act(command: String) -> void:
 					producer = shown().s.sites.get(selected,{}).get("kind","")
 				recipes.open(shown(),arg,producer,modal=="recipes")
 				modal = "recipes"
+		"reports","reportpage","locate":reports.handle(self,parts[0],arg)
 		"freight":
 			if not watching and modal=="stock" and arg==commodity:sim.prioritize(arg)
 		"stock":
@@ -1091,6 +1093,8 @@ func _input(event: InputEvent) -> void:
 			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
+		elif modal=="reports" and event.keycode==KEY_Y:
+			cancel()
 		elif modal=="inquiry" and event.keycode==KEY_K:
 			cancel()
 		elif modal=="logbook" and event.keycode==KEY_V:
@@ -1237,6 +1241,7 @@ func key(event: InputEventKey) -> void:
 		KEY_K: act("inquiry")
 		KEY_M: act("chart")
 		KEY_E: act("council")
+		KEY_Y: act("reports")
 		KEY_L: act("ledger")
 		KEY_H, KEY_HOME: act("home")
 		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")
