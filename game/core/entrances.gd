@@ -128,8 +128,9 @@ static func plan(town, cell: int, auto_road: bool, side:=AUTO) -> Array:
 	var goals:={}
 	for r in s.markers:
 		if town.linked.has(r):goals[r]=true
-	var hall:=front(s,G.HOME)
-	if hall!=cell and not s.roads.has(hall):goals[hall]=true
+	for cell_hall in G.halls(s):
+		var hall:=front(s,cell_hall)
+		if hall!=cell and not s.roads.has(hall):goals[hall]=true
 	var empty:=ground(town)
 	empty.erase(cell)
 	# A disconnected flag can be chosen explicitly. Use it as the start

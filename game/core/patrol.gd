@@ -8,7 +8,7 @@ const TEST_TICKS:=42
 
 static func issue(town,flag:int,job:String,cell:int) -> String:
 	var s:Dictionary=town.s
-	if not s.posts.has(flag) or not town.linked.has(flag) or not town.open_trip(G.HOME,flag) or town.closing.get("posts",{}).has(flag):
+	if not s.posts.has(flag) or not town.linked.has(flag) or not town.open_trip(town.depot(flag),flag) or town.closing.get("posts",{}).has(flag):
 		return "Choose a flag connected to the Hall"
 	if job not in ROLES:return "Choose a scout or geologist"
 	if s.get("patrols",{}).has(flag):return "A party has already left this flag"

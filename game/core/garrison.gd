@@ -58,7 +58,7 @@ static func radius(kind: String, people: int) -> float:
 	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
 
 static func capacity(town) -> int:
-	return 4 + 2 * town.households(true)
+	return 4 * G.halls(town.s).size() + 2 * town.households(true)
 
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []
@@ -104,7 +104,7 @@ static func incoming(s: Dictionary, cell: int) -> Dictionary:
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
-	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(G.HOME,cell):
+	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return "Choose a connected garrison"
 	if cell == s.mission.get("post"):
 		return "Wait for the party to return"
@@ -112,7 +112,7 @@ static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String
 		return "A replacement is on the road"
 	if outgoing < 0 or outgoing >= s.guards.size() or s.guards[outgoing] not in roster(s,cell):
 		return "Choose a guard on duty here"
-	if reserve < 0 or reserve >= s.guards.size() or s.guards[reserve] not in roster(s,G.HOME):
+	if reserve < 0 or reserve >= s.guards.size() or s.guards[reserve] not in roster(s,town.depot(cell)):
 		return "Choose a reserve waiting at the Hall"
 	return ""
 
@@ -120,7 +120,7 @@ static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
 	var issue := relief_issue(town,cell,outgoing,reserve)
 	if not issue.is_empty():
 		return issue
-	var road: Array = town.route(G.HOME,cell)
+	var road: Array = town.route(town.depot(cell),cell)
 	if road.is_empty():
 		return "Reconnect this garrison to the Hall"
 	var g: Dictionary = town.s.guards[reserve]
@@ -149,7 +149,7 @@ static func set_staff(town, cell: int, target: int) -> String:
 		for n in town.territory:
 			if not left.has(n) and (s.roads.has(n) or (n != cell and s.sites.has(n))):
 				return "This garrison still supports nearby plots"
-		var road: Array = town.route(cell,G.HOME)
+		var road: Array = town.route(cell,town.depot(cell))
 		if road.is_empty():
 			return "Reconnect this garrison to the Hall"
 		# Keep veterans at their post. Extra guards become available on reaching home.
@@ -158,7 +158,7 @@ static func set_staff(town, cell: int, target: int) -> String:
 		for g in assigned.slice(target):
 			g.erase("stand")
 			g.erase("arrived")
-			g.station = G.HOME
+			g.station = road.back()
 			g.path = road
 			g.position = 0.0
 		town.reindex()
@@ -189,15 +189,20 @@ static func train(town, cell: int, b: Dictionary) -> void:
 
 static func assign(town) -> void:
 	var s: Dictionary = town.s
-	var idle := roster(s,G.HOME)
+	for hall in G.halls(s):dispatch(town,hall)
+
+static func dispatch(town,hall:int) -> void:
+	var s:Dictionary=town.s
+	var idle := roster(s,hall)
 	if idle.is_empty():
 		return
 	var best := -1
 	var fewest := 100
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(G.HOME,cell):
+		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 			continue
+		if not town.open_trip(hall,cell):continue
 		var number := roster(s,cell,true).size()
 		if number < b.beds and number < fewest:
 			fewest = number
@@ -205,7 +210,7 @@ static func assign(town) -> void:
 	if best >= 0:
 		var g: Dictionary = idle.front()
 		g.station = best
-		g.path = town.route(G.HOME,best)
+		g.path = town.route(hall,best)
 		assert(g.path.size() >= 3)
 
 static func advance(town) -> void:
@@ -220,13 +225,13 @@ static func advance(town) -> void:
 			if g.has("replacing"):
 				reliefs.append(g)
 				continue
-			if g.station!=G.HOME:
+			if not G.hall(s,g.station):
 				var present:=roster(s,g.station)
 				present.append(g)
 				settle(present)
 			g.path = []
 			g.position = 0.0
-			if g.station != G.HOME:
+			if not G.hall(s,g.station):
 				g.arrived = s.tick
 				changed = true
 				if roster(s,g.station).size() == 1:
@@ -239,7 +244,7 @@ static func advance(town) -> void:
 		arrival.stand=leaving.stand
 		leaving.erase("stand")
 		leaving.erase("arrived")
-		leaving.station = G.HOME
+		leaving.station = arrival.path.front()
 		leaving.path = arrival.path.duplicate()
 		leaving.path.reverse()
 		leaving.position = 0.0
@@ -273,7 +278,7 @@ static func valid(s: Dictionary) -> bool:
 			if occupied.has(key):return false
 			occupied[key]=true
 		if g.has("arrived"):
-			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or g.station==G.HOME or g.get("path")!=[]:
+			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or G.hall(s,g.station) or g.get("path")!=[]:
 				return false
 		var origin = g.get("origin",s.culture)
 		if not origin is int or origin < 0 or origin >= People.NAMES.size():
@@ -286,7 +291,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if g.xp != mini(MAX_XP,g.trained+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false
-		if g.station != G.HOME:
+		if not G.hall(s,g.station):
 			var b: Dictionary = s.sites[g.station]
 			if not Book.GARRISONS.has(b.kind) or b.closing or not b.ready:
 				return false
@@ -295,12 +300,12 @@ static func valid(s: Dictionary) -> bool:
 		if g.has("replacing"):
 			if not g.replacing is int or g.replacing < 0 or g.replacing >= s.guards.size():
 				return false
-			if g.station == G.HOME or changes.has(g.station):
+			if G.hall(s,g.station) or changes.has(g.station):
 				return false
 			var other = s.guards[g.replacing]
 			if not other is Dictionary or other.get("station") != g.station or other.get("path") != []:
 				return false
-			if not g.get("path") is Array or g.path.is_empty() or g.path.front() != G.HOME:
+			if not g.get("path") is Array or g.path.is_empty() or not G.halls(s).has(g.path.front()):
 				return false
 			changes[g.station] = true
 		if not g.get("path") is Array or not g.get("position") is float or not is_finite(g.position):
@@ -311,7 +316,7 @@ static func valid(s: Dictionary) -> bool:
 			continue
 		if g.path.size() < 3 or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
 			return false
-		if not s.sites.has(g.path[0]) or G.HOME not in [g.path[0],g.station]:
+		if not s.sites.has(g.path[0]) or (not G.halls(s).has(g.path[0]) and not G.hall(s,g.station)):
 			return false
 		for i in range(1,g.path.size()):
 			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.ROADS:

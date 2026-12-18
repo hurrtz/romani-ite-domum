@@ -224,7 +224,7 @@ func supplies(cell: int, good: String) -> bool:
 	var site: Dictionary = s.sites[cell]
 	if site.kind=="store":
 		return site.ready and site.stocking==good and not site.closing and connected(cell)
-	if cell != G.HOME and not Book.makes(site.kind,good):
+	if site.kind!="hall" and not Book.makes(site.kind,good):
 		return false
 	return site.ready and connected(cell)
 
@@ -310,7 +310,7 @@ func return_spares() -> void:
 			for i in range(extra):
 				if s.freight.size() >= manifest_limit():
 					return
-				request(cell,G.HOME,good)
+				request(cell,depot(cell),good)
 
 func dispatch() -> void:
 	if s.has("tool_orders"):Residents.fulfil(self)
@@ -322,7 +322,7 @@ func dispatch() -> void:
 	var queues := [[], [], [], []]
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if b.paused or not connected(cell) or cell == G.HOME:
+		if b.paused or not connected(cell) or b.kind=="hall":
 			continue
 		if b.ready and b.kind=="stall":
 			stalls.append(cell)
@@ -376,7 +376,7 @@ func dispatch() -> void:
 	for cell in stalls:
 		if s.freight.size()+Surplus.LOT>capacity:
 			break
-		if open_trip(G.HOME,cell):
+		if open_trip(depot(cell),cell):
 			Surplus.book(self,cell,s.sites[cell])
 	if s.freight.size()>=capacity:
 		return
@@ -393,9 +393,10 @@ func dispatch() -> void:
 			# Save raw materials for construction. The workshops also
 			# hold a rack locally and can supply the next class directly.
 			var limit:=4 if out in Book.SHELVES.Gear else STORE_LIMIT
-			var space := limit - amount(G.HOME, out) - incoming(G.HOME, out)
+			var home:=depot(cell)
+			var space := limit - amount(home, out) - incoming(home, out)
 			for n in range(mini(available(cell, out), space)):
-				request(cell, G.HOME, out)
+				request(cell, home, out)
 				if s.freight.size() >= capacity:
 					s.last_supplier = cell
 					return
@@ -519,7 +520,7 @@ func work(cell: int) -> void:
 			consume(b,Book.outfit(b))
 			b.progress = 0.0
 			b.output += 1
-			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
+			Garrison.recruit(s,depot(cell),route(cell,depot(cell)))
 			var guard:Dictionary=s.guards.back()
 			guard.arm=b.get("weapon","sword")
 			Residents.watch(s,guard,b.crew.back())

@@ -7,14 +7,14 @@ static func start(s: Dictionary) -> void:
 	s.mules=[]
 	for i in s.team: add(s)
 
-static func add(s: Dictionary) -> void:
-	s.mules.append({"id":s.mules.size(),"home":G.HOME,"site":-1,"phase":"idle","path":[],
+static func add(s: Dictionary,hall:=G.HOME) -> void:
+	s.mules.append({"id":s.mules.size(),"home":hall,"site":-1,"phase":"idle","path":[],
 		"position":0.0,"since":s.tick,"tack":false})
 
 static func assign_to(town, p: Dictionary, animal: Dictionary, site: int) -> void:
 	p.pack=animal.id
 	animal.site=site
-	Residents.leave(town.s,animal,"out",town.route(G.HOME,site))
+	Residents.leave(town.s,animal,"out",town.route(animal.home,site))
 
 static func release(town, p: Dictionary) -> void:
 	var animal: Dictionary=town.s.mules[p.pack]
@@ -72,7 +72,7 @@ static func assign(town) -> void:
 		reserve=town.missing(s.mission.post,true).get("mule",0)
 	var waiting:=[]
 	for p in s.carriers:
-		if p.has("pack") or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line) or not town.open_trip(G.HOME,p.line.front()):
+		if p.has("pack") or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line) or not town.open_trip(town.depot(p.line.front()),p.line.front()):
 			continue
 		for i in range(1,p.line.size()):
 			if s.fortified.has(G.edge(p.line[i-1],p.line[i])):
@@ -80,32 +80,34 @@ static func assign(town) -> void:
 				break
 	waiting.sort_custom(longest)
 	for p in waiting:
-		if available.is_empty():
-			if town.available(G.HOME,"mule")<=reserve:
-				break
-			s.sites[G.HOME].stock.mule-=1
+		var hall:int=town.depot(p.line.front())
+		var pick:=available.find_custom(func(a):return a.home==hall)
+		if pick<0:
+			if town.available(hall,"mule")<=reserve:continue
+			s.sites[hall].stock.mule-=1
 			s.team+=1
-			add(s)
+			add(s,hall)
 			available.append(s.mules.back())
+			pick=available.size()-1
 		var base: int=p.line.front()
 		var end: int=p.line.back()
-		if s.posts.has(end) and (s.posts[base].quota==0 or (s.posts[end].quota!=0 and town.journey(G.HOME,end).time<town.journey(G.HOME,base).time)):
+		if s.posts.has(end) and (s.posts[base].quota==0 or (s.posts[end].quota!=0 and town.journey(hall,end).time<town.journey(hall,base).time)):
 			base=end
-		assign_to(town,p,available.pop_front(),base)
+		assign_to(town,p,available.pop_at(pick),base)
 	fit(town)
 
 # A saddle stays with its animal when the road disappears. The pair
 # walks to another flag together once it has reached the Hall.
 static func fit(town) -> void:
 	var s: Dictionary=town.s
-	if not town.amount(G.HOME,"harness"):
+	if not s.has("second") and not town.amount(G.HOME,"harness"):
 		return
 	var teams: Array=s.carriers.filter(func(p):return p.has("pack") and not s.mules[p.pack].tack)
 	teams.sort_custom(longest)
 	for p in teams:
-		if town.available(G.HOME,"harness")<=0:
-			break
-		s.sites[G.HOME].stock.harness-=1
+		var hall:int=s.mules[p.pack].home
+		if town.available(hall,"harness")<=0:continue
+		s.sites[hall].stock.harness-=1
 		s.rigged=s.get("rigged",0)+1
 		s.mules[p.pack].tack=true
 		if p.mule:

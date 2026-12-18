@@ -18,7 +18,8 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if not p.get("since") is int or p.since<0 or not p.get("site") is int:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
-	var animal: bool=p.home==G.HOME
+	var animal: bool=G.hall(s,p.home)
+	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
 	if p.since>s.tick:
 		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
 			return false
@@ -29,11 +30,11 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	match p.phase:
 		"fetch":
-			if p.path.front()!=p.home or p.path.back()!=G.HOME: return false
+			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.HOME): return false
 		"back":
 			if p.path.back()!=p.home: return false
 		"out":
-			if p.path.front() not in [p.home,G.HOME] or p.path.back()!=p.site: return false
+			if (p.path.front()!=p.home and not G.halls(s).has(p.path.front())) or p.path.back()!=p.site: return false
 		"post":
 			if p.path.back()!=p.site: return false
 	for i in p.path.size():
@@ -162,7 +163,7 @@ static func animals(s: Dictionary, graph) -> bool:
 	for i in s.mules.size():
 		var a=s.mules[i]
 		if not a is Dictionary or not a.get("id") is int or a.id!=i or not a.get("tack") is bool: return false
-		if not a.get("home") is int or a.home!=G.HOME or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
+		if not a.get("home") is int or not G.hall(s,a.home) or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
 		if not route(s,graph,a): return false
 		if a.phase=="idle":
 			if a.site!=-1: return false

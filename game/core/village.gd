@@ -170,7 +170,7 @@ func reindex() -> void:
 			s.wear.erase(key)
 	Posts.rebuild(s,sections)
 	Relay.rebuild(s,sections)
-	linked = G.connected(s.roads,sections.owner)
+	linked = G.connected(s.roads,sections.owner,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
 	update_sight()
@@ -200,9 +200,9 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
-	for cell in G.near(G.HOME,HALL_RADIUS):
-		if s.land.has(cell):
-			land[cell] = true
+	for hall in G.halls(s):
+		for cell in G.near(hall,HALL_RADIUS):
+			if s.land.has(cell):land[cell]=true
 	for cell in s.sites:
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
@@ -211,6 +211,12 @@ func coverage(change_cell := -1, staff := 0) -> Dictionary:
 			if s.land.has(n):
 				land[n] = true
 	return land
+
+# Distances include street grades, bridges and both doors. A missing
+# path costs more than any valid journey. Never bridge the gap by air.
+func depot(cell:int) -> int:
+	if s.has("second") and journey(cell,s.second).time<journey(cell,G.HOME).time:return s.second
+	return G.HOME
 
 func connected(cell: int) -> bool:
 	return Entrances.connected(s,linked,cell)
@@ -391,6 +397,52 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 	reindex()
 	return ""
 
+# A second landing includes a real founding household sharing the
+# flag. Prefer a terrace, then a smaller house where space is tight.
+func landing(cell:int) -> Dictionary:
+	if s.has("second") or territory.has(cell) or not sees(cell) or capacity(cell)!=Blueprint.Size.LARGE:return {}
+	var busy:={}
+	for trail in field_trips().values():
+		for point in trail:busy[point]=true
+	if busy.has(cell):return {}
+	var best:={}
+	for face in [G.SIDE,1,-1,-G.SIDE]:
+		var flag:int=cell+face
+		if not capacity(flag) or s.landmarks.has(flag):continue
+		for side in G.STEPS:
+			var home:int=flag+side
+			if home==cell or busy.has(home) or s.landmarks.has(home):continue
+			var room:=capacity(home)
+			if room<=best.get("room",0):continue
+			var kind:String=["","house","court","terrace"][room]
+			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
+			if room==Blueprint.Size.LARGE:return best
+	return best
+
+func found_hall(cell:int) -> String:
+	var plan:=landing(cell)
+	if not plan:return "Choose a visible large plot beyond the border with room for a flag and home"
+	s.second=cell
+	put(cell,"hall",true,true,plan.flag-cell)
+	put(plan.home,plan.kind,true,true,plan.flag-plan.home)
+	var house:Dictionary=s.sites[plan.home]
+	house.founding=true
+	Streets.lay(s,[cell,plan.flag,plan.home])
+	var opening:Dictionary=(Options.SHORE if s.mode=="shore" else Options.VILLAGE)[s.options.supplies]
+	s.sites[cell].stock=opening.goods.duplicate()
+	s.shells+=opening.shells
+	var tools:=Trades.tools()
+	for kit in tools:s.equipment[kit]+=tools[kit]
+	for i in 2:
+		PackTrains.add(s,cell)
+		s.team+=1
+	# Keep builders available even at the smallest landing.
+	for i in mini(4,house.family.size()-4):
+		Garrison.recruit(s,cell)
+		Residents.watch(s,s.guards.back(),house.family[i])
+	reindex()
+	return ""
+
 func road_point(cell: int) -> bool:
 	return cell >= 0 and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
 
@@ -440,4 +492,5 @@ func remove_road(cell: int) -> String:
 	return Roadworks.order(self,cell)
 
 func open_trip(a: int,b: int) -> bool:
+	if s.has("second") and a!=b and route(a,b).is_empty():return false
 	return closing.is_empty() or (not closing.disconnected.has(a) and not closing.disconnected.has(b) and not Roadworks.crosses(closing,route(a,b)))

@@ -84,7 +84,7 @@ func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
 					missing=kit
 					return []
 				taken[kit]=taken.get(kit,0)+1
-				id=nearest(town,idle.get("",[]),picks,G.HOME)
+				id=nearest(town,idle.get("",[]),picks,town.depot(cell))
 		else:
 			id=nearest(town,idle.get("",[]),picks,cell)
 			if id<0 and borrow:

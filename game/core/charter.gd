@@ -167,7 +167,7 @@ func buy(good: String) -> String:
 	return ""
 
 func retire(cell: int) -> String:
-	if cell == G.HOME or not s.sites.has(cell):
+	if G.hall(s,cell) or not s.sites.has(cell):
 		return "Choose a workshop or cottage"
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
@@ -227,7 +227,7 @@ func finish_salvage() -> void:
 				for n in range(available(cell, good)):
 					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
-					request(cell, G.HOME, good)
+					request(cell, depot(cell), good)
 		for index in sections.ends.get(cell,[]):
 			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:

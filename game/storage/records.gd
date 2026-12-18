@@ -16,7 +16,7 @@ static func stock(goods: Variant) -> bool:
 static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	if not b is Dictionary or not Book.NAMES.has(b.get("kind")):
 		return false
-	if (b.kind=="hall")!=(cell==G.HOME) or not stock(b.get("stock")):
+	if (b.kind=="hall")!=G.hall(s,cell) or not stock(b.get("stock")):
 		return false
 	if not b.get("progress") is float or not is_finite(b.progress) or b.progress<0:
 		return false
@@ -110,6 +110,7 @@ static func base(s: Variant) -> bool:
 		var coast := G.generate(s.seed,s.options,s.has("original_coast"))
 		if coast.size()!=s.land.size() or not s.land.has_all(coast.keys()):
 			return false
+	if s.has("second") and (not s.second is int or not s.sites.has(s.second) or s.second==G.HOME):return false
 	if not s.sites.has(G.HOME):
 		return false
 	for cell in s.sites:

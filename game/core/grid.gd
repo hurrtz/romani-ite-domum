@@ -247,9 +247,16 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			parent[n] = here
 	return []
 
-static func connected(roads: Dictionary, edges = null) -> Dictionary:
-	var seen := {HOME: true}
-	var queue := [HOME]
+static func hall(s:Dictionary, cell:int) -> bool:
+	return cell==HOME or (s.has("second") and cell==s.second)
+
+static func halls(s:Dictionary) -> Array:
+	return [HOME,s.second] if s.has("second") else [HOME]
+
+static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Dictionary:
+	var seen := {}
+	var queue := roots.duplicate()
+	for root in roots:seen[root]=true
 	var cursor := 0
 	while cursor < queue.size():
 		var here: int = queue[cursor]

@@ -168,7 +168,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "Wait for the change of watch"
 	if site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
-	if not town.open_trip(G.HOME,site):
+	if not town.open_trip(town.depot(site),site):
 		return "Wait for the road to clear or reconnect the post"
 	var crew := []
 	if choice in MATCHES:
@@ -301,7 +301,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	e.resolved = s.tick
 	e.choice = m.choice
 	if m.choice == "offer":
-		Watch.recruit(s,G.HOME,town.route(m.post,G.HOME),e.id-Atlas.CULTURE)
+		Watch.recruit(s,town.depot(m.post),town.route(m.post,town.depot(m.post)),e.id-Atlas.CULTURE)
 	for id in m.crew:
 		var g: Dictionary = s.guards[id]
 		g.wins += 1

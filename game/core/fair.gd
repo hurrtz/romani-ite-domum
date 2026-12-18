@@ -74,7 +74,7 @@ static func request(town, site: int, guest: int) -> String:
 	var b: Dictionary=s.sites.get(site,{})
 	if b.get("kind")!="pavilion" or not b.ready or b.closing:return "Choose a finished pavilion"
 	if s.has("fair"):return "One fair at a time"
-	if not town.connected(site) or not town.open_trip(site,G.HOME):return "Connect this pavilion to the Hall"
+	if not town.connected(site) or not town.open_trip(site,town.depot(site)):return "Connect this pavilion to the Hall"
 	var reason:=invitation(s,guest)
 	if reason:return reason
 	if guest!=s.culture and not route(town,site,guest):return "Connect a staffed post in reach of their village"
