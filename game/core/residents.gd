@@ -22,6 +22,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	var p: Dictionary = s.people[id]
 	g.resident=id
 	p.erase("work_at")
+	p.erase("return_step")
 	p.erase("level_at")
 	p.erase("outing")
 	p.trade=Trades.BOW if g.get("arm","sword")=="longbow" else Trades.WATCH
@@ -77,6 +78,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("work_at")
+	p.erase("return_step")
 	p.erase("level_at")
 	p.erase("outing")
 	p.erase("last_lane")
@@ -194,7 +196,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if duty=="build":remember_level(p,s.sites[cell])
-	if role in Trades.KIT and p.trade!=role:
+	if role in Trades.KIT:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		var hall:int=town.depot(cell)
 		if hall!=G.HOME:p.pickup=hall
@@ -202,8 +204,26 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	else:
 		leave(s,p,"out",town.route(p.home,cell))
 
-# Reverse a trip at the exact fractional distance already walked. Only the
-# leg to a job via the Hall needs another route to get all the way home.
+# A returned tool is available at the Hall even while its last user
+# is still inside, or walking home. Keep the two road legs separate.
+static func check_in(town,p:Dictionary) -> void:
+	var s:Dictionary=town.s
+	var hall:int=p.return_hall
+	assert(p.tool!="" and p.trade==p.role)
+	s.equipment[p.tool]+=1
+	p.tool=""
+	p.trade=""
+	p.erase("return_hall")
+	p.erase("reversing")
+	p.erase("work_at")
+	p.erase("return_step")
+	p.erase("level_at")
+	p.erase("outing")
+	leave(s,p,"back",town.route(hall,p.home))
+	p.since+=PICKUP
+
+# A cancelled assignment reverses at the exact point reached. Before
+# collection the destination is home. After collection it is the Hall.
 static func recall(town, p: Dictionary) -> void:
 	var s: Dictionary=town.s
 	if p.phase in ["idle","back"]:
@@ -211,33 +231,37 @@ static func recall(town, p: Dictionary) -> void:
 	var path := []
 	var pos := 0.0
 	var from: int = p.site
+	var goal:int=p.home
+	if p.get("tool","") and p.get("duty") in ["shop","build","field"]:
+		goal=p.path.front() if p.phase=="out" and G.hall(s,p.path.front()) else town.depot(p.site)
+		p.return_hall=goal
 	var reverse: String=p.phase if p.position>0.0 else ""
 	if p.phase in ["fetch","out","post"]:
 		path=p.path.duplicate() if reverse else [p.path.front()]
 		path.reverse()
 		pos=path.size()-1-p.position
 		from=path.back()
+		# Older saves could start an equipped trip directly at home.
+		# Turn at the shared entrance flag instead of crossing the house.
+		if from==p.home and p.has("return_hall"):
+			if p.position<1.:
+				path=[]
+				pos=p.position
+				reverse=""
+			else:
+				path.pop_back()
+				from=path.back()
 	elif p.phase=="collect":
 		from=p.get("pickup",G.HOME)
 	p.erase("pickup")
-	if from!=p.home:
-		var rest: Array=town.route(from,p.home)
+	if from!=goal:
+		var rest:Array=town.route(from,goal)
 		assert(not rest.is_empty())
-		# A new specialist has already left the Hall. Use the shared
-		# part of the trip once, without doubling back through its door.
-		if reverse=="out" and G.hall(s,from):
-			var joint:=0
-			while joint+1<mini(rest.size(),p.path.size()) and rest[joint+1]==p.path[joint+1]:
-				joint+=1
-			if p.position<=joint:
-				leave(s,p,"back",rest,p.position)
-				return
-			path.resize(path.size()-joint)
-			path.append_array(rest.slice(joint+1))
-		else:
-			path.append_array(rest.slice(1 if path else 0))
+		path.append_array(rest.slice(1 if path else 0))
 	if path.size()<2:
-		if G.hall(s,p.home):
+		if p.has("return_hall"):
+			check_in(town,p)
+		elif G.hall(s,p.home):
 			p.phase="idle"
 			p.path=[]
 			p.position=0.0
@@ -275,9 +299,19 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 			next=minf(next,i+1.)
 	return minf(path.size()-1,next)
 
+static func next_batch(s:Dictionary,b:Dictionary) -> void:
+	for id in b.crew:
+		var p:Dictionary=s.people[id]
+		p.erase("work_at")
+		if b.kind in Places.YARDS and Places.reset_ticks(s,p)>0:
+			p.return_step=0
+
 static func advance(town) -> void:
 	var s: Dictionary=town.s
 	for p in s.people.values():
+		if p.phase=="ready" and p.has("return_step") and not s.sites[p.site].paused:
+			p.return_step+=1
+			if p.return_step>=Places.reset_ticks(s,p):p.erase("return_step")
 		if p.phase=="collect":
 			if s.tick-p.since>=PICKUP:
 				var kit: String=Trades.KIT[p.role]
@@ -298,7 +332,9 @@ static func advance(town) -> void:
 		p.position=0.0
 		p.since=s.tick
 		match p.phase:
-			"back": home(s,p)
+			"back":
+				if p.has("return_hall"):check_in(town,p)
+				else:home(s,p)
 			"fetch": p.phase="collect"
 			"out","post":
 				p.phase="ready"

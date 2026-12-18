@@ -13,7 +13,7 @@ var restarts:=0
 func place(sim,cell:int,person:Dictionary,ratio:float) -> Vector2:
 	var site:Dictionary=sim.s.sites[cell]
 	var role:=Errands.role(site.kind,person.seat,Errands.Workers.SHOP)
-	var index:=Craft.source(site.kind,0,ratio)
+	var index:=maxi(1,Craft.source(site.kind,0,ratio))
 	if site.kind=="barracks" and role==Drill.ROLE and index>=Drill.Sheet.LEAVING:
 		var span:float=sim.work_seconds(site)
 		return Drill.route(sim.s,cell,ratio*span,span).point
@@ -123,6 +123,19 @@ func exercise(kind:String,n:int) -> void:
 	if kind=="barracks":
 		assert(b.crew==[crew.front()] and sim.s.people[crew.front()].phase=="ready")
 		crew.pop_front()
+	elif b.has("crew"):
+		assert(sim.Assignments.needed(sim,cell,b) and sim.Assignments.ready(b) and crew==b.crew)
+		for id in crew:
+			var p:Dictionary=sim.s.people[id]
+			assert(p.phase=="ready" and (p.role==sim.Trades.WATER or p.tool and p.trade==p.role))
+			assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,1.),kind+" changed station")
+		for i in 20:
+			if crew.all(func(id):return not sim.s.people[id].has("return_step")):break
+			Shift.step(sim)
+		for id in crew:
+			var p:Dictionary=sim.s.people[id]
+			assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,0.))
+		return
 	at_departure(sim,cell,crew,1.)
 	if kind=="tanner":
 		# Starting a different batch cannot drag the old crew back.

@@ -15,40 +15,29 @@ func _init() -> void:
 	sim.put(well,"well",true)
 	sim.put(mine,"mine",true)
 	sim.reindex()
-	var cutter:int=s.sites[sim.of_kind("terrace")].family.back()
-	var p:Dictionary=s.people[cutter]
-	p.trade="Stonecutter"
-	p.tool="pick"
-	s.equipment.pick-=1
-	# Simulate a shift when only the stonecutter is available at the
-	# well. An apprentice is free when the next call comes in.
-	var pool:=Hiring.new(s)
-	pool.idle[""]=[]
-	pool.all=[cutter]
-	var worker:=pool.call_up(sim,well,[Town.Trades.WATER],"shop",0,true)
-	assert(worker==[cutter] and p.phase=="out" and p.tool=="pick")
-	var free:int=s.sites[sim.of_kind("house")].family.back()
-	pool.idle[""].append(free)
-	pool.all.append(free)
-	assert(pool.call_up(sim,pit,["Stonecutter"],"shop").is_empty())
-	s.sites[well].crew=worker
+	s.equipment.pick=1
+	s.sites[pit].present=0
 	s.sites[well].present=0
+	var pool:=Hiring.new(s)
+	var drawer:int=pool.call_up(sim,well,[Town.Trades.WATER],"shop").front()
+	assert(s.people[drawer].phase=="out" and not s.people[drawer].tool)
+	var cutter:int=pool.call_up(sim,pit,["Stonecutter"],"shop").front()
+	var p:Dictionary=s.people[cutter]
+	assert(p.phase=="fetch" and People.unclaimed(s,"pick")==0)
 	var phases:={}
-	for i in 200:
-		if p.phase=="idle":break
+	for i in 300:
+		if p.phase=="back" and not p.tool:break
 		pool=Hiring.new(s)
-		assert(pool.call_up(sim,pit,["Stonecutter"],"shop").is_empty())
-		assert(People.unclaimed(s,"pick")==1)
+		assert(pool.call_up(sim,mine,["Iron miner"],"shop").is_empty() and pool.missing=="pick")
 		phases[p.phase]=true
-		if p.phase=="ready":sim.Assignments.release(sim,s.sites[well])
+		if p.phase=="ready":People.recall(sim,p)
 		s.tick+=1
 		People.advance(sim)
-	assert(phases.has_all(["out","ready","back"]) and p.phase=="idle")
-	pool=Hiring.new(s)
-	assert(pool.call_up(sim,pit,["Stonecutter"],"shop")==[cutter])
-	assert(p.phase=="out" and p.path.front()==p.home)
-	var second:=pool.call_up(sim,mine,["Iron miner"],"shop")
-	assert(second.size()==1 and s.people[second[0]].phase=="fetch")
+	assert(phases.has_all(["fetch","collect","out","ready","back"]))
+	assert(p.phase=="back" and not p.trade and not p.tool and p.path.front()==G.HOME)
+	assert(p.since==s.tick+People.PICKUP and People.unclaimed(s,"pick")==1)
+	var next:int=Hiring.new(s).call_up(sim,mine,["Iron miner"],"shop").front()
+	assert(next!=cutter and next!=drawer and s.people[next].phase=="fetch")
 	assert(People.unclaimed(s,"pick")==0)
-	print("PASS one stonecutter draws water, returns to the quarry and leaves a pickaxe for the iron miner")
+	print("PASS water without a tool and a single pick handed over at the Hall before the stonecutter is home")
 	quit()

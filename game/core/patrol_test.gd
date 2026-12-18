@@ -39,7 +39,7 @@ func sample() -> void:
 		else:sim.advance()
 		if p.phase=="idle":break
 	assert(seen.has_all(["roadfetch","roadcollect","roadout","outready","workready","backready","backback"]))
-	assert(p.trade=="Geologist" and p.tool=="chisel" and s.equipment.chisel==tools-1 and s.assays[ORE]=="mine")
+	assert(not p.trade and not p.tool and s.equipment.chisel==tools and s.assays[ORE]=="mine")
 	assert(not sim.can_build(ORE,"mine") and sim.can_build(ORE,"copperpit").contains("iron"))
 	var bad:=s.duplicate(true)
 	bad.assays[ORE]="copperpit"
@@ -47,14 +47,15 @@ func sample() -> void:
 	for cell in sim.open_land:
 		if s.assays.has(cell) or sim.veins.get(cell)!="copperpit" or sim.can_build(cell,"well"):continue
 		assert(not Patrol.order(sim,FLAG,"survey",cell))
-		assert(s.patrols[FLAG].person==id and p.phase=="out" and p.path.front()==p.home)
+		var next:Dictionary=s.people[s.patrols[FLAG].person]
+		assert(next.phase=="fetch" and next.path.front()==next.home and next.path.back()==G.HOME)
 		assert(Shift.until(sim,func():return not s.has("patrols")))
 		assert(Shift.until(sim,func():return sim.can_build(cell,"copperpit")!="Wait for the worker to return"))
 		var issue:=sim.build(cell,"copperpit")
 		assert(issue=="",str([G.offset(cell),issue]))
 		break
 	assert(sim.count("copperpit",false)==1 and valid(s))
-	print("PASS tool pickup, road and field work, saves in seven phases, iron and copper, permanent specialist reuse")
+	print("PASS tool pickup, road and field work, saves in seven phases, iron and copper, returned equipment")
 
 func district() -> void:
 	var sim:=Town.new()

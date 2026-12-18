@@ -136,6 +136,8 @@ static func finish(town) -> void:
 			town.PackTrains.release(town,p)
 	for person in s.people.values():
 		if crosses(cut,person.path):return
+		# A worker walking to the Hall still needs a second leg home.
+		if person.has("return_hall") and crosses(cut,town.route(person.return_hall,person.home)):return
 	for animal in s.mules:
 		if crosses(cut,animal.path):return
 	Streets.clear(s,cut)

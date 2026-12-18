@@ -1,0 +1,54 @@
+extends SceneTree
+
+const Sim=preload("voyage.gd")
+const Places=Sim.Residents.Places
+const Shift=preload("../tests/shift.gd")
+const Disk=preload("../storage/saves.gd")
+
+func _init() -> void:
+	var trips:=0
+	var longest:=0
+	var cell:=Sim.G.at(-2,2)
+	for culture in 4:
+		var s:={"culture":culture,"sites":{cell:{"facing":Sim.G.STEPS[culture]}}}
+		for kind in Places.YARDS:
+			if kind=="barracks":continue
+			for i in Sim.Trades.workshop(kind).size():
+				var p:={"return_step":0,"kind":kind,"seat":i,"site":cell,"duty":"shop"}
+				var path:=Places.reset_path(s,p)
+				var ticks:=Places.reset_ticks(s,p)
+				var prev:Vector2=path[0]
+				for n in ticks:
+					p.return_step=n
+					for j in 7:
+						var at:=Places.place(s,p,j/6.)
+						assert(prev.distance_to(at)<=Places.Way.DISTANCE_PER_TICK/6.+.0001)
+						prev=at
+				assert(prev.is_equal_approx(path[1]))
+				trips+=int(ticks>0)
+				longest=maxi(longest,ticks)
+	assert(trips>40 and longest>3)
+	var sim:=Sim.new()
+	sim.begin(144,"village")
+	var site:=Shift.fit(sim,"mint",1)
+	var b:Dictionary=sim.s.sites[site]
+	for good in b.stock:b.stock[good]*=2
+	b.progress=sim.work_seconds(b)-sim.STEP
+	sim.advance()
+	var p:Dictionary=sim.s.people[b.crew[0]]
+	assert(p.return_step==0 and b.progress==0.)
+	sim.advance()
+	assert(p.return_step==1 and b.progress==0.)
+	var saved:={"version":Disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.}
+	assert(Disk.new().valid(saved))
+	var foot:=Places.place(sim.s,p)
+	for bad in [-1,0.,null,12]:
+		p.return_step=bad
+		assert(not Disk.new().valid(saved))
+	p.return_step=1
+	b.paused=true
+	sim.advance()
+	assert(p.phase=="back" and p.tool and Places.place(sim.s,p)==foot and Disk.new().valid(saved))
+	assert(Shift.until(sim,func():return not p.has("return_step") and not p.tool))
+	print("PASS %d measured bench returns in all cultures, longest %d ticks, interrupted at the mint"%[trips,longest])
+	quit()

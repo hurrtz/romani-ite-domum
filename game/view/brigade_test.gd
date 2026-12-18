@@ -72,6 +72,8 @@ func run() -> void:
 				if resident.phase=="ready":
 					n+=1
 					var spot:=Brigade.post(data.row,Brigade.seat(total,resident.seat))
+					if resident.seat==0 and data.grading:
+						spot=Brigade.Relief.surveyor(data.grade,Plot.plan(sim,site,1.).time).foot
 					assert(last[id]==G.pos(site)+spot)
 			assert(data.workers==total and data.present==n)
 			if not seen.has(n):
@@ -79,6 +81,7 @@ func run() -> void:
 				await frame(kind+"-"+str(n))
 			if not stayed and n==1 and here.progress>=.5:
 				here.paused=true
+				last[here.crew.front()]=Errands.locate(sim.s,sim.s.people[here.crew.front()],0.)
 				var holding:float=here.progress
 				var surveyor:int=here.crew.front()
 				await frame(kind+"-stop")
@@ -97,7 +100,7 @@ func run() -> void:
 				assert(game.hud.length_of(Check.details(sim,site),15)<=326)
 				assembly=here.crew.duplicate()
 		assert(here.ready and reloaded and stayed and last.is_empty())
-		for id in assembly:assert(sim.s.people[id].phase=="idle" and sim.s.people[id].tool)
+		for id in assembly:assert(sim.s.people[id].phase=="idle" and not sim.s.people[id].tool)
 		# Cancel during a real walk, before the job has started.
 		sim.begin(144,"shore",c)
 		assert(sim.build(site,kind)=="")

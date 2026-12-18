@@ -14,8 +14,8 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 
 ## Work and travel
 
-- [ ] Keep a steady pace across roads, flags, work plots, levelling, release and entry. Measure visible movement at intermediate frames.
-- [ ] Send idle residents from a home through the Hall to equip for work, including scouts and treasure parties. Keep the role while needed. Return equipment at the Hall before going home, including on cancellation and demolition.
+- [x] Measure [entrances](../../../game/view/yard_pace_test.gd), [groundwork](../../../game/core/levelling_test.gd), [crew journeys](../../../game/view/brigade_test.gd) and [consecutive batches](../../../game/core/benches_test.gd) at intermediate frames. Retest the road fleet when single-carrier sections replace groups.
+- [x] Send idle residents from a home through the Hall to equip for work, including [scouts and geologists](../../../game/core/patrol_test.gd). [Migrate tools once](../../../game/storage/tool_returns_test.gd). Keep the role while needed. Return equipment at the Hall before going home, including on cancellation and demolition.
 - [ ] One carrier per flag-to-flag stretch. Retire helper controls and sharing. Ensure all loads can travel and each flag still has eight places.
 - [ ] Use a narrow path, dirt with one mule, then paving with up to three mules as traffic rises. Show no path for off-road walks. Check stock, animal availability, road changes and migration.
 - [x] [Survey several nearby plots](../../../game/core/patrol_test.gd) per geologist trip.
@@ -24,7 +24,7 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 
 ## Treasures and conflict
 
-- [ ] Bring finds home before crediting them. List stored treasures at the owning Hall.
+- [ ] Equip a resident for recovery through the Hall. Bring finds home before crediting them. List stored treasures at the owning Hall.
 - [ ] Support Hall loss on either side of a conflict. Goods and treasures survive on site until the winner collects them. Check ownership, interrupted journeys and saves.
 
 ## Artwork

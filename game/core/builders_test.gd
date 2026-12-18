@@ -59,7 +59,7 @@ func _init() -> void:
 	var route:Array=lead.path.duplicate()
 	assert(town.retire(site)=="")
 	assert(b.closing and not b.has("crew"))
-	assert(lead.phase=="back" and lead.path.back()==lead.home)
+	assert(lead.phase=="back" and lead.path.back()==G.HOME and lead.return_hall==G.HOME)
 	assert(is_equal_approx(lead.position,route.size()-1-foot))
 	var back:=snapshot(town)
 	for key in ["kind","position","path"]:
@@ -97,10 +97,10 @@ func _init() -> void:
 		times.append(town.s.tick)
 		assert(b.ready and here.has_all([0,1,2,3]) and waiting>0)
 		var folk: Array=town.s.people.values().filter(func(p):return p.duty=="build")
-		assert(folk.size()==3 and folk.all(func(p):return p.phase=="back" and p.path.back()==p.home))
+		assert(folk.size()==3 and folk.all(func(p):return p.phase=="back" and p.path.back()==G.HOME and p.tool))
 		b.paused=true
 		compare(town,125)
-		assert(folk.all(func(p):return p.phase=="idle" and p.tool!=""))
+		assert(folk.all(func(p):return p.phase=="idle" and p.tool==""))
 	assert(times[0]>times[1] and times[1]>Sim.Blueprint.seconds("well")*town.HZ,str(times))
 	print("PASS grading, pauses and six-person recall, tools, salvage, replay and faster paved approaches ",times)
 	quit()

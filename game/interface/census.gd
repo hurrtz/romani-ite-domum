@@ -154,7 +154,7 @@ func chest(on, x: float, y: float) -> void:
 		var short:=group.filter(func(k):return waiting.has(k)).size()
 		var label: String=CHEST_LABELS[n]+("  ·  %d waiting"%short if short>0 else "  ·  %d"%group.size())
 		on.button(Rect2(x+n*210,y+69,202,36),label,"drawer/"+str(n),active==n,"Switch tools   ·   ←  →","",15)
-	on.write("Held for pickup   ·   Out with residents for life",x+430,y+94,15,on.FAINT,on.normal,on.R,494)
+	on.write("Held for pickup   ·   In use or returning",x+430,y+94,15,on.FAINT,on.normal,on.R,494)
 	for column in 3:
 		var left:=x+312*column
 		for heading in [["TOOL",8],["FREE",162],["HELD",210],["OUT",260]]:

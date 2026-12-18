@@ -15,7 +15,7 @@ const Visitors = preload("visitors.gd")
 const Fronts = preload("fronts.gd")
 const OldGrid=preload("old_grid.gd")
 const RoadCrews=preload("road_crews.gd")
-const VERSION := 10
+const VERSION := 11
 # Only versions six and seven have the old 42-tool Hall. Keep this
 # migration independent of future changes to the founding inventory.
 const FAIR_KITS := [
@@ -70,14 +70,21 @@ func island(s: Dictionary) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
-	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=9:
+	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=10:
 		if envelope.version<=8 and not OldGrid.upgrade(envelope.get("state")):return false
 		var towns := Records.towns(envelope.get("state"))
 		if towns.is_empty():
 			return false
 		for town in towns:
-			if not earlier(envelope.version,town):
-				return false
+			if envelope.version<=9 and not earlier(envelope.version,town):return false
+			# Retired personal equipment is now Hall stock. An equipped
+			# worker already at a workplace completes that assignment.
+			if not Settlement.valid(town,true):return false
+			for p in town.people.values():
+				if p.tool and (p.phase=="idle" or p.duty=="flag" or p.role==Village.Trades.WATER or (p.phase=="back" and not p.has("return_hall"))):
+					town.equipment[p.tool]+=1
+					p.trade=""
+					p.tool=""
 		envelope.version = VERSION
 	return valid(envelope)
 
@@ -124,7 +131,7 @@ func earlier(version: int, town: Dictionary) -> bool:
 			if not town.equipment.has(key):
 				town.equipment[key]=1
 	if version>=6 and version<=8 and not preload("old_classes.gd").upgrade(town):return false
-	if version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
+	if version<7 and (not Settlement.valid(town,true) or not Fronts.upgrade(town)):
 		return false
 	return true
 

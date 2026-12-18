@@ -17,7 +17,7 @@ static func assignment(s: Dictionary, p: Dictionary) -> int:
 
 static func station(s: Dictionary, p: Dictionary) -> String:
 	if p.phase=="idle": return Book.NAMES[s.sites[p.home].kind]
-	if p.phase in ["fetch","collect"]: return Book.NAMES.hall
+	if p.phase in ["fetch","collect"] or p.has("return_hall"): return Book.NAMES.hall
 	if p.phase=="back": return Book.NAMES[s.sites[p.home].kind]
 	if p.duty in ["flag","field"]:
 		var xy:=G.offset(p.site)
@@ -31,7 +31,9 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 		"fetch": return "Going to the Hall" if p.since<=s.tick else "Leaving home"
 		"collect": return "Collecting "+Trades.LABELS[Trades.KIT[p.role]].to_lower()
 		"out": return "Leaving home" if p.since>s.tick and p.path.front()==p.home else ("Going to the road" if p.duty=="flag" else "Going to work")
-		"back": return "Walking home"
+		"back":
+			if p.has("return_hall"):return "Returning "+Trades.LABELS[p.tool].to_lower()
+			return "At the Hall" if p.since>s.tick else "Walking home"
 		"post": return "Walking along the road" if p.duty=="flag" else "Returning to flag"
 		"watch":
 			var guard: Dictionary=s.guards[p.seat]

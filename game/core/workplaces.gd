@@ -197,7 +197,20 @@ static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=
 		return station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
 	return Vector2(34,17) if place else Vector2(-40,11)
 
-static func place(s:Dictionary,p:Dictionary) -> Vector2:
+# Start a new batch at the opposite end of the bench only after
+# walking there. The last and first working poses define both marks.
+static func reset_path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
+	var role:=job(p.kind,p.seat)
+	return PackedVector2Array([waiting(p.kind,role,p.seat,s,p.site,1.),waiting(p.kind,role,p.seat,s,p.site)])
+
+static func reset_ticks(s:Dictionary,p:Dictionary) -> int:
+	var path:=reset_path(s,p)
+	return ceili(path[0].distance_to(path[1])/Way.DISTANCE_PER_TICK)
+
+static func place(s:Dictionary,p:Dictionary,alpha:=0.) -> Vector2:
+	if p.has("return_step"):
+		var path:=reset_path(s,p)
+		return path[0].move_toward(path[1],(p.return_step+alpha)*Way.DISTANCE_PER_TICK)
 	if p.duty=="build":
 		if p.has("level_at"):return Relief.surveyor(Trades.Plans.grade(p.kind),p.level_at).foot
 		var index:=seat(Trades.Plans.crew(p.kind),p.seat)

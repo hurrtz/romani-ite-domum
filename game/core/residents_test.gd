@@ -65,34 +65,36 @@ func _init() -> void:
 	walk(sim,lead,"out")
 	assert(lead.tool=="saw" and lead.trade=="Sawyer" and s.equipment.saw==0 and lead.path.front()==G.HOME)
 	# Cancelling a job on either side of the Hall flag must keep
-	# the same road position without crossing back through the Hall.
+	# the same road position and take the tool back to its issuing Hall.
 	var duration: int=lead.path.size()-1
 	for i in range(1,duration*8):
 		var recalled:=lead.duplicate(true)
 		recalled.position=i/8.0
 		var feet:=G.point(lead.path,recalled.position)
 		People.recall(sim,recalled)
-		assert(recalled.phase=="back" and recalled.path.back()==lead.home)
+		assert(recalled.phase=="back" and recalled.path.back()==G.HOME and recalled.return_hall==G.HOME)
 		assert(feet.distance_to(G.point(recalled.path,recalled.position))<.001)
 		for tile in recalled.path.slice(1,-1):assert(not s.sites.has(tile))
 	walk(sim,lead,"ready")
 	assert(hand.phase=="ready" and s.sites[plot].present==3)
 	for p in [lead,hand]: People.recall(sim,p)
-	assert(lead.trade=="Sawyer" and lead.path.back()==lead.home)
+	assert(lead.trade=="Sawyer" and lead.path.back()==G.HOME and lead.return_hall==G.HOME)
+	while lead.tool and s.tick<1100:
+		assert(s.equipment.saw==0)
+		s.tick+=1
+		People.advance(sim)
+	assert(lead.phase=="back" and not lead.trade and not lead.tool and s.equipment.saw==1)
+	assert(lead.path.front()==G.HOME and lead.path.back()==lead.home and lead.since==s.tick+People.PICKUP)
 	walk(sim,lead,"idle")
-	s.equipment.saw=2
-	var local_id: int=s.sites[far if lead.home==near else near].family[-1]
-	var local: Dictionary=s.people[local_id]
-	local.trade="Sawyer"
-	local.tool="saw"
+	walk(sim,hand,"idle")
 	var preferred:=Hiring.new(s).call_up(sim,plot,["Sawyer"],"shop")
-	var expert: Dictionary=s.people[preferred[0]]
-	assert(expert.home==near and expert.phase=="out" and expert.path.front()==near and s.equipment.saw==2)
-	People.recall(sim,expert)
+	var next: Dictionary=s.people[preferred[0]]
+	assert(next.phase=="fetch" and next.path.back()==G.HOME and s.equipment.saw==1)
+	People.recall(sim,next)
 	var water:=Hiring.new(s).call_up(sim,plot,["Water carrier"],"shop")
 	assert(s.people[water[0]].phase=="out" and s.people[water[0]].tool=="")
 	for p in s.people.values():
 		if p.trade: n+=1
-	assert(n==7)
-	print("PASS 34 real residents, a complete crew, scarce tools, cancelled trips, collection at the Hall, nearest expert and water")
+	assert(n==4)
+	print("PASS 34 real residents, a complete crew, scarce tools, cancelled trips, collection at the Hall, equipment return and water")
 	quit()

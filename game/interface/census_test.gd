@@ -92,22 +92,24 @@ func run() -> void:
 			if p.phase==phase: break
 			sim.advance()
 		assert(p.phase==phase,str(p))
-		if phase=="back": lodge.paused=true
+		if phase=="ready": lodge.paused=true
 		await frame(phase)
 		assert(game.center==centre and game.world.life.subject<0)
-		if phase!="collect":
+		if phase in ["out","ready","back"]:
 			assert(p.tool=="axe" and p.trade=="Woodcutter" and s.equipment.axe==0)
 	game.act("inspect/"+str(p.home))
 	await frame("own-home")
 	hit("census/"+str(p.home))
-	await frame("still-skilled")
+	assert(not p.trade and not p.tool and s.equipment.axe==1)
+	await frame("available")
 	assert(game.census.house==p.home)
 	hit("close")
 	lodge.paused=false
 	for i in 20:
 		sim.advance()
 		if lodge.has("crew"): break
-	assert(lodge.crew.front()==id and p.phase=="out" and p.path.front()==p.home)
+	var next:Dictionary=s.people[lodge.crew.front()]
+	assert(next.phase=="fetch" and next.path.front()==next.home and next.path.back()==G.HOME)
 	game.reset_tools()
 	sim.begin(144,"race")
 	game.visit()
@@ -117,5 +119,5 @@ func run() -> void:
 	game.act("fit")
 	game.act("crate")
 	assert(sim.s==before)
-	print("PASS census by household, paging and filters, tool shortage, held and issued axe, same resident through work and home, reuse and read-only visit")
+	print("PASS census by household, paging and filters, tool shortage, held and issued axe, actual return and next collection and read-only visit")
 	await finish()

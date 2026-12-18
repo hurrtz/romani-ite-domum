@@ -209,3 +209,5 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 **Decision · 2026-12-18.** [Visits](visits.gd) derives the bow line and sword line from the same pair selection as the Council. Interpolate from marching slots into formation and back. Loose at tick five and meet the blades at tick twelve of the same round. [Restore a volley in flight](volley_test.gd) with identical pixels.
 
 **Decision · 2026-12-18.** Clip the [rising facade](construction.gd) to the entire 208 × 240 world-unit canvas. Retain the staggered courses and the final pivot for the top of the watch post and the wings of the Hall. Use the same half-unit grid for the [mine hoist and its sound](metal_test.gd).
+
+**Decision · 2026-12-18.** [Draw](colleagues.gd) a walking pose across the counter between batches. [Use the same ground point](errands.gd) when returning equipment after an interruption. While grading, sample the actual shovel circuit for the measured feet as well as the drawing. [Trace](brigade_test.gd) walking, digging and the turn at the Hall across tick boundaries.

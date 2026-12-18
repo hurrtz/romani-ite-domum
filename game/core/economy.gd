@@ -566,6 +566,7 @@ func work(cell: int) -> void:
 			# sill in the street, stone pavers and outdoor walks.
 			revision += 1
 		return
+	if b.crew.any(func(id):return s.people[id].has("return_step")):return
 	if b.kind=="pavilion":
 		Fair.work(self,cell,b)
 		return
@@ -716,9 +717,10 @@ func advance() -> void:
 		var was_ready:bool=b.ready
 		work(cell)
 		if was_ready and s.tick%HZ==0:Reports.sample(self,cell,b,b.progress!=before)
-		# Each production batch or work order ends at its own door.
+		# A stocked bench keeps its crew and equipment across batches.
 		if b.ready and b.kind!="barracks" and b.has("crew") and before>0 and b.progress==0:
-			Assignments.release(self,b,true)
+			if not Assignments.needed(self,cell,b):Assignments.release(self,b,true)
+			else:Residents.next_batch(s,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
 	if s.has("fair"):Fair.depart(s)

@@ -163,7 +163,7 @@ static func hire(town, pool, lane: Dictionary, n: int) -> bool:
 	jobs.resize(extra)
 	jobs.fill(Trades.CARRIER)
 	pool.finishing=lane.has("finishing")
-	var crew: Array=pool.call_up(town,cell,jobs,"flag",lane.crew.size(),true)
+	var crew: Array=pool.call_up(town,cell,jobs,"flag",lane.crew.size())
 	pool.finishing=false
 	var places:=[0,1,2]
 	for id in lane.crew: places.erase(s.people[id].seat)

@@ -16,6 +16,11 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 		if not b.get("present",0)&(1<<i): continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
 		var person:Dictionary=on.model.s.people[b.crew[i]]
+		if person.has("return_step"):
+			var path:=Craft.reset_path(on.model.s,person)
+			var at:=Craft.place(on.model.s,person,on.fraction)
+			hand(on,role,p+at,Pen.Pose.WALK,on.elapsed,path[1].x<path[0].x)
+			continue
 		var pos := Craft.waiting(b.kind,role,i,on.model.s,on.staff.cell,person.get("work_at",0.))
 		var t: float = on.elapsed+.57*role if not b.paused else 0
 		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91

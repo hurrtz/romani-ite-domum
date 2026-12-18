@@ -100,7 +100,7 @@ const LESSONS := [
 	],
 	[
 		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
-		["hall","tools","Equip the next specialist","An idle specialist gets the call first. A new one walks to the Hall for a tool and keeps it for life. Open Equipment and fit a tool from a crate if the chest is empty."],
+		["hall","tools","Equip the next specialist","A resident collects a tool at the Hall and keeps it while the job lasts. When work ends they return the tool there, then walk home. Fit missing tools in Equipment."],
 		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
 	],
 	[

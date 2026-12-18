@@ -18,7 +18,7 @@ func _init() -> void:
 	trainee.role="Guard"
 	trainee.tool="shield"
 	trainee.seat=2
-	var id:int=sim.Hiring.new(s).idle[""].front()
+	var id:int=sim.Hiring.new(s).all.front()
 	var leader:Dictionary=s.people[id]
 	leader.trade="Drill leader"
 	leader.tool="shield"
@@ -33,7 +33,7 @@ func _init() -> void:
 	b.progress=10.
 	assert(Old.upgrade(s))
 	assert(b.crew==[instructor,trainee.id] and b.present==3 and b.progress==10.)
-	assert(leader.phase=="back" and leader.path.back()==leader.home and leader.trade=="Shield maker")
+	assert(leader.phase=="back" and leader.path.back()==G.HOME and leader.return_hall==G.HOME and leader.trade=="Shield maker")
 	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))
 	assert(Shift.until(sim,func():return b.output==1))
 	assert(s.guards.back().resident==trainee.id and b.crew==[instructor])

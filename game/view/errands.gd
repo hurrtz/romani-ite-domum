@@ -198,6 +198,12 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	if p.phase=="collect": return G.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
 	if p.phase=="idle": return G.pos(p.home)+stop(s,p,p.home)
+	if p.phase=="ready" and p.has("return_step"):return G.pos(p.site)+Residents.Places.place(s,p,alpha)
+	if p.phase=="ready" and p.get("duty")=="build" and p.seat==0:
+		var b:Dictionary=s.sites[p.site]
+		if Residents.Trades.Plans.grading(b):
+			var time:float=b.progress+(0. if b.paused or b.closing else alpha/preload("../core/calendar.gd").HZ)
+			return G.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
 	if p.phase=="ready" and p.get("duty")=="field":return Patrol.motion(s,s.patrols[p.site],alpha)
 	if p.path.is_empty(): return G.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,1.7 if G.hall(s,p.home) else Residents.PACE)

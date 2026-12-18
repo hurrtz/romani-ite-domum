@@ -29,19 +29,20 @@ func run() -> void:
 		assert(scout.phase=="back")
 		hit("hold")
 		assert(Shift.until(sim,func():return sim.sees(HILL)))
-		assert(site.crew.front()==scout.id)
+		scout=s.people[site.crew.front()]
+		assert(scout.tool=="bow" and scout.phase=="ready")
 		game.act("close")
 		sim.put(OTHER,"lookout",true)
 		sim.reindex()
 		Shift.staff(sim,OTHER)
 		assert(sim.retire(SITE)=="" and sim.sees(HILL))
 		assert(sim.retire(OTHER)=="" and not sim.sees(HILL))
-		assert(scout.phase=="back" and scout.path.back()==scout.home)
+		assert(scout.phase=="back" and scout.path.back()==G.HOME and scout.tool=="bow")
 		var full:float=sim.Vision.light(s,HILL)
 		for i in sim.Vision.RETURN_TICKS:sim.advance()
 		assert(full==1. and is_equal_approx(sim.Vision.light(s,HILL),.38))
 		assert(sim.charted(HILL) and Shift.until(sim,func():return scout.phase!="back",550))
-		assert(scout.trade=="Scout" and scout.site!=SITE)
+		assert(not scout.trade and not scout.tool and scout.site!=SITE)
 		if not culture:
 			game.magnification=1.05
 			game.center=G.pos(HILL)

@@ -37,7 +37,7 @@ flowchart LR
 
 **Decision · 2026-12-16.** Use the same decaying pressure for the traffic map and road inspector. Count active trips from the remaining consignment path. The current tool can select sites and roads. Player clicks pass through everyone walking on them. Only the matching inspector is active.
 
-**Decision · 2026-12-17.** The [census](census.gd) filters a household or the island-wide population by current assignment. Paginate in resident order. Derive held tools from pending collection and issued tools from personal equipment. Only spare crates are available to fit. The [resident record](citizen.gd) retains an ID across work, travel and leisure and finds the active section afresh. [Check](census_test.gd) every step from a vacancy and a missing axe to the same worker’s next shift, including read-only visits to the other island.
+**Decision · 2026-12-17.** The [census](census.gd) filters a household or the island-wide population by current assignment. Paginate in resident order. Derive held tools from pending collection and issued tools from personal equipment. Only spare crates are available to fit. The [resident record](citizen.gd) retains an ID across work, travel and leisure and finds the active section afresh. [Check](census_test.gd) every step from a vacancy and a missing axe to a return to the Hall and the next tool reservation, including read-only visits to the other island.
 
 **Decision · 2026-12-18.** Expose the [load manifest](carrier.gd) in the context of a road or parcel. Keep the road selected while shifts change. Use the same activity text in the census and on a shipment. Check [occupancy and receipts](carrier_test.gd) with a stationary camera.
 

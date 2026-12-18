@@ -43,7 +43,7 @@ func _init() -> void:
 	assert(copy.s==s and b.output==1 and b.weapon=="sword" and b.crew==[instructor])
 	assert(s.guards.back().arm=="longbow" and s.people[s.guards.back().resident].tool=="bow")
 	assert(sim.retire(CAMP)=="")
-	assert(s.people[instructor].phase=="back" and s.people[instructor].path.back()==s.people[instructor].home)
+	assert(s.people[instructor].phase=="back" and s.people[instructor].path.back()==G.HOME and s.people[instructor].tool)
 	assert(disk.valid(record(sim)))
 	print("PASS standing instructor, missing helmet, queued weapon, save mid-class and a single graduation")
 	quit()

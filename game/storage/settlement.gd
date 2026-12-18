@@ -22,9 +22,14 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	var animal: bool=G.hall(s,p.home)
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
 	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
+	if p.has("return_hall"):
+		if animal or p.phase!="back" or p.get("tool","")=="" or p.get("role")!=p.get("trade"):return false
+		if p.get("duty") not in ["build","shop","field"] or not p.return_hall is int or not G.hall(s,p.return_hall):return false
 	if p.since>s.tick:
-		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
-			return false
+		if animal or p.position!=0:return false
+		if p.phase=="back":
+			if p.since-s.tick>Residents.PICKUP or p.get("tool","") or p.path.size()<2 or not p.path[0] is int or not G.hall(s,p.path[0]):return false
+		elif p.phase not in ["fetch","out"] or p.since-s.tick>2*s.next_person:return false
 	var moving: bool=p.phase in ["out","fetch","back","post"]
 	if not moving:
 		return p.path.is_empty() and p.position==0.0
@@ -34,7 +39,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		"fetch":
 			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.HOME): return false
 		"back":
-			if p.path.back()!=p.home: return false
+			if p.path.back()!=p.get("return_hall",p.home): return false
 		"out":
 			if (p.path.front()!=p.home and not G.halls(s).has(p.path.front())) or p.path.back()!=p.site: return false
 		"post":
@@ -82,6 +87,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return false
 	if p.has("stood") and (not p.has("road") or p.path.is_empty() or not p.stood is int or p.stood<0 or p.stood>2):
 		return false
+	if p.has("return_step") and p.duty!="shop":return false
 	if p.phase=="idle":
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
 	if p.seat<0 or not s.land.has(p.site): return false
@@ -96,6 +102,10 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
 	var earlier:bool=p.duty=="shop" and p.kind=="barracks" and p.seat==1 and p.role==Trades.WATCH
 	if not earlier and p.duty!="field" and (p.seat>=jobs.size() or p.role!=jobs[p.seat]): return false
+	if p.has("return_step"):
+		if p.phase not in ["back","ready"] or p.duty!="shop" or p.has("work_at") or not s.sites.has(p.site):return false
+		if p.kind not in Residents.Places.YARDS or p.kind=="barracks" or s.sites[p.site].kind!=p.kind:return false
+		if not p.return_step is int or p.return_step<0 or p.return_step>=Residents.Places.reset_ticks(s,p):return false
 	if p.phase in ["fetch","collect"]:
 		if p.trade!="" or p.role not in Trades.KIT: return false
 		var kit: String=Trades.KIT[p.role]
@@ -231,7 +241,7 @@ static func teams(s: Dictionary) -> bool:
 		if (animal.phase not in ["idle","back"])!=posted.has(animal.id): return false
 	return Relay.FlagStore.new(s).valid(s)
 
-static func valid(s: Dictionary) -> bool:
+static func valid(s: Dictionary,legacy:=false) -> bool:
 	if not s.get("people") is Dictionary or not s.get("equipment") is Dictionary: return false
 	if not s.get("next_person") is int or s.next_person<0 or s.has("returning"): return false
 	if s.equipment.size()!=Trades.LABELS.size(): return false
@@ -258,6 +268,8 @@ static func valid(s: Dictionary) -> bool:
 	var claims: Dictionary=s.equipment.duplicate()
 	for id in s.people:
 		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
+		var p:Dictionary=s.people[id]
+		if not legacy and p.tool and (p.phase=="idle" or p.duty=="flag" or p.role==Trades.WATER or p.phase=="back" and not p.has("return_hall")):return false
 	var assigned:={}
 	if not households(s,assigned) or not crews(s,assigned) or not guards(s,assigned): return false
 	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s):return false

@@ -6,47 +6,24 @@ const G = Residents.G
 
 # One hiring round can consider many workplaces. Remove people and tools
 # from the pool only after finding a complete crew for one assignment.
-var idle := {}
-var supply := {}
-var all := []
-var returning := {}
-var loan := {}
-var recall := {}
-var protected_ids := {}
-var apprentices := 0
-var problem := ""
-var missing := ""
-var finishing := false
-var automatic := {}
+var supply:={}
+var all:=[]
+var relief:=[]
+var recall:={}
+var vacancies:=0
+var problem:=""
+var missing:=""
+var finishing:=false
 
 func _init(s: Dictionary) -> void:
 	supply=s.equipment.duplicate()
-	for lane in s.carriers:
-		for id in lane.get("crew",[]):
-			automatic[id]=lane.quota<0
 	for p in s.people.values():
-		record_loan(s,p)
-		if p.phase=="idle":
-			if s.sites[p.home].closing:
-				continue
-			if not idle.has(p.trade):
-				idle[p.trade]=[]
-			idle[p.trade].append(p.id)
+		if p.phase=="idle" and not s.sites[p.home].closing:
 			all.append(p.id)
-		elif p.phase=="back":
-			returning[[p.site,p.role]]=true
-		else:
-			var kit:=Residents.held(p)
-			if kit:
-				supply[kit]-=1
-
-# A temporary shift does not erase the worker's trade. A bucket has
-# a short round trip. Let the specialist finish it and come home.
-func record_loan(s: Dictionary,p: Dictionary) -> void:
-	var flag:bool=p.duty=="flag" and (p.phase=="back" or automatic.get(p.id,true))
-	if flag or (p.role==Trades.WATER and p.trade):
-		if not loan.has(p.trade):loan[p.trade]=[]
-		loan[p.trade].append(p.id)
+		var kit:=Residents.held(p)
+		if kit:supply[kit]-=1
+	for lane in s.carriers:
+		if lane.quota<0:relief.append_array(lane.get("crew",[]))
 
 func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 	var best := G.COUNT*10
@@ -67,81 +44,44 @@ func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 			choice=id
 	return choice
 
-func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
+func choose(town, cell:int, jobs:Array) -> Array:
 	problem=""
 	missing=""
-	var taken := {}
-	var picks := []
+	var taken:={}
+	var picks:=[]
 	for role in jobs:
-		var kit: String = Trades.KIT.get(role,"")
-		var id := -1
+		var kit:String=Trades.KIT.get(role,"")
 		if kit:
-			id=nearest(town,idle.get(role,[]),picks,cell)
-			if id<0:
-				if returning.has([cell,role]) or loan.has(role):
-					problem=role+" walking home"
-					if loan.has(role):
-						var p:Dictionary=town.s.people[loan[role].front()]
-						if p.phase!="back":problem=role+(" at the well" if p.role==Trades.WATER else " on the road")
-					return []
-				if supply[kit]<=taken.get(kit,0):
-					problem="Waiting for %s or %s"%[role.to_lower(),Trades.LABELS[kit].to_lower()]
-					missing=kit
-					return []
-				taken[kit]=taken.get(kit,0)+1
-				id=nearest(town,idle.get("",[]),picks,town.depot(cell))
-		else:
-			id=nearest(town,idle.get("",[]),picks,cell)
-			if id<0 and borrow:
-				id=nearest(town,all,picks,cell)
+			if supply[kit]<=taken.get(kit,0):
+				problem="Waiting for "+Trades.LABELS[kit].to_lower()
+				missing=kit
+				return []
+			taken[kit]=taken.get(kit,0)+1
+		var id:=nearest(town,all,picks,town.depot(cell) if kit else cell)
 		if id<0:
-			problem="Waiting for a free resident" if not kit else "No free apprentice for "+role.to_lower()
+			problem="Waiting for a free resident"
 			return []
 		picks.append(id)
 	return picks
 
-# An automatically posted specialist may finish a lift. Call that person
-# home before issuing a duplicate kit. Hold available colleagues out of
-# the relief pool until the team can leave together.
-func await_crew(jobs: Array) -> void:
-	var requested:={}
-	var new_people:=0
-	for role in jobs:
-		if role not in Trades.KIT and role!=Trades.TRAINEE: continue
-		var n: int=requested.get(role,0)
-		requested[role]=n+1
-		var skilled: Array=idle.get(role,[])
-		if n<skilled.size():
-			protected_ids[skilled[n]]=true
-		elif loan.has(role) and n-skilled.size()<loan[role].size():
-			recall[loan[role][n-skilled.size()]]=true
-		else:
-			new_people+=1
-	if new_people>0 and not missing:
-		apprentices=maxi(apprentices,new_people)
+# Reserve enough idle residents for an entire waiting crew. Call people
+# off automatic roads only when tools are available to put them to work.
+func await_crew(jobs:Array) -> void:
+	if not missing:vacancies=maxi(vacancies,jobs.size())
 
 func hold() -> void:
-	var available: Array=idle.get("",[])
-	var short: int=apprentices-available.size()
-	for id in available.slice(0,apprentices):
-		protected_ids[id]=true
-	for id in protected_ids:
-		all.erase(id)
-		available.erase(id)
+	var short:=vacancies-all.size()
+	all=all.slice(vacancies)
 	if short>0:
-		for id in loan.get("",[]).slice(0,short):
-			recall[id]=true
+		for id in relief.slice(0,short):recall[id]=true
 
-func call_up(town, cell: int, jobs: Array, duty: String, seat := 0, borrow := false) -> Array:
-	var crew := choose(town,cell,jobs,borrow)
+func call_up(town, cell:int, jobs:Array, duty:String, seat:=0) -> Array:
+	var crew:=choose(town,cell,jobs)
 	for i in crew.size():
-		var id: int=crew[i]
-		var p: Dictionary=town.s.people[id]
+		var id:int=crew[i]
+		var p:Dictionary=town.s.people[id]
 		all.erase(id)
-		idle[p.trade].erase(id)
 		Residents.send(town,id,jobs[i],duty,cell,seat+i)
-		if jobs[i]==Trades.WATER:record_loan(town.s,p)
-		var kit := Residents.held(p)
-		if kit:
-			supply[kit]-=1
+		var kit:=Residents.held(p)
+		if kit:supply[kit]-=1
 	return crew
