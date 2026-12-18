@@ -80,6 +80,13 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 			return Vector3(point.x,point.y,t)
 	return Vector3.ZERO
 
+# A person facing the viewer holds the bundle across their chest.
+# Let it tilt with a diagonal road without standing it on end. At
+# (±2,±1) the slope is exactly ±1/2, just as on the island.
+static func across(v:Vector2) -> Vector2:
+	var unit:=v.normalized()
+	return Vector2(1.,1.25*unit.x*unit.y)
+
 static func travel(on: CanvasItem, good: String, point: Vector2, axis: Vector2, shift:Vector3) -> void:
 	if shift.z:
 		point=point.lerp(Vector2(shift.x,shift.y),shift.z)
@@ -143,7 +150,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		# The fingers grip a shared load at y=-7 in their lowest pose.
 		# From there it goes down onto its place in the pile, or comes
 		# up from it, while the feet stay where they are on the road.
-		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v,shift)
+		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v if shared else across(v),shift)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])

@@ -19,9 +19,9 @@ static func icon(on: CanvasItem, key: String, point: Vector2, width:=32., left:=
 # Long handles project over a shoulder while the shorter pieces ride at
 # the waist. The empty trip to the Hall never carries the future tool.
 static func carry(on, culture: int, role: int, direction: int, frame: int, kit: String, point: Vector2) -> void:
-	var left:=Pen.Face.vector(direction).x<0
 	Pen.Frames.small(on,point.round())
 	var palm:=Pen.palm(culture,role,direction,frame)
+	var left:=palm.x<0
 	var reach:=Vector2(-2 if left else 2,-2)
 	var size:=17.
 	if kit in LONG:

@@ -43,11 +43,11 @@ class Walks extends Node2D:
 				"going_inside":false,"frame":Hunt.walk_frame(d,step,false)})
 			p.y+=54
 			Porters.laden(self,n,0,d,step,false,p)
-			Freight.parcel(self,"board",p+Porters.hold(d,step,false,self),v)
+			Freight.parcel(self,"board",p+Porters.hold(d,step,false,self),Freight.across(v))
 			Porters.arm(self,n,0,d,step,false,p)
 			p.y+=54
 			Porters.laden(self,n,3,d,step,false,p)
-			Freight.parcel(self,"grain",p+Porters.hold(d,step,false,self),v)
+			Freight.parcel(self,"grain",p+Porters.hold(d,step,false,self),Freight.across(v))
 			Porters.arm(self,n,3,d,step,false,p)
 			p.y+=54
 			var rig:=driver(d)
@@ -77,6 +77,10 @@ func traffic() -> void:
 			var face:=Pen.Face.of(delta)
 			assert(not seen.has(face))
 			seen[face]=true
+			var axis:=Freight.across(delta)
+			assert(axis==Freight.across(-delta))
+			if face>=Pen.Face.RIGHT:assert(axis==Vector2.RIGHT)
+			else:assert(is_zero_approx(axis.cross(delta.normalized())))
 			var lane:={"line":line,"velocity":.1}
 			for i in 20:
 				lane.position=(i+1)*.1
