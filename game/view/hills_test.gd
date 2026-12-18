@@ -15,6 +15,15 @@ func surface(site:int) -> Array[float]:
 		levels.append(vertex.r)
 	return levels
 
+func approaches(site:int) -> Array:
+	var paths:=[]
+	for step in G.STEPS:
+		var leg:PackedVector2Array=game.plans.freight_line(game.sim,site+step,site)
+		var fresh:=preload("surface.gd").segment(game.sim.s,G.pos(site+step),G.pos(site))
+		assert(leg==fresh)
+		paths.append(leg)
+	return paths
+
 func run() -> void:
 	start()
 	var sim=game.Sim.new()
@@ -45,6 +54,8 @@ func run() -> void:
 	game.center=G.pos(site)+Vector2(0,-12)
 	game.magnification=3.2
 	var virgin:=surface(site)
+	var original_legs:=approaches(site)
+	assert(approaches(site)==original_legs)
 	var neighbour:=surface(site+1)
 	var before:int=game.world.ground.version
 	assert(virgin.max()-virgin.min()>3.)
@@ -54,17 +65,20 @@ func run() -> void:
 	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=1.55))
 	await frame("half")
 	var middle:=surface(site)
+	var graded_legs:=approaches(site)
+	assert(graded_legs!=original_legs)
 	assert(middle!=virgin and surface(site+1)==neighbour)
 	assert(middle.max()-middle.min()<virgin.max()-virgin.min())
 	await restore_shot("half","restored")
 	sim=game.sim
-	assert(surface(site)==middle)
+	assert(surface(site)==middle and approaches(site)==graded_legs)
 	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=sim.Blueprint.grade("well")))
 	await frame("terrace")
 	var flat:=surface(site)
 	assert(flat.max()==flat.min() and surface(site+1)==neighbour)
+	assert(approaches(site)!=graded_legs)
 	assert(Shift.until(sim,func():return sim.s.sites[site].ready))
 	await frame("well")
 	assert(surface(site)==flat and surface(site+1)==neighbour)
-	print("PASS surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
+	print("PASS freight paths on surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
 	await finish()
