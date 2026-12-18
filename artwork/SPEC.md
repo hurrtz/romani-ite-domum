@@ -142,7 +142,7 @@ Generate [crown profiles](../game/art/crowns.gd) from the [standing trees](woodl
 
 ## Regional woodland
 
-**Decision · 2026-12-18.** Three young models develop before the adult. The [arboretum](arboretum.mjs) derives them from each adult's branch positions. Young trees are thinner, carry fewer limbs and do not yet bear cones, dates, berries or blossom. Mark the wood with bark knots and pick out individual leaf tips, seed cones and flowers in the [same projection](boughs.mjs) used when felled. The extra 120 young crowns and their snow cover fit a separate trimmed sheet. Their [contact and sight checks](../game/view/growth_test.gd) exercise all 40 models.
+**Decision · 2026-12-18.** Generate each of the 40 regional tree forms from an [original PixelLab illustration](woodland/manifest.json). Attach its painted canopy to the [branch model](arboretum.mjs) using [the projected tips](canopies.mjs) and assign depth and removal order per branch. Register the bottom of the trunk to its actual stump. Rebuild the three earlier crowns with shorter stems and narrower spreads. This retains a recognizable silhouette as the tree grows. Verify [young canopies and snow](../game/view/growth_test.gd) and [mid-fall restores](../game/view/woodlot_test.gd).
 
 **Decision · 2026-12-18.** Bundle four original [PixelLab variants](understory/manifest.json) of each of six understory plants. The [thicket generator](thickets.mjs) retains the source outlines on the pixel grid, ages the foliage separately from flowers and fruit, and uses the same snow pass as tree crowns. Test all 24 plants in [four seasonal banks](../game/view/seasons_test.gd).
 
