@@ -96,17 +96,21 @@ static var _surveys := {}
 
 # Both the hull and the workers use one survey. Only the terrain and the
 # ordered list of coastal berths affect it. Never retain a settlement here.
-static func survey(s:Dictionary) -> Dictionary:
-	var key:=[s.seed,G.Options.chart(s),s.options.get("landscape",0)]
+static func survey(s:Dictionary,turn:=0) -> Dictionary:
+	var key:=[turn,s.seed,G.Options.chart(s),s.options.get("landscape",0)]
 	for cell in s.sites:
 		var kind:String=s.sites[cell].kind
 		if kind=="pier" or kind in JOBS:key.append(Vector2i(cell,JOBS.find(kind)))
 	if _surveys.has(key):return _surveys[key]
 	var lanes:=harbour(s)
+	if turn:
+		for lane in lanes.values():
+			lane[0]=G.reorient(lane[0],turn)
+			lane[1]=G.reorient(lane[1],turn)
 	var docks:={}
 	for cell in lanes:
 		var kind:String=s.sites[cell].kind
-		if kind in JOBS:docks[cell]=pier(cell,kind,lanes[cell])
+		if kind in JOBS:docks[cell]=pier(cell,kind,lanes[cell],turn)
 	if _surveys.size()>=8:_surveys.erase(_surveys.keys().front())
 	_surveys[key]={"lanes":lanes,"docks":docks}
 	return _surveys[key]
@@ -114,13 +118,13 @@ static func survey(s:Dictionary) -> Dictionary:
 # In the side view a mast stands upright and a ship's rail recedes at
 # 0.49 * tan(0.5). Leave a clear gangway around its stern, even on a
 # beach where the channel runs directly towards the player.
-static func pier(cell:int,kind:String,lane:PackedVector2Array) -> Dictionary:
+static func pier(cell:int,kind:String,lane:PackedVector2Array,turn:=0) -> Dictionary:
 	var direction:=Vector2(-1 if lane[1].x<0 else 1,-1 if lane[1].y<0 else 1)
 	var along:=direction*Vector2(1,.49*tan(.5))
 	var centre:=lane[0]+Vector2(0,19)
 	var reach:=68. if kind=="yard" else 55.
 	var stern:=centre-along*reach
-	var home:=G.pos(cell)
+	var home:=G.pos(cell,turn)
 	var delta:=stern-home
 	var radius:=absf(delta.x)+2.*absf(delta.y)
 	var start:=home+delta*(minf(57.,radius*.74)/maxf(1.,radius))
@@ -130,11 +134,11 @@ static func pier(cell:int,kind:String,lane:PackedVector2Array) -> Dictionary:
 	return {"planks":PackedVector2Array([start,stern,centre+along*(reach-13.)]),
 		"places":places,"axis":along,"centre":centre,"berth":lane[0]}
 
-static func path(s:Dictionary,cell:int,seat:int,gate:Vector2) -> PackedVector2Array:
-	var jetty:Dictionary=survey(s).docks[cell]
+static func path(s:Dictionary,cell:int,seat:int,gate:Vector2,turn:=0) -> PackedVector2Array:
+	var jetty:Dictionary=survey(s,turn).docks[cell]
 	var planks:PackedVector2Array=jetty.planks
-	var home:=G.pos(cell)
-	var directions:=Approach.through(home,s.sites[cell].facing,gate,planks[0]-home)
+	var home:=G.pos(cell,turn)
+	var directions:=Approach.through(home,G.side(s.sites[cell].facing,turn),gate,planks[0]-home)
 	directions.append(planks[1])
 	directions.append(jetty.places[seat])
 	return directions

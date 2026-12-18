@@ -181,42 +181,42 @@ static func job(kind:String,i:int) -> int:
 	if kind in HARVEST:return GROWERS[HARVEST.find(kind)]
 	return ROLE.get(kind,OUTDOORS.get(kind,-1))
 
-static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.) -> Vector2:
+static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
 	if kind in Berths.JOBS and s.sites.has(cell):
-		return Berths.survey(s).docks[cell].places[place]-G.pos(cell)
+		return Berths.survey(s,turn).docks[cell].places[place]-G.pos(cell,turn)
 	if kind in YARDS:
-		var side:int=s.sites.get(cell,{}).get("facing",0)
+		var side:=G.side(s.sites.get(cell,{}).get("facing",0),turn)
 		var index:=maxi(1,source(kind,0,phase))
 		if kind=="barracks" and role==TRAINEE and index>=YARDS.barracks.LEAVING:
 			index=YARDS.barracks.LEAVING-1
 			if side:
 				var mark:=station(kind,s.culture,side,role,index,s.sites[cell])
-				var route:=Way.through(G.pos(cell),side,Way.entry(s,cell),mark)
+				var route:=Way.through(G.pos(cell,turn),side,Way.entry(s,cell,turn),mark)
 				var left:=((1.-phase)*Garrison.RECRUIT_SECONDS-INSIDE)*WALK
-				return Way.along(route,left/Way.span(route))-G.pos(cell)
+				return Way.along(route,left/Way.span(route))-G.pos(cell,turn)
 		return station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
 	return Vector2(34,17) if place else Vector2(-40,11)
 
 # Start a new batch at the opposite end of the bench only after
 # walking there. The last and first working poses define both marks.
-static func reset_path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
+static func reset_path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
 	var role:=job(p.kind,p.seat)
-	return PackedVector2Array([waiting(p.kind,role,p.seat,s,p.site,1.),waiting(p.kind,role,p.seat,s,p.site)])
+	return PackedVector2Array([waiting(p.kind,role,p.seat,s,p.site,1.,turn),waiting(p.kind,role,p.seat,s,p.site,0.,turn)])
 
 static func reset_ticks(s:Dictionary,p:Dictionary) -> int:
 	var path:=reset_path(s,p)
 	return ceili(path[0].distance_to(path[1])/Way.DISTANCE_PER_TICK)
 
-static func place(s:Dictionary,p:Dictionary,alpha:=0.) -> Vector2:
+static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 	if p.has("return_step"):
-		var path:=reset_path(s,p)
+		var path:=reset_path(s,p,turn)
 		return path[0].move_toward(path[1],(p.return_step+alpha)*Way.DISTANCE_PER_TICK)
 	if p.duty=="build":
 		if p.has("level_at"):return Relief.surveyor(Trades.Plans.grade(p.kind),p.level_at).foot
 		var index:=seat(Trades.Plans.crew(p.kind),p.seat)
 		return post(size_of(p.kind,s.culture),index)
 	if p.kind in Trades.JOBS or p.kind in YARDS:
-		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.))
+		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.),turn)
 	if p.kind=="fold":return Vector2(-9,8)
 	if p.kind=="store":return Vector2(-13,15)
-	return Way.entry(s,p.site)
+	return Way.entry(s,p.site,turn)

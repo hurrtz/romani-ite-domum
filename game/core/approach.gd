@@ -90,28 +90,29 @@ static func reflected(culture: int, kind: String, side: int) -> bool:
 static func direction(culture: int, kind: String, side: int) -> Vector2:
 	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
 
-static func entry(s:Dictionary,cell:int) -> Vector2:
+static func entry(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	var b:Dictionary=s.sites[cell]
-	if b.ready and b.facing>0:
+	var face:=G.side(b.facing,turn)
+	if b.ready and face>0:
 		var doors:Array=Measurements.DOORS.get(key(s.culture,b.kind),[])
 		if doors:
 			var gate:Vector3i=doors.front()
-			return Vector2(gate.x,gate.y)*direction(s.culture,b.kind,b.facing)
-	return G.pos(G.HOME+s.sites[cell].facing)*.375
+			return Vector2(gate.x,gate.y)*direction(s.culture,b.kind,face)
+	return G.pos(G.HOME+face)*.375
 
-static func landing(s:Dictionary,cell:int) -> Vector2:
-	return G.pos(G.HOME+s.sites[cell].facing)*.64
+static func landing(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	return G.pos(G.HOME+s.sites[cell].facing,turn)*.64
 
 # Leave via the assigned flag side even when the nearest tree or
 # outcrop is behind the workshop. Continue round the edge of the yard.
-static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2) -> PackedVector2Array:
-	var home:=G.pos(path[0])
-	var gate:=landing(s,path[0])
+static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2,turn:=0) -> PackedVector2Array:
+	var home:=G.pos(path[0],turn)
+	var gate:=landing(s,path[0],turn)
 	var steps:=PackedVector2Array([home+start])
 	if start!=gate:steps.append(home+gate)
-	around(steps,home,G.STEPS.find(s.sites[path[0]].facing),G.STEPS.find(path[1]-path[0]))
+	around(steps,home,G.STEPS.find(G.side(s.sites[path[0]].facing,turn)),G.STEPS.find(G.side(path[1]-path[0],turn)))
 	for i in range(1,path.size()-1):
-		steps.append(G.pos(path[i]))
+		steps.append(G.pos(path[i],turn))
 	steps.append(target)
 	return steps
 

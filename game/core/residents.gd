@@ -273,12 +273,12 @@ static func recall(town, p: Dictionary) -> void:
 
 # Measure the walk through the entrance up to the actual work position.
 # The same leg runs in reverse on the way home, even during a recall.
-static func approach_path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
-	if p.has("outing"):return Field.path(s,p)
-	var gate:=Field.Way.entry(s,p.site)
+static func approach_path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
+	if p.has("outing"):return Field.path(s,p,turn)
+	var gate:=Field.Way.entry(s,p.site,turn)
 	if p.duty=="shop" and p.kind in Berths.JOBS:
-		return Berths.path(s,p.site,p.seat,gate)
-	return Field.Way.through(G.pos(p.site),s.sites[p.site].facing,gate,Places.place(s,p))
+		return Berths.path(s,p.site,p.seat,gate,turn)
+	return Field.Way.through(G.pos(p.site,turn),G.side(s.sites[p.site].facing,turn),gate,Places.place(s,p,0.,turn))
 
 static func approach_ticks(s:Dictionary,p:Dictionary) -> float:
 	return Field.Way.ticks(s,p.site,approach_path(s,p),p.duty=="shop")

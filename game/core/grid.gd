@@ -29,25 +29,44 @@ static func seed_key(cell:int) -> int:
 	if absf(p.x)<=18 and absf(p.y)<=18:return 684+int(p.x)+37*int(p.y)
 	return 1369+cell
 
-static func project(p: Vector2) -> Vector2:
+# The stored map always has bearing zero. A quarter turn in grid
+# space preserves depth and foreshortening in an isometric projection.
+static func spin(p:Vector2,turn:int) -> Vector2:
+	match turn & 3:
+		1:return Vector2(-p.y,p.x)
+		2:return -p
+		3:return Vector2(p.y,-p.x)
+	return p
+
+static func side(step:int,turn:int) -> int:
+	if not step or not turn:return step
+	return STEPS[(STEPS.find(step)+turn)&3]
+
+static func reorient(flat:Vector2,turn:int) -> Vector2:
+	if not turn or not flat.is_finite():return flat
+	return project(spin(unproject(flat),turn))
+
+static func project(p: Vector2,turn:=0) -> Vector2:
+	if turn:p=spin(p,turn)
 	return Vector2(p.x - p.y, p.x + p.y) * HALF
 
-static func pos(cell: int) -> Vector2:
-	return project(offset(cell))
+static func pos(cell: int,turn:=0) -> Vector2:
+	return project(offset(cell),turn)
 
-static func unproject(screen: Vector2) -> Vector2:
+static func unproject(screen: Vector2,turn:=0) -> Vector2:
 	var p := screen / HALF
-	return Vector2(p.y + p.x, p.y - p.x) * 0.5
+	var point:=Vector2(p.y + p.x, p.y - p.x) * 0.5
+	return spin(point,-turn) if turn else point
 
-static func pick(screen: Vector2) -> int:
-	var p := unproject(screen)
+static func pick(screen: Vector2,turn:=0) -> int:
+	var p := unproject(screen,turn)
 	return at(roundi(p.x), roundi(p.y))
 
-static func point(line: Array, distance: float) -> Vector2:
+static func point(line: Array, distance: float,turn:=0) -> Vector2:
 	if line.size()==1:
-		return pos(line.front())
+		return pos(line.front(),turn)
 	var i := clampi(floori(distance),0,line.size()-2)
-	return pos(line[i]).lerp(pos(line[i+1]),clampf(distance-i,0,1))
+	return pos(line[i],turn).lerp(pos(line[i+1],turn),clampf(distance-i,0,1))
 
 static func near(cell: int, radius: float) -> Array:
 	var result := []

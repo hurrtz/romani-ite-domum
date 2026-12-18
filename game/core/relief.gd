@@ -102,24 +102,24 @@ static func ground(s:Dictionary,p:Vector2) -> float:
 	var third:=sample(s,x+1,y) if u>v else sample(s,x,y+1)
 	return (1.-maxf(u,v))*top+minf(u,v)*bottom+absf(u-v)*third
 
-static func lift(s:Dictionary,flat_point:Vector2) -> Vector2:
+static func lift(s:Dictionary,flat_point:Vector2,turn:=0) -> Vector2:
 	if not flat_point.is_finite():return flat_point
-	return flat_point-Vector2(0,ground(s,G.unproject(flat_point)))
+	return flat_point-Vector2(0,ground(s,G.unproject(flat_point,turn)))
 
-static func pos(s:Dictionary,cell:int) -> Vector2:
-	return G.pos(cell)-Vector2(0,s.rise[cell]) if s.has("rise") and cell>=0 and cell<G.COUNT else G.pos(cell)
+static func pos(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	return G.pos(cell,turn)-Vector2(0,s.rise[cell]) if s.has("rise") and cell>=0 and cell<G.COUNT else G.pos(cell,turn)
 
 # A vertical ray never leaves one map diagonal. The slope limit makes
 # the projected mesh strictly increasing along it, even between terraces.
-static func flatten(s:Dictionary,screen:Vector2) -> Vector2:
+static func flatten(s:Dictionary,screen:Vector2,turn:=0) -> Vector2:
 	if not s.has("rise") or not screen.is_finite():return screen
-	if is_zero_approx(ground(s,G.unproject(screen))):return screen
+	if is_zero_approx(ground(s,G.unproject(screen,turn))):return screen
 	var minimum:=screen.y
 	var maximum:=minimum+SUMMIT
 	for i in 17:
 		var y:float=(minimum+maximum)*.5
 		var at:=Vector2(screen.x,y)
-		var distance:=lift(s,at).y-screen.y
+		var distance:=lift(s,at,turn).y-screen.y
 		if absf(distance)<.0005:return at
 		if distance>0.:maximum=y
 		else:minimum=y

@@ -95,22 +95,22 @@ static func phase(job:Dictionary,time:float) -> float:
 		return lerpf(HAUL,YARD,(time-HAUL*SECONDS)/((YARD-HAUL)*SECONDS+back))
 	return minf(1.,(time-back)/SECONDS)
 
-static func head(s:Dictionary,cell:int) -> Vector2:
-	return Way.Measurements.PULLEYS[s.culture]*Way.direction(s.culture,"quarry",s.sites[cell].facing)
+static func head(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	return Way.Measurements.PULLEYS[s.culture]*Way.direction(s.culture,"quarry",G.side(s.sites[cell].facing,turn))
 
 static func ground(tip:Vector2) -> Vector2:
 	return Vector2(tip.x*.79,25.-absf(tip.x)*.17)
 
-static func route(s:Dictionary,trail:Array) -> PackedVector2Array:
-	var ridge:=G.pos(trail[-1])
-	var toward:=(G.pos(trail[-2])-ridge).normalized()
-	return Way.trail(s,trail,Way.entry(s,trail[0]),ridge+Vector2(toward.x*19,12))
+static func route(s:Dictionary,trail:Array,turn:=0) -> PackedVector2Array:
+	var ridge:=G.pos(trail[-1],turn)
+	var toward:=(G.pos(trail[-2],turn)-ridge).normalized()
+	return Way.trail(s,trail,Way.entry(s,trail[0],turn),ridge+Vector2(toward.x*19,12),turn)
 
-static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVector2Array) -> Dictionary:
-	var tip:=head(s,cell)
+static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVector2Array,turn:=0) -> Dictionary:
+	var tip:=head(s,cell,turn)
 	var foot:=ground(tip)+Vector2(-signf(tip.x)*14,8)
-	var home:=G.pos(cell)
-	var face:int=s.sites[cell].facing
+	var home:=G.pos(cell,turn)
+	var face:int=G.side(s.sites[cell].facing,turn)
 	var travel:=way
 	var walk:=1.
 	if part<CUT:
@@ -121,17 +121,17 @@ static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVec
 		travel.append_array(way.slice(1))
 		walk=1.-Waytimes.fraction(job,(part-HAUL)/(YARD-HAUL),true)
 	elif part>=YARD:
-		travel=Way.through(home,face,Way.entry(s,cell),foot)
+		travel=Way.through(home,face,Way.entry(s,cell,turn),foot)
 		walk=clampf((ENTER-part)/(ENTER-RETURN),0.,1.)
 	return {"pos":Way.along(travel,walk),"route":travel,"walk":walk}
 
-static func outing(s:Dictionary,p:Dictionary) -> PackedVector2Array:
+static func outing(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
 	var job:Dictionary=p.outing
 	var part:=phase(job,p.work_at*seconds(job))
-	var here:=motion(s,p.site,job,part,route(s,job.trail))
+	var here:=motion(s,p.site,job,part,route(s,job.trail,turn),turn)
 	var walked:=Way.first(here.route,here.walk)
 	if part>=HAUL and part<YARD:
-		var yard:=Way.through(G.pos(p.site),s.sites[p.site].facing,Way.entry(s,p.site),walked[0]-G.pos(p.site))
+		var yard:=Way.through(G.pos(p.site,turn),G.side(s.sites[p.site].facing,turn),Way.entry(s,p.site,turn),walked[0]-G.pos(p.site,turn))
 		yard.append_array(walked.slice(1))
 		return yard
 	return walked

@@ -251,3 +251,5 @@ A playtest landing requires a visible Large site beyond the border with a free f
 **Decision · 2026-12-18.** Record the last 64 local events with their plots and game times. Include completed sites, survey findings, exhausted stone, contacts and changes to the watch. Report the share of the last 60 game seconds during which a ready workshop made progress. Show the most common reason for lost time, including blocked output and missing staff. Use only observed seconds for a new workshop.
 
 One good can receive an early dispatch and early pickup on alternate turns. Keep existing site priorities, reservations, physical crews, flag limits and the usual shipment queue. Never recall a parcel in flight to switch priority. Check the [actual pickup order](priority_test.gd).
+
+**Decision · 2026-12-18.** A turn changes what the player sees. It cannot change the path to work, which entrance flag belongs to a building, how long any action takes or which shore a vessel uses.

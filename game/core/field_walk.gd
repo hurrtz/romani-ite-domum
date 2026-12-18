@@ -15,10 +15,10 @@ const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees}
 const REACH:=.75
 const NOTCH:=Vector2(0,-6)
 
-static func root(s:Dictionary,cell:int) -> Vector2:
+static func root(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	# Planting on a meadow must use the same root as the adult tree.
 	var key:=posmod(hash(Vector2i(s.seed,G.seed_key(cell))),325)
-	return G.pos(cell)+Vector2(key%25-12,floori(key/25.)-6)
+	return G.pos(cell,turn)+Vector2(key%25-12,floori(key/25.)-6)
 
 static func trim(swings:float,side:float) -> Vector2:
 	# Walk along the trunk. Set both feet before swinging, then
@@ -40,13 +40,13 @@ static func remember(p:Dictionary,b:Dictionary) -> void:
 	if b.kind=="hunter":p.outing.animal=job.animal
 	if b.kind=="lodge" and job.has("turns"):p.outing.turns=job.turns
 
-static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Vector2.INF) -> Dictionary:
+static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Vector2.INF,turn:=0) -> Dictionary:
 	var trail:Array=job.trail
 	var cell:int=trail.front()
 	if kind=="quarry":
-		return Granite.motion(s,cell,job,Granite.phase(job,time),Granite.route(s,trail))
-	var door:=Way.entry(s,cell)
-	var landing:=Way.landing(s,cell)
+		return Granite.motion(s,cell,job,Granite.phase(job,time),Granite.route(s,trail,turn),turn)
+	var door:=Way.entry(s,cell,turn)
+	var landing:=Way.landing(s,cell,turn)
 	var ends:Array=CLOCK[kind].times(job)
 	var stage:int=CLOCK[kind].phase(job,time)
 	var start:float=ends[stage-1] if stage else 0.
@@ -56,35 +56,35 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 	var walk:=1.
 	var result:={"ends":ends,"stage":stage,"start":start,"fraction":fraction}
 	if kind=="hunter":
-		var side:=Hunt.direction(job)
-		var mark:=Hunt.Herd.ground(s.wildlife[job.animal],trail.back())
-		var point:=Hunt.stand(s,job)
+		var side:=Hunt.direction(job,turn)
+		var mark:=Hunt.Herd.ground(s.wildlife[job.animal],trail.back(),turn)
+		var point:=Hunt.stand(s,job,turn)
 		var kneel:=mark+Vector2(24*side,7)
 		var flight:float=time-ends[Hunt.Phase.TRACK]
 		result.merge({"side":side,"mark":mark,"point":point,"flight":flight})
 		if stage==Hunt.Phase.STORE:
-			route=PackedVector2Array([G.pos(cell)+door,G.pos(cell)+landing])
+			route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
 			walk=1.-smoothstep(.62,.95,fraction)
 		elif stage>=Hunt.Phase.WRAP:
-			route=Way.trail(s,trail,landing,kneel)
+			route=Way.trail(s,trail,landing,kneel,turn)
 			if stage==Hunt.Phase.HOME:walk=1.-fraction
 		else:
-			route=Way.trail(s,trail,door,point)
+			route=Way.trail(s,trail,door,point,turn)
 			if stage==Hunt.Phase.LEAVE:walk=maxf(0.,(time-.16)/(ends[0]-.16))
 			if stage==Hunt.Phase.PURSUIT:
 				offset=(kneel-point)*smoothstep(Hunt.CHASE,1.3,flight)
 	else:
-		var tree:=root(s,trail.back()) if anchor==Vector2.INF else anchor
-		var side:=signf(tree.x-G.pos(trail[-2]).x)
+		var tree:=root(s,trail.back(),turn) if anchor==Vector2.INF else anchor
+		var side:=signf(tree.x-G.pos(trail[-2],turn).x)
 		result.side=side
 		result.root=tree
 		if kind=="forester":
-			route=Way.trail(s,trail,door,tree+Vector2(-13*side,2)*REACH)
+			route=Way.trail(s,trail,door,tree+Vector2(-13*side,2)*REACH,turn)
 			if stage==Trees.Phase.LEAVE:walk=maxf(0.,(time-.16)/(ends[0]-.16))
 			if stage==Trees.Phase.HOME:walk=maxf(0.,(ends.back()-time-.16)/(ends.back()-start-.16))
 		else:
 			var gate:=door if stage==Wood.Phase.LEAVE else landing
-			route=Way.trail(s,trail,gate,tree+NOTCH+(Vector2(-16*side,8)-NOTCH)*REACH)
+			route=Way.trail(s,trail,gate,tree+NOTCH+(Vector2(-16*side,8)-NOTCH)*REACH,turn)
 			match stage:
 				Wood.Phase.LEAVE:walk=maxf(0.,(time-.13)/(ends[0]-.13))
 				Wood.Phase.FALL:offset=Vector2(-4*side,2)*REACH*sin(fraction*PI)
@@ -92,7 +92,7 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 				Wood.Phase.HAUL:walk=1.-fraction
 				Wood.Phase.STORE:
 					result.tow=route
-					route=PackedVector2Array([G.pos(cell)+door,G.pos(cell)+landing])
+					route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
 					walk=1.-clampf((fraction-.27)/.58,0.,1.)
 	if stage==0:walk=Waytimes.fraction(job,walk)
 	elif kind=="forester" and stage==Trees.Phase.HOME or kind=="hunter" and stage==Hunt.Phase.HOME or kind=="lodge" and stage==Wood.Phase.HAUL:
@@ -102,13 +102,13 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 	result.pos=Way.along(route,walk)+offset
 	return result
 
-static func path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
-	if p.kind=="quarry":return Granite.outing(s,p)
+static func path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
+	if p.kind=="quarry":return Granite.outing(s,p,turn)
 	var job:Dictionary=p.outing
 	var span:float=CLOCK[p.kind].times(job).back()
-	var here:=motion(s,p.kind,job,p.work_at*span)
+	var here:=motion(s,p.kind,job,p.work_at*span,Vector2.INF,turn)
 	var walked:=Way.first(here.route,here.walk)
-	var door:=G.pos(p.site)+Way.entry(s,p.site)
+	var door:=G.pos(p.site,turn)+Way.entry(s,p.site,turn)
 	if walked[0]!=door:walked.insert(0,door)
 	if walked[-1]!=here.pos:walked.append(here.pos)
 	return walked

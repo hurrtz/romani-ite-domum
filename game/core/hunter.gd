@@ -14,13 +14,13 @@ const RELEASE:=.26
 const CHASE:=.47
 const HIDDEN:=1.12
 
-static func direction(job:Dictionary) -> float:
+static func direction(job:Dictionary,turn:=0) -> float:
 	var path:Array=job.trail
-	return signf(G.pos(path[-1]).x-G.pos(path[-2]).x)
+	return signf(G.pos(path[-1],turn).x-G.pos(path[-2],turn).x)
 
-static func stand(s:Dictionary,job:Dictionary) -> Vector2:
+static func stand(s:Dictionary,job:Dictionary,turn:=0) -> Vector2:
 	var animal:Dictionary=s.wildlife[job.animal]
-	return Herd.ground(animal,job.trail.back())+Vector2(-39*direction(job),5)
+	return Herd.ground(animal,job.trail.back(),turn)+Vector2(-39*direction(job,turn),5)
 
 static func task(job:Dictionary,elapsed:float) -> String:
 	var since:float=elapsed-times(job)[Phase.TRACK]
