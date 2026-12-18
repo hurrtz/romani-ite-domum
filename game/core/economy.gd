@@ -201,6 +201,7 @@ func needs(b: Dictionary) -> Dictionary:
 		return menu(b).cargo if s.feast_until - s.tick < 10 * HZ else {}
 	if b.kind == "yard":
 		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
+	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
 		return Book.RECIPES[b.kind].needs
 	return {}
@@ -301,7 +302,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks"]:
+		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -381,7 +382,8 @@ func dispatch() -> void:
 				for good in target:
 					var want: int = target[good]
 					if b.ready and Book.RECIPES.has(b.kind):
-						want *= 2
+						if b.kind not in Geology.MINES or Geology.left(s,cell)>Book.RECIPES[b.kind].units:
+							want *= 2
 					var remaining := want - input_count(cell, good) - incoming(cell, good)
 					for n in range(remaining):
 						var src := source_for(cell, good)
@@ -481,6 +483,7 @@ func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready or b.paused or not Assignments.ready(b) or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
+	if b.kind in Geology.MINES and not Geology.left(s,cell):return false
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	return full_store(cell)=="" and missing(cell).is_empty()
 
@@ -674,6 +677,7 @@ func work(cell: int) -> void:
 	b.progress += STEP * rate(b.kind)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
+		if b.kind in Geology.MINES:Geology.extract(self,cell)
 		deposit(b,Book.products(b.kind))
 		if b.kind == "lodge":
 			Woodland.finish(self,b)

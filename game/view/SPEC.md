@@ -111,7 +111,7 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 
 **Decision · 2026-12-18.** Draw a planned road in sections. Indicate the direction and severity of changing height. Show a level pace estimate adjusted for the grade and paving in each direction. Keep road previews, turns, team order and goods on the same terrain.
 
-**Decision · 2026-12-18.** Show striped mountain ground before the assay and distinguish iron and copper afterwards. Fit mist to the terrain’s own surface. Conceal wildlife and detail on unseen ground. Keep remembered terrain dim. Hoist a tower’s signal when its scout arrives and lower it on departure. [Check all four towers](lookout_test.gd).
+**Decision · 2026-12-18.** Show striped mountain ground before the assay and show the mineral and remaining units on each surveyed plot afterwards. Keep the zero on an exhausted site once its mine is cleared. Fit mist to the terrain’s own surface. Conceal wildlife and detail on unseen ground. Keep remembered terrain dim. Hoist a tower’s signal when its scout arrives and lower it on departure. [Check all four towers](lookout_test.gd).
 
 **Decision · 2026-12-18.** Size a doorway against the people using it. The watch post should still read as a tower while the Harbour Hall remains the broadest landmark on its street. Check all the moving [door apertures](doors_test.gd), then walk guards up to each [watch post](watch_post_test.gd) in all four orientations. Keep the same threshold for the plan, the final scaffold course and the finished building.
 

@@ -72,6 +72,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		return Plans.grading(b) or town.missing(cell).is_empty()
 	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
 		return false
+	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return false
 	if b.progress>0:
 		return true
 	match b.kind:

@@ -81,6 +81,7 @@ func status(cell: int) -> String:
 		return "Add a flag on the neighbouring road" if s.roads.has(front(cell)) else "Clear a plot beside this building"
 	if not connected(cell):
 		return "Needs a road to the hall"
+	if b.ready and b.kind in Geology.MINES and not Geology.left(s,cell):return "Seam depleted"
 	var staffing := Assignments.status(b)
 	if staffing:
 		return staffing

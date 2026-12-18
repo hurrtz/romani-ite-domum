@@ -19,6 +19,7 @@ static func reason(town, cell:int, b:Dictionary, working:bool) -> int:
 	if working:return Use.WORK
 	if b.paused:return Use.PAUSED
 	if not town.connected(cell):return Use.ROAD
+	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return Use.FIELD
 	if town.full_store(cell)!="":return Use.FULL
 	if not town.missing(cell).is_empty():return Use.GOODS
 	if b.kind in ["lodge","quarry","hunter"] and not b.has("crew") and not b.has("vacancy"):return Use.FIELD

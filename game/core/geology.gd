@@ -2,6 +2,7 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const MINES:=["mine","copperpit"]
+const Book=preload("catalog.gd")
 const LABEL:={"mine":"Iron","copperpit":"Copper"}
 
 # Read the undisturbed island. Clearing trees or grading a foundation
@@ -41,13 +42,50 @@ static func formations(s:Dictionary) -> Dictionary:
 				count+=1
 	return veins
 
+# Measure reserves in units of ore, rounded to whole mine shifts. Only
+# changes are saved. A cleared pit still sits over the same deposit.
+static func capacity(s:Dictionary,cell:int) -> int:
+	var lots:int=[20,40,60][s.options.resources]+posmod(hash(Vector2i(s.seed,G.seed_key(cell))),17)
+	return lots*2
+
+static func left(s:Dictionary,cell:int) -> int:
+	if s.has("ore_left") and s.ore_left.has(cell):return s.ore_left[cell]
+	return capacity(s,cell)
+
+static func spent(s:Dictionary,b:Dictionary) -> bool:
+	# The recipe interface knows the site record but not its grid address.
+	# Equal stocks at two different mines must not share a reserve.
+	for n in s.get("ore_left",{}):
+		if s.ore_left[n]==0 and is_same(s.sites.get(n),b):return true
+	return false
+
+static func extract(town,cell:int) -> void:
+	var s:Dictionary=town.s
+	var kind:String=s.sites[cell].kind
+	var units:int=Book.RECIPES[kind].units
+	var remaining:=left(s,cell)-units
+	assert(remaining>=0)
+	if not s.has("ore_left"):s.ore_left={}
+	s.ore_left[cell]=remaining
+	if not remaining:
+		town.notice("Land",cell,LABEL[kind]+" seam depleted")
+		town.revision+=1
+
 static func issue(town,cell:int,kind:String) -> String:
 	if not town.veins.has(cell):return "Choose striped mountain ground"
 	var ore:String=town.s.get("assays",{}).get(cell,"")
 	if ore=="":return "Send a geologist from a flag to test this ground"
+	if not left(town.s,cell):return "This seam is depleted"
 	return "" if ore==kind else "Only %s was found here"%LABEL[ore].to_lower()
 
 static func valid(s:Dictionary) -> bool:
+	if not s.get("ore_left",{}) is Dictionary:return false
+	for cell in s.get("ore_left",{}):
+		var units=s.ore_left[cell]
+		if not cell is int or not s.land.has(cell) or not units is int:return false
+		if units<0 or units%2 or units>=capacity(s,cell):return false
+		var b:Dictionary=s.sites.get(cell,{})
+		if b.get("kind") in MINES and units==0 and (not b.ready or b.progress!=0.):return false
 	if not s.has("assays"):return true
 	if not s.assays is Dictionary or s.assays.size()>s.land.size():return false
 	var veins:=formations(s)

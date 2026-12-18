@@ -488,9 +488,10 @@ func detail(on,p: Vector2) -> void:
 		var ore:String=s.get("assays",{}).get(pin,"")
 		if ore:
 			Pen.icon(on,"ore" if ore=="mine" else "malachite",spot.get_center(),63.)
-			status="Surveyed by a geologist"
-			description="Build a "+Book.NAMES[ore].to_lower()+" here once the site is within your border."
-			if not on.game.watching and sim.territory.has(pin):
+			var units:int=sim.Geology.left(s,pin)
+			status="%d ore remaining"%units if units else "Seam depleted"
+			description="Build a "+Book.NAMES[ore].to_lower()+" here once the site is within your border." if units else "Survey another ridge. This ground is open for other buildings."
+			if units and not on.game.watching and sim.territory.has(pin):
 				command="choose/"+ore
 				action="Plan mine"
 		else:

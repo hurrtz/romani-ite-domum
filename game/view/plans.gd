@@ -160,11 +160,19 @@ func mountain(sim,cell:int,show_all:bool) -> void:
 	if sample:
 		var gem:="malachite" if sample=="copperpit" else "ore"
 		var tone:=Color("8de2c4") if gem=="malachite" else Color("f6ae75")
-		draw_line(p,p-Vector2(0,20),Color("352632"),5.)
-		draw_line(p,p-Vector2(0,20),Color("e1aa6d"),2.)
-		draw_circle(p-Vector2(0,21),14.,Color("20323b"))
-		draw_arc(p-Vector2(0,21),13.,0.,TAU,20,tone,1.8,true)
-		Pen.icon(self,gem,p-Vector2(0,21),22.)
+		var units:int=sim.Geology.left(sim.s,cell)
+		if not units:tone=Color("b1aba0")
+		# Keep the count readable from chart zoom to a close-up.
+		var zoom:float=game.magnification
+		draw_set_transform(p.round(),0.,Vector2.ONE*clampf(zoom,.89,1.32)/zoom)
+		draw_line(Vector2.ZERO,Vector2(0,-15),Color("352632"),5.)
+		draw_line(Vector2(-1,0),Vector2(-1,-15),Color("e1aa6d"),2.)
+		var box:=Rect2(-27,-34,54,24)
+		draw_rect(box,Color("19282c"))
+		draw_rect(box.grow(-1),tone,false,1.)
+		Pen.icon(self,gem,Vector2(-14,-22),20.)
+		draw_string(game.hud.heavy,Vector2(-4,-17),str(units),HORIZONTAL_ALIGNMENT_CENTER,29,14,tone)
+		draw_set_transform(Vector2.ZERO)
 	else:
 		var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
 		draw_colored_polygon(base,Color("282337cd"))

@@ -25,6 +25,7 @@ static func detail(town,cell:int) -> String:
 	if b.kind in Book.HOMES:
 		return "%d / %d fed"%[town.servings(b,town.s.tick),Book.HOMES[b.kind]]
 	if b.kind=="hall":return "%d deliveries"%town.s.deliveries
+	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return "Seam depleted"
 	if b.kind in Book.RECIPES:
 		if town.rack_full(cell):return "Output full"
 		if town.stocked(cell):return "Hall stocked"

@@ -149,7 +149,7 @@ static func advance(town) -> void:
 				var kind:String=town.veins[trip.target]
 				s.assays[trip.target]=kind
 				town.revision+=1
-				town.notice("Land",trip.target,"Geologist found "+Lands.LABEL[kind].to_lower()+" ore","discovery")
+				town.notice("Land",trip.target,"Geologist found %d %s ore"%[Lands.left(s,trip.target),Lands.LABEL[kind].to_lower()],"discovery")
 				if extend(town,trip):continue
 			turn(trip)
 		else:
