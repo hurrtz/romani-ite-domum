@@ -124,7 +124,7 @@ const DESCRIPTIONS := {
 	"picket":"One sentry claims a radius of 5.2 plots and can send scouts.",
 	"lookout":"A resident scout sees 15 plots away without extending the border.",
 	"post": "Two guards can claim a radius of 6.9 plots.",
-	"barracks":"Two trainers send one new guard to the Hall. Staff border posts to claim land.",
+	"barracks":"One instructor stays here. Each graduate joins the Hall reserve.",
 	"fort":"Four guards can claim a radius of 9.1 plots.",
 	"citadel":"Seven guards can claim a radius of 11.8 plots.",
 	"light": "Lights the way home for the island fleet.",
@@ -204,7 +204,14 @@ const GARRISONS := {
 	"fort":{"capacity":4,"reach":7.6},
 	"citadel":{"capacity":7,"reach":8.8}
 }
-const RECRUIT := {"bread":1,"ale":1,"leather":1}
+const WEAPONS := {"sword":"Swordsman","longbow":"Bowman"}
+const RECRUIT := {"bread":1,"ale":1,"buckler":1,"mail":1,"helm":1,"boots":1}
+
+static func outfit(b:Dictionary) -> Dictionary:
+	var kit:=RECRUIT.duplicate()
+	kit[b.get("weapon","sword")]=1
+	return kit
+
 const RECIPES := {
 	"shieldmaker":{"needs":{"board":1,"leather":1},"out":"buckler","units":3,"seconds":16},
 	"swordsmith":{"needs":{"iron":1,"coal":1},"out":"sword","units":3,"seconds":21},

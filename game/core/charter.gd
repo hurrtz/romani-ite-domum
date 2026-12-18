@@ -136,7 +136,7 @@ func status(cell: int) -> String:
 		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
 		"market": return "Packing the order"
 		"inn": return "Preparing the "+menu(b).name.to_lower()
-		"barracks": return "Recruiting a guard"
+		"barracks": return "Training a "+Book.WEAPONS[b.get("weapon","sword")].to_lower() if Assignments.ready(b) else "Waiting for a trainee"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if full_store(cell)!="":

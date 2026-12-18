@@ -263,6 +263,7 @@ static func valid(s: Dictionary) -> bool:
 		var g = s.guards[id]
 		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
 			return false
+		if g.get("arm","sword") not in Book.WEAPONS:return false
 		if g.has("stand"):
 			var kind:String=s.sites[g.station].kind
 			if not g.stand is int or g.stand<0 or not kind in Book.GARRISONS or g.get("path")!=[]:

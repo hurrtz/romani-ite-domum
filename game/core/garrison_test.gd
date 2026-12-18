@@ -59,7 +59,7 @@ func training() -> void:
 	sim.begin(144,"village",3)
 	var camp := G.at(-2,2)
 	var fort := G.at(2,2)
-	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"leather":3,"tools":1})
+	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"boots":3,"buckler":3,"mail":3,"helm":3,"sword":3,"tools":1})
 	sim.s.sites[G.HOME].stock.bread+=18
 	assert(sim.build(camp,"barracks") == "")
 	assert(sim.build(fort,"fort") == "")
@@ -86,7 +86,7 @@ func training() -> void:
 	assert(Watch.roster(sim.s,fort).size() == 4)
 	assert(Watch.roster(sim.s,G.HOME).size() == 2)
 	assert(sim.s.guards.size() == Watch.capacity(sim))
-	assert(sim.s.sites[camp].output == 2 and sim.total_stock().leather == 1)
+	assert(sim.s.sites[camp].output == 2 and sim.total_stock().boots == 1)
 	assert(sim.total_stock().coin == 0)
 	for g in Watch.roster(sim.s,fort):
 		assert(g.xp == 1 and g.trained == 1 and Watch.rank(g) == 0)

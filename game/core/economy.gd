@@ -159,6 +159,20 @@ func provision(cell: int, good: String) -> String:
 	b.stocking = good
 	return ""
 
+func train_as(cell:int,weapon:String) -> String:
+	var b:Dictionary=s.sites.get(cell,{})
+	if b.get("kind")!="barracks" or not b.ready or b.closing or weapon not in Book.WEAPONS:
+		return "Choose a working barracks and a weapon"
+	# Once the resident leaves home, changing the order only affects
+	# the following class. Never swap equipment during a drill.
+	if b.progress>0 or b.get("crew",[]).size()==2:
+		if b.get("weapon","sword")==weapon:b.erase("next_weapon")
+		else:b.next_weapon=weapon
+	else:
+		b.weapon=weapon
+		b.erase("next_weapon")
+	return ""
+
 func needs(b: Dictionary) -> Dictionary:
 	if not b.ready:
 		return Book.COST[b.kind]
@@ -171,7 +185,7 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind=="store":
 		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
-		return Book.RECRUIT if s.guards.size() < Garrison.capacity(self) else {}
+		return Book.outfit(b) if s.guards.size() < Garrison.capacity(self) else {}
 	if not s.mission.is_empty() and is_same(s.sites[s.mission.post],b):
 		return Expedition.supplies(s)
 	if b.kind in Book.GARRISONS and b.train:
@@ -193,7 +207,7 @@ func needs(b: Dictionary) -> Dictionary:
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion"] else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion","barracks"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -286,7 +300,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion"]:
+		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks"]:
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -376,7 +390,10 @@ func dispatch() -> void:
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
 		for out in Book.products(b.kind):
-			var space := STORE_LIMIT - amount(G.HOME, out) - incoming(G.HOME, out)
+			# Save raw materials for construction. The workshops also
+			# hold a rack locally and can supply the next class directly.
+			var limit:=4 if out in Book.SHELVES.Gear else STORE_LIMIT
+			var space := limit - amount(G.HOME, out) - incoming(G.HOME, out)
 			for n in range(mini(available(cell, out), space)):
 				request(cell, G.HOME, out)
 				if s.freight.size() >= capacity:
@@ -499,12 +516,18 @@ func work(cell: int) -> void:
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
-			consume(b,Book.RECRUIT)
+			consume(b,Book.outfit(b))
 			b.progress = 0.0
 			b.output += 1
 			Garrison.recruit(s,G.HOME,route(cell,G.HOME))
-			Residents.watch(s,s.guards.back(),b.crew.back())
-			notify("%s joined the watch" % Garrison.full_name(s,s.guards.back()),"recruit")
+			var guard:Dictionary=s.guards.back()
+			guard.arm=b.get("weapon","sword")
+			Residents.watch(s,guard,b.crew.back())
+			Assignments.end_class(self,b)
+			if b.has("next_weapon"):
+				b.weapon=b.next_weapon
+				b.erase("next_weapon")
+			notify("%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
 		return
 	if b.kind == "yard":
 		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
@@ -618,7 +641,8 @@ func advance() -> void:
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]
 		if b.has("crew") and b.paused:
-			Assignments.release(self,b)
+			if b.ready and b.kind=="barracks":Assignments.end_class(self,b)
+			else:Assignments.release(self,b)
 		# The last step onto the scaffold takes this tick. Turning the
 		# winch starts on the next one, including after a paused job.
 		if not b.ready and b.has("crew") and b.crew.any(func(id):return s.people[id].since==s.tick):
@@ -626,7 +650,7 @@ func advance() -> void:
 		var before: float=b.progress
 		work(cell)
 		# Each production batch or work order ends at its own door.
-		if b.ready and b.has("crew") and before>0 and b.progress==0:
+		if b.ready and b.kind!="barracks" and b.has("crew") and before>0 and b.progress==0:
 			Assignments.release(self,b,true)
 	Garrison.advance(self)
 	Expedition.advance(self)

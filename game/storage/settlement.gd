@@ -72,7 +72,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
 	if p.seat<0 or not s.land.has(p.site): return false
 	if p.phase=="watch":
-		return p.duty=="watch" and p.role==Trades.WATCH and p.trade==Trades.WATCH and p.site==G.HOME
+		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
 	if p.duty=="flag":
 		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
 	if p.duty=="field":
@@ -80,13 +80,15 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	elif p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
 		return false
 	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
-	if p.duty!="field" and (p.seat>=jobs.size() or p.role!=jobs[p.seat]): return false
+	var earlier:bool=p.duty=="shop" and p.kind=="barracks" and p.seat==1 and p.role==Trades.WATCH
+	if not earlier and p.duty!="field" and (p.seat>=jobs.size() or p.role!=jobs[p.seat]): return false
 	if p.phase in ["fetch","collect"]:
 		if p.trade!="" or p.role not in Trades.KIT: return false
 		var kit: String=Trades.KIT[p.role]
 		claims[kit]-=1
 		return claims[kit]>=0
 	if p.phase not in ["out","ready","back"]: return false
+	if p.role==Trades.TRAINEE:return p.trade=="" and p.duty=="shop" and p.kind=="barracks"
 	# A cancelled apprentice walks home before collecting any tool.
 	return p.role==Trades.WATER or p.trade==p.role or (p.phase=="back" and p.trade=="")
 
@@ -109,6 +111,8 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 	var seen:={}
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]
+		for key in ["weapon","next_weapon"]:
+			if b.has(key) and (b.kind!="barracks" or not b.ready or b[key] not in Book.WEAPONS):return false
 		if b.has("hiring") or b.has("builders"): return false
 		if b.has("founding") and (not is_same(b.founding,true) or b.kind not in Book.RESIDENTS or not b.ready): return false
 		if b.kind in Book.RESIDENTS and b.ready:
@@ -125,7 +129,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.closing or not b.crew is Array or b.crew.is_empty() or not b.get("present") is int or b.present<0:
 			return false
 		var jobs:=Assignments.jobs(b)
-		if b.crew.size()!=jobs.size() and (b.ready or b.crew.size()!=1): return false
+		if b.crew.size()!=jobs.size() and (b.crew.size()!=1 or (b.ready and b.kind!="barracks")):return false
 		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
 	return not seen.is_empty() and seen.size()==s.people.size()
 
@@ -148,6 +152,7 @@ static func guards(s: Dictionary, assigned: Dictionary) -> bool:
 		var id=g.get("resident")
 		if not id is int or not s.people.has(id) or assigned.has(id): return false
 		if s.people[id].phase!="watch" or s.people[id].seat!=g.id: return false
+		if (s.people[id].trade==Trades.BOW)!=(g.get("arm","sword")=="longbow"):return false
 		assigned[id]=true
 	return true
 

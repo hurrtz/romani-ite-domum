@@ -108,6 +108,7 @@ func migrate(envelope: Dictionary) -> bool:
 				for key in FAIR_KITS:
 					if not town.equipment.has(key):
 						town.equipment[key]=1
+			if envelope.version>=6 and not preload("old_classes.gd").upgrade(town):return false
 			if envelope.version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
 				return false
 		envelope.version = VERSION

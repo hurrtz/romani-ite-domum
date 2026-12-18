@@ -23,11 +23,11 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	g.resident=id
 	p.erase("work_at")
 	p.erase("outing")
-	p.trade=Trades.WATCH
-	p.tool=Trades.KIT[Trades.WATCH]
+	p.trade=Trades.BOW if g.get("arm","sword")=="longbow" else Trades.WATCH
+	p.tool=Trades.KIT[p.trade]
 	p.phase="watch"
 	p.duty="watch"
-	p.role=Trades.WATCH
+	p.role=p.trade
 	p.seat=g.id
 	p.site=G.HOME
 	p.path=[]
