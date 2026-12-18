@@ -41,6 +41,19 @@ func modal_panel() -> void:
 		"arrival": game.Logbook.arrival(self)
 		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
 		"cut": preload("road_card.gd").confirm(self)
+		"landing":
+			var rect:=Rect2(size/2-Vector2(292,166),Vector2(584,332))
+			window(rect,"Found a second Harbour Hall?")
+			var plan:Dictionary=sim.landing(game.selected)
+			if plan:
+				Pen.miniature(self,"hall",sim.s.culture,Rect2(rect.position+Vector2(21,75),Vector2(172,154)),1.02)
+				var residents:int=Book.RESIDENTS[plan.kind]
+				var description:="The new settlement starts with housing for %d residents, two mules and this island’s opening supplies. Each Hall keeps its own goods. Connect them by road to share supplies."%residents
+				lines(description,rect.position.x+210,rect.position.y+100,337,16,IVORY,23)
+				button(Rect2(rect.position+Vector2(253,252),Vector2(302,50)),"Found Harbour Hall","foundhall",true)
+			else:
+				lines("This landing is no longer available.",rect.position.x+28,rect.position.y+112,475)
+			button(Rect2(rect.position+Vector2(28,252),Vector2(208,50)),"Cancel","close")
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")

@@ -71,16 +71,16 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		var sill:=Doors.entry(s,cell)
 		var walk:=G.pos(road)-G.pos(cell)-sill
 		var distance:=walk.length()
-		if p.home==G.HOME:return sill+walk.normalized()*maxf(0.,distance-16.)
+		if G.hall(s,p.home):return sill+walk.normalized()*maxf(0.,distance-16.)
 		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
 	if p.home==cell:
 		return Doors.entry(s,cell)
 	if p.site==cell:
-		return HITCH[p.id%4] if p.home==G.HOME else station(s,p)
+		return HITCH[p.id%4] if G.hall(s,p.home) else station(s,p)
 	if cell==G.HOME: return Doors.entry(s,cell)
 	if s.sites.has(cell):
 		return Doors.entry(s,cell)
-	if p.home==G.HOME: return HITCH[p.id%4]
+	if G.hall(s,p.home): return HITCH[p.id%4]
 	return PLACES[p.seat%3]
 
 # The ordinary road ends at the flag. On the shared last leg, walk
@@ -112,7 +112,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	# its one street entrance and going round to the assigned station.
 	var leaving:bool=u<APPROACH and path.front()==p.site
 	var arriving:bool=remaining<APPROACH and path.back()==p.site
-	if (leaving or arriving) and p.home!=G.HOME and p.duty!="flag" and s.sites.has(p.site):
+	if (leaving or arriving) and not G.hall(s,p.home) and p.duty!="flag" and s.sites.has(p.site):
 		var d:=u if leaving else remaining
 		var gate:=Doors.entry(s,p.site)
 		if Residents.outside(p):
@@ -144,11 +144,11 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	return Way.street(path,u,from,to,shoulder,rails)
 
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
-	if p.phase=="collect": return G.pos(G.HOME)+Doors.entry(s,G.HOME)
+	if p.phase=="collect": return G.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
 	if p.phase=="idle": return G.pos(p.home)+stop(s,p,p.home)
 	if p.phase=="ready" and p.get("duty")=="field":return Patrol.motion(s,s.patrols[p.site],alpha)
 	if p.path.is_empty(): return G.pos(p.site)+stop(s,p,p.site)
-	var u:=Residents.distance(s,p,alpha,1.7 if p.home==G.HOME else Residents.PACE)
+	var u:=Residents.distance(s,p,alpha,1.7 if G.hall(s,p.home) else Residents.PACE)
 	return point(s,p,u)
 
 static func collect(on, items: Array) -> void:
@@ -156,7 +156,7 @@ static func collect(on, items: Array) -> void:
 	var alpha: float=on.fraction
 	var in_care:={}
 	for p in s.people.values()+s.mules:
-		var animal: bool=p.home==G.HOME
+		var animal: bool=G.hall(s,p.home)
 		if p.phase in ["carry","watch","idle"] or p.since>s.tick:
 			continue
 		if p.phase=="ready" and not animal and p.duty not in ["flag","field"]:
@@ -201,7 +201,7 @@ static func collect(on, items: Array) -> void:
 			facing=Brigade.facing(Patrol.motion(s,trip,alpha+.05)-loc)
 			beat=floori((s.tick+alpha)*1.25)%8
 		elif p.phase=="collect":
-			Doors.open_gate(on,G.HOME,1.0)
+			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
 			continue
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat])
@@ -233,7 +233,7 @@ static func draw(on, item: Array) -> void:
 	var dir: int=item[4]
 	var beat: int=item[5]
 	var walking: bool=not p.path.is_empty()
-	if p.home==G.HOME:
+	if G.hall(s,p.home):
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
 		return
 	var model: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]

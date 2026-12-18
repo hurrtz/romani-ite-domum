@@ -353,6 +353,9 @@ func world_tip() -> void:
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return
+	if game.winter and not game.watching and game.tool in ["","plots"] and sim.landing(cell):
+		tooltip("Large plot  ·  Found a second Harbour Hall",pointer,MINT)
+		return
 	if game.tool=="plant":
 		var hut: int = game.nursery
 		if sim.s.plots.get(cell)==hut:

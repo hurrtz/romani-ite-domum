@@ -192,7 +192,7 @@ func chest(on, x: float, y: float) -> void:
 			var number: int=[free,held.get(key,0),used.get(key,0)][j]
 			var color: Color=on.FAINT if j else (on.MINT if free else on.ORANGE)
 			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,30)),15,color)
-	var crates: int=on.sim.available(G.HOME,"tools")
+	var crates: int=on.sim.Residents.stores(on.sim,"tools")
 	var roles: Array=[]
 	for job in Trades.KIT:
 		if Trades.KIT[job]==kit: roles.append(job)
@@ -201,7 +201,7 @@ func chest(on, x: float, y: float) -> void:
 	var need: int=waiting.get(kit,0)
 	on.write("Waiting sites   %d"%need,x+718,y+616,15,on.ORANGE if need else on.FAINT,on.normal,on.R,206)
 	var wooden:bool=kit in Trades.WOODEN
-	var stock:int=on.sim.available(G.HOME,"woodkit")
+	var stock:int=on.sim.Residents.stores(on.sim,"woodkit")
 	var ordered:bool=kit in s.get("tool_orders",[])
 	var source:="woodkit" if wooden else "tools"
 	var tip:="From the tool joinery or smithy" if wooden else "From the smithy"

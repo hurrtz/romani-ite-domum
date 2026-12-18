@@ -24,7 +24,7 @@ func change_watch(game, action: String, arg: String) -> void:
 	var station: int = game.selected
 	var s: Dictionary = sim.s
 	if action == "change" and game.modal == "garrison":
-		var standby := Watch.roster(s,G.HOME)
+		var standby := Watch.roster(s,sim.depot(station))
 		var present := Watch.roster(s,station)
 		outgoing = present.front().id if present.size()==1 else -1
 		reserve = standby.front().id if standby.size()==1 else -1
@@ -38,7 +38,7 @@ func change_watch(game, action: String, arg: String) -> void:
 		"depart": outgoing = int(arg)
 		"reserve": reserve = int(arg)
 		"page":
-			var count := ceili(Watch.roster(s,G.HOME).size()/float(PAGE))
+			var count := ceili(Watch.roster(s,sim.depot(station)).size()/float(PAGE))
 			reserve_page = posmod(reserve_page + int(arg),maxi(1,count))
 			reserve = -1
 		"relieve":

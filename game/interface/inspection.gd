@@ -36,7 +36,7 @@ static func foresters(on, sim, cell: int, p: Vector2) -> void:
 
 static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
-	if cell == G.HOME:
+	if b.kind=="hall":
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
 	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" or (b.ready and b.kind=="store"):
 		return sim.status(cell)
@@ -58,13 +58,13 @@ static func details(sim, cell: int) -> String:
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
 	if b.kind=="barracks":
-		return "Town guards   %d / %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.capacity(sim),Watch.roster(sim.s,G.HOME).size()]
+		return "Town guards   %d / %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.capacity(sim),Watch.roster(sim.s,sim.depot(cell)).size()]
 	if b.has("crew") and not sim.Assignments.ready(b):
 		var present: int=sim.Assignments.count(b)
 		var traveling: int=b.crew.size()-present
 		return "%d / %d here   ·   %d on the way" % [present,b.crew.size(),traveling]
 	if b.kind in Book.GARRISONS:
-		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,G.HOME).size()]
+		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,sim.depot(cell)).size()]
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.Fair.active(sim.s,cell)
@@ -184,7 +184,7 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x+131,y+134,210,28),label,"workforce",false,"  ·  ".join(jobs)+"   ·   J","person",14)
 	elif b.has("family"):
 		on.button(Rect2(x+131,y+134,210,28),"%d residents"%b.family.size(),"census/"+str(cell),false,"Meet this household","person",14)
-	elif cell==G.HOME:
+	elif b.kind=="hall":
 		on.button(Rect2(x+131,y+134,102,28),"Census","census",false,"All residents   ·   N","person",14)
 		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Fit and inspect equipment","tools",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
@@ -208,13 +208,13 @@ static func draw(on, cell: int) -> void:
 		on.progress_bar(Rect2(x+22,y+205,326,7),filled,tone)
 	on.write(details(sim,cell),x+23,y+237,15,on.IVORY)
 	var mark := Vector2(x+22,y+252)
-	if cell == G.HOME:
-		stores(on,mark)
+	if b.kind=="hall":
+		stores(on,mark,cell)
 	else:
 		local(on,cell,mark)
 	controls(on,cell,Vector2(x+22,y+424))
 
-static func stores(on, p: Vector2) -> void:
+static func stores(on, p: Vector2,cell:int) -> void:
 	var shelf: String = on.game.shelf
 	var tabs:=Book.SHELVES.keys()
 	for i in tabs.size():
@@ -225,9 +225,9 @@ static func stores(on, p: Vector2) -> void:
 	var list: Array = Book.SHELVES[shelf]
 	for i in list.size():
 		var good: String = list[i]
-		var count: int = on.sim.amount(G.HOME,good)
+		var count: int = on.sim.amount(cell,good)
 		var rect := Rect2(p+Vector2((i%3)*110,59+floori(i/3.0)*36),Vector2(106,33))
-		var tooltip := "%s in store   ·   %d assigned" % [Book.GOODS[good],count-on.sim.available(G.HOME,good)]
+		var tooltip := "%s in store   ·   %d assigned" % [Book.GOODS[good],count-on.sim.available(cell,good)]
 		var hot: bool = on.register(rect,"stock/"+good,tooltip)
 		on.plate(rect,on.JADE if hot else on.OCEAN)
 		Pen.icon(on,good,rect.position+Vector2(21,19),25)
@@ -377,7 +377,7 @@ static func controls(on, cell: int, p: Vector2) -> void:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Visiting Gullhaven  ·  Return","visit",true)
 	elif sim.Fair.locked(sim.s,cell):
 		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
-	elif cell == G.HOME:
+	elif b.kind=="hall":
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Stock and trade","ledger",false,"","chart")
 	elif not b.closing:
 		if b.ready and b.kind in Book.GARRISONS:

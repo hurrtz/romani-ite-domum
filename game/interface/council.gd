@@ -21,7 +21,7 @@ func garrison_panel() -> void:
 	Pen.house(self,b.kind,Vector2(x+87,y+187),sim.s.culture,0.97)
 	write("%d of %s filled" % [here.size(),Book.numbered(cap,"bed")],x+158,y+111,21,IVORY,display)
 	var change := Watch.incoming(sim.s,cell)
-	var waiting := "%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,G.HOME).size()]
+	var waiting := "%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,sim.depot(cell)).size()]
 	if not change.is_empty():
 		waiting = "Relief on the way  ·  "+Watch.full_name(sim.s,change)
 	write(waiting,x+158,y+142,16,FAINT)
@@ -320,7 +320,7 @@ func relief_panel() -> void:
 	var s: Dictionary = sim.s
 	var state = game.council
 	var here := Watch.roster(s,game.selected)
-	var standby := Watch.roster(s,G.HOME)
+	var standby := Watch.roster(s,sim.depot(game.selected))
 	var rows := clampi(maxi(here.size(),standby.size()),3,state.PAGE)
 	if here.is_empty() or standby.is_empty():
 		rows = state.PAGE

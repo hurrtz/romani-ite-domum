@@ -658,6 +658,12 @@ func act(command: String) -> void:
 			tool=arg
 		"recallfield":
 			sim.Patrol.recall(sim,selected)
+		"foundhall":
+			if watching or not winter or modal!="landing":return
+			var why:=str(sim.found_hall(selected))
+			modal=""
+			if why:tell(why)
+			else:tell("Second Harbour Hall founded")
 		"plots":
 			var open:=tool!="plots"
 			reset_tools()
@@ -1035,7 +1041,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			if sim.s.plots.has(cell):
 				reason = sim.Forester.cancel(sim,cell)
 			elif sim.s.sites.has(cell):
-				if cell == G.HOME:
+				if G.hall(sim.s,cell):
 					reason = "The harbour hall must stay"
 				else:
 					selected = cell
@@ -1054,6 +1060,9 @@ func world_click(cell: int, repeat: bool) -> void:
 				act("landmark/%d" % cell)
 			elif sim.s.plots.has(cell):
 				selected = sim.s.plots[cell]
+			elif winter and sim.landing(cell):
+				selected=cell
+				modal="landing"
 			elif sim.s.stumps.has(cell) and not sim.open_land.has(cell):
 				selected = sim.Forester.coverage(sim,[cell]).hut
 				if selected<0:
