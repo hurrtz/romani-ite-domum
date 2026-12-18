@@ -6,7 +6,7 @@ const Calendar = preload("calendar.gd")
 const HZ := Calendar.HZ
 const STEP := 1.0 / HZ
 const LOCAL_LIMIT := 6
-const STORE_LIMIT := 32
+const GEAR_LIMIT := 4
 const SUPPER := 42 * HZ
 
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
@@ -411,6 +411,14 @@ func dispatch() -> void:
 			Surplus.book(self,cell,s.sites[cell])
 	if s.freight.size()>=capacity:
 		return
+	# The Hall accepts everything, so the workshops never run out of
+	# things to send. While any order is on the road, surplus leaves
+	# half of the consignments free for the next one.
+	var moving:=surplus_on_the_road()
+	var room:=capacity if moving==s.freight.size() else capacity/2
+	var spare: int=room-s.freight.size()
+	if spare<=0:
+		return
 	# When all slots fill, start next time after the last supplier.
 	# Always restarting at the first lodge can starve a distant workshop.
 	var cells: Array = s.sites.keys()
@@ -421,17 +429,28 @@ func dispatch() -> void:
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
 			continue
 		for out in Book.products(b.kind):
-			# Save raw materials for construction. The workshops also
-			# hold a rack locally and can supply the next class directly.
-			var limit:=4 if out in Book.SHELVES.Gear else STORE_LIMIT
+			# The Hall has room for every ordinary good. A hidden ceiling
+			# here once left full racks that nobody came to collect. Only
+			# gear waits for a call: four pieces of a kind are enough.
 			var home:=depot(cell)
-			var space := limit - amount(home, out) - incoming(home, out)
-			for n in range(mini(available(cell, out), space)):
+			var space:=available(cell,out)
+			if out in Book.SHELVES.Gear:
+				space=mini(space,GEAR_LIMIT-amount(home,out)-incoming(home,out))
+			for n in range(space):
 				request(cell, home, out)
-				if s.freight.size() >= capacity:
+				spare-=1
+				if s.freight.size() >= capacity or spare<=0:
 					s.last_supplier = cell
 					return
 	s.erase("last_supplier")
+
+# Goods on their way from the workshop that made them to a Hall.
+func surplus_on_the_road() -> int:
+	var n:=0
+	for q in s.freight.values():
+		if Relay.surplus(s,q):
+			n+=1
+	return n
 
 func walk() -> void:
 	var speed := 1.0 + 0.25 * fed() / maxi(1, households())

@@ -15,7 +15,7 @@ func run() -> void:
 	assert(sim.add_flag(G.at(-2,1))=="")
 	sim.put(plot,"hunter",true)
 	sim.s.sites[plot].stock.hide=sim.LOCAL_LIMIT
-	sim.s.sites[G.HOME].stock.hide=sim.STORE_LIMIT
+	sim.s.sites[G.HOME].stock.hide=32
 	sim.reindex()
 	game.act("inspect/"+str(plot))
 	await frame("rack")
