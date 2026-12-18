@@ -46,11 +46,11 @@ static func valid(s: Dictionary) -> bool:
 	if f.get("stage") not in ["supply","arriving","open","leaving"] or not f.get("path") is Array:return false
 	var hall: Dictionary=s.sites.get(f.site,{})
 	if hall.get("kind")!="pavilion" or not hall.ready or hall.closing:return false
-	if not passage(s,f):return false
+	if not passage(s,f) or not Fair.Expedition.Waytimes.valid(s,f,f.path):return false
 	if f.stage!="open" and hall.progress!=0:return false
 	if f.stage=="supply":return true
 	var graph:=Village.Sections.new(s)
-	var linked:=G.connected(s.roads,graph.owner)
+	var linked:=G.connected(s.roads,graph.owner,G.halls(s))
 	if hall.paused or not Village.Entrances.connected(s,linked,f.site):return false
 	if s.has("cuts"):
 		var town:=Village.new()

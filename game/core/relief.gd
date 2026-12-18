@@ -113,6 +113,7 @@ static func pos(s:Dictionary,cell:int) -> Vector2:
 # the projected mesh strictly increasing along it, even between terraces.
 static func flatten(s:Dictionary,screen:Vector2) -> Vector2:
 	if not s.has("rise") or not screen.is_finite():return screen
+	if is_zero_approx(ground(s,G.unproject(screen))):return screen
 	var minimum:=screen.y
 	var maximum:=minimum+SUMMIT
 	for i in 17:

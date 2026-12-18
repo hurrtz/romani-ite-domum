@@ -30,12 +30,12 @@ const TOPICS := [
 const LESSONS := [
 	[
 		["saw","board","Find a site for a sawmill","Click First planks. Choose a green dot near your woodcutters. Press R to turn the entrance toward a road. With Auto road on, the crew can bring two logs and a stone."],
-		["lodge","log","Watch the work","Click a building and choose Watch up close. Follow the woodcutter to a tree, then watch the sawyer turn that log into two planks. Press H to find the Hall again."],
+		["lodge","log","Watch the work","Choose Watch up close at the sawmill to follow the work. Press Y to visit a reported event or see which workshops are waiting. Press H to find the Hall again."],
 		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
 	[
 		["hall","road","Plan the handoffs","Press R and click two plots. Right-click to finish. Add a flag with F to split a long stretch. A flag holds eight goods. Carriers take the last load straight to the door."],
-		["house","person","Find a delay","Press T to see busy roads in orange. Click a flag to assign one to three carriers. Auto sends idle carriers home. Each cottage brings four residents."],
+		["house","person","Find a delay","Press T for traffic. A flag can call one to three carriers. Auto sends idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
 		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
@@ -45,23 +45,23 @@ const LESSONS := [
 	],
 	[
 		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
-		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the stables and barracks first or sell leather at the market."],
+		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the bootmaker and shield maker first or sell leather at the market."],
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
-		["mine","ore","Feed the miners","Put an iron mine beside a rock outcrop. The miners take one loaf underground and return with two loads of ore. A charcoal kiln burns logs to supply the foundry."],
-		["smith","tools","Make tools","Smelt ore with charcoal to make iron. The toolsmith fits two handles from one plank to make a pair of tools. Save some for the barracks and citadel."],
+		["mine","ore","Feed the miners","Select a connected flag, send a geologist to striped ground and look for the iron marker. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
+		["smith","tools","Make tools","Tool joinery carves two wooden tools from a plank. The toolsmith needs iron as well. In Equipment, order a missing tool and the Hall fits it when a crate arrives."],
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
-		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. At the barracks, two trainers use bread, ale and leather to train one recruit. They go home. The new guard goes to the Hall."],
+		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Paid practice awards one experience point per coin every 45 seconds. Four points earn a rank."]
 	],
 	[
 		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. A scout can recover a treasure for free. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
-		["citadel","shield","Or challenge a neighbour","Leave a sentry at home. Send provisions with the others and win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
+		["citadel","shield","Or challenge a neighbour","Leave a sentry. Pair a sword and bow from one post for +1 strength. Win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
@@ -79,12 +79,12 @@ const LESSONS := [
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
-		["forester","sapling","Start a grove","Woodcutters leave stumps. Place a free forester’s hut within five plots. Foresters replant stumps on their own. Choose Plant a grove to mark empty meadows. Saplings take 32 seconds to mature."],
+		["forester","sapling","Start a grove","Foresters plant on free land within five plots. A fresh cut stays open for 45 seconds. Replant only keeps new meadows free. Orders only takes marked plots. Saplings mature in 32 seconds."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. When a rack is full, build an Exchange under Village. Sell spare goods in pairs above your reserve at the Hall."]
 	],
 	[
-		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the joinery, two planks and one fitting make two pieces of furniture."],
+		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
 		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
 		["terrace","person","Build a terrace","Under Village, a cottage houses four, a courtyard house ten and terraced homes twenty. The terrace needs four planks, five stone, two panes of glass and two pieces of furniture."]
 	],
@@ -114,7 +114,7 @@ const LESSONS := [
 		["loft","pennant","Raise the pennants","At the signal loft, a dyed bolt and one iron fitting make two pennants. Save wool for the tailor. One wool and another bolt make two fine coats for the Dyers’ Parade."]
 	],
 	[
-		["copperpit","malachite","Find copper ore","Choose Metal and put a copper mine by rock. One ale supplies a trip for two loads of ore. Each load takes two carriers or a mule. Build the copper works under Science."],
+		["copperpit","malachite","Find copper ore","Send a geologist from a flag, then place a mine on proven copper. One ale supplies a trip for two loads of ore. Build the copper works under Science."],
 		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and charcoal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
 		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
 	],
@@ -131,8 +131,8 @@ const VOYAGES := [
 ]
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M, then Z to zoom"],
-	["Pause or resume","Space"],["Speed","1, 2 or 4"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
-	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
+	["Pause or resume","Space"],["Site map","P"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
+	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Ledger or reports","L or Y"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
 	["Full screen","F11"],["Cancel","Esc or right-click"],["Captain’s log","V in a chapter"]
 ]
@@ -203,7 +203,7 @@ static func opening(game) -> Array:
 	if game.sim.s.ribbon:
 		return ["yard","cloth","Beyond the charter","Your lighthouse is lit. Use The Long Crossing for a shipbuilding challenge or follow a rumour in Council. Neither changes your charter result."]
 	if game.sim.s.mode == "shore" and not game.sim.s.chapter:
-		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Add a free forester to replant the stumps. Build a sawmill to turn logs into planks."]
+		return ["lodge","log","Start from bare ground","Click First planks for a suggested building. Place free woodcutters near trees, then stonecutters near rock. Add a free forester to plant new trees. Build a sawmill to turn logs into planks."]
 	if game.sim.s.chapter == 0 and game.sim.of_kind("saw") < 0:
 		return LESSONS[0][0]
 	var next: String = game.sim.next_kind()

@@ -60,7 +60,7 @@ func run() -> void:
 			if aim==Vector2.ZERO:
 				aim=action.root
 				if culture%2:assert(action.tree==plot)
-				else:assert(action.tree in sim.s.stumps)
+				else:assert(sim.s.plots.get(action.tree)==hut and sim.s.land[action.tree]=="")
 			assert(aim==action.root)
 			if snapshots.has(n) or action.fraction<(.59 if n==2 else .41):
 				continue
@@ -80,7 +80,8 @@ func run() -> void:
 				assert(sim.s.regrowth.has(action.tree) and b.output==1)
 				assert(game.world.life.trees[action.tree]==aim)
 				for tree in anchors:
-					assert(anchors[tree]==game.world.life.trees[tree])
+					if sim.s.stumps.has(tree):assert(not game.world.life.trees.has(tree))
+					else:assert(anchors[tree]==game.world.life.trees[tree])
 		assert(effects==["dig","dig","rake","water"],str(effects))
 		assert(snapshots.size()==5 and not b.has("tending"))
 		assert(sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1)

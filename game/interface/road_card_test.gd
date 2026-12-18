@@ -1,7 +1,7 @@
 extends "../tests/play_scene.gd"
 
 func plot(cell: int,dy:=0) -> Vector2:
-	return game.world.to_global(G.pos(cell)+Vector2(-8 if dy else 0,dy))
+	return game.screen(G.pos(cell),Vector2(-8 if dy else 0,dy))
 
 func run() -> void:
 	start()

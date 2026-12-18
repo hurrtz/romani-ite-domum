@@ -3,10 +3,15 @@ extends RefCounted
 const Plans = preload("blueprints.gd")
 const WATER := "Water carrier"
 const WATCH := "Guard"
+const BOW := "Bowman"
+const TRAINEE := "Guard trainee"
 const CARRIER := "Carrier"
 const BUILD := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
 const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 const SINGLE := {
+	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
+	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joiner",
+	"lookout":"Scout",
 	"reedbed":"Reed cutter", "inkworks":"Inkmaker", "bindery":"Bookbinder",
 	"dyeplot":"Madder grower", "tailor":"Tailor", "loft":"Flag maker",
 	"copperpit":"Copper miner", "compassmaker":"Instrument maker", "pastryshop":"Confectioner",
@@ -46,7 +51,7 @@ const JOBS := {
 	"wharf":["Dockhand","Stevedore"],
 	"yard":["Shipwright","Carpenter","Rigger"],
 	"kitchen":["Cook","Kitchen hand"],
-	"barracks":["Instructor","Drill leader"]
+	"barracks":["Instructor"]
 }
 
 const LABELS := {
@@ -72,7 +77,12 @@ const LABELS := {
 
 # A tools crate is a trade good. A fitted tool belongs to a particular
 # resident after collection, even when two professions use the same type.
+const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","driver","pestle","beater","dyestick","brush"]
+
 const KIT := {
+	"Shield maker":"shield", "Swordsmith":"tongs", "Armourer":"sledge",
+	"Bootmaker":"awl", "Bowyer":"knife", "Tool joiner":"plane",
+	"Geologist":"chisel","Scout":"bow",
 	"Surveyor":"spade","Carpenter":"hammer","Roofer":"mallet","Rigger":"block","Mason":"chisel",
 	"Woodcutter":"axe","Sawyer":"saw","Carriage hand":"hook","Forester":"hoe","Hunter":"bow",
 	"Fisher":"rod","Stonecutter":"pick","Farmer":"sickle","Shepherd":"shears","Baker":"peel",
@@ -90,7 +100,7 @@ const KIT := {
 	"Coiner":"die","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
 	"Smith":"tongs","Striker":"sledge","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
 	"Joiner":"saw","Cabinetmaker":"plane","Cooper":"plane","Hoop fitter":"driver",
-	"Instructor":"bugle","Drill leader":"shield",WATCH:"shield",
+	"Instructor":"bugle",WATCH:"shield", BOW:"bow",
 	"Reed cutter":"billhook", "Papermaker":"mould", "Pulp beater":"beater",
 	"Inkmaker":"muller", "Printer":"pad", "Typesetter":"type",
 	"Bookbinder":"folder", "Madder grower":"fork", "Dyer":"dyestick",

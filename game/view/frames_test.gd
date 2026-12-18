@@ -24,28 +24,32 @@ func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
 		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
 	Frames.release()
 
-func check_workers() -> void:
+func check_cast(kind:String,sheet) -> void:
 	var shop = preload("workshop.gd")
 	var team = preload("colleagues.gd")
-	for kind in shop.Craft.YARDS:
-		var sheet = shop.Craft.YARDS[kind]
-		var roles := [shop.ROLE[kind]]
-		roles.append_array(team.ROLES.get(kind,[]))
-		assert(sheet.CAST.size()==roles.size() and roles.size()==preload("../core/assignments.gd").jobs({"ready":true,"kind":kind}).size())
-		for role in roles:
-			assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
-			for frame in range(1,sheet.PER_BANK):
-				if kind=="barracks" and role==18 and frame>=sheet.LEAVING:
-					assert(sheet.CAST[role][frame]==null)
-					continue
-				var foot:Vector2=sheet.CAST[role][frame]
-				if frame>1:
-					var last:Vector2=sheet.CAST[role][frame-1]
-					assert(last.distance_to(foot)<4.5,str([kind,frame,role,last,foot]))
-				var sample:Vector2=sheet.PIVOT+(foot-Vector2(0,12))*sheet.DENSITY
-				for culture in 4:
-					var pose:int=frame+culture*sheet.PER_BANK
-					assert(Frames.bounds(sheet,pose).has_point(sample),str([kind,frame,role]))
+	var roles := [shop.ROLE[kind]]
+	roles.append_array(team.ROLES.get(kind,[]))
+	assert(sheet.CAST.size()==roles.size() and roles.size()==preload("../core/assignments.gd").jobs({"ready":true,"kind":kind}).size())
+	for role in roles:
+		assert(sheet.CAST[role].size()==sheet.PER_BANK and sheet.CAST[role][0]==null)
+		for frame in range(1,sheet.PER_BANK):
+			if kind=="barracks" and role==18 and frame>=sheet.LEAVING:
+				assert(sheet.CAST[role][frame]==null)
+				continue
+			var foot:Vector2=sheet.CAST[role][frame]
+			if frame>1:
+				var last:Vector2=sheet.CAST[role][frame-1]
+				assert(last.distance_to(foot)<4.5,str([kind,frame,role,last,foot]))
+			var sample:Vector2=sheet.PIVOT+(foot-Vector2(0,12))*sheet.DENSITY
+			for culture in 4:
+				var pose:int=frame+culture*sheet.PER_BANK
+				assert(Frames.bounds(sheet,pose).has_point(sample),str([kind,frame,role]))
+
+func check_workers() -> void:
+	var craft=preload("craft.gd")
+	check_cast("barracks",craft.ARCHERY)
+	for kind in craft.YARDS:
+		check_cast(kind,craft.YARDS[kind])
 	var build = preload("construction.gd").WORKERS
 	for part in [96,192]:
 		for role in [6,1]:
@@ -78,6 +82,7 @@ func _init() -> void:
 	var grove=preload("grove.gd")
 	check_sheet(preload("forestry.gd").CHOP,Vector2(80,64),Vector2(40,49))
 	check_sheet(Pen.NATURE,Vector2(128,160),Vector2(64,128))
+	check_sheet(Pen.STONE,Vector2(108,96),Vector2(54,68))
 	check_sheet(grove.STANDING,Vector2(160,160),Vector2(80,132))
 	Frames.prepare(grove.FALL,0)
 	Frames.prepare(grove.FALL,1)
@@ -114,7 +119,7 @@ func _init() -> void:
 		assert(paused.TEXTURES.size() in [1,Pen.HOUSES.size()])
 		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
 		check_sheet(paused,Vector2(128,72),Vector2(64,53))
-	for sheet in preload("craft.gd").YARDS.values()+[preload("construction.gd").WORKERS]:
+	for sheet in inn.YARDS.values()+[inn.ARCHERY,preload("construction.gd").WORKERS]:
 		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
 	check_sheet(preload("tracker.gd").FLIGHT,Vector2(28,16),Vector2(20,8))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,

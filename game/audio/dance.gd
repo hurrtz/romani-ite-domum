@@ -3,10 +3,10 @@ extends AudioStreamPlayer
 const Fair=preload("../core/fair.gd")
 const G=Fair.G
 const TUNES:=[
-	{1:preload("dances/guild1.mp3"),2:preload("dances/guild2.mp3"),4:preload("dances/guild4.mp3")},
-	{1:preload("dances/dyers1.mp3"),2:preload("dances/dyers2.mp3"),4:preload("dances/dyers4.mp3")},
-	{1:preload("dances/pilots1.mp3"),2:preload("dances/pilots2.mp3"),4:preload("dances/pilots4.mp3")},
-	{1:preload("dances/lanterns1.mp3"),2:preload("dances/lanterns2.mp3"),4:preload("dances/lanterns4.mp3")}
+	{1:preload("dances/guild1.mp3"),2:preload("dances/guild2.mp3"),3:preload("dances/guild3.mp3"),4:preload("dances/guild4.mp3"),5:preload("dances/guild5.mp3"),6:preload("dances/guild6.mp3")},
+	{1:preload("dances/dyers1.mp3"),2:preload("dances/dyers2.mp3"),3:preload("dances/dyers3.mp3"),4:preload("dances/dyers4.mp3"),5:preload("dances/dyers5.mp3"),6:preload("dances/dyers6.mp3")},
+	{1:preload("dances/pilots1.mp3"),2:preload("dances/pilots2.mp3"),3:preload("dances/pilots3.mp3"),4:preload("dances/pilots4.mp3"),5:preload("dances/pilots5.mp3"),6:preload("dances/pilots6.mp3")},
+	{1:preload("dances/lanterns1.mp3"),2:preload("dances/lanterns2.mp3"),3:preload("dances/lanterns3.mp3"),4:preload("dances/lanterns4.mp3"),5:preload("dances/lanterns5.mp3"),6:preload("dances/lanterns6.mp3")}
 ]
 const TRIM:=[0.0,0.0,.4,1.3]
 var guest:=0

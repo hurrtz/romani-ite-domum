@@ -16,7 +16,6 @@ static func play(origin: int) -> RefCounted:
 	var disk := Disk.new()
 	for i in 63000:
 		sim.advance()
-		Plan.Layout.tools(sim,16)
 		if i%10 != 0:
 			continue
 		Plan.expand(sim)
@@ -56,10 +55,11 @@ static func run_trades(sim) -> void:
 	var ships: int = s.orders
 	var market: int = s.contracts
 	var ledger: Array = s.landmarks.keys()
+	s.sites[Plan.CAMP].paused=true
 	Plan.Layout.southern_road(sim)
 	# Reserve the first cuts for preserving, before the fifteen households
 	# order all of the hunter's meat or the salting house's output.
-	for kind in ["curer","quartermaster"]:
+	for kind in ["curer","quartermaster","dairy","cheese","kitchen"]:
 		s.sites[sim.of_kind(kind)].priority=true
 	var inn: int = sim.of_kind("inn")
 	assert(sim.order_menu(inn,true)=="")
@@ -77,12 +77,17 @@ static func run_trades(sim) -> void:
 	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
 	# The west street can finish after the final caravan. Keep the
 	# journey time bound above and test its supply clock independently.
+	# The eleven recruits and six workshops occupy real residents.
+	# House the next apprentices before opening the northern district.
+	Plan.Layout.develop(sim,[[-3,7,"court"],[-2,8,"court"]])
+	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=true
 	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
 	for i in 9000:
 		if depot.output>=10 and Plan.Layout.village_goods(sim) and s.get("rigged",0):
 			break
 		sim.advance()
 		Plan.Layout.tools(sim,16)
+	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=false
 	Plan.Layout.northern_road(sim,[s.culture,(s.culture+1)%4,(s.culture+2)%4,(s.culture+3)%4])
 	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 	assert(depot.output>=10 and s.get("rigged",0)>0)
@@ -116,6 +121,8 @@ static func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void
 		for good in inventory:
 			var r: Dictionary = sim.stock_report(good)
 			assert(r.free+r.moving+r.booked+r.held==inventory[good])
+	if not s.mission.is_empty():
+		Plan.Layout.shortage(sim)
 	assert(s.mission.is_empty(),"Overdue at %d, %s, waiting for %s" % [cell,s.mission.get("stage",""),sim.missing(post)])
 	assert(verified.has_all(["out","meet","back"]))
 	assert(s.report.cell==cell and s.report.result==("medal" if games else "caravan"))

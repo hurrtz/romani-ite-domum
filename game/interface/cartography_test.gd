@@ -35,10 +35,11 @@ func run() -> void:
 	assert(game.hud.sample.texture!=initial)
 	assert(game.hud.sample.current_seed==game.next_seed)
 	assert(game.hud.coast.texture==first)
-	var chosen: ImageTexture = game.hud.sample.texture
+	var chosen: Image = game.hud.sample.terrain
+	var unmasked: ImageTexture = game.hud.sample.texture
 	hit("begin")
 	await frame("new")
 	assert(game.hud.coast.current_seed==game.sim.s.seed and game.hud.coast.texture!=first)
-	assert(game.hud.coast.texture==chosen)
+	assert(game.hud.coast.terrain==chosen and game.hud.coast.texture!=unmasked)
 	print("PASS map bounds and projection on 256 islands, click to travel, live perimeter and isolated previews")
 	await finish()

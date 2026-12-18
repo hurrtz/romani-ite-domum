@@ -12,7 +12,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 ## People and time
 
-**Decision · 2026-12-17.** Give the work room to breathe. At 1× a game second takes two real seconds. At 2× and 4× it takes one and half a second respectively. All island motion, production, daylight and competition follow that same clock. Controls, music and speech stay responsive at every speed.
+**Decision · 2026-12-18.** Keep one ordinary clock. At 1× a game second takes two real seconds. Pause leaves planning available. Optional playtest multipliers affect both shores equally. All island motion, production, daylight and competition follow that same clock. Controls, music and speech stay responsive at every speed.
 
 **Decision · 2026-12-17.** A resident has one home, at most one assignment and, once trained, a lasting profession with a tool. A small home contributes four people, a medium home ten and a large home twenty. Fill the household on completion. Send real people along the road from home to each job and home again when released. Prefer a nearby qualified person. Only a new specialist needs to collect a suitable tool from the Hall. Carriers and water drawers can work without a tool.
 

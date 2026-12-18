@@ -1,14 +1,26 @@
 extends Node2D
 
+const Surface=preload("surface.gd")
+const Relief=Surface.Relief
 const G = preload("../core/grid.gd")
 const Life = preload("life.gd")
 const Trails = preload("../core/trails.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
+const SiteMark=preload("site_mark.gd")
 const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 0)]
 var game
 var checked := []
 var permitted := {}
+var last_route:=[]
+var proposal:={}
+
+func pin_at(cell:int) -> Vector2:
+	return Relief.pos(game.shown().s,cell)
+
+func edge(cell:int,index:int) -> PackedVector2Array:
+	var p:=G.pos(cell)
+	return Surface.segment(game.shown().s,p+CORNERS[index],p+CORNERS[(index+1)%4])
 
 func walks(sim, cell: int) -> Dictionary:
 	return sim.woodland_walks(cell)
@@ -17,7 +29,7 @@ func tracks(sim, cell: int) -> Array:
 	var paths := walks(sim,cell)
 	var result := []
 	for a in sim.s.wildlife:
-		if paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
+		if sim.sees(a.cell) and paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
 			result.append(a)
 	return result
 
@@ -28,9 +40,10 @@ func game_trails(sim, cell: int) -> void:
 		for i in 4:
 			var side: int = [-G.SIDE,1,G.SIDE,-1][i]
 			if n+side!=cell and not paths.has(n+side):
-				draw_line(G.pos(n)+CORNERS[i],G.pos(n)+CORNERS[(i+1)%4],range_color,1.3)
+				draw_polyline(edge(n,i),range_color,1.3)
 	for a in tracks(sim,cell):
 		var spot: Vector2 = Life.Fauna.motion(a,sim.s.tick+game.world.life.fraction).pos
+		spot=Relief.lift(sim.s,spot)
 		draw_arc(spot,21,0,TAU,25,Color("82ffbe"),1.8,true)
 		var pin := spot+Vector2(0,-53)
 		draw_circle(pin,13,Color("122f37eb"))
@@ -42,7 +55,7 @@ func nursery(sim, hut: int, cell: int) -> void:
 	var hint := Color("ff835c")
 	for n in paths:
 		if sim.Forester.can_order(sim,hut,n,paths).is_empty():
-			var p := G.pos(n)
+			var p := pin_at(n)
 			draw_circle(p,6,Color("132e2ab2"))
 			draw_circle(p,4,Color("99ee95"))
 			if n==cell:
@@ -53,7 +66,7 @@ func nursery(sim, hut: int, cell: int) -> void:
 			if n==cell:
 				hint = Color("ffd35a")
 		if sim.s.stumps.has(n):
-			draw_arc(G.pos(n),16,0,TAU,20,Color("f6ae66"),2)
+			draw_arc(pin_at(n),16,0,TAU,20,Color("f6ae66"),2)
 	if cell>=0:
 		diamond(cell,hint,2.4,true)
 
@@ -63,8 +76,8 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	if checked != key:
 		permitted = {}
 		for cell in sim.open_land:
-			if sim.site_issue(cell,kind,automatic,side) == "":
-				permitted[cell] = true
+			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
+				permitted[cell] = sim.capacity(cell)
 		checked = key
 	var free:=permitted.duplicate()
 	for path in sim.field_trips().values():
@@ -74,14 +87,35 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if cell < 0:
 		return
-	var p := G.pos(cell)
-	var ring := PackedVector2Array()
-	for d in CORNERS:
-		ring.append(p+d)
-	if fill:
-		draw_colored_polygon(ring, Color(color, 0.2))
+	var ring:=PackedVector2Array()
+	for i in 4:
+		var side:=edge(cell,i)
+		side.remove_at(side.size()-1)
+		ring.append_array(side)
+	if fill:draw_colored_polygon(ring,Color(color,.20))
 	ring.append(ring[0])
-	draw_polyline(ring, color, thickness, true)
+	draw_polyline(ring,color,thickness,true)
+
+func mountain(sim,cell:int,show_all:bool) -> void:
+	var sample:String=sim.s.get("assays",{}).get(cell,"")
+	if not sample and not show_all:return
+	if not sim.sees(cell) or sim.s.land[cell]!="" or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
+	var p:=pin_at(cell)
+	if sample:
+		var gem:="malachite" if sample=="copperpit" else "ore"
+		var tone:=Color("8de2c4") if gem=="malachite" else Color("f6ae75")
+		draw_line(p,p-Vector2(0,20),Color("352632"),5.)
+		draw_line(p,p-Vector2(0,20),Color("e1aa6d"),2.)
+		draw_circle(p-Vector2(0,21),14.,Color("20323b"))
+		draw_arc(p-Vector2(0,21),13.,0.,TAU,20,tone,1.8,true)
+		Pen.icon(self,gem,p-Vector2(0,21),22.)
+	else:
+		var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
+		draw_colored_polygon(base,Color("282337cd"))
+		draw_polyline(base,Color("ffe7ba"),1.5,true)
+		for j in [-1,0,1]:
+			var at:=p+Vector2(j*7,0)
+			draw_line(at+Vector2(-2,4),at+Vector2(2,-4),Color("ffd086"),2.6)
 
 func _draw() -> void:
 	if not game or game.hidden_ui:
@@ -92,34 +126,49 @@ func _draw() -> void:
 		for r in sim.s.roads:
 			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 8.0, 0, 1)
 			var tone := Color("56e0bc").lerp(Color("ff743b"), pressure)
-			draw_circle(G.pos(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
+			draw_circle(pin_at(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
 		for p in sim.s.freight.values():
 			if p.path.size() > 0 and p.good != "":
 				for j in range(p.cursor+1,p.path.size()):
-					draw_line(G.pos(p.path[j-1]), G.pos(p.path[j]), Color("fff0a790"), 2)
+					draw_polyline(Surface.segment(sim.s,G.pos(p.path[j-1]),G.pos(p.path[j])),Color("fff0a790"),2)
 	for plot in sim.s.plots:
 		var b: Dictionary = sim.s.sites[sim.s.plots[plot]]
 		if b.has("tending") and b.tending.tree==plot and b.progress>=sim.Forester.times(b.tending)[0] and game.tool!="plant":
 			continue
-		var root := G.pos(plot)
+		var root := pin_at(plot)
 		draw_line(root,root-Vector2(0,21),Color("593445"),3.6)
 		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
 		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
 		Pen.icon(self,"sapling",root-Vector2(0,20),19)
+	var mining:bool=game.tool=="survey" or game.kind in sim.Geology.MINES or game.tool=="plots" or game.palette
+	if mining:
+		for n in sim.s.sight:
+			if sim.veins.has(n):mountain(sim,n,true)
+	else:
+		for n in sim.s.get("assays",{}):mountain(sim,n,false)
+	if game.tool in ["scout","survey"]:
+		diamond(game.origin_flag,Color("ffe16d"),2.6,true)
+		if cell>=0:
+			var ok:bool=game.tool=="scout" or sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
+			diamond(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
+		return
 	if game.tool=="plant":
 		nursery(sim,game.nursery,cell)
 		return
-	if game.tool in ["build","road","marker"]:
-		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if game.tool == "build" else {}
+	var planning:bool=game.tool in ["build","plots"] or game.palette
+	if planning or game.tool in ["road","marker"]:
+		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if planning else {}
 		for n in sim.territory:
-			var origin := G.pos(n)
+			var origin := pin_at(n)
 			for i in range(4):
 				var side: int = [-G.SIDE,1,G.SIDE,-1][i]
 				if not sim.territory.has(n + side):
-					draw_line(origin + CORNERS[i], origin + CORNERS[(i+1)%4], Color("ffe6a4b9"), 2, true)
+					draw_polyline(edge(n,i),Color("ffe6a4b9"),2,true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
-			if game.tool in ["road","marker"] or candidates.has(n):
+			if candidates.has(n):
+				SiteMark.draw(self,origin+Vector2(24,7) if sim.veins.has(n) and mining else origin,candidates[n],game.magnification,game.hud.heavy)
+			elif game.tool in ["road","marker"]:
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.shipment.key>=0:
@@ -128,17 +177,14 @@ func _draw() -> void:
 		var person: Dictionary = sim.s.carriers[game.resident]
 		var point: Vector2=game.Citizen.point(game,sim.s.people[game.citizen],game.accumulator/sim.STEP)
 		var track:=Life.Haul.track(person)
-		var a := G.pos(track.front())
-		var b := G.pos(track.back())
+		var a := pin_at(track.front())
+		var b := pin_at(track.back())
 		for i in range(1,track.size()):
-			var from := G.pos(track[i-1])
-			var to := G.pos(track[i])
-			draw_line(from,to,Color("472a3981"),3.5,true)
-			draw_dashed_line(from,to,Color("fff29c"),2,5)
+			Surface.line(self,sim.s,track[i-1],track[i],Color("fff29c"),2,5,Color("472a3981"),3.5)
 		for stop in [a,b]:
 			draw_circle(stop,6,Color("382535"))
 			draw_circle(stop,4,Color("ffe376"))
-		draw_set_transform(point,0,Vector2(1,.48))
+		draw_set_transform(Relief.lift(sim.s,point),0,Vector2(1,.48))
 		draw_circle(Vector2.ZERO,14,Color("411e30ae"))
 		draw_arc(Vector2.ZERO,12,0,TAU,30,Color("ffea89"),2.2,true)
 		draw_set_transform(Vector2.ZERO)
@@ -148,17 +194,15 @@ func _draw() -> void:
 		var path: Array=member.path
 		if member.phase=="watch": path=sim.s.guards[member.seat].path
 		for i in range(floori(member.position)+1,path.size()):
-			var from:=G.pos(path[i-1])
-			var to:=G.pos(path[i])
-			draw_dashed_line(from,to,Color("ffe994c0"),2,5)
+			Surface.line(self,sim.s,path[i-1],path[i],Color("ffe994c0"),2,5)
 		if game.citizen>=0 and game.world.life.staff.selected==Life.Workers.NONE:
 			var feet: Vector2=game.Citizen.point(game,member,game.accumulator/sim.STEP)
-			draw_set_transform(feet,0,Vector2(1,.48))
+			draw_set_transform(Relief.lift(sim.s,feet),0,Vector2(1,.48))
 			draw_arc(Vector2.ZERO,14,0,TAU,32,Color("ffe581"),2.1,true)
 			draw_set_transform(Vector2.ZERO)
 	if game.suggested >= 0:
 		diamond(game.suggested,Color("ffe16d"),3.0,true)
-		draw_arc(G.pos(game.suggested),9,0,TAU,24,Color("ffea92"),2.5)
+		draw_arc(pin_at(game.suggested),9,0,TAU,24,Color("ffea92"),2.5)
 	if game.selected >= 0:
 		diamond(game.selected, Color("fff4a8"), 2.4)
 	if game.road_start >= 0:
@@ -167,6 +211,7 @@ func _draw() -> void:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
 		clearance(sim,sim.Roadworks.plan(sim,{game.selected:true}),Color("ff634e"))
+	if game.tool=="build" and cell<0:cell=game.chosen_plot
 	if cell < 0 or game.modal != "":
 		return
 	if game.tool == "build":
@@ -178,17 +223,17 @@ func _draw() -> void:
 			for n in G.near(cell,sim.Garrison.radius(game.kind,cap)):
 				if sim.s.land.has(n) and not sim.territory.has(n):
 					var early := G.offset(cell).distance_to(G.offset(n)) <= first
-					var p := G.pos(n)
+					var p := pin_at(n)
 					draw_circle(p,6.0,Color("325140c4"))
 					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))
 		var link: Array=sim.Entrances.plan(sim,cell,game.auto_road,game.facing) if ok else []
 		if link:trace(link)
 		diamond(cell, color, 2.2, true)
 		var side: int=link[1]-cell if link else game.facing
-		Pen.house(self, game.kind, G.pos(cell), sim.s.culture, 1.0, Color(color, 0.78),side)
+		Pen.house(self, game.kind, pin_at(cell), sim.s.culture, 1.0, Color(color, 0.78),side)
 		if side:
-			var door:=G.pos(cell+side)
-			var dir:=(door-G.pos(cell)).normalized()
+			var door:=pin_at(cell+side)
+			var dir:=(door-pin_at(cell)).normalized()
 			var cross:=dir.orthogonal()
 			var point:=door-dir*15.
 			var fill:=Color("ffde74") if ok else Color("ff775d")
@@ -205,16 +250,16 @@ func _draw() -> void:
 		if ok and game.kind=="forester":
 			var paths := walks(sim,cell)
 			for plot in paths:
-				if sim.s.land[plot]=="tree":
+				if sim.s.land[plot]=="tree" or sim.s.stumps.has(plot):
 					var c := Color("ffd66c") if sim.s.stumps.has(plot) else Color("84f4a8")
-					draw_arc(G.pos(plot),22,0,TAU,25,c,2.1,true)
+					draw_arc(pin_at(plot),22,0,TAU,25,c,2.1,true)
 		if ok and Book.RESOURCE.has(game.kind):
 			prospecting(prospect(sim,cell,game.kind))
 	elif game.tool == "road":
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
-			var link: Array=sim.plan_road(game.road_start,cell)
-			trace(link)
+			var link:Array=forecast(sim,game.road_start,cell).line
+			trace(link,true)
 			preview(sim,link)
 		elif sim.road_point(cell):
 			preview(sim,[cell])
@@ -231,37 +276,68 @@ func preview(sim, path: Array, plot := -1) -> void:
 	var road:=path.filter(func(r): return r!=plot and not sim.s.sites.has(r))
 	if road.is_empty(): return
 	for cell in [road.front(),road.back()] if road.size()>1 else [road.front()]:
-		draw_circle(G.pos(cell),8,Color("4b2a25"))
-		draw_circle(G.pos(cell),6,Color("ffe574"))
+		draw_circle(pin_at(cell),8,Color("4b2a25"))
+		draw_circle(pin_at(cell),6,Color("ffe574"))
 		if not sim.s.markers.has(cell):
-			Pen.mover(self,Pen.FLAGS,sim.s.culture,2,G.pos(cell),.84)
+			Pen.mover(self,Pen.FLAGS,sim.s.culture,2,pin_at(cell),.84)
 
 func clearance(sim, plan: Dictionary, color: Color) -> void:
 	for index in plan.lines:
 		var line: Array=sim.sections.lines[index]
 		for i in range(1,line.size()):
-			var a:=G.pos(line[i-1])
-			var b:=G.pos(line[i])
-			draw_line(a,b,Color("511f25aa"),13)
-			draw_dashed_line(a,b,color,6,9)
+			Surface.line(self,sim.s,line[i-1],line[i],color,6,9,Color("511f25aa"),13)
 		for stop in [line.front(),line.back()]:
 			if sim.s.markers.has(stop) and not plan.cells.has(stop):
-				draw_arc(G.pos(stop),12,0,TAU,20,Color("8effca"),3,true)
+				draw_arc(pin_at(stop),12,0,TAU,20,Color("8effca"),3,true)
 	for r in plan.cells:
 		if sim.s.markers.has(r):
 			diamond(r,color,3,true)
 			for d in [-1,1]:
 				var v:=Vector2(12,12*d)
-				draw_line(G.pos(r)-v,G.pos(r)+v,color,5,true)
+				draw_line(pin_at(r)-v,pin_at(r)+v,color,5,true)
 	for r in plan.disconnected:
 		diamond(r,Color("ffc35e"),2.5)
 
-func trace(path: Array) -> void:
-	for i in range(1, path.size()):
-		var a := G.pos(path[i-1])
-		var b := G.pos(path[i])
-		draw_line(a, b, Color("543a2aa1"), 8.0)
-		draw_dashed_line(a, b, Color("ffed99"), 4.0, 9.0)
+# Show an unladen resident's journey at ordinary game speed. The two
+# directions use the same proposed line, even if a faster return exists.
+func forecast(sim,first:int,last:int) -> Dictionary:
+	var check:=[sim,sim.revision,sim.s.tick,first,last]
+	if check==last_route:return proposal
+	last_route=check
+	var path:Array=sim.plan_road(first,last)
+	proposal={"line":path,"out":0.,"back":0.,"up":0,"down":0}
+	if path.size()<2:return proposal
+	var s:Dictionary=sim.s
+	var home:=path.duplicate()
+	home.reverse()
+	var unit:float=sim.STEP/(game.GAME_SECONDS_PER_SECOND*sim.Residents.PACE)
+	proposal.out=unit*G.duration(path,s.paving,s.rise)
+	proposal.back=unit*G.duration(home,s.paving,s.rise)
+	for i in range(1,path.size()):
+		var slope:int=s.rise[path[i]]-s.rise[path[i-1]]
+		proposal.up+=int(slope>0)
+		proposal.down+=int(slope<0)
+	return proposal
+
+func trace(path:Array,grades:=false) -> void:
+	var s:Dictionary=game.shown().s
+	for i in range(1,path.size()):
+		var start:int=path[i-1]
+		var finish:int=path[i]
+		var delta:int=s.rise[finish]-s.rise[start] if grades else 0
+		var mark:=Color("ffed99")
+		if delta>0:mark=Color("ff8150") if delta>=9 else Color("ffaf53")
+		elif delta<0:mark=Color("78eff4")
+		Surface.line(self,s,start,finish,mark,4.,9.,Color("412632be"),8.)
+		if delta==0:continue
+		var p:=Relief.lift(s,G.pos(start).lerp(G.pos(finish),.5))
+		var v:=pin_at(start).direction_to(pin_at(finish))
+		var side:=v.orthogonal()
+		for j in (2 if absi(delta)>=9 else 1):
+			var point:=p+v*(4-j*9)
+			var arrow:=PackedVector2Array([point-7*v+6*side,point,point-7*v-6*side])
+			draw_polyline(arrow,Color("42253b"),5.8,true)
+			draw_polyline(arrow,mark,2.7,true)
 
 static func prospect(sim, cell: int, kind: String) -> Dictionary:
 	var survey := {"targets":[],"way":[],"wood":Book.RESOURCE[kind]=="tree","waiting":false}
@@ -288,9 +364,9 @@ func prospecting(survey: Dictionary) -> void:
 	var way: Array = survey.way
 	var points := {}
 	for cell in survey.targets:
-		var point := G.pos(cell)
+		var point := pin_at(cell)
 		if survey.wood:
-			point = game.world.life.trees.get(cell,point)
+			point = Relief.lift(game.shown().s,game.world.life.trees.get(cell,G.pos(cell)))
 		points[cell] = point
 		var active: bool = not way.is_empty() and cell==way.back()
 		draw_set_transform(point,0,Vector2(1,.51))
@@ -302,10 +378,10 @@ func prospecting(survey: Dictionary) -> void:
 		return
 	var end: Vector2 = points[way.back()]
 	# Translate the entire trail so a road along the same edge stays legible.
-	var a := G.pos(way.front())
-	var side := (G.pos(way[1])-a).orthogonal().normalized()*5.0
+	var a := pin_at(way.front())
+	var side := (pin_at(way[1])-a).orthogonal().normalized()*5.0
 	for i in range(1,way.size()):
-		var b := end if i==way.size()-1 else G.pos(way[i])
+		var b := end if i==way.size()-1 else pin_at(way[i])
 		draw_line(a+side,b+side,shadow,4.8,true)
 		draw_dashed_line(a+side,b+side,color,2.4,5.0)
 		a = b

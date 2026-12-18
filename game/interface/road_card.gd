@@ -58,6 +58,16 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x,base+4,153,39),"Pave  ·  %d shells"%sim.PAVING_COST,"pave",false,"Pave this plot","stone",15)
 	on.button(Rect2(x+161,base+4,153,39),"Extend road","extend",false,"Start a path here","road",15)
 	if flagged:
+		var trip:Dictionary=s.get("patrols",{}).get(cell,{})
+		if trip:
+			var activity:String=sim.Patrol.status(trip)
+			if trip.person>=0:
+				on.button(Rect2(x,base-40,208,37),activity,"resident/"+str(trip.person),false,"Follow "+sim.Patrol.ROLES[trip.job].to_lower(),"",14)
+			else:on.centered(activity,Rect2(x,base-40,208,37),13,on.FAINT)
+			on.button(Rect2(x+213,base-40,101,37),"Recall","recallfield")
+		else:
+			on.button(Rect2(x,base-40,153,37),"Geologist","trail/survey",false,"Test a mountain plot for iron or copper","ore",15)
+			on.button(Rect2(x+161,base-40,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
 		on.button(Rect2(x,base+50,314,39),"Destroy flag…","cut",false,"Preview the affected roads","remove")
 	else:
 		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d shells"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
@@ -139,19 +149,19 @@ static func roster(on, cell: int, x: float, y: float) -> void:
 		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
 		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+23,15,on.IVORY,on.heavy,on.L,155)
 		on.write(state,x+201,row.position.y+23,14,on.MINT,on.normal,on.R,103)
-	var tip:="A log takes three people, heavy goods two and light goods one. A mule needs one handler."
+	var tip:="One hand for light, two for heavy, three for logs."
 	var blocked: bool=post.quota>=0 and post.need>post.quota
 	if not sim.linked.has(cell):
-		tip="No connection to the Hall. Extend this road to a connected flag."
+		tip="Reconnect this road to the Hall."
 	elif Store.new(s).waiting.get(cell,[]).size()==Store.CAPACITY:
-		tip="Full. New loads wait until a crew picks up goods here. Select any parcel to follow it."
+		tip="Full. Waiting for the next pickup."
 	elif blocked:
-		tip="A load needs %d. Raise staffing or choose Auto to call enough carriers from home."%post.need
+		tip="A load needs %d. Add crew or choose Auto."%post.need
 	elif post.quota==0:
-		tip="No one will collect goods for this flag. Crews from other flags can still take goods away."
+		tip="No crew here. Other flags can collect."
 	elif post.quota==Posts.AUTO and not post.need:
-		tip="Up to three people walk to the previous flag or a nearby door for a load. They go home when it’s quiet."
-	on.lines(tip,x,y+330,311,15,on.GOLD if blocked else on.FAINT,19)
+		tip="Crews go home when the flag is quiet."
+	on.lines(tip,x,y+330,311,13,on.GOLD if blocked else on.FAINT,19)
 
 static func confirm(on) -> void:
 	var cell: int=on.game.selected

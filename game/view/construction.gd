@@ -17,7 +17,7 @@ const WIDTHS := Layout.WIDTHS
 const LEVELS := Layout.LEVELS
 const SIGNS := {
 	"pavilion":"rosette","forester":"sapling","stall":"shell","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
-	"picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
+	"lookout":"spyglass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
 static func scaffold(kind: String, height: int) -> int:
@@ -79,10 +79,9 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
 	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
 	if data.flip:Pen.reflect(on,p)
-	for i in 10:
-		var y: int = 128+top+[1,0,3,-2,0,-1,2,-2,0,2][i]
-		y = clampi(y,0,174)
-		var clip := Rect2(Vector2(16*i-80,y-128),Vector2(16,176-y))
+	for i in 13:
+		var y:int=clampi(top+[0,1,0,3,-2,0,-1,2,-2,0,2,1,-1][i],-184,54)
+		var clip:=Rect2(Vector2(16*i-104,y),Vector2(16,56-y))
 		Pen.Frames.patch(on,Pen.FACADES[data.face],index,p,clip)
 	if data.flip:Pen.Frames.transform(on,Vector2.ZERO)
 

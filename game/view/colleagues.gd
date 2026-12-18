@@ -17,7 +17,7 @@ const ROLES := {
 	"joiner":[10],"cooper":[12],
 	"saw":[10],"brew":[6],"tanner":[12],"foundry":[6],"smith":[10],
 	"mill":[12],"loom":[16],"market":[15],"inn":[9],"wharf":[14],
-	"yard":[8,14],"kitchen":[9],"barracks":[19,18]
+	"yard":[8,14],"kitchen":[9],"barracks":[18]
 }
 
 static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, phase:=0.) -> Vector2:
@@ -31,7 +31,7 @@ static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, 
 				var span:=Drill.Guard.RECRUIT_SECONDS
 				return Drill.route(s,cell,phase*span,span).point-Berths.G.pos(cell)
 			index=Drill.Sheet.LEAVING-1
-		return Craft.station(kind,s.culture,side,role,index)
+		return Craft.station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
 	return Vector2(34,17) if seat else Vector2(-40,11)
 
 static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:

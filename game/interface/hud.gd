@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const SiteMark=preload("../view/site_mark.gd")
 const Grove = preload("../view/grove.gd")
 const RoadCard = preload("road_card.gd")
 const Carrier = preload("carrier.gd")
@@ -146,10 +147,13 @@ func top() -> void:
 		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,items.size()-1] else IVORY, heavy)
 	var time := Rect2(size.x-262, 16, 244, 59)
 	border(time)
-	for i in 4:
-		var n: int = [0,1,2,4][i]
-		var label: String = ["Ⅱ", "1×", "2×", "4×"][i]
-		button(Rect2(time.position.x+10+i*43, 26, 40, 39), label, "speed/"+str(n), n==game.speed, "Pause  ·  Space" if n==0 else label+"  ·  "+["","5 minutes","2 min 30 s","75 seconds"][i]+" per day")
+	var pause:String="Pause" if game.speed else "Resume"
+	if game.winter and game.last_speed>1:pause+=" %d×"%game.last_speed
+	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  Space","",15)
+	if not game.watching:
+		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  P","",15)
+	else:
+		centered("Visiting",Rect2(time.position.x+116,26,68,39),14,FAINT)
 	var m := Rect2(time.end.x-55, 26, 44, 39)
 	button(m, "", "menu", false, "Island menu  ·  Esc")
 	for y in [39,45,51]:
@@ -230,7 +234,7 @@ func minimap() -> void:
 	map_rect = Rect2(outer.position+Vector2(10,11),Vector2(225,132))
 	register(outer, "map", "Move camera")
 	var extent:=G.Options.scale_of(sim.s)
-	coast.paper(self,map_rect,sim.s)
+	coast.paper(self,map_rect,sim.s,Vector2.INF,sim.revealed)
 	coast.boundary(self,map_rect,sim)
 	for line in sim.sections.lines:
 		draw_line(Cartography.pos(map_rect,line.front(),extent),Cartography.pos(map_rect,line.back(),extent),Color("eac47f"),1.8,true)
@@ -274,7 +278,7 @@ func placement(x: float, y: float, width: float) -> void:
 		var q:=p+where*10
 		draw_line(p-where*10,q,tint,2.4,true)
 		draw_polyline([q-where.rotated(.65)*9,q,q-where.rotated(-.65)*9],tint,2.4,true)
-	var text: String=Book.NAMES[game.kind]
+	var text: String=Book.NAMES[game.kind]+"   ·   "+sim.Blueprint.SIZES[sim.Blueprint.size_of(game.kind)]
 	if side:text+="   ·   "+sim.Entrances.label(side)+" entrance"
 	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.preview_side)+" entrance"
 	var tip_line:="Shift repeats   ·   Right-click cancels"
@@ -285,6 +289,7 @@ func placement(x: float, y: float, width: float) -> void:
 	elif game.kind in ["lodge","quarry"]:
 		tip_line="Mint marks the work trail   ·   Gold marks the road"
 	elif not game.auto_road:tip_line="Place the entrance flag now and connect its road later"
+	if game.chosen_plot>=0:tip_line="Enter builds on the gold plot   ·   Click to place elsewhere"
 	draw_line(Vector2(x+389,line),Vector2(x+389,line+35),LINE)
 	write(text,x+405,line+13,16,GOLD,heavy)
 	write(tip_line,x+405,line+34,14,IVORY)
@@ -312,12 +317,21 @@ func tools() -> void:
 		"build":
 			placement(x,y,w)
 			return
+		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
+		"survey": info="Choose striped ground for a survey   ·   The geologist will leave a marker"
+		"plots": info="Choose a plot   ·   S  Small      M  Medium      L  Large   ·   P to hide"
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			var flagging: bool=game.tool=="marker"
 			var call: String="Lay road  ·  R" if flagging else "Place flag  ·  F"
 			button(Rect2(x+10,y-49,135,38),call,"road" if flagging else "marker",false,"Switch planning tool")
 			info="Click a road or meadow to plant a flag" if flagging else ("Choose a start flag or place one on open land" if game.road_start<0 else "Choose the end flag   ·   Right-click ends")
+			if not flagging and game.road_start>=0 and game.hover>=0 and game.hover!=game.road_start:
+				var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
+				if plan.line.size()>=2:
+					info="Walk at 1×  ·  %.1f s out  ·  %.1f s back"%[plan.out,plan.back]
+					if plan.up or plan.down:info+="   ·   %d up   %d down"%[plan.up,plan.down]
+				elif sim.road_point(game.hover):info="No clear road between these flags"
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
 		info = "Traffic   ·   Green is quiet, orange is busy   ·   White lines show deliveries"
@@ -329,6 +343,19 @@ func tools() -> void:
 
 func world_tip() -> void:
 	var cell: int = game.hover
+	if game.tool=="scout":
+		tooltip("Send a scout here  ·  Right-click cancels",pointer,MINT)
+		return
+	if game.tool=="survey":
+		var issue:String=sim.Patrol.issue(sim,game.origin_flag,"survey",cell)
+		tooltip(issue if issue else "Test this plot for iron or copper",pointer,ORANGE if issue else MINT)
+		return
+	if not sim.sees(cell):
+		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
+		return
+	if game.winter and not game.watching and game.tool in ["","plots"] and sim.landing(cell):
+		tooltip("Large plot  ·  Found a second Harbour Hall",pointer,MINT)
+		return
 	if game.tool=="plant":
 		var hut: int = game.nursery
 		if sim.s.plots.get(cell)==hut:
@@ -342,7 +369,7 @@ func world_tip() -> void:
 		if reason == "No clear road to the village":
 			reason = "No route here. Leave a gap for a road or clear a neighbouring plot."
 		if valid:
-			reason = Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
+			reason = sim.Blueprint.SIZES[sim.capacity(cell)] + " plot  ·  " + Book.NAMES[game.kind] + "  ·  " + Book.label(Book.COST[game.kind])
 			if game.kind=="hunter":
 				var nearby: int = game.plans.tracks(sim,cell).size()
 				reason += "  ·  "+(Book.numbered(nearby,"animal")+" in reach" if nearby else "No game here now")
@@ -355,6 +382,13 @@ func world_tip() -> void:
 					var label := "tree" if survey.wood else "outcrop"
 					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
+	elif (game.tool=="plots" or game.palette) and sim.open_land.has(cell) and sim.capacity(cell):
+		var why:String=sim.can_build(cell,"well",game.auto_road)
+		tooltip(why if why else sim.Blueprint.SIZES[sim.capacity(cell)]+" plot  ·  Choose a building",pointer,ORANGE if why else MINT)
+	elif game.tool=="road" and game.road_start>=0 and game.road_start!=cell and sim.road_point(cell):
+		var route:Dictionary=game.plans.forecast(sim,game.road_start,cell)
+		if route.line.size()>=2 and (route.up or route.down):
+			tooltip("Orange climbs   ·   Blue descends   ·   Double arrows mark steep slopes",pointer)
 	elif sim.s.plots.has(cell):
 		tooltip("Marked for planting  ·  Select the forester",pointer,MINT)
 	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):
@@ -368,11 +402,15 @@ func world_tip() -> void:
 		if sim.sections.flags.has(cell):
 			surface = sim.sections.flags[cell] + " flag  ·  " + surface
 		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
+	elif sim.s.get("assays",{}).has(cell):
+		tooltip(sim.Geology.LABEL[sim.s.assays[cell]]+" seam  ·  Surveyed",pointer,GOLD)
+	elif sim.veins.has(cell) and sim.s.land.get(cell)=="":
+		tooltip("Mountain ground  ·  Send a geologist from a flag",pointer)
+	elif sim.s.stumps.has(cell):
+		tooltip("Clearing  ·  Available for building or planting",pointer,MINT)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:
-		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite outcrop"
-		if sim.s.stumps.has(cell):
-			feature += " stump  ·  A forester can replant this plot"
-		elif sim.s.regrowth.has(cell):
+		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite  ·  %d blocks left"%sim.Granite.left(sim.s,cell)
+		if sim.s.regrowth.has(cell):
 			feature += " sapling  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
 		tooltip(feature, pointer)
 
@@ -391,11 +429,17 @@ func build_panel() -> void:
 	button(Rect2(box.end.x-60,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
 	var w := (span-36) / selection.size()
-	var description := "Choose a building, then click a meadow. Sites can wait for supplies."
+	var chosen:int=game.chosen_plot
+	var description := "S  Small     M  Medium     L  Large     ·     Choose a building or click a plot."
+	if chosen>=0:
+		description=sim.Blueprint.SIZES[sim.capacity(chosen)]+" plot     ·     Choose a building to preview its entrance."
+	button(Rect2(x+20,y+225,128,30),"Site map  ·  P","plots",false,"Close the menu and show available ground","",14)
 	for i in selection.size():
 		var kind: String = selection[i]
 		var card := Rect2(x+19+i*w,y+69,w-4,151)
-		var focused := register(card, "choose/"+kind)
+		var needs:int=sim.Blueprint.size_of(kind)
+		var issue:String=sim.can_build(chosen,kind,game.auto_road) if chosen>=0 else ""
+		var focused := register(card, ("atplot/" if chosen>=0 else "choose/")+kind,issue)
 		plate(card, GOLD if focused else LINE)
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
@@ -414,6 +458,8 @@ func build_panel() -> void:
 				Pen.icon(self, good, Vector2(start+10,y+198),22)
 				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
 				start += slot
+		if issue:plate(card.grow(-1),Color("0f252697"))
+		SiteMark.draw(self,card.position+Vector2(15,15),needs,1.,heavy,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:
@@ -423,7 +469,10 @@ func build_panel() -> void:
 			if sim.Trades.JOBS.has(kind):
 				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
-	centered(description,Rect2(x+15,y+225,span-30,28),15,FAINT,normal)
+			description=issue if issue else sim.Blueprint.SIZES[needs]+"  ·  "+description
+	var pt:=15
+	while pt>12 and length_of(description,pt,normal)>span-180:pt-=1
+	centered(description,Rect2(x+155,y+225,span-170,30),pt,FAINT,normal)
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)

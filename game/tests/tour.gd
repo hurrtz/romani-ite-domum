@@ -73,13 +73,13 @@ func work(t: int, duration: int, kind: String, label: String, words: String, spe
 	pan(t,duration,p+Vector2(-13,-3),p+Vector2(15,9),3.,3.)
 	print(t," s  ·  ",kind,"  ·  ",sim.s.tick,"  ·  ",sim.status(cell))
 
-func workshop(t:int, duration:int, kind:String, chapter:String, label:String, earliest:int) -> void:
+func workshop(t:int, duration:int, kind:String, chapter:String, label:String, earliest:int, speed:=4) -> void:
 	var cell: int=sim.of_kind(kind)
 	var b: Dictionary=sim.s.sites[cell]
 	# Find the start of this job. An earlier batch may already be closing.
 	assert(Shift.until(sim,func():return sim.s.tick>=base+earliest and b.progress>0. and b.progress<1.,6500),kind)
 	skip(sim.s.tick)
-	work(t,duration,kind,chapter,label,4)
+	work(t,duration,kind,chapter,label,speed)
 
 func frontier() -> void:
 	skip(2000)
@@ -154,14 +154,11 @@ func scene(t: int) -> void:
 			work(t,8,"saw","CONSTRUCTION     /     FOUR BUILDERS","From a timber frame to a roof",4)
 		51:
 			assert(sim.s.sites[saw].ready)
-			skip(1550)
-			assert(sim.s.sites[saw].progress>0)
-			work(t,8,"saw","THE SAWMILL     /     TWO SAWYERS","One log makes two planks")
+			workshop(t,8,"saw","THE SAWMILL     /     TWO SAWYERS","One log makes two planks",1260,2)
 		54:game.Workforce.welcome(sim,saw,game.sound.narrator)
 		59:
 			assert(sim.s.sites[saw].output>0)
-			skip(1675)
-			work(t,9,"pier","THE BAY     /     FISHER","A cast beyond the jetty",4)
+			workshop(t,9,"pier","THE BAY     /     FISHER","A cast beyond the jetty",1550)
 			var point: Vector2=game.center
 			pan(t,9,point+Vector2(-50,-20),point+Vector2(32,10),2.,2.)
 		68:frontier()
@@ -172,7 +169,7 @@ func scene(t: int) -> void:
 		88:
 			setup(Stage.load_town("one"))
 			base=sim.s.tick
-			assert(sim.s.made.size()==54 and sim.s.fairs.size()==4)
+			assert(sim.s.made.size()==sim.Book.GOODS.size() and sim.s.fairs.size()==4)
 			landscape("AURELIA     /     THE GROWING TOWN","%d buildings and %d residents"%[sim.s.sites.size(),sim.s.people.size()],1)
 			pan(t,7,Vector2(-114,-82),Vector2(114,41),1.,1.)
 		95:workshop(t,6,"brew","THE BREWERY     /     NIGHT SHIFT","Grain and water for the copper mines",360)

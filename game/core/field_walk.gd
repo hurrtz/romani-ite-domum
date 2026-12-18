@@ -1,11 +1,13 @@
 extends RefCounted
 
+const Waytimes=preload("waytimes.gd")
 const G=preload("grid.gd")
 const Way=preload("approach.gd")
+const Granite=preload("granite.gd")
 const Wood=preload("woodland.gd")
 const Trees=preload("forester.gd")
 const Hunt=preload("hunter.gd")
-const TASK:={"hunter":"hunt","lodge":"harvest","forester":"tending"}
+const TASK:={"quarry":"cutting","hunter":"hunt","lodge":"harvest","forester":"tending"}
 const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees}
 
 static func root(s:Dictionary,cell:int) -> Vector2:
@@ -29,12 +31,15 @@ static func remember(p:Dictionary,b:Dictionary) -> void:
 	if not TASK.has(b.kind) or not b.has(TASK[b.kind]):return
 	var job:Dictionary=b[TASK[b.kind]]
 	p.outing={"trail":job.trail.duplicate()}
+	if job.has("grades"):p.outing.grades=job.grades.duplicate()
 	if b.kind=="hunter":p.outing.animal=job.animal
 	if b.kind=="lodge" and job.has("turns"):p.outing.turns=job.turns
 
 static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Vector2.INF) -> Dictionary:
 	var trail:Array=job.trail
 	var cell:int=trail.front()
+	if kind=="quarry":
+		return Granite.motion(s,cell,job,Granite.phase(job,time),Granite.route(s,trail))
 	var door:=Way.entry(s,cell)
 	var landing:=Way.landing(s,cell)
 	var ends:Array=CLOCK[kind].times(job)
@@ -84,12 +89,16 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 					result.tow=route
 					route=PackedVector2Array([G.pos(cell)+door,G.pos(cell)+landing])
 					walk=1.-clampf((fraction-.27)/.58,0.,1.)
+	if stage==0:walk=Waytimes.fraction(job,walk)
+	elif kind=="forester" and stage==Trees.Phase.HOME or kind=="hunter" and stage==Hunt.Phase.HOME or kind=="lodge" and stage==Wood.Phase.HAUL:
+		walk=1.-Waytimes.fraction(job,1.-walk,true)
 	result.route=route
 	result.walk=walk
 	result.pos=Way.along(route,walk)+offset
 	return result
 
 static func path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
+	if p.kind=="quarry":return Granite.outing(s,p)
 	var job:Dictionary=p.outing
 	var span:float=CLOCK[p.kind].times(job).back()
 	var here:=motion(s,p.kind,job,p.work_at*span)
@@ -108,14 +117,16 @@ static func valid(s:Dictionary,p:Dictionary) -> bool:
 	var job:Dictionary=p.outing
 	if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=p.site:return false
 	var seen:={p.site:true}
-	var radius:=Wood.Trails.RADIUS if p.kind=="lodge" else Trees.RADIUS
+	var radius:=Wood.Trails.RADIUS if p.kind in ["lodge","quarry"] else Trees.RADIUS
 	for i in range(1,job.trail.size()):
 		var tile=job.trail[i]
 		if not tile is int or seen.has(tile) or not s.land.has(tile) or s.sites.has(tile):return false
 		if tile-job.trail[i-1] not in G.STEPS or G.offset(p.site).distance_squared_to(G.offset(tile))>radius*radius:return false
 		seen[tile]=true
+	if not Waytimes.valid(s,job,job.trail):return false
+	var fields:=job.size()-int(job.has("grades"))
 	if p.kind=="hunter":
-		return job.size()==2 and job.get("animal") is int and job.animal>=0 and job.animal<s.wildlife.size()
+		return fields==2 and job.get("animal") is int and job.animal>=0 and job.animal<s.wildlife.size()
 	if p.kind=="lodge" and job.has("turns"):
-		return job.size()==2 and job.turns is int and job.turns==Wood.turns(b.facing,job.trail[1]-p.site)
-	return job.size()==1
+		return fields==2 and job.turns is int and job.turns==Wood.turns(b.facing,job.trail[1]-p.site)
+	return fields==1

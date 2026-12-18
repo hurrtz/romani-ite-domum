@@ -33,7 +33,6 @@ const dances=[
     '1651 2-3-5-68 6--.53-1 2-5-3-2- 1---1-..'
   ]}
 ]
-const beat=60/96
 let limit,body
 
 // Leave the opening clean for a join in progress, and a quiet tail at
@@ -131,7 +130,8 @@ function chime(at,midi,v){
 }
 function record(dance,speed) {
   const {home,mode,file,swing}=dance
-  const phrases=speed===4?[3]:speed===2?[0,3]:[0,1,2,3]
+  const phrases=speed>=3?[3]:speed===2?[0,3]:[0,1,2,3]
+  const beat=40/(speed*phrases.length*16)
   const scale=i=>home+mode[(i-1+14)%7]+12*Math.floor((i-1)/7)
   body=dance.body
   limit=phrases.length*16*beat
@@ -183,7 +183,7 @@ function record(dance,speed) {
 }
 mkdirSync('game/audio/dances',{recursive:true})
 for(const [i,dance] of dances.entries()){
-  for(const speed of [1,2,4]){
+  for(const speed of [1,2,3,4,5,6]){
     reseed(3062+i)
     record(dance,speed)
   }

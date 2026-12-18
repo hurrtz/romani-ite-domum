@@ -31,7 +31,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 # when the person collecting the top parcel is still on the way.
 static func rack(slot: int) -> Vector2:
 	var tier:=floori(slot/2.)
-	return Vector2(23 if slot%2 else -23,14-11*tier)
+	return Vector2(34 if slot%2 else -34,14-11*tier)
 
 # Timber battens keep a pile of mixed goods off wet ground. Leave a
 # single good loose and only show the occupied part of a rack.

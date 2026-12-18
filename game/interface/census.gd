@@ -57,6 +57,10 @@ func act(game, command: String, arg: String) -> void:
 			var why:=Residents.fit(game.sim,kit)
 			message=why if why else Trades.LABELS[kit]+" ready at the Hall"
 			if not why: game.sound.cue("bell")
+		"orderkit":
+			if game.watching or not kit:return
+			Residents.toggle(game.sim,kit)
+			message="Order placed" if kit in game.sim.s.get("tool_orders",[]) else "Order cancelled"
 		"crate":
 			if game.watching: return
 			var why: String=game.sim.buy("tools")
@@ -188,7 +192,7 @@ func chest(on, x: float, y: float) -> void:
 			var number: int=[free,held.get(key,0),used.get(key,0)][j]
 			var color: Color=on.FAINT if j else (on.MINT if free else on.ORANGE)
 			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,30)),15,color)
-	var crates: int=on.sim.available(G.HOME,"tools")
+	var crates: int=on.sim.Residents.stores(on.sim,"tools")
 	var roles: Array=[]
 	for job in Trades.KIT:
 		if Trades.KIT[job]==kit: roles.append(job)
@@ -196,11 +200,17 @@ func chest(on, x: float, y: float) -> void:
 	on.write(detail,x,y+616,16,on.GOLD,on.heavy)
 	var need: int=waiting.get(kit,0)
 	on.write("Waiting sites   %d"%need,x+718,y+616,15,on.ORANGE if need else on.FAINT,on.normal,on.R,206)
-	on.write("%d free tool crates   ·   %d shells"%[crates,s.shells],x,y+650,16,on.IVORY,on.heavy)
-	on.write(message if message else "Fit one crate into one tool.",x,y+691,15,on.MINT if message else on.FAINT)
+	var wooden:bool=kit in Trades.WOODEN
+	var stock:int=on.sim.Residents.stores(on.sim,"woodkit")
+	var ordered:bool=kit in s.get("tool_orders",[])
+	var source:="woodkit" if wooden else "tools"
+	var tip:="From the tool joinery or smithy" if wooden else "From the smithy"
+	on.write("%d crates   ·   %d wooden   ·   %d shells"%[crates,stock,s.shells],x,y+650,15,on.IVORY,on.heavy)
+	on.write(message if message else tip,x,y+691,14,on.MINT if message else on.FAINT)
 	if on.game.watching:
 		on.button(Rect2(x+675,y+652,249,50),"Return to my island","visit",true)
 		return
-	on.button(Rect2(x+323,y+652,168,50),"Crate supply","stock/tools",false,"Find the smith or follow a delivery","tools",15)
-	on.button(Rect2(x+498,y+652,205,50),"Buy crate  ·  %d"%Book.PRICES.tools,"crate",false,"Import one tool crate","shell",15)
-	on.button(Rect2(x+710,y+652,214,50),"Fit "+Trades.LABELS[kit].to_lower(),"fit",crates>0,"Use one free tool crate","",16)
+	on.button(Rect2(x+303,y+652,139,50),"Joinery" if wooden else "Smithy","stock/"+source,false,"Trace the supply",source,15)
+	on.button(Rect2(x+449,y+652,131,50),"Buy crate · %d"%Book.PRICES.tools,"crate",false,"Import one tool crate","shell",14)
+	on.button(Rect2(x+587,y+652,147,50),"Cancel order" if ordered else "Order one","orderkit",ordered,"Automatically fit the next available delivery","",15)
+	on.button(Rect2(x+741,y+652,183,50),"Fit "+Trades.LABELS[kit].to_lower(),"fit",crates>0 or (wooden and stock>0),"Use one available tool or crate","",15)

@@ -14,14 +14,14 @@ func arrival() -> void:
 	for guard in sim.s.guards:
 		if guard.station!=scene.post or not guard.path:continue
 		var point: Vector2=scene.Watch.road(sim.s,guard,scene.game.accumulator/sim.STEP)
-		var feet: Vector2=scene.game.world.to_global(point)
+		var feet: Vector2=scene.game.screen(point)
 		draw_set_transform(feet,0.,Vector2(1.,.51))
 		draw_arc(Vector2.ZERO,26.,0.,TAU,48,INK,5.,true)
 		draw_arc(Vector2.ZERO,26.,0.,TAU,48,GOLD,3.,true)
 		draw_set_transform(Vector2.ZERO)
 	for plot in sim.territory:
 		if scene.origin.has(plot):continue
-		var pos:Vector2=scene.game.world.to_global(G.pos(plot))
+		var pos:Vector2=scene.game.screen(G.pos(plot))
 		draw_circle(pos,6.,INK)
 		draw_circle(pos,4.,MINT)
 

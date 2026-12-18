@@ -135,6 +135,7 @@ func title(sim, cell: int) -> String:
 	var s: Dictionary = sim.s
 	if not s.land.has(cell):
 		return ""
+	if not sim.sees(cell) and not known(s,cell):return "Last surveyed" if sim.charted(cell) else "Unexplored"
 	if s.sites.has(cell):
 		return Book.NAMES[s.sites[cell].kind]
 	if s.roads.has(cell):
@@ -143,8 +144,11 @@ func title(sim, cell: int) -> String:
 		return "Stone road" if s.paving.has(cell) else "Dirt road"
 	if known(s,cell):
 		return Atlas.NAMES[s.landmarks[cell].id]
+	if s.get("assays",{}).has(cell):return sim.Geology.LABEL[s.assays[cell]]+" seam"
+	if sim.veins.has(cell) and not s.land[cell]:return "Mountain ground"
 	if s.land[cell]=="rock":
 		return "Granite"
+	if s.stumps.has(cell):return "Clearing"
 	if s.land[cell]=="tree":
 		return Grove.label(s,cell)
 	return "Coast" if G.coast(s.land,cell) else "Meadow"
@@ -163,7 +167,7 @@ func draw(on) -> void:
 	box = Rect2(x+25,y+136,928,544)
 	on.plate(box.grow(3),on.LINE)
 	var paper:Paper=district if focus.is_finite() else on.coast
-	paper.paper(on,box,s,focus)
+	paper.paper(on,box,s,focus,on.sim.revealed)
 	paper.boundary(on,box,sim,true,focus)
 	if layer==BORDER and s.sites.get(pin,{}).has("beds"):
 		reach(on,pin)
@@ -480,13 +484,32 @@ func detail(on,p: Vector2) -> void:
 		if not on.game.watching:
 			command = "landmark/%d"%pin
 			action = "Visit council"
+	elif sim.sees(pin) and sim.veins.has(pin) and not s.land[pin]:
+		var ore:String=s.get("assays",{}).get(pin,"")
+		if ore:
+			Pen.icon(on,"ore" if ore=="mine" else "malachite",spot.get_center(),63.)
+			status="Surveyed by a geologist"
+			description="Build a "+Book.NAMES[ore].to_lower()+" here once the site is within your border."
+			if not on.game.watching and sim.territory.has(pin):
+				command="choose/"+ore
+				action="Plan mine"
+		else:
+			Pen.icon(on,"chart",spot.get_center(),64.)
+			status="Unsurveyed"
+			description="Send a geologist from a flag to test the ground before building a mine."
+	elif not sim.sees(pin):
+		Pen.icon(on,"chart",spot.get_center(),74)
+		status="Out of sight" if sim.charted(pin) else "Unexplored"
+		description="Send a scout from a connected flag or staff a lookout to see this ground."
 	else:
-		var feature: String = s.land[pin]
-		if feature!="tree":
-			Pen.Frames.draw(on,Pen.NATURE,6 if feature else 15,spot.get_center()+Vector2(0,15 if feature else 0),1.55,Pen.stone(s) if feature else Color.WHITE)
+		var feature: String = "tree" if s.stumps.has(pin) else s.land[pin]
+		if feature=="rock":
+			Pen.rock(on,s,pin,spot.get_center()+Vector2(0,15),1.55,on.game.world.life.frost)
+		elif feature!="tree":
+			Pen.Frames.draw(on,Pen.NATURE,15,spot.get_center(),1.55)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
 		if feature=="rock":
-			description = "Work granite here from stonecutters nearby. Mines and gold washers also need outcrops."
+			description = "%d stone blocks left. A stonecutter can work this outcrop from up to three plots away. The final block clears the ground."%sim.Granite.left(s,pin)
 		elif feature=="tree":
 			var form := Grove.form(s,pin)
 			var art := form+Grove.MODELS if s.stumps.has(pin) else form
@@ -495,10 +518,10 @@ func detail(on,p: Vector2) -> void:
 			description = "Woodcutters can reach trees from up to three plots away. Bees also thrive near woodland."
 			if s.stumps.has(pin):
 				var hut: int = sim.Forester.coverage(sim,[pin]).hut
-				status = "Stump"
-				description = "A forester must plant the next tree. Build a hut within five plots and leave a path through the woods."
+				status = "Clearing"
+				description = "You can build on this clearing. A forester can also plant a sapling within five plots of the hut."
 				if hut>=0:
-					description = "There is a forester within reach. They dig out the old stump, plant the new tree and water it."
+					description = "This plot is free for construction. A nearby forester can also plant and water a new tree."
 				if not on.game.watching:
 					command = "inspect/%d"%hut if hut>=0 else "choose/forester"
 					action = "Visit forester" if hut>=0 else "Build a forester’s hut"

@@ -46,12 +46,12 @@ class Guide extends "res://interface/paint.gd":
 				if scene.origin.has(n):continue
 				var extra:bool=not scene.first.is_empty() and not scene.first.has(n)
 				var tint:=GOLD if extra else Color("8affe2")
-				var here:Vector2=game.world.to_global(G.pos(n))
+				var here:Vector2=game.screen(G.pos(n))
 				var r:=4.+1.6*sin(clock*4.)
 				draw_circle(here,r+2.,INK)
 				draw_circle(here,r,tint)
 		if circle.is_finite():
-			var foot:Vector2=game.world.to_global(circle)
+			var foot:Vector2=game.screen(circle)
 			draw_set_transform(foot,0.,Vector2(1.,.51))
 			var r:=27.+2.*sin(clock*6.)
 			draw_arc(Vector2.ZERO,r,0.,TAU,48,INK,5.,true)
@@ -122,10 +122,10 @@ func prepare() -> void:
 	game.sound.narrator.configure(false,false,0.)
 	sim=game.sim
 	sim.begin(144,"village",0,{"size":1,"resources":1,"supplies":2})
-	for good in ["ale","leather","tools"]:assert(sim.buy(good)=="")
+	sim.s.sites[G.HOME].stock.merge({"ale":1,"buckler":1,"mail":1,"helm":1,"boots":1,"sword":1,"tools":1})
 	Plan.develop(sim,[[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
 	skip(ahead(true)-192)
-	assert(sim.Assignments.count(sim.s.sites[camp])==3 and Guard.roster(sim.s,G.HOME).size()==3)
+	assert(sim.Assignments.count(sim.s.sites[camp])==2 and Guard.roster(sim.s,G.HOME).size()==3)
 	origin=sim.territory.duplicate()
 	inspect(camp)
 	game.set_speed(4)
@@ -144,10 +144,10 @@ func action(f:int) -> void:
 		104:guide.action="workforce"
 		145:
 			game.act("workforce")
-			caption("BARRACKS     /     MEET CREW","Two trainers teach one recruit.")
+			caption("BARRACKS     /     MEET CREW","One instructor stays to train each recruit.")
 		249:
 			game.act("workforce")
-			caption("BARRACKS     /     ONE SHIFT","A loaf, an ale and a piece of leather.")
+			caption("BARRACKS     /     ONE SHIFT","Choose a sword or bow for each class.")
 		288:
 			assert(sim.s.guards.size()==5 and Guard.roster(sim.s,G.HOME).size()==3)
 			assert(sim.territory==origin)

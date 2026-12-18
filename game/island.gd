@@ -53,6 +53,12 @@ var center := HOME_CAMERA
 var magnification := DEFAULT_ZOOM
 var speed := 1
 var last_speed := 1
+# Optional controls belong to the current play session, never the save.
+var winter := false
+var reveal := false
+var sequence := 0
+var expires := 0
+const PASSPHRASE := [KEY_W,KEY_I,KEY_N,KEY_T,KEY_E,KEY_R]
 var accumulator := 0.0
 var capture := ""
 var isolated := false
@@ -60,6 +66,7 @@ var disk := Saves.new()
 var journal := Journal.new()
 var slot_info := {}
 var shelf := "Village"
+var reports:=preload("interface/reports.gd").new()
 var commodity := ""
 var allocation := {}
 var demand_page := 0
@@ -76,6 +83,8 @@ var own_zoom := DEFAULT_ZOOM
 var auto_elapsed := 0.0
 var save_issue := ""
 var palette := false
+var chosen_plot := -1
+var origin_flag := -1
 var group := "Craft"
 var tool := ""
 var kind := ""
@@ -249,6 +258,9 @@ func replace_game(town, camera: Vector2, factor: float) -> void:
 	magnification = clampf(factor,0.52,3.2)
 	reset_tools()
 	modal = ""
+	winter=false
+	reveal=false
+	sequence=0
 	set_speed(1)
 	accumulator = 0.0
 	auto_elapsed = 0.0
@@ -379,7 +391,7 @@ func _process(delta: float) -> void:
 			if Input.is_key_pressed(KEY_D): move.x += 1
 		if not move.is_zero_approx():
 			release_camera()
-		center += move.limit_length() * (600.0 * delta / magnification)
+			pan(move.limit_length() * (600.0 * delta / magnification))
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
 	if citizen>=0:
@@ -414,7 +426,7 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 1 if traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
+	plans.z_index = 3 if tool=="scout" else 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.citizen=citizen
 	world.life.parcel=shipment.key
 	world.life.subject = resident if not hidden_ui or follow else -1
@@ -423,6 +435,7 @@ func _process(delta: float) -> void:
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
 	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
+	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	if not sound.silent and sound.music and modal.is_empty() and speed>0:
 		sound.dance.listen(shown(),speed,GAME_SECONDS_PER_SECOND,accumulator,center,magnification,size)
@@ -442,13 +455,13 @@ func _process(delta: float) -> void:
 		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
 			var link:=Sim.Entrances.plan(sim,hover,auto_road)
 			if link:preview_side=link[1]-hover
-		if tool.is_empty() and flag_at(world.to_local(pointer))<0:
+		if not palette and tool.is_empty() and flag_at(world.to_local(pointer))<0:
 			hover_person = world.life.find_person(world.to_local(pointer))
 			if hover_person>=0 and hover_person<shown().s.carriers.size():
 				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))
 			else:
 				hover_citizen=Citizen.walker(world.life,shown().s,world.to_local(pointer))
-				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer))
+				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer),true)
 			if hover_citizen>=0 or workforce.hover!=Workers.NONE:
 				hover = -1
 	plans.queue_redraw()
@@ -472,6 +485,8 @@ func reset_tools() -> void:
 	release_camera()
 	workforce.clear(self)
 	palette = false
+	chosen_plot = -1
+	origin_flag = -1
 	selected = -1
 	suggested = -1
 	resident = -1
@@ -519,7 +534,16 @@ func zoom_at(factor: float, point: Vector2) -> void:
 	var delta := point - get_viewport_rect().size / 2
 	var old := magnification
 	magnification = clampf(old * factor, 0.52, 3.2)
-	center += delta * (1.0/old - 1.0/magnification)
+	pan(delta * (1.0/old - 1.0/magnification))
+
+# Store the ground point under the camera, so saves and charts stay
+# in plot coordinates even while a crew is remodelling the hillside.
+func pan(distance:Vector2) -> void:
+	var s:Dictionary=shown().s
+	center=Sim.Relief.flatten(s,Sim.Relief.lift(s,center)+distance)
+
+func screen(foot:Vector2,offset:=Vector2.ZERO) -> Vector2:
+	return world.to_global(Sim.Relief.lift(shown().s,foot)+offset)
 
 func shown():
 	return sim.rival if watching else sim
@@ -540,13 +564,16 @@ func visit() -> void:
 		magnification = own_zoom
 
 func flag_at(pos: Vector2) -> int:
-	var cell:=G.pick(pos+Vector2(8,21))
-	if shown().sections.flags.has(cell) and Rect2(G.pos(cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
+	var cell:=G.pick(Sim.Relief.flatten(shown().s,pos+Vector2(8,21)))
+	if shown().sections.flags.has(cell) and Rect2(Sim.Relief.pos(shown().s,cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
 		return cell
 	return -1
 
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
+	if palette:
+		var lot:=G.pick(Sim.Relief.flatten(shown().s,pos))
+		if sim.open_land.has(lot) and sim.capacity(lot):return lot
 	var flag:=flag_at(pos)
 	if flag>=0 and tool in ["","remove","road","marker"]: return flag
 	if tool == "" or tool == "remove":
@@ -556,13 +583,13 @@ func pick(point: Vector2) -> int:
 			for n in sim.s.landmarks:
 				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
 					continue
-				var diff := pos - G.pos(n)
+				var diff := pos - Sim.Relief.pos(sim.s,n)
 				if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
 					best = n
 					depth = G.pos(n).y
 		for cell in shown().s.sites:
 			var base := G.pos(cell)
-			var p := pos - base
+			var p := pos - Sim.Relief.pos(shown().s,cell)
 			if base.y<=depth:continue
 			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
 			if cell==G.HOME and tool=="":
@@ -573,6 +600,7 @@ func pick(point: Vector2) -> int:
 				depth = base.y
 		if best >= 0:
 			return best
+	pos=Sim.Relief.flatten(shown().s,pos)
 	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,pos)
 	return G.pick(pos)
 
@@ -581,7 +609,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","palette","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -613,13 +641,46 @@ func act(command: String) -> void:
 				else: act("inspect/"+str(hand.line.front()))
 		"resident": Citizen.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
-		"roll","people","drawer","kit","fit","crate": census.act(self,parts[0],arg)
+		"roll","people","drawer","kit","orderkit","fit","crate": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)
 		"mode","seed","culture","option":
 			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
+		"trail":
+			if arg not in Sim.Patrol.ROLES or not sim.s.posts.has(selected):return
+			if not sim.linked.has(selected):
+				tell("Choose a flag connected to the Hall")
+				return
+			var flag:=selected
+			reset_tools()
+			origin_flag=flag
+			tool=arg
+		"recallfield":
+			sim.Patrol.recall(sim,selected)
+		"foundhall":
+			if watching or not winter or modal!="landing":return
+			var why:=str(sim.found_hall(selected))
+			modal=""
+			if why:tell(why)
+			else:tell("Second Harbour Hall founded")
+		"plots":
+			var open:=tool!="plots"
+			reset_tools()
+			if open:tool="plots"
+		"atplot":
+			if chosen_plot<0 or not palette:return
+			var why:=sim.can_build(chosen_plot,arg,auto_road)
+			if why:
+				tell(why)
+				return
+			var place:=chosen_plot
+			var approach:=Sim.Entrances.plan(sim,place,auto_road)
+			act("choose/"+arg)
+			chosen_plot=place
+			suggested=place
+			preview_side=approach[1]-place
 		"palette":
 			if arg in Book.GROUPS: group=arg
 			var open := not palette or arg in Book.GROUPS
@@ -641,6 +702,10 @@ func act(command: String) -> void:
 			for tab in Book.GROUPS:
 				if kind in Book.GROUPS[tab]:
 					group = tab
+		"groves":
+			var site:Dictionary=sim.s.sites.get(selected,{})
+			if site.get("kind")=="forester" and site.ready and not site.closing:
+				sim.Forester.cycle(site)
 		"plant":
 			var site: Dictionary = sim.s.sites.get(selected,{})
 			if site.get("kind")!="forester" or not site.ready or site.closing:
@@ -748,7 +813,7 @@ func act(command: String) -> void:
 			magnification = DEFAULT_ZOOM
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
-		"speed": set_speed(int(arg))
+		"pause": set_speed(last_speed if not speed else 0)
 		"fairs","host","withdraw":
 			Invitations.handle(self,parts[0],arg)
 		"selling","sellgood","sellkeep","sellstart","sellstop":
@@ -769,6 +834,10 @@ func act(command: String) -> void:
 			modal = ""
 			if reason:
 				tell(reason)
+		"weapon":
+			var reason:=sim.train_as(selected,arg)
+			if reason:tell(reason)
+			elif sim.s.sites[selected].has("next_weapon"):tell("The next class will train a "+Book.WEAPONS[arg].to_lower())
 		"service":
 			var reason := sim.order_menu(selected,arg=="1")
 			if reason:
@@ -776,7 +845,10 @@ func act(command: String) -> void:
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
 		"hold":
 			if sim.Fair.locked(sim.s,selected):tell("Wait for the fair to finish")
-			else:sim.s.sites[selected].paused = not sim.s.sites[selected].paused
+			else:
+				var worksite:Dictionary=sim.s.sites[selected]
+				worksite.paused=not worksite.paused
+				if worksite.kind=="lookout":sim.update_sight()
 		"retire": modal = "confirm"
 		"demolish":
 			var reason := sim.retire(selected)
@@ -821,6 +893,9 @@ func act(command: String) -> void:
 					producer = shown().s.sites.get(selected,{}).get("kind","")
 				recipes.open(shown(),arg,producer,modal=="recipes")
 				modal = "recipes"
+		"reports","reportpage","locate":reports.handle(self,parts[0],arg)
+		"freight":
+			if not watching and modal=="stock" and arg==commodity:sim.prioritize(arg)
 		"stock":
 			if Book.GOODS.has(arg):
 				for group_name in Book.SHELVES:
@@ -915,6 +990,15 @@ func world_click(cell: int, repeat: bool) -> void:
 		return
 	var reason := ""
 	match tool:
+		"scout","survey":
+			reason=sim.Patrol.order(sim,origin_flag,tool,cell)
+			if not reason:
+				var origin:=origin_flag
+				var trip:Dictionary=sim.s.patrols[origin]
+				tell(trip.problem if trip.problem else Sim.Patrol.ROLES[tool]+" called to the flag")
+				sound.cue("place")
+				reset_tools()
+				selected=origin
 		"plant":
 			if sim.s.plots.get(cell)==nursery:
 				reason = sim.Forester.cancel(sim,cell)
@@ -931,6 +1015,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				sound.narrator.speak("build")
 				tell(Book.NAMES[kind] + " planned")
 				suggested = -1
+				chosen_plot = -1
 				if not repeat:
 					reset_tools()
 		"marker":
@@ -960,7 +1045,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			if sim.s.plots.has(cell):
 				reason = sim.Forester.cancel(sim,cell)
 			elif sim.s.sites.has(cell):
-				if cell == G.HOME:
+				if G.hall(sim.s,cell):
 					reason = "The harbour hall must stay"
 				else:
 					selected = cell
@@ -979,17 +1064,27 @@ func world_click(cell: int, repeat: bool) -> void:
 				act("landmark/%d" % cell)
 			elif sim.s.plots.has(cell):
 				selected = sim.s.plots[cell]
-			elif sim.s.stumps.has(cell):
+			elif winter and sim.landing(cell):
+				selected=cell
+				modal="landing"
+			elif sim.s.stumps.has(cell) and not sim.open_land.has(cell):
 				selected = sim.Forester.coverage(sim,[cell]).hut
 				if selected<0:
 					act("choose/forester")
 			elif sim.open_land.has(cell):
 				palette = true
+				if sim.capacity(cell)>0:
+					chosen_plot=cell
+					suggested=cell
 	if not reason.is_empty():
 		tell(reason)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if modal!="" or front:
+			sequence=0
+		elif playtest_key(event):
+			return
 		if event.keycode == KEY_ESCAPE:
 			cancel(true)
 		elif event.keycode == KEY_F11:
@@ -998,6 +1093,8 @@ func _input(event: InputEvent) -> void:
 			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
+		elif modal=="reports" and event.keycode==KEY_Y:
+			cancel()
 		elif modal=="inquiry" and event.keycode==KEY_K:
 			cancel()
 		elif modal=="logbook" and event.keycode==KEY_V:
@@ -1019,7 +1116,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_P,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
 				hidden_ui = false
 			key(event)
 		return
@@ -1034,12 +1131,12 @@ func _input(event: InputEvent) -> void:
 		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
 			dragging = true
 			release_camera()
-			center -= event.relative / magnification
+			pan(-event.relative / magnification)
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
 	elif event is InputEventPanGesture and modal == "":
 		release_camera()
-		center += event.delta * 22.0 / magnification
+		pan(event.delta * 22.0 / magnification)
 
 func mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -1074,17 +1171,49 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				var person := world.life.find_person(world.to_local(down_at))
 				var foot:=Citizen.walker(world.life,shown().s,world.to_local(down_at))
 				var pole:=flag_at(world.to_local(down_at))
-				if tool.is_empty() and pole>=0:
+				if not palette and tool.is_empty() and pole>=0:
 					world_click(pole,false)
-				elif tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
+				elif not palette and tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
 					Citizen.open(self,Citizen.active_person(world.life,shown().s.carriers[person],world.to_local(down_at)),false)
-				elif tool.is_empty() and foot>=0:
+				elif not palette and tool.is_empty() and foot>=0:
 					Citizen.open(self,foot)
-				elif not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
+				elif palette or not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
 					world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false
 		moving_map = false
+
+func playtest_key(event:InputEventKey) -> bool:
+	var code:=event.keycode
+	if event.alt_pressed and not event.is_command_or_control_pressed():
+		sequence=0
+		# Option produces symbols on some Mac keyboards.
+		if event.physical_keycode in range(KEY_1,KEY_6+1):code=event.physical_keycode
+		if winter and code in range(KEY_1,KEY_6+1):
+			set_speed(1+code-KEY_1)
+			tell("Clock  ·  %d×"%speed)
+			return true
+		return false
+	if event.is_command_or_control_pressed():
+		sequence=0
+		return false
+	if winter and code==KEY_F7:
+		reveal=not reveal
+		shown().revealed=reveal
+		tell("Fog lifted" if reveal else "Fog restored")
+		return true
+	# W and I have no single-press shortcut. Start consuming keys only
+	# on that prefix, and let every mismatch through to ordinary controls.
+	var now:=Time.get_ticks_msec()
+	if now>expires or code!=PASSPHRASE[sequence]:sequence=0
+	if code!=PASSPHRASE[sequence]:return false
+	expires=now+1700
+	sequence+=1
+	if sequence==PASSPHRASE.size():
+		winter=true
+		sequence=0
+		tell("Winter  ·  F7 for fog  ·  Option + 1–6 for speed")
+	return true
 
 func key(event: InputEventKey) -> void:
 	if event.keycode == KEY_F5 or (event.keycode == KEY_S and event.is_command_or_control_pressed()):
@@ -1094,10 +1223,10 @@ func key(event: InputEventKey) -> void:
 			tell(save_issue)
 		return
 	match event.keycode:
-		KEY_SPACE: set_speed(last_speed if speed == 0 else 0)
-		KEY_1: set_speed(1)
-		KEY_2: set_speed(2)
-		KEY_3,KEY_4: set_speed(4)
+		KEY_SPACE: act("pause")
+		KEY_P: act("plots")
+		KEY_ENTER,KEY_KP_ENTER:
+			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)
 		KEY_B: act("palette")
 		KEY_R:
 			if tool=="build":act("rotate/back" if event.shift_pressed else "rotate")
@@ -1112,6 +1241,7 @@ func key(event: InputEventKey) -> void:
 		KEY_K: act("inquiry")
 		KEY_M: act("chart")
 		KEY_E: act("council")
+		KEY_Y: act("reports")
 		KEY_L: act("ledger")
 		KEY_H, KEY_HOME: act("home")
 		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Archery = preload("../art/archery_atlas.gd")
 const RangeWork = preload("../art/drilling_atlas.gd")
 const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
@@ -45,6 +46,12 @@ const CLIPS := {
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
 const SOUNDS := {
+	"shieldmaker":preload("../art/bucklers_atlas.gd").CUES,
+	"swordsmith":preload("../art/blades_atlas.gd").CUES,
+	"armourer":preload("../art/ringmail_atlas.gd").CUES,
+	"cordwainer":preload("../art/lasts_atlas.gd").CUES,
+	"bowyer":preload("../art/staves_atlas.gd").CUES,
+	"toolwright":preload("../art/handles_atlas.gd").CUES,
 	"reedbed":[["snip",.095,2.827,.51],["stitch",.626],["cloth",.872]],
 	"papermill":[["dye",.055],["deckle",.47],["pulp",.255,1.04,.573],["page",.789],["press",.841]],
 	"inkworks":[["ceramic",.098],["muller",.227,1.214,.689],["dye",.84]],
@@ -238,11 +245,13 @@ static func work(town, cell: int, old: float) -> String:
 	if not SOUNDS.has(b.kind):
 		return ""
 	var span: float = town.work_seconds(b)
-	for cue in SOUNDS[b.kind]:
+	var events:Array=Archery.CUES if b.kind=="barracks" and b.get("weapon")=="longbow" else SOUNDS[b.kind]
+	for cue in events:
 		var repeat: float = cue[2] if cue.size()>2 else 0.0
 		if cue.size()>3 and b.progress>cue[3]*span:
 			continue
-		if crossed(old,b.progress,cue[1]*span,repeat):
+		var mark:float=town.Granite.moment(b.cutting,cue[1]) if b.has("cutting") else cue[1]*span
+		if crossed(old,b.progress,mark,repeat):
 			if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
 			return cue[0]
 	return ""
@@ -252,21 +261,24 @@ static func work(town, cell: int, old: float) -> String:
 func visit(s: Dictionary, events: Array) -> void:
 	var m: Dictionary = s.mission
 	var count: int = m.get("rounds",[]).size()
-	if count>rounds:
+	if count>rounds and not m.get("paired",false):
 		events.append(["applause" if m.choice=="games" else "shield",G.pos(m.cell),m.cell,3])
 	rounds = count
 	if m.is_empty() or m.stage=="packing":
 		return
 	var before: int = m.elapsed-clampi(s.tick-tick,1,12)
 	if m.stage=="meet":
+		if m.get("paired",false):
+			if crossed(before,m.elapsed,5,Party.ROUND_TICKS) and (Party.defenders(s.landmarks[m.cell])[1] or Party.ranks(s,m.crew)[1]):
+				events.append(["bow",G.pos(m.cell),m.cell,3])
+			if crossed(before,m.elapsed,12,Party.ROUND_TICKS):
+				events.append(["shield",G.pos(m.cell),m.cell,3])
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
 			events.append(["pull",G.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):
 			events.append(["coins",G.pos(m.cell),m.cell,3])
 	elif m.choice=="caravan" and crossed(before,m.elapsed,4,13):
-		var along: float = float(m.elapsed)/Party.TILE_TICKS
-		if m.stage=="back":
-			along = m.route.size()-1-along
+		var along:=Party.distance(m,0.)
 		var i := mini(m.route.size()-2,floori(along))
 		var pos := G.pos(m.route[i]).lerp(G.pos(m.route[i+1]),along-i)
 		events.append(["hooves",pos,m.cell,2])
@@ -289,8 +301,8 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.has("hunt") and id!="flag":return G.pos(b.hunt.trail.back())
 	if b.has("tending"):return G.pos(b.tending.tree)
 	if b.kind=="quarry" and id=="granite":
-		var ways:Array=town.gathering_routes(cell,"quarry")
-		if ways:return G.pos(ways[0][-1])
+		var path:Array=town.Granite.path(town,cell)
+		if path:return G.pos(path[-1])
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(b.facing)==1 else -1,1)
@@ -364,6 +376,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		events.append(["belfry",G.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	for item in events:
+		if not town.sees(G.pick(item[1])):continue
 		var id: String = item[0]
 		var pos: Vector2 = (item[1]-center)*zoom+size/2
 		if not Rect2(Vector2.ZERO,size).grow(30).has_point(pos):

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Surface=preload("../view/surface.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
@@ -82,15 +83,13 @@ func mark(on: Node2D, town) -> void:
 	if q.is_empty():
 		return
 	for i in range(q.cursor+1,q.path.size()):
-		var a := G.pos(q.path[i-1])
-		var b := G.pos(q.path[i])
-		on.draw_line(a,b,Color("43252d94"),4)
-		on.draw_dashed_line(a,b,Color("ffe07c"),2,5)
+		var b:=Surface.Relief.pos(town.s,q.path[i])
+		Surface.line(on,town.s,q.path[i-1],q.path[i],Color("ffe07c"),2,5,Color("43252d94"),4)
 		if town.sections.flags.has(q.path[i]) or q.path[i]==target:
 			on.draw_circle(b,6,Color("402827"))
 			on.draw_circle(b,4,Color("ffdf77"))
 	if runner<0 and not q.has("slot"):
-		on.draw_set_transform(spot,0,Vector2(1,.48))
+		on.draw_set_transform(Surface.Relief.lift(town.s,spot),0,Vector2(1,.48))
 		on.draw_arc(Vector2.ZERO,18,0,TAU,32,Color("ffde74"),3,true)
 		on.draw_set_transform(Vector2.ZERO)
 

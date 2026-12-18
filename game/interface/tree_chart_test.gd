@@ -9,7 +9,7 @@ func pin(cell: int, shot: String) -> void:
 	await frame("entry"+shot)
 	click(Chart.Paper.pos(game.chart.box,cell))
 	assert(game.chart.pin==cell)
-	assert(game.chart.title(game.sim,cell)==Grove.label(game.sim.s,cell))
+	assert(game.chart.title(game.sim,cell)==("Clearing" if game.sim.s.stumps.has(cell) else Grove.label(game.sim.s,cell)))
 	await frame(shot)
 
 func run() -> void:
@@ -33,6 +33,7 @@ func run() -> void:
 		await pin(plot,"stump%d"%r)
 		hit("inspect/%d"%hut)
 		assert(game.selected==hut and game.modal=="")
+		assert(sim.Forester.order(sim,hut,plot)=="")
 		for i in 300:
 			sim.advance()
 			if sim.s.regrowth.has(plot):break

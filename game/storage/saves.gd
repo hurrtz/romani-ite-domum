@@ -45,7 +45,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
+		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
 			return false
 	return not towns.is_empty()
 
@@ -64,7 +64,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 		return false
-	if not Village.Surplus.valid(s) or not Lanterns.valid(s):
+	if not Village.Granite.valid(s) or not Village.Surplus.valid(s) or not Lanterns.valid(s):
 		return false
 	return true
 
@@ -94,6 +94,12 @@ func migrate(envelope: Dictionary) -> bool:
 				if not town.get("landmarks") is Dictionary:
 					return false
 				Village.Wildlife.start(town)
+			# Earlier stumps were still solid trees. Retain the date of
+			# felling for the forester and immediately release the land.
+			if not town.get("stumps") is Dictionary:return false
+			for plot in town.stumps:
+				if town.land.get(plot)=="tree":town.land[plot]=""
+			if not Village.Granite.upgrade(town):return false
 			if not island(town) or (envelope.version<=5 and not Founders.upgrade(town)):
 				return false
 			if envelope.version in [6,7]:
@@ -102,6 +108,7 @@ func migrate(envelope: Dictionary) -> bool:
 				for key in FAIR_KITS:
 					if not town.equipment.has(key):
 						town.equipment[key]=1
+			if envelope.version>=6 and not preload("old_classes.gd").upgrade(town):return false
 			if envelope.version<7 and (not Settlement.valid(town) or not Fronts.upgrade(town)):
 				return false
 		envelope.version = VERSION

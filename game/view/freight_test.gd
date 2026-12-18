@@ -57,9 +57,9 @@ func run() -> void:
 						if DisplayServer.get_name()!="headless":
 							var life = game.world.life
 							assert(life.lifters[p.id].size()==count)
-							assert(life.find_person(life.carriers[p.id]-Vector2(0,15))==p.id)
+							assert(life.find_person(life.elevated(life.carriers[p.id])-Vector2(0,15))==p.id)
 							for foot in life.lifters[p.id]:
-								assert(life.find_person(foot-Vector2(0,17))==p.id)
+								assert(life.find_person(life.elevated(foot)-Vector2(0,17))==p.id)
 			if paired:
 				break
 		assert(lifted and walked and paired,good)

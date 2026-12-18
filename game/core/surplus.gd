@@ -40,7 +40,7 @@ static func book(town, cell: int, b: Dictionary) -> void:
 	var good: String=b.sale.good
 	if not good or b.sale.pair:
 		return
-	if town.available(G.HOME,good)<b.sale.keep+LOT:
+	if town.available(town.depot(cell),good)<b.sale.keep+LOT:
 		return
 	# A quick change back to an earlier choice must not turn a
 	# cancelled load into a second reservation for this sale.
@@ -48,7 +48,7 @@ static func book(town, cell: int, b: Dictionary) -> void:
 		return
 	b.sale.pair=true
 	for i in LOT:
-		town.request(G.HOME,cell,good)
+		town.request(town.depot(cell),cell,good)
 
 static func work(town, cell: int, b: Dictionary) -> void:
 	if not b.sale.pair or not town.missing(cell).is_empty():
@@ -72,7 +72,7 @@ static func status(town, cell: int, b: Dictionary) -> String:
 	if not b.sale.good:
 		return "Choose surplus to sell"
 	var minimum: int=b.sale.keep+LOT
-	if town.available(G.HOME,b.sale.good)<minimum:
+	if town.available(town.depot(cell),b.sale.good)<minimum:
 		return "Waiting for %d free at the Hall"%minimum
 	return "Waiting for delivery slots"
 
@@ -109,7 +109,7 @@ static func valid(s: Dictionary) -> bool:
 		for cargo in s.freight.values():
 			if cargo.good==offer.good:
 				if cargo.to==cell:
-					if cargo.from!=G.HOME:
+					if not G.hall(s,cargo.from):
 						return false
 					count+=1
 				if cargo.from==cell and not cargo.aboard:

@@ -3,6 +3,8 @@ extends RefCounted
 # Volume in building sections, followed by the fit-out difficulty.
 # These measure construction, independent of decorative roof height or style.
 const PLANS := {
+	"shieldmaker":[3,2], "swordsmith":[4,3], "armourer":[5,4],
+	"cordwainer":[2,2], "bowyer":[2,2], "toolwright":[3,2],
 	"reedbed":[2,1], "papermill":[5,3], "inkworks":[3,2], "printer":[4,4],
 	"bindery":[3,3], "dyeplot":[2,1], "dyer":[4,2], "tailor":[3,2],
 	"loft":[4,2], "copperpit":[4,3], "smeltery":[5,3], "compassmaker":[4,4],
@@ -23,8 +25,20 @@ const PLANS := {
 	"ranch":[4,1], "tanner":[3,2], "stable":[4,2], "kiln":[2,1], "mine":[4,2],
 	"foundry":[5,3], "smith":[3,3], "pan":[2,1], "mint":[4,4], "saltern":[3,1],
 	"dairy":[4,1], "cheese":[4,2], "orchard":[3,0], "press":[3,2], "kitchen":[4,2],
-	"picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
+	"lookout":[3,2], "picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
 }
+
+enum Size { NONE, SMALL, MEDIUM, LARGE }
+const SIZES := ["Occupied", "Small", "Medium", "Large"]
+
+# Foundation area and construction effort are separate. A family cottage
+# fits a narrow lot. A mine's working levels extend down into the ridge.
+static func size_of(kind:String) -> int:
+	if kind=="hall":return Size.LARGE
+	if kind in ["house","mine","copperpit"]:return Size.SMALL
+	var volume:int=PLANS[kind][0]
+	if volume>=6:return Size.LARGE
+	return Size.MEDIUM if volume>=3 else Size.SMALL
 
 static func grade(kind: String) -> int:
 	return 2+PLANS[kind][0]

@@ -16,6 +16,7 @@ func _init() -> void:
 	diplomacy()
 	selection()
 	battles()
+	support()
 	print("PASS cache, supply recall, prestige, diplomacy, losses, victory and mid-round resumption")
 	quit()
 
@@ -171,6 +172,36 @@ func diplomacy() -> void:
 	assert(town.rate("tanner") == 1.25)
 	assert(town.total_stock().honey == 0 and town.total_stock().coin == 6)
 	assert(Party.begin(town,cell,post,"battle",1) != "")
+
+func support() -> void:
+	prepare(5)
+	var s:Dictionary=town.s
+	var bow:Dictionary=s.guards[3]
+	bow.arm="longbow"
+	town.Residents.watch(s,bow,bow.resident)
+	assert(Party.muster(s,post)==[0,3,1,2])
+	assert(Party.strength(s,[3])==4 and Party.strength(s,[1,3])==9)
+	assert(Party.strength(s,[1,3],false)==8)
+	assert(Party.strength(s,[1,2,3])==13)
+	assert(Party.pairs(Party.ranks(s,[1,2,3]))==1)
+	bow.station=G.HOME
+	assert(Party.begin(town,cell,post,"battle",2,[1,3])!="")
+	assert(Party.strength(s,[1,3])==8)
+	bow.station=post
+	for i in 3:
+		var e:={"defence":Atlas.DEFENCE[i]}
+		assert(Party.opponent(e,"battle")==e.defence+i)
+		assert(Party.opponent(e,"games")==e.defence)
+		assert(Party.opponent(e,"battle",false)==e.defence)
+	assert(Party.begin(town,cell,post,"battle",3,[3,0,2])=="")
+	assert(s.mission.paired and Party.supplies(s)=={"ration":3})
+	assert(Party.ranks(s,s.mission.crew)==[[1,2],[0]])
+	s.sites[G.HOME].stock.ration=3
+	complete()
+	assert(town.s.report.result=="battle")
+	for g in town.s.guards:
+		assert(g.station==post and g.xp==(0 if g.id==1 else 4))
+	assert(town.s.guards[3].arm=="longbow")
 
 func battles() -> void:
 	prepare(6)

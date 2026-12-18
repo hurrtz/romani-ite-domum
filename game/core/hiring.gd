@@ -84,7 +84,7 @@ func choose(town, cell: int, jobs: Array, borrow := false) -> Array:
 					missing=kit
 					return []
 				taken[kit]=taken.get(kit,0)+1
-				id=nearest(town,idle.get("",[]),picks,G.HOME)
+				id=nearest(town,idle.get("",[]),picks,town.depot(cell))
 		else:
 			id=nearest(town,idle.get("",[]),picks,cell)
 			if id<0 and borrow:
@@ -102,7 +102,7 @@ func await_crew(jobs: Array) -> void:
 	var requested:={}
 	var new_people:=0
 	for role in jobs:
-		if role not in Trades.KIT: continue
+		if role not in Trades.KIT and role!=Trades.TRAINEE: continue
 		var n: int=requested.get(role,0)
 		requested[role]=n+1
 		var skilled: Array=idle.get(role,[])

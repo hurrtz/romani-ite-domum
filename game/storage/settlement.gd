@@ -18,7 +18,8 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if not p.get("since") is int or p.since<0 or not p.get("site") is int:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
-	var animal: bool=p.home==G.HOME
+	var animal: bool=G.hall(s,p.home)
+	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
 	if p.since>s.tick:
 		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:
 			return false
@@ -29,11 +30,11 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	match p.phase:
 		"fetch":
-			if p.path.front()!=p.home or p.path.back()!=G.HOME: return false
+			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.HOME): return false
 		"back":
 			if p.path.back()!=p.home: return false
 		"out":
-			if p.path.front() not in [p.home,G.HOME] or p.path.back()!=p.site: return false
+			if (p.path.front()!=p.home and not G.halls(s).has(p.path.front())) or p.path.back()!=p.site: return false
 		"post":
 			if p.path.back()!=p.site: return false
 	for i in p.path.size():
@@ -72,19 +73,23 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
 	if p.seat<0 or not s.land.has(p.site): return false
 	if p.phase=="watch":
-		return p.duty=="watch" and p.role==Trades.WATCH and p.trade==Trades.WATCH and p.site==G.HOME
+		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
 	if p.duty=="flag":
 		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
-	if p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
+	if p.duty=="field":
+		if p.role not in ["Scout","Geologist"] or p.seat!=0 or p.get("kind")!=("hunter" if p.role=="Scout" else "quarry"):return false
+	elif p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
 		return false
 	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
-	if p.seat>=jobs.size() or p.role!=jobs[p.seat]: return false
+	var earlier:bool=p.duty=="shop" and p.kind=="barracks" and p.seat==1 and p.role==Trades.WATCH
+	if not earlier and p.duty!="field" and (p.seat>=jobs.size() or p.role!=jobs[p.seat]): return false
 	if p.phase in ["fetch","collect"]:
 		if p.trade!="" or p.role not in Trades.KIT: return false
 		var kit: String=Trades.KIT[p.role]
 		claims[kit]-=1
 		return claims[kit]>=0
 	if p.phase not in ["out","ready","back"]: return false
+	if p.role==Trades.TRAINEE:return p.trade=="" and p.duty=="shop" and p.kind=="barracks"
 	# A cancelled apprentice walks home before collecting any tool.
 	return p.role==Trades.WATER or p.trade==p.role or (p.phase=="back" and p.trade=="")
 
@@ -107,6 +112,8 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 	var seen:={}
 	for cell in s.sites:
 		var b: Dictionary=s.sites[cell]
+		for key in ["weapon","next_weapon"]:
+			if b.has(key) and (b.kind!="barracks" or not b.ready or b[key] not in Book.WEAPONS):return false
 		if b.has("hiring") or b.has("builders"): return false
 		if b.has("founding") and (not is_same(b.founding,true) or b.kind not in Book.RESIDENTS or not b.ready): return false
 		if b.kind in Book.RESIDENTS and b.ready:
@@ -123,7 +130,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.closing or not b.crew is Array or b.crew.is_empty() or not b.get("present") is int or b.present<0:
 			return false
 		var jobs:=Assignments.jobs(b)
-		if b.crew.size()!=jobs.size() and (b.ready or b.crew.size()!=1): return false
+		if b.crew.size()!=jobs.size() and (b.crew.size()!=1 or (b.ready and b.kind!="barracks")):return false
 		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
 	return not seen.is_empty() and seen.size()==s.people.size()
 
@@ -146,6 +153,7 @@ static func guards(s: Dictionary, assigned: Dictionary) -> bool:
 		var id=g.get("resident")
 		if not id is int or not s.people.has(id) or assigned.has(id): return false
 		if s.people[id].phase!="watch" or s.people[id].seat!=g.id: return false
+		if (s.people[id].trade==Trades.BOW)!=(g.get("arm","sword")=="longbow"):return false
 		assigned[id]=true
 	return true
 
@@ -155,7 +163,7 @@ static func animals(s: Dictionary, graph) -> bool:
 	for i in s.mules.size():
 		var a=s.mules[i]
 		if not a is Dictionary or not a.get("id") is int or a.id!=i or not a.get("tack") is bool: return false
-		if not a.get("home") is int or a.home!=G.HOME or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
+		if not a.get("home") is int or not G.hall(s,a.home) or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
 		if not route(s,graph,a): return false
 		if a.phase=="idle":
 			if a.site!=-1: return false
@@ -208,6 +216,11 @@ static func valid(s: Dictionary) -> bool:
 	if not s.get("people") is Dictionary or not s.get("posts") is Dictionary or not s.get("equipment") is Dictionary: return false
 	if not s.get("next_person") is int or s.next_person<0 or s.has("returning"): return false
 	if s.equipment.size()!=Trades.LABELS.size(): return false
+	if s.has("tool_orders"):
+		var orders=s.tool_orders
+		if not orders is Array or orders.is_empty() or orders.size()>Trades.LABELS.size():return false
+		for kit in orders:
+			if not kit is String or not Trades.LABELS.has(kit) or orders.count(kit)>1:return false
 	for kit in Trades.LABELS:
 		if not s.equipment.get(kit) is int or s.equipment[kit]<0: return false
 	for field in ["shift","cuts"]:
@@ -228,6 +241,7 @@ static func valid(s: Dictionary) -> bool:
 		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
 	var assigned:={}
 	if not households(s,assigned) or not posts(s,assigned) or not guards(s,assigned): return false
+	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
 	return animals(s,graph) and teams(s)

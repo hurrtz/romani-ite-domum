@@ -1,6 +1,13 @@
 extends RefCounted
 
+const Blueprint = preload("blueprints.gd")
+const Patrol=preload("patrol.gd")
+const Geology=preload("geology.gd")
+const Reports=preload("reports.gd")
+const Vision=preload("vision.gd")
+const Lots = preload("building_sites.gd")
 const Relief=preload("relief.gd")
+const Granite=preload("granite.gd")
 const Assignments = preload("assignments.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
@@ -45,9 +52,24 @@ var crossings := {}
 var footpaths := {}
 var revision := 0
 var notices := []
+var veins:={}
+var exploring:={}
+var sight_revision:=0
+var revealed:=false
+
+func sees(cell:int) -> bool:
+	return revealed or s.sight.get(cell,-2)==Vision.HERE
+
+func charted(cell:int) -> bool:
+	return revealed or s.sight.has(cell)
+
+func update_sight() -> void:
+	Vision.rebuild(self)
+	relics = Landmarks.discover(self)
 
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
+	revealed=false
 	s = {
 		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
@@ -57,6 +79,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	}
 	if original:s.original_coast=true
 	Relief.start(s)
+	veins=Geology.formations(s)
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
@@ -148,14 +171,21 @@ func reindex() -> void:
 			s.wear.erase(key)
 	Posts.rebuild(s,sections)
 	Relay.rebuild(s,sections)
-	linked = G.connected(s.roads,sections.owner)
+	linked = G.connected(s.roads,sections.owner,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
-	relics = Landmarks.discover(self)
+	update_sight()
+	paths.clear()
+	refresh_land()
+
+# Cutting, planting and quarrying change which plots and footpaths
+# are available without breaking up any of the existing road crews.
+func refresh_land() -> void:
+	for plot in s.stumps.keys():
+		if s.roads.has(plot) or s.sites.has(plot):s.stumps.erase(plot)
 	crossings = Trails.crossings(s)
 	footpaths.clear()
 	open_land = {}
-	paths.clear()
 	revision += 1
 	for cell in territory:
 		if s.land[cell] == "" and not s.sites.has(cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
@@ -171,9 +201,9 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
-	for cell in G.near(G.HOME,HALL_RADIUS):
-		if s.land.has(cell):
-			land[cell] = true
+	for hall in G.halls(s):
+		for cell in G.near(hall,HALL_RADIUS):
+			if s.land.has(cell):land[cell]=true
 	for cell in s.sites:
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
@@ -182,6 +212,12 @@ func coverage(change_cell := -1, staff := 0) -> Dictionary:
 			if s.land.has(n):
 				land[n] = true
 	return land
+
+# Distances include street grades, bridges and both doors. A missing
+# path costs more than any valid journey. Never bridge the gap by air.
+func depot(cell:int) -> int:
+	if s.has("second") and journey(cell,s.second).time<journey(cell,G.HOME).time:return s.second
+	return G.HOME
 
 func connected(cell: int) -> bool:
 	return Entrances.connected(s,linked,cell)
@@ -211,6 +247,10 @@ func of_kind(kind: String) -> int:
 
 # Player-facing notices are transient. Consumers use stable event names so
 # changing the wording never changes which sound or caption is selected.
+func notice(topic:String,cell:int,message:String,event:="") -> void:
+	Reports.record(s,topic,cell,message)
+	notify(message,event)
+
 func notify(message: String, event := "") -> void:
 	notices.push_back({"text":message,"event":event})
 	if notices.size() > 8:
@@ -219,8 +259,8 @@ func notify(message: String, event := "") -> void:
 func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner)
-		paths[key] = {"path":path, "time":G.duration(path,s.paving)}
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner,{},[],s.rise)
+		paths[key] = {"path":path, "time":G.duration(path,s.paving,s.rise)}
 	return paths[key]
 
 func route(start_cell: int, end_cell: int) -> Array:
@@ -255,8 +295,6 @@ func gathering_routes(cell: int, kind: String) -> Array:
 	return footpaths[key]
 
 # Keep both halves of an outdoor shift clear until the worker returns.
-# A quarry route is chosen on the current terrain. The other jobs have
-# an explicit trail, which can run past a new building plot.
 func field_trips() -> Dictionary:
 	var trips:={}
 	for cell in s.sites:
@@ -264,9 +302,7 @@ func field_trips() -> Dictionary:
 		if b.has("harvest"):trips[cell]=b.harvest.trail
 		elif b.has("tending"):trips[cell]=b.tending.trail
 		elif b.has("hunt"):trips[cell]=b.hunt.trail
-		elif b.kind=="quarry" and b.ready and b.progress>0:
-			var ways:=gathering_routes(cell,"quarry")
-			if ways:trips[cell]=ways.front()
+		elif b.has("cutting"):trips[cell]=b.cutting.trail
 	# Cancelling a plot or clearing a lodge does not remove a route
 	# while the resident is still on it. Another job may start here.
 	for p in s.people.values():
@@ -274,6 +310,7 @@ func field_trips() -> Dictionary:
 		if trips.get(p.site)==p.outing.trail:continue
 		var key:int=p.site if not trips.has(p.site) else -1-p.id
 		trips[key]=p.outing.trail
+	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	if s.mission:trips[s.mission.post]=s.mission.route
 	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
@@ -286,6 +323,14 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 		if path.front()==s.get("fair",{}).get("site"):return "Wait for the guests to go home"
 		return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
 	return ""
+
+# The instrument measures the ground. Ownership, field workers in transit,
+# supply routes and requirements of individual trades are checked separately.
+func capacity(cell:int) -> int:
+	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
+		or s.sites.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
+		return Blueprint.Size.NONE
+	return Lots.capacity(s,cell)
 
 # These conditions last until a board change, unlike a trip in progress.
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
@@ -316,6 +361,9 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if crossings.has(cell):
 		var existing: String = s.sites[crossings[cell]].kind
 		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
+	if kind in Geology.MINES:
+		var problem:=Geology.issue(self,cell,kind)
+		if problem:return problem
 	if kind in Book.COASTAL and not G.coast(s.land, cell):
 		return "Choose a plot beside the sea"
 	if kind in ["lodge","quarry"]:
@@ -342,7 +390,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "No route to a flag. Place a flag with F."
 	if Roadworks.crosses(closing,path):
 		return "Wait for the road to clear"
-	return ""
+	return Lots.issue(s,cell,kind)
 
 func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	var reason := can_build(cell, kind, auto_road, facing)
@@ -351,6 +399,52 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 	var link:=Entrances.plan(self,cell,auto_road,facing)
 	put(cell, kind, false, false,link[1]-cell)
 	Streets.lay(s,link)
+	reindex()
+	return ""
+
+# A second landing includes a real founding household sharing the
+# flag. Prefer a terrace, then a smaller house where space is tight.
+func landing(cell:int) -> Dictionary:
+	if s.has("second") or territory.has(cell) or not sees(cell) or capacity(cell)!=Blueprint.Size.LARGE:return {}
+	var busy:={}
+	for trail in field_trips().values():
+		for point in trail:busy[point]=true
+	if busy.has(cell):return {}
+	var best:={}
+	for face in [G.SIDE,1,-1,-G.SIDE]:
+		var flag:int=cell+face
+		if not capacity(flag) or s.landmarks.has(flag):continue
+		for side in G.STEPS:
+			var home:int=flag+side
+			if home==cell or busy.has(home) or s.landmarks.has(home):continue
+			var room:=capacity(home)
+			if room<=best.get("room",0):continue
+			var kind:String=["","house","court","terrace"][room]
+			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
+			if room==Blueprint.Size.LARGE:return best
+	return best
+
+func found_hall(cell:int) -> String:
+	var plan:=landing(cell)
+	if not plan:return "Choose a visible large plot beyond the border with room for a flag and home"
+	s.second=cell
+	put(cell,"hall",true,true,plan.flag-cell)
+	put(plan.home,plan.kind,true,true,plan.flag-plan.home)
+	var house:Dictionary=s.sites[plan.home]
+	house.founding=true
+	Streets.lay(s,[cell,plan.flag,plan.home])
+	var opening:Dictionary=(Options.SHORE if s.mode=="shore" else Options.VILLAGE)[s.options.supplies]
+	s.sites[cell].stock=opening.goods.duplicate()
+	s.shells+=opening.shells
+	var tools:=Trades.tools()
+	for kit in tools:s.equipment[kit]+=tools[kit]
+	for i in 2:
+		PackTrains.add(s,cell)
+		s.team+=1
+	# Keep builders available even at the smallest landing.
+	for i in mini(4,house.family.size()-4):
+		Garrison.recruit(s,cell)
+		Residents.watch(s,s.guards.back(),house.family[i])
 	reindex()
 	return ""
 
@@ -403,4 +497,5 @@ func remove_road(cell: int) -> String:
 	return Roadworks.order(self,cell)
 
 func open_trip(a: int,b: int) -> bool:
+	if s.has("second") and a!=b and route(a,b).is_empty():return false
 	return closing.is_empty() or (not closing.disconnected.has(a) and not closing.disconnected.has(b) and not Roadworks.crosses(closing,route(a,b)))

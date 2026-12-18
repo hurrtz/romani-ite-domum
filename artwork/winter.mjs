@@ -30,7 +30,7 @@ export class Seasonal extends Sheet {
       const species = plant?.(id)
       const conifer = species?.needle
       const foliage = !!species
-      const rock = kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
+      const rock = kind==='granite' || kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
       const mast = kind==='house' && [14,15,17,18,19].includes(id)
       if(!foliage && !rock && (kind!=='scaffold'&&(kind!=='house'||mast)))continue
       const first=new Int16Array(this.w).fill(this.h)
@@ -41,7 +41,7 @@ export class Seasonal extends Sheet {
         return (.36*this.data[k]+.55*this.data[k+1]+.09*this.data[k+2])/255
       }
       const steps=kind==='timber'?id%16:0
-      const key=species?.id ?? id
+      const key=kind==='granite'?[6,7,16,17,18,19,20,21][id%8]:(species?.id ?? id)
       for(let y=1;y<this.h-1;y++) for(let x=1;x<this.w-1;x++){
         const k=index(x,y)
         if(this.data[k+3]<216)continue

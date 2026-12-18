@@ -1,6 +1,12 @@
 // The pivot is measured from the plot. A sound is measured from the
 // pivot, next to the object struck or handled during this batch.
 export const layouts={
+  shieldmaker:{at:[-3,26],scrape:[3,-16],stitch:[3,-21],hammer:[3,-20]},
+  swordsmith:{at:[-3,26],fire:[-18,-15],anvil:[4,-17],sizzle:[23,-6],coins:[38,-15]},
+  armourer:{at:[-3,26],coins:[0,-22],hammer:[2,-20],anvil:[7,-20]},
+  cordwainer:{at:[-3,26],slice:[0,-16],stitch:[2,-18],mallet:[3,-14]},
+  bowyer:{at:[-3,26],scrape:[3,-19],strain:[3,-16],pull:[3,-14],stitch:[10,-20]},
+  toolwright:{at:[-3,26],chop:[2,-16],scrape:[3,-17],mallet:[6,-18]},
   mine:{at:[-2,22],granite:[15,-13],winch:[-5,-16],pail:[4,-11],sift:[28,-8]},
   foundry:{at:[-2,26],pour:[1,-17],sizzle:[23,-5],anvil:[32,7]},
   smith:{at:[-3,26],anvil:[4,-16],hammer:[8,-14],planks:[24,-5],second:[42,0]},

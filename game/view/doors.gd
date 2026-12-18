@@ -22,10 +22,6 @@ static func place(culture: int, kind: String) -> Vector3i:
 # One entrance even on a terrace. A rear sill sits behind the elevation.
 # A shed without a door still has a specific opening into its work yard.
 static func entry(s: Dictionary, cell: int) -> Vector2:
-	var b: Dictionary=s.sites[cell]
-	if b.ready and b.facing>0 and list(s.culture,b.kind):
-		var gate:=place(s.culture,b.kind)
-		return Vector2(gate.x,gate.y)*Pen.direction(s.culture,b.kind,b.facing)
 	return Approach.entry(s,cell)
 
 # Resource workers unload on the edge of this plot, beside the flag.
@@ -73,11 +69,6 @@ static func goes_inside(cell: int, i: int) -> float:
 static func crossing(t: float) -> float:
 	return smoothstep(0,.27,t)-smoothstep(.58,1.02,t)
 
-static func distance(guard: Dictionary, alpha: float, surface: Dictionary) -> float:
-	var i:=floori(guard.position)
-	var cost:=G.time_cost(guard.path[i],guard.path[i+1],surface)
-	return guard.position+alpha/cost
-
 # A moving guard uses the first and last edges. A party can be several
 # files long, so leave more room before closing the gate behind them.
 static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
@@ -88,7 +79,7 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 			level=maxf(level,smoothstep(1.7,3.,age)-smoothstep(4.,6.,age))
 		if g.path.is_empty() or (g.path.front()!=cell and g.path.back()!=cell):
 			continue
-		var d := distance(g,alpha,s.paving)
+		var d := G.walk(s,g.path,g.position,alpha)
 		if g.path.back()==cell:
 			d=g.path.size()-1-d
 		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))

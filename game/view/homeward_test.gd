@@ -73,7 +73,11 @@ func exercise(kind:String,n:int) -> void:
 		before=game.world.life.staff.feet[Vector3i(cell,role,Errands.Workers.SHOP)]
 		assert(before==place(sim,cell,sim.s.people[crew.front()],phase))
 	sim.advance()
-	assert(not b.has("crew") and b.progress==span*phase)
+	if kind=="barracks":
+		assert(b.crew==[crew.front()] and sim.s.people[crew.front()].phase=="ready")
+		crew.pop_front()
+	else:assert(not b.has("crew"))
+	assert(b.progress==span*phase)
 	at_departure(sim,cell,crew,phase)
 	if kind in Craft.HELD or kind=="barracks":
 		validate(sim,crew.front())
@@ -116,6 +120,9 @@ func exercise(kind:String,n:int) -> void:
 	b.progress=span-.001
 	sim.advance()
 	assert(b.output>0 and b.progress==0.,kind)
+	if kind=="barracks":
+		assert(b.crew==[crew.front()] and sim.s.people[crew.front()].phase=="ready")
+		crew.pop_front()
 	at_departure(sim,cell,crew,1.)
 	if kind=="tanner":
 		# Starting a different batch cannot drag the old crew back.

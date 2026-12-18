@@ -12,8 +12,9 @@
 ## Planning
 
 - A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 6.35 plots. A finished, connected garrison extends the boundary only after a guard arrives.
+- Each building requires a small, medium or large foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size depends on the slope across the actual footprint and room next to it. A well, picket and cottage fit a small plot. A courtyard house, barracks and watch post need medium. A fort, citadel, terraced homes and Harbour Hall require large. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
-- Resource buildings depend on a nearby outcrop or managed grove. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
+- Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place a new iron or copper mine only on the matching surveyed mountain plot. Keep an older mine running on its original plot. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Housing
@@ -31,7 +32,7 @@ A finished cottage houses four residents, a courtyard house ten, terraced homes 
 - Fulfil priority requests, construction and normal demand in that order. Treat a party packing at a garrison as a priority request until it leaves or the player recalls it. Within a priority level rotate service after the last order to give later workshops a turn when supplies run low. Unclaimed surplus travels to the Hall. Producers keep local inventory and stop when full.
 - The guided village can ship ten consignments at once. Each further household adds room for three. A household eats salted or fresh meat, fish or bread every 42 seconds if available. Remember which portion each family actually ate until it needs another. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Keep new foundations clear of a current field trip or expedition until the return. A party leaves through the staffed building’s entrance and follows roads and clear ground when possible. A blocked land route prevents departure.
-- Only foresters replant trees. Granite remains accessible. A workshop stops while paused or disconnected. Let a surveyor walk to the site, then level the plot while supplies arrive. Wait for level ground, a full construction crew and every material before assembly. Keep materials on site until completion and return them to the Hall if the project is cancelled.
+- Only foresters replant trees. A stonecutter follows a free rock face within three plots. Each outcrop holds 32 to 40 blocks. Settle the yield once per completed delivery to the yard. At zero expose the ground, move to the next face or release the worker. A new stonecutters’ workshop costs two logs so the island can recover without a stone reserve. A workshop stops while paused or disconnected. Let a surveyor walk to the site, then level the plot while supplies arrive. Wait for level ground, a full construction crew and every material before assembly. Keep materials on site until completion and return them to the Hall if the project is cancelled.
 - The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. Count the walk along the quay before loading begins. Let the crew go home along the same planks. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
@@ -79,9 +80,11 @@ After the light is lit, a shipyard can be built on a coastal plot outside the Ha
 
 Lodges and quarries need a walkable path to a source within three plots. Roads may share a trail. Another building may divert a trail but must leave a route to at least one source, even once every tree has regrown.
 
-A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. A felled tree leaves a permanent stump. A full, disconnected or paused lodge does no work.
+A lodge sends one woodcutter to the nearest unclaimed tree reachable within three plots. Watch the outward trip, cut, fall, trimming, haul and stacking. The supplier gains one log when stacking finishes. An abandoned cut yields nothing. After felling, the worker takes the timber away. The clearing immediately becomes usable again for a road or building. A full, disconnected or paused lodge does no work.
 
-**Decision · 2026-12-17.** Each working forester can plant within five plots of the hut. Replant reachable stumps. Prefer the player's explicit meadow orders at this hut, then shorter routes. Keep new roads and buildings off reserved plots and protect last paths to resources. Walk, prepare the ground, plant, water and return. A tree takes 32 seconds to mature from planting. Pausing a forester preserves the job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree in reach once across all connected working huts. For visits and stump selection, prefer an active forester already tending the grove, then the hut reaching the most of its trees, then the shortest walk. See the [forestry checks](forester_test.gd).
+**Decision · 2026-12-18.** Choose a planting policy at each hut. Every policy honours marked ground first. **Automatic** also renews harvested woodland and starts small groves on free land within five plots. Prefer the woodland edge near a woodcutter over the middle of town. Once four planted trees are alive in reach, limit further automatic work to renewals. **Replant only** preserves untouched meadows. **Orders only** leaves all other ground free. Give every fresh clearing 45 seconds before automatic reuse. A manual order may claim it sooner. Each second here measures simulation time.
+
+Stay within the border. Leave roads, doorways, other buildings, the last path to resources and busy trails clear. A job reserves one plot. Walk, prepare the ground, set the tree, water it and return. A tree takes 32 seconds from planting to maturity. A paused crew retains its job. Dismantling releases unfinished orders. Planted trees keep growing. Count each tree or clearing once across all connected working huts. For visits prefer an active forester already tending the grove, then the hut reaching the most of its plots, then the shortest walk. See the [forestry checks](forester_test.gd) and [land reuse checks](clearings_test.gd).
 
 Pausing a woodcutter, forester or hunter sends the worker home along the same trail, through the workplace and onto the street. Resuming the job takes a real walk back to the place work stopped. If a planting order is cancelled or the building is cleared, leave the trail open until the worker reaches the street. [Exercise all phases and directions](../view/outing_test.gd).
 
@@ -95,7 +98,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Seek the closest unclaimed animal within five plots through fields and woods. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. Let the range recover for 38 seconds after a hare and 62 seconds after a deer. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
-| Kiln and iron mine | The kiln consumes logs. The mine needs bread and a rock outcrop. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
+| Kiln and iron mine | The kiln consumes logs. An iron mine needs bread and a surveyed iron seam. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
 | Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
@@ -106,7 +109,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 
 A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
 
-The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 54 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 61 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
 
 ## The watch
 
@@ -118,7 +121,7 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 | Citadel | 7 | 8.8 | 11.8 |
 
 - A picket can send a scout, an envoy or a caravan. A match or battle needs at least two stationed guards so one stays on duty. Once supplies are paid, the selected team must gather at the departure gate before setting out. Keep the existing territory throughout the journey. When recommending a new building for a village, the Council suggests at least a watch post to keep both choices available.
-- Start with four guards at the Hall. Each additional household adds room for two more. The barracks uses one bread, one ale and one leather to train one resident in 22 game seconds. The instructor and drill leader return home. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
+- Start with four guards at the Hall. Each additional household adds room for two more. A permanent instructor teaches one resident in 22 game seconds. A class takes one each of bread, ale, shield, mail, helmet and boots, plus a sword by default or a longbow on request. The instructor stays between classes without using a guard slot. Changing the weapon after the trainee leaves home affects only the next class. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
 - Swap a specific guard with a reserve at the Hall. The guard stays on duty until their replacement walks in. Keep territory and the original bed count throughout. The outgoing guard walks home and can serve elsewhere. Finish a change of watch before another staffing order or departure at the same garrison.
 - Reach is a radius in plots. Recalculate it for existing garrisons when an island loads. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
@@ -127,7 +130,7 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 ## The island council
 
-The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Extend a staffed border to a landmark to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
+The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
 
 | Journey | Cost | Result |
 | --- | --- | --- |
@@ -181,7 +184,7 @@ The Lantern Route gives five settlements a linked story. Every chapter has a per
 | Chapter | Community | What advances the story |
 | --- | --- | --- |
 | First Light | Aurelia | Finish the seven charter goals at Alder Bay |
-| Winter Stores | Fjord Clans | Begin among three stumps from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
+| Winter Stores | Fjord Clans | Begin among three clearings from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
 | A Shared Road | Saffron League | Recover a cache, welcome a neighbouring settlement and complete a caravan or win friendly games |
 | Lantern Fair | Jade Rivers | Blow glass, press oil, ship a Lantern festival commission and host a banquet |
 | The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |
@@ -207,3 +210,22 @@ Build a pavilion to host one event at a time. Your own community is ready to att
 | Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
 
 Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat it for the income. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
+
+## Field trips and sight
+
+A connected flag can send one scout or geologist at a time. Use an idle specialist before equipping an apprentice with a bow or chisel. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist must finish the test before leaving a permanent mark.
+
+The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
+## Arms and a second landing
+
+**Decision · 2026-12-18.** Six new workshops draw on existing supplies and professions. Keep the cabinet shop’s furniture trade. A tool joinery turns boards into wooden kits for compatible tools. A smith can supply a general crate. An order waits for stock and uses one compatible kit when fitted. Cancelling leaves physical goods and existing shipments intact. [Exercise all six workshops and orders](armoury_test.gd) and [both classes](recruits_test.gd).
+
+In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
+
+A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share shells and tool counts. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
+
+## Reports and freight
+
+**Decision · 2026-12-18.** Record the last 64 local events with their plots and game times. Include completed sites, survey findings, exhausted stone, contacts and changes to the watch. Report the share of the last 60 game seconds during which a ready workshop made progress. Show the most common reason for lost time, including blocked output and missing staff. Use only observed seconds for a new workshop.
+
+One good can receive an early dispatch and early pickup on alternate turns. Keep existing site priorities, reservations, physical crews, flag limits and the usual shipment queue. Never recall a parcel in flight to switch priority. Check the [actual pickup order](priority_test.gd).

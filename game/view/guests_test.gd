@@ -36,11 +36,12 @@ func visit(culture: int) -> void:
 	hit("watch")
 	game.hidden_ui=true
 	var distance: int=Fair.duration(f)
+	var home:int=Fair.duration(f,"leaving")
 	var old:=[Vector2.INF,Vector2.INF]
 	var passed:=[false,false]
 	var indoors:=[0,0]
 	var before: Vector2=game.center
-	for j in distance*2+Fair.SECONDS*sim.HZ-1:
+	for j in distance+home+Fair.SECONDS*sim.HZ-1:
 		assert(s.fair==f and Guests.away(s,pair.cell))
 		for q in 6:
 			var moment: float=s.tick+q/6.
@@ -54,7 +55,7 @@ func visit(culture: int) -> void:
 				if p.distance_to(G.pos(site)+Way.Doors.entry(s,site))<2:passed[i]=true
 				if p.is_equal_approx(G.pos(site)+Way.Doors.entry(s,site)):indoors[i]+=1
 				samples+=1
-		if j in [4,floori(distance/3.),distance-18,distance+95,distance+Fair.SECONDS*sim.HZ+22,distance*2+Fair.SECONDS*sim.HZ-15]:
+		if j in [4,floori(distance/3.),distance-18,distance+95,distance+Fair.SECONDS*sim.HZ+22,distance+home+Fair.SECONDS*sim.HZ-15]:
 			var label:=n+"-"+str(j)
 			await frame(label)
 			if f.stage!="open":

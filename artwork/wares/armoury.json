@@ -1,0 +1,49 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "Original compass from artwork/wares",
+  "width": 40,
+  "height": 40,
+  "requests": [
+    {
+      "piece": "buckler",
+      "image": "78da705a-02f2-5723-984a-ccca1ebe6183",
+      "seed": 8250742
+    },
+    {
+      "piece": "sword",
+      "image": "d6c8ace2-8e88-5c6f-9a20-55d552afd1fa",
+      "seed": 8250759
+    },
+    {
+      "piece": "mail",
+      "image": "d602058f-7f24-5d9c-9068-ccb02e102def",
+      "seed": 8250776
+    },
+    {
+      "piece": "helm",
+      "image": "0479207f-db76-59a2-b2f4-cb19b8a67f5f",
+      "seed": 8250793
+    },
+    {
+      "piece": "boots",
+      "image": "26ccf5c7-4eea-51f1-bf5d-d74ad6278387",
+      "seed": 8250810
+    },
+    {
+      "piece": "longbow",
+      "image": "5b3347bc-48fd-5f9d-9dd6-4b4d2b228b5a",
+      "seed": 8250827
+    },
+    {
+      "piece": "woodkit",
+      "image": "50d89fdb-f0f1-5d0d-b9e7-b66f4916b879",
+      "seed": 8250844
+    },
+    {
+      "piece": "spyglass",
+      "image": "c733dbf8-c3c6-510b-9c4e-83e80c5680cf",
+      "seed": 8250861
+    }
+  ]
+}

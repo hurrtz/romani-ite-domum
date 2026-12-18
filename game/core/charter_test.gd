@@ -3,7 +3,21 @@ extends SceneTree
 const Sim = preload("voyage.gd")
 const G = preload("grid.gd")
 
+func timber() -> void:
+	for culture in 4:
+		var town:=Sim.new()
+		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
+		assert(town.s.sites[G.HOME].stock.is_empty() and town.s.shells==0)
+		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:
+			assert(town.build(G.at(order[0],order[1]),order[2])=="")
+		for tick in 3600:
+			town.advance()
+			if town.s.made.get("board",0)>0:break
+		assert(town.s.made.get("board",0)==2 and town.s.made.log>=5 and town.s.made.stone>=1)
+		assert(town.s.sites[G.at(-4,1)].ready and town.s.shells==0)
+
 func _init() -> void:
+	timber()
 	for scenario in [[144,"village"],[9,"village"],[5027,"village"],[144,"shore"],[2109,"shore"],[144,"race"]]:
 		var world_seed: int = scenario[0]
 		var town := Sim.new()
@@ -24,8 +38,10 @@ func _init() -> void:
 			assert(town.build(G.at(4,0),"pier") == "")
 		for x in [-2,2,3]:
 			if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
+		var saw:=G.at(-2,2)
+		if town.capacity(saw)<Sim.Blueprint.Size.MEDIUM:saw=G.at(-1,0)
 		var queue := {
-			G.at(-2, 2): "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
+			saw: "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
 			G.at(2, 2): "house", G.at(2, 0): "house", G.at(4, 2): "wharf",
 			G.at(-2, 0): "fold", G.at(1, 4): "loom"
 		}

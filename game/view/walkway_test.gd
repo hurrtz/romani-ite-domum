@@ -66,7 +66,7 @@ func travellers(town, fraction:float) -> void:
 		inspect(town,p.path,foot,u)
 	for g in s.guards:
 		if g.path:
-			inspect(town,g.path,Life.Watch.road(s,g,fraction),Doors.distance(g,fraction,s.paving))
+			inspect(town,g.path,Life.Watch.road(s,g,fraction),G.walk(s,g.path,g.position,fraction))
 			guards+=1
 
 func _init() -> void:

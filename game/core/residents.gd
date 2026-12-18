@@ -23,11 +23,11 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	g.resident=id
 	p.erase("work_at")
 	p.erase("outing")
-	p.trade=Trades.WATCH
-	p.tool=Trades.KIT[Trades.WATCH]
+	p.trade=Trades.BOW if g.get("arm","sword")=="longbow" else Trades.WATCH
+	p.tool=Trades.KIT[p.trade]
 	p.phase="watch"
 	p.duty="watch"
-	p.role=Trades.WATCH
+	p.role=p.trade
 	p.seat=g.id
 	p.site=G.HOME
 	p.path=[]
@@ -79,6 +79,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.erase("outing")
 	p.erase("last_lane")
 	p.erase("reversing")
+	p.erase("pickup")
 	p.erase("kind")
 	p.duty=""
 	p.site=-1
@@ -98,15 +99,58 @@ static func unclaimed(s: Dictionary, kit: String) -> int:
 			n-=1
 	return n
 
+static func stores(town,good:String) -> int:
+	var stock:int=town.available(G.HOME,good)
+	if town.s.has("second"):stock+=town.available(town.s.second,good)
+	return stock
+
+static func material(town,kit:String) -> String:
+	return "woodkit" if kit in Trades.WOODEN and stores(town,"woodkit")>0 else "tools"
+
 static func fit(town, kit: String) -> String:
 	if not Trades.LABELS.has(kit):
 		return "Choose the tool to make"
-	if town.available(G.HOME,"tools")<1:
-		return "Make a tool crate at a smithy or import one"
+	var crate:=material(town,kit)
+	if stores(town,crate)<1:
+		return "Supply a wooden tool or a crate" if kit in Trades.WOODEN else "Supply a tool crate from a smithy or import one"
 	var s: Dictionary=town.s
-	s.sites[G.HOME].stock.tools-=1
+	var hall:int=G.HOME if town.available(G.HOME,crate) else s.second
+	s.sites[hall].stock[crate]-=1
 	s.equipment[kit]+=1
+	if s.has("tool_orders"):
+		s.tool_orders.erase(kit)
+		if not s.tool_orders:s.erase("tool_orders")
 	return ""
+
+# One outstanding instruction per tool. Book only the shortfall. Inbound
+# crates remain ordinary freight even if their fitting order is cancelled.
+static func toggle(town,kit:String) -> void:
+	if not Trades.KIT.values().has(kit):return
+	var s:Dictionary=town.s
+	if not s.has("tool_orders"):s.tool_orders=[]
+	if kit in s.tool_orders:
+		s.tool_orders.erase(kit)
+		if not s.tool_orders:s.erase("tool_orders")
+	else:
+		s.tool_orders.append(kit)
+
+static func fulfil(town) -> void:
+	var s:Dictionary=town.s
+	var ordered:={}
+	for kit in s.tool_orders.duplicate():
+		if fit(town,kit)=="":
+			town.notify(Trades.LABELS[kit]+" ready at the Hall","done")
+			continue
+		var good:="woodkit" if kit in Trades.WOODEN and town.of_kind("toolwright")>=0 else "tools"
+		ordered[good]=ordered.get(good,0)+1
+		var due:=0
+		for hall in G.halls(s):due+=town.incoming(hall,good)
+		if due<ordered[good] and s.freight.size()<town.manifest_limit():
+			for hall in G.halls(s):
+				var source:int=town.source_for(hall,good)
+				if source>=0:
+					town.request(source,hall,good)
+					break
 
 static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, position := 0.0) -> void:
 	assert(not path.is_empty())
@@ -117,7 +161,7 @@ static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, posi
 	p.since=s.tick
 	# Stagger calls out of one doorway. All residents remain accounted
 	# for while those at the back wait their turn to step outside.
-	if stage in ["fetch","out"] and p.home!=G.HOME:
+	if stage in ["fetch","out"] and not G.hall(s,p.home):
 		var step: int=s.tick
 		for other in s.people.values():
 			if other.id!=p.id and other.phase in ["out","fetch"] and other.path.front()==path.front():
@@ -137,11 +181,14 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.seat=seat
 	p.role=role
 	p.duty=duty
-	if duty!="flag": p.kind=s.sites[cell].kind
+	if duty=="field":p.kind="hunter" if role=="Scout" else "quarry"
+	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
-		leave(s,p,"fetch",town.route(p.home,G.HOME))
+		var hall:int=town.depot(cell)
+		if hall!=G.HOME:p.pickup=hall
+		leave(s,p,"fetch",town.route(p.home,hall))
 	else:
 		leave(s,p,"out",town.route(p.home,cell))
 
@@ -161,13 +208,14 @@ static func recall(town, p: Dictionary) -> void:
 		pos=path.size()-1-p.position
 		from=path.back()
 	elif p.phase=="collect":
-		from=G.HOME
+		from=p.get("pickup",G.HOME)
+	p.erase("pickup")
 	if from!=p.home:
 		var rest: Array=town.route(from,p.home)
 		assert(not rest.is_empty())
 		# A new specialist has already left the Hall. Use the shared
 		# part of the trip once, without doubling back through its door.
-		if reverse=="out" and from==G.HOME:
+		if reverse=="out" and G.hall(s,from):
 			var joint:=0
 			while joint+1<mini(rest.size(),p.path.size()) and rest[joint+1]==p.path[joint+1]:
 				joint+=1
@@ -179,7 +227,7 @@ static func recall(town, p: Dictionary) -> void:
 		else:
 			path.append_array(rest.slice(1 if path else 0))
 	if path.size()<2:
-		if p.home==G.HOME:
+		if G.hall(s,p.home):
 			p.phase="idle"
 			p.path=[]
 			p.position=0.0
@@ -202,7 +250,7 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 	if s.tick<p.since or path.size()<=1 or pos>=path.size()-1:
 		return pos
 	var i:=floori(pos)
-	var next:=pos+fraction*pace/G.time_cost(path[i],path[i+1],s.paving)
+	var next:=G.walk(s,path,pos,fraction*pace)
 	if outside(p) and s.sites.has(p.site):
 		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
 			next=pos+fraction/approach_ticks(s,p)
@@ -222,7 +270,8 @@ static func advance(town) -> void:
 				s.equipment[kit]-=1
 				p.tool=kit
 				p.trade=p.role
-				leave(s,p,"out",town.route(G.HOME,p.site))
+				leave(s,p,"out",town.route(p.get("pickup",G.HOME),p.site))
+				p.erase("pickup")
 			continue
 		if p.path.is_empty() or s.tick<=p.since:
 			continue
@@ -239,5 +288,6 @@ static func advance(town) -> void:
 			"out","post":
 				p.phase="ready"
 				p.erase("outing")
-				if p.duty!="flag":
+				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat
+					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":town.update_sight()

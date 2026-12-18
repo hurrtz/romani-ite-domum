@@ -38,7 +38,7 @@ func test_territory() -> void:
 	var base := sim.territory.duplicate()
 	var extension := G.at(-4,2)
 	if sim.can_build(extension,"post") != "":
-		extension = G.at(-3,2)
+		extension = G.at(-4,4)
 	assert(sim.build(extension,"post") == "")
 	for i in 2100:
 		sim.advance()

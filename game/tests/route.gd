@@ -14,13 +14,18 @@ const ORDERS := [
 	["wharf","court","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks","court"]
 ]
 var stops := []
+var armoury:=["armourer","swordsmith","shieldmaker","cordwainer"]
 var stage := 0
 
-static func place(sim, kind: String) -> int:
+static func place(sim, kind: String, wait:=false) -> int:
+	if kind in Sim.Geology.MINES:
+		preload("shift.gd").survey(sim,G.at(-1,6))
 	var site := -1
 	var stop := -1
 	var best := INF
 	for cell in sim.open_land:
+		# Keep working clearings available for the next replanting.
+		if sim.s.stumps.has(cell) or (sim.s.campaign.port==4 and cell in [G.at(-4,-1),G.at(-3,-1),G.at(-4,0)]):continue
 		if cell==G.at(4,-1) and kind!="light" and sim.s.campaign.port in [0,4]:
 			continue
 		if kind not in Sim.Book.COASTAL and G.coast(sim.s.land,cell):
@@ -37,6 +42,7 @@ static func place(sim, kind: String) -> int:
 			best=score
 			site=cell
 			stop=flag
+	if site<0 and wait:return -1
 	assert(site>=0,"No room for "+kind)
 	if stop>=0: assert(sim.add_flag(stop)=="")
 	var reason: String = sim.build(site,kind)
@@ -80,6 +86,9 @@ func command(sim) -> void:
 		if s.sites[factor].ready and s.sites[factor].order<0 and not s.get("commissions",{}).has(Story.FESTIVAL):
 			var order: String = sim.commission(factor,Story.FESTIVAL,false)
 			assert(order=="",order)
+	# Reserve the castle approaches. Open workshops as the watch extends the town.
+	if s.campaign.port==4 and armoury and sim.on_watch(stops[0][1]) and s.tick%100<10:
+		if place(sim,armoury.front(),true)>=0:armoury.pop_front()
 	if s.campaign.port==4 and s.ribbon and sim.of_kind("yard")<0:
 		var site := Crossing.suggest(sim)
 		if site and not site.placed:

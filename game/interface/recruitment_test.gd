@@ -8,7 +8,7 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	var hall: Dictionary=sim.s.sites[G.HOME]
-	hall.stock.merge({"ale":1,"leather":1,"tools":5})
+	hall.stock.merge({"ale":2,"mail":2,"boots":2,"helm":2,"buckler":2,"sword":1,"longbow":1,"tools":5})
 	hall.stock.bread+=18
 	hall.stock.board+=9
 	hall.stock.stone+=7
@@ -20,10 +20,10 @@ func run() -> void:
 	for i in 5500:
 		sim.advance()
 		if b.ready and b.progress>0: break
-	assert(b.ready and b.progress>0 and sim.Assignments.count(b)==3)
+	assert(b.ready and b.progress>0 and sim.Assignments.count(b)==2)
 	var before:Dictionary=sim.territory.duplicate()
 	var crew: Array=b.crew.duplicate()
-	assert(crew.size()==3)
+	assert(crew.size()==2 and b.get("weapon","sword")=="sword")
 	# Look across the entire yard. The ordinary road layer must let go
 	# of the trainee too, or the same person stands beside their drill.
 	var street:=Life.new()
@@ -36,40 +36,46 @@ func run() -> void:
 		assert(not street.walkers.has(id))
 		assert(not actors.any(func(obj): return obj[1]=="resident" and obj[3].id==id))
 	street.free()
-	assert(Info.Roster.job(b.kind,2,Info.Workers.SHOP)=="Guard trainee")
+	assert(Info.Roster.job(b.kind,1,Info.Workers.SHOP)=="Guard trainee")
 	assert(Info.details(sim,site)=="Town guards   4 / 10      ·      At the Hall   3")
 	game.act("inspect/"+str(site))
 	await frame("drill")
+	hit("weapon/longbow")
+	assert(b.next_weapon=="longbow" and sim.needs(b).has("sword"))
+	await frame("next")
 	hit("workforce")
-	await frame("trainers")
+	await frame("instructor")
 	hit("workforce")
 	for i in 350:
 		sim.advance()
 		if b.output: break
-	assert(b.output==1 and not b.has("crew") and sim.territory==before)
+	assert(b.output==1 and b.crew==[crew.front()] and b.weapon=="longbow" and sim.territory==before)
 	assert(Info.details(sim,site)=="Town guards   5 / 10      ·      At the Hall   3")
-	for id in crew.slice(0,2): assert(sim.s.people[id].phase=="back")
+	var teacher:Dictionary=sim.s.people[crew.front()]
+	assert(teacher.trade=="Instructor" and teacher.phase=="ready")
 	var recruit: Dictionary=sim.s.guards.back()
 	assert(recruit.resident==crew.back() and recruit.path==sim.route(site,G.HOME))
 	await frame("graduate")
-	# Watch both arrive home. Auto can call either trainer out to a
-	# quiet posting again before a later snapshot of the Hall.
-	var home:={}
+	assert(recruit.arm=="sword" and sim.needs(b).has("longbow"))
 	for i in 480:
 		sim.advance()
-		for id in crew.slice(0,2):
-			var p:Dictionary=sim.s.people[id]
-			if p.phase=="idle":home[id]=p.trade
-			if not home.has(id):assert(p.phase=="back" and p.path.back()==p.home)
-		if home.size()==2 and recruit.path.is_empty():break
-	assert(home=={crew[0]:"Instructor",crew[1]:"Drill leader"})
+		assert(b.crew.front()==teacher.id and teacher.phase=="ready")
+		if recruit.path.is_empty():break
 	assert(Info.details(sim,site)=="Town guards   5 / 10      ·      At the Hall   4")
 	assert(recruit in Watch.roster(sim.s,G.HOME) and sim.territory==before)
 	await frame("at-hall")
+	for i in 2000:
+		sim.advance()
+		if b.output==2:break
+	var bow:Dictionary=sim.s.guards.back()
+	assert(b.output==2 and sim.s.guards.size()==6 and bow.arm=="longbow" and bow.resident!=recruit.resident)
+	assert(sim.s.people[bow.resident].tool=="bow" and teacher.phase=="ready" and b.crew==[teacher.id])
+	assert(sim.total_stock().buckler==0 and sim.total_stock().longbow==0)
+	await frame("archer")
 	hit("palette/Watch")
 	assert(game.group=="Watch" and game.palette)
 	await frame("posts")
 	hit("choose/post")
 	assert(game.tool=="build" and game.kind=="post")
-	print("PASS two trainers return, one recruit reaches the Hall, town guard total, unchanged border and expansion choices")
+	print("PASS one permanent instructor, sword and bow graduates, town guard total, unchanged border and expansion choices")
 	await finish()

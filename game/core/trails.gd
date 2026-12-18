@@ -8,7 +8,7 @@ const WOODS_RADIUS := 5.1
 
 # Give each reachable deposit its shortest footpath. The placement check
 # considers the mature grove. The work check also accounts for competing
-# cutters and for stumps, which the worker can currently cross.
+# cutters and for young saplings, which the worker can cross.
 static func paths(s: Dictionary, start: int, kind: String, today := false, avoid := -1) -> Array:
 	var resource: String = Book.RESOURCE[kind]
 	var omitted := {}
@@ -31,7 +31,7 @@ static func paths(s: Dictionary, start: int, kind: String, today := false, avoid
 			if origin.distance_squared_to(G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
 				continue
 			parent[n] = prev
-			if s.land[n]=="" or (today and (s.regrowth.has(n) or s.stumps.has(n))):
+			if s.land[n]=="" or (today and s.regrowth.has(n)):
 				queue.append(n)
 			elif s.land[n]==resource and not omitted.has(n):
 				var road := [n]

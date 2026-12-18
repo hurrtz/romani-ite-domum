@@ -50,7 +50,7 @@ func _init() -> void:
 
 func walk(s: Dictionary,m: Dictionary) -> void:
 	var count := March.count(m)
-	var span: int = (m.route.size()-1)*Party.TILE_TICKS
+	var span: int = Party.duration(m)
 	var last := []
 	for i in count:
 		last.append(Vector2.ZERO)

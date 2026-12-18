@@ -26,6 +26,13 @@ const SHIFTS := {
 	"pastryshop":[["Mixing the filling",0.26,"Slicing the apples",0.56,"Baking the tarts",0.83,"Drawing out a tart"]],
 	"pavilion":[["Receiving the guests",0.29,"Serving the table",0.69,"Leading the toast"],["Tuning the lute",0.15,"Playing a dance",0.82,"Playing the last verse"]],
 	"lodge":[["Looking for timber"]],
+	"lookout":[["Watching the horizon"]],
+	"shieldmaker":[["Shaping the boards",.26,"Binding the rim",.79,"Fitting the boss"]],
+	"swordsmith":[["Heating the billet",.25,"Hammering the blade",.79,"Quenching the sword"]],
+	"armourer":[["Linking the mail",.42,"Riveting the rings",.79,"Shaping the helmet"]],
+	"cordwainer":[["Cutting the leather",.3,"Stitching the uppers",.79,"Fitting the soles"]],
+	"bowyer":[["Trimming the stave",.31,"Bending the bow",.79,"Fitting the string"]],
+	"toolwright":[["Splitting the timber",.28,"Shaving the handles",.79,"Fitting the tools"]],
 	"forester":[["Checking the nursery"]],
 	"hunter":[["Watching for game"]],
 	"store":[["Checking the stores"]],
@@ -79,9 +86,8 @@ const SHIFTS := {
 		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Counting shells"]
 	],
 	"barracks":[
-		["Coaching the shots",.36,"Collecting arrows",.49,"Bracing the shield",.79,"Ending the drill"],
-		["Giving the signal",.38,"Watching the line",.49,"Calling the strikes",.8,"Taking the salute"],
-		["Drawing the bow",.38,"Taking a sword",.49,"Sparring",.78,"Returning the sword",.86,"Joining the watch"]
+		["Taking position",.11,"Bracing the shield",.79,"Ending the drill"],
+		["Taking a sword",.1,"Sparring",.76,"Returning the sword",.86,"Joining the watch"]
 	],
 	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
 	"potter":[["Throwing the pot"]],
@@ -114,13 +120,19 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 			return "Going to work" if not Book.RECIPES[kind].needs else "Bringing supplies"
 		if phase>=.87:
 			return "Carrying "+Book.GOODS[Book.RECIPES[kind].out].to_lower()
+	if kind=="barracks" and stage==1:
+		if i==0:return "Coaching the shots" if phase<.686 else "Collecting arrows" if phase<.875 else "Ending the drill"
+		if phase>=.86:return "Joining the watch"
+		return "Drawing the bow" if phase<.69 else "Returning the bow" if phase<.721 else "Waiting at the line"
 	var actions: Array = SHIFTS[kind][i]
 	if kind=="fitter" and phase>=.937:
 		return "Banking the coals" if i else "Checking the fittings"
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
+	if kind in ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]:
+		phase=fmod(phase*Book.RECIPES[kind].units,1.) if phase<1. else 1.
+	elif kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
 		phase=fmod(phase*(3 if kind in ["fitter","glassworks"] else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:
@@ -170,6 +182,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		"out": return "On the way to work"
 		"back": return "Walking home"
 	if b.paused: return "Paused"
+	if b.ready and b.kind=="barracks" and not town.Assignments.ready(b):return "Waiting for the next recruit" if not i else "Waiting for the instructor"
 	if not town.Assignments.ready(b): return "Waiting for the crew"
 	if team==Workers.BUILD:
 		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))
@@ -186,8 +199,9 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
 		if b.kind=="barracks" and town.s.guards.size()>=town.Garrison.capacity(town):return "Waiting for housing"
 		if b.kind in Book.RECIPES and town.full_store(cell)!="":return "Waiting for pickup"
-		if b.kind in ["hunter","forester","lodge"]:return busy(b.kind,i,0)
+		if b.kind in ["hunter","forester","lodge","lookout"]:return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
 	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)
+	if b.kind=="barracks":stage=int(b.get("weapon")=="longbow")
 	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),stage)

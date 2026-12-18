@@ -83,13 +83,18 @@ func _init() -> void:
 	two.begin(144,"village")
 	var original := two.of_kind("forester")
 	two.s.sites[two.of_kind("lodge")].paused = true
+	two.s.sites[original].paused=true
 	spot = G.at(-2,2)
 	assert(two.build(spot,"forester")=="")
 	assert(Shift.until(two,func():return two.count("forester")==2))
 	var first := G.at(-3,-1)
 	var second := G.at(-4,0)
-	two.s.stumps[first] = two.s.tick
-	two.s.stumps[second] = two.s.tick
+	two.s.sites[original].paused=false
+	for tree in [first,second]:
+		two.s.stumps[tree]=0
+		two.s.land[tree]=""
+	two.refresh_land()
+	two.s.sites[spot].planting=Trees.Policy.MARKED
 	assert(Trees.order(two,spot,plot)=="")
 	assert(Shift.until(two,func():
 		return two.s.sites[spot].has("tending") and two.s.sites[original].has("tending"),300))
@@ -98,6 +103,8 @@ func _init() -> void:
 	var service:=Trees.coverage(two,[first,second])
 	assert(service.hut==original and service.total==2 and service.active==2 and service.covered==2)
 	assert(Trees.coverage(two,[plot]).hut==spot)
+	assert(Trees.order(two,original,first)=="")
+	two.s.sites[original].planting=Trees.Policy.MARKED
 	two.s.sites[original].paused=true
 	assert(Trees.coverage(two,[second]).hut==spot)
 	two.s.sites[original].paused=false

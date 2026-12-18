@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Lots=preload("building_sites.gd")
 const G = preload("grid.gd")
 const People = preload("communities.gd")
 const Watch = preload("garrison.gd")
@@ -55,8 +56,11 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 			targets.append(cell)
 	var near := G.connected(ground)
 	for cell in near:
-		if not s.roads.has(cell) and G.offset(cell).length() >= 2.0:
-			places.append(cell)
+		if s.roads.has(cell) or G.offset(cell).length()<2.:continue
+		# New charts need a reachable site for at least a watch post.
+		# Old charts made before the relief survey keep their original draws.
+		if s.has("rise") and (G.offset(cell).length()<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
+		places.append(cell)
 	var distances := {}
 	for cell in targets:
 		var best := INF
@@ -102,9 +106,9 @@ static func discover(town) -> Dictionary:
 	var relics := {}
 	for cell in s.landmarks:
 		var e: Dictionary = s.landmarks[cell]
-		if e.found < 0 and town.territory.has(cell):
+		if e.found < 0 and (town.territory.has(cell) or town.exploring.has(cell)):
 			e.found = s.tick
-			town.notify("Discovered %s  ·  See Council" % NAMES[e.id],"discovery")
+			town.notice("Council",cell,"Discovered %s  ·  See Council" % NAMES[e.id],"discovery")
 		if e.resolved >= 0:
 			relics[e.id] = true
 	return relics

@@ -16,7 +16,7 @@ func run() -> void:
 	await frame("herd")
 	assert(game.plans.tracks(sim,hut).size()>=2)
 	game.set_process(true)
-	click(game.world.to_global(G.pos(hut)))
+	click(game.screen(G.pos(hut)))
 	assert(sim.s.sites[hut].kind=="hunter")
 	for i in 900:
 		sim.advance()

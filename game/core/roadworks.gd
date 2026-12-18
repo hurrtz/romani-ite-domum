@@ -23,9 +23,9 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 	Streets.clear(copy,result)
 	var next:=Sections.new(copy)
 	assert(next.complete)
-	var connected:=G.connected(copy.roads,next.owner)
+	var connected:=G.connected(copy.roads,next.owner,G.halls(s))
 	for site in s.sites:
-		if site==G.HOME or not town.connected(site): continue
+		if G.hall(s,site) or not town.connected(site): continue
 		if not Streets.Entrances.connected(copy,connected,site):
 			result.disconnected[site]=true
 	for flag in graph.flags:
@@ -67,7 +67,7 @@ static func order(town, cell: int) -> String:
 		return "Wait for the expedition or reconnect its garrison first"
 	if s.has("fair") and town.Fair.locked(s,s.fair.site):
 		var site: int=s.fair.site
-		if preview.disconnected.has(site) or crosses(preview,s.fair.path) or crosses(preview,town.route(G.HOME,site)):
+		if preview.disconnected.has(site) or crosses(preview,s.fair.path) or crosses(preview,town.route(town.depot(site),site)):
 			return "Wait for the fair to finish"
 		for id in s.sites[site].get("crew",[]):
 			if preview.disconnected.has(s.people[id].home) or crosses(preview,s.people[id].path):
@@ -84,10 +84,21 @@ static func order(town, cell: int) -> String:
 	finish(town)
 	return ""
 
+# Both sides of a severed bridge can still reach a Hall. Recall a
+# resident from across the cut before the route home disappears.
+static func away(town, p:Dictionary, cut:Dictionary) -> bool:
+	return town.s.has("second") and crosses(cut,town.route(p.site,p.home))
+
 static func finish(town) -> void:
 	var cut: Dictionary=town.closing
 	if not cut: return
 	var s: Dictionary=town.s
+	for flag in s.get("patrols",{}).keys():
+		var trip:Dictionary=s.patrols[flag]
+		var person:Dictionary=s.people.get(trip.person,{})
+		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path) or away(town,person,cut))):
+			town.Patrol.recall(town,flag)
+			if s.get("patrols",{}).has(flag):return
 	if pending(town,cut): return
 	for g in s.guards:
 		if crosses(cut,g.path): return
@@ -105,7 +116,7 @@ static func finish(town) -> void:
 		if not b.has("crew"): continue
 		for id in b.crew:
 			var p: Dictionary=s.people[id]
-			if cut.disconnected.has(cell) or cut.disconnected.has(p.home) or crosses(cut,p.path):
+			if cut.disconnected.has(cell) or cut.disconnected.has(p.home) or crosses(cut,p.path) or away(town,p,cut):
 				town.Assignments.release(town,b)
 				break
 	for cell in s.posts:
@@ -113,14 +124,16 @@ static func finish(town) -> void:
 		for id in post.crew.duplicate():
 			var p: Dictionary=s.people[id]
 			if p.phase=="carry": continue
-			if cut.posts.has(cell) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path):
+			if cut.posts.has(cell) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path) or away(town,p,cut):
 				# Finish walking away from the last doorstep before
 				# changing destinations. Never reverse through the building.
 				if p.phase=="post":return
 				town.Posts.depart(town,post,id)
 	for p in s.carriers:
-		if p.has("pack") and (gone.has(p.badge) or crosses(cut,s.mules[p.pack].path) and s.mules[p.pack].phase=="out"):
-			if s.mules[p.pack].phase=="post":return
+		if not p.has("pack"):continue
+		var animal:Dictionary=s.mules[p.pack]
+		if gone.has(p.badge) or (crosses(cut,animal.path) and animal.phase=="out") or away(town,animal,cut):
+			if animal.phase in ["carry","post"]:return
 			town.PackTrains.release(town,p)
 	for person in s.people.values():
 		if crosses(cut,person.path):return

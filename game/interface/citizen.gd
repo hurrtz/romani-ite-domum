@@ -20,7 +20,7 @@ static func station(s: Dictionary, p: Dictionary) -> String:
 	if p.phase=="idle": return Book.NAMES[s.sites[p.home].kind]
 	if p.phase in ["fetch","collect"]: return Book.NAMES.hall
 	if p.phase=="back": return Book.NAMES[s.sites[p.home].kind]
-	if p.duty=="flag":
+	if p.duty in ["flag","field"]:
 		var xy:=G.offset(p.site)
 		return "Flag  ·  %d, %d"%[int(xy.x),int(xy.y)]
 	return Book.NAMES[s.sites[assignment(s,p)].kind]
@@ -46,6 +46,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 			for lane in s.carriers:
 				if p.id in lane.get("staff",[]): return Carrier.status(s,lane,alpha)
 		"ready":
+			if p.duty=="field":return town.Patrol.status(s.patrols[p.site])
 			if p.duty=="flag":
 				if Errands.care(s,p,alpha): return "Tending the mule"
 				var stage:=Errands.Breaks.action(s,p,alpha)
@@ -63,7 +64,7 @@ static func active_person(life, lane: Dictionary, at: Vector2) -> int:
 	var best:=INF
 	var feet: Array=life.lifters.get(lane.id,[])
 	for i in mini(lane.staff.size(),feet.size()):
-		var d: float=feet[i].distance_squared_to(at+Vector2(0,16))
+		var d: float=life.elevated(feet[i]).distance_squared_to(at+Vector2(0,16))
 		if d<best:
 			id=lane.staff[i]
 			best=d
@@ -74,15 +75,15 @@ static func walker(life, s: Dictionary, at: Vector2) -> int:
 	var best:=1.
 	# During a shift change a passing walker may overlap a worker. Hit
 	# whichever body is closer, including a worker in the field.
-	var worker: Vector3i=life.staff.find(at)
+	var worker: Vector3i=life.staff.find(at,true)
 	if worker!=Workers.NONE:
-		var offset: Vector2=(life.staff.feet[worker]-at-Vector2(0,17))/Vector2(9,19)
+		var offset: Vector2=(life.staff.projected[worker]-at-Vector2(0,17))/Vector2(9,19)
 		best=offset.length_squared()
 	for key in life.walkers:
 		if not s.people.has(key): continue
 		var p: Dictionary=s.people[key]
 		if p.duty!="flag" and p.phase!="back": continue
-		var delta: Vector2=(life.walkers[key]-at-Vector2(0,17))/Vector2(9,19)
+		var delta: Vector2=(life.elevated(life.walkers[key])-at-Vector2(0,17))/Vector2(9,19)
 		if delta.length_squared()<best:
 			best=delta.length_squared()
 			id=key
@@ -101,7 +102,7 @@ static func point(game, p: Dictionary, alpha: float) -> Vector2:
 		if p.seat in s.mission.get("crew",[]) and s.mission.stage!="packing":
 			return Life.Visits.point(s.mission,alpha,s)
 		return G.pos(g.station)
-	if p.phase!="ready" or p.duty=="flag": return Errands.locate(s,p,alpha)
+	if p.phase!="ready" or p.duty in ["flag","field"]: return Errands.locate(s,p,alpha)
 	var role:=Errands.role(p.kind,p.seat,Errands.team(p))
 	var focus:=Vector3i(p.site,role,Errands.team(p))
 	if p.duty=="shop" and not p.seat:
@@ -141,7 +142,7 @@ static func open(game, id: int, track:=true) -> void:
 static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	var role: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
 	if p.phase=="watch": role=Pen.WATCH[p.id%Pen.WATCH.size()]
-	elif p.duty in ["build","shop"] and (p.tool or p.role==Trades.WATER):
+	elif p.duty in ["build","shop","field"] and (p.tool or p.role==Trades.WATER):
 		role=Errands.role(p.kind,p.seat,Errands.team(p))
 	var frame:=floori(on.sim.s.tick*.28+p.id)%8
 	Pen.person(on,on.sim.s.culture,role,0,Pen.Pose.IDLE,frame,at,scale)

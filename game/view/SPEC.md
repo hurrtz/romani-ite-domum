@@ -32,9 +32,9 @@ At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepf
 
 At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
 
-Let the stonecutter walk from the sill to reachable granite. Face the stone for four hammer blows, then drag the block to the yard. Let the crane take the strain, swing and lower the same block onto the timber platform. Show every stone still waiting to leave the yard in its own place. The selected worker stays in view on the trail.
+Let the stonecutter walk from the sill to reachable granite. Face the stone for four hammer blows, then drag the block to the yard. Let the crane take the strain, swing and lower the same block onto the timber platform. Show every stone still waiting to leave the yard in its own place. The selected worker stays in view on the trail. Cut the largest shelves away first and show the same remaining rock on the chart. The final block leaves clear ground.
 
-At the lodge the worker leaves through the doorway, follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack and a stump until the forester removes it. Send the cutter back to the sill after the log is on the rack. Show the forester carrying a new sapling to a marked meadow or stump. At the plot, clear the stump, turn the earth, set the tree and water it. The tree grows where the worker set it. Follow the selected cutter or forester away from the door in close-up. Moving the view by hand releases the camera. Each woodland plot has one visible tree. Soften any foreground branches that would cover a close-up of a building, a crew or a party. Use the actual size of each growing tree.
+At the lodge the worker leaves through the doorway, follows the saved path, steps clear as the crown falls, removes branches and tows the trunk to the timber rack at the doorway flag. Display the real stock at the rack. Leave clear ground where the tree stood. Send the cutter back to the sill after the log is on the rack. Show the forester carrying a new sapling to a meadow or clearing. At the plot, turn the earth, set the tree and water it. The tree grows where the worker set it. Follow the selected cutter or forester away from the door in close-up. Moving the view by hand releases the camera. Each woodland plot has one visible tree. Soften any foreground branches that would cover a close-up of a building, a crew or a party. Use the actual size of each growing tree.
 
 The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, casts once for each fish in the batch, reels the catch into the basket and returns to the store. Pausing work holds this trip. The two people at the trading quay walk along the jetty to draw a trolley down from their store. Show one marked crate per commodity. Lift each in a sling, set it down once and leave it in place on deck through departure. Leave unfinished work in place when a shift is interrupted. When the crane is waiting over a load it must be possible to see which goods are still on the trolley. Watch up close includes the water alongside the selected workplace.
 
@@ -46,7 +46,7 @@ Place a fluttering standard at each flag. Stack up to eight waiting goods at the
 
 Carve boundary stones in the settlement’s colours with the same crest as its flags. Place one on each unclaimed land edge of the territory. Check the [change of border](picket_test.gd) before arrival, on duty and after recall. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. Leave an empty mast and a shield at a vacant garrison. Fly the colours as soon as the first stationed guard secures the ground. Lower them on the last recall. Keep each guard visible at a gate, balcony or patrol station. Show only those present, with a matching row of pips. Show paid drills where the pupil is posted. Leave the other guards in place. Follow each chosen guard to the gate and use the stairs for tower duty. A [muster check](parade_test.gd) follows a full citadel through departure and return.
 
-At the barracks show two trainers coaching one resident, with bow practice, arrow retrieval, a signal and supervised sword work. Show that same trainee once, going inside to change into service kit before marching to the Hall.
+At the barracks show one instructor coaching one resident in bow practice or sword work according to the current class. Show that same trainee once, going inside to change into service kit before marching to the Hall.
 
 Draw discovered locations, people and party movement at their actual coordinates. Show a scout at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel reserve the party's people and leave a visible sentry. A settlement flies both colours after unification.
 
@@ -56,7 +56,7 @@ Snow settles and thaws over the winter. Match the covering on the ground, tree c
 
 ## Prospecting
 
-A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary, iron mine and gold wash mark the resources in range without suggesting a walking route.
+A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary and gold wash mark the resources in range without suggesting a walking route.
 
 ## Neighbour visits
 
@@ -76,7 +76,7 @@ Keep the harbour, two travellers and light visible on the opening screen. Render
 
 ## Landscapes
 
-Show the contrast between a grassy bay, fir-lined fjords, warm savanna, willow wetlands and windy narrows. Keep the land grid hidden. A tree retains its identity when it falls. A stump remains visible until planting. Show the same coast and local colours on the chart and the island. Give the hull enough water to leave its mooring. Hand-placed buildings, lamplight, snow and working people must stay legible in each region.
+Show the contrast between a grassy bay, fir-lined fjords, warm savanna, willow wetlands and windy narrows. Keep the land grid hidden. A tree retains its identity when it falls. The stump is visible only during cutting and hauling. Show the same coast and local colours on the chart and the island. Give the hull enough water to leave its mooring. Hand-placed buildings, lamplight, snow and working people must stay legible in each region.
 
 ## Inspecting a work yard
 
@@ -105,3 +105,12 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 **Decision · 2026-12-17.** When a woodland shift is interrupted, keep the cut trunk, opened soil, young tree or parcel where the resident left it. Leave wildlife grazing until the chase. Avoid holding a flying arrow or bird in the air while a hunter is off duty. Check the [departure and return](outing_test.gd) with the same job before and after a reload.
 
 **Decision · 2026-12-17.** Show all three fittings as the ironmonger fires, strikes and cools them. The joiner saws and the cabinetmaker planes. Let a cooper and hoop fitter drive both rings into place. Keep completed pieces beside the bench until the rest of the batch is ready. Pair the icons and task labels with actual work, including slicing, salting, stitching and hanging. [Verify the equipment, worker positions, sounds and output](fitted_test.gd).
+**Decision · 2026-12-17.** Roads, flags, routes, occupants and working scenes share the sloping island. Show the real patch of exposed earth from the first shovel stroke. Put survey stakes on the current ground and leave the site flat once the crew finishes. Roads have trampled, uneven verges, wheel tracks on earth, fitted stone on paved ground and stronger edge stones on busy routes. Leave the walking line legible through rain and snow.
+
+**Decision · 2026-12-18.** Draw a planned road in sections. Indicate the direction and severity of changing height. Show a level pace estimate adjusted for the grade and paving in each direction. Keep road previews, turns, team order and goods on the same terrain. At a flag retain the eight fixed places on two racks separated by the walking lane.
+
+**Decision · 2026-12-18.** Show striped mountain ground before the assay and distinguish iron and copper afterwards. Fit mist to the terrain’s own surface. Conceal wildlife and detail on unseen ground. Keep remembered terrain dim. Hoist a tower’s signal when its scout arrives and lower it on departure. [Check all four towers](lookout_test.gd).
+
+**Decision · 2026-12-18.** Size a doorway against the people using it. The watch post should still read as a tower while the Harbour Hall remains the broadest landmark on its street. Check all the moving [door apertures](doors_test.gd), then walk guards up to each [watch post](watch_post_test.gd) in all four orientations. Keep the same threshold for the plan, the final scaffold course and the finished building.
+
+**Decision · 2026-12-18.** Show each step from stock to the finished equipment. The shield maker binds boards, the smith draws a hot blade and quenches it, the armourer links rings and shapes the helmet, the bootmaker stitches two uppers, the bowyer bends and strings a stave, and the toolwright fits carved handles. The [bench](armoury_test.gd) fills once for each unit in the batch. Keep its part-finished stock when the worker goes home. Derive duties and audio from that same clock.

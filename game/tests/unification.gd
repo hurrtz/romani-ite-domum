@@ -5,11 +5,11 @@ const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Watch = preload("../core/garrison.gd")
 const Party = preload("../core/expedition.gd")
-const WEST := G.HOME-5+G.SIDE*3
+const WEST := G.HOME-5+G.SIDE
 const NORTH := G.HOME+4-G.SIDE
 const SOUTH := G.HOME+4+G.SIDE*4
 const CAMP := G.HOME-2+G.SIDE*6
-const OPENING := [[-5,3,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
+const OPENING := [[-5,1,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
 const HOMES := [[-3,6,"court"],[-4,6,"court"],[-1,7,"court"]]
 const JOURNEYS := [
 	[0,WEST,"search",0], [1,WEST,"battle",2], [4,SOUTH,"search",0],
@@ -26,6 +26,7 @@ static func start(sim) -> void:
 	Layout.plan(sim)
 	build(sim,OPENING)
 	sim.s.sites[CAMP].priority = true
+	sim.s.sites[WEST].priority = true
 
 static func order(sim, index: int) -> bool:
 	var journal: Array = sim.s.landmarks.keys()
@@ -51,7 +52,12 @@ static func expand(sim) -> void:
 			if Watch.marching(sim.s,site) and Watch.roster(sim.s,site,true).size()>6:
 				continue
 			assert(Watch.set_staff(sim,site,6)=="")
-	Layout.tools(sim,16)
+	# A field survey can finish on any tick. This caller already samples
+	# the tool requests once every ten ticks.
+	Layout.tools(sim,16,true)
+	if sim.of_kind("armourer")<0 and sim.territory.has(G.at(-11,-2)) and sim.territory.has(G.at(-10,-3)):
+		Layout.armoury(sim)
+		sim.s.sites[WEST].priority=false
 	if not sim.s.sites.has(G.at(-3,6)) and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:

@@ -72,6 +72,8 @@ func _init() -> void:
 	for cell in s.land:
 		if s.land[cell]=="tree":
 			s.stumps[cell]=0
+			s.land[cell]=""
+	town.refresh_land()
 	s.sites[hut].paused=true
 	assert(last(nearby,"log").state=="forester" and last(nearby,"log").hut==hut)
 	s.sites[hut].paused=false

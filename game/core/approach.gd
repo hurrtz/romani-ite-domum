@@ -1,6 +1,14 @@
 extends RefCounted
 
 const G=preload("grid.gd")
+const Measurements=preload("../art/sockets.gd")
+const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","sails","yard",
+	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
+	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
+	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
+	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
+	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
+const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER
 
 # The four corners of a plot, just inside the boundary. A route from
 # the back gate to a front workbench goes round the wall of the house.
@@ -60,7 +68,27 @@ static func first(points:PackedVector2Array,ratio:float) -> PackedVector2Array:
 		left-=length
 	return points.duplicate()
 
+# A finished front elevation has a measured threshold. Workers going
+# to a bench, a rock face or a grove follow the same sill as a carrier.
+static func key(culture:int,kind:String) -> int:
+	return culture*TYPES.size()+TYPES.find(kind)
+
+static func reflected(culture: int, kind: String, side: int) -> bool:
+	if not side:return false
+	var gates: Array=Measurements.DOORS.get(key(culture,kind),[])
+	var right: bool=not gates or gates[0].x>=0
+	return (absi(side)==1)!=right
+
+static func direction(culture: int, kind: String, side: int) -> Vector2:
+	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
+
 static func entry(s:Dictionary,cell:int) -> Vector2:
+	var b:Dictionary=s.sites[cell]
+	if b.ready and b.facing>0:
+		var doors:Array=Measurements.DOORS.get(key(s.culture,b.kind),[])
+		if doors:
+			var gate:Vector3i=doors.front()
+			return Vector2(gate.x,gate.y)*direction(s.culture,b.kind,b.facing)
 	return G.pos(G.HOME+s.sites[cell].facing)*.375
 
 static func landing(s:Dictionary,cell:int) -> Vector2:

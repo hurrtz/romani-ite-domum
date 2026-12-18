@@ -45,7 +45,7 @@ func current_hint() -> String:
 		return "Keep building at your own pace."
 	match next_kind():
 		"lodge": return "Place woodcutters near trees to get logs."
-		"forester": return "Place a free forester near the woodcutters to replant stumps."
+		"forester": return "Place a free forester near the woodcutters to replant clearings."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
 		"house": return "House three more families beyond the founding district."
@@ -129,17 +129,27 @@ func status(cell: int) -> String:
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
-			return "Ready to plant" if not Forester.choose(s,cell).is_empty() else "Waiting for stumps or orders"
+			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "Waiting for a free plot or orders"
+		"lookout": return "Watching 15 plots away" if Assignments.ready(b) else "Waiting for a scout"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
 		"market": return "Packing the order"
 		"inn": return "Preparing the "+menu(b).name.to_lower()
-		"barracks": return "Recruiting a guard"
+		"barracks": return "Training a "+Book.WEAPONS[b.get("weapon","sword")].to_lower() if Assignments.ready(b) else "Waiting for a trainee"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if full_store(cell)!="":
 		return "Output store full"
+	if b.kind=="quarry":
+		if b.has("cutting"):
+			var step:=Granite.phase(b.cutting,b.progress)
+			if step<Granite.CUT:return "Walking to the granite"
+			if step<Granite.HAUL:return "Splitting a block"
+			if step<Granite.YARD:return "Hauling stone"
+			return "Hoisting the block"
+		if not gathering_routes(cell,"quarry"):return "No reachable granite left"
+		if not Granite.available(self,cell):return "Waiting for a free rock face"
 	if b.kind == "lodge":
 		if b.has("harvest"):
 			return Woodland.LABELS[Woodland.phase(b.harvest,b.progress)]
@@ -157,7 +167,7 @@ func buy(good: String) -> String:
 	return ""
 
 func retire(cell: int) -> String:
-	if cell == G.HOME or not s.sites.has(cell):
+	if G.hall(s,cell) or not s.sites.has(cell):
 		return "Choose a workshop or cottage"
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
@@ -186,7 +196,8 @@ func retire(cell: int) -> String:
 		Forester.retire(self,cell)
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
-	Woodland.finish(s,b)
+	Woodland.finish(self,b)
+	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
 	finish_salvage()
@@ -216,7 +227,7 @@ func finish_salvage() -> void:
 				for n in range(available(cell, good)):
 					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
-					request(cell, G.HOME, good)
+					request(cell, depot(cell), good)
 		for index in sections.ends.get(cell,[]):
 			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:

@@ -1,0 +1,91 @@
+extends SceneTree
+
+const Town=preload("voyage.gd")
+const G=Town.G
+const Relay=Town.Relay
+
+func route_choice() -> void:
+	var start:=G.HOME
+	var end:=start+6
+	var straight:=[]
+	var bypass:=[start]
+	var links:={}
+	var terrain:={}
+	var rise:=PackedByteArray()
+	rise.resize(G.COUNT)
+	for i in 7:
+		var cell:=start+i
+		straight.append(cell)
+		rise[cell]=13 if i%2 else 0
+		terrain[cell]=true
+		if i in range(1,6):
+			terrain[cell+G.SIDE]=true
+			bypass.append(cell+G.SIDE)
+	bypass.append(end)
+	for way in [straight,bypass]:
+		for i in range(1,way.size()):links[G.edge(way[i-1],way[i])]=true
+	assert(G.path(start,end,terrain,{},true,{},links)==straight)
+	var gentle:=G.path(start,end,terrain,{},true,{},links,{},[],rise)
+	assert(gentle==bypass and G.duration(gentle,{},rise)<G.duration(straight,{},rise))
+	var stones:={}
+	for cell in straight:stones[cell]=true
+	assert(G.path(start,end,terrain,{},true,stones,links,{},[],rise)==straight)
+
+func pace(sim,first:int,last:int,forward:bool,load:bool,mule:bool) -> float:
+	var line:=[first,last]
+	var pickup:=int((not forward) if load else forward)
+	var p:={"line":line,"wait":0,"loaded":load,"job":0,"called":0,"mule":mule,"badge":0,
+		"position":.40 if forward else .60,"forward":forward}
+	sim.s.freight[0]={"good":"log","path":line,"cursor":pickup}
+	Relay.move_hand(sim,p,sim.STEP*Relay.SPEED)
+	assert(signf(p.velocity)==(1. if forward else -1.))
+	return absf(p.velocity)
+
+func run() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	var high:=G.at(-3,-2)
+	var low:=G.at(-2,-1)
+	assert(sim.pave(high,low)=="")
+	assert(s.rise[high]>s.rise[low]+9)
+	s.tick=10
+	assert(Relay.stride(.32,5,1.)>Relay.stride(.32,6,1.))
+	assert(Relay.stride(.32,5,1.)<.405)
+	var previous:=0.
+	for paved in [false,true]:
+		if paved:
+			s.shells=2*sim.PAVING_COST
+			assert(sim.upgrade_road(low)=="" and sim.upgrade_road(high)=="")
+		var outward:int=sim.journey(low,high).time
+		var inward:int=sim.journey(high,low).time
+		assert(inward<G.time_cost(low,high,s.paving) and G.time_cost(low,high,s.paving)<outward)
+		for move in [1.,Town.Residents.PACE,1.7]:
+			var p:={"position":.1,"path":[low,high],"since":0}
+			var up:=Town.Residents.distance(s,p,1.,move)
+			p.path.reverse()
+			var down:=Town.Residents.distance(s,p,1.,move)
+			assert(up<down and is_equal_approx(up,.1+move/outward))
+			assert(is_equal_approx(down,.1+move/inward))
+		for animal in [false,true]:
+			for loaded in [false,true]:
+				var up:=pace(sim,low,high,true,loaded,animal)
+				var downhill:=pace(sim,low,high,false,loaded,animal)
+				assert(up<downhill and downhill*sqrt(2.)<.405)
+				assert(is_equal_approx(up,pace(sim,high,low,false,loaded,animal)))
+		var speed:=pace(sim,low,high,true,true,false)
+		assert(speed>previous)
+		previous=speed
+		var road:=[low,high,low]
+		var distance:=0.
+		for tick in outward+inward:
+			assert(is_equal_approx(distance,G.walk(s,road,0.,tick)))
+			distance=G.walk(s,road,distance,1.)
+		assert(distance==2.)
+		print("Ascent %d, descent %d steps, paving %s"%[outward,inward,paved])
+	route_choice()
+	print("PASS directional grades for workers, guards, empty and loaded teams, pack animals and a gentler detour")
+	quit()
+
+func _init() -> void:
+	run()

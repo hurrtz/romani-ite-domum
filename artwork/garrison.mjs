@@ -1,4 +1,5 @@
 import {street,points,local} from './street.mjs'
+import {scales} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
 // A palisade and a shield distinguish the outlying picket from a home.
@@ -44,6 +45,9 @@ const post=[
     lanterns:[[59,74],[127,107],[195,74]]
   }
 ]
+
+for(const home of post)home.scale=[1.29,home===post[3]?1.49:1.55]
+for(const home of picket)home.scale=[1.24,1.36]
 
 const barracks=[
   {
@@ -165,6 +169,7 @@ const citadels=[
   }
 ]
 
+for(const home of barracks)home.scale=[1.06,1.34]
 for(const home of [...picket,...post,...barracks,...forts,...citadels,...stores]){
   home.back=arrowslits
   for(const [x,y,lip] of home.watch??[]){
@@ -175,13 +180,14 @@ for(const home of [...picket,...post,...barracks,...forts,...citadels,...stores]
 }
 
 // Small hanging oil lamps at gates without fixed braziers.
-function torch(s,home,window){
+export function torch(s,home,window){
   const [u,v,w,h,d]=home.door
-  const offset=w+4
+  const [sx,sy]=scales(home)
+  const offset=w*sx+4
   for(const sign of [-1,1]){
     let [x,y]=local(home,[u,v])
     x+=offset*sign
-    y-=d*offset*sign+h*.78
+    y-=(d*offset*sign/sx+h*.78)*sy
     x=Math.round(x);y=Math.round(y)
     const edge=0x392636,metal=0xa26936
     s.stroke(x,y+5,x-1,y+2,edge)

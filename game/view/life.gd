@@ -110,6 +110,7 @@ func prepare_art() -> void:
 			Pen.Frames.texture(seats,culture*seats.PER_BANK)
 		if Workshop.Craft.YARDS.has(kind):
 			var sheet=Workshop.Craft.BANQUET if Workshop.Craft.banquet(model.s,site) else Workshop.Craft.YARDS[kind]
+			if kind=="barracks":sheet=Workshop.Craft.training(site)
 			Pen.Frames.texture(sheet,Workshop.Craft.source(kind,culture,0))
 		if not site.ready:
 			Pen.Frames.texture(Brigade.PEOPLE,culture*Brigade.PEOPLE.PER_BANK)
@@ -159,8 +160,7 @@ func create_groves() -> void:
 				if cell % 3 == 0:
 					prop(p+Vector2(-23,10),[28,29,8,23][posmod(hash(G.seed_key(cell)),4)] if season != 3 else 39,.85)
 			"rock":
-				var ridge: int = ROCKS[posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),ROCKS.size())]
-				prop(p,ridge,rng.randf_range(.85,1.14))
+				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
 				var patch := rng.randf()
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
@@ -291,8 +291,6 @@ func _draw() -> void:
 		if b.has("tending") and visible_area.grow(520).has_point(G.pos(cell)):
 			var motion := Nursery.job(model,cell,fraction)
 			if not model.Assignments.ready(b):motion.visible=false
-			if model.s.stumps.has(motion.tree):
-				jobs[motion.tree] = motion
 			objects.append([motion.pos.y+3,"plant",motion.pos,motion,cell])
 		if b.has("harvest") and visible_area.grow(350).has_point(G.pos(cell)):
 			var tree: int = b.harvest.tree
@@ -304,11 +302,11 @@ func _draw() -> void:
 			jobs[tree] = action
 			objects.append([action.pos.y+3,"cut",action.pos,action,cell])
 	for obj in scenery:
-		if visible_area.has_point(obj[2]):
+		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else G.pick(obj[2])):
 			objects.append(obj)
 	for cell in model.s.sites:
 		var p := G.pos(cell)
-		if visible_area.has_point(p) or (cell==G.HOME and visible_area.grow(52.).has_point(p)):
+		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(52.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready:
 				var work := Construction.plan(model,cell,fraction)
@@ -326,7 +324,8 @@ func _draw() -> void:
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
 			if tours.has(cell) and site.kind in Activity.WORKERS and model.Assignments.ready(site) and (model.producing(cell) or (site.ready and site.progress>0)):
-				objects.append(Activity.worker(model,cell,tours[cell],fraction)+[cell])
+				var path:PackedVector2Array=Activity.tour(model,cell) if site.kind=="quarry" else tours[cell]
+				objects.append(Activity.worker(model,cell,path,fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready:
@@ -460,7 +459,7 @@ func _draw() -> void:
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
-			if obj[1]=="house" and obj[3]==G.HOME and distance.y>0:
+			if obj[1]=="house" and G.hall(model.s,obj[3]) and distance.y>0:
 				blocking=Sightline.hides(model.s,obj,area,depth)
 			if blocking and ghost(obj,cut):
 				continue
@@ -532,7 +531,9 @@ func _draw() -> void:
 				if obj[3]%4==2:
 					Pen.street_light(self,obj[2],night)
 			"stack": draw_queue(obj[2],obj[4])
-			"prop": Pen.winter(self,obj[3],obj[2],obj[4])
+			"prop":
+				if obj.size()>5:Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost)
+				else:Pen.winter(self,obj[3],obj[2],obj[4])
 			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
@@ -659,7 +660,7 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 		# carrier remains by the parcel, the rest stand on the street.
 		if size>1 and Haul.track(person).size()>2:
 			return v.normalized()*(34. if size==2 else 38.) + Vector2(0,signf(v.y)*5.)
-		return handoff(v)
+		return handoff(v)+v.normalized()*5.
 	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
@@ -674,7 +675,7 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	# does can push this crew or its cargo out of the street.
 	var forward:bool=person.forward if person.loaded or person.job<0 else not person.forward
 	if person.velocity: forward=person.velocity>0
-	var lane:=4.5 if forward else -4.5
+	var lane:=4.9 if forward else -4.9
 	var point:=Errands.Way.street(path,u,start,end,lane)
 	if has_animal(person,town):
 		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)
@@ -699,31 +700,40 @@ func ghost(obj: Array, tree: int) -> bool:
 		"tree":
 			if obj[5] == tree:
 				return false
-			if model.s.stumps.has(obj[5]):
-				return false
 			Forestry.Grove.paint(self,obj[3],obj[2],Forestry.height_scale(model.s,obj),season,frost,pale)
 		"prop":
 			if obj[3] not in ROCKS:
 				return false
-			Pen.winter(self,obj[3],obj[2],obj[4],pale)
+			Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost,pale)
 	return true
+
+# Hit-test what was actually drawn. Unit tests can also exercise the
+# formation geometry without attaching this layer to a particular map.
+func elevated(p:Vector2) -> Vector2:
+	return Relief.lift(model.s,p) if model else p
 
 func find_person(at: Vector2) -> int:
 	var nearest := -1
 	var closest := 1.0
+	# A carrier may pass in front of a stationary worker. Let the
+	# visible body nearest the cursor win in either direction.
+	var worker:=staff.find(at,true)
+	if worker!=Workers.NONE:
+		var offset:Vector2=(staff.projected[worker]-at-Vector2(0,17))/Vector2(9,19)
+		closest=offset.length_squared()
 	for index in carriers:
 		for foot in lifters.get(index,[carriers[index]]):
-			var delta: Vector2 = (foot-at-Vector2(0,18)) / Vector2(10,20)
+			var delta: Vector2 = (elevated(foot)-at-Vector2(0,18)) / Vector2(10,20)
 			if delta.length_squared() < closest:
 				nearest = index
 				closest = delta.length_squared()
 	if nearest<0:
 		for index in lifters:
-			if carriers[index].distance_to(at+Vector2(0,15))<12:
+			if elevated(carriers[index]).distance_squared_to(at+Vector2(0,15))<144*closest:
 				return index
 	if nearest < 0:
 		for index in mules:
-			var delta: Vector2 = (mules[index]-at-Vector2(0,13)) / Vector2(17,14)
+			var delta: Vector2 = (elevated(mules[index])-at-Vector2(0,13)) / Vector2(17,14)
 			if delta.length_squared() < closest:
 				nearest = index
 				closest = delta.length_squared()
@@ -786,10 +796,11 @@ func draw_wildlife() -> void:
 			var drift := elapsed*(.55+(i%3)*.061)+i
 			var home := G.pos(G.at((i*3)%11-5,(i*7)%13-7))
 			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
-			if visible_area.has_point(p):
+			if visible_area.has_point(p) and model.sees(G.pick(p)):
 				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Relief.lift(model.s,p),.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)
+		if not model.sees(G.pick(p)):continue
 		var flap := int(elapsed*6.7+i*2)%8
 		Husbandry.animal(self,6,flap,p,.57 if i%2 else .72,i%2==1)

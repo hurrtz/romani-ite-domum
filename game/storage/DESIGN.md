@@ -38,7 +38,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Version 4
 
-**Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. Leave old settlements intact and guide players to a free hut. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).
+**Decision · 2026-12-17.** Preserve any existing growth clock as an already planted tree. Start with empty stump and meadow-order lists on older islands. A working forester owns its trail and a planting flag. Check the stage, ownership and absence of duplicate claims before restoring. When loading through version 8, turn harvested tree cells into vacant meadow and preserve the felling dates and any active planting. Keep existing groves intact. Test interrupted and competing jobs with [the forester scenarios](../core/forester_test.gd).
 
 ## Version 3
 
@@ -105,3 +105,10 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 [Exhaust the old square](old_grid_test.gd), check both islands, then check addresses and ids with the same numeric values. Older synthetic records built using current addresses can skip the conversion when their Hall is already on the new grid. New records go directly to the ordinary validators.
 
 A pre-v9 Large island keeps `original_coast`. This also applies to authored Large campaign openings. The flag must be true when present and both sides of a race must agree. [Reject](records.gd) a saved chart with missing or additional land relative to its coast. Keep the player's changes to the contents of each plot.
+
+**Decision · 2026-12-18.** Historic outcrops start at full yield. Recover an active stonecutter’s route from the former nearest-face rule and finish that shift on the 13-second clock. Allow shared claims only for overlapping legacy shifts and always check the remaining balance. Validate a new job against the real trail and grade in both directions. Interrupted workers retain a separate return path. See the [outdoor shift scenarios](../view/outing_test.gd).
+
+**Decision · 2026-12-18.** Keep the island’s sight history, finished assays and pending field trips in its state. Derive potential seams on creation and restore. Validate the assay against the undisturbed map and [account for the field worker](settlement.gd) alongside ordinary assignments. Older records acquire their first sight from current sources and known contacts. Existing working mines retain their location.
+**Decision · 2026-12-18.** [Older classes](old_classes.gd) retire the extra trainer along an actual return path. Retain the old trainee’s identity, the active class clock and any committed tool. A missing weapon means sword. Keep pre-change battles on their original scoring when checking recorded rounds. Validate an optional second Hall against the site table, and check local tool pickup, mule homes and reserve routes against those exact two roots. [Migration cases](old_classes_test.gd) cover a running drill.
+
+**Decision · 2026-12-18.** Keep reports, sampled activity, the selected priority good, the next ordinary dispatch and each carrier’s next ordinary pickup optional. An old save opens with empty history and no preference. Validate [records and report order](records.gd), [carrier turns](transport.gd) and [pending tool orders](settlement.gd) on load. Preserve a partly filled sample window without extrapolating missing history.

@@ -18,14 +18,31 @@ static func jobs(b: Dictionary) -> Array:
 	if not b.ready:
 		return Trades.builders(b.kind)
 	var roles := Trades.workshop(b.kind)
-	return roles+[Trades.WATCH] if b.kind=="barracks" else roles
+	return roles+[Trades.TRAINEE] if b.kind=="barracks" else roles
 
 static func ready(b: Dictionary) -> bool:
 	if not b.has("crew"):
 		return false
+	if b.ready and b.kind=="barracks" and b.crew.size()!=2:return false
 	if Plans.grading(b):
 		return bool(b.present&1)
 	return b.present==(1<<b.crew.size())-1 and (b.ready or b.crew.size()==Plans.crew(b.kind))
+
+# A class has two seats. The first is a standing appointment. Release
+# only the trainee on pause and remove their seat on graduation.
+static func end_class(town,b:Dictionary) -> void:
+	if not b.has("crew"):return
+	if b.crew.size()==2:
+		var instructor:Dictionary=town.s.people[b.crew[0]]
+		if b.progress>0.:Residents.remember(town,instructor,b)
+		else:instructor.erase("work_at")
+		var trainee:Dictionary=town.s.people[b.crew.pop_back()]
+		if trainee.phase!="watch":
+			if trainee.phase=="ready":Residents.remember(town,trainee,b)
+			Residents.recall(town,trainee)
+		b.present&=1
+	b.erase("lacking")
+	b.erase("vacancy")
 
 static func release(town, b: Dictionary, completed:=false) -> void:
 	for id in b.get("crew",[]):
@@ -40,14 +57,17 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 			Residents.recall(town,p)
 	b.erase("crew")
 	b.erase("present")
+	if b.kind=="lookout" and b.ready:town.update_sight()
 	b.erase("vacancy")
 	b.erase("lacking")
 
 # A surveyor may work before anyone has delivered materials. Hold the
 # whole construction team only once the site can make use of them.
 static func needed(town, cell: int, b: Dictionary) -> bool:
-	if b.paused or b.closing or not town.connected(cell) or not town.open_trip(Residents.G.HOME,cell):
+	if b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return false
+	if b.ready and b.kind=="barracks":return not b.paused or b.has("crew")
+	if b.paused:return false
 	if not b.ready:
 		return Plans.grading(b) or town.missing(cell).is_empty()
 	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
@@ -55,10 +75,12 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.progress>0:
 		return true
 	match b.kind:
+		"quarry":
+			return town.full_store(cell)=="" and not town.Granite.path(town,cell).is_empty()
 		"lodge":
 			return town.full_store(cell)=="" and (b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty())
 		"forester":
-			return b.has("tending") or not town.Forester.choose(town.s,cell).is_empty()
+			return b.has("tending") or not town.Forester.choose(town,cell).is_empty()
 		"hunter":
 			if town.full_store(cell)!="":
 				return false
@@ -66,8 +88,6 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		"store": return b.stocking!=""
 		"inn":
 			if town.s.tick<town.s.feast_until: return false
-		"barracks":
-			if town.s.guards.size()>=town.Garrison.capacity(town): return false
 		"factor":
 			if b.order<0: return false
 		"pavilion":
@@ -83,6 +103,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 static func status(b: Dictionary) -> String:
 	if b.has("vacancy"):
 		return b.vacancy
+	if b.ready and b.kind=="barracks" and b.get("present",0)==1 and b.crew.size()==1:return ""
 	if b.has("crew") and not ready(b):
 		var n:=count(b)
 		var total: int=b.crew.size()
@@ -92,7 +113,7 @@ static func status(b: Dictionary) -> String:
 static func offer(town, pool, cell: int, b: Dictionary) -> bool:
 	var roles:=jobs(b)
 	var current: int=b.get("crew",[]).size()
-	if not b.ready and Plans.grading(b):
+	if (b.ready and b.kind=="barracks" and not current) or (not b.ready and Plans.grading(b)):
 		roles=roles.slice(0,1)
 	if roles.size()<=current:
 		return false
@@ -125,7 +146,10 @@ static func hire(town, pool) -> void:
 			if b.has("crew") or b.has("vacancy"):
 				release(town,b)
 			continue
-		if ready(b) or (b.has("crew") and (b.ready or Plans.grading(b) or b.crew.size()>1)):
+		if b.ready and b.kind=="barracks":
+			if b.paused or b.get("crew",[]).size()==2:continue
+			if b.has("crew") and (b.present!=1 or s.guards.size()>=town.Garrison.capacity(town) or not town.missing(cell).is_empty()):continue
+		elif ready(b) or (b.has("crew") and (b.ready or Plans.grading(b) or b.crew.size()>1)):
 			continue
 		var rank:=0 if b.priority else (3 if b.ready else (2 if Plans.grading(b) else 1))
 		groups[rank].append(cell)

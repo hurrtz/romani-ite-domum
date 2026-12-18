@@ -26,7 +26,7 @@ func run() -> void:
 		if DisplayServer.get_name()!="headless":
 			assert(game.pick(game.world.to_global(tower))==G.HOME,str(tower))
 			assert(game.pick(game.world.to_global(Vector2(0,-37)))==G.HOME)
-			assert(game.pick(game.world.to_global(flag+Vector2(-13,-20)))==town.front(G.HOME))
+			assert(game.pick(game.screen(flag,Vector2(-13,-20)))==town.front(G.HOME))
 			var sky:=bounds.position+Vector2(3,3)
 			assert(not Pen.hall_at(i,side,sky))
 			click(game.world.to_global(tower))

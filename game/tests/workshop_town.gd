@@ -1,19 +1,24 @@
 extends RefCounted
 
+const Shift=preload("shift.gd")
 const G = preload("../core/grid.gd")
 # An ordinary starter layout. Use the same construction commands as a player,
 # including spurs to the main street. The two coasts stay open for the charter.
 const ORDERS := [
 	[-5,-3,"court"], [-6,0,"court"],
 	[-2,2,"saw"], [0,2,"mill"], [0,4,"oven"], [2,0,"well"],
-	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-3,2,"apiary"],
+	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-5,3,"apiary"],
 	[-3,-4,"mine"], [-6,-2,"pan"], [0,-1,"kiln"], [0,-2,"foundry"],
 	[-3,-3,"smith"], [-2,-1,"mint"], [4,-2,"pantry"],
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],
-	[4,-3,"market"], [0,5,"court"], [-5,1,"court"]
+	[4,-3,"market"], [0,5,"court"], [-3,2,"court"]
 ]
 
 static func plan(town) -> void:
+	# Keep new meadows for future workshops, renewing the original woodland.
+	var hut:int=town.of_kind("forester")
+	if hut>=0:town.Forester.cycle(town.s.sites[hut])
+	Shift.survey(town,G.at(-3,-4))
 	for road in [[-1,1,-1,-2],[-1,-2,-4,-2],[3,1,3,-3],[1,3,-2,3],[1,3,4,3],
 		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-4,4]]:
 		var result: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
@@ -34,7 +39,25 @@ const GARDEN := [
 	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"], [-3,2,"dyeplot"]
 ]
 
+static func western_quarry(town) -> void:
+	# Two more granite faces on the western ridge pay for the expansion.
+	# This workshop only needs logs, even after the first cut runs out.
+	develop(town,[[-3,4,"quarry"]])
+	town.s.sites[G.at(-3,4)].priority=true
+
+const FORGE_ROADS:=[[-4,-4,-7,-4],[-7,-4,-7,-2],[-7,-3,-9,-3],[-9,-3,-10,-3],[-10,-3,-10,0]]
+const FORGES:=[[-11,-2,"armourer"],[-11,-1,"swordsmith"],[-11,0,"shieldmaker"],[-9,0,"cordwainer"]]
+
+static func armoury(town) -> void:
+	for row in FORGE_ROADS:
+		var why:String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
+		assert(not why,str([row,why]))
+	develop(town,FORGES)
+
 static func southern_road(town) -> void:
+	if town.of_kind("armourer")<0:armoury(town)
+
+	western_quarry(town)
 	# Leave the cache at (6,6) undisturbed. Some larger settlements already have this street.
 	if not town.s.roads.has(G.at(5,6)):
 		var link: String = town.pave(G.at(2,6),G.at(5,6))
@@ -50,9 +73,12 @@ static func southern_road(town) -> void:
 		assert(link=="",link)
 	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
 		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
-		[-9,6,"joiner"],[-8,7,"quartermaster"]])
+		[-9,6,"joiner"],[-7,7,"quartermaster"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
-	develop(town,[beach])
+	develop(town,[beach,[-8,-1,"toolwright"],[-9,2,"bowyer"]])
+	# Ask for the two first plank deliveries before the other western
+	# trades replenish. Once a sample has been made, return to normal.
+	for kind in ["toolwright","bowyer"]:town.s.sites[town.of_kind(kind)].priority=true
 
 # On a busy street this player explicitly chooses the nearest entrance.
 # Leave through roads alone where no door or branch needs a stop.
@@ -68,9 +94,13 @@ static func entrance(town, cell: int) -> void:
 
 # A player can use free tool crates for equipment even while other
 # goods are on the road. Do not spend one for a merely busy expert.
-static func tools(town, guards:=4) -> void:
+static func tools(town, guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
-	if s.tick%10!=1 or town.available(G.HOME,"tools")<=0: return
+	if not sampled and s.tick%10!=1:return
+	for kind in ["toolwright","bowyer"]:
+		var shop:int=town.of_kind(kind)
+		if shop>=0 and s.sites[shop].output:s.sites[shop].priority=false
+	if town.available(G.HOME,"tools")<=0:return
 	for b in s.sites.values():
 		if not b.has("lacking"): continue
 		var kit: String=b.lacking
@@ -96,16 +126,15 @@ static func develop(town, lots: Array) -> void:
 
 const NORTH_ROADS:=[
 	[-4,-4,-4,-7], [-4,-7,-4,-9], [-4,-9,-2,-9],
-	[-4,-7,-6,-7], [-4,-9,-5,-9], [-4,-4,-7,-4],
-	[-7,-4,-7,-2], [-7,-3,-9,-3], [-3,-6,-2,-7]
+	[-4,-7,-6,-7], [-4,-9,-5,-9], [-3,-6,-2,-7]
 ]
 const NORTH:=[
-	[-6,-3,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
+	[-3,-7,"terrace"], [-4,-10,"reedbed"],
 	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
 	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
-	[-7,-1,"tailor"], [2,5,"pastryshop"], [0,-8,"chartroom"],
-	[-9,1,"loft"], [5,-2,"pavilion"]
+	[2,5,"pastryshop"], [0,-8,"chartroom"],
+	[-10,-4,"loft"], [5,-2,"pavilion"], [0,-10,"terrace"], [-4,-11,"tailor"]
 ]
 
 # Keep the original economy and its early time checks independent of
@@ -116,32 +145,45 @@ static func village_goods(town) -> bool:
 		if not NORTH.any(func(row):return town.Book.makes(row[2],good)):return false
 	return true
 
+static func shortage(town) -> void:
+	for cell in town.s.sites:
+		var b:Dictionary=town.s.sites[cell]
+		if not b.ready or b.kind in ["pavilion","cheese","dairy","kitchen","orchard","saltern","potter","farm","hunter","pastryshop","press","bindery","printer","chartroom","tailor","loft","dyer","smeltery","compassmaker","curer","quartermaster","inn"]:
+			print(b.kind," ",town.status(cell)," ",b.output," ",b.stock," ",town.missing(cell))
+	print(town.total_stock())
+
 static func northern_road(town, invitations: Array) -> void:
 	var s: Dictionary=town.s
 	var start: int=s.tick
 	var fort: int=town.of_kind("mine")
-	var west:=G.at(-5,3)
+	var relief:=G.at(4,4) if s.sites[G.at(-5,1)].kind=="post" else G.at(-5,1)
 	var before: int=s.guards.size()
 	var watch=town.Garrison
-	assert(watch.set_staff(town,west,watch.roster(s,west).size()-1)=="")
-	# Move the mine into the southern district. Keep its old entrance.
+	assert(watch.set_staff(town,relief,watch.roster(s,relief).size()-1)=="")
+	# Move the mine to the western ridge. Keep its old entrance.
 	assert(town.retire(fort)=="")
-	develop(town,[[-3,4,"mine"]])
 	for i in 4000:
 		town.advance()
 		if not s.sites.has(fort):break
 	assert(not s.sites.has(fort))
 	develop(town,[[-3,-4,"fort"]])
+	s.sites[fort].priority=true
 	var first:=G.at(-5,-10)
 	for i in 6500:
 		assert(not town.territory.has(first))
 		town.advance()
 		if watch.roster(s,fort):break
-	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first))
+	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
+	s.sites[fort].priority=false
 	for row in NORTH_ROADS:
 		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
 		assert(not why,str([row,why]))
+	Shift.survey(town,G.at(-6,-3))
+	Shift.survey(town,G.at(-6,-8))
+	develop(town,[[-6,-3,"mine"]])
 	develop(town,NORTH)
+	# A peaceful settlement leaves the treasure on the ridge undisturbed.
+	develop(town,[[-8,-9,"quarry"]] if town.Landmarks.blocks(s,G.at(-3,-8)) else [[-3,-8,"quarry"]])
 	var site: int=town.of_kind("pavilion")
 	var hall: Dictionary=s.sites[site]
 	for t in 50000:
@@ -153,6 +195,7 @@ static func northern_road(town, invitations: Array) -> void:
 			var guest: int=invitations[hall.output]
 			var why: String=town.Fair.request(town,site,guest)
 			assert(not why,str([guest,why]))
+	if hall.output!=invitations.size() or s.has("fair"):shortage(town)
 	assert(hall.output==invitations.size() and not s.has("fair"),str([s.tick,s.get("fair"),town.status(site)]))
 	for guest in invitations:assert(s.fairs.get(guest)==1)
 	for good in town.Book.GOODS:

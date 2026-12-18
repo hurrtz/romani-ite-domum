@@ -28,6 +28,9 @@ func _init() -> void:
 		var expected:=Staff.jobs(b)
 		var pattern := {}
 		assert(Staff.offer(sim,sim.Hiring.new(sim.s),cell,b))
+		if kind=="barracks":
+			assert(b.crew.size()==1 and b.present==0)
+			assert(Staff.offer(sim,sim.Hiring.new(sim.s),cell,b))
 		assert(b.crew.size()==expected.size() and b.present==0)
 		for i in 200:
 			assert(b.progress==0 and b.output==0,kind)
@@ -39,7 +42,7 @@ func _init() -> void:
 		assert(Staff.count(b)==expected.size() and pattern.size()==expected.size()+1,kind)
 		for i in b.crew.size():
 			var p: Dictionary=sim.s.people[b.crew[i]]
-			assert(p.phase=="ready" and p.role==expected[i] and p.tool==Sim.Trades.KIT[p.role])
+			assert(p.phase=="ready" and p.role==expected[i] and p.tool==Sim.Trades.KIT.get(p.role,""))
 		sim.work(cell)
 		assert(b.progress>0,kind)
 	# Exercise the real flag network and serialize an approach mid-walk.

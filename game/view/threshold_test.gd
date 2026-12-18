@@ -10,6 +10,9 @@ const Citizen=preload("../interface/citizen.gd")
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
+	# Equip busy links in both directions. The first mule can remain
+	# on a single outward street for the whole morning.
+	game.sim.s.sites[G.HOME].stock.mule=5
 	game.set_speed(0)
 	game.hidden_ui=true
 	game.magnification=3.2
@@ -20,7 +23,7 @@ func run() -> void:
 	var checked:={}
 	var visits:=0
 	var life=game.world.life
-	for t in 950:
+	for t in 1300:
 		var town=game.sim
 		town.advance()
 		var s: Dictionary=town.s

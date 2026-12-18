@@ -64,7 +64,7 @@ static func contest(on, p: Vector2, state, e: Dictionary) -> void:
 		on.button(Rect2(x+156,y+420,342,46),"Inspect garrison","inspect/%d"%state.post,true)
 		return
 	var count: int = state.squad
-	var power := Party.strength(on.sim.s,state.selected())
+	var power := Party.strength(on.sim.s,state.selected(),false)
 	var hosts := Party.opponent(e,"games")
 	on.write("Tug-of-war    %d vs %d" % [power,hosts],x+28,y+327,17,on.MINT if power>=hosts else on.ORANGE,on.heavy)
 	on.button(Rect2(x+338,y+301,46,38),"−","squad/-1")

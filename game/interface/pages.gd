@@ -25,6 +25,7 @@ func modal_panel() -> void:
 		"selling": game.selling.draw(self)
 		"fairs": game.Invitations.draw(self)
 		"merchants": Trading.orders(self)
+		"reports": game.reports.draw(self)
 		"ledger": ledger()
 		"inquiry": game.inquiry.draw(self)
 		"stock": stock()
@@ -41,6 +42,19 @@ func modal_panel() -> void:
 		"arrival": game.Logbook.arrival(self)
 		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
 		"cut": preload("road_card.gd").confirm(self)
+		"landing":
+			var rect:=Rect2(size/2-Vector2(292,166),Vector2(584,332))
+			window(rect,"Found a second Harbour Hall?")
+			var plan:Dictionary=sim.landing(game.selected)
+			if plan:
+				Pen.miniature(self,"hall",sim.s.culture,Rect2(rect.position+Vector2(21,75),Vector2(172,154)),1.02)
+				var residents:int=Book.RESIDENTS[plan.kind]
+				var description:="The new settlement starts with housing for %d residents, two mules and this island’s opening supplies. Each Hall keeps its own goods. Connect them by road to share supplies."%residents
+				lines(description,rect.position.x+210,rect.position.y+100,337,16,IVORY,23)
+				button(Rect2(rect.position+Vector2(253,252),Vector2(302,50)),"Found Harbour Hall","foundhall",true)
+			else:
+				lines("This landing is no longer available.",rect.position.x+28,rect.position.y+112,475)
+			button(Rect2(rect.position+Vector2(28,252),Vector2(208,50)),"Cancel","close")
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
 			window(rect, "Clear this plot?")
@@ -167,13 +181,17 @@ func ledger() -> void:
 	var x := box.position.x
 	var y := box.position.y
 	window(box, "Island ledger")
+	if not game.watching:
+		button(Rect2(x+350,y+15,132,36),"Reports  ·  Y","reports",false,"Go to recent events","",15)
+		button(Rect2(x+490,y+15,142,36),"Workshops","reports/Workshops",false,"Work completed in the last minute","",15)
 	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
 	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
 	var tabs := Book.SHELVES.keys()
-	var tab_width := 522.0 / tabs.size()
+	var tab_width := 615.0 / tabs.size()
 	for i in tabs.size():
 		button(Rect2(x+25+tab_width*i,y+73,tab_width-6,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
-	write("Choose a good to trace its supply.",x+556,y+98,16,FAINT,normal,R,299)
+	var label:String="Priority  ·  "+Book.GOODS[sim.s.priority_good] if sim.s.has("priority_good") else "Select a good to trace it."
+	write(label,x+642,y+98,15,GOLD if sim.s.has("priority_good") else FAINT,normal,R,213)
 	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
 	var offsets := [58,224,325,420,548,755]
 	for i in labels.size():
@@ -187,7 +205,9 @@ func ledger() -> void:
 		Pen.icon(self,good,Vector2(x+52,cy),31)
 		write(Book.GOODS[good],x+79,cy+6,17,IVORY,heavy)
 		for j in 3:
-			var n: int = [totals[good],sim.amount(G.HOME,good),sim.s.made.get(good,0)][j]
+			var stored:int=sim.amount(G.HOME,good)
+			if sim.s.has("second"):stored+=sim.amount(sim.s.second,good)
+			var n: int = [totals[good],stored,sim.s.made.get(good,0)][j]
 			centered(str(n),Rect2(x+offsets[j+1]-39,cy-20,100,40),17,IVORY)
 		chart(Rect2(x+500,cy-13,135,26),good)
 		var price: int = Book.PRICES[good]
@@ -223,6 +243,12 @@ func stock() -> void:
 	if parcel>=0:
 		write("Reserved goods await pickup. Held goods stay at their site.",x+24,y+191,15,FAINT)
 		button(Rect2(x+535,y+169,210,35),"Follow a shipment","parcel/"+str(parcel),true,"Watch this parcel all the way to its destination","",15)
+	elif not game.watching and good in ["board","log"] and report.free==0:
+		write("A sawmill needs two logs and one stone to build.",x+24,y+191,15,GOLD)
+		var helper:="lodge" if good=="board" else "quarry"
+		var hint:="No materials needed" if good=="board" else "Build a quarry with two logs"
+		button(Rect2(x+401,y+169,162,36),Book.NAMES[helper],"choose/"+helper,false,hint,"",15)
+		button(Rect2(x+570,y+169,175,36),Book.NAMES.forester,"choose/forester",false,"Plant more trees without spending goods","sapling",15)
 	else:
 		lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
 	var producer: String = report.producer
@@ -279,7 +305,12 @@ func stock() -> void:
 		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
 		write(status,x+421,top+33,16,FAINT)
 		write("Inspect  ›",x+648,top+33,16,GOLD,heavy)
-	write("Shortfalls exclude incoming goods, buffers and meals.",x+24,y+619,15,FAINT)
+	if not game.watching:
+		var early:bool=sim.s.get("priority_good")==good
+		var tip:="Prefer this good for the next booking and pickup. Regular loads still get turns."
+		if sim.s.has("priority_good") and not early:tip="Replace the priority for "+Book.GOODS[sim.s.priority_good].to_lower()
+		button(Rect2(x+24,y+591,223,42),"Remove priority" if early else "Prioritize freight","freight/"+good,early,tip,good,15)
+		write("Priority on alternate turns" if early else "One priority good at a time",x+263,y+619,15,MINT if early else FAINT)
 	button(Rect2(x+536,y+591,208,42),"Production map","chain/"+good,false,"See the whole chain","chart",15)
 
 func charter() -> void:

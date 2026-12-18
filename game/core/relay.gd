@@ -128,6 +128,19 @@ static func unloading_gap(info:Dictionary) -> int:
 	if info.loads.size()<2:return 0
 	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
 
+# Never pre-empt the people already going to collect an order. At a
+# free section, alternate priority lifts with original arrival order.
+static func waiting(s:Dictionary,graph) -> Array:
+	var first:=[]
+	var ordinary:=[]
+	for key in s.freight:
+		var q:Dictionary=s.freight[key]
+		if q.runner>=0:continue
+		var p:Dictionary=s.carriers[owner(q,graph)]
+		if q.good==s.priority_good and not p.has("ordinary_next"):first.append(key)
+		else:ordinary.append(key)
+	return first+ordinary
+
 static func assign(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
@@ -136,7 +149,7 @@ static func assign(town) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			lowering[group.receipt.loads[1].order]=true
-	for key in s.freight:
+	for key in (waiting(s,graph) if s.has("priority_good") else s.freight):
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
@@ -151,6 +164,9 @@ static func assign(town) -> void:
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
+			if s.has("priority_good"):
+				if p.has("ordinary_next"):p.erase("ordinary_next")
+				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]
@@ -238,6 +254,16 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
+# Leave room for a full stride at a shelf or corner. A mule with
+# provisions, paving and a harness can otherwise slip nearly half a
+# plot downhill in one step. Each bonus still helps at a fast trot.
+static func stride(step:float,cost:int,span:float) -> float:
+	var progress:=step*10./cost*span
+	if progress>.26:
+		var surplus:=progress-.26
+		progress=.26+surplus/(1.+7.*surplus)
+	return progress/span
+
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
@@ -263,13 +289,15 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if p.loaded:
 		target += 1 if p.forward else -1
 	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
-	var cost := G.time_cost(line[i],line[i+1],s.paving)
+	var backward:=int(target<p.position)
+	var cost:=G.time_cost(line[i+backward],line[i+1-backward],s.paving,s.rise)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
 	if p.get("harness",false):
 		pace *= 1.15
 	if p.loaded:
 		pace *= 1.0-.05*(hands(s,p)-1)
-	var next := move_toward(p.position,target,pace * 10 / cost)
+	var span:=1. if line[i+1]-line[i] in G.STEPS else sqrt(2.)
+	var next := move_toward(p.position,target,stride(pace,cost,span))
 	p.velocity = next - p.position
 	p.position = next
 	# Keep the distance actually travelled, even on the last fractional

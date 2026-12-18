@@ -33,7 +33,7 @@ func run() -> void:
 					ratio=step
 			for frame_id in 161:
 				measure(Duties.busy(kind,i,frame_id/160.0))
-				if kind=="inn":measure(Duties.busy(kind,i,frame_id/160.0,1))
+				if kind in ["inn","barracks"]:measure(Duties.busy(kind,i,frame_id/160.0,1))
 			b.paused=true
 			assert(Duties.task(sim,site,Workers.SHOP,i,.95)=="Paused")
 			b.paused=false
@@ -44,13 +44,16 @@ func run() -> void:
 		for i in b.crew.size():
 			assert(Roster.resident(sim.s,site,i,Workers.SHOP)==b.crew[i])
 			assert(Duties.task(sim,site,Workers.SHOP,i,.0) in ["On the way to work","Leaving home","Going to the Hall"])
+		if kind=="barracks":
+			assert(b.crew.size()==1)
+			assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),site,b))
 		var early:=false
 		for t in 450:
 			if sim.Assignments.ready(b): break
 			for i in b.crew.size():
 				var task:=Duties.task(sim,site,Workers.SHOP,i,.0)
 				measure(task)
-				if task=="Waiting for the crew": early=true
+				if task in ["Waiting for the crew","Waiting for the next recruit","Waiting for the instructor"]: early=true
 			Shift.step(sim)
 		assert(sim.Assignments.ready(b))
 		if jobs.size()>1: assert(early,kind)

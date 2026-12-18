@@ -20,6 +20,7 @@ func _init() -> void:
 	assert(b.harvest.turns==2 and Wood.valid(sim.s))
 	var old:Dictionary=b.harvest.duplicate()
 	old.erase("turns")
+	old.erase("grades")
 	assert(Wood.times(old)[0]==1.15 and Wood.times(b.harvest).back()>Wood.times(old).back())
 	b.harvest.turns=1
 	assert(not Wood.valid(sim.s))
@@ -40,7 +41,7 @@ func _init() -> void:
 			var retiring := Sim.new()
 			retiring.restore(sim.s.duplicate(true))
 			assert(retiring.retire(origin) == "")
-			assert(retiring.s.stumps.has(tree))
+			assert(retiring.s.stumps.has(tree) and retiring.s.land[tree]=="" and retiring.open_land.has(tree))
 			assert(retiring.s.made.get("log",0) == 0)
 			b.paused = false
 		assert(b.output == 0)
@@ -52,6 +53,7 @@ func _init() -> void:
 	for i in Wood.REGROW*3:
 		sim.advance()
 		assert(sim.s.stumps.has(tree) and not sim.s.regrowth.has(tree))
+		assert(sim.open_land.has(tree) and sim.s.land[tree]=="")
 	sim.s.sites[nursery].paused = false
 	for i in 490:
 		sim.advance()
@@ -74,5 +76,5 @@ func _init() -> void:
 	var walk := Wood.choose(blocked.s,origin)
 	assert(walk.size() >= 3 and walk[1] == origin-G.SIDE)
 	assert(Wood.valid(sim.s))
-	print("PASS exclusive nearest grove, six phases, pause, cancellation, lasting stump, planted growth and detour")
+	print("PASS exclusive nearest grove, six phases, pause, cancellation, persistent free ground, planted growth and detour")
 	quit()
