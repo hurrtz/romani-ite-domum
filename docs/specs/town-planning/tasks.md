@@ -18,7 +18,8 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 - [ ] Send idle residents from a home through the Hall to equip for work, including scouts and treasure parties. Keep the role while needed. Return equipment at the Hall before going home, including on cancellation and demolition.
 - [ ] One carrier per flag-to-flag stretch. Retire helper controls and sharing. Ensure all loads can travel and each flag still has eight places.
 - [ ] Use a narrow path, dirt with one mule, then paving with up to three mules as traffic rises. Show no path for off-road walks. Check stock, animal availability, road changes and migration.
-- [ ] Survey several nearby plots per geologist trip. Show remaining ore, expend it on production and handle exhaustion.
+- [x] [Survey several nearby plots](../../../game/core/patrol_test.gd) per geologist trip.
+- [ ] Show remaining ore, expend it on production and handle exhaustion.
 - [ ] Remove shells across the economy, controls, art, guidance and saves. Keep trade, upgrades and goals playable.
 
 ## Treasures and conflict

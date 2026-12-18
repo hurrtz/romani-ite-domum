@@ -5,6 +5,17 @@ const Lands=preload("geology.gd")
 const ROLES:={"scout":"Scout","survey":"Geologist"}
 const PACE:=1.17
 const TEST_TICKS:=42
+const SAMPLES:=4
+const REACH:=2.5
+
+static func available(town,cell:int) -> bool:
+	var s:Dictionary=town.s
+	return town.veins.has(cell) and s.land.get(cell)=="" and not s.sites.has(cell) and not s.roads.has(cell) and not s.plots.has(cell) and not town.Landmarks.blocks(s,cell)
+
+static func reserved(s:Dictionary,cell:int) -> bool:
+	for trip in s.get("patrols",{}).values():
+		if trip.job=="survey" and trip.phase!="back" and trip.target==cell:return true
+	return false
 
 static func issue(town,flag:int,job:String,cell:int) -> String:
 	var s:Dictionary=town.s
@@ -15,11 +26,10 @@ static func issue(town,flag:int,job:String,cell:int) -> String:
 	if not s.land.has(cell) or s.sites.has(cell) or cell==flag:return "Choose a destination on land"
 	if job=="survey":
 		if not town.sees(cell):return "Scout this ground before testing it"
-		if not town.veins.has(cell) or s.land[cell]!="" or s.roads.has(cell) or s.plots.has(cell) or town.Landmarks.blocks(s,cell):
+		if not available(town,cell):
 			return "Choose a clear striped plot in the mountains"
 		if s.get("assays",{}).has(cell):return "Already surveyed"
-		for trip in s.get("patrols",{}).values():
-			if trip.job=="survey" and trip.target==cell:return "Survey already requested"
+		if reserved(s,cell):return "Survey already requested"
 	return ""
 
 # Follow roads from the resident's home and the Hall to a departure
@@ -65,7 +75,7 @@ static func status(trip:Dictionary) -> String:
 	match trip.phase:
 		"waiting":return trip.problem
 		"road":return "Heading to the flag"
-		"work":return "Testing the soil" if trip.job=="survey" else "On the lookout"
+		"work":return "Testing plot %d of %d"%[trip.get("probes",[trip.target]).size(),SAMPLES] if trip.job=="survey" else "On the lookout"
 		"back":return "Returning to the flag"
 	return "Crossing the hills" if trip.job=="survey" else "Scouting"
 
@@ -96,6 +106,29 @@ static func motion(s:Dictionary,trip:Dictionary,partial:float) -> Vector2:
 	if trip.phase in ["out","back"]:pos=G.walk(s,trip.trail,pos,PACE*partial)
 	return G.point(trip.trail,pos)
 
+# Choose the least costly next walk within a small area around the
+# requested point. Sample only after arrival. Reusing the whole trail
+# makes a reversal midway through any leg follow the exact outward walk.
+static func extend(town,trip:Dictionary) -> bool:
+	var probes:Array=trip.get("probes",[trip.target])
+	if probes.size()>=SAMPLES:return false
+	var s:Dictionary=town.s
+	var ground:={}
+	var goals:={}
+	for cell in G.near(probes[0],REACH):
+		if not s.land.has(cell) or s.land[cell]=="rock" or s.sites.has(cell):continue
+		ground[cell]=true
+		if s.assays.has(cell) or not town.sees(cell) or reserved(s,cell):continue
+		if available(town,cell):goals[cell]=true
+	var leg:=G.path(trip.target,-1,ground,goals,false,s.paving,null,{},[],s.rise)
+	if leg.size()<2:return false
+	trip.trail.append_array(leg.slice(1))
+	trip.target=leg.back()
+	probes.append(trip.target)
+	trip.probes=probes
+	trip.phase="out"
+	return true
+
 static func advance(town) -> void:
 	var s:Dictionary=town.s
 	for flag in s.patrols.keys():
@@ -109,11 +142,15 @@ static func advance(town) -> void:
 			trip.delay-=1
 			if trip.delay>0:continue
 			if trip.job=="survey":
+				if not available(town,trip.target):
+					turn(trip)
+					continue
 				if not s.has("assays"):s.assays={}
 				var kind:String=town.veins[trip.target]
 				s.assays[trip.target]=kind
 				town.revision+=1
 				town.notice("Land",trip.target,"Geologist found "+Lands.LABEL[kind].to_lower()+" ore","discovery")
+				if extend(town,trip):continue
 			turn(trip)
 		else:
 			trip.pos=G.walk(s,trip.trail,trip.pos,PACE)
@@ -146,10 +183,27 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 			if not path[i] is int or not s.land.has(path[i]) or s.sites.has(path[i]):return false
 			if i and path[i]-path[i-1] not in G.STEPS:return false
 		if trip.job=="survey" and not Lands.formations(s).has(trip.target):return false
+		if trip.has("probes"):
+			if trip.job!="survey" or trip.phase in ["waiting","road"] or not trip.probes is Array:return false
+			if trip.probes.size()<2 or trip.probes.size()>SAMPLES or trip.probes.back()!=trip.target:return false
+			if not s.get("assays") is Dictionary:return false
+			var outward:=path.duplicate()
+			if trip.phase=="back":outward.reverse()
+			var last:=0
+			for i in trip.probes.size():
+				var plot=trip.probes[i]
+				if not plot is int or trip.probes.find(plot)!=i or not s.land.has(plot):return false
+				if G.offset(plot).distance_to(G.offset(trip.probes[0]))>REACH:return false
+				last=outward.find(plot,last+1)
+				if last<0:return false
+				if plot!=trip.target and not s.assays.has(plot):return false
 		if (trip.phase=="work")!=(trip.delay>0):return false
 		if trip.phase in ["waiting","road"]:
 			if trip.has("at") or trip.pos!=0.:return false
-		elif not trip.has("at") or trip.at not in path or absf(path.find(trip.at)-trip.pos)>.501:return false
+		elif not trip.has("at") or not trip.at is int:return false
+		elif trip.at!=path[floori(trip.pos)] and trip.at!=path[ceili(trip.pos)]:return false
+		elif trip.at!=path[roundi(trip.pos)] and absf(trip.pos-floorf(trip.pos)-.5)>.001:return false
+		if trip.phase=="work" and trip.pos!=path.size()-1:return false
 		if trip.phase=="waiting":
 			if trip.person!=-1:return false
 			continue

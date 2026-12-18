@@ -129,7 +129,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-17.** Show the work of the seller and the clerk separately. At the inn, use the actual menu to distinguish ale and honey from cider and two meals. [Measure](duties_test.gd) both sets of duties at the width of the crew panel.
 
-**Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. Show the proposed route and target, then show progress and recall at the flag. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).
+**Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. Show the proposed route and target, then show progress and recall at the flag. The first target starts a local survey of up to four seams. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).
 
 ## Reports and transport decisions
 

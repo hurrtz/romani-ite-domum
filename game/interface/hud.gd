@@ -308,7 +308,7 @@ func tools() -> void:
 			placement(x,y,w)
 			return
 		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
-		"survey": info="Choose striped ground for a survey   ·   The geologist will leave a marker"
+		"survey": info="Choose striped ground   ·   The geologist will test up to four nearby plots"
 		"plots":
 			var count:int=sim.Blueprint.SIZES.size()-1
 			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
@@ -349,7 +349,7 @@ func world_tip() -> void:
 		return
 	if game.tool=="survey":
 		var issue:String=sim.Patrol.issue(sim,game.origin_flag,"survey",cell)
-		tooltip(issue if issue else "Test this plot for iron or copper",pointer,ORANGE if issue else MINT)
+		tooltip(issue if issue else "Start here and test nearby plots for iron or copper",pointer,ORANGE if issue else MINT)
 		return
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)

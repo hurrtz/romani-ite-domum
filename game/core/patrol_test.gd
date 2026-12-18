@@ -45,7 +45,7 @@ func sample() -> void:
 	bad.assays[ORE]="copperpit"
 	assert(not valid(bad))
 	for cell in sim.open_land:
-		if sim.veins.get(cell)!="copperpit" or sim.can_build(cell,"well"):continue
+		if s.assays.has(cell) or sim.veins.get(cell)!="copperpit" or sim.can_build(cell,"well"):continue
 		assert(not Patrol.order(sim,FLAG,"survey",cell))
 		assert(s.patrols[FLAG].person==id and p.phase=="out" and p.path.front()==p.home)
 		assert(Shift.until(sim,func():return not s.has("patrols")))
@@ -55,6 +55,46 @@ func sample() -> void:
 		break
 	assert(sim.count("copperpit",false)==1 and valid(s))
 	print("PASS tool pickup, road and field work, saves in seven phases, iron and copper, permanent specialist reuse")
+
+func district() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var s:=sim.s
+	assert(not Patrol.order(sim,FLAG,"survey",ORE))
+	var trip:Dictionary=s.patrols[FLAG]
+	var visited:=[]
+	var interrupted:=false
+	for tick in 800:
+		if not s.has("patrols"):break
+		if trip.phase=="work" and trip.delay==Patrol.TEST_TICKS:
+			assert(Patrol.motion(s,trip,0.)==G.pos(trip.target))
+			assert(not s.get("assays",{}).has(trip.target))
+			assert(not trip.target in visited)
+			if not visited:assert(trip.target==ORE)
+			else:assert(s.assays.has(visited.back()))
+			visited.append(trip.target)
+			assert(valid(s))
+		if not interrupted and trip.phase=="out" and trip.has("probes") and trip.pos>floorf(trip.pos):
+			var record:Dictionary=bytes_to_var(var_to_bytes(s))
+			assert(valid(record))
+			var copy:=Town.new()
+			copy.restore(record)
+			var active:Dictionary=record.patrols[FLAG]
+			var feet:=Patrol.motion(record,active,0.)
+			Patrol.recall(copy,FLAG)
+			assert(Patrol.motion(record,active,0.).distance_to(feet)<.001 and valid(record))
+			assert(Shift.until(copy,func():return not record.has("patrols")))
+			assert(record.assays.keys()==[ORE] and valid(record))
+			var bad:=s.duplicate(true)
+			bad.patrols[FLAG].probes[0]=trip.target
+			assert(not valid(bad))
+			interrupted=true
+		sim.advance()
+	assert(interrupted and not s.has("patrols"))
+	assert(visited.size()==Patrol.SAMPLES and s.assays.keys()==visited,str(visited))
+	for plot in visited:
+		assert(s.assays[plot]==sim.veins[plot] and G.offset(plot).distance_to(G.offset(ORE))<=Patrol.REACH)
+	print("PASS four separate walks and soil tests, saved second leg, mid-step recall and no unearned assays")
 
 func scout() -> void:
 	var sim:=Town.new()
@@ -109,6 +149,7 @@ func no_tool() -> void:
 
 func _init() -> void:
 	sample()
+	district()
 	scout()
 	no_tool()
 	quit()

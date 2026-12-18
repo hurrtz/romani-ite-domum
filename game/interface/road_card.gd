@@ -64,7 +64,7 @@ static func draw(on, cell: int) -> void:
 			on.centered(activity,Rect2(x,base-40,208,37),13,on.FAINT)
 			on.button(Rect2(x+213,base-40,101,37),"Recall","recallfield")
 		else:
-			on.button(Rect2(x,base-40,153,37),"Geologist","trail/survey",false,"Test a mountain plot for iron or copper","ore",15)
+			on.button(Rect2(x,base-40,153,37),"Geologist","trail/survey",false,"Test up to four nearby plots for iron or copper","ore",15)
 			on.button(Rect2(x+161,base-40,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
 		on.button(Rect2(x,base+50,314,39),"Destroy flag…","cut",false,"Preview the affected roads","remove")
 	else:

@@ -217,7 +217,7 @@ Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat
 
 ## Field trips and sight
 
-A connected flag can send one scout or geologist at a time. Use an idle specialist before equipping an apprentice with a bow or chisel. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist must finish the test before leaving a permanent mark.
+A connected flag can send one scout or geologist at a time. Use an idle specialist before equipping an apprentice with a bow or chisel. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist tests the selected plot first, then up to three nearby untested plots. Walk to each, finish each test before leaving its mark and return by the outward route. Recall preserves completed work only.
 
 The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
 ## Arms and a second landing

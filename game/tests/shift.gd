@@ -28,6 +28,7 @@ static func step(town) -> void:
 # A survey is a real order. Wait until the flag is free for another
 # commission, including the return walk across the hills.
 static func survey(town,cell:int,isolate:=false) -> void:
+	if town.s.get("assays",{}).has(cell):return
 	var flag:int=town.front(town.G.HOME)
 	var why:String=town.Patrol.order(town,flag,"survey",cell)
 	assert(not why,str([town.G.offset(cell),why]))
