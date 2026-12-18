@@ -9,6 +9,7 @@ const ANIMALS := {
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"saw":preload("../art/held_sawing_atlas.gd"),
 	"shieldmaker":preload("../art/held_bucklers_atlas.gd"),
 	"swordsmith":preload("../art/held_blades_atlas.gd"),
 	"armourer":preload("../art/held_ringmail_atlas.gd"),

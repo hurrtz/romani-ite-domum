@@ -144,6 +144,7 @@ static func source(kind: String, culture: int, phase: float) -> int:
 static func pivot(kind:String, nation:int) -> Vector2:
 	if kind in Way.Measurements.BENCHES:return Way.Measurements.BENCHES[kind].at
 	if kind=="barracks":return YARDS.barracks.LINE
+	if kind=="saw":return [Vector2(-6,26),Vector2(-9,27),Vector2(-6,27),Vector2(-8,26)][nation]
 	if kind in ["loom","mill"]:return Vector2(-1,23)
 	if kind=="well":return Vector2(0,12)
 	if kind=="oven":return Way.Measurements.BAKING[nation]
@@ -163,7 +164,7 @@ static func axis(kind:String,nation:int,side:int) -> Vector2:
 	if kind=="well":
 		var toward:Vector2=Way.Measurements.TROUGHS[nation]
 		return Way.direction(nation,kind,side)*Vector2(signf(toward.x),1)
-	if kind in ["oven","mill","loom","barracks","quartermaster"] or kind in Way.Measurements.BENCHES:
+	if kind in ["oven","mill","loom","barracks","quartermaster","saw"] or kind in Way.Measurements.BENCHES:
 		return Way.direction(nation,kind,side)
 	return Vector2.ONE
 

@@ -184,6 +184,8 @@ The yard has six places. The total produced picks the next place modulo six. The
 
 ## Fitting work to each street
 
+**Decision · 2026-12-18.** Stand the saw on a [timber trestle](../../artwork/sawbench.mjs) beside the entrance. The measured [yard offset](../core/workplaces.gd) moves both sawyers, guides, sound sources and logs when a façade turns. A crank on the flywheel and a vertical sash move with the timber feed. A stopped batch keeps the wood in its rollers at the same cut, even while the operators are away. This costs a second set of [poses](../../artwork/sawing.mjs) without crew.
+
 **Decision · 2026-12-17.** Register [fitted work](craft.gd) in coordinates relative to the actual plot. Apply the same reflection to the rendered bench, each crew member’s foot position, the approach from home and the visible area used to reveal the work. On the two shores where the trough stands to the left of the well, also reflect the water carrier relative to the pulley. Reuse the same [station](errands.gd) when only one person works there. [Test](fitted_test.gd) each crew from home to output in every direction.
 
 The [sails](brush.gd) rotate in the receding plane of the mill wall. Project the four blades around the measured spindle before reflecting the view. Calculate the angle from the output count plus the fraction of grain currently being milled. This keeps the [last turn](windmill_test.gd) through a stop or save. Both the glow and rotating beam use the [same lantern](lighting_test.gd) as the night windows.

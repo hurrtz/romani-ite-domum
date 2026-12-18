@@ -80,7 +80,7 @@ Run `scripts/render-folk` after a scene asks for a new pose. It lists what all s
 
 ## Settlements
 
-**Decision · 2026-12-18.** Inspect architecture and equipment together. Run \`scripts/engine --audio-driver Dummy --resolution 1120x700 --script res://tests/building_review.gd -- --album="$PWD/logs/review"\` with an existing empty album. The [contact sheets](../game/tests/building_review.gd) place the idle and staffed views of each building side by side for each community. Pass \`--culture=2\` or \`--only=saw,brew\` to narrow a review. They use isolated towns with staged materials and a fixed recipe position. [Craft playback](../game/view/craft_test.gd) checks the sequence and output.
+**Decision · 2026-12-18.** Inspect architecture and equipment together. Run `scripts/engine --audio-driver Dummy --resolution 1120x700 --script res://tests/building_review.gd -- --album="$PWD/logs/review"` with an existing empty album. The [contact sheets](../game/tests/building_review.gd) place the idle and staffed views of each building side by side for each community. Pass `--culture=2` or `--only=saw,brew` to narrow a review. They use isolated towns with staged materials and a fixed recipe position. [Craft playback](../game/view/craft_test.gd) checks the sequence and output.
 
 **Decision · 2026-12-18.** Use each original cottage as the style anchor for its two PixelLab Pro landmarks. Survey a single entrance, roof planes, lamp and window pixels on each new drawing. Mask the leftover white matte below the Grand Cistern at build time. Keep all eight originals and their seeds local so a game build requires no service or subscription.
 

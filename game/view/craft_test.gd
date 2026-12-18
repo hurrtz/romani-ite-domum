@@ -25,6 +25,9 @@ func run() -> void:
 			continue
 		assert(kind in Book.NAMES and Workshop.ROLE.has(kind))
 		var sheet = Craft.YARDS[kind]
+		if kind=="saw":
+			assert(Craft.HELD.saw.PER_BANK==sheet.PER_BANK and Craft.HELD.saw.TEXTURES.size()==4)
+			assert(Craft.HELD.saw.FOLK==sheet.FOLK)
 		var frame_count := int(sheet.ROWS*sheet.COLUMNS/4.0)
 		assert(sheet.COLUMNS==16 and frame_count>=80 and sheet.DENSITY==2 and sheet.PER_BANK==frame_count)
 		for community in 4:

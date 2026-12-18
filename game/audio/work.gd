@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Lens=preload("../view/lens.gd")
+const Places=preload("../core/workplaces.gd")
 
 const G = preload("../core/grid.gd")
 const Archery = preload("../art/archery_atlas.gd")
@@ -309,6 +310,10 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.kind=="quarry" and id=="granite":
 		var path:Array=town.Granite.path(town,cell)
 		if path:return Lens.pos(path[-1])
+	if b.ready and b.kind=="saw" and id in ["saw","planks"]:
+		var n:int=town.s.culture
+		var point:=Vector2(7,-18) if id=="saw" else Vector2(26,-15)
+		return Lens.pos(cell)+(Places.pivot("saw",n)+point*Places.Way.FOLK_SIZE)*Places.axis("saw",n,Lens.side(b.facing))
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)

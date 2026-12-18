@@ -149,6 +149,10 @@ func run() -> void:
 			break
 	assert(played.has("rake") and played.find("rake")<played.find("hammer"))
 	assert(played.has("winch") and played.has("hammer") and played.has("saw") and played.has("planks"))
+	var blade:=Work.source_point(sim,next,"saw")
+	var boards:=Work.source_point(sim,next,"planks")
+	assert(is_equal_approx(absf(boards.x-blade.x),19.*Work.Places.Way.FOLK_SIZE))
+	assert(boards.y>blade.y)
 	sound.shutdown()
 	await sound.drain()
 	sound.queue_free()
