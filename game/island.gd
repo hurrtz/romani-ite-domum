@@ -573,7 +573,8 @@ func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
 	if palette:
 		var lot:=G.pick(Sim.Relief.flatten(shown().s,pos))
-		if sim.open_land.has(lot) and sim.capacity(lot):return lot
+		# A click on a building's picture selects the building, not the ground hidden behind it.
+		if sim.open_land.has(lot) and sim.capacity(lot) and not plans.covered(sim,lot,pos):return lot
 	var flag:=flag_at(pos)
 	if flag>=0 and tool in ["","remove","road","marker"]: return flag
 	if tool == "" or tool == "remove":

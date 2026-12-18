@@ -31,11 +31,18 @@ const PLANS := {
 enum Size { NONE, SMALL, MEDIUM, LARGE }
 const SIZES := ["Occupied", "Small", "Medium", "Large"]
 
+# Costly to raise, yet each stands on its own plot: a tower, a slip
+# and two halls no wider than a workshop. Measured on their pictures.
+const COMPACT := ["light","yard","pavilion","chartroom"]
+
 # Foundation area and construction effort are separate. A family cottage
 # fits a narrow lot. A mine's working levels extend down into the ridge.
 static func size_of(kind:String) -> int:
 	if kind=="hall":return Size.LARGE
 	if kind in ["house","mine","copperpit"]:return Size.SMALL
+	# Landings and other markers on the map take no more than their plot.
+	if not PLANS.has(kind):return Size.SMALL
+	if kind in COMPACT:return Size.MEDIUM
 	var volume:int=PLANS[kind][0]
 	if volume>=6:return Size.LARGE
 	return Size.MEDIUM if volume>=3 else Size.SMALL

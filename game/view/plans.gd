@@ -12,6 +12,8 @@ const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 
 var game
 var checked := []
 var permitted := {}
+var unseen_key := []
+var unseen := {}
 var last_route:=[]
 var proposal:={}
 var freight_lines:={}
@@ -98,6 +100,31 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 		for n in path:free.erase(n)
 	return free
 
+# The badges to draw: every plot that can take the building, except
+# those out of sight behind a building.
+func marks(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
+	var shown:=plots(sim,kind,automatic,side)
+	var key:=[checked,game.world.ground.version]
+	if unseen_key!=key:
+		unseen.clear()
+		for cell in permitted:
+			if covered(sim,cell):unseen[cell]=true
+		unseen_key=key
+	for cell in unseen:shown.erase(cell)
+	return shown
+
+# A badge marks ground the player can see. Where the picture of a
+# building in front covers the plot, the mark would seem to stand on
+# its roof. Pictures reach at most three plots up the screen. Pass the
+# pointer to ask about one spot of the plot instead of its centre.
+func covered(sim,cell:int,point:=Vector2.INF) -> bool:
+	if point==Vector2.INF:point=pin_at(cell)
+	for i in 4:
+		for j in 4:
+			var front:int=cell+i+j*G.SIDE
+			if (i or j) and sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
+	return false
+
 func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if cell < 0:
 		return
@@ -171,7 +198,7 @@ func _draw() -> void:
 		return
 	var planning:bool=game.tool in ["build","plots"] or game.palette
 	if planning or game.tool in ["road","marker"]:
-		var candidates := plots(sim,game.kind,game.auto_road,game.facing) if planning else {}
+		var candidates := marks(sim,game.kind,game.auto_road,game.facing) if planning else {}
 		for n in sim.territory:
 			var origin := pin_at(n)
 			for i in range(4):

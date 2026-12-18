@@ -34,14 +34,35 @@ static func measure(slope:float,used:int) -> int:
 	if used>=14 or work>10.9:return Size.MEDIUM
 	return Size.LARGE
 
-static func capacity(s:Dictionary,cell:int) -> int:
+# The largest building on the eight plots around, foundations
+# included. Lanes, flags and water are no neighbours. The survey above
+# weighs trees, outcrops and plantings.
+static func neighbour(s:Dictionary,cell:int) -> int:
+	var largest:=Size.NONE
+	for delta in G.ROADS:
+		var other:int=cell+delta
+		if s.sites.has(other):largest=maxi(largest,Plan.size_of(s.sites[other].kind))
+	return largest
+
+# A large building stands on more ground than its own plot. No second
+# one fits on the eight plots around it.
+static func room(s:Dictionary,cell:int) -> int:
+	return Size.MEDIUM if neighbour(s,cell)==Size.LARGE else Size.LARGE
+
+# The ground alone: slope and natural crowding.
+static func survey(s:Dictionary,cell:int) -> int:
 	return measure(span(s,cell),congestion(s,cell))
+
+static func capacity(s:Dictionary,cell:int) -> int:
+	return mini(survey(s,cell),room(s,cell))
 
 static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var needs:=Plan.size_of(kind)
 	if needs==Size.SMALL:return ""
 	var slope:=span(s,cell)
-	var fits:=measure(slope,congestion(s,cell))
+	var fits:=capacity(s,cell)
 	if needs<=fits:return ""
-	var why:="Steep slope" if measure(slope,0)<needs else "Tight clearance"
+	var why:="Tight clearance"
+	if measure(slope,0)<needs:why="Steep slope"
+	elif room(s,cell)<needs:why="Too close to a building"
 	return "%s · %s plot, needs %s" % [why,Plan.SIZES[fits],Plan.SIZES[needs]]
