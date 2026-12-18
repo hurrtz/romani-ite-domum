@@ -1,0 +1,345 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "Alderwake's own books from wares/books.png",
+  "width": 40,
+  "height": 40,
+  "requests": [
+    {
+      "piece": "log",
+      "image": "cfe77ad1-7374-5364-9714-4538204c8117",
+      "job": "29936403-18bb-4387-88c1-cf4baa32e8b1",
+      "seed": 77381
+    },
+    {
+      "piece": "board",
+      "image": "e0932778-54c2-53e1-ae78-d4532875e6de",
+      "job": "5cd0cde3-0913-4681-a4d0-63f7fc69123b",
+      "seed": 77382
+    },
+    {
+      "piece": "stone",
+      "image": "eeb3de60-2333-5fd7-90cc-ad9874a85c19",
+      "job": "2d0a549d-12f5-40d1-97a6-50e51dfced82",
+      "seed": 77383
+    },
+    {
+      "piece": "grain",
+      "image": "bef1dbe0-86fb-5348-a6da-a00b4566b5e6",
+      "job": "1443b68f-8d7b-438a-a866-50b1e815fb06",
+      "seed": 77384
+    },
+    {
+      "piece": "flour",
+      "image": "f52119b8-dc37-5dec-8214-cfbb2848eeb1",
+      "job": "7ff731bd-f3b0-42f7-9679-4dd45e543680",
+      "seed": 77385
+    },
+    {
+      "piece": "bread",
+      "image": "5d348f78-7ad6-5f57-87eb-0ff98033d14d",
+      "job": "d43ed850-acc6-44da-93be-1ada7b6b6430",
+      "seed": 77386
+    },
+    {
+      "piece": "fish",
+      "image": "c44f29d9-585c-5a4c-880d-1f60b3748b17",
+      "job": "f88adf19-5207-45f9-9775-d8e46c266789",
+      "seed": 77387
+    },
+    {
+      "piece": "wool",
+      "image": "ee5399e9-3bde-5f83-bc48-06883b430963",
+      "job": "63952ec1-17b5-4f9c-a182-a6243a578f3d",
+      "seed": 77388
+    },
+    {
+      "piece": "cloth",
+      "image": "b95d25e5-3e00-5cad-a067-ab5edf7aaf1b",
+      "job": "07880dea-fd59-4ab7-99e1-e7c052c0ef0a",
+      "seed": 77389
+    },
+    {
+      "piece": "barter",
+      "image": "a10b6f6f-58bb-5963-ba82-9833d69b7e8c",
+      "job": "88491930-eb42-4682-93d6-89ae129d9b40",
+      "seed": 77390
+    },
+    {
+      "piece": "person",
+      "image": "ccbfd37e-d4a8-5bc9-ba7f-ebe440e05c24",
+      "job": "834dec94-e563-49aa-9292-bc9365962c9e",
+      "seed": 77391
+    },
+    {
+      "piece": "road",
+      "image": "6ce141ee-16bf-5746-8564-cdf092729cc1",
+      "job": "d479d4f9-247c-46f0-8183-6827a25363fb",
+      "seed": 77392
+    },
+    {
+      "piece": "chart",
+      "image": "e82fcb92-3f95-54d3-a5fa-f7cbb21cff39",
+      "job": "0d75201b-8ff5-47e1-9100-1a80c631c3ae",
+      "seed": 77393
+    },
+    {
+      "piece": "home",
+      "image": "91efb250-83c3-52ef-bcf6-6b68d1e57883",
+      "job": "ca1efe50-06e5-4b4c-9337-8f34db955369",
+      "seed": 77394
+    },
+    {
+      "piece": "remove",
+      "image": "9007f357-7784-56b8-8a61-fdc91aaf60dc",
+      "job": "2f63b934-a9fc-4d45-8a82-205c36914f21",
+      "seed": 77395
+    },
+    {
+      "piece": "book",
+      "image": "eb77b301-1a01-584f-9a30-575c3b2e5de2",
+      "job": "1c7aeee2-5d48-42f3-8f00-bf4322b528fc",
+      "seed": 77396
+    },
+    {
+      "piece": "water",
+      "image": "420d2b29-6529-5416-9ce4-7123a80910f2",
+      "job": "b8cdc2a4-d765-4aa4-89b1-d30696a98ccb",
+      "seed": 77397
+    },
+    {
+      "piece": "ale",
+      "image": "9edcf1bc-6d1a-5f2a-9cca-fa3bf8c28421",
+      "job": "73316087-fdb9-4275-8ec2-bd8a88e8bf39",
+      "seed": 77398
+    },
+    {
+      "piece": "hide",
+      "image": "a3dc7661-4087-5717-bdb8-f814b2083504",
+      "job": "d57f267b-29d1-44bc-9925-89a75e994d90",
+      "seed": 77399
+    },
+    {
+      "piece": "leather",
+      "image": "f6777c72-239a-5578-b341-01b521e544e0",
+      "job": "9b015118-8c0c-43bf-b526-ae73dd56a436",
+      "seed": 77400
+    },
+    {
+      "piece": "mule",
+      "image": "e87b8a08-a1b6-5a9b-87f5-c47d0513d826",
+      "job": "d3a8a644-822d-4508-9333-f1d241c83248",
+      "seed": 77401
+    },
+    {
+      "piece": "coal",
+      "image": "d29209c4-7ff5-5852-8f5d-43b262f1613a",
+      "job": "5305cd91-87a3-465e-ae4c-ade992e771e0",
+      "seed": 77402
+    },
+    {
+      "piece": "ore",
+      "image": "5085196c-f73c-5ce3-8228-25debcc2c754",
+      "job": "d0185473-a7d1-4a0a-aaa5-298eaf2080a4",
+      "seed": 77403
+    },
+    {
+      "piece": "iron",
+      "image": "968d0f11-fe45-54e4-b31d-b6c3306c6b8e",
+      "job": "a787a542-1bfb-4e3b-86e4-97a3fa66994d",
+      "seed": 77404
+    },
+    {
+      "piece": "tools",
+      "image": "5a2a0c89-db29-5d23-8b89-262b50a8eea4",
+      "job": "dc711dea-a2bf-4189-84ea-c26d90ce45c2",
+      "seed": 77405
+    },
+    {
+      "piece": "gold",
+      "image": "38a82382-d90e-55b2-b196-7dff88af69e5",
+      "job": "bd909b4f-debf-45d4-9b4e-7976aa6ae038",
+      "seed": 77406
+    },
+    {
+      "piece": "coin",
+      "image": "a7ae4cb2-a543-5347-9d35-eb2ad7a8c884",
+      "job": "0ace4795-ac48-4cb2-8647-27940ae68814",
+      "seed": 77407
+    },
+    {
+      "piece": "honey",
+      "image": "d133b147-e6a8-5c51-9d48-a029c4df69b3",
+      "job": "5acce3d7-a87b-4547-9bef-b04557be07e3",
+      "seed": 77408
+    },
+    {
+      "piece": "ration",
+      "image": "14fabe27-2882-54e2-ae79-58f7ac18990b",
+      "job": "9b255db1-ee88-4a83-a2e6-2e05e0470b49",
+      "seed": 77409
+    },
+    {
+      "piece": "shield",
+      "image": "57093c71-1c59-5d52-b5bc-d8fbbf485e70",
+      "job": "5f12e761-0c45-459c-b533-a23764b8a470",
+      "seed": 77410
+    },
+    {
+      "piece": "chest",
+      "image": "9629ae60-cdbb-523e-9422-fc218433c703",
+      "job": "66e08d79-e6b8-4a57-9171-6fc6f872b693",
+      "seed": 77411
+    },
+    {
+      "piece": "treaty",
+      "image": "f2684ef4-ceb3-5c27-8725-55518edec68e",
+      "job": "c2755acd-912d-49ea-8463-978da6661a51",
+      "seed": 77412
+    },
+    {
+      "piece": "clay",
+      "image": "da8753eb-d880-5b10-9aa9-6b1823af42c7",
+      "job": "6ee02ddc-d0ad-442d-ae8d-16f9ff93bf4a",
+      "seed": 77413
+    },
+    {
+      "piece": "pot",
+      "image": "629cbc3b-e68d-5e43-abca-ce5e05e26fb0",
+      "job": "698db6b6-4507-4164-a32d-0a73acbf331f",
+      "seed": 77414
+    },
+    {
+      "piece": "salt",
+      "image": "ec24aeb2-3785-539e-8fad-9aa38e86abd6",
+      "job": "899657d0-1dc9-40ae-8af1-d50bda188a72",
+      "seed": 77415
+    },
+    {
+      "piece": "milk",
+      "image": "42ffe8ae-fffe-5581-a038-5fe70f0a8a8d",
+      "job": "22adfd0e-ee89-433e-b16a-e318f96b419d",
+      "seed": 77416
+    },
+    {
+      "piece": "cheese",
+      "image": "ca082392-539f-5b6b-b432-06ff07827422",
+      "job": "cdf10659-8c91-46ab-81c8-3c93962a3a4e",
+      "seed": 77417
+    },
+    {
+      "piece": "fruit",
+      "image": "7a302e58-4089-5d68-8fa2-9cbf1a7b5bad",
+      "job": "430793f3-7a14-4974-919b-d1bed001db24",
+      "seed": 77418
+    },
+    {
+      "piece": "cider",
+      "image": "fb094b88-7cd1-5399-8f8a-f550b014f602",
+      "job": "94a48ef6-6b36-4759-b173-732c11a22a15",
+      "seed": 77419
+    },
+    {
+      "piece": "meal",
+      "image": "c92bb816-93a5-5b5c-aa95-4857c4eb53e6",
+      "job": "76fec7af-700c-41c2-844a-3668acb02c0e",
+      "seed": 77420
+    },
+    {
+      "piece": "medal",
+      "image": "77ca4015-e3f9-5e81-a118-a09c4fb3eed4",
+      "job": "dceab384-2183-44c2-a1fa-6987644c19af",
+      "seed": 77421
+    },
+    {
+      "piece": "caravan",
+      "image": "4b7351ad-d14f-567e-8a9b-861f997257db",
+      "job": "8473c41e-4816-40d1-8002-1d87743b4d23",
+      "seed": 77422
+    },
+    {
+      "piece": "games",
+      "image": "4ed7e95a-9103-565c-804f-253b8495a984",
+      "job": "b274f328-d670-4a31-b1e2-c6f816e286ce",
+      "seed": 77423
+    },
+    {
+      "piece": "scales",
+      "image": "e3bf42a7-afbf-59ce-a847-8aa8bb53bb5e",
+      "job": "7440e5c0-a7ab-414c-8456-b36a9f30ece6",
+      "seed": 77424
+    },
+    {
+      "piece": "meat",
+      "image": "e4431cb0-e9ff-5789-9602-51697f766bf3",
+      "job": "0f81a650-f6f1-452f-9f65-a7a5f707206f",
+      "seed": 77425
+    },
+    {
+      "piece": "cured",
+      "image": "40769110-32c8-5c42-843a-11f755167dbc",
+      "job": "d7c67166-0a8e-45d0-ade3-a62c50318db1",
+      "seed": 77426
+    },
+    {
+      "piece": "furniture",
+      "image": "ea4e4762-68a0-5a43-a465-ce4189808a11",
+      "job": "667aa505-66ef-4002-8599-78ac447a2451",
+      "seed": 77427
+    },
+    {
+      "piece": "barrel",
+      "image": "befa7b71-f2bb-5133-82b5-8048af11f9be",
+      "job": "8f9ced98-4f4b-452d-af46-f89730f4e6d2",
+      "seed": 77428
+    },
+    {
+      "piece": "harness",
+      "image": "0b488c2c-db56-5a78-bc77-6b24af646a82",
+      "job": "3086934a-29c0-405c-8ca8-d6dd7f9f9af0",
+      "seed": 77429
+    },
+    {
+      "piece": "fittings",
+      "image": "28695f61-d924-5dc9-8661-0928c1661bde",
+      "job": "51663e90-c458-4cd2-8128-b84d6b6e8f55",
+      "seed": 77430
+    },
+    {
+      "piece": "glass",
+      "image": "52e47f2f-7587-5689-9a97-b5d2217ab3e3",
+      "job": "e66f3704-321d-46a7-b9fd-61933cb48ffa",
+      "seed": 77431
+    },
+    {
+      "piece": "sand",
+      "image": "d92eff23-730f-5987-a93b-974bb47f66d5",
+      "job": "82caee02-026d-4a05-8ea0-c4b88d809205",
+      "seed": 77432
+    },
+    {
+      "piece": "olives",
+      "image": "3a19185f-7c70-550d-a29c-c08391dbd455",
+      "job": "fc868c55-6714-43d7-88a7-46a7d6e25fe0",
+      "seed": 77433
+    },
+    {
+      "piece": "oil",
+      "image": "87e20751-2720-5dc3-a6b2-00c22c394a26",
+      "job": "a92db4e1-4d13-4891-86b0-b936a18cee5b",
+      "seed": 77434
+    },
+    {
+      "piece": "sapling",
+      "image": "b0fe21f0-1756-564a-be25-20c631e84a75",
+      "job": "4f9b2901-8ec7-4d8b-b038-9e9af6135337",
+      "seed": 77435
+    },
+    {
+      "piece": "tracks",
+      "image": "ac934728-ce54-5445-a5fc-8697c2bcb704",
+      "job": "920488d6-250f-4331-b8fd-3ab5514292ed",
+      "seed": 77436
+    }
+  ]
+}

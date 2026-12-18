@@ -19,8 +19,10 @@ static func frame(good: String, axis: Vector2) -> int:
 	var turn:=posmod(roundi(axis.angle()*CARGO.ROWS/PI),CARGO.ROWS)
 	return turn*CARGO.COLUMNS+LOADS.find(good)
 
-static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT) -> void:
-	if good in LOADS:
+static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT, shared:=false) -> void:
+	# Only a team already carrying a pole in a legacy save needs its
+	# directional artwork. Modern carriers and packs use the flag sprite.
+	if shared and good in LOADS:
 		Pen.Frames.draw(on,CARGO,frame(good,axis),point)
 	elif good=="mule":
 		Pen.mover(on,Pen.MULES,0,8,point+Vector2(0,7),.68)
@@ -87,12 +89,12 @@ static func across(v:Vector2) -> Vector2:
 	var unit:=v.normalized()
 	return Vector2(1.,1.25*unit.x*unit.y)
 
-static func travel(on: CanvasItem, good: String, point: Vector2, axis: Vector2, shift:Vector3) -> void:
+static func travel(on: CanvasItem, good: String, point: Vector2, axis: Vector2, shift:Vector3, shared:=false) -> void:
 	if shift.z:
 		point=point.lerp(Vector2(shift.x,shift.y),shift.z)
 		var tilt:=fposmod(axis.angle()+PI*.5,PI)-PI*.5
 		axis=Vector2.from_angle(tilt*(1.-shift.z))
-	parcel(on,good,point,axis)
+	parcel(on,good,point,axis,shared)
 
 # The pack sits behind the animal’s neck and bridle.
 static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
@@ -150,7 +152,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		# The fingers grip a shared load at y=-7 in their lowest pose.
 		# From there it goes down onto its place in the pile, or comes
 		# up from it, while the feet stay where they are on the road.
-		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v if shared else across(v),shift)
+		travel(on,load,p+(Vector2(0,grip.y) if shared else grip),v if shared else across(v),shift,shared)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])

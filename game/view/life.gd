@@ -243,7 +243,7 @@ func draw_queue(p: Vector2, goods: Dictionary) -> void:
 	for i in places:
 		var point:=p+Freight.rack(i)
 		var good:String=model.s.freight[goods[i]].good
-		var w:=20 if good in Freight.LOADS else 6
+		var w:=10 if good=="mule" else 6
 		draw_line(point + Vector2(-w,4),point + Vector2(w,5),Color("31212c7a"),5)
 		draw_line(point + Vector2(-w,5),point + Vector2(w,6),Color("33212aba"),2)
 		Freight.parcel(self,good,point)
@@ -258,7 +258,7 @@ func mark_parcel() -> void:
 				if item.order==parcel:return
 	place_on_ground(Lens.pos(q.path[q.cursor]))
 	var point:=queue_spot(q.path[q.cursor],q.slot)
-	var width:=26 if q.good in Freight.LOADS or q.good=="mule" else 10
+	var width:=14 if q.good=="mule" else 10
 	var rim:=Rect2(point-Vector2(width,10),Vector2(2*width,20))
 	draw_rect(rim.grow(1),Color("221620be"),false,3.)
 	draw_rect(rim,Color("ffe07c"),false,1.4)
