@@ -46,7 +46,7 @@ Place a fluttering standard at each flag. Stack up to eight waiting goods at the
 
 Carve boundary stones in the settlement’s colours with the same crest as its flags. Place one on each unclaimed land edge of the territory. Check the [change of border](picket_test.gd) before arrival, on duty and after recall. A build preview outlines existing territory. A garrison preview marks newly reachable plots in mint for the first arrival and gold for the rest. Marching guards follow the saved route. Leave an empty mast and a shield at a vacant garrison. Fly the colours as soon as the first stationed guard secures the ground. Lower them on the last recall. Keep each guard visible at a gate, balcony or patrol station. Show only those present, with a matching row of pips. Show paid drills where the pupil is posted. Leave the other guards in place. Follow each chosen guard to the gate and use the stairs for tower duty. A [muster check](parade_test.gd) follows a full citadel through departure and return.
 
-At the barracks show two trainers coaching one resident, with bow practice, arrow retrieval, a signal and supervised sword work. Show that same trainee once, going inside to change into service kit before marching to the Hall.
+At the barracks show one instructor coaching one resident in bow practice or sword work according to the current class. Show that same trainee once, going inside to change into service kit before marching to the Hall.
 
 Draw discovered locations, people and party movement at their actual coordinates. Show a scout at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel reserve the party's people and leave a visible sentry. A settlement flies both colours after unification.
 

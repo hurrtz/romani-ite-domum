@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 74 building types and 54 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 81 building types and 61 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -45,7 +45,8 @@ A day lasts five minutes at normal speed. Times shown for jobs and supplies are 
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
 - Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
-- A **Barracks** trains one guard per shift with two trainers and one recruit. Supply bread, ale and leather. Trainers go home and the graduate joins the Hall reserves. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
+- In **Arms**, make shields, swords, mail and helmets, boots, bows and wooden tools. The cabinet shop still makes furniture. In the Hall, open **Tools** to order a missing implement.
+- Each **Barracks** keeps one instructor. A trainee needs bread, ale, a shield, mail, a helmet, boots and either a sword or a longbow. Choose the weapon before class starts, or change the next class during training. Only the graduate joins the watch. Each swordsman can fight alongside one bowman from the same garrison for +1 combined strength. The other village can pair them too. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
 - Select a connected **flag**. Send a **Scout** into mist or a **Geologist** to a visible striped mountain plot. Follow the resident from the flag card, or recall them. The marker after the test tells you which mine fits. An iron mine takes bread and a copper mine takes ale.
 - A **Scouting tower** needs a scout with a bow. It reveals land up to 15 plots away. The ground darkens again when the last scout leaves. Use a staffed military post to claim land.
 - Press **E** and follow a rumour. Build and connect a picket, watch post, fort or citadel, then wait for the guards to arrive. Use **Staffing and ranks** to adjust the watch or send a veteran to a different frontier.
@@ -75,7 +76,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Move and zoom | Drag, WASD, arrows, pinch or wheel |
 | Return to the hall | H |
 | Pause or resume | Space |
-| Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. F7 toggles the fog overlay. |
+| Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. F7 toggles fog. Click a visible Large plot outside your border with space for a flag and home to found a second Harbour Hall. It gets this island’s starting supplies, a household and two mules. Goods stay local until the roads join. |
 | Compare sites by size | P, click a site, choose a building, Enter to confirm |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |

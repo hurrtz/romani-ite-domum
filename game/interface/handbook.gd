@@ -61,7 +61,7 @@ const LESSONS := [
 	[
 		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. A scout can recover a treasure for free. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
-		["citadel","shield","Or challenge a neighbour","Leave a sentry at home. Send provisions with the others and win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
+		["citadel","shield","Or challenge a neighbour","Leave a sentry. Pair a sword and bow from one post for +1 strength. Win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
@@ -84,7 +84,7 @@ const LESSONS := [
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. When a rack is full, build an Exchange under Village. Sell spare goods in pairs above your reserve at the Hall."]
 	],
 	[
-		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the joinery, two planks and one fitting make two pieces of furniture."],
+		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
 		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
 		["terrace","person","Build a terrace","Under Village, a cottage houses four, a courtyard house ten and terraced homes twenty. The terrace needs four planks, five stone, two panes of glass and two pieces of furniture."]
 	],

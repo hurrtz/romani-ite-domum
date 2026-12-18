@@ -35,7 +35,7 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 ## The watch
 
-At the barracks, distinguish the three people on shift, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the two instructors and the trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
+At the barracks, distinguish the instructor and active trainee, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the instructor and trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
 
 Select a completed picket, watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
 
@@ -117,7 +117,7 @@ When several orders or ingredients are waiting, describe a useful next step. Do 
 
 Open [the programme](invitations.gd) from a finished pavilion. Show all four events at once, their benefits, previous visits, supplies and guest requirements. A good opens its stock record. Link to Council for an unmet neighbour requirement. Distinguish an invitation from the arrival, the performance and the return trip. Until the goods are committed, allow withdrawal. Once the hosts welcome the guests, keep the performers at work. [Check](invitations_test.gd) the buttons in each phase.
 
-**Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 54 goods, six shelf names and every purchase area.
+**Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at up to nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 61 goods, seven shelf names and every purchase area.
 
 **Decision · 2026-12-17.** Show [pier duties](duties.gd) by role and project stage. Distinguish timber, raising the rig and loading provisions. Tell the operator drawing in the cart from the person guiding the cargo. [Check the wording](duties_test.gd) with actual crew assignments and the available panel width.
 

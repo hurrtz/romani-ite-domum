@@ -20,11 +20,11 @@ Follow the [mechanics review](reference.md) for additional compatible ideas. Kee
 
 - [ ] Add a shield maker, swordsmith, armourer for mail and headgear, shoemaker, bowyer and wooden tool joinery. Keep the existing furniture trade. Check the Hall tool supply, transport, production, professions, shortages and visible work.
 - [x] Give the scouting tower and six new workshops distinct forms for all four communities. Check entrances, signs, construction, day and night, working scenes and sound without changing the existing resident style.
-- [ ] Use a single permanent instructor in each barracks. Recruit one person at a time with the complete kit, retain the instructor between classes and count only graduates. Test the default sword, optional bow, changes during a class, interruptions, the roster, and migration.
-- [ ] Use a bowman from the same garrison to support a swordsman. Check paired attacks on both sides, unpaired fighters, assignments, battle results, experience, rewards, group return and saving during a round.
+- [x] Use a single permanent instructor in each barracks. Recruit one person at a time with the complete kit, retain the instructor between classes and count only graduates. Test the default sword, optional bow, changes during a class, interruptions, the roster, and migration.
+- [x] Use a bowman from the same garrison to support a swordsman. Check paired attacks on both sides, unpaired fighters, assignments, battle results, experience, rewards, group return and saving during a round.
 
 ## Play controls and verification
 
-- [ ] Keep ordinary play at 1× and allow pause. Recognise `winter` without swallowing ordinary controls or text entry. Require it for F7, Option with 1–6, and a second Hall. Disable ordinary speed shortcuts and menu choices.
-- [ ] Offer a second Harbour Hall on an eligible large plot beyond the border. Verify actual starting inventory, territory, residents, specialists, independent roads, deliveries, inspection, connections and a round trip through storage.
+- [x] Keep ordinary play at 1× and allow pause. Recognise `winter` without swallowing ordinary controls or text entry. Require it for F7, Option with 1–6, and a second Hall. Disable ordinary speed shortcuts and menu choices.
+- [x] Offer a second Harbour Hall on an eligible large plot beyond the border. Verify actual starting inventory, territory, residents, specialists, independent roads, deliveries, inspection, connections and a round trip through storage.
 - [ ] Check the handbook, stories, free play, a working full town, race, start-to-finish peaceful and fighting paths, older sessions, screenshots, audio, camera and the exported apps. Reconcile living specs and clean up temporary builds.

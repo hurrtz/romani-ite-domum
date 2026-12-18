@@ -109,7 +109,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 
 A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
 
-The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 54 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 61 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
 
 ## The watch
 
@@ -121,7 +121,7 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 | Citadel | 7 | 8.8 | 11.8 |
 
 - A picket can send a scout, an envoy or a caravan. A match or battle needs at least two stationed guards so one stays on duty. Once supplies are paid, the selected team must gather at the departure gate before setting out. Keep the existing territory throughout the journey. When recommending a new building for a village, the Council suggests at least a watch post to keep both choices available.
-- Start with four guards at the Hall. Each additional household adds room for two more. The barracks uses one bread, one ale and one leather to train one resident in 22 game seconds. The instructor and drill leader return home. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
+- Start with four guards at the Hall. Each additional household adds room for two more. A permanent instructor teaches one resident in 22 game seconds. A class takes one each of bread, ale, shield, mail, helmet and boots, plus a sword by default or a longbow on request. The instructor stays between classes without using a guard slot. Changing the weapon after the trainee leaves home affects only the next class. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
 - Swap a specific guard with a reserve at the Hall. The guard stays on duty until their replacement walks in. Keep territory and the original bed count throughout. The outgoing guard walks home and can serve elsewhere. Finish a change of watch before another staffing order or departure at the same garrison.
 - Reach is a radius in plots. Recalculate it for existing garrisons when an island loads. Each additional arrival extends it by half a plot. Reducing the staff or dismantling a building must preserve territory used by roads and other buildings.
 - Each guard has a name, victories and training history. Paid exercises are optional. A coin delivered to the garrison funds 45 seconds of practice for one experience point. Four points earn a rank. A victory earns four points for each participant. Rank five is the highest.
@@ -130,7 +130,7 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 ## The island council
 
-The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Extend a staffed border to a landmark to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
+The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
 
 | Journey | Cost | Result |
 | --- | --- | --- |
@@ -216,3 +216,10 @@ Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat
 A connected flag can send one scout or geologist at a time. Use an idle specialist before equipping an apprentice with a bow or chisel. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist must finish the test before leaving a permanent mark.
 
 The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
+## Arms and a second landing
+
+**Decision · 2026-12-18.** Six new workshops draw on existing supplies and professions. Keep the cabinet shop’s furniture trade. A tool joinery turns boards into wooden kits for compatible tools. A smith can supply a general crate. An order waits for stock and uses one compatible kit when fitted. Cancelling leaves physical goods and existing shipments intact. [Exercise all six workshops and orders](armoury_test.gd) and [both classes](recruits_test.gd).
+
+In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
+
+A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share shells and tool counts. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
