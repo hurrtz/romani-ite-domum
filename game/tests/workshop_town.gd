@@ -145,6 +145,13 @@ static func village_goods(town) -> bool:
 		if not NORTH.any(func(row):return town.Book.makes(row[2],good)):return false
 	return true
 
+static func shortage(town) -> void:
+	for cell in town.s.sites:
+		var b:Dictionary=town.s.sites[cell]
+		if not b.ready or b.kind in ["pavilion","cheese","dairy","kitchen","orchard","saltern","potter","farm","hunter","pastryshop","press","bindery","printer","chartroom","tailor","loft","dyer","smeltery","compassmaker","curer","quartermaster","inn"]:
+			print(b.kind," ",town.status(cell)," ",b.output," ",b.stock," ",town.missing(cell))
+	print(town.total_stock())
+
 static func northern_road(town, invitations: Array) -> void:
 	var s: Dictionary=town.s
 	var start: int=s.tick
@@ -160,12 +167,14 @@ static func northern_road(town, invitations: Array) -> void:
 		if not s.sites.has(fort):break
 	assert(not s.sites.has(fort))
 	develop(town,[[-3,-4,"fort"]])
+	s.sites[fort].priority=true
 	var first:=G.at(-5,-10)
 	for i in 6500:
 		assert(not town.territory.has(first))
 		town.advance()
 		if watch.roster(s,fort):break
-	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first))
+	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
+	s.sites[fort].priority=false
 	for row in NORTH_ROADS:
 		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
 		assert(not why,str([row,why]))
@@ -186,6 +195,7 @@ static func northern_road(town, invitations: Array) -> void:
 			var guest: int=invitations[hall.output]
 			var why: String=town.Fair.request(town,site,guest)
 			assert(not why,str([guest,why]))
+	if hall.output!=invitations.size() or s.has("fair"):shortage(town)
 	assert(hall.output==invitations.size() and not s.has("fair"),str([s.tick,s.get("fair"),town.status(site)]))
 	for guest in invitations:assert(s.fairs.get(guest)==1)
 	for good in town.Book.GOODS:
