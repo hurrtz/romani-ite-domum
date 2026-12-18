@@ -121,7 +121,7 @@ When several orders or ingredients are waiting, describe a useful next step. Do 
 
 ## Residents and equipment
 
-**Decision · 2026-12-17.** Open the island census with N or the resident count. A home shows its own household. Give access to the full roll and the tool chest from the Harbour hall. Show where a person lives, their current task and any issued trade tool. Distinguish the walk to hand back equipment from the walk home. A carrier retains their own last run at home. List the usable, reserved and issued quantities of each tool separately. Show village and fair tools in separate drawers so the symbols stay readable. Click the drawer or use the arrow keys to switch. A shortage opens the right drawer at the missing tool. Fit one spare tool crate into one chosen tool or follow the supply of crates. Visiting another island permits inspection only.
+**Decision · 2026-12-17.** Open the island census with N or the resident count. A home shows its own household. Give access to the full roll and the tool chest from the Harbour hall. Show where a person lives, their current task and any issued trade tool. Distinguish the walk to hand back equipment from the walk home. A carrier retains their own last run at home. List the usable, reserved and issued quantities of each tool separately. Show village and fair tools in separate drawers so the symbols stay readable. Click the drawer or use the arrow keys to switch. A shortage opens the right drawer at the missing tool. Show the maker, materials and delivery stage of a missing tool. Offer a visit to the workshop or a way to build it and an order for a spare. Visiting another island permits inspection only.
 
 ## The island fair
 
@@ -141,7 +141,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-18.** Press **Y** to [visit an event](reports_test.gd). Filter by Town, Land, Council or Watch, or use Workshops to visit the least active workplace. Select a good in the [ledger](shelves_test.gd) to give it alternate freight priority, switch to another good or cancel. In Equipment, order one missing implement or cancel before it is fitted. The next eligible kit at the Hall fulfils that order. Hide player-only actions while observing another settlement.
 
-**Decision · 2026-12-18.** The ledger shows the payment in goods to obtain one unit from the Hall. Show both sides of each order, including returns in the next ship, exchange and trading house displays. Leave space for the stock of each item on the top strip. The crate offer in the tool drawer uses the same planks as the ledger.
+**Decision · 2026-12-18.** The ledger shows the payment in goods to obtain one unit from the Hall. Show both sides of each order, including returns in the next ship, exchange and trading house displays. Leave space for the stock of each item on the top strip.
 
 **Decision · 2026-12-18.** In an undecided Harbour Race, open Challenge from the race card or the founding Hall. Show both sides, the chances, one-loaf price and the consequences of losing before a separate confirmation. Keep racing cancels with no cost. Display the round score, then offer a separate recovery order. The losing player can inspect both shores. The winning player can open the captured exhibits through the Hall shelf. See the [interactive check](challenge_test.gd).
 

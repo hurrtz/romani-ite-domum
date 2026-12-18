@@ -31,3 +31,5 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 **Decision · 2026-12-18.** Preserve optional challenge rounds, ruins, scout assignment and plunder in either direction of a harbour race. Reject ruins in a peaceful settlement, extra treasure on the losing island or a ship whose scout is working elsewhere.
 
 **Decision · 2026-12-18.** Remember the camera bearing in each save. Older settlements and new shores start facing the original direction.
+
+**Decision · 2026-12-18.** Version 12 preserves the exact tool being made and carried. When opening earlier saves, treat old tool crates as bundles of iron nails and wooden kits as bundles of pegs. Preserve the quantities and trades without awarding free equipment. Keep orders for named tools and earlier loans. [Check both towns](tool_stock_test.gd).

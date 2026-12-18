@@ -18,7 +18,7 @@ func _init() -> void:
 		var recipe:Dictionary=Sim.Book.RECIPES[kind]
 		var output:Dictionary=Sim.Book.products(kind)
 		# Every piece must still travel to the Hall past the old four-item limit.
-		# Start the tool order with no kits so it must wait for the first one.
+		# An advance order during a peg run must wait for the next plank.
 		if kind!="toolwright":
 			for key in output:hall.stock[key]=4
 		for key in recipe.needs:hall.stock[key]=hall.stock.get(key,0)+recipe.needs[key]
@@ -30,7 +30,7 @@ func _init() -> void:
 		var before:int=s.equipment.mallet
 		if kind=="toolwright":
 			Sim.Residents.toggle(sim,"mallet")
-			assert(valid(s) and not sim.amount(G.HOME,"woodkit"))
+			assert(valid(s) and not sim.amount(G.HOME,"peg"))
 			Sim.Residents.toggle(sim,"mallet")
 			assert(not s.has("tool_orders"))
 			Sim.Residents.toggle(sim,"mallet")
@@ -41,10 +41,10 @@ func _init() -> void:
 		for key in output:assert(s.made[key]==output[key])
 		assert(valid(s))
 		if kind=="toolwright":
-			assert(s.equipment.mallet==before and not sim.amount(G.HOME,"woodkit"))
+			assert(s.equipment.mallet==before and not sim.amount(G.HOME,"peg"))
 			assert(Shift.until(sim,func():return s.equipment.mallet>before))
 			assert(not s.has("tool_orders") and s.equipment.mallet==before+1)
-			assert(Sim.Residents.fit(sim,"axe")!="" and valid(s))
+			assert(not b.has("making") and valid(s))
 		else:
 			assert(Shift.until(sim,func():return output.keys().all(func(k):return sim.amount(G.HOME,k)>=4+output[k])))
 	print("PASS six equipped specialists, seven physical products, delivered tool orders and cancellation")

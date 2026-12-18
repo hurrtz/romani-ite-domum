@@ -55,16 +55,27 @@ func run() -> void:
 	await frame("no-stock")
 	assert(game.census.kit=="axe")
 	var before: Dictionary=s.duplicate(true)
-	hit("fit")
+	hit("orderkit")
+	await frame("queued")
+	assert(s.tool_orders==["axe"] and not s.equipment.axe)
+	hit("orderkit")
 	assert(before==s)
-	hit("crate")
-	await frame("new-crate")
-	assert(sim.available(G.HOME,"board")==8 and sim.available(G.HOME,"tools")==1)
-	hit("fit")
-	await frame("fitted")
-	assert(sim.available(G.HOME,"tools")==0 and Residents.unclaimed(s,"axe")==1)
+	var maker:=preload("../tests/shift.gd").fit(sim,"smith",G.SIDE)
+	var bench:Dictionary=s.sites[maker]
+	for i in 200:
+		if bench.has("making"):break
+		sim.advance()
+	assert(bench.get("making")=="axe" and not s.equipment.axe)
+	await frame("making")
+	for i in 1600:
+		if s.freight.values().any(func(q):return q.good=="kit/axe" and q.aboard):break
+		sim.advance()
+	assert(not s.equipment.axe and s.freight.values().any(func(q):return q.good=="kit/axe" and q.aboard))
+	await frame("on-road")
+	for i in 1200:
+		if lodge.has("crew"):break
+		sim.advance()
 	hit("close")
-	for i in 5: sim.advance()
 	var id: int=lodge.crew.front()
 	var p: Dictionary=s.people[id]
 	await frame("hired")
@@ -116,8 +127,7 @@ func run() -> void:
 	game.act("equipment/axe")
 	await frame("visiting")
 	before=sim.s.duplicate(true)
-	game.act("fit")
-	game.act("crate")
+	game.act("orderkit")
 	assert(sim.s==before)
 	print("PASS census by household, paging and filters, tool shortage, held and issued axe, actual return and next collection and read-only visit")
 	await finish()

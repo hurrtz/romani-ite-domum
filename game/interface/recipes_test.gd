@@ -83,7 +83,7 @@ func run() -> void:
 	await frame("tanner")
 	hit("choose/ranch")
 	assert(game.modal=="" and game.kind=="ranch")
-	game.act("chain/tools")
+	game.act("chain/nails")
 	await frame("tools")
 	hit("inspect/"+str(game.sim.of_kind("farm")))
 	assert(game.modal=="" and game.selected==game.sim.of_kind("farm"))

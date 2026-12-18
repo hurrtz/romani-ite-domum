@@ -54,30 +54,9 @@ const JOBS := {
 	"barracks":["Instructor"]
 }
 
-const LABELS := {
-	"spade":"Spade","hammer":"Hammer","mallet":"Mallet","block":"Pulley",
-	"chisel":"Chisel","axe":"Axe","saw":"Saw","pick":"Pickaxe",
-	"sickle":"Sickle","shears":"Shears","hoe":"Hoe","bow":"Bow",
-	"rod":"Fishing rod","pan":"Pan","ladle":"Ladle","knife":"Knife",
-	"peel":"Bread peel","crook":"Crook","shuttle":"Shuttle","pail":"Pail",
-	"book":"Ledger","quill":"Quill","basket":"Basket","hook":"Cargo hook",
-	"rake":"Rake","sieve":"Sieve","tongs":"Tongs","bellows":"Bellows",
-	"file":"File","plane":"Hand plane","awl":"Awl","spindle":"Spindle",
-	"paddle":"Paddle","shield":"Shield","bugle":"Horn","pipes":"Blowpipe",
-	"shovel":"Sand shovel","slice":"Clay knife","sledge":"Sledgehammer",
-	"die":"Coin die","driver":"Hoop driver","pestle":"Pestle",
-	"billhook":"Billhook", "mould":"Paper mould", "beater":"Pulp beater",
-	"muller":"Glass muller", "pad":"Ink ball", "type":"Type case",
-	"folder":"Bone folder", "fork":"Garden fork", "dyestick":"Dye paddle",
-	"grip":"Cloth tongs", "scissors":"Scissors", "needle":"Sail needle",
-	"mattock":"Mattock", "crucible":"Crucible", "magnet":"Magnet",
-	"dividers":"Dividers", "brush":"Paintbrush", "whisk":"Whisk",
-	"keyring":"Hall keys", "lute":"Lute", "ingot":"Ingot mould"
-}
-
-# A tools crate is a trade good. A fitted tool belongs to a particular
-# resident after collection, even when two professions use the same type.
-const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","driver","pestle","beater","dyestick","brush"]
+const Equipment=preload("equipment.gd")
+const LABELS=Equipment.LABELS
+const WOODEN=Equipment.WOODEN
 
 const KIT := {
 	"Shield maker":"shield", "Swordsmith":"tongs", "Armourer":"sledge",
@@ -113,7 +92,7 @@ const KIT := {
 static func tools() -> Dictionary:
 	# The founding chest can open each distinct trade once, including
 	# two roofers on a citadel. More guards or duplicate workshops use
-	# extra equipment. The smith supplies further crates.
+	# extra equipment. Workshops make each replacement to order.
 	var result := {}
 	for kit in KIT.values():
 		result[kit]=result.get(kit,0)+1

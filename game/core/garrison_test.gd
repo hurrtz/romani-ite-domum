@@ -59,7 +59,7 @@ func training() -> void:
 	sim.begin(144,"village",3)
 	var camp := G.at(-2,2)
 	var fort := G.at(2,2)
-	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"boots":3,"buckler":3,"mail":3,"helm":3,"sword":3,"tools":1})
+	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"boots":3,"buckler":3,"mail":3,"helm":3,"sword":3,"nails":1})
 	sim.s.sites[G.HOME].stock.bread+=18
 	assert(sim.build(camp,"barracks") == "")
 	assert(sim.build(fort,"fort") == "")

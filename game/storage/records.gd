@@ -1,26 +1,31 @@
 extends RefCounted
 
+const Equipment=preload("../core/equipment.gd")
 const Reports=preload("../core/reports.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 
 # All save versions use these base fields. Read them before graph
 # construction, landmark placement or any processing that assumes a type.
-static func stock(goods: Variant) -> bool:
+static func stock(goods: Variant, maker:="") -> bool:
 	if not goods is Dictionary:
 		return false
 	for good in goods:
-		if not Book.GOODS.has(good) or not goods[good] is int or goods[good]<0:
+		if not goods[good] is int or goods[good]<0:return false
+		if not Book.GOODS.has(good) and (goods[good]>1 or not Equipment.valid_delivery(good,maker,"hall")):
 			return false
 	return true
 
 static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	if not b is Dictionary or not Book.NAMES.has(b.get("kind")):
 		return false
-	if (b.kind=="hall")!=G.hall(s,cell) or not stock(b.get("stock")):
+	if (b.kind=="hall")!=G.hall(s,cell) or not stock(b.get("stock"),b.kind if b.get("ready")==true else ""):
 		return false
 	if not b.get("progress") is float or not is_finite(b.progress) or b.progress<0:
 		return false
+	if b.has("making"):
+		if not Equipment.LABELS.has(b.making) or Equipment.shop(b.making)!=b.kind or b.get("ready")!=true or b.progress<=0:return false
+		if b.stock.get(Equipment.cargo(b.making),0)>0:return false
 	for flag in ["priority","ready","paused","closing"]:
 		if not b.get(flag) is bool:
 			return false

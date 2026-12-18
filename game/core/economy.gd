@@ -1,5 +1,6 @@
 extends "village.gd"
 
+const ToolOrders=preload("tool_orders.gd")
 const Siege=preload("siege.gd")
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
@@ -93,9 +94,9 @@ func total_stock() -> Dictionary:
 	for good in s.get("salvage",{}).get("goods",{}):result[good]+=s.salvage.goods[good]
 	for site in s.sites.values():
 		for good in site.stock:
-			result[good] += site.stock[good]
+			if good in result:result[good] += site.stock[good]
 	for person in s.freight.values():
-		if person.aboard:
+		if person.aboard and person.good in result:
 			result[person.good] += 1
 	return result
 
@@ -338,8 +339,8 @@ func expedite(queues:Array) -> void:
 			return
 
 func dispatch() -> void:
-	if s.has("tool_orders"):Residents.fulfil(self)
 	var capacity := manifest_limit()
+	ToolOrders.dispatch(self,capacity)
 	if s.freight.size() >= capacity:
 		return
 	# Orders in progress outrank storage. Prioritized, unfinished, then operating sites.
@@ -483,6 +484,8 @@ func producing(cell: int) -> bool:
 func rack_full(cell: int) -> String:
 	var recipe: Dictionary = Book.RECIPES[s.sites[cell].kind]
 	if amount(cell,recipe.out)>=LOCAL_LIMIT:
+		var b:Dictionary=s.sites[cell]
+		if b.kind in ["smith","toolwright"] and (b.has("making") or (b.progress==0 and ToolOrders.next(s,b.kind))):return ""
 		return recipe.out
 	if recipe.has("also"):
 		for good in recipe.also:
@@ -652,11 +655,17 @@ func work(cell: int) -> void:
 	if b.kind == "lodge" and not b.has("harvest"):
 		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
 			return
+	if b.progress==0 and b.kind in ["smith","toolwright"]:ToolOrders.start(s,b)
 	b.progress += STEP * rate(b.kind)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
 		if b.kind in Geology.MINES:Geology.extract(self,cell)
-		deposit(b,Book.products(b.kind))
+		if b.has("making"):
+			b.stock[Trades.Equipment.cargo(b.making)]=1
+			b.output+=1
+			b.erase("making")
+		else:
+			deposit(b,Book.products(b.kind))
 		if b.kind == "lodge":
 			Woodland.finish(self,b)
 		elif b.kind=="quarry":

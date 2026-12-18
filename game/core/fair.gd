@@ -6,7 +6,7 @@ const Works=preload("roadworks.gd")
 const G=Atlas.G
 const HZ=preload("calendar.gd").HZ
 const SECONDS:=20
-const GIFT:={"tools":1}
+const GIFT:={"nails":1}
 const EVENTS:=[
 	{"name":"Guild Fair","report":"guild_fair","cost":{"books":3,"compass":2,"pastry":3},"gift":"Joinery, sawing and toolmaking run 20% faster."},
 	{"name":"Dyers’ Parade","report":"dyers_parade","cost":{"clothes":3,"pennant":2,"pastry":3},"gift":"Dispatch four more consignments at once."},
@@ -152,7 +152,7 @@ static func work(town, site: int, b: Dictionary) -> void:
 	if not s.has("fairs"):s.fairs={}
 	s.fairs[f.guest]=s.fairs.get(f.guest,0)+1
 	var first: bool=s.fairs[f.guest]==1
-	town.notify(event.name+"  ·  Tool crate"+("  ·  New benefit" if first else ""),event.report if first else "after_fair")
+	town.notify(event.name+"  ·  Iron nails"+("  ·  New benefit" if first else ""),event.report if first else "after_fair")
 	if f.path:
 		f.stage="leaving"
 		f.since=s.tick

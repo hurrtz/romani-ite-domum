@@ -8,11 +8,11 @@ const DIRECTIONS := ["East","South-east","South","South-west","West","North-west
 const NAMES := ["The reed chest","Old ferry stones","The bell garden","Vela","Banta","Skeld","Linhai"]
 const RELICS := ["Amber clasp","Caravan ledger","Harbour bell","Bronze sun","Indigo sash","Whale brooch","Jade leaf"]
 const REWARDS := [
-	{"board":5,"bread":3,"ration":2}, {"tools":3,"coin":2,"cloth":4}, {"gold":3,"honey":4,"iron":3},
-	{"tools":5,"iron":6}, {"coin":6,"leather":5}, {"mule":2,"board":8}, {"cloth":5,"grain":10}
+	{"board":5,"bread":3,"ration":2}, {"nails":3,"coin":2,"cloth":4}, {"gold":3,"honey":4,"iron":3},
+	{"nails":5,"iron":6}, {"coin":6,"leather":5}, {"mule":2,"board":8}, {"cloth":5,"grain":10}
 ]
 const GIFTS := [
-	{"ale":3,"leather":2,"cloth":1}, {"tools":2,"honey":3,"bread":3},
+	{"ale":3,"leather":2,"cloth":1}, {"nails":2,"honey":3,"bread":3},
 	{"iron":2,"ale":3,"cloth":2}, {"honey":3,"leather":3,"coin":2}
 ]
 const DEFENCE := [3,8,14]

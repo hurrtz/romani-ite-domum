@@ -63,11 +63,11 @@ func _init() -> void:
 	assert(copy.s==s and valid(s))
 	assert(b.output==7 and b.order==-1 and s.commissions[0]==2)
 	assert(sim.commission(cell,4,true)=="")
-	# A previous order may still have tools on its waybill.
+	# A previous order may still have nails on its waybill.
 	b.stock.fittings=4
 	b.stock.furniture=2
 	for i in 900: sim.advance()
-	assert(sim.total_stock().tools==Book.COMMISSIONS[0].bring.tools)
+	assert(sim.total_stock().nails==Book.COMMISSIONS[0].bring.nails)
 	assert(b.order==4 and b.output==9 and s.commissions[4]==3)
 	assert(sim.commission(cell,-1,true)=="" and b.order==-1 and not b.repeat)
 	assert(valid(s))

@@ -169,13 +169,13 @@ The generation used a two-storey home, balcony and laundry, with the door on the
 
 ## Tools at the Hall
 
-**Decision · 2026-12-17.** Give the Hall's 63 types of equipment an identifiable silhouette at inventory size. Keep the tool kit trade good distinct from the fitted tools a resident can carry. Use [local sources](tools/sources.json) commissioned via PixelLab with the village's existing kit as the style reference. [Assemble](tools.mjs) the selected transparent 48-pixel sources and the matching key order offline. Run `node artwork/tools.mjs` to rebuild these assets. Verify the sheet, margins and key order with `scripts/check-art`.
+**Decision · 2026-12-17.** Give the Hall's 63 types of equipment an identifiable silhouette at inventory size. Use the same tool art at the bench, at flags and on the walk from the Hall. Use [local sources](tools/sources.json) commissioned via PixelLab with the village's existing kit as the style reference. [Assemble](tools.mjs) the selected transparent 48-pixel sources and the matching key order offline. Run `node artwork/tools.mjs` to rebuild these assets. Verify the sheet, margins and key order with `scripts/check-art`.
 
 ## The island fair
 
 **Decision · 2026-12-17.** Match each [district](district/sources.json) to the cottage built on that shore. The 60 transparent 240 × 248 sources are original PixelLab Pro Flash generations using the four local cottages as guides to scale and lighting. Keep these full resolution files and their provenance local. Use the same [measured projection](elevation.mjs) as the courtyard home for weather, illumination and doors. Use a [shop window](shopbacks.mjs) and a display on the back elevation to cover both door and stairs. Preserve the existing residents and their appearance.
 
-Give each of the 14 new products a silhouette that can be read on a flag. Keep the two event symbols in the [same inventory](wares/sources.json). These are selected transparent 40 × 40 illustrations generated with the existing village tool crate as a style reference. No service is contacted during an art build or a game.
+Give each of the 14 new products a silhouette that can be read on a flag. Keep the two event symbols in the [same inventory](wares/sources.json). These are selected transparent 40 × 40 illustrations generated with the earlier village trade illustrations as a style reference. No service is contacted during an art build or a game.
 
 ## Harbour Hall
 

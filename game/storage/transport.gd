@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Equipment=preload("../core/equipment.gd")
 const G = preload("../core/grid.gd")
 const Sections = preload("../core/sections.gd")
 const Relay = preload("../core/relay.gd")
@@ -64,7 +65,8 @@ static func receipt(s: Dictionary, info) -> bool:
 			return false
 		for mark in ["lift","berth"]:
 			if item.has(mark) and (not item[mark] is int or item[mark]<0 or item[mark]>=Relay.FlagStore.CAPACITY):return false
-		if seen.has(item.order) or not Book.GOODS.has(item.get("good")):
+		if seen.has(item.order):return false
+		if not Book.GOODS.has(item.get("good")) and not Equipment.valid_delivery(item.get("good"),item.get("from"),item.get("to")):
 			return false
 		if not Book.NAMES.has(item.get("from")) or not Book.NAMES.has(item.get("to")):
 			return false
@@ -119,7 +121,8 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if not q.has_all(["path","cursor","from","to","good","aboard","runner"]):
 			return false
-		if not s.sites.has(q.from) or not s.sites.has(q.to) or not Book.GOODS.has(q.good):
+		if not s.sites.has(q.from) or not s.sites.has(q.to):return false
+		if not Book.GOODS.has(q.good) and not Equipment.valid_delivery(q.good,s.sites[q.from].kind,s.sites[q.to].kind):
 			return false
 		if not q.path is Array or not q.cursor is int or q.cursor < 0 or q.cursor+1 >= q.path.size():
 			return false

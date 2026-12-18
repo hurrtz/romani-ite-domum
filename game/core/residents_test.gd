@@ -34,12 +34,14 @@ func _init() -> void:
 	assert(s.people.values().filter(func(p):return p.phase=="idle").size()==30)
 	for guard in s.guards:
 		assert(s.people[guard.resident].phase=="watch" and s.people[guard.resident].tool=="shield")
-	assert(People.fit(sim,"hook")!="" and People.fit(sim,"not-a-tool")!="")
-	s.sites[G.HOME].stock.tools=1
-	sim.request(G.HOME,plot,"tools")
-	assert(People.fit(sim,"hook")!="")
-	s.freight.erase(s.serial-1)
-	assert(People.fit(sim,"hook")=="" and sim.available(G.HOME,"tools")==0)
+	s.sites[G.HOME].stock.nails=10
+	People.toggle(sim,"not-a-tool")
+	assert(not s.has("tool_orders"))
+	People.toggle(sim,"hook")
+	assert(s.tool_orders==["hook"] and not People.unclaimed(s,"hook"))
+	assert(pool.call_up(sim,plot,roles,"shop").is_empty() and pool.missing=="hook")
+	People.toggle(sim,"hook")
+	s.equipment.hook=1
 	s.sites[plot].present=0
 	s.equipment.saw=1
 	pool=Hiring.new(s)

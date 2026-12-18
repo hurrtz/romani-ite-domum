@@ -55,11 +55,11 @@ func local(culture: int) -> void:
 		var hosts: Array=b.crew.duplicate()
 		assert(valid(s))
 		assert(Shift.until(sim,func():return not s.has("fair"),210))
-		before.tools+=1
-		assert(s.tick>0 and sim.total_stock()==before and sim.amount(site,"tools")>=1)
+		before.nails+=1
+		assert(s.tick>0 and sim.total_stock()==before and sim.amount(site,"nails")>=1)
 		assert(b.output==round_id+1 and s.fairs=={culture:round_id+1} and not b.has("crew"))
 		var report: String=Fair.EVENTS[culture].report if not round_id else "after_fair"
-		assert(sim.notices.any(func(n):return n.event==report and n.text.contains("Tool crate")))
+		assert(sim.notices.any(func(n):return n.event==report and n.text.contains("Iron nails")))
 		for id in hosts:assert(s.people[id].phase=="back")
 		assert(sim.manifest_limit()==limit+(4 if culture==1 else 0))
 		assert(is_equal_approx(sim.rate("saw"),saw*(1.2 if culture==0 else 1.)))
@@ -102,7 +102,7 @@ func visit(culture: int) -> void:
 	var site: int=pair.site
 	var guest: int=pair.guest
 	var b: Dictionary=s.sites[site]
-	var crates:int=sim.total_stock().tools
+	var nails:int=sim.total_stock().nails
 	assert(Fair.request(sim,site,guest)=="")
 	Plan.Partner.add(sim,Fair.EVENTS[guest].cost)
 	var stages:={}
@@ -145,7 +145,7 @@ func visit(culture: int) -> void:
 		else:
 			assert(not b.has("crew") and b.output==1 and s.tick-stages.open==Fair.SECONDS*Town.HZ-1)
 	assert(s==replay.s and not s.has("fair") and valid(s))
-	assert(stages.size()==4 and s.fairs=={guest:1} and b.output==1 and sim.total_stock().tools==crates+1)
+	assert(stages.size()==4 and s.fairs=={guest:1} and b.output==1 and sim.total_stock().nails==nails+1)
 	assert(not sim.field_trips().has(site))
 	var wrong: Dictionary=s.duplicate(true)
 	wrong.fairs[guest]=2+s.tick

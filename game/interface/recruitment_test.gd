@@ -8,7 +8,7 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	var hall: Dictionary=sim.s.sites[G.HOME]
-	hall.stock.merge({"ale":2,"mail":2,"boots":2,"helm":2,"buckler":2,"sword":1,"longbow":1,"tools":5})
+	hall.stock.merge({"ale":2,"mail":2,"boots":2,"helm":2,"buckler":2,"sword":1,"longbow":1,"nails":5})
 	hall.stock.bread+=18
 	hall.stock.board+=9
 	hall.stock.stone+=7

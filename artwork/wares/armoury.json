@@ -36,9 +36,10 @@
       "seed": 8250827
     },
     {
-      "piece": "woodkit",
-      "image": "50d89fdb-f0f1-5d0d-b9e7-b66f4916b879",
-      "seed": 8250844
+      "piece": "peg",
+      "image": "797ba9a8-09b5-5599-93c9-cd7468bd6b16",
+      "job": "c3bb0d09-7d69-476f-8599-b7b8e880f458",
+      "seed": 833541
     },
     {
       "piece": "spyglass",

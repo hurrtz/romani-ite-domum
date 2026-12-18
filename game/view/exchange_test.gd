@@ -17,16 +17,14 @@ func run() -> void:
 		var b: Dictionary=sim.s.sites[cell]
 		assert(b.ready)
 		var item: String=["board","fish","log","stone"][i]
-		# Exchange grain for planks and trade spare planks for a real
-		# tool crate before equipping the second fisher.
+		# Exchange grain for planks, then open a second fishing post.
 		if item=="fish":
 			assert(sim.build(G.at(4,2),"pier")=="")
 			assert(sim.Surplus.list_goods(sim,cell,"grain",4)=="")
 			assert(Shift.until(sim,func():return b.output==1,2600))
 			assert(sim.Surplus.list_goods(sim,cell,"",4)=="")
 			assert(Shift.until(sim,func():return sim.available(G.HOME,"board")>=4,1600))
-			assert(sim.barter("tools")=="")
-			assert(sim.Residents.fit(sim,"rod")=="")
+			sim.s.equipment.rod+=1
 		assert(Shift.until(sim,func():return sim.available(G.HOME,item)>=6,9500),item)
 		if item=="fish":
 			assert(Shift.until(sim,func():return sim.s.people.values().filter(func(p):return p.trade=="Fisher").size()==2))

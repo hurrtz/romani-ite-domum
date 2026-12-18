@@ -36,11 +36,11 @@ const Granite = preload("../core/granite.gd")
 const Approach = preload("../core/approach.gd")
 const TYPES = Approach.TYPES
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","barter","person","road","chart","home","remove","book",
-	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
+	"water","ale","hide","leather","mule","coal","ore","iron","nails","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
 	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",
 	"reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host",
-	"buckler","sword","mail","helm","boots","longbow","woodkit","spyglass"]
+	"buckler","sword","mail","helm","boots","longbow","peg","spyglass"]
 const ICON := Vector2(40, 40)
 const OUTCROPS := [6,7,16,17,18,19,20,21]
 const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Color(.896,1.03,.86),Color(.863,.9,1.04)]
@@ -269,7 +269,22 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 	var point := box.get_center()-visible.get_center()*factor
 	house(on,kind,point,culture,factor)
 
+const ToolSheet=preload("../art/equipment.gd")
+const TOOLS=preload("../art/instruments.png")
+static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false) -> void:
+	var index:=ToolSheet.KEYS.find(key)
+	if index<0: return
+	var span:=Vector2.ONE*width
+	var source:=Vector2(index%ToolSheet.ROW,floori(float(index)/ToolSheet.ROW))*ToolSheet.TILE
+	var size:=Vector2.ONE*ToolSheet.TILE
+	var target:=Rect2((point-span*.5).round(),span)
+	if left: target.size.x=-target.size.x
+	on.draw_texture_rect_region(TOOLS,target,Rect2(source,size))
+
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF) -> void:
+	if kind.begins_with("kit/"):
+		tool(on,kind.trim_prefix("kit/"),point,size*1.17)
+		return
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE * roundf(size*1.17)

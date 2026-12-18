@@ -56,7 +56,7 @@ func refresh(game, delta: float) -> void:
 		if town.s.sites.has(target):
 			game.selected = target
 			game.center = Lens.pos(target)
-			game.tell(Book.GOODS[good]+" delivered to "+Book.NAMES[town.s.sites[target].kind])
+			game.tell(Book.name_of(good)+" delivered to "+Book.NAMES[town.s.sites[target].kind])
 		clear()
 		return
 	var q: Dictionary = town.s.freight[key]
@@ -140,7 +140,7 @@ func draw(on) -> void:
 	var box := Rect2(on.size.x-376,226 if on.game.sim.rival else 100,358,354)
 	var x := box.position.x
 	var y := box.position.y
-	on.window(box,Book.GOODS[q.good]+" in transit")
+	on.window(box,Book.name_of(q.good)+" in transit")
 	Pen.icon(on,q.good,Vector2(x+59,y+110),56)
 	var stage := "At the workshop" if not q.aboard else "Waiting at a flag"
 	var description := "Awaiting a carrier"

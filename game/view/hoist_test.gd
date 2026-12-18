@@ -80,7 +80,7 @@ func run() -> void:
 			if data.stores.time>.54 and not phases.has("high"+good):
 				await frame(tag+"-high")
 				phases["high"+good]=true
-				if kind=="citadel" and good=="tools":
+				if kind=="citadel" and good=="nails":
 					assert(sim.retire(cell)=="")
 					for tick in 2200:
 						sim.advance()

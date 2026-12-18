@@ -99,7 +99,7 @@ static func slots(on, cell: int, x: float, y: float) -> void:
 			continue
 		var q: Dictionary=s.freight[ids[i]]
 		var here:=q.has("slot")
-		var label: String=Book.GOODS[q.good]+"  ·  "+("At flag" if here else "On the way")
+		var label: String=Book.name_of(q.good)+"  ·  "+("At flag" if here else "On the way")
 		var hot: bool=on.register(frame,"parcel/"+str(ids[i]),label+"  ·  Follow to "+Book.NAMES[s.sites[q.to].kind])
 		on.plate(frame,on.GOLD if hot else (on.LINE if here else on.MINT),4)
 		on.plate(frame.grow(-1),on.JADE if hot else on.INK,3)

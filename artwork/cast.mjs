@@ -84,7 +84,7 @@ export const scenes = {
   dyers_parade: [['keeper','We can send four more loads at a time!']],
   wayfinders_day: [['carter','Those shortcuts will speed up our deliveries.']],
   lantern_nights: [['cook','With that new trick, we can bake much faster!']],
-  after_fair: [['envoy','Our guests brought a crate of tools for the town.','Steward']],
+  after_fair: [['envoy','Our guests brought iron nails for the builders.','Steward']],
   milestone: [
     ['steward','One step closer to the lighthouse.'],
     ['steward','The charter is coming along nicely.']

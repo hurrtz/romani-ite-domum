@@ -52,19 +52,10 @@ func act(game, command: String, arg: String) -> void:
 				kit=Trades.LABELS.keys()[slot]
 		"kit":
 			if arg in Trades.LABELS: kit=arg
-		"fit":
-			if game.watching or not kit: return
-			var why:=Residents.fit(game.sim,kit)
-			message=why if why else Trades.LABELS[kit]+" ready at the Hall"
-			if not why: game.sound.cue("bell")
 		"orderkit":
 			if game.watching or not kit:return
 			Residents.toggle(game.sim,kit)
 			message="Order placed" if kit in game.sim.s.get("tool_orders",[]) else "Order cancelled"
-		"crate":
-			if game.watching: return
-			var why: String=game.sim.barter("tools")
-			message=why if why else "One tool crate arrived"
 
 static func group(p: Dictionary) -> int:
 	if p.phase=="idle": return 1
@@ -80,7 +71,7 @@ func draw(on) -> void:
 	var label: String="Hall tool chest" if kit else ("Residents" if house<0 else Book.NAMES[s.sites[house].kind])
 	on.window(box,label)
 	on.button(Rect2(x+494,y+14,203,36),"Island census" if house<0 else "Household","people/0",not kit,"See the residents","person",15)
-	on.button(Rect2(x+705,y+14,201,36),"Equipment","equipment/"+kit,kit!="","Tool stock and fitting","tools",15)
+	on.button(Rect2(x+705,y+14,201,36),"Equipment","equipment/"+kit,kit!="","Tool stock and orders","kit/hammer",15)
 	if kit: chest(on,x+26,y)
 	else: register(on,x+26,y)
 
@@ -188,7 +179,6 @@ func chest(on, x: float, y: float) -> void:
 			var number: int=[free,held.get(key,0),used.get(key,0)][j]
 			var color: Color=on.FAINT if j else (on.MINT if free else on.ORANGE)
 			on.centered(str(number) if number or not j else "–",Rect2(at+Vector2(155+48*j,0),Vector2(47,30)),15,color)
-	var crates: int=on.sim.Residents.stores(on.sim,"tools")
 	var roles: Array=[]
 	for job in Trades.KIT:
 		if Trades.KIT[job]==kit: roles.append(job)
@@ -196,17 +186,26 @@ func chest(on, x: float, y: float) -> void:
 	on.write(detail,x,y+616,16,on.GOLD,on.heavy)
 	var need: int=waiting.get(kit,0)
 	on.write("Waiting sites   %d"%need,x+718,y+616,15,on.ORANGE if need else on.FAINT,on.normal,on.R,206)
-	var wooden:bool=kit in Trades.WOODEN
-	var stock:int=on.sim.Residents.stores(on.sim,"woodkit")
+	var maker:=Trades.Equipment.shop(kit)
+	var site:int=on.sim.of_kind(maker)
 	var ordered:bool=kit in s.get("tool_orders",[])
-	var source:="woodkit" if wooden else "tools"
-	var tip:="From the tool joinery or smithy" if wooden else "From the smithy"
-	on.write("%d crates   ·   %d wooden   ·   %d free planks"%[crates,stock,on.sim.available(G.HOME,"board")],x,y+650,15,on.IVORY,on.heavy)
-	on.write(message if message else tip,x,y+691,14,on.MINT if message else on.FAINT)
+	var stage:=Trades.Equipment.progress(s,kit)
+	var title:String=Book.NAMES[maker]
+	var tip:="Missing tools are ordered automatically. You can order a spare."
+	if not stage and (ordered or need):
+		stage="Queued"
+		if site<0:tip="Build a "+title.to_lower()+" and connect it to the Hall."
+		else:tip=on.sim.status(site)
+	elif stage:
+		tip="A resident can collect this tool once it reaches the Hall."
+		if ordered:tip+="  One more queued."
+	var recipe:Dictionary=Book.RECIPES[maker]
+	var cost:="%s   ·   %s   ·   %d s"%[title,Book.label(recipe.needs),recipe.seconds]
+	on.write(cost+("   ·   "+stage if stage else ""),x,y+650,15,on.IVORY,on.heavy)
+	on.write(message if message and not stage else tip,x,y+691,14,on.FAINT)
 	if on.game.watching:
 		on.button(Rect2(x+675,y+652,249,50),"Return to my island","visit",true)
 		return
-	on.button(Rect2(x+303,y+652,139,50),"Joinery" if wooden else "Smithy","stock/"+source,false,"Trace the supply",source,15)
-	on.button(Rect2(x+449,y+652,131,50),"Give "+Book.label(Book.offer("tools")),"crate",false,"Trade planks for one tool crate","tools",14)
-	on.button(Rect2(x+587,y+652,147,50),"Cancel order" if ordered else "Order one","orderkit",ordered,"Automatically fit the next available delivery","",15)
-	on.button(Rect2(x+741,y+652,183,50),"Fit "+Trades.LABELS[kit].to_lower(),"fit",crates>0 or (wooden and stock>0),"Use one available tool or crate","",15)
+	var action:="inspect/"+str(site) if site>=0 else "choose/"+maker
+	on.button(Rect2(x+574,y+652,167,50),("Find " if site>=0 else "Build ")+title.to_lower(),action,false,"Go to the workshop",Trades.Equipment.cargo(kit),14)
+	on.button(Rect2(x+750,y+652,174,50),"Cancel order" if ordered else "Order one","orderkit",ordered,"Request an additional tool before it is needed","",15)

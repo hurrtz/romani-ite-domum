@@ -14,7 +14,7 @@ func _init() -> void:
 	sim.begin(144,"village")
 	var s:=sim.s
 	var hall:Dictionary=s.sites[G.HOME]
-	hall.stock.tools=1
+	hall.stock.nails=1
 	assert(sim.build(CAMP,"barracks")=="")
 	var b:Dictionary=s.sites[CAMP]
 	assert(Shift.until(sim,func():return b.ready and b.get("present",0)==1,2800))

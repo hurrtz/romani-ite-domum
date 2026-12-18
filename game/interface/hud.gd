@@ -528,7 +528,7 @@ func person_name(id: int) -> String:
 func journey(p: Dictionary) -> String:
 	if p.job < 0:
 		return Carrier.status(sim.s,p,game.accumulator/sim.STEP)
-	var goods: String = Book.GOODS[sim.s.freight[p.job].good].to_lower()
+	var goods: String = Book.name_of(sim.s.freight[p.job].good).to_lower()
 	var role := "Carrying" if p.loaded else "Collecting"
 	if p.has("bales"):
 		return role+" %d goods on %d mules"%[2+p.bales.size(),1+p.train.size()]
@@ -537,7 +537,7 @@ func journey(p: Dictionary) -> String:
 		if second==sim.s.freight[p.job].good:
 			goods = Book.quantity(second,2)
 		else:
-			goods += " + " + Book.GOODS[second].to_lower()
+			goods += " + " + Book.name_of(second).to_lower()
 	var hands: int = sim.Relay.hands(sim.s,p)
 	if hands>1:
 		role = "Crew of %d carrying" % hands if p.loaded else "Crew of %d collecting" % hands

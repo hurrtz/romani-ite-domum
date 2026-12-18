@@ -110,7 +110,6 @@ func destinations(good: String) -> String:
 	if good in Book.FEAST: list.append("feasts")
 	if good in Book.BANQUET: list.append("banquets at the inn")
 	if preload("../core/fair.gd").EVENTS.any(func(e): return e.cost.has(good)): list.append("fair pavilion")
-	if good=="woodkit":list.append("Hall tool orders")
 	if good == "mule": list.append("busy roads")
 	if good == "harness": list.append("mule teams (+15% speed)")
 	if good == "coin": list.append("paid practice")

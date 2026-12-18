@@ -120,6 +120,10 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 - Keep one permanent instructor per operating barracks. Only a trained recruit becomes a soldier. Pair one bowman with one swordsman from the same garrison for simultaneous attacks. Allow the same support for the other side.
 - Run at normal speed with pause. Typing `winter` enables optional playtest controls. F7 lifts the fog. Option with 1 through 6 selects that speed multiplier. A large or special open site beyond the border offers a second Harbour Hall with its own starting inventory.
 
+## Equipment supply
+
+**Decision · 2026-12-18.** Issue a specific tool from the Hall for each skilled post. A vacancy can order a missing tool automatically. Give the player a way to commission a spare. Make it in a workshop and carry it to the Hall before any resident can collect it. Preserve tools on loan and their return journey. [Follow an axe and a fishing rod](game/core/bench_orders_test.gd).
+
 ## Following an order
 
 **Decision · 2026-12-17.** Let people follow a shortage from a building through the workshops that supply it. Show the next practical step on this island. Keep the player in charge of where to build, change an order or import a good. When a delivery has already been arranged, let the player follow that particular load.

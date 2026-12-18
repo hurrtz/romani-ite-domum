@@ -119,7 +119,7 @@ func draw(on) -> void:
 	var bottom:=y+h
 	var hint:="Duties change as work progresses."
 	if b.has("lacking"):
-		on.button(Rect2(x+22,bottom-86,326,27),"View "+Roster.Trades.LABELS[b.lacking].to_lower()+" supply","equipment/"+b.lacking,false,"","tools",14)
+		on.button(Rect2(x+22,bottom-86,326,27),"View "+Roster.Trades.LABELS[b.lacking].to_lower()+" supply","equipment/"+b.lacking,false,"","kit/hammer",14)
 	else:
 		on.write(hint,x+23,bottom-67,14,on.FAINT)
 	on.button(Rect2(x+22,bottom-54,148,35),"Site details","workforce",false,"Back to the inspection  ·  J","",15)

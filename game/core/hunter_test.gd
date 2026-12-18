@@ -95,8 +95,7 @@ func check_competition() -> void:
 	var left: Dictionary = sim.s.sites[one]
 	var right: Dictionary = sim.s.sites[two]
 	# A second hunter needs a second bow.
-	sim.s.sites[G.HOME].stock.tools=1
-	assert(sim.Residents.fit(sim,"bow")=="")
+	sim.s.equipment.bow+=1
 	assert(preload("../tests/shift.gd").until(sim,func():return left.has("hunt") and right.has("hunt"),350))
 	assert(left.has("hunt") and right.has("hunt") and left.hunt.animal!=right.hunt.animal)
 	var bad:=record(sim).duplicate(true)

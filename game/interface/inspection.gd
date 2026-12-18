@@ -71,7 +71,7 @@ static func details(sim, cell: int) -> String:
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.Fair.active(sim.s,cell)
-			return sim.Fair.EVENTS[f.guest].name+"   ·   Tool crate" if f else "Fairs held here   ·   %d"%b.output
+			return sim.Fair.EVENTS[f.guest].name+"   ·   Iron nails" if f else "Fairs held here   ·   %d"%b.output
 		"stall":
 			return "%d goods traded"%[sim.Surplus.LOT*b.output]
 		"factor":
@@ -106,6 +106,8 @@ static func details(sim, cell: int) -> String:
 		"forester": return "%d planted   ·   %d plots marked" % [b.output,sim.s.plots.values().count(cell)]
 		"lookout": return "Reveals the coast and hills beyond your border."
 		"light": return "Ships follow the light home at night."
+	if b.has("making"):
+		return "Making a "+Book.name_of("kit/"+b.making).to_lower()+" for the Hall"
 	var r: Dictionary = Book.RECIPES[b.kind]
 	return Book.quantity(r.out,r.units) + " in %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
 
@@ -196,7 +198,7 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x+131,y+134,210,28),"%d residents"%b.family.size(),"census/"+str(cell),false,"Meet this household","person",14)
 	elif b.kind=="hall":
 		on.button(Rect2(x+131,y+134,102,28),"Census","census",false,"All residents   ·   N","person",14)
-		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Fit and inspect equipment","tools",14)
+		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Order and inspect equipment","kit/hammer",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and (not Roster.available(b) or sim.Assignments.ready(b)) and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.rack_full(cell)):
@@ -207,7 +209,7 @@ static func draw(on, cell: int) -> void:
 	var size:=17
 	if b.has("lacking") or (not b.closing and not sim.missing(cell).is_empty()):
 		if b.has("lacking"):
-			on.button(Rect2(x+228,y+171,120,29),"Tool chest","equipment/"+b.lacking,false,"View the missing tool","tools",14)
+			on.button(Rect2(x+228,y+171,120,29),"Tool chest","equipment/"+b.lacking,false,"View the missing tool","kit/hammer",14)
 		else:
 			on.button(Rect2(x+228,y+171,120,29),"Trace supplies","inquiry",false,"Follow the delay through suppliers   ·   K","",14)
 		while size>13 and on.length_of(title,size,on.heavy)>200:
@@ -343,7 +345,11 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var summary := "%d here   ·   %d free" % [here,free]
 		on.button(Rect2(point,Vector2(184,36)),summary,"stock/"+out,false,"View %s in stock and in transit" % Book.GOODS[out].to_lower(),out,15)
 		on.button(Rect2(point+Vector2(191,0),Vector2(135,36)),"Production map","chain/"+out,false,"All inputs and uses","",14)
-		if b.kind=="armourer":
+		if b.kind in ["toolwright","smith"]:
+			var kit:String=b.get("making","rod" if b.kind=="toolwright" else "axe")
+			var name:="Working on  ·  "+Book.name_of("kit/"+kit) if b.has("making") else "Order tools for the Hall"
+			on.button(Rect2(p+Vector2(0,84),Vector2(326,35)),name,"equipment/"+kit,false,"Open Equipment","kit/"+kit,15)
+		elif b.kind=="armourer":
 			on.button(Rect2(p+Vector2(0,81),Vector2(184,36)),"%d here   ·   %d free"%[sim.amount(cell,"helm"),sim.available(cell,"helm")],"stock/helm",false,"Helmets for recruits","helm",15)
 			on.button(Rect2(p+Vector2(191,81),Vector2(135,36)),"Helmet supply","chain/helm",false,"Show the helmet recipe","",14)
 		elif b.kind=="hunter":

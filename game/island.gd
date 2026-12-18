@@ -613,7 +613,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -648,7 +648,7 @@ func act(command: String) -> void:
 				if not speed:set_speed(last_speed)
 		"parcel": shipment.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
-		"roll","people","drawer","kit","orderkit","fit","crate": census.act(self,parts[0],arg)
+		"roll","people","drawer","kit","orderkit": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)

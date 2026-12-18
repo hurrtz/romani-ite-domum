@@ -98,9 +98,7 @@ static func entrance(town, cell: int) -> void:
 		var flag: int=town.branch_point(cell)
 		if flag>=0: assert(town.add_flag(flag)=="")
 
-# A player can use free tool crates for equipment even while other
-# goods are on the road. Do not spend one for a merely busy expert.
-static func tools(town, guards:=4, sampled:=false) -> void:
+static func tools(town, _guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
 	if not sampled and s.tick%10!=1:return
 	for kind in ["toolwright","bowyer"]:
@@ -108,28 +106,17 @@ static func tools(town, guards:=4, sampled:=false) -> void:
 		if shop>=0 and s.sites[shop].output:s.sites[shop].priority=false
 	# The settlers bring three pairs of tongs. The smelter, the
 	# toolsmith and the sword forge want them, and every later tool
-	# comes from the toolsmith. Wait for the first successful tool
+	# comes from the toolsmith. Wait for the first successful nail
 	# shipment. The smith now checks the tongs back in between jobs,
 	# so requiring a visible smith would interrupt the sword forge.
 	var smithy:int=town.of_kind("smith")
 	if smithy>=0:
-		s.sites[smithy].priority=s.made.get("tools",0)<4
+		s.sites[smithy].priority=s.made.get("nails",0)<4
 		var forge:int=town.of_kind("swordsmith")
 		if forge>=0 and s.sites[forge].ready:
-			var smith:bool=s.made.get("tools",0)>0
+			var smith:bool=s.made.get("nails",0)>0
 			s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
-	if town.available(G.HOME,"tools")<=0:return
-	for b in s.sites.values():
-		if not b.has("lacking"): continue
-		var kit: String=b.lacking
-		if town.Residents.unclaimed(s,kit)>0: continue
-		if kit=="shield" and s.guards.size()>=guards: continue
-		if kit!="shield" and town.Assignments.jobs(b).all(func(role):
-			return role not in town.Trades.KIT or town.Trades.KIT[role]!=kit or s.people.values().any(func(p):return p.trade==role)
-		): continue
-		assert(town.Residents.fit(town,kit)=="")
-		return
 
 static func develop(town, lots: Array) -> void:
 	for row in lots:

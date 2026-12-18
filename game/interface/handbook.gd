@@ -18,7 +18,7 @@ const TOPICS := [
 	["furniture","Building a town","Room for three families"],
 	["oil","Preserving food","Stores for a long journey"],
 	["scales","Merchant orders","Supplying the hinterland"],
-	["tools","Work crews","How to staff a workplace"],
+	["kit/hammer","Work crews","How to staff a workplace"],
 	["books","Printed books","From wet reeds to bound books"],
 	["pennant","Cloth & dyes","A parade in your colours"],
 	["compass","Sea charts","A needle under glass"],
@@ -50,7 +50,7 @@ const LESSONS := [
 	],
 	[
 		["mine","ore","Feed the miners","Select a connected flag, send a geologist to striped ground and look for the iron marker. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
-		["smith","tools","Make tools","Tool joinery carves two wooden tools from a plank. The toolsmith needs iron as well. In Equipment, order a missing tool and the Hall fits it when a crate arrives."],
+		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. Missing tools are ordered automatically. Carriers take each finished tool to the Hall."],
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Trade other goods at the Hall."]
 	],
 	[
@@ -84,7 +84,7 @@ const LESSONS := [
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
-		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
+		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks, one fitting and pegs from the tool joinery make two pieces of furniture."],
 		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
 		["terrace","person","Build a terrace","Under Village, a cottage houses four, a courtyard house ten and terraced homes twenty. The terrace needs four planks, five stone, two panes of glass and two pieces of furniture."]
 	],
@@ -100,7 +100,7 @@ const LESSONS := [
 	],
 	[
 		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
-		["hall","tools","Equip the next specialist","A resident collects a tool at the Hall and keeps it while the job lasts. When work ends they return the tool there, then walk home. Fit missing tools in Equipment."],
+		["hall","kit/hammer","Equip the next specialist","A resident collects a tool at the Hall and keeps it while the job lasts. When work ends they return the tool there, then walk home. Order spares in Equipment."],
 		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
 	],
 	[
@@ -120,7 +120,7 @@ const LESSONS := [
 	],
 	[
 		["pavilion","host","Open your own fair","Choose Fair and build a pavilion. Select it to choose a fair for your own community. Check the supplies and click any good to find its suppliers. A steward and musician host the event."],
-		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Guests bring a tool crate. The first time you host each one, its benefit lasts for the rest of the game."],
+		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Guests bring iron nails. The first time you host each one, its benefit lasts for the rest of the game."],
 		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
 	]
 ]
@@ -153,7 +153,7 @@ static func links(game, page: int) -> Array:
 		1: return [["mule","Train a mule","chain/mule"],["chart","Island ledger","ledger"]]
 		2: return [["bread","Bake bread","chain/bread"],["ration","Pack provisions","chain/ration"]]
 		3: return [["ale","Brew ale","chain/ale"],["leather","Tan hides","chain/leather"]]
-		4: return [["tools","Make tools","chain/tools"],["coin","Mint coins","chain/coin"]]
+		4: return [["kit/hammer","Make tools","equipment"],["coin","Mint coins","chain/coin"]]
 		5,6:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
@@ -174,7 +174,7 @@ static func links(game, page: int) -> Array:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
 			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
-		14: return [["person","Residents","census"],["tools","Equipment","equipment"]]
+		14: return [["person","Residents","census"],["kit/hammer","Equipment","equipment"]]
 		15: return [["paper","Make paper","chain/paper"],["books","Bind books","chain/books"]]
 		16: return [["clothes","Sew coats","chain/clothes"],["pennant","Sew pennants","chain/pennant"]]
 		17: return [["compass","Make compasses","chain/compass"],["charts","Draw charts","chain/charts"]]
