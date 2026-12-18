@@ -143,18 +143,20 @@ func scene(t: int) -> void:
 			game.act("workforce")
 		33:
 			skip(215)
-			landscape("THE RELAY     /     THREE CARRIERS","Timber changes hands at a flag")
+			assert(sim.s.freight.values().any(func(q):return q.good=="log" and q.aboard))
+			landscape("THE RELAY     /     ONE CARRIER PER ROAD","Timber changes hands at a flag")
 			pan(t,5,Vector2(-226,-50),Vector2(-119,-4),3.,3.)
 		38:
 			skip(574)
-			landscape("THE RELAY     /     MULE TEAMS","Stone roads on the busiest routes")
-			pan(t,5,Vector2(-37,12),Vector2(-90,26),2.6,2.6)
+			assert(sim.s.carriers.any(func(p):return p.mule and p.loaded))
+			landscape("THE RELAY     /     THE FIRST UPGRADE","A busy dirt road can take one mule")
+			pan(t,5,Vector2(52,27),Vector2(-28,30),2.6,2.6)
 		43:
 			skip(635)
 			work(t,8,"saw","CONSTRUCTION     /     FOUR BUILDERS","From a timber frame to a roof",4)
 		51:
 			assert(sim.s.sites[saw].ready)
-			workshop(t,8,"saw","THE SAWMILL     /     TWO SAWYERS","One log makes two planks",1260,2)
+			workshop(t,8,"saw","THE SAWMILL     /     SAWYER AND CARRIAGE HAND","One log makes two planks",1260,2)
 		54:game.Workforce.welcome(sim,saw,game.sound.narrator)
 		59:
 			assert(sim.s.sites[saw].output>0)
