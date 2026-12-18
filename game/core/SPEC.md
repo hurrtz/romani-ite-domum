@@ -244,7 +244,7 @@ The Hall and manned garrisons see beyond their claim. An active scouting tower s
 
 In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
 
-A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share an equipment inventory. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
+A playtest landing requires a visible Large or Special site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share an equipment inventory. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
 
 ## Reports and freight
 

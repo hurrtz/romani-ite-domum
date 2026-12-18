@@ -15,8 +15,8 @@ func _init() -> void:
 	var complete := false
 	var feast := false
 	var last := 0
-	# Road crews finish this town at step 50,363, the flag crews before
-	# them at 49,467 with the same number of loads and planks on the way.
+	# Bound the first district only. The trading house and the northern
+	# district have their own production and delivery checks below.
 	for tick in 52000:
 		sim.advance()
 		Layout.tools(sim)
