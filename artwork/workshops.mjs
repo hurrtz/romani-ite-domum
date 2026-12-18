@@ -1,130 +1,11 @@
-import {rnd, pick, reseed, palette, tint} from './pixels.mjs'
+import {reseed,palette} from './pixels.mjs'
+import {quarter} from './market-quarter.mjs'
 
-import {exchange} from './shopfront.mjs'
-import {yards} from './hinterland.mjs'
-import {harvest} from './harvest.mjs'
-
-// Leave the apron of each building open for the working figures. Approach,
-// machine and finished goods are anchored relative to this same origin.
-export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pagoda,trim,
-                            red,sea,slate,moss,straw,tile,ink,wood,sun,light,smoke,window,heritage=0}){
-  const stone = palette([
-    '42333c 6b5050 88706a a28879 b29982 d4b791 fbe7b9',
-    '412432 693337 913f34 aa5739 c67543 e29750 ffd471',
-    '302136 422f39 57393b 714b42 935a40 b97445 eeae63',
-    '362336 553042 6a3945 7f4951 a06055 e1976d ffce80'
-  ][heritage])
-  const brick=palette('4b2937 70313a 903733 af5038 ce6a42 ee9055 ffb263')
+export function workshops({s,turf,bush,barrel,fence,flag,house,trim,ink,light,straw,smoke,window,heritage=0}){
   const brass=palette('562735 832f2c 9b4524 be6526 db8a2e fab834 ffe369')
   const timber=palette('352333 603334 7d4030 964b32 b96636 da8741 efb45f')
   const banner=trim
   const start=(n,r=47)=>{s.frame(n);reseed(n*299);turf(r)}
-  function support(x,y,h,w=4,colors=timber){
-    s.rect(x-w/2,y-h,w,h+1,ink)
-    for(let i=1;i<w-1;i++)s.line(x-w/2+i,y-h,x-w/2+i,y-1,colors[i===1?5:3])
-    for(const z of [y-4,y-h+3])s.line(x-w/2,z,x+w/2-1,z,colors[0])
-    s.dot(x-1,y-h+3,light)
-  }
-  function strut(x,y,u,v){
-    for(let k=0;k<5;k++)s.line(x,y+k,u,v+k,[ink,sun,0xb7623b,wood,ink][k])
-    s.dot(x+1,y+1,light);s.dot(u-1,v+2,light)
-  }
-  function hoop(x,y,r,colors=timber){
-    s.ellipse(x,y,r+1,Math.round(r*.43)+1,ink)
-    s.ellipse(x,y,r,Math.round(r*.43),colors[4])
-    s.ellipse(x,y,r-2,Math.max(1,Math.round(r*.4)-1),colors[0])
-    s.line(x-Math.round(r*.65),y+Math.round(r*.32),x,y+Math.round(r*.43),colors[6])
-  }
-  function cylinder(x,y,r,h,colors=stone,taper=0){
-    for(let j=0;j<h;j++){
-      const radius=Math.round(r-j/h*taper)
-      for(let i=-radius;i<=radius;i++){
-        const dy=Math.round(0.39*Math.sqrt(radius*radius-i*i))
-        const v=i/radius
-        let band=v<-.86?3:v<-.66?5:v<-.2?6:v<.3?4:v<.66?3:2
-        if(j%4===0||Math.floor((i+40+Math.floor(j/4)*4)%9)===0)band-=2
-        if(Math.abs(i)===radius||j===0)band=0
-        s.dot(x+i,y+dy-j,colors[Math.max(0,band)])
-      }
-    }
-    hoop(x,y-h,r-taper,colors)
-  }
-  function water(x,y,r,c=0x2a667e){
-    s.ellipse(x,y,r,Math.floor(r*.36),c)
-    s.line(x-r/2,y-1,x,y-2,tint(c,65))
-    s.line(x+1,y+1,x+r/2,y,tint(c,35));s.dot(x-1,y,tint(c,90))
-  }
-  function canopy(x,y,w,h,tone=red,striped=false){
-    if(heritage===3 && tone!==brass) return pagoda(x,y,w,h,sea)
-    s.exposed=true
-    for(let i=-w;i<=w;i++){
-      const rel=i/w,top=y-h+Math.round(Math.abs(rel)*h)
-      const bottom=y+Math.round((1-rel*rel)*w*.27)
-      const colors=striped&&Math.floor((i+w)/7)%2===0?stone:tone
-      for(let j=top;j<=bottom;j++){
-        let band=i<0?4:2
-        if(j%4===0)band--
-        if((i+w)%6===1)band++
-        if(j===top||j===bottom)band=0
-        s.dot(x+i,j,colors[band])
-      }
-      s.dot(x+i,bottom-1,colors[i<0?6:4])
-      if(striped){
-        const edge=bottom+3-Math.round(Math.abs((i+w)%7-3)*.65)
-        s.line(x+i,bottom,x+i,edge,colors[4]);s.dot(x+i,edge,ink)
-      }
-    }
-    s.exposed=false
-    s.ellipse(x,y-h,2,2,ink);s.dot(x-1,y-h,light)
-  }
-  function hay(x,y,r=8){
-    s.ellipse(x,y,r+2,4,ink)
-    for(let h=0;h<r*1.6;h++){
-      const n=Math.round(Math.sqrt(1-(h/(r*1.6))**2)*r)
-      s.line(x-n-1,y-h,x+n+1,y-h,ink)
-      for(let j=-n;j<=n;j++)s.dot(x+j,y-h,straw[h%4===0?2:rnd(j<0?4:2,j<0?6:4)])
-    }
-    s.line(x-2,y-r*1.55,x,y-r*2,ink)
-  }
-  function crate(x,y,colour=timber){
-    s.poly([[x-8,y-10],[x,y-14],[x+8,y-10],[x+8,y-1],[x,y+3],[x-8,y-1]],colour[2],ink)
-    s.poly([[x-8,y-10],[x,y-14],[x+8,y-10],[x,y-6]],colour[5],ink)
-    s.line(x,y-6,x,y+3,ink)
-    for(const d of [-1,1]){
-      s.line(x+d,y-5,x+7*d,y-2,colour[5])
-      s.line(x+d,y+1,x+7*d,y-9,colour[4])
-      s.line(x+7*d,y-9,x+7*d,y-2,colour[4])
-    }
-  }
-  function wheel(x,y,r){
-    s.ellipse(x,y,r+1,r+1,ink);s.ellipse(x,y,r,r,timber[3]);s.ellipse(x,y,r-2,r-2,ink)
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4, u=x+r*Math.cos(a), v=y+r*Math.sin(a)
-      s.line(x,y,u,v,timber[5]);s.dot(u,v,light)
-    }
-    s.ellipse(x,y,2,2,wood);s.dot(x,y,light)
-  }
-  function trough(x,y,w=23){
-    for(let k=0;k<7;k++){
-      s.line(x,y-k,x+w,y-w*.5-k,[ink,wood,wood,sun,0x3e889e,0x7ab5be,wood][k])
-      s.line(x-6,y-3-k,x,y-k,[ink,wood,0xa5643e,sun,wood,wood,ink][k])
-    }
-    s.line(x-7,y-10,x+w-7,y-w*.5-10,ink)
-    s.line(x-5,y-9,x+w-5,y-w*.5-9,sun)
-  }
-  function furnace(x,y,r=14){
-    cylinder(x,y,r,18,brick,1)
-    cylinder(x,y-17,r-1,14,brick,r-7)
-    cylinder(x,y-30,6,12,brick,1)
-    smoke(x,y-43)
-    s.ellipse(x-2,y-4,9,10,ink);s.rect(x-11,y-6,19,10,ink)
-    s.illuminated(()=>{
-      s.ellipse(x-2,y-3,6,7,0x8c2826);s.ellipse(x-2,y-1,5,4,0xde4a22)
-      s.ellipse(x-3,y,4,2,0xff9832);s.line(x-6,y,x,y-2,light)
-    },true)
-    window(x-2,y)
-  }
-
   // An old cache and a small meeting hall on the far shore.
   start(38,28)
   for(let i=0;i<4;i++)bush(-21+i*11,-5,9,i%2===0)
@@ -140,10 +21,5 @@ export function workshops({s,turf,bush,barrel,fence,logs,flag,chimney,house,pago
   house({x:-22,y:2,a:14,b:14,h:18,pitch:16,roof:straw})
   fence(2,22,5,-1);bush(32,8,10,true);barrel(-30,12);flag(6,-78,banner)
 
-  yards({s,start,house,bush,barrel,fence,support,canopy,hoop,water,cylinder,wheel,crate,trough,strut,flag,window,smoke,banner,brass,
-    timber,sea,slate,moss,straw,tile,stone})
-  harvest({s,start,house,bush,barrel,fence,support,canopy,chimney,hoop,water,
-    hay,cylinder,furnace,wheel,crate,trough,strut,banner,brass,
-    timber,sea,slate,moss,straw,tile,stone})
-  exchange({s,start,house,bush,barrel,support,crate,strut,banner,timber,sea,brass,heritage,window})
+  quarter(s,heritage,turf,window,smoke,flag)
 }
