@@ -28,7 +28,10 @@ func _init() -> void:
 		var town:=Sim.new()
 		for compact in [true,false]:
 			town.begin(144,"race",1,settings,compact)
-			assert(town.s.land==town.rival.s.land and town.s.land==G.generate(144,settings,compact))
+			var expected:=G.generate(144,settings,compact)
+			for n in town.veins:
+				if expected[n]=="tree":expected[n]=""
+			assert(town.s.land==town.rival.s.land and town.s.land==expected)
 			assert(G.Options.scale_of(town.s)>1. if not compact else G.Options.scale_of(town.s)==1.)
 			var data:={"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":.75}
 			assert(d.valid(data))

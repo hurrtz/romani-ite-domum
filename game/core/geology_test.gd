@@ -13,6 +13,9 @@ func _init() -> void:
 			options["size"]=scale
 			for i in 12:
 				sim.begin(i*201+144,"village",0,options)
+				for n in sim.veins:
+					assert(sim.s.land[n]!="tree",str([sim.s.seed,G.offset(n)]))
+				assert(not sim.gathering_routes(G.at(-3,0),"lodge").is_empty(),str([region,scale,sim.s.seed]))
 				var found:={}
 				for p in sim.open_land:
 					if sim.veins.has(p) and sim.can_build(p,"well")=="":

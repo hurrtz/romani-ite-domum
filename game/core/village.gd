@@ -79,8 +79,11 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 		"ribbon": false
 	}
 	if original:s.original_coast=true
+	s.bare_seams=true
 	Relief.start(s)
 	veins=Geology.formations(s)
+	for cell in veins:
+		if s.land[cell]=="tree":s.land[cell]=""
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)

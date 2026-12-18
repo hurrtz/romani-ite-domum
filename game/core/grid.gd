@@ -13,6 +13,9 @@ const STEPS := [1, SIDE, -1, -SIDE]
 # also cross a plot diagonal, which reads as vertical or horizontal.
 const ROADS := [1, SIDE, -1, -SIDE, SIDE+1, SIDE-1, 1-SIDE, -SIDE-1]
 const HALF := Vector2(64, 32)
+const FIRST_GROVES := [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
+	Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
+	Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]
 
 static func at(x: int, y: int) -> int:
 	if abs(x) > CENTER or abs(y) > CENTER:
@@ -141,9 +144,7 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 					feature = "rock" if sample<41 else "tree"
 			land[i] = feature
 	# Frame the village and guarantee nearby timber and granite on every seed.
-	for off in [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
-			Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
-			Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]:
+	for off in FIRST_GROVES:
 		land[at(off.x, off.y)] = "tree"
 	for off in [Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4)]:
 		land[at(off.x, off.y)] = "rock"

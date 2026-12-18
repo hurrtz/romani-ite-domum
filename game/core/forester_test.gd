@@ -28,6 +28,11 @@ func _init() -> void:
 	assert(sim.count("forester")==1)
 	assert(Trees.order(sim,spot,G.HOME)!="")
 	assert(Trees.order(sim,spot,G.at(4,1))!="")
+	var natural_veins:=sim.veins
+	sim.veins=sim.open_land.duplicate()
+	assert(Trees.order(sim,spot,plot).contains("mineral"))
+	assert(Trees.choose(sim,spot).is_empty())
+	sim.veins=natural_veins
 	assert(Trees.order(sim,spot,plot)=="")
 	assert(Trees.order(sim,spot,plot)!="")
 	assert(not sim.road_point(plot) and sim.can_build(plot,"house")=="Marked for planting")

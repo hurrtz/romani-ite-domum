@@ -20,9 +20,12 @@ func _init() -> void:
 				sim.begin(number,"village",trial%4,options)
 				var s := sim.s
 				assert(s.options==options and not is_same(s.options,options))
-				assert(s.land==G.generate(number,options))
+				var raw:=G.generate(number,options)
 				if size==1 and resources==1:
-					assert(s.land==G.generate(number))
+					assert(raw==G.generate(number))
+				for n in sim.veins:
+					if raw[n]=="tree":raw[n]=""
+				assert(s.land==raw)
 				assert(s.land.size()>smaller)
 				assert(s.landmarks.size()==6 and Sim.Landmarks.valid(s))
 				assert(sim.open_land.size()>=30)

@@ -8,7 +8,13 @@ const LABEL:={"mine":"Iron","copperpit":"Copper"}
 # Read the undisturbed island. Clearing trees or grading a foundation
 # must never reroll a vein. On low coasts use the local high ground.
 static func formations(s:Dictionary) -> Dictionary:
-	var ground:=G.generate(s.seed,s.options,s.has("original_coast"))
+	var options:Dictionary=s.options
+	# All three abundance settings on one island share the same ridge.
+	# An extra grove must not move the tree line or lower the ore band.
+	if s.get("bare_seams",false):
+		options=s.options.duplicate()
+		options.resources=1
+	var ground:=G.generate(s.seed,options,s.has("original_coast"))
 	var head:=[]
 	var launch:={}
 	for cell in ground:
@@ -40,6 +46,10 @@ static func formations(s:Dictionary) -> Dictionary:
 			if veins.has(n) and veins[n]!=ore:
 				veins[n]=ore
 				count+=1
+	# Starter groves are the guaranteed source of building timber, even
+	# on a lean island. Preserve earlier maps and their completed assays.
+	if s.get("bare_seams",false):
+		for p in G.FIRST_GROVES:veins.erase(G.at(p.x,p.y))
 	return veins
 
 # Measure reserves in units of ore, rounded to whole mine shifts. Only
@@ -79,6 +89,7 @@ static func issue(town,cell:int,kind:String) -> String:
 	return "" if ore==kind else "Only %s was found here"%LABEL[ore].to_lower()
 
 static func valid(s:Dictionary) -> bool:
+	if s.has("bare_seams") and not s.bare_seams is bool:return false
 	if not s.get("ore_left",{}) is Dictionary:return false
 	for cell in s.get("ore_left",{}):
 		var units=s.ore_left[cell]

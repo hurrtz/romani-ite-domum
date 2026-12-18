@@ -60,6 +60,7 @@ static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 		return "This plot is already marked"
 	if not town.territory.has(plot):
 		return "Choose land inside the border"
+	if town.veins.has(plot):return "Keep mineral ground clear of trees"
 	if s.land.get(plot)!="" or s.sites.has(plot) or s.roads.has(plot) or s.landmarks.has(plot) or town.entrances.has(plot):
 		return "Choose a clear meadow"
 	if town.crossings.has(plot):
@@ -127,6 +128,7 @@ static func choose(town, cell: int) -> Array:
 	var ripe:=[]
 	for plot in trails:
 		if cultivated.has(plot):plantings+=1
+		if town.veins.has(plot):continue
 		if not town.open_land.has(plot) or s.roads.has(plot) or town.entrances.has(plot) or s.landmarks.has(plot):continue
 		if town.crossings.has(plot) or hut.get("avoid_plot")==plot:continue
 		if s.stumps.has(plot):

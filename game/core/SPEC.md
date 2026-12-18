@@ -255,3 +255,5 @@ One good can receive an early dispatch and early pickup on alternate turns. Keep
 **Decision · 2026-12-18.** A turn changes what the player sees. It cannot change the path to work, which entrance flag belongs to a building, how long any action takes or which shore a vessel uses.
 
 **Decision · 2026-12-18.** Allow a road flag when steep or fully enclosed ground has no room even for a well. Recheck the footprint at placement. Any larger open plot can serve as a flag too.
+
+**Decision · 2026-12-18.** New islands have no trees on iron or copper seams. Keep the ten guaranteed timber plots outside the mineral belt. A forester avoids all mineral ground even before a survey and after depletion. Existing islands keep their original resources and accepted orders.
