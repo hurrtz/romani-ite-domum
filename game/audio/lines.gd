@@ -526,6 +526,30 @@ const LINES := {
 	"hall": [
 		["Steward","Let’s see what’s in the storehouse.",preload("voice/hall-0.wav"),"steward"],
 	],
+	"cistern": [
+		["Livia","Hear the water underneath us? It runs all the way to the mill.",preload("voice/cistern-0.wav"),"livia"],
+	],
+	"forum": [
+		["Smith","When that bell rings, every forge in town answers.",preload("voice/forum-0.wav"),"smith"],
+	],
+	"suncourt": [
+		["Binta","Hold that coin up to the sun. See the tiny sail?",preload("voice/suncourt-0.wav"),"binta"],
+	],
+	"indigo": [
+		["Dyer","The cloth comes out green. A minute in the air turns it blue.",preload("voice/indigo-0.wav"),"envoy"],
+	],
+	"tidehall": [
+		["Edda","The tide is turning. Send the carts down to the shore.",preload("voice/tidehall-0.wav"),"edda"],
+	],
+	"keelhouse": [
+		["Shipwright","Keep the long planks for the keel. The cooper wants the rest.",preload("voice/keelhouse-0.wav"),"builder"],
+	],
+	"archive": [
+		["Mei","This chart shows a channel we once thought was dry.",preload("voice/archive-0.wav"),"mei"],
+	],
+	"granaries": [
+		["Miller","Fill the bins from the top. The oldest grain comes out first.",preload("voice/granaries-0.wav"),"miller"],
+	],
 	"house": [
 		["Fisher","Make yourself at home.",preload("voice/house-0.wav"),"fisher"],
 	],

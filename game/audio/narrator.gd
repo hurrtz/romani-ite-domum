@@ -1,5 +1,6 @@
 extends AudioStreamPlayer
 
+const Book=preload("../core/catalog.gd")
 const Library = preload("lines.gd")
 const FINALES := ["won","lost","tie","light","united","launch"]
 const IMPORTANT := ["recovered","defeat","victory","treaty","discovery","border","promotion","mule","medal","exchange","rematch","guild_fair","dyers_parade","wayfinders_day","lantern_nights"]
@@ -110,6 +111,6 @@ func visit(b: Dictionary, credit := "") -> bool:
 		role = "guard"
 	if role == "light":
 		role = "beacon"
-	if role in ["lookout","barracks","yard","wharf","house","guard","beacon","hall","inn","market","store","court","terrace","picket","factor","stall"] or b.progress>0:
+	if role in Book.CIVIC or role in ["lookout","barracks","yard","wharf","house","guard","beacon","hall","inn","market","store","court","terrace","picket","factor","stall"] or b.progress>0:
 		return greet(role,credit)
 	return false
