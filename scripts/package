@@ -1,6 +1,9 @@
 #!/bin/zsh
 set -eu
 cd "$(dirname "$0")/.."
+if (( $# > 1 )) || [[ $# -eq 1 && "$1" != --headless ]]; then
+    echo "Usage: scripts/package [--headless]" >&2; exit 1
+fi
 mkdir -p build dist logs
 scripts/import
 scripts/engine --headless --export-release macOS "$PWD/build/Alderwake.app" > logs/export.log 2>&1 || { tail -60 logs/export.log; exit 1; }
@@ -14,6 +17,26 @@ for cpu in arm64 x86_64; do
     lipo "$app/Contents/MacOS/Alderwake" -verify_arch "$cpu"
 done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
+if [[ "${1:-}" == --headless ]]; then
+    case "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" in
+        local.alderwake.game) profile="Alderwake" ;;
+        local.alderwake.preview) profile="Alderwake Preview" ;;
+        *) echo "Unexpected game identifier" >&2; exit 1 ;;
+    esac
+    version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+    scratch="$(mktemp -d "$PWD/build/launch.XXXXXXXX")"
+    trap '/bin/rm -rf "$scratch"' EXIT
+    log="$PWD/logs/launch.log"
+    HOME="$scratch" CFFIXED_USER_HOME="$scratch" "$app/Contents/MacOS/Alderwake" \
+      --headless --audio-driver Dummy --log-file "$scratch/engine.log" --quit-after 200 \
+      --script "$PWD/scripts/check-launch.gd" -- --sandbox --title "$version" "$profile" \
+      > "$log" 2>&1 || { cat "$log"; exit 1; }
+    cat "$log"
+    grep -q '^PASS headless export ' "$log"
+    if grep -Eq 'ERROR:|WARNING:' "$log"; then exit 1; fi
+    scripts/install-build "$app"
+    exit 0
+fi
 for view in package title freeplay campaign objective town0 town1 town2 town3; do
     flags=()
     if [[ "$view" != package && "$view" != town* ]]; then flags+=(--title --ticks=0); fi

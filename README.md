@@ -117,7 +117,7 @@ The three-minute tour at `dist/Alderwake-tour.mp4` has 13 chapters. It starts in
 
 Read [the living spec index](DOCS_INDEX.md) for the product, system design, decisions and relevant checks. The Godot project opens at [game/project.godot](game/project.godot).
 
-For background work during a playtest, use `scripts/test` or `scripts/engine --headless` and review existing images in `logs/Menus/index.html` and `logs/Buildings/index.html`. Viewing either gallery works offline. On this Mac, rendering new frames can bring game windows forward even with a hidden, offscreen launch. This includes the launch checks in `scripts/package` and `scripts/preview`. The `--sandbox` option isolates saves and preferences only.
+For background work during a playtest, use `scripts/test` or `scripts/engine --headless` and review existing images in `logs/Menus/index.html` and `logs/Buildings/index.html`. Viewing either gallery works offline. On this Mac, rendering new frames can bring game windows forward even with a hidden, offscreen launch. For a quiet update, append `--headless` to the package or preview command. This tests each exported game without taking screenshots. The `--sandbox` option isolates saves and preferences only.
 
 | Command | Purpose |
 | --- | --- |
