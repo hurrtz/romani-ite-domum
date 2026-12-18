@@ -613,7 +613,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -800,10 +800,10 @@ func act(command: String) -> void:
 		"cut":
 			if sim.s.roads.has(selected):
 				modal="cut"
-		"cutnow":
+		"cutnow","cutonly":
 			if modal=="cut":
 				modal=""
-				var why:=sim.remove_road(selected)
+				var why:=sim.remove_road(selected,parts[0]=="cutonly")
 				if why:
 					tell(why)
 				else:

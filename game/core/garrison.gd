@@ -130,7 +130,7 @@ static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
 	g.replacing = outgoing
 	return ""
 
-static func set_staff(town, cell: int, target: int) -> String:
+static func staffing_problem(town, cell: int, target: int, removing:=[]) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
 	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
@@ -145,13 +145,23 @@ static func set_staff(town, cell: int, target: int) -> String:
 	if target < assigned.size():
 		if marching(s,cell):
 			return "Wait for the guards to arrive"
-		var left: Dictionary = town.coverage(cell,target)
+		var left: Dictionary = town.coverage(cell,target,removing)
 		for n in town.territory:
 			if not left.has(n) and (s.roads.has(n) or (n != cell and s.sites.has(n))):
 				return "This garrison still supports nearby plots"
 		var road: Array = town.route(cell,town.depot(cell))
 		if road.is_empty():
 			return "Reconnect this garrison to the Hall"
+	return ""
+
+static func set_staff(town, cell: int, target: int) -> String:
+	var reason:=staffing_problem(town,cell,target)
+	if reason:return reason
+	var s:Dictionary=town.s
+	var b:Dictionary=s.sites[cell]
+	var assigned:=roster(s,cell,true)
+	if target<assigned.size():
+		var road:Array=town.route(cell,town.depot(cell))
 		# Keep veterans at their post. Extra guards become available on reaching home.
 		settle(assigned)
 		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)

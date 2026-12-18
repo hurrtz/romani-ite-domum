@@ -54,7 +54,16 @@ static func pending(town, preview: Dictionary) -> int:
 			n+=1
 	return n
 
-static func order(town, cell: int) -> String:
+static func doors(s:Dictionary,flag:int) -> Array:
+	var result:=[]
+	if not s.markers.has(flag):return result
+	for side in G.STEPS:
+		var site:int=flag-side
+		if Streets.Entrances.opens(s,site,flag) and not G.hall(s,site):
+			result.append(site)
+	return result
+
+static func order(town, cell: int, dismantle:=false) -> String:
 	var s: Dictionary=town.s
 	if not s.roads.has(cell):
 		return "Choose a flag or stretch of road"
@@ -80,6 +89,23 @@ static func order(town, cell: int) -> String:
 		for id in s.sites[site].get("crew",[]):
 			if preview.disconnected.has(s.people[id].home) or crosses(preview,s.people[id].path):
 				return "Wait for the fair hosts to go home"
+	# Check all homes and garrisons before changing even one shared
+	# entrance. Keep the network intact while its buildings are emptied.
+	var attached:=doors(s,cell) if dismantle else []
+	for site in attached:
+		var b:Dictionary=s.sites[site]
+		if not town.connected(site):
+			var refund:bool=b.ready and not b.closing and town.Book.COST[b.kind].values().any(func(n):return n>=2)
+			if refund or b.stock.values().any(func(n):return n>0):
+				return "Reconnect the entrance to return its supplies first"
+		if b.closing:continue
+		var why:String=town.retirement_problem(site,attached)
+		if why:return why
+	for site in attached:
+		if s.sites.has(site) and not s.sites[site].closing:
+			var why:String=town.retire(site)
+			if why:return why
+	if attached:preview=plan(town,targets)
 	s.cuts=targets
 	town.closing=preview
 	town.revision+=1
@@ -87,7 +113,7 @@ static func order(town, cell: int) -> String:
 	# a trip, its physical goods stay booked through the final delivery.
 	for key in s.freight.keys():
 		var q: Dictionary=s.freight[key]
-		if not q.aboard and q.runner<0 and affected(preview,q) and s.sites[q.to].kind!="stall":
+		if not q.aboard and q.runner<0 and affected(preview,q) and s.sites[q.to].kind!="stall" and not s.sites[q.from].closing:
 			s.freight.erase(key)
 	finish(town)
 	return ""
@@ -107,6 +133,10 @@ static func finish(town) -> void:
 		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path) or away(town,person,cut))):
 			town.Patrol.recall(town,flag)
 			if s.get("patrols",{}).has(flag):return
+	# A workshop may still be receiving its last materials or waiting
+	# for a free delivery slot. It owns this doorway until it is gone.
+	for site in cut.disconnected:
+		if s.sites[site].closing:return
 	if pending(town,cut): return
 	for g in s.guards:
 		if crosses(cut,g.path): return

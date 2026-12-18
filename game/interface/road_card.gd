@@ -202,21 +202,37 @@ static func confirm(on) -> void:
 	var sim=on.sim
 	var preview:=Works.plan(sim,{cell:true})
 	var raised: bool=sim.s.markers.has(cell)
-	var rect:=Rect2(on.size.x-400,148,382,378)
+	var names:PackedStringArray=[]
+	for site in Works.doors(sim.s,cell):
+		names.append(Book.NAMES[sim.s.sites[site].kind])
+	var extra:=0 if names.is_empty() else 92
+	var rect:=Rect2(on.size.x-400,148,382,378+extra)
 	var x: float=rect.position.x+22
 	var y: float=rect.position.y
 	on.window(rect,"Destroy flag?" if raised else "Clear this road?")
 	on.write("Shown in red",x,y+92,17,on.ORANGE,on.heavy)
-	on.lines("Clear the attached roads as far as the next flags. Keep the other flags and all buildings." if raised else "Remove this stretch between the two flags. Both flags stay in place.",x,y+121,330,16,on.IVORY,21)
+	if names:
+		on.lines("Dismantle " + ", ".join(names) + " and clear each road to the next flag. Other flags and Harbour Halls stay.",x,y+121,330,16,on.IVORY,21)
+		y+=42
+	else:
+		on.lines("Clear the attached roads as far as the next flags. Keep the other flags and all buildings." if raised else "Remove this stretch between the two flags. Both flags stay in place.",x,y+121,330,16,on.IVORY,21)
 	var paused: int=preview.disconnected.size()
 	var count: int=Works.pending(sim,preview)
-	var n: int=preview.lines.size()
+	var n:int=0
+	for index in preview.lines:
+		if Posts.road(sim.s,sim.s.carriers[index]):n+=1
 	var roads: String="1 stretch" if n==1 else "%d stretches"%n
 	var trips: String="1 trip affected" if count==1 else "%d trips affected"%count
 	on.write(roads+"  ·  "+trips,x,y+193,16,on.GOLD,on.heavy)
 	var effect: String="All connected buildings keep access"
 	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
-	on.write(effect,x,y+220,16,on.ORANGE if paused else on.MINT,on.heavy)
-	on.lines("Goods arrive first. The road stays until the crews walk home and mules reach the Hall.",x,y+252,329,15,on.FAINT,20)
-	on.button(Rect2(x,y+312,122,42),"Cancel","dismiss")
-	on.button(Rect2(x+132,y+312,204,42),"Destroy flag" if raised else "Clear this road","cutnow",true,"Remove the marked roads","remove")
+	if names:effect="Buildings to dismantle  ·  %d"%names.size()
+	on.write(effect,x,y+220,16,on.ORANGE if paused or names else on.MINT,on.heavy)
+	on.lines("Return supplies first. Crews and mules walk home before the roads disappear.",x,y+252,329,15,on.FAINT,20)
+	if names:
+		on.button(Rect2(x,y+312,336,39),"Remove flag but keep buildings","cutonly",false,"Keep their doors for reconnection")
+		y+=50
+	on.button(Rect2(x,y+312,112,42),"Cancel","dismiss")
+	var label:="Destroy flag" if raised else "Clear this road"
+	if names:label="Dismantle & clear"
+	on.button(Rect2(x+122,y+312,214,42),label,"cutnow",true,"Remove the marked roads","remove",15)

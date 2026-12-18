@@ -56,7 +56,7 @@ func choose(side: int, auto_road: bool) -> void:
 		if d==side or s.markers.has(site+d): continue
 		assert(town.add_flag(site+d)=="")
 	check(town)
-	assert(town.remove_road(flag)=="")
+	assert(town.remove_road(flag,true)=="")
 	assert(town.front(site)==flag and not town.connected(site) and not s.roads.has(flag))
 	assert(town.sections.ends.get(site,[]).is_empty())
 	assert(town.can_build(flag,"house",false).contains("entrance"))

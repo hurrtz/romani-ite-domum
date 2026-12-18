@@ -141,7 +141,7 @@ func exercise(with_mule: bool) -> void:
 	# while the eight parcels already there still reach their destination.
 	var cut:=Sim.new()
 	cut.restore(stopped)
-	assert(cut.remove_road(start)=="" and cut.closing and cut.s.freight.size()==8)
+	assert(cut.remove_road(start,true)=="" and cut.closing and cut.s.freight.size()==8)
 	for i in 800:
 		cut.advance()
 		assert(Store.new(cut.s).valid(cut.s))

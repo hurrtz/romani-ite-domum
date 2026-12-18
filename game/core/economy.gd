@@ -279,8 +279,10 @@ func source_for(dest: int, good: String) -> int:
 			nearest = i
 	return nearest
 
-func request(src: int, dst: int, good: String) -> void:
-	if src < 0 or not open_trip(src,dst) or not connected(src) or not connected(dst):
+func request(src: int, dst: int, good: String, salvage:=false) -> void:
+	if src<0 or not connected(src) or not connected(dst):return
+	# Salvage is part of the last traffic that must clear before the cut.
+	if not (salvage and s.sites[src].closing and G.hall(s,dst)) and not open_trip(src,dst):
 		return
 	var trip := route(src,dst)
 	assert(trip.size() >= 3)

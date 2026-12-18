@@ -135,3 +135,5 @@ flowchart LR
 **Decision · 2026-12-18.** Keep [flag-only sites](../view/plans.gd) in a separate cache so they never pass a building filter. Route the [two plot actions](sites_test.gd) through the same flag command as the road inspector. Only the mine and geology tools need markings for untested seams.
 
 **Decision · 2026-12-18.** Keep an uncommitted polyline on [the island screen](../island.gd). The pointer extends only the forecast. A click accepts that leg and Undo peels off one link, including links inside a long leg. The [flag card](road_card.gd) and R start at the selected pole. F or Enter commits open ground. Existing roads commit on contact. [Walk through](road_plan_test.gd) a bend, undo, cancellation, placing the end, splitting another road and a stale plan.
+
+**Decision · 2026-12-18.** Use the [same set of doors](../core/roadworks.gd) in the removal dialog, red map highlights and removal command. Put the combined order on the primary button. Keep the former disconnect operation available as a separate choice. [Verify](road_plan_test.gd) both cancellation and confirmation.

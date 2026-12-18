@@ -227,12 +227,13 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 		return 0
 	return staff if cell==change_cell else Garrison.roster(s,cell).size()
 
-func coverage(change_cell := -1, staff := 0) -> Dictionary:
+func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 	var land := {}
 	for hall in G.halls(s):
 		for cell in G.near(hall,HALL_RADIUS):
 			if s.land.has(cell):land[cell]=true
 	for cell in s.sites:
+		if cell in removing:continue
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
 			continue

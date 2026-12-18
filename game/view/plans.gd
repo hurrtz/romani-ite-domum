@@ -280,6 +280,8 @@ func _draw() -> void:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
 		clearance(sim,sim.Roadworks.plan(sim,{game.selected:true}),Color("ff634e"))
+		for site in sim.Roadworks.doors(sim.s,game.selected):
+			diamond(site,Color("ff634e"),3.5,true)
 	if game.tool=="build" and cell<0:cell=game.chosen_plot
 	if cell < 0 or game.modal != "":
 		return

@@ -21,7 +21,7 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 - [x] Slow pedestrian travel and match walking frames to distance travelled. Check crowded streets, slopes and turns.
 - [x] Have carriers approach the actual goods slot, put the load down, leave it stationary and pick it up at the same point. Return to the idle position or leave directly for the next job.
 - [x] Make road building the first flag action. Let the player lay and undo individual sections, finishing at a flag or road or by adding a flag.
-- [ ] Removing a building's entrance flag should also dismantle its building by default. Check shared flags, active deliveries, crews and goods.
+- [x] Removing a building's entrance flag should also dismantle its building by default. Check shared flags, active deliveries, crews and goods.
 
 ## Mac playtest 0.21.0 · 2026-12-18
 

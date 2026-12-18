@@ -166,15 +166,16 @@ func barter(good:String) -> String:
 	receive(hall,{good:1})
 	return ""
 
-func retire(cell: int) -> String:
+func remove_road(cell:int, keep_buildings:=false) -> String:
+	return Roadworks.order(self,cell,not keep_buildings)
+
+func retirement_problem(cell:int, removing:=[]) -> String:
 	if G.hall(s,cell) or not s.sites.has(cell):
 		return "Choose a workshop or cottage"
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
 		return "Already being cleared"
-	if Fair.active(s,cell):
-		var problem:=Fair.cancel(self,cell)
-		if problem:return problem
+	if Fair.locked(s,cell):return "Wait for the fair to finish"
 	if b.has("family"):
 		if s.people.size()<=b.family.size():
 			return "Keep one home for your residents"
@@ -182,9 +183,16 @@ func retire(cell: int) -> String:
 			if s.people[id].phase=="watch":
 				return "This is a guard’s home"
 	if b.kind in Book.GARRISONS and b.ready:
-		var reason := Garrison.set_staff(self,cell,0)
-		if reason != "":
-			return reason
+		return Garrison.staffing_problem(self,cell,0,removing)
+	return ""
+
+func retire(cell:int) -> String:
+	var problem:=retirement_problem(cell)
+	if problem:return problem
+	var b:Dictionary=s.sites[cell]
+	if Fair.active(s,cell):Fair.cancel(self,cell)
+	if b.kind in Book.GARRISONS and b.ready:
+		Garrison.set_staff(self,cell,0)
 	if b.ready:
 		for good in Book.COST[b.kind]:
 			var salvage := floori(Book.COST[b.kind][good] * 0.5)
@@ -227,7 +235,7 @@ func finish_salvage() -> void:
 				for n in range(available(cell, good)):
 					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
-					request(cell, depot(cell), good)
+					request(cell, depot(cell), good,true)
 		for index in sections.ends.get(cell,[]):
 			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:
