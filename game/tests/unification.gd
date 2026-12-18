@@ -51,7 +51,9 @@ static func expand(sim) -> void:
 			if Watch.marching(sim.s,site) and Watch.roster(sim.s,site,true).size()>6:
 				continue
 			assert(Watch.set_staff(sim,site,6)=="")
-	Layout.tools(sim,16)
+	# A field survey can finish on any tick. This caller already samples
+	# the tool requests once every ten ticks.
+	Layout.tools(sim,16,true)
 	if not sim.s.sites.has(G.at(-3,6)) and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:

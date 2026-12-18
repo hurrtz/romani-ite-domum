@@ -17,10 +17,14 @@ var stops := []
 var stage := 0
 
 static func place(sim, kind: String) -> int:
+	if kind in Sim.Geology.MINES:
+		preload("shift.gd").survey(sim,G.at(-1,6))
 	var site := -1
 	var stop := -1
 	var best := INF
 	for cell in sim.open_land:
+		# Keep working clearings available for the next replanting.
+		if sim.s.stumps.has(cell) or (sim.s.campaign.port==4 and cell in [G.at(-4,-1),G.at(-3,-1),G.at(-4,0)]):continue
 		if cell==G.at(4,-1) and kind!="light" and sim.s.campaign.port in [0,4]:
 			continue
 		if kind not in Sim.Book.COASTAL and G.coast(sim.s.land,cell):

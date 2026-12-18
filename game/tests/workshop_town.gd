@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Shift=preload("shift.gd")
 const G = preload("../core/grid.gd")
 # An ordinary starter layout. Use the same construction commands as a player,
 # including spurs to the main street. The two coasts stay open for the charter.
@@ -17,6 +18,7 @@ static func plan(town) -> void:
 	# Keep new meadows for future workshops, renewing the original woodland.
 	var hut:int=town.of_kind("forester")
 	if hut>=0:town.Forester.cycle(town.s.sites[hut])
+	Shift.survey(town,G.at(-3,-4))
 	for road in [[-1,1,-1,-2],[-1,-2,-4,-2],[3,1,3,-3],[1,3,-2,3],[1,3,4,3],
 		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-4,4]]:
 		var result: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
@@ -78,9 +80,9 @@ static func entrance(town, cell: int) -> void:
 
 # A player can use free tool crates for equipment even while other
 # goods are on the road. Do not spend one for a merely busy expert.
-static func tools(town, guards:=4) -> void:
+static func tools(town, guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
-	if s.tick%10!=1 or town.available(G.HOME,"tools")<=0: return
+	if (not sampled and s.tick%10!=1) or town.available(G.HOME,"tools")<=0: return
 	for b in s.sites.values():
 		if not b.has("lacking"): continue
 		var kit: String=b.lacking
@@ -150,6 +152,8 @@ static func northern_road(town, invitations: Array) -> void:
 	for row in NORTH_ROADS:
 		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
 		assert(not why,str([row,why]))
+	Shift.survey(town,G.at(-6,-3))
+	Shift.survey(town,G.at(-6,-8))
 	develop(town,[[-6,-3,"mine"]])
 	develop(town,NORTH)
 	# A peaceful settlement leaves the treasure on the ridge undisturbed.

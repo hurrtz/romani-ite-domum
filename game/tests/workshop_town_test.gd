@@ -21,7 +21,7 @@ func _init() -> void:
 		Layout.tools(sim)
 		# Secure the iron miner's pick before a second stonecutter
 		# can spend it. The toolsmith needs iron to supply another.
-		if not expanded and sim.s.made.has("ore") and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5)]):
+		if not expanded and sim.s.made.has("ore") and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5),Town.G.at(-9,6)]):
 			Layout.southern_road(sim)
 			for kind in ["curer","quartermaster"]:sim.s.sites[sim.of_kind(kind)].priority=true
 			Layout.develop(sim,[[-3,6,"terrace"]])

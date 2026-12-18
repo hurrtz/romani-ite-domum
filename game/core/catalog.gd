@@ -74,7 +74,7 @@ const DESCRIPTIONS := {
 	"dyer":"Sets the colour of madder in cloth with salt.",
 	"tailor":"Cuts and stitches wool-lined coats for the fair.",
 	"loft":"Sews long pennants and fits the brass rings.",
-	"copperpit":"Digs copper ore near a granite outcrop.",
+	"copperpit":"Needs a proven copper seam. Send a geologist from a flag.",
 	"smeltery":"Smelts the ore and pours copper into moulds.",
 	"compassmaker":"Mounts iron needles in copper under glass.",
 	"chartroom":"Plots the sea route on a fresh roll of paper.",
@@ -122,7 +122,7 @@ const DESCRIPTIONS := {
 	"tanner":"Soaks raw hides and stretches them into leather.",
 	"stable":"Trains pack mules to pair up on busy roads.",
 	"kiln":"Turns a log into charcoal for the metal trades.",
-	"mine":"Feeds miners bread to bring up iron ore near rock.",
+	"mine":"Needs a proven iron seam. Send a geologist from a flag.",
 	"foundry":"Smelts iron ore with charcoal into iron bars.",
 	"smith":"Forges tools from iron and wooden handles.",
 	"pan":"Washes gold from rock with water. The crew eats fish.",
@@ -258,7 +258,7 @@ const STAGES := [
 ]
 const LAUNCH_REWARD := 60
 const COASTAL := ["sandpit", "pier", "wharf", "light", "yard", "saltern"]
-const RESOURCE := {"lodge":"tree","quarry":"rock","mine":"rock","copperpit":"rock","pan":"rock","apiary":"tree"}
+const RESOURCE := {"lodge":"tree","quarry":"rock","pan":"rock","apiary":"tree"}
 const FEAST := {"honey":1,"ale":1}
 const BANQUET := {"meal":2,"cider":1}
 const SERVICE := [

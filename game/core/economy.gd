@@ -605,9 +605,11 @@ func advance() -> void:
 	Woodland.grow(s)
 	Wildlife.advance(s)
 	Residents.advance(self)
+	if s.has("patrols"):Patrol.advance(self)
 	PackTrains.advance(self)
 	if s.tick%5==1:
 		var pool:=Hiring.new(s)
+		for flag in s.get("patrols",{}):Patrol.offer(self,pool,flag)
 		Assignments.hire(self,pool)
 		Posts.staff(self,pool)
 	walk()

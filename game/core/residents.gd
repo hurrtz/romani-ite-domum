@@ -137,7 +137,8 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	p.seat=seat
 	p.role=role
 	p.duty=duty
-	if duty!="flag": p.kind=s.sites[cell].kind
+	if duty=="field":p.kind="hunter" if role=="Scout" else "quarry"
+	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
@@ -239,5 +240,5 @@ static func advance(town) -> void:
 			"out","post":
 				p.phase="ready"
 				p.erase("outing")
-				if p.duty!="flag":
+				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat

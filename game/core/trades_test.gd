@@ -5,7 +5,7 @@ const Trades = preload("trades.gd")
 const Art = preload("../art/equipment.gd")
 
 func _init() -> void:
-	var jobs := {Trades.WATCH:true}
+	var jobs := {Trades.WATCH:true,"Scout":true,"Geologist":true}
 	for kind in Book.NAMES:
 		var list := Trades.workshop(kind).duplicate()
 		if kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in ["hall","light"]:

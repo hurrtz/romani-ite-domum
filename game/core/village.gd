@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Blueprint = preload("blueprints.gd")
+const Patrol=preload("patrol.gd")
+const Geology=preload("geology.gd")
 const Vision=preload("vision.gd")
 const Lots = preload("building_sites.gd")
 const Relief=preload("relief.gd")
@@ -49,6 +51,7 @@ var crossings := {}
 var footpaths := {}
 var revision := 0
 var notices := []
+var veins:={}
 var exploring:={}
 var sight_revision:=0
 var revealed:=false
@@ -75,6 +78,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	}
 	if original:s.original_coast=true
 	Relief.start(s)
+	veins=Geology.formations(s)
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
@@ -295,6 +299,7 @@ func field_trips() -> Dictionary:
 		if trips.get(p.site)==p.outing.trail:continue
 		var key:int=p.site if not trips.has(p.site) else -1-p.id
 		trips[key]=p.outing.trail
+	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	if s.mission:trips[s.mission.post]=s.mission.route
 	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
@@ -345,6 +350,9 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if crossings.has(cell):
 		var existing: String = s.sites[crossings[cell]].kind
 		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
+	if kind in Geology.MINES:
+		var problem:=Geology.issue(self,cell,kind)
+		if problem:return problem
 	if kind in Book.COASTAL and not G.coast(s.land, cell):
 		return "Choose a plot beside the sea"
 	if kind in ["lodge","quarry"]:

@@ -88,6 +88,12 @@ static func finish(town) -> void:
 	var cut: Dictionary=town.closing
 	if not cut: return
 	var s: Dictionary=town.s
+	for flag in s.get("patrols",{}).keys():
+		var trip:Dictionary=s.patrols[flag]
+		var person:Dictionary=s.people.get(trip.person,{})
+		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path))):
+			town.Patrol.recall(town,flag)
+			if s.get("patrols",{}).has(flag):return
 	if pending(town,cut): return
 	for g in s.guards:
 		if crosses(cut,g.path): return

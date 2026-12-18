@@ -73,6 +73,7 @@ const LABELS := {
 # A tools crate is a trade good. A fitted tool belongs to a particular
 # resident after collection, even when two professions use the same type.
 const KIT := {
+	"Geologist":"chisel","Scout":"bow",
 	"Surveyor":"spade","Carpenter":"hammer","Roofer":"mallet","Rigger":"block","Mason":"chisel",
 	"Woodcutter":"axe","Sawyer":"saw","Carriage hand":"hook","Forester":"hoe","Hunter":"bow",
 	"Fisher":"rod","Stonecutter":"pick","Farmer":"sickle","Shepherd":"shears","Baker":"peel",

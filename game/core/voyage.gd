@@ -34,12 +34,15 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 
 func restore(state: Dictionary) -> void:
 	s = state
+	veins=Geology.formations(s)
+	revealed=false
 	s.mode = s.get("mode","village")
 	reindex()
 	rival = null
 	if s.mode == "race":
 		rival = Guild.new()
 		rival.s = s.opponent
+		rival.veins=Geology.formations(rival.s)
 		rival.reindex()
 
 func advance() -> void:

@@ -75,10 +75,12 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.duty=="watch" and p.role==Trades.WATCH and p.trade==Trades.WATCH and p.site==G.HOME
 	if p.duty=="flag":
 		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
-	if p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
+	if p.duty=="field":
+		if p.role not in ["Scout","Geologist"] or p.seat!=0 or p.get("kind")!=("hunter" if p.role=="Scout" else "quarry"):return false
+	elif p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
 		return false
 	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
-	if p.seat>=jobs.size() or p.role!=jobs[p.seat]: return false
+	if p.duty!="field" and (p.seat>=jobs.size() or p.role!=jobs[p.seat]): return false
 	if p.phase in ["fetch","collect"]:
 		if p.trade!="" or p.role not in Trades.KIT: return false
 		var kit: String=Trades.KIT[p.role]
@@ -228,6 +230,7 @@ static func valid(s: Dictionary) -> bool:
 		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
 	var assigned:={}
 	if not households(s,assigned) or not posts(s,assigned) or not guards(s,assigned): return false
+	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
 	return animals(s,graph) and teams(s)

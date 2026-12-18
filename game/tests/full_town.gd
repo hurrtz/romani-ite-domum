@@ -16,7 +16,6 @@ static func play(origin: int) -> RefCounted:
 	var disk := Disk.new()
 	for i in 63000:
 		sim.advance()
-		Plan.Layout.tools(sim,16)
 		if i%10 != 0:
 			continue
 		Plan.expand(sim)
