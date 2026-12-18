@@ -107,7 +107,7 @@ func top() -> void:
 		town_size -= 1
 	write(sim.town_name(), 94, 48, town_size, IVORY, display)
 	write("Day %d  ·  %s" % [sim.day(), SEASONS[sim.season()]], 94, 70, 15, GOLD, heavy)
-	var items: Array = ["person"] + Book.SHELVES[game.shelf] + ["shell"]
+	var items: Array = ["person"] + Book.SHELVES[game.shelf]
 	var mid := Rect2(252, 16, size.x-252-274, 59)
 	border(mid)
 	var bw := (mid.size.x-58) / items.size()
@@ -123,18 +123,15 @@ func top() -> void:
 			number = sim.s.people.size()
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
 			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
-		elif icon == "shell":
-			number = sim.s.shells
-			title = "Shells for trade"
 		else:
 			title += "  ·  %d in the hall  ·  View supply" % sim.amount(G.HOME, icon)
 		var slot := Rect2(x, 23, bw, 45)
 		if register(slot, "census" if icon=="person" else ("stock/"+icon if Book.GOODS.has(icon) else "ledger"), title):
 			plate(slot, OCEAN)
-		if i == 1 or i == items.size()-1:
+		if i == 1:
 			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)
 		Pen.icon(self, icon, Vector2(x + bw * 0.29, 45), 31)
-		write(str(number), x + bw*0.52, 52, 19, GOLD if i in [0,items.size()-1] else IVORY, heavy)
+		write(str(number), x + bw*0.52, 52, 19, GOLD if i==0 else IVORY, heavy)
 	var time := Rect2(size.x-262, 16, 244, 59)
 	border(time)
 	var pause:String="Pause" if game.speed else "Resume"

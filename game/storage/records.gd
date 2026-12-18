@@ -88,7 +88,7 @@ static func base(s: Variant) -> bool:
 			return false
 	if s.has("last_supplier") and (not s.last_supplier is int or s.last_supplier<0 or s.last_supplier>=G.COUNT):
 		return false
-	for field in ["tick","chapter","orders","shells","deliveries","eaten"]:
+	for field in ["tick","chapter","orders","deliveries","eaten"]:
 		if not s.get(field) is int or s[field]<0:
 			return false
 	if not s.get("ribbon") is bool or s.chapter > 7 or s.ribbon != (s.chapter == 7):

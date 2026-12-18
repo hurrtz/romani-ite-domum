@@ -17,19 +17,19 @@ func run() -> void:
 		var b: Dictionary=sim.s.sites[cell]
 		assert(b.ready)
 		var item: String=["board","fish","log","stone"][i]
-		# One rod feeds the village first. Sell spare grain to equip a
-		# second fisher and earn a real surplus instead of seeding fish.
+		# Exchange grain for planks and trade spare planks for a real
+		# tool crate before equipping the second fisher.
 		if item=="fish":
 			assert(sim.build(G.at(4,2),"pier")=="")
-			assert(sim.s.equipment.rod==0 and sim.buy("tools")=="Not enough shells")
 			assert(sim.Surplus.list_goods(sim,cell,"grain",4)=="")
 			assert(Shift.until(sim,func():return b.output==1,2600))
 			assert(sim.Surplus.list_goods(sim,cell,"",4)=="")
-			assert(sim.buy("tools")=="")
+			assert(Shift.until(sim,func():return sim.available(G.HOME,"board")>=4,1600))
+			assert(sim.barter("tools")=="")
 			assert(sim.Residents.fit(sim,"rod")=="")
 		assert(Shift.until(sim,func():return sim.available(G.HOME,item)>=6,9500),item)
 		if item=="fish":
-			assert(sim.s.people.values().filter(func(p):return p.trade=="Fisher").size()==2)
+			assert(Shift.until(sim,func():return sim.s.people.values().filter(func(p):return p.trade=="Fisher").size()==2))
 			assert(sim.s.eaten>=6 and sim.s.made.fish>6)
 		var sales: int=b.output
 		assert(sim.Surplus.list_goods(sim,cell,item,4)=="")
@@ -56,7 +56,7 @@ func run() -> void:
 				sim.s.tick=dusk
 				await frame(label)
 				sim.s.tick=tick
-		assert(track==["quill","stitch","coins","wheel"] and b.output==sales+1,item)
+		assert(track==["quill","stitch","page","wheel"] and b.output==sales+1,item)
 		for f in 2600:
 			sim.advance()
 			if b.progress>4.5:break

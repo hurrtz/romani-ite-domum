@@ -262,7 +262,7 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 static func report(m: Dictionary, e: Dictionary, town) -> String:
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
-		"caravan": return "%s  ·  %s and %d shells" % [name,Book.label(Exchange.deal(e).bring),Exchange.payment(e,town)]
+		"caravan": return name+"  ·  "+Book.label(Exchange.deal(e).bring)
 		"medal": return "%s games, 3–%d  ·  Medals and up to 2 XP each" % [name,m.rounds.size()-3]
 		"rematch": return "%s games  ·  Hosts won %d–3" % [name,score(m)]
 		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
@@ -295,7 +295,6 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	if m.choice=="caravan":
 		for good in m.pack:
 			stock[good] = stock.get(good,0)+m.pack[good]
-		s.shells += Exchange.payment(e,town)
 		e.trades = e.get("trades",0)+1
 		return
 	e.resolved = s.tick
@@ -310,8 +309,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):
 		s.united_tick = s.tick
-		s.shells += 70
-		town.notify("The four shores are united  ·  +70 shells","united")
+		town.notify("The four shores are united","united")
 	town.reindex()
 
 static func advance(town) -> void:

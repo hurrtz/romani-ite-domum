@@ -69,17 +69,17 @@ static func details(sim, cell: int) -> String:
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.Fair.active(sim.s,cell)
-			return sim.Fair.EVENTS[f.guest].name+"   ·   %d shells"%sim.Fair.PAY if f else "Fairs held here   ·   %d"%b.output
+			return sim.Fair.EVENTS[f.guest].name+"   ·   Tool crate" if f else "Fairs held here   ·   %d"%b.output
 		"stall":
-			return "%d goods sold   ·   %d shells earned"%[sim.Surplus.LOT*b.output,b.sale.paid]
+			return "%d goods traded"%[sim.Surplus.LOT*b.output]
 		"factor":
 			if b.order<0:
 				return "Orders fulfilled here   ·   %d" % b.output
 			var order: Dictionary = sim.paying(Book.COMMISSIONS[b.order])
-			return "%s   ·   %d shells   ·   %s" % [order.name,order.pay,"Repeat" if b.repeat else "Once"]
-		"market": return sim.contract().name + "   ·   %d shells" % sim.contract().pay
+			return "%s   ·   %s   ·   %s" % [order.name,Book.label(order.bring),"Repeat" if b.repeat else "Once"]
+		"market": return sim.contract().name + "   ·   "+Book.label(sim.contract().bring)
 		"inn": return "Order   ·   %s for %d s   ·   %d served" % [sim.menu(b).name,sim.menu(b).seconds,b.output]
-		"wharf": return sim.order().name + "   ·   %d shells" % sim.order().pay
+		"wharf": return sim.order().name + "   ·   "+Book.label(sim.order().bring)
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d residents   ·   %d deliveries" % [sim.s.people.size(),sim.s.deliveries]
@@ -316,7 +316,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var full: String=sim.full_store(cell)
 			if full and not on.game.watching:
 				var where:=Selling.outlet(sim,full)
-				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Make room for "+Book.GOODS[full].to_lower(),"shell",15)
+				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Make room for "+Book.GOODS[full].to_lower(),"barter",15)
 			else:
 				on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="lodge" and not on.game.watching:
@@ -396,7 +396,7 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			on.button(row,"Voyage record" if sailed else "Island charter","crossing" if sailed else "charter")
 		else:
 			if b.ready and b.kind=="stall":
-				on.button(Rect2(p,Vector2(159,36)),"Sale terms" if b.sale.good else "Choose goods","selling",true,"Select the good to sell and how much to keep","shell",15)
+				on.button(Rect2(p,Vector2(159,36)),"Sale terms" if b.sale.good else "Choose goods","selling",true,"Select the good to sell and how much to keep","barter",15)
 			else:
 				on.button(Rect2(p,Vector2(159,36)),"High priority","priority",b.priority,"Deliver here first")
 			on.button(Rect2(p+Vector2(167,0),Vector2(159,36)),"Resume" if b.paused else "Pause work","hold",b.paused)

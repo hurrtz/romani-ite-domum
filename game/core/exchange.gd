@@ -6,24 +6,24 @@ const Atlas = preload("landmarks.gd")
 # loan to the caravan and always comes home with the return shipment.
 const DEALS := [
 	[
-		{"name":"The winter table","send":{"cheese":2,"cider":2},"bring":{"tools":2},"pay":8},
-		{"name":"Foundry lunch","send":{"meal":3,"salt":2},"bring":{"iron":3},"pay":6},
-		{"name":"Arcade stalls","send":{"pot":3,"cloth":2},"bring":{"ore":4},"pay":12}
+		{"name":"The winter table","send":{"cheese":2,"cider":2},"bring":{"tools":2}},
+		{"name":"Foundry lunch","send":{"meal":3,"salt":2},"bring":{"iron":3}},
+		{"name":"Arcade stalls","send":{"pot":3,"cloth":2},"bring":{"ore":4}}
 	],
 	[
-		{"name":"The dyers’ fair","send":{"pot":2,"salt":3},"bring":{"leather":3},"pay":6},
-		{"name":"River festival","send":{"meal":2,"cider":2},"bring":{"coin":2},"pay":7},
-		{"name":"Orchard market","send":{"fruit":4,"cheese":2},"bring":{"gold":2},"pay":6}
+		{"name":"The dyers’ fair","send":{"pot":2,"salt":3},"bring":{"leather":3}},
+		{"name":"River festival","send":{"meal":2,"cider":2},"bring":{"coin":2}},
+		{"name":"Orchard market","send":{"fruit":4,"cheese":2},"bring":{"gold":2}}
 	],
 	[
-		{"name":"Cured for the crossing","send":{"salt":4,"pot":2},"bring":{"fish":5},"pay":7},
-		{"name":"Carpenters’ supper","send":{"meal":2,"milk":3},"bring":{"board":5},"pay":5},
-		{"name":"The long tide","send":{"cider":2,"bread":3},"bring":{"mule":1},"pay":10}
+		{"name":"Cured for the crossing","send":{"salt":4,"pot":2},"bring":{"fish":5}},
+		{"name":"Carpenters’ supper","send":{"meal":2,"milk":3},"bring":{"board":5}},
+		{"name":"The long tide","send":{"cider":2,"bread":3},"bring":{"mule":1}}
 	],
 	[
-		{"name":"Harvest feast","send":{"meal":2,"fruit":2},"bring":{"grain":5},"pay":9},
-		{"name":"Garden gathering","send":{"cheese":2,"cider":1},"bring":{"cloth":3},"pay":5},
-		{"name":"Pots for the pantry","send":{"pot":3,"honey":2},"bring":{"ration":4},"pay":5}
+		{"name":"Harvest feast","send":{"meal":2,"fruit":2},"bring":{"grain":5}},
+		{"name":"Garden gathering","send":{"cheese":2,"cider":1},"bring":{"cloth":3}},
+		{"name":"Pots for the pantry","send":{"pot":3,"honey":2},"bring":{"ration":4}}
 	]
 ]
 
@@ -36,9 +36,6 @@ static func packs(e: Dictionary, home: bool) -> Dictionary:
 	var goods: Dictionary = (offer.bring if home else offer.send).duplicate()
 	goods.mule = goods.get("mule",0)+1
 	return goods
-
-static func payment(e: Dictionary, town) -> int:
-	return town.paying(deal(e)).pay
 
 static func uses(good: String) -> bool:
 	if good=="mule":

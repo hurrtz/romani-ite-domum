@@ -190,7 +190,7 @@ The [sails](brush.gd) rotate in the receding plane of the mill wall. Project the
 
 **Decision · 2026-12-17.** For work that remains on the bench, use the same material pose without attendants after the crew goes home. One [sheet](../../artwork/yard.mjs) can serve all four communities and identical frames share space. Use the existing fraction of the order. The [pause check](homeward_test.gd) follows a batch from a full crew to an empty yard, restores both views and checks the stock, returning staff and final payment.
 
-**Decision · 2026-12-17.** Give the [market](merchants.gd) a numbered place for every unit of each contract, independent of delivery order. Clip the icon to the actual edge of the moving blind. Draw the tether on the existing halter and count payment from the contract quote. Neither the display nor a save can spend the stock or earn extra shells.
+**Decision · 2026-12-17.** Give the [market](merchants.gd) a numbered place for every unit of each contract, independent of delivery order. Clip the icon to the actual edge of the moving blind. Draw the tether on the existing halter and draw return goods from the contract. The simulation owns the one handover at completion.
 
 **Decision · 2026-12-17.** Use two [inn scenes](../../artwork/taproom.mjs) with the same [footprints](frames_test.gd) and clock. Select the crew and table by the requested menu during preparation, then use the served menu and existing expiry tick, including after a change of order. The extra set of frames keeps the serving hands, spoon and moving dishes together. No timer or inventory is held in the view.
 

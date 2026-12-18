@@ -27,13 +27,12 @@ func _init() -> void:
 			town.revealed=true
 			var plan:=town.landing(hall)
 			var people:int=s.people.size()
-			var shells:int=s.shells
 			var tools:Dictionary=s.equipment.duplicate()
 			assert(plan.kind=="terrace" and town.found_hall(hall)=="")
 			assert(town.found_hall(hall)!="" and town.retire(hall)!="")
 			assert(town.count("hall")==2 and s.sites[hall].stock==s.sites[G.HOME].stock)
 			assert(not is_same(s.sites[hall].stock,s.sites[G.HOME].stock))
-			assert(s.shells==shells*2 and s.team==4 and s.mules[3].home==hall)
+			assert(not s.has("shells") and s.team==4 and s.mules[3].home==hall)
 			assert(s.people.size()==people+20 and s.guards.size()==8)
 			for k in tools:assert(s.equipment[k]==tools[k]*2)
 			town.revealed=false

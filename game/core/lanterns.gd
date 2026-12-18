@@ -20,7 +20,7 @@ const PORTS := [
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
 			["charter",3,"Bake six loaves and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and house two families beyond the first cottage."],
 			["charter",6,"Supply three trading ships","cloth","track","Build a quay on the coast. Add a sheepfold and a loom to make cloth for the ships."],
-			["charter",7,"Light the headland","shell","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
+			["charter",7,"Light the headland","barter","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
 		]
 	},
 	{

@@ -236,7 +236,7 @@ const LINES := {
 		["Cook","With that new trick, we can bake much faster!",preload("voice/lantern_nights-0.wav"),"cook"],
 	],
 	"after_fair": [
-		["Steward","Twenty-six shells from the fair. Well done!",preload("voice/after_fair-0.wav"),"envoy"],
+		["Steward","Our guests brought a crate of tools for the town.",preload("voice/after_fair-0.wav"),"envoy"],
 	],
 	"milestone": [
 		["Steward","One step closer to the lighthouse.",preload("voice/milestone-0.wav"),"steward"],

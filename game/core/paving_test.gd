@@ -27,15 +27,15 @@ func _init() -> void:
 	var time: int = town.journey(G.HOME,workshop).time
 	assert(town.upgrade_road(G.HOME) != "")
 	assert(town.upgrade_road(first) == "")
-	assert(town.s.shells == 6 and town.s.paving.has(first))
+	assert(town.amount(G.HOME,"stone")==7 and town.s.paving.has(first))
 	assert(town.journey(G.HOME,workshop).time == time-4)
 	assert(town.upgrade_road(first) != "")
-	assert(town.s.shells == 6 and town.s.freight[0].path == before)
+	assert(town.amount(G.HOME,"stone")==7 and town.s.freight[0].path == before)
 	var last := G.at(1,3)
 	assert(town.upgrade_road(last) == "")
 	assert(town.remove_road(last) == "")
 	assert(not town.s.paving.has(last))
-	town.s.shells = 0
+	town.s.sites[G.HOME].stock.stone=0
 	assert(town.upgrade_road(G.at(1,2)) != "")
 	print("PASS road works, payment, route choice and clearance")
 	quit()

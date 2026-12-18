@@ -71,11 +71,11 @@ function cart(s,x,y,phase,tie){
   })
 }
 
-function shell(s,x,y){
+function receipt(s,x,y){
   at(s,x,y,()=>s.fine(()=>{
-    s.ellipse(0,0,6,5,ink);s.ellipse(0,-1,5,4,0xe79450)
-    for(const u of [-4,-2,0,2,4])s.line(0,3,u,-4+Math.abs(u)*.55,shine)
-    s.line(-2,3,2,3,light);s.dot(-3,-3,0xffffff)
+    s.poly([[-5,-4],[4,-5],[6,3],[-4,5]],0xffe6aa,ink)
+    s.line(-3,-2,2,-3,wood);s.line(-2,0,3,-1,wood)
+    s.ellipse(2,2,2,2,0x8e3831);s.dot(2,1,0xfc945d)
   }))
 }
 
@@ -107,7 +107,7 @@ function bazaar(s,n,f,t){
   const taken=point([-21,-17],[-25,-14],till)
   const lean=ease(.25,.5,t)-ease(.55,.7,t)
   actor(s,n,3,f,[-36+lean*3,-1],{near:tillHand,far:[tillHand[0]+2,-21-step],dip:2+step,lean:2+lean,nod:lean,grips:1},()=>{
-    if(t>=.51)shell(s,...taken)
+    if(t>=.51)receipt(s,...taken)
     if(t<.27){
       s.line(-20,-14,tillHand[0],tillHand[1]-8,wood)
       s.line(tillHand[0]-1,tillHand[1]-6,tillHand[0]+2,tillHand[1]-10,shine)
@@ -125,7 +125,7 @@ function bazaar(s,n,f,t){
   const cast=s.cast
   s.cast=null
   actor(s,n,7,round((gx+51)*.37),[gx,gy],{near:gripA,far:gripB,left,step:t<.3||push>.15,lean:1+push,dip:2+step,grips:1},()=>{
-    if(t<.51)shell(s,gripA[0]+side,gripA[1]-1)
+    if(t<.51)receipt(s,gripA[0]+side,gripA[1]-1)
     if(push>=1)shaft(s,gripA,[cx-12,cy-11])
   })
   s.cast=cast

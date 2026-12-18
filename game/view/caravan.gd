@@ -75,8 +75,6 @@ static func meet(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 			haul(on,saddle,deliver,age/.52,outbound[i])
 		else:
 			haul(on,deliver,receive,(age-.52)/.6,outbound[i])
-	if t>=2.67 and t<3.51:
-		haul(on,receive,deliver,(t-2.67)/.84,"shell")
 	if returning!="mule" and t>=3.51 and t<4.76:
 		if t<4.09:
 			haul(on,receive,deliver,(t-3.51)/.58,returning)

@@ -28,11 +28,10 @@ func run() -> void:
 				await frame("repeat")
 		b.stock = order.cargo.duplicate()
 		Shift.staff(sim,cell)
-		var balance: int = sim.s.shells
 		for i in 140:
 			sim.work(cell)
 		assert(b.order==-1 and b.output==index+1)
-		assert(sim.s.shells==balance+order.pay)
+		for good in order.bring:assert(sim.amount(cell,good)==order.bring[good])
 		await frame("paid")
 	hit("merchants")
 	await frame("again")

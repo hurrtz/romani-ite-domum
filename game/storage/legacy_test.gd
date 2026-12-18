@@ -70,7 +70,7 @@ func _init() -> void:
 		assert((game.rival!=null)==race)
 		for town in ([game,game.rival] if race else [game]):
 			var s: Dictionary = town.s
-			assert(s.culture==0 and s.tick==32 and s.shells==5)
+			assert(s.culture==0 and s.tick==32 and not s.has("shells"))
 			assert(s.carriers.size()==town.sections.lines.size())
 			assert(s.freight.size()==2 and s.freight[0].cursor==1 and s.freight[1].cursor==0)
 			assert(town.total_stock().log==7 and town.total_stock().stone==11)

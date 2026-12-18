@@ -74,7 +74,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	s = {
 		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
-		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "shells": 8, "orders": 0, "deliveries": 0,
+		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
 		"ribbon": false
 	}
@@ -446,7 +446,6 @@ func found_hall(cell:int) -> String:
 	Streets.lay(s,[cell,plan.flag,plan.home])
 	var opening:Dictionary=(Options.SHORE if s.mode=="shore" else Options.VILLAGE)[s.options.supplies]
 	s.sites[cell].stock=opening.goods.duplicate()
-	s.shells+=opening.shells
 	var tools:=Trades.tools()
 	for kit in tools:s.equipment[kit]+=tools[kit]
 	for i in 2:
@@ -481,12 +480,23 @@ func pave(first: int, last: int) -> String:
 	reindex()
 	return ""
 
+func amount(cell: int, good: String) -> int:
+	return s.sites[cell].stock.get(good, 0)
+
+func available(cell: int, good: String) -> int:
+	var left := amount(cell, good)
+	for person in s.freight.values():
+		if person.from == cell and not person.aboard and person.good == good:
+			left -= 1
+	return left
+
 func upgrade_road(cell: int) -> String:
 	if not s.roads.has(cell) or s.paving.has(cell):
 		return "Choose an unpaved road"
-	if s.shells < PAVING_COST:
-		return "Not enough shells"
-	s.shells -= PAVING_COST
+	var hall:=depot(cell)
+	if available(hall,"stone")<PAVING_COST:
+		return "Keep %d stone free at the Hall"%PAVING_COST
+	s.sites[hall].stock.stone-=PAVING_COST
 	s.paving[cell] = true
 	paths.clear()
 	revision += 1

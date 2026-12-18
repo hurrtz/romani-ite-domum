@@ -14,7 +14,6 @@ func _init() -> void:
 		Partner.ally(sim,pair,method)
 		var declaration: Dictionary = pair.place.duplicate(true)
 		var before := sim.total_stock()
-		var shells: int = sim.s.shells
 		var sentry: Dictionary = sim.s.guards[3].duplicate()
 		assert(Party.begin(sim,pair.cell,pair.post,"games",4)!="")
 		assert(Party.begin(sim,pair.cell,pair.post,"games",2,[1,1])!="")
@@ -35,7 +34,7 @@ func _init() -> void:
 			for id in crew:
 				assert(sim.s.guards[id].medals==i+1)
 			assert(sim.total_stock()==before)
-			assert(sim.s.shells==shells and sim.relics.size()==1)
+			assert(not sim.s.has("shells") and sim.relics.size()==1)
 		assert(Watch.rank(sim.s.guards[1])==4)
 		for key in declaration:
 			assert(pair.place[key]==declaration[key])

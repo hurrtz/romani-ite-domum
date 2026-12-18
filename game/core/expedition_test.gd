@@ -114,7 +114,7 @@ func explore() -> void:
 	for id in 3:
 		prepare(id)
 		var count_before: int = town.manifest_limit()
-		var order: int = town.order().pay
+		var order: int = town.order().bring.log
 		assert(Party.begin(town,cell,post,"offer") != "")
 		# A road closure after the post must not invalidate an expedition
 		# that starts before the last carrier on that road has gone home.
@@ -135,7 +135,7 @@ func explore() -> void:
 		if id == Atlas.FREIGHT:
 			assert(town.manifest_limit() == count_before+2)
 		if id == Atlas.TRADE:
-			assert(town.order().pay == order+2 and town.Book.ORDERS[0].pay == order)
+			assert(town.order().bring.log == order+1 and town.Book.ORDERS[0].bring.log == order)
 
 func diplomacy() -> void:
 	prepare(4)

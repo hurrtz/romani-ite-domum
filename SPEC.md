@@ -50,7 +50,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 | Consignment | One unit ordered from a supplier, carried by successive residents |
 | Territory | Land available for building, extended by staffed garrisons |
 | Charter | Seven milestones guiding development through the lighthouse |
-| Shell | Currency earned from trade and milestones, spent on imports and paving |
+| Barter | Exchange a stated quantity of uncommitted goods for supplies |
 | Picket | The smallest garrison, with room for one sentry |
 | Gullhaven | The independent settlement competing in the optional harbour race |
 
@@ -117,7 +117,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 ## From a village to a trading town
 
-**Decision · 2026-12-17.** Let a village sell a chosen surplus. A hunter can have no room left for hides while households still need meat. Keep both outputs real. Give ordinary orders first claim and let the player name a reserve, watch a pair of loads leave the Hall, and see money change hands at a small exchange.
+**Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. Paving uses real stone. Minted coins still serve military training.
 
 For a longer game, connect more local businesses to the four communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
 

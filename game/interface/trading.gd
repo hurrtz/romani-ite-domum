@@ -47,8 +47,7 @@ static func shelves(on, x: float, y: float, choice: String, sale: bool) -> void:
 		line+=1
 
 static func deal(good: String) -> String:
-	var reward:=Surplus.price(good)
-	return "%s for %d %s"%[Book.quantity(good,Surplus.LOT),reward,"shell" if reward==1 else "shells"]
+	return Book.quantity(good,Surplus.LOT)+" for "+Book.label(Surplus.proceeds(good))
 
 static func orders(on) -> void:
 	var sim = on.sim
@@ -57,8 +56,6 @@ static func orders(on) -> void:
 	var x := box.position.x
 	var y := box.position.y
 	on.window(box,"Trading house   ·   Merchant orders")
-	Pen.icon(on,"shell",Vector2(box.end.x-259,y+34),28)
-	on.write("%d shells" % sim.s.shells,box.end.x-235,y+41,18,on.GOLD,on.heavy)
 	on.write("Choose an order. Once the goods arrive, packing takes 14 seconds. Select a good to trace its supply.",x+28,y+98,16,on.IVORY)
 	for index in Book.COMMISSIONS.size():
 		var order: Dictionary = sim.paying(Book.COMMISSIONS[index])
@@ -68,8 +65,9 @@ static func orders(on) -> void:
 		on.plate(card,on.GOLD if selected else on.LINE)
 		on.plate(card.grow(-2),on.OCEAN)
 		on.write(order.name,point.x+16,point.y+33,20,on.IVORY,on.display)
-		Pen.icon(on,"shell",point+Vector2(292,26),24)
-		on.write("+%d" % order.pay,point.x+310,point.y+32,17,on.GOLD,on.heavy)
+		var reward:String=order.bring.keys().front()
+		Pen.icon(on,reward,point+Vector2(292,26),24)
+		on.write("+%d" % order.bring[reward],point.x+310,point.y+32,17,on.GOLD,on.heavy)
 		var row := 0
 		for good in order.cargo:
 			var n: int = order.cargo[good]

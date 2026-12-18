@@ -68,8 +68,8 @@ const SOUNDS := {
 	"chartroom":[["needle",.08,1.87,.543],["quill",.159,1.581,.825],["page",.881]],
 	"pastryshop":[["whisk",.032,1.63,.24],["slice",5./17.,14./17.,.49],["fire",.583],["scrape",.832]],
 	"pavilion":[["cloth",.101],["ceramic",.359,2.746,.666],["toast",.776],["applause",.894]],
-	"stall":[["quill",.08],["stitch",.29],["coins",.51],["wheel",.78]],
-	"factor":[["quill",.08,2.14,.42],["coins",.47],["stamp",.78],["cloth",.94]],
+	"stall":[["quill",.08],["stitch",.29],["page",.51],["wheel",.78]],
+	"factor":[["quill",.08,2.14,.42],["page",.47],["stamp",.78],["cloth",.94]],
 	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13],["planks",.425,13]],
 	"joiner":preload("../art/chairs_atlas.gd").CUES,
 	"cooper":preload("../art/casks_atlas.gd").CUES,
@@ -99,7 +99,7 @@ const SOUNDS := {
 	"mill":[["mill",.18,1.48,.9]],
 	"farm":[["cloth",.36,1.9,.61]],
 	"pier":[["sail",.12],["water",.38],["water",.535],["sail",.67]],
-	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["coins",.82],["cloth",.887]],
+	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.82],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
 	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
 	"inn":[["brew",.235],["ceramic",.297],["honey",.478],["toast",.679]],
@@ -280,7 +280,7 @@ func visit(s: Dictionary, events: Array) -> void:
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
 			events.append(["pull",G.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):
-			events.append(["coins",G.pos(m.cell),m.cell,3])
+			events.append(["page",G.pos(m.cell),m.cell,3])
 	elif m.choice=="caravan" and crossed(before,m.elapsed,4,13):
 		var along:=Party.distance(m,0.)
 		var i := mini(m.route.size()-2,floori(along))
@@ -313,7 +313,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		if b.kind=="fitter" and id=="fire":return G.pos(cell)+Anchors.FORGES[town.s.culture]*side
 		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
 			return G.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
-		var tool:Vector2=bench.get(id,Vector2.ZERO)
+		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
 		if b.kind=="glassworks" and id=="crystal":
 			var i:=clampi(floori(3.*b.progress/town.work_seconds(b)),0,2)
 			tool=[bench.crystal,bench.second,bench.third][i]

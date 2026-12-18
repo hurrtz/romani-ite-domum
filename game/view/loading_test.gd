@@ -79,10 +79,9 @@ func shifts(n:int) -> void:
 	for i in Orders.size()*2:
 		var order:Dictionary=sim.order().cargo
 		b.stock=order.duplicate()
-		var cash:int=s.shells
 		var previous:={}
 		var heard:=[]
-		var paid:int=sim.order().pay
+		var returns:Dictionary=sim.order().bring
 		var lane:PackedVector2Array=survey.lanes[cell]
 		var goods:=order.keys()
 		assert(s.orders==i)
@@ -125,10 +124,11 @@ func shifts(n:int) -> void:
 				assert(old<mark and b.progress>=mark)
 				assert(pos.distance_to(pier.berth if clip=="flag" else pier.places[-1])<=21.)
 				heard.append(clip)
-			if tick<99:assert(s.orders==i and s.shells==cash and b.stock==order)
+			if tick<99:assert(s.orders==i and b.stock==order)
 		assert(heard.size()==2*order.size())
-		assert(s.orders==i+1 and s.shells==cash+paid)
-		assert(b.progress==0. and b.stock.values().all(func(k):return k==0))
+		assert(s.orders==i+1)
+		for good in returns:assert(sim.amount(cell,good)==returns[good])
+		assert(b.progress==0. and goods.all(func(good):return sim.amount(cell,good)==0))
 		var departing:=Activity.sailing(sim,cell,s.tick*sim.STEP,lane)
 		assert(departing[8]==goods and departing[5]==0.)
 		for j in goods.size():assert(previous[j].distance_to(Fleet.deck(departing,j,s.tick*sim.STEP))<2.)

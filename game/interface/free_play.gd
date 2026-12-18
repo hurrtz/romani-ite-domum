@@ -15,7 +15,7 @@ const SETTINGS := {
 	"landscape":["Landscape","Choose your coast and woodland."],
 	"size":["Island size","Change the coastline and the number of plots."],
 	"resources":["Resources","Choose the abundance of trees, outcrops and wildlife."],
-	"supplies":["Starting stock","Change the goods and shells in your Hall."]
+	"supplies":["Starting stock","Change the goods in your Hall."]
 }
 var preview := Sim.new()
 var clock := 0.0
@@ -111,8 +111,6 @@ func conditions(on, x: float, y: float) -> void:
 	on.plate(supplies,on.OCEAN)
 	on.write("At the Hall",x+17,y+362,16,on.GOLD,on.heavy)
 	var stock: Dictionary = s.sites[G.HOME].stock.duplicate()
-	if s.shells>0:
-		stock.shell = s.shells
 	if stock.is_empty():
 		on.write("Empty stores. Woodcutters and foresters build for free.",x+146,y+362,16,on.IVORY)
 	i=0
@@ -120,7 +118,7 @@ func conditions(on, x: float, y: float) -> void:
 		var left := x+152+i*78
 		Pen.icon(on,good,Vector2(left,y+356),34)
 		on.write(str(stock[good]),left+21,y+363,18,on.IVORY,on.heavy)
-		on.register(Rect2(left-18,y+333,68,46),"block","Shells" if good=="shell" else Sim.Book.GOODS[good])
+		on.register(Rect2(left-18,y+333,68,46),"block",Sim.Book.GOODS[good])
 		i+=1
 
 func island(on, x: float, y: float) -> void:

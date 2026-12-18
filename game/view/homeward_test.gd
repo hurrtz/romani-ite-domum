@@ -155,7 +155,7 @@ func change_order(kind:String) -> void:
 		b.sale.pair=true
 	b.stock=sim.needs(b).duplicate()
 	var goods:Dictionary=b.stock.duplicate()
-	var balance:int=sim.s.shells
+	var totals:=sim.total_stock()
 	for k in 27:sim.work(cell)
 	var fraction:float=b.progress/sim.work_seconds(b)
 	assert(fraction>0. and fraction<1.)
@@ -169,7 +169,7 @@ func change_order(kind:String) -> void:
 		"inn":assert(sim.order_menu(cell,true)=="")
 		"factor":assert(sim.commission(cell,2,false)=="")
 		"stall":assert(sim.Surplus.list_goods(sim,cell,"log",16)=="")
-	assert(b.stock==goods and sim.s.shells==balance and not b.output and not b.progress)
+	assert(b.stock==goods and sim.total_stock()==totals and not b.output and not b.progress)
 	assert(not b.has("crew") and Settlement.valid(sim.s),kind)
 	for id in team:
 		var resident:Dictionary=sim.s.people[id]

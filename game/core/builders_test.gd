@@ -84,7 +84,7 @@ func _init() -> void:
 		b=town.s.sites[site]
 		b.stock=Sim.Book.COST.well.duplicate()
 		if paved:
-			town.s.shells=100
+			town.s.sites[G.HOME].stock.stone=100
 			for road in town.s.roads:
 				assert(town.upgrade_road(road)=="")
 		var here:={}

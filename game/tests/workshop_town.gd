@@ -102,16 +102,15 @@ static func tools(town, guards:=4, sampled:=false) -> void:
 		if shop>=0 and s.sites[shop].output:s.sites[shop].priority=false
 	# The settlers bring three pairs of tongs. The smelter, the
 	# toolsmith and the sword forge want them, and every later tool
-	# comes from the toolsmith. Like a player, keep that smithy first
-	# in line until its first tools are made. Keep the sword forge
-	# closed until the toolsmith has taken a pair, then first in line
-	# for iron until its first swords are made.
+	# comes from the toolsmith. Wait for the first successful tool
+	# shipment. The smith now checks the tongs back in between jobs,
+	# so requiring a visible smith would interrupt the sword forge.
 	var smithy:int=town.of_kind("smith")
 	if smithy>=0:
 		s.sites[smithy].priority=s.made.get("tools",0)<4
 		var forge:int=town.of_kind("swordsmith")
 		if forge>=0 and s.sites[forge].ready:
-			var smith: bool=s.people.values().any(func(p):return p.trade=="Smith")
+			var smith:bool=s.made.get("tools",0)>0
 			s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
 	if town.available(G.HOME,"tools")<=0:return

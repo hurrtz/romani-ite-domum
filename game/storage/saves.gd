@@ -51,7 +51,7 @@ func valid(envelope: Dictionary) -> bool:
 	return not towns.is_empty()
 
 func island(s: Dictionary) -> bool:
-	if not s.has("options"):
+	if s.has("shells") or not s.has("options"):
 		return false
 	if not s.get("culture") is int or s.culture<0 or s.culture>=4:
 		return false
@@ -76,6 +76,13 @@ func migrate(envelope: Dictionary) -> bool:
 		if towns.is_empty():
 			return false
 		for town in towns:
+			# No conversion to stock. The outgoing ledger had no cargo.
+			if town.has("shells") and (not town.shells is int or town.shells<0):return false
+			town.erase("shells")
+			for b in town.sites.values():
+				if b.kind!="stall" or not b.get("sale") is Dictionary:continue
+				if b.sale.has("paid") and (not b.sale.paid is int or b.sale.paid<0):return false
+				b.sale.erase("paid")
 			if envelope.version<=9 and not earlier(envelope.version,town):return false
 			# Retired personal equipment is now Hall stock. An equipped
 			# worker already at a workplace completes that assignment.

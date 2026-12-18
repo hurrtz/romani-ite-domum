@@ -102,4 +102,4 @@ func draw(on) -> void:
 		on.button(Rect2(x+677,y+682,183,50),"Stop selling","sellstop",false,"Return unsold goods and end the listing")
 	on.button(Rect2(x+872,y+682,132,50),"Cancel","close")
 	if good:
-		on.button(Rect2(x+1016,y+682,221,50),"Apply changes" if changing else "Keep terms" if current.good else "Start selling","sellstart",true,"Confirm repeated sales above the reserve","shell",17)
+		on.button(Rect2(x+1016,y+682,221,50),"Apply changes" if changing else "Keep terms" if current.good else "Start selling","sellstart",true,"Confirm repeated sales above the reserve","barter",17)

@@ -97,8 +97,7 @@ static func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void
 	var s: Dictionary = sim.s
 	var e: Dictionary = s.landmarks[cell]
 	var choice := "games" if games else "caravan"
-	var price := Exchange.payment(e,sim)
-	assert(price==Exchange.deal(e).pay+2)
+	var returns:=Exchange.packs(e,true)
 	var order := Party.begin(sim,cell,post,choice,2 if games else 0)
 	assert(order=="",order)
 	var verified := {}
@@ -106,11 +105,11 @@ static func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void
 	# The first caravan can wait for the entire cheese trade to be built.
 	# Charge its construction and all ten trips to the same budget.
 	while s.tick<deadline:
-		var shells: int = s.shells
 		sim.advance()
 		Plan.Layout.tools(sim,16)
 		if s.mission.is_empty():
-			assert(s.shells>=shells+(0 if games else price))
+			if not games:
+				for good in returns:assert(sim.amount(post,good)>=returns[good])
 			break
 		var stage: String = s.mission.stage
 		if verified.has(stage):

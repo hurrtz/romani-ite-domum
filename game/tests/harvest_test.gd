@@ -27,7 +27,7 @@ func _init() -> void:
 				total+=int(site.output/float(r.units))*int(r.needs.get(good,0))
 		assert(total+sim.total_stock()[good]==sim.s.made[good],"Lost or duplicated "+good)
 	assert(sim.s.guards.size()==4 and sim.of_kind("post")==-1)
-	assert(sim.s.shells==8+4*sim.s.chapter)
+	assert(not sim.s.has("shells"))
 	var disk := Disk.new()
 	assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
 	print("PASS domestic cider and meals without imports or expansion after %.1f s" % (sim.s.tick*sim.STEP))

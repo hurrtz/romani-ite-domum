@@ -39,7 +39,7 @@ func run() -> void:
 		hit("option/"+key+"/0")
 	await frame("small")
 	var empty = panel.preview.s
-	assert(empty.sites.size()==2 and empty.people.size()==20 and empty.sites[G.HOME].stock=={} and not empty.shells)
+	assert(empty.sites.size()==2 and empty.people.size()==20 and empty.sites[G.HOME].stock=={} and not empty.has("shells"))
 	var trees: int = panel.trees
 	var rocks: int = panel.rocks
 	var initial: Image = game.hud.sample.terrain
@@ -63,7 +63,7 @@ func run() -> void:
 	var preview = panel.preview.s.duplicate(true)
 	assert(game.hud.sample.terrain!=initial and game.sim.s==stored)
 	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
-	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and preview.shells==36)
+	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and not preview.has("shells"))
 	var picture: ImageTexture = game.hud.sample.texture
 	var terrain: Image = game.hud.sample.terrain
 	hit("begin")

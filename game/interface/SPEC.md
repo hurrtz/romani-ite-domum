@@ -33,7 +33,7 @@ Escape cancels the top action or opens the menu. Offer a way back to play, manua
 
 ## Road inspection
 
-Select a road to see recent traffic and the number of active trips still crossing it. Inspect a stop to see each of eight goods places and inbound reservations. Select a parcel to follow. Add a relay on an uninterrupted stretch. **Decision · 2026-12-18.** Staff roads. Select a plot of a road to see its crew, where each member is and the mule, and choose Auto or zero through three carriers for that stretch. A flag lists the roads that meet there by the way they leave it, each with its length, its crew and the same choice, because two adjacent flags leave no plot between them to select. The name of a longer road opens that road. Say how many door hands are helping there. A flag keeps the geologist and the scout, who are sent to a place. Confirm Destroy flag after reviewing the stretches in red, the surviving flags in mint and every building losing access in gold. Clearing the middle of a road preserves both flags. Extend the road or spend shells to pave a plot. Visiting another town only allows inspection. Use Traffic to locate busy intersections.
+Select a road to see recent traffic and the number of active trips still crossing it. Inspect a stop to see each of eight goods places and inbound reservations. Select a parcel to follow. Add a relay on an uninterrupted stretch. **Decision · 2026-12-18.** Staff roads. Select a plot of a road to see its crew, where each member is and the mule, and choose Auto or zero through three carriers for that stretch. A flag lists the roads that meet there by the way they leave it, each with its length, its crew and the same choice, because two adjacent flags leave no plot between them to select. The name of a longer road opens that road. Say how many door hands are helping there. A flag keeps the geologist and the scout, who are sent to a place. Confirm Destroy flag after reviewing the stretches in red, the surviving flags in mint and every building losing access in gold. Clearing the middle of a road preserves both flags. Extend the road or spend two stone to pave a plot. Visiting another town only allows inspection. Use Traffic to locate busy intersections.
 
 ## The Long Crossing
 
@@ -71,7 +71,7 @@ Survey a valid resource plot before placing the building. Show a count by the cu
 
 ## Island treasury
 
-From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal marks unification and the one-time shell award. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
+From Council, open the treasury to browse three caches and three neighbouring communities. Show a bearing for rumours, the identified relic in a muted colour after discovery, and the full object and its date of arrival once it is active. The seal records unification. Click an exhibit to see the benefit. The workshop links for a neighbouring community show the total work rate including any current feast.
 
 ## Island chart
 
@@ -136,3 +136,5 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Reports and transport decisions
 
 **Decision · 2026-12-18.** Press **Y** to [visit an event](reports_test.gd). Filter by Town, Land, Council or Watch, or use Workshops to visit the least active workplace. Select a good in the [ledger](shelves_test.gd) to give it alternate freight priority, switch to another good or cancel. In Equipment, order one missing implement or cancel before it is fitted. The next eligible kit at the Hall fulfils that order. Hide player-only actions while observing another settlement.
+
+**Decision · 2026-12-18.** The ledger shows the payment in goods to obtain one unit from the Hall. Show both sides of each order, including returns in the next ship, exchange and trading house displays. Leave space for the stock of each item on the top strip. The crate offer in the tool drawer uses the same planks as the ledger.

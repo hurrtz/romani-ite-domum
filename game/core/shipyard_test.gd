@@ -71,8 +71,6 @@ func _init() -> void:
 		var disk := Saves.new()
 		var deliveries: int = town.s.deliveries
 		for i in 16000:
-			var funds: int = town.s.shells
-			var orders: int = town.s.orders
 			town.advance()
 			if yard.ready and yard.stage == passes and yard.progress > 0.0:
 				assert(town.missing(last.cell).is_empty())
@@ -88,9 +86,7 @@ func _init() -> void:
 				assert(disk.valid({"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}))
 				passes += 1
 			if town.s.has("launch_tick"):
-				assert(town.s.shells >= funds + town.Book.LAUNCH_REWARD)
-				if town.s.orders == orders:
-					assert(town.s.shells == funds + town.Book.LAUNCH_REWARD)
+				assert(town.amount(last.cell,"harness")==town.Book.LAUNCH_CARGO.harness)
 				break
 		assert(passes == 3 and yard.stage == 3 and town.s.has("launch_tick"))
 		assert(town.s.finished_tick == finish and town.s.deliveries - deliveries > 60)

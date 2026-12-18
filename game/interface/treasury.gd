@@ -16,7 +16,7 @@ const STORIES := [
 	"Skeld’s boatwrights carve the same whale into the beams above their doors.",
 	"The school at Linhai sends each new master a leaf like this one."
 ]
-const HEADINGS := ["Swift deliveries","Room for two","Better prices"]
+const HEADINGS := ["Swift deliveries","Room for two","More goods"]
 const ACTIONS := {"search":"Found","offer":"Agreement","battle":"Victory"}
 
 static func draw(on) -> void:
@@ -46,7 +46,7 @@ static func draw(on) -> void:
 	on.write("Seal of the four shores",x+170,y+600,24,on.GOLD if signed else on.IVORY,on.display)
 	var label := "Bring three neighbouring villages together by agreement or battle."
 	if signed:
-		label = "United on day %d. Your island received 70 shells."%day(s.united_tick)
+		label = "All four shores united on day %d."%day(s.united_tick)
 	on.write(label,x+170,y+635,17,on.MINT if signed else on.FAINT)
 	on.progress_bar(Rect2(x+170,y+653,574,9),Atlas.joined(s)/3.0)
 	on.button(Rect2(x+781,y+598,220,48),"Inspect stores","ledger",false,"Open the island ledger","book")
@@ -125,7 +125,7 @@ static func details(on,p: Vector2, cell: int, e: Dictionary) -> void:
 			if e.id==Atlas.FREIGHT:
 				fact = "%d of %d consignments in use" % [sim.s.freight.size(),sim.manifest_limit()]
 			elif e.id==Atlas.TRADE:
-				fact = "Next ship   ·   %d shells" % sim.order().pay
+				fact = "Next ship   ·   "+Book.label(sim.order().bring)
 			if not active:
 				fact = "Takes effect when the party returns"
 			on.centered(fact,Rect2(x,y+310,346,48),16,on.MINT if active else on.FAINT)

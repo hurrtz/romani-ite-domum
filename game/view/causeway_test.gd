@@ -27,7 +27,7 @@ func run() -> void:
 	assert(edge(mid,line[1])==Roads.LINK)
 	assert(edge(G.at(-2,1),G.at(-2,0))==0)
 	assert(edge(sim.front(G.HOME),G.HOME)&(Roads.DOOR_A|Roads.DOOR_B))
-	sim.s.shells+=sim.PAVING_COST*4
+	sim.s.sites[G.HOME].stock.stone=sim.PAVING_COST*4
 	assert(sim.upgrade_road(line[1])=="")
 	await frame("join")
 	assert(edge(mid,line[1])==(Roads.LINK|Roads.FIRST))

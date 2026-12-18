@@ -55,7 +55,7 @@ static func draw(on, cell: int) -> void:
 	elif stone:
 		on.button(Rect2(x,base+4,153,39),"Traffic","traffic",on.game.traffic,"Show traffic across town","chart")
 	else:
-		on.button(Rect2(x,base+4,153,39),"Pave  ·  %d shells"%sim.PAVING_COST,"pave",false,"Pave this plot","stone",15)
+		on.button(Rect2(x,base+4,153,39),"Pave  ·  %d stone"%sim.PAVING_COST,"pave",false,"Pave this plot","stone",15)
 	on.button(Rect2(x+161,base+4,153,39),"Extend road","extend",false,"Start a path here","road",15)
 	if flagged:
 		var trip:Dictionary=s.get("patrols",{}).get(cell,{})
@@ -68,7 +68,7 @@ static func draw(on, cell: int) -> void:
 			on.button(Rect2(x+161,base-40,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
 		on.button(Rect2(x,base+50,314,39),"Destroy flag…","cut",false,"Preview the affected roads","remove")
 	else:
-		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d shells"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
+		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d stone"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
 		on.button(Rect2(x+161,base+50,153,39),"Clear road…","cut",false,"Preview this stretch","remove",15)
 
 static func slots(on, cell: int, x: float, y: float) -> void:

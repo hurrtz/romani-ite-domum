@@ -77,16 +77,6 @@ func feed(cell: int, b: Dictionary) -> void:
 				b.meals[i] = s.tick+SUPPER
 			break
 
-func amount(cell: int, good: String) -> int:
-	return s.sites[cell].stock.get(good, 0)
-
-func available(cell: int, good: String) -> int:
-	var left := amount(cell, good)
-	for person in s.freight.values():
-		if person.from == cell and not person.aboard and person.good == good:
-			left -= 1
-	return left
-
 func incoming(cell: int, good: String) -> int:
 	var count_goods := 0
 	for person in s.freight.values():
@@ -118,8 +108,9 @@ func contract() -> Dictionary:
 func paying(trade: Dictionary) -> Dictionary:
 	if not relics.has(Landmarks.TRADE):
 		return trade
-	var enriched := trade.duplicate()
-	enriched.pay += 2
+	var enriched := trade.duplicate(true)
+	var good:String=trade.bring.keys().front()
+	enriched.bring[good]+=1
 	return enriched
 
 func menu(b: Dictionary) -> Dictionary:
@@ -209,7 +200,7 @@ func needs(b: Dictionary) -> Dictionary:
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion","barracks"] else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion","barracks","wharf","market","yard"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := needs(s.sites[cell])
@@ -302,7 +293,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
+		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
 			continue
 		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
 			continue
@@ -474,6 +465,11 @@ func work_seconds(site: Dictionary) -> float:
 		return Book.STAGES[site.stage].seconds
 	return Book.RECIPES.get(site.kind, {}).get("seconds", 1.0)
 
+# Returns are real stock at the receiving workshop. Ordinary carriers
+# collect them below the priority of pending work and construction.
+static func receive(b:Dictionary,goods:Dictionary) -> void:
+	for good in goods:b.stock[good]=b.stock.get(good,0)+goods[good]
+
 func consume(b: Dictionary, goods: Dictionary) -> void:
 	for good in goods:
 		b.stock[good] -= goods[good]
@@ -604,8 +600,8 @@ func work(cell: int) -> void:
 			b.stage += 1
 			if b.stage == Book.STAGES.size():
 				s.launch_tick = s.tick
-				s.shells += Book.LAUNCH_REWARD
-				notice("Town",cell,"Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD,"launch")
+				receive(b,Book.LAUNCH_CARGO)
+				notice("Town",cell,"Skylark launched  ·  "+Book.label(Book.LAUNCH_CARGO),"launch")
 			else:
 				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
 		return
@@ -638,13 +634,13 @@ func work(cell: int) -> void:
 			consume(b,paid.cargo)
 			b.progress = 0.0
 			b.output += 1
-			s.shells += paid.pay
+			receive(b,paid.bring)
 			if not s.has("commissions"):
 				s.commissions = {}
 			s.commissions[b.order] = s.commissions.get(b.order,0)+1
 			if not b.repeat:
 				b.order = -1
-			notify("%s  ·  +%d shells" % [paid.name,paid.pay],"trade")
+			notify(paid.name+"  ·  "+Book.label(paid.bring),"trade")
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():
@@ -654,9 +650,9 @@ func work(cell: int) -> void:
 				consume(b,paid.cargo)
 				b.progress = 0.0
 				b.output += 1
-				s.shells += paid.pay
+				receive(b,paid.bring)
 				s.contracts += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"trade")
+				notify(paid.name+"  ·  "+Book.label(paid.bring),"trade")
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
@@ -665,10 +661,10 @@ func work(cell: int) -> void:
 				var paid := order()
 				consume(b, paid.cargo)
 				b.progress = 0.0
-				s.shells += paid.pay
+				receive(b,paid.bring)
 				s.last_sailing = s.tick
 				s.orders += 1
-				notify("%s  ·  +%d shells" % [paid.name, paid.pay],"sailing")
+				notify(paid.name+"  ·  "+Book.label(paid.bring),"sailing")
 		return
 	if not Book.RECIPES.has(b.kind):
 		return

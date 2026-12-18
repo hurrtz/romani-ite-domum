@@ -911,7 +911,7 @@ func act(command: String) -> void:
 			elif not target.is_empty():
 				act("choose/" + target)
 		"buy":
-			var reason := sim.buy(arg)
+			var reason := sim.barter(arg)
 			if not reason.is_empty():
 				tell(reason)
 			else:

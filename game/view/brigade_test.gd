@@ -36,7 +36,7 @@ func run() -> void:
 		var here:Dictionary=sim.s.sites[site]
 		here.stock=sim.Book.COST[kind].duplicate()
 		if c%2:
-			sim.s.shells=100
+			sim.s.sites[G.HOME].stock.stone=100
 			for road in sim.s.roads:
 				assert(sim.upgrade_road(road)=="")
 		game.replace_game(sim,G.pos(site)*.5-Vector2(0,22),2.6)

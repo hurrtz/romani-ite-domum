@@ -125,7 +125,7 @@ static func card(on) -> void:
 	var trading: bool = port==Campaign.LAST and s.chapter<=3 and not sim.count("wharf",false)
 	if trading:
 		name = "Plan a trading quay"
-		icon = "shell"
+		icon = "barter"
 		target = 1
 		number = 0
 	elif row[0]=="charter":
@@ -133,7 +133,7 @@ static func card(on) -> void:
 		number = sim.progress(s.chapter)
 		target = milestone.goal
 		name = milestone.title
-		icon = ["board","bread","home","shell","cloth","shell","book"][s.chapter]
+		icon = ["board","bread","home","barter","cloth","barter","book"][s.chapter]
 	Pen.icon(on,icon,Vector2(51,169),35)
 	on.lines(name,77,166 if on.length_of(name)>195 else 176,195,16,on.IVORY,19)
 	on.progress_bar(Rect2(37,203,169,8),float(number)/target)

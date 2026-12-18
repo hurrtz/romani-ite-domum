@@ -28,7 +28,7 @@ static func description(id: int) -> String:
 	match id:
 		MOVEMENT: return "Carriers move 10% faster."
 		FREIGHT: return "Send two more consignments at once."
-		TRADE: return "Earn two extra shells on every trade."
+		TRADE: return "One extra good from each ship, market or trading house order."
 	return "Gain the specialties of the %s community." % People.NAMES[id-CULTURE]
 
 static func blocks(s: Dictionary, cell: int) -> bool:

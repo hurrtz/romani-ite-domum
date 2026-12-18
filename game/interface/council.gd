@@ -119,7 +119,7 @@ func council_panel() -> void:
 	Pen.icon(self,"treaty",Vector2(x+700,y+34),33)
 	write("United on day %d" % Calendar.day(s.united_tick) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
 	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
-	var status := "Unite three neighbours by agreement or battle to earn 70 shells."
+	var status := "Unite the four shores by agreement or battle."
 	if not s.mission.is_empty():
 		status = "%s   ·   %s" % [Atlas.NAMES[s.landmarks[s.mission.cell].id],Party.status(s.mission)]
 	elif s.has("report"):

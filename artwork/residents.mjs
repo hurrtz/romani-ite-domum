@@ -65,20 +65,15 @@ g.poly([[-12,-7],[8,-13],[13,-6],[13,9],[-8,14],[-8,1]],0x245876,ink)
 g.poly([[-7,2],[12,-5],[12,4],[-7,10]],0x329eaf)
 g.line(-7,9,12,3,cream);g.ellipse(-10,-2,5,6,ink);g.ellipse(-10,-2,4,5,0x76c5cb)
 g.ellipse(-10,-2,2,3,0x295880);g.line(-9,-7,8,-12,0x89edf0)
-g.frame(9) // traded shells, distinct from struck coins
-g.poly([[-4,12],[-14,-3],[-13,-7],[-8,-10],[-1,-13],[7,-12],[12,-7],[14,-3],[6,10],[5,13],[-5,13]],0xd34f49,ink)
-for(let i=-3;i<=3;i++){
-  const x=i*4,y=-11+Math.abs(i)*2
-  g.ellipse(x,y,3,3,ink)
+g.frame(9) // two traffic directions on a small wooden trade sign
+for (const [direction, offset, face, edge] of [[1,-6,0xffd489,0xa05d34],[-1,6,0x82e0c3,0x24827b]]) {
+  const shape=[[-13,-3],[4,-3],[4,-7],[14,0],[4,7],[4,3],[-13,3]]
+  const arrow=(dx,dy)=>shape.map(([x,y])=>[direction*x+dx,y+offset+dy])
+  g.poly(arrow(0,2),edge,ink)
+  g.poly(arrow(0,0),face,ink)
+  g.line(-11*direction,offset-2,5*direction,offset-2,cream)
+  g.line(-12*direction,offset+2,6*direction,offset+2,edge)
 }
-for(let i=-3;i<=3;i++){
-  const x=i*4,y=-11+Math.abs(i)*2
-  g.ellipse(x,y,2,2,cream)
-  g.poly([[x-2,y],[x+2,y],[2+i,9],[-1+i,10]],0xff9565,0xed7657)
-  g.line(x-1,y,x*.25,6,0xffd989)
-  g.line(x-1,y,x,y+3,0xffedb5)
-}
-g.ellipse(0,10,5,3,ink);g.ellipse(0,10,4,2,0xf69072);g.line(-2,9,1,9,cream)
 g.frame(10)
 for(let [x,y,c] of [[6,-3,0],[-5,1,1]]){
   g.ellipse(x,y,6,8,ink);g.ellipse(x,y+9,8,6,ink)

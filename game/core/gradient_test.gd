@@ -36,7 +36,7 @@ func pace(sim,first:int,last:int,forward:bool,load:bool,mule:bool) -> float:
 	var pickup:=int((not forward) if load else forward)
 	var p:={"line":line,"wait":0,"loaded":load,"job":0,"called":0,"mule":mule,"badge":0,
 		"position":.40 if forward else .60,"forward":forward}
-	sim.s.freight[0]={"good":"log","path":line,"cursor":pickup}
+	sim.s.freight[0]={"good":"log","from":line.front(),"aboard":true,"path":line,"cursor":pickup}
 	Relay.move_hand(sim,p,sim.STEP*Relay.SPEED)
 	assert(signf(p.velocity)==(1. if forward else -1.))
 	return absf(p.velocity)
@@ -55,7 +55,7 @@ func run() -> void:
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:
-			s.shells=2*sim.PAVING_COST
+			s.sites[G.HOME].stock.stone=2*sim.PAVING_COST
 			assert(sim.upgrade_road(low)=="" and sim.upgrade_road(high)=="")
 		var outward:int=sim.journey(low,high).time
 		var inward:int=sim.journey(high,low).time

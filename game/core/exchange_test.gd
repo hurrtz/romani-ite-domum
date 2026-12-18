@@ -75,12 +75,10 @@ func check_cancel(town, pair: Dictionary) -> void:
 func exchange(town, pair: Dictionary) -> void:
 	var e: Dictionary = pair.place
 	var deal := Exchange.deal(e)
-	var price := Exchange.payment(e,town)
 	var outward := Exchange.packs(e,false)
 	var back := Exchange.packs(e,true)
 	var post: int = pair.post
 	var cell: int = pair.cell
-	var shells: int = town.s.shells
 	assert(Party.begin(town,cell,post,"caravan",1,[0])!="")
 	assert(Party.begin(town,cell,post,"caravan")=="")
 	assert(Party.supplies(town.s)==outward)
@@ -123,12 +121,12 @@ func exchange(town, pair: Dictionary) -> void:
 		var actual: Dictionary = town.total_stock()
 		actual.mule+=town.s.team
 		assert(actual==(final if stage=="back" else start))
-		assert(town.s.shells==shells)
+		assert(not town.s.has("shells"))
 		town.advance()
 		copy.advance()
 	assert(checked.size()==4 and town.s.mission.is_empty() and copy.s==town.s)
-	assert(town.s.report.result=="caravan" and town.s.shells==shells+price)
-	assert(price==deal.pay and e.trades>0)
+	assert(town.s.report.result=="caravan")
+	assert(not deal.bring.is_empty() and e.trades>0)
 	var total: Dictionary = town.total_stock()
 	total.mule+=town.s.team
 	assert(total==final)

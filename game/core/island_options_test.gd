@@ -51,7 +51,7 @@ func _init() -> void:
 		assert(town.s.roads.size()==4 and town.s.sites.size()==2)
 		assert(town.s.people.size()==20 and town.s.serial==0 and town.households(true)==0)
 		assert(town.s.sites[G.HOME].stock==Options.SHORE[tier].goods)
-		assert(town.s.shells==Options.SHORE[tier].shells)
+		assert(not town.s.has("shells"))
 		for entry in [[-3,0,"lodge"],[0,-3,"quarry"],[-2,1,"saw"],[-4,1,"forester"]]:
 			assert(town.build(G.at(entry[0],entry[1]),entry[2])=="")
 		for n in 3600: town.advance()

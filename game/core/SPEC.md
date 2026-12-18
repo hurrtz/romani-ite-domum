@@ -5,7 +5,7 @@
 - The landscape, seed, size and resource choice determine the outline, forests and stone outcrops. Every island provides an eastern cove, starter timber, granite and clear ground by the Hall.
 - Buildings occupy a cell. Roads can run horizontally, vertically and along the four diagonals on screen. Meet only at whole plots. Keep the two flanks of a crossing on land. Every building including the Hall has a single entrance flag on one of its four sides. Reach the door only through that flag. A road may run behind a house without serving it. Routes cannot use any building as a shortcut.
 - An automatic spur starts at the chosen front and seeks a connected flag. Keep unmarked stretches intact even if they run beside the proposed building. With automatic roads turned off, place just the entrance flag and wait for the road. Tearing down the flag leaves the opening in place. Keep that plot clear to reconnect the street.
-- Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
+- Spend two unreserved stone to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
 - **Decision · 2026-12-18.** Everybody on a road keeps one steady pace from one stop to the next: a crew between two flags, a resident or a guard for a whole walk. Stone, slopes and diagonal plots change how long the walk takes. They never make anybody speed up or slow down on the way. Meals, the mule, the harness and Wayfinders' Day set the pace for a whole trip.
 
 **Decision · 2026-12-16.** Shape the landscape continuously around a square placement grid. This permits predictable road placement without making the coast look like a staircase.
@@ -16,7 +16,7 @@
 - Each building requires a small, medium, large or special foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size depends on the slope across the actual footprint, natural crowding and the buildings on the eight plots around. A plot beside a large building, the Harbour Hall included, is medium at most. Placing a large building therefore uses up the large foundations around it. A well, picket and cottage fit a small plot. A courtyard house, barracks, watch post, lighthouse, shipyard, pavilion and chartroom need medium. A fort, citadel, terraced homes and Harbour Hall require large. Special ground is broad and level with a clear strip for the wings and no building within two plots. A special foundation leaves only small plots immediately beside it. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
 - Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place a new iron or copper mine only on the matching surveyed mountain plot. Keep an older mine running on its original plot. The sign and mine panel show the remaining ore. Completing a shift spends two units. An empty seam stops work, releases the miner and sends back spare supplies. Clearing the site leaves the seam empty. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
-- `catalog.gd` owns all costs, recipes, trade prices and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
+- `catalog.gd` owns all costs, recipes, barter offers and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Housing
 
@@ -37,7 +37,7 @@ A finished cottage houses four residents, a courtyard house ten, terraced homes 
 - The guided village can ship ten consignments at once. Each further household adds room for three. A household eats salted or fresh meat, fish or bread every 42 seconds if available. Remember which portion each family actually ate until it needs another. A well-fed village moves goods up to 25% faster. Shortages never remove the last carriers.
 - Keep new foundations clear of a current field trip or expedition until the return. A party leaves through the staffed building’s entrance and follows roads and clear ground when possible. A blocked land route prevents departure.
 - Only foresters replant trees. A stonecutter follows a free rock face within three plots. Each outcrop holds 32 to 40 blocks. Settle the yield once per completed delivery to the yard. At zero expose the ground, move to the next face or release the worker. A new stonecutters’ workshop costs two logs so the island can recover without a stone reserve. A workshop stops while paused or disconnected. Let a surveyor walk to the site, then level the plot while supplies arrive. Wait for level ground, a full construction crew and every material before assembly. Keep materials on site until completion and return them to the Hall if the project is cancelled.
-- The trading quay collects orders in sequence, loads each ship for ten seconds and pays in shells. Record its departure only once the order is consumed. Count the walk along the quay before loading begins. Let the crew go home along the same planks. The sequence repeats after four voyages.
+- The trading quay collects orders in sequence, loads each ship for ten seconds and leaves a shipment of goods on the quay. Record its departure only once the order is consumed. Count the walk along the quay before loading begins. Let the crew go home along the same planks. The sequence repeats after four voyages.
 
 **Decision · 2026-12-16.** Let players plan beyond current inventory. A string of sites can wait for a shortage to clear while the player extends supply.
 
@@ -53,20 +53,20 @@ Account for stock at the requesting site and parcels already assigned there. Tra
 - If a building is the next step from the receiving flag, the same people walk through with the load and deliver inside. This includes two buildings sharing an entrance flag. Pass through even a full flag. Use no storage place there, record only one trip and walk back to the assigned post. A mule may combine two through orders when they enter the same building.
 - Count every good once and keep it booked to its destination. Changing flags preserves all loads. **Decision · 2026-12-18.** The crew of a road collects from both of its flags and from the doors at them. A stationed pack animal waits beside the middle of its road with the crew that handles it.
 - Recent laden crossings add to a stretch's wear. The count decays by 0.8% per second. At ten, reinforce the crossing and pave both adjacent road plots. Assign the village's first two mules to reinforced sections. A mule lets its carrier move 24% faster and take a second load in the same direction.
-- Shell paving buys speed early. It does not award a mule. Clearing an edge removes its accumulated traffic improvements.
+- Stone paving gives an early speed advantage. It does not award a mule. Clearing an edge removes its accumulated traffic improvements.
 
 ## Charter and exchange
 
-The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone awards four shells. The settlement remains playable after victory.
+The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone advances the charter. The settlement remains playable after victory.
 
-The Hall can buy individual supplies with shells. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. Do not withdraw guards that support occupied plots. A garrison being dismantled stops granting land immediately.
+The Hall exchanges a specified number of free goods on its shelves for one requested supply. Goods already reserved for delivery remain on the shelf. A cancelled site returns delivered materials. A completed building yields its remaining inventory plus half its construction materials rounded down per good. The Hall cannot be cleared. Do not withdraw guards that support occupied plots. A garrison being dismantled stops granting land immediately.
 
 ## Starting choices
 
 - **Landscape** sets the coast and vegetation. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
 - **Size** changes the coastline while keeping a navigable bay and the same claim distances. [Large](large_islands_test.gd) in Free Play gives at least five times as many connected land plots as the earlier Large setting on the same shore and seed. Keep the land of older saves, hand-set campaign openings and Small and Medium islands. Scale wildlife on new Large islands with both land and resources.
 - **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
-- **Supplies** sets the stock of the Hall and the number of shells. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
+- **Supplies** sets the stock of the Hall. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities.
 - **Guided village** begins with nine buildings including all three home sizes, 34 residents, opening stock and room for ten shipments.
 - **Bare shore** starts with a Hall, one large founding home for 20 people, seven consignment slots, three logs and two loaves on Standard. Lean starts empty. The first woodcutters are free. Establish stone production and a forester before building the food chain.
 - **Harbour race** gives both towns the guided start on separate copies of the same island. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue afterward. No resources cross between islands.
@@ -76,7 +76,7 @@ The Hall can buy individual supplies with shells. A cancelled site returns deliv
 
 ## The Long Crossing
 
-After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A staffed watch post or larger garrison must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Each worker walks through the one gate, around the yard and along a slipway to a separate position beside the hull. The length of that walk contributes to the time needed to staff the yard. Completing the project launches the Skylark once and awards 60 shells. The town keeps its charter and its original race result.
+After the light is lit, a shipyard can be built on a coastal plot outside the Hall's original reach. A staffed watch post or larger garrison must bring the shore into the settlement first. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Each worker walks through the one gate, around the yard and along a slipway to a separate position beside the hull. The length of that walk contributes to the time needed to staff the yard. Completing the project launches the Skylark once and brings two harnesses to the yard. The town keeps its charter and its original race result.
 
 **Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.
 
@@ -94,7 +94,7 @@ Pausing a woodcutter, forester or hunter sends the worker home along the same tr
 
 ## Workshops and market
 
-The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace ingredients from any good's supply view. Ordinary supplies can still support the whole charter.
+The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. Trace ingredients from any good's supply view. Ordinary supplies can still support the whole charter.
 
 | Branch | Uses |
 | --- | --- |
@@ -103,11 +103,11 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 | Hunter’s hut | Seek the closest unclaimed animal within five plots through fields and woods. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. Let the range recover for 38 seconds after a hare and 62 seconds after a deer. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
 | Kiln and iron mine | The kiln consumes logs. An iron mine needs bread and a surveyed iron seam. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
-| Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Shells remain the trading currency. |
+| Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Garrisons can use these for training. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
 | Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
 | Orchard | A well waters the apple trees. The press stores cider in pots. The kitchen needs pots, cheese and apples for meals. |
-| Market | Four recurring orders for country goods and metalwork. Deliver and pack a complete order to earn shells. These trades are independent of ships and the charter. |
+| Market | Four recurring orders for country goods and metalwork. Merchants leave the listed return goods when an order is packed. These trades are independent of ships and the charter. |
 
 **Decision · 2026-12-17.** When changing an order that is underway at an inn, trading house or exchange, send the crew home from the interrupted work. Let the new order call for people when the materials are ready. Keep everyone in place if the order is unchanged. Check [both changes and repeat requests](../view/homeward_test.gd).
 
@@ -167,7 +167,7 @@ The [unification playthrough](../tests/unification_test.gd) runs the full econom
 
 After either an agreement or a victory, the neighbouring settlement remains on the map. All visits still need a connected post that covers its courtyard. Send one party at a time. Recall is possible during packing. No repeat visit can award the initial relic, supplies, recruit or unification payment.
 
-A caravan takes the two listed goods and borrows one mule. The post has first claim over automatic road assignments on a mule at the Hall. Its cargo counts as moving until the exchange, when the returning cargo replaces it. The mule comes back too. The post receives the goods and the island earns the displayed shells on return, including the Harbour bell bonus when owned. Ordinary carriers transfer the stock to the Hall. Each neighbour rotates among three [orders](exchange.gd) in response to completed exchanges.
+A caravan takes the two listed goods and borrows one mule. The post has first claim over automatic road assignments on a mule at the Hall. Its cargo counts as moving until the exchange, when the returning cargo replaces it. The mule comes back too. The post receives the listed goods and the borrowed mule on return. Ordinary carriers transfer the stock to the Hall. Each neighbour rotates among three [orders](exchange.gd) in response to completed exchanges.
 
 Friendly games cost a provision per traveller plus a meal and a cider for the team. Pick the guards and leave a sentry. The first team to three rounds wins. Hosts start at the original village strength and field a team two points stronger after each of the first three visiting wins. Winners each earn a medal and 2 XP up to Captain. A loss consumes the supplies. Keep medals, battle wins and paid lessons separate. See [the games checks](games_test.gd).
 
@@ -186,15 +186,15 @@ Each free harness reaching the Hall outfits one mule team. Give fitted teams a f
 
 A storehouse keeps up to eight units of one selected good for nearby orders. Replenishment normally follows workshop and building orders. A high priority storehouse can request earlier. Pausing suspends replenishment while allowing outgoing deliveries. Change or stop a stocking order to send spare supplies back to the Hall.
 
-The trading house offers [six commissions](catalog.gd) in any order. Request one shipment or a standing order. Keep food, containers and finished work in the order until packing ends after 14 seconds. Count and pay for a shipment once. The Harbour bell adds two shells. Even with that bonus the price stays below the cost of importing the whole order. Changing merchants restarts packing and sends unneeded stock back. Switching between one shipment and repeat preserves progress.
+The trading house offers [six commissions](catalog.gd) in any order. Request one shipment or a standing order. Keep food, containers and finished work in the order until packing ends after 14 seconds. Credit return goods once. The Harbour bell adds one extra unit to each shipment from a trading house, market or quay. Changing merchants restarts packing and sends unneeded stock back. Switching between one shipment and repeat preserves progress.
 
 ## Selling surplus
 
 **Decision · 2026-12-17.** A village [exchange](surplus.gd) is a standing order for one good. Keep 4, 8, 16, 24 or 30 units at the Hall. The shopkeeper and packer wait for two free units above that level. Book them together after homes, construction, workshops, stores, outfitting and returns. Each parcel travels from the Hall. The reserve protects stock from this stall at the moment of booking. Other customers can still use it.
 
-Both loads must arrive before the shop serves a customer. After nine seconds of work, spend both units and pay 30% of the import cost rounded down, at least one shell. No trade bonus applies. This sale counts separately from the market, quay, trading house, charter and neighbouring villages. Changing goods or the reserve restarts work and sends unused goods home. Pausing protects the current sale. Closing returns the supplies through ordinary salvage.
+Both loads must arrive before the shop serves a customer. After nine seconds of work the customer takes both units and leaves one different good at the exchange. Ordinary carriers collect it. No trade bonus applies. This sale counts separately from the market, quay, trading house, charter and neighbouring villages. Changing goods or the reserve restarts work and sends unused goods home. Pausing protects the current sale. Closing returns the supplies through ordinary salvage.
 
-The [surplus checks](surplus_test.gd) exercise all prices, competing sites, returning goods, an interrupted sale and bad records. In a [longer village test](../tests/overstock_test.gd), the hunter rests with an empty rack once the Hall holds its reserve of hides, until the exchange opens.
+The [surplus checks](surplus_test.gd) exercise all offers, competing sites, returning goods, an interrupted sale and bad records. In a [longer village test](../tests/overstock_test.gd), the hunter rests with an empty rack once the Hall holds its reserve of hides, until the exchange opens.
 
 ## Campaign
 
@@ -228,7 +228,7 @@ Build a pavilion to host one event at a time. Your own community is ready to att
 | Wayfinders’ Day | 2 charts, 3 ingots of copper, 1 pennant | 10% faster freight |
 | Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
 
-Each celebration lasts 20 game seconds and earns 26 shells at the finish. Repeat it for the income. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
+Each celebration lasts 20 game seconds and brings a tool crate to the pavilion at the finish. Repeat it for the tools. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
 
 ## Field trips and sight
 
@@ -241,7 +241,7 @@ The Hall and manned garrisons see beyond their claim. An active scouting tower s
 
 In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
 
-A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share shells and tool counts. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
+A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share an equipment inventory. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
 
 ## Reports and freight
 

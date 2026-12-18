@@ -18,7 +18,7 @@ func run() -> void:
 	var lodge: Dictionary=s.sites[site]
 	lodge.stock={}
 	lodge.paused=false
-	s.shells=12
+	s.sites[G.HOME].stock.board=12
 	s.equipment.axe=0
 	sim.advance()
 	assert(lodge.lacking=="axe" and not lodge.has("crew"))
@@ -59,7 +59,7 @@ func run() -> void:
 	assert(before==s)
 	hit("crate")
 	await frame("new-crate")
-	assert(s.shells==3 and sim.available(G.HOME,"tools")==1)
+	assert(sim.available(G.HOME,"board")==8 and sim.available(G.HOME,"tools")==1)
 	hit("fit")
 	await frame("fitted")
 	assert(sim.available(G.HOME,"tools")==0 and Residents.unclaimed(s,"axe")==1)

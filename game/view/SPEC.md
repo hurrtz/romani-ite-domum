@@ -22,7 +22,7 @@ Mark the selected person at their real position. Keep the same worker selected a
 
 At the joinery and cooperage, steady the piece before using the plane or mallet. Carry finished furniture and casks together. Work the bellows while the ironmonger forms fittings. Show glass change colour as it cools, and two glaziers carry it away. Tie the salted cut and hang it up. Stitch a harness before fitting the brass buckle.
 
-At the [exchange](../../artwork/bazaar.mjs) the packer ties two parcels to a cart. Both show the good that arrived. The customer hands a shell to the shopkeeper and pushes both away. Only the residents are on the staff list. A paused or disconnected exchange holds its pose.
+At the [exchange](../../artwork/bazaar.mjs) the packer ties two parcels to a cart. Both show the good that arrived. The customer hands a sealed receipt to the shopkeeper and pushes both away. Only the residents are on the staff list. A paused or disconnected exchange holds its pose.
 
 Sift sand into a shared basket. Water and shake the olive branches over a net. Grind the olives, then collect oil from the press in the same glazed vessel the potter made. At the trading house weigh the chosen cargo and seal the agreement. At the quartermaster's tent pack bread, preserved meat and oil for the road.
 
@@ -62,7 +62,7 @@ A valid plot for woodcutters or stonecutters previews the walking route alongsid
 
 ## Neighbour visits
 
-Show a trader and a loaded animal travelling together. At the settlement, unload the offered wares into the partner's hands and bring the payment and traded goods back. A livestock trade sends two animals home. The ordered goods change hands during the meeting, while the council and stock ledger account for the full shipment.
+Show a trader and a loaded animal travelling together. At the settlement, unload the offered wares into the partner's hands and bring the traded goods back. A livestock trade sends two animals home. The ordered goods change hands during the meeting, while the council and stock ledger account for the full shipment.
 
 For a friendly match, keep the faces of the chosen guards. They set down their shields and grip the same rope. Mark the centre with a ribbon, pull it over a chalk line and award a point. Both parties play to three. Winning guards return with a medal.
 
@@ -100,7 +100,7 @@ At dusk the lighthouse beam turns around the centre of its lantern room, includi
 
 Let the crew turn malt in the kettle, tap two mugs and scrape the hide on the rack. See a cow feed and the mule practise with its pack. Use the same halter when an animal leaves the stable and travels to the Hall. Bees and livestock remain at their buildings when the people go home. Let the beekeeper fill two jars and the smokehouse turn honey, bread and fish into three rations.
 
-In the market show actual deliveries, leaving spaces for goods still on the road. Tether the mule beside the desk on the Winding Trail order. Let the clerk mark the ledger and count out the agreed number of shells, including any relic bonus. At the inn serve honey and ale or two hot meals and cider. Keep the table set for as long as that service helps the workshops. A new menu takes effect on the next service.
+In the market show actual deliveries, leaving spaces for goods still on the road. Tether the mule beside the desk on the Winding Trail order. Let the clerk mark the ledger and lay out the agreed return goods, including any relic bonus. At the inn serve honey and ale or two hot meals and cider. Keep the table set for as long as that service helps the workshops. A new menu takes effect on the next service.
 
 Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contracts](merchants_test.gd), [both menus](taproom_test.gd) and [the walk home](homeward_test.gd) with the game running and on reload.
 

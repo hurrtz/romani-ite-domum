@@ -185,15 +185,13 @@ func ledger() -> void:
 	if not game.watching:
 		button(Rect2(x+350,y+15,132,36),"Reports  ·  Y","reports",false,"Go to recent events","",15)
 		button(Rect2(x+490,y+15,142,36),"Workshops","reports/Workshops",false,"Work completed in the last minute","",15)
-	Pen.icon(self, "shell", Vector2(x+662,y+35),28)
-	write("%d shells" % sim.s.shells,x+685,y+42,19,GOLD,heavy)
 	var tabs := Book.SHELVES.keys()
 	var tab_width := 615.0 / tabs.size()
 	for i in tabs.size():
 		button(Rect2(x+25+tab_width*i,y+73,tab_width-6,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
 	var label:String="Priority  ·  "+Book.GOODS[sim.s.priority_good] if sim.s.has("priority_good") else "Select a good to trace it."
 	write(label,x+642,y+98,15,GOLD if sim.s.has("priority_good") else FAINT,normal,R,213)
-	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
+	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Give to get one"]
 	var offsets := [58,224,325,420,548,755]
 	for i in labels.size():
 		write(labels[i],x+offsets[i]-54,y+136,15,GOLD,heavy,C,130)
@@ -211,15 +209,15 @@ func ledger() -> void:
 			var n: int = [totals[good],stored,sim.s.made.get(good,0)][j]
 			centered(str(n),Rect2(x+offsets[j+1]-39,cy-20,100,40),17,IVORY)
 		chart(Rect2(x+500,cy-13,135,26),good)
-		var price: int = Book.PRICES[good]
+		var terms:=Book.offer(good)
 		if game.watching:
 			centered("Visiting",Rect2(x+689,cy-17,150,34),15,FAINT)
 		else:
-			button(Rect2(x+689,cy-17,150,34),"1 shell" if price==1 else "%d shells" % price,"buy/"+good,false,"Buy one unit for the hall","shell",15)
+			button(Rect2(x+689,cy-17,150,34),Book.label(terms),"buy/"+good,false,"Trade "+Book.label(terms)+" for "+Book.quantity(good,1),"barter",15)
 		row+=1
 	draw_line(Vector2(x+25,y+596),Vector2(box.end.x-25,y+596),LINE)
 	write("Next ship   ·   " + sim.order().name,x+28,y+633,20,IVORY,display)
-	write(Book.label(sim.order().cargo) + "   ·   Earn %d shells" % sim.order().pay,x+28,y+667,16,GOLD,heavy)
+	write(Book.label(sim.order().cargo) + "   →   "+Book.label(sim.order().bring),x+28,y+667,16,GOLD,heavy)
 	write("%d orders filled" % sim.s.orders,x+614,y+633,16,FAINT,heavy)
 	write("%d trips completed" % sim.s.deliveries,x+614,y+666,16,FAINT,heavy)
 
@@ -319,7 +317,7 @@ func charter() -> void:
 	var x := box.position.x
 	var y := box.position.y
 	window(box, "The island charter")
-	write("Each milestone earns four shells. You can work on several at once.", x+26,y+94,16,FAINT)
+	write("You can work on several milestones at once.", x+26,y+94,16,FAINT)
 	for i in sim.MILESTONES.size():
 		var step: Dictionary = sim.MILESTONES[i]
 		var row := Rect2(x+20,y+116+i*69,788,64)
@@ -373,14 +371,14 @@ func crossing() -> void:
 	var hint := "No clear route yet. Extend your roads or claim more of the coast."
 	if launched:
 		action = "Visit the shipyard" if yard >= 0 else "Keep building"
-		hint = "Voyage complete  ·  %d shells earned" % Book.LAUNCH_REWARD
+		hint = "Voyage complete  ·  "+Book.label(Book.LAUNCH_CARGO)
 	elif game.survey.has("flag"):
 		action = "Show a flag site for the shipyard"
 		hint = "Add a stop on an existing road to connect the coast."
 	elif not game.survey.is_empty():
 		var kind: String = game.survey.kind
 		action = ("Visit the " if game.survey.placed else "Suggest a site for the ") + Book.NAMES[kind].to_lower()
-		hint = "Optional project  ·  Earn %d shells when your ship sets sail" % Book.LAUNCH_REWARD
+		hint = "The shipyard receives "+Book.label(Book.LAUNCH_CARGO)+" when your ship sets sail"
 	centered(hint,Rect2(x+23,y+464,724,48),16,GOLD)
 	button(Rect2(x+23,y+530,215,64),"Close","close")
 	button(Rect2(x+251,y+530,496,64),action,"survey",true)

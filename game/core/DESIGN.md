@@ -133,7 +133,7 @@ The [workshop town](../tests/workshop_town_test.gd) now has 52,000 steps instead
 
 **Decision · 2026-12-16.** Assign a guard a destination at dispatch. A nonempty path reserves a bed while the guard walks there. Derive territory from completed journeys at connected garrisons. Rebuild on arrival and recall. Before a recall, calculate the remaining coverage with the proposed staff and check occupied cells. Keep the existing assignment when the change would strand a building or road. These rules also apply to cancellation.
 
-The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Do not count people as cargo or allow them to be bought with shells.
+The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Keep residents off the goods ledger.
 
 **Decision · 2026-12-17.** Assign the first free station on arrival. Preserve it for training and during deployment. A relief guard inherits the outgoing position. Keep the same people on the towers until an actual staffing change. For older islands derive the positions in roster order until the next change. Check [relief, training and recall](../view/change_test.gd).
 
@@ -159,7 +159,7 @@ stateDiagram-v2
 
 **Decision · 2026-12-16.** Prefer meadow trails and allow woodland passes. March at 1.2 seconds per plot. Each 2.4-second round adds independent variation from −2 to +2 to the strength of each side. Ties favour the visiting party. A recruit contributes four strength and each rank adds two. Seed each round by location, island, attempt and round. Loading or pausing cannot reroll the outcome. The preview counts winning pairs among the 25 possible round offsets. Given single-round win chance `p` and loss chance `q`, the estimate for winning in three to five rounds is `p³(1 + 3q + 6q²)`. Never sample the seed in a preview.
 
-Release unused goods and prizes through real road deliveries. Subtract outbound reservations from available input when an order changes. On a victorious return, award experience only to participants. An accepted gift adds one guard who walks to the Hall. The third accession pays 70 shells once. [Scenario tests](expedition_test.gd) check outcomes, exact mid-round continuation, the stationary sentry, cancellation, conservation and duplicate claims.
+Release unused goods and prizes through real road deliveries. Subtract outbound reservations from available input when an order changes. On a victorious return, award experience only to participants. An accepted gift adds one guard who walks to the Hall. Record the third accession once. [Scenario tests](expedition_test.gd) check outcomes, exact mid-round continuation, the stationary sentry, cancellation, conservation and duplicate claims.
 
 ## Notices
 
@@ -277,3 +277,5 @@ The [plans](blueprints.gd) require medium foundations from three sections and la
 [Reports](reports.gd) keeps at most 64 events, newest first. Record progress as one reason code per workshop per game second, counting a batch completion as work even when its clock resets. Drop the oldest sample when the byte array fills. The view computes each percentage and the most frequent source of downtime on demand. This is sampled activity, so very short waits may fall between samples.
 
 **Decision · 2026-12-18.** After successive stocked batches, [walk the crew back](workplaces.gd) from the last working pose to the first at the ordinary yard pace before advancing production again. Store elapsed steps only on those who move. [Measure the return](benches_test.gd) on every shore, interrupt a mint worker and reject invalid steps. This adds at most a short walk between consecutive batches.
+
+**Decision · 2026-12-18.** [Barter](catalog.gd) names the requested good and the precise unreserved Hall stock to hand over. There is no stored cash value. Each standing offer requires at least two inputs for one unit. At the [exchange](surplus.gd), two spare units buy one different item. Consume and credit at completion. Local handovers go to the merchant site, shipyard or pavilion. Use the same [return orders](economy.gd) as for cancelled ingredients and leave production counters untouched. A waterlogged route can therefore delay the benefit of a trade. Check [reserved stock and migration](barter_test.gd), [all offers](surplus_test.gd) and [commission returns](commissions_test.gd).

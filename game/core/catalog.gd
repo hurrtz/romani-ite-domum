@@ -172,7 +172,7 @@ const DESCRIPTIONS := {
 	"apiary":"Keeps bees near the flowering woodland.",
 	"pantry":"Preserves fish with honey and packs travel provisions.",
 	"inn":"Serves feasts or banquets to speed up every workshop.",
-	"market":"Supplies merchants with craft goods in return for shells.",
+	"market":"Trades local crafts for supplies from inland merchants.",
 	"claypit":"Digs up red clay and cuts blocks for the potter.",
 	"potter":"Shapes clay into pots and fires them with charcoal.",
 	"saltern":"Dries seawater in shallow pools on the coast to make salt.",
@@ -322,7 +322,7 @@ const STAGES := [
 	{"name":"Rig the sails", "needs":{"cloth":8, "log":4}, "seconds":20},
 	{"name":"Load provisions", "needs":{"bread":12, "fish":8}, "seconds":16}
 ]
-const LAUNCH_REWARD := 60
+const LAUNCH_CARGO := {"harness":2}
 const COASTAL := ["sandpit", "pier", "wharf", "light", "yard", "saltern"]
 const RESOURCE := {"lodge":"tree","quarry":"rock","pan":"rock","apiary":"tree"}
 const FEAST := {"honey":1,"ale":1}
@@ -332,38 +332,37 @@ const SERVICE := [
 	{"name":"Banquet","cargo":BANQUET,"boost":40,"seconds":60}
 ]
 const COMMISSIONS := [
-	{"name":"Harbour library","cargo":{"furniture":3,"glass":2},"pay":39},
-	{"name":"Mountain route","cargo":{"harness":2,"barrel":1},"pay":28},
-	{"name":"Lantern festival","cargo":{"oil":3,"glass":2},"pay":25},
-	{"name":"Winter kitchen","cargo":{"cured":4,"barrel":1,"oil":1},"pay":26},
-	{"name":"The guildhall","cargo":{"fittings":2,"furniture":1},"pay":17},
-	{"name":"Long voyages","cargo":{"barrel":2,"ration":5},"pay":38}
+	{"name":"Harbour library","cargo":{"furniture":3,"glass":2},"bring":{"tools":3}},
+	{"name":"Mountain route","cargo":{"harness":2,"barrel":1},"bring":{"iron":2}},
+	{"name":"Lantern festival","cargo":{"oil":3,"glass":2},"bring":{"coal":5}},
+	{"name":"Winter kitchen","cargo":{"cured":4,"barrel":1,"oil":1},"bring":{"cloth":3}},
+	{"name":"The guildhall","cargo":{"fittings":2,"furniture":1},"bring":{"gold":1}},
+	{"name":"Long voyages","cargo":{"barrel":2,"ration":5},"bring":{"mule":1}}
 ]
 const CONTRACTS := [
-	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"pay":16},
-	{"name":"Hill builders","cargo":{"tools":2,"iron":1},"pay":21},
-	{"name":"Winding trail","cargo":{"mule":1,"ration":3},"pay":24},
-	{"name":"Guild delegates","cargo":{"honey":2,"coin":2},"pay":20}
+	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"bring":{"coal":4}},
+	{"name":"Hill builders","cargo":{"tools":2,"iron":1},"bring":{"board":6}},
+	{"name":"Winding trail","cargo":{"mule":1,"ration":3},"bring":{"iron":2}},
+	{"name":"Guild delegates","cargo":{"honey":2,"coin":2},"bring":{"tools":2}}
 ]
-const CURRENCY := "Shells"
 const ORDERS := [
-	{"name": "The ferry crew", "cargo": {"bread": 4, "fish": 3}, "pay": 10},
-	{"name": "Repairs at Northbank", "cargo": {"board": 6, "stone": 4}, "pay": 14},
-	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "pay": 22},
-	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "pay": 25},
+	{"name": "The ferry crew", "cargo": {"bread": 4, "fish": 3}, "bring":{"log":3}},
+	{"name": "Repairs at Northbank", "cargo": {"board": 6, "stone": 4}, "bring":{"iron":2}},
+	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "bring":{"tools":2}},
+	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "bring":{"stone":5}},
 ]
-const PRICES := {
-	"buckler":5, "sword":7, "mail":7, "helm":5, "boots":4, "longbow":6, "woodkit":4,
-	"reeds":2, "paper":4, "ink":4, "prints":6, "books":11,
-	"madder":2, "dyed":12, "clothes":11, "pennant":11, "malachite":5,
-	"copper":6, "compass":14, "charts":12, "pastry":4,
-	"furniture":11, "barrel":9, "harness":12,
-	"sand":2, "olives":3, "oil":6, "glass":6, "fittings":5,
-	"cured":4,
-	"log": 2, "stone": 3, "board": 4, "grain": 2, "flour": 3, "bread": 3, "fish": 3, "wool": 3, "cloth": 6,
-	"water":1, "ale":4, "hide":4, "leather":5, "mule":16, "coal":3, "ore":4, "iron":8,
-	"tools":9, "gold":9, "coin":12, "honey":3, "ration":5, "clay":2, "pot":4, "salt":2,
-	"milk":2, "cheese":5, "fruit":2, "cider":6, "meal":6, "meat":3}
+# Each entry is a standing offer for a single item at the Hall.
+# Never debit a common balance or sell the requested good to itself.
+static func offer(good:String) -> Dictionary:
+	if good not in GOODS:return {}
+	match good:
+		"water","reeds","clay","sand","grain","wool","olives":return {"log":2}
+		"log","fish","stone","fruit","milk","salt","honey","madder":return {"grain":2}
+		"board","bread","flour","meat","hide","coal","ore","malachite":return {"fish":2}
+		"pot","leather","ale","paper","ink","cheese","cider","oil":return {"bread":3}
+		"tools","iron","buckler","woodkit","glass","fittings","cured","meal","ration","cloth","pastry":return {"board":4}
+		"mule","compass","charts","books","harness","furniture","coin":return {"cloth":4}
+		_:return {"cloth":2}
 
 # A producer can supply more than one good. Keep the primary product first
 # for its sign and production counter, then list any other usable outputs.

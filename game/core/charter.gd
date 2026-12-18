@@ -62,8 +62,7 @@ func advance() -> void:
 	super.advance()
 	if s.tick % 5 == 0:
 		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
-			s.shells += 4
-			notify(MILESTONES[s.chapter].title + "  ·  +4 shells","light" if s.chapter == MILESTONES.size()-1 else "milestone")
+			notify(MILESTONES[s.chapter].title+"  ·  Complete","light" if s.chapter == MILESTONES.size()-1 else "milestone")
 			s.chapter += 1
 			s.ribbon = s.chapter == MILESTONES.size()
 			if s.ribbon:
@@ -161,13 +160,15 @@ func status(cell: int) -> String:
 			return "Waiting for reachable trees"
 	return "Working"
 
-func buy(good: String) -> String:
-	if not Book.PRICES.has(good):
-		return "Choose a trade good"
-	if s.shells < Book.PRICES[good]:
-		return "Not enough shells"
-	s.shells -= Book.PRICES[good]
-	s.sites[G.HOME].stock[good] = amount(G.HOME, good) + 1
+func barter(good:String) -> String:
+	var terms:=Book.offer(good)
+	if not terms:return "Choose a trade good"
+	var payment:String=terms.keys().front()
+	if available(G.HOME,payment)<terms[payment]:
+		return "Keep "+Book.label(terms)+" free at the Hall"
+	var hall:Dictionary=s.sites[G.HOME]
+	consume(hall,terms)
+	receive(hall,{good:1})
 	return ""
 
 func retire(cell: int) -> String:

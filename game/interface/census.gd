@@ -63,7 +63,7 @@ func act(game, command: String, arg: String) -> void:
 			message="Order placed" if kit in game.sim.s.get("tool_orders",[]) else "Order cancelled"
 		"crate":
 			if game.watching: return
-			var why: String=game.sim.buy("tools")
+			var why: String=game.sim.barter("tools")
 			message=why if why else "One tool crate arrived"
 
 static func group(p: Dictionary) -> int:
@@ -201,12 +201,12 @@ func chest(on, x: float, y: float) -> void:
 	var ordered:bool=kit in s.get("tool_orders",[])
 	var source:="woodkit" if wooden else "tools"
 	var tip:="From the tool joinery or smithy" if wooden else "From the smithy"
-	on.write("%d crates   ·   %d wooden   ·   %d shells"%[crates,stock,s.shells],x,y+650,15,on.IVORY,on.heavy)
+	on.write("%d crates   ·   %d wooden   ·   %d free planks"%[crates,stock,on.sim.available(G.HOME,"board")],x,y+650,15,on.IVORY,on.heavy)
 	on.write(message if message else tip,x,y+691,14,on.MINT if message else on.FAINT)
 	if on.game.watching:
 		on.button(Rect2(x+675,y+652,249,50),"Return to my island","visit",true)
 		return
 	on.button(Rect2(x+303,y+652,139,50),"Joinery" if wooden else "Smithy","stock/"+source,false,"Trace the supply",source,15)
-	on.button(Rect2(x+449,y+652,131,50),"Buy crate · %d"%Book.PRICES.tools,"crate",false,"Import one tool crate","shell",14)
+	on.button(Rect2(x+449,y+652,131,50),"Give "+Book.label(Book.offer("tools")),"crate",false,"Trade planks for one tool crate","tools",14)
 	on.button(Rect2(x+587,y+652,147,50),"Cancel order" if ordered else "Order one","orderkit",ordered,"Automatically fit the next available delivery","",15)
 	on.button(Rect2(x+741,y+652,183,50),"Fit "+Trades.LABELS[kit].to_lower(),"fit",crates>0 or (wooden and stock>0),"Use one available tool or crate","",15)

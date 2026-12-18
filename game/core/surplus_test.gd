@@ -52,7 +52,6 @@ func orders() -> void:
 func replay() -> void:
 	var b:=district()
 	var s:=town.s
-	var original: int=s.shells
 	s.sites[G.HOME].stock={"hide":20}
 	assert(Sale.list_goods(town,stall,"hide",16)=="")
 	town.dispatch()
@@ -71,8 +70,8 @@ func replay() -> void:
 		if i%30==0:
 			assert(valid(s) and town.total_stock().hide+b.output*2==20)
 			assert(town.available(G.HOME,"hide")>=16)
-	assert(s==other.s and b.output==2 and b.sale.paid==Sale.price("hide")*2)
-	assert(s.shells==original+b.sale.paid and s.contracts==0 and s.orders==0)
+	assert(s==other.s and b.output==2 and town.amount(G.HOME,"grain")==2)
+	assert(not s.has("shells") and s.contracts==0 and s.orders==0)
 	assert(town.amount(G.HOME,"hide")==16)
 	for pair in [["good","fake"],["good",null],["keep",-1],["keep",4.0],["pair",true],["paid",1],["paid",500],["pair",2]]:
 		var bad:=s.duplicate(true)
@@ -82,7 +81,6 @@ func replay() -> void:
 func switch() -> void:
 	var b:=district()
 	var s:=town.s
-	var balance: int=s.shells
 	s.sites[G.HOME].stock={"hide":10}
 	assert(Sale.list_goods(town,stall,"hide",8)=="")
 	town.dispatch()
@@ -113,16 +111,16 @@ func switch() -> void:
 	assert(b.progress>4 and valid(s))
 	assert(town.retire(stall)=="" and valid(s))
 	for i in 420:town.advance()
-	assert(not s.sites.has(stall) and s.shells==balance and town.amount(G.HOME,"hide")==10)
+	assert(not s.sites.has(stall) and not town.total_stock().grain and town.amount(G.HOME,"hide")==10)
 	assert(valid(s))
 
 func _init() -> void:
 	orders()
 	replay()
 	switch()
-	for good in Book.PRICES:
-		var price:=Sale.price(good)
-		assert(price>0 and price<Book.PRICES[good]*Sale.LOT)
+	for good in Book.GOODS:
+		var reward:=Sale.proceeds(good)
+		assert(reward.size()==1 and not reward.has(good) and reward.values()==[1])
 		var b:=district()
 		var s:=town.s
 		s.sites[G.HOME].stock={good:6}
@@ -130,7 +128,7 @@ func _init() -> void:
 		for tick in 580:
 			town.advance()
 			if b.output:break
-		assert(b.output==1 and b.sale.paid==price and town.amount(G.HOME,good)==4,good)
+		assert(b.output==1 and town.amount(stall,reward.keys().front())==1 and town.amount(G.HOME,good)==4,good)
 		assert(valid(s))
-	print("PASS exchange margins on every good, order priority, reserves, two sites, changes in transit, pause, cancellation and reload")
+	print("PASS physical returns on every good, order priority, reserves, two sites, changes in transit, pause, cancellation and reload")
 	quit()

@@ -36,19 +36,14 @@ static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	Pack.cord(on,corner+Vector2(38,-13),ring)
 	if flip:Pen.Frames.transform(on,Vector2.ZERO)
 
-# Count the agreed price, including any relic bonus. Nest the shells
-# on the desk in small stacks. Only the exposed fan faces the player.
+# The seller lays out the actual return goods as the order clears.
 static func counted(town,ratio:float) -> int:
-	return floori(town.contract().pay*smoothstep(.706,.922,ratio))
+	return floori(town.contract().bring.values().front()*smoothstep(.706,.922,ratio))
 
 static func payment(on,corner:Vector2,number:int) -> void:
-	for pile in 4:
-		var depth:=clampi(number-7*pile,0,7)
-		if depth==0:break
-		var point:=corner+Vector2(1+pile*6,-10)
-		for j in depth:
-			Pen.icon(on,"shell",point,7 if j==depth-1 else 6)
-			point.y-=1.
+	var good:String=on.model.contract().bring.keys().front()
+	for i in number:
+		Pen.icon(on,good,corner+Vector2(1+i%3*9,-10-floori(i/3.)*9),12)
 
 static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	# The stock is bundled behind the closed blind. Once the seller

@@ -17,7 +17,7 @@ func _init() -> void:
 		town.s.guards[1].arm="longbow"
 		town.Residents.watch(town.s,town.s.guards[1],town.s.guards[1].resident)
 		scene(town,pair,"battle",stride)
-	print("PASS one sound per contest round, shells once and hoofbeats both ways with skipped ticks")
+	print("PASS one sound per contest round, one exchange and hoofbeats both ways with skipped ticks")
 	quit()
 
 func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
@@ -50,7 +50,7 @@ func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
 		var clash:=["bow","shield"] if pair.place.defence>3 else ["shield"]
 		assert(heard==clash+clash+clash,str(heard))
 	elif choice=="caravan":
-		assert(heard.count("coins")==1 and sections.has_all(["out","back"]))
+		assert(heard.count("page")==1 and sections.has_all(["out","back"]))
 		assert(heard.count("hooves")==heard.size()-1)
 	else:
 		assert(heard==["pull","applause","pull","applause","pull","applause"])

@@ -32,7 +32,7 @@ const STONE = preload("../art/granite_atlas.gd")
 const Granite = preload("../core/granite.gd")
 const Approach = preload("../core/approach.gd")
 const TYPES = Approach.TYPES
-const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","shell","person","road","chart","home","remove","book",
+const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","barter","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","tools","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
 	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",

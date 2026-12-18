@@ -55,7 +55,7 @@ const SHIFTS := {
 	"saddler":[["Laying out leather",.146,"Sewing the collar",.5,"Fitting the buckles",.648,"Hanging the collar",.82,"Returning to the form"]],
 	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
 		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
-	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the shells"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
+	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the goods"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
 	"factor":[["Weighing goods",.71,"Stamping the order",.82,"Handing over goods"],["Counting the loads",.71,"Checking the papers",.82,"Collecting payment"]],
 	"quarry":[["Walking to the rock",.3125,"Splitting the rock",.6875,"Carrying stone"]],
 	"farm":[["Walking to the field",.13,"Sowing the wheat",.31,"Watering shoots",.555,"Harvesting wheat",.78,"Binding a sheaf",.845,"Carrying the sheaf"]],
@@ -83,7 +83,7 @@ const SHIFTS := {
 	],
 	"market":[
 		["Setting the blind",.23,"Showing the goods",.55,"Packing the sale",.81,"Reopening the stall"],
-		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Counting shells"]
+		["Opening the ledger",.17,"Recording the sale",.48,"Stamping the ledger",.68,"Checking deliveries"]
 	],
 	"barracks":[
 		["Taking position",.11,"Bracing the shield",.79,"Ending the drill"],

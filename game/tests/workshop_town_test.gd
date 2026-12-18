@@ -14,7 +14,6 @@ func _init() -> void:
 	assert(sim.can_build(Town.G.at(4,2),"market") != "")
 	var complete := false
 	var feast := false
-	var old_coins := 0
 	var last := 0
 	# Road crews finish this town at step 50,363, the flag crews before
 	# them at 49,467 with the same number of loads and planks on the way.
@@ -35,9 +34,9 @@ func _init() -> void:
 		if sim.s.contracts > last:
 			if sim.s.contracts<=4:
 				print("Market order ",sim.s.contracts," paid at ",sim.s.tick*0.1," s")
-			assert(sim.s.shells > old_coins)
+			var returns:Dictionary=Book.CONTRACTS[last%Book.CONTRACTS.size()].bring
+			for good in returns:assert(sim.amount(sim.of_kind("market"),good)>=returns[good])
 			last = sim.s.contracts
-		old_coins = sim.s.shells
 		if last<4 or not feast or sim.s.team<=2 or not Layout.village_goods(sim):
 			continue
 		if not sim.s.get("rigged",0) or sim.count("terrace")<2:
@@ -87,8 +86,6 @@ func trades(sim) -> void:
 	s.sites[sim.of_kind("joiner")].priority=true
 
 	var filled := false
-	var minimum := 0
-	var opening: int = s.shells
 	for index in Book.COMMISSIONS.size():
 		var order: Dictionary = Book.COMMISSIONS[index]
 		assert(sim.commission(trading,index,false)=="")
@@ -102,8 +99,7 @@ func trades(sim) -> void:
 			print(order.name, "  ",sim.status(trading), "  ",factor.stock)
 			print(sim.total_stock())
 		assert(factor.order<0 and s.commissions[index]==1)
-		minimum += order.pay
-		assert(s.shells>=opening+minimum)
+		for good in order.bring:assert(sim.amount(trading,good)>=order.bring[good])
 		print("%s fulfilled at %.1f s" % [order.name,s.tick*sim.STEP])
 	assert(filled and factor.output==Book.COMMISSIONS.size())
 	assert(Disk.new().valid({"version":Disk.VERSION,"center":Vector2.ZERO,"zoom":1.0,"state":s}))

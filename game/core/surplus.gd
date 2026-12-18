@@ -7,15 +7,17 @@ const LOT := 2
 const SECONDS := 9
 
 static func start() -> Dictionary:
-	return {"good":"","keep":16,"pair":false,"paid":0}
+	return {"good":"","keep":16,"pair":false}
 
-# A local customer pays less than an overseas commission. Even the
-# cheapest pair must cost more to import than it earns here.
-static func price(good: String) -> int:
-	return value(Book.PRICES[good])
-
-static func value(import_price: int) -> int:
-	return maxi(1,floori(import_price*LOT*.30))
+# Two parcels leave with a visitor and one useful item comes back.
+# Returning a different good preserves room on a blocked output rack.
+static func proceeds(good:String) -> Dictionary:
+	if good not in Book.GOODS:return {}
+	match good:
+		"grain","wool","fish","clay","reeds","water","sand":return {"board":1}
+		"hide","leather","tools","iron","pot","stone","coal","copper":return {"grain":1}
+		"board","ore","malachite","honey","fruit","salt","log":return {"bread":1}
+		_:return {"log":1}
 
 static func list_goods(town, cell: int, good: String, keep: int) -> String:
 	var b: Dictionary=town.s.sites.get(cell,{})
@@ -56,15 +58,14 @@ static func work(town, cell: int, b: Dictionary) -> void:
 	b.progress+=town.STEP
 	if b.progress+.0001<SECONDS:
 		return
-	var pay:=price(b.sale.good)
+	var goods:=proceeds(b.sale.good)
 	town.consume(b,needs(b))
 	b.progress=0.0
 	b.output+=1
 	b.sale.pair=false
-	b.sale.paid+=pay
-	town.s.shells+=pay
+	town.receive(b,goods)
 	if b.output==1:
-		town.notify("First sale at the exchange   ·   +%d %s"%[pay,"shell" if pay==1 else "shells"],"trade")
+		town.notify("First exchange   ·   "+Book.label(goods),"trade")
 
 static func status(town, cell: int, b: Dictionary) -> String:
 	if b.sale.pair:
@@ -89,8 +90,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if not offer.get("keep") is int or offer.keep not in RESERVES:
 			return false
-		if not offer.get("paid") is int or offer.paid<b.output or offer.paid>b.output*value(Book.PRICES.values().max()):
-			return false
+		if offer.has("paid"):return false
 		if not b.ready:
 			if offer!=start() or b.output:
 				return false

@@ -48,8 +48,7 @@ static func trade(on, p: Vector2, e: Dictionary) -> void:
 	var x := p.x
 	var y := p.y
 	var deal := Exchange.deal(e)
-	var price := Exchange.payment(e,on.sim)
-	var pay := Book.label(deal.bring)+" and %d shells" % price
+	var pay := Book.label(deal.bring)
 	on.write(deal.name,x+28,y+326,19,on.GOLD,on.display)
 	on.write("Earn   "+pay,x+310,y+326,16,on.MINT,on.heavy)
 	goods(on,p+Vector2(26,341),Exchange.packs(e,false))

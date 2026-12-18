@@ -24,19 +24,20 @@ func _init() -> void:
 	assert(b.order==-1 and sim.needs(b).is_empty())
 	for index in Book.COMMISSIONS.size():
 		var order: Dictionary = Book.COMMISSIONS[index]
-		var cost := 0
-		for good in order.cargo:
-			cost += Book.PRICES[good]*order.cargo[good]
-		assert(cost>order.pay+2,"Import arbitrage on "+order.name)
+		var target:String=order.bring.keys().front()
+		assert(target in Book.GOODS and target not in order.cargo)
 		s.sites[G.HOME].stock = order.cargo.duplicate()
-		var balance: int = s.shells
 		assert(sim.commission(cell,index,false)=="")
 		for i in 2450:
 			sim.advance()
 			if b.order<0:break
-		assert(b.output==index+1 and s.shells==balance+order.pay)
+		assert(b.output==index+1 and sim.amount(cell,target)==order.bring[target])
 		assert(b.order<0 and valid(s) and s.commissions[index]==1)
-		assert(sim.total_stock().values().all(func(n):return n==0))
+		var total:=sim.total_stock()
+		assert(total[target]==order.bring[target])
+		total.erase(target)
+		assert(total.values().all(func(n):return n==0))
+		assert(preload("../tests/shift.gd").until(sim,func():return sim.amount(G.HOME,target)==order.bring[target]))
 		assert(s.contracts==0 and s.orders==0)
 	# Cancelling a shipment of furnishings queues a return to the Hall.
 	# Immediately switching back must not consume any reserved furniture.

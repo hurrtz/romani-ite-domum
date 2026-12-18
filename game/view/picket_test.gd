@@ -17,7 +17,7 @@ func run() -> void:
 	for kind in Book.GARRISONS:
 		var cost:=0
 		for good in Book.COST[kind]:
-			cost+=Book.COST[kind][good]*Book.PRICES[good]
+			cost+=Book.COST[kind][good]
 		var beds: int = Book.GARRISONS[kind].capacity
 		var seconds: float = sim.Blueprint.seconds(kind)
 		assert(cost>previous_cost and seconds>previous_seconds and beds>previous_beds)

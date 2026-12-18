@@ -68,8 +68,8 @@ func run() -> void:
 	await frame("relay")
 	await show_plan(vertical,"vertical")
 	await show_plan([mid,down],"down")
-	assert(sim.upgrade_road(across[1])=="Not enough shells")
-	sim.s.shells=2*sim.PAVING_COST
+	assert(sim.upgrade_road(across[1]).contains("stone"))
+	sim.s.sites[G.HOME].stock.stone=2*sim.PAVING_COST
 	assert(sim.upgrade_road(across[1])=="")
 	assert(sim.upgrade_road(vertical[1])=="")
 	for n in [a,b]:

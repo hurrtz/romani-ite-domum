@@ -79,7 +79,7 @@ func run() -> void:
 	for i in 80:
 		sim.advance()
 		if b.output:break
-	assert(b.output==1 and b.sale.paid==sim.Surplus.price("hide"))
+	assert(b.output==1 and sim.amount(chest,"grain")==1)
 	await frame("bought")
 	hit("selling")
 	await frame("end")

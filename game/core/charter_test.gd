@@ -7,14 +7,14 @@ func timber() -> void:
 	for culture in 4:
 		var town:=Sim.new()
 		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
-		assert(town.s.sites[G.HOME].stock.is_empty() and town.s.shells==0)
+		assert(town.s.sites[G.HOME].stock.is_empty() and not town.s.has("shells"))
 		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:
 			assert(town.build(G.at(order[0],order[1]),order[2])=="")
 		for tick in 3600:
 			town.advance()
 			if town.s.made.get("board",0)>0:break
 		assert(town.s.made.get("board",0)==2 and town.s.made.log>=5 and town.s.made.stone>=1)
-		assert(town.s.sites[G.at(-4,1)].ready and town.s.shells==0)
+		assert(town.s.sites[G.at(-4,1)].ready and not town.s.has("shells"))
 
 func _init() -> void:
 	timber()
@@ -62,14 +62,15 @@ func _init() -> void:
 				break
 		assert(town.s.ribbon, "Chapter %d, orders %d, made %s" % [town.s.chapter, town.s.orders, town.s.made])
 		assert(town.s.last_sailing > 0 and town.s.last_sailing <= town.s.tick)
-		assert(town.s.shells >= (74 if town.s.mode=="shore" else 82))
+		assert(not town.s.has("shells"))
 		if town.s.mode == "race":
-			assert(town.winner() == "You won")
+			assert(town.winner() == "You won",str([town.s.finished_tick,town.rival.s.get("finished_tick",-1)]))
 		assert(town.s.deliveries > 100)
 		print("%s charter %d completed in %.1f s with %d deliveries" % [town.s.mode,world_seed, town.s.tick * Sim.STEP, town.s.deliveries])
-		var before: int = town.s.shells
-		assert(town.buy("cloth") == "")
-		assert(town.s.shells == before - 6)
+		var before:=town.amount(G.HOME,"board")
+		var cloth:=town.amount(G.HOME,"cloth")
+		assert(town.barter("cloth")=="")
+		assert(town.amount(G.HOME,"board")==before-4 and town.amount(G.HOME,"cloth")==cloth+1)
 		assert(town.retire(G.HOME) != "")
 		assert(town.retire(G.at(2, 2)) == "")
 		for i in range(1800):

@@ -11,7 +11,7 @@ const TOPICS := [
 	["iron","Mining & metal","Two trades in the hills"],
 	["shield","The watch","Expand the frontier"],
 	["chest","Council","Follow a rumour"],
-	["shell","Ships & trade","From fishing hut to shipyard"],
+	["barter","Ships & trade","From fishing hut to shipyard"],
 	["meal","Harvest","From clay to a banquet"],
 	["caravan","Allied villages","Visit an ally again"],
 	["tracks","Woodland","From the forest to the village"],
@@ -24,19 +24,19 @@ const TOPICS := [
 	["compass","Sea charts","A needle under glass"],
 	["rosette","Island fairs","Invite the four shores"],
 	["treaty","Four peoples","People of the four shores"],
-	["shell","New voyages","Campaign and free play"],
+	["barter","New voyages","Campaign and free play"],
 	["book","Controls","Around the island"]
 ]
 const LESSONS := [
 	[
 		["saw","board","Find a site for a sawmill","Choose First planks. Place the sawmill near your woodcutters. Press R and join its flag to a connected one. You can also enable Auto road in Build."],
 		["lodge","log","Watch the work","Choose Watch up close at the sawmill to follow the work. Press Y to visit a reported event or see which workshops are waiting. Press H to find the Hall again."],
-		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
+		["light","barter","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
 	[
 		["hall","road","Plan the handoffs","Press R and click two plots. Right-click to finish. Add a flag with F to split a long stretch. A flag holds eight goods. Carriers take the last load straight to the door."],
 		["house","person","Find a delay","Press T for traffic. A flag can call one to three carriers. Auto sends idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
-		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
+		["stable","mule","Put mules to work","Pave a plot early for two stone or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
 		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
@@ -51,7 +51,7 @@ const LESSONS := [
 	[
 		["mine","ore","Feed the miners","Select a connected flag, send a geologist to striped ground and look for the iron marker. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
 		["smith","tools","Make tools","Tool joinery carves two wooden tools from a plank. The toolsmith needs iron as well. In Equipment, order a missing tool and the Hall fits it when a crate arrives."],
-		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
+		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Trade other goods at the Hall."]
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
@@ -65,8 +65,8 @@ const LESSONS := [
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
-		["market","shell","Trade inland","The market pays shells for country goods and metalwork. Its contracts run separately from ships. Spend shells on roads or buy a missing ingredient in the ledger."],
-		["yard","cloth","Launch the Skylark","After the light is lit, extend your border to a distant beach. Open The Long Crossing to plan a shipyard. Supply the keel, rigging and provisions for a reward of 60 shells."]
+		["market","barter","Trade inland","Trade local food and crafts for supplies from inland merchants. The market runs separately from ships. The ledger shows what you can trade at the Hall for a missing ingredient."],
+		["yard","cloth","Launch the Skylark","After the light is lit, extend your border to a distant beach. Open The Long Crossing to plan a shipyard. Supply the keel, rigging and provisions to earn two harnesses."]
 	],
 	[
 		["potter","pot","Fire the pots","Open Craft to find the clay pit and pottery. Each firing takes two blocks of clay and one load of charcoal from the kiln. Three pots come out. Both the cider press and the kitchen need them."],
@@ -75,7 +75,7 @@ const LESSONS := [
 	],
 	[
 		["outpost","treaty","Return to the village","After a treaty or a victory, press E and select that village. Keep a staffed post within reach. Send one party at a time. Recall is possible until the last supplies arrive."],
-		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare mule. It returns with the goods and shells. Every village has three rotating orders."],
+		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare mule. It returns with the agreed goods. Every village has three rotating orders."],
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
@@ -94,7 +94,7 @@ const LESSONS := [
 		["quartermaster","ration","Supply the expedition","A cooper makes two barrels from two planks and one fitting. Send one barrel, two loaves, two portions of cured meat and one oil to a quartermaster for ten provision packs."]
 	],
 	[
-		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six orders for shells. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
+		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six barter orders. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
 		["store","chest","Keep supplies nearby","Place a storehouse close to a busy workshop and choose a good. Up to eight units wait here. Nearby orders take the shortest route. Switch goods to send the previous stock back."],
 		["saddler","harness","Outfit the mules","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one mule team an extra 15% speed."]
 	],
@@ -120,13 +120,13 @@ const LESSONS := [
 	],
 	[
 		["pavilion","host","Open your own fair","Choose Fair and build a pavilion. Select it to choose a fair for your own community. Check the supplies and click any good to find its suppliers. A steward and musician host the event."],
-		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Each fair pays 26 shells. The first time you host each one, its benefit lasts for the rest of the game."],
+		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Guests bring a tool crate. The first time you host each one, its benefit lasts for the rest of the game."],
 		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
 	]
 ]
 const VOYAGES := [
 	["light","book","The Lantern Route","Choose Campaign at the main menu. Pick First Light to learn the charter. Later letters ask for new forests, supplies for winter, an ally and a festival. Bring all four shores together in the final chapter."],
-	["yard","shell","Keep your place","V opens the captain’s log in a chapter. Use its buttons to choose a site, inspect a workshop or visit Council. When you finish you can stay or open the route map. Replays keep your best time."],
+	["yard","barter","Keep your place","V opens the captain’s log in a chapter. Use its buttons to choose a site, inspect a workshop or visit Council. When you finish you can stay or open the route map. Replays keep your best time."],
 	["hall","chart","Design an island","Choose a village, a bare shore or a race. Click the seed to type a number. Use the same landscape, size, seed and resources to revisit an island. Starting stock changes the Hall. Continue opens your last autosave."]
 ]
 const SHORTCUTS := [
