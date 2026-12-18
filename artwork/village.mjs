@@ -1,4 +1,4 @@
-import {street} from './street.mjs'
+import {street,local} from './street.mjs'
 import {clothesline} from './textiles.mjs'
 
 // A ground-floor entrance below an open gallery. Each landing also has
@@ -139,7 +139,7 @@ const quarry=[
 
 // The crane jibs stay in the house. Leave the space below each
 // pulley clear for a working line, a sling and one full-size block.
-export const pulleys=quarry.map(q=>q.pulley.map((v,i)=>(v-q.pivot[i])/2))
+export const pulleys=quarry.map(q=>local(q,q.pulley))
 
 const farm=[
   {

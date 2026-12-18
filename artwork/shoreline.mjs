@@ -66,7 +66,7 @@ const hearths=oven.map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
 export const ovens=points(hearths,'mouth')
 export const baking=hearths.map(home=>{
   const [x,y]=local(home,home.mouth)
-  return {...home,station:[home.pivot[0]+2*(x+36),home.pivot[1]+54],slot:[-36,y-27]}
+  return {pivot:home.pivot,station:[home.pivot[0]+2*(x+36),home.pivot[1]+54],slot:[-36,y-27]}
 })
 export const boards=points(baking,'station')
 

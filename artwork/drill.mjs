@@ -123,7 +123,7 @@ function master(s,n,f,t){
   const walk=ease(7.86,9.25,t)
   const turn=ease(10.64,11.38,t)
   const back=ease(17.31,18.86,t)
-  const handoff=[-27,-5]
+  const handoff=[-32,-9]
   const recoil=blows.reduce((u,v)=>u+pulse(v,v+.13,v+.53,t),0)
   const guard=add([-19,6],[-4*recoil,recoil])
   const p=point(point(point(rest,handoff,walk),guard,turn),rest,back)

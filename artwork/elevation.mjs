@@ -12,6 +12,33 @@ function inside(x,y,polygon){
   return hit
 }
 
+// Enlarge short facades around their existing sill. Keep the plot and
+// approach fixed, and snap every attachment to the same half-unit grid.
+// The great hall and the occupied ramparts have their own fitted masonry.
+export function scales(home){
+  if(!home.door||home.shore||home.watch||home.axle?.length>2)return [1,1]
+  if(home.scale)return home.scale
+  const [,,width,height]=home.door
+  const sy=Math.max(1,Math.min(1.58,26/height))
+  return [Math.min(1.18,Math.max(1,Math.min(7.5/width,sy),1+(sy-1)*.27)),sy]
+}
+
+export function local(home,point){
+  const scale=scales(home),anchor=home.door??home.pivot
+  return point.map((v,i)=>Math.round(anchor[i]-home.pivot[i]+(v-anchor[i])*scale[i])*.5)
+}
+
+// Sample backwards from the enlarged canvas. Nearest neighbour keeps
+// the source palette intact even at the edge of a window or a snow mask.
+function axis(size,scale,origin,anchor){
+  const start=Math.round(anchor-origin+(-.5-anchor)*scale+.5)
+  const end=Math.round(anchor-origin+(size-.5-anchor)*scale+.5)
+  return Array.from({length:end-start},(_,i)=>{
+    const at=i+start
+    return [at*.5,Math.min(size-1,Math.max(0,Math.round(anchor+(at+origin-anchor)/scale)))]
+  })
+}
+
 export function elevation(s,id,n,turf,window,smoke,file,home){
   const [ox,oy]=home.pivot
   const [cols,rows]=home.size??[240,248]
@@ -19,7 +46,10 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   const omit=home.cable??home.trim
   const {roof,bare=[],glass=[],lanterns=[],fire=[]}=home
   s.frame(id);turf(home.radius??47)
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const [sx,sy]=scales(home)
+  const [u,v]=home.door??home.pivot
+  const xs=axis(cols,sx,ox,u),ys=axis(rows,sy,oy,v)
+  for(const [dy,y] of ys)for(const [dx,x] of xs){
     const i=4*(y*cols+x),opacity=scene[i+3]
     if(!opacity||omit&&inside(x,y,omit))continue
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
@@ -33,20 +63,23 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
       if((pane&&light>bright)||(lamp&&light>118))s.exposed=2
       if(flame&&light>92)s.exposed=3
     }
-    s.speck((x-ox)*.5,(y-oy)*.5,scene.readUIntBE(i,3),opacity)
+    if(Math.abs(dx)>=104||dy<=-184||dy>=56)throw Error('Clipped '+file+' at '+[dx,dy])
+    s.speck(dx,dy,scene.readUIntBE(i,3),opacity)
   }
   s.exposed=false
   let fit=null
   if(home.door){
-    const [u,v,width,height,slope]=home.door
+    const width=Math.floor(home.door[2]*sx*4)*.25
+    const height=home.door[3]*sy,slope=home.door[4]*sy/sx
     const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
     if(s.rear)(home.back??balcony)(s,door,width,height,n,window,slope)
-    else s.entrances.register(s,door,width,t=>height-(home.arch??0)*(t/width)**2,n,id)
+    else s.entrances.register(s,door,width,t=>height-(home.arch??0)*sy*(t/width)**2,n,id)
     fit={door,width,slope}
   }
-  for(const [x,y] of glass.concat(lanterns,fire))window((x-ox)*.5,(y-oy)*.5)
+  for(const [x,y] of glass.concat(lanterns,fire))window(...local(home,[x,y]))
   for(const [x,y] of home.chimneys??(home.chimney?[home.chimney]:[])){
-    smoke((x-ox)*.5,(y-oy)*.5-2)
+    const [a,b]=local(home,[x,y])
+    smoke(a,b-2)
   }
   return fit
 }
