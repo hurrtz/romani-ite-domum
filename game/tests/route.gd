@@ -74,6 +74,11 @@ func plan(sim) -> void:
 
 func command(sim) -> void:
 	var s: Dictionary = sim.s
+	# After the last treaty stop supplying the barracks. Leave the grain
+	# for bread and barter, and the remaining timber for the shipyard.
+	if s.campaign.port==4 and s.has("united_tick"):
+		for kind in ["brew","ranch","kiln"]:
+			s.sites[sim.of_kind(kind)].paused=true
 	# Once the foundry and the shipwright compete for the last timber,
 	# use the same grain-for-logs trade available at the founding Hall.
 	if s.campaign.port==4 and s.tick>6000 and s.tick%100<10 and sim.available(G.HOME,"log")<3 and sim.available(G.HOME,"grain")>=10:
@@ -99,6 +104,10 @@ func command(sim) -> void:
 			if site.has("flag"): assert(sim.add_flag(site.flag)=="")
 			var why: String = sim.build(site.cell,site.kind)
 			assert(why=="",why)
+			# Compete with the kiln for logs and the arsenal for planks.
+			# The final voyage needs priority at both steps.
+			s.sites[sim.of_kind("saw")].priority=true
+			s.sites[site.cell].priority=true
 	for stop in stops:
 		var garrison: Dictionary = s.sites[stop[1]]
 		if garrison.ready and garrison.beds>stop[3] and Sim.Garrison.incoming(s,stop[1]).is_empty() and not s.mission:
