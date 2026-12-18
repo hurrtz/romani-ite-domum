@@ -82,7 +82,7 @@ static func follow(town, cell: int, good: String) -> Array:
 			step.state="paused" if maker.paused else "road"
 			break
 		if maker.ready:
-			var full: String = town.full_store(cell)
+			var full: String = town.rack_full(cell)
 			if full:
 				step.state="full"
 				step.rack=full
@@ -106,7 +106,7 @@ static func producer(town, dest: int, good: String) -> int:
 		var available: bool = road and not b.paused
 		var distance: int = town.journey(cell,dest).time if road and cell!=dest else 0
 		var score := [int(available),int(b.ready),int(town.producing(cell)),
-			int(not b.ready or not town.full_store(cell)),
+			int(not b.ready or not town.rack_full(cell)),
 			int(town.missing(cell,true).is_empty()),int(road),-distance]
 		if score>best:
 			best=score

@@ -32,7 +32,6 @@ static func detail(town,cell:int) -> String:
 	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return "Seam depleted"
 	if b.kind in Book.RECIPES:
 		if town.rack_full(cell):return "Output full"
-		if town.stocked(cell):return "Hall stocked"
 		if town.missing(cell):return "Waiting for goods"
 		if b.kind=="quarry" and not b.has("cutting") and not town.gathering_routes(cell,"quarry"):return "No granite"
 		if b.kind=="lodge" and not b.has("harvest") and not town.gathering_routes(cell,"lodge"):return "No timber"

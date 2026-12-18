@@ -123,9 +123,9 @@ func status(cell: int) -> String:
 		"hunter":
 			if b.has("hunt"):
 				return Hunter.task(b.hunt,b.progress)
-			var full := full_store(cell)
+			var full := rack_full(cell)
 			if full:
-				return "The Hall has enough "+Book.GOODS[full].to_lower() if stocked(cell) else Book.GOODS[full]+" rack full"
+				return Book.GOODS[full]+" rack full"
 			return "Watching for game"
 		"forester":
 			if b.has("tending"):
@@ -140,8 +140,6 @@ func status(cell: int) -> String:
 		"barracks": return "Training a "+Book.WEAPONS[b.get("weapon","sword")].to_lower() if Assignments.ready(b) else "Waiting for a trainee"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
-	if stocked(cell)!="":
-		return "The Hall has enough "+Book.GOODS[stocked(cell)].to_lower()
 	if rack_full(cell)!="":
 		return "Output store full"
 	if b.kind=="quarry":

@@ -69,6 +69,9 @@ func bridge() -> void:
 			mill=plot
 			break
 	assert(town.build(mill,"saw")=="" and town.depot(mill)==hall)
+	# The isolated second Hall also takes all four planks even when
+	# it starts above the former storage limit.
+	s.sites[hall].stock.board=100
 	var phases:={}
 	for i in 2100:
 		town.advance()
@@ -81,7 +84,7 @@ func bridge() -> void:
 			check()
 		for q in s.freight.values():
 			if q.to==mill:assert(q.from==hall)
-		if town.amount(hall,"board")>=19:break
+		if town.amount(hall,"board")>=104:break
 	assert(phases.has_all(["fetch","collect","out","ready","back"]),str(phases))
-	assert(town.amount(hall,"board")==19 and s.sites[mill].output==4)
+	assert(town.amount(hall,"board")==104 and s.sites[mill].output==4)
 	check()

@@ -16,6 +16,11 @@ func _init() -> void:
 		var s:=sim.s
 		var hall:Dictionary=s.sites[G.HOME]
 		var recipe:Dictionary=Sim.Book.RECIPES[kind]
+		var output:Dictionary=Sim.Book.products(kind)
+		# Every piece must still travel to the Hall past the old four-item limit.
+		# Start the tool order with no kits so it must wait for the first one.
+		if kind!="toolwright":
+			for key in output:hall.stock[key]=4
 		for key in recipe.needs:hall.stock[key]=hall.stock.get(key,0)+recipe.needs[key]
 		assert(sim.build(LOT,kind)=="")
 		var b:Dictionary=s.sites[LOT]
@@ -32,7 +37,6 @@ func _init() -> void:
 			s.tool_orders.append("mallet")
 			assert(not valid(s))
 			s.tool_orders.pop_back()
-		var output:Dictionary=Sim.Book.products(kind)
 		assert(Shift.until(sim,func():return b.output>0))
 		for key in output:assert(s.made[key]==output[key])
 		assert(valid(s))
@@ -42,6 +46,6 @@ func _init() -> void:
 			assert(not s.has("tool_orders") and s.equipment.mallet==before+1)
 			assert(Sim.Residents.fit(sim,"axe")!="" and valid(s))
 		else:
-			assert(Shift.until(sim,func():return output.keys().all(func(k):return sim.amount(G.HOME,k)>=output[k])))
+			assert(Shift.until(sim,func():return output.keys().all(func(k):return sim.amount(G.HOME,k)>=4+output[k])))
 	print("PASS six equipped specialists, seven physical products, delivered tool orders and cancellation")
 	quit()

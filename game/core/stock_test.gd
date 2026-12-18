@@ -2,8 +2,37 @@ extends SceneTree
 
 const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
+const Shift = preload("../tests/shift.gd")
+
+func busy_hall() -> void:
+	var town := Sim.new()
+	town.begin(144,"village")
+	var s := town.s
+	var store: Dictionary = s.sites[G.HOME].stock
+	var lodge: Dictionary = s.sites[town.of_kind("lodge")]
+	var farm: Dictionary = s.sites[town.of_kind("farm")]
+	var other := G.at(-2,2)
+	assert(town.build(other,"farm")=="")
+	var second: Dictionary = s.sites[other]
+	assert(Shift.until(town,func():return second.progress>0 and second.ready and farm.progress>0 and lodge.progress>0))
+	var farmers := [farm.crew[0],second.crew[0]]
+	var cutter: int = lodge.crew[0]
+	var timber: int = lodge.output
+	var grain: int = farm.output
+	# Deliveries to an already busy Hall must not interrupt either farm
+	# or call a woodcutter back from a tree.
+	store.grain=100
+	store.log=100
+	for tick in 600:
+		town.advance()
+		assert(farm.get("crew",[])==[farmers[0]] and second.get("crew",[])==[farmers[1]])
+		assert(lodge.get("crew",[])==[cutter])
+		if farm.output>grain and second.output>0 and lodge.output>timber and store.grain>100 and store.log>100:
+			return
+	assert(false,"Expected fresh timber and both farms to produce for a well supplied Hall")
 
 func _init() -> void:
+	busy_hall()
 	var town := Sim.new()
 	town.begin(144,"village")
 	var saw := G.at(-2,2)

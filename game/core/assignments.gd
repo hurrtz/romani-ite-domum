@@ -74,10 +74,9 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
 		return false
 	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return false
-	# A return shipment can fill the reserve halfway through a batch.
-	# Preserve its progress but send the idle crew and tools back. A hunt
-	# already afield completes the return before it checks the rack again.
-	if b.kind in Book.RECIPES and not b.has("hunt") and town.full_store(cell)!="":
+	# A full local rack releases the crew but preserves work in progress.
+	# A hunt already afield completes the return before checking the rack.
+	if b.kind in Book.RECIPES and not b.has("hunt") and town.rack_full(cell)!="":
 		return false
 	if b.progress>0:
 		return true

@@ -197,7 +197,7 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Fit and inspect equipment","tools",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and (not Roster.available(b) or sim.Assignments.ready(b)) and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
-	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.full_store(cell)):
+	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.rack_full(cell)):
 		working=false
 	var tone: Color = on.MINT if working else on.GOLD
 	var title:="Ruins" if b.get("ruined",false) else status(sim,cell)
@@ -349,7 +349,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var hides := "%d here   ·   %d free" % [count,sim.available(cell,"hide")]
 			on.button(Rect2(p+Vector2(0,59),Vector2(184,36)),hides,"stock/hide",false,"Hides here and in transit","hide",15)
 			on.button(Rect2(p+Vector2(191,59),Vector2(135,36)),"Hide suppliers","chain/hide",false,"How hides reach your tanner","",14)
-			var full: String=sim.full_store(cell)
+			var full: String=sim.rack_full(cell)
 			if full and not on.game.watching:
 				var where:=Selling.outlet(sim,full)
 				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Make room for "+Book.GOODS[full].to_lower(),"barter",15)

@@ -38,6 +38,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 ## Homes and workplaces
 
+**Decision · 2026-12-18.** The Harbour Hall accepts unlimited quantities of every good, including equipment. Keep farmers, woodcutters and other producers working however much the Hall already holds or has on the way. Supply local orders first and carry the rest to a connected Hall. A workshop whose own output rack fills waits for pickup. The player can pause a workplace to conserve materials.
+
 **Decision · 2026-12-17.** Give the [opening village](docs/specs/old-town/tasks.md) the variety and craftsmanship of the fair district. Make the size of the household visible in the building. Roofs, materials and details should tell the player what happens inside and who lives here. Keep the larger Hall dominant and leave room for traffic, doorways and work. Judge alternatives in the game at ordinary size, by day and at night. Keep the residents’ appearance unchanged during this work.
 
 **Decision · 2026-12-17.** Carry the same visual language from that street to the [rest of town](docs/specs/old-town/tasks.md). Distinguish the trades and military buildings even at normal zoom. Use the architecture of each shore and working equipment to make them recognisable. Preserve access to every workplace and save. Keep one current app per save profile. Verify progress through tests and Git without accumulating preview copies.
