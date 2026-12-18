@@ -45,6 +45,7 @@ func run() -> void:
 	var life=game.world.life
 	var previous:={}
 	var seen:={}
+	var lifting:=0
 	var moving:=0
 	var top:=0.
 	var before: int=sim.s.deliveries
@@ -58,14 +59,18 @@ func run() -> void:
 			for id in now:
 				if not previous.has(id):continue
 				var d:float=now[id].distance_to(previous[id])
-				if d<=.01:continue
+				if d<=.01:
+					# One carrier can raise a parcel without moving either foot.
+					if kind(s,id)=="lifting":lifting+=1
+					continue
 				moving+=1
 				var what:=kind(s,id)
 				seen[what]=seen.get(what,0)+1
 				assert(d<=PACE/FRAMES,str([tick,i,id,what,d,previous[id],now[id]]))
 				top=maxf(top,d)
 			previous=now
-	assert(seen.has_all(["out","post","gathering","fetching","lifting","loaded","letting go"]),str(seen))
+	assert(lifting>0,str(seen))
+	assert(seen.has_all(["out","post","gathering","fetching","loaded","letting go"]),str(seen))
 	assert(moving>4000 and sim.s.deliveries-before>=8,str([moving,sim.s.deliveries-before]))
 	print("PASS %d moving figures on road duty in %d steps of the real view, none faster than %.1f pixels a step: %s"%[moving,310,top*FRAMES,str(seen)])
 	await finish()

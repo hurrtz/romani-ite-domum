@@ -38,7 +38,7 @@ func _init() -> void:
 	var previous:={}
 	var checks:=0
 	var transitions:=0
-	var turns:={2:0,3:0}
+	var turns:={}
 	var animals:=0
 	var frames:=0
 	var longest:=0.
@@ -51,8 +51,10 @@ func _init() -> void:
 			if not p.has("staff"): continue
 			if p.get("called",-1)==town.s.tick or p.job<0 and p.wait==1:
 				transitions+=1
-			if not p.mule and p.loaded and p.wait and turns.has(p.staff.size()):
-				turns[p.staff.size()]+=1
+			assert(p.staff.size()==1)
+			if not p.mule and p.loaded and p.wait:
+				var good:String=town.s.freight[p.job].good
+				turns[good]=turns.get(good,0)+1
 		for id in start:
 			if not previous.has(id): continue
 			var d: float=start[id].distance_to(previous[id])
@@ -70,6 +72,6 @@ func _init() -> void:
 			previous=next
 	print("Checked %d interpolated steps, longest %.2f pixels"%[frames,longest])
 	assert(frames>500000 and longest<4.2)
-	assert(checks>10000 and turns[2]>5 and turns[3]>5 and animals>25 and transitions>100)
-	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d mule steps and both heavy weights"%[checks,transitions,animals])
+	assert(checks>10000 and turns.get("log",0)>5 and turns.get("board",0)>5 and animals>25 and transitions>100,str([checks,turns,animals,transitions]))
+	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d mule steps and single carriers for raw timber and boards"%[checks,transitions,animals])
 	quit()
