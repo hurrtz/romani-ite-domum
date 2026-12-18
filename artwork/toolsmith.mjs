@@ -26,28 +26,25 @@ function head(s,[x,y],heat,worked,blade){
   })
 }
 
-function chest(s,x,y,packed){
+// The finished order is drawn from live inventory onto this slatted rack.
+function stand(s,x,y){
   at(s,x,y,()=>s.fine(()=>{
     s.ellipse(0,0,20,6,0x211c33,99)
-    s.poly([[-17,-10],[-12,-17],[16,-17],[19,-11],[17,0],[-13,0]],wood,ink)
-    s.poly([[-14,-11],[-12,-15],[14,-15],[16,-11]],ink)
     for(const d of [-1,1]){
-      s.rect(d*11-2,-10,5,11,ink)
-      s.line(d*11,-10,d*11,-2,silver)
+      s.rect(d*12-2,-14,5,14,ink)
+      s.line(d*12,-12,d*12,-2,oak)
+      s.line(d*12-1,-12,d*12-1,-2,sun)
     }
-    s.line(-16,-11,16,-11,sun);s.line(-14,-7,15,-7,oak)
-    s.line(-13,-3,15,-3,sun)
-    s.rect(-3,-10,6,7,ink);s.rect(-2,-8,4,4,light)
-    if(packed)for(const d of [-1,1]){
-      shaft(s,[d*6,-12],[-d*8,-23],oak,sun)
-      shaft(s,[-d*14,-19],[-d*3,-29],iron,silver)
-    }
+    s.poly([[-17,-10],[-12,-17],[16,-17],[19,-11],[17,-7],[-16,-7]],wood,ink)
+    for(let i=0;i<3;i++)s.line(-12-i*2,-16+i*2,15+i,-16+i*2,i===0?light:sun)
+    s.line(-16,-11,16,-11,ink)
+    for(const x of [-12,12])s.dot(x,-9,silver)
   }))
 }
 
 function smithy(s,n,f,t,active){
   const batch=f&&t>=.5?1:0,u=f?t*2-batch:0
-  const boxes=[bench.planks,bench.second].map(([x,y])=>[x,y+10])
+  const stands=[bench.planks,bench.second].map(([x,y])=>[x,y+10])
   const glowAt=mouths[n]
   if(active&&f)coals(s,glowAt,t,.64+.34*cos(t*tau*4),5)
   stake(s)
@@ -55,7 +52,7 @@ function smithy(s,n,f,t,active){
   const returnTrip=batch?0:ease(.893,.999,u)
   const handle=ease(.605,.714,u)
   const stakeAt=[4,-17]
-  const end=boxes[batch]
+  const end=stands[batch]
   const contact=hits.reduce((a,t)=>a+ease(t-.06,t,u)-ease(t+.01,t+.052,u),0)
   const finish=point(stakeAt,[end[0],end[1]-10],pack)
   finish[1]-=5*sin(Math.PI*pack)
@@ -97,7 +94,7 @@ function smithy(s,n,f,t,active){
   }else if(f&&pack<1){
     head(s,stakeAt,0,form,batch)
   }
-  for(const [i,p] of boxes.entries())chest(s,...p,i<batch||i===batch&&pack===1)
+  for(const p of stands)stand(s,...p)
 }
 sheet('toolkits',frames,(s,n,f,t)=>smithy(s,n,f,t,true),(s,f,t)=>smithy(s,0,f,t,false))
 cues('toolkits',frames,[['fire',.035],...hits.map(t=>['anvil',t]),['hammer',.707],['planks',.903]],2)

@@ -19,6 +19,25 @@ static func time_at(on,cell:int,b:Dictionary) -> float:
 	var bonus: float=sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
 	return b.progress+on.fraction*sim.STEP*bonus
 
+# Two spaces on the finishing rack. A replacement order takes both
+# passes of the bench for a single tool. After the worker lets go, a
+# booked unit remains on display until the first carrier collects it.
+static func finished(b:Dictionary,ratio:float) -> Array:
+	var items:=[]
+	for good in b.stock:
+		if good.begins_with("kit/") and b.stock[good]>0:items.append(good)
+		if items.size()==2:return items
+	var product:String=Book.RECIPES[b.kind].out
+	var count:int=b.stock.get(product,0)
+	if b.has("making"):
+		if ratio>=.955:items.append(Craft.Trades.Equipment.cargo(b.making))
+	else:
+		count+=int(ratio>=.46)+int(ratio>=.955)
+	while items.size()<2 and count>0:
+		items.append(product)
+		count-=1
+	return items
+
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
@@ -52,6 +71,13 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
+		if kind in ["smith","toolwright"]:
+			var items:=finished(b,maxf(ratio,held))
+			var axis:=Craft.axis(kind,sim.s.culture,Lens.side(b.facing))
+			var shelf:Vector2=Craft.pivot(kind,sim.s.culture)
+			for i in items.size():
+				var slot:=Vector2(24+18*i,-6+5*i) if kind=="smith" else Vector2(22+15*i,-15)
+				Pen.icon(on,items[i],base+(shelf+slot)*axis,15)
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)

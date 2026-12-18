@@ -88,7 +88,7 @@ function task({name,seconds,units,build=bench,piece,work,events,slot:position=ra
     const u=t*units-batch
     build(s,name)
     rack(s)
-    for(let i=0;i<batch;i++)piece(s,position(i),1)
+    if(name!=='handles')for(let i=0;i<batch;i++)piece(s,position(i),1)
     if(!f)return
     const slot=position(batch)
     work(s,n,f,u,active,slot)
@@ -289,7 +289,7 @@ function handles(s,p,u){
 }
 function joinery(s,n,f,u,active,slot){
   const shift=transfer(u,slot,[1,-17],active)
-  const paint=()=>handles(s,shift.pos,u)
+  const paint=()=>{if(shift.set<1)handles(s,shift.pos,u)}
   if(!active)return paint()
   const chop=u<.28,plane=!chop&&u<.76
   const strike=stroke(u,[.092,.217,.82],.07)

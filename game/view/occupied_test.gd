@@ -33,6 +33,19 @@ func catalogue() -> void:
 
 func run() -> void:
 	catalogue()
+	for kit in Trades.Equipment.LABELS:
+		var kind:=Trades.Equipment.shop(kit)
+		var order:={"kind":kind,"making":kit,"stock":{}}
+		var good:=Trades.Equipment.cargo(kit)
+		assert(Work.finished(order,.5).is_empty())
+		assert(Work.finished(order,.98)==[good])
+		order.erase("making")
+		order.stock[good]=1
+		assert(Work.finished(order,0.)==[good])
+		order.stock[good]=0
+		assert(Work.finished(order,0.).is_empty())
+		var ordinary:String=Book.RECIPES[kind].out
+		assert(Work.finished(order,.98)==[ordinary,ordinary])
 	start()
 	for kind in Book.HOMES:
 		var town=game.Sim.new()
@@ -85,6 +98,15 @@ func run() -> void:
 					assert(Vector3i(cell,Places.job(kind,i),Workers.SHOP) in feet,str([kind,i,feet]))
 			for i in 24:Shift.step(town)
 			await frame(label+"-later")
+			if kind in ["smith","toolwright"]:
+				var kit:="axe" if kind=="smith" else "rod"
+				town.s.tool_orders=[kit]
+				b.stock=town.needs(b).duplicate()
+				for tick in 180:
+					if b.progress>town.work_seconds(b)*.97:break
+					town.work(cell)
+				assert(b.making==kit)
+				await frame(label+"-made")
 			town.Assignments.release(town,b)
 			await frame(label+"-empty")
 			if DisplayServer.get_name()!="headless":
