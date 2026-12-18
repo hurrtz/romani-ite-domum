@@ -136,7 +136,7 @@ static func rotor(culture:int,side:int,point:Vector2,scale:float,angle:float) ->
 
 static func sails(on:CanvasItem,culture:int,side:int,point:Vector2,scale:float,tint:Color,angle:float) -> void:
 	Frames.matrix(on,rotor(culture,side,point,scale,angle))
-	elevation(on,culture,TYPES.find("sails"),Vector2.ZERO,1.,tint)
+	elevation(on,culture,Approach.frame("sails"),Vector2.ZERO,1.,tint)
 	Frames.transform(on,Vector2.ZERO)
 
 static func mill_angle(town, cell:int, alpha:float) -> float:
@@ -147,7 +147,7 @@ static func mill_angle(town, cell:int, alpha:float) -> float:
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE, side:=0) -> void:
 	var flip:=reflected(culture,kind,side)
 	if flip:reflect(on,pos)
-	elevation(on,profile(culture,side),TYPES.find(kind),pos,scale,tint)
+	elevation(on,profile(culture,side),Approach.frame(kind),pos,scale,tint)
 	linen(on,kind,pos,culture,scale,tint,0,6)
 	hoist(on,kind,pos,culture,scale,tint,0)
 	if flip:Frames.transform(on,Vector2.ZERO)
@@ -164,7 +164,7 @@ static func axle(sim, cell: int, fraction: float) -> int:
 	return span*sim.s.culture+floori(phase*16.0*span/sim.work_seconds(b))%span
 
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
-	var id := TYPES.find(kind)
+	var id := Approach.frame(kind)
 	var frost: float = on.frost
 	var site:Dictionary=on.model.s.sites.get(cell,{})
 	var side:int=site.get("facing",0)
@@ -242,7 +242,7 @@ static func covers(s:Dictionary,cell:int,point:Vector2) -> bool:
 	var b:Dictionary=s.sites[cell]
 	var side:int=b.get("facing",0)
 	if b.kind=="hall":return hall_at(s.culture,side,point)
-	var id:=TYPES.find(b.kind)
+	var id:=Approach.frame(b.kind)
 	if id<0:return false
 	var body:Rect2=Measurements.BOUNDS[profile(s.culture,side)*TYPES.size()+id]
 	if reflected(s.culture,b.kind,side):body.position.x=-body.end.x

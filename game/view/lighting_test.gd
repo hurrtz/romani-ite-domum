@@ -35,7 +35,7 @@ func aperture_test() -> void:
 			var site:=Pen.key(n,kind)
 			assert(Anchors.LAMPS.has(site) and Anchors.WINDOWS.has(site),str([n,kind]))
 			var sheet=Pen.FACADES[n]
-			var id:=Pen.TYPES.find(kind)
+			var id:=Pen.Approach.frame(kind)
 			assert(Pen.Frames.origin(sheet,id)!=Pen.Frames.origin(sheet,id+Anchors.STRIDE),str([kind,n]))
 	for n in Pen.HOUSES.size():
 		for side in G.STEPS:

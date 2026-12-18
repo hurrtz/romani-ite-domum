@@ -8,7 +8,8 @@ const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier"
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
 	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
-const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER
+const CIVIC_SLOTS := ["civic_1","civic_2"]
+const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS
 
 # The four corners of a plot, just inside the boundary. A route from
 # the back gate to a front workbench goes round the wall of the house.
@@ -70,8 +71,14 @@ static func first(points:PackedVector2Array,ratio:float) -> PackedVector2Array:
 
 # A finished front elevation has a measured threshold. Workers going
 # to a bench, a rock face or a grove follow the same sill as a carrier.
+# Each community uses just two frames for its own pair. The simulation
+# retains eight distinct identifiers for names, prices and effects.
+static func frame(kind:String) -> int:
+	if kind in Measurements.CIVIC:return TYPES.size()-2+Measurements.CIVIC[kind]
+	return TYPES.find(kind)
+
 static func key(culture:int,kind:String) -> int:
-	return culture*TYPES.size()+TYPES.find(kind)
+	return culture*TYPES.size()+frame(kind)
 
 static func reflected(culture: int, kind: String, side: int) -> bool:
 	if not side:return false

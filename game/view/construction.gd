@@ -16,6 +16,8 @@ const WORKERS = preload("../art/raising_atlas.gd")
 const WIDTHS := Layout.WIDTHS
 const LEVELS := Layout.LEVELS
 const SIGNS := {
+	"cistern":"water","forum":"shield","suncourt":"gold","indigo":"dyed",
+	"tidehall":"fish","keelhouse":"board","archive":"books","granaries":"grain",
 	"pavilion":"rosette","forester":"sapling","stall":"shell","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"shell","wharf":"shell","yard":"chart","light":"chart",
 	"lookout":"spyglass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
@@ -25,7 +27,7 @@ static func scaffold(kind: String, height: int) -> int:
 
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
-	var id := Pen.TYPES.find(b.kind)
+	var id := Pen.Approach.frame(b.kind)
 	var face:=Pen.profile(town.s.culture,b.facing)
 	var height: int = Sockets.HEIGHTS[face][id]
 	var row := scaffold(b.kind,height)

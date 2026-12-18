@@ -12,7 +12,7 @@ static func scaffold(kind: String, height: int) -> int:
 	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
 
 static func size_of(kind: String, culture: int) -> int:
-	return scaffold(kind,Pen.Measurements.HEIGHTS[culture][Pen.TYPES.find(kind)])
+	return scaffold(kind,Pen.Measurements.HEIGHTS[culture][Pen.Approach.frame(kind)])
 
 static func post(row: int, role: int) -> Vector2:
 	var w: int = Layout.WIDTHS[row]

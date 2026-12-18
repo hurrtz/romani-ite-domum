@@ -52,6 +52,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   for(const [dy,y] of ys)for(const [dx,x] of xs){
     const i=4*(y*cols+x),opacity=scene[i+3]
     if(!opacity||omit&&inside(x,y,omit))continue
+    if(home.matte && y>=home.matte.from && scene.readUIntBE(i,3)===home.matte.color)continue
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
     const pane=glass.some(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
     const lamp=lanterns.some(([u,v])=>(x-u)**2+(y-v)**2<24)

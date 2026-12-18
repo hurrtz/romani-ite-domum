@@ -1,0 +1,63 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-18",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "cistern-aur",
+      "image": "5aaf018a-5d77-57f7-b015-e5d49b1469ce",
+      "seed": 302150,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "forum-aur",
+      "image": "e7539b5a-d76f-5a8d-b0b2-06da3b74c542",
+      "seed": 302868,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "suncourt-saffron",
+      "image": "3ea60402-46ae-5809-82dc-f528e6af7747",
+      "seed": 303586,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "indigo-saffron",
+      "image": "d5f418c7-dc63-5a3f-aa0b-596bea1c506e",
+      "seed": 304304,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "tidehall-fjord",
+      "image": "48721da1-b120-5114-bdc9-54e466f5227d",
+      "seed": 305022,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "keelhouse-fjord",
+      "image": "0c8a3ba2-d111-57ed-aac8-41dc52a5f1cc",
+      "seed": 305740,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "archive-jade",
+      "image": "83b78bc2-43c2-5501-8c08-ae9fcfd633ee",
+      "seed": 306458,
+      "width": 336,
+      "height": 332
+    },
+    {
+      "piece": "granaries-jade",
+      "image": "fbff2cfa-4daa-52d9-a195-e0d63b7fb899",
+      "seed": 307176,
+      "width": 336,
+      "height": 332
+    }
+  ]
+}

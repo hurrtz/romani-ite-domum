@@ -24,7 +24,7 @@ func run() -> void:
 			last=window.y
 			sections+=1
 		assert(Jobs.walls(kind,duration)=={"active":-1,"fitted":[]})
-		var id := Jobs.Pen.TYPES.find(kind)
+		var id := Jobs.Pen.Approach.frame(kind)
 		for culture in 4:
 			var height: int=Jobs.Sockets.HEIGHTS[culture][id]
 			var visible:=0.0

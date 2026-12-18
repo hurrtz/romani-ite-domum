@@ -9,7 +9,7 @@ func run() -> void:
 		if kind != "hall":
 			assert(Staging.sign_for(kind) in Staging.Pen.ITEMS)
 			for culture in 4:
-				assert(Staging.Sockets.HEIGHTS[culture][Staging.Pen.TYPES.find(kind)] > 33)
+				assert(Staging.Sockets.HEIGHTS[culture][Staging.Pen.Approach.frame(kind)] > 33)
 	for i in 6:
 		var sim = game.sim
 		sim.begin(144,"village",i%4)

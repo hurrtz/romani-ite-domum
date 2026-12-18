@@ -12,7 +12,7 @@ func run() -> void:
 	for kind in Plans.PLANS:
 		var data:={"duration":Plans.assembly(kind),"grade":Plans.grade(kind),"workers":Plans.crew(kind)}
 		for culture in 4:
-			var id := Jobs.Pen.TYPES.find(kind)
+			var id := Jobs.Pen.Approach.frame(kind)
 			var row := Jobs.scaffold(kind,Jobs.Sockets.HEIGHTS[culture][id])
 			data.row = row
 			data.culture = culture
