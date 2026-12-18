@@ -312,6 +312,35 @@ func return_spares() -> void:
 					return
 				request(cell,depot(cell),good)
 
+func prioritize(good:String) -> void:
+	if good not in Book.GOODS:return
+	if s.get("priority_good")==good:s.erase("priority_good")
+	else:s.priority_good=good
+	s.erase("defer_priority")
+	for p in s.carriers:p.erase("ordinary_next")
+
+# One early booking, then an ordinary dispatch with no overrides. Look
+# first within the site priority classes, in their usual rotation.
+func expedite(queues:Array) -> void:
+	if not s.has("priority_good"):return
+	if s.erase("defer_priority"):return
+	var good:String=s.priority_good
+	for rank in queues.size():
+		var group:Array=queues[rank]
+		var first:=group.find(s.turns.get(rank,-1))+1
+		for k in group.size():
+			var cell:int=group[(first+k)%group.size()]
+			var b:Dictionary=s.sites[cell]
+			if b.ready and b.kind in Book.HOMES:continue
+			var target:int=needs(b).get(good,0)
+			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
+			var source:=source_for(cell,good)
+			if source<0:continue
+			request(source,cell,good)
+			s.turns[rank]=cell
+			s.defer_priority=true
+			return
+
 func dispatch() -> void:
 	if s.has("tool_orders"):Residents.fulfil(self)
 	var capacity := manifest_limit()
@@ -335,6 +364,8 @@ func dispatch() -> void:
 	# otherwise leave later workshops without a turn for a whole season.
 	if not s.has("turns"):
 		s.turns = {}
+	expedite(queues)
+	if s.freight.size()>=capacity:return
 	for rank in queues.size():
 		var group: Array = queues[rank]
 		var first := group.find(s.turns.get(rank,-1))+1

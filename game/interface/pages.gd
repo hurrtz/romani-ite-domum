@@ -186,7 +186,8 @@ func ledger() -> void:
 	var tab_width := 615.0 / tabs.size()
 	for i in tabs.size():
 		button(Rect2(x+25+tab_width*i,y+73,tab_width-6,37),tabs[i],"shelf/"+tabs[i],game.shelf == tabs[i])
-	write("Select a good to trace it.",x+642,y+98,16,FAINT,normal,R,213)
+	var label:String="Priority  ·  "+Book.GOODS[sim.s.priority_good] if sim.s.has("priority_good") else "Select a good to trace it."
+	write(label,x+642,y+98,15,GOLD if sim.s.has("priority_good") else FAINT,normal,R,213)
 	var labels := ["Goods","Island","In hall","Made","Last 6 minutes","Import one"]
 	var offsets := [58,224,325,420,548,755]
 	for i in labels.size():
@@ -200,7 +201,9 @@ func ledger() -> void:
 		Pen.icon(self,good,Vector2(x+52,cy),31)
 		write(Book.GOODS[good],x+79,cy+6,17,IVORY,heavy)
 		for j in 3:
-			var n: int = [totals[good],sim.amount(G.HOME,good),sim.s.made.get(good,0)][j]
+			var stored:int=sim.amount(G.HOME,good)
+			if sim.s.has("second"):stored+=sim.amount(sim.s.second,good)
+			var n: int = [totals[good],stored,sim.s.made.get(good,0)][j]
 			centered(str(n),Rect2(x+offsets[j+1]-39,cy-20,100,40),17,IVORY)
 		chart(Rect2(x+500,cy-13,135,26),good)
 		var price: int = Book.PRICES[good]
@@ -292,7 +295,12 @@ func stock() -> void:
 		var status := "%d assigned" % item.incoming if sim.connected(item.cell) else "Needs a road"
 		write(status,x+421,top+33,16,FAINT)
 		write("Inspect  ›",x+648,top+33,16,GOLD,heavy)
-	write("Shortfalls exclude incoming goods, buffers and meals.",x+24,y+619,15,FAINT)
+	if not game.watching:
+		var early:bool=sim.s.get("priority_good")==good
+		var tip:="Prefer this good for the next booking and pickup. Regular loads still get turns."
+		if sim.s.has("priority_good") and not early:tip="Replace the priority for "+Book.GOODS[sim.s.priority_good].to_lower()
+		button(Rect2(x+24,y+591,223,42),"Remove priority" if early else "Prioritize freight","freight/"+good,early,tip,good,15)
+		write("Priority on alternate turns" if early else "One priority good at a time",x+263,y+619,15,MINT if early else FAINT)
 	button(Rect2(x+536,y+591,208,42),"Production map","chain/"+good,false,"See the whole chain","chart",15)
 
 func charter() -> void:

@@ -77,6 +77,8 @@ static func base(s: Variant) -> bool:
 			return false
 		if not s.commissions[order] is int or s.commissions[order]<1:
 			return false
+	if s.has("priority_good") and s.priority_good not in Book.GOODS:return false
+	if s.has("defer_priority") and (not s.has("priority_good") or not is_same(s.defer_priority,true)):return false
 	if not s.get("turns",{}) is Dictionary:
 		return false
 	for rank in s.get("turns",{}):

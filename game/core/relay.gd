@@ -128,6 +128,19 @@ static func unloading_gap(info:Dictionary) -> int:
 	if info.loads.size()<2:return 0
 	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
 
+# Never pre-empt the people already going to collect an order. At a
+# free section, alternate priority lifts with original arrival order.
+static func waiting(s:Dictionary,graph) -> Array:
+	var first:=[]
+	var ordinary:=[]
+	for key in s.freight:
+		var q:Dictionary=s.freight[key]
+		if q.runner>=0:continue
+		var p:Dictionary=s.carriers[owner(q,graph)]
+		if q.good==s.priority_good and not p.has("ordinary_next"):first.append(key)
+		else:ordinary.append(key)
+	return first+ordinary
+
 static func assign(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
@@ -136,7 +149,7 @@ static func assign(town) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			lowering[group.receipt.loads[1].order]=true
-	for key in s.freight:
+	for key in (waiting(s,graph) if s.has("priority_good") else s.freight):
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
@@ -151,6 +164,9 @@ static func assign(town) -> void:
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
+			if s.has("priority_good"):
+				if p.has("ordinary_next"):p.erase("ordinary_next")
+				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
 		elif p.mule and p.extra == -1:
 			var first: Dictionary = s.freight[p.job]

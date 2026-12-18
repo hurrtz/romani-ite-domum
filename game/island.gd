@@ -892,6 +892,8 @@ func act(command: String) -> void:
 					producer = shown().s.sites.get(selected,{}).get("kind","")
 				recipes.open(shown(),arg,producer,modal=="recipes")
 				modal = "recipes"
+		"freight":
+			if not watching and modal=="stock" and arg==commodity:sim.prioritize(arg)
 		"stock":
 			if Book.GOODS.has(arg):
 				for group_name in Book.SHELVES:

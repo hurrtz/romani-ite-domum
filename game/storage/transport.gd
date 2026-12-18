@@ -162,6 +162,7 @@ static func valid(s: Dictionary) -> bool:
 				return false
 		if not p.job is int or not p.extra is int or not p.velocity is float or not is_finite(p.velocity):
 			return false
+		if p.has("ordinary_next") and (not s.has("priority_good") or not is_same(p.ordinary_next,true)):return false
 		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
 			return false
 		seen[p.badge] = true
