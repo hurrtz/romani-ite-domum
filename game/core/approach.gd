@@ -16,6 +16,7 @@ const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS
 const CORNERS:=[Vector2(0,29),Vector2(-58,0),Vector2(0,-29),Vector2(58,0)]
 
 # Finish the bend at the first street flag before forgetting a walk.
+const FOLK_SIZE:=.75
 const JOIN:=1.08
 const HOLD:=2.2
 const DISTANCE_PER_TICK:=7.1

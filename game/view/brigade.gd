@@ -1,32 +1,9 @@
-extends RefCounted
+extends "../core/workplaces.gd"
 
-const Relief=preload("../core/relief.gd")
 const Pen = preload("brush.gd")
-const Layout = preload("../art/scaffold_layout.gd")
 const PEOPLE = preload("../art/builders_atlas.gd")
 const CAST := [6,1,10,4,13,7]
-const Trades = preload("../core/trades.gd")
 const TRADES := Trades.BUILD
-const ROSTERS := Trades.ROSTERS
-
-static func scaffold(kind: String, height: int) -> int:
-	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
-
-static func size_of(kind: String, culture: int) -> int:
-	return scaffold(kind,Pen.Measurements.HEIGHTS[culture][Pen.Approach.frame(kind)])
-
-static func post(row: int, role: int) -> Vector2:
-	var w: int = Layout.WIDTHS[row]
-	match role:
-		0: return Relief.MEETING
-		1: return Vector2(26,21+row*2)
-		2: return Vector2(-w-2,Layout.HEEL)
-		3: return Vector2(w+2,Layout.HEEL)
-		4: return Vector2(w+19,5)
-		_: return Vector2(-w-19,6)
-
-static func seat(people: int, i: int) -> int:
-	return ROSTERS[people][i]
 
 static func facing(v: Vector2) -> int:
 	return int(v.x<0)+2*int(v.y<0)

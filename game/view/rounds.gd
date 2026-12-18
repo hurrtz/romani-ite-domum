@@ -2,7 +2,7 @@ extends RefCounted
 
 # A short walk at street pace, with a proper halt at each end. Use
 # distance covered for the feet, including the first and last stride.
-const PACE:=62.
+const PACE:=preload("../core/workplaces.gd").WALK
 const STRIDE:=38.
 
 static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.) -> Dictionary:

@@ -1,7 +1,8 @@
 extends "bench.gd"
 
-const JOBS := ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
-const ROLES := [6,9,7,4,5,7,8,21]
+const Places=preload("../core/workplaces.gd")
+const JOBS=Places.HARVEST
+const ROLES=Places.GROWERS
 const STANCES := [
 	Vector2(-5,17),Vector2(-7,21),Vector2(-9,17),Vector2(-11,20),
 	Vector2(-14,21),Vector2(7,18),Vector2(-13,19),Vector2(-13,21)

@@ -5,32 +5,7 @@ const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
 const Merchants = preload("merchants.gd")
 const Colleagues = preload("colleagues.gd")
-const ROLE := {
-	"shieldmaker":8,"swordsmith":6,"armourer":10,"cordwainer":16,"bowyer":15,"toolwright":8,
-	"reedbed":7,
-	"papermill":5,
-	"inkworks":9,
-	"printer":1,
-	"bindery":8,
-	"dyeplot":7,
-	"dyer":4,
-	"tailor":16,
-	"loft":4,
-	"copperpit":10,
-	"smeltery":22,
-	"compassmaker":8,
-	"chartroom":1,
-	"pastryshop":21,
-	"pavilion":3,
-	"stall":3,"quartermaster":10,"factor":1,
-	"sandpit":6,"olive":7,"oil":9,
-	"curer":21,"saddler":8,
-	"glassworks":22,"fitter":22,
-	"joiner":8,"cooper":8,
-	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
-	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
-	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
-}
+const ROLE=Craft.ROLE
 
 static func illustrated(kind: String) -> bool:
 	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind=="store"

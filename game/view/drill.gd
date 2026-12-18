@@ -7,8 +7,8 @@ const Rounds=preload("rounds.gd")
 const Pen=Craft.Pen
 const Way=preload("walkway.gd")
 const Doors=Way.Doors
-const ROLE:=18
-const INSIDE:=.3
+const ROLE:=Craft.TRAINEE
+const INSIDE:=Craft.INSIDE
 
 # Once the weapon is on its peg, detach the trainee from the shared
 # drill. A far door needs an earlier departure from the salute line.

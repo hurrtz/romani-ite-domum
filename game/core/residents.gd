@@ -2,6 +2,7 @@ extends RefCounted
 
 const Trades = preload("trades.gd")
 const G = preload("grid.gd")
+const Places=preload("workplaces.gd")
 const Field = preload("field_walk.gd")
 const Berths = preload("berths.gd")
 const Book = preload("catalog.gd")

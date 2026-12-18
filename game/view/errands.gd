@@ -16,7 +16,6 @@ const Way=preload("walkway.gd")
 const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
-const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
 # A crew waits in a file on the verge of its own road. Along the road
 # the file keeps one order, which is also the order of a team at work,
 # so nobody has to walk round anybody else: seat 0 stands nearest the
@@ -113,11 +112,7 @@ static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 static func role(kind: String, i: int, team: int) -> int:
 	if team!=Workers.SHOP:
 		return Brigade.CAST[Brigade.seat(Residents.Trades.Plans.crew(kind),i)]
-	if i:
-		return Colleagues.ROLES[kind][i-1]
-	if kind in Harvest.JOBS:
-		return Harvest.ROLES[Harvest.JOBS.find(kind)]
-	return Workshop.ROLE.get(kind,OUTDOORS.get(kind,-1))
+	return Residents.Places.job(kind,i)
 
 static func team(p: Dictionary) -> int:
 	if p.duty in ["shop","field"]: return Workers.SHOP
@@ -127,18 +122,11 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
 		return roadside(crew(s,p),p.site,p.seat,false,s)
-	if p.duty=="build":
-		var index:=Brigade.seat(Residents.Trades.Plans.crew(p.kind),p.seat)
-		return Brigade.post(Brigade.size_of(p.kind,s.culture),index)
 	if p.phase=="ready" and Residents.Field.TASK.has(p.kind):
 		var b:Dictionary=s.sites[p.site]
 		var key:String=Residents.Field.TASK[p.kind]
 		if b.has(key):return Residents.Field.motion(s,p.kind,b[key],b.progress).pos-G.pos(p.site)
-	if p.kind in Residents.Trades.JOBS or p.kind in Workshop.Craft.YARDS:
-		return Colleagues.waiting(p.kind,role(p.kind,p.seat,Workers.SHOP),p.seat,s,p.site,p.get("work_at",0.))
-	if p.kind=="fold": return Vector2(-9,8)
-	if p.kind=="store": return Vector2(-13,15)
-	return Doors.entry(s,p.site)
+	return Residents.Places.place(s,p)
 
 static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# Hand the last load in from the street side. Line up to return to

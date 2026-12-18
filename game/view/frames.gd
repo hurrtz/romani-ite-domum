@@ -16,7 +16,7 @@ static func offset(on:CanvasItem) -> Vector2:
 # A drawing that puts more around somebody opens a plane about the foot
 # point: what is drawn in it shrinks as one, and a hand keeps hold of
 # what it holds. A portrait in a menu shows somebody as made.
-const SMALL := .75
+const SMALL := preload("../core/approach.gd").FOLK_SIZE
 static var _plane := Transform2D.IDENTITY
 static var _outer: Array[Transform2D] = []
 
