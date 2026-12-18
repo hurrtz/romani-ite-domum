@@ -24,9 +24,25 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 			walking_hand(on,role,p+at,on.elapsed,path[1]-path[0])
 			continue
 		var pos := Craft.waiting(b.kind,role,i,on.model.s,on.staff.cell,person.get("work_at",0.),Lens.turn)
-		var t: float = on.elapsed+.57*role if not b.paused else 0
-		var greet: bool = t>0 and not on.model.Assignments.ready(b) and not i and fmod(t,5.0)<.91
-		hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.4,pos.x>0)
+		var t:float=on.elapsed+.57*role+on.staff.cell*.31
+		var moment:=fmod(t,5.7)
+		var tool:String=person.tool
+		if tool and moment<2.1:
+			inspect_tool(on,role,p+pos,tool,moment,pos.x>0)
+		else:
+			var greet:bool=not i and not on.model.Assignments.ready(b) and moment>4.75
+			hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.65,pos.x>0)
+
+# Between batches inspect the tool the worker actually brought. The
+# first three poses lift the wrist without landing a blow or producing
+# anything. Leave the other hand free to signal approaching colleagues.
+static func inspect_tool(on,role:int,at:Vector2,tool:String,time:float,left:bool) -> void:
+	var frame:=roundi(2.*sin(PI*time/2.1))
+	hand(on,role,at,Pen.Pose.STRIKE,time,left,"",frame)
+	var side:=-1 if left else 1
+	var grip:Vector2=Pen.Hands.STRIKE[frame]*Vector2(side,1)
+	var centre:=at+(grip+Vector2(side*3,-2))*Pen.Frames.scale(on)
+	Pen.tool(on,tool,centre,12.,left)
 
 static func work(on, b: Dictionary, p: Vector2, t: float) -> void:
 	match b.kind:

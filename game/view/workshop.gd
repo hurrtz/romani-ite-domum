@@ -10,7 +10,7 @@ const Colleagues = preload("colleagues.gd")
 const ROLE=Craft.ROLE
 
 static func illustrated(kind: String) -> bool:
-	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind=="store"
+	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind in ["store","lookout"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
@@ -28,12 +28,16 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind=="store":
 		Porches.store(on,cell,b,base)
 		return
+	if b.kind=="lookout":
+		if sim.Assignments.ready(b) and not b.closing and not b.paused and sim.connected(cell):
+			Porches.observe(on,cell,b,base)
+		return
 	var t:=time_at(on,cell,b)
 	var working:=t>0.
 	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
-	if not working and not b.closing and b.has("crew") and (kind in sim.Trades.JOBS or kind in Craft.YARDS):
-		Colleagues.open(on,b,base,ROLE.get(kind,21))
+	if not working and not b.closing and b.get("present",0):
+		Colleagues.open(on,b,base,Craft.job(kind,0))
 	elif working:
 		Colleagues.work(on,b,base,t)
 	if kind in Harvest.JOBS:

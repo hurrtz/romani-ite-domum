@@ -68,6 +68,18 @@ static func outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
 static func goes_inside(cell: int, i: int) -> float:
 	return 19.0+posmod(cell+5*i,13)
 
+# One idle household member can take the first seat with sewing or a
+# book between deliveries. Keep the table free for a real supper.
+static func leisure(sim,cell:int,b:Dictionary,alpha:float) -> float:
+	var deadline:int=sim.next_meal(b,0)
+	if deadline>sim.s.tick or b.paused or b.closing:return -1.
+	var since:int=sim.s.tick
+	for id in b.get("family",[]):
+		var member:Dictionary=sim.s.people[id]
+		if member.phase=="idle":since=mini(since,member.since)
+	var elapsed:float=(sim.s.tick+alpha-maxi(deadline,since))*sim.STEP
+	return fmod(elapsed,goes_inside(cell,0)+2.5)-1.5
+
 static func crossing(t: float) -> float:
 	return smoothstep(0,.27,t)-smoothstep(.58,1.02,t)
 
@@ -101,6 +113,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 	if b.kind in Book.HOMES:
 		for i in Book.HOMES[b.kind]:
 			var t := outdoors(sim,b,i,alpha)
+			if i==0 and t<0:t=leisure(sim,cell,b,alpha)
 			level=maxf(level,crossing(t))
 			level=maxf(level,crossing(goes_inside(cell,i)-t))
 	elif sim.Assignments.ready(b) and (b.has("hunt") or b.has("tending") or b.has("harvest") or (b.kind in ["farm","quarry"] and (b.progress>0 or sim.producing(cell)))):

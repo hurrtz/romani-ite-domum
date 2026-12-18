@@ -3,6 +3,7 @@ extends "bench.gd"
 const PEOPLE = preload("../art/porches_atlas.gd")
 const Way = preload("walkway.gd")
 const Doors = preload("doors.gd")
+const Lens=preload("lens.gd")
 const DISHES := {"cured":0,"meat":1,"fish":2,"bread":3,"":4}
 const SEATS := [Vector2(-32,20),Vector2(-4,28),Vector2(35,21)]
 const ROLES := [16,2,13]
@@ -21,6 +22,8 @@ static func time_outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
 static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	for i in Book.HOMES[b.kind]:
 		var t := time_outdoors(on.model,b,i,on.fraction)
+		var dining:=t>=0.
+		if not dining and i==0:t=Doors.leisure(on.model,cell,b,on.fraction)
 		var cast: int = (cell+i)%3
 		var pos: Vector2 = p+SEATS[i]
 		if b.kind=="house":pos=p+Vector2(16,21)
@@ -37,7 +40,7 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 			var towards:=Way.along(path,step+.02)-Way.along(path,step-.02)
 			walking_hand(on,ROLES[cast],point,t,towards if t<2. else -towards)
 		else:
-			var action: int = DISHES[on.model.dish(b,i)] if t<9.0 else (5 if (cell+i)%2==0 else 6)
+			var action: int = DISHES[on.model.dish(b,i)] if dining and t<9.0 else (5 if (cell+i)%2==0 else 6)
 			var period := 3.8 if action==5 else 2.45
 			show(on,action*3+cast,int((t/period+cast*.23)*32),pos,pos.x>p.x)
 
@@ -67,8 +70,39 @@ static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		Pen.icon(on,good,p+Vector2(30,-3),19)
 	if b.paused or b.closing or not on.model.connected(cell) or not on.model.Assignments.ready(b):
 		return
-	if transfer(on.model,cell):
-		on.staff.place(15,p+Vector2(-19,24))
-		show(on,21,int(on.elapsed*13.0),p+Vector2(-11,22))
-	elif amount:
-		hand(on,15,p+Vector2(-13,15),Pen.Pose.IDLE,on.elapsed)
+	# Check the ledger between handoffs, including before the first load.
+	var pace:=13.0 if transfer(on.model,cell) else 5.0
+	on.staff.place(15,p+Vector2(-19,24))
+	show(on,21,int(on.elapsed*pace),p+Vector2(-11,22))
+
+# Each lookout has a brass eyepiece just behind the upper rail. The
+# scout and the glass share the reflection of the building below them.
+const EYE := [Vector2(16.5,-76),Vector2(13.5,-70.5),Vector2(15,-75),Vector2(17,-57.5)]
+static func observe(on,cell:int,b:Dictionary,p:Vector2) -> void:
+	var n:int=on.model.s.culture
+	var side:=Lens.side(b.facing)
+	var axis:=Pen.direction(n,b.kind,side)
+	var t:float=on.elapsed+cell*.71
+	var tilt:=sin(t*1.1)*.28-.08
+	var reach:=cos(t*.74)
+	var eye:Vector2=EYE[n]+Vector2(reach*1.5,sin(t*2.)*.55)
+	var who:=15
+	var pose:=Pen.body(who,Pen.Face.RIGHT,Pen.Pose.IDLE,int(t*5)%8)
+	var body=Pen.PEOPLE[n]
+	var crown:float=(Pen.Frames.bounds(body,pose).position.y-body.PIVOT.y)/body.DENSITY
+	var foot:=eye+Vector2(-2,(-crown-5)*Pen.Frames.size(on,body))
+	on.staff.place(who,p+foot*axis)
+	if axis.x<0:Pen.reflect(on,p)
+	Pen.Frames.patch(on,body,pose,p+foot,Rect2(-10,crown,20,19))
+	var dir:=Vector2.from_angle(tilt)
+	var start:=p+eye
+	var rim:=start+dir*(10+reach*2)
+	on.draw_line(start,rim,INK,3.5)
+	on.draw_line(start,rim,SUN,1.5)
+	on.draw_line(start.lerp(rim,.52),rim,WOOD,2.5)
+	on.draw_line(start.lerp(rim,.52)-Vector2.UP*.5,rim,SUN,1.)
+	on.draw_circle(rim,2.6,INK)
+	on.draw_circle(rim,1.9,SUN)
+	on.draw_circle(rim+Vector2(.6,0),1.3,Color("3b727d"))
+	if reach>.7:on.draw_circle(rim+Vector2(.6,-.6),.85,Color("e6ffff"))
+	if axis.x<0:Pen.Frames.transform(on,Vector2.ZERO)
