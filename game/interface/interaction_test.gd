@@ -120,6 +120,8 @@ func run() -> void:
 	await press(KEY_R)
 	await click(plot(G.at(-2, 1)))
 	await click(plot(G.at(-2, -1)))
+	assert(not game.sim.s.roads.has(G.at(-2,-1)))
+	await press(KEY_F)
 	assert(game.sim.s.roads.has(G.at(-2, -1)))
 	await click(plot(cell), MOUSE_BUTTON_RIGHT)
 	await press(KEY_ESCAPE)

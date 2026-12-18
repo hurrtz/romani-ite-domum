@@ -96,7 +96,9 @@ var preview_side := G.SIDE
 var traffic := false
 var fold_goal := false
 var hidden_ui := false
-var road_start := -1
+var road_draft: Array = []
+var road_start: int:
+	get:return -1 if not road_draft else road_draft.front()
 var nursery := -1
 var selected := -1
 var close_up := false
@@ -481,7 +483,7 @@ func reset_tools() -> void:
 	kind = ""
 	facing=Sim.Entrances.AUTO
 	preview_side=G.SIDE
-	road_start = -1
+	road_draft = []
 	nursery = -1
 
 func cancel(menu_if_idle := false) -> void:
@@ -499,7 +501,7 @@ func cancel(menu_if_idle := false) -> void:
 		modal = ""
 		save_issue = ""
 	elif road_start >= 0:
-		road_start = -1
+		road_draft = []
 	elif council.following:
 		council.following = false
 	elif workforce.site>=0:
@@ -611,7 +613,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -755,7 +757,12 @@ func act(command: String) -> void:
 		"extend":
 			var start := selected
 			act("road")
-			road_start = start
+			road_draft=[start]
+		"undoroad":
+			if road_draft.size()>1:road_draft=road_draft.slice(0,-1)
+		"endroad":
+			var problem:=finish_road(road_draft)
+			if problem:tell(problem)
 		"garrison","train","staff":
 			var b: Dictionary = sim.s.sites.get(selected,{})
 			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:
@@ -1004,6 +1011,31 @@ func act(command: String) -> void:
 		"new": free_play.open(self)
 		"begin": begin_island()
 
+func finish_road(path:Array) -> String:
+	var problem:=sim.lay_road(path)
+	if problem:return problem
+	road_draft=[path.back()]
+	sound.cue("place")
+	sound.narrator.speak("road")
+	return ""
+
+func road_click(cell:int) -> String:
+	if not sim.road_point(cell):return "Choose a clear plot in your territory"
+	var stop:int=sim.front(cell) if sim.s.sites.has(cell) else cell
+	if not road_draft:
+		road_draft=[stop]
+		return ""
+	if stop==road_draft.back():return finish_road(road_draft)
+	if road_draft.size()>1 and stop==road_draft[-2]:
+		act("undoroad")
+		return ""
+	var route:=Sim.Streets.extend(sim,road_draft,stop)
+	if not route:return "No clear route here. Undo a section or choose a different turn."
+	if sim.s.roads.has(stop) or sim.entrances.has(stop):
+		return finish_road(route)
+	road_draft=route
+	return ""
+
 func world_click(cell: int, repeat: bool) -> void:
 	if read_only():
 		reset_tools()
@@ -1052,16 +1084,7 @@ func world_click(cell: int, repeat: bool) -> void:
 					reset_tools()
 					selected=cell
 		"road":
-			if not sim.road_point(cell):
-				reason = "Choose a clear plot in your territory"
-			elif road_start == -1:
-				road_start = cell
-			else:
-				reason = sim.pave(road_start, cell)
-				if reason == "":
-					sound.cue("place")
-					sound.narrator.speak("road")
-					road_start = cell
+			reason=road_click(cell)
 		"remove":
 			if sim.s.plots.has(cell):
 				reason = sim.Forester.cancel(sim,cell)
@@ -1167,7 +1190,8 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
-			cancel()
+			if not modal and tool=="road" and road_draft.size()>1:act("undoroad")
+			else:cancel()
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
 		return
@@ -1225,6 +1249,13 @@ func playtest_key(event:InputEventKey) -> bool:
 	return true
 
 func key(event: InputEventKey) -> void:
+	if tool=="road" and road_draft.size()>1:
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_F]:
+			act("endroad")
+			return
+		if event.keycode==KEY_BACKSPACE or (event.keycode==KEY_Z and event.is_command_or_control_pressed()):
+			act("undoroad")
+			return
 	if event.keycode == KEY_F5 or (event.keycode == KEY_S and event.is_command_or_control_pressed()):
 		if store_game("auto"):
 			tell("Island saved")
@@ -1240,6 +1271,7 @@ func key(event: InputEventKey) -> void:
 		KEY_B: act("palette")
 		KEY_R:
 			if tool=="build":act("rotate/back" if event.shift_pressed else "rotate")
+			elif sim.s.markers.has(selected):act("extend")
 			else:act("road")
 		KEY_F: act("marker")
 		KEY_X: act("remove")

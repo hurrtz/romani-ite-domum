@@ -25,7 +25,11 @@ func show_plan(line: Array, title: String) -> void:
 	game.plans.queue_redraw()
 	await frame(title+"-preview")
 	game.set_process(true)
+	var meets:bool=sim.s.roads.has(line.back())
 	click(game.screen(G.pos(line.back())))
+	if not meets:
+		assert(game.road_draft==line and not sim.s.roads.has(line.back()))
+		game.act("endroad")
 	assert(game.road_start==line.back())
 	game.reset_tools()
 	await frame(title)

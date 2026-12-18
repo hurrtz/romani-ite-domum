@@ -26,6 +26,9 @@ static func draw(on, cell: int) -> void:
 		if q.path.find(cell,q.cursor)>=0:
 			passing+=1
 	x+=22
+	if flagged and not busy and not on.game.read_only():
+		on.button(Rect2(x,y+62,314,42),"Build road   ·   R","extend",true,"Choose a route from this flag","road",18)
+		y+=42
 	on.write(on.road_use(cell)+" traffic",x,y+90,16,on.IVORY,on.heavy)
 	if flagged:
 		slots(on,cell,x,y)
@@ -54,21 +57,18 @@ static func draw(on, cell: int) -> void:
 		return
 	if not flagged:
 		on.button(Rect2(x,base+4,153,39),"Add flag","flag",true,"Split this road in two. Each load changes hands at the flag")
-	elif stone:
-		on.button(Rect2(x,base+4,153,39),"Traffic","traffic",on.game.traffic,"Show traffic across town","chart")
-	else:
-		on.button(Rect2(x,base+4,153,39),"Pave  ·  %d stone"%sim.PAVING_COST,"pave",false,"Pave this plot","stone",15)
-	on.button(Rect2(x+161,base+4,153,39),"Extend road","extend",false,"Start a path here","road",15)
+		on.button(Rect2(x+161,base+4,153,39),"Build road","extend",false,"Start a path here","road",15)
 	if flagged:
 		var trip:Dictionary=s.get("patrols",{}).get(cell,{})
 		if trip:
 			var activity:String=sim.Patrol.status(trip)
-			on.centered(activity,Rect2(x,base-40,208,37),13,on.FAINT)
-			on.button(Rect2(x+213,base-40,101,37),"Recall","recallfield")
+			on.centered(activity,Rect2(x,base+4,208,37),13,on.FAINT)
+			on.button(Rect2(x+213,base+4,101,37),"Recall","recallfield")
 		else:
-			on.button(Rect2(x,base-40,153,37),"Geologist","trail/survey",false,"Test up to four nearby plots for iron or copper","ore",15)
-			on.button(Rect2(x+161,base-40,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
-		on.button(Rect2(x,base+50,314,39),"Destroy flag…","cut",false,"Preview the affected roads","remove")
+			on.button(Rect2(x,base+4,153,37),"Geologist","trail/survey",false,"Test up to four nearby plots for iron or copper","ore",15)
+			on.button(Rect2(x+161,base+4,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
+		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d stone"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
+		on.button(Rect2(x+161,base+50,153,39),"Destroy flag…","cut",false,"Preview the affected roads","remove",15)
 	else:
 		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d stone"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
 		on.button(Rect2(x+161,base+50,153,39),"Clear road…","cut",false,"Preview this stretch","remove",15)
@@ -140,9 +140,9 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 	on.write("Roads from this flag",x,y+139,18,on.GOLD,on.heavy)
 	on.write("Mule limit",x+214,y+139,14,on.FAINT,on.normal,on.R,100)
 	if roads.is_empty():
-		on.lines("No road leaves this flag yet. Extend a road from here and its carriers will collect what waits.",x,y+170,311,15,on.FAINT,20)
+		on.lines("Build a road to another flag to bring carriers here. Choose turns along the way.",x,y+170,311,15,on.FAINT,20)
 		return
-	var step:=minf(38.,186./roads.size())
+	var step:=minf(38.,190./roads.size())
 	for i in roads.size():
 		var lane: Dictionary=roads[i]
 		var row:=Rect2(x,y+151+step*i,314,step-3)
@@ -161,6 +161,7 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 		for n in range(-1,4):
 			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
 			limit_button(on,lane,n,rect,true)
+	if roads.size()>=4:return
 	var tip:="Each road calls one carrier. Traffic widens the path for one mule, then paves it for three."
 	if not sim.linked.has(cell):
 		tip="Reconnect this flag to the Hall."

@@ -3,6 +3,48 @@ extends RefCounted
 const G = preload("grid.gd")
 const Entrances = preload("entrances.gd")
 
+# A pencil line has no effect on travel. Recheck the whole route at
+# commit because a new sapling, road or border may have appeared.
+static func warning(town, path:Array) -> String:
+	if path.size()<2:return "Add at least one section"
+	var s:Dictionary=town.s
+	var seen:={}
+	var edges:Dictionary=s.links.duplicate()
+	for i in path.size():
+		var cell:int=path[i]
+		if seen.has(cell):return "Undo a section before turning back"
+		seen[cell]=true
+		if not (town.open_land.has(cell) or s.roads.has(cell)):return "The route needs clear ground"
+		if i>0 and i<path.size()-1 and (s.roads.has(cell) or town.entrances.has(cell)):
+			return "End the road at the junction"
+		if not i:continue
+		var prev:int=path[i-1]
+		var key:=G.edge(prev,cell)
+		if edges.has(key):return "This link is already open"
+		if not G.road_edge(s.land,edges,prev,cell):return "Choose a clear crossing"
+		edges[key]=true
+	if town.Roadworks.crosses(town.closing,path):return "Wait for the road to clear"
+	return ""
+
+# The draft occupies its own plots and diagonals during route finding.
+# A building is shorthand for its real front, as on automatic spurs.
+static func extend(town, draft:Array, target:int) -> Array:
+	if not draft or not town.road_point(target):return []
+	var s:Dictionary=town.s
+	var end:=Entrances.front(s,target) if s.sites.has(target) else target
+	if end==draft.back():return draft.duplicate()
+	if draft.has(end):return []
+	var clear:=Entrances.ground(town)
+	var edges:Dictionary=s.links.duplicate()
+	for i in draft.size():
+		clear.erase(draft[i])
+		if i:edges[G.edge(draft[i-1],draft[i])]=true
+	var map:={"sites":s.sites,"land":s.land,"links":edges,"rise":s.rise}
+	var leg:=G.path(draft.back(),end,clear,{},false,{},null,map)
+	if leg.size()<2:return []
+	var path:=draft+leg.slice(1)
+	return [] if warning(town,path) else path
+
 # Install a plan selected by the player. A door uses the first flag outside
 # it. The road in between may turn any number of times without a stop.
 static func lay(s: Dictionary, path: Array) -> void:

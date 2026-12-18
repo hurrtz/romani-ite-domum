@@ -502,6 +502,13 @@ func pave(first: int, last: int) -> String:
 	reindex()
 	return ""
 
+func lay_road(draft:Array) -> String:
+	var problem:=Streets.warning(self,draft)
+	if problem:return problem
+	Streets.lay(s,draft)
+	reindex()
+	return ""
+
 func amount(cell: int, good: String) -> int:
 	return s.sites[cell].stock.get(good, 0)
 

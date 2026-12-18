@@ -329,7 +329,7 @@ func tools() -> void:
 			placement(x,y,w)
 			return
 		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
-		"survey": info="Choose striped ground   ·   The geologist will test up to four nearby plots"
+		"survey": info="Choose mountain ground   ·   The geologist will test up to four nearby plots"
 		"plots":
 			var count:int=sim.Blueprint.SIZES.size()
 			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
@@ -344,16 +344,13 @@ func tools() -> void:
 			return
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
-			var flagging: bool=game.tool=="marker"
-			var call: String="Lay road  ·  R" if flagging else "Place flag  ·  F"
-			button(Rect2(x+10,y-49,135,38),call,"road" if flagging else "marker",false,"Switch planning tool")
-			info="Click a road or meadow to plant a flag" if flagging else ("Choose a start flag or place one on open land" if game.road_start<0 else "Choose the end flag   ·   Right-click ends")
-			if not flagging and game.road_start>=0 and game.hover>=0 and game.hover!=game.road_start:
-				var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
-				if plan.line.size()>=2:
-					info="Walk at 1×  ·  %.1f s out  ·  %.1f s back"%[plan.out,plan.back]
-					if plan.up or plan.down:info+="   ·   %d up   %d down"%[plan.up,plan.down]
-				elif sim.road_point(game.hover):info="No clear road between these flags"
+			if game.tool=="marker" or game.road_start<0:
+				var flagging:bool=game.tool=="marker"
+				button(Rect2(x+10,y-49,135,38),"Lay road  ·  R" if flagging else "Place flag  ·  F","road" if flagging else "marker",false,"Switch planning tool")
+				info="Click a road or meadow to plant a flag" if flagging else "Choose a start flag or place one on open land"
+			else:
+				road_controls(x,y,w)
+				return
 		"remove": info = "Select a road tile or building to clear   ·   Right-click cancels"
 	if info.is_empty() and game.traffic:
 		info = "Traffic   ·   Green is quiet, orange is busy   ·   White lines show deliveries"
@@ -362,6 +359,31 @@ func tools() -> void:
 		var rect := Rect2((size.x-length)*0.5, y-49, length, 38)
 		plate(rect, DEEP)
 		centered(info, rect, 15)
+
+func road_controls(x:float,y:float,w:float) -> void:
+	var box:=Rect2(x,y-63,w,55)
+	border(box,DEEP,true)
+	register(box,"block")
+	var count:int=game.road_draft.size()-1
+	var title:="Choose a turn or connect to a flag or road"
+	var detail:="Click clear ground to plan  ·  Esc cancels"
+	if count:
+		title="1 section" if count==1 else "%d sections"%count
+		detail="Click to extend  ·  Join a road or flag to finish"
+		button(Rect2(x+w-306,y-55,115,39),"Undo","undoroad",false,"Remove one section  ·  Right-click or Backspace")
+		button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
+	if game.hover>=0 and game.hover!=game.road_draft.back() and sim.road_point(game.hover):
+		var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
+		if plan.line.size()>=2:
+			var end:int=plan.line.back()
+			var action:="Join road" if sim.s.roads.has(end) else "Extend"
+			if sim.s.markers.has(end):action="Join flag"
+			title="%s   ·   %.1f s out   ·   %.1f s back"%[action,plan.out,plan.back]
+			if plan.up or plan.down:title+="   ·   %d up   %d down"%[plan.up,plan.down]
+		elif count and game.hover==game.road_draft[-2]:title="Undo one section"
+		else:title="No clear path to this plot"
+	write(title,x+19,y-40,16,GOLD,heavy,L,w-340)
+	write(detail,x+19,y-20,14,IVORY,normal,L,w-340)
 
 func world_tip() -> void:
 	var cell: int = game.hover

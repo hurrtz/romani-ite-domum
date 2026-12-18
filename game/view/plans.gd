@@ -271,6 +271,11 @@ func _draw() -> void:
 		diamond(game.selected, Color("fff4a8"), 2.4)
 	if game.road_start >= 0:
 		diamond(game.road_start, Color("ffd361"), 2.4, true)
+		trace(game.road_draft,true)
+		for point in game.road_draft.slice(1):
+			draw_circle(pin_at(point),5.,Color("392617"))
+			draw_circle(pin_at(point),3.,Color("ffd361"))
+		preview(sim,[game.road_start])
 	if sim.closing:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
@@ -323,8 +328,9 @@ func _draw() -> void:
 		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
 			var link:Array=forecast(sim,game.road_start,cell).line
-			trace(link,true)
-			preview(sim,link)
+			if link.size()>game.road_draft.size():
+				trace(link.slice(game.road_draft.size()-1),true)
+				if sim.s.roads.has(link.back()):preview(sim,[link.back()])
 		elif sim.road_point(cell):
 			preview(sim,[cell])
 	elif game.tool=="marker":
@@ -365,10 +371,10 @@ func clearance(sim, plan: Dictionary, color: Color) -> void:
 # Show an unladen resident's journey at ordinary game speed. The two
 # directions use the same proposed line, even if a faster return exists.
 func forecast(sim,first:int,last:int) -> Dictionary:
-	var check:=[sim,sim.revision,sim.s.tick,first,last]
+	var check:=[sim,sim.revision,sim.s.tick,first,last,game.road_draft]
 	if check==last_route:return proposal
 	last_route=check
-	var path:Array=sim.plan_road(first,last)
+	var path:Array=sim.Streets.extend(sim,game.road_draft,last) if first==game.road_start else sim.plan_road(first,last)
 	proposal={"line":path,"out":0.,"back":0.,"up":0,"down":0}
 	if path.size()<2:return proposal
 	var s:Dictionary=sim.s
