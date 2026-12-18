@@ -253,13 +253,18 @@ static func work(town, cell: int, old: float) -> String:
 func visit(s: Dictionary, events: Array) -> void:
 	var m: Dictionary = s.mission
 	var count: int = m.get("rounds",[]).size()
-	if count>rounds:
+	if count>rounds and not m.get("paired",false):
 		events.append(["applause" if m.choice=="games" else "shield",G.pos(m.cell),m.cell,3])
 	rounds = count
 	if m.is_empty() or m.stage=="packing":
 		return
 	var before: int = m.elapsed-clampi(s.tick-tick,1,12)
 	if m.stage=="meet":
+		if m.get("paired",false):
+			if crossed(before,m.elapsed,5,Party.ROUND_TICKS) and (Party.defenders(s.landmarks[m.cell])[1] or Party.ranks(s,m.crew)[1]):
+				events.append(["bow",G.pos(m.cell),m.cell,3])
+			if crossed(before,m.elapsed,12,Party.ROUND_TICKS):
+				events.append(["shield",G.pos(m.cell),m.cell,3])
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
 			events.append(["pull",G.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):

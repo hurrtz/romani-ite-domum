@@ -1,0 +1,37 @@
+extends "../tests/play_scene.gd"
+
+const Partner=preload("../tests/partner.gd")
+const Party=preload("../core/expedition.gd")
+
+func run() -> void:
+	start()
+	var pair:=Partner.meet(game.sim,0,1)
+	var s:Dictionary=game.sim.s
+	var bow:Dictionary=s.guards[1]
+	bow.arm="longbow"
+	game.sim.Residents.watch(s,bow,bow.resident)
+	game.act("landmark/%d"%pair.cell)
+	await frame("village")
+	hit("approach/battle")
+	await frame("odds")
+	hit("send")
+	await frame("lineup")
+	assert(Party.strength(s,game.council.selected())==13)
+	assert(Party.opponent(pair.place,"battle")==9)
+	hit("send")
+	Partner.add(game.sim,Party.supplies(s))
+	for i in 2000:
+		game.sim.advance()
+		if s.mission.stage=="meet":break
+	assert(s.mission.stage=="meet")
+	game.center=G.pos(pair.cell)+Vector2(0,-14)
+	game.magnification=3.2
+	game.hidden_ui=true
+	for i in 72:
+		if i in [4,8,12,16,20,37]:
+			await frame("clash%d"%i)
+		if i==8:await restore_shot("clash8","restored")
+		game.sim.advance()
+	assert(game.sim.s.mission.rounds==[true,true,true])
+	print("PASS paired bow support in the Council and on both sides, restored during flight")
+	await finish()
