@@ -40,7 +40,8 @@ func _init() -> void:
 	var before:=0
 	var stall:=G.at(2,0)
 	var grain:=0
-	for tick in 21000:
+	# Allow the carrier to walk both legs of each sale at the new pace.
+	for tick in 24000:
 		sim.advance()
 		if tick%30:continue
 		if not before:
