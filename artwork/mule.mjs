@@ -96,6 +96,13 @@ export function mule(s,dir,frame,saddled=true){
     ovalAt(-19,-38,6,4,fawn)
     stripe(spine(-25,-40),spine(-21,-43),cream)
     stripe(spine(-21,-43),spine(-16,-44),cream)
+    // Two changes of grain along the winter coat, laid on the ribs
+    // before the saddle and straps. Marks lean into the stride.
+    for(let j=0;j<30;j++){
+      const x=-23+(j*13)%41,y=-38+(j*7)%17
+      const a=spine(x,y)
+      stripe(a,add(a,x<0?-2:1,1),y<-35?fawn:y<-29?dun:rust)
+    }
     for(let x=-15;x<=11;x++){
       const y=-15-round((x+1)**2/43)
       const p=spine(x,y)

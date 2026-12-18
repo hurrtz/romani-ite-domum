@@ -1,3 +1,4 @@
+import {FaunaGrid,hoof} from './fauna-grid.mjs'
 import {Sheet, palette, pick, rnd, reseed, random, tint} from './pixels.mjs'
 
 // A cycle begins with furrows, followed by germination, ears and a moving
@@ -78,7 +79,7 @@ function furrows(s,frame){
 for(let i=0;i<64;i++)furrows(field.frame(i),i)
 field.save('furrows')
 
-const animals=new Sheet(64,64,8,10,[32,46])
+const animals=new FaunaGrid(64,64,8,10,[32,46])
 const fleece=palette('382837 6a4940 936456 b38b6d cda281 edc69b ffe2b3 fff5d4')
 const apricot=palette('492535 733029 9e3b24 c75020 e77222 ffaa38 ffcc5a ffea92')
 
@@ -94,6 +95,7 @@ function sheep(s,f,sheared,grazing){
     const end=side-1-(grazing?0:Math.max(0,round(Math.sin(t)*3)))
     s.line(x,y,toe,end,ink);s.line(x-1,y,toe-1,end,ink)
     s.line(x,y,toe,end-2,side>0?fleece[2]:ink);s.dot(toe+1,end,ink)
+    s.line(x-.5,y,toe-.5,end-1,side>0?fleece[3]:fleece[1]);hoof(s,toe,end,side>0)
   }
   s.ellipse(0,y+1,10,sheared?5:7,ink)
   s.ellipse(0,y,9,sheared?4:6,fleece[sheared?3:4])
@@ -107,17 +109,36 @@ function sheep(s,f,sheared,grazing){
     }
     s.ellipse(0,y-1,6,3,fleece[6]);s.line(-4,y-3,-1,y-4,fleece[7])
     s.line(-1,y-1,2,y-2,fleece[7])
+    // Broken loops follow the fleece over the curved flank.
+    for(let i=0;i<42;i++){
+      const turn=i*2.39996,u=Math.sqrt(i/42)
+      const x=-1+8.8*u*Math.cos(turn),z=5.8*u*Math.sin(turn)
+      const tone=Math.max(2,Math.min(6,round(5.3-z*.28-x*.11)))
+      s.ellipse(x,y+z+.5,1.8,1.6,fleece[tone-1])
+      s.ellipse(x,y+z,1.5,1.5,fleece[tone])
+      s.line(x-1,y+z-.5,x,y+z-1,fleece[tone+1])
+      s.dot(x+.5,y+z,fleece[tone-1])
+    }
   }else{
-    for(let j=-6;j<=4;j+=3)s.line(j,y,j+1,y-2,fleece[4])
+    for(let j=0;j<20;j++){
+      const x=j*7%13-6,v=y-2+(j%4)
+      s.line(x,v,x-.5,v+.5,fleece[j%2?4:6])
+    }
   }
   s.ellipse(-10,y-2+z,2,2,fleece[3]);s.ellipse(-11,y-3+z,2,2,fleece[6])
   const h=y-2+neck
   s.ellipse(10,h,5,6,ink);s.ellipse(11,h-1,4,4,0x5c3c39)
   s.ellipse(14,h+3,3,2,ink);s.line(12,h+3,15,h+3,0xa26b58)
-  s.dot(13,h-1,0x221f30);s.dot(12,h-2,0xffffce)
+  s.ellipse(14,h+3,2.25,1.5,0xa36c55)
+  s.dot(13,h+3,ink);s.dot(15,h+3,ink)
+  s.line(11,h+3.5,13,h+4,fleece[1])
+  s.line(11,h-1.5,14,h-2.5,fleece[3])
+  s.ellipse(12.5,h-.75,1,1,0x221f30);s.dot(12,h-1.5,0xffffce)
   s.ellipse(9,h-5,5,3,fleece[4]);s.ellipse(9,h-6,4,2,fleece[7])
   s.ellipse(7,h-1+(f===2?1:0),3,2,ink);s.line(5,h-2,8,h-1,0xb36d57)
-  s.line(6,h+5,9,h+5,0xb53429);s.dot(8,h+6,0xffd277)
+  s.line(6,h+5,9,h+5,0xb53429);s.line(6,h+4.5,9,h+4.5,0xd55928)
+  s.poly([[8,h+5],[9,h+5],[10,h+7.5],[7,h+7.5]],0xe5a731,0x793f19)
+  s.dot(8,h+6.5,0xffee8e);s.dot(8.5,h+8,ink)
 }
 
 function hen(s,f,white){
@@ -128,13 +149,23 @@ function hen(s,f,white){
     const x=side*2
     s.line(x,-5,x+side,-1,apricot[4]);s.line(x+side,-1,x+side+2,-1,apricot[6])
   }
-  for(let n=0;n<3;n++)s.line(-3,-6,-8+n,-9-n,n===1?0x305351:ink)
+  for(let n=0;n<4;n++){
+    const u=-9+n,v=-8-n+lean*.7
+    s.poly([[-3,-5],[u,v],[u,v-1],[-4,-9]],n%2?0x294845:c[3],ink)
+    s.line(-4,-7,u+.5,v-.5,n%2?0x447275:c[5])
+  }
   s.ellipse(-1,-6,6,4,ink);s.ellipse(-1,-6,5,3,c[4])
   s.ellipse(-2,-8,4,2,c[6]);s.line(-4,-8,-1,-8,c[7])
-  s.line(-4,-6,1,-7,c[2])
+  for(let i=0;i<5;i++){
+    s.ellipse(-3+i*.8,-6.8+i*.25,1.75,1.5,c[3])
+    s.ellipse(-3+i*.8,-7.4+i*.25,1.5,1.5,c[5])
+    s.line(-4+i,-7.5+i*.25,-2+i,-7.5+i*.25,c[6])
+  }
   const x=4+round(lean*.61),y=-10+lean*2
   s.ellipse(x,y,3,3,ink);s.ellipse(x,y,2,2,c[6])
-  s.line(x+2,y+1,x+4,y+1,apricot[6]);s.dot(x+1,y,ink)
+  s.poly([[x+2,y],[x+5,y+1],[x+2,y+2]],apricot[6],apricot[2])
+  s.ellipse(x+1.5,y+2.25,1,1.4,0xc63523)
+  s.ellipse(x+1,y,.65,.65,ink);s.dot(x+.5,y-.5,0xfffedd)
   s.rect(x-1,y-4,3,2,0xd53524);s.dot(x+1,y-5,0xff7050)
 }
 function gull(s,f){
@@ -146,8 +177,16 @@ function gull(s,f){
     s.poly(wing,0xd8ded2,0x283c4d)
     s.line(0,-2,side*7,-lift-3,0xfffce4);s.line(side*8,-lift-3,side*11,-lift-2,0xfffce4)
     s.line(side*15,(far-lift)*.5-2,side*19,far-1,0x273446)
+    for(let k=0;k<5;k++){
+      const start=side*(8+k*.65),v=-lift-2+k*.64
+      const end=side*(19-k),y=far-1+(1-far-lift)*k*.12
+      s.poly([[start,v],[end,y],[start+side*2,v+1]],k<2?0x4e5e6b:0x899eac)
+      s.line(start,v,end,y,k===0?0x233440:0xc2ced0)
+    }
   }
   s.ellipse(0,0,3,4,0x33404a);s.ellipse(0,-1,2,3,0xfff9df)
+  s.poly([[-1,-3],[-3,-6],[2,-6],[1,-3]],0xecf1ef,0x596a76)
+  s.ellipse(.5,.75,2,2,0xfff9df)
   s.line(1,1,2,3,0xffaa34);s.dot(1,0,ink)
 }
 for(let row=0;row<10;row++)for(let f=0;f<8;f++){
@@ -161,7 +200,11 @@ for(let row=0;row<10;row++)for(let f=0;f<8;f++){
     for(const side of [-1,1]){
       s.ellipse(b*side,-2,b,3,ink)
       s.ellipse(b*side,-2,b-1,2,c)
-      s.dot(b*side,-3,tint(c,32))
+      s.line(side,-2,side*b*1.6,-4,ink)
+      s.ellipse(b*side,-3,b*.6,1.5,tint(c,14))
+      s.dot(b*side,-3,0xfff4bf)
+      s.ellipse(b*.86*side,-.5,b*.7,1.5,ink)
+      s.ellipse(b*.86*side,-.5,b*.49,1,tint(c,-32))
     }
     s.line(0,-3,0,1,ink)
   }

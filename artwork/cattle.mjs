@@ -88,6 +88,12 @@ export function cow(s,nation,x,y,time,bow=0,steps=-1){
     oval(-20,-40,14,9,ochre);oval(9,-42,11,7,ochre)
     line(-20,-49,7,-50,light)
     oval(-23,-44,7,3,light);line(-31,-42,-29,-45,light)
+    // A ridge of short hair follows the shoulder and the flank.
+    for(let i=0;i<29;i++){
+      const x=-30+(i*29)%50,y=-42+(i*11)%16
+      const c=y<-37?light:y<-34?ochre:rust
+      line(x,y,x-2,y+(i%3),c)
+    }
     if(spotted){
       panel([[-32,-29],[-28,-24],[-15,-24],[-12,-30],[-15,-37],[-8,-42],[-7,-49],
         [4,-50],[12,-45],[11,-39],[18,-35],[11,-28],[12,-16],[6,bottom],[0,bottom],[-18,-16]],ivory[4])

@@ -5,6 +5,8 @@ const Fauna = preload("fauna.gd")
 func run() -> void:
 	start()
 	game.hidden_ui=true
+	assert(Fauna.GAME.get_size()==Fauna.SIZE*Vector2(32,24))
+	assert(preload("husbandry.gd").ANIMALS.get_size()==Vector2(128*8,128*10))
 	game.magnification=3.2
 	var s: Dictionary=game.sim.s
 	var album_keys:={}

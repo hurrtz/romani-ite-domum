@@ -35,7 +35,7 @@ static func plots(town) -> Dictionary:
 	return farms
 
 static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := false, tint := Color.WHITE) -> void:
-	var src := Rect2(frame*64,row*64,64,64)
+	var src := Rect2(frame*128,row*128,128,128)
 	scale*=Pen.Frames.scale(on)      # animals keep their size beside people
 	Pen.Frames.transform(on,p.round(),0.0,Vector2(-scale if left else scale,scale))
 	on.draw_texture_rect_region(ANIMALS,Rect2(-32,-46,64,64),src,tint)
