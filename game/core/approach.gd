@@ -21,9 +21,9 @@ const JOIN:=1.08
 const HOLD:=2.2
 const DISTANCE_PER_TICK:=7.1
 
-static func ticks(s:Dictionary,cell:int,walk:PackedVector2Array) -> float:
+static func ticks(s:Dictionary,cell:int,walk:PackedVector2Array,indoor:=true) -> float:
 	var flag:=G.pos(cell+s.sites[cell].facing)
-	return HOLD+(flag.distance_to(walk[0])+span(walk))/DISTANCE_PER_TICK
+	return (HOLD if indoor else 0.)+(flag.distance_to(walk[0])+span(walk))/DISTANCE_PER_TICK
 
 static func side_of(p: Vector2) -> int:
 	return (0 if p.x>=0 else 1) if p.y>=0 else (3 if p.x>=0 else 2)

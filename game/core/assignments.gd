@@ -50,6 +50,7 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 		# The batch clock resets before the return walk begins. Keep the
 		# point each person reached until they get home, even if a new
 		# crew has started the next batch in the meantime.
+		if p.phase=="ready" and p.duty=="build":Residents.remember_level(p,b)
 		if p.phase=="ready" and p.duty=="shop":
 			if completed:p.work_at=1.
 			else:Residents.remember(town,p,b)

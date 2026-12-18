@@ -66,6 +66,9 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	elif Trades.KIT.get(p.trade)!=p.tool:
 		return false
 	if not route(s,graph,p): return false
+	if p.has("level_at"):
+		if p.duty!="build" or p.seat!=0 or p.get("kind") not in Trades.Plans.PLANS:return false
+		if not p.level_at is float or not is_finite(p.level_at) or p.level_at<=0. or p.level_at>=Trades.Plans.grade(p.kind):return false
 	if p.has("work_at") and (p.duty!="shop" or not p.work_at is float or not is_finite(p.work_at) or p.work_at<=0. or p.work_at>1.):
 		return false
 	if p.has("outing") and not Residents.Field.valid(s,p):return false

@@ -31,7 +31,7 @@ const SHORT := 22.
 const SILL := 9.
 const NEAR := 12.
 const FIELD := Vector2(1,-6)
-const APPROACH:=Way.JOIN
+const APPROACH:=1.52
 static var roll_state: Dictionary
 static var roll_lanes: Array
 static var roll_tick := -1
@@ -155,11 +155,11 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 
 # The ordinary road ends at the flag. On the shared last leg, walk
 # through the one entrance to the jetty or a paused job in the woods.
-static func last_leg(s:Dictionary,p:Dictionary,approach:float,gate:Vector2,flag:Vector2) -> Vector2:
-	var path:=Residents.Field.path(s,p) if p.has("outing") else Berths.path(s,p.site,p.seat,gate)
+static func last_leg(s:Dictionary,p:Dictionary,approach:float,flag:Vector2) -> Vector2:
+	var path:=Residents.approach_path(s,p)
 	var first:=flag.distance_to(path[0])
 	var span:=Way.span(path)
-	var delay:=Way.HOLD*Way.DISTANCE_PER_TICK
+	var delay:=Way.HOLD*Way.DISTANCE_PER_TICK if p.duty=="shop" else 0.
 	var walk:=(first+span+delay)*(1.-clampf(approach,0.,1.))
 	if walk<first:return flag.lerp(path[0],walk/first)
 	if span<=.00001 or walk<=first+delay:return path[0]
@@ -186,34 +186,12 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	# its one street entrance and going round to the assigned station.
 	var leaving:bool=u<APPROACH and path.front()==p.site
 	var arriving:bool=remaining<APPROACH and path.back()==p.site
-	if (leaving or arriving) and not G.hall(s,p.home) and p.duty!="flag" and s.sites.has(p.site):
+	if (leaving or arriving) and p.get("duty") in ["build","shop"] and s.sites.has(p.site):
 		var d:=u if leaving else remaining
-		var gate:=Doors.entry(s,p.site)
-		if Residents.outside(p):
-			if d<=1.:
-				# Keep the rounded flag corner of the connecting street.
-				var flag:=Way.street(path,1. if leaving else path.size()-2.,from,to,0.)
-				return last_leg(s,p,d,gate,flag)
-			shoulder*=smoothstep(1.,APPROACH,d)
-		var spot:=from if leaving else to
-		var indoor:bool=p.duty=="shop" and s.sites[p.site].ready
-		if spot!=gate or indoor:
-			if d<.86:
-				var steps:=Way.yard(s,p.site,spot)
-				var street:=G.pos(p.site)+gate.lerp(G.pos(G.HOME+s.sites[p.site].facing),.86)
-				if indoor:
-					# Pause at the actual sill in either direction. A rear
-					# workshop needs more of the walk for its longer yard.
-					var yard:=Way.span(steps)
-					var outside:=.64*yard/maxf(.01,yard+street.distance_to(steps[0]))
-					if d<outside:return Way.along(steps,1.-d/outside)
-					if d<=outside+.22:return steps[0]
-					return steps[0].lerp(street,(d-outside-.22)/(.64-outside))
-				steps.insert(0,street)
-				return Way.along(steps,1.-d/.86)
-			if leaving:from=gate
-			else:to=gate
-			shoulder*=smoothstep(.86,APPROACH,d)
+		if d<=1.:
+			var flag:=Way.street(path,1. if leaving else path.size()-2.,from,to,0.)
+			return last_leg(s,p,d,flag)
+		shoulder*=smoothstep(1.,APPROACH,d)
 	var rails:=Vector2i(int(not s.sites.has(path.front())),int(not s.sites.has(path.back())))
 	return Way.street(path,u,from,to,shoulder,rails)
 
@@ -273,13 +251,13 @@ static func collect(on, items: Array) -> void:
 				var d:=u if i==0 else remaining
 				if d>=1.05: continue
 				if not s.sites.has(end):continue
-				if not animal and p.site==end and Residents.outside(p):
+				if not animal and p.site==end and p.duty in ["shop","build"]:
 					var here:=G.pos(end)+Doors.entry(s,end)
 					Doors.open_gate(on,end,1.-smoothstep(4.,25.,here.distance_to(loc)))
 					if d<1.:
 						var span:=Residents.approach_ticks(s,p)*Way.DISTANCE_PER_TICK
 						beat=floori((d if i==0 else 1.-d)*span*8./38.)%8
-						if p.has("outing"):continue
+						if p.duty!="shop" or p.kind not in Berths.JOBS:continue
 						var pier:Dictionary=Berths.survey(s).docks[end]
 						var deck:PackedVector2Array=pier.planks
 						if Geometry2D.get_closest_point_to_segment(loc,deck[1],deck[2]).distance_to(loc)<6.:

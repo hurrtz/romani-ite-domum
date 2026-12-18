@@ -22,6 +22,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	var p: Dictionary = s.people[id]
 	g.resident=id
 	p.erase("work_at")
+	p.erase("level_at")
 	p.erase("outing")
 	p.trade=Trades.BOW if g.get("arm","sword")=="longbow" else Trades.WATCH
 	p.tool=Trades.KIT[p.trade]
@@ -76,6 +77,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("work_at")
+	p.erase("level_at")
 	p.erase("outing")
 	p.erase("last_lane")
 	p.erase("road")
@@ -176,6 +178,10 @@ static func remember(town,p:Dictionary,b:Dictionary) -> void:
 	p.work_at=clampf(b.progress/town.work_seconds(b),0.,1.)
 	Field.remember(p,b)
 
+static func remember_level(p:Dictionary,b:Dictionary) -> void:
+	if p.seat==0 and b.progress>0 and Trades.Plans.grading(b):
+		p.level_at=b.progress
+
 static func send(town, id: int, role: String, duty: String, cell: int, seat: int) -> void:
 	var s: Dictionary=town.s
 	var p: Dictionary=s.people[id]
@@ -187,6 +193,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	if duty=="field":p.kind="hunter" if role=="Scout" else "quarry"
 	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
+	if duty=="build":remember_level(p,s.sites[cell])
 	if role in Trades.KIT and p.trade!=role:
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		var hall:int=town.depot(cell)
@@ -240,12 +247,17 @@ static func recall(town, p: Dictionary) -> void:
 		leave(s,p,"back",path,pos)
 		if reverse: p.reversing=reverse
 
-static func outside(p:Dictionary) -> bool:
-	return p.get("duty")=="shop" and (p.has("outing") or p.kind in Berths.JOBS)
+# Measure the walk through the entrance up to the actual work position.
+# The same leg runs in reverse on the way home, even during a recall.
+static func approach_path(s:Dictionary,p:Dictionary) -> PackedVector2Array:
+	if p.has("outing"):return Field.path(s,p)
+	var gate:=Field.Way.entry(s,p.site)
+	if p.duty=="shop" and p.kind in Berths.JOBS:
+		return Berths.path(s,p.site,p.seat,gate)
+	return Field.Way.through(G.pos(p.site),s.sites[p.site].facing,gate,Places.place(s,p))
 
 static func approach_ticks(s:Dictionary,p:Dictionary) -> float:
-	if p.has("outing"):return Field.Way.ticks(s,p.site,Field.path(s,p))
-	return Berths.ticks(s,p)
+	return Field.Way.ticks(s,p.site,approach_path(s,p),p.duty=="shop")
 
 static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE) -> float:
 	var path: Array=p.path
@@ -254,10 +266,10 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 		return pos
 	var i:=floori(pos)
 	var next:=G.walk(s,path,pos,fraction*pace,-1,p.get("pace",0.))
-	if outside(p) and s.sites.has(p.site):
+	if p.get("duty") in ["build","shop"] and s.sites.has(p.site):
 		if (i==0 and path.front()==p.site) or (i==path.size()-2 and path.back()==p.site):
 			next=pos+fraction/approach_ticks(s,p)
-			if p.has("outing") and path.front()==p.site:next=minf(next,1.)
+			if path.front()==p.site:next=minf(next,1.)
 		elif i==path.size()-3 and path.back()==p.site:
 			# Start the longer approach exactly at the flag.
 			next=minf(next,i+1.)
@@ -290,6 +302,7 @@ static func advance(town) -> void:
 			"fetch": p.phase="collect"
 			"out","post":
 				p.phase="ready"
+				p.erase("level_at")
 				p.erase("outing")
 				# Lent to another road and now beside it.
 				if p.has("stood"):

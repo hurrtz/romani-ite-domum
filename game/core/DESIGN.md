@@ -230,6 +230,8 @@ Run the [ordinary village programme](../tests/full_town.gd) through unification,
 
 **Decision · 2026-12-17.** [Relief](relief.gd) builds repeatable rolling country and taller ridges from the coast, seed and landscape. Use integer heights above the landing in projection pixels. Limit adjacent height changes to 13 across a side and 16 along the direction of view. Leave enough room to grade adjoining foundations without folding a triangle. Treat the sea and the landing as datum.
 
+**Decision · 2026-12-18.** Give the last leg from the flag the time needed to walk through the gate and around the actual yard. Measure from the gate to the working point using the same corners in both directions. Keep the 2.2 tick indoor pause at a finished workshop. Builders walk straight through a scaffold entrance. Use the same sampling during a reversal and while waiting to resume a shift. [Check both directions at four facings](../view/yard_pace_test.gd).
+
 **Decision · 2026-12-18.** Share [workplace geometry](workplaces.gd) between resident travel and rendering. Read the measured feet at the actual work phase, with the current doorway and crew position. Both sides can calculate the length of the walk without loading images in the simulation. A change to a bench or scaffold can now change travel time.
 
 **Decision · 2026-12-18.** The [surveyor](relief.gd) follows a measured circuit from the crew meeting place to each stroke and back at 72 ground pixels per simulation second. Divide the remaining time between the cuts. Soil and sound advance on the same stroke clock as the blade. This keeps the prescribed construction time without forcing the last walk into the final fraction of a dig. [Sample every duration at 60 Hz](levelling_test.gd).
