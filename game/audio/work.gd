@@ -45,6 +45,12 @@ const CLIPS := {
 # The threshold is part of the production cycle. Optional repeats are in
 # recipe seconds, before the community bonus or game speed is applied.
 const SOUNDS := {
+	"shieldmaker":preload("../art/bucklers_atlas.gd").CUES,
+	"swordsmith":preload("../art/blades_atlas.gd").CUES,
+	"armourer":preload("../art/ringmail_atlas.gd").CUES,
+	"cordwainer":preload("../art/lasts_atlas.gd").CUES,
+	"bowyer":preload("../art/staves_atlas.gd").CUES,
+	"toolwright":preload("../art/handles_atlas.gd").CUES,
 	"reedbed":[["snip",.095,2.827,.51],["stitch",.626],["cloth",.872]],
 	"papermill":[["dye",.055],["deckle",.47],["pulp",.255,1.04,.573],["page",.789],["press",.841]],
 	"inkworks":[["ceramic",.098],["muller",.227,1.214,.689],["dye",.84]],

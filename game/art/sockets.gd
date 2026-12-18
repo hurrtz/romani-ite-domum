@@ -21,6 +21,12 @@ const WALLS := {
 	],
 }
 const BENCHES := {
+	"shieldmaker":{"at":Vector2(-3,26), "scrape":Vector2(3,-16), "stitch":Vector2(3,-21), "hammer":Vector2(3,-20)},
+	"swordsmith":{"at":Vector2(-3,26), "fire":Vector2(-18,-15), "anvil":Vector2(4,-17), "sizzle":Vector2(23,-6), "coins":Vector2(38,-15)},
+	"armourer":{"at":Vector2(-3,26), "coins":Vector2(0,-22), "hammer":Vector2(2,-20), "anvil":Vector2(7,-20)},
+	"cordwainer":{"at":Vector2(-3,26), "slice":Vector2(0,-16), "stitch":Vector2(2,-18), "mallet":Vector2(3,-14)},
+	"bowyer":{"at":Vector2(-3,26), "scrape":Vector2(3,-19), "strain":Vector2(3,-16), "pull":Vector2(3,-14), "stitch":Vector2(10,-20)},
+	"toolwright":{"at":Vector2(-3,26), "chop":Vector2(2,-16), "scrape":Vector2(3,-17), "mallet":Vector2(6,-18)},
 	"mine":{"at":Vector2(-2,22), "granite":Vector2(15,-13), "winch":Vector2(-5,-16), "pail":Vector2(4,-11), "sift":Vector2(28,-8)},
 	"foundry":{"at":Vector2(-2,26), "pour":Vector2(1,-17), "sizzle":Vector2(23,-5), "anvil":Vector2(32,7)},
 	"smith":{"at":Vector2(-3,26), "anvil":Vector2(4,-16), "hammer":Vector2(8,-14), "planks":Vector2(24,-5), "second":Vector2(42,0)},

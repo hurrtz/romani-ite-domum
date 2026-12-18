@@ -4,6 +4,12 @@ extends RefCounted
 # The idle frame shows only the tools. Each row has sixteen measured poses.
 const Pen=preload("brush.gd")
 const YARDS := {
+	"shieldmaker":preload("../art/bucklers_atlas.gd"),
+	"swordsmith":preload("../art/blades_atlas.gd"),
+	"armourer":preload("../art/ringmail_atlas.gd"),
+	"cordwainer":preload("../art/lasts_atlas.gd"),
+	"bowyer":preload("../art/staves_atlas.gd"),
+	"toolwright":preload("../art/handles_atlas.gd"),
 	"mint":preload("../art/minting_atlas.gd"),
 	"pan":preload("../art/washing_atlas.gd"),
 	"smith":preload("../art/toolkits_atlas.gd"),
@@ -58,6 +64,12 @@ const ANIMALS := {
 	"ranch":preload("../art/cows_atlas.gd")
 }
 const HELD := {
+	"shieldmaker":preload("../art/held_bucklers_atlas.gd"),
+	"swordsmith":preload("../art/held_blades_atlas.gd"),
+	"armourer":preload("../art/held_ringmail_atlas.gd"),
+	"cordwainer":preload("../art/held_lasts_atlas.gd"),
+	"bowyer":preload("../art/held_staves_atlas.gd"),
+	"toolwright":preload("../art/held_handles_atlas.gd"),
 	"glassworks":preload("../art/held_molten_atlas.gd"),
 	"mint":preload("../art/held_minting_atlas.gd"),
 	"pan":preload("../art/held_washing_atlas.gd"),

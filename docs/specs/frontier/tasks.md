@@ -18,7 +18,7 @@ Follow the [mechanics review](reference.md) for additional compatible ideas. Kee
 
 ## Production and recruitment
 
-- [ ] Add a shield maker, swordsmith, armourer for mail and headgear, shoemaker, bowyer and wooden tool joinery. Keep the existing furniture trade. Check the Hall tool supply, transport, production, professions, shortages and visible work.
+- [x] Add a shield maker, swordsmith, armourer for mail and headgear, shoemaker, bowyer and wooden tool joinery. Keep the existing furniture trade. Check the Hall tool supply, transport, production, professions, shortages and visible work.
 - [x] Give the scouting tower and six new workshops distinct forms for all four communities. Check entrances, signs, construction, day and night, working scenes and sound without changing the existing resident style.
 - [x] Use a single permanent instructor in each barracks. Recruit one person at a time with the complete kit, retain the instructor between classes and count only graduates. Test the default sword, optional bow, changes during a class, interruptions, the roster, and migration.
 - [x] Use a bowman from the same garrison to support a swordsman. Check paired attacks on both sides, unpaired fighters, assignments, battle results, experience, rewards, group return and saving during a round.

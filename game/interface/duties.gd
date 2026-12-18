@@ -126,7 +126,9 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	if kind=="curer" and phase>=.41:
 		if phase>=.936:return "Checking the portions"
 		phase=.41+fmod((phase-.41)*3.,.59)
-	if kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
+	if kind in ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]:
+		phase=fmod(phase*Book.RECIPES[kind].units,1.) if phase<1. else 1.
+	elif kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
 		phase=fmod(phase*(3 if kind in ["fitter","glassworks"] else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

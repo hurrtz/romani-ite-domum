@@ -87,3 +87,5 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 
 **Decision · 2026-12-17.** Match the working sounds to the rake, mine bucket, anvil, sluice, coin die and glass bench. Use the aperture and hand positions of the current building. A [paused batch](../view/metal_test.gd) makes no further working sounds, even with a hot furnace visible.
 **Decision · 2026-12-18.** Share one bow release and one shield contact across a round with paired arms. Do not replay a separate shield cue when the score changes. [Check the sequence](visits_test.gd) even when several game ticks pass between frames.
+
+**Decision · 2026-12-18.** Give the scouting tower and six new trades original [greetings](../../artwork/cast.mjs). Mark the contacts in the [work animation](../../artwork/armoury.mjs). A shot of steam follows the sword going into the trough, a mallet secures a sole, and a completed rack stays quiet. Keep the audible sources on the same reflected bench as the drawing. Check [both products and sound](../view/armoury_test.gd) in every orientation.
