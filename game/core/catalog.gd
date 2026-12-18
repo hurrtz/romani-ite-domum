@@ -162,7 +162,7 @@ const DESCRIPTIONS := {
 	"brew":"Cooks grain and water into golden ale.",
 	"ranch":"Raises cattle on grain and water for hides.",
 	"tanner":"Soaks raw hides and stretches them into leather.",
-	"stable":"Trains pack mules to pair up on busy roads.",
+	"stable":"Trains pack mules for busy roads. Each carries two goods.",
 	"kiln":"Turns a log into charcoal for the metal trades.",
 	"mine":"Needs a proven iron seam. Send a geologist from a flag.",
 	"foundry":"Smelts iron ore with charcoal into iron bars.",

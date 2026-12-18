@@ -162,10 +162,12 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 
 # Every stretch carries its own crew. Only a road between two flags
 # takes a number from the player. A doorstep stays automatic.
-static func crews(s: Dictionary, assigned: Dictionary) -> bool:
+static func crews(s: Dictionary, assigned: Dictionary,legacy:=false) -> bool:
 	if s.has("posts"): return false
 	for b in s.carriers:
-		if not b.get("crew") is Array or b.crew.size()>3: return false
+		if not b.get("crew") is Array or b.crew.size()>3:return false
+		if b.has("former_team") and (not is_same(b.former_team,true) or (b.crew.size()<2 and (not b.get("staff") is Array or b.staff.size()<2))):return false
+		if not legacy and (not b.get("need") is int or b.need>1 or (b.crew.size()>1 and not b.has("former_team"))):return false
 		if not b.get("quota") is int or b.quota< -1 or b.quota>3: return false
 		if b.quota>=0 and not Posts.road(s,b): return false
 		if not b.get("need") is int or b.need<0 or b.need>3: return false
@@ -200,34 +202,44 @@ static func animals(s: Dictionary, graph) -> bool:
 		if a.tack: tack+=1
 	return tack==s.get("rigged",0)
 
-static func teams(s: Dictionary) -> bool:
+static func teams(s: Dictionary,legacy:=false) -> bool:
 	var carrying:={}
 	var posted:={}
 	for lane in s.carriers:
-		if lane.has("pack"):
-			var n=lane.pack
-			if not n is int or n<0 or n>=s.team or posted.has(n): return false
+		if not lane.get("spares",[]) is Array or not lane.get("train",[]) is Array:return false
+		if lane.has("spares") and (not lane.has("pack") or lane.spares.size() not in [1,2] or not Posts.road(s,lane)):return false
+		if lane.has("train"):
+			if not lane.has("staff") or not lane.mule or lane.train.size() not in [1,2]:return false
+			for i in lane.train.size():
+				if lane.train[i] not in lane.get("spares",[]) or lane.train.find(lane.train[i])!=i:return false
+		if lane.mule and not lane.has("pack"):return false
+		for n in Relay.PackTrains.assigned(lane):
+			if not n is int or n<0 or n>=s.team or posted.has(n):return false
 			posted[n]=true
-			var a: Dictionary=s.mules[n]
-			if a.phase in ["idle","back"]: return false
-			if lane.mule and a.phase=="out": return false
-			if not lane.mule and a.phase=="ready" and not lane.has("staff"): return false
-			if (a.phase=="carry")!=(lane.mule and lane.has("staff")): return false
-			if a.phase=="carry" and a.site!=lane.get("post"): return false
-			if not lane.has("staff") and not lane.line.has(a.site): return false
-			if lane.get("harness",false)!=(lane.mule and a.tack): return false
-		elif lane.mule: return false
+			var a:Dictionary=s.mules[n]
+			if a.phase in ["idle","back"]:return false
+			if n==lane.pack:
+				if lane.mule and a.phase=="out":return false
+				if not lane.mule and a.phase=="ready" and not lane.has("staff"):return false
+				if lane.get("harness",false)!=(lane.mule and a.tack):return false
+			var working:bool=lane.has("staff") and n in Relay.PackTrains.travelling(lane)
+			if (a.phase=="carry")!=working:return false
+			if working and a.site!=lane.get("post"):return false
+			if not lane.has("staff") and not lane.line.has(a.site):return false
 		if (lane.job>=0)!=lane.has("called"): return false
 		if not lane.has("staff"):
 			if lane.has("post") or lane.job>=0 or lane.wait: return false
 			continue
 		if not lane.staff is Array or not lane.get("post") is int or not Relay.FlagStore.track(lane).has(lane.post): return false
-		var required:=Relay.hands(s,lane)
+		var required:=1
+		var shared:bool=not lane.mule and (legacy or lane.has("former_team")) and lane.staff.size()>1
+		if shared and lane.job>=0:required=Relay.PREVIOUS_HANDS.get(s.freight[lane.job].good,1)
 		if lane.job<0:
 			if not lane.has("receipt") or lane.receipt.mule!=lane.mule: return false
+			if lane.receipt.loads.size()>2*(1+lane.get("train",[]).size()):return false
 			var delay:=Relay.RELEASE_TICKS+Relay.unloading_gap(lane.receipt)
 			if lane.wait<1 or lane.wait>delay or s.tick-lane.receipt.tick!=delay-lane.wait: return false
-			if not lane.mule: required=Relay.HANDS.get(lane.receipt.loads[0].good,1)
+			if shared: required=Relay.PREVIOUS_HANDS.get(lane.receipt.loads[0].good,1)
 		elif lane.wait>required+Relay.loading_gap(s,lane) or (not lane.loaded and lane.wait): return false
 		if required!=lane.staff.size(): return false
 		for id in lane.staff:
@@ -271,8 +283,8 @@ static func valid(s: Dictionary,legacy:=false) -> bool:
 		var p:Dictionary=s.people[id]
 		if not legacy and p.tool and (p.phase=="idle" or p.duty=="flag" or p.role==Trades.WATER or p.phase=="back" and not p.has("return_hall")):return false
 	var assigned:={}
-	if not households(s,assigned) or not crews(s,assigned) or not guards(s,assigned): return false
+	if not households(s,assigned) or not crews(s,assigned,legacy) or not guards(s,assigned): return false
 	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
-	return animals(s,graph) and teams(s)
+	return animals(s,graph) and teams(s,legacy)

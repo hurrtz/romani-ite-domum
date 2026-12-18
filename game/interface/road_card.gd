@@ -5,6 +5,7 @@ const Book=preload("../core/catalog.gd")
 const G=preload("../core/grid.gd")
 const Pen=preload("../view/brush.gd")
 const Posts=preload("../core/posts.gd")
+const Trains=preload("../core/pack_trains.gd")
 const Works=preload("../core/roadworks.gd")
 
 static func draw(on, cell: int) -> void:
@@ -15,7 +16,7 @@ static func draw(on, cell: int) -> void:
 	var stone: bool=s.paving.has(cell)
 	var flagged: bool=s.markers.has(cell)
 	var busy: bool=not sim.closing.is_empty() and sim.closing.cells.has(cell)
-	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else "Dirt road")
+	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else ("Dirt road" if Trains.capacity(s,s.carriers[Posts.at(sim,cell)]) else "Footpath"))
 	var box:=Rect2(x,y,358,553)
 	on.window(box,title)
 	var passing:=0
@@ -38,12 +39,11 @@ static func draw(on, cell: int) -> void:
 		on.write("%d links  ·  %d trips"%[lane.line.size()-1,lane.runs],x,y+134,15,on.FAINT)
 		roster(on,lane,x,y+8)
 		if lane.job>=0 and not busy:
-			var loads:=[lane.job]
-			if lane.extra>=0:loads.append(lane.extra)
+			var loads:=Store.manifest(lane)
 			var width:=320./loads.size()
 			for i in loads.size():
 				var good:String=s.freight[loads[i]].good
-				on.button(Rect2(x+width*i,base-40,width-6,37),"Follow delivery" if loads.size()==1 else "Load %d"%(i+1),"parcel/"+str(loads[i]),false,on.journey(lane),good,15)
+				on.button(Rect2(x+width*i,base-40,width-6,37),"Follow delivery" if loads.size()==1 else ("Load %d"%(i+1) if loads.size()<=3 else str(i+1)),"parcel/"+str(loads[i]),false,on.journey(lane),good if loads.size()<=3 else "",15)
 	if on.game.watching:
 		on.button(Rect2(x,base+43,314,45),"Return to my island","visit",true)
 		return
@@ -113,13 +113,22 @@ static func heading(from: int, to: int) -> String:
 	var v:=G.pos(to)-G.pos(from)
 	return COMPASS[posmod(roundi(v.angle()/(PI/4.)),8)]
 
-static func choice(n: int) -> String:
-	if n<0:return "Call up to three residents for waiting loads"
-	return "Leave this road without carriers" if not n else "Keep %d on duty on this road"%n
+static func choice(n:int) -> String:
+	if n<0:return "Assign spare mules as traffic improves the road"
+	return "Carrier only" if not n else "Use at most %d %s"%[n,"mule" if n==1 else "mules"]
 
-# The player staffs roads. A flag lists the roads that meet there, each
-# with its own number, because two adjacent flags leave no plot between
-# them to select.
+# Adjacent flags have no plot between them. The same limits can
+# be set here or on the stretch itself.
+static func limit_button(on,lane:Dictionary,n:int,rect:Rect2,at_flag:bool) -> void:
+	var size:=13 if at_flag else 16
+	var label:="Auto" if n<0 else str(n)
+	var locked:=n>Trains.capacity(on.sim.s,lane)
+	if on.game.watching or locked:
+		on.centered("–" if locked else label,rect,size,on.GOLD if lane.quota==n else on.FAINT)
+		return
+	var route:="/"+str(lane.id) if at_flag else ""
+	on.button(rect,label,"mulelimit/"+str(n)+route,lane.quota==n,choice(n),"",size)
+
 static func streets(on, cell: int, x: float, y: float) -> void:
 	var sim=on.sim
 	var s: Dictionary=sim.s
@@ -127,7 +136,7 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 	for index in sim.sections.ends.get(cell,[]):
 		if Posts.road(s,s.carriers[index]):roads.append(s.carriers[index])
 	on.write("Roads from this flag",x,y+139,18,on.GOLD,on.heavy)
-	on.write("Carriers",x+214,y+139,14,on.FAINT,on.normal,on.R,100)
+	on.write("Mule limit",x+214,y+139,14,on.FAINT,on.normal,on.R,100)
 	if roads.is_empty():
 		on.lines("No road leaves this flag yet. Extend a road from here and its carriers will collect what waits.",x,y+170,311,15,on.FAINT,20)
 		return
@@ -149,17 +158,8 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 		if two:on.write(detail,x+8,row.position.y+row.size.y-6,12,on.FAINT,on.normal,on.L,134)
 		for n in range(-1,4):
 			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
-			var text: String="Auto" if n<0 else str(n)
-			if on.game.watching:
-				on.centered(text,rect,13,on.GOLD if lane.quota==n else on.FAINT)
-			else:
-				on.button(rect,text,"quota/%d/%d"%[n,lane.id],lane.quota==n,choice(n),"",13)
-	var tip:="Each road has its own carriers. They also fetch from the doors at its flags."
-	var helpers:=0
-	for index in sim.sections.ends.get(cell,[]):
-		if not Posts.road(s,s.carriers[index]):helpers+=s.carriers[index].crew.size()
-	if helpers:
-		tip="%d door %s here while the road crews are away, and %s when it is quiet."%[helpers,"hand helps" if helpers==1 else "hands help","leaves" if helpers==1 else "leave"]
+			limit_button(on,lane,n,rect,true)
+	var tip:="Each road calls one carrier. Traffic widens the path for one mule, then paves it for three."
 	if not sim.linked.has(cell):
 		tip="Reconnect this flag to the Hall."
 	elif Store.new(s).waiting.get(cell,[]).size()==Store.CAPACITY:
@@ -169,46 +169,30 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 	var sim=on.sim
 	var s: Dictionary=sim.s
-	var here: int=Posts.waiting(s,lane).size()
-	on.write("Road crew",x,y+158,18,on.GOLD,on.heavy)
-	on.write("%d waiting  ·  %d posted  ·  %d mules"%[here,lane.crew.size(),int(lane.has("pack"))],x+93,y+158,14,on.FAINT,on.normal,on.R,220)
+	var cap:=Trains.capacity(s,lane)
+	var count:=Trains.assigned(lane).size()
+	on.write("Mule limit",x,y+158,18,on.GOLD,on.heavy)
+	on.write("%d of %d assigned"%[count,cap],x+115,y+158,14,on.FAINT,on.normal,on.R,195)
 	for n in range(-1,4):
 		var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+170,78 if n<0 else 55,35)
-		var label: String="Auto" if n<0 else str(n)
-		if on.game.watching:
-			on.centered(label,rect,16,on.GOLD if lane.quota==n else on.FAINT)
-		else:
-			on.button(rect,label,"quota/"+str(n),lane.quota==n,choice(n))
-	for i in 3:
-		var row:=Rect2(x,y+214+38*i,314,35)
-		on.plate(row,on.INK)
-		if i>=lane.crew.size():
-			var needed: int=lane.need if lane.quota<0 else lane.quota
-			on.write("Waiting for a resident" if i<needed else "Open place",x+44,row.position.y+23,15,on.FAINT)
-			continue
-		var id: int=lane.crew[i]
-		var member: Dictionary=s.people[id]
-		var state: String={"out":"Walking here","post":"Walking over","ready":"By the road","carry":"On the road"}.get(member.phase,"")
-		if member.phase=="carry":
-			for other in s.carriers:
-				if id in other.get("staff",[]):
-					state="With mule" if other.mule else ("Carrying" if other.loaded else "Collecting")
-					if not Posts.road(s,other):state="At a door"
-					break
+		limit_button(on,lane,n,rect,false)
+	var row:=Rect2(x,y+220,314,40)
+	on.plate(row,on.INK)
+	if lane.crew:
+		var id:int=lane.crew[0]
+		var member:Dictionary=s.people[id]
+		var state:String={"out":"Walking here","post":"Returning","ready":"Ready","carry":"On the road"}.get(member.phase,"")
+		if member.phase=="carry":state="With mules" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
 		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
-		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+23,15,on.IVORY,on.heavy,on.L,155)
-		on.write(state,x+201,row.position.y+23,14,on.MINT,on.normal,on.R,103)
-	var tip:="One hand for light, two for heavy, three for logs."
-	var blocked: bool=lane.quota>=0 and lane.need>lane.quota
-	if not sim.linked.has(lane.line.front()):
-		tip="Reconnect this road to the Hall."
-	elif blocked:
-		tip="A load needs %d. Add carriers or choose Auto."%lane.need
-	elif lane.quota==0:
-		tip="No carriers. Goods wait at both flags."
-	elif lane.quota==Posts.AUTO and not lane.need:
-		tip="Carriers go home when the road is quiet."
-	on.lines(tip,x,y+349,311,13,on.GOLD if blocked else on.FAINT,19)
+		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+26,15,on.IVORY,on.heavy,on.L,155)
+		on.write(state,x+201,row.position.y+26,14,on.MINT,on.normal,on.R,103)
+	else:
+		on.write("Waiting for a carrier" if lane.need else "Quiet road  ·  Carrier off duty",x+12,row.position.y+26,15,on.FAINT)
+	var tip:="More traffic widens this path for a mule. One carrier comes from home when goods are waiting."
+	if cap==1:tip="One mule can take two goods. Heavy traffic paves the entire stretch for two more mules."
+	elif cap==3:tip="Each mule can carry two goods to the same stop. Spare mules walk back to the Hall."
+	if not sim.linked.has(lane.line.front()):tip="Reconnect this road to the Hall."
+	on.lines(tip,x,y+287,311,15,on.FAINT,21)
 
 static func confirm(on) -> void:
 	var cell: int=on.game.selected

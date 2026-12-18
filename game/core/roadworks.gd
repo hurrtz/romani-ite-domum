@@ -130,9 +130,12 @@ static func finish(town) -> void:
 				town.Posts.depart(town,lane,id)
 	for p in s.carriers:
 		if not p.has("pack"):continue
-		var animal:Dictionary=s.mules[p.pack]
-		if gone.has(p.badge) or (crosses(cut,animal.path) and animal.phase=="out") or away(town,animal,cut):
-			if animal.phase in ["carry","post"]:return
+		var retire:bool=gone.has(p.badge)
+		for id in town.PackTrains.assigned(p):
+			var animal:Dictionary=s.mules[id]
+			if (crosses(cut,animal.path) and animal.phase=="out") or away(town,animal,cut):retire=true
+		if retire:
+			if town.PackTrains.returning(s,p):return
 			town.PackTrains.release(town,p)
 	for person in s.people.values():
 		if crosses(cut,person.path):return

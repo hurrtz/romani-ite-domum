@@ -46,7 +46,8 @@ static func place(cell: int, slot: int) -> Vector2:
 # shelf. A passed order still names the place while its crew lets go.
 static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 	if p.job>=0:
-		var id:int=p.extra if index else p.job
+		var orders:=Relay.FlagStore.manifest(p)
+		var id:int=orders[index] if index<orders.size() else -1
 		if id<0:return -1
 		var q:Dictionary=s.freight[id]
 		if pickup:return q.get("lift",q.get("slot",-1))
@@ -59,9 +60,10 @@ static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 
 # Carry the real parcel down onto the pile and back up from there.
 # The transfer record never owns another unit of inventory.
-static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) -> Vector3:
+static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, animal_index:=0) -> Vector3:
+	var index:=2*animal_index+int(second)
 	if p.loaded:
-		var q:Dictionary=s.freight[p.extra if second else p.job]
+		var q:Dictionary=s.freight[Relay.FlagStore.manifest(p)[index]]
 		if not q.has("lift") or (not p.wait and p.velocity):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=Relay.hands(s,p)
@@ -69,7 +71,7 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false) 
 		var t:=smoothstep(1.,count+1.,count+delay-p.wait+alpha)
 		return Vector3(point.x,point.y,1.-t)
 	if Haul.finished(s,p):
-		var id:int=p.receipt.loads[int(second)].order
+		var id:int=p.receipt.loads[index].order
 		if Haul.lowering(s,p,id):
 			var q:Dictionary=s.freight[id]
 			var point:=place(q.path[q.cursor],q.slot)
@@ -95,14 +97,14 @@ static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
 	var cell:=Vector2(rig.frame,rig.row)
 	on.draw_texture_rect_region(Pen.MULES,Rect2(point,crop*unit),Rect2(cell*size+offset,crop))
 
-static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1.) -> void:
+static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1., animal_index:=0) -> void:
 	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))*Pen.Frames.scale(on)
-	var load:=Haul.outside(s,person)
-	var extra:=Haul.outside(s,person,true)
+	var load:=Haul.outside(s,person,false,animal_index)
+	var extra:=Haul.outside(s,person,true,animal_index)
 	if extra:
-		var shift:=transfer(s,person,alpha,true) if alpha>=0 else Vector3.ZERO
+		var shift:=transfer(s,person,alpha,true,animal_index) if alpha>=0 else Vector3.ZERO
 		travel(on,extra,saddle+Vector2(0,-11),Vector2.RIGHT,shift)
-	if load:travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha) if alpha>=0 else Vector3.ZERO)
+	if load:travel(on,load,saddle,Vector2.RIGHT,transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
 
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
 		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:

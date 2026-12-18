@@ -587,7 +587,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -739,9 +739,9 @@ func act(command: String) -> void:
 				tell("Flag planted")
 			else:
 				tell(result)
-		"quota":
+		"mulelimit":
 			var road: int=parts[2].to_int() if parts.size()>2 else sim.Posts.at(sim,selected)
-			var result:=sim.Posts.quota(sim,road,int(arg))
+			var result:=sim.PackTrains.limit(sim,road,int(arg))
 			if result:
 				tell(result)
 			else:

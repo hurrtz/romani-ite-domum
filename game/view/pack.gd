@@ -51,8 +51,9 @@ static func anchor(mule: Vector2,rig: Dictionary,point: Vector2,on:CanvasItem=nu
 
 static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
-	if (Haul.outside(on.model.s,p) or Haul.outside(on.model.s,p,true)) and not rig.leading:
-		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction)
+	var index:int=rig.get("animal_index",0)
+	if (Haul.outside(on.model.s,p,false,index) or Haul.outside(on.model.s,p,true,index)) and not rig.leading:
+		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction,index)
 		Freight.bridle(on,foot,rig)
 
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:

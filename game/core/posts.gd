@@ -1,5 +1,6 @@
 extends RefCounted
 
+const PackTrains = preload("pack_trains.gd")
 const Residents = preload("residents.gd")
 const FlagStore = preload("flag_store.gd")
 const G = Residents.G
@@ -8,8 +9,8 @@ const AUTO := -1
 const QUIET := 175
 const REST := 60
 
-# A road is the stretch between two flags. The player staffs roads.
-# The step from a flag to a door borrows the crew of a road there.
+# One carrier serves a working stretch. A doorstep is its own short
+# route, so the adjacent carrier can keep a job in progress.
 static func road(s: Dictionary, lane: Dictionary) -> bool:
 	return s.markers.has(lane.line.back())
 
@@ -40,66 +41,12 @@ static func of(s: Dictionary, id: int) -> Dictionary:
 			return lane
 	return {}
 
-# A doorstep borrows hands. Ask the road that this load leaves on or
-# arrived by, then another road at the flag that has enough of them
-# free or still to call. When every road there is busy the door calls
-# its own hands from the homes, so the door and the road work at the
-# same time. Once it has them it keeps to them: they are one step away
-# and leave again when the door falls quiet. The same holds where no
-# road at the flag has carriers, so a workshop still brings its goods
-# as far as the flag.
-static func host(s: Dictionary, graph, lane: Dictionary, q := {}, hands := 0) -> Dictionary:
-	if road(s,lane):
-		return lane
-	var flag: int=lane.line.front()
-	var roads:=[]
-	for index in graph.ends.get(flag,[]):
-		if road(s,s.carriers[index]) and s.carriers[index].quota!=0:
-			roads.append(s.carriers[index])
-	if roads.is_empty() or (hands and lane.crew.size()>=hands):
-		return lane
-	if q:
-		var i: int=q.cursor
-		var key:=-1
-		if q.path[i]==flag and i>0:
-			key=G.edge(q.path[i-1],flag)
-		elif q.path[i]!=flag and i+2<q.path.size():
-			key=G.edge(flag,q.path[i+2])
-		var index: int=graph.owner.get(key,-1)
-		if index>=0 and s.carriers[index] in roads:
-			roads.erase(s.carriers[index])
-			roads.push_front(s.carriers[index])
-	if not hands:
-		return roads.front()
-	# A road that the player has set too low for this load is not busy:
-	# the load waits at its door until the road is staffed.
-	var able:=false
-	for other in roads:
-		if spare(s,other)>=hands:
-			return other
-		able=able or other.quota==AUTO or other.quota>=hands
-	return lane if able else roads.front()
-
-# Hands that a road could give now: its people who are not carrying
-# and the places it may still fill.
-static func spare(s: Dictionary, lane: Dictionary) -> int:
-	var n: int=(3 if lane.quota==AUTO else lane.quota)-lane.crew.size()
-	for id in lane.crew:
-		if s.people[id].phase in ["ready","post","out"]:
-			n+=1
-	return n
-
-static func quota(town, index: int, n: int) -> String:
-	var s: Dictionary=town.s
-	if index<0 or index>=s.carriers.size() or not road(s,s.carriers[index]):
-		return "Choose a road between two flags"
-	if n<AUTO or n>3:
-		return "Choose Auto or up to three residents"
-	var lane: Dictionary=s.carriers[index]
-	lane.quota=n
-	if n>=0:
-		trim(town,lane,n)
-	return ""
+# Before single-carrier roads an outgoing load could already have
+# several people carrying it. Let them finish without dropping cargo.
+static func reduce(town,lane:Dictionary) -> void:
+	if lane.crew.size()>1:trim(town,lane,1)
+	if lane.crew.size()<=1 and lane.get("staff",[]).size()<=1:
+		lane.erase("former_team")
 
 static func waiting(s: Dictionary, lane: Dictionary, cell := -1) -> Array:
 	var result := []
@@ -123,6 +70,8 @@ static func depart(town, lane: Dictionary, id: int) -> void:
 static func stray(town) -> void:
 	var s: Dictionary=town.s
 	for lane in s.carriers:
+		reduce(town,lane)
+		if lane.has("spares"):PackTrains.displaced(town,lane)
 		for id in lane.crew.duplicate():
 			var person: Dictionary=s.people[id]
 			if person.phase in ["ready","post","out"] and not lane.line.has(person.site):
@@ -146,30 +95,16 @@ static func base(s: Dictionary, p: Dictionary, _q: Dictionary) -> int:
 		return s.mules[p.pack].site
 	return station(p) if road(s,p) else p.line.front()
 
-static func need(town, p: Dictionary, q: Dictionary) -> int:
-	return 1 if p.mule else town.Relay.HANDS.get(q.good,1)
-
-static func hire(town, pool, lane: Dictionary, n: int) -> bool:
+static func hire(town, pool, lane: Dictionary) -> void:
 	var s: Dictionary=town.s
-	var extra: int=n-lane.crew.size()
-	if extra<=0:
-		return true
+	if lane.crew:return
 	var cell:=station(lane)
 	if not lane.has("finishing") and town.closing and (town.Roadworks.crosses(town.closing,lane.line) or not town.open_trip(town.depot(cell),cell)):
-		return false
-	if not town.linked.has(cell):
-		return false
-	var jobs:=[]
-	jobs.resize(extra)
-	jobs.fill(Trades.CARRIER)
+		return
+	if not town.linked.has(cell):return
 	pool.finishing=lane.has("finishing")
-	var crew: Array=pool.call_up(town,cell,jobs,"flag",lane.crew.size())
+	lane.crew=pool.call_up(town,cell,[Trades.CARRIER],"flag")
 	pool.finishing=false
-	var places:=[0,1,2]
-	for id in lane.crew: places.erase(s.people[id].seat)
-	for id in crew: s.people[id].seat=places.pop_front()
-	lane.crew.append_array(crew)
-	return not crew.is_empty()
 
 # Hands that stand idle on an automatic road move on to the road that
 # needs them, the nearest first: walking home and being called out
@@ -177,19 +112,19 @@ static func hire(town, pool, lane: Dictionary, n: int) -> bool:
 # their own road first, because a workshop's next load is soon there.
 # Door hands go home instead, and nobody changes roads without a walk:
 # whoever already stands on the other road stays with their own.
-static func lend(town, lane: Dictionary, n: int) -> void:
+static func lend(town, lane: Dictionary) -> void:
 	var s: Dictionary=town.s
 	var cell:=station(lane)
 	if not town.linked.has(cell):
 		return
 	if not lane.has("finishing") and town.closing and (town.Roadworks.crosses(town.closing,lane.line) or not town.open_trip(town.depot(cell),cell)):
 		return
-	while lane.crew.size()<n:
+	if not lane.crew:
 		var from := {}
 		var pick := -1
 		var gap := 0
 		for other in s.carriers:
-			if other.id==lane.id or other.quota!=AUTO or other.need>0 or other.has("staff") or s.tick-other.last<REST or not road(s,other):
+			if other.id==lane.id or other.need>0 or other.has("staff") or s.tick-other.last<REST or not road(s,other):
 				continue
 			for id in other.crew:
 				var person: Dictionary=s.people[id]
@@ -208,15 +143,12 @@ static func lend(town, lane: Dictionary, n: int) -> void:
 		# The walk over begins where they stood beside the road they leave.
 		mover.road=from.badge
 		mover.stood=mover.seat
-		var places:=[0,1,2]
-		for id in lane.crew: places.erase(s.people[id].seat)
-		mover.seat=places.front()
+		mover.seat=0
 		mover.erase("rank")
 		lane.crew.append(pick)
 
-# Book whole teams in consignment order. Never leave the last three
-# residents spread over three different logs. A quiet automatic road
-# lends hands back to the village. A manual quota stays until changed.
+# Choose the oldest consignment that can reserve space at its next stop.
+# Calls to the same road share a single resident, regardless of load.
 static func staff(town, pool) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
@@ -233,9 +165,8 @@ static func staff(town, pool) -> void:
 		var p: Dictionary=s.carriers[town.Relay.owner(q,graph)]
 		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q)
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
-		var hands:=need(town,p,q)
-		var lane:=host(s,graph,p,q,hands)
-		lane.need=maxi(lane.need,hands)
+		var lane:=p
+		lane.need=1
 		if town.Roadworks.affected(town.closing,q):
 			lane.finishing=true
 		lane.last=s.tick
@@ -245,13 +176,12 @@ static func staff(town, pool) -> void:
 			var spot:=base(s,p,q)
 			if not p.mule and road(s,p):
 				for stop in [p.line.front(),p.line.back()]:
-					if waiting(s,lane,stop).size()>=hands:
+					if not waiting(s,lane,stop).is_empty():
 						spot=stop
-			calls[lane.id]=[spot,hands]
+			calls[lane.id]=[spot,1]
 	for index in queue:
 		var lane: Dictionary=s.carriers[index]
-		if lane.quota==AUTO and lane.crew.size()<lane.need:
-			lend(town,lane,lane.need)
+		if not lane.crew:lend(town,lane)
 	pool.hold()
 	var tight: bool=pool.all.size()<5
 	for lane in s.carriers:
@@ -259,18 +189,10 @@ static func staff(town, pool) -> void:
 			var person: Dictionary=s.people[id]
 			if person.phase in ["ready","out"] and (s.sites[person.home].closing or pool.recall.has(id)):
 				depart(town,lane,id)
-		if lane.quota!=AUTO:
-			var target: int=maxi(lane.quota,lane.need if lane.has("finishing") else 0)
-			trim(town,lane,target)
-			hire(town,pool,lane,target)
-		elif s.tick-lane.last>=(12 if tight else QUIET):
-			trim(town,lane,0)
-		elif tight and lane.need:
-			trim(town,lane,lane.need)
+		if lane.has("former_team"):reduce(town,lane)
+		if not lane.need and s.tick-lane.last>=(12 if tight else QUIET):trim(town,lane,0)
 	for index in queue:
-		var lane: Dictionary=s.carriers[index]
-		if lane.quota==AUTO:
-			hire(town,pool,lane,lane.need)
+		hire(town,pool,s.carriers[index])
 	settle(town,calls)
 
 # Along its own road a crew always has a way to walk.
@@ -311,21 +233,21 @@ static func settle(town, calls: Dictionary) -> void:
 				continue
 			Residents.leave(s,person,"post",path)
 			person.site=want
-		if lane.has("pack") and lane.mule and not lane.has("staff"):
-			var animal: Dictionary=s.mules[lane.pack]
-			if animal.phase=="ready" and animal.site!=home and lane.line.has(animal.site):
-				lane.mule=false
-				lane.erase("hitched")
-				lane.erase("harness")
+		if lane.has("pack") and not lane.has("staff"):
+			for id in PackTrains.assigned(lane):
+				var animal:Dictionary=s.mules[id]
+				if animal.phase!="ready" or animal.site==home or not lane.line.has(animal.site):continue
+				if id==lane.pack:
+					lane.mule=false
+					lane.erase("hitched")
+					lane.erase("harness")
 				Residents.leave(s,animal,"post",way(lane,animal.site,home))
 				animal.site=home
 
 static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	var s: Dictionary=town.s
-	var n:=need(town,p,q)
-	var lane:=host(s,town.sections,p,q,n)
-	if lane.quota!=AUTO and n>lane.quota and not town.Roadworks.affected(town.closing,q):
-		return false
+	var n:=1
+	var lane:=p
 	var cell:=base(s,p,q)
 	var free:=waiting(s,lane,cell)
 	if free.size()<n and not p.mule and road(s,p):
@@ -342,15 +264,9 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 		var pack: Dictionary=s.mules[p.pack]
 		if pack.phase!="ready":
 			return false
-		pack.phase="carry"
-		pack.since=s.tick
-	# Along the road the crew keeps one order: the lowest seat walks
-	# nearest the far flag. Whoever leads the loaded walk goes first,
-	# so nobody has to change places on the way.
+		PackTrains.start_trip(s,p)
 	p.forward=town.Relay.forward(q,p.line)
-	var team: Array=free.slice(0,n)
-	team.sort_custom(func(a,b):return (s.people[a].seat<s.people[b].seat)==p.forward)
-	p.staff=team
+	p.staff=[free.front()]
 	p.post=base(s,p,q)
 	for i in n:
 		var member: Dictionary=s.people[p.staff[i]]
@@ -372,7 +288,8 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 	var people: Array=[]
 	for id in lane.staff: people.append(s.people[id])
-	if lane.mule: people.append(s.mules[lane.pack])
+	for id in PackTrains.travelling(lane):people.append(s.mules[id])
+	lane.erase("train")
 	var track:=FlagStore.track(lane)
 	var home: int=track.find(lane.post)
 	var pos: float=lane.position
@@ -396,10 +313,11 @@ static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 			member.since=s.tick
 		else:
 			Residents.leave(s,member,"post",route,start)
-	for id in [lane.job,lane.extra]:
+	for id in FlagStore.manifest(lane):
 		if id>=0: s.freight[id].runner=-1
 	lane.job=-1
 	lane.extra=-1
+	lane.erase("bales")
 	lane.wait=0
 	lane.velocity=0.0
 	for field in ["called","staff","post"]: lane.erase(field)
@@ -434,8 +352,8 @@ static func stand_down(town, p: Dictionary) -> void:
 	var team: Array=[]
 	for id in p.staff:
 		team.append(s.people[id])
-	if p.mule:
-		team.append(s.mules[p.pack])
+	for id in PackTrains.travelling(p):team.append(s.mules[id])
+	p.erase("train")
 	for member in team:
 		member.site=goal
 		if path.size()>1:
@@ -447,9 +365,9 @@ static func stand_down(town, p: Dictionary) -> void:
 		p.position=float(p.line.size()-1 if p.forward else 0)
 		p.erase("trip")
 	var owner:=of(s,p.staff[0])
-	if owner:
-		owner.last=s.tick
+	if owner:owner.last=s.tick
 	p.erase("staff")
 	p.erase("post")
+	if p.has("former_team"):reduce(town,p)
 	if p.has("pack") and not p.line.has(s.mules[p.pack].site):
 		town.PackTrains.release(town,p)

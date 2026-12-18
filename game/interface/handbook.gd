@@ -35,8 +35,8 @@ const LESSONS := [
 	],
 	[
 		["hall","road","Plan the handoffs","Press R and click two plots. Right-click to finish. Add a flag with F to split a long stretch. A flag holds eight goods. Carriers take the last load straight to the door."],
-		["house","person","Find a delay","Press T for traffic. A flag can call one to three carriers. Auto sends idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
-		["stable","mule","Put mules to work","Pave a plot early for two stone or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
+		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Quiet roads send idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
+		["stable","mule","Put mules to work","Traffic widens paths for one mule and paves busy roads for three. Each mule takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
 		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],

@@ -472,6 +472,8 @@ func journey(p: Dictionary) -> String:
 		return Carrier.status(sim.s,p,game.accumulator/sim.STEP)
 	var goods: String = Book.GOODS[sim.s.freight[p.job].good].to_lower()
 	var role := "Carrying" if p.loaded else "Collecting"
+	if p.has("bales"):
+		return role+" %d goods on %d mules"%[2+p.bales.size(),1+p.train.size()]
 	if p.extra >= 0:
 		var second: String = sim.s.freight[p.extra].good
 		if second==sim.s.freight[p.job].good:

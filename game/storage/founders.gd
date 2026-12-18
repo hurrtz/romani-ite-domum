@@ -81,10 +81,9 @@ static func install(town) -> bool:
 # goods needs immediate replacements. Idle posts can hire normally.
 static func crew(town, p: Dictionary, site: int) -> bool:
 	var s: Dictionary=town.s
-	var need:=Relay.hands(s,p)
-	var post: Dictionary=Posts.host(s,town.sections,p)
-	if post.crew.size()+need>3: post=p
-	if post.crew.size()+need>3: return false
+	var need:int=1 if p.mule else Relay.PREVIOUS_HANDS.get(s.freight[p.job].good,1)
+	var post:=p
+	if not post.crew.is_empty():return false
 	var ids:=[]
 	for member in s.people.values():
 		if member.phase=="idle" and not s.sites[member.home].closing and town.connected(member.home):

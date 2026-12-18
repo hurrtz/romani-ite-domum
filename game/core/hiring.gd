@@ -23,7 +23,7 @@ func _init(s: Dictionary) -> void:
 		var kit:=Residents.held(p)
 		if kit:supply[kit]-=1
 	for lane in s.carriers:
-		if lane.quota<0:relief.append_array(lane.get("crew",[]))
+		if not lane.has("staff"):relief.append_array(lane.get("crew",[]))
 
 func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 	var best := G.COUNT*10

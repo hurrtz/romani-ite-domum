@@ -69,7 +69,9 @@ func refresh(game, delta: float) -> void:
 		# An empty worker is still on the way to collect the parcel.
 		spot = person if p.loaded else position.lerp(person,.36)
 		if p.mule and p.loaded:
-			spot=person.lerp(Life.stance(p,town,game.accumulator/town.STEP).animal,.5)
+			var pose:=Life.stance(p,town,game.accumulator/town.STEP)
+			var rank:=floori(Store.manifest(p).find(key)/2.)
+			spot=pose.train[rank-1] if rank>0 else person.lerp(pose.animal,.5)
 	elif town.sections.flags.has(q.path[q.cursor]):
 		spot += Pen.FLAG_OFFSET
 	var aim := spot+Vector2(45,-18)
@@ -121,19 +123,11 @@ static func delay(town, id: int) -> Dictionary:
 			var title:="Flag full" if count==Store.CAPACITY else ("Places reserved" if store.count(dest)==Store.CAPACITY else "Roads congested")
 			var detail:="%d here  ·  %d due"%[count,store.arriving.get(dest,[]).size()]
 			return {"title":title,"detail":detail,"cell":dest,"action":"Inspect flag"}
-	# The road whose crew carries this load, or lends hands to its door.
-	var need: int=town.Posts.need(town,p,q)
-	var post: Dictionary=town.Posts.host(s,town.sections,p,q,need)
-	var base: int=town.Posts.station(post) if post.line.size()>2 else p.line.front()
-	if post.quota>=0 and post.quota<need and not town.Roadworks.affected(town.closing,q):
-		var crew:="a handler" if p.mule else ("a carrier" if need==1 else "%d carriers"%need)
-		var detail:="Road set to %d"%post.quota
-		return {"title":"Needs "+crew,"detail":detail,"cell":base,"action":"Staff road"}
+	var base:int=town.Posts.station(p)
 	if p.has("staff") or p.wait: return {}
-	var ready: int=town.Posts.waiting(s,post).size()
-	if ready<need:
-		var info:="%d of %d ready"%[ready,need]
-		return {"title":"Waiting for crew","detail":info,"cell":base,"action":"Inspect road"}
+	var ready: int=town.Posts.waiting(s,p).size()
+	if not ready:
+		return {"title":"Waiting for carrier","detail":"One resident needed","cell":base,"action":"Inspect road"}
 	return {}
 
 func draw(on) -> void:
@@ -157,7 +151,7 @@ func draw(on) -> void:
 		description = on.person_name(p.staff[0])
 		stage = Carrier.status(s,p)
 		if p.loaded and p.mule and p.extra>=0:
-			stage = "Two on a mule"
+			stage = "%d on the train"%Store.manifest(p).size() if p.has("bales") else "Two on a mule"
 	on.write(stage,x+112,y+103,19,on.IVORY,on.heavy)
 	on.write(description,x+112,y+131,16,on.GOLD,on.heavy)
 	on.draw_line(Vector2(x+22,y+155),Vector2(x+336,y+155),on.LINE)

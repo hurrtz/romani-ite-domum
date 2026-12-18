@@ -6,18 +6,16 @@ const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const REINFORCE := 10
+const PAVE := 32
 const SPEED := 1.65
 const ASSEMBLE_TICKS := 4
 const RELEASE_TICKS := 4
-const HANDS := {"log":3,"board":2,"stone":2,"ore":2,
+const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2,"malachite":2}
 
-# One active transport per section. The people belong to an endpoint
-# and have individual homes and identities, separate from the lane.
-static func hands(s: Dictionary, p: Dictionary) -> int:
-	if p.mule or p.job<0:
-		return 1
-	return HANDS.get(s.freight[p.job].good,1)
+# Only pre-upgrade loads can still have multiple people on the pole.
+static func hands(_s: Dictionary, p: Dictionary) -> int:
+	return p.staff.size() if p.has("staff") else 1
 
 
 # One persistent badge per section. The edge index is disposable. Waybills
@@ -41,13 +39,10 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 		Posts.enlist(p,s.tick)
 		p.id = crew.size()
 		crew.append(p)
-		if p.job >= 0:
-			s.freight[p.job].runner = p.id
-		if p.extra >= 0:
-			s.freight[p.extra].runner = p.id
+		for id in FlagStore.manifest(p):s.freight[id].runner=p.id
 	for former in old.values():
 		# An inserted flag changes the destination of this stretch.
-		for id in [former.job,former.extra]:
+		for id in FlagStore.manifest(former):
 			if id>=0:s.freight[id].erase("berth")
 		if former.job>=0 and not former.loaded and former.has("staff"):
 			Posts.turn_back(s,former)
@@ -76,9 +71,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 				if former.has("trip") and cursor==q.path.size()-2:cursor-=1
 				cell=q.path[cursor]
 				key=Sections.edge(cell,q.path[cursor+1])
-				q.runner = -1
-				if former.extra >= 0:
-					s.freight[former.extra].runner = -1
+				for id in FlagStore.manifest(former):s.freight[id].runner=-1
 			if not graph.owner.has(key):
 				continue
 			var hand: Dictionary = crew[graph.owner[key]]
@@ -97,12 +90,12 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 				FlagStore.extend(hand,FlagStore.target(old_path,former.forward))
 			var track:=FlagStore.track(hand)
 			hand.position=clampf(track.find(cell)+(former.position-old_path.find(cell))*direction,0.,track.size()-1)
-			for field in ["receipt","called","hitched","post","staff","pack"]:
+			for field in ["receipt","called","hitched","post","staff","pack","spares","train","bales","former_team"]:
 				if former.has(field):
 					hand[field] = former[field]
 			if former.get("harness",false):
 				hand.harness = true
-			for load_id in [hand.job,hand.extra]:
+			for load_id in FlagStore.manifest(hand):
 				if load_id >= 0:
 					s.freight[load_id].runner = hand.id
 			repost(s,hand)
@@ -124,6 +117,7 @@ static func repost(s: Dictionary, hand: Dictionary) -> void:
 		if not hand.line.has(animal.site):
 			animal.site=Posts.station(hand)
 		hand.post=animal.site
+		for id in hand.get("train",[]):s.mules[id].site=hand.post
 	elif Posts.road(s,hand):
 		hand.post=Posts.station(hand)
 	elif not track.has(hand.post):
@@ -131,8 +125,7 @@ static func repost(s: Dictionary, hand: Dictionary) -> void:
 	for id in hand.staff:
 		s.people[id].site=hand.post
 
-# The crew of a road that a new flag has divided stays with the part
-# it stands on. Both parts keep the number of carriers the player set.
+# The carrier of a divided road stays with the part they stand on.
 static func inherit(s: Dictionary, lanes: Array, born: Array, gone: Array) -> void:
 	var before := {}
 	for former in gone:
@@ -148,14 +141,13 @@ static func inherit(s: Dictionary, lanes: Array, born: Array, gone: Array) -> vo
 			var home := {}
 			for p in lanes:
 				if id in p.get("staff",[]):
-					if Posts.road(s,p):
-						home=p
+					home=p
 					break
 			for group in [born,lanes]:
 				if home:
 					break
 				for p in group:
-					if p.line.has(member.site) and p.crew.size()<3:
+					if p.line.has(member.site) and not p.crew:
 						home=p
 						break
 			if home.is_empty():
@@ -169,6 +161,7 @@ static func inherit(s: Dictionary, lanes: Array, born: Array, gone: Array) -> vo
 			if member.seat not in seats and seats:
 				member.seat=seats.front()
 			home.crew.append(id)
+			if home.crew.size()>1:home.former_team=true
 
 static func owner(q: Dictionary, graph: RefCounted) -> int:
 	return graph.owner[Sections.edge(q.path[q.cursor], q.path[q.cursor+1])]
@@ -209,7 +202,7 @@ static func assign(town) -> void:
 	var lowering:={}
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
-			lowering[group.receipt.loads[1].order]=true
+			for i in range(1,group.receipt.loads.size(),2):lowering[group.receipt.loads[i].order]=true
 	for key in (waiting(s,graph) if s.has("priority_good") else s.freight):
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
@@ -229,7 +222,7 @@ static func assign(town) -> void:
 				if p.has("ordinary_next"):p.erase("ordinary_next")
 				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
-		elif p.mule and p.extra == -1:
+		elif p.mule and FlagStore.manifest(p).size()<2*(1+p.get("train",[]).size()):
 			var first: Dictionary = s.freight[p.job]
 			# An animal already partway to its pickup must not take
 			# something another crew is still putting down. Pair loads
@@ -242,7 +235,10 @@ static func assign(town) -> void:
 				continue
 			if first.path[first.cursor] != q.path[q.cursor] or p.forward != direction:
 				continue
-			p.extra = key
+			if p.extra<0:p.extra=key
+			else:
+				if not p.has("bales"):p.bales=[]
+				p.bales.append(key)
 		else:
 			continue
 		q.runner = p.id
@@ -282,19 +278,21 @@ static func pass_edge(town, q: Dictionary) -> void:
 	if s.roads.has(finish):
 		s.traffic[finish] = s.traffic.get(finish,0.0) + 1.0
 	var key := Sections.edge(start,finish)
-	if s.fortified.has(key):
-		return
-	s.wear[key] = s.wear.get(key,0.0) + 1.0
-	if s.wear[key] >= REINFORCE:
-		s.fortified[key] = true
+	if not s.roads.has(start) or not s.roads.has(finish):return
+	var busy:bool=s.fortified.has(key)
+	if busy and s.paving.has(start) and s.paving.has(finish):
 		s.wear.erase(key)
-		for cell in [start,finish]:
-			if s.roads.has(cell):
-				s.paving[cell] = true
+		return
+	s.wear[key]=s.wear.get(key,0.0)+1.0
+	if not busy and s.wear[key]>=REINFORCE:
+		s.fortified[key]=true
+		town.revision+=1
+		if s.fortified.size()==1:town.notify("Busy trail widened  ·  Mules can join","mule")
+	if s.wear[key]>=PAVE:
+		s.wear.erase(key)
+		for cell in [start,finish]:s.paving[cell]=true
 		town.paths.clear()
-		town.revision += 1
-		if s.fortified.size() == 1:
-			town.notify("Busy road reinforced  ·  First mule assigned","mule")
+		town.revision+=1
 
 static func harness(town) -> void:
 	PackTrains.assign(town)
@@ -306,7 +304,7 @@ static func fit_teams(town) -> void:
 # either workshop later closes. This note never counts as stock.
 static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 	var loads := []
-	for key in [p.job,p.extra]:
+	for key in FlagStore.manifest(p):
 		if key>=0:
 			var q: Dictionary = s.freight[key]
 			var item:={"order":key,"good":q.good,"from":s.sites[q.from].kind,"to":s.sites[q.to].kind}
@@ -334,8 +332,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	if p.wait > 0:
 		p.wait -= 1
 		if not p.wait and p.loaded and p.extra>=0:
-			var second:Dictionary=town.s.freight[p.extra]
-			if second.has("slot"):pickup(town.s,second)
+			var orders:=FlagStore.manifest(p)
+			for i in range(1,orders.size(),2):
+				var second:Dictionary=town.s.freight[orders[i]]
+				if second.has("slot"):pickup(town.s,second)
 		if p.wait==0 and p.job<0 and p.has("staff"):
 			Posts.stand_down(town,p)
 			PackTrains.hitch(town.s,p)
@@ -368,7 +368,10 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		pickup(s,q)
 		p.loaded = true
 		var gap:=loading_gap(s,p)
-		if p.extra>=0 and not gap:pickup(s,s.freight[p.extra])
+		if p.extra>=0:
+			var orders:=FlagStore.manifest(p)
+			for i in range(1,orders.size()):
+				if not gap or i%2==0:pickup(s,s.freight[orders[i]])
 		p.wait = hands(s,p)+gap
 		return
 	var target:=index
@@ -379,9 +382,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		reach=moved[1]
 		if p.position!=target:
 			break
-		pass_edge(town,q)
-		if p.extra >= 0:
-			pass_edge(town,s.freight[p.extra])
+		for key in FlagStore.manifest(p):pass_edge(town,s.freight[key])
 		index=target
 		if target==0 or target==end:
 			break
@@ -394,9 +395,8 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 		resident.last_trip=p.receipt
 		resident.trips=resident.get("trips",0)+1
 	p.erase("called")
-	unload(s,p.job)
-	if p.extra >= 0:
-		unload(s,p.extra)
+	for key in FlagStore.manifest(p):unload(s,key)
+	p.erase("bales")
 	p.runs += 1
 	p.job = -1
 	p.extra = -1

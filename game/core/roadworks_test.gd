@@ -25,19 +25,17 @@ func _init() -> void:
 	var preview:=sim.Roadworks.plan(sim,{fork:true})
 	assert(preview.disconnected.keys()==[door] and preview.cells.size()==3 and preview.lines.size()==3)
 	assert(preview.cells.has_all([fork,G.at(-2,1),G.at(-1,2)]))
-	# Three on the road with the door, for its log. Two on the others at
-	# the fork and one beyond.
-	assert(Crews.around(sim,end,1)=="" and Crews.around(sim,fork,2)=="" and Crews.around(sim,start,3)=="")
+	for index in sim.sections.ends[fork]:Crews.post(sim,s.carriers[index])
 	var edge:=G.edge(start,start+1)
 	s.fortified[edge]=true
 	s.sites[G.HOME].stock.harness=1
 	sim.Relay.harness(sim)
 	var mule: Dictionary=s.mules[0]
 	assert(mule.phase=="out" and mule.path.front()==G.HOME and mule.path.back()==G.at(-2,1) and mule.tack)
-	for i in 145: sim.advance()
+	for i in 90:sim.advance()
 	assert(mule.phase=="ready" and s.mules[1].phase=="idle")
 	var released: Array=Crews.at(sim,fork)
-	assert(released.size()==7)
+	assert(released.size()==3)
 	s.sites[door].stock={"log":1}
 	var key: int=s.serial
 	sim.request(door,G.HOME,"log")
@@ -109,7 +107,6 @@ func _init() -> void:
 	for id in released: assert(s.people[id].phase=="idle")
 	assert(sim.pave(start,end)=="" and sim.connected(door))
 	assert(not sim.sections.flags.has(fork))
-	assert(Crews.around(sim,end,3)=="")
 	for i in 200:
 		sim.advance()
 		if sim.amount(G.HOME,"log")==5: break
@@ -117,7 +114,7 @@ func _init() -> void:
 	assert(sim.add_flag(G.at(-3,2))=="")
 	assert(sim.remove_road(G.at(-3,2))=="" and s.markers.has(start))
 	salvage()
-	print("PASS three-way demolition, cancelled reservation, last load home, seven residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
+	print("PASS three-way demolition, cancelled reservation, last load home, three residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
 
 func salvage() -> void:
@@ -133,11 +130,9 @@ func salvage() -> void:
 	s.sites[source].paused=true
 	sim.reindex()
 	s.fortified[G.edge(source,front)]=true
-	assert(Crews.around(sim,front,1)=="")
 	for i in 150: sim.advance()
 	var p: Dictionary=s.carriers[sim.sections.owner[G.edge(source,front)]]
-	assert(p.mule and sim.retire(source)=="")
-	var animal: Dictionary=s.mules[p.pack]
+	assert(not p.mule and sim.retire(source)=="")
 	# A worksite can lose its final parcel on the same tick its
 	# section crew is still putting it down at the door flag.
 	var served:=false
@@ -148,6 +143,5 @@ func salvage() -> void:
 			assert(s.sites.has(source))
 		if not s.sites.has(source): break
 	assert(served and not s.sites.has(source) and not p.has("staff") and not p.has("pack"))
-	assert(animal.phase in ["back","idle"])
-	for i in 70: sim.advance()
-	assert(animal.phase=="idle")
+	for i in 70:sim.advance()
+	assert(s.mules.all(func(animal):return animal.phase=="idle"))

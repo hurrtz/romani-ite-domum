@@ -27,27 +27,19 @@ func _init() -> void:
 	for tick in 160:
 		opening.advance()
 		if loader.job>=0: break
-	assert(loader.job>=0 and not loader.loaded and loader.position==0.0 and loader.staff.size()==3)
+	assert(loader.job>=0 and not loader.loaded and loader.position==0.0 and loader.staff.size()==1)
 	for tick in Sim.Relay.ASSEMBLE_TICKS-1:
 		opening.advance()
 		assert(not loader.loaded and opening.amount(start,"log")==29 and loader.position==0.0)
 	for tick in 20:
 		opening.advance()
 		if loader.loaded: break
-	assert(loader.loaded and loader.wait==3 and opening.amount(start,"log")==28)
-	# A newly dispatched animal and the last crew on foot finish on the
-	# same tick. The very first save after this handoff must be loadable.
-	for tick in 40:
-		opening.advance()
-		if loader.job<0 and loader.wait==1:break
-	assert(loader.job<0 and loader.wait==1 and not loader.mule)
-	var animal:Dictionary=opening.s.mules.front()
+	assert(loader.loaded and loader.wait==1 and opening.amount(start,"log")==28)
+	# Doorsteps do not receive animals, even if a former upgrade
+	# survives in a saved town.
 	opening.s.fortified[G.edge(first,start)]=true
-	Sim.PackTrains.assign_to(opening,loader,animal,first)
-	animal.position=animal.path.size()-1.01
-	opening.advance()
-	assert(animal.phase=="ready" and loader.mule and loader.hitched==opening.s.tick)
-	assert(preload("../storage/settlement.gd").valid(opening.s))
+	opening.Relay.harness(opening)
+	assert(not loader.has("pack") and preload("../storage/settlement.gd").valid(opening.s))
 	# Exercise insertion on the pickup approach, with a laden team on
 	# both sides of the proposed stop, and on a paired mule run.
 	var cases:={}
@@ -65,14 +57,14 @@ func _init() -> void:
 			if q.aboard and q.runner<0: waiting=waiting or sim.sections.flags.has(q.path[q.cursor])
 			if q.runner<0: continue
 			var p: Dictionary=s.carriers[q.runner]
-			assert(key in [p.job,p.extra] and p.staff.size()==(1 if p.mule else 3))
+			assert(key in [p.job,p.extra] and p.staff.size()==1)
 			if key==first_id: stops[p.badge]=true
 			if p.line.size()<4 or p.job!=key: continue
 			var stage: String=""
 			if not p.loaded and p.velocity and p.position!=floorf(p.position):
 				stage="approach"
 			elif p.loaded and not p.mule:
-				if p.wait==3: stage="lift"
+				if p.wait==1: stage="lift"
 				elif p.position>1.0 and p.position<2.0: stage="mid"
 			elif p.loaded and p.extra>=0 and p.position<1.0:
 				stage="paired"
@@ -81,7 +73,7 @@ func _init() -> void:
 				checks[stage]=key
 		if s.deliveries==29: break
 	assert(stops.size()==2 and waiting and cases.size()==4,str(cases.keys()))
-	assert(s.fortified.size()==5 and s.paving.size()==4)
+	assert(s.fortified.size()==3 and s.paving.is_empty())
 	assert(s.deliveries==29 and s.handoffs==29)
 	assert(sim.amount(G.HOME,"log")==32 and s.freight.is_empty())
 	var replay:=Sim.new()

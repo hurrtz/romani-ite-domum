@@ -80,12 +80,12 @@ func run() -> void:
 	var crews:=[]
 	for flag in [left,up]:
 		var road: Dictionary=sim.s.carriers[sim.sections.ends[flag].filter(func(index): return sim.s.carriers[index].line.has(mid)).front()]
-		assert(sim.Posts.quota(sim,road.id,2)=="")
+		preload("../tests/crews.gd").post(sim,road)
 		crews.append(road.id)
 	for i in 12: sim.advance()
 	for index in crews:
 		var road: Dictionary=sim.s.carriers[index]
-		assert(road.crew.size()==2)
+		assert(road.crew.size()==1)
 		for id in road.crew:
 			var p: Dictionary=sim.s.people[id]
 			assert(p.path==sim.route(p.home,sim.Posts.station(road)) and road.line.has(p.path.back()))
@@ -95,7 +95,7 @@ func run() -> void:
 	sim=game.sim
 	for i in 150: sim.advance()
 	for index in crews:
-		assert(sim.Posts.waiting(sim.s,sim.s.carriers[index]).size()==2)
+		assert(sim.Posts.waiting(sim.s,sim.s.carriers[index]).size()==1)
 	await frame("staffed")
 	assert(sim.remove_road(mid)=="")
 	for i in 200:sim.advance()

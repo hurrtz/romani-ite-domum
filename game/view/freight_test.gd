@@ -4,7 +4,7 @@ const Cargo = preload("freight.gd")
 
 func run() -> void:
 	start()
-	assert(Cargo.LOADS==game.sim.Relay.HANDS.keys())
+	assert(Cargo.LOADS==game.sim.Relay.PREVIOUS_HANDS.keys())
 	for i in Cargo.LOADS.size():
 		var good: String = Cargo.LOADS[i]
 		var east := i%2==0
@@ -44,7 +44,7 @@ func run() -> void:
 						await frame(good+"-pair")
 						paired = true
 				else:
-					assert(count==(3 if good=="log" else 2))
+					assert(count==1)
 					if p.wait>0:
 						lifted = true
 						await frame(good+"-up")
@@ -53,13 +53,11 @@ func run() -> void:
 						await frame(good+"-walk")
 						if DisplayServer.get_name()!="headless":
 							var life = game.world.life
-							assert(life.lifters[p.id].size()==count)
+							assert(not life.lifters.has(p.id))
 							assert(life.find_person(life.elevated(life.carriers[p.id])-Vector2(0,15))==p.id)
-							for foot in life.lifters[p.id]:
-								assert(life.find_person(life.elevated(foot)-Vector2(0,17))==p.id)
 			if paired:
 				break
 		assert(lifted and walked and paired,good)
 		game.reset_tools()
-	print("PASS three-person timber, two-person loads, all grips and pack animals")
+	print("PASS single carrier with timber and heavy goods, all grips and pack animals")
 	await finish()

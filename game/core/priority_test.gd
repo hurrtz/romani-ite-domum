@@ -1,7 +1,6 @@
 extends SceneTree
 
 const Town=preload("voyage.gd")
-const Crews = preload("../tests/crews.gd")
 const G=Town.G
 const Disk=preload("../storage/saves.gd")
 
@@ -29,7 +28,6 @@ func _init() -> void:
 	s.sites[plot].paused=true
 	s.sites[plot].stock={"grain":2,"bread":3}
 	town.reindex()
-	assert(Crews.around(town,flag,3)=="")
 	for i in 150:town.advance()
 	town.prioritize("bread")
 	for good in ["grain","grain","bread","bread","bread"]:

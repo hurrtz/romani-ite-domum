@@ -56,7 +56,7 @@ static func receipt(s: Dictionary, info) -> bool:
 		return false
 	if not info.get("mule") is bool:
 		return false
-	if not info.get("loads") is Array or info.loads.size() not in [1,2]:
+	if not info.get("loads") is Array or info.loads.size()<1 or info.loads.size()>6:
 		return false
 	var seen := {}
 	for item in info.loads:
@@ -68,7 +68,7 @@ static func receipt(s: Dictionary, info) -> bool:
 			return false
 		if not Book.NAMES.has(item.get("from")) or not Book.NAMES.has(item.get("to")):
 			return false
-		if info.loads.size()==2 and (not info.mule or item.good=="mule"):
+		if info.loads.size()>1 and (not info.mule or item.good=="mule"):
 			return false
 		seen[item.order] = true
 	return true
@@ -107,8 +107,10 @@ static func valid(s: Dictionary) -> bool:
 		for edge in index:
 			if not graph.owner.has(edge):
 				return false
-	for value in s.wear.values():
-		if not value is float or not is_finite(value) or value<0 or value>=Relay.REINFORCE:
+	for edge in s.wear:
+		var value=s.wear[edge]
+		if value is float and value>=Relay.REINFORCE and not s.fortified.has(edge):return false
+		if not value is float or not is_finite(value) or value<0 or value>=Relay.PAVE:
 			return false
 	var reserved := {}
 	for key in s.freight:
@@ -143,7 +145,8 @@ static func valid(s: Dictionary) -> bool:
 			if q.runner >= s.carriers.size():
 				return false
 			var hand = s.carriers[q.runner]
-			if not hand is Dictionary or key not in [hand.get("job"),hand.get("extra")]:
+			if not hand is Dictionary or not hand.get("bales",[]) is Array:return false
+			if key not in [hand.get("job"),hand.get("extra")] and key not in hand.get("bales",[]):
 				return false
 	var teams := 0
 	var issued = s.get("rigged",0)
@@ -160,7 +163,7 @@ static func valid(s: Dictionary) -> bool:
 		for field in ["loaded","mule","forward"]:
 			if not p[field] is bool:
 				return false
-		if not p.job is int or not p.extra is int or not p.velocity is float or not is_finite(p.velocity):
+		if not p.job is int or not p.extra is int or p.job< -1 or p.extra< -1 or not p.velocity is float or not is_finite(p.velocity):
 			return false
 		if p.has("ordinary_next") and (not s.has("priority_good") or not is_same(p.ordinary_next,true)):return false
 		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
@@ -180,9 +183,12 @@ static func valid(s: Dictionary) -> bool:
 			issued -= 1
 		if p.job < 0 and (p.loaded or p.extra != -1):
 			return false
-		for key in [p.job,p.extra]:
-			if key == -1:
-				continue
+		if not p.get("bales",[]) is Array or not p.get("train",[]) is Array:return false
+		if p.has("bales") and (p.extra<0 or p.bales.is_empty() or p.bales.size()>4 or p.bales.size()>2*p.get("train",[]).size()):return false
+		var loaded:={}
+		for key in Relay.FlagStore.manifest(p):
+			if not key is int or loaded.has(key):return false
+			loaded[key]=true
 			if not s.freight.has(key):
 				return false
 			var q: Dictionary = s.freight[key]
@@ -195,11 +201,9 @@ static func valid(s: Dictionary) -> bool:
 			if graph.owner.get(G.edge(q.path[cursor],q.path[cursor+1]))!=i:return false
 			if q.runner != i or (p.loaded and not q.aboard) or p.forward != Relay.forward(q,track):
 				return false
-		if p.extra >= 0:
-			if not p.mule or p.job == p.extra:
-				return false
-			var a: Dictionary = s.freight[p.job]
-			var b: Dictionary = s.freight[p.extra]
-			if a.path[a.cursor] != b.path[b.cursor]:
-				return false
+			if p.extra>=0:
+				if not p.mule or q.good=="mule":return false
+				var a:Dictionary=s.freight[p.job]
+				if a.path[a.cursor]!=q.path[q.cursor]:return false
+				if Relay.FlagStore.destination(p.line,p.forward,q)!=Relay.FlagStore.target(track,p.forward):return false
 	return teams <= s.team and issued>=0

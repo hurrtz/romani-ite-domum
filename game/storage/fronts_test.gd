@@ -24,12 +24,13 @@ func old_town(mule: bool):
 	assert(town.sections.ends[G.HOME].size()==3)
 	s.sites[G.HOME].stock.log=6
 	# The flag to the north has no road: its door keeps its own hands.
-	assert(Crews.around(town,west,1)=="")
+	Crews.post(town,s.carriers[town.sections.owner[G.edge(west,G.at(-2,0))]])
 	if mule:
 		s.fortified[G.edge(north,G.HOME)]=true
 		s.sites[G.HOME].stock.harness=1
-		town.Relay.harness(town)
-	for i in 180:town.advance()
+		town.PackTrains.assign_to(town,s.carriers[town.sections.owner[G.edge(north,G.HOME)]],s.mules[0],north)
+		town.PackTrains.fit(town)
+	for i in 135:town.advance()
 	return town
 
 func trial(mode: int, mule: bool) -> void:
@@ -59,7 +60,7 @@ func trial(mode: int, mule: bool) -> void:
 	assert(next.s.people.size()==s.people.size() and next.s.guards.size()==s.guards.size())
 	assert(next.sections.ends[G.HOME].size()==1)
 	assert(next.s.markers==s.markers and not next.s.has("posts"))
-	assert(next.s.carriers[next.sections.owner[G.edge(G.at(-1,0),G.at(-2,0))]].quota==1)
+	assert(next.s.carriers[next.sections.owner[G.edge(G.at(-1,0),G.at(-2,0))]].quota==town.Posts.AUTO)
 	assert(next.s.mules[0].tack==mule)
 	assert(next.linked.has_all([G.at(-2,0),G.at(1,0),G.at(0,1)]))
 	assert(next.s.freight.size()==n)

@@ -41,7 +41,7 @@ func run() -> void:
 			assert(Profile.manifest(sim.s,p).loads[1].order==p.extra)
 			inspected.paired = true
 			await frame("paired")
-	assert(inspected.has_all(["Going to collect","Carrying together","Setting down","Leading the mule","paired","On duty"]))
+	assert(inspected.has_all(["Going to collect","On the road","Setting down","Leading the mule","paired","On duty"]))
 	assert(Profile.time_since(733)=="1m ago")
 	assert(Profile.time_since(11)=="1s ago")
 	assert(Profile.time_since(0)=="Just now")

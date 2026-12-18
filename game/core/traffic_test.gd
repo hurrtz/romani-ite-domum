@@ -4,16 +4,13 @@ const Town=preload("voyage.gd")
 const G=Town.G
 
 func _init() -> void:
-	exercise(-1,1,2)
-	exercise(1,1,2)
-	exercise(2,2,3)
-	exercise(3,3,3)
-	print("PASS two roads at one junction work at once with their own crews, Auto lends them back, manual staffing stays")
+	exercise()
+	print("PASS two flag roads and a doorstep work concurrently with three different residents, then return them home")
 	quit()
 
 # Two roads meet at the Hall's gate. A load waits at the far flag of
 # each and a third leaves the Hall along one of them.
-func exercise(quota:int, each:int, together:int) -> void:
+func exercise() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
 	var s:=sim.s
@@ -30,7 +27,6 @@ func exercise(quota:int, each:int, together:int) -> void:
 		lanes.append(s.carriers[index])
 		if posts.road(s,s.carriers[index]):
 			roads.append(s.carriers[index])
-			assert(posts.quota(sim,index,quota)=="")
 	assert(roads.size()==2 and lanes.size()==3)
 	for src in [sim.of_kind("house"),sim.of_kind("quarry")]:
 		s.sites[src].stock.grain=1
@@ -45,7 +41,7 @@ func exercise(quota:int, each:int, together:int) -> void:
 	sim.advance()
 	var ids:=[]
 	for road in roads:
-		assert(road.crew.size()==each)
+		assert(road.crew.size()==1)
 		for id in road.crew:
 			var p:Dictionary=s.people[id]
 			assert(p.phase=="out" and p.path.front()==p.home and road.line.has(p.path.back()))
@@ -57,13 +53,9 @@ func exercise(quota:int, each:int, together:int) -> void:
 		for p in lanes:
 			if p.job>=0:in_use+=1
 		concurrent=maxi(concurrent,in_use)
-		for road in roads:assert(road.crew.size()<=each)
-	assert(s.deliveries==3 and s.freight.is_empty() and concurrent==together,str([s.deliveries,concurrent]))
+		for road in roads:assert(road.crew.size()<=1)
+	assert(s.deliveries==3 and s.freight.is_empty() and concurrent==3,str([s.deliveries,concurrent]))
 	assert(sim.amount(G.HOME,"grain")==2)
 	for road in roads:
-		if quota<0:
-			assert(road.crew.is_empty())
-		else:
-			assert(posts.waiting(s,road,posts.station(road)).size()==each)
-	if quota<0:
-		for id in ids:assert(s.people[id].phase=="idle")
+		assert(road.crew.is_empty())
+	for id in ids:assert(s.people[id].phase=="idle")

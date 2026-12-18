@@ -88,25 +88,10 @@ func _init() -> void:
 	assert(moves.size()>=1,str(moves))
 	for move in moves: assert(move[0] in out and move[3]>=posts.REST and move[4]==posts.AUTO,str(moves))
 	var lent: int=moves.size()
-	# A road with a number keeps its people.
-	var kept: Dictionary=roads[2]
-	assert(posts.quota(sim,kept.id,1)=="")
-	for i in posts.REST+60:
-		sim.advance()
-		watch()
-	assert(kept.crew.size()==1)
-	var guard: int=kept.crew[0]
-	moves.clear()
-	carry(first)
-	for i in posts.REST+10:
-		sim.advance()
-		watch()
-		assert(kept.crew==[guard])
-	carry(second)
-	assert(kept.crew==[guard])
-	for move in moves: assert(move[0]!=guard and move[1]!=kept.id and move[3]>=posts.REST and move[4]==posts.AUTO,str(moves))
-	for i in posts.QUIET+200: sim.advance()
-	for lane in s.carriers: assert(lane.crew.is_empty() or lane.id==kept.id)
-	for p in s.people.values(): assert(not p.has("stood") and not p.has("road"))
-	print("PASS rested carriers walked over to the road that needed them %d times, never before the rest was over, and a numbered road kept its own"%lent)
+	# A mule limit never pins an idle resident to a road.
+	assert(sim.PackTrains.limit(sim,roads[2].id,0)=="")
+	for i in posts.QUIET+200:sim.advance()
+	for lane in s.carriers:assert(lane.crew.is_empty())
+	for p in s.people.values():assert(not p.has("stood") and not p.has("road"))
+	print("PASS %d rested carriers walked to new demand and went home after quiet time"%lent)
 	quit()

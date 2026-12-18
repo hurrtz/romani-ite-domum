@@ -22,23 +22,31 @@ func run() -> void:
 	game.reset_tools()
 	await frame("one")
 	assert(sim.s.markers.has(left) and sim.s.markers.has(right) and not sim.s.markers.has(relay))
-	# A plot of the road opens the road: its crew is set there.
+	# A plot of the road opens the road: a mule limit can be set there.
 	click(plot(relay))
 	await frame("lane")
 	var posts=sim.Posts
 	var road: int=posts.at(sim,relay)
 	assert(game.selected==relay and road>=0 and sim.s.carriers[road].line==[left,G.at(-2,1),relay,right])
 	assert(sim.s.carriers[road].quota==posts.AUTO)
-	hit("quota/3")
-	assert(sim.s.carriers[road].quota==3)
-	for i in 150: sim.advance()
+	assert(not game.hud.hits.any(func(row):return row[1]=="mulelimit/1" or row[1].begins_with("quota/")))
+	assert(sim.PackTrains.limit(sim,road,1)!="")
+	var lane:Dictionary=sim.s.carriers[road]
+	for i in range(1,lane.line.size()):sim.s.fortified[G.edge(lane.line[i-1],lane.line[i])]=true
+	await frame("widened")
+	hit("mulelimit/1")
+	assert(lane.quota==1 and lane.has("pack") and sim.PackTrains.limit(sim,road,2)!="")
+	for cell in lane.line:sim.s.paving[cell]=true
+	await frame("paved")
+	hit("mulelimit/3")
+	assert(lane.quota==3)
+	for i in 150:sim.advance()
 	await frame("posted")
-	var crew: Dictionary=sim.s.carriers[road]
-	assert(posts.waiting(sim.s,crew,posts.station(crew)).size()==3 and posts.station(crew)==G.at(-2,1))
-	hit("quota/1")
-	for i in 120: sim.advance()
+	assert(sim.PackTrains.assigned(lane).size()==2 and lane.crew.is_empty())
+	hit("mulelimit/1")
+	for i in 120:sim.advance()
 	await frame("fewer")
-	assert(sim.s.carriers[road].crew.size()==1)
+	assert(sim.PackTrains.assigned(lane).size()==1)
 	# A flag divides the road. Both halves keep the number. The flag
 	# lists them, and each can be set from there.
 	hit("flag")
@@ -49,15 +57,15 @@ func run() -> void:
 	for index in halves: assert(sim.s.carriers[index].quota==1)
 	var near: int=halves.filter(func(index): return sim.s.carriers[index].line.has(right)).front()
 	var far: int=halves.filter(func(index): return sim.s.carriers[index].line.has(left)).front()
-	hit("quota/2/%d"%near)
+	hit("mulelimit/2/%d"%near)
 	await frame("listed")
 	assert(sim.s.carriers[near].quota==2 and sim.s.carriers[far].quota==1 and game.selected==relay)
 	# A flag takes no number of its own.
-	assert(not game.hud.hits.any(func(item): return item[1]=="quota/2"))
+	assert(not game.hud.hits.any(func(item): return item[1]=="mulelimit/2"))
 	hit("inspect/%d"%G.at(-2,1))
 	await frame("opened")
 	assert(game.selected==G.at(-2,1) and posts.at(sim,game.selected)==far)
-	hit("quota/0")
+	hit("mulelimit/0")
 	assert(sim.s.carriers[far].quota==0)
 	click(plot(relay,-24))
 	await frame("flag")
@@ -95,5 +103,5 @@ func run() -> void:
 	click(plot(relay))
 	assert(sim.s.markers.has(relay) and not sim.sections.ends.has(relay))
 	await frame("standalone")
-	print("PASS road tool, a crew of 3 then 1 on a road, a flag that divides it, each road set from the flag, fork, pole selection, preview, cancel, destroy and standalone flag")
+	print("PASS road tool, mule limits on three road surfaces, a flag that divides it, each road set from the flag, fork, pole selection, preview, cancel, destroy and standalone flag")
 	await finish()

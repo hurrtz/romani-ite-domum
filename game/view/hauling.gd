@@ -8,14 +8,17 @@ const G = preload("../core/grid.gd")
 static func finished(s: Dictionary,p: Dictionary) -> bool:
 	return p.job<0 and p.has("receipt") and p.wait>0 and s.tick-p.receipt.tick<Relay.RELEASE_TICKS+Relay.unloading_gap(p.receipt)
 
-static func goods(s: Dictionary,p: Dictionary, second := false) -> String:
+static func goods(s: Dictionary,p: Dictionary, second := false, animal_index:=0) -> String:
+	var index:=2*animal_index+int(second)
 	if p.loaded:
-		var id: int = p.extra if second else p.job
+		var id:int=p.job
+		if index==1:id=p.get("extra",-1)
+		elif index>1:id=p.bales[index-2] if p.get("bales",[]).size()>index-2 else -1
 		return s.freight[id].good if id>=0 and not s.freight[id].has("slot") else ""
 	if not finished(s,p): return ""
 	var loads: Array=p.receipt.loads
-	if loads.size()<=int(second):return ""
-	var item:Dictionary=loads[int(second)]
+	if loads.size()<=index:return ""
+	var item:Dictionary=loads[index]
 	if s.tick==p.receipt.tick or lowering(s,p,item.order):return item.good
 	return ""
 
@@ -32,8 +35,8 @@ static func collecting(s: Dictionary,p: Dictionary) -> bool:
 	if p.position!=(0 if p.forward else line.size()-1):return false
 	return doorway(s,Relay.FlagStore.target(line,not p.forward))
 
-static func outside(s: Dictionary,p: Dictionary,second:=false) -> String:
-	return "" if collecting(s,p) else goods(s,p,second)
+static func outside(s: Dictionary,p: Dictionary,second:=false, animal_index:=0) -> String:
+	return "" if collecting(s,p) else goods(s,p,second,animal_index)
 
 # Only the person nearest the door goes inside. The hands at the other
 # end of a shared load wait just outside, as does a tethered mule.
@@ -49,13 +52,12 @@ static func inside(s: Dictionary,p: Dictionary,alpha: float) -> int:
 
 static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
 	if not finished(s,p) or not s.freight.get(order,{}).has("slot"):return false
-	var extra:=Relay.unloading_gap(p.receipt) if p.receipt.loads[0].order!=order else 0
+	var index:int=p.receipt.loads.find_custom(func(item):return item.order==order)
+	var extra:=Relay.unloading_gap(p.receipt) if index%2==1 else 0
 	return s.tick-p.receipt.tick<2+extra
 
 static func hands(s: Dictionary,p: Dictionary) -> int:
 	if p.has("staff"):return p.staff.size()
-	if finished(s,p) and not p.receipt.mule:
-		return Relay.HANDS.get(p.receipt.loads[0].good,1)
 	return Relay.hands(s,p)
 
 static func animal(s: Dictionary,p: Dictionary) -> bool:

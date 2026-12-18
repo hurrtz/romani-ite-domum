@@ -13,7 +13,7 @@ func run() -> void:
 		var flag:=G.at(-3,1)
 		for b in sim.s.sites.values(): b.paused=true
 		var road: Dictionary=sim.s.carriers[sim.Posts.at(sim,G.at(-2,1))]
-		assert(sim.Posts.quota(sim,road.id,1)=="")
+		preload("../tests/crews.gd").post(sim,road)
 		assert(Shift.until(sim,func(): return sim.Posts.waiting(sim.s,road).size()==1,300))
 		var p: Dictionary=sim.s.people[road.crew.front()]
 		game.replace_game(sim,G.pos(sim.Posts.station(road)),3.2)
@@ -22,7 +22,7 @@ func run() -> void:
 		var still := -1
 		var phases := {}
 		for tick in 670:
-			sim.advance()
+			preload("../tests/crews.gd").move(sim)
 			var pose := Rest.action(sim.s,p,0.)
 			if pose<0:
 				continue

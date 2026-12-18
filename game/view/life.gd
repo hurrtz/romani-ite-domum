@@ -411,6 +411,14 @@ func _draw() -> void:
 			mules[person.id] = mule
 			rigs[person.id] = pose
 			objects.append([mule.y,"mule",mule,person,v,pose])
+			for i in stance.train.size():
+				var animal:Dictionary=model.s.mules[person.train[i]]
+				var foot:=follow(-1-animal.id,stance.train[i],pace)
+				var axis:Vector2=stance.directions[i]
+				var gait:int=posmod(pose.frame+3*(i+1),8) if person.velocity else pose.frame
+				var tack:=Pack.rig(model.s,person.staff[0],Pack.turn(axis),0,gait,1,false,animal.tack)
+				tack.animal_index=i+1
+				objects.append([foot.y,"mule",foot,person,axis,tack])
 			if indoors<0:objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
 		if indoors>=0 and hands==1:continue
 		carriers[person.id] = p
@@ -652,7 +660,35 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		if person.mule:
 			var tether:=G.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
 			animal=tether.lerp(animal,group)
-	return {"centre":centre,"feet":feet,"animal":animal,"gather":group,"axis":axis}
+	var train:=[]
+	var directions:=[]
+	# Keep the animals in a fixed order on the centre line, including
+	# around bends. Bunch at short stops and fan out beside the verge.
+	if person.has("train"):
+		var path:=Haul.track(person)
+		var span:=float(path.size()-1)
+		var u:=Haul.along(person,alpha)*span
+		var front:bool=town.s.sites.has(path.front())
+		var low:=.76 if front else .1
+		var high:=span-(.76 if town.s.sites.has(path.back()) else .1)
+		var distance:=minf(.52,(high-low)/3.)
+		for i in person.train.size():
+			var rank:=float(i+1)
+			var t:=lerpf(low,high,u/span)
+			var a:=clampf(t+(distance*rank if front else -distance*rank),low,high)
+			var along:=clampf(a,low+distance*(1-i),high-distance*i)
+			if front:along=clampf(a,low+distance*i,high-distance*(1-i))
+			var heading:Vector2=G.point(path,along+.08)-G.point(path,along-.08)
+			heading=heading.normalized()
+			var point:=G.point(path,along)+heading.orthogonal()*(-10. if i==0 else 10.)
+			if group<1.:
+				var origin:int=path[roundi(person.position)]
+				var unit:Dictionary=s.mules[person.train[i]]
+				var hitch:=G.pos(origin)+Errands.stop(s,unit,origin,path[1] if origin==path.front() else path[-2])
+				point=hitch.lerp(point,group)
+			train.append(point)
+			directions.append(heading*(-1. if person.velocity<0 or (not person.velocity and not person.forward) else 1.))
+	return {"centre":centre,"feet":feet,"animal":animal,"gather":group,"axis":axis,"train":train,"directions":directions}
 
 # At a doorway the first pair of hands goes to the sill. The rest of
 # the crew and a laden animal stay behind them on the approach.

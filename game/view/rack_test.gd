@@ -35,8 +35,8 @@ func run() -> void:
 	var route:Array=sim.route(source,G.HOME)
 	assert(route.has(first) and route.has(next))
 	# One handler on the road with the animal. Nobody beyond it.
-	assert(sim.Posts.quota(sim,sim.sections.owner[G.edge(first,first+1)],1)=="")
-	assert(sim.Posts.quota(sim,sim.sections.owner[G.edge(next,end)],0)=="")
+	var crews=preload("../tests/crews.gd")
+	crews.post(sim,s.carriers[sim.sections.owner[G.edge(first,first+1)]])
 	# The eight places are spots on the ground around one centre.
 	var spots:={}
 	for place in Store.CAPACITY:
@@ -46,7 +46,7 @@ func run() -> void:
 	assert(Cargo.PILE.length()<6.)
 	s.fortified[G.edge(first,first+1)]=true
 	sim.Relay.harness(sim)
-	for i in 180:sim.advance()
+	for i in 180:crews.move(sim)
 	var index:int=sim.sections.owner[G.edge(first,first+1)]
 	assert(s.carriers[index].mule)
 	s.sites[source].stock={"grain":6,"board":1,"log":1}
@@ -64,7 +64,7 @@ func run() -> void:
 	game.hidden_ui=true
 	game.magnification=3.2
 	for i in 120:
-		sim.advance()
+		crews.move(sim)
 		var p:Dictionary=s.carriers[index]
 		assert(sim.total_stock()==before)
 		assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))

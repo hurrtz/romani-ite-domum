@@ -87,6 +87,10 @@ func migrate(envelope: Dictionary) -> bool:
 			# Retired personal equipment is now Hall stock. An equipped
 			# worker already at a workplace completes that assignment.
 			if not Settlement.valid(town,true):return false
+			for lane in town.carriers:
+				lane.quota=Settlement.Posts.AUTO
+				lane.need=mini(lane.need,1)
+				if lane.crew.size()>1 or lane.get("staff",[]).size()>1:lane.former_team=true
 			for p in town.people.values():
 				if p.tool and (p.phase=="idle" or p.duty=="flag" or p.role==Village.Trades.WATER or (p.phase=="back" and not p.has("return_hall"))):
 					town.equipment[p.tool]+=1

@@ -67,6 +67,10 @@ func _init() -> void:
 			assert(town.winner() == "You won",str([town.s.finished_tick,town.rival.s.get("finished_tick",-1)]))
 		assert(town.s.deliveries > 100)
 		print("%s charter %d completed in %.1f s with %d deliveries" % [town.s.mode,world_seed, town.s.tick * Sim.STEP, town.s.deliveries])
+		# A lean settlement may have spent its planks on the beacon.
+		for i in 2400:
+			if town.available(G.HOME,"board")>=4:break
+			town.advance()
 		var before:=town.amount(G.HOME,"board")
 		var cloth:=town.amount(G.HOME,"cloth")
 		assert(town.barter("cloth")=="")

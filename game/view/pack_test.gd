@@ -26,7 +26,6 @@ func run() -> void:
 		game.replace_game(sim,G.pos(start),3.2)
 		game.set_speed(0)
 		var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.has(start) and c.line.has(dest)).front()
-		assert(sim.Posts.quota(sim,p.id,3)=="")
 		var keeper: int=-1
 		var phases := {}
 		var angles := {}
@@ -81,7 +80,7 @@ func run() -> void:
 		await restore_shot("pet%d"%n,"pet%d-loaded"%n)
 		var s: Dictionary=game.sim.s
 		assert(Life.Errands.care(s,s.people[keeper],0.))
-		assert(game.sim.Posts.quota(game.sim,game.sim.Posts.of(s,keeper).id,0)=="")
+		assert(game.sim.PackTrains.limit(game.sim,game.sim.Posts.of(s,keeper).id,0)=="")
 		assert(not Life.Errands.care(s,s.people[keeper],0.))
 	assert(touched>=192 and max_gap<3.0)
 	print("PASS harness, rein, idle handler, %d touches within %.2f pixels of the moving muzzle, all sides and reload"%[touched,max_gap])

@@ -8,14 +8,24 @@ const CAPACITY := 8
 var waiting := {}
 var arriving := {}
 
+# Two baskets on each animal. Older single-mule saves already store
+# the first pair by name.
+static func manifest(lane:Dictionary) -> Array:
+	if lane.job<0:return []
+	if lane.extra<0:return [lane.job]
+	return [lane.job,lane.extra]+lane.get("bales",[])
+
 static func grounded(s: Dictionary, q: Dictionary) -> bool:
 	if not q.aboard:return false
 	if q.runner<0:return true
 	var p:Dictionary=s.carriers[q.runner]
 	if not p.loaded:return true
-	# The animal has the first load. The second one still lies in the
-	# pile until the handler has lifted it as well.
-	return p.mule and p.extra>=0 and p.wait>0 and q.has("slot") and is_same(q,s.freight[p.extra])
+	# Only the first basket of each pair is lifted on the first beat.
+	if p.mule and p.extra>=0 and p.wait>0 and q.has("slot"):
+		var orders:=manifest(p)
+		for i in range(1,orders.size(),2):
+			if is_same(q,s.freight[orders[i]]):return true
+	return false
 
 # Everything at a flag lies in one pile. A second load for the same
 # animal takes one more beat to lift or to put down.

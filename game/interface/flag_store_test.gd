@@ -18,7 +18,7 @@ func run() -> void:
 	s.sites[door].paused=true
 	sim.reindex()
 	# The door brings its goods as far as the flag. Nobody works the road.
-	assert(Crews.around(sim,end,0)=="")
+	Crews.post(sim,s.carriers[sim.sections.owner[G.edge(start_flag,door)]])
 	game.center=G.pos(start_flag)+Vector2(42,-30)
 	game.magnification=3.0
 	game.selected=start_flag
@@ -28,7 +28,7 @@ func run() -> void:
 	var last: int=s.serial-1
 	var inbound:=false
 	for i in 500:
-		sim.advance()
+		Crews.move(sim)
 		var places:=Store.new(s)
 		if places.count(start_flag)<Store.CAPACITY: continue
 		if places.waiting[start_flag].size()==8: break
@@ -36,7 +36,7 @@ func run() -> void:
 			assert(game.shipment.delay(sim,last).title=="Places reserved")
 			await frame("reserved")
 			inbound=true
-	for i in 10: sim.advance()
+	for i in 10: Crews.move(sim)
 	var places:=Store.new(s)
 	assert(inbound and places.waiting[start_flag].size()==8)
 	await frame("eight")
@@ -55,14 +55,13 @@ func run() -> void:
 	hit("parcel/"+str(key))
 	await frame("inspect")
 	assert(game.shipment.key==key and game.shipment.good==s.freight[key].good)
-	assert(game.shipment.delay(sim,key).title=="Needs 2 carriers")
-	# The delay leads to the road, where its crew is set.
+	assert(game.shipment.delay(sim,key).title=="Waiting for carrier")
+	# The delay leads to the road, where the carrier will work.
 	var road:=G.at(-2,1)
 	hit("inspect/"+str(road))
 	await frame("blocked")
 	assert(game.selected==road and game.shipment.key<0)
-	hit("quota/3")
-	assert(s.carriers[sim.Posts.at(sim,road)].quota==3)
+	assert(not game.hud.hits.any(func(row):return row[1].begins_with("quota/")))
 	game.act("inspect/"+str(start_flag))
 	# The first returning resident can already collect a light parcel.
 	# Follow the first actual lift, even if a heavy order was older.
@@ -93,5 +92,5 @@ func run() -> void:
 			assert(unchanged==7)
 			break
 	assert(approach and Store.new(s).waiting[start_flag].size()==7)
-	print("PASS select all eight actual parcels, follow one, staff the road, keep the place during approach and release at pickup")
+	print("PASS select all eight actual parcels, follow one, wait for the carrier, keep the place during approach and release at pickup")
 	await finish()

@@ -11,23 +11,87 @@ static func add(s: Dictionary,hall:=G.HOME) -> void:
 	s.mules.append({"id":s.mules.size(),"home":hall,"site":-1,"phase":"idle","path":[],
 		"position":0.0,"since":s.tick,"tack":false})
 
+# A traffic upgrade is earned on a real road between flags. Stone
+# across the entire stretch unlocks the two trailing animals.
+static func capacity(s:Dictionary,lane:Dictionary) -> int:
+	if not s.markers.has(lane.line.back()):return 0
+	var used:=false
+	for i in range(1,lane.line.size()):
+		if s.fortified.has(G.edge(lane.line[i-1],lane.line[i])):
+			used=true
+			break
+	if not used:return 0
+	for cell in lane.line:
+		if not s.paving.has(cell):return 1
+	return 3
+
+static func assigned(p:Dictionary) -> Array:
+	if not p.has("pack"):return []
+	return [p.pack]+p.get("spares",[])
+
+static func limit(town,index:int,value:int) -> String:
+	if index<0 or index>=town.s.carriers.size():return "Select a road"
+	var p:Dictionary=town.s.carriers[index]
+	if not town.Posts.road(town.s,p) or value< -1 or value>capacity(town.s,p):
+		return "This road needs more traffic"
+	p.quota=value
+	assign(town)
+	return ""
+
 static func assign_to(town, p: Dictionary, animal: Dictionary, site: int) -> void:
-	p.pack=animal.id
+	if p.has("pack"):
+		if not p.has("spares"):p.spares=[]
+		p.spares.append(animal.id)
+	else:
+		p.pack=animal.id
 	animal.site=site
 	Residents.leave(town.s,animal,"out",town.route(animal.home,site))
 
-static func release(town, p: Dictionary) -> void:
-	var animal: Dictionary=town.s.mules[p.pack]
+static func recall(town,p:Dictionary,id:int) -> void:
+	var animal:Dictionary=town.s.mules[id]
 	assert(animal.phase!="carry")
 	Residents.recall(town,animal)
-	if animal.phase=="idle":
-		animal.site=-1
+	if animal.phase=="idle":animal.site=-1
+	else:animal.road=p.badge
+	if id==p.pack:
+		p.mule=false
+		p.erase("pack")
+		p.erase("hitched")
+		p.erase("harness")
 	else:
-		animal.road=p.badge
-	p.mule=false
-	p.erase("pack")
-	p.erase("hitched")
-	p.erase("harness")
+		p.spares.erase(id)
+		if not p.spares:p.erase("spares")
+
+# A late arrival may have been walking to the old hitch when the
+# driver crossed a newly planted flag with the rest of the train.
+static func displaced(town,lane:Dictionary) -> void:
+	for id in lane.get("spares",[]).duplicate():
+		var animal:Dictionary=town.s.mules[id]
+		if animal.phase!="carry" and not lane.line.has(animal.site):
+			recall(town,lane,id)
+
+static func release(town, p: Dictionary, keep:=0) -> void:
+	var ids:=assigned(p)
+	while ids.size()>keep:recall(town,p,ids.pop_back())
+
+# Hitch only the animals physically present when the carrier leaves.
+static func start_trip(s:Dictionary,p:Dictionary) -> void:
+	for id in assigned(p):
+		var animal:Dictionary=s.mules[id]
+		if animal.phase!="ready" or animal.site!=s.mules[p.pack].site:continue
+		if id!=p.pack:
+			if not p.has("train"):p.train=[]
+			p.train.append(id)
+		animal.phase="carry"
+		animal.since=s.tick
+
+static func travelling(p:Dictionary) -> Array:
+	return [p.pack]+p.get("train",[]) if p.mule else []
+
+static func returning(s:Dictionary,p:Dictionary) -> bool:
+	for id in assigned(p):
+		if s.mules[id].phase in ["carry","post"]:return true
+	return false
 
 static func advance(town) -> void:
 	var s: Dictionary=town.s
@@ -75,42 +139,44 @@ static func assign(town) -> void:
 		reserve=town.missing(s.mission.post,true).get("mule",0)
 	var waiting:=[]
 	for p in s.carriers:
-		# An animal needs a handler from the road's own crew.
-		if town.Posts.host(s,town.sections,p).quota==0:
+		if not town.Posts.road(s,p):continue
+		var room:=capacity(s,p)
+		if p.quota>=0:room=mini(room,p.quota)
+		var count:=assigned(p).size()
+		if count>room and not returning(s,p):
+			release(town,p,room)
+		if count>=room or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line) or not town.open_trip(town.depot(p.line.front()),p.line.front()):
 			continue
-		if p.has("pack") or not town.linked.has(p.line.front()) or town.Roadworks.crosses(town.closing,p.line) or not town.open_trip(town.depot(p.line.front()),p.line.front()):
-			continue
-		for i in range(1,p.line.size()):
-			if s.fortified.has(G.edge(p.line[i-1],p.line[i])):
-				waiting.append(p)
-				break
+		waiting.append(p)
 	waiting.sort_custom(longest)
-	for p in waiting:
-		var hall:int=town.depot(p.line.front())
-		var pick:=available.find_custom(func(a):return a.home==hall)
-		if pick<0:
-			if town.available(hall,"mule")<=reserve:continue
-			s.sites[hall].stock.mule-=1
-			s.team+=1
-			add(s,hall)
-			available.append(s.mules.back())
-			pick=available.size()-1
-		assign_to(town,p,available.pop_at(pick),town.Posts.station(p))
+	# Give every route a first animal before filling out longer trains.
+	for seat in 3:
+		for p in waiting:
+			if assigned(p).size()!=seat or (p.quota>=0 and seat>=p.quota) or seat>=capacity(s,p):continue
+			var hall:int=town.depot(p.line.front())
+			var pick:=available.find_custom(func(a):return a.home==hall)
+			if pick<0:
+				if town.available(hall,"mule")<=reserve:continue
+				s.sites[hall].stock.mule-=1
+				s.team+=1
+				add(s,hall)
+				available.append(s.mules.back())
+				pick=available.size()-1
+			assign_to(town,p,available.pop_at(pick),town.Posts.station(p))
 	fit(town)
 
-# A saddle stays with its animal when the road disappears. The pair
-# walks to another flag together once it has reached the Hall.
+# A saddle stays with its animal when the road disappears.
 static func fit(town) -> void:
 	var s: Dictionary=town.s
-	if not s.has("second") and not town.amount(G.HOME,"harness"):
-		return
-	var teams: Array=s.carriers.filter(func(p):return p.has("pack") and not s.mules[p.pack].tack)
+	if not s.has("second") and not town.amount(G.HOME,"harness"):return
+	var teams: Array=s.carriers.filter(func(p):return p.has("pack"))
 	teams.sort_custom(longest)
 	for p in teams:
-		var hall:int=s.mules[p.pack].home
-		if town.available(hall,"harness")<=0:continue
-		s.sites[hall].stock.harness-=1
-		s.rigged=s.get("rigged",0)+1
-		s.mules[p.pack].tack=true
-		if p.mule:
-			p.harness=true
+		for id in assigned(p):
+			var animal:Dictionary=s.mules[id]
+			var hall:int=animal.home
+			if animal.tack or town.available(hall,"harness")<=0:continue
+			s.sites[hall].stock.harness-=1
+			s.rigged=s.get("rigged",0)+1
+			animal.tack=true
+			if p.mule and p.pack==id:p.harness=true

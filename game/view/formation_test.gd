@@ -18,7 +18,7 @@ func _init() -> void:
 	var max_step:=0.
 	var poses:={}
 	for good in ["log","board"]:
-		var hands: int=island.Relay.HANDS[good]
+		var hands: int=island.Relay.PREVIOUS_HANDS[good]
 		s.freight[0]={"good":good}
 		for forward in [true,false]:
 			var team: Array=[12,9,16].slice(0,hands)

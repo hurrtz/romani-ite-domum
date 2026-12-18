@@ -1,14 +1,23 @@
 extends RefCounted
 
-# For tests: give every road that meets at a flag the same number of
-# carriers. The player sets one road at a time.
-static func around(sim, flag: int, n: int) -> String:
-	for index in sim.sections.ends.get(flag,[]):
-		if sim.Posts.road(sim.s,sim.s.carriers[index]):
-			var problem: String=sim.Posts.quota(sim,index,n)
-			if problem!="":
-				return problem
-	return ""
+# Pre-position real residents for a timed test without changing
+# production staffing. Only old-format save fixtures request more.
+static func post(sim,lane:Dictionary,n:=1) -> void:
+	var pool=sim.Hiring.new(sim.s)
+	var jobs:=[]
+	for i in n:jobs.append(sim.Trades.CARRIER)
+	assert(lane.crew.is_empty())
+	lane.crew=pool.call_up(sim,sim.Posts.station(lane),jobs,"flag")
+	assert(lane.crew.size()==n)
+	lane.last=sim.s.tick
+
+# Advance the physical carriers we have called but hold the next
+# hiring round so an unstaffed exit can fill up for inspection.
+static func move(sim) -> void:
+	sim.s.tick+=1
+	sim.Residents.advance(sim)
+	sim.PackTrains.advance(sim)
+	sim.Relay.walk(sim,1.0)
 
 # Everybody posted on the roads that meet at a flag.
 static func at(sim, flag: int) -> Array:

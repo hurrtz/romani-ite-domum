@@ -53,6 +53,7 @@ static func crew(s: Dictionary, p: Dictionary) -> Dictionary:
 				roll[id]=lane
 			if lane.has("pack"):
 				roll[-1-lane.pack]=lane
+				for id in lane.get("spares",[]):roll[-1-id]=lane
 	# On the way home the road that was served still tells where the
 	# walk began.
 	return roll.get(-1-p.id if G.hall(s,p.home) else p.id,roll_badges.get(p.get("road",-1),{}))
@@ -68,7 +69,10 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 		if verge.y<0:
 			verge=-verge
 		# The animal stands at the end of the file, in reach of seat 2.
-		return verge*VERGE+along*(-FILE-28. if animal else FILE*(1-seat))
+		if animal:
+			if seat>0:return -verge*VERGE+along*(13. if seat==1 else -34.)
+			return verge*VERGE+along*(FILE-28. if lane.crew.size()<=1 else -FILE-28.)
+		return verge*VERGE+along*FILE*(1-seat)
 	var next: int=line[1] if i==0 else line[-2]
 	var out:=G.pos(next)-G.pos(cell)
 	# The hands of a door queue on the way to its threshold.
@@ -80,6 +84,7 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 	var far:=clampf(reach-(SILL if s and s.sites.has(next) else SHORT),QUEUE[0],QUEUE[1])
 	# At a flag the animal waits across the road from the queue.
 	if animal:
+		if seat>0:return out*(.27 if (seat==1)==(i>0) else .78)*reach+out.orthogonal()*VERGE
 		return out*lerpf(QUEUE[0],far,.5)+out.orthogonal()*(-VERGE-6.)
 	if place==1 and far-QUEUE[0]<2.*NEAR:
 		# Across the step, level with whichever of the three places
@@ -103,7 +108,7 @@ static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	# Only whoever stands next to the waiting animal can reach it.
 	if animal.phase!="ready" or animal.site!=person.site: return {}
 	var offset:=roadside(lane,person.site,person.seat,false,s)-roadside(lane,person.site,0,true,s)
-	if person.seat!=2 or offset.length()>34.: return {}
+	if (lane.crew.size()>1 and person.seat!=2) or offset.length()>34.:return {}
 	var act:=Pack.stroke(s,person,animal,alpha)
 	if act>=0:
 		return {"animal":animal,"offset":offset,"rig":Pack.tend(s,person,animal,offset,act)}
@@ -145,7 +150,10 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		if p.has("stood") and lane and not lane.line.has(cell):
 			var left: Dictionary=roll_badges.get(p.road,{})
 			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
-		return roadside(lane,cell,p.get("seat",0),G.hall(s,p.home),s) if lane else Vector2.ZERO
+		if not lane:return Vector2.ZERO
+		var animal:=G.hall(s,p.home)
+		var seat:int=1+lane.get("spares",[]).find(p.id) if animal else p.get("seat",0)
+		return roadside(lane,cell,seat,animal,s)
 	if p.site==cell:
 		return station(s,p)
 	if cell==G.HOME: return Doors.entry(s,cell)

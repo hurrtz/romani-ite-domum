@@ -42,15 +42,19 @@ func _init() -> void:
 	var short: int=sim.sections.owner[G.edge(start,middle)]
 	var long: int=sim.sections.owner[G.edge(middle,halfway)]
 	var step: int=sim.sections.owner[G.edge(start,door)]
-	assert(posts.quota(sim,short,2)=="" and posts.quota(sim,long,3)=="")
-	sim.request(door,G.HOME,"log")
-	for i in 150: sim.advance()
+	var test=preload("../tests/crews.gd")
+	test.post(sim,s.carriers[short],2)
+	test.post(sim,s.carriers[long],3)
+	for i in 150:test.move(sim)
 	assert(s.carriers[short].crew.size()==2 and s.carriers[long].crew.size()==3)
-	# One of the short road's two is carrying grain out of the door.
+	# Reproduce the first flag lending one carrier to the doorstep.
+	var id_at_door:int=s.carriers[short].crew.pop_back()
+	s.carriers[step].crew=[id_at_door]
 	sim.request(door,G.HOME,"grain")
-	for i in 40:
-		sim.advance()
-		if s.carriers[step].has("staff"): break
+	test.move(sim)
+	s.carriers[short].crew.append(id_at_door)
+	s.carriers[step].crew=[]
+	sim.request(door,G.HOME,"log")
 	assert(s.carriers[step].has("staff") and s.people[s.carriers[step].staff[0]].phase=="carry")
 	for id in s.carriers[long].crew: assert(s.people[id].phase=="ready")
 	var everyone: Array=s.carriers[short].crew+s.carriers[long].crew
@@ -62,24 +66,22 @@ func _init() -> void:
 	assert(disk.migrate(record) and record.version==Disk.VERSION and disk.valid(record))
 	var t: Dictionary=record.state
 	assert(not t.has("posts"))
-	# Both flags of the short road had a number: it keeps the larger.
-	# The long road had one automatic end and stays automatic.
-	assert(t.carriers[short].quota==3 and t.carriers[long].quota==posts.AUTO and t.carriers[step].quota==posts.AUTO)
+	# Old human quotas never turn into orders for animals.
+	for lane in t.carriers:assert(lane.quota==posts.AUTO)
 	var placed:=[]
 	for lane in t.carriers:
 		var seats:={}
 		for id in lane.crew:
 			var p: Dictionary=t.people[id]
-			assert(posts.road(t,lane) and lane.line.has(p.site) and not seats.has(p.seat))
+			assert(lane.line.has(p.site) and not seats.has(p.seat))
 			seats[p.seat]=true
 			placed.append(id)
 	placed.sort()
 	everyone.sort()
 	assert(placed==everyone)
-	# Whoever was carrying kept the load and serves the road that lends
-	# its crew to that door.
+	# Whoever was carrying kept the load and serves the door directly.
 	var carrier: int=t.carriers[step].staff[0]
-	assert(t.people[carrier].phase=="carry" and carrier in t.carriers[short].crew)
+	assert(t.people[carrier].phase=="carry" and carrier in t.carriers[step].crew)
 	# Play on: the grain arrives, and with three on the short road the
 	# log that needed them is fetched too.
 	var town:=Sim.new()
@@ -92,9 +94,9 @@ func _init() -> void:
 	# A converted record converts to itself.
 	var again: Dictionary=record.duplicate(true)
 	assert(disk.migrate(again) and again==record)
-	# Two flags set to nobody leave their road without carriers.
+	# A previously disabled road also resumes automatic service.
 	var none:=earlier(s,crews,{start:0,middle:0})
-	assert(disk.migrate(none) and none.state.carriers[short].quota==0)
+	assert(disk.migrate(none) and none.state.carriers[short].quota==posts.AUTO)
 	# Reject tables that the old version could not have written.
 	for fault in 4:
 		var broken:=earlier(s,crews,{start:2,middle:3})
@@ -105,5 +107,5 @@ func _init() -> void:
 			2: broken.state.people[post.crew[0]].site=end
 			3: broken.state.posts[start]=[]
 		assert(not disk.migrate(broken))
-	print("PASS version 9 flag crews become road crews with their numbers, seats and loads, and play on")
+	print("PASS version 9 flag crews become road crews with preserved seats and loads, and play on")
 	quit()

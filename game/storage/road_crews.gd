@@ -40,15 +40,7 @@ static func upgrade(s: Dictionary) -> bool:
 			if person.get("phase") not in ["out","ready","carry","post"]:
 				return false
 			members.append(person)
-	# A road keeps a number only where the player had set both of its
-	# flags. One automatic end made the whole road automatic.
-	for lane in s.carriers:
-		if not Posts.road(s,lane):
-			continue
-		var a=posts.get(lane.line.front())
-		var b=posts.get(lane.line.back())
-		if a is Dictionary and b is Dictionary and a.quota>=0 and b.quota>=0:
-			lane.quota=maxi(a.quota,b.quota)
+	# Old human quotas were validated above. They never order mules.
 	# People at work first: on their road, then on a doorstep.
 	var spare:=[]
 	for doorstep in [false,true]:
@@ -62,12 +54,8 @@ static func upgrade(s: Dictionary) -> bool:
 				return false
 			if Posts.road(s,lane)==doorstep:
 				continue
-			var crew: Dictionary=Posts.host(s,graph,lane)
-			if crew.crew.size()>=3:
-				crew=lane
-			if crew.crew.size()>=3:
-				return false
-			seat(s,crew,person)
+			if lane.crew.size()>=3:return false
+			seat(s,lane,person)
 	var town
 	for person in spare:
 		var flag: int=person.site

@@ -31,16 +31,17 @@ func exercise(with_mule: bool) -> void:
 	sim.reindex()
 	var total: int=sim.total_stock().grain
 	# The doors bring their grain to the flag. Nobody works the road.
-	assert(Crews.around(sim,end,0)=="")
+	for lane in s.carriers:
+		if lane.line.back() in [a,b]:Crews.post(sim,lane)
 	if with_mule:
-		s.fortified[G.edge(start,a)]=true
+		s.fortified[G.edge(start,start+1)]=true
 		sim.Relay.harness(sim)
-	for t in 150: sim.advance()
+	for t in 150: Crews.move(sim)
 	for i in 7: sim.request(a if i<3 else b,G.HOME,"grain")
 	var pair:=false
 	var drops:={}
 	for t in 380:
-		sim.advance()
+		Crews.move(sim)
 		for p in s.carriers:
 			if p.job<0 and p.wait>0 and p.receipt.tick==s.tick:
 				for item in p.receipt.loads:
@@ -48,13 +49,13 @@ func exercise(with_mule: bool) -> void:
 					drops[item.order]=item.berth
 		pair=pair or s.carriers.any(func(p):return p.mule and p.extra>=0 and p.loaded)
 		if Store.new(s).waiting.get(start,[]).size()==7: break
-	assert(pair==with_mule and drops.size()==7)
-	for t in 12: sim.advance()
+	assert(not pair and drops.size()==7)
+	for t in 12: Crews.move(sim)
 	assert(Store.new(s).count(start)==7)
 	# Two doors with three waiting parcels and just one place.
 	var key: int=s.serial
 	for src in [a,a,b]: sim.request(src,G.HOME,"grain")
-	sim.advance()
+	Crews.move(sim)
 	var store:=Store.new(s)
 	assert(store.waiting[start].size()==7 and store.arriving[start]==[key])
 	assert(s.freight[key+1].runner==-1 and s.freight[key+2].runner==-1)
@@ -71,7 +72,7 @@ func exercise(with_mule: bool) -> void:
 	prior.restore(earlier)
 	assert(prior.s.freight[key].berth==promised)
 	for i in 120:
-		sim.advance()
+		Crews.move(sim)
 		assert(Store.new(s).valid(s))
 	assert(Store.new(s).waiting[start].size()==8 and s.freight.size()==10)
 	assert(s.freight[key].slot==promised and not s.freight[key].has("berth"))
@@ -99,7 +100,7 @@ func exercise(with_mule: bool) -> void:
 	spare.cursor=1
 	assert(not disk.valid(invalid))
 	var stopped: Dictionary=bytes_to_var(var_to_bytes(s))
-	assert(Crews.around(sim,end,1)=="")
+	assert(s.carriers[sim.sections.owner[G.edge(start,start+1)]].mule==with_mule)
 	var approaching:=false
 	var lifted:=false
 	var vacant:=-1
@@ -121,6 +122,7 @@ func exercise(with_mule: bool) -> void:
 			for lane in s.carriers:
 				if lane.line.size()!=4 or lane.job<0: continue
 				if lane.loaded:
+					assert((lane.extra>=0)==with_mule)
 					assert(approaching and store.count(start)==7)
 					lifted=true
 					vacant=original[lane.job]

@@ -16,7 +16,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-18.** A resident has one home and at most one assignment. A trade lasts for the active job. A small home contributes four people, a medium home ten and a large home twenty. Fill the household on completion. Send real people along the road from home to each job and home again when released. An available resident walks to the Hall to collect the required tool. Keep the same specialist while the work continues. On release, walk back to a Hall to return the equipment before walking home. Carriers and water drawers can work without a tool.
 
-Give each flag up to three residents. Let the player choose staffing. People assigned to a flag remain visible between trips. A light load needs one carrier, a heavy one two and a raw log three. Wait for enough people to arrive. A pack mule can take a heavy load with its handler. Account for work at both the roadside and the workshop, including during cancellation, road changes, new construction and save recovery.
+**Decision · 2026-12-18.** One person serves each active road between flags. Every good can travel with that one carrier. A busy doorstep can call one resident to bring outgoing goods to the flag. Everyone walks out from a real home and quiet roads release their workers. Road surfaces progress from a narrow trail to dirt with one pack animal and then stone with up to three. Road improvements never require a larger human crew. Each journey respects the eight places at every flag.
 
 ## Roads and flags
 
@@ -71,7 +71,7 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 **Decision · 2026-12-16.** Extend the economic game with exploration. Add four playable communities with their own architecture, people and specialties. Use original fictional settlements drawing on Roman, West African Sahelian, Norse and Chinese design traditions. They share the same production rules and can each reach every ending. The setting is fictional.
 
-- Each working road section uses residents from an adjoining flag. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
+- Each working road section has one carrier from a home. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
 - Follow a tree from a living grove to a trimmed log and on to a sawmill. Workshop motion must track work and inputs, including brewing and tanning.
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training. Let the player send an experienced guard to a new frontier without abandoning the old one.
@@ -83,7 +83,7 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 ## Island life
 
-**Decision · 2026-12-16.** The next playtest should make the work of the settlement visible. Keep pixel art, give people more natural proportions, and build more convincing structures. Level ground before assembling a scaffold. Larger, more intricate structures need more work. Let several builders work together. Keep the surveyor on the plot to level it. Have the other builders come up the road while supplies arrive. Show them walk home after they finish or when the player cancels. Use crews to operate larger workshops and carry heavy goods.
+**Decision · 2026-12-16.** The next playtest should make the work of the settlement visible. Keep pixel art, give people more natural proportions, and build more convincing structures. Level ground before assembling a scaffold. Larger, more intricate structures need more work. Let several builders work together. Keep the surveyor on the plot to level it. Have the other builders come up the road while supplies arrive. Show them walk home after they finish or when the player cancels. Use crews to operate larger workshops. A single road carrier can take their products.
 
 **Decision · 2026-12-18.** Direct work through buildings, roads and flags. People stay visible and the census and crew lists explain what they do. Keep map clicks and the camera independent of individual residents. Leave the pointer quiet except when using a tool or a control.
 
