@@ -14,13 +14,14 @@ var phases:={}
 var widest:=0.
 var verge:=0.
 var roadside:=0
+var lent:=0
 
 func vertex(s:Dictionary, cell:int) -> Vector2:
 	return G.pos(cell)+(Doors.entry(s,cell) if s.sites.has(cell) else Vector2.ZERO)
 
 # Compare the foot to the painted street, independently of the curve
 # sampler. Use the private yard only at the two ends of the journey.
-func inspect(town, path:Array, foot:Vector2, u:float, crew:={}) -> void:
+func inspect(town, path:Array, foot:Vector2, u:float, crew:={}, left:={}) -> void:
 	var s:Dictionary=town.s
 	var last:=path.size()-1
 	var i:=clampi(floori(u),0,last-1)
@@ -39,6 +40,13 @@ func inspect(town, path:Array, foot:Vector2, u:float, crew:={}) -> void:
 		for k in crew.line.size()-1:
 			var point:=Geometry2D.get_closest_point_to_segment(foot,vertex(s,crew.line[k]),vertex(s,crew.line[k+1]))
 			distance=minf(distance,point.distance_to(foot))
+		# Lent to another road, a carrier sets out from the verge of
+		# the road that they leave.
+		if left and u<1.5:
+			for k in left.line.size()-1:
+				var point:=Geometry2D.get_closest_point_to_segment(foot,vertex(s,left.line[k]),vertex(s,left.line[k+1]))
+				distance=minf(distance,point.distance_to(foot))
+			lent+=1
 		assert(distance<LIMIT,str([path,u,foot,distance]))
 		verge=maxf(verge,distance)
 		roadside+=1
@@ -71,7 +79,11 @@ func travellers(town, fraction:float) -> void:
 					assert((line[i]-G.pos(p.site)).length()>=28.)
 				yards+=1
 				continue
-		inspect(town,p.path,foot,u,Errands.crew(s,p) if p.get("duty")=="flag" or p.home==G.HOME else {})
+		var left:={}
+		if p.has("stood"):
+			for lane in s.carriers:
+				if lane.badge==p.road: left=lane
+		inspect(town,p.path,foot,u,Errands.crew(s,p) if p.get("duty")=="flag" or p.home==G.HOME else {},left)
 	for g in s.guards:
 		if g.path:
 			inspect(town,g.path,Life.Watch.road(s,g,fraction),G.walk(s,g.path,g.position,fraction))
@@ -89,5 +101,6 @@ func _init() -> void:
 		assert(town.Garrison.roster(town.s,plot).size()==2)
 	assert(phases.has_all(["fetch","out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))
-	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,roadside,verge,yards,guards])
+	assert(lent>0)
+	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d of them setting out from a road just left, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,roadside,verge,lent,yards,guards])
 	quit()

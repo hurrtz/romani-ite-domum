@@ -73,7 +73,11 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return false
 	if p.has("rank") and (p.duty!="flag" or not p.rank is int or p.rank<0 or p.rank>2):
 		return false
-	if p.has("road") and (p.duty!="flag" or p.phase!="back" or not p.road is int or p.road<0 or p.road>=s.badges):
+	# The road just left: on the way home, or on the way over to the
+	# road one was lent to, with the place one stood in beside it.
+	if p.has("road") and (p.duty!="flag" or p.phase!=("post" if p.has("stood") else "back") or not p.road is int or p.road<0 or p.road>=s.badges):
+		return false
+	if p.has("stood") and (not p.has("road") or p.path.is_empty() or not p.stood is int or p.stood<0 or p.stood>2):
 		return false
 	if p.phase=="idle":
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1

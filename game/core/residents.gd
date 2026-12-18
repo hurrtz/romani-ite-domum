@@ -78,6 +78,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.erase("outing")
 	p.erase("last_lane")
 	p.erase("road")
+	p.erase("stood")
 	p.erase("reversing")
 	p.erase("pickup")
 	p.erase("kind")
@@ -289,6 +290,10 @@ static func advance(town) -> void:
 			"out","post":
 				p.phase="ready"
 				p.erase("outing")
+				# Lent to another road and now beside it.
+				if p.has("stood"):
+					p.erase("stood")
+					p.erase("road")
 				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat
 					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":town.update_sight()

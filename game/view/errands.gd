@@ -133,6 +133,10 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		return Doors.entry(s,cell)
 	if not s.sites.has(cell) and (G.hall(s,p.home) or p.get("duty")=="flag"):
 		var lane:=crew(s,p)
+		# Lent to another road: the walk over begins where they stood.
+		if p.has("stood") and lane and not lane.line.has(cell):
+			var left: Dictionary=roll_badges.get(p.road,{})
+			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
 		return roadside(lane,cell,p.get("seat",0),G.hall(s,p.home),s) if lane else Vector2.ZERO
 	if p.site==cell:
 		return station(s,p)
