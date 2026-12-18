@@ -81,7 +81,6 @@ const SHIFTS := {
 	],
 	"barracks":[
 		["Coaching the shots",.36,"Collecting arrows",.49,"Bracing the shield",.79,"Ending the drill"],
-		["Giving the signal",.38,"Watching the line",.49,"Calling the strikes",.8,"Taking the salute"],
 		["Drawing the bow",.38,"Taking a sword",.49,"Sparring",.78,"Returning the sword",.86,"Joining the watch"]
 	],
 	"claypit":[["Digging wet clay",.70,"Shaping the block"]],
@@ -171,6 +170,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		"out": return "On the way to work"
 		"back": return "Walking home"
 	if b.paused: return "Paused"
+	if b.ready and b.kind=="barracks" and not town.Assignments.ready(b):return "Waiting for the next recruit" if not i else "Waiting for the instructor"
 	if not town.Assignments.ready(b): return "Waiting for the crew"
 	if team==Workers.BUILD:
 		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))

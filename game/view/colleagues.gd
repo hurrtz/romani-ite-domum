@@ -17,7 +17,7 @@ const ROLES := {
 	"joiner":[10],"cooper":[12],
 	"saw":[10],"brew":[6],"tanner":[12],"foundry":[6],"smith":[10],
 	"mill":[12],"loom":[16],"market":[15],"inn":[9],"wharf":[14],
-	"yard":[8,14],"kitchen":[9],"barracks":[19,18]
+	"yard":[8,14],"kitchen":[9],"barracks":[18]
 }
 
 static func waiting(kind: String, role: int, seat: int, s:Dictionary, cell:int, phase:=0.) -> Vector2:

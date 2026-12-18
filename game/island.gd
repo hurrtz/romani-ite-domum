@@ -608,7 +608,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -827,6 +827,10 @@ func act(command: String) -> void:
 			modal = ""
 			if reason:
 				tell(reason)
+		"weapon":
+			var reason:=sim.train_as(selected,arg)
+			if reason:tell(reason)
+			elif sim.s.sites[selected].has("next_weapon"):tell("The next class will train a "+Book.WEAPONS[arg].to_lower())
 		"service":
 			var reason := sim.order_menu(selected,arg=="1")
 			if reason:

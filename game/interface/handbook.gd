@@ -45,7 +45,7 @@ const LESSONS := [
 	],
 	[
 		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
-		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the stables and barracks first or sell leather at the market."],
+		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the bootmaker and shield maker first or sell leather at the market."],
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
@@ -55,7 +55,7 @@ const LESSONS := [
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
-		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. At the barracks, two trainers use bread, ale and leather to train one recruit. They go home. The new guard goes to the Hall."],
+		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Paid practice awards one experience point per coin every 45 seconds. Four points earn a rank."]
 	],
 	[

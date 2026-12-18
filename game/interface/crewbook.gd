@@ -22,8 +22,6 @@ static func cast(kind: String, i: int, team: int) -> int:
 	return Errands.role(kind,i,team)
 
 static func job(kind: String, i: int, team: int) -> String:
-	if kind=="barracks" and team==Workers.SHOP and i==2:
-		return "Guard trainee"
 	return Assignments.jobs({"kind":kind,"ready":team==Workers.SHOP})[i]
 
 static func resident(s: Dictionary, cell: int, i: int, team: int) -> int:

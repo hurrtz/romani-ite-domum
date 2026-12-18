@@ -41,7 +41,7 @@ func check_exit(sim,cell:int) -> int:
 	assert(steps>15 and inside==19)
 	b.progress=0.
 	var identities:Array=b.crew.duplicate()
-	for j in 3:
+	for j in 2:
 		var member:Dictionary=sim.s.people[identities[j]]
 		var role:=Errands.role("barracks",j,Errands.Workers.SHOP)
 		assert(G.pos(cell)+Craft.station("barracks",sim.s.culture,b.facing,role)==Errands.locate(sim.s,member,0.))
@@ -61,7 +61,7 @@ func check_exit(sim,cell:int) -> int:
 		assert(Sound.source_point(sim,cell,id)==G.pos(cell)+pin*Craft.axis("barracks",sim.s.culture,b.facing))
 	assert(heard==["bow","straw","bow","straw","bow","straw","shield","shield","shield"])
 	var g:Dictionary=sim.s.guards.back()
-	assert(g.resident==identities[2] and Watch.road(sim.s,g,0.)==sill)
+	assert(g.resident==identities[1] and Watch.road(sim.s,g,0.)==sill)
 	assert(g.path.front()==cell and g.path.back()==G.HOME)
 	return steps
 
@@ -89,7 +89,7 @@ func run() -> void:
 				if DisplayServer.get_name()=="headless":continue
 				var feet:Dictionary=game.world.life.staff.feet
 				var pose:=Craft.source("barracks",0,instant)
-				for role in [11,18,19]:
+				for role in [11,18]:
 					var key:=Vector3i(cell,role,Errands.Workers.SHOP)
 					assert(feet[key]==G.pos(cell)+Craft.station("barracks",n,b.facing,role,pose))
 				for id in b.crew:assert(not game.world.life.walkers.has(id))
@@ -107,5 +107,5 @@ func run() -> void:
 				await frame(label+"-pause")
 				await restore_shot(label+"-pause",label+"-saved")
 			steps+=check_exit(sim,cell)
-	print("PASS three target contacts, two trainers and one trainee, %d walking samples and 16 guard departures"%steps)
+	print("PASS three target contacts, one instructor and one trainee, %d walking samples and 16 guard departures"%steps)
 	await finish()

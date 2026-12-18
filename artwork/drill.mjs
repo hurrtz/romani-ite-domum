@@ -78,30 +78,6 @@ function exercise(s,n,role,f,foot,arms,held){
   actor(s,n,role,f,foot,{playing:true,boots:arms.step?boots:null,...arms},held)
 }
 
-// The caller lifts the pennant before each command. A ripple travels out
-// from the staff while the colours and the length of cloth stay the same.
-function standard(s,n,f,t){
-  const high=[.29,...shots,...blows,18.55,20.78].reduce((a,v)=>a+pulse(v-.73,v-.15,v+.38,t),0)
-  const base=[47,0],hand=[54-round(high*3),-16-round(high*7)]
-  exercise(s,n,19,f,base,{near:hand,far:add(hand,[0,6]),lean:-high,nod:1-high,left:true,grips:2},()=>{
-    s.fine(()=>{
-      const x=hand[0]*2,y=hand[1]*2
-      s.rect(x-2,y-39,5,62,ink);s.rect(x-1,y-38,3,60,oak)
-      s.line(x-1,y-38,x-1,y+20,light)
-      s.poly([[x-4,y-37],[x,y-45],[x+4,y-37],[x,y-33]],sun,ink)
-      s.line(x-1,y-39,x,y-42,shine)
-      for(let j=1;j<=29;j++){
-        const w=sin(j*.25-6*t),a=x-j,b=round(y-31+w*1.6+(1-high)*j*.12)
-        const h=round(14*(1-j/30))
-        s.line(a,b,a,b+h+2,ink)
-        s.line(a,b+1,a,b+h+1,w<-.64?red:colours[n])
-        s.dot(a,b+1,light);s.dot(a,b+h+1,sun)
-        if(j>=5&&j<13)s.line(a,b+6,a,b+6+round(4-Math.abs(j-9)),linen)
-      }
-    })
-  })
-}
-
 const line=([x,y],[a,b])=>Math.atan2(b-y,a-x)
 const drawHand=add(archer,[1,-23])
 const starts=[9.33,9.78,10.23]
@@ -211,7 +187,6 @@ sheet('drilling',count,(s,n,f,phase)=>{
     sword(s,swords,-Math.PI/2,add(swords,[0,-15]))
     return
   }
-  standard(s,n,f,t)
   if(t<11||t>17.5)master(s,n,f,t)
   target(s,n,t)
   if(t<8.5){

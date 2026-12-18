@@ -233,10 +233,36 @@ static func stores(on, p: Vector2) -> void:
 		Pen.icon(on,good,rect.position+Vector2(21,19),25)
 		on.write(str(count),rect.position.x+43,rect.position.y+25,16,on.IVORY,on.heavy)
 
+static func training(on,b:Dictionary,p:Vector2,rows:Array) -> void:
+	var arm:String=b.get("weapon","sword")
+	var chosen:String=b.get("next_weapon",arm)
+	var caption:String="Next class" if b.has("next_weapon") else "Recruit"
+	on.write(caption,p.x+2,p.y+23,14,on.GOLD,on.heavy)
+	for i in 2:
+		var weapon:String=Book.WEAPONS.keys()[i]
+		var rect:=Rect2(p+Vector2(83+123*i,0),Vector2(120,33))
+		on.button(rect,Book.WEAPONS[weapon],"block" if on.game.watching else "weapon/"+weapon,chosen==weapon,"A class already under way will finish first.",weapon,13)
+	for i in rows.size():
+		var row:Dictionary=rows[i]
+		var name:String=Book.GOODS[row.good]
+		var label:="Here" if row.here else ("Due" if row.due else "Need")
+		var slot:=Rect2(p+Vector2((i%4)*82,39+floori(i/4.)*41),Vector2(79,38))
+		var hot:bool=on.register(slot,"stock/"+row.good,"%s   ·   %d here   ·   %d on the way   ·   Need 1"%[name,row.here,row.due])
+		on.plate(slot,on.JADE if hot else on.OCEAN)
+		Pen.icon(on,row.good,slot.position+Vector2(17,19),25)
+		on.write(label,slot.position.x+33,slot.position.y+24,13,on.MINT if row.here else (on.GOLD if row.due else on.ORANGE),on.heavy)
+	if rows.is_empty():on.lines("All guard places are filled. Build another home to resume training.",p.x+3,p.y+66,316,15,on.FAINT,21)
+	on.write("Trained here   %d"%b.output,p.x+4,p.y+150,15,on.IVORY,on.heavy)
+	if not on.game.watching:
+		on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a picket, watch post, fort or citadel near your border","shield",15)
+
 static func local(on, cell: int, p: Vector2) -> void:
 	var sim = on.sim
 	var b: Dictionary = sim.s.sites[cell]
 	var rows := materials(sim,cell)
+	if b.ready and not b.closing and b.kind=="barracks":
+		training(on,b,p,rows)
+		return
 	var meal: bool = b.kind in Book.HOMES and b.ready
 	var store: bool = b.kind=="store" and b.ready
 	if rows:
@@ -246,7 +272,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		for i in rows.size():
 			var row: Dictionary = rows[i]
 			var good: String = row.good
-			var compact: bool = b.kind=="factor" or (rows.size()==4 and Book.RECIPES.has(b.kind))
+			var compact: bool = b.kind in ["factor","armourer"] or (rows.size()==4 and Book.RECIPES.has(b.kind))
 			var step := 26 if b.ready and compact else 35
 			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
@@ -276,7 +302,10 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var summary := "%d here   ·   %d free" % [here,free]
 		on.button(Rect2(point,Vector2(184,36)),summary,"stock/"+out,false,"View %s in stock and in transit" % Book.GOODS[out].to_lower(),out,15)
 		on.button(Rect2(point+Vector2(191,0),Vector2(135,36)),"Production map","chain/"+out,false,"All inputs and uses","",14)
-		if b.kind=="hunter":
+		if b.kind=="armourer":
+			on.button(Rect2(p+Vector2(0,81),Vector2(184,36)),"%d here   ·   %d free"%[sim.amount(cell,"helm"),sim.available(cell,"helm")],"stock/helm",false,"Helmets for recruits","helm",15)
+			on.button(Rect2(p+Vector2(191,81),Vector2(135,36)),"Helmet supply","chain/helm",false,"Show the helmet recipe","",14)
+		elif b.kind=="hunter":
 			var count: int = sim.amount(cell,"hide")
 			var hides := "%d here   ·   %d free" % [count,sim.available(cell,"hide")]
 			on.button(Rect2(p+Vector2(0,59),Vector2(184,36)),hides,"stock/hide",false,"Hides here and in transit","hide",15)
@@ -297,8 +326,6 @@ static func local(on, cell: int, p: Vector2) -> void:
 			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of Captain."
 		if b.kind=="forester":
 			tip = "Plants up to five plots away. New cuts stay open for 45 s. Saplings grow in 32 s."
-		if b.kind=="barracks":
-			tip = "Each new household makes room for two more guards."
 		if b.kind=="inn":
 			tip = "Next order   ·   %s. Deliveries begin ten seconds before service ends." % Book.label(sim.menu(b).cargo)
 		if b.kind=="light":
@@ -314,10 +341,6 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
-	if b.kind=="barracks" and b.ready and not b.closing:
-		on.write("Trained here   %d"%b.output,p.x+4,p.y+150,15,on.IVORY,on.heavy)
-		if not on.game.watching:
-			on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a picket, watch post, fort or citadel near your border","shield",15)
 	if b.kind=="pavilion" and b.ready and not b.closing:
 		Invitations.details(on,cell,p)
 	if b.kind=="stall" and b.ready and not b.closing:

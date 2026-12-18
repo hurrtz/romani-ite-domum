@@ -192,6 +192,7 @@ func row(on, p: Vector2, b: Dictionary, i: int) -> void:
 	if inside:
 		var kit: String=Roster.Trades.KIT.get(Roster.Assignments.jobs(b)[i],"")
 		if kit: Roster.Errands.Outfit.icon(on,kit,p+Vector2(24,27),33)
+		elif b.kind=="barracks": Pen.icon(on,b.get("weapon","sword"),p+Vector2(24,27),26)
 		else: Pen.icon(on,"water",p+Vector2(24,27),26)
 	else:
 		portrait(on,p+Vector2(24,46),b.kind,team,i,int(on.sim.s.tick*.37+i)%8)

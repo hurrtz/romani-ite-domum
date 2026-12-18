@@ -122,10 +122,10 @@ func prepare() -> void:
 	game.sound.narrator.configure(false,false,0.)
 	sim=game.sim
 	sim.begin(144,"village",0,{"size":1,"resources":1,"supplies":2})
-	for good in ["ale","leather","tools"]:assert(sim.buy(good)=="")
+	sim.s.sites[G.HOME].stock.merge({"ale":1,"buckler":1,"mail":1,"helm":1,"boots":1,"sword":1,"tools":1})
 	Plan.develop(sim,[[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
 	skip(ahead(true)-192)
-	assert(sim.Assignments.count(sim.s.sites[camp])==3 and Guard.roster(sim.s,G.HOME).size()==3)
+	assert(sim.Assignments.count(sim.s.sites[camp])==2 and Guard.roster(sim.s,G.HOME).size()==3)
 	origin=sim.territory.duplicate()
 	inspect(camp)
 	game.set_speed(4)
@@ -144,10 +144,10 @@ func action(f:int) -> void:
 		104:guide.action="workforce"
 		145:
 			game.act("workforce")
-			caption("BARRACKS     /     MEET CREW","Two trainers teach one recruit.")
+			caption("BARRACKS     /     MEET CREW","One instructor stays to train each recruit.")
 		249:
 			game.act("workforce")
-			caption("BARRACKS     /     ONE SHIFT","A loaf, an ale and a piece of leather.")
+			caption("BARRACKS     /     ONE SHIFT","Bread, ale, boots, armour, shield and sword.")
 		288:
 			assert(sim.s.guards.size()==5 and Guard.roster(sim.s,G.HOME).size()==3)
 			assert(sim.territory==origin)
