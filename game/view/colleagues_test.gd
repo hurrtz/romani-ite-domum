@@ -63,7 +63,7 @@ func run() -> void:
 		for i in team.size():
 			var p:Dictionary=sim.s.people[team[i]]
 			var role:=Errands.role(kind,i,Errands.Workers.SHOP)
-			var spot:=Painter.waiting(kind,role,i,sim.s,site)
+			var spot:=Painter.Craft.waiting(kind,role,i,sim.s,site)
 			assert(Errands.locate(sim.s,p,0)==G.pos(site)+spot)
 		assert(sim.Assignments.count(b)==team.size())
 		await frame(kind+"-here")
