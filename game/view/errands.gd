@@ -21,10 +21,16 @@ const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"lookout":15,"hunte
 # the file keeps one order, which is also the order of a team at work,
 # so nobody has to walk round anybody else: seat 0 stands nearest the
 # far flag. Beside the middle of the road the three stand 15 apart. At
-# either flag they queue outwards from the pile, clear of the lanes.
+# either flag they queue outwards from the pile, clear of the lanes:
+# the first stands 22 from the pole and the last 54, or as far as the
+# road reaches before the next plot or a door's sill. Where a door is
+# too near for three in a file, the middle one stands across the step.
 const VERGE := 10.
 const FILE := 15.
-const QUEUE := [22.,33.,44.]
+const QUEUE := [22.,54.]
+const SHORT := 22.
+const SILL := 9.
+const NEAR := 12.
 const FIELD := Vector2(1,-6)
 const APPROACH:=Way.JOIN
 static var roll_state: Dictionary
@@ -72,9 +78,23 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 	var reach:=out.length()
 	out/=reach
 	var place: int=2-seat if i==0 else seat
-	var distance: float=QUEUE[1 if animal else place]*minf(1.,(reach-26.)/QUEUE[2])
+	var far:=clampf(reach-(SILL if s and s.sites.has(next) else SHORT),QUEUE[0],QUEUE[1])
 	# At a flag the animal waits across the road from the queue.
-	return out*distance+out.orthogonal()*(-VERGE-6. if animal else VERGE)
+	if animal:
+		return out*lerpf(QUEUE[0],far,.5)+out.orthogonal()*(-VERGE-6.)
+	if place==1 and far-QUEUE[0]<2.*NEAR:
+		# Across the step, level with whichever of the three places
+		# leaves them farthest to one side of the other two on screen.
+		var side:=-out.orthogonal()*2.*VERGE
+		var best:=QUEUE[0]
+		var clear:=-1.
+		for a in [QUEUE[0],lerpf(QUEUE[0],far,.5),far]:
+			var gap:=minf(absf(((a-QUEUE[0])*out+side).x),absf(((a-far)*out+side).x))
+			if gap>clear:
+				clear=gap
+				best=a
+		return out*best-out.orthogonal()*VERGE
+	return out*lerpf(QUEUE[0],far,place*.5)+out.orthogonal()*VERGE
 
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	if person.phase!="ready" or person.duty!="flag": return {}
@@ -133,6 +153,10 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		return Doors.entry(s,cell)
 	if not s.sites.has(cell) and (G.hall(s,p.home) or p.get("duty")=="flag"):
 		var lane:=crew(s,p)
+		# Lent to another road: the walk over begins where they stood.
+		if p.has("stood") and lane and not lane.line.has(cell):
+			var left: Dictionary=roll_badges.get(p.road,{})
+			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
 		return roadside(lane,cell,p.get("seat",0),G.hall(s,p.home),s) if lane else Vector2.ZERO
 	if p.site==cell:
 		return station(s,p)

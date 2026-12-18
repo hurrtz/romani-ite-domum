@@ -6,6 +6,7 @@ const G = Residents.G
 const Trades = Residents.Trades
 const AUTO := -1
 const QUIET := 175
+const REST := 60
 
 # A road is the stretch between two flags. The player staffs roads.
 # The step from a flag to a door borrows the crew of a road there.
@@ -111,6 +112,7 @@ static func depart(town, lane: Dictionary, id: int) -> void:
 	var people: Dictionary=town.s.people
 	Residents.recall(town,people[id])
 	people[id].erase("rank")
+	people[id].erase("stood")
 	# Until home, remember the road whose verge the walk began on.
 	if people[id].phase=="back":
 		people[id].road=lane.badge
@@ -169,6 +171,49 @@ static func hire(town, pool, lane: Dictionary, n: int) -> bool:
 	lane.crew.append_array(crew)
 	return not crew.is_empty()
 
+# Hands that stand idle on an automatic road move on to the road that
+# needs them, the nearest first: walking home and being called out
+# again cost a growing town a fifth of its carrying. They rest beside
+# their own road first, because a workshop's next load is soon there.
+# Door hands go home instead, and nobody changes roads without a walk:
+# whoever already stands on the other road stays with their own.
+static func lend(town, lane: Dictionary, n: int) -> void:
+	var s: Dictionary=town.s
+	var cell:=station(lane)
+	if not town.linked.has(cell):
+		return
+	if not lane.has("finishing") and town.closing and (town.Roadworks.crosses(town.closing,lane.line) or not town.open_trip(town.depot(cell),cell)):
+		return
+	while lane.crew.size()<n:
+		var from := {}
+		var pick := -1
+		var gap := 0
+		for other in s.carriers:
+			if other.id==lane.id or other.quota!=AUTO or other.need>0 or other.has("staff") or s.tick-other.last<REST or not road(s,other):
+				continue
+			for id in other.crew:
+				var person: Dictionary=s.people[id]
+				if person.phase!="ready" or lane.line.has(person.site):
+					continue
+				var steps: int=town.route(person.site,cell).size()
+				if steps<2 or (pick>=0 and steps>=gap):
+					continue
+				from=other
+				pick=id
+				gap=steps
+		if pick<0:
+			return
+		from.crew.erase(pick)
+		var mover: Dictionary=s.people[pick]
+		# The walk over begins where they stood beside the road they leave.
+		mover.road=from.badge
+		mover.stood=mover.seat
+		var places:=[0,1,2]
+		for id in lane.crew: places.erase(s.people[id].seat)
+		mover.seat=places.front()
+		mover.erase("rank")
+		lane.crew.append(pick)
+
 # Book whole teams in consignment order. Never leave the last three
 # residents spread over three different logs. A quiet automatic road
 # lends hands back to the village. A manual quota stays until changed.
@@ -203,6 +248,10 @@ static func staff(town, pool) -> void:
 					if waiting(s,lane,stop).size()>=hands:
 						spot=stop
 			calls[lane.id]=[spot,hands]
+	for index in queue:
+		var lane: Dictionary=s.carriers[index]
+		if lane.quota==AUTO and lane.crew.size()<lane.need:
+			lend(town,lane,lane.need)
 	pool.hold()
 	var tight: bool=pool.all.size()<5
 	for lane in s.carriers:

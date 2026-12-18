@@ -16,7 +16,9 @@ func _init() -> void:
 	var feast := false
 	var old_coins := 0
 	var last := 0
-	for tick in 50000:
+	# Road crews finish this town at step 50,363, the flag crews before
+	# them at 49,467 with the same number of loads and planks on the way.
+	for tick in 52000:
 		sim.advance()
 		Layout.tools(sim)
 		# Secure the iron miner's pick before a second stonecutter
