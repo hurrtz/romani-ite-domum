@@ -33,6 +33,11 @@ func run() -> void:
 	await frame("ledger")
 	hit("reports")
 	await frame("all")
+	for topic in ["Town","Council","Watch"]:
+		hit("reports/"+topic)
+		await frame("filter-"+topic)
+		assert(game.reports.filter==topic and game.reports.page==0)
+		for row in game.reports.rows(town):assert(row.topic==topic)
 	hit("reports/Land")
 	await frame("land")
 	var old:int=s.reports.size()

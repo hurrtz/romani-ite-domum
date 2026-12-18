@@ -21,14 +21,15 @@ for(const entry of read('scripts/menu-pages.txt').trim().split('\n')){
 
 async function capture(work,name,tags){
   const scene=name==='extra'?'tests/menu_gallery':'interface/'+name+'_test'
+  const sections={extra:['build-'],handbook:['page'],shelves:['hall-','ledger-']}
   const script=path.join(work,name+'.gd'), log=path.join(work,name+'.log')
   fs.writeFileSync(script,`extends "res://${scene}.gd"
 
 const GALLERY_TAGS := ${JSON.stringify(tags)}
 func frame(label:String) -> void:
 	await super.frame(label)
-	if label.begins_with("build-") or label.begins_with("page"):
-		assert(label in GALLERY_TAGS,label+" is missing from the gallery")
+	for prefix in ${JSON.stringify(sections[name]||[])}:
+		if label.begins_with(prefix):assert(label in GALLERY_TAGS,label+" is missing from the gallery")
 	if not label in GALLERY_TAGS:return
 	await RenderingServer.frame_post_draw
 	var filename:=OS.get_cmdline_user_args()[0].path_join("${name}-"+label+".webp")

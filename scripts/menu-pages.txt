@@ -50,9 +50,16 @@ road_plan-flag Flag actions
 road_plan-start Start a road
 road_plan-turn Add a bend
 road_plan-confirm Add an end flag
+road_plan-joined Join an existing road
+road_card-tools Road tools
+road_card-marker Place a flag
 road_card-lane Footpath
 road_card-paved Improved road
 road_card-posted Stone road
+road_card-selected Junction
+road_card-review Dismantle a junction
+flag_store-return Eight goods at the flag
+flag_store-full Flag full
 flag_store-inspect Flag pickup
 shipment-travelling Follow a delivery
 road_plan-remove Dismantle an entrance
@@ -60,6 +67,9 @@ exploration-ridges Geologist
 exploration-soil Survey
 People
 census-all Census
+census-free At home
+census-group-Transport Transport
+census-group-Work Work
 census-family Household
 census-guards Guards
 census-vacant Missing equipment
@@ -72,10 +82,29 @@ census-fair-tools Fair tools
 workforce-trades Construction crew
 workforce-levelcrew Groundwork
 workforce-brewers Brewery crew
-Trade
+Stock
 extra-ledger Island ledger
+shelves-ledger-Village Ledger · Village
+shelves-ledger-Country Ledger · Country
+shelves-ledger-Mining Ledger · Mining
+shelves-ledger-Harvest Ledger · Harvest
+shelves-ledger-Trades Ledger · Trades
+shelves-ledger-Arts Ledger · Arts
+shelves-ledger-Gear Ledger · Gear
+shelves-hall-Village Harbour Hall · Village
+shelves-hall-Country Harbour Hall · Country
+shelves-hall-Mining Harbour Hall · Mining
+shelves-hall-Harvest Harbour Hall · Harvest
+shelves-hall-Trades Harbour Hall · Trades
+shelves-hall-Arts Harbour Hall · Arts
+shelves-hall-Gear Harbour Hall · Gear
+shelves-priority Freight priority
+Trade
 reports-all Reports
+reports-filter-Town Town reports
 reports-land Land reports
+reports-filter-Council Council reports
+reports-filter-Watch Watch reports
 reports-workshops Workshop reports
 shipment-supply Supply
 inquiries-order Missing inputs

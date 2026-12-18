@@ -33,6 +33,10 @@ func run() -> void:
 	hit("people/1")
 	await frame("free")
 	assert(game.census.pages==3)
+	for tab in [2,3]:
+		hit("people/"+str(tab))
+		await frame("group-"+game.census.GROUPS[tab])
+		assert(game.census.tab==tab and game.census.page==0)
 	hit("people/4")
 	await frame("guards")
 	assert(not game.hud.hits.any(func(row):return row[1].begins_with("resident/")))
