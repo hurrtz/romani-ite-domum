@@ -11,6 +11,7 @@ const Plan=preload("../core/blueprints.gd")
 # It is the same rolling interval that the workshop report uses.
 static func detail(town,cell:int) -> String:
 	var b:Dictionary=town.s.sites[cell]
+	if b.get("ruined",false):return "Cleared ruins" if b.has("cleared") else "Stores in the ruins"
 	if b.closing:return "Closing"
 	if b.paused:return "Paused"
 	if not town.connected(cell):return "Needs a road"

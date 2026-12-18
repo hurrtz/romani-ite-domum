@@ -213,3 +213,5 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 **Decision · 2026-12-18.** Clip the [rising facade](construction.gd) to the entire 208 × 240 world-unit canvas. Retain the staggered courses and the final pivot for the top of the watch post and the wings of the Hall. Use the same half-unit grid for the [mine hoist and its sound](metal_test.gd).
 
 **Decision · 2026-12-18.** [Draw](colleagues.gd) a walking pose across the counter between batches. [Use the same ground point](errands.gd) when returning equipment after an interruption. While grading, sample the actual shovel circuit for the measured feet as well as the drawing. [Trace](brigade_test.gd) walking, digging and the turn at the Hall across tick boundaries.
+
+**Decision · 2026-12-18.** Keep ruins in the building depth queue. Bypass the active Hall sprite, door, lights, chimney and yard. The [resident walk](errands.gd) uses the flag as the scout's dock and the same chest pose as a land recovery. The [challenge check](../interface/challenge_test.gd) covers the cleared and stocked states.

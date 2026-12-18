@@ -44,6 +44,7 @@ const MEADOWS := [
 	[35,36,37,35,36,37,31,32,34,28,28,29,29,8,23,22],
 	[38,39,39,38,38,39,39,38,38,39,38,39,39,11,22,22]
 ]
+const RUINS=preload("../art/ruins.png")
 const Hearth = preload("hearth.gd")
 var model
 var visible_area: Rect2
@@ -337,6 +338,7 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
 			objects.append([p.y,"house",p,cell])
+			if site.get("ruined",false):continue
 			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
 			if site.kind=="lodge":
 				var landing:=Doors.landing(model.s,cell)
@@ -823,6 +825,12 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
 	var kind: String = site.kind
+	if site.get("ruined",false):
+		draw_texture_rect(RUINS,Rect2(p-Vector2(91,89),Vector2(182,129)),false)
+		if not site.has("cleared"):
+			Pen.icon(self,"chest",p+Vector2(-12,5),29)
+			Pen.icon(self,"barrel",p+Vector2(9,8),22)
+		return
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)

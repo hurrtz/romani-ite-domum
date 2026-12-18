@@ -174,9 +174,14 @@ static func draw(on, cell: int) -> void:
 	var x: float = on.size.x - 388
 	var y := 226.0 if on.game.sim.rival else 100.0
 	var box := Rect2(x,y,370,566)
-	on.window(box,Book.NAMES[b.kind])
-	Pen.miniature(on,b.kind,sim.s.culture,Rect2(x+16,y+67,109,95),.89)
-	on.lines(Book.DESCRIPTIONS[b.kind],x+131,y+91,218,15,on.FAINT,19)
+	if b.get("ruined",false):
+		on.window(box,"Ruined Hall")
+		on.draw_texture_rect(preload("../art/ruins.png"),Rect2(x+16,y+72,109,77),false)
+		on.lines("The ship has collected the stores." if b.has("cleared") else "Goods and relics await the winning scout.",x+131,y+91,218,15,on.FAINT,19)
+	else:
+		on.window(box,Book.NAMES[b.kind])
+		Pen.miniature(on,b.kind,sim.s.culture,Rect2(x+16,y+67,109,95),.89)
+		on.lines(Book.DESCRIPTIONS[b.kind],x+131,y+91,218,15,on.FAINT,19)
 	if Roster.available(b):
 		var team:=Workers.SHOP if b.ready else Workers.BUILD
 		var jobs:=[]
@@ -195,7 +200,7 @@ static func draw(on, cell: int) -> void:
 	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.full_store(cell)):
 		working=false
 	var tone: Color = on.MINT if working else on.GOLD
-	var title:=status(sim,cell)
+	var title:="Ruins" if b.get("ruined",false) else status(sim,cell)
 	if b.has("lacking"): title="Needs "+Roster.Trades.LABELS[b.lacking].to_lower()
 	var size:=17
 	if b.has("lacking") or (not b.closing and not sim.missing(cell).is_empty()):
@@ -206,7 +211,7 @@ static func draw(on, cell: int) -> void:
 		while size>13 and on.length_of(title,size,on.heavy)>200:
 			size-=1
 	on.write(title,x+23,y+192,size,tone,on.heavy)
-	var filled := progress(sim,b)
+	var filled := -1. if b.has("ruined") else progress(sim,b)
 	if filled >= 0:
 		on.progress_bar(Rect2(x+22,y+205,326,7),filled,tone)
 	on.write(details(sim,cell),x+23,y+237,15,on.IVORY)
@@ -245,18 +250,22 @@ static func relics(on,p:Vector2,hall:int) -> void:
 	var found:=[]
 	for cell in s.landmarks:
 		var e:Dictionary=s.landmarks[cell]
-		if e.resolved>=0 and e.get("hall",G.HOME)==hall:found.append(cell)
+		if s.sites[hall].has("cleared"):continue
+		if (e.resolved>=0 and e.get("hall",G.HOME)==hall) or (hall==G.HOME and e.id in s.get("spoils",[])):found.append(cell)
 	if not found:
 		on.plate(Rect2(p,Vector2(326,104)),on.OCEAN)
 		Pen.icon(on,"chest",p+Vector2(38,51),42)
 		var text:="No treasures here yet. Send a scout from Council to recover a chest."
 		if s.mission.get("choice")=="search":text=on.sim.Expedition.progress(s)
+		if s.sites[hall].has("ruined"):text="No treasures in these ruins."
 		on.lines(text,p.x+76,p.y+31,236,14,on.IVORY,20)
 		return
 	for i in found.size():
 		var cell:int=found[i]
 		var id:int=s.landmarks[cell].id
 		var title:String=on.sim.Landmarks.RELICS[id]
+		var e:Dictionary=s.landmarks[cell]
+		if hall==G.HOME and id in s.get("spoils",[]) and e.resolved>=0 and e.get("hall",G.HOME)==hall:title+=" ×2"
 		var box:=Rect2(p+Vector2(i%2*165,floori(i/2.)*36),Vector2(161,33))
 		var hot:bool=on.register(box,"block" if on.game.watching else "relic/"+str(cell),on.sim.Landmarks.description(id))
 		on.plate(box,on.JADE if hot else on.OCEAN)
@@ -405,12 +414,16 @@ static func controls(on, cell: int, p: Vector2) -> void:
 	var sim = on.sim
 	var b: Dictionary = sim.s.sites[cell]
 	var row := Rect2(p,Vector2(326,36))
-	if game.watching:
+	if game.read_only() and not game.watching:
+		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Battle of the Halls","siege",true)
+	elif game.watching:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Visiting Gullhaven  ·  Return","visit",true)
 	elif sim.Fair.locked(sim.s,cell):
 		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
 	elif b.kind=="hall":
-		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Stock and trade","ledger",false,"","chart")
+		var stake:bool=cell==G.HOME and sim.rival and (not sim.winner() or sim.s.has("siege"))
+		on.button(Rect2(p+Vector2(0,21),Vector2(185 if stake else 326,46)),"Stock and trade","ledger",false,"","chart")
+		if stake:on.button(Rect2(p+Vector2(191,21),Vector2(135,46)),"Ruins" if sim.s.has("siege") else "Challenge","siege")
 	elif not b.closing:
 		if b.ready and b.kind in Book.GARRISONS:
 			on.button(row,"Staffing and ranks","garrison",true,"Manage guards and practice","shield")

@@ -56,7 +56,8 @@ static func day(tick: int) -> int:
 
 static func showpiece(on, p: Vector2, cell: int, e: Dictionary, selected: bool) -> void:
 	var box := Rect2(p,Vector2(194,220))
-	var bank := 2 if e.resolved>=0 else (1 if e.found>=0 else 0)
+	var captured:bool=e.id in on.sim.s.get("spoils",[])
+	var bank := 2 if e.resolved>=0 or captured else (1 if e.found>=0 else 0)
 	var hot: bool = on.register(box,"exhibit/%d"%cell)
 	on.plate(box,on.GOLD if selected else (on.BRASS if hot else on.LINE))
 	on.plate(box.grow(-2 if selected else -1),on.JADE if selected else on.OCEAN)
@@ -75,7 +76,7 @@ static func showpiece(on, p: Vector2, cell: int, e: Dictionary, selected: bool) 
 			label = "On the way" if mission.stage in ["back","delivery"] and mission.result!="defeat" else "Party away"
 	else:
 		Pen.relic(on,e.id,art,107)
-		label = "%s  ·  Day %d" % [ACTIONS[e.choice],day(e.resolved)]
+		label = ("Recovered ×2" if e.resolved>=0 else "From Gullhaven") if captured else "%s  ·  Day %d" % [ACTIONS[e.choice],day(e.resolved)]
 	on.centered(title,Rect2(p+Vector2(4,156),Vector2(186,27)),17,on.GOLD if selected else on.IVORY,on.display)
 	on.centered(label,Rect2(p+Vector2(4,184),Vector2(186,25)),15,on.MINT if bank==2 else on.FAINT)
 
@@ -83,7 +84,7 @@ static func details(on,p: Vector2, cell: int, e: Dictionary) -> void:
 	var sim = on.sim
 	var x := p.x+23
 	var y := p.y
-	var open: bool = e.found >= 0
+	var open: bool = e.found >= 0 or e.id in sim.s.get("spoils",[])
 	var active: bool = sim.relics.has(e.id)
 	var is_village: bool = e.id>=Atlas.CULTURE
 	var party_here: bool = cell==sim.s.mission.get("cell")
@@ -95,7 +96,7 @@ static func details(on,p: Vector2, cell: int, e: Dictionary) -> void:
 		Pen.miniature(on,"post",sim.s.culture,Rect2(x,y+128,345,126),1.25)
 		on.lines("Staff a garrison close by to reveal this place. The council can suggest a plot to get you there.",x,y+293,340,17,on.FAINT,24)
 	else:
-		var site: String = Atlas.NAMES[e.id]
+		var site: String = "Gullhaven" if e.resolved<0 and active else Atlas.NAMES[e.id]
 		var heading: String = Atlas.RELICS[e.id]
 		on.write(heading,x,y+43,23,on.GOLD,on.display)
 		var status := "Active" if active else ("Party away" if party_here else "Unclaimed")

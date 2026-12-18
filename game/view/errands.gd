@@ -124,7 +124,7 @@ static func team(p: Dictionary) -> int:
 	return Workers.RETURN if p.phase=="back" else Workers.BUILD
 
 static func station(s: Dictionary,p: Dictionary) -> Vector2:
-	if p.duty=="recovery":return Doors.entry(s,p.site)
+	if p.duty=="recovery":return Doors.entry(s,p.site) if s.sites.has(p.site) else Vector2.ZERO
 	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
 		return roadside(crew(s,p),p.site,p.seat,false,s)
@@ -345,7 +345,7 @@ static func draw(on, item: Array) -> void:
 		pose=Pen.Pose.STRIKE if p.role=="Geologist" else Pen.Pose.GREET
 		beat=floori((s.tick+on.fraction)*.63)%8
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
-	if p.duty=="recovery" and s.mission.get("scout")==p.id and s.mission.stage=="delivery":
+	if p.duty=="recovery" and ((s.mission.get("scout")==p.id and s.mission.stage=="delivery") or (s.get("salvage",{}).get("person")==p.id and s.salvage.stage=="deposit")):
 		Pen.cargo(on,s.culture,"chest",loc,Vector2(-1 if dir%2 else 1,-1 if dir>=2 else 1),beat,model)
 	elif pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

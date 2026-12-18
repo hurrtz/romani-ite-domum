@@ -325,7 +325,13 @@ func begin_chapter(port: int, people: int) -> bool:
 # Stop the game clock on the exact step of completion, even at 4×. The
 # saved time is permanent. Resuming the island never repeats this scene.
 func step() -> bool:
+	var fighting:bool=sim.s.get("siege",{}).get("stage")=="duel"
 	sim.advance()
+	if fighting and sim.s.siege.stage=="ruins":
+		reset_tools()
+		modal="siege"
+		accumulator=0.0
+		return true
 	if not sim.s.has("campaign") or sim.s.campaign.done!=sim.s.tick:
 		return false
 	journal.finish(sim.s)
@@ -583,22 +589,25 @@ func pick(point: Vector2) -> int:
 	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,pos)
 	return G.pick(pos)
 
+func read_only() -> bool:
+	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
+
 func act(command: String) -> void:
 	var parts := command.split("/")
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
-		tell("Return to your island to make changes")
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
 		"chart","layer","district","maptag","point","nextpin","travel","staffing":
 			chart.handle(self,parts[0],arg)
 		"change","depart","reserve","page","relieve":
-			if not watching:
+			if not read_only():
 				council.change_watch(self,parts[0],arg)
 		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","crew","review","strongest","send","recall":
-			if not watching:
+			if not read_only():
 				council.handle(self,parts[0],arg)
 		"inquiry": inquiry.open(self)
 		"input":
@@ -608,6 +617,19 @@ func act(command: String) -> void:
 			if modal=="inquiry":
 				inquiry.first=0 if inquiry.first else maxi(0,inquiry.rows[inquiry.index].steps.size()-inquiry.MAX_STEPS)
 		"visit": visit()
+		"siege":
+			if sim.rival and (not sim.winner() or sim.s.has("siege")):modal="siege"
+		"challenge":
+			if modal=="siege" and not read_only() and not Sim.Siege.challenge(sim):
+				reset_tools()
+				modal=""
+				if not speed:set_speed(last_speed)
+		"recover":
+			if modal=="siege" and sim.s.get("siege",{}).get("stage")=="ruins" and Sim.Siege.won(sim.s):
+				Sim.Siege.send(sim)
+				reset_tools()
+				modal=""
+				if not speed:set_speed(last_speed)
 		"parcel": shipment.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
 		"roll","people","drawer","kit","orderkit","fit","crate": census.act(self,parts[0],arg)
@@ -629,7 +651,7 @@ func act(command: String) -> void:
 		"recallfield":
 			sim.Patrol.recall(sim,selected)
 		"foundhall":
-			if watching or not winter or modal!="landing":return
+			if read_only() or not winter or modal!="landing":return
 			var why:=str(sim.found_hall(selected))
 			modal=""
 			if why:tell(why)
@@ -845,7 +867,7 @@ func act(command: String) -> void:
 		"hallrelics":
 			hall_relics=true
 		"relic":
-			if not watching and sim.s.landmarks.has(int(arg)):
+			if not read_only() and sim.s.landmarks.has(int(arg)):
 				council.cell=int(arg)
 				modal="treasury"
 		"shelf":
@@ -868,7 +890,7 @@ func act(command: String) -> void:
 				modal = "recipes"
 		"reports","reportpage","locate":reports.handle(self,parts[0],arg)
 		"freight":
-			if not watching and modal=="stock" and arg==commodity:sim.prioritize(arg)
+			if not read_only() and modal=="stock" and arg==commodity:sim.prioritize(arg)
 		"stock":
 			if Book.GOODS.has(arg):
 				for group_name in Book.SHELVES:
@@ -962,7 +984,7 @@ func act(command: String) -> void:
 		"begin": begin_island()
 
 func world_click(cell: int, repeat: bool) -> void:
-	if watching:
+	if read_only():
 		reset_tools()
 		selected = cell if shown().s.sites.has(cell) or shown().s.roads.has(cell) else -1
 		return

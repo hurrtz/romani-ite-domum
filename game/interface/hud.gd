@@ -41,7 +41,7 @@ func _draw() -> void:
 		game.Logbook.card(self)
 	else:
 		goal()
-	if not game.watching:
+	if not game.read_only():
 		report()
 	if game.sim.rival:
 		regatta()
@@ -137,10 +137,10 @@ func top() -> void:
 	var pause:String="Pause" if game.speed else "Resume"
 	if game.winter and game.last_speed>1:pause+=" %d×"%game.last_speed
 	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  P","",15)
-	if not game.watching:
+	if not game.read_only():
 		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  Space","",15)
 	else:
-		centered("Visiting",Rect2(time.position.x+116,26,68,39),14,FAINT)
+		centered("Visiting" if game.watching else "Closed",Rect2(time.position.x+116,26,68,39),14,FAINT)
 	var m := Rect2(time.end.x-55, 26, 44, 39)
 	button(m, "", "menu", false, "Island menu  ·  Esc")
 	for y in [39,45,51]:
@@ -172,7 +172,7 @@ func goal() -> void:
 	progress_bar(Rect2(37, 222, 146, 8), float(done) / current.goal)
 	write("%d / %d" % [done, current.goal], 189, 232, 15, GOLD, heavy, R, 66)
 	var next: String = sim.next_kind()
-	if next != "" and not game.watching:
+	if next != "" and not game.read_only():
 		var command := "choose/" + next
 		var title: String = "Place " + Book.NAMES[next].to_lower()
 		if next != "house" and sim.count(next, false) > 0:
@@ -214,8 +214,13 @@ func regatta() -> void:
 	var race = game.sim
 	var result: String = race.winner()
 	write("HARBOUR RACE" if result == "" else result.to_upper(),box.position.x+17,box.position.y+29,14,GOLD,heavy)
-	write("You %d    ·    Gullhaven %d" % [race.s.chapter,race.rival.s.chapter],box.position.x+17,box.position.y+56,16,IVORY,heavy)
-	button(Rect2(box.position+Vector2(16,69),Vector2(226,38)),"Return to my island" if game.watching else "Visit Gullhaven","visit",game.watching)
+	var stake:bool=race.s.has("siege")
+	var line:String=SiegePanel.status(race) if stake else "You %d    ·    Gullhaven %d" % [race.s.chapter,race.rival.s.chapter]
+	write(line,box.position.x+17,box.position.y+56,16,IVORY,heavy,L,226)
+	var panel:bool=stake or (not result and not game.watching)
+	button(Rect2(box.position+Vector2(16,69),Vector2(100 if panel else 226,38)),"Return" if game.watching else ("Visit" if panel else "Visit Gullhaven"),"visit",game.watching)
+	if panel:
+		button(Rect2(box.position+Vector2(122,69),Vector2(120,38)),"Challenge" if not stake else ("Battle" if not result else "Ruins"),"siege",false,"Founding Hall challenge")
 
 func minimap() -> void:
 	var outer := Rect2(18, size.y-172, 245, 154)
@@ -284,15 +289,17 @@ func placement(x: float, y: float, width: float) -> void:
 	write(tip_line,x+405,line+34,14,IVORY)
 
 func tools() -> void:
-	var w := 857 if not game.watching else 738
+	var w := 857 if not game.read_only() else 738
 	var x := floorf((size.x-w)*0.5)
 	var y := size.y - 90
 	border(Rect2(x, y, w, 72), DEEP, true)
 	register(Rect2(x, y, w, 72), "block")
-	if game.watching:
+	if game.read_only() and not game.watching:
+		button(Rect2(x+13,y+13,348,46),"Battle of the Halls","siege",true,"","shield")
+	elif game.watching:
 		button(Rect2(x+13,y+13,348,46),"Return to my island","visit",true,"","home")
 	for i in TOOLS.size():
-		if game.watching and (i<3 or i>5):
+		if game.read_only() and (i<3 or i>5):
 			continue
 		var item: Array = TOOLS[i]
 		var active: bool = (item[1] == "palette" and (game.palette or game.tool == "build")) or game.tool == item[1] or (item[1] == "traffic" and game.traffic)

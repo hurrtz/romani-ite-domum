@@ -2,6 +2,10 @@
 
 Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SPEC.md), [design](../../../DESIGN.md) and [verification guide](../../../DOCS_INDEX.md). Keep this checklist until the permanent decisions and checks live with the relevant systems.
 
+## Comparative reference
+
+Checked Return To The Roots at [ae98f3f](https://github.com/Return-To-The-Roots/s25client/tree/ae98f3f488e688a8d0826e9306087fd374a3c23e) as a technical reference. Its [construction check](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/world/BQCalculator.h#L157-L235) accounts for slope, adjacent objects, rear clearance and a feasible flag on a six-neighbour grid. Alderwake uses eight neighbours and a chosen doorway. Its [geologist](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/figures/nofGeologist.cpp#L304-L338) searches nearby reachable ground. Its [road staffing](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/RoadSegment.cpp#L289-L323) informed the first upgrade. Alderwake retains four samples per visit and the additional three-mule paving tier. The [HQ loss](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/buildings/nobHQ.cpp#L325-L331) updates territory on its shared map. Our race has separate islands, so the victor must visit the ruins for the stores.
+
 ## Planning and controls
 
 - [x] [Plan disconnected](../../../game/interface/planning_test.gd) buildings and their individual entrance flags by default. Allow several orders before roads and construction, including after a save.
@@ -25,7 +29,7 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 ## Treasures and conflict
 
 - [x] [Equip a resident for recovery](../../../game/interface/recovery_test.gd) through the Hall. Bring finds home before crediting them. List stored treasures at the owning Hall.
-- [ ] Support Hall loss on either side of a conflict. Goods and treasures survive on site until the winner collects them. Check ownership, interrupted journeys and saves.
+- [x] Support [Hall loss](../../../game/interface/challenge_test.gd) on either side of an opt-in Harbour Race conflict. Goods and treasures survive on site until the winner collects them. Check ownership, interrupted journeys and saves.
 
 ## Artwork
 
