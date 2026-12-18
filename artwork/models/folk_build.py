@@ -27,6 +27,8 @@ def apply(kit, r):
     if r.get('near') and r['pose'] != 'greet':        # hands that work hold something
         s['fistL'] = s['fistR'] = 1.0
     MB.apply_pose(body.arm, s, body.R)
+    for ob in kit.worn:                               # a long skirt hangs while its wearer stands or walks
+        CBD.drape(ob, 0.0 if r['legs'] == 'walk' else CBD.folded(s))
     body.crate.hide_viewport = body.crate.hide_render = True
     kit.head.matrix_world = kit.eyes.matrix_world = Matrix.Translation(CB.B(s['headC'])) @ CB.M3(s['Rh']).to_4x4()
     kit.eyes.hide_viewport = kit.eyes.hide_render = bool(pose.get('blink'))

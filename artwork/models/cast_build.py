@@ -158,6 +158,22 @@ class Body:
         me.polygons.foreach_set('material_index', np.array([used.index(nm) for nm in names], 'i'))
         me.update()
 
+    def cover(self, hidden=None):
+        """Leaves out the skin that cloth covers for good: hidden(region, how far along the limb) → bool. Legs that move
+        inside a long skirt can then never show through it. Without hidden: all of the skin again."""
+        me, skin = self.skin.data, self.skin
+        gone, keep = set(), set()
+        for i, poly in enumerate(me.polygons):
+            (gone if hidden and hidden(self.face_region[i], float(self.face_t[i])) else keep).update(poly.vertices)
+        group = skin.vertex_groups.get('Covered') or skin.vertex_groups.new(name='Covered')
+        group.remove(list(range(len(me.vertices))))
+        only = sorted(gone - keep)
+        if only:
+            group.add(only, 1.0, 'REPLACE')
+        mask = skin.modifiers.get('Covered') or skin.modifiers.new('Covered', 'MASK')
+        mask.vertex_group, mask.invert_vertex_group = 'Covered', True
+        mask.show_viewport = mask.show_render = bool(only)
+
     def undress(self):
         """The skin as it came in the rig file."""
         me = self.skin.data
@@ -169,8 +185,12 @@ class Body:
 
 
 # ---------- added pieces ----------
-def finish_mesh(body, name, bm, face_mat, weights=None, col=None, smooth=True):
-    """bmesh → object. face_mat: face → material name; weights: vertex (figure space) → {bone: weight}."""
+DRAPES = {}                                           # object name → the two ways its cloth follows the body (see drape)
+
+
+def finish_mesh(body, name, bm, face_mat, weights=None, col=None, smooth=True, hanging=None):
+    """bmesh → object. face_mat: face → material name; weights: vertex (figure space) → {bone: weight}.
+    hanging: a second set of weights for cloth that hangs from the hips while the legs stay under it (see drape)."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     names = [face_mat(f) for f in bm.faces]
     used = sorted(set(names))
@@ -190,10 +210,41 @@ def finish_mesh(body, name, bm, face_mat, weights=None, col=None, smooth=True):
                 if w > 0.004:
                     (ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)).add([v.index], float(w), 'REPLACE')
         ob.modifiers.new('Armature', 'ARMATURE').object = body.arm
+        if hanging:
+            at = lambda v: [v.co.x, v.co.z, -v.co.y]
+            DRAPES[ob.name] = dict(k=1.0, lying=[weights(at(v)) for v in me.vertices], hanging=[hanging(at(v)) for v in me.vertices])
     return ob
 
 
-def tube(body, name, ys, radii, mat, weights, col, arc=None):
+def drape(ob, k):
+    """How a long skirt goes with the legs: k = 0 it hangs from the hips and the legs move inside it (somebody stands or
+    walks), k = 1 it lies on the thighs (somebody sits, kneels or squats). In between it is a mix of the two."""
+    tab = DRAPES.get(ob.name)
+    k = round(float(k), 2)
+    if not tab or tab['k'] == k:
+        return
+    for i, (a, b) in enumerate(zip(tab['hanging'], tab['lying'])):
+        for bone in set(a) | set(b):
+            w = a.get(bone, 0) * (1 - k) + b.get(bone, 0) * k
+            group = ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)
+            if w > 0.004:
+                group.add([i], float(w), 'REPLACE')
+            else:
+                group.remove([i])
+    tab['k'] = k
+    ob.data.update()
+
+
+def folded(s):
+    """→ 0…1: how far the legs of a solved pose are folded at the hip, 0 while somebody stands or walks."""
+    worst = 0.0
+    for leg in (s['legL'], s['legR']):
+        v = F.sub(leg['knee'], leg['hip'])
+        worst = max(worst, math.acos(F.clamp(-v[1] / (math.sqrt(F.dot(v, v)) or 1), -1, 1)))
+    return F.smooth((worst - 0.87) / 0.35)            # a stride opens the hip by at most 50 degrees
+
+
+def tube(body, name, ys, radii, mat, weights, col, arc=None, hanging=None):
     """A tube round the body: a ring of N_ANG points at each height ys[i], radii[i][k] out from the axis at bearing ANG[k].
     arc = (first, last) bearing index for a piece that does not go all the way round (an apron). mat(u, bearing) → material."""
     bm = bmesh.new()
@@ -214,7 +265,7 @@ def tube(body, name, ys, radii, mat, weights, col, arc=None):
         x, y, z = c.x, c.z, -c.y
         u = F.clamp((ys[0] - y) / ((ys[0] - ys[-1]) or 1), 0, 1)
         return u, math.atan2(x, z)
-    return finish_mesh(body, name, bm, lambda f: mat(*where(f)), weights, col)
+    return finish_mesh(body, name, bm, lambda f: mat(*where(f)), weights, col, hanging=hanging)
 
 
 def clothes(body, w, col):
@@ -244,6 +295,20 @@ def clothes(body, w, col):
             out_[bone] = out_.get(bone, 0) + v
         return out_
 
+    def hangs(p):
+        """A long skirt on somebody who stands or walks: it hangs from the hips and the legs move inside it. Only towards
+        the hem does a leg take the cloth along, and never all the way: the skirt keeps the shape it has at rest."""
+        x, y, z = p
+        down = F.smooth((hipj[1] + 0.8 - y) / 2.6)
+        left = F.smooth((x / (1.3 * hipj[0]) + 1) / 2)
+        sh = 0.45 * F.smooth((knee[1] + 0.3 - y) / 2.2)
+        pull = min(down, 0.42 * F.clamp((hipj[1] - y) / max(0.1, hipj[1] - hem), 0, 1) ** 1.3)
+        out_ = {k: v * (1 - down) for k, v in body.weights_at(p).items()}
+        out_['DEF-spine'] = out_.get('DEF-spine', 0) + down - pull
+        for bone, v in (('DEF-thigh.L', pull * left * (1 - sh)), ('DEF-thigh.R', pull * (1 - left) * (1 - sh)), ('DEF-shin.L', pull * left * sh), ('DEF-shin.R', pull * (1 - left) * sh)):
+            out_[bone] = out_.get(bone, 0) + v
+        return out_
+
     n = max(4, int(round((yb - hem) / 0.7)))
     ys = [yb + 0.25 - (yb + 0.25 - hem) * i / n for i in range(n + 1)]
     rows = hug(ys, 0.3)
@@ -257,13 +322,13 @@ def clothes(body, w, col):
         if w.get('trim') and u > 0.84:
             return w['trim']
         return tunic
-    out.append(tube(body, 'Skirt', ys, rows, skirt_mat, legs, col))
+    out.append(tube(body, 'Skirt', ys, rows, skirt_mat, legs, col, hanging=hangs if long else None))
     if w.get('apron'):
         hem2 = hem + 0.7 if long else knee[1] + 0.12 * b['thigh']
         n2 = max(4, int(round((yb - hem2) / 0.7)))
         ys2 = [yb - 0.2 - (yb - 0.2 - hem2) * i / n2 for i in range(n2 + 1)]
         k = int(round(0.85 / (math.tau / N_ANG)))
-        out.append(tube(body, 'Apron', ys2, hug(ys2, 0.44), lambda u, a: w['apron'], legs, col, arc=(-k, k)))
+        out.append(tube(body, 'Apron', ys2, hug(ys2, 0.44), lambda u, a: w['apron'], legs, col, arc=(-k, k), hanging=hangs if long else None))
     belt = w.get('belt')
     if belt:
         ysb = [yb + 0.4, yb + 0.2, yb - 0.2, yb - 0.4]
@@ -347,6 +412,15 @@ class Kit:
         self.worn = clothes(body, self.w, self.col)
         self.head = make(body, 'Head', CA.head_gear(self.w, body.ctx), self.col)
         self.eyes = make(body, 'Eyes', CA.eyes(body.ctx), self.col)
+        self.cover()
+
+    def cover(self):
+        """Under a long skirt the legs are left out down to a little above the hem (see Body.cover)."""
+        long = self.w.get('hem') == 'long' and self.step not in ('body', 'cloth')
+        want = (self.id, long)
+        if getattr(self.body, 'covered', None) != want:
+            self.body.cover((lambda region, t: region == 'thigh' or region == 'shin' and t < 0.3) if long else None)
+            self.body.covered = want
 
     def show(self, on):
         for ob in self.col.objects:
@@ -375,6 +449,9 @@ class Kit:
         elif crate:
             s['crate'] = {'c': list(crate[1]), 'R': F.I3}
         MB.apply_pose(body.arm, s, body.R)
+        self.cover()
+        for ob in self.worn:                                 # a long skirt hangs until the legs fold under it
+            drape(ob, folded(s))
         body.crate.hide_viewport = body.crate.hide_render = not s.get('crate')
         self.head.matrix_world = self.eyes.matrix_world = Matrix.Translation(CB.B(s['headC'])) @ CB.M3(s['Rh']).to_4x4()
         bare = self.step in ('body', 'cloth')                # not yet dressed: no added pieces, no hair, no eyes
