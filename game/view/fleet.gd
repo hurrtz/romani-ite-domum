@@ -73,6 +73,18 @@ static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, al
 static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, movement: float, alpha: float) -> void:
 	var across := axis.orthogonal()
 	across.y *= 0.56
+	# Water peels away from the travelling end, including when a
+	# fishing boat backs into its berth. The bow wave dies at rest.
+	if movement>.01:
+		for side in [-1,1]:
+			for j in 17:
+				var f:=fposmod(t*1.14+j/17.,1.)
+				var bend:=sqrt(f)*length*.43+sin(j*3.5+t*4.)*1.4
+				var crest:Vector2=p+axis*length*(.85-f*.96)+side*across*bend
+				var power:=movement*alpha*sin(PI*f)*.76
+				on.draw_line(crest.round(),(crest-axis*4.).round(),Color(FOAM,power),1.4)
+				if j%3==0:
+					on.draw_rect(Rect2((crest+side*across*4.).round(),Vector2(2,1)),Color(FOAM,power*.72))
 	for i in 12:
 		var f := fmod(t*0.62+i*0.08333,1.0)
 		var behind := p-axis*(length*(0.6+f*0.7)+f*31)

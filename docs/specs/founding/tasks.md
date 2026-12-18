@@ -12,7 +12,7 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 
 - [x] Redraw the wheat farms with consistent gable ends and entrances for all four communities.
 - [ ] Retire tool crates. Store actual tools, issue one per worker, produce a missing tool and recover it when the worker returns.
-- [ ] Rebuild the boats to match the buildings. Check all headings, wakes and boarding.
+- [x] Rebuild the boats to match the buildings. Check all headings, wakes and boarding.
 - [x] Replace granite outcrops, trees and shrubs with matching original PixelLab art. Keep trees off mineable ground.
 - [x] Redraw icons and goods in PixelLab, including a filled water bucket. Keep the same item on a carrier and beside a flag.
 - [x] In the Space overlay, keep legible size silhouettes and remove the three stripes. Distinguish terrain that admits only a flag. Keep flag placement available on buildable ground.

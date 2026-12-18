@@ -1,8 +1,9 @@
+import {canvas,furled as reef} from './sailcloth.mjs'
 import {skiff,hamper} from './fishing.mjs'
 import { palette } from './pixels.mjs'
 import {Stage} from './stage.mjs'
 import {backbone,span,stepMast} from './shipwright.mjs'
-import {boards,sailor,fittings,seams,carving} from './deck.mjs'
+import {boards,sailor,fittings,seams,carving,steering,strakes} from './deck.mjs'
 
 // A projected wooden hull with a raised bow, sheer strakes and deck furniture.
 // One function draws the fishing boat, the trading vessel and all yard stages.
@@ -16,7 +17,6 @@ const paint=[
   palette('13273a 152f45 174964 1c5d72 217e88 33a89e 6cd0b4 b5f0c3'),
   palette('451f38 621d33 802536 ab2c30 c03b24 e05c2b f38332 ffb535')
 ]
-const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
 const wave=f=>Math.sin(f*Math.PI*2/8)
 const mix=(a,b,t)=>a+(b-a)*t
 
@@ -37,7 +37,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
   const rigged=type===6?progress:1, unfurled=type===7?progress:1
   const bare=type===5||rigged<.045, furled=[0,2,4,6,8].includes(type)
   const size=small?35:merchant?53:preview?52:69
-  const beam=small?10:merchant?16:21
+  const beam=small?13:merchant?19:24
   const height=small?8:merchant?14:18
   const cosine=Math.cos(angle), sine=Math.sin(angle)
   const colour=paint[heritage], accent=heritage===3?paint[2]:colour
@@ -46,8 +46,13 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
   const rail=small?4:6
   // The axis and beam are vertical-plane lengths in a 2:1 projection.
   const at=(u,v,z)=>[u*cosine-v*sine,(u*sine+v*cosine)*.49-z]
-  const taper=u=>Math.pow(Math.max(0,1-Math.pow(Math.abs(u/size),2.3)),nordic?.78:.61)
-  const sheer=u=>height+Math.pow(Math.abs(u/size),3.7)*size*(nordic?.25:sahel?.2:jade?.14:.18)
+  // A broad transom on the trading vessels, fine ends on a longship.
+  const taper=u=>{
+    const f=u/size
+    const shoulder=Math.pow(Math.max(0,1-Math.abs(f)**2.4),nordic?.82:.61)
+    return (shoulder+(nordic?0:Math.min(0,f)**4*(small?.22:jade?.65:.47)))*(1-.14*f)
+  }
+  const sheer=u=>height+Math.pow(Math.abs(u/size),3.)*size*(nordic?.22:u<0?.045:sahel?.13:jade?.105:.145)
   const edge=(u,d,z=0)=>at(u,beam*d*taper(u),sheer(u)+z)
   const segment=(a,b,c)=>s.line(...a,...b,c)
   const polygon=(points,c,border=c)=>s.poly(points,c,border)
@@ -98,8 +103,8 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
   }
 
   function cabinHouse(){
-    const a=-size*.87,b=-size*.53,w=beam*.52
-    const base=height+3, top=height+(large?20:17)
+    const a=-size*.93,b=-size*.50,w=beam*.59
+    const base=height+3, top=height+(large?18:14)
     const side=[at(a,w,base),at(b,w,base),at(b,w,top),at(a,w,top)]
     polygon(side,cedar[3],ink)
     const short=sine>0?b:a
@@ -122,6 +127,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
     line(a-2,0,ridge+1,b+2,0,ridge+1,gold)
   }
 
+  if(build>.9)steering(s,at,plank,edge,size,small,colour)
   let outside
   if(!bare){
     if(cabin && rigged>.075)cabinHouse()
@@ -149,20 +155,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
     const bottom=-1+size*.06*ratio**4
     return at(mix(keel,u,row),d*width,mix(bottom,sheer(u)+rail,row))
   }
-  for(let j=0;j<strips;j++){
-    const r=j/(height+rail), v=(j+1)/(height+rail)
-    const band=j>height-2 && j<height+3
-    const end=Math.round(mix(-size,size,Math.min(strips-j,1)))
-    for(let i=-size;i<end;i++){
-      const texture=Math.floor((i+size+7*j)/18)%2
-      let c=cedar[clamp(2+texture+Math.floor(r*2)-(j%4===0?2:0),0,6)]
-      if(j===0)c=ink
-      if(band && !bare)c=colour[clamp(2+texture+(j%3),1,6)]
-      if(j===height-3)c=bare?cedar[6]:bronze[5]
-      if(j===height+3)c=ink
-      polygon([plank(i,r),plank(i+1,r),plank(i+1,v),plank(i,v)],c)
-    }
-  }
+  strakes(s,plank,edge,size,height,rail,small,heritage,colour,strips/(height+rail))
   if(build<.86)return
   for(const [z,c] of [[rail,ink],[rail-1,light],[rail-2,cedar[5]],[rail-3,cedar[3]]]){
     railLine(-size,deckEnd,1,z,c)
@@ -192,7 +185,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
     const [a,b]=plank(d*size,0)
     for(let i=-2;i<=2;i++)s.line(a+i,b,x+i,y-3,[ink,bronze[5],cedar[5],cedar[3],ink][i+2])
     s.line(x-2,y-3,x+2,y-3,ink)
-    if(nordic && !bare){
+    if(nordic && !bare && d>0){
       const up=small?12:19
       s.poly([[x-3,y],[x-3,y-up+5],[x+1,y-up],[x+d*8,y-up+1],[x+d*9,y-up+6],[x+2*d,y-up+6],[x+1,y]],bronze[4],ink)
       s.line(x-d,y-2,x-d,y-up+3,bronze[6])
@@ -211,7 +204,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
 // move with the cloth as the reflected light shifts across each inflated panel.
 function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview,rigged,unfurled}){
   const jade=heritage===3, lateen=heritage===1, nordic=heritage===2
-  const head=small?64:merchant?125:preview?104:139
+  const head=small?61:merchant?106:preview?103:128
   function streamer(x,y,long){
     const len=long?26:16
     for(let i=0;i<len;i++){
@@ -233,8 +226,8 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
   }
 
   function sail(x,y,w,h,top,variant=heritage) {
-    const triangle=variant===1, fan=variant===3, square=variant===2
-    const turn=Math.round(wave(frame)*2)
+    const triangle=variant===1, fan=variant===3
+    const turn=wave(frame)*1.25
     if(furled){
       const tack=span(rigged,top?.58:.785,top?.785:.96)
       if(tack<=0)return
@@ -243,14 +236,7 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
         s.line(x,y,x,y+lift*(1-tack)+6,rope)
         y+=lift*(1-tack)
       }
-      const drop=small?9:14
-      for(let i=0;i<w;i++){
-        const px=x-w*.5+i, v=y+drop-i*.17
-        const shade=fan?colour:linen
-        s.line(px,v-4,px,v+4,ink)
-        s.line(px,v-3,px,v+3,shade[4]);s.line(px,v-2,px,v+1,shade[6])
-        if(i%6===0)s.line(px,v-3,px+1,v+2,rope)
-      }
+      reef(s,x,y,w,fan?colour:linen,small)
       return
     }
     if(unfurled<1){
@@ -261,14 +247,14 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
     const tx=(u,t)=>{
       const bulge=4.5*Math.sin(Math.PI*t)+3.0*Math.sin(Math.PI*u)
       const wavelet=Math.sin(6.283*u-frame*.785+t*1.6)
-      const fullness=(bulge+turn*1.2 + wavelet*1.8)*Math.sin(Math.PI*t)
-      let span=mix(.88,1,t)*w
+      const fullness=(bulge*.62+turn*.82+wavelet*1.25)*Math.sin(Math.PI*t)
+      let span=mix(.86,1,t)*w
       let pos=x+(u-.49)*span
       let drop=t*h+(0.5-u)*w*.15+(t*t)*2.5*Math.sin(Math.PI*u)
       if(triangle){
-        span=w*(.1+.9*t)
-        pos=x+(.4-t*.8)*w+(u-.5)*span
-        drop=t*h+(1-u)*7*t
+        span=w*(.035+.965*t)
+        pos=x+(.30-t*.40)*w+(u-.5)*span
+        drop=t*h+(u-.5)*8*t
       }else if(fan){
         span=w*(.7+.3*Math.sin(t*2.15))
         pos=x+(u-.4)*span+Math.sin(t*4.2)*3
@@ -277,41 +263,11 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       return [pos+fullness, y+drop]
     }
     const inkLine=(a,b,c)=>s.line(...a,...b,c)
-    const cuts=Math.ceil(w)
-    const segments=Math.ceil(h*.7)
-    for(let j=0;j<segments;j++){
-      const t=j/segments, v=(j+1)/segments
-      for(let i=0;i<cuts;i++){
-        const u=i/cuts, next=(i+1)/cuts
-        const stripe=Math.floor(u*7)
-        const border=(t<.066 || t>.92 || u<.05 || u>.95)
-        const stitched=i%9===2||j%12===0
-        let cloth=linen
-        if(variant===0 && (border || (top&&u>.82)))cloth=colour
-        if(triangle)cloth=border||u>.72?colour:linen
-        if(square)cloth=stripe%2===0?colour:linen
-        if(fan)cloth=border?bronze:colour
-        const fold=Math.round(Math.sin(u*6.28+.3*wave(frame))*.8+Math.sin(t*Math.PI)*.65)
-        let shade=clamp(4+fold+(u<.07?-1:0)+(stitched?-1:0),1,7)
-        if(fan && j%6===0)shade=1
-        if(triangle && (Math.floor((u+t*.5)*12)%2===0) && t>.81 && t<.89)cloth=colour
-        const c=cloth[shade]
-        s.poly([tx(u,t),tx(next,t),tx(next,v),tx(u,v)],c,c)
-      }
-    }
-    // A stitched moulding on the spar, and a narrow dark hem.
-    for(let i=0;i<cuts;i++){
-      const a=i/cuts,b=(i+1)/cuts
-      inkLine(tx(a,1),tx(b,1),ink)
-      inkLine(tx(a,0),tx(b,0),ink)
-    }
-    for(let j=0;j<segments;j++){
-      const a=j/segments,b=(j+1)/segments
-      for(const side of [0,1])inkLine(tx(side,a),tx(side,b),ink)
-    }
+    canvas(s,tx,w,h,top,variant,colour,bronze,frame,unfurled)
     if(!small)seams(s,tx,w,h,top,variant,colour,linen)
     if(fan){
       for(let k=1;k<7;k++){
+        if(!top&&k>2&&k<5)continue
         const a=tx(0,k/7), b=tx(1,k/7)
         inkLine(a,b,rope);s.line(a[0],a[1]-1,b[0],b[1]-1,colour[6])
         s.dot(a[0]-1,a[1],ink)
@@ -322,21 +278,6 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       for(let k=0;k<3;k++)s.line(p2[0]-3+k,p2[1]+3,p1[0]+k,p1[1]-5,[ink,bronze[5],rope][k])
     }else{
       for(let k=0;k<3;k++)s.line(p0[0]-3,p0[1]-k,p1[0]+3,p1[1]-k,[ink,cedar[5],gold][k])
-    }
-    if(!top && !small && variant===0 && unfurled>.36){
-      const [x0,y0]=tx(.43,.5), r=Math.max(2,Math.round(w*.12*unfurled))
-      s.ellipse(x0,y0,r,r,colour[2]);s.ellipse(x0,y0,r-1,r-1,colour[4])
-      s.ellipse(x0-1,y0-1,r-3,r-3,bronze[5])
-      for(let i=0;i<10;i++){
-        const dx=Math.cos(i*.628),dy=Math.sin(i*.628)
-        s.line(x0+r*dx,y0+r*dy,x0+(r+3)*dx,y0+(r+3)*dy,colour[4])
-      }
-    }
-    if(!top && !small && jade && unfurled>.54){
-      const [x0,y0]=tx(.46,.51)
-      s.poly([[x0,y0-10],[x0+7,y0],[x0,y0+10],[x0-7,y0]],bronze[5],bronze[3])
-      s.poly([[x0,y0-6],[x0+4,y0],[x0,y0+6],[x0-4,y0]],colour[3])
-      s.ellipse(x0,y0,1,2,light)
     }
     if(!small){
       for(let side of [-1,1]){
@@ -375,14 +316,14 @@ function rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,mercha
       }
     }
     if(rigged>.93)streamer(x,y+1,!small&&!aft)
-    if(aft)sail(x-1,y+17,preview?24:30,Math.round(h*.36),true)
+    if(aft)sail(x-1,y+11,preview?24:33,Math.round(h*.37),true)
     else if(large&&!lateen&&!jade&&!nordic){
-      sail(x,y+12,Math.round(size*.54),Math.round(h*.20),true)
-      sail(x+2,y+h*.325,Math.round(size*.88),Math.round(h*.29),false)
+      sail(x,y+12,Math.round(size*.65),Math.round(h*.217),true)
+      sail(x+2,y+h*.325,Math.round(size*.92),Math.round(h*.31),false)
     }else{
-      const width=small?26:Math.round((nordic?1.09:lateen?1.02:.91)*size)
-      const tall=small?24:Math.round((lateen?.37:nordic?.394:.383)*h)
-      const centre=x+(lateen?3:2)
+      const width=small?34:Math.round((nordic?1.18:lateen?1.21:1.04)*size)
+      const tall=small?28:Math.round((lateen?.48:nordic?.42:.43)*h)
+      const centre=x+(lateen?1:2)
       sail(centre,y+(small?12:jade?24:17),width,tall,false)
     }
   }

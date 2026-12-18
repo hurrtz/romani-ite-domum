@@ -1,0 +1,33 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "Heraldic sail embroidery for each shore",
+  "width": 32,
+  "height": 32,
+  "requests": [
+    {
+      "piece": "0",
+      "image": "82c89438-6f34-5869-a44e-b2c3eaea60fa",
+      "job": "c3fe4b29-fd5f-48c8-8708-88db2934a572",
+      "seed": 98544
+    },
+    {
+      "piece": "1",
+      "image": "3f24e73f-e4fa-5b69-8121-d801d75d0c18",
+      "job": "50302769-1c87-48af-9e1b-bf3974081ee3",
+      "seed": 98545
+    },
+    {
+      "piece": "2",
+      "image": "80586713-4df5-549f-aa19-6c51dd1df952",
+      "job": "9589ea0f-447f-4643-8672-e96f80ba7f74",
+      "seed": 98546
+    },
+    {
+      "piece": "3",
+      "image": "2787779d-0b02-527b-b41b-7e628786db0a",
+      "job": "0e295686-5674-4f4f-ab43-fbcf093e6f74",
+      "seed": 98547
+    }
+  ]
+}

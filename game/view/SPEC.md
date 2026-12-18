@@ -128,3 +128,5 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 **Decision · 2026-12-18.** Show the decks going up before anyone climbs, the braced roof timbers turning upright after the walls and the scaffold coming down after the last descent. Each mallet strike at ground level can scatter shavings. The roof and the builders advance together, even across a save and reload.
 
 **Decision · 2026-12-18.** The site map uses an amber pennant on flag-only sites. Show the largest available roof everywhere else. Suppress geological signs while reading the map.
+
+On the water, keep the raised stern, lanterns and overlapping strakes legible against reflections. Show a small wave at the moving bow. Read the community by its sails even against a crowded quay. Keep the crew, line and loading tackle in contact through each step of the voyage.

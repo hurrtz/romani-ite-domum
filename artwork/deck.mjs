@@ -204,3 +204,96 @@ export function carving(s,x,y,d,small,colours){
     for(let i=0;i<rise-9;i+=3)stripe(-4,15+i*2,0,13+i*2,i%2?gold:shade)
   }))
 }
+
+// A ship carries real steering gear. The hanging rudder shares the
+// sternpost and the long tiller ends under the helmsman's hand.
+export function steering(s,at,plank,edge,size,small,colour){
+  s.fine(()=>{
+    const aft=plank(-size,.04)
+    const head=edge(-size,0,3)
+    const blade=[aft,[aft[0]-8,aft[1]+1],[aft[0]-6,aft[1]-9],head]
+    s.poly(blade.map(pix),cedar,ink)
+    cord(s,blade[1],blade[2],oak)
+    cord(s,blade[2],head,sun)
+    const top=pix(head)
+    const lamp=(x,y)=>{
+      s.rect(x-4,y-8,9,13,ink)
+      s.rect(x-3,y-7,7,10,cedar)
+      s.rect(x-2,y-6,5,8,0xff963a)
+      s.rect(x-1,y-5,2,6,0xfff0a2)
+      s.line(x-4,y-9,x+4,y-9,gold)
+      s.poly([[x-5,y-10],[x,y-14],[x+5,y-10]],colour[4],ink)
+      s.dot(x,y-14,light)
+    }
+    if(!small)lamp(top[0],top[1]-2)
+    for(let i=0;i<2;i++){
+      const v=.48-i*.21
+      const [x,y]=pix(plank(-size,v))
+      s.line(x-7,y+1,x+6,y-2,ink)
+      s.line(x-6,y+2,x+6,y-1,gold)
+      s.dot(x,y,light)
+    }
+    const tiller=(u,z)=>{
+      const p=at(u,0,z)
+      cord(s,p,at(-size*.96,0,z+1),sun)
+    }
+    if(small)tiller(-17,14)
+  })
+}
+
+// Long clinker overlaps lead the eye along the waterline. The planks
+// shorten with each course toward the keel. Lashings and rowlocks sit
+// on the near gunwale, clear of the cargo and the casting arm.
+export function strakes(s,plank,edge,size,h,rail,small,heritage,colour,build){
+  const frames=h+rail
+  const timber=[
+    [0x301f2a,0x522736,0x743135,0x974136,0xb35b37,0xc97942,0xe29b55,0xf5bd77],
+    [0x282036,0x42263b,0x563443,0x844535,0xa9693e,0xc78952,0xe7ab67,0xffd692],
+    [0x232035,0x39263a,0x56313a,0x6c4038,0x885637,0xae7245,0xc99454,0xebb564],
+    [0x2d1e2b,0x4c2631,0x732f32,0x943236,0xb84d33,0xcf7046,0xe39c51,0xfbbc71]
+  ][heritage]
+  const n=Math.floor(size*2)
+  const lap=(j,k)=>pix(plank(j,k/(2*frames)))
+  s.fine(()=>{
+    for(let k=0;k<2*frames*build;k++){
+      const limit=Math.round(-n+2*n*Math.min(2*frames*build-k,1))
+      const course=Math.floor(k/7)
+      for(let j=-n;j<limit;j++){
+        const point=lap(j*.5,k),next=lap(j*.5+.5,k)
+        const joint=(j+n+course*23)%52
+        const base=2+Math.floor(k/frames*1.6)+Math.floor(Math.sin(j*.031+course)*.85+.5)
+        const index=Math.max(1,Math.min(7,base+[0,2,1,1,1,0,-1][k%7]))
+        const c=k<2?ink:joint===0?timber[1]:k%7===2&&joint===3?gold:timber[index]
+        s.poly([point,next,lap(j*.5+.5,k+1),lap(j*.5,k+1)],c)
+      }
+    }
+    if(build<1)return
+    for(let j=-n+1;j<n;j++){
+      const p=j*.5
+      for(let k=0;k<7;k++){
+        const shade=[ink,colour[2],colour[4],colour[4],colour[5],colour[2],ink][k]
+        s.line(...lap(p,2*h-3+k),...lap(p+.5,2*h-3+k),shade)
+      }
+      if((j+n)%18===3){
+        const [x,y]=lap(p,2*h)
+        s.ellipse(x,y,2,2,ink);s.ellipse(x,y,1,1,gold);s.dot(x,y-1,light)
+      }
+      const foot=pix(plank(p,0))
+      if((j+n)%11<6)s.line(...foot,...pix(plank(p+.5,0)),0x91cfbc,175)
+    }
+    if(small){
+      // A spare oar lies across the thwarts on two leather straps.
+      const a=edge(-size*.68,.95,rail+2),b=edge(.49*size,.96,rail+2)
+      cord(s,a,b,sun)
+      const [x,y]=pix(b)
+      const bow=pix(edge(.76*size,1,rail+2))
+      s.poly([[x,y-2],[x,y+2],[bow[0],bow[1]+3],[bow[0],bow[1]-3]],oak,ink)
+      s.line(x,y-1,bow[0]-1,bow[1]-2,light)
+      for(const u of [-.4,.29]){
+        const a=pix(edge(u*size,1,rail+3))
+        s.line(a[0],a[1]-1,a[0],a[1]+8,tar)
+        s.line(a[0]-1,a[1],a[0]-1,a[1]+6,rope)
+      }
+    }
+  })
+}
