@@ -317,6 +317,8 @@ func tools() -> void:
 		"build":
 			placement(x,y,w)
 			return
+		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
+		"survey": info="Choose striped ground for a survey   ·   The geologist will leave a marker"
 		"plots": info="Choose a plot   ·   S  Small      M  Medium      L  Large   ·   P to hide"
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
@@ -341,6 +343,13 @@ func tools() -> void:
 
 func world_tip() -> void:
 	var cell: int = game.hover
+	if game.tool=="scout":
+		tooltip("Send a scout here  ·  Right-click cancels",pointer,MINT)
+		return
+	if game.tool=="survey":
+		var issue:String=sim.Patrol.issue(sim,game.origin_flag,"survey",cell)
+		tooltip(issue if issue else "Test this plot for iron or copper",pointer,ORANGE if issue else MINT)
+		return
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return
@@ -390,6 +399,10 @@ func world_tip() -> void:
 		if sim.sections.flags.has(cell):
 			surface = sim.sections.flags[cell] + " flag  ·  " + surface
 		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
+	elif sim.s.get("assays",{}).has(cell):
+		tooltip(sim.Geology.LABEL[sim.s.assays[cell]]+" seam  ·  Surveyed",pointer,GOLD)
+	elif sim.veins.has(cell) and sim.s.land.get(cell)=="":
+		tooltip("Mountain ground  ·  Send a geologist from a flag",pointer)
 	elif sim.s.stumps.has(cell):
 		tooltip("Clearing  ·  Available for building or planting",pointer,MINT)
 	elif sim.s.land.get(cell) in ["tree", "rock"]:

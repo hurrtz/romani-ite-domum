@@ -48,7 +48,13 @@ func refresh(town, life, version:=0) -> void:
 	for cell in routes:
 		if routes[cell].size()<2:continue
 		var path:Array=routes[cell]
-		if town.s.sites[path.front()].kind=="quarry":
+		if not town.s.sites.has(path.front()):
+			var points:=PackedVector2Array()
+			for n in path:
+				if not town.sees(n):break
+				points.append(G.pos(n))
+			if points.size()>=2:trails[cell]=points
+		elif town.s.sites[path.front()].kind=="quarry":
 			trails[cell]=town.Granite.route(town.s,path)
 		elif life.tours.has(cell):trails[cell]=life.tours[cell]
 		else:trails[cell]=feet(town.s,path)

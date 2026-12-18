@@ -25,7 +25,7 @@ func run() -> void:
 	assert(game.modal=="chart" and chart.pin==G.HOME and chart.places.is_empty())
 	test_labels(chart.box)
 	for cell in sim.s.landmarks:
-		assert(chart.title(sim,cell)==("Meadow" if sim.sees(cell) else "Unexplored"))
+		assert(chart.title(sim,cell)==(("Mountain ground" if sim.veins.has(cell) else "Meadow") if sim.sees(cell) else "Unexplored"))
 	for cell in sim.s.land:
 		select(cell)
 	press(KEY_2)

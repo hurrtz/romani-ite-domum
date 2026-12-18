@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Patrol=preload("../core/patrol.gd")
 const Relief=preload("../core/relief.gd")
 const G=preload("../core/grid.gd")
 const Residents=preload("../core/residents.gd")
@@ -43,10 +44,11 @@ static func role(kind: String, i: int, team: int) -> int:
 	return Workshop.ROLE.get(kind,OUTDOORS.get(kind,-1))
 
 static func team(p: Dictionary) -> int:
-	if p.duty=="shop": return Workers.SHOP
+	if p.duty in ["shop","field"]: return Workers.SHOP
 	return Workers.RETURN if p.phase=="back" else Workers.BUILD
 
 static func station(s: Dictionary,p: Dictionary) -> Vector2:
+	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
 		return PLACES[p.seat]
 	if p.duty=="build":
@@ -144,6 +146,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	if p.phase=="collect": return G.pos(G.HOME)+Doors.entry(s,G.HOME)
 	if p.phase=="idle": return G.pos(p.home)+stop(s,p,p.home)
+	if p.phase=="ready" and p.get("duty")=="field":return Patrol.motion(s,s.patrols[p.site],alpha)
 	if p.path.is_empty(): return G.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,1.7 if p.home==G.HOME else Residents.PACE)
 	return point(s,p,u)
@@ -156,7 +159,7 @@ static func collect(on, items: Array) -> void:
 		var animal: bool=p.home==G.HOME
 		if p.phase in ["carry","watch","idle"] or p.since>s.tick:
 			continue
-		if p.phase=="ready" and not animal and p.duty!="flag":
+		if p.phase=="ready" and not animal and p.duty not in ["flag","field"]:
 			# A trainee takes the third workshop seat just like the two
 			# trainers. Once present the yard owns their only drawing.
 			continue
@@ -193,13 +196,17 @@ static func collect(on, items: Array) -> void:
 			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==G.pos(p.site)+Doors.entry(s,p.site):
 				Doors.open_gate(on,p.site,1.)
 				continue
+		elif not animal and p.duty=="field" and p.phase=="ready":
+			var trip:Dictionary=s.patrols[p.site]
+			facing=Brigade.facing(Patrol.motion(s,trip,alpha+.05)-loc)
+			beat=floori((s.tick+alpha)*1.25)%8
 		elif p.phase=="collect":
 			Doors.open_gate(on,G.HOME,1.0)
 			continue
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat])
 			continue
-		if p.duty!="flag":
+		if p.duty not in ["flag","field"]:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
 				on.staff.register(key,loc,Relief.lift(s,loc))
@@ -230,6 +237,7 @@ static func draw(on, item: Array) -> void:
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
 		return
 	var model: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
+	if p.duty=="field" and p.phase=="ready":walking=s.patrols[p.site].phase!="work"
 	var porter: bool=p.duty=="flag"
 	if not porter and (p.tool or p.role==Residents.Trades.WATER):
 		model=role(p.kind,p.seat,team(p))
@@ -242,6 +250,9 @@ static func draw(on, item: Array) -> void:
 	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	if p.tool and not porter and walking:
 		pose=Pen.Pose.LADEN
+	if p.duty=="field" and p.phase=="ready" and not walking:
+		pose=Pen.Pose.STRIKE if p.role=="Geologist" else Pen.Pose.GREET
+		beat=floori((s.tick+on.fraction)*.63)%8
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
 	if pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

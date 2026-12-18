@@ -96,6 +96,27 @@ func diamond(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	ring.append(ring[0])
 	draw_polyline(ring,color,thickness,true)
 
+func mountain(sim,cell:int,show_all:bool) -> void:
+	var sample:String=sim.s.get("assays",{}).get(cell,"")
+	if not sample and not show_all:return
+	if not sim.sees(cell) or sim.s.land[cell]!="" or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
+	var p:=pin_at(cell)
+	if sample:
+		var gem:="malachite" if sample=="copperpit" else "ore"
+		var tone:=Color("8de2c4") if gem=="malachite" else Color("f6ae75")
+		draw_line(p,p-Vector2(0,20),Color("352632"),5.)
+		draw_line(p,p-Vector2(0,20),Color("e1aa6d"),2.)
+		draw_circle(p-Vector2(0,21),14.,Color("20323b"))
+		draw_arc(p-Vector2(0,21),13.,0.,TAU,20,tone,1.8,true)
+		Pen.icon(self,gem,p-Vector2(0,21),22.)
+	else:
+		var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
+		draw_colored_polygon(base,Color("282337cd"))
+		draw_polyline(base,Color("ffe7ba"),1.5,true)
+		for j in [-1,0,1]:
+			var at:=p+Vector2(j*7,0)
+			draw_line(at+Vector2(-2,4),at+Vector2(2,-4),Color("ffd086"),2.6)
+
 func _draw() -> void:
 	if not game or game.hidden_ui:
 		return
@@ -119,6 +140,18 @@ func _draw() -> void:
 		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
 		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
 		Pen.icon(self,"sapling",root-Vector2(0,20),19)
+	var mining:bool=game.tool=="survey" or game.kind in sim.Geology.MINES or game.tool=="plots" or game.palette
+	if mining:
+		for n in sim.s.sight:
+			if sim.veins.has(n):mountain(sim,n,true)
+	else:
+		for n in sim.s.get("assays",{}):mountain(sim,n,false)
+	if game.tool in ["scout","survey"]:
+		diamond(game.origin_flag,Color("ffe16d"),2.6,true)
+		if cell>=0:
+			var ok:bool=game.tool=="scout" or sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
+			diamond(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
+		return
 	if game.tool=="plant":
 		nursery(sim,game.nursery,cell)
 		return
@@ -134,7 +167,7 @@ func _draw() -> void:
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
 			if candidates.has(n):
-				SiteMark.draw(self,origin,candidates[n],game.magnification,game.hud.heavy)
+				SiteMark.draw(self,origin+Vector2(24,7) if sim.veins.has(n) and mining else origin,candidates[n],game.magnification,game.hud.heavy)
 			elif game.tool in ["road","marker"]:
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))

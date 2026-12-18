@@ -8,7 +8,7 @@ func run() -> void:
 	var site := G.at(-2,0)
 	var stone := G.at(0,-2)
 	game.magnification = 1.8
-	for kind in ["lodge","quarry","apiary","mine","pan"]:
+	for kind in ["lodge","quarry","apiary","pan"]:
 		var cell := site if kind in ["lodge","apiary"] else stone
 		game.act("choose/"+kind)
 		game.center = G.pos(cell)

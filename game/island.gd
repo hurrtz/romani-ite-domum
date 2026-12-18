@@ -83,6 +83,7 @@ var auto_elapsed := 0.0
 var save_issue := ""
 var palette := false
 var chosen_plot := -1
+var origin_flag := -1
 var group := "Craft"
 var tool := ""
 var kind := ""
@@ -424,7 +425,7 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
+	plans.z_index = 3 if tool=="scout" else 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.citizen=citizen
 	world.life.parcel=shipment.key
 	world.life.subject = resident if not hidden_ui or follow else -1
@@ -484,6 +485,7 @@ func reset_tools() -> void:
 	workforce.clear(self)
 	palette = false
 	chosen_plot = -1
+	origin_flag = -1
 	selected = -1
 	suggested = -1
 	resident = -1
@@ -606,7 +608,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","plots","atplot","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
+	if watching and parts[0] in ["fairs","host","withdraw","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","quota","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","recruit"]:
 		tell("Return to your island to make changes")
 		return
 	match parts[0]:
@@ -645,6 +647,17 @@ func act(command: String) -> void:
 		"mode","seed","culture","option":
 			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"close", "dismiss": cancel()
+		"trail":
+			if arg not in Sim.Patrol.ROLES or not sim.s.posts.has(selected):return
+			if not sim.linked.has(selected):
+				tell("Choose a flag connected to the Hall")
+				return
+			var flag:=selected
+			reset_tools()
+			origin_flag=flag
+			tool=arg
+		"recallfield":
+			sim.Patrol.recall(sim,selected)
 		"plots":
 			var open:=tool!="plots"
 			reset_tools()
@@ -960,6 +973,15 @@ func world_click(cell: int, repeat: bool) -> void:
 		return
 	var reason := ""
 	match tool:
+		"scout","survey":
+			reason=sim.Patrol.order(sim,origin_flag,tool,cell)
+			if not reason:
+				var origin:=origin_flag
+				var trip:Dictionary=sim.s.patrols[origin]
+				tell(trip.problem if trip.problem else Sim.Patrol.ROLES[tool]+" called to the flag")
+				sound.cue("place")
+				reset_tools()
+				selected=origin
 		"plant":
 			if sim.s.plots.get(cell)==nursery:
 				reason = sim.Forester.cancel(sim,cell)

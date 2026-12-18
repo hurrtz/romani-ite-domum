@@ -144,6 +144,8 @@ func title(sim, cell: int) -> String:
 		return "Stone road" if s.paving.has(cell) else "Dirt road"
 	if known(s,cell):
 		return Atlas.NAMES[s.landmarks[cell].id]
+	if s.get("assays",{}).has(cell):return sim.Geology.LABEL[s.assays[cell]]+" seam"
+	if sim.veins.has(cell) and not s.land[cell]:return "Mountain ground"
 	if s.land[cell]=="rock":
 		return "Granite"
 	if s.stumps.has(cell):return "Clearing"
@@ -482,6 +484,19 @@ func detail(on,p: Vector2) -> void:
 		if not on.game.watching:
 			command = "landmark/%d"%pin
 			action = "Visit council"
+	elif sim.sees(pin) and sim.veins.has(pin) and not s.land[pin]:
+		var ore:String=s.get("assays",{}).get(pin,"")
+		if ore:
+			Pen.icon(on,"ore" if ore=="mine" else "malachite",spot.get_center(),63.)
+			status="Surveyed by a geologist"
+			description="Build a "+Book.NAMES[ore].to_lower()+" here once the site is within your border."
+			if not on.game.watching and sim.territory.has(pin):
+				command="choose/"+ore
+				action="Plan mine"
+		else:
+			Pen.icon(on,"chart",spot.get_center(),64.)
+			status="Unsurveyed"
+			description="Send a geologist from a flag to test the ground before building a mine."
 	elif not sim.sees(pin):
 		Pen.icon(on,"chart",spot.get_center(),74)
 		status="Out of sight" if sim.charted(pin) else "Unexplored"

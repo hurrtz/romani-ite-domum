@@ -49,7 +49,7 @@ const LESSONS := [
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
-		["mine","ore","Feed the miners","Put an iron mine beside a rock outcrop. The miners take one loaf underground and return with two loads of ore. A charcoal kiln burns logs to supply the foundry."],
+		["mine","ore","Feed the miners","Select a connected flag, send a geologist to striped ground and look for the iron marker. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
 		["smith","tools","Make tools","Smelt ore with charcoal to make iron. The toolsmith fits two handles from one plank to make a pair of tools. Save some for the barracks and citadel."],
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
 	],
@@ -114,7 +114,7 @@ const LESSONS := [
 		["loft","pennant","Raise the pennants","At the signal loft, a dyed bolt and one iron fitting make two pennants. Save wool for the tailor. One wool and another bolt make two fine coats for the Dyers’ Parade."]
 	],
 	[
-		["copperpit","malachite","Find copper ore","Choose Metal and put a copper mine by rock. One ale supplies a trip for two loads of ore. Each load takes two carriers or a mule. Build the copper works under Science."],
+		["copperpit","malachite","Find copper ore","Send a geologist from a flag, then place a mine on proven copper. One ale supplies a trip for two loads of ore. Build the copper works under Science."],
 		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and charcoal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
 		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
 	],
