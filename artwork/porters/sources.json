@@ -1,0 +1,739 @@
+{
+ "about": "Carriers under a load, rendered in Blender from the characters Jack and Jill of \"Body Mechanics Rigs.blend\", dressed and posed by the scripts in the townsfolk prototype (blender/game_cast.py, game_build.py, game_pack.mjs). The pictures are inputs: the art build only packs them.",
+ "cell": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  86
+ ],
+ "density": 2,
+ "unit": 1.75,
+ "directions": [
+  1,
+  7,
+  3,
+  5
+ ],
+ "clips": [
+  [
+   "carry",
+   8
+  ],
+  [
+   "lift",
+   4
+  ],
+  [
+   "haul",
+   8
+  ],
+  [
+   "lower",
+   4
+  ]
+ ],
+ "laden": [
+  "carry",
+  "lift",
+  "haul",
+  "lower"
+ ],
+ "sheets": {
+  "aurelia": {
+   "nation": 0,
+   "bodies": "aurelia.png",
+   "near": "aurelia-near.png",
+   "people": [
+    {
+     "slot": 0,
+     "resident": 1,
+     "body": "Jill"
+    },
+    {
+     "slot": 1,
+     "resident": 0,
+     "body": "Jack"
+    },
+    {
+     "slot": 2,
+     "resident": 3,
+     "body": "Jill"
+    },
+    {
+     "slot": 3,
+     "resident": 2,
+     "body": "Jack"
+    },
+    {
+     "slot": 4,
+     "resident": 4,
+     "body": "Jill"
+    },
+    {
+     "slot": 5,
+     "resident": 5,
+     "body": "Jack"
+    },
+    {
+     "slot": 6,
+     "resident": 12,
+     "body": "Jill"
+    },
+    {
+     "slot": 7,
+     "resident": 13,
+     "body": "Jack"
+    },
+    {
+     "slot": 8,
+     "resident": 14,
+     "body": "Jill"
+    },
+    {
+     "slot": 9,
+     "resident": 15,
+     "body": "Jack"
+    },
+    {
+     "slot": 10,
+     "resident": 16,
+     "body": "Jill"
+    },
+    {
+     "slot": 11,
+     "resident": 17,
+     "body": "Jack"
+    }
+   ]
+  },
+  "saffron": {
+   "nation": 1,
+   "bodies": "saffron.png",
+   "near": "saffron-near.png",
+   "people": [
+    {
+     "slot": 0,
+     "resident": 1,
+     "body": "Jill"
+    },
+    {
+     "slot": 1,
+     "resident": 0,
+     "body": "Jack"
+    },
+    {
+     "slot": 2,
+     "resident": 3,
+     "body": "Jill"
+    },
+    {
+     "slot": 3,
+     "resident": 2,
+     "body": "Jack"
+    },
+    {
+     "slot": 4,
+     "resident": 4,
+     "body": "Jill"
+    },
+    {
+     "slot": 5,
+     "resident": 5,
+     "body": "Jack"
+    },
+    {
+     "slot": 6,
+     "resident": 12,
+     "body": "Jill"
+    },
+    {
+     "slot": 7,
+     "resident": 13,
+     "body": "Jack"
+    },
+    {
+     "slot": 8,
+     "resident": 14,
+     "body": "Jill"
+    },
+    {
+     "slot": 9,
+     "resident": 15,
+     "body": "Jack"
+    },
+    {
+     "slot": 10,
+     "resident": 16,
+     "body": "Jill"
+    },
+    {
+     "slot": 11,
+     "resident": 17,
+     "body": "Jack"
+    }
+   ]
+  },
+  "fjord": {
+   "nation": 2,
+   "bodies": "fjord.png",
+   "near": "fjord-near.png",
+   "people": [
+    {
+     "slot": 0,
+     "resident": 1,
+     "body": "Jill"
+    },
+    {
+     "slot": 1,
+     "resident": 0,
+     "body": "Jack"
+    },
+    {
+     "slot": 2,
+     "resident": 3,
+     "body": "Jill"
+    },
+    {
+     "slot": 3,
+     "resident": 2,
+     "body": "Jack"
+    },
+    {
+     "slot": 4,
+     "resident": 4,
+     "body": "Jill"
+    },
+    {
+     "slot": 5,
+     "resident": 5,
+     "body": "Jack"
+    },
+    {
+     "slot": 6,
+     "resident": 12,
+     "body": "Jill"
+    },
+    {
+     "slot": 7,
+     "resident": 13,
+     "body": "Jack"
+    },
+    {
+     "slot": 8,
+     "resident": 14,
+     "body": "Jill"
+    },
+    {
+     "slot": 9,
+     "resident": 15,
+     "body": "Jack"
+    },
+    {
+     "slot": 10,
+     "resident": 16,
+     "body": "Jill"
+    },
+    {
+     "slot": 11,
+     "resident": 17,
+     "body": "Jack"
+    }
+   ]
+  },
+  "jade": {
+   "nation": 3,
+   "bodies": "jade.png",
+   "near": "jade-near.png",
+   "people": [
+    {
+     "slot": 0,
+     "resident": 1,
+     "body": "Jill"
+    },
+    {
+     "slot": 1,
+     "resident": 0,
+     "body": "Jack"
+    },
+    {
+     "slot": 2,
+     "resident": 3,
+     "body": "Jill"
+    },
+    {
+     "slot": 3,
+     "resident": 2,
+     "body": "Jack"
+    },
+    {
+     "slot": 4,
+     "resident": 4,
+     "body": "Jill"
+    },
+    {
+     "slot": 5,
+     "resident": 5,
+     "body": "Jack"
+    },
+    {
+     "slot": 6,
+     "resident": 12,
+     "body": "Jill"
+    },
+    {
+     "slot": 7,
+     "resident": 13,
+     "body": "Jack"
+    },
+    {
+     "slot": 8,
+     "resident": 14,
+     "body": "Jill"
+    },
+    {
+     "slot": 9,
+     "resident": 15,
+     "body": "Jack"
+    },
+    {
+     "slot": 10,
+     "resident": 16,
+     "body": "Jill"
+    },
+    {
+     "slot": 11,
+     "resident": 17,
+     "body": "Jack"
+    }
+   ]
+  }
+ },
+ "holds": {
+  "carry": [
+   [
+    [
+     5.5,
+     -18
+    ],
+    [
+     5.5,
+     -17.5
+    ],
+    [
+     5.5,
+     -18
+    ],
+    [
+     5.5,
+     -18.5
+    ],
+    [
+     5.5,
+     -18
+    ],
+    [
+     5.5,
+     -17.5
+    ],
+    [
+     5.5,
+     -18
+    ],
+    [
+     5.5,
+     -18.5
+    ]
+   ],
+   [
+    [
+     -5.5,
+     -18
+    ],
+    [
+     -5.5,
+     -17.5
+    ],
+    [
+     -5.5,
+     -18
+    ],
+    [
+     -5.5,
+     -18.5
+    ],
+    [
+     -5.5,
+     -18
+    ],
+    [
+     -5.5,
+     -17.5
+    ],
+    [
+     -5.5,
+     -18
+    ],
+    [
+     -5.5,
+     -18.5
+    ]
+   ],
+   [
+    [
+     5.5,
+     -23.5
+    ],
+    [
+     5.5,
+     -23
+    ],
+    [
+     5.5,
+     -23.5
+    ],
+    [
+     5.5,
+     -24
+    ],
+    [
+     5.5,
+     -23.5
+    ],
+    [
+     5.5,
+     -23
+    ],
+    [
+     5.5,
+     -23.5
+    ],
+    [
+     5.5,
+     -24
+    ]
+   ],
+   [
+    [
+     -5.5,
+     -23.5
+    ],
+    [
+     -5.5,
+     -23
+    ],
+    [
+     -5.5,
+     -23.5
+    ],
+    [
+     -5.5,
+     -24
+    ],
+    [
+     -5.5,
+     -23.5
+    ],
+    [
+     -5.5,
+     -23
+    ],
+    [
+     -5.5,
+     -23.5
+    ],
+    [
+     -5.5,
+     -24
+    ]
+   ]
+  ],
+  "lift": [
+   [
+    [
+     6,
+     -14.5
+    ],
+    [
+     6.5,
+     -10.5
+    ],
+    [
+     7,
+     -6.5
+    ],
+    [
+     7.5,
+     -2
+    ]
+   ],
+   [
+    [
+     -6,
+     -14.5
+    ],
+    [
+     -6.5,
+     -10.5
+    ],
+    [
+     -7,
+     -6.5
+    ],
+    [
+     -7.5,
+     -2
+    ]
+   ],
+   [
+    [
+     6,
+     -21
+    ],
+    [
+     6.5,
+     -17
+    ],
+    [
+     7,
+     -13.5
+    ],
+    [
+     7.5,
+     -10
+    ]
+   ],
+   [
+    [
+     -6,
+     -21
+    ],
+    [
+     -6.5,
+     -17
+    ],
+    [
+     -7,
+     -13.5
+    ],
+    [
+     -7.5,
+     -10
+    ]
+   ]
+  ],
+  "haul": [
+   [
+    [
+     -1.5,
+     -13
+    ],
+    [
+     -1.5,
+     -12.5
+    ],
+    [
+     -1.5,
+     -13
+    ],
+    [
+     -1.5,
+     -13.5
+    ],
+    [
+     -1.5,
+     -13
+    ],
+    [
+     -1.5,
+     -12.5
+    ],
+    [
+     -1.5,
+     -13
+    ],
+    [
+     -1.5,
+     -13.5
+    ]
+   ],
+   [
+    [
+     1.5,
+     -13
+    ],
+    [
+     1.5,
+     -12.5
+    ],
+    [
+     1.5,
+     -13
+    ],
+    [
+     1.5,
+     -13.5
+    ],
+    [
+     1.5,
+     -13
+    ],
+    [
+     1.5,
+     -12.5
+    ],
+    [
+     1.5,
+     -13
+    ],
+    [
+     1.5,
+     -13.5
+    ]
+   ],
+   [
+    [
+     4,
+     -14.5
+    ],
+    [
+     4,
+     -14
+    ],
+    [
+     4,
+     -14.5
+    ],
+    [
+     4,
+     -15
+    ],
+    [
+     4,
+     -14.5
+    ],
+    [
+     4,
+     -14
+    ],
+    [
+     4,
+     -14.5
+    ],
+    [
+     4,
+     -15
+    ]
+   ],
+   [
+    [
+     -4,
+     -14.5
+    ],
+    [
+     -4,
+     -14
+    ],
+    [
+     -4,
+     -14.5
+    ],
+    [
+     -4,
+     -15
+    ],
+    [
+     -4,
+     -14.5
+    ],
+    [
+     -4,
+     -14
+    ],
+    [
+     -4,
+     -14.5
+    ],
+    [
+     -4,
+     -15
+    ]
+   ]
+  ],
+  "lower": [
+   [
+    [
+     -1.5,
+     -11.5
+    ],
+    [
+     -1.5,
+     -8.5
+    ],
+    [
+     -1.5,
+     -6
+    ],
+    [
+     -1.5,
+     -3
+    ]
+   ],
+   [
+    [
+     1.5,
+     -11.5
+    ],
+    [
+     1.5,
+     -8.5
+    ],
+    [
+     1.5,
+     -6
+    ],
+    [
+     1.5,
+     -3
+    ]
+   ],
+   [
+    [
+     4.5,
+     -13
+    ],
+    [
+     5,
+     -10.5
+    ],
+    [
+     5.5,
+     -8
+    ],
+    [
+     6,
+     -5.5
+    ]
+   ],
+   [
+    [
+     -4.5,
+     -13
+    ],
+    [
+     -5,
+     -10.5
+    ],
+    [
+     -5.5,
+     -8
+    ],
+    [
+     -6,
+     -5.5
+    ]
+   ]
+  ]
+ }
+}
