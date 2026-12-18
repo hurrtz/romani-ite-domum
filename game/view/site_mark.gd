@@ -1,6 +1,6 @@
 extends RefCounted
 
-# A cottage, a tall guildhall and a pair of towers. The roofs are
+# A cottage, a tall guildhall a pair of towers and a domed court. The roofs are
 # distinguishable in silhouette, including on the smallest site cards.
 const SHAPES:=[
 	[],
@@ -46,9 +46,27 @@ const SHAPES:=[
 		".owdwdddddwdwo.",
 		".obbbdddddbbbo.",
 		".ooooooooooooo.",
+	],[
+		"........o........",
+		".......oho.......",
+		"......ohhao......",
+		".....ohhaaao.....",
+		"..o.ohhhaaaao.o..",
+		".ohohhaaaaassobo.",
+		".oaoooooooooooso.",
+		"ohhooowwwwwooosso",
+		"ohaowwwooowwwosso",
+		"osoowooooooowooso",
+		".owowwodddowwowo.",
+		".owowwodddowwowo.",
+		".owowwodddowwowo.",
+		".obobbodddobbobo.",
+		".ooooooooooooooo.",
+		"oowwwwwwwwwwwwwoo",
+		"ooooooooooooooooo",
 	]
 ]
-const ROOFS:=[[],["ccffdf","61d99d","22816f"],["fffbc0","ffbf53","bd632e"],["fff5ff","c2acff","7256ac"]]
+const ROOFS:=[[],["ccffdf","61d99d","22816f"],["fffbc0","ffbf53","bd632e"],["fff5ff","c2acff","7256ac"],["fff6c1","ff806f","b53c52"]]
 static var textures:={}
 
 static func texture(category:int) -> Texture2D:

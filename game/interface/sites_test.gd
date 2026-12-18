@@ -17,7 +17,7 @@ func run() -> void:
 	assert(game.tool=="plots" and game.speed==0)
 	await frame("survey")
 	var ground:Dictionary=game.plans.plots(sim,"",game.auto_road)
-	var total:=[0,0,0,0]
+	var total:=[0,0,0,0,0]
 	for site in sim.territory:
 		assert(ground.has(site)==sim.can_build(site,"well",game.auto_road).is_empty())
 		if ground.has(site):
@@ -67,6 +67,6 @@ func run() -> void:
 	assert(game.tool=="" and game.chosen_plot<0)
 	game.act("choose/terrace")
 	await frame("large")
-	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)==3)
+	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)>=3)
 	print("PASS Space and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()

@@ -130,8 +130,33 @@ func terrace() -> void:
 	assert(saved.capacity(cell)==Size.LARGE and saved.build(cell,"fort")=="")
 	print("PASS levelling a well leaves a larger foundation through salvage and reload")
 
+func reservations() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var special:=G.at(3,3)
+	var other:=G.at(3,4)
+	assert(sim.capacity(special)==Size.SPECIAL and sim.capacity(other)==Size.SPECIAL)
+	for kind in ["well","saw","fort"]:assert(sim.can_build(special,kind,false)=="")
+	assert(sim.build(special,"terrace",false,1)=="")
+	assert(not sim.connected(special))
+	assert(sim.capacity(other)==Size.MEDIUM and sim.can_build(other,"fort",false).begins_with("Too close"))
+	var saved:=Town.new()
+	saved.restore(bytes_to_var(var_to_bytes(sim.s)))
+	assert(saved.capacity(other)==Size.MEDIUM)
+	assert(saved.retire(special)=="" and saved.capacity(other)>=Size.LARGE)
+	# An occupied site two plots away constrains the widest buildings
+	# even when there is a clear gap between the two doorways.
+	sim.begin(144,"village")
+	assert(sim.build(G.at(3,5),"well",false,-1)=="")
+	assert(sim.capacity(special)==Size.LARGE)
+	assert(sim.retire(G.at(3,5))=="" and sim.capacity(special)==Size.SPECIAL)
+	assert(sim.pave(G.at(1,3),other)=="")
+	assert(sim.capacity(special)<Size.SPECIAL)
+	print("PASS adjacent plans, demolition, second ring, road clearance and reload")
+
 func _init() -> void:
 	sizes()
+	reservations()
 	crowding()
 	neighbours()
 	hall()

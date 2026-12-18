@@ -405,7 +405,7 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 # A second landing includes a real founding household sharing the
 # flag. Prefer a terrace, then a smaller house where space is tight.
 func landing(cell:int) -> Dictionary:
-	if s.has("second") or territory.has(cell) or not sees(cell) or capacity(cell)!=Blueprint.Size.LARGE:return {}
+	if s.has("second") or territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
 	var busy:={}
 	for trail in field_trips().values():
 		for point in trail:busy[point]=true
@@ -417,7 +417,7 @@ func landing(cell:int) -> Dictionary:
 		for side in G.STEPS:
 			var home:int=flag+side
 			if home==cell or busy.has(home) or s.landmarks.has(home):continue
-			var room:=capacity(home)
+			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
 			if G.ROADS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
 			if room<=best.get("room",0):continue

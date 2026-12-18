@@ -44,14 +44,37 @@ static func neighbour(s:Dictionary,cell:int) -> int:
 		if s.sites.has(other):largest=maxi(largest,Plan.size_of(s.sites[other].kind))
 	return largest
 
-# A large building stands on more ground than its own plot. No second
-# one fits on the eight plots around it.
-static func room(s:Dictionary,cell:int) -> int:
-	return Size.MEDIUM if neighbour(s,cell)==Size.LARGE else Size.LARGE
+# A broad foundation needs a level centre, an unbroken strip of
+# three plots for its wings and at least six clear neighbours in all.
+# Only the entrance rotates. The wings can use any side of the site.
+static func broad(s:Dictionary,cell:int) -> bool:
+	for d in G.STEPS:
+		if s.sites.has(cell+2*d):return false
+	var gaps:={}
+	for d in G.ROADS:
+		var n:int=cell+d
+		if s.land.get(n)=="" and not s.roads.has(n) and not s.plots.has(n) and not s.get("landmarks",{}).has(n):
+			gaps[d]=true
+	if gaps.size()<6:return false
+	for i in 4:
+		var d:int=G.STEPS[i]
+		var side:int=G.STEPS[(i+1)%4]
+		if gaps.has(d) and gaps.has(d+side) and gaps.has(d-side):return true
+	return false
 
-# The ground alone: slope and natural crowding.
+static func room(s:Dictionary,cell:int) -> int:
+	match neighbour(s,cell):
+		Size.SPECIAL:return Size.SMALL
+		Size.LARGE:return Size.MEDIUM
+		Size.NONE:
+			if broad(s,cell):return Size.SPECIAL
+	return Size.LARGE
+
 static func survey(s:Dictionary,cell:int) -> int:
-	return measure(span(s,cell),congestion(s,cell))
+	var slope:=span(s,cell)
+	var used:=congestion(s,cell)
+	if slope<=8. and used<=4:return Size.SPECIAL
+	return measure(slope,used)
 
 static func capacity(s:Dictionary,cell:int) -> int:
 	return mini(survey(s,cell),room(s,cell))
@@ -63,6 +86,8 @@ static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var fits:=capacity(s,cell)
 	if needs<=fits:return ""
 	var why:="Tight clearance"
-	if measure(slope,0)<needs:why="Steep slope"
+	if slope>8. and needs==Size.SPECIAL:why="Steep slope"
+	elif needs==Size.SPECIAL and neighbour(s,cell)==Size.NONE:why="Needs open ground"
+	elif needs!=Size.SPECIAL and measure(slope,0)<needs:why="Steep slope"
 	elif room(s,cell)<needs:why="Too close to a building"
 	return "%s · %s plot, needs %s" % [why,Plan.SIZES[fits],Plan.SIZES[needs]]

@@ -103,12 +103,12 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 ## Building sites, scouting and the armoury
 
-**Decision · 2026-12-17.** Carry the [new ground](docs/specs/highlands/tasks.md) through to [settlement planning and the frontier](docs/specs/frontier/tasks.md). Show the largest size that fits each site, small, medium or large. Smaller buildings fit a larger spot. Recalculate available space after levelling, forest clearance, quarrying and changes to roads or neighbouring development. Make it clear where an entrance can open and which mountain plots can be surveyed.
+**Decision · 2026-12-17.** Carry the [new ground](docs/specs/highlands/tasks.md) through to [settlement planning and the frontier](docs/specs/frontier/tasks.md). Show the largest size that fits each site, small, medium, large or special. Smaller buildings fit a larger spot. Recalculate available space after levelling, forest clearance, quarrying and changes to roads or neighbouring development. Make it clear where an entrance can open and which mountain plots can be surveyed.
 
 - Reveal the country from the settlement, scouts and occupied scouting towers. Let people send a scout from a flag. Cover abandoned ground gradually as scouts move on or a tower is removed. Keep remembered terrain distinct from current knowledge.
 - Have the shield maker, swordsmith, armourer, shoemaker and bowyer supply the barracks. Keep furniture making and give wooden tools their own joinery. A soldier needs a shield, mail, headgear, boots and the selected weapon. Recruit swordsmen by default or choose bowmen at the barracks.
 - Keep one permanent instructor per operating barracks. Only a trained recruit becomes a soldier. Pair one bowman with one swordsman from the same garrison for simultaneous attacks. Allow the same support for the other side.
-- Run at normal speed with pause. Typing `winter` enables optional playtest controls. F7 lifts the fog. Option with 1 through 6 selects that speed multiplier. A large open site beyond the border offers a second Harbour Hall with its own starting inventory.
+- Run at normal speed with pause. Typing `winter` enables optional playtest controls. F7 lifts the fog. Option with 1 through 6 selects that speed multiplier. A large or special open site beyond the border offers a second Harbour Hall with its own starting inventory.
 
 ## Following an order
 

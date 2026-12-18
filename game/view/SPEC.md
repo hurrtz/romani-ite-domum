@@ -4,7 +4,7 @@ Render the world from the settlement state. Sea, groves, fields, roads and house
 
 **Decision · 2026-12-16.** Use a continuous, shaded shoreline and pixel-textured meadows to soften the placement grid. Carriers meet buildings at the near edge of a path so they stay clear of walls.
 
-Lift the site map symbols above the plot they describe, leaving a shadow on the ground. Use a mint cottage, a taller gold guildhall and twin violet towers, with the same silhouettes in the build menu and the legend.
+Lift the site map symbols above the plot they describe, leaving a shadow on the ground. Use a mint cottage, a taller gold guildhall, twin violet towers and a coral dome for special sites, with the same silhouettes in the build menu and the legend.
 
 ## Sky and seasons
 

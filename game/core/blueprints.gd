@@ -28,8 +28,8 @@ const PLANS := {
 	"lookout":[3,2], "picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
 }
 
-enum Size { NONE, SMALL, MEDIUM, LARGE }
-const SIZES := ["Occupied", "Small", "Medium", "Large"]
+enum Size { NONE, SMALL, MEDIUM, LARGE, SPECIAL }
+const SIZES := ["Occupied", "Small", "Medium", "Large", "Special"]
 
 # Costly to raise, yet each stands on its own plot: a tower, a slip
 # and two halls no wider than a workshop. Measured on their pictures.
