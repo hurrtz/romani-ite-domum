@@ -70,7 +70,6 @@ var focus := -1
 var yard := -1
 var subject := -1
 var parcel := -1
-var citizen := -1
 var show_marker := false
 # Where everybody on road duty was last drawn. A carrier is first one
 # of a team, then alone, then waiting, and each of those has its own
@@ -695,7 +694,7 @@ func ghost(obj: Array, tree: int) -> bool:
 	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
 	match obj[1]:
 		"house":
-			if obj[3] == focus and not field_mask.has_point(obj[2]) and not walkers.has(citizen):
+			if obj[3] == focus and not field_mask.has_point(obj[2]):
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
 			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale,obj[3])
@@ -769,8 +768,6 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	var group := lifters.has(person.id)
 	var at:=p
-	if group and citizen in person.staff:
-		at=lifters[person.id][person.staff.find(citizen)]
 	if show_marker and person.id==subject and at.is_finite():
 		var top := at-Vector2(0,(52 if group else 44)*Pen.Frames.SMALL+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:

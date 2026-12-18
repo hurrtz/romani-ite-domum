@@ -25,13 +25,12 @@ func run() -> void:
 	assert(s.has("patrols") and game.selected==Flag)
 	var trip:Dictionary=s.patrols[Flag]
 	await frame("departure")
-	hit("resident/"+str(trip.person))
-	assert(game.citizen==trip.person)
+	assert(game.selected==Flag and not game.hud.hits.any(func(row):return row[1].begins_with("resident/")))
 	assert(Shift.until(sim,func():return trip.phase=="work"))
 	game.magnification=2.65
 	game.center=G.pos(Pit)
 	await frame("soil")
-	assert(game.Citizen.point(game,s.people[trip.person],0.)==G.pos(Pit))
+	assert(game.world.life.Errands.locate(s,s.people[trip.person],0.)==G.pos(Pit))
 	game.reset_tools()
 	assert(Shift.until(sim,func():return s.has("assays")))
 	await frame("sample")

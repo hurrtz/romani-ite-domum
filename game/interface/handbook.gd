@@ -101,7 +101,7 @@ const LESSONS := [
 	[
 		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
 		["hall","tools","Equip the next specialist","An idle specialist gets the call first. A new one walks to the Hall for a tool and keeps it for life. Open Equipment and fit a tool from a crate if the chest is empty."],
-		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to follow a worker. Carriers and water drawers can work without a tool."]
+		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
 	],
 	[
 		["papermill","paper","Lift the sheets","Under Science, choose Reed beds and Paper mill. A well supplies both. The mill beats a bundle of reeds in water, then the papermaker lifts two sheets from the vat."],
@@ -192,7 +192,7 @@ static func opening(game) -> Array:
 	if game.front:
 		return ["light","book","Your first voyage","Choose Campaign for five islands with letters and objectives. In First Light, choose Plan sawmill, place it near the woodcutters and link its flag with R. Or go to Free play to choose your own island."]
 	if game.watching:
-		return ["hall","chart","Visiting Gullhaven","Inspect workshops and follow carriers here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
+		return ["hall","chart","Visiting Gullhaven","Inspect workshops and track deliveries here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
 	if game.sim.s.has("campaign"):
 		var s: Dictionary = game.sim.s
 		var c: Dictionary = game.Sim.Lanterns.PORTS[s.campaign.port]

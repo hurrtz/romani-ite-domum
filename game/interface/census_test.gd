@@ -35,10 +35,9 @@ func run() -> void:
 	assert(game.census.pages==3)
 	hit("people/4")
 	await frame("guards")
-	hit("resident/"+str(s.guards.front().resident))
-	await frame("guard")
-	assert(game.follow and game.citizen==s.guards.front().resident)
-	hit("inspect/"+str(s.people[game.citizen].home))
+	assert(not game.hud.hits.any(func(row):return row[1].begins_with("resident/")))
+	hit("close")
+	game.act("inspect/"+str(s.people[s.guards.front().resident].home))
 	await frame("home")
 	var door: int=game.selected
 	hit("census/"+str(door))
@@ -86,9 +85,8 @@ func run() -> void:
 	await frame("axe")
 	hit("close")
 	await frame("crew")
-	hit("worker/0")
-	await frame("walk")
-	assert(game.workforce.identity==id)
+	assert(not game.hud.hits.any(func(row):return row[1].begins_with("worker/")))
+	var centre:Vector2=game.center
 	for phase in ["collect","out","ready","back","idle"]:
 		for tick in 450:
 			if p.phase==phase: break
@@ -96,13 +94,10 @@ func run() -> void:
 		assert(p.phase==phase,str(p))
 		if phase=="back": lodge.paused=true
 		await frame(phase)
-		if phase in ["back","idle"]:
-			assert(game.citizen==id and game.follow)
-		else:
-			assert(game.workforce.identity==id)
+		assert(game.center==centre and game.world.life.subject<0)
 		if phase!="collect":
 			assert(p.tool=="axe" and p.trade=="Woodcutter" and s.equipment.axe==0)
-	hit("inspect/"+str(p.home))
+	game.act("inspect/"+str(p.home))
 	await frame("own-home")
 	hit("census/"+str(p.home))
 	await frame("still-skilled")

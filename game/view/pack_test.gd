@@ -69,7 +69,6 @@ func run() -> void:
 			if phases.has(rig.frame):
 				continue
 			keeper=person.id
-			game.act("resident/"+str(keeper))
 			game.center = foot-offset*.5+Vector2(0,-17)
 			phases[rig.frame] = true
 			if rig.frame in [16,18,20,23]:

@@ -35,9 +35,6 @@ func run() -> void:
 				var hauling: bool = p.position>.85 and p.position<1.46
 				if (walked or not hauling) and (lifted or not p.wait) and not (p.mule and p.extra>=0 and hauling):
 					continue
-				game.act("person/"+str(p.id))
-				if not game.follow:
-					game.act("follow")
 				game.magnification = 3.2
 				game.center = game.world.life.person_pos(p,town,0.0)
 				if p.mule:
@@ -64,5 +61,5 @@ func run() -> void:
 				break
 		assert(lifted and walked and paired,good)
 		game.reset_tools()
-	print("PASS three-person timber, two-person loads, all grips, carrier selection and pack animals")
+	print("PASS three-person timber, two-person loads, all grips and pack animals")
 	await finish()

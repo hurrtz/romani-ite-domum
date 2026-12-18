@@ -113,24 +113,20 @@ func register(on, x: float,y: float) -> void:
 		var action:=Citizen.task(on.sim,p)
 		var here:=Citizen.station(s,p)
 		var tool: String=p.tool if p.tool else Residents.held(p)
-		var hint:="Follow "+name+"  ·  "+Citizen.job(p)
-		if tool: hint+="  ·  "+Trades.LABELS[tool]+(" reserved" if not p.tool else "")
-		var hot: bool=on.register(r,"resident/"+str(p.id),hint)
-		on.plate(r,on.JADE if hot else (on.OCEAN if i%2==0 else Color("1b3538")))
+		on.plate(r,on.OCEAN if i%2==0 else Color("1b3538"))
 		Citizen.portrait(on,p,at+Vector2(23,39),.93)
-		on.write(name,at.x+47,at.y+28,16,on.GOLD if hot else on.IVORY,on.heavy)
+		on.write(name,at.x+47,at.y+28,16,on.IVORY,on.heavy)
 		on.write(title,at.x+239,at.y+28,15,on.IVORY if p.trade else on.FAINT)
 		if tool: Outfit.icon(on,tool,at+Vector2(462,22),35)
 		else: on.draw_line(at+Vector2(457,22),at+Vector2(467,22),on.LINE,2)
 		on.write(action,at.x+498,at.y+28,15,on.MINT if p.phase=="idle" else on.IVORY)
 		on.write(here,at.x+712,at.y+28,15,on.FAINT)
-		on.write("›",at.x+897,at.y+30,22,on.GOLD,on.heavy)
 	if rows.is_empty():
 		on.centered("No residents in this group.",Rect2(x,y+358,924,40),19,on.IVORY)
 	var about:="%d homes  ·  %d people  ·  %d available at home"%[s.sites.values().filter(func(b):return b.has("family")).size(),ids.size(),counts[1]]
 	if house>=0: about="%d residents  ·  %d at home  ·  %d away"%[ids.size(),counts[1],ids.size()-counts[1]]
 	on.write(about,x,y+666,17,on.GOLD,on.heavy)
-	on.write("Select a resident to see their route, assignment and equipment.",x,y+698,15,on.FAINT)
+	on.write("Use the filters to check staffing and available trades.",x,y+698,15,on.FAINT)
 	if house>=0: on.button(Rect2(x+512,y+661,149,42),"Whole island","census",false,"All homes")
 	if pages>1:
 		on.button(Rect2(x+682,y+661,51,42),"‹","roll/-1",false,"Previous page","",25)

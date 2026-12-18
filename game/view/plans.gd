@@ -229,33 +229,6 @@ func _draw() -> void:
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
 	if game.shipment.key>=0:
 		game.shipment.mark(self,sim)
-	if game.resident >= 0 and game.resident < sim.s.carriers.size():
-		var person: Dictionary = sim.s.carriers[game.resident]
-		var point: Vector2=game.Citizen.point(game,sim.s.people[game.citizen],game.accumulator/sim.STEP)
-		var track:=Life.Haul.track(person)
-		var a := pin_at(track.front())
-		var b := pin_at(track.back())
-		for i in range(1,track.size()):
-			Surface.line(self,sim.s,track[i-1],track[i],Color("fff29c"),2,5,Color("472a3981"),3.5)
-		for stop in [a,b]:
-			draw_circle(stop,6,Color("382535"))
-			draw_circle(stop,4,Color("ffe376"))
-		draw_set_transform(Relief.lift(sim.s,point),0,Vector2(1,.48))
-		draw_circle(Vector2.ZERO,14,Color("411e30ae"))
-		draw_arc(Vector2.ZERO,12,0,TAU,30,Color("ffea89"),2.2,true)
-		draw_set_transform(Vector2.ZERO)
-	elif sim.s.people.has(game.citizen) or sim.s.people.has(game.workforce.identity):
-		var id: int=game.citizen if game.citizen>=0 else game.workforce.identity
-		var member: Dictionary=sim.s.people[id]
-		var path: Array=member.path
-		if member.phase=="watch": path=sim.s.guards[member.seat].path
-		for i in range(floori(member.position)+1,path.size()):
-			Surface.line(self,sim.s,path[i-1],path[i],Color("ffe994c0"),2,5)
-		if game.citizen>=0 and game.world.life.staff.selected==Life.Workers.NONE:
-			var feet: Vector2=game.Citizen.point(game,member,game.accumulator/sim.STEP)
-			draw_set_transform(Relief.lift(sim.s,feet),0,Vector2(1,.48))
-			draw_arc(Vector2.ZERO,14,0,TAU,32,Color("ffe581"),2.1,true)
-			draw_set_transform(Vector2.ZERO)
 	if game.suggested >= 0:
 		diamond(game.suggested,Color("ffe16d"),3.0,true)
 		draw_arc(pin_at(game.suggested),9,0,TAU,24,Color("ffea92"),2.5)

@@ -76,11 +76,11 @@ func run() -> void:
 			if p.extra<0 or not p.loaded:
 				continue
 			var second: int = p.extra
-			game.act("person/"+str(p.id))
+			game.act("inspect/"+str(middle))
 			await frame("two")
 			hit("parcel/"+str(second))
 			await frame("pannier")
-			assert(camera.key==second and camera.runner==p.id and not game.follow)
+			assert(camera.key==second and camera.runner==p.id)
 			hit("close")
 			assert(camera.key==-1)
 			game.act("parcel/"+str(second))

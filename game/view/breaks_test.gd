@@ -18,7 +18,6 @@ func run() -> void:
 		var p: Dictionary=sim.s.people[road.crew.front()]
 		game.replace_game(sim,G.pos(sim.Posts.station(road)),3.2)
 		game.set_speed(0)
-		game.act("resident/"+str(p.id))
 		var found := {}
 		var still := -1
 		var phases := {}

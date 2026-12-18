@@ -3,7 +3,6 @@ extends "../tests/play_scene.gd"
 const Life=preload("life.gd")
 const Door=Life.Doors
 const Haul=Life.Haul
-const Citizen=preload("../interface/citizen.gd")
 
 # Inspect a whole working morning, including callers from different
 # households, both ends of a heavy load and the driver's return.
@@ -49,7 +48,7 @@ func run() -> void:
 					shot="equipped"
 					game.center=G.pos(G.HOME)
 			elif p.phase in ["out","back"] and p.duty=="shop" and p.since<=s.tick and not life.walkers.has(p.id):
-				assert(Citizen.point(game,p,0.)==G.pos(p.site)+Door.entry(s,p.site))
+				assert(Life.Errands.locate(s,p,0.)==G.pos(p.site)+Door.entry(s,p.site))
 				visits+=1
 		for p in s.carriers:
 			if not p.has("staff"):continue

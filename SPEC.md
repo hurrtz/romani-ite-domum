@@ -85,7 +85,7 @@ Start with the guided village, settle a bare shore or race a computer-controlled
 
 **Decision · 2026-12-16.** The next playtest should make the work of the settlement visible. Keep pixel art, give people more natural proportions, and build more convincing structures. Level ground before assembling a scaffold. Larger, more intricate structures need more work. Let several builders work together. Keep the surveyor on the plot to level it. Have the other builders come up the road while supplies arrive. Show them walk home after they finish or when the player cancels. Use crews to operate larger workshops and carry heavy goods.
 
-Give the player a way to meet a site’s crew and follow a worker from the Hall to their job. Identify the trade and what that person is doing. Keep ordinary building selection, travel controls and road crews available.
+**Decision · 2026-12-18.** Direct work through buildings, roads and flags. People stay visible and the census and crew lists explain what they do. Keep map clicks and the camera independent of individual residents. Leave the pointer quiet except when using a tool or a control.
 
 Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
 

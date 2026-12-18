@@ -16,16 +16,13 @@ func run() -> void:
 	sim.reindex()
 	var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.has(G.at(-2,1))).front()
 	assert(Profile.manifest(sim.s,p).is_empty())
-	game.act("person/"+str(p.id))
+	game.act("inspect/"+str(G.at(-2,1)))
 	await frame("waiting")
-	assert(game.selected==p.line.front() and game.citizen<0)
+	assert(game.selected==G.at(-2,1))
 	assert(preload("../tests/shift.gd").until(sim,func():return p.has("staff")))
-	game.act("person/"+str(p.id))
 	await frame("called")
-	var lead: int=game.citizen
-	assert(lead in p.staff)
-	hit("follow")
-	assert(game.follow)
+	var lead:int=p.staff[0]
+	var camera:Vector2=game.center
 	var inspected := {}
 	for tick in 4000:
 		sim.advance()
@@ -39,26 +36,20 @@ func run() -> void:
 		var stage := Profile.status(sim.s,p)
 		if not inspected.has(stage):
 			inspected[stage] = true
-			if p.has("staff"):
-				game.act("person/"+str(p.id))
-				game.act("follow")
 			await frame(stage.to_snake_case())
 		if p.extra>=0 and not inspected.has("paired"):
 			assert(Profile.manifest(sim.s,p).loads[1].order==p.extra)
-			game.act("resident/"+str(p.staff[0]))
 			inspected.paired = true
 			await frame("paired")
 	assert(inspected.has_all(["Going to collect","Carrying together","Setting down","Leading the mule","paired","On duty"]))
 	assert(Profile.time_since(733)=="1m ago")
 	assert(Profile.time_since(11)=="1s ago")
 	assert(Profile.time_since(0)=="Just now")
-	game.act("resident/"+str(lead))
 	await frame("rest")
-	assert(game.citizen==lead and game.resident<0 and sim.s.people[lead].trips>0)
-	hit("follow")
-	assert(not game.follow)
+	assert(game.selected==G.at(-2,1) and game.center==camera and sim.s.people[lead].trips>0)
+	assert(not game.hud.hits.any(func(item):return item[1].begins_with("resident/") or item[1]=="follow"))
 	for a in Profile.Book.NAMES:
 		for b in Profile.Book.NAMES:
 			assert(game.hud.length_of(Profile.passage({"from":a,"to":b}),14)<263)
-	print("PASS first order, active team, paired manifest, idle receipt, all workshop labels and following")
+	print("PASS first order, active team, paired manifest, idle receipt, all workshop labels and stationary road inspection")
 	await finish()

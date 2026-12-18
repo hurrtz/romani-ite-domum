@@ -67,23 +67,15 @@ func run() -> void:
 				break
 		if pt.is_finite(): break
 	assert(pt.is_finite())
-	await click(game.world.to_global(pt))
-	assert(game.resident >= 0)
-	await hit_command("follow")
-	assert(game.follow)
-	# Re-index the road graph while watching a resident. Follow the
-	# same person even if another run opens earlier in the lane list.
-	var person: int=game.citizen
-	var split:=G.at(-2,1)
-	assert(game.sim.add_flag(split)=="")
-	await process_frame
-	await process_frame
-	assert(game.follow and game.citizen==person)
-	if game.resident>=0:
-		assert(person in game.sim.s.carriers[game.resident].staff)
-		assert(game.world.life.subject==game.resident)
-	await press(KEY_ESCAPE)
-	assert(not game.follow and game.resident == -1)
+	var point:Vector2=game.world.to_global(pt)
+	var under:int=game.pick(point)
+	var centre:Vector2=game.center
+	await click(point)
+	assert(not game.close_up and game.center==centre and game.shipment.key<0)
+	assert(game.selected==(under if game.sim.s.sites.has(under) or game.sim.s.roads.has(under) else -1))
+	assert(game.world.life.subject<0)
+	game.reset_tools()
+	assert(game.sim.add_flag(G.at(-2,1))=="")
 	await hit_command("home")
 	await hit_command("palette")
 	assert(game.palette)

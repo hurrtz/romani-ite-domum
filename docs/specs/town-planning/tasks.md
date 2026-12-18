@@ -8,7 +8,7 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 - [ ] Compare the terrain survey and immediate reduction beside a new large foundation with the [construction aid](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=10) and the [contemporary Mac account](https://www.atpm.com/4.03/page14.shtml). Check all neighbours, roads, clearance and demolition. Preserve existing towns.
 - [x] [Space](../../../game/interface/sites_test.gd) toggles floating, distinguishable small, medium and large plot symbols. Move pause, update the key guide and test the interaction from the game.
 - [ ] Special ground supports two distinct landmarks per shore. Give each a visible design, effect, cost, footprint and clear explanation.
-- [ ] Remove passive world tooltips. Remove individual selection and following across all entry points. Keep building and cargo inspection.
+- [x] Remove passive world tooltips. Remove individual selection and following across all entry points. Keep building and cargo inspection.
 - [ ] Offer persistent building labels with a name and a short live status, including productivity, missing deliveries, full output and staffing.
 - [ ] Rotate the island around the viewed ground. Check terrain, picking, facings, traffic, depth, camera, chart and resume.
 

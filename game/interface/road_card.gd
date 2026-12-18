@@ -38,7 +38,12 @@ static func draw(on, cell: int) -> void:
 		on.write("%d links  ·  %d trips"%[lane.line.size()-1,lane.runs],x,y+134,15,on.FAINT)
 		roster(on,lane,x,y+8)
 		if lane.job>=0 and not busy:
-			on.button(Rect2(x,base-40,314,37),"Follow this delivery","parcel/"+str(lane.job),false,on.journey(lane),"person")
+			var loads:=[lane.job]
+			if lane.extra>=0:loads.append(lane.extra)
+			var width:=320./loads.size()
+			for i in loads.size():
+				var good:String=s.freight[loads[i]].good
+				on.button(Rect2(x+width*i,base-40,width-6,37),"Follow delivery" if loads.size()==1 else "Load %d"%(i+1),"parcel/"+str(loads[i]),false,on.journey(lane),good,15)
 	if on.game.watching:
 		on.button(Rect2(x,base+43,314,45),"Return to my island","visit",true)
 		return
@@ -56,9 +61,7 @@ static func draw(on, cell: int) -> void:
 		var trip:Dictionary=s.get("patrols",{}).get(cell,{})
 		if trip:
 			var activity:String=sim.Patrol.status(trip)
-			if trip.person>=0:
-				on.button(Rect2(x,base-40,208,37),activity,"resident/"+str(trip.person),false,"Follow "+sim.Patrol.ROLES[trip.job].to_lower(),"",14)
-			else:on.centered(activity,Rect2(x,base-40,208,37),13,on.FAINT)
+			on.centered(activity,Rect2(x,base-40,208,37),13,on.FAINT)
 			on.button(Rect2(x+213,base-40,101,37),"Recall","recallfield")
 		else:
 			on.button(Rect2(x,base-40,153,37),"Geologist","trail/survey",false,"Test a mountain plot for iron or copper","ore",15)
@@ -186,17 +189,12 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 		var id: int=lane.crew[i]
 		var member: Dictionary=s.people[id]
 		var state: String={"out":"Walking here","post":"Walking over","ready":"By the road","carry":"On the road"}.get(member.phase,"")
-		var action:="resident/"+str(id)
-		var hint: String="Follow "+sim.Residents.name_of(s,id)
 		if member.phase=="carry":
 			for other in s.carriers:
 				if id in other.get("staff",[]):
 					state="With mule" if other.mule else ("Carrying" if other.loaded else "Collecting")
 					if not Posts.road(s,other):state="At a door"
-					hint="Follow the crew"
 					break
-		if on.register(row,action,hint):
-			on.plate(row,on.JADE)
 		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
 		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+23,15,on.IVORY,on.heavy,on.L,155)
 		on.write(state,x+201,row.position.y+23,14,on.MINT,on.normal,on.R,103)

@@ -4,9 +4,7 @@ const Invitations = preload("interface/invitations.gd")
 const Selling = preload("interface/selling.gd")
 const Inquiries = preload("interface/inquiries.gd")
 const Census = preload("interface/census.gd")
-const Citizen = Census.Citizen
 const Workforce = preload("interface/workforce.gd")
-const Workers = preload("view/workers.gd")
 const Shipment = preload("interface/shipment.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
@@ -102,11 +100,6 @@ var prior_center := Vector2.ZERO
 var prior_zoom := DEFAULT_ZOOM
 var suggested := -1
 var survey := {}
-var resident := -1
-var citizen := -1
-var hover_citizen := -1
-var hover_person := -1
-var follow := false
 var hover := -1
 var topic := 0
 var modal := ""
@@ -394,16 +387,14 @@ func _process(delta: float) -> void:
 			pan(move.limit_length() * (600.0 * delta / magnification))
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
-	if citizen>=0:
-		Citizen.refresh(self,delta)
 	if council.following and (sim.s.mission.is_empty() or watching):
 		council.following = false
 	if council.following:
 		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
 		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
 	if workforce.site>=0:
-		workforce.refresh(self,delta)
-	if close_up and selected>=0 and workforce.pin<0:
+		workforce.refresh(self)
+	if close_up and selected>=0:
 		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
 		if shown().s.sites.get(selected,{}).get("kind")=="pavilion":
 			var s: Dictionary=shown().s
@@ -427,11 +418,8 @@ func _process(delta: float) -> void:
 		elif not speaking:
 			sound.cue("bell")
 	plans.z_index = 3 if tool=="scout" else 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
-	world.life.citizen=citizen
 	world.life.parcel=shipment.key
-	world.life.subject = resident if not hidden_ui or follow else -1
-	if shipment.key>=0:
-		world.life.subject = shipment.runner
+	world.life.subject = shipment.runner if shipment.key>=0 else -1
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
 	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
@@ -447,23 +435,11 @@ func _process(delta: float) -> void:
 		sound.work.update(shown(),listen,center,magnification,size,sound,delta)
 	var pointer := pointer_position()
 	hover = -1
-	hover_person = -1
-	hover_citizen = -1
-	workforce.hover=Workers.NONE
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
 		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
 			var link:=Sim.Entrances.plan(sim,hover,auto_road)
 			if link:preview_side=link[1]-hover
-		if not palette and tool.is_empty() and flag_at(world.to_local(pointer))<0:
-			hover_person = world.life.find_person(world.to_local(pointer))
-			if hover_person>=0 and hover_person<shown().s.carriers.size():
-				hover_citizen=Citizen.active_person(world.life,shown().s.carriers[hover_person],world.to_local(pointer))
-			else:
-				hover_citizen=Citizen.walker(world.life,shown().s,world.to_local(pointer))
-				if hover_citizen<0: workforce.hover=world.life.staff.find(world.to_local(pointer),true)
-			if hover_citizen>=0 or workforce.hover!=Workers.NONE:
-				hover = -1
 	plans.queue_redraw()
 	hud.queue_redraw()
 
@@ -475,22 +451,18 @@ func tell(text: String) -> void:
 	message_left = 2.8
 
 func release_camera() -> void:
-	workforce.release(self)
 	shipment.clear()
-	follow = false
 	council.following = false
 	close_up = false
 
 func reset_tools() -> void:
 	release_camera()
-	workforce.clear(self)
+	workforce.clear()
 	palette = false
 	chosen_plot = -1
 	origin_flag = -1
 	selected = -1
 	suggested = -1
-	resident = -1
-	citizen = -1
 	tool = ""
 	kind = ""
 	facing=Sim.Entrances.AUTO
@@ -518,7 +490,7 @@ func cancel(menu_if_idle := false) -> void:
 		council.following = false
 	elif workforce.site>=0:
 		workforce.toggle(self)
-	elif palette or not tool.is_empty() or selected >= 0 or citizen >= 0 or shipment.key>=0:
+	elif palette or not tool.is_empty() or selected >= 0 or shipment.key>=0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -634,16 +606,6 @@ func act(command: String) -> void:
 				inquiry.first=0 if inquiry.first else maxi(0,inquiry.rows[inquiry.index].steps.size()-inquiry.MAX_STEPS)
 		"visit": visit()
 		"parcel": shipment.open(self,int(arg))
-		"follow":
-			follow = not follow
-			if follow and resident>=0:
-				sound.narrator.speak("relay")
-		"person":
-			if int(arg) in range(shown().s.carriers.size()):
-				var hand: Dictionary=shown().s.carriers[int(arg)]
-				if hand.has("staff"): Citizen.open(self,hand.staff[0],false)
-				else: act("inspect/"+str(hand.line.front()))
-		"resident": Citizen.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
 		"roll","people","drawer","kit","orderkit","fit","crate": census.act(self,parts[0],arg)
 		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
@@ -721,12 +683,10 @@ func act(command: String) -> void:
 			center = G.pos(hut)
 			magnification = clampf(magnification,1.05,1.32)
 		"workforce": workforce.toggle(self)
-		"worker": workforce.choose(self,int(arg))
 		"watch":
 			if not shown().s.sites.has(selected):
 				return
 			if close_up:
-				workforce.release(self)
 				center = prior_center
 				magnification = prior_zoom
 				close_up = false
@@ -734,9 +694,7 @@ func act(command: String) -> void:
 				prior_center = center
 				prior_zoom = magnification
 				close_up = true
-				var work: Dictionary = shown().s.sites[selected]
-				if workforce.pin<0:
-					Workforce.welcome(shown(),selected,sound.narrator)
+				Workforce.welcome(shown(),selected,sound.narrator)
 				center = G.pos(selected)+Vector2(15,-13)
 				magnification = 3.2
 				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:
@@ -1173,17 +1131,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 					sound.cue("touch")
 				act(current)
 			elif pressed and modal == "":
-				var person := world.life.find_person(world.to_local(down_at))
-				var foot:=Citizen.walker(world.life,shown().s,world.to_local(down_at))
-				var pole:=flag_at(world.to_local(down_at))
-				if not palette and tool.is_empty() and pole>=0:
-					world_click(pole,false)
-				elif not palette and tool.is_empty() and person >= 0 and person < shown().s.carriers.size():
-					Citizen.open(self,Citizen.active_person(world.life,shown().s.carriers[person],world.to_local(down_at)),false)
-				elif not palette and tool.is_empty() and foot>=0:
-					Citizen.open(self,foot)
-				elif palette or not tool.is_empty() or not workforce.pick(self,world.to_local(down_at)):
-					world_click(pick(event.position), event.shift_pressed)
+				world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false
 		moving_map = false

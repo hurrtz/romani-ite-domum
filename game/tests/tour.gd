@@ -141,7 +141,6 @@ func scene(t: int) -> void:
 			assert(sim.s.sites[saw].progress>0 and sim.Blueprint.grading(sim.s.sites[saw]))
 			work(t,6,"saw","CONSTRUCTION     /     SURVEYOR","A level foundation",1)
 			game.act("workforce")
-			game.act("worker/0")
 		33:
 			skip(215)
 			landscape("THE RELAY     /     THREE CARRIERS","Timber changes hands at a flag")
@@ -200,7 +199,7 @@ func scene(t: int) -> void:
 			film.note("","")
 			game.hidden_ui=false
 			game.act("workforce")
-		169:game.act("worker/1")
+		169:game.act("workforce")
 		173:
 			landscape("LANTERN NIGHTS     /     THE LAST DANCE","Trading partners and neighbours")
 			pan(t,4,G.pos(sim.of_kind("pavilion")),Vector2(310,73),2.24,1.54)

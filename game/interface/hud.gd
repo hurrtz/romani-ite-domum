@@ -1,7 +1,6 @@
 extends "pages.gd"
 
 const SiteMark=preload("../view/site_mark.gd")
-const Grove = preload("../view/grove.gd")
 const RoadCard = preload("road_card.gd")
 const Carrier = preload("carrier.gd")
 const Inspection = preload("inspection.gd")
@@ -51,10 +50,6 @@ func _draw() -> void:
 		build_panel()
 	elif game.shipment.key>=0:
 		game.shipment.draw(self)
-	elif game.resident >= 0 and game.resident < sim.s.carriers.size():
-		Carrier.draw(self,sim.s.carriers[game.resident])
-	elif sim.s.people.has(game.citizen):
-		game.Citizen.draw(self,sim.s.people[game.citizen])
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		if game.workforce.site==game.selected:
 			game.workforce.draw(self)
@@ -77,15 +72,7 @@ func _draw() -> void:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
-	elif sim.s.people.has(game.hover_citizen) and game.modal=="":
-		var member: Dictionary=sim.s.people[game.hover_citizen]
-		var label: String=game.Citizen.task(sim,member)
-		if game.hover_person in range(sim.s.carriers.size()):
-			label=journey(sim.s.carriers[game.hover_person])
-		tooltip(person_name(member.id)+"  ·  "+label,pointer)
-	elif game.workforce.hover.x>=0 and game.modal=="":
-		tooltip(game.workforce.tooltip(self),pointer)
-	elif game.hover >= 0 and hit(pointer) == "" and game.modal == "":
+	elif game.hover>=0 and hit(pointer)=="" and game.modal=="" and (game.tool or game.palette):
 		world_tip()
 
 func caption() -> void:
@@ -400,30 +387,8 @@ func world_tip() -> void:
 		var route:Dictionary=game.plans.forecast(sim,game.road_start,cell)
 		if route.line.size()>=2 and (route.up or route.down):
 			tooltip("Orange climbs   ·   Blue descends   ·   Double arrows mark steep slopes",pointer)
-	elif sim.s.plots.has(cell):
-		tooltip("Marked for planting  ·  Select the forester",pointer,MINT)
-	elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and Atlas.blocks(sim.s,cell):
-		tooltip(Atlas.NAMES[sim.s.landmarks[cell].id] + "  ·  Island council",pointer,GOLD)
-	elif sim.s.sites.has(cell):
-		tooltip(Book.NAMES[sim.s.sites[cell].kind] + "  ·  " + sim.status(cell), pointer)
 	elif game.tool == "road" and not sim.road_point(cell):
 		tooltip("Roads need a clear plot in your territory", pointer, ORANGE)
-	elif sim.s.roads.has(cell) and game.tool.is_empty():
-		var surface := "Stone road" if sim.s.paving.has(cell) else "Dirt road"
-		if sim.sections.flags.has(cell):
-			surface = sim.sections.flags[cell] + " flag  ·  " + surface
-		tooltip(surface + "  ·  " + road_use(cell) + " traffic", pointer)
-	elif sim.s.get("assays",{}).has(cell):
-		tooltip(sim.Geology.LABEL[sim.s.assays[cell]]+" seam  ·  Surveyed",pointer,GOLD)
-	elif sim.veins.has(cell) and sim.s.land.get(cell)=="":
-		tooltip("Mountain ground  ·  Send a geologist from a flag",pointer)
-	elif sim.s.stumps.has(cell):
-		tooltip("Clearing  ·  Available for building or planting",pointer,MINT)
-	elif sim.s.land.get(cell) in ["tree", "rock"]:
-		var feature := Grove.label(sim.s,cell) if sim.s.land[cell]=="tree" else "Granite  ·  %d blocks left"%sim.Granite.left(sim.s,cell)
-		if sim.s.regrowth.has(cell):
-			feature += " sapling  ·  %.0f s until mature" % ((sim.Woodland.REGROW + sim.s.regrowth[cell] - sim.s.tick)*sim.STEP)
-		tooltip(feature, pointer)
 
 func build_panel() -> void:
 	var span := minf(1160,size.x-302)
