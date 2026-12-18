@@ -34,7 +34,9 @@ func _init() -> void:
 			for p in s.carriers:
 				if p.get("harness",false) and p.loaded and p.line.size()>2 and not p.wait:
 					saved = s.duplicate(true)
-	assert(s.deliveries==29 and s.rigged==2 and not saved.is_empty())
+	# Only the through road can host a pack animal. The spurs stay on foot.
+	assert(s.deliveries==29 and s.rigged==1 and not saved.is_empty())
+	assert(sim.amount(G.HOME,"harness")==1)
 	var copy := Sim.new()
 	copy.restore(saved.duplicate(true))
 	while copy.s.tick<s.tick:
@@ -57,7 +59,7 @@ func _init() -> void:
 	assert(sim.s.mules[pack].tack and sim.s.mules[pack].phase=="carry" and valid(sim.s))
 	sim.s.rigged = 0
 	assert(not valid(sim.s))
-	sim.s.rigged = 2
+	sim.s.rigged = 1
 	var other: Dictionary = sim.s.carriers.filter(func(c):return not c.mule).front()
 	other.harness = true
 	assert(not valid(sim.s))

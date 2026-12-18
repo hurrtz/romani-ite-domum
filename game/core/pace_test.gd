@@ -20,7 +20,7 @@ func carry(sim,line:Array,forward:bool) -> Array:
 	var s:Dictionary=sim.s
 	var last:=line.size()-1
 	var lane:={"id":0,"line":line,"wait":0,"loaded":true,"job":0,"extra":-1,"called":0,"mule":false,
-		"badge":0,"position":0. if forward else float(last),"velocity":0.,"forward":forward,"staff":[],"runs":0}
+		"badge":0,"position":0. if forward else float(last),"velocity":0.,"forward":forward,"staff":[0],"runs":0}
 	var path:=line.duplicate()
 	if not forward:path.reverse()
 	s.freight[0]={"good":"flour","path":path,"cursor":0,"from":G.HOME,"to":G.HOME,"aboard":true,"runner":0}
