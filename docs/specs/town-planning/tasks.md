@@ -9,7 +9,7 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 - [x] [Space](../../../game/interface/sites_test.gd) toggles floating, distinguishable small, medium and large plot symbols. Move pause, update the key guide and test the interaction from the game.
 - [ ] Special ground supports two distinct landmarks per shore. Give each a visible design, effect, cost, footprint and clear explanation.
 - [x] Remove passive world tooltips. Remove individual selection and following across all entry points. Keep building and cargo inspection.
-- [ ] Offer persistent building labels with a name and a short live status, including productivity, missing deliveries, full output and staffing.
+- [x] Offer [persistent building labels](../../../game/interface/site_labels_test.gd) with a name and a short live status, including productivity, missing deliveries, full output and staffing.
 - [ ] Rotate the island around the viewed ground. Check terrain, picking, facings, traffic, depth, camera, chart and resume.
 
 ## Work and travel

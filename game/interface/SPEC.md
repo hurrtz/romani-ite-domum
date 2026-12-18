@@ -11,6 +11,10 @@
 
 **Decision · 2026-12-16.** Use a compact teal and brass interface with readable type and illustrated resources. Show guidance for an active tool or UI control only. Keep the ordinary world pointer clear of labels.
 
+## Building info
+
+**Decision · 2026-12-18.** Offer Building info in the island menu and on I. Start off, remember the choice on this Mac and apply it on both shores. Show the building name above a short status or measured activity on a second line. Distinguish missing goods, full racks, missing tools, staffing, a disconnected entrance, levelling and construction. Leave the map clear during planning, a close-up and full-page menus. Respect fog, hidden controls and the player’s zoom.
+
 ## Window size
 
 Open in a centered 16:10 window. Aim for 1440 × 900 points where the display allows, fitting smaller screens and leaving space for the title bar and Dock. F11 and the menu switch to full screen.

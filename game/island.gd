@@ -87,6 +87,7 @@ var group := "Craft"
 var tool := ""
 var kind := ""
 var auto_road := false
+var building_info := false
 var facing := Sim.Entrances.AUTO
 var preview_side := G.SIDE
 var traffic := false
@@ -155,6 +156,7 @@ func _ready() -> void:
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
 	sound.setup(isolated or silent, silent)
+	building_info=is_same(sound.prefs.get_value("view","building_info",false),true)
 	if not isolated or "--title" in OS.get_cmdline_user_args():
 		welcome.open(self)
 	elif not silent:
@@ -917,6 +919,11 @@ func act(command: String) -> void:
 		"full":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		"building_info":
+			building_info=not building_info
+			if not sound.isolated:
+				sound.prefs.set_value("view","building_info",building_info)
+				if sound.prefs.save(sound.file)!=OK:tell("Building info will only change for this session")
 		"audio": modal = "audio"
 		"music","effects","voices","captions": sound.toggle(command)
 		"listen": sound.narrator.speak("preview")
@@ -1079,7 +1086,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_V,KEY_J,KEY_K,KEY_N]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_I,KEY_V,KEY_J,KEY_K,KEY_N]:
 				hidden_ui = false
 			key(event)
 		return
@@ -1155,8 +1162,7 @@ func playtest_key(event:InputEventKey) -> bool:
 		shown().revealed=reveal
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
-	# W and I have no single-press shortcut. Start consuming keys only
-	# on that prefix, and let every mismatch through to ordinary controls.
+	# W begins the playtest sequence. Outside that sequence I toggles labels.
 	var now:=Time.get_ticks_msec()
 	if now>expires or code!=PASSPHRASE[sequence]:sequence=0
 	if code!=PASSPHRASE[sequence]:return false
@@ -1187,6 +1193,7 @@ func key(event: InputEventKey) -> void:
 		KEY_F: act("marker")
 		KEY_X: act("remove")
 		KEY_T: act("traffic")
+		KEY_I: act("building_info")
 		KEY_C: act("charter")
 		KEY_V: act("logbook")
 		KEY_N: act("census")

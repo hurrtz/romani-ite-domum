@@ -84,6 +84,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Return to the hall | H |
 | Pause or resume | P |
 | Optional playtest controls | Type `winter` on the island, then Option + 1 through 6 to change speed. Option + 1 returns to normal. F7 toggles fog. Click a visible Large plot outside your border with space for a flag and home to found a second Harbour Hall. It gets this island’s starting supplies, a household and two mules. Goods stay local until the roads join. |
+| Building names and status | I or **Island menu → Building info**. Active shows the share of the last 60 game seconds spent producing, using the available samples for a new workshop. |
 | Compare sites by size | Space, click a site, choose a building, Enter to confirm |
 | Build, repeat or cancel | B, Shift-click, right-click or Escape |
 | Turn the entrance during placement | R or Shift + R |

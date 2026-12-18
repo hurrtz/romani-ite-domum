@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const Labels=preload("site_labels.gd")
 const SiteMark=preload("../view/site_mark.gd")
 const RoadCard = preload("road_card.gd")
 const Carrier = preload("carrier.gd")
@@ -57,6 +58,8 @@ func _draw() -> void:
 			Inspection.draw(self,game.selected)
 	elif sim.s.roads.has(game.selected) and game.modal!="cut":
 		RoadCard.draw(self,game.selected)
+	if game.building_info and game.modal=="" and game.tool=="" and not game.palette and not game.close_up:
+		Labels.draw(self)
 	if game.modal != "":
 		draw_rect(Rect2(Vector2.ZERO, size), Color("07151838" if game.modal=="cut" else "071518a9"))
 		hits.clear()

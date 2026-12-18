@@ -83,6 +83,10 @@ flowchart LR
 
 **Decision · 2026-12-17.** [Shipment tracking](shipment.gd) follows a consignment by its serial. The supply page chooses the longest remaining journey. A road offers a separate button for each load on a paired delivery. Read the current carrier, stop and final workshop from the active order on each frame. Once it leaves the delivery list, select its destination. Drop the camera on a manual pan, tool change or island change. Keep this temporary inspection out of the save. The [shipment walkthrough](shipment_test.gd) follows a log through a split, a merge, two flags and a delivery, then a second pannier and a visit.
 
+## Building info
+
+**Decision · 2026-12-18.** Keep the display switch in the view section of the same local preferences file as the sound controls. The [screen overlay](site_labels.gd) reads current site blockers in order of action, then the rolling share of working samples already used by the workshop report. Before the first active sample show that a shift is starting. Place labels from measured roof positions in screen pixels and reserve the actual control rectangles and notification area. Keep the selected site first, omit a label if there is no uncluttered placement, and leave all input to the map. The [scene test](site_labels_test.gd) checks the setting, production samples, blocked states and the winter command.
+
 ## Meet the crew
 
 **Decision · 2026-12-17.** Read [workshop names](crewbook.gd) from the IDs in the actual work order. Show the equipment needed to fill a vacancy. Use the same cast as the [illustration](../../artwork/people.mjs) and local name order. Preserve identity through tool pickup, a walk to the plot, a shift change and the trip home. The [roster check](crewbook_test.gd) checks identities, names and the art for each job across all communities.
