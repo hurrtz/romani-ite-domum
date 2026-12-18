@@ -242,3 +242,4 @@ static func advance(town) -> void:
 				p.erase("outing")
 				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat
+					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":town.update_sight()

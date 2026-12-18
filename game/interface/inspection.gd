@@ -100,6 +100,7 @@ static func details(sim, cell: int) -> String:
 				stone+=sim.Granite.left(sim.s,way.back())
 			return "%d cut   ·   %d blocks in reach"%[b.output,stone]
 		"forester": return "%d planted   ·   %d plots marked" % [b.output,sim.s.plots.values().count(cell)]
+		"lookout": return "Reveals the coast and hills beyond your border."
 		"light": return "Ships follow the light home at night."
 	var r: Dictionary = Book.RECIPES[b.kind]
 	return Book.quantity(r.out,r.units) + " in %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
@@ -132,6 +133,7 @@ static func progress(sim, b: Dictionary) -> float:
 			if sim.s.feast_until > sim.s.tick:
 				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
 		"hall": return float(sim.s.freight.size())/sim.manifest_limit()
+		"lookout": return 1.0 if sim.Assignments.ready(b) else -1.
 		"light": return 1.0
 	return b.progress / sim.work_seconds(b)
 

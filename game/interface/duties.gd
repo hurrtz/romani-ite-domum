@@ -26,6 +26,7 @@ const SHIFTS := {
 	"pastryshop":[["Mixing the filling",0.26,"Slicing the apples",0.56,"Baking the tarts",0.83,"Drawing out a tart"]],
 	"pavilion":[["Receiving the guests",0.29,"Serving the table",0.69,"Leading the toast"],["Tuning the lute",0.15,"Playing a dance",0.82,"Playing the last verse"]],
 	"lodge":[["Looking for timber"]],
+	"lookout":[["Watching the horizon"]],
 	"forester":[["Checking the nursery"]],
 	"hunter":[["Watching for game"]],
 	"store":[["Checking the stores"]],
@@ -186,7 +187,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
 		if b.kind=="barracks" and town.s.guards.size()>=town.Garrison.capacity(town):return "Waiting for housing"
 		if b.kind in Book.RECIPES and town.full_store(cell)!="":return "Waiting for pickup"
-		if b.kind in ["hunter","forester","lodge"]:return busy(b.kind,i,0)
+		if b.kind in ["hunter","forester","lodge","lookout"]:return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
 	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)

@@ -7,6 +7,7 @@ const CARRIER := "Carrier"
 const BUILD := ["Surveyor","Carpenter","Roofer","Roofer","Rigger","Mason"]
 const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 const SINGLE := {
+	"lookout":"Scout",
 	"reedbed":"Reed cutter", "inkworks":"Inkmaker", "bindery":"Bookbinder",
 	"dyeplot":"Madder grower", "tailor":"Tailor", "loft":"Flag maker",
 	"copperpit":"Copper miner", "compassmaker":"Instrument maker", "pastryshop":"Confectioner",

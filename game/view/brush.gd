@@ -180,7 +180,10 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		Frames.draw(on,WHEEL,axle(on.model,cell,on.fraction),pos+WHEEL.AXLES[culture],1.0,tint)
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
-	if not site.has("beds") or on.model.on_watch(cell)>0:
+	var staffed:bool=not site.has("beds") or on.model.on_watch(cell)>0
+	if kind=="lookout" and cell>=0:
+		staffed=on.model.Assignments.ready(site) and not site.paused and on.model.connected(cell)
+	if staffed:
 		hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
 	if flip:Frames.transform(on,Vector2.ZERO)
 	if kind=="mill":

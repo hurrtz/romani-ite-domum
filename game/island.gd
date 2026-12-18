@@ -834,7 +834,10 @@ func act(command: String) -> void:
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
 		"hold":
 			if sim.Fair.locked(sim.s,selected):tell("Wait for the fair to finish")
-			else:sim.s.sites[selected].paused = not sim.s.sites[selected].paused
+			else:
+				var worksite:Dictionary=sim.s.sites[selected]
+				worksite.paused=not worksite.paused
+				if worksite.kind=="lookout":sim.update_sight()
 		"retire": modal = "confirm"
 		"demolish":
 			var reason := sim.retire(selected)

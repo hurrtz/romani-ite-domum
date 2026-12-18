@@ -15,7 +15,7 @@ func run() -> void:
 		sim.begin(144,"village",i%4)
 		var cell := G.at(-3,2)
 		var kind: String = ["brew","lodge","post","house","well","citadel"][i]
-		if kind=="lodge":
+		if kind in ["lodge","citadel"]:
 			for candidate in sim.open_land:
 				if sim.can_build(candidate,kind) == "" and G.offset(candidate).length() < 4.5:
 					cell = candidate

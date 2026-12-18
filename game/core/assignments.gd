@@ -40,6 +40,7 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 			Residents.recall(town,p)
 	b.erase("crew")
 	b.erase("present")
+	if b.kind=="lookout" and b.ready:town.update_sight()
 	b.erase("vacancy")
 	b.erase("lacking")
 

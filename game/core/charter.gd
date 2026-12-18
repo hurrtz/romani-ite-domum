@@ -130,6 +130,7 @@ func status(cell: int) -> String:
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
 			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "Waiting for a free plot or orders"
+		"lookout": return "Watching 15 plots away" if Assignments.ready(b) else "Waiting for a scout"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
