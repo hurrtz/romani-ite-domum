@@ -31,7 +31,7 @@ import {courses} from './roofing.mjs'
 import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync,copyFileSync} from 'node:fs'
 
 let s, heritage
 const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
@@ -365,3 +365,4 @@ writeFileSync('game/art/sockets.gd',
   'const BELLS := ['+belfries.join(', ')+']\nconst BELL_SCALE := ['+halls.map(h=>h.bell[2]).join(', ')+']\n\n'+entrances.save()+'\n'+standards.save()+'\n'+lamps.save()+'\n'+locations('WINDOWS',sockets)+'\n'+locations('FLUES',flames)+'\nconst HEIGHTS := [\n'+
   heights.map(row=>'\t['+row.join(', ')+'],').join('\n')+'\n]\n\n'+
   'const BOUNDS := [\n'+bounds.join('\n')+'\n]\n')
+copyFileSync(new URL('./monuments/ruins.png',import.meta.url),'game/art/ruins.png')
