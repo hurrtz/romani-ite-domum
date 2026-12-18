@@ -18,6 +18,8 @@ See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first e
 
 [Planning a town](docs/specs/town-planning/tasks.md) records the 0.20.0 Mac playtest, the Return To The Roots comparison and the checks for town planning, roads, the Hall, camera and artwork.
 
+[Founding a town](docs/specs/founding/tasks.md) covers the 0.21.0 Free play opening, storage and the next playtest requests.
+
 ## Verification entry points
 
 | Question | Where to check |

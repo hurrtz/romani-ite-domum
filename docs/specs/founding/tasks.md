@@ -1,0 +1,29 @@
+# Founding a town
+
+Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall opening before the remaining changes. The [game rules](../../../SPEC.md) and [technical design](../../../DESIGN.md) describe the current build.
+
+## First playtest
+
+- [x] Remove the existing local islands, checkpoints and backups from both Mac save profiles once. Leave preferences alone. Do not clear files on a subsequent upgrade.
+- [x] Start every [Free play](../../../game/interface/free_play_test.gd) island with one Harbour Hall and its entrance flag. House the founders inside. Verify the [first timber delivery](../../../game/core/hall_start_test.gd) starting with no supplies, save and reload, a manual road and [both sides of a Harbour race](../../../game/core/harbour_race_test.gd). Preserve the campaign districts.
+- [x] Remove the Hall's production limits on every good. Exercise [two farms and a woodcutter](../../../game/core/stock_test.gd) with 100 grain and 100 logs in storage. Keep local orders first and report [full workshop racks](../../../game/interface/site_labels_test.gd) as waiting for pickup.
+
+## Next playtest requests
+
+- [ ] Redraw the wheat farms with consistent gable ends and entrances for all four communities.
+- [ ] Retire tool crates. Store actual tools, issue one per worker, produce a missing tool and recover it when the worker returns.
+- [ ] Rebuild the boats to match the buildings. Check all headings, wakes and boarding.
+- [ ] Replace granite outcrops, trees and shrubs with matching original PixelLab art. Keep trees off mineable ground.
+- [ ] Redraw icons and goods in PixelLab, including a filled water bucket. Keep the same item on a carrier and beside a flag.
+- [ ] In the Space overlay, keep legible size silhouettes and remove the three stripes. Distinguish terrain that admits only a flag. Keep flag placement available on buildable ground.
+- [ ] Show work at every staffed building, including future additions. Verify every role and each building type.
+- [ ] Slow pedestrian travel and match walking frames to distance travelled. Check crowded streets, slopes and turns.
+- [ ] Have carriers approach the actual goods slot, put the load down, leave it stationary and pick it up at the same point. Return to the idle position or leave directly for the next job.
+- [ ] Make road building the first flag action. Let the player lay and undo individual sections, finishing at a flag or road or by adding a flag.
+- [ ] Removing a building's entrance flag should also dismantle its building by default. Check shared flags, active deliveries, crews and goods.
+
+## Mac playtest 0.21.0 · 2026-12-18
+
+Built both profiles from `dae0bc9d` and tagged them locally. Each passed signature and architecture checks and nine distinct Apple silicon launch captures. The two installed apps produced identical opening frames for Standard and for Lean with the woodcutters selected. The Free play screen, first settlement, saved journeys, campaign choices and 21 new races passed. No Intel hardware check.
+
+The [crowded road check](../../../game/view/lanes_test.gd) in the preceding storage run counted 2,002 close passes over 47,454 street samples, above the 4% threshold. All 39 subsequent view scripts passed separately. Recheck approach, placement and spacing on both the established district and the new Hall start.
