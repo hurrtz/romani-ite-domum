@@ -33,59 +33,83 @@
     },
     {
       "piece": "lodge-aur",
-      "image": "918c0159-fff0-49a1-a2bc-5da47ef1e2de",
-      "seed": 62613,
-      "width": 200,
-      "height": 200
+      "image": "fbae047b-9ece-5022-a96a-a7cabf56014b",
+      "job": "1953d47f-1e5a-4173-91e3-cfce12725cac",
+      "seed": 582017,
+      "variant": 0,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "lodge-saffron",
-      "image": "54094f18-930f-410c-80e6-cda239a5f4bc",
-      "seed": 78785,
-      "width": 244,
-      "height": 248
+      "image": "07843ee8-a156-5f6c-af13-d3feaa0a95ee",
+      "job": "691c73e3-9efe-4a55-9867-f5110216624b",
+      "seed": 582018,
+      "variant": 1,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "lodge-fjord",
-      "image": "edd52e8c-17ca-4681-96fe-a299a113e163",
-      "seed": 62651,
-      "width": 200,
-      "height": 200
+      "image": "623743f1-db35-5410-9598-e5bfe301b971",
+      "job": "f5a97377-a977-4cae-8237-cd34fa22efd7",
+      "seed": 582019,
+      "variant": 0,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "lodge-jade",
-      "image": "b4d2ee6d-5099-4a65-8f3a-c4bdbbf234a4",
-      "seed": 84493,
-      "width": 256,
-      "height": 256
+      "image": "7c23bd62-852e-573c-8eb6-66a6ade937f8",
+      "job": "9008c7d7-6e3e-4919-97a7-f623a8694e86",
+      "seed": 582020,
+      "variant": 2,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "forester-aur",
-      "image": "81371dd6-2e1f-40a1-8e4c-9e26ded10c0b",
-      "seed": 78253,
-      "width": 252,
-      "height": 252
+      "image": "241fdbd0-1911-51b7-acb4-59cc2b195d3a",
+      "job": "eda73ece-1ef6-41bc-b714-caa5ab7ccca1",
+      "seed": 582030,
+      "variant": 0,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "forester-saffron",
-      "image": "079f2e66-980a-4b49-8210-f3039a86c77b",
-      "seed": 78982,
-      "width": 252,
-      "height": 252
+      "image": "81dab632-ae5f-5421-bf30-a2b26a0c87e6",
+      "job": "b2d8ec43-e126-4804-adda-1a36f7ede478",
+      "seed": 582031,
+      "variant": 0,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "forester-fjord",
-      "image": "a23f2953-79c2-49cb-a564-6806053bbe61",
-      "seed": 79711,
-      "width": 252,
-      "height": 252
+      "image": "f6efa993-0ac4-52cb-ab66-df850c5efab1",
+      "job": "3d0ec7d2-99ba-48e6-929c-48e4480769e1",
+      "seed": 582032,
+      "variant": 2,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "forester-jade",
-      "image": "fb6c73f6-cfe3-451b-9b9e-8bca206339ba",
-      "seed": 80440,
-      "width": 252,
-      "height": 252
+      "image": "fa82cceb-d7c7-592c-826b-f6884126f53f",
+      "job": "58019ceb-ef97-4e7f-b277-c31c8f2a4141",
+      "seed": 582033,
+      "variant": 0,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "house-aur",
@@ -117,31 +141,43 @@
     },
     {
       "piece": "quarry-aur",
-      "image": "18b77c87-6e69-4ce5-9722-31ab0df9b925",
-      "seed": 78450,
-      "width": 248,
-      "height": 248
+      "image": "eef7548c-2156-5f28-9e9d-b81ceb98190a",
+      "job": "e71baf28-5db4-463e-8fa9-b24ebe29c813",
+      "seed": 582024,
+      "variant": 2,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "quarry-saffron",
-      "image": "e9d9d4be-7d86-42dc-b7c9-34579fed3a8b",
-      "seed": 103724,
-      "width": 248,
-      "height": 248
+      "image": "cc8726e6-f1f3-527b-88a2-ce1f93300260",
+      "job": "00eca61c-cc5c-470e-9015-364dfd81b1f3",
+      "seed": 582025,
+      "variant": 1,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "quarry-fjord",
-      "image": "2467a962-e395-446d-8297-e32552adfed9",
-      "seed": 62963,
-      "width": 216,
-      "height": 208
+      "image": "790f8bcd-7067-5159-a95e-de4e05ead88e",
+      "job": "f612b7c3-1398-4db7-92e6-7b9ea7a8f22d",
+      "seed": 582026,
+      "variant": 1,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "quarry-jade",
-      "image": "635c7ead-418e-421e-9acb-4cbca8d05554",
-      "seed": 105182,
-      "width": 248,
-      "height": 248
+      "image": "a9d99174-39ee-53e7-8c3d-9ce428dfb2f0",
+      "job": "f84afd38-a403-46df-9789-e32d4d9eae05",
+      "seed": 582027,
+      "variant": 2,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "farm-aur",

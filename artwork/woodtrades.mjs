@@ -4,23 +4,17 @@ import {street,local,points} from './street.mjs'
 // on the source pixels. The two halves of a shutter leave a dark mullion.
 const lodges=[
   {
-    pivot:[91,141],door:[139,165,6.25,18,.48],chimney:[80,39],
-    roof:[[31,101,49,82,69,55,147,90,120,133,47,105],[147,91,178,98,153,95]],
-    bare:[[68,58,90,57,90,72,78,75,68,70]],glass:[[91,151,6,9,.45]]
+    pivot:[62,101],door:[110,125,6.25,24,.47],scale:[1,1],
+    roof:[[18,56,49,6,113,36,81,85]],glass:[[62,97,6,7,.49]]
   },{
-    pivot:[86,140],door:[134,164,5.75,18,.48],chimney:[78,29],
-    roof:[[62,58,103,34,143,58,111,85],[47,74,97,51,155,78,107,100]],
-    glass:[[64,131,5,10,.5]]
+    pivot:[62,98],door:[110,122,6,22,.46],scale:[1.07,1.08],
+    roof:[[20,62,50,16,114,43,80,89]],lanterns:[[67,94]]
   },{
-    pivot:[90,138],door:[138,162,6.75,18,.47],chimney:[78,23],
-    roof:[[28,97,64,23,136,54,104,137,36,101],[138,56,169,96,156,92]],
-    bare:[[66,15,91,15,91,53,79,56,66,50]],glass:[[74,135,6,11,.48]]
+    pivot:[68,103],door:[116,127,7,23,.47],scale:[1,1.04],
+    roof:[[9,56,51,9,115,40,79,95]],glass:[[39,92,6,8,.46]]
   },{
-    pivot:[88,141],door:[136,165,5.75,19,.47],chimney:[79,21],
-    roof:[[25,78,60,37,136,74,110,129,71,117],[27,82,46,99,89,116,94,129,45,112],
-      [136,75,156,85,181,70,169,87,156,95]],
-    bare:[[70,37,88,36,88,67,81,73,71,68]],
-    glass:[[60,133,6,9,.46]],lanterns:[[164,113]]
+    pivot:[65,95],door:[113,119,6,21,.48],scale:[1.08,1.13],
+    roof:[[26,65,53,16,118,44,87,91],[18,87,35,68,57,79,43,100]]
   }
 ]
 
@@ -151,7 +145,7 @@ export const openings=fires.map(home=>local(home,home.mouth))
 
 export function woodtrades(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'woodtrades')
-  place(49,'hunter',[208,216],43,lodges)
+  place(49,'hunter',[160,160],33,lodges)
   place(50,'curer',[224,224],45,salters)
   place(51,'cooper',[236,240],49,cooperages)
   const store=place(52,'saddler',[232,232],45,saddleries)

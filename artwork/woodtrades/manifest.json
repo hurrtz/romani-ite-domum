@@ -5,31 +5,43 @@
   "requests": [
     {
       "piece": "hunter-aur",
-      "image": "4fd13e71-fa37-44fe-8adb-7fc962cebcc4",
-      "seed": 4243722,
-      "width": 208,
-      "height": 216
+      "image": "fd5e0cd3-4fbd-5453-94b7-c9ff1aa263b7",
+      "job": "04061bd0-3d7e-4c09-ac40-e8dc4f471601",
+      "seed": 582040,
+      "variant": 3,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "hunter-saffron",
-      "image": "2592b81b-2ce7-478a-9753-9a0e6d37fa67",
-      "seed": 4244451,
-      "width": 208,
-      "height": 216
+      "image": "c63a6d1c-3b31-58c8-be0d-c61b9285ffe7",
+      "job": "1b7cc05a-8488-4b44-b007-ce81b9d46425",
+      "seed": 582041,
+      "variant": 1,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "hunter-fjord",
-      "image": "38e9adbd-6c4a-4812-8459-337a65d7a641",
-      "seed": 4245180,
-      "width": 208,
-      "height": 216
+      "image": "57c9a204-3534-5198-a3b2-b423f017799a",
+      "job": "3520de11-82c7-47ab-9878-29cb186ef964",
+      "seed": 582042,
+      "variant": 3,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "hunter-jade",
-      "image": "12fec181-d8ac-46c9-8005-3378af86348b",
-      "seed": 4245909,
-      "width": 208,
-      "height": 216
+      "image": "012746cc-b48c-58c7-a47a-7b707476fb3b",
+      "job": "6db7ecd0-acd9-4140-a6c2-04c9db04bc2a",
+      "seed": 582043,
+      "variant": 2,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-18"
     },
     {
       "piece": "curer-aur",
