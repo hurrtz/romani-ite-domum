@@ -113,7 +113,7 @@ The [catalog](catalog.gd) owns recipes, prices, quantities and durations. Trace 
 
 A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
 
-The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) uses staffed posts for its southern, western and northern streets. It produces all 61 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) leaves every road on Auto. Its scripted player keeps the toolsmith first in line until four tools are made and the sword forge closed until the toolsmith holds tongs. It produces all 61 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
 
 ## The watch
 
