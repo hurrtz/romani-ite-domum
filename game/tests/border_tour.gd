@@ -1,7 +1,7 @@
 extends SceneTree
 
 # The guide uses the unmodified free play simulation, the ordinary
-# inspector and real purchases. Cuts skip time while the post is built.
+# inspector and trades paid from the Hall. Cuts skip time while the post is built.
 const G=preload("res://core/grid.gd")
 const Island=preload("res://island.tscn")
 const Watch=preload("res://view/watch.gd")
@@ -9,6 +9,7 @@ const Guard=Watch.Guard
 const Plan=preload("res://tests/workshop_town.gd")
 const FPS:=30
 const LENGTH:=46
+enum Event { RECRUIT, DISPATCH, ARRIVAL }
 const BOOKMARKS:=[20,117,185,256,294,326,380,426,464,531,598,640,684,750,799,834,904,988,1040,1085,1120,1153,1192,1240,1319,1358]
 var game
 var sim
@@ -102,16 +103,27 @@ func inspect(cell:int) -> void:
 
 # Use a private copy to locate each event before filming it. Freight
 # timing can change the arrival of the last piece of construction stock.
-func ahead(recruit:bool) -> int:
+func ahead(event:Event) -> int:
 	var future=game.Sim.new()
 	future.restore(sim.s.duplicate(true))
+	var stationed:=Guard.roster(sim.s,post).size()
 	for i in 4200:
 		future.advance()
-		if recruit:
-			if future.s.guards.size()>sim.s.guards.size():return future.s.tick
-		elif Guard.marching(future.s,post):return future.s.tick
+		match event:
+			Event.RECRUIT:
+				if future.s.guards.size()>sim.s.guards.size():return future.s.tick
+			Event.DISPATCH:
+				if Guard.marching(future.s,post):return future.s.tick
+			Event.ARRIVAL:
+				if Guard.roster(future.s,post).size()>stationed:return future.s.tick
 	assert(false,"The planned shift did not finish")
 	return -1
+
+# Cut to the last part of the actual walk. Leave a few frames for
+# the new boundary to settle before the captain counts the extra plots.
+func arrival(frames_left:int) -> void:
+	var ticks:=floori((frames_left-6)*game.speed*game.GAME_SECONDS_PER_SECOND/(FPS*sim.STEP))
+	skip(maxi(sim.s.tick,ahead(Event.ARRIVAL)-ticks))
 
 func prepare() -> void:
 	game=Island.instantiate()
@@ -122,9 +134,15 @@ func prepare() -> void:
 	game.sound.narrator.configure(false,false,0.)
 	sim=game.sim
 	sim.begin(144,"village",0,{"size":1,"resources":1,"supplies":2})
-	sim.s.sites[G.HOME].stock.merge({"ale":1,"buckler":1,"mail":1,"helm":1,"boots":1,"sword":1,"tools":1})
-	Plan.develop(sim,[[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
-	skip(ahead(true)-192)
+	# Trade planks for the extra cloth needed for a full kit. The new
+	# sawmill supplies the remaining boards for the barracks and post.
+	for good in ["cloth","cloth","cloth","cloth","ale","buckler","mail","helm","boots","sword","tools"]:
+		assert(sim.barter(good)=="",good)
+	Plan.develop(sim,[[-2,0,"saw"],[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
+	# Households have eaten the opening loaves by the time the school opens.
+	assert(Plan.Shift.until(sim,func():return sim.s.sites[camp].ready))
+	for good in ["fish","fish","bread"]:assert(sim.barter(good)=="",good)
+	skip(ahead(Event.RECRUIT)-192)
 	assert(sim.Assignments.count(sim.s.sites[camp])==2 and Guard.roster(sim.s,G.HOME).size()==3)
 	origin=sim.territory.duplicate()
 	inspect(camp)
@@ -178,7 +196,7 @@ func action(f:int) -> void:
 			game.hidden_ui=true
 			caption("WATCH POST     /     CONSTRUCTION","The builders prepare the new post.")
 		814:
-			dispatch=ahead(false)
+			dispatch=ahead(Event.DISPATCH)
 			skip(dispatch-68)
 			assert(not sim.s.sites[post].ready)
 		860:
@@ -194,6 +212,7 @@ func action(f:int) -> void:
 			game.hidden_ui=true
 			game.reset_tools()
 			game.set_speed(4)
+			arrival(1075-f)
 			caption("WATCH POST     /     FIRST ARRIVAL","Watch the boundary stones.")
 		1075:
 			assert(Guard.roster(sim.s,post).size()==1)
@@ -212,6 +231,7 @@ func action(f:int) -> void:
 			game.act("close")
 			game.hidden_ui=true
 			game.reset_tools()
+			arrival(1328-f)
 			caption("WATCH POST     /     SECOND ARRIVAL","A second guard extends the border.")
 		1328:
 			assert(Guard.roster(sim.s,post).size()==2)
