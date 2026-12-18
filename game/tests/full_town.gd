@@ -88,7 +88,7 @@ static func run_trades(sim) -> void:
 		sim.advance()
 		Plan.Layout.tools(sim,16)
 	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=false
-	Plan.Layout.northern_road(sim,[s.culture,(s.culture+1)%4,(s.culture+2)%4,(s.culture+3)%4])
+	Plan.Layout.northern_road(sim,[s.culture,(s.culture+1)%4,(s.culture+2)%4,(s.culture+3)%4],true)
 	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 	assert(depot.output>=10 and s.get("rigged",0)>0)
 	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
