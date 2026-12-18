@@ -65,10 +65,25 @@ func run() -> void:
 	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
 	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and preview.shells==36)
 	var picture: ImageTexture = game.hud.sample.texture
+	var terrain: Image = game.hud.sample.terrain
 	hit("begin")
 	game.set_speed(0)
 	await frame("harbour")
-	assert(game.sim.s==preview and game.hud.coast.texture==picture)
+	assert(game.sim.s==preview and not game.sim.revealed and not game.sim.rival.revealed)
+	assert(game.hud.coast.terrain==terrain and game.hud.coast.texture!=picture)
+	if DisplayServer.get_name()!="headless":
+		var setup:=picture.get_image()
+		var live:Image=game.hud.coast.texture.get_image()
+		var hidden:=live.get_pixel(0,0)
+		var sampled:=0
+		var box:=Rect2(Vector2.ZERO,panel.Map.PIXELS)
+		var extent:=G.Options.scale_of(preview)
+		for cell in preview.land:
+			if preview.sight.has(cell) or G.offset(cell).length()<20.:continue
+			var dot:=Vector2i(panel.Map.pos(box,cell,extent).round())
+			assert(setup.get_pixelv(dot)!=hidden and live.get_pixelv(dot)==hidden)
+			sampled+=1
+		assert(sampled>300)
 	assert(game.sim.rival.s.land==preview.land and game.sim.rival.s.options==preview.options)
 	hit("menu")
 	await frame("menu")
@@ -78,5 +93,5 @@ func run() -> void:
 	hit("option/size/0")
 	press(KEY_ESCAPE)
 	assert(game.sim.s==preview and game.modal=="menu")
-	print("PASS free play across five landscapes, six-digit islands, resource counts, both starting stocks, matching rival and cancellation")
+	print("PASS open previews, fog on departure, five landscapes, six-digit islands, resource counts, both starting stocks, matching rival and cancellation")
 	await finish()

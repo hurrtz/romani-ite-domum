@@ -127,7 +127,8 @@ func island(on, x: float, y: float) -> void:
 	var s: Dictionary = preview.s
 	var water := Rect2(x,y,534,305)
 	on.plate(water.grow(2),on.LINE,3)
-	on.sample.paper(on,water,s)
+	# Compare coastlines without granting either village extra sight.
+	on.sample.paper(on,water,s,Vector2.INF,true)
 	on.sample.boundary(on,water,preview)
 	Pen.icon(on,"home",Map.pos(water,G.HOME,G.Options.scale_of(s)),26)
 	Map.compass(on,water.position+Vector2(38,51),.8)
