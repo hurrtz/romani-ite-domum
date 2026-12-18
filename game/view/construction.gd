@@ -15,6 +15,8 @@ const KIT = preload("../art/scaffold_atlas.gd")
 const CLIMBERS = preload("../art/climbers_atlas.gd")
 const Rungs = preload("../art/rungs.gd")
 const Layout = preload("../art/scaffold_layout.gd")
+const Timber = preload("../art/trusses_atlas.gd")
+const PITCHES := Layout.PITCHES
 const WORKERS = preload("../art/raising_atlas.gd")
 const WIDTHS := Layout.WIDTHS
 const LEVELS := Layout.LEVELS
@@ -77,16 +79,80 @@ static func built_height(kind: String, height: int, progress: float) -> float:
 	var sill := 41.0/(height+20.0)
 	return sill*smoothstep(.04,turn,progress)+(1.0-sill)*smoothstep(turn-.03,.94,progress)
 
+static func deck(ratio:float, side:int) -> float:
+	var delay := .012 if side>0 else 0.
+	return smoothstep(.005+delay,.044+delay,ratio)-smoothstep(.923+delay,.983+delay,ratio)
+
+static func staging(on, data:Dictionary, p:Vector2, side:int) -> void:
+	var row:int=data.row
+	var amount:=deck(data.progress,side)
+	if amount<=0.:return
+	var y:=floori(lerpf(18.,-LEVELS[row]-8.,amount))
+	var clip:=Rect2(-86 if side<0 else 0,y,86,24-y)
+	var ladder:bool=data.workers in [3,6] if side<0 else data.workers>=4
+	for part in [2,6 if side<0 else 7]:
+		if part!=2 and not ladder:continue
+		Pen.Frames.patch(on,KIT,row*KIT.COLUMNS+part+(24 if on.frost>.5 else 0),p,clip)
+
+# Seat all wall sections before the first roof timber leaves the deck.
+# On longer jobs the roofers have time to make three separate lifts.
+static func trusses(kind:String, ratio:float) -> Array[int]:
+	var result:Array[int]=[]
+	var last:=Assembly.framing(kind,Assembly.sections(kind)-1)
+	var first:=maxf(.57,last.y/Assembly.Plans.assembly(kind))
+	var phase:=3.*clampf((ratio-first)/(.802-first),0.,1.)
+	for i in 3:
+		if phase<=i:break
+		result.append(roundi((PITCHES-1)*smoothstep(.0,.89,phase-i)))
+	return result
+
+static func pulling(data:Dictionary, side:int) -> bool:
+	if side!=(1 if data.workers in [4,5] else -1):return false
+	if side>0 and data.stores.rig and data.rig.reach>=0:return false
+	var frame:=trusses(data.kind,data.progress)
+	return not frame.is_empty() and frame.back()<PITCHES-1
+
+static func rafters(on, data:Dictionary, p:Vector2) -> void:
+	var frame:=trusses(data.kind,data.progress)
+	if frame.is_empty():return
+	var row:int=data.row
+	var w:int=WIDTHS[row]
+	var base:=p+Vector2(0,Layout.HEEL-LEVELS[row]-2)
+	var tint:=Color(1,1,1,1.-smoothstep(.807,.89,data.progress))
+	var last:=Vector2.ZERO
+	for i in frame.size():
+		var foot:=base+Vector2(w*.44,w*.22)*(i-1)
+		var pose:=row*PITCHES+frame[i]
+		var peak:Vector2=foot+Layout.PEAKS[pose]
+		if frame[i]==PITCHES-1 and i>0:
+			on.draw_line(last,peak,Color("422736")*tint,4.)
+			on.draw_line(last,peak,Color("bd6b34")*tint,2.5)
+			on.draw_line(last-Vector2.DOWN,peak-Vector2.DOWN,Color("ffd582")*tint,1.)
+		if frame[i]<PITCHES-1:
+			var side:=1 if data.workers in [4,5] else -1
+			var cleat:=p+Vector2(w*side,5-LEVELS[row])
+			Stockyard.cable(on,peak,cleat)
+			if pulling(data,side):
+				var hand:Vector2=ascent(data,side).pos+Vector2(-side*6,-10)
+				Stockyard.cable(on,cleat,p+hand)
+		Pen.Frames.draw(on,Timber,pose+(3*PITCHES if on.frost>.5 else 0),foot,1.,tint)
+		last=peak
+
 static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# Build in short courses. Stagger the top row to follow the masonry,
 	# leaving the painted ground, door, eaves and ridge at their final height.
 	var ratio := built_height(data.kind,data.height,data.progress)
-	var top := 3 * floori(lerpf(17.0,-data.height-3.0,ratio)/3.0)
 	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
 	if data.flip:Pen.reflect(on,p)
-	for i in 13:
-		var y:int=clampi(top+[0,1,0,3,-2,0,-1,2,-2,0,2,1,-1][i],-184,54)
-		var clip:=Rect2(Vector2(16*i-104,y),Vector2(16,56-y))
+	# Work diagonally along each course and alternate the leading end.
+	# Stagger the seams and finish every strip at its true sill and ridge.
+	var depth:float=(data.height+20.)*ratio
+	var sweep:=sin(PI*ratio)
+	for i in 26:
+		var slope:=absf(i-12.5)*1.4-8.+sin(depth*.14)*2.
+		var bricks:=posmod(i*7,5)-2
+		var y:=clampi(3*floori((17.-depth+sweep*(slope+bricks))/3.),-184,54)
+		var clip:=Rect2(Vector2(8*i-104,y),Vector2(8,56-y))
 		Pen.Frames.patch(on,Pen.FACADES[data.face],index,p,clip)
 	if data.flip:Pen.Frames.transform(on,Vector2.ZERO)
 
@@ -96,21 +162,18 @@ static func sign_for(kind: String) -> String:
 static func site(on, data: Dictionary, p: Vector2) -> void:
 	var row: int = data.row
 	var ratio: float = data.progress
-	var w: int = WIDTHS[row]
 	if ratio < .49:
 		survey(on,p,data,1.0-smoothstep(.22,.49,ratio))
-	if ratio >= .04:
-		if ratio < .78:
-			layer(on,row,1,p)
+	if ratio > .0:
+		if ratio < .85:
+			layer(on,row,1,p,Color(1,1,1,smoothstep(.0,.048,ratio)-smoothstep(.75,.85,ratio)))
+		if ratio>.57 and ratio<.89:
+			rafters(on,data,p)
 		rise(on,data,p)
 		if ratio < .38:
-			layer(on,row,5,p)
-		if ratio < .94:
-			layer(on,row,2,p)
-			if data.workers==3 or data.workers==6:
-				layer(on,row,6,p)
-			if data.workers>=4:
-				layer(on,row,7,p)
+			layer(on,row,5,p,Color(1,1,1,smoothstep(.0,.025,ratio)-smoothstep(.27,.38,ratio)))
+		staging(on,data,p,-1)
+		staging(on,data,p,1)
 	if data.closing:
 		return
 	Stockyard.racks(on,p,data)
@@ -165,6 +228,9 @@ static func roofer(on, p: Vector2, data: Dictionary, side: int) -> void:
 		worker(on,foot,data.culture,64+data.rig.reach)
 		return
 	var t: float = data.time-data.grade+(.37 if side>0 else 0.0)
+	if work.up and pulling(data,side):
+		Craft.hand(on,10 if side<0 else 4,foot,Pen.Pose.TOW,t*1.35,side>0)
+		return
 	Craft.hand(on,10 if side<0 else 4,foot,Pen.Pose.STRIKE,t,side>0)
 	Craft.mallet(on,foot,t,-side)
 	if int(t*8)%8>=4:
@@ -229,6 +295,15 @@ static func frames(on, p: Vector2, data: Dictionary) -> void:
 		var clock := Assembly.swing(t,side>0)
 		Craft.hand(on,6 if side<0 else 1,foot,Pen.Pose.STRIKE,clock,side>0)
 		Craft.mallet(on,foot,clock,-side)
+		# Throw little curls of wood only on contact, on the same beat
+		# as the recorded blows. A paused or restored site keeps the arc.
+		var beat:=fposmod(t,Assembly.BAR)
+		for contact in Assembly.BEATS[int(side>0)]:
+			var age:float=(beat-contact)/.32
+			if age<0. or age>=1.:continue
+			for j in 4:
+				var point:=foot+Vector2(-side*(11.+(j*5.-6.)*age),-6.+age*9.-(4.+j)*sin(PI*age))
+				on.draw_rect(Rect2(point.round(),Vector2(2,1)),Color(Craft.SUN,1.-age))
 
 static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
 	for role in WORKERS.CAST:

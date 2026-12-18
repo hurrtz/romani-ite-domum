@@ -36,6 +36,21 @@ func run() -> void:
 					assert(next*(height+20)<44.0)
 				visible=next
 			assert(visible==1.0)
+			var last_frame := Assembly.framing(kind,Assembly.sections(kind)-1).y/duration
+			var count := 0
+			for j in 121:
+				var progress := lerpf(last_frame,1.,j/120.)
+				var trusses := Jobs.trusses(kind,progress)
+				if not j:assert(trusses.is_empty())
+				assert(trusses.size()>=count)
+				count=trusses.size()
+				for i in count:
+					if i<count-1:assert(trusses[i]==Jobs.PITCHES-1)
+					assert(trusses[i] in range(Jobs.PITCHES))
+			assert(count==3)
+			assert(Jobs.deck(.0,-1)==0 and Jobs.deck(.058,1)==1)
+			assert(Jobs.deck(.92,-1)==1 and Jobs.deck(.92,1)==1)
+			assert(Jobs.deck(.999,-1)==0 and Jobs.deck(.999,1)==0)
 	assert(poses.size()==190)
 	var sim=game.Sim.new()
 	sim.begin(144,"village")
@@ -50,6 +65,14 @@ func run() -> void:
 		var b:Dictionary=sim.s.sites[cell]
 		if b.ready:break
 		if b.progress<=Plans.grade("brew"):continue
+		var completion := Plans.built("brew",b.progress)
+		for at in [70,76,82,96]:
+			if int(completion*100)!=at or taken.has(at):continue
+			taken[at]=true
+			await frame("timber-"+str(at))
+			if at==76:
+				await restore_shot("timber-76","timber-restored")
+				sim=game.sim
 		var stage:=Jobs.walls("brew",b.progress-Plans.grade("brew"))
 		if stage.active<0:continue
 		for key in [11,27,42,58,74,89]:
@@ -61,6 +84,6 @@ func run() -> void:
 			if key==58:
 				await restore_shot(label,label+"-again")
 				sim=game.sim
-	assert(taken.size()==12 and sim.s.sites[cell].ready,str(taken))
+	assert(taken.size()==16 and sim.s.sites[cell].ready,str(taken))
 	print("PASS %d timber sections across every building, 190 poses, both turns restored before the roof goes on"%sections)
 	await finish()
