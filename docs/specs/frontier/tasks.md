@@ -1,6 +1,6 @@
 # Building sites, scouting and the armoury
 
-Follow the [playtest requirements](../../../SPEC.md#building-sites-scouting-and-the-armoury) alongside [Highlands](../highlands/tasks.md). Keep the design and artwork original. The [historical manual](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=18) describes three levels of building space, construction hints that change with roads and trees, and distinct prospecting ground. The [levelling example](https://www.mogelpower.de/manuals/Die_Siedler_2_Gold_Deutsch_Manual.pdf#page=15) describes work before the foundation. The precise slope thresholds, footprint and clearance rules are Alderwake decisions.
+Follow the [playtest requirements](../../../SPEC.md#building-sites-scouting-and-the-armoury) alongside [Highlands](../highlands/tasks.md). Keep the design and artwork original. The [historical manual](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=10) describes three levels of building space, construction hints that change with roads and trees, and distinct prospecting ground. The [levelling example](https://www.mogelpower.de/manuals/Die_Siedler_2_Gold_Deutsch_Manual.pdf#page=15) describes work before the foundation. The precise slope thresholds, footprint and clearance rules are Alderwake decisions.
 
 Follow the [mechanics review](reference.md) for additional compatible ideas. Keep these changes in the relevant building, road, inventory and reporting flows.
 
