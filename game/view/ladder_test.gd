@@ -54,7 +54,7 @@ func run() -> void:
 	for c in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",c)
-		var cell:=G.at(-3,2)
+		var cell:=G.at(-2,2)
 		assert(sim.build(cell,"citadel")=="")
 		var here:Dictionary=sim.s.sites[cell]
 		here.stock=Book.COST.citadel.duplicate()
