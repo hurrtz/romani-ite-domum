@@ -10,7 +10,7 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 
 ## Next playtest requests
 
-- [ ] Redraw the wheat farms with consistent gable ends and entrances for all four communities.
+- [x] Redraw the wheat farms with consistent gable ends and entrances for all four communities.
 - [ ] Retire tool crates. Store actual tools, issue one per worker, produce a missing tool and recover it when the worker returns.
 - [ ] Rebuild the boats to match the buildings. Check all headings, wakes and boarding.
 - [ ] Replace granite outcrops, trees and shrubs with matching original PixelLab art. Keep trees off mineable ground.

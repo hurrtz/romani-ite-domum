@@ -211,3 +211,5 @@ Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spind
 **Decision · 2026-12-18.** [Harbour ruins](monuments/ruins.png) are an original transparent PixelLab Pro sprite, job 1c7cdb99-8e27-49e2-b1ea-ed8e36dc891c, seed 323722, 272 × 192, using [our Aurelia house](village/house-aur.png) for style. The native file is the source. Keep removable goods out of the image.
 
 **Decision · 2026-12-18.** Generate the [roof lifts](scaffold.mjs) with the scaffold. Three spans each have 21 projected poses and a matching snow bank in `trusses.png`. Export each moving peak with the ladder dimensions. This lets the [raising line](../game/view/construction.gd) stay attached to the actual timbers.
+
+**Decision · 2026-12-18.** Each [wheat farm](village/manifest.json) is a single barn with an uninterrupted ridge and a tall double entrance under one gable. Register the snow, panes, lanterns and any chimney on its original 244 × 248 pixels. The [village](../game/view/village_test.gd) and [entrance](../game/view/doors_test.gd) tests keep the measured door on the street in each orientation.

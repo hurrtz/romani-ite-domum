@@ -145,31 +145,35 @@
     },
     {
       "piece": "farm-aur",
-      "image": "50cf797e-04c4-4cd2-b926-d36c0ca3a822",
-      "seed": 63081,
-      "width": 216,
-      "height": 208
+      "image": "0467333e-d55c-4f15-822c-2c523c562758",
+      "seed": 91921,
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-18"
     },
     {
       "piece": "farm-saffron",
-      "image": "111ba9d1-4b6e-488b-a4dc-648c43973fd2",
-      "seed": 79376,
+      "image": "cd67deb4-7e00-4da9-a516-6792574cf56c",
+      "seed": 91952,
       "width": 244,
-      "height": 248
+      "height": 248,
+      "date": "2026-12-18"
     },
     {
       "piece": "farm-fjord",
-      "image": "d2903cbf-263e-4f45-92bd-c3f3a3c643f5",
-      "seed": 80105,
+      "image": "2be78c2d-f0db-4385-8de9-9a3cae9e1e86",
+      "seed": 91983,
       "width": 244,
-      "height": 248
+      "height": 248,
+      "date": "2026-12-18"
     },
     {
       "piece": "farm-jade",
-      "image": "7548a4d2-fd0d-4db6-89e8-06204312c976",
-      "seed": 80834,
+      "image": "29c8b850-a6ef-4653-ab77-c6817fb2aa11",
+      "seed": 92014,
       "width": 244,
-      "height": 248
+      "height": 248,
+      "date": "2026-12-18"
     },
     {
       "piece": "saw-aur",
