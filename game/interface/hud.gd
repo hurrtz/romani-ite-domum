@@ -331,15 +331,15 @@ func tools() -> void:
 		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
 		"survey": info="Choose striped ground   ·   The geologist will test up to four nearby plots"
 		"plots":
-			var count:int=sim.Blueprint.SIZES.size()-1
+			var count:int=sim.Blueprint.SIZES.size()
 			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
 			plate(panel,DEEP)
 			var left:=panel.position.x
 			write("Choose a plot",left+14,y-26,15,IVORY,heavy)
 			for i in count:
 				var slot:=left+141+i*108
-				SiteMark.draw(self,Vector2(slot,y-32),i+1,1.,true)
-				write(sim.Blueprint.SIZES[i+1],slot+18,y-26,15,IVORY,heavy)
+				SiteMark.draw(self,Vector2(slot,y-32),i,1.,true)
+				write(sim.Blueprint.SIZES[i] if i else "Flag only",slot+18,y-26,15,IVORY,heavy)
 			write("Space to hide",panel.end.x-125,y-26,15,GOLD,heavy)
 			return
 		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
@@ -415,6 +415,17 @@ func world_tip() -> void:
 		tooltip("Roads need a clear plot in your territory", pointer, ORANGE)
 
 func build_panel() -> void:
+	var chosen:int=game.chosen_plot
+	if chosen>=0 and not sim.capacity(chosen):
+		var stop:=Rect2((size.x-478)*.5,size.y-169,478,68)
+		var pos:=stop.position
+		register(stop,"block")
+		border(stop,DEEP,true)
+		SiteMark.draw(self,pos+Vector2(34,34),0,1.,true)
+		write("Only a flag fits here",pos.x+58,pos.y+40,17,IVORY,heavy)
+		button(Rect2(pos+Vector2(252,14),Vector2(156,40)),"Place flag","plotflag",true,"Make this plot a road endpoint")
+		button(Rect2(pos+Vector2(420,14),Vector2(40,40)),"×","close",false,"Close  ·  Esc","",25)
+		return
 	var span := minf(1160,size.x-302)
 	var box := Rect2(maxf(284,(size.x-span)*.5),size.y-369,span,268)
 	var x := box.position.x
@@ -431,10 +442,10 @@ func build_panel() -> void:
 	if game.group=="Civic":
 		selection=selection.filter(func(id):return Book.CIVIC[id].shore==sim.s.culture)
 	var w := (span-36) / selection.size()
-	var chosen:int=game.chosen_plot
 	var description := "Match the roof symbol to a plot or select a plot to see what fits."
 	if chosen>=0:
 		description=sim.Blueprint.SIZES[sim.capacity(chosen)]+" plot     ·     Choose a building to preview its entrance."
+		button(Rect2(x+156,y+225,128,30),"Place flag","plotflag",false,"Make this plot a road endpoint","",14)
 	button(Rect2(x+20,y+225,128,30),"Sites  ·  Space","plots",false,"Close the menu and show available ground","",14)
 	for i in selection.size():
 		var kind: String = selection[i]
@@ -480,9 +491,10 @@ func build_panel() -> void:
 				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
 			description=issue if issue else sim.Blueprint.SIZES[needs]+"  ·  "+description
+	var inset:=291 if chosen>=0 else 155
 	var pt:=15
-	while pt>12 and length_of(description,pt,normal)>span-180:pt-=1
-	centered(description,Rect2(x+155,y+225,span-170,30),pt,FAINT,normal)
+	while pt>12 and length_of(description,pt,normal)>span-inset-25:pt-=1
+	centered(description,Rect2(x+inset,y+225,span-inset-15,30),pt,FAINT,normal)
 
 func road_use(cell: int) -> String:
 	var pressure: float = sim.s.traffic.get(cell,0.0)

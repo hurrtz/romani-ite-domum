@@ -611,7 +611,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","crate","fit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","pave","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -674,6 +674,12 @@ func act(command: String) -> void:
 			var open:=tool!="plots"
 			reset_tools()
 			if open:tool="plots"
+		"plotflag":
+			if chosen_plot<0 or not palette:return
+			var plot:=chosen_plot
+			reset_tools()
+			selected=plot
+			act("flag")
 		"atplot":
 			if chosen_plot<0 or not palette:return
 			var why:=sim.can_build(chosen_plot,arg,auto_road)
@@ -1088,9 +1094,8 @@ func world_click(cell: int, repeat: bool) -> void:
 					act("choose/forester")
 			elif sim.open_land.has(cell):
 				palette = true
-				if sim.capacity(cell)>0:
-					chosen_plot=cell
-					suggested=cell
+				chosen_plot=cell
+				suggested=cell
 	if not reason.is_empty():
 		tell(reason)
 

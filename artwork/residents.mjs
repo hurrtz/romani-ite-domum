@@ -20,3 +20,14 @@ for(const [i,name] of wares.entries()){
   }
 }
 g.save('goods')
+
+const signs=new Sheet(24,24,5,1,[0,0])
+for(const [i,name] of ['flag','small','medium','large','special'].entries()){
+  const data=rgba('sites/'+name+'.png',24,24)
+  signs.frame(i)
+  for(let y=0;y<24;y++)for(let x=0;x<24;x++){
+    const p=(y*24+x)*4
+    if(data[p+3])signs.dot(x,y,data.readUIntBE(p,3),data[p+3])
+  }
+}
+signs.save('sites')

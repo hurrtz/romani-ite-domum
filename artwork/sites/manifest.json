@@ -1,0 +1,39 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-18",
+  "style": "Individual silhouettes for Alderwake",
+  "width": 24,
+  "height": 24,
+  "requests": [
+    {
+      "piece": "flag",
+      "image": "95215a7c-bd3e-55d6-a9e2-d3be053c924a",
+      "job": "8ced891d-2922-4f0c-8c46-f56166f219ea",
+      "seed": 7781
+    },
+    {
+      "piece": "small",
+      "image": "56b88057-90ed-5e42-aa7d-aa122c701881",
+      "job": "0d8a60ef-034a-48c6-a3ee-11061b86e2ed",
+      "seed": 7782
+    },
+    {
+      "piece": "medium",
+      "image": "fe5ab658-b3c7-5ea1-9d95-bf55fe086612",
+      "job": "0650f602-97bf-4d44-b726-478e074288c2",
+      "seed": 7783
+    },
+    {
+      "piece": "large",
+      "image": "74ef4d6d-f649-552b-a7f5-31054df4fb6a",
+      "job": "c0fa0973-28a1-4f8f-8f47-8521dd2986aa",
+      "seed": 7784
+    },
+    {
+      "piece": "special",
+      "image": "0bfc79e8-34ad-5053-9d0c-3788f3c49c89",
+      "job": "655c7816-7046-4716-a9db-2e8547d9332f",
+      "seed": 7785
+    }
+  ]
+}

@@ -146,3 +146,5 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 **Decision · 2026-12-18.** In an undecided Harbour Race, open Challenge from the race card or the founding Hall. Show both sides, the chances, one-loaf price and the consequences of losing before a separate confirmation. Keep racing cancels with no cost. Display the round score, then offer a separate recovery order. The losing player can inspect both shores. The winning player can open the captured exhibits through the Hall shelf. See the [interactive check](challenge_test.gd).
 
 **Decision · 2026-12-18.** Turn clockwise with Q, counterclockwise with Shift + Q, or use the arrows in the top right of the minimap. Keep R for roads or the placement preview. Keep the chart and minimap north up, with a viewport outline and travel commands that work from any angle.
+
+**Decision · 2026-12-18.** Space shows one roof or a golden pennant per visible site and no mineral overlay. Offer **Place flag** in every selected plot menu. Show a short flag prompt on ground without room for a building. Place the flag only on confirmation and leave it selected.

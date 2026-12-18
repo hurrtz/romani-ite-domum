@@ -110,6 +110,8 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 ## Building sites, scouting and the armoury
 
+**Decision · 2026-12-18.** Allow a road flag on ground too steep or confined for the smallest house. Space shows a single roof or flag per available plot. A player can also choose a flag on a larger site. Reserve untested seam marks for surveying and mine placement.
+
 **Decision · 2026-12-17.** Carry the [new ground](docs/specs/highlands/tasks.md) through to [settlement planning and the frontier](docs/specs/frontier/tasks.md). Show the largest size that fits each site, small, medium, large or special. Smaller buildings fit a larger spot. Recalculate available space after levelling, forest clearance, quarrying and changes to roads or neighbouring development. Make it clear where an entrance can open and which mountain plots can be surveyed.
 
 - Build two local civic landmarks per community on special ground. Each needs its own materials, crew and road, and improves four related industries while open. Use original architecture and labels for each shore.

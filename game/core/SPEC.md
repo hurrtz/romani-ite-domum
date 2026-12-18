@@ -253,3 +253,5 @@ A playtest landing requires a visible Large or Special site beyond the border wi
 One good can receive an early dispatch and early pickup on alternate turns. Keep existing site priorities, reservations, physical crews, flag limits and the usual shipment queue. Never recall a parcel in flight to switch priority. Check the [actual pickup order](priority_test.gd).
 
 **Decision · 2026-12-18.** A turn changes what the player sees. It cannot change the path to work, which entrance flag belongs to a building, how long any action takes or which shore a vessel uses.
+
+**Decision · 2026-12-18.** Allow a road flag when steep or fully enclosed ground has no room even for a well. Recheck the footprint at placement. Any larger open plot can serve as a flag too.

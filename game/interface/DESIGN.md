@@ -131,3 +131,5 @@ flowchart LR
 **Decision · 2026-12-18.** The [challenge panel](siege_panel.gd) reads the owner of the race even during visits. Only a confirmed offer on the home shore can commit a challenge. The ordinary step loop drives the contest. Reuse the visitor restrictions for both the duel and a defeated home island. A stored capture can open the treasury independently of local discovery.
 
 **Decision · 2026-12-18.** [Camera actions](../island.gd) turn the current, prior close-up and visiting centres on the flat plane. Lift a point only after projection and invert both transforms for ground picks. Convert at the chart boundary. [Exercise](orbit_test.gd) key and mouse input, flags, site marks, chart travel and save/load, then compare against a parallel unturned simulation.
+
+**Decision · 2026-12-18.** Keep [flag-only sites](../view/plans.gd) in a separate cache so they never pass a building filter. Route the [two plot actions](sites_test.gd) through the same flag command as the road inspector. Only the mine and geology tools need markings for untested seams.

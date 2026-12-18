@@ -126,3 +126,5 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 **Decision · 2026-12-18.** Turn the landscape in quarter turns. Retain the same ground point at the centre, fixed slope and street geometry, active plot and door orders, and upright pixel artwork. The near side, front/rear view, occlusion, motion, weather, site signs and lighting follow the new angle. Check [walking in four directions](walkway_test.gd) and the [interactive orbit](../interface/orbit_test.gd).
 
 **Decision · 2026-12-18.** Show the decks going up before anyone climbs, the braced roof timbers turning upright after the walls and the scaffold coming down after the last descent. Each mallet strike at ground level can scatter shavings. The roof and the builders advance together, even across a save and reload.
+
+**Decision · 2026-12-18.** The site map uses an amber pennant on flag-only sites. Show the largest available roof everywhere else. Suppress geological signs while reading the map.

@@ -154,7 +154,24 @@ func reservations() -> void:
 	assert(sim.capacity(special)<Size.SPECIAL)
 	print("PASS adjacent plans, demolition, second ring, road clearance and reload")
 
+func flag_only() -> void:
+	var sim:=Town.new()
+	sim.begin_free(144,"village")
+	var found:=false
+	for c in sim.open_land:
+		if sim.s.roads.has(c) or Town.Lots.span(sim.s,c)<=16.25:continue
+		assert(not sim.capacity(c))
+		assert(sim.build(c,"well",false).contains("flag"))
+		assert(not sim.s.sites.has(c))
+		assert(sim.add_flag(c)=="" and sim.s.markers.has(c))
+		found=true
+		break
+	assert(found)
+	assert(Town.Lots.measure(16.25,0)==Size.SMALL)
+	assert(Town.Lots.measure(3.,16)==Size.NONE)
+
 func _init() -> void:
+	flag_only()
 	sizes()
 	reservations()
 	crowding()

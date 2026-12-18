@@ -30,7 +30,14 @@ func run() -> void:
 	var behind:=G.at(-1,-1)
 	assert(ground.has(behind),"no plot behind the Hall")
 	assert(not shown.has(behind) and shown.size()*2>ground.size(),str([shown.has(behind),shown.size(),ground.size()]))
-	for cell in shown:assert(ground.has(cell) and not game.plans.covered(sim,cell))
+	var pole:=-1
+	for cell in shown:
+		assert(not game.plans.covered(sim,cell))
+		if not shown[cell]:
+			assert(not ground.has(cell) and sim.open_land.has(cell))
+			pole=cell
+		else:assert(ground.has(cell))
+	assert(pole>=0)
 	for cell in ground:assert(shown.has(cell)!=game.plans.covered(sim,cell))
 	game.palette=true
 	game.tool=""
@@ -68,5 +75,20 @@ func run() -> void:
 	game.act("choose/terrace")
 	await frame("large")
 	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)>=3)
+	# The house just placed may have put its entrance on the original
+	# flag-only plot. Return to the same untouched map for both clicks.
+	game.reset_tools()
+	sim.begin(144,"village")
+	for spot in [pole,behind]:
+		game.act("plots")
+		game.center=G.pos(spot)
+		await frame("flag-choice-"+str(spot))
+		if spot==pole:
+			click(game.world.to_global(game.plans.SiteMark.rect(game.plans.mark_position(sim,pole),0,game.magnification).get_center()))
+		else:game.world_click(spot,false)
+		assert(game.palette and game.chosen_plot==spot,str([spot,pole,G.offset(spot),game.chosen_plot,game.selected,game.tool,game.plans.marks(sim,"",false).get(spot)]))
+		await frame("flag-menu-"+str(spot))
+		hit("plotflag")
+		assert(sim.s.markers.has(spot) and game.selected==spot and not game.palette)
 	print("PASS Space and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()

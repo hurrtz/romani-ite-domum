@@ -215,3 +215,5 @@ Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spind
 **Decision · 2026-12-18.** Each [wheat farm](village/manifest.json) is a single barn with an uninterrupted ridge and a tall double entrance under one gable. Register the snow, panes, lanterns and any chimney on its original 244 × 248 pixels. The [village](../game/view/village_test.gd) and [entrance](../game/view/doors_test.gd) tests keep the measured door on the street in each orientation.
 
 **Decision · 2026-12-18.** Use original PixelLab images for every cell of the [stock and command sheet](residents.mjs), including a staved bucket filled to the top with blue water. Use a single world size on the street, pack and ground. The 40-pixel sources permit a larger view in the [Hall](../game/interface/shelves_test.gd) without a second drawing.
+
+**Decision · 2026-12-18.** Pack [five original PixelLab site markers](sites/manifest.json) in a single row of 24-pixel cells in `sites.png` with the goods generator. Use the same clear silhouettes in placement, legend and menu cards.

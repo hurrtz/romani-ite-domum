@@ -14,6 +14,7 @@ const CORNERS := [Vector2(0, -32), Vector2(64, 0), Vector2(0, 32), Vector2(-64, 
 var game
 var checked := []
 var permitted := {}
+var flag_only := {}
 var unseen_key := []
 var unseen := {}
 var last_route:=[]
@@ -110,9 +111,12 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	var key := [sim,sim.revision,kind,automatic,side,sim.s.orders >= 3,sim.s.ribbon,sim.s.has("launch_tick")]
 	if checked != key:
 		permitted = {}
+		flag_only = {}
 		for cell in sim.open_land:
 			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
 				permitted[cell] = sim.capacity(cell)
+			elif not kind and not sim.s.roads.has(cell) and not sim.capacity(cell):
+				flag_only[cell] = 0
 		checked = key
 	var free:=permitted.duplicate()
 	for path in sim.field_trips().values():
@@ -123,10 +127,13 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 # those out of sight behind a building.
 func marks(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	var shown:=plots(sim,kind,automatic,side)
+	shown.merge(flag_only)
 	var key:=[checked,game.world.ground.version]
 	if unseen_key!=key:
 		unseen.clear()
 		for cell in permitted:
+			if covered(sim,cell):unseen[cell]=true
+		for cell in flag_only:
 			if covered(sim,cell):unseen[cell]=true
 		unseen_key=key
 	for cell in unseen:shown.erase(cell)
@@ -145,7 +152,7 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 	return false
 
 func mark_position(sim,cell:int) -> Vector2:
-	var mine:bool=game.kind in sim.Geology.MINES or game.tool=="plots" or game.palette
+	var mine:bool=game.kind in sim.Geology.MINES
 	return pin_at(cell)+(Vector2(24,7) if mine and sim.veins.has(cell) else Vector2.ZERO)
 
 # At chart zoom the peak of a floating marker can reach beyond the
@@ -224,11 +231,11 @@ func _draw() -> void:
 		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
 		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
 		Pen.icon(self,"sapling",root-Vector2(0,20),19)
-	var mining:bool=game.tool=="survey" or game.kind in sim.Geology.MINES or game.tool=="plots" or game.palette
+	var mining:bool=game.tool=="survey" or game.kind in sim.Geology.MINES
 	if mining:
 		for n in sim.s.sight:
 			if sim.veins.has(n):mountain(sim,n,true)
-	else:
+	elif game.tool!="plots" and not game.palette:
 		for n in sim.s.get("assays",{}):mountain(sim,n,false)
 	if game.tool in ["scout","survey"]:
 		diamond(game.origin_flag,Color("ffe16d"),2.6,true)

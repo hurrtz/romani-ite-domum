@@ -30,6 +30,7 @@ static func congestion(s:Dictionary,cell:int) -> int:
 
 static func measure(slope:float,used:int) -> int:
 	var work:=slope+.6*maxi(0,used-9)
+	if used>=16 or work>16.25:return Size.NONE
 	if used>=15 or work>14.:return Size.SMALL
 	if used>=14 or work>10.9:return Size.MEDIUM
 	return Size.LARGE
@@ -81,9 +82,9 @@ static func capacity(s:Dictionary,cell:int) -> int:
 
 static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var needs:=Plan.size_of(kind)
-	if needs==Size.SMALL:return ""
 	var slope:=span(s,cell)
 	var fits:=capacity(s,cell)
+	if fits==Size.NONE:return "Only a flag fits this ground"
 	if needs<=fits:return ""
 	var why:="Tight clearance"
 	if slope>8. and needs==Size.SPECIAL:why="Steep slope"
