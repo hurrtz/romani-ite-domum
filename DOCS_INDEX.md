@@ -16,7 +16,7 @@ See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first e
 
 [Residents](docs/specs/residents/tasks.md) follows the owner’s playtest on pace, staffing, homes and tools. [Streets and entrances](docs/specs/streets/tasks.md) covers orientation, handoffs, load size and walking routes. [Harbour Square](docs/specs/harbour-square/tasks.md) tracks the new Hall, movement, garrisons and occupied flag places. [The opening village](docs/specs/old-town/tasks.md) tracks the older home and workshop illustrations. [Highlands](docs/specs/highlands/tasks.md) covers elevation, construction, resource extraction, surveying, roads and building scale. [The frontier](docs/specs/frontier/tasks.md) covers site sizes, visibility, arms, recruitment and playtest commands.
 
-[Planning a town](docs/specs/town-planning/tasks.md) follows the 0.19.0 playtest, from unconnected building orders through transport, the Hall and island artwork.
+[Planning a town](docs/specs/town-planning/tasks.md) records the 0.20.0 Mac playtest, the Return To The Roots comparison and the checks for town planning, roads, the Hall, camera and artwork.
 
 ## Verification entry points
 
