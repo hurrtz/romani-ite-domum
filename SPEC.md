@@ -18,6 +18,8 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-18.** One person serves each active road between flags. Every good can travel with that one carrier. A busy doorstep can call one resident to bring outgoing goods to the flag. Everyone walks out from a real home and quiet roads release their workers. Road surfaces progress from a narrow trail to dirt with one pack animal and then stone with up to three. Road improvements never require a larger human crew. Each journey respects the eight places at every flag.
 
+**Decision · 2026-12-18.** Show all eight directions of travel for people in the landscape. Keep each community recognisable by its clothing and each job by its equipment. Turning the camera changes the view of a journey without changing its duration.
+
 ## Roads and flags
 
 **Decision · 2026-12-17.** Plan a district before laying streets. By default each order sets its entrance flag and waits for a connection. Automatic roads are optional. Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
