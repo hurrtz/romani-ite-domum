@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Outfit=preload("outfit.gd")
 const Relief=preload("../core/relief.gd")
 const Brigade = preload("brigade.gd")
 const Assembly = preload("../core/assembly.gd")
@@ -260,18 +261,15 @@ static func survey(on,p:Vector2,data:Dictionary,opacity:float) -> void:
 	Pen.icon(on,sign_for(data.kind),base+Vector2(-12,-d-19),16)
 
 static func shoveller(on, p: Vector2, data: Dictionary) -> void:
-	var i := mini(data.grade-1,floori(data.time))
-	var next := mini(data.grade-1,i+1)
-	var phase: float = data.time-i
-	var flip: bool = i>=ceili(data.grade*.5) and data.grade>4
-	var target := Relief.stroke(i,data.grade).lerp(Relief.stroke(next,data.grade),smoothstep(.72,1.0,phase))
-	var change: bool = next>=ceili(data.grade*.5) and data.grade>4 and not flip
-	var offset := 14.0 if flip else -14.0
-	if change:
-		offset = lerpf(-14,14,smoothstep(.72,1,phase))
-	var foot := target+Vector2(offset,0)
-	if i==0:foot=Brigade.post(data.row,0).lerp(foot,smoothstep(.0,.25,phase))
-	if i==data.grade-1:
-		foot=foot.lerp(Brigade.post(data.row,0),smoothstep(.72,1.0,phase))
-	on.place_on_ground(p+foot)
-	worker(on,p+foot,data.culture,mini(15,floori(phase*16))+(16 if flip else 0))
+	var pose:=Relief.surveyor(data.grade,data.time)
+	var foot:Vector2=p+pose.foot
+	on.place_on_ground(foot)
+	if pose.frame>=0:
+		worker(on,foot,data.culture,pose.frame)
+		return
+	var dir:=Brigade.facing(pose.direction)
+	var beat:=floori(data.time*Relief.STRIDE*8./38.)%8
+	on.staff.place(6,foot)
+	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35243370"),3)
+	Pen.person(on,data.culture,6,dir,Pen.Pose.LADEN,beat,foot)
+	Outfit.carry(on,data.culture,6,dir,beat,"spade",foot)

@@ -7,6 +7,7 @@ const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
+const Relief=preload("../core/relief.gd")
 const Assembly = preload("../core/assembly.gd")
 const Berths = preload("../core/berths.gd")
 const Load = preload("../core/loading.gd")
@@ -165,7 +166,10 @@ static func timber(b: Dictionary, old: float) -> String:
 static func builders(kind: String, old: float, progress: float) -> String:
 	var grade := Assembly.Plans.grade(kind)
 	if progress<=grade:
-		return "rake" if crossed(old,progress,.44,1.0) else ""
+		var steps:=Relief.circuit(grade)
+		for i in grade:
+			if crossed(old,progress,steps[i].strike):return "rake"
+		return ""
 	if Assembly.Plans.crew(kind)>=4:
 		var lift := Assembly.window(kind)
 		var stage := Assembly.Plans.built(kind,progress)

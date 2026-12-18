@@ -138,6 +138,45 @@ static func stroke(index:int,count:int) -> Vector2:
 	var shift:=0 if lanes==1 else (-8 if back else 8)
 	return Vector2((ratio*2-1)*half*(1 if back else -1),shift).round()
 
+# The surveyor walks between dig points, then returns to the crew
+# meeting place. Reserve the walking time before dividing up shovel work.
+const MEETING:=Vector2(-26,23)
+const STRIDE:=72.
+static var rounds:={}
+
+static func circuit(count:int) -> Array:
+	if rounds.has(count):return rounds[count]
+	var feet:=PackedVector2Array([MEETING])
+	for i in count:
+		var flip:=count>4 and 2*i>=count
+		feet.append(stroke(i,count)+Vector2(14 if flip else -14,0))
+	feet.append(MEETING)
+	var travel:=0.
+	for i in count+1:travel+=feet[i].distance_to(feet[i+1])/STRIDE
+	var work:=(count-travel)/count
+	assert(work>.25)
+	var t:=0.
+	var steps:=[]
+	for i in count+1:
+		var a:=feet[i]
+		var b:=feet[i+1]
+		var arrive:=t+a.distance_to(b)/STRIDE
+		var finish:=arrive+work if i<count else arrive
+		steps.append({"a":a,"b":b,"start":t,"arrive":arrive,"finish":finish,
+			"strike":arrive+work*.44,"flip":count>4 and 2*i>=count})
+		t=finish
+	rounds[count]=steps
+	return steps
+
+static func surveyor(count:int,time:float) -> Dictionary:
+	for step in circuit(count):
+		if time<step.arrive:
+			return {"foot":step.a.move_toward(step.b,(time-step.start)*STRIDE),"direction":step.b-step.a,"frame":-1}
+		if time<step.finish:
+			var phase:=inverse_lerp(step.arrive,step.finish,time)
+			return {"foot":step.b,"direction":Vector2.ZERO,"frame":int(phase*16)+(16 if step.flip else 0)}
+	return {"foot":MEETING,"direction":Vector2.ZERO,"frame":0}
+
 static func grade(s:Dictionary,cell:int,count:int,elapsed:float) -> void:
 	if elapsed>=count:
 		s.earth[cell]=flat()
@@ -145,6 +184,7 @@ static func grade(s:Dictionary,cell:int,count:int,elapsed:float) -> void:
 	var soil:PackedByteArray=s.earth.get(cell,PackedByteArray())
 	if soil.is_empty():soil.resize(9)
 	var worked:=0
+	var steps:=circuit(count)
 	for k in 9:
 		var at:=G.project(G.offset(G.HOME+OFFSETS[k])/3.)
 		var share:=0.
@@ -153,7 +193,8 @@ static func grade(s:Dictionary,cell:int,count:int,elapsed:float) -> void:
 			var d:=(at-stroke(i,count))*Vector2(1.,1.75)
 			var weight:=1./pow(1.+d.length_squared()/264.,2)
 			total+=weight
-			share+=weight*smoothstep(i+.26,i+.63,elapsed)
+			var step:Dictionary=steps[i]
+			share+=weight*smoothstep(.26,.63,inverse_lerp(step.arrive,step.finish,elapsed))
 		soil[k]=maxi(soil[k],roundi(FULL*share/total))
 		worked+=soil[k]
 	if worked:s.earth[cell]=soil
