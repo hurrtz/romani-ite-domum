@@ -2,7 +2,16 @@ extends RefCounted
 
 # Volume in building sections, followed by the fit-out difficulty.
 # These measure construction, independent of decorative roof height or style.
+const Book=preload("catalog.gd")
 const PLANS := {
+	"cistern":[9,6],
+	"forum":[10,7],
+	"suncourt":[9,6],
+	"indigo":[10,7],
+	"tidehall":[9,6],
+	"keelhouse":[10,7],
+	"archive":[10,7],
+	"granaries":[9,6],
 	"shieldmaker":[3,2], "swordsmith":[4,3], "armourer":[5,4],
 	"cordwainer":[2,2], "bowyer":[2,2], "toolwright":[3,2],
 	"reedbed":[2,1], "papermill":[5,3], "inkworks":[3,2], "printer":[4,4],
@@ -38,6 +47,7 @@ const COMPACT := ["light","yard","pavilion","chartroom"]
 # Foundation area and construction effort are separate. A family cottage
 # fits a narrow lot. A mine's working levels extend down into the ridge.
 static func size_of(kind:String) -> int:
+	if kind in Book.CIVIC:return Size.SPECIAL
 	if kind=="hall":return Size.LARGE
 	if kind in ["house","mine","copperpit"]:return Size.SMALL
 	# Landings and other markers on the map take no more than their plot.

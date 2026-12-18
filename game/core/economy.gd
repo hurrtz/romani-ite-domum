@@ -528,6 +528,10 @@ func rate(kind: String) -> float:
 	for id in relics:
 		if id >= Landmarks.CULTURE:
 			bonus = maxf(bonus,Communities.bonus(id-Landmarks.CULTURE,kind))
+	if patrons.has(kind):
+		var site:int=patrons[kind]
+		var b:Dictionary=s.sites[site]
+		if b.ready and not b.paused and not b.closing and connected(site):bonus*=1.25
 	return bonus * Fair.rate(s,kind) * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:

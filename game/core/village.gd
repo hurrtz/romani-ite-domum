@@ -46,6 +46,7 @@ var s: Dictionary
 var linked: Dictionary
 var territory: Dictionary
 var relics: Dictionary
+var patrons:={}
 var open_land: Dictionary
 var paths := {}
 var crossings := {}
@@ -161,6 +162,11 @@ func reindex() -> void:
 		s.paving = {}
 	Entrances.admit(s)
 	entrances=Entrances.reserve(s)
+	patrons.clear()
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind in Book.CIVIC:
+			for shop in Book.CIVIC[b.kind].shops:patrons[shop]=cell
 	sections = Sections.new(s)
 	assert(sections.complete)
 	for key in s.fortified.keys():
@@ -336,6 +342,9 @@ func capacity(cell:int) -> int:
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
+	if kind in Book.CIVIC:
+		if Book.CIVIC[kind].shore!=s.culture:return "This landmark belongs to another community"
+		if count(kind,false):return "This landmark already has a site"
 	if kind == "yard":
 		if not s.ribbon:
 			return "Complete the charter to unlock the shipyard"

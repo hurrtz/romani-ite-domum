@@ -11,6 +11,8 @@
 
 **Decision · 2026-12-16.** Use a compact teal and brass interface with readable type and illustrated resources. Show guidance for an active tool or UI control only. Keep the ordinary world pointer clear of labels.
 
+The Civic tab offers only the local pair of landmarks. Show a large illustration, an explanation of the benefit, its price and the Special symbol for each choice. At a finished landmark allow suspending and restoring its effect. [Test all four menus and their sites](civic_test.gd).
+
 ## Building info
 
 **Decision · 2026-12-18.** Offer Building info in the island menu and on I. Start off, remember the choice on this Mac and apply it on both shores. Show the building name above a short status or measured activity on a second line. Distinguish missing goods, full racks, missing tools, staffing, a disconnected entrance, levelling and construction. Leave the map clear during planning, a close-up and full-page menus. Respect fog, hidden controls and the player’s zoom.

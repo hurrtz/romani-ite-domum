@@ -8,7 +8,7 @@ func _init() -> void:
 	var jobs := {Trades.WATCH:true,Trades.BOW:true,"Scout":true,"Geologist":true}
 	for kind in Book.NAMES:
 		var list := Trades.workshop(kind).duplicate()
-		if kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in ["hall","light"]:
+		if kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in Book.CIVIC and kind not in ["hall","light"]:
 			assert(not list.is_empty(),kind)
 		if kind!="hall":
 			list.append_array(Trades.builders(kind))

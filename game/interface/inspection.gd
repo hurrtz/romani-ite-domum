@@ -57,6 +57,7 @@ static func details(sim, cell: int) -> String:
 		if sim.Blueprint.grading(b):
 			return "Groundwork %d s   ·   Assembly %d s" % [ceili(sim.Blueprint.grade(b.kind)-b.progress),sim.Blueprint.assembly(b.kind)]
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
+	if b.kind in Book.CIVIC:return "Civic landmark   ·   One per settlement"
 	if b.kind=="barracks":
 		return "Town guards   %d / %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.capacity(sim),Watch.roster(sim.s,sim.depot(cell)).size()]
 	if b.has("crew") and not sim.Assignments.ready(b):
@@ -113,6 +114,7 @@ static func progress(sim, b: Dictionary) -> float:
 		return b.progress / sim.work_seconds(b)
 	if b.has("crew") and not sim.Assignments.ready(b):
 		return float(sim.Assignments.count(b))/b.crew.size()
+	if b.kind in Book.CIVIC:return -1.
 	if b.kind in Book.GARRISONS:
 		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
 	match b.kind:
@@ -329,6 +331,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 			tip = "Plants up to five plots away. New cuts stay open for 45 s. Saplings grow in 32 s."
 		if b.kind=="inn":
 			tip = "Next order   ·   %s. Deliveries begin ten seconds before service ends." % Book.label(sim.menu(b).cargo)
+		if b.kind in Book.CIVIC:
+			tip="Its benefit reaches every connected workshop on this island. Keep the landmark open and linked to a Hall."
 		if b.kind=="light":
 			tip = "Find a beach beyond the old border for a shipyard. The Long Crossing opens when the charter is complete."
 		if b.closing:
@@ -383,6 +387,8 @@ static func controls(on, cell: int, p: Vector2) -> void:
 	elif not b.closing:
 		if b.ready and b.kind in Book.GARRISONS:
 			on.button(row,"Staffing and ranks","garrison",true,"Manage guards and practice","shield")
+		elif b.ready and b.kind in Book.CIVIC:
+			on.button(row,"Restore landmark benefit" if b.paused else "Suspend landmark benefit","hold",b.paused)
 		elif b.ready and b.kind=="forester":
 			on.button(row,"Resume planting" if b.paused else "Pause planting","hold",b.paused)
 		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):

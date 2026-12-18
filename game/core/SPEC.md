@@ -132,6 +132,21 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 **Decision · 2026-12-16.** Give the settlement enough people for an early expedition and a second frontier. Larger forces draw on the domestic economy. A shortage delays recruitment without evicting current guards.
 
+## Civic landmarks
+
+**Decision · 2026-12-18.** Each community can build one of each of its two designs on Special ground. Reserve the right to build the moment a foundation is ordered. Release it once the site has cleared. A completed landmark raises the work rate of its four trades by a quarter while connected to a Hall and open. A stop in deliveries still stops production. No extra residents, goods or deliveries appear.
+
+| Community | Landmark | Workshops |
+| --- | --- | --- |
+| Aurelia | Grand Cistern | Well, brewery, mill, pottery |
+| Aurelia | Bronze Forum | Shield maker, swordsmith, armourer, foundry |
+| Saffron League | Court of the Sun | Gold washer, mint, smithy, tannery |
+| Saffron League | Indigo Palace | Weaver, dyer, tailor, pennant maker |
+| Fjord Clans | Hall of Tides | Fishery, salting house, salt pan, pantry |
+| Fjord Clans | Keel House | Sawmill, cooperage, cabinet shop, tool joinery |
+| Jade Rivers | Sky Archive | Paper mill, printer, bindery, chartroom |
+| Jade Rivers | Jade Granaries | Farm, mill, bakery, kitchen |
+
 ## The island council
 
 The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.

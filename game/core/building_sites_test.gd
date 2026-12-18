@@ -10,7 +10,7 @@ func sizes() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
 	for kind in Town.Book.NAMES:
-		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE])
+		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE,Size.SPECIAL])
 	for name in ["hall","fort","citadel","terrace"]:
 		assert(Town.Blueprint.size_of(name)==Size.LARGE)
 	# Costly, yet no wider than a workshop.

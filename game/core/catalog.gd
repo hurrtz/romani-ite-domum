@@ -29,7 +29,27 @@ const SHELVES := {
 	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
 	"Gear":["buckler","sword","mail","helm","boots","longbow","woodkit"]
 }
+# Civic designs are native to one shore. Only completed, open buildings
+# connected to a Hall can improve the listed workshops.
+const CIVIC := {
+	"cistern":{"shore":0,"shops":["well","brew","mill","potter"]},
+	"forum":{"shore":0,"shops":["shieldmaker","swordsmith","armourer","foundry"]},
+	"suncourt":{"shore":1,"shops":["pan","mint","smith","tanner"]},
+	"indigo":{"shore":1,"shops":["loom","dyer","tailor","loft"]},
+	"tidehall":{"shore":2,"shops":["pier","curer","saltern","pantry"]},
+	"keelhouse":{"shore":2,"shops":["saw","cooper","joiner","toolwright"]},
+	"archive":{"shore":3,"shops":["papermill","printer","bindery","chartroom"]},
+	"granaries":{"shore":3,"shops":["farm","mill","oven","kitchen"]},
+}
 const NAMES := {
+	"cistern":"Grand Cistern",
+	"forum":"Bronze Forum",
+	"suncourt":"Court of the Sun",
+	"indigo":"Indigo Palace",
+	"tidehall":"Hall of Tides",
+	"keelhouse":"Keel House",
+	"archive":"Sky Archive",
+	"granaries":"Jade Granaries",
 	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joinery",
 	"stall":"Exchange",
@@ -68,9 +88,18 @@ const GROUPS := {
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster","lookout"],
 	"Science": ["smeltery","compassmaker","chartroom","reedbed","papermill","inkworks","printer","bindery"],
 	"Fair": ["dyeplot","dyer","tailor","loft","pavilion"],
+	"Civic":["cistern","forum","suncourt","indigo","tidehall","keelhouse","archive","granaries"],
 	"Arms": ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]
 }
 const DESCRIPTIONS := {
+	"cistern":"Wells, breweries, mills and potteries work 25% faster.",
+	"forum":"Shield makers, swordsmiths, armourers and foundries work 25% faster.",
+	"suncourt":"Gold washers, mints, smithies and tanners work 25% faster.",
+	"indigo":"Weavers, dyers, tailors and pennant makers work 25% faster.",
+	"tidehall":"Fisheries, salting houses, salt pans and pantries work 25% faster.",
+	"keelhouse":"Sawmills, coopers, cabinet shops and tool joineries work 25% faster.",
+	"archive":"Paper mills, printers, binders and chartrooms work 25% faster.",
+	"granaries":"Farms, mills, bakeries and kitchens work 25% faster.",
 	"shieldmaker":"Straps leather grips onto round plank shields for the barracks.",
 	"swordsmith":"Tempers iron blades in a charcoal forge for swordsmen.",
 	"armourer":"Links iron rings into mail and hammers a helmet for each suit.",
@@ -154,6 +183,14 @@ const DESCRIPTIONS := {
 	"kitchen":"Packs hot meals made of cheese and apples in clay pots."
 }
 const COST := {
+	"cistern":{"board":5,"stone":9,"glass":2},
+	"forum":{"board":6,"stone":10,"iron":2},
+	"suncourt":{"board":6,"stone":8,"iron":2},
+	"indigo":{"board":7,"stone":8,"cloth":4},
+	"tidehall":{"board":9,"stone":6,"leather":2},
+	"keelhouse":{"board":10,"stone":6,"fittings":2},
+	"archive":{"board":8,"stone":7,"furniture":2},
+	"granaries":{"board":8,"stone":6,"pot":3},
 	"shieldmaker":{"board":3,"stone":1}, "swordsmith":{"board":3,"stone":3},
 	"armourer":{"board":3,"stone":3}, "cordwainer":{"board":2,"stone":1},
 	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},

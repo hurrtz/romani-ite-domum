@@ -116,9 +116,14 @@ static func base(s: Variant) -> bool:
 	if s.has("second") and (not s.second is int or not s.sites.has(s.second) or s.second==G.HOME):return false
 	if not s.sites.has(G.HOME):
 		return false
+	var monuments:={}
 	for cell in s.sites:
 		if not cell is int or s.land.get(cell)!="" or not site(s,cell,s.sites[cell]):
 			return false
+		var kind:String=s.sites[cell].kind
+		if kind in Book.CIVIC:
+			if Book.CIVIC[kind].shore!=s.get("culture") or monuments.has(kind):return false
+			monuments[kind]=true
 	for road in s.roads:
 		if not road is int or s.land.get(road)!="" or s.sites.has(road):
 			return false

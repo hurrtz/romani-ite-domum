@@ -407,6 +407,8 @@ func build_panel() -> void:
 	button(Rect2(box.end.x-250,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Build a road to a connected flag with each new site")
 	button(Rect2(box.end.x-60,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
+	if game.group=="Civic":
+		selection=selection.filter(func(id):return Book.CIVIC[id].shore==sim.s.culture)
 	var w := (span-36) / selection.size()
 	var chosen:int=game.chosen_plot
 	var description := "Match the roof symbol to a plot or select a plot to see what fits."
@@ -422,11 +424,19 @@ func build_panel() -> void:
 		plate(card, GOLD if focused else LINE)
 		plate(card.grow(-1), JADE if focused else OCEAN)
 		var mid := card.get_center().x
-		Pen.miniature(self,kind,sim.s.culture,Rect2(card.position.x+7,y+75,card.size.x-14,85))
-		var pt := 16
-		while pt>12 and length_of(Book.NAMES[kind],pt,heavy)>card.size.x-6:
-			pt -= 1
-		centered(Book.NAMES[kind],Rect2(card.position.x,y+162,card.size.x,23),pt,IVORY)
+		if kind in Book.CIVIC:
+			var width_art:=minf(188.,card.size.x*.4)
+			var title_x:=card.position.x+width_art+21
+			Pen.miniature(self,kind,sim.s.culture,Rect2(card.position.x+12,y+77,width_art,132))
+			write(Book.NAMES[kind],title_x,y+106,20,IVORY,heavy)
+			lines(Book.DESCRIPTIONS[kind],title_x,y+123,card.end.x-title_x-12,16,FAINT,20)
+			mid=title_x+76.
+		else:
+			Pen.miniature(self,kind,sim.s.culture,Rect2(card.position.x+7,y+75,card.size.x-14,85))
+			var pt := 16
+			while pt>12 and length_of(Book.NAMES[kind],pt,heavy)>card.size.x-6:
+				pt -= 1
+			centered(Book.NAMES[kind],Rect2(card.position.x,y+162,card.size.x,23),pt,IVORY)
 		var cost: Dictionary = Book.COST[kind]
 		if cost.is_empty():
 			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)

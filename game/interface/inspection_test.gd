@@ -60,7 +60,7 @@ func run() -> void:
 	for kind in Book.NAMES:
 		if kind=="hall":
 			continue
-		sim.begin(144,"race",hash(kind)%4)
+		sim.begin(144,"race",Book.CIVIC[kind].shore if kind in Book.CIVIC else hash(kind)%4)
 		var cell := G.at(4,2) if kind in Book.COASTAL else plot
 		sim.put(cell,kind,false)
 		sim.reindex()
