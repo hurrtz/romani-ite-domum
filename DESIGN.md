@@ -82,3 +82,5 @@ Compare the same gathering from four viewpoints at both speeds. The [profiler](g
 - [Verification entry points](DOCS_INDEX.md)
 
 **Decision · 2026-12-17.** Use Godot’s Mobile renderer for this 2D game on macOS. This selects native Metal on the playtest Mac. A 144-resident town at 4× reached the 60-frame cap in the busiest street view at 2880 × 1800. The earlier OpenGL compatibility renderer averaged about 48 there. Keep the engine’s automatic fallback on other hardware. Test the actual drawable, including reloads in all seasons. Screenshots from different rendering backends can differ slightly at blended edges.
+
+**Decision · 2026-12-18.** Keep one serial asset build and import in [the test runner](scripts/test). The growing set of island simulations can run independently via `ALDER_TEST_JOBS`. Default to one worker. Include both folder and filename in each process and engine log so two scenarios sharing a name cannot overwrite each other's diagnostics.
