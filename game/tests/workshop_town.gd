@@ -166,7 +166,7 @@ static func shortage(town) -> void:
 			print(b.kind," ",town.status(cell)," ",b.output," ",b.stock," ",town.missing(cell))
 	print(town.total_stock())
 
-static func northern_road(town, invitations: Array) -> void:
+static func northern_road(town, invitations: Array, hall_first := false) -> void:
 	var s: Dictionary=town.s
 	var start: int=s.tick
 	var fort: int=town.of_kind("mine")
@@ -200,9 +200,14 @@ static func northern_road(town, invitations: Array) -> void:
 	develop(town,[[-8,-9,"quarry"]] if town.Landmarks.blocks(s,G.at(-3,-8)) else [[-3,-8,"quarry"]])
 	var site: int=town.of_kind("pavilion")
 	var hall: Dictionary=s.sites[site]
+	# A season of four fairs waits for this hall. A player builds it
+	# first, like the fort. For one fair it may stand last: its guests
+	# then find the compass maker already at work.
+	hall.priority=hall_first
 	for t in 50000:
 		town.advance()
 		tools(town,16)
+		if hall.ready and hall.priority:hall.priority=false
 		if t%10!=1 or not hall.ready or s.has("fair"):continue
 		if hall.output==invitations.size() and s.made.size()==town.Book.GOODS.size():break
 		if hall.output<invitations.size():
