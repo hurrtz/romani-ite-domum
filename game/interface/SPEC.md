@@ -21,6 +21,8 @@ The Civic tab offers only the local pair of landmarks. Show a large illustration
 
 ## Window size
 
+**Decision · 2026-12-18.** Show four digits on narrow stock shelves. Abbreviate larger quantities there, with exact counts in the tooltip and ledger. Count both Halls in the island summary and keep each Hall’s own inventory on its panel.
+
 Open in a centered 16:10 window. Aim for 1440 × 900 points where the display allows, fitting smaller screens and leaving space for the title bar and Dock. F11 and the menu switch to full screen.
 
 ## Island menu

@@ -38,6 +38,14 @@ func length_of(words: String, pt := 16, font: Font = null) -> float:
 	var face := normal if not font else font
 	return face.get_string_size(words, L, -1, pt).x
 
+# Only narrow shelf slots abbreviate stock. Round down so the display
+# never promises more goods than are available.
+static func shelf_count(n: int) -> String:
+	if n<10000:return str(n)
+	if n<1000000:return "%dk"%floori(n/1000.0)
+	if n<1000000000:return "%dM"%floori(n/1000000.0)
+	return "%dB"%floori(n/1000000000.0)
+
 func write(words: String, x: float, y: float, pt := 16, tint := IVORY, font: Font = null, align := L, width := -1.0) -> void:
 	var face := normal if not font else font
 	var origin := Vector2(x, y).round()

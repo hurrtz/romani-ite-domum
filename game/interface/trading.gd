@@ -36,13 +36,14 @@ static func shelves(on, x: float, y: float, choice: String, sale: bool) -> void:
 			var tip: String="Keep eight units of "+Book.GOODS[good].to_lower()+" at this storehouse"
 			if sale:
 				tip="Sell "+deal(good)
+			var n: int = on.sim.available(G.HOME,good) if sale else on.totals[good]
+			tip+="  ·  %d free at the Hall"%n if sale else "  ·  %d on island"%n
 			var hot: bool = on.register(card,("sellgood/" if sale else "provision/")+good,tip)
 			on.plate(card,on.GOLD if selected or hot else on.LINE)
 			on.plate(card.grow(-1),on.JADE if selected or hot else on.OCEAN)
 			var first:=card.size.y-32
 			Pen.icon(on,good,card.position+Vector2(36,first*.5+3),minf(first-1,36))
-			var n: int = on.sim.available(G.HOME,good) if sale else on.totals[good]
-			on.centered(str(n),Rect2(card.position+Vector2(52,5),Vector2(47,first-5)),18,on.MINT if n else on.FAINT)
+			on.centered(on.shelf_count(n),Rect2(card.position+Vector2(52,5),Vector2(52,first-5)),17,on.MINT if n else on.FAINT)
 			on.centered(Book.GOODS[good],Rect2(card.position+Vector2(0,first),Vector2(117,24)),15,on.IVORY)
 		line+=1
 

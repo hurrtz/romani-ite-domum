@@ -11,6 +11,17 @@ func control(key: String) -> Rect2:
 
 func run() -> void:
 	start()
+	var store: Dictionary=game.sim.s.sites[G.HOME].stock
+	store.grain=12567
+	var grain: int=game.sim.total_stock().grain
+	await frame("large-stock")
+	var bar: Array=game.hud.hits.filter(func(row):return row[1]=="stock/grain" and row[0].position.y<90)
+	assert(bar.size()==1 and bar[0][2].contains("%d on island"%grain) and bar[0][2].contains("12567 in the Hall"))
+	var labels:={9999:"9999",12567:"12k",999999:"999k",1000000:"1M"}
+	for n in labels:
+		var value: String=game.hud.shelf_count(n)
+		assert(value==labels[n])
+		assert(game.hud.length_of(value,13,game.hud.heavy)<=bar[0][0].size.x*.48)
 	var checked:={}
 	for hall in [false,true]:
 		game.act("inspect/"+str(G.HOME) if hall else "ledger")

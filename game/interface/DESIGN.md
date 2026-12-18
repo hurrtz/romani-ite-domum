@@ -19,6 +19,8 @@ flowchart LR
 
 ## Supply view
 
+**Decision · 2026-12-18.** Use the [same short quantity](paint.gd) in narrow slots on the top bar, in a Hall and when choosing stock for trade or local storage. Keep the underlying count and ledger exact. Five digits ran into the next icon at 1440 pixels. [Check the shelf labels and exact totals](shelves_test.gd).
+
 **Decision · 2026-12-16.** Selecting a good pauses the clock and requests the displayed town's [inventory breakdown](../core/economy.gd). Follow a recipe input to refresh the page, or jump straight to map inspection or construction. The report remains a transient snapshot. A visiting player can inspect but cannot order new workshops.
 
 ## Retina displays

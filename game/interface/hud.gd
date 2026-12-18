@@ -124,14 +124,19 @@ func top() -> void:
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
 			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
 		else:
-			title += "  ·  %d in the hall  ·  View supply" % sim.amount(G.HOME, icon)
+			var stored: int=sim.amount(G.HOME,icon)
+			if sim.s.has("second"):stored+=sim.amount(sim.s.second,icon)
+			title += "  ·  %d on island  ·  %d in the Hall%s" % [number,stored,"s" if sim.s.has("second") else ""]
 		var slot := Rect2(x, 23, bw, 45)
 		if register(slot, "census" if icon=="person" else ("stock/"+icon if Book.GOODS.has(icon) else "ledger"), title):
 			plate(slot, OCEAN)
 		if i == 1:
 			draw_line(Vector2(x, 29), Vector2(x, 61), LINE)
 		Pen.icon(self, icon, Vector2(x + bw * 0.29, 45), 31)
-		write(str(number), x + bw*0.52, 52, 19, GOLD if i==0 else IVORY, heavy)
+		var count:=shelf_count(number)
+		var pt:=19
+		while pt>13 and length_of(count,pt,heavy)>bw*.48:pt-=1
+		write(count, x + bw*0.52, 52, pt, GOLD if i==0 else IVORY, heavy)
 	var time := Rect2(size.x-262, 16, 244, 59)
 	border(time)
 	var pause:String="Pause" if game.speed else "Resume"

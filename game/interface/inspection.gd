@@ -241,11 +241,11 @@ static func stores(on, p: Vector2,cell:int) -> void:
 		var good: String = list[i]
 		var count: int = on.sim.amount(cell,good)
 		var rect := Rect2(p+Vector2((i%3)*110,59+floori(i/3.0)*36),Vector2(106,33))
-		var tooltip := "%s in store   ·   %d assigned" % [Book.GOODS[good],count-on.sim.available(cell,good)]
+		var tooltip := "%d %s in store   ·   %d assigned" % [count,Book.GOODS[good].to_lower(),count-on.sim.available(cell,good)]
 		var hot: bool = on.register(rect,"stock/"+good,tooltip)
 		on.plate(rect,on.JADE if hot else on.OCEAN)
 		Pen.icon(on,good,rect.position+Vector2(21,19),25)
-		on.write(str(count),rect.position.x+43,rect.position.y+25,16,on.IVORY,on.heavy)
+		on.write(on.shelf_count(count),rect.position.x+43,rect.position.y+25,16,on.IVORY,on.heavy)
 
 static func relics(on,p:Vector2,hall:int) -> void:
 	var s:Dictionary=on.sim.s
