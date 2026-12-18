@@ -45,7 +45,18 @@ static func western_quarry(town) -> void:
 	develop(town,[[-3,4,"quarry"]])
 	town.s.sites[G.at(-3,4)].priority=true
 
+const FORGE_ROADS:=[[-4,-4,-7,-4],[-7,-4,-7,-2],[-7,-3,-9,-3],[-9,-3,-10,-3],[-10,-3,-10,0]]
+const FORGES:=[[-11,-2,"armourer"],[-11,-1,"swordsmith"],[-11,0,"shieldmaker"],[-9,0,"cordwainer"]]
+
+static func armoury(town) -> void:
+	for row in FORGE_ROADS:
+		var why:String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
+		assert(not why,str([row,why]))
+	develop(town,FORGES)
+
 static func southern_road(town) -> void:
+	if town.of_kind("armourer")<0:armoury(town)
+
 	western_quarry(town)
 	# Leave the cache at (6,6) undisturbed. Some larger settlements already have this street.
 	if not town.s.roads.has(G.at(5,6)):
@@ -64,7 +75,10 @@ static func southern_road(town) -> void:
 		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
 		[-9,6,"joiner"],[-7,7,"quartermaster"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
-	develop(town,[beach])
+	develop(town,[beach,[-8,-1,"toolwright"],[-9,2,"bowyer"]])
+	# Ask for the two first plank deliveries before the other western
+	# trades replenish. Once a sample has been made, return to normal.
+	for kind in ["toolwright","bowyer"]:town.s.sites[town.of_kind(kind)].priority=true
 
 # On a busy street this player explicitly chooses the nearest entrance.
 # Leave through roads alone where no door or branch needs a stop.
@@ -82,7 +96,11 @@ static func entrance(town, cell: int) -> void:
 # goods are on the road. Do not spend one for a merely busy expert.
 static func tools(town, guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
-	if (not sampled and s.tick%10!=1) or town.available(G.HOME,"tools")<=0: return
+	if not sampled and s.tick%10!=1:return
+	for kind in ["toolwright","bowyer"]:
+		var shop:int=town.of_kind(kind)
+		if shop>=0 and s.sites[shop].output:s.sites[shop].priority=false
+	if town.available(G.HOME,"tools")<=0:return
 	for b in s.sites.values():
 		if not b.has("lacking"): continue
 		var kit: String=b.lacking
@@ -108,16 +126,15 @@ static func develop(town, lots: Array) -> void:
 
 const NORTH_ROADS:=[
 	[-4,-4,-4,-7], [-4,-7,-4,-9], [-4,-9,-2,-9],
-	[-4,-7,-6,-7], [-4,-9,-5,-9], [-4,-4,-7,-4],
-	[-7,-4,-7,-2], [-7,-3,-9,-3], [-3,-6,-2,-7]
+	[-4,-7,-6,-7], [-4,-9,-5,-9], [-3,-6,-2,-7]
 ]
 const NORTH:=[
-	[-10,-3,"terrace"], [-3,-7,"terrace"], [-4,-10,"reedbed"],
+	[-3,-7,"terrace"], [-4,-10,"reedbed"],
 	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
 	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
-	[-7,-1,"tailor"], [2,5,"pastryshop"], [0,-8,"chartroom"],
-	[-9,1,"loft"], [5,-2,"pavilion"]
+	[2,5,"pastryshop"], [0,-8,"chartroom"],
+	[-10,-4,"loft"], [5,-2,"pavilion"], [0,-10,"terrace"], [-4,-11,"tailor"]
 ]
 
 # Keep the original economy and its early time checks independent of

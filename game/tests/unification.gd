@@ -26,6 +26,7 @@ static func start(sim) -> void:
 	Layout.plan(sim)
 	build(sim,OPENING)
 	sim.s.sites[CAMP].priority = true
+	sim.s.sites[WEST].priority = true
 
 static func order(sim, index: int) -> bool:
 	var journal: Array = sim.s.landmarks.keys()
@@ -54,6 +55,9 @@ static func expand(sim) -> void:
 	# A field survey can finish on any tick. This caller already samples
 	# the tool requests once every ten ticks.
 	Layout.tools(sim,16,true)
+	if sim.of_kind("armourer")<0 and sim.territory.has(G.at(-11,-2)) and sim.territory.has(G.at(-10,-3)):
+		Layout.armoury(sim)
+		sim.s.sites[WEST].priority=false
 	if not sim.s.sites.has(G.at(-3,6)) and sim.territory.has(G.at(-1,7)) and sim.territory.has(G.at(-4,6)):
 		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:
