@@ -14,6 +14,8 @@ var checked := []
 var permitted := {}
 var last_route:=[]
 var proposal:={}
+var freight_lines:={}
+var freight_version:=Vector2i(-1,-1)
 
 func pin_at(cell:int) -> Vector2:
 	return Relief.pos(game.shown().s,cell)
@@ -21,6 +23,18 @@ func pin_at(cell:int) -> Vector2:
 func edge(cell:int,index:int) -> PackedVector2Array:
 	var p:=G.pos(cell)
 	return Surface.segment(game.shown().s,p+CORNERS[index],p+CORNERS[(index+1)%4])
+
+# Many live loads share the same street. Keep its exact bends in
+# ground space. The caller still paints every trip in the same order.
+func freight_line(sim,first:int,last:int) -> PackedVector2Array:
+	var version:=Vector2i(game.world.ground.version,sim.revision)
+	if freight_version!=version:
+		freight_version=version
+		freight_lines.clear()
+	var key:=Vector2i(first,last)
+	if not freight_lines.has(key):
+		freight_lines[key]=Surface.segment(sim.s,G.pos(first),G.pos(last))
+	return freight_lines[key]
 
 func walks(sim, cell: int) -> Dictionary:
 	return sim.woodland_walks(cell)
@@ -130,7 +144,7 @@ func _draw() -> void:
 		for p in sim.s.freight.values():
 			if p.path.size() > 0 and p.good != "":
 				for j in range(p.cursor+1,p.path.size()):
-					draw_polyline(Surface.segment(sim.s,G.pos(p.path[j-1]),G.pos(p.path[j])),Color("fff0a790"),2)
+					draw_polyline(freight_line(sim,p.path[j-1],p.path[j]),Color("fff0a790"),2)
 	for plot in sim.s.plots:
 		var b: Dictionary = sim.s.sites[sim.s.plots[plot]]
 		if b.has("tending") and b.tending.tree==plot and b.progress>=sim.Forester.times(b.tending)[0] and game.tool!="plant":

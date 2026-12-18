@@ -17,5 +17,7 @@ Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../islan
 - [x] Kiln, mine, foundry, smith, gold panning, mint and glassworks. Align flues and fire with working machinery.
 - [x] Clay, pottery, salt, milk, cheese, orchard, fruit press, kitchen, sand, olive grove and oil press. Preserve the outdoor work areas and recognise each crop and product from the street.
 - [x] Storehouse, trading house and exchange. Show the real stock, sales and portions that actually change hands. Check nearby roads and moving goods.
-- [ ] Look at the plan, building site, finished street and miniatures on all shores at normal and close zoom. Check the morning, winter, dusk and a busy crossing. Verify movement, saving, sound and the exported Mac build.
-- [ ] Reconcile the player guide and living specs. Preserve a single current build per save profile and remove temporary exports.
+- [x] Look at the plan, building site, finished street and miniatures on all shores at normal and close zoom. Check the morning, winter, dusk and a busy crossing. Verify movement, saving, sound and the exported Mac build.
+- [x] Reconcile the player guide and living specs. Preserve a single current build per save profile and remove temporary exports.
+
+See the [Mac playtest results](../frontier/tasks.md#mac-playtest-2026-12-18) for the shared verification of these changes.
