@@ -52,16 +52,23 @@ func check_workers() -> void:
 			for f in 95:assert(build.CAST[role][part+f] is Vector2)
 			assert(build.CAST[role][part+95]==null)
 
-func check_grips(sheet) -> void:
-	var hands := {Pen.Pose.LADEN:Pen.Hands.LADEN,Pen.Pose.STRIKE:Pen.Hands.STRIKE,Pen.Pose.TOW:Pen.Hands.TOW}
-	for pose in hands:
-		assert(hands[pose].size()==8)
-		for f in 8:
-			for dir in 4:
-				var point: Vector2 = sheet.PIVOT+hands[pose][f]*Vector2(-1 if dir%2 else 1,1)*sheet.DENSITY
-				for role in 24:
-					var cut := Frames.bounds(sheet,Pen.body(role,dir,pose,f))
-					assert(cut.has_point(point))
+func check_grips(sheet, culture: int) -> void:
+	# A parcel is carried in every view. A tool is swung in front views.
+	var hands := {Pen.Pose.LADEN:[Pen.Hands.LADEN,Pen.Hands.LADEN_REAR],Pen.Pose.STRIKE:[Pen.Hands.STRIKE]}
+	assert(Pen.Hands.TOW.size()==96 and Pen.Hands.TOW_REAR.size()==96)
+	for f in 8:
+		for dir in 4:
+			var side := Vector2(-1 if dir%2 else 1,1)
+			for role in 24:
+				for pose in hands:
+					if dir>>1<hands[pose].size():
+						var track: Array = hands[pose][dir>>1]
+						assert(track.size()==8)
+						var cut := Frames.bounds(sheet,Pen.body(role,dir,pose,f))
+						assert(cut.has_point(sheet.PIVOT+track[f]*side*sheet.DENSITY),str([pose,f,dir,role]))
+				# The line is towed from each resident's own hand.
+				var pull := Frames.bounds(sheet,Pen.body(role,dir,Pen.Pose.TOW,f))
+				assert(pull.has_point(sheet.PIVOT+Pen.tow(culture,role,dir>=2,f)*side*sheet.DENSITY),str([culture,f,dir,role]))
 
 class Large:
 	# Two packed origins carrying high bits for all four measurements.
@@ -144,7 +151,7 @@ func _init() -> void:
 	for sheet in Fleet.FLEETS:
 		check_sheet(sheet,Fleet.FRAME,Fleet.PIVOT)
 		assert(sheet.COLUMNS==8 and sheet.ROWS==Fleet.Stage.size()*2)
-	for team in [preload("freight.gd").CREW,preload("freight.gd").GRIPS,preload("games.gd").PEOPLE]:
+	for team in [preload("porters.gd").BODIES,preload("porters.gd").ARMS,preload("games.gd").PEOPLE]:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	check_sheet(preload("hearth.gd").PLUMES,Vector2(72,72),Vector2(19,65))
 	check_sheet(preload("doors.gd").Leaves,Vector2(24,50),Vector2(12,42))
@@ -184,10 +191,11 @@ func _init() -> void:
 			var pivot := Vector2(104,144 if Pen.TYPES[i]=="sails" else 184)
 			var visible := Rect2(bounds.position/2-pivot,bounds.size/2)
 			assert(Pen.Measurements.BOUNDS[culture*Pen.TYPES.size()+i]==visible)
-	for sheet in Pen.PEOPLE:
+	for culture in Pen.PEOPLE.size():
+		var sheet = Pen.PEOPLE[culture]
 		check_sheet(sheet,Vector2(48,48),Vector2(24,43))
 		assert(sheet.DENSITY==2)
-		check_grips(sheet)
+		check_grips(sheet,culture)
 		var cells := {}
 		for role in 24:
 			for dir in 4:

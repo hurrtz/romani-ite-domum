@@ -1,5 +1,5 @@
 import {palette} from './pixels.mjs'
-import {Stage,worker,complexion,poses} from './stage.mjs'
+import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 import {actor,shaft,ink,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 
 const s=new Stage(80,64,16,24,[40,49])
@@ -33,8 +33,7 @@ function walk(n,dir,f) {
   s.ellipse(0,0,9,2,0x291e34,115)
   worker(s,n,job,dir,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
   sapling(10,-11+dip,sway)
-  s.ellipse(...near,2,2,ink);s.ellipse(...near,1,1,skin[3]);s.dot(5,near[1]-1,skin[4])
-  s.line(11,far[1]-2,12,far[1],skin[3])
+  grip(s,near,skin)
 }
 
 function dig(n,f) {

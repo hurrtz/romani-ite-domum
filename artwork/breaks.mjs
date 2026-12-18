@@ -1,6 +1,5 @@
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
-import {resident} from './identity.mjs'
-import {posture} from './posture.mjs'
+import {head} from './folk.mjs'
 import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './yard.mjs'
 
 // Props follow the actual hand at the finer grid used for faces.
@@ -22,8 +21,7 @@ function water(n,id,f){
   const far=point(other,[6,-18],smooth(f,0,3,12,15))
   let near=point(hand,[6,-28],high)
   // Match the lip, including the small differences of height and head tilt.
-  const reach=posture(resident(n,id),0,poses.idle,f%8,{near,far,lean,dip:0,nod:-.8*tilt,raised:true})
-  const [tx,ty]=reach.head
+  const [tx,ty]=head(n,id).map((v,i)=>Math.round(v+(i?0:1.5*lean)))
   near=point(near,[(tx+4+5*sin(theta))/2,(ty+4+5*cos(theta))/2],tilt)
   pose(n,id,f,near,far,lean,0,-.8*tilt)
   if(f===0||f===15)return
@@ -90,15 +88,6 @@ function watch(n,id,f){
   const near=point(hand,[4+head,-33+look*.5],look)
   const far=point(other,[4,-18],smooth(f,0,3,12,15))
   pose(n,id,f,near,far,lean,0,head*.7)
-  if(look>.7){
-    const [x,y]=pix(near)
-    const skin=complexion(n,id)
-    s.fine(()=>{
-      s.line(x-2,y,x+6,y-1,ink)
-      s.line(x-1,y-1,x+6,y-2,skin[2])
-      s.line(x+2,y-2,x+4,y-2,skin[3])
-    })
-  }
 }
 
 // Take off a linen cloth, wipe the brow and shoulder, tuck it away.

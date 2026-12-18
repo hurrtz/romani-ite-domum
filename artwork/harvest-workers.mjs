@@ -1,4 +1,4 @@
-import {worker,poses} from './stage.mjs'
+import {worker,grip,complexion,poses} from './stage.mjs'
 import {apple} from './harvest.mjs'
 
 // Local joint tracks for work at a fixed station. The near hand is the
@@ -105,9 +105,7 @@ function work(s,id,n,f){
   worker(s,n,roles[id],0,poses.stir,f,false,pose)
   draw()
   if([0,2,4,6,7].includes(id)){
-    const [x,y]=pose.near
-    s.ellipse(x,y,2,2,ink);s.ellipse(x,y,1,1,[0xf6a56c,0xb46038,0xffb871,0xe79959][n])
-    s.dot(x-1,y-1,0xffcf88)
+    grip(s,pose.near,complexion(n,roles[id]))
   }
 }
 

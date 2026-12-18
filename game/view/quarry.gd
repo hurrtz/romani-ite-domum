@@ -194,7 +194,7 @@ static func draw(on, action: Dictionary) -> void:
 	on.draw_line(p-Vector2(6,0),p+Vector2(6,0),shadow,3)
 	if action.pose==Pen.Pose.TOW:
 		var load:Vector2=action.stone
-		var palm:Vector2=p.round()+Pen.Hands.TOW[f]*Vector2(side,1)
+		var palm:Vector2=p.round()+Pen.tow(on.model.s.culture,10,v.y<0,f)*Vector2(side,1)
 		on.draw_line(load+Vector2(-9,8),load+Vector2(9,8),shadow,3)
 		on.draw_line(load+Vector2(-9,6),load+Vector2(9,6),INK,4)
 		on.draw_line(load+Vector2(-8,6),load+Vector2(8,6),STRANDS,2)

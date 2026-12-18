@@ -1,0 +1,28 @@
+extends RefCounted
+
+# Carriers under a load, rendered from posed 3D models. The load stays
+# the game's own drawing: each pose comes with the place of the load
+# and with the part of the body that passes in front of it.
+const Frames = preload("frames.gd")
+const Holds = preload("../art/holds.gd")
+const BODIES = preload("../art/porters_atlas.gd")
+const ARMS = preload("../art/porter_arms_atlas.gd")
+
+static func cell(culture: int, slot: int, dir: int, f: int, shared: bool) -> int:
+	var column: int = (Holds.HAUL if shared else Holds.CARRY)+f
+	return culture*Holds.PER_BANK+(posmod(slot,Holds.PEOPLE)*4+dir)*Holds.COLUMNS+column
+
+# Steps 0–7 walk with the load. Stages 8–11 set it down. One person
+# holds a parcel in both arms. A crew shares a pole in the near hand.
+static func laden(on: CanvasItem, culture: int, slot: int, dir: int, f: int, shared: bool,
+		point: Vector2, tint := Color.WHITE) -> void:
+	Frames.draw(on,BODIES,cell(culture,slot,dir,f,shared),point,1.0,tint)
+
+# The part of the same pose that passes in front of the load.
+static func arm(on: CanvasItem, culture: int, slot: int, dir: int, f: int, shared: bool,
+		point: Vector2, tint := Color.WHITE) -> void:
+	Frames.draw(on,ARMS,cell(culture,slot,dir,f,shared),point,1.0,tint)
+
+# The middle of the load, measured from the feet.
+static func hold(dir: int, f: int, shared: bool) -> Vector2:
+	return (Holds.SHARED if shared else Holds.SINGLE)[dir][f]

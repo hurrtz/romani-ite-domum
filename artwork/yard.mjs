@@ -44,7 +44,7 @@ export function actor(s,nation,role,frame,xy,joints,held=null){
   s.ellipse(x,y,9,2,0x291e34,115)
   at(s,x,y,()=>worker(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
     lean:round(lean),dip:round(dip),nod:round(nod),near:local(near),far:local(far),raised:true,sit,
-    playing:joints.playing,boots:joints.boots
+    playing:joints.playing,boots:joints.boots,side:true
   }))
   if(held){
     held(near,far)

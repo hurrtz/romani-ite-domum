@@ -283,16 +283,26 @@ static func body(role: int, direction: int, pose: int, frame: int) -> int:
 	var bank := 32 if role>=12 else 0
 	return ((role%12)*7+pose)*64+bank+direction*8+frame%8
 
+# Where somebody who tows holds the line, from the feet and heading right.
+# Builds differ, so each resident has a track of their own.
+static func tow(culture: int, role: int, away: bool, frame: int) -> Vector2:
+	return (Hands.TOW_REAR if away else Hands.TOW)[culture*24+role][frame]
+
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
-	var loc := p + Vector2(signf(v.x)*7,-13 - (1 if frame in [2,6] else 0))
-	if v.y < 0:
-		loc += Vector2(-signf(v.x)*4,-2)
+	# The load rides in the posed hands. Seen from behind they are ahead
+	# of the body, which then covers the load it carries.
+	var away := v.y<0
+	var palm: Vector2 = (Hands.LADEN_REAR if away else Hands.LADEN)[frame]*Vector2(-1 if v.x<0 else 1,1)
+	var loc := p + palm + Vector2(signf(v.x)*3,0)
 	icon(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z),14)
-	# Reuse the carrier's actual glove and fingers over the near side of the load.
-	var dir := (1 if v.x<0 else 0)+(2 if v.y<0 else 0)
-	var palm: Vector2 = Hands.LADEN[frame]*Vector2(-1 if v.x<0 else 1,1)
+	var dir := (1 if v.x<0 else 0)+(2 if away else 0)
+	if away:
+		if shift.z<=0:
+			Frames.draw(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p)
+		return
+	# Reuse the carrier's actual fingers over the near side of the load.
 	var patch := Rect2(palm-Vector2(1,2),Vector2(3,4))
 	Frames.patch(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p,patch)

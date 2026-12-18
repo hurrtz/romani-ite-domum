@@ -1,7 +1,7 @@
 import {appendFileSync} from 'node:fs'
 import {arrow,bow} from './archery.mjs'
 import {palette} from './pixels.mjs'
-import {Stage,worker,complexion,poses} from './stage.mjs'
+import {Stage,worker,grip as fist,complexion,poses} from './stage.mjs'
 import {tau,sin,cos,ease,mix,round,point,at,actor,ink,oak,sun,light,wood} from './yard.mjs'
 
 const length=176,snap=27,posesForBow=32
@@ -46,24 +46,7 @@ function parcel(x,y,tied=1,rolled=1,surface=s){
   })
 }
 
-function hood(x,y,f,back){
-  const flutter=round(1.34*sin(tau*f/8))
-  at(s,x,y-1,()=>{
-    s.poly([[-7,1],[-6,-5],[-3,-7],[3,-7],[6,-3],[3,-1],[-2,-1],[-3,5],[-7,5]],cape[1],ink)
-    s.poly([[-6,1],[-5,-4],[-3,-6],[2,-6],[4,-3],[0,-3],[-4,1],[-5,3]],cape[3])
-    s.line(-5,-4,-1,-6,cape[4]);s.line(-5,-1,4,-3,cape[2])
-    if(back){
-      s.poly([[-4,-2],[5,-2],[5,3],[2,5],[-5,4]],cape[2])
-      s.line(-5,-1,0,2,cape[3]);s.line(-3,4,2,4,cape[1])
-    }
-    s.line(-5,-1,-9,-9+flutter,ink)
-    s.line(-6,-1,-10,-8+flutter,0xe47529)
-    s.line(-7,-3,-11,-8+flutter,light)
-    s.dot(-5,-1,light)
-    s.line(-5,-5,-1,-6,cape[5]);s.line(-4,0,1,-1,sun)
-  })
-}
-
+// The hunter's cap is part of the posed model: nothing is drawn over the head.
 // The same bow that left the Hall rests over the pack between shots.
 function sling(side=0,dip=0){
   at(s,0,dip,()=>bow(s,[-10,-18],[-5,-20],0,-.415),side%2===1)
@@ -76,13 +59,10 @@ function walk(n,d,f,carrying){
   sling(d,dip)
   if(carrying){
     worker(s,n,role,d,poses.laden,f,false,{near,far,lean:0,dip,nod:0,raised:true})
-    hood(0,-29+dip,f,d>1)
     parcel(10,-14+dip)
-    s.ellipse(...near,2,2,ink);s.ellipse(...near,1,1,skin[3]);s.dot(5,near[1]-1,skin[4])
-    s.line(14,far[1]+1,15,far[1],skin[3])
+    fist(s,near,skin)
   }else{
     worker(s,n,role,d,poses.walk,f)
-    hood(0,-29-Number(f%4===2),f,d>1)
   }
 }
 
@@ -95,8 +75,6 @@ function inspect(n,u,f){
   const far=point(point([6,-13],[13,-6],squat),[8,-31],look)
   sling(0,dip/3)
   actor(s,n,role,f,[0,0],{near,far,lean,dip,nod:1,grips:2},()=>{})
-  hood(lean+1,-29+dip,f,false)
-  if(look>.7)s.line(6,-31,10,-31,complexion(n,role)[3])
 }
 function wrap(n,u,f,arrive){
   const lower=arrive?ease(.04,.5,u):1-ease(.68,1,u)
@@ -114,7 +92,6 @@ function wrap(n,u,f,arrive){
       s.line(...near,14,-3,wood);s.line(...far,15,-3,light)
     }
   })
-  hood(lean*(1-back)+lower,-29+dip*(1-back),f,false)
 }
 const nock=[1,-21],grip=[13,-21]
 // A hand and string separate on the release frame. The arrow after
@@ -132,7 +109,6 @@ function drawBow(n,f){
     at(s,0,0,()=>bow(s,[-hand[0],hand[1]],[-string[0],string[1]],pull*(1-relax)),true)
     if(f<snap)arrow(s,[elbow[0]+16,elbow[1]],0)
   })
-  hood(lean+1,-29,f,false)
 }
 
 for(let n=0;n<4;n++)for(let f=0;f<length;f++){

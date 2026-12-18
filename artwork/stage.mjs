@@ -1,7 +1,7 @@
 import {Sheet} from './pixels.mjs'
 import {pack} from './atlas.mjs'
 import {citizen} from './citizen.mjs'
-import {fist} from './limbs.mjs'
+import {knuckles} from './folk.mjs'
 export {complexion,poses} from './identity.mjs'
 
 // A workshop's tools, joints and pivots use world units. The fabric,
@@ -44,5 +44,5 @@ export function worker(s,...args){
 
 export function grip(s,[x,y],skin,near=true){
   const u=Math.round(x)*2,v=Math.round(y)*2
-  s.fine(()=>fist(s,{hand:[u,v],elbow:[u-3,v-3]},skin,near))
+  s.fine(()=>knuckles(s,u,v,skin,near))
 }

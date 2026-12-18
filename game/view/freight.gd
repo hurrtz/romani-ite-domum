@@ -3,8 +3,7 @@ extends RefCounted
 const Relay = preload("../core/relay.gd")
 const Haul = preload("hauling.gd")
 const Pen = preload("brush.gd")
-const CREW = preload("../art/lifters_atlas.gd")
-const GRIPS = preload("../art/grips_atlas.gd")
+const Porters = preload("porters.gd")
 const CARGO = preload("../art/freight_atlas.gd")
 const LOADS := ["log","board","stone","ore","furniture","barrel","glass","clay","sand","malachite"]
 
@@ -155,7 +154,11 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	var f := Haul.lift(s,person,alpha,positions.size(),step)
 	var gather := Haul.gather(s,person,alpha)
 	var load := Haul.goods(s,person) if portrait else Haul.outside(s,person)
-	var dy := -15+(2*(f-7) if f>=8 else (-1 if f in [2,6] else 0))
+	# One carrier holds a parcel in both arms. A crew holds its pole
+	# beside the body: stand each of them so that the near hand meets
+	# the line of the load.
+	var shared := positions.size()>1
+	var grip := Porters.hold(dir,f,shared)
 	var wrists := []
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
@@ -164,6 +167,8 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var foot: Vector2 = positions[i].round()
 		var slot: int = person.staff[i]%Pen.PORTERS.size()
 		var tint := Color.WHITE
+		if shared:
+			foot.x-=grip.x
 		on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269")*tint,4)
 		if not load and f<8:
 			var walking: bool = person.velocity!=0 or gather<1
@@ -172,16 +177,15 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 			var body := Pen.body(Pen.PORTERS[slot],dir,pose,(phase+2*i)%8)
 			Pen.Frames.draw(on,Pen.PEOPLE[n],body,foot,1.0,tint)
 			continue
-		var index: int = (n*12+slot)*48+dir*12+f
-		Pen.Frames.draw(on,CREW,index,foot,1.0,tint)
-		wrists.append([index,foot,tint])
+		Porters.laden(on,n,slot,dir,f,shared,foot,tint)
+		wrists.append([slot,foot,tint])
 	if load:
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
 		# The fingers grip a shared load at y=-7 in their lowest pose.
 		# Keep it in the fingers until then. Only the grounded one is
 		# drawn while the next team finishes its empty approach.
 		if shift.z>=1.:parcel(on,load,Vector2(shift.x,shift.y))
-		else:parcel(on,load,p+Vector2(0,dy),v)
+		else:parcel(on,load,p+(Vector2(0,grip.y) if shared else grip),v)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
-			Pen.Frames.draw(on,GRIPS,pair[0],pair[1],1.0,pair[2])
+			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])
