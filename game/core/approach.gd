@@ -8,7 +8,7 @@ const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier"
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
 	"forester","hunter","curer","cooper","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
-const TYPES = TOWN + Measurements.DISTRICT
+const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER
 
 # The four corners of a plot, just inside the boundary. A route from
 # the back gate to a front workbench goes round the wall of the house.

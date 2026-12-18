@@ -175,7 +175,7 @@ for(const home of [...picket,...post,...barracks,...forts,...citadels,...stores]
 }
 
 // Small hanging oil lamps at gates without fixed braziers.
-function torch(s,home,window){
+export function torch(s,home,window){
   const [u,v,w,h,d]=home.door
   const offset=w+4
   for(const sign of [-1,1]){

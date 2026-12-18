@@ -1,0 +1,203 @@
+{
+  "generator": "PixelLab Pro",
+  "date": "2026-12-18",
+  "style": "Original Alderwake cottages from each community",
+  "requests": [
+    {
+      "piece": "lookout-aur",
+      "image": "1003916e-fc57-4e53-9885-c8375a8adfdb",
+      "seed": 6033124,
+      "width": 240,
+      "height": 324
+    },
+    {
+      "piece": "lookout-saffron",
+      "image": "ca8b332f-1088-473d-b60f-2a1082378330",
+      "seed": 6034102,
+      "width": 240,
+      "height": 324
+    },
+    {
+      "piece": "lookout-fjord",
+      "image": "906f131a-5e0e-41f5-b8c0-3c61fe9ba5c3",
+      "seed": 6035080,
+      "width": 240,
+      "height": 324
+    },
+    {
+      "piece": "lookout-jade",
+      "image": "103f356b-ce09-4d5d-b958-b0287ce088e6",
+      "seed": 6036058,
+      "width": 240,
+      "height": 324
+    },
+    {
+      "piece": "shieldmaker-aur",
+      "image": "9ba6c352-fa6c-426b-806e-9c0c46fab5c9",
+      "seed": 6033441,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "shieldmaker-saffron",
+      "image": "8f14f825-6018-41b0-a34c-f63d84b9ad87",
+      "seed": 6034419,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "shieldmaker-fjord",
+      "image": "bf8e1816-716a-4328-9c5d-b7e285720846",
+      "seed": 6035397,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "shieldmaker-jade",
+      "image": "993abb5f-99e6-4878-a9fe-0f0f7e5577e9",
+      "seed": 6036375,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "swordsmith-aur",
+      "image": "2b9b40e6-ee2c-4fc3-b682-27b0585cdd5a",
+      "seed": 6033758,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "swordsmith-saffron",
+      "image": "1fec5f3a-d4b3-4826-afc1-d1f2ff8662ef",
+      "seed": 6034736,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "swordsmith-fjord",
+      "image": "4ca046d8-72ac-43cd-ac42-9e2b6693afae",
+      "seed": 6035714,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "swordsmith-jade",
+      "image": "628af77c-e5b4-49a5-b7e6-52c95294cf8c",
+      "seed": 6036692,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "piece": "armourer-aur",
+      "image": "920ca1e4-f614-47ac-9797-f9a92d33afe8",
+      "seed": 6034075,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "armourer-saffron",
+      "image": "ce27e93c-8cf7-49bb-bb67-3dd5d7c80cac",
+      "seed": 6035053,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "armourer-fjord",
+      "image": "b4659884-049d-43c8-bab0-8dcc59819b9b",
+      "seed": 6036031,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "armourer-jade",
+      "image": "27efffa3-1cf9-45fe-bf27-2cb6ad1c061b",
+      "seed": 6037009,
+      "width": 264,
+      "height": 264
+    },
+    {
+      "piece": "cordwainer-aur",
+      "image": "faf4fc94-f379-451f-8ac8-4c8b6cf7c5e8",
+      "seed": 6034392,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "cordwainer-saffron",
+      "image": "4d969e7f-a6ea-4e32-9148-1381d30d7589",
+      "seed": 6035370,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "cordwainer-fjord",
+      "image": "b4ad0fd9-9c57-427e-81d7-fbc9badd704c",
+      "seed": 6036348,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "cordwainer-jade",
+      "image": "cd9f6595-2745-4e94-a1fd-c4f3115b8d23",
+      "seed": 6037326,
+      "width": 248,
+      "height": 248
+    },
+    {
+      "piece": "bowyer-aur",
+      "image": "a978ab2f-d647-4532-a20a-cb5d55f56f9f",
+      "seed": 6130112,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "bowyer-saffron",
+      "image": "9add128d-2410-4e7c-b1bb-a511da9dc471",
+      "seed": 6131090,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "bowyer-fjord",
+      "image": "04eff15a-49b5-4fbe-9d69-da93204c8232",
+      "seed": 6132068,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "bowyer-jade",
+      "image": "8e4d1050-eb79-439e-b788-179712bfcc5a",
+      "seed": 6133046,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "toolwright-aur",
+      "image": "ab6acd26-4d5e-4ab3-b2bb-814c04b40f0b",
+      "seed": 6130429,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "toolwright-saffron",
+      "image": "dcc136d8-1ba5-40f0-b21b-ed70db8734bb",
+      "seed": 6131407,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "toolwright-fjord",
+      "image": "d3d5f776-031b-4222-8312-e4aeba81242a",
+      "seed": 6132385,
+      "width": 252,
+      "height": 256
+    },
+    {
+      "piece": "toolwright-jade",
+      "image": "34cb9842-4d55-4ce6-ae88-6c0ceb2263a8",
+      "seed": 6133363,
+      "width": 252,
+      "height": 256
+    }
+  ]
+}
