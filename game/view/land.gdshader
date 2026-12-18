@@ -292,8 +292,22 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 
 #include "streets.gdshaderinc"
 
-// Pixel colours are attached to the land before projection. Recover
-// the two planar gradients of the triangles for raking sunlight.
+// Adjacent triangles share the top and bottom points of a diamond.
+// The diagonal is 64/3 world pixels tall. The third point is half
+// way down, 64/3 pixels to the right or left. Recover the exact plane
+// from those three samples, even at a shared edge on a tile GPU.
+vec2 face_slope(vec2 uv) {
+	ivec2 size = textureSize(height_map,0);
+	vec2 at = uv*vec2(size)-.5;
+	ivec2 origin = clamp(ivec2(floor(at)),ivec2(0),size-ivec2(2));
+	bool right = fract(at.x) >= fract(at.y);
+	ivec2 side = right ? ivec2(1,0) : ivec2(0,1);
+	float top = texelFetch(height_map,origin,0).r;
+	float bottom = texelFetch(height_map,origin+ivec2(1),0).r;
+	float other = texelFetch(height_map,origin+side,0).r;
+	float across = other - (top+bottom)*.5;
+	return vec2(right ? across : -across,bottom-top)*(3./64.);
+}
 vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch) {
 	float h = earth.r;
 	float till = earth.g;
@@ -341,24 +355,25 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 position = world;
-	float dy = dFdy(earth.r) / max(.0001,dFdy(world.y));
-	float dx = (dFdx(earth.r)-dy*dFdx(world.y))/max(.0001,dFdx(world.x));
-	vec2 w = floor(position);
-	vec2 p = vec2(position.x / 128.0 + position.y / 64.0, position.y / 64.0 - position.x / 128.0);
-	// Derive the direction of the bank before snapping to the pixel grid.
+	vec2 w = floor(world);
+	vec2 p = vec2(w.x / 128.0 + w.y / 64.0, w.y / 64.0 - w.x / 128.0);
 	float elevation = height_at(p);
-	vec2 grad = vec2(dFdx(elevation),dFdy(elevation))/max(fwidth(position),vec2(.0001));
-	vec2 facing = grad/max(.002,length(grad));
 	float detail = noise_at(w * vec2(.076,.124));
 	float slope = noise_at(w * vec2(.021,.038));
 	float grain = rand_at(w);
-	float shore = elevation - dot(fract(position),grad) + .17*(slope-.5) + .055*(detail-.5);
+	float shore = elevation + .17*(slope-.5) + .055*(detail-.5);
 	float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
 	vec3 pigment;
 	if (shore >= 0.0) {
+		// One pixel east and south on the unprojected coast. Inland
+		// grass never uses this direction.
+		vec2 facing = vec2(0.);
+		if (shore < 1.) {
+			vec2 grad = vec2(height_at(p+vec2(1.,-1.)/128.),height_at(p+vec2(1.)/64.))-elevation;
+			facing = grad/max(.002,length(grad));
+		}
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
-		vec2 incline=mix(hillside,vec2(dx,dy),mix(.085,.91,smoothstep(.04,.44,earth.g)));
+		vec2 incline=mix(hillside,face_slope(UV),mix(.085,.91,smoothstep(.04,.44,earth.g)));
 		pigment = highland(pigment,w,incline,detail,grain,slope);
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
