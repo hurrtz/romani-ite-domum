@@ -19,7 +19,7 @@ func run(index: int, culture: int) -> void:
 	var disk := Disk.new()
 	plan.plan(sim)
 	var steps := {}
-	for tick in 42000:
+	for tick in 60000:
 		sim.advance()
 		if tick%10!=0:
 			continue

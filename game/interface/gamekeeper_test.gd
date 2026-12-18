@@ -8,6 +8,7 @@ func run() -> void:
 	await frame("guide")
 	hit("choose/hunter")
 	assert(game.kind=="hunter" and game.tool=="build")
+	game.act("auto")
 	await frame("place")
 	game.set_process(false)
 	game.hover=hut

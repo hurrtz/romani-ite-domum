@@ -74,6 +74,10 @@ func plan(sim) -> void:
 
 func command(sim) -> void:
 	var s: Dictionary = sim.s
+	# Once the foundry and the shipwright compete for the last timber,
+	# use the same grain-for-logs trade available at the founding Hall.
+	if s.campaign.port==4 and s.tick>6000 and s.tick%100<10 and sim.available(G.HOME,"log")<3 and sim.available(G.HOME,"grain")>=10:
+		assert(sim.barter("log")=="")
 	if s.campaign.port in [0,4] and s.orders>=3 and sim.of_kind("light")<0:
 		place(sim,"light")
 	if s.campaign.port==3:
