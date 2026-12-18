@@ -1,4 +1,4 @@
-import {street,points,local} from './street.mjs'
+import {street,points,local,proportion} from './street.mjs'
 
 // The quay has a low landing and the shipyard has a cradle. The jetty
 // beyond them must follow the actual lane selected for the vessel.
@@ -102,9 +102,10 @@ const well=[
       [142,64,172,73,179,71,172,80,158,84]],lanterns:[[56,80]]
   }
 ]
-export const drawWells=well.map(w=>({pulley:local(w,w.pulley),trough:local(w,w.trough)}))
-export const sheaves=points(well,'pulley')
-export const troughs=points(well,'trough')
+const fitted=well.map(w=>proportion('well',w))
+export const drawWells=fitted.map(w=>({pulley:local(w,w.pulley),trough:local(w,w.trough)}))
+export const sheaves=points(fitted,'pulley')
+export const troughs=points(fitted,'trough')
 
 export function waterfront(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'shoreline')

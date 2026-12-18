@@ -23,20 +23,45 @@ export function scales(home){
   return [Math.min(1.18,Math.max(1,Math.min(7.5/width,sy),1+(sy-1)*.27)),sy]
 }
 
-export function local(home,point){
-  const scale=scales(home),anchor=home.door??home.pivot
-  return point.map((v,i)=>Math.round(anchor[i]-home.pivot[i]+(v-anchor[i])*scale[i])*.5)
+// Trim the wings and upper storeys of these facades. The doorway stays
+// at the height of a resident, including where a roof has several floors.
+const mass={
+  cordwainer:.74,bowyer:.74,sandpit:.71,claypit:.71,house:.84,pier:.75,well:.78,
+  kiln:.79,mine:.79,pan:.78,apiary:.78,picket:.78,copperpit:.70,reedbed:.72,dyeplot:.72,
+  post:.70,brew:.84,inn:.84,loom:.84,wharf:.84,yard:.84,market:.9,
+  stable:.92,fold:.92,saw:.94,barracks:.91,terrace:.92
+}
+export function proportion(kind,home){
+  if(!(kind in mass))return home
+  const factor=mass[kind]
+  // The bucket needs a full lift above the stone lip even on a narrow well.
+  return {...home,body:[factor,kind==='well'?.91:factor],radius:Math.round((home.radius??47)*factor)}
 }
 
-// Sample backwards from the enlarged canvas. Nearest neighbour keeps
-// the source palette intact even at the edge of a window or a snow mask.
-function axis(size,scale,origin,anchor){
-  const start=Math.round(anchor-origin+(-.5-anchor)*scale+.5)
-  const end=Math.round(anchor-origin+(size-.5-anchor)*scale+.5)
-  return Array.from({length:end-start},(_,i)=>{
-    const at=i+start
-    return [at*.5,Math.min(size-1,Math.max(0,Math.round(anchor+(at+origin-anchor)/scale)))]
-  })
+// Each axis is linear inside the jambs and separately linear outside.
+// Invert that same mapping for nearest-neighbour sampling, so the winch,
+// lamps, cables, snow and smoke remain attached to the original pixels.
+function axis(home,i){
+  const anchor=(home.door??home.pivot)[i],origin=anchor-home.pivot[i]
+  const scale=scales(home)[i],outside=scale*(home.body?.[i]??1)
+  const span=home.door?2*home.door[i+2]+2:0
+  const edge=span*scale
+  const forward=x=>origin+Math.max(-span,Math.min(span,x-anchor))*(scale-outside)+(x-anchor)*outside
+  const back=x=>anchor+Math.max(-edge,Math.min(edge,x-origin))*(1/scale-1/outside)+(x-origin)/outside
+  return {
+    place:x=>Math.round(forward(x))*.5,
+    sample(size){
+      const start=Math.round(forward(-.5)+.5),end=Math.round(forward(size-.5)+.5)
+      return Array.from({length:end-start},(_,j)=>{
+        const at=j+start
+        return [at*.5,Math.min(size-1,Math.max(0,Math.round(back(at))))]
+      })
+    }
+  }
+}
+
+export function local(home,point){
+  return point.map((v,i)=>axis(home,i).place(v))
 }
 
 export function elevation(s,id,n,turf,window,smoke,file,home){
@@ -48,7 +73,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   s.frame(id);turf(home.radius??47)
   const [sx,sy]=scales(home)
   const [u,v]=home.door??home.pivot
-  const xs=axis(cols,sx,ox,u),ys=axis(rows,sy,oy,v)
+  const xs=axis(home,0).sample(cols),ys=axis(home,1).sample(rows)
   for(const [dy,y] of ys)for(const [dx,x] of xs){
     const i=4*(y*cols+x),opacity=scene[i+3]
     if(!opacity||omit&&inside(x,y,omit))continue

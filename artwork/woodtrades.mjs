@@ -1,4 +1,5 @@
 import {street,local,points} from './street.mjs'
+import {torch} from './garrison.mjs'
 
 // Register the open firelight and the warm windows of each workshop
 // on the source pixels. The two halves of a shutter leave a dark mullion.
@@ -145,7 +146,8 @@ export const openings=fires.map(home=>local(home,home.mouth))
 
 export function woodtrades(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'woodtrades')
-  place(49,'hunter',[160,160],33,lodges)
+  const hut=place(49,'hunter',[160,160],33,lodges)
+  if(!hut.glass&&!hut.lanterns)torch(s,hut,window,[-1])
   place(50,'curer',[224,224],45,salters)
   place(51,'cooper',[236,240],49,cooperages)
   const store=place(52,'saddler',[232,232],45,saddleries)

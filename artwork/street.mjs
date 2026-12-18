@@ -1,10 +1,10 @@
 import {reseed} from './pixels.mjs'
-import {elevation,local} from './elevation.mjs'
+import {elevation,local,proportion} from './elevation.mjs'
 import {shopBack} from './shopbacks.mjs'
 
 export const villagePlots=new Set()
 const shores=['aur','saffron','fjord','jade']
-export {local}
+export {local,proportion}
 export function points(rows,key){
   const vectors=rows.map(home=>'Vector2('+local(home,home[key]).join(', ')+')')
   return '['+vectors.join(', ')+']'
@@ -16,7 +16,7 @@ export function points(rows,key){
 export function street(s,n,turf,window,smoke,pennant,folder){
   return function place(id,kind,size,radius,variants){
     villagePlots.add(kind)
-    const home={size,radius,...variants[n]}
+    const home=proportion(kind,{size,radius,...variants[n]})
     const [x,y]=home.pivot
     if(!Number.isInteger(x+y)||x<=0||y<=0||x>=home.size[0]||y>=home.size[1])
       throw Error('Bad pivot for '+kind+' '+shores[n])

@@ -1,5 +1,6 @@
 import {street,local} from './street.mjs'
 import {clothesline} from './textiles.mjs'
+import {torch} from './garrison.mjs'
 
 // A ground-floor entrance below an open gallery. Each landing also has
 // fixed washing-line pegs, shared by the rope and all sixteen wind frames.
@@ -203,7 +204,8 @@ export function village(s,n,turf,window,smoke,pennant){
   const show=street(s,n,turf,window,smoke,pennant,'village')
   show(1,'lodge',[160,160],32,lodge)
   show(2,'saw',[256,256],53,saw)
-  show(3,'quarry',[160,160],35,quarry)
+  const shed=show(3,'quarry',[160,160],35,quarry)
+  if(!shed.glass)torch(s,shed,window,[-1])
   show(4,'house',[208,216],39,house)
   clothesline(s,0,n)
   show(5,'farm',[244,248],50,farm)

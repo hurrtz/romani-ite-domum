@@ -1,0 +1,44 @@
+extends SceneTree
+
+const Plans=preload("../core/blueprints.gd")
+const Book=Plans.Book
+const Pen=preload("brush.gd")
+const Size=Plans.Size
+
+# Measure what the player sees, including flags and rotating sails. A
+# headframe needs clearance over a small mine. Towers can be tall on a
+# medium lot but should leave the skyline and the streets legible.
+func check(kind:String,culture:int,side:int) -> void:
+	var size:=Pen.silhouette(kind,culture,side).size
+	var hall:=Pen.silhouette("hall",culture,side).size
+	var detail:=str([kind,culture,side,size])
+	var area:=size.x*size.y
+	match Plans.size_of(kind):
+		Size.SMALL:
+			var high:=kind in ["mine","copperpit"]
+			assert(size.x<=96 and size.y<=(130 if high else 115),detail)
+			assert(area>4800 and area<hall.x*hall.y*.42,detail)
+			if kind in ["lodge","quarry","hunter","forester"]:
+				var farm:=Pen.silhouette("farm",culture,side).size
+				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.55,detail)
+		Size.MEDIUM:
+			assert(area>=9900 and size.x<=141 and size.y<=190,detail)
+			if kind=="post":
+				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
+				assert(size.y<hall.y and size.x<hall.x*.55,detail)
+		Size.LARGE:
+			assert(size.x>=132 and size.y>=120 and area>=17000,detail)
+			if kind!="hall":assert(area<hall.x*hall.y,detail)
+		Size.SPECIAL:
+			assert(kind in Book.CIVIC and area>22000,detail)
+		_:assert(false,detail)
+
+func _init() -> void:
+	var designs:=0
+	for kind in Book.NAMES:
+		for culture in Pen.HOUSES.size():
+			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=culture:continue
+			for side in [1,-1]:check(kind,culture,side)
+			designs+=1
+	print("PASS %d buildings, %d shore designs, front and rear at street scale"%[Book.NAMES.size(),designs])
+	quit()

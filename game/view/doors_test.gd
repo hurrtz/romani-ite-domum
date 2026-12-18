@@ -24,7 +24,7 @@ func check_portals() -> void:
 				var span:=crop.size/Doors.Leaves.DENSITY
 				assert(span.x>=8.5 and span.y>=21.,str([kind,culture,i,span]))
 				if kind=="post":
-					assert(span.x>=9.5 and span.y>=26. and house.size.y>=195.)
+					assert(span.x>=9.5 and span.y>=26.)
 					assert(Pen.silhouette("hall",culture).size.x>house.size.x*1.5)
 	assert(seen.size()==Doors.Leaves.ROWS)
 	for kind in Pen.Measurements.DISTRICT+Pen.Measurements.VILLAGE:

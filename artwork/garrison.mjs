@@ -1,4 +1,4 @@
-import {street,points,local} from './street.mjs'
+import {street,points,local,proportion} from './street.mjs'
 import {scales} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
@@ -180,11 +180,11 @@ for(const home of [...picket,...post,...barracks,...forts,...citadels,...stores]
 }
 
 // Small hanging oil lamps at gates without fixed braziers.
-export function torch(s,home,window){
+export function torch(s,home,window,sides=[-1,1]){
   const [u,v,w,h,d]=home.door
   const [sx,sy]=scales(home)
   const offset=w*sx+4
-  for(const sign of [-1,1]){
+  for(const sign of sides){
     let [x,y]=local(home,[u,v])
     x+=offset*sign
     y-=(d*offset*sign/sx+h*.78)*sy
@@ -209,8 +209,9 @@ export function torch(s,home,window){
 
 export const castles={fort:forts,citadel:citadels}
 
-export const aim=barracks.map(home=>local(home,home.target))
-export const targets=points(barracks,'target')
+const range=barracks.map(home=>proportion('barracks',home))
+export const aim=range.map(home=>local(home,home.target))
+export const targets=points(range,'target')
 
 export function watch(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'garrison')

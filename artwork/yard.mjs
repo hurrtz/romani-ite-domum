@@ -60,15 +60,16 @@ export function beam(s,x,y,w,h){
   rivet(s,x+2,y-h+3)
 }
 
-export function sheet(name,frames,draw,paused=null,regional=false){
+export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
   // Idle is row zero's first frame. The timing comes from the recipe.
-  const s=new Stage(128,72,16,frames*4/16,[64,53])
+  const stage=banks=>new Stage(128,72+headroom,16,frames*banks/16,[64,53+headroom])
+  const s=stage(4)
   const cast=Array.from({length:frames},()=>({}))
   for(let n=0;n<4;n++)for(let f=0;f<frames;f++){
     const onStage={}
     s.cast=(id,x,y)=>{
       if(id in onStage)throw new Error(name+' has two workers in role '+id+' at '+f)
-      onStage[id]=[x-64,y-53]
+      onStage[id]=[x-64,y-53-headroom]
     }
     s.joinery=regional||!paused?n:0
     s.frame(n*frames+f)
@@ -84,7 +85,7 @@ export function sheet(name,frames,draw,paused=null,regional=false){
   // frame without a crew. Separate banks only where the mechanism
   // remains attached to a different part of each building.
   const banks=regional?4:1
-  const part=new Stage(128,72,16,frames*banks/16,[64,53])
+  const part=stage(banks)
   part.folk=s.folk
   for(let n=0;n<banks;n++)for(let f=0;f<frames;f++){
     part.joinery=n

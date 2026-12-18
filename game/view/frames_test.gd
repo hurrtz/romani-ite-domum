@@ -117,7 +117,8 @@ func _init() -> void:
 		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
 		check_sheet(paused,Vector2(128,72),Vector2(64,53))
 	for sheet in inn.YARDS.values()+[inn.ARCHERY,preload("construction.gd").WORKERS]:
-		check_sheet(sheet,Vector2(128,72),Vector2(64,53))
+		var clearance:=18 if sheet==inn.YARDS.well else 0
+		check_sheet(sheet,Vector2(128,72+clearance),Vector2(64,53+clearance))
 	check_sheet(preload("tracker.gd").FLIGHT,Vector2(28,16),Vector2(20,8))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
 			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:

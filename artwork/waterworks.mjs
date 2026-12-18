@@ -1,5 +1,6 @@
 import {actor,sheet,ink,wood,oak,sun,light,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
 import {drawWells} from './waterfront.mjs'
+import {SMALL} from './scale.mjs'
 
 const blue=0x187cac,aqua=0x51d4ec,foam=0xebffff
 function cord(s,a,b){
@@ -54,13 +55,17 @@ function splash(s,from,where,u){
 function water(s,n,f,t){
   const well=drawWells[n]
   // Face the trough. The actor and both ropes reflect with the building.
-  const wheel=[0,well.pulley[1]-12]
   const trough=[Math.abs(well.trough[0]),well.trough[1]-12]
+  // The scene shrinks with the worker about the trough. Project the fixed
+  // crossbeam and waterline back into that plane before tying the cord.
+  const wheel=[trough[0]*(1-1/SMALL),trough[1]+(well.pulley[1]-well.trough[1])/SMALL]
+  const waterline=round(2*(trough[1]+(-14.5-well.trough[1])/SMALL))
+  const centre=round(2*wheel[0])
   const u=f?3*t%1:0
   const lift=ease(.08,.38,u)-ease(.84,.995,u)
   const swing=ease(.29,.55,u)-ease(.78,.96,u)
   const turn=ease(.47,.64,u)-ease(.73,.82,u)
-  const carry=point([0,-24-9*lift],[trough[0]-6,trough[1]-11],swing)
+  const carry=point([wheel[0],waterline/2+4-10*lift],[trough[0]-6,trough[1]-11],swing)
   carry[0]+=sin(lift*Math.PI)*1.5
   const hook=[carry[0]-turn*2,carry[1]-6]
   const low=1-lift
@@ -73,7 +78,7 @@ function water(s,n,f,t){
     // A guide rope tied low on the left stave lifts the base.
     const tip=[carry[0]-3*cos(turn*1.12)-2*sin(turn*1.12),carry[1]-3*sin(turn*1.12)+2*cos(turn*1.12)]
     if(f)cord(s,[tip[0],Math.min(-27+45*swing,tip[1])],near)
-    const [rim,l,r]=pail(s,carry,turn*1.12,u<.68||u>.96,-55+60*swing)
+    const [rim,l,r]=pail(s,carry,turn*1.12,u<.68||u>.96,waterline+(5-waterline)*swing)
     for(const point of [l,r]){
       s.line(2*point[0]+1,2*point[1],2*hook[0]+1,2*hook[1],ink)
       s.line(2*point[0],2*point[1],2*hook[0],2*hook[1],silver)
@@ -86,22 +91,22 @@ function water(s,n,f,t){
       s.line(18,-58,20,-55,light)
     }
     if(low>0){
-      const base=-55
-      s.ellipse(0,base,10,round(low*2),0x226a88,216)
-      s.line(-8,base,-4,base+1,aqua)
-      s.line(4,base+1,9,base,foam)
+      const base=waterline
+      s.ellipse(centre,base,10,round(low*2),0x226a88,216)
+      s.line(centre-8,base,centre-4,base+1,aqua)
+      s.line(centre+4,base+1,centre+9,base,foam)
       if(f){
         const r=round(11+4*low)
-        for(let i=0;i<17;i++)s.dot(r*cos(i*.37),base+4*sin(i*.37),i%5===1?foam:aqua,180)
+        for(let i=0;i<17;i++)s.dot(centre+r*cos(i*.37),base+4*sin(i*.37),i%5===1?foam:aqua,180)
       }
     }
     const a=lift*5+turn*3,y=2*wheel[1]
-    s.ellipse(0,y,3,3,ink)
-    s.line(-3*cos(a),y-3*sin(a),3*cos(a),y+3*sin(a),steel)
-    s.dot(0,y,shine)
+    s.ellipse(centre,y,3,3,ink)
+    s.line(centre-3*cos(a),y-3*sin(a),centre+3*cos(a),y+3*sin(a),steel)
+    s.dot(centre,y,shine)
   })
   if(f)actor(s,n,3,f,foot,{near,far,grips:2,lean:2+2*swing,nod:1+swing,left:true,dip:1+reach},draw)
   else draw()
 }
 
-sheet('drawing',224,water)
+sheet('drawing',224,water,null,false,18)

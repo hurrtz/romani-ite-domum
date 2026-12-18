@@ -1,4 +1,4 @@
-import {street,local,points} from './street.mjs'
+import {street,local,points,proportion} from './street.mjs'
 
 // The lower opening, not the top of the flue, is the point where a
 // worker feeds a load or takes a hot piece out. Keep both in the same
@@ -164,10 +164,10 @@ const glasshouses=[
 // Share these pins between the equipment sheets and positional audio.
 const stations={kiln:kilns,mine:mines,foundry:foundries,smith:smithies,pan:sluices,glassworks:glasshouses}
 const entries=Object.entries(stations).map(([kind,rows])=>[
-  kind,rows.map(h=>({...h,mouth:(h.fire?.[0]??h.bucket??h.trough).slice(0,2)}))
+  kind,rows.map(h=>proportion(kind,{...h,mouth:(h.fire?.[0]??h.bucket??h.trough).slice(0,2)}))
 ])
 export const origins=Object.fromEntries(entries.map(([k,rows])=>[k,rows.map(h=>local(h,h.mouth))]))
-export const springs=sluices.map(h=>local(h,h.spring))
+export const springs=sluices.map(h=>local(proportion('pan',h),h.spring))
 export const machines='const MACHINES := {\n'+entries.map(([kind,rows])=>
   '\t"'+kind+'":'+points(rows,'mouth')+',').join('\n')+'\n}\n'
 
