@@ -42,6 +42,15 @@ func run() -> void:
 		b.paused=true
 		var stock:Dictionary=sim.s.equipment.duplicate()
 		sim.Assignments.hire(sim,sim.Hiring.new(sim.s))
+		if kind=="barracks":
+			assert(team.size()==1 and b.crew==team and jobs[0]=="Instructor")
+			assert(Shift.until(sim,func():return b.get("present",0)==1,400))
+			assert(sim.s.people[team[0]].phase=="ready" and b.crew==team)
+			assert(sim.Assignments.count(b)==1 and not sim.Assignments.ready(b))
+			assert(stock==sim.s.equipment)
+			await frame(kind+"-permanent")
+			game.reset_tools()
+			continue
 		assert(not b.has("crew"))
 		for id in team:assert(sim.s.people[id].phase=="back")
 		for i in 200:
@@ -68,5 +77,5 @@ func run() -> void:
 		game.act("watch")
 		await frame(kind+"-work")
 		game.reset_tools()
-	print("PASS %d workshop specialists walked from home, collected tools once, returned and reclaimed their posts"%workers)
+	print("PASS %d specialists collected tools once, workshop teams returned home and the instructor stayed"%workers)
 	await finish()
