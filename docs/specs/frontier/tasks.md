@@ -6,8 +6,8 @@ Follow the [mechanics review](reference.md) for additional compatible ideas. Kee
 
 - [x] Show the grades of planned roads and travel estimates for both directions.
 - [x] Offer construction hints before choosing a building.
-- [ ] Keep location reports for surveys, depleted resources, contacts and the military. Add a shortcut to the actual site.
-- [ ] Check transport priority, orders for missing tools, recent workshop activity and recovery from timber shortages against the real economy.
+- [x] Keep location reports for surveys, depleted resources, contacts and the military. Add a shortcut to the actual site.
+- [x] Check transport priority, orders for missing tools, recent workshop activity and recovery from timber shortages against the real economy.
 
 ## Landscape and exploration
 

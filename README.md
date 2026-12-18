@@ -32,6 +32,8 @@ A day lasts five minutes at normal speed. Times shown for jobs and supplies are 
 
 - Click a worker on the island, or select a workplace and choose **Meet crew** or press **J**. Choose a person to follow them. Try a roofer on a citadel or a fisher taking the skiff out. A builder can take you all the way back to the Hall. Drag to stop following. **J** or **Escape** returns to the site panel.
 - Select a cottage, courtyard house or terrace after a delivery. **Watch up close** to see a household eat what arrived, then take up an evening activity. Select a fort and change the watch to see the guards pass through the gates. Listen near the Hall for its bell at sunrise and sunset.
+- Press **Y** to open Reports. Click a report to visit its plot. **Workshops** puts the least active sites first. Check how much of the last game minute was spent working and what held up production.
+- In the **Ledger**, select a good and choose **Prioritize freight**. One good gets an early turn, alternating with ordinary shipments. Change it or remove it from the same supply page. If logs or planks run out, both the woodcutters and the forester can start without materials.
 - Select a building waiting for materials and press **K** to trace supplies. Choose the missing good to see which workshop needs attention. When there’s a delivery for this site, follow its crew through the next flag.
 - If the hunter’s hide rack fills, build a **Tannery** or sell surplus goods. Build an **Exchange** under Village. Select **Choose goods**, pick an item and set how many to keep at the Hall. The shop sells two at a time after the village has placed its orders.
 - Select a construction site and choose **Watch up close**. See the shoveller level the plot. The rest of the crew leaves home when the materials arrive. Anyone new to a trade stops at the Hall for a tool. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63. Allow time for deliveries and travel. Watch the pair raise and turn a frame, then look up at the roofer receiving cargo on the winch. Everyone goes home when done. Larger workshops have their own crews.
@@ -45,7 +47,7 @@ A day lasts five minutes at normal speed. Times shown for jobs and supplies are 
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - At a **Guilds → Trading house**, take one of six orders for shells. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
 - Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
-- In **Arms**, make shields, swords, mail and helmets, boots, bows and wooden tools. The cabinet shop still makes furniture. In the Hall, open **Tools** to order a missing implement.
+- In **Arms**, make shields, swords, mail and helmets, boots, bows and wooden tools. The cabinet shop still makes furniture. In the Hall, open **Equipment** to order a missing implement. Choose **Watch up close** at the barracks to see the current recruit practise sword strikes or shoot at the target.
 - Each **Barracks** keeps one instructor. A trainee needs bread, ale, a shield, mail, a helmet, boots and either a sword or a longbow. Choose the weapon before class starts, or change the next class during training. Only the graduate joins the watch. Each swordsman can fight alongside one bowman from the same garrison for +1 combined strength. The other village can pair them too. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
 - Select a connected **flag**. Send a **Scout** into mist or a **Geologist** to a visible striped mountain plot. Follow the resident from the flag card, or recall them. The marker after the test tells you which mine fits. An iron mine takes bread and a copper mine takes ale.
 - A **Scouting tower** needs a scout with a bow. It reveals land up to 15 plots away. The ground darkens again when the last scout leaves. Use a staffed military post to claim land.
@@ -84,7 +86,7 @@ Each gathering earns 26 shells, including repeat visits. Select **Watch up close
 | Residents and tools | N, then Tab |
 | Meet a selected crew or trace supplies | J or K |
 | Inspect or pave a road | Click a road with no tool active |
-| Traffic, ledger or charter | T, L or C |
+| Traffic, ledger, reports or charter | T, L, Y or C |
 | Council or island chart | E or M |
 | Captain’s log during a chapter | V |
 | Browse campaign islands | Arrows or 1–5 |
@@ -108,7 +110,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
-| `scripts/preview 0.16.91` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
+| `scripts/preview 0.18.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |

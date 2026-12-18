@@ -223,3 +223,9 @@ The Hall and manned garrisons see beyond their claim. An active scouting tower s
 In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
 
 A playtest landing requires a visible Large site beyond the border with a free flag and room for a neighbouring residence. Found the largest home that fits, keeping at least four residents free of guard service. Use the same opening supplies and mode as the first Hall. Add two mules and a set of tools. The two districts share shells and tool counts. Residents must still visit a reachable Hall for their tools. Each Hall supplies its own streets until a road joins them. No third Hall or removal of either Hall. [Check nine openings, a bridge and a working sawmill](landing_test.gd).
+
+## Reports and freight
+
+**Decision · 2026-12-18.** Record the last 64 local events with their plots and game times. Include completed sites, survey findings, exhausted stone, contacts and changes to the watch. Report the share of the last 60 game seconds during which a ready workshop made progress. Show the most common reason for lost time, including blocked output and missing staff. Use only observed seconds for a new workshop.
+
+One good can receive an early dispatch and early pickup on alternate turns. Keep existing site priorities, reservations, physical crews, flag limits and the usual shipment queue. Never recall a parcel in flight to switch priority. Check the [actual pickup order](priority_test.gd).

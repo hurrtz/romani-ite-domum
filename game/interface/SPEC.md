@@ -126,3 +126,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 **Decision · 2026-12-17.** Show the work of the seller and the clerk separately. At the inn, use the actual menu to distinguish ale and honey from cider and two meals. [Measure](duties_test.gd) both sets of duties at the width of the crew panel.
 
 **Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. Show the proposed route and target, then let the player follow or recall the resident. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).
+
+## Reports and transport decisions
+
+**Decision · 2026-12-18.** Press **Y** to [visit an event](reports_test.gd). Filter by Town, Land, Council or Watch, or use Workshops to visit the least active workplace. Select a good in the [ledger](shelves_test.gd) to give it alternate freight priority, switch to another good or cancel. In Equipment, order one missing implement or cancel before it is fitted. The next eligible kit at the Hall fulfils that order. Hide player-only actions while observing another settlement.

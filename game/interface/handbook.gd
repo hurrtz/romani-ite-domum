@@ -30,12 +30,12 @@ const TOPICS := [
 const LESSONS := [
 	[
 		["saw","board","Find a site for a sawmill","Click First planks. Choose a green dot near your woodcutters. Press R to turn the entrance toward a road. With Auto road on, the crew can bring two logs and a stone."],
-		["lodge","log","Watch the work","Click a building and choose Watch up close. Follow the woodcutter to a tree, then watch the sawyer turn that log into two planks. Press H to find the Hall again."],
+		["lodge","log","Watch the work","Choose Watch up close at the sawmill to follow the work. Press Y to visit a reported event or see which workshops are waiting. Press H to find the Hall again."],
 		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
 	[
 		["hall","road","Plan the handoffs","Press R and click two plots. Right-click to finish. Add a flag with F to split a long stretch. A flag holds eight goods. Carriers take the last load straight to the door."],
-		["house","person","Find a delay","Press T to see busy roads in orange. Click a flag to assign one to three carriers. Auto sends idle carriers home. Each cottage brings four residents."],
+		["house","person","Find a delay","Press T for traffic. A flag can call one to three carriers. Auto sends idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
 		["stable","mule","Put mules to work","Pave a plot early for two shells or let heavy traffic reinforce it. The first two mules come free. Train more at the stables. A team travels 24% faster and can carry two loads."]
 	],
 	[
@@ -50,7 +50,7 @@ const LESSONS := [
 	],
 	[
 		["mine","ore","Feed the miners","Select a connected flag, send a geologist to striped ground and look for the iron marker. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
-		["smith","tools","Make tools","Smelt ore with charcoal to make iron. The toolsmith fits two handles from one plank to make a pair of tools. Save some for the barracks and citadel."],
+		["smith","tools","Make tools","Tool joinery carves two wooden tools from a plank. The toolsmith needs iron as well. In Equipment, order a missing tool and the Hall fits it when a crate arrives."],
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Use shells to buy supplies at the Hall."]
 	],
 	[
@@ -132,7 +132,7 @@ const VOYAGES := [
 const SHORTCUTS := [
 	["Pan","Drag, arrows or WASD"],["Zoom","Pinch, wheel or + / −"],["Find the Hall","H"],["Island chart","M, then Z to zoom"],
 	["Pause or resume","Space"],["Site map","P"],["Build or turn","B then R or Shift + R"],["Repeat a building","Shift + click"],
-	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Island ledger","L"],["Charter","C"],
+	["Road or flag","R or F"],["Remove","X"],["Traffic","T"],["Ledger or reports","L or Y"],["Charter","C"],
 	["Council","E"],["Handbook","? or F1"],["Quick save","⌘ S or F5"],["Hide controls","F10"],
 	["Full screen","F11"],["Cancel","Esc or right-click"],["Captain’s log","V in a chapter"]
 ]
