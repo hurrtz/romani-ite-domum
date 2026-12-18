@@ -261,7 +261,7 @@ static func collect(on, items: Array) -> void:
 				stride=point(s,p,minf(u+1.,p.path.size()-1.))-point(s,p,maxf(u-1.,0.))
 				beat=-1
 			else:
-				beat=floori(u*(8 if animal else 12))%8
+				beat=floori(u*8.)%8 if animal else Way.beat(p.path,u)
 			facing=Pen.Face.diagonal(stride) if animal else Brigade.facing(stride)
 			for i in [0,-1]:
 				var end: int=p.path[i]
@@ -273,7 +273,7 @@ static func collect(on, items: Array) -> void:
 					Doors.open_gate(on,end,1.-smoothstep(4.,25.,here.distance_to(loc)))
 					if d<1.:
 						var span:=Residents.approach_ticks(s,p)*Way.DISTANCE_PER_TICK
-						beat=floori((d if i==0 else 1.-d)*span*8./38.)%8
+						beat=floori((d if i==0 else 1.-d)*span*8./Way.CYCLE)%8
 						if p.duty!="shop" or p.kind not in Berths.JOBS:continue
 						var pier:Dictionary=Berths.survey(s,Lens.turn).docks[end]
 						var deck:PackedVector2Array=pier.planks
@@ -286,7 +286,7 @@ static func collect(on, items: Array) -> void:
 		elif not animal and p.duty=="field" and p.phase=="ready":
 			var trip:Dictionary=s.patrols[p.site]
 			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
-			beat=floori((s.tick+alpha)*1.25)%8
+			beat=Way.beat(trip.trail,G.walk(s,trip.trail,trip.pos,Patrol.PACE*alpha))
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
 			continue

@@ -18,7 +18,7 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 - [x] In the Space overlay, keep legible size silhouettes and remove the three stripes. Distinguish terrain that admits only a flag. Keep flag placement available on buildable ground.
 - [ ] Show work at every staffed building, including future additions. Verify every role and each building type.
 - [x] Enhance the construction sequence. Let the player see the crew raise the frame, close in the walls and finish the roof as the actual build advances.
-- [ ] Slow pedestrian travel and match walking frames to distance travelled. Check crowded streets, slopes and turns.
+- [x] Slow pedestrian travel and match walking frames to distance travelled. Check crowded streets, slopes and turns.
 - [ ] Have carriers approach the actual goods slot, put the load down, leave it stationary and pick it up at the same point. Return to the idle position or leave directly for the next job.
 - [ ] Make road building the first flag action. Let the player lay and undo individual sections, finishing at a flag or road or by adding a flag.
 - [ ] Removing a building's entrance flag should also dismantle its building by default. Check shared flags, active deliveries, crews and goods.

@@ -295,3 +295,5 @@ The [plans](blueprints.gd) require medium foundations from three sections and la
 The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an automatic road before it expects a working hut.
 
 **Decision · 2026-12-18.** Mark newly generated islands with `bare_seams`. Calculate [the ridge](geology.gd) on the seed's balanced coast so changing resource abundance cannot shift the tree line. Remove the guaranteed timber groves from it, then clear other trees on the ridge once before populating the island. Reject new manual and automatic planting there. Maps without the marker retain historical vein locations on restore. Check [180 islands](geology_test.gd), [720 configurations](island_options_test.gd) and [planting](forester_test.gd).
+
+**Decision · 2026-12-18.** Set base travel to 1.22 for [residents](residents.gd), 1.35 for [relays](relay.gd) and 0.97 for [field patrols](patrol.gd). Slower trips leave time to see the steps and follow the goods. Preserve the [effects of grade and paving](pace_test.gd), job durations and simulation clock. Deliveries and reinforcements can take longer.

@@ -80,7 +80,7 @@ var show_marker := false
 # of a team, then alone, then waiting, and each of those has its own
 # idea of where the feet belong. Whatever the change, the figure walks
 # from where it stood, at the pace of its road and never faster.
-const WALK := 12.5
+const WALK := 10.3
 var trail := {}
 var trail_time := -1.0
 var trail_step := 0.0

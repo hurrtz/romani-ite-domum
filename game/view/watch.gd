@@ -26,7 +26,7 @@ static func collect(on, objects: Array) -> void:
 		var p:=road(s,g,on.fraction)
 		var v:=(road(s,g,on.fraction+.01)-p).normalized()
 		if on.visible_area.has_point(p):
-			objects.append([p.y+2,"guard",p,g,v,-1])
+			objects.append([p.y+2,"guard",p,g,v,Way.beat(g.path,G.walk(s,g.path,g.position,on.fraction))])
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") or not b.ready or b.closing:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Lens=preload("lens.gd")
+const Way=preload("walkway.gd")
 
 const Relay = preload("../core/relay.gd")
 const G = preload("../core/grid.gd")
@@ -97,23 +98,15 @@ static func track(p: Dictionary) -> Array:
 static func along(p: Dictionary,alpha: float) -> float:
 	return clampf((p.position-(1.0-alpha)*p.velocity)/(track(p).size()-1),0,1)
 
-# Short spurs can fit only a single planted step. Longer routes allow
-# several full strides. Passing a plot boundary never restarts the feet.
+# Hooves have their own slower rhythm. Measure a person's stride over
+# the whole road, independent of the current bearing or paving.
 static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
 	if not p.velocity:
 		return 0 if mule else int((town.s.tick+alpha)*.32+p.badge)%8
 	var path:=track(p)
-	var end:int=path.back()
-	var spans: int = track(p).size()-1
-	var cycles := float(spans) if mule else floorf(spans*2.7)*.5
-	if spans==1 and town.s.sites.has(end):
-		var direction := Lens.pos(end)-Lens.pos(path.front())
-		if town.s.sites[end].kind=="lodge" and direction.x>0:
-			cycles = 1.5 if mule else 2.5
-		else:
-			cycles = .5 if mule or direction.x*direction.y>0 else 1.0
-	var steps := along(p,alpha)*cycles*8.0*signf(p.velocity)
-	return posmod(roundi(steps)+int(p.badge%2)*4,8)
+	var u:=along(p,alpha)*(path.size()-1)
+	var phase:=Way.beat(path,u,p.velocity<0) if not mule else roundi(u*8.*signf(p.velocity))
+	return posmod(phase+int(p.badge%2)*4,8)
 
 static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) -> int:
 	var bend := 0.0

@@ -3,7 +3,7 @@ extends RefCounted
 const G=preload("grid.gd")
 const Lands=preload("geology.gd")
 const ROLES:={"scout":"Scout","survey":"Geologist"}
-const PACE:=1.17
+const PACE:=.97
 const TEST_TICKS:=42
 const SAMPLES:=4
 const REACH:=2.5
