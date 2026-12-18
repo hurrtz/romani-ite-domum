@@ -107,6 +107,8 @@ In a chapter, replace the small charter with the current story objective. V or L
 
 When several orders or ingredients are waiting, describe a useful next step. Do not promise that free supplies will go to this site. Priority and competing orders still matter.
 
+**Decision · 2026-12-18.** When no logs or planks are available and no shipment can be followed, [show](pages.gd) the cost of the first sawmill. Keep its usual producer shortcut and put the missing steps next to it. Woodcutters and a forester require no materials, a quarry needs two logs. The [lean shore](../core/charter_test.gd) has to produce planks with no hidden reserve. [Check both supply pages](shelves_test.gd).
+
 ## Residents and equipment
 
 **Decision · 2026-12-17.** Open the island census with N or the resident count. A home shows its own household. Give access to the full roll and the tool chest from the Harbour hall. Show where a person lives, their current task, any permanent trade and tool, and where to find them. A carrier retains their own last run at home. List the usable, reserved and issued quantities of each tool separately. Show village and fair tools in separate drawers so the symbols stay readable. Click the drawer or use the arrow keys to switch. A shortage opens the right drawer at the missing tool. Fit one spare tool crate into one chosen tool or follow the supply of crates. Visiting another island permits inspection only.

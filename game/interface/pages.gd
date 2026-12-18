@@ -243,6 +243,12 @@ func stock() -> void:
 	if parcel>=0:
 		write("Reserved goods await pickup. Held goods stay at their site.",x+24,y+191,15,FAINT)
 		button(Rect2(x+535,y+169,210,35),"Follow a shipment","parcel/"+str(parcel),true,"Watch this parcel all the way to its destination","",15)
+	elif not game.watching and good in ["board","log"] and report.free==0:
+		write("A sawmill needs two logs and one stone to build.",x+24,y+191,15,GOLD)
+		var helper:="lodge" if good=="board" else "quarry"
+		var hint:="No materials needed" if good=="board" else "Build a quarry with two logs"
+		button(Rect2(x+401,y+169,162,36),Book.NAMES[helper],"choose/"+helper,false,hint,"",15)
+		button(Rect2(x+570,y+169,175,36),Book.NAMES.forester,"choose/forester",false,"Plant more trees without spending goods","sapling",15)
 	else:
 		lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
 	var producer: String = report.producer
