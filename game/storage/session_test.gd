@@ -75,7 +75,9 @@ func run() -> void:
 	for suffix in ["",".bak"]:
 		assert(FileAccess.get_file_as_string(store.path("auto")+suffix) == "partial save")
 	assert(recovering.store_game("three"))
-	assert(store.read("three").state == recovering.sim.s)
+	var saved:Dictionary=store.read("three").state
+	assert(saved==recovering.sim.s and saved.sites.size()==2)
+	assert(saved.sites[G.HOME].founding and saved.sites[G.at(-2,2)].kind=="saw")
 	recovering.queue_free()
 	await process_frame
 	var failed = Island.instantiate()
@@ -92,7 +94,7 @@ func run() -> void:
 	failed.hidden_ui = true
 	failed.quit_safely()
 	assert(failed.modal == "exit_error" and not failed.hidden_ui)
-	assert(store.read("three").state.sites.size() == 10)
+	assert(store.read("three").state==saved)
 	failed.queue_free()
 	await process_frame
 	for file in DirAccess.get_files_at(dir):
