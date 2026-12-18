@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Reports=preload("../core/reports.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 
@@ -128,6 +129,7 @@ static func base(s: Variant) -> bool:
 		var hits = s.traffic[road]
 		if not s.roads.has(road) or not hits is float or not is_finite(hits) or hits<0:
 			return false
+	if not Reports.valid(s):return false
 	if not stock(s.get("made")) or not s.get("history") is Array:
 		return false
 	for frame in s.history:

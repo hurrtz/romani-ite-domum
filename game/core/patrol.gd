@@ -113,7 +113,7 @@ static func advance(town) -> void:
 				var kind:String=town.veins[trip.target]
 				s.assays[trip.target]=kind
 				town.revision+=1
-				town.notify("Geologist found "+Lands.LABEL[kind].to_lower()+" ore","discovery")
+				town.notice("Land",trip.target,"Geologist found "+Lands.LABEL[kind].to_lower()+" ore","discovery")
 			turn(trip)
 		else:
 			trip.pos=G.walk(s,trip.trail,trip.pos,PACE)

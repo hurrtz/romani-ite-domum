@@ -3,6 +3,7 @@ extends RefCounted
 const Blueprint = preload("blueprints.gd")
 const Patrol=preload("patrol.gd")
 const Geology=preload("geology.gd")
+const Reports=preload("reports.gd")
 const Vision=preload("vision.gd")
 const Lots = preload("building_sites.gd")
 const Relief=preload("relief.gd")
@@ -246,6 +247,10 @@ func of_kind(kind: String) -> int:
 
 # Player-facing notices are transient. Consumers use stable event names so
 # changing the wording never changes which sound or caption is selected.
+func notice(topic:String,cell:int,message:String,event:="") -> void:
+	Reports.record(s,topic,cell,message)
+	notify(message,event)
+
 func notify(message: String, event := "") -> void:
 	notices.push_back({"text":message,"event":event})
 	if notices.size() > 8:

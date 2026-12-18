@@ -529,7 +529,7 @@ func work(cell: int) -> void:
 			b.ready = true
 			b.progress = 0.0
 			Residents.settle(s,cell)
-			notify(Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
+			notice("Town",cell,Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			# Replace the scaffold entrance with this elevation’s actual
 			# sill in the street, stone pavers and outdoor walks.
 			revision += 1
@@ -559,7 +559,7 @@ func work(cell: int) -> void:
 			if b.has("next_weapon"):
 				b.weapon=b.next_weapon
 				b.erase("next_weapon")
-			notify("%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
+			notice("Watch",cell,"%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
 		return
 	if b.kind == "yard":
 		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
@@ -572,7 +572,7 @@ func work(cell: int) -> void:
 			if b.stage == Book.STAGES.size():
 				s.launch_tick = s.tick
 				s.shells += Book.LAUNCH_REWARD
-				notify("Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD,"launch")
+				notice("Town",cell,"Skylark launched  ·  +%d shells" % Book.LAUNCH_REWARD,"launch")
 			else:
 				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
 		return
@@ -680,7 +680,9 @@ func advance() -> void:
 		if not b.ready and b.has("crew") and b.crew.any(func(id):return s.people[id].since==s.tick):
 			continue
 		var before: float=b.progress
+		var was_ready:bool=b.ready
 		work(cell)
+		if was_ready and s.tick%HZ==0:Reports.sample(self,cell,b,b.progress!=before)
 		# Each production batch or work order ends at its own door.
 		if b.ready and b.kind!="barracks" and b.has("crew") and before>0 and b.progress==0:
 			Assignments.release(self,b,true)

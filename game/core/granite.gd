@@ -70,7 +70,7 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 		s.rock_left.erase(face)
 		s.land[face]=""
 		town.refresh_land()
-		town.notify("Granite worked out  ·  The plot is clear")
+		town.notice("Land",face,"Granite worked out  ·  The plot is clear")
 
 static func delay(job:Dictionary,home:bool) -> float:
 	if not job.has("grades"):return 0.

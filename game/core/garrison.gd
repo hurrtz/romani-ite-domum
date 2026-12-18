@@ -185,7 +185,7 @@ static func train(town, cell: int, b: Dictionary) -> void:
 		trainee.trained += 1
 		trainee.xp += 1
 		if trainee.xp % RANK_STEP == 0:
-			town.notify("%s earned a promotion" % full_name(town.s,trainee),"promotion")
+			town.notice("Watch",cell,"%s earned a promotion" % full_name(town.s,trainee),"promotion")
 
 static func assign(town) -> void:
 	var s: Dictionary = town.s
@@ -235,7 +235,7 @@ static func advance(town) -> void:
 				g.arrived = s.tick
 				changed = true
 				if roster(s,g.station).size() == 1:
-					town.notify(Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
+					town.notice("Watch",g.station,Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
 	# Swap after movement so the returning guard gets no extra step based
 	# on roster order. The reverse route is still protected from demolition.
 	for arrival in reliefs:
@@ -252,7 +252,7 @@ static func advance(town) -> void:
 		arrival.position = 0.0
 		arrival.erase("replacing")
 		arrival.arrived = s.tick
-		town.notify("%s took over from %s" % [full_name(s,arrival),full_name(s,leaving)])
+		town.notice("Watch",arrival.station,"%s took over from %s" % [full_name(s,arrival),full_name(s,leaving)])
 	if changed:
 		town.reindex()
 	if s.tick % 8 == 0:
