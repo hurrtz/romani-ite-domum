@@ -155,7 +155,7 @@ func change_order(kind:String) -> void:
 		b.sale.pair=true
 	b.stock=sim.needs(b).duplicate()
 	var goods:Dictionary=b.stock.duplicate()
-	var totals:=sim.total_stock()
+	var totals:Dictionary=sim.total_stock()
 	for k in 27:sim.work(cell)
 	var fraction:float=b.progress/sim.work_seconds(b)
 	assert(fraction>0. and fraction<1.)

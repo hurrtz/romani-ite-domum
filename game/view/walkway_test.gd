@@ -97,7 +97,10 @@ func _init() -> void:
 		assert(town.build(plot,"post",true,G.STEPS[i])=="")
 		for tick in 1600:
 			town.advance()
-			travellers(town,(tick%9)/9.)
+			# One resident per road. Inspect opposite halves of each
+			# actual step as well as the different approach directions.
+			travellers(town,(tick%9)/18.)
+			travellers(town,.5+(tick%9)/18.)
 		assert(town.Garrison.roster(town.s,plot).size()==2)
 	assert(phases.has_all(["fetch","out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))

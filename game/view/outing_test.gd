@@ -40,7 +40,7 @@ func walk(sim,p:Dictionary,turn:=false) -> void:
 			reversed=true
 			reversals+=1
 		var prev:=Errands.locate(sim.s,p,0.)
-		var away:bool=p.phase=="back" and p.position<1.
+		var away:bool=p.phase=="back" and p.path.front()==cell and p.position<1.
 		var toward:bool=p.phase=="out" and p.position>=p.path.size()-2
 		if away or toward:
 			assert(p.has("outing"))
@@ -132,7 +132,7 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 	assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),cell,b))
 	var next:Dictionary=sim.s.people[b.crew[0]]
 	walk(sim,next)
-	assert(sim.Assignments.ready(b) and next.id==id and next.phase=="ready")
+	assert(sim.Assignments.ready(b) and next.site==cell and next.phase=="ready" and next.tool and next.trade==next.role)
 	assert(Life.field(sim,cell,0.).pos.distance_to(before)<.002)
 	if shot:await frame(label+"-working-again")
 	for tick in 500:
