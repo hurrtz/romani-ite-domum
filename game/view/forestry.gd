@@ -201,8 +201,8 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		Pen.Frames.draw(on,CHOP,72*on.model.s.culture+step,Vector2.ZERO)
 		Pen.Frames.transform(on,Vector2.ZERO)
 		return
-	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("36233563"),4)
+	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
 	if data.phase == Wood.Phase.HAUL:
-		var palm: Vector2 = p.round()+Pen.tow(on.model.s.get("culture",0),6,v.y<0,data.frame)*Vector2(-1 if v.x<0 else 1,1)
+		var palm: Vector2 = p.round()+Pen.tow(on.model.s.get("culture",0),6,v.y<0,data.frame)*Vector2(-1 if v.x<0 else 1,1)*Pen.Frames.scale(on)
 		on.draw_line(palm,data.log_start,Color("eac373"),1.6)
 	Pen.person(on,on.model.s.get("culture",0),6,face,data.pose,data.frame,p)

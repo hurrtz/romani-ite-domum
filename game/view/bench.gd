@@ -23,7 +23,7 @@ static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left :=
 	on.staff.place(role,p)
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0
 	var f := frame if frame>=0 else int(t*speed) % 8
-	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)
+	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("34243974"),3)
 	Pen.person(on,on.model.s.get("culture",0),role,1 if left else 0,pose,f,p)
 	if cargo:
 		Pen.cargo(on,on.model.s.culture,cargo,p,Vector2.LEFT if left else Vector2.RIGHT,f,role)

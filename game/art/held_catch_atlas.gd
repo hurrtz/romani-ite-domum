@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/held_catch.png"]
 const PER_BANK := 32
 const DENSITY := 2.0
+const FOLK := true
 const PIVOT := Vector2(34,38)
 const SIZE := Vector2(80,48)
 const COLUMNS := 8

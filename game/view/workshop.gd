@@ -66,6 +66,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	if Craft.YARDS.has(kind):
 		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
+		# The yard and what lies in it are as small as the people who work there.
+		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture)*Craft.axis(kind,sim.s.culture,b.facing))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,b.facing,held,Craft.banquet(sim.s,b))
@@ -87,10 +89,12 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			var parcel: String = parts[mini(parts.size()-1,floori(loading))]
 			var rise := 3.0*absf(sin(loading*PI))
 			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
+		Pen.Frames.full(on)
 
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8
+	Pen.Frames.small(on,p.round())
 	var grip: Vector2 = p.round()+Pen.Hands.STRIKE[f]*Vector2(side,1)
 	var point := grip + Vector2(side*([6,3,-2,4,7,7,8,7][f]),[-7,-9,-10,-9,-5,-4,-4,-5][f])
 	on.draw_line(grip,point,WOOD,3)
@@ -101,3 +105,4 @@ static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,4)),Color("97909b"))
 	on.draw_rect(Rect2(point+Vector2(1 if side>0 else -3,-2),Vector2(2,1)),Color("ffe8a6"))
 	on.draw_rect(Rect2(point-Vector2.ONE,Vector2(1,2)),WOOD)
+	Pen.Frames.full(on)

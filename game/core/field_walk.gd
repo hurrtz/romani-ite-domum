@@ -9,6 +9,11 @@ const Trees=preload("forester.gd")
 const Hunt=preload("hunter.gd")
 const TASK:={"quarry":"cutting","hunter":"hunt","lodge":"harvest","forester":"tending"}
 const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees}
+# People are three quarters of the size their work was first laid out at.
+# They stand as much closer to what they work on, so that the spade still
+# meets the root and the axe the notch, six above the root.
+const REACH:=.75
+const NOTCH:=Vector2(0,-6)
 
 static func root(s:Dictionary,cell:int) -> Vector2:
 	# Planting on a meadow must use the same root as the adult tree.
@@ -74,15 +79,15 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 		result.side=side
 		result.root=tree
 		if kind=="forester":
-			route=Way.trail(s,trail,door,tree+Vector2(-13*side,2))
+			route=Way.trail(s,trail,door,tree+Vector2(-13*side,2)*REACH)
 			if stage==Trees.Phase.LEAVE:walk=maxf(0.,(time-.16)/(ends[0]-.16))
 			if stage==Trees.Phase.HOME:walk=maxf(0.,(ends.back()-time-.16)/(ends.back()-start-.16))
 		else:
 			var gate:=door if stage==Wood.Phase.LEAVE else landing
-			route=Way.trail(s,trail,gate,tree+Vector2(-16*side,8))
+			route=Way.trail(s,trail,gate,tree+NOTCH+(Vector2(-16*side,8)-NOTCH)*REACH)
 			match stage:
 				Wood.Phase.LEAVE:walk=maxf(0.,(time-.13)/(ends[0]-.13))
-				Wood.Phase.FALL:offset=Vector2(-4*side,2)*sin(fraction*PI)
+				Wood.Phase.FALL:offset=Vector2(-4*side,2)*REACH*sin(fraction*PI)
 				Wood.Phase.TRIM:offset=trim((time-start)/Wood.swing(stage),side)
 				Wood.Phase.HAUL:walk=1.-fraction
 				Wood.Phase.STORE:

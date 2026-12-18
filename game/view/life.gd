@@ -268,6 +268,7 @@ func place_on_ground(foot:Vector2) -> void:
 func set_plane(offset:Vector2) -> void:
 	soil_offset=offset
 	staff.offset=offset
+	Pen.Frames.level()
 	draw_set_transform(offset)
 
 func _draw() -> void:
@@ -751,7 +752,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	if group and citizen in person.staff:
 		at=lifters[person.id][person.staff.find(citizen)]
 	if show_marker and person.id==subject and at.is_finite():
-		var top := at-Vector2(0,(52 if group else 44)+roundf(sin(elapsed*6.0)*1.5))
+		var top := at-Vector2(0,(52 if group else 44)*Pen.Frames.SMALL+roundf(sin(elapsed*6.0)*1.5))
 		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
 			var w: int = pair[0]
 			for i in w:
@@ -762,7 +763,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	if group or carrying:
 		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters.get(person.id,[p]))
 		return
-	draw_line(p - Vector2(7, 0), p + Vector2(7, 0), Color("36233563"), 4)
+	draw_line(p - Vector2(5, 0), p + Vector2(5, 0), Color("36233563"), 3)
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 

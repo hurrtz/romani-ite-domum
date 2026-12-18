@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/plumes.png"]
 const PER_BANK := 256
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(38,130)
 const SIZE := Vector2(144,144)
 const COLUMNS := 8

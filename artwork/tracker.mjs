@@ -124,11 +124,13 @@ s.save('tracker')
 appendFileSync('game/art/tracker_atlas.gd','\nconst STAGES := '+length+'\nconst DRAW := 144\nconst RELEASE := '+snap+
   '\nconst HAND := Vector2('+grip+')\nconst TIP := Vector2('+(nock[0]+16)+','+nock[1]+')\n')
 const dart=new Stage(28,16,1,1,[20,8])
+dart.folk=true          // the size it has in the hunter's hands
 dart.frame(0);arrow(dart,[0,0],0);dart.rim(0xffdf8f,123);dart.save('flight')
 
 // If the shift ends while wrapping, leave the same parcel on the
 // ground with the hide rolled as far as the hunter actually got.
 const rest=new Stage(40,24,8,4,[17,19])
+rest.folk=true
 for(let i=0;i<32;i++){
   const u=i/31
   rest.frame(i)

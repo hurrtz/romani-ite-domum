@@ -46,7 +46,7 @@ func draw(on) -> void:
 	if selected==NONE or not feet.has(selected) or not on.show_marker:
 		return
 	var p: Vector2 = feet[selected].round()
-	var low := p-Vector2(0,41+roundi(sin(on.elapsed*4)*1.5))
+	var low := p-Vector2(0,32+roundi(sin(on.elapsed*4)*1.5))
 	for i in 7:
 		var w := i+2
 		on.draw_rect(Rect2(low+Vector2(-w,-i-1),Vector2(w*2+1,3)),Color("24162a"))

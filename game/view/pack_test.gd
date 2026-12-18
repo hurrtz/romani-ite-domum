@@ -37,7 +37,7 @@ func run() -> void:
 				var stance:=Life.stance(p,sim,0.)
 				var direction:=Life.road_direction(p,0.)*(1 if p.velocity>=0 else -1)
 				var rig:=Pack.pose(sim,p,direction,stance.centre-stance.animal,0.)
-				var palm: Vector2=stance.centre.round()+rig.hand*Vector2(rig.flip,1)
+				var palm: Vector2=stance.centre.round()+rig.hand*Vector2(rig.flip,1)*Pack.Pen.Frames.SMALL
 				var ring:=Pack.anchor(stance.animal,rig,rig.ring)
 				assert(ring.distance_to(palm)<48)
 				if p.velocity: angles[rig.row]=true
@@ -53,9 +53,10 @@ func run() -> void:
 			assert(foot-offset==Life.Errands.locate(sim.s,animal,0.))
 			assert(Citizen.task(sim,person)=="Tending the mule")
 			assert(rig.frame>=16 and rig.frame<24)
-			for side in [Vector2(28,6),Vector2(28,-6),Vector2(28,8),Vector2(-28,8),Vector2(-28,6),Vector2(-28,-6)]:
+			for full in [Vector2(28,6),Vector2(28,-6),Vector2(28,8),Vector2(-28,8),Vector2(-28,6),Vector2(-28,-6)]:
+				var side: Vector2=full*Pack.Pen.Frames.SMALL
 				var place:=Pack.tend(sim.s,person,animal,side,rig.frame-16)
-				var hand: Vector2=foot.round()+place.hand*Vector2(place.flip,1)
+				var hand: Vector2=foot.round()+place.hand*Vector2(place.flip,1)*Pack.Pen.Frames.SMALL
 				var nose:=Pack.anchor(foot-side,place,place.nose)
 				max_gap=maxf(max_gap,hand.distance_to(nose))
 				touched+=1

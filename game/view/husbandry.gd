@@ -34,6 +34,7 @@ static func plots(town) -> Dictionary:
 
 static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := false, tint := Color.WHITE) -> void:
 	var src := Rect2(frame*64,row*64,64,64)
+	scale*=Pen.Frames.scale(on)      # animals keep their size beside people
 	Pen.Frames.transform(on,p.round(),0.0,Vector2(-scale if left else scale,scale))
 	on.draw_texture_rect_region(ANIMALS,Rect2(-32,-46,64,64),src,tint)
 	Pen.Frames.transform(on,Vector2.ZERO)
@@ -113,7 +114,13 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))
 		objects.append([point.y,"hen",point,i])
 
+# Somebody small with all they carry: one plane about the feet (frames.gd).
 static func draw_farmer(on, obj: Array) -> void:
+	Pen.Frames.small(on,(obj[2] as Vector2).round())
+	_draw_farmer(on,obj)
+	Pen.Frames.full(on)
+
+static func _draw_farmer(on, obj: Array) -> void:
 	var p: Vector2 = obj[2]
 	var v: Vector2 = obj[3]
 	var phase: float = obj[4]
@@ -164,7 +171,13 @@ static func bundle(on, p: Vector2, side: int) -> void:
 	on.draw_line(p-Vector2(3,3),p+Vector2(6,1),Workshop.SUN,1)
 	on.draw_rect(Rect2(p-Vector2(2,1),Vector2(3,3)),Workshop.LIGHT)
 
+# The fold is as small as its shepherd: one plane about its middle (frames.gd).
 static func flock(on, cell: int, p: Vector2) -> void:
+	Pen.Frames.small(on,p)
+	_flock(on,cell,p)
+	Pen.Frames.full(on)
+
+static func _flock(on, cell: int, p: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
 	var t := clock(sim,cell,on.fraction)

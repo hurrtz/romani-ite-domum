@@ -47,7 +47,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
 	var culture: int = on.model.s.culture
 	if data.phase==Trees.Phase.HOME:
-		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("31243866"),4)
+		on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("31243866"),3)
 		Pen.person(on,culture,21,data.face,Pen.Pose.WALK,data.frame%8,p)
 		return
 	if data.phase in [Trees.Phase.DIG,Trees.Phase.PLANT,Trees.Phase.WATER]:
@@ -59,11 +59,11 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		if data.phase in [Trees.Phase.DIG,Trees.Phase.PLANT]:
 			var carrying:=smoothstep(0,.65,data.fraction) if data.phase==Trees.Phase.PLANT else 0.
 			var shift:=lerpf(-10.,13.,carrying)
-			var place:=p+Vector2(-shift if data.flip else shift,-1)
+			var place:=p+Vector2(-shift if data.flip else shift,-1)*Pen.Frames.size(on,HANDS)
 			var opened:bool=data.phase==Trees.Phase.PLANT and data.frame>=65
 			Pen.Frames.draw(on,SAPLING,int(opened),place)
 		elif data.phase==Trees.Phase.LEAVE and data.fraction>.12:
-			Pen.Frames.draw(on,SAPLING,0,p+Vector2(8,-1))
+			Pen.Frames.draw(on,SAPLING,0,p+Vector2(8,-1)*Pen.Frames.size(on,HANDS))
 		return
 	var index: int = culture*96+data.frame
 	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if data.flip else 1,1))

@@ -120,6 +120,16 @@ static func pivot(kind:String, nation:int) -> Vector2:
 	if kind=="oven":return Pen.Measurements.BAKING[nation]
 	return Vector2(1,20)
 
+# A yard is drawn as small as its people. It holds still where its work
+# meets the building: the trough of a well, the mouth of an oven. A bench
+# in the forecourt holds still at its own place.
+static func hold(kind:String, nation:int) -> Vector2:
+	if kind=="well":
+		var trough:Vector2=Pen.Measurements.TROUGHS[nation]
+		return Vector2(absf(trough.x),trough.y)
+	if kind=="oven":return Pen.Measurements.OVENS[nation]
+	return pivot(kind,nation)
+
 static func axis(kind:String,nation:int,side:int) -> Vector2:
 	if kind=="well":
 		var toward:Vector2=Pen.Measurements.TROUGHS[nation]
@@ -133,8 +143,9 @@ static func training(site:Dictionary):
 
 static func station(kind:String,nation:int,side:int,role:int,frame:=1,site:Dictionary={}) -> Vector2:
 	var sheet=training(site) if kind=="barracks" else YARDS[kind]
-	var foot:Vector2=sheet.CAST[role][frame]
-	return (pivot(kind,nation)+foot)*axis(kind,nation,side)
+	var foot:Vector2=pivot(kind,nation)+sheet.CAST[role][frame]
+	var still:=hold(kind,nation)
+	return (still+(foot-still)*Frames.SMALL)*axis(kind,nation,side)
 
 static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
 	var herd=ANIMALS[kind]

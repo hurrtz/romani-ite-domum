@@ -21,6 +21,7 @@ const rows=people*source.directions.length
 
 function fill(file,rim){
   const sheet=new Sheet(w,h,columns,rows,source.pivot)
+  sheet.folk=true
   const data=rgba('porters/'+file,columns*w,rows*h)
   const span=columns*w*4
   for(let y=0;y<rows*h;y++)data.copy(sheet.data,y*sheet.stride+1,y*span,(y+1)*span)

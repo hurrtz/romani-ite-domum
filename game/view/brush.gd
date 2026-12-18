@@ -285,7 +285,7 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var animal := tex==MULES
 	var cell := Vector2(128,112) if animal else Vector2(96,96)
 	var origin := Vector2(64,90) if animal else Vector2(28,86)
-	var unit := .5*scale
+	var unit := .5*scale*(Frames.scale(on) if animal else 1.)
 	on.draw_texture_rect_region(tex,Rect2((point-origin*unit).round(),cell*unit),Rect2(Vector2(frame,row)*cell,cell))
 
 static func body(role: int, direction: int, pose: int, frame: int) -> int:
@@ -305,7 +305,7 @@ static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vec
 	# of the body, which then covers the load it carries.
 	var away := v.y<0
 	var palm: Vector2 = (Hands.LADEN_REAR if away else Hands.LADEN)[frame]*Vector2(-1 if v.x<0 else 1,1)
-	var loc := p + palm + Vector2(signf(v.x)*3,0)
+	var loc := p + (palm + Vector2(signf(v.x)*3,0))*Frames.size(on,PEOPLE[culture])
 	icon(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z),14)
 	var dir := (1 if v.x<0 else 0)+(2 if away else 0)
 	if away:

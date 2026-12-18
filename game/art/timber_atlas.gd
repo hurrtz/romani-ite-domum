@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/timber.png","res://art/timber_oak.png","res://art/timber_copper_beech.png","res://art/timber_fir.png","res://art/timber_spruce.png","res://art/timber_silver_birch.png","res://art/timber_larch.png","res://art/timber_rowan.png","res://art/timber_mountain_pine.png","res://art/timber_umbrella_thorn.png","res://art/timber_date_palm.png","res://art/timber_baobab.png","res://art/timber_flame_tree.png","res://art/timber_weeping_willow.png","res://art/timber_alder.png","res://art/timber_water_cypress.png","res://art/timber_flowering_cherry.png","res://art/timber_wind_pine.png","res://art/timber_stone_pine.png","res://art/timber_cork_oak.png"]
 const PER_BANK := 128
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(140,276)
 const SIZE := Vector2(480,416)
 const COLUMNS := 8

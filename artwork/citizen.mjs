@@ -1,6 +1,6 @@
 import {resident} from './identity.mjs'
 import {posture} from './posture.mjs'
-import {request,find,place} from './folk.mjs'
+import {request,find,place,SMALL} from './folk.mjs'
 export {lineages,poses,complexion} from './identity.mjs'
 
 // Everybody is a picture of a posed model (SPEC.md, pipeline). A scene says who does what: the resident,
@@ -18,7 +18,9 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
   }
   place(s,...found)
   // A hand that a scene sends to a place counts as being there: what it holds then agrees between people of
-  // different builds. Otherwise report where the picture has the hand.
-  if(gesture&&asked.near)return asked.near.map(n=>Math.round(n/2))
-  return [Math.round(s.flip*found[1][1]/2),Math.round(found[1][2]/2)]
+  // different builds. Otherwise report where the picture has the hand. Somebody aboard a sheet that keeps its
+  // size is smaller there, and so is the reach of the hand.
+  const size=s.embed?SMALL:1
+  if(gesture&&asked.near)return asked.near.map(n=>Math.round(n/2*size))
+  return [Math.round(s.flip*found[1][1]/2*size),Math.round(found[1][2]/2*size)]
 }

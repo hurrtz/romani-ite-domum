@@ -65,7 +65,7 @@ func run() -> void:
 				await frame("nock%d"%culture)
 			if n==Hunt.Phase.PURSUIT and shot.flight>=.36 and not photos.has("arrow"):
 				photos.arrow=true
-				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.RELEASE)==shot.point+Vector2(17*shot.side,-21))
+				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.RELEASE)==shot.point+Vector2(17*shot.side,-21)*Tracker.Pen.Frames.SMALL)
 				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.HIDDEN)==shot.cover-Vector2(0,8))
 				game.center=shot.pos+Vector2(39,-24)
 				await frame("release%d"%culture)

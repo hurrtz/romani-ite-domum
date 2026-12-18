@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/granite.png"]
 const PER_BANK := 96
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(108,136)
 const SIZE := Vector2(216,192)
 const COLUMNS := 8

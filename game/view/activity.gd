@@ -64,7 +64,7 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 	var angle:=int(v.x<0)+2*int(v.y<0)
 	var frame:=int(obj[6]*12)%8
 	var loaded:bool=obj[5]>.5
-	on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("2d242567"),3)
+	on.draw_line(p-Vector2(4,0),p+Vector2(4,0),Color("2d242567"),3)
 	Pen.person(on,on.model.s.culture,WORKERS.pier,angle,Pen.Pose.LADEN if loaded else Pen.Pose.WALK,frame,p)
 	if loaded:
 		Pen.cargo(on,on.model.s.culture,Book.RECIPES.pier.out,p,v,frame,WORKERS.pier)

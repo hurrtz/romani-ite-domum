@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/held_sapling.png"]
 const PER_BANK := 2
 const DENSITY := 2.0
+const FOLK := true
 const PIVOT := Vector2(28,50)
 const SIZE := Vector2(56,64)
 const COLUMNS := 2

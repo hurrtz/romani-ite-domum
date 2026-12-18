@@ -84,6 +84,7 @@ export function sheet(name,frames,draw,paused=null,regional=false){
   // remains attached to a different part of each building.
   const banks=regional?4:1
   const part=new Stage(128,72,16,frames*banks/16,[64,53])
+  part.folk=s.folk
   for(let n=0;n<banks;n++)for(let f=0;f<frames;f++){
     part.frame(n*frames+f)
     if(f)paused(part,f,(f-1)/(frames-2),n)

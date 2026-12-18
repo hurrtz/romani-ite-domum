@@ -9,6 +9,7 @@ const tackles=[]
 const labels=['','_saffron','_fjord','_jade']
 packSeparate(id=>{
   const s=new Stage(208,192,8,18,[104,151])
+  s.embed=true                // the ship keeps its size: anybody aboard is put there smaller
   const heritage=id>>1, bearing=id%2?.5:-.5
   for(let i=0;i<144;i++){
     s.frame(i)

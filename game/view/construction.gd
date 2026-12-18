@@ -229,7 +229,7 @@ static func worker(on: Node2D, p: Vector2, nation: int, frame: int) -> void:
 	for role in WORKERS.CAST:
 		var point = WORKERS.CAST[role][frame]
 		if point!=null:
-			on.staff.place(role,p+point)
+			on.staff.place(role,p+point*Pen.Frames.size(on,WORKERS))
 	Pen.Frames.draw(on,WORKERS,nation*WORKERS.PER_BANK+frame,p)
 
 # Of the original architect's kit only the wooden sign travels with

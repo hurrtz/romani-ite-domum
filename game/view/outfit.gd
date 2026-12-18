@@ -20,6 +20,7 @@ static func icon(on: CanvasItem, key: String, point: Vector2, width:=32., left:=
 # the waist. The empty trip to the Hall never carries the future tool.
 static func carry(on, culture: int, role: int, direction: int, frame: int, kit: String, point: Vector2) -> void:
 	var left:=bool(direction&1)
+	Pen.Frames.small(on,point.round())
 	var palm: Vector2=(Pen.Hands.LADEN_REAR if direction&2 else Pen.Hands.LADEN)[frame]*Vector2(-1 if left else 1,1)
 	var reach:=Vector2(-2 if left else 2,-2)
 	var size:=17.
@@ -32,6 +33,8 @@ static func carry(on, culture: int, role: int, direction: int, frame: int, kit: 
 	if direction&2 and kit not in LONG:
 		# Seen from behind the hands are ahead of the body, which covers what they hold.
 		Pen.person(on,culture,role,direction,Pen.Pose.LADEN,frame,point)
+		Pen.Frames.full(on)
 		return
 	var patch:=Rect2(palm-Vector2(1,2),Vector2(3,4))
 	Pen.Frames.patch(on,Pen.PEOPLE[culture],Pen.body(role,direction,Pen.Pose.LADEN,frame),point,patch)
+	Pen.Frames.full(on)

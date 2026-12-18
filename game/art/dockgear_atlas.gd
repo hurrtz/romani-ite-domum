@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/dockgear.png"]
 const PER_BANK := 16
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(80,98)
 const SIZE := Vector2(160,128)
 const COLUMNS := 8

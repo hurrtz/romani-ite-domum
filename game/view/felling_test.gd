@@ -32,7 +32,7 @@ func run() -> void:
 					var work:=Cutter.job(town,home,anchor,0)
 					assert(work.stroke==15 and work.side==sign_value)
 					assert(Sound.timber(b,when-.001)=="chop")
-					var blade:Vector2=Cutter.CHOP.EDGE[work.stroke+(0 if cut else 24)]
+					var blade:Vector2=Cutter.CHOP.EDGE[work.stroke+(0 if cut else 24)]*Cutter.Pen.Frames.SMALL
 					var end:Vector2=blade+(work.pos-anchor)*Vector2(work.side,1)
 					if cut:
 						assert(absf(end.x)<1.5 and absf(end.y+6)<1)

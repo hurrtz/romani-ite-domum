@@ -23,6 +23,7 @@ const mix=(a,b,t)=>a+(b-a)*t
 export function model(s,heritage,type) {
   // The crossing panel uses the same artists and rig at a smaller scale.
   const source=new Stage(160,176,1,1,[80,128])
+  source.embed=true
   hull(source,heritage,type,-.5,2,true)
   for(let y=0;y<176;y++)for(let x=0;x<160;x++){
     const i=(y*2+1)*source.stride+1+(x*2+1)*4

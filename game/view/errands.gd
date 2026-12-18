@@ -19,7 +19,8 @@ const Breaks=preload("breaks.gd")
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":21,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
 const PLACES := [Vector2(1,-6),Vector2(-40,-7),Vector2(41,-7)]
 # Leave room between the hitching rails and the eight parcel places.
-const HITCH := [Vector2(29,-12),Vector2(-27,-14),Vector2(-12,-1),Vector2(13,-1)]
+# A mule stands within the smaller reach of whoever tends it from PLACES.
+const HITCH := [Vector2(22,-10.5),Vector2(-20,-12),Vector2(-19,-2.5),Vector2(20,-2.5)]
 const HANDLER := [0,0,1,2]
 const APPROACH:=Way.JOIN
 
@@ -241,7 +242,7 @@ static func draw(on, item: Array) -> void:
 	var porter: bool=p.duty=="flag"
 	if not porter and (p.tool or p.role==Residents.Trades.WATER):
 		model=role(p.kind,p.seat,team(p))
-	on.draw_line(loc-Vector2(7,0),loc+Vector2(7,0),Color("35243370"),4)
+	on.draw_line(loc-Vector2(5,0),loc+Vector2(5,0),Color("35243370"),3)
 	if porter and not walking:
 		var stage:=Breaks.action(s,p,on.fraction)
 		if stage>=0:

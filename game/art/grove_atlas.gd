@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/grove.png"]
 const PER_BANK := 160
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(160,264)
 const SIZE := Vector2(320,320)
 const COLUMNS := 5

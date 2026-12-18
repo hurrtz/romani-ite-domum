@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/lamplight.png"]
 const PER_BANK := 656
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(208,368)
 const SIZE := Vector2(416,480)
 const COLUMNS := 1

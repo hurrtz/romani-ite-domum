@@ -134,13 +134,13 @@ static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
 	var size:=Vector2(128,112)
 	var offset:=Vector2(76 if rig.row%2==0 else 0,0)
 	var crop:=Vector2(52,65)
-	var unit:float=.5*rig.scale
+	var unit:float=.5*rig.scale*Pen.Frames.scale(on)
 	var point:Vector2=(foot-Vector2(64,90)*unit).round()+offset*unit
 	var cell:=Vector2(rig.frame,rig.row)
 	on.draw_texture_rect_region(Pen.MULES,Rect2(point,crop*unit),Rect2(cell*size+offset,crop))
 
 static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1.) -> void:
-	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))
+	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))*Pen.Frames.scale(on)
 	var load:=Haul.outside(s,person)
 	var extra:=Haul.outside(s,person,true)
 	if extra:
@@ -158,7 +158,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	# beside the body: stand each of them so that the near hand meets
 	# the line of the load.
 	var shared := positions.size()>1
-	var grip := Porters.hold(dir,f,shared)
+	var grip := Porters.hold(dir,f,shared,on)
 	var wrists := []
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
@@ -169,7 +169,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var tint := Color.WHITE
 		if shared:
 			foot.x-=grip.x
-		on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269")*tint,4)
+		on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269")*tint,3)
 		if not load and f<8:
 			var walking: bool = person.velocity!=0 or gather<1
 			var pose := Pen.Pose.WALK if walking else Pen.Pose.IDLE

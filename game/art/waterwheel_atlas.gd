@@ -4,6 +4,7 @@ extends RefCounted
 const TEXTURES := ["res://art/waterwheel.png"]
 const PER_BANK := 128
 const DENSITY := 2.0
+const FOLK := false
 const PIVOT := Vector2(72,72)
 const SIZE := Vector2(144,144)
 const COLUMNS := 8

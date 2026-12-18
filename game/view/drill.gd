@@ -36,7 +36,13 @@ static func collect(on,objects:Array,cell:int,seconds:float) -> void:
 	if not pose.inside:
 		objects.append([pose.point.y+.02,"trainee",pose.point,cell,pose])
 
+# Somebody small with all they carry: one plane about the feet (frames.gd).
 static func draw(on,cell:int,pose:Dictionary) -> void:
+	Pen.Frames.small(on,(pose.point as Vector2).round())
+	_draw(on,cell,pose)
+	Pen.Frames.full(on)
+
+static func _draw(on,cell:int,pose:Dictionary) -> void:
 	var p:Vector2=pose.point
 	on.staff.mark(cell,ROLE,p)
 	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)

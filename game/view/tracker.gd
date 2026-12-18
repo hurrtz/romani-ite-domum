@@ -20,16 +20,16 @@ static func shooting(t:float) -> int:
 	var since:=inverse_lerp(Hunt.RELEASE,Hunt.CHASE,t)
 	return mini(HANDS.STAGES-1,offset+floori(since*(HANDS.STAGES-offset)))
 
-static func arrow(point:Vector2,cover:Vector2,side:float,t:float) -> Vector2:
-	var first:=point+HANDS.TIP*Vector2(side,1)
+static func arrow(point:Vector2,cover:Vector2,side:float,t:float,on:CanvasItem=null) -> Vector2:
+	var first:=point+HANDS.TIP*Vector2(side,1)*Pen.Frames.size(on,HANDS)
 	var end:=cover-Vector2(0,8)
 	var along:=clampf(inverse_lerp(Hunt.RELEASE,Hunt.HIDDEN,t),0.,1.)
 	return first.lerp(end,along)-Vector2(0,5.*sin(PI*along))
 
 static func shoot(on,shot:Dictionary) -> void:
 	var direction:=Vector2(shot.side,1)
-	var tip:=arrow(shot.point,shot.cover,shot.side,shot.flight)
-	var previous:=arrow(shot.point,shot.cover,shot.side,shot.flight-.018)
+	var tip:=arrow(shot.point,shot.cover,shot.side,shot.flight,on)
+	var previous:=arrow(shot.point,shot.cover,shot.side,shot.flight-.018,on)
 	Pen.Frames.transform(on,tip,((tip-previous)*shot.side).angle(),direction)
 	Pen.Frames.draw(on,FLIGHT,0,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
@@ -125,7 +125,7 @@ static func collect(on: Node2D, objects: Array, cell: int) -> void:
 		var place:Vector2=motion.pos
 		var stage:=31
 		if motion.phase==Hunt.Phase.WRAP:
-			place.x+=14*motion.side
+			place.x+=14*motion.side*Pen.Frames.size(on,HANDS)
 			stage=motion.frame-88
 		objects.append([place.y+1,"catch",place,stage,motion.flip])
 

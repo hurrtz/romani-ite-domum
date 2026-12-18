@@ -70,7 +70,13 @@ static func collect(on, objects: Array) -> void:
 			depth+=131.
 		objects.append([depth,"guests",p,i,v])
 
+# Somebody small with all they carry: one plane about the feet (frames.gd).
 static func draw(on, p: Vector2, i: int, v: Vector2) -> void:
+	Pen.Frames.small(on,p.round())
+	_draw(on,p,i,v)
+	Pen.Frames.full(on)
+
+static func _draw(on, p: Vector2, i: int, v: Vector2) -> void:
 	var f: Dictionary=on.model.s.fair
 	var walking:=v.length_squared()>.01
 	var dir:=int(v.x<0)+2*int(v.y<0)

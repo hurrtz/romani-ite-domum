@@ -174,10 +174,10 @@ static func draw(on, action: Dictionary) -> void:
 	var side:=-1 if v.x<0 else 1
 	var angle:=int(v.x<0)+2*int(v.y<0)
 	var shadow:=Color("36233563")
-	on.draw_line(p-Vector2(6,0),p+Vector2(6,0),shadow,3)
+	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),shadow,3)
 	if action.pose==Pen.Pose.TOW:
 		var load:Vector2=action.stone
-		var palm:Vector2=p.round()+Pen.tow(on.model.s.culture,10,v.y<0,f)*Vector2(side,1)
+		var palm:Vector2=p.round()+Pen.tow(on.model.s.culture,10,v.y<0,f)*Vector2(side,1)*Pen.Frames.scale(on)
 		on.draw_line(load+Vector2(-9,8),load+Vector2(9,8),shadow,3)
 		on.draw_line(load+Vector2(-9,6),load+Vector2(9,6),INK,4)
 		on.draw_line(load+Vector2(-8,6),load+Vector2(8,6),STRANDS,2)
@@ -188,7 +188,7 @@ static func draw(on, action: Dictionary) -> void:
 		Workshop.mallet(on,p,f/8.,side)
 		var age:=fposmod((action.phase-CUT)/STRIKE,1.)-.625
 		if age<0.:return
-		var hit:=p+Vector2(side*16,-13)
+		var hit:=p+Vector2(side*16,-13)*Pen.Frames.scale(on)
 		for i in 7:
 			var chip:=Vector2((i-3)*age*9.,age*(age*125.-31.-(i%3)*7.))
 			on.draw_rect(Rect2((hit+chip).round(),Vector2(2,2)),Color("ebdbb3" if i%2 else "b5a090"))

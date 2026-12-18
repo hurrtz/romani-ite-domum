@@ -117,6 +117,7 @@ for(let n=0;n<4;n++)for(let f=0;f<96;f++){
 s.save('forester')
 
 const bed=new Stage(28,32,2,1,[14,25])
+bed.folk=true           // the size it has in the forester's hands
 for(let i=0;i<2;i++){
   bed.frame(i)
   bed.ellipse(0,0,7,2,soil)

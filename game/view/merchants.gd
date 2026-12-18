@@ -31,7 +31,7 @@ static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	var corner:=base+Craft.pivot("market",n)
 	var feet:=corner+MULE
 	var gait:=8+floori(on.elapsed*4.)%8
-	var ring:=Pack.anchor(feet,{"scale":.68},Pack.KNOT.RING[24+gait])
+	var ring:=Pack.anchor(feet,{"scale":.68},Pack.KNOT.RING[24+gait],on)
 	Pen.mover(on,Pen.MULES,1,gait,feet,.68)
 	Pack.cord(on,corner+Vector2(38,-13),ring)
 	if flip:Pen.Frames.transform(on,Vector2.ZERO)

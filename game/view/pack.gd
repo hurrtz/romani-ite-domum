@@ -29,7 +29,7 @@ static func rig(s: Dictionary,id: int,angle: int,driver: int,gait: int,flip: int
 		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[bone],"nose":KNOT.MUZZLE[bone]}
 
 static func tend(s: Dictionary, person: Dictionary, animal: Dictionary, offset: Vector2, act: int) -> Dictionary:
-	var height:=0 if offset.y>7 else (1 if offset.y>0 else 2)
+	var height:=0 if offset.y>7*Pen.Frames.SMALL else (1 if offset.y>0 else 2)
 	var driver:=72+height*8+act
 	return rig(s,person.id,turn(offset),driver,16+act,-1 if offset.x>0 else 1,false,animal.tack)
 
@@ -47,10 +47,11 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
 	return rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
 
-static func anchor(mule: Vector2,rig: Dictionary,point: Vector2) -> Vector2:
+static func anchor(mule: Vector2,rig: Dictionary,point: Vector2,on:CanvasItem=null) -> Vector2:
 	# Round only the same top left corner as the actual sprite.
 	var base := Vector2(32,45)
-	return (mule-base*rig.scale).round()+(base+point)*rig.scale
+	var unit: float = rig.scale*Pen.Frames.scale(on)
+	return (mule-base*unit).round()+(base+point)*unit
 
 static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictionary) -> void:
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
@@ -59,7 +60,7 @@ static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictiona
 		Freight.bridle(on,foot,rig)
 
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
-	on.draw_line(foot-Vector2(7,0),foot+Vector2(7,0),Color("35253269"),4)
+	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269"),3)
 	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
 	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
@@ -75,9 +76,9 @@ static func cord(on,hand: Vector2,ring: Vector2) -> void:
 		on.draw_line(points[i],points[i+1],Color("edb260") if i%2 else Color("c07b47"),.7)
 
 static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
-	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)
+	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,DRIVERS)
 	var height:=Relief.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
-	cord(on,hand,anchor(mule,rig,rig.ring)+height)
+	cord(on,hand,anchor(mule,rig,rig.ring,on)+height)
 	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)
@@ -92,6 +93,6 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
 		Freight.bridle(on,-offset,rig)
 	Pen.Frames.draw(on,DRIVERS,rig.id,Vector2.ZERO)
-	cord(on,rig.hand,anchor(-offset,rig,rig.ring))
+	cord(on,rig.hand,anchor(-offset,rig,rig.ring,on))
 	Pen.Frames.patch(on,DRIVERS,rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)

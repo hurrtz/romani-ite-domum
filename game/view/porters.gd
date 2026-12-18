@@ -23,6 +23,7 @@ static func arm(on: CanvasItem, culture: int, slot: int, dir: int, f: int, share
 		point: Vector2, tint := Color.WHITE) -> void:
 	Frames.draw(on,ARMS,cell(culture,slot,dir,f,shared),point,1.0,tint)
 
-# The middle of the load, measured from the feet.
-static func hold(dir: int, f: int, shared: bool) -> Vector2:
-	return (Holds.SHARED if shared else Holds.SINGLE)[dir][f]
+# The middle of the load, measured from the feet of somebody as small
+# as the pose is drawn.
+static func hold(dir: int, f: int, shared: bool, on: CanvasItem = null) -> Vector2:
+	return (Holds.SHARED if shared else Holds.SINGLE)[dir][f]*Frames.size(on,BODIES)

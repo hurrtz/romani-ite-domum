@@ -116,7 +116,13 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 		var host:=Guests.greeting(t)
 		Pen.person(on,other,1,int(host.left),Pen.Pose.WALK if host.walking else Pen.Pose.IDLE,host.frame,p+host.point)
 
+# Somebody small with all they carry: one plane about the feet (frames.gd).
 static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
+	Pen.Frames.small(on,p.round())
+	_party(on,p,m,v,index)
+	Pen.Frames.full(on)
+
+static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
 	var s: Dictionary = on.model.s
 	var f := int(on.elapsed*14)%8
 	if m.choice=="caravan":
@@ -149,7 +155,13 @@ static func party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void
 		else:
 			Pen.relic(on,id,point,26)
 
+# A meeting is as small as the people in it: one plane about its middle (frames.gd).
 static func meeting(on, p: Vector2, m: Dictionary) -> void:
+	Pen.Frames.small(on,p)
+	_meeting(on,p,m)
+	Pen.Frames.full(on)
+
+static func _meeting(on, p: Vector2, m: Dictionary) -> void:
 	var s: Dictionary = on.model.s
 	var e: Dictionary = s.landmarks[m.cell]
 	var t: float = (m.elapsed+on.fraction)*on.model.STEP

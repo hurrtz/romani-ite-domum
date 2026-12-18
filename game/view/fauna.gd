@@ -36,6 +36,6 @@ static func collect(on: Node2D, objects: Array) -> void:
 static func draw(on: Node2D, kind: int, anim: Dictionary) -> void:
 	var p: Vector2 = anim.pos
 	var src := Rect2(Vector2(anim.frame,4*kind+anim.pose)*SIZE,SIZE)
-	Frames.transform(on,p.round(),0.0,Vector2(-1 if anim.flip else 1,1))
+	Frames.transform(on,p.round(),0.0,Vector2(-1 if anim.flip else 1,1)*Frames.scale(on))
 	on.draw_texture_rect_region(GAME,Rect2(Vector2(-40,-62),SIZE),src,Color(1,1,1,anim.get("opacity",1.0)))
 	Frames.transform(on,Vector2.ZERO)

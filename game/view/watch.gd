@@ -36,7 +36,13 @@ static func collect(on, objects: Array) -> void:
 				here = here.filter(func(g): return g.id not in s.mission.crew)
 			posts(on,objects,p,b,here)
 
+# Somebody small with all they carry: one plane about the feet (frames.gd).
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:
+	Pen.Frames.small(on,p.round())
+	_soldier(on,p,g,v,drill,left,size,step,stairs)
+	Pen.Frames.full(on)
+
+static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:
 	var moving := not v.is_zero_approx()
 	var pose := Pen.Pose.WALK if moving else (Pen.Pose.GREET if drill else Pen.Pose.IDLE)
 	var id := Guard.identity(on.model.s,g)
@@ -48,7 +54,7 @@ static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, l
 		var sheet=Pen.PEOPLE[g.get("origin",on.model.s.culture)]
 		var index:=Pen.body(Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame)
 		var frame_box:=Pen.Frames.bounds(sheet,index)
-		var factor:float=size/sheet.DENSITY
+		var factor:float=size*Pen.Frames.size(on,sheet)/sheet.DENSITY
 		var point:Vector2=(p-sheet.PIVOT*factor+Vector2(0,stairs*38.)).round()+frame_box.position*factor
 		var extent:Vector2=frame_box.size*factor
 		extent.y=minf(extent.y,p.y-point.y)

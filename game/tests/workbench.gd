@@ -57,7 +57,8 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 				var sheet=Craft.YARDS.well
 				for f in range(1,sheet.PER_BANK):
 					var foot:=Craft.station("well",culture,step,3,f)
-					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12 and foot.y>trough.y+6)
+					# Clear of the trough by the width of somebody as small as people are drawn.
+					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL)
 	completed(site.kind,recipe.units,sounds)
 	assert(sim.amount(cell,recipe.out)==recipe.units and site.output==recipe.units)
 
