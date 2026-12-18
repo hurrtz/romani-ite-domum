@@ -76,16 +76,20 @@ func _init() -> void:
 	carry(second)
 	# Nobody was lent while every road had only just been used.
 	assert(moves.is_empty(),str(moves))
-	var out: Array=where.keys()
-	assert(out.size()>=2 and roads[0].crew.is_empty())
+	# The doorstep can fall quiet before the last road. Only the two
+	# through roads take part in the loan.
+	var out:=where.keys()
+	var through:=out.filter(func(id):return posts.road(s,s.carriers[where[id]]))
+	assert(through.size()==2 and roads[0].crew.is_empty())
 	for i in posts.REST+10:
 		sim.advance()
 		watch()
-	assert(moves.is_empty() and where.keys()==out)
+	assert(moves.is_empty() and where.has_all(through))
 	carry(first)
 	# The rested carriers moved over. Each came from an automatic road
 	# that had been quiet for the whole rest.
 	assert(moves.size()>=1,str(moves))
+	assert(moves.any(func(move):return move[0] in through))
 	for move in moves: assert(move[0] in out and move[3]>=posts.REST and move[4]==posts.AUTO,str(moves))
 	var lent: int=moves.size()
 	# A mule limit never pins an idle resident to a road.

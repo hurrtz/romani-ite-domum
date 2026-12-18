@@ -28,6 +28,10 @@ func exercise() -> void:
 		if posts.road(s,s.carriers[index]):
 			roads.append(s.carriers[index])
 	assert(roads.size()==2 and lanes.size()==3)
+	# Call the door carrier first so the two inbound carriers can still
+	# be on the road when the bread leaves the Hall. A late call must
+	# wait until the first direct delivery has cleared the doorway.
+	sim.request(G.HOME,sim.of_kind("lodge"),"bread")
 	for src in [sim.of_kind("house"),sim.of_kind("quarry")]:
 		s.sites[src].stock.grain=1
 		var key:int=s.serial
@@ -37,7 +41,6 @@ func exercise() -> void:
 		while q.cursor<q.path.size()-3:sim.Relay.pass_edge(sim,q)
 		assert(q.path[q.cursor+1]==gate and s.markers.has(q.path[q.cursor]))
 		sim.Relay.unload(s,key)
-	sim.request(G.HOME,sim.of_kind("lodge"),"bread")
 	sim.advance()
 	var ids:=[]
 	for road in roads:

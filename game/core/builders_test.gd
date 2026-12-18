@@ -37,7 +37,7 @@ func _init() -> void:
 	assert(first.phase=="ready" and first.tool=="spade" and Work.count(b)==1)
 	b.paused=true
 	var holding:float=b.progress
-	compare(town,80)
+	compare(town,10*Sim.HZ)
 	assert(b.progress==holding and first.phase=="idle" and not b.has("crew"))
 	b.paused=false
 	assert(Shift.until(town,func():return b.has("crew") and b.crew.size()==6))

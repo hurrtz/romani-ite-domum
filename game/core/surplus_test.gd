@@ -105,7 +105,7 @@ func switch() -> void:
 	assert(Sale.list_goods(town,stall,"hide",8)=="")
 	town.dispatch()
 	assert(not b.sale.pair)
-	for i in 480:
+	for i in 60*town.HZ:
 		town.advance()
 		if b.progress>4:break
 	assert(b.progress>4 and valid(s))
