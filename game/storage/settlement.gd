@@ -19,6 +19,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
 	var animal: bool=G.hall(s,p.home)
+	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
 	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
 	if p.since>s.tick:
 		if animal or p.phase not in ["fetch","out"] or p.position!=0 or p.since-s.tick>2*s.next_person:

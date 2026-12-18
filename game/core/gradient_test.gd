@@ -50,8 +50,8 @@ func run() -> void:
 	assert(sim.pave(high,low)=="")
 	assert(s.rise[high]>s.rise[low]+9)
 	s.tick=10
-	assert(Relay.stride(.32,5,1.)>Relay.stride(.32,6,1.))
-	assert(Relay.stride(.32,5,1.)<.405)
+	assert(Relay.stride(.32,5.)>Relay.stride(.32,6.))
+	assert(Relay.stride(.32,5.)<.405)
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:

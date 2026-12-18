@@ -264,16 +264,20 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
-# Leave room for a full stride at a shelf or corner. A mule with
+# Leave room for a full stride at a stop or corner. A mule with
 # provisions, paving and a harness can otherwise slip nearly half a
 # plot downhill in one step. Each bonus still helps at a fast trot.
-static func stride(step:float,cost:int,span:float) -> float:
-	var progress:=step*10./cost*span
+# The tempo is the time for one plot at the even pace of the stretch.
+static func stride(step:float,tempo:float) -> float:
+	var progress:=step*10./tempo
 	if progress>.26:
 		var surplus:=progress-.26
 		progress=.26+surplus/(1.+7.*surplus)
-	return progress/span
+	return progress
 
+# One pace from stop to stop. Paving, slopes, a mule and a good meal
+# set it for the whole stretch. A crew crosses each plot boundary
+# without losing the rest of the step.
 static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
 	if p.wait > 0:
@@ -295,36 +299,43 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	var end:=line.size()-1
 	var index: int = line.find(q.path[q.cursor])
 	assert(index>=0)
-	var target: int = index
-	if p.loaded:
-		target += 1 if p.forward else -1
-	var i := clampi(floori(p.position) if target > p.position else ceili(p.position)-1,0,end-1)
-	var backward:=int(target<p.position)
-	var cost:=G.time_cost(line[i+backward],line[i+1-backward],s.paving,s.rise)
 	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
 	if p.get("harness",false):
 		pace *= 1.15
 	if p.loaded:
 		pace *= 1.0-.05*(hands(s,p)-1)
-	var span:=1. if line[i+1]-line[i] in G.STEPS else sqrt(2.)
-	var next := move_toward(p.position,target,stride(pace,cost,span))
-	p.velocity = next - p.position
-	p.position = next
-	# Keep the distance actually travelled, even on the last fractional
-	# step. A renderer can interpolate a full tick up to every stop.
-	if next != target:
-		return
+	var backward: bool=not p.forward if p.loaded else index<p.position
+	var reach:=stride(pace,G.tempo(s,line,backward))
+	var start: float=p.position
 	if not p.loaded:
+		p.position=G.cover(line,p.position,index,reach)[0]
+		p.velocity=p.position-start
+		# Keep the distance actually travelled, even on the last fractional
+		# step. A renderer can interpolate a full tick up to every stop.
+		if p.position!=index:
+			return
 		pickup(s,q)
 		p.loaded = true
 		var gap:=loading_gap(s,p)
 		if p.extra>=0 and not gap:pickup(s,s.freight[p.extra])
 		p.wait = hands(s,p)+gap
 		return
-	pass_edge(town,q)
-	if p.extra >= 0:
-		pass_edge(town,s.freight[p.extra])
-	if target != 0 and target != end:
+	var target:=index
+	while reach>0.:
+		target=index+(1 if p.forward else -1)
+		var moved:=G.cover(line,p.position,target,reach)
+		p.position=moved[0]
+		reach=moved[1]
+		if p.position!=target:
+			break
+		pass_edge(town,q)
+		if p.extra >= 0:
+			pass_edge(town,s.freight[p.extra])
+		index=target
+		if target==0 or target==end:
+			break
+	p.velocity=p.position-start
+	if p.position!=target or (target != 0 and target != end):
 		return
 	p.receipt = receipt(s,p)
 	for id in p.staff:

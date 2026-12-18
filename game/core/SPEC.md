@@ -6,6 +6,7 @@
 - Buildings occupy a cell. Roads can run horizontally, vertically and along the four diagonals on screen. Meet only at whole plots. Keep the two flanks of a crossing on land. Every building including the Hall has a single entrance flag on one of its four sides. Reach the door only through that flag. A road may run behind a house without serving it. Routes cannot use any building as a shortcut.
 - An automatic spur starts at the chosen front and seeks a connected flag. Keep unmarked stretches intact even if they run beside the proposed building. With automatic roads turned off, place just the entrance flag and wait for the road. Tearing down the flag leaves the opening in place. Keep that plot clear to reconnect the street.
 - Spend two shells to pave one road plot. Each stone end of a crossing trims 20% off the base travel time. A stretch that carries enough goods receives stone reinforcement automatically. Clearing a road removes its paving without a refund.
+- **Decision · 2026-12-18.** Everybody on a road keeps one steady pace from one stop to the next: a crew between two flags, a resident or a guard for a whole walk. Stone, slopes and diagonal plots change how long the walk takes. They never make anybody speed up or slow down on the way. Meals, the mule, the harness and Wayfinders' Day set the pace for a whole trip.
 
 **Decision · 2026-12-16.** Shape the landscape continuously around a square placement grid. This permits predictable road placement without making the coast look like a staircase.
 

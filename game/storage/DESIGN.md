@@ -52,6 +52,8 @@ Read the [old staffing journey](../core/crews.gd) only for conversion. Validate 
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
 
+**Decision · 2026-12-18.** A walking resident, guard or animal may carry an optional `pace`: the time for one plot at the even pace of the saved route. Reject anything but a positive finite number. An older walk without it derives the value from its route at every step, so no migration is needed.
+
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.
 
 Race saves include a second village dictionary. Verify that it belongs to the guild and uses the same tick before loading either side. Older snapshots without a mode resume in the guided village.
