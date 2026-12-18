@@ -88,7 +88,7 @@ var origin_flag := -1
 var group := "Craft"
 var tool := ""
 var kind := ""
-var auto_road := true
+var auto_road := false
 var facing := Sim.Entrances.AUTO
 var preview_side := G.SIDE
 var traffic := false
@@ -1015,7 +1015,7 @@ func world_click(cell: int, repeat: bool) -> void:
 			if reason.is_empty():
 				sound.cue("place")
 				sound.narrator.speak("build")
-				tell(Book.NAMES[kind] + " planned")
+				tell(Book.NAMES[kind] + (" planned" if sim.connected(cell) else " planned  ·  Connect its flag with R"))
 				suggested = -1
 				chosen_plot = -1
 				if not repeat:

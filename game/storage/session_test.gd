@@ -18,6 +18,7 @@ func run() -> void:
 	game.act("begin")
 	assert(not game.front and not store.exists("previous") and store.read("auto").state.seed==144)
 	game.world_click(G.at(-2,2),false)
+	game.act("auto")
 	game.act("choose/saw")
 	game.world_click(G.at(-2,2),false)
 	assert(preload("../tests/shift.gd").until(game.sim,func():return game.sim.count("saw")==1))

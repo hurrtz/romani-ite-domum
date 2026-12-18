@@ -2,6 +2,7 @@ extends "../tests/play_scene.gd"
 
 func run() -> void:
 	start()
+	game.act("auto")
 	var sim = game.sim
 	for x in [-2,2,3]:
 		game.act("marker")

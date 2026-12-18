@@ -29,7 +29,7 @@ const TOPICS := [
 ]
 const LESSONS := [
 	[
-		["saw","board","Find a site for a sawmill","Click First planks. Choose a green dot near your woodcutters. Press R to turn the entrance toward a road. With Auto road on, the crew can bring two logs and a stone."],
+		["saw","board","Find a site for a sawmill","Choose First planks. Place the sawmill near your woodcutters. Press R and join its flag to a connected one. You can also enable Auto road in Build."],
 		["lodge","log","Watch the work","Choose Watch up close at the sawmill to follow the work. Press Y to visit a reported event or see which workshops are waiting. Press H to find the Hall again."],
 		["light","shell","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
@@ -190,7 +190,7 @@ static func links(game, page: int) -> Array:
 
 static func opening(game) -> Array:
 	if game.front:
-		return ["light","book","Your first voyage","Choose Campaign for five islands with letters and objectives. In First Light, click Plan sawmill and choose a green dot near your woodcutters. Or go to Free play to choose your own island."]
+		return ["light","book","Your first voyage","Choose Campaign for five islands with letters and objectives. In First Light, choose Plan sawmill, place it near the woodcutters and link its flag with R. Or go to Free play to choose your own island."]
 	if game.watching:
 		return ["hall","chart","Visiting Gullhaven","Inspect workshops and follow carriers here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
 	if game.sim.s.has("campaign"):

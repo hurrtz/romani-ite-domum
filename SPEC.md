@@ -20,7 +20,7 @@ Give each flag up to three residents. Let the player choose staffing. People ass
 
 ## Roads and flags
 
-**Decision · 2026-12-17.** Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
+**Decision · 2026-12-17.** Plan a district before laying streets. By default each order sets its entrance flag and waits for a connection. Automatic roads are optional. Roads run between two flags. A player chooses both ends. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
 
 **Decision · 2026-12-17.** Give every building, including the Hall, a single entrance facing one neighbouring plot. Let the player turn a planned building to choose its front and see the flag and connection before ordering work. A second flag beside a wall cannot become a shortcut. Keep the chosen direction when an entrance loses its flag. Reconnect in the same place.
 

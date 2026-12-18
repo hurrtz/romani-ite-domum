@@ -87,6 +87,7 @@ func run() -> void:
 	await hit_command("home")
 	await hit_command("palette")
 	assert(game.palette)
+	await hit_command("auto")
 	await hit_command("choose/saw")
 	assert(game.tool == "build" and game.kind == "saw")
 	var cell := G.at(-2,2)

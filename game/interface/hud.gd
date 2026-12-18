@@ -267,7 +267,7 @@ func placement(x: float, y: float, width: float) -> void:
 	var line:=box.position.y+9
 	var side:int=game.facing
 	button(Rect2(x+10,line,114,36),"Rotate  ·  R","rotate",false,"Turn clockwise  ·  Shift + R turns back","",15)
-	button(Rect2(x+130,line,69,36),"Auto","orient/0",not side,"Choose the nearest available entrance","",15)
+	button(Rect2(x+130,line,69,36),"Auto","orient/0",not side,"Choose an available entrance, preferring connected flags","",15)
 	for i in G.STEPS.size():
 		var d:int=G.STEPS[i]
 		var rect:=Rect2(x+206+44*i,line,40,36)
@@ -425,7 +425,7 @@ func build_panel() -> void:
 	var width := (span-276) / tabs.size()
 	for i in tabs.size():
 		button(Rect2(x+20+i*width, y+18, width-6,37), tabs[i], "group/"+tabs[i], game.group==tabs[i])
-	button(Rect2(box.end.x-250,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Automatically connect new sites")
+	button(Rect2(box.end.x-250,y+18,174,37), "Auto road " + ("on" if game.auto_road else "off"), "auto", game.auto_road, "Build a road to a connected flag with each new site")
 	button(Rect2(box.end.x-60,y+18,40,37), "×", "close", false, "Close  ·  Esc", "", 25)
 	var selection: Array = Book.GROUPS[game.group]
 	var w := (span-36) / selection.size()

@@ -25,6 +25,7 @@ func run() -> void:
 				game.act("inspect/"+str(game.sim.of_kind("lodge")))
 				game.act("watch")
 			225:
+				if not game.auto_road:game.act("auto")
 				game.act("choose/saw")
 				game.world_click(G.at(-2,2),false)
 			270:

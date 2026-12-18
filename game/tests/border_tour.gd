@@ -167,6 +167,7 @@ func action(f:int) -> void:
 			game.sound.cue("touch")
 			caption("EXPAND BORDERS     /     WATCH","Choose a garrison for the frontier.","choose/post",true)
 		650:
+			if not game.auto_road:game.act("auto")
 			game.act("choose/post")
 			game.sound.cue("touch")
 			caption("WATCH POST     /     PLACEMENT","Green dots mark the first guard’s reach.","",true)

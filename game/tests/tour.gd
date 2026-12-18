@@ -121,6 +121,7 @@ func scene(t: int) -> void:
 			game.act("palette/Craft")
 			game.sound.cue("touch")
 		12:
+			if not game.auto_road:game.act("auto")
 			game.act("choose/saw")
 			game.act("orient/-1")
 			game.center=G.pos(saw)+Vector2(110,-38)
