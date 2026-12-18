@@ -74,6 +74,11 @@ func run() -> void:
 func side_road() -> void:
 	var sim:=preload("../core/voyage.gd").new()
 	sim.begin(536,"village")
+	# Replay this wooded coast as it was settled before new islands
+	# cleared mineral seams. A ridge blocks the alternative beach.
+	sim.s.erase("bare_seams")
+	sim.s.land=G.generate(sim.s.seed,sim.s.options,false)
+	sim.restore(sim.s)
 	sim.s.ribbon=true
 	for i in 4:
 		var plan:=preload("../core/crossing.gd").suggest(sim)
