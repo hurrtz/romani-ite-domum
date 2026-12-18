@@ -81,7 +81,7 @@ const LESSONS := [
 	[
 		["forester","sapling","Start a grove","Foresters plant on free land within five plots. A fresh cut stays open for 45 seconds. Replant only keeps new meadows free. Orders only takes marked plots. Saplings mature in 32 seconds."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
-		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. When a rack is full, build an Exchange under Village. Sell spare goods in pairs above your reserve at the Hall."]
+		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
 		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],

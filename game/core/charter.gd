@@ -109,6 +109,8 @@ func status(cell: int) -> String:
 		return "%d / %d in store" % [amount(cell,b.stocking),Book.STOREHOUSE] if b.stocking else "Choose a good to keep here"
 	if Blueprint.grading(b):
 		return Blueprint.label(b)
+	if b.ready and b.kind in Book.RECIPES and not b.has("hunt") and rack_full(cell):
+		return "Waiting for pickup"
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -123,9 +125,6 @@ func status(cell: int) -> String:
 		"hunter":
 			if b.has("hunt"):
 				return Hunter.task(b.hunt,b.progress)
-			var full := rack_full(cell)
-			if full:
-				return Book.GOODS[full]+" rack full"
 			return "Watching for game"
 		"forester":
 			if b.has("tending"):
@@ -140,8 +139,6 @@ func status(cell: int) -> String:
 		"barracks": return "Training a "+Book.WEAPONS[b.get("weapon","sword")].to_lower() if Assignments.ready(b) else "Waiting for a trainee"
 		"light": return "The light is shining"
 		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
-	if rack_full(cell)!="":
-		return "Output store full"
 	if b.kind=="quarry":
 		if b.has("cutting"):
 			var step:=Granite.phase(b.cutting,b.progress)

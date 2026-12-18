@@ -12,6 +12,8 @@ The current playtest on this Mac also has a separate `dist/Alderwake Preview.app
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a road to check its current deliveries. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
 
+The Harbour Hall has unlimited storage for all goods and gear. Carriers serve local orders first and take spare goods to the Hall. **Waiting for pickup** means a workshop’s own rack is full. Check traffic with **T**. Each active woodcutter needs an axe and each farmer a sickle. Fit more tools at **Harbour Hall → Tools**. Pause a workshop to save its materials or release its tools.
+
 **Campaign** follows five letters along the Lantern Route. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.
 
 | Chapter | Island | What to try |

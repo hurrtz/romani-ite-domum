@@ -89,6 +89,8 @@ flowchart LR
 
 ## Building info
 
+**Decision · 2026-12-18.** Check the same local rack as the crew scheduler in building labels, the inspector and supply traces. Leave the hunter’s exchange shortcut available for trade. For a blocked production chain, link to the goods awaiting pickup so the player can check deliveries. [Exercise a full rack and a busy Hall](site_labels_test.gd).
+
 **Decision · 2026-12-18.** Keep the display switch in the view section of the same local preferences file as the sound controls. The [screen overlay](site_labels.gd) reads current site blockers in order of action, then the rolling share of working samples already used by the workshop report. Before the first active sample show that a shift is starting. Place labels from measured roof positions in screen pixels and reserve the actual control rectangles and notification area. Keep the selected site first, omit a label if there is no uncluttered placement, and leave all input to the map. The [scene test](site_labels_test.gd) checks the setting, production samples, blocked states and the winter command.
 
 ## Meet the crew

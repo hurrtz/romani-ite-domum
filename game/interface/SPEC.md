@@ -15,6 +15,8 @@ The Civic tab offers only the local pair of landmarks. Show a large illustration
 
 ## Building info
 
+**Decision · 2026-12-18.** Show **Waiting for pickup** when an output rack fills, even if a later batch also lacks an ingredient. A carrier collecting goods frees the rack. The Hall has unlimited storage. Show exchange sales as optional trades.
+
 **Decision · 2026-12-18.** Offer Building info in the island menu and on I. Start off, remember the choice on this Mac and apply it on both shores. Show the building name above a short status or measured activity on a second line. Distinguish missing goods, full racks, missing tools, staffing, a disconnected entrance, levelling and construction. Leave the map clear during planning, a close-up and full-page menus. Respect fog, hidden controls and the player’s zoom.
 
 ## Window size

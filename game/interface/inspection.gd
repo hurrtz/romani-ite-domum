@@ -40,6 +40,8 @@ static func status(sim, cell: int) -> String:
 		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
 	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" or (b.ready and b.kind=="store"):
 		return sim.status(cell)
+	if b.ready and b.kind in Book.RECIPES and sim.rack_full(cell):
+		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
 	if not b.paused and not b.closing and sim.connected(cell) and not sim.missing(cell,true).is_empty():
@@ -352,13 +354,13 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var full: String=sim.rack_full(cell)
 			if full and not on.game.watching:
 				var where:=Selling.outlet(sim,full)
-				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Make room for "+Book.GOODS[full].to_lower(),"barter",15)
+				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Trade spare "+Book.GOODS[full].to_lower()+" from the Hall","barter",15)
 			else:
 				on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="lodge" and not on.game.watching:
 			foresters(on,sim,cell,p)
 		elif rows.is_empty():
-			on.lines("A carrier collects each assigned load here. Work stops when the store is full.",p.x+3,p.y+84,307,15,on.FAINT)
+			on.lines("Carriers collect goods from this rack. Work pauses if it fills up. The Hall has unlimited space.",p.x+3,p.y+84,307,15,on.FAINT)
 	elif rows.is_empty():
 		var tip := ""
 		if b.kind in Book.GARRISONS:

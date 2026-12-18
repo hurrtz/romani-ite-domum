@@ -2,6 +2,7 @@ extends "../tests/play_scene.gd"
 
 const Labels=preload("site_labels.gd")
 const Shift=preload("../tests/shift.gd")
+const Inspection=preload("inspection.gd")
 
 func press(key:Key) -> void:
 	var event:=InputEventKey.new()
@@ -34,8 +35,11 @@ func run() -> void:
 	assert(Shift.until(town,func():return b.ready))
 	b.stock.clear()
 	assert(Labels.detail(town,saw)=="Waiting for goods")
+	town.s.sites[G.HOME].stock.board=500
 	b.stock.board=town.LOCAL_LIMIT
-	assert(Labels.detail(town,saw)=="Output full")
+	assert(Labels.detail(town,saw)=="Waiting for pickup")
+	assert(Inspection.status(town,saw)=="Waiting for pickup")
+	await frame("pickup")
 	b.stock={"log":2}
 	assert(Shift.until(town,func():return b.progress>0 and town.Reports.summary(b).percent>0))
 	assert(Labels.detail(town,saw)=="%d%% active"%town.Reports.summary(b).percent)
