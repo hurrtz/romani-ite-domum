@@ -496,6 +496,27 @@ const LINES := {
 	"rematch": [
 		["Captain","Well played, friends. Until next time!",preload("voice/rematch-0.wav"),"captain"],
 	],
+	"lookout": [
+		["Scout","A sail beyond the ridge! I’ll keep an eye on it.",preload("voice/lookout-0.wav"),"scout"],
+	],
+	"shieldmaker": [
+		["Craftsman","Pull the leather tight. That rim has to hold.",preload("voice/shieldmaker-0.wav"),"artisan"],
+	],
+	"swordsmith": [
+		["Smith","One more turn in the coals, then the hammer.",preload("voice/swordsmith-0.wav"),"smith"],
+	],
+	"armourer": [
+		["Storekeeper","Every ring joins four others. Pass the rivets.",preload("voice/armourer-0.wav"),"keeper"],
+	],
+	"cordwainer": [
+		["Potter","Try these on. Mind the stitches at the heel.",preload("voice/cordwainer-0.wav"),"potter"],
+	],
+	"bowyer": [
+		["Forester","A little more off this limb. Now they bend together.",preload("voice/bowyer-0.wav"),"ranger"],
+	],
+	"toolwright": [
+		["Builder","Feel that handle. Smooth as a river stone.",preload("voice/toolwright-0.wav"),"builder"],
+	],
 	"barracks": [
 		["Captain","Today’s recruits will be tomorrow’s watch.",preload("voice/barracks-0.wav"),"captain"],
 	],
