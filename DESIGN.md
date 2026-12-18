@@ -56,6 +56,8 @@ The main scene creates a fresh model on successful load or new island. It replac
 
 ## Recording and profiling
 
+**Decision · 2026-12-18.** Capture [menu screenshots](scripts/menus) through the same interactions as the interface tests. Pick named frames from the [review list](scripts/menu-pages.txt) and stage [save prompts and building tabs](game/tests/menu_gallery.gd) in an isolated scene. Check the observed dialogs against the menu dispatcher before updating the [local gallery](scripts/menus.html). Identical frames share one image and retain both captions. This records menu coverage independently of the installed Mac playtest.
+
 **Decision · 2026-12-16.** Use a disposable game scene to measure frames and record a tour. In [the tour](game/tests/tour.gd) a scripted player issues the ordinary commands on the starting island. Skip waiting periods by advancing the actual simulation. No free inventory or substitute visuals. Capture at 30 fps using Godot Movie Maker. FFmpeg encodes the local MP4, fades out the last scene and verifies both streams decode before replacing the previous preview. Recording and profiling require no player saves.
 
 **Decision · 2026-12-17.** Play the [full island](game/tests/full_town.gd) in a [temporary directory](scripts/stage-town) for the [longer tour](scripts/tour) and the [fair profile](scripts/profile). Keep a snapshot at the end of four fairs and one on the next delegation’s approach. The tour also includes a fresh village, a work site and a garrison. Find jobs on the production clock and keep chapter titles outside the playable scene. Check the recording’s length, chapters, pictures and stereo audio before replacement. Remove the intermediate movie and both saves on exit.

@@ -128,6 +128,7 @@ Read [the living spec index](DOCS_INDEX.md) for the product, system design, deci
 | `scripts/preview 0.21.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
+| `scripts/menus` | Refresh the Mac menu gallery in `logs/Menus/index.html`. Search the captions or select a section. Use the arrow keys to browse a full-size image and Escape to close it. |
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
 | `scripts/profile fair` | Play through a complete island, then compare the harbour, pavilion, full island and traffic view at 1× and 4×. The temporary example is removed on exit. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
