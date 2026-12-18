@@ -127,7 +127,7 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
-| `scripts/preview 0.21.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
+| `scripts/preview 0.22.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/menus` | Refresh the Mac menu gallery in `logs/Menus/index.html`. Search the captions or select a section. Use the arrow keys to browse a full-size image and Escape to close it. |
