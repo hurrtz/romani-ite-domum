@@ -9,7 +9,9 @@ void nearer(inout vec4 hit, vec2 p, vec2 q, vec2 step_by, int edge) {
 		vec2 rest = q - step_by*t;
 		float dist = dot(rest,rest);
 		if (dist < hit.x) {
-			float material = (edge&8)!=0 ? 3. : ((edge & (t<.5 ? 2 : 4))!=0 ? 2. : 1.);
+			bool paved = (edge & (t<.5 ? 2 : 4))!=0;
+			bool busy = (edge & 8)!=0;
+			float material = paved ? (busy ? 3. : 2.) : (busy ? 1. : .5);
 			vec2 axis = normalize(step_by);
 			hit = vec4(dist,dot(q,vec2(-axis.y,axis.x)),dot(p,axis),material);
 		}
@@ -51,7 +53,7 @@ vec4 street_at(vec2 p) {
 			nearer(hit,p,end+y-x,y-x,int(round(texelFetch(streets,node+ivec2(1,-1),0).a*255.)));
 		}
 		if (dist<hit.x) {
-			hit=vec4(dist,end.x,end.y,flag>=128 ? 2. : 1.);
+			hit=vec4(dist,end.x,end.y,flag>=128 ? 2. : .5);
 		}
 	}
 	hit.x=sqrt(hit.x);
@@ -91,6 +93,18 @@ vec3 trackway(vec3 meadow, float grain, float detail, float patch) {
 	if (trail.w==0. || trail.x>18.) {return meadow;}
 	float grit=rand_at(w+vec2(273.,125.));
 	float edge=trail.x+(patch-.5)*3.9+(detail-.5)*3.4+(grain-.5)*3.6;
+	// A narrow trampled strip with alternating heel marks. Only
+	// links in the road graph leave this imprint on the ground.
+	if (trail.w<1.) {
+		float scuff=1.-smoothstep(3.,7.8,edge);
+		vec3 soil=mix(vec3(.48,.31,.16),vec3(.98,.77,.44),.36*patch+.64*detail);
+		vec2 foot=vec2(trail.y-1.6*sign(mod(trail.z,16.)-8.),mod(trail.z,8.)-4.);
+		float heel=1.-smoothstep(.85,1.55,length(foot*vec2(1.,.51)));
+		soil=mix(soil,vec3(.29,.175,.1),.54*heel);
+		soil*=1.-.24*shower;
+		soil=mix(soil,vec3(.87,.86,.82),snow*.48);
+		return mix(meadow,soil,scuff*(.54+.34*grit+.08*heel));
+	}
 	float rut=abs(trail.x-5.8+(patch-.5)*2.8+(detail-.5)*.8);
 	vec3 dirt=mix(vec3(.604,.357,.182),vec3(.959,.781,.456),
 		floor((.35*patch+.39*detail+.26*grain)*8.)/8.);

@@ -57,10 +57,9 @@ func run() -> void:
 		game.Landscape.Life.Visits.collect(game.world.life,members)
 		assert(members.filter(func(entry):return entry[1]=="party").size()==6)
 		await frame("march%d"%culture)
-		var track:PackedVector2Array=game.world.tracks.trails[site]
-		assert(track[0]==G.pos(site)+Watch.Doors.entry(sim.s,site))
-		assert(track[1]==G.pos(sim.front(site)))
-		assert(track[-1]==G.pos(target))
+		var track:Array=sim.field_trips()[site]
+		assert(preload("march.gd").gate(sim.s,sim.s.mission,0)==Watch.Doors.entry(sim.s,site))
+		assert(track[1]==sim.front(site) and track[-1]==target)
 		for i in 910:
 			sim.advance()
 			if sim.s.mission.is_empty():
@@ -75,7 +74,7 @@ func run() -> void:
 			if onsite()==7:break
 		assert(onsite()==7)
 		await frame("returned%d"%culture)
-		assert(not game.world.tracks.trails.has(site))
+		assert(not sim.field_trips().has(site))
 		game.reset_tools()
 	print("PASS seven visible posts, one sentry, homecoming and captain across all four communities")
 	await finish()

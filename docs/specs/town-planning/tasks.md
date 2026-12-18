@@ -16,8 +16,8 @@ Owner playtest of 0.19.0, 2026-12-18. Start from the [project rules](../../../SP
 
 - [x] Measure [entrances](../../../game/view/yard_pace_test.gd), [groundwork](../../../game/core/levelling_test.gd), [crew journeys](../../../game/view/brigade_test.gd) and [consecutive batches](../../../game/core/benches_test.gd) at intermediate frames. Retest the road fleet when single-carrier sections replace groups.
 - [x] Send idle residents from a home through the Hall to equip for work, including [scouts and geologists](../../../game/core/patrol_test.gd). [Migrate tools once](../../../game/storage/tool_returns_test.gd). Keep the role while needed. Return equipment at the Hall before going home, including on cancellation and demolition.
-- [ ] One carrier per flag-to-flag stretch. Retire helper controls and sharing. Ensure all loads can travel and each flag still has eight places.
-- [ ] Use a narrow path, dirt with one mule, then paving with up to three mules as traffic rises. Show no path for off-road walks. Check stock, animal availability, road changes and migration.
+- [x] [One carrier](../../../game/core/posts_test.gd) per flag-to-flag stretch. Retire helper controls and sharing. Ensure all loads can travel and each flag still has eight places.
+- [x] Use a [narrow path](../../../game/view/causeway_test.gd), dirt with one mule, then paving with up to three mules as traffic rises. Show no path for off-road walks. Check [stock and road changes](../../../game/core/convoy_test.gd), [three visible animals](../../../game/view/convoy_view_test.gd) and [migration](../../../game/storage/former_team_test.gd).
 - [x] [Survey several nearby plots](../../../game/core/patrol_test.gd) per geologist trip.
 - [x] [Show remaining ore](../../../game/core/reserves_test.gd), expend it on production and handle exhaustion.
 - [x] [Replace shells with direct exchanges](../../../game/core/barter_test.gd) across the economy, controls, art, guidance and saves. Keep trade, upgrades and goals playable.

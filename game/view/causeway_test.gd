@@ -27,6 +27,11 @@ func run() -> void:
 	assert(edge(mid,line[1])==Roads.LINK)
 	assert(edge(G.at(-2,1),G.at(-2,0))==0)
 	assert(edge(sim.front(G.HOME),G.HOME)&(Roads.DOOR_A|Roads.DOOR_B))
+	for passage in sim.Relay.REINFORCE:
+		sim.Relay.pass_edge(sim,{"path":[mid,G.at(-2,1)],"cursor":0})
+	await frame("busy")
+	assert(edge(mid,G.at(-2,1))==(Roads.LINK|Roads.KERB))
+	assert(not sim.s.paving and edge(mid,line[1])==Roads.LINK)
 	sim.s.sites[G.HOME].stock.stone=sim.PAVING_COST*4
 	assert(sim.upgrade_road(line[1])=="")
 	await frame("join")

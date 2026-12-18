@@ -36,7 +36,7 @@ func run() -> void:
 				assert(s.stumps.has(anchored))
 				await frame("cleared%d"%r)
 				assert(s.land[anchored]=="" and not game.world.life.trees.has(anchored))
-				assert(not game.world.tracks.trails.has(cell))
+				assert(not game.sim.field_trips().has(cell))
 				break
 			if not b.has("harvest"):continue
 			if anchored<0:
@@ -52,7 +52,7 @@ func run() -> void:
 			var label:="grove%d-%d"%[r,stage]
 			moments[stage]=true
 			await frame(label)
-			var trail:PackedVector2Array=game.world.tracks.trails[cell]
+			var trail:PackedVector2Array=Wood.Field.motion(s,b.kind,b.harvest,0.,foot).route
 			assert(trail[0]==G.pos(cell)+Wood.Doors.entry(s,cell))
 			assert(trail[1]==G.pos(cell)+Wood.Doors.landing(s,cell))
 			assert(trail[-1].distance_to(foot)<19.)

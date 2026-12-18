@@ -2,7 +2,6 @@ extends Node2D
 
 const Relief=preload("../core/relief.gd")
 const Shores = preload("../core/shores.gd")
-const Tracks = preload("tracks.gd")
 const Paths = preload("roads.gd")
 const Calendar = preload("../core/calendar.gd")
 const Life = preload("life.gd")
@@ -11,7 +10,6 @@ const Terrain = preload("land.gdshader")
 
 var ground:=preload("terrain_mesh.gd").new()
 var mist:=preload("mist.gd").new()
-var tracks := Tracks.new()
 var roads := Paths.new()
 var life := Life.new()
 var weather := Weather.new()
@@ -22,7 +20,6 @@ func _ready() -> void:
 	surface.shader = Terrain
 	ground.material = surface
 	add_child(ground)
-	add_child(tracks)
 	add_child(roads)
 	add_child(life)
 	add_child(weather)
@@ -56,13 +53,11 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	var light := weather.update_time(town,seconds,Rect2(-position/scale,size/scale))
 	surface.set_shader_parameter("tint",light)
 	surface.set_shader_parameter("shower",weather.precipitation)
-	tracks.modulate = light
 	roads.modulate = light
 	life.modulate = light
 	life.night = weather.night
 	roads.refresh(town,surface,ground.version)
 	life.refresh(town, bounds, fraction)
-	tracks.refresh(town,life,ground.version)
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask
 	mist.refresh(town,ground,seconds,weather.night)

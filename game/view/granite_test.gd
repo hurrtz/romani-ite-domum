@@ -42,7 +42,7 @@ func run() -> void:
 	sim.work(origin)
 	assert(site.cutting.trail.back()!=face)
 	await frame("next")
-	assert(game.world.tracks.trails[origin]==Granite.route(sim.s,site.cutting.trail))
+	assert(game.world.life.Activity.tour(sim,origin)==Granite.route(sim.s,site.cutting.trail))
 	await restore_shot("next","next-again")
 	assert(appearances.size()==7)
 	print("PASS seven visible granite stages, exact mid-cut and next-face reload, exhausted ground clear")
