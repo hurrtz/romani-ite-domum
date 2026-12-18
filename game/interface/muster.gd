@@ -23,7 +23,7 @@ static func draw(on) -> void:
 	var vs := Party.opponent(e,state.approach)
 	var crew: Array = state.selected()
 	var roster := Party.muster(s,state.post)
-	var power := Party.strength(s,crew)
+	var power := Party.strength(s,crew,not games)
 	var count := crew.size()
 	var h := 718.0-maxi(0,7-maxi(4,roster.size()))*42
 	var page := Rect2(on.size/2-Vector2(508,h/2),Vector2(1016,h))
@@ -53,7 +53,8 @@ static func draw(on) -> void:
 		Pen.person(on,g.get("origin",s.culture),role,0,Pen.Pose.IDLE,0,at+Vector2(29,51),1.29)
 		on.write(Guard.full_name(s,g),at.x+64,at.y+25,17,on.IVORY,on.heavy)
 		on.write("%s   ·   %d XP"%[Guard.RANKS[Guard.rank(g)],g.xp],at.x+64,at.y+46,14,on.FAINT)
-		on.write("Strength   %d" % Party.strength(s,[id]),at.x+270,at.y+35,16,on.IVORY)
+		on.write(Party.unit(g),at.x+270,at.y+25,16,on.IVORY)
+		on.write("Strength   %d" % Party.strength(s,[id]),at.x+270,at.y+46,14,on.FAINT)
 		on.write("Going" if going else "Staying",at.x+424,at.y+35,16,on.GOLD if going else on.FAINT,on.heavy)
 		var toggle := at+Vector2(538,30)
 		on.draw_circle(toggle,11,on.INK)
@@ -83,7 +84,10 @@ static func draw(on) -> void:
 		on.write("1 meal and 1 cider",col+88,top+222,16,on.GOLD,on.heavy)
 		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to Captain.",col,top+260,326,16,on.IVORY,22)
 	else:
-		on.lines("Spent on departure, even in defeat. A win gives each traveller 4 XP up to Captain. The village joins you and the offer closes.",col,top+226,323,16,on.IVORY,22)
+		var ours:=Party.pairs(Party.ranks(s,crew))
+		var theirs:=Party.pairs(Party.defenders(e))
+		on.write("Sword & bow pairs     %d vs %d"%[ours,theirs],col,top+221,16,on.MINT,on.heavy)
+		on.lines("Each pair adds 1 strength. Food is spent on departure. Win to gain 4 XP each and welcome the village.",col,top+249,325,15,on.IVORY,21)
 	if roster.size()>=6:
 		Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(col,top+322,328,span-370),1.35)
 	on.button(Rect2(x+27,floor_y-71,303,46),"Back to council",back)

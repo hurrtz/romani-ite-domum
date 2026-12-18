@@ -45,6 +45,7 @@ func garrison_panel() -> void:
 		var deployed: bool = game.sim.s.mission.get("stage","packing")!="packing" and g.id in sim.s.mission.get("crew",[])
 		var traveling: bool = not g.path.is_empty() or deployed
 		Pen.person(self,g.get("origin",sim.s.culture),Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()],0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
+		Pen.icon(self,g.get("arm","sword"),row.position+Vector2(268,16),23)
 		write(Watch.full_name(sim.s,g),left+60,row.position.y+23,16,IVORY,heavy)
 		var biography := Book.numbered(g.wins,"win")+" · "+Book.numbered(g.trained,"drill")
 		if g.get("medals",0)>0:
@@ -306,7 +307,8 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		button(Rect2(x+156,y+419,342,46),"Inspect garrison","inspect/%d"%state.post,true)
 	else:
 		var strength := Party.strength(sim.s,state.selected())
-		write("Strength   %d vs %d" % [strength,e.defence],x+28,y+364,17,MINT if strength >= e.defence else ORANGE,heavy)
+		var defence:=Party.opponent(e,"battle")
+		write("Strength   %d vs %d" % [strength,defence],x+28,y+364,17,MINT if strength >= defence else ORANGE,heavy)
 		button(Rect2(x+338,y+342,46,38),"−","squad/-1")
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
 		button(Rect2(x+580,y+342,46,38),"+","squad/1")
@@ -374,7 +376,7 @@ func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void
 		var role: int = Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()]
 		Pen.person(self,origin,role,0,Pen.Pose.IDLE,2,row.position+Vector2(30,44),1.1)
 		write(Watch.full_name(sim.s,g),at.x+60,row.position.y+23,16,IVORY,heavy)
-		write(People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
+		write(Party.unit(g)+"  ·  "+People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
 		write(Watch.RANKS[Watch.rank(g)],at.x+294,row.position.y+23,15,MINT,heavy)
 		write("%d XP" % g.xp,at.x+294,row.position.y+41,14,FAINT)
 		draw_circle(row.position+Vector2(419,25),9,INK)

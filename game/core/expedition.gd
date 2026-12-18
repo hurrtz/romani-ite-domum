@@ -44,10 +44,30 @@ static func cost(id: int, choice: String, size: int) -> Dictionary:
 		return {"ration":size,"cider":1,"meal":1}
 	return {}
 
+static func archer(g: Dictionary) -> bool:
+	return g.get("arm","sword")=="longbow"
+
+static func unit(g: Dictionary) -> String:
+	return "Bowman" if archer(g) else "Swordsman"
+
 static func muster(s: Dictionary, site: int) -> Array:
 	var people := Watch.roster(s,site)
 	people.sort_custom(func(a,b): return a.xp > b.xp or (a.xp == b.xp and a.id < b.id))
-	return people.map(func(person): return person.id)
+	# At equal experience prefer the other arm for the next place.
+	var ids := []
+	var balance := 0
+	while people:
+		var pick := 0
+		if balance:
+			for i in people.size():
+				if people[i].xp!=people[0].xp:break
+				if archer(people[i])==(balance>0):
+					pick=i
+					break
+		var g: Dictionary=people.pop_at(pick)
+		ids.append(g.id)
+		balance+=-1 if archer(g) else 1
+	return ids
 
 static func volunteers(s: Dictionary, site: int) -> Array:
 	var people := muster(s,site)
@@ -55,10 +75,34 @@ static func volunteers(s: Dictionary, site: int) -> Array:
 		people.pop_back()
 	return people
 
-static func strength(s: Dictionary, crew: Array) -> int:
+# Members are indices into the selected marching order. The first blade
+# and first bow fight together, then the second of each, and so on.
+static func ranks(s: Dictionary, crew: Array) -> Array:
+	var blades := []
+	var bows := []
+	for i in crew.size():
+		var g: Dictionary=s.guards[crew[i]]
+		if archer(g):bows.append(i)
+		else:blades.append(i)
+	return [blades,bows]
+
+static func defenders(e: Dictionary) -> Array:
+	var n := clampi(ceili(e.defence/4.0),1,4)
+	return [range(0,n,2),range(1,n,2)]
+
+static func pairs(line: Array) -> int:
+	return mini(line[0].size(),line[1].size())
+
+static func strength(s: Dictionary, crew: Array, paired := true) -> int:
 	var total := 0
 	for id in crew:
 		total += 4 + Watch.rank(s.guards[id])*2
+	# Begin and the save validator require all travellers at the same
+	# garrison. Keep previews safe even for an unrelated list of guards.
+	if paired and crew.size()>1:
+		var post:int=s.guards[crew[0]].station
+		if crew.all(func(id):return s.guards[id].station==post and s.guards[id].path.is_empty()):
+			total+=pairs(ranks(s,crew))
 	return total
 
 # Count the 25 equal roll pairs for one round, then the chance of a win
@@ -149,6 +193,8 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "No land route to this place"
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
 		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
+	# Leave battles saved before combined arms on their original odds.
+	if choice=="battle":s.mission.paired=true
 	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
 	return ""
 
@@ -177,7 +223,8 @@ static func score(m: Dictionary) -> int:
 static func success(m: Dictionary) -> bool:
 	return m.choice not in MATCHES or score(m) == 3
 
-static func opponent(e: Dictionary, choice: String) -> int:
+static func opponent(e: Dictionary, choice: String, paired := true) -> int:
+	if choice=="battle" and paired:return e.defence+pairs(defenders(e))
 	# Three stronger teams accept the challenge as the visitors win medals.
 	return e.defence + (2*mini(3,e.get("medals",0)) if choice=="games" else 0)
 
@@ -192,8 +239,9 @@ static func round_won(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -
 	var rng := RandomNumberGenerator.new()
 	var attempt: int = e.get("games",0)+7003 if m.choice=="games" else e.attempts
 	rng.seed = s.seed*7187 + G.seed_key(m.cell)*2131 + attempt*31 + index
-	var ours := strength(s,m.crew) + rng.randi_range(-2,2)
-	var theirs := opponent(e,m.choice) + rng.randi_range(-2,2)
+	var paired:bool=m.get("paired",false)
+	var ours := strength(s,m.crew,paired) + rng.randi_range(-2,2)
+	var theirs := opponent(e,m.choice,paired) + rng.randi_range(-2,2)
 	return ours>=theirs
 
 static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
@@ -335,6 +383,7 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
 		return false
+	if m.has("paired") and (m.choice!="battle" or not m.paired is bool or not m.paired):return false
 	if m.has("rally"):
 		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
 		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
