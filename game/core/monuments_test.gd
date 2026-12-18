@@ -54,9 +54,9 @@ func build(kind:String) -> void:
 	assert(is_equal_approx(sim.rate(key),initial[key]))
 	b.paused=false
 	# Cut the supply road in a second town. Wait for the crew to leave.
-	assert(loaded.remove_road(loaded.front(cell))=="")
+	assert(loaded.remove_road(loaded.front(cell),true)=="")
 	assert(Shift.until(loaded,func():return not loaded.connected(cell)))
-	assert(is_equal_approx(loaded.rate(key),initial[key]))
+	assert(loaded.s.sites.has(cell) and is_equal_approx(loaded.rate(key),initial[key]))
 	assert(sim.retire(cell)=="" and is_equal_approx(sim.rate(key),initial[key]))
 	var invalid:Dictionary=loaded.s.duplicate(true)
 	invalid.sites[other]=invalid.sites[cell].duplicate(true)
