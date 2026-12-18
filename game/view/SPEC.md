@@ -22,7 +22,7 @@ Walk each new hire from their home, calling at the Hall only when they need a to
 
 Farms, woodcutters, stonecutters, sheepfolds and fishing huts show their gathering phase while producing. Workshop figures portray the recipe cycle. At the sawmill, roll a log into the guide while the other worker checks the outfeed. Two sawyers take the planks away together. The brewery pours, stirs and serves. Let the beekeeper smoke the hive, lift a comb and fill two honey pots. Bees keep flying between shifts. The fish smoker turns a fresh catch on a spit, brushes it with the same honey and wraps three rations with bread. The tannery stretches, scrapes and rolls a hide. Keep a paused batch visible when a crew leaves. Bank the brewery fire and leave the hide soaking, stretched or rolled until the work resumes. The carrier count refers to actual road assignments. Once a ship has been paid for and loaded, it departs and a replacement approaches the quay.
 
-Track a selected delivery through each flag and aboard the correct animal. A carrier, builder or other resident has no individual selection control.
+Track a selected delivery through each flag and aboard the correct animal. In Traffic, highlight only the remaining legs of each delivery. A shared stretch brightens for each parcel in either direction and fades as loads pass or are cancelled. A carrier, builder or other resident has no individual selection control.
 
 At the joinery and cooperage, steady the piece before using the plane or mallet. Show the finished casks and furniture ready for pickup. Work the bellows while the ironmonger forms fittings. Show glass change colour as it cools, then leave it for a carrier. Tie the salted cut and hang it up. Stitch a harness before fitting the brass buckle.
 

@@ -28,8 +28,25 @@ func edge(cell:int,index:int) -> PackedVector2Array:
 	var p:=Lens.pos(cell)
 	return Surface.segment(game.shown().s,p+CORNERS[index],p+CORNERS[(index+1)%4])
 
-# Many live loads share the same street. Keep its exact bends in
-# ground space. The caller still paints every trip in the same order.
+# White delivery strokes have no arrowheads. A pair of opposing trips
+# covers the same ground twice, just like two parcels heading one way.
+static func delivery_counts(freight:Dictionary) -> Dictionary:
+	var counts:={}
+	for p in freight.values():
+		if p.good=="":continue
+		for j in range(p.cursor+1,p.path.size()):
+			var a:int=p.path[j-1]
+			var b:int=p.path[j]
+			var link:=Vector2i(mini(a,b),maxi(a,b))
+			counts[link]=counts.get(link,0)+1
+	return counts
+
+# One translucent stroke leaves (1 - alpha) of the background visible.
+static func delivery_color(loads:int) -> Color:
+	const INK:=Color("fff0a790")
+	return Color(INK,1.-pow(1.-INK.a,loads))
+
+# Keep the bends of each street until the terrain or road network changes.
 func freight_line(sim,first:int,last:int) -> PackedVector2Array:
 	var version:=Vector2i(game.world.ground.version,sim.revision)
 	if freight_version!=version:
@@ -195,10 +212,9 @@ func _draw() -> void:
 			var pressure := clampf(sim.s.traffic.get(r, 0.0) / 8.0, 0, 1)
 			var tone := Color("56e0bc").lerp(Color("ff743b"), pressure)
 			draw_circle(pin_at(r), 7.0 + pressure * 6.0, Color(tone, 0.88))
-		for p in sim.s.freight.values():
-			if p.path.size() > 0 and p.good != "":
-				for j in range(p.cursor+1,p.path.size()):
-					draw_polyline(freight_line(sim,p.path[j-1],p.path[j]),Color("fff0a790"),2)
+		var counts:=delivery_counts(sim.s.freight)
+		for link:Vector2i in counts:
+			draw_polyline(freight_line(sim,link.x,link.y),delivery_color(counts[link]),2)
 	for plot in sim.s.plots:
 		var b: Dictionary = sim.s.sites[sim.s.plots[plot]]
 		if b.has("tending") and b.tending.tree==plot and b.progress>=sim.Forester.times(b.tending)[0] and game.tool!="plant":
