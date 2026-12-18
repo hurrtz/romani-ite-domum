@@ -9,6 +9,10 @@ func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
 	Layout.plan(sim)
+	# The first tools need both planks and iron. Supply the whole
+	# chain before the western workshops start competing for them.
+	var opening := ["saw","mine","foundry"]
+	for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=true
 	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,1,"post"]])
 	var expanded := false
 	assert(sim.can_build(Town.G.at(4,2),"market") != "")
@@ -27,6 +31,7 @@ func _init() -> void:
 			Layout.southern_road(sim)
 			for kind in ["curer","quartermaster"]:sim.s.sites[sim.of_kind(kind)].priority=true
 			Layout.develop(sim,[[-3,6,"terrace"]])
+			for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=false
 			expanded = true
 		if sim.s.feast_until > sim.s.tick:
 			assert(sim.rate("mine") >= 1.2)
@@ -48,6 +53,7 @@ func _init() -> void:
 		sim.s.sites[sim.of_kind("quartermaster")].priority=false
 		sim.s.sites[Town.G.at(-3,6)].priority=true
 		if families==3:
+			print("Three households served after %d district steps" % (tick+1))
 			sim.s.sites[Town.G.at(-3,6)].priority=false
 			complete = true
 			break
