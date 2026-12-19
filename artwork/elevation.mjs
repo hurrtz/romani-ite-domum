@@ -69,7 +69,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
   const [cols,rows]=home.size??[240,248]
   const scene=rgba(file,cols,rows)
   const omit=home.cable??home.trim
-  const {roof,bare=[],glass=[],lanterns=[],fire=[]}=home
+  const {roof,bare=[],glass=[],lanterns=[],fire=[],crag=[]}=home
   s.frame(id);turf(home.radius??47)
   const [sx,sy]=scales(home)
   const [u,v]=home.door??home.pivot
@@ -84,7 +84,8 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const top=roof.some(p=>inside(x,y,p))&&!bare.some(p=>inside(x,y,p))
     const bright=home.bright??(n===1&&pane?99:128)
     const flame=fire.some(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<1)
-    s.exposed=top
+    // A crag beside the building holds snow on its ledges, not as a roof.
+    s.exposed=top?true:!bare.some(p=>inside(x,y,p))&&crag.some(p=>inside(x,y,p))?4:false
     if(opacity>=216){
       if((pane&&light>bright)||(lamp&&light>118))s.exposed=2
       if(flame&&light>92)s.exposed=3

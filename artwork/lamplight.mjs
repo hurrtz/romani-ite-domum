@@ -16,10 +16,12 @@ export class Lamplight {
     const n=this.entries.length
     const out=this.masks.frame(n)
     const at=(x,y)=>(s.y+y)*s.width+s.x+x
+    // Glass is 2 and open fire 3. A crag (4) holds snow and gives no light.
+    const lit=layer=>layer===2||layer===3
     let visible=0
     for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
       const layer=s.layer[at(x,y)]
-      if(layer<2)continue
+      if(!lit(layer))continue
       const k=(s.y+y)*s.stride+(s.x+x)*4+1
       if(s.data[k+3]<216)throw new Error('Light outside a solid pane in '+site)
       const l=.47*s.data[k]+.45*s.data[k+1]+.08*s.data[k+2]
@@ -35,7 +37,7 @@ export class Lamplight {
       let best=82,centre
       for(let dx=-9;dx<=9;dx++)for(let dy=-9;dy<=9;dy++){
         const d=dx*dx+dy*dy
-        if(d>=best || s.layer[at(s.pivot[0]+x*2+dx,s.pivot[1]+y*2+dy)]<2)continue
+        if(d>=best || !lit(s.layer[at(s.pivot[0]+x*2+dx,s.pivot[1]+y*2+dy)]))continue
         centre=[x+dx*.5,y+dy*.5]
         best=d
       }

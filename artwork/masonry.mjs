@@ -9,7 +9,8 @@ export class Masonry extends Seasonal {
     super(w*2,h*2,cols,rows,pivot.map(n=>n*2))
   }
   // Seasonal records the visible material for each painted pixel.
-  // 0 is sheltered, 1 exposed to snow, 2 glass and 3 open fire.
+  // 0 is sheltered, 1 exposed to snow, 2 glass, 3 open fire and 4 bare
+  // rock that holds snow on its ledges.
   illuminated(paint,fire=false){
     const was=this.exposed
     this.exposed=fire?3:2

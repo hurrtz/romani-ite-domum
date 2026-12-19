@@ -5,6 +5,18 @@ import {Sheet, palette} from './pixels.mjs'
 const snow = palette('495968 5b7586 7791a1 93abba b2c9d0 d1e2e4 ebf7ef ffffe9')
 const grove = palette('172635 1e3741 304952 455e64 5b766f 798878 899580 92a290')
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x))
+// Broad drifts without a repeat. A sum of waves would dot the roofs.
+const knot=(i,j,key)=>{
+  let n=Math.imul(i*374761393+j*668265263+Math.round(key*977)|0,1274126177)
+  n^=n>>>15
+  return ((Math.imul(n,2246822519)>>>0)%10007)/10007
+}
+const ease=t=>t*t*(3-2*t)
+function cloud(x,y,key){
+  const i=Math.floor(x),j=Math.floor(y),fx=ease(x-i),fy=ease(y-j)
+  const a=knot(i,j,key),b=knot(i+1,j,key),c=knot(i,j+1,key),d=knot(i+1,j+1,key)
+  return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy-.5
+}
 
 export class Seasonal extends Sheet {
   constructor(w,h,cols,rows,pivot){
@@ -72,9 +84,16 @@ export class Seasonal extends Sheet {
           } else {
             color=grove[clamp(Math.floor(8.2*light+speckle),0,7)]
           }
+        }else if(this.layer[(top+y)*this.width+left+x]===4){
+          // Bare rock beside a building: snow settles on the lit ledges.
+          const ledge=light-bright(x,y+1)
+          if(light+ledge*.6+cloud(u/11,v/7,key)*.34+speckle*.2<.5)continue
+          color=snow[clamp(Math.floor(3.4+4.2*light+ledge*3+speckle),3,7)]
         }else{
-          if(localY>-6)continue
+          // A mapped roof carries snow at any height. Unmarked ledges
+          // near the ground stay clear.
           if(!exposed(x,y)){
+            if(localY>-6)continue
             // A narrow dusting on unmarked sills, fences and stone lintels.
             if(!above || this.data[k+7]<230 || this.data[k-1]<230 || light<.32 || drift<.12)continue
             color=snow[5]
@@ -94,7 +113,7 @@ export class Seasonal extends Sheet {
             const below=(last[x]-y)/density
             if(!lip && (below<reach || light<.16)) continue
             const edge=below<reach+1.1
-            const level=4.6+light*1.3+soft*.42+speckle*.6+(lip?1.3:0)-(edge?1.5:0)
+            const level=5.05+light*.5+cloud(u/19,v/12,key)*2.5+cloud(u/7,v/5,key+3)*.9+speckle*.2+(lip?1.2:0)-(edge?1.5:0)
             color=snow[clamp(Math.floor(level),2,7)]
           }
         }
