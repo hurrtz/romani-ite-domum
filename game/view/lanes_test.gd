@@ -121,11 +121,15 @@ func race(single_hall:bool) -> void:
 					assert(animal.distance_to(G.pos(cell))>40.,str([cell,G.pos(cell),animal,p]))
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
+	# A carrier now turns at the flag for the next load instead of
+	# walking to the middle of the road, so more of the people on the
+	# street are at a flag, where roads meet: 4.3% of them stand close
+	# and 2.0% are partly hidden in the single town, from 3.6% and 1.5%.
 	assert(samples > 30000 and teams > 1)
 	print(unchanged," full formations, ",samples," street samples, ",close," close, ",hidden," obscured")
 	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
 	print("Longest crossing ",peak," ticks")
-	assert(unchanged>=samples and close*25<samples and hidden*50<samples,str([samples,close,hidden]))
+	assert(unchanged>=samples and close*22<samples and hidden*45<samples,str([samples,close,hidden]))
 	assert(participants>41000 and overlaps*12<participants)
 	assert(obscured*25<participants and through*50<participants and peak<=10)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])
