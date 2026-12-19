@@ -34,6 +34,7 @@ export class Seasonal extends Sheet {
       const mast = kind==='house' && [14,15,17,18,19].includes(id)
       if(!foliage && !rock && (kind!=='scaffold'&&(kind!=='house'||mast)))continue
       const first=new Int16Array(this.w).fill(this.h)
+      const last=new Int16Array(this.w).fill(this.h)
       const index=(x,y)=>(top+y)*this.stride+(left+x)*4+1
       const exposed=(x,y)=>this.layer[(top+y)*this.width+left+x]===1
       const bright=(x,y)=>{
@@ -51,7 +52,8 @@ export class Seasonal extends Sheet {
         // Keep the drifts on their own roof when transparent margins grow.
         const u=x-this.pivot[0]+snowOrigin[0]
         const v=y-this.pivot[1]+snowOrigin[1]
-        const drift=Math.sin(u*.31-v*.21+key)+Math.cos(u*.17+v*.45+key*2.7)+.62*Math.sin(u*.9+v*.73+key*.69)
+        const soft=Math.sin(u*.31-v*.21+key)+Math.cos(u*.17+v*.45+key*2.7)
+        const drift=soft+.62*Math.sin(u*.9+v*.73+key*.69)
         const speckle=Math.sin(Math.floor(u*.5)*18+v*31+key*27)*.23
         let color
         if(rock){
@@ -77,13 +79,22 @@ export class Seasonal extends Sheet {
             if(!above || this.data[k+7]<230 || this.data[k-1]<230 || light<.32 || drift<.12)continue
             color=snow[5]
           }else{
-            if(!exposed(x,y-1))first[x]=y
+            if(!exposed(x,y-1)){
+              first[x]=y
+              let end=y
+              while(end+1<this.h-1&&exposed(x,end+1))end++
+              last[x]=end
+            }
             const d=(y-first[x])/density
             const lip=d<1.6+drift*.55
-            const sheet=.6+drift*.21+Math.sin((u+v*.6+key)*.13)*.38+speckle*.33
-            if(!lip && (sheet<.34 || light<.16)) continue
-            const eave=!exposed(x,y+1) || !exposed(x+1,y+1)
-            const level=3.68+light*3.4+drift*.3+speckle*.96+(lip?1.52:0)-(eave?1.14:0)
+            // One blanket from ridge to eave. The roof shows only where the
+            // snow has slipped from the lowest courses, never in patches.
+            const slope=(last[x]-first[x])/density
+            const reach=Math.min(slope*.2,1.2+drift*.5+speckle*1.6)
+            const below=(last[x]-y)/density
+            if(!lip && (below<reach || light<.16)) continue
+            const edge=below<reach+1.1
+            const level=4.6+light*1.3+soft*.42+speckle*.6+(lip?1.3:0)-(edge?1.5:0)
             color=snow[clamp(Math.floor(level),2,7)]
           }
         }
