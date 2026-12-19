@@ -368,7 +368,18 @@
       "width": 268,
       "height": 256,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Drawn at half size. Replaced on 2026-12-19."
+    },
+    {
+      "piece": "market-celt",
+      "date": "2026-12-19",
+      "image": "898460ad-a9d7-4359-be54-99901eb70115",
+      "seed": 99502,
+      "width": 240,
+      "height": 248,
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference"
     }
   ]
 }

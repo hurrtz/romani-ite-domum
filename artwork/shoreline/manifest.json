@@ -353,6 +353,15 @@
       "height": 292,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "light-celt",
+      "date": "2026-12-19",
+      "image": "4064a5f1-6c89-43b1-88fc-2e1724e24d57",
+      "seed": 99413,
+      "width": 300,
+      "height": 368,
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style. A stone at the foot was inpainted into fence and barrels (job 0259b020-8563-4b2b-a519-28ab2fde70bd, seed 99501, a 128 × 128 crop); the cut right and lower edges were completed by inpainting (jobs eb316739-b9e9-47dd-bf47-627eb88775ed, seed 99505, and a3ffa5bc-67ee-4675-8c40-a00c749f8fce, seed 99507) on a 349 × 384 canvas; 33 stray outline pixels of the old stone were cleared"
     }
   ]
 }

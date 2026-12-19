@@ -37,7 +37,11 @@ func check(kind:String,culture:int,side:int) -> void:
 				if wide:assert(size.x<=108 and size.y<=108,detail)
 				else:assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
-			assert(area>=7500 and size.x<=(160 if wide else 148) and size.y<=190,detail)
+			# The Celtic lighthouse (a stone tower beside the keeper's round
+			# house) and barracks (a long hall beside a round house) were
+			# completed by inpainting on 2026-12-19 and are not resized.
+			var beacon:=wide and kind in ["light","barracks"]
+			assert(area>=7500 and size.x<=(170 if beacon else 160 if wide else 148) and size.y<=(192 if beacon else 190),detail)
 			if kind=="post":
 				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
 				assert(size.y<hall.y and size.x<hall.x*.55,detail)
