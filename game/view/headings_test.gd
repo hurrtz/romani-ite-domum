@@ -43,11 +43,11 @@ class Walks extends Node2D:
 				"going_inside":false,"frame":Hunt.walk_frame(d,step,false)})
 			p.y+=54
 			Porters.laden(self,n,0,d,step,false,p)
-			Freight.parcel(self,"board",p+Porters.hold(d,step,false,self),Freight.across(v))
+			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v))
 			Porters.arm(self,n,0,d,step,false,p)
 			p.y+=54
 			Porters.laden(self,n,3,d,step,false,p)
-			Freight.parcel(self,"grain",p+Porters.hold(d,step,false,self),Freight.across(v))
+			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v))
 			Porters.arm(self,n,3,d,step,false,p)
 			p.y+=54
 			var rig:=driver(d)
@@ -91,9 +91,25 @@ func traffic() -> void:
 		assert(seen.size()==8)
 	Lens.turn=0
 
+# Surface and portrait use different scales. Test fractional positions
+# on both sides of a rounding boundary as well as a whole upright cycle.
+func parcels(on:CanvasItem) -> void:
+	for n in Pen.PEOPLE.size():
+		for slot in Pen.PORTERS.size():
+			for d in TURN:
+				for f in 12:
+					var foot:=Vector2(37.49,-4.51) if f%2 else Vector2(37.51,-4.49)
+					var point:=Porters.parcel_at(on,n,slot,d,f,foot)
+					if n==0 and slot in [0,1,3] and f<8:
+						assert(point-foot.round()==Porters.hold(d,0,false,on))
+					else:
+						assert(point==foot+Porters.hold(d,f,false,on))
+
 func run() -> void:
 	traffic()
+	parcels(null)
 	var parade:=Walks.new()
+	parcels(parade)
 	var capture:=album!="" and DisplayServer.get_name()!="headless"
 	if capture:
 		root.add_child(parade)
@@ -118,5 +134,5 @@ func run() -> void:
 			parade.queue_redraw()
 			await frame("walks"+str(n))
 	parade.free()
-	print("PASS eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
+	print("PASS braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
 	quit()

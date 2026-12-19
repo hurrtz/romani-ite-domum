@@ -41,8 +41,9 @@ function steady(s,start,label,id,frames,anchor=frames[0],free=false){
   // its rim and the one-pixel seam it can cast onto another surface.
   const limbs=new Sheet(s.w,s.h,8,1,pivot)
   const fixed=poseFor(id,anchor)
+  const braced=anchor.startsWith('carry/')
   for(const [f,name] of frames.entries()){
-    paint(poseFor(id,name),designs[id],free,fixed).stamp(limbs.frame(f),[6,7,8,9,10,11])
+    paint(poseFor(id,name),designs[id],free,fixed).stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
     limbs.rim(0xffdf8f,88)
   }
   const moving=(f,x,y)=>{
@@ -108,18 +109,26 @@ for(const id of carriers){
     if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d,id,
       Array.from({length:8},(_,phase)=>[action,d,phase].join('/')))
     const name=[action,d,f].join('/'),label=id+' '+name
-    const pose=poseFor(id,name)
+    const held=action==='carry'?0:f
+    const pose=poseFor(id,[action,d,held].join('/'))
     const single=action==='carry'||action==='lift'
     const rear=single&&[2,3,7].includes(d)
     const near=pose[d%2?'L':'R'].hand
     const palm=single?pose.L.hand.map((v,i)=>(v+pose.R.hand[i])/2):near
     // A parcel rests above the palms. A pole hangs below one hand.
-    const [x,y]=holds[action][d][f].map(v=>2*v)
+    const [x,y]=holds[action][d][held].map(v=>2*v)
     assert(Math.abs(palm[0]-x)<=.5,label+' lateral grip')
     assert(Math.abs(palm[1]-y)<=(single?3.5:2.5),label+' vertical grip')
     if(!single)assert(palm[1]<y,label+' pole under wrist')
 
     body.frame(cell);arm.frame(cell++)
+    if(action==='carry'&&!rear){
+      const offset=4*arm.w*f
+      for(let y=0;y<arm.h;y++){
+        const a=slot(arm,0,y),b=a+4*arm.w
+        assert(arm.data.subarray(a,b).equals(arm.data.subarray(a-offset,b-offset)),label+' shifting forearm')
+      }
+    }
     let visible=0,front=0,distance=Infinity
     for(let y=0;y<body.h;y++)for(let x=0;x<body.w;x++){
       const i=slot(body,x,y)
