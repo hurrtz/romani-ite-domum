@@ -201,8 +201,10 @@
     },
     {
       "piece": "market-aur",
-      "image": "f905e658-c0db-496e-aa75-987771d3e9de",
-      "seed": 1249603,
+      "image": "4c02ecdc-1b98-517b-ac73-27c6dcf00fbc",
+      "job": "23358d3a-e7e8-491e-b5b1-ac76b8eae5be",
+      "date": "2026-12-19",
+      "seed": 93005,
       "width": 252,
       "height": 240
     },

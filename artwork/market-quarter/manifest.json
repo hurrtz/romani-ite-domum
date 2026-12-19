@@ -369,8 +369,10 @@
     },
     {
       "piece": "stall-aur",
-      "image": "b254dd7b-a6a0-4de7-b73b-87b82bb708c6",
-      "seed": 983544,
+      "image": "332580a5-8c28-5d30-aeb6-b18d20950f4a",
+      "job": "e7c17523-5a4a-4614-a6f1-914c784f0210",
+      "date": "2026-12-19",
+      "seed": 93006,
       "width": 248,
       "height": 248
     },

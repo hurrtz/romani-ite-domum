@@ -33,8 +33,10 @@
     },
     {
       "piece": "post-aur",
-      "image": "c15b57b5-1920-45ab-b3ca-efee6e0e0566",
-      "seed": 425022,
+      "image": "473157bc-5921-50eb-ad8c-61ed8bcfb70e",
+      "job": "de588eb2-c221-43cc-ac72-7eefce0c2880",
+      "date": "2026-12-19",
+      "seed": 93007,
       "width": 252,
       "height": 300
     },
@@ -61,8 +63,10 @@
     },
     {
       "piece": "fort-aur",
-      "image": "0a4bff6d-82d2-4dbb-aff3-fd00ddc6ac77",
-      "seed": 940925,
+      "image": "b93a9283-1f4b-56c6-9154-e441f44825f8",
+      "job": "d925983d-e161-4305-a2d1-6eec5235b021",
+      "date": "2026-12-19",
+      "seed": 93022,
       "width": 300,
       "height": 300
     },
@@ -117,8 +121,10 @@
     },
     {
       "piece": "citadel-aur",
-      "image": "14cd655f-68ab-4ede-b65c-431a7bb4a4e2",
-      "seed": 941122,
+      "image": "34f29d8d-954b-5296-82ff-30f7a005b39e",
+      "job": "b04fe0cf-7650-4a81-84ef-b2088a0878a9",
+      "date": "2026-12-19",
+      "seed": 93001,
       "width": 340,
       "height": 340
     },

@@ -5,8 +5,10 @@
   "requests": [
     {
       "piece": "mill-aur",
-      "image": "2ea4aec1-5176-4efd-98bc-ee4470cc6a86",
-      "seed": 111959,
+      "image": "5be4a05a-594a-58e1-b696-dd11d54f4af5",
+      "job": "54c368d3-2aec-45af-bbc8-1b90816b3cca",
+      "date": "2026-12-19",
+      "seed": 93004,
       "width": 240,
       "height": 264
     },
@@ -117,8 +119,10 @@
     },
     {
       "piece": "light-aur",
-      "image": "66eb0a36-4ab6-4cd6-8cc7-240d3f89ec66",
-      "seed": 206752,
+      "image": "872996b1-e3a6-50c2-a11f-826082b4c497",
+      "job": "4bc727be-c42f-4629-824a-94e11c0d1a48",
+      "date": "2026-12-19",
+      "seed": 93003,
       "width": 252,
       "height": 320
     },
