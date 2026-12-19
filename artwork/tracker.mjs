@@ -1,11 +1,12 @@
 import {appendFileSync} from 'node:fs'
+import {cultures,look} from './identity.mjs'
 import {arrow,bow} from './archery.mjs'
 import {palette} from './pixels.mjs'
 import {Stage,worker,grip as fist,complexion,poses} from './stage.mjs'
 import {tau,sin,cos,ease,mix,round,point,at,actor,ink,oak,sun,light,wood} from './yard.mjs'
 
 const length=240,snap=27,posesForBow=32
-const s=new Stage(80,64,16,4*length/16,[40,49])
+const s=new Stage(80,64,16,cultures*length/16,[40,49])
 const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
 const role=15
@@ -111,8 +112,9 @@ function drawBow(n,f){
   })
 }
 
-for(let n=0;n<4;n++)for(let f=0;f<length;f++){
-  s.frame(n*length+f)
+for(let slot=0;slot<cultures;slot++)for(let f=0;f<length;f++){
+  const n=look(slot)
+  s.frame(slot*length+f)
   if(f<64)walk(n,Math.floor(f%32/8),f%8,f>=32)
   else if(f<88)inspect(n,(f-64)/23,f-64)
   else if(f<120)wrap(n,(f-88)/31,f-88,false)

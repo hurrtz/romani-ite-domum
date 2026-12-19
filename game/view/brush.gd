@@ -17,16 +17,16 @@ const SCONCE := Vector2(-4,-10)
 const MULES = preload("../art/mules.png")
 const FLAGS = preload("../art/flags.png")
 const HOUSES = [preload("../art/houses_atlas.gd"),preload("../art/houses_saffron_atlas.gd"),
-	preload("../art/houses_fjord_atlas.gd"),preload("../art/houses_jade_atlas.gd")]
+	preload("../art/houses_fjord_atlas.gd"),preload("../art/houses_jade_atlas.gd"),preload("../art/houses_celt_atlas.gd")]
 const BACKS = [preload("../art/houses_rear_atlas.gd"),preload("../art/houses_saffron_rear_atlas.gd"),
-	preload("../art/houses_fjord_rear_atlas.gd"),preload("../art/houses_jade_rear_atlas.gd")]
+	preload("../art/houses_fjord_rear_atlas.gd"),preload("../art/houses_jade_rear_atlas.gd"),preload("../art/houses_celt_rear_atlas.gd")]
 const FACADES = HOUSES + BACKS
 const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
-const SEAL := 7
+const SEAL := 8
 const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas.gd"),
-	preload("../art/fjord_atlas.gd"),preload("../art/jade_atlas.gd")]
+	preload("../art/fjord_atlas.gd"),preload("../art/jade_atlas.gd"),preload("../art/celt_atlas.gd")]
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
@@ -163,7 +163,7 @@ static func axle(sim, cell: int, fraction: float) -> int:
 	var phase: float=b.progress
 	if fraction>0 and phase>0 and sim.producing(cell):
 		phase+=fraction*sim.STEP*sim.rate(b.kind)
-	var span:=WHEEL.PER_BANK>>2
+	var span:int=WHEEL.PER_BANK/WHEEL.AXLES.size()
 	return span*sim.s.culture+floori(phase*16.0*span/sim.work_seconds(b))%span
 
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
@@ -180,7 +180,8 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		elevation(on,face,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
 	if cell>=0 and tint.a==1.0:
 		lamps(on,kind,pos,face,on.night,on.elapsed,cell)
-	if kind=="papermill" and cell>=0:
+	# A paper mill whose wheel is only painted (no measured axle) keeps it still.
+	if kind=="papermill" and cell>=0 and WHEEL.AXLES[culture]!=null:
 		Frames.draw(on,WHEEL,axle(on.model,cell,on.fraction),pos+WHEEL.AXLES[culture],1.0,tint)
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
@@ -309,7 +310,7 @@ static func cache(on: CanvasItem, id: int, step: int, point: Vector2, factor := 
 		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id+3)*size,size),Color(Color.WHITE,frost))
 
 static func relic(on: CanvasItem, id: int, point: Vector2, width := 72.0, tint := Color.WHITE) -> void:
-	var source := Rect2(Vector2(id%4,floori(id/4.0))*72,Vector2(72,72))
+	var source := Rect2(Vector2(id%3,floori(id/3.0))*72,Vector2(72,72))
 	var span := Vector2.ONE*width
 	on.draw_texture_rect_region(RELICS,Rect2((point-span*.5).round(),span),source,tint)
 

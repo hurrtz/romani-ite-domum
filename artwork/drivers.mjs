@@ -1,5 +1,6 @@
 import {Stage,worker,poses} from './stage.mjs'
 import {round,sin,cos} from './yard.mjs'
+import {banks} from './identity.mjs'
 
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 const steps=96
@@ -36,6 +37,6 @@ export function drivers(noses){
       s.rim(0xffdf8f,101)
     }
   }
-  s.save('drivers',['','_saffron','_fjord','_jade'])
+  s.save('drivers',banks)
   return fingers
 }

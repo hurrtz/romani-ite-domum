@@ -126,7 +126,7 @@ func _init() -> void:
 	assert(Pen.GOODS.get_size()==Vector2(4,Pen.ITEMS.size()/4.0)*Pen.ICON)
 	for good in preload("../core/catalog.gd").GOODS:
 		assert(Pen.ITEMS.count(good)==1,good)
-	assert(Pen.FLAGS.get_size()==Vector2(96*8,96*4))
+	assert(Pen.FLAGS.get_size()==Vector2(96*8,96*Pen.HOUSES.size()))
 	assert(Pen.MULES.get_size()==Vector2(128*24,112*8))
 	var tether = preload("../art/tether.gd")
 	for points in [tether.RING,tether.MUZZLE]:
@@ -141,8 +141,8 @@ func _init() -> void:
 	for gear in [Fleet.GEAR,preload("slipway.gd").GEAR]:
 		check_sheet(gear,Vector2(80,64),Vector2(40,49))
 	check_sheet(Fleet.BUILD,Fleet.FRAME,Fleet.PIVOT)
-	assert(Fleet.BUILD.PER_BANK==144 and Fleet.BUILD.TEXTURES.size()==8)
-	assert(Fleet.BUILD.TACKLES.size()==512)
+	assert(Fleet.BUILD.PER_BANK==144 and Fleet.BUILD.TEXTURES.size()==2*Pen.HOUSES.size())
+	assert(Fleet.BUILD.TACKLES.size()==128*Pen.HOUSES.size())
 	for i in Fleet.BUILD.TACKLES.size():
 		var pin=Fleet.BUILD.TACKLES[i]
 		var frame:=i%64

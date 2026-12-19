@@ -1,5 +1,6 @@
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {shaft,rivet,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,tau} from './yard.mjs'
+import {banks} from './identity.mjs'
 
 const s=new Stage(64,58,16,6*4*4,[32,49])
 const roles=[6,1,10,4,13,7]
@@ -80,4 +81,4 @@ for(let n=0;n<4;n++)for(const [slot,id] of roles.entries())for(let d=0;d<4;d++){
     s.rim(0xffdf8f,101)
   }
 }
-s.save('builders',['','_saffron','_fjord','_jade'])
+s.save('builders',banks)

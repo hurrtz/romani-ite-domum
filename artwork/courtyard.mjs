@@ -26,10 +26,16 @@ const homes=[
     bare:[[134,9,155,9,155,47,145,54,134,48]],
     glass:[[48,150,6,7,.54],[99,163,6,9,.45],[116,170,6,9,.45],[97,114,6,8,.45],[113,121,6,8,.45]],
     lanterns:[[26,125],[135,121],[150,170],[212,149],[213,90]]
+  },{
+    // A round house of stone and wattle under one cone of thatch, with a
+    // gabled wing. The picture is 256×264.
+    name:'celt',size:[256,264],pivot:[163,205],chimney:[60,84],door:[221,225,8.25,22,0.3],
+    roof:[[155,3,163,3,200,20,230,40,245,60,253,75,250,85,240,95,200,118,160,125,120,118,85,103,65,85,63,70,80,48,110,25,140,8],[22,117,70,95,73,98,73,140,65,160,52,172,45,160,35,140,25,125],[22,117,3,137,8,141,25,124]],
+    glass:[[210,132,9,12,-0.3,24],[97,188,8,11,0.3,24],[27,175,9,9,0.3,24],[89,124,7,14,0.3,24]]
   }
 ]
 
 export function courtyard(s,id,n,turf,window,smoke){
-  const home=homes[n]
+  const home=homes[s.culture??n]
   elevation(s,id,n,turf,window,smoke,'homes/'+home.name+'.png',home)
 }

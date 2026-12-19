@@ -1,5 +1,5 @@
 import {street,points,local,proportion,measured} from './street.mjs'
-import {scales} from './elevation.mjs'
+import {scales,everyone} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
 // A palisade and a shield distinguish the outlying picket from a home.
@@ -207,7 +207,7 @@ export function torch(s,home,window,sides=[-1,1]){
   }
 }
 
-export const castles={fort:forts,citadel:citadels}
+export const castles={fort:everyone('fort',forts),citadel:everyone('citadel',citadels)}
 
 const range=measured('barracks',barracks).map(home=>proportion('barracks',home))
 export const aim=range.map(home=>local(home,home.target))

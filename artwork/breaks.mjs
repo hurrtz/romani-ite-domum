@@ -1,6 +1,7 @@
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {head} from './folk.mjs'
 import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './yard.mjs'
+import {banks} from './identity.mjs'
 
 // Props follow the actual hand at the finer grid used for faces.
 const s=new Stage(48,52,16,12*4*4,[24,44])
@@ -113,4 +114,4 @@ for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
     s.rim(0xffdf8f,101)
   }
 }
-s.save('breaks',['','_saffron','_fjord','_jade'])
+s.save('breaks',banks)

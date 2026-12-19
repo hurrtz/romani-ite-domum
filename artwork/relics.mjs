@@ -2,7 +2,8 @@
 // Atlas order matches Landmarks.RELICS. A find from home is never offered.
 import { Sheet, palette } from './pixels.mjs'
 
-const s = new Sheet(72, 72, 4, 2, [36,36])
+// Eight relics and the seal, three to a row.
+const s = new Sheet(72, 72, 3, 3, [36,36])
 const ink=0x291e34, edge=0x462536, white=0xfff8d3
 const gold=palette('622b30 ac5225 e58e32 ffc857 ffe88a fff7be')
 const silver=palette('272641 414366 617192 839fb1 b2d7d6 eafbe6')
@@ -250,6 +251,30 @@ function jade(){
   stone(13,-14,3,3,sea)
   flash(-17,-12)
 }
+// A neck ring of twisted bronze, open at the front, with two round
+// terminals. The twist is drawn as alternating light and dark strands.
+function torc(){
+  const ring=(t,r=1)=>[Math.round(Math.cos(t)*24*r),Math.round(Math.sin(t)*19*r)-3]
+  const gap=.62, from=Math.PI*.5+gap, to=Math.PI*2.5-gap, steps=64
+  const at=i=>from+(to-from)*i/steps
+  for(let i=0;i<=steps;i++){const [x,y]=ring(at(i));s.ellipse(x,y,5,5,ink)}
+  for(let i=0;i<=steps;i++){const [x,y]=ring(at(i));s.ellipse(x,y,4,4,copper[1])}
+  for(let i=0;i<=steps;i++){
+    const t=at(i),[x,y]=ring(t)
+    s.ellipse(x,y-1,3,2,[copper[3],copper[2],gold[2],copper[4]][i%4])
+  }
+  for(let i=1;i<steps;i+=3){
+    const t=at(i),[x,y]=ring(t),[u,v]=ring(t+.06)
+    s.line(x-1,y-2,u+1,v,gold[4])
+  }
+  for(const t of [from-.05,to+.05]){
+    const [x,y]=ring(t)
+    stone(x,y+1,7,7,copper)
+    s.ellipse(x,y+1,3,3,copper[1])
+    stone(x,y,2,2,gold)
+  }
+  flash(-15,-20)
+}
 function seal(){
   for(const d of [-1,1]){
     s.flip=d
@@ -277,7 +302,7 @@ function seal(){
   stone(0,-4,5,5,sea)
   flash(-14,-21)
 }
-for (const [i,draw] of [amber,ledger,bell,sun,sash,whale,jade,seal].entries()) {
+for (const [i,draw] of [amber,ledger,bell,sun,sash,whale,jade,torc,seal].entries()) {
   s.frame(i)
   draw()
 }

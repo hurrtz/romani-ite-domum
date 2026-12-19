@@ -1,4 +1,5 @@
 import {street,local} from './street.mjs'
+import {everyone} from './elevation.mjs'
 import {clothesline} from './textiles.mjs'
 import {torch} from './garrison.mjs'
 
@@ -129,7 +130,7 @@ const quarry=[
 
 // The crane jibs stay in the house. Leave the space below each
 // pulley clear for a working line, a sling and one full-size block.
-export const pulleys=quarry.map(q=>local(q,q.pulley))
+export const pulleys=everyone('quarry',quarry).map(q=>local(q,q.pulley))
 
 // A continuous roof and a working double door at the end of each barn.
 const farm=[

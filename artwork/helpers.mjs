@@ -1,7 +1,8 @@
 import {Stage} from './stage.mjs'
 import {actor,beam,rivet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos} from './yard.mjs'
+import {cultures,look} from './identity.mjs'
 
-const s=new Stage(80,64,16,24,[40,49])
+const s=new Stage(80,64,16,6*cultures,[40,49])
 const teal=0x218687,sky=0x78dfd7
 function bellows(n,f){
   const u=f*tau/16
@@ -116,10 +117,10 @@ function kitchen(n,f){
   })
 }
 
-for(let n=0;n<4;n++)for(const [id,job] of [bellows,spin,weigh,serve,rope,kitchen].entries()){
+for(let slot=0;slot<cultures;slot++)for(const [id,job] of [bellows,spin,weigh,serve,rope,kitchen].entries()){
   for(let f=0;f<16;f++){
-    s.frame((n*6+id)*16+f)
-    job(n,f)
+    s.frame((slot*6+id)*16+f)
+    job(look(slot),f)
     s.rim(0xffdf8f,101)
   }
 }

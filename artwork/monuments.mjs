@@ -39,15 +39,24 @@ const works=[
       [30,164,59,139,92,168,61,181],[257,148,286,118,309,146,283,171],
       [138,218,162,204,185,225,164,234]
     ],{lanterns:[[167,145],[162,197]]}]
+  ],[
+    // The Celts' standing stones stand here and at their Hall, nowhere else.
+    ['stonecircle',200,282,7,22,[
+      [224,146,244,146,241,160,277,180,300,205,298,220,270,233,233,238,195,234,165,222,162,205,180,185,215,162,224,158]
+    ]],
+    ['grove',176,238,9,24,[
+      [176,95,150,105,125,120,108,140,103,155,110,170,140,182,176,188,212,182,240,170,248,155,243,138,225,120,200,105]
+    ]]
   ]
 ]
 
 export const civicFrames=Object.fromEntries(works.flatMap(pair=>pair.map(([key],slot)=>[key,slot])))
 export function monuments(s,start,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'monuments')
-  for(const [index,[kind,x,y,w,h,roof,details]] of works[n].entries()){
+  const culture=s.culture??n
+  for(const [index,[kind,x,y,w,h,roof,details]] of works[culture].entries()){
     const home={pivot:[x-48,y-24],door:[x,y,w,h,.47],roof,...details}
-    place(start+index,kind,[336,332],66,{[n]:home})
+    place(start+index,kind,[336,332],66,{[culture]:home})
     if(!home.lanterns)torch(s.frame(start+index),home,window)
   }
 }

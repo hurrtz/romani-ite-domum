@@ -1,9 +1,9 @@
 import {reseed} from './pixels.mjs'
-import {elevation,local,proportion,measured} from './elevation.mjs'
+import {elevation,local,proportion,measured,measures,picture,row} from './elevation.mjs'
 import {shopBack} from './shopbacks.mjs'
+import {shores} from './identity.mjs'
 
 export const villagePlots=new Set()
-const shores=['aur','saffron','fjord','jade']
 export {local,proportion,measured}
 export function points(rows,key){
   const vectors=rows.map(home=>'Vector2('+local(home,home[key]).join(', ')+')')
@@ -13,15 +13,18 @@ export function points(rows,key){
 // A group of shops shares one atlas and one shore. Link a name to its
 // numbered frame and to measurements in its native image. Reseed per site
 // so a change in one garden does not move scatter on an adjacent plot.
+// The stage names the community (s.culture); n is the look it wears.
 export function street(s,n,turf,window,smoke,pennant,folder){
+  const culture=s.culture??n
   return function place(id,kind,size,radius,variants){
     villagePlots.add(kind)
-    const home=proportion(kind,{size,radius,...variants[n]})
+    const source=picture(folder,kind,culture)
+    const home=proportion(kind,{size,radius,...row(folder,kind,variants,culture)})
+    if(measures[source])Object.assign(home,measures[source])
     const [x,y]=home.pivot
     if(!Number.isInteger(x+y)||x<=0||y<=0||x>=home.size[0]||y>=home.size[1])
-      throw Error('Bad pivot for '+kind+' '+shores[n])
+      throw Error('Bad pivot for '+kind+' '+shores[culture])
     reseed(299*id)
-    const source=folder+'/'+kind+'-'+shores[n]+'.png'
     const fit=elevation(s,id,n,turf,window,smoke,source,home)
     if(s.rear&&fit&&!home.back)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
     for(const mast of home.masts??[])pennant(...local(home,mast).map(Math.round))

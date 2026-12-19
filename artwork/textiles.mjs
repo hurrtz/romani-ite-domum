@@ -1,5 +1,6 @@
 import {Sheet,palette,tint} from './pixels.mjs'
 import {pack} from './atlas.mjs'
+import {cultures,look} from './identity.mjs'
 
 const indigo=0x4562a3, jade=0x2a8676, cream=0xf6dca3, russet=0xc94a32
 const dyes=[russet,indigo,jade,0xe73932]
@@ -83,9 +84,10 @@ export function clothesline(s,type,n){
 }
 
 export function washing(){
-  const s=new Sheet(208,128,16,32,[104,90])
-  for(let n=0;n<4;n++)for(let row=0;row<8;row++)for(let f=0;f<16;f++){
-    s.frame((n*8+row)*16+f)
+  const s=new Sheet(208,128,16,8*cultures,[104,90])
+  for(let slot=0;slot<cultures;slot++)for(let row=0;row<8;row++)for(let f=0;f<16;f++){
+    const n=look(slot)
+    s.frame((slot*8+row)*16+f)
     if(!row)across(s,n,0,2,f)
     else if(row===7)across(s,n,2,4,f)
     else across(s,n,1,row,f)

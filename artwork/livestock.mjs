@@ -1,5 +1,6 @@
 import {Stage} from './stage.mjs'
 import {actor,at,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,ease,mix} from './yard.mjs'
+import {banks} from './identity.mjs'
 
 const blue=0x187cac,aqua=0x51d4ec,foam=0xebffff
 export const oats=0xf5b451,flax=0xfcc170
@@ -117,5 +118,5 @@ export function resting(name,count,nations,draw){
     draw(s,n,f,f/count)
     s.rim(0xffdf8f,101)
   }
-  s.save(name,['','_saffron','_fjord','_jade'].slice(0,nations))
+  s.save(name,nations>1?banks:[''])
 }
