@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Rebuild the three road rigs only when the skeleton or requested gestures change.
+set -eu
+cd "${0:h}/.."
+root=$PWD
+blender="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+[[ -x $blender && -f "${ALDER_RIG:-}" ]] || { print -u2 'Set BLENDER and ALDER_RIG (Body Mechanics Rigs.blend)'; exit 1; }
+mkdir -p build
+work=$(mktemp -d "$root/build/motion.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/game/art"
+for sheet in people breaks; do
+  (cd "$work" && ALDER_FOLK_WANTED="$work/poses" ALDER_FOLK_EVERY=1 node "$root/artwork/$sheet.mjs")
+done
+for id in 0 1 2; do
+  FOLK_CELL=96,96,48,86,3.5 "$blender" -b --factory-startup --disable-autoexec "$ALDER_RIG" -t 2 \
+    --python-exit-code 1 -P "$root/artwork/models/carrier_motion.py" -- "$work" "$id"
+done
+cp "$work"/*.motion artwork/carriers/

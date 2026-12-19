@@ -84,6 +84,8 @@ Run `scripts/render-folk` after a scene asks for a new pose. It lists what all s
 
 **Decision · 2026-12-19.** Give the first three road designs (residents 1, 0 and 2 in the art catalogue) a stronger silhouette and a warm ink contour. Study the silver bun and teal pleats, curled beard and madder tunic, and wine cap and ochre tunic in the three original PixelLab references. Keep visible features anchored to the body through each turn and crouch. Use the same articulated pose as the Blender animation. The new pass replaces the plain surface render for these carriers. Keep the existing person slots, ground scale, flag contacts and hand layers. The trade-off is a separate art pass to maintain while we evaluate these three characters.
 
+Rebuild the small motion files with [scripts/pose-carriers](../scripts/pose-carriers) and the same external `ALDER_RIG` as the other people. The [Blender export](models/carrier_motion.py) uses the dressed rig's solved joints for the requested gestures and the four load clips. It records camera-space positions and local axes in compressed JSON, keyed by the exact scene request or clip, direction and frame. The rig stays outside the game. Keep the [reference IDs](carriers/references.json) and pixel palettes independent from the motion so a colour edit needs no new pose or generation.
+
 **Open question.** Can a player track all three by their shape and dress in a crowd, even at normal zoom? Check on a busy road before rolling this treatment out to the other residents.
 
 ## Settlements
