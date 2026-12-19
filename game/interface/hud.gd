@@ -496,11 +496,35 @@ func build_panel() -> void:
 			centered("Free", Rect2(card.position.x,y+184,card.size.x,26),14,MINT)
 		else:
 			var slot := minf(51.0,(w-5)/cost.size())
-			var start := mid - cost.size()*slot/2
+			var crowded := false
 			for good in cost:
-				Pen.icon(self, good, Vector2(start+10,y+198),22)
-				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
-				start += slot
+				if 26.0+length_of(str(cost[good]),15,heavy)>slot:crowded=true
+			if crowded:
+				# Four costs, or a cost in two figures, on a narrow card: set
+				# each symbol against its own number and shrink the row to
+				# fit, so no number hides under the next symbol.
+				var size := 20.0
+				var pt := 14
+				var row := 0.0
+				while true:
+					row=5.0*(cost.size()-1)
+					for good in cost:
+						row+=roundf(size*1.17)+1.0+length_of(str(cost[good]),pt,heavy)
+					if row<=card.size.x-8.0 or size<=14.0:break
+					size-=2.0
+					pt=maxi(12,pt-1)
+				var left := mid-row*.5
+				for good in cost:
+					var symbol := roundf(size*1.17)
+					Pen.icon(self,good,Vector2(left+symbol*.5,y+198),size)
+					write(str(cost[good]),left+symbol+1.0,y+203,pt,GOLD if totals[good] >= cost[good] else ORANGE,heavy)
+					left+=symbol+1.0+length_of(str(cost[good]),pt,heavy)+5.0
+			else:
+				var start := mid - cost.size()*slot/2
+				for good in cost:
+					Pen.icon(self, good, Vector2(start+10,y+198),22)
+					write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
+					start += slot
 		if issue:plate(card.grow(-1),Color("0f252697"))
 		SiteMark.draw(self,card.position+Vector2(17,17),needs,1.,true)
 		if focused:
