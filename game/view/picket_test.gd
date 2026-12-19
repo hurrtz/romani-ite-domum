@@ -8,7 +8,7 @@ const Book = preload("../core/catalog.gd")
 func run() -> void:
 	start()
 	var sim=game.sim
-	assert(game.world.roads.STONES.get_size()==Vector2(4*48,48))
+	assert(game.world.roads.STONES.get_size()==Vector2(Atlas.People.NAMES.size()*48,48))
 	var previous_cost:=0
 	var previous_radius:=0.0
 	var first_reach:=0.0
