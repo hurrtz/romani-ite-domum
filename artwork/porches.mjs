@@ -1,6 +1,7 @@
 import {Stage} from './stage.mjs'
 import {actor,beam,shaft,ink,wood,oak,sun,light,iron,silver,shine,round,sin,cos,ease,point,tau} from './yard.mjs'
 import {table} from './shopfloor.mjs'
+import {banks} from './identity.mjs'
 
 const cast=[16,2,13]
 const sea=0x218b83,foam=0xa7ffc0
@@ -201,4 +202,4 @@ for(let n=0;n<4;n++)for(let row=0;row<rows;row++)for(let f=0;f<32;f++){
   else (row<18?book:yarn)(s,n,row%3,f,f/32)
   s.rim(0xffdf8f,101)
 }
-s.save('porches',['','_saffron','_fjord','_jade'])
+s.save('porches',banks)

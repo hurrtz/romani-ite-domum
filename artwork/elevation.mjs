@@ -1,18 +1,57 @@
 import {rgba} from './source.mjs'
 import {furnish} from './appendix.mjs'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
+import {shores,look,cultures} from './identity.mjs'
 
 // Measurements taken again on a redrawn picture: its door, windows, lamps,
 // roofs, chimney and yard props, by source file. They replace the values
 // of the module's table when the facade is drawn.
-const measures=JSON.parse(readFileSync(new URL('./measures.json',import.meta.url),'utf8'))
+export const measures=JSON.parse(readFileSync(new URL('./measures.json',import.meta.url),'utf8'))
 // Points exported for the game (beacons, fire mouths, pulleys) must follow
 // the picture that is drawn: merge each shore's measured entry into its row.
-const shores=['aur','saffron','fjord','jade']
 const named=new Map(Object.entries(measures).map(([file,entry])=>[file.split('/').pop(),entry]))
-export function measured(kind,rows){
-  return rows.map((home,n)=>({...home,...(named.get(kind+'-'+shores[n]+'.png')??{})}))
+
+// A community without a picture of its own for a kind stands in the
+// picture of the look it wears (the Celts in Aurelia's) until one is drawn.
+export function picture(folder,kind,culture,separator='-'){
+  const own=folder+'/'+kind+separator+shores[culture]+'.png'
+  if(existsSync(new URL(own,import.meta.url)))return own
+  return folder+'/'+kind+separator+shores[look(culture)]+'.png'
 }
+
+// A row borrowed from another community's picture keeps only what is not
+// measured in pixels of that picture: its lot radius. The picture of its
+// own brings everything else through measures.json.
+export function borrow(home){
+  return 'radius' in home?{radius:home.radius}:{}
+}
+
+// The row of one community: its own, or the row of its look, emptied
+// when it has a picture of its own to measure.
+export function row(folder,kind,rows,culture,separator='-'){
+  if(rows[culture])return rows[culture]
+  const base=rows[look(culture)]
+  return picture(folder,kind,culture,separator)===picture(folder,kind,look(culture),separator)?base:borrow(base)
+}
+
+// Every community's row with its picture's measurements merged in, for
+// points exported to the game (beacons, fire mouths, pulleys).
+export function measured(kind,rows){
+  return shores.map((shore,n)=>{
+    const own=named.get(kind+'-'+shore+'.png')
+    if(rows[n])return {...rows[n],...(own??{})}
+    const base=rows[look(n)]
+    return own?{...borrow(base),...own}:{...base,...(named.get(kind+'-'+shores[look(n)]+'.png')??{})}
+  })
+}
+
+// Rows for every community without the measurements of the four drawn
+// looks, as the tables stand: only a borrowed row takes its picture's.
+export function everyone(kind,rows){
+  const all=measured(kind,rows)
+  return all.map((home,n)=>rows[n]??home)
+}
+export {cultures}
 
 // Register doors, roof snow, lamp light, furnaces and smoke using the same
 // pivot as the source illustration. All input coordinates are native pixels

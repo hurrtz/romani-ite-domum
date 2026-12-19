@@ -25,7 +25,7 @@ func run() -> void:
 	assert(mix.track==0 and length>500)
 	mix.select_song(3)
 	assert(mix.SCORE[mix.track][0]=="Silk River")
-	mix.select_song(4)
+	mix.select_song(mix.HOMEWATERS)
 	for i in 200:
 		mix.mix_frame(0.1,false,false)
 	assert(mix.song.volume_db == -15 and mix.rain.volume_db == -80)

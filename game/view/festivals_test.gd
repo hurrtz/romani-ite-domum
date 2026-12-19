@@ -16,8 +16,10 @@ func run() -> void:
 	await check("rematch",pair.cell,[15,40,64,90,111])
 	assert(game.sim.s.mission.rounds==[false,true,false,true,true])
 	home("medal")
-	# A mixed team of six against the strongest available hosts.
-	pair = Partner.meet(game.sim,3,2,"citadel")
+	# A mixed team of six against the strongest available hosts. On a
+	# Celtic island the third neighbour is the Fjord village, whose third
+	# order brings an extra mule.
+	pair = Partner.meet(game.sim,4,2,"citadel")
 	Partner.ally(game.sim,pair)
 	for i in 3:
 		begin(pair,"games",6)

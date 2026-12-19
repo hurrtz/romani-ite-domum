@@ -23,7 +23,7 @@ const TOPICS := [
 	["pennant","Cloth & dyes","A parade in your colours"],
 	["compass","Sea charts","A needle under glass"],
 	["rosette","Island fairs","Invite the four shores"],
-	["treaty","Four peoples","People of the four shores"],
+	["treaty","Five peoples","The peoples of the strait"],
 	["barter","New voyages","Campaign and free play"],
 	["book","Controls","Around the island"]
 ]
@@ -264,17 +264,20 @@ static func spread(on, p: Vector2, culture: int, entry: Array) -> void:
 	on.lines(entry[3],p.x+191,p.y+75,613,18,on.IVORY,25)
 
 static func peoples(on, p: Vector2, home: int) -> void:
+	# Every community shares the page that once held four rows of 139.
+	var pitch := 556.0/Peoples.NAMES.size()
+	var h := pitch-10
 	for i in Peoples.NAMES.size():
-		var a := p+Vector2(0,i*139)
-		on.plate(Rect2(a,Vector2(830,127)),on.JADE if i==home else on.OCEAN)
-		Pen.miniature(on,"hall",i,Rect2(a+Vector2(7,4),Vector2(116,104)))
-		Pen.person(on,i,6,0,Pen.Pose.GREET,3,a+Vector2(119,96),1.75)
-		on.write(Peoples.NAMES[i],a.x+158,a.y+36,21,on.GOLD,on.display)
-		on.write(Peoples.HERITAGE[i],a.x+352,a.y+35,16,on.FAINT,on.heavy)
-		on.write(Peoples.DESCRIPTIONS[i],a.x+158,a.y+68,17,on.IVORY)
-		on.write("25% faster",a.x+698,a.y+68,16,on.MINT,on.heavy)
+		var a := p+Vector2(0,i*pitch)
+		on.plate(Rect2(a,Vector2(830,h)),on.JADE if i==home else on.OCEAN)
+		Pen.miniature(on,"hall",i,Rect2(a+Vector2(7,4),Vector2(h+12,h-8)))
+		Pen.person(on,i,6,0,Pen.Pose.GREET,3,a+Vector2(124,h-6),1.5)
+		on.write(Peoples.NAMES[i],a.x+158,a.y+h*.36,21,on.GOLD,on.display)
+		on.write(Peoples.HERITAGE[i],a.x+352,a.y+h*.36-1,16,on.FAINT,on.heavy)
+		on.write(Peoples.DESCRIPTIONS[i],a.x+158,a.y+h*.36+30,17,on.IVORY)
+		on.write("25% faster",a.x+698,a.y+h*.36+30,16,on.MINT,on.heavy)
 		if i==home:
-			on.write("Here",a.x+698,a.y+35,16,on.GOLD,on.heavy)
+			on.write("Here",a.x+698,a.y+h*.36-1,16,on.GOLD,on.heavy)
 
 static func shortcuts(on, p: Vector2) -> void:
 	for i in SHORTCUTS.size():

@@ -8,8 +8,12 @@ const SCORE := [
 	["Indigo Tide",preload("indigo.mp3"),1.8],
 	["The Long Snow",preload("longsnow.mp3"),0.0],
 	["Silk River",preload("silkriver.mp3"),0.4],
+	# Placeholder: the Celts hear Aurelia's song until they have their own.
+	["Sunlit Arcades",preload("arcades.mp3"),-0.4],
 	["Homewaters",preload("homewaters.mp3"),0.0]
 ]
+# One song per community comes first. The title screen plays Homewaters.
+const HOMEWATERS := 5
 const NIGHT = preload("moonbay.mp3")
 const COVE = preload("cove.mp3")
 const RAIN = preload("rain.mp3")

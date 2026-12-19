@@ -173,7 +173,7 @@ func _ready() -> void:
 		var opening := "village"
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--culture="):
-				next_culture = clampi(arg.trim_prefix("--culture=").to_int(),0,3)
+				next_culture = clampi(arg.trim_prefix("--culture=").to_int(),0,Sim.Communities.NAMES.size()-1)
 			if arg.begins_with("--scenario="):
 				opening = arg.trim_prefix("--scenario=")
 			if arg.begins_with("--island="):

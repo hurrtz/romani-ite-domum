@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {rgba} from './source.mjs'
 import {packSeparate} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
-import {lineages} from './identity.mjs'
+import {lineages,banks} from './identity.mjs'
 
 // Carriers under a load are rendered from the same posed 3D models as
 // everybody else. A load remains the game's own drawing: keep its place
@@ -11,12 +11,12 @@ const source=JSON.parse(readFileSync(new URL('porters/sources.json',import.meta.
 const [w,h]=source.cell
 const columns=source.clips.reduce((sum,[,frames])=>sum+frames,0)
 const first=Object.fromEntries(source.clips.map(([name],i)=>[name,source.clips.slice(0,i).reduce((sum,[,frames])=>sum+frames,0)]))
-const banks=lineages.map(line=>{
+const rendered=lineages.map(line=>{
   const bank=source.sheets[line.file]
   if(!bank)throw new Error('No carriers rendered for '+line.file)
   return bank
 })
-const people=banks[0].people.length
+const people=rendered[0].people.length
 const rows=people*source.directions.length
 
 function fill(file,rim){
@@ -28,9 +28,8 @@ function fill(file,rim){
   if(rim)for(let i=0;i<columns*rows;i++){sheet.frame(i);sheet.rim(0xffdf8f,88)}
   return sheet
 }
-const suffixes=lineages.map((line,n)=>n?'_'+line.file:'')
-packSeparate(n=>fill(banks[n].bodies,true),'porters',source.density,suffixes)
-packSeparate(n=>fill(banks[n].near,false),'porter_arms',source.density,suffixes)
+packSeparate(n=>fill(rendered[n].bodies,true),'porters',source.density,banks)
+packSeparate(n=>fill(rendered[n].near,false),'porter_arms',source.density,banks)
 
 // A single carrier holds a parcel in both arms. A crew carries a
 // pole or a log in the hand nearest the viewer. Twelve places each:

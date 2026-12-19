@@ -1,5 +1,5 @@
 import {shopBack} from './shopbacks.mjs'
-import {elevation,proportion} from './elevation.mjs'
+import {elevation,proportion,picture,row,measures} from './elevation.mjs'
 
 // The four elevations of each workshop use native 240 × 248 artwork.
 // Measure the floor and contact point in source pixels. The two door
@@ -368,14 +368,15 @@ const civicDistrict={
   ]
 }
 
-const shores=['aur','saffron','fjord','jade']
 const places={...printDistrict,...clothDistrict,...metalsDistrict,...civicDistrict}
 export const businesses=Object.keys(places)
 export const mills=places.papermill
 export function district(s,start,n,turf,window,smoke){
+  const culture=s.culture??n
   for(const [index,name] of businesses.entries()){
-    const data=proportion(name,places[name][n])
-    const path='district/'+name+'_'+shores[n]+'.png'
+    const path=picture('district',name,culture,'_')
+    const data=proportion(name,row('district',name,places[name],culture,'_'))
+    if(measures[path])Object.assign(data,measures[path])
     const gate=elevation(s,start+index,n,turf,window,smoke,path,data)
     if(s.rear)shopBack(s,gate.door,gate.width,n,gate.slope,name)
   }

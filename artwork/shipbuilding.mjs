@@ -2,15 +2,15 @@ import {appendFileSync} from 'node:fs'
 import {Stage} from './stage.mjs'
 import {packSeparate} from './atlas.mjs'
 import {hull} from './hull.mjs'
+import {banks,look} from './identity.mjs'
 
 // A berth stays on one bearing from laying the keel to launch. Decode
 // only that angle and nation, including the first sheets of full sail.
 const tackles=[]
-const labels=['','_saffron','_fjord','_jade']
 packSeparate(id=>{
   const s=new Stage(208,192,8,18,[104,151])
   s.embed=true                // the ship keeps its size: anybody aboard is put there smaller
-  const heritage=id>>1, bearing=id%2?.5:-.5
+  const heritage=look(id>>1), bearing=id%2?.5:-.5
   for(let i=0;i<144;i++){
     s.frame(i)
     const type=i<64?5:i<128?6:7
@@ -20,8 +20,8 @@ packSeparate(id=>{
   }
   s.pivot=s.pivot.map(n=>2*n)
   return s
-},'shipbuilding',2,labels.flatMap(label=>[label,label+'_south']))
+},'shipbuilding',2,banks.flatMap(label=>[label,label+'_south']))
 
 // Pick up the rigger's working line at the same pin as the artwork.
 appendFileSync('game/art/shipbuilding_atlas.gd','\nconst TACKLES := [\n'+
-  Array.from({length:64},(_,i)=>'\t'+tackles.slice(i*8,(i+1)*8).join(',')).join(',\n')+'\n]\n')
+  Array.from({length:tackles.length/8},(_,i)=>'\t'+tackles.slice(i*8,(i+1)*8).join(',')).join(',\n')+'\n]\n')

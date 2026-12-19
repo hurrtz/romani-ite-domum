@@ -32,9 +32,12 @@ import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
 import {writeFileSync,copyFileSync} from 'node:fs'
+import {banks,look} from './identity.mjs'
 
+// One bank per community. A community draws its code-made parts in the
+// look it wears (heritage) and its pictures as its own (s.culture).
 let s, heritage
-const layouts = ['houses','houses_saffron','houses_fjord','houses_jade']
+const layouts = banks.map(bank=>'houses'+bank)
 const firstShop = 66
 const firstArmoury = firstShop+businesses.length
 const firstMonument = firstArmoury+frontierNames.length
@@ -232,7 +235,7 @@ reseed(27)
 harbour(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 if(!s.rear)masks.push(outline(s))
 // Keep neighbouring roofs on their original garden seeds.
-reseed([1638592745,819907278,1808260760,2007086239,3742150827,3705493005,3575046327,4100952079][s.profile])
+reseed([1638592745,819907278,1808260760,2007086239,3742150827,3705493005,3575046327,4100952079][heritage+(s.rear?4:0)])
 s.frame(14); turf(42)
 for(let x of [-18,18]) for(let y of [-18,18]) {
   s.rect(x-y,(x+y)/2-34,4,35,ink);s.rect(x-y+1,(x+y)/2-33,2,33,sun)
@@ -289,12 +292,14 @@ metals(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),penn
 }
 const ramparts=new Ramparts()
 for(let profile=0;profile<layouts.length*2;profile++){
-  heritage=profile%layouts.length
+  const culture=profile%layouts.length
+  heritage=look(culture)
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
   s = new Masonry(width,height,columns,stride/columns,pivot)
   s.entrances=entrances
   s.profile=profile
+  s.culture=culture
   s.rear=profile>=layouts.length
   drawVillage()
   if(!s.bell)throw new Error('Hall needs a bell')
@@ -302,14 +307,14 @@ for(let profile=0;profile<layouts.length*2;profile++){
   for(const [id,x,y] of exposedFlues){
     const col = id%columns*s.w+s.pivot[0]+2*x, row = Math.floor(id/columns)*s.h+s.pivot[1]+2*y-2
     if(s.data.readUIntBE(row*s.stride+col*4+1,3)!==ink)
-      throw new Error('Buried chimney in '+layouts[heritage]+' frame '+id+' at '+x+', '+y)
+      throw new Error('Buried chimney in '+layouts[culture]+' frame '+id+' at '+x+', '+y)
   }
-  standards.collect(s,heritage,stride)
-  entrances.collect(s,heritage,stride)
+  standards.collect(s,culture,stride)
+  entrances.collect(s,culture,stride)
   // The enlarged elevations keep snow anchored to the original roof grid.
   s.winter('house',2,null,[160,256])
-  if(!s.rear)ramparts.collect(s,heritage,stride,castles)
-  s.save(layouts[heritage]+(s.rear?'_rear':''))
+  if(!s.rear)ramparts.collect(s,culture,stride,castles)
+  s.save(layouts[culture]+(s.rear?'_rear':''))
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.
   const row = []

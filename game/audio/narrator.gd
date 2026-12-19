@@ -3,7 +3,7 @@ extends AudioStreamPlayer
 const Book=preload("../core/catalog.gd")
 const Library = preload("lines.gd")
 const FINALES := ["won","lost","tie","light","united","launch"]
-const IMPORTANT := ["recovered","defeat","victory","treaty","discovery","border","promotion","mule","medal","exchange","rematch","guild_fair","dyers_parade","wayfinders_day","lantern_nights"]
+const IMPORTANT := ["recovered","defeat","victory","treaty","discovery","border","promotion","mule","medal","exchange","rematch","guild_fair","dyers_parade","wayfinders_day","lantern_nights","fire_feast"]
 const CHATTER := ["build","done","trade","road","relay","timber","feast","banquet","recruit","milestone","sailing","after_fair"]
 var previous := {}
 var last_line := {}

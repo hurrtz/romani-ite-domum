@@ -254,6 +254,69 @@
       "height": 256,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "armourer-celt",
+      "image": "c58db380-a9e1-4b18-811b-7060357cc269",
+      "seed": 99315,
+      "width": 280,
+      "height": 280,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "bowyer-celt",
+      "image": "a764dfaa-dec0-473b-89af-de754e0d90ff",
+      "seed": 99316,
+      "width": 204,
+      "height": 204,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "cordwainer-celt",
+      "image": "30543528-d395-4278-9167-c493b23901d6",
+      "seed": 99317,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "lookout-celt",
+      "image": "8068cdf6-77ca-43d7-b157-fe8449e88910",
+      "seed": 99318,
+      "width": 256,
+      "height": 340,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "shieldmaker-celt",
+      "image": "41f6405a-1bea-46e4-a9f1-013f8f04d9cc",
+      "seed": 99319,
+      "width": 268,
+      "height": 272,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "swordsmith-celt",
+      "image": "018f0b4c-94ac-4e52-8383-1267385613be",
+      "seed": 99320,
+      "width": 272,
+      "height": 272,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "toolwright-celt",
+      "image": "b2e21d78-b5dd-4d75-87ea-8821042ba1c3",
+      "seed": 99321,
+      "width": 268,
+      "height": 272,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     }
   ]
 }

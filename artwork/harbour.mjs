@@ -57,6 +57,20 @@ export const halls=[
     glass:[[43,307,7,14,.45],[67,318,7,13,.45],[208,140,8,9,.45],[231,150,9,9,.45],[305,143,13,7,-.45],
       [184,222,6,12,.45],[254,260,6,12,.45],[318,311,6,10,-.45],[288,328,5,10,-.45]],
     lanterns:[[173,120],[338,128],[155,175],[265,160],[355,180],[265,225],[115,286],[87,308],[237,345]],bright:92
+  },
+  {
+    shore:'celt',size:[448,480],radius:78,pivot:[242,353],door:[331,379,11.5,36,.50],arch:9,
+    // No pennant: the belfry's finial stands at the top of the cell.
+    bell:[120,90,.6],chimney:[262,62],
+    // Thatch on the belfry, the great round roof, the two porches and the
+    // two wings. The finials, the standing stones and the palisade stay bare.
+    roof:[[64,62,118,22,175,62,165,72,118,88,72,74],
+      [258,58,300,75,340,100,372,130,388,165,380,195,350,215,300,230,250,235,200,228,168,210,160,180,165,150,190,115,220,85],
+      [148,285,180,262,280,298,300,318,268,345,255,345],[125,338,140,320,232,348,232,362,215,370],
+      [370,232,380,225,415,265,410,276,385,266],[33,272,60,250,72,260,70,278]],
+    bare:[[112,4,125,4,125,26,112,26],[252,40,268,40,268,62,252,62]],
+    glass:[[62,308,3,8,.5]],
+    lamps:[[287,318],[372,290]]
   }
 ]
 
@@ -88,7 +102,7 @@ export function outline(s){
 }
 
 export function harbour(s,n,turf,window,smoke,pennant){
-  const data=halls[n]
+  const data=halls[s.culture??n]
   const [ox,oy]=data.pivot
   const p=([x,y])=>[(x-ox)*.5,(y-oy)*.5]
   const fit=elevation(s,0,n,turf,window,smoke,'harbour/'+data.shore+'.png',
@@ -103,5 +117,5 @@ export function harbour(s,n,turf,window,smoke,pennant){
   s.stroke(x-arm,y-1.5,x+arm,y-1.5,0xcd8947)
   s.line(x,y-2,x,y,0x34202d)
   s.stroke(x,y-2,x,y,0xe29d4e)
-  pennant(...p(data.mast).map(Math.round))
+  if(data.mast)pennant(...p(data.mast).map(Math.round))
 }

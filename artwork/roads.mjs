@@ -1,7 +1,8 @@
 import {Sheet, palette} from './pixels.mjs'
 import {pennant,crests} from './heraldry.mjs'
+import {cultures,look} from './identity.mjs'
 
-const s=new Sheet(96,96,8,4,[28,86])
+const s=new Sheet(96,96,8,cultures,[28,86])
 const [ink,shade,oak,cedar,honey,brass,gold,shine]=palette('2c1f2c 482336 723135 ac5734 ed9955 c27832 ffd766 fff2ae')
 function pole(n){
   s.ellipse(6,0,19,5,ink,52);s.ellipse(1,0,13,4,ink,88)
@@ -24,8 +25,9 @@ function pole(n){
   s.dot(1,-73,shine);s.dot(0,-68,cedar)
 }
 
-for(let n=0;n<4;n++)for(let f=0;f<8;f++){
-  s.frame(n*8+f)
+for(let slot=0;slot<cultures;slot++)for(let f=0;f<8;f++){
+  const n=look(slot)
+  s.frame(slot*8+f)
   pole(n)
   pennant(s,n,f)
   for(const y of [-62,-42]){
@@ -36,9 +38,10 @@ s.save('flags')
 
 // Boundary stones repeat the town's actual device. A low stone takes
 // up half the height of a flag, even with its cap and carved footing.
-const boundary=new Sheet(48,48,4,1,[20,38])
-for(let n=0;n<4;n++){
-  const p=boundary.frame(n)
+const boundary=new Sheet(48,48,cultures,1,[20,38])
+for(let slot=0;slot<cultures;slot++){
+  const n=look(slot)
+  const p=boundary.frame(slot)
   const [groove,dark,clay,warm,sun,lit]=palette([
     '593938 846050 ad8667 d3a67a efcb92 ffe4ad',
     '6c342d 963e2f be592e d8753b f49d42 ffcb67',

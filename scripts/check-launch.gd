@@ -43,7 +43,7 @@ func exercise(game) -> String:
 	game.act("setsail")
 	game.act("logbook")
 	if game.front or game.modal!="logbook" or game.sim.s.campaign.port!=0:return "First chapter did not start"
-	for culture in 4:
+	for culture in load("res://core/communities.gd").NAMES.size():
 		game.act("title")
 		game.act("new")
 		game.act("mode/race")

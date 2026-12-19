@@ -32,7 +32,7 @@ func handle(game, action: String, arg: String) -> void:
 			game.save_issue = ""
 		"pilot":
 			if port==LAST:
-				pilot = clampi(int(arg),0,3)
+				pilot = clampi(int(arg),0,Peoples.NAMES.size()-1)
 		"reply":
 			if game.journal.best(port):
 				reply = not reply
@@ -102,9 +102,11 @@ func draw(on) -> void:
 		if row[0]!="charter" and row[1]>1:
 			on.write("× %d"%row[1],at.x+435,at.y+24,17,on.GOLD,on.heavy,on.R,116)
 	if port==LAST:
-		for i in 4:
+		var pilots: int = Peoples.NAMES.size()
+		var pitch := 568.0/pilots
+		for i in pilots:
 			var label: String = Peoples.NAMES[i]
-			on.button(Rect2(x+9+i*142,y+622,136,41),label,"pilot/%d"%i,pilot==i,Peoples.DESCRIPTIONS[i],"",15)
+			on.button(Rect2(x+9+i*pitch,y+622,pitch-6,41),label,"pilot/%d"%i,pilot==i,Peoples.DESCRIPTIONS[i],"",13)
 		on.centered(Peoples.DESCRIPTIONS[pilot],Rect2(x+9,y+667,562,36),16,on.MINT,on.normal)
 	var bottom := y+742
 	on.draw_line(Vector2(a.x+26,bottom-12),Vector2(a.x+1226,bottom-12),on.LINE)

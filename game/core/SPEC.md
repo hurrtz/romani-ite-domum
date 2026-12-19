@@ -73,7 +73,7 @@ The Hall exchanges a specified number of free goods on its shelves for one reque
 **Decision · 2026-12-18.** Allow one optional [guard challenge](siege.gd) before either town wins. Spend one free loaf at the founding Hall. Retain one sentry on each shore, field up to six available guards per side and apply rank and blade–bow bonuses. A best of five settles the race and gives the victorious guards one combat promotion. Both economies wait for the verdict. The losing island stays as it was at the fall, with its stores and relics on site, accessible to the victor. The winner's economy resumes. Outlying Halls, issued gear, personal tools and goods outside the Hall stay with their original island.
 
 The player orders recovery on victory. Gullhaven orders it five game seconds after winning. A resident collects a bow from the Hall and accompanies a recovery ship from the entrance flag. Only when it reaches the ruins do the goods and relics leave them. Goods in transit are visible in stock reports. The scout walks the chest inside, returns the bow and releases the cargo, then goes home. Repeated relics count as separate finds and apply their effect once. Captured objects leave the local exploration and unification record untouched.
-- Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
+- Choose a fictional community for any of the three starts. Aurelia specializes in iron mining, smelting and toolmaking. The Saffron League specializes in gold, coin and leather. The Fjord Clans specialize in fishing, timber and planks. Jade Rivers specializes in grain, cloth and water. The Torc Kindred specialize in cattle, ale and stone. Each specialty advances work 25% faster. The two sides of a race share the same specialties.
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 
@@ -149,10 +149,12 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 | Fjord Clans | Keel House | Sawmill, cooperage, cabinet shop, tool joinery |
 | Jade Rivers | Sky Archive | Paper mill, printer, bindery, chartroom |
 | Jade Rivers | Jade Granaries | Farm, mill, bakery, kitchen |
+| Torc Kindred | Stone circle | Stonecutter, cattle farm, sheepfold, dairy |
+| Torc Kindred | Sacred grove | Brewery, apiary, hunter, forester |
 
 ## The island council
 
-The charter and the race have separate endings from exploration. Every new island has three buried caches and a settlement from each of the other three peoples. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
+The charter and the race have separate endings from exploration. Every new island has three buried caches and settlements of three of the other four peoples, the next three in the order of the communities. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
 
 | Journey | Cost | Result |
 | --- | --- | --- |
@@ -215,7 +217,7 @@ Start each chapter on its own chart with fixed opening conditions. Later distric
 
 ## The island fair
 
-**Decision · 2026-12-17.** Keep the four fairs optional. Each one uses materials made in nearby trades. A town can prepare all four with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.
+**Decision · 2026-12-17.** Keep the fairs optional. Each one uses materials made in nearby trades. A town can prepare its own and its three neighbours' fairs with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.
 
 - Water a reed bed and pulp its reeds with water at a paper mill. Grind coal with oil for ink. Print two sheets with a pot of ink to make three prints. Bind two prints in leather to make two books.
 - Water madder and combine its roots with cloth and salt in the dye house. A tailor can make two outfits with dyed cloth and wool. A signal loft can make two pennants with dyed cloth and fittings.
@@ -230,8 +232,9 @@ Build a pavilion to host one event at a time. Your own community is ready to att
 | Dyers’ Parade | 3 outfits, 2 pennants, 3 tarts | 4 more consignments at once |
 | Wayfinders’ Day | 2 charts, 3 ingots of copper, 1 pennant | 10% faster freight |
 | Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
+| Feast of Fires | 2 outfits, 3 ingots of copper, 2 tarts | 20% faster smelting, tool joinery and ironmongery |
 
-Each celebration lasts 20 game seconds and brings a bundle of iron nails to the pavilion at the finish. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all sixteen combinations](../tests/unification_test.gd) from ordinary village openings.
+Each celebration lasts 20 game seconds and brings a bundle of iron nails to the pavilion at the finish. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all twenty combinations](../tests/unification_test.gd) from ordinary village openings.
 
 ## Field trips and sight
 

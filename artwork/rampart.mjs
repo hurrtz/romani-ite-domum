@@ -1,13 +1,14 @@
 import {Sheet,tint} from './pixels.mjs'
 import {pack} from './atlas.mjs'
 import {local} from './street.mjs'
+import {cultures} from './identity.mjs'
 
 // Cut the front lip from the actual masonry, after the winter pass. The
 // palisade, stone or adobe at the guard's feet should exactly match the
 // wall below in either season. A reversed door leaves these walls intact.
 export class Ramparts{
   constructor(){
-    this.canvas=new Sheet(56,44,5,8,[28,28])
+    this.canvas=new Sheet(56,44,5,2*cultures,[28,28])
     this.walls={}
     this.count=0
   }

@@ -84,6 +84,7 @@ export const scenes = {
   dyers_parade: [['keeper','We can send four more loads at a time!']],
   wayfinders_day: [['carter','Those shortcuts will speed up our deliveries.']],
   lantern_nights: [['cook','With that new trick, we can bake much faster!']],
+  fire_feast: [['smith','The fire-keepers showed us how to work bronze faster!']],
   after_fair: [['envoy','Our guests brought iron nails for the builders.','Steward']],
   milestone: [
     ['steward','One step closer to the lighthouse.'],
@@ -191,6 +192,8 @@ export const scenes = {
   keelhouse: [['builder','Keep the long planks for the keel. The cooper wants the rest.','Shipwright']],
   archive: [['mei','This chart shows a channel we once thought was dry.']],
   granaries: [['miller','Fill the bins from the top. The oldest grain comes out first.']],
+  stonecircle: [['ranger','At midsummer the sun rises right between those two stones.','Stone keeper']],
+  grove: [['tracker','Leave the oldest oak alone. We hang the offerings there.','Grove keeper']],
   house: [['fisher','Make yourself at home.']],
   beacon: [['captain','You can see that light for miles.']],
   // Greetings are prompted by a personal visit. Anyone on the way

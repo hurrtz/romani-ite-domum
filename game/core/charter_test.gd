@@ -4,7 +4,7 @@ const Sim = preload("voyage.gd")
 const G = preload("grid.gd")
 
 func timber() -> void:
-	for culture in 4:
+	for culture in preload("res://core/communities.gd").NAMES.size():
 		var town:=Sim.new()
 		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
 		assert(town.s.sites[G.HOME].stock.is_empty() and not town.s.has("shells"))

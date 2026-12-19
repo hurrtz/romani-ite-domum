@@ -11,10 +11,12 @@ const EVENTS:=[
 	{"name":"Guild Fair","report":"guild_fair","cost":{"books":3,"compass":2,"pastry":3},"gift":"Joinery, sawing and toolmaking run 20% faster."},
 	{"name":"Dyers’ Parade","report":"dyers_parade","cost":{"clothes":3,"pennant":2,"pastry":3},"gift":"Dispatch four more consignments at once."},
 	{"name":"Wayfinders’ Day","report":"wayfinders_day","cost":{"charts":2,"copper":3,"pennant":1},"gift":"Carriers and pack trains move 10% faster."},
-	{"name":"Lantern Nights","report":"lantern_nights","cost":{"books":3,"charts":1,"pastry":2},"gift":"Milling, baking and cooking run 20% faster."}
+	{"name":"Lantern Nights","report":"lantern_nights","cost":{"books":3,"charts":1,"pastry":2},"gift":"Milling, baking and cooking run 20% faster."},
+	{"name":"Feast of Fires","report":"fire_feast","cost":{"clothes":2,"copper":3,"pastry":2},"gift":"Smelting, tool joinery and ironmongery run 20% faster."}
 ]
 const CRAFTS:=["joiner","saw","smith"]
 const FOOD:=["mill","oven","pastryshop","kitchen"]
+const METAL:=["foundry","toolwright","fitter"]
 
 static func hosted(s: Dictionary, guest: int) -> bool:
 	return s.get("fairs",{}).has(guest)
@@ -22,7 +24,18 @@ static func hosted(s: Dictionary, guest: int) -> bool:
 static func rate(s: Dictionary, kind: String) -> float:
 	if kind in CRAFTS and hosted(s,0):return 1.2
 	if kind in FOOD and hosted(s,3):return 1.2
+	if kind in METAL and hosted(s,4):return 1.2
 	return 1.0
+
+# The home community and the villages of this island: three of the other
+# four peoples, in order around the strait.
+static func guests(s: Dictionary) -> Array:
+	var count: int=EVENTS.size()
+	var list:=[s.culture]
+	for i in range(1,count):
+		var guest: int=(s.culture+i)%count
+		if partner(s,guest)>=0:list.append(guest)
+	return list
 
 static func partner(s: Dictionary, guest: int) -> int:
 	for cell in s.landmarks:

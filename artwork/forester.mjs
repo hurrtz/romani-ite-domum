@@ -1,8 +1,9 @@
 import {palette} from './pixels.mjs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 import {actor,shaft,ink,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
+import {cultures,look} from './identity.mjs'
 
-const s=new Stage(80,64,16,32,[40,49])
+const s=new Stage(80,64,16,8*cultures,[40,49])
 const soil=0x5c3427, earth=0x9b5931, copper=0xd5773e, job=7
 const leaf=palette('173328 1e4a31 2c7531 54a63a a3d837 f0fa7e')
 
@@ -107,8 +108,9 @@ function pour(n,f) {
   })
 }
 
-for(let n=0;n<4;n++)for(let f=0;f<128;f++){
-  s.frame(n*128+f)
+for(let slot=0;slot<cultures;slot++)for(let f=0;f<128;f++){
+  const n=look(slot)
+  s.frame(slot*128+f)
   if(f<32)walk(n,Math.floor(f/8),f%8)
   else if(f<48)dig(n,f-32)
   else if(f<72)plant(n,f-48)

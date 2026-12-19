@@ -24,6 +24,11 @@ const DEALS := [
 		{"name":"Harvest feast","send":{"meal":2,"fruit":2},"bring":{"grain":5}},
 		{"name":"Garden gathering","send":{"cheese":2,"cider":1},"bring":{"cloth":3}},
 		{"name":"Pots for the pantry","send":{"pot":3,"honey":2},"bring":{"ration":4}}
+	],
+	[
+		{"name":"Cattle fair","send":{"bread":3,"salt":2},"bring":{"leather":3}},
+		{"name":"Midsummer fires","send":{"meal":2,"pot":2},"bring":{"stone":5}},
+		{"name":"Mead for the chieftain","send":{"honey":2,"cheese":2},"bring":{"milk":4}}
 	]
 ]
 

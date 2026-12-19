@@ -1,5 +1,6 @@
 import {worker,grip,complexion,poses} from './stage.mjs'
 import {apple} from './harvest.mjs'
+import {cultures,look} from './identity.mjs'
 
 // Local joint tracks for work at a fixed station. The near hand is the
 // pivot of the handle. Each second grip lies along the same shaft.
@@ -110,9 +111,9 @@ function work(s,id,n,f){
 }
 
 export function harvestWorkers(s){
-  for(let n=0;n<4;n++)for(let id=0;id<8;id++)for(let f=0;f<8;f++){
-    s.frame(64+n*64+id*8+f)
-    work(s,id,n,f)
+  for(let slot=0;slot<cultures;slot++)for(let id=0;id<8;id++)for(let f=0;f<8;f++){
+    s.frame(64+slot*64+id*8+f)
+    work(s,id,look(slot),f)
     s.rim(0xffdf8f,136)
   }
 }

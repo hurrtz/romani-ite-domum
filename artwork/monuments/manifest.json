@@ -74,6 +74,24 @@
       "height": 332,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "stonecircle-celt",
+      "image": "2ac0ee11-fc08-403d-9aad-d2bff96ec304",
+      "seed": 99401,
+      "width": 314,
+      "height": 352,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "grove-celt",
+      "image": "be09d237-a902-46dc-9c07-3248a55e27b9",
+      "seed": 99358,
+      "width": 352,
+      "height": 348,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     }
   ]
 }

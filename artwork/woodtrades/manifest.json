@@ -222,6 +222,60 @@
       "height": 244,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "cooper-celt",
+      "image": "9232e7e3-690c-488c-9858-b04a57dd7467",
+      "seed": 99374,
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "curer-celt",
+      "image": "26364b84-f470-43ff-bed9-178d8761e478",
+      "seed": 99375,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "fitter-celt",
+      "image": "3b6324d4-8bc5-496a-b8f3-ff83b7fe7d7d",
+      "seed": 99376,
+      "width": 260,
+      "height": 260,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "hunter-celt",
+      "image": "8becf12c-24f2-4206-b662-1e650f5ac80e",
+      "seed": 99377,
+      "width": 176,
+      "height": 176,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "joiner-celt",
+      "image": "2bd3d86d-67e6-4ae9-a1e6-9b58b19e7d8d",
+      "seed": 99378,
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "saddler-celt",
+      "image": "28732758-4d64-45f8-ac2c-c8bbcb8a8b5e",
+      "seed": 99379,
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     }
   ]
 }

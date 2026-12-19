@@ -1,5 +1,19 @@
 import {palette} from './pixels.mjs'
 
+// Five communities. Index 4, the Torc Kindred (Celts), has its own
+// building pictures but wears Aurelia's look everywhere else until it is
+// drawn: people, porters, ships, sails, flags and work scenes. Change
+// LOOKS (and give each table indexed by look a fifth row) to replace it.
+export const LOOKS=[0,1,2,3,0]
+export const look=n=>LOOKS[n]
+export const cultures=LOOKS.length
+export const drawn=Math.max(...LOOKS)+1
+// Suffixes of building pictures (<kind>-<shore>.png), of sheet banks and
+// of the people atlases, by community.
+export const shores=['aur','saffron','fjord','jade','celt']
+export const banks=['','_saffron','_fjord','_jade','_celt']
+export const peoples=['aurelia','saffron','fjord','jade','celt']
+
 export const dyes=[
   '552737 933132 c23d2c ef5930 ffaa54', // cinnabar
   '163441 205260 197779 31a49a 87d4ab',

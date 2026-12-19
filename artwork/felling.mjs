@@ -1,8 +1,9 @@
 import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {actor,ink,wood,sun,light,iron,steel,silver,shine,mix} from './yard.mjs'
+import {cultures,look} from './identity.mjs'
 
-const s=new Stage(80,64,12,24,[40,49])
+const s=new Stage(80,64,12,6*cultures,[40,49])
 const contacts=[]
 // First palm, haft angle, lean and dip. Brace against the standing tree.
 // Over the fallen trunk, turn the edge down and set the feet further apart.
@@ -59,14 +60,15 @@ function axe(p){
   })
 }
 
-for(let nation=0;nation<4;nation++)for(let trim=0;trim<2;trim++){
+for(let slot=0;slot<cultures;slot++)for(let trim=0;trim<2;trim++){
+  const nation=look(slot)
   const contact=swing(15,trim).edge
   for(let f=0;f<24;f++){
-    s.frame(nation*72+trim*24+f)
+    s.frame(slot*72+trim*24+f)
     const {near,far,lean,dip,p,edge}=swing(f,trim)
     const walking=!!trim && f<12
     actor(s,nation,6,Math.floor(f*8/12),[0,0],{near,far,lean,dip,nod:Math.min(1,dip),grips:2,step:walking},()=>axe(p))
-    if(nation===0)contacts.push('Vector2('+edge.map(v=>v.toFixed(2)).join(',')+')')
+    if(slot===0)contacts.push('Vector2('+edge.map(v=>v.toFixed(2)).join(',')+')')
     if(f<15)continue
     for(let i=0;i<6;i++){
       const t=(f-15)/9
@@ -81,8 +83,9 @@ for(let nation=0;nation<4;nation++)for(let trim=0;trim<2;trim++){
   }
 }
 // Carry the tool in the forward hand. Keep it low while the tree tips.
-for(let n=0;n<4;n++)for(let gait=0;gait<3;gait++)for(let f=0;f<8;f++){
-  s.frame(n*72+48+gait*8+f)
+for(let slot=0;slot<cultures;slot++)for(let gait=0;gait<3;gait++)for(let f=0;f<8;f++){
+  const n=look(slot)
+  s.frame(slot*72+48+gait*8+f)
   const t=f*Math.PI/4
   const rest=gait===2
   const x=rest?6:5+Math.round(Math.sin(t))

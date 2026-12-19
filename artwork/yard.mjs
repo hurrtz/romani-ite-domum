@@ -1,5 +1,6 @@
 import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
+import {banks as suffixes} from './identity.mjs'
 
 export const ink=0x342333,wood=0x6a2f2c,oak=0xa95532,sun=0xe99648,light=0xffdb86
 export const iron=0x4c4557,steel=0x918894,silver=0xd6d2c3,shine=0xfff0b5
@@ -78,7 +79,7 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
     else if(JSON.stringify(onStage)!==JSON.stringify(cast[f]))throw new Error(name+' differs by community at '+f)
     s.rim(0xffdf8f,101)
   }
-  s.save(name,['','_saffron','_fjord','_jade'])
+  s.save(name,suffixes)
   footprints(name,cast)
   if(!paused)return
   // The resident can leave while the work remains. Record the same
@@ -94,7 +95,7 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
     else draw(part,n,0,-1/(frames-2))
     part.rim(0xffdf8f,101)
   }
-  part.save('held_'+name,regional?['','_saffron','_fjord','_jade']:undefined)
+  part.save('held_'+name,regional?suffixes:undefined)
 }
 
 // The same footprints serve all communities. A null means that trade is

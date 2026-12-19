@@ -44,7 +44,7 @@ func read_file(file: String, port: int) -> Dictionary:
 		return {}
 	if not record.get("port") is int or record.port!=port or not record.get("times") is Dictionary:
 		return {}
-	if not record.times or record.times.size()>4:
+	if not record.times or record.times.size()>Story.Places.People.NAMES.size():
 		return {}
 	for person in record.times:
 		if not person is int or Story.culture(port,person)!=person:

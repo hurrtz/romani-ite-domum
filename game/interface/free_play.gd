@@ -63,7 +63,7 @@ func change(game, action: String, arg: String, index := 0) -> void:
 			if arg in OPENINGS:
 				game.next_mode = arg
 		"culture":
-			game.next_culture = clampi(int(arg),0,3)
+			game.next_culture = clampi(int(arg),0,Peoples.NAMES.size()-1)
 	refresh(game)
 
 func enter(game, code: int) -> void:
@@ -152,20 +152,22 @@ func island(on, x: float, y: float) -> void:
 	on.button(Rect2(x+379,y+350,155,44),"Alder Bay","seed/first",false,"Return to seed 144 and keep your settings.")
 
 func culture(on, i: int, box: Rect2) -> void:
+	# Five cards share the row: positions scale with the card's width.
 	var at := box.position
+	var w := box.size.x
 	var selected: bool = i==preview.s.culture
 	var hot: bool = on.register(box,"culture/%d"%i)
 	on.plate(box,on.GOLD if selected else (on.BRASS if hot else on.LINE))
 	on.plate(box.grow(-2),on.JADE if selected or hot else on.OCEAN)
-	on.plate(Rect2(at+Vector2(6,6),Vector2(273,91)),on.DEEP)
-	Pen.miniature(on,"hall",i,Rect2(at+Vector2(14,8),Vector2(105,86)))
-	Pen.mover(on,Pen.FLAGS,i,int(clock*7+i)%8,at+Vector2(220,88),1.85)
+	on.plate(Rect2(at+Vector2(6,6),Vector2(w-12,91)),on.DEEP)
+	Pen.miniature(on,"hall",i,Rect2(at+Vector2(10,8),Vector2(86,86)))
+	Pen.mover(on,Pen.FLAGS,i,int(clock*7+i)%8,at+Vector2(w-34,88),1.6)
 	var wave := Pen.Pose.GREET if hot else Pen.Pose.IDLE
-	Pen.person(on,i,0,0,wave,int(clock*7+i)%8,at+Vector2(140,90),1.95)
-	Pen.person(on,i,1,1,Pen.Pose.IDLE,int(clock*4+i)%8,at+Vector2(184,90),1.95)
-	on.centered(Peoples.NAMES[i],Rect2(at+Vector2(2,102),Vector2(281,27)),20,on.GOLD if selected else on.IVORY,on.display)
-	on.centered(Peoples.HERITAGE[i],Rect2(at+Vector2(2,131),Vector2(281,21)),15,on.FAINT)
-	on.lines(Peoples.DESCRIPTIONS[i],at.x+18,at.y+177,251,15,on.IVORY,20)
+	Pen.person(on,i,0,0,wave,int(clock*7+i)%8,at+Vector2(w*.5,90),1.8)
+	Pen.person(on,i,1,1,Pen.Pose.IDLE,int(clock*4+i)%8,at+Vector2(w*.5+38,90),1.8)
+	on.centered(Peoples.NAMES[i],Rect2(at+Vector2(2,102),Vector2(w-4,27)),19,on.GOLD if selected else on.IVORY,on.display)
+	on.centered(Peoples.HERITAGE[i],Rect2(at+Vector2(2,131),Vector2(w-4,21)),14,on.FAINT)
+	on.lines(Peoples.DESCRIPTIONS[i],at.x+14,at.y+172,w-28,14,on.IVORY,18)
 
 func draw(on) -> void:
 	var game=on.game
@@ -177,8 +179,10 @@ func draw(on) -> void:
 	island(on,x+670,y+83)
 	on.write("Choose your people",x+28,y+522,21,on.IVORY,on.display)
 	on.write("Specialties work 25% faster. Every trade is available to every community.",x+282,y+521,16,on.FAINT)
-	for i in 4:
-		culture(on,i,Rect2(x+28+297*i,y+541,285,213))
+	var peoples: int = Peoples.NAMES.size()
+	var pitch := 1184.0/peoples
+	for i in peoples:
+		culture(on,i,Rect2(x+28+pitch*i,y+541,pitch-8,213))
 	on.button(Rect2(x+28,y+773,186,46),"Back","menu")
 	var notice: String = game.welcome.notice(game)
 	on.centered(notice if game.save_issue=="" else game.save_issue,Rect2(x+226,y+771,686,50),15,on.FAINT if game.save_issue=="" else on.ORANGE,on.normal)

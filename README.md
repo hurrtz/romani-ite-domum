@@ -1,6 +1,6 @@
 # Alderwake
 
-A private, offline settlement game for macOS. Choose one of four communities. Lead an island economy of 83 building types per shore and 61 goods, watch carriers deliver each load and explore the coast.
+A private, offline settlement game for macOS. Choose one of five communities. Lead an island economy of 83 building types per shore and 61 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 

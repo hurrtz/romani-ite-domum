@@ -3,7 +3,7 @@ extends RefCounted
 const Activity = preload("activity.gd")
 const Pen = preload("brush.gd")
 const FLEETS := [preload("../art/fleet_aurelia_atlas.gd"),preload("../art/fleet_saffron_atlas.gd"),
-	preload("../art/fleet_fjord_atlas.gd"),preload("../art/fleet_jade_atlas.gd")]
+	preload("../art/fleet_fjord_atlas.gd"),preload("../art/fleet_jade_atlas.gd"),preload("../art/fleet_celt_atlas.gd")]
 const GEAR=preload("../art/dockgear_atlas.gd")
 const BUILD=preload("../art/shipbuilding_atlas.gd")
 const FRAME := Vector2(208,192)

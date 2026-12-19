@@ -5,15 +5,17 @@ const G = preload("grid.gd")
 const People = preload("communities.gd")
 const Watch = preload("garrison.gd")
 const DIRECTIONS := ["East","South-east","South","South-west","West","North-west","North","North-east"]
-const NAMES := ["The reed chest","Old ferry stones","The bell garden","Vela","Banta","Skeld","Linhai"]
-const RELICS := ["Amber clasp","Caravan ledger","Harbour bell","Bronze sun","Indigo sash","Whale brooch","Jade leaf"]
+const NAMES := ["The reed chest","Old ferry stones","The bell garden","Vela","Banta","Skeld","Linhai","Dunbarra"]
+const RELICS := ["Amber clasp","Caravan ledger","Harbour bell","Bronze sun","Indigo sash","Whale brooch","Jade leaf","Bronze torc"]
 const REWARDS := [
 	{"board":5,"bread":3,"ration":2}, {"nails":3,"coin":2,"cloth":4}, {"gold":3,"honey":4,"iron":3},
-	{"nails":5,"iron":6}, {"coin":6,"leather":5}, {"mule":2,"board":8}, {"cloth":5,"grain":10}
+	{"nails":5,"iron":6}, {"coin":6,"leather":5}, {"mule":2,"board":8}, {"cloth":5,"grain":10},
+	{"stone":8,"ale":4}
 ]
 const GIFTS := [
 	{"ale":3,"leather":2,"cloth":1}, {"nails":2,"honey":3,"bread":3},
-	{"iron":2,"ale":3,"cloth":2}, {"honey":3,"leather":3,"coin":2}
+	{"iron":2,"ale":3,"cloth":2}, {"honey":3,"leather":3,"coin":2},
+	{"iron":2,"bread":3,"honey":2}
 ]
 const DEFENCE := [3,8,14]
 const MOVEMENT := 0
@@ -94,7 +96,8 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 				nearest = score
 		if pick == -1:
 			continue
-		var other_culture: int = (s.culture+1+tier)%4
+		# Three of the other peoples: each island leaves one of them out.
+		var other_culture: int = (s.culture+1+tier)%People.NAMES.size()
 		var id := CULTURE+other_culture if village else tier
 		s.landmarks[pick] = {
 			"id":id, "found":-1, "resolved":-1, "choice":"", "attempts":0,

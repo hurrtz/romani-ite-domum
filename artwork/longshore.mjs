@@ -1,6 +1,7 @@
 import {Stage} from './stage.mjs'
 import {actor,beam,rivet,shaft,round,tau,cos,sin,point,ease,
   ink,wood,oak,sun,light,iron,steel,silver,shine} from './yard.mjs'
+import {banks} from './identity.mjs'
 
 const brass=0xeaa247, amber=0x9e442a, cord=0xc58b50, navy=0x24303f
 const fine=([x,y])=>[round(x*2),round(y*2)]
@@ -167,7 +168,7 @@ for(let n=0;n<4;n++)for(let row=0;row<6;row++)for(let f=0;f<16;f++){
   else haul(people,n,f,[1,10,8][row-3])
   people.rim(0xffdf8f,101)
 }
-people.save('riggers',['','_saffron','_fjord','_jade'])
+people.save('riggers',banks)
 
 function pulley(s){
   s.fine(()=>{

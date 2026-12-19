@@ -84,7 +84,7 @@ func run() -> void:
 	hit("inspect/"+str(pavilion))
 	assert(game.modal=="" and game.selected==pavilion and game.center==G.pos(pavilion))
 	for mode in game.Sim.MODES:
-		for culture in 4:
+		for culture in preload("res://core/communities.gd").NAMES.size():
 			var town = game.Sim.new()
 			town.begin(144,mode,culture)
 			game.replace_game(town,game.HOME_CAMERA,game.DEFAULT_ZOOM)
