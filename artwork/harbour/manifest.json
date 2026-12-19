@@ -38,6 +38,15 @@
       "seed": 92004,
       "width": 448,
       "height": 480
+    },
+    {
+      "piece": "celt",
+      "job": "638480b6-e27c-4646-9e88-13e7feac49d0",
+      "date": "2026-12-19",
+      "seed": 99202,
+      "width": 448,
+      "height": 480,
+      "method": "PixelLab Pro, the Celtic Hall: round houses with conical thatch inside a ring of standing stones"
     }
   ]
 }

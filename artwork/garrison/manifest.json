@@ -225,6 +225,60 @@
       "height": 258,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "picket-celt",
+      "image": "eec5ef9d-0634-4b5f-bff0-d45da5613aad",
+      "seed": 99325,
+      "width": 192,
+      "height": 200,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "post-celt",
+      "image": "a8b50105-d367-4265-8aca-ad2257b6641f",
+      "seed": 99326,
+      "width": 216,
+      "height": 300,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "barracks-celt",
+      "image": "426f6af2-2c9c-447a-b577-3405dc0c843d",
+      "seed": 99322,
+      "width": 292,
+      "height": 280,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "citadel-celt",
+      "image": "74e2c1d3-6901-40cb-99cb-88fdd597fa57",
+      "seed": 99323,
+      "width": 356,
+      "height": 356,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "fort-celt",
+      "image": "f21c2cc9-8eeb-469f-9cd6-fec289bf84c2",
+      "seed": 99324,
+      "width": 316,
+      "height": 316,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "quartermaster-celt",
+      "image": "1e5083ba-e849-4c30-baab-b04287f07103",
+      "seed": 99327,
+      "width": 280,
+      "height": 274,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     }
   ]
 }

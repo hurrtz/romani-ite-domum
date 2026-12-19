@@ -302,6 +302,78 @@
       "height": 180,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "forester-celt",
+      "image": "49553394-693f-4aaa-bd4a-f1cba1b15e73",
+      "seed": 99414,
+      "width": 208,
+      "height": 208,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "lodge-celt",
+      "image": "ca72a895-20c3-449c-b16e-c8db9689e75a",
+      "seed": 99369,
+      "width": 176,
+      "height": 176,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "pier-celt",
+      "image": "38b8175b-d3ee-4356-93a6-740e1baca035",
+      "seed": 99370,
+      "width": 196,
+      "height": 196,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "quarry-celt",
+      "image": "a63f69bf-0b0e-418a-bf98-426c9bede342",
+      "seed": 99415,
+      "width": 208,
+      "height": 208,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "saw-celt",
+      "image": "a25a3e6d-c671-4b24-a5e8-94f791e70c96",
+      "seed": 99372,
+      "width": 248,
+      "height": 232,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "farm-celt",
+      "image": "ac83d4e9-3a36-4bce-a898-6e14870ea210",
+      "seed": 99367,
+      "width": 260,
+      "height": 264,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "terrace-celt",
+      "image": "ed607dee-75e1-4416-98b6-38ac5e48e54e",
+      "seed": 99373,
+      "width": 288,
+      "height": 300,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "house-celt",
+      "image": "c95b0768-6d01-41d4-bac0-d60153a8845f",
+      "seed": 99201,
+      "width": 176,
+      "height": 180,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     }
   ]
 }
