@@ -20,6 +20,8 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-18.** Show all eight directions of travel for people in the landscape. Keep each community recognisable by its clothing and each job by its equipment. Turning the camera changes the view of a journey without changing its duration.
 
+**Decision · 2026-12-19.** Trial three recognisable carriers in Aurelia. Keep each person's build, face and dress through the empty walk, a rest at the flag, pickup, the loaded journey and release. Evaluate the figures both at map scale and in close-up, in all eight directions. Review this group before extending the look to other jobs or shores. Keep travel, inventories, assignments and save data unchanged.
+
 ## Roads and flags
 
 **Decision · 2026-12-17.** Plan a district before laying streets. By default each order sets its entrance flag and waits for a connection. Automatic roads are optional. Roads run between two flags. Build a road from the flag inspector or with R. Choose bends one click at a time and undo individual links before finishing on a flag, joining an existing street or planting a new end flag. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.

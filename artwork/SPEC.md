@@ -80,6 +80,12 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 
 Run `scripts/render-folk` after a scene asks for a new pose. It lists what all scenes ask for, renders the residents whose part of the library lacks a picture and packs them. It needs Blender, ImageMagick and `ALDER_RIG`, the path of the Body Mechanics Rigs file, which stays outside the repository. Without the picture the art build stops and names the request. `scripts/render-folk --carriers` renders [the laden carriers](porters.mjs). While that list is made a plain block stands in for each figure. No body is drawn by code any more.
 
+## Aurelia carrier study
+
+**Decision · 2026-12-19.** Give the first three road designs (residents 1, 0 and 2 in the art catalogue) a stronger silhouette and a warm ink contour. Study the silver bun and teal pleats, curled beard and madder tunic, and wine cap and ochre tunic in the three original PixelLab references. Keep visible features anchored to the body through each turn and crouch. Use the same articulated pose as the Blender animation. The new pass replaces the plain surface render for these carriers. Keep the existing person slots, ground scale, flag contacts and hand layers. The trade-off is a separate art pass to maintain while we evaluate these three characters.
+
+**Open question.** Can a player track all three by their shape and dress in a crowd, even at normal zoom? Check on a busy road before rolling this treatment out to the other residents.
+
 ## Settlements
 
 **Decision · 2026-12-18.** Inspect architecture and equipment together. Run `scripts/engine --audio-driver Dummy --resolution 1120x700 --script res://tests/building_review.gd -- --album="$PWD/logs/review"` with an existing empty album. The [contact sheets](../game/tests/building_review.gd) place the idle and staffed views of each building side by side for each community. Pass `--culture=2` or `--only=saw,brew` to narrow a review. They use isolated towns with staged materials and a fixed recipe position. [Craft playback](../game/view/craft_test.gd) checks the sequence and output.
