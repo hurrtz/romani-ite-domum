@@ -9,7 +9,7 @@ mkdir -p build
 work=$(mktemp -d "$root/build/motion.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/game/art"
-for sheet in people breaks; do
+for sheet in people breaks pack; do
   (cd "$work" && ALDER_FOLK_WANTED="$work/poses" ALDER_FOLK_EVERY=1 node "$root/artwork/$sheet.mjs")
 done
 for id in 0 1 2; do
