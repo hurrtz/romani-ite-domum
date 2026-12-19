@@ -198,7 +198,7 @@ const COST := {
 	"archive":{"board":8,"stone":7,"furniture":2},
 	"granaries":{"board":8,"stone":6,"pot":3},
 	"stonecircle":{"board":4,"stone":12,"leather":2},
-	"grove":{"board":8,"stone":5,"honey":3},
+	"grove":{"board":8,"stone":5,"cloth":3},
 	"shieldmaker":{"board":3,"stone":1}, "swordsmith":{"board":3,"stone":3},
 	"armourer":{"board":3,"stone":3}, "cordwainer":{"board":2,"stone":1},
 	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},

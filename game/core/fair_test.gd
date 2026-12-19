@@ -13,11 +13,11 @@ func valid(s: Dictionary) -> bool:
 	return disk.valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0})
 
 func _init() -> void:
-	for culture in 4:
+	for culture in Fair.EVENTS.size():
 		local(culture)
 		visit(culture)
 	cancel()
-	print("PASS four local and four visiting fairs, repeat rewards, invitations, road protection, cancellation, delivery conservation and %d checkpoint comparisons"%checks)
+	print("PASS five local and five visiting fairs, repeat rewards, invitations, road protection, cancellation, delivery conservation and %d checkpoint comparisons"%checks)
 	quit()
 
 func local(culture: int) -> void:
@@ -32,12 +32,13 @@ func local(culture: int) -> void:
 	for i in 200:sim.advance()
 	assert(not b.has("crew") and not b.progress and not s.has("fair"))
 	assert(Fair.request(sim,G.HOME,culture)!="")
-	assert(Fair.request(sim,site,4)!="")
-	assert(Fair.request(sim,site,(culture+1)%4)!="")
+	assert(Fair.request(sim,site,Fair.EVENTS.size())!="")
+	assert(Fair.request(sim,site,(culture+1)%Fair.EVENTS.size())!="")
 	var cost: Dictionary=Fair.EVENTS[culture].cost
 	var limit:=sim.manifest_limit()
 	var saw:=sim.rate("saw")
 	var cook:=sim.rate("kitchen")
+	var forge:=sim.rate("foundry")
 	for round_id in 2:
 		var before:=sim.total_stock()
 		Plan.Partner.add(sim,cost)
@@ -64,6 +65,7 @@ func local(culture: int) -> void:
 		assert(sim.manifest_limit()==limit+(4 if culture==1 else 0))
 		assert(is_equal_approx(sim.rate("saw"),saw*(1.2 if culture==0 else 1.)))
 		assert(is_equal_approx(sim.rate("kitchen"),cook*(1.2 if culture==3 else 1.)))
+		assert(is_equal_approx(sim.rate("foundry"),forge*(1.2 if culture==4 else 1.)))
 		assert(s.equipment.keyring==0 and s.equipment.lute==0 and valid(s))
 	assert(sim.retire(site)=="")
 	assert(Shift.until(sim,func():return not s.sites.has(site),3500))

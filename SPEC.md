@@ -74,7 +74,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.
 
-## The four shores
+## The five shores
 
 **Decision · 2026-12-16.** Extend the economic game with exploration. Add four playable communities with their own architecture, people and specialties. Use original fictional settlements drawing on Roman, West African Sahelian, Norse and Chinese design traditions. They share the same production rules and can each reach every ending. The setting is fictional.
 
@@ -83,6 +83,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. Veterans learn faster from victories than from paid training. Let the player send an experienced guard to a new frontier without abandoning the old one.
 - Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control voices, effects and music independently.
+
+**Decision · 2026-12-19.** Add the Torc Kindred as a fifth playable community, drawing on the Iron Age Celtic peoples who lived alongside Rome. Give them round houses with conical thatched roofs and their own specialties, neighbour village, relic, fair and civic works. Keep standing stones to their Hall's ring and their stone circle, not on every building. Where their own art is not ready yet, show Aurelia's in its place.
 
 ## Life after unification
 
@@ -132,7 +134,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. Paving uses real stone. Minted coins still serve military training.
 
-For a longer game, connect more local businesses to the four communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
+For a longer game, connect more local businesses to the five communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
 
 ## Domain ownership
 

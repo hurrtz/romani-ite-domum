@@ -10,7 +10,7 @@ const Partner = preload("../tests/partner.gd")
 
 func _init() -> void:
 	preserve_last_mule()
-	for culture in 4:
+	for culture in preload("res://core/communities.gd").NAMES.size():
 		var town := Town.new()
 		var pair := Partner.meet(town,culture)
 		Partner.ally(town,pair,"offer" if culture%2==0 else "battle")
@@ -29,7 +29,7 @@ func _init() -> void:
 			assert(town.s.guards.size()==guards and town.relics.size()==1)
 		assert(permits.size()==3)
 		check_cancel(town,pair)
-	print("PASS all 12 rotating trades, mules, cargo ledger, recall, gifts, repeat visits and save phases")
+	print("PASS all 15 rotating trades, mules, cargo ledger, recall, gifts, repeat visits and save phases")
 	quit()
 
 func preserve_last_mule() -> void:

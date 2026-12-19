@@ -37,7 +37,7 @@ if [[ "${1:-}" == --headless ]]; then
     scripts/install-build "$app"
     exit 0
 fi
-for view in package title freeplay campaign objective town0 town1 town2 town3; do
+for view in package title freeplay campaign objective town0 town1 town2 town3 town4; do
     flags=()
     if [[ "$view" != package && "$view" != town* ]]; then flags+=(--title --ticks=0); fi
     case "$view" in
@@ -55,7 +55,7 @@ for view in package title freeplay campaign objective town0 town1 town2 town3; d
     test -s "logs/$view.png"
     if grep -Eq 'ERROR:|WARNING:' "$log"; then exit 1; fi
 done
-if [[ "$(shasum -a 256 logs/{package,title,freeplay,campaign,objective,town0,town1,town2,town3}.png | cut -d' ' -f1 | sort -u | wc -l)" -ne 9 ]]; then
+if [[ "$(shasum -a 256 logs/{package,title,freeplay,campaign,objective,town0,town1,town2,town3,town4}.png | cut -d' ' -f1 | sort -u | wc -l)" -ne 10 ]]; then
     echo 'At least two launch captures unexpectedly match.' >&2
     exit 1
 fi

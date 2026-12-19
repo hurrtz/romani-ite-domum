@@ -21,7 +21,7 @@ static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	var capacity: int = town.Book.GARRISONS[kind].capacity
 	assert(best <= Watch.radius(kind,capacity))
 	for i in range(4,capacity):
-		Watch.recruit(town.s,G.HOME,[],(culture+i-3)%4)
+		Watch.recruit(town.s,G.HOME,[],(culture+i-3)%preload("res://core/communities.gd").NAMES.size())
 	assert(Party.begin(town,cell,post,"caravan")!="")
 	add(town,town.Book.COST[kind])
 	assert(town.build(post,kind)=="")

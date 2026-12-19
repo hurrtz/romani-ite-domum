@@ -16,7 +16,7 @@ func build(kind:String) -> void:
 	var sim:=Town.new()
 	var cell:=G.at(3,3)
 	var other:=G.at(-5,-1)
-	sim.begin(144,"village",(charter.shore+1)%4)
+	sim.begin(144,"village",(charter.shore+1)%preload("res://core/communities.gd").NAMES.size())
 	assert(sim.can_build(cell,kind,false).contains("community"))
 	sim.begin(144,"village",charter.shore)
 	var costs:Dictionary=Book.COST[kind]
@@ -64,7 +64,7 @@ func build(kind:String) -> void:
 	print("PASS %s, six builders, four trades, pause, disconnected road, restore and demolition"%Book.NAMES[kind])
 
 func _init() -> void:
-	for culture in 4:
+	for culture in preload("res://core/communities.gd").NAMES.size():
 		var local:=Book.GROUPS.Civic.filter(func(id):return Book.CIVIC[id].shore==culture)
 		assert(local.size()==2)
 		for kind in local:build(kind)
