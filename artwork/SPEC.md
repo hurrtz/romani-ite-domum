@@ -86,6 +86,8 @@ Run `scripts/render-folk` after a scene asks for a new pose. It lists what all s
 
 Rebuild the small motion files with [scripts/pose-carriers](../scripts/pose-carriers) and the same external `ALDER_RIG` as the other people. The [Blender export](models/carrier_motion.py) uses the dressed rig's solved joints for the requested gestures and the four load clips. It records camera-space positions and local axes in compressed JSON, keyed by the exact scene request or clip, direction and frame. The rig stays outside the game. Keep the [reference IDs](carriers/references.json) and pixel palettes independent from the motion so a colour edit needs no new pose or generation.
 
+Render the three road residents on the [people](people.mjs), [break](breaks.mjs) and [mule driver](drivers.mjs) sheets via the same [pose lookup](carriers/road.mjs). Leave workshop tableaux and the remaining cast on the previous pass. For [carried parcels](porters.mjs), draw the corresponding load clip and use its visible near forearm over the goods, both wrists head-on, or the whole figure with a parcel behind them. Shared loads retain the one-handed grip. The [costumes](carriers/costume.mjs) follow the pelvis, torso and head, with extra arm clearance only when the hands are free. The [pixel renderer](carriers/ink.mjs) shades at sprite resolution, sorting surfaces by depth and separating overlapping parts with darker seams. No extra textures or shaders are needed at run time.
+
 **Open question.** Can a player track all three by their shape and dress in a crowd, even at normal zoom? Check on a busy road before rolling this treatment out to the other residents.
 
 ## Settlements

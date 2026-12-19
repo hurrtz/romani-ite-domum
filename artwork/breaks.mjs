@@ -4,6 +4,7 @@ import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './y
 
 // Props follow the actual hand at the finer grid used for faces.
 const s=new Stage(48,52,16,12*4*4,[24,44])
+s.roadCrew=true
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 const flax=0xdfbd72,paper=0xffeaac,sea=0x2a8589
 const smooth=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t))

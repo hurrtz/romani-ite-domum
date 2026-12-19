@@ -7,6 +7,7 @@ const steps=96
 // there are three possible heights for the muzzle relative to the hand.
 export function drivers(noses){
   const s=new Stage(48,52,16,steps*3,[24,44])
+  s.roadCrew=true
   const fingers=[]
   for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
     for(let i=0;i<steps;i++){

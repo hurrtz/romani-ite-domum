@@ -3,6 +3,7 @@ import {rgba} from './source.mjs'
 import {packSeparate} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
 import {lineages} from './identity.mjs'
+import {dressPorters} from './carriers/road.mjs'
 
 // Carriers under a load are rendered from the same posed 3D models as
 // everybody else. A load remains the game's own drawing: keep its place
@@ -19,18 +20,20 @@ const banks=lineages.map(line=>{
 const people=banks[0].people.length
 const rows=people*source.directions.length
 
-function fill(file,rim){
+function fill(bank,rim){
+  const file=rim?bank.bodies:bank.near
   const sheet=new Sheet(w,h,columns,rows,source.pivot)
   sheet.folk=true
   const data=rgba('porters/'+file,columns*w,rows*h)
   const span=columns*w*4
   for(let y=0;y<rows*h;y++)data.copy(sheet.data,y*sheet.stride+1,y*span,(y+1)*span)
+  if(bank===banks[0])dressPorters(sheet,bank,source.clips,source.directions,!rim)
   if(rim)for(let i=0;i<columns*rows;i++){sheet.frame(i);sheet.rim(0xffdf8f,88)}
   return sheet
 }
 const suffixes=lineages.map((line,n)=>n?'_'+line.file:'')
-packSeparate(n=>fill(banks[n].bodies,true),'porters',source.density,suffixes)
-packSeparate(n=>fill(banks[n].near,false),'porter_arms',source.density,suffixes)
+packSeparate(n=>fill(banks[n],true),'porters',source.density,suffixes)
+packSeparate(n=>fill(banks[n],false),'porter_arms',source.density,suffixes)
 
 // A single carrier holds a parcel in both arms. A crew carries a
 // pole or a log in the hand nearest the viewer. Twelve places each:

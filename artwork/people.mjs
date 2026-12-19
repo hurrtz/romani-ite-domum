@@ -25,6 +25,7 @@ writeFileSync('game/art/hands.gd',hands.join('\n')+'\n')
 
 for(let n=0;n<lineages.length;n++){
   const sheet=new Sheet(96,96,64,24*7,[48,86])
+  sheet.roadCrew=true
   for(let id=0;id<24;id++)for(let pose=0;pose<7;pose++)
     for(let dir=0;dir<8;dir++)for(let f=0;f<8;f++){
       sheet.frame((id*7+pose)*64+dir*8+f)
