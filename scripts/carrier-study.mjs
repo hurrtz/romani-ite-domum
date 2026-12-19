@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Sheet} from '../artwork/pixels.mjs'
 import {rgba} from '../artwork/source.mjs'
+import {forgeTrial} from './carrier-forge.mjs'
 
 const root=resolve('.'),out=join(root,'logs/carriers')
 mkdirSync(out,{recursive:true})
@@ -16,7 +17,8 @@ const ids=[0,1,2],slots=[1,0,3]
 const encode=b=>'data:image/png;base64,'+b.toString('base64')
 const assets={}
 function save(name,sheet){
-  sheet.save(name)
+  // Keep the forge stage as raw pixels too. Stage.save would pack a game atlas.
+  Sheet.prototype.save.call(sheet,name)
   assets[name]=encode(readFileSync('game/art/'+name+'.png'))
 }
 
@@ -70,6 +72,7 @@ function actors(prior){
   save('people'+suffix,road)
   save('arms'+suffix,arms)
   save('rest'+suffix,pause)
+  save('smith'+suffix,forgeTrial(people,prior))
 }
 
 try{

@@ -41,12 +41,12 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 <div class="row"><button id="old" aria-pressed="false">Previous</button><button id="fresh" aria-pressed="true">New artwork</button></div></footer>
 </section>
 <nav><div class="row">
-<select id="action" aria-label="Motion"><option value="walk">Walking</option><option value="carry">Carrying</option><option value="lift">Lift &amp; set down</option><option value="idle">Standing</option><option value="drink">Taking a drink</option><option value="map">Checking a route</option><option value="watch">Looking out</option><option value="wipe">Wiping brow</option></select>
+<select id="action" aria-label="Motion"><option value="walk">Walking</option><option value="carry">Carrying</option><option value="lift">Lift &amp; set down</option><option value="idle">Standing</option><option value="drink">Taking a drink</option><option value="map">Checking a route</option><option value="watch">Looking out</option><option value="wipe">Wiping brow</option><option value="smith">Forge shift</option></select>
 <select id="face" aria-label="Direction"><option value="0">↘ Front right</option><option value="6">↓ Front</option><option value="1">↙ Front left</option><option value="5">← Left</option><option value="3">↖ Back left</option><option value="7">↑ Back</option><option value="2">↗ Back right</option><option value="4">→ Right</option></select>
 <button id="turn" aria-pressed="false">Auto-turn</button>
 </div><div class="row"><button id="prev" aria-label="Previous frame">‹</button><input id="fr" aria-label="Frame" min="0" max="7" step="1" value="0" type="range"><button id="next" aria-label="Next frame">›</button><output id="pos">1 / 8</output></div></nav>
 <section class="cards"></section>
-<footer id="hint"><span>Each still is a PixelLab costume study. The two animations share a Blender rig and play in sync. The new pass draws the clothing and faces at sprite resolution.</span><button id="reset">Reset view</button></footer>
+<footer id="hint"><span id="caption">Each still is a PixelLab costume study. The two animations share a Blender rig and play in sync. The new pass draws the clothing and faces at sprite resolution.</span><div class="row"><button id="forge" aria-pressed="false">Forge shift</button><button id="reset">Reset view</button></div></footer>
 </main>
 <script>
 const data=/* assets */
@@ -223,6 +223,13 @@ function draw(){
   cards.forEach((c,i)=>{
     c.clearRect(0,0,c.canvas.width,c.canvas.height)
     c.drawImage(picture('reference'+i),2,17,114,144)
+    if(a==='smith'){
+      for(const [centre,style] of [[178,'Old'],[296,'New']]){
+        shadow(c,centre-27,142,1.4)
+        c.drawImage(picture('smith'+style),frame*120,i*110,120,110,centre-91,22,168,154)
+      }
+      return
+    }
     const loaded=a==='lift'||a==='carry'
     // Reserve room for the open chart and hold the foot pivot still
     // through the four lowering frames.
@@ -246,8 +253,17 @@ function stage(busy){
 $('crossing').onclick=()=>stage(true)
 $('delivery').onclick=()=>stage(false)
 $('face').onchange=()=>{press('turn',false);draw()}
+const hint=$('caption').textContent
+$('forge').onclick=()=>{
+  $('action').value=down('forge')?'walk':'smith'
+  $('action').onchange()
+}
 $('action').onchange=()=>{
-  const fixed=rests.includes($('action').value)
+  const smith=$('action').value==='smith'
+  press('forge',smith)
+  $('forge').textContent=smith?'Back to walking':'Forge shift'
+  $('caption').textContent=smith?'The same people at the anvil. The apron and hammer are a costume study for this viewer only.':hint
+  const fixed=smith||rests.includes($('action').value)
   $('face').disabled=$('turn').disabled=fixed
   if(fixed)press('turn',false)
   frame=beat=0;draw()
@@ -261,7 +277,7 @@ function tick(t){
   if(playing&&last){
     const elapsed=Math.min(66,t-last)*(down('slow') ? .5 : 1)
     time+=elapsed;beat+=elapsed
-    const ms=$('action').value==='idle'?180:108
+    const ms=$('action').value==='idle'?180:$('action').value==='smith'?130:108
     if(beat>=ms){
       frame=(frame+1)%count();beat-=ms
       if(!frame&&down('turn'))$('face').selectedIndex=($('face').selectedIndex+1)%8
