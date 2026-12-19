@@ -18,8 +18,10 @@ func place(sim, side: int) -> int:
 
 func run() -> void:
 	start()
-	for n in 4:
-		var low: int=n*(Pen.WHEEL.PER_BANK>>2)
+	# A mill whose wheel is only painted, as on the Celtic shore, has no axle.
+	for n in Pen.WHEEL.AXLES.size():
+		if Pen.WHEEL.AXLES[n]==null:continue
+		var low: int=n*(Pen.WHEEL.PER_BANK/Pen.WHEEL.AXLES.size())
 		for index in 4:
 			var side: int=G.STEPS[index]
 			var sim=game.Sim.new()

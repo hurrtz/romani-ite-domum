@@ -251,7 +251,9 @@
       "width": 292,
       "height": 280,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Drawn at about half the size of the other buildings, with a door half a person tall. Not used: the Celtic shore shows the Aurelia barracks until it is redrawn."
     },
     {
       "piece": "citadel-celt",
