@@ -5,45 +5,12 @@ import { reseed, rnd, random, pick, palette } from './pixels.mjs'
 
 import {outcrop,pebbles} from './outcrops.mjs'
 import {meadow} from './meadow.mjs'
+import {grass as meadowGrass,sprig as footSprig} from './sward.mjs'
 let s = new Masonry(128,160,4,10,[64,128])
 const moss = palette('263c35 476133 67883b 95a737 d7c84c')
 
-const blades = palette('2c5630 3d7634 5a9839 84b743 b7d25a')
-const petals = [0xfffaf0,0xffdb52,0xc373bd,0xef6731,0x8fb7e8]
-// A tuft fans out from one root. Blades darken towards the ground and
-// catch the light at the tip, so a clump reads on the bright meadow.
-function tuft(x,y,size,flower,count=rnd(4,7)){
-  for(let i=-1;i<=1;i++)s.speck(x+i*.5,y+.5,blades[0],120)
-  for(let i=0;i<count;i++){
-    const lean=count>1?(i-(count-1)/2)/((count-1)/2):0
-    const height=Math.max(2,Math.round(size*(1-.4*Math.abs(lean)))+rnd(-1,1))
-    const root=x+Math.round(lean*2)*.5
-    for(let k=0;k<height;k++){
-      const color=k===0?blades[0]:k<height*.45?blades[1]:k<height-1?blades[2+i%2]:blades[4]
-      s.speck(root+Math.round(lean*k*k/(height*1.3))*.5,y-k*.5,color)
-    }
-    if(!flower&&size>5&&random()<.14){
-      const tip=root+Math.round(lean*height/1.3)*.5
-      s.speck(tip,y-height*.5,0xe7dc97);s.speck(tip,y-height*.5-.5,0xd3c675)
-    }
-  }
-  if(flower){
-    const color=pick(petals),top=y-size*.5-.5
-    s.speck(x-.5,top,color);s.speck(x+.5,top,color);s.speck(x,top-.5,color);s.speck(x,top+.5,color)
-    s.speck(x,top,color===0xffdb52?0xef8a2c:0xffdb52)
-  }
-}
-function grass(x,y,r,flowers=false){
-  const tufts=[]
-  for(let i=0;i<Math.max(2,Math.round(r*.9));i++){
-    const dx=rnd(-r,r), dy=rnd(-Math.ceil(r/3),Math.ceil(r/3))
-    if(dx*dx+dy*dy*8>r*r) continue
-    tufts.push([x+dx,y+dy,rnd(4,8),flowers&&random()<.4])
-  }
-  tufts.sort((a,b)=>a[1]-b[1])
-  for(const item of tufts)tuft(...item)
-}
-const sprig=(x,y)=>tuft(x,y,rnd(2,4),false,rnd(2,3))
+const grass=(x,y,r,flowers=false,size)=>meadowGrass(s,x,y,r,flowers,size)
+const sprig=(x,y)=>footSprig(s,x,y)
 function shadow(x,y,r){
   s.ellipse(x+8,y+1,r+5,Math.round(r*.44),0x1b382f,72)
   s.ellipse(x+3,y,r,Math.round(r*.4),0x163127,77)

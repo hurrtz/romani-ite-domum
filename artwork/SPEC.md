@@ -220,6 +220,10 @@ Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spind
 
 **Decision · 2026-12-18.** Use the 24 new [understory sprites](understory/manifest.json) for both the full shrubs and the smaller meadow and shore accents.
 
+**Decision · 2026-12-19.** Lay [winter snow](winter.mjs) on a roof as one blanket from ridge to eave, shaded in broad drifts with a bright lip along the ridge. Let the roof covering show only where the snow has slipped from the lowest courses, so each shore keeps its roof colour at the eaves. Never break the blanket into patches.
+
+**Decision · 2026-12-19.** Draw every small plant with the [fine plant strokes](sward.mjs): blades, stems and leaflets one device pixel wide, dark at the root and lit at the tip. Build the sixteen [meadow groups](meadow.mjs) and the [plume grass, bulrushes and driftwood](undergrowth.mjs) from those tufts, flower heads, fronds, toadstools, seed stalks, fallen leaves and snow drifts. Draw plants further up the frame first.
+
 **Decision · 2026-12-19.** Draw the eight [granite silhouettes](granite/manifest.json) in one stone. The sources lend shape and light only. [The outcrop generator](outcrops.mjs) gives every rock the same seven-step ramp, dark warm contour, lit upper-left arris, grain and lichen. Work each outcrop as a quarry face over six cuts: flat benches one course high advance from the right, with split faces, plug holes, squared blocks and chips at the foot. Leave a stub along the whole foot until the last load. Draw [grass](nature.mjs) as rooted tufts of single-pixel blades and let it grow over the foot of the stone. Check the [quarry through exhaustion](../game/view/granite_test.gd).
 
 **Decision · 2026-12-18.** Build the skiff, trader and Skylark in the same timber palette as their yards. Give each shore a distinct [PixelLab sail device](pennants/manifest.json). Attach it to the [billowed cloth](sailcloth.mjs) between the yard and the reef. Use one planked [hull](hull.mjs) profile in the catalogue, on the stocks and at sea so a newly launched vessel still looks like the one the crew built.
