@@ -21,7 +21,7 @@ func _init() -> void:
 	var last := 0
 	# Bound the first district only. The trading house and the northern
 	# district have their own production and delivery checks below.
-	for tick in 52000:
+	for tick in 58000:
 		sim.advance()
 		Layout.tools(sim)
 		# Secure the iron miner's pick before a second stonecutter
