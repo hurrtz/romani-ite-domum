@@ -20,7 +20,7 @@ const warm=palette('713033 924237 c16449 e58a60 ffb67d ffdeb0')
 const olive=palette('592532 74302e 9d4731 bd603b e18a55 f9b971')
 
 export const designs=[
-  {id:0,cloth:red,trim:flax,scarf:wine,hair:chestnut,skin:sun,girth:1.13,hem:12,beard:true},
+  {id:0,cloth:red,trim:flax,scarf:wine,hair:chestnut,skin:sun,girth:1.18,hem:12,beard:true},
   {id:1,cloth:blue,trim:gold,scarf:flax,hair:silver,skin:warm,girth:.92,hem:23,bun:true},
   {id:2,cloth:ochre,trim:wine,scarf:pine,hair:black,skin:olive,girth:.91,hem:10,cap:true},
 ]
@@ -59,13 +59,13 @@ function head(r,p,d){
   ball(0,-3.55,6.8,1.58,.65,.95,bun?0xaa3e39:0x792834)
   if(!beard)ball(.3,-4.9,6.1,1.95,.8,1,skin[4])
   if(beard){
-    ball(0,-5,2,6.4,4.7,5.6,hair)
+    ball(0,-5,2,6.9,5.2,5.8,hair)
     for(const s of sides){
       ball(s*5,-3,2,2.5,4.2,3.8,hair)
       r.cord(at(.2*s,-2.8,7.5),at(3.35*s,-4,6.25),1.25,hair)
       ball(s*3.1,-6.2,4,2.6,3.15,2.95,hair)
     }
-    ball(0,-6.8,5.2,2.6,3.6,2.55,hair)
+    ball(0,-7.65,5,3.4,4.2,2.65,hair)
     ball(0,-4.4,7.6,1.85,.64,.65,hair[0])
   }
   r.group=5
@@ -84,7 +84,8 @@ function head(r,p,d){
   }else if(cap){
     ball(0,6.3,-.4,8.1,5.8,8.2,wine)
     ball(-2.7,8.3,1.5,6.9,3.45,5.7,wine)
-    ball(-6.2,7.3,4,4.8,2.9,3.9,red)
+    ball(-6.35,7.2,5.1,5.4,2.95,4.25,red)
+    ball(-9.45,6.25,6.4,3.35,2.5,2.8,wine)
     r.fabric([[at,3.4,8,7.8],[at,4.5,8.5,8.4,boot],[at,5.4,8.3,8.3,red]])
     ball(6.7,4.4,4.4,1.55,1.7,1.8,gold)
     for(let i=-2;i<=2;i++)ball(2.2*i,3+Math.abs(i)*.15,5.45-.43*i*i,1.7,1.9,2,hair)
@@ -95,7 +96,8 @@ function head(r,p,d){
     }
     r.fabric([[at,2.75,8.1,7.7],[at,4.5,8.4,8.25,flax],[at,5,8.2,7.9,hide]])
     ball(-7.3,3.6,-2,2.25,1.9,2.65,flax)
-    r.cord(at(-7.5,3,-2),at(-8,-2.75,-5),1.24,flax)
+    r.cord(at(-7.5,3,-2),at(-8,-4.75,-7),1.42,flax)
+    r.cord(at(-7.5,3,-2),at(-9.5,-1.7,-9),1.11,flax)
   }
 }
 
@@ -128,7 +130,7 @@ function tunic(r,p,d){
   const forward=mix(p.L.knee,p.R.knee,.5)
   const squat=Math.max(0,Math.min(1,(p.hips[1]+31)/10))
   const hang=add(p.hips,[0,.866*hem,-.5*hem])
-  const edge=mix(hang,mix(p.hips,forward,Math.min(1,hem/18)),d.bun?.18+.8*squat:.54+.44*squat)
+  const edge=mix(hang,mix(p.hips,forward,Math.min(1,hem/18)),d.bun ? .18+.8*squat : .54+.44*squat)
   const depth=d.bun?12.3:10.15
   const hemAt=local(edge,p.Rp),flare=(d.bun?13:10.1)*w
   r.fabric([
@@ -168,11 +170,37 @@ function tunic(r,p,d){
   r.ball(at(-4.6,-5.1,7.95),1.15,1.18,.98,red)
 }
 
+// The short shoulder mantle is pinned beside the neck. Its free edge
+// falls under gravity even when the hips roll forward in a squat.
+function mantle(r,p){
+  const shoulder=local(p.neck,p.Rs),hip=local(p.hips,p.Rp)
+  const sway=(p.L.ankle[1]-p.R.ankle[1])*.18
+  r.group=12
+  const folds=[]
+  for(let i=0;i<=12;i++){
+    const u=i/12,x=2*u-1,fold=i%2
+    const a=shoulder(7.5*x,-2,-5.7+3*x*x)
+    const b=hip(10*x-1,-1.5,-10+3*x*x+fold)
+    const fall=14-5*x-fold
+    const c=add(hip(11*x+sway-1,-1.5,-12+4*x*x+fold*1.35),[0,.866*fall,-.5*fall])
+    folds.push([a,b,mix(b,c,.8),mix(b,c,.89),c].map(v=>[...v,.26-.46*x-.46*fold]))
+  }
+  for(let i=0;i<12;i++){
+    const a=folds[i],b=folds[i+1]
+    for(const [j,colour] of [pine,pine,ochre,pine].entries()){
+      r.triangle(a[j],b[j],a[j+1],colour)
+      r.triangle(b[j],a[j+1],b[j+1],colour)
+    }
+  }
+}
+
 function arms(r,p,d,free){
   for(const side of ['L','R']){
     const a=p[side],w=d.girth
-    const ease=free?mul(p.Rs[0],(side==='L'?1:-1)*.54):[0,0,0]
-    const sh=a.sh,el=add(a.el,ease),hand=add(a.hand,mul(ease,1.5))
+    const ease=free?mul(p.Rs[0],(side==='L'?1:-1)*(d.beard ? .82 : .48)):[0,0,0]
+    const sh=a.sh,el=add(a.el,ease)
+    // The bearded carrier walks with bent elbows until the load needs his hands.
+    const hand=add(free&&d.beard?mix(a.hand,add(a.el,p.Rs[2]),.19):a.hand,mul(ease,1.5))
     r.group=side==='L'?8:9
     r.cord(sh,el,3.28*w,d.skin)
     r.cord(sh,mix(sh,el,.4),4.82*w,d.cloth)
@@ -193,6 +221,7 @@ export function paint(p,design,free=false){
   // A swinging knee can push a fold but cannot cut through the fabric.
   for(let i=0;i<r.z.length;i++)r.z[i]-=22
   tunic(r,p,design)
+  if(design.cap)mantle(r,p)
   arms(r,p,design,free)
   head(r,p,design)
   return r
