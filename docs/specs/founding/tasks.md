@@ -68,4 +68,4 @@ The owner asked for every building to be redrawn: true to its trade and shore, f
 
 The redrawn wells are small stone rings beside their well houses. Each pivot now stands under its shaft; the workbench bound for the pulley height is twenty units. The Aurelia watch post was redrawn taller. Mines and copper pits may be 112 units wide and medium buildings 148.
 
-Validation: building, door, village, gate, proportion, lighting, metal, construction and fitted scenarios pass; the art check passes; the full run before the last well and beacon corrections passed 252 of 255, and those three pass on their own. Open: the regular and preview apps are not updated yet.
+Validation: building, door, village, gate, proportion, lighting, metal, construction and fitted scenarios pass; the art check passes; [the full run](../../../scripts/test) at `07f17322` passed art, sound, 260 voice checks and all 255 scenarios with four jobs. Open: the regular and preview apps are not updated yet.
