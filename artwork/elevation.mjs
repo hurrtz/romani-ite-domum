@@ -64,12 +64,45 @@ export function local(home,point){
   return point.map((v,i)=>axis(home,i).place(v))
 }
 
+// Where roof tiles differ in colour from the walls, a loose outline
+// and their range of hues tell the roof from gables, railings, lanterns
+// and ridge figures pixel by pixel. Dark joints between tiles close up
+// where tiles surround them.
+function tiled(scene,cols,rows,roof,[from,to]){
+  let mask=new Uint8Array(cols*rows)
+  const under=new Uint8Array(cols*rows)
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=4*(y*cols+x)
+    if(scene[i+3]<216||!roof.some(p=>inside(x,y,p)))continue
+    under[y*cols+x]=1
+    const r=scene[i],g=scene[i+1],b=scene[i+2]
+    const high=Math.max(r,g,b),low=Math.min(r,g,b)
+    if(high<56||high-low<high*.2)continue
+    let hue=high===r?(g-b)/(high-low):high===g?2+(b-r)/(high-low):4+(r-g)/(high-low)
+    hue=(hue*60+360)%360
+    if(hue>=from&&hue<=to)mask[y*cols+x]=1
+  }
+  for(let pass=0;pass<3;pass++){
+    const next=mask.slice()
+    for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
+      const n=y*cols+x
+      if(mask[n]||!under[n])continue
+      let near=0
+      for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)near+=mask[n+j*cols+i]
+      if(near>=5)next[n]=1
+    }
+    mask=next
+  }
+  return mask
+}
+
 export function elevation(s,id,n,turf,window,smoke,file,home){
   const [ox,oy]=home.pivot
   const [cols,rows]=home.size??[240,248]
   const scene=rgba(file,cols,rows)
   const omit=home.cable??home.trim
-  const {roof,bare=[],glass=[],lanterns=[],fire=[],crag=[]}=home
+  const {roof,bare=[],glass=[],lanterns=[],fire=[],crag=[],plain=[]}=home
+  const tiles=home.tiles&&tiled(scene,cols,rows,roof,home.tiles)
   s.frame(id);turf(home.radius??47)
   const [sx,sy]=scales(home)
   const [u,v]=home.door??home.pivot
@@ -81,7 +114,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
     const pane=glass.some(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
     const lamp=lanterns.some(([u,v])=>(x-u)**2+(y-v)**2<24)
-    const top=roof.some(p=>inside(x,y,p))&&!bare.some(p=>inside(x,y,p))
+    const top=((tiles?tiles[y*cols+x]===1:roof.some(p=>inside(x,y,p)))||plain.some(p=>inside(x,y,p)))&&!bare.some(p=>inside(x,y,p))
     const bright=home.bright??(n===1&&pane?99:128)
     const flame=fire.some(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<1)
     // A crag beside the building holds snow on its ledges, not as a roof.
