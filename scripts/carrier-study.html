@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alderwake · Three carriers of Aurelia</title>
+<style>
+*{box-sizing:border-box}
+html{min-height:100%;background:#0d2024}body{min-height:100vh;margin:0;color:#ffefcf;background:radial-gradient(ellipse at top,#1a3539,#0d2024 66%);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1104px,96%);margin:0 auto;padding:24px 0}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2{font-family:Georgia,serif;color:#fff4d7;margin:0;font-weight:600;line-height:1.13}
+h1{font-size:clamp(28px,4vw,39px);letter-spacing:-.7px}h2{font-size:22px}
+b,small,strong{color:#f3be6d}small{font-size:11px;font-weight:700;letter-spacing:1.8px;display:block;margin-bottom:6px;text-transform:uppercase}
+button,select{cursor:pointer;background:#19393b;border:1px solid #536a62;border-radius:6px;color:inherit;font:600 14px system-ui;padding:9px 13px}
+button:hover,select:hover{border-color:#f4c278}button[aria-pressed=true]{color:#10262b;background:#ffcd7c;border-color:#ffcd7c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
+.row{gap:7px}#play{min-width:76px}canvas{display:block;image-rendering:pixelated;max-width:100%}
+.scene,article{overflow:hidden;background:#142e32;border:1px solid #4d6861;border-radius:10px}
+#town{background:#52763a;width:100%}
+.scene footer{font-size:13px;color:#c1d3c3;padding:11px 16px}
+nav{padding:18px 0 15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+article{padding:15px 0 0}
+h2{padding:0 14px 14px}
+article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%}
+.key{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 12px;color:#c9d8c6;text-align:center;font-size:13px}
+.key span+span,.key b{border-left:1px solid #365759}button:disabled,select:disabled{opacity:.5;cursor:default}
+#fr{accent-color:#ffc575;width:clamp(85px,15vw,190px)}
+#pos{font-variant-numeric:tabular-nums;width:58px;color:#f5c984;font-size:14px;text-align:right}
+#hint{font-size:13px;color:#b1c9bf;margin-top:12px}
+#hint span{max-width:780px}
+#sil[aria-pressed=true]{background:#e8c986}
+@media(max-width:850px){.cards{grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr))}main{padding:16px 0}nav{gap:8px}button,select{padding:7px 10px}.scene footer{gap:4px}article canvas{max-height:210px;object-fit:contain}}
+</style>
+<main>
+<header><div><small>Alderwake &nbsp;·&nbsp; Art study &nbsp;/&nbsp; Aurelia</small><h1>Three carriers on the harbour road</h1></div>
+<div class="row"><button id="play">Pause</button><button id="slow" aria-pressed="false">Half speed</button><button id="sil" aria-pressed="false">Silhouettes</button></div></header>
+<section class="scene">
+<canvas width="1104" height="254" id="town" aria-label="A staged street scene with three carriers moving goods between flags"></canvas>
+<footer><div class="row"><button id="delivery" aria-pressed="true">Deliveries</button><button id="crossing" aria-pressed="false">Busy crossing</button></div><span id="sceneNote">Staged street at default map scale</span>
+<div class="row"><button id="old" aria-pressed="false">Previous</button><button id="fresh" aria-pressed="true">New artwork</button></div></footer>
+</section>
+<nav><div class="row">
+<select id="action" aria-label="Motion"><option value="walk">Walking</option><option value="carry">Carrying</option><option value="lift">Lift &amp; set down</option><option value="idle">Standing</option><option value="drink">Taking a drink</option><option value="map">Checking a route</option><option value="watch">Looking out</option><option value="wipe">Wiping brow</option></select>
+<select id="face" aria-label="Direction"><option value="0">↘ Front right</option><option value="6">↓ Front</option><option value="1">↙ Front left</option><option value="5">← Left</option><option value="3">↖ Back left</option><option value="7">↑ Back</option><option value="2">↗ Back right</option><option value="4">→ Right</option></select>
+<button id="turn" aria-pressed="false">Auto-turn</button>
+</div><div class="row"><button id="prev" aria-label="Previous frame">‹</button><input id="fr" aria-label="Frame" min="0" max="7" step="1" value="0" type="range"><button id="next" aria-label="Next frame">›</button><output id="pos">1 / 8</output></div></nav>
+<section class="cards"></section>
+<footer id="hint"><span>Each still is a PixelLab costume study. The two animations share a Blender rig and play in sync. The new pass draws the clothing and faces at sprite resolution.</span><button id="reset">Reset view</button></footer>
+</main>
+<script>
+const data=/* assets */
+const $=id=>document.getElementById(id)
+const art={},cards=[],names=['Madder & leather','Teal & linen','Ochre & wool']
+for(const name of names){
+  const card=document.createElement('article')
+  card.innerHTML='<h2>'+name+'</h2><canvas width="356" height="204"></canvas><div class="key"><span>Reference</span><span>Previous</span><b>New</b></div>'
+  document.querySelector('.cards').appendChild(card)
+  const c=card.querySelector('canvas').getContext('2d')
+  c.imageSmoothingEnabled=false
+  cards.push(c)
+}
+const down=id=>$(id).getAttribute('aria-pressed')==='true'
+const press=(id,on)=>$(id).setAttribute('aria-pressed',String(on))
+const conf=matchMedia('(prefers-reduced-motion: reduce)').matches
+let playing=!conf,time=0,frame=0,last=0,beat=0,ready=false
+const town=$('town').getContext('2d')
+town.imageSmoothingEnabled=false
+const turf=document.createElement('canvas')
+turf.width=1104;turf.height=254
+const bg=turf.getContext('2d')
+bg.imageSmoothingEnabled=false
+const base=214
+function background(){
+  const busy=down('crossing')
+  let seed=1399
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const grid=Array.from({length:2048},rnd)
+  function noise(x,y,s){
+    const u=x/s,v=y/s,k=Math.floor(u)+67*Math.floor(v),a=u%1,b=v%1
+    return (grid[k]*(1-a)+grid[k+1]*a)*(1-b)+(grid[k+67]*(1-a)+grid[k+68]*a)*b
+  }
+  const spurs=[[60,136],[388,560],[1044,908]]
+  for(let y=0;y<254;y+=2)for(let x=0;x<1104;x+=2){
+    const n=48*noise(x,y,62)+22*noise(x,y,18)+23*rnd()
+    const d=(busy?Math.min(Math.abs(y-139),Math.abs(Math.abs(y-139)-Math.abs(x-552)*.5)*.894):
+    Math.min(Math.abs(y-base+2*Math.sin(x*.041)),...spurs.map(([flag,door])=>{
+      const t=Math.max(0,Math.min(1,((x-flag)*(door-flag)+(base-y)*96)/((door-flag)**2+96**2)))
+      return Math.hypot(x-flag-(door-flag)*t,y-base+96*t)
+    })))+3*(rnd()-.5)
+    const path=Math.min(1,Math.max(0,(16-d)/9))*(.8+.2*rnd())
+    const m=n*.8+12*Math.sin(x*.011+y*.023)
+    bg.fillStyle='rgb('+(35+m+81*path)+','+(80+m+21*path)+','+(31+m*.26+29*path)+')'
+    bg.fillRect(x,y,2,2)
+  }
+  for(let i=0;i<1250;i++){
+    const x=rnd()*1104|0,y=rnd()*254|0
+    bg.fillStyle=rnd()>.5?'#ffeb9c4a':'#27351d48'
+    if(Math.abs(y-base)<13){bg.fillRect(x,y,2+rnd()*3,1);continue}
+    const h=2+3*rnd()|0
+    bg.fillRect(x,y,1,h);bg.fillRect(x+1,y+1,1,h-1)
+  }
+  const tree=(i,x,y,s)=>bg.drawImage(art.grove,i*320,0,320,320,x-160*s,y-264*s,320*s,320*s)
+  const house=(i,x,y)=>bg.drawImage(art.houses,480*i,0,480,480,x-192,y-294,384,384)
+  const shrub=(i,x,y)=>bg.drawImage(art.thickets,124*i,0,124,100,x-50,y-62,99,80)
+  if(busy){
+    house(2,95,71);house(1,1006,80);house(3,545,11)
+    tree(2,228,93,.59);tree(3,882,86,.61)
+    tree(1,1047,320,.82);tree(0,51,317,.76)
+    for(const [x,y,i] of [[255,253,1],[717,91,3],[923,224,1],[482,227,0],[610,248,3],[319,100,0],[678,295,2],[141,201,2]])shrub(i,x,y)
+    return
+  }
+  for(let i=0;i<16;i++)tree(i%4,i*78,40+rnd()*63,.58+rnd()*.23)
+  house(1,130,117);house(0,556,68);house(3,918,104)
+  tree(0,290,149,.73);tree(3,788,162,.7);tree(1,1095,150,.86)
+  for(const [x,y,i] of [[15,151,1],[224,165,3],[337,138,1],[694,115,2],[831,168,0],[1030,145,3],[75,280,0],[445,282,1],[817,279,2],[1075,285,0]])shrub(i,x,y)
+}
+function shadow(c,x,y,s){
+  c.fillStyle='#261e245e';c.beginPath();c.ellipse(x,y,11*s,3*s,0,0,7);c.fill()
+}
+const loads=[5,3,2]
+function cargo(c,id,x,y,s){
+  const icon=loads[id],w=Math.round(16*s/.375)
+  c.drawImage(art.goods,(icon%4)*40,Math.floor(icon/4)*40,40,40,Math.round(x-w/2),Math.round(y-w/2),w,w)
+}
+// Flat ink test. Keep parcels coloured so a silhouette can still be
+// followed across the foreground hand and through a delivery.
+const masks={}
+function picture(name){
+  if(!down('sil'))return art[name]
+  if(!masks[name]){
+    const src=art[name],mask=document.createElement('canvas')
+    mask.width=src.width;mask.height=src.height
+    const c=mask.getContext('2d')
+    c.drawImage(src,0,0)
+    c.globalCompositeOperation='source-in'
+    c.fillStyle='#14191b';c.fillRect(0,0,mask.width,mask.height)
+    masks[name]=mask
+  }
+  return masks[name]
+}
+function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1){
+  const row=8*id+dir
+  const w=Math.round(96*s),l=Math.round(x-48*s),t=Math.round(y-86*s)
+  function draw(name,idx){
+    if(rest>=0)c.drawImage(picture('rest'+style),rest%16*96,(id*4+Math.floor(rest/16))*104,96,104,l,Math.round(y-88*s),w,Math.round(104*s))
+    else c.drawImage(picture(name+style),idx*96,row*96,96,96,l,t,w,w)
+  }
+  shadow(c,x,y,s)
+  draw('people',pose)
+  if(parcel){
+    const [dx,dy]=data.grips[dir*12+pose-16]
+    cargo(c,id,x+dx*2*s,y+dy*2*s,s)
+    draw('arms',pose-16)
+  }
+}
+// Stage the three carriers at the junction with all nine neighbours.
+// Each follows a continuous road. Sort by foot depth through a crossing.
+function crowd(style,flag){
+  const paths=[
+    [[-50,139],[552,139],[906,316]],
+    [[1154,139],[552,139],[198,-38]],
+    [[906,-38],[552,139],[-50,139]],
+  ]
+  const people=[]
+  for(const [id,path] of paths.entries()){
+    const [a,b,c]=path
+    const l=Math.abs(b[0]-a[0]),total=l+Math.abs(c[0]-b[0])
+    const t=(time*.061+[266,361,297][id])%total
+    const [p,q,u]=t<l?[a,b,t/l]:[b,c,(t-l)/(total-l)]
+    const x=p[0]+u*(q[0]-p[0]),y=p[1]+u*(q[1]-p[1])
+    const dir=p[1]===q[1]?(p[0]<q[0]?4:5):p[1]<q[1]?(p[0]<q[0]?0:1):3
+    const frame=Math.floor(t/6.7)%8
+    people.push({y,show:()=>actor(town,id,x,y,.6,style,dir,frame)})
+  }
+  for(let i=0;i<9;i++){
+    const right=i%2===0,diagonal=i>=2&&i<=5
+    const span=diagonal?708:1204
+    const t=(time*.057+[66,291,231,127,470,632,545,771,948][i])%span
+    const x=552+(t-span/2)*(right?1:-1)
+    const y=diagonal?139+(t-span/2)*(i<4?.5:-.5):139+(right?-6:6)
+    people.push({y,show:()=>{
+      shadow(town,x,y,.6)
+      town.drawImage(picture('neighbours'),96*(Math.floor(t/6.7)%8),96*i,96,96,Math.round(x-29),Math.round(y-52),58,58)
+    }})
+  }
+  for(const [x,y] of [[158,122],[521,105],[941,123],[400,197],[718,200]])
+    town.drawImage(art.flags,flag*96,0,96,96,x-19,y-58,66,66)
+  people.sort((a,b)=>a.y-b.y).forEach(p=>p.show())
+}
+function street(){
+  town.drawImage(turf,0,0)
+  const style=down('old')?'Old':'New'
+  const flag=Math.floor(time/135)%8
+  if(down('crossing'))return crowd(style,flag)
+  const stops=[60,388,716,1044]
+  for(const x of stops)town.drawImage(art.flags,flag*96,0,96,96,x-19,base-68,66,66)
+  for(let id=0;id<3;id++){
+    const k=(time/105+[14,47,83][id])%112
+    const a=stops[id]+32,b=stops[id+1]-32
+    const right=k<56,dir=right?4:5,t=k%56,start=right?a:b,end=right?b:a
+    const [dx,dy]=data.grips[dir*12+11],move=dx*1.2
+    let x=start-move,pose=8+(Math.floor(t/2)%8),held=false
+    if(t<4)pose=24+Math.floor(t)
+    else if(t<8){pose=27-Math.floor(t-4);held=true}
+    else if(t<40){x+=(end-start)*(t-8)/32;pose=16+Math.floor(t-8)%8;held=true}
+    else if(t<44){x=end-move;pose=24+Math.floor(t-40);held=true}
+    else if(t<48){x=end-move;pose=27-Math.floor(t-44)}
+    else{x=end-move+2*move*Math.min(1,(t-48)/5);if(t<53)pose=Math.floor(t-48)}
+    if(!held) cargo(town,id,t<4?start:end,base+dy*1.2,.6)
+    actor(town,id,x,base,.6,style,dir,pose,held)
+  }
+}
+const rests=['drink','map','watch','wipe']
+const count=()=>rests.includes($('action').value)||$('action').value==='lift'?16:8
+function draw(){
+  if(!ready)return
+  street()
+  const a=$('action').value,r=rests.indexOf(a),dir=+$('face').value
+  $('fr').max=count()-1;$('fr').value=frame;$('pos').value=(frame+1)+' / '+count()
+  const lift=frame<4?11-frame:frame-4
+  const pose=a==='idle'?8+frame:a==='carry'?16+frame:a==='lift'?16+lift:frame
+  cards.forEach((c,i)=>{
+    c.clearRect(0,0,c.canvas.width,c.canvas.height)
+    c.drawImage(picture('reference'+i),2,17,114,144)
+    const loaded=a==='lift'||a==='carry'
+    // Reserve room for the open chart and hold the foot pivot still
+    // through the four lowering frames.
+    const offset=loaded?Math.round(data.grips[dir*12+11][0]*1.8):a==='map'?14:0
+    actor(c,i,178-offset,160,1.8,'Old',dir,pose,loaded,r<0?-1:r*16+frame)
+    actor(c,i,296-offset,160,1.8,'New',dir,pose,loaded,r<0?-1:r*16+frame)
+  })
+}
+function run(on){playing=on;$('play').textContent=playing?'Pause':'Play'}
+function step(n){run(false);time=Math.max(0,time+(n-frame)*105);frame=(n+count())%count();beat=0;draw()}
+$('prev').onclick=()=>step(frame-1);$('next').onclick=()=>step(frame+1)
+$('fr').oninput=e=>step(+e.target.value)
+$('play').onclick=()=>run(!playing)
+for(const id of ['slow','sil','turn'])$(id).onclick=()=>{press(id,!down(id));draw()}
+for(const id of ['old','fresh'])$(id).onclick=()=>{press('old',id==='old');press('fresh',id==='fresh');draw()}
+function stage(busy){
+  press('crossing',busy);press('delivery',!busy)
+  $('sceneNote').textContent=busy?'Three carriers among nine neighbours':'Staged street at default map scale'
+  background();draw()
+}
+$('crossing').onclick=()=>stage(true)
+$('delivery').onclick=()=>stage(false)
+$('face').onchange=()=>{press('turn',false);draw()}
+$('action').onchange=()=>{
+  const fixed=rests.includes($('action').value)
+  $('face').disabled=$('turn').disabled=fixed
+  if(fixed)press('turn',false)
+  frame=beat=0;draw()
+}
+$('reset').onclick=()=>{
+  $('action').value='walk';$('face').value=0
+  for(const k of ['slow','turn','sil','old'])press(k,false)
+  press('fresh',true);time=0;run(!conf);$('action').onchange();stage(false)
+}
+function tick(t){
+  if(playing&&last){
+    const elapsed=Math.min(66,t-last)*(down('slow') ? .5 : 1)
+    time+=elapsed;beat+=elapsed
+    const ms=$('action').value==='idle'?180:108
+    if(beat>=ms){
+      frame=(frame+1)%count();beat-=ms
+      if(!frame&&down('turn'))$('face').selectedIndex=($('face').selectedIndex+1)%8
+      draw()
+    }else street()
+  }
+  last=t;requestAnimationFrame(tick)
+}
+run(playing)
+Promise.all(Object.entries(data.assets).map(async([name,url])=>{
+  const img=new Image();img.src=url;await img.decode();art[name]=img
+})).then(()=>{background();ready=true;draw();requestAnimationFrame(tick)})
+</script></html>
