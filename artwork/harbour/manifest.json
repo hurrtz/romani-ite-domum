@@ -14,24 +14,30 @@
     },
     {
       "piece": "saffron",
-      "image": "87729ff9-b61f-462f-8089-4f921563698f",
-      "seed": 51323,
-      "width": 368,
-      "height": 384
+      "image": "eb2ab873-a077-5c10-aa35-7ef18d9b2663",
+      "job": "1317ef80-af3d-4d46-a416-23f8888a95e9",
+      "date": "2026-12-19",
+      "seed": 92022,
+      "crop": "448 x 480 at +32+0 of 512 x 480",
+      "width": 448,
+      "height": 480
     },
     {
       "piece": "fjord",
-      "image": "02f91d9a-fe67-44e4-83f6-08054530d854",
-      "seed": 51323,
-      "width": 368,
-      "height": 384
+      "image": "4c876243-ced3-503a-894a-5e530a855bf2",
+      "job": "94229d7f-5bfb-47c4-a0b3-f4c36f87bd90",
+      "date": "2026-12-19",
+      "seed": 92013,
+      "width": 448,
+      "height": 480
     },
     {
       "piece": "jade",
-      "image": "68f34d56-cf06-43d1-aea6-63b8b78e1dda",
-      "seed": 51323,
-      "width": 368,
-      "height": 384
+      "job": "fb7f7b41-bc20-4980-9f88-8ae6c0eedb61",
+      "date": "2026-12-19",
+      "seed": 92004,
+      "width": 448,
+      "height": 480
     }
   ]
 }
