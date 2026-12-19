@@ -18,6 +18,7 @@ const Way=preload("walkway.gd")
 const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
+const Freight=preload("freight.gd")
 # A crew waits in a file on the verge of its own road. Along the road
 # the file keeps one order, which is also the order of a team at work,
 # so nobody has to walk round anybody else: seat 0 stands nearest the
@@ -102,6 +103,25 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 		return out*best-out.orthogonal()*VERGE
 	return out*lerpf(QUEUE[0],far,place*.5)+out.orthogonal()*VERGE
 
+# While its road has more to carry, the one carrier of a road stands
+# where the next move begins, as the town noted when the last load was
+# put down: at the place on the pile of the next load, or where the
+# walk to the other end sets out. So there is no step out to the queue
+# and back between two loads. The note does not change while it is in
+# use, which keeps every step between two frames continuous.
+static func turn(p: Dictionary, lane: Dictionary, cell: int) -> Vector2:
+	var note: Dictionary=p.get("turn",{})
+	if note.get("flag",-1)!=cell or not lane.has("line"):
+		return Vector2.INF
+	var line: Array=lane.line
+	var first: bool=cell==line.front()
+	if not (first or cell==line.back()) or line.size()<2:
+		return Vector2.INF
+	if note.place<0:
+		return Vector2.ZERO
+	var out:=Lens.pos(line[1] if first else line[-2])-Lens.pos(cell)
+	return Freight.rack(note.place)-Freight.Porters.hold(Pen.Face.of(out if note.lift else -out),11,false)
+
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	if person.phase!="ready" or person.duty!="flag": return {}
 	var lane:=crew(s,person)
@@ -129,7 +149,9 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	if p.duty=="recovery":return Doors.entry(s,p.site) if s.sites.has(p.site) else Vector2.ZERO
 	if p.duty=="field":return Vector2.ZERO
 	if p.duty=="flag":
-		return roadside(crew(s,p),p.site,p.seat,false,s)
+		var lane:=crew(s,p)
+		var place:=turn(p,lane,p.site)
+		return place if place.is_finite() else roadside(lane,p.site,p.seat,false,s)
 	if p.phase=="ready" and Residents.Field.TASK.has(p.kind):
 		var b:Dictionary=s.sites[p.site]
 		var key:String=Residents.Field.TASK[p.kind]
@@ -156,7 +178,8 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		if not lane:return Vector2.ZERO
 		var animal:=Residents.is_mule(p)
 		var seat:int=1+lane.get("spares",[]).find(p.id) if animal else p.get("seat",0)
-		return roadside(lane,cell,seat,animal,s)
+		var place:=Vector2.INF if animal else turn(p,lane,cell)
+		return place if place.is_finite() else roadside(lane,cell,seat,animal,s)
 	if p.site==cell:
 		return station(s,p)
 	if cell==G.HOME: return Doors.entry(s,cell)
