@@ -502,7 +502,7 @@ func build_panel() -> void:
 				write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
 				start += slot
 		if issue:plate(card.grow(-1),Color("0f252697"))
-		SiteMark.draw(self,card.position+Vector2(15,15),needs,1.,true)
+		SiteMark.draw(self,card.position+Vector2(17,17),needs,1.,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:

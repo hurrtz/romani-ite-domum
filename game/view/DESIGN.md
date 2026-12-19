@@ -10,7 +10,7 @@
 **Decision · 2026-12-16.** Share one draw list for small animated objects. Drawing is camera-dependent and disposable. The simulation owns time and all cargo changes.
 **Decision · 2026-12-16.** Cache buildable plots by simulation identity, revision, building kind, road option and milestone unlocks. Each entry passes the same placement rules as the command. This keeps preview searches off the per-frame path. See the [placement checks](plans_test.gd).
 
-**Decision · 2026-12-18.** Read one [pixel image per size and one pennant](site_mark.gd). Share the rectangle between the placement pass and pointer tests. Limit the on-screen sizes at both zoom extremes so roofs remain distinct and do not obscure nearby paths. [Exercise clicks](../interface/sites_test.gd) in the running scene.
+**Decision · 2026-12-19.** Read one [pixel image per size and one pennant](site_mark.gd). Share the rectangle between the placement pass and pointer tests. Draw two marker texels per screen unit at every zoom below 2 and one from there on. A whole step keeps each texel square on a display of twice the base resolution, where a sliding scale smeared the fine lines. The marker stays small enough beside nearby paths when the map is far away and keeps its weight beside enlarged buildings. [Exercise clicks](../interface/sites_test.gd) in the running scene.
 
 ## Sky and seasons
 

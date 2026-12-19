@@ -1,11 +1,16 @@
 extends RefCounted
 
 const SIGNS=preload("../art/sites.png")
-const WIDTHS:=[17,16,17,18,19]
+const Sheet=preload("../art/sites_atlas.gd")
+
+# Two marker texels fill one screen unit, like the town at its regular
+# zoom. A close view doubles them so they keep their weight beside the
+# enlarged buildings.
+static func grain(zoom:float,card:=false) -> float:
+	return .5 if card else (1. if zoom>=2. else .5)/zoom
 
 static func rect(pos:Vector2,category:int,zoom:float,card:=false) -> Rect2:
-	var pixels:=1.6 if card else clampf(zoom*1.65,1.3,2.4)/zoom
-	var size:Vector2=Vector2.ONE*WIDTHS[category]*pixels
+	var size:Vector2=Sheet.BOXES[category].size*grain(zoom,card)
 	var centre:=pos if card else pos-Vector2(0,size.y*.5+2.5/zoom)
 	return Rect2((centre-size*.5).round(),size)
 
@@ -16,4 +21,5 @@ static func draw(on:CanvasItem,pos:Vector2,category:int,zoom:float,card:=false) 
 		on.draw_circle(Vector2.ZERO,box.size.x*.47,Color("1324339c"))
 		on.draw_circle(Vector2.ZERO,box.size.x*.24,Color("fff0bcaa"))
 		on.draw_set_transform(Vector2.ZERO)
-	on.draw_texture_rect_region(SIGNS,box,Rect2(category*24,0,24,24))
+	var cell:Rect2=Sheet.BOXES[category]
+	on.draw_texture_rect_region(SIGNS,box,Rect2(cell.position+Vector2(category*Sheet.CELL,0),cell.size))

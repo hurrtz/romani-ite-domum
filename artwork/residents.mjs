@@ -31,8 +31,3 @@ function pack(sheet,i,file,size){
 const g=new Sheet(40,40,4,20,[0,0])
 for(const [i,name] of wares.entries())pack(g,i,'wares/'+name+'.png',40)
 g.save('goods')
-
-const signs=new Sheet(24,24,5,1,[0,0])
-for(const [i,name] of ['flag','small','medium','large','special'].entries())
-  pack(signs,i,'sites/'+name+'.png',24)
-signs.save('sites')
