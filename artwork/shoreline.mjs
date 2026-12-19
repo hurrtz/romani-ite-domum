@@ -1,4 +1,4 @@
-import {street,points,local} from './street.mjs'
+import {street,points,local,measured} from './street.mjs'
 import {clothesline} from './textiles.mjs'
 
 // A bare spindle is part of the tower. All four moving blades attach
@@ -32,7 +32,7 @@ const mill=[
     glass:[[151,76,4,6,-.5],[101,124,5,7,.5],[154,123,5,7,-.5]],lanterns:[[197,150],[126,180]]
   }
 ]
-export const windmills=points(mill,'axle')
+export const windmills=points(measured('mill',mill),'axle')
 
 const oven=[
   {
@@ -62,7 +62,7 @@ const oven=[
   }
 ]
 
-const hearths=oven.map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
+const hearths=measured('oven',oven).map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
 export const ovens=points(hearths,'mouth')
 export const baking=hearths.map(home=>{
   const [x,y]=local(home,home.mouth)

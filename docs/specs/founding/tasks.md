@@ -61,3 +61,11 @@ Updated both apps from `d408234b` after the owner closed the game. The local tag
 
 Copies of the three island records of the regular profile loaded in the source and in the installed game, continued for 120 simulation steps and passed validation in save format 12 with no migration. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
 
+
+## Every building redrawn at one pixel size · 2026-12-19
+
+The owner asked for every building to be redrawn: true to its trade and shore, from PixelLab, at the Hall's pixel size with no resizing, and enriched by code. All 332 pictures are new PixelLab Pro drawings. The [art direction](../../../artwork/SPEC.md) records the method and the [measurements](../../../artwork/measures.json) override each picture's anchors: door, pivot, roof and flat tops, window panes with their own light threshold, lamps, chimneys, flag masts, fire mouths, beacons, mill axles, well pulleys and troughs, salt-pan springs, mine buckets, archery targets and copper-pit crags. Points exported to the game (beacons, sheaves, troughs, windmills, ovens, forges, targets and machine mouths) now take the measured values, so glows, sails, ropes and sounds follow the drawn picture. Code-drawn yard props and lamp posts stand beside windowless buildings.
+
+The redrawn wells are small stone rings beside their well houses. Each pivot now stands under its shaft; the workbench bound for the pulley height is twenty units. The Aurelia watch post was redrawn taller. Mines and copper pits may be 112 units wide and medium buildings 148.
+
+Validation: building, door, village, gate, proportion, lighting, metal, construction and fitted scenarios pass; the art check passes; the full run before the last well and beacon corrections passed 252 of 255, and those three pass on their own. Open: the regular and preview apps are not updated yet.

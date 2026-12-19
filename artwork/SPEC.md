@@ -166,10 +166,12 @@ The generation used a two-storey home, balcony and laundry, with the door on the
 
 | Community | Frame | PixelLab image |
 | --- | --- | --- |
-| Aurelia | [aur.png](homes/aur.png) | `bdbbd954-0d03-56b2-9d33-bb74b4f73a09` |
-| Saffron League | [saffron.png](homes/saffron.png) | `840e404b-aaab-58f4-a55e-f1c481afcee9` |
-| Fjord Clans | [fjord.png](homes/fjord.png) | `2156b26a-0aea-5b82-818f-d0af9f1adc6d` |
-| Jade Rivers | [jade.png](homes/jade.png) | `cf34e62b-179a-5161-8eb7-9118808a9705` |
+| Aurelia | [aur.png](homes/aur.png) | `4655980a-43f0-4ae0-bfdf-bdf85e4f2fc3` |
+| Saffron League | [saffron.png](homes/saffron.png) | `2bd859fe-5bfa-4f93-a0b7-2c4eecd0d534` |
+| Fjord Clans | [fjord.png](homes/fjord.png) | `7cf85674-4a23-4726-a72e-a4f9be5fa9c2` |
+| Jade Rivers | [jade.png](homes/jade.png) | `4532270d-a36e-4e0e-96e6-a60f32b11487` |
+
+The images were redrawn on 2026-12-19 with PixelLab Pro, seeds 95148 to 95151, from the earlier frames with the shore Hall as style.
 
 ## Tools at the Hall
 
@@ -211,6 +213,10 @@ Keep the millstone [and hopper](grist.mjs), [baker’s board](bread.mjs), [spind
 **Decision · 2026-12-18.** Keep the four local variants of the scouting tower and six new trades in [Frontier](frontier.mjs). Register all 28 entrances with the existing building atlas. Carry the [equipment designs](wares/armoury.json) unchanged between shelves, flags and carriers. One instructor and one trainee share the weapon-specific drill clock.
 
 **Decision · 2026-12-19.** Pack every elevation at the native size of its picture: one source pixel is one texel, the same pixel size as people and trees. Do not resize a building to fit a door. People stand at three quarters of their size, and a native door is about as tall as a person. The earlier fit to a 26-unit door enlarged about 150 pictures by a tenth to more than half, which made workshops rival the Hall and gave their pixels uneven sizes. A `scale` left in a measurement table is not applied. The building sheet's cell is 240 × 240 units with its pivot at (120,184), so that a 448 × 480 Hall fits. Each of the [four Halls](harbour/manifest.json) is a 448 × 480 picture of its earlier design, about 390 to 425 pixels wide, with door, bell, roofs, windows and lamps measured on the new picture. Seven Aurelia pictures that were drawn with double-size pixels (citadel, fort, watch post, lighthouse, windmill, market and stall) are redrawn from themselves at the Hall's pixel size; the fort is smaller than the citadel.
+
+**Decision · 2026-12-19.** Redraw every building with PixelLab Pro at the Hall's pixel size. Each of the 332 pictures uses its earlier picture as the reference for view, footprint and entrance and its shore's Hall as the style image. Its own culture and trade are named in the prompt. Nothing is resized after generation. The 21 kinds that were once trimmed around the door, such as houses, wells, piers, mines and posts, are drawn at the size they stand in the game, with a full-height door. Only their lot shadow keeps the smaller radius. A building cut off by its canvas is regenerated with margin, or completed by inpainting that keeps every existing pixel. [Measurements](measures.json) taken on each new picture override the module tables: pivot, door, roofs, windows, lamps, chimney, flags and yard props. The pivot rests on the drawn base. A district or village door stays within eight units of the street tile. Within a window outline, pale plaster stays wall at night, and a roof outline keeps only its tile hues. Smoke painted into a source is removed so that the code-drawn chimney smoke is the only smoke. Yard props from [the appendix](appendix.mjs), such as a chopping block, sapling bed, hide frame, net rack, hay cart, hurdles, trough, statue, sacks, dye vats, upturned boat, fish rack, sun disc and armillary, are drawn at one texel per pixel in front of the walls, clear of the door, and mirror with the building.
+
+Every glazed window on the new pictures is measured. A pane may carry its own light threshold as a sixth value, so glass painted dark still lights at night. Lit glass glows at least orange. A building without windows gets a code-drawn lamp post beside its door: a red paper lantern on the Jade shore and an iron lantern elsewhere. A door leaf is 4(w − 1.5) pixels wide and about 2h pixels tall. It must reach the size a resident needs (14 units, 16 at a watch post). Where a picture was drawn with a shorter door, a full-height door is inpainted and every other pixel is kept. A door leaf under a porch is cut out of the roof outline so that no snow lies on it. The Aurelia watch post was redrawn taller so that it rises a quarter above the palisade. Mines and copper pits show their hillside and spoil, so they may be 112 units wide. Medium buildings may be 148 units wide, since no picture is resized to fit a bound.
 
 **Decision · 2026-12-18.** [Harbour ruins](monuments/ruins.png) are an original transparent PixelLab Pro sprite, job 1c7cdb99-8e27-49e2-b1ea-ed8e36dc891c, seed 323722, 272 × 192, using [our Aurelia house](village/house-aur.png) for style. The native file is the source. Keep removable goods out of the image.
 

@@ -1,65 +1,86 @@
 {
   "generator": "PixelLab Pro",
-  "date": "2026-12-17",
-  "style": "Original Alderwake cottages from each community",
+  "date": "2026-12-19",
+  "style": "The Harbour Hall of each shore, with the earlier picture of each building as layout reference",
   "requests": [
     {
       "piece": "picket-aur",
-      "image": "675fd0f2-22ad-43b1-9c77-9985bae7e1c3",
-      "seed": 124665,
-      "width": 224,
-      "height": 236
+      "image": "6ca99fa9-a10a-4069-a3c1-d3c457865207",
+      "seed": 98020,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "picket-saffron",
-      "image": "7643b19a-b9ef-42e1-aaed-de64d7745b71",
-      "seed": 425554,
-      "width": 224,
-      "height": 236
+      "image": "eeb2cdc5-148a-489c-979c-a8f858418c14",
+      "seed": 98023,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "picket-fjord",
-      "image": "d5594e74-b503-4696-92a5-680db13e3fc8",
-      "seed": 426283,
-      "width": 224,
-      "height": 236
+      "image": "34fb8bb6-ddb2-4305-8f93-39c207a51820",
+      "seed": 98021,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "picket-jade",
-      "image": "71c936c6-4cd4-43b2-bf23-85e468e28981",
-      "seed": 427012,
-      "width": 224,
-      "height": 236
+      "image": "fc0fd81b-ffb1-48e1-b16f-b8e07eb677c2",
+      "seed": 98022,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "post-aur",
-      "image": "473157bc-5921-50eb-ad8c-61ed8bcfb70e",
-      "job": "de588eb2-c221-43cc-ac72-7eefce0c2880",
+      "image": "12e57ecf-a832-4ead-8f80-d588b7437d31",
       "date": "2026-12-19",
-      "seed": 93007,
-      "width": 252,
-      "height": 300
+      "seed": 99124,
+      "width": 200,
+      "height": 284,
+      "method": "PixelLab Pro, redrawn taller, with a 4-pixel margin added above and below, from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "post-saffron",
-      "image": "f91b796e-9ea1-4313-9e70-4b6bf4d1f16a",
-      "seed": 425751,
-      "width": 252,
-      "height": 300
+      "image": "d28f1491-22c9-48af-80c0-77cf9030d3af",
+      "seed": 98027,
+      "width": 176,
+      "height": 208,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "post-fjord",
-      "image": "c85bb9e4-ee53-4f5c-ae3c-7b8e6d3f0bff",
-      "seed": 426480,
-      "width": 252,
-      "height": 300
+      "image": "79b4bb4b-84d2-4bac-9f6b-2b49b02e0e41",
+      "seed": 98025,
+      "width": 176,
+      "height": 208,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "post-jade",
-      "image": "99180e7b-1d9c-4da2-b49f-791b9811c4d9",
-      "seed": 427209,
-      "width": 252,
-      "height": 300
+      "image": "f923c5f8-19b5-42e0-9133-e3b2233d1e01",
+      "seed": 98026,
+      "width": 176,
+      "height": 208,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style",
+      "inpaint": [
+        {
+          "image": "098ef321-4d14-41ca-9692-3e610fd7408e",
+          "seed": 99114,
+          "purpose": "a full-height door"
+        }
+      ]
     },
     {
       "piece": "fort-aur",
@@ -72,52 +93,66 @@
     },
     {
       "piece": "fort-saffron",
-      "image": "1b7cf461-d66f-418a-9bb8-5fe7a4c1bc81",
-      "seed": 127922,
+      "image": "78b73903-59cd-45d7-87d0-ccff09213622",
+      "seed": 95099,
       "width": 308,
-      "height": 304
+      "height": 304,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "fort-fjord",
-      "image": "72484b03-7f96-4baa-ba1f-5359046ab7df",
-      "seed": 126714,
+      "image": "89f64e80-80e8-45cc-96a0-8b8ad26c138a",
+      "seed": 95097,
       "width": 292,
-      "height": 292
+      "height": 292,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "fort-jade",
-      "image": "4a278daa-227d-4d0d-b28a-8309df5f5e7f",
-      "seed": 427603,
+      "image": "c95b8fa6-c06e-48cb-b8e9-0c5d53c24423",
+      "seed": 95098,
       "width": 300,
-      "height": 300
+      "height": 300,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "barracks-aur",
-      "image": "026f129f-0e8b-4482-b0c4-f44502704663",
-      "seed": 940728,
+      "image": "50d820c2-9448-418c-8b2f-961fb7c611b4",
+      "seed": 95088,
       "width": 276,
-      "height": 264
+      "height": 264,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "barracks-saffron",
-      "image": "49ca71e9-59ec-4142-a64c-cce5af14f82d",
-      "seed": 941457,
+      "image": "e0e1c2b5-7c6c-4d0d-9820-2887fcedc697",
+      "seed": 95091,
       "width": 276,
-      "height": 264
+      "height": 264,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "barracks-fjord",
-      "image": "0df20ca5-0209-43c4-986c-1af162fd3e4f",
-      "seed": 942186,
+      "image": "b95b43ed-6d8d-4270-ada5-278cda92e9a4",
+      "seed": 95089,
       "width": 276,
-      "height": 264
+      "height": 264,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "barracks-jade",
-      "image": "633cb1d1-f476-4eae-9091-8cdbe7a57549",
-      "seed": 942915,
+      "image": "3e74de97-11a6-45a7-b1d7-468bc43dbc15",
+      "seed": 95090,
       "width": 276,
-      "height": 264
+      "height": 264,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "citadel-aur",
@@ -130,52 +165,66 @@
     },
     {
       "piece": "citadel-saffron",
-      "image": "9a7c5d1c-2959-4181-894c-3ba493352211",
-      "seed": 941851,
+      "image": "5a3948fa-0efe-419f-bb3d-0e3032d93f45",
+      "seed": 95095,
       "width": 340,
-      "height": 340
+      "height": 340,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "citadel-fjord",
-      "image": "a3a42120-b3e6-498b-a9b6-c82e785a5fee",
-      "seed": 942580,
+      "image": "61c07f7e-fe92-4917-b191-aa5d8e3c36e4",
+      "seed": 95093,
       "width": 340,
-      "height": 340
+      "height": 340,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "citadel-jade",
-      "image": "57c6fa28-e016-49d5-93f4-3340907628c1",
-      "seed": 943309,
+      "image": "20e75cc8-402b-431c-a1c0-37e4f580f0f5",
+      "seed": 95094,
       "width": 340,
-      "height": 340
+      "height": 340,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "quartermaster-aur",
-      "image": "90d95bfe-f4ff-402d-9863-05baefa09cc8",
-      "seed": 941319,
+      "image": "2216859c-9230-4077-8aa5-d7be51b051d4",
+      "seed": 95108,
       "width": 264,
-      "height": 258
+      "height": 258,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "quartermaster-saffron",
-      "image": "192e7a95-a992-4a7b-8dec-d6784d9e0948",
-      "seed": 942048,
+      "image": "0656fd03-a2d9-4bfe-8694-b9894346a410",
+      "seed": 95111,
       "width": 264,
-      "height": 258
+      "height": 258,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "quartermaster-fjord",
-      "image": "0fa1b99c-400a-4eb2-a020-f8d724117e47",
-      "seed": 942777,
+      "image": "dbdfc038-1c55-45e7-92e1-8a43229f0569",
+      "seed": 95109,
       "width": 264,
-      "height": 258
+      "height": 258,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "quartermaster-jade",
-      "image": "29871a48-8728-40ba-a8dc-061afa27db8c",
-      "seed": 943506,
+      "image": "7cbc3ab2-c276-4191-bdb0-8a059e982fe5",
+      "seed": 95110,
       "width": 264,
-      "height": 258
+      "height": 258,
+      "date": "2026-12-19",
+      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     }
   ]
 }

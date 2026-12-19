@@ -1,4 +1,4 @@
-import {street,points,local,proportion} from './street.mjs'
+import {street,points,local,proportion,measured} from './street.mjs'
 import {scales} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
@@ -209,7 +209,7 @@ export function torch(s,home,window,sides=[-1,1]){
 
 export const castles={fort:forts,citadel:citadels}
 
-const range=barracks.map(home=>proportion('barracks',home))
+const range=measured('barracks',barracks).map(home=>proportion('barracks',home))
 export const aim=range.map(home=>local(home,home.target))
 export const targets=points(range,'target')
 

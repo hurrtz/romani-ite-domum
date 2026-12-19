@@ -29,7 +29,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 			if site.kind in Pen.Measurements.MACHINES or site.kind=="mint":
 				var axis:=Pen.direction(culture,site.kind,step)
 				assert(Craft.axis(site.kind,culture,step)==axis)
-				assert(pin==G.pos(cell)+origin(site.kind,culture,id,sounds.count(id)-1)*axis)
+				assert(pin==G.pos(cell)+origin(site.kind,culture,id,sounds.count(id)-1)*axis,str([site.kind,culture,id,(pin-G.pos(cell))*axis]))
 			elif site.kind in Pen.Measurements.BENCHES:
 				var bench:Dictionary=Pen.Measurements.BENCHES[site.kind]
 				var axis:=Pen.direction(culture,site.kind,step)
@@ -53,12 +53,14 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 				var axis:=Pen.direction(culture,"well",step)
 				var trough:Vector2=Pen.Measurements.TROUGHS[culture]*axis
 				var wheel:Vector2=Pen.Measurements.SHEAVES[culture]*axis
-				assert(pin==G.pos(cell)+trough and wheel.x==0 and wheel.y< -26)
+				# The pulley hangs over the shaft at the plot centre, at least
+				# twenty units up: the redrawn wells are small stone rings.
+				assert(pin==G.pos(cell)+trough and wheel.x==0 and wheel.y< -20)
 				var sheet=Craft.YARDS.well
 				for f in range(1,sheet.PER_BANK):
 					var foot:=Craft.station("well",culture,step,3,f)
 					# Clear of the trough by the width of somebody as small as people are drawn.
-					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL)
+					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL,str([culture,step,f,foot,trough]))
 	completed(site.kind,recipe.units,sounds)
 	assert(sim.amount(cell,recipe.out)==recipe.units and site.output==recipe.units)
 

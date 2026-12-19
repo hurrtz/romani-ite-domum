@@ -1,4 +1,4 @@
-import {street,points,local,proportion} from './street.mjs'
+import {street,points,local,proportion,measured} from './street.mjs'
 
 // The quay has a low landing and the shipyard has a cradle. The jetty
 // beyond them must follow the actual lane selected for the vessel.
@@ -81,7 +81,7 @@ const light=[
     glass:[[174,177,7,11,-.45]],lanterns:[[139,192],[206,158]],fire:[[87,82,7,9]]
   }
 ]
-export const beacons=points(light,'beacon')
+export const beacons=points(measured('light',light),'beacon')
 
 // Keep the water surface sixteen units above ground. Draw the bucket
 // and rope separately between it and the eye in the crossbeam.
@@ -102,7 +102,7 @@ const well=[
       [142,64,172,73,179,71,172,80,158,84]],lanterns:[[56,80]]
   }
 ]
-const fitted=well.map(w=>proportion('well',w))
+const fitted=measured('well',well).map(w=>proportion('well',w))
 export const drawWells=fitted.map(w=>({pulley:local(w,w.pulley),trough:local(w,w.trough)}))
 export const sheaves=points(fitted,'pulley')
 export const troughs=points(fitted,'trough')

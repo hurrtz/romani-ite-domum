@@ -1,10 +1,10 @@
 import {reseed} from './pixels.mjs'
-import {elevation,local,proportion} from './elevation.mjs'
+import {elevation,local,proportion,measured} from './elevation.mjs'
 import {shopBack} from './shopbacks.mjs'
 
 export const villagePlots=new Set()
 const shores=['aur','saffron','fjord','jade']
-export {local,proportion}
+export {local,proportion,measured}
 export function points(rows,key){
   const vectors=rows.map(home=>'Vector2('+local(home,home[key]).join(', ')+')')
   return '['+vectors.join(', ')+']'

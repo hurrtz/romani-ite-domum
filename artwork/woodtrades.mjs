@@ -1,4 +1,4 @@
-import {street,local,points} from './street.mjs'
+import {street,local,points,measured} from './street.mjs'
 import {torch} from './garrison.mjs'
 
 // Register the open firelight and the warm windows of each workshop
@@ -140,7 +140,7 @@ const ironmongers=[
   }
 ]
 
-const fires=ironmongers.map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
+const fires=measured('fitter',ironmongers).map(home=>({...home,mouth:home.fire[0].slice(0,2)}))
 export const forges=points(fires,'mouth')
 export const openings=fires.map(home=>local(home,home.mouth))
 

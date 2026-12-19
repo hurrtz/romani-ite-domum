@@ -6,8 +6,11 @@ const Pen=preload("brush.gd")
 const Size=Plans.Size
 
 # Measure what the player sees, including flags and rotating sails. A
-# headframe needs clearance over a small mine. Towers can be tall on a
-# medium lot but should leave the skyline and the streets legible.
+# headframe needs clearance over a small mine, and a mine or copper pit
+# shows its hillside and spoil beside the house. Buildings are drawn at
+# the Hall's pixel size and never resized, so the bounds leave room for a
+# picture's own proportions. Towers can be tall on a medium lot but
+# should leave the skyline and the streets legible.
 func check(kind:String,culture:int,side:int) -> void:
 	var size:=Pen.silhouette(kind,culture,side).size
 	var hall:=Pen.silhouette("hall",culture,side).size
@@ -16,14 +19,14 @@ func check(kind:String,culture:int,side:int) -> void:
 	match Plans.size_of(kind):
 		Size.SMALL:
 			var high:=kind in ["mine","copperpit"]
-			assert(size.x<=96 and size.y<=(130 if high else 115),detail)
+			assert(size.x<=(112 if high else 96) and size.y<=(130 if high else 115),detail)
 			# Buildings stand at the native size of their pictures since 2026-12-19.
 			assert(area>4500 and area<hall.x*hall.y*.42,detail)
 			if kind in ["lodge","quarry","hunter","forester"]:
 				var farm:=Pen.silhouette("farm",culture,side).size
 				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
-			assert(area>=7500 and size.x<=141 and size.y<=190,detail)
+			assert(area>=7500 and size.x<=148 and size.y<=190,detail)
 			if kind=="post":
 				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
 				assert(size.y<hall.y and size.x<hall.x*.55,detail)

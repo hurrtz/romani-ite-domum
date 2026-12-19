@@ -1,4 +1,18 @@
 import {rgba} from './source.mjs'
+import {furnish} from './appendix.mjs'
+import {readFileSync} from 'node:fs'
+
+// Measurements taken again on a redrawn picture: its door, windows, lamps,
+// roofs, chimney and yard props, by source file. They replace the values
+// of the module's table when the facade is drawn.
+const measures=JSON.parse(readFileSync(new URL('./measures.json',import.meta.url),'utf8'))
+// Points exported for the game (beacons, fire mouths, pulleys) must follow
+// the picture that is drawn: merge each shore's measured entry into its row.
+const shores=['aur','saffron','fjord','jade']
+const named=new Map(Object.entries(measures).map(([file,entry])=>[file.split('/').pop(),entry]))
+export function measured(kind,rows){
+  return rows.map((home,n)=>({...home,...(named.get(kind+'-'+shores[n]+'.png')??{})}))
+}
 
 // Register doors, roof snow, lamp light, furnaces and smoke using the same
 // pivot as the source illustration. All input coordinates are native pixels
@@ -19,19 +33,18 @@ export function scales(home){
   return [1,1]
 }
 
-// Trim the wings and upper storeys of these facades. The doorway stays
-// at the height of a resident, including where a roof has several floors.
+// These kinds were once trimmed around the doorway to stand smaller. No
+// picture is resampled now: each is drawn at the size it stands in the
+// game, with a doorway a resident fits through, and only its lot shadow
+// keeps the smaller radius.
 const mass={
   cordwainer:.74,bowyer:.74,sandpit:.71,claypit:.71,house:.84,pier:.75,well:.78,
   kiln:.79,mine:.79,pan:.78,apiary:.78,picket:.78,copperpit:.70,reedbed:.72,dyeplot:.72,
-  post:.70,brew:.84,inn:.84,loom:.84,wharf:.84,yard:.84,market:.9,
-  stable:.92,fold:.92,saw:.94,barracks:.91,terrace:.92
+  post:.70,brew:.84,inn:.84,loom:.84,wharf:.84,yard:.84
 }
 export function proportion(kind,home){
   if(!(kind in mass))return home
-  const factor=mass[kind]
-  // The bucket needs a full lift above the stone lip even on a narrow well.
-  return {...home,body:[factor,kind==='well'?.91:factor],radius:Math.round((home.radius??47)*factor)}
+  return {...home,radius:Math.round((home.radius??47)*mass[kind])}
 }
 
 // Each axis is linear inside the jambs and separately linear outside.
@@ -63,20 +76,55 @@ export function local(home,point){
 // Where roof tiles differ in colour from the walls, a loose outline
 // and their range of hues tell the roof from gables, railings, lanterns
 // and ridge figures pixel by pixel. Dark joints between tiles close up
-// where tiles surround them.
-function tiled(scene,cols,rows,roof,[from,to]){
-  let mask=new Uint8Array(cols*rows)
-  const under=new Uint8Array(cols*rows)
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    const i=4*(y*cols+x)
-    if(scene[i+3]<216||!roof.some(p=>inside(x,y,p)))continue
-    under[y*cols+x]=1
+// where tiles surround them. Without a measured range of hues, take the
+// hue most of the outline shows and widen the outline by a few pixels,
+// so a measured roof keeps its snow on a redrawn picture.
+function tiled(scene,cols,rows,roof,range,door){
+  const hueAt=i=>{
     const r=scene[i],g=scene[i+1],b=scene[i+2]
     const high=Math.max(r,g,b),low=Math.min(r,g,b)
-    if(high<56||high-low<high*.2)continue
-    let hue=high===r?(g-b)/(high-low):high===g?2+(b-r)/(high-low):4+(r-g)/(high-low)
-    hue=(hue*60+360)%360
-    if(hue>=from&&hue<=to)mask[y*cols+x]=1
+    if(scene[i+3]<216||high<56||high-low<high*.2)return -1
+    const hue=high===r?(g-b)/(high-low):high===g?2+(b-r)/(high-low):4+(r-g)/(high-low)
+    return (hue*60+360)%360
+  }
+  let under=new Uint8Array(cols*rows),area=0
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)
+    if(scene[4*(y*cols+x)+3]>=216&&roof.some(p=>inside(x,y,p))){under[y*cols+x]=1;area++}
+  let [from,to]=range??[0,0]
+  if(!range){
+    const bins=new Array(36).fill(0)
+    for(let n=0;n<cols*rows;n++)if(under[n]){const h=hueAt(4*n);if(h>=0)bins[Math.floor(h/10)]++}
+    const peak=bins.indexOf(Math.max(...bins))
+    let a=peak,b=peak
+    while(b-a<8&&bins[(a+35)%36]>=bins[peak]*.18)a--
+    while(b-a<8&&bins[(b+1)%36]>=bins[peak]*.18)b++
+    let kept=0;for(let k=a;k<=b;k++)kept+=bins[(k+36)%36]
+    if(kept<area*.45)return null
+    from=a*10;to=b*10+10
+    const wide=under.slice()
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      if(!under[y*cols+x])continue
+      for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){
+        const u=x+i,v=y+j
+        if(u>=0&&v>=0&&u<cols&&v<rows&&scene[4*(v*cols+u)+3]>=216)wide[v*cols+u]=1
+      }
+    }
+    under=wide
+    // Never let the widened outline reach the door and its frame.
+    if(door){
+      const [u,v,w,h,d]=door,half=w*2+3
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        const dx=x-u,base=v-d*dx
+        if(Math.abs(dx)<=half&&y<=base+3&&y>=base-h*2-6)under[y*cols+x]=0
+      }
+    }
+  }
+  let mask=new Uint8Array(cols*rows)
+  for(let n=0;n<cols*rows;n++){
+    if(!under[n])continue
+    const h=hueAt(4*n)
+    if(h<0)continue
+    if(from<0?(h>=from+360||h<=to):to>360?(h>=from||h<=to-360):(h>=from&&h<=to))mask[n]=1
   }
   for(let pass=0;pass<3;pass++){
     const next=mask.slice()
@@ -93,12 +141,13 @@ function tiled(scene,cols,rows,roof,[from,to]){
 }
 
 export function elevation(s,id,n,turf,window,smoke,file,home){
+  if(measures[file])Object.assign(home,measures[file])
   const [ox,oy]=home.pivot
   const [cols,rows]=home.size??[240,248]
   const scene=rgba(file,cols,rows)
   const omit=home.cable??home.trim
   const {roof,bare=[],glass=[],lanterns=[],fire=[],crag=[],plain=[]}=home
-  const tiles=home.tiles&&tiled(scene,cols,rows,roof,home.tiles)
+  const tiles=tiled(scene,cols,rows,roof,home.tiles,home.door)
   s.frame(id);turf(home.radius??47)
   const [sx,sy]=scales(home)
   const [u,v]=home.door??home.pivot
@@ -108,10 +157,17 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     if(!opacity||omit&&inside(x,y,omit))continue
     if(home.matte && y>=home.matte.from && scene.readUIntBE(i,3)===home.matte.color)continue
     const light=scene[i]*.54+scene[i+1]*.40+scene[i+2]*.06
-    const pane=glass.some(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
+    // Pale plaster and limestone inside a window's outline stay wall: a
+    // lit pane is saturated warm light or white-hot at its centre.
+    const r=scene[i],g=scene[i+1],b=scene[i+2],high=Math.max(r,g,b)
+    const plaster=high-Math.min(r,g,b)<high*.22&&light>150&&light<235
+    // A pane painted dark carries its own threshold as a sixth value, so
+    // that its glass lights while the frame around it stays dark.
+    const sheet=plaster?null:glass.find(([u,v,w,h,d])=>Math.abs(x-u)<w&&Math.abs(y-v-d*(x-u))<h)
+    const pane=!!sheet
     const lamp=lanterns.some(([u,v])=>(x-u)**2+(y-v)**2<24)
     const top=((tiles?tiles[y*cols+x]===1:roof.some(p=>inside(x,y,p)))||plain.some(p=>inside(x,y,p)))&&!bare.some(p=>inside(x,y,p))
-    const bright=home.bright??(n===1&&pane?99:128)
+    const bright=sheet?.[5]??home.bright??(n===1&&pane?99:128)
     const flame=fire.some(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<1)
     // A crag beside the building holds snow on its ledges, not as a roof.
     s.exposed=top?true:!bare.some(p=>inside(x,y,p))&&crag.some(p=>inside(x,y,p))?4:false
@@ -122,6 +178,8 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     if(Math.abs(dx)>=120||dy<=-184||dy>=56)throw Error('Clipped '+file+' at '+[dx,dy])
     s.speck(dx,dy,scene.readUIntBE(i,3),opacity)
   }
+  s.exposed=false
+  furnish(s,home,local)
   s.exposed=false
   let fit=null
   if(home.door){

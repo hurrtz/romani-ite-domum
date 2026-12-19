@@ -26,7 +26,8 @@ export class Lamplight {
       if(s.data[k+3]<216)throw new Error('Light outside a solid pane in '+site)
       const l=.47*s.data[k]+.45*s.data[k+1]+.08*s.data[k+2]
       const color=layer===3?forge:candle
-      const band=Math.max(0,Math.min(7,Math.round((l-57)/28)))
+      // Lit glass glows at least orange, also where the pane is painted dark.
+      const band=Math.max(layer===2?2:0,Math.min(7,Math.round((l-57)/28)))
       out.dot(x-s.pivot[0],y-s.pivot[1],color[band],Math.min(255,144+Math.round(.53*l)))
       visible++
     }
