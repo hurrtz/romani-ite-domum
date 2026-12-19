@@ -111,10 +111,24 @@ export class Seasonal extends Sheet {
             const slope=(last[x]-first[x])/density
             const reach=Math.min(slope*.2,1.2+drift*.5+speckle*1.6)
             const below=(last[x]-y)/density
-            if(!lip && (below<reach || light<.16)) continue
+            if(!lip && below<reach) continue
+            // A dark line at the rim of a roof stays as its contour. Inside
+            // the blanket a ridge or hip shows as a soft crease, and a lone
+            // joint between tiles is covered.
+            let crease=0
+            if(!lip && light<.16){
+              let rim=false,run=0
+              for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+                if(!exposed(x+i,y+j)){
+                  if(Math.abs(i)<2&&Math.abs(j)<2)rim=true
+                }else if(bright(x+i,y+j)<.16)run++
+              }
+              if(rim)continue
+              crease=run>=6?2:0
+            }
             const edge=below<reach+1.1
             const level=5.05+light*.5+cloud(u/19,v/12,key)*2.5+cloud(u/7,v/5,key+3)*.9+speckle*.2+(lip?1.2:0)-(edge?1.5:0)
-            color=snow[clamp(Math.floor(level),2,7)]
+            color=snow[clamp(Math.floor(level)-crease,2,7)]
           }
         }
         this.data.writeUIntBE(color,k+split*this.stride,3)
