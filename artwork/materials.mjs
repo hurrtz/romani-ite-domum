@@ -4,6 +4,7 @@ import {bole} from './bark.mjs'
 import {vessel} from './harvest.mjs'
 import {chair,pane,roll} from './trade-props.mjs'
 import {ink,wood,oak,sun,light,steel,iron,silver,shine} from './yard.mjs'
+import {ashlar} from './ashlar.mjs'
 
 // A single piece with its bottom on the ground. Keep each stack countable.
 // The sequence is the order in which the construction yard takes delivery.
@@ -22,15 +23,9 @@ function block(c,w,d,h,k){
   s.line(f[0]+1,f[1]+1,g[0]-1,g[1]+1,c[2])
 }
 s.frame(0)
-s.fine(()=>{
-  reseed(837)
-  block(stone,11,5,12,.29)
-  for(let i=0;i<20;i++){
-    const x=rnd(-5,5)
-    s.dot(x,-12+Math.round(.27*x)+rnd(-2,1),tint(stone[4],rnd(-19,20)))
-    s.dot(x,-6+Math.round(.28*x)+rnd(-1,1),tint(stone[3],rnd(-21,19)))
-  }
-})
+// The stone arrives dressed: the same granite as the quarry's block,
+// cut to a walling stone with its long side to the front.
+s.fine(()=>ashlar(s,1.25,4.25,3.5,{sink:-2.75,margin:.55,lewis:false}))
 s.frame(1)
 s.fine(()=>bole(s,-27,-14,27,-6,6))
 s.frame(2)
