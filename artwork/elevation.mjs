@@ -12,15 +12,11 @@ function inside(x,y,polygon){
   return hit
 }
 
-// Enlarge short facades around their existing sill. Keep the plot and
-// approach fixed, and snap every attachment to the same half-unit grid.
-// The great hall and the occupied ramparts have their own fitted masonry.
+// Pack every facade at its native size, one source pixel to one texel,
+// so buildings share a pixel size with people and trees and none rivals
+// the Hall. Older tables still carry a scale; it is no longer applied.
 export function scales(home){
-  if(!home.door||home.shore||home.watch||home.axle?.length>2)return [1,1]
-  if(home.scale)return home.scale
-  const [,,width,height]=home.door
-  const sy=Math.max(1,Math.min(1.58,26/height))
-  return [Math.min(1.18,Math.max(1,Math.min(7.5/width,sy),1+(sy-1)*.27)),sy]
+  return [1,1]
 }
 
 // Trim the wings and upper storeys of these facades. The doorway stays
@@ -123,7 +119,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
       if((pane&&light>bright)||(lamp&&light>118))s.exposed=2
       if(flame&&light>92)s.exposed=3
     }
-    if(Math.abs(dx)>=104||dy<=-184||dy>=56)throw Error('Clipped '+file+' at '+[dx,dy])
+    if(Math.abs(dx)>=120||dy<=-184||dy>=56)throw Error('Clipped '+file+' at '+[dx,dy])
     s.speck(dx,dy,scene.readUIntBE(i,3),opacity)
   }
   s.exposed=false

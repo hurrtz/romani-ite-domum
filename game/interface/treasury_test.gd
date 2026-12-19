@@ -23,7 +23,8 @@ func run() -> void:
 	Plan.start(sim)
 	var stage := 0
 	var saw_return := false
-	for i in 56000:
+	# The plan ends near step 56,600 with buildings at native size.
+	for i in 60000:
 		sim.advance()
 		if i%10:
 			continue

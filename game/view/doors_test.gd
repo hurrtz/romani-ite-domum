@@ -22,9 +22,11 @@ func check_portals() -> void:
 				# Check the actual moving aperture, including the diagonal
 				# across its sill. The solid door surround is wider.
 				var span:=crop.size/Doors.Leaves.DENSITY
-				assert(span.x>=8.5 and span.y>=21.,str([kind,culture,i,span]))
+				# People stand at three quarters of their size, so a door at its
+				# native size may be three quarters of what a full figure needed.
+				assert(span.x>=6.5 and span.y>=14.,str([kind,culture,i,span]))
 				if kind=="post":
-					assert(span.x>=9.5 and span.y>=26.)
+					assert(span.x>=7. and span.y>=16.,str([kind,culture,i,span]))
 					assert(Pen.silhouette("hall",culture).size.x>house.size.x*1.5)
 	assert(seen.size()==Doors.Leaves.ROWS)
 	for kind in Pen.Measurements.DISTRICT+Pen.Measurements.VILLAGE:

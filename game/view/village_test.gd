@@ -11,7 +11,8 @@ func scale_check(culture:int) -> void:
 		for kind in ["house","court","terrace","hall"]:
 			var box:=Pen.silhouette(kind,culture,step)
 			var size:=box.size
-			assert(size.x>previous.x and size.y>previous.y,str([culture,step,kind,previous,size]))
+			# At native size a terrace is wider than a court but need not be taller.
+			assert(size.x*size.y>previous.x*previous.y,str([culture,step,kind,previous,size]))
 			previous=size
 		for kind in ["house","court","terrace","lodge","forester","quarry","farm","saw","pier"]:
 			var side:=G.pos(G.HOME+step)

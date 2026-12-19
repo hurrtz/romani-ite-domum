@@ -5,10 +5,12 @@
   "requests": [
     {
       "piece": "aur",
-      "image": "c66abd8d-915f-458c-aba7-735c8d879225",
-      "seed": 51323,
-      "width": 368,
-      "height": 384
+      "image": "59c01fc2-e17f-5a12-8301-aadbd441d121",
+      "job": "83b19b0e-6649-4c8a-9d56-a1ce2141f765",
+      "date": "2026-12-19",
+      "seed": 92001,
+      "width": 448,
+      "height": 480
     },
     {
       "piece": "saffron",

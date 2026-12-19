@@ -17,20 +17,21 @@ func check(kind:String,culture:int,side:int) -> void:
 		Size.SMALL:
 			var high:=kind in ["mine","copperpit"]
 			assert(size.x<=96 and size.y<=(130 if high else 115),detail)
-			assert(area>4800 and area<hall.x*hall.y*.42,detail)
+			# Buildings stand at the native size of their pictures since 2026-12-19.
+			assert(area>4500 and area<hall.x*hall.y*.42,detail)
 			if kind in ["lodge","quarry","hunter","forester"]:
 				var farm:=Pen.silhouette("farm",culture,side).size
-				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.55,detail)
+				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
-			assert(area>=9900 and size.x<=141 and size.y<=190,detail)
+			assert(area>=7500 and size.x<=141 and size.y<=190,detail)
 			if kind=="post":
 				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
 				assert(size.y<hall.y and size.x<hall.x*.55,detail)
 		Size.LARGE:
-			assert(size.x>=132 and size.y>=120 and area>=17000,detail)
+			assert(size.x>=115 and size.y>=110 and area>=13000,detail)
 			if kind!="hall":assert(area<hall.x*hall.y,detail)
 		Size.SPECIAL:
-			assert(kind in Book.CIVIC and area>22000,detail)
+			assert(kind in Book.CIVIC and area>19000,detail)
 		_:assert(false,detail)
 
 func _init() -> void:

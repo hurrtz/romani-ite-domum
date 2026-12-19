@@ -49,7 +49,7 @@ const standards = new Standards()
 const entrances = new Entrances(layouts.length*stride)
 // Keep full-size landmarks and the swinging windmill inside one cell.
 // The atlas only stores the covered pixels of each drawing.
-const width=208, height=240, pivot=[104,184]
+const width=240, height=240, pivot=[120,184]
 const lamps = new Lamplight(2*layouts.length*stride,width,height,pivot)
 const flames = new Map()
 const heights = []

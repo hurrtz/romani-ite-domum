@@ -65,7 +65,9 @@ func run() -> void:
 	assert(sim.plan_road(a,b).size()>=3)
 	assert(not G.road_edge({a:true,b:true},{},a,b))
 	assert(not G.road_edge(sim.s.land,{},G.SIDE-1,G.SIDE))
-	click(game.screen(G.pos(mid)))
+	# The larger Hall hides the middle of the plot behind it: click the
+	# part of that plot which shows beside the Hall.
+	click(game.screen(G.pos(mid)+(G.pos(mid)-G.pos(G.HOME)).normalized()*26.))
 	await frame("interior")
 	assert(game.selected==mid)
 	hit("flag")
