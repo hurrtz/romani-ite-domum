@@ -21,6 +21,22 @@ run_alderwake_test() {
 if (( jobs == 1 )); then
     for test_file in game/**/*_test.gd; do run_alderwake_test "$test_file"; done
 else
+    # With more scenarios than jobs, zargs -P loses the status of jobs it
+    # reaps late and reports 123 for a clean run. Each job records its own
+    # result, and a scenario with no result counts as failed.
     autoload -Uz zargs
-    zargs -n 1 -P "$jobs" -- game/**/*_test.gd -- run_alderwake_test
+    mkdir -p logs
+    results="$PWD/logs/results.$$"
+    : > "$results"
+    record_alderwake_test() {
+        if run_alderwake_test "$1"; then echo "passed $1" >> "$results"; else echo "failed $1" >> "$results"; fi
+    }
+    scenarios=(game/**/*_test.gd)
+    zargs -n 1 -P "$jobs" -- $scenarios -- record_alderwake_test || true
+    passed=$(grep -c '^passed ' "$results" || true)
+    if grep '^failed ' "$results" || (( passed != $#scenarios )); then
+        echo "Passed $passed of $#scenarios scenarios. See $results." >&2
+        exit 1
+    fi
+    echo "PASS $passed scenarios, $jobs at a time"
 fi
