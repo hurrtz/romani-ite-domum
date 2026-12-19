@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {key} from '../folk.mjs'
+import {key,request} from '../folk.mjs'
+import {poses} from '../identity.mjs'
 import {paint,designs} from './costume.mjs'
 
 // Pose keys, including both hands of a gesture, are the ones used by
@@ -16,8 +17,13 @@ export function poseFor(id,name){
   return motion
 }
 
-function render(sheet,id,name,free=false,layer=null){
-  return paint(poseFor(id,name),designs[id],free).stamp(sheet,layer)
+// Use the same grid positions and lighting for the rigid parts of a
+// stride. In particular a tiny change of pitch must never repaint hair.
+// Only the working limbs and a deliberate blink can change at rest.
+function render(sheet,id,name,anchor,free=false,layer=null){
+  const motion=poseFor(id,name)
+  const fixed=anchor?poseFor(id,anchor):motion
+  return paint(motion,designs[id],free,fixed).stamp(sheet,layer)
 }
 
 // Ordinary people and rest gestures use the same feet and hand tracks.
@@ -26,7 +32,12 @@ export function residentPose(sheet,asked){
   const {n,id}=asked
   if(n!==0||!designs[id]||process.env.ALDER_FOLK_WANTED)return false
   sheet.folk=true
-  render(sheet,id,key(asked),asked.pose==='walk'||asked.pose==='idle')
+  const {pose,dir}=asked
+  const free=pose==='walk'||pose==='idle'
+  // A mule driver has the ordinary stride plus a hand on the rein.
+  const cycle=pose==='step'?'walk':pose
+  const anchor=asked.legs==='walk'||pose==='idle'?key(request(n,id,dir,poses[cycle],0)):null
+  render(sheet,id,key(asked),anchor,free)
   return true
 }
 
@@ -47,7 +58,8 @@ export function dressPorters(sheet,bank,clips,directions,foreground){
             const start=(sheet.y+y)*sheet.stride+1+sheet.x*4
             sheet.data.fill(0,start,start+sheet.w*4)
           }
-          render(sheet,id,[clip,d,f].join('/'),false,foreground&&!behind?wrists:null)
+          const stride=clip==='carry'||clip==='haul'
+          render(sheet,id,[clip,d,f].join('/'),stride?[clip,d,0].join('/'):null,false,foreground&&!behind?wrists:null)
         }
       }
     }

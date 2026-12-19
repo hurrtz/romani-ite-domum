@@ -1,5 +1,5 @@
 import {palette} from '../pixels.mjs'
-import {Ink,local,add,mix,mul} from './ink.mjs'
+import {Ink,local,add,mix,mul,sub,unit} from './ink.mjs'
 
 // Warm outlines and cool occlusion in the folds. Each dye includes the
 // deep seam colour, two shadows, the local colour, light and glint.
@@ -101,21 +101,45 @@ function head(r,p,d){
   }
 }
 
-function legs(r,p,d){
+const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u]
+
+// Local coordinates along a shin or forearm. A buckle is on the outside
+// of the limb, even seen from the back or during the return swing.
+function limb(a,b,out){
+  const down=unit(sub(b,a)),across=unit(cross(out,down)),outer=cross(down,across)
+  return (t,x=0,z=0)=>add(mix(a,b,t),add(mul(outer,x),mul(across,z)))
+}
+
+function legs(r,p,d,body){
   for(const side of ['L','R']){
-    const {hip,knee,ankle,foot}=p[side],w=d.girth
+    const {knee,ankle,foot}=p[side],hip=body[side].hip,w=d.girth
+    const sign=side==='L'?1:-1,front=unit(body.Rp[2])
+    const shin=limb(knee,ankle,mul(body.Rp[0],sign))
     r.group=side==='L'?6:7
-    if(!d.bun)r.cord(hip,knee,3.8*w,d.skin)
-    r.cord(d.bun?mix(knee,ankle,.12):knee,ankle,2.7*w,d.skin)
-    r.cord(mix(knee,ankle,.53),ankle,3.1*w,boot)
-    for(const t of [.53,.72,.91])r.cord(mix(knee,ankle,t),mix(knee,ankle,t+.046),3.18*w,hide)
-    // The sandal turns and rolls with the planted foot. Keep the sole
-    // below the straps but within the original foot contact.
+    if(!d.bun){
+      r.cord(hip,mix(hip,knee,.54),4.15*w,d.skin,3.98*w)
+      r.cord(mix(hip,knee,.54),knee,3.98*w,d.skin,2.52*w)
+      const kneecap=add(knee,mul(front,1.35))
+      r.ball(kneecap,2.1*w,2.52*w,2.1*w,d.skin)
+    }
+    const calf=add(shin(.32),mul(front,-.5))
+    r.cord(d.bun?shin(.12):knee,calf,2.45*w,d.skin,3.04*w)
+    r.cord(calf,ankle,3.04*w,d.skin,1.68*w)
+    const cuff=d.beard?.42:d.cap?.55:.75
+    r.cord(shin(cuff),ankle,3.04*w,boot,2.21*w)
+    r.cord(shin(cuff),shin(.85),2.88*w,hide,2.47*w)
+    r.cord(shin(cuff,-3*w),shin(cuff,3*w),1.04,boot)
+    r.cord(shin(cuff+.03,3*w),shin(cuff+.07,3*w),.85,d.beard?gold:hide)
+    // The sandal and heel roll on the original planted foot. The
+    // toe projects beyond the instep and the sole has a dark edge.
     const at=local(ankle,foot)
-    r.cord(at(0,-1.5,-1),at(0,-1.5,4.7),2.65,boot)
-    r.cord(at(0,-.64,-.6),at(0,-.9,4.4),2.45,hide)
-    r.ball(at(0,-.5,2.7),2.25,1.9,2.4,d.skin)
-    r.cord(at(-1.9,.05,2),at(1.9,.05,2),1.05,boot)
+    r.cord(at(0,-2.36,-1.7),at(0,-2.32,5.1),1.89,boot,2.34)
+    r.cord(at(0,-1.52,-1.6),at(0,-1.38,4.9),2.24,hide,2.41)
+    r.cord(at(0,-.1,-.95),at(0,-.78,4.6),2.42,d.beard?boot:d.skin,2.17)
+    for(const z of [1.1,3.65]){
+      const mid=at(0,z>2?1.18:1.75,z)
+      for(const x of sides)r.cord(at(x*2.08,-1.55,z-.6),mid,.8,z>2?boot:hide)
+    }
   }
 }
 
@@ -194,35 +218,67 @@ function mantle(r,p){
   }
 }
 
-function arms(r,p,d,free){
+function fingers(r,el,hand,out,sign,d,free){
+  const at=limb(el,hand,out),skin=d.skin,w=d.girth
+  // The heel of the palm narrows at the wrist. The fingers curl
+  // around a load and open slightly at the end of a relaxed hand.
+  const length=Math.max(5,Math.hypot(...sub(hand,el)))
+  const palm=(y,x,z)=>at(1+y/length,x*w,z*w*sign)
+  r.cord(palm(-2.2,0,0),palm(.6,0,0),1.82*w,skin,2.52*w)
+  for(const i of [-1,0,1]){
+    const z=i*1.52
+    r.cord(palm(.55,free?1.34:1.99,z),palm(2.22+(free?.56:0)-Math.abs(i)*.45,.42,z),1.18*w,skin,.96*w)
+  }
+  r.cord(palm(-1.25,-.6,1.65),palm(.7,-1.5,2.15),1.36*w,skin,1.05*w)
+}
+
+function arms(r,p,d,free,body){
   for(const side of ['L','R']){
-    const a=p[side],w=d.girth
-    const ease=free?mul(p.Rs[0],(side==='L'?1:-1)*(d.beard ? .82 : .48)):[0,0,0]
-    const sh=a.sh,el=add(a.el,ease)
-    // The bearded carrier walks with bent elbows until the load needs his hands.
-    const hand=add(free&&d.beard?mix(a.hand,add(a.el,p.Rs[2]),.19):a.hand,mul(ease,1.5))
+    const a=p[side],w=d.girth,sign=side==='L'?1:-1
+    const out=mul(body.Rs[0],sign)
+    const sh=body[side].sh
+    let {el,hand}=a
+    if(free){
+      // Keep the swing relative to its shoulder. The pleated skirt
+      // needs more clearance at the hip than either short tunic.
+      const offset=mul(out,d.bun?1.12:d.beard?.69:.58)
+      const reach=add(sub(sh,a.sh),offset)
+      el=add(el,reach)
+      hand=add(hand,add(reach,mul(offset,.34)))
+    }
+    const upper=limb(sh,el,out),lower=limb(el,hand,out)
     r.group=side==='L'?8:9
-    r.cord(sh,el,3.28*w,d.skin)
-    r.cord(sh,mix(sh,el,.4),4.82*w,d.cloth)
-    r.cord(mix(sh,el,.43),mix(sh,el,.55),4.53*w,d.trim)
-    r.cord(mix(sh,el,.43),mix(sh,el,.44),4.79*w,d.cloth)
+    // A rolled sleeve falls short of the biceps. Leave a slim elbow
+    // between the upper arm and the fuller part of the forearm.
+    r.cord(sh,upper(.6),3.12*w,d.skin,3.02*w)
+    r.cord(upper(.58),el,3.02*w,d.skin,2.04*w)
+    r.cord(sh,upper(.24),4.59*w,d.cloth,4.11*w)
+    r.cord(upper(.28),upper(.35),4.13*w,d.trim,4.07*w)
+    r.cord(sh,upper(.19),4.62*w,d.cloth,4.23*w)
     r.group=side==='L'?10:11
-    r.cord(el,hand,2.66*w,d.skin)
-    r.cord(mix(el,hand,.32),mix(el,hand,.68),2.98*w,boot)
-    r.cord(mix(el,hand,.44),mix(el,hand,.61),3.04*w,hide)
-    r.ball(hand,3.0*w,3.45*w,2.7*w,d.skin)
-    r.ball(mix(hand,add(hand,p.Rs[2]),.57),1.56,2,1.65,d.skin)
+    r.cord(el,lower(.25),2.06*w,d.skin,2.69*w)
+    r.cord(lower(.25),hand,2.69*w,d.skin,1.57*w)
+    if(d.bun){
+      r.cord(lower(.67),lower(.71),2.38*w,hide)
+      r.cord(lower(.78),lower(.8),2.25*w,gold)
+    }else{
+      const start=d.cap?.53:.36
+      r.cord(lower(start),lower(.74),2.92*w,boot,2.18*w)
+      r.cord(lower(start+.09),lower(.66),2.86*w,hide,2.42*w)
+      r.ball(lower(.59,2.59*w),.86,.86,.86,d.beard?gold:ochre)
+    }
+    fingers(r,el,hand,out,sign,d,free)
   }
 }
 
-export function paint(p,design,free=false){
+export function paint(p,design,free=false,body=p){
   const r=new Ink()
-  legs(r,p,design)
+  legs(r,p,design,body)
   // A swinging knee can push a fold but cannot cut through the fabric.
   for(let i=0;i<r.z.length;i++)r.z[i]-=22
-  tunic(r,p,design)
-  if(design.cap)mantle(r,p)
-  arms(r,p,design,free)
-  head(r,p,design)
+  tunic(r,body,design)
+  if(design.cap)mantle(r,body)
+  arms(r,p,design,free,body)
+  head(r,{...body,blink:p.blink},design)
   return r
 }

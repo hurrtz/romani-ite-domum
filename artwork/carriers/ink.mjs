@@ -4,7 +4,7 @@ export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]
 export const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
 export const mul=(a,t)=>[a[0]*t,a[1]*t,a[2]*t]
 export const mix=(a,b,t)=>add(a,mul(sub(b,a),t))
-const unit=a=>mul(a,1/(Math.hypot(...a)||1))
+export const unit=a=>mul(a,1/(Math.hypot(...a)||1))
 export function local(origin,axes){
   const [u,v,w]=axes.map(unit)
   return (x,y,z)=>add(origin,add(mul(u,x),add(mul(v,y),mul(w,z))))
@@ -33,19 +33,26 @@ export class Ink {
   }
   // Caps and short strokes between two 3D points. Intersect the viewing
   // ray with the swept sphere, so foreshortened limbs retain their width.
-  cord(a,b,r,dye){
-    const [dx,dy,dz]=sub(b,a),span=dx*dx+dy*dy,len=span+dz*dz
-    const l=Math.ceil(Math.min(a[0],b[0])-r),right=Math.floor(Math.max(a[0],b[0])+r)
-    const t=Math.ceil(Math.min(a[1],b[1])-r),end=Math.floor(Math.max(a[1],b[1])+r)
+  cord(a,b,r,dye,tip=r){
+    // Sweep a linearly changing radius. Project the tapered shape in
+    // one pass, so a calf or wrist has one continuous band of light.
+    const [dx,dy,dz]=sub(b,a),dr=tip-r,span=dx*dx+dy*dy-dr*dr,len=span+dz*dz
+    if(span<=0){
+      this.ball(a,r,r,r,dye)
+      this.ball(b,tip,tip,tip,dye)
+      return
+    }
+    const l=Math.ceil(Math.min(a[0]-r,b[0]-tip)),right=Math.floor(Math.max(a[0]+r,b[0]+tip))
+    const t=Math.ceil(Math.min(a[1]-r,b[1]-tip)),end=Math.floor(Math.max(a[1]+r,b[1]+tip))
     for(let y=t;y<=end;y++)for(let x=l;x<=right;x++){
-      const u=x-a[0],v=y-a[1],f=span?(u*dx+v*dy)/span:0
-      const d=r*r-(u-dx*f)**2-(v-dy*f)**2
+      const u=x-a[0],v=y-a[1],f=(u*dx+v*dy+r*dr)/span
+      const d=(r+dr*f)**2-(u-dx*f)**2-(v-dy*f)**2
       if(d<0)continue
-      const p=span?Math.max(0,Math.min(1,f+dz*Math.sqrt(d/(span*len)))):Number(dz>0)
-      const nx=u-p*dx,ny=v-p*dy,h=r*r-nx*nx-ny*ny
+      const p=Math.max(0,Math.min(1,f+dz*Math.sqrt(d/(span*len))))
+      const nx=u-p*dx,ny=v-p*dy,size=r+dr*p,h=size*size-nx*nx-ny*ny
       if(h<0)continue
       const nz=Math.sqrt(h)
-      this.dab(x,y,a[2]+dz*p+nz,dye,light(nx,ny,nz)/r)
+      this.dab(x,y,a[2]+dz*p+nz,dye,light(nx,ny,nz)/size)
     }
   }
   ball([cx,cy,cz],rx,ry,rz,dye){
