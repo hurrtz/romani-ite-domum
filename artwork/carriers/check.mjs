@@ -2,7 +2,8 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {inflateSync} from 'node:zlib'
 import {Sheet} from '../pixels.mjs'
-import {request} from '../folk.mjs'
+import {key,request} from '../folk.mjs'
+import {paint,designs} from './costume.mjs'
 import {poses} from '../identity.mjs'
 import {poseFor,dressPorters,residentPose} from './road.mjs'
 
@@ -34,7 +35,20 @@ for(const [n,id] of [[0,3],[1,0],[2,1],[3,2]])
 // Register all eight cels at the feet. Real arm movement can overlap the
 // collar, but no part of the crown or face may crawl during the stride.
 let cycles=0
-function steady(s,start,label){
+function steady(s,start,label,id,frames,anchor=frames[0],free=false){
+  // The shirt, belt, face and hair must also be stable below the crown.
+  // Allow the space swept by each limb between adjacent poses, including
+  // its rim and the one-pixel seam it can cast onto another surface.
+  const limbs=new Sheet(s.w,s.h,8,1,pivot)
+  const fixed=poseFor(id,anchor)
+  for(const [f,name] of frames.entries()){
+    paint(poseFor(id,name),designs[id],free,fixed).stamp(limbs.frame(f),[6,7,8,9,10,11])
+    limbs.rim(0xffdf8f,88)
+  }
+  const moving=(f,x,y)=>{
+    const at=slot(limbs.frame(f),x,y)
+    return [0,4,-4,limbs.stride,-limbs.stride].some(d=>!dim(limbs,at+d))
+  }
   const read=(x,y)=>s.data.readUInt32BE(slot(s,x,y))
   s.frame(start)
   let top=s.h
@@ -48,6 +62,13 @@ function steady(s,start,label){
   for(let f=0;f<8;f++){
     s.frame(start+f)
     assert(rows(0,top+18).equals(crown),label+' unstable head on frame '+f)
+    const previous=(f+7)%8,offset=4*s.w*(previous-f)
+    for(let y=1;y<s.h-1;y++)for(let x=1;x<s.w-1;x++){
+      const i=slot(s,x,y)
+      if(s.data.readUInt32BE(i)===s.data.readUInt32BE(i+offset))continue
+      if(!moving(f,x,y)&&!moving(previous,x,y))
+        assert.fail(label+' changed a stationary pixel at '+[x,y]+' on frame '+f)
+    }
     steps.add(rows(s.h-24,s.h).toString('base64'))
   }
   assert(steps.size>=6,label+' lost the footwork')
@@ -64,7 +85,10 @@ for(const id of carriers){
       assert(residentPose(s,frame))
       s.rim(0xffdf8f,88)
     }
-    steady(s,0,id+' '+label)
+    const sorted=frames.sort((a,b)=>a.f-b.f).map(key)
+    const {pose,dir}=frames[0]
+    const anchor=pose==='step'?key(request(0,id,dir,poses.walk,0)):sorted[0]
+    steady(s,0,id+' '+label,id,sorted,anchor,pose==='walk')
   }
   for(let d=0;d<8;d++)for(const type of ['walk','tow','laden']){
     stride(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
@@ -81,7 +105,8 @@ for(const id of carriers){
   dressPorters(arm,bank,clips,directions,true)
   let cell=0
   for(let d=0;d<8;d++)for(const [action,count] of clips)for(let f=0;f<count;f++){
-    if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d)
+    if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d,id,
+      Array.from({length:8},(_,phase)=>[action,d,phase].join('/')))
     const name=[action,d,f].join('/'),label=id+' '+name
     const pose=poseFor(id,name)
     const single=action==='carry'||action==='lift'
@@ -110,5 +135,5 @@ for(const id of carriers){
     checked++
   }
 }
-console.log('PASS '+cycles+' steady heads over eight frames each with moving feet')
+console.log('PASS '+cycles+' cycles with steady heads and clothing outside the moving limbs')
 console.log('PASS three distinct walk silhouettes in eight directions and '+checked+' cargo contacts and foreground masks')
