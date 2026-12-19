@@ -172,6 +172,6 @@ handbook-page15 Printed books
 handbook-page16 Cloth & dyes
 handbook-page17 Sea charts
 handbook-page18 Island fairs
-handbook-page19 Four peoples
+handbook-page19 Five peoples
 handbook-page20 New voyages
 handbook-page21 Controls

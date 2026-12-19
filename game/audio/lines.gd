@@ -235,6 +235,9 @@ const LINES := {
 	"lantern_nights": [
 		["Cook","With that new trick, we can bake much faster!",preload("voice/lantern_nights-0.wav"),"cook"],
 	],
+	"fire_feast": [
+		["Smith","The fire-keepers showed us how to work bronze faster!",preload("voice/fire_feast-0.wav"),"smith"],
+	],
 	"after_fair": [
 		["Steward","Our guests brought iron nails for the builders.",preload("voice/after_fair-0.wav"),"envoy"],
 	],
@@ -549,6 +552,12 @@ const LINES := {
 	],
 	"granaries": [
 		["Miller","Fill the bins from the top. The oldest grain comes out first.",preload("voice/granaries-0.wav"),"miller"],
+	],
+	"stonecircle": [
+		["Stone keeper","At midsummer the sun rises right between those two stones.",preload("voice/stonecircle-0.wav"),"ranger"],
+	],
+	"grove": [
+		["Grove keeper","Leave the oldest oak alone. We hang the offerings there.",preload("voice/grove-0.wav"),"tracker"],
 	],
 	"house": [
 		["Fisher","Make yourself at home.",preload("voice/house-0.wav"),"fisher"],

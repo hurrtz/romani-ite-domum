@@ -12,6 +12,8 @@ const PLANS := {
 	"keelhouse":[10,7],
 	"archive":[10,7],
 	"granaries":[9,6],
+	"stonecircle":[9,6],
+	"grove":[9,6],
 	"shieldmaker":[3,2], "swordsmith":[4,3], "armourer":[5,4],
 	"cordwainer":[2,2], "bowyer":[2,2], "toolwright":[3,2],
 	"reedbed":[2,1], "papermill":[5,3], "inkworks":[3,2], "printer":[4,4],

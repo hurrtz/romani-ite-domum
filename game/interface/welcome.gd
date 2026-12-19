@@ -35,7 +35,7 @@ func open(game) -> void:
 	game.world.hide()
 	game.daybreak.show()
 	game.sound.narrator.clear()
-	game.sound.select_song(4)
+	game.sound.select_song(game.sound.HOMEWATERS)
 	game.modal = "recovery" if game.write_protected else "title"
 	game.save_issue = ""
 	game.message_left = 0.0

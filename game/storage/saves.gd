@@ -55,7 +55,7 @@ func valid(envelope: Dictionary) -> bool:
 func island(s: Dictionary) -> bool:
 	if s.has("shells") or not s.has("options"):
 		return false
-	if not s.get("culture") is int or s.culture<0 or s.culture>=4:
+	if not s.get("culture") is int or s.culture<0 or s.culture>=Village.Communities.NAMES.size():
 		return false
 	if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
 		return false

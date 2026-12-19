@@ -40,6 +40,8 @@ const CIVIC := {
 	"keelhouse":{"shore":2,"shops":["saw","cooper","joiner","toolwright"]},
 	"archive":{"shore":3,"shops":["papermill","printer","bindery","chartroom"]},
 	"granaries":{"shore":3,"shops":["farm","mill","oven","kitchen"]},
+	"stonecircle":{"shore":4,"shops":["quarry","ranch","fold","dairy"]},
+	"grove":{"shore":4,"shops":["brew","apiary","hunter","forester"]},
 }
 const NAMES := {
 	"cistern":"Grand Cistern",
@@ -50,6 +52,8 @@ const NAMES := {
 	"keelhouse":"Keel House",
 	"archive":"Sky Archive",
 	"granaries":"Jade Granaries",
+	"stonecircle":"Stone circle",
+	"grove":"Sacred grove",
 	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joinery",
 	"stall":"Exchange",
@@ -88,7 +92,7 @@ const GROUPS := {
 	"Watch": ["picket","post","barracks","fort","citadel","quartermaster","lookout"],
 	"Science": ["smeltery","compassmaker","chartroom","reedbed","papermill","inkworks","printer","bindery"],
 	"Fair": ["dyeplot","dyer","tailor","loft","pavilion"],
-	"Civic":["cistern","forum","suncourt","indigo","tidehall","keelhouse","archive","granaries"],
+	"Civic":["cistern","forum","suncourt","indigo","tidehall","keelhouse","archive","granaries","stonecircle","grove"],
 	"Arms": ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]
 }
 const DESCRIPTIONS := {
@@ -100,6 +104,8 @@ const DESCRIPTIONS := {
 	"keelhouse":"Sawmills, coopers, cabinet shops and tool joineries work 25% faster.",
 	"archive":"Paper mills, printers, binders and chartrooms work 25% faster.",
 	"granaries":"Farms, mills, bakeries and kitchens work 25% faster.",
+	"stonecircle":"Stonecutters, cattle farms, sheepfolds and dairies work 25% faster.",
+	"grove":"Breweries, apiaries, hunters and foresters work 25% faster.",
 	"shieldmaker":"Straps leather grips onto round plank shields for the barracks.",
 	"swordsmith":"Tempers iron blades in a charcoal forge for swordsmen.",
 	"armourer":"Links iron rings into mail and hammers a helmet for each suit.",
@@ -191,6 +197,8 @@ const COST := {
 	"keelhouse":{"board":10,"stone":6,"fittings":2},
 	"archive":{"board":8,"stone":7,"furniture":2},
 	"granaries":{"board":8,"stone":6,"pot":3},
+	"stonecircle":{"board":4,"stone":12,"leather":2},
+	"grove":{"board":8,"stone":5,"honey":3},
 	"shieldmaker":{"board":3,"stone":1}, "swordsmith":{"board":3,"stone":3},
 	"armourer":{"board":3,"stone":3}, "cordwainer":{"board":2,"stone":1},
 	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},

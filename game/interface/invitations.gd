@@ -55,11 +55,12 @@ static func draw(on) -> void:
 	on.window(frame,"The island fair")
 	Pen.icon(on,"rosette",Vector2(x+281,y+32),40)
 	var awarded: int=s.get("fairs",{}).size()
-	on.write("%d / 4 benefits earned"%awarded,x+310,y+40,17,on.GOLD,on.heavy)
+	var guests:=Fair.guests(s)
+	on.write("%d / %d benefits earned"%[awarded,guests.size()],x+310,y+40,17,on.GOLD,on.heavy)
 	on.button(Rect2(x+923,y+14,203,37),"Island council","council",false,"See villages and return visits","treaty",16)
 	on.write("The steward and musician host each fair for %d seconds. Receive iron nails each time and a lasting benefit on your first celebration."%Fair.SECONDS,x+28,y+98,16,on.IVORY)
-	for i in 4:
-		programme(on,(s.culture+i)%4,Vector2(x+24,y+120+i*133))
+	for i in guests.size():
+		programme(on,guests[i],Vector2(x+24,y+120+i*133))
 	on.draw_line(Vector2(x+26,y+660),Vector2(frame.end.x-26,y+660),on.LINE)
 	var note:="Select a good to see its supply. A fair can wait for deliveries."
 	var f: Dictionary=s.get("fair",{})

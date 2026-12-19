@@ -96,7 +96,7 @@ const STRAIT := [[-2,0,"fold"],[0,-2,"loom"]]
 
 static func culture(port: int, chosen: int) -> int:
 	var fixed: int = PORTS[port].culture
-	return fixed if fixed>=0 else clampi(chosen,0,3)
+	return fixed if fixed>=0 else clampi(chosen,0,Places.People.NAMES.size()-1)
 
 static func start(town, port: int, chosen: int) -> void:
 	var chapter: Dictionary = PORTS[port]

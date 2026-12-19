@@ -23,6 +23,7 @@ const LEVELS := Layout.LEVELS
 const SIGNS := {
 	"cistern":"water","forum":"shield","suncourt":"gold","indigo":"dyed",
 	"tidehall":"fish","keelhouse":"board","archive":"books","granaries":"grain",
+	"stonecircle":"stone","grove":"sapling",
 	"pavilion":"rosette","forester":"sapling","stall":"barter","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"barter","wharf":"barter","yard":"chart","light":"chart",
 	"lookout":"spyglass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
