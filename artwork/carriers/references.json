@@ -1,0 +1,23 @@
+{
+  "source": "Original PixelLab Pixflux references for costume and palette. Motion uses the game's own rig.",
+  "people": [
+    {
+      "id": 0,
+      "job": "87c131b0-8823-475d-a1f8-000de3b77718",
+      "file": "madder.png",
+      "description": "stout middle-aged man with a thick sculpted chestnut beard, curly russet hair and knotted ivory sweatband, brick red tunic with cream bands on rolled sleeves, wide dark leather belt, crossed shoulder strap, leather wrist bracers, ochre pouch"
+    },
+    {
+      "id": 1,
+      "job": "b90f299c-7791-4486-ade6-0f6543a9e5dc",
+      "file": "teal.png",
+      "description": "strong short woman with silver hair in a high large bun tied with a gold ribbon, rich peacock teal dress with a split pleated skirt, ochre gold embroidered hem, ivory scarf pinned with a round brass brooch, chestnut belt, small leather hip bag"
+    },
+    {
+      "id": 2,
+      "job": "6bb3390b-b08a-48ae-9a0a-119935a2895c",
+      "file": "ochre.png",
+      "description": "lanky young man with olive skin, shaggy black hair under a floppy deep wine red Phrygian cap, mustard tunic, dark indigo short one shoulder mantle pinned with brass, striped hem, brown cross body satchel and leather wrist bands"
+    }
+  ]
+}
