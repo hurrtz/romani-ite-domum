@@ -53,4 +53,11 @@ Open, for generated art: thirteen goods icons (fittings, clay, games and pegs fi
 
 [Carriers](../../../game/core/relay.gd) on a road with loads at both flags put down, lift what waits at the same flag and walk back. The [turnaround scenario](../../../game/core/turnaround_test.gd) covers the rule. A separate benchmark counted 7 to 31 percent more carrier trips on the four shores. A film of one road showed the turn at the Hall's flag. Still as before: a pause of about 0.8 seconds at the pile, mule lanes and older teams of two or three gathering beside the road, and no recall once a carrier has set out for the middle.
 
-[The full run](../../../scripts/test) at `c8379fd0` passed art, sound, 260 voice checks and 255 scenarios with four jobs. The parallel run now takes each scenario's own result, since `zargs -P` reported 123 for clean runs. Preview 0.22.90 was installed from `ef28833d` with the local tag `preview-0.22.90`. The regular app stays at 0.22.0 because it was open.
+[The full run](../../../scripts/test) at `c8379fd0` passed art, sound, 260 voice checks and 255 scenarios with four jobs. The parallel run now takes each scenario's own result, since `zargs -P` reported 123 for clean runs. Preview 0.22.90 was installed from `ef28833d` with the local tag `preview-0.22.90` while the regular app was open.
+
+## Mac playtest 0.23.0 · 2026-12-19
+
+Updated both apps from `d408234b` after the owner closed the game. The local tags are `playtest-0.23.0` and `preview-0.23.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../scripts/check-launch.gd) ran both Mac releases through Free play, the first campaign objective and four race visits. The update used no graphical launches.
+
+Copies of the three island records of the regular profile loaded in the source and in the installed game, continued for 120 simulation steps and passed validation in save format 12 with no migration. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
+
