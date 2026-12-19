@@ -151,7 +151,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	# beside the body: stand each of them so that the near hand meets
 	# the line of the load.
 	var shared := positions.size()>1
-	var grip := Porters.hold(dir,f,shared,on)
+	var grip := Porters.hold(dir,f,true,on) if shared else Vector2.ZERO
 	var wrists := []
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
@@ -177,7 +177,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
 		# Follow the hands all the way down. There is no separate
 		# horizontal tween from an arbitrary point on the road.
-		var point:=p+(Vector2(0,grip.y) if shared else grip)
+		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,person.staff[0]%Pen.PORTERS.size(),dir,f,p)
 		if shift.z:
 			var place:=resting(on,shift)
 			if shift.z>=1.:point=place

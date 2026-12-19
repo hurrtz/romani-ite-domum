@@ -4,6 +4,7 @@ import {packSeparate} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
 import {lineages} from './identity.mjs'
 import {dressPorters} from './carriers/road.mjs'
+import {designs} from './carriers/costume.mjs'
 
 // Carriers under a load are rendered from the same posed 3D models as
 // everybody else. A load remains the game's own drawing: keep its place
@@ -18,6 +19,7 @@ const banks=lineages.map(line=>{
   return bank
 })
 const people=banks[0].people.length
+const braced=banks[0].people.filter(p=>designs[p.resident]).map(p=>p.slot)
 const rows=people*source.directions.length
 
 function fill(bank,rim){
@@ -50,6 +52,7 @@ writeFileSync('game/art/holds.gd',[
   'const PER_BANK := '+columns*rows,
   'const CARRY := '+first.carry,
   'const HAUL := '+first.haul,
+  'const AURELIA_BRACED := '+JSON.stringify(braced),
   'const SINGLE := '+track('carry','lift'),
   'const SHARED := '+track('haul','lower'),''
 ].join('\n'))

@@ -23,7 +23,10 @@ export function poseFor(id,name){
 function render(sheet,id,name,anchor,free=false,layer=null){
   const motion=poseFor(id,name)
   const fixed=anchor?poseFor(id,anchor):motion
-  return paint(motion,designs[id],free,fixed).stamp(sheet,layer)
+  // Both hands support the same parcel. Remove the old vertical sway
+  // from the entire reach, including the wrist layer over the goods.
+  const reach=name.startsWith('carry/')?fixed:motion
+  return paint(motion,designs[id],free,fixed,reach).stamp(sheet,layer)
 }
 
 // Ordinary people and rest gestures use the same feet and hand tracks.
@@ -59,7 +62,16 @@ export function dressPorters(sheet,bank,clips,directions,foreground){
             sheet.data.fill(0,start,start+sheet.w*4)
           }
           const stride=clip==='carry'||clip==='haul'
-          render(sheet,id,[clip,d,f].join('/'),stride?[clip,d,0].join('/'):null,false,foreground&&!behind?wrists:null)
+          const anchor=stride?[clip,d,0].join('/'):null
+          const name=[clip,d,f].join('/')
+          if(clip==='carry'&&!behind){
+            // A knee can pass behind the outline of a braced wrist.
+            // Retain that edge on both the figure and the parcel layer.
+            if(!foreground)render(sheet,id,name,anchor)
+            render(sheet,id,anchor,null,false,wrists)
+          }else{
+            render(sheet,id,name,anchor,false,foreground&&!behind?wrists:null)
+          }
         }
       }
     }

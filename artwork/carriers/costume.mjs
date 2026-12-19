@@ -271,14 +271,14 @@ function arms(r,p,d,free,body){
   }
 }
 
-export function paint(p,design,free=false,body=p){
+export function paint(p,design,free=false,body=p,reach=p){
   const r=new Ink()
   legs(r,p,design,body)
   // A swinging knee can push a fold but cannot cut through the fabric.
   for(let i=0;i<r.z.length;i++)r.z[i]-=22
   tunic(r,body,design)
   if(design.cap)mantle(r,body)
-  arms(r,p,design,free,body)
+  arms(r,reach,design,free,body)
   head(r,{...body,blink:p.blink},design)
   return r
 }

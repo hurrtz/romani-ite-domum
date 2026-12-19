@@ -151,8 +151,12 @@ function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1){
   shadow(c,x,y,s)
   draw('people',pose)
   if(parcel){
-    const [dx,dy]=data.grips[dir*12+pose-16]
-    cargo(c,id,x+dx*2*s,y+dy*2*s,s)
+    // Use the rounded draw origin for a braced walk. Re-rounding the
+    // load from a moving fractional point makes it slide in the hands.
+    const braced=style==='New'&&pose<24
+    const [dx,dy]=data.grips[dir*12+(braced?0:pose-16)]
+    const footX=braced?l+48*s:x,footY=braced?t+86*s:y
+    cargo(c,id,footX+dx*2*s,footY+dy*2*s,s)
     draw('arms',pose-16)
   }
 }
@@ -318,7 +322,8 @@ const hint=$('caption').textContent
 function caption(){
   $('caption').textContent=down('diff')?'Gold marks every pixel that changed since the preceding frame. Compare the hairline and the soles of the boots.':
     down('forge')?'Follow the hammer from the overhead lift to the iron. Frame 1 is contact, frame 21 is the high point. This forge trial is only in the viewer.':
-    down('ref')?'The stills on the left are the original PixelLab costume studies. The revised characters on the right use the same Blender rig.':hint
+    down('ref')?'The stills on the left are the original PixelLab costume studies. The revised characters on the right use the same Blender rig.':
+    $('action').value==='carry'?'Compare the elbows and wrists against the parcel. The revised carriers hold it level for the whole stride.':hint
 }
 $('forge').onclick=()=>{
   $('action').value=down('forge')?'walk':'smith'
@@ -359,7 +364,9 @@ Promise.all(Object.entries(data.assets).map(async([name,url])=>{
   const img=new Image();img.src=url;await img.decode();art[name]=img
 })).then(()=>{
   background();ready=true
-  if(location.hash==='#forge')$('forge').click()
+  if(location.hash==='#carry'){
+    $('action').value='carry';$('action').onchange()
+  }else if(location.hash==='#forge')$('forge').click()
   else if(location.hash==='#changes')$('diff').click()
   else draw()
   requestAnimationFrame(tick)
