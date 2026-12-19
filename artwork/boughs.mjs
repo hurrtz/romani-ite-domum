@@ -1,5 +1,5 @@
 import {palette, random, reseed, rnd, pick} from './pixels.mjs'
-import {paint} from './canopies.mjs'
+import {paint,footing} from './canopies.mjs'
 import {at, axis, radius} from './arboretum.mjs'
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
@@ -14,6 +14,8 @@ export class Boughs {
   constructor(s,tree,branches,side,frame){
     this.s=s
     this.tree=tree
+    this.foot=footing(tree)
+    this.bark=this.foot.bark
     this.branches=branches
     this.side=side
     this.standing=frame<0
@@ -39,7 +41,7 @@ export class Boughs {
 
   // Draw a tapered limb with bark ridges following its own direction.
   stick(a,b,r1,r2,light=0,trunk=false){
-    const s=this.s,c=this.tree.bark
+    const s=this.s,c=this.bark
     const [x,y]=this.p(a),[u,v]=this.p(b)
     const dx=u-x, dy=v-y
     const length=Math.max(.15,Math.hypot(dx,dy))
@@ -95,7 +97,7 @@ export class Boughs {
       s.ellipse(3,2,size+7,Math.round(size*.41),0x212e24,94)
       for(let j=0;j<size+4;j++){
         const x=rnd(-size,size),y=rnd(0,5)
-        s.line(x,y,x+2,y,pick(tree.bark.slice(1,4)))
+        s.line(x,y,x+2,y,pick(this.bark.slice(1,4)))
         if(j%2)s.line(x,y,x+1,y-rnd(3,7),pick(ground.slice(2)))
       }
       return
@@ -106,12 +108,15 @@ export class Boughs {
       const a=random()*tau, r=width*(.42+.58*random())
       s.ellipse(Math.cos(a)*r+14,Math.sin(a)*r*.35,rnd(4,17),rnd(2,7),0x172b2c,rnd(36,86))
     }
-    s.ellipse(4,2,Math.round(tree.r*4.2),8,0x261e28,136)
-    const spread=tree.r*1.84+3
-    for(let i=0;i<9;i++){
-      const point=at([0,0,0],i*.69,spread*(.79+.41*random()),0)
-      const rise=12+random()*5
-      this.stick(point,axis(tree,stump?4.7:rise),.3,tree.r*.63,i%2?0:-1)
+    // Low roots grip the soil around the foot of the painted trunk.
+    // A swollen foot already spreads its own.
+    const half=this.foot.half
+    s.ellipse(2,2,Math.round(half*2.15+3),Math.round(half*.5+3),0x261e28,112)
+    const count=half>6?0:half<1.7?5:7
+    for(let i=0;i<count;i++){
+      const point=at([0,0,0],.35+i*6.3/count+random()*.3,half*(1.2+.45*random())+.9,0)
+      const rise=stump?3.2:2.6+random()*2.6
+      this.stick(point,axis(tree,rise),.62,Math.min(2,half*.5+.45),i%2?0:-1)
     }
     for(let i=0;i<46;i++){
       const x=rnd(-31,34), y=rnd(-7,12)
@@ -148,7 +153,7 @@ export class Boughs {
   stump(){
     const {tree,s}=this
     this.roots(true)
-    const c=tree.bark
+    const c=this.bark
     this.stick([0,0,0],axis(tree,6),tree.r,tree.r*.95,0,true)
     const [x,y]=this.p(axis(tree,6))
     const r=Math.round(tree.r*2.15)

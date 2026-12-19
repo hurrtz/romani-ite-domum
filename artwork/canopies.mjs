@@ -52,6 +52,54 @@ function crown(tree,branches){
   return points
 }
 
+// The drawn roots, the stump and the falling stem take their bark from
+// the foot of the same illustration, so a birch keeps a pale stump and
+// a pine a red one. Seven tones run from the contour to the highlight
+// and lean towards the lit side, which is what the eye reads as the bark.
+const feet=new Map()
+export function footing(tree){
+  const key=tree.id+(tree.variant?20:0)
+  if(feet.has(key))return feet.get(key)
+  const pixels=rgba('woodland/'+key+'.png',128,160)
+  const solid=(x,y)=>pixels[(y*128+x)*4+3]>100
+  let top=160,base=0
+  for(let n=0;n<128*160;n++)if(pixels[4*n+3]>100){
+    top=Math.min(top,n>>7)
+    base=Math.max(base,n>>7)
+  }
+  // The trunk is the run of pixels that stands on the lowest rows.
+  let lo=128,hi=-1
+  for(let y=base-5;y<=base-2;y++)for(let x=0;x<128;x++)if(solid(x,y)){
+    lo=Math.min(lo,x)
+    hi=Math.max(hi,x)
+  }
+  // The contour of a thin trunk would darken every tone. Read the bark
+  // between the two edges and keep the contour for the first tone only.
+  const rim=[],found=[]
+  for(let y=base-26;y<=base;y++)for(let x=lo-1;x<=hi+1;x++){
+    if(x<1||x>=127||!solid(x,y))continue
+    const o=(y*128+x)*4
+    const inner=solid(x-1,y)&&solid(x+1,y)
+    ;(inner?found:rim).push([pixels[o],pixels[o+1],pixels[o+2]])
+  }
+  if(found.length<12)found.push(...rim)
+  const light=c=>c[0]*.3+c[1]*.59+c[2]*.11
+  found.sort((a,b)=>light(a)-light(b))
+  rim.sort((a,b)=>light(a)-light(b))
+  const blend=part=>{
+    const mean=n=>Math.round(part.reduce((sum,c)=>sum+c[n],0)/part.length)
+    return (mean(0)<<16)|(mean(1)<<8)|mean(2)
+  }
+  const tone=(from,to)=>blend(found.slice(Math.floor(from*found.length),Math.max(Math.floor(from*found.length)+1,Math.ceil(to*found.length))))
+  const scale=2*tree.h/(base-top)
+  const foot={
+    half:(hi-lo+1)*scale/4,
+    bark:[blend((rim.length?rim:found).slice(0,Math.max(1,Math.ceil((rim.length||found.length)*.3)))),tone(.1,.3),tone(.3,.55),tone(.55,.75),tone(.75,.9),tone(.9,.97),tone(.97,1)]
+  }
+  feet.set(key,foot)
+  return foot
+}
+
 export function paint(model){
   const {s,tree,branches,standing,turn,trim}=model
   if(trim>=5)return
