@@ -7,18 +7,22 @@ import {pathToFileURL} from 'node:url'
 import {Sheet} from '../artwork/pixels.mjs'
 import {rgba} from '../artwork/source.mjs'
 import {forgeTrial} from './carrier-forge.mjs'
+import {checkForge} from './check-forge.mjs'
+import {beats} from './forge-swing.mjs'
+import {poseFor} from '../artwork/carriers/road.mjs'
+import {key,request} from '../artwork/folk.mjs'
+import {poses} from '../artwork/identity.mjs'
 
 const root=resolve('.'),out=join(root,'logs/carriers')
 mkdirSync(out,{recursive:true})
 const scratch=mkdtempSync(join(out,'sheets-'))
-const before=process.argv[2]||'197bf78f'
+const before=process.argv[2]||'4ce0aa58'
 const art=file=>join(root,'game/art',file)
 const ids=[0,1,2],slots=[1,0,3]
 const encode=b=>'data:image/png;base64,'+b.toString('base64')
 const assets={}
 function save(name,sheet){
-  // Keep the forge stage as raw pixels too. Stage.save would pack a game atlas.
-  Sheet.prototype.save.call(sheet,name)
+  sheet.save(name)
   assets[name]=encode(readFileSync('game/art/'+name+'.png'))
 }
 
@@ -72,13 +76,23 @@ function actors(prior){
   save('people'+suffix,road)
   save('arms'+suffix,arms)
   save('rest'+suffix,pause)
-  save('smith'+suffix,forgeTrial(people,prior))
 }
 
 try{
   process.chdir(scratch)
   actors(false)
   actors(true)
+  const forge=forgeTrial()
+  checkForge(forge)
+  save('smithNew',forge)
+  // The original eight frames only existed in the first offline study.
+  assets.smithOld=encode(readFileSync(join(root,'artwork/carriers/first-forge.png')))
+  // Measure the forward plant of both feet over an eight-frame cycle.
+  // Distances are source pixels along the unforeshortened road.
+  const strides=ids.map(id=>{
+    const foot=(side,f)=>poseFor(id,key(request(0,id,4,poses.walk,f)))[side].ankle[0]
+    return foot('L',0)-foot('L',4)+foot('R',4)-foot('R',0)
+  })
   // The other nine carriers share the crossing. Only keep their walking
   // cycles for the lanes used in the scene.
   const town=new Sheet(96,96,8,9)
@@ -104,7 +118,7 @@ try{
   const grips=Array.from(gd.matchAll(/Vector2\(([^,]+),([^)]+)\)/g),m=>[+m[1],+m[2]])
   if(grips.length!==8*12)throw Error('Missing load positions')
   const template=readFileSync(join(root,'scripts/carrier-study.html'),'utf8')
-  const page=template.replace('/* assets */',()=>JSON.stringify({assets,grips}))
+  const page=template.replace('/* assets */',()=>JSON.stringify({assets,grips,strides,beats}))
   writeFileSync(join(out,'index.html'),page)
   console.log('Wrote',join(out,'index.html'))
 }finally{
