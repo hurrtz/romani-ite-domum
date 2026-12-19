@@ -6,14 +6,18 @@ import {paint,designs} from './costume.mjs'
 // Pose keys, including both hands of a gesture, are the ones used by
 // the existing library. Never substitute a similar gesture for a missing one.
 const rigs=new Map()
-function render(sheet,id,name,free=false,layer=null){
+export function poseFor(id,name){
   if(!rigs.has(id)){
     const bytes=readFileSync(new URL(id+'.motion',import.meta.url))
     rigs.set(id,JSON.parse(inflateSync(bytes)))
   }
   const motion=rigs.get(id)[name]
   if(!motion)throw Error('Run scripts/pose-carriers for resident '+id+' '+name)
-  return paint(motion,designs[id],free).stamp(sheet,layer)
+  return motion
+}
+
+function render(sheet,id,name,free=false,layer=null){
+  return paint(poseFor(id,name),designs[id],free).stamp(sheet,layer)
 }
 
 // Ordinary people and rest gestures use the same feet and hand tracks.
