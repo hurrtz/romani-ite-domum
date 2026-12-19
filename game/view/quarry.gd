@@ -17,7 +17,12 @@ const FASTEN:=Granite.FASTEN
 const RETURN:=Granite.RETURN
 const ENTER:=Granite.ENTER
 const LOWER:=Granite.LOWER
-const Materials=preload("../art/materials_atlas.gd")
+const Yard=preload("../art/stoneyard_atlas.gd")
+# The lower bank of the yard sheet is its winter view.
+const STAGE:=0
+const BLOCK:=2
+const TACKLE:=3
+const WINTER:=4
 const INK:=Color("362633")
 const TWINE:=Color("ffd079")
 const STRANDS:=Color("a25b35")
@@ -103,40 +108,24 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	return {"pos":place,"facing":facing,"pose":pose,"frame":frame,"phase":phase,"stone":stone,
 		"visible":phase>=LEAVE and phase<ENTER}
 
-# Use the dressed block seen on the construction hoist. Road crews add
-# their carrying pole only for the trip from the yard to the next flag.
+# Draw a piece of the yard in the season of the canvas it is on.
+static func piece(on: Node2D, index: int, p: Vector2) -> void:
+	var frost:float=on.frost if "frost" in on else 0.
+	if frost<1.:Pen.Frames.draw(on,Yard,index,p)
+	if frost>0.:Pen.Frames.draw(on,Yard,index+WINTER,p,1.,Color(1,1,1,frost))
+
+# A dressed granite block with drafted margins. Road crews add their
+# carrying pole only for the trip from the yard to the next flag.
 static func ashlar(on: Node2D, p: Vector2) -> void:
-	Pen.Frames.draw(on,Materials,0,p+Vector2(0,4),1.25)
+	piece(on,BLOCK,p)
 
 static func cable(on: Node2D, a: Vector2, b: Vector2) -> void:
 	on.draw_line(a,b,INK,2.)
 	on.draw_line(a,b,TWINE,1.)
 
+# A timber stage on posts, drawn for the side of the hut it stands on.
 static func trestle(on: Node2D, p: Vector2, tip: Vector2) -> void:
-	var axis:=-signf(tip.x)
-	var a:=p+centre(tip)+Vector2(17*axis,-8.5)
-	var b:=p+centre(tip)-Vector2(17*axis,-8.5)
-	var left:=Vector2(-11*axis,-5.5)
-	var right:=-left
-	var shade:=Vector2(0,8)
-	on.draw_colored_polygon(PackedVector2Array([a+left+shade,b+left+shade,b+right+shade,a+right+shade]),Color("261b2470"))
-	for q in [a,b]:
-		for edge in [left,right]:
-			var leg:Vector2=(q+edge+Vector2(0,1)).round()
-			on.draw_rect(Rect2(leg-Vector2(2,1),Vector2(5,8)),INK)
-			on.draw_line(leg,leg+Vector2(0,5),STRANDS,2)
-			on.draw_line(leg-Vector2(1,0),leg-Vector2(1,-5),TWINE,1)
-	var lip:=Vector2(0,2.5)
-	for edge in [b+left,a+right]:
-		on.draw_line(b+right+lip,edge+lip,INK,5.)
-		on.draw_line(b+right+lip,edge+lip,Color("824031"),3.)
-	for i in 12:
-		var point:=b.lerp(a,i/11.).round()
-		on.draw_line(point+left,point+right,INK,4.4)
-		on.draw_line(point+left,point+right,Color("a36138") if i%2 else Color("be7b42"),3.)
-		on.draw_line(point+left-Vector2(0,1),point+right-Vector2(0,1),Color("e9ab5d"),1.)
-		for end in [left,right]:
-			on.draw_rect(Rect2(point+end*.79,Vector2.ONE),INK)
+	piece(on,STAGE+int(tip.x>0.),p+centre(tip))
 
 static func crane(on, cell: int, p: Vector2) -> void:
 	var sim=on.model
@@ -161,12 +150,13 @@ static func crane(on, cell: int, p: Vector2) -> void:
 		if occupied(b.output,count,n):ashlar(on,slot)
 	if not placed:ashlar(on,block)
 	if held and phase<LOWER:
+		# The sling runs from the hook over both upper corners and under the block.
 		for side in [-1,1]:
-			cable(on,hook,block+Vector2(side*6,2))
-		on.draw_line(block+Vector2(-6,2),block+Vector2(6,2),STRANDS,1.3)
-	on.draw_rect(Rect2(hook-Vector2(2,2),Vector2(4,5)),INK)
-	on.draw_line(hook+Vector2(0,-1),hook+Vector2(0,2),TWINE,1.4)
-	on.draw_line(hook+Vector2(0,2),hook+Vector2(2,0),TWINE,1.)
+			var corner:=block+Vector2(side*8.5,-5.5)
+			cable(on,hook,corner)
+			on.draw_line(corner,corner+Vector2(0,6.5),INK,2.)
+			on.draw_line(corner,corner+Vector2(0,6.),STRANDS,1.)
+	piece(on,TACKLE,hook)
 
 static func draw(on, action: Dictionary) -> void:
 	if not action.visible:return

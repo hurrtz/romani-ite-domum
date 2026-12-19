@@ -190,6 +190,8 @@ Use the simulation’s pickup and delivery intervals to decide [which hand is in
 
 The yard has six places. The total produced picks the next place modulo six. The current stock occupies the immediately preceding places. Taking the oldest stone first lets the next lift keep its destination even when a carrier leaves mid-lift. This trades the compactness of a vertical stack for visibility and avoids new save fields. Credit the block only when production finishes. The [crane test](quarry_test.gd) checks the contacts, sounds, path, platform, pause and a suspended load on reload.
 
+**Decision · 2026-12-19.** Draw the yard from [its own sheet](../../artwork/stoneyard.mjs) at the density of the buildings: a planked timber stage on braced posts, a dressed granite block with drafted margins and a sheave block with its hook. Mirror the stage for either side of the hut and keep a winter bank. The six places form two rows of three on the stage. The sling runs from the hook over both upper corners of the block. The rope from the pulley stays a drawn line.
+
 ## Fitting work to each street
 
 **Decision · 2026-12-18.** Stand the saw on a [timber trestle](../../artwork/sawbench.mjs) beside the entrance. The measured [yard offset](../core/workplaces.gd) moves both sawyers, guides, sound sources and logs when a façade turns. A crank on the flywheel and a vertical sash move with the timber feed. A stopped batch keeps the wood in its rollers at the same cut, even while the operators are away. This costs a second set of [poses](../../artwork/sawing.mjs) without crew.
