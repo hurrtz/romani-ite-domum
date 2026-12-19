@@ -92,17 +92,21 @@ func reserve(cell: int, key: int) -> void:
 # Choose an actual space as soon as the job is booked. The pile fills
 # from its middle: take the lowest free number.
 func book(s:Dictionary, cell:int, key:int) -> void:
-	var q:Dictionary=s.freight[key]
+	var place:=room(s,cell,key)
+	assert(place>=0,"No space in a reserved flag")
+	s.freight[key].berth=place
+
+# The place the next booking at this flag gets, or -1 when it is full.
+func room(s:Dictionary, cell:int, key:=-1) -> int:
 	var used:=0
 	for id in waiting.get(cell,[]):used|=1<<s.freight[id].slot
-	for id in arriving[cell]:
+	for id in arriving.get(cell,[]):
 		var other:Dictionary=s.freight[id]
 		if id!=key and other.has("berth"):used|=1<<other.berth
 	for place in CAPACITY:
 		if not (used&(1<<place)):
-			q.berth=place
-			return
-	assert(false,"No space in a reserved flag")
+			return place
+	return -1
 
 # Rebuild only missing promises after opening a previous island or
 # splitting an active section. Leave existing bookings at other flags.

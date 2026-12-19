@@ -322,13 +322,48 @@ static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 	lane.velocity=0.0
 	for field in ["called","staff","post"]: lane.erase(field)
 
-# Something else for this road already lies at the flag just reached.
-static func more(s: Dictionary, graph, p: Dictionary, cell: int) -> bool:
-	for q in s.freight.values():
-		if q.runner<0 and q.aboard and q.path[q.cursor]==cell and q.cursor+1<q.path.size():
-			if graph.owner.get(G.edge(cell,q.path[q.cursor+1]),-1)==p.id:
-				return true
-	return false
+# The first load at each flag of this road that it can carry on now.
+static func loads(town, p: Dictionary) -> Dictionary:
+	var s: Dictionary=town.s
+	var stores:=FlagStore.new(s)
+	var found := {}
+	for key in s.freight:
+		var q: Dictionary=s.freight[key]
+		if q.runner>=0 or not q.aboard or q.cursor+1>=q.path.size():
+			continue
+		var cell: int=q.path[q.cursor]
+		if found.has(cell) or town.sections.owner.get(G.edge(cell,q.path[q.cursor+1]),-1)!=p.id:
+			continue
+		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q)
+		if s.markers.has(dest) and not stores.open(s,dest,key):
+			continue
+		found[cell]=key
+	return found
+
+# Note where the one carrier of a road turns after a load, while the
+# road has more to carry: at the place on the pile of the next load at
+# the flag just reached. With loads at the other end only, it is where
+# the walk over sets out: the place on the pile that the next of them
+# will get here, or the flag itself when that load goes on to a door.
+# The note stays until the next load is put down, so that whoever
+# draws the carrier finds one place from the first step to the lift.
+static func turn(town, p: Dictionary) -> void:
+	var s: Dictionary=town.s
+	for id in p.staff: s.people[id].erase("turn")
+	if p.mule or p.staff.size()!=1 or not road(s,p):
+		return
+	var found:=loads(town,p)
+	if found.is_empty():
+		return
+	var flag:=FlagStore.target(p.line,p.forward)
+	var note:={"flag":flag,"place":-1,"lift":found.has(flag)}
+	if note.lift:
+		note.place=s.freight[found[flag]].get("slot",-1)
+	elif s.freight[found.values()[0]].path[-2]!=flag:
+		note.place=FlagStore.new(s).room(s,flag)
+	if note.lift and note.place<0:
+		return
+	s.people[p.staff[0]].turn=note
 
 # Everyone walks back after putting down the load. A section is free for
 # another trip once its last people have released the goods.
@@ -337,9 +372,13 @@ static func stand_down(town, p: Dictionary) -> void:
 	var track:=FlagStore.track(p)
 	var at: int=track[roundi(p.position)]
 	var goal: int=p.post
-	# With the next load at their feet the crew stays for it.
-	if not p.mule and road(s,p) and p.line.has(at) and more(s,town.sections,p,at):
-		goal=at
+	# While its road has more to carry the crew does not walk back to
+	# the middle. It stays at the flag just reached, or steps back to
+	# it from the door, and sets out again from there.
+	if not p.mule and road(s,p) and not loads(town,p).is_empty():
+		goal=FlagStore.target(p.line,p.forward)
+		# Coming back from a door, the place to stand is chosen now.
+		if not p.line.has(at): turn(town,p)
 	var path: Array=[at]
 	if at!=goal:
 		if track.has(goal):

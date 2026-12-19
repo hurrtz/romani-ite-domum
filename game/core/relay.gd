@@ -203,7 +203,25 @@ static func assign(town,occupied:Dictionary) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			for i in range(1,group.receipt.loads.size(),2):lowering[group.receipt.loads[i].order]=true
-	for key in (waiting(s,graph) if s.has("priority_good") else s.freight):
+	var order: Array=waiting(s,graph) if s.has("priority_good") else s.freight.keys()
+	# A carrier who stands at a flag of their road takes what lies
+	# there before walking to the other end for an older load.
+	var stood:={}
+	for p in s.carriers:
+		if p.job>=0 or p.wait>0 or p.mule or p.has("staff") or not Posts.road(s,p):continue
+		for stop in [p.line.front(),p.line.back()]:
+			if not Posts.waiting(s,p,stop).is_empty():stood[p.id]=stop
+	var handy:={}
+	for key in (order if stood else []):
+		var q: Dictionary = s.freight[key]
+		if q.runner>=0 or lowering.has(key):continue
+		var id:=owner(q,graph)
+		if handy.has(id) or stood.get(id,-1)!=q.path[q.cursor]:continue
+		var p: Dictionary = s.carriers[id]
+		var dest:=FlagStore.destination(p.line,forward(q,p.line),q)
+		if s.markers.has(dest) and not stores.open(s,dest,key):continue
+		handy[id]=true
+	for key in order:
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
 		if q.runner >= 0:
@@ -216,6 +234,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		if p.job == -1:
 			var start:int=q.path[q.cursor]
+			if handy.has(p.id) and start!=stood[p.id]:continue
 			if occupied.has(start):continue
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
@@ -443,6 +462,7 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	p.extra = -1
 	p.loaded = false
 	p.wait = RELEASE_TICKS+unloading_gap(p.receipt)
+	Posts.turn(town,p)
 
 static func walk(town, speed: float) -> void:
 	var s: Dictionary = town.s

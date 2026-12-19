@@ -92,6 +92,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.erase("last_lane")
 	p.erase("road")
 	p.erase("stood")
+	p.erase("turn")
 	p.erase("reversing")
 	p.erase("pickup")
 	p.erase("kind")
@@ -317,6 +318,8 @@ static func advance(town) -> void:
 				if p.has("stood"):
 					p.erase("stood")
 					p.erase("road")
+				# The place taken at a flag ends with arriving elsewhere.
+				if p.has("turn") and p.turn.flag!=p.site:p.erase("turn")
 				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat
 					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":town.update_sight()
