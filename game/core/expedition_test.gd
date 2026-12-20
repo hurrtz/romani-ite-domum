@@ -39,6 +39,11 @@ func passage() -> void:
 	assert(Party.passage(s,party))
 	s.links.clear()
 	assert(not Party.passage(s,party))
+	party.lost_steps=[2]
+	assert(Party.passage(s,party))
+	party.lost_steps=[4]
+	assert(not Party.passage(s,party))
+	party.erase("lost_steps")
 	party.route=[G.HOME,gate,wall,path[-1]]
 	assert(not Party.passage(s,party))
 	s.sites[path[2]]={}
@@ -87,7 +92,18 @@ func complete() -> void:
 	var s:Dictionary=town.s
 	var trip:Dictionary=s.mission
 	assert(trip.route[1]==town.front(trip.post) and Party.passage(s,trip))
-	assert(town.remove_road(trip.route[1])!="")
+	if trip.has("porter"):
+		var isolated=copied()
+		assert(isolated.remove_road(trip.route[1])=="")
+		assert(not isolated.s.markers.has(trip.route[1]) and Party.passage(isolated.s,isolated.s.mission))
+		var save:={"version":Disk.VERSION,"state":isolated.s,"center":Vector2.ZERO,"zoom":1.0}
+		assert(Disk.new().valid(save))
+		for tick in 1400:
+			isolated.advance()
+			if not isolated.s.mission:break
+		assert(isolated.s.report.result=="search" and Disk.new().valid(save))
+	else:
+		assert(town.remove_road(trip.route[1])!="")
 	for site in trip.route.slice(1,-1):
 		assert(not s.sites.has(site))
 		if town.site_issue(site,"house",false)=="":assert(town.can_build(site,"house",false)=="Wait for the party to return")

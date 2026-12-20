@@ -548,7 +548,7 @@ func rate(kind: String) -> float:
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if b.paused or b.closing or not connected(cell):
+	if b.paused or b.closing or (not connected(cell) and not Fair.locked(s,cell)):
 		return
 	if b.ready and b.kind in Book.HOMES:
 		feed(cell,b)

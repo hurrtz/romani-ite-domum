@@ -171,12 +171,18 @@ static func passage(s: Dictionary, m: Dictionary) -> bool:
 	var b:Dictionary=s.sites[m.post]
 	var current:=b.has("facing")
 	if current and m.route[1]!=m.post+b.facing:return false
+	var lost=m.get("lost_steps",[])
+	if not lost is Array or lost.size()>=m.route.size() or (m.has("lost_steps") and not lost):return false
+	for i in lost:
+		if not i is int or i<1 or i>=m.route.size() or lost.count(i)!=1:return false
 	for i in range(1,m.route.size()):
 		var cell=m.route[i]
 		var last:int=m.route[i-1]
 		if not cell is int or not s.land.has(cell) or absi(cell%G.SIDE-last%G.SIDE)>1:return false
 		if current and G.occupied(s,cell):return false
-		if cell-last not in G.STEPS and (not current or not s.links.has(G.edge(cell,last))):return false
+		if i in lost:
+			if not current or not G.road_edge(s.land,{},last,cell):return false
+		elif cell-last not in G.STEPS and (not current or not s.links.has(G.edge(cell,last))):return false
 	return true
 
 static func allowed(e: Dictionary, choice: String) -> bool:
@@ -297,7 +303,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 # gate. The same worker collects the bow and brings it back.
 static func offer_scout(town,pool) -> void:
 	var m:Dictionary=town.s.mission
-	if m.get("scout")!=-1:return
+	if m.get("scout")!=-1 or not town.connected(m.post):return
 	var crew:Array=pool.call_up(town,m.post,["Scout"],"recovery")
 	if crew:m.scout=crew[0]
 
@@ -429,7 +435,10 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	e.hall=depot
 	e.choice = m.choice
 	if m.choice == "offer":
-		Watch.recruit(s,town.depot(m.post),town.route(m.post,town.depot(m.post)),e.id-Atlas.CULTURE)
+		var road:Array=town.route(m.post,depot)
+		if not road:road=town.Residents.Withdrawal.route(town,m.post,depot)
+		Watch.recruit(s,depot,road,e.id-Atlas.CULTURE)
+		if road and not town.connected(m.post):s.guards.back().footpath=true
 	for id in m.crew:
 		var g: Dictionary = s.guards[id]
 		g.wins += 1

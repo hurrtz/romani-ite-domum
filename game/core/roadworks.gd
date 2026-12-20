@@ -73,26 +73,6 @@ static func order(town, cell: int, destroy:=false) -> String:
 	var targets: Dictionary=s.get("cuts",{}).duplicate()
 	targets[cell]=true
 	var preview:=plan(town,targets)
-	if s.has("raid") and (preview.disconnected.has(s.raid.post) or crosses(preview,s.raid.route)):
-		return "Wait for the raider to reach the gate"
-	for path in town.Garrison.origins(s.mission).values():
-		if preview.disconnected.has(path.post) or crosses(preview,path.route):
-			return "Wait for the expedition or reconnect its garrison first"
-	if s.mission.get("scout",-1)>=0:
-		var scout:Dictionary=s.people[s.mission.scout]
-		if preview.disconnected.has(scout.home) or crosses(preview,scout.path) or crosses(preview,town.route(town.depot(scout.site),scout.site)):
-			return "Wait for the scout to return"
-	if s.get("salvage",{}).get("person",-1)>=0:
-		var salvor:Dictionary=s.people[s.salvage.person]
-		if preview.disconnected.has(salvor.home) or crosses(preview,salvor.path) or crosses(preview,[G.HOME,salvor.site]):
-			return "Wait for the recovery ship"
-	if s.has("fair") and town.Fair.locked(s,s.fair.site):
-		var site: int=s.fair.site
-		if preview.disconnected.has(site) or crosses(preview,s.fair.path) or crosses(preview,town.route(town.depot(site),site)):
-			return "Wait for the fair to finish"
-		for id in s.sites[site].get("crew",[]):
-			if preview.disconnected.has(s.people[id].home) or crosses(preview,s.people[id].path):
-				return "Wait for the fair hosts to go home"
 	# Check all homes and garrisons before changing even one shared
 	# entrance. Keep the network intact while its buildings are emptied.
 	var attached:=doors(s,cell) if destroy else []
@@ -128,13 +108,35 @@ static func private_approach(town,site:int) -> int:
 static func away(town,p:Dictionary,cut:Dictionary) -> bool:
 	return town.s.has("landings") and crosses(cut,town.route(p.site,p.home))
 
+# A previously booked walk to a landmark may cross a road. Keep just
+# the indices of removed steps on that walk, including any diagonals.
+static func remember_steps(trip:Dictionary,path:Array,cut:Dictionary) -> void:
+	for i in range(1,path.size()):
+		if not cut.links.has(G.edge(path[i-1],path[i])):continue
+		if not trip.has("lost_steps"):trip.lost_steps=[]
+		if i not in trip.lost_steps:trip.lost_steps.append(i)
+
 static func release(town,cut:Dictionary) -> void:
 	var s:Dictionary=town.s
+	if s.mission:
+		remember_steps(s.mission,s.mission.route,cut)
+		for trip in s.mission.get("columns",{}).values():remember_steps(trip,trip.route,cut)
+	if s.has("raid"):remember_steps(s.raid,s.raid.route,cut)
+	if s.has("fair"):remember_steps(s.fair,s.fair.path,cut)
+	# A recovery worker still collecting equipment can be called again.
+	# Once underway the expedition owns its itinerary to the gate.
+	for entry in [[s.mission,"scout"],[s.get("salvage",{}),"person"]]:
+		var task:Dictionary=entry[0]
+		var p:Dictionary=s.people.get(task.get(entry[1],-1),{})
+		if p and p.phase in ["out","fetch","collect"] and (cut.posts.has(p.site) or cut.disconnected.has(p.site) or crosses(cut,p.path)):
+			town.Residents.recall(town,p)
+			task[entry[1]]=-1
 	for flag in s.get("patrols",{}).keys():
 		var person:Dictionary=s.people.get(s.patrols[flag].person,{})
 		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path) or away(town,person,cut))):
 			town.Patrol.recall(town,flag)
 	for cell in s.sites:
+		if town.Fair.locked(s,cell):continue
 		var b:Dictionary=s.sites[cell]
 		for id in b.get("crew",[]):
 			var p:Dictionary=s.people[id]

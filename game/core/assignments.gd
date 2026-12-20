@@ -65,6 +65,7 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 # A surveyor may work before anyone has delivered materials. Hold the
 # whole construction team only once the site can make use of them.
 static func needed(town, cell: int, b: Dictionary) -> bool:
+	if b.kind=="pavilion" and town.Fair.locked(town.s,cell):return town.s.fair.stage!="leaving"
 	if b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return false
 	if b.ready and b.kind=="barracks":return not b.paused or b.has("crew")

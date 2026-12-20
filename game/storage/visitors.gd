@@ -11,14 +11,17 @@ static func passage(s: Dictionary, f: Dictionary) -> bool:
 		return false
 	if f.path.front()!=f.site or f.path.back()!=Fair.partner(s,f.guest):
 		return false
+	var walk:={"post":f.site,"route":f.path}
+	if f.has("lost_steps"):walk.lost_steps=f.lost_steps
+	if not Fair.Expedition.passage(s,walk):return false
 	var seen:={}
 	for j in f.path.size():
 		var tile=f.path[j]
 		if not tile is int or not s.land.has(tile) or seen.has(tile):return false
 		seen[tile]=true
-		if j>1 and j<=f.edge and not s.links.has(G.edge(tile,f.path[j-1])):return false
+		if j>1 and j<=f.edge and not s.links.has(G.edge(tile,f.path[j-1])) and j not in f.get("lost_steps",[]):return false
 		if j>0 and j<f.path.size()-1 and Village.Landmarks.blocks(s,tile):return false
-	return Fair.Expedition.passage(s,{"post":f.site,"route":f.path})
+	return true
 
 # Count fairs across the island. A player can remove an old pavilion
 # and keep its earned benefits, but a building cannot claim extra fairs.
@@ -49,10 +52,11 @@ static func valid(s: Dictionary) -> bool:
 	if not passage(s,f) or not Fair.Expedition.Waytimes.valid(s,f,f.path):return false
 	if f.stage!="open" and hall.progress!=0:return false
 	if f.stage=="supply":return true
-	var graph:=Village.Sections.new(s)
-	var linked:=G.connected(s.roads,graph.owner,G.halls(s))
-	if hall.paused or not Village.Entrances.connected(s,linked,f.site):return false
+	# Supplies and hosts are already present when the guests depart.
+	if hall.paused:return false
 	if s.has("cuts"):
+		var graph:=Village.Sections.new(s)
+		var linked:=G.connected(s.roads,graph.owner,G.halls(s))
 		var town:=Village.new()
 		town.s=s
 		town.sections=graph

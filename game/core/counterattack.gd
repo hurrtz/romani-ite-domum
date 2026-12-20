@@ -43,6 +43,7 @@ static func retreat(g:Dictionary,road:Array,position:=0.) -> void:
 	g.station=road.back()
 	g.path=road if position<road.size()-1 else []
 	g.position=position if g.path else 0.
+	if not g.path:g.erase("footpath")
 
 static func capture(town,post:int,camp:int) -> bool:
 	var s:Dictionary=town.s
@@ -85,7 +86,12 @@ static func homecoming(town,m:Dictionary) -> void:
 	for id in m.crew:
 		var g:Dictionary=s.guards[id]
 		if s.sites[g.station].has("captor"):
-			retreat(g,town.route(g.station,town.depot(g.station)))
+			var hall:int=town.depot(g.station)
+			var road:Array=town.route(g.station,hall)
+			if not road:
+				road=town.Residents.Withdrawal.route(town,g.station,hall)
+				g.footpath=true
+			retreat(g,road)
 
 static func advance(town) -> void:
 	var s:Dictionary=town.s

@@ -88,7 +88,7 @@ static func send(town) -> void:
 
 static func hire(town,pool) -> void:
 	var m:Dictionary=town.s.salvage
-	if m.person>=0:return
+	if m.person>=0 or not town.s.markers.has(town.front(G.HOME)):return
 	var crew:Array=pool.call_up(town,town.front(G.HOME),["Scout"],"recovery")
 	if crew:m.person=crew.front()
 	else:m.problem=pool.problem

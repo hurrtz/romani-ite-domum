@@ -128,6 +128,7 @@ func visit(culture: int) -> void:
 		if f.stage=="supply":continue
 		assert(Fair.cancel(sim,site)!="" and sim.retire(site)!="")
 		assert(sim.remove_road(f.path[1]).contains("fair"))
+		if culture==0 and f.stage=="arriving":interruption(sim,site)
 		assert(f.path.front()==site and f.path[1]==sim.front(site) and f.path.back()==pair.cell)
 		assert(f.path.size()>=3 and sim.field_trips()[site]==f.path)
 		for j in range(1,f.edge+1):assert(sim.sections.owner.has(G.edge(f.path[j-1],f.path[j])))
@@ -152,3 +153,19 @@ func visit(culture: int) -> void:
 	var wrong: Dictionary=s.duplicate(true)
 	wrong.fairs[guest]=2+s.tick
 	assert(not valid(wrong))
+
+func interruption(sim, site:int) -> void:
+	var copy:=Town.new()
+	copy.restore(sim.s.duplicate(true))
+	var gate:=copy.front(site)
+	assert(copy.remove_road(gate,true)=="" and not copy.s.markers.has(gate))
+	assert(valid(copy.s))
+	var replay:=Town.new()
+	replay.restore(bytes_to_var(var_to_bytes(copy.s)))
+	for i in 2000:
+		copy.advance()
+		replay.advance()
+		if i%50==0:assert(valid(copy.s))
+		if not copy.s.has("fair"):break
+	assert(copy.s==replay.s and not copy.s.has("fair") and valid(copy.s))
+	assert(copy.s.sites[site].output==1 and not copy.s.sites[site].has("crew"))
