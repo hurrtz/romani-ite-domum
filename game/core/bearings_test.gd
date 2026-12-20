@@ -26,7 +26,7 @@ func _init() -> void:
 				n+=1
 		for cell in s.sites:
 			var front:=G.pos(town.front(cell),turn)-G.pos(cell,turn)
-			assert(front==G.pos(G.HOME+G.side(s.sites[cell].facing,turn)))
+			assert(front==G.pos(G.HOME+s.sites[cell].facing,turn))
 			assert(Approach.landing(s,cell,turn)==front*.64)
 			var gate:=Approach.entry(s,cell,turn)
 			assert(gate.y<0 if front.y<0 else gate.y>=0)

@@ -65,7 +65,9 @@ func _init() -> void:
 			for p in town.s.freight.values():
 				if p.good == good:
 					trips += 1
-			assert(trips == r.booked+r.moving)
+			var recovered:int=town.s.get("salvage",{}).get("goods",{}).get(good,0)
+			for p in town.s.people.values()+town.s.mules:recovered+=p.get("rescued",[]).count(good)
+			assert(trips+recovered == r.booked+r.moving)
 			for key in ["free","booked","moving","held"]:
 				assert(r[key] >= 0)
 				if r[key] > 0:

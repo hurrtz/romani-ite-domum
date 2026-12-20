@@ -36,6 +36,12 @@ func _init() -> void:
 	reject(record,["state","land",G.HOME],"unknown")
 	reject(record,["state","made"],{"cloth":"7"})
 	reject(record,["state","traffic"],{G.at(1,1):INF})
+	# Both endpoints are streets but only the route via (1, 1) exists.
+	var shortcut:=G.edge(G.at(1,0),G.at(0,1))
+	for town_map in [s,s.opponent]:
+		assert(town_map.roads.has_all([G.at(1,0),G.at(0,1)]) and not town_map.links.has(shortcut))
+	reject(record,["state","links",shortcut],true)
+	reject(record,["state","opponent","links",shortcut],true)
 	for field in ["progress","kind","stock","ready","paused","output","priority","closing"]:
 		reject(record,["state","sites",G.HOME,field],null)
 	reject(record,["state","sites",G.HOME,"progress"],NAN)
@@ -57,6 +63,6 @@ func _init() -> void:
 	reject(record,["state","opponent","sites",G.HOME,"ready"],null)
 	reject(record,["state","roads"],{"invalid":false})
 	reject(record,["state","carriers"],[{"good":"log","aboard":false}])
-	assert(checks==53)
+	assert(checks==55)
 	print("PASS %d malformed snapshots rejected before restoring either town" % checks)
 	quit()

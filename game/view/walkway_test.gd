@@ -64,7 +64,7 @@ func travellers(town, fraction:float) -> void:
 	var s:Dictionary=town.s
 	for p in s.people.values()+s.mules:
 		if p.path.is_empty() or p.since>s.tick:continue
-		var pace:=1.7 if p.home==G.HOME else Errands.Residents.PACE
+		var pace:=1.7 if Errands.Residents.is_mule(p) else Errands.Residents.PACE
 		var u:=Errands.Residents.distance(s,p,fraction,pace)
 		var foot:=Errands.locate(s,p,fraction)
 		phases[p.phase]=true
@@ -75,7 +75,13 @@ func travellers(town, fraction:float) -> void:
 				var door:=vertex(s,p.site)
 				var line:=Way.yard(s,p.site,station)
 				assert(door==line[0] and line[-1]==Lens.pos(p.site)+station)
-				assert(foot.distance_to(Lens.pos(p.site))<85.)
+				# In a side view an axial entrance spans 128 pixels. Check
+				# the actual approach through the door and around the yard.
+				var gate:=Lens.pos(town.front(p.site))
+				var gap:=foot.distance_to(Geometry2D.get_closest_point_to_segment(foot,gate,door))
+				for i in range(1,line.size()):
+					gap=minf(gap,foot.distance_to(Geometry2D.get_closest_point_to_segment(foot,line[i-1],line[i])))
+				assert(gap<3.,str([gap,station,p.path,Lens.turn])) # Allow the rounded turn at the flag.
 				for i in range(1,line.size()-1):
 					assert((line[i]-Lens.pos(p.site)).length()>=28.)
 				yards+=1
@@ -84,6 +90,10 @@ func travellers(town, fraction:float) -> void:
 		if p.has("stood"):
 			for lane in s.carriers:
 				if lane.badge==p.road: left=lane
+		if p.has("turn") and u==p.path.size()-1 and p.turn.flag==p.path.back():
+			var exact:=Errands.turn(p,Errands.crew(s,p),p.turn.flag)
+			assert(foot.is_equal_approx(Lens.pos(p.turn.flag)+exact))
+			continue
 		inspect(town,p.path,foot,u,Errands.crew(s,p) if p.get("duty")=="flag" or p.home==G.HOME else {},left)
 	for g in s.guards:
 		if g.path:
@@ -91,9 +101,9 @@ func travellers(town, fraction:float) -> void:
 			guards+=1
 
 func _init() -> void:
-	for i in 4:
+	for i in G.STEPS.size():
 		var town:=Town.new()
-		town.begin(144,"village",i)
+		town.begin(144,"village",i%Town.Communities.NAMES.size())
 		var plot:=G.at(3,3)
 		assert(town.build(plot,"post",true,G.STEPS[i])=="")
 		for tick in 1600:
@@ -108,5 +118,5 @@ func _init() -> void:
 	assert(phases.has_all(["fetch","out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))
 	assert(lent==0) # Each street keeps its own Hall carrier.
-	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d of them setting out from a road just left, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,roadside,verge,lent,yards,guards])
+	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d of them setting out from a road just left, %d yard steps, %d guard steps and all six gate directions"%[steps,widest,roadside,verge,lent,yards,guards])
 	quit()

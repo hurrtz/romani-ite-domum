@@ -19,7 +19,7 @@ func sample() -> void:
 	assert(sim.can_build(ORE,"mine").contains("geologist"))
 	assert(sim.can_build(ORE,"copperpit").contains("geologist"))
 	assert(Patrol.order(sim,FLAG,"survey",G.at(2,0)).contains("striped"))
-	assert(Patrol.order(sim,FLAG,"survey",G.at(-6,-8)).contains("Scout"))
+	assert(Patrol.order(sim,FLAG,"survey",G.at(-3,-11)).contains("Scout"))
 	assert(Patrol.order(sim,FLAG,"survey",ORE)=="")
 	var trip:Dictionary=s.patrols[FLAG]
 	var id:int=trip.person
@@ -94,14 +94,14 @@ func district() -> void:
 	assert(interrupted and not s.has("patrols"))
 	assert(visited.size()==Patrol.SAMPLES and s.assays.keys()==visited,str(visited))
 	for plot in visited:
-		assert(s.assays[plot]==sim.veins[plot] and G.offset(plot).distance_to(G.offset(ORE))<=Patrol.REACH)
+		assert(s.assays[plot]==sim.veins[plot] and G.distance(plot,ORE)<=Patrol.REACH)
 	print("PASS four separate walks and soil tests, saved second leg, mid-step recall and no unearned assays")
 
 func scout() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"race")
 	var s:=sim.s
-	var target:int=s.landmarks.keys()[1]
+	var target:int=s.landmarks.keys()[3]
 	var flag:=G.at(-3,1)
 	var before:=sim.territory.duplicate()
 	assert(not sim.sees(target))

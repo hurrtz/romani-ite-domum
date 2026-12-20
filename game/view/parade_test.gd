@@ -2,7 +2,6 @@ extends "../tests/play_scene.gd"
 
 const Watch = preload("watch.gd")
 const Party = preload("../core/expedition.gd")
-const Atlas = preload("../core/landmarks.gd")
 
 func run() -> void:
 	start()
@@ -10,7 +9,7 @@ func run() -> void:
 	for culture in 4:
 		sim.begin(144,"village",culture)
 		var target: int = sim.s.landmarks.keys()[1]
-		var site: int = Atlas.suggest(sim,target).cell
+		var site:=G.at(-5,1)
 		# This drill keeps its sentry. Countershots have a separate scenario.
 		sim.s.landmarks[target].battery={"stone":0,"ready":0}
 		# Isolate the parade from recruitment timing. Include one of each

@@ -39,7 +39,7 @@ var closing := {}
 const Fire=preload("fire.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
-const HALL_RADIUS := 6.35
+const HALL_RADIUS := G.HALL_RADIUS
 const POST_RADIUS := Book.GARRISONS.post.reach
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
@@ -107,7 +107,7 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	s.sites[G.HOME].founding=true
 	s.roads[front(G.HOME)]=true
 	Entrances.survey(s)
-	Streets.survey(s)
+	Streets.survey(s,false,G.AXES)
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
@@ -152,13 +152,9 @@ func founding_homes(shore: bool) -> void:
 		put(plot,"court",true)
 		s.sites[plot].founding=true
 	s.roads[G.at(0,1)]=true
+	if shore:s.roads[G.at(1,1)]=true
 	Entrances.survey(s)
-	Streets.survey(s)
-	if shore:
-		# The terrace lane bends past the Hall and ends at its one flag.
-		var bend:=G.at(1,0)
-		s.markers.erase(bend)
-		s.links[G.edge(bend,G.at(0,1))]=true
+	Streets.survey(s,false,G.AXES)
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
@@ -437,7 +433,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			return "The Skylark has already launched"
 		if count("yard",false):
 			return "There is already a shipyard"
-		if G.offset(cell).length() <= HALL_RADIUS:
+		if G.distance(cell) <= HALL_RADIUS:
 			return "Choose a coast beyond the hall’s original reach"
 	if not s.land.has(cell):
 		return "Choose dry land"
@@ -515,7 +511,7 @@ func landing(cell:int) -> Dictionary:
 		for point in trail:busy[point]=true
 	if busy.has(cell):return {}
 	var best:={}
-	for face in [G.SIDE,1,-1,-G.SIDE]:
+	for face in Entrances.PREFERENCE:
 		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true) if Lots.wilderness(s) else []
 		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
@@ -528,7 +524,7 @@ func landing(cell:int) -> Dictionary:
 			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
 			if Lots.wilderness(s) and not Lots.approach(s,home,flag):continue
-			if Lots.wilderness(s) or G.ROADS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
+			if Lots.wilderness(s) or G.STEPS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
 			if room<=best.get("room",0):continue
 			var kind:String=["","house","court","terrace"][room]
 			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
@@ -603,13 +599,18 @@ func available(cell: int, good: String) -> int:
 			left -= 1
 	return left
 
-func add_flag(cell: int) -> String:
+func flag_issue(cell:int) -> String:
 	if s.markers.has(cell):
 		return "There is already a flag here"
 	var problem:=Streets.flag_issue(self,cell)
 	if problem:return problem
 	if closing and closing.cells.has(cell):
 		return "Wait for the road to clear"
+	return ""
+
+func add_flag(cell: int) -> String:
+	var problem:=flag_issue(cell)
+	if problem:return problem
 	s.roads[cell]=true
 	s.markers[cell]=true
 	reindex()

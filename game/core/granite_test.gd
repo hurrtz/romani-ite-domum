@@ -21,6 +21,11 @@ func _init() -> void:
 	assert(Shift.until(sim,func():return sim.available(q,"stone")==sim.amount(q,"stone")))
 	Shift.staff(sim,q)
 	if b.progress>0.:b.progress=0.
+	# Leave a second face two steps away to test the longer haul.
+	s.land[G.at(-1,-4)]=""
+	s.land[G.at(1,-4)]=""
+	s.land[G.at(-1,-5)]="rock"
+	sim.refresh_land()
 	var face:int=Granite.path(sim,q).back()
 	var supply:=Granite.capacity(s,face)
 	assert(supply>=32 and supply<=40)
@@ -63,7 +68,7 @@ func _init() -> void:
 	var second:int=b.cutting.trail.back()
 	assert(sim.work_seconds(b)>Granite.SECONDS)
 	# Two neighbouring cutters cannot promise the last block twice.
-	assert(sim.can_build(G.at(-1,-3),"quarry")=="Wait for the worker to return")
+	assert(sim.can_build(b.cutting.trail[1],"well",false)=="Wait for the worker to return",str([G.offset(b.cutting.trail[1]),sim.can_build(b.cutting.trail[1],"well",false)]))
 	var other:=G.at(-1,-2)
 	for cell in G.near(other,Granite.Trails.RADIUS)+G.near(q,Granite.Trails.RADIUS):
 		if s.land.get(cell)=="rock" and cell!=second:s.land[cell]=""

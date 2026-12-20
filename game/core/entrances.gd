@@ -3,19 +3,22 @@ extends RefCounted
 const Lots=preload("building_sites.gd")
 const G=preload("grid.gd")
 const AUTO:=0
-const LABELS:=["Lower right","Lower left","Upper left","Upper right"]
+const PREFERENCE:=[G.SIDE,1,-1,-G.SIDE,G.SIDE+1,-G.SIDE-1]
+const LABELS:=["Lower right","Down","Lower left","Upper left","Up","Upper right"]
 
 static func turn(step: int, by: int) -> int:
-	return G.STEPS[posmod(G.STEPS.find(step)+by,G.STEPS.size())]
+	return G.FAN[posmod(G.FAN.find(step)+by,G.FAN.size())]
 
-static func label(step: int) -> String:
-	return LABELS[G.STEPS.find(step)] if step in G.STEPS else "Automatic"
+static func label(step:int,bearing:=0) -> String:
+	if step not in G.FAN:return "Automatic"
+	if absi(step)==G.SIDE+1:
+		return ["Down","Left","Up","Right"][(bearing+(2 if step<0 else 0))&3]
+	return LABELS[G.FAN.find(G.side(step,bearing))]
 
 static func front(s: Dictionary, site: int) -> int:
 	return site+s.sites[site].facing
 
-# Early saves and the survey of a legacy street lack a facing. They use
-# their earlier topology only while being validated and converted.
+# An unassigned site on an authored map can still choose its door.
 static func opens(s: Dictionary, site: int, r: int) -> bool:
 	if not s.sites.has(site) or r-site not in G.STEPS:return false
 	var b=s.sites[site]
@@ -62,7 +65,7 @@ static func valid(s: Dictionary) -> bool:
 static func district(s: Dictionary, site: int) -> int:
 	var best:=-1
 	var face:=G.SIDE
-	for step in [G.SIDE,1,-1,-G.SIDE]:
+	for step in PREFERENCE:
 		var r: int=site+step
 		if G.occupied(s,r) or s.land.get(r)!="" or s.plots.has(r):continue
 		var score:=2 if s.markers.has(r) else (1 if s.roads.has(r) else 0)

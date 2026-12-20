@@ -28,7 +28,7 @@ static func paths(s: Dictionary, start: int, kind: String, today := false, avoid
 			var n: int = prev+delta
 			if n==avoid or s.plots.has(n) or parent.has(n) or not s.land.has(n) or G.occupied(s,n):
 				continue
-			if origin.distance_squared_to(G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
+			if G.squared(origin-G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
 				continue
 			parent[n] = prev
 			if s.land[n]=="" or (today and s.regrowth.has(n)):
@@ -41,8 +41,8 @@ static func paths(s: Dictionary, start: int, kind: String, today := false, avoid
 	result.sort_custom(func(a,b):
 		if a.size()!=b.size():
 			return a.size()<b.size()
-		var left := origin.distance_squared_to(G.offset(a.back()))
-		var right := origin.distance_squared_to(G.offset(b.back()))
+		var left := G.squared(origin-G.offset(a.back()))
+		var right := G.squared(origin-G.offset(b.back()))
 		return left<right or (left==right and a.back()<b.back()))
 	return result
 
@@ -77,7 +77,7 @@ static func woods(s: Dictionary, cell: int) -> Dictionary:
 			var n: int = prev+delta
 			if result.has(n) or not s.land.has(n) or G.occupied(s,n) or s.land[n]=="rock":
 				continue
-			if origin.distance_squared_to(G.offset(n))>WOODS_RADIUS*WOODS_RADIUS or Atlas.blocks(s,n):
+			if G.squared(origin-G.offset(n))>WOODS_RADIUS*WOODS_RADIUS or Atlas.blocks(s,n):
 				continue
 			queue.append(n)
 			result[n] = result[prev]+[n]

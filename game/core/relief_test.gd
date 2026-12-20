@@ -24,7 +24,7 @@ func surface() -> void:
 				for cell in s.land:
 					top=maxi(top,s.rise[cell])
 					if G.coast(s.land,cell):assert(s.rise[cell]==0)
-					for d in G.STEPS:assert(absi(s.rise[cell]-s.rise[cell+d])<=R.MAX_STEP)
+					for d in G.AXES:assert(absi(s.rise[cell]-s.rise[cell+d])<=R.MAX_STEP)
 					assert(absi(s.rise[cell]-s.rise[cell+1+G.SIDE])<=R.MAX_DIAGONAL)
 					if number!=144:continue
 					if cell%3==0:s.earth[cell]=R.flat()

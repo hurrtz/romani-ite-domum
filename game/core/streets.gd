@@ -39,12 +39,12 @@ static func warning(town, path:Array,finish:=true) -> String:
 		var prev:int=path[i-1]
 		var key:=G.edge(prev,cell)
 		if edges.has(key):return "This link is already open"
-		if not G.road_edge(s.land,edges,prev,cell):return "Choose a clear crossing"
+		if not G.adjacent(prev,cell):return "Follow a triangle edge"
 		edges[key]=true
 	if town.Roadworks.crosses(town.closing,path):return "Wait for the road to clear"
 	return ""
 
-# The draft occupies its own plots and diagonals during route finding.
+# The draft occupies its own points during route finding.
 # A building is shorthand for its real front, as on automatic spurs.
 static func extend(town, draft:Array, target:int) -> Array:
 	if not draft or not town.road_point(target):return []
@@ -53,12 +53,8 @@ static func extend(town, draft:Array, target:int) -> Array:
 	if end==draft.back():return draft.duplicate()
 	if draft.has(end):return []
 	var clear:=Entrances.ground(town)
-	var edges:Dictionary=s.links.duplicate()
-	for i in draft.size():
-		clear.erase(draft[i])
-		if i:edges[G.edge(draft[i-1],draft[i])]=true
-	var map:={"sites":s.sites,"land":s.land,"links":edges,"rise":s.rise}
-	var leg:=G.path(draft.back(),end,clear,{},false,{},null,map)
+	for n in draft:clear.erase(n)
+	var leg:=G.path(draft.back(),end,clear,{},false,{},null,s)
 	if leg.size()<2:return []
 	var path:=draft+leg.slice(1)
 	return [] if warning(town,path,false) else path
@@ -77,17 +73,17 @@ static func lay(s: Dictionary, path: Array) -> void:
 		s.markers[road.front()] = true
 		s.markers[road.back()] = true
 
-# Used only to lay out authored opening districts and to convert old maps.
-# Older streets joined any touching tiles. Preserve all those junctions
-# and even the former automatic changes of carrier when loading a game.
-static func survey(s: Dictionary, legacy := false) -> void:
+# A chart can prescribe which of the six bearings the designer drew.
+# Adjacent streets are only joined along those strokes. Doors may face
+# any edge. Player commands always supply their individual links.
+static func survey(s: Dictionary, legacy := false, strokes:=G.STEPS) -> void:
 	s.links = {}
 	var cells: Array = s.roads.keys()
 	cells.sort()
 	for r in cells:
 		var steps := []
 		for d in G.STEPS:
-			if s.roads.has(r+d):
+			if d in strokes and s.roads.has(r+d):
 				steps.append(d)
 				s.links[G.edge(r,r+d)] = true
 			elif Entrances.opens(s,r+d,r):
@@ -98,7 +94,7 @@ static func survey(s: Dictionary, legacy := false) -> void:
 		for r in cells:
 			if not s.markers.has(r):
 				continue
-			for d in [1,G.SIDE]:
+			for d in G.FORWARD:
 				for i in range(1,5):
 					var cell: int = r+i*d
 					if not s.roads.has(cell) or s.markers.has(cell):
@@ -108,29 +104,10 @@ static func survey(s: Dictionary, legacy := false) -> void:
 
 static func neighbours(s: Dictionary, r: int) -> Array:
 	var result := []
-	for d in G.ROADS:
+	for d in G.STEPS:
 		if s.links.has(G.edge(r,r+d)):
 			result.append(r+d)
 	return result
-
-# At the midpoint of a screen-horizontal or vertical stretch, rounding
-# the unprojected pointer can select either neighbouring plot. Test the
-# one crossing in that square against the visible width of the street.
-static func pick(s: Dictionary, point: Vector2) -> int:
-	var cell:=G.pick(point)
-	if cell<0: return cell
-	var p:=G.unproject(point)
-	var corner:=G.at(floori(p.x),floori(p.y))
-	if corner<0:return cell
-	for a in [corner,corner+1]:
-		var b: int=2*corner+G.SIDE+1-a
-		if not s.links.has(G.edge(a,b)): continue
-		var from:=G.pos(a)
-		var to:=G.pos(b)
-		var t:=clampf((point-from).dot(to-from)/from.distance_squared_to(to),0.,1.)
-		if point.distance_squared_to(from.lerp(to,t))>81:continue
-		return a if t<=.5 else b
-	return cell
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("links") is Dictionary or not s.get("markers") is Dictionary:
@@ -142,8 +119,8 @@ static func valid(s: Dictionary) -> bool:
 		var b: int = key%G.COUNT
 		if not s.roads.has(a) or not s.roads.has(b) or a>=b:return false
 		if Sea.channel(s,a) or Sea.channel(s,b):
-			if not s.has("options") or not Sea.edge(s,s.links,a,b):return false
-		elif not G.road_edge(s.get("land",{}),s.links,a,b):return false
+			if not s.has("options") or not Sea.edge(s,a,b):return false
+		elif not G.adjacent(a,b):return false
 	for r in s.markers:
 		if not s.roads.has(r) or Sea.channel(s,r) or not is_same(s.markers[r],true):
 			return false

@@ -26,7 +26,7 @@ static func plan(town) -> void:
 	Shift.survey(town,G.at(-3,-4))
 	lodge.paused=paused
 	for road in [[-1,1,-1,-2],[-1,-2,-4,-2],[3,1,3,-3],[1,3,-2,3],[1,3,4,3],
-		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-4,4]]:
+		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-3,5],[-3,5,-4,4]]:
 		var result: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
 		assert(result.is_empty())
 	for entry in ORDERS:
@@ -64,12 +64,12 @@ static func southern_road(town) -> void:
 	if town.of_kind("armourer")<0:armoury(town)
 
 	western_quarry(town)
-	# Leave the cache at (6,6) undisturbed. Some larger settlements already have this street.
+	# Leave the cache at (5,9) undisturbed. Some larger settlements already have this street.
 	if not town.s.roads.has(G.at(5,6)):
-		var link: String = town.pave(G.at(2,6),G.at(5,6))
+		var link: String = town.pave(G.at(3,6),G.at(5,6))
 		assert(link.is_empty(),link)
 	# Approach the cider press from the west, leaving the dairy street clear.
-	assert(town.pave(G.at(5,6),G.at(5,9))=="")
+	assert(town.pave(G.at(5,6),G.at(5,8))=="")
 	develop(town,HARVEST)
 	# Continue the cart track past the western watch instead of filling the
 	# single pass between the outcrop and the south-western landing.
@@ -135,12 +135,12 @@ const NORTH_ROADS:=[
 	[-4,-7,-6,-7], [-4,-9,-5,-9], [-3,-6,-2,-7]
 ]
 const NORTH:=[
-	[-3,-7,"terrace"], [-4,-10,"reedbed"],
-	[-5,-10,"papermill"], [-3,-10,"inkworks"], [-2,-10,"printer"],
+	[-3,-7,"terrace"], [-6,-10,"reedbed"],
+	[-5,-10,"papermill"], [-2,-10,"printer"], [-3,-11,"inkworks"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
-	[-2,-6,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
+	[-2,-5,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
 	[2,5,"pastryshop"], [0,-8,"chartroom"],
-	[-10,-4,"loft"], [5,-2,"pavilion"], [0,-10,"terrace"], [-4,-11,"tailor"]
+	[-10,-4,"loft"], [-8,-5,"pavilion"], [-1,-10,"terrace"], [-4,-11,"tailor"]
 ]
 
 # Keep the original economy and its early time checks independent of
@@ -162,9 +162,20 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	var s: Dictionary=town.s
 	var start: int=s.tick
 	var fort: int=town.of_kind("mine")
-	var relief:=G.at(4,4) if s.sites[G.at(-5,1)].kind=="post" else G.at(-5,1)
 	var before: int=s.guards.size()
 	var watch=town.Garrison
+	# The unification caravans can exhaust both original quarries. Open
+	# the ridge from the existing armoury road before ordering the fort.
+	if hall_first:develop(town,[[-8,-4,"quarry"]])
+	# Keep the far western trades covered. Freeze the other requests
+	# before transferring one spare guard to the new northern watch.
+	var relief:=-1
+	for site in [G.at(4,4),G.at(4,-1),G.at(-5,1)]:
+		if not s.sites[site].has("beds"):continue
+		var staff:int=watch.roster(s,site).size()
+		assert(watch.set_staff(town,site,staff)=="")
+		if relief<0 and staff>1 and not watch.staffing_problem(town,site,staff-1):relief=site
+	assert(relief>=0)
 	assert(watch.set_staff(town,relief,watch.roster(s,relief).size()-1)=="")
 	# Move the mine to the western ridge. Keep its old entrance.
 	assert(town.retire(fort)=="")
@@ -174,7 +185,7 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	assert(not s.sites.has(fort) and not s.get("burns",{}).has(fort))
 	develop(town,[[-3,-4,"fort"]])
 	s.sites[fort].priority=true
-	var first:=G.at(-5,-10)
+	var first:=G.at(-10,-10) # Beyond even a fully staffed northern citadel.
 	for i in 6500:
 		assert(not town.territory.has(first))
 		town.advance()

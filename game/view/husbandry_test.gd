@@ -10,8 +10,9 @@ func run() -> void:
 	var sim = game.sim
 	var barn: int = sim.of_kind("farm")
 	var ground: Dictionary = Farm.plots(sim)
-	# The terrace now occupies the north plot in a guided village.
-	assert(ground[barn].size()==2)
+	# The terrace occupies the north plot. All three other fields touch the farm.
+	assert(ground[barn].size()==3)
+	for n in ground[barn]:assert(G.adjacent(n,barn))
 	assert(G.at(2,-2) not in ground[barn])
 	var house:Dictionary=sim.s.sites[barn].duplicate(true)
 	var village:={"sites":{barn:house},"culture":sim.s.culture}
@@ -61,6 +62,7 @@ func run() -> void:
 	b.paused = false
 	rock.paused = false
 	for plot in ground[barn]:
+		if sim.s.markers.has(plot):continue # A neighbour may already have put its entrance here.
 		assert(sim.build(plot,"house",false)=="")
 	assert(Farm.plots(sim)[barn].is_empty())
 	await frame("garden")

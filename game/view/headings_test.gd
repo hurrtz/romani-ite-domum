@@ -71,7 +71,7 @@ func traffic() -> void:
 	for bearing in 4:
 		Lens.turn=bearing
 		var seen:={}
-		for step in G.ROADS:
+		for step in G.STEPS:
 			var line:=[G.HOME,G.HOME+step,G.HOME+step*2]
 			var delta:=Lens.pos(line.back())-Lens.pos(line.front())
 			var face:=Pen.Face.of(delta)
@@ -88,7 +88,7 @@ func traffic() -> void:
 				assert(Pen.Face.of(tangent)==face)
 				assert(Pen.Face.of(-tangent)==Pen.Face.of(-delta))
 				assert(Life.Errands.Brigade.facing(tangent)==face)
-		assert(seen.size()==8)
+		assert(seen.size()==G.FAN.size())
 	Lens.turn=0
 
 # Check the imported cells as well as the raw art. The trim rectangle can

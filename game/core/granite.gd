@@ -104,7 +104,10 @@ static func ground(tip:Vector2) -> Vector2:
 static func route(s:Dictionary,trail:Array,turn:=0) -> PackedVector2Array:
 	var ridge:=G.pos(trail[-1],turn)
 	var toward:=(G.pos(trail[-2],turn)-ridge).normalized()
-	return Way.trail(s,trail,Way.entry(s,trail[0],turn),ridge+Vector2(toward.x*19,12),turn)
+	# The pick strikes 17 pixels to one side. Step to the left of the
+	# seam on a head-on approach so the pick can swing horizontally.
+	var stance:=Vector2(17 if toward.x>0 else -17,12)
+	return Way.trail(s,trail,Way.entry(s,trail[0],turn),ridge+stance,turn)
 
 static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVector2Array,turn:=0) -> Dictionary:
 	var tip:=head(s,cell,turn)
@@ -117,7 +120,7 @@ static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVec
 		walk=Waytimes.fraction(job,clampf((part-LEAVE)/(CUT-LEAVE),0.,1.))
 	elif part>=HAUL and part<YARD:
 		travel=PackedVector2Array([home+foot])
-		Way.around(travel,home,Way.side_of(foot),G.STEPS.find(face))
+		Way.around(travel,home,Way.side_of(foot),G.AXES.find(face))
 		travel.append_array(way.slice(1))
 		walk=1.-Waytimes.fraction(job,(part-HAUL)/(YARD-HAUL),true)
 	elif part>=YARD:
@@ -164,7 +167,7 @@ static func valid(s:Dictionary) -> bool:
 		for i in range(1,job.trail.size()):
 			var n=job.trail[i]
 			if not n is int or seen.has(n) or not s.land.has(n) or s.sites.has(n):return false
-			if n-job.trail[i-1] not in G.STEPS or G.offset(cell).distance_squared_to(G.offset(n))>Trails.RADIUS*Trails.RADIUS:return false
+			if n-job.trail[i-1] not in G.STEPS or G.distance_squared(cell,n)>Trails.RADIUS*Trails.RADIUS:return false
 			seen[n]=true
 		if not Waytimes.valid(s,job,job.trail) or b.progress>=seconds(job):return false
 		var face:int=job.trail.back()

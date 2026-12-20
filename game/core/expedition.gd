@@ -163,7 +163,7 @@ static func route(s: Dictionary, site: int, cell: int) -> Array:
 		for d in G.STEPS:
 			if s.land.has(n+d):links[G.edge(n,n+d)]=true
 	var path:=G.path(flag,cell,meadows,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
-	if not path or path.size()>2.2*G.offset(site).distance_to(G.offset(cell))+2.:
+	if not path or path.size()>2.2*G.distance(site,cell)+2.:
 		path=G.path(flag,cell,country,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
 	return [site]+path if path else []
 
@@ -178,11 +178,8 @@ static func passage(s: Dictionary, m: Dictionary) -> bool:
 	for i in range(1,m.route.size()):
 		var cell=m.route[i]
 		var last:int=m.route[i-1]
-		if not cell is int or not s.land.has(cell) or absi(cell%G.SIDE-last%G.SIDE)>1:return false
+		if not cell is int or not s.land.has(cell) or not G.adjacent(last,cell):return false
 		if current and G.occupied(s,cell):return false
-		if i in lost:
-			if not current or not G.road_edge(s.land,{},last,cell):return false
-		elif cell-last not in G.STEPS and (not current or not s.links.has(G.edge(cell,last))):return false
 	return true
 
 static func allowed(e: Dictionary, choice: String) -> bool:
@@ -196,7 +193,7 @@ const REACH:=21
 const MAX_WALK:=40
 
 static func force_size(s:Dictionary,site:int,target:int) -> int:
-	var d:=ceili(G.offset(site).distance_to(G.offset(target)))
+	var d:=ceili(G.distance(site,target))
 	return maxi(0,Watch.roster(s,site).size()-maxi(0,d-REACH))
 
 static func army(town,cell:int,recruits_first:=false) -> Dictionary:
@@ -218,7 +215,7 @@ static func army(town,cell:int,recruits_first:=false) -> Dictionary:
 		paths[site]=trail
 		for i in number:
 			var id:int=ready[i]
-			distance[id]=G.offset(site).distance_squared_to(G.offset(cell))
+			distance[id]=G.distance_squared(site,cell)
 			order[id]=ids.size()
 			ids.append(id)
 	ids.sort_custom(func(a,b):

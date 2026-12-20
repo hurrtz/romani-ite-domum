@@ -46,10 +46,10 @@ func run() -> void:
 	sim.begin(144,"shore")
 	var s:Dictionary=sim.s
 	# Six plots with a bend onto a plot diagonal and uneven ground.
-	var line:=[G.at(-3,2),G.at(-2,2),G.at(-1,2),G.at(0,3),G.at(1,3),G.at(2,3),G.at(3,2)]
+	var line:=[G.at(-3,2),G.at(-2,2),G.at(-1,2),G.at(0,3),G.at(1,3),G.at(2,3),G.at(3,4)]
 	for cell in line:assert(s.land.has(cell))
 	var length:=ground(line,0.,line.size()-1.)
-	assert(is_equal_approx(length,4.+2.*sqrt(2.)))
+	assert(is_equal_approx(length,6.))
 	var earth:=0.
 	for stones in [[],[line[2],line[3]],line]:
 		s.paving={}

@@ -574,7 +574,7 @@ func visit() -> void:
 		magnification = own_zoom
 
 func flag_at(pos: Vector2) -> int:
-	var cell:=Lens.pick(Lens.flatten(shown().s,pos+Vector2(-6,16)))
+	var cell:=Lens.nearest(shown().s,pos+Vector2(-6,16))
 	if shown().sections.flags.has(cell) and Rect2(Lens.ground(shown().s,cell)-Vector2(5,35),Vector2(27,39)).has_point(pos):
 		return cell
 	return -1
@@ -585,15 +585,15 @@ func pick(point: Vector2) -> int:
 		var marked:=plans.mark_at(shown(),pos)
 		if marked>=0:return marked
 	if palette:
-		var lot:=Lens.pick(Lens.flatten(shown().s,pos))
+		var lot:=Lens.nearest(shown().s,pos)
 		# A click on a building's picture selects the building, not the ground hidden behind it.
 		if sim.open_land.has(lot) and sim.capacity(lot) and not plans.covered(sim,lot,pos):return lot
 	var flag:=flag_at(pos)
-	if flag>=0 and tool in ["","remove","road","marker"]: return flag
-	if tool == "" or tool == "remove":
+	if flag>=0 and tool in ["","plots","remove","road","marker"]: return flag
+	if tool in ["","plots","remove"]:
 		var best := -1
 		var depth := -INF
-		if tool == "" and not watching:
+		if tool!="remove" and not watching:
 			for n in sim.s.landmarks:
 				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
 					continue
@@ -606,7 +606,7 @@ func pick(point: Vector2) -> int:
 			var p := pos - Lens.ground(shown().s,cell)
 			if base.y<=depth:continue
 			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
-			if cell==G.HOME and tool=="":
+			if cell==G.HOME and tool!="remove":
 				var s: Dictionary=shown().s
 				covers=world.life.Pen.hall_at(s.culture,Lens.side(s.sites[cell].facing),p)
 			if covers:
@@ -614,9 +614,7 @@ func pick(point: Vector2) -> int:
 				depth = base.y
 		if best >= 0:
 			return best
-	pos=Lens.flatten(shown().s,pos)
-	if tool in ["","remove","marker","road"]: return Sim.Streets.pick(shown().s,Lens.to_map(pos))
-	return Lens.pick(pos)
+	return Lens.nearest(shown().s,pos)
 
 func read_only() -> bool:
 	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
@@ -1077,11 +1075,20 @@ func finish_road(path:Array) -> String:
 	sound.narrator.speak("road")
 	return ""
 
-func road_click(cell:int) -> String:
+func road_stop(cell:int) -> int:
+	return sim.front(cell) if sim.s.sites.has(cell) else cell
+
+func road_issue(cell:int) -> String:
 	if not boat_road and not sim.road_point(cell):return "Choose a clear plot in your territory"
-	var stop:int=sim.front(cell) if sim.s.sites.has(cell) else cell
+	if not road_draft and Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(road_stop(cell)):
+		return "Start at your own flag · F places a flag"
+	return ""
+
+func road_click(cell:int) -> String:
+	var why:=road_issue(cell)
+	if why:return why
+	var stop:=road_stop(cell)
 	if not road_draft:
-		if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(stop):return "Start at your own flag · F places a flag"
 		road_draft=[stop]
 		return ""
 	if stop==road_draft.back():return finish_road(road_draft)

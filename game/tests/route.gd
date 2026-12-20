@@ -62,9 +62,10 @@ func plan(sim) -> void:
 		for n in ([0,1] if port==2 else [1,3,5]):
 			var cell: int = known[n]
 			var idea := Sim.Landmarks.suggest(sim,cell)
-			assert(idea and not idea.placed)
-			var why: String = sim.build(idea.cell,idea.kind)
-			assert(why=="",why)
+			assert(idea)
+			if not idea.placed:
+				var why: String = sim.build(idea.cell,idea.kind)
+				assert(why=="",why)
 			stops.append([cell,idea.cell,"search" if n==0 else "offer",idea.staff])
 		if port==2:
 			stops.append([known[1],stops.back()[1],"caravan",stops.back()[3]])

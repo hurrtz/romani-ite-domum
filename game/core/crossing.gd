@@ -16,9 +16,9 @@ static func suggest(town) -> Dictionary:
 		if town.s.land[cell] != "" or town.s.sites.has(cell) or town.Landmarks.blocks(town.s,cell):
 			continue
 		clear[cell] = true
-		if not town.s.roads.has(cell) and G.offset(cell).length() > town.HALL_RADIUS and G.coast(town.s.land,cell):
+		if not town.s.roads.has(cell) and G.distance(cell) > town.HALL_RADIUS and G.coast(town.s.land,cell):
 			coasts.append(cell)
-	coasts.sort_custom(func(a,b): return G.offset(a).length_squared() < G.offset(b).length_squared())
+	coasts.sort_custom(func(a,b): return G.distance_squared(a,G.HOME) < G.distance_squared(b,G.HOME))
 	for cell in coasts:
 		if town.can_build(cell,"yard") == "":
 			return {"kind":"yard", "cell":cell, "placed":false}
@@ -47,7 +47,7 @@ static func suggest(town) -> Dictionary:
 			# Cover a continuous stretch from town toward the sea. A winding
 			# route may need several watch posts before the shore is reachable.
 			var left := outside.size()
-			while left > 0 and G.offset(outside[left-1]).distance_to(G.offset(post)) <= town.POST_RADIUS:
+			while left > 0 and G.distance(outside[left-1],post) <= town.POST_RADIUS:
 				left -= 1
 			if left >= remaining:
 				continue

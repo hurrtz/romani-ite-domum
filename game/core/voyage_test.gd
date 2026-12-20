@@ -6,7 +6,7 @@ const G = preload("grid.gd")
 func _init() -> void:
 	var bare := Voyage.new()
 	bare.begin(144,"shore")
-	assert(bare.s.sites.size() == 2 and bare.s.roads.size() == 4)
+	assert(bare.s.sites.size() == 2 and bare.s.roads.size() == 5)
 	assert(bare.s.people.size()==20 and bare.s.freight.is_empty())
 	assert(bare.next_kind() == "lodge")
 	assert(bare.build(G.at(-3,0),"lodge") == "")

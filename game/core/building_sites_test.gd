@@ -18,7 +18,7 @@ func sizes() -> void:
 	for name in Town.Blueprint.COMPACT:
 		assert(Town.Blueprint.size_of(name)==Size.MEDIUM and Town.Blueprint.PLANS[name][0]>=6)
 	for cell in [G.HOME,G.HOME+1,G.at(80,0),G.at(2,-3)]:assert(sim.capacity(cell)==Size.NONE)
-	var plots:=[G.at(-5,3),G.at(-4,4),G.at(-6,-2)]
+	var plots:=[G.at(-6,-3),G.at(-3,4),G.at(-6,-2)]
 	var builds:=["house","court","terrace"]
 	for i in 3:
 		var cell:int=plots[i]
@@ -43,7 +43,7 @@ func crowding() -> void:
 	var s:=sim.s
 	var cell:=G.at(-6,-2)
 	assert(sim.capacity(cell)==Size.LARGE)
-	var ring:=G.ROADS.map(func(d):return cell+d)
+	var ring:=G.STEPS.map(func(d):return cell+d)
 	for p in ring:assert(s.land[p]=="" and not s.sites.has(p) and not s.roads.has(p))
 	for i in 4:s.land[ring[i]]="tree" if i%2==0 else "rock"
 	s.roads[ring[4]]=true
@@ -65,7 +65,7 @@ func neighbours() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	var cell:=G.at(-6,-2)
-	var ring:=G.ROADS.map(func(d):return cell+d)
+	var ring:=G.STEPS.map(func(d):return cell+d)
 	var smaller:=["","house","lodge","saw","court","light"]
 	for kind in smaller+["terrace","fort","citadel","hall"]:
 		var fits:=Size.LARGE if kind in smaller else Size.MEDIUM
@@ -84,7 +84,7 @@ func neighbours() -> void:
 	s.sites[cell+2]={"kind":"citadel"}
 	s.sites[cell-2*G.SIDE]={"kind":"hall"}
 	assert(Town.Lots.capacity(s,cell)==Size.LARGE and Town.Lots.issue(s,cell,"citadel")=="")
-	print("PASS no large building beside another on any of the eight plots around")
+	print("PASS no large building beside another on any of the six plots around")
 
 # One large building uses up the large foundations around it.
 func hall() -> void:
@@ -99,7 +99,7 @@ func hall() -> void:
 	var gap:=G.at(-2,0)
 	assert(s.sites[gap-1].kind=="lodge" and s.sites[gap+2].kind=="hall" and sim.capacity(gap)==Size.LARGE)
 	assert(sim.build(gap,"citadel")=="")
-	for delta in G.ROADS:
+	for delta in G.STEPS:
 		var plot:int=gap+delta
 		assert(sim.capacity(plot)<=Size.MEDIUM)
 		for kind in ["citadel","fort","terrace"]:assert(sim.can_build(plot,kind)!="",str([G.offset(plot),kind]))
@@ -153,7 +153,10 @@ func reservations() -> void:
 	assert(sim.capacity(special)==Size.LARGE)
 	assert(sim.retire(G.at(3,5))=="" and sim.capacity(special)==Size.SPECIAL)
 	assert(sim.pave(G.at(1,3),other)=="")
-	assert(sim.capacity(special)<Size.SPECIAL)
+	assert(sim.s.roads.has(other))
+	assert(not Town.Lots.broad(sim.s,special,6))
+	# One road leaves four consecutive neighbours available on the other side.
+	assert(sim.capacity(special)==Size.SPECIAL)
 	print("PASS adjacent plans, demolition, second ring, road clearance and reload")
 
 func flag_only() -> void:
@@ -193,7 +196,7 @@ func frontier() -> void:
 		s.land[n]=""
 		s.rise[n]=0
 	assert(town.capacity(c)==Size.SPECIAL)
-	for d in Town.Lots.RING:
+	for d in G.RING:
 		s.sites[c+d]={"kind":"house","ready":false}
 		assert(town.capacity(c)==Size.MEDIUM)
 		s.sites.erase(c+d)
@@ -230,8 +233,8 @@ func slopes() -> void:
 	assert(Town.Lots.terrain(s,sim.veins,c)==t.PLAIN)
 	assert(Town.Lots.terrain(s,sim.veins,G.at(40,40))==t.WATER)
 	for i in 6:
-		var n:int=c+Town.Lots.FAN[i]
-		var neighbour:int=c+Town.Lots.FAN[i-1]
+		var n:int=c+G.FAN[i]
+		var neighbour:int=c+G.FAN[i-1]
 		sim.veins[n]="mine"
 		sim.veins[neighbour]="mine"
 		assert(sim.capacity(c)==Size.NONE and sim.can_build(c,"well",false).contains("seam"))
@@ -243,7 +246,7 @@ func slopes() -> void:
 		s.rise[n]=3*Town.Lots.STEP+1
 		assert(sim.capacity(c)==Size.NONE)
 		s.rise[n]=0
-	for d in Town.Lots.RING:
+	for d in G.RING:
 		s.rise[c+d]=2*Town.Lots.STEP
 		assert(sim.capacity(c)>Size.SMALL)
 		s.rise[c+d]+=1

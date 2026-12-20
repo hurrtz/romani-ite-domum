@@ -110,7 +110,7 @@ static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2,turn:=
 	var gate:=landing(s,path[0],turn)
 	var steps:=PackedVector2Array([home+start])
 	if start!=gate:steps.append(home+gate)
-	around(steps,home,G.STEPS.find(G.side(s.sites[path[0]].facing,turn)),G.STEPS.find(G.side(path[1]-path[0],turn)))
+	around(steps,home,G.AXES.find(G.side(s.sites[path[0]].facing,turn)),G.AXES.find(G.side(path[1]-path[0],turn)))
 	for i in range(1,path.size()-1):
 		steps.append(G.pos(path[i],turn))
 	steps.append(target)
@@ -119,7 +119,7 @@ static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2,turn:=
 static func through(centre:Vector2,direction:int,gate:Vector2,station:Vector2) -> PackedVector2Array:
 	var points:=PackedVector2Array([centre+gate])
 	if gate!=station:
-		var side:=G.STEPS.find(direction)
+		var side:=G.AXES.find(direction)
 		var end:=side_of(station)
 		if side!=end:
 			around(points,centre,side,end)

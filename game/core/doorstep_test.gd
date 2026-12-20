@@ -52,7 +52,7 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	for i in 130:sim.advance()
 	# Fill the eight ground places with grain bound for a different
 	# door. Keep that street unstaffed while the log passes through.
-	var remote:int=flag+G.SIDE if flag==start else flag+1
+	var remote:int=flag+G.SIDE if flag==start else flag+G.SIDE+1
 	assert(sim.pave(flag,remote)=="")
 	var other:int=remote+(1 if flag==start else G.SIDE)
 	sim.put(other,"saw",true,false)

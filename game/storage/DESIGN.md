@@ -10,7 +10,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Six-direction islands
 
-**Decision · 2026-12-20.** Give version 14 its own directory in each profile. [Validate](saves.gd) primary and backup against the current schema before restoring either. No conversion can preserve a journey over a retired edge without changing the state of the simulation. The [compatibility test](legacy_test.gd) exercises both slots with intact checksums and every earlier version, then checks deterministic replay of a new town and race.
+**Decision · 2026-12-20.** Give version 14 its own directory in each profile. [Validate](saves.gd) primary and backup against the current schema before restoring either. No conversion can preserve a journey over a retired edge without changing the state of the simulation. The [compatibility test](legacy_test.gd) exercises both slots with intact checksums and every earlier version, then checks deterministic replay of a new town and race. Validate every [street](../core/streets.gd), [ferry link](../core/waterways.gd) and [return path](settlement.gd) against the six directions. The [snapshot checks](invalid_test.gd) reject an extra diagonal even when the addresses at both ends are valid streets, in both the home and rival towns.
 
 ## Consignments
 

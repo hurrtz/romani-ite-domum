@@ -105,7 +105,7 @@ static func valid(s: Dictionary) -> bool:
 			var n = job.trail[i]
 			if not n is int or not s.land.has(n) or n-job.trail[i-1] not in G.STEPS:
 				return false
-			if G.offset(cell).distance_squared_to(G.offset(n))>RADIUS*RADIUS:
+			if G.distance_squared(cell,n)>RADIUS*RADIUS:
 				return false
 		if not Waytimes.valid(s,job,job.trail):return false
 		if b.progress>=times(job).back():

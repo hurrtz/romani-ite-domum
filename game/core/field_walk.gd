@@ -123,7 +123,7 @@ static func valid(s:Dictionary,p:Dictionary) -> bool:
 	for i in range(1,job.trail.size()):
 		var tile=job.trail[i]
 		if not tile is int or seen.has(tile) or not s.land.has(tile) or s.sites.has(tile):return false
-		if tile-job.trail[i-1] not in G.STEPS or G.offset(p.site).distance_squared_to(G.offset(tile))>radius*radius:return false
+		if tile-job.trail[i-1] not in G.STEPS or G.distance_squared(p.site,tile)>radius*radius:return false
 		seen[tile]=true
 	if not Waytimes.valid(s,job,job.trail):return false
 	var fields:=job.size()-int(job.has("grades"))

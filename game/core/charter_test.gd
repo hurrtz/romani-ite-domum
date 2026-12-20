@@ -23,7 +23,8 @@ func _init() -> void:
 		var town := Sim.new()
 		town.begin(world_seed,scenario[1])
 		if town.s.mode == "shore":
-			for path in [[-3,1,0,1],[0,1,4,1],[1,-3,1,-2],[1,0,1,1],[1,1,1,3]]:
+			assert(town.add_flag(G.at(1,1))=="")
+			for path in [[-3,1,0,1],[1,1,4,1],[1,-3,1,-2],[1,1,1,3]]:
 				assert(town.pave(G.at(path[0],path[1]),G.at(path[2],path[3])) == "")
 			assert(town.add_flag(G.at(1,-1))=="")
 			for x in [-1,0]:

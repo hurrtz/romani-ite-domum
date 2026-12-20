@@ -11,6 +11,9 @@ func _init() -> void:
 	var origin := G.at(-3,0)
 	var other := G.at(-2,0)
 	var tree := G.at(-3,-1)
+	# Keep the northern tree nearest when testing the walk around both walls.
+	sim.s.land[G.at(-4,-1)]=""
+	sim.refresh_land()
 	var nursery := sim.of_kind("forester")
 	sim.s.sites[nursery].paused = true
 	assert(sim.build(other,"lodge") == "")

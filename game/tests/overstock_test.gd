@@ -15,7 +15,7 @@ func tanned() -> void:
 	var s:=sim.s
 	var start:int=sim.total_stock().grain
 	# A busy single entrance serves the households, tanner and stall.
-	for tick in 27000:
+	for tick in 34000:
 		sim.advance()
 		if tick%30:continue
 		var b: Dictionary=s.sites[exchange]

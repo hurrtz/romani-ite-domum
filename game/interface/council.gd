@@ -71,7 +71,7 @@ func garrison_panel() -> void:
 			var tint := Color("46624e")
 			if sim.territory.has(n):
 				tint = Color("7d964c")
-			if G.offset(cell).distance_to(G.offset(n)) <= present and present > 0.0:
+			if G.distance(cell,n) <= present and present > 0.0:
 				tint = Color("c69444")
 			draw_rect(Rect2(dot-Vector2(5,3),Vector2(10,6)),tint)
 		Pen.house(self,b.kind,map_center+Vector2(0,8),sim.s.culture,0.38)

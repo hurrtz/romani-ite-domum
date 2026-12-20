@@ -15,7 +15,7 @@ var legs:=0
 func check(s:Dictionary,cell:int,seat:int,back:bool) -> void:
 	var b:Dictionary=s.sites[cell]
 	var flag:int=cell+b.facing
-	var edge:int=G.STEPS[(G.STEPS.find(b.facing)+1)%4]
+	var edge:int=Town.Entrances.turn(b.facing,1)
 	var route:=[cell,flag,flag+edge,flag+edge*2]
 	if not back:route.reverse()
 	var p:={"home":route.back() if back else route.front(),"phase":"back" if back else "out",
@@ -68,7 +68,7 @@ func _init() -> void:
 	town.begin(144,"village")
 	var site:=G.at(-4,-4)
 	var s:=town.s
-	for nation in 4:
+	for nation in Town.Communities.NAMES.size():
 		s.culture=nation
 		for face in G.STEPS:
 			for kind in ["well","saw","brew","armourer","barracks","mill","smith","oven","fitter","tanner","tailor","stall","potter","mine","loom","glassworks","foundry","kitchen","quartermaster","papermill","dyer","shieldmaker","smeltery","hunter","fold","store"]:
@@ -81,5 +81,5 @@ func _init() -> void:
 					for back in [true,false]:check(s,site,seat,back)
 	print("%d workplace legs, %.2f px peak at 60 Hz, %s"%[legs,fastest,at])
 	assert(legs>1500 and fastest<2.1)
-	print("PASS workshop and building arrivals, corners and returns through all four doors")
+	print("PASS workshop and building arrivals, corners and returns through all six approaches")
 	quit()

@@ -276,19 +276,19 @@ func placement(x: float, y: float, width: float) -> void:
 	var side:int=game.facing
 	button(Rect2(x+10,line,114,36),"Rotate  ·  R","rotate",false,"Turn clockwise  ·  Shift + R turns back","",15)
 	button(Rect2(x+130,line,69,36),"Auto","orient/0",not side,"Choose an available entrance, preferring connected flags","",15)
-	for i in G.STEPS.size():
-		var d:int=G.STEPS[i]
-		var rect:=Rect2(x+206+44*i,line,40,36)
+	for i in G.FAN.size():
+		var d:int=G.FAN[i]
+		var rect:=Rect2(x+206+34*i,line,31,36)
 		var where:Vector2=game.Lens.pos(G.HOME+d).normalized()
 		var tint:=GOLD if side==d else IVORY
-		button(rect,"","orient/"+str(d),side==d,sim.Entrances.label(game.Lens.side(d))+" entrance")
+		button(rect,"","orient/"+str(d),side==d,sim.Entrances.label(d,game.Lens.turn)+" entrance")
 		var p:=rect.get_center()
 		var q:=p+where*10
 		draw_line(p-where*10,q,tint,2.4,true)
 		draw_polyline([q-where.rotated(.65)*9,q,q-where.rotated(-.65)*9],tint,2.4,true)
 	var text: String=Book.NAMES[game.kind]+"   ·   "+sim.Blueprint.SIZES[sim.Blueprint.size_of(game.kind)]
-	if side:text+="   ·   "+sim.Entrances.label(game.Lens.side(side))+" entrance"
-	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.Lens.side(game.preview_side))+" entrance"
+	if side:text+="   ·   "+sim.Entrances.label(side,game.Lens.turn)+" entrance"
+	elif game.hover>=0 and sim.open_land.has(game.hover):text+="   ·   "+sim.Entrances.label(game.preview_side,game.Lens.turn)+" entrance"
 	var tip_line:="Shift repeats   ·   Right-click cancels"
 	if game.kind in Book.GARRISONS:
 		tip_line="Mint marks the first claim   ·   Gold needs more guards"
@@ -298,9 +298,9 @@ func placement(x: float, y: float, width: float) -> void:
 		tip_line="Mint marks the work trail   ·   Gold marks the road"
 	elif not game.auto_road:tip_line="Place the entrance flag now and connect its road later"
 	if game.chosen_plot>=0:tip_line="Enter builds on the gold plot   ·   Click to place elsewhere"
-	draw_line(Vector2(x+389,line),Vector2(x+389,line+35),LINE)
-	write(text,x+405,line+13,16,GOLD,heavy)
-	write(tip_line,x+405,line+34,14,IVORY)
+	draw_line(Vector2(x+416,line),Vector2(x+416,line+35),LINE)
+	write(text,x+428,line+13,16,GOLD,heavy)
+	write(tip_line,x+428,line+34,14,IVORY)
 
 func tools() -> void:
 	var w := 857 if not game.read_only() else 738

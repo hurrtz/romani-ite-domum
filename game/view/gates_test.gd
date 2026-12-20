@@ -15,7 +15,7 @@ func run() -> void:
 			var town=game.Sim.new()
 			town.begin(144,"village",culture)
 			var target: int=town.s.landmarks.keys()[1]
-			var cell:int=Atlas.suggest(town,target).cell
+			var cell:=G.at(-5,1)
 			assert(town.build(cell,kind)=="")
 			var b:Dictionary=town.s.sites[cell]
 			b.ready=true

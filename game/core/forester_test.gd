@@ -35,7 +35,7 @@ func _init() -> void:
 	sim.veins=natural_veins
 	var automatic:=Trees.choose(sim,spot)
 	assert(automatic)
-	for d in G.ROADS:assert(not sim.s.sites.has(automatic.back()+d))
+	for d in G.STEPS:assert(not sim.s.sites.has(automatic.back()+d))
 	var land:=sim.open_land
 	sim.open_land={plot:true}
 	assert(Trees.choose(sim,spot).is_empty())

@@ -74,19 +74,15 @@ func run() -> void:
 func side_road() -> void:
 	var sim:=preload("../core/voyage.gd").new()
 	sim.begin(536,"village")
-	# Replay this wooded coast as it was settled before new islands
-	# cleared mineral seams. A ridge blocks the alternative beach.
-	sim.s.erase("bare_seams")
-	sim.s.land=G.generate(sim.s.seed,sim.s.options,false,false)
-	sim.restore(sim.s)
+	# A road across the new approach leaves a clear plot for the yard,
+	# with access only by adding a stop in the middle of the road.
 	sim.s.ribbon=true
-	for i in 4:
-		var plan:=preload("../core/crossing.gd").suggest(sim)
-		if plan.has("flag"): break
-		assert(plan.kind=="post" and sim.build(plan.cell,plan.kind)=="")
-		sim.s.sites[plan.cell].ready=true
-		sim.s.guards[i].station=plan.cell
-		sim.reindex()
+	var plan:=preload("../core/crossing.gd").suggest(sim)
+	assert(plan.kind=="post" and sim.build(plan.cell,plan.kind)=="")
+	sim.s.sites[plan.cell].ready=true
+	sim.s.guards[0].station=plan.cell
+	sim.reindex()
+	assert(sim.pave(G.at(4,1),G.at(3,6))=="")
 	game.replace_game(sim,Vector2.ZERO,1.0)
 	game.set_speed(0)
 	var markers: Dictionary=sim.s.markers.duplicate()

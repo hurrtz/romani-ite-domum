@@ -8,10 +8,18 @@ const SIDE := 117
 const COUNT := SIDE * SIDE
 const CENTER := 58
 const HOME := CENTER * SIDE + CENTER
-const STEPS := [1, SIDE, -1, -SIDE]
-# Keep field trails and shoreline sampling cardinal in map space. Roads
-# also cross a plot diagonal, which reads as vertical or horizontal.
-const ROADS := [1, SIDE, -1, -SIDE, SIDE+1, SIDE-1, 1-SIDE, -SIDE-1]
+# Each triangle uses the same diagonal as Relief.ground. STEPS orders
+# search ties along the chart axes first. FAN orders the same edges
+# clockwise for rotation, face samples and the dual cells of the map.
+const AXES := [1, SIDE, -1, -SIDE]
+const FAN := [1, SIDE+1, SIDE, -1, -SIDE-1, -SIDE]
+const FORWARD := [FAN[0],FAN[2],FAN[1]]
+const STEPS := [FAN[0],FAN[2],FAN[3],FAN[5],FAN[1],FAN[4]]
+const RING := [2,SIDE+2,2*SIDE+2,2*SIDE+1,2*SIDE,SIDE-1,
+	-2,-SIDE-2,-2*SIDE-2,-2*SIDE-1,-2*SIDE,1-SIDE]
+# Keep both banks of the starting inlet and the first channel inside
+# the claim when measured on the oblique axes.
+const HALL_RADIUS := 7.25
 const HALF := Vector2(64, 32)
 const FIRST_GROVES := [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
 	Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
@@ -41,9 +49,12 @@ static func spin(p:Vector2,turn:int) -> Vector2:
 		3:return Vector2(p.y,-p.x)
 	return p
 
+# Screen-facing art has four walls. An axial view of a corner uses
+# a neighbouring illustrated wall. The actual flag stays on its edge.
 static func side(step:int,turn:int) -> int:
-	if not step or not turn:return step
-	return STEPS[(STEPS.find(step)+turn)&3]
+	if not step:return 0
+	if absi(step)==SIDE+1:return [SIDE,SIDE,-SIDE,1][(turn+(2 if step<0 else 0))&3]
+	return AXES[(AXES.find(step)+turn)&3]
 
 static func reorient(flat:Vector2,turn:int) -> Vector2:
 	if not turn or not flat.is_finite():return flat
@@ -61,9 +72,34 @@ static func unproject(screen: Vector2,turn:=0) -> Vector2:
 	var point:=Vector2(p.y + p.x, p.y - p.x) * 0.5
 	return spin(point,-turn) if turn else point
 
-static func pick(screen: Vector2,turn:=0) -> int:
-	var p := unproject(screen,turn)
-	return at(roundi(p.x), roundi(p.y))
+# Consecutive triangle centres form a shared boundary across an edge.
+static func corner(index:int,turn:=0) -> Vector2:
+	var a:int=FAN[posmod(index,6)]
+	var b:int=FAN[posmod(index+1,6)]
+	return (pos(HOME+a,turn)+pos(HOME+b,turn))/3.
+
+# Columns are HALF.x apart and successive vertices in a column are
+# 2*HALF.y apart. Heights can only move a point up its own column.
+# Compare actual screen distances, breaking ties by stable map address.
+static func pick(screen:Vector2,turn:=0,rise:=PackedByteArray(),summit:=0) -> int:
+	if not screen.is_finite():return -1
+	var radius:=HALF.x
+	var closest:=-1
+	var best:=radius*radius
+	for col in range(ceili((screen.x-radius)/HALF.x),floori((screen.x+radius)/HALF.x)+1):
+		var top:=ceili(((screen.y-radius)/HALF.y-col)*.5)
+		var bottom:=floori(((screen.y+summit+radius)/HALF.y-col)*.5)
+		for row in range(top,bottom+1):
+			var p:=spin(Vector2(col+row,row),-turn)
+			var cell:=at(int(p.x),int(p.y))
+			if cell<0:continue
+			var h:=0 if rise.is_empty() else rise[cell]
+			var projected:=Vector2(col*HALF.x,(col+2*row)*HALF.y-h)
+			var d:=projected.distance_squared_to(screen)
+			if d<best or (d==best and (closest<0 or cell<closest)):
+				best=d
+				closest=cell
+	return closest
 
 static func point(line: Array, distance: float,turn:=0) -> Vector2:
 	if line.size()==1:
@@ -71,13 +107,24 @@ static func point(line: Array, distance: float,turn:=0) -> Vector2:
 	var i := clampi(floori(distance),0,line.size()-2)
 	return pos(line[i],turn).lerp(pos(line[i+1],turn),clampf(distance-i,0,1))
 
+# Ground distance in units of one edge. The two positive basis vectors
+# enclose 120 degrees. Projection and altitude never change a radius.
+static func squared(p:Vector2) -> float:
+	return p.x*p.x+p.y*p.y-p.x*p.y
+
+static func distance_squared(a:int,b:int) -> float:
+	return squared(offset(a)-offset(b))
+
+static func distance(a:int,b:=HOME) -> float:
+	return sqrt(distance_squared(a,b))
+
 static func near(cell: int, radius: float) -> Array:
 	var result := []
 	var p := offset(cell)
-	var limit := ceili(radius)
+	var limit := ceili(2.*radius/sqrt(3.))
 	for x in range(-limit, limit + 1):
 		for y in range(-limit, limit + 1):
-			if x * x + y * y <= radius * radius:
+			if squared(Vector2(x,y)) <= radius*radius:
 				var target := at(int(p.x) + x, int(p.y) + y)
 				if target != -1:
 					result.append(target)
@@ -168,7 +215,7 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 	for n in land:
 		if n in starter:continue
 		if land[n]=="rock":land[n]=""
-		if land[n]=="" and offset(n).length()>5.7 and not coast(land,n):candidates.append(n)
+		if land[n]=="" and distance(n)>5.7 and not coast(land,n):candidates.append(n)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=number^0x8673
 	var left:=roundi(land.size()*[.014,.026,.038][richness])
@@ -179,7 +226,7 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 		candidates.pop_back()
 		if land[base]!="":continue
 		var vacant:=true
-		for d in ROADS:
+		for d in STEPS:
 			if land.get(base+d)=="rock":
 				vacant=false
 				break
@@ -192,7 +239,7 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 			for d in STEPS:
 				var p:int=patch.back()+d
 				if land.get(p)!="" or p in patch or p in openings:continue
-				if offset(p).length()<=5.7 or coast(land,p) or offset(p).distance_squared_to(offset(base))>4.:continue
+				if distance(p)<=5.7 or coast(land,p) or distance_squared(p,base)>4.:continue
 				if STEPS.any(func(step):return land.get(p+step)=="rock"):continue
 				openings.append(p)
 			if not openings:break
@@ -230,7 +277,7 @@ static func duration(route:Array,paving:Dictionary,rise:=PackedByteArray(),forti
 	return cost
 
 static func span(a:int,b:int) -> float:
-	return 1. if b-a in STEPS else sqrt(2.)
+	return 1. if b-a in STEPS else distance(a,b)
 
 # Time for one plot of ground at the even pace of a whole walk. Paving
 # and slopes shorten or lengthen the trip. They never change the stride
@@ -281,20 +328,13 @@ static func cover(path:Array,pos:float,target:int,reach:float) -> Array:
 static func edge(a: int, b: int) -> int:
 	return mini(a,b) * COUNT + maxi(a,b)
 
-static func road_edge(land: Dictionary, links: Dictionary, a: int, b: int) -> bool:
-	var d:=b-a
-	if d not in ROADS or absi(b%SIDE-a%SIDE)>1:return false
-	if d in STEPS:return true
-	# Two sloping grid links can cross halfway between plots. There is
-	# no flag there, so they cannot intersect. Never bridge the water.
-	var x:=a+(b%SIDE-a%SIDE)
-	var y:=b-(b%SIDE-a%SIDE)
-	return land.has(x) and land.has(y) and not links.has(edge(x,y))
+static func adjacent(a:int,b:int) -> bool:
+	return a>=0 and a<COUNT and b>=0 and b<COUNT and b-a in STEPS and absi(b%SIDE-a%SIDE)<=1
 
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
 static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}, exits: Array = [], rise:=PackedByteArray(), fortified:={}) -> Array:
-	if start < 0 or (end < 0 and goals.is_empty()):
+	if start < 0 or start >= COUNT or end >= COUNT or (end < 0 and goals.is_empty()):
 		return []
 	var streets:bool=edges!=null or not survey.is_empty()
 	if not survey.is_empty() and rise.is_empty():rise=survey.get("rise",PackedByteArray())
@@ -322,17 +362,16 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 				here = parent[here]
 			result.reverse()
 			return result
-		for step in ROADS if streets else STEPS:
+		for step in STEPS:
 			if here==start and exits and step not in exits:continue
 			var n: int = here + step
+			if n<0 or n>=COUNT or absi(n%SIDE-here%SIDE)>1:continue
 			if edges != null and not edges.has(edge(here,n)):
 				continue
 			if edges == null and freight and (here == start or here == HOME) and (n == end or n == HOME):
 				continue
 			if not (n == end or walkable.has(n) or goals.has(n)):
 				continue
-			if survey and step not in STEPS:
-				if survey.sites.has(here) or survey.sites.has(n) or not road_edge(survey.land,survey.links,here,n):continue
 			if not weighted and parent.has(n):
 				continue
 			if weighted:
@@ -359,8 +398,9 @@ static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Diction
 	while cursor < queue.size():
 		var here: int = queue[cursor]
 		cursor += 1
-		for step in ROADS if edges!=null else STEPS:
+		for step in STEPS:
 			var n: int = here + step
+			if n<0 or n>=COUNT or absi(n%SIDE-here%SIDE)>1:continue
 			if roads.has(n) and not seen.has(n) and (edges == null or edges.has(edge(here,n))):
 				queue.append(n)
 				seen[n] = true

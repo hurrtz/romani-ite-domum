@@ -93,8 +93,8 @@ func run() -> void:
 
 func emerge(side: int) -> void:
 	var town=game.Sim.new()
-	var cell:=G.at(3,3)
-	town.begin(144,"village")
+	var cell:=G.at(-2,1)
+	town.begin(144,"shore")
 	assert(town.build(cell,"picket",true,side)=="")
 	town.s.sites[cell].ready=true
 	game.replace_game(town,G.pos(cell)+Vector2(0,-29),3.2)

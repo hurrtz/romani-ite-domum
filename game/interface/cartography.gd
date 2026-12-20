@@ -19,8 +19,6 @@ const REGIONS := [
 	["1f385b","69c7bd","ddca9e","42604d","bbab6e","203238","38605b","87a572"]
 ]
 const ROCKS := [Color("554950"),Color("8e7c68"),Color("e5c992"),Color("fff1bf")]
-const SIDES := [-G.SIDE,1,G.SIDE,-1]
-const CORNERS := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 var texture: ImageTexture
 var current_focus:=Vector2.INF
 var current_seed := -1
@@ -220,11 +218,11 @@ func boundary(on: CanvasItem, box: Rect2, town, large := false,focus:=Vector2.IN
 		border_lines.clear()
 		for cell in town.territory:
 			var p := G.pos(cell)
-			for i in SIDES.size():
-				var n: int = cell+SIDES[i]
+			for i in G.FAN.size():
+				var n: int = cell+G.FAN[i]
 				if not town.territory.has(n) and town.s.land.has(n):
-					border_lines.append(p+CORNERS[i])
-					border_lines.append(p+CORNERS[(i+1)%4])
+					border_lines.append(p+G.corner(i-1))
+					border_lines.append(p+G.corner(i))
 	if border_lines.is_empty():
 		return
 	var extent:=focus_scale(G.Options.chart(town.s),town.s.options.get("landscape",0),focus)

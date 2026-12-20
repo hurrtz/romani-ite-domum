@@ -173,7 +173,7 @@ func draw(on) -> void:
 		reach(on,pin)
 	roads(on)
 	Paper.camera(on,box,true,focus)
-	diamond(on,pin,on.GOLD,3.0)
+	outline(on,pin,on.GOLD,3.0)
 	towns(on)
 	neighbours(on)
 	if not s.mission.is_empty():
@@ -182,7 +182,7 @@ func draw(on) -> void:
 	selection(on)
 	var hover := G.pick(Paper.world_at(box,on.pointer,extent,focus))
 	if on.register(box,"point",title(sim,hover)) and s.land.has(hover) and box.grow(-16).has_point(on.pointer):
-		diamond(on,hover,on.IVORY,1.3)
+		outline(on,hover,on.IVORY,1.3)
 	on.write(NOTES[layer],x+26,y+721,16,on.IVORY,on.heavy)
 	if layer==BORDER:
 		labels(on)
@@ -209,12 +209,12 @@ func selection(on) -> void:
 		on.draw_polyline(points,on.INK,2.4,true)
 		on.draw_colored_polygon(points,on.GOLD)
 
-func diamond(on,cell: int,tone: Color,w: float) -> void:
+func outline(on,cell: int,tone: Color,w: float) -> void:
 	var p := Paper.pos(box,cell,extent,focus)
 	var radius := Paper.scale_for(box,extent)
 	var corners := PackedVector2Array()
-	for i in 5:
-		corners.append(p+Paper.CORNERS[i%4]*radius)
+	for i in G.FAN.size()+1:
+		corners.append(p+G.corner(i)*radius)
 	on.draw_polyline(corners,on.INK,w+2.2,true)
 	on.draw_polyline(corners,tone,w,true)
 
@@ -229,7 +229,7 @@ func reach(on,cell: int) -> void:
 			continue
 		var point := Paper.pos(box,n,extent,focus)
 		if not box.grow(-4).has_point(point):continue
-		var dist := G.offset(cell).distance_to(G.offset(n))
+		var dist := G.distance(cell,n)
 		var full := dist>now
 		on.draw_circle(point,2.1 if full else 2.7,on.INK)
 		on.draw_circle(point,1.3 if full else 1.9,on.GOLD if full else on.MINT)

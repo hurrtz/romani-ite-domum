@@ -6,19 +6,19 @@ const Relay=Town.Relay
 
 func route_choice() -> void:
 	var start:=G.HOME
-	var end:=start+6
+	var end:=start+8
 	var straight:=[]
 	var bypass:=[start]
 	var links:={}
 	var terrain:={}
 	var rise:=PackedByteArray()
 	rise.resize(G.COUNT)
-	for i in 7:
+	for i in 9:
 		var cell:=start+i
 		straight.append(cell)
 		rise[cell]=13 if i%2 else 0
 		terrain[cell]=true
-		if i in range(1,6):
+		if i>0:
 			terrain[cell+G.SIDE]=true
 			bypass.append(cell+G.SIDE)
 	bypass.append(end)
@@ -72,7 +72,7 @@ func run() -> void:
 			for loaded in [false,true]:
 				var up:=pace(sim,low,high,true,loaded,animal)
 				var downhill:=pace(sim,low,high,false,loaded,animal)
-				assert(up<downhill and downhill*sqrt(2.)<1.)
+				assert(up<downhill and downhill<1.)
 				assert(is_equal_approx(up,pace(sim,high,low,false,loaded,animal)))
 		var speed:=pace(sim,low,high,true,true,false)
 		assert(speed>previous)

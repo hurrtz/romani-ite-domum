@@ -17,9 +17,9 @@ func _init() -> void:
 	var short := G.path(start,end,network,{},true)
 	var quick := G.path(start,end,network,{},true,paving)
 	assert(short.size() == 9)
-	assert(quick.size() == 11)
+	assert(quick.size() == 10)
 	assert(G.duration(short,paving) == 80)
-	assert(is_equal_approx(G.duration(quick,paving),20.+80./2.25))
+	assert(is_equal_approx(G.duration(quick,paving),20.+70./2.25))
 	# Travel, routing and walking must all respect the same two improvements.
 	var wide:={}
 	for j in range(1,quick.size()):wide[G.edge(quick[j-1],quick[j])]=true

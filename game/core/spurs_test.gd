@@ -6,7 +6,7 @@ const G=Sim.G
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
-	var start:=G.at(-3,1)
+	var start:=G.at(-4,1)
 	var end:=G.at(0,1)
 	var middle:=G.at(-2,1)
 	var door:=G.at(-2,2)

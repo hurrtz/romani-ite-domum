@@ -13,7 +13,7 @@ func _init() -> void:
 	# chain before the western workshops start competing for them.
 	var opening := ["saw","mine","foundry"]
 	for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=true
-	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,1,"post"]])
+	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,1,"fort"]])
 	var expanded := false
 	assert(sim.can_build(Town.G.at(4,2),"market") != "")
 	var complete := false
@@ -76,7 +76,7 @@ func _init() -> void:
 
 func trades(sim) -> void:
 	var s: Dictionary = sim.s
-	Layout.develop(sim,[[-4,6,"factor"],[-3,7,"store"]])
+	Layout.develop(sim,[[-4,6,"factor"],[-5,2,"store"]])
 	var warehouse: int = sim.of_kind("store")
 	var trading: int = sim.of_kind("factor")
 	var factor: Dictionary = s.sites[trading]

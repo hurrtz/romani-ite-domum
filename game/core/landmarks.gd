@@ -51,24 +51,23 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 	for cell in s.land:
 		if s.land[cell] != "" or s.sites.has(cell):
 			continue
-		var distance := G.offset(cell).length()
+		var distance := G.distance(cell)
 		if distance <= hall_radius:
 			ground[cell] = true
 		elif not s.roads.has(cell) and distance >= 7.0 and distance < 13.5 and not G.coast(s.land,cell):
 			targets.append(cell)
 	var near := G.connected(ground)
 	for cell in near:
-		if s.roads.has(cell) or G.offset(cell).length()<2.:continue
+		if s.roads.has(cell) or G.distance(cell)<2.:continue
 		# New charts need a reachable site for at least a watch post.
 		# Old charts made before the relief survey keep their original draws.
-		if s.has("rise") and (G.offset(cell).length()<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
+		if s.has("rise") and (G.distance(cell)<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
 		places.append(cell)
 	var distances := {}
 	for cell in targets:
 		var best := INF
-		var p := G.offset(cell)
 		for site in places:
-			best = minf(best,p.distance_squared_to(G.offset(site)))
+			best = minf(best,G.distance_squared(cell,site))
 		distances[cell] = sqrt(best)
 	for i in 6:
 		var angle := turn + i * TAU / 6
@@ -89,7 +88,7 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 			if not places.is_empty() and distances[cell] > survey_range:
 				score += 150.0 + distances[cell]*10
 			for other in s.landmarks:
-				if p.distance_squared_to(G.offset(other)) < 14:
+				if G.distance_squared(cell,other) < 14:
 					score += 50.0
 			if score < nearest:
 				pick = cell
@@ -131,19 +130,18 @@ static func posts(town, cell: int) -> Array:
 		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(site):
 			continue
 		var squad := Watch.roster(town.s,site)
-		if G.offset(cell).distance_to(G.offset(site)) <= Watch.radius(b.kind,squad.size()):
+		if G.distance(cell,site) <= Watch.radius(b.kind,squad.size()):
 			choices.append(site)
 	return choices
 
 static func suggest(town, cell: int) -> Dictionary:
 	# Return an order the player can choose to place. Prefer additional
 	# staffing to a new building and a cheaper garrison to a larger one.
-	var goal := G.offset(cell)
 	for site in town.s.sites:
 		var b: Dictionary = town.s.sites[site]
 		if b.has("captor") or not b.has("beds") or b.closing:
 			continue
-		var distance := goal.distance_to(G.offset(site))
+		var distance := G.distance(cell,site)
 		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
@@ -155,7 +153,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		var best := INF
 		var plan := {}
 		for site in town.open_land:
-			var distance := goal.distance_to(G.offset(site))
+			var distance := G.distance(cell,site)
 			if distance > Watch.radius(kind,town.Book.GARRISONS[kind].capacity):
 				continue
 			if town.can_build(site,kind,false) != "":

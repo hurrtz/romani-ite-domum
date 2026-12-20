@@ -20,7 +20,7 @@ static func span(s:Dictionary,cell:int) -> float:
 # space with a foundation. Water has no buildings or trees to work around.
 static func congestion(s:Dictionary,cell:int) -> int:
 	var used:=0
-	for delta in G.ROADS:
+	for delta in G.STEPS:
 		var other:int=cell+delta
 		if s.sites.has(other) or s.plots.has(other) or s.land.get(other,"")!="":
 			used+=2
@@ -30,17 +30,17 @@ static func congestion(s:Dictionary,cell:int) -> int:
 
 static func measure(slope:float,used:int) -> int:
 	var work:=slope+.6*maxi(0,used-9)
-	if used>=16 or work>16.25:return Size.NONE
-	if used>=15 or work>14.:return Size.SMALL
-	if used>=14 or work>10.9:return Size.MEDIUM
+	if used>=12 or work>16.25:return Size.NONE
+	if used>=11 or work>14.:return Size.SMALL
+	if used>=10 or work>10.9:return Size.MEDIUM
 	return Size.LARGE
 
-# The largest building on the eight plots around, foundations
+# The largest building on the six plots around, foundations
 # included. Lanes, flags and water are no neighbours. The survey above
 # weighs trees, outcrops and plantings.
 static func neighbour(s:Dictionary,cell:int) -> int:
 	var largest:=Size.NONE
-	for delta in G.ROADS:
+	for delta in G.STEPS:
 		var other:int=cell+delta
 		if s.sites.has(other):
 			var kind:String=s.sites[other].kind
@@ -48,22 +48,18 @@ static func neighbour(s:Dictionary,cell:int) -> int:
 			largest=maxi(largest,size)
 	return largest
 
-# A broad foundation needs a level centre, an unbroken strip of
-# three plots for its wings and at least six clear neighbours in all.
-# Only the entrance rotates. The wings can use any side of the site.
-static func broad(s:Dictionary,cell:int) -> bool:
+# Large plans need three consecutive neighbours for the rear wall.
+# Special plans also need an open shoulder beside it.
+static func broad(s:Dictionary,cell:int,required:=4) -> bool:
 	for d in G.STEPS:
 		if G.occupied(s,cell+2*d):return false
-	var gaps:={}
-	for d in G.ROADS:
-		var n:int=cell+d
-		if s.land.get(n)=="" and not s.roads.has(n) and not s.plots.has(n) and not s.get("landmarks",{}).has(n):
-			gaps[d]=true
-	if gaps.size()<6:return false
-	for i in 4:
-		var d:int=G.STEPS[i]
-		var side:int=G.STEPS[(i+1)%4]
-		if gaps.has(d) and gaps.has(d+side) and gaps.has(d-side):return true
+	var run:=0
+	for i in G.FAN.size()+required-1:
+		var n:int=cell+G.FAN[i%6]
+		if s.land.get(n)=="" and not G.occupied(s,n) and not s.roads.has(n) and not s.plots.has(n) and not s.get("landmarks",{}).has(n):
+			run+=1
+			if run==required:return true
+		else:run=0
 	return false
 
 static func room(s:Dictionary,cell:int) -> int:
@@ -85,15 +81,15 @@ static func survey(s:Dictionary,cell:int) -> int:
 static func wilderness(s:Dictionary) -> bool:
 	return s.sites.get(G.HOME,{}).get("founding",false)
 
-# The long wall and its two returns are behind the flag. Reflect the
-# plan for the other lower door, then reverse both axes for rear doors.
-# A Hall also owns both shoulders next to its stair. Its flag stays clear.
+# Reserve the three points behind the building relative to the flag.
+# A fourth shoulder protects the Hall stair and other special sites.
 static func wings(cell:int,size:int,face:int,hall:=false) -> Array:
 	if size<Size.LARGE:return []
-	var side:int=signi(face)*(G.SIDE if absi(face)==1 else 1)
-	if hall:return [cell-face,cell-side,cell+side,cell-face-side]
-	var parts:=[cell-face,cell-side,cell-face+side]
-	if size==Size.SPECIAL:parts.append(cell-face-side)
+	var front:=G.FAN.find(face)
+	var parts:=[]
+	for i in [2,3,4]:parts.append(cell+G.FAN[(front+i)%6])
+	if hall or size==Size.SPECIAL:
+		parts.append(cell+G.FAN[posmod(front+(1 if absi(face)==G.SIDE else -1),6)])
 	return parts
 
 static func footprints(s:Dictionary) -> Dictionary:
@@ -112,11 +108,6 @@ static func fits(town,cell:int,size:int,face:int) -> bool:
 		if not town.open_land.has(n) or town.s.roads.has(n) or town.entrances.has(n) or town.crossings.has(n):return false
 	return true
 
-# Follow the shared a -> a + 1 + width diagonal of the height mesh.
-# Cross one triangle edge from a centre to reach FAN, two to reach RING.
-const FAN:=[1,G.SIDE+1,G.SIDE,-1,-G.SIDE-1,-G.SIDE]
-const RING:=[2,G.SIDE+2,2*G.SIDE+2,2*G.SIDE+1,2*G.SIDE,G.SIDE-1,
-	-2,-G.SIDE-2,-2*G.SIDE-2,-2*G.SIDE-1,-2*G.SIDE,1-G.SIDE]
 const STEP:=Relief.MAX_STEP
 enum Terrain { PLAIN, MIXED, MINE, WATER }
 
@@ -128,7 +119,7 @@ static func dry(s:Dictionary,cell:int) -> bool:
 	var shape:=G.Shores.profile(s.seed,s.options)
 	var centre:=G.offset(cell)
 	for i in 6:
-		var mid:Vector2=(G.offset(cell+FAN[i])+G.offset(cell+FAN[i-1])-2.*centre)/9.
+		var mid:Vector2=(G.offset(cell+G.FAN[i])+G.offset(cell+G.FAN[i-1])-2.*centre)/9.
 		if G.elevation(centre+mid,s.seed,G.Options.chart(s),shape)<0.:return false
 	return true
 
@@ -138,14 +129,13 @@ static func terrain(s:Dictionary,veins:Dictionary,cell:int) -> int:
 	if not dry(s,cell):return Terrain.WATER
 	if veins.has(cell):return Terrain.MINE
 	for i in 6:
-		if veins.has(cell+FAN[i]) and veins.has(cell+FAN[i-1]):return Terrain.MIXED
+		if veins.has(cell+G.FAN[i]) and veins.has(cell+G.FAN[i-1]):return Terrain.MIXED
 	return Terrain.PLAIN
 
-# A diagonal is a legal single road link too. No new flag may make
-# neighbouring endpoints, even if a longer route bends between them.
+# Even when the road bends, its end flags must not be neighbours.
 static func spacing(s:Dictionary,cell:int) -> bool:
 	if not wilderness(s) or s.markers.has(cell):return true
-	for d in G.ROADS:
+	for d in G.STEPS:
 		if s.markers.has(cell+d):return false
 	return true
 
@@ -157,7 +147,7 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 	var h:int=s.rise[cell]
 	var limit:=Size.SPECIAL
 	var door:=false
-	for d in FAN:
+	for d in G.FAN:
 		var n:int=cell+d
 		var land=s.land.get(n)
 		if land==null:
@@ -167,18 +157,18 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		if land=="tree" or s.plots.has(n):limit=Size.SMALL
 		var step:int=s.rise[n]-h
 		if absi(step)>3*STEP:return Size.NONE
-		if d in G.STEPS and approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
 		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 	if not door:return Size.NONE
 	if limit<=Size.SMALL or G.coast(s.land,cell):return limit
-	for d in RING:
+	for d in G.RING:
 		var n:int=cell+d
 		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 		if not s.land.has(n):continue
 		var step:=absi(s.rise[n]-h)
 		if step>2*STEP:return Size.SMALL
-	if limit>=Size.LARGE and not broad(s,cell):limit=Size.MEDIUM
+	if limit>=Size.LARGE and not broad(s,cell,3):limit=Size.MEDIUM
 	if limit==Size.SPECIAL and span(s,cell)>4.:limit=Size.LARGE
 	return limit
 
@@ -191,7 +181,7 @@ static func capacity(s:Dictionary,cell:int) -> int:
 # A flag can still serve the quarry while the neighbouring seam is active.
 static func restriction(s:Dictionary,cell:int) -> String:
 	if wilderness(s):
-		for d in FAN:
+		for d in G.FAN:
 			if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
 			if s.get("burns",{}).has(cell+d):return "Wait for the adjacent fire to clear"
 			if s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>3*STEP:return "The hillside is too steep"

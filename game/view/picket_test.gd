@@ -56,7 +56,7 @@ func run() -> void:
 		assert(sim.on_watch(site)==1 and sim.territory.size()>initial.size())
 		var farther:=0
 		for n in sim.s.land:
-			var distance:=G.offset(n).distance_to(G.offset(site))
+			var distance:=G.distance(n,site)
 			assert(sim.territory.has(n)==(initial.has(n) or distance<=5.2))
 			if not initial.has(n) and sim.territory.has(n) and distance>4.:farther+=1
 		assert(farther>0)

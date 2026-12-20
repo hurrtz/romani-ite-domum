@@ -4,12 +4,11 @@ const Life=preload("life.gd")
 const Sim=preload("../core/voyage.gd")
 const G=Sim.G
 
-# Follow feet around a bend. A diagonal of the map is longer on the
-# ground, even when it runs vertically on screen after a camera turn.
+# Every edge covers one unit of ground, including a change of axis.
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
-	var path:=[G.at(-4,1),G.at(-3,1),G.at(-2,0),G.at(-1,0)]
+	var path:=[G.at(-4,-1),G.at(-3,-1),G.at(-2,0),G.at(-1,0)]
 	var hand:={"line":path,"position":0.,"velocity":.1,"badge":0}
 	for direction in [-1,1]:
 		hand.velocity=.1*direction
@@ -24,12 +23,12 @@ func _init() -> void:
 					assert(pose==(prev+1)%8)
 					changes+=1
 				prev=pose
-			var distance:=G.HALF.x*sqrt(2.)*(2.+sqrt(2.))
+			var distance:=G.HALF.x*sqrt(2.)*3.
 			var span:=distance*8./changes
 			assert(span>=36. and span<=40.,str([direction,bearing,span]))
 	var rate:=preload("../island.gd").GAME_SECONDS_PER_SECOND
-	var speed:=128.*1.6*Sim.Relay.SPEED*rate/(14.*sim.STEP)
-	assert(absf(speed-66.)<.2)
+	var speed:=G.HALF.x*sqrt(2.)*1.6*Sim.Relay.SPEED*rate/(10.*sim.STEP)
+	assert(absf(speed-65.4)<.3)
 	for culture in Life.Pen.PEOPLE.size():
 		sim.s.culture=culture
 		for slot in Life.Pen.PORTERS.size():
@@ -41,7 +40,7 @@ func _init() -> void:
 				var pixels:=48 if slot%2==0 else 52
 				expected=pixels*Life.Pen.Frames.scale(null)/2.
 			assert(Life.Haul.Way.cycle(culture,Life.Pen.PORTERS[slot])==expected)
-			var ground:=G.HALF.x*sqrt(2.)*(2.+sqrt(2.))
+			var ground:=G.HALF.x*sqrt(2.)*3.
 			for direction in [-1,1]:
 				hand.velocity=.1*direction
 				for bearing in 4:

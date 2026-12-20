@@ -58,7 +58,7 @@ func _init() -> void:
 		else:sim.Granite.release(sim,b,false)
 		b.progress=0.
 		assert(sim.build(through,"house",false,-G.SIDE)=="")
-		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source+G.SIDE,source]])
+		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE,through+G.SIDE,source]])
 		assert(sim.can_build(through+G.SIDE,"house",false).begins_with("Keep the last trail"))
 	print("PASS resource access through growth, road crossings, blocked deposits and detours")
 	quit()

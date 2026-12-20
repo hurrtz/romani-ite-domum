@@ -136,7 +136,7 @@ static func choose(town, cell: int) -> Array:
 		elif policy==Policy.AUTOMATIC:
 			# New woodland leaves the ring around buildings open for
 			# fields and approaches. Marking and renewal take priority.
-			if not G.ROADS.any(func(d):return s.sites.has(plot+d)):
+			if not G.STEPS.any(func(d):return s.sites.has(plot+d)):
 				vacant.append(plot)
 	if plantings>=NEW_GROVE:vacant.clear()
 	if not ripe and not vacant:return []
@@ -154,13 +154,13 @@ static func choose(town, cell: int) -> Array:
 	var supply:={}
 	for n in s.sites:
 		var lodge:Dictionary=s.sites[n]
-		if lodge.kind=="lodge" and not lodge.closing and G.offset(n).distance_squared_to(G.offset(cell))<70.:supply[n]=true
+		if lodge.kind=="lodge" and not lodge.closing and G.distance_squared(n,cell)<70.:supply[n]=true
 	var high:=-10000
 	for plot in vacant:
 		if busy.has(plot):continue
 		var score:int=-trails[plot].size()
 		for n in supply:
-			if G.offset(plot).distance_squared_to(G.offset(n))<=Trails.RADIUS*Trails.RADIUS:
+			if G.distance_squared(plot,n)<=Trails.RADIUS*Trails.RADIUS:
 				score+=32
 				break
 		for d in G.STEPS:
@@ -232,7 +232,7 @@ static func valid(s: Dictionary) -> bool:
 		var b: Dictionary = s.sites.get(cell,{})
 		if b.get("kind")!="forester" or not b.ready or b.closing:
 			return false
-		if G.offset(cell).distance_squared_to(G.offset(plot))>RADIUS*RADIUS:
+		if G.distance_squared(cell,plot)>RADIUS*RADIUS:
 			return false
 	var claims := {}
 	for cell in s.sites:
@@ -252,7 +252,7 @@ static func valid(s: Dictionary) -> bool:
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:
 				return false
-			if G.offset(cell).distance_squared_to(G.offset(job.trail[i]))>RADIUS*RADIUS:
+			if G.distance_squared(cell,job.trail[i])>RADIUS*RADIUS:
 				return false
 		if not Waytimes.valid(s,job,job.trail):return false
 		if job.planted!=(phase(job,b.progress)>=Phase.WATER) or b.progress>=times(job).back():

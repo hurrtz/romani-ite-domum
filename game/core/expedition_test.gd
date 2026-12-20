@@ -28,25 +28,24 @@ func passage() -> void:
 	for tile in path:land[tile]=""
 	var s:={"sites":{G.HOME:{"facing":G.SIDE},wall:{}},"land":land,"landmarks":{},
 		"roads":{gate:true},"markers":{gate:true},"links":{},"stumps":{}}
-	assert(Party.route(s,G.HOME,path[-1])==path)
-	# A player-built horizontal or vertical street is available too.
-	s.links[G.edge(gate,path[3])]=true
-	s.roads[path[3]]=true
+	# The shared face edge is available on foot even without a street.
 	var direct:=path.duplicate()
 	direct.remove_at(2)
 	assert(Party.route(s,G.HOME,path[-1])==direct)
 	var party:={"post":G.HOME,"cell":path[-1],"route":direct}
 	assert(Party.passage(s,party))
-	s.links.clear()
-	assert(not Party.passage(s,party))
-	party.lost_steps=[2]
+	party.route=[G.HOME,gate,path[2],path[3],path[4],path[-1]]
 	assert(Party.passage(s,party))
-	party.lost_steps=[4]
+	party.route=[G.HOME,gate,path[2],wall,path[-1]]
 	assert(not Party.passage(s,party))
-	party.erase("lost_steps")
+	# Even an injected road cannot license the opposite diagonal.
+	s.sites.erase(wall)
+	s.links[G.edge(path[2],wall)]=true
+	assert(not Party.passage(s,party))
+	s.sites[wall]={}
 	party.route=[G.HOME,gate,wall,path[-1]]
 	assert(not Party.passage(s,party))
-	s.sites[path[2]]={}
+	s.sites[path[3]]={}
 	assert(Party.route(s,G.HOME,path[-1]).is_empty())
 
 # Isolate each expedition with a finished fort and only the four starting people.
@@ -59,7 +58,7 @@ func prepare(id: int) -> void:
 			break
 	var best := INF
 	for n in town.open_land:
-		var d := G.offset(cell).distance_to(G.offset(n))
+		var d := G.distance(cell,n)
 		if d < best and town.can_build(n,"fort") == "":
 			best = d
 			post = n

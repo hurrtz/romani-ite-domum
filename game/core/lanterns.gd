@@ -143,7 +143,7 @@ static func start(town, port: int, chosen: int) -> void:
 	for good in chapter.gift:
 		hold[good] = hold.get(good,0)+chapter.gift[good]
 	town.Entrances.survey(s)
-	town.Streets.survey(s)
+	town.Streets.survey(s,false,G.AXES)
 	town.Wildlife.start(s)
 	town.reindex()
 	for cell in s.sites:

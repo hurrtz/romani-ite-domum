@@ -89,15 +89,15 @@ func location(kind: String) -> int:
 			if n != cell and not s.roads.has(n) and G.coast(s.land,n):
 				crosses_cove = true
 		if crosses_cove and not Lots.wilderness(s):continue
-		var score := 3.2 * road.size() + G.offset(cell).distance_to(G.offset(focus))
-		score += G.offset(cell).length() * 0.3 + fmod(G.seed_key(cell)*0.577 + s.seed*0.018, 1.0)*0.9
+		var score := 3.2 * road.size() + G.distance(cell,focus)
+		score += G.distance(cell) * 0.3 + fmod(G.seed_key(cell)*0.577 + s.seed*0.018, 1.0)*0.9
 		if Lots.wilderness(s):
 			if dock:
 				score-=100.
 				if road.slice(2).any(func(n):return n in port):score+=90.
 			elif port:
 				if road.any(func(n):return n in port):score+=100.
-				if not s.markers.has(port[0]) and road[1]-port[0] in G.ROADS:score+=60.
+				if not s.markers.has(port[0]) and road[1]-port[0] in G.STEPS:score+=60.
 			if coast:score+=35.
 			if crosses_cove:score+=25.
 			if Blueprint.size_of(kind)==Blueprint.Size.SMALL and capacity(cell)>Blueprint.Size.SMALL:score+=9.
@@ -123,7 +123,9 @@ func advance() -> void:
 	var kind := choose()
 	if kind.is_empty():
 		return
-	if kind=="pier" and Lots.wilderness(s):
+	# Establish access to the inlet before placing the first workshop.
+	# There are only six exits and the first hut can seal off the cove.
+	if kind in ["lodge","pier"] and Lots.wilderness(s):
 		var port:=quay()
 		if port and not s.markers.has(port[0]):
 			var approach:=Entrances.ground(self)

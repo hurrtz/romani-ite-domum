@@ -22,7 +22,10 @@ func openings() -> void:
 				views[Vector2i(profile,int(flip))]=true
 				var sill:=Doors.entry(s,G.HOME)
 				var flag:=G.pos(G.HOME+side)
-				assert(sill.dot(flag)>0 and sill.distance_to(flag)<flag.length())
+				assert(sill.dot(flag)>0)
+				var wall:=G.pos(G.HOME+G.side(side,0))
+				assert(sill.distance_to(wall)<wall.length())
+				assert(sill.distance_to(Doors.landing(s,G.HOME))<flag.length())
 				assert(sill==Errands.stop(s,{"home":G.HOME,"id":2},G.HOME))
 				if side>0 and gates:
 					var v:=Doors.place(culture,kind)
@@ -37,8 +40,8 @@ func run() -> void:
 	openings()
 	start()
 	var plot:=G.at(3,3)
-	for culture in 4:
-		for i in 4:
+	for culture in game.Sim.Communities.NAMES.size():
+		for i in G.STEPS.size():
 			var town=game.Sim.new()
 			town.begin(144,"village",culture)
 			var side:int=G.STEPS[i]

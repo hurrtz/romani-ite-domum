@@ -96,7 +96,7 @@ func bridge() -> void:
 	var worker:Dictionary=s.people[lane.crew.front()]
 	assert(worker.phase=="ready")
 	var spot:=G.unproject(G.point(lane.line,town.Posts.middle(lane.line)))
-	var nearest:=hall if spot.distance_to(G.offset(hall))<spot.distance_to(G.offset(G.HOME)) else G.HOME
+	var nearest:=hall if G.squared(spot-G.offset(hall))<G.squared(spot) else G.HOME
 	assert(town.remove_road(path[2])=="")
 	assert(not s.roads.has(path[2]) and worker.phase=="back" and worker.home==nearest)
 	assert(spot.distance_to(G.unproject(G.point(worker.path,worker.position)))<.001)

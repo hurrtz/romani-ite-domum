@@ -14,7 +14,9 @@ func run() -> void:
 			for i in 11:
 				var shot:=Fauna.motion(a,18.*i/64.)
 				assert(shot.frame==i)
-				var axis:=Vector2(-1 if shot.flip else 1,-.5 if shot.away else .5)
+				var axis:=G.pos(G.HOME+d,turn)/64.
+				if axis.x:assert(shot.flip==(axis.x<0))
+				if axis.y:assert(shot.away==(axis.y<0))
 				var foot:Vector2=shot.pos+axis*(5-i)
 				if i:assert(foot.is_equal_approx(last_foot))
 				last_foot=foot

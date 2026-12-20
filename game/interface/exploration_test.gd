@@ -42,7 +42,7 @@ func run() -> void:
 	game.act("inspect/"+str(Flag))
 	await frame("route")
 	hit("trail/scout")
-	var goal:int=s.landmarks.keys()[1]
+	var goal:int=s.landmarks.keys()[3]
 	game.center=G.pos(goal)
 	game.magnification=.92
 	await frame("mist")

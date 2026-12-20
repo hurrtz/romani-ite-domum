@@ -33,7 +33,7 @@ flowchart LR
 
 ## Road and site selection
 
-**Decision · 2026-12-17.** [Placement](../island.gd) remembers the side that Auto last offered so the first turn advances from the visible entrance. Use the same [entrance plan](../core/entrances.gd) for the road guide, candidate plots and order. Clear the override on cancellation or after a single build. R draws a road outside building mode. Check [both input methods](facing_test.gd).
+**Decision · 2026-12-17.** [Placement](../island.gd) remembers the side that Auto last offered so the first turn advances from the visible entrance. Use the same [entrance plan](../core/entrances.gd) for the road guide, candidate plots and order. Clear the override on cancellation or after a single build. Cycle through the six edges in clockwise order. Project each arrow and label using the active camera and leave the chosen world direction fixed between views. R draws a road outside building mode. Check [both input methods](facing_test.gd).
 
 **Decision · 2026-12-18.** [Road and flag cards](road_card.gd) show one carrier and a limit on animals. Bind each row to its road even when there is no intervening plot. Resolve available tiers from the simulation. The [shipment](shipment.gd) follows a waybill in its own pair of baskets. Label loads with the actual worker or pack animal. A waiting load points to its road for inspection.
 

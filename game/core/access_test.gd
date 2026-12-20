@@ -12,13 +12,13 @@ func _init() -> void:
 	var saw := G.at(2,0)
 	for site in [[lodge,"lodge"],[quarry,"quarry"],[G.at(-1,1),"forester"]]:
 		assert(sim.build(site[0],site[1])=="")
-	assert(sim.s.roads.size()==5 and sim.s.markers.has(G.at(-1,0)))
+	assert(sim.s.roads.size()==6 and sim.s.markers.has(G.at(-1,0)))
 	assert(sim.s.serial==0 and sim.s.freight.is_empty())
 	assert(sim.add_flag(G.at(1,0))=="")
 	assert(sim.spur(saw)==[saw,G.at(1,0)])
 	assert(sim.build(saw,"saw")=="")
-	assert(sim.route(lodge,saw)==[lodge,G.at(-1,0),G.at(0,1),G.at(1,0),saw])
-	assert(sim.route(quarry,saw).size()==5)
+	assert(sim.route(lodge,saw)==[lodge,G.at(-1,0),G.at(0,1),G.at(1,1),G.at(1,0),saw])
+	assert(sim.route(quarry,saw).size()==6)
 	var disk := Disk.new()
 	for i in 3500:
 		sim.advance()

@@ -21,6 +21,10 @@ static func unproject(p:Vector2) -> Vector2:
 static func pick(p:Vector2) -> int:
 	return G.pick(p,turn)
 
+static func nearest(s:Dictionary,screen:Vector2) -> int:
+	if not s.has("rise"):return pick(screen)
+	return G.pick(screen,turn,s.rise,Relief.SUMMIT)
+
 static func point(line:Array,u:float) -> Vector2:
 	return G.point(line,u,turn)
 

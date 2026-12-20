@@ -27,7 +27,7 @@ func build(kind:String) -> void:
 	assert(sim.can_build(G.at(-6,-2),kind,false).ends_with("needs Special"))
 	assert(sim.build(cell,kind,false)=="")
 	assert(sim.can_build(other,kind,false).contains("already"))
-	for d in G.ROADS:assert(sim.capacity(cell+d)<=Size.SMALL)
+	for d in G.STEPS:assert(sim.capacity(cell+d)<=Size.SMALL)
 	var b:Dictionary=sim.s.sites[cell]
 	assert(not sim.connected(cell))
 	# Even a fully provided monument cannot operate without its road.

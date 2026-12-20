@@ -24,7 +24,7 @@ func _init(s: Dictionary) -> void:
 	var links := 0
 	for r in cells:
 		var door := false
-		for d in G.ROADS:
+		for d in G.STEPS:
 			var n: int = r+d
 			if Streets.Entrances.opens(s,n,r):
 				add([r,n])

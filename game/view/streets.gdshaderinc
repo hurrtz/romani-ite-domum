@@ -18,8 +18,7 @@ void nearer(inout vec4 hit, vec2 p, vec2 q, vec2 step_by, int edge) {
 	}
 }
 
-// A pixel of ground belongs to one grid square. Its two possible
-// diagonals and four sides are the only streets that can cross it.
+// The two faces of one chart square share the x+y edge.
 vec4 street_at(vec2 p) {
 	ivec2 cell=ivec2(floor(p)) + textureSize(streets,0)/2;
 	ivec4 a=ivec4(round(texelFetch(streets,cell,0)*255.));
@@ -27,7 +26,7 @@ vec4 street_at(vec2 p) {
 	ivec4 c=ivec4(round(texelFetch(streets,cell+ivec2(0,1),0)*255.));
 	int d=int(round(texelFetch(streets,cell+ivec2(1,1),0).r*255.));
 	vec4 hit = vec4(1.,0.,0.,0.);
-	if ((a.x|a.y|a.z|b.x|b.y|b.w|c.x|d)==0) {return hit;}
+	if ((a.x|a.y|a.z|b.x|b.y|c.x|d)==0) {return hit;}
 	vec2 q=fract(p);
 	vec2 x=vec2(1.,0.);
 	vec2 y=vec2(0.,1.);
@@ -35,7 +34,6 @@ vec4 street_at(vec2 p) {
 	nearer(hit,p,q,y,a.y);
 	nearer(hit,p,q,x+y,a.z);
 	nearer(hit,p,q-x,y,b.y);
-	nearer(hit,p,q-x,y-x,b.w);
 	nearer(hit,p,q-y,x,c.x);
 	// Round the end of a street entering from just outside this square.
 	int flag = q.y<.5 ? (q.x<.5 ? a.x : b.x) : (q.x<.5 ? c.x : d);
@@ -48,9 +46,7 @@ vec4 street_at(vec2 p) {
 			ivec2 node = cell+ivec2(round(q));
 			ivec4 hub=ivec4(round(texelFetch(streets,node,0)*255.));
 			nearer(hit,p,end,x+y,hub.z);
-			nearer(hit,p,end,y-x,hub.w);
 			nearer(hit,p,end+x+y,x+y,int(round(texelFetch(streets,node-ivec2(1,1),0).b*255.)));
-			nearer(hit,p,end+y-x,y-x,int(round(texelFetch(streets,node+ivec2(1,-1),0).a*255.)));
 		}
 		if (dist<hit.x) {
 			hit=vec4(dist,end.x,end.y,flag>=128 ? 2. : .5);

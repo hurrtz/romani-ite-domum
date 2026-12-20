@@ -36,7 +36,7 @@ func openings() -> void:
 func choose(side: int, auto_road: bool) -> void:
 	var town:=Town.new()
 	town.begin(144,"shore")
-	var site:=G.at(-2,0)
+	var site:=G.at(-2,1)
 	var flag:=site+side
 	var s:=town.s
 	s.sites[G.HOME].stock=Town.Book.COST.well.duplicate()
@@ -52,10 +52,13 @@ func choose(side: int, auto_road: bool) -> void:
 		assert(plan[1]==flag and plan[-2]==town.front(G.HOME))
 		assert(town.pave(site,G.HOME)=="")
 	check(town)
+	var temporary:=[]
 	for d in G.STEPS:
 		if d==side or s.markers.has(site+d): continue
 		assert(town.add_flag(site+d)=="")
+		temporary.append(site+d)
 	check(town)
+	for marker in temporary:assert(town.remove_road(marker,true)=="")
 	assert(town.remove_road(flag,true)=="")
 	assert(town.front(site)==flag and not town.connected(site) and not s.roads.has(flag))
 	assert(town.sections.ends.get(site,[]).is_empty())
@@ -93,5 +96,5 @@ func _init() -> void:
 	assert(town.pave(G.HOME,town.of_kind("terrace"))=="")
 	assert(town.connected(town.of_kind("terrace")))
 	check(town,false)
-	print("PASS one flag per building for every opening, eight planned wells, four orientations, dormant doors and reconnection")
+	print("PASS one flag per building for every opening, twelve planned wells, six orientations, dormant doors and reconnection")
 	quit()

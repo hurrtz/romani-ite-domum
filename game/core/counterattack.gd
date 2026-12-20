@@ -19,7 +19,7 @@ static func exposed(s:Dictionary,post:int) -> bool:
 	return b.has("beds") and b.ready and not b.closing and not b.has("captor") and Watch.present(s,post).is_empty() and (b.has("secured") or Watch.committed(s,post))
 
 static func distance(a:int,b:int) -> float:
-	return G.offset(a).distance_to(G.offset(b))
+	return G.distance(a,b)
 
 static func march(town,camp:int) -> bool:
 	var s:Dictionary=town.s

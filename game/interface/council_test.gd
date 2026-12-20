@@ -61,8 +61,7 @@ func contact(fight: bool) -> void:
 	game.set_speed(0)
 	var cell: int = sim.s.landmarks.keys()[1]
 	var e: Dictionary = sim.s.landmarks[cell]
-	var hint := Atlas.suggest(sim,cell)
-	var site: int = hint.cell
+	var site:=G.at(-5,1) # The suggested post only needs a medium plot.
 	assert(sim.build(site,"fort") == "")
 	sim.s.sites[site].ready = true
 	for i in 170:

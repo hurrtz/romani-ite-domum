@@ -182,7 +182,7 @@ The [festival replay](festivals_test.gd) follows a fifth round, a full visiting 
 
 ## Arrivals
 
-**Decision · 2026-12-17.** Keep the [Hall silhouette](brush.gd) in a compact bit mask per shore. Convert a click to local coordinates with the same pivot and reflection as the drawing. This keeps the upper floors selectable without treating transparent sky as a wall or reading textures back from the GPU. A flag in front keeps its own target. A passing resident never intercepts the click. Check the [four Halls](hall_test.gd) and the [entrances](doors_test.gd).
+**Decision · 2026-12-17.** Keep the [Hall silhouette](brush.gd) in a compact bit mask per shore. Convert a click to local coordinates with the same pivot and reflection as the drawing. This keeps the upper floors selectable without treating transparent sky as a wall or reading textures back from the GPU. A flag in front keeps its own target. A passing resident never intercepts the click. Check the [Hall silhouettes](hall_test.gd) and the [entrances](doors_test.gd).
 
 Use the simulation’s pickup and delivery intervals to decide [which hand is indoors](hauling.gd). The single carrier passes through the doorway. For an older trip with helpers, the last person enters on pickup and the first on delivery. Suppress that person and any cargo already inside the building. Keep their place in the formation, identity and assignment. [Check the door](threshold_test.gd) during collection, return, delivery and reload. For a [change of guard](watch.gd) allow three ticks inside the entrance or six for stairs. Use the measured street depth until the guard reaches the door, then the wall height on a rampart. Test [handover and homecoming](gates_test.gd).
 
@@ -221,7 +221,7 @@ The [sails](brush.gd) rotate in the receding plane of the mill wall. Project the
 
 **Decision · 2026-12-18.** Compute the slope of each displaced triangle directly from the three heights at its corners. The shared diagonal runs 64/3 world pixels down a diamond. The third corner is 64/3 pixels to one side of its midpoint. Derivatives across projected triangle edges occasionally changed the lighting of a paused scene on Metal. Three height reads per land pixel make the result independent of neighbouring fragments. Only the shoreline needs two extra coast samples. Keep [returning crews](homeward_test.gd) and [mid-excavation saves](hills_test.gd) under [pixel-exact comparison](../../scripts/check-resumes).
 
-Pack four increasing [street links](roads.gd) into the four channels of one texel. Mark half-paving, fortification, road ends and the short step to each doorway independently. The [ground material](streets.gdshaderinc) examines the surrounding square and adjacent diagonals near a join. It draws stone courses and ruts in ground space so they remain fixed through zoom, rain, snow, and edits elsewhere. [Temporary paths](surface.gd) split at triangle boundaries. Exercise a [whole job](hills_test.gd) and an [upgraded junction](causeway_test.gd) through pixel-exact reloads.
+Pack the three increasing [street links](roads.gd) into the red, green and blue channels of one texel. Mark half-paving, fortification, road ends and the short step to each doorway independently. The [ground material](streets.gdshaderinc) examines the two terrain triangles and adjacent endpoints near a join. It draws stone courses and ruts in ground space so they remain fixed through zoom, rain, snow, and edits elsewhere. [Temporary paths](surface.gd) split at triangle boundaries. Exercise a [whole job](hills_test.gd) and an [upgraded junction](causeway_test.gd) through pixel-exact reloads.
 
 **Decision · 2026-12-18.** [Traffic](plans.gd) draws many loads over the same road. Keep each segment’s projected points until either the road revision or terrain version changes. The terrain version also changes when switching towns or loading a save. Count remaining legs again on every draw so pickup, cancellation and changes of destination take effect immediately. With 164 residents the full traffic view repeated 892 strokes over 107 distinct links. The lines share a colour and have no arrowheads. Draw one continuous line per link, in either direction, leaving the background visible in proportion to `(1 − alpha) ^ loads`. This preserves brightness and slope bends with a small rounding difference where transparent strokes used to accumulate. [Compare one to 89 loads, opposing traffic, cancellation and projection](hills_test.gd) before, during and after excavation and after a reload.
 
@@ -290,11 +290,17 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 
 ## One approach for all doors
 
-**Decision · 2026-12-20.** The [entrance test](lanes_test.gd) follows a carrier and an unattended mule through each measured doorway in four camera bearings. Advance from the actual cargo position to the sill on every sample. Open fully before the last 40% of the step, hide unloading inside, then show the return. The [shift test](threshold_test.gd) checks the indoor interval for residents collecting tools or entering work. The same movement code already serves the Hall and smaller buildings. Keep one path through the door for the entire town.
+**Decision · 2026-12-20.** The [entrance test](lanes_test.gd) follows a carrier and an unattended mule through each measured doorway on six approaches in four camera bearings. Advance from the actual cargo position to the sill on every sample. Open fully before the last 40% of the step, hide unloading inside, then show the return. The [shift test](threshold_test.gd) checks the indoor interval for residents collecting tools or entering work. The same movement code already serves the Hall and smaller buildings. Keep one path through the door for the entire town.
 
 ## Water crossings
 
 **Decision · 2026-12-20.** [Ferries](ferries.gd) projects the same lane distance as the [land carrier](hauling.gd). Draw a moored boat during the shore walk. Once aboard, draw the occupied skiff in place of the walking sprite and attach the parcel to its bow. Keep the delivery visible to the follow camera. Render only walking links into the ground texture so a crossing leaves no dirt road over water. Reuse the fishing skiff and its oars. This keeps the silhouettes consistent at the cost of a shared rowing pose.
+
+## Triangle boundaries and doors
+
+**Decision · 2026-12-20.** Use [Grid](../core/grid.gd) for the street texture, [placement previews](plans.gd) and both maps. Each boundary segment joins the centres of two faces sharing an edge. Adjacent plots therefore use the same endpoints in opposite order. Project and lift the line on the current terrain, keeping border stones on the join. A quarter turn changes how the six directions look. It leaves the path and its cost fixed.
+
+Choose one of four illustrated walls for each of the six possible door bearings. Keep the actual flag on its chosen edge and use the measured sill for the final part of the walk. Exercise [construction and arrival](facade_test.gd), [workplace entrances](yard_pace_test.gd), [flag to door travel](lanes_test.gd) and [the six-way junction](avenues_test.gd).
 
 ## Turns at gates and yards
 

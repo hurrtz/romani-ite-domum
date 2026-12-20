@@ -5,7 +5,7 @@ const Roads=preload("roads.gd")
 func edge(a:int,b:int) -> int:
 	if a>b:return edge(b,a)
 	var value:Color=game.world.roads.network.get_pixel(a%G.SIDE,floori(a/float(G.SIDE)))
-	return roundi(value[Roads.STEPS.find(b-a)]*255.)&63
+	return roundi(value[G.FORWARD.find(b-a)]*255.)&63
 
 func run() -> void:
 	start()
@@ -27,10 +27,10 @@ func run() -> void:
 	assert(edge(mid,line[1])==Roads.LINK)
 	assert(edge(G.at(-2,1),G.at(-2,0))==0)
 	assert(edge(sim.front(G.HOME),G.HOME)&(Roads.DOOR_A|Roads.DOOR_B))
-	var busy:Dictionary=sim.s.carriers[sim.sections.owner[G.edge(mid,G.at(-2,1))]]
+	var busy:Dictionary=sim.s.carriers[sim.sections.owner[G.edge(mid,G.at(-1,1))]]
 	for t in sim.Relay.Use.WINDOW:sim.Relay.Use.sample(sim,busy,true)
 	await frame("busy")
-	assert(edge(mid,G.at(-2,1))==(Roads.LINK|Roads.KERB))
+	assert(edge(mid,G.at(-1,1))==(Roads.LINK|Roads.KERB))
 	assert(not sim.s.paving and edge(mid,line[1])==Roads.LINK)
 	# Restore a historical partial surface to test the transition texture.
 	sim.s.paving[line[1]]=true
@@ -38,7 +38,7 @@ func run() -> void:
 	await frame("join")
 	assert(edge(mid,line[1])==(Roads.LINK|Roads.FIRST))
 	assert(edge(up,line[1])==(Roads.LINK|Roads.LAST))
-	for cell in [up,mid,G.at(-2,1)]:sim.s.paving[cell]=true
+	for cell in [up,mid,G.at(-1,1)]:sim.s.paving[cell]=true
 	sim.revision+=1
 	await frame("paved")
 	assert(edge(mid,line[1])==(Roads.LINK|Roads.FIRST|Roads.LAST))

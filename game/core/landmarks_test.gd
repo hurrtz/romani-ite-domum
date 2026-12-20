@@ -14,14 +14,14 @@ func _init() -> void:
 			assert(town.s.landmarks == town.rival.s.landmarks)
 		var plots := []
 		for site in town.open_land:
-			if G.offset(site).length() > 2 and town.can_build(site,"post") == "":
+			if G.distance(site) > 2 and town.can_build(site,"post") == "":
 				plots.append(site)
 		for cell in town.s.landmarks:
 			var e: Dictionary = town.s.landmarks[cell]
 			assert(not town.territory.has(cell) and e.found < 0 and not town.open_land.has(cell))
 			var best := INF
 			for p in plots:
-				best = minf(best,G.offset(cell).distance_to(G.offset(p)))
+				best = minf(best,G.distance(cell,p))
 			var limit := 7.6
 			if e.id == 0 or e.defence == 3:
 				limit = 5.2

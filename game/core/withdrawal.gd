@@ -101,7 +101,7 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	if afloat:endpoints=[0,track.size()-1]
 	var from:=G.unproject(G.point(track,pos))
 	var halls:=G.halls(s) if (p.has("hall_hand") or town.Residents.is_mule(p)) else [p.home]
-	halls.sort_custom(func(a,b):return from.distance_squared_to(G.offset(a))<from.distance_squared_to(G.offset(b)))
+	halls.sort_custom(func(a,b):return G.squared(from-G.offset(a))<G.squared(from-G.offset(b)))
 	var best:=[]
 	var cursor:=0.
 	var cost:=INF

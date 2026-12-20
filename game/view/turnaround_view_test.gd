@@ -100,7 +100,7 @@ func reversals() -> void:
 		Life.Lens.turn=turn
 		var place:=Life.Errands.roadside(lane,home+1,0)
 		var next:=Life.Lens.pos(lane.line.back())-Life.Lens.pos(home+1)
-		assert(place.is_equal_approx(next*((sqrt(2.)-1.)/(2.*sqrt(2.)))))
+		assert(place.is_zero_approx()) # Both links are one edge. The bend is the midpoint.
 		for id in [3,-4]:
 			view.trail_step=1.
 			view.trail.clear()

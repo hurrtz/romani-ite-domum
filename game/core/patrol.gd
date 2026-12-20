@@ -192,7 +192,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 			for i in trip.probes.size():
 				var plot=trip.probes[i]
 				if not plot is int or trip.probes.find(plot)!=i or not s.land.has(plot):return false
-				if G.offset(plot).distance_to(G.offset(trip.probes[0]))>REACH:return false
+				if G.distance(plot,trip.probes[0])>REACH:return false
 				last=outward.find(plot,last+1)
 				if last<0:return false
 				if plot!=trip.target and not s.assays.has(plot):return false

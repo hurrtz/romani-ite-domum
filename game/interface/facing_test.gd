@@ -18,7 +18,7 @@ func preview(site:int, label:String) -> void:
 func run() -> void:
 	start()
 	var sim=game.sim
-	var plot:=G.at(-2,0)
+	var plot:=G.at(-2,1)
 	sim.begin(144,"shore")
 	game.center=G.pos(plot)
 	game.magnification=2.15
@@ -34,8 +34,8 @@ func run() -> void:
 	var before:=hash(sim.s)
 	await frame("choosing")
 	hit("orient/1")
-	for i in 4:
-		var side:int=G.STEPS[i]
+	for i in G.FAN.size():
+		var side:int=G.FAN[i]
 		assert(game.facing==side and game.tool=="build")
 		var plan:Array=sim.Entrances.plan(sim,plot,game.auto_road,side)
 		assert(plan[1]==plot+side)
@@ -58,7 +58,7 @@ func run() -> void:
 		game.mouse_button(event)
 	assert(sim.front(plot)==plot+G.SIDE and sim.connected(plot))
 	assert(game.tool=="build" and game.facing==G.SIDE)
-	var blocked:=G.at(-2,-1)
+	var blocked:=G.at(-2,0)
 	await preview(blocked,"blocked")
 	assert(not game.plans.plots(sim,"house",true,G.SIDE).has(blocked))
 	assert(sim.build(blocked,"house",true,G.SIDE).contains("Turn"))

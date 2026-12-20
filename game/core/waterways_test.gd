@@ -21,7 +21,7 @@ func _init() -> void:
 	assert(not Sea.can_launch(sim,home) and not Sea.extend(sim,[home],b))
 	assert(not Sea.wet(s,G.at(5,0)))
 	assert(not Sea.open(sim,G.at(8,0)))
-	assert(not Sea.edge(s,{G.edge(a+1,a+G.SIDE):true},a,a+1+G.SIDE))
+	assert(not Sea.edge(s,a+1,a+G.SIDE))
 	assert(sim.build(quay,"well",false,1)=="")
 	assert(Sea.can_launch(sim,a))
 	var turn:=Sea.extend(sim,[a],G.at(6,0))

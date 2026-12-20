@@ -60,12 +60,12 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if not n is int:return false
 		if i>0 and i<=p.get("row_to",0):
 			if i<p.row_to and not Village.Sea.wet(s,n):return false
-			if not Village.Sea.edge(s,{},p.path[i-1],n):return false
+			if not Village.Sea.edge(s,p.path[i-1],n):return false
 		elif not s.land.has(n) and not (boat and p.phase=="post" and Village.Sea.channel(s,n)):return false
 		if i==0: continue
 		if i<p.path.size()-1 and s.sites.has(n) and s.sites[G.HOME].has("facing"):return false
 		var prev: int=p.path[i-1]
-		if n-prev not in G.ROADS: return false
+		if not G.adjacent(prev,n):return false
 		if not p.has("detour") and not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.HOME].has("facing")): return false
 	return true
 

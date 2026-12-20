@@ -6,7 +6,6 @@ const Lens=preload("lens.gd")
 const STONES = preload("../art/boundary.png")
 const Surface=preload("surface.gd")
 const G=Surface.G
-const STEPS:=[1,G.SIDE,G.SIDE+1,G.SIDE-1]
 const LINK:=1
 const FIRST:=2
 const LAST:=4
@@ -34,7 +33,7 @@ func paint(town) -> void:
 	for key in town.sections.walking:
 		var a:=floori(key/float(G.COUNT))
 		var b:int=key%G.COUNT
-		var axis:=STEPS.find(b-a)
+		var axis:=G.FORWARD.find(b-a)
 		if axis<0:continue
 		var code:=LINK
 		if s.paving.has(a):code|=FIRST
@@ -64,16 +63,15 @@ func refresh(town,land:ShaderMaterial,version:int) -> void:
 func _draw() -> void:
 	if not model:return
 	for index in model.sections.ferries:Ferries.channel(self,model,model.sections.lines[index])
-	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 	var stone:=Rect2(48*model.s.culture,0,48,48)
 	for n in model.territory:
 		var origin := Lens.pos(n)
-		for i in 4:
-			var side: int = [-G.SIDE,1,G.SIDE,-1][(i-Lens.turn)&3]
+		for i in G.FAN.size():
+			var side:int=G.FAN[i]
 			if model.territory.has(n+side) or not model.s.land.has(n+side):
 				continue
-			var a: Vector2 = origin+corners[i]
-			var b: Vector2 = origin+corners[(i+1)%4]
+			var a: Vector2 = origin+G.corner(i-1,Lens.turn)
+			var b: Vector2 = origin+G.corner(i,Lens.turn)
 			var peg:=Lens.lift(model.s,a.lerp(b,0.5))
 			Surface.dashes(self,Surface.segment(model.s,a,b),Color("d4d1839e"),1.4,6)
 			draw_texture_rect_region(STONES,Rect2(peg-Vector2(10,19),Vector2(24,24)),stone)

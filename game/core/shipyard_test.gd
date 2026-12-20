@@ -16,8 +16,8 @@ func _init() -> void:
 			# The cleared mineral seams opened closer plots on these seeds.
 			survey.begin(seed_value,0,{"size":2,"resources":1,"supplies":1})
 			for tile in survey.s.land:
-				var distance:=G.offset(tile).length()
-				if distance>survey.HALL_RADIUS and distance<13. and G.coast(survey.s.land,tile):
+				var distance:=G.distance(tile)
+				if distance>survey.HALL_RADIUS and distance<14.5 and G.coast(survey.s.land,tile):
 					survey.s.land[tile]="rock"
 			survey.reindex()
 		# Isolate placement across varied shorelines before the full playthroughs below.

@@ -15,7 +15,7 @@ func scale_check(culture:int) -> void:
 			assert(size.x*size.y>previous.x*previous.y,str([culture,step,kind,previous,size]))
 			previous=size
 		for kind in ["house","court","terrace","lodge","forester","quarry","farm","saw","pier"]:
-			var side:=G.pos(G.HOME+step)
+			var side:=G.pos(G.HOME+G.side(step,0))
 			var scene:={"culture":culture,"sites":{G.HOME:{"kind":kind,"facing":step,"ready":true}}}
 			var sill:=Door.entry(scene,G.HOME)
 			assert(side.normalized().dot(sill.normalized())>.93)

@@ -125,7 +125,7 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 
 **Decision · 2026-12-18.** Show rubble in place of a defeated Hall, with a chest and barrel until the ship arrives. The chest is the closed chest of the treasure settings, at four fifths of its size, and the carried chest uses an icon drawn from the same chest. Show the real returning scout and cargo between the entrance flag and the victor's door.
 
-**Decision · 2026-12-18.** Turn the landscape in quarter turns. Retain the same ground point at the centre, fixed slope and street geometry, active plot and door orders, and upright pixel artwork. The near side, front/rear view, occlusion, motion, weather, site signs and lighting follow the new angle. Check [walking in four directions](walkway_test.gd) and the [interactive orbit](../interface/orbit_test.gd).
+**Decision · 2026-12-18.** Turn the landscape in quarter turns. Retain the same ground point at the centre, fixed slope and street geometry, active plot and door orders, and upright pixel artwork. The near side, front/rear view, occlusion, motion, weather, site signs and lighting follow the new angle. Check [six approaches in four camera views](walkway_test.gd) and the [interactive orbit](../interface/orbit_test.gd).
 
 **Decision · 2026-12-18.** Show the decks going up before anyone climbs, the braced roof timbers turning upright after the walls and the scaffold coming down after the last descent. Each mallet strike at ground level can scatter shavings. The roof and the builders advance together, even across a save and reload.
 
@@ -170,3 +170,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Across a bay
 
 **Decision · 2026-12-20.** Show timber landings at both flags and mark the course with buoys. Leave the skiff at the pier while its rower is on foot. Keep cargo visible aboard between the two landings. [Check the crossing](../interface/boat_road_test.gd) from the shore menu through to removal.
+
+## Six possible approaches
+
+**Decision · 2026-12-20.** Show only routes the island can use. The border, the paper chart and the plan share the same six sides. Turning the camera preserves the entrance the player chose. Test a new home facing each of the [six bearings in every community](facade_test.gd), then check [the real trips](walkway_test.gd) from the flag to the sill.

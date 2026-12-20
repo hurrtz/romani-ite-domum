@@ -18,9 +18,9 @@ static func formations(s:Dictionary) -> Dictionary:
 	var head:=[]
 	var launch:={}
 	for cell in ground:
-		if ground[cell]=="" and G.offset(cell).length()<=6.35:launch[cell]=true
+		if ground[cell]=="" and G.distance(cell)<=G.HALL_RADIUS:launch[cell]=true
 	var linked:=G.connected(launch)
-	for n in G.near(G.HOME,6.35):
+	for n in G.near(G.HOME,G.HALL_RADIUS):
 		if not linked.has(n) or not ground.has(n) or G.coast(ground,n) or s.rise[n]<12:continue
 		var p:=G.offset(n)
 		if (p.y==1 and p.x>=-4 and p.x<=4) or (p.x==1 and absf(p.y)<=3):continue
@@ -35,7 +35,7 @@ static func formations(s:Dictionary) -> Dictionary:
 		var p:=G.offset(cell)
 		# A low landing needs reachable starting ore. That local exemption
 		# should not make every low ridge inland a mine instead of a meadow.
-		if s.get("hinterland",false) and p.length()>6.35 and s.rise[cell]<44:continue
+		if s.get("hinterland",false) and G.distance(cell)>G.HALL_RADIUS and s.rise[cell]<44:continue
 		var band:=floori((p.x+2+s.seed%4)/4.)+floori((p.y+s.seed%3)/4.)
 		veins[cell]=MINES[posmod(band,2)]
 	# A tilted island can have only one band above the landing. Expose

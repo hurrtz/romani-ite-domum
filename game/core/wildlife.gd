@@ -32,11 +32,11 @@ static func start(s: Dictionary) -> void:
 		if homes.has(cell) or not clear(s,cell):
 			continue
 		if turn>=places.size():
-			if s.land[cell]!="" or G.offset(cell).length()<4.2:
+			if s.land[cell]!="" or G.distance(cell)<4.2:
 				continue
 			var crowded := false
 			for den in homes:
-				if G.offset(cell).distance_squared_to(G.offset(den))<5:
+				if G.distance_squared(cell,den)<5:
 					crowded = true
 					break
 			if crowded:
@@ -51,14 +51,13 @@ static func start(s: Dictionary) -> void:
 			break
 
 static func target(s: Dictionary, a: Dictionary, taken: Dictionary, key: int) -> int:
-	var origin := G.offset(a.home)
 	var best: int = a.cell
 	var score := -100
 	for i in G.STEPS.size():
 		var neighbour: int = a.cell+G.STEPS[i]
 		if not clear(s,neighbour) or taken.has(neighbour):
 			continue
-		var distance := origin.distance_squared_to(G.offset(neighbour))
+		var distance := G.distance_squared(a.home,neighbour)
 		if distance>RAMBLE*RAMBLE:
 			continue
 		var value := (key>>(5*i))&31
@@ -108,9 +107,9 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if not s.land.has(a.home) or not s.land.has(a.cell) or not s.land.has(a.from):
 			return false
-		if G.offset(a.from).distance_squared_to(G.offset(a.cell))>1:
+		if G.distance_squared(a.from,a.cell)>1:
 			return false
-		if G.offset(a.home).distance_squared_to(G.offset(a.cell))>RAMBLE*RAMBLE:
+		if G.distance_squared(a.home,a.cell)>RAMBLE*RAMBLE:
 			return false
 		if a.has("hunter") and not a.hunter is int:
 			return false
