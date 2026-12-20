@@ -79,15 +79,19 @@ func draw(on) -> void:
 		catalogue(on)
 		return
 	var road:bool=on.sim.s.roads.has(game.chosen_plot)
-	var title:String="Road junction" if road else (Plans.SIZES[ceiling]+" building plot" if ceiling else "Flag site")
+	var why:String=on.sim.Streets.flag_issue(on.sim,game.chosen_plot)
+	var title:String="Road" if road else (Plans.SIZES[ceiling]+" building plot" if ceiling else ("Site" if why else "Flag site"))
 	var box:=Rect2(on.size/2-Vector2(272,124),Vector2(544,248))
 	var p:=box.position
 	on.window(box,title)
 	var caption:="A flag splits this road into two staffed sections." if road else ("Choose a road stop or preview a building." if ceiling else limitation)
-	on.write(caption,p.x+25,p.y+95,16,on.FAINT)
-	card(on,p+Vector2(24,118),0,"Place flag","plotflag",true,242 if road or ceiling else 496)
-	if road:card(on,p+Vector2(278,118),-1,"Inspect road","siteroad",false)
-	elif ceiling:card(on,p+Vector2(278,118),ceiling,"Buildings","sitesize/1",false)
+	on.write(why if why and (road or ceiling) else caption,p.x+25,p.y+95,16,on.FAINT)
+	if not why:card(on,p+Vector2(24,118),0,"Place flag","plotflag",true,242 if road or ceiling else 496)
+	var action:=p+Vector2(24 if why else 278,118)
+	var width:=496 if why else 242
+	if road:card(on,action,-1,"Inspect road","siteroad",false,width)
+	elif ceiling:card(on,action,ceiling,"Buildings","sitesize/1",false,width)
+	elif why:on.centered(why,Rect2(action,Vector2(width,90)),17,on.GOLD)
 
 func card(on,p:Vector2,size:int,title:String,action_id:String,primary:bool,w:=242) -> void:
 	var rect:=Rect2(p,Vector2(w,101))
@@ -125,7 +129,7 @@ func catalogue(on) -> void:
 		on.plate(Rect2(track.position+Vector2(0,(310-h)*offset/last()),Vector2(7,h)),on.BRASS,2)
 	on.button(Rect2(p+Vector2(24,577),Vector2(166,49)),"‹   Site actions","siteback")
 	on.centered("%d–%d of %d   ·   Choose a building to preview"%[offset*2+1,mini(list.size(),(offset+ROWS)*2),list.size()],Rect2(p+Vector2(190,576),Vector2(412,50)),15,on.FAINT)
-	on.button(Rect2(p+Vector2(602,577),Vector2(184,49)),"Place flag","plotflag",false,"Make this plot a road endpoint","pennant")
+	if not on.sim.Streets.flag_issue(on.sim,game.chosen_plot):on.button(Rect2(p+Vector2(602,577),Vector2(184,49)),"Place flag","plotflag",false,"Make this plot a road endpoint","pennant")
 
 func arrow(on,p:Vector2,step:int) -> void:
 	var box:=Rect2(p,Vector2(39,41))

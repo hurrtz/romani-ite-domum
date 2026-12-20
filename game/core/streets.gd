@@ -3,17 +3,33 @@ extends RefCounted
 const G = preload("grid.gd")
 const Entrances = preload("entrances.gd")
 
+static func flag_issue(town,cell:int) -> String:
+	if not town.territory.has(cell):return "Place the flag inside your border"
+	if not town.open_land.has(cell) and not town.s.roads.has(cell):return "Choose open ground or a road"
+	if not Entrances.Lots.spacing(town.s,cell):return "Leave one point between flags"
+	return ""
+
+static func end_issue(town,path:Array) -> String:
+	if path.size()<2:return "Add at least one section"
+	if Entrances.Lots.wilderness(town.s) and path.size()<3:return "Add a second section before planting a flag"
+	return flag_issue(town,path.back())
+
 # A pencil line has no effect on travel. Recheck the whole route at
 # commit because a new sapling, road or border may have appeared.
-static func warning(town, path:Array) -> String:
+static func warning(town, path:Array,finish:=true) -> String:
 	if path.size()<2:return "Add at least one section"
 	var s:Dictionary=town.s
+	if Entrances.Lots.wilderness(s) and not s.markers.has(path.front()):return "Start at one of your flags"
+	if finish or s.roads.has(path.back()):
+		var problem:=end_issue(town,path)
+		if problem:return problem
 	var seen:={}
 	var edges:Dictionary=s.links.duplicate()
 	for i in path.size():
 		var cell:int=path[i]
 		if seen.has(cell):return "Undo a section before turning back"
 		seen[cell]=true
+		if not town.territory.has(cell):return "Stay inside your border"
 		if not (town.open_land.has(cell) or s.roads.has(cell)):return "The route needs clear ground"
 		if i>0 and i<path.size()-1 and (s.roads.has(cell) or town.entrances.has(cell)):
 			return "End the road at the junction"
@@ -43,7 +59,7 @@ static func extend(town, draft:Array, target:int) -> Array:
 	var leg:=G.path(draft.back(),end,clear,{},false,{},null,map)
 	if leg.size()<2:return []
 	var path:=draft+leg.slice(1)
-	return [] if warning(town,path) else path
+	return [] if warning(town,path,false) else path
 
 # Install a plan selected by the player. A door uses the first flag outside
 # it. The road in between may turn any number of times without a stop.

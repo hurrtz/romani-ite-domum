@@ -108,7 +108,7 @@ static func choices(town, cell: int, side: int) -> Array:
 	for d in G.STEPS:
 		if side!=AUTO and d!=side:continue
 		var n: int=cell+d
-		if Lots.wilderness(town.s) and not Lots.approach(town.s,cell,n):continue
+		if Lots.wilderness(town.s) and (not town.territory.has(n) or not Lots.approach(town.s,cell,n) or not Lots.spacing(town.s,n)):continue
 		if town.s.markers.has(n) or (town.open_land.has(n) and not town.s.roads.has(n)):
 			result.append(d)
 	return result

@@ -346,7 +346,7 @@ func tools() -> void:
 			if game.tool=="marker" or game.road_start<0:
 				var flagging:bool=game.tool=="marker"
 				button(Rect2(x+10,y-49,135,38),"Lay road  ·  R" if flagging else "Place flag  ·  F","road" if flagging else "marker",false,"Switch planning tool")
-				info="Click a road or meadow to plant a flag" if flagging else "Choose a start flag or place one on open land"
+				info="Click a road or meadow to plant a flag" if flagging else "Choose a start flag   ·   F to place one"
 			else:
 				road_controls(x,y,w)
 				return
@@ -370,7 +370,7 @@ func road_controls(x:float,y:float,w:float) -> void:
 		title="1 section" if count==1 else "%d sections"%count
 		detail="Choose a turn or finish at a flag"
 		button(Rect2(x+w-306,y-55,115,39),"Undo","undoroad",false,"Remove one section  ·  Right-click or Backspace")
-		button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
+		if not sim.Streets.end_issue(sim,game.road_draft):button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
 	if game.hover>=0 and game.hover!=game.road_draft.back() and sim.road_point(game.hover):
 		var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
 		if plan.line.size()>=2:

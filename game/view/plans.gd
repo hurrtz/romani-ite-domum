@@ -115,7 +115,7 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 		for cell in sim.open_land:
 			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
 				permitted[cell] = sim.capacity(cell)
-			elif not kind and not sim.s.roads.has(cell) and not sim.capacity(cell):
+			elif not kind and not sim.s.roads.has(cell) and not sim.capacity(cell) and not sim.Streets.flag_issue(sim,cell):
 				flag_only[cell] = 0
 		checked = key
 	var free:=permitted.duplicate()

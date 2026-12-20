@@ -11,9 +11,17 @@ func run() -> void:
 	var sim=game.sim
 	sim.begin_free(144,"shore")
 	var home:int=sim.front(G.HOME)
-	var start:=G.at(-3,1)
+	# Two clear flag intervals meeting a third at the bend.
+	for x in range(-4,0):
+		for y in range(-2,4):
+			var n:=G.at(x,y)
+			sim.s.land[n]=""
+			sim.s.rise[n]=0
+	sim.refresh_land()
+	var start:=G.at(-4,1)
+	var half:=G.at(-3,1)
 	var bend:=G.at(-2,1)
-	var tip:=G.at(-2,2)
+	var tip:=G.at(-2,3)
 	assert(sim.add_flag(start)=="")
 	game.center=G.pos(bend)
 	game.magnification=1.6
@@ -23,6 +31,13 @@ func run() -> void:
 	hit("extend")
 	await frame("start")
 	var before:Dictionary=sim.s.duplicate(true)
+	click(game.screen(G.pos(half)))
+	await frame("short")
+	assert(game.modal=="roadtip" and not game.hud.hits.any(func(row):return row[1]=="endroad"))
+	press(KEY_F)
+	assert(game.modal=="roadtip" and sim.s==before)
+	hit("continuepath")
+	await frame("second")
 	click(game.screen(G.pos(bend)))
 	await frame("first-end")
 	assert(game.modal=="roadtip" and not sim.s.markers.has(bend))
@@ -31,9 +46,11 @@ func run() -> void:
 	click(game.screen(G.pos(tip)))
 	await frame("turn")
 	assert(sim.s==before,"Editing must not plant flags, spend stock or enlist carriers")
-	assert(game.road_draft==[start,bend,tip])
+	assert(game.road_draft==[start,half,bend,bend+G.SIDE,tip])
 	hit("undoroad")
-	assert(game.road_draft==[start,bend])
+	assert(game.road_draft==[start,half,bend,bend+G.SIDE])
+	press(KEY_BACKSPACE)
+	press(KEY_BACKSPACE)
 	press(KEY_BACKSPACE)
 	assert(game.road_draft==[start] and sim.s==before)
 	game.world_click(bend,false)
@@ -48,7 +65,7 @@ func run() -> void:
 	await frame("confirm")
 	hit("endroad")
 	assert(sim.s.markers.has(tip) and not sim.s.markers.has(bend))
-	assert(sim.s.links.has(G.edge(start,bend)) and sim.s.links.has(G.edge(bend,tip)))
+	assert(sim.s.links.has(G.edge(start,half)) and sim.s.links.has(G.edge(bend+G.SIDE,tip)))
 	assert(game.road_start<0 and game.tool=="" and game.selected==tip)
 	game.act("road")
 	game.world_click(home,false)
@@ -61,15 +78,15 @@ func run() -> void:
 	await frame("joined")
 	# A live edit on the route invalidates a preview without a partial road.
 	assert(not sim.Streets.extend(sim,[start],G.at(-1,0))) # Hall wall
-	var draft:Array=sim.Streets.extend(sim,[start],G.at(-2,-1))
-	assert(draft.size()>=3)
-	assert(sim.add_flag(draft[1])=="")
+	var draft:Array=sim.Streets.extend(sim,[start],G.at(-4,-2))
+	assert(draft.size()>=4)
+	assert(sim.add_flag(draft[2])=="")
 	var links:Dictionary=sim.s.links.duplicate()
 	assert(sim.lay_road(draft)!="" and links==sim.s.links)
-	assert(sim.remove_road(draft[1])=="")
+	assert(sim.remove_road(draft[2])=="")
 	game.reset_tools()
-	var building:=G.at(-3,0)
-	assert(sim.build(building,"lodge",false,G.SIDE)=="")
+	var building:=G.at(-4,0)
+	assert(sim.build(building,"well",false,G.SIDE)=="")
 	game.selected=start
 	game.act("cut")
 	await frame("clear")

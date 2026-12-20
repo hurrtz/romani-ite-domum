@@ -114,6 +114,14 @@ static func fits(town,cell:int,size:int,face:int) -> bool:
 
 const RING:=[2,2*G.SIDE,-2,-2*G.SIDE,G.SIDE+1,G.SIDE-1,1-G.SIDE,-1-G.SIDE]
 
+# A diagonal is a legal single road link too. No new flag may make
+# neighbouring endpoints, even if a longer route bends between them.
+static func spacing(s:Dictionary,cell:int) -> bool:
+	if not wilderness(s) or s.markers.has(cell):return true
+	for d in G.ROADS:
+		if s.markers.has(cell+d):return false
+	return true
+
 static func approach(s:Dictionary,cell:int,gate:int) -> bool:
 	# Shore buildings keep their slip at sea level, with steps up the bank.
 	return s.rise[gate]<=s.rise[cell]+6 or G.coast(s.land,cell)
@@ -132,7 +140,7 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		if land=="tree" or s.plots.has(n):limit=Size.SMALL
 		var step:int=s.rise[n]-h
 		if absi(step)>12 and not s.earth.has(cell):limit=mini(limit,Size.MEDIUM)
-		if approach(s,cell,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
 		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 	if not door:return Size.NONE

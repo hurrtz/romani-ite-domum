@@ -693,6 +693,10 @@ func act(command: String) -> void:
 		"plotflag":
 			if chosen_plot<0 or modal not in ["site","catalogue"]:return
 			var plot:=chosen_plot
+			var problem:=sim.Streets.flag_issue(sim,plot)
+			if problem:
+				tell(problem)
+				return
 			modal=""
 			reset_tools()
 			selected=plot
@@ -773,6 +777,7 @@ func act(command: String) -> void:
 			center = Lens.pos(selected)
 		"extend":
 			var start := selected
+			if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(start):return
 			act("road")
 			road_draft=[start]
 		"continuepath":
@@ -1064,6 +1069,7 @@ func road_click(cell:int) -> String:
 	if not sim.road_point(cell):return "Choose a clear plot in your territory"
 	var stop:int=sim.front(cell) if sim.s.sites.has(cell) else cell
 	if not road_draft:
+		if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(stop):return "Start at your own flag · F places a flag"
 		road_draft=[stop]
 		return ""
 	if stop==road_draft.back():return finish_road(road_draft)

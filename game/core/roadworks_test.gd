@@ -6,7 +6,32 @@ const G = Sim.G
 const Posts=Sim.Posts
 const Disk=preload("../storage/saves.gd")
 
+func spacing() -> void:
+	var sim:=Sim.new()
+	sim.begin_free(144,"shore")
+	var flag:=sim.front(G.HOME)
+	var track:=[flag,flag-1,flag-2,flag-3,flag-4]
+	for n in track:sim.s.land[n]=""
+	sim.refresh_land()
+	assert(not sim.lay_road(track.slice(1)).is_empty())
+	assert(not sim.lay_road(track.slice(0,2)).is_empty() and not sim.s.links)
+	assert(sim.lay_road(track)=="" and sim.s.markers.size()==2)
+	assert(sim.add_flag(track[1])!="" and sim.add_flag(track[3])!="")
+	assert(sim.add_flag(track[2])=="")
+	assert(sim.sections.ends[track[2]].size()==2)
+	for tick in 10:sim.advance()
+	for i in sim.sections.ends[track[2]]:
+		assert(sim.s.carriers[i].crew.size()==1)
+	assert(sim.lay_road([track[2],track[3],track[3]+G.SIDE])!="")
+	var edge:=G.at(-5,1)
+	sim.s.land[edge]=""
+	sim.refresh_land()
+	sim.territory.erase(edge)
+	assert(sim.lay_road([track[4],edge,edge-1])!="" and sim.add_flag(edge)!="")
+	print("PASS owned start, two-link minimum, flag spacing, splits, staffing, junction and border checks")
+
 func _init() -> void:
+	spacing()
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
 	var s:=sim.s

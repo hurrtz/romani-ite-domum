@@ -14,7 +14,7 @@ func _init() -> void:
 	assert(sim.build(A,"lodge",false,G.SIDE)=="")
 	assert(sim.remove_road(FLAG)=="")
 	assert(not s.sites.has(A) and not s.markers.has(FLAG))
-	assert(sim.pave(FLAG,sim.front(G.HOME))=="")
+	assert(sim.pave(sim.front(G.HOME),FLAG)=="")
 	for cell in [A,B]:
 		sim.put(cell,"lodge",true,true,FLAG-cell)
 		s.sites[cell].stock.grain=3

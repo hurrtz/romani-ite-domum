@@ -59,8 +59,9 @@ static func draw(on, cell: int) -> void:
 		return
 	on.button(Rect2(x,base+50,153,39),"Traffic","traffic",false,"Busy paths widen at 80% use over five minutes, then pave over twenty.","chart",15)
 	if not flagged:
-		on.button(Rect2(x,base+4,153,39),"Add flag","flag",true,"Split this road in two. Each load changes hands at the flag")
-		on.button(Rect2(x+161,base+4,153,39),"Build road","extend",false,"Start a path here","road",15)
+		var why:String=sim.Streets.flag_issue(sim,cell)
+		if why:on.centered(why,Rect2(x,base+4,314,39),15,on.FAINT)
+		else:on.button(Rect2(x,base+4,314,39),"Add flag","flag",true,"Split this road in two. Each load changes hands at the flag")
 	if flagged:
 		var trip:Dictionary=s.get("patrols",{}).get(cell,{})
 		if trip:
@@ -250,9 +251,10 @@ static func endpoint(on) -> void:
 	var below:bool=head.y<272. or (head.y<on.size.y-260. and head.y>=prev.y)
 	var y:=clampf(head.y+38. if below else head.y-261.,16.,on.size.y-215.)
 	var p:=Vector2(x,y)
-	on.window(Rect2(p,Vector2(524,199)),"Place a junction flag?" if joins else "Place the end flag?")
+	var why:String=on.sim.Streets.end_issue(on.sim,path)
+	on.window(Rect2(p,Vector2(524,199)),"Continue the road" if why else ("Place a junction flag?" if joins else "Place the end flag?"))
 	var detail:="Connect and split the existing road." if joins else "Finish this road or add another turn."
-	on.write("%d %s   ·   %s"%[path.size()-1,"section" if path.size()==2 else "sections",detail],x+24,y+97,16,on.IVORY)
+	on.write(why if why else "%d %s   ·   %s"%[path.size()-1,"section" if path.size()==2 else "sections",detail],x+24,y+97,16,on.IVORY)
 	on.button(Rect2(x+22,y+121,104,53),"Undo","undoroad",false,"Remove one section  ·  Backspace")
 	if not joins:on.button(Rect2(x+136,y+121,157,53),"Continue","continuepath",false,"Choose another turn   ·   R")
-	on.button(Rect2(x+303,y+121,199,53),"Place flag","endroad",true,"Finish the road   ·   F or Enter","pennant")
+	if not why:on.button(Rect2(x+303,y+121,199,53),"Place flag","endroad",true,"Finish the road   ·   F or Enter","pennant")

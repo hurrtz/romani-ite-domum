@@ -486,7 +486,7 @@ func landing(cell:int) -> Dictionary:
 		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true) if Lots.wilderness(s) else []
 		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
-		if footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
+		if not Lots.spacing(s,flag) or footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
 		if Lots.wilderness(s) and not Lots.approach(s,cell,flag):continue
 		for side in G.STEPS:
 			var home:int=flag+side
@@ -537,6 +537,11 @@ func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)
 	if line.is_empty():
 		return "No clear path between those plots"
+	if Lots.wilderness(s):
+		var road:=line.slice(int(s.sites.has(first)),line.size()-int(s.sites.has(last)))
+		if road.size()>1:
+			var why:=Streets.warning(self,road)
+			if why:return why
 	if Roadworks.crosses(closing,line):
 		return "Wait for the road to clear"
 	if line.size()<2 or (line.size()==2 and s.sites.has(first) and s.sites.has(last)):
@@ -567,8 +572,8 @@ func available(cell: int, good: String) -> int:
 func add_flag(cell: int) -> String:
 	if s.markers.has(cell):
 		return "There is already a flag here"
-	if not s.roads.has(cell) and not open_land.has(cell):
-		return "Choose open ground or a road"
+	var problem:=Streets.flag_issue(self,cell)
+	if problem:return problem
 	if closing and closing.cells.has(cell):
 		return "Wait for the road to clear"
 	s.roads[cell]=true
