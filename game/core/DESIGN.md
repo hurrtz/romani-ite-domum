@@ -280,7 +280,7 @@ The [plans](blueprints.gd) require medium foundations from three sections and la
 
 ## Local supply and combined arms
 
-**Decision · 2026-12-18.** [Village](village.gd) makes the second landing a single optional Hall cell. Seed [street reachability](grid.gd) at both Halls, including in the [road cut preview](roadworks.gd). Reachability from any Hall alone cannot prove two endpoints are connected. For two roots check the actual route, choose the shorter journey for storage and tools, and recall residents across a cut while their path still exists. Keep a tool pickup destination through collection. Each pack animal keeps its original home. This adds path comparisons only in settlements with two Halls.
+**Decision · 2026-12-20.** [Village](village.gd) appends each new landing to the ordered Hall list. Seed [street reachability](grid.gd) at every Hall, including in the [road cut preview](roadworks.gd). With multiple Halls, check the actual route between endpoints, choose the shortest connected journey for storage and tools and recall residents across a cut while their path still exists. Break ties in founding order. Each pack animal keeps its original home. The one-Hall case skips these extra path comparisons.
 
 [Assignments](assignments.gd) preserves seat zero at a barracks. The current class owns a weapon choice once seat one is called. [Economy](economy.gd) commits its kit and creates a single guard carrying that choice. [Residents](residents.gd) binds the trainee’s original identity. [Expedition](expedition.gd) constructs pairs from marching indices without reordering a custom selection. Equal experience favours complementary arms at muster. Old battles keep their original scoring by the absence of the paired field.
 
