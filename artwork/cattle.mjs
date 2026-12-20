@@ -5,13 +5,13 @@ import {palette} from './pixels.mjs'
 // Draw the far legs behind the belly. Feet share their contact plane
 // with the people and hooves on the road, at two pixels per world unit.
 const herds=[
-  '3e2230 672834 973f32 b95732 db8547 f9b569',
-  '41202e 6c3031 9d4228 c45f2e df8532 f8ae54',
-  '48302a 7a3826 a94c25 cd642a db9043 ffbd57',
-  '402837 70402f a15a30 c6803b e8aa53 ffdb82'
+  '30222b 463135 5c4039 81533d a17250 c3996b',
+  '41252c 643831 8a462d aa603b c6824d e4a665',
+  '402d27 664632 865837 9c7042 be8f4e e2b56f',
+  '402837 65432f 92663e b8874c d5a963 efcd86'
 ].map(palette)
-const ivory=palette('644050 a26450 bd8671 dcaa86 f8d597 fff1c7')
-const rose=palette('522733 983d3c d76658 f39370 ffc086')
+const ivory=palette('5a4446 8d6956 ae8e78 d1b295 ebd9b3 fff5d3')
+const rose=palette('4e2c36 81453d b67565 d89c85 eac49c')
 const horn=palette('4b2930 896249 d1ac78 ffd887 fff1c6')
 const eye=0x221b26
 
@@ -44,10 +44,11 @@ export function cow(s,nation,x,y,time,bow=0,steps=-1){
     function leg(front,near){
       const hip=front?13:-21
       const u=hip+(near?-4:front?7:4)
-      const beat=walk?(steps+(front?.25:0)+(near?0:.5))%1:0
+      const beat=walk?(steps+(front?.75:0)+(near?0:.5))%1:0
       const lift=walk?round(Math.max(0,-sin(beat*tau))*7*weight):0
       const rest=(near?2:-2)*(front?-1:1)
-      const stride=round(rest+(6*cos(beat*tau)-rest)*weight)
+      const reach=beat<=.5?5-20*beat:5*cos(beat*tau)
+      const stride=round(rest+(reach-rest)*weight)
       const a=u+stride,j=round(.195*a)+(near?1:-4)-lift
       const knee=u+round(stride*.42)+(front?1:-4)+(front?lift:0)
       const top=(front?shoulder:haunch)[1]+(near?5:-1)

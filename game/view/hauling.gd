@@ -103,19 +103,16 @@ static func track(p: Dictionary) -> Array:
 static func along(p: Dictionary,alpha: float) -> float:
 	return clampf((p.position-(1.0-alpha)*p.velocity)/(track(p).size()-1),0,1)
 
-# Hooves have their own slower rhythm. Measure a person's stride over
-# the whole road, independent of the current bearing or paving.
-static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
+# Count whole strides, even when a short spur interrupts a long road.
+static func stride(town,p: Dictionary,alpha: float,hoof_cycle:=0.) -> int:
 	if not p.velocity:
-		return 0 if mule else int((town.s.tick+alpha)*.32+p.badge)%8
+		return 0 if hoof_cycle else int((town.s.tick+alpha)*.32+p.badge)%8
 	var path:=track(p)
 	var u:=along(p,alpha)*(path.size()-1)
-	var phase:=roundi(u*8.*signf(p.velocity))
-	if not mule:
-		var step:=Way.CYCLE
-		if p.get("staff",[]):
-			step=Way.cycle(town.s.get("culture",0),Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()])
-		phase=Way.beat(path,u,p.velocity<0,step)
+	var step:=hoof_cycle if hoof_cycle else Way.CYCLE
+	if not hoof_cycle and p.get("staff",[]):
+		step=Way.cycle(town.s.get("culture",0),Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()])
+	var phase:=Way.beat(path,u,p.velocity<0,step)
 	return posmod(phase+int(p.badge%2)*4,8)
 
 static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) -> int:

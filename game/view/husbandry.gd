@@ -184,11 +184,13 @@ static func _flock(on, cell: int, p: Vector2) -> void:
 	var b: Dictionary = sim.s.sites[cell]
 	var t := clock(sim,cell,on.fraction)
 	var phase: float = t/sim.work_seconds(b)
-	var moving := phase<.22 or phase>.84
-	var patient := p+Vector2(20+6*cos(phase*TAU),15)
-	var f := int(t*7)%8
-	animal(on,2,int(on.elapsed*4+5)%8,p+Vector2(-19+sin(on.elapsed*.63)*4,12),.76,true)
-	animal(on,0 if moving else 2,f,p+Vector2(4+3*sin(on.elapsed*.59),8),.64)
+	# Graze in place. Only the sheep at the shears walks in and out.
+	var approach_sheep:=smoothstep(.01,.22,phase)-smoothstep(.84,.99,phase)
+	var moving:=approach_sheep>0. and approach_sheep<1.
+	var patient:=p+Vector2(26-12*approach_sheep,15)
+	var f:=roundi(approach_sheep*8.)%8 if moving else int(on.elapsed*2)%8
+	animal(on,2,int(on.elapsed*2+5)%8,p+Vector2(-19,12),.76,true)
+	animal(on,2,int(on.elapsed*1.6)%8,p+Vector2(4,8),.64)
 	if sim.Assignments.ready(b) and (b.progress>0 or sim.producing(cell)):
 		var place := p+Vector2(-3,21)
 		var approach := smoothstep(0,.27,phase)-smoothstep(.76,1,phase)
@@ -196,7 +198,7 @@ static func _flock(on, cell: int, p: Vector2) -> void:
 		var cutting := phase>.27 and phase<=.76
 		var pose := Pen.Pose.STIR if cutting else (Pen.Pose.LADEN if phase>.76 else Pen.Pose.WALK)
 		Workshop.hand(on,4,worker,pose,t,phase>.76,"wool" if phase>.76 else "")
-	animal(on,(0 if moving else 2)+int(phase>.62),f,patient,.96)
+	animal(on,(0 if moving else 2)+int(phase>.62),f,patient,.96,phase<.22 and moving)
 	if sim.Assignments.ready(b) and phase>.27 and phase<.76:
 		var grip := patient+Vector2(-7+3*sin(t*6),-10)
 		var span := 2+sin(t*12)

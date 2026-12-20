@@ -80,22 +80,28 @@ for(let i=0;i<64;i++)furrows(field.frame(i),i)
 field.save('furrows')
 
 const animals=new FaunaGrid(64,64,8,10,[32,46])
-const fleece=palette('382837 6a4940 936456 b38b6d cda281 edc69b ffe2b3 fff5d4')
-const apricot=palette('492535 733029 9e3b24 c75020 e77222 ffaa38 ffcc5a ffea92')
+const fleece=palette('372934 57413e 856853 a88460 c0a27d e1c79e f2e1be fff6dc')
+const apricot=palette('492535 672d25 823429 a04c2b b66732 d5893a efad50 ffea92')
 
 function sheep(s,f,sheared,grazing){
   const turn=f*Math.PI/4
   const z=grazing?0:round(.6*Math.sin(turn*2))
-  const y=-11+z
-  const neck=grazing?round(4+3.3*Math.sin(turn)):0
-  s.ellipse(1,0,14,4,0x152e28,101)
-  for(const d of [-1,1])for(const side of [-1,1]){
-    const x=d*6+side*2
-    const t=turn+(d*side===1?0:Math.PI), toe=grazing?x:x+round(2*Math.cos(t))
-    const end=side-1-(grazing?0:Math.max(0,round(Math.sin(t)*3)))
-    s.line(x,y,toe,end,ink);s.line(x-1,y,toe-1,end,ink)
-    s.line(x,y,toe,end-2,side>0?fleece[2]:ink);s.dot(toe+1,end,ink)
-    s.line(x-.5,y,toe-.5,end-1,side>0?fleece[3]:fleece[1]);hoof(s,toe,end,side>0)
+  const y=-15+z
+  const neck=grazing?[0,2,6,9,10,9,7,3][f]:0
+  s.ellipse(1,0,14,3,0x152e28,101)
+  for(const side of [-1,1])for(const d of [-1,1]){
+    const x=d*6-side*1.25
+    const phase=(f+(d>0?0:2)+(side>0?0:4))%8
+    const step=grazing?side*d:[3,1.5,0,-1.5,-3,-3,0,3][phase]
+    const lift=grazing?0:[0,0,0,0,0,1,3,2][phase]
+    const toe=x+step,end=side-1-lift,knee=x+d*(d<0?2:lift)+step*.4
+    for(const j of [-1,-.5,0,.5,1]){
+      const tone=Math.abs(j)===1?ink:fleece[side>0?2:1]
+      s.line(x+j,y,knee+j,-6-lift,tone)
+      s.line(knee+j,-6-lift,toe+j,end-1,tone)
+    }
+    s.line(x-.5,y,knee-.5,-6-lift,side>0?fleece[4]:fleece[2])
+    s.dot(knee,-6-lift,fleece[5]);hoof(s,toe,end,side>0)
   }
   s.ellipse(0,y+1,10,sheared?5:7,ink)
   s.ellipse(0,y,9,sheared?4:6,fleece[sheared?3:4])
@@ -126,19 +132,26 @@ function sheep(s,f,sheared,grazing){
     }
   }
   s.ellipse(-10,y-2+z,2,2,fleece[3]);s.ellipse(-11,y-3+z,2,2,fleece[6])
-  const h=y-2+neck
-  s.ellipse(10,h,5,6,ink);s.ellipse(11,h-1,4,4,0x5c3c39)
-  s.ellipse(14,h+3,3,2,ink);s.line(12,h+3,15,h+3,0xa26b58)
-  s.ellipse(14,h+3,2.25,1.5,0xa36c55)
-  s.dot(13,h+3,ink);s.dot(15,h+3,ink)
-  s.line(11,h+3.5,13,h+4,fleece[1])
-  s.line(11,h-1.5,14,h-2.5,fleece[3])
-  s.ellipse(12.5,h-.75,1,1,0x221f30);s.dot(12,h-1.5,0xffffce)
-  s.ellipse(9,h-5,5,3,fleece[4]);s.ellipse(9,h-6,4,2,fleece[7])
-  s.ellipse(7,h-1+(f===2?1:0),3,2,ink);s.line(5,h-2,8,h-1,0xb36d57)
-  s.line(6,h+5,9,h+5,0xb53429);s.line(6,h+4.5,9,h+4.5,0xd55928)
-  s.poly([[8,h+5],[9,h+5],[10,h+7.5],[7,h+7.5]],0xe5a731,0x793f19)
-  s.dot(8,h+6.5,0xffee8e);s.dot(8.5,h+8,ink)
+  const h=y-1+neck,x=11+neck*.23
+  s.poly([[6,y-3],[x+2,h-2],[x+1,h+5],[x-3,h+4],[5,y+4]],fleece[1],ink)
+  s.poly([[8,y-2],[x,h-5],[x+3,h-3],[x+4,h+1],[x+4,h+4],[x+2,h+5],[x-2,h+3],[7,y+3]],0x59423e,ink)
+  s.line(x+2,h-2,x+3,h+2,fleece[2])
+  s.ellipse(x+3,h+4,2,1.5,ink);s.line(x+2,h+3,x+4,h+3,0x936b5f)
+  s.dot(x+3,h+3,ink)
+  s.line(x+.5,h-2,x+2,h-2.5,fleece[3])
+  s.ellipse(x+1,h-.75,1,1,0x221f30);s.dot(x+.5,h-1,0xffffce)
+  const tip=h+(f===2?1:-1)
+  s.poly([[x,h-3],[x-6,tip-1],[x-5,tip+1],[x-2,h]],fleece[1],ink)
+  s.line(x-5,tip,x-2,h-1,0xab7058)
+  for(const [u,v] of [[-3,-3],[-1,-3.5],[1,-3.5],[2.5,-3],[-1,-5]]){
+    s.ellipse(x+u,h+v,1.5,1.5,fleece[4])
+    s.ellipse(x+u-.25,h+v-.5,1.3,1.1,fleece[6])
+    s.line(x+u-.5,h+v-1,x+u,h+v-1.5,fleece[7])
+  }
+  const knot=y+4+neck*.39
+  s.line(6,knot,10,knot,0xaa3e2e);s.line(6,knot-.5,10,knot-.5,0xd55928)
+  s.poly([[8,knot],[9,knot],[10,knot+2.5],[7,knot+2.5]],0xe5a731,0x793f19)
+  s.dot(8,knot+1.5,0xffee8e);s.dot(8.5,knot+3,ink)
 }
 
 function hen(s,f,white){
@@ -161,17 +174,20 @@ function hen(s,f,white){
     s.ellipse(-3+i*.8,-7.4+i*.25,1.5,1.5,c[5])
     s.line(-4+i,-7.5+i*.25,-2+i,-7.5+i*.25,c[6])
   }
-  const x=4+round(lean*.61),y=-10+lean*2
+  const x=4+round(lean*.8),y=-11+lean*2
+  s.poly([[0,-8],[x-1,y-1],[x+1,y+1],[4,-3],[2,-3]],c[4],ink)
+  s.line(2,-7,x,y,c[6])
   s.ellipse(x,y,3,3,ink);s.ellipse(x,y,2,2,c[6])
   s.poly([[x+2,y],[x+5,y+1],[x+2,y+2]],apricot[6],apricot[2])
   s.ellipse(x+1.5,y+2.25,1,1.4,0xc63523)
   s.ellipse(x+1,y,.65,.65,ink);s.dot(x+.5,y-.5,0xfffedd)
-  s.rect(x-1,y-4,3,2,0xd53524);s.dot(x+1,y-5,0xff7050)
+  for(const j of [-1,0,1])s.ellipse(x+j,y-3-(j===0?.75:0),.8,1.25,0xc03929)
+  s.line(x,y-4.5,x+1,y-4,0xff8261)
 }
 function gull(s,f){
   const phase=f*Math.PI/4
   const lift=round(8*Math.sin(phase))
-  const far=round(9*Math.cos(.83+phase))
+  const far=round(-11*Math.sin(phase-.65))
   for(let side of [-1,1]){
     const wing=[[0,-2],[side*7,-lift-3],[side*11,-lift-2],[side*19,far-1],[side*10,1-lift],[side*2,2]]
     s.poly(wing,0xd8ded2,0x283c4d)

@@ -267,3 +267,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Wildlife on the projected ground
 
 **Decision · 2026-12-20.** Measure a [roaming step](fauna.gd) in the camera bearing, with a different contact path for travel towards and away from the viewer. Stags and hinds take four strides and hares bound three times on a crossing. [The drawings](../../artwork/wildlife.mjs) pull a planted hoof back by the projected distance of one frame. Sixteen poses retain a little rounding. Keep the hunter’s running row separate. Offset browsing by the home plot so the herd does not bow in unison. The [crossing checks](fauna_test.gd) follow every bearing and a saved herd.
+
+## Stock on the move
+
+**Decision · 2026-12-20.** [Pack animals](pack.gd) take a stride every 48 source pixels of horizontal motion on a diagonal lane. Use the same accumulated ground distance as for people at the scale of the young or adult animal. The same four poses in bearing remain approximations on straight north and east roads. [Checks](pack_test.gd) cover forward and reverse travel across a plot boundary. [Sheep](husbandry.gd) graze where they stand and walk to the shears before the blade moves.

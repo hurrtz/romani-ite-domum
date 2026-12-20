@@ -6,6 +6,14 @@ const Life = preload("life.gd")
 
 func run() -> void:
 	start()
+	for leading in [false,true]:
+		var scale:=Pack.SMALL if leading else Pack.GROWN
+		var distance:=3.*scale*Pack.Pen.Frames.SMALL
+		var path:=[G.HOME,G.HOME+1,G.HOME+2]
+		for step in floori(2.*G.HALF.x/distance):
+			var u:float=step*distance/G.HALF.x
+			assert(Pack.Haul.Way.beat(path,u,false,Pack.cycle(leading))==step%8)
+			assert(Pack.Haul.Way.beat(path,u,true,Pack.cycle(leading))==posmod(-step,8))
 	var touched := 0
 	var max_gap := 0.0
 	for n in 4:

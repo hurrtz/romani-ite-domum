@@ -2,7 +2,7 @@ import {palette} from './pixels.mjs'
 
 // The halter, stride and pack are shared between the stables and working roads.
 const {PI,round,sin,cos}=Math
-const [ink,black,shade,bay,rust,dun,fawn,cream,sun]=palette('251f2b 472332 612b32 7f3c30 a65032 c86c3b e49955 f4c380 ffe9a6')
+const [ink,black,shade,bay,rust,dun,fawn,cream,sun]=palette('29202a 3a2931 503633 694840 86604a a37956 bf9668 e3c9a1 fff0cd')
 const [night,strap,sea,wave,foam]=palette('182238 164659 1e787f 48b2ac a0f0ca')
 const [bronze,brass,gold]=palette('895128 de8730 ffd369')
 const [wine,red,lacquer]=palette('732036 bb2c2d ff6844')
@@ -48,9 +48,9 @@ export function mule(s,dir,frame,saddled=true){
     const base=front?14:-18,d=near?-1:1
     const x=base+d*up*4
     const phase=(f+(front?0:2)+(near?0:4))%8
-    const offset=rest?(front?1:-1)*d*2:[8,4,0,-4,-8,-6,0,6][phase]
-    const rise=rest?0:[0,0,0,0,0,6,9,5][phase]
-    const foot=reach(x+offset,(near?0:-8)+round((x+offset)*up*.23)-rise)
+    const offset=rest?(front?1:-1)*d*2:[12,6,0,-6,-12,-9,0,9][phase]
+    const rise=rest?0:[0,0,0,0,0,5,8,4][phase]
+    const foot=reach(x+offset,(near?0:-8)+round((x*.23+offset*.5)*up)-rise)
     const hip=add(spine(x,-28),0,near?2:-4)
     const wrist=reach(foot[0]-1+rise*.14,foot[1]-5)
     const knee=add(mid(hip,wrist,.48),front?rise*.86+2:-rise*.48-3,-1)
@@ -131,7 +131,7 @@ export function mule(s,dir,frame,saddled=true){
       if(j%2)stripe(add(a,-3,-3),add(a,-1,0),bay)
     }
     for(const i of [1,-1]){
-      const twitch=round(2*cos(time*(rest?1:2)+i*1.1))
+      const twitch=rest?round(2*cos(time+i*1.1)):i===-1&&f===5?-2:0
       const outside=i===1
       const u=outside?1:-6,v=outside?-5:-7
       const ear=outside?4+twitch:round(-7-4*bow+twitch)
@@ -139,7 +139,7 @@ export function mule(s,dir,frame,saddled=true){
       const knot=[u,v],tip=[u+ear,v-len]
       paint([[u-2,v+2],[u-3+ear*.5,v-len*.55],[tip[0]-1,tip[1]+3],tip,[tip[0]+2,tip[1]+1],[u+ear*.5+3,v-len*.61],[u+3,v+1]],bay,ink)
       trace([tip[0],tip[1]+3],knot,dun)
-      trace([tip[0]-1,tip[1]+5],[u,v-1],rear?shade:0xd7745b)
+      trace([tip[0]-1,tip[1]+5],[u,v-1],rear?shade:0xac6454)
       trace([tip[0],tip[1]+2],[tip[0]+2,tip[1]+5],fawn)
     }
     const a=xy(2,-7),muzzle=xy(round(13-bow),round(9+3*bow))

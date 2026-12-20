@@ -9,6 +9,14 @@ const KNOT = preload("../art/tether.gd")
 const DRIVERS = preload("../art/drivers_atlas.gd")
 const Freight = preload("freight.gd")
 
+const SMALL:=.68
+const GROWN:=.84
+
+# The hoof retreats six atlas pixels per frame at half-size. Turn
+# the horizontal component back into distance along the ground.
+static func cycle(leading:bool) -> float:
+	return 6.*8.*.5*(SMALL if leading else GROWN)*Pen.Frames.SMALL*sqrt(2.)
+
 static func turn(v: Vector2) -> int:
 	return int(v.x<0)+2*int(v.y<0)
 
@@ -27,7 +35,7 @@ static func rig(s: Dictionary,id: int,angle: int,driver: int,gait: int,flip: int
 	var index: int=(s.culture*12+id%12)*96+driver
 	var bone:=24*angle+gait
 	return {"row":angle+(4 if harness and not leading else 0),"frame":gait,
-		"scale":.68 if leading else .84,"leading":leading,"flip":flip,
+		"scale":SMALL if leading else GROWN,"leading":leading,"flip":flip,
 		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[bone],"nose":KNOT.MUZZLE[bone]}
 
 static func tend(s: Dictionary, person: Dictionary, animal: Dictionary, offset: Vector2, act: int) -> Dictionary:
@@ -38,14 +46,15 @@ static func tend(s: Dictionary, person: Dictionary, animal: Dictionary, offset: 
 static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> Dictionary:
 	var s: Dictionary=town.s
 	var dir:=turn(v)
-	var gait:=Haul.stride(town,p,alpha,true)
+	var leading:=Haul.goods(s,p)=="mule"
+	var gait:=Haul.stride(town,p,alpha,cycle(leading))
 	if p.mule and p.staff.is_empty():
 		return rig(s,p.pack,dir,0,gait,1,false,p.get("harness",false))
 	var before:=signf(offset.x)!=signf(v.x)
 	var driver:=64+dir+(0 if before else 4)
 	if p.velocity:
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
-	var result:=rig(s,p.staff[0],dir,driver,gait,1,Haul.goods(s,p)=="mule",p.get("harness",false))
+	var result:=rig(s,p.staff[0],dir,driver,gait,1,leading,p.get("harness",false))
 	# A mule has its own four hoof cycles. The person leading it faces
 	# along the road, even on a head-on approach to a flag.
 	var facing:=Pen.Face.of(v)
