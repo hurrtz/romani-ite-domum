@@ -325,9 +325,16 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
 		button(Rect2(x+580,y+342,46,38),"+","squad/1")
 		var risk:int=state.exposed(sim.s).size()
-		var advice:="First to three rounds wins. A victory earns 4 XP per participant."
-		if risk:advice="Risk of capture   ·   %d garrison%s will be empty."%[risk,"" if risk==1 else "s"]
+		var advice:="Victory earns 4 XP per soldier."
+		if risk:advice="Capture risk   ·   %d empty post%s"%[risk,"" if risk==1 else "s"]
 		write(advice,x+27,y+406,15,ORANGE if risk else IVORY)
+		var total:int=state.maximum()
+		var steps:=mini(total,4)
+		var w:=294./steps
+		for i in range(1,steps+1):
+			var count:=floori(float(i*total)/steps)
+			var label:="All" if count==total else str(count)
+			button(Rect2(x+338+(i-1)*w,y+388,w-6,33),label,"party/%d"%count,state.squad==count,"Select %d of %d guards"%[count,total],"",15)
 		button(Rect2(x+26,y+431,239,46),Book.quantity("ration",state.squad),"stock/ration",false,"Follow this supply","ration")
 		button(Rect2(x+278,y+431,348,46),"Review expedition","send",true)
 

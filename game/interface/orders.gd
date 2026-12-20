@@ -200,6 +200,9 @@ func handle(game, action: String, arg: String) -> void:
 				if approach in ["battle","offer"]:departure(sim,post)
 		"company":
 			if game.modal=="battle":company_page=posmod(company_page+int(arg),maxi(1,ceili(people.size()/float(PAGE))))
+		"party":
+			if approach=="battle" and game.modal=="council" and maximum()>0:
+				squad=clampi(int(arg),1,maximum())
 		"squad":
 			if maximum()>0:squad=clampi(squad+int(arg),1,maximum())
 		"crew":

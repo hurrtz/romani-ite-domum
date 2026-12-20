@@ -48,7 +48,11 @@ func run() -> void:
 	veteran.xp=0
 	hit("review")
 	await frame("change-size")
-	hit("squad/1")
+	for n in [1,3,4,6]:
+		hit("party/%d"%n)
+		assert(game.council.squad==n)
+	hit("squad/-1")
+	assert(game.council.squad==5)
 	hit("squad/1")
 	hit("send")
 	await frame("both-exposed")

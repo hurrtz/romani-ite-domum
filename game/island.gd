@@ -632,7 +632,7 @@ func act(command: String) -> void:
 		"change","depart","reserve","page","relieve":
 			if not read_only():
 				council.change_watch(self,parts[0],arg)
-		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","company","crew","review","strongest","recruits","send","recall":
+		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","party","company","crew","review","strongest","recruits","send","recall":
 			if not read_only():
 				council.handle(self,parts[0],arg)
 		"inquiry": inquiry.open(self)
