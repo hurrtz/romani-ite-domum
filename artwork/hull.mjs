@@ -33,7 +33,7 @@ export function model(s,heritage,type) {
 
 export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
   const small=type<=2||type===8, merchant=type===3||type===4, large=type>=5&&type<=7
-  const build=type===5?progress:1
+  const build=type===5||small?progress:1
   const rigged=type===6?progress:1, unfurled=type===7?progress:1
   const bare=type===5||rigged<.045, furled=[0,2,4,6,8].includes(type)
   const size=small?35:merchant?53:preview?52:69
@@ -127,7 +127,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
     line(a-2,0,ridge+1,b+2,0,ridge+1,gold)
   }
 
-  if(build>.9)steering(s,at,plank,edge,size,small,colour)
+  if(build>.9&&!small)steering(s,at,plank,edge,size,small,colour)
   let outside
   if(!bare){
     if(cabin && rigged>.075)cabinHouse()
@@ -196,7 +196,7 @@ export function hull(s,heritage,type,angle,frame,preview=false,progress=1){
       s.ellipse(x+1,y-2,3,3,ink);s.ellipse(x+1,y-2,2,2,gold)
     }
   }
-  const tie=bare?null:rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview,rigged,unfurled})
+  const tie=bare||small?null:rig({s,heritage,type,frame,at,edge,size,beam,height,colour,small,merchant,large,furled,preview,rigged,unfurled})
   if(outside)outside()
   return tie
 }

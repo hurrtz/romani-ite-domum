@@ -101,7 +101,7 @@ const SOUNDS := {
 	"loom":[["cloth",.12,1.12,.87]],
 	"mill":[["mill",.18,1.48,.9]],
 	"farm":[["cloth",.36,1.9,.61]],
-	"pier":[["sail",.12],["water",.38],["water",.535],["sail",.67]],
+	"pier":[["water",.38],["water",.535]],
 	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.82],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
 	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],

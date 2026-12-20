@@ -63,35 +63,57 @@ function reel(s,origin,near,angle,landing,at,culture,f){
   grip(s,p,skin)
 }
 
-// The two halves of one cast use sixteen poses. Pull the rod back as
-// the float rises, then turn the wrists towards the onboard basket.
+// Both blades turn about a pin in the gunwale. The far shaft runs
+// behind the sitter and the near one crosses over the finished rail.
+function oar(s,at,side,hand,frame){
+  const u=frame*tau/8
+  const pin=at(-8,side*12,14)
+  const lift=Math.max(0,-sin(u))
+  const tip=at(-8+17*cos(u),side*(37-5*cos(u)**2),.5+7*lift)
+  const edge=point(pin,tip,.71)
+  const wood=(a,b)=>{
+    for(const [dy,c] of [[1.5,ink],[1,cedar],[.5,oak],[0,gold],[-.5,dark]])line(s,offset(a,dy),offset(b,dy),c)
+  }
+  wood(hand,pin)
+  wood(pin,tip)
+  const depth=lift>.6?1:2
+  s.poly([offset(edge,-1),offset(tip,-depth),offset(tip,depth),offset(edge,1)],oak,ink)
+  line(s,offset(edge,-.5),offset(tip,-.5),gold)
+  s.ellipse(...pin,1,1,dark)
+  s.dot(...offset(pin,-1),light)
+  if(lift<.17)for(let i=0;i<5;i++){
+    const [x,y]=tip
+    line(s,[x+i*2-5,y+2+i%2],[x+i*2-3,y+1+i%2],i%2?0x84e8de:0xfffce4,217)
+  }
+}
+
 export function skiff(s,culture,type,at,frame){
-  const f=type===8?frame+8:frame
   bench(s,at)
   if(!type)return
   const origin=at(-14,2,7).map(round)
   const cast=type===2||type===8
+  // Use the same seated reach and pull for the handles as for landing
+  // the catch. Both motions keep the fisher planted on the aft thwart.
+  const f=cast?(type===8?frame+8:frame):[10,10,11,12,13,14,15,9][frame]
   const out=ease(0,3,f),pull=ease(9,13,f),land=ease(10,15,f)
   const heave=pull-ease(13,16,f)
-  const beat=frame*tau/8
+  const beat=f*tau/8
   const angle=.29+(1-out)*.72+.65*heave+.03*cos(beat)
-  const near=cast?[round(4+3*out-3*heave),round(-15-6*heave+sin(beat))]:[-4,-13+round(sin(beat))]
-  const far=cast?[near[0]+round(cos(angle)*5),near[1]-round(sin(angle)*5)]:[7,-18+round(cos(beat))]
-  const lean=cast?2*out-4*heave:sin(beat)*.6
+  const near=[round(4+3*out-3*heave),round(-15-6*heave+sin(beat))]
+  const far=[near[0]+round(cos(angle)*5),near[1]-round(sin(angle)*5)]
   const [x,y]=origin
-  const tiller=at(-31,5,16)
   const start=[x+near[0],y+near[1]]
   const end=[x+far[0],y+far[1]]
-  if(!cast)line(s,end,at(7,0,34),light)
-  place(s,x,y,()=>worker(s,culture,1,0,poses.stir,frame,false,{
-    sit:true,near,far,lean:round(lean),dip:cast?round(-heave):0,nod:0,raised:true
+  if(!cast)oar(s,at,-1,end,frame)
+  place(s,x,y,()=>worker(s,culture,1,0,poses.stir,f%8,false,{
+    sit:true,near,far,lean:round(2*out-4*heave),dip:round(-heave),nod:0,raised:true
   }))
-  // Cast over the near side, over the gunwale and in front of the sail.
   if(cast)return ()=>reel(s,origin,near,angle,land,at,culture,f)
-  for(let i=0;i<4;i++)line(s,offset(tiller,i*.5),offset(start,i*.5),[gold,oak,cedar,ink][i])
-  line(s,end,at(1,6,13),hemp)
-  grip(s,start,complexion(culture,1))
-  grip(s,end,complexion(culture,1),false)
+  return ()=>{
+    oar(s,at,1,start,frame)
+    grip(s,end,complexion(culture,1),false)
+    grip(s,start,complexion(culture,1))
+  }
 }
 
 export function hamper(s,at){

@@ -9,7 +9,7 @@ const BUILD=preload("../art/shipbuilding_atlas.gd")
 const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
-enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK, REEL }
+enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK, REEL, LIGHT_HULL }
 const CAST_START := .35
 const CAST_END := .66
 const CATCH := int(Activity.Book.RECIPES.pier.units)
@@ -67,7 +67,7 @@ static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, al
 	var p := route[0]+route[1]*distance
 	p += Vector2(sin(elapsed*1.6),cos(elapsed*2.7)*1.5)
 	var velocity := sin(PI*distance) if town.producing(cell) else 0.0
-	# A fisher drifts back on the current after taking the catch.
+	# Back water on the way home, keeping the berth on the same side.
 	return [p.y,"skiff",p,stage,heading,velocity,phase]
 
 static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, movement: float, alpha: float) -> void:
@@ -209,6 +209,8 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var face := Vector2(-1 if axis.x<0 else 1,1)
 	var down := int(axis.y>=0)
 	var frame := int(clock*6)%8
+	if stage==Stage.SKIFF:
+		frame=posmod(floori(clock*32.)*(1 if obj[6]<CAST_START else -1),8)
 	var landing := fishing(obj[6]) if small else 0
 	if stage==Stage.CAST:
 		var action := mini(landing,CATCH*16-1)%16
