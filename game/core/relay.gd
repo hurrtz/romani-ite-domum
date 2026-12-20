@@ -389,7 +389,7 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	if p.get("harness",false):
 		pace *= 1.15
 	if p.loaded:
-		pace *= 1.0-.05*(hands(s,p)-1)
+		pace *= 1.0-.05*maxi(0,hands(s,p)-1)
 	var backward: bool=not p.forward if p.loaded else index<p.position
 	var reach:=stride(pace,G.tempo(s,line,backward))
 	var start: float=p.position
@@ -414,7 +414,7 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 			var orders:=FlagStore.manifest(p)
 			for i in range(1,orders.size()):
 				if not gap or i%2==0:pickup(s,s.freight[orders[i]])
-		p.wait = hands(s,p)+gap
+		p.wait = maxi(1,hands(s,p))+gap
 		return
 	var target:=index
 	while reach>0.:

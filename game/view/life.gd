@@ -409,7 +409,8 @@ func _draw() -> void:
 				lagging[person.id]=true
 			stance.feet[i]=foot
 			p+=foot
-		p/=stance.feet.size()
+		if stance.feet:p/=stance.feet.size()
+		else:p=stance.centre
 		if person.mule and stance.animal.is_finite():
 			stance.animal=follow(-1-person.pack,stance.animal,pace)
 		Doors.approach(arrivals,model,person,p,fraction)
@@ -431,9 +432,12 @@ func _draw() -> void:
 				var foot:=follow(-1-animal.id,stance.train[i],pace)
 				var axis:Vector2=stance.directions[i]
 				var gait:int=posmod(pose.frame+3*(i+1),8) if person.velocity else pose.frame
-				var tack:=Pack.rig(model.s,person.staff[0],Pack.turn(axis),0,gait,1,false,animal.tack)
+				var tack:=Pack.rig(model.s,animal.id,Pack.turn(axis),0,gait,1,false,animal.tack)
 				tack.animal_index=i+1
 				objects.append([foot.y,"mule",foot,person,axis,tack])
+			if not hands:
+				carriers[person.id]=mule
+				continue
 			if indoors<0:objects.append([maxf(mule.y,layer)+.1,"rope",p,mule,pose])
 		if indoors>=0 and hands==1:continue
 		carriers[person.id] = p
@@ -627,6 +631,7 @@ static func road_direction(person: Dictionary, alpha: float) -> Vector2:
 	return Vector2.from_angle(lerp_angle(a.angle(),b.angle(),t))
 
 static func team_offset(person: Dictionary,town,alpha:=1.0) -> Vector2:
+	if person.mule and person.has("staff") and not person.staff:return Vector2.ZERO
 	var path:=Haul.track(person)
 	var v:=road_direction(person,alpha)
 	var at_start:bool=town.s.sites.has(path.front())
@@ -657,7 +662,7 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	var count:=Haul.hands(s,person)
 	var axis:=road_direction(person,alpha)*(1. if person.forward else -1.)
 	var animal:=centre-team_offset(person,town,alpha) if has_animal(person,town) else Vector2.INF
-	var feet:=Freight.formation(centre,axis,count)
+	var feet:=Freight.formation(centre,axis,count) if count else []
 	if not person.mule and animal.is_finite():
 		var shift:=Freight.transfer(s,person,alpha)
 		animal=animal.lerp(Vector2(shift.x,shift.y+7),shift.z)
@@ -674,10 +679,11 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 			var anchor:=Lens.pos(cell)+Errands.stop(s,member,cell,road)
 			feet[i]=anchor.lerp(feet[i],group)
 			centre+=feet[i]
-		centre/=float(count)
+		if count:centre/=float(count)
 		if person.mule:
 			var tether:=Lens.pos(cell)+Errands.stop(s,s.mules[person.pack],cell,road)
 			animal=tether.lerp(animal,group)
+	if not count:centre=animal
 	var train:=[]
 	var directions:=[]
 	# Keep the animals in a fixed order on the centre line, including
@@ -715,6 +721,7 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 	var size:=Haul.hands(town.s,person)
 	if not town.s.sites.has(cell):
 		var foot:=Freight.footing(town.s,person,cell,road,size>1)
+		if not size:return foot if foot.is_finite() else v.normalized()*Freight.REACH
 		if person.mule and foot.is_finite():
 			# The handler goes to the pile. The animal stands on the
 			# same street, a rein's length from the handler.

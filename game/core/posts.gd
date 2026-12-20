@@ -129,7 +129,7 @@ static func staff(town) -> void:
 			lane.finishing=true
 		lane.last=s.tick
 		# The oldest load decides where a free crew goes next.
-		if not calls.has(lane.id) and not p.has("staff"):
+		if not p.mule and not calls.has(lane.id) and not p.has("staff"):
 			var spot:=base(s,p,q)
 			if not p.mule and road(s,p):
 				for stop in [p.line.front(),p.line.back()]:
@@ -196,7 +196,7 @@ static func settle(town, calls: Dictionary) -> void:
 
 static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	var s: Dictionary=town.s
-	var n:=1
+	var n:=0 if p.mule else 1
 	var lane:=p
 	var cell:=base(s,p,q)
 	var free:=waiting(s,lane,cell)
@@ -216,7 +216,7 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 			return false
 		PackTrains.start_trip(s,p)
 	p.forward=town.Relay.forward(q,p.line)
-	p.staff=[free.front()]
+	p.staff=free.slice(0,n)
 	p.post=base(s,p,q)
 	for i in n:
 		var member: Dictionary=s.people[p.staff[i]]
@@ -353,7 +353,7 @@ static func stand_down(town, p: Dictionary) -> void:
 	if p.has("trip"):
 		p.position=float(p.line.size()-1 if p.forward else 0)
 		p.erase("trip")
-	var owner:=of(s,p.staff[0])
+	var owner:=of(s,p.staff[0]) if p.staff else p
 	if owner:owner.last=s.tick
 	p.erase("staff")
 	p.erase("post")

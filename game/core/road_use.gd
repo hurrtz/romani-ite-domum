@@ -26,6 +26,7 @@ static func label(lane:Dictionary) -> String:
 
 static func observe(town,lane:Dictionary) -> void:
 	var active:bool=lane.job>=0 or lane.wait>0
+	if lane.has("pack") and town.s.mules[lane.pack].phase=="post":active=true
 	var staffed:=active
 	if not active:
 		for id in lane.crew:

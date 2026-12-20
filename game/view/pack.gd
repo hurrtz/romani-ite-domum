@@ -39,6 +39,8 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var s: Dictionary=town.s
 	var dir:=turn(v)
 	var gait:=Haul.stride(town,p,alpha,true)
+	if p.mule and p.staff.is_empty():
+		return rig(s,p.pack,dir,0,gait,1,false,p.get("harness",false))
 	var before:=signf(offset.x)!=signf(v.x)
 	var driver:=64+dir+(0 if before else 4)
 	if p.velocity:
@@ -101,6 +103,9 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	if p.loaded and not rig.leading:
 		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
 		Freight.bridle(on,-offset,rig)
+	if p.staff.is_empty():
+		Pen.Frames.transform(on,Vector2.ZERO)
+		return
 	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
 	cord(on,rig.hand,anchor(-offset,rig,rig.ring,on))
 	Pen.Frames.patch(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))

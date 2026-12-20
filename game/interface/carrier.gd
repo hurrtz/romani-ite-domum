@@ -7,6 +7,10 @@ const Freight = preload("../view/freight.gd")
 const Pack = preload("../view/pack.gd")
 const Relay = preload("../core/relay.gd")
 
+static func label(on,p:Dictionary) -> String:
+	if p.staff:return on.person_name(p.staff[0])
+	return "%d mules"%(1+p.train.size()) if p.has("train") else "Pack mule"
+
 static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.job<0:
 		if p.wait>0:
@@ -17,7 +21,7 @@ static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.wait:
 		return "Loading" if p.mule else "Lifting"
 	if p.mule:
-		return "Leading the mule"
+		return "On the road"
 	if s.freight[p.job].good=="mule":
 		return "Taking a mule"
 	return "Carrying together" if Relay.hands(s,p)>1 else "On the road"

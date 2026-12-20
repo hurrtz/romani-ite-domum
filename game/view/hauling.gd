@@ -47,6 +47,7 @@ static func outside(s: Dictionary,p: Dictionary,second:=false, animal_index:=0) 
 # Only the person nearest the door goes inside. The hands at the other
 # end of a shared load wait just outside, as does a tethered mule.
 static func inside(s: Dictionary,p: Dictionary,alpha: float) -> int:
+	if hands(s,p)==0:return -1
 	if collecting(s,p):
 		if not p.velocity or absf(p.velocity)*(1.0-alpha)<.034:
 			return hands(s,p)-1

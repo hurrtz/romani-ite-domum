@@ -175,7 +175,7 @@ static func direct(on, lane: Rect2, step: Dictionary) -> void:
 		if load.runner>=0:
 			var person: Dictionary=s.carriers[load.runner]
 			Carrier.portrait(on,person,badge,Carrier.Relay.hands(s,person))
-			status=on.person_name(person.staff[0])+"   ·   "+Carrier.status(s,person)
+			status=Carrier.label(on,person)+"   ·   "+Carrier.status(s,person)
 		else:
 			Pen.mover(on,Pen.FLAGS,s.culture,2,badge,1.4)
 			Pen.icon(on,load.good,badge+Vector2(-12,-11),24)

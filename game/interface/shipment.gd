@@ -128,7 +128,7 @@ static func delay(town, id: int) -> Dictionary:
 	var base:int=town.Posts.station(p)
 	if p.has("staff") or p.wait: return {}
 	var ready: int=town.Posts.waiting(s,p).size()
-	if not ready:
+	if not ready and not p.mule:
 		return {"title":"Waiting for carrier","detail":"Sent from the Hall","cell":base,"action":"Inspect road"}
 	return {}
 
@@ -150,7 +150,7 @@ func draw(on) -> void:
 		description=stop.detail
 	elif runner>=0:
 		var p: Dictionary = s.carriers[runner]
-		description = on.person_name(p.staff[0])
+		description = Carrier.label(on,p)
 		stage = Carrier.status(s,p)
 		if p.loaded and p.mule and p.extra>=0:
 			stage = "%d on the train"%Store.manifest(p).size() if p.has("bales") else "Two on a mule"
