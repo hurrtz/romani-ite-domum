@@ -42,7 +42,11 @@ static func draw(on) -> void:
 		for post in risk.slice(0,2):names.append(Book.NAMES[s.sites[post].kind]+" · "+Atlas.direction(post))
 		advice="Exposed to capture    "+", ".join(names)+("  +%d more"%(risk.size()-2) if risk.size()>2 else "")
 	on.write(advice,x+27,y+104,16,on.ORANGE if risk else on.IVORY)
-	on.button(Rect2(x+747,y+76,241,40),"Most experienced","strongest",false,"Restore the strongest available party","shield",15)
+	if games:
+		on.button(Rect2(x+747,y+76,241,40),"Most experienced","strongest",false,"Restore the strongest available party","shield",15)
+	else:
+		on.button(Rect2(x+618,y+76,181,40),"Veterans first","strongest",false,"Send the highest ranks, nearest first at a tie","",15)
+		on.button(Rect2(x+807,y+76,181,40),"Recruits first","recruits",false,"Keep veterans at home and train new guards","",15)
 	var left := x+27
 	var right := x+618
 	var span := h-219

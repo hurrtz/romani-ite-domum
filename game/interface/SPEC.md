@@ -89,7 +89,7 @@ Open or dismiss the chart with M. The corner map also has an M button. While the
 
 ## Expedition review
 
-Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any eligible guard across all nearby posts. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Warn about empty posts. Restrict the last sentry only in games. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
+Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any eligible guard across all nearby posts. Veterans first or Recruits first fills the chosen number by rank and then distance. Both show exactly which guards will go, including exposure at the last departure. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Warn about empty posts. Restrict the last sentry only in games. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
 
 ## Partners
 

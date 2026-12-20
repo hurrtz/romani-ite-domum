@@ -211,12 +211,14 @@ func handle(game, action: String, arg: String) -> void:
 				game.message_left=0
 				if squad<1:
 					departure(sim,post)
-		"strongest":
+		"strongest","recruits":
 			if game.modal=="battle":
 				if approach=="battle":
+					force=Party.army(sim,cell,action=="recruits")
 					people=force.ids.duplicate()
-					if not squad:squad=force.initial
-				else:departure(sim,post)
+					company_page=0
+					squad=mini(squad,maximum()) if squad else force.initial
+				elif action=="strongest":departure(sim,post)
 				game.message_left = 0
 		"send":
 			if approach in Party.MATCHES and game.modal == "council" and squad > 0:

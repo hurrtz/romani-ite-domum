@@ -70,9 +70,11 @@ static func archer(g: Dictionary) -> bool:
 static func unit(g: Dictionary) -> String:
 	return "Bowman" if archer(g) else "Swordsman"
 
-static func muster(s: Dictionary, site: int) -> Array:
+static func muster(s: Dictionary, site: int, recruits_first:=false) -> Array:
 	var people := Watch.roster(s,site)
-	people.sort_custom(func(a,b): return a.xp > b.xp or (a.xp == b.xp and a.id < b.id))
+	people.sort_custom(func(a,b):
+		if a.xp==b.xp:return a.id<b.id
+		return a.xp<b.xp if recruits_first else a.xp>b.xp)
 	# At equal experience prefer the other arm for the next place.
 	var ids := []
 	var balance := 0
@@ -191,7 +193,7 @@ static func force_size(s:Dictionary,site:int,target:int) -> int:
 	var d:=ceili(G.offset(site).distance_to(G.offset(target)))
 	return maxi(0,Watch.roster(s,site).size()-maxi(0,d-REACH))
 
-static func army(town,cell:int) -> Dictionary:
+static func army(town,cell:int,recruits_first:=false) -> Dictionary:
 	var s:Dictionary=town.s
 	var ids:=[]
 	var paths:={}
@@ -205,7 +207,7 @@ static func army(town,cell:int) -> Dictionary:
 		if not number or Watch.incoming(s,site) or not town.open_trip(town.depot(site),site):continue
 		var trail:=route(s,site,cell)
 		if trail.is_empty() or trail.size()>MAX_WALK+1 or town.Roadworks.crosses(town.closing,trail):continue
-		var ready:=muster(s,site)
+		var ready:=muster(s,site,recruits_first)
 		if number==ready.size():reserve.append(ready.back())
 		paths[site]=trail
 		for i in number:
@@ -215,7 +217,7 @@ static func army(town,cell:int) -> Dictionary:
 			ids.append(id)
 	ids.sort_custom(func(a,b):
 		var diff:=Watch.rank(s.guards[a])-Watch.rank(s.guards[b])
-		if diff:return diff>0
+		if diff:return diff<0 if recruits_first else diff>0
 		if distance[a]!=distance[b]:return distance[a]<distance[b]
 		return order[a]<order[b])
 	var chosen:=ids.filter(func(id):return id not in reserve)
@@ -229,10 +231,13 @@ static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	var crew:Array=selected.duplicate() if selected else pool.ids.slice(0,size)
 	if crew.size()!=size:return "Check the number of soldiers"
 	for id in crew:
-		if not id is int or id not in pool.ids or crew.count(id)!=1:return "Choose each available soldier once"
+		if not id is int or id<0 or id>=s.guards.size() or crew.count(id)!=1:return "Choose each available soldier once"
+		var guard:Dictionary=s.guards[id]
+		if not pool.paths.has(guard.station) or guard.path or guard.has("replacing"):return "Choose a guard at a reachable garrison"
 	var columns:={}
 	var companies:=groups(s,crew)
 	for post in companies:
+		if companies[post].size()>force_size(s,post,cell):return "Too many soldiers from a distant garrison"
 		var trail:Array=pool.paths[post]
 		columns[post]={"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]}
 	var lead:Dictionary=columns.values().front()

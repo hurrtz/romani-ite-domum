@@ -343,3 +343,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 ## Rowboat orders
 
 **Decision · 2026-12-20.** [Rowboats](rowboats.gd) links the shipyard to the chosen hut while they exist. A stored stage progress keeps the ship intact across suspension, recall, save and reload. The hut changes boats between batches to avoid a jump in position. No extra marine trade inventory. Check [the yard](rowboats_test.gd).
+
+## Taking veterans or training recruits
+
+**Decision · 2026-12-20.** Offer both [rank preferences](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/world/GameWorld.cpp#L720-L790). Apply the preference before distance reduces a distant post’s quota and break ties across posts by proximity. [Review](../interface/orders.gd) keeps the number and permits subsequent individual changes. The [departure check](expedition.gd) independently rechecks the garrison and quota for each chosen soldier. Never infer eligibility solely from the default ordering. [Bell Bay](../interface/companies_test.gd) switches both ways before sending every defender.
