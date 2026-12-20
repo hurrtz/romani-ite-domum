@@ -80,7 +80,8 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 	var out:=Lens.pos(next)-Lens.pos(cell)
 	# The hands of a door queue on the way to its threshold.
 	if s and s.sites.has(next):
-		out+=Doors.entry(s,next)
+		# Keep the same waiting place when a scaffold becomes a house.
+		out+=Doors.Approach.entry(s,next,Lens.turn,true)
 	var reach:=out.length()
 	out/=reach
 	var place: int=2-seat if i==0 else seat

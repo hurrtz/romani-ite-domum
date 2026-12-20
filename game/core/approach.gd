@@ -90,10 +90,10 @@ static func reflected(culture: int, kind: String, side: int) -> bool:
 static func direction(culture: int, kind: String, side: int) -> Vector2:
 	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
 
-static func entry(s:Dictionary,cell:int,turn:=0) -> Vector2:
+static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 	var b:Dictionary=s.sites[cell]
 	var face:=G.side(b.facing,turn)
-	if b.ready and face>0:
+	if (b.ready or finished) and face>0:
 		var doors:Array=Measurements.DOORS.get(key(s.culture,b.kind),[])
 		if doors:
 			var gate:Vector3i=doors.front()
