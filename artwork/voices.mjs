@@ -26,6 +26,7 @@ for (const [id,lines] of Object.entries(scenes)) {
 out.push('}', '')
 const table=out.join('\n')
 if (check) {
+  if (new Set(clips.map(c=>c.voice)).size!==1) throw new Error('Use one narrator for the entire island')
   if (readFileSync(index,'utf8')!==table) throw new Error('Outdated voice table')
   for (const clip of clips) {
     const wav=readFileSync(folder+'/'+clip.path)
@@ -47,7 +48,9 @@ if (check) {
   const model=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{device:'cpu',dtype:'fp32'})
   mkdirSync('build',{recursive:true})
   const scratch=mkdtempSync('build/voice.')
-  const filters=['highpass=f=78','lowpass=f=10300','aecho=0.90:0.93:48|106:0.066|0.029',
+  // Lower the register by a little under a tone and leave air between
+  // phrases. Constrain longer reports without clipping a final syllable.
+  const filters=['asetrate=22050','highpass=f=61','lowpass=f=9800','aecho=0.92:0.93:49|99:0.044|0.017',
     'loudnorm=I=-18:TP=-2.2:LRA=8','aresample=24000']
   try{
     for(const {id,path,text,voice,speed} of clips){
@@ -55,7 +58,10 @@ if (check) {
       const speech=await model.generate(text.replaceAll('’',"'"),{voice,speed})
       const wav=scratch+'/raw.wav'
       await speech.save(wav)
-      execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',wav,'-af',filters.join(','),'-ac','1',
+      const chain=filters.slice()
+      const seconds=speech.audio.length/22050
+      if(seconds>5.04)chain.splice(1,0,'atempo='+(seconds/5.04))
+      execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',wav,'-af',chain.join(','),'-ac','1',
         '-ar','24000','-map_metadata','-1','-fflags','+bitexact','-c:a','pcm_s16le',scratch+'/'+path])
       console.log(path,voice,(speech.audio.length/speech.sampling_rate).toFixed(2),text)
     }

@@ -180,7 +180,7 @@ const LINES := {
 		["Scout","News from the frontier. I’ll tell the council.",preload("voice/discovery-1.wav"),"scout"],
 	],
 	"search": [
-		["Scout","I’ll see what’s in that chest.",preload("voice/search-0.wav"),"scout"],
+		["Carrier","I’ll see what’s in that chest.",preload("voice/search-0.wav"),"carter"],
 	],
 	"offer": [
 		["Envoy","Gifts packed. Wish me luck!",preload("voice/offer-0.wav"),"envoy"],
@@ -189,8 +189,8 @@ const LINES := {
 		["Captain","Keep an eye on the post until we return.",preload("voice/battle-0.wav"),"captain"],
 	],
 	"recovered": [
-		["Scout","A relic! Wait until you see what it does.",preload("voice/recovered-0.wav"),"scout"],
-		["Scout","The treasure is ours!",preload("voice/recovered-1.wav"),"scout"],
+		["Carrier","A relic! Wait until you see what it does.",preload("voice/recovered-0.wav"),"carter"],
+		["Carrier","The treasure is ours!",preload("voice/recovered-1.wav"),"carter"],
 	],
 	"treaty": [
 		["Envoy","They’ve accepted our offer!",preload("voice/treaty-0.wav"),"envoy"],
@@ -239,7 +239,7 @@ const LINES := {
 		["Smith","The fire-keepers showed us how to work bronze faster!",preload("voice/fire_feast-0.wav"),"smith"],
 	],
 	"after_fair": [
-		["Steward","Our guests brought iron nails for the builders.",preload("voice/after_fair-0.wav"),"envoy"],
+		["Steward","Our guests brought iron for the forge.",preload("voice/after_fair-0.wav"),"envoy"],
 	],
 	"milestone": [
 		["Steward","One step closer to the lighthouse.",preload("voice/milestone-0.wav"),"steward"],
@@ -566,7 +566,7 @@ const LINES := {
 		["Captain","You can see that light for miles.",preload("voice/beacon-0.wav"),"captain"],
 	],
 	"level": [
-		["Builder","See that peg? That’s how high the ground should be.",preload("voice/level-0.wav"),"builder"],
+		["Builder","This ground will soon be level.",preload("voice/level-0.wav"),"builder"],
 	],
 	"frame0": [
 		["Builder","The corners line up. We can pin them now.",preload("voice/frame0-0.wav"),"builder"],

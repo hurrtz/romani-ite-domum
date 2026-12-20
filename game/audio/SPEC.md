@@ -26,7 +26,7 @@ Run `node artwork/shores.mjs` for the four new themes and the night ambience. Bo
 
 [Narrator](narrator.gd) plays a single voice. Limit incidental lines to one after six quiet seconds and the same incidental event to once every 38 seconds. A deliberate close-up is allowed to speak sooner. Store at most one important report behind an active voice. A finale can take that place. Display optional speaker and text captions independently. Lower background levels during speech. Discard lines on island change. Test [voice handling](voice_test.gd) and [the controls](../interface/audio_test.gd) in isolation.
 
-The private build uses Kokoro-82M v1.0 at full precision. Only recreating the clips requires the optional local model. From the repository root, install the pinned tool into the ignored tools folder, then render. The first run downloads weights. The dialogue is synthesized on the Mac.
+The private build uses Kokoro-82M v1.0 at full precision. **Decision · 2026-12-20.** Use `bm_george` at 1.03 and lower the register by playing the original 24 kHz samples at 22.05 kHz before mastering. Keep final reports within the voice queue’s duration budget. Only recreating the clips requires the optional local model. From the repository root, install the pinned tool into the ignored tools folder, then render. The first run downloads weights. The dialogue is synthesized on the Mac.
 
 ```sh
 npm install --prefix .tools/voice --no-audit --no-fund --ignore-scripts --save-exact kokoro-js@1.2.1
@@ -90,7 +90,7 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 
 **Decision · 2026-12-18.** Give the scouting tower and six new trades original [greetings](../../artwork/cast.mjs). Mark the contacts in the [work animation](../../artwork/armoury.mjs). A shot of steam follows the sword going into the trough, a mallet secures a sole, and a completed rack stays quiet. Keep the audible sources on the same reflected bench as the drawing. Check [both products and sound](../view/armoury_test.gd) in every orientation.
 
-**Decision · 2026-12-18.** A delivery note changes hands at the exchange, market and trading house. Play the paper cue at the counter as well as on caravan handover. The returning fair steward names the iron brought by the visitors. [Check all 260 captions](../../artwork/voices.mjs) against the spoken lines.
+**Decision · 2026-12-18.** A delivery note changes hands at the exchange, market and trading house. Play the paper cue at the counter as well as on caravan handover. The returning fair steward names the iron brought by the visitors. [Check all 263 captions](../../artwork/voices.mjs) against the spoken lines.
 
 **Decision · 2026-12-18.** Give the eight civic buildings individual greetings even though their benefits require no production cycle. Use the existing local cast and matching subtitles. The [voice check](voice_test.gd) visits every building and verifies that a suspended workplace stays silent.
 

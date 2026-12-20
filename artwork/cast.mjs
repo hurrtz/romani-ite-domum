@@ -1,29 +1,31 @@
 // Short in-world lines. Anyone can play any community. The role and line
 // stay consistent across the spoken clip, captions and the preview button.
+// All dialogue shares one storyteller. Keep each role for attribution.
+const narrator = role => [role,'bm_george',1.03]
 export const cast = {
-  livia: ['Livia','bf_emma',.97],
-  edda: ['Edda','af_alloy',.94],
-  binta: ['Binta','af_kore',.97],
-  mei: ['Mei','af_bella',1.0],
-  pilot: ['Pilot','bm_george',.98],
-  steward: ['Steward','bf_emma',1.04],
-  builder: ['Builder','am_fenrir',1.03],
-  captain: ['Captain','bm_george',1.03],
-  fisher: ['Fisher','af_bella',1.03],
-  scout: ['Scout','af_heart',1.06],
-  carter: ['Carrier','am_puck',1.04],
-  cook: ['Cook','bf_alice',1.0],
-  smith: ['Smith','bm_fable',1.01],
-  envoy: ['Envoy','af_kore',1.0],
-  miller: ['Miller','am_michael',1.06],
-  potter: ['Potter','bf_isabella',1.01],
-  farmer: ['Farmer','af_sarah',1.01],
-  presser: ['Cider maker','am_liam',1.04],
-  ranger: ['Forester','af_alloy',.99],
-  tracker: ['Hunter','bm_daniel',1.0],
-  artisan: ['Craftsman','am_eric',1.0],
-  keeper: ['Storekeeper','af_nova',1.0],
-  herald: ['Herald','bm_lewis',1.04]
+  livia: narrator('Livia'),
+  edda: narrator('Edda'),
+  binta: narrator('Binta'),
+  mei: narrator('Mei'),
+  pilot: narrator('Pilot'),
+  steward: narrator('Steward'),
+  builder: narrator('Builder'),
+  captain: narrator('Captain'),
+  fisher: narrator('Fisher'),
+  scout: narrator('Scout'),
+  carter: narrator('Carrier'),
+  cook: narrator('Cook'),
+  smith: narrator('Smith'),
+  envoy: narrator('Envoy'),
+  miller: narrator('Miller'),
+  potter: narrator('Potter'),
+  farmer: narrator('Farmer'),
+  presser: narrator('Cider maker'),
+  ranger: narrator('Forester'),
+  tracker: narrator('Hunter'),
+  artisan: narrator('Craftsman'),
+  keeper: narrator('Storekeeper'),
+  herald: narrator('Herald')
 }
 
 export const scenes = {
@@ -67,10 +69,10 @@ export const scenes = {
     ['scout','I found something. Take a look at the map!'],
     ['scout','News from the frontier. I’ll tell the council.']
   ],
-  search: [['scout','I’ll see what’s in that chest.']],
+  search: [['carter','I’ll see what’s in that chest.']],
   offer: [['envoy','Gifts packed. Wish me luck!']],
   battle: [['captain','Keep an eye on the post until we return.']],
-  recovered: [['scout','A relic! Wait until you see what it does.'],['scout','The treasure is ours!']],
+  recovered: [['carter','A relic! Wait until you see what it does.'],['carter','The treasure is ours!']],
   treaty: [['envoy','They’ve accepted our offer!'],['envoy','We shook hands on it. They’re joining us.']],
   victory: [['captain','Victory! We’ve all learned a thing or two.'],['captain','We won! I’m proud of this company.']],
   defeat: [['captain','They held their ground. Let’s regroup at the post.']],
@@ -85,7 +87,7 @@ export const scenes = {
   wayfinders_day: [['carter','Those shortcuts will speed up our deliveries.']],
   lantern_nights: [['cook','With that new trick, we can bake much faster!']],
   fire_feast: [['smith','The fire-keepers showed us how to work bronze faster!']],
-  after_fair: [['envoy','Our guests brought iron nails for the builders.','Steward']],
+  after_fair: [['envoy','Our guests brought iron for the forge.','Steward']],
   milestone: [
     ['steward','One step closer to the lighthouse.'],
     ['steward','The charter is coming along nicely.']
@@ -198,7 +200,7 @@ export const scenes = {
   beacon: [['captain','You can see that light for miles.']],
   // Greetings are prompted by a personal visit. Anyone on the way
   // or waiting for the delivery uses a line appropriate to that state.
-  level: [['builder','See that peg? That’s how high the ground should be.']],
+  level: [['builder','This ground will soon be level.']],
   frame0: [['builder','The corners line up. We can pin them now.']],
   frame1: [['keeper','We can lift a whole wall between us.']],
   frame2: [['artisan','I always take the high jobs.']],
