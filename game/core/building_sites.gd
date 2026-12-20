@@ -77,8 +77,51 @@ static func survey(s:Dictionary,cell:int) -> int:
 	if slope<=8. and used<=4:return Size.SPECIAL
 	return measure(slope,used)
 
+# A Hall-only settlement is surveyed from scratch. The prepared districts
+# on the authored charts keep their existing foundation allowances.
+static func wilderness(s:Dictionary) -> bool:
+	return s.sites.get(G.HOME,{}).get("founding",false)
+
+const RING:=[2,2*G.SIDE,-2,-2*G.SIDE,G.SIDE+1,G.SIDE-1,1-G.SIDE,-1-G.SIDE]
+
+static func approach(s:Dictionary,cell:int,gate:int) -> bool:
+	# Shore buildings keep their slip at sea level, with steps up the bank.
+	return s.rise[gate]<=s.rise[cell]+6 or G.coast(s.land,cell)
+
+static func surroundings(s:Dictionary,cell:int) -> int:
+	var h:int=s.rise[cell]
+	var limit:=Size.SPECIAL
+	var door:=false
+	for d in G.STEPS:
+		var n:int=cell+d
+		var land=s.land.get(n)
+		if land==null:
+			limit=mini(limit,Size.MEDIUM)
+			continue
+		if land=="rock":return Size.NONE
+		if land=="tree" or s.plots.has(n):limit=Size.SMALL
+		var step:int=s.rise[n]-h
+		if absi(step)>12 and not s.earth.has(cell):limit=mini(limit,Size.MEDIUM)
+		if approach(s,cell,n) and land=="" and not s.sites.has(n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+			door=true
+		if s.sites.has(n):limit=mini(limit,Size.MEDIUM)
+	if not door:return Size.NONE
+	if limit<=Size.SMALL or G.coast(s.land,cell):return limit
+	for d in RING:
+		var n:int=cell+d
+		if s.sites.has(n):limit=mini(limit,Size.MEDIUM)
+		if not s.land.has(n):continue
+		var step:=absi(s.rise[n]-h)
+		if step>24 and not s.earth.has(cell):return Size.SMALL
+		if step>19:limit=mini(limit,Size.MEDIUM)
+	if limit>=Size.LARGE and not broad(s,cell):limit=Size.MEDIUM
+	if limit==Size.SPECIAL and span(s,cell)>4.:limit=Size.LARGE
+	return limit
+
 static func capacity(s:Dictionary,cell:int) -> int:
-	return mini(survey(s,cell),room(s,cell))
+	var size:=mini(survey(s,cell),room(s,cell))
+	if wilderness(s):size=mini(size,surroundings(s,cell))
+	return size
 
 static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var needs:=Plan.size_of(kind)
@@ -91,4 +134,5 @@ static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	elif needs==Size.SPECIAL and neighbour(s,cell)==Size.NONE:why="Needs open ground"
 	elif needs!=Size.SPECIAL and measure(slope,0)<needs:why="Steep slope"
 	elif room(s,cell)<needs:why="Too close to a building"
+	elif wilderness(s) and surroundings(s,cell)<needs:why="Needs open ground"
 	return "%s · %s plot, needs %s" % [why,Plan.SIZES[fits],Plan.SIZES[needs]]

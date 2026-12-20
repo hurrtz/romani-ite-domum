@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Lots=preload("building_sites.gd")
 const G=preload("grid.gd")
 const AUTO:=0
 const LABELS:=["Lower right","Lower left","Upper left","Upper right"]
@@ -107,6 +108,7 @@ static func choices(town, cell: int, side: int) -> Array:
 	for d in G.STEPS:
 		if side!=AUTO and d!=side:continue
 		var n: int=cell+d
+		if Lots.wilderness(town.s) and not Lots.approach(town.s,cell,n):continue
 		if town.s.markers.has(n) or (town.open_land.has(n) and not town.s.roads.has(n)):
 			result.append(d)
 	return result

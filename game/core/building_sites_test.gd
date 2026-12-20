@@ -170,7 +170,50 @@ func flag_only() -> void:
 	assert(Town.Lots.measure(16.25,0)==Size.SMALL)
 	assert(Town.Lots.measure(3.,16)==Size.NONE)
 
+func frontier() -> void:
+	var settings:=Town.Options.STANDARD.duplicate()
+	settings["size"]=2
+	var counts:=[0,0,0,0,0]
+	var town:=Town.new()
+	for number in [144,960,1145,2132,2151,552153,268022,399955]:
+		town.begin_free(number,"village",0,settings)
+		var large:=0
+		for cell in town.open_land:
+			var size:=town.capacity(cell)
+			counts[size]+=1
+			if size>=Size.LARGE:large+=1
+		assert(large>0 and large*3<town.open_land.size(),str([number,large]))
+	assert(counts[0]>80 and counts[1]>counts[3] and counts[2]>counts[3])
+	print("PASS eight Large Free Play claims by foundation ",counts)
+	var s:=town.s
+	var c:=G.at(3,-1)
+	for n in G.near(c,3):
+		s.land[n]=""
+		s.rise[n]=0
+	assert(town.capacity(c)==Size.SPECIAL)
+	for d in Town.Lots.RING:
+		s.sites[c+d]={"kind":"house","ready":false}
+		assert(town.capacity(c)==Size.MEDIUM)
+		s.sites.erase(c+d)
+	s.rise[c-2]=26
+	assert(town.capacity(c)==Size.SMALL)
+	s.rise[c-2]=0
+	s.rise[c+1]=8
+	assert(1 not in Town.Entrances.choices(town,c,0))
+	s.rise[c+1]=0
+	s.land[c+1]="tree"
+	assert(town.capacity(c)==Size.SMALL)
+	s.land[c+1]="rock"
+	assert(town.capacity(c)==Size.NONE)
+	s.land[c+1]=""
+	assert(town.capacity(c)==Size.SPECIAL)
+	for d in G.STEPS:s.roads[c+d]=true
+	assert(town.capacity(c)==Size.NONE)
+	s.markers[c+1]=true
+	assert(town.capacity(c)==Size.MEDIUM)
+
 func _init() -> void:
+	frontier()
 	flag_only()
 	sizes()
 	reservations()

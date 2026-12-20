@@ -470,13 +470,15 @@ func landing(cell:int) -> Dictionary:
 	var best:={}
 	for face in [G.SIDE,1,-1,-G.SIDE]:
 		var flag:int=cell+face
-		if not capacity(flag) or s.landmarks.has(flag):continue
+		if s.land.get(flag)!="" or s.sites.has(flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
+		if Lots.wilderness(s) and not Lots.approach(s,cell,flag):continue
 		for side in G.STEPS:
 			var home:int=flag+side
 			if home==cell or busy.has(home) or s.landmarks.has(home):continue
 			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
-			if G.ROADS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
+			if Lots.wilderness(s) and not Lots.approach(s,home,flag):continue
+			if Lots.wilderness(s) or G.ROADS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
 			if room<=best.get("room",0):continue
 			var kind:String=["","house","court","terrace"][room]
 			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
