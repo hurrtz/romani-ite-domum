@@ -737,6 +737,9 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 			return v.normalized()*(Freight.REACH+14.5)
 		if foot.is_finite():return foot
 		return v.normalized()*(Freight.REACH+(17.89 if size==3 else (13.42 if size==2 else 0.)))
+	if not size:
+		# An unaccompanied pack stops on the road, clear of the sill.
+		return v.normalized()*(v.length()-17.)
 	var sill:=Doors.entry(town.s,cell)
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)

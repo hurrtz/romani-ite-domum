@@ -255,3 +255,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Road anchors
 
 **Decision · 2026-12-20.** The mast foot, street light, plan and freight camera use the same projected node. Test every rotation and the actual cloth and foot hit targets in [rounds](rounds_test.gd). Separate the pole from activity through draw order, leaving queued goods at their original coordinates.
+
+## Mule doorstep clearance
+
+**Decision · 2026-12-20.** An unattended mule stops 17 pixels from the flag on the entrance spur. Measure its clearance from the actual door and the building centre in ground space. [Dense lane checks](lanes_test.gd) count human leads and the entire visible crowd separately. New routes around large foundations bring people closer. Allow 5.26 percent of human leads nearby and 2.63 percent partly obscured while retaining the full crowd and ten-tick overlap limits.
