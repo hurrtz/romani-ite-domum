@@ -34,7 +34,6 @@ func _init() -> void:
 	assert(s.people.values().filter(func(p):return p.phase=="idle").size()==30)
 	for guard in s.guards:
 		assert(s.people[guard.resident].phase=="watch" and s.people[guard.resident].tool=="shield")
-	s.sites[G.HOME].stock.nails=10
 	People.toggle(sim,"not-a-tool")
 	assert(not s.has("tool_orders"))
 	People.toggle(sim,"hook")

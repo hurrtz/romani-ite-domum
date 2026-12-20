@@ -12,6 +12,7 @@ const CYCLES={
 
 func completed(kind:String,units:int,sounds:Array) -> void:
 	var cycle:Array=CYCLES[kind]
+	if kind=="toolwright":cycle=cycle+cycle
 	assert(sounds.size()==cycle.size()*units,str([kind,sounds]))
 	for i in units:
 		assert(sounds.slice(i*cycle.size(),(i+1)*cycle.size())==cycle)

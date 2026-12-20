@@ -147,16 +147,16 @@ func diplomacy() -> void:
 	town.s.sites[G.HOME].stock.merge(supplies,true)
 	for i in 1300:
 		town.advance()
-		if town.amount(post,"nails") > 0:
+		if town.amount(post,"iron") > 0:
 			break
-	assert(town.s.mission.stage == "packing" and town.amount(post,"nails") == 1)
+	assert(town.s.mission.stage == "packing" and town.amount(post,"iron") == 1)
 	assert(Party.cancel(town) == "")
 	for i in 1500:
 		town.advance()
-		assert(town.total_stock().nails == 2 and town.total_stock().honey == 3)
-		if town.amount(G.HOME,"nails") == 2 and town.amount(G.HOME,"honey") == 3:
+		assert(town.total_stock().iron == 2 and town.total_stock().honey == 3)
+		if town.amount(G.HOME,"iron") == 2 and town.amount(G.HOME,"honey") == 3:
 			break
-	assert(town.amount(G.HOME,"nails") == 2 and town.amount(post,"nails") == 0)
+	assert(town.amount(G.HOME,"iron") == 2 and town.amount(post,"iron") == 0)
 	assert(town.total_stock().honey == 3 and not town.relics.has(4))
 	town.s.sites[G.HOME].stock.bread = 4
 	assert(Party.begin(town,cell,post,"offer") == "")

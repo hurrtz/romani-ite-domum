@@ -23,8 +23,8 @@ func _init() -> void:
 		var site:=sim.of_kind("lodge" if kind=="smith" else "pier")
 		s.sites[site].paused=false
 		var stock:Dictionary=s.sites[G.HOME].stock
-		stock.nails=24
-		stock.peg=24
+		stock.iron=24
+		stock.board=24
 		b.paused=true
 		assert(Shift.until(sim,func():return s.sites[site].get("lacking")==kit,20))
 		assert(not s.equipment[kit] and not s.has("tool_orders"))
@@ -55,7 +55,9 @@ func _init() -> void:
 		assert(seen.has_all(["shelf","road","flag"]),str(seen))
 		assert(s==replay.s and s.sites[site].has("crew") and disk.valid(envelope(s)))
 		assert(s.equipment[kit]==1 and sim.Residents.unclaimed(s,kit)==0)
-		assert(not b.has("making") and not b.stock.get(cargo,0))
-		assert(sim.total_stock().nails>=24 and sim.total_stock().peg>=24)
+		assert(not b.stock.get(cargo,0))
+		# An issue can immediately trigger replenishment of the empty shelf.
+		if b.get("making")==kit:assert(sim.ToolOrders.supply(s)[kit]==1)
+		assert(not sim.total_stock().has("nails") and not sim.total_stock().has("peg"))
 	print("PASS two missing tools requested, made and carried through a flag before issue, exact replay and invalid cargo rejection")
 	quit()

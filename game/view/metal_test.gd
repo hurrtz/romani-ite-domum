@@ -27,7 +27,7 @@ func completed(kind:String,units:int,sounds:Array) -> void:
 			assert(units==1 and sounds==["fire","fire","pour","sizzle","anvil"])
 		"smith":
 			var unit:=["fire","anvil","anvil","anvil","anvil","hammer","planks"]
-			assert(units==2 and sounds==unit+unit)
+			assert(units==1 and sounds==unit+unit)
 		"pan":
 			assert(units==1 and sounds==["water","sift","sift","water","sift","sift","coins"])
 		"mint":

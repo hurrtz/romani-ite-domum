@@ -136,7 +136,7 @@ func prepare() -> void:
 	sim.begin(144,"village",0,{"size":1,"resources":1,"supplies":2})
 	# Trade planks for the extra cloth needed for a full kit. The new
 	# sawmill supplies the remaining boards for the barracks and post.
-	for good in ["cloth","cloth","cloth","cloth","ale","buckler","mail","helm","boots","sword","nails"]:
+	for good in ["cloth","cloth","cloth","cloth","ale","buckler","mail","helm","boots","sword"]:
 		assert(sim.barter(good)=="",good)
 	Plan.develop(sim,[[-2,0,"saw"],[2,2,"house"],[-3,2,"house"],[0,6,"barracks"],[-2,2,"picket"]])
 	# Households have eaten the opening loaves by the time the school opens.

@@ -62,7 +62,10 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 					# Clear of the trough by the width of somebody as small as people are drawn.
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL,str([culture,step,f,foot,trough]))
 	completed(site.kind,recipe.units,sounds)
-	assert(sim.amount(cell,recipe.out)==recipe.units and site.output==recipe.units)
+	assert(site.output==recipe.units)
+	if recipe.has("tool"):
+		assert(site.stock.keys().any(func(good):return good.begins_with("kit/") and sim.amount(cell,good)==1))
+	else:assert(sim.amount(cell,recipe.out)==recipe.units)
 
 func compare(kinds:Array) -> void:
 	start()

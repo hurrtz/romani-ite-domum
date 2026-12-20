@@ -44,8 +44,7 @@ func run() -> void:
 		assert(Work.finished(order,0.)==[good])
 		order.stock[good]=0
 		assert(Work.finished(order,0.).is_empty())
-		var ordinary:String=Book.RECIPES[kind].out
-		assert(Work.finished(order,.98)==[ordinary,ordinary])
+		assert(Work.finished(order,.98).is_empty())
 	start()
 	for kind in Book.HOMES:
 		var town=game.Sim.new()
@@ -100,6 +99,9 @@ func run() -> void:
 			await frame(label+"-later")
 			if kind in ["smith","toolwright"]:
 				var kit:="axe" if kind=="smith" else "rod"
+				if b.has("making"):
+					while b.progress>0:town.work(cell)
+				b.stock.clear()
 				town.s.tool_orders=[kit]
 				b.stock=town.needs(b).duplicate()
 				for tick in 180:
