@@ -12,7 +12,8 @@ export function local(origin,axes){
 
 const W=112,H=120,origin=96*W+56
 const light=(x,y,z)=>-.55*x-.72*y+.43*z
-const tone=v=>v<-.37?1:v<.06?2:v<.46?3:v<.84?4:5
+// Broad areas of flat local colour, with one shadow and a narrow light.
+const tone=v=>v<-.05?2:v<.79?3:4
 const across=[-W,-1,1,W]
 
 export class Ink {
@@ -28,7 +29,7 @@ export class Ink {
     if(z<this.z[k])return
     this.z[k]=z
     this.part[k]=this.group
-    this.colour[k]=typeof dye==='number'?dye:dye[tone(v)]
+    this.colour[k]=typeof dye==='number'?dye:dye[tone(this.far?.includes(this.group)?v-.65:v)]
     this.shadow[k]=typeof dye==='number'?dye:dye[0]
   }
   // Caps and short strokes between two 3D points. Intersect the viewing
@@ -96,7 +97,7 @@ export class Ink {
   }
   // Keep the lit edge lighter. Internal lines belong to the surface
   // behind the overlap, leaving little things like fingers intact.
-  stamp(sheet,layer){
+  stamp(sheet,layer,dy=0){
     const {z,part,colour,shadow}=this
     const flip=sheet.flip
     sheet.flip=1
@@ -115,9 +116,9 @@ export class Ink {
         }
       }
       if(layer&&!layer.includes(part[k]))continue
-      const sx=x+sheet.pivot[0],sy=y+sheet.pivot[1]
+      const sx=x+sheet.pivot[0],sy=y+dy+sheet.pivot[1]
       if(sx<=0||sx>=sheet.w-1||sy<=0||sy>=sheet.h-1)throw Error('Figure outside cell at '+[x,y])
-      sheet.dot(x,y,c)
+      sheet.dot(x,y+dy,c)
       pixels++
     }
     sheet.flip=flip

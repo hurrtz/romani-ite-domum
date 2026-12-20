@@ -4,6 +4,7 @@ import {packSeparate} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
 import {lineages} from './identity.mjs'
 import {dressPorters} from './carriers/road.mjs'
+import {drop} from './carriers/stride.mjs'
 import {designs} from './carriers/costume.mjs'
 
 // Carriers under a load are rendered from the same posed 3D models as
@@ -53,6 +54,7 @@ writeFileSync('game/art/holds.gd',[
   'const CARRY := '+first.carry,
   'const HAUL := '+first.haul,
   'const AURELIA_BRACED := '+JSON.stringify(braced),
+  'const AURELIA_STEP_Y := '+JSON.stringify(drop),
   'const SINGLE := '+track('carry','lift'),
   'const SHARED := '+track('haul','lower'),''
 ].join('\n'))

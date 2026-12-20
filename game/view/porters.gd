@@ -28,9 +28,18 @@ static func arm(on: CanvasItem, culture: int, slot: int, dir: int, f: int, share
 static func hold(dir: int, f: int, shared: bool, on: CanvasItem = null) -> Vector2:
 	return (Holds.SHARED if shared else Holds.SINGLE)[dir][f]*Frames.size(on,BODIES)
 
-# Preserve the position of a braced parcel relative to the actual drawn
-# feet, even when the carrier is halfway between two screen pixels.
+static func braced(culture:int, slot:int, f:int) -> bool:
+	return f<8 and culture==0 and slot in Holds.AURELIA_BRACED
+
+# The wrist moves a whole source pixel. At map scale that is a fraction
+# of a world unit. Apply it after the icon has rounded its base position.
+static func step_y(on:CanvasItem, culture:int, slot:int, f:int) -> float:
+	if not braced(culture,slot,f):return 0.
+	return Holds.AURELIA_STEP_Y[f]*Frames.size(on,BODIES)/BODIES.DENSITY
+
+# Preserve the base grip relative to the actual drawn feet, even when
+# the carrier is halfway between two screen pixels.
 static func parcel_at(on:CanvasItem, culture:int, slot:int, dir:int, f:int, foot:Vector2) -> Vector2:
-	if f<8 and culture==0 and slot in Holds.AURELIA_BRACED:
+	if braced(culture,slot,f):
 		return foot.round()+hold(dir,0,false,on)
 	return foot+hold(dir,f,false,on)

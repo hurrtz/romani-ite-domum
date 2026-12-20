@@ -19,7 +19,7 @@ static func frame(good: String, axis: Vector2) -> int:
 	var turn:=posmod(roundi(axis.angle()*CARGO.ROWS/PI),CARGO.ROWS)
 	return turn*CARGO.COLUMNS+LOADS.find(good)
 
-static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT, shared:=false) -> void:
+static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT, shared:=false, step_y:=0.) -> void:
 	# Only a team already carrying a pole in a legacy save needs its
 	# directional artwork. Modern carriers and packs use the flag sprite.
 	if shared and good in LOADS:
@@ -27,7 +27,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 	elif good=="mule":
 		Pen.mover(on,Pen.MULES,0,8,point+Vector2(0,7),.68)
 	else:
-		Pen.icon(on,good,point,14)
+		Pen.icon(on,good,point,14,-INF,step_y)
 
 # One pile in the middle of the flag's plot. Each of the eight places
 # is a spot on the ground, so nothing hangs in the air when a neighbour
@@ -177,12 +177,14 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
 		# Follow the hands all the way down. There is no separate
 		# horizontal tween from an arbitrary point on the road.
-		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,person.staff[0]%Pen.PORTERS.size(),dir,f,p)
+		var lead:int=person.staff[0]%Pen.PORTERS.size()
+		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,lead,dir,f,p)
+		var step_y:=0. if shared else Porters.step_y(on,n,lead,f)
 		if shift.z:
 			var place:=resting(on,shift)
 			if shift.z>=1.:point=place
 			else:point.y+=(place.y-shift.y)*shift.z
-		parcel(on,load,point,v if shared else across(v),shared)
+		parcel(on,load,point,v if shared else across(v),shared,step_y)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])

@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
 import {key,request} from '../folk.mjs'
+import {stride,drop} from './stride.mjs'
 import {poses} from '../identity.mjs'
 import {paint,designs} from './costume.mjs'
 
@@ -17,16 +18,13 @@ export function poseFor(id,name){
   return motion
 }
 
-// Use the same grid positions and lighting for the rigid parts of a
-// stride. In particular a tiny change of pitch must never repaint hair.
-// Only the working limbs and a deliberate blink can change at rest.
-function render(sheet,id,name,anchor,free=false,layer=null){
+// Use one face and costume pose per heading on the same pixel grid.
+// The legs account for the rise before the finished pixels move.
+export function drawing(id,name,anchor,free,step){
   const motion=poseFor(id,name)
   const fixed=anchor?poseFor(id,anchor):motion
-  // Both hands support the same parcel. Remove the old vertical sway
-  // from the entire reach, including the wrist layer over the goods.
-  const reach=name.startsWith('carry/')?fixed:motion
-  return paint(motion,designs[id],free,fixed,reach).stamp(sheet,layer)
+  const p=step?stride(fixed,motion,id,step.dir,step.f,free,name.startsWith('carry/')):motion
+  return paint(p,designs[id],free,fixed)
 }
 
 // Ordinary people and rest gestures use the same feet and hand tracks.
@@ -40,7 +38,8 @@ export function residentPose(sheet,asked){
   // A mule driver has the ordinary stride plus a hand on the rein.
   const cycle=pose==='step'?'walk':pose
   const anchor=asked.legs==='walk'||pose==='idle'?key(request(n,id,dir,poses[cycle],0)):null
-  render(sheet,id,key(asked),anchor,free)
+  const step=asked.legs==='walk'?asked:null
+  drawing(id,key(asked),anchor,free,step).stamp(sheet,null,step?drop[step.f]:0)
   return true
 }
 
@@ -55,22 +54,24 @@ export function dressPorters(sheet,bank,clips,directions,foreground){
         const twoHands=clip==='carry'||clip==='lift'
         const behind=twoHands&&[2,3,7].includes(d)
         const wrists=twoHands&&d===6?[10,11]:[d%2?10:11]
+        const anchor=clip==='carry'||clip==='haul'?[clip,d,0].join('/'):null
+        const grip=clip==='carry'&&!behind?drawing(id,anchor,null,false,null):null
         for(let f=0;f<count;f++){
           sheet.frame(i++)
           for(let y=0;y<sheet.h;y++){
             const start=(sheet.y+y)*sheet.stride+1+sheet.x*4
             sheet.data.fill(0,start,start+sheet.w*4)
           }
-          const stride=clip==='carry'||clip==='haul'
-          const anchor=stride?[clip,d,0].join('/'):null
+          const step=anchor?{dir:d,f}:null
+          const dy=step?drop[f]:0
           const name=[clip,d,f].join('/')
-          if(clip==='carry'&&!behind){
+          if(grip){
             // A knee can pass behind the outline of a braced wrist.
             // Retain that edge on both the figure and the parcel layer.
-            if(!foreground)render(sheet,id,name,anchor)
-            render(sheet,id,anchor,null,false,wrists)
+            if(!foreground)drawing(id,name,anchor,false,step).stamp(sheet,null,dy)
+            grip.stamp(sheet,wrists,dy)
           }else{
-            render(sheet,id,name,anchor,false,foreground&&!behind?wrists:null)
+            drawing(id,name,anchor,false,step).stamp(sheet,foreground&&!behind?wrists:null,dy)
           }
         }
       }

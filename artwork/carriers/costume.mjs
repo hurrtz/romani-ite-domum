@@ -1,8 +1,9 @@
+import {heel,toe} from './stride.mjs'
 import {palette} from '../pixels.mjs'
 import {Ink,local,add,mix,mul,sub,unit} from './ink.mjs'
 
-// Warm outlines and cool occlusion in the folds. Each dye includes the
-// deep seam colour, two shadows, the local colour, light and glint.
+// Use the three middle values (2–4) on surfaces. The seam, deep shade
+// and pinpoint light are reserved for drawn accents.
 const red=palette('421c32 652139 90273b b4363f dc5143 ff8661')
 const wine=palette('321c32 4e2034 751e38 9b2940 c44251 ef675b')
 const blue=palette('1d2332 172f40 16485a 116772 299791 57c5ad')
@@ -55,7 +56,6 @@ function head(r,p,d){
     if(p.blink)r.cord(at(x-1,.1,6.85),at(x+1,.1,6.85),.68,hair[0])
   }
   ball(0,-1.15,7,1.55,1.8,1.9,skin)
-  ball(-.3,-.9,8.35,.86,.86,.86,skin[5])
   ball(0,-3.55,6.8,1.58,.65,.95,bun?0xaa3e39:0x792834)
   if(!beard)ball(.3,-4.9,6.1,1.95,.8,1,skin[4])
   if(beard){
@@ -78,7 +78,6 @@ function head(r,p,d){
   if(bun){
     ball(0,7.2,-4.8,4.9,2.7,4.9,gold)
     ball(.3,10.2,-5.7,5.5,4.8,5.4,hair)
-    ball(1.9,10.6,-5.3,3.3,3.5,3.4,hair)
     for(const s of sides)r.cord(at(s*5,3.5,3.9),at(s*1,7,3.5),1.5,hair)
     ball(-4.3,7,-4,1.4,1.7,1.6,gold)
   }else if(cap){
@@ -90,10 +89,7 @@ function head(r,p,d){
     ball(6.7,4.4,4.4,1.55,1.7,1.8,gold)
     for(let i=-2;i<=2;i++)ball(2.2*i,3+Math.abs(i)*.15,5.45-.43*i*i,1.7,1.9,2,hair)
   }else{
-    for(let i=0;i<10;i++){
-      const a=i*Math.PI/5
-      ball(Math.sin(a)*5.5,5.4+(i%2),Math.cos(a)*5.2,2.8,2.8,2.8,hair)
-    }
+    ball(0,5.6,-.2,8.1,4.35,7.7,hair)
     r.fabric([[at,2.75,8.1,7.7],[at,4.5,8.4,8.25,flax],[at,5,8.2,7.9,hide]])
     ball(-7.3,3.6,-2,2.25,1.9,2.65,flax)
     r.cord(at(-7.5,3,-2),at(-8,-4.75,-7),1.42,flax)
@@ -103,8 +99,7 @@ function head(r,p,d){
 
 const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u]
 
-// Local coordinates along a shin or forearm. A buckle is on the outside
-// of the limb, even seen from the back or during the return swing.
+// Keep cuffs and fingers aligned with the shin or forearm.
 function limb(a,b,out){
   const down=unit(sub(b,a)),across=unit(cross(out,down)),outer=cross(down,across)
   return (t,x=0,z=0)=>add(mix(a,b,t),add(mul(outer,x),mul(across,z)))
@@ -129,17 +124,13 @@ function legs(r,p,d,body){
     r.cord(shin(cuff),ankle,3.04*w,boot,2.21*w)
     r.cord(shin(cuff),shin(.85),2.88*w,hide,2.47*w)
     r.cord(shin(cuff,-3*w),shin(cuff,3*w),1.04,boot)
-    r.cord(shin(cuff+.03,3*w),shin(cuff+.07,3*w),.85,d.beard?gold:hide)
-    // The sandal and heel roll on the original planted foot. The
+    // The sandal and heel roll on the planted foot. The
     // toe projects beyond the instep and the sole has a dark edge.
     const at=local(ankle,foot)
-    r.cord(at(0,-2.36,-1.7),at(0,-2.32,5.1),1.89,boot,2.34)
+    r.cord(at(0,-heel[0],heel[1]),at(0,-toe[0],toe[1]),heel[2],boot,toe[2])
     r.cord(at(0,-1.52,-1.6),at(0,-1.38,4.9),2.24,hide,2.41)
     r.cord(at(0,-.1,-.95),at(0,-.78,4.6),2.42,d.beard?boot:d.skin,2.17)
-    for(const z of [1.1,3.65]){
-      const mid=at(0,z>2?1.18:1.75,z)
-      for(const x of sides)r.cord(at(x*2.08,-1.55,z-.6),mid,.8,z>2?boot:hide)
-    }
+    for(const x of sides)r.cord(at(x*2.08,-1.55,1.9),at(0,1.45,2.5),1.04,boot)
   }
 }
 
@@ -160,16 +151,10 @@ function tunic(r,p,d){
   r.fabric([
     [upper,13,3,3],[upper,10.5,9*w,6,cloth],[upper,6,9.3*w,6.5*w,cloth,.25],
     [upper,0,8.4*w,6.25*w,cloth,.15],[belt,0,8*w,6*w,cloth],
-    [hips,0,8.75*w,6.6*w,cloth,.28],[hemAt,4,flare-.6,depth-.5,cloth,.62],
-    [hemAt,3,flare-.2,depth-.15,trim,.7],[hemAt,1.7,flare,depth,cloth,.72],
-    [hemAt,.1,flare,depth+.12,trim,.65],[hemAt,-.7,flare-.15,depth,cloth[1],.58],
+    [hips,0,8.75*w,6.6*w,cloth,.12],[hemAt,2,flare,depth,cloth,.32],
+    [hemAt,.1,flare,depth+.12,trim,.32],[hemAt,-.7,flare-.15,depth,cloth[1],.28],
     [hemAt,-.8,.1,.1,cloth[0]],
-  ],8)
-  for(const s of sides){
-    const x=4.3*s
-    r.cord(upper(x,9,5.5*w),upper(x,1,5.7*w),.85,d.beard?flax:trim[2])
-    if(d.beard)r.cord(hips(x,0,5.9*w),hemAt(x,3.3,depth-1.6),.9,flax)
-  }
+  ],4)
   for(const z of [1,-1]){
     const a=upper(-6,11,z*4.5),b=upper(0,4,z*6.6*w),c=belt(5,1,z*5)
     r.cord(a,b,1.83,hide);r.cord(b,c,1.83,hide)
@@ -201,15 +186,16 @@ function mantle(r,p){
   const sway=(p.L.ankle[1]-p.R.ankle[1])*.18
   r.group=12
   const folds=[]
-  for(let i=0;i<=12;i++){
-    const u=i/12,x=2*u-1,fold=i%2
+  const panels=6
+  for(let i=0;i<=panels;i++){
+    const u=i/panels,x=2*u-1,fold=i%2
     const a=shoulder(7.5*x,-2,-5.7+3*x*x)
     const b=hip(10*x-1,-1.5,-10+3*x*x+fold)
     const fall=14-5*x-fold
     const c=add(hip(11*x+sway-1,-1.5,-12+4*x*x+fold*1.35),[0,.866*fall,-.5*fall])
     folds.push([a,b,mix(b,c,.8),mix(b,c,.89),c].map(v=>[...v,.26-.46*x-.46*fold]))
   }
-  for(let i=0;i<12;i++){
+  for(let i=0;i<panels;i++){
     const a=folds[i],b=folds[i+1]
     for(const [j,colour] of [pine,pine,ochre,pine].entries()){
       r.triangle(a[j],b[j],a[j+1],colour)
@@ -236,49 +222,45 @@ function arms(r,p,d,free,body){
   for(const side of ['L','R']){
     const a=p[side],w=d.girth,sign=side==='L'?1:-1
     const out=mul(body.Rs[0],sign)
-    const sh=body[side].sh
+    // The shoulder rotates under the sleeve. Anchor the top seam to
+    // the collar so it cannot flicker against the jaw or headband.
+    const cap=body[side].sh
     let {el,hand}=a
     if(free){
       // Keep the swing relative to its shoulder. The pleated skirt
       // needs more clearance at the hip than either short tunic.
       const offset=mul(out,d.bun?1.12:d.beard?.69:.58)
-      const reach=add(sub(sh,a.sh),offset)
-      el=add(el,reach)
-      hand=add(hand,add(reach,mul(offset,.34)))
+      el=add(el,offset)
+      hand=add(hand,mul(offset,1.34))
     }
-    const upper=limb(sh,el,out),lower=limb(el,hand,out)
+    const upper=limb(cap,el,out),lower=limb(el,hand,out)
     r.group=side==='L'?8:9
     // A rolled sleeve falls short of the biceps. Leave a slim elbow
     // between the upper arm and the fuller part of the forearm.
-    r.cord(sh,upper(.6),3.12*w,d.skin,3.02*w)
+    r.cord(upper(.25),upper(.6),3.12*w,d.skin,3.02*w)
     r.cord(upper(.58),el,3.02*w,d.skin,2.04*w)
-    r.cord(sh,upper(.24),4.59*w,d.cloth,4.11*w)
+    r.cord(cap,upper(.24),4.59*w,d.cloth,4.11*w)
     r.cord(upper(.28),upper(.35),4.13*w,d.trim,4.07*w)
-    r.cord(sh,upper(.19),4.62*w,d.cloth,4.23*w)
+    r.cord(cap,upper(.19),4.62*w,d.cloth,4.23*w)
     r.group=side==='L'?10:11
     r.cord(el,lower(.25),2.06*w,d.skin,2.69*w)
     r.cord(lower(.25),hand,2.69*w,d.skin,1.57*w)
-    if(d.bun){
-      r.cord(lower(.67),lower(.71),2.38*w,hide)
-      r.cord(lower(.78),lower(.8),2.25*w,gold)
-    }else{
-      const start=d.cap?.53:.36
-      r.cord(lower(start),lower(.74),2.92*w,boot,2.18*w)
-      r.cord(lower(start+.09),lower(.66),2.86*w,hide,2.42*w)
-      r.ball(lower(.59,2.59*w),.86,.86,.86,d.beard?gold:ochre)
-    }
+    if(d.bun)r.cord(lower(.7),lower(.75),2.4*w,gold)
+    else r.cord(lower(d.cap?.53:.36),lower(.74),2.92*w,hide,2.18*w)
     fingers(r,el,hand,out,sign,d,free)
   }
 }
 
-export function paint(p,design,free=false,body=p,reach=p){
+export function paint(p,design,free=false,body=p){
   const r=new Ink()
+  // Separate the two sides at the pass, even when the boots overlap.
+  if(Math.abs(body.Rp[0][2])>1)r.far=body.Rp[0][2]<0?[6,8,10]:[7,9,11]
   legs(r,p,design,body)
   // A swinging knee can push a fold but cannot cut through the fabric.
   for(let i=0;i<r.z.length;i++)r.z[i]-=22
   tunic(r,body,design)
   if(design.cap)mantle(r,body)
-  arms(r,reach,design,free,body)
+  arms(r,p,design,free,body)
   head(r,{...body,blink:p.blink},design)
   return r
 }

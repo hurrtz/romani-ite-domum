@@ -271,24 +271,26 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 
 const ToolSheet=preload("../art/equipment.gd")
 const TOOLS=preload("../art/instruments.png")
-static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false) -> void:
+static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false, step_y:=0.) -> void:
 	var index:=ToolSheet.KEYS.find(key)
 	if index<0: return
 	var span:=Vector2.ONE*width
 	var source:=Vector2(index%ToolSheet.ROW,floori(float(index)/ToolSheet.ROW))*ToolSheet.TILE
 	var size:=Vector2.ONE*ToolSheet.TILE
-	var target:=Rect2((point-span*.5).round(),span)
+	var target:=Rect2((point-span*.5).round()+Vector2(0,step_y),span)
 	if left: target.size.x=-target.size.x
 	on.draw_texture_rect_region(TOOLS,target,Rect2(source,size))
 
-static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF) -> void:
+# Let goods rise with the hands after rounding the base grip. Keep
+# any existing portrait transform intact for the foreground arm.
+static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF, step_y:=0.) -> void:
 	if kind.begins_with("kit/"):
-		tool(on,kind.trim_prefix("kit/"),point,size*1.17)
+		tool(on,kind.trim_prefix("kit/"),point,size*1.17,false,step_y)
 		return
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE * roundf(size*1.17)
-	var target:=Rect2((point-span/2).round(),span)
+	var target:=Rect2((point-span/2).round()+Vector2(0,step_y),span)
 	if top>=target.end.y:return
 	if top>target.position.y:
 		# Clip the source and destination equally. A blind passing over
