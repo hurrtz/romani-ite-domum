@@ -1,3 +1,4 @@
+import {roadRim} from './carriers/road.mjs'
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {head} from './folk.mjs'
 import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './yard.mjs'
@@ -111,7 +112,7 @@ for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
   for(const [act,gesture] of [water,paperRoute,watch,cloth].entries())for(let f=0;f<16;f++){
     s.frame(((n*12+slot)*4+act)*16+f)
     gesture(n,id,f)
-    s.rim(0xffdf8f,101)
+    roadRim(s,n,id,101)
   }
 }
 s.save('breaks',['','_saffron','_fjord','_jade'])

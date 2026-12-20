@@ -1,3 +1,4 @@
+import {roadRim} from './carriers/road.mjs'
 import {Stage,worker,poses} from './stage.mjs'
 import {round,sin,cos} from './yard.mjs'
 
@@ -34,7 +35,7 @@ export function drivers(noses){
       if(n===0&&slot===0)fingers.push(grip)
       else if(grip[0]!==fingers[i][0]||grip[1]!==fingers[i][1])
         throw new Error('Rein anchor differs by driver '+id+' on step '+i)
-      s.rim(0xffdf8f,101)
+      roadRim(s,n,id,101)
     }
   }
   s.save('drivers',['','_saffron','_fjord','_jade'])

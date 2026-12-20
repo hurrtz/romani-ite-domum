@@ -27,11 +27,18 @@ export function drawing(id,name,anchor,free,step){
   return paint(p,designs[id],free,fixed)
 }
 
+// The new figures already have their final contour. Only the original
+// road sprites need the translucent line of sunlight along the edge.
+const inked=(n,id)=>n===0&&designs[id]
+export function roadRim(sheet,n,id,opacity){
+  if(!inked(n,id))sheet.rim(0xffdf8f,opacity)
+}
+
 // Ordinary people and rest gestures use the same feet and hand tracks.
 // Leave the request collection path intact when baking new motions.
 export function residentPose(sheet,asked){
   const {n,id}=asked
-  if(n!==0||!designs[id]||process.env.ALDER_FOLK_WANTED)return false
+  if(!inked(n,id)||process.env.ALDER_FOLK_WANTED)return false
   sheet.folk=true
   const {pose,dir}=asked
   const free=pose==='walk'||pose==='idle'

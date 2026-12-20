@@ -3,9 +3,9 @@
 import {Sheet,palette} from '../artwork/pixels.mjs'
 import {swing,beats,impact,shaft,face} from './forge-swing.mjs'
 import {paint,designs} from '../artwork/carriers/costume.mjs'
-import {local} from '../artwork/carriers/ink.mjs'
+import {local,flatPalette} from '../artwork/carriers/ink.mjs'
 
-const hide=palette('281923 45212b 663138 86412f ae6039 d99250')
+const hide=flatPalette('281923 45212b 663138 86412f ae6039 d99250')
 
 // A bib tied at the shoulder and a leather skirt over the working side of
 // the tunic. Let the depth of the moving arms decide where it is visible.

@@ -1,3 +1,20 @@
+import {palette} from '../pixels.mjs'
+
+// Bring the lit and shaded bands one eighth closer to the middle tone.
+// Keep the original seams, outlines and decorative colours distinct.
+export function flatPalette(colours){
+  const dye=palette(colours)
+  for(const band of [2,4]){
+    let colour=0
+    for(const shift of [16,8,0]){
+      const channel=dye[band]>>shift&255,mid=dye[3]>>shift&255
+      colour|=Math.round(channel+(mid-channel)/8)<<shift
+    }
+    dye[band]=colour
+  }
+  return dye
+}
+
 // Orthographic pixel renderer. Work at the sprite's final integer grid. Depth,
 // garment boundaries and the near wrist all come from the same visible surface.
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]
@@ -15,6 +32,9 @@ const light=(x,y,z)=>-.55*x-.72*y+.43*z
 // Broad areas of flat local colour, with one shadow and a narrow light.
 const tone=v=>v<-.05?2:v<.79?3:4
 const across=[-W,-1,1,W]
+// Each map pixel can span two source pixels at the default zoom.
+const outer=[-W-1,-W+1,W-1,W+1,-2,2,2*W]
+const leg=part=>part===6||part===7
 
 export class Ink {
   constructor(){
@@ -95,7 +115,7 @@ export class Ink {
       prev=ring
     }
   }
-  // Keep the lit edge lighter. Internal lines belong to the surface
+  // Only the silhouette gets black ink. Interior lines belong to the surface
   // behind the overlap, leaving little things like fingers intact.
   stamp(sheet,layer,dy=0){
     const {z,part,colour,shadow}=this
@@ -106,9 +126,17 @@ export class Ink {
       const i=origin+y*W+x
       let k=i,c=colour[k]
       if(!part[i]){
+        // A touching sleeve owns its edge before a more distant cheek.
         for(const d of across)if(z[i+d]>z[k])k=i+d
-        if(k===i)continue
-        c=k>i?0x543039:0x291e2b
+        if(k===i){
+          for(const d of outer)if(z[i+d]>z[k])k=i+d
+          // Put the second row of ink inside the sole to preserve foot contact.
+          if(!leg(part[i-2*W])&&z[i-2*W]>z[k])k=i-2*W
+          if(k===i)continue
+        }
+        c=0x000000
+      }else if(leg(part[i])&&!part[i+W]){
+        c=0x000000
       }else{
         for(const d of across){
           const j=i+d

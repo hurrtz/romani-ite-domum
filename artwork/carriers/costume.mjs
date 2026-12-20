@@ -1,6 +1,5 @@
 import {heel,toe} from './stride.mjs'
-import {palette} from '../pixels.mjs'
-import {Ink,local,add,mix,mul,sub,unit} from './ink.mjs'
+import {flatPalette as palette,Ink,local,add,mix,mul,sub,unit} from './ink.mjs'
 
 // Use the three middle values (2–4) on surfaces. The seam, deep shade
 // and pinpoint light are reserved for drawn accents.
@@ -30,45 +29,22 @@ const raise=(p,y)=>add(p,[0,-y,0])
 
 function head(r,p,d){
   const {hair,skin,bun,cap,beard}=d
-  // A slightly raised chin keeps both eyes and the mouth visible under
-  // a pitched camera. The crouch still follows the rig's full head turn.
+  // Keep the head turn and the chin angle through each crouch.
   const [u,v,w]=p.Rh
   const centre=raise(p.headC,cap?1.4:2.25)
   const at=local(centre,[u,add(v,mul(w,-.34)),add(w,mul(v,.34))])
   const ball=(x,y,z,rx,ry,rz,colour)=>r.ball(at(x,y,z),rx,ry,rz,colour)
   r.group=4
-  r.ball(centre,6.6,7.3,6.6,skin)
-  ball(0,-2.5,2,5.4,5.1,5,skin)
-  for(const s of sides){
-    ball(s*6.3,-1,0,1.65,2.4,1.5,skin)
-    if(bun)ball(s*6.8,-3,0,1,1.5,1,gold)
-  }
-  // Place the eye sockets, brows, nose and lip in the head's own axes.
-  // Their positions are stable even while the chest twists during a step.
-  for(const s of sides){
-    const x=2.8*s
-    ball(x,.2,6,1.65,1.3,1.2,skin[2])
-    if(!p.blink){
-      ball(x,.22,6.65,1.7,1.05,1,flax[5])
-      ball(x,.1,7.23,1,1.25,1,0x2a1923)
-    }
-    r.cord(at(1.35*s,2.2,6.35),at(4.2*s,2,5.65),.75,hair[1])
-    if(p.blink)r.cord(at(x-1,.1,6.85),at(x+1,.1,6.85),.68,hair[0])
-  }
-  ball(0,-1.15,7,1.55,1.8,1.9,skin)
-  ball(0,-3.55,6.8,1.58,.65,.95,bun?0xaa3e39:0x792834)
-  if(!beard)ball(.3,-4.9,6.1,1.95,.8,1,skin[4])
-  if(beard){
-    ball(0,-5,2,6.9,5.2,5.8,hair)
-    for(const s of sides){
-      ball(s*5,-3,2,2.5,4.2,3.8,hair)
-      r.cord(at(.2*s,-2.8,7.5),at(3.35*s,-4,6.25),1.25,hair)
-      ball(s*3.1,-6.2,4,2.6,3.15,2.95,hair)
-    }
-    ball(0,-7.65,5,3.4,4.2,2.65,hair)
-    ball(0,-4.4,7.6,1.85,.64,.65,hair[0])
-  }
+  // One uninterrupted plane of colour, even in profile. The hair,
+  // head covering and beard carry the likeness at road scale.
+  r.ball(centre,6.6,7.3,6.6,skin[3])
+  ball(0,-2.5,2,5.4,5.1,5,skin[3])
   r.group=5
+  if(beard){
+    ball(0,-5.7,2,6.9,4.2,5.8,hair)
+    for(const s of sides)ball(s*5,-3,2,2.5,4.2,3.8,hair)
+    ball(0,-7.2,5,4.65,4.3,3.1,hair)
+  }
   ball(0,3.8,-1.8,7.55,5.9,7.3,hair)
   ball(0,-.8,-4.1,6.9,5.6,5.3,hair)
   for(const s of sides){
@@ -84,7 +60,7 @@ function head(r,p,d){
     ball(0,6.3,-.4,8.1,5.8,8.2,wine)
     ball(-2.7,8.3,1.5,6.9,3.45,5.7,wine)
     ball(-6.35,7.2,5.1,5.4,2.95,4.25,red)
-    ball(-9.45,6.25,6.4,3.35,2.5,2.8,wine)
+    ball(-8.8,5.95,5.9,3.35,2.15,2.8,wine)
     r.fabric([[at,3.4,8,7.8],[at,4.5,8.5,8.4,boot],[at,5.4,8.3,8.3,red]])
     ball(6.7,4.4,4.4,1.55,1.7,1.8,gold)
     for(let i=-2;i<=2;i++)ball(2.2*i,3+Math.abs(i)*.15,5.45-.43*i*i,1.7,1.9,2,hair)
@@ -261,6 +237,6 @@ export function paint(p,design,free=false,body=p){
   tunic(r,body,design)
   if(design.cap)mantle(r,body)
   arms(r,p,design,free,body)
-  head(r,{...body,blink:p.blink},design)
+  head(r,body,design)
   return r
 }

@@ -30,8 +30,8 @@ function fill(bank,rim){
   const data=rgba('porters/'+file,columns*w,rows*h)
   const span=columns*w*4
   for(let y=0;y<rows*h;y++)data.copy(sheet.data,y*sheet.stride+1,y*span,(y+1)*span)
-  if(bank===banks[0])dressPorters(sheet,bank,source.clips,source.directions,!rim)
   if(rim)for(let i=0;i<columns*rows;i++){sheet.frame(i);sheet.rim(0xffdf8f,88)}
+  if(bank===banks[0])dressPorters(sheet,bank,source.clips,source.directions,!rim)
   return sheet
 }
 const suffixes=lineages.map((line,n)=>n?'_'+line.file:'')
