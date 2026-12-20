@@ -1,5 +1,6 @@
 extends "pages.gd"
 
+const PointCursor=preload("point_cursor.gd")
 const Labels=preload("site_labels.gd")
 const SiteMark=preload("../view/site_mark.gd")
 const RoadCard = preload("road_card.gd")
@@ -36,6 +37,7 @@ func _draw() -> void:
 		if tip():
 			tooltip(tip(),pointer)
 		return
+	PointCursor.draw(self)
 	top()
 	if sim.s.has("campaign"):
 		game.Logbook.card(self)
@@ -395,7 +397,8 @@ func world_tip() -> void:
 	var cell: int = game.hover
 	if game.boat_road:return
 	if game.tool=="scout":
-		tooltip("Send a scout here  ·  Right-click cancels",pointer,MINT)
+		var why:String=sim.Patrol.issue(sim,game.origin_flag,"scout",cell) if sim.sees(cell) else ""
+		tooltip(why if why else "Send a scout here  ·  Right-click cancels",pointer,ORANGE if why else MINT)
 		return
 	if game.tool=="survey":
 		var issue:String=sim.Patrol.issue(sim,game.origin_flag,"survey",cell)

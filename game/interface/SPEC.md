@@ -180,3 +180,9 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Boat road orders
 
 **Decision · 2026-12-20.** Show Boat road on owned flags with a clear launch. Share the road controls for bends, undo and cancellation. A bend in open water offers Continue. A legal shore offers the end flag. Connect immediately to an existing shore flag. Selecting a buoy shows a freight crossing and its rower, with no land flag or mule controls. [Click through the crossing](boat_road_test.gd).
+
+## Point under the cursor
+
+**Decision · 2026-12-20.** Keep the mouse free for menus. On the island, six marks meet at the nearest visible point on the raised terrain. Hovering and clicking target the same point. Show the largest available site symbol and a pennant when both are possible, just the pennant beside a granite outcrop and a road symbol beside an existing flag. An unflagged street can offer both inspection and a split. A coral cross means blocked. A mint mark means the active tool accepts this point. In road mode, pointing at a building targets its entrance flag.
+
+Let Space show the map of available plots without a second copy of each icon or a hover tooltip. Keep the lower marks beneath the hovered plot symbol and its silhouette clear. Leave buildings, menus, hidden controls, observation mode and camera dragging clear of the normal cursor marks. Scouting in fog gives only a neutral target. [Check real clicks and turns](point_cursor_test.gd) in all four camera views.

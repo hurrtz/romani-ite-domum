@@ -614,7 +614,10 @@ func pick(point: Vector2) -> int:
 				depth = base.y
 		if best >= 0:
 			return best
-	return Lens.nearest(shown().s,pos)
+	var ground:=Lens.nearest(shown().s,pos)
+	# A building in the road tool is shorthand for its entrance. Keep
+	# the pointer, forecast and eventual link at that same vertex.
+	return road_stop(ground) if tool=="road" else ground
 
 func read_only() -> bool:
 	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))

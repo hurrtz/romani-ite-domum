@@ -243,8 +243,8 @@ func _draw() -> void:
 		for n in sim.s.get("assays",{}):mountain(sim,n,false)
 	if game.tool in ["scout","survey"]:
 		outline(game.origin_flag,Color("ffe16d"),2.6,true)
-		if cell>=0:
-			var ok:bool=(game.tool=="scout" and not sim.sees(cell)) or sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
+		if cell>=0 and sim.sees(cell):
+			var ok:bool=sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
 			outline(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
 		return
 	if game.tool=="plant":

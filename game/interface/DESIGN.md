@@ -159,3 +159,9 @@ flowchart LR
 ## Hall shortcut
 
 **Decision · 2026-12-20.** The [camera toolbar](hud.gd) uses the existing house artwork for Find Hall. This keeps the symbol readable on systems whose font lacks the house glyph. The shortcut and mouse target stay the same.
+
+## Pick and preview the same point
+
+**Decision · 2026-12-20.** [Island](../island.gd) uses one picker for motion and click. Visible badge rectangles, flag cloth and selectable silhouettes take precedence over ground behind them. For the ground, [Lens](../view/lens.gd) gives [Grid](../core/grid.gd) the current camera and heights. Search the nearby projected columns, extending the vertical search by the maximum rise. Compare squared screen distances to actual vertices and break ties with the smaller cell address. The search stays bounded as the island grows. Independent rounding of the map coordinates gave the wrong neighbour on slopes and even some level plots.
+
+[PointCursor](point_cursor.gd) draws in screen pixels and borrows the [site menu's](site_actions.gd) check for size and flags. Test the chosen direction when placing a building. The [road preview](../view/plans.gd) shares a forecast with the toolbar and resolves a building to its flag before showing the destination. Evaluate current orders again at the click. No cursor state enters the save. The [scene test](point_cursor_test.gd) compares a full scan of all vertices to the fast picker, exercises changes of tool and verifies actual clicks at three zooms.
