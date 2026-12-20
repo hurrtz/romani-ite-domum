@@ -59,7 +59,7 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	s.sites[other].paused=true
 	sim.reindex()
 	for lane in s.carriers:
-		if lane.line.has(from) or lane==line:Crews.post(sim,lane)
+		if not lane.crew and (lane.line.has(from) or lane==line):Crews.post(sim,lane)
 	s.sites[to].stock.grain=Store.CAPACITY
 	for i in Store.CAPACITY:
 		sim.request(to,other,"grain")

@@ -6,7 +6,7 @@ const Disk = preload("../storage/saves.gd")
 
 # A workshop at the end of one road. While the road's crew is away with
 # a log, the door calls its own hands, so the next log already lies at
-# the flag when the crew returns. In a quiet spell they go home.
+# the flag when the crew returns. Both stay in a quiet spell.
 func _init() -> void:
 	var disk:=Disk.new()
 	var sim:=Sim.new()
@@ -25,7 +25,7 @@ func _init() -> void:
 	var step: Dictionary=s.carriers[sim.sections.owner[G.edge(start,door)]]
 	for i in 5: sim.request(door,G.HOME,"log")
 	sim.advance()
-	assert(road.crew.is_empty() and step.crew.size()==1)
+	assert(road.crew.size()==1 and step.crew.size()==1)
 	var helpers:Array=step.crew.duplicate()
 	var borrowed:=false
 	var own:=false
@@ -45,13 +45,13 @@ func _init() -> void:
 		if s.deliveries==5: break
 	assert(not borrowed and own and together and waiting>=1 and s.deliveries==5,str([borrowed,own,together,waiting,s.deliveries]))
 	assert(sim.amount(door,"log")==0 and s.freight.is_empty())
-	for i in posts.QUIET+120: sim.advance()
-	assert(step.crew.is_empty() and road.crew.is_empty())
-	for id in helpers: assert(s.people[id].phase=="idle")
+	for i in 295: sim.advance()
+	assert(step.crew==helpers and road.crew.size()==1)
+	for id in helpers: assert(s.people[id].phase=="ready")
 	assert(sim.PackTrains.limit(sim,road.id,0)=="")
 	s.sites[door].stock.log=1
 	sim.request(door,G.HOME,"log")
 	for i in 300:sim.advance()
 	assert(s.deliveries==6 and not s.freight and not road.mule)
-	print("PASS independent doorstep and road, simultaneous logs, quiet return and carrier-only limit")
+	print("PASS independent doorstep and road, simultaneous logs, permanent posts and carrier-only limit")
 	quit()

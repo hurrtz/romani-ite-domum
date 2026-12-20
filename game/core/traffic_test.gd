@@ -60,5 +60,5 @@ func exercise() -> void:
 	assert(s.deliveries==3 and s.freight.is_empty() and concurrent==3,str([s.deliveries,concurrent]))
 	assert(sim.amount(G.HOME,"grain")==2)
 	for road in roads:
-		assert(road.crew.is_empty())
-	for id in ids:assert(s.people[id].phase=="idle")
+		assert(road.crew.size()==1 and road.crew[0] in ids)
+	for id in ids:assert(s.people[id].phase=="ready" and s.people[id].hall_hand)

@@ -43,7 +43,22 @@ static func old(s: Dictionary, numbers := {}) -> void:
 					flag=other.post
 				else:
 					other.post=flag
-		for id in crew:
+		for i in crew.size():
+			var id:int=crew[i]
+			if s.people[id].has("hall_hand"):
+				# Before Hall staffing these were household members.
+				var member:Dictionary=s.people[id]
+				var family:Dictionary=s.people.values().filter(func(n):return n.phase=="idle").front()
+				var replacement:int=family.id
+				member.home=family.home
+				s.people.erase(id)
+				s.people[replacement]=member
+				member.erase("hall_hand")
+				member.id=replacement
+				crew[i]=replacement
+				for p in s.carriers:
+					if id in p.get("staff",[]):p.staff[p.staff.find(id)]=replacement
+				id=replacement
 			assert(s.posts[flag].crew.size()<3)
 			s.posts[flag].crew.append(id)
 			s.people[id].site=flag

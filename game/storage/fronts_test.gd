@@ -57,7 +57,7 @@ func trial(mode: int, mule: bool) -> void:
 	var next:=Town.new()
 	next.restore(saved.state)
 	assert(next.total_stock()==town.total_stock() and next.s.equipment==s.equipment)
-	assert(next.s.people.size()==s.people.size() and next.s.guards.size()==s.guards.size())
+	assert(next.population()==town.population() and next.s.guards.size()==s.guards.size())
 	assert(next.sections.ends[G.HOME].size()==1)
 	assert(next.s.markers==s.markers and not next.s.has("posts"))
 	assert(next.s.carriers[next.sections.owner[G.edge(G.at(-1,0),G.at(-2,0))]].quota==town.Posts.AUTO)

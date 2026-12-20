@@ -211,4 +211,4 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	for guest in invitations:assert(s.fairs.get(guest)==1)
 	for good in town.Book.GOODS:
 		assert(s.made.get(good,0)>0,"Never made "+good)
-	print("North in %.1f s. %d residents, %d goods, %d deliveries, fairs held %d"%[(s.tick-start)*town.STEP,s.people.size(),s.made.size(),s.deliveries,hall.output])
+	print("North in %.1f s. %d residents, %d goods, %d deliveries, fairs held %d"%[(s.tick-start)*town.STEP,town.population(),s.made.size(),s.deliveries,hall.output])

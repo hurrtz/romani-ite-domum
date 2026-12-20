@@ -56,6 +56,6 @@ func _init() -> void:
 		if i%10==0:assert(disk.valid(record),str([i,lane,step]))
 	assert(s.deliveries==2 and sim.amount(source,"log")==0)
 	for id in old:assert(s.people[id].phase=="idle")
-	for road in s.carriers:assert(not road.crew and not road.has("former_team"))
+	for road in s.carriers:assert(road.crew.size()==1 and s.people[road.crew[0]].hall_hand and not road.has("former_team"))
 	print("PASS version ten borrowed lift finishes once, then the next log takes one carrier")
 	quit()

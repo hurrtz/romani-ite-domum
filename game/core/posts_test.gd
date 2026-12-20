@@ -36,7 +36,7 @@ func _init() -> void:
 	var freight:=sim.total_stock()
 	for good in ["log","board","grain","grain"]:sim.request(door,G.HOME,good)
 	sim.advance()
-	assert(step.crew.size()==1 and short.crew.is_empty() and long.crew.is_empty())
+	assert(step.crew.size()==1 and short.crew.size()==1 and long.crew.size()==1)
 	var first:Dictionary=s.people[step.crew[0]]
 	assert(first.path.front()==first.home and first.path.back()==start and first.phase=="out" and first.role=="Carrier" and not first.tool)
 	var seen:={}
@@ -60,8 +60,8 @@ func _init() -> void:
 	copy.restore(snapshot)
 	while copy.s.tick<s.tick:copy.advance()
 	assert(copy.s==s)
-	for i in posts.QUIET+160:sim.advance()
-	for lane in [short,long,step]:assert(not lane.crew)
-	assert(first.phase=="idle" and sound(sim))
-	print("PASS one carrier on each road and door for logs, boards and grain, all handoffs, home and replay")
+	for i in 335:sim.advance()
+	for lane in [short,long,step]:assert(lane.crew.size()==1 and s.people[lane.crew[0]].site==posts.station(lane))
+	assert(first.phase=="ready" and first.id==step.crew[0] and sound(sim))
+	print("PASS one carrier on each road and door for logs, boards and grain, all handoffs, quiet posts and replay")
 	quit()

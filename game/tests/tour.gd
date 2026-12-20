@@ -172,7 +172,7 @@ func scene(t: int) -> void:
 			setup(Stage.load_town("one"))
 			base=sim.s.tick
 			assert(sim.s.made.size()==sim.Book.GOODS.size() and sim.s.fairs.size()==4)
-			landscape("AURELIA     /     THE GROWING TOWN","%d buildings and %d residents"%[sim.s.sites.size(),sim.s.people.size()],1)
+			landscape("AURELIA     /     THE GROWING TOWN","%d buildings and %d residents"%[sim.s.sites.size(),sim.population()],1)
 			pan(t,7,Vector2(-114,-82),Vector2(114,41),1.,1.)
 		95:workshop(t,6,"brew","THE BREWERY     /     NIGHT SHIFT","Grain and water for the copper mines",360)
 		101:workshop(t,6,"tanner","THE TANNERY     /     LEATHER","Hides for the bookbinder",1140)

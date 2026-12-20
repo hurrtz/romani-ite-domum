@@ -52,7 +52,7 @@ func _init() -> void:
 				break
 		if town.amount(G.HOME,"log")>0:break
 	assert(stages.size()==3 and town.amount(G.HOME,"log")>0)
-	assert(town.s.sites[lodge].ready and town.s.people.size()==20)
+	assert(town.s.sites[lodge].ready and town.population()==20)
 	snapshot(town)
 	print("PASS one Hall, nine openings, manual connection, tools, homeward crew, reload and first timber from empty stores")
 	quit()

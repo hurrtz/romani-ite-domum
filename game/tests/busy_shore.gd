@@ -46,6 +46,6 @@ func _init() -> void:
 	assert(disk.write("two",sim,center,1.9)==OK)
 	assert(load_town("two").s==sim.s)
 	print("PASS playable island, %d ticks, %d people, %d buildings, %d consignments" % [
-		sim.s.tick,sim.s.people.size(),sim.s.sites.size(),sim.s.deliveries
+		sim.s.tick,sim.population(),sim.s.sites.size(),sim.s.deliveries
 	])
 	quit()

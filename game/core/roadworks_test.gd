@@ -72,6 +72,9 @@ func _init() -> void:
 		if not sim.closing: break
 		assert(s.markers.has(fork) and s.fortified.has(edge))
 		for id in released:
+			if not s.people.has(id):
+				assert(seen.has(id))
+				continue
 			var resident:Dictionary=s.people[id]
 			if resident.phase=="back":
 				seen[id]=true
@@ -96,7 +99,7 @@ func _init() -> void:
 	assert(sim.amount(G.HOME,"log")==4 and sim.amount(door,"log")==1)
 	assert(mule.phase=="idle" and mule.tack)
 	for id in released:
-		assert(s.people[id].phase=="idle")
+		assert(not s.people.has(id))
 	var returning:=Sim.new()
 	assert(disk.valid(job))
 	returning.restore(bytes_to_var(var_to_bytes(s)))
@@ -104,7 +107,7 @@ func _init() -> void:
 		sim.advance()
 		returning.advance()
 	assert(s==returning.s and mule.phase=="idle" and mule.tack)
-	for id in released: assert(s.people[id].phase=="idle")
+	for id in released: assert(not s.people.has(id))
 	assert(sim.pave(start,end)=="" and sim.connected(door))
 	assert(not sim.sections.flags.has(fork))
 	for i in 200:
@@ -114,7 +117,7 @@ func _init() -> void:
 	assert(sim.add_flag(G.at(-3,2))=="")
 	assert(sim.remove_road(G.at(-3,2))=="" and s.markers.has(start))
 	salvage()
-	print("PASS three-way demolition, cancelled reservation, last load home, three residents and a saddled mule return, retiring a busy door, reconnect and exact replay")
+	print("PASS three-way demolition, cancelled reservation, last load home, three Hall carriers and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
 
 func salvage() -> void:

@@ -42,7 +42,7 @@ func run() -> void:
 	assert(lane.quota==3)
 	for i in 150:sim.advance()
 	await frame("posted")
-	assert(sim.PackTrains.assigned(lane).size()==2 and lane.crew.is_empty())
+	assert(sim.PackTrains.assigned(lane).size()==2 and lane.crew.size()==1 and sim.s.people[lane.crew[0]].hall_hand)
 	hit("mulelimit/1")
 	for i in 120:sim.advance()
 	await frame("fewer")

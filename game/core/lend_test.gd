@@ -6,37 +6,6 @@ const Disk = preload("../storage/saves.gd")
 
 var sim: Sim
 var disk:=Disk.new()
-var where:={}
-var moves:=[]
-
-# Whoever changes from one road straight to another, without going
-# home in between, was lent.
-func watch() -> void:
-	var s:=sim.s
-	var now:={}
-	for lane in s.carriers:
-		for id in lane.crew: now[id]=lane.id
-	for id in now:
-		if where.has(id) and where[id]!=now[id]:
-			var from: Dictionary=s.carriers[where[id]]
-			moves.append([id,where[id],now[id],s.tick-from.last,from.quota])
-			# They walk over from the place where they stood, and a save
-			# in the middle of that walk keeps both ends of it.
-			var p: Dictionary=s.people[id]
-			var record:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
-			assert(p.phase=="post" and p.path.size()>1 and p.road==from.badge and p.stood in [0,1,2] and disk.valid(record),str(p))
-			assert(sim.Posts.road(s,from) and from.line.has(p.path.front()) and not s.carriers[now[id]].line.has(p.path.front()))
-			var stood: int=p.stood
-			p.stood=3
-			assert(not disk.valid(record))
-			p.stood=stood
-			p.erase("road")
-			assert(not disk.valid(record))
-			p.road=from.badge
-	for p in s.people.values():
-		if p.has("stood"): assert(p.phase=="post")
-	where=now
-
 func carry(door: int, limit:=700) -> void:
 	var s:=sim.s
 	var done: int=s.deliveries
@@ -45,16 +14,11 @@ func carry(door: int, limit:=700) -> void:
 	sim.request(door,G.HOME,"grain")
 	for i in limit:
 		sim.advance()
-		watch()
 		if i%50==0: assert(disk.valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 		if not s.freight.has(key): break
 	assert(not s.freight.has(key) and s.deliveries==done+1,str([s.freight.keys(),s.deliveries]))
 
-# Three automatic roads in a row with a lodge at each of the first two
-# flags. A sack from the second lodge brings carriers to the second and
-# third road. When they have rested, a sack from the first lodge needs
-# hands at its door and on the first road: the rested carriers move
-# over before anybody is called from home.
+# A Hall serves every section while all of its residents remain available.
 func _init() -> void:
 	sim=Sim.new()
 	sim.begin(144,"shore")
@@ -73,29 +37,34 @@ func _init() -> void:
 	var roads: Array=s.carriers.filter(func(lane): return posts.road(s,lane) and lane.line.any(func(cell): return cell in [start,G.at(-2,1),G.at(-1,1)]))
 	assert(roads.size()==3,str(s.carriers.map(func(lane): return [lane.line.map(func(c): return G.offset(c)),posts.road(s,lane)])))
 	for lane in roads: assert(lane.quota==posts.AUTO)
+	var population:=sim.population()
+	var available:=Sim.Hiring.new(s).all
+	var posted:={}
+	sim.advance()
+	for lane in s.carriers:
+		if not sim.linked.has(lane.line.front()):continue
+		assert(lane.crew.size()==1)
+		var worker:Dictionary=s.people[lane.crew[0]]
+		assert(worker.hall_hand and worker.home==G.HOME and worker.phase=="out" and worker.path.front()==G.HOME)
+		posted[lane.id]=worker.id
+	assert(s.people.size()==population+posted.size() and sim.population()==population)
+	var record:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+	assert(disk.valid(record))
+	var hand:Dictionary=s.people[roads[0].crew[0]]
+	hand.erase("hall_hand")
+	assert(not disk.valid(record))
+	hand.hall_hand=true
+	var member:Dictionary=s.people[available.front()]
+	member.hall_hand=true
+	assert(not disk.valid(record))
+	member.erase("hall_hand")
 	carry(second)
-	# Nobody was lent while every road had only just been used.
-	assert(moves.is_empty(),str(moves))
-	# The doorstep can fall quiet before the last road. Only the two
-	# through roads take part in the loan.
-	var out:=where.keys()
-	var through:=out.filter(func(id):return posts.road(s,s.carriers[where[id]]))
-	assert(through.size()==2 and roads[0].crew.is_empty())
-	for i in posts.REST+10:
-		sim.advance()
-		watch()
-	assert(moves.is_empty() and where.has_all(through))
+	for i in 360:sim.advance()
 	carry(first)
-	# The rested carriers moved over. Each came from an automatic road
-	# that had been quiet for the whole rest.
-	assert(moves.size()>=1,str(moves))
-	assert(moves.any(func(move):return move[0] in through))
-	for move in moves: assert(move[0] in out and move[3]>=posts.REST and move[4]==posts.AUTO,str(moves))
-	var lent: int=moves.size()
-	# A mule limit never pins an idle resident to a road.
-	assert(sim.PackTrains.limit(sim,roads[2].id,0)=="")
-	for i in posts.QUIET+200:sim.advance()
-	for lane in s.carriers:assert(lane.crew.is_empty())
-	for p in s.people.values():assert(not p.has("stood") and not p.has("road"))
-	print("PASS %d rested carriers walked to new demand and went home after quiet time"%lent)
+	for i in 375:sim.advance()
+	for index in posted:
+		var lane:Dictionary=s.carriers[index]
+		assert(lane.crew==[posted[index]] and s.people[posted[index]].phase=="ready")
+	assert(Sim.Hiring.new(s).all==available and disk.valid(record))
+	print("PASS Hall-issued carriers stay across demand and quiet periods, separate housing, malformed rolls rejected")
 	quit()

@@ -61,7 +61,7 @@ func _init() -> void:
 		if not sim.s.sites[cell].ready or not complete:
 			print(sim.s.sites[cell].kind,"  ",sim.status(cell),"  ",sim.s.sites[cell].stock)
 	assert(complete,"Settlement stalled at order %d, teams %d" % [last,sim.s.team])
-	assert(sim.households(true)==15 and sim.s.people.size()==108 and sim.s.rigged>0)
+	assert(sim.households(true)==15 and sim.population()==108 and sim.s.rigged>0)
 	trades(sim)
 	Layout.northern_road(sim,[sim.s.culture])
 	for good in Book.GOODS:
@@ -69,7 +69,7 @@ func _init() -> void:
 		var r := sim.stock_report(good)
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
 	assert(sim.s.team <= sim.s.made.mule+2)
-	assert(sim.households(true)==21 and sim.s.people.size()==148 and sim.s.rigged>0)
+	assert(sim.households(true)==21 and sim.population()==148 and sim.s.rigged>0)
 	print("All %d goods on the island at %.1f s" % [Book.GOODS.size(),sim.s.tick*sim.STEP])
 	print("PASS all %d goods, %d market orders, mule training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
 	quit()
