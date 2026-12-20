@@ -44,7 +44,7 @@ func run() -> void:
 	assert(game.sim.of_kind("light")>=0)
 	game.hidden_ui = true
 	game.set_speed(4)
-	for i in 560:
+	for i in ceili(224./(.20*game.speed*game.GAME_SECONDS_PER_SECOND)):
 		game._process(.20)
 		if game.modal: break
 	assert(game.modal=="arrival" and not game.hidden_ui)
