@@ -230,7 +230,7 @@ static func confirm(on) -> void:
 	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
 	if names:effect="Buildings to destroy  ·  %d"%names.size()
 	on.write(effect,x,y+220,16,on.ORANGE if paused or names else on.MINT,on.heavy)
-	on.lines("Return supplies first. Crews and mules walk home before the roads disappear.",x,y+252,329,15,on.FAINT,20)
+	on.lines("The road disappears immediately. Crews and mules return to the nearest Hall with their loads.",x,y+252,329,15,on.FAINT,20)
 	if names:
 		on.button(Rect2(x,y+312,336,39),"Remove flag but keep buildings","cutonly",false,"Keep their doors for reconnection")
 		y+=50

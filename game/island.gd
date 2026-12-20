@@ -850,8 +850,7 @@ func act(command: String) -> void:
 					tell(why)
 				else:
 					reset_tools()
-					if sim.closing:
-						tell("Resume to let crews clear the road" if not speed else "Road closing when traffic clears")
+					tell("Road cleared  ·  Crews returning home")
 		"traffic": traffic = not traffic
 		"fold": fold_goal = not fold_goal
 		"road","marker","remove":
