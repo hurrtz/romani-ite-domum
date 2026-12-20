@@ -170,8 +170,8 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	assert(town.retire(fort)=="")
 	for i in 4000:
 		town.advance()
-		if not s.sites.has(fort):break
-	assert(not s.sites.has(fort))
+		if not s.sites.has(fort) and not s.get("burns",{}).has(fort):break
+	assert(not s.sites.has(fort) and not s.get("burns",{}).has(fort))
 	develop(town,[[-3,-4,"fort"]])
 	s.sites[fort].priority=true
 	var first:=G.at(-5,-10)

@@ -13,6 +13,7 @@ static func play(origin: int) -> RefCounted:
 	Plan.start(sim)
 	var stage := 0
 	var last := -1
+	var victories:={}
 	var disk := Disk.new()
 	for i in 63000:
 		sim.advance()
@@ -20,6 +21,8 @@ static func play(origin: int) -> RefCounted:
 			continue
 		Plan.expand(sim)
 		if sim.s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
+			if sim.s.mission.choice=="battle":
+				for id in sim.s.mission.crew:victories[id]=victories.get(id,0)+1
 			stage += 1
 			print("Journey %d begins after %.1f s with %d guards" % [stage,sim.s.tick*sim.STEP,sim.s.guards.size()])
 		if sim.s.has("report") and sim.s.report.tick != last:
@@ -37,7 +40,9 @@ static func play(origin: int) -> RefCounted:
 		print(sim.total_stock())
 	assert(sim.s.has("united_tick") and sim.s.ribbon)
 	assert(sim.relics.size()==6 and stage==6)
-	assert(sim.s.guards.filter(func(g): return g.wins > 0).size()==7)
+	# The same veteran can now march from a nearby post twice.
+	assert(victories.values().reduce(func(a,b):return a+b,0)==7)
+	for id in sim.s.guards.size():assert(sim.s.guards[id].wins==victories.get(id,0))
 	assert(sim.s.sites[Plan.CAMP].output >= 11 and sim.s.guards.size()>=16)
 	assert(sim.manifest_limit() == 7+3*15+2)
 	# The home community and the three neighbours on this island.
