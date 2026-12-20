@@ -65,13 +65,13 @@ func _draw() -> void:
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","ledger","garrison","council","battle","relief"]:
+	if game.message_left > 0.0 and game.modal in ["","ledger","garrison","council","catapult","battle","relief"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
 		plate(toast.grow(-2), DEEP)
 		centered(game.message, toast, 16, GOLD)
-	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","battle","garrison","arrival"]:
+	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","catapult","battle","garrison","arrival"]:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
@@ -88,7 +88,7 @@ func caption() -> void:
 		y = size.y-422
 	elif game.modal=="" and (not game.tool.is_empty() or game.traffic):
 		y -= 53 if game.tool=="build" else 42
-	if game.modal in ["council","battle","garrison"] and game.message_left>0:
+	if game.modal in ["council","catapult","battle","garrison"] and game.message_left>0:
 		return
 	var box := Rect2((size.x-w)*0.5,y,w,43)
 	plate(box,INK)

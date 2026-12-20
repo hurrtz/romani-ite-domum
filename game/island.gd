@@ -78,6 +78,7 @@ var next_culture := 0
 var next_mode := "village"
 var free_play := FreePlay.new()
 var next_options := G.Options.STANDARD.duplicate()
+var battery_page:=0
 var watching := false
 var own_center := HOME_CAMERA
 var own_zoom := DEFAULT_ZOOM
@@ -613,10 +614,10 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["train","staff","garrison","change","hold","priority","retire","demolish"]:
+	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -766,6 +767,22 @@ func act(command: String) -> void:
 		"endroad":
 			var problem:=finish_road(road_draft)
 			if problem:tell(problem)
+		"aimpage":
+			if modal=="catapult":battery_page=maxi(0,battery_page+int(arg))
+		"catapult","engine","fire":
+			if not sim.Catapult.platform(sim.s.sites.get(selected,{})):return
+			if parts[0]=="catapult":
+				modal="catapult"
+				battery_page=0
+				message_left=0.
+				return
+			if modal!="catapult":return
+			var reason:String=sim.Catapult.construct(sim,selected) if parts[0]=="engine" else sim.Catapult.fire(sim,selected,int(arg))
+			if reason:tell(reason)
+			else:
+				modal=""
+				sound.cue("place")
+				tell("Catapult ordered" if parts[0]=="engine" else "Catapult fired")
 		"garrison","train","staff":
 			var b: Dictionary = sim.s.sites.get(selected,{})
 			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:

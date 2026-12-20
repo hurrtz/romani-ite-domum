@@ -100,7 +100,11 @@ func garrison_panel() -> void:
 	write(lesson,right+22,top+174,15,GOLD,heavy)
 	progress_bar(Rect2(right+22,top+187,277,8),b.drill/Watch.TRAIN_SECONDS)
 	button(Rect2(right+21,top+211,280,45),"Stop practice" if b.train else "Start practice","train",b.train)
-	lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to General.",right+22,top+293,276,15,FAINT,21)
+	if EngineHouse.platform(b):
+		button(Rect2(right+21,top+276,280,45),"Catapult" if b.has("engine") else "Build catapult","catapult",false,"Open the siege engine at this garrison","stone")
+		write(EngineHouse.ready(sim,cell) if b.has("engine") else "Requires a stationed guard",right+24,top+350,14,FAINT)
+	else:
+		lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to General.",right+22,top+293,276,15,FAINT,21)
 	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
@@ -393,3 +397,48 @@ func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void
 		draw_circle(row.position+Vector2(419,25),9,INK)
 		if picked:
 			draw_circle(row.position+Vector2(419,25),6,GOLD)
+
+const EngineHouse=preload("../core/catapult.gd")
+const Onager=preload("../view/onager.gd")
+
+func catapult_panel() -> void:
+	var cell:int=game.selected
+	var b:Dictionary=sim.s.sites[cell]
+	var box:=Rect2(size/2-Vector2(374,295),Vector2(748,590))
+	window(box,Book.NAMES[b.kind]+"   ·   Catapult")
+	var p:=box.position
+	plate(Rect2(p+Vector2(24,83),Vector2(700,123)),OCEAN)
+	Onager.engine(self,p+Vector2(102,169),2.15,1.,1.,true)
+	var reason:=EngineHouse.ready(sim,cell)
+	write(reason if reason else "Loaded and ready",p.x+182,p.y+121,21,GOLD,display)
+	lines("One stone per shot   ·   Range 13 plots   ·   70% chance to hit. Firing provokes a counterattack.",p.x+182,p.y+152,513,16,IVORY,22)
+	if not b.has("engine"):
+		write("Materials",p.x+38,p.y+260,22,IVORY,display)
+		var x:=p.x+54
+		for good in EngineHouse.COST:
+			Pen.icon(self,good,Vector2(x,p.y+306),32)
+			write(Book.quantity(good,EngineHouse.COST[good]),x+30,p.y+313,17,IVORY,heavy)
+			x+=202
+		lines("A stationed guard assembles the frame when supplies arrive. Each hit weakens the defenders or frees a captured garrison.",p.x+38,p.y+381,642,17,FAINT,25)
+		button(Rect2(p+Vector2(387,511),Vector2(335,51)),"Order catapult","engine",true,"Request materials and assemble the engine","stone")
+	else:
+		var list:=EngineHouse.targets(sim.s,cell)
+		write("Visible targets",p.x+30,p.y+243,21,IVORY,display)
+		if b.engine.work<EngineHouse.BUILD:
+			progress_bar(Rect2(p+Vector2(212,232),Vector2(288,10)),float(b.engine.work)/EngineHouse.BUILD)
+		if list.is_empty():
+			lines("No enemy positions in sight. A scout or a lookout can reveal targets beyond your border.",p.x+33,p.y+319,640,17,FAINT,25)
+		if game.battery_page:button(Rect2(p+Vector2(591,214),Vector2(58,38)),"‹","aimpage/-1")
+		var first:int=game.battery_page*4
+		if list.size()>first+4:button(Rect2(p+Vector2(659,214),Vector2(58,38)),"›","aimpage/1")
+		for i in mini(4,list.size()-first):
+			var dest:int=list[first+i]
+			var e:Dictionary=sim.s.landmarks.get(dest,{})
+			var text:String="Free "+Book.NAMES[sim.s.sites[dest].kind] if not e else "%s  ·  Defence %d"%[Atlas.NAMES[e.id],Party.opponent(e,"battle")]
+			var row:=p+Vector2(28,263+i*57)
+			plate(Rect2(row,Vector2(692,52)),INK)
+			write(text,row.x+16,row.y+34,16,IVORY,heavy)
+			write("%.1f plots"%EngineHouse.Response.distance(cell,dest),row.x+350,row.y+34,15,FAINT)
+			if not reason:button(Rect2(row+Vector2(490,5),Vector2(192,42)),"Fire","fire/"+str(dest),true,"Launch one stone","stone")
+		button(Rect2(p+Vector2(387,511),Vector2(335,51)),"Return to the island","close",true)
+	button(Rect2(p+Vector2(26,511),Vector2(332,51)),"Staffing and ranks","garrison")

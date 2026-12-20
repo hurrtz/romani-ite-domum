@@ -139,3 +139,7 @@ flowchart LR
 **Decision · 2026-12-18.** Keep an uncommitted polyline on [the island screen](../island.gd). The pointer extends only the forecast. A click accepts that leg and Undo peels off one link, including links inside a long leg. The [flag card](road_card.gd) and R start at the selected pole. F or Enter commits open ground. Existing roads commit on contact. [Walk through](road_plan_test.gd) a bend, undo, cancellation, placing the end, splitting another road and a stale plan.
 
 **Decision · 2026-12-18.** Use the [same set of doors](../core/roadworks.gd) in the removal dialog, red map highlights and removal command. Put the combined order on the primary button. Keep the former disconnect operation available as a separate choice. [Verify](road_plan_test.gd) both cancellation and confirmation.
+
+## Siege controls
+
+**Decision · 2026-12-20.** The [garrison panel](council.gd) opens the engine order or a four-target page with range, defence, cost and retaliation warning. Selection invokes the same eligibility check again before spending ammunition. Command handling refuses closed sessions and occupied posts. [Click through the order and launch](catapult_test.gd).

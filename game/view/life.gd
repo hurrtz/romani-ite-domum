@@ -1,5 +1,6 @@
 extends Node2D
 
+const Onager=preload("onager.gd")
 const Lens=preload("lens.gd")
 
 const Relief=preload("../core/relief.gd")
@@ -582,7 +583,9 @@ func _draw() -> void:
 				if obj[1]=="skiff" and Activity.embarked(obj[6]):
 					staff.mark(obj[7],1,Fleet.fisher(obj,elapsed))
 				Fleet.draw(self,obj,elapsed)
-			"landmark": Visits.place(self,obj[2],obj[3],obj[4])
+			"landmark":
+				Visits.place(self,obj[2],obj[3],obj[4])
+				if obj[3].has("battery") and obj[3].resolved<0:Onager.yard(self,obj[4],obj[2],true)
 			"guests": Guests.draw(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])
@@ -606,6 +609,7 @@ func _draw() -> void:
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	place_on_ground(Vector2.ZERO)
+	Onager.shots(self)
 	draw_wildlife()
 	if staff.feet.has(staff.selected):
 		set_plane(staff.projected[staff.selected]-staff.feet[staff.selected])
@@ -863,6 +867,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
+	if site.has("engine"):Onager.yard(self,cell,p,false)
 	if site.has("captor"):
 		var occupier:=Watch.enemy(model.s,site.captor)
 		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)

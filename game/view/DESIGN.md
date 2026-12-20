@@ -247,3 +247,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 **Decision · 2026-12-18.** Keep map scale in the generated facade and its measured sockets. The drawing code retains one pixel scale for adults and equipment, one ground origin and one door approach. A visual resize leaves plot rules, costs and saved positions intact. Check the [working apertures](doors_test.gd) and the [pivots of moving parts](frames_test.gd) separately from the overall silhouette.
 
 **Decision · 2026-12-18.** Use the arrival bits for [waiting hands](colleagues.gd) and the existing crew clock for the active batch. Keep the scout inside the tower projection and mirror the glass with the building. At home [door and seat](doors.gd) share one clock based on idle residents and the previous supper deadline. These gestures do not create people, consume stock or advance production.
+
+## Torsion engines
+
+**Decision · 2026-12-20.** [Onager](onager.gd) draws the same timber frame and sling on the garrison card and in the world. The yard advances with construction, reload and ammunition. Draw stones after depth sorting on a parabola between projected ground points, with terrain applied once. The visible dust lasts three beats. Saved impact settles ownership independently of frame interpolation.

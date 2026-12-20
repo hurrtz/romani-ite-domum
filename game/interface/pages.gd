@@ -22,6 +22,7 @@ func modal_panel() -> void:
 		"siege": SiegePanel.draw(self)
 		"battle": Muster.draw(self)
 		"garrison": garrison_panel()
+		"catapult": catapult_panel()
 		"relief": relief_panel()
 		"stores": Trading.stores(self)
 		"selling": game.selling.draw(self)
