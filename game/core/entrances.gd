@@ -115,10 +115,13 @@ static func choices(town, cell: int, side: int) -> Array:
 
 # A manual placement still creates its flag. It can face a disconnected
 # road or open space. Always return the door and the flag as two vertices.
-static func plan(town, cell: int, auto_road: bool, side:=AUTO) -> Array:
+static func plan(town, cell: int, auto_road: bool, side:=AUTO, kind:="") -> Array:
 	var s: Dictionary=town.s
 	if s.sites.has(cell):side=s.sites[cell].facing
 	var options:=choices(town,cell,side)
+	var size:=Lots.Plan.size_of(kind)
+	var wide:=Lots.wilderness(s) and size>=Lots.Size.LARGE
+	if wide:options=options.filter(func(d):return Lots.fits(town,cell,size,d))
 	if options.is_empty():return []
 	for d in options:
 		if s.markers.has(cell+d) and town.linked.has(cell+d):
@@ -137,6 +140,14 @@ static func plan(town, cell: int, auto_road: bool, side:=AUTO) -> Array:
 	empty.erase(cell)
 	# A disconnected flag can be chosen explicitly. Use it as the start
 	# of the new spur, without making other existing roads passable.
+	if wide:
+		var best:=[]
+		for face in options:
+			var ground_for_road:=empty.duplicate()
+			for n in Lots.wings(cell,size,face):ground_for_road.erase(n)
+			var route:=G.path(cell+face,-1,ground_for_road,goals,false,{},null,s)
+			if route and (not best or route.size()+1<best.size()):best=[cell]+route
+		return best
 	if options.size()==1:
 		var mouth: int=cell+options[0]
 		var path:=G.path(mouth,-1,empty,goals,false,{},null,s)

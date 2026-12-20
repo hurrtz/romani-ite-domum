@@ -11,7 +11,8 @@ func sizes() -> void:
 	sim.begin(144,"village")
 	for kind in Town.Book.NAMES:
 		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE,Size.SPECIAL])
-	for name in ["hall","fort","citadel","terrace"]:
+	assert(Town.Blueprint.size_of("hall")==Size.SPECIAL)
+	for name in ["fort","citadel","terrace"]:
 		assert(Town.Blueprint.size_of(name)==Size.LARGE)
 	# Costly, yet no wider than a workshop.
 	for name in Town.Blueprint.COMPACT:
@@ -73,7 +74,8 @@ func neighbours() -> void:
 			if kind:s.sites[other]={"kind":kind}
 			assert(Town.Lots.capacity(s,cell)==fits,str([kind,G.offset(other)]))
 			for order in ["well","court","light"]:assert(Town.Lots.issue(s,cell,order)=="")
-			for order in ["fort","terrace","citadel","hall"]:
+			assert(Town.Lots.issue(s,cell,"hall").ends_with("needs Special"))
+			for order in ["fort","terrace","citadel"]:
 				var why:=Town.Lots.issue(s,cell,order)
 				assert(why.is_empty()==(fits==Size.LARGE),str([kind,order,why]))
 				if why:assert(why=="Too close to a building · Medium plot, needs Large")
@@ -229,7 +231,44 @@ func moss_isle() -> void:
 	sim.refresh_land()
 	assert(not sim.can_build(c,"well",false).contains("granite"))
 
+func footprints() -> void:
+	var sim:=Town.new()
+	var site:=G.at(-3,-1)
+	for face in G.STEPS:
+		sim.begin_free(144,"shore")
+		var s:=sim.s
+		for n in G.near(site,3.):
+			if s.land.has(n):s.land[n]=""
+			s.rise[n]=0
+		s.sites[G.HOME].facing=face
+		s.markers={G.HOME+face:true}
+		s.roads=s.markers.duplicate()
+		sim.reindex()
+		var flag:=sim.front(G.HOME)
+		assert(sim.footprints.size()==4 and not sim.footprints.has(flag))
+		for n in sim.footprints:
+			assert(not sim.open_land.has(n) and not sim.capacity(n))
+			assert(not sim.plan_road(flag,n) and not sim.Streets.extend(sim,[flag],n))
+			assert(sim.add_flag(n)!="" and sim.can_build(n,"well",false)!="")
+		for kind in Town.Book.NAMES:
+			var size:=Town.Blueprint.size_of(kind)
+			var wings:=Town.Lots.wings(site,size,face,kind=="hall")
+			assert(wings.size()==[0,0,0,3,4][size] and not wings.has(site+face))
+	# Even an automatic spur from the far side must avoid its own building.
+	sim.begin_free(144,"shore")
+	for n in G.near(site,3.):
+		sim.s.land[n]=""
+		sim.s.rise[n]=0
+	sim.refresh_land()
+	assert(sim.build(site,"fort",true,-1)=="")
+	for n in Town.Lots.wings(site,Size.LARGE,-1):
+		assert(sim.footprints[n]==site and not sim.s.roads.has(n))
+	var copy:=Town.new()
+	copy.restore(sim.s.duplicate(true))
+	assert(copy.footprints==sim.footprints and copy.connected(site))
+
 func _init() -> void:
+	footprints()
 	moss_isle()
 	frontier()
 	flag_only()

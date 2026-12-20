@@ -457,7 +457,7 @@ func _process(delta: float) -> void:
 	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
 		hover = pick(pointer)
 		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
-			var link:=Sim.Entrances.plan(sim,hover,auto_road)
+			var link:=Sim.Entrances.plan(sim,hover,auto_road,Sim.Entrances.AUTO,kind)
 			if link:preview_side=link[1]-hover
 	plans.queue_redraw()
 	hud.queue_redraw()
@@ -704,7 +704,7 @@ func act(command: String) -> void:
 				tell(why)
 				return
 			var place:=chosen_plot
-			var approach:=Sim.Entrances.plan(sim,place,auto_road)
+			var approach:=Sim.Entrances.plan(sim,place,auto_road,Sim.Entrances.AUTO,arg)
 			act("choose/"+arg)
 			chosen_plot=place
 			suggested=place

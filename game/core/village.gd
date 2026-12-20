@@ -51,6 +51,7 @@ var territory: Dictionary
 var relics: Dictionary
 var patrons:={}
 var open_land: Dictionary
+var footprints:={}
 var paths := {}
 var crossings := {}
 var footpaths := {}
@@ -221,9 +222,11 @@ func refresh_land() -> void:
 	crossings = Trails.crossings(s)
 	footpaths.clear()
 	open_land = {}
+	footprints=Lots.footprints(s)
+	for gate in entrances:footprints.erase(gate)
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -384,9 +387,16 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 # supply routes and requirements of individual trades are checked separately.
 func capacity(cell:int) -> int:
 	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
-		or G.occupied(s,cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
+		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
-	return Lots.capacity(s,cell)
+	var size:=Lots.capacity(s,cell)
+	if size>=Blueprint.Size.LARGE and Lots.wilderness(s) and territory.has(cell):
+		var possible:=Blueprint.Size.MEDIUM
+		for face in Entrances.choices(self,cell,Entrances.AUTO):
+			if size==Blueprint.Size.SPECIAL and Lots.fits(self,cell,Blueprint.Size.SPECIAL,face):return size
+			if Lots.fits(self,cell,Blueprint.Size.LARGE,face):possible=Blueprint.Size.LARGE
+		return possible
+	return size
 
 # These conditions last until a board change, unlike a trip in progress.
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
@@ -413,6 +423,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "Visit this place in the council"
 	if s.sites.has(cell) or s.roads.has(cell):
 		return "This plot is in use"
+	if footprints.has(cell):return "Leave room for the neighbouring building"
 	if entrances.has(cell):return "Leave the building entrance clear"
 	if s.plots.has(cell):
 		return "Marked for planting"
@@ -441,7 +452,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"
-	var path:=Entrances.plan(self,cell,auto_road,facing)
+	var path:=Entrances.plan(self,cell,auto_road,facing,kind)
 	if path.is_empty():
 		if facing!=Entrances.AUTO:
 			if s.roads.has(cell+facing) and not s.markers.has(cell+facing):
@@ -456,7 +467,7 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 	var reason := can_build(cell, kind, auto_road, facing)
 	if reason != "":
 		return reason
-	var link:=Entrances.plan(self,cell,auto_road,facing)
+	var link:=Entrances.plan(self,cell,auto_road,facing,kind)
 	put(cell, kind, false, false,link[1]-cell)
 	Streets.lay(s,link)
 	reindex()
@@ -472,12 +483,14 @@ func landing(cell:int) -> Dictionary:
 	if busy.has(cell):return {}
 	var best:={}
 	for face in [G.SIDE,1,-1,-G.SIDE]:
+		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true) if Lots.wilderness(s) else []
+		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
-		if s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
+		if footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
 		if Lots.wilderness(s) and not Lots.approach(s,cell,flag):continue
 		for side in G.STEPS:
 			var home:int=flag+side
-			if home==cell or busy.has(home) or s.landmarks.has(home):continue
+			if home==cell or home in reserved or busy.has(home) or s.landmarks.has(home):continue
 			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
 			if Lots.wilderness(s) and not Lots.approach(s,home,flag):continue

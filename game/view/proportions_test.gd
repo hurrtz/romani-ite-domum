@@ -36,7 +36,7 @@ func check(kind:String,culture:int,side:int) -> void:
 			assert(size.x>=115 and size.y>=110 and area>=13000,detail)
 			if kind!="hall":assert(area<hall.x*hall.y,detail)
 		Size.SPECIAL:
-			assert(kind in Book.CIVIC and area>19000,detail)
+			assert((kind=="hall" or kind in Book.CIVIC) and area>19000,detail)
 		_:assert(false,detail)
 
 func _init() -> void:

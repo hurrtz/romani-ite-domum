@@ -49,8 +49,7 @@ const COMPACT := ["light","yard","pavilion","chartroom"]
 # Foundation area and construction effort are separate. A family cottage
 # fits a narrow lot. A mine's working levels extend down into the ridge.
 static func size_of(kind:String) -> int:
-	if kind in Book.CIVIC:return Size.SPECIAL
-	if kind=="hall":return Size.LARGE
+	if kind=="hall" or kind in Book.CIVIC:return Size.SPECIAL
 	if kind in ["house","mine","copperpit"]:return Size.SMALL
 	# Landings and other markers on the map take no more than their plot.
 	if not PLANS.has(kind):return Size.SMALL

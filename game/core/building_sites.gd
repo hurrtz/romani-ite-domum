@@ -42,7 +42,10 @@ static func neighbour(s:Dictionary,cell:int) -> int:
 	var largest:=Size.NONE
 	for delta in G.ROADS:
 		var other:int=cell+delta
-		if s.sites.has(other):largest=maxi(largest,Plan.size_of(s.sites[other].kind))
+		if s.sites.has(other):
+			var kind:String=s.sites[other].kind
+			var size:=Size.LARGE if kind=="hall" and not wilderness(s) else Plan.size_of(kind)
+			largest=maxi(largest,size)
 	return largest
 
 # A broad foundation needs a level centre, an unbroken strip of
@@ -81,6 +84,33 @@ static func survey(s:Dictionary,cell:int) -> int:
 # on the authored charts keep their existing foundation allowances.
 static func wilderness(s:Dictionary) -> bool:
 	return s.sites.get(G.HOME,{}).get("founding",false)
+
+# The long wall and its two returns are behind the flag. Reflect the
+# plan for the other lower door, then reverse both axes for rear doors.
+# A Hall also owns both shoulders next to its stair. Its flag stays clear.
+static func wings(cell:int,size:int,face:int,hall:=false) -> Array:
+	if size<Size.LARGE:return []
+	var side:int=signi(face)*(G.SIDE if absi(face)==1 else 1)
+	if hall:return [cell-face,cell-side,cell+side,cell-face-side]
+	var parts:=[cell-face,cell-side,cell-face+side]
+	if size==Size.SPECIAL:parts.append(cell-face-side)
+	return parts
+
+static func footprints(s:Dictionary) -> Dictionary:
+	var claimed:={}
+	if not wilderness(s):return claimed
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		for n in wings(cell,Plan.size_of(b.kind),b.facing,b.kind=="hall"):
+			# A road, door or building in an older district stays usable.
+			if not s.roads.has(n) and not s.sites.has(n):claimed[n]=cell
+	return claimed
+
+static func fits(town,cell:int,size:int,face:int) -> bool:
+	if not wilderness(town.s):return true
+	for n in wings(cell,size,face):
+		if not town.open_land.has(n) or town.s.roads.has(n) or town.entrances.has(n) or town.crossings.has(n):return false
+	return true
 
 const RING:=[2,2*G.SIDE,-2,-2*G.SIDE,G.SIDE+1,G.SIDE-1,1-G.SIDE,-1-G.SIDE]
 

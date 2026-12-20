@@ -298,7 +298,7 @@ func _draw() -> void:
 					var p := pin_at(n)
 					draw_circle(p,6.0,Color("325140c4"))
 					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))
-		var link: Array=sim.Entrances.plan(sim,cell,game.auto_road,game.facing) if ok else []
+		var link: Array=sim.Entrances.plan(sim,cell,game.auto_road,game.facing,game.kind) if ok else []
 		if link:trace(link)
 		diamond(cell, color, 2.2, true)
 		var side: int=link[1]-cell if link else game.facing

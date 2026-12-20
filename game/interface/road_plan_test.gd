@@ -60,11 +60,13 @@ func run() -> void:
 	assert(sim.linked.has_all([tip,bend,start]) and sim.Streets.valid(sim.s))
 	await frame("joined")
 	# A live edit on the route invalidates a preview without a partial road.
-	var draft:Array=sim.Streets.extend(sim,[start],G.at(-1,0))
+	assert(not sim.Streets.extend(sim,[start],G.at(-1,0))) # Hall wall
+	var draft:Array=sim.Streets.extend(sim,[start],G.at(-2,-1))
 	assert(draft.size()>=3)
 	assert(sim.add_flag(draft[1])=="")
 	var links:Dictionary=sim.s.links.duplicate()
 	assert(sim.lay_road(draft)!="" and links==sim.s.links)
+	assert(sim.remove_road(draft[1])=="")
 	game.reset_tools()
 	var building:=G.at(-3,0)
 	assert(sim.build(building,"lodge",false,G.SIDE)=="")
