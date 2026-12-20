@@ -139,6 +139,8 @@ The [workshop town](../tests/workshop_town_test.gd) allows 52,000 steps for its 
 
 ## Garrison staffing
 
+**Decision · 2026-12-20.** Follow the [standard promotion rule](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/buildings/nobMilitary.cpp#L315-L374). Snapshot the eligible [guards](garrison.gd) by rank before awarding any XP. Prefer the least experienced within each rank, then roster order. This keeps the previous tie break without allowing a second promotion in the same class. The same selection drives [visible practice](../view/watch.gd). [Test](garrison_test.gd) mixed ranks, arrival, repeat practice and a saved drill.
+
 **Decision · 2026-12-16.** Assign a guard a destination at dispatch. A nonempty path reserves a bed while the guard walks there. Derive territory from completed journeys at connected garrisons. Rebuild on arrival and recall. Before a recall, calculate the remaining coverage with the proposed staff and check occupied cells. Keep the existing assignment when the change would strand a building or road. These rules also apply to cancellation.
 
 The Hall supplies recruits to empty garrisons before filling extra beds. [Garrison](garrison.gd) owns individuals and progress. Recruitment and training consume ordinary deliveries. Keep residents off the goods ledger.

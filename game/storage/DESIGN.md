@@ -50,6 +50,8 @@ Read the [old staffing journey](../core/crews.gd) only for conversion. Validate 
 
 ## Compatible additions
 
+**Decision · 2026-12-20.** A guard’s `trained` count includes both old one-point drills and new rank drills. Track the latter as `rank_drills` (zero if absent). Add the extra three points per rank drill when validating XP. This preserves old drill counts, partial progress and the combined cap for wins and medals.
+
 **Decision · 2026-12-17.** Keep [each household's dish](../core/terrace_test.gd) in an optional array beside the current expiry times, in seat order. Empty slots have no known dish, including families already fed when loading an older file. Reject the wrong number of entries, inedible cargo or a table at an unfinished home. The food has already left the store.
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
