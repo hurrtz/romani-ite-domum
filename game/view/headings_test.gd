@@ -91,6 +91,33 @@ func traffic() -> void:
 		assert(seen.size()==8)
 	Lens.turn=0
 
+# Check the imported cells as well as the raw art. The trim rectangle can
+# change when a boot lifts. Undo the torso step from the load track only.
+# Blending ignores the importer's extra RGB under transparent pixels.
+func packed_steps() -> void:
+	for sheet in [Pen.PEOPLE[0],Porters.BODIES,Porters.ARMS]:
+		var texture:=Pen.Frames.texture(sheet,0).get_image()
+		for slot in [0,1,3]:
+			for d in TURN:
+				# Rear views redraw the entire body over the parcel.
+				if sheet==Porters.ARMS and d in [2,3,7]:continue
+				var previous:PackedByteArray
+				for f in 8:
+					var index:=Porters.cell(0,slot,d,f,false)
+					if sheet==Pen.PEOPLE[0]:
+						index=Pen.body(Pen.PORTERS[slot],d,Pen.Pose.WALK,f)
+					var bounds:=Pen.Frames.bounds(sheet,index)
+					var area:=Rect2i(Pen.Frames.origin(sheet,index),bounds.size)
+					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.AURELIA_STEP_Y[f])
+					var height:=int(sheet.SIZE.y)
+					if sheet==Pen.PEOPLE[0]:height=pos.y+18
+					if sheet==Porters.BODIES:height=49
+					var image:=Image.create_empty(int(sheet.SIZE.x),height,false,Image.FORMAT_RGBA8)
+					image.blend_rect(texture,area,pos)
+					var pixels:=image.get_data()
+					assert(f==0 or pixels==previous,str([sheet.TEXTURES[0],slot,d,f]))
+					previous=pixels
+
 # Surface and portrait use different scales. Test fractional positions
 # on both sides of a rounding boundary as well as a whole upright cycle.
 func parcels(on:CanvasItem) -> void:
@@ -110,6 +137,7 @@ func parcels(on:CanvasItem) -> void:
 
 func run() -> void:
 	traffic()
+	packed_steps()
 	parcels(null)
 	var parade:=Walks.new()
 	parcels(parade)
@@ -137,5 +165,5 @@ func run() -> void:
 			parade.queue_redraw()
 			await frame("walks"+str(n))
 	parade.free()
-	print("PASS braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
+	print("PASS stable imported faces and wrists, braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
 	quit()
