@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {Sheet} from './pixels.mjs'
+import {ashlar} from './ashlar.mjs'
 import {rgba} from './source.mjs'
 
 // The warehouse, flag and arms all read one sprite. Check the runtime
@@ -32,5 +33,11 @@ function pack(sheet,i,file,size){
 }
 
 const g=new Sheet(40,40,4,20,[0,0])
-for(const [i,name] of active.entries())if(name)pack(g,i,'wares/'+name+'.png',40)
+for(const [i,name] of active.entries()){
+  if(name==='stone'){
+    // One dressed slab, including on the ledger and forestry road.
+    g.frame(i)
+    ashlar({dot:(x,y,color,a)=>g.dot(x+20,y+20,color,a)},5.75,3.25,4,{sink:2,lewis:false})
+  }else if(name)pack(g,i,'wares/'+name+'.png',40)
+}
 g.save('goods', {retired: [24, 78]})
