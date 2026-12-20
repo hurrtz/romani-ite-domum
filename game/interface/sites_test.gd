@@ -16,6 +16,11 @@ func run() -> void:
 	press(KEY_SPACE)
 	assert(game.tool=="plots" and game.speed==0)
 	await frame("survey")
+	game.hover=G.at(-5,3)
+	assert(not game.hud.offers_world_tip())
+	game.tool="build"
+	assert(game.hud.offers_world_tip())
+	game.tool="plots"
 	var ground:Dictionary=game.plans.plots(sim,"",game.auto_road)
 	var total:=[0,0,0,0,0]
 	for site in sim.territory:

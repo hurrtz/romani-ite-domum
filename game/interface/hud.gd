@@ -75,7 +75,7 @@ func _draw() -> void:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
-	elif game.hover>=0 and hit(pointer)=="" and game.modal=="" and (game.tool or game.palette):
+	elif offers_world_tip() and hit(pointer)=="":
 		world_tip()
 
 func caption() -> void:
@@ -384,6 +384,9 @@ func road_controls(x:float,y:float,w:float) -> void:
 	write(title,x+19,y-40,16,GOLD,heavy,L,w-340)
 	write(detail,x+19,y-20,14,IVORY,normal,L,w-340)
 
+func offers_world_tip() -> bool:
+	return game.hover>=0 and game.modal=="" and game.tool!="plots" and (game.tool!="" or game.palette)
+
 func world_tip() -> void:
 	var cell: int = game.hover
 	if game.tool=="scout":
@@ -396,7 +399,7 @@ func world_tip() -> void:
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return
-	if game.winter and not game.watching and game.tool in ["","plots"] and sim.landing(cell):
+	if game.winter and not game.watching and game.tool=="" and sim.landing(cell):
 		tooltip("Large plot  ·  Found another Harbour Hall",pointer,MINT)
 		return
 	if game.tool=="plant":
@@ -425,7 +428,7 @@ func world_tip() -> void:
 					var label := "tree" if survey.wood else "outcrop"
 					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
 		tooltip(reason, pointer, MINT if valid else ORANGE)
-	elif (game.tool=="plots" or game.palette) and sim.open_land.has(cell) and sim.capacity(cell):
+	elif game.palette and sim.open_land.has(cell) and sim.capacity(cell):
 		var why:String=sim.can_build(cell,"well",game.auto_road)
 		tooltip(why if why else sim.Blueprint.SIZES[sim.capacity(cell)]+" plot  ·  Choose a building",pointer,ORANGE if why else MINT)
 	elif game.tool=="road" and game.road_start>=0 and game.road_start!=cell and sim.road_point(cell):

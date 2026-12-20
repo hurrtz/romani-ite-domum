@@ -164,3 +164,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Boatbuilding
 
 **Decision · 2026-12-20.** Order from a specific fishing hut or let the shipyard choose the nearest eligible one. Name the cost and benefit, indicate the order on both panels, and allow cancellation at the yard.
+
+## Plot visibility
+
+**Decision · 2026-12-20.** Space shows the site symbols without a hover message on the landscape. Toolbar hints, the size legend and click actions remain available. A building selected for placement still explains its cost or a failed site. Check [both modes](sites_test.gd).
