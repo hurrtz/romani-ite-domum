@@ -66,7 +66,7 @@ func run() -> void:
 		if sim.s.stumps:break
 	assert(not b.has("tending") and not sim.s.stumps.is_empty())
 	game.world_click(sim.s.stumps.keys().front(),false)
-	assert(game.palette and game.selected<0)
+	assert(game.modal=="site" and game.selected<0)
 	game.act("inspect/"+str(hut))
 	await frame("waiting")
 	hit("hold")

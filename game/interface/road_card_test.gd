@@ -24,6 +24,9 @@ func run() -> void:
 	assert(sim.s.markers.has(left) and sim.s.markers.has(right) and not sim.s.markers.has(relay))
 	# A plot of the road opens the road: a mule limit can be set there.
 	click(plot(relay))
+	await frame("road-site")
+	assert(game.modal=="site" and not game.site_actions.ceiling)
+	hit("siteroad")
 	await frame("lane")
 	var posts=sim.Posts
 	var road: int=posts.at(sim,relay)

@@ -84,6 +84,7 @@ var own_center := HOME_CAMERA
 var own_zoom := DEFAULT_ZOOM
 var auto_elapsed := 0.0
 var save_issue := ""
+var site_actions:=preload("interface/site_actions.gd").new()
 var palette := false
 var chosen_plot := -1
 var origin_flag := -1
@@ -498,6 +499,9 @@ func cancel(menu_if_idle := false) -> void:
 	elif modal=="new":
 		modal = "menu"
 		save_issue = ""
+	elif modal in ["site","catalogue"]:
+		reset_tools()
+		modal=""
 	elif not modal.is_empty():
 		modal = ""
 		save_issue = ""
@@ -617,7 +621,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -680,14 +684,17 @@ func act(command: String) -> void:
 			var open:=tool!="plots"
 			reset_tools()
 			if open:tool="plots"
+		"sitesize","siterow","siteroad","siteback":
+			site_actions.action(self,parts[0],arg)
 		"plotflag":
-			if chosen_plot<0 or not palette:return
+			if chosen_plot<0 or modal not in ["site","catalogue"]:return
 			var plot:=chosen_plot
+			modal=""
 			reset_tools()
 			selected=plot
 			act("flag")
 		"atplot":
-			if chosen_plot<0 or not palette:return
+			if chosen_plot<0 or modal!="catalogue":return
 			var why:=sim.can_build(chosen_plot,arg,auto_road)
 			if why:
 				tell(why)
@@ -704,7 +711,9 @@ func act(command: String) -> void:
 			reset_tools()
 			palette = open
 		"group": group = arg
-		"auto": auto_road = not auto_road
+		"auto":
+			auto_road = not auto_road
+			if modal=="catalogue":site_actions.inspect(self)
 		"orient":
 			if tool=="build" and arg.is_valid_int() and (int(arg)==Sim.Entrances.AUTO or int(arg) in G.STEPS):
 				facing=int(arg)
@@ -1115,8 +1124,10 @@ func world_click(cell: int, repeat: bool) -> void:
 					reason="Choose a road, flag or building"
 		_:
 			reset_tools()
-			if sim.s.sites.has(cell) or sim.s.roads.has(cell):
+			if sim.s.sites.has(cell) or sim.sections.flags.has(cell):
 				selected = cell
+			elif sim.s.roads.has(cell):
+				site_actions.open(self,cell)
 			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
 				act("landmark/%d" % cell)
 			elif sim.s.plots.has(cell):
@@ -1129,9 +1140,7 @@ func world_click(cell: int, repeat: bool) -> void:
 				if selected<0:
 					act("choose/forester")
 			elif sim.open_land.has(cell):
-				palette = true
-				chosen_plot=cell
-				suggested=cell
+				site_actions.open(self,cell)
 	if not reason.is_empty():
 		tell(reason)
 
@@ -1149,6 +1158,15 @@ func _input(event: InputEvent) -> void:
 			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
+		elif modal=="catalogue":
+			match event.keycode:
+				KEY_UP,KEY_DOWN:site_actions.move(-1 if event.keycode==KEY_UP else 1)
+				KEY_PAGEUP,KEY_PAGEDOWN:site_actions.move(-4 if event.keycode==KEY_PAGEUP else 4)
+				KEY_LEFT,KEY_RIGHT:
+					act("sitesize/"+str(1+posmod(site_actions.tab-1+(-1 if event.keycode==KEY_LEFT else 1),site_actions.ceiling)))
+				KEY_F:act("plotflag")
+		elif modal=="site" and event.keycode==KEY_F:act("plotflag")
+		elif modal=="site" and event.keycode==KEY_B:act("sitesize/1")
 		elif modal=="reports" and event.keycode==KEY_Y:
 			cancel()
 		elif modal=="inquiry" and event.keycode==KEY_K:
@@ -1190,13 +1208,16 @@ func _input(event: InputEvent) -> void:
 			pan(-event.relative / magnification)
 	elif event is InputEventMagnifyGesture and modal == "":
 		zoom_at(event.factor, event.position)
+	elif event is InputEventPanGesture and modal=="catalogue":site_actions.pan(event.delta.y)
 	elif event is InputEventPanGesture and modal == "":
 		release_camera()
 		pan(event.delta * 22.0 / magnification)
 
 func mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if modal=="census" and event.pressed:
+		if modal=="catalogue" and event.pressed:
+			site_actions.move(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1)
+		elif modal=="census" and event.pressed:
 			act("roll/"+("-1" if event.button_index==MOUSE_BUTTON_WHEEL_UP else "1"))
 		elif modal == "" and event.pressed:
 			zoom_at(1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.12,event.position)

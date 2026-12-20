@@ -121,6 +121,8 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-20.** On Free Play islands survey the surrounding land as well as each foundation. Large sites need room beyond the footprint. Let new roads, trees, boulders and construction change the neighbouring choices. Retain the prepared terrain allowances on authored campaign charts so the prescribed buildings and scheduled races still fit.
 
+**Decision · 2026-12-20.** Select open ground to act on a single plot. Lead with the flag and offer the sizes that fit. Open the full building catalogue only on request. During road planning offer to plant the final flag at every reachable new endpoint. Committing ends the draft.
+
 **Decision · 2026-12-18.** Allow a road flag on ground too steep or confined for the smallest house. Space shows a single roof or flag per available plot. A player can also choose a flag on a larger site. Reserve untested seam marks for surveying and mine placement.
 
 **Decision · 2026-12-17.** Carry the [new ground](docs/specs/highlands/tasks.md) through to [settlement planning and the frontier](docs/specs/frontier/tasks.md). Show the largest size that fits each site, small, medium, large or special. Smaller buildings fit a larger spot. Recalculate available space after levelling, forest clearance, quarrying and changes to roads or neighbouring development. Make it clear where an entrance can open and which mountain plots can be surveyed.

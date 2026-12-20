@@ -143,3 +143,7 @@ flowchart LR
 ## Siege controls
 
 **Decision · 2026-12-20.** The [garrison panel](council.gd) opens the engine order or a four-target page with range, defence, cost and retaliation warning. Selection invokes the same eligibility check again before spending ammunition. Command handling refuses closed sessions and occupied posts. [Click through the order and launch](catapult_test.gd).
+
+## Acting on one plot
+
+**Decision · 2026-12-20.** [Site actions](site_actions.gd) owns only transient plot and scroll choices. A plain click and a Space badge lead to the same decision. Use the small-site check in manual road mode so a player can turn automatic spurs off before placement. Suppress buildings on a flag-only site. An unflagged street also leads to [its inspector](road_card.gd). Populate tabs up to the surveyed limit and show available cards first, preserving order within each group. Scroll two cards per row by touchpad, wheel, arrows, Page Up or Page Down. Revalidate on selection and on committing the oriented preview. Keep the independent category browser on B. [Exercise both catalogues](sites_test.gd).
