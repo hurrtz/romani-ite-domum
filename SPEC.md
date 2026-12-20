@@ -24,7 +24,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-20.** Let the three walkers settle at heel contact and rise as the legs cross. Coordinate the push from the rear toe, the straightening of the support leg and the opposite arm swing. Move the face, hairline and costume together in whole pixels, keeping their shapes and colours stable. A two-handed load rises with the arms. Use broad areas of colour at the existing sprite resolution so the stride reads on the road. Reach down to lift and set down at the flag. Readable hands, knees and footwork matter at close range. For the forge study, the smith stands at a raised anvil and swings a hammer overhead. Keep both feet planted. Let the striking face meet the hot iron and rebound.
 
-**Decision · 2026-12-20.** Give the three trial carriers plain faces and a continuous black outer line. Distinguish them by their hair, headwear, beard, clothes and gait. Keep the same sprite size and reduce the contrast of the surface shading by one eighth. Protect the readable shapes of hands, tools and parcels.
+**Decision · 2026-12-20.** Give the three trial carriers plain faces and a continuous black outer line. Distinguish them by their hair, headwear, beard, clothes and gait. Keep the same sprite size and reduce the contrast of the surface shading by one eighth. Separate arms and legs from the clothes behind them with a thin black line. Keep each limb continuous at the joint and preserve the shapes of hands, tools and parcels.
 
 ## Roads and flags
 
