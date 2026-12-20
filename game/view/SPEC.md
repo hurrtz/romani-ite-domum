@@ -46,7 +46,7 @@ The fishing hut grows a jetty to its berth. Its fisher walks aboard, sails out, 
 
 At the shipyard the rigger works the windlass while the shipwright drives pegs and the carpenter cuts wood on a trestle. Fit the frames over the keel, lay planks and close the deck. Replace the benches with hauling lines. Pivot the spars into place and hoist the bundled sails. Once provisions are aboard, open the sails and launch the Skylark.
 
-Place a fluttering standard at each flag. **Decision · 2026-12-18.** Lay up to eight waiting goods in one pile in the middle of the flag's plot. Every place is a spot on the ground. Keep every unit in the same place until pickup. Carry and store it at the same size, with the same materials. A single driver leads a train of one to three mules. Each animal shows the goods actually loaded into its own baskets. Resting mules can turn to their keeper and lower their head. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.
+Place a fluttering standard at each flag. **Decision · 2026-12-18.** Lay up to eight waiting goods in one pile in the middle of the flag's plot. Every place is a spot on the ground. Keep every unit in the same place until pickup. Carry and store it at the same size, with the same materials. **Decision · 2026-12-20.** A train of one to three mules works independently. Draw no travelling driver or dangling rein. Each animal shows the goods actually loaded into its own baskets. Resting mules can turn to their keeper and lower their head. Paved roads have a staggered stone surface. Reinforced lanes have contrasting stone borders. Show the extent of the upgrade even with the traffic overlay off.
 
 ## Frontier
 
