@@ -75,3 +75,9 @@ Validation: building, door, village, gate, proportion, lighting, metal, construc
 The Celtic market, quartermaster and barracks were redrawn with PixelLab Pro at the size of their Aurelia references, with full-height doors. The lighthouse and barracks pictures, cut at the canvas edge, were completed by PixelLab inpainting on larger canvases and are no longer shown in Aurelia's look. Night panes measured on banners, plaster or thatch peaks were removed; 25 Celtic buildings without a real opening carry a code-drawn lamp post. The proportion check names the wider Celtic lighthouse and barracks. Open for the next PixelLab quota: the shipyard door, the terrace door and the four one-room huts ([art direction](../../../artwork/SPEC.md)).
 
 Validation: art check, spec check and the [full run](../../../scripts/test) with 255 scenarios pass.
+
+## Celtic huts at the common size · 2026-12-20
+
+The Celtic lodge, quarry, forester and hunter, which stood as large as the Celtic farm, were repainted with PixelLab Pixflux at the Aurelia huts' size and pass the common hut limits again. The shipyard door was measured again on its arch. Validation: art check and the [full run](../../../scripts/test) with 255 scenarios pass.
+
+Open: the Torc Kindred [unification run](../../../game/tests/unification_test.gd) jammed its carriers near the end when the new forester's door sat 6 pixels from where the old one stood relative to the plot (farm pickups waiting for 724 seconds, two crews never arriving). Restoring the old door offset passes with identical figures. The transport should not depend on so small a change; find the cause.

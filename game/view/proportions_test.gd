@@ -12,10 +12,9 @@ const Size=Plans.Size
 # picture's own proportions. Towers can be tall on a medium lot but
 # should leave the skyline and the streets legible.
 #
-# The Celtic pictures of 2026-12-19 came out larger than the others: a
-# round house with its lean-to sheds stands up to a third wider on its
-# lot, and the one-room huts are as large as the Celtic farm. Their own, wider
-# limits keep them from growing further until they are redrawn.
+# A Celtic workshop is a round house with lean-to sheds and stands up
+# to a sixth wider on its lot than the other shores'; its own limits
+# keep it from growing further. The one-room huts keep the common size.
 const CELTIC := 4
 
 func check(kind:String,culture:int,side:int) -> void:
@@ -32,10 +31,7 @@ func check(kind:String,culture:int,side:int) -> void:
 			assert(area>4500 and area<hall.x*hall.y*.42,detail)
 			if kind in ["lodge","quarry","hunter","forester"]:
 				var farm:=Pen.silhouette("farm",culture,side).size
-				# The Celtic huts stand as large as the Celtic farm, which is a
-				# compact round house; only their size on the lot is held.
-				if wide:assert(size.x<=108 and size.y<=108,detail)
-				else:assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
+				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
 			# The Celtic lighthouse (a stone tower beside the keeper's round
 			# house) and barracks (a long hall beside a round house) were

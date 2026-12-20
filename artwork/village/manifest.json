@@ -310,7 +310,9 @@
       "width": 208,
       "height": 208,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood as large as the Celtic farm. Replaced on 2026-12-19 by a smaller repaint."
     },
     {
       "piece": "lodge-celt",
@@ -319,7 +321,9 @@
       "width": 176,
       "height": 176,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood as large as the Celtic farm. Replaced on 2026-12-19 by a smaller repaint."
     },
     {
       "piece": "pier-celt",
@@ -337,7 +341,9 @@
       "width": 208,
       "height": 208,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood as large as the Celtic farm. Replaced on 2026-12-19 by a smaller repaint."
     },
     {
       "piece": "saw-celt",
@@ -374,6 +380,33 @@
       "height": 180,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "lodge-celt",
+      "date": "2026-12-19",
+      "image": "b7d06c7b-4b3a-4603-a568-b7dfb5d4ba76",
+      "seed": 99602,
+      "width": 160,
+      "height": 160,
+      "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "quarry-celt",
+      "date": "2026-12-19",
+      "image": "5c0cd3ba-b26b-4a09-8298-381b72c07127",
+      "seed": 99603,
+      "width": 160,
+      "height": 160,
+      "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "forester-celt",
+      "date": "2026-12-19",
+      "image": "8955fecd-2b0c-4fc5-84df-d97c26ec81a8",
+      "seed": 99604,
+      "width": 160,
+      "height": 160,
+      "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
     }
   ]
 }

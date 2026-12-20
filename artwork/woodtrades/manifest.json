@@ -257,7 +257,9 @@
       "width": 176,
       "height": 176,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood as large as the Celtic farm. Replaced on 2026-12-19 by a smaller repaint."
     },
     {
       "piece": "joiner-celt",
@@ -276,6 +278,15 @@
       "height": 248,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "hunter-celt",
+      "date": "2026-12-19",
+      "image": "b40db37d-a7f0-4ea2-98a2-dd4e18298e3d",
+      "seed": 99605,
+      "width": 160,
+      "height": 160,
+      "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
     }
   ]
 }
