@@ -28,7 +28,7 @@ func _init() -> void:
 		var town:=Sim.new()
 		for compact in [true,false]:
 			town.begin(144,"race",1,settings,compact)
-			var expected:=G.generate(144,settings,compact)
+			var expected:=G.generate(144,settings,compact,false)
 			for n in town.veins:
 				if expected[n]=="tree":expected[n]=""
 			assert(town.s.land==town.rival.s.land and town.s.land==expected)

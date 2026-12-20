@@ -20,9 +20,10 @@ func _init() -> void:
 				sim.begin(number,"village",trial%4,options)
 				var s := sim.s
 				assert(s.options==options and not is_same(s.options,options))
-				var raw:=G.generate(number,options)
+				# Established openings keep the quarry and authored road clearances.
+				var raw:=G.generate(number,options,false,false)
 				if size==1 and resources==1:
-					assert(raw==G.generate(number))
+					assert(raw==G.generate(number,Options.STANDARD,false,false))
 				for n in sim.veins:
 					if raw[n]=="tree":raw[n]=""
 				assert(s.land==raw)
