@@ -71,11 +71,11 @@ func update_sight() -> void:
 	Vision.rebuild(self)
 	relics = Landmarks.discover(self)
 
-func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool) -> void:
+func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool, grouped: bool) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
 	revealed=false
 	s = {
-		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original,grouped), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
@@ -94,7 +94,7 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 # Only the founding Hall houses residents. Its threshold is the first
 # flag, leaving the player every other plot and the first street.
 func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bool) -> void:
-	prepare_island(world_seed,culture,options,false)
+	prepare_island(world_seed,culture,options,false,true)
 	s.sites[G.HOME].founding=true
 	s.roads[front(G.HOME)]=true
 	Entrances.survey(s)
@@ -108,7 +108,8 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	reindex()
 
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
-	prepare_island(world_seed,culture,options,original)
+	# Established districts use authored routes and the original western quarry.
+	prepare_island(world_seed,culture,options,original,false)
 	put(G.at(-3, 0), "lodge", true)
 	put(G.at(0, -3), "quarry", true)
 	put(G.at(-1, 2), "house", true)

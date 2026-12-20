@@ -334,7 +334,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 
 ## Grouped granite
 
-**Decision · 2026-12-20.** On new islands [regroup granite](grid.gd) after the initial coast and timber pass. Preserve the three starter faces. A separate seed grows two to six connected faces per outcrop on clear inland plots. Target 1.4, 2.6 or 3.8 percent of land beyond the starting allotment. The older ground remains the input to [ore bands](geology.gd) so this change cannot reroll an assay. A restored island keeps the remaining faces and harvested spaces as saved. [Check 25 abundant islands](outcrops_test.gd) and [all stock choices](island_options_test.gd).
+**Decision · 2026-12-20.** On Free play islands [regroup granite](grid.gd) after the initial coast and timber pass. Preserve the three starter faces. Keep the original pass for established districts since regrouping blocks the [western smiths’ road](../tests/workshop_town.gd) and removes the second quarry. A separate seed grows two to six connected faces per outcrop on clear inland plots. Target 1.4, 2.6 or 3.8 percent of land beyond the starting allotment. The older ground remains the input to [ore bands](geology.gd) so this change cannot reroll an assay. A restored island keeps the remaining faces and harvested spaces as saved. [Check 25 abundant islands](outcrops_test.gd) and [all stock choices](island_options_test.gd).
 
 ## Fire and evacuation
 
