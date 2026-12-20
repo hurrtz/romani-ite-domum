@@ -17,7 +17,8 @@ import {poses} from '../artwork/identity.mjs'
 const root=resolve('.'),out=join(root,'logs/carriers')
 mkdirSync(out,{recursive:true})
 const scratch=mkdtempSync(join(out,'sheets-'))
-const before=process.argv[2]||'f33ee7f9'
+const before=process.argv[2]||'ee322d83'
+const lastMoves=execFileSync('git',['show',before+':game/art/holds.gd'],{encoding:'utf8'}).includes('AURELIA_STEP_Y')
 const art=file=>join(root,'game/art',file)
 const ids=[0,1,2],slots=[1,0,3]
 const encode=b=>'data:image/png;base64,'+b.toString('base64')
@@ -56,7 +57,8 @@ function unpack(name,prior=false,suffix=''){
 function actors(suffix,prior=false){
   // Register each revised pose before scaling the street. Reapply the
   // shift in whole display pixels so downsampling never changes a face.
-  const shift=f=>prior?0:drop[f]||0
+  const moving=suffix==='New'||(suffix==='Old'&&lastMoves)
+  const shift=f=>moving?drop[f]||0:0
   const people=unpack('aurelia',prior),laden=unpack('porters',prior)
   const wrist=unpack('porter_arms',prior),rest=unpack('breaks',prior)
   const road=new Sheet(96,96,28,24),arms=new Sheet(96,96,12,24),pause=new Sheet(96,104,16,12)
@@ -89,9 +91,10 @@ try{
   const forge=forgeTrial()
   checkForge(forge)
   save('smithNew',forge)
-  // The original eight frames only existed in the first offline study.
-  assets.smithOld=encode(readFileSync(join(root,'artwork/carriers/first-forge.png')))
-  // Both earlier studies used the unmodified rig's foot plants.
+  // The two comparison forge cycles only existed in the offline studies.
+  assets.smithOld=encode(readFileSync(join(root,'artwork/carriers/ee322d83-forge.png')))
+  assets.smithFirst=encode(readFileSync(join(root,'artwork/carriers/first-forge.png')))
+  // Only the earliest poses use the unmodified rig's foot plants.
   const priorStrides=ids.map(id=>{
     const foot=(side,f)=>poseFor(id,key(request(0,id,4,poses.walk,f)))[side].ankle[0]
     return foot('L',0)-foot('L',4)+foot('R',4)-foot('R',0)
@@ -121,7 +124,7 @@ try{
   const grips=Array.from(gd.matchAll(/Vector2\(([^,]+),([^)]+)\)/g),m=>[+m[1],+m[2]])
   if(grips.length!==8*12)throw Error('Missing load positions')
   const template=readFileSync(join(root,'scripts/carrier-study.html'),'utf8')
-  const page=template.replace('/* assets */',()=>JSON.stringify({assets,grips,drop,strides,priorStrides,beats}))
+  const page=template.replace('/* assets */',()=>JSON.stringify({assets,grips,drop,strides,priorStrides,beats,lastMoves}))
   writeFileSync(join(out,'index.html'),page)
   console.log('Wrote',join(out,'index.html'))
 }finally{

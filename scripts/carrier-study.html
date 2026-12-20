@@ -55,7 +55,7 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 <button id="diff" aria-pressed="false">Changed pixels</button>
 </div><div class="row"><button id="prev" aria-label="Previous frame">‹</button><input id="fr" aria-label="Frame" min="0" max="7" step="1" value="0" type="range"><button id="next" aria-label="Next frame">›</button><output id="pos">1 / 8</output></div></nav>
 <section class="cards"></section>
-<footer id="hint"><span id="caption">Follow the arm opposite the leading foot. Use ← and → to step through the poses.</span>
+<footer id="hint"><span id="caption">Compare the face, clothing and outline at the same point in the step. Use ← and → to step through the poses.</span>
 <div class="row"><button id="first" aria-pressed="false">First study</button><button id="ref" aria-pressed="false">Costume references</button><button id="reset">Reset view</button></div></footer>
 <section id="cycle" aria-label="Frame by frame">
 <header><div class="row"><h2>One stride</h2><select id="who" aria-label="Walker"></select></div><small>Revised · Select a pose to pause</small></header>
@@ -170,10 +170,11 @@ function picture(name){
   }
   return masks[name]
 }
+const rises=style=>style==='New'||(style==='Old'&&data.lastMoves)
 const walking=pose=>pose<8||pose>=16&&pose<24
 function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1,align=pose){
   const row=8*id+dir
-  const moving=style==='New'&&rest<0&&walking(pose)
+  const moving=rises(style)&&rest<0&&walking(pose)
   const dy=moving?Math.round(data.drop[align%8]*s):0
   const w=Math.round(96*s),l=Math.round(x-48*s),t=Math.round(y-86*s)+dy
   function draw(name,idx){
@@ -195,7 +196,7 @@ function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1,align=pose){
 // Stage the three carriers at the junction with all nine neighbours.
 // Each follows a continuous road. Sort by foot depth through a crossing.
 const previous=()=>down('first')?'First':'Old'
-const stepAt=(id,distance,style)=>Math.round(distance*8/((style==='New'?data.strides:data.priorStrides)[id]*.6))%8
+const stepAt=(id,distance,style)=>Math.round(distance*8/((rises(style)?data.strides:data.priorStrides)[id]*.6))%8
 const distance=(a,b)=>Math.hypot(a[0]-b[0],2*(a[1]-b[1]))
 function crowd(style,flag){
   const paths=[
@@ -236,7 +237,7 @@ function crowd(style,flag){
 const roadSpeed=128*1.6*1.35*5/14,roadStride=38*1.6
 function paceTest(style){
   const west=+$('face').value===5,loaded=$('action').value==='carry'
-  const spans=(style==='New'?data.strides:data.priorStrides).map(n=>n*.6)
+  const spans=(rises(style)?data.strides:data.priorStrides).map(n=>n*.6)
   const rates=values=>[...new Set(values.sort((a,b)=>a-b).map(n=>n.toFixed(1)))].join('–')
   const rows=[['Study pace',33,spans],['Current 1×',roadSpeed,[roadStride]],['Feet matched at 1×',roadSpeed,spans]]
   const start=216,span=966
@@ -314,14 +315,14 @@ function compare(c,i,f,align=f){
     if(style==='Old'&&down('ref')){
       c.drawImage(picture('reference'+i),5,22,168,212)
     }else if(a==='smith'){
-      // Both cycles start at contact and reach their high point together.
-      if(style==='Old'){
+      // Align both 32-frame strikes, or the original eight-frame sketch.
+      if(style==='Old'&&down('first')){
         const first=(Math.floor(f*8/data.beats)+5)%8
         shadow(c,centre-36,210,2)
-        c.drawImage(picture('smithOld'),first*120,i*110,120,110,centre-132,38,240,220)
+        c.drawImage(picture('smithFirst'),first*120,i*110,120,110,centre-132,38,240,220)
       }else{
         const cell=i*data.beats+f
-        c.drawImage(picture('smithNew'),cell%8*108,Math.floor(cell/8)*124,108,124,centre-112,-6,216,248)
+        c.drawImage(picture('smith'+style),cell%8*108,Math.floor(cell/8)*124,108,124,centre-112,-6,216,248)
       }
     }else{
       // Keep both foot pivots fixed and the scaling integral. Leave room
@@ -414,12 +415,11 @@ const hint=$('caption').textContent
 function caption(){
   const label=down('first')?'First study':'Last pass'
   $('old').textContent=label
-  $('first').disabled=down('forge')
   for(const key of document.querySelectorAll('.key span'))
-    key.textContent=down('ref')?'PixelLab study':down('forge')?'First study':label
+    key.textContent=down('ref')?'PixelLab study':label
   const aligned=['walk','carry'].includes($('action').value)
   $('caption').textContent=down('diff')?(aligned?
-    'Gold shows changes since the last frame. On the right, the comparison follows the rise and fall of the body.':
+    'Gold shows changes since the last frame. The comparison follows each body as it rises and falls.':
     'Gold shows every change since the preceding frame.'):
     down('forge')?'Follow the hammer from the overhead lift to the iron. Frame 1 is contact, frame 21 is the high point. This forge trial is only in the viewer.':
     down('ref')?'The stills on the left are the original PixelLab costume studies. The revised characters on the right use the same Blender rig.':
