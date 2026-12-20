@@ -11,7 +11,7 @@ static func animal(on, p: Vector2, goods: Array, dir: int, f: int, scale := .96)
 	var saddle := p+Vector2(-1,-23 if f%4 else -22)
 	for i in goods.size():
 		var offset := Vector2(12*(i-.5),-3 if i==0 else 0) if goods.size()>1 else Vector2.ZERO
-		Pen.icon(on,goods[i],saddle+offset,15 if goods.size()>1 else 18)
+		Pen.parcel(on,goods[i],saddle+offset)
 
 static func traveller(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> void:
 	var walking := not v.is_zero_approx()
@@ -33,7 +33,7 @@ static func traveller(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> 
 
 static func haul(on, start: Vector2, end: Vector2, w: float, good: String) -> void:
 	var arc := 24*sin(PI*w)
-	Pen.icon(on,good,start.lerp(end,w)-Vector2(0,arc),17)
+	Pen.parcel(on,good,start.lerp(end,w)-Vector2(0,arc))
 
 static func meet(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void:
 	var f := int(t*8)%8

@@ -104,7 +104,7 @@ static func dairy(on, p: Vector2, t: float, phase: float, active: bool) -> void:
 		on.draw_line(stall+Vector2(-3,-4),bucket-Vector2(0,5),Color("ffeed0"),1.4)
 	prop(on,26,bucket,.92)
 	if phase>.5:
-		Pen.icon(on,"milk",p+Vector2(-8,-3),13)
+		Pen.parcel(on,"milk",p+Vector2(-8,-3))
 
 static func creamery(on, p: Vector2, t: float, phase: float, active: bool) -> void:
 	var vat := p+Vector2(20,-1)

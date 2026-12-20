@@ -251,7 +251,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	if small and Activity.embarked(obj[6]):
 		var basket := Vector2(11,-12) if down else Vector2(12,-18)
 		for i in landing>>4:
-			Pen.icon(on,"fish",basket+Vector2(-1+2*i,-2*i),11)
+			Pen.parcel(on,"fish",basket+Vector2(-1+2*i,-2*i))
 	Pen.Frames.transform(on,Vector2.ZERO)
 	if not small:
 		for i in obj[8].size():crate(on,obj[8][i],deck(obj,i,t),alpha)

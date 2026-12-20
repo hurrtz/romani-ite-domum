@@ -69,7 +69,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 			var shelf:Vector2=Craft.pivot(kind,sim.s.culture)
 			for i in items.size():
 				var slot:=Vector2(24+18*i,-6+5*i) if kind=="smith" else Vector2(22+15*i,-15)
-				Pen.icon(on,items[i],base+(shelf+slot)*axis,15)
+				Pen.parcel(on,items[i],base+(shelf+slot)*axis)
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
@@ -77,17 +77,17 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 				var gifts: Array=sim.Fair.EVENTS[celebration.guest].cost.keys()
 				var placing: Array=Craft.YARDS.pavilion.PLACES[Craft.source(kind,0,ratio)]
 				for i in placing.size():
-					Pen.icon(on,gifts[i],base+Vector2(1,20)+placing[i],12)
+					Pen.parcel(on,gifts[i],base+Vector2(1,20)+placing[i])
 		if kind=="stall" and ratio>0 and b.sale.good:
 			var axle:Vector2=Craft.YARDS.stall.AXLES[Craft.source(kind,0,ratio)]
 			for dx in [-6,6]:
-				Pen.icon(on,b.sale.good,base+axle+Vector2(1+dx,1),12)
+				Pen.parcel(on,b.sale.good,base+axle+Vector2(1+dx,1))
 		if kind=="factor" and b.order>=0 and ratio>0 and ratio<.71:
 			var parts: Array = Book.COMMISSIONS[b.order].cargo.keys()
 			var loading := ratio/.71*parts.size()
 			var parcel: String = parts[mini(parts.size()-1,floori(loading))]
 			var rise := 3.0*absf(sin(loading*PI))
-			Pen.icon(on,parcel,base+Vector2(-11,-9-rise),15)
+			Pen.parcel(on,parcel,base+Vector2(-11,-9-rise))
 		Pen.Frames.full(on)
 
 

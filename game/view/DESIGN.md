@@ -275,3 +275,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Turns during a handover
 
 **Decision · 2026-12-20.** Use the last two positions drawn by [Life](life.gd) for the facing of each lone porter and mule. This handles the last step before pickup, the approach from a post and the walk home after a delivery. Keep the previous heading across a paused redraw. A [reversal test](turnaround_view_test.gd) checks all camera bearings and both kinds of traveller.
+
+## Visible stock
+
+**Decision · 2026-12-20.** Draw goods through [one parcel size](brush.gd). A bundle spans 16 world pixels in a workshop, on the ground, at the market and in transit. Compensate for the scale of a workbench before drawing. The [scale check](frames_test.gd) covers the person and ground planes. Menu illustrations and signs keep their own size.

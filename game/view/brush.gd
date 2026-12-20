@@ -42,6 +42,7 @@ const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","clo
 	"reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host",
 	"buckler","sword","mail","helm","boots","longbow","","spyglass"]
 const ICON := Vector2(40, 40)
+const PARCEL_WIDTH:=16.
 const OUTCROPS := [6,7,16,17,18,19,20,21]
 const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Color(.896,1.03,.86),Color(.863,.9,1.04)]
 
@@ -285,12 +286,18 @@ static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=
 # Let goods rise with the hands after rounding the base grip. Keep
 # any existing portrait transform intact for the foreground arm.
 static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF, step_y:=0.) -> void:
+	picture(on,kind,point,roundf(size*1.17),top,step_y)
+
+static func parcel(on:CanvasItem,kind:String,point:Vector2,top:=-INF,step_y:=0.) -> void:
+	picture(on,kind,point,Frames.local_width(PARCEL_WIDTH),top,step_y)
+
+static func picture(on:CanvasItem,kind:String,point:Vector2,width:float,top:float,step_y:float) -> void:
 	if kind.begins_with("kit/"):
-		tool(on,kind.trim_prefix("kit/"),point,size*1.17,false,step_y)
+		tool(on,kind.trim_prefix("kit/"),point,width,false,step_y)
 		return
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
-	var span := Vector2.ONE * roundf(size*1.17)
+	var span := Vector2.ONE*width
 	var target:=Rect2((point-span/2).round()+Vector2(0,step_y),span)
 	if top>=target.end.y:return
 	if top>target.position.y:
@@ -349,7 +356,7 @@ static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vec
 	var dir:=Face.of(v)
 	var grip:=palm(culture,role,dir,frame)
 	var loc := p + (grip + Vector2(signf(v.x)*3,0))*Frames.size(on,PEOPLE[culture])
-	icon(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z),14)
+	parcel(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z))
 	if Face.rear(dir):
 		if shift.z<=0:
 			Frames.draw(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p)

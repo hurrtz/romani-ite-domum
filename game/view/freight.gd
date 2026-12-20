@@ -27,7 +27,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 	elif good=="mule":
 		Pen.mover(on,Pen.MULES,0,8,point+Vector2(0,7),.68)
 	else:
-		Pen.icon(on,good,point,14,-INF,step_y)
+		Pen.parcel(on,good,point,-INF,step_y)
 
 # One pile in the middle of the flag's plot. Each of the eight places
 # is a spot on the ground, so nothing hangs in the air when a neighbour

@@ -30,6 +30,10 @@ static func ground(on:CanvasItem) -> bool:
 static func scale(on:CanvasItem) -> float:
 	return SMALL if _outer.is_empty() and ground(on) else 1.
 
+# A parcel keeps its world dimensions even inside a scaled workshop.
+static func local_width(width:float) -> float:
+	return width/_plane.x.length()
+
 static func size(on:CanvasItem,sheet) -> float:
 	return scale(on) if sheet.FOLK else 1.
 

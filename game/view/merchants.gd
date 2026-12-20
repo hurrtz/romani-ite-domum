@@ -7,7 +7,7 @@ const Pen=Craft.Pen
 const Pack=preload("pack.gd")
 const MULE:=Vector2(51,-2)
 const MULE_BOUNDS:=Rect2(MULE-Vector2(22,31),Vector2(44,39))
-const SLOTS:=[Vector2(-20,-30),Vector2(-10,-30),Vector2(1,-30),Vector2(-16,-16),Vector2(-5,-16)]
+const SLOTS:=[Vector2(-28,-32),Vector2(-10,-32),Vector2(8,-32),Vector2(-19,-16),Vector2(-1,-16)]
 
 # Each unit in the order owns a place, even before delivery. A later
 # arrival can never push the stock already on the shelf to one side.
@@ -45,7 +45,7 @@ static func counted(town,ratio:float) -> int:
 static func payment(on,corner:Vector2,number:int) -> void:
 	var good:String=on.model.contract().bring.keys().front()
 	for i in number:
-		Pen.icon(on,good,corner+Vector2(1+i%3*9,-10-floori(i/3.)*9),12)
+		Pen.parcel(on,good,corner+Vector2(-5+i%3*16,-10-floori(i/3.)*14))
 
 static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	# The stock is bundled behind the closed blind. Once the seller
@@ -57,6 +57,6 @@ static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	if flip:Pen.reflect(on,base)
 	if ratio<.77:
 		for pair in lots(on.model,b):
-			Pen.icon(on,pair[0],corner+pair[1],11,edge)
+			Pen.parcel(on,pair[0],corner+pair[1],edge)
 	if ratio>.706:payment(on,corner,counted(on.model,ratio))
 	if flip:Pen.Frames.transform(on,Vector2.ZERO)

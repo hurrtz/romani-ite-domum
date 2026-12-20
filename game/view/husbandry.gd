@@ -210,4 +210,4 @@ static func _flock(on, cell: int, p: Vector2) -> void:
 			var age := fmod(t*2+i*.166,1.0)
 			on.draw_circle(grip+Vector2(age*8,9*age-9*sin(PI*age)),1.6,Color(WOOL,1.0-age))
 	if phase>.47 and phase<.84:
-		Pen.icon(on,"wool",p+Vector2(9,24),17)
+		Pen.parcel(on,"wool",p+Vector2(9,24))

@@ -76,6 +76,12 @@ class Large:
 	const FRAMES := [(1027<<16)|(3<<12)|305,0x15133f02,(6<<16)|(12<<12)|4094,0x0b02122a]
 
 func _init() -> void:
+	var turn:=Frames._plane
+	for scale in [1.,Frames.SMALL]:
+		Frames._plane=Transform2D(0.,Vector2.ONE*scale,0.,Vector2(12.,-7.))
+		var parcel:=Frames.local_width(Pen.PARCEL_WIDTH)
+		assert(is_equal_approx(parcel*scale,16.))
+	Frames._plane=turn
 	var grove=preload("grove.gd")
 	check_sheet(preload("forestry.gd").CHOP,Vector2(80,64),Vector2(40,49))
 	check_sheet(Pen.NATURE,Vector2(128,160),Vector2(64,128))

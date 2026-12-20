@@ -50,14 +50,6 @@ static func transfer(sim, cell: int) -> bool:
 			return true
 	return false
 
-static func parcel(on, a: Vector2) -> void:
-	on.draw_rect(Rect2(a-Vector2(5,8),Vector2(9,9)),INK)
-	on.draw_rect(Rect2(a-Vector2(4,7),Vector2(7,7)),WOOD)
-	on.draw_rect(Rect2(a-Vector2(4,7),Vector2(7,2)),SUN)
-	on.draw_rect(Rect2(a-Vector2(3,5),Vector2(5,4)),Color("aa5032"))
-	on.draw_rect(Rect2(a-Vector2(2,7),Vector2(1,7)),LIGHT)
-	on.draw_rect(Rect2(a-Vector2(4,3),Vector2(7,1)),SUN)
-
 static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 	var good: String = b.stocking
 	var amount: int = on.model.amount(cell,good)
@@ -65,9 +57,8 @@ static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
 		# Each visible parcel stands for a unit on the rack. Reservations
 		# stay on the rack until a carrier physically collects them.
 		for i in mini(Book.STOREHOUSE,amount):
-			var a := p+Vector2(19+(i%4)*8,22-floori(i/4.0)*8)
-			parcel(on,a)
-		Pen.icon(on,good,p+Vector2(30,-3),19)
+			Pen.parcel(on,good,p+Vector2(12+(i%4)*13,19-floori(i/4.0)*11))
+		if not amount:Pen.icon(on,good,p+Vector2(30,-3),19)
 	if b.paused or b.closing or not on.model.connected(cell) or not on.model.Assignments.ready(b):
 		return
 	# Check the ledger between handoffs, including before the first load.
