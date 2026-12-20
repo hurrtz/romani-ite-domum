@@ -321,7 +321,7 @@ func tools() -> void:
 	var key := Rect2(size.x - 219, y + 13, 201, 59)
 	border(key)
 	for i in 4:
-		button(Rect2(key.position.x + 10 + i*46, y+23,43,39), ["−","+","⌂","?"][i], ["zoomout","zoomin","home","help"][i], false, ["Zoom out","Zoom in","Find hall  ·  H","How to play  ·  ?"][i], "", 22)
+		button(Rect2(key.position.x + 10 + i*46, y+23,43,39), ["−","+","","?"][i], ["zoomout","zoomin","home","help"][i], false, ["Zoom out","Zoom in","Find hall  ·  H","How to play  ·  ?"][i], "home" if i==2 else "", 22)
 	var info := ""
 	match game.tool:
 		"build":

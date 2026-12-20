@@ -155,3 +155,7 @@ flowchart LR
 ## First screen
 
 **Decision · 2026-12-20.** Draw the [title](welcome.gd) in two rows of Roman capitals over the shaded part of the fixed illustration. Reserve the full-width choices for the last settlement, campaign and free play. Smaller rows share the existing hit registry and advertise their keyboard shortcuts. Long save labels are shortened on screen without changing the saved name. Verify fresh, continued and protected starts with the [launch scenarios](../storage/launch_test.gd).
+
+## Hall shortcut
+
+**Decision · 2026-12-20.** The [camera toolbar](hud.gd) uses the existing house artwork for Find Hall. This keeps the symbol readable on systems whose font lacks the house glyph. The shortcut and mouse target stay the same.
