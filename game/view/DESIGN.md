@@ -279,3 +279,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Visible stock
 
 **Decision · 2026-12-20.** Draw goods through [one parcel size](brush.gd). A bundle spans 16 world pixels in a workshop, on the ground, at the market and in transit. Compensate for the scale of a workbench before drawing. The [scale check](frames_test.gd) covers the person and ground planes. Menu illustrations and signs keep their own size.
+
+## Timber storage
+
+**Decision · 2026-12-20.** Keep two skids and four stops under the six slots in the [woodcutter’s yard](forestry.gd). The empty rack should be visible before the first log arrives. Its ends stay low so one bundle remains legible. [Return walks](timber_test.gd) exercise all six slots.

@@ -152,15 +152,31 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 			var leaf := p+Vector2(current.side*(20+i*4+t*9),2-14*sin(t*PI)+i%4)
 			on.draw_rect(Rect2(leaf.round(),Vector2(3,2)),Color("edf7ec" if on.frost>.44 else ("92b735" if i%2 else "edd758"),1.0-t))
 
+# A pair of skids with crosspieces leaves the timber clear of wet soil.
 static func stockpile(on:Node2D,gate:Vector2,count:int,face:Vector2,output:int) -> void:
-	var a:=load_at(gate,0,face)+Vector2(0,6)
-	var b:=load_at(gate,2,face)+Vector2(0,6)
-	var edge:=(b-a).normalized()*7.
-	on.draw_line(a-edge,b+edge,Color("3e2530"),5)
-	on.draw_line(a-edge,b+edge,Color("bb7941"),2)
-	for post in [a-edge,b+edge]:
-		on.draw_line(post,post-Vector2(0,10),Color("342033"),3)
-		on.draw_line(post-Vector2(1,0),post-Vector2(1,9),Color("d59853"),1)
+	var a:=(load_at(gate,0,face)+Vector2(0,6)).round()
+	var b:=(load_at(gate,2,face)+Vector2(0,6)).round()
+	var along:=Vector2(6.*face.x,2.)
+	var across:=Vector2(-5.*face.x,3.)
+	var ink:=Color("34202b")
+	for end in [a-along,b+along]:
+		var post:Vector2=end+across
+		on.draw_line(post+Vector2(0,4),end-across+Vector2(0,4),Color("2d182d5c"),5)
+		on.draw_line(post,end-across,ink,4)
+		on.draw_line(post,end-across,Color("996039"),2)
+	for side in [-1,1]:
+		var offset:=across*float(side)
+		var left:=a-along+offset
+		var right:=b+along+offset
+		on.draw_line(left,right,ink,4)
+		on.draw_line(left,right,Color("904e2a"),2)
+		on.draw_line(left+Vector2.UP,right+Vector2.UP,Color("df9a4f"))
+		for point in [left,right]:
+			var foot:Vector2=point
+			on.draw_rect(Rect2(foot-Vector2(2,8),Vector2(4,11)),ink)
+			on.draw_rect(Rect2(foot-Vector2(1,7),Vector2(2,9)),Color("a56535"))
+			on.draw_rect(Rect2(foot-Vector2(1,7),Vector2(2,2)),Color("f0bc72"))
+			on.draw_rect(Rect2(foot-Vector2(1,3),Vector2.ONE),ink)
 	for index in [3,4,5,0,1,2]:
 		if stocked(output,count,index):Pen.parcel(on,"log",load_at(gate,index,face))
 
