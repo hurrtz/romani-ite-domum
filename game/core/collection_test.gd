@@ -4,7 +4,47 @@ const Sim = preload("voyage.gd")
 const G = Sim.G
 const Disk = preload("../storage/saves.gd")
 
+# Keep log orders coming while just one place at a time opens up.
+# Every stone must leave the rack physically before production resumes.
+func quarry() -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"shore")
+	var s:=sim.s
+	for b in s.sites.values():b.paused=true
+	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
+	var cutter:=G.at(-3,0)
+	sim.put(cutter,"quarry",true)
+	s.sites[cutter].stock.stone=sim.LOCAL_LIMIT
+	s.sites[cutter].paused=true
+	var shops:=[]
+	for x in [-3,-2,-1]:
+		var flag:=G.at(x,1)
+		if x!=-3:assert(sim.add_flag(flag)=="")
+		for cell in [flag-G.SIDE,flag+G.SIDE]:
+			if cell==cutter:continue
+			sim.put(cell,"kiln",true)
+			shops.append(cell)
+	sim.reindex()
+	s.sites[G.HOME].stock.log=180
+	var initial:=sim.amount(G.HOME,"stone")
+	assert(sim.rack_full(cutter)=="stone")
+	sim.dispatch()
+	assert(s.freight.size()==sim.manifest_limit() and sim.available(cutter,"stone")==sim.LOCAL_LIMIT)
+	var booked:=false
+	for i in 3600:
+		for cell in shops:s.sites[cell].stock.log=0
+		sim.advance()
+		if not booked and sim.incoming(G.HOME,"stone"):
+			assert(sim.rack_full(cutter)=="stone" and s.next_collection==s.serial+3)
+			var save:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
+			assert(Disk.new().valid(save))
+			booked=true
+		if sim.amount(G.HOME,"stone")==initial+sim.LOCAL_LIMIT:break
+	assert(booked and not sim.amount(cutter,"stone") and not sim.rack_full(cutter))
+	assert(sim.amount(G.HOME,"stone")==initial+sim.LOCAL_LIMIT and sim.amount(G.HOME,"log")>0)
+
 func _init() -> void:
+	quarry()
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
