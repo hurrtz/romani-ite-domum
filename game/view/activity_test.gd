@@ -47,7 +47,10 @@ func _init() -> void:
 	assert(Forestry.job(sim,lodge,tree,0).pos==origin)
 	b.progress = sim.work_seconds(b)-.08
 	var indoors:=Forestry.job(sim,lodge,tree,0)
-	assert(indoors.pos.distance_to(doorway)<2 and minf(indoors.log_start.distance_to(origin),indoors.log_end.distance_to(origin))<20)
+	assert(indoors.pos.distance_to(doorway)<2)
+	var face:=Forestry.Doors.landing(sim.s,lodge).sign()
+	var rack:=Forestry.load_at(origin,sim.amount(lodge,"log"),face)
+	assert(minf(indoors.log_start.distance_to(rack),indoors.log_end.distance_to(rack))<.2)
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)
