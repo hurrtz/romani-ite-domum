@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {inflateSync} from 'node:zlib'
 import {Sheet} from '../pixels.mjs'
 import {key,request} from '../folk.mjs'
-import {paint,designs} from './costume.mjs'
+import {drop,stride,strides} from './stride.mjs'
+import {add,sub,mul} from './ink.mjs'
 import {poses} from '../identity.mjs'
-import {poseFor,dressPorters,residentPose} from './road.mjs'
+import {poseFor,drawing,dressPorters,residentPose} from './road.mjs'
 
 const source=JSON.parse(readFileSync(new URL('../porters/sources.json',import.meta.url)))
 const {pivot,clips,directions,holds}=source
@@ -31,19 +32,63 @@ for(let d=0;d<8;d++)for(let f=0;f<8;f++){
 for(const [n,id] of [[0,3],[1,0],[2,1],[3,2]])
   assert.equal(residentPose(null,request(n,id,0,poses.walk,0)),false)
 
+// Check the walk independently of the raster. Project the shoe back
+// onto the road and advance the walker at a constant ground speed.
+// The heel must stay put until the foot rolls flat, and the toe must
+// stay put from that point until push-off.
+assert.deepEqual(drop,[1,0,-1,0,1,0,-1,0])
+const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0)
+const up=[0,-Math.sqrt(.75),.5]
+for(const id of carriers)for(let d=0;d<8;d++){
+  const base=poseFor(id,key(request(0,id,d,poses.walk,0)))
+  const cycle=drop.map((_,f)=>stride(base,base,id,d,f,true,false))
+  for(const [which,start] of [['L',0],['R',4]]){
+    const steps=drop.map((_,f)=>cycle[(start+f)%8][which])
+    const front=steps[1].foot[2],travel=strides[id]/8
+    for(const [f,{hip,knee,ankle,foot,sh,hand}] of steps.entries()){
+      const label='resident '+[id,d,which,f]
+      const leg=sub(ankle,hip),thigh=sub(knee,hip)
+      const reach=dot(sub(hand,sh),front)
+      const forward=dot(leg,front)
+      if(f===0||f===4)assert(reach*forward<0 && Math.abs(reach)>6,label+' counter swing')
+      if(f===2)assert(Math.hypot(...sub(thigh,mul(leg,.46)))<.1,label+' bent support leg')
+      assert(dot(thigh,front)<9.5,label+' high knee')
+      const sole=(depth,end,radius)=>{
+        const centre=add(ankle,add(mul(foot[1],-depth),mul(foot[2],end)))
+        return {height:dot(centre,up)+drop[f]/up[1]-radius,place:dot(centre,front)+travel*f-end}
+      }
+      const heel=sole(2.77,-1.7,1.89),toe=sole(2.32,5.1,2.34)
+      if(f<5){
+        const plant=f===0?heel:toe
+        assert(Math.abs(plant.height)<.001 && Math.abs(plant.place-2*travel)<.001,label+' sliding foot')
+        if(f===0)assert(toe.height>1,label+' heel first')
+        if(f===1||f===2)assert(Math.abs(heel.height)<.001,label+' flat sole')
+        if(f===4)assert(heel.height>2,label+' push off')
+      }else{
+        const gap=Math.min(heel.height,toe.height)
+        assert(gap>=1 && gap<=2,label+' low swing')
+        assert(forward>dot(sub(steps[f-1].ankle,hip),front),label+' foot reversal')
+      }
+    }
+  }
+}
+console.log('PASS heel and toe plants, weight transfer, knee height and arm opposition in 24 walks')
+
 // Test the *rendered* pixels, including transparent edges and highlights.
-// Register all eight cels at the feet. Real arm movement can overlap the
-// collar, but no part of the crown or face may crawl during the stride.
+// Register the eight cels to the prescribed movement in whole rows.
+// A motionless head or an extra pixel anywhere on the crown must fail.
 let cycles=0
-function steady(s,start,label,id,frames,anchor=frames[0],free=false){
+function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
   // The shirt, belt, face and hair must also be stable below the crown.
   // Allow the space swept by each limb between adjacent poses, including
   // its rim and the one-pixel seam it can cast onto another surface.
   const limbs=new Sheet(s.w,s.h,8,1,pivot)
-  const fixed=poseFor(id,anchor)
+  const face=new Sheet(s.w,s.h,8,1,pivot)
   const braced=anchor.startsWith('carry/')
   for(const [f,name] of frames.entries()){
-    paint(poseFor(id,name),designs[id],free,fixed).stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
+    const ink=drawing(id,name,anchor,free,{dir,f})
+    ink.stamp(face.frame(f),[4,5])
+    ink.stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
     limbs.rim(0xffdf8f,88)
   }
   const moving=(f,x,y)=>{
@@ -59,13 +104,18 @@ function steady(s,start,label,id,frames,anchor=frames[0],free=false){
     const at=slot(s,0,i+from)
     return s.data.subarray(at,at+4*s.w)
   }))
-  const crown=rows(0,top+18),steps=new Set()
+  const crown=rows(2,top+18),steps=new Set()
   for(let f=0;f<8;f++){
     s.frame(start+f)
-    assert(rows(0,top+18).equals(crown),label+' unstable head on frame '+f)
-    const previous=(f+7)%8,offset=4*s.w*(previous-f)
+    const delta=drop[f]-drop[0]
+    assert(rows(2+delta,top+18+delta).equals(crown),label+' unstable crown on frame '+f)
+    for(let y=0;y<s.h;y++){
+      const a=slot(face.frame(f),0,y),b=a-4*f*s.w
+      assert(face.data.subarray(a,a+4*s.w).equals(face.data.subarray(b,b+4*s.w)),label+' face at '+[f,y])
+    }
+    const previous=(f+7)%8,offset=4*s.w*(previous-f)+s.stride*(drop[previous]-drop[f])
     for(let y=1;y<s.h-1;y++)for(let x=1;x<s.w-1;x++){
-      const i=slot(s,x,y)
+      const i=slot(s,x,y+drop[f])
       if(s.data.readUInt32BE(i)===s.data.readUInt32BE(i+offset))continue
       if(!moving(f,x,y)&&!moving(previous,x,y))
         assert.fail(label+' changed a stationary pixel at '+[x,y]+' on frame '+f)
@@ -78,7 +128,7 @@ function steady(s,start,label,id,frames,anchor=frames[0],free=false){
 for(const id of carriers){
   const moves=Object.keys(JSON.parse(inflateSync(readFileSync(new URL(id+'.motion',import.meta.url)))))
     .filter(name=>name.startsWith('{')).map(name=>JSON.parse(name)).filter(a=>a.pose==='step')
-  function stride(frames,label){
+  function checkCycle(frames,label){
     const s=new Sheet(...source.cell,8,1,pivot)
     assert.equal(frames.length,8,label)
     for(const frame of frames){
@@ -89,13 +139,13 @@ for(const id of carriers){
     const sorted=frames.sort((a,b)=>a.f-b.f).map(key)
     const {pose,dir}=frames[0]
     const anchor=pose==='step'?key(request(0,id,dir,poses.walk,0)):sorted[0]
-    steady(s,0,id+' '+label,id,sorted,anchor,pose==='walk')
+    steady(s,0,id+' '+label,id,dir,sorted,anchor,pose==='walk')
   }
   for(let d=0;d<8;d++)for(const type of ['walk','tow','laden']){
-    stride(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
+    checkCycle(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
   }
   for(let d=0;d<4;d++)for(const front of [true,false]){
-    stride(moves.filter(a=>a.dir===d&&(a.near[0]>0)===front),'rein '+d+' '+front)
+    checkCycle(moves.filter(a=>a.dir===d&&(a.near[0]>0)===front),'rein '+d+' '+front)
   }
 }
 
@@ -106,13 +156,14 @@ for(const id of carriers){
   dressPorters(arm,bank,clips,directions,true)
   let cell=0
   for(let d=0;d<8;d++)for(const [action,count] of clips)for(let f=0;f<count;f++){
-    if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d,id,
+    if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d,id,d,
       Array.from({length:8},(_,phase)=>[action,d,phase].join('/')))
     const name=[action,d,f].join('/'),label=id+' '+name
     const held=action==='carry'?0:f
     const pose=poseFor(id,[action,d,held].join('/'))
     const single=action==='carry'||action==='lift'
     const rear=single&&[2,3,7].includes(d)
+    const dy=action==='carry'?drop[f]:0
     const near=pose[d%2?'L':'R'].hand
     const palm=single?pose.L.hand.map((v,i)=>(v+pose.R.hand[i])/2):near
     // A parcel rests above the palms. A pole hangs below one hand.
@@ -123,8 +174,8 @@ for(const id of carriers){
 
     body.frame(cell);arm.frame(cell++)
     if(action==='carry'&&!rear){
-      const offset=4*arm.w*f
-      for(let y=0;y<arm.h;y++){
+      const offset=4*arm.w*f+arm.stride*(dy-drop[0])
+      for(let y=0;y<arm.h-2;y++){
         const a=slot(arm,0,y),b=a+4*arm.w
         assert(arm.data.subarray(a,b).equals(arm.data.subarray(a-offset,b-offset)),label+' shifting forearm')
       }
@@ -136,7 +187,7 @@ for(const id of carriers){
       if(dim(arm,i))continue
       assert.equal(arm.data.readUInt32BE(i),body.data.readUInt32BE(i),label+' mismatched foreground')
       front++
-      distance=Math.min(distance,Math.hypot(x-pivot[0]-near[0],y-pivot[1]-near[1]))
+      distance=Math.min(distance,Math.hypot(x-pivot[0]-near[0],y-pivot[1]-near[1]-dy))
     }
     assert(front>0&&visible>0,label+' empty layer')
     assert.equal(front===visible,rear,label+' occlusion order')
@@ -144,5 +195,5 @@ for(const id of carriers){
     checked++
   }
 }
-console.log('PASS '+cycles+' cycles with steady heads and clothing outside the moving limbs')
+console.log('PASS '+cycles+' cycles with whole-pixel rise and stable faces, costumes and braced arms')
 console.log('PASS three distinct walk silhouettes in eight directions and '+checked+' cargo contacts and foreground masks')

@@ -43,11 +43,11 @@ class Walks extends Node2D:
 				"going_inside":false,"frame":Hunt.walk_frame(d,step,false)})
 			p.y+=54
 			Porters.laden(self,n,0,d,step,false,p)
-			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v))
+			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v),false,Porters.step_y(self,n,0,step))
 			Porters.arm(self,n,0,d,step,false,p)
 			p.y+=54
 			Porters.laden(self,n,3,d,step,false,p)
-			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v))
+			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v),false,Porters.step_y(self,n,3,step))
 			Porters.arm(self,n,3,d,step,false,p)
 			p.y+=54
 			var rig:=driver(d)
@@ -100,10 +100,13 @@ func parcels(on:CanvasItem) -> void:
 				for f in 12:
 					var foot:=Vector2(37.49,-4.51) if f%2 else Vector2(37.51,-4.49)
 					var point:=Porters.parcel_at(on,n,slot,d,f,foot)
+					var rise:=Porters.step_y(on,n,slot,f)
 					if n==0 and slot in [0,1,3] and f<8:
 						assert(point-foot.round()==Porters.hold(d,0,false,on))
+						assert(rise==[1,0,-1,0][f%4]*(.5 if on else .375))
 					else:
 						assert(point==foot+Porters.hold(d,f,false,on))
+						assert(rise==0.)
 
 func run() -> void:
 	traffic()
