@@ -37,6 +37,7 @@ static func rebuild(s: Dictionary, graph: RefCounted) -> void:
 			old.erase(key)
 		Posts.enlist(p,s.tick)
 		p.id = crew.size()
+		if graph.ferries.has(p.id):p.boat=true
 		crew.append(p)
 		for id in FlagStore.manifest(p):s.freight[id].runner=p.id
 	for former in old.values():
@@ -219,7 +220,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		var id:=owner(q,graph)
 		if handy.has(id) or stood.get(id,-1)!=q.path[q.cursor]:continue
 		var p: Dictionary = s.carriers[id]
-		var dest:=FlagStore.destination(p.line,forward(q,p.line),q)
+		var dest:=FlagStore.destination(p.line,forward(q,p.line),q,p.has("boat"))
 		if s.markers.has(dest) and not stores.open(s,dest,key):continue
 		handy[id]=true
 	for key in order:
@@ -231,7 +232,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		if p.wait > 0 or p.loaded:
 			continue
 		var direction:=forward(q,p.line)
-		var dest:=FlagStore.destination(p.line,direction,q)
+		var dest:=FlagStore.destination(p.line,direction,q,p.has("boat"))
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		if p.job == -1:
 			var start:int=q.path[q.cursor]
@@ -453,7 +454,7 @@ static func walk(town, speed: float) -> void:
 	assign(town,occupied)
 	var released := false
 	for p in s.carriers:
-		if Posts.road(s,p):Use.observe(town,p)
+		if Posts.road(s,p) and not p.has("boat"):Use.observe(town,p)
 		move_hand(town,p,SPEED * speed * town.STEP,occupied)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true

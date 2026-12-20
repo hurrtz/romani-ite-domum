@@ -3,6 +3,7 @@ extends RefCounted
 const Equipment=preload("../core/equipment.gd")
 const Reports=preload("../core/reports.gd")
 const G = preload("../core/grid.gd")
+const Sea=preload("../core/waterways.gd")
 const Book = preload("../core/catalog.gd")
 
 # All save versions use these base fields. Read them before graph
@@ -137,8 +138,10 @@ static func base(s: Variant) -> bool:
 			if Book.CIVIC[kind].shore!=s.get("culture") or monuments.has(kind):return false
 			monuments[kind]=true
 	for road in s.roads:
-		if not road is int or s.land.get(road)!="" or s.sites.has(road):
-			return false
+		if not road is int or s.sites.has(road):return false
+		if Sea.channel(s,road):
+			if not Sea.wet(s,road) or s.get("paving",{}).has(road):return false
+		elif s.land.get(road)!="":return false
 	for road in s.get("paving",{}):
 		if not s.roads.has(road):
 			return false

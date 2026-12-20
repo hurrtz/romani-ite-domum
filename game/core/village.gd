@@ -28,6 +28,7 @@ const Woodland = preload("woodland.gd")
 const Wildlife = preload("wildlife.gd")
 const Roadworks = preload("roadworks.gd")
 const Streets = preload("streets.gd")
+const Sea=Streets.Sea
 const Entrances = Streets.Entrances
 var entrances := {}
 const Sections = preload("sections.gd")
@@ -213,7 +214,7 @@ func reindex() -> void:
 		if not sections.owner.has(key):
 			s.wear.erase(key)
 	Relay.rebuild(s,sections)
-	linked = G.connected(s.roads,sections.owner,G.halls(s))
+	linked = G.connected(s.roads,sections.walking,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
 	update_sight()
@@ -324,8 +325,18 @@ func notify(message: String, event := "") -> void:
 func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner,{},[],s.rise,s.fortified)
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.walking,{},[],s.rise,s.fortified)
 		paths[key] = {"path":path, "time":G.duration(path,s.paving,s.rise,s.fortified)}
+	return paths[key]
+
+# Ferries give cargo a shortcut. People, mules and guards need a
+# continuous walk to a Hall to work on either side of the water.
+func shipment(start_cell:int,end_cell:int) -> Dictionary:
+	if not sections.ferries:return journey(start_cell,end_cell)
+	var key:=-1-start_cell*G.COUNT-end_cell
+	if not paths.has(key):
+		var path:=G.path(start_cell,end_cell,s.roads,{},true,s.paving,sections.owner,{},[],s.rise,s.fortified)
+		paths[key]={"path":path,"time":G.duration(path,s.paving,s.rise,s.fortified)}
 	return paths[key]
 
 func route(start_cell: int, end_cell: int) -> Array:
@@ -547,7 +558,7 @@ func found_hall(cell:int) -> String:
 	return ""
 
 func road_point(cell: int) -> bool:
-	return cell >= 0 and not s.get("burns",{}).has(cell) and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
+	return cell >= 0 and not Sea.channel(s,cell) and not s.get("burns",{}).has(cell) and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
 
 func plan_road(first: int, last: int) -> Array:
 	if not road_point(first) or not road_point(last):

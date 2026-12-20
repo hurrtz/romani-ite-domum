@@ -272,3 +272,7 @@ An occupied fort or citadel can be armed for timber, boards and iron. Fetch cons
 ## A second order on the slipway
 
 **Decision · 2026-12-20.** Order a rowing boat for one connected fishing hut from either end. Set aside the current stage of the Skylark and resume at exactly the same progress afterwards. The same three people use two logs and four planks over twelve work seconds. A new light hull reduces a fishing trip from 18 to 15 work seconds from the next departure. One boat per hut. No orders or material use without the player.
+
+## Boat roads
+
+**Decision · 2026-12-20.** Build a freight crossing between two owned shore flags. The far end can gain a new legal flag. Require two or more links, continuous open water inside the claim, and room around each buoy. Buoys mark bends and cannot hold parcels. Each crossing has one Hall rower. Hand off loads at the flag on either shore. Keep household journeys and mules on land. Each trading district still needs foot access to a Hall. [Test the bay](waterways_test.gd) in both directions and remove a loaded crossing.

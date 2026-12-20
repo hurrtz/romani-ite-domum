@@ -14,7 +14,7 @@ static func add(s: Dictionary,hall:=G.HOME) -> void:
 # A traffic upgrade is earned on a real road between flags. Stone
 # across the entire stretch unlocks the two trailing animals.
 static func capacity(s:Dictionary,lane:Dictionary) -> int:
-	if not s.markers.has(lane.line.back()):return 0
+	if lane.has("boat") or not s.markers.has(lane.line.back()):return 0
 	var used:=false
 	for i in range(1,lane.line.size()):
 		if s.fortified.has(G.edge(lane.line[i-1],lane.line[i])):

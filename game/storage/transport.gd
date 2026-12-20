@@ -107,7 +107,7 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	for index in [s.wear,s.fortified]:
 		for edge in index:
-			if not graph.owner.has(edge):
+			if not graph.walking.has(edge):
 				return false
 	# Pre-productivity saves measured wear per edge.
 	for edge in s.wear:
@@ -172,6 +172,8 @@ static func valid(s: Dictionary) -> bool:
 		if p.has("ordinary_next") and (not s.has("priority_good") or not is_same(p.ordinary_next,true)):return false
 		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
 			return false
+		if not is_same(p.get("boat",false),graph.ferries.has(i)):return false
+		if p.has("boat") and (not p.boat or p.mule or p.has("pack") or p.has("use") or p.has("trip")):return false
 		if p.has("use") and (not Relay.Posts.road(s,p) or not Relay.Use.valid(p.use)):return false
 		seen[p.badge] = true
 		if not through(s,graph,p):return false
@@ -210,5 +212,5 @@ static func valid(s: Dictionary) -> bool:
 				if not p.mule or q.good=="mule":return false
 				var a:Dictionary=s.freight[p.job]
 				if a.path[a.cursor]!=q.path[q.cursor]:return false
-				if Relay.FlagStore.destination(p.line,p.forward,q)!=Relay.FlagStore.target(track,p.forward):return false
+				if Relay.FlagStore.destination(p.line,p.forward,q,p.has("boat"))!=Relay.FlagStore.target(track,p.forward):return false
 	return teams <= s.team and issued>=0

@@ -103,6 +103,9 @@ static func base(s: Dictionary, p: Dictionary, _q: Dictionary) -> int:
 static func hire(town, lane: Dictionary) -> void:
 	if lane.crew:return
 	var cell:=station(lane)
+	if lane.has("boat"):
+		# Walk from the Hall to a landing before rowing to mid-channel.
+		cell=lane.line.front() if town.linked.has(lane.line.front()) else lane.line.back()
 	if not town.linked.has(cell):return
 	var hall:int=town.depot(cell)
 	if town.closing and not lane.has("finishing"):
@@ -127,7 +130,7 @@ static func staff(town) -> void:
 		if q.runner>=0:
 			continue
 		var p: Dictionary=s.carriers[town.Relay.owner(q,graph)]
-		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q)
+		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q,p.has("boat"))
 		if s.markers.has(dest) and not stores.open(s,dest,key): continue
 		var lane:=p
 		lane.need=1
@@ -236,7 +239,7 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 		member.since=s.tick
 		member.rank=i
 	lane.last=s.tick
-	var dest:=FlagStore.destination(p.line,p.forward,q)
+	var dest:=FlagStore.destination(p.line,p.forward,q,p.has("boat"))
 	if dest!=FlagStore.target(p.line,p.forward):
 		FlagStore.extend(p,dest)
 	var path:=FlagStore.track(p)
@@ -297,7 +300,7 @@ static func loads(town, p: Dictionary) -> Dictionary:
 		var cell: int=q.path[q.cursor]
 		if found.has(cell) or town.sections.owner.get(G.edge(cell,q.path[q.cursor+1]),-1)!=p.id:
 			continue
-		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q)
+		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q,p.has("boat"))
 		if s.markers.has(dest) and not stores.open(s,dest,key):
 			continue
 		found[cell]=key

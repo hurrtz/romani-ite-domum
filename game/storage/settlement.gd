@@ -21,6 +21,10 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
 	var animal: bool=Residents.is_mule(p)
+	var boat:bool=p.get("duty")=="flag" and p.has("hall_hand")
+	if p.has("row_to"):
+		if not boat or p.phase!="back" or not p.row_to is int or p.row_to<2 or p.row_to>=p.path.size():return false
+		if not s.land.has(p.path[0]) or not s.land.has(p.path[p.row_to]):return false
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
 	if p.has("pickup") and (not p.pickup is int or p.pickup==G.HOME or not G.hall(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
 	if p.has("return_hall"):
@@ -53,7 +57,11 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 			if p.path.back()!=p.site: return false
 	for i in p.path.size():
 		var n=p.path[i]
-		if not n is int or not s.land.has(n): return false
+		if not n is int:return false
+		if i>0 and i<=p.get("row_to",0):
+			if i<p.row_to and not Village.Sea.wet(s,n):return false
+			if not Village.Sea.edge(s,{},p.path[i-1],n):return false
+		elif not s.land.has(n) and not (boat and p.phase=="post" and Village.Sea.channel(s,n)):return false
 		if i==0: continue
 		if i<p.path.size()-1 and s.sites.has(n) and s.sites[G.HOME].has("facing"):return false
 		var prev: int=p.path[i-1]
@@ -106,7 +114,8 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	if p.has("return_step") and p.duty!="shop":return false
 	if p.phase=="idle":
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
-	if p.seat<0 or not s.land.has(p.site): return false
+	if p.seat<0:return false
+	if not s.land.has(p.site) and not (p.has("hall_hand") and Village.Sea.channel(s,p.site)):return false
 	if p.phase=="watch":
 		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
 	if p.duty=="flag":

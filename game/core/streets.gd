@@ -1,9 +1,11 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Sea=preload("waterways.gd")
 const Entrances = preload("entrances.gd")
 
 static func flag_issue(town,cell:int) -> String:
+	if Sea.channel(town.s,cell):return "Only a shore can take a flag"
 	if not town.territory.has(cell):return "Place the flag inside your border"
 	if not town.open_land.has(cell) and not town.s.roads.has(cell):return "Choose open ground or a road"
 	if not Entrances.Lots.spacing(town.s,cell):return "Leave one point between flags"
@@ -138,14 +140,19 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		var a := floori(key/float(G.COUNT))
 		var b: int = key%G.COUNT
-		if not s.roads.has(a) or not s.roads.has(b) or a>=b or not G.road_edge(s.get("land",{}),s.links,a,b):
-			return false
+		if not s.roads.has(a) or not s.roads.has(b) or a>=b:return false
+		if Sea.channel(s,a) or Sea.channel(s,b):
+			if not s.has("options") or not Sea.edge(s,s.links,a,b):return false
+		elif not G.road_edge(s.get("land",{}),s.links,a,b):return false
 	for r in s.markers:
-		if not s.roads.has(r) or not is_same(s.markers[r],true):
+		if not s.roads.has(r) or Sea.channel(s,r) or not is_same(s.markers[r],true):
 			return false
 	for r in s.roads:
-		if not s.markers.has(r) and neighbours(s,r).size()!=2:
-			return false
+		if s.markers.has(r):continue
+		var adjacent:=neighbours(s,r)
+		if adjacent.size()!=2:return false
+		for other in adjacent:
+			if not s.markers.has(other) and Sea.channel(s,r)!=Sea.channel(s,other):return false
 	return true
 
 # Remove complete streets. Both flags survive a cut in the middle.

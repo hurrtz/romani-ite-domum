@@ -9,6 +9,8 @@ static func edge(a: int, b: int) -> int:
 var flags := {}
 var lines := []
 var owner := {}
+var walking := {}
+var ferries := {}
 var ends := {}
 var complete := false
 
@@ -41,6 +43,12 @@ func _init(s: Dictionary) -> void:
 		var count: int = ends.get(r,[]).size()
 		flags[r] = "Entrance" if door else ("Junction" if count>2 else ("Relay" if count==2 else "Endpoint"))
 	complete = links==s.links.size()
+	walking=owner
+	for i in lines.size():
+		if lines[i].size()<3 or not Streets.Sea.channel(s,lines[i][1]):continue
+		if not ferries:walking=owner.duplicate()
+		ferries[i]=true
+		for j in range(1,lines[i].size()):walking.erase(edge(lines[i][j-1],lines[i][j]))
 
 func add(line: Array) -> void:
 	var index := lines.size()

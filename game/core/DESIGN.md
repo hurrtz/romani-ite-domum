@@ -367,3 +367,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 ## Settlement space around a new bay
 
 **Decision · 2026-12-20.** New Free Play maps store `hinterland` so the gentler first three plots, open quay bank and [local exception for accessible ore](geology.gd) are reproducible without moving a single older seam. Keep distant mining above 44 pixels, even on a low starting island. [Gullhaven](guild.gd) favours Small sites for huts, protects a pair of coastal workshops served by one flag and can build an ordinary approach road to it. Otherwise a hut, road or field can foreclose the beacon. [Complete every race](harbour_race_test.gd) using real construction orders.
+
+## Channels and shore handoffs
+
+**Decision · 2026-12-20.** Use the [six-face survey](waterways.gd) and check the water between samples as well as avoiding crossings. Follow the [RttR water node rule](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/world/GameWorldBase.cpp#L102-L149). Label only wet interiors in the road map. [Sections](sections.gd) shares its complete edge index with freight and derives a dry subset for walkers and Hall reach. Keep the two route caches separate. The rower walks to a connected shore before boarding. Both shore flags use the existing eight-place reservation and delivery rules. A disbanded ferry rows to a landing before its carrier walks home. This shares ordinary transport and recovery code and keeps water out of the building survey.

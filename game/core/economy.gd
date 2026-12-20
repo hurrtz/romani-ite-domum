@@ -278,6 +278,12 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 				report.requests.append({"cell":cell,"missing":target-stock-due,"incoming":due})
 	return report
 
+func can_ship(src:int,dst:int) -> bool:
+	if not sections.ferries:return open_trip(src,dst)
+	if not connected(src) or not connected(dst):return false
+	var path:Array=shipment(src,dst).path
+	return not path.is_empty() and not Roadworks.crosses(closing,path)
+
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
 	var best := INF
@@ -286,9 +292,9 @@ func source_for(dest: int, good: String) -> int:
 		# Two stores must never keep topping up each other.
 		if stocking and s.sites[i].kind=="store":
 			continue
-		if i == dest or not supplies(i,good) or available(i, good) <= 0 or not open_trip(i,dest):
+		if i == dest or not supplies(i,good) or available(i, good) <= 0 or not can_ship(i,dest):
 			continue
-		var distance: float = journey(i,dest).time
+		var distance: float = shipment(i,dest).time
 		if distance > 0 and distance < best:
 			best = distance
 			nearest = i
@@ -296,10 +302,9 @@ func source_for(dest: int, good: String) -> int:
 
 func request(src: int, dst: int, good: String, salvage:=false) -> void:
 	if src<0 or not connected(src) or not connected(dst):return
-	# Salvage is part of the last traffic that must clear before the cut.
-	if not (salvage and s.sites[src].closing and G.hall(s,dst)) and not open_trip(src,dst):
+	if not (salvage and s.sites[src].closing and G.hall(s,dst)) and not can_ship(src,dst):
 		return
-	var trip := route(src,dst)
+	var trip:Array=shipment(src,dst).path
 	assert(trip.size() >= 3)
 	s.freight[s.serial] = {
 		"path":trip, "from":src, "to":dst, "cursor":0,

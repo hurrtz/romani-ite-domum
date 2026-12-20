@@ -21,10 +21,14 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 		for index in cut.lines:
 			result.lines[index]=true
 	var copy:={"land":s.land,"roads":s.roads.duplicate(),"markers":s.markers.duplicate(),"links":s.links.duplicate(),"sites":s.sites,"paving":{},"traffic":{}}
+	if s.has("options"):
+		copy.seed=s.seed
+		copy.options=s.options
+		if s.has("original_coast"):copy.original_coast=true
 	Streets.clear(copy,result)
 	var next:=Sections.new(copy)
 	assert(next.complete)
-	var connected:=G.connected(copy.roads,next.owner,G.halls(s))
+	var connected:=G.connected(copy.roads,next.walking,G.halls(s))
 	for site in s.sites:
 		if G.hall(s,site) or not town.connected(site): continue
 		if not Streets.Entrances.connected(copy,connected,site):

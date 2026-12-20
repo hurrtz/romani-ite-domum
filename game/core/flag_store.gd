@@ -58,9 +58,11 @@ static func target(line: Array, forward: bool) -> int:
 
 # A crew crosses the final flag without using its ground space. Keep the
 # permanent street separate from the extra step through this one door.
-static func destination(line: Array, forward: bool, q: Dictionary) -> int:
+static func destination(line: Array, forward: bool, q: Dictionary, boat:=false) -> int:
 	var stop:=target(line,forward)
-	return q.to if stop==q.path[-2] else stop
+	# A boat hands freight over on the shore. Only a land porter
+	# can take the shortcut through an open door.
+	return q.to if not boat and stop==q.path[-2] else stop
 
 static func track(lane: Dictionary) -> Array:
 	return lane.get("trip",lane.line)

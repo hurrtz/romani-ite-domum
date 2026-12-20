@@ -8,7 +8,7 @@ const G=preload("grid.gd")
 static func route(town,start:int,dest:int) -> Array:
 	if start==dest:return [dest]
 	var s:Dictionary=town.s
-	var streets:Dictionary=town.sections.owner
+	var streets:Dictionary=town.sections.walking
 	var goals:=G.connected(s.roads,streets,[dest])
 	goals.erase(dest)
 	var door:int=town.front(dest)
@@ -69,12 +69,21 @@ static func credit(s:Dictionary,hall:int,good:String,amount:=1) -> void:
 
 static func arrive(s:Dictionary,p:Dictionary) -> void:
 	p.erase("detour")
+	p.erase("row_to")
 	for good in p.get("rescued",[]):credit(s,p.home,good)
 	p.erase("rescued")
 
 # Before a lane disappears take a snapshot of the walk, including its
 # fractional position. Ready carriers wait at the geometric midpoint.
 static func origin(town,lane:Dictionary,p:Dictionary) -> Array:
+	if lane.has("boat") and p.phase in ["carry","post","ready"]:
+		var x:float=lane.position
+		if p.phase=="post":
+			var first:int=lane.line.find(p.path.front())
+			x=first+signi(lane.line.find(p.path.back())-first)*p.position
+		elif p.phase=="ready":
+			x=town.Posts.middle(lane.line) if p.site==town.Posts.station(lane) else lane.line.find(p.site)
+		return [lane.line,x,true]
 	if p.phase=="carry":return [town.Relay.FlagStore.track(lane),lane.position]
 	if p.path:return [p.path,p.position]
 	if p.phase=="ready" and not town.Residents.is_mule(p) and not p.has("turn") and town.Posts.road(town.s,lane) and p.site==town.Posts.station(lane):
@@ -87,7 +96,9 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	var pos:float=snapshot[1]
 	var lo:=floori(pos)
 	var hi:=ceili(pos)
+	var afloat:=snapshot.size()==3 and pos>0. and pos<track.size()-1
 	var endpoints:=[lo] if lo==hi else [lo,hi]
+	if afloat:endpoints=[0,track.size()-1]
 	var from:=G.unproject(G.point(track,pos))
 	var halls:=G.halls(s) if (p.has("hall_hand") or town.Residents.is_mule(p)) else [p.home]
 	halls.sort_custom(func(a,b):return from.distance_squared_to(G.offset(a))<from.distance_squared_to(G.offset(b)))
@@ -98,17 +109,27 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 		for i in endpoints:
 			var line:=route(town,track[i],hall)
 			if not line:continue
-			var distance:=G.duration(line,s.paving,s.rise,s.fortified)+10.*absf(pos-i)
+			var distance:=G.duration(line,s.paving,s.rise,s.fortified)
+			if not afloat and lo!=hi and line.size()>1 and line[1]==track[hi if i==lo else lo]:continue
+			distance+=10.*absf(pos-i)
 			if distance>=cost:continue
 			cost=distance
 			p.home=hall
 			cursor=0.
-			if lo!=hi:
+			if afloat:
+				var crossing:=track.duplicate()
+				if i==0:crossing.reverse()
+				line=crossing+line.slice(1)
+				p.row_to=track.size()-1
+				p.site=track[i]
+				cursor=pos if i else track.size()-1-pos
+			elif lo!=hi:
 				line.push_front(track[hi if i==lo else lo])
 				cursor=1.-absf(pos-i)
 			best=line
 		if best:break
 	for field in ["rank","stood","turn","reversing","last_lane","road"]:p.erase(field)
+	if snapshot.size()==3 and not afloat:p.site=track[lo]
 	if best.size()<2:
 		arrive(s,p)
 		if town.Residents.is_mule(p):
