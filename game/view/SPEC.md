@@ -146,3 +146,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Street flags and building selection
 
 **Decision · 2026-12-20.** Plant the mast on the road node in every view, including crossings and the front step. A click selects a building. Moving the pointer across its roof or base does not light a diamond. Keep the deliberate selection mark and action previews.
+
+## Burning plots
+
+**Decision · 2026-12-20.** [Embers](embers.gd) replaces the workshop and any jetty or crop at the first frame of destruction. Tie the smoke, the burning timber and glowing ruins to the saved ignition time. Play the fire sound only in the flaming phase and within earshot.

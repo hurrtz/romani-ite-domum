@@ -1,5 +1,6 @@
 extends Node2D
 
+const Embers=preload("embers.gd")
 const Onager=preload("onager.gd")
 const Lens=preload("lens.gd")
 
@@ -342,7 +343,11 @@ func _draw() -> void:
 	for obj in scenery:
 		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else Lens.pick(obj[2])):
 			objects.append(obj)
+	for cell in model.s.get("burns",{}):
+		var p:=Lens.pos(cell)
+		if visible_area.has_point(p) and model.charted(cell):objects.append([p.y,"fire",p,cell])
 	for cell in model.s.sites:
+		if model.s.sites[cell].closing:continue
 		var p := Lens.pos(cell)
 		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(52.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]
@@ -367,7 +372,7 @@ func _draw() -> void:
 				objects.append(Activity.worker(model,cell,path,fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
-		if not site.ready:
+		if not site.ready or site.closing:
 			continue
 		if not piers.has(cell) and visible_area.has_point(Lens.pos(cell)):
 			Fleet.jetty(self,tours[cell])
@@ -546,6 +551,7 @@ func _draw() -> void:
 			"cut":
 				if obj[3].visible:staff.mark(obj[4],6,obj[2])
 				Forestry.draw(self,obj[3])
+			"fire": Embers.draw(self,obj[2],obj[3])
 			"plan": Construction.site(self,obj[4],obj[2])
 			"crew":
 				staff.cell=obj[3]

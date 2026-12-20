@@ -896,11 +896,12 @@ func act(command: String) -> void:
 				if worksite.kind=="lookout":sim.update_sight()
 		"retire": modal = "confirm"
 		"demolish":
+			var bare:bool=sim.Blueprint.grading(sim.s.sites[selected])
 			var reason := sim.retire(selected)
 			modal = ""
 			if reason == "":
 				reset_tools()
-				tell("Clearing the plot")
+				tell("Site cancelled" if bare else "Building destroyed · ground clears in 5:00")
 			else:
 				tell(reason)
 		"title":
@@ -1070,6 +1071,9 @@ func road_click(cell:int) -> String:
 	return ""
 
 func world_click(cell: int, repeat: bool) -> void:
+	if shown().s.get("burns",{}).has(cell):
+		tell(Sim.Fire.status(shown().s,cell))
+		return
 	if read_only():
 		reset_tools()
 		selected = cell if shown().s.sites.has(cell) or shown().s.roads.has(cell) else -1

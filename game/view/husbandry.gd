@@ -21,7 +21,7 @@ static func plots(town) -> Dictionary:
 	var occupied := {}
 	for cell in town.s.sites:
 		var b: Dictionary = town.s.sites[cell]
-		if b.kind=="farm" and b.ready:
+		if b.kind=="farm" and b.ready and not b.closing:
 			farms[cell] = []
 	for turn in 3:
 		for cell in farms:

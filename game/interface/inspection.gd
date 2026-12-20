@@ -52,7 +52,7 @@ static func details(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if b.has("captor"):return "Win a battle or sign a treaty to regain control."
 	if b.closing:
-		return "The plot clears after the last pickup."
+		return sim.Fire.status(sim.s,cell) if sim.s.get("burns",{}).has(cell) else "Returning supplies."
 	if not b.ready:
 		var left := ceili(sim.work_seconds(b)-b.progress)
 		if b.has("crew") and not sim.Blueprint.grading(b):
@@ -385,7 +385,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="light":
 			tip = "Find a beach beyond the old border for a shipyard. The Long Crossing opens when the charter is complete."
 		if b.closing:
-			tip = "All unspent supplies return to the Hall."
+			tip = "Carriers recover what they can."
 		if tip:
 			on.lines(tip,p.x+3,p.y+29,312,15,on.FAINT)
 		if b.ready and b.kind=="forester" and not b.closing and not on.game.watching:
@@ -457,6 +457,6 @@ static func controls(on, cell: int, p: Vector2) -> void:
 				on.button(Rect2(p,Vector2(159,36)),"High priority","priority",b.priority,"Deliver here first")
 			on.button(Rect2(p+Vector2(167,0),Vector2(159,36)),"Resume" if b.paused else "Pause work","hold",b.paused)
 		row.position.y += 43
-		on.button(row,"Dismantle" if b.ready else "Cancel site","retire",false,"Return remaining supplies")
+		on.button(row,"Cancel site" if sim.Blueprint.grading(b) else "Destroy","retire",false,"Remove this building")
 	var view: String="Follow guests" if sim.Fair.active(sim.s,cell).get("stage") in ["arriving","leaving"] else "Watch up close"
 	on.button(Rect2(p+Vector2(0,86),Vector2(326,38)),"Return to previous view" if game.close_up else view,"watch",game.close_up,"Focus on this workplace and see through obstructions")

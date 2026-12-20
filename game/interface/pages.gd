@@ -62,13 +62,15 @@ func modal_panel() -> void:
 			button(Rect2(rect.position+Vector2(28,252),Vector2(208,50)),"Cancel","close")
 		"confirm":
 			var rect := Rect2(size/2-Vector2(270,147),Vector2(540,294))
-			window(rect, "Clear this plot?")
-			var description := "Carriers will return unused supplies to the hall. Completed buildings also yield half their materials, rounded down."
-			if sim.s.sites[game.selected].kind == "yard" and not sim.s.has("launch_tick"):
-				description = "Clearing the shipyard loses progress on the ship. Carriers return unspent supplies. A new shipyard starts from the keel."
-			lines(description,rect.position.x+28,rect.position.y+110,475)
-			button(Rect2(rect.position+Vector2(28,204),Vector2(220,50)),"Keep building","close")
-			button(Rect2(rect.position+Vector2(292,204),Vector2(220,50)),"Clear plot","demolish",true)
+			var site:Dictionary=sim.s.sites[game.selected]
+			var bare:bool=sim.Blueprint.grading(site)
+			window(rect, "Cancel this site?" if bare else "Destroy this building?")
+			var description:="Workers go home. " if bare else "The building burns for two minutes. The ground cools for three more. "
+			if site.kind=="yard" and not sim.s.has("launch_tick"):description+="Ship progress is lost. "
+			description+= "Carriers recover supplies." if sim.connected(game.selected) else "Supplies here will be lost."
+			lines(description,rect.position.x+28,rect.position.y+100,475)
+			button(Rect2(rect.position+Vector2(28,219),Vector2(220,50)),"Keep building","close")
+			button(Rect2(rect.position+Vector2(292,219),Vector2(220,50)),"Cancel site" if bare else "Destroy","demolish",true)
 
 func menu() -> void:
 	var box := Rect2(size/2-Vector2(232,344),Vector2(464,688))

@@ -213,7 +213,7 @@ static func confirm(on) -> void:
 	on.window(rect,"Destroy flag?" if raised else "Clear this road?")
 	on.write("Shown in red",x,y+92,17,on.ORANGE,on.heavy)
 	if names:
-		on.lines("Dismantle " + ", ".join(names) + " and clear each road to the next flag. Other flags and Harbour Halls stay.",x,y+121,330,16,on.IVORY,21)
+		on.lines("Destroy " + ", ".join(names) + " and clear each road to the next flag. Other flags and Harbour Halls stay.",x,y+121,330,16,on.IVORY,21)
 		y+=42
 	else:
 		on.lines("Clear the attached roads as far as the next flags. Keep the other flags and all buildings." if raised else "Remove this stretch between the two flags. Both flags stay in place.",x,y+121,330,16,on.IVORY,21)
@@ -227,7 +227,7 @@ static func confirm(on) -> void:
 	on.write(roads+"  ·  "+trips,x,y+193,16,on.GOLD,on.heavy)
 	var effect: String="All connected buildings keep access"
 	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
-	if names:effect="Buildings to dismantle  ·  %d"%names.size()
+	if names:effect="Buildings to destroy  ·  %d"%names.size()
 	on.write(effect,x,y+220,16,on.ORANGE if paused or names else on.MINT,on.heavy)
 	on.lines("Return supplies first. Crews and mules walk home before the roads disappear.",x,y+252,329,15,on.FAINT,20)
 	if names:
@@ -235,7 +235,7 @@ static func confirm(on) -> void:
 		y+=50
 	on.button(Rect2(x,y+312,112,42),"Cancel","dismiss")
 	var label:="Destroy flag" if raised else "Clear this road"
-	if names:label="Dismantle & clear"
+	if names:label="Destroy & clear"
 	on.button(Rect2(x+122,y+312,214,42),label,"cutnow",true,"Remove the marked roads","remove",15)
 
 static func endpoint(on) -> void:
