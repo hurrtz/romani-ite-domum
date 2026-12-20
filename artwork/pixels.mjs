@@ -104,7 +104,7 @@ export class Sheet {
       }
     }
   }
-  checkFrames(name) {
+  checkFrames(name, retired = []) {
     const edges = new Set()
     for (let row=0; row<this.rows; row++) for(let col=0; col<this.cols; col++){
       const index=row*this.cols+col
@@ -115,12 +115,16 @@ export class Sheet {
         visible++
         if(x===0||x===this.w-1||y===0||y===this.h-1)edges.add(index)
       }
+      if(retired.includes(index)) {
+        if(visible) throw new Error(name+' has pixels in retired frame '+index)
+        continue
+      }
       if(!visible) throw new Error(name+' has an empty frame '+index)
     }
     if(edges.size)throw new Error(name+' reaches a frame edge at '+[...edges].slice(0,20))
   }
-  save(name) {
-    if(process.env.ALDER_CHECK_FRAMES) this.checkFrames(name)
+  save(name, {retired} = {}) {
+    if(process.env.ALDER_CHECK_FRAMES) this.checkFrames(name, retired)
     const header = Buffer.alloc(13)
     header.writeUInt32BE(this.width); header.writeUInt32BE(this.height, 4)
     header[8] = 8; header[9] = 6

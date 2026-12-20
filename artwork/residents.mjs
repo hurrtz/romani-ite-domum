@@ -33,4 +33,4 @@ function pack(sheet,i,file,size){
 
 const g=new Sheet(40,40,4,20,[0,0])
 for(const [i,name] of active.entries())if(name)pack(g,i,'wares/'+name+'.png',40)
-g.save('goods')
+g.save('goods', {retired: [24, 78]})
