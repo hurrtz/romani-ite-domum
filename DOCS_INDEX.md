@@ -20,6 +20,8 @@ See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first e
 
 [Founding a town](docs/specs/founding/tasks.md) covers the 0.21.0 Free play opening, storage and the next playtest requests.
 
+[Romani ite domum](docs/specs/romani/tasks.md) connects the upstream rules review to the island decisions, exceptions and executable checks for roads, siting, work and combat.
+
 ## Verification entry points
 
 | Question | Where to check |
