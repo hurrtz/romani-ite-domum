@@ -7,9 +7,9 @@ const Disk = preload("../storage/saves.gd")
 
 func _init() -> void:
 	for index in Story.PORTS.size():
-		for culture in (4 if index==4 else 1):
+		for culture in (Sim.Communities.NAMES.size() if Story.PORTS[index].culture<0 else 1):
 			run(index,culture)
-	print("PASS The Lantern Route from every starting district including four peaceful final voyages")
+	print("PASS The Lantern Route from every starting district including all peaceful final voyages")
 	quit()
 
 func run(index: int, culture: int) -> void:

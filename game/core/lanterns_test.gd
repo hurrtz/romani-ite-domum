@@ -10,7 +10,7 @@ func _init() -> void:
 	var disk := Disk.new()
 	for i in Story.PORTS.size():
 		var entry: Dictionary = Story.PORTS[i]
-		var towns := 4 if entry.culture<0 else 1
+		var towns := Sim.Communities.NAMES.size() if entry.culture<0 else 1
 		assert(not islands.has(entry.seed))
 		islands[entry.seed] = true
 		for culture in towns:
@@ -46,5 +46,5 @@ func _init() -> void:
 			town.begin(entry.seed,entry.mode,s.culture,entry.settings)
 			assert(not town.s.has("campaign") and not town.s.stumps)
 	assert(Sim.Book.COMMISSIONS[Story.FESTIVAL].name=="Lantern festival")
-	print("PASS five different campaign shores, four final crews, no free objectives, save checks and free play")
+	print("PASS five different campaign shores, all final crews, no free objectives, save checks and free play")
 	quit()
