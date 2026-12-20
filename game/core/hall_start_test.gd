@@ -26,6 +26,7 @@ func _init() -> void:
 			assert(not disk.valid(bad))
 			for tick in 50:town.advance()
 			assert(s.sites.size()==1 and s.deliveries==0)
+			assert(s.people.size()==20 and s.carriers.size()==1 and s.carriers[0].crew.is_empty())
 			snapshot(town)
 
 	# Empty stores and no roads. A resident equips at home, walks to
@@ -35,6 +36,8 @@ func _init() -> void:
 	assert(town.build(lodge,"lodge",false)=="")
 	assert(not town.connected(lodge))
 	assert(town.pave(town.front(lodge),town.front(G.HOME))=="")
+	town.advance()
+	for lane in town.s.carriers:assert(lane.crew.size()==1)
 	var stages:={}
 	var copy:=Town.new()
 	for tick in 1800:

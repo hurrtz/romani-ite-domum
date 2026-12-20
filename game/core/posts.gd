@@ -148,6 +148,10 @@ static func staff(town) -> void:
 			var person: Dictionary=s.people[id]
 			if not person.has("hall_hand") and person.phase in ["ready","out"]:
 				depart(town,lane,id)
+		# A lone Hall flag has no road to serve until the first connection.
+		if not lane.need and G.hall(s,lane.line.back()) and graph.ends[lane.line.front()].size()==1:
+			trim(town,lane,0)
+			continue
 		hire(town,lane)
 	settle(town,calls)
 
