@@ -8,9 +8,55 @@ const Disk=preload("../storage/saves.gd")
 func record(s:Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 
+# A saved resident search keeps the original loan and return route.
+func legacy(sim,cell:int,site:int) -> void:
+	var s:Dictionary=sim.s
+	var trail:=Party.route(s,site,cell)
+	s.mission={"cell":cell,"post":site,"choice":"search","crew":[],"route":trail,
+		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Party.Waytimes.profile(s,trail),"scout":-1}
+	Party.offer_scout(sim,sim.Hiring.new(s))
+
+func direct(sim) -> void:
+	sim.begin_free(144,"village")
+	var s:Dictionary=sim.s
+	assert(s.sites.size()==1)
+	var cell:int=s.landmarks.keys().front()
+	s.landmarks[cell].found=s.tick
+	s.equipment.bow=0
+	game.act("landmark/%d"%cell)
+	await frame("found")
+	assert(game.council.post==G.HOME)
+	hit("send")
+	assert(s.mission.post==G.HOME and s.mission.porter)
+	assert(Party.cancel(sim)=="")
+	assert(Party.begin(sim,cell,-1,"search")=="")
+	var m:Dictionary=s.mission
+	assert(m.route.front()==G.HOME and m.route[1]==sim.front(G.HOME) and m.route.back()==cell)
+	assert(not m.has("scout") and Disk.new().valid(record(s)))
+	var bad:=s.duplicate(true)
+	bad.mission.scout=-1
+	assert(not Disk.new().valid(record(bad)))
+	var copy
+	var before:int=sim.amount(G.HOME,"ration")
+	for tick in 2400:
+		sim.advance()
+		if copy:
+			copy.advance()
+			assert(copy.s==s)
+		if not s.mission:break
+		assert(not sim.relics and s.landmarks[cell].resolved<0)
+		if not copy and m.stage=="back" and m.elapsed==7:
+			assert(Disk.new().valid(record(s)))
+			copy=game.Sim.new()
+			copy.restore(bytes_to_var(var_to_bytes(s)))
+	assert(copy and not s.mission and s.landmarks[cell].hall==G.HOME)
+	assert(sim.amount(G.HOME,"ration")==before+2 and s.equipment.bow==0)
+	assert(sim.relics.has(Atlas.MOVEMENT) and Party.begin(sim,cell,G.HOME,"search")!="")
+
 func run() -> void:
 	start()
 	var sim=game.sim
+	await direct(sim)
 	sim.begin(144,"village")
 	var s:Dictionary=sim.s
 	var disk:=Disk.new()
@@ -30,12 +76,12 @@ func run() -> void:
 	var bows:int=s.equipment.bow
 	assert(bows>0)
 	s.equipment.bow=0
-	assert(Party.begin(sim,cell,plot.cell,"search")=="")
+	legacy(sim,cell,plot.cell)
 	for i in 50:sim.advance()
 	assert(s.mission.scout==-1 and Party.progress(s)=="Waiting for a bow" and disk.valid(record(s)))
 	assert(Party.cancel(sim)=="")
 	s.equipment.bow=bows
-	assert(Party.begin(sim,cell,plot.cell,"search")=="")
+	legacy(sim,cell,plot.cell)
 	var id:int=s.mission.scout
 	var person:Dictionary=s.people[id]
 	assert(person.phase=="fetch" and person.path.front()==person.home and person.path.back()==G.HOME)
@@ -48,7 +94,7 @@ func run() -> void:
 		sim.advance()
 		if person.phase=="idle":break
 	assert(person.phase=="idle" and s.equipment.bow==bows and not person.tool)
-	assert(Party.begin(sim,cell,plot.cell,"search")=="")
+	legacy(sim,cell,plot.cell)
 	id=s.mission.scout
 	person=s.people[id]
 	var phases:={}
@@ -91,5 +137,5 @@ func run() -> void:
 	hit("relic/"+str(cell))
 	await frame("details")
 	assert(game.modal=="treasury" and game.council.cell==cell)
-	print("PASS recovery from home, bow shortage, recall, post, chest, Hall check-in, activation, return and full mid-road replay")
+	print("PASS direct Hall carrier recovery without a post and legacy recovery from home, bow shortage, recall, post, chest, Hall check-in, activation, return and full mid-road replay")
 	await finish()
