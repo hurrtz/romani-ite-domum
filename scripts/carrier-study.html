@@ -44,7 +44,7 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 <div class="row"><button id="play">Pause</button><button id="slow" aria-pressed="false">Half speed</button><button id="sil" aria-pressed="false">Silhouettes</button></div></header>
 <section class="scene">
 <canvas width="1104" height="254" id="town" aria-label="A staged street scene with three carriers moving goods between flags"></canvas>
-<footer><div class="row"><button id="delivery" aria-pressed="true">Deliveries</button><button id="crossing" aria-pressed="false">Busy crossing</button></div><span id="sceneNote">Staged street at default map scale</span>
+<footer><div class="row"><button id="delivery" aria-pressed="true">Deliveries</button><button id="crossing" aria-pressed="false">Busy crossing</button><button id="pace" aria-pressed="false">Compare pace</button></div><span id="sceneNote">Staged street at default map scale</span>
 <div class="row"><button id="old" aria-pressed="false">Last pass</button><button id="fresh" aria-pressed="true">Revised</button></div></footer>
 </section>
 <nav><div class="row">
@@ -95,7 +95,7 @@ const bg=turf.getContext('2d')
 bg.imageSmoothingEnabled=false
 const base=214
 function background(){
-  const busy=down('crossing')
+  const busy=down('crossing'),pace=down('pace')
   let seed=1399
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const grid=Array.from({length:2048},rnd)
@@ -106,7 +106,7 @@ function background(){
   const spurs=[[60,136],[388,560],[1044,908]]
   for(let y=0;y<254;y+=2)for(let x=0;x<1104;x+=2){
     const n=48*noise(x,y,62)+22*noise(x,y,18)+23*rnd()
-    const d=(busy?Math.min(Math.abs(y-139),Math.abs(Math.abs(y-139)-Math.abs(x-552)*.5)*.894):
+    const d=(pace?Math.abs(y%85-60):busy?Math.min(Math.abs(y-139),Math.abs(Math.abs(y-139)-Math.abs(x-552)*.5)*.894):
     Math.min(Math.abs(y-base+2*Math.sin(x*.041)),...spurs.map(([flag,door])=>{
       const t=Math.max(0,Math.min(1,((x-flag)*(door-flag)+(base-y)*96)/((door-flag)**2+96**2)))
       return Math.hypot(x-flag-(door-flag)*t,y-base+96*t)
@@ -122,6 +122,14 @@ function background(){
     if(Math.abs(y-base)<13){bg.fillRect(x,y,2+rnd()*3,1);continue}
     const h=2+3*rnd()|0
     bg.fillRect(x,y,1,h);bg.fillRect(x+1,y+1,1,h-1)
+  }
+  if(pace){
+    // Identical stone marks stay still as the feet pass over them.
+    for(let y=60;y<254;y+=85)for(let x=226;x<1104;x+=32){
+      bg.fillStyle='#36251c66';bg.fillRect(x,y+5,4,3)
+      bg.fillStyle='#fae1a67d';bg.fillRect(x,y+5,3,1)
+    }
+    return
   }
   const tree=(i,x,y,s)=>bg.drawImage(art.grove,i*320,0,320,320,x-160*s,y-264*s,320*s,320*s)
   const house=(i,x,y)=>bg.drawImage(art.houses,480*i,0,480,480,x-192,y-294,384,384)
@@ -222,9 +230,43 @@ function crowd(style,flag){
     town.drawImage(art.flags,flag*96,0,96,96,x-19,y-58,66,66)
   people.sort((a,b)=>a.y-b.y).forEach(p=>p.show())
 }
+// Baseline for this study. Crossing an eastbound link (128 world
+// units) takes 14 ticks on flat dirt before the carrier's 1.35 pace
+// multiplier. The 1× clock advances five ticks per real second.
+const roadSpeed=128*1.6*1.35*5/14,roadStride=38*1.6
+function paceTest(style){
+  const west=+$('face').value===5,loaded=$('action').value==='carry'
+  const spans=(style==='New'?data.strides:data.priorStrides).map(n=>n*.6)
+  const rates=values=>[...new Set(values.sort((a,b)=>a-b).map(n=>n.toFixed(1)))].join('–')
+  const rows=[['Study pace',33,spans],['Current 1×',roadSpeed,[roadStride]],['Feet matched at 1×',roadSpeed,spans]]
+  const start=216,span=966
+  for(const [j,[title,speed,cycles]] of rows.entries()){
+    const top=85*j,ground=top+60,travel=time*speed/1000
+    town.fillStyle='#13292d'
+    town.fillRect(0,top,start,84)
+    town.fillStyle='#fff0cc'
+    town.font='600 17px system-ui'
+    town.fillText(title,17,top+34)
+    town.font='14px system-ui'
+    town.fillStyle='#ebc17d'
+    const rate=(down('slow')?1:2)*speed
+    town.fillText(rates(cycles.map(n=>rate/n))+' steps/s',17,top+58)
+    if(j){town.fillStyle='#0d2024';town.fillRect(0,top-1,1104,1)}
+    town.save()
+    town.beginPath();town.rect(start,top,1104-start,84);town.clip()
+    for(let id=0;id<3;id++){
+      const d=(travel+126+id*span/3)%span
+      const x=west?town.canvas.width+39-d:start-39+d
+      const step=Math.round(8*travel/cycles[id%cycles.length])%8
+      actor(town,id,x,ground,.6,style,west?5:4,step+(loaded?16:0),loaded)
+    }
+    town.restore()
+  }
+}
 function street(){
   town.drawImage(turf,0,0)
   const style=down('old')?previous():'New'
+  if(down('pace'))return paceTest(style)
   const flag=Math.floor(time/135)%8
   if(down('crossing'))return crowd(style,flag)
   const stops=[60,388,716,1044]
@@ -357,13 +399,16 @@ for(const id of ['slow','sil','turn','diff','ref','first'])$(id).onclick=()=>{
   caption();draw()
 }
 for(const id of ['old','fresh'])$(id).onclick=()=>{press('old',id==='old');press('fresh',id==='fresh');draw()}
-function stage(busy){
-  press('crossing',busy);press('delivery',!busy)
-  $('sceneNote').textContent=busy?'Three carriers among nine neighbours':'Staged street at default map scale'
+function stage(busy,pace=false){
+  press('pace',pace);press('crossing',busy);press('delivery',!busy&&!pace)
+  $('sceneNote').textContent=pace?'Level dirt road · Watch where each heel lands':busy?'Three carriers among nine neighbours':'Staged street at default map scale'
+  $('town').setAttribute('aria-label',pace?'Three rows compare walking at study pace, current travel speed and current speed with quicker steps.':
+    busy?'Three carriers pass nine neighbours at a crossing.':'Three carriers deliver goods between flags.')
   background();draw()
 }
 $('crossing').onclick=()=>stage(true)
 $('delivery').onclick=()=>stage(false)
+$('pace').onclick=()=>stage(false,true)
 $('face').onchange=()=>{press('turn',false);draw()}
 const hint=$('caption').textContent
 function caption(){
@@ -423,7 +468,8 @@ Promise.all(Object.entries(data.assets).map(async([name,url])=>{
   background();ready=true
   if(location.hash==='#carry'){
     $('action').value='carry';$('action').onchange()
-  }else if(location.hash==='#forge')$('forge').click()
+  }else if(location.hash==='#pace')$('pace').click()
+  else if(location.hash==='#forge')$('forge').click()
   else if(location.hash==='#changes')$('diff').click()
   else{
     if(location.hash==='#first')$('first').click()
