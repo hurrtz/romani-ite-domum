@@ -1,6 +1,7 @@
 extends "village.gd"
 
 const ToolOrders=preload("tool_orders.gd")
+const Counterattack=preload("counterattack.gd")
 const Siege=preload("siege.gd")
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
@@ -167,6 +168,7 @@ func train_as(cell:int,weapon:String) -> String:
 	return ""
 
 func needs(b: Dictionary) -> Dictionary:
+	if b.has("captor"):return {}
 	if not b.ready:
 		return Book.COST[b.kind]
 	if b.kind=="pavilion":
@@ -300,7 +302,7 @@ func return_spares() -> void:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
 			continue
-		if not b.ready or b.closing or b.stock.is_empty() or not connected(cell):
+		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
 		var required: Dictionary = needs(b)
 		for good in b.stock:
@@ -535,7 +537,7 @@ func work(cell: int) -> void:
 		feed(cell,b)
 		return
 	if b.ready and b.kind in Book.GARRISONS:
-		if not Garrison.committed(s,cell):
+		if not b.has("captor") and not Garrison.committed(s,cell):
 			Garrison.train(self,cell,b)
 		return
 	if not Assignments.ready(b):
@@ -726,6 +728,7 @@ func advance() -> void:
 			else:Residents.next_batch(s,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
+	Counterattack.advance(self)
 	if s.has("fair"):Fair.depart(s)
 	if s.tick % 5 == 0:
 		dispatch()

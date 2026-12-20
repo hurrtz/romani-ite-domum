@@ -228,7 +228,7 @@ func refresh_land() -> void:
 # Use the same rule for map coverage and for flying the roof standard.
 func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 	var b:Dictionary=s.sites[cell]
-	if not b.has("beds") or not b.ready or b.closing or not connected(cell):
+	if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not connected(cell):
 		return 0
 	return staff if cell==change_cell else Garrison.roster(s,cell).size()
 
@@ -365,6 +365,7 @@ func field_trips() -> Dictionary:
 		trips[key]=p.outing.trail
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
+	if s.has("raid"):trips[-G.COUNT*2]=s.raid.route
 	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
 

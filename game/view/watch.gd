@@ -22,8 +22,26 @@ static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 	var end:=Doors.entry(s,last) if s.sites.has(last) else Vector2.ZERO
 	return Way.street(g.path,pos,start,end,3.8)
 
+const Atlas=preload("../core/landmarks.gd")
+const March=preload("march.gd")
+
+static func enemy(s:Dictionary,camp:int) -> Dictionary:
+	return {"origin":s.landmarks[camp].id-Atlas.CULTURE,"xp":0}
+
+static func raider(s:Dictionary,alpha:float) -> Array:
+	var raid:Dictionary=s.raid
+	var guard:=enemy(s,raid.camp)
+	var u:=March.Party.distance(raid,alpha)
+	var route:=March.sample(raid.route,u)
+	if u<1.:route.origin+=Doors.entry(s,raid.post)*(1.-u)
+	var frame:=Way.beat(raid.route,u,true,cycle(s,guard))
+	return [route.origin.y+3,"guard",route.origin,guard,-route.x,frame]
+
 static func collect(on, objects: Array) -> void:
 	var s: Dictionary = on.model.s
+	if s.has("raid"):
+		var soldier:=raider(s,on.fraction)
+		if on.visible_area.has_point(soldier[2]):objects.append(soldier)
 	for g in s.guards:
 		if g.path.is_empty():
 			continue
@@ -37,6 +55,12 @@ static func collect(on, objects: Array) -> void:
 			continue
 		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
+			if b.has("captor"):
+				var soldier:=enemy(s,b.captor)
+				var sentry:=patrol(b.kind,0,on.elapsed,s.culture,Lens.side(b.facing),cycle(s,soldier))
+				var point:Vector2=p+sentry.point
+				objects.append([point.y+2,"guard",point,soldier,sentry.get("toward",Vector2.ZERO) if sentry.walking else Vector2.ZERO,sentry.frame])
+				continue
 			var here := Guard.present(s,cell)
 			posts(on,objects,p,b,here)
 

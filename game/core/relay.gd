@@ -288,7 +288,7 @@ static func unload(s: Dictionary, key: int) -> void:
 		if q.good.begins_with("kit/"):
 			s.equipment[q.good.trim_prefix("kit/")]+=1
 		else:
-			var bag: Dictionary = s.sites[q.to].stock
+			var bag: Dictionary = s.sites[q.to].get("seized",s.sites[q.to].stock)
 			bag[q.good] = bag.get(q.good,0) + 1
 		s.deliveries += 1
 		s.freight.erase(key)

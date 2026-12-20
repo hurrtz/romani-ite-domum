@@ -50,6 +50,7 @@ static func status(sim, cell: int) -> String:
 
 static func details(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
+	if b.has("captor"):return "Win a battle or sign a treaty to regain control."
 	if b.closing:
 		return "The plot clears after the last pickup."
 	if not b.ready:
@@ -430,6 +431,9 @@ static func controls(on, cell: int, p: Vector2) -> void:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Battle of the Halls","siege",true)
 	elif game.watching:
 		on.button(Rect2(p+Vector2(0,21),Vector2(326,46)),"Visiting Gullhaven  ·  Return","visit",true)
+	elif b.has("captor"):
+		on.button(row,"Meet the occupier","landmark/"+str(b.captor),true,"Battle or negotiate for the post","shield")
+		on.write("Seized   "+(Book.label(b.seized) if b.seized else "No goods"),p.x+4,p.y+65,14,on.GOLD,on.heavy,on.L,314)
 	elif sim.Fair.locked(sim.s,cell):
 		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
 	elif b.kind=="hall":

@@ -72,6 +72,8 @@ static func order(town, cell: int, dismantle:=false) -> String:
 	var targets: Dictionary=s.get("cuts",{}).duplicate()
 	targets[cell]=true
 	var preview:=plan(town,targets)
+	if s.has("raid") and (preview.disconnected.has(s.raid.post) or crosses(preview,s.raid.route)):
+		return "Wait for the raider to reach the gate"
 	for path in town.Garrison.origins(s.mission).values():
 		if preview.disconnected.has(path.post) or crosses(preview,path.route):
 			return "Wait for the expedition or reconnect its garrison first"

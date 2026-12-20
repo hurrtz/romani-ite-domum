@@ -70,6 +70,8 @@ func advance() -> void:
 
 func status(cell: int) -> String:
 	var b: Dictionary = s.sites[cell]
+	if b.has("captor"):return "Occupied by "+Landmarks.NAMES[s.landmarks[b.captor].id]
+	if s.get("raid",{}).get("post")==cell:return "Enemy soldier approaching"
 	if b.closing:
 		return "Returning supplies to the hall"
 	if b.ready and b.kind == "inn" and s.tick < s.feast_until:

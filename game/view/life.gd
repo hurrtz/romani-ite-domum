@@ -863,6 +863,9 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
+	if site.has("captor"):
+		var occupier:=Watch.enemy(model.s,site.captor)
+		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)
 	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
 	if kind == "light":
 		for radius in [24, 15, 9]:

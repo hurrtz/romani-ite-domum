@@ -117,7 +117,7 @@ static func incoming(s: Dictionary, cell: int) -> Dictionary:
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
-	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
+	if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return "Choose a connected garrison"
 	if committed(s,cell):
 		return "Wait for the party to return"
@@ -146,6 +146,8 @@ static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
 static func staffing_problem(town, cell: int, target: int, removing:=[]) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
+	if b.has("captor"):return "This garrison is occupied"
+	if s.get("raid",{}).get("post")==cell and target==0:return "A raider is approaching this post"
 	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
 		return "Choose a finished garrison"
 	if committed(s,cell):
@@ -235,7 +237,7 @@ static func dispatch(town,hall:int) -> void:
 	var fewest := 100
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
+		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 			continue
 		if not town.open_trip(hall,cell):continue
 		var number := roster(s,cell,true).size()
@@ -268,6 +270,7 @@ static func advance(town) -> void:
 			g.position = 0.0
 			if not G.hall(s,g.station):
 				g.arrived = s.tick
+				s.sites[g.station].secured=true
 				changed = true
 				if roster(s,g.station).size() == 1:
 					town.notice("Watch",g.station,Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")

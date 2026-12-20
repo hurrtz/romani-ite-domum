@@ -128,7 +128,7 @@ static func posts(town, cell: int) -> Array:
 	var choices := []
 	for site in town.s.sites:
 		var b: Dictionary = town.s.sites[site]
-		if not b.has("beds") or not b.ready or b.closing or not town.connected(site):
+		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(site):
 			continue
 		var squad := Watch.roster(town.s,site)
 		if G.offset(cell).distance_to(G.offset(site)) <= Watch.radius(b.kind,squad.size()):
@@ -141,7 +141,7 @@ static func suggest(town, cell: int) -> Dictionary:
 	var goal := G.offset(cell)
 	for site in town.s.sites:
 		var b: Dictionary = town.s.sites[site]
-		if not b.has("beds") or b.closing:
+		if b.has("captor") or not b.has("beds") or b.closing:
 			continue
 		var distance := goal.distance_to(G.offset(site))
 		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
