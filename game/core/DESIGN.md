@@ -155,6 +155,8 @@ Discovery latches the tick on the first intersection with a claim. Rebuild the s
 
 **Decision · 2026-12-20.** [Tool orders](tool_orders.gd) count unclaimed equipment, tools returning to a Hall and unfinished orders once. A tool still on the rack stays in local stock until pickup. Only a lifted load counts separately. Reserve the next tool when work starts, so consecutive benches see each other’s choices. Sum shortages across waiting crews. Use catalogue order for equal stocks to keep replays stable. One shelf place per tool keeps the physical delivery contract.
 
+**Decision · 2026-12-20.** Measure a flag-to-flag road in fixed steps, following the [6,000 frame window and 80% rule](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/figures/nofCarrier.cpp#L724-L752). At [50 ms per reference frame](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/gameData/GameConsts.h#L15-L25) and five ticks per wall second, sample 1,500 ticks. Credit each working tick once, including pickup and the walk back to station. Measure the second improvement across the last four completed samples so a sharp spike cannot pave a route. Persist the current and last three samples on the lane. A split resets measurement. Keep older surfaces and validate historical wear separately. [Threshold and reload tests](paving_test.gd).
+
 ## Expeditions
 
 **Decision · 2026-12-20.** A new cache search uses one ordinary Hall carrier. Store a round trip through its flag in the order itself. Keep earlier resident scouts on their original journey, including check-in. Both pay exactly once on delivery.

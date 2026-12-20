@@ -134,7 +134,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 ## From a village to a trading town
 
-**Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. Paving uses real stone. Minted coins still serve military training.
+**Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. **Decision · 2026-12-20.** Widen and pave whole sections only through sustained use. No stone is charged and no manual paving command is offered. Minted coins still serve military training.
 
 For a longer game, connect more local businesses to the five communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
 
