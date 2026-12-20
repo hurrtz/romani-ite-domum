@@ -35,6 +35,7 @@ const Relay = preload("relay.gd")
 var sections: RefCounted
 var closing := {}
 
+const Fire=preload("fire.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const HALL_RADIUS := 6.35
@@ -221,7 +222,7 @@ func refresh_land() -> void:
 	open_land = {}
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not s.sites.has(cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -281,7 +282,7 @@ func front(cell: int) -> int:
 func count(kind: String, ready_only := true) -> int:
 	var total := 0
 	for b in s.sites.values():
-		if b.kind == kind and (not ready_only or b.ready):
+		if not b.closing and b.kind == kind and (not ready_only or b.ready):
 			total += 1
 	return total
 
@@ -294,7 +295,7 @@ func households(expansion := false) -> int:
 
 func of_kind(kind: String) -> int:
 	for cell in s.sites:
-		if s.sites[cell].kind == kind:
+		if s.sites[cell].kind == kind and not s.sites[cell].closing:
 			return cell
 	return -1
 
@@ -382,12 +383,13 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 # supply routes and requirements of individual trades are checked separately.
 func capacity(cell:int) -> int:
 	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
-		or s.sites.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
+		or G.occupied(s,cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
 	return Lots.capacity(s,cell)
 
 # These conditions last until a board change, unlike a trip in progress.
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
+	if s.get("burns",{}).has(cell):return Fire.status(s,cell)
 	if not Book.NAMES.has(kind) or kind == "hall":
 		return "Choose a building"
 	if kind in Book.CIVIC:
@@ -470,7 +472,7 @@ func landing(cell:int) -> Dictionary:
 	var best:={}
 	for face in [G.SIDE,1,-1,-G.SIDE]:
 		var flag:int=cell+face
-		if s.land.get(flag)!="" or s.sites.has(flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
+		if s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
 		if Lots.wilderness(s) and not Lots.approach(s,cell,flag):continue
 		for side in G.STEPS:
 			var home:int=flag+side
@@ -510,7 +512,7 @@ func found_hall(cell:int) -> String:
 	return ""
 
 func road_point(cell: int) -> bool:
-	return cell >= 0 and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
+	return cell >= 0 and not s.get("burns",{}).has(cell) and (open_land.has(cell) or s.sites.has(cell) or s.roads.has(cell))
 
 func plan_road(first: int, last: int) -> Array:
 	if not road_point(first) or not road_point(last):

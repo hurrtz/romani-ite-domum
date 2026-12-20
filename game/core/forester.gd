@@ -61,7 +61,7 @@ static func can_order(town, cell: int, plot: int, trails: Dictionary) -> String:
 	if not town.territory.has(plot):
 		return "Choose land inside the border"
 	if town.veins.has(plot):return "Keep mineral ground clear of trees"
-	if s.land.get(plot)!="" or s.sites.has(plot) or s.roads.has(plot) or s.landmarks.has(plot) or town.entrances.has(plot):
+	if s.land.get(plot)!="" or G.occupied(s,plot) or s.roads.has(plot) or s.landmarks.has(plot) or town.entrances.has(plot):
 		return "Choose a clear meadow"
 	if town.crossings.has(plot):
 		return "Keep the last gathering trail open"
@@ -217,12 +217,12 @@ static func valid(s: Dictionary) -> bool:
 	for plot in s.get("cultivated",{}):
 		if s.cultivated[plot]!=true or s.land.get(plot)!="tree":return false
 	for plot in s.stumps:
-		if s.land.get(plot)!="" or s.regrowth.has(plot) or s.sites.has(plot) or s.roads.has(plot):
+		if s.land.get(plot)!="" or s.regrowth.has(plot) or G.occupied(s,plot) or s.roads.has(plot):
 			return false
 		if not s.stumps[plot] is int or s.stumps[plot]<0 or s.stumps[plot]>s.tick:
 			return false
 	for plot in s.plots:
-		if s.land.get(plot)!="" or s.sites.has(plot) or s.roads.has(plot) or s.landmarks.has(plot):
+		if s.land.get(plot)!="" or G.occupied(s,plot) or s.roads.has(plot) or s.landmarks.has(plot):
 			return false
 		var cell = s.plots[plot]
 		var b: Dictionary = s.sites.get(cell,{})

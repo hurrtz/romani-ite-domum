@@ -210,6 +210,9 @@ func retire(cell:int) -> String:
 	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
+	if not Blueprint.grading(b):Fire.ignite(s,cell,b.kind)
+	if not connected(cell):b.stock.clear()
+	reindex()
 	finish_salvage()
 	return ""
 

@@ -10,7 +10,7 @@ const REACH:=2.5
 
 static func available(town,cell:int) -> bool:
 	var s:Dictionary=town.s
-	return town.veins.has(cell) and s.land.get(cell)=="" and not s.sites.has(cell) and not s.roads.has(cell) and not s.plots.has(cell) and not town.Landmarks.blocks(s,cell)
+	return town.veins.has(cell) and s.land.get(cell)=="" and not G.occupied(s,cell) and not s.roads.has(cell) and not s.plots.has(cell) and not town.Landmarks.blocks(s,cell)
 
 static func reserved(s:Dictionary,cell:int) -> bool:
 	for trip in s.get("patrols",{}).values():
@@ -23,7 +23,7 @@ static func issue(town,flag:int,job:String,cell:int) -> String:
 		return "Choose a flag connected to the Hall"
 	if job not in ROLES:return "Choose a scout or geologist"
 	if s.get("patrols",{}).has(flag):return "A party has already left this flag"
-	if not s.land.has(cell) or s.sites.has(cell) or cell==flag:return "Choose a destination on land"
+	if not s.land.has(cell) or G.occupied(s,cell) or cell==flag:return "Choose a destination on land"
 	if job=="survey":
 		if not town.sees(cell):return "Scout this ground before testing it"
 		if not available(town,cell):
@@ -115,7 +115,7 @@ static func extend(town,trip:Dictionary) -> bool:
 	var ground:={}
 	var goals:={}
 	for cell in G.near(probes[0],REACH):
-		if not s.land.has(cell) or s.land[cell]=="rock" or s.sites.has(cell):continue
+		if not s.land.has(cell) or s.land[cell]=="rock" or G.occupied(s,cell):continue
 		ground[cell]=true
 		if s.assays.has(cell) or not town.sees(cell) or reserved(s,cell):continue
 		if available(town,cell):goals[cell]=true
@@ -179,7 +179,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 		var end=path[0 if trip.phase=="back" else -1]
 		if not end is int or (end!=trip.target and (trip.job!="scout" or end-trip.target not in G.STEPS)):return false
 		for i in path.size():
-			if not path[i] is int or not s.land.has(path[i]) or s.sites.has(path[i]):return false
+			if not path[i] is int or not s.land.has(path[i]) or G.occupied(s,path[i]):return false
 			if i and path[i]-path[i-1] not in G.STEPS:return false
 		if trip.job=="survey" and not Lands.formations(s).has(trip.target):return false
 		if trip.has("probes"):

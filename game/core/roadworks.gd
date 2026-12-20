@@ -63,7 +63,7 @@ static func doors(s:Dictionary,flag:int) -> Array:
 			result.append(site)
 	return result
 
-static func order(town, cell: int, dismantle:=false) -> String:
+static func order(town, cell: int, destroy:=false) -> String:
 	var s: Dictionary=town.s
 	if not s.roads.has(cell):
 		return "Choose a flag or stretch of road"
@@ -94,13 +94,9 @@ static func order(town, cell: int, dismantle:=false) -> String:
 				return "Wait for the fair hosts to go home"
 	# Check all homes and garrisons before changing even one shared
 	# entrance. Keep the network intact while its buildings are emptied.
-	var attached:=doors(s,cell) if dismantle else []
+	var attached:=doors(s,cell) if destroy else []
 	for site in attached:
 		var b:Dictionary=s.sites[site]
-		if not town.connected(site):
-			var refund:bool=b.ready and not b.closing and town.Book.COST[b.kind].values().any(func(n):return n>=2)
-			if refund or b.stock.values().any(func(n):return n>0):
-				return "Reconnect the entrance to return its supplies first"
 		if b.closing:continue
 		var why:String=town.retirement_problem(site,attached)
 		if why:return why

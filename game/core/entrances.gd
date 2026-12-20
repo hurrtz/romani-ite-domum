@@ -30,7 +30,7 @@ static func opening(s: Dictionary, site: int) -> int:
 	if not places is Dictionary:return 0
 	for d in G.STEPS:
 		var r: int=site+d
-		if s.land.get(r)!="" or s.sites.has(r) or s.plots.has(r):continue
+		if s.land.get(r)!="" or G.occupied(s,r) or s.plots.has(r):continue
 		if s.markers.has(r):return d
 		if not chosen and not s.roads.has(r) and not places.has(r):chosen=d
 	return chosen
@@ -53,7 +53,7 @@ static func valid(s: Dictionary) -> bool:
 		if b.has("boxed"):
 			if not is_same(b.boxed,true) or opening(s,site):return false
 			continue
-		if s.land.get(r)!="" or s.sites.has(r) or s.plots.has(r):return false
+		if s.land.get(r)!="" or G.occupied(s,r) or s.plots.has(r):return false
 		if s.roads.has(r) and not s.markers.has(r):return false
 	return true
 
@@ -64,7 +64,7 @@ static func district(s: Dictionary, site: int) -> int:
 	var face:=G.SIDE
 	for step in [G.SIDE,1,-1,-G.SIDE]:
 		var r: int=site+step
-		if s.sites.has(r) or s.land.get(r)!="" or s.plots.has(r):continue
+		if G.occupied(s,r) or s.land.get(r)!="" or s.plots.has(r):continue
 		var score:=2 if s.markers.has(r) else (1 if s.roads.has(r) else 0)
 		if score>best:
 			best=score

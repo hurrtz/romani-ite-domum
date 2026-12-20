@@ -26,7 +26,7 @@ static func paths(s: Dictionary, start: int, kind: String, today := false, avoid
 		cursor += 1
 		for delta in G.STEPS:
 			var n: int = prev+delta
-			if n==avoid or s.plots.has(n) or parent.has(n) or not s.land.has(n) or s.sites.has(n):
+			if n==avoid or s.plots.has(n) or parent.has(n) or not s.land.has(n) or G.occupied(s,n):
 				continue
 			if origin.distance_squared_to(G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
 				continue
@@ -75,7 +75,7 @@ static func woods(s: Dictionary, cell: int) -> Dictionary:
 		cursor += 1
 		for delta in G.STEPS:
 			var n: int = prev+delta
-			if result.has(n) or not s.land.has(n) or s.sites.has(n) or s.land[n]=="rock":
+			if result.has(n) or not s.land.has(n) or G.occupied(s,n) or s.land[n]=="rock":
 				continue
 			if origin.distance_squared_to(G.offset(n))>WOODS_RADIUS*WOODS_RADIUS or Atlas.blocks(s,n):
 				continue

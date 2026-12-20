@@ -50,7 +50,7 @@ static func neighbour(s:Dictionary,cell:int) -> int:
 # Only the entrance rotates. The wings can use any side of the site.
 static func broad(s:Dictionary,cell:int) -> bool:
 	for d in G.STEPS:
-		if s.sites.has(cell+2*d):return false
+		if G.occupied(s,cell+2*d):return false
 	var gaps:={}
 	for d in G.ROADS:
 		var n:int=cell+d
@@ -102,14 +102,14 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		if land=="tree" or s.plots.has(n):limit=Size.SMALL
 		var step:int=s.rise[n]-h
 		if absi(step)>12 and not s.earth.has(cell):limit=mini(limit,Size.MEDIUM)
-		if approach(s,cell,n) and land=="" and not s.sites.has(n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if approach(s,cell,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
-		if s.sites.has(n):limit=mini(limit,Size.MEDIUM)
+		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 	if not door:return Size.NONE
 	if limit<=Size.SMALL or G.coast(s.land,cell):return limit
 	for d in RING:
 		var n:int=cell+d
-		if s.sites.has(n):limit=mini(limit,Size.MEDIUM)
+		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 		if not s.land.has(n):continue
 		var step:=absi(s.rise[n]-h)
 		if step>24 and not s.earth.has(cell):return Size.SMALL

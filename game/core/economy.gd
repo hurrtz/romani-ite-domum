@@ -701,6 +701,7 @@ func work(cell: int) -> void:
 
 func advance() -> void:
 	s.tick += 1
+	if s.has("burns"):Fire.advance(self)
 	Woodland.grow(s)
 	Wildlife.advance(s)
 	Residents.advance(self)

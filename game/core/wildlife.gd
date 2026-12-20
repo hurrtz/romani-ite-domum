@@ -13,7 +13,7 @@ static func ground(a:Dictionary,plot:int,turn:=0) -> Vector2:
 	return G.pos(plot,turn)+Vector2(posmod(G.seed_key(a.home)*7,21)-10,10+posmod(G.seed_key(a.home),5))
 
 static func clear(s: Dictionary, cell: int) -> bool:
-	return s.land.get(cell) in ["","tree"] and not s.sites.has(cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
+	return s.land.get(cell) in ["","tree"] and not G.occupied(s,cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
 
 static func start(s: Dictionary) -> void:
 	s.wildlife = []

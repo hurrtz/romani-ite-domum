@@ -120,7 +120,7 @@ func terrace() -> void:
 	assert(town.build(cell,"well")=="")
 	assert(Shift.until(town,func():return town.s.sites[cell].ready))
 	assert(town.retire(cell)=="")
-	assert(Shift.until(town,func():return not town.s.sites.has(cell)))
+	assert(Shift.until(town,func():return not G.occupied(town.s,cell)))
 	assert(town.capacity(cell)==Size.LARGE)
 	var d:=Disk.new()
 	var state:=bytes_to_var(var_to_bytes(town.s)) as Dictionary

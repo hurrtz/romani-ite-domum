@@ -363,3 +363,7 @@ static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Diction
 				queue.append(n)
 				seen[n] = true
 	return seen
+
+# Once a building stops trading its fire still occupies the ground.
+static func occupied(s:Dictionary,cell:int) -> bool:
+	return s.sites.has(cell) or (s.has("burns") and s.burns is Dictionary and s.burns.has(cell))

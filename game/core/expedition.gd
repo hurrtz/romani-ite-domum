@@ -150,12 +150,12 @@ static func estimate(ours: int, theirs: int) -> float:
 # and meadows, then a woodland route. Never use a building as a pass.
 static func route(s: Dictionary, site: int, cell: int) -> Array:
 	var flag:int=site+s.sites[site].facing
-	if not s.markers.has(flag) or s.sites.has(cell):return []
+	if not s.markers.has(flag) or G.occupied(s,cell):return []
 	var links:Dictionary=s.links.duplicate()
 	var meadows:={}
 	var country:={}
 	for n in s.land:
-		if s.sites.has(n) or Atlas.blocks(s,n):continue
+		if G.occupied(s,n) or Atlas.blocks(s,n):continue
 		country[n]=true
 		if s.land[n]=="" or s.stumps.has(n):meadows[n]=true
 		for d in G.STEPS:
@@ -173,7 +173,7 @@ static func passage(s: Dictionary, m: Dictionary) -> bool:
 		var cell=m.route[i]
 		var last:int=m.route[i-1]
 		if not cell is int or not s.land.has(cell) or absi(cell%G.SIDE-last%G.SIDE)>1:return false
-		if current and s.sites.has(cell):return false
+		if current and G.occupied(s,cell):return false
 		if cell-last not in G.STEPS and (not current or not s.links.has(G.edge(cell,last))):return false
 	return true
 
