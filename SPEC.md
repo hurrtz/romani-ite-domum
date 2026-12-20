@@ -20,9 +20,11 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-18.** Show all eight directions of travel for people in the landscape. Keep each community recognisable by its clothing and each job by its equipment. Turning the camera changes the view of a journey without changing its duration.
 
-**Decision · 2026-12-19.** Trial three recognisable carriers in Aurelia. Keep each person's build, face and dress through the empty walk, a rest at the flag, pickup, the loaded journey and release. Evaluate the figures both at map scale and in close-up, in all eight directions. Review this group before extending the look to other jobs or shores. Keep travel, inventories, assignments and save data unchanged.
+**Decision · 2026-12-19.** Trial three recognisable carriers in Aurelia. Keep each person's build, head shape and dress through the empty walk, a rest at the flag, pickup, the loaded journey and release. Evaluate the figures both at map scale and in close-up, in all eight directions. Review this group before extending the look to other jobs or shores. Keep travel, inventories, assignments and save data unchanged.
 
 **Decision · 2026-12-20.** Let the three walkers settle at heel contact and rise as the legs cross. Coordinate the push from the rear toe, the straightening of the support leg and the opposite arm swing. Move the face, hairline and costume together in whole pixels, keeping their shapes and colours stable. A two-handed load rises with the arms. Use broad areas of colour at the existing sprite resolution so the stride reads on the road. Reach down to lift and set down at the flag. Readable hands, knees and footwork matter at close range. For the forge study, the smith stands at a raised anvil and swings a hammer overhead. Keep both feet planted. Let the striking face meet the hot iron and rebound.
+
+**Decision · 2026-12-20.** Give the three trial carriers plain faces and a continuous black outer line. Distinguish them by their hair, headwear, beard, clothes and gait. Keep the same sprite size and reduce the contrast of the surface shading by one eighth. Protect the readable shapes of hands, tools and parcels.
 
 ## Roads and flags
 
