@@ -1,6 +1,6 @@
 # Residents, homes and tools
 
-The owner’s playtest of [Alderwake](../../../SPEC.md) found that a flag was visibly creating extra people for one heavy parcel. Builders and workshop leads could also appear at a new plot. Make the population finite. Finish these changes before continuing the [fair](../island-fair/tasks.md).
+The owner’s playtest of [Romani ite domum](../../../SPEC.md) found that a flag was visibly creating extra people for one heavy parcel. Builders and workshop leads could also appear at a new plot. Make the population finite. Finish these changes before continuing the [fair](../island-fair/tasks.md).
 
 ## Pace and new homes
 

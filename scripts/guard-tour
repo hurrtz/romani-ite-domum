@@ -25,7 +25,7 @@ ffmpeg -nostdin -loglevel error -i "$scratch/lesson.avi" -f s16le -ar 24000 -ac 
     -map 0:v -map '[sound]' -map 2:s -t 46 \
     -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -vf 'fade=t=in:st=0:d=0.25,fade=t=out:st=45.45:d=0.55' \
     -c:a aac -b:a 192k -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 -movflags +faststart \
-    -metadata title="Alderwake · Barracks and borders" "$scratch/guard.mp4"
+    -metadata title="Romani ite domum · Barracks and borders" "$scratch/guard.mp4"
 ffmpeg -nostdin -xerror -v error -i "$scratch/guard.mp4" -map 0:v -map 0:a -map 0:s -c:s srt -f null -
 ffmpeg -nostdin -v error -i "$scratch/guard.mp4" -map 0:s:0 -f srt - | diff -B "$scratch/guide.srt" -
-mv "$scratch/guard.mp4" dist/Alderwake-Barracks.mp4
+mv "$scratch/guard.mp4" "dist/Romani ite domum-Barracks.mp4"

@@ -207,7 +207,7 @@ func scene(t: int) -> void:
 			pan(t,4,G.pos(sim.of_kind("pavilion")),Vector2(310,73),2.24,1.54)
 		177:
 			assert(sim.s.fairs[3]==fair_count+1)
-			film.note("ALDERWAKE     /     THE FOUR SHORES","Alder Bay")
+			film.note("ROMANI ITE DOMUM     /     THE FOUR SHORES","Alder Bay")
 			pan(t,4,Vector2(310,73),Vector2(0,-91),1.54,.56)
 
 func camera(t: float) -> void:

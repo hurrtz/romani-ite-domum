@@ -6,15 +6,16 @@ if (( $# > 1 )) || [[ $# -eq 1 && "$1" != --headless ]]; then
 fi
 mkdir -p build dist logs
 scripts/import
-scripts/engine --headless --export-release macOS "$PWD/build/Alderwake.app" > logs/export.log 2>&1 || { tail -60 logs/export.log; exit 1; }
+scripts/engine --headless --export-release macOS "$PWD/build/Romani ite domum.app" > logs/export.log 2>&1 || { tail -60 logs/export.log; exit 1; }
 if grep -E 'ERROR:|WARNING:|Storing File: res://(tests/|[^ ]+_test\.gd)' logs/export.log; then
     echo 'Review logs/export.log before continuing.' >&2
     exit 1
 fi
-app="$PWD/build/Alderwake.app"
+app="$PWD/build/Romani ite domum.app"
 codesign --verify --deep --strict --verbose=2 "$app"
+binary="$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
 for cpu in arm64 x86_64; do
-    lipo "$app/Contents/MacOS/Alderwake" -verify_arch "$cpu"
+    lipo "$app/Contents/MacOS/$binary" -verify_arch "$cpu"
 done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
 if [[ "${1:-}" == --headless ]]; then
@@ -27,7 +28,7 @@ if [[ "${1:-}" == --headless ]]; then
     scratch="$(mktemp -d "$PWD/build/launch.XXXXXXXX")"
     trap '/bin/rm -rf "$scratch"' EXIT
     log="$PWD/logs/launch.log"
-    HOME="$scratch" CFFIXED_USER_HOME="$scratch" "$app/Contents/MacOS/Alderwake" \
+    HOME="$scratch" CFFIXED_USER_HOME="$scratch" "$app/Contents/MacOS/$binary" \
       --headless --audio-driver Dummy --log-file "$scratch/engine.log" --quit-after 200 \
       --script "$PWD/scripts/check-launch.gd" -- --sandbox --title "$version" "$profile" \
       > "$log" 2>&1 || { cat "$log"; exit 1; }

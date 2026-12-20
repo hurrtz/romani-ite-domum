@@ -74,7 +74,7 @@ func modal_panel() -> void:
 
 func menu() -> void:
 	var box := Rect2(size/2-Vector2(232,344),Vector2(464,688))
-	window(box,"Alderwake")
+	window(box,"Romani ite domum")
 	var x := box.position.x
 	var y := box.position.y
 	centered("%s   ·   Day %d   ·   Island %d" % [sim.town_name(),sim.day(),sim.s.seed], Rect2(x,y+72,464,38), 16,GOLD)

@@ -34,7 +34,7 @@ JS
     scripts/check-specs
     scripts/package "$@"
 )
-candidate="$scratch/dist/Alderwake Preview.app"
+candidate="$scratch/dist/Romani ite domum Preview.app"
 test "$(plutil -extract CFBundleShortVersionString raw "$candidate/Contents/Info.plist")" = "$version"
 scripts/install-build "$candidate"
 echo "Preview $version from $revision"

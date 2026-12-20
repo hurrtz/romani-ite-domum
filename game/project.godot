@@ -1,11 +1,11 @@
-; Alderwake | Godot 4.5
+; Romani ite domum | Godot 4.5
 config_version=5
 
 [application]
 
-config/name="Alderwake"
+config/name="Romani ite domum"
 config/icon="res://art/icon.png"
-config/version="0.23.0"
+config/version="0.24.1"
 config/features=PackedStringArray("4.5", "Mobile")
 run/main_scene="res://island.tscn"
 config/use_custom_user_dir=true

@@ -1,12 +1,12 @@
-# Alderwake
+# Romani ite domum
 
 A private, offline settlement game for macOS. Choose one of five communities. Lead an island economy of 83 building types per shore and 59 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
-Open `dist/Alderwake.app` in Finder. [Play Alderwake.command](Play%20Alderwake.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
+Open `dist/Romani ite domum.app` in Finder. [Play Romani ite domum.command](Play%20Romani%20ite%20domum.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
 
-The current playtest on this Mac also has a separate `dist/Alderwake Preview.app`. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. Replacing the app keeps those saves. The regular game and the preview each have one fixed path.
+The project lives in `~/Projects/romani-ite-domum`. There is a separate `dist/Romani ite domum Preview.app`. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. The earlier Alderwake profile names stay in place across upgrades. The regular game and the preview each have one fixed path.
 
 1. Choose **Campaign → First Light → Set sail**. Click **Plan sawmill** and place it near your woodcutters. Press **R** and connect the new entrance flag to a flag on the Hall’s network. Carriers will deliver the timber and stone.
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a road to check its current deliveries. The ledger also offers imports.
@@ -127,8 +127,8 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/check-resumes` | Compare actual 1440 × 900 frames across reloads. See the pairs under `logs/resumes/`. |
 | `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
-| `scripts/package` | Build and verify the local ad hoc signed universal Mac app. |
-| `scripts/preview 0.23.0` | Build the committed game as `dist/Alderwake Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
+| `scripts/package --headless` | Build and verify the local ad hoc signed universal Mac app. |
+| `scripts/preview 0.24.1 --headless` | Build the committed game as `dist/Romani ite domum Preview.app` with that preview version and its own save folder. Close the previous preview first. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/menus` | Refresh the Mac menu gallery in `logs/Menus/index.html`. Search the captions or select a section. Use the arrow keys to browse a full-size image and Escape to close it. |

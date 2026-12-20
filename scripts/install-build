@@ -12,26 +12,39 @@ esac
 codesign --verify --deep --strict --verbose=2 "$app"
 identifier="$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
 case "$identifier" in
-    local.alderwake.game) dest="$PWD/dist/Alderwake.app" ;;
-    local.alderwake.preview) dest="$PWD/dist/Alderwake Preview.app" ;;
+    local.alderwake.game) suffix="" ;;
+    local.alderwake.preview) suffix=" Preview" ;;
     *) echo 'Unknown app identifier.' >&2; exit 1 ;;
 esac
 mkdir -p dist
-if [[ ! -e "$dest" && ! -L "$dest" ]]; then
+dest="$PWD/dist/Romani ite domum$suffix.app"
+previous="$dest"
+legacy="$PWD/dist/Alderwake$suffix.app"
+if [[ -e "$legacy" || -L "$legacy" ]]; then
+    if [[ -e "$dest" || -L "$dest" ]]; then
+        echo "Two games found for this profile. Keeping both untouched." >&2
+        exit 1
+    fi
+    previous="$legacy"
+fi
+if [[ ! -e "$previous" && ! -L "$previous" ]]; then
     mv "$app" "$dest"
 else
-    test ! -L "$dest" && test -d "$dest" || exit 1
-    test "$(plutil -extract CFBundleIdentifier raw "$dest/Contents/Info.plist")" = "$identifier"
-    if /usr/sbin/lsof -t "$dest/Contents/MacOS/Alderwake" >/dev/null 2>&1; then
-        echo "Close the running game at $dest before replacing it." >&2
+    test ! -L "$previous" && test -d "$previous" || exit 1
+    plist="$previous/Contents/Info.plist"
+    test "$(plutil -extract CFBundleIdentifier raw "$plist")" = "$identifier"
+    binary="$(plutil -extract CFBundleExecutable raw "$plist")"
+    test -x "$previous/Contents/MacOS/$binary"
+    if /usr/sbin/lsof -t "$previous/Contents/MacOS/$binary" >/dev/null 2>&1; then
+        echo "Close the running game at $previous before replacing it." >&2
         exit 1
     fi
     # Keep one rollback path only for the duration of this move.
     slot="$(mktemp -d "$PWD/build/install.XXXXXXXX")"
-    mv "$dest" "$slot/old.app"
+    mv "$previous" "$slot/old.app"
     if ! mv "$app" "$dest" || ! codesign --verify --deep --strict "$dest"; then
         if [[ -d "$dest" ]]; then mv "$dest" "$app"; fi
-        mv "$slot/old.app" "$dest"
+        mv "$slot/old.app" "$previous"
         rmdir "$slot"
         exit 1
     fi

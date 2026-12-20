@@ -6,7 +6,7 @@ if [[ "$jobs" != <1-> ]]; then echo "Use a positive number of test jobs." >&2; e
 scripts/check-art
 node artwork/voices.mjs --check
 scripts/import
-run_alderwake_test() {
+run_romani_test() {
     local test_file="$1" frames=600
     local log="$PWD/logs/${test_file:h:t}-${test_file:t}"
     echo "$test_file"
@@ -19,7 +19,7 @@ run_alderwake_test() {
 }
 # The asset import is single-process. Only independent scenarios fan out.
 if (( jobs == 1 )); then
-    for test_file in game/**/*_test.gd; do run_alderwake_test "$test_file"; done
+    for test_file in game/**/*_test.gd; do run_romani_test "$test_file"; done
 else
     # With more scenarios than jobs, zargs -P loses the status of jobs it
     # reaps late and reports 123 for a clean run. Each job records its own
@@ -28,11 +28,11 @@ else
     mkdir -p logs
     results="$PWD/logs/results.$$"
     : > "$results"
-    record_alderwake_test() {
-        if run_alderwake_test "$1"; then echo "passed $1" >> "$results"; else echo "failed $1" >> "$results"; fi
+    record_romani_test() {
+        if run_romani_test "$1"; then echo "passed $1" >> "$results"; else echo "failed $1" >> "$results"; fi
     }
     scenarios=(game/**/*_test.gd)
-    zargs -n 1 -P "$jobs" -- $scenarios -- record_alderwake_test || true
+    zargs -n 1 -P "$jobs" -- $scenarios -- record_romani_test || true
     passed=$(grep -c '^passed ' "$results" || true)
     if grep '^failed ' "$results" || (( passed != $#scenarios )); then
         echo "Passed $passed of $#scenarios scenarios. See $results." >&2

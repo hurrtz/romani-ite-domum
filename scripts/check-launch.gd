@@ -11,6 +11,10 @@ func run() -> void:
 		push_error("Expected a headless, isolated Mac export")
 		quit(1)
 		return
+	if ProjectSettings.get_setting("application/config/name")!="Romani ite domum":
+		push_error("Unexpected game name")
+		quit(1)
+		return
 	if ProjectSettings.get_setting("application/config/version")!=args[2] or ProjectSettings.get_setting("application/config/custom_user_dir_name")!=args[3]:
 		push_error("Game version or save profile does not match the app")
 		quit(1)
@@ -24,7 +28,7 @@ func run() -> void:
 		push_error(issue)
 		quit(1)
 		return
-	print("PASS headless export ",args[3]," ",args[2]," · title, Free play, campaign, first objective and four Harbour races")
+	print("PASS headless export ",args[3]," ",args[2]," · title, Free play, campaign, first objective and all Harbour races")
 	await game.shutdown()
 
 func exercise(game) -> String:

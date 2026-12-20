@@ -1,6 +1,6 @@
 # Homes and workplaces in the opening village
 
-Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../island-fair/tasks.md) as the reference for the next round of [art](../../../artwork/SPEC.md) in [Alderwake](../../../SPEC.md). Prefer the clearest view of what each building does. Do not change the townfolk's appearance.
+Take the [larger Hall](../harbour-square/tasks.md) and [new businesses](../island-fair/tasks.md) as the reference for the next round of [art](../../../artwork/SPEC.md) in [Romani ite domum](../../../SPEC.md). Prefer the clearest view of what each building does. Do not change the townfolk's appearance.
 
 - [x] Compare the founding cottage, courtyard house and terrace. Give each shore distinct homes for four and twenty residents. Keep the courtyard house between them in scale.
 - [x] Give the woodcutter, forester, stonecutter, farm, fishing hut and sawmill distinct silhouettes. Compare the work, output and neighbours visible beside each.

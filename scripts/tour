@@ -22,7 +22,7 @@ if [[ "${1:-}" = --probe ]]; then exit 0; fi
 # Use one file with player chapters so different jobs can be revisited.
 {
     echo ';FFMETADATA1'
-    echo 'title=Alderwake · Life on the island'
+    echo 'title=Romani ite domum · Life on the island'
     while read -r start end label; do
         printf '[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\ntitle=%s\n' "$((start*1000))" "$((end*1000))" "$label"
     done <<'CHAPTERS'
@@ -49,4 +49,4 @@ ffmpeg -nostdin -loglevel error -i "$scratch/game.avi" -i "$scratch/index.txt" -
 ffmpeg -nostdin -xerror -v error -i "$scratch/tour.mp4" -map 0:v:0 -map 0:a:0 -f null -
 test "$(ffprobe -v error -show_entries chapter=start -of csv=p=0 "$scratch/tour.mp4" | wc -l)" -eq 13
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$scratch/tour.mp4")" -eq 5430
-mv "$scratch/tour.mp4" dist/Alderwake-tour.mp4
+mv "$scratch/tour.mp4" "dist/Romani ite domum-tour.mp4"

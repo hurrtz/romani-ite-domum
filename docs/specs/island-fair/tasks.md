@@ -1,6 +1,6 @@
 # The island fair
 
-Continue the owner’s [playtest](../people-and-places/tasks.md) of [Alderwake](../../../SPEC.md). A small village should be able to sell the goods it makes too much of. A large town should have new opportunities after welcoming its neighbours.
+Continue the owner’s [playtest](../people-and-places/tasks.md) of [Romani ite domum](../../../SPEC.md). A small village should be able to sell the goods it makes too much of. A large town should have new opportunities after welcoming its neighbours.
 
 ## A village exchange
 

@@ -1,4 +1,4 @@
-# Alderwake — Project spec
+# Romani ite domum — Project spec
 
 A private, offline island settlement game for macOS. Grow a coastal hamlet by laying paths, solving shortages and watching a community turn raw materials into finished goods. Aim for detailed, high-resolution pixel art, legible at a glance and rewarding up close.
 

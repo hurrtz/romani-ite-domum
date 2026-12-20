@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Alderwake displays one island at a time. This is the active camera
+# Romani ite domum displays one island at a time. This is the active camera
 # for its CanvasItems and stereo mix. No simulation code reads this state.
 const G=preload("../core/grid.gd")
 const Relief=preload("../core/relief.gd")

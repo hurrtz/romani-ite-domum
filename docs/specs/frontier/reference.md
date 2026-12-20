@@ -1,10 +1,10 @@
 # Mechanics review
 
-**Decision · 2026-12-18.** Use the historical manuals to identify decisions players need to make. Keep Alderwake’s artwork, interface, wording, story and balance. The playtest decisions in [the root spec](../../../SPEC.md) take precedence.
+**Decision · 2026-12-18.** Use the historical manuals to identify decisions players need to make. Keep Romani ite domum’s artwork, interface, wording, story and balance. The playtest decisions in [the root spec](../../../SPEC.md) take precedence.
 
 The English manual scan pairs two printed pages on each PDF page. The links open the relevant spread. The names below describe the topics and the middle column records our own rules.
 
-| Reference and problem | Decision for Alderwake | Verification |
+| Reference and problem | Decision for Romani ite domum | Verification |
 | --- | --- | --- |
 | [Route planning](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=6) on uneven land | Colour steep stretches of a planned route, indicate uphill and downhill, and report journey time before committing the road. Keep flag positions manual. | Compare the forward and return trip. Verify affordable alternatives around a hill. |
 | [Construction aid](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=10) | Offer an overview of plot sizes and mineable ground. A player can choose the site first and see what fits there, or keep choosing a building first. | Clear a tree, place a road, rotate, compare site markers and actual permission. |
@@ -20,7 +20,7 @@ The English manual scan pairs two printed pages on each PDF page. The links open
 
 - [Building names above rooftops](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=13) could help players learn similar workshops. Retain the current hover and inspection details on the main view. With 81 building types and moving loads, a permanent layer would cover a busy street. An optional view would need a way to avoid overlapping names at low zoom. Leave C for the charter.
 - [Longer production histories](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=11) could help compare a town before and after a new road. Start with the workshop report’s last minute and main cause of lost time. This gives the player a site to visit immediately and keeps the amount saved per workshop bounded.
-- [The ship register](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=12) addresses finding a vessel and its destination. Alderwake already follows a fisher or a shipment. A fleet list would be more useful if the player could issue several independent sailing orders.
+- [The ship register](https://files.replacementdocs.com/The_Settlers_II_-_Manual_-_PC.pdf#page=12) addresses finding a vessel and its destination. Romani ite domum already follows a fisher or a shipment. A fleet list would be more useful if the player could issue several independent sailing orders.
 
 ## Boundaries
 

@@ -10,7 +10,7 @@ Checked [Return To The Roots at ae98f3f](https://github.com/Return-To-The-Roots/
 
 The add-on documents its own implementation. It cannot settle every question about the original game. These are the differences that matter when playing this island.
 
-| Decision | Return To The Roots | Alderwake |
+| Decision | Return To The Roots | Romani ite domum |
 | --- | --- | --- |
 | Where to build | [Slope, rear clearance, a second ring and a flag](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/world/BQCalculator.h#L157-L235) on six neighbours | Reserving a Large site immediately limits its eight neighbours to Medium. Special sites require extra space for wings. Doors turn independently. |
 | When a road improves | A [busy carrier](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/figures/nofCarrier.cpp#L727-L752) using at least [80% of the observation period](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/figures/nofCarrier.cpp#L33-L35) triggers a [second slot for a donkey](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/RoadSegment.cpp#L289-L323). | [Wear](../../../game/core/relay.gd) follows the goods. Ten units make dirt and 32 make paving. A busy road takes one mule, or up to three when paved end to end. |
