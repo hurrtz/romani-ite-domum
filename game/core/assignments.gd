@@ -99,7 +99,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		"stall":
 			if not b.sale.pair: return false
 		"yard":
-			if b.stage==Book.STAGES.size(): return false
+			if not b.has("skiff_for") and b.stage==Book.STAGES.size(): return false
 	return town.missing(cell).is_empty()
 
 static func status(b: Dictionary) -> String:

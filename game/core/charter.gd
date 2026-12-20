@@ -140,7 +140,11 @@ func status(cell: int) -> String:
 		"inn": return "Preparing the "+menu(b).name.to_lower()
 		"barracks": return "Training a "+Book.WEAPONS[b.get("weapon","sword")].to_lower() if Assignments.ready(b) else "Waiting for a trainee"
 		"light": return "The light is shining"
-		"yard": return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
+		"yard":
+			if b.has("skiff_for"):
+				if not connected(b.skiff_for) or not route(cell,b.skiff_for):return "Reconnect the fishing hut"
+				return "Building a rowing boat"
+			return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if b.kind=="quarry":
 		if b.has("cutting"):
 			var step:=Granite.phase(b.cutting,b.progress)
@@ -192,6 +196,7 @@ func retire(cell:int) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
 	var b:Dictionary=s.sites[cell]
+	Rowboats.remove(self,cell)
 	if Fair.active(s,cell):Fair.cancel(self,cell)
 	if b.kind in Book.GARRISONS and b.ready:
 		Garrison.set_staff(self,cell,0)

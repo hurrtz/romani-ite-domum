@@ -1,5 +1,6 @@
 extends "village.gd"
 
+const Rowboats=preload("rowboats.gd")
 const ToolOrders=preload("tool_orders.gd")
 const Catapult=preload("catapult.gd")
 const Counterattack=preload("counterattack.gd")
@@ -200,6 +201,7 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind == "inn":
 		return menu(b).cargo if s.feast_until - s.tick < 10 * HZ else {}
 	if b.kind == "yard":
+		if b.has("skiff_for"):return Rowboats.COST
 		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
 	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
@@ -310,6 +312,10 @@ func return_spares() -> void:
 		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
 		var required: Dictionary = needs(b)
+		if b.has("skiff_for") and b.stage<Book.STAGES.size():
+			required=required.duplicate()
+			for material in Book.STAGES[b.stage].needs:
+				required[material]=required.get(material,0)+Book.STAGES[b.stage].needs[material]
 		for good in b.stock:
 			var extra: int = available(cell,good) - required.get(good,0)
 			for i in range(extra):
@@ -456,6 +462,8 @@ func walk() -> void:
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return Blueprint.seconds(site.kind)
+	if site.has("skiff_for"):return Rowboats.SECONDS
+	if site.get("light_hull",false):return 15.
 	if site.has("cutting"):
 		return Granite.seconds(site.cutting)
 	if site.has("hunt"):
@@ -596,6 +604,9 @@ func work(cell: int) -> void:
 			notice("Watch",cell,"%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
 		return
 	if b.kind == "yard":
+		if b.has("skiff_for"):
+			if missing(cell).is_empty() and connected(b.skiff_for) and route(cell,b.skiff_for):Rowboats.work(self,b)
+			return
 		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
 			return
 		b.progress += STEP
@@ -693,6 +704,7 @@ func work(cell: int) -> void:
 			b.erase("making")
 		else:
 			deposit(b,Book.products(b.kind))
+		if b.has("light_hull"):b.light_hull=true
 		if b.kind == "lodge":
 			Woodland.finish(self,b)
 		elif b.kind=="quarry":

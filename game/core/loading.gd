@@ -15,6 +15,7 @@ const SAW:=1.5
 
 static func trips(b:Dictionary) -> int:
 	if b.kind!="yard":return 1
+	if b.has("skiff_for"):return 2
 	return maxi(1,3-b.stage)
 
 static func travel(phase:float) -> float:
