@@ -78,7 +78,7 @@ Compare the same gathering from four viewpoints at both speeds. The [profiler](g
 
 **Decision · 2026-12-17.** Import assets serially in the [project](game/project.godot). A clean Godot 4.5.1 import on the Mac crashed in the WAV importer during concurrent resource saves. Keep the setting local to the project and limited to editor import. Clean [test](scripts/test) runs include the entire audio library.
 
-**Decision · 2026-12-17.** The island owns the population. Workplace roles and flag duty refer to a resident whose identity survives walking home and later recall. People remain simulation records. The scene can track a shipment, a workplace or a party. It never uses a resident ID as an input target.
+**Decision · 2026-12-17.** The island owns the population. Workplace roles refer to residents whose identities survive walking home and later recall. Fresh carrier records last from dispatch at the Hall until the return to its door. People remain simulation records. The scene can track a shipment, a workplace or a party. It never uses a resident ID as an input target.
 
 **Decision · 2026-12-17.** Give each landscape its own headlands and inlets. Derive coast geometry from the saved seed and settings for the simulation, chart, sea routes and painting. Leave the eastern landing, the starting district and the economic rules shared. The initial setting preserves the existing Meadow shores. Keep the original shoreline on loading an older campaign as well as a free island.
 

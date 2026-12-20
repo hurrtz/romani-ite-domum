@@ -4,9 +4,9 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 ## Experience
 
-- Direct the settlement by placing buildings, connecting roads and changing priorities. Residents work at allocated stretches of road and in workshops. Flags collect deliveries for the next stretch.
+- Direct the settlement by placing buildings, connecting roads and changing priorities. Hall carriers take the roads. Residents staff the workshops. Flags collect deliveries for the next stretch.
 - Every consignment has an origin, a destination and a visible journey. A stalled workshop should tell you what it needs.
-- Start with a working village. Extend its timber and food supply, trade with visiting ships, and restore the island light. Keep building after the light is lit.
+- Campaign opens in a working village. Free play opens with just the Harbour Hall. Extend its timber and food supply, trade with visiting ships, and restore the island light. Keep building after the light is lit.
 - Make the island interesting to watch when the player puts the mouse down. Keep logistics tools optional and the landscape readable.
 - Use original art, world layout, audio, interface and scenarios. No external game files, account or network are needed for play.
 
@@ -28,7 +28,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 ## Roads and flags
 
-**Decision · 2026-12-17.** Plan a district before laying streets. By default each order sets its entrance flag and waits for a connection. Automatic roads are optional. Roads run between two flags. Build a road from the flag inspector or with R. Choose bends one click at a time and undo individual links before finishing on a flag, joining an existing street or planting a new end flag. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return the affected people to their homes and the mules to the Hall. Preserve every good in transit.
+**Decision · 2026-12-17.** Plan a district before laying streets. By default each order sets its entrance flag and waits for a connection. Automatic roads are optional. Roads run between two flags. Build a road from the flag inspector or with R. Choose bends one click at a time and undo individual links before finishing on a flag, joining an existing street or planting a new end flag. Only an explicit player choice adds another stop along a road, however long or winding it is. A short link from a door to its flag connects a building. Show a preview before adding or clearing roads. Let the player destroy a flag, taking out each attached stretch as far as the next flag, keeping those other flags and any roads beyond them. Return released carriers and mules to a Hall. Preserve every good in transit.
 
 **Decision · 2026-12-17.** Give every building, including the Hall, a single entrance facing one neighbouring plot. Let the player turn a planned building to choose its front and see the flag and connection before ordering work. A second flag beside a wall cannot become a shortcut. Destroying the entrance flag also destroys its buildings by default. Name them in the preview. Protect Harbour Halls. If the player chooses to keep the buildings, reserve their original entrance for reconnection.
 
