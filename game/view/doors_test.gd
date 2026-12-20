@@ -27,8 +27,7 @@ func check_portals() -> void:
 				# Check the actual moving aperture, including the diagonal
 				# across its sill. The solid door surround is wider.
 				var span:=crop.size/Doors.Leaves.DENSITY
-				# People stand at three quarters of their size, so a door at its
-				# native size may be three quarters of what a full figure needed.
+				# Keep the minimum aperture independent of the smaller walkers.
 				assert(span.x>=6.5 and span.y>=14.,str([kind,culture,i,span]))
 				if kind=="post":
 					assert(span.x>=7. and span.y>=16.,str([kind,culture,i,span]))

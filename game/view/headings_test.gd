@@ -148,7 +148,7 @@ func parcels(on:CanvasItem) -> void:
 					var rise:=Porters.step_y(on,n,slot,f)
 					if Porters.Holds.LOOKS[n]==0 and slot in Porters.Holds.AURELIA_BRACED and f<8:
 						assert(point-foot.round()==Porters.hold(d,0,false,on))
-						assert(rise==[1,0,-1,0][f%4]*(.5 if on else .375))
+						assert(rise==[1,0,-1,0][f%4]*(.5 if on else Pen.Frames.SMALL*.5))
 					else:
 						assert(point==foot+Porters.hold(d,f,false,on))
 						assert(rise==0.)

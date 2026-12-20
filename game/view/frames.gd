@@ -10,7 +10,7 @@ static var _loading := {}
 static func offset(on:CanvasItem) -> Vector2:
 	return on.soil_offset if "soil_offset" in on else Vector2.ZERO
 
-# People are made at one size and shown on the ground at three quarters
+# People are made at one size and shown on the ground at five eighths
 # of it. A sheet with people on it says so (FOLK) and is drawn smaller
 # about its pivot, with all that is on it: the pose, the tool, the bench.
 # A drawing that puts more around somebody opens a plane about the foot

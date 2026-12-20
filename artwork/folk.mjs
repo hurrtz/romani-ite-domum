@@ -9,7 +9,7 @@ import {rgba} from './source.mjs'
 
 const names=Object.keys(poses)
 export const CELL=128,PIVOT=[64,108],COLUMNS=8,PER_SHEET=64
-// People are made at one size and shown at three quarters of it (SPEC.md, size of people). A sheet somebody
+// People are made at one size and shown at five eighths of it (SPEC.md, size of people). A sheet somebody
 // was put on says folk in its manifest, and the game draws all of it smaller (view/frames.gd): the people and
 // what they work with. Somebody aboard something that keeps its size (a ship) is put there smaller by the art
 // build: such a sheet says embed.
@@ -95,7 +95,7 @@ export function knuckles(s,x,y,skin,near){
   s.line(x-2,y+2,x+1,y+2,dark)
 }
 
-// The picture at three quarters of its size, for a sheet that keeps its own size. Each pixel is the average of
+// The picture at five eighths of its size, for a sheet that keeps its own size. Each pixel is the average of
 // the part of the picture it covers, and is there when at least half of that part is.
 function aboard(s,data,left,top,wide){
   const k=1/SMALL

@@ -9,10 +9,8 @@ const Trees=preload("forester.gd")
 const Hunt=preload("hunter.gd")
 const TASK:={"quarry":"cutting","hunter":"hunt","lodge":"harvest","forester":"tending"}
 const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees}
-# People are three quarters of the size their work was first laid out at.
-# They stand as much closer to what they work on, so that the spade still
-# meets the root and the axe the notch, six above the root.
-const REACH:=.75
+# Scale the last step around the place the tool meets its target.
+const REACH:=Way.FOLK_SIZE
 const NOTCH:=Vector2(0,-6)
 
 static func root(s:Dictionary,cell:int,turn:=0) -> Vector2:
