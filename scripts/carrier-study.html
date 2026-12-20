@@ -30,7 +30,14 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 #hint{font-size:13px;color:#b1c9bf;margin-top:12px}
 #hint span{max-width:765px}
 #sil[aria-pressed=true]{background:#e8c986}
-@media(max-width:850px){.cards{grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr))}main{padding:16px 0}nav{gap:8px}button,select{padding:7px 10px}.scene footer{gap:4px}article canvas{max-width:356px;margin:auto}}
+#cycle{margin:19px 0 5px;padding:14px;background:#142e32;border:1px solid #4d6861;border-radius:10px}
+#cycle header{margin-bottom:12px}#cycle h2{padding:0}#cycle small{margin:0}
+#poses{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+#poses button{min-width:0;padding:0;overflow:hidden;font-size:13px;font-weight:600}
+#poses canvas{margin:auto;max-width:100%}#poses div{background:#a5b875}
+#poses button[aria-pressed=true]{box-shadow:0 0 0 1px #ffcd7c}#poses span{display:block;padding:7px 0}
+@media(max-width:1152px){.cards{grid-template-columns:repeat(auto-fit,minmax(min(358px,100%),1fr))}article canvas{max-width:356px;margin:auto}}
+@media(max-width:850px){#poses{grid-template-columns:repeat(4,1fr)}#cycle{padding:9px}#poses button{font-size:12px}main{padding:16px 0}nav{gap:8px}button,select{padding:7px 10px}.scene footer{gap:4px}article canvas{max-width:356px;margin:auto}}
 </style>
 <main>
 <header><div><small>Alderwake &nbsp;·&nbsp; Art study &nbsp;/&nbsp; Aurelia</small><h1>Three carriers on the harbour road</h1></div>
@@ -38,7 +45,7 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 <section class="scene">
 <canvas width="1104" height="254" id="town" aria-label="A staged street scene with three carriers moving goods between flags"></canvas>
 <footer><div class="row"><button id="delivery" aria-pressed="true">Deliveries</button><button id="crossing" aria-pressed="false">Busy crossing</button></div><span id="sceneNote">Staged street at default map scale</span>
-<div class="row"><button id="old" aria-pressed="false">First study</button><button id="fresh" aria-pressed="true">Revised</button></div></footer>
+<div class="row"><button id="old" aria-pressed="false">Last pass</button><button id="fresh" aria-pressed="true">Revised</button></div></footer>
 </section>
 <nav><div class="row">
 <select id="action" aria-label="Motion"><option value="walk">Walking</option><option value="carry">Carrying</option><option value="lift">Lift &amp; set down</option><option value="idle">Standing</option><option value="drink">Taking a drink</option><option value="map">Checking a route</option><option value="watch">Looking out</option><option value="wipe">Wiping brow</option><option value="smith">Forge shift</option></select>
@@ -48,7 +55,12 @@ article canvas{background:linear-gradient(155deg,#b6c77e,#88a260 72%);width:100%
 <button id="diff" aria-pressed="false">Changed pixels</button>
 </div><div class="row"><button id="prev" aria-label="Previous frame">‹</button><input id="fr" aria-label="Frame" min="0" max="7" step="1" value="0" type="range"><button id="next" aria-label="Next frame">›</button><output id="pos">1 / 8</output></div></nav>
 <section class="cards"></section>
-<footer id="hint"><span id="caption">Both versions share a fixed foot position. Choose Changed pixels to see what moves, or use the left and right arrows to step through the animation.</span><div class="row"><button id="ref" aria-pressed="false">Costume references</button><button id="reset">Reset view</button></div></footer>
+<footer id="hint"><span id="caption">Follow the arm opposite the leading foot. Use ← and → to step through the poses.</span>
+<div class="row"><button id="first" aria-pressed="false">First study</button><button id="ref" aria-pressed="false">Costume references</button><button id="reset">Reset view</button></div></footer>
+<section id="cycle" aria-label="Frame by frame">
+<header><div class="row"><h2>One stride</h2><select id="who" aria-label="Walker"></select></div><small>Revised · Select a pose to pause</small></header>
+<div id="poses"></div>
+</section>
 </main>
 <script>
 const data=/* assets */
@@ -56,11 +68,20 @@ const $=id=>document.getElementById(id)
 const art={},cards=[],names=['Madder & leather','Teal & linen','Ochre & wool']
 for(const name of names){
   const card=document.createElement('article')
-  card.innerHTML='<h2>'+name+'</h2><canvas width="356" height="268"></canvas><div class="key"><span>First study</span><b>Revised</b></div>'
+  card.innerHTML='<h2>'+name+'</h2><canvas width="356" height="268"></canvas><div class="key"><span>Last pass</span><b>Revised</b></div>'
   document.querySelector('.cards').appendChild(card)
   const c=card.querySelector('canvas').getContext('2d',{willReadFrequently:true})
   c.imageSmoothingEnabled=false
   cards.push(c)
+}
+for(const [id,name] of names.entries())$('who').add(new Option(name,id))
+const stages=['Heel strike','Foot flat','Passing','Swing']
+for(let f=0;f<8;f++){
+  const button=document.createElement('button')
+  button.innerHTML='<div><canvas width="112" height="106"></canvas></div><span>'+(f+1)+' · '+stages[f%4]+'</span>'
+  button.setAttribute('aria-label',(f<4?'Left':'Right')+' step, '+stages[f%4])
+  button.onclick=()=>step(f)
+  $('poses').appendChild(button)
 }
 const down=id=>$(id).getAttribute('aria-pressed')==='true'
 const press=(id,on)=>$(id).setAttribute('aria-pressed',String(on))
@@ -141,9 +162,12 @@ function picture(name){
   }
   return masks[name]
 }
-function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1){
+const walking=pose=>pose<8||pose>=16&&pose<24
+function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1,align=pose){
   const row=8*id+dir
-  const w=Math.round(96*s),l=Math.round(x-48*s),t=Math.round(y-86*s)
+  const moving=style==='New'&&rest<0&&walking(pose)
+  const dy=moving?Math.round(data.drop[align%8]*s):0
+  const w=Math.round(96*s),l=Math.round(x-48*s),t=Math.round(y-86*s)+dy
   function draw(name,idx){
     if(rest>=0)c.drawImage(picture('rest'+style),rest%16*96,(id*4+Math.floor(rest/16))*104,96,104,l,Math.round(y-88*s),w,Math.round(104*s))
     else c.drawImage(picture(name+style),idx*96,row*96,96,96,l,t,w,w)
@@ -153,7 +177,7 @@ function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1){
   if(parcel){
     // Use the rounded draw origin for a braced walk. Re-rounding the
     // load from a moving fractional point makes it slide in the hands.
-    const braced=style==='New'&&pose<24
+    const braced=style!=='First'&&pose<24
     const [dx,dy]=data.grips[dir*12+(braced?0:pose-16)]
     const footX=braced?l+48*s:x,footY=braced?t+86*s:y
     cargo(c,id,footX+dx*2*s,footY+dy*2*s,s)
@@ -162,7 +186,8 @@ function actor(c,id,x,y,s,style,dir,pose,parcel=false,rest=-1){
 }
 // Stage the three carriers at the junction with all nine neighbours.
 // Each follows a continuous road. Sort by foot depth through a crossing.
-const stepAt=(id,distance)=>Math.round(distance*8/(data.strides[id]*.6))%8
+const previous=()=>down('first')?'First':'Old'
+const stepAt=(id,distance,style)=>Math.round(distance*8/((style==='New'?data.strides:data.priorStrides)[id]*.6))%8
 const distance=(a,b)=>Math.hypot(a[0]-b[0],2*(a[1]-b[1]))
 function crowd(style,flag){
   const paths=[
@@ -178,7 +203,7 @@ function crowd(style,flag){
     const [p,q,u]=t<l?[a,b,t/l]:[b,c,(t-l)/(total-l)]
     const x=p[0]+u*(q[0]-p[0]),y=p[1]+u*(q[1]-p[1])
     const dir=p[1]===q[1]?(p[0]<q[0]?4:5):p[1]<q[1]?(p[0]<q[0]?0:1):3
-    const frame=stepAt(id,t)
+    const frame=stepAt(id,t,style)
     people.push({y,show:()=>actor(town,id,x,y,.6,style,dir,frame)})
   }
   for(let i=0;i<9;i++){
@@ -199,7 +224,7 @@ function crowd(style,flag){
 }
 function street(){
   town.drawImage(turf,0,0)
-  const style=down('old')?'Old':'New'
+  const style=down('old')?previous():'New'
   const flag=Math.floor(time/135)%8
   if(down('crossing'))return crowd(style,flag)
   const stops=[60,388,716,1044]
@@ -215,7 +240,7 @@ function street(){
     else if(t<8){pose=27-Math.floor(t-4);held=true}
     else if(t<8+travel){
       const road=(end-start)*(t-8)/travel
-      x+=road;pose=16+stepAt(id,Math.abs(road));held=true
+      x+=road;pose=16+stepAt(id,Math.abs(road),style);held=true
     }else{
       const u=t-8-travel
       x=end-move
@@ -224,7 +249,7 @@ function street(){
       else{
         const road=2*move*Math.min(1,(u-8)/8)
         x+=road
-        if(u<16)pose=stepAt(id,Math.abs(road))
+        if(u<16)pose=stepAt(id,Math.abs(road),style)
       }
     }
     if(!held) cargo(town,id,t<4?start:end,base+dy*1.2,.6)
@@ -236,9 +261,9 @@ const count=()=>{
   const a=$('action').value
   return a==='smith'?data.beats:rests.includes(a)||a==='lift'?16:8
 }
-const duration=()=>$('action').value==='idle'?180:$('action').value==='smith'?1000/24:108
+const duration=()=>$('action').value==='idle'?180:$('action').value==='smith'?1000/24:120
 
-function compare(c,i,f){
+function compare(c,i,f,align=f){
   c.clearRect(0,0,c.canvas.width,c.canvas.height)
   const a=$('action').value,r=rests.indexOf(a),dir=+$('face').value
   const lift=f<4?11-f:f-4
@@ -261,7 +286,8 @@ function compare(c,i,f){
       // for a load on either side, or an unfolded chart in front.
       const loaded=a==='lift'||a==='carry'
       const offset=loaded?Math.round(data.grips[dir*12+11][0]*2):a==='map'?14:0
-      actor(c,i,centre-offset,212,2,style,dir,pose,loaded,r<0?-1:r*16+f)
+      actor(c,i,centre-offset,212,2,style==='Old'?previous():style,dir,pose,loaded,r<0?-1:r*16+f,
+        a==='carry'||a==='walk'?align:pose)
     }
   }
 }
@@ -271,7 +297,7 @@ function compare(c,i,f){
 function changes(c,i){
   const {width,height}=c.canvas
   const current=c.getImageData(0,0,width,height)
-  compare(c,i,(frame+count()-1)%count())
+  compare(c,i,(frame+count()-1)%count(),frame)
   const prev=new Uint32Array(c.getImageData(0,0,width,height).data.buffer)
   const now=new Uint32Array(current.data.buffer),gold=[255,226,79,255]
   for(let j=0;j<now.length;j++){
@@ -283,9 +309,29 @@ function changes(c,i){
   }
   c.putImageData(current,0,0)
 }
+let sequence=''
+function strip(){
+  const action=$('action').value
+  $('cycle').hidden=action!=='walk'&&action!=='carry'
+  if($('cycle').hidden)return
+  const id=+$('who').value,dir=+$('face').value,loaded=action==='carry'
+  const key=[id,dir,loaded,down('sil')].join('/')
+  for(const [f,b] of [...$('poses').children].entries()){
+    b.setAttribute('aria-pressed',String(f===frame))
+    if(key===sequence)continue
+    const c=b.querySelector('canvas').getContext('2d')
+    c.imageSmoothingEnabled=false
+    c.clearRect(0,0,c.canvas.width,c.canvas.height)
+    const centre=loaded?56-data.grips[dir*12][0]:56
+    actor(c,id,centre,91,1,'New',dir,(loaded?16:0)+f,loaded)
+  }
+  sequence=key
+}
+$('who').onchange=draw
 function draw(){
   if(!ready)return
   street()
+  strip()
   $('fr').max=count()-1;$('fr').value=frame;$('pos').value=(frame+1)+' / '+count()
   cards.forEach((c,i)=>{
     compare(c,i,frame)
@@ -304,9 +350,10 @@ document.addEventListener('keydown',e=>{
   else return
   e.preventDefault()
 })
-for(const id of ['slow','sil','turn','diff','ref'])$(id).onclick=()=>{
+for(const id of ['slow','sil','turn','diff','ref','first'])$(id).onclick=()=>{
   press(id,!down(id))
-  for(const key of document.querySelectorAll('.key span'))key.textContent=down('ref')?'PixelLab study':'First study'
+  if(id==='first')press('ref',false)
+  if(id==='ref')press('first',false)
   caption();draw()
 }
 for(const id of ['old','fresh'])$(id).onclick=()=>{press('old',id==='old');press('fresh',id==='fresh');draw()}
@@ -320,10 +367,19 @@ $('delivery').onclick=()=>stage(false)
 $('face').onchange=()=>{press('turn',false);draw()}
 const hint=$('caption').textContent
 function caption(){
-  $('caption').textContent=down('diff')?'Gold marks every pixel that changed since the preceding frame. Compare the hairline and the soles of the boots.':
+  const label=down('first')?'First study':'Last pass'
+  $('old').textContent=label
+  $('first').disabled=down('forge')
+  for(const key of document.querySelectorAll('.key span'))
+    key.textContent=down('ref')?'PixelLab study':down('forge')?'First study':label
+  const aligned=['walk','carry'].includes($('action').value)
+  $('caption').textContent=down('diff')?(aligned?
+    'Gold shows changes since the last frame. On the right, the comparison follows the rise and fall of the body.':
+    'Gold shows every change since the preceding frame.'):
     down('forge')?'Follow the hammer from the overhead lift to the iron. Frame 1 is contact, frame 21 is the high point. This forge trial is only in the viewer.':
     down('ref')?'The stills on the left are the original PixelLab costume studies. The revised characters on the right use the same Blender rig.':
-    $('action').value==='carry'?'Compare the elbows and wrists against the parcel. The revised carriers hold it level for the whole stride.':hint
+    $('action').value==='carry'?'The parcel rises with the hands. Compare the grip through a step or choose a pose below.':
+    aligned?hint:'Use ← and → to step through the poses.'
 }
 $('forge').onclick=()=>{
   $('action').value=down('forge')?'walk':'smith'
@@ -342,7 +398,8 @@ $('action').onchange=()=>{
 $('reset').onclick=()=>{
   $('action').value='walk';$('face').value=4
   if(down('ref'))$('ref').click()
-  for(const k of ['slow','turn','sil','old','diff'])press(k,false)
+  for(const k of ['slow','turn','sil','old','diff','first'])press(k,false)
+  $('who').value=0
   press('fresh',true);time=0;run(!conf);$('action').onchange();stage(false)
 }
 function tick(t){
@@ -368,7 +425,10 @@ Promise.all(Object.entries(data.assets).map(async([name,url])=>{
     $('action').value='carry';$('action').onchange()
   }else if(location.hash==='#forge')$('forge').click()
   else if(location.hash==='#changes')$('diff').click()
-  else draw()
+  else{
+    if(location.hash==='#first')$('first').click()
+    draw()
+  }
   requestAnimationFrame(tick)
 })
 </script></html>
