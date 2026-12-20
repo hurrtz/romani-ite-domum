@@ -489,6 +489,8 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			if s.roads.has(cell+facing) and not s.markers.has(cell+facing):
 				return "Place a flag here with F or turn with R"
 			return "No entrance this way. Turn with R."
+		if Lots.wilderness(s) and Entrances.choices(self,cell,Entrances.AUTO).is_empty():
+			return "Only a flag fits · No clear entrance inside your border"
 		return "No route to a flag. Place a flag with F."
 	if Roadworks.crosses(closing,path):
 		return "Wait for the road to clear"

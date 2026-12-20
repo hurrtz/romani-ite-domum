@@ -132,5 +132,15 @@ func run() -> void:
 	game.site_actions.open(game,seam)
 	assert(game.site_actions.ceiling==1 and game.site_actions.shelves[1]==[sim.veins[seam]])
 	await frame("seam")
+	# The one open doorstep lies over the border. A new flag on the
+	# foundation itself cannot provide an entrance for that building.
+	sim.begin_free(562058,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
+	var edge:=G.at(3,-5)
+	assert(sim.capacity(edge)>0 and not sim.Entrances.choices(sim,edge,0))
+	game.site_actions.open(game,edge)
+	assert(game.site_actions.ceiling==0 and game.site_actions.limitation.contains("inside your border"))
+	await frame("border-flag")
+	assert(game.hud.hits.any(func(row):return row[1]=="plotflag"))
+	assert(not game.hud.hits.any(func(row):return row[1]=="sitesize/1"))
 	print("PASS Space and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()

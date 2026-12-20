@@ -171,7 +171,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 ## Plot explanations
 
-**Decision · 2026-12-20.** On the [site card](site_actions.gd) give the player the actual reason for a flag-only opening, including granite or a temporary route home. The Space overlay stays quiet. [Moss Isle](../core/building_sites_test.gd) checks a worked-out seam with two remaining outcrops.
+**Decision · 2026-12-20.** On the [site card](site_actions.gd) give the player the actual reason for a flag-only opening, including granite or a temporary route home. If all usable entrances face unclaimed land, [explain the border constraint](sites_test.gd) even when the centre can take a flag. The Space overlay stays quiet. [Moss Isle](../core/building_sites_test.gd) checks a worked-out seam with two remaining outcrops.
 
 ## Mountain sites
 
