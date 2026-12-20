@@ -2,7 +2,7 @@ extends RefCounted
 
 const Plans = preload("blueprints.gd")
 const Book = preload("catalog.gd")
-const ORDER := ["stone","log","board","iron","cloth","glass","furniture","nails","fittings","leather","pot"]
+const ORDER := ["stone","log","board","iron","cloth","glass","furniture","fittings","leather","pot"]
 const CLIMB := .225
 const LONGEST := 4.2
 const LOAD := .04

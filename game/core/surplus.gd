@@ -15,7 +15,7 @@ static func proceeds(good:String) -> Dictionary:
 	if good not in Book.GOODS:return {}
 	match good:
 		"grain","wool","fish","clay","reeds","water","sand":return {"board":1}
-		"hide","leather","nails","iron","pot","stone","coal","copper":return {"grain":1}
+		"hide","leather","iron","pot","stone","coal","copper":return {"grain":1}
 		"board","ore","malachite","honey","fruit","salt","log":return {"bread":1}
 		_:return {"log":1}
 

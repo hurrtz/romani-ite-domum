@@ -133,7 +133,7 @@ When several orders or ingredients are waiting, describe a useful next step. Do 
 
 Open [the programme](invitations.gd) from a finished pavilion. Show all four events at once, their benefits, previous visits, supplies and guest requirements. A good opens its stock record. Link to Council for an unmet neighbour requirement. Distinguish an invitation from the arrival, the performance and the return trip. Until the goods are committed, allow withdrawal. Once the hosts welcome the guests, keep the performers at work. [Check](invitations_test.gd) the buttons in each phase.
 
-**Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at up to nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 61 goods, seven shelf names and every purchase area.
+**Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at up to nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 59 goods, seven shelf names and every purchase area.
 
 **Decision · 2026-12-17.** Show [pier duties](duties.gd) by role and project stage. Distinguish timber, raising the rig and loading provisions. Tell the operator drawing in the cart from the person guiding the cargo. [Check the wording](duties_test.gd) with actual crew assignments and the available panel width.
 

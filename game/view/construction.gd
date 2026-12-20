@@ -158,7 +158,9 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	if data.flip:Pen.Frames.transform(on,Vector2.ZERO)
 
 static func sign_for(kind: String) -> String:
-	return Book.RECIPES[kind].out if Book.RECIPES.has(kind) else SIGNS[kind]
+	if not Book.RECIPES.has(kind):return SIGNS[kind]
+	var recipe:Dictionary=Book.RECIPES[kind]
+	return "kit/"+recipe.tool if recipe.has("tool") else recipe.out
 
 static func site(on, data: Dictionary, p: Vector2) -> void:
 	var row: int = data.row

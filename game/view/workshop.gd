@@ -19,7 +19,7 @@ static func time_at(on,cell:int,b:Dictionary) -> float:
 	var bonus: float=sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
 	return b.progress+on.fraction*sim.STEP*bonus
 
-# Two spaces on the finishing rack. A replacement order takes both
+# Two spaces on the finishing rack. Each named tool takes both
 # passes of the bench for a single tool. After the worker lets go, a
 # booked unit remains on display until the first carrier collects it.
 static func finished(b:Dictionary,ratio:float) -> Array:
@@ -27,15 +27,7 @@ static func finished(b:Dictionary,ratio:float) -> Array:
 	for good in b.stock:
 		if good.begins_with("kit/") and b.stock[good]>0:items.append(good)
 		if items.size()==2:return items
-	var product:String=Book.RECIPES[b.kind].out
-	var count:int=b.stock.get(product,0)
-	if b.has("making"):
-		if ratio>=.955:items.append(Craft.Trades.Equipment.cargo(b.making))
-	else:
-		count+=int(ratio>=.46)+int(ratio>=.955)
-	while items.size()<2 and count>0:
-		items.append(product)
-		count-=1
+	if b.has("making") and ratio>=.955:items.append(Craft.Trades.Equipment.cargo(b.making))
 	return items
 
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:

@@ -71,7 +71,7 @@ static func details(sim, cell: int) -> String:
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.Fair.active(sim.s,cell)
-			return sim.Fair.EVENTS[f.guest].name+"   ·   Iron nails" if f else "Fairs held here   ·   %d"%b.output
+			return sim.Fair.EVENTS[f.guest].name+"   ·   Iron" if f else "Fairs held here   ·   %d"%b.output
 		"stall":
 			return "%d goods traded"%[sim.Surplus.LOT*b.output]
 		"factor":
@@ -109,6 +109,7 @@ static func details(sim, cell: int) -> String:
 	if b.has("making"):
 		return "Making a "+Book.name_of("kit/"+b.making).to_lower()+" for the Hall"
 	var r: Dictionary = Book.RECIPES[b.kind]
+	if r.has("tool"):return "Automatic tool orders   ·   %d made"%b.output
 	return Book.quantity(r.out,r.units) + " in %.1f s   ·   %d made" % [sim.work_seconds(b)/sim.rate(b.kind), b.output]
 
 static func progress(sim, b: Dictionary) -> float:
@@ -338,18 +339,21 @@ static func local(on, cell: int, p: Vector2) -> void:
 				heading(on,pos,3,str(row.need),on.FAINT)
 				heading(on,pos,4,str(row.short),on.ORANGE if row.short else on.MINT)
 	if b.ready and not b.closing and Book.RECIPES.has(b.kind):
-		var out: String = Book.RECIPES[b.kind].out
+		var recipe:Dictionary=Book.RECIPES[b.kind]
+		if recipe.has("tool"):
+			var kit:String=b.get("making",recipe.tool)
+			var name:="Working on  ·  "+Book.name_of("kit/"+kit) if b.has("making") else "Inspect tools and place orders"
+			on.button(Rect2(p+Vector2(0,84),Vector2(326,35)),name,"equipment/"+kit,false,"Open Equipment","kit/"+kit,15)
+			on.write("Shortages first, then the lowest stocks.",p.x,p.y+147,15,on.FAINT)
+			return
+		var out:String=recipe.out
 		var point := p+Vector2(0,126) if rows else p+Vector2(0,16)
 		var here: int = sim.amount(cell,out)
 		var free: int = sim.available(cell,out)
 		var summary := "%d here   ·   %d free" % [here,free]
 		on.button(Rect2(point,Vector2(184,36)),summary,"stock/"+out,false,"View %s in stock and in transit" % Book.GOODS[out].to_lower(),out,15)
 		on.button(Rect2(point+Vector2(191,0),Vector2(135,36)),"Production map","chain/"+out,false,"All inputs and uses","",14)
-		if b.kind in ["toolwright","smith"]:
-			var kit:String=b.get("making","rod" if b.kind=="toolwright" else "axe")
-			var name:="Working on  ·  "+Book.name_of("kit/"+kit) if b.has("making") else "Order tools for the Hall"
-			on.button(Rect2(p+Vector2(0,84),Vector2(326,35)),name,"equipment/"+kit,false,"Open Equipment","kit/"+kit,15)
-		elif b.kind=="armourer":
+		if b.kind=="armourer":
 			on.button(Rect2(p+Vector2(0,81),Vector2(184,36)),"%d here   ·   %d free"%[sim.amount(cell,"helm"),sim.available(cell,"helm")],"stock/helm",false,"Helmets for recruits","helm",15)
 			on.button(Rect2(p+Vector2(191,81),Vector2(135,36)),"Helmet supply","chain/helm",false,"Show the helmet recipe","",14)
 		elif b.kind=="hunter":

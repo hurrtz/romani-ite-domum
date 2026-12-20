@@ -483,10 +483,15 @@ func producing(cell: int) -> bool:
 	return rack_full(cell)=="" and missing(cell).is_empty()
 
 func rack_full(cell: int) -> String:
-	var recipe: Dictionary = Book.RECIPES[s.sites[cell].kind]
+	var b:Dictionary=s.sites[cell]
+	var recipe:Dictionary=Book.RECIPES[b.kind]
+	if recipe.has("tool"):
+		var count:=0
+		for good in b.stock:
+			if good.begins_with("kit/"):count+=b.stock[good]
+			if count>=LOCAL_LIMIT:return good
+		return ""
 	if amount(cell,recipe.out)>=LOCAL_LIMIT:
-		var b:Dictionary=s.sites[cell]
-		if b.kind in ["smith","toolwright"] and (b.has("making") or (b.progress==0 and ToolOrders.next(s,b.kind))):return ""
 		return recipe.out
 	if recipe.has("also"):
 		for good in recipe.also:
@@ -656,7 +661,9 @@ func work(cell: int) -> void:
 	if b.kind == "lodge" and not b.has("harvest"):
 		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
 			return
-	if b.progress==0 and b.kind in ["smith","toolwright"]:ToolOrders.start(s,b)
+	if recipe.has("tool") and not b.has("making"):
+		ToolOrders.start(s,b)
+		if not b.has("making"):return
 	b.progress += STEP * rate(b.kind)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)

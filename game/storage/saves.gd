@@ -16,7 +16,7 @@ const Visitors = preload("visitors.gd")
 const Fronts = preload("fronts.gd")
 const OldGrid=preload("old_grid.gd")
 const RoadCrews=preload("road_crews.gd")
-const VERSION := 12
+const VERSION := 13
 # Only versions six and seven have the old 42-tool Hall. Keep this
 # migration independent of future changes to the founding inventory.
 const FAIR_KITS := [
@@ -74,24 +74,29 @@ func island(s: Dictionary) -> bool:
 # Former bulk goods retain their place in every contract, manifest,
 # receipt and stock history. Never turn a trade good into equipment.
 const PREVIOUS_GOODS:={"tools":"nails","woodkit":"peg"}
+const MATERIALS:={"nails":"iron","peg":"board"}
 
-static func rename_goods(value:Variant,depth:=0) -> bool:
+static func rename_goods(value:Variant,names:Dictionary,depth:=0) -> bool:
 	if depth>32:return false
 	if value is Array:
 		for item in value:
-			if not rename_goods(item,depth+1):return false
+			if not rename_goods(item,names,depth+1):return false
 	elif value is Dictionary:
-		for key in PREVIOUS_GOODS:
+		for key in names:
 			if not value.has(key):continue
-			if value.has(PREVIOUS_GOODS[key]):return false
-			value[PREVIOUS_GOODS[key]]=value[key]
+			var target:String=names[key]
+			if not value[key] is int or value[key]<0:return false
+			if value.has(target):
+				if names==PREVIOUS_GOODS or not value[target] is int or value[target]<0:return false
+				value[target]+=value[key]
+			else:value[target]=value[key]
 			value.erase(key)
 		for key in value:
 			var entry=value[key]
-			if key in ["good","stocking","priority_good"] and entry is String and entry in PREVIOUS_GOODS:
-				value[key]=PREVIOUS_GOODS[entry]
+			if key in ["good","stocking","priority_good"] and entry is String and entry in names:
+				value[key]=names[entry]
 			elif entry is Array or entry is Dictionary:
-				if not rename_goods(entry,depth+1):return false
+				if not rename_goods(entry,names,depth+1):return false
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
@@ -104,8 +109,10 @@ func migrate(envelope: Dictionary) -> bool:
 			district.landings=[district.second]
 			district.erase("second")
 	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=11:
-		if not rename_goods(envelope.get("state")):return false
-		if envelope.version==11:envelope.version=VERSION
+		if not rename_goods(state,PREVIOUS_GOODS):return false
+	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=12:
+		if not rename_goods(state,MATERIALS):return false
+		if envelope.version>=11:envelope.version=VERSION
 	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=10:
 		if envelope.version<=8 and not OldGrid.upgrade(envelope.get("state")):return false
 		var towns := Records.towns(envelope.get("state"))

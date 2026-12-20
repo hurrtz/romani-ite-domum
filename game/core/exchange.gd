@@ -6,7 +6,7 @@ const Atlas = preload("landmarks.gd")
 # loan to the caravan and always comes home with the return shipment.
 const DEALS := [
 	[
-		{"name":"The winter table","send":{"cheese":2,"cider":2},"bring":{"nails":2}},
+		{"name":"The winter table","send":{"cheese":2,"cider":2},"bring":{"iron":2}},
 		{"name":"Foundry lunch","send":{"meal":3,"salt":2},"bring":{"iron":3}},
 		{"name":"Arcade stalls","send":{"pot":3,"cloth":2},"bring":{"ore":4}}
 	],

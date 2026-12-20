@@ -58,7 +58,7 @@ static func draw(on) -> void:
 	var guests:=Fair.guests(s)
 	on.write("%d / %d benefits earned"%[awarded,guests.size()],x+310,y+40,17,on.GOLD,on.heavy)
 	on.button(Rect2(x+923,y+14,203,37),"Island council","council",false,"See villages and return visits","treaty",16)
-	on.write("The steward and musician host each fair for %d seconds. Receive iron nails each time and a lasting benefit on your first celebration."%Fair.SECONDS,x+28,y+98,16,on.IVORY)
+	on.write("The steward and musician host each fair for %d seconds. Receive iron each time and a lasting benefit on your first celebration."%Fair.SECONDS,x+28,y+98,16,on.IVORY)
 	for i in guests.size():
 		programme(on,guests[i],Vector2(x+24,y+120+i*133))
 	on.draw_line(Vector2(x+26,y+660),Vector2(frame.end.x-26,y+660),on.LINE)

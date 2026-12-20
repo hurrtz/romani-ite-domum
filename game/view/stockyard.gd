@@ -17,12 +17,11 @@ static func space(good: String, n: int, count: int) -> Vector2:
 			return Vector2(2*(n%2),-n*5.2)
 		"furniture","glass":
 			return Vector2((n-(count-1)*.5)*10,n*2)
-		"nails":
-			return Vector2((n-(count-1)*.5)*10,n*4)
 	return Vector2(n%2,-n*4.5)
 
 static func stack(on, origin: Vector2, good: String, count: int, scale: float) -> void:
 	var index := Assembly.ORDER.find(good)
+	if index>=7:index+=1 # Retired material still has a slot in the atlas.
 	for n in count:
 		var step := n
 		if good=="stone":
@@ -83,5 +82,5 @@ static func cable(on, a: Vector2, b: Vector2) -> void:
 static func load_tray(on, p: Vector2, data: Dictionary) -> void:
 	var goods: Dictionary = data.stores.cargo
 	if not goods.is_empty():
-		var scale := .54 if goods.good in ["furniture","glass","nails"] else .78
+		var scale := .54 if goods.good in ["furniture","glass"] else .78
 		stack(on,p+data.rig.load,goods.good,goods.count,scale)

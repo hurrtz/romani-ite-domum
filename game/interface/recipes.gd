@@ -54,6 +54,7 @@ func display(town, good: String, preferred: String) -> void:
 		var recipe: Dictionary = Book.RECIPES[kind]
 		if recipe.needs.has(focus):
 			consumers.append(kind)
+			if recipe.has("tool"):continue
 			if not sources.has(recipe.out):
 				sources[recipe.out] = kind
 				related.append(recipe.out)

@@ -8,7 +8,7 @@ const GOODS := {
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
 	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
-	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "nails":"Iron nails", "gold":"Gold",
+	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "gold":"Gold",
 	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
 	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
 	"fruit":"Apples", "cider":"Cider", "meal":"Meals", "meat":"Meat",
@@ -18,16 +18,16 @@ const GOODS := {
 	"malachite":"Copper ore", "copper":"Copper", "compass":"Compasses",
 	"charts":"Sea charts", "pastry":"Apple tarts",
 	"buckler":"Shields", "sword":"Swords", "mail":"Mail", "helm":"Helmets",
-	"boots":"Boots", "longbow":"Bows", "peg":"Wooden pegs"
+	"boots":"Boots", "longbow":"Bows"
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
 	"Country":["water","ale","hide","leather","mule","honey","ration","meat","pastry"],
-	"Mining":["coal","ore","iron","nails","gold","coin","malachite","copper","compass"],
+	"Mining":["coal","ore","iron","gold","coin","malachite","copper","compass"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal","madder"],
 	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"],
 	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
-	"Gear":["buckler","sword","mail","helm","boots","longbow","peg"]
+	"Gear":["buckler","sword","mail","helm","boots","longbow"]
 }
 # Civic designs are native to one shore. Only completed, open buildings
 # connected to a Hall can improve the listed workshops.
@@ -111,7 +111,7 @@ const DESCRIPTIONS := {
 	"armourer":"Links iron rings into mail and hammers a helmet for each suit.",
 	"cordwainer":"Cuts and stitches leather boots for recruits.",
 	"bowyer":"Shapes staves from planks and twists bowstrings from wool.",
-	"toolwright":"Carves ordered wooden tools or cuts pegs from planks.",
+	"toolwright":"Carves wooden tools from planks, filling shortages first.",
 	"reedbed":"Tends a wet garden and cuts stalks for paper.",
 	"papermill":"Beats wet reeds into pulp and lifts out two sheets.",
 	"inkworks":"Grinds charcoal into olive oil for printing ink.",
@@ -172,7 +172,7 @@ const DESCRIPTIONS := {
 	"kiln":"Turns a log into charcoal for the metal trades.",
 	"mine":"Needs a proven iron seam. Send a geologist from a flag.",
 	"foundry":"Smelts iron ore with charcoal into iron bars.",
-	"smith":"Forges ordered tools or nails using iron and planks.",
+	"smith":"Forges tools from iron and planks, filling shortages first.",
 	"pan":"Washes gold from rock with water. The crew eats fish.",
 	"mint":"Strikes gold coins for training and exchange.",
 	"apiary":"Keeps bees near the flowering woodland.",
@@ -236,8 +236,8 @@ const COST := {
 	"smith":{"board":3,"stone":3,"iron":1}, "pan":{"board":3,"stone":2},
 	"mint":{"board":3,"stone":5,"iron":2}, "apiary":{"log":2,"board":1},
 	"pantry":{"board":3,"stone":3}, "inn":{"board":5,"stone":3,"cloth":1},
-	"market":{"board":4,"stone":2,"cloth":2}, "barracks":{"board":5,"stone":4,"nails":1},
-	"fort":{"board":6,"stone":6,"cloth":2}, "citadel":{"board":8,"stone":12,"iron":3,"nails":2},
+	"market":{"board":4,"stone":2,"cloth":2}, "barracks":{"board":5,"stone":4},
+	"fort":{"board":6,"stone":6,"cloth":2}, "citadel":{"board":8,"stone":12,"iron":3},
 	"claypit":{"log":2,"stone":1}, "potter":{"board":3,"stone":3},
 	"saltern":{"log":3,"stone":2}, "dairy":{"board":4,"stone":2},
 	"cheese":{"board":3,"stone":4}, "orchard":{"log":2,"board":1},
@@ -263,7 +263,7 @@ const RECIPES := {
 	"armourer":{"needs":{"iron":1,"coal":1},"out":"mail","units":2,"also":{"helm":2},"seconds":24},
 	"cordwainer":{"needs":{"leather":1},"out":"boots","units":3,"seconds":14},
 	"bowyer":{"needs":{"board":1,"wool":1},"out":"longbow","units":3,"seconds":17},
-	"toolwright":{"needs":{"board":1},"out":"peg","units":2,"seconds":13},
+	"toolwright":{"needs":{"board":1},"tool":"rod","units":1,"seconds":13},
 	"reedbed":{"needs":{"water":1},"out":"reeds","units":3,"seconds":16},
 	"papermill":{"needs":{"reeds":1,"water":1},"out":"paper","units":2,"seconds":14},
 	"inkworks":{"needs":{"coal":1,"oil":1},"out":"ink","units":3,"seconds":15},
@@ -278,7 +278,7 @@ const RECIPES := {
 	"compassmaker":{"needs":{"copper":1,"glass":1,"iron":1},"out":"compass","units":2,"seconds":20},
 	"chartroom":{"needs":{"compass":1,"paper":1,"ink":1},"out":"charts","units":3,"seconds":21},
 	"pastryshop":{"needs":{"fruit":1,"flour":1,"honey":1},"out":"pastry","units":3,"seconds":14},
-	"joiner":{"needs":{"board":2,"fittings":1,"peg":1},"out":"furniture","units":2,"seconds":17},
+	"joiner":{"needs":{"board":2,"fittings":1},"out":"furniture","units":2,"seconds":17},
 	"cooper":{"needs":{"board":2,"fittings":1},"out":"barrel","units":2,"seconds":15},
 	"saddler":{"needs":{"leather":2,"cloth":1},"out":"harness","units":2,"seconds":17},
 	"sandpit":{"needs":{},"out":"sand","units":3,"seconds":16},
@@ -304,7 +304,7 @@ const RECIPES := {
 	"kiln":{"needs":{"log":1}, "out":"coal", "units":3, "seconds":15},
 	"mine":{"needs":{"bread":1}, "out":"ore", "units":2, "seconds":17},
 	"foundry":{"needs":{"ore":1,"coal":1}, "out":"iron", "units":1, "seconds":13},
-	"smith":{"needs":{"iron":1,"board":1}, "out":"nails", "units":2, "seconds":16},
+	"smith":{"needs":{"iron":1,"board":1}, "tool":"axe", "units":1, "seconds":16},
 	"pan":{"needs":{"fish":1,"water":1}, "out":"gold", "units":1, "seconds":18},
 	"mint":{"needs":{"gold":1,"coal":1}, "out":"coin", "units":2, "seconds":16},
 	"apiary":{"needs":{}, "out":"honey", "units":2, "seconds":18},
@@ -340,7 +340,7 @@ const SERVICE := [
 	{"name":"Banquet","cargo":BANQUET,"boost":40,"seconds":60}
 ]
 const COMMISSIONS := [
-	{"name":"Harbour library","cargo":{"furniture":3,"glass":2},"bring":{"nails":3}},
+	{"name":"Harbour library","cargo":{"furniture":3,"glass":2},"bring":{"iron":3}},
 	{"name":"Mountain route","cargo":{"harness":2,"barrel":1},"bring":{"iron":2}},
 	{"name":"Lantern festival","cargo":{"oil":3,"glass":2},"bring":{"coal":5}},
 	{"name":"Winter kitchen","cargo":{"cured":4,"barrel":1,"oil":1},"bring":{"cloth":3}},
@@ -349,14 +349,14 @@ const COMMISSIONS := [
 ]
 const CONTRACTS := [
 	{"name":"Festival stalls","cargo":{"ale":3,"leather":2},"bring":{"coal":4}},
-	{"name":"Hill builders","cargo":{"nails":2,"iron":1},"bring":{"board":6}},
+	{"name":"Hill builders","cargo":{"stone":2,"iron":1},"bring":{"board":6}},
 	{"name":"Winding trail","cargo":{"mule":1,"ration":3},"bring":{"iron":2}},
-	{"name":"Guild delegates","cargo":{"honey":2,"coin":2},"bring":{"nails":2}}
+	{"name":"Guild delegates","cargo":{"honey":2,"coin":2},"bring":{"iron":2}}
 ]
 const ORDERS := [
 	{"name": "The ferry crew", "cargo": {"bread": 4, "fish": 3}, "bring":{"log":3}},
 	{"name": "Repairs at Northbank", "cargo": {"board": 6, "stone": 4}, "bring":{"iron":2}},
-	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "bring":{"nails":2}},
+	{"name": "Sails for the fleet", "cargo": {"cloth": 4, "bread": 3}, "bring":{"iron":2}},
 	{"name": "The winter fair", "cargo": {"cloth": 3, "fish": 5, "bread": 6}, "bring":{"stone":5}},
 ]
 # Each entry is a standing offer for a single item at the Hall.
@@ -368,7 +368,7 @@ static func offer(good:String) -> Dictionary:
 		"log","fish","stone","fruit","milk","salt","honey","madder":return {"grain":2}
 		"board","bread","flour","meat","hide","coal","ore","malachite":return {"fish":2}
 		"pot","leather","ale","paper","ink","cheese","cider","oil":return {"bread":3}
-		"nails","iron","buckler","peg","glass","fittings","cured","meal","ration","cloth","pastry":return {"board":4}
+		"iron","buckler","glass","fittings","cured","meal","ration","cloth","pastry":return {"board":4}
 		"mule","compass","charts","books","harness","furniture","coin":return {"cloth":4}
 		_:return {"cloth":2}
 
@@ -378,10 +378,11 @@ static func makes(kind: String, good: String) -> bool:
 	if not RECIPES.has(kind):
 		return false
 	var recipe: Dictionary = RECIPES[kind]
-	return recipe.out==good or (recipe.has("also") and recipe.also.has(good))
+	return recipe.get("out")==good or (recipe.has("also") and recipe.also.has(good))
 
 static func products(kind: String) -> Dictionary:
 	var recipe: Dictionary = RECIPES[kind]
+	if recipe.has("tool"):return {}
 	var result := {recipe.out:recipe.units}
 	if recipe.has("also"):
 		result.merge(recipe.also)
@@ -404,14 +405,14 @@ static func name_of(good:String) -> String:
 static func quantity(good: String, units: int) -> String:
 	var name:=name_of(good).to_lower()
 	if units == 1:
-		name = {"log":"log","board":"plank","hide":"hide","mule":"mule","nails":"bundle of nails",
+		name = {"log":"log","board":"plank","hide":"hide","mule":"mule",
 			"olives":"olive","fittings":"fitting","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
 			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
 			"prints":"print", "books":"book", "madder":"madder root",
 			"dyed":"dyed bolt", "clothes":"fine coat", "pennant":"pennant",
 			"malachite":"copper ore", "copper":"copper ingot", "compass":"compass",
 			"buckler":"shield", "sword":"sword", "helm":"helmet", "boots":"pair of boots",
-			"mail":"mail shirt", "longbow":"bow", "peg":"bundle of pegs",
+			"mail":"mail shirt", "longbow":"bow",
 			"charts":"sea chart", "pastry":"apple tart"}.get(good,name)
 	return "%d %s" % [units,name]
 
