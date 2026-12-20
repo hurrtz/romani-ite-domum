@@ -276,7 +276,9 @@
       "width": 268,
       "height": 272,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "glassworks-celt",
@@ -321,7 +323,9 @@
       "width": 196,
       "height": 196,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
     },
     {
       "piece": "smith-celt",
@@ -330,7 +334,36 @@
       "width": 260,
       "height": 260,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
+    },
+    {
+      "piece": "pan-celt",
+      "date": "2026-12-20",
+      "image": "821c459c-d165-4ba5-9de6-f2b5103d6587",
+      "seed": 99614,
+      "width": 196,
+      "height": 196,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "foundry-celt",
+      "date": "2026-12-20",
+      "image": "73992911-8095-4bea-900a-b27740069038",
+      "seed": 99630,
+      "width": 268,
+      "height": 272,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "smith-celt",
+      "date": "2026-12-20",
+      "image": "ca568fc1-08db-4115-b831-4de5162cfaa0",
+      "seed": 99631,
+      "width": 260,
+      "height": 260,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
     }
   ]
 }

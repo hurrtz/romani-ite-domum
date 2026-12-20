@@ -10,34 +10,25 @@ const Size=Plans.Size
 # shows its hillside and spoil beside the house. Buildings are drawn at
 # the Hall's pixel size and never resized, so the bounds leave room for a
 # picture's own proportions. Towers can be tall on a medium lot but
-# should leave the skyline and the streets legible.
-#
-# A Celtic workshop is a round house with lean-to sheds and stands up
-# to a sixth wider on its lot than the other shores'; its own limits
-# keep it from growing further. The one-room huts keep the common size.
-const CELTIC := 4
+# should leave the skyline and the streets legible. Every shore keeps
+# the same bounds.
 
 func check(kind:String,culture:int,side:int) -> void:
 	var size:=Pen.silhouette(kind,culture,side).size
 	var hall:=Pen.silhouette("hall",culture,side).size
 	var detail:=str([kind,culture,side,size])
 	var area:=size.x*size.y
-	var wide:=culture==CELTIC
 	match Plans.size_of(kind):
 		Size.SMALL:
 			var high:=kind in ["mine","copperpit"]
-			assert(size.x<=(124 if high else 112 if wide else 96) and size.y<=(130 if high else 115),detail)
+			assert(size.x<=(124 if high else 96) and size.y<=(130 if high else 115),detail)
 			# Buildings stand at the native size of their pictures since 2026-12-19.
 			assert(area>4500 and area<hall.x*hall.y*.42,detail)
 			if kind in ["lodge","quarry","hunter","forester"]:
 				var farm:=Pen.silhouette("farm",culture,side).size
 				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
-			# The Celtic lighthouse (a stone tower beside the keeper's round
-			# house) and barracks (a long hall beside a round house) were
-			# completed by inpainting on 2026-12-19 and are not resized.
-			var beacon:=wide and kind in ["light","barracks"]
-			assert(area>=7500 and size.x<=(170 if beacon else 160 if wide else 148) and size.y<=(192 if beacon else 190),detail)
+			assert(area>=7500 and size.x<=148 and size.y<=190,detail)
 			if kind=="post":
 				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
 				assert(size.y<hall.y and size.x<hall.x*.55,detail)

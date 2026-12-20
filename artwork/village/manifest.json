@@ -332,7 +332,9 @@
       "width": 196,
       "height": 196,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "The round house filled its pier. Replaced on 2026-12-20."
     },
     {
       "piece": "quarry-celt",
@@ -407,6 +409,15 @@
       "width": 160,
       "height": 160,
       "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "pier-celt",
+      "date": "2026-12-20",
+      "image": "47fc9526-0d3a-4d08-9f43-6d94a1dfcfe0",
+      "seed": 99712,
+      "width": 180,
+      "height": 180,
+      "method": "PixelLab Pixflux (strength 250) from the Aurelia fishing hut's deck with the Celtic round house reduced and set on it, Celtic palette; the door was then inpainted full height (job e2446731-4dde-40af-a9f5-e73713e6a600, seed 99713)"
     }
   ]
 }

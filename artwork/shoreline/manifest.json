@@ -298,7 +298,9 @@
       "width": 264,
       "height": 264,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "loom-celt",
@@ -352,7 +354,9 @@
       "width": 288,
       "height": 292,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "light-celt",
@@ -361,7 +365,36 @@
       "seed": 99413,
       "width": 300,
       "height": 368,
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style. A stone at the foot was inpainted into fence and barrels (job 0259b020-8563-4b2b-a519-28ab2fde70bd, seed 99501, a 128 × 128 crop); the cut right and lower edges were completed by inpainting (jobs eb316739-b9e9-47dd-bf47-627eb88775ed, seed 99505, and a3ffa5bc-67ee-4675-8c40-a00c749f8fce, seed 99507) on a 349 × 384 canvas; 33 stray outline pixels of the old stone were cleared"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style. A stone at the foot was inpainted into fence and barrels (job 0259b020-8563-4b2b-a519-28ab2fde70bd, seed 99501, a 128 × 128 crop); the cut right and lower edges were completed by inpainting (jobs eb316739-b9e9-47dd-bf47-627eb88775ed, seed 99505, and a3ffa5bc-67ee-4675-8c40-a00c749f8fce, seed 99507) on a 349 × 384 canvas; 33 stray outline pixels of the old stone were cleared",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
+    },
+    {
+      "piece": "fold-celt",
+      "date": "2026-12-20",
+      "image": "feee8005-1760-4f87-8a86-77b99406fef0",
+      "seed": 99627,
+      "width": 264,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "light-celt",
+      "date": "2026-12-20",
+      "image": "5f95c27a-e180-446d-b82f-50c0dc091fdc",
+      "seed": 99628,
+      "width": 352,
+      "height": 384,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "yard-celt",
+      "date": "2026-12-20",
+      "image": "c5849a93-1330-46a4-8729-0f7dc7e171bc",
+      "seed": 99629,
+      "width": 288,
+      "height": 292,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
     }
   ]
 }

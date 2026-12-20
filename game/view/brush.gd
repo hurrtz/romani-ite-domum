@@ -301,13 +301,17 @@ static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top
 		target.position.y=top
 	on.draw_texture_rect_region(GOODS,target,src)
 
+# The finds are drawn at the buildings' density, two picture pixels to a
+# unit. Rows 0-2 hold the three settings, row 3 the chest alone; the same
+# four rows follow in winter.
+const CHEST_ALONE := 3
 static func cache(on: CanvasItem, id: int, step: int, point: Vector2, factor := 1.0, frost := 0.0) -> void:
-	var size := Vector2(128,112)
-	var target := Rect2((point-Vector2(64,85)*factor).round(),size*factor)
+	var size := Vector2(256,224)
+	var target := Rect2((point-Vector2(64,85)*factor).round(),size*.5*factor)
 	if frost<1.0:
 		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id)*size,size))
 	if frost>0.0:
-		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id+3)*size,size),Color(Color.WHITE,frost))
+		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id+4)*size,size),Color(Color.WHITE,frost))
 
 static func relic(on: CanvasItem, id: int, point: Vector2, width := 72.0, tint := Color.WHITE) -> void:
 	var source := Rect2(Vector2(id%3,floori(id/3.0))*72,Vector2(72,72))

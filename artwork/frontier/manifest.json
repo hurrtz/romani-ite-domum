@@ -262,7 +262,9 @@
       "width": 280,
       "height": 280,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "bowyer-celt",
@@ -271,7 +273,9 @@
       "width": 204,
       "height": 204,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
     },
     {
       "piece": "cordwainer-celt",
@@ -298,7 +302,9 @@
       "width": 268,
       "height": 272,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "swordsmith-celt",
@@ -317,6 +323,33 @@
       "height": 272,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "bowyer-celt",
+      "date": "2026-12-20",
+      "image": "3c47a5eb-1c48-40ed-a0c7-66745081f35a",
+      "seed": 99611,
+      "width": 204,
+      "height": 204,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "shieldmaker-celt",
+      "date": "2026-12-20",
+      "image": "c9e63a52-fe82-4081-811c-f2a15cfe49c1",
+      "seed": 99623,
+      "width": 268,
+      "height": 272,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "armourer-celt",
+      "date": "2026-12-20",
+      "image": "09a50f4f-8bf8-4dc5-9dff-01bc370df0a7",
+      "seed": 99624,
+      "width": 280,
+      "height": 280,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
     }
   ]
 }

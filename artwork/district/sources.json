@@ -585,7 +585,9 @@
       "width": 188,
       "height": 196,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
     },
     {
       "piece": "dyer_celt",
@@ -657,7 +659,9 @@
       "width": 256,
       "height": 264,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "reedbed_celt",
@@ -675,7 +679,9 @@
       "width": 256,
       "height": 264,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "tailor_celt",
@@ -685,6 +691,33 @@
       "height": 264,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "dyeplot_celt",
+      "date": "2026-12-20",
+      "image": "3f2a41e7-5010-41b0-9c73-3dc2c460bc11",
+      "seed": 99613,
+      "width": 188,
+      "height": 196,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "printer_celt",
+      "date": "2026-12-20",
+      "image": "636ab587-d59a-49bf-8123-f9a9334646db",
+      "seed": 99633,
+      "width": 256,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "smeltery_celt",
+      "date": "2026-12-20",
+      "image": "12c55c19-1d54-4e03-ad27-b752c9b72328",
+      "seed": 99634,
+      "width": 256,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
     }
   ]
 }

@@ -848,7 +848,9 @@ func draw_house(cell: int, p: Vector2) -> void:
 	if site.get("ruined",false):
 		draw_texture_rect(RUINS,Rect2(p-Vector2(91,89),Vector2(182,129)),false)
 		if not site.has("cleared"):
-			Pen.icon(self,"chest",p+Vector2(-12,5),29)
+			# The same chest as in the treasure settings, closed, at four
+			# fifths of its size so that it sits among the stones.
+			Pen.cache(self,Pen.CHEST_ALONE,0,p+Vector2(-15,9),.8)
 			Pen.icon(self,"barrel",p+Vector2(9,8),22)
 		return
 	var active: bool = not site.paused and model.connected(cell)

@@ -1,0 +1,15 @@
+{
+  "generator": "PixelLab Pixflux and inpainting",
+  "date": "2026-12-20",
+  "style": "The three treasure settings at the buildings' pixel density (two picture pixels per world unit). Each backdrop was redrawn from the earlier code drawing doubled as starting image, with a Celtic workshop and the earlier finds as palette. The chest states share one box: the ajar, half and open lids are inpaintings of the closed chest's lid only.",
+  "requests": [
+    {"piece": "arch", "image": "845823cb-3104-48a2-8e08-2ac4b0229779", "seed": 99701, "width": 256, "height": 224, "method": "Pixflux from the earlier bell garden without its bell and chest, strength 130; its long chain was cleared so the bell hangs from the bracket under the lintel"},
+    {"piece": "reeds", "image": "faa0105d-29d0-4c3c-8972-19e7802d1809", "seed": 99716, "width": 256, "height": 224, "method": "Pixflux from the earlier reed bed without its chest, strength 130; six loose pixels cleared"},
+    {"piece": "ferry", "image": "72da1d3d-af6b-48b4-9c74-1089f788f604", "seed": 99717, "width": 256, "height": 224, "method": "Pixflux from the earlier ferry stones without their chest, strength 130"},
+    {"piece": "bell", "image": "d3def5fc-373c-4ba8-9ba6-86fdeb768573", "seed": 99718, "width": 64, "height": 72, "method": "Pixflux from the earlier code bell doubled, strength 80"},
+    {"piece": "chest-closed", "image": "8b0ae5c4-305a-4254-894a-605a0414f748", "seed": 99706, "width": 112, "height": 112, "method": "Pixflux from the earlier code chest doubled, strength 90"},
+    {"piece": "chest-ajar", "image": "380cd06b-dd0a-4f34-8564-cae4db0f9cf2", "seed": 99714, "width": 112, "height": 112, "method": "Inpainting of the closed chest's lid only"},
+    {"piece": "chest-half", "image": "fe6eb702-8da0-425a-800b-4dd43c36702c", "seed": 99715, "width": 112, "height": 112, "method": "Inpainting of the closed chest's lid only"},
+    {"piece": "chest-open", "image": "54dbf715-fb8c-4c03-9568-ddf10e638624", "seed": 99708, "width": 112, "height": 112, "method": "Inpainting of the closed chest's lid only"}
+  ]
+}

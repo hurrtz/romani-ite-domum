@@ -291,7 +291,9 @@
       "seed": 99503,
       "width": 284,
       "height": 228,
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "barracks-celt",
@@ -300,7 +302,38 @@
       "seed": 99504,
       "width": 300,
       "height": 264,
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 × 264 canvas"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 × 264 canvas",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
+    },
+    {
+      "piece": "quartermaster-celt",
+      "date": "2026-12-20",
+      "image": "2d5c3ee2-ea6a-4f2d-9033-382b7c0bf629",
+      "seed": 99626,
+      "width": 284,
+      "height": 228,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "barracks-celt",
+      "date": "2026-12-20",
+      "image": "f0e14fb9-9383-4e02-b502-d36559b12ffa",
+      "seed": 99622,
+      "width": 356,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn",
+      "used": false,
+      "note": "Still over the common medium width with its yard. Replaced on 2026-12-20."
+    },
+    {
+      "piece": "barracks-celt",
+      "date": "2026-12-20",
+      "image": "75c9a69c-34a8-4bfc-a6e9-907b5c216fc5",
+      "seed": 99732,
+      "width": 356,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced about its door as starting image (strength 300) with its own colours as palette, so that the code-drawn yard beside it stays within the common medium width; loose specks cleared, otherwise used as drawn"
     }
   ]
 }

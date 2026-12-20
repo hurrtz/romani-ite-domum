@@ -187,9 +187,11 @@
     },
     {
       "piece": "chest",
-      "image": "9629ae60-cdbb-523e-9422-fc218433c703",
-      "job": "66e08d79-e6b8-4a57-9171-6fc6f872b693",
-      "seed": 77411
+      "image": "35c67688-9563-49af-9c0d-48935336c780",
+      "job": "35c67688-9563-49af-9c0d-48935336c780",
+      "seed": 99721,
+      "note": "Replaced on 2026-12-20 to match the treasure chest of the finds. Earlier: image 9629ae60-cdbb-523e-9422-fc218433c703, job 66e08d79-e6b8-4a57-9171-6fc6f872b693, seed 77411.",
+      "method": "PixelLab Pixflux from the finds chest reduced to the icon as starting image (strength 220); a one-pixel dark outline is added in code like the other wares"
     },
     {
       "piece": "treaty",

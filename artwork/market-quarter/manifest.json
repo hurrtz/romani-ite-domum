@@ -532,7 +532,9 @@
       "width": 196,
       "height": 188,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
     },
     {
       "piece": "dairy-celt",
@@ -541,7 +543,9 @@
       "width": 272,
       "height": 268,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "oil-celt",
@@ -613,7 +617,9 @@
       "width": 268,
       "height": 272,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Still over the common medium width with its yard. Replaced on 2026-12-20."
     },
     {
       "piece": "saltern-celt",
@@ -622,7 +628,9 @@
       "width": 268,
       "height": 264,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "sandpit-celt",
@@ -631,7 +639,9 @@
       "width": 196,
       "height": 188,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
     },
     {
       "piece": "store-celt",
@@ -640,7 +650,9 @@
       "width": 280,
       "height": 272,
       "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
+      "used": false,
+      "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
       "piece": "stall-celt",
@@ -650,6 +662,71 @@
       "height": 264,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "claypit-celt",
+      "date": "2026-12-20",
+      "image": "f74feb1c-ebb8-4969-a2eb-f1bc0936d9ad",
+      "seed": 99612,
+      "width": 196,
+      "height": 188,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "sandpit-celt",
+      "date": "2026-12-20",
+      "image": "69d251f2-99e6-40de-babd-01dab3142288",
+      "seed": 99615,
+      "width": 196,
+      "height": 188,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "store-celt",
+      "date": "2026-12-20",
+      "image": "688ab642-73d2-4a8a-a828-e9bdedf3faad",
+      "seed": 99625,
+      "width": 280,
+      "height": 272,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "saltern-celt",
+      "date": "2026-12-20",
+      "image": "44c2de40-84e9-42ff-b640-3c87ab98c952",
+      "seed": 99632,
+      "width": 268,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn",
+      "used": false,
+      "note": "Still over the common medium width with its yard. Replaced on 2026-12-20."
+    },
+    {
+      "piece": "dairy-celt",
+      "date": "2026-12-20",
+      "image": "b1569c27-62d0-4f9d-a6d5-285ff2d3819c",
+      "seed": 99621,
+      "width": 272,
+      "height": 268,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "saltern-celt",
+      "date": "2026-12-20",
+      "image": "80fa0f13-7c6c-4970-a450-5c4bf8dfb471",
+      "seed": 99731,
+      "width": 268,
+      "height": 264,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced about its door as starting image (strength 300) with its own colours as palette, so that the code-drawn yard beside it stays within the common medium width; loose specks cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "press-celt",
+      "date": "2026-12-20",
+      "image": "b2c9c7bd-f169-47e2-a9a8-82e680d762c8",
+      "seed": 99733,
+      "width": 268,
+      "height": 272,
+      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced about its door as starting image (strength 300) with its own colours as palette, so that the code-drawn yard beside it stays within the common medium width; loose specks cleared, otherwise used as drawn"
     }
   ]
 }
