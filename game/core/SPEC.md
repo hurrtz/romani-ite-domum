@@ -267,3 +267,7 @@ One good can receive an early dispatch and early pickup on alternate turns. Keep
 **Decision · 2026-12-20.** Sending the last guard is legal. Empty beds at a newly built site alone do not start a war. Once a village comes under attack, it can send a soldier against an exposed garrison within marching distance. Reserve that route while the soldier is on it. Check the actual watch on arrival. A reinforcement can save the gate. Capture removes control of the post, its reach and its supply requests. Supplies still in the building fall to the occupier. Guards returning to a lost post retreat down its road to the nearest connected Hall. The village relinquishes its posts and their supplies on defeat or agreement.
 
 An occupied fort or citadel can be armed for timber, boards and iron. Fetch construction materials and stone through normal roads. An engine fires on a visible hostile position within 13 plots. Each shot costs one stone. Resolve hit or miss after flight. Both sides can bombard, and a hit on an empty garrison transfers it to the attacker.
+
+## A second order on the slipway
+
+**Decision · 2026-12-20.** Order a rowing boat for one connected fishing hut from either end. Set aside the current stage of the Skylark and resume at exactly the same progress afterwards. The same three people use two logs and four planks over twelve work seconds. A new light hull reduces a fishing trip from 18 to 15 work seconds from the next departure. One boat per hut. No orders or material use without the player.

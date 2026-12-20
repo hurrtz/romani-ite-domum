@@ -280,3 +280,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 **Decision · 2026-12-18.** Scale the wings and upper storeys of [each elevation](elevation.mjs) around a fixed human-sized entrance. Sample the source backwards and project all attachments forwards with the same two slopes. Check the pulley, kiln mouth, firing range and mine bucket against the new positions, including [positional sound](../game/view/metal_test.gd). Allow extra clearance on the [well sheet](waterworks.mjs) so the worker and the bucket can reach both the trough and the full-height crossbeam.
 
 **Decision · 2026-12-18.** Draw open stands in the [smithy](toolsmith.mjs) and leave the [joinery rack](armoury.mjs) available for the completed order. The selected tool comes from inventory and the common street sprite. Leave the grip, hammer and transfer positions in the animated work sheet.
+
+## Open boats
+
+**Decision · 2026-12-20.** Leave the skiff free of rigging. In the [fleet generator](fleet.mjs) draw the far oar behind the seated fisher and the near blade over the planking, alternating the drive and feathered recovery. Use the same hull on the slip and at sea. Keep the sails on traders and the Skylark.

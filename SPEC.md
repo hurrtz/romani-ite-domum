@@ -168,3 +168,7 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 ## Fire and clearance
 
 **Decision · 2026-12-20.** Destroy removes a building from service and from the scene at once. A burning plot takes two minutes to burn down, then three to cool at normal speed. Respect active trips, guarded land and the last home. Cancelling untouched ground leaves no wreckage.
+
+## Fishing boats
+
+**Decision · 2026-12-20.** Every fishing hut has a basic rowing boat. Keep the early food supply independent of the late charter. Once a shipyard opens, let it build a faster boat for each hut as a second line of work.

@@ -339,3 +339,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 ## Fire and evacuation
 
 **Decision · 2026-12-20.** [Fire](fire.gd) saves one ignition tick and size source per scorched plot. Expire this independent obstacle on the simulation clock. Keep only the closing transport and household records until committed trips and connected salvage finish. Separate the timers so an empty hut burns as long as a warehouse. See [fire scenarios](fire_test.gd).
+
+## Rowboat orders
+
+**Decision · 2026-12-20.** [Rowboats](rowboats.gd) links the shipyard to the chosen hut while they exist. A stored stage progress keeps the ship intact across suspension, recall, save and reload. The hut changes boats between batches to avoid a jump in position. No extra marine trade inventory. Check [the yard](rowboats_test.gd).

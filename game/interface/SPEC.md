@@ -160,3 +160,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Destroy
 
 **Decision · 2026-12-20.** Name the destructive action and warn about the unusable plot before confirming. Clicking embers reports how long until the ground clears. A building flag also names the buildings it will destroy.
+
+## Boatbuilding
+
+**Decision · 2026-12-20.** Order from a specific fishing hut or let the shipyard choose the nearest eligible one. Name the cost and benefit, indicate the order on both panels, and allow cancellation at the yard.
