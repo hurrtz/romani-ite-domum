@@ -25,6 +25,10 @@ func run() -> void:
 		var walked := false
 		var paired := false
 		for j in 1600:
+			if walked and lifted and not town.s.fortified:
+				for road in town.s.carriers:
+					if town.Posts.road(town.s,road) and road.line.has(b):
+						for sample in town.Relay.Use.WINDOW:town.Relay.Use.sample(town,road,true)
 			town.advance()
 			for p in town.s.carriers:
 				if not p.loaded or p.line.size()<3 or town.s.freight[p.job].good!=good:
@@ -38,7 +42,7 @@ func run() -> void:
 				game.magnification = 3.2
 				game.center = game.world.life.person_pos(p,town,0.0)
 				if p.mule:
-					assert(count==1)
+					assert(count==0)
 					if p.extra>=0 and hauling:
 						assert(p.get("harness",false)==bool(i%2))
 						await frame(good+"-pair")

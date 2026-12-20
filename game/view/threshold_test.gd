@@ -5,7 +5,7 @@ const Door=Life.Doors
 const Haul=Life.Haul
 
 # Inspect a whole working morning, including callers from different
-# households, both directions on a loaded road and the driver's return.
+# households, both directions on a loaded road and a mule's delivery.
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
@@ -20,6 +20,7 @@ func run() -> void:
 	var deliveries:={}
 	var thresholds:={}
 	var checked:={}
+	var pack:=false
 	var visits:=0
 	var life=game.world.life
 	for t in 1300:
@@ -58,6 +59,15 @@ func run() -> void:
 				visits+=1
 		for p in s.carriers:
 			if not p.has("staff"):continue
+			if p.mule:
+				var stance:=Life.stance(p,town,0.)
+				assert(not p.staff and stance.feet.is_empty() and Haul.inside(s,p,0.)<0)
+				if p.has("trip") and p.job<0 and not pack:
+					assert(stance.animal.is_finite())
+					pack=true
+					game.center=stance.animal
+					await frame("mule-sill")
+				continue
 			assert(p.staff.size()==1)
 			var who:=Haul.inside(s,p,0.)
 			var types:=str(p.staff.size())+("-pack" if p.mule else "")+("-out" if p.loaded else "-in")
@@ -87,13 +97,13 @@ func run() -> void:
 		if shot and not checked.has(shot):
 			checked[shot]=true
 			if shot not in deliveries:await frame(shot)
-			if shot in ["tools","1-out","1-in","1-pack-in"]:
+			if shot in ["tools","1-out","1-in"]:
 				await restore_shot(shot,shot+"-again")
-		if deliveries.size()==3 and deliveries.values().all(func(id):return id==-1) and visits>=3:break
+		if pack and deliveries.size()==2 and deliveries.values().all(func(id):return id==-1) and visits>=3:break
 	# Only the spur picks up inside. Mules serve flag-to-flag roads
 	# and cross a doorway on the final delivery step only.
-	assert(stepped and visits>=3 and deliveries.size()==3,str([stepped,visits,deliveries]))
-	assert(deliveries.has_all(["1-out","1-in","1-pack-in"]))
+	assert(stepped and visits>=3 and pack and deliveries.size()==2,str([stepped,visits,deliveries]))
+	assert(deliveries.has_all(["1-out","1-in"]))
 	for key in deliveries:
 		assert(checked.has(key+"-back"),key)
 	print("PASS %d equipped residents, %d workshop threshold steps, pickup on foot and delivery on foot and with a mule" % [stepped.size(),visits])

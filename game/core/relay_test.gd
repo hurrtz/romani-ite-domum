@@ -59,7 +59,7 @@ func _init() -> void:
 			if q.aboard and q.runner<0: waiting=waiting or sim.sections.flags.has(q.path[q.cursor])
 			if q.runner<0: continue
 			var p: Dictionary=s.carriers[q.runner]
-			assert(key in [p.job,p.extra] and p.staff.size()==1)
+			assert(key in [p.job,p.extra] and p.staff.size()==(0 if p.mule else 1))
 			if key==first_id: stops[p.badge]=true
 			if p.line.size()<4 or p.job!=key: continue
 			var stage: String=""

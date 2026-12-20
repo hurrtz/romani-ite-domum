@@ -64,7 +64,7 @@ func _init() -> void:
 		if not p.has("staff"):
 			if p.runs:break
 			continue
-		assert(p.staff==p.crew and p.crew.size()==1 and Trains.travelling(p).size()==3)
+		assert(p.staff.is_empty() and s.people[p.crew[0]].phase=="ready" and p.crew.size()==1 and Trains.travelling(p).size()==3)
 		var store:=Store.new(s)
 		assert(store.count(next)==6)
 		if p.job>=0:

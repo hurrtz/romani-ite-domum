@@ -81,7 +81,7 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 		var q:Dictionary=s.freight[first]
 		if q.runner<0 or not is_same(s.carriers[q.runner],line):continue
 		if not route:route=line.staff.duplicate()
-		assert(route==line.staff and route.size()==1)
+		assert(route==line.staff and route.size()==(0 if mule else 1))
 		assert(line.has("trip") and Store.target(line.trip,line.forward)==to)
 		if not line.loaded:continue
 		if q.cursor==q.path.size()-2:

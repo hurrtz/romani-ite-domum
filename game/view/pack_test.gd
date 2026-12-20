@@ -26,6 +26,7 @@ func run() -> void:
 		game.replace_game(sim,G.pos(start),3.2)
 		game.set_speed(0)
 		var p: Dictionary = sim.s.carriers.filter(func(c):return c.line.has(start) and c.line.has(dest)).front()
+		for sample in sim.Relay.Use.WINDOW:sim.Relay.Use.sample(sim,p,true)
 		var keeper: int=-1
 		var phases := {}
 		var angles := {}
@@ -36,9 +37,8 @@ func run() -> void:
 				var stance:=Life.stance(p,sim,0.)
 				var direction:=Life.road_direction(p,0.)*(1 if p.velocity>=0 else -1)
 				var rig:=Pack.pose(sim,p,direction,stance.centre-stance.animal,0.)
-				var palm: Vector2=stance.centre.round()+rig.hand*Vector2(rig.flip,1)*Pack.Pen.Frames.SMALL
-				var ring:=Pack.anchor(stance.animal,rig,rig.ring)
-				assert(ring.distance_to(palm)<48)
+				assert(not p.staff and not stance.feet and stance.centre==stance.animal)
+				assert(p.crew and sim.s.people[p.crew[0]].phase!="carry")
 				if p.velocity: angles[rig.row]=true
 				continue
 			var animal: Dictionary=sim.s.mules[p.pack]
@@ -83,5 +83,5 @@ func run() -> void:
 		assert(game.sim.PackTrains.limit(game.sim,game.sim.Posts.of(s,keeper).id,0)=="")
 		assert(not Life.Errands.care(s,s.people[keeper],0.))
 	assert(touched>=192 and max_gap<3.0)
-	print("PASS harness, rein, idle handler, %d touches within %.2f pixels of the moving muzzle, all sides and reload"%[touched,max_gap])
+	print("PASS independent mule, harness, resting worker, %d touches within %.2f pixels of the moving muzzle, all sides and reload"%[touched,max_gap])
 	await finish()

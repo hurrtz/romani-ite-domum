@@ -47,7 +47,7 @@ func _init() -> void:
 		if q.runner<0: continue
 		var lane: Dictionary=s.carriers[q.runner]
 		if lane.loaded and lane.has("pack") and lane.velocity:
-			assert(mule.phase=="carry" and lane.staff.size()==1)
+			assert(mule.phase=="carry" and lane.staff.is_empty())
 			moving=true
 			break
 	assert(moving)

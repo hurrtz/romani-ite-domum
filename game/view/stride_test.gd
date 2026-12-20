@@ -51,7 +51,7 @@ func _init() -> void:
 			if not p.has("staff"): continue
 			if p.get("called",-1)==town.s.tick or p.job<0 and p.wait==1:
 				transitions+=1
-			assert(p.staff.size()==1)
+			assert(p.staff.size()==(0 if p.mule else 1))
 			if not p.mule and p.loaded and p.wait:
 				var good:String=town.s.freight[p.job].good
 				turns[good]=turns.get(good,0)+1
