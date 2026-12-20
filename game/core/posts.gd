@@ -6,8 +6,6 @@ const FlagStore = preload("flag_store.gd")
 const G = Residents.G
 const Trades = Residents.Trades
 const AUTO := -1
-const QUIET := 175
-const REST := 60
 
 # One carrier serves a working stretch. A doorstep is its own short
 # route, so the adjacent carrier can keep a job in progress.
@@ -56,13 +54,12 @@ static func waiting(s: Dictionary, lane: Dictionary, cell := -1) -> Array:
 	return result
 
 static func depart(town, lane: Dictionary, id: int) -> void:
-	var people: Dictionary=town.s.people
-	Residents.recall(town,people[id])
-	people[id].erase("rank")
-	people[id].erase("stood")
-	# Until home, remember the road whose verge the walk began on.
-	if people[id].phase=="back":
-		people[id].road=lane.badge
+	var worker: Dictionary=town.s.people[id]
+	Residents.recall(town,worker)
+	worker.erase("rank")
+	worker.erase("stood")
+	if worker.phase=="back":
+		worker.road=lane.badge
 	lane.crew.erase(id)
 
 # After the roads change, whoever was left without a place on the
@@ -95,64 +92,25 @@ static func base(s: Dictionary, p: Dictionary, _q: Dictionary) -> int:
 		return s.mules[p.pack].site
 	return station(p) if road(s,p) else p.line.front()
 
-static func hire(town, pool, lane: Dictionary) -> void:
-	var s: Dictionary=town.s
+# A Hall issues the person, even for an empty lane. Keep this identity
+# until the return walk ends. A cut may still need a last delivery.
+static func hire(town, lane: Dictionary) -> void:
 	if lane.crew:return
 	var cell:=station(lane)
-	if not lane.has("finishing") and town.closing and (town.Roadworks.crosses(town.closing,lane.line) or not town.open_trip(town.depot(cell),cell)):
-		return
 	if not town.linked.has(cell):return
-	pool.finishing=lane.has("finishing")
-	lane.crew=pool.call_up(town,cell,[Trades.CARRIER],"flag")
-	pool.finishing=false
-
-# Hands that stand idle on an automatic road move on to the road that
-# needs them, the nearest first: walking home and being called out
-# again cost a growing town a fifth of its carrying. They rest beside
-# their own road first, because a workshop's next load is soon there.
-# Door hands go home instead, and nobody changes roads without a walk:
-# whoever already stands on the other road stays with their own.
-static func lend(town, lane: Dictionary) -> void:
-	var s: Dictionary=town.s
-	var cell:=station(lane)
-	if not town.linked.has(cell):
-		return
-	if not lane.has("finishing") and town.closing and (town.Roadworks.crosses(town.closing,lane.line) or not town.open_trip(town.depot(cell),cell)):
-		return
-	if not lane.crew:
-		var from := {}
-		var pick := -1
-		var gap := 0
-		for other in s.carriers:
-			if other.id==lane.id or other.need>0 or other.has("staff") or s.tick-other.last<REST or not road(s,other):
-				continue
-			for id in other.crew:
-				var person: Dictionary=s.people[id]
-				if person.phase!="ready" or lane.line.has(person.site):
-					continue
-				var steps: int=town.route(person.site,cell).size()
-				if steps<2 or (pick>=0 and steps>=gap):
-					continue
-				from=other
-				pick=id
-				gap=steps
-		if pick<0:
+	var hall:int=town.depot(cell)
+	if town.closing and not lane.has("finishing"):
+		var cut:Dictionary=town.closing
+		if cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()) or not town.open_trip(hall,cell):
 			return
-		from.crew.erase(pick)
-		var mover: Dictionary=s.people[pick]
-		# The walk over begins where they stood beside the road they leave.
-		mover.road=from.badge
-		mover.stood=mover.seat
-		mover.seat=0
-		mover.erase("rank")
-		lane.crew.append(pick)
+	var id:=Residents.create(town.s,hall)
+	town.s.people[id].hall_hand=true
+	Residents.send(town,id,Trades.CARRIER,"flag",cell,0)
+	lane.crew=[id]
 
-# Choose the oldest consignment that can reserve space at its next stop.
-# Calls to the same road share a single resident, regardless of load.
-static func staff(town, pool) -> void:
+static func staff(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
-	var queue := {}
 	var calls := {}
 	var stores:=FlagStore.new(s)
 	for lane in s.carriers:
@@ -170,7 +128,6 @@ static func staff(town, pool) -> void:
 		if town.Roadworks.affected(town.closing,q):
 			lane.finishing=true
 		lane.last=s.tick
-		queue[lane.id]=true
 		# The oldest load decides where a free crew goes next.
 		if not calls.has(lane.id) and not p.has("staff"):
 			var spot:=base(s,p,q)
@@ -179,20 +136,13 @@ static func staff(town, pool) -> void:
 					if not waiting(s,lane,stop).is_empty():
 						spot=stop
 			calls[lane.id]=[spot,1]
-	for index in queue:
-		var lane: Dictionary=s.carriers[index]
-		if not lane.crew:lend(town,lane)
-	pool.hold()
-	var tight: bool=pool.all.size()<5
 	for lane in s.carriers:
+		if lane.has("former_team"):reduce(town,lane)
 		for id in lane.crew.duplicate():
 			var person: Dictionary=s.people[id]
-			if person.phase in ["ready","out"] and (s.sites[person.home].closing or pool.recall.has(id)):
+			if not person.has("hall_hand") and person.phase in ["ready","out"]:
 				depart(town,lane,id)
-		if lane.has("former_team"):reduce(town,lane)
-		if not lane.need and s.tick-lane.last>=(12 if tight else QUIET):trim(town,lane,0)
-	for index in queue:
-		hire(town,pool,s.carriers[index])
+		hire(town,lane)
 	settle(town,calls)
 
 # Along its own road a crew always has a way to walk.

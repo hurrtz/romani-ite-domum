@@ -74,16 +74,22 @@ static func settle(s: Dictionary, cell: int) -> void:
 		return
 	b.family=[]
 	for i in capacity(b):
-		var id: int = s.next_person
-		s.next_person += 1
-		b.family.append(id)
-		s.people[id]={"id":id,"home":cell,"trade":"","tool":"","phase":"idle","duty":"",
-			"site":-1,"seat":-1,"role":"","path":[],"position":0.0,"since":s.tick}
+		b.family.append(create(s,cell))
+
+static func create(s:Dictionary, cell:int) -> int:
+	var id:int=s.next_person
+	s.next_person+=1
+	s.people[id]={"id":id,"home":cell,"trade":"","tool":"","phase":"idle","duty":"",
+		"site":-1,"seat":-1,"role":"","path":[],"position":0.0,"since":s.tick}
+	return id
 
 static func name_of(s: Dictionary, id: int) -> String:
 	return Communities.citizen(s.culture,id)
 
 static func home(s: Dictionary, p: Dictionary) -> void:
+	if p.has("hall_hand"):
+		s.people.erase(p.id)
+		return
 	p.phase="idle"
 	p.erase("work_at")
 	p.erase("return_step")

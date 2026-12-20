@@ -693,7 +693,7 @@ func advance() -> void:
 		Expedition.offer_scout(self,pool)
 		for flag in s.get("patrols",{}):Patrol.offer(self,pool,flag)
 		Assignments.hire(self,pool)
-		Posts.staff(self,pool)
+		Posts.staff(self)
 	walk()
 	Roadworks.finish(self)
 	for cell in s.sites:

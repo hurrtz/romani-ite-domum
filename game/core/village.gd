@@ -260,6 +260,12 @@ func depot(cell:int) -> int:
 			best=cost
 	return closest
 
+func population() -> int:
+	var total:=0
+	for b in s.sites.values():
+		if b.has("family"):total+=b.family.size()
+	return total
+
 func hall_stock(good:String) -> int:
 	var total:=0
 	for hall in G.halls(s):

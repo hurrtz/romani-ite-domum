@@ -10,7 +10,7 @@ const G=Citizen.G
 const PAGE:=10
 const DRAWER:=42
 const CHEST_LABELS:=["Village tools","Fair tools"]
-const GROUPS:=["Everyone","At home","Transport","Work","Guard"]
+const GROUPS:=["Residents","At home","Transport","Work","Guard"]
 var house:=-1
 var tab:=0
 var page:=0
@@ -78,18 +78,20 @@ func draw(on) -> void:
 func register(on, x: float,y: float) -> void:
 	var s: Dictionary=on.sim.s
 	var ids: Array=s.sites[house].family if house>=0 else s.people.keys()
-	var counts:=[ids.size(),0,0,0,0]
+	var counts:=[0,0,0,0,0]
 	var rows:=[]
 	for id in ids:
 		var category:=group(s.people[id])
 		counts[category]+=1
-		if not tab or tab==category: rows.append(id)
+		var resident:bool=not s.people[id].has("hall_hand")
+		if resident:counts[0]+=1
+		if (not tab and resident) or tab==category: rows.append(id)
 	for i in GROUPS.size():
 		var label: String="%s  ·  %d"%[GROUPS[i],counts[i]]
 		on.button(Rect2(x+186*i,y+79,180,40),label,"people/"+str(i),i==tab,"","",16)
 	pages=maxi(1,ceili(float(rows.size())/PAGE))
 	page=clampi(page,0,pages-1)
-	for col in [["RESIDENT",11],["TRADE",239],["TOOL",443],["CURRENT TASK",498],["PLACE",712]]:
+	for col in [["NAME",11],["TRADE",239],["TOOL",443],["CURRENT TASK",498],["PLACE",712]]:
 		on.write(col[0],x+col[1],y+150,13,on.FAINT,on.heavy)
 	for i in PAGE:
 		var n:=page*PAGE+i
@@ -114,7 +116,7 @@ func register(on, x: float,y: float) -> void:
 		on.write(here,at.x+712,at.y+28,15,on.FAINT)
 	if rows.is_empty():
 		on.centered("No residents in this group.",Rect2(x,y+358,924,40),19,on.IVORY)
-	var about:="%d homes  ·  %d people  ·  %d available at home"%[s.sites.values().filter(func(b):return b.has("family")).size(),ids.size(),counts[1]]
+	var about:="%d homes  ·  %d people  ·  %d available at home"%[s.sites.values().filter(func(b):return b.has("family")).size(),counts[0],counts[1]]
 	if house>=0: about="%d residents  ·  %d at home  ·  %d away"%[ids.size(),counts[1],ids.size()-counts[1]]
 	on.write(about,x,y+666,17,on.GOLD,on.heavy)
 	on.write("Use the filters to check staffing and available trades.",x,y+698,15,on.FAINT)

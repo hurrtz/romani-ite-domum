@@ -295,7 +295,6 @@ static func offer_scout(town,pool) -> void:
 	if m.get("scout")!=-1:return
 	var crew:Array=pool.call_up(town,m.post,["Scout"],"recovery")
 	if crew:m.scout=crew[0]
-	else:pool.await_crew(["Scout"])
 
 static func progress(s:Dictionary) -> String:
 	var m:Dictionary=s.mission

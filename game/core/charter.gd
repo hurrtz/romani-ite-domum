@@ -177,7 +177,7 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 		return "Already being cleared"
 	if Fair.locked(s,cell):return "Wait for the fair to finish"
 	if b.has("family"):
-		if s.people.size()<=b.family.size():
+		if population()<=b.family.size():
 			return "Keep one home for your residents"
 		for id in b.family:
 			if s.people[id].phase=="watch":
@@ -241,6 +241,7 @@ func finish_salvage() -> void:
 		if not waiting:
 			for index in sections.ends.get(cell,[]):
 				var lane: Dictionary=s.carriers[index]
+				for id in lane.crew.duplicate():Posts.depart(self,lane,id)
 				if lane.has("pack"): PackTrains.release(self,lane)
 			Residents.depart(s,b)
 			s.sites.erase(cell)

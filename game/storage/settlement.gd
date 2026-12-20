@@ -64,6 +64,8 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return false
 	if not p.get("trade") is String or not p.get("tool") is String or not p.get("duty") is String:
 		return false
+	if p.has("hall_hand") and (not p.hall_hand is bool or not p.hall_hand or not G.hall(s,p.home) or p.duty!="flag" or p.trade or p.seat!=0):
+		return false
 	if p.has("trips") or p.has("last_trip"):
 		if not p.get("trips") is int or p.trips<=0 or p.trips>s.tick or not Transport.receipt(s,p.get("last_trip")):
 			return false
@@ -168,7 +170,9 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		var jobs:=Assignments.jobs(b)
 		if b.crew.size()!=jobs.size() and (b.crew.size()!=1 or (b.ready and b.kind!="barracks")):return false
 		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
-	return not seen.is_empty() and seen.size()==s.people.size()
+	for id in s.people:
+		if seen.has(id)==s.people[id].has("hall_hand"):return false
+	return not seen.is_empty()
 
 # Every stretch carries its own crew. Only a road between two flags
 # takes a number from the player. A doorstep stays automatic.

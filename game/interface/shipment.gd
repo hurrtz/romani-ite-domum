@@ -129,7 +129,7 @@ static func delay(town, id: int) -> Dictionary:
 	if p.has("staff") or p.wait: return {}
 	var ready: int=town.Posts.waiting(s,p).size()
 	if not ready:
-		return {"title":"Waiting for carrier","detail":"One resident needed","cell":base,"action":"Inspect road"}
+		return {"title":"Waiting for carrier","detail":"Sent from the Hall","cell":base,"action":"Inspect road"}
 	return {}
 
 func draw(on) -> void:

@@ -65,7 +65,6 @@ static func offer(town,pool,flag:int) -> void:
 	var crew:Array=pool.call_up(town,flag,jobs,"field")
 	if not crew:
 		trip.problem=pool.problem
-		pool.await_crew(jobs)
 		return
 	trip.problem=""
 	trip.person=crew[0]

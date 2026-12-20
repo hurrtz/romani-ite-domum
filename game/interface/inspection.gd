@@ -84,7 +84,7 @@ static func details(sim, cell: int) -> String:
 		"wharf": return sim.order().name + "   ·   "+Book.label(sim.order().bring)
 		"yard":
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
-		"hall": return "%d residents   ·   %d deliveries" % [sim.s.people.size(),sim.s.deliveries]
+		"hall": return "%d residents   ·   %d deliveries" % [sim.population(),sim.s.deliveries]
 		"store":
 			if not b.stocking:
 				return "Returns spare goods to the Hall."

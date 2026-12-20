@@ -8,12 +8,8 @@ const G = Residents.G
 # from the pool only after finding a complete crew for one assignment.
 var supply:={}
 var all:=[]
-var relief:=[]
-var recall:={}
-var vacancies:=0
 var problem:=""
 var missing:=""
-var finishing:=false
 
 func _init(s: Dictionary) -> void:
 	supply=s.equipment.duplicate()
@@ -22,8 +18,6 @@ func _init(s: Dictionary) -> void:
 			all.append(p.id)
 		var kit:=Residents.held(p)
 		if kit:supply[kit]-=1
-	for lane in s.carriers:
-		if not lane.has("staff"):relief.append_array(lane.get("crew",[]))
 
 func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 	var best := G.COUNT*10
@@ -34,9 +28,7 @@ func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 		var cell: int = town.s.people[id].home
 		if not town.connected(cell):
 			continue
-		# Only the crews completing an existing delivery may take a
-		# closing road. Avoid sending a replacement through the cut.
-		if town.closing and not finishing and not town.open_trip(cell,dest):
+		if town.closing and not town.open_trip(cell,dest):
 			continue
 		var time: int = town.journey(cell,dest).time
 		if time<best:
@@ -63,17 +55,6 @@ func choose(town, cell:int, jobs:Array) -> Array:
 			return []
 		picks.append(id)
 	return picks
-
-# Reserve enough idle residents for an entire waiting crew. Call people
-# off automatic roads only when tools are available to put them to work.
-func await_crew(jobs:Array) -> void:
-	if not missing:vacancies=maxi(vacancies,jobs.size())
-
-func hold() -> void:
-	var short:=vacancies-all.size()
-	all=all.slice(vacancies)
-	if short>0:
-		for id in relief.slice(0,short):recall[id]=true
 
 func call_up(town, cell:int, jobs:Array, duty:String, seat:=0) -> Array:
 	var crew:=choose(town,cell,jobs)

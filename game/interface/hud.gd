@@ -120,7 +120,7 @@ func top() -> void:
 		var number: int = totals.get(icon, 0)
 		var title: String = Book.GOODS.get(icon, "")
 		if icon == "person":
-			number = sim.s.people.size()
+			number = sim.population()
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
 			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
 		else:

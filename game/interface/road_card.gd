@@ -191,8 +191,8 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+26,15,on.IVORY,on.heavy,on.L,155)
 		on.write(state,x+201,row.position.y+26,14,on.MINT,on.normal,on.R,103)
 	else:
-		on.write("Waiting for a carrier" if lane.need else "Quiet road  ·  Carrier off duty",x+12,row.position.y+26,15,on.FAINT)
-	var tip:="More traffic widens this path for a mule. One carrier comes from home when goods are waiting."
+		on.write("Awaiting Hall carrier" if sim.linked.has(lane.line.front()) else "No route to a Hall",x+12,row.position.y+26,15,on.FAINT)
+	var tip:="More traffic widens this path for a mule. Each road has its own Hall carrier."
 	if cap==1:tip="One mule can take two goods. Heavy traffic paves the entire stretch for two more mules."
 	elif cap==3:tip="Each mule can carry two goods to the same stop. Spare mules walk back to the Hall."
 	if not sim.linked.has(lane.line.front()):tip="Reconnect this road to the Hall."

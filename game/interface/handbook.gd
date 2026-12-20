@@ -35,7 +35,7 @@ const LESSONS := [
 	],
 	[
 		["hall","road","Plan the handoffs","Choose Build road at a flag. Click turns and right-click to undo. Join a road or flag, or press F to finish. A flag holds eight goods. Carriers take the last load straight to the door."],
-		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Quiet roads send idle carriers home. In the ledger, choose a good to give it priority on alternate turns."],
+		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Hall carriers stay even on quiet roads. In the ledger, choose a good to give it priority on alternate turns."],
 		["stable","mule","Put mules to work","Traffic widens paths for one mule and paves busy roads for three. Each mule takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
