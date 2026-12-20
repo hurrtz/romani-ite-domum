@@ -374,8 +374,7 @@ func _process(delta: float) -> void:
 	if modal=="new":
 		free_play.clock += delta
 	if front:
-		welcome.clock += delta
-		daybreak.render(size,welcome.clock)
+		daybreak.render(size)
 		sound.dance.stop()
 		sound.mix_frame(delta,false,modal!="title",0.0)
 		hud.queue_redraw()

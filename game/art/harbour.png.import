@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdc3244u20f4l"
-path="res://.godot/imported/headland.png-43e7b26bcf02db820d1ca51234a53ba0.ctex"
+uid="uid://bdtsu2ahi7xkb"
+path="res://.godot/imported/harbour.png-06154f7533146d21d646878c0328b8bf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/headland.png"
-dest_files=["res://.godot/imported/headland.png-43e7b26bcf02db820d1ca51234a53ba0.ctex"]
+source_file="res://art/harbour.png"
+dest_files=["res://.godot/imported/harbour.png-06154f7533146d21d646878c0328b8bf.ctex"]
 
 [params]
 

@@ -151,3 +151,7 @@ flowchart LR
 ## Draft endpoints
 
 **Decision · 2026-12-20.** [Road card](road_card.gd) presents an unflagged end at the last accessible cell, keeping the route and preview visible. A new junction can finish or undo, never bypass the intersection. Continue leaves a free tip in the draft. Only a confirmed flag or an existing flag commits the route through the simulation and selects the stop. [Check input and stale routes](road_plan_test.gd) and [both screen axes](../view/avenues_test.gd).
+
+## First screen
+
+**Decision · 2026-12-20.** Draw the [title](welcome.gd) in two rows of Roman capitals over the shaded part of the fixed illustration. Reserve the full-width choices for the last settlement, campaign and free play. Smaller rows share the existing hit registry and advertise their keyboard shortcuts. Long save labels are shortened on screen without changing the saved name. Verify fresh, continued and protected starts with the [launch scenarios](../storage/launch_test.gd).

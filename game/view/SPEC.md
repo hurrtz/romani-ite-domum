@@ -80,7 +80,7 @@ Watch the hunter kneel over tracks, look up, draw the bow from the Hall and shoo
 
 ## Title
 
-Keep the harbour, two travellers and light visible on the opening screen. Render the rising tide, signal, ships and cloth on their own clock. A title screen must run without a saved settlement.
+Keep the harbour light and the square sail in view on the still [opening illustration](../art/harbour.png). The title and actions occupy the pine shade on the left. A title screen must run without a saved settlement.
 
 ## Landscapes
 

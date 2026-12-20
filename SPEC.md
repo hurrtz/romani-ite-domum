@@ -176,3 +176,7 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 ## Regional woodland
 
 **Decision · 2026-12-20.** Pick tree families for the whole island, then stands and matching ground cover for each locality. Keep a tree consistent as it grows, falls and is replanted. Map resources, reach and save compatibility do not depend on the picture.
+
+## A quiet title page
+
+**Decision · 2026-12-20.** Open Romani ite domum on one original, fixed harbour illustration. Keep people and machinery in motion on the island itself. The illustration stays still under the title, pointer focus, and front menus. Preserve keyboard commands and safe autosave handling.

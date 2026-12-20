@@ -10,7 +10,7 @@ fs.mkdirSync(scratch,{recursive:true})
 const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
 const expected = path.join(root,'game/art')
 const generated = path.join(work,'game/art')
-const sources = ['armoury','bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','daybreak','drill','finds','fleet','shipbuilding','stoneyard','plots','felling','fittings','embers','coining','wash','toolsmith','ingots','winder','forester','grist','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','longshore','materials','nature','thickets','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','porters','icon']
+const sources = ['armoury','bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','lettering','drill','finds','fleet','shipbuilding','stoneyard','plots','felling','fittings','embers','coining','wash','toolsmith','ingots','winder','forester','grist','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','longshore','materials','nature','thickets','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','porters','icon']
 if (process.argv[2] === '--list') {
   fs.rmdirSync(work)
   console.log(sources.join('\n'))
@@ -24,6 +24,11 @@ try {
     })
   }
   const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n.endsWith('_atlas.gd') || n==='equipment.gd' || n==='sockets.gd' || n==='scaffold_layout.gd' || n==='rungs.gd' || n==='crowns.gd' || n==='hands.gd' || n==='tether.gd' || n==='holds.gd'))
+  // The cover is the original illustration. Only its letters are generated.
+  const cover = fs.readFileSync(path.join(expected, 'harbour.png'))
+  const digest = require('node:crypto').createHash('sha256').update(cover).digest('hex')
+  if (digest !== '7f3918fe00ccb04cb8aab6f5a431cf2f292c776b6add09c139ee1b66603292dc') throw Error('Unexpected harbour illustration')
+  names.delete('harbour.png')
   for (const name of fs.readdirSync(generated)) {
     const file = path.join(expected,name)
     if (!names.delete(name) || !fs.readFileSync(file).equals(fs.readFileSync(path.join(generated,name)))) {

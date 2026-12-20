@@ -10,7 +10,6 @@ const ALLOWED := [
 	"audio","music","effects","voices","captions","listen","volume"
 ]
 var current := {}
-var clock := 0.0
 var cursor := 0
 var entries := []
 
@@ -40,7 +39,6 @@ func open(game) -> void:
 	game.save_issue = ""
 	game.message_left = 0.0
 	cursor = 0
-	clock = 0.0
 	list_actions()
 
 func list_actions() -> void:
@@ -78,43 +76,61 @@ func press(game, code: int) -> void:
 		KEY_L: game.act("saves")
 		KEY_A: game.act("audio")
 
+const KEYS:={"campaign":"C","new":"F","saves":"L","help":"F1","audio":"A"}
+
 func option(on, item: Array, box: Rect2, focus: bool) -> void:
-	var major: bool = item[2]!=""
-	var hovered: bool = on.register(box,item[0])
-	var active: bool = hovered or focus
-	var base := Color("834323") if active else Color("1e4147") if major else Color("122d32")
-	on.plate(box,on.GOLD if active else on.LINE if major else Color("2c5050"))
-	on.plate(box.grow(-1),base)
-	var start := box.position
+	var major:bool=item[2]!=""
+	var hovered:bool=on.register(box,item[0])
+	var active:bool=hovered or focus
+	var start:=box.position
+	var cy:=box.get_center().y
+	var colour:Color=on.GOLD if active else on.IVORY
+	if major or active:
+		on.plate(box,on.GOLD if active else Color("56716a"),6)
+		on.plate(box.grow(-1),Color("823b25") if active else Color("1b3d42"),6)
+		on.draw_line(start+Vector2(7,3),Vector2(box.end.x-7,start.y+3),Color("ffbb6e88") if active else Color("96d3c235"))
 	if major:
-		var culture: int = current.get("culture",0) if item[0]=="continue" else 0 if item[0]=="campaign" else 2
-		Pen.miniature(on,item[3],culture,Rect2(start+Vector2(12,5),Vector2(64,65)))
-		on.write(item[1],start.x+93,start.y+33,23,on.IVORY,on.display)
-		on.write(item[2],start.x+94,start.y+58,16,on.IVORY if active else on.FAINT)
-		on.draw_line(start+Vector2(5,2),Vector2(box.end.x-5,start.y+2),on.BRASS if active else on.LINE)
+		var culture:int=current.get("culture",0) if item[0]=="continue" else 0 if item[0]=="campaign" else 2
+		Pen.miniature(on,item[3],culture,Rect2(start+Vector2(13,6),Vector2(65,65)))
+		on.write(item[1],start.x+93,cy-5,24,on.IVORY,on.display)
+		var subtitle:String=item[2]
+		if on.length_of(subtitle,16)>box.size.x-107:
+			while subtitle and on.length_of(subtitle+"…",16)>box.size.x-107:
+				subtitle=subtitle.left(-1)
+			subtitle+="…"
+		on.write(subtitle,start.x+94,cy+21,16,on.IVORY if active else on.FAINT)
 	else:
-		on.centered(item[1],box,19,on.IVORY if active else Color("e3e3c9"),on.heavy)
-	if active:
-		var p := Vector2(box.end.x-24,box.get_center().y)
-		on.draw_colored_polygon(PackedVector2Array([p+Vector2(-4,-7),p+Vector2(4,0),p+Vector2(-4,7)]),on.GOLD)
+		var point:=Vector2(start.x+27,cy)
+		var gem:=PackedVector2Array([point+Vector2(0,-5),point+Vector2(5,0),point+Vector2(0,5),point+Vector2(-5,0)])
+		on.draw_colored_polygon(gem,on.GOLD if active else on.BRASS)
+		on.write(item[1],start.x+51,cy+7,20,on.IVORY,on.heavy)
+	if KEYS.has(item[0]):
+		var key:=Rect2(box.end.x-48,start.y+12 if major else cy-13,30,26)
+		on.plate(key,Color("071f27aa"),4)
+		on.centered(KEYS[item[0]],key,14,colour)
+	elif active:
+		on.centered("›",Rect2(box.end.x-55,cy-20,44,40),25,on.GOLD)
 
 func draw(on) -> void:
-	var x := maxf(326.0,on.size.x*.5-391.0)
-	var h := 46.0
+	var x:float=maxf(315.,on.size.x*.22)
+	var h:=50.
 	for entry in entries:
-		h+=85 if entry[2] else 58
-	var y: float = (on.size.y-162-h)*.5
-	on.draw_texture_rect(Sign,Rect2(x-302,y,604,160),false)
-	var box := Rect2(x-218,y+162,436,h)
-	on.border(box,Color("0d252cf5"),true)
-	var top := box.position.y+26
-	var focused: bool = not box.has_point(on.pointer)
+		h+=86 if entry[2] else 51
+	var y:float=round((on.size.y-244-h)*.5)
+	on.draw_texture_rect(Sign,Rect2(x-284,y,568,216),false)
+	var box:=Rect2(x-232,y+235,464,h)
+	on.border(box,Color("0c2229f5"),true)
+	var top:=box.position.y+26
+	var focused:bool=not box.has_point(on.pointer)
 	for i in entries.size():
-		var big: bool = entries[i][2]!=""
-		option(on,entries[i],Rect2(x-193,top,386,76 if big else 49),i==cursor and focused)
-		top+=85 if big else 58
-	var foot := Rect2(on.size.x-158,on.size.y-45,135,27)
+		var big:bool=entries[i][2]!=""
+		if not big and entries[i-1][2]:top+=3
+		option(on,entries[i],Rect2(x-208,top,416,77 if big else 49),i==cursor and focused)
+		top+=86 if big else 51
+	var foot:=Rect2(on.size.x-114,on.size.y-46,90,25)
 	on.plate(foot,Color("0c1a21ce"))
-	on.centered("Alderwake  "+str(ProjectSettings.get_setting("application/config/version")),foot,14,on.FAINT)
+	on.centered("v"+str(ProjectSettings.get_setting("application/config/version")),foot,14,on.IVORY)
 	if on.game.save_issue:
-		on.centered(on.game.save_issue,Rect2(x-307,box.end.y+8,614,36),15,on.ORANGE)
+		var notice:=Rect2(x-300,box.end.y+8,600,36)
+		on.plate(notice,on.DEEP)
+		on.centered(on.game.save_issue,notice,15,on.ORANGE)
