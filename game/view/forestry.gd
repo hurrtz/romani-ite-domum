@@ -10,44 +10,21 @@ const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Crowns = preload("../art/crowns.gd")
 const CHOP = preload("../art/felling_atlas.gd")
-const STOCK = preload("../art/stockwood_atlas.gd")
-const SLOTS := [Vector2(-7,0),Vector2(0,3.5),Vector2(7,7),Vector2(-3.5,-3.5),Vector2(3.5,0),Vector2(0,-7)]
-const RACK := Vector2(32,16)
+const SLOTS:=[Vector2(-12,0),Vector2(0,4),Vector2(12,8),Vector2(-12,-10),Vector2(0,-6),Vector2(12,-2)]
+const SET_DOWN:=.27
 const Grove = preload("grove.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
 	return Field.root(s,cell,Lens.turn)
 
-# Follow the changing slope of the trail without growing shorter at a bend.
-# The same oblique projection is used to paint each orientation of the wood.
-static func axis(angle: float) -> Vector2:
-	return Vector2(45*cos(angle),22.5*sin(angle))
+# Use a circular rack. A collection during the walk only frees the
+# oldest slot. The next delivery has one destination for its whole trip.
+static func load_at(gate:Vector2,n:int,face:Vector2) -> Vector2:
+	var offset:=Vector2(-22,5) if face.y>0 else Vector2(18,16)
+	return gate+(offset+SLOTS[posmod(n,SLOTS.size())])*Vector2(face.x,1)
 
-static func yaw(vector: Vector2) -> float:
-	return atan2(vector.y*2.0,vector.x)
-
-# Point the long end along the shoulder of this particular entrance.
-# Higher courses sit above their supporting logs even behind a house.
-static func load_at(gate: Vector2, n: int, face:Vector2) -> Vector2:
-	n=clampi(n,0,SLOTS.size()-1)
-	var slot:Vector2=SLOTS[n]
-	var local:=Vector2(-27-slot.x,slot.y) if face.y>0 else Vector2(8+slot.x,18+slot.y)
-	return gate+Vector2(local.x*face.x,local.y)
-
-static func towed(points: PackedVector2Array, tree_pos: Vector2, side: float, ratio: float) -> Dictionary:
-	var along_trail := 1.0-ratio
-	var p := Way.along(points,along_trail)
-	var behind := Way.along(points,along_trail+.09)
-	var v := (Way.along(points,along_trail-.025)-behind).normalized()
-	if v.is_zero_approx():
-		v=Vector2(-side,.15)
-	var first := tree_pos+Vector2(2*side,-6)
-	var start := first.lerp(p-v*13+Vector2(0,-3),smoothstep(0,.29,ratio))
-	var angle := yaw(Vector2(side,.14))
-	var last := Way.along(points,along_trail+.36)-p
-	if not last.is_zero_approx():
-		angle=lerp_angle(angle,yaw(last),smoothstep(.05,.46,ratio))
-	return {"pos":p,"facing":v,"start":start,"end":start+axis(angle)}
+static func stocked(output:int,count:int,index:int) -> bool:
+	return posmod(output-1-index,SLOTS.size())<count
 
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
@@ -58,15 +35,15 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var start:float=motion.start
 	var fraction:float=motion.fraction
 	var side:float=motion.side
-	var path_points:PackedVector2Array=motion.get("tow",motion.route)
+	var path_points:PackedVector2Array=motion.route
 	var platform:=Doors.landing(town.s,cell)
 	var p:Vector2=motion.pos
 	var direction := Vector2(side,0)
 	var pose := Pen.Pose.IDLE
 	var rate := 4.0
 	var stroke := 0
-	var log_start := Vector2.ZERO
-	var log_end := Vector2.ZERO
+	var handoff:=Vector3.ZERO
+	var frame:=-1
 	match phase:
 		Wood.Phase.LEAVE:
 			var walking:float=motion.walk
@@ -80,36 +57,24 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			var swings := (time-start)/Wood.swing(phase)
 			stroke = floori(swings*24+.00001)%24
 		Wood.Phase.HAUL:
-			var tilt := towed(path_points,tree_pos,side,1.-motion.walk)
-			direction=tilt.facing
-			pose = Pen.Pose.TOW
-			rate = 9
-			log_start=tilt.start
-			log_end=tilt.end
+			var u:float=motion.walk
+			direction=(Way.along(path_points,u-.02)-Way.along(path_points,u+.02)).normalized()
+			pose=Pen.Pose.LADEN
+			frame=floori((1.-u)*Way.span(path_points)*8./Way.cycle(town.s.culture,6))%8
 		Wood.Phase.STORE:
-			pose = Pen.Pose.STIR
-			rate = 8
-			var tilt := towed(path_points,tree_pos,side,1.0)
-			var entry := yaw(tilt.end-tilt.start)
-			var beam:=RACK*platform.sign()
-			var dest := yaw(beam)
-			if cos(dest-entry)<0:
-				dest+=PI
-			var rack := load_at(path_points[0],town.amount(cell,"log"),platform.sign())
-			var stacked := smoothstep(0,.27,fraction)
-			var centre: Vector2 = (tilt.start+tilt.end)*.5
-			centre=centre.lerp(rack+beam*.5,stacked)
-			centre.y-=sin(stacked*PI)*5
-			var pivot := axis(lerp_angle(entry,dest,stacked))*.5
-			log_start=centre-pivot
-			log_end=centre+pivot
-			direction=Vector2(signf(centre.x-p.x),0)
-			if stacked>=1:
-				direction=motion.route[0]-motion.route[1]
+			var rack:=load_at(path_points[-1],b.output,platform.sign())
+			handoff=Vector3(rack.x,rack.y,smoothstep(0.,SET_DOWN,fraction))
+			if fraction<SET_DOWN:
+				direction=(rack-p).normalized()
+				pose=Pen.Pose.LADEN
+				frame=0
+			else:
+				direction=path_points[0]-path_points[-1]
 				pose=Pen.Pose.WALK
-				rate=16
+				frame=floori((1.-motion.walk)*Way.span(path_points)*8./Way.cycle(town.s.culture,6))%8
+	if frame<0:frame=int((time-start)*rate)%8
 	return {"visible":time>=.12 and time<ends.back()-.12,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
-		"pose":pose,"stroke":stroke, "frame":int((time-start)*rate)%8, "log_start":log_start, "log_end":log_end}
+		"pose":pose,"stroke":stroke,"frame":frame,"handoff":handoff}
 
 # The dates stay in the simulation. These three developing crowns share
 # the seed and roots of the adult, each at a measured fraction of its height.
@@ -187,37 +152,24 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 			var leaf := p+Vector2(current.side*(20+i*4+t*9),2-14*sin(t*PI)+i%4)
 			on.draw_rect(Rect2(leaf.round(),Vector2(3,2)),Color("edf7ec" if on.frost>.44 else ("92b735" if i%2 else "edd758"),1.0-t))
 
-static func trunk(on: Node2D, a: Vector2, b: Vector2, shadow := true) -> void:
-	if shadow:
-		on.draw_line(a+Vector2(0,4),b+Vector2(0,4),Color("33273565"),8)
-	var frame := posmod(roundi(yaw(b-a)*64/PI),128)
-	Pen.Frames.draw(on,STOCK,frame,(a+b)*.5)
-
-static func stockpile(on: Node2D, gate: Vector2, count: int, face:Vector2) -> void:
-	var beam:=RACK*face
-	for offset in [.18,.82]:
-		var a:=load_at(gate,0,face)+beam*float(offset)+Vector2(0,4)
-		var b:=load_at(gate,2,face)+beam*float(offset)+Vector2(0,4)
-		var edge:=(b-a).normalized()*4.
-		on.draw_line(a-edge,b+edge,Color("3e2530"),5)
-		on.draw_line(a-edge,b+edge,Color("bb7941"),2)
-		for p in [a-edge,b+edge]:
-			on.draw_line(p,p-Vector2(0,9),Color("342033"),3)
-			on.draw_line(p-Vector2(1,0),p-Vector2(1,8),Color("d59853"),1)
-	for n in mini(3,count):
-		var shadow := load_at(gate,n,face)+Vector2(4,6)
-		on.draw_line(shadow,shadow+beam,Color("261b3261"),9)
-		on.draw_circle(shadow+beam,4.0,Color("261b3245"))
-	for n in mini(SLOTS.size(),count):
-		var a := load_at(gate,n,face)
-		trunk(on,a,a+beam,false)
+static func stockpile(on:Node2D,gate:Vector2,count:int,face:Vector2,output:int) -> void:
+	var a:=load_at(gate,0,face)+Vector2(0,6)
+	var b:=load_at(gate,2,face)+Vector2(0,6)
+	var edge:=(b-a).normalized()*7.
+	on.draw_line(a-edge,b+edge,Color("3e2530"),5)
+	on.draw_line(a-edge,b+edge,Color("bb7941"),2)
+	for post in [a-edge,b+edge]:
+		on.draw_line(post,post-Vector2(0,10),Color("342033"),3)
+		on.draw_line(post-Vector2(1,0),post-Vector2(1,9),Color("d59853"),1)
+	for index in [3,4,5,0,1,2]:
+		if stocked(output,count,index):Pen.parcel(on,"log",load_at(gate,index,face))
 
 static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
 	var v: Vector2 = data.direction
 	var face:=Pen.Face.of(v)
-	if data.phase >= Wood.Phase.HAUL:
-		trunk(on,data.log_start,data.log_end)
+	if data.handoff.z==1.:
+		Pen.parcel(on,"log",Vector2(data.handoff.x,data.handoff.y))
 	if not data.visible:
 		return
 	if data.phase==Wood.Phase.LEAVE and face>=Pen.Face.RIGHT:
@@ -236,7 +188,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		Pen.Frames.transform(on,Vector2.ZERO)
 		return
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
-	if data.phase == Wood.Phase.HAUL:
-		var palm: Vector2 = p.round()+Pen.palm(on.model.s.get("culture",0),6,face,data.frame,Pen.Hands.TOW)*Pen.Frames.scale(on)
-		on.draw_line(palm,data.log_start,Color("eac373"),1.6)
-	Pen.person(on,on.model.s.get("culture",0),6,face,data.pose,data.frame,p)
+	var culture:int=on.model.s.culture
+	Pen.person(on,culture,6,face,data.pose,data.frame,p)
+	if data.pose==Pen.Pose.LADEN:
+		Pen.cargo(on,culture,"log",p,v,data.frame,6,data.handoff)

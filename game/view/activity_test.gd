@@ -41,16 +41,16 @@ func _init() -> void:
 	var trim := Forestry.job(sim,lodge,tree,0)
 	assert(trim.phase == sim.Woodland.Phase.TRIM and trim.pose == 3)
 	b.progress=stages[sim.Woodland.Phase.TRIM]+.6
-	var drag := Forestry.job(sim,lodge,tree,0)
-	assert(drag.phase == sim.Woodland.Phase.HAUL and is_equal_approx(((drag.log_end-drag.log_start)*Vector2(1,2)).length(),45))
+	var carry := Forestry.job(sim,lodge,tree,0)
+	assert(carry.phase==sim.Woodland.Phase.HAUL and carry.pose==Forestry.Pen.Pose.LADEN and carry.handoff==Vector3.ZERO)
 	b.progress = sim.work_seconds(b)-.81
 	assert(Forestry.job(sim,lodge,tree,0).pos==origin)
 	b.progress = sim.work_seconds(b)-.08
 	var indoors:=Forestry.job(sim,lodge,tree,0)
 	assert(indoors.pos.distance_to(doorway)<2)
 	var face:=Forestry.Doors.landing(sim.s,lodge).sign()
-	var rack:=Forestry.load_at(origin,sim.amount(lodge,"log"),face)
-	assert(minf(indoors.log_start.distance_to(rack),indoors.log_end.distance_to(rack))<.2)
+	var rack:=Forestry.load_at(origin,b.output,face)
+	assert(indoors.handoff==Vector3(rack.x,rack.y,1.))
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)

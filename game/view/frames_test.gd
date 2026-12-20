@@ -164,7 +164,7 @@ func _init() -> void:
 		check_sheet(team,Vector2(48,48),Vector2(24,43))
 	check_sheet(preload("hearth.gd").PLUMES,Vector2(72,72),Vector2(19,65))
 	check_sheet(preload("doors.gd").Leaves,Vector2(24,50),Vector2(12,42))
-	check_sheet(preload("forestry.gd").STOCK,Vector2(64,40),Vector2(32,20))
+	check_sheet(preload("../art/stockwood_atlas.gd"),Vector2(64,40),Vector2(32,20))
 	check_sheet(preload("freight.gd").CARGO,Vector2(72,68),Vector2(36,34))
 	check_sheet(preload("construction.gd").CLIMBERS,Vector2(48,52),Vector2(24,43))
 	check_sheet(preload("../art/builders_atlas.gd"),Vector2(64,58),Vector2(32,49))

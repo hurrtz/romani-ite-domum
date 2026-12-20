@@ -10,7 +10,16 @@ func run() -> void:
 	var bends:=0
 	var worst:=0.0
 	var layer:={}
-	for c in 4:
+	for output in 13:
+		for amount in 7:
+			var slots:={}
+			for n in Wood.SLOTS.size():
+				if Wood.stocked(output,amount,n):
+					slots[Wood.load_at(Vector2.ZERO,n,Vector2.ONE)]=true
+					assert(Wood.stocked(output+1,amount+1,n))
+			assert(slots.size()==amount)
+			if amount<6:assert(not slots.has(Wood.load_at(Vector2.ZERO,output,Vector2.ONE)))
+	for c in game.Sim.Communities.NAMES.size():
 		var sim=game.Sim.new()
 		sim.begin(144,"village",c)
 		var cell:int=sim.of_kind("lodge")
@@ -30,8 +39,8 @@ func run() -> void:
 			if not c or i in [0,6]:
 				await frame("wood%d-%d"%[c,i])
 		b.stock=storage
-		var end:=Vector2.INF
-		var tail:=Vector2.INF
+		var prev_foot:=Vector2.INF
+		var lowered:=0.
 		var prev:=-1
 		for step in 2300:
 			sim.advance()
@@ -46,20 +55,24 @@ func run() -> void:
 				if w.phase<Phase.HAUL:
 					prev=w.phase
 					continue
-				var a:Vector2=w.log_start
-				var z:Vector2=w.log_end
-				assert(absf(((a-z)*Vector2(1,2)).length()-45.0)<.0003)
-				if prev>=Phase.HAUL and (prev==Phase.HAUL or w.fraction<.27):
-					var displacement:=maxf(a.distance_to(end),z.distance_to(tail))
+				if prev>=Phase.HAUL:
+					var displacement:=prev_foot.distance_to(w.pos)
 					worst=maxf(worst,displacement)
-					assert(displacement<13.0,str([c,step,j,w.phase,w.fraction,a,z,end,tail,displacement]))
-				if w.phase==Phase.STORE and w.fraction>=.27:
-					var expected:=Wood.load_at(gate,sim.amount(cell,"log"),landing.sign())
-					assert(minf(a.distance_to(expected),z.distance_to(expected))<.2)
-				if w.phase==Phase.HAUL and b.harvest.trail.size()>2:
-					bends+=1
-				end=a
-				tail=z
+					assert(displacement<8.,str([c,step,j,w.phase,w.fraction,prev_foot,w.pos]))
+				if w.phase==Phase.HAUL:
+					lowered=0.
+					assert(w.pose==Wood.Pen.Pose.LADEN and w.handoff==Vector3.ZERO)
+					var grip:=Wood.Pen.in_hands(null,c,w.pos,w.direction,w.frame,6)
+					assert(grip.y<w.pos.y and grip.distance_to(w.pos)<23.)
+					if b.harvest.trail.size()>2:bends+=1
+				else:
+					var expected:=Wood.load_at(gate,b.output,landing.sign())
+					assert(Vector2(w.handoff.x,w.handoff.y)==expected)
+					assert(w.handoff.z>=lowered)
+					lowered=w.handoff.z
+					if w.fraction>=Wood.SET_DOWN:assert(lowered==1. and w.pose==Wood.Pen.Pose.WALK)
+					else:assert(w.pose==Wood.Pen.Pose.LADEN and w.pos==gate)
+				prev_foot=w.pos
 				count+=1
 				prev=w.phase
 				if j or c>0:
@@ -88,5 +101,5 @@ func run() -> void:
 				restored=true
 				break
 		assert(restored)
-	print("PASS %d projected logs, %d homecomings, %.2f px peak end movement and six places on the flag rack"%[count,completed,worst])
+	print("PASS %d hand and rack samples, %d homecomings, %.2f px peak foot movement and six places on the flag rack"%[count,completed,worst])
 	await finish()

@@ -7,7 +7,7 @@ const REGROW := 320
 enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
 const STROKES := 3
 const IMPACT := .625
-const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Dragging a log","Stacking timber"]
+const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Carrying timber","Stacking timber"]
 
 static func choose(s: Dictionary, origin: int) -> Array:
 	var options := Trails.paths(s,origin,"lodge",true)

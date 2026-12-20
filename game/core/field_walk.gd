@@ -22,7 +22,7 @@ static func root(s:Dictionary,cell:int,turn:=0) -> Vector2:
 
 static func trim(swings:float,side:float) -> Vector2:
 	# Walk along the trunk. Set both feet before swinging, then
-	# return to the near end to pick up the tow line.
+	# return to the cut end to lift the timber.
 	var pass_index:=clampi(floori(swings),0,Wood.STROKES-1)
 	var reach:=[0.,22.,38.,12.]
 	var along:=lerpf(reach[pass_index],reach[pass_index+1],smoothstep(0.,.49,fmod(swings,1)))
@@ -91,7 +91,6 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 				Wood.Phase.TRIM:offset=trim((time-start)/Wood.swing(stage),side)
 				Wood.Phase.HAUL:walk=1.-fraction
 				Wood.Phase.STORE:
-					result.tow=route
 					route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
 					walk=1.-clampf((fraction-.27)/.58,0.,1.)
 	if stage==0:walk=Waytimes.fraction(job,walk)

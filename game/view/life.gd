@@ -621,7 +621,7 @@ func _draw() -> void:
 			"prop":
 				if obj.size()>5:Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost)
 				else:Pen.winter(self,obj[3],obj[2],obj[4])
-			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4])
+			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4],model.s.sites[obj[5]].output)
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	place_on_ground(Vector2.ZERO)
