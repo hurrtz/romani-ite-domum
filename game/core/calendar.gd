@@ -1,7 +1,7 @@
 extends RefCounted
 
 const HZ := 10
-const REAL_SECONDS := 6.
+const REAL_SECONDS := 3.
 const DAY := 150.0
 const HALF_DAY := DAY*.5
 const BELL_DELAY := .4

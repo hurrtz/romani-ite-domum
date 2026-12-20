@@ -233,13 +233,13 @@ function crowd(style,flag){
 }
 // Baseline for this study. Crossing an eastbound link (128 world
 // units) takes 14 ticks on flat dirt before the carrier's 1.35 pace
-// multiplier. The former clock advanced five ticks per second. The current one takes three seconds for five ticks.
+// multiplier. The former clock advanced five ticks per second. The current one takes three seconds for ten ticks.
 const roadSpeed=128*1.6*1.35*5/14,roadStride=38*1.6
 function paceTest(style){
   const west=+$('face').value===5,loaded=$('action').value==='carry'
   const spans=(rises(style)?data.strides:data.priorStrides).map(n=>n*.6)
   const rates=values=>[...new Set(values.sort((a,b)=>a-b).map(n=>n.toFixed(1)))].join('–')
-  const rows=[['Study pace',33,spans],['Previous 1×',roadSpeed,[roadStride]],['Current 1×',roadSpeed/3,spans]]
+  const rows=[['Study pace',33,spans],['Previous 1×',roadSpeed,[roadStride]],['Current 1×',roadSpeed*2/3,spans]]
   const start=216,span=966
   for(const [j,[title,speed,cycles]] of rows.entries()){
     const top=85*j,ground=top+60,travel=time*speed/1000

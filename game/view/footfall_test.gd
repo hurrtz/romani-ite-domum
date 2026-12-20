@@ -29,7 +29,7 @@ func _init() -> void:
 			assert(span>=36. and span<=40.,str([direction,bearing,span]))
 	var rate:=preload("../island.gd").GAME_SECONDS_PER_SECOND
 	var speed:=128.*1.6*Sim.Relay.SPEED*rate/(14.*sim.STEP)
-	assert(absf(speed-33.)<.1)
+	assert(absf(speed-66.)<.2)
 	for culture in Life.Pen.PEOPLE.size():
 		sim.s.culture=culture
 		for slot in Life.Pen.PORTERS.size():

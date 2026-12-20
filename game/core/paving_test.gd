@@ -30,21 +30,21 @@ func _init() -> void:
 	var b:int=lane.line.back()
 	var original:int=town.journey(a,b).time
 	var use=Town.Relay.Use
-	assert(use.WINDOW==500 and use.TARGET==400)
+	assert(use.WINDOW==1000 and use.TARGET==800)
 	# Vehicle count and cargo volume do not multiply productive time.
 	for i in 90:town.Relay.pass_edge(town,{"path":lane.line,"cursor":0})
 	assert(not s.fortified)
 	for i in use.WINDOW:use.sample(town,lane,i<use.TARGET-1)
 	assert(not s.fortified and not s.paving)
 	for i in 4:
-		for t in use.WINDOW-1:use.sample(town,lane,t<400)
+		for t in use.WINDOW-1:use.sample(town,lane,t<use.TARGET)
 		assert(not s.paving)
 		if i==0:assert(not s.fortified)
 		if i==3:
 			var checkpoint:={"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 			assert(Disk.new().valid(checkpoint))
 			var bad:=checkpoint.duplicate(true)
-			bad.state.carriers[lane.id].use.busy=500
+			bad.state.carriers[lane.id].use.busy=use.WINDOW
 			assert(not Disk.new().valid(bad))
 			var copy:=Town.new()
 			copy.restore(checkpoint.state)

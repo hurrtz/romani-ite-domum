@@ -34,7 +34,7 @@ In a race, choose **Challenge** at your founding Hall to compare the guards. **S
 
 Start a new **Large** island to explore the extended coast. Saved islands keep their old shoreline. Press **M** for the island chart, click the area you want to explore, then press **Z** to switch between that district and the whole island.
 
-A day lasts fifteen minutes at normal speed. Times shown for jobs and supplies are in game seconds. Press **P** to pause or resume.
+A day lasts seven minutes and thirty seconds at normal speed. Times shown for jobs and supplies are in game seconds. Press **P** to pause or resume.
 
 ## Things to try
 
