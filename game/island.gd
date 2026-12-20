@@ -624,7 +624,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -887,6 +887,14 @@ func act(command: String) -> void:
 			var reason := sim.order_menu(selected,arg=="1")
 			if reason:
 				tell(reason)
+		"rowboat":
+			var yard:int=sim.of_kind("yard")
+			if selected==yard and yard>=0 and sim.s.sites[yard].has("skiff_for"):
+				sim.Rowboats.cancel(sim.s.sites[yard])
+				tell("Rowing boat cancelled")
+			else:
+				var reason:=sim.Rowboats.order(sim,selected)
+				tell(reason if reason else "Rowing boat ordered at the shipyard")
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
 		"hold":
 			if sim.Fair.locked(sim.s,selected):tell("Wait for the fair to finish")

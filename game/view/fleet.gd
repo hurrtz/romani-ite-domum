@@ -220,12 +220,15 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var row := stage*2+down
 	var sheet = FLEETS[on.model.s.culture]
 	var index := row*8+frame
-	if obj[1]=="skylark":
+	var light:bool=obj[1]=="skylark" and obj[3]==-1
+	if light:
+		index=Stage.LIGHT_HULL*16+down*8+mini(7,floori(obj[7]*8.))
+	elif obj[1]=="skylark":
 		var build:=assembling(obj)
 		if build>=0:
 			sheet=BUILD
 			index=bearing(on.model.s.culture,axis)+build
-	var length := 32.0 if small else (65.0 if obj[1]=="skylark" else 48.0)
+	var length := 32.0 if small or light else (65.0 if obj[1]=="skylark" else 48.0)
 	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
 	var astern:bool=(small and obj[6]>.66) or (obj[1]=="boat" and obj[6])
 	var wake:=-heading if astern else heading

@@ -202,17 +202,18 @@ static func builders(kind: String, old: float, progress: float) -> String:
 # landing of a whole load. Give the landing priority. The stage clock
 # repeats for each run of the same trolley.
 static func waterfront(town,b:Dictionary,old:float) -> String:
-	var building:bool=b.kind=="yard" and b.stage<2
+	var stage:int=0 if b.has("skiff_for") else b.get("stage",0)
+	var building:bool=b.kind=="yard" and stage<2
 	var lots:int=2 if building else town.needs(b).size()
 	var lap:float=town.work_seconds(b)/Load.trips(b)
 	for slot in lots:
 		if crossed(old,b.progress,Load.mark(slot,lots,Load.LAND)*lap,lap):
 			if not building:return "flag"
-			return "planks" if b.stage==0 or b.progress<lap else "cloth"
+			return "planks" if stage==0 or b.progress<lap else "cloth"
 		if crossed(old,b.progress,Load.mark(slot,lots,Load.LIFT)*lap,lap):
 			return "winch"
 	if building:
-		if b.stage==0:
+		if stage==0:
 			if crossed(old,b.progress,Load.STRIKE,1.):return "hammer"
 			if crossed(old,b.progress,Load.SAW*.125,Load.SAW):return "saw"
 		else:

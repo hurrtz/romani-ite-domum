@@ -12,11 +12,11 @@ const BROWN:=Color("bb6638")
 # A covered order is one marked chest per commodity. Ship's timbers
 # and rolls of canvas instead travel in open slings to the frame.
 static func delivery(b:Dictionary,ratio:float,cargo:Array) -> Dictionary:
-	if b.kind!="yard" or b.stage>=2:
+	if b.kind!="yard" or (b.stage>=2 and not b.has("skiff_for")):
 		return {"lot":cargo,"phase":ratio,"supply":-1}
 	var runs:=Load.trips(b)
 	var lap:=mini(runs-1,floori(ratio*runs))
-	var material:int=0 if lap==0 else b.stage+1
+	var material:int=0 if lap==0 else (1 if b.has("skiff_for") else b.stage+1)
 	var kind:String=["log","board","cloth"][material]
 	return {"lot":[kind,kind],"phase":ratio*runs-lap,"supply":material}
 

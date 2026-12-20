@@ -84,6 +84,7 @@ static func details(sim, cell: int) -> String:
 		"inn": return "Order   ·   %s for %d s   ·   %d served" % [sim.menu(b).name,sim.menu(b).seconds,b.output]
 		"wharf": return sim.order().name + "   ·   "+Book.label(sim.order().bring)
 		"yard":
+			if b.has("skiff_for"):return "Light rowing boat · 2 logs and 4 planks"
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d residents   ·   %d deliveries" % [sim.population(),sim.s.deliveries]
 		"store":
@@ -136,7 +137,7 @@ static func progress(sim, b: Dictionary) -> float:
 		"court","terrace": return float(sim.servings(b,sim.s.tick))/Book.HOMES[b.kind]
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
-			if sim.s.has("launch_tick"):
+			if sim.s.has("launch_tick") and not b.has("skiff_for"):
 				return 1.0
 		"inn":
 			if sim.s.feast_until > sim.s.tick:
@@ -368,6 +369,15 @@ static func local(on, cell: int, p: Vector2) -> void:
 				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Trade spare "+Book.GOODS[full].to_lower()+" from the Hall","barter",15)
 			else:
 				on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
+		elif b.kind=="pier":
+			var yard:int=sim.of_kind("yard")
+			var assigned:bool=yard>=0 and sim.s.sites[yard].get("skiff_for")==cell
+			var detail:="A shipyard can build a faster boat."
+			if b.has("light_hull"):detail="Light rowing boat · 20% faster" if b.light_hull else "Light boat ready for the next trip"
+			elif assigned:detail="The shipyard has your order"
+			on.lines(detail,p.x+3,p.y+84,316,15,on.FAINT)
+			if not b.has("light_hull") and not assigned and yard>=0 and not on.game.watching:
+				on.button(Rect2(p+Vector2(0,115),Vector2(326,39)),"Order light rowing boat","rowboat",false,"2 logs and 4 planks · 20% more trips","board",15)
 		elif b.kind=="lodge" and not on.game.watching:
 			foresters(on,sim,cell,p)
 		elif rows.is_empty():
@@ -395,6 +405,10 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
+	if b.kind=="yard" and b.ready and not b.closing and not on.game.watching:
+		var ordering:bool=b.has("skiff_for")
+		var hint:="Keep the materials and resume the ship" if ordering else "Nearest connected hut · 2 logs and 4 planks · 20% more trips"
+		on.button(Rect2(p+Vector2(0,116),Vector2(326,39)),"Cancel rowing boat" if ordering else "Build light rowing boat","rowboat",ordering,hint,"board",15)
 	if b.kind=="pavilion" and b.ready and not b.closing:
 		Invitations.details(on,cell,p)
 	if b.kind=="stall" and b.ready and not b.closing:
@@ -447,7 +461,7 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			on.button(row,"Restore landmark benefit" if b.paused else "Suspend landmark benefit","hold",b.paused)
 		elif b.ready and b.kind=="forester":
 			on.button(row,"Resume planting" if b.paused else "Pause planting","hold",b.paused)
-		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick"))):
+		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick") and not b.has("skiff_for"))):
 			var sailed: bool = sim.s.has("launch_tick")
 			on.button(row,"Voyage record" if sailed else "Island charter","crossing" if sailed else "charter")
 		else:

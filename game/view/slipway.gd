@@ -54,7 +54,7 @@ static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
 	crew(on,places[-1],facing,Action.WIND,t*.824,active,lift.tip)
 	if wharf:
 		crew(on,places[0],-facing,Action.STEADY,t*.72,active,lift.hook-Vector2(0,12))
-	elif b.stage==0:
+	elif b.stage==0 or b.has("skiff_for"):
 		crew(on,places[1],facing,Action.SAW,t/Dock.Load.SAW,active,lift.tip)
 		crew(on,places[0],-facing,Action.STRIKE,t,active,lift.tip)
 	else:
