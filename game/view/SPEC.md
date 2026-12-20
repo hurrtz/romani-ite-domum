@@ -6,7 +6,7 @@ Render the world from the settlement state. Sea, groves, fields, roads and house
 
 Lift the site map symbols above the plot they describe, leaving a shadow on the ground. Use a mint cottage, a taller gold guildhall, twin violet towers and a coral dome for special sites, with the same silhouettes in the build menu and the legend.
 
-**Decision · 2026-12-20.** The three trial carriers in Aurelia brace their parcel against a steady torso in both the landscape and the carrier portrait. Use the same hand position for the whole loaded stride. Keep the reach all the way to each assigned place at a flag.
+**Decision · 2026-12-20.** The three trial carriers in Aurelia rise and fall slightly with each step in both the landscape and the carrier portrait. A parcel in both arms follows that same motion, with no change of grip. Keep the reach all the way to each assigned place at a flag.
 
 ## Sky and seasons
 

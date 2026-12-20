@@ -22,7 +22,7 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 **Decision · 2026-12-19.** Trial three recognisable carriers in Aurelia. Keep each person's build, face and dress through the empty walk, a rest at the flag, pickup, the loaded journey and release. Evaluate the figures both at map scale and in close-up, in all eight directions. Review this group before extending the look to other jobs or shores. Keep travel, inventories, assignments and save data unchanged.
 
-**Decision · 2026-12-20.** Keep still details fixed on the sprite grid through a stride. Preserve the face, hairline, headwear and clothing as the arms and legs move. While carrying a parcel with both hands, keep the arms and goods steady together. Reach down to lift and set down at the flag. Readable hands, knees and footwork matter at close range. For the forge study, the smith stands at a raised anvil and swings a hammer overhead. Keep both feet planted. Let the striking face meet the hot iron and rebound.
+**Decision · 2026-12-20.** Let the three walkers settle at heel contact and rise as the legs cross. Coordinate the push from the rear toe, the straightening of the support leg and the opposite arm swing. Move the face, hairline and costume together in whole pixels, keeping their shapes and colours stable. A two-handed load rises with the arms. Use broad areas of colour at the existing sprite resolution so the stride reads on the road. Reach down to lift and set down at the flag. Readable hands, knees and footwork matter at close range. For the forge study, the smith stands at a raised anvil and swings a hammer overhead. Keep both feet planted. Let the striking face meet the hot iron and rebound.
 
 ## Roads and flags
 
