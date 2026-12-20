@@ -22,7 +22,9 @@ func check(cell: int) -> void:
 		assert(row.need==schedule.get(row.good,0))
 		assert(row.short==missing.get(row.good,0))
 	if b.ready and not b.closing and b.kind in Book.RECIPES:
-		assert(control("chain/"+Book.RECIPES[b.kind].out))
+		var recipe:Dictionary=Book.RECIPES[b.kind]
+		if recipe.has("tool"):assert(control("equipment/"+b.get("making",recipe.tool)))
+		else:assert(control("chain/"+recipe.out))
 	assert(control("watch"))
 	assert(control("retire") == (cell!=G.HOME and not game.watching and not b.closing))
 

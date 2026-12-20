@@ -17,10 +17,10 @@ func run() -> void:
 	game.act("new")
 	game.act("begin")
 	assert(not game.front and not store.exists("previous") and store.read("auto").state.seed==144)
-	game.world_click(G.at(-2,2),false)
+	game.world_click(G.at(-1,2),false)
 	game.act("auto")
 	game.act("choose/saw")
-	game.world_click(G.at(-2,2),false)
+	game.world_click(G.at(-1,2),false)
 	assert(preload("../tests/shift.gd").until(game.sim,func():return game.sim.count("saw")==1))
 	assert(game.sim.count("saw") == 1)
 	var finished: int=game.sim.s.tick
@@ -77,7 +77,7 @@ func run() -> void:
 	assert(recovering.store_game("three"))
 	var saved:Dictionary=store.read("three").state
 	assert(saved==recovering.sim.s and saved.sites.size()==2)
-	assert(saved.sites[G.HOME].founding and saved.sites[G.at(-2,2)].kind=="saw")
+	assert(saved.sites[G.HOME].founding and saved.sites[G.at(-1,2)].kind=="saw")
 	recovering.queue_free()
 	await process_frame
 	var failed = Island.instantiate()

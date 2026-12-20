@@ -27,7 +27,7 @@ func run() -> void:
 		var home_point:Vector2=game.screen(Lens.pos(G.HOME))
 		assert(game.pick(home_point-Vector2(0,27))==G.HOME,str([turn,home_point,game.pick(home_point-Vector2(0,27))]))
 		for cell in game.sim.s.markers:
-			var pixel:Vector2=game.screen(Lens.pos(cell),Vector2(-8,-21))
+			var pixel:Vector2=game.screen(Lens.pos(cell),Vector2(3,-21))
 			assert(game.pick(pixel)==cell,str([turn,cell,pixel,game.pick(pixel)]))
 			n+=1
 		for cell in game.world.life.trees:
