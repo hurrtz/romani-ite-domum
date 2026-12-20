@@ -49,9 +49,12 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	# A mule has its own four hoof cycles. The person leading it faces
 	# along the road, even on a head-on approach to a flag.
 	var facing:=Pen.Face.of(v)
+	var slot:int=p.staff[0]%Pen.PORTERS.size()
+	if p.velocity and Freight.Porters.braced(s.culture,slot,driver%8):
+		result.step_y=Freight.Porters.Holds.AURELIA_STEP_Y[driver%8]/DRIVERS.DENSITY
 	if facing>=Pen.Face.RIGHT:
-		var role:int=Pen.PORTERS[p.staff[0]%12]
-		var beat:=Haul.stride(town,p,alpha) if p.velocity else 0
+		var role:int=Pen.PORTERS[slot]
+		var beat:=driver%8 if p.velocity else 0
 		result.sheet=Pen.PEOPLE[s.culture]
 		result.id=Pen.body(role,facing,Pen.Pose.LADEN,beat)
 		result.hand=Pen.palm(s.culture,role,facing,beat)
@@ -70,9 +73,17 @@ static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictiona
 		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction,index)
 		Freight.bridle(on,foot,rig)
 
+# Keep the guide, the start of the rein and the wrist covering it
+# registered to the same point, including when facing left.
+static func driver_anchor(on:CanvasItem,foot:Vector2,rig:Dictionary) -> Vector2:
+	var point:=foot.round()
+	if not rig.has("step_y"):return point
+	var rise:float=rig.step_y*Pen.Frames.scale(on)
+	return point+Freight.Porters.screen_offset(on.get_screen_transform(),point+Pen.Frames.offset(on),rise)
+
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
 	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269"),3)
-	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
+	Pen.Frames.transform(on,driver_anchor(on,foot,rig),0.,Vector2(rig.flip,1))
 	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
 
@@ -87,10 +98,11 @@ static func cord(on,hand: Vector2,ring: Vector2) -> void:
 		on.draw_line(points[i],points[i+1],Color("edb260") if i%2 else Color("c07b47"),.7)
 
 static func tether(on,foot: Vector2,mule: Vector2,rig: Dictionary) -> void:
-	var hand: Vector2 = foot.round()+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,rig.get("sheet",DRIVERS))
+	var point:=driver_anchor(on,foot,rig)
+	var hand: Vector2 = point+rig.hand*Vector2(rig.flip,1)*Pen.Frames.size(on,rig.get("sheet",DRIVERS))
 	var height:=Lens.lift(on.model.s,mule)-mule-Pen.Frames.offset(on)
 	cord(on,hand,anchor(mule,rig,rig.ring,on)+height)
-	Pen.Frames.transform(on,foot.round(),0.,Vector2(rig.flip,1))
+	Pen.Frames.transform(on,point,0.,Vector2(rig.flip,1))
 	Pen.Frames.patch(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)
 
@@ -106,7 +118,11 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	if p.staff.is_empty():
 		Pen.Frames.transform(on,Vector2.ZERO)
 		return
+	var shift:=Vector2.ZERO
+	if rig.has("step_y"):
+		shift=Freight.Porters.screen_offset(on.get_screen_transform()*base,Vector2.ZERO,rig.step_y)
+		Pen.Frames.matrix(on,base.translated_local(shift))
 	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
-	cord(on,rig.hand,anchor(-offset,rig,rig.ring,on))
+	cord(on,rig.hand,anchor(-offset,rig,rig.ring,on)-shift)
 	Pen.Frames.patch(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO,Rect2(rig.hand-Vector2(2,2),Vector2(5,5)))
 	Pen.Frames.transform(on,Vector2.ZERO)

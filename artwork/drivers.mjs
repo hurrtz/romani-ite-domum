@@ -1,3 +1,4 @@
+import {roadRim} from './carriers/road.mjs'
 import {Stage,worker,poses} from './stage.mjs'
 import {round,sin,cos} from './yard.mjs'
 import {banks} from './identity.mjs'
@@ -8,6 +9,7 @@ const steps=96
 // there are three possible heights for the muzzle relative to the hand.
 export function drivers(noses){
   const s=new Stage(48,52,16,steps*3,[24,44])
+  s.roadCrew=true
   const fingers=[]
   for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
     for(let i=0;i<steps;i++){
@@ -34,7 +36,7 @@ export function drivers(noses){
       if(n===0&&slot===0)fingers.push(grip)
       else if(grip[0]!==fingers[i][0]||grip[1]!==fingers[i][1])
         throw new Error('Rein anchor differs by driver '+id+' on step '+i)
-      s.rim(0xffdf8f,101)
+      roadRim(s,n,id,101)
     }
   }
   s.save('drivers',banks)

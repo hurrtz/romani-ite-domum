@@ -5,6 +5,7 @@ const Lens=preload("lens.gd")
 const Face=preload("heading.gd")
 const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
+const Porters = preload("porters.gd")
 const Measurements = preload("../art/sockets.gd")
 const WHEEL = preload("../art/waterwheel_atlas.gd")
 const Calendar = preload("../core/calendar.gd")
@@ -272,24 +273,26 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 
 const ToolSheet=preload("../art/equipment.gd")
 const TOOLS=preload("../art/instruments.png")
-static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false) -> void:
+static func tool(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false, step_y:=0.) -> void:
 	var index:=ToolSheet.KEYS.find(key)
 	if index<0: return
 	var span:=Vector2.ONE*width
 	var source:=Vector2(index%ToolSheet.ROW,floori(float(index)/ToolSheet.ROW))*ToolSheet.TILE
 	var size:=Vector2.ONE*ToolSheet.TILE
-	var target:=Rect2((point-span*.5).round(),span)
+	var target:=Rect2((point-span*.5).round()+Vector2(0,step_y),span)
 	if left: target.size.x=-target.size.x
 	on.draw_texture_rect_region(TOOLS,target,Rect2(source,size))
 
-static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF) -> void:
+# Let goods rise with the hands after rounding the base grip. Keep
+# any existing portrait transform intact for the foreground arm.
+static func icon(on: CanvasItem, kind: String, point: Vector2, size := 28.0, top := -INF, step_y:=0.) -> void:
 	if kind.begins_with("kit/"):
-		tool(on,kind.trim_prefix("kit/"),point,size*1.17)
+		tool(on,kind.trim_prefix("kit/"),point,size*1.17,false,step_y)
 		return
 	var id := ITEMS.find(kind)
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE * roundf(size*1.17)
-	var target:=Rect2((point-span/2).round(),span)
+	var target:=Rect2((point-span/2).round()+Vector2(0,step_y),span)
 	if top>=target.end.y:return
 	if top>target.position.y:
 		# Clip the source and destination equally. A blind passing over
@@ -334,7 +337,12 @@ static func palm(culture:int,role:int,direction:int,frame:int,track:=Hands.LADEN
 	return track[(culture*24+role)*8+direction][frame%8]
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
+	var shift:=Vector2.ZERO
+	if pose==Pose.WALK and scale==1.0:
+		shift=Porters.road_offset(on,culture,PORTERS.find(role),frame%8,point)
+	if shift:Frames.transform(on,shift)
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
+	if shift:Frames.transform(on,Vector2.ZERO)
 
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	# The load rides in the posed hands. Seen from behind they are ahead

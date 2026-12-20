@@ -1,3 +1,4 @@
+import {roadRim} from './carriers/road.mjs'
 import {writeFileSync} from 'node:fs'
 import {resident,poses,cultures,look,peoples} from './identity.mjs'
 import {pack} from './atlas.mjs'
@@ -28,12 +29,13 @@ const looks=new Map()
 for(let n=0;n<cultures;n++){
   if(looks.has(look(n))){pack(looks.get(look(n)),peoples[n],2,['','_guild']);continue}
   const sheet=new Sheet(96,96,64,24*7,[48,86])
+  sheet.roadCrew=true
   looks.set(look(n),sheet)
   for(let id=0;id<24;id++)for(let pose=0;pose<7;pose++)
     for(let dir=0;dir<8;dir++)for(let f=0;f<8;f++){
       sheet.frame((id*7+pose)*64+dir*8+f)
       citizen(sheet,look(n),id,dir,pose,f)
-      sheet.rim(0xffdf8f,id>=6&&id<=10||id>20?136:88)
+      roadRim(sheet,look(n),id,id>=6&&id<=10||id>20?136:88)
     }
   pack(sheet,peoples[n],2,['','_guild'])
 }

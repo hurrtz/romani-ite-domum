@@ -1,3 +1,4 @@
+import {roadRim} from './carriers/road.mjs'
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {head} from './folk.mjs'
 import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './yard.mjs'
@@ -5,6 +6,7 @@ import {banks} from './identity.mjs'
 
 // Props follow the actual hand at the finer grid used for faces.
 const s=new Stage(48,52,16,12*4*4,[24,44])
+s.roadCrew=true
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 const flax=0xdfbd72,paper=0xffeaac,sea=0x2a8589
 const smooth=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t))
@@ -111,7 +113,7 @@ for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
   for(const [act,gesture] of [water,paperRoute,watch,cloth].entries())for(let f=0;f<16;f++){
     s.frame(((n*12+slot)*4+act)*16+f)
     gesture(n,id,f)
-    s.rim(0xffdf8f,101)
+    roadRim(s,n,id,101)
   }
 }
 s.save('breaks',banks)

@@ -43,11 +43,11 @@ class Walks extends Node2D:
 				"going_inside":false,"frame":Hunt.walk_frame(d,step,false)})
 			p.y+=54
 			Porters.laden(self,n,0,d,step,false,p)
-			Freight.parcel(self,"board",p+Porters.hold(d,step,false,self),Freight.across(v))
+			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v),false,Porters.step_y(self,n,0,step))
 			Porters.arm(self,n,0,d,step,false,p)
 			p.y+=54
 			Porters.laden(self,n,3,d,step,false,p)
-			Freight.parcel(self,"grain",p+Porters.hold(d,step,false,self),Freight.across(v))
+			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v),false,Porters.step_y(self,n,3,step))
 			Porters.arm(self,n,3,d,step,false,p)
 			p.y+=54
 			var rig:=driver(d)
@@ -55,7 +55,7 @@ class Walks extends Node2D:
 			var mule:=p-Vector2(15,0)
 			Pen.mover(self,Pen.MULES,rig.row,rig.frame,mule,rig.scale)
 			Pack.draw_driver(self,foot,rig)
-			Pack.cord(self,foot+rig.hand,Pack.anchor(mule,rig,rig.ring,self))
+			Pack.cord(self,Pack.driver_anchor(self,foot,rig)+rig.hand,Pack.anchor(mule,rig,rig.ring,self))
 
 # Compare actual packed cell origins to catch an atlas populated with
 # repeated diagonals or a missing heading from one community.
@@ -91,14 +91,76 @@ func traffic() -> void:
 		assert(seen.size()==8)
 	Lens.turn=0
 
+# Check the imported cells as well as the raw art. The trim rectangle can
+# change when a boot lifts. Undo the torso step from the load track only.
+# Blending ignores the importer's extra RGB under transparent pixels.
+func packed_steps() -> void:
+	for sheet in [Pen.PEOPLE[0],Porters.BODIES,Porters.ARMS]:
+		var texture:=Pen.Frames.texture(sheet,0).get_image()
+		for slot in [0,1,3]:
+			for d in TURN:
+				# Rear views redraw the entire body over the parcel.
+				if sheet==Porters.ARMS and d in [2,3,7]:continue
+				var previous:PackedByteArray
+				for f in 8:
+					var index:=Porters.cell(0,slot,d,f,false)
+					if sheet==Pen.PEOPLE[0]:
+						index=Pen.body(Pen.PORTERS[slot],d,Pen.Pose.WALK,f)
+					var bounds:=Pen.Frames.bounds(sheet,index)
+					var area:=Rect2i(Pen.Frames.origin(sheet,index),bounds.size)
+					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.AURELIA_STEP_Y[f])
+					var height:=int(sheet.SIZE.y)
+					if sheet==Pen.PEOPLE[0]:height=pos.y+18
+					if sheet==Porters.BODIES:height=49
+					var image:=Image.create_empty(int(sheet.SIZE.x),height,false,Image.FORMAT_RGBA8)
+					image.blend_rect(texture,area,pos)
+					var pixels:=image.get_data()
+					assert(f==0 or pixels==previous,str([sheet.TEXTURES[0],slot,d,f]))
+					previous=pixels
+
+# Test fractional camera origins, terrain lift, the default camera and
+# the two portrait magnifications on both 1x and Retina displays.
+func projected_steps() -> void:
+	for backing in [1.,2.]:
+		for zoom in [.52,1.32,1.6,3.2,1.65,1.65*.88,1.38]:
+			var view:=Transform2D(0.,Vector2.ONE*zoom*backing,0.,Vector2(12.35,-3.19))
+			for anchor in [Vector2(17,21.61),Vector2(-91,12.25),Vector2.ZERO]:
+				for f in 8:
+					var rise:float=[1,0,-1,0][f%4]*(.5 if anchor==Vector2.ZERO else .375)
+					var correction:=Porters.screen_offset(view,anchor,rise)
+					var point:Vector2=view*(anchor+correction+Vector2(0,rise))
+					var expected:Vector2=(view*anchor).round()+Vector2(0,roundf(rise*zoom*backing))
+					assert(point.distance_to(expected)<.001,str([zoom,anchor,f,point,expected]))
+
+# Surface and portrait use different scales. Test fractional positions
+# on both sides of a rounding boundary as well as a whole upright cycle.
+func parcels(on:CanvasItem) -> void:
+	for n in Pen.PEOPLE.size():
+		for slot in Pen.PORTERS.size():
+			for d in TURN:
+				for f in 12:
+					var foot:=Vector2(37.49,-4.51) if f%2 else Vector2(37.51,-4.49)
+					var point:=Porters.parcel_at(on,n,slot,d,f,foot)
+					var rise:=Porters.step_y(on,n,slot,f)
+					if Porters.Holds.LOOKS[n]==0 and slot in [0,1,3] and f<8:
+						assert(point-foot.round()==Porters.hold(d,0,false,on))
+						assert(rise==[1,0,-1,0][f%4]*(.5 if on else .375))
+					else:
+						assert(point==foot+Porters.hold(d,f,false,on))
+						assert(rise==0.)
+
 func run() -> void:
 	traffic()
+	packed_steps()
+	projected_steps()
+	parcels(null)
 	var parade:=Walks.new()
+	parcels(parade)
 	var capture:=album!="" and DisplayServer.get_name()!="headless"
 	if capture:
 		root.add_child(parade)
 		parade.scale=Vector2(2,2)
-	for n in 4:
+	for n in Pen.PEOPLE.size():
 		parade.model.s.culture=n
 		for role in 24:
 			distinct(Pen.PEOPLE[n],TURN.map(func(d):return Pen.body(role,d,Pen.Pose.WALK,3)))
@@ -118,5 +180,5 @@ func run() -> void:
 			parade.queue_redraw()
 			await frame("walks"+str(n))
 	parade.free()
-	print("PASS eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
+	print("PASS display pixel alignment, stable imported faces and wrists, braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
 	quit()

@@ -19,7 +19,7 @@ static func frame(good: String, axis: Vector2) -> int:
 	var turn:=posmod(roundi(axis.angle()*CARGO.ROWS/PI),CARGO.ROWS)
 	return turn*CARGO.COLUMNS+LOADS.find(good)
 
-static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT, shared:=false) -> void:
+static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.RIGHT, shared:=false, step_y:=0.) -> void:
 	# Only a team already carrying a pole in a legacy save needs its
 	# directional artwork. Modern carriers and packs use the flag sprite.
 	if shared and good in LOADS:
@@ -27,7 +27,7 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 	elif good=="mule":
 		Pen.mover(on,Pen.MULES,0,8,point+Vector2(0,7),.68)
 	else:
-		Pen.icon(on,good,point,14)
+		Pen.icon(on,good,point,14,-INF,step_y)
 
 # One pile in the middle of the flag's plot. Each of the eight places
 # is a spot on the ground, so nothing hangs in the air when a neighbour
@@ -151,8 +151,9 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	# beside the body: stand each of them so that the near hand meets
 	# the line of the load.
 	var shared := positions.size()>1
-	var grip := Porters.hold(dir,f,shared,on)
+	var grip := Porters.hold(dir,f,true,on) if shared else Vector2.ZERO
 	var wrists := []
+	var correction:=Vector2.ZERO
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
 	for i in order:
@@ -168,21 +169,26 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 			var walking: bool = person.velocity!=0 or gather<1 or late
 			var pose := Pen.Pose.WALK if walking else Pen.Pose.IDLE
 			var phase := step if person.velocity else (floori((s.tick+alpha)*2.) if late else roundi(4*gather))
-			var body := Pen.body(Pen.PORTERS[slot],dir,pose,(phase+2*i)%8)
-			Pen.Frames.draw(on,Pen.PEOPLE[n],body,foot,1.0,tint)
+			Pen.person(on,n,Pen.PORTERS[slot],dir,pose,(phase+2*i)%8,foot)
 			continue
+		if not shared and not portrait:
+			correction=Porters.road_offset(on,n,slot,f,foot)
+			if correction:Pen.Frames.transform(on,correction)
 		Porters.laden(on,n,slot,dir,f,shared,foot,tint)
 		wrists.append([slot,foot,tint])
 	if load:
 		var shift:=Vector3.ZERO if portrait else transfer(s,person,alpha)
 		# Follow the hands all the way down. There is no separate
 		# horizontal tween from an arbitrary point on the road.
-		var point:=p+(Vector2(0,grip.y) if shared else grip)
+		var lead:int=person.staff[0]%Pen.PORTERS.size()
+		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,lead,dir,f,p)
+		var step_y:=0. if shared else Porters.step_y(on,n,lead,f)
 		if shift.z:
 			var place:=resting(on,shift)
 			if shift.z>=1.:point=place
 			else:point.y+=(place.y-shift.y)*shift.z
-		parcel(on,load,point,v if shared else across(v),shared)
+		parcel(on,load,point,v if shared else across(v),shared,step_y)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])
+	if correction:Pen.Frames.transform(on,Vector2.ZERO)
