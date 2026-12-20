@@ -96,6 +96,11 @@ static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: 
 # Sample every pair independently. Late rows start later and have their
 # own heading, even when the leader is already around the next corner.
 static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Transform2D:
+	var slot:=index
+	if m.has("columns"):
+		var id:int=m.crew[index]
+		m=Party.column(m,s.guards[id].station)
+		index=m.crew.find(id)
 	var length: float = m.route.size()-1
 	var home: bool = m.stage=="back"
 	var pos := Party.distance(m,alpha)
@@ -125,7 +130,7 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 			pose.x=Vector2.ZERO
 			pose.y=Vector2.ZERO
 	if length-along < reach:
-		var finish := Lens.pos(m.cell)+meeting(m,index,home)
+		var finish := Lens.pos(m.cell)+meeting(m,slot,home)
 		pose.origin = finish.lerp(pose.origin,smoothstep(0,reach,length-along))
 	if phase==0 or phase==length:
 		pose.x = Vector2.ZERO

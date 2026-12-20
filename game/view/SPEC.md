@@ -54,7 +54,7 @@ Carve boundary stones in the settlement’s colours with the same crest as its f
 
 At the barracks show one instructor coaching one resident in bow practice or sword work according to the current class. Show that same trainee once, going inside to change into service kit before marching to the Hall.
 
-Draw discovered locations, people and party movement at their actual coordinates. Show the scout's street journey to the garrison, then the field search, then the same scout carrying the chest to the Hall. Show a scout at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel reserve the party's people and leave a visible sentry. A settlement flies both colours after unification.
+Draw discovered locations, people and party movement at their actual coordinates. Show one Hall carrier walking to a chest and returning with the find. Show the carrier at the chest, an exchange for an offer, or opposing groups and a three-round score for battles. During travel show each company walking from its own gate. Show only remaining defenders at home. A settlement flies both colours after unification.
 
 Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants.
 

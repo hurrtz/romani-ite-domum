@@ -399,7 +399,9 @@ static func arrange(on,s: Dictionary, visible: Array, frame: Rect2,anchor:=Vecto
 	return placed
 
 func journey(on,m: Dictionary) -> void:
-	if m.stage=="packing":
+	if m.stage=="packing":return
+	if m.has("columns"):
+		for post in m.columns:journey(on,Visits.Party.column(m,post))
 		return
 	var route:Array=on.sim.s.people[m.scout].path if m.stage=="delivery" else m.route
 	for i in range(1,route.size()):

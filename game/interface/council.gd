@@ -79,7 +79,7 @@ func garrison_panel() -> void:
 		write("Frontier",text_x,ty-38,19,GOLD,display)
 		var advice := "Gold marks land within reach. Each guard after the first adds half a plot. Keep enough staff to cover roads and buildings."
 		if cap==1:
-			advice = "Gold marks land claimed by the sentry. Send scouts, envoys and caravans from here. A battle or friendly match needs a larger garrison."
+			advice = "Gold marks land claimed by the sentry. You can send this guard into battle. An empty picket risks capture."
 		lines(advice,text_x,ty-10,307,15,IVORY,20)
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)
@@ -87,7 +87,7 @@ func garrison_panel() -> void:
 	write("Paid practice",right+61,top+44,20,IVORY,display)
 	lines("One coin promotes one guard of each rank below General after 45 seconds of practice.",right+22,top+83,277,15,IVORY,20)
 	var lesson := "Off"
-	if sim.s.mission.get("post") == cell:
+	if Watch.committed(sim.s,cell):
 		lesson = "Party away  ·  Practice on hold"
 	elif b.train:
 		var pupils := Watch.pupils(sim.s,cell)
@@ -243,7 +243,7 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 		button(Rect2(x+333,y+419,270,48),"See this relic","treasury",true,"","chest")
 	elif not m.is_empty():
 		in_progress(p,state,m)
-	elif state.posts.is_empty():
+	elif state.post<0:
 		outside_border(p)
 	else:
 		prepare_party(p,state,e,village)
@@ -261,7 +261,7 @@ func in_progress(p: Vector2, state, m: Dictionary) -> void:
 		line = "Party committed to " + Atlas.NAMES[site.id]
 	centered(line,Rect2(x+15,y+251,624,41),21,IVORY,display)
 	if m.stage == "packing":
-		var missing: Dictionary = sim.missing(m.post)
+		var missing: Dictionary = Party.missing(sim)
 		var status:String=Party.progress(sim.s) if m.has("scout") else ("Ready to go" if missing.is_empty() else "Waiting for "+Book.label(missing))
 		centered(status,Rect2(x+20,y+304,614,30),16,GOLD)
 		var i := 0
@@ -288,8 +288,12 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 	var y := p.y
 	var b: Dictionary = sim.s.sites[state.post]
 	var source: String = Book.NAMES[b.kind] + "   ·   " + Atlas.direction(state.post)
-	write("From   "+source,x+26,y+264,16,IVORY,heavy)
-	if state.posts.size()>1:
+	if state.approach=="battle":
+		var n:int=state.force.paths.size()
+		write("%d available   ·   %d nearby garrison%s"%[state.maximum(),n,"" if n==1 else "s"],x+26,y+264,16,IVORY,heavy)
+	else:
+		write("From   "+source,x+26,y+264,16,IVORY,heavy)
+	if state.approach!="battle" and state.posts.size()>1:
 		button(Rect2(x+441,y+238,185,36),"Next garrison","switchpost")
 	if not village:
 		lines("A resident collects a bow at the Hall, visits this garrison and searches the cache. The scout brings the chest back to the Hall.",x+44,y+326,554,17,IVORY,24)
@@ -307,7 +311,7 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 			index+=1
 		button(Rect2(x+156,y+431,342,46),"Send an offer","send",true)
 	elif state.squad < 1:
-		lines("One sentry must stay here. Request at least two guards, then return to the council.",x+31,y+362,574,16,IVORY)
+		lines("No guards have an open route. Check the roads or wait for the change of watch.",x+31,y+362,574,16,IVORY)
 		button(Rect2(x+156,y+419,342,46),"Inspect garrison","inspect/%d"%state.post,true)
 	else:
 		var strength := Party.strength(sim.s,state.selected())
@@ -316,7 +320,10 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		button(Rect2(x+338,y+342,46,38),"−","squad/-1")
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
 		button(Rect2(x+580,y+342,46,38),"+","squad/1")
-		write("First to three rounds wins. A victory earns 4 XP per participant.",x+27,y+406,15,IVORY)
+		var risk:int=state.exposed(sim.s).size()
+		var advice:="First to three rounds wins. A victory earns 4 XP per participant."
+		if risk:advice="Risk of capture   ·   %d garrison%s will be empty."%[risk,"" if risk==1 else "s"]
+		write(advice,x+27,y+406,15,ORANGE if risk else IVORY)
 		button(Rect2(x+26,y+431,239,46),Book.quantity("ration",state.squad),"stock/ration",false,"Follow this supply","ration")
 		button(Rect2(x+278,y+431,348,46),"Review expedition","send",true)
 

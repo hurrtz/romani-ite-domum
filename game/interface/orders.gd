@@ -14,6 +14,8 @@ var suggestion := {}
 var post := -1
 var squad := 0
 var people := []
+var force:={}
+var company_page:=0
 var approach := "offer"
 var following := false
 const PAGE := 7
@@ -62,6 +64,8 @@ func view(game, target: int) -> void:
 	var e: Dictionary = sim.s.landmarks[cell]
 	posts = Atlas.posts(sim,cell)
 	suggestion = {}
+	force={}
+	company_page=0
 	post = -1
 	people = []
 	squad = 0
@@ -72,6 +76,12 @@ func view(game, target: int) -> void:
 		return
 	if e.resolved >= 0 and e.id<Atlas.CULTURE:
 		return
+	if e.found>=0 and e.resolved<0 and e.id>=Atlas.CULTURE:
+		force=Party.army(sim,cell)
+		if posts.is_empty() and force.ids:
+			approach="battle"
+			departure(sim,force.paths.keys().front())
+			return
 	if e.found < 0 or posts.is_empty():
 		suggestion = Atlas.suggest(sim,cell)
 	else:
@@ -79,8 +89,23 @@ func view(game, target: int) -> void:
 
 func departure(sim, site: int) -> void:
 	post = site
+	if approach=="battle":
+		people=force.safe.duplicate()
+		squad=force.initial
+		company_page=0
+		return
 	people = Party.muster(sim.s,site)
 	squad = maxi(0,people.size()-1)
+
+func maximum() -> int:
+	return people.size() if approach=="battle" else maxi(0,people.size()-1)
+
+func exposed(s:Dictionary) -> Array:
+	var result:=[]
+	var here:=Party.groups(s,selected())
+	for site in here:
+		if here[site].size()==Watch.roster(s,site).size():result.append(site)
+	return result
 
 func selected() -> Array:
 	return people.slice(0,squad)
@@ -93,7 +118,7 @@ func toggle_guard(game,id: int) -> void:
 		people.remove_at(index)
 		people.append(id)
 		squad-=1
-	elif squad<people.size()-1:
+	elif squad<maximum():
 		people.remove_at(index)
 		people.insert(squad,id)
 		squad+=1
@@ -162,14 +187,19 @@ func handle(game, action: String, arg: String) -> void:
 				game.magnification = game.DEFAULT_ZOOM
 				game.tell("Gold marks a suggested plot")
 		"switchpost":
-			if not posts.is_empty():
+			if approach!="battle" and not posts.is_empty():
 				departure(sim,posts[(posts.find(post)+1)%posts.size()])
 		"approach":
 			if Party.allowed(s.landmarks[cell],arg) and game.modal=="council":
+				if arg=="offer" and posts.is_empty():
+					game.tell("Bring this village within a post’s border to send an envoy")
+					return
 				approach = arg
+				if approach in ["battle","offer"]:departure(sim,post)
+		"company":
+			if game.modal=="battle":company_page=posmod(company_page+int(arg),maxi(1,ceili(people.size()/float(PAGE))))
 		"squad":
-			if people.size()>1:
-				squad = clampi(squad+int(arg),1,people.size()-1)
+			if maximum()>0:squad=clampi(squad+int(arg),1,maximum())
 		"crew":
 			if game.modal=="battle":
 				toggle_guard(game,int(arg))
@@ -181,7 +211,10 @@ func handle(game, action: String, arg: String) -> void:
 					departure(sim,post)
 		"strongest":
 			if game.modal=="battle":
-				departure(sim,post)
+				if approach=="battle":
+					people=force.ids.duplicate()
+					if not squad:squad=force.initial
+				else:departure(sim,post)
 				game.message_left = 0
 		"send":
 			if approach in Party.MATCHES and game.modal == "council" and squad > 0:
@@ -193,7 +226,7 @@ func handle(game, action: String, arg: String) -> void:
 				return
 			game.modal = ""
 			game.reset_tools()
-			game.center = Lens.pos(post)
+			game.center = Lens.pos(s.mission.post)
 			game.magnification = game.DEFAULT_ZOOM
 			game.sound.cue("place")
 		"recall":

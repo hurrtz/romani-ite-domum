@@ -33,9 +33,7 @@ static func collect(on, objects: Array) -> void:
 			continue
 		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
-			var here := Guard.roster(s,cell)
-			if s.mission.get("post")==cell and s.mission.stage!="packing" and not s.mission.has("rally"):
-				here = here.filter(func(g): return g.id not in s.mission.crew)
+			var here := Guard.present(s,cell)
 			posts(on,objects,p,b,here)
 
 # Somebody small with all they carry: one plane about the feet (frames.gd).
@@ -190,11 +188,11 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var cell: int = guards.front().station
 	var placard:=p+Vector2(0,depth)
 	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size(),cell])
-	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
+	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and not Guard.committed(on.model.s,cell)
 	var pupils:=Guard.pupils(on.model.s,cell) if teaching and not b.paused and on.model.connected(cell) else []
 	# Keep every position reserved during a mission or a training session.
 	var mission:Dictionary=on.model.s.mission
-	var remaining:=Guard.roster(on.model.s,cell) if mission.get("post")==cell else guards
+	var remaining:=Guard.roster(on.model.s,cell) if Guard.committed(on.model.s,cell) else guards
 	var positions:=Guard.positions(remaining)
 	for i in range(guards.size()-1,-1,-1):
 		var seat:int=positions[guards[i].id]

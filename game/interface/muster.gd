@@ -22,26 +22,39 @@ static func draw(on) -> void:
 	var games: bool = state.approach=="games"
 	var vs := Party.opponent(e,state.approach)
 	var crew: Array = state.selected()
-	var roster := Party.muster(s,state.post)
+	var roster:Array=Party.muster(s,state.post) if games else state.force.ids
+	var pages:=ceili(roster.size()/float(state.PAGE))
+	var first:int=state.company_page*state.PAGE
+	var visible:=roster.slice(first,first+state.PAGE)
 	var power := Party.strength(s,crew,not games)
 	var count := crew.size()
 	var h := 718.0-maxi(0,7-maxi(4,roster.size()))*42
 	var page := Rect2(on.size/2-Vector2(508,h/2),Vector2(1016,h))
-	var back := "review" if games else "landmark/%d" % state.cell
+	var back := "review"
 	on.window(page,("Play at %s?" if games else "March to %s?") % Atlas.NAMES[e.id],back)
 	var x := page.position.x
 	var y := page.position.y
 	var floor_y := page.end.y
-	on.write("Choose your party. Leave at least one sentry at the post.",x+27,y+104,17,on.IVORY)
+	var advice:="Choose your party. Leave at least one sentry at the post." if games else "Choose soldiers from any nearby garrison."
+	var risk:Array=[] if games else state.exposed(s)
+	if risk:
+		var names:=[]
+		for post in risk.slice(0,2):names.append(Book.NAMES[s.sites[post].kind]+" · "+Atlas.direction(post))
+		advice="Exposed to capture    "+", ".join(names)+("  +%d more"%(risk.size()-2) if risk.size()>2 else "")
+	on.write(advice,x+27,y+104,16,on.ORANGE if risk else on.IVORY)
 	on.button(Rect2(x+747,y+76,241,40),"Most experienced","strongest",false,"Restore the strongest available party","shield",15)
 	var left := x+27
 	var right := x+618
 	var span := h-219
 	on.plate(Rect2(right,y+132,371,span),on.OCEAN)
-	var home: String = Book.NAMES[s.sites[state.post].kind]
+	var home: String = Book.NAMES[s.sites[state.post].kind] if games else "Nearby"
 	on.write("%s   ·   %d going, %d staying" % [home,count,roster.size()-count],left,y+158,19,on.GOLD,on.display)
-	for i in roster.size():
-		var id: int = roster[i]
+	if pages>1:
+		on.button(Rect2(left+412,y+128,39,39),"‹","company/-1")
+		on.centered("%d / %d"%[state.company_page+1,pages],Rect2(left+452,y+128,78,39),15)
+		on.button(Rect2(left+531,y+128,39,39),"›","company/1")
+	for i in visible.size():
+		var id:int=visible[i]
 		var g: Dictionary = s.guards[id]
 		var at := Vector2(left,y+179+i*64)
 		var tile := Rect2(at,Vector2(570,59))
@@ -54,7 +67,7 @@ static func draw(on) -> void:
 		on.write(Guard.full_name(s,g),at.x+64,at.y+25,17,on.IVORY,on.heavy)
 		on.write("%s   ·   %d XP"%[Guard.RANKS[Guard.rank(g)],g.xp],at.x+64,at.y+46,14,on.FAINT)
 		on.write(Party.unit(g),at.x+270,at.y+25,16,on.IVORY)
-		on.write("Strength   %d" % Party.strength(s,[id]),at.x+270,at.y+46,14,on.FAINT)
+		on.write(Book.NAMES[s.sites[g.station].kind]+" · "+Atlas.direction(g.station),at.x+270,at.y+46,13,on.FAINT)
 		on.write("Going" if going else "Staying",at.x+424,at.y+35,16,on.GOLD if going else on.FAINT,on.heavy)
 		var toggle := at+Vector2(538,30)
 		on.draw_circle(toggle,11,on.INK)
@@ -67,7 +80,7 @@ static func draw(on) -> void:
 		on.plate(Rect2(left,low,570,height),on.INK)
 		var art := Rect2(left+10,low+4,108,height-9)
 		Pen.miniature(on,s.sites[state.post].kind,s.culture,art,1.08)
-		on.lines("Your sentry keeps the border in place. Swap travellers here to give a new recruit a chance to earn a rank.",left+127,low+height*.5-12,426,15,on.FAINT,21)
+		on.lines("Keep a sentry at the games post." if games else "Take every guard if you wish. An opponent can claim an empty post before the company returns.",left+127,low+height*.5-12,426,15,on.FAINT,21)
 	var col := right+22
 	var top := y+171
 	on.write("Strength    %d    to    %d" % [power,vs],col,top,21,on.IVORY,on.display)
@@ -84,10 +97,10 @@ static func draw(on) -> void:
 		on.write("1 meal and 1 cider",col+88,top+222,16,on.GOLD,on.heavy)
 		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to General.",col,top+260,326,16,on.IVORY,22)
 	else:
-		var ours:=Party.pairs(Party.ranks(s,crew))
+		var ours:=Party.support(s,crew)
 		var theirs:=Party.pairs(Party.defenders(e))
 		on.write("Sword & bow pairs     %d vs %d"%[ours,theirs],col,top+221,16,on.MINT,on.heavy)
-		on.lines("Each pair adds 1 strength. Food is spent on departure. Win to gain 4 XP each and welcome the village.",col,top+249,325,15,on.IVORY,21)
+		on.lines("Pairs from the same post add 1 strength. Each post packs its own food. Victory earns 4 XP each.",col,top+249,325,15,on.IVORY,21)
 	if roster.size()>=6:
 		Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(col,top+322,328,span-370),1.35)
 	on.button(Rect2(x+27,floor_y-71,303,46),"Back to council",back)

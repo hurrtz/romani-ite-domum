@@ -29,6 +29,7 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 		return Lens.pos(m.post)
 	if m.stage == "meet":
 		return Lens.pos(m.cell)
+	if m.has("columns"):return March.member(state,m,0,alpha).origin
 	var center := March.sample(m.route,Party.distance(m,alpha)).origin
 	var group := Rect2(center,Vector2.ZERO)
 	for i in March.count(m):
@@ -70,14 +71,13 @@ static func collect(on, objects: Array) -> void:
 	if m.is_empty() or m.stage in ["packing","delivery"] or m.has("rally"):
 		return
 	var p := point(m,on.fraction,s)
-	if not on.visible_area.has_point(p):
-		return
 	if m.stage == "meet":
+		if not on.visible_area.has_point(p):return
 		objects.append([p.y+185,"meeting",p,m])
 	else:
 		for i in March.count(m):
 			var pose := March.member(s,m,i,on.fraction)
-			if pose.y==Vector2.ZERO:continue
+			if pose.y==Vector2.ZERO or not on.visible_area.has_point(pose.origin):continue
 			objects.append([pose.origin.y+2,"party",pose.origin,m,pose.x,i])
 
 static func sparkle(on, p: Vector2, t: float) -> void:
@@ -242,7 +242,7 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 			var place:=March.field(index,dir,clash)
 			if line[1]:
 				var slot:=Vector2(dir*(57 if bow else 35-23*clash),34-(row%3)*26-(5 if bow else 0))
-				if row>=3:slot+=Vector2(dir*20,-8)
+				if row>=3:slot+=Vector2(dir*40,-8)*floori(row/3.)
 				place=place.lerp(slot,form)
 			var pos:=p+place+Vector2(0,sin(7*t+index)*1.5)
 			var pose:=Pen.Pose.GREET if clash>0.85 or (bow and form>.45) else Pen.Pose.WALK
