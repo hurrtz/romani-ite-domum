@@ -32,4 +32,4 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 
 **Decision · 2026-12-18.** Remember the camera bearing in each save. Older settlements and new shores start facing the original direction.
 
-**Decision · 2026-12-18.** Version 12 preserves the exact tool being made and carried. When opening earlier saves, treat old tool crates as bundles of iron nails and wooden kits as bundles of pegs. Preserve the quantities and trades without awarding free equipment. Keep orders for named tools and earlier loans. [Check both towns](tool_stock_test.gd).
+**Decision · 2026-12-18.** Version 12 preserves the exact tool being made and carried. **Decision · 2026-12-20.** Version 13 converts previous metal fasteners and tool crates into iron and wooden fasteners and kits into planks. Merge stored quantities, waybills and ledger histories in memory. Give no free equipment. Keep orders for named tools and earlier loans. [Check both towns](tool_stock_test.gd).

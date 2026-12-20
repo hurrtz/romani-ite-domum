@@ -116,7 +116,7 @@ The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. 
 
 A ready inn repeats its selected menu. A feast uses one ale and one honey for a 20% work bonus lasting 45 seconds. A banquet uses two meals and one cider for 40% lasting one minute. Both require six seconds of preparation. Workers supply the next order during the final ten seconds. Changing menus restarts preparation and sends unused ingredients home. Once served, the bonus runs for its whole duration. It multiplies a community's speciality and never stacks with another meal.
 
-The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) leaves every road on Auto. Its scripted player keeps the toolsmith first in line until four bundles of nails are made and the sword forge closed until the first nails are made. It produces all 61 goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
+The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goods without imports or territorial growth. The [full town](../tests/workshop_town_test.gd) leaves every road on Auto. Its scripted player keeps the toolsmith first in line until four tools are made and the sword forge closed until the first tool is made. It produces all ordinary goods, operates the inn, fulfils the four market orders, fits harnesses and trains mules from starting stock. It also feeds a terrace, supplies a storehouse and ships all six commissions from a high-priority trading house.
 
 ## The watch
 
@@ -234,7 +234,7 @@ Build a pavilion to host one event at a time. Your own community is ready to att
 | Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
 | Feast of Fires | 2 outfits, 3 ingots of copper, 2 tarts | 20% faster smelting, tool joinery and ironmongery |
 
-Each celebration lasts 20 game seconds and brings a bundle of iron nails to the pavilion at the finish. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all twenty combinations](../tests/unification_test.gd) from ordinary village openings.
+Each celebration lasts 20 game seconds and brings one bar of iron to the pavilion at the finish. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise [invitations, cancellation, repeat visits and awards](fair_test.gd) and [all twenty combinations](../tests/unification_test.gd) from ordinary village openings.
 
 ## Field trips and sight
 
@@ -243,7 +243,7 @@ A connected flag can send one scout or geologist at a time. Equip an idle reside
 The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
 ## Arms and new landings
 
-**Decision · 2026-12-18.** Six new workshops draw on existing supplies and professions. Keep the cabinet shop’s furniture trade. A tool joinery cuts a wooden implement from one plank in 13 working seconds. A toolsmith uses one iron and one plank in 16 seconds. Make one named tool per order. In between, cut two bundles of pegs for furniture or forge two bundles of nails for trade and military buildings. Cancel an advance order up to the start of work. Finish a started tool even if someone else returns a loan. [Exercise all six workshops and orders](armoury_test.gd) and [both classes](recruits_test.gd).
+**Decision · 2026-12-18.** Six new workshops draw on existing supplies and professions. Keep the cabinet shop’s furniture trade. A tool joinery cuts a wooden implement from one plank in 13 working seconds. A toolsmith uses one iron and one plank in 16 seconds. **Decision · 2026-12-20.** Every batch makes one named implement. Honour manual orders, then fill the largest uncovered crew shortage. With demand met, raise the least plentiful craftable tool. This continues until paused or blocked by supplies or rack space. Use planks and fittings directly for furniture. Cancel an advance order up to the start of work. Finish a started tool even if someone else returns a loan. [Exercise all six workshops and orders](armoury_test.gd) and [both classes](recruits_test.gd).
 
 In battle pair each selected swordsman with at most one selected bowman from the same garrison. Count both fighters, both provisions and one extra point per pair. Opponents field zero, one or two such pairs. Any weapon can fight alone. The odds in the Council and results on the field use the same strength. Friendly games award no pair bonus. A victory earns each participant four XP. [Check both sides, the sentry and the return](expedition_test.gd).
 

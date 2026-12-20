@@ -18,7 +18,7 @@ Run `node artwork/shores.mjs` for the four new themes and the night ambience. Bo
 
 ## Voices
 
-**Decision · 2026-12-16.** Use short original English lines for the village roles and five named campaign parts. The same cast works across communities. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
+**Decision · 2026-12-16.** Use short original English lines for the village roles and five named campaign parts. **Decision · 2026-12-20.** A single older male voice reads the whole script in a restrained low register across communities. Keep character and job labels so the player can trace each remark. Keep them about the job or discovery. Avoid tying a particular accent to a culture. The [cast](../../artwork/cast.mjs) provides lines and casting. The [voice generator](../../artwork/voices.mjs) produces both captions and mono 24 kHz WAVs. Runtime playback never calls a speech service.
 
 **Decision · 2026-12-17.** Give the five letters and their replies ten short spoken lines. The speaker of each pair is the same. Use the same level, mute and caption controls as the rest of the cast. Trigger the opening on embarkation and a reply once on the final tick. A resumed game or a reopened letter keeps the recorded result without repeating that greeting.
 
@@ -65,7 +65,7 @@ Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [C
 
 Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../../artwork/fair-dances.mjs) uses two plucked delay lines, a hollow body, room reflections, brushed percussion and a reed response. Keep all 12 MP3s non-looping. Check with [dance_test.gd](dance_test.gd) and the [recorded scene](../tests/mix.gd).
 
-**Decision · 2026-12-17.** Add a spoken line for each of the 21 new jobs and a separate report for each first-time fair benefit. **Decision · 2026-12-18.** Later fairs bring iron nails to the pavilion and use the shared thank-you line. Reserve the lighthouse reports for charter progress. In the workshops, cue each tool on contact. When one display frame spans both a repeating beat and a paper mould lifting, give the mould priority. Check the [trade contacts](work_test.gd) at normal and accelerated speed.
+**Decision · 2026-12-17.** Add a spoken line for each of the 21 new jobs and a separate report for each first-time fair benefit. **Decision · 2026-12-18.** Later fairs bring iron to the pavilion and use the shared thank-you line. Reserve the lighthouse reports for charter progress. In the workshops, cue each tool on contact. When one display frame spans both a repeating beat and a paper mould lifting, give the mould priority. Check the [trade contacts](work_test.gd) at normal and accelerated speed.
 
 **Decision · 2026-12-17.** Give the pastry knife a short sound of skin splitting and steel meeting a board. Trigger four strokes at the low points of the [baker’s knife](../../artwork/festival.mjs). Only a real felling job can call out a timber warning. Verify both jobs through the [close-up mixer](work_test.gd), including the intervals between contacts.
 
@@ -90,7 +90,7 @@ Run `node artwork/fair-dances.mjs` and `scripts/import`. The [dance score](../..
 
 **Decision · 2026-12-18.** Give the scouting tower and six new trades original [greetings](../../artwork/cast.mjs). Mark the contacts in the [work animation](../../artwork/armoury.mjs). A shot of steam follows the sword going into the trough, a mallet secures a sole, and a completed rack stays quiet. Keep the audible sources on the same reflected bench as the drawing. Check [both products and sound](../view/armoury_test.gd) in every orientation.
 
-**Decision · 2026-12-18.** A delivery note changes hands at the exchange, market and trading house. Play the paper cue at the counter as well as on caravan handover. The returning fair steward names the nails brought for the builders. [Check all 260 captions](../../artwork/voices.mjs) against the spoken lines.
+**Decision · 2026-12-18.** A delivery note changes hands at the exchange, market and trading house. Play the paper cue at the counter as well as on caravan handover. The returning fair steward names the iron brought by the visitors. [Check all 260 captions](../../artwork/voices.mjs) against the spoken lines.
 
 **Decision · 2026-12-18.** Give the eight civic buildings individual greetings even though their benefits require no production cycle. Use the existing local cast and matching subtitles. The [voice check](voice_test.gd) visits every building and verifies that a suspended workplace stays silent.
 
