@@ -12,16 +12,43 @@ const MODELS := Trees.MODELS
 # Weighted by habitat. Neither a season change nor a new road may turn
 # a willow into another tree. Replant at the original or marked plot.
 const HABITATS := [
-	[0,0,1,1,2,3,3,4,5,0,5,7],
-	[4,4,3,6,6,4,8,3,5,7,8,3],
-	[9,9,10,9,11,12,9,10,11,12,9,10],
-	[13,14,13,15,14,13,16,5,15,13,14,16],
-	[17,17,18,19,17,18,8,19,17,5,18,2]
+	[1,0,2,5,7],    # oak, ash, beech, birch, rowan
+	[4,3,6,8,5],    # spruce, fir, larch, mountain pine, birch
+	[9,10,11,12],   # thorn, palm, baobab, flame tree
+	[13,14,15,16],  # willow, alder, cypress, cherry
+	[17,18,19,8]    # sheltered pine, rocky headlands, cork oak
 ]
 
+# Choose a family of neighbouring species once per island. Rotate the
+# rarer two together so all the regional trees can occur across seeds.
+static func family(s:Dictionary) -> Array:
+	var pool:Array=HABITATS[s.options.get("landscape",0)]
+	var n:=posmod(hash(Vector2i(s.seed,62)),pool.size()-1)
+	return [pool[0],pool[1+n],pool[1+(n+1)%(pool.size()-1)]]
+
+static func stand(s:Dictionary,cell:int) -> int:
+	var p:=G.offset(cell)
+	var base:=(p/5.).floor()
+	var best:=INF
+	var key:=0
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var grid:=base+Vector2(dx,dy)
+			var sample:=hash(Vector3i(int(grid.x),int(grid.y),s.seed))
+			var centre:=grid*5.+Vector2(1.+(sample&255)/85.,1.+((sample>>8)&255)/85.)
+			var d:=centre.distance_squared_to(p)
+			if d<best:
+				best=d
+				key=sample>>16
+	return key
+
 static func species(s: Dictionary, cell: int) -> int:
-	var choices: Array = HABITATS[s.options.get("landscape",0)]
-	return choices[posmod(hash(Vector2i(G.seed_key(cell),s.seed)),choices.size())]
+	var choices:=family(s)
+	var patch:=stand(s,cell)%8
+	var individual:=posmod(hash(Vector2i(G.seed_key(cell),s.seed)),31)
+	# A few seedlings from neighbouring stands can take root here.
+	if individual<3:return choices[individual]
+	return choices[0 if patch<4 else (1 if patch<7 else 2)]
 
 static func label(s: Dictionary, cell: int) -> String:
 	return Trees.NAMES[species(s,cell)]

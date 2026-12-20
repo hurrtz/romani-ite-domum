@@ -172,3 +172,7 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 ## Fishing boats
 
 **Decision · 2026-12-20.** Every fishing hut has a basic rowing boat. Keep the early food supply independent of the late charter. Once a shipyard opens, let it build a faster boat for each hut as a second line of work.
+
+## Regional woodland
+
+**Decision · 2026-12-20.** Pick tree families for the whole island, then stands and matching ground cover for each locality. Keep a tree consistent as it grows, falls and is replanted. Map resources, reach and save compatibility do not depend on the picture.

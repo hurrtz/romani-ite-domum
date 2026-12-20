@@ -150,3 +150,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Burning plots
 
 **Decision · 2026-12-20.** [Embers](embers.gd) replaces the workshop and any jetty or crop at the first frame of destruction. Tie the smoke, the burning timber and glowing ruins to the saved ignition time. Play the fire sound only in the flaming phase and within earshot.
+
+## Woodland stands
+
+**Decision · 2026-12-20.** Use three or four compatible species on an island. Group the dominant tree of each patch with related understory. Keep a few neighbouring species at the edges. Reeds and irises prefer wet ground. Allow variation within every stand.

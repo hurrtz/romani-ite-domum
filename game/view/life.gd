@@ -177,7 +177,7 @@ func create_groves() -> void:
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0 and not model.s.regrowth.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
-					var shrub:=Understory.variant(region,seed_value,false,true)
+					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),true)
 					var base:=p+Vector2(-19,9)
 					scenery.append([base.y,"shrub",base,shrub,.54+(seed_value%7)*.035])
 			"rock":
@@ -185,13 +185,13 @@ func create_groves() -> void:
 			_:
 				var patch := rng.randf()
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
-				if model.s.sites.has(cell) or model.s.roads.has(cell):
+				if G.occupied(model.s,cell) or model.s.roads.has(cell):
 					continue
 				if cropland.has(cell):
 					continue
 				if patch<.108 and not model.s.markers.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
-					var shrub:=Understory.variant(region,seed_value,G.coast(model.s.land,cell),false)
+					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),false)
 					var base:=p+delta*.47
 					scenery.append([base.y,"shrub",base,shrub,.51+(seed_value%7)*.035])
 				elif patch < (.63 if season==3 else .78):
