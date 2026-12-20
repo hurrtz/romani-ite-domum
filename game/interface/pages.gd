@@ -46,7 +46,7 @@ func modal_panel() -> void:
 		"cut": preload("road_card.gd").confirm(self)
 		"landing":
 			var rect:=Rect2(size/2-Vector2(292,166),Vector2(584,332))
-			window(rect,"Found a second Harbour Hall?")
+			window(rect,"Found another Harbour Hall?")
 			var plan:Dictionary=sim.landing(game.selected)
 			if plan:
 				Pen.miniature(self,"hall",sim.s.culture,Rect2(rect.position+Vector2(21,75),Vector2(172,154)),1.02)
@@ -205,9 +205,8 @@ func ledger() -> void:
 			plate(Rect2(x+24,cy-21,832,44),JADE if hover else OCEAN,3)
 		Pen.icon(self,good,Vector2(x+52,cy),31)
 		write(Book.GOODS[good],x+79,cy+6,17,IVORY,heavy)
+		var stored:int=sim.hall_stock(good)
 		for j in 3:
-			var stored:int=sim.amount(G.HOME,good)
-			if sim.s.has("second"):stored+=sim.amount(sim.s.second,good)
 			var n: int = [totals[good],stored,sim.s.made.get(good,0)][j]
 			centered(str(n),Rect2(x+offsets[j+1]-39,cy-20,100,40),17,IVORY)
 		chart(Rect2(x+500,cy-13,135,26),good)

@@ -301,10 +301,10 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 	return []
 
 static func hall(s:Dictionary, cell:int) -> bool:
-	return cell==HOME or (s.has("second") and cell==s.second)
+	return cell==HOME or (s.has("landings") and cell in s.landings)
 
 static func halls(s:Dictionary) -> Array:
-	return [HOME,s.second] if s.has("second") else [HOME]
+	return [HOME]+s.landings if s.has("landings") else [HOME]
 
 static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Dictionary:
 	var seen := {}

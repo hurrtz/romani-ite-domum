@@ -251,8 +251,21 @@ func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 # Distances include street grades, bridges and both doors. A missing
 # path costs more than any valid journey. Never bridge the gap by air.
 func depot(cell:int) -> int:
-	if s.has("second") and journey(cell,s.second).time<journey(cell,G.HOME).time:return s.second
-	return G.HOME
+	if not s.has("landings"):return G.HOME
+	var closest:=G.HOME
+	var best:int=journey(cell,closest).time
+	for hall in s.landings:
+		var cost:int=journey(cell,hall).time
+		if cost<best:
+			closest=hall
+			best=cost
+	return closest
+
+func hall_stock(good:String) -> int:
+	var total:=0
+	for hall in G.halls(s):
+		total+=amount(hall,good)
+	return total
 
 func connected(cell: int) -> bool:
 	return Entrances.connected(s,linked,cell)
@@ -440,10 +453,10 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 	reindex()
 	return ""
 
-# A second landing includes a real founding household sharing the
+# Each additional landing includes a real founding household sharing the
 # flag. Prefer a terrace, then a smaller house where space is tight.
 func landing(cell:int) -> Dictionary:
-	if s.has("second") or territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
+	if territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
 	var busy:={}
 	for trail in field_trips().values():
 		for point in trail:busy[point]=true
@@ -467,7 +480,8 @@ func landing(cell:int) -> Dictionary:
 func found_hall(cell:int) -> String:
 	var plan:=landing(cell)
 	if not plan:return "Choose a visible large plot beyond the border with room for a flag and home"
-	s.second=cell
+	if not s.has("landings"):s.landings=[]
+	s.landings.append(cell)
 	put(cell,"hall",true,true,plan.flag-cell)
 	put(plan.home,plan.kind,true,true,plan.flag-plan.home)
 	var house:Dictionary=s.sites[plan.home]
@@ -554,5 +568,5 @@ func remove_road(cell: int) -> String:
 	return Roadworks.order(self,cell)
 
 func open_trip(a: int,b: int) -> bool:
-	if s.has("second") and a!=b and route(a,b).is_empty():return false
+	if s.has("landings") and a!=b and route(a,b).is_empty():return false
 	return closing.is_empty() or (not closing.disconnected.has(a) and not closing.disconnected.has(b) and not Roadworks.crosses(closing,route(a,b)))

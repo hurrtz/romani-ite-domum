@@ -124,9 +124,8 @@ func top() -> void:
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
 			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
 		else:
-			var stored: int=sim.amount(G.HOME,icon)
-			if sim.s.has("second"):stored+=sim.amount(sim.s.second,icon)
-			title += "  ·  %d on island  ·  %d in the Hall%s" % [number,stored,"s" if sim.s.has("second") else ""]
+			var stored: int=sim.hall_stock(icon)
+			title += "  ·  %d on island  ·  %d in the Hall%s" % [number,stored,"s" if sim.s.has("landings") else ""]
 		var slot := Rect2(x, 23, bw, 45)
 		if register(slot, "census" if icon=="person" else ("stock/"+icon if Book.GOODS.has(icon) else "ledger"), title):
 			plate(slot, OCEAN)
@@ -398,7 +397,7 @@ func world_tip() -> void:
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return
 	if game.winter and not game.watching and game.tool in ["","plots"] and sim.landing(cell):
-		tooltip("Large plot  ·  Found a second Harbour Hall",pointer,MINT)
+		tooltip("Large plot  ·  Found another Harbour Hall",pointer,MINT)
 		return
 	if game.tool=="plant":
 		var hut: int = game.nursery

@@ -118,7 +118,13 @@ static func base(s: Variant) -> bool:
 		var coast := G.generate(s.seed,s.options,s.has("original_coast"))
 		if coast.size()!=s.land.size() or not s.land.has_all(coast.keys()):
 			return false
-	if s.has("second") and (not s.second is int or not s.sites.has(s.second) or s.second==G.HOME):return false
+	if s.has("second"):return false
+	if s.has("landings"):
+		if not s.landings is Array or s.landings.is_empty():return false
+		var roots:={G.HOME:true}
+		for hall in s.landings:
+			if not hall is int or roots.has(hall) or not s.sites.has(hall):return false
+			roots[hall]=true
 	if not s.sites.has(G.HOME):
 		return false
 	var monuments:={}

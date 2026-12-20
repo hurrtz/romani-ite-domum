@@ -168,7 +168,7 @@ static func assign(town) -> void:
 # A saddle stays with its animal when the road disappears.
 static func fit(town) -> void:
 	var s: Dictionary=town.s
-	if not s.has("second") and not town.amount(G.HOME,"harness"):return
+	if not s.has("landings") and not town.amount(G.HOME,"harness"):return
 	var teams: Array=s.carriers.filter(func(p):return p.has("pack"))
 	teams.sort_custom(longest)
 	for p in teams:

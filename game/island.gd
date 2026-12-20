@@ -671,7 +671,7 @@ func act(command: String) -> void:
 			var why:=str(sim.found_hall(selected))
 			modal=""
 			if why:tell(why)
-			else:tell("Second Harbour Hall founded")
+			else:tell("Harbour Hall founded  ·  %d Halls" % sim.count("hall"))
 		"plots":
 			var open:=tool!="plots"
 			reset_tools()

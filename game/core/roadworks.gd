@@ -121,7 +121,7 @@ static func order(town, cell: int, dismantle:=false) -> String:
 # Both sides of a severed bridge can still reach a Hall. Recall a
 # resident from across the cut before the route home disappears.
 static func away(town, p:Dictionary, cut:Dictionary) -> bool:
-	return town.s.has("second") and crosses(cut,town.route(p.site,p.home))
+	return town.s.has("landings") and crosses(cut,town.route(p.site,p.home))
 
 static func finish(town) -> void:
 	var cut: Dictionary=town.closing

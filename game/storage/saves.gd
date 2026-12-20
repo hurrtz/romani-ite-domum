@@ -95,6 +95,14 @@ static func rename_goods(value:Variant,depth:=0) -> bool:
 	return true
 
 func migrate(envelope: Dictionary) -> bool:
+	var state=envelope.get("state")
+	if not state is Dictionary:return false
+	for district in [state,state.get("opponent",{})]:
+		if not district is Dictionary:return false
+		if district.has("second"):
+			if district.has("landings"):return false
+			district.landings=[district.second]
+			district.erase("second")
 	if envelope.get("version") is int and envelope.version>=1 and envelope.version<=11:
 		if not rename_goods(envelope.get("state")):return false
 		if envelope.version==11:envelope.version=VERSION

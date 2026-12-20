@@ -22,7 +22,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if p.has("reversing") and (p.phase!="back" or p.reversing not in ["fetch","out","post"]): return false
 	var animal: bool=Residents.is_mule(p)
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
-	if p.has("pickup") and (not s.has("second") or p.pickup!=s.second or p.phase not in ["fetch","collect"]):return false
+	if p.has("pickup") and (not p.pickup is int or p.pickup==G.HOME or not G.hall(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
 	if p.has("return_hall"):
 		if animal or p.phase!="back" or p.get("tool","")=="" or p.get("role")!=p.get("trade"):return false
 		if p.get("duty") not in ["build","shop","field","recovery"] or not p.return_hall is int or not G.hall(s,p.return_hall):return false
