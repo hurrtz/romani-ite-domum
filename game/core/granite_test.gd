@@ -48,11 +48,7 @@ func _init() -> void:
 				record.state.sites[q].cutting.trail.reverse()
 				assert(not disk.valid(record))
 				record=envelope(s)
-				record.version=8
-				record.state.sites[q].erase("cutting")
-				assert(disk.migrate(record))
-				assert(record.state.sites[q].cutting.trail==b.cutting.trail)
-				assert(Granite.seconds(record.state.sites[q].cutting)==13.)
+				assert(disk.valid(record) and record.state.sites[q].cutting.trail==b.cutting.trail)
 				var old:=Town.new()
 				old.restore(record.state)
 				assert(old.retire(q)=="")

@@ -12,7 +12,7 @@ func reject(record: Dictionary, keys: Array, value: Variant) -> void:
 	for i in keys.size()-1:
 		data = data[keys[i]]
 	data[keys[-1]] = value
-	assert(not disk.migrate(altered),"Unexpected acceptance of %s" % [keys])
+	assert(not disk.valid(altered),"Unexpected acceptance of %s" % [keys])
 	checks += 1
 
 func _init() -> void:
@@ -52,15 +52,11 @@ func _init() -> void:
 	reject(record,["state","freight",first,"runner"],-5)
 	reject(record,["state","guards",0,"path"],["bad",1,G.HOME])
 	reject(record,["state","wear"],{town.sections.owner.keys().front():NAN})
-	var legacy := record.duplicate(true)
-	legacy.version = 1
-	legacy.state.carriers = []
-	legacy.state.opponent.carriers = []
-	reject(legacy,["state","seed"],null)
-	reject(legacy,["state","sites",G.HOME],null)
-	reject(legacy,["state","opponent","sites",G.HOME,"ready"],null)
-	reject(legacy,["state","roads"],{"invalid":false})
-	reject(legacy,["state","carriers"],[{"good":"log","aboard":false}])
+	reject(record,["state","seed"],null)
+	reject(record,["state","sites",G.HOME],null)
+	reject(record,["state","opponent","sites",G.HOME,"ready"],null)
+	reject(record,["state","roads"],{"invalid":false})
+	reject(record,["state","carriers"],[{"good":"log","aboard":false}])
 	assert(checks==53)
 	print("PASS %d malformed snapshots rejected before restoring either town" % checks)
 	quit()

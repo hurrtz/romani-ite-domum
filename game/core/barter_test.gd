@@ -16,15 +16,11 @@ func _init() -> void:
 	sim.reindex()
 	var totals:=sim.total_stock()
 	var disk:=Saves.new()
-	var old:={"version":10,"state":sim.s,"center":Vector2.ZERO,"zoom":1.}
-	old.state.shells=932
-	old.state.sites[stall].sale.paid=0
-	var bad:=old.duplicate(true)
-	bad.state.shells=-1
-	assert(not disk.migrate(bad))
-	assert(disk.migrate(old) and disk.valid(old))
-	assert(not old.state.has("shells") and not old.state.sites[stall].sale.has("paid"))
-	assert(disk.migrate(old) and sim.total_stock()==totals)
+	var record:={"version":Saves.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.}
+	assert(disk.valid(record))
+	var bad:=record.duplicate(true)
+	bad.state.shells=932
+	assert(not disk.valid(bad) and sim.total_stock()==totals)
 	sim.s.freight.clear()
 	for good in Book.GOODS:
 		var terms:=Book.offer(good)
@@ -49,5 +45,5 @@ func _init() -> void:
 		assert(sim.paying(order).bring[reward]==count+1)
 		sim.relics.clear()
 		assert(order.bring[reward]==count)
-	print("PASS %d Hall offers respect reservations, 14 cargo orders, physical road materials and migration without converting balances"%Book.GOODS.size())
+	print("PASS %d Hall offers respect reservations, 14 cargo orders, physical road materials and obsolete balances rejected"%Book.GOODS.size())
 	quit()

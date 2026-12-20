@@ -21,9 +21,9 @@ func _init() -> void:
 	assert(sim.can_build(cut,"house")=="" and sim.road_point(cut))
 	var disk:=Disk.new()
 	var old:=envelope(sim.s)
-	old.version=8
+	assert(disk.valid(old) and old.state.stumps[cut]==sim.s.tick)
 	old.state.land[cut]="tree"
-	assert(disk.migrate(old) and old.state.land[cut]=="" and old.state.stumps[cut]==sim.s.tick)
+	assert(not disk.valid(old))
 	for use in ["road","house","woodland"]:
 		var other:=Town.new()
 		other.restore(sim.s.duplicate(true))

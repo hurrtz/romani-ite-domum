@@ -16,9 +16,9 @@ func check() -> void:
 	if list.size()==1:
 		var old:=data.duplicate(true)
 		old.state.second=old.state.landings.pop_front()
-		assert(not disk.migrate(old))
+		assert(not disk.valid(old))
 		old.state.erase("landings")
-		assert(disk.migrate(old) and old.state==town.s)
+		assert(not disk.valid(old))
 	for bad in [list+[G.HOME],list+[list.front()],[town.front(G.HOME)],["hall"],[],42]:
 		copy.s.landings=bad
 		assert(not disk.valid(data))
@@ -52,7 +52,7 @@ func _init() -> void:
 			check()
 	repeated()
 	bridge()
-	print("PASS four Hall roots, old save conversion, landings on nine openings, separate stock and residents, working roads, supplies, returns and saves")
+	print("PASS four Hall roots, old saves rejected, landings on nine openings, separate stock and residents, working roads, supplies, returns and saves")
 	quit()
 
 func repeated() -> void:

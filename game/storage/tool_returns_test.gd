@@ -24,12 +24,12 @@ func _init() -> void:
 		p.tool="pick"
 		s.equipment.pick-=1
 	assert(not disk.valid(record(s)))
-	var old:=record(s,10)
-	assert(disk.migrate(old) and old.version==Disk.VERSION and s.equipment==tools)
-	assert(not idle.tool and not water.tool and lead.tool=="saw")
-	assert(disk.migrate(old) and s.equipment==tools)
-	# Outbound specialists could start at home in version ten. Cancel
-	# both before and after the first flag with no shift in position.
+	for p in [idle,water]:
+		p.tool=""
+		p.trade=""
+		s.equipment.pick+=1
+	assert(disk.valid(record(s)) and s.equipment==tools)
+	# Recall an outbound specialist at either side of the home flag.
 	for i in [0.,.75,1.,1.25,2.4]:
 		var town:=Town.new()
 		town.restore(s.duplicate(true))
@@ -39,7 +39,6 @@ func _init() -> void:
 		p.position=i
 		town.s.sites[saw].present&=~1
 		var point:=G.point(p.path,i)
-		assert(disk.migrate(record(town.s,10)))
 		Town.Assignments.release(town,town.s.sites[saw])
 		assert(p.path.back()==G.HOME and p.return_hall==G.HOME)
 		assert(point.distance_to(G.point(p.path,p.position))<.001)
@@ -55,5 +54,5 @@ func _init() -> void:
 				assert(disk.valid(record(town.s)))
 		assert(p.phase=="idle" and not p.tool and town.s.equipment.saw==tools.saw+1)
 		assert(disk.valid(record(town.s)))
-	print("PASS former idle and borrowed tools checked in once, five recalls from old home routes and valid counter and home legs")
+	print("PASS invalid idle tools rejected, five recalls from home routes and valid counter and home legs")
 	quit()

@@ -22,7 +22,8 @@ func _init() -> void:
 	for s in [previous.state,previous.state.opponent]:
 		s.erase("options")
 	assert(not disk.valid(previous))
-	assert(disk.migrate(previous) and disk.migrate(previous))
+	previous = envelope(town.s)
+	assert(disk.valid(previous))
 	assert(previous.state==town.s)
 	restored.restore(previous.state)
 	for i in 230:
@@ -52,5 +53,5 @@ func _init() -> void:
 			store.state.options=damaged
 			store.state.opponent.options=damaged
 			assert(not disk.valid(store))
-	print("PASS version four active hunt and race resume intact, custom options persist and bad settings fail")
+	print("PASS active hunt and race resume intact, custom options persist and bad settings fail")
 	quit()

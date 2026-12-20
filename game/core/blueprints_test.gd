@@ -64,7 +64,7 @@ func _init() -> void:
 	assert(is_equal_approx(site.progress,1.3))
 	var disk := Disk.new()
 	var record := {"version":Disk.VERSION,"center":Vector2.ZERO,"zoom":1.0,"state":sim.s.duplicate(true)}
-	assert(disk.migrate(record))
+	assert(disk.valid(record))
 	sim.restore(record.state)
 	site = sim.s.sites[plot]
 	site.paused = false
@@ -75,17 +75,15 @@ func _init() -> void:
 	site.stock.stone = 2
 	assert(Shift.until(sim,func():return site.ready))
 	assert(site.ready and site.stock.stone==0)
-	# Half a former assembly period is still half-built on upgrade.
+	# Half-built on both islands.
 	sim.begin(144,"race")
 	for town in [sim,sim.rival]:
 		assert(town.build(plot,"mill")=="")
 		town.s.sites[plot].stock = Book.COST.mill.duplicate()
-		town.s.sites[plot].progress = 2.0
+		town.s.sites[plot].progress = Plan.grade("mill") + Plan.assembly("mill")*.5
 	record.state = sim.s
-	record.version = 2
-	assert(disk.migrate(record))
-	assert(disk.migrate(record))
+	assert(disk.valid(record))
 	for s in [sim.s,sim.rival.s]:
 		assert(is_equal_approx(Plan.built("mill",s.sites[plot].progress),.5))
-	print("PASS grading, staged supplies, volume, complexity, all construction clocks and previous games")
+	print("PASS grading, staged supplies, volume, complexity, all construction clocks and race saves")
 	quit()

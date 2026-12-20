@@ -10,31 +10,18 @@ func _init() -> void:
 	var disk:=Disk.new()
 	var s:=sim.s
 	var tools:Dictionary=s.equipment.duplicate()
-	var former:={}
+	var record:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}
 	for t in [s,s.opponent]:
-		var stock:Dictionary=t.sites[G.HOME].stock
-		former[t.seed]=Vector2i(stock.get("iron",0),stock.get("board",0))
-		t.sites[G.HOME].stock.merge({"tools":9,"woodkit":3})
-		t.priority_good="tools"
-		t.made.tools=2
-		t.history.append({"tools":2,"woodkit":3})
 		t.tool_orders=["axe"]
-	sim.request(G.HOME,sim.of_kind("lodge"),"woodkit")
-	var old:={"version":11,"state":s,"center":Vector2.ZERO,"zoom":1.,"name":"tools"}
-	var conflict:=old.duplicate(true)
-	conflict.state.sites[G.HOME].stock.nails=1
-	assert(not disk.migrate(conflict))
-	assert(disk.migrate(old) and disk.valid(old))
-	for t in [s,s.opponent]:
+		t.priority_good="iron"
+		t.made.iron=2
+		t.history.append({"iron":2,"board":3})
+		assert(disk.valid(record))
 		var stock:Dictionary=t.sites[G.HOME].stock
-		assert(not stock.has("nails") and not stock.has("peg"))
-		assert(Vector2i(stock.iron,stock.board)==former[t.seed]+Vector2i(9,3))
-		assert(t.priority_good=="iron" and t.made.iron==2)
-		assert(t.history.back()=={"iron":2,"board":3} and t.tool_orders==["axe"])
-	assert(s.freight[s.serial-1].good=="board" and old.name=="tools")
-	assert(s.equipment==tools and disk.migrate(old) and s.equipment==tools)
-	var bad:=old.duplicate(true)
-	bad.state.sites[G.HOME].stock["kit/axe"]=1
-	assert(not disk.valid(bad))
-	print("PASS prior trade stock, histories, orders and both shores migrated once without issuing tools")
+		for bad in ["tools","woodkit","nails","peg","kit/axe"]:
+			stock[bad]=1
+			assert(not disk.valid(record))
+			stock.erase(bad)
+	assert(s.equipment==tools and disk.valid(record))
+	print("PASS both shores preserve orders and equipment and reject obsolete stock")
 	quit()

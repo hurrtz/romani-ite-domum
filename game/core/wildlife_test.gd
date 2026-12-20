@@ -38,14 +38,12 @@ func _init() -> void:
 		sim.advance()
 		copy.advance()
 	assert(sim.s==copy.s)
-	var old := {"version":3,"state":copy.s,"center":Vector2.ZERO,"zoom":1.0}
-	for s in [copy.s,copy.s.opponent]:
-		s.erase("wildlife")
+	var old := {"version":Saves.VERSION,"state":copy.s,"center":Vector2.ZERO,"zoom":1.0}
 	var disk := Saves.new()
-	assert(disk.migrate(old))
+	assert(disk.valid(old))
 	assert(Life.valid(copy.s) and Life.valid(copy.s.opponent))
 	var animals: Array = copy.s.wildlife
 	animals[0].cell=animals[1].cell
 	assert(not disk.valid(old))
-	print("PASS roaming stags, hinds and hares across 32 seeds, saved gait, migration and distinct destinations")
+	print("PASS roaming stags, hinds and hares across 32 seeds, saved gait and distinct destinations")
 	quit()
