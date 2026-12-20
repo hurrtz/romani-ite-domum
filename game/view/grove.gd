@@ -8,6 +8,7 @@ const STANDING = preload("../art/grove_atlas.gd")
 const FALL = preload("../art/timber_atlas.gd")
 const TYPES := Trees.COUNT
 const MODELS := Trees.MODELS
+const FORMS := MODELS/TYPES
 
 # Weighted by habitat. Neither a season change nor a new road may turn
 # a willow into another tree. Replant at the original or marked plot.
@@ -54,7 +55,7 @@ static func label(s: Dictionary, cell: int) -> String:
 	return Trees.NAMES[species(s,cell)]
 
 static func form(s: Dictionary, cell: int) -> int:
-	var other := posmod(hash(Vector2i(s.seed,G.seed_key(cell))),2)
+	var other := posmod(hash(Vector2i(s.seed,G.seed_key(cell))),FORMS)
 	return species(s,cell)+other*TYPES
 
 static func colour(model: int, season: int) -> Color:
@@ -71,12 +72,12 @@ static func paint(on: CanvasItem, id: int, pos: Vector2, factor: float, season: 
 		Frames.draw(on,STANDING,id+2*MODELS,pos,factor,tint*Color(1,1,1,snow))
 
 static func falling(on: CanvasItem, id: int, pos: Vector2, factor: float, season: int, snow: float, side: float, frame: int) -> void:
-	var pose := id%TYPES*FALL.PER_BANK+(32 if id>=TYPES else 0)+(16 if side<0.0 else 0)+frame
+	var pose := id%TYPES*FALL.PER_BANK+32*(id/TYPES)+(16 if side<0.0 else 0)+frame
 	# Finish at the length of one freight log whatever the crown size.
 	factor = lerpf(factor,1.0,smoothstep(11,15,frame))
 	Frames.transform(on,pos.round(),0.0,Vector2(factor*side,factor))
 	if snow<1.0:
 		Frames.draw(on,FALL,pose,Vector2.ZERO,1.0,colour(id,season))
 	if snow>0.0:
-		Frames.draw(on,FALL,pose+64,Vector2.ZERO,1.0,Color(1,1,1,snow))
+		Frames.draw(on,FALL,pose+FALL.PER_BANK/2,Vector2.ZERO,1.0,Color(1,1,1,snow))
 	Frames.transform(on,Vector2.ZERO)

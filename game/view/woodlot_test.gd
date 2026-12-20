@@ -10,7 +10,7 @@ func run() -> void:
 	for r in Grove.HABITATS.size():
 		var options := G.Options.STANDARD.duplicate()
 		G.Options.choose_coast(options,r)
-		for seed_value in [144,960,1145,2132,2151]:
+		for seed_value in [144,960,1145,2132,2151,91,16,24,7,9,67,81]:
 			var land := G.generate(seed_value,options)
 			var sample := {"seed":seed_value,"options":options}
 			for cell in land:
@@ -70,10 +70,10 @@ func run() -> void:
 		for band in silhouette:
 			assert(Rect2(-80,-132,160,132).encloses(band))
 		for sign_value in 2:
-			var first:int=shape%Grove.TYPES*128+(32 if shape>=Grove.TYPES else 0)+sign_value*16
+			var first:int=shape%Grove.TYPES*Grove.FALL.PER_BANK+(shape/Grove.TYPES)*32+sign_value*16
 			for i in 16:
 				var dry:=Grove.Frames.bounds(Grove.FALL,first+i)
-				assert(dry==Grove.Frames.bounds(Grove.FALL,first+i+64))
+				assert(dry==Grove.Frames.bounds(Grove.FALL,first+i+Grove.FALL.PER_BANK/2))
 				assert(dry.has_point(Grove.FALL.PIVOT+Vector2(4,-11)))
-	print("PASS all 40 regional tree shapes, exposed trunks, mirrored cuts, exact mid-fall reloads and reusable clearings")
+	print("PASS all 120 regional tree shapes, exposed trunks, mirrored cuts, exact mid-fall reloads and reusable clearings")
 	await finish()

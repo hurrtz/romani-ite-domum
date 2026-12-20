@@ -47,6 +47,7 @@ export const trees = [
   needle:['fir','spruce','larch','pine'].includes(form)
 }))
 
+export const forms=6
 // The same species growing on a different exposed slope takes another
 // shape. Vary limb positions and proportions independently of its age.
 export const plants=[...trees,...trees.map(t=>{
@@ -56,7 +57,12 @@ export const plants=[...trees,...trees.map(t=>{
   return {...t,variant:1,lean:palm?13:(t.id===17?-12:-t.lean+(pine?1.8:3.6)),
     h:t.h*(pine?.914:palm?1.194:.86+.056*delta),
     w:t.w*(pine?1.11:palm?.94:1.074-.049*delta), r:t.r*(delta<2?1.051:.958)}
-})]
+}),...Array.from({length:forms-2},(_,n)=>trees.map(t=>{
+  const k=(n+t.id)%4
+  const spread=[.92,1.05,1,1.03][k]
+  return {...t,variant:n+2,lean:t.lean*(k%2?-.88:.76),r:t.r*spread,
+    h:t.h*[.89,.94,1.017,.98][k],w:t.w*spread}
+})).flat()]
 
 const tau=Math.PI*2
 const ratio=()=>random()*2-1
@@ -134,7 +140,7 @@ function crown(tree,branches){
 
 export function pattern(tree){
   const branches=[]
-  reseed(737291+tree.id*183+(tree.variant?72341:0))
+  reseed(737291+tree.id*183+(tree.variant??0)*72341)
   if(['fir','spruce','larch'].includes(tree.form))spray(tree,branches)
   else if(tree.form==='palm')palms(tree,branches)
   else crown(tree,branches)

@@ -126,6 +126,7 @@ export function packSeparate(make,name,density,suffixes){
     cell=shape
     count=s.cols*s.rows
     entries.push(...bank(s,file,0,count))
+    if(suffixes!==banks)made.delete(source)
   }
   manifest({...cell,rows:cell.rows*files.length},name,density,files,count,entries,folk)
 }

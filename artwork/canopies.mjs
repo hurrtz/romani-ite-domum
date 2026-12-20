@@ -1,3 +1,4 @@
+import {trees} from './arboretum.mjs'
 import {rgba} from './source.mjs'
 
 // Register the base of each illustration on the hinge of the trunk.
@@ -6,7 +7,7 @@ import {rgba} from './source.mjs'
 // and leaves turn together and individual limbs fall away during trimming.
 const crowns=new Map()
 function crown(tree,branches){
-  const key=tree.id+(tree.variant?20:0)
+  const key=tree.id+(tree.variant??0)*trees.length
   const id=key+':'+(tree.growth??1)
   if(crowns.has(id))return crowns.get(id)
   const pixels=rgba('woodland/'+key+'.png',128,160)
@@ -58,7 +59,7 @@ function crown(tree,branches){
 // and lean towards the lit side, which is what the eye reads as the bark.
 const feet=new Map()
 export function footing(tree){
-  const key=tree.id+(tree.variant?20:0)
+  const key=tree.id+(tree.variant??0)*trees.length
   if(feet.has(key))return feet.get(key)
   const pixels=rgba('woodland/'+key+'.png',128,160)
   const solid=(x,y)=>pixels[(y*128+x)*4+3]>100

@@ -23,7 +23,7 @@ class Orchard extends Node2D:
 
 func run() -> void:
 	var total:=Crowns.HEIGHTS.size()*Grove.MODELS
-	assert(total==120 and Crowns.YOUNG.size()==total and Grove.YOUNG.PER_BANK==2*total)
+	assert(total==360 and Crowns.YOUNG.size()==total and Grove.YOUNG.PER_BANK==2*total)
 	var state:={"tick":0,"regrowth":{1:0},"stumps":{}}
 	for form in Grove.MODELS:
 		var obj:=[0,"tree",Vector2.ZERO,form,1.,1]
@@ -45,11 +45,11 @@ func run() -> void:
 	if album and DisplayServer.get_name()!="headless":
 		var orchard:=Orchard.new()
 		root.add_child(orchard)
-		for i in 8:
+		for i in Grove.MODELS/5:
 			orchard.start=5*i
-			orchard.frost=float(i>=4)
+			orchard.frost=float(i%2)
 			orchard.queue_redraw()
 			await frame("ages"+str(i))
 		orchard.queue_free()
-	print("PASS three young crowns to maturity for all 40 models, masks, roots and snow")
+	print("PASS three young crowns to maturity for all 120 models, masks, roots and snow")
 	quit()
