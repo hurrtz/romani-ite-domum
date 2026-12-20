@@ -2,6 +2,7 @@ extends RefCounted
 
 const Lens=preload("lens.gd")
 
+const Way=preload("walkway.gd")
 const Guests = preload("guests.gd")
 const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
@@ -136,7 +137,9 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		return
 	if m.choice in Party.MATCHES:
 		var g: Dictionary = s.guards[m.crew[index]]
-		Watch.soldier(on,p,g,v)
+		var column:=Party.column(m,g.station)
+		var walk:=Way.beat(column.route,Party.distance(column,on.fraction),m.stage=="back",Watch.cycle(s,g))
+		Watch.soldier(on,p,g,v,false,false,1.,walk)
 		if index == 0:
 			Pen.mover(on,Pen.FLAGS,s.culture,f,p+Vector2(-10,-15),1.4)
 	elif index == 1:
@@ -146,10 +149,12 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		var dir:=Pen.Face.of(v)
 		var home: bool = m.stage == "back"
 		var laden: bool = home or m.choice == "offer"
+		var role:= (0 if m.has("porter") else 3) if m.choice=="search" else 2
+		f=Way.beat(m.route,Party.distance(m,on.fraction),home,Way.cycle(s.culture,role))
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-		Pen.person(on,s.culture,(0 if m.has("porter") else 3) if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
+		Pen.person(on,s.culture,role,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
 		if laden:
-			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,(0 if m.has("porter") else 3) if m.choice=="search" else 2)
+			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,role)
 
 	if index==0 and m.stage=="back" and Party.success(m):
 		var id: int = s.landmarks[m.cell].id

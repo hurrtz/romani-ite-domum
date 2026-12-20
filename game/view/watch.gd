@@ -10,6 +10,10 @@ const Pen = preload("brush.gd")
 const Guard = preload("../core/garrison.gd")
 const Book = preload("../core/catalog.gd")
 
+static func cycle(s:Dictionary,g:Dictionary) -> float:
+	var role:int=Pen.WATCH[Guard.identity(s,g)%Pen.WATCH.size()]
+	return Way.cycle(g.get("origin",s.culture),role)
+
 static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 	var pos:=G.walk(s,g.path,g.position,alpha)
 	var first:int=g.path.front()
@@ -26,7 +30,7 @@ static func collect(on, objects: Array) -> void:
 		var p:=road(s,g,on.fraction)
 		var v:=(road(s,g,on.fraction+.01)-p).normalized()
 		if on.visible_area.has_point(p):
-			objects.append([p.y+2,"guard",p,g,v,Way.beat(g.path,G.walk(s,g.path,g.position,on.fraction))])
+			objects.append([p.y+2,"guard",p,g,v,Way.beat(g.path,G.walk(s,g.path,g.position,on.fraction),false,cycle(s,g))])
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") or not b.ready or b.closing:
@@ -83,13 +87,14 @@ static func front(kind:String,x:float) -> Vector2:
 	var corner:=-11. if kind=="citadel" else -6.
 	return Vector2(x,high-.48*absf(x-corner))
 
-static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1) -> Dictionary:
+static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Dictionary:
+	if not stride:stride=Way.cycle(n,Pen.WATCH[seat%Pen.WATCH.size()])
 	var rest:=1.25+.17*seat
 	if kind=="picket":
-		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,8.)
+		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,8.,stride)
 	if kind=="post":
 		var side:=1 if seat else -1
-		return Rounds.between(Vector2(13*side,26),Vector2(32*side,17),t,rest)
+		return Rounds.between(Vector2(13*side,26),Vector2(32*side,17),t,rest,0.,stride)
 	var axis:=Pen.direction(n,kind,facing)
 	if seat in LEVELS:
 		var mount: Vector3=WALLS[kind][n][LEVELS.find(seat)]
@@ -99,10 +104,10 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1) -> Dictionary:
 	# Here the near-side flag stands to the left of the road. Turn
 	# onto the apron before reaching its pole.
 	if seat==5 and facing==1:
-		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest)
+		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest,0.,stride)
 	var x:float={0:-23,1:7,4:-54,5:46}[seat]
 	var span:=8. if seat>3 else 7.
-	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest)
+	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest,0.,stride)
 
 # On the way round a large keep, clear the gatehouse and go around
 # the corner before taking up duty. A guard arriving from a back lane
@@ -136,7 +141,7 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var kind:String=s.sites[g.station].kind
 	var facing:int=Lens.side(s.sites[g.station].facing)
 	if not g.has("arrived"):
-		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing)
+		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing,cycle(s,g))
 	var age:float=s.tick+alpha-g.arrived
 	if seat in LEVELS:
 		if age<6.:return {}
@@ -147,11 +152,11 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var steps:=approach(s,g.station,patrol(kind,seat,0.,s.culture,facing).point)
 	var distance:=Way.span(steps)
 	var walked:float=Rounds.PACE*(age-3.)*town.STEP
-	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,s.culture,facing)
+	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,s.culture,facing,cycle(s,g))
 	var point:=Way.along(steps,walked/distance)
 	var toward:=Way.along(steps,(walked+1.)/distance)-point
 	return {"point":point-Lens.pos(g.station),"walking":true,"left":toward.x<0,
-		"via_gate":true,"toward":toward,"frame":floori(walked*8./Rounds.STRIDE)%8}
+		"via_gate":true,"toward":toward,"frame":floori(walked*8./cycle(s,g))%8}
 
 # Follow the guard back from their exact position when the order was
 # funded, even if they had only just come through the gate at that time.
@@ -177,7 +182,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var p:=Way.along(path,left/route_length)
 	var direction:=Way.along(path,(left-1.)/route_length)-p
 	return {"point":p-Lens.pos(g.station),"via_gate":true,"toward":direction,
-		"frame":floori((length-left)*8./Rounds.STRIDE)%8,"gate":1.-smoothstep(0.,20.,left)}
+		"frame":floori((length-left)*8./cycle(s,g))%8,"gate":1.-smoothstep(0.,20.,left)}
 
 static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var layer:=p.y+(130 if guards and on.focus==guards[0].station else 17)

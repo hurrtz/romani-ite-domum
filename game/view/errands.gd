@@ -244,6 +244,11 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	var u:=Residents.distance(s,p,alpha,1.7 if Residents.is_mule(p) else Residents.PACE)
 	return point(s,p,u)
 
+static func character(p:Dictionary) -> int:
+	if p.duty!="flag" and (p.tool or p.role==Residents.Trades.WATER):
+		return role(p.kind,p.seat,team(p))
+	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
+
 static func collect(on, items: Array) -> void:
 	var s: Dictionary=on.model.s
 	var alpha: float=on.fraction
@@ -259,6 +264,7 @@ static func collect(on, items: Array) -> void:
 		if animal and in_care.has(p.id): continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue
+		var cycle:=Way.CYCLE if animal else Way.cycle(s.culture,character(p))
 		var facing: int=p.id%2
 		var beat:=floori((s.tick+alpha)*.32+p.id)%8
 		var walking: bool=not p.path.is_empty()
@@ -285,7 +291,7 @@ static func collect(on, items: Array) -> void:
 				stride=point(s,p,minf(u+1.,p.path.size()-1.))-point(s,p,maxf(u-1.,0.))
 				beat=-1
 			else:
-				beat=floori(u*8.)%8 if animal else Way.beat(p.path,u)
+				beat=floori(u*8.)%8 if animal else Way.beat(p.path,u,false,cycle)
 			facing=Pen.Face.diagonal(stride) if animal else Brigade.facing(stride)
 			for i in [0,-1]:
 				var end: int=p.path[i]
@@ -297,7 +303,7 @@ static func collect(on, items: Array) -> void:
 					Doors.open_gate(on,end,1.-smoothstep(4.,25.,here.distance_to(loc)))
 					if d<1.:
 						var span:=Residents.approach_ticks(s,p)*Way.DISTANCE_PER_TICK
-						beat=floori((d if i==0 else 1.-d)*span*8./Way.CYCLE)%8
+						beat=floori((d if i==0 else 1.-d)*span*8./cycle)%8
 						if p.duty!="shop" or p.kind not in Berths.JOBS:continue
 						var pier:Dictionary=Berths.survey(s,Lens.turn).docks[end]
 						var deck:PackedVector2Array=pier.planks
@@ -310,7 +316,7 @@ static func collect(on, items: Array) -> void:
 		elif not animal and p.duty=="field" and p.phase=="ready":
 			var trip:Dictionary=s.patrols[p.site]
 			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
-			beat=Way.beat(trip.trail,G.walk(s,trip.trail,trip.pos,Patrol.PACE*alpha))
+			beat=Way.beat(trip.trail,G.walk(s,trip.trail,trip.pos,Patrol.PACE*alpha),false,cycle)
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
 			continue
@@ -353,11 +359,9 @@ static func draw(on, item: Array) -> void:
 	if Residents.is_mule(p):
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
 		return
-	var model: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
+	var model:=character(p)
 	if p.duty=="field" and p.phase=="ready":walking=s.patrols[p.site].phase!="work"
 	var porter: bool=p.duty=="flag"
-	if not porter and (p.tool or p.role==Residents.Trades.WATER):
-		model=role(p.kind,p.seat,team(p))
 	on.draw_line(loc-Vector2(5,0),loc+Vector2(5,0),Color("35243370"),3)
 	if porter and not walking:
 		var stage:=Breaks.action(s,p,on.fraction)

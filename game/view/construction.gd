@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Way=preload("walkway.gd")
 const Lens=preload("lens.gd")
 
 const Outfit=preload("outfit.gd")
@@ -348,7 +349,7 @@ static func shoveller(on, p: Vector2, data: Dictionary) -> void:
 		worker(on,foot,data.culture,pose.frame)
 		return
 	var dir:=Brigade.facing(pose.direction)
-	var beat:=floori(data.time*Relief.STRIDE*8./38.)%8
+	var beat:=floori(data.time*Relief.STRIDE*8./Way.cycle(data.culture,6))%8
 	on.staff.place(6,foot)
 	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35243370"),3)
 	Pen.person(on,data.culture,6,dir,Pen.Pose.LADEN,beat,foot)

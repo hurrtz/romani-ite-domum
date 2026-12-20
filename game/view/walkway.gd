@@ -33,14 +33,18 @@ static func lane(path: Array, u: float, side: float) -> Vector2:
 static func link(path: Array, i: int) -> float:
 	return Lens.pos(path[i]).distance_to(Lens.pos(path[i+1]))
 
-# The two feet alternate every 19 pixels of unforeshortened ground.
-# Count whole links before the current one so a bend never resets a step.
+const Holds=preload("../art/holds.gd")
 const CYCLE:=38.
-static func beat(path:Array, u:float, backwards:=false) -> int:
+static func cycle(culture:int,role:int) -> float:
+	if Holds.LOOKS[culture]!=0:return CYCLE
+	return Holds.AURELIA_STRIDES[role]*FOLK_SIZE/2.
+
+# Count whole links before the current one so a bend never resets a step.
+static func beat(path:Array,u:float,backwards:=false,stride:=CYCLE) -> int:
 	var distance:=0.
 	for i in range(mini(ceili(u),path.size()-1)):
 		distance+=G.span(path[i],path[i+1])*minf(1.,u-i)
-	var frames:=distance*G.HALF.x*sqrt(2.)*8./CYCLE
+	var frames:=distance*G.HALF.x*sqrt(2.)*8./stride
 	return posmod(roundi(-frames if backwards else frames),8)
 
 # The distance on the screen from the first plot of a street.

@@ -4,8 +4,8 @@ import {packSeparate} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
 import {lineages,banks as suffixes,LOOKS} from './identity.mjs'
 import {dressPorters} from './carriers/road.mjs'
-import {drop} from './carriers/stride.mjs'
-import {designs} from './carriers/costume.mjs'
+import {drop,strides} from './carriers/stride.mjs'
+import {designs,build} from './carriers/costume.mjs'
 
 // Carriers under a load are rendered from the same posed 3D models as
 // everybody else. A load remains the game's own drawing: keep its place
@@ -54,6 +54,7 @@ writeFileSync('game/art/holds.gd',[
   'const CARRY := '+first.carry,
   'const HAUL := '+first.haul,
   'const AURELIA_BRACED := '+JSON.stringify(braced),
+  'const AURELIA_STRIDES := '+JSON.stringify(designs.map(d=>strides[build(d.id)])),
   'const AURELIA_STEP_Y := '+JSON.stringify(drop),
   'const SINGLE := '+track('carry','lift'),
   'const SHARED := '+track('haul','lower'),''

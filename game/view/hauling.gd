@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Lens=preload("lens.gd")
+const Pen=preload("brush.gd")
 const Way=preload("walkway.gd")
 
 const Relay = preload("../core/relay.gd")
@@ -109,7 +110,12 @@ static func stride(town,p: Dictionary,alpha: float,mule := false) -> int:
 		return 0 if mule else int((town.s.tick+alpha)*.32+p.badge)%8
 	var path:=track(p)
 	var u:=along(p,alpha)*(path.size()-1)
-	var phase:=Way.beat(path,u,p.velocity<0) if not mule else roundi(u*8.*signf(p.velocity))
+	var phase:=roundi(u*8.*signf(p.velocity))
+	if not mule:
+		var step:=Way.CYCLE
+		if p.get("staff",[]):
+			step=Way.cycle(town.s.get("culture",0),Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()])
+		phase=Way.beat(path,u,p.velocity<0,step)
 	return posmod(phase+int(p.badge%2)*4,8)
 
 static func lift(s: Dictionary,p: Dictionary,alpha: float,count: int,step: int) -> int:

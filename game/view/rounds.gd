@@ -5,7 +5,7 @@ extends RefCounted
 const PACE:=preload("../core/workplaces.gd").WALK
 const STRIDE:=38.
 
-static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.) -> Dictionary:
+static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.,cycle:=STRIDE) -> Dictionary:
 	var span:=a.distance_to(b)
 	var travel:=span/PACE
 	var lap:=travel+pause
@@ -16,7 +16,7 @@ static func between(a:Vector2,b:Vector2,time:float,pause:float,bow:=0.) -> Dicti
 	var u:=minf(t/travel,1.)
 	var x:=1.-u if returning else u
 	var point:=a.lerp(b,x)+Vector2(0.,bow*4.*x*(1.-x))
-	var frame:=floori((u*span/STRIDE)*8.)%8 if walking else floori((t-travel)*4.)%8
+	var frame:=floori((u*span/cycle)*8.)%8 if walking else floori((t-travel)*4.)%8
 	var left:bool=returning if b.x>a.x else not returning
 	if t>travel+.46*pause:left=not left
 	var tangent:=(b-a+Vector2(0.,bow*4.*(1.-2.*x)))*(-1. if returning else 1.)
