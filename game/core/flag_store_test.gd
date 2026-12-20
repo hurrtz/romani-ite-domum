@@ -33,9 +33,6 @@ func exercise(with_mule: bool) -> void:
 	# The doors bring their grain to the flag. Nobody works the road.
 	for lane in s.carriers:
 		if lane.line.back() in [a,b]:Crews.post(sim,lane)
-	if with_mule:
-		s.fortified[G.edge(start,start+1)]=true
-		sim.Relay.harness(sim)
 	for t in 150: Crews.move(sim)
 	for i in 7: sim.request(a if i<3 else b,G.HOME,"grain")
 	var pair:=false
@@ -99,6 +96,15 @@ func exercise(with_mule: bool) -> void:
 	spare.aboard=true
 	spare.cursor=1
 	assert(not disk.valid(invalid))
+	# An autonomous animal can empty the flag even if the carrier has
+	# not arrived yet. Call it only after measuring the full flag.
+	if with_mule:
+		s.fortified[G.edge(start,start+1)]=true
+		sim.Relay.harness(sim)
+		for i in 150:
+			s.tick+=1
+			sim.PackTrains.advance(sim)
+			for lane in s.carriers:sim.PackTrains.hitch(s,lane)
 	var stopped: Dictionary=bytes_to_var(var_to_bytes(s))
 	assert(s.carriers[sim.sections.owner[G.edge(start,start+1)]].mule==with_mule)
 	var approaching:=false
