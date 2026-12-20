@@ -12,10 +12,16 @@ const AUTO := -1
 static func road(s: Dictionary, lane: Dictionary) -> bool:
 	return s.markers.has(lane.line.back())
 
-# The crew waits beside the middle of its own road. Two adjacent flags
-# have no plot between them: there the first flag stands for the middle.
+# Keep a discrete destination for the approach from home. A single
+# porter waits halfway along the route, including between two flags.
 static func station(lane: Dictionary) -> int:
 	return lane.line[(lane.line.size()-1)/2]
+
+static func middle(line:Array) -> float:
+	var length:=0.
+	for i in line.size()-1:
+		length+=G.span(line[i],line[i+1])
+	return G.cover(line,0.,line.size()-1,length*.5)[0]
 
 static func enlist(lane: Dictionary, tick: int) -> void:
 	if lane.has("crew"):
@@ -229,7 +235,10 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	var dest:=FlagStore.destination(p.line,p.forward,q)
 	if dest!=FlagStore.target(p.line,p.forward):
 		FlagStore.extend(p,dest)
-	p.position=float(FlagStore.track(p).find(cell))
+	var path:=FlagStore.track(p)
+	p.position=float(path.find(cell))
+	if n==1 and p.crew.size()==1 and cell==p.post and not s.people[p.staff[0]].has("turn"):
+		p.position=path.find(p.line.front())+middle(p.line)
 	p.velocity=0.0
 	return true
 

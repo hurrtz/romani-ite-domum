@@ -56,7 +56,12 @@ func watch() -> void:
 			if was.get("waiting",false):
 				var track:=FlagStore.track(lane)
 				var q: Dictionary=s.freight[lane.job]
-				assert(track[roundi(lane.position)]==was.flag and is_equal_approx(lane.position,roundf(lane.position)),str([lane.line,lane.position,was]))
+				var departure:float=track.find(was.flag)
+				# On a one-link street a late call can catch the carrier at
+				# the idle midpoint after release, with no turn reserved.
+				if not s.people[lane.crew[0]].has("turn") and lane.line.size()==2 and was.flag==lane.line.front():
+					departure+=.5
+				assert(is_equal_approx(lane.position,departure),str([lane.line,lane.position,was]))
 				# A load that appeared during release can require a fresh
 				# approach. A carrier already turning at the pile goes now.
 				if s.people[lane.crew[0]].has("turn"):

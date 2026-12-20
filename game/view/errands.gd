@@ -5,6 +5,7 @@ const Lens=preload("lens.gd")
 const Patrol=preload("../core/patrol.gd")
 const Relief=preload("../core/relief.gd")
 const G=preload("../core/grid.gd")
+const Posts=preload("../core/posts.gd")
 const Residents=preload("../core/residents.gd")
 const Berths=Residents.Berths
 const Pen=preload("brush.gd")
@@ -66,6 +67,13 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 	var i: int=line.find(cell)
 	if i<0:
 		return Vector2.ZERO
+	if lane.get("crew",[]).size()<=1 and seat==0 and cell==Posts.station(lane):
+		var mid:=Posts.middle(line)
+		var point:=Lens.point(line,mid)
+		if s and s.sites.has(line.back()):
+			point+=Doors.Approach.entry(s,line.back(),Lens.turn,true)*maxf(0.,mid-line.size()+2.)
+		if animal:point+=Vector2(-28.,6.)*Pen.Frames.SMALL
+		return point-Lens.pos(cell)
 	if i>0 and i<line.size()-1:
 		var along:=(Lens.pos(line[i+1])-Lens.pos(line[i-1])).normalized()
 		var verge:=along.orthogonal()

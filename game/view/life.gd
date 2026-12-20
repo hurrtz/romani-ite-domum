@@ -679,6 +679,8 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		# beside the road, wherever along it the team has come to stand.
 		var path:=Haul.track(person)
 		var cell:int=path[roundi(person.position)]
+		if count==1 and not Haul.finished(s,person) and person.position!=roundf(person.position):
+			cell=person.post
 		var road:int=path[1] if path.front()==cell else path[-2]
 		centre=Vector2.ZERO
 		for i in feet.size():

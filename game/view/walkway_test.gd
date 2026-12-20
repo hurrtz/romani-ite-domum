@@ -107,6 +107,6 @@ func _init() -> void:
 		assert(town.Garrison.roster(town.s,plot).size()==2)
 	assert(phases.has_all(["fetch","out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))
-	assert(lent>0)
+	assert(lent==0) # Each street keeps its own Hall carrier.
 	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d of them setting out from a road just left, %d yard steps, %d guard steps and all four gate directions"%[steps,widest,roadside,verge,lent,yards,guards])
 	quit()

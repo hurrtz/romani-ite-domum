@@ -158,3 +158,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Parcels at flags
 
 **Decision · 2026-12-20.** Draw the [parcel](freight.gd) in its numbered place without a rectangular shadow. The same alpha cutout stays readable on snow, bare ground and pavement.
+
+## On the road
+
+**Decision · 2026-12-20.** A lone idle porter stands on the road centreline, halfway between its flags or the flag and the entrance. Leave directly for the next pickup while there is work. A resting pack animal can stand alongside.

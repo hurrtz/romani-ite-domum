@@ -351,3 +351,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 ## Automatic woodland around farms
 
 **Decision · 2026-12-20.** The [reference forester](https://github.com/Return-To-The-Roots/s25client/blob/ae98f3f488e688a8d0826e9306087fd374a3c23e/libs/s25main/figures/nofForester.cpp#L115-L152) checks neighbouring buildings before planting. Apply this to [new automatic groves](forester.gd) in all eight directions. This keeps the farm’s edge plots free and preserves room at building approaches. Marked plots remain deliberate overrides and a silviculture job can restore a cut woodland even if a lodge has since moved closer. [Nursery checks](forester_test.gd) cover all three paths.
+
+## Waiting on a road
+
+**Decision · 2026-12-20.** [Posts](posts.gd) keeps the integer station for dispatch and saves. When the carrier is idle, start the next walk at half the total ground distance across all links. Count diagonals at their actual length and include a leading doorway in the track index. A [reserved turn](turnaround_test.gd) starts at its flag instead. This lets a short spur start between the two ends without changing the route graph.

@@ -27,10 +27,10 @@ func _init() -> void:
 	for tick in 160:
 		opening.advance()
 		if loader.job>=0: break
-	assert(loader.job>=0 and not loader.loaded and loader.position==0.0 and loader.staff.size()==1)
+	assert(loader.job>=0 and not loader.loaded and loader.position==.5 and loader.staff.size()==1)
 	for tick in Sim.Relay.ASSEMBLE_TICKS-1:
 		opening.advance()
-		assert(not loader.loaded and opening.amount(start,"log")==29 and loader.position==0.0)
+		assert(not loader.loaded and opening.amount(start,"log")==29 and loader.position==.5)
 	for tick in 20:
 		opening.advance()
 		if loader.loaded: break
