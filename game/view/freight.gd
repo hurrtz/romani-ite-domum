@@ -80,7 +80,7 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 		var q:Dictionary=s.freight[Relay.FlagStore.manifest(p)[index]]
 		if not q.has("lift") or not Haul.at_pickup(p):return Vector3.ZERO
 		var point:=place(q.path[q.cursor],q.lift)
-		var count:=Relay.hands(s,p)
+		var count:=maxi(1,Relay.hands(s,p))
 		var delay:=0 if second else Relay.loading_gap(s,p)
 		var t:=smoothstep(1.,count+1.,count+delay-p.wait+alpha)
 		return Vector3(point.x,point.y,1.-t)
