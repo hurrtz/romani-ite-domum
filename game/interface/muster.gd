@@ -82,7 +82,7 @@ static func draw(on) -> void:
 		Pen.icon(on,"meal",Vector2(col+20,top+216),29)
 		Pen.icon(on,"cider",Vector2(col+58,top+216),31)
 		on.write("1 meal and 1 cider",col+88,top+222,16,on.GOLD,on.heavy)
-		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to Captain.",col,top+260,326,16,on.IVORY,22)
+		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to General.",col,top+260,326,16,on.IVORY,22)
 	else:
 		var ours:=Party.pairs(Party.ranks(s,crew))
 		var theirs:=Party.pairs(Party.defenders(e))

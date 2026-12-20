@@ -3,7 +3,7 @@ extends RefCounted
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const People = preload("communities.gd")
-const RANKS := ["Recruit","Guard","Corporal","Sergeant","Captain"]
+const RANKS := ["Private","Private First Class","Sergeant","Officer","General"]
 const RANK_STEP := 4
 const MEDAL_XP := 2
 const MAX_XP := 4*RANK_STEP
@@ -175,27 +175,39 @@ static func set_staff(town, cell: int, target: int) -> String:
 	b.beds = target
 	return ""
 
-static func pupil(s: Dictionary, cell: int) -> Dictionary:
-	var lowest := {}
-	for g in s.guards:
-		if g.station == cell and g.path.is_empty() and g.xp < lowest.get("xp",MAX_XP):
-			lowest = g
-	return lowest
+# Resolve the whole class first. A promotion cannot open another place
+# for the same person in the rank above.
+static func pupils(s: Dictionary, cell: int) -> Array:
+	var by_rank := {}
+	for g in roster(s,cell):
+		if g.xp >= MAX_XP:
+			continue
+		var grade := rank(g)
+		if not by_rank.has(grade) or s.guards[by_rank[grade]].xp > g.xp:
+			by_rank[grade] = g.id
+	return by_rank.values()
 
 static func train(town, cell: int, b: Dictionary) -> void:
 	if not b.train or town.available(cell,"coin") < 1:
 		return
-	var trainee := pupil(town.s,cell)
-	if trainee.is_empty():
+	var trainees := pupils(town.s,cell)
+	if trainees.is_empty():
 		return
 	b.drill += town.STEP
-	if b.drill + 0.0001 >= TRAIN_SECONDS:
-		b.drill = 0.0
-		b.stock.coin -= 1
-		trainee.trained += 1
-		trainee.xp += 1
-		if trainee.xp % RANK_STEP == 0:
-			town.notice("Watch",cell,"%s earned a promotion" % full_name(town.s,trainee),"promotion")
+	if b.drill + 0.0001 < TRAIN_SECONDS:
+		return
+	b.drill = 0.0
+	b.stock.coin -= 1
+	for id in trainees:
+		var g: Dictionary = town.s.guards[id]
+		g.trained += 1
+		g.rank_drills = g.get("rank_drills",0)+1
+		g.xp = mini(MAX_XP,g.xp+RANK_STEP)
+	var first: Dictionary = town.s.guards[trainees.front()]
+	var message := "%s promoted to %s" % [full_name(town.s,first),RANKS[rank(first)]]
+	if trainees.size() > 1:
+		message = "%d guards promoted in one drill" % trainees.size()
+	town.notice("Watch",cell,message,"promotion")
 
 static func assign(town) -> void:
 	var s: Dictionary = town.s
@@ -299,7 +311,10 @@ static func valid(s: Dictionary) -> bool:
 		var medals = g.get("medals",0)
 		if not medals is int or medals<0 or medals>s.tick:
 			return false
-		if g.xp != mini(MAX_XP,g.trained+g.wins*RANK_STEP+medals*MEDAL_XP):
+		var drills = g.get("rank_drills",0)
+		if not drills is int or drills < 0 or drills > mini(g.trained,RANKS.size()-1):
+			return false
+		if g.xp != mini(MAX_XP,g.trained+drills*(RANK_STEP-1)+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false
 		if not G.hall(s,g.station):
 			var b: Dictionary = s.sites[g.station]

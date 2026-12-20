@@ -370,7 +370,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 	elif rows.is_empty():
 		var tip := ""
 		if b.kind in Book.GARRISONS:
-			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of Captain."
+			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of General."
 		if b.kind=="forester":
 			tip = "Plants up to five plots away. New cuts stay open for 45 s. Saplings grow in 32 s."
 		if b.kind=="inn":

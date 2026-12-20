@@ -56,12 +56,12 @@ const LESSONS := [
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
 		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
-		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Paid practice awards one experience point per coin every 45 seconds. Four points earn a rank."]
+		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below General."]
 	],
 	[
 		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. A scout can recover a treasure for free. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
-		["citadel","shield","Or challenge a neighbour","Leave a sentry. Pair a sword and bow from one post for +1 strength. Win three rounds. Each winner earns a full rank, up to Captain. You still gain the town’s crafts. After a loss, retry or offer gifts."]
+		["citadel","shield","Or challenge a neighbour","Leave a sentry. Pair a sword and bow from one post for +1 strength. Win three rounds. Each winner earns a full rank, up to General. You still gain the town’s crafts. After a loss, retry or offer gifts."]
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],

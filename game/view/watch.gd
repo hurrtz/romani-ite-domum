@@ -191,14 +191,14 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var placard:=p+Vector2(0,depth)
 	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size(),cell])
 	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and cell!=on.model.s.mission.get("post")
-	var pupil:int=Guard.pupil(on.model.s,cell).get("id",-1) if teaching else -1
+	var pupils:=Guard.pupils(on.model.s,cell) if teaching and not b.paused and on.model.connected(cell) else []
 	# Keep every position reserved during a mission or a training session.
 	var mission:Dictionary=on.model.s.mission
 	var remaining:=Guard.roster(on.model.s,cell) if mission.get("post")==cell else guards
 	var positions:=Guard.positions(remaining)
 	for i in range(guards.size()-1,-1,-1):
 		var seat:int=positions[guards[i].id]
-		var studying:bool=pupil==guards[i].id
+		var studying:bool=guards[i].id in pupils
 		var departing:bool=mission.has("rally") and guards[i].id in mission.crew
 		var stance:=gather(on.model,guards[i],seat,on.fraction) if departing else duty(on.model,guards[i],seat,on.fraction)
 		if stance.has("gate"):Doors.open_gate(on,cell,stance.gate)

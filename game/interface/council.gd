@@ -53,9 +53,10 @@ func garrison_panel() -> void:
 		if g.get("origin",sim.s.culture) != sim.s.culture:
 			biography = Atlas.NAMES[g.origin+Atlas.CULTURE]+"  ·  "+biography
 		write(biography,left+60,row.position.y+41,12 if length_of(biography,13)>223 else 13,FAINT)
-		write(("On mission" if deployed else "On the road") if traveling else Watch.RANKS[rank],left+292,row.position.y+31,15,MINT if traveling else GOLD,heavy)
-		write("Rank %d   ·   %d XP" % [rank+1,g.xp],left+414,row.position.y+23,14,IVORY)
-		progress_bar(Rect2(left+414,row.position.y+31,104,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
+		write(Watch.RANKS[rank],left+288,row.position.y+31,13 if rank==1 else 15,GOLD,heavy)
+		var status := ("On mission" if deployed else "On the road") if traveling else "%d XP" % g.xp
+		write(status,left+426,row.position.y+23,14,MINT if traveling else IVORY)
+		progress_bar(Rect2(left+426,row.position.y+31,96,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
 	if cap <= 4:
 		var y2: float = top+cap*55+6
 		var text_x := left+202
@@ -84,21 +85,22 @@ func garrison_panel() -> void:
 	plate(Rect2(right,top,322,381),OCEAN)
 	Pen.icon(self,"coin",Vector2(right+34,top+36),35)
 	write("Paid practice",right+61,top+44,20,IVORY,display)
-	lines("Spend one gold coin for 45 seconds of practice. The least experienced guard gains 1 XP.",right+22,top+83,277,15,IVORY,20)
+	lines("One coin promotes one guard of each rank below General after 45 seconds of practice.",right+22,top+83,277,15,IVORY,20)
 	var lesson := "Off"
 	if sim.s.mission.get("post") == cell:
 		lesson = "Party away  ·  Practice on hold"
 	elif b.train:
-		if Watch.pupil(sim.s,cell).is_empty():
+		var pupils := Watch.pupils(sim.s,cell)
+		if pupils.is_empty():
 			lesson = "Waiting for an eligible guard"
 		elif sim.amount(cell,"coin") == 0:
 			lesson = "Coin on the road" if sim.incoming(cell,"coin") else "Waiting for a coin"
 		else:
-			lesson = "%d s left" % ceili(Watch.TRAIN_SECONDS-b.drill)
+			lesson = "%d s left  ·  %s" % [ceili(Watch.TRAIN_SECONDS-b.drill),Book.numbered(pupils.size(),"promotion")]
 	write(lesson,right+22,top+174,15,GOLD,heavy)
 	progress_bar(Rect2(right+22,top+187,277,8),b.drill/Watch.TRAIN_SECONDS)
 	button(Rect2(right+21,top+211,280,45),"Stop practice" if b.train else "Start practice","train",b.train)
-	lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to Captain.",right+22,top+293,276,15,FAINT,21)
+	lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to General.",right+22,top+293,276,15,FAINT,21)
 	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
@@ -379,8 +381,8 @@ func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void
 		Pen.person(self,origin,role,0,Pen.Pose.IDLE,2,row.position+Vector2(30,44),1.1)
 		write(Watch.full_name(sim.s,g),at.x+60,row.position.y+23,16,IVORY,heavy)
 		write(Party.unit(g)+"  ·  "+People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
-		write(Watch.RANKS[Watch.rank(g)],at.x+294,row.position.y+23,15,MINT,heavy)
-		write("%d XP" % g.xp,at.x+294,row.position.y+41,14,FAINT)
+		write(Watch.RANKS[Watch.rank(g)],at.x+272,row.position.y+23,13 if Watch.rank(g)==1 else 15,MINT,heavy)
+		write("%d XP" % g.xp,at.x+272,row.position.y+41,14,FAINT)
 		draw_circle(row.position+Vector2(419,25),9,INK)
 		if picked:
 			draw_circle(row.position+Vector2(419,25),6,GOLD)
