@@ -42,6 +42,13 @@ static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 		var alpha: float=on.game.accumulator/on.sim.STEP
 		var stride:=Haul.stride(on.sim,p,alpha)
 		var direction:=Vector2(1,.5)
+		if hands==1:
+			var slot:int=p.staff[0]%Pen.PORTERS.size()
+			var f:=Haul.lift(on.sim.s,p,alpha,hands,stride)
+			if Freight.Porters.braced(culture,slot,f):
+				var rise:=Freight.Porters.step_y(on,culture,slot,f)
+				var view:Transform2D=on.get_screen_transform()*base
+				base=base.translated_local(Freight.Porters.screen_offset(view,Vector2.ZERO,rise))
 		on.draw_set_transform_matrix(base)
 		var group:=Freight.formation(Vector2.ZERO,direction,hands)
 		Freight.team(on,on.sim.s,alpha,p,Vector2.ZERO,direction,0,stride,group,true)

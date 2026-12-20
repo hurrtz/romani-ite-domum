@@ -45,6 +45,8 @@ flowchart LR
 
 **Decision · 2026-12-18.** Expose the [load manifest](carrier.gd) in the context of a road or parcel. Keep the road selected while shifts change. Use the same activity text in the census and on a shipment. Check [occupancy and receipts](carrier_test.gd) with a stationary camera.
 
+**Decision · 2026-12-20.** A carrier’s portrait has its own magnification. Compose it with the screen transform before applying the [walker’s pixel adjustment](../view/porters.gd). Move the complete portrait together so the parcel stays between the same hands at either card size.
+
 **Decision · 2026-12-16.** Survey when the player opens the crossing page. The modal pauses simulation, so the suggested site cannot change before the player starts placement. If every in-range coast is cut off, [look for an optional flag](../core/crossing.gd) on a connected road the coast can reach. Surveying and dismissing have no simulation effects. After the player chooses that flag, recheck access before offering the shipyard. From there it is a normal build command. Clear the gold highlight on placement, tool changes or cancellation.
 
 ## Automated input

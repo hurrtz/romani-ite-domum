@@ -5,6 +5,7 @@ const Lens=preload("lens.gd")
 const Face=preload("heading.gd")
 const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
+const Porters = preload("porters.gd")
 const Measurements = preload("../art/sockets.gd")
 const WHEEL = preload("../art/waterwheel_atlas.gd")
 const Calendar = preload("../core/calendar.gd")
@@ -331,7 +332,12 @@ static func palm(culture:int,role:int,direction:int,frame:int,track:=Hands.LADEN
 	return track[(culture*24+role)*8+direction][frame%8]
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
+	var shift:=Vector2.ZERO
+	if pose==Pose.WALK and scale==1.0:
+		shift=Porters.road_offset(on,culture,PORTERS.find(role),frame%8,point)
+	if shift:Frames.transform(on,shift)
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
+	if shift:Frames.transform(on,Vector2.ZERO)
 
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	# The load rides in the posed hands. Seen from behind they are ahead

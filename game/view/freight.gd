@@ -153,6 +153,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 	var shared := positions.size()>1
 	var grip := Porters.hold(dir,f,true,on) if shared else Vector2.ZERO
 	var wrists := []
+	var correction:=Vector2.ZERO
 	var order:=range(positions.size())
 	order.sort_custom(func(a,b):return positions[a].y<positions[b].y)
 	for i in order:
@@ -168,9 +169,11 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 			var walking: bool = person.velocity!=0 or gather<1 or late
 			var pose := Pen.Pose.WALK if walking else Pen.Pose.IDLE
 			var phase := step if person.velocity else (floori((s.tick+alpha)*2.) if late else roundi(4*gather))
-			var body := Pen.body(Pen.PORTERS[slot],dir,pose,(phase+2*i)%8)
-			Pen.Frames.draw(on,Pen.PEOPLE[n],body,foot,1.0,tint)
+			Pen.person(on,n,Pen.PORTERS[slot],dir,pose,(phase+2*i)%8,foot)
 			continue
+		if not shared and not portrait:
+			correction=Porters.road_offset(on,n,slot,f,foot)
+			if correction:Pen.Frames.transform(on,correction)
 		Porters.laden(on,n,slot,dir,f,shared,foot,tint)
 		wrists.append([slot,foot,tint])
 	if load:
@@ -188,3 +191,4 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:
 			Porters.arm(on,n,pair[0],dir,f,shared,pair[1],pair[2])
+	if correction:Pen.Frames.transform(on,Vector2.ZERO)
