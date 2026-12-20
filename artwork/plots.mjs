@@ -148,13 +148,22 @@ function hut(m){
   m.patch([-6.4,-5.9,24],[4,0,0],[0,4,0],plain(TIMBER),.3)
 }
 function house(m){
-  m.box([-11,-9,0],[11,9,16],wall(PLASTER,[[2,7,9.4,14.4,'window'],[11,16,9.4,14.4,'window'],[6.5,11.5,0,7.6,'door'],[13,17,2.8,7,'window']]))
-  m.patch([-11,9,0],[22,0,0],[0,0,16],wall(PLASTER,[[2.5,7.5,9.4,14.4,'window'],[8.5,13.5,9.4,14.4,'window'],[14.5,19.5,9.4,14.4,'window'],[2.5,7.5,2.6,7,'window'],[14.5,19.5,2.6,7,'window']]),.01)
-  m.patch([-11,9,7.9],[22,0,0],[0,0,1],plain(TIMBER),.02)
-  m.patch([11,-9,7.9],[0,18,0],[0,0,1],plain(TIMBER),.02)
-  m.gable([-11,-9,16],[11,9],9,1.8,shingles(GOLD),wall(PLASTER,[[6.5,11.5,1,5.6,'window']]))
-  m.box([-7,-6,22],[-3.5,-2.5,30.5],plain(STONE))
-  m.patch([-7.4,-6.4,30.5],[4.3,0,0],[0,4.3,0],plain(TIMBER),.3)
+  // Two projecting gables and an open inner corner. The two roof slopes
+  // have different normals so the wings stay distinct on the small cards.
+  const roof=shingles(GOLD)
+  const plaster=wall(PLASTER,[[4,9,0,9,'door']])
+  const windows=wall(PLASTER,[[3,8,4,10,'window'],[14,19,4,10,'window']])
+  m.box([-12,-12,0],[12,0,13],plaster)
+  m.patch([-12,0,0],[24,0,0],[0,0,13],windows,.1)
+  m.gable([-12,-12,13],[12,0],8,1.3,roof,wall(PLASTER,[[5,7,2,5,'slit']]))
+  m.box([-12,-6,0],[0,12,13],wall(PLASTER,[[4,8,3,10,'window']]))
+  m.patch([0,-6,0],[0,18,0],[0,0,13],wall(PLASTER,[[9,14,4,10,'window']]),.1)
+  for(const sign of [-1,1])
+    m.patch([-6,-6,21],[0,19.3,0],[7.3*sign,0,-9.73],roof)
+  m.patch([-12,12,13],[12,0,0],[0,0,8],(s,t,light)=>{
+    if(t>8-4*Math.abs(s-6)/3)return null
+    return t>2&&t<5&&Math.abs(s-6)<1?INK:tone(PLASTER,light)
+  })
 }
 function keep(m){
   const courses=(s,t,light)=>tone(STONE,light+(Math.floor(t)%4===3?-.3:0))

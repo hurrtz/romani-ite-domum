@@ -261,7 +261,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 
 **Decision · 2026-12-18.** Use original PixelLab images for every cell of the [stock and command sheet](residents.mjs), including a staved bucket filled to the top with blue water. Use a single world size on the street, pack and ground. The 40-pixel sources permit a larger view in the [Hall](../game/interface/shelves_test.gd) without a second drawing.
 
-**Decision · 2026-12-19.** Model the [five site markers](plots.mjs) from boxes, roofs, drums and domes on the building grid: a pennant on a turned post, a green hut, a gold house, a keep with purple spires and a red rotunda. Light them from the upper left and close each with a double contour. Their texels match the town's at its regular zoom, where the earlier 24-pixel markers were three times as coarse as the buildings beside them. Use the same marker in placement, legend and menu cards.
+**Decision · 2026-12-19.** Model the [five site markers](plots.mjs) from boxes, roofs, drums and domes on the building grid: a pennant on a turned post, a green hut, a gold L-shaped house, a keep with purple spires and a red rotunda. Light them from the upper left and close each with a double contour. Their texels match the town's at its regular zoom, where the earlier 24-pixel markers were three times as coarse as the buildings beside them. Use the same marker in placement, legend and menu cards.
 
 **Decision · 2026-12-18.** Use the 24 new [understory sprites](understory/manifest.json) for both the full shrubs and the smaller meadow and shore accents.
 
@@ -288,3 +288,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 ## Tree families
 
 **Decision · 2026-12-20.** Keep six hand-selected illustrations for every species and reuse its parameters for every age. The [woodland build](woodland.mjs) packs the felling cycles in one bank per species, keeping both seasons and directions local. Release unshared scratch sheets as each bank finishes to bound peak memory.
+
+## A second wing for medium sites
+
+**Decision · 2026-12-20.** The golden [medium marker](plots.mjs) has perpendicular ridges, two gable ends and a corner cut out between them. The dark valley and wider outline distinguish it from the green cottage even without colour. Keep both visible façades simple enough for the smallest cost cards.
