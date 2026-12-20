@@ -14,7 +14,7 @@ static func formations(s:Dictionary) -> Dictionary:
 	if s.get("bare_seams",false):
 		options=s.options.duplicate()
 		options.resources=1
-	var ground:=G.generate(s.seed,options,s.has("original_coast"))
+	var ground:=G.generate(s.seed,options,s.has("original_coast"),false)
 	var head:=[]
 	var launch:={}
 	for cell in ground:

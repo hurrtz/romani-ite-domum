@@ -115,7 +115,7 @@ static func elevation(p: Vector2, world_seed: int, size := 1, pieces := PackedVe
 			level = minf(level,absf(gulf)-width+reef)
 	return level
 
-static func generate(world_seed: int, options := Options.STANDARD, original:=false) -> Dictionary:
+static func generate(world_seed: int, options := Options.STANDARD, original:=false, grouped:=true) -> Dictionary:
 	var land := {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
@@ -157,7 +157,50 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 		if mainland.size()!=land.size():
 			for cell in land.keys():
 				if not mainland.has(cell):land.erase(cell)
+	if grouped:outcrops(land,world_seed,options.resources)
 	return land
+
+# Keep the stream for coasts, seed timber and historical ore intact.
+# Give each fresh site a connected fan of two to six exposed faces.
+static func outcrops(land:Dictionary,number:int,richness:int) -> void:
+	var starter:=[at(-1,-4),at(0,-4),at(1,-4)]
+	var candidates:=[]
+	for n in land:
+		if n in starter:continue
+		if land[n]=="rock":land[n]=""
+		if land[n]=="" and offset(n).length()>5.7 and not coast(land,n):candidates.append(n)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=number^0x8673
+	var left:=roundi(land.size()*[.014,.026,.038][richness])
+	while left>=2 and candidates:
+		var i:=rng.randi_range(0,candidates.size()-1)
+		var base:int=candidates[i]
+		candidates[i]=candidates.back()
+		candidates.pop_back()
+		if land[base]!="":continue
+		var vacant:=true
+		for d in ROADS:
+			if land.get(base+d)=="rock":
+				vacant=false
+				break
+		if not vacant:continue
+		var remaining:=mini(left,rng.randi_range(3,6))
+		if left-remaining==1:remaining-=1
+		var patch:=[base]
+		var openings:=[]
+		while patch.size()<remaining:
+			for d in STEPS:
+				var p:int=patch.back()+d
+				if land.get(p)!="" or p in patch or p in openings:continue
+				if offset(p).length()<=5.7 or coast(land,p) or offset(p).distance_squared_to(offset(base))>4.:continue
+				if STEPS.any(func(step):return land.get(p+step)=="rock"):continue
+				openings.append(p)
+			if not openings:break
+			patch.append(openings.pop_at(rng.randi_range(0,openings.size()-1)))
+		if patch.size()<2:continue
+		if left-patch.size()==1 and patch.size()>2:patch.pop_back()
+		for n in patch:land[n]="rock"
+		left-=patch.size()
 
 static func coast(land: Dictionary, cell: int) -> bool:
 	for step in STEPS:
