@@ -4,7 +4,7 @@ A private, offline settlement game for macOS. Choose one of five communities. Le
 
 ## Play
 
-Open `dist/Romani ite domum.app` in Finder. [Play Romani ite domum.command](Play%20Romani%20ite%20domum.command) also opens the game and can build it on a fresh checkout. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
+Open `dist/Romani ite domum.app` in Finder. [Play Romani ite domum.command](Play%20Romani%20ite%20domum.command) opens the regular game. If only Preview has been upgraded, the launcher still opens `dist/Alderwake.app`. On a fresh checkout it can build the game. The game runs without the editor or additional game files. It uses Metal on macOS and includes both Apple silicon and Intel executables.
 
 The project lives in `~/Projects/romani-ite-domum`. There is a separate `dist/Romani ite domum Preview.app`. The preview keeps its own saves in `~/Library/Application Support/Alderwake Preview/saves`. The earlier Alderwake profile names stay in place across upgrades. The regular game and the preview each have one fixed path.
 
