@@ -330,7 +330,7 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 		}
 		base = mix(base,mix(heath,bed,stone),outcrop);
 	}
-	float soil = smoothstep(.03,.78,till+.18*(patch-.5)+.07*(grain-.5));
+	float soil = smoothstep(.04,.91,till+.28*(patch-.5)+.09*(grain-.5));
 	if (till > 0.) {
 		vec3 loam = mix(vec3(.40,.242,.112),vec3(.855,.653,.342),floor((patch*.45+detail*.31+grain*.24)*9.)/9.);
 		if (landscape==SAVANNA) { loam*=vec3(1.06,.87,.81); }
@@ -376,7 +376,10 @@ void fragment() {
 			facing = grad/max(.002,length(grad));
 		}
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);
-		vec2 incline=mix(hillside,face_slope(UV),mix(.085,.91,smoothstep(.04,.44,earth.g)));
+		// Preserve the terrace without exposing the diagonal of every
+		// underlying triangle through the compacted soil.
+		float cut = smoothstep(.04,.54,earth.g);
+		vec2 incline = mix(hillside,face_slope(UV),.085+cut*(.13+.10*detail));
 		incline=vec2(dot(incline,bearing.wz*vec2(1.,-1.)),dot(incline,bearing.yx*vec2(-1.,1.)));
 		pigment = highland(pigment,w,incline,detail,grain,slope);
 	} else {

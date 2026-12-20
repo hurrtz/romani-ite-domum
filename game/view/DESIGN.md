@@ -283,3 +283,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Timber storage
 
 **Decision · 2026-12-20.** Keep two skids and four stops under the six slots in the [woodcutter’s yard](forestry.gd). The empty rack should be visible before the first log arrives. Its ends stay low so one bundle remains legible. [Return walks](timber_test.gd) exercise all six slots.
+
+## Worked soil
+
+**Decision · 2026-12-20.** Use the hillside normal as the main light source on [graded land](land.gdshader). Blend a smaller share of the face normal through soil grain so the cut still reads without drawing a diagonal across the yard. Levelling heights and walk costs are unchanged.
