@@ -287,3 +287,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Worked soil
 
 **Decision · 2026-12-20.** Use the hillside normal as the main light source on [graded land](land.gdshader). Blend a smaller share of the face normal through soil grain so the cut still reads without drawing a diagonal across the yard. Levelling heights and walk costs are unchanged.
+
+## One approach for all doors
+
+**Decision · 2026-12-20.** The [entrance test](lanes_test.gd) follows a carrier and an unattended mule through each measured doorway in four camera bearings. Advance from the actual cargo position to the sill on every sample. Open fully before the last 40% of the step, hide unloading inside, then show the return. The [shift test](threshold_test.gd) checks the indoor interval for residents collecting tools or entering work. The same movement code already serves the Hall and smaller buildings. Keep one path through the door for the entire town.

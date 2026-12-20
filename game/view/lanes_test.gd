@@ -33,25 +33,36 @@ func thresholds() -> void:
 		sim.begin_free(144,"shore",culture)
 		var flag:=sim.front(G.HOME)
 		var path:=[flag,G.HOME]
-		for turn in 4:
-			Life.Lens.turn=turn
-			var door:=Life.Doors.entry(sim.s,G.HOME)
-			var to:=Life.Lens.pos(G.HOME)+door
-			var start:=Life.Lens.pos(flag)
-			for animal in [false,true]:
-				var p:={"line":path,"staff":[] if animal else [1],"mule":animal,"forward":true,
-					"job":-1,"receipt":{"tick":0,"mule":animal,"loads":[{"order":5,"good":"log"}]},"loaded":false,"wait":3,"velocity":0.,"position":1.}
-				assert(Life.endpoint(p,sim,G.HOME,flag)==door)
-				var last:=start
-				for frame in range(1,31):
-					var foot:=Life.Errands.Way.steady(path,frame/30.,Vector2.ZERO,door,4.)
-					assert((foot-last).dot(to-start)>0.)
-					last=foot
-				assert(last.is_equal_approx(to))
-				sim.s.tick=1
-				assert(Life.Haul.in_door(sim.s,p,.5))
-				sim.s.tick=3
-				assert(not Life.Haul.in_door(sim.s,p,.5))
+		for kind in Life.Doors.Pen.TYPES:
+			if not Life.Doors.list(culture,kind):continue
+			sim.s.sites[G.HOME].kind=kind
+			for turn in 4:
+				Life.Lens.turn=turn
+				var door:=Life.Doors.entry(sim.s,G.HOME)
+				var to:=Life.Lens.pos(G.HOME)+door
+				var start:=Life.Lens.pos(flag)
+				var leaf:=Vector2i(G.HOME,Life.Doors.place(culture,kind).z)
+				for animal in [false,true]:
+					var p:={"line":path,"staff":[] if animal else [1],"mule":animal,"forward":true,
+						"job":-1,"receipt":{"tick":0,"mule":animal,"loads":[{"order":5,"good":"log"}]},"loaded":false,"wait":3,"velocity":0.,"position":1.}
+					assert(Life.endpoint(p,sim,G.HOME,flag)==door)
+					sim.s.tick=0
+					p.velocity=1.
+					var last:=Life.midpoint(p,sim,0.)
+					for frame in range(1,31):
+						var foot:=Life.midpoint(p,sim,frame/30.)
+						if frame==18:
+							var openings:={}
+							Life.Doors.approach(openings,sim,p,foot,frame/30.)
+							assert(openings.get(leaf)==1.)
+						assert((foot-last).dot(to-start)>0.)
+						last=foot
+					assert(last.is_equal_approx(to))
+					p.velocity=0.
+					sim.s.tick=1
+					assert(Life.Haul.in_door(sim.s,p,.5))
+					sim.s.tick=3
+					assert(not Life.Haul.in_door(sim.s,p,.5))
 	Life.Lens.turn=0
 
 func _init() -> void:
