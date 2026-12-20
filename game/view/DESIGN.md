@@ -271,3 +271,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Stock on the move
 
 **Decision · 2026-12-20.** [Pack animals](pack.gd) take a stride every 48 source pixels of horizontal motion on a diagonal lane. Use the same accumulated ground distance as for people at the scale of the young or adult animal. The same four poses in bearing remain approximations on straight north and east roads. [Checks](pack_test.gd) cover forward and reverse travel across a plot boundary. [Sheep](husbandry.gd) graze where they stand and walk to the shears before the blade moves.
+
+## Turns during a handover
+
+**Decision · 2026-12-20.** Use the last two positions drawn by [Life](life.gd) for the facing of each lone porter and mule. This handles the last step before pickup, the approach from a post and the walk home after a delivery. Keep the previous heading across a paused redraw. A [reversal test](turnaround_view_test.gd) checks all camera bearings and both kinds of traveller.

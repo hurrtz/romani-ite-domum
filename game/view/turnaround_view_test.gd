@@ -92,7 +92,31 @@ func run(limit: int, goal: int) -> void:
 		if sim.s.deliveries==goal: break
 	assert(sim.s.deliveries==goal,str(sim.s.deliveries))
 
+func reversals() -> void:
+	var view:=Life.new()
+	var home:=G.HOME
+	var lane:={"line":[home,home+1,home+2+G.SIDE],"crew":[3]}
+	for turn in 4:
+		Life.Lens.turn=turn
+		var place:=Life.Errands.roadside(lane,home+1,0)
+		var next:=Life.Lens.pos(lane.line.back())-Life.Lens.pos(home+1)
+		assert(place.is_equal_approx(next*((sqrt(2.)-1.)/(2.*sqrt(2.)))))
+		for id in [3,-4]:
+			view.trail_step=1.
+			view.trail.clear()
+			view.follow(id,place,10.)
+			view.follow(id,place+next,10.)
+			assert(view.heading(id,-next).dot(next)>0.)
+			view.follow(id,place-next,10.)
+			assert(view.heading(id,next).dot(next)<0.)
+			view.trail_step=0.
+			view.follow(id,place,10.)
+			assert(view.heading(id,next).dot(next)<0.)
+	Life.Lens.turn=0
+	view.free()
+
 func _init() -> void:
+	reversals()
 	var a:=G.at(-3,1)
 	var b:=G.at(0,1)
 	var door:=G.at(-3,0)

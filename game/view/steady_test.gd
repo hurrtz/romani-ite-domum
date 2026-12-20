@@ -37,10 +37,12 @@ func run() -> void:
 	game.hidden_ui=true
 	game.sim.begin(144,"village")
 	var sim=game.sim
-	for name in ["saw","well","court","oven","mill"]:site(sim,name)
+	for name in ["saw","well","court","oven"]:site(sim,name)
 	game.center=G.pos(G.HOME)
 	game.magnification=.52
 	for tick in 700:sim.advance()
+	# Open one new section after the original carriers have taken up duty.
+	site(sim,"mill")
 	await process_frame
 	var life=game.world.life
 	var previous:={}

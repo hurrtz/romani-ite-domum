@@ -84,6 +84,7 @@ var show_marker := false
 # from where it stood, at the pace of its road and never faster.
 const WALK := 10.3
 var trail := {}
+var motion := {}
 var trail_time := -1.0
 var trail_step := 0.0
 var trail_seen := {}
@@ -97,6 +98,7 @@ func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or last_turn!=Lens.turn:
 		staff.clear()
 		trail.clear()
+		motion.clear()
 	if town != model or last_turn!=Lens.turn or static_revision != town.revision or season != town.season():
 		model = town
 		static_revision = town.revision
@@ -311,6 +313,7 @@ func _draw() -> void:
 	# After a loaded save, a jump in time or a long stall start afresh.
 	if trail_step<0. or trail_step>1.5:
 		trail.clear()
+		motion.clear()
 		trail_step=0.
 	trail_time=now
 	trail_seen={}
@@ -397,7 +400,7 @@ func _draw() -> void:
 		if not facing:
 			v *= -1.0
 		var stance: Dictionary=traffic[person.id]
-		if person.loaded or Haul.finished(model.s,person):v=stance.axis
+		if not person.velocity:v=stance.axis
 		if not visible_area.has_point(stance.centre):
 			continue
 		# Each pair of feet keeps the pace of the road. The load stays
@@ -416,6 +419,11 @@ func _draw() -> void:
 		else:p=stance.centre
 		if person.mule and stance.animal.is_finite():
 			stance.animal=follow(-1-person.pack,stance.animal,pace)
+		# A pickup is booked on the last step *towards* the goods. The
+		# delivery direction only takes over after the carrier turns.
+		if person.staff.size()<=1:
+			var key:int=person.staff[0] if person.staff else -1-person.pack
+			v=heading(key,v)
 		Doors.approach(arrivals,model,person,p,fraction)
 		var indoors:=Haul.inside(model.s,person,fraction)
 		var hands := Haul.hands(model.s,person)
@@ -433,7 +441,7 @@ func _draw() -> void:
 			for i in stance.train.size():
 				var animal:Dictionary=model.s.mules[person.train[i]]
 				var foot:=follow(-1-animal.id,stance.train[i],pace)
-				var axis:Vector2=stance.directions[i]
+				var axis:=heading(-1-animal.id,stance.directions[i])
 				var gait:int=posmod(pose.frame+3*(i+1),8) if person.velocity else pose.frame
 				var tack:=Pack.rig(model.s,animal.id,Pack.turn(axis),0,gait,1,false,animal.tack)
 				tack.animal_index=i+1
@@ -448,6 +456,7 @@ func _draw() -> void:
 	for key in trail.keys():
 		if not trail_seen.has(key):
 			trail.erase(key)
+			motion.erase(key)
 	objects.sort_custom(func(a, b): return a[0] < b[0])
 	var inspected: bool = model.s.sites.has(focus)
 	var target := Lens.pos(focus) if inspected else Vector2.ZERO
@@ -830,13 +839,21 @@ func follow(key: int, target: Vector2, pace: float) -> Vector2:
 		return target
 	trail_seen[key]=true
 	if trail.has(key):
-		target=trail[key].move_toward(target,maxf(pace,WALK)*trail_step)
+		var last:Vector2=trail[key]
+		target=last.move_toward(target,maxf(pace,WALK)*trail_step)
+		if trail_step>0.:motion[key]=target-last
 	trail[key]=target
 	return target
 
+func heading(key:int, fallback:Vector2) -> Vector2:
+	var step:Vector2=motion.get(key,Vector2.ZERO)
+	return step.normalized() if step.length_squared()>.000001 else fallback
+
 func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var angle:=Pen.Face.of(direction)
-	var walking: bool = person.velocity != 0 or Haul.gather(model.s,person,fraction)<1.0 or lagging.has(person.id)
+	var walking: bool = person.velocity != 0 or lagging.has(person.id)
+	if person.staff.size()==1 and motion.has(person.staff[0]):
+		walking=motion[person.staff[0]].length_squared()>.000001
 	var frame := Haul.stride(model,person,fraction)
 	if lagging.has(person.id) and not person.velocity:
 		frame=floori((model.s.tick+fraction)*2.)%8

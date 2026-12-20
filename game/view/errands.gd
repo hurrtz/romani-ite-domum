@@ -279,6 +279,7 @@ static func collect(on, items: Array) -> void:
 		# Whoever is on road duty walks from where they stood, at the
 		# pace of the road, whatever they were doing a moment ago.
 		var drift:=Vector2.ZERO
+		var key_id:int=-1-p.id if animal else p.id
 		if animal or p.get("duty")=="flag":
 			var pace:=0.
 			if walking:
@@ -286,7 +287,7 @@ static func collect(on, items: Array) -> void:
 				var here:=Residents.distance(s,p,alpha,rate)
 				var link:=Way.link(p.path,clampi(floori(here),0,p.path.size()-2))
 				pace=absf(Residents.distance(s,p,1.,rate)-p.position)*link*1.12
-			var drawn: Vector2=on.follow(-1-p.id if animal else p.id,loc,pace)
+			var drawn: Vector2=on.follow(key_id,loc,pace)
 			drift=loc-drawn
 			loc=drawn
 		var z:=loc.y+3.
@@ -332,6 +333,13 @@ static func collect(on, items: Array) -> void:
 		if stepping:
 			facing=Pen.Face.diagonal(drift) if animal else Brigade.facing(drift)
 			beat=floori((s.tick+alpha)*2.)%8
+		if animal or p.get("duty")=="flag":
+			var delta:Vector2=on.motion.get(key_id,Vector2.ZERO)
+			if delta.length_squared()>.000001:
+				facing=Pen.Face.diagonal(delta) if animal else Brigade.facing(delta)
+				if not walking and not stepping:
+					stepping=true
+					beat=floori((s.tick+alpha)*2.)%8
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat,stepping])
 			continue
