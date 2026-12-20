@@ -218,7 +218,7 @@ func collect_roadside(objects: Array) -> void:
 			queues[cell] = {}
 		queues[cell][q.get("slot",queues[cell].size())]=key
 	for r in model.sections.flags:
-		var pole := Lens.pos(r) + Pen.FLAG_OFFSET
+		var pole := Lens.pos(r)
 		if visible_area.has_point(pole):
 			# Keep the fabric behind people working on either side of the
 			# stop, including the rear member of a three-person lift.

@@ -142,3 +142,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Military response
 
 **Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the exposed gate. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.
+
+## Street flags and building selection
+
+**Decision · 2026-12-20.** Plant the mast on the road node in every view, including crossings and the front step. A click selects a building. Moving the pointer across its roof or base does not light a diamond. Keep the deliberate selection mark and action previews.

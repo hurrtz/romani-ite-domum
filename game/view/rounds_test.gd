@@ -31,7 +31,7 @@ func run() -> void:
 	assert(frames.size()==8 and waiting>walking and walking>1900)
 	for kind in Watch.Book.GARRISONS:
 		for side in G.STEPS:
-			var flag:Vector2=G.pos(G.HOME+side)+Watch.Pen.FLAG_OFFSET
+			var flag:Vector2=G.pos(G.HOME+side)
 			for i in Watch.Book.GARRISONS[kind].capacity:
 				if i in Watch.LEVELS:continue
 				for k in 601:
@@ -44,6 +44,13 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	sim.begin(144,"village")
+	for turn in 4:
+		game.Lens.turn=turn
+		for cell in sim.sections.flags:
+			var pin:Vector2=game.Lens.ground(sim.s,cell)
+			assert(game.flag_at(pin)==cell)
+			assert(game.flag_at(pin+Vector2(14,-27))==cell)
+	game.Lens.turn=0
 	var cell:=G.at(4,4)
 	assert(sim.build(cell,"picket")=="")
 	for i in 1300:

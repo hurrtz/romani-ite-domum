@@ -251,3 +251,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Torsion engines
 
 **Decision · 2026-12-20.** [Onager](onager.gd) draws the same timber frame and sling on the garrison card and in the world. The yard advances with construction, reload and ammunition. Draw stones after depth sorting on a parabola between projected ground points, with terrain applied once. The visible dust lasts three beats. Saved impact settles ownership independently of frame interpolation.
+
+## Road anchors
+
+**Decision · 2026-12-20.** The mast foot, street light, plan and freight camera use the same projected node. Test every rotation and the actual cloth and foot hit targets in [rounds](rounds_test.gd). Separate the pole from activity through draw order, leaving queued goods at their original coordinates.

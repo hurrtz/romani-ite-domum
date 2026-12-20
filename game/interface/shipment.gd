@@ -74,8 +74,6 @@ func refresh(game, delta: float) -> void:
 			var pose:=Life.stance(p,town,game.accumulator/town.STEP)
 			var rank:=floori(Store.manifest(p).find(key)/2.)
 			spot=pose.train[rank-1] if rank>0 else person.lerp(pose.animal,.5)
-	elif town.sections.flags.has(q.path[q.cursor]):
-		spot += Pen.FLAG_OFFSET
 	var aim := spot+Vector2(45,-18)
 	if game.speed==0 or game.capture:
 		game.center = aim

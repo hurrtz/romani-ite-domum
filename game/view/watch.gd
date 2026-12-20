@@ -125,11 +125,10 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 		var centre:=Vector2(mount.x,mount.y)*axis
 		return {"point":centre,"walking":false,"left":(centre.x>0)!=(fposmod(t,7.3)>5.9),
 			"frame":floori(t*4.)%8,"lip":int(mount.z)}
-	# Here the near-side flag stands to the left of the road. Turn
-	# onto the apron before reaching its pole.
+	# Turn onto the apron before reaching the near-side flag.
 	if seat==5 and facing==1:
 		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest,0.,stride)
-	var x:float={0:-23,1:7,4:-54,5:46}[seat]
+	var x:float={0:-23,1:7,4:-45,5:45}[seat]
 	var span:=8. if seat>3 else 7.
 	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest,0.,stride)
 

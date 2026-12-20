@@ -341,8 +341,6 @@ func _draw() -> void:
 		if valid: preview(sim,[cell])
 	elif game.tool == "remove":
 		diamond(cell, Color("ff7256"), 2.1, true)
-	elif sim.s.sites.has(cell):
-		diamond(cell, Color("ffeda2b8"), 1.6)
 
 func preview(sim, path: Array, plot := -1) -> void:
 	var road:=path.filter(func(r): return r!=plot and not sim.s.sites.has(r))

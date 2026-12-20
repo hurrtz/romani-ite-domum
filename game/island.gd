@@ -562,8 +562,8 @@ func visit() -> void:
 		magnification = own_zoom
 
 func flag_at(pos: Vector2) -> int:
-	var cell:=Lens.pick(Lens.flatten(shown().s,pos+Vector2(8,21)))
-	if shown().sections.flags.has(cell) and Rect2(Lens.ground(shown().s,cell)-Vector2(17,35),Vector2(24,36)).has_point(pos):
+	var cell:=Lens.pick(Lens.flatten(shown().s,pos+Vector2(-6,16)))
+	if shown().sections.flags.has(cell) and Rect2(Lens.ground(shown().s,cell)-Vector2(5,35),Vector2(27,39)).has_point(pos):
 		return cell
 	return -1
 
