@@ -70,7 +70,7 @@ for(let d=0;d<8;d++)for(let f=0;f<8;f++){
   })
   assert.equal(new Set(masks).size,carriers.length,'Repeated walk silhouette '+[d,f])
 }
-for(const [n,id] of [[0,3],[1,0],[2,1],[3,2]])
+for(const [n,id] of [[1,0],[2,1],[3,2]])
   assert.equal(residentPose(null,request(n,id,0,poses.walk,0)),false)
 
 // Check the walk independently of the raster. Project the shoe back
@@ -169,7 +169,9 @@ function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
   assert(steps.size>=6,label+' lost the footwork')
   cycles++
 }
-for(const id of carriers){
+const loadBearers=source.sheets.aurelia.people.map(p=>p.resident)
+assert.equal(designs.length,24)
+for(const {id} of designs){
   function checkCycle(frames,label){
     const s=new Sheet(...source.cell,8,1,pivot)
     assert.equal(frames.length,8,label)
@@ -187,13 +189,13 @@ for(const id of carriers){
   for(let d=0;d<8;d++)for(const type of ['walk','tow','laden']){
     checkCycle(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
   }
-  for(let d=0;d<4;d++)for(const front of [true,false]){
+  if(loadBearers.includes(id))for(let d=0;d<4;d++)for(const front of [true,false]){
     checkCycle(drop.map((_,f)=>request(0,id,d,poses.walk,f,rein(front,f))),'rein '+d+' '+front)
   }
 }
 
 let checked=0
-for(const id of carriers){
+for(const id of loadBearers){
   const body=sheet(),arm=sheet(),bank={people:[{resident:id,slot:0}]}
   dressPorters(body,bank,clips,directions,false)
   dressPorters(arm,bank,clips,directions,true)

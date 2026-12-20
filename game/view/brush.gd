@@ -338,8 +338,8 @@ static func palm(culture:int,role:int,direction:int,frame:int,track:=Hands.LADEN
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	var shift:=Vector2.ZERO
-	if pose==Pose.WALK and scale==1.0:
-		shift=Porters.road_offset(on,culture,PORTERS.find(role),frame%8,point)
+	if pose in [Pose.WALK,Pose.LADEN,Pose.TOW] and scale==1.0 and Porters.Holds.LOOKS[culture]==0:
+		shift=Porters.walk_offset(on,frame%8,point)
 	if shift:Frames.transform(on,shift)
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 	if shift:Frames.transform(on,Vector2.ZERO)

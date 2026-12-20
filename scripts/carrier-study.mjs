@@ -103,6 +103,17 @@ try{
   // cycles for the lanes used in the scene.
   const town=new Sheet(96,96,8,9)
   const plain=unpack('aurelia'),guild=unpack('aurelia',false,'_guild')
+  // A small offline gallery of the exact 24 map roles in all bearings.
+  const cast=new Sheet(96,96,64,24)
+  for(let id=0;id<24;id++)for(let d=0;d<8;d++)for(let f=0;f<8;f++){
+    const pose=d*8+f
+    ;(id<12?plain:guild)(cast,id*448+pose,id*64+pose,drop[f])
+  }
+  cast.save('cast')
+  const gallery=readFileSync(join(root,'scripts/roman-cast.html'),'utf8')
+  writeFileSync(join(out,'cast.html'),gallery.replace('/* sprites */',()=>JSON.stringify({
+    image:encode(readFileSync('game/art/cast.png')),drop,
+  })))
   const others=[3,4,5,12,13,14,15,16,17]
   const bearings=[4,5,0,1,2,3,4,5,4]
   others.forEach((id,i)=>{

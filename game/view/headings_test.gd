@@ -95,9 +95,13 @@ func traffic() -> void:
 # change when a boot lifts. Undo the torso step from the load track only.
 # Blending ignores the importer's extra RGB under transparent pixels.
 func packed_steps() -> void:
+	assert(Porters.Holds.AURELIA_BRACED.size()==Pen.PORTERS.size())
 	for sheet in [Pen.PEOPLE[0],Porters.BODIES,Porters.ARMS]:
+		var slots:Array=range(24) if sheet==Pen.PEOPLE[0] else Porters.Holds.AURELIA_BRACED
 		var texture:=Pen.Frames.texture(sheet,0).get_image()
-		for slot in [0,1,3]:
+		for slot in slots:
+			if sheet==Pen.PEOPLE[0] and slot==12:
+				texture=Pen.Frames.texture(sheet,sheet.PER_BANK).get_image()
 			for d in TURN:
 				# Rear views redraw the entire body over the parcel.
 				if sheet==Porters.ARMS and d in [2,3,7]:continue
@@ -105,7 +109,7 @@ func packed_steps() -> void:
 				for f in 8:
 					var index:=Porters.cell(0,slot,d,f,false)
 					if sheet==Pen.PEOPLE[0]:
-						index=Pen.body(Pen.PORTERS[slot],d,Pen.Pose.WALK,f)
+						index=Pen.body(slot,d,Pen.Pose.WALK,f)
 					var bounds:=Pen.Frames.bounds(sheet,index)
 					var area:=Rect2i(Pen.Frames.origin(sheet,index),bounds.size)
 					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.AURELIA_STEP_Y[f])
@@ -142,7 +146,7 @@ func parcels(on:CanvasItem) -> void:
 					var foot:=Vector2(37.49,-4.51) if f%2 else Vector2(37.51,-4.49)
 					var point:=Porters.parcel_at(on,n,slot,d,f,foot)
 					var rise:=Porters.step_y(on,n,slot,f)
-					if Porters.Holds.LOOKS[n]==0 and slot in [0,1,3] and f<8:
+					if Porters.Holds.LOOKS[n]==0 and slot in Porters.Holds.AURELIA_BRACED and f<8:
 						assert(point-foot.round()==Porters.hold(d,0,false,on))
 						assert(rise==[1,0,-1,0][f%4]*(.5 if on else .375))
 					else:

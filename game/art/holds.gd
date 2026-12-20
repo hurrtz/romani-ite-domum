@@ -8,7 +8,7 @@ const COLUMNS := 24
 const PER_BANK := 2304
 const CARRY := 0
 const HAUL := 12
-const AURELIA_BRACED := [0,1,3]
+const AURELIA_BRACED := [0,1,2,3,4,5,6,7,8,9,10,11]
 const AURELIA_STEP_Y := [1,0,-1,0,1,0,-1,0]
 const SINGLE := [
 	[Vector2(5.5,-18),Vector2(5.5,-17.5),Vector2(5.5,-18),Vector2(5.5,-18.5),Vector2(5.5,-18),Vector2(5.5,-17.5),Vector2(5.5,-18),Vector2(5.5,-18.5),Vector2(6,-14.5),Vector2(6.5,-10.5),Vector2(7,-6.5),Vector2(7.5,-2)],

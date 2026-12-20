@@ -33,6 +33,7 @@ const light=(x,y,z)=>-.55*x-.72*y+.43*z
 const tone=v=>v<-.05?2:v<.79?3:4
 const across=[-W,-1,1,W]
 // Each map pixel can span two source pixels at the default zoom.
+const faceEdge=[...across,-W-1,-W+1,W-1,W+1,-2,2,2*W,-2*W]
 const outer=[-W-1,-W+1,W-1,W+1,-2,2,2*W]
 const leg=part=>part===6||part===7
 // Map costume groups to the surfaces that need a separate edge.
@@ -50,11 +51,21 @@ export class Ink {
   }
   dab(x,y,z,dye,v){
     const k=origin+y*W+x
+    if(this.crown?.[k])return
     if(z<this.z[k])return
     this.z[k]=z
     this.part[k]=this.group
     this.colour[k]=typeof dye==='number'?dye:dye[tone(this.far?.includes(this.group)?v-.65:v)]
     this.shadow[k]=typeof dye==='number'?dye:dye[0]
+  }
+  // Protect the head and its two-pixel outline before adding walking
+  // arms. A hidden sleeve must not cast a moving shadow on the collar.
+  fixHead(){
+    const crown=this.crown=new Uint8Array(this.part.length)
+    for(let i=0;i<crown.length;i++)if(surface[this.part[i]]===-1){
+      crown[i]=1
+      for(const d of faceEdge)crown[i+d]=1
+    }
   }
   // Caps and short strokes between two 3D points. Intersect the viewing
   // ray with the swept sphere, so foreshortened limbs retain their width.
@@ -129,7 +140,10 @@ export class Ink {
     for(let y=-94;y<22;y++)for(let x=-54;x<54;x++){
       const i=origin+y*W+x
       let k=i,c=colour[k]
-      if(!part[i]){
+      if(!part[i]&&this.crown?.[i]){
+        k=i+faceEdge.find(d=>surface[part[i+d]]===-1)
+        c=0x000000
+      }else if(!part[i]){
         // A touching sleeve owns its edge before a more distant cheek.
         for(const d of across)if(z[i+d]>z[k])k=i+d
         if(k===i){

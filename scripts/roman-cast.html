@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman townsfolk · Romani ite domum</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5%;max-width:1260px;background:#102529;color:#ffefcf;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:.12em 0 .45em;font:600 clamp(28px,5vw,48px) Georgia,serif}small{color:#ffcb78;font-weight:bold;letter-spacing:.13em}
+button,select{color:inherit;background:#203e40;font:inherit;border:1px solid #718a7c;border-radius:4px;padding:8px 16px}
+button:hover,select:hover{background:#365653;cursor:pointer}select option{background:#203e40}
+main{background:#243d31;border:1px solid #9a8256;display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 20px;gap:1px}
+figure{margin:0;min-width:0;background:linear-gradient(#789050,#97ac60 76%,#59783b)}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+figcaption{background:#1b363a;text-align:center;padding:6px;color:#ffdf9a;font-size:14px}
+footer{color:#b6ccbd}a{color:#ffcb78}@media(max-width:850px){main{grid-template-columns:repeat(4,1fr)}}
+</style>
+<header><div><small>AURELIA &nbsp; / &nbsp; 24 RESIDENTS</small><h1>Roman townsfolk</h1></div>
+<nav><select id="face" aria-label="Direction"><option>South-east</option><option>South-west</option><option>North-east</option><option>North-west</option><option>East</option><option>West</option><option>South</option><option>North</option></select>
+<button id="play">Pause</button><button id="step">Step ›</button></nav></header>
+<main></main><footer><span>Walk cycle from the game · Use ← and → to step through the eight poses.</span><a href="index.html">Carrier study →</a></footer>
+<script>
+const data=/* sprites */
+const sheet=new Image(),actors=[]
+const faces=document.querySelector('select'),play=document.querySelector('#play')
+for(let id=0;id<24;id++){
+  const name=[11,18,19,20].includes(id)?'Guard':id>=6&&id<11||id>20?'Artisan':'Carrier'
+  const tile=document.createElement('figure')
+  tile.innerHTML='<canvas width="80" height="100"></canvas><figcaption>'+name+' · '+String(id+1).padStart(2,'0')+'</figcaption>'
+  document.querySelector('main').appendChild(tile)
+  const c=tile.firstChild.getContext('2d')
+  c.imageSmoothingEnabled=false
+  actors.push(c)
+}
+let f=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=0
+function draw(){
+  play.textContent=playing?'Pause':'Play'
+  actors.forEach((c,i)=>{
+    c.clearRect(0,0,80,100)
+    c.fillStyle='#253b2870'
+    c.beginPath();c.ellipse(40,91,20,5,0,0,2*Math.PI);c.fill()
+    c.drawImage(sheet,(faces.selectedIndex*8+f)*96,96*i,96,96,-8,4+data.drop[f],96,96)
+  })
+}
+function step(n){playing=false;f=(f+n+8)%8;draw()}
+function tick(t){if(playing&&t-time>115){f=(f+1)%8;time=t;draw()}requestAnimationFrame(tick)}
+faces.onchange=draw
+play.onclick=()=>{playing=!playing;draw()}
+document.querySelector('#step').onclick=()=>step(1)
+onkeydown=e=>{if(e.target!==faces&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)}
+sheet.onload=()=>{draw();requestAnimationFrame(tick)}
+sheet.src=data.image
+</script></html>

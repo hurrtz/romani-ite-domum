@@ -17,7 +17,7 @@ export function citizen(s,nation,id,dir,pose,frame,seated=false,gesture=null){
     s.rect(-6,-64,12,64,0x8d7f9c)
     return posture(resident(nation,id),dir,pose,frame,gesture).near.hand.map(n=>Math.round(n/2))
   }
-  if(!s.roadCrew||!residentPose(s,asked))place(s,...found)
+  if(!residentPose(s,asked))place(s,...found)
   // A hand that a scene sends to a place counts as being there: what it holds then agrees between people of
   // different builds. Otherwise report where the picture has the hand. Somebody aboard a sheet that keeps its
   // size is smaller there, and so is the reach of the hand.

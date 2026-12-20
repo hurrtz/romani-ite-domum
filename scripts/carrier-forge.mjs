@@ -127,7 +127,7 @@ function sparks(s,f){
 
 export function forgeTrial(){
   const s=new Sheet(108,124,8,3*beats/8,[32,108])
-  for(const [id,cut] of designs.entries())for(let f=0;f<beats;f++){
+  for(const [id,cut] of designs.slice(0,3).entries())for(let f=0;f<beats;f++){
     s.frame(id*beats+f)
     const strike=swing(id,f),p=strike.p
     s.ellipse(0,1,18,5,0x231e21,94)

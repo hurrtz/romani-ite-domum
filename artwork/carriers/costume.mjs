@@ -19,11 +19,38 @@ const sun=palette('632731 8e3932 b95837 e5814f ffaa68 ffd294')
 const warm=palette('713033 924237 c16449 e58a60 ffb67d ffdeb0')
 const olive=palette('592532 74302e 9d4731 bd603b e18a55 f9b971')
 
+const moss=palette('1e272c 273c35 3d5941 608844 86ab54 b7cf77')
+const plum=palette('311d35 542541 72304f 984567 c76584 e8939a')
+const lapis=palette('1b1d38 292956 384579 415da0 6088ce 85b4e8')
+const bronze=palette('413031 624137 8c5c37 b58544 e5ad54 ffd68a')
 export const designs=[
   {id:0,cloth:red,trim:flax,scarf:wine,hair:chestnut,skin:sun,girth:1.18,hem:12,beard:true},
   {id:1,cloth:blue,trim:gold,scarf:flax,hair:silver,skin:warm,girth:.92,hem:23,bun:true},
   {id:2,cloth:ochre,trim:wine,scarf:pine,hair:black,skin:olive,girth:.91,hem:10,cap:true},
+  {id:3,cloth:plum,trim:flax,scarf:wine,hair:black,skin:sun,girth:.94,hem:21,bun:true,braid:true},
+  {id:4,cloth:moss,trim:gold,scarf:flax,hair:chestnut,skin:olive,girth:1.04,hem:19,bun:true,veil:true},
+  {id:5,cloth:lapis,trim:flax,scarf:blue,hair:silver,skin:sun,girth:1.05,hem:14,beard:true,curl:true},
+  {id:6,cloth:flax,trim:pine,scarf:blue,hair:black,skin:sun,girth:1.04,hem:12,beard:true,apron:hide},
+  {id:7,cloth:ochre,trim:flax,scarf:wine,hair:chestnut,skin:warm,girth:.94,hem:19,bun:true,apron:boot},
+  {id:8,cloth:blue,trim:gold,scarf:flax,hair:chestnut,skin:olive,girth:1.17,hem:13,beard:true,cap:true,apron:hide},
+  {id:9,cloth:flax,trim:plum,scarf:plum,hair:black,skin:warm,girth:.96,hem:20,bun:true,veil:true,apron:pine},
+  {id:10,cloth:moss,trim:flax,scarf:ochre,hair:chestnut,skin:sun,girth:1.08,hem:11,curl:true,apron:boot},
+  {id:11,cloth:red,trim:gold,scarf:wine,hair:black,skin:sun,girth:1.08,hem:12,helm:bronze,crest:true},
+  {id:12,cloth:lapis,trim:gold,scarf:plum,hair:black,skin:warm,girth:.95,hem:22,bun:true,veil:true},
+  {id:13,cloth:blue,trim:gold,scarf:red,hair:chestnut,skin:olive,girth:1.09,hem:12,curl:true},
+  {id:14,cloth:flax,trim:pine,scarf:blue,hair:black,skin:sun,girth:.98,hem:18,bun:true},
+  {id:15,cloth:moss,trim:flax,scarf:ochre,hair:black,skin:sun,girth:1.12,hem:12,beard:true,cap:true},
+  {id:16,cloth:red,trim:gold,scarf:flax,hair:silver,skin:olive,girth:1.03,hem:21,bun:true,braid:true},
+  {id:17,cloth:ochre,trim:pine,scarf:wine,hair:chestnut,skin:warm,girth:.98,hem:14},
+  {id:18,cloth:wine,trim:flax,scarf:red,hair:chestnut,skin:warm,girth:.96,hem:15,helm:silver},
+  {id:19,cloth:red,trim:bronze,scarf:wine,hair:black,skin:olive,girth:1.13,hem:11,beard:true,helm:silver},
+  {id:20,cloth:wine,trim:gold,scarf:red,hair:black,skin:sun,girth:1,hem:14,helm:bronze},
+  {id:21,cloth:plum,trim:gold,scarf:blue,hair:black,skin:warm,girth:.94,hem:19,bun:true,braid:true,apron:flax},
+  {id:22,cloth:pine,trim:ochre,scarf:red,hair:silver,skin:sun,girth:1.1,hem:12,beard:true,curl:true,apron:hide},
+  {id:23,cloth:ochre,trim:flax,scarf:moss,hair:chestnut,skin:olive,girth:1.02,hem:20,bun:true,veil:true,apron:hide},
 ]
+// Match the shorter step of the three study builds to their new wearers.
+export const build=id=>designs[id].bun||id===18||id===20?1:designs[id].girth>1?0:2
 const sides=[-1,1]
 const raise=(p,y)=>add(p,[0,-y,0])
 
@@ -31,7 +58,7 @@ function head(r,p,d){
   const {hair,skin,bun,cap,beard}=d
   // Keep the head turn and the chin angle through each crouch.
   const [u,v,w]=p.Rh
-  const centre=raise(p.headC,cap?1.4:2.25)
+  const centre=raise(p.headC,d.crest||d.id===15?.15:cap?1.4:2.25)
   const at=local(centre,[u,add(v,mul(w,-.34)),add(w,mul(v,.34))])
   const ball=(x,y,z,rx,ry,rz,colour)=>r.ball(at(x,y,z),rx,ry,rz,colour)
   r.group=4
@@ -51,7 +78,25 @@ function head(r,p,d){
     ball(s*5.7,2.2,1.2,2.3,3.2,3,hair)
     ball(s*4.8,3.7,3,2.5,2.6,2.5,hair)
   }
-  if(bun){
+  if(d.helm){
+    ball(0,4.6,-.6,8.7,6.6,8.8,d.helm)
+    r.fabric([[at,2.1,8.9,9.4],[at,3.8,9.2,9.45,gold],[at,4.7,8.6,8.7,d.helm]])
+    for(const s of sides)r.cord(at(s*7,3,2),at(s*6.5,-5.7,3.5),2.1,d.helm,1.8)
+    if(d.crest){
+      r.cord(at(0,8,4),at(0,8,-4),1.55,bronze)
+      ball(0,10,-1,2.4,2.1,7.4,red)
+    }
+  }else if(d.veil){
+    ball(0,5,-2,8.65,6,8.2,d.scarf)
+    for(const s of sides)r.cord(at(s*6,4,-3),at(s*7,-8,-6),3,d.scarf,4)
+    r.fabric([[at,3.1,8.6,8.2],[at,4.7,8.8,8.4,d.trim]])
+  }else if(d.braid){
+    ball(0,5.4,-1.7,8.2,5.5,8,hair)
+    for(let i=0;i<5;i++)ball(i%2,3-i*4,-9,3.6-i*.33,3,3.2,i===4?d.trim:hair)
+    r.fabric([[at,3,8.4,8.1],[at,4.6,8.6,8.2,d.trim]])
+  }else if(d.curl){
+    for(let i=-2;i<=2;i++)ball(3*i,6-.75*i*i,3,3.7,4.3,4,hair)
+  }else if(bun){
     ball(0,7.2,-4.8,4.9,2.7,4.9,gold)
     ball(.3,10.2,-5.7,5.5,4.8,5.4,hair)
     for(const s of sides)r.cord(at(s*5,3.5,3.9),at(s*1,7,3.5),1.5,hair)
@@ -135,6 +180,23 @@ function tunic(r,p,d){
     const a=upper(-6,11,z*4.5),b=upper(0,4,z*6.6*w),c=belt(5,1,z*5)
     r.cord(a,b,1.83,hide);r.cord(b,c,1.83,hide)
   }
+  if(d.helm){
+    // Curved overlapping plates leave the belt and red skirt visible.
+    for(const y of [0,4,8])r.fabric([
+      [upper,y-2,9.6*w,7.3*w],[upper,y-1,9.8*w,7.5*w,black],
+      [upper,y+2,9.6*w,7.2*w,silver],[upper,y+3,9.45*w,7*w,d.helm],
+    ])
+  }else if(d.apron){
+    for(const s of sides)r.cord(upper(4*s,10,6),belt(4.5*s,0,6*w),1.6,d.apron)
+    const panel=[upper(0,6,7*w),belt(0,0,7*w),hemAt(0,2,depth+.6)].map(v=>[...v,.24])
+    for(const s of sides){
+      const edge=panel.map((v,i)=>[...add(v,mul(unit(p.Rp[0]),s*[4,6,7][i]*w)),-.12])
+      for(let i=0;i<2;i++){
+        r.triangle(panel[i],edge[i],edge[i+1],d.apron)
+        r.triangle(panel[i],edge[i+1],panel[i+1],d.apron)
+      }
+    }
+  }
   r.group=3
   r.fabric([[belt,2,8.1*w,6.4*w],[belt,1.6,8.5*w,6.7*w,hide],
     [belt,-1.2,8.7*w,6.95*w,boot],[belt,-1.85,8.6*w,6.85*w,hide]])
@@ -157,7 +219,7 @@ function tunic(r,p,d){
 
 // The short shoulder mantle is pinned beside the neck. Its free edge
 // falls under gravity even when the hips roll forward in a squat.
-function mantle(r,p){
+function mantle(r,p,d){
   const shoulder=local(p.neck,p.Rs),hip=local(p.hips,p.Rp)
   const sway=(p.L.ankle[1]-p.R.ankle[1])*.18
   r.group=12
@@ -173,7 +235,7 @@ function mantle(r,p){
   }
   for(let i=0;i<panels;i++){
     const a=folds[i],b=folds[i+1]
-    for(const [j,colour] of [pine,pine,ochre,pine].entries()){
+    for(const [j,colour] of [d.scarf,d.scarf,d.cloth,d.scarf].entries()){
       r.triangle(a[j],b[j],a[j+1],colour)
       r.triangle(b[j],a[j+1],b[j+1],colour)
     }
@@ -235,8 +297,9 @@ export function paint(p,design,free=false,body=p){
   // A swinging knee can push a fold but cannot cut through the fabric.
   for(let i=0;i<r.z.length;i++)r.z[i]-=22
   tunic(r,body,design)
-  if(design.cap)mantle(r,body)
-  arms(r,p,design,free,body)
+  if(design.cap&&!design.apron)mantle(r,body,design)
   head(r,body,design)
+  if(p!==body)r.fixHead()
+  arms(r,p,design,free,body)
   return r
 }

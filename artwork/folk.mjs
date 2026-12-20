@@ -131,6 +131,10 @@ function aboard(s,data,left,top,wide){
 export function place(s,name,entry){
   const data=sheet(name,Math.floor(entry[0]/PER_SHEET)),cell=entry[0]%PER_SHEET
   const left=cell%COLUMNS*CELL,top=Math.floor(cell/COLUMNS)*CELL,wide=CELL*COLUMNS
+  placePixels(s,data,left,top,wide)
+}
+
+export function placePixels(s,data,left=0,top=0,wide=CELL){
   if(s.embed)return aboard(s,data,left,top,wide)
   s.folk=true
   for(let j=0;j<CELL;j++){

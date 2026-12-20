@@ -46,11 +46,14 @@ static func screen_offset(view:Transform2D, anchor:Vector2, rise:float) -> Vecto
 	return view.affine_inverse().basis_xform((base.round()-base)+(motion.round()-motion))
 
 static func road_offset(on:CanvasItem, culture:int, slot:int, f:int, foot:Vector2) -> Vector2:
-	if not braced(culture,slot,f) or not Frames.ground(on) or Frames.scale(on)!=Frames.SMALL:
+	return walk_offset(on,f,foot) if braced(culture,slot,f) else Vector2.ZERO
+
+static func walk_offset(on:CanvasItem,f:int,foot:Vector2) -> Vector2:
+	if not Frames.ground(on) or Frames.scale(on)!=Frames.SMALL:
 		return Vector2.ZERO
 	var pivot:Vector2=BODIES.PIVOT*Frames.SMALL/BODIES.DENSITY
 	var anchor:=(foot-pivot).round()+pivot+Frames.offset(on)
-	return screen_offset(on.get_screen_transform(),anchor,step_y(on,culture,slot,f))
+	return screen_offset(on.get_screen_transform(),anchor,Holds.AURELIA_STEP_Y[f]*Frames.SMALL/BODIES.DENSITY)
 
 # Preserve the base grip relative to the actual drawn feet, even when
 # the carrier is halfway between two screen pixels.
