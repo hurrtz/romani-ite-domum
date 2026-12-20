@@ -74,10 +74,11 @@ func run() -> void:
 	await frame("relay")
 	await show_plan(vertical,"vertical")
 	await show_plan([mid,down],"down")
-	assert(sim.upgrade_road(across[1]).contains("stone"))
-	sim.s.sites[G.HOME].stock.stone=2*sim.PAVING_COST
-	assert(sim.upgrade_road(across[1])=="")
-	assert(sim.upgrade_road(vertical[1])=="")
+	# Old saves can contain partial paving on both diagonals.
+	sim.s.paving[across[1]]=true
+	sim.s.paving[vertical[1]]=true
+	sim.paths.clear()
+	sim.revision+=1
 	for n in [a,b]:
 		assert(sim.pave(mid,n)=="")
 	assert(sim.sections.ends[mid].size()>=6)

@@ -47,6 +47,8 @@ func _init() -> void:
 	var first_id: int=s.serial
 	var stops:={}
 	var waiting:=false
+	var road:Dictionary=s.carriers[sim.sections.owner[G.edge(first,first+1)]]
+	for i in 1100:sim.Relay.Use.sample(sim,road,true)
 	for tick in 3400:
 		sim.advance()
 		assert(sim.total_stock().log==32)

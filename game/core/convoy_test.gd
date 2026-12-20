@@ -26,10 +26,9 @@ static func setup(town) -> Dictionary:
 	town.reindex()
 	var lane:Dictionary=s.carriers[town.sections.owner[G.edge(first,first+1)]]
 	assert(Trains.capacity(s,lane)==0 and Trains.limit(town,lane.id,1)!="")
-	for i in Town.Relay.PAVE:
-		var q:={"path":lane.line,"cursor":0}
-		for step in lane.line.size()-1:town.Relay.pass_edge(town,q)
-		var stage:=0 if i+1<Town.Relay.REINFORCE else (1 if i+1<Town.Relay.PAVE else 3)
+	for i in 4:
+		for tick in Town.Relay.Use.WINDOW:Town.Relay.Use.sample(town,lane,true)
+		var stage:=1 if i<3 else 3
 		assert(Trains.capacity(s,lane)==stage)
 		if stage==1:assert(Trains.limit(town,lane.id,2)!="" and not s.paving)
 	assert(Trains.limit(town,lane.id,3)=="")

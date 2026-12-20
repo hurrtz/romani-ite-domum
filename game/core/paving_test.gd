@@ -1,6 +1,7 @@
 extends SceneTree
 
 const G = preload("grid.gd")
+const Disk=preload("../storage/saves.gd")
 const Town = preload("voyage.gd")
 
 func _init() -> void:
@@ -21,21 +22,39 @@ func _init() -> void:
 	assert(G.duration(quick,paving) == 64)
 	var town := Town.new()
 	town.begin(144,"village")
-	var first := G.at(0,1)
-	var before: Array = town.s.freight[0].path.duplicate()
-	var workshop := G.at(-3,0)
-	var time: int = town.journey(G.HOME,workshop).time
-	assert(town.upgrade_road(G.HOME) != "")
-	assert(town.upgrade_road(first) == "")
-	assert(town.amount(G.HOME,"stone")==7 and town.s.paving.has(first))
-	assert(town.journey(G.HOME,workshop).time == time-4)
-	assert(town.upgrade_road(first) != "")
-	assert(town.amount(G.HOME,"stone")==7 and town.s.freight[0].path == before)
-	var last := G.at(1,3)
-	assert(town.upgrade_road(last) == "")
-	assert(town.remove_road(last) == "")
-	assert(not town.s.paving.has(last))
-	town.s.sites[G.HOME].stock.stone=0
-	assert(town.upgrade_road(G.at(1,2)) != "")
-	print("PASS road works, payment, route choice and clearance")
+	var s:=town.s
+	var lane:Dictionary=s.carriers.filter(func(p):return Town.Posts.road(s,p)).front()
+	var stone:=town.amount(G.HOME,"stone")
+	var delivery:Array=s.freight[0].path.duplicate()
+	var a:int=lane.line.front()
+	var b:int=lane.line.back()
+	var original:int=town.journey(a,b).time
+	var use=Town.Relay.Use
+	assert(use.WINDOW==1500 and use.TARGET==1200)
+	# Vehicle count and cargo volume do not multiply productive time.
+	for i in 90:town.Relay.pass_edge(town,{"path":lane.line,"cursor":0})
+	assert(not s.fortified)
+	for i in use.WINDOW:use.sample(town,lane,i<1199)
+	assert(not s.fortified and not s.paving)
+	for i in 4:
+		for t in use.WINDOW-1:use.sample(town,lane,t<1200)
+		assert(not s.paving)
+		if i==0:assert(not s.fortified)
+		if i==3:
+			var checkpoint:={"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+			assert(Disk.new().valid(checkpoint))
+			var bad:=checkpoint.duplicate(true)
+			bad.state.carriers[lane.id].use.busy=1500
+			assert(not Disk.new().valid(bad))
+			var copy:=Town.new()
+			copy.restore(checkpoint.state)
+			use.sample(copy,copy.s.carriers[lane.id],false)
+			assert(copy.s.paving.has_all(lane.line))
+		use.sample(town,lane,false)
+		for j in range(1,lane.line.size()):assert(s.fortified.has(G.edge(lane.line[j-1],lane.line[j])))
+		if i<3:assert(not s.paving)
+	assert(s.paving.has_all(lane.line) and town.amount(G.HOME,"stone")==stone)
+	assert(town.journey(a,b).time<original and s.freight[0].path==delivery)
+	assert(not town.has_method("upgrade_road"))
+	print("PASS automatic section use, exact thresholds, four-window average, no charge, timing, load and replay")
 	quit()

@@ -38,7 +38,9 @@ func run() -> void:
 		if c%2:
 			sim.s.sites[G.HOME].stock.stone=100
 			for road in sim.s.roads:
-				assert(sim.upgrade_road(road)=="")
+				sim.s.paving[road]=true
+			sim.paths.clear()
+			sim.revision+=1
 		game.replace_game(sim,G.pos(site)*.5-Vector2(0,22),2.6)
 		game.set_speed(0)
 		game.hidden_ui=true

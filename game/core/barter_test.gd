@@ -38,9 +38,9 @@ func _init() -> void:
 		assert(sim.barter(good)=="")
 		assert(sim.amount(G.HOME,good)==1 and sim.available(G.HOME,payment)==0 and hall.stock[payment]==1)
 		sim.s.freight.clear()
-	hall.stock={"stone":sim.PAVING_COST}
+	hall.stock={"stone":2}
 	sim.request(G.HOME,stall,"stone")
-	assert(sim.upgrade_road(G.at(0,1)).contains("stone") and hall.stock.stone==sim.PAVING_COST)
+	assert(sim.available(G.HOME,"stone")==1 and hall.stock.stone==2)
 	for order in Book.ORDERS+Book.COMMISSIONS+Book.CONTRACTS:
 		var reward:String=order.bring.keys().front()
 		assert(reward in Book.GOODS and reward not in order.cargo and order.bring[reward]>0)

@@ -55,8 +55,9 @@ func run() -> void:
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:
-			s.sites[G.HOME].stock.stone=2*sim.PAVING_COST
-			assert(sim.upgrade_road(low)=="" and sim.upgrade_road(high)=="")
+			s.paving[low]=true
+			s.paving[high]=true
+			sim.paths.clear()
 		var outward:int=sim.journey(low,high).time
 		var inward:int=sim.journey(high,low).time
 		assert(inward<G.time_cost(low,high,s.paving) and G.time_cost(low,high,s.paving)<outward)

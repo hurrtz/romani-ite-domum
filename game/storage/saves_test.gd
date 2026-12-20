@@ -14,7 +14,7 @@ func _init() -> void:
 	for i in range(71):
 		sim.advance()
 	assert(sim.s.freight.values().any(func(p): return p.aboard))
-	assert(sim.upgrade_road(G.at(0,1)) == "")
+	sim.s.paving[G.at(0,1)]=true # Historical single-tile surface
 	assert(disk.write("auto",sim,Vector2(12,9),1.85) == OK)
 	var snapshot := disk.read("auto")
 	assert(snapshot.center == Vector2(12,9) and snapshot.zoom == 1.85)

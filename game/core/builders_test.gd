@@ -86,7 +86,9 @@ func _init() -> void:
 		if paved:
 			town.s.sites[G.HOME].stock.stone=100
 			for road in town.s.roads:
-				assert(town.upgrade_road(road)=="")
+				town.s.paving[road]=true
+			town.paths.clear()
+			town.revision+=1
 		var here:={}
 		var waiting:=0
 		for i in 500:

@@ -29,9 +29,7 @@ func run() -> void:
 		if t==245:
 			for lane in town.s.carriers:
 				if not town.Posts.road(town.s,lane):continue
-				for run_index in town.Relay.REINFORCE:
-					var q:={"path":lane.line,"cursor":0}
-					for step in lane.line.size()-1:town.Relay.pass_edge(town,q)
+				for sample in town.Relay.Use.WINDOW:town.Relay.Use.sample(town,lane,true)
 		town.advance()
 		var s: Dictionary=town.s
 		life.refresh(town,Rect2(-1200,-800,2400,1600),0.)
