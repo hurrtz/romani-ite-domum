@@ -152,3 +152,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 **Decision · 2026-12-18.** Turn clockwise with Q, counterclockwise with Shift + Q, or use the arrows in the top right of the minimap. Keep R for roads or the placement preview. Keep the chart and minimap north up, with a viewport outline and travel commands that work from any angle.
 
 **Decision · 2026-12-18.** Space shows one roof or a golden pennant per visible site and no mineral overlay. Offer **Place flag** in every selected plot menu. Show a short flag prompt on ground without room for a building. Place the flag only on confirmation and leave it selected.
+
+## Exposed garrisons
+
+**Decision · 2026-12-20.** Show capture warnings before sending the last soldier. An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. Put catapult construction, current supply and readiness beside the garrison controls.

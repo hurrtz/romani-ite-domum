@@ -138,3 +138,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 **Decision · 2026-12-18.** Make each shift legible, including before the first load. The storekeeper checks a ledger, the scout scans above the railing and waiting specialists inspect the equipment they collected. At home, residents can read or mend between deliveries. Only a delivered meal sets the table. [Every new working position](occupied_test.gd) needs a crew animation, an outdoor route or its own visible task.
 
 **Decision · 2026-12-18.** Display the actual order at a toolsmith or joinery on an open rack. Both explicit orders and normal stock replenishment yield one tool after the final pass. [Check each tool](occupied_test.gd) in progress, while it waits on the rack and after collection. A transport booking leaves the goods physically in place.
+
+## Military response
+
+**Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the exposed gate. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.

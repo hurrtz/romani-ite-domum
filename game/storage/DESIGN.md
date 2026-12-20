@@ -142,3 +142,7 @@ A pre-v9 Large island keeps `original_coast`. This also applies to authored Larg
 **Decision · 2026-12-18.** Store an optional integer bearing from zero through three with the camera centre and zoom. Zero is implicit. This [restores the same view](../interface/orbit_test.gd) without changing the map, job paths, seed or screen coordinates in the record.
 
 **Decision · 2026-12-18.** Rename prior trade keys and supply preferences before structural validation, including earlier receipts and stock history. Reject ambiguous records containing both names. Only the correct maker can store a finished tool for dispatch or send it to a Hall. [Site records](records.gd) and [waybills](transport.gd) share that rule. A replay rebuilds mineral locations before the first planting decision, including on the rival island.
+
+## Counterattacks
+
+**Decision · 2026-12-20.** Preserve the enemy, gate, trail and start tick of a raid. A captured site points at an unresolved neighbour, holds a separate inventory of seized goods and cannot contain a defender. Validate optional military records after validating all referenced landmarks, troops and missions. Existing islands have no raids or occupiers.
