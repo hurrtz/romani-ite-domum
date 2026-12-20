@@ -91,6 +91,7 @@ static func base(s: Variant) -> bool:
 		var cell = s.turns[rank]
 		if not rank is int or rank<0 or rank>3 or not cell is int or cell<0 or cell>=G.COUNT:
 			return false
+	if s.has("next_collection") and (not s.next_collection is int or not s.get("serial") is int or s.next_collection<0 or s.next_collection>s.serial+3):return false
 	if s.has("last_supplier") and (not s.last_supplier is int or s.last_supplier<0 or s.last_supplier>=G.COUNT):
 		return false
 	for field in ["tick","chapter","orders","deliveries","eaten"]:

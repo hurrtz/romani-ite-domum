@@ -341,6 +341,12 @@ func expedite(queues:Array) -> void:
 
 func dispatch() -> void:
 	var capacity := manifest_limit()
+	if s.freight.size()>=capacity:return
+	# If demand regularly fills the last slot, give the next producer
+	# a turn after three other bookings. Never displace a booked load.
+	if s.freight.size()*2>=capacity and s.serial>=s.get("next_collection",3):
+		collect_output(s.freight.size()+1)
+		if s.freight.size()>=capacity:return
 	ToolOrders.dispatch(self,capacity)
 	if s.freight.size() >= capacity:
 		return
@@ -410,6 +416,9 @@ func dispatch() -> void:
 			Surplus.book(self,cell,s.sites[cell])
 	if s.freight.size()>=capacity:
 		return
+	collect_output(capacity)
+
+func collect_output(capacity:int) -> void:
 	# When all slots fill, start next time after the last supplier.
 	# Always restarting at the first lodge can starve a distant workshop.
 	var cells: Array = s.sites.keys()
@@ -422,9 +431,11 @@ func dispatch() -> void:
 		# The Hall takes every unit left after local orders, including
 		# gear and by-products. Only free consignments limit pickup.
 		var home := depot(cell)
+		if not open_trip(cell,home):continue
 		for out in Book.products(b.kind):
 			for n in range(available(cell,out)):
 				request(cell, home, out)
+				s.next_collection=s.serial+3
 				if s.freight.size() >= capacity:
 					s.last_supplier = cell
 					return
