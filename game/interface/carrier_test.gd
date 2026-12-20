@@ -22,6 +22,7 @@ func run() -> void:
 	assert(preload("../tests/shift.gd").until(sim,func():return p.has("staff")))
 	await frame("called")
 	var lead:int=p.staff[0]
+	for i in sim.Relay.Use.TARGET-100:sim.Relay.Use.sample(sim,p,true)
 	var camera:Vector2=game.center
 	var inspected := {}
 	for tick in 4000:
@@ -39,9 +40,10 @@ func run() -> void:
 			await frame(stage.to_snake_case())
 		if p.extra>=0 and not inspected.has("paired"):
 			assert(Profile.manifest(sim.s,p).loads[1].order==p.extra)
+			assert(p.mule and p.staff.is_empty())
 			inspected.paired = true
 			await frame("paired")
-	assert(inspected.has_all(["Going to collect","On the road","Setting down","Leading the mule","paired","On duty"]))
+	assert(inspected.has_all(["Going to collect","On the road","Setting down","Loading","paired","On duty"]),str(inspected))
 	assert(Profile.time_since(733)=="1m ago")
 	assert(Profile.time_since(11)=="1s ago")
 	assert(Profile.time_since(0)=="Just now")
