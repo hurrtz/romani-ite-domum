@@ -295,3 +295,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Water crossings
 
 **Decision · 2026-12-20.** [Ferries](ferries.gd) projects the same lane distance as the [land carrier](hauling.gd). Draw a moored boat during the shore walk. Once aboard, draw the occupied skiff in place of the walking sprite and attach the parcel to its bow. Keep the delivery visible to the follow camera. Render only walking links into the ground texture so a crossing leaves no dirt road over water. Reuse the fishing skiff and its oars. This keeps the silhouettes consistent at the cost of a shared rowing pose.
+
+## Turns at gates and yards
+
+**Decision · 2026-12-20.** [Marching groups](march.gd) turn their lateral spacing over a stride so the inside soldier keeps moving through sharp bends. A pack animal follows the velocity of its own place in the train, including the movement into line at the door and the host's rail. This closes the gap between facing and travel in the last few frames. [Sentries](watch.gd) use the projected flag for clearance before choosing the illustrated wall. Check [spacing and direction through bends](march_test.gd), [mules on short roads](caravan_test.gd) and [patrols at the gate](rounds_test.gd).

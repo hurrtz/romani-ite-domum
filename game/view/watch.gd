@@ -57,7 +57,7 @@ static func collect(on, objects: Array) -> void:
 		if on.visible_area.has_point(p):
 			if b.has("captor"):
 				var soldier:=enemy(s,b.captor)
-				var sentry:=patrol(b.kind,0,on.elapsed,s.culture,Lens.side(b.facing),cycle(s,soldier))
+				var sentry:=patrol(b.kind,0,on.elapsed,s.culture,b.facing,cycle(s,soldier))
 				var point:Vector2=p+sentry.point
 				objects.append([point.y+2,"guard",point,soldier,sentry.get("toward",Vector2.ZERO) if sentry.walking else Vector2.ZERO,sentry.frame])
 				continue
@@ -114,8 +114,10 @@ static func front(kind:String,x:float) -> Vector2:
 static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Dictionary:
 	if not stride:stride=Way.cycle(n,Pen.WATCH[seat%Pen.WATCH.size()])
 	var rest:=1.25+.17*seat
+	var central:=G.pos(G.HOME+facing,Lens.turn)==Vector2.DOWN*G.HALF.y*2.
+	facing=Lens.side(facing)
 	if kind=="picket":
-		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,8.,stride)
+		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,3. if central else 8.,stride)
 	if kind=="post":
 		var side:=1 if seat else -1
 		return Rounds.between(Vector2(13*side,26),Vector2(32*side,17),t,rest,0.,stride)
@@ -128,7 +130,7 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 	# Turn onto the apron before reaching the near-side flag.
 	if seat==5 and facing==1:
 		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest,0.,stride)
-	var x:float={0:-23,1:7,4:-45,5:45}[seat]
+	var x:float={0:-23,1:20 if central else 7,4:-45,5:45}[seat]
 	var span:=8. if seat>3 else 7.
 	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest,0.,stride)
 
@@ -162,7 +164,7 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var s: Dictionary=town.s
 	var kind:String=s.sites[g.station].kind
-	var facing:int=Lens.side(s.sites[g.station].facing)
+	var facing:int=s.sites[g.station].facing
 	if not g.has("arrived"):
 		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing,cycle(s,g))
 	var age:float=s.tick+alpha-g.arrived
@@ -196,7 +198,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var length:=Way.span(path)
 	if start.get("via_gate",false):
 		var b:Dictionary=s.sites[g.station]
-		var station:=patrol(b.kind,seat,0.,s.culture,Lens.side(b.facing))
+		var station:=patrol(b.kind,seat,0.,s.culture,b.facing)
 		path=approach(s,g.station,station.point)
 		length=Rounds.PACE*(s.tick-s.mission.rally-g.arrived-3.)*town.STEP
 	var left:float=length-ticks*Rounds.PACE*town.STEP

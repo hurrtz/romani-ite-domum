@@ -6,13 +6,14 @@ const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
 const CURVE := .22
-const SPACING := .5
-const TRAIN_GAP := .78
+const SPACING := .6
+const TRAIN_GAP := .68
+const YARD_BLEND := 1.75
 const ORDER := [0,-1,1]
 
 # The two axes are forward and across. Round just the bend so even a
 # guard on the outside of a corner keeps walking through the turn.
-static func sample(path: Array, distance: float, bend:=CURVE) -> Transform2D:
+static func sample(path: Array, distance: float, bend:=CURVE,unit:=true) -> Transform2D:
 	var along := clampf(distance,0.0,path.size()-1)
 	var corner := roundi(along)
 	var p: Vector2
@@ -25,13 +26,14 @@ static func sample(path: Array, distance: float, bend:=CURVE) -> Transform2D:
 		var a := start.lerp(b,t)
 		var c := b.lerp(end,t)
 		p = a.lerp(c,t)
-		v = (c-a).normalized()
+		v = (c-a)/bend
 	else:
 		var i := mini(floori(along),path.size()-2)
 		var a := Lens.pos(path[i])
 		var b := Lens.pos(path[i+1])
 		p = a.lerp(b,along-i)
-		v = (b-a).normalized()
+		v = b-a
+	if unit:v=v.normalized()
 	return Transform2D(v,v.orthogonal(),p)
 
 static func field(index: int, side: int, clash: float) -> Vector2:
@@ -68,26 +70,39 @@ static func gate(s: Dictionary, m: Dictionary, index: int) -> Vector2:
 
 # At the outpost leave the trader between the two mules.
 static func rail(m: Dictionary, index: int) -> Vector2:
-	var v := approach(m,true).sign()
+	var v := approach(m,true)
 	var gap: int = ORDER[index]
-	return Vector2(v.x*(-10+36*gap),18+v.y*17*gap)
+	return Vector2(-10*v.x,18)+v*(39.*gap)
+
+# Differentiate the gate blend along with the curve. The animal
+# turns toward its final place in the file as it reaches the yard.
+static func blend_speed(u:float,length:float) -> float:
+	if length==1:return 1.
+	var t:=u/YARD_BLEND
+	return 6.*t*(1.-t)/YARD_BLEND
 
 # Extrapolate beyond the path to accommodate a group longer than a short
 # road. Blend toward the courtyard line as the centre reaches the gate.
 static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: float) -> Transform2D:
 	var gap: int = ORDER[index]
 	var along := pos+TRAIN_GAP*gap
-	var pose := sample(m.route,along,.35)
-	var at_door := 1.-pos if length==1 else 1.0-smoothstep(0,1.55,pos)
-	var at_host := pos if length==1 else 1.0-smoothstep(0,1.55,length-pos)
+	var pose := sample(m.route,along,.28,false)
+	var at_door := 1.-pos if length==1 else 1.0-smoothstep(0,YARD_BLEND,pos)
+	var at_host := pos if length==1 else 1.0-smoothstep(0,YARD_BLEND,length-pos)
 	if at_door>0:
 		var first := Lens.pos(m.route[1])-Lens.pos(m.route[0])
 		pose.origin += first*minf(0,along)
-		pose.origin += (gate(s,m,index)-first*(gap*TRAIN_GAP))*at_door
+		var delta:=gate(s,m,index)-first*(gap*TRAIN_GAP)
+		pose.origin+=delta*at_door
+		pose.x-=delta*blend_speed(pos,length)
 	if at_host>0:
 		var last := Lens.pos(m.route[-1])-Lens.pos(m.route[-2])
 		pose.origin += last*maxf(0,along-length)
-		pose.origin += (meeting(m,index,true)-last*(gap*TRAIN_GAP))*at_host
+		var delta:=meeting(m,index,true)-last*(gap*TRAIN_GAP)
+		pose.origin+=delta*at_host
+		pose.x+=delta*blend_speed(length-pos,length)
+	pose.x=pose.x.normalized()
+	pose.y=pose.x.orthogonal()
 	if m.stage=="back":
 		pose.x *= -1
 		pose.y *= -1
@@ -115,10 +130,19 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	var along := length-phase if home else phase
 	var exit := minf(.23+.13*(index%2),length*.23) if crew else 0.0
 	var u := clampf((along-exit)/(1.-exit),0.,1.) if along<1. else along
-	var pose := sample(m.route,u)
+	var pose := sample(m.route,u,.15)
 	var offset := (index%2*13.0-6.5) if crew and (index%2 or index+1<m.crew.size()) else 0.0
-	var across := Lens.unproject(pose.x).normalized().orthogonal()
-	pose.origin += Lens.project(across)*(offset/64.0)*smoothstep(0,.34,u)
+	# Turn the file over a whole stride. The inside soldier would
+	# otherwise double back on the tighter bends of a triangular road.
+	var tangent:=pose.x
+	var corner:=roundi(u)
+	if offset and corner>0 and corner<length and absf(u-corner)<.42:
+		var at:=Lens.pos(m.route[corner])
+		var before:=(at-Lens.pos(m.route[corner-1])).normalized()
+		var after:=(Lens.pos(m.route[corner+1])-at).normalized()
+		tangent=before.slerp(after,smoothstep(-.42,.42,u-corner))
+	var across:=tangent.orthogonal()
+	pose.origin += across*offset*smoothstep(0,.34,u)
 	if home:
 		pose.x *= -1
 		pose.y *= -1
