@@ -154,3 +154,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Woodland stands
 
 **Decision · 2026-12-20.** Use three or four compatible species on an island. Group the dominant tree of each patch with related understory. Keep a few neighbouring species at the edges. Reeds and irises prefer wet ground. Allow variation within every stand.
+
+## Parcels at flags
+
+**Decision · 2026-12-20.** Draw the [parcel](freight.gd) in its numbered place without a rectangular shadow. The same alpha cutout stays readable on snow, bare ground and pavement.

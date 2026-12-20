@@ -245,9 +245,6 @@ func draw_queue(p: Vector2, goods: Dictionary) -> void:
 	for i in places:
 		var point:=p+Freight.rack(i)
 		var good:String=model.s.freight[goods[i]].good
-		var w:=10 if good=="mule" else 6
-		draw_line(point + Vector2(-w,4),point + Vector2(w,5),Color("31212c7a"),5)
-		draw_line(point + Vector2(-w,5),point + Vector2(w,6),Color("33212aba"),2)
 		Freight.parcel(self,good,point)
 
 func mark_parcel() -> void:
