@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {inflateSync} from 'node:zlib'
+import {rein} from '../drivers.mjs'
 import {Sheet} from '../pixels.mjs'
 import {key,request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
@@ -170,8 +170,6 @@ function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
   cycles++
 }
 for(const id of carriers){
-  const moves=Object.keys(JSON.parse(inflateSync(readFileSync(new URL(id+'.motion',import.meta.url)))))
-    .filter(name=>name.startsWith('{')).map(name=>JSON.parse(name)).filter(a=>a.pose==='step')
   function checkCycle(frames,label){
     const s=new Sheet(...source.cell,8,1,pivot)
     assert.equal(frames.length,8,label)
@@ -190,7 +188,7 @@ for(const id of carriers){
     checkCycle(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
   }
   for(let d=0;d<4;d++)for(const front of [true,false]){
-    checkCycle(moves.filter(a=>a.dir===d&&(a.near[0]>0)===front),'rein '+d+' '+front)
+    checkCycle(drop.map((_,f)=>request(0,id,d,poses.walk,f,rein(front,f))),'rein '+d+' '+front)
   }
 }
 

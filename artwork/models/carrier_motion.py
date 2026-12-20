@@ -8,8 +8,9 @@ import sys
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import folk_build as B
-from folk_build import F, G, CBD, CA, CB
+import folkrig as F
+import folk_pose as P
+import game_cast as G
 
 
 def capture(s):
@@ -32,34 +33,48 @@ def capture(s):
     return frame
 
 
-def bake(directory, number):
-    person = B.P.person(dict(n=0, id=number))
-    build = G.build_of(person)
-    G.MF.ADAPT.update(build['adapt'])
-    body = CBD.Body(build['body'], build['tall'], build['shape'])
-    for material, ramp in G.mats(0, person).items():
-        CB.MATS[material] = dict(ramp=ramp, spec=0)
-    key = 'road-%d' % number
-    CA.TRADES[key] = G.trade(0, person)
-    kit = CBD.Kit(body, key)
+def solve(request):
+    pose, _ = P.pose_of(request)
+    turn = P.facing(request['dir'], bool(request.get('side')))
+    low = int(turn) % 8
+    look = F.LOOKS[low]
+    if turn != low:
+        look = (look + F.LOOKS[(low + 1) % 8]) / 2
+    pose['look'] = look * F.STEP
+    return capture(F.solve(pose, F.Camera(turn * F.TAU / 8)))
+
+
+def loads():
     frames = {}
-    with open(os.path.join(directory, 'poses')) as f:
-        for line in dict.fromkeys(f):
-            r = json.loads(line)
-            if r['n'] == 0 and r['id'] == number:
-                solved, _, _ = B.apply(kit, r)
-                frames[line.strip()] = capture(solved)
-    if not any('"pose":"grip"' in k for k in frames):
-        raise ValueError('Missing gestures for the rest at the flag')
+    moves = G.moves()
     for d, angle in enumerate(G.DIRS):
         for clip in G.LADEN:
-            for i in range(G.FRAMES[clip]):
-                frames[f'{clip}/{d}/{i}'] = capture(kit.pose(G.clip_key(clip, d), i, angle))
-    with open(os.path.join(directory, f'{number}.motion'), 'wb') as out:
-        out.write(zlib.compress(json.dumps(frames, separators=(',', ':')).encode(), 9))
-    print('BAKED', number, len(frames), 'joint poses')
+            count = G.FRAMES[clip]
+            for i in range(count):
+                pose = moves[G.clip_key(clip, d)](i / count)
+                pose['look'] = F.LOOKS[angle] * F.STEP
+                frames[f'{clip}/{d}/{i}'] = capture(F.solve(pose, F.Camera(angle * F.TAU / 8)))
+    return frames
+
+
+def bake(directory):
+    actors = [{} for _ in range(24)]
+    with open(os.path.join(directory, 'poses')) as f:
+        for line in sorted(set(f)):
+            r = json.loads(line)
+            if r['n'] == 0:
+                actors[r['id']][line.strip()] = r
+    for i, frames in enumerate(actors):
+        if not frames:
+            raise ValueError(f'No requests for actor {i}')
+        G.fit(P.person(dict(n=0, id=i)))
+        frames = {name: solve(r) for name, r in frames.items()}
+        if i in (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17):
+            frames.update(loads())
+        with open(os.path.join(directory, f'{i}.motion'), 'wb') as out:
+            out.write(zlib.compress(json.dumps(frames, separators=(',', ':')).encode(), 9))
+        print('BAKED', i, len(frames), 'joint poses')
 
 
 if __name__ == '__main__':
-    where, resident = sys.argv[sys.argv.index('--') + 1:]
-    bake(where, int(resident))
+    bake(sys.argv[1])

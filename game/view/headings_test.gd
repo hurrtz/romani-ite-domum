@@ -15,7 +15,7 @@ const TURN:=[6,0,4,2,7,3,5,1]
 # each trade at the same instant of its stride for visual comparison.
 class Walks extends Node2D:
 	var model:={"s":{"culture":0,"sites":{}}}
-	var road:={"line":[0,1,2],"staff":[0],"badge":0,"velocity":.1,"position":.36,"loaded":false,"job":1}
+	var road:={"line":[0,1,2],"mule":false,"staff":[0],"badge":0,"velocity":.1,"position":.36,"loaded":false,"job":1}
 	var step:=3
 
 	func driver(direction:int) -> Dictionary:

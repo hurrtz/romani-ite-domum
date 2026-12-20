@@ -1,19 +1,16 @@
 #!/bin/zsh
-# Rebuild the three road rigs only when the skeleton or requested gestures change.
-set -eu
+# Ask the actual stage generators for every resident's hand and foot positions.
+set -euo pipefail
 cd "${0:h}/.."
-root=$PWD
-blender="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
-[[ -x $blender && -f "${ALDER_RIG:-}" ]] || { print -u2 'Set BLENDER and ALDER_RIG (Body Mechanics Rigs.blend)'; exit 1; }
+export root="$PWD"
 mkdir -p build
-work=$(mktemp -d "$root/build/motion.XXXXXX")
+export work=$(mktemp -d "$root/build/motion.XXXXXX")
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/game/art"
-for sheet in people breaks pack; do
-  (cd "$work" && ALDER_FOLK_WANTED="$work/poses" ALDER_FOLK_EVERY=1 node "$root/artwork/$sheet.mjs")
-done
-for id in 0 1 2; do
-  FOLK_CELL=96,96,48,86,3.5 "$blender" -b --factory-startup --disable-autoexec "$ALDER_RIG" -t 2 \
-    --python-exit-code 1 -P "$root/artwork/models/carrier_motion.py" -- "$work" "$id"
-done
+mkdir -p "$work/game/art" "$work/game/audio/work"
+scripts/check-art --list | xargs -P 5 -n1 /bin/zsh -c '
+  cd "$work" || exit 1
+  ALDER_FOLK_WANTED="$work/$1.jsonl" ALDER_FOLK_EVERY=1 node "$root/artwork/$1.mjs" > "$work/$1.log" || { echo "Failed to collect $1"; exit 1; }
+' pose
+LC_ALL=C grep -h '^{"n":0,' "$work"/*.jsonl | awk '!seen[$0]++' > "$work/poses"
+FOLK_CELL=96,96,48,86,3.5 python3 artwork/models/carrier_motion.py "$work"
 cp "$work"/*.motion artwork/carriers/

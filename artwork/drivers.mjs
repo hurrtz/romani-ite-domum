@@ -5,6 +5,12 @@ import {banks} from './identity.mjs'
 
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 const steps=96
+export function rein(ahead,f){
+  const t=f*Math.PI/4,swing=round(4.5*cos(t)),dip=-round(.75*(sin(t)**2))
+  const far=[4+swing,-14+dip-Math.abs(swing)*.25]
+  const near=[ahead?7:-6,(ahead?-17:-15)+dip+sin(t)]
+  return {near,far,lean:.75,dip,nod:0,raised:true}
+}
 // Hold the rein at the side closest to the animal. When stationary
 // there are three possible heights for the muzzle relative to the hand.
 export function drivers(noses){
@@ -17,11 +23,7 @@ export function drivers(noses){
       const moving=i<64,greeting=i>=72,f=i%8,t=f*Math.PI/4
       const dir=moving?Math.floor(i/8)%4:greeting?0:i%4
       const ahead=(moving?i<32:i<68)
-      const swing=moving?round(4.5*cos(t)):0
-      const dip=moving?-round(.75*(sin(t)**2)):0
-      const lean=moving?.75:0
-      const far=[4+swing,-14+dip-Math.abs(swing)*.25]
-      let near=[ahead?7:-6,(ahead?-17:-15)+dip+(moving?sin(t):0)]
+      let near=ahead?[7,-17]:[-6,-15]
       if(greeting){
         const off=[8,6,-6][Math.floor((i-72)/8)]
         // A scratch under the chin. For the other side the whole
@@ -29,8 +31,8 @@ export function drivers(noses){
         const [u,v]=noses[(off<0?2:0)*24+16+f]
         near=[28-u*.84,v*.84-off+1+Math.cos(3*t)*.7]
       }
-      const xy=worker(s,n,id,dir,moving?poses.walk:poses.idle,f,false,{
-        near,far,lean:greeting?1.5:lean,dip:greeting?1:dip,nod:greeting?.5:0,raised:true
+      const xy=worker(s,n,id,dir,moving?poses.walk:poses.idle,f,false,moving?rein(ahead,f):{
+        near,far:[4,-14],lean:greeting?1.5:0,dip:greeting?1:0,nod:greeting?.5:0,raised:true
       })
       const grip=[xy[0]*(dir%2?-1:1),xy[1]]
       if(n===0&&slot===0)fingers.push(grip)
