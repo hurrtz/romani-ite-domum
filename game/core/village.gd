@@ -37,7 +37,6 @@ var closing := {}
 
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
-const PAVING_COST := 2
 const HALL_RADIUS := 6.35
 const POST_RADIUS := Book.GARRISONS.post.reach
 
@@ -539,18 +538,6 @@ func available(cell: int, good: String) -> int:
 		if person.from == cell and not person.aboard and person.good == good:
 			left -= 1
 	return left
-
-func upgrade_road(cell: int) -> String:
-	if not s.roads.has(cell) or s.paving.has(cell):
-		return "Choose an unpaved road"
-	var hall:=depot(cell)
-	if available(hall,"stone")<PAVING_COST:
-		return "Keep %d stone free at the Hall"%PAVING_COST
-	s.sites[hall].stock.stone-=PAVING_COST
-	s.paving[cell] = true
-	paths.clear()
-	revision += 1
-	return ""
 
 func add_flag(cell: int) -> String:
 	if s.markers.has(cell):

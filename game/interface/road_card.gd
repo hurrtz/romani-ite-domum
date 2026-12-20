@@ -33,7 +33,9 @@ static func draw(on, cell: int) -> void:
 	if flagged:
 		slots(on,cell,x,y)
 	else:
-		on.write("%d loads"%passing,x+138,y+90,15,on.FAINT,on.normal,on.R,174)
+		var lane:Dictionary=s.carriers[Posts.at(sim,cell)]
+		var usage:String=sim.Relay.Use.label(lane)
+		on.write("%d loads  ·  %s"%[passing,usage],x+138,y+90,14,on.FAINT,on.normal,on.R,174)
 	var pressure:=clampf(s.traffic.get(cell,0.0)/8.0,0.0,1.0)
 	on.progress_bar(Rect2(x,y+103,314,6),pressure,on.MINT.lerp(on.ORANGE,pressure))
 	var base: float=box.end.y-111
@@ -55,6 +57,7 @@ static func draw(on, cell: int) -> void:
 	if busy:
 		on.lines("Closing after the last load. Released crews will walk home.",x,base+29,312,17,on.GOLD,22)
 		return
+	on.button(Rect2(x,base+50,153,39),"Traffic","traffic",false,"Busy paths widen at 80% use over five minutes, then pave over twenty.","chart",15)
 	if not flagged:
 		on.button(Rect2(x,base+4,153,39),"Add flag","flag",true,"Split this road in two. Each load changes hands at the flag")
 		on.button(Rect2(x+161,base+4,153,39),"Build road","extend",false,"Start a path here","road",15)
@@ -67,10 +70,8 @@ static func draw(on, cell: int) -> void:
 		else:
 			on.button(Rect2(x,base+4,153,37),"Geologist","trail/survey",false,"Test up to four nearby plots for iron or copper","ore",15)
 			on.button(Rect2(x+161,base+4,153,37),"Scout","trail/scout",false,"Choose a destination beyond the fog","chart",15)
-		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d stone"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
 		on.button(Rect2(x+161,base+50,153,39),"Destroy flag…","cut",false,"Preview the affected roads","remove",15)
 	else:
-		on.button(Rect2(x,base+50,153,39),"Traffic" if stone else "Pave  ·  %d stone"%sim.PAVING_COST,"traffic" if stone else "pave",false,"Show traffic" if stone else "Pave this plot","chart" if stone else "stone",15)
 		on.button(Rect2(x+161,base+50,153,39),"Clear road…","cut",false,"Preview this stretch","remove",15)
 
 static func slots(on, cell: int, x: float, y: float) -> void:

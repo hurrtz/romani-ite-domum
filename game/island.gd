@@ -613,7 +613,7 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","pave","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -810,13 +810,6 @@ func act(command: String) -> void:
 					reset_tools()
 					if sim.closing:
 						tell("Resume to let crews clear the road" if not speed else "Road closing when traffic clears")
-		"pave":
-			var reason := sim.upgrade_road(selected)
-			if reason == "":
-				sound.cue("place")
-				tell("Road paved")
-			else:
-				tell(reason)
 		"traffic": traffic = not traffic
 		"fold": fold_goal = not fold_goal
 		"road","marker","remove":

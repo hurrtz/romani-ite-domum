@@ -5,8 +5,7 @@ const FlagStore = preload("flag_store.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
-const REINFORCE := 10
-const PAVE := 32
+const Use=preload("road_use.gd")
 const SPEED := 1.35
 const ASSEMBLE_TICKS := 4
 const RELEASE_TICKS := 4
@@ -298,27 +297,10 @@ static func unload(s: Dictionary, key: int) -> void:
 
 static func pass_edge(town, q: Dictionary) -> void:
 	var s: Dictionary = town.s
-	var start: int = q.path[q.cursor]
 	q.cursor += 1
 	var finish: int = q.path[q.cursor]
 	if s.roads.has(finish):
 		s.traffic[finish] = s.traffic.get(finish,0.0) + 1.0
-	var key := Sections.edge(start,finish)
-	if not s.roads.has(start) or not s.roads.has(finish):return
-	var busy:bool=s.fortified.has(key)
-	if busy and s.paving.has(start) and s.paving.has(finish):
-		s.wear.erase(key)
-		return
-	s.wear[key]=s.wear.get(key,0.0)+1.0
-	if not busy and s.wear[key]>=REINFORCE:
-		s.fortified[key]=true
-		town.revision+=1
-		if s.fortified.size()==1:town.notify("Busy trail widened  ·  Mules can join","mule")
-	if s.wear[key]>=PAVE:
-		s.wear.erase(key)
-		for cell in [start,finish]:s.paving[cell]=true
-		town.paths.clear()
-		town.revision+=1
 
 static func harness(town) -> void:
 	PackTrains.assign(town)
@@ -467,13 +449,12 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 static func walk(town, speed: float) -> void:
 	var s: Dictionary = town.s
 	if s.tick % 10 == 0:
-		for key in s.wear:
-			s.wear[key] *= 0.992
 		harness(town)
 	var occupied:=in_use(s)
 	assign(town,occupied)
 	var released := false
 	for p in s.carriers:
+		if Posts.road(s,p):Use.observe(town,p)
 		move_hand(town,p,SPEED * speed * town.STEP,occupied)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true

@@ -109,10 +109,11 @@ static func valid(s: Dictionary) -> bool:
 		for edge in index:
 			if not graph.owner.has(edge):
 				return false
+	# Pre-productivity saves measured wear per edge.
 	for edge in s.wear:
 		var value=s.wear[edge]
-		if value is float and value>=Relay.REINFORCE and not s.fortified.has(edge):return false
-		if not value is float or not is_finite(value) or value<0 or value>=Relay.PAVE:
+		if value is float and value>=10 and not s.fortified.has(edge):return false
+		if not value is float or not is_finite(value) or value<0 or value>=32:
 			return false
 	var reserved := {}
 	for key in s.freight:
@@ -171,6 +172,7 @@ static func valid(s: Dictionary) -> bool:
 		if p.has("ordinary_next") and (not s.has("priority_good") or not is_same(p.ordinary_next,true)):return false
 		if p.id != i or p.line != graph.lines[i] or p.badge>=s.badges or seen.has(p.badge):
 			return false
+		if p.has("use") and (not Relay.Posts.road(s,p) or not Relay.Use.valid(p.use)):return false
 		seen[p.badge] = true
 		if not through(s,graph,p):return false
 		var track:=Relay.FlagStore.track(p)

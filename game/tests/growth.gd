@@ -84,9 +84,5 @@ static func expand(race) -> void:
 				assert(town.add_flag(point)=="")
 			if town.build(cell,kind) == "":
 				break
-		if i % 2 == 0:
-			for cell in town.s.roads:
-				if town.upgrade_road(cell) == "":
-					break
 		for j in 340:
 			race.advance()
