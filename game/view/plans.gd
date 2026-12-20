@@ -15,6 +15,7 @@ var game
 var checked := []
 var permitted := {}
 var flag_only := {}
+var seams := {}
 var unseen_key := []
 var unseen := {}
 var last_route:=[]
@@ -112,10 +113,14 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	if checked != key:
 		permitted = {}
 		flag_only = {}
+		seams = {}
 		for cell in sim.open_land:
+			if not kind and sim.Lots.wilderness(sim.s) and sim.veins.has(cell) and sim.capacity(cell):
+				seams[cell]=true
+				continue
 			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
 				permitted[cell] = sim.capacity(cell)
-			elif not kind and not sim.s.roads.has(cell) and not sim.capacity(cell) and not sim.Streets.flag_issue(sim,cell):
+			elif not kind and not sim.s.roads.has(cell) and not sim.Streets.flag_issue(sim,cell):
 				flag_only[cell] = 0
 		checked = key
 	var free:=permitted.duplicate()
@@ -256,6 +261,9 @@ func _draw() -> void:
 				if not sim.territory.has(n + side):
 					draw_polyline(edge(n,i),Color("ffe6a4b9"),2,true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
+				continue
+			if planning and seams.has(n):
+				if not covered(sim,n):mountain(sim,n,true)
 				continue
 			if candidates.has(n):
 				SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)

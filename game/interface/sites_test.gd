@@ -116,5 +116,21 @@ func run() -> void:
 	assert(game.modal=="site")
 	press(KEY_ESCAPE)
 	assert(game.modal=="" and game.chosen_plot<0)
+	sim.begin_free(144,"village")
+	game.tool="plots"
+	game.plans.plots(sim,"",false)
+	assert(game.plans.seams)
+	var seam:int=-1
+	for n in game.plans.seams:
+		if sim.Entrances.choices(sim,n,0):
+			seam=n
+			break
+	assert(seam>=0)
+	game.site_actions.open(game,seam)
+	assert(not game.site_actions.ceiling and game.site_actions.limitation.contains("geologist"))
+	sim.s.assays={seam:sim.veins[seam]}
+	game.site_actions.open(game,seam)
+	assert(game.site_actions.ceiling==1 and game.site_actions.shelves[1]==[sim.veins[seam]])
+	await frame("seam")
 	print("PASS Space and site map, ground sizes %s, no badge on a building, rejection, rotation, Enter, building first" % str(total))
 	await finish()

@@ -6,6 +6,7 @@ const Mark=preload("../view/site_mark.gd")
 const ROWS:=4
 const COLS:=2
 var ceiling:=0
+var mountain:=false
 var limitation:=""
 var tab:=0
 var offset:=0
@@ -20,7 +21,9 @@ func open(game,cell:int) -> void:
 	game.modal="site"
 	game.message_left=0.
 	var sim=game.sim
-	limitation=sim.can_build(cell,"well",false).trim_prefix("Only a flag fits · ")
+	mountain=sim.Lots.wilderness(sim.s) and sim.veins.has(cell)
+	var probe:String=sim.s.get("assays",{}).get(cell,"mine") if mountain else "well"
+	limitation=sim.can_build(cell,probe,false).trim_prefix("Only a flag fits · ")
 	ceiling=sim.capacity(cell) if limitation.is_empty() else 0
 	tab=1 if ceiling else 0
 	offset=0
@@ -29,6 +32,8 @@ func open(game,cell:int) -> void:
 	for size in range(1,ceiling+1):shelves[size]=[]
 	for category in Book.GROUPS.values():
 		for kind in category:
+			if sim.Lots.wilderness(sim.s) and (kind in sim.Geology.MINES)!=mountain:continue
+			if mountain and kind!=probe:continue
 			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=sim.s.culture:continue
 			var size:=Plans.size_of(kind)
 			if size<=ceiling:shelves[size].append(kind)
@@ -81,6 +86,7 @@ func draw(on) -> void:
 	var road:bool=on.sim.s.roads.has(game.chosen_plot)
 	var why:String=on.sim.Streets.flag_issue(on.sim,game.chosen_plot)
 	var title:String="Road" if road else (Plans.SIZES[ceiling]+" building plot" if ceiling else ("Site" if why else "Flag site"))
+	if mountain and not road:title="Mountain seam"
 	var box:=Rect2(on.size/2-Vector2(272,124),Vector2(544,248))
 	var p:=box.position
 	on.window(box,title)
@@ -90,7 +96,7 @@ func draw(on) -> void:
 	var action:=p+Vector2(24 if why else 278,118)
 	var width:=496 if why else 242
 	if road:card(on,action,-1,"Inspect road","siteroad",false,width)
-	elif ceiling:card(on,action,ceiling,"Buildings","sitesize/1",false,width)
+	elif ceiling:card(on,action,ceiling,"Mine" if mountain else "Buildings","sitesize/1",false,width)
 	elif why:on.centered(why,Rect2(action,Vector2(width,90)),17,on.GOLD)
 
 func card(on,p:Vector2,size:int,title:String,action_id:String,primary:bool,w:=242) -> void:

@@ -172,3 +172,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Plot explanations
 
 **Decision · 2026-12-20.** On the [site card](site_actions.gd) give the player the actual reason for a flag-only opening, including granite or a temporary route home. The Space overlay stays quiet. [Moss Isle](../core/building_sites_test.gd) checks a worked-out seam with two remaining outcrops.
+
+## Mountain sites
+
+**Decision · 2026-12-20.** Keep a narrow mine marker distinct from a cottage. Before a survey, explain how to send a geologist from a flag. After a successful assay offer only the matching mine. Still allow a legal flag. Check the [Space overlay and both stages](sites_test.gd).
