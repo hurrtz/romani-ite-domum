@@ -77,7 +77,7 @@ func side_road() -> void:
 	# Replay this wooded coast as it was settled before new islands
 	# cleared mineral seams. A ridge blocks the alternative beach.
 	sim.s.erase("bare_seams")
-	sim.s.land=G.generate(sim.s.seed,sim.s.options,false)
+	sim.s.land=G.generate(sim.s.seed,sim.s.options,false,false)
 	sim.restore(sim.s)
 	sim.s.ribbon=true
 	for i in 4:
