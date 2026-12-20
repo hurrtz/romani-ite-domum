@@ -49,7 +49,7 @@ Account for stock at the requesting site and parcels already assigned there. Tra
 ## Road traffic
 
 - Mark the two ends of a road. Carry each load from flag to flag over every intervening bend, whatever the length. Add an intermediate flag only by player choice. A branch begins or ends at a flag. Touching streets stay separate unless the player connects them. A door opens onto an adjacent flag.
-- Destroy a flag to clear all its incident roads until the next stop in each direction. Keep the surrounding flags. Let the final cargo pass and released carriers walk home before lifting a busy road. Return pack animals to the Hall. Keep retiring doorways open for the last people leaving.
+- Destroy a flag to clear all its incident roads until the next stop in each direction. Keep the surrounding flags. Remove the road immediately, even while paused. Return displaced people and mules with their loads to the nearest Hall. Rejoin a surviving road at the first opportunity. A private approach disappears when the building burns. Preserve shared junctions.
 - At most eight goods fit on the ground at each flag. Put each parcel down there, then have the next crew walk back for it. Keep the place occupied until that crew picks it up. A crew must have a place for each parcel at the receiving flag before setting out, including the second item on a mule. A full stop holds up goods that would come to rest there. Other roads can keep moving.
 - If a building is the next step from the receiving flag, the same people walk through with the load and deliver inside. This includes two buildings sharing an entrance flag. Pass through even a full flag. Use no storage place there, record only one trip and walk back to the assigned post. A mule may combine two through orders when they enter the same building.
 - Count every good once and keep it booked to its destination. Changing flags preserves all loads. **Decision · 2026-12-18.** The carrier of a road collects from both of its flags. A stationed pack animal and the carrier both wait by the road between calls.
@@ -59,7 +59,7 @@ Account for stock at the requesting site and parcels already assigned there. Tra
 
 The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, house three households, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone advances the charter. The settlement remains playable after victory.
 
-The Hall exchanges a specified number of free goods on its shelves for one requested supply. Goods already reserved for delivery remain on the shelf. On destruction, carriers recover supplies and half of completed construction costs rounded down per good over a connected road. Isolated stores burn. The Hall cannot be destroyed. Preserve occupied territory when withdrawing guards. A destroyed garrison stops granting land immediately.
+The Hall exchanges a specified number of free goods on its shelves for one requested supply. Goods already reserved for delivery remain on the shelf. On destruction, recover supplies and half of completed construction costs rounded down per good. An intact shared road can carry these away. Credit the Hall directly when closing the last connection. Isolated stores burn. The Hall cannot be destroyed. Preserve occupied territory when withdrawing guards. A destroyed garrison stops granting land immediately.
 
 ## Starting choices
 

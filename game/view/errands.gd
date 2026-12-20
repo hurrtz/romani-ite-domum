@@ -373,6 +373,8 @@ static func draw(on, item: Array) -> void:
 		beat=floori((s.tick+on.fraction)*.32+p.id)%8
 	if Residents.is_mule(p):
 		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
+		for i in p.get("rescued",[]).size():
+			Pen.parcel(on,p.rescued[i],loc+Vector2(-6+12*i,-14))
 		return
 	var model:=character(p)
 	if p.duty=="field" and p.phase=="ready":walking=s.patrols[p.site].phase!="work"
@@ -384,7 +386,7 @@ static func draw(on, item: Array) -> void:
 			Breaks.draw(on,s.culture,p.id,loc,dir==1,stage)
 			return
 	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
-	if p.tool and not porter and walking:
+	if p.has("rescued") or (p.tool and not porter and walking):
 		pose=Pen.Pose.LADEN
 	if p.duty=="field" and p.phase=="ready" and not walking:
 		pose=Pen.Pose.STRIKE if p.role=="Geologist" else Pen.Pose.GREET
@@ -392,5 +394,7 @@ static func draw(on, item: Array) -> void:
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
 	if p.duty=="recovery" and ((s.mission.get("scout")==p.id and s.mission.stage=="delivery") or (s.get("salvage",{}).get("person")==p.id and s.salvage.stage=="deposit")):
 		Pen.cargo(on,s.culture,"chest",loc,Pen.Face.vector(dir),beat,model)
+	elif p.has("rescued"):
+		Pen.cargo(on,s.culture,p.rescued.front(),loc,Pen.Face.vector(dir),beat,model)
 	elif pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

@@ -267,6 +267,7 @@ static func advance(town) -> void:
 				present.append(g)
 				settle(present)
 			g.path = []
+			g.erase("footpath")
 			g.position = 0.0
 			if not G.hall(s,g.station):
 				g.arrived = s.tick
@@ -286,6 +287,9 @@ static func advance(town) -> void:
 		leaving.path = arrival.path.duplicate()
 		leaving.path.reverse()
 		leaving.position = 0.0
+		if arrival.has("footpath"):
+			leaving.footpath=true
+			arrival.erase("footpath")
 		arrival.path = []
 		arrival.position = 0.0
 		arrival.erase("replacing")
@@ -351,6 +355,7 @@ static func valid(s: Dictionary) -> bool:
 			changes[g.station] = true
 		if not g.get("path") is Array or not g.get("position") is float or not is_finite(g.position):
 			return false
+		if g.has("footpath") and (not is_same(g.footpath,true) or g.path.is_empty()):return false
 		if g.path.is_empty():
 			if g.position != 0.0:
 				return false
@@ -363,7 +368,7 @@ static func valid(s: Dictionary) -> bool:
 			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.ROADS:
 				return false
 			if i < g.path.size()-1 and not s.roads.has(g.path[i]):
-				return false
+				if not g.has("footpath") or not s.land.has(g.path[i]) or s.sites.has(g.path[i]):return false
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if Book.GARRISONS.has(b.kind):

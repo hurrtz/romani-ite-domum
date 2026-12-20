@@ -143,15 +143,14 @@ func exercise(with_mule: bool) -> void:
 					assert(store.waiting[start].size()==8 and store.count(start)==8)
 		if not s.freight: break
 	assert(lifted and refilled and s==replay.s and s.deliveries==10 and sim.amount(G.HOME,"grain")==total)
-	# Dismantling a full stop releases the two untouched reservations,
+	# Destroying a full stop releases the two untouched reservations,
 	# while the eight parcels already there still reach their destination.
 	var cut:=Sim.new()
 	cut.restore(stopped)
-	assert(cut.remove_road(start,true)=="" and cut.closing and cut.s.freight.size()==8)
+	assert(cut.remove_road(start,true)=="" and not cut.closing and not cut.s.freight)
 	for i in 800:
 		cut.advance()
 		assert(Store.new(cut.s).valid(cut.s))
-		if not cut.closing: break
 	assert(not cut.closing and not cut.s.markers.has(start))
 	assert(cut.total_stock().grain==total and cut.s.deliveries==8 and not cut.s.freight)
 

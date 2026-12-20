@@ -36,7 +36,7 @@ func _init() -> void:
 		assert(not sim.open_land.has(cell))
 		sim.advance()
 		copy.advance()
-	assert(s==copy.s and not s.has("burns") and s.markers.has(gate))
+	assert(s==copy.s and not s.has("burns") and not s.markers.has(gate))
 	assert(sim.build(cell,"lodge",false,G.SIDE)=="")
 	print("PASS isolated stores burn, bare plans cancel, saved flames cool and release ground after exactly five minutes")
 	quit()

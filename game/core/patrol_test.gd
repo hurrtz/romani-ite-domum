@@ -119,11 +119,11 @@ func scout() -> void:
 	trip=s.patrols[flag]
 	var before_turn:=Patrol.motion(s,trip,0.)
 	assert(sim.remove_road(flag)=="")
-	assert(s.roads.has(flag) and trip.phase=="back")
+	assert(not s.roads.has(flag) and trip.phase=="back")
 	assert(Patrol.motion(s,trip,0.).distance_to(before_turn)<.001 and valid(s))
 	assert(Shift.until(sim,func():return not s.roads.has(flag) and not s.has("patrols") and s.people[id].phase=="idle"))
 	assert(valid(s))
-	print("PASS scout contact without claiming, sight loss, fractional recall and automatic return before road removal")
+	print("PASS scout contact without claiming, sight loss, fractional recall and automatic return after road removal")
 
 func trip_out(s:Dictionary,flag:int) -> bool:
 	var trip:Dictionary=s.patrols[flag]

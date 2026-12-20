@@ -91,10 +91,19 @@ func bridge() -> void:
 	assert(path.size()>3 and town.pave(source,plan.flag)=="")
 	assert(town.open_trip(G.HOME,hall) and town.route(G.HOME,hall).size()>3)
 	check()
+	for i in 150:town.advance()
+	var lane:Dictionary=s.carriers[town.sections.owner[G.edge(path[1],path[2])]]
+	var worker:Dictionary=s.people[lane.crew.front()]
+	assert(worker.phase=="ready")
+	var spot:=G.unproject(G.point(lane.line,town.Posts.middle(lane.line)))
+	var nearest:=hall if spot.distance_to(G.offset(hall))<spot.distance_to(G.offset(G.HOME)) else G.HOME
 	assert(town.remove_road(path[2])=="")
-	for i in 200:
-		if not town.closing:break
-		town.advance()
+	assert(not s.roads.has(path[2]) and worker.phase=="back" and worker.home==nearest)
+	assert(spot.distance_to(G.unproject(G.point(worker.path,worker.position)))<.001)
+	assert(worker.path[-2]==town.front(nearest))
+	check()
+	for i in 200:town.advance()
+	assert(not s.people.has(worker.id))
 	assert(not town.open_trip(G.HOME,hall) and town.connected(plan.home))
 	check()
 	# Follow an actual tool pickup, shipments, building crew and miller.

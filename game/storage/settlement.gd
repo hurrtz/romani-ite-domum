@@ -12,8 +12,8 @@ const Relay=Village.Relay
 const Posts=Village.Posts
 
 # Validate the stored journey before any component tries to sample it.
-# Old saves could remove a road during a recall. Fronts remaps those
-# journeys. Current islands retain all links until the walk ends.
+# A displaced person may have an explicit list of missing links on a
+# return walk. No outward leg or freight route gets that allowance.
 static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 	if not p.get("path") is Array or not p.get("position") is float or not is_finite(p.position):
 		return false
@@ -31,6 +31,12 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if p.phase=="back":
 			if p.since-s.tick>Residents.PICKUP or p.get("tool","") or p.path.size()<2 or not p.path[0] is int or not G.hall(s,p.path[0]):return false
 		elif p.phase not in ["fetch","out"] or p.since-s.tick>2*s.next_person:return false
+	if not Residents.Withdrawal.valid(p,graph.owner):return false
+	if p.has("rescued"):
+		if p.phase!="back" or not (animal or p.has("hall_hand")) or not p.rescued is Array:return false
+		if p.rescued.is_empty() or p.rescued.size()>(2 if animal else 1):return false
+		for good in p.rescued:
+			if not good is String or not (good in Book.GOODS or (good.begins_with("kit/") and good.trim_prefix("kit/") in Trades.LABELS)):return false
 	var moving: bool=p.phase in ["out","fetch","back","post"]
 	if not moving:
 		return p.path.is_empty() and p.position==0.0
@@ -52,7 +58,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if i<p.path.size()-1 and s.sites.has(n) and s.sites[G.HOME].has("facing"):return false
 		var prev: int=p.path[i-1]
 		if n-prev not in G.ROADS: return false
-		if not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.HOME].has("facing")): return false
+		if not p.has("detour") and not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.HOME].has("facing")): return false
 	return true
 
 static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bool:

@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("grid.gd")
 const Sections = preload("sections.gd")
 const Streets = Sections.Streets
+const Withdrawal=preload("withdrawal.gd")
 
 # Compute the exact view after one or more cuts, with no side effects.
 # A neighbour's flag survives even when it loses its last connection.
@@ -102,86 +103,123 @@ static func order(town, cell: int, destroy:=false) -> String:
 		if why:return why
 	for site in attached:
 		if s.sites.has(site) and not s.sites[site].closing:
-			var why:String=town.retire(site)
+			var why:String=town.retire(site,false)
 			if why:return why
 	if attached:preview=plan(town,targets)
-	s.cuts=targets
 	town.closing=preview
-	town.revision+=1
-	# Cancel reservations still on the shelf. Once a person has started
-	# a trip, its physical goods stay booked through the final delivery.
-	for key in s.freight.keys():
-		var q: Dictionary=s.freight[key]
-		if not q.aboard and q.runner<0 and affected(preview,q) and s.sites[q.to].kind!="stall" and not s.sites[q.from].closing:
-			s.freight.erase(key)
 	finish(town)
 	return ""
 
-# Both sides of a severed bridge can still reach a Hall. Recall a
-# resident from across the cut before the route home disappears.
-static func away(town, p:Dictionary, cut:Dictionary) -> bool:
+# Only an unshared terminal is the approach to a single building.
+static func private_approach(town,site:int) -> int:
+	var s:Dictionary=town.s
+	var flag:int=town.front(site)
+	if not s.markers.has(flag):return -1
+	var branches:=0
+	for i in town.sections.ends.get(flag,[]):
+		var other:int=town.sections.lines[i].back()
+		if s.sites.has(other):
+			if other!=site:return -1
+		else:branches+=1
+	return flag if branches<=1 else -1
+
+# A broken bridge can separate the two halves of one shift even if
+# each shore still has a Hall.
+static func away(town,p:Dictionary,cut:Dictionary) -> bool:
 	return town.s.has("landings") and crosses(cut,town.route(p.site,p.home))
 
-static func finish(town) -> void:
-	var cut: Dictionary=town.closing
-	if not cut: return
-	var s: Dictionary=town.s
+static func release(town,cut:Dictionary) -> void:
+	var s:Dictionary=town.s
 	for flag in s.get("patrols",{}).keys():
-		var trip:Dictionary=s.patrols[flag]
-		var person:Dictionary=s.people.get(trip.person,{})
+		var person:Dictionary=s.people.get(s.patrols[flag].person,{})
 		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path) or away(town,person,cut))):
 			town.Patrol.recall(town,flag)
-			if s.get("patrols",{}).has(flag):return
-	# A workshop may still be receiving its last materials or waiting
-	# for a free delivery slot. It owns this doorway until it is gone.
-	for site in cut.disconnected:
-		if s.sites[site].closing:return
-	if pending(town,cut): return
-	for g in s.guards:
-		if crosses(cut,g.path): return
-	var gone:={}
-	for p in s.carriers:
-		for id in p.get("staff",[]):
-			if cut.disconnected.has(s.people[id].home): return
-		if cut.lines.has(p.id) or cut.posts.has(p.line.front()) or cut.posts.has(p.line.back()) or cut.posts.has(p.get("post")):
-			if p.has("staff"): return
-			gone[p.badge]=true
-	# Release crews on the original network. The last traveler has
-	# the right of way. A save in this interval still has every link.
 	for cell in s.sites:
-		var b: Dictionary=s.sites[cell]
-		if not b.has("crew"): continue
-		for id in b.crew:
-			var p: Dictionary=s.people[id]
+		var b:Dictionary=s.sites[cell]
+		for id in b.get("crew",[]):
+			var p:Dictionary=s.people[id]
 			if cut.disconnected.has(cell) or cut.disconnected.has(p.home) or crosses(cut,p.path) or away(town,p,cut):
 				town.Assignments.release(town,b)
 				break
+
+# A mule can share its job with other animals. Transfer an entire
+# manifest together, including the second basket on a partial pickup.
+static func interrupted(town,cut:Dictionary,lane:Dictionary) -> bool:
+	var s:Dictionary=town.s
+	if cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()):return true
+	if crosses(cut,lane.get("trip",[])):return true
+	for key in town.Relay.FlagStore.manifest(lane):
+		if affected(cut,s.freight[key]):return true
+	for id in lane.crew:
+		var p:Dictionary=s.people[id]
+		if crosses(cut,p.path) or cut.disconnected.has(p.home) or away(town,p,cut):return true
+	for id in town.PackTrains.assigned(lane):
+		var p:Dictionary=s.mules[id]
+		if crosses(cut,p.path) or away(town,p,cut):return true
+	return false
+
+static func release_loads(town,lane:Dictionary) -> void:
+	var s:Dictionary=town.s
+	var team:=[]
+	if lane.has("staff"):
+		for id in lane.staff:team.append(s.people[id])
+		for id in town.PackTrains.travelling(lane):team.append(s.mules[id])
+	var slot:=0
+	for key in town.Relay.FlagStore.manifest(lane):
+		var q:Dictionary=s.freight[key]
+		if q.aboard and lane.loaded and team:
+			var p:Dictionary=team[mini(slot/2,team.size()-1)]
+			if not p.has("rescued"):p.rescued=[]
+			p.rescued.append(q.good)
+			s.freight.erase(key)
+			slot+=1
+		else:q.runner=-1
+	for field in ["trip","pack","spares","train","bales","called","post","staff","harness","hitched"]:lane.erase(field)
+	lane.crew=[]
+	lane.job=-1
+	lane.extra=-1
+	lane.mule=false
+	lane.loaded=false
+	lane.wait=0
+	lane.velocity=0.
+	lane.position=0.
+
+static func finish(town) -> void:
+	var cut:Dictionary=town.closing
+	if not cut:return
+	var s:Dictionary=town.s
+	release(town,cut)
+	var walking:=[]
 	for lane in s.carriers:
-		for id in lane.crew.duplicate():
-			var p: Dictionary=s.people[id]
-			if p.phase=="carry": continue
-			if gone.has(lane.badge) or cut.disconnected.has(p.home) or gone.has(p.get("last_lane")) or crosses(cut,p.path) or away(town,p,cut):
-				# Finish walking away from the last doorstep before
-				# changing destinations. Never reverse through the building.
-				if p.phase=="post":return
-				town.Posts.depart(town,lane,id)
-	for p in s.carriers:
-		if not p.has("pack"):continue
-		var retire:bool=gone.has(p.badge)
-		for id in town.PackTrains.assigned(p):
-			var animal:Dictionary=s.mules[id]
-			if (crosses(cut,animal.path) and animal.phase=="out") or away(town,animal,cut):retire=true
-		if retire:
-			if town.PackTrains.returning(s,p):return
-			town.PackTrains.release(town,p)
-	for person in s.people.values():
-		if crosses(cut,person.path):return
-		# A worker walking to the Hall still needs a second leg home.
-		if person.has("return_hall") and crosses(cut,town.route(person.return_hall,person.home)):return
-	for animal in s.mules:
-		if crosses(cut,animal.path):return
+		if not interrupted(town,cut,lane):continue
+		for id in lane.crew:
+			var worker:Dictionary=s.people[id]
+			walking.append([worker,Withdrawal.origin(town,lane,worker)])
+		for id in town.PackTrains.assigned(lane):
+			var mule:Dictionary=s.mules[id]
+			walking.append([mule,Withdrawal.origin(town,lane,mule)])
+		release_loads(town,lane)
+	for key in s.freight.keys():
+		var q:Dictionary=s.freight[key]
+		if not affected(cut,q):continue
+		# A reservation costs nothing. Only a physical parcel is recovered.
+		if q.aboard:Withdrawal.credit(s,town.depot(q.path[q.cursor]),q.good)
+		var dest:Dictionary=s.sites[q.to]
+		if dest.kind=="stall":dest.sale.pair=false
+		s.freight.erase(key)
+	for site in cut.disconnected:
+		var b:Dictionary=s.sites[site]
+		if not b.closing:continue
+		for good in b.stock:
+			if b.stock[good]>0:Withdrawal.credit(s,town.depot(site),good,b.stock[good])
+		b.stock.clear()
+	for g in s.guards:
+		if crosses(cut,g.path):g.footpath=true
 	Streets.clear(s,cut)
 	s.erase("cuts")
 	town.closing={}
 	town.reindex()
-	town.notify("Road cleared  ·  Last crossing complete","road")
+	for pair in walking:Withdrawal.send_home(town,pair[0],pair[1])
+	for p in s.people.values()+s.mules:
+		if p.phase=="back" and crosses(cut,p.path):Withdrawal.remember(p,town.sections.owner)
+	town.notify("Road cleared  ·  Crews returning home","road")

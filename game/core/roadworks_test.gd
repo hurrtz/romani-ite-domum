@@ -32,6 +32,7 @@ func spacing() -> void:
 
 func _init() -> void:
 	spacing()
+	rejoin()
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
 	var s:=sim.s
@@ -78,8 +79,12 @@ func _init() -> void:
 	assert(moving)
 	s.sites[door].stock.log+=1
 	sim.request(door,G.HOME,"log")
+	var moving_lane:Dictionary=s.carriers[s.freight[key].runner]
+	var before:=G.point(sim.Relay.FlagStore.track(moving_lane),moving_lane.position)
 	assert(sim.remove_road(fork)=="")
-	assert(s.has("cuts") and s.freight.has(key) and not s.freight.has(key+1))
+	assert(not s.has("cuts") and not sim.closing and not s.markers.has(fork) and not s.freight)
+	assert(mule.phase=="back" and mule.rescued==["log"] and sim.total_stock().log==5)
+	assert(G.point(mule.path,mule.position).distance_to(before)<.001)
 	assert(sim.amount(door,"log")==1)
 	var replay:=Sim.new()
 	var disk:=Disk.new()
@@ -94,8 +99,7 @@ func _init() -> void:
 		replay.advance()
 		assert(s==replay.s)
 		assert(disk.valid(job),str(["broken route",s.tick]))
-		if not sim.closing: break
-		assert(s.markers.has(fork) and s.fortified.has(edge))
+		assert(not s.markers.has(fork) and not s.fortified.has(edge))
 		for id in released:
 			if not s.people.has(id):
 				assert(seen.has(id))
@@ -145,6 +149,28 @@ func _init() -> void:
 	print("PASS three-way demolition, cancelled reservation, last load home, three Hall carriers and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
 
+func rejoin() -> void:
+	var sim:=Sim.new()
+	sim.begin_free(144,"shore")
+	var gate:=sim.front(G.HOME)
+	var left:=gate-4
+	var line:=[gate,gate-1,gate-2,gate-3,left]
+	# A broken branch meets an intact street before the Hall.
+	var branch:=[left,left+G.SIDE,left+2*G.SIDE,left+3*G.SIDE]
+	for n in line+branch:sim.s.land[n]=""
+	sim.refresh_land()
+	assert(not sim.lay_road(line) and not sim.lay_road(branch))
+	for i in 180:sim.advance()
+	var id:int=sim.s.carriers[sim.sections.owner[G.edge(left,branch[1])]].crew.front()
+	var p:Dictionary=sim.s.people[id]
+	assert(p.phase=="ready" and sim.remove_road(branch[1])=="")
+	assert(p.phase=="back" and p.path.slice(p.path.find(left))==[left,gate-3,gate-2,gate-1,gate,G.HOME])
+	assert(sim.s.links.size()==4 and p.has("detour"))
+	assert(sim.remove_road(gate-2)=="")
+	assert(not sim.s.links and sim.Residents.Withdrawal.valid(p,sim.sections.owner))
+	for i in 180:sim.advance()
+	assert(not sim.s.people.has(id))
+
 func salvage() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
@@ -160,16 +186,11 @@ func salvage() -> void:
 	s.fortified[G.edge(source,front)]=true
 	for i in 150: sim.advance()
 	var p: Dictionary=s.carriers[sim.sections.owner[G.edge(source,front)]]
+	var grain:=sim.amount(G.HOME,"grain")
 	assert(not p.mule and sim.retire(source)=="")
-	# A worksite can lose its final parcel on the same tick its
-	# section crew is still putting it down at the door flag.
-	var served:=false
-	for i in 180:
-		sim.advance()
-		if p.has("staff") and p.job<0:
-			served=true
-			assert(s.sites.has(source))
-		if not s.sites.has(source): break
-	assert(served and not s.sites.has(source) and not p.has("staff") and not p.has("pack"))
+	assert(not s.markers.has(front) and not s.roads.has(front+1) and s.markers.has(G.at(0,1)))
+	assert(sim.amount(G.HOME,"grain")==grain+1 and not s.freight)
+	for i in 180:sim.advance()
+	assert(not s.sites.has(source) and not p.has("staff") and not p.has("pack"))
 	for i in 70:sim.advance()
 	assert(s.mules.all(func(animal):return animal.phase=="idle"))

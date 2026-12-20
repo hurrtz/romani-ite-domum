@@ -105,6 +105,7 @@ static func advance(town) -> void:
 		animal.position=0.0
 		animal.since=s.tick
 		if animal.phase=="back":
+			Residents.Withdrawal.arrive(s,animal)
 			animal.phase="idle"
 			animal.erase("reversing")
 			animal.erase("road")

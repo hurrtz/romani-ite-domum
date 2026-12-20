@@ -375,6 +375,8 @@ func field_trips() -> Dictionary:
 		if trips.get(p.site)==p.outing.trail:continue
 		var key:int=p.site if not trips.has(p.site) else -1-p.id
 		trips[key]=p.outing.trail
+	for p in s.people.values()+s.mules+s.guards:
+		if p.has("detour") or p.has("footpath"):trips[-G.COUNT*3-trips.size()]=p.path
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
 	if s.has("raid"):trips[-G.COUNT*2]=s.raid.route

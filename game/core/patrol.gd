@@ -168,7 +168,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 	if not s.get("patrols",{}) is Dictionary:return false
 	for flag in s.get("patrols",{}):
 		var trip=s.patrols[flag]
-		if not s.markers.has(flag) or not trip is Dictionary or trip.get("job") not in ROLES:return false
+		if not trip is Dictionary or trip.get("job") not in ROLES or (not s.markers.has(flag) and trip.get("phase")!="back"):return false
 		if not trip.get("target") is int or not s.land.has(trip.target) or not trip.get("trail") is Array:return false
 		if not trip.get("delay") is int or trip.delay<0 or trip.delay>60 or not trip.get("problem") is String:return false
 		if trip.get("phase") not in ["waiting","road","out","work","back"]:return false

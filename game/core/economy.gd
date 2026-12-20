@@ -95,6 +95,9 @@ func total_stock() -> Dictionary:
 	for good in pack:
 		result[good] += pack[good]
 	for good in s.get("salvage",{}).get("goods",{}):result[good]+=s.salvage.goods[good]
+	for p in s.people.values()+s.mules:
+		for good in p.get("rescued",[]):
+			if good in result:result[good]+=1
 	for site in s.sites.values():
 		for good in site.stock:
 			if good in result:result[good] += site.stock[good]
@@ -247,6 +250,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 		"workshops":[], "requests":[]
 	}
 	report.moving+=s.get("salvage",{}).get("goods",{}).get(good,0)
+	for p in s.people.values()+s.mules:report.moving+=p.get("rescued",[]).count(good)
 	for person in s.freight.values():
 		if person.good == good and person.aboard:
 			report.moving += 1

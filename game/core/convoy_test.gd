@@ -107,7 +107,7 @@ func _init() -> void:
 			town.advance()
 			copy.advance()
 			if i%10==0:assert(valid(town.s) and town.total_stock().grain==total,str([split,i]))
-			if not town.s.freight and not town.closing:break
+			if not town.s.freight and (split or town.s.mules.all(func(m):return m.phase=="idle")):break
 		assert(copy.s==town.s and town.s.deliveries==8 and not town.closing and town.amount(G.HOME,"grain")==total)
 		if not split:assert(town.s.mules.all(func(m):return m.phase=="idle"))
 	for i in 900:sim.advance()

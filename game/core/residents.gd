@@ -2,6 +2,7 @@ extends RefCounted
 
 const Trades = preload("trades.gd")
 const G = preload("grid.gd")
+const Withdrawal=preload("withdrawal.gd")
 const Places=preload("workplaces.gd")
 const Field = preload("field_walk.gd")
 const Berths = preload("berths.gd")
@@ -199,7 +200,13 @@ static func check_in(town,p:Dictionary) -> void:
 	if hall==p.home:
 		home(s,p)
 		return
-	leave(s,p,"back",town.route(hall,p.home))
+	var way:Array=town.route(hall,p.home)
+	if not way:way=Withdrawal.route(town,hall,p.home)
+	if not way:
+		home(s,p)
+		return
+	leave(s,p,"back",way)
+	Withdrawal.remember(p,town.sections.owner)
 	p.since+=PICKUP
 
 # A cancelled assignment reverses at the exact point reached. Before
@@ -236,6 +243,7 @@ static func recall(town, p: Dictionary) -> void:
 	p.erase("pickup")
 	if from!=goal:
 		var rest:Array=town.route(from,goal)
+		if not rest:rest=Withdrawal.route(town,from,goal)
 		assert(not rest.is_empty())
 		path.append_array(rest.slice(1 if path else 0))
 	if path.size()<2:
@@ -249,6 +257,7 @@ static func recall(town, p: Dictionary) -> void:
 			home(s,p)
 	else:
 		leave(s,p,"back",path,pos)
+		Withdrawal.remember(p,town.sections.owner)
 		if reverse: p.reversing=reverse
 
 # Measure the walk through the entrance up to the actual work position.
@@ -313,6 +322,7 @@ static func advance(town) -> void:
 		p.since=s.tick
 		match p.phase:
 			"back":
+				Withdrawal.arrive(s,p)
 				if p.has("return_hall"):check_in(town,p)
 				else:home(s,p)
 			"fetch": p.phase="collect"

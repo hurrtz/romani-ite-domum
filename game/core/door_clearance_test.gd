@@ -28,7 +28,7 @@ func _init() -> void:
 		if s.freight.values().any(func(q):return q.aboard):break
 	assert(s.freight.values().any(func(q):return q.aboard))
 	assert(sim.remove_road(FLAG)=="")
-	assert(s.sites[A].closing and s.sites[B].closing and s.markers.has(FLAG))
+	assert(s.sites[A].closing and s.sites[B].closing and not s.markers.has(FLAG) and not s.has("cuts"))
 	var replay:=Town.new()
 	replay.restore(bytes_to_var(var_to_bytes(s)))
 	var disk:=Disk.new()
@@ -36,7 +36,7 @@ func _init() -> void:
 		sim.advance()
 		replay.advance()
 		if not i%20:assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))
-		if not sim.closing:break
+		if not s.sites.has(A) and not s.sites.has(B) and sim.amount(G.HOME,"grain")==grain+6:break
 	assert(s==replay.s and not sim.closing)
 	assert(not s.sites.has(A) and not s.sites.has(B) and not s.markers.has(FLAG))
 	assert(sim.amount(G.HOME,"grain")==grain+6 and s.markers.has(end))

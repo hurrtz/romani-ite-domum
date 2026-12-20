@@ -192,7 +192,7 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 		return Garrison.staffing_problem(self,cell,0,removing)
 	return ""
 
-func retire(cell:int) -> String:
+func retire(cell:int,cut_approach:=true) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
 	var b:Dictionary=s.sites[cell]
@@ -216,8 +216,10 @@ func retire(cell:int) -> String:
 	b.closing = true
 	b.paused = true
 	if not Blueprint.grading(b):Fire.ignite(s,cell,b.kind)
+	var flag:=Roadworks.private_approach(self,cell) if cut_approach else -1
 	if not connected(cell):b.stock.clear()
 	reindex()
+	if flag>=0:Roadworks.order(self,flag)
 	finish_salvage()
 	return ""
 

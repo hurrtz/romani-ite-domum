@@ -280,15 +280,15 @@ func swap(site: int, outgoing: int, reserve: int) -> void:
 	assert(Watch.relieve(town,site,outgoing,reserve) == "")
 	assert(Watch.incoming(town.s,site).id == reserve)
 	assert(town.retire(site) != "" and Watch.set_staff(town,site,0) != "")
-	# A requested cut waits for the replacement and return trip. Exercise
-	# it on a copy so the second relief can still use the same route.
+	# Relief finishes on foot even when the street vanishes under it.
 	var changing=copied()
 	var road: int=changing.s.guards[reserve].path[1]
 	assert(changing.remove_road(road)=="")
-	assert(changing.s.cuts.has(road) and changing.s.roads.has(road))
+	assert(not changing.s.has("cuts") and not changing.s.roads.has(road))
 	for step in 800:
 		changing.advance()
-		if not changing.s.roads.has(road): break
+		assert(Watch.valid(changing.s))
+		if changing.s.guards[outgoing].station==G.HOME and changing.s.guards[outgoing].path.is_empty():break
 	assert(not changing.s.roads.has(road))
 	assert(changing.s.guards[outgoing].station==G.HOME and changing.s.guards[outgoing].path.is_empty())
 	assert(Watch.relieve(town,site,outgoing,reserve) != "")
