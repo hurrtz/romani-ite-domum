@@ -20,7 +20,7 @@ const LOWER:=Granite.LOWER
 const Yard=preload("../art/stoneyard_atlas.gd")
 # The lower bank of the yard sheet is its winter view.
 const STAGE:=0
-const BLOCK:=2
+const SLAB:=Vector2(0,-4)
 const TACKLE:=3
 const WINTER:=4
 const INK:=Color("362633")
@@ -78,7 +78,7 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	var facing:=Vector2.RIGHT
 	var pose:=Pen.Pose.WALK
 	var frame:=int(time*12)%8
-	var stone:=Vector2.INF
+	var handoff:=Vector3.ZERO
 	if phase<CUT:
 		facing=direction(path,u)
 	elif phase<HAUL:
@@ -88,24 +88,21 @@ static func job(town, cell: int, path: PackedVector2Array, alpha: float) -> Dict
 	elif phase<YARD:
 		var trail:PackedVector2Array=motion.route
 		facing=-direction(trail,u)
-		pose=Pen.Pose.TOW
-		frame=int(time*9)%8
-		# Follow the path with the sled's axle as well as the feet.
-		var behind:=minf(1.,u+16./maxf(1.,Way.span(trail)))
-		stone=Way.along(trail,behind)-Vector2(0,8)
-		stone=stone.lerp(home+ground(tip),smoothstep(.68,1.,1.-u))
-		# The last step from the seam starts beside the split stone.
-		var seam:=Lens.pos(Lens.pick(path[-1]))
-		var split:=path[-1]+Vector2(signf(seam.x-path[-1].x)*12,-6)
-		stone=split.lerp(stone,smoothstep(0,.15,1.-u))
-		var axle:=place-Vector2(0,8)
-		stone=axle+(stone-axle).limit_length(16.)
+		pose=Pen.Pose.LADEN
+		frame=floori((1.-u)*Way.span(trail)*8./Way.cycle(s.culture,10))%8
+	elif phase<FASTEN:
+		# Put the slab into the waiting sling before operating the winch.
+		facing=Vector2(signf(tip.x),0)
+		pose=Pen.Pose.LADEN
+		frame=0
+		var place_at:=home+ground(tip)+SLAB
+		handoff=Vector3(place_at.x,place_at.y,smoothstep(YARD,FASTEN,phase))
 	elif phase<RETURN:
 		facing=Vector2(signf(tip.x),0)
 		pose=Pen.Pose.STIR
 	else:
 		facing=-direction(motion.route,u)
-	return {"pos":place,"facing":facing,"pose":pose,"frame":frame,"phase":phase,"stone":stone,
+	return {"pos":place,"facing":facing,"pose":pose,"frame":frame,"phase":phase,"handoff":handoff,
 		"visible":phase>=LEAVE and phase<ENTER}
 
 # Draw a piece of the yard in the season of the canvas it is on.
@@ -114,10 +111,8 @@ static func piece(on: Node2D, index: int, p: Vector2) -> void:
 	if frost<1.:Pen.Frames.draw(on,Yard,index,p)
 	if frost>0.:Pen.Frames.draw(on,Yard,index+WINTER,p,1.,Color(1,1,1,frost))
 
-# A dressed granite block with drafted margins. Road crews add their
-# carrying pole only for the trip from the yard to the next flag.
 static func ashlar(on: Node2D, p: Vector2) -> void:
-	piece(on,BLOCK,p)
+	Pen.parcel(on,"stone",p+SLAB)
 
 static func cable(on: Node2D, a: Vector2, b: Vector2) -> void:
 	on.draw_line(a,b,INK,2.)
@@ -134,11 +129,11 @@ static func crane(on, cell: int, p: Vector2) -> void:
 	var b:Dictionary=sim.s.sites[cell]
 	var time:float=b.progress+(sim.STEP*sim.rate("quarry")*on.fraction if sim.producing(cell) else 0.)
 	var phase:=Granite.phase(b.get("cutting",{}),time)
-	var held:=phase>=YARD
+	var held:=phase>=FASTEN
 	var block:=p+lift(tip,b.output,phase)
 	var rest:=p+tip+Vector2(0,13)
 	var lower:=smoothstep(.727,YARD,phase)-smoothstep(LOWER,1.,phase)
-	var hook:=rest.lerp(block-Vector2(0,12),lower).round()
+	var hook:=rest.lerp(block-Vector2(0,11),lower).round()
 	trestle(on,p,tip)
 	cable(on,p+tip,hook)
 	var placed:=not held
@@ -152,10 +147,10 @@ static func crane(on, cell: int, p: Vector2) -> void:
 	if held and phase<LOWER:
 		# The sling runs from the hook over both upper corners and under the block.
 		for side in [-1,1]:
-			var corner:=block+Vector2(side*8.5,-5.5)
+			var corner:=block+Vector2(side*5.5,-6.)
 			cable(on,hook,corner)
-			on.draw_line(corner,corner+Vector2(0,6.5),INK,2.)
-			on.draw_line(corner,corner+Vector2(0,6.),STRANDS,1.)
+			on.draw_line(corner,corner+Vector2(0,4.5),INK,2.)
+			on.draw_line(corner,corner+Vector2(0,4.),STRANDS,1.)
 	piece(on,TACKLE,hook)
 
 static func draw(on, action: Dictionary) -> void:
@@ -167,15 +162,9 @@ static func draw(on, action: Dictionary) -> void:
 	var angle:=int(v.x<0) if action.pose==Pen.Pose.STRIKE else Pen.Face.of(v)
 	var shadow:=Color("36233563")
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),shadow,3)
-	if action.pose==Pen.Pose.TOW:
-		var load:Vector2=action.stone
-		var palm:Vector2=p.round()+Pen.palm(on.model.s.culture,10,angle,f,Pen.Hands.TOW)*Pen.Frames.scale(on)
-		on.draw_line(load+Vector2(-9,8),load+Vector2(9,8),shadow,3)
-		on.draw_line(load+Vector2(-9,6),load+Vector2(9,6),INK,4)
-		on.draw_line(load+Vector2(-8,6),load+Vector2(8,6),STRANDS,2)
-		cable(on,palm,load+Vector2(0,5))
-		ashlar(on,load)
 	Pen.person(on,on.model.s.culture,10,angle,action.pose,f,p)
+	if action.pose==Pen.Pose.LADEN:
+		Pen.cargo(on,on.model.s.culture,"stone",p,v,f,10,action.handoff)
 	if action.pose==Pen.Pose.STRIKE:
 		Workshop.mallet(on,p,f/8.,side)
 		var age:=fposmod((action.phase-CUT)/STRIKE,1.)-.625

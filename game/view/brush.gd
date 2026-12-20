@@ -350,17 +350,22 @@ static func person(on: CanvasItem, culture: int, role: int, direction: int, pose
 	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
 	if shift:Frames.transform(on,Vector2.ZERO)
 
+static func in_hands(on:CanvasItem,culture:int,p:Vector2,v:Vector2,frame:int,role:int) -> Vector2:
+	var dir:=Face.of(v)
+	var grip:=palm(culture,role,dir,frame)
+	return p+(grip+Vector2(signf(Face.vector(dir).x)*3,0))*Frames.size(on,PEOPLE[culture])
+
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	# The load rides in the posed hands. Seen from behind they are ahead
 	# of the body, which then covers the load it carries.
 	var dir:=Face.of(v)
-	var grip:=palm(culture,role,dir,frame)
-	var loc := p + (grip + Vector2(signf(v.x)*3,0))*Frames.size(on,PEOPLE[culture])
+	var loc:=in_hands(on,culture,p,v,frame,role)
 	parcel(on,good,loc.lerp(Vector2(shift.x,shift.y),shift.z))
 	if Face.rear(dir):
 		if shift.z<=0:
-			Frames.draw(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p)
+			person(on,culture,role,dir,Pose.LADEN,frame,p)
 		return
 	# Reuse the carrier's actual fingers over the near side of the load.
+	var grip:=palm(culture,role,dir,frame)
 	var patch := Rect2(grip-Vector2(1,2),Vector2(3,4))
 	Frames.patch(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p,patch)

@@ -35,8 +35,8 @@ static func stage(s:Dictionary,face:int) -> int:
 static func available(town,cell:int) -> Array:
 	var paths:Array=town.gathering_routes(cell,"quarry")
 	if paths.is_empty():return []
-	# One worker per face. The sole remaining block may be on a
-	# sled, in which case every other cutter must look elsewhere.
+	# One worker per face. The cutter may be carrying the
+	# last block back to the yard before it enters stock.
 	var used:={}
 	for b in town.s.sites.values():
 		if b.has("cutting"):used[b.cutting.trail.back()]=true

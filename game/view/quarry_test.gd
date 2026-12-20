@@ -8,7 +8,6 @@ const Sounds=preload("../audio/work.gd")
 
 var aim:=0
 var peak:=0.
-var drag:=0.
 var reach:=0.
 var lift:=0.
 
@@ -23,6 +22,7 @@ func inspect_job(sim,cell:int) -> void:
 	var seconds:float=sim.work_seconds(site)
 	var last:=path[0]
 	var stone:=Vector2.INF
+	var lowered:=0.
 	var leaving:=false
 	var returned:=false
 	for i in 1561:
@@ -45,11 +45,20 @@ func inspect_job(sim,cell:int) -> void:
 				var hammer:=p+Vector2(act.facing.x*16,-13)
 				assert(hammer.distance_to(G.pos(face))<1.6)
 				aim+=1
-		if act.pose==Pen.Pose.TOW:
-			if stone.is_finite():drag=maxf(drag,act.stone.distance_to(stone))
-			stone=act.stone
-			reach=maxf(reach,stone.distance_to(p))
-	assert(stone.distance_to(home+Quarry.ground(tip))<.01 and returned)
+		if act.phase>=Quarry.HAUL and act.phase<Quarry.FASTEN:
+			assert(act.pose==Pen.Pose.LADEN)
+			var held:=Pen.in_hands(null,sim.s.culture,p,act.facing,act.frame,10)
+			var target:=home+Quarry.ground(tip)+Quarry.SLAB
+			var shift:Vector3=act.handoff
+			if act.phase<Quarry.YARD:
+				assert(shift==Vector3.ZERO)
+				reach=maxf(reach,p.distance_to(held))
+			else:
+				assert(Vector2(shift.x,shift.y)==target)
+				assert(shift.z>=lowered)
+				lowered=shift.z
+			stone=held.lerp(target,shift.z)
+	assert(lowered>.998 and stone.distance_to(home+Quarry.ground(tip)+Quarry.SLAB)<.03 and returned)
 	for size in sim.LOCAL_LIMIT:
 		var previous:=Quarry.ground(tip)
 		for i in range(804,1001):
@@ -76,7 +85,7 @@ func racks() -> void:
 func run() -> void:
 	racks()
 	start()
-	for nation in 4:
+	for nation in game.Sim.Communities.NAMES.size():
 		var sim=game.Sim.new()
 		sim.begin(144,"village",nation)
 		var cell:int=sim.of_kind("quarry")
@@ -136,7 +145,7 @@ func run() -> void:
 		assert(job==Quarry.job(sim,cell,path,.91))
 		await frame("held"+str(nation))
 		await restore_shot("held"+str(nation),"held-again"+str(nation))
-	print("Aim %d, feet %.2f, sled %.2f, tether %.2f, crane %.2f"%[aim,peak,drag,reach,lift])
-	assert(aim>500 and peak<1.6 and drag<3. and reach<=24.01 and lift<1.9)
+	print("Aim %d, feet %.2f, grip %.2f, crane %.2f"%[aim,peak,reach,lift])
+	assert(aim>500 and peak<1.6 and reach>5. and reach<=24.01 and lift<1.9)
 	print("PASS stonecutters face the seam, one block from cut to crane, four blows and an exact suspended reload on all shores")
 	await finish()
