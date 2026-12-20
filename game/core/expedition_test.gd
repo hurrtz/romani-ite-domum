@@ -67,6 +67,8 @@ func prepare(id: int) -> void:
 	assert(Watch.roster(town.s,post).size() == 4)
 	assert(town.s.landmarks[cell].found >= 0)
 	assert(Atlas.posts(town,cell).has(post))
+	# Exercise roster and combat in isolation from counter-battery fire.
+	if id>=Atlas.CULTURE:town.s.landmarks[cell].battery={"ready":0,"stone":0}
 	assert(town.can_build(cell,"house") != "")
 
 func copied():

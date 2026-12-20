@@ -146,3 +146,7 @@ A pre-v9 Large island keeps `original_coast`. This also applies to authored Larg
 ## Counterattacks
 
 **Decision · 2026-12-20.** Preserve the enemy, gate, trail and start tick of a raid. A captured site points at an unresolved neighbour, holds a separate inventory of seized goods and cannot contain a defender. Validate optional military records after validating all referenced landmarks, troops and missions. Existing islands have no raids or occupiers.
+
+## Shots in flight
+
+**Decision · 2026-12-20.** [Validate](../core/catapult.gd) optional fort upgrades, ammunition, earned reload deadlines and one shot per source, including misses one step from an in-range target. Save actual impact and launch beat so restoring between frames never draws a new result. A destroyed source need not exist to finish an already launched shot.

@@ -11,6 +11,8 @@ func run() -> void:
 		sim.begin(144,"village",culture)
 		var target: int = sim.s.landmarks.keys()[1]
 		var site: int = Atlas.suggest(sim,target).cell
+		# This drill keeps its sentry. Countershots have a separate scenario.
+		sim.s.landmarks[target].battery={"stone":0,"ready":0}
 		# Isolate the parade from recruitment timing. Include one of each
 		# neighbour's volunteers and one decorated local at the gate.
 		assert(sim.build(site,"citadel")=="")

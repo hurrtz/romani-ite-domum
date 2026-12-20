@@ -107,7 +107,7 @@ static func ranks(s: Dictionary, crew: Array) -> Array:
 	return [blades,bows]
 
 static func defenders(e: Dictionary) -> Array:
-	var n := clampi(ceili(e.defence/4.0),1,4)
+	var n := clampi(ceili((e.defence-e.get("damage",0))/4.0),1,4)
 	return [range(0,n,2),range(1,n,2)]
 
 static func pairs(line: Array) -> int:
@@ -345,7 +345,7 @@ static func success(m: Dictionary) -> bool:
 	return m.choice not in MATCHES or score(m) == 3
 
 static func opponent(e: Dictionary, choice: String, paired := true) -> int:
-	if choice=="battle" and paired:return e.defence+pairs(defenders(e))
+	if choice=="battle" and paired:return e.defence-e.get("damage",0)+pairs(defenders(e))
 	# Three stronger teams accept the challenge as the visitors win medals.
 	return e.defence + (2*mini(3,e.get("medals",0)) if choice=="games" else 0)
 
@@ -487,7 +487,7 @@ static func valid_columns(s:Dictionary,m:Dictionary) -> bool:
 		if not path is Dictionary or path.get("post")!=post or path.get("crew")!=members[post]:return false
 		if not path.get("route") is Array or path.route.size()<2 or path.route.size()>MAX_WALK+1:return false
 		if path.route.front()!=post or path.route.back()!=m.cell or not path.has("grades"):return false
-		if members[post].size()>force_size(s,post,m.cell):return false
+		if m.stage=="packing" and members[post].size()>force_size(s,post,m.cell):return false
 		if not passage(s,path) or not Waytimes.valid(s,path,path.route):return false
 		if post==m.post and (path.route!=m.get("route") or path.grades!=m.get("grades")):return false
 	return true

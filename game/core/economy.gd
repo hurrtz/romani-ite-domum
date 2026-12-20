@@ -1,6 +1,7 @@
 extends "village.gd"
 
 const ToolOrders=preload("tool_orders.gd")
+const Catapult=preload("catapult.gd")
 const Counterattack=preload("counterattack.gd")
 const Siege=preload("siege.gd")
 const Expedition = preload("expedition.gd")
@@ -184,10 +185,14 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind in Book.GARRISONS and s.mission:
 		for post in Garrison.origins(s.mission):
 			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
-	if b.kind in Book.GARRISONS and b.train:
-		for g in s.guards:
-			if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
-				return {"coin":1}
+	if b.kind in Book.GARRISONS:
+		var goods:=Catapult.supplies(b).duplicate()
+		if b.train:
+			for g in s.guards:
+				if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
+					goods.coin=1
+					break
+		return goods
 	if b.kind == "wharf":
 		return order().cargo
 	if b.kind == "market":
@@ -538,6 +543,7 @@ func work(cell: int) -> void:
 		return
 	if b.ready and b.kind in Book.GARRISONS:
 		if not b.has("captor") and not Garrison.committed(s,cell):
+			Catapult.assemble(self,cell,b)
 			Garrison.train(self,cell,b)
 		return
 	if not Assignments.ready(b):
@@ -728,6 +734,7 @@ func advance() -> void:
 			else:Residents.next_batch(s,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
+	Catapult.advance(self)
 	Counterattack.advance(self)
 	if s.has("fair"):Fair.depart(s)
 	if s.tick % 5 == 0:

@@ -236,7 +236,7 @@ static func battle(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> vo
 	var arrows:=[]
 	for dir in [-1,1]:
 		var color: int = home if dir<0 else away
-		var n: int = m.crew.size() if dir<0 else clampi(ceili(e.defence/4.0),1,4)
+		var n: int = m.crew.size() if dir<0 else clampi(ceili((e.defence-e.get("damage",0))/4.0),1,4)
 		var line:=Party.ranks(s,m.crew) if dir<0 else Party.defenders(e)
 		if not m.get("paired",false):line=[range(n),[]]
 		# Keep each traveller in their marching slot between rounds.
