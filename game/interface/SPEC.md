@@ -168,3 +168,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Plot visibility
 
 **Decision · 2026-12-20.** Space shows the site symbols without a hover message on the landscape. Toolbar hints, the size legend and click actions remain available. A building selected for placement still explains its cost or a failed site. Check [both modes](sites_test.gd).
+
+## Plot explanations
+
+**Decision · 2026-12-20.** On the [site card](site_actions.gd) give the player the actual reason for a flag-only opening, including granite or a temporary route home. The Space overlay stays quiet. [Moss Isle](../core/building_sites_test.gd) checks a worked-out seam with two remaining outcrops.

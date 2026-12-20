@@ -6,6 +6,7 @@ const Mark=preload("../view/site_mark.gd")
 const ROWS:=4
 const COLS:=2
 var ceiling:=0
+var limitation:=""
 var tab:=0
 var offset:=0
 var shelves:={}
@@ -19,7 +20,8 @@ func open(game,cell:int) -> void:
 	game.modal="site"
 	game.message_left=0.
 	var sim=game.sim
-	ceiling=sim.capacity(cell) if sim.can_build(cell,"well",false)=="" else 0
+	limitation=sim.can_build(cell,"well",false).trim_prefix("Only a flag fits · ")
+	ceiling=sim.capacity(cell) if limitation.is_empty() else 0
 	tab=1 if ceiling else 0
 	offset=0
 	scroll=0.
@@ -81,7 +83,7 @@ func draw(on) -> void:
 	var box:=Rect2(on.size/2-Vector2(272,124),Vector2(544,248))
 	var p:=box.position
 	on.window(box,title)
-	var caption:="A flag splits this road into two staffed sections." if road else ("Choose a road stop or preview a building." if ceiling else "Only a flag fits here. Use it to start or join a road.")
+	var caption:="A flag splits this road into two staffed sections." if road else ("Choose a road stop or preview a building." if ceiling else limitation)
 	on.write(caption,p.x+25,p.y+95,16,on.FAINT)
 	card(on,p+Vector2(24,118),0,"Place flag","plotflag",true,242 if road or ceiling else 496)
 	if road:card(on,p+Vector2(278,118),-1,"Inspect road","siteroad",false)

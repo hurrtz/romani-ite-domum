@@ -123,11 +123,21 @@ static func capacity(s:Dictionary,cell:int) -> int:
 	if wilderness(s):size=mini(size,surroundings(s,cell))
 	return size
 
+# Use the same restrictions in the explicit plot card and on placement.
+# A flag can still serve the quarry while the neighbouring seam is active.
+static func restriction(s:Dictionary,cell:int) -> String:
+	if wilderness(s):
+		for d in G.STEPS:
+			if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
+		if surroundings(s,cell)==Size.NONE:return "No clear approach to an entrance"
+	if measure(span(s,cell),0)==Size.NONE:return "The slope is too steep for a foundation"
+	return "Too little space for a foundation"
+
 static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var needs:=Plan.size_of(kind)
 	var slope:=span(s,cell)
 	var fits:=capacity(s,cell)
-	if fits==Size.NONE:return "Only a flag fits this ground"
+	if fits==Size.NONE:return "Only a flag fits · "+restriction(s,cell)
 	if needs<=fits:return ""
 	var why:="Tight clearance"
 	if slope>8. and needs==Size.SPECIAL:why="Steep slope"

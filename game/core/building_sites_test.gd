@@ -212,7 +212,25 @@ func frontier() -> void:
 	s.markers[c+1]=true
 	assert(town.capacity(c)==Size.MEDIUM)
 
+func moss_isle() -> void:
+	var sim:=Town.new()
+	sim.begin_free(562058,"village",0,{"size":2,"resources":2,"supplies":2})
+	var c:=G.at(0,-4)
+	for d in [-1,1]:assert(sim.s.land[c+d]=="rock")
+	# The middle outcrop was worked out in the later save.
+	assert(sim.s.land[c]=="rock")
+	sim.s.land[c]=""
+	sim.refresh_land()
+	for point in [c,G.at(-1,-3),G.at(1,-3)]:
+		assert(sim.capacity(point)==Size.NONE)
+		assert(sim.can_build(point,"well",false).contains("granite"))
+	# Once workers clear both faces this rule disappears.
+	for d in [-1,1]:sim.s.land[c+d]=""
+	sim.refresh_land()
+	assert(not sim.can_build(c,"well",false).contains("granite"))
+
 func _init() -> void:
+	moss_isle()
 	frontier()
 	flag_only()
 	sizes()
