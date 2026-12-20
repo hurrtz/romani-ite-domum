@@ -4,7 +4,7 @@ import {inflateSync} from 'node:zlib'
 import {Sheet} from '../pixels.mjs'
 import {key,request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
-import {add,sub,mul,flatPalette} from './ink.mjs'
+import {Ink,add,sub,mul,flatPalette} from './ink.mjs'
 import {designs} from './costume.mjs'
 import {poses} from '../identity.mjs'
 import {poseFor,drawing,dressPorters,residentPose,roadRim} from './road.mjs'
@@ -33,6 +33,28 @@ function checkOutline(s,label){
 }
 assert.deepEqual(flatPalette('112233 221100 000000 4080c0 80c800 ffffff'),
   [0x112233,0x221100,0x081018,0x4080c0,0x78bf18,0xffffff])
+
+// A section through a pose, using the same two IDs for a sleeve and
+// forearm as the costume. Both surfaces use the same dye on purpose.
+function overlap(back,front,layer){
+  const r=new Ink(),s=new Sheet(24,24,1,1,[12,12])
+  for(let y=-4;y<=4;y++)for(let x=-5;x<=5;x++){
+    r.group=x<0?back:front
+    r.dab(x,y,x<0?0:5,0xa06040)
+  }
+  r.stamp(s,layer)
+  return [-3,-2,-1,0].map(x=>s.data.readUInt32BE(slot(s,12+x,12)))
+}
+const dye=0xa06040ff,black=0x000000ff,shade=0x503020ff
+for(const [sleeve,wrist] of [[8,10],[9,11]]){
+  assert.deepEqual(overlap(2,wrist),[dye,shade,black,dye],'hand against tunic')
+  assert.deepEqual(overlap(2,wrist,[wrist]),[0,0,black,dye],'hand edge over cargo')
+  assert.deepEqual(overlap(sleeve,wrist),[dye,dye,dye,dye],'unbroken elbow')
+  assert.deepEqual(overlap(4,sleeve),[dye,dye,dye,dye],'unmarked face')
+}
+for(const [back,front] of [[6,2],[7,6],[6,7],[10,11]])
+  assert.deepEqual(overlap(back,front),[dye,dye,black,dye],'hem or crossing limbs')
+console.log('PASS cloth shadows, limb edges, elbow continuity and hand layers')
 
 // An adapter shared by all three designs must keep a distinct silhouette
 // in each walk. A mere palette swap fails even if the colours look good.
