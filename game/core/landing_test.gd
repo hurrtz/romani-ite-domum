@@ -12,7 +12,17 @@ func check() -> void:
 	var copy:=Town.new()
 	copy.restore(data.state)
 	assert(copy.s==town.s and copy.territory==town.territory)
-	copy.s.erase("second")
+	var list:Array=copy.s.landings
+	if list.size()==1:
+		var old:=data.duplicate(true)
+		old.state.second=old.state.landings.pop_front()
+		assert(not disk.migrate(old))
+		old.state.erase("landings")
+		assert(disk.migrate(old) and old.state==town.s)
+	for bad in [list+[G.HOME],list+[list.front()],[town.front(G.HOME)],["hall"],[],42]:
+		copy.s.landings=bad
+		assert(not disk.valid(data))
+	copy.s.erase("landings")
 	assert(not disk.valid(data))
 
 func _init() -> void:
@@ -40,9 +50,34 @@ func _init() -> void:
 			assert(town.route(G.HOME,hall).is_empty() and not town.open_trip(G.HOME,plan.home))
 			if town.rival:assert(town.rival.count("hall")==1)
 			check()
+	repeated()
 	bridge()
-	print("PASS second landing on nine openings, separate stock and residents, working roads, supplies, returns and saves")
+	print("PASS four Hall roots, old save conversion, landings on nine openings, separate stock and residents, working roads, supplies, returns and saves")
 	quit()
+
+func repeated() -> void:
+	town.begin_free(144,"shore")
+	town.revealed=true
+	var roots:=[G.HOME]
+	var initial:Dictionary=town.s.sites[G.HOME].stock.duplicate()
+	for i in 3:
+		var site:Dictionary={}
+		for cell in town.s.land:
+			site=town.landing(cell)
+			if site:break
+		assert(site)
+		assert(town.found_hall(site.cell)=="")
+		roots.append(site.cell)
+		assert(G.halls(town.s)==roots)
+		assert(town.s.sites[site.cell].stock==initial)
+		for good in initial:assert(town.hall_stock(good)==initial[good]*roots.size())
+		assert(town.s.team==roots.size()*2 and town.s.mules.back().home==site.cell)
+		assert(town.depot(site.home)==site.cell and town.depot(site.flag)==site.cell)
+		assert(town.connected(site.home) and not town.open_trip(site.home,roots[-2]))
+		for root in roots:assert(town.retire(root)!="")
+		check()
+	for i in 20:town.advance()
+	check()
 
 func bridge() -> void:
 	town.begin(144,"village")

@@ -30,10 +30,23 @@ func run() -> void:
 	assert(game.sim.count("hall")==2 and game.selected==here and game.modal=="")
 	hit("shelf/Gear")
 	await frame("equipment")
+	var third:=-1
+	for cell in game.sim.s.land:
+		if game.sim.landing(cell):
+			third=cell
+			break
+	assert(third>=0)
+	game.center=G.pos(third)
+	await frame("third-site")
+	click(game.screen(game.center))
+	await frame("third-prompt")
+	assert(game.modal=="landing" and game.selected==third)
+	hit("foundhall")
+	assert(game.winter and game.sim.count("hall")==3)
 	game.hidden_ui=true
 	game.sim.revealed=false
 	await frame("town")
 	await restore_shot("town","restored")
-	assert(not game.winter and game.sim.count("hall")==2)
+	assert(not game.winter and game.sim.count("hall")==3)
 	print("PASS winter landing, cancellation, local inventory, restored settlement without overrides")
 	await finish()
