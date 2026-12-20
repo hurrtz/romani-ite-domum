@@ -284,7 +284,7 @@ func _draw() -> void:
 			draw_circle(pin_at(point),5.,Color("392617"))
 			draw_circle(pin_at(point),3.,Color("ffd361"))
 		preview(sim,[game.road_start])
-		if game.modal=="roadtip":preview(sim,[game.road_draft.back()])
+		if game.modal=="roadtip" and sim.s.land.has(game.road_draft.back()):preview(sim,[game.road_draft.back()])
 	if sim.closing:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
@@ -336,7 +336,8 @@ func _draw() -> void:
 		if ok and Book.RESOURCE.has(game.kind):
 			prospecting(prospect(sim,cell,game.kind))
 	elif game.tool == "road":
-		diamond(cell, Color("fff1a6") if sim.road_point(cell) else Color("ff7352"), 2.2)
+		var possible:bool=forecast(sim,game.road_start,cell).line.size()>1 if game.boat_road else sim.road_point(cell)
+		diamond(cell, Color("fff1a6") if possible else Color("ff7352"), 2.2)
 		if game.road_start >= 0:
 			var link:Array=forecast(sim,game.road_start,cell).line
 			if link.size()>game.road_draft.size():
@@ -380,10 +381,10 @@ func clearance(sim, plan: Dictionary, color: Color) -> void:
 # Show an unladen resident's journey at ordinary game speed. The two
 # directions use the same proposed line, even if a faster return exists.
 func forecast(sim,first:int,last:int) -> Dictionary:
-	var check:=[sim,sim.revision,sim.s.tick,first,last,game.road_draft]
+	var check:=[sim,sim.revision,sim.s.tick,first,last,game.road_draft,game.boat_road]
 	if check==last_route:return proposal
 	last_route=check
-	var path:Array=sim.Streets.extend(sim,game.road_draft,last) if first==game.road_start else sim.plan_road(first,last)
+	var path:Array=game.extend_road(last) if first==game.road_start else sim.plan_road(first,last)
 	proposal={"line":path,"out":0.,"back":0.,"up":0,"down":0}
 	if path.size()<2:return proposal
 	var s:Dictionary=sim.s

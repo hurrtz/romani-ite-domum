@@ -366,16 +366,20 @@ func road_controls(x:float,y:float,w:float) -> void:
 	var count:int=game.road_draft.size()-1
 	var title:="Choose a turn or connect to a flag or road"
 	var detail:="Click clear ground to plan  ·  Esc cancels"
+	if game.boat_road:
+		title="Boat road"
+		detail="Choose open water or a shore flag"
 	if count:
 		title="1 section" if count==1 else "%d sections"%count
-		detail="Choose a turn or finish at a flag"
+		if not game.boat_road:detail="Choose a turn or finish at a flag"
 		button(Rect2(x+w-306,y-55,115,39),"Undo","undoroad",false,"Remove one section  ·  Right-click or Backspace")
-		if not sim.Streets.end_issue(sim,game.road_draft):button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
-	if game.hover>=0 and game.hover!=game.road_draft.back() and sim.road_point(game.hover):
+		if not game.end_issue():button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
+	if game.hover>=0 and game.hover!=game.road_draft.back() and (game.boat_road or sim.road_point(game.hover)):
 		var plan:Dictionary=game.plans.forecast(sim,game.road_start,game.hover)
 		if plan.line.size()>=2:
 			var end:int=plan.line.back()
 			var action:="Join road" if sim.s.roads.has(end) else "Extend"
+			if game.boat_road:action="Land" if sim.s.land.has(end) else "Row"
 			if sim.s.markers.has(end):action="Join flag"
 			title="%s   ·   %.1f s out   ·   %.1f s back"%[action,plan.out,plan.back]
 			if plan.up or plan.down:title+="   ·   %d up   %d down"%[plan.up,plan.down]
@@ -389,6 +393,7 @@ func offers_world_tip() -> bool:
 
 func world_tip() -> void:
 	var cell: int = game.hover
+	if game.boat_road:return
 	if game.tool=="scout":
 		tooltip("Send a scout here  ·  Right-click cancels",pointer,MINT)
 		return

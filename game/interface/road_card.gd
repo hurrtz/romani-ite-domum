@@ -19,6 +19,7 @@ static func draw(on, cell: int) -> void:
 	var flagged: bool=s.markers.has(cell)
 	var busy: bool=not sim.closing.is_empty() and sim.closing.cells.has(cell)
 	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else ("Dirt road" if Trains.capacity(s,s.carriers[Posts.at(sim,cell)]) else "Footpath"))
+	if sim.Sea.channel(s,cell):title="Boat road"
 	var box:=Rect2(x,y,358,553)
 	on.window(box,title)
 	var passing:=0
@@ -27,7 +28,9 @@ static func draw(on, cell: int) -> void:
 			passing+=1
 	x+=22
 	if flagged and not busy and not on.game.read_only():
-		on.button(Rect2(x,y+62,314,42),"Build road   ·   R","extend",true,"Choose a route from this flag","road",18)
+		var boat:bool=sim.Sea.can_launch(sim,cell)
+		on.button(Rect2(x,y+62,164 if boat else 314,42),"Build road   ·   R","extend",true,"Choose a route from this flag","road",16 if boat else 18)
+		if boat:on.button(Rect2(x+171,y+62,143,42),"Boat road","ferry",false,"Row freight between two shore flags","fish",16)
 		y+=42
 	on.write(on.road_use(cell)+" traffic",x,y+90,16,on.IVORY,on.heavy)
 	if flagged:
@@ -55,7 +58,7 @@ static func draw(on, cell: int) -> void:
 		on.button(Rect2(x,base+43,314,45),"Return to my island","visit",true)
 		return
 	if busy:
-		on.lines("Closing after the last load. Released crews will walk home.",x,base+29,312,17,on.GOLD,22)
+		on.lines("Crews will walk home when this saved order clears.",x,base+29,312,17,on.GOLD,22)
 		return
 	on.button(Rect2(x,base+50,153,39),"Traffic","traffic",false,"Busy paths widen at 80% use over five minutes, then pave over twenty.","chart",15)
 	if not flagged:
@@ -160,6 +163,9 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 		var two:=row.size.y>=30
 		on.write(label,x+8,row.position.y+(15 if two else row.size.y*.5+5),14,on.IVORY,on.heavy,on.L,134)
 		if two:on.write(detail,x+8,row.position.y+row.size.y-6,12,on.FAINT,on.normal,on.L,134)
+		if lane.has("boat"):
+			on.centered("Boat road",Rect2(x+144,row.position.y,163,row.size.y),14,on.MINT)
+			continue
 		for n in range(-1,4):
 			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
 			limit_button(on,lane,n,rect,true)
@@ -176,11 +182,15 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 	var s: Dictionary=sim.s
 	var cap:=Trains.capacity(s,lane)
 	var count:=Trains.assigned(lane).size()
-	on.write("Mule limit",x,y+158,18,on.GOLD,on.heavy)
-	on.write("%d of %d assigned"%[count,cap],x+115,y+158,14,on.FAINT,on.normal,on.R,195)
-	for n in range(-1,4):
-		var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+170,78 if n<0 else 55,35)
-		limit_button(on,lane,n,rect,false)
+	if lane.has("boat"):
+		on.write("Freight crossing",x,y+158,18,on.GOLD,on.heavy)
+		on.write("One rower  ·  One parcel per trip",x,y+188,15,on.FAINT)
+	else:
+		on.write("Mule limit",x,y+158,18,on.GOLD,on.heavy)
+		on.write("%d of %d assigned"%[count,cap],x+115,y+158,14,on.FAINT,on.normal,on.R,195)
+		for n in range(-1,4):
+			var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+170,78 if n<0 else 55,35)
+			limit_button(on,lane,n,rect,false)
 	var row:=Rect2(x,y+220,314,40)
 	on.plate(row,on.INK)
 	if lane.crew:
@@ -197,6 +207,7 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 	if cap==1:tip="One mule can take two goods. Heavy traffic paves the entire stretch for two more mules."
 	elif cap==3:tip="Each mule can carry two goods to the same stop. Spare mules walk back to the Hall."
 	if not sim.linked.has(lane.line.front()):tip="Reconnect this road to the Hall."
+	if lane.has("boat"):tip="Each shore hands goods to a carrier. Connect both shores by land to a Hall for workers."
 	on.lines(tip,x,y+287,311,15,on.FAINT,21)
 
 static func confirm(on) -> void:
@@ -251,10 +262,11 @@ static func endpoint(on) -> void:
 	var below:bool=head.y<272. or (head.y<on.size.y-260. and head.y>=prev.y)
 	var y:=clampf(head.y+38. if below else head.y-261.,16.,on.size.y-215.)
 	var p:=Vector2(x,y)
-	var why:String=on.sim.Streets.end_issue(on.sim,path)
+	var why:String=game.end_issue()
+	if game.boat_road and not on.sim.s.land.has(stop):why="Turn here or undo a link. Finish on shore."
 	on.window(Rect2(p,Vector2(524,199)),"Continue the road" if why else ("Place a junction flag?" if joins else "Place the end flag?"))
 	var detail:="Connect and split the existing road." if joins else "Finish this road or add another turn."
 	on.write(why if why else "%d %s   ·   %s"%[path.size()-1,"section" if path.size()==2 else "sections",detail],x+24,y+97,16,on.IVORY)
 	on.button(Rect2(x+22,y+121,104,53),"Undo","undoroad",false,"Remove one section  ·  Backspace")
-	if not joins:on.button(Rect2(x+136,y+121,157,53),"Continue","continuepath",false,"Choose another turn   ·   R")
+	if not joins and not (game.boat_road and on.sim.s.land.has(stop)):on.button(Rect2(x+136,y+121,157,53),"Continue","continuepath",false,"Choose another turn   ·   R")
 	if not why:on.button(Rect2(x+303,y+121,199,53),"Place flag","endroad",true,"Finish the road   ·   F or Enter","pennant")

@@ -176,3 +176,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Mountain sites
 
 **Decision · 2026-12-20.** Keep a narrow mine marker distinct from a cottage. Before a survey, explain how to send a geologist from a flag. After a successful assay offer only the matching mine. Still allow a legal flag. Check the [Space overlay and both stages](sites_test.gd).
+
+## Boat road orders
+
+**Decision · 2026-12-20.** Show Boat road on owned flags with a clear launch. Share the road controls for bends, undo and cancellation. A bend in open water offers Continue. A legal shore offers the end flag. Connect immediately to an existing shore flag. Selecting a buoy shows a freight crossing and its rower, with no land flag or mule controls. [Click through the crossing](boat_road_test.gd).

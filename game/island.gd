@@ -98,6 +98,7 @@ var preview_side := G.SIDE
 var traffic := false
 var fold_goal := false
 var hidden_ui := false
+var boat_road:=false
 var road_draft: Array = []
 var road_start: int:
 	get:return -1 if not road_draft else road_draft.front()
@@ -487,6 +488,7 @@ func reset_tools() -> void:
 	facing=Sim.Entrances.AUTO
 	preview_side=G.SIDE
 	road_draft = []
+	boat_road=false
 	nursery = -1
 
 func cancel(menu_if_idle := false) -> void:
@@ -503,6 +505,7 @@ func cancel(menu_if_idle := false) -> void:
 	elif modal=="roadtip":
 		modal=""
 		road_draft=[]
+		boat_road=false
 	elif modal in ["site","catalogue"]:
 		reset_tools()
 		modal=""
@@ -511,6 +514,7 @@ func cancel(menu_if_idle := false) -> void:
 		save_issue = ""
 	elif road_start >= 0:
 		road_draft = []
+		boat_road=false
 	elif council.following:
 		council.following = false
 	elif workforce.site>=0:
@@ -625,7 +629,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -775,13 +779,16 @@ func act(command: String) -> void:
 			reset_tools()
 			selected = int(arg)
 			center = Lens.pos(selected)
-		"extend":
+		"extend","ferry":
 			var start := selected
 			if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(start):return
-			act("road")
+			if command=="ferry" and not Sim.Sea.can_launch(sim,start):return
+			reset_tools()
+			tool="road"
+			boat_road=command=="ferry"
 			road_draft=[start]
 		"continuepath":
-			if modal=="roadtip" and not sim.s.roads.has(road_draft.back()):modal=""
+			if modal=="roadtip" and not sim.s.roads.has(road_draft.back()) and not (boat_road and sim.s.land.has(road_draft.back())):modal=""
 		"undoroad":
 			if modal=="roadtip":modal=""
 			if road_draft.size()>1:road_draft=road_draft.slice(0,-1)
@@ -1054,8 +1061,14 @@ func act(command: String) -> void:
 		"new": free_play.open(self)
 		"begin": begin_island()
 
+func end_issue() -> String:
+	return Sim.Sea.warning(sim,road_draft) if boat_road else Sim.Streets.end_issue(sim,road_draft)
+
+func extend_road(target:int) -> Array:
+	return Sim.Sea.extend(sim,road_draft,target) if boat_road else Sim.Streets.extend(sim,road_draft,target)
+
 func finish_road(path:Array) -> String:
-	var problem:=sim.lay_road(path)
+	var problem:=Sim.Sea.lay(sim,path) if boat_road else sim.lay_road(path)
 	if problem:return problem
 	modal=""
 	reset_tools()
@@ -1065,7 +1078,7 @@ func finish_road(path:Array) -> String:
 	return ""
 
 func road_click(cell:int) -> String:
-	if not sim.road_point(cell):return "Choose a clear plot in your territory"
+	if not boat_road and not sim.road_point(cell):return "Choose a clear plot in your territory"
 	var stop:int=sim.front(cell) if sim.s.sites.has(cell) else cell
 	if not road_draft:
 		if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(stop):return "Start at your own flag · F places a flag"
@@ -1075,7 +1088,8 @@ func road_click(cell:int) -> String:
 	if road_draft.size()>1 and stop==road_draft[-2]:
 		act("undoroad")
 		return ""
-	var route:=Sim.Streets.extend(sim,road_draft,stop)
+	var route:=extend_road(stop)
+	if not route and boat_road:return "Choose open water or a shore flag inside your border"
 	if not route:return "No clear route here. Undo a section or choose a different turn."
 	if sim.s.markers.has(stop):
 		return finish_road(route)
@@ -1153,7 +1167,7 @@ func world_click(cell: int, repeat: bool) -> void:
 					reason="Choose a road, flag or building"
 		_:
 			reset_tools()
-			if sim.s.sites.has(cell) or sim.sections.flags.has(cell):
+			if sim.s.sites.has(cell) or sim.sections.flags.has(cell) or Sim.Sea.channel(sim.s,cell):
 				selected = cell
 			elif sim.s.roads.has(cell):
 				site_actions.open(self,cell)
