@@ -208,24 +208,25 @@ static func coast(land: Dictionary, cell: int) -> bool:
 			return true
 	return false
 
-# Tenths of a second at baseline speed. Each paved endpoint saves 20%.
-# Cost in tenths of a game second for an unladen walker. A climb costs
-# more than the descent gives back, making a contour road worthwhile.
-static func time_cost(a:int,b:int,paving:Dictionary,rise:=PackedByteArray()) -> int:
-	var span:=1. if b-a in STEPS else sqrt(2.)
-	var base:=10-(2 if paving.has(a) else 0)-(2 if paving.has(b) else 0)
-	var level:=roundi(base*span)
-	if rise.is_empty() or rise[a]==rise[b]:return level
-	var change:=rise[b]-rise[a]
-	var grade:=clampf(change/span,-13.,13.)
-	var extra:=roundi(level*grade*(.036 if change>0 else .019))
-	return level+(maxi(1,extra) if change>0 else mini(-1,extra))
+# Grade the bare ground first. Keep fractional ticks for the multiplicative
+# surface bonus, even on a one-link road or a diagonal across a slope.
+static func time_cost(a:int,b:int,paving:Dictionary,rise:=PackedByteArray(),fortified:={}) -> float:
+	var length:=span(a,b)
+	var cost:=roundi(10.*length)
+	if not rise.is_empty() and rise[a]!=rise[b]:
+		var change:=rise[b]-rise[a]
+		var grade:=clampf(change/length,-13.,13.)
+		var extra:=roundi(cost*grade*(.036 if change>0 else .019))
+		cost+=maxi(1,extra) if change>0 else mini(-1,extra)
+	if paving.has(a) and paving.has(b):return cost/2.25
+	if fortified and fortified.has(edge(a,b)):return cost/1.5
+	return float(cost)
 
-static func duration(route:Array,paving:Dictionary,rise:=PackedByteArray()) -> int:
-	if route.is_empty():return COUNT*24
-	var cost:=0
+static func duration(route:Array,paving:Dictionary,rise:=PackedByteArray(),fortified:={}) -> float:
+	if route.is_empty():return COUNT*24.
+	var cost:=0.
 	for i in range(1,route.size()):
-		cost+=time_cost(route[i-1],route[i],paving,rise)
+		cost+=time_cost(route[i-1],route[i],paving,rise,fortified)
 	return cost
 
 static func span(a:int,b:int) -> float:
@@ -238,8 +239,9 @@ static func tempo(s:Dictionary,path:Array,reverse:=false) -> float:
 	var cost:=0.
 	var length:=0.
 	var rise:PackedByteArray=s.get("rise",PackedByteArray())
+	var wide:Dictionary=s.get("fortified",{})
 	for i in range(1,path.size()):
-		cost+=time_cost(path[i],path[i-1],s.paving,rise) if reverse else time_cost(path[i-1],path[i],s.paving,rise)
+		cost+=time_cost(path[i],path[i-1],s.paving,rise,wide) if reverse else time_cost(path[i-1],path[i],s.paving,rise,wide)
 		length+=span(path[i-1],path[i])
 	return cost/length if length else 10.
 
@@ -291,12 +293,12 @@ static func road_edge(land: Dictionary, links: Dictionary, a: int, b: int) -> bo
 
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
-static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}, exits: Array = [], rise:=PackedByteArray()) -> Array:
+static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}, exits: Array = [], rise:=PackedByteArray(), fortified:={}) -> Array:
 	if start < 0 or (end < 0 and goals.is_empty()):
 		return []
 	var streets:bool=edges!=null or not survey.is_empty()
 	if not survey.is_empty() and rise.is_empty():rise=survey.get("rise",PackedByteArray())
-	var weighted:=streets or not rise.is_empty() or (freight and not paving.is_empty())
+	var weighted:=streets or not rise.is_empty() or (freight and (paving or fortified))
 	var cost := {start: 0}
 	var parent := {start: -1}
 	var queue := [start]
@@ -334,7 +336,7 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			if not weighted and parent.has(n):
 				continue
 			if weighted:
-				var next_time: int = cost[here] + time_cost(here,n,paving,rise)
+				var next_time: float = cost[here] + time_cost(here,n,paving,rise,fortified)
 				if next_time >= cost.get(n,COUNT*24):
 					continue
 				cost[n] = next_time

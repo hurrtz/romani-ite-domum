@@ -82,7 +82,8 @@ func run() -> void:
 	for n in [a,b]:
 		assert(sim.pave(mid,n)=="")
 	assert(sim.sections.ends[mid].size()>=6)
-	assert(G.duration(across,sim.s.paving)==50 and Streets.valid(sim.s))
+	# A paved spot on its own does not upgrade either adjoining link.
+	assert(G.duration(across,sim.s.paving)==56 and Streets.valid(sim.s))
 	# Staff the two roads that lead from the crossing to these flags.
 	var crews:=[]
 	for flag in [left,up]:

@@ -51,15 +51,15 @@ func run() -> void:
 	assert(s.rise[high]>s.rise[low]+9)
 	s.tick=10
 	assert(Relay.stride(.32,5.)>Relay.stride(.32,6.))
-	assert(Relay.stride(.32,5.)<.405)
+	assert(is_equal_approx(Relay.stride(.32,5.),.64))
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:
 			s.paving[low]=true
 			s.paving[high]=true
 			sim.paths.clear()
-		var outward:int=sim.journey(low,high).time
-		var inward:int=sim.journey(high,low).time
+		var outward:float=sim.journey(low,high).time
+		var inward:float=sim.journey(high,low).time
 		assert(inward<G.time_cost(low,high,s.paving) and G.time_cost(low,high,s.paving)<outward)
 		for move in [1.,Town.Residents.PACE,1.7]:
 			var p:={"position":.1,"path":[low,high],"since":0}
@@ -72,18 +72,18 @@ func run() -> void:
 			for loaded in [false,true]:
 				var up:=pace(sim,low,high,true,loaded,animal)
 				var downhill:=pace(sim,low,high,false,loaded,animal)
-				assert(up<downhill and downhill*sqrt(2.)<.405)
+				assert(up<downhill and downhill*sqrt(2.)<1.)
 				assert(is_equal_approx(up,pace(sim,high,low,false,loaded,animal)))
 		var speed:=pace(sim,low,high,true,true,false)
 		assert(speed>previous)
 		previous=speed
 		var road:=[low,high,low]
 		var distance:=0.
-		for tick in outward+inward:
+		for tick in ceili(outward+inward):
 			assert(is_equal_approx(distance,G.walk(s,road,0.,tick)))
 			distance=G.walk(s,road,distance,1.)
 		assert(distance==2.)
-		print("Ascent %d, descent %d steps, paving %s"%[outward,inward,paved])
+		print("Ascent %.2f, descent %.2f steps, paving %s"%[outward,inward,paved])
 	route_choice()
 	print("PASS directional grades for workers, guards, empty and loaded teams, pack animals and a gentler detour")
 	quit()

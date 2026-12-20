@@ -104,7 +104,7 @@ static func producer(town, dest: int, good: String) -> int:
 			continue
 		var road: bool = town.connected(cell)
 		var available: bool = road and not b.paused
-		var distance: int = town.journey(cell,dest).time if road and cell!=dest else 0
+		var distance: float = town.journey(cell,dest).time if road and cell!=dest else 0
 		var score := [int(available),int(b.ready),int(town.producing(cell)),
 			int(not b.ready or not town.rack_full(cell)),
 			int(town.missing(cell,true).is_empty()),int(road),-distance]

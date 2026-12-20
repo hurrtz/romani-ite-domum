@@ -382,8 +382,8 @@ func forecast(sim,first:int,last:int) -> Dictionary:
 	var home:=path.duplicate()
 	home.reverse()
 	var unit:float=sim.STEP/(game.GAME_SECONDS_PER_SECOND*sim.Residents.PACE)
-	proposal.out=unit*G.duration(path,s.paving,s.rise)
-	proposal.back=unit*G.duration(home,s.paving,s.rise)
+	proposal.out=unit*G.duration(path,s.paving,s.rise,s.fortified)
+	proposal.back=unit*G.duration(home,s.paving,s.rise,s.fortified)
 	for i in range(1,path.size()):
 		var slope:int=s.rise[path[i]]-s.rise[path[i-1]]
 		proposal.up+=int(slope>0)

@@ -276,7 +276,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
-	var best := G.COUNT * 10
+	var best := INF
 	var stocking: bool = s.sites[dest].kind=="store" and s.sites[dest].ready
 	for i in s.sites:
 		# Two stores must never keep topping up each other.
@@ -284,7 +284,7 @@ func source_for(dest: int, good: String) -> int:
 			continue
 		if i == dest or not supplies(i,good) or available(i, good) <= 0 or not open_trip(i,dest):
 			continue
-		var distance: int = journey(i,dest).time
+		var distance: float = journey(i,dest).time
 		if distance > 0 and distance < best:
 			best = distance
 			nearest = i

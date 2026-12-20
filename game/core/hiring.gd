@@ -20,7 +20,7 @@ func _init(s: Dictionary) -> void:
 		if kit:supply[kit]-=1
 
 func nearest(town, pool: Array, selected: Array, dest: int) -> int:
-	var best := G.COUNT*10
+	var best := INF
 	var choice := -1
 	for id in pool:
 		if id in selected:
@@ -30,7 +30,7 @@ func nearest(town, pool: Array, selected: Array, dest: int) -> int:
 			continue
 		if town.closing and not town.open_trip(cell,dest):
 			continue
-		var time: int = town.journey(cell,dest).time
+		var time: float = town.journey(cell,dest).time
 		if time<best:
 			best=time
 			choice=id

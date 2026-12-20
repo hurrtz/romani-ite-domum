@@ -253,9 +253,9 @@ func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 func depot(cell:int) -> int:
 	if not s.has("landings"):return G.HOME
 	var closest:=G.HOME
-	var best:int=journey(cell,closest).time
+	var best:float=journey(cell,closest).time
 	for hall in s.landings:
-		var cost:int=journey(cell,hall).time
+		var cost:float=journey(cell,hall).time
 		if cost<best:
 			closest=hall
 			best=cost
@@ -313,8 +313,8 @@ func notify(message: String, event := "") -> void:
 func journey(start_cell: int, end_cell: int) -> Dictionary:
 	var key := start_cell * G.COUNT + end_cell
 	if not paths.has(key):
-		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner,{},[],s.rise)
-		paths[key] = {"path":path, "time":G.duration(path,s.paving,s.rise)}
+		var path := G.path(start_cell, end_cell, linked, {}, true, s.paving, sections.owner,{},[],s.rise,s.fortified)
+		paths[key] = {"path":path, "time":G.duration(path,s.paving,s.rise,s.fortified)}
 	return paths[key]
 
 func route(start_cell: int, end_cell: int) -> Array:

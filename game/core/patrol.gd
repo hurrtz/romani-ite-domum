@@ -44,8 +44,8 @@ static func route(s:Dictionary,flag:int,cell:int) -> Array:
 		var adjacent:={}
 		for d in G.STEPS:
 			if passable.has(cell+d):adjacent[cell+d]=true
-		return G.path(flag,-1,passable,adjacent,false,s.paving,null,{},[],s.rise)
-	return G.path(flag,cell,passable,{},false,s.paving,null,{},[],s.rise)
+		return G.path(flag,-1,passable,adjacent,false,s.paving,null,{},[],s.rise,s.fortified)
+	return G.path(flag,cell,passable,{},false,s.paving,null,{},[],s.rise,s.fortified)
 
 static func order(town,flag:int,job:String,cell:int) -> String:
 	var why:=issue(town,flag,job,cell)
@@ -119,7 +119,7 @@ static func extend(town,trip:Dictionary) -> bool:
 		ground[cell]=true
 		if s.assays.has(cell) or not town.sees(cell) or reserved(s,cell):continue
 		if available(town,cell):goals[cell]=true
-	var leg:=G.path(trip.target,-1,ground,goals,false,s.paving,null,{},[],s.rise)
+	var leg:=G.path(trip.target,-1,ground,goals,false,s.paving,null,{},[],s.rise,s.fortified)
 	if leg.size()<2:return false
 	trip.trail.append_array(leg.slice(1))
 	trip.target=leg.back()

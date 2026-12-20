@@ -64,5 +64,6 @@ static func sample(town,lane:Dictionary,active:bool) -> void:
 			if not s.paving.has(cell):
 				s.paving[cell]=true
 				changed=true
-		if changed:town.paths.clear()
-	if changed:town.revision+=1
+	if changed:
+		town.paths.clear()
+		town.revision+=1

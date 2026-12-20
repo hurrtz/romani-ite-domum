@@ -323,16 +323,10 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 			loads.append(item)
 	return {"tick":s.tick,"mule":p.mule,"loads":loads}
 
-# Leave room for a full stride at a stop or corner. A mule with
-# provisions, paving and a harness can otherwise slip nearly half a
-# plot downhill in one step. Each bonus still helps at a fast trot.
-# The tempo is the time for one plot at the even pace of the stretch.
+# Cover carries any remainder over the next link. Retain the whole
+# benefit of the road even on a descent with a fitted pack.
 static func stride(step:float,tempo:float) -> float:
-	var progress:=step*10./tempo
-	if progress>.26:
-		var surplus:=progress-.26
-		progress=.26+surplus/(1.+7.*surplus)
-	return progress
+	return step*10./tempo
 
 # Only one worker bends over a flag's pile at once. A reservation
 # protects storage, while this short queue protects the hands using it.
