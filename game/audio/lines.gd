@@ -159,7 +159,7 @@ const LINES := {
 		["Carrier","On to the next flag!",preload("voice/relay-1.wav"),"carter"],
 	],
 	"mule": [
-		["Carrier","A stone road! Time to bring out the mules.",preload("voice/mule-0.wav"),"carter"],
+		["Carrier","The road is wide enough for a mule now.",preload("voice/mule-0.wav"),"carter"],
 	],
 	"road": [
 		["Builder","That’ll make the walk easier.",preload("voice/road-0.wav"),"builder"],

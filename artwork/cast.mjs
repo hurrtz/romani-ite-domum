@@ -60,7 +60,7 @@ export const scenes = {
     ['builder','A good day’s work!']
   ],
   relay: [['carter','I’ll take it from here.'],['carter','On to the next flag!']],
-  mule: [['carter','A stone road! Time to bring out the mules.']],
+  mule: [['carter','The road is wide enough for a mule now.']],
   road: [['builder','That’ll make the walk easier.'],['carter','The road is open!']],
   recruit: [['captain','Welcome to the watch.']],
   promotion: [['captain','You’ve earned your new rank.']],
