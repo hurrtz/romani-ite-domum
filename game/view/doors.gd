@@ -38,21 +38,19 @@ static func open_gate(on, cell: int, level: float) -> void:
 	var key:=Vector2i(cell,place(s.culture,b.kind).z)
 	on.arrivals[key]=maxf(level,on.arrivals.get(key,0.0))
 
-static func approach(nearby: Dictionary, town, person: Dictionary, point: Vector2, alpha: float) -> void:
+static func approach(nearby: Dictionary, town, person: Dictionary, _point: Vector2, alpha: float) -> void:
 	var path:=Haul.track(person)
 	var u:=Haul.along(person,alpha)*(path.size()-1)
 	for i in [0,-1]:
 		var d:=u if i==0 else path.size()-1-u
-		if d>=.55:continue
+		if d>=.97:continue
 		var cell:int=path[i]
 		var b:Dictionary=town.s.sites.get(cell,{})
 		if not b or not b.ready or b.closing: continue
-		var level:=1.-smoothstep(.06,.55,d)
+		var level:=1.-smoothstep(.45,.97,d)
 		for door in list(town.s.culture,b.kind):
-			var spot:=Lens.pos(cell)+entry(town.s,cell)
-			if spot.distance_squared_to(point)<37*37:
-				var key:=Vector2i(cell,door.z)
-				nearby[key]=maxf(level,nearby.get(key,0.0))
+			var key:=Vector2i(cell,door.z)
+			nearby[key]=maxf(level,nearby.get(key,0.0))
 
 static func outdoors(sim, b: Dictionary, i: int, alpha: float) -> float:
 	var until: int = sim.next_meal(b,i)

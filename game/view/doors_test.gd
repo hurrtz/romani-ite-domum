@@ -76,6 +76,9 @@ func run() -> void:
 				for k in spots:
 					var path:=Doors.Haul.track(porter)
 					assert(k.x in [path.front(),path.back()] and spots[k]>0 and spots[k]<=1)
+					var d:=Doors.Haul.along(porter,0.)*(path.size()-1)
+					if path.back()==k.x:d=path.size()-1-d
+					if d<=.45:assert(spots[k]==1.)
 					visited+=1
 			if not b.has("harvest"):
 				if b.output:
