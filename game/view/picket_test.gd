@@ -82,7 +82,7 @@ func run() -> void:
 				discovery=true
 				break
 		assert(discovery)
-		assert(Watch.set_staff(sim,site,0)!="")
+		assert(Watch.set_staff(sim,site,0)=="")
 		for i in 710:
 			sim.advance()
 			if sim.s.mission.is_empty():break

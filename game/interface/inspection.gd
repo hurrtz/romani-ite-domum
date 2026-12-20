@@ -259,7 +259,7 @@ static func relics(on,p:Vector2,hall:int) -> void:
 	if not found:
 		on.plate(Rect2(p,Vector2(326,104)),on.OCEAN)
 		Pen.icon(on,"chest",p+Vector2(38,51),42)
-		var text:="No treasures here yet. Send a scout from Council to recover a chest."
+		var text:="No treasures here yet. Send a carrier from Council to recover a chest."
 		if s.mission.get("choice")=="search":text=on.sim.Expedition.progress(s)
 		if s.sites[hall].has("ruined"):text="No treasures in these ruins."
 		on.lines(text,p.x+76,p.y+31,236,14,on.IVORY,20)

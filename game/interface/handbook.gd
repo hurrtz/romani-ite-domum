@@ -59,7 +59,7 @@ const LESSONS := [
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below General."]
 	],
 	[
-		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. A scout can recover a treasure for free. Wait for the relic to arrive home."],
+		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. The founding Hall sends a carrier to recover a treasure. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
 		["citadel","shield","Or challenge a neighbour","Choose guards from nearby posts. Empty posts risk capture. A sword and bow from one post add 1 strength. Win three rounds to earn a rank and unlock the town’s crafts."]
 	],

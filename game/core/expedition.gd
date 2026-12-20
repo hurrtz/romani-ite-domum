@@ -8,7 +8,7 @@ const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
 const TILE_TICKS := 12
 const ROUND_TICKS := 24
-const TITLES := {"search":"Scout", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
+const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
 
@@ -252,11 +252,14 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	if not allowed(e,choice):
 		return "Choose how to approach this place"
 	if choice=="battle":return campaign(town,cell,size,selected)
-	if not Watch.incoming(s,site).is_empty():
+	if choice=="search":
+		site=G.HOME
+		if s.sites[site].get("ruined",false):return "The Hall is in ruins"
+	elif not Watch.incoming(s,site).is_empty():
 		return "Wait for the change of watch"
-	if site not in Atlas.posts(town,cell):
+	elif site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
-	if not town.open_trip(town.depot(site),site):
+	if choice!="search" and not town.open_trip(town.depot(site),site):
 		return "Wait for the road to clear or reconnect the post"
 	var crew := []
 	if choice in MATCHES:
@@ -281,9 +284,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "No land route to this place"
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
 		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
-	if choice=="search":
-		s.mission.scout=-1
-		offer_scout(town,town.Hiring.new(s))
+	if choice=="search":s.mission.porter=true
 	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
 	return ""
 
@@ -298,6 +299,7 @@ static func offer_scout(town,pool) -> void:
 
 static func progress(s:Dictionary) -> String:
 	var m:Dictionary=s.mission
+	if m.has("porter") or m.has("former_scout"):return status(m)
 	if m.get("scout",-1)<0:
 		return "Waiting for a bow" if preload("residents.gd").unclaimed(s,"bow")<=0 else "Waiting for a free resident"
 	var p:Dictionary=s.people[m.scout]
@@ -522,14 +524,17 @@ static func valid(s: Dictionary) -> bool:
 	var e: Dictionary = s.landmarks[m.cell]
 	if not Watch.incoming(s,m.post).is_empty():
 		return false
-	if not b.has("beds") or b.closing or not b.ready or e.found < 0:
+	if m.has("porter"):
+		if not is_same(m.porter,true) or m.post!=G.HOME or m.get("choice")!="search" or m.has("former_scout"):return false
+	elif not b.has("beds"):return false
+	if b.closing or not b.ready or e.found < 0:
 		return false
 	if not m.get("choice") is String or not allowed(e,m.choice):
 		return false
 	if not m.get("stage") in STAGES or not m.get("elapsed") is int or m.elapsed < 0:
 		return false
 	if m.has("former_scout") and (m.choice!="search" or m.has("scout") or m.stage=="packing" or not is_same(m.former_scout,true)):return false
-	if m.has("scout")!=(m.choice=="search" and not m.has("former_scout")):return false
+	if m.has("scout")!=(m.choice=="search" and not m.has("former_scout") and not m.has("porter")):return false
 	if m.has("hall")!=(m.stage=="delivery"):return false
 	if m.stage=="delivery" and (not m.has("scout") or not m.hall is int or not G.hall(s,m.hall)):return false
 	if m.has("paired") and (m.choice!="battle" or not m.paired is bool or not m.paired):return false
@@ -540,7 +545,7 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("crew") is Array or (m.choice in MATCHES) == m.crew.is_empty():
 		return false
-	if m.choice!="battle" and Watch.roster(s,m.post).size() <= m.crew.size():
+	if not m.has("porter") and m.choice!="battle" and Watch.roster(s,m.post).size() <= m.crew.size():
 		return false
 	for id in m.crew:
 		if not id is int or id < 0 or id >= s.guards.size() or m.crew.count(id) != 1:

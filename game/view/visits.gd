@@ -147,9 +147,9 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		var home: bool = m.stage == "back"
 		var laden: bool = home or m.choice == "offer"
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
-		Pen.person(on,s.culture,3 if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
+		Pen.person(on,s.culture,(0 if m.has("porter") else 3) if m.choice=="search" else 2,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
 		if laden:
-			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,3 if m.choice=="search" else 2)
+			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,(0 if m.has("porter") else 3) if m.choice=="search" else 2)
 
 	if index==0 and m.stage=="back" and Party.success(m):
 		var id: int = s.landmarks[m.cell].id
@@ -178,12 +178,12 @@ static func _meeting(on, p: Vector2, m: Dictionary) -> void:
 	if m.choice=="search":
 		var dig := p+Vector2(-20,11)
 		if t<1.9:
-			Pen.person(on,s.culture,3,0,Pen.Pose.STRIKE,f,dig)
+			Pen.person(on,s.culture,0 if m.has("porter") else 3,0,Pen.Pose.STRIKE,f,dig)
 			Work.mallet(on,dig,t,1)
 			if f>=4:
 				Work.cloud(on,dig+Vector2(12,-13),t,SUN,true)
 		else:
-			Pen.person(on,s.culture,3,0,Pen.Pose.GREET,f,dig)
+			Pen.person(on,s.culture,0 if m.has("porter") else 3,0,Pen.Pose.GREET,f,dig)
 	elif m.choice=="offer":
 		var step := 37-21*smoothstep(0,2,t)+12*smoothstep(4,6,t)
 		Pen.person(on,s.culture,2,0,Pen.Pose.GREET,f,p+Vector2(-step,26))

@@ -74,7 +74,9 @@ func view(game, target: int) -> void:
 		if sim.s.mission.cell == cell:
 			departure(sim,sim.s.mission.post)
 		return
-	if e.resolved >= 0 and e.id<Atlas.CULTURE:
+	if e.id<Atlas.CULTURE and e.found>=0:
+		if e.resolved<0:post=G.HOME
+		posts=[]
 		return
 	if e.found>=0 and e.resolved<0 and e.id>=Atlas.CULTURE:
 		force=Party.army(sim,cell)

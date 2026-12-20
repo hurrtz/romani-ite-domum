@@ -124,7 +124,7 @@ func migrate(envelope: Dictionary) -> bool:
 			# worker already at a workplace completes that assignment.
 			if not Settlement.valid(town,true):return false
 			# Already-departed scouts in earlier versions have no household.
-			if town.mission.get("choice")=="search" and not town.mission.has("scout"):
+			if town.mission.get("choice")=="search" and not town.mission.has("scout") and not town.mission.has("porter"):
 				if town.mission.stage=="packing":town.mission.scout=-1
 				else:town.mission.former_scout=true
 			for lane in town.carriers:

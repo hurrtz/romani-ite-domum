@@ -84,8 +84,8 @@ func copied():
 func complete() -> void:
 	var s:Dictionary=town.s
 	var trip:Dictionary=s.mission
-	assert(trip.route[1]==town.front(post) and Party.passage(s,trip))
-	assert(town.remove_road(trip.route[1]).begins_with("Wait for the expedition"))
+	assert(trip.route[1]==town.front(trip.post) and Party.passage(s,trip))
+	assert(town.remove_road(trip.route[1])!="")
 	for site in trip.route.slice(1,-1):
 		assert(not s.sites.has(site))
 		if town.site_issue(site,"house",false)=="":assert(town.can_build(site,"house",false)=="Wait for the party to return")
@@ -118,7 +118,7 @@ func explore() -> void:
 		assert(Party.begin(town,cell,post,"offer") != "")
 		# A road closure after the post must not invalidate an expedition
 		# that starts before the last carrier on that road has gone home.
-		var path:=Party.route(town.s,post,cell)
+		var path:=Party.route(town.s,G.HOME,cell)
 		# A longer spur can share the first edge of the approach.
 		# Use the departure beyond the last shared link.
 		town.closing={"links":{G.edge(path[-2],path[-1]):true},"cells":{},"disconnected":{}}
@@ -126,7 +126,7 @@ func explore() -> void:
 		assert(Party.begin(town,cell,post,"search")=="Wait for the road to clear")
 		town.closing={}
 		assert(Party.begin(town,cell,post,"search") == "")
-		assert(town.retire(post) != "")
+		assert(town.s.mission.post==G.HOME and town.s.mission.porter)
 		assert(Party.begin(town,cell,post,"search") != "")
 		complete()
 		assert(town.relics.has(id) and town.s.report.result == "search")

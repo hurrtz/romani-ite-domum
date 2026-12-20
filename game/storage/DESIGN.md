@@ -129,7 +129,7 @@ A pre-v9 Large island keeps `original_coast`. This also applies to authored Larg
 
 ## Version 11
 
-**Decision · 2026-12-18.** Match a [recovery order](../interface/recovery_test.gd) to one scout and to the final return path with a bow. For earlier games, requeue a packing order. Mark an already departed historical party to finish without assigning a resident in the field. Earlier deposits belong to the founding Hall.
+**Decision · 2026-12-18.** Match a legacy recovery order to one scout and to the final return path with a bow. For earlier games, requeue a packing order. Mark an already departed historical party to finish without assigning a resident in the field. Earlier deposits belong to the founding Hall. **Decision · 2026-12-20.** A new [recovery order](../interface/recovery_test.gd) marked `porter` is a direct round trip through the founding Hall flag with no household or bow. Reject mixed markers and false origins.
 
 **Decision · 2026-12-18.** A road's quota is now a mule limit. Versions through ten reset to automatic. Keep the optional former team only until the outstanding lift finishes and surplus people walk back. The first mule and its pair of loads retain their fields. Additional assigned animals, the ones present at dispatch and their waybills are separate arrays. Reject duplicate claims, unmatched moving animals, invalid pickup groups and loads exceeding actual capacity. [Test delivery, removal, split and restoration](../core/convoy_test.gd).
 
