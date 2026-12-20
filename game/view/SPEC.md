@@ -40,7 +40,7 @@ At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepf
 
 At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
 
-Let the stonecutter walk from the sill to reachable granite. Face the stone for four hammer blows, then carry the slab in both hands and set it in the sling at the yard. Let the crane take the strain, swing and lower the same block onto the timber platform. Show every stone still waiting to leave the yard in its own place. The selected worker stays in view on the trail. Cut the largest shelves away first and show the same remaining rock on the chart. The final block leaves clear ground.
+Let the stonecutter walk from the sill to reachable granite. Face the stone for four pickaxe strikes, then carry the slab in both hands and set it in the sling at the yard. Let the crane take the strain, swing and lower the same block onto the timber platform. Show every stone still waiting to leave the yard in its own place. The selected worker stays in view on the trail. Cut the largest shelves away first and show the same remaining rock on the chart. The final block leaves clear ground.
 
 At the lodge the worker leaves through the doorway, follows the saved path, steps clear as the crown falls, removes branches and carries the trimmed timber in both hands to the rack at the doorway flag. Display the real stock at the rack. Leave clear ground where the tree stood. Send the cutter back to the sill after the log is on the rack. Show the forester carrying a new sapling to a meadow or clearing. At the plot, turn the earth, set the tree and water it. The tree grows where the worker set it. Follow the selected cutter or forester away from the door in close-up. Moving the view by hand releases the camera. Each woodland plot has one visible tree. Soften any foreground branches that would cover a close-up of a building, a crew or a party. Use the actual size of each growing tree.
 
@@ -162,3 +162,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## On the road
 
 **Decision · 2026-12-20.** A lone idle porter stands on the road centreline, halfway between its flags or the flag and the entrance. Leave directly for the next pickup while there is work. A resting pack animal can stand alongside.
+
+## Breaking a slab
+
+**Decision · 2026-12-20.** Use the [stonecutter’s pick](quarry.gd) in the working hand. Keep a single shaft length through the swing. Chips leave the point that lands on the seam. [Check both sides at contact](quarry_test.gd) as well as the handoff to the sling.

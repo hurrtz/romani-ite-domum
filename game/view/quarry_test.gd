@@ -42,8 +42,9 @@ func inspect_job(sim,cell:int) -> void:
 			var delta:=G.pos(face)-p
 			assert(delta.x*act.facing.x>0)
 			if act.frame==5:
-				var hammer:=p+Vector2(act.facing.x*16,-13)
-				assert(hammer.distance_to(G.pos(face))<1.6)
+				var pick:=Quarry.pick_points(p,act.frame,int(act.facing.x),Pen.Frames.SMALL)
+				assert(pick[3].distance_to(G.pos(face))<2.,str([pick,G.pos(face)]))
+				assert(pick[1].distance_to(G.pos(face))>3.)
 				aim+=1
 		if act.phase>=Quarry.HAUL and act.phase<Quarry.FASTEN:
 			assert(act.pose==Pen.Pose.LADEN)
