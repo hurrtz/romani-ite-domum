@@ -133,7 +133,11 @@ static func choose(town, cell: int) -> Array:
 		if town.crossings.has(plot) or hut.get("avoid_plot")==plot:continue
 		if s.stumps.has(plot):
 			if s.stumps[plot]==0 or s.tick-s.stumps[plot]>=CLEAR_FOR:ripe.append(plot)
-		elif policy==Policy.AUTOMATIC:vacant.append(plot)
+		elif policy==Policy.AUTOMATIC:
+			# New woodland leaves the ring around buildings open for
+			# fields and approaches. Marking and renewal take priority.
+			if not G.ROADS.any(func(d):return s.sites.has(plot+d)):
+				vacant.append(plot)
 	if plantings>=NEW_GROVE:vacant.clear()
 	if not ripe and not vacant:return []
 	var busy:={}
@@ -161,7 +165,7 @@ static func choose(town, cell: int) -> Array:
 				break
 		for d in G.STEPS:
 			if s.land.get(plot+d)=="tree":score+=6
-			if s.roads.has(plot+d) or s.sites.has(plot+d):score-=12
+			if s.roads.has(plot+d):score-=12
 		if score>high:
 			high=score
 			best=trails[plot]

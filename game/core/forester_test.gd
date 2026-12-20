@@ -33,6 +33,13 @@ func _init() -> void:
 	assert(Trees.order(sim,spot,plot).contains("mineral"))
 	assert(Trees.choose(sim,spot).is_empty())
 	sim.veins=natural_veins
+	var automatic:=Trees.choose(sim,spot)
+	assert(automatic)
+	for d in G.ROADS:assert(not sim.s.sites.has(automatic.back()+d))
+	var land:=sim.open_land
+	sim.open_land={plot:true}
+	assert(Trees.choose(sim,spot).is_empty())
+	sim.open_land=land
 	assert(Trees.order(sim,spot,plot)=="")
 	assert(Trees.order(sim,spot,plot)!="")
 	assert(not sim.road_point(plot) and sim.can_build(plot,"house")=="Marked for planting")
