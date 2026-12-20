@@ -5,7 +5,20 @@ const Fauna = preload("fauna.gd")
 func run() -> void:
 	start()
 	game.hidden_ui=true
-	assert(Fauna.GAME.get_size()==Fauna.SIZE*Vector2(32,24))
+	assert(Fauna.GAME.get_size()==Fauna.SIZE*Vector2(32,30))
+	for turn in 4:
+		Fauna.Lens.turn=turn
+		for d in G.STEPS:
+			var a:={"home":G.HOME,"from":G.HOME,"cell":G.HOME+d,"left":0,"arrived":18,"kind":0}
+			var last_foot:=Vector2.ZERO
+			for i in 11:
+				var shot:=Fauna.motion(a,18.*i/64.)
+				assert(shot.frame==i)
+				var axis:=Vector2(-1 if shot.flip else 1,-.5 if shot.away else .5)
+				var foot:Vector2=shot.pos+axis*(5-i)
+				if i:assert(foot.is_equal_approx(last_foot))
+				last_foot=foot
+	Fauna.Lens.turn=0
 	assert(preload("husbandry.gd").ANIMALS.get_size()==Vector2(128*8,128*10))
 	game.magnification=3.2
 	var s: Dictionary=game.sim.s

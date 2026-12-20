@@ -263,3 +263,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## Families and stands
 
 **Decision · 2026-12-20.** [Grove](grove.gd) chooses a core species and two companions per island. Sample the nearest jittered patch centre on an unrotated five-plot grid. A second seed supplies individual form, occasional local exceptions and the shape of the bush. A terrain edit, snowfall or camera rotation cannot move a stand. See [the habitat survey](stands_test.gd).
+
+## Wildlife on the projected ground
+
+**Decision · 2026-12-20.** Measure a [roaming step](fauna.gd) in the camera bearing, with a different contact path for travel towards and away from the viewer. Stags and hinds take four strides and hares bound three times on a crossing. [The drawings](../../artwork/wildlife.mjs) pull a planted hoof back by the projected distance of one frame. Sixteen poses retain a little rounding. Keep the hunter’s running row separate. Offset browsing by the home plot so the herd does not bow in unison. The [crossing checks](fauna_test.gd) follow every bearing and a saved herd.
