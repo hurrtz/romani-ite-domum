@@ -34,7 +34,7 @@ func route_choice() -> void:
 func pace(sim,first:int,last:int,forward:bool,load:bool,mule:bool) -> float:
 	var line:=[first,last]
 	var pickup:=int((not forward) if load else forward)
-	var p:={"line":line,"wait":0,"loaded":load,"job":0,"called":0,"mule":mule,"badge":0,
+	var p:={"line":line,"wait":0,"loaded":load,"job":0,"called":0,"mule":mule,"badge":0,"staff":[] if mule else [sim.s.people.keys().front()],
 		"position":.40 if forward else .60,"forward":forward}
 	sim.s.freight[0]={"good":"log","from":line.front(),"aboard":true,"path":line,"cursor":pickup}
 	Relay.move_hand(sim,p,sim.STEP*Relay.SPEED)
