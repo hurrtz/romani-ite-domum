@@ -47,13 +47,14 @@ func run() -> void:
 		else:press(KEY_1+rate-1,true)
 		assert(game.speed==rate)
 		var frames:=60 if rate!=2 else 120
-		for i in frames:
+		for i in 3*frames:
 			game._process(1.0/frames)
 		tick+=5*rate
 		for i in 5*rate:expected.advance()
 		assert(town.s.tick==tick and town.rival.s.tick==tick)
 		assert(town.s==expected.s and absf(game.accumulator)<1e-8)
-	game._process(.1)
+	game._process(.15)
+	game._process(.15)
 	assert(town.s.tick==tick and is_equal_approx(game.accumulator,.05))
 	game.act("pause")
 	game._process(.2)
@@ -62,7 +63,7 @@ func run() -> void:
 	game._process(.2)
 	assert(town.s.tick==tick and is_equal_approx(game.accumulator,.05))
 	game.act("close")
-	game._process(.025)
+	game._process(.075)
 	assert(town.s.tick==tick+1 and game.accumulator<1e-8)
 	press(KEY_P)
 	press(KEY_P)

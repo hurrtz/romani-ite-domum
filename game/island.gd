@@ -30,7 +30,7 @@ const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
-const GAME_SECONDS_PER_SECOND := .5
+const GAME_SECONDS_PER_SECOND := 1./preload("core/calendar.gd").REAL_SECONDS
 
 var selling := Selling.new()
 var inquiry := Inquiries.new()

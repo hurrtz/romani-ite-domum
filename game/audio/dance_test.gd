@@ -32,9 +32,9 @@ func run() -> void:
 			await frame("tempo"+str(speed))
 			var tune: AudioStreamMP3=Dance.TUNES[guest][speed]
 			var rate: float=speed*game.GAME_SECONDS_PER_SECOND
-			assert(absf(tune.get_length()-Fair.SECONDS/rate)<.08 and not tune.loop)
+			assert(absf(tune.get_length()-Fair.SECONDS/(rate*Dance.VERSES))<.08 and not tune.loop)
 			assert(solo.stream==tune and solo.playing and solo.pitch_scale==1.)
-			var target: float=(sim.s.sites[site].progress+game.accumulator)/rate
+			var target: float=fposmod(sim.s.sites[site].progress+game.accumulator,20./3.)/rate
 			assert(absf(solo.get_playback_position()-target)<.24,str([target,solo.get_playback_position()]))
 		sound.narrator.clear()
 		for i in 35:sound.mix_frame(.04,false,false)
@@ -66,7 +66,8 @@ func run() -> void:
 		other.restore(bytes_to_var(var_to_bytes(sim.s)))
 		game.replace_game(other,game.center,2.)
 		await frame("loaded")
-		assert(solo.playing and solo.get_playback_position()>15.)
+		var resumed:=fposmod((other.s.sites[site].progress+game.accumulator)*6.,40.)
+		assert(solo.playing and absf(solo.get_playback_position()-resumed)<.24,str([resumed,solo.get_playback_position()]))
 		game.modal="menu"
 		await frame("reading")
 		assert(not solo.playing)
@@ -76,5 +77,5 @@ func run() -> void:
 		assert(Plan.Shift.until(other,func():return not other.s.has("fair"),205))
 		await frame("done")
 		assert(not solo.playing and sound.track==guest)
-	print("PASS 12 arrangements keep pitch, position, regional tune and speech priority on speed changes, muting, camera travel and reload")
+	print("PASS 24 arrangements and three verses keep pitch, position, regional tune and speech priority on speed changes, muting, camera travel and reload")
 	await finish()

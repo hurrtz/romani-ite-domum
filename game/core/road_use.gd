@@ -1,9 +1,10 @@
 extends RefCounted
 
 const G=preload("grid.gd")
-# 6,000 reference frames × 50 ms × 5 simulation ticks per real second.
-const WINDOW:=1500
-const TARGET:=1200
+const Calendar=preload("calendar.gd")
+# 6,000 reference frames × 50 ms, sampled at the ordinary clock rate.
+const WINDOW:=int(300*Calendar.HZ/Calendar.REAL_SECONDS)
+const TARGET:=int(WINDOW*.8)
 const SAMPLES:=4
 
 static func valid(value:Variant) -> bool:

@@ -233,13 +233,13 @@ function crowd(style,flag){
 }
 // Baseline for this study. Crossing an eastbound link (128 world
 // units) takes 14 ticks on flat dirt before the carrier's 1.35 pace
-// multiplier. The 1× clock advances five ticks per real second.
+// multiplier. The former clock advanced five ticks per second. The current one takes three seconds for five ticks.
 const roadSpeed=128*1.6*1.35*5/14,roadStride=38*1.6
 function paceTest(style){
   const west=+$('face').value===5,loaded=$('action').value==='carry'
   const spans=(rises(style)?data.strides:data.priorStrides).map(n=>n*.6)
   const rates=values=>[...new Set(values.sort((a,b)=>a-b).map(n=>n.toFixed(1)))].join('–')
-  const rows=[['Study pace',33,spans],['Current 1×',roadSpeed,[roadStride]],['Feet matched at 1×',roadSpeed,spans]]
+  const rows=[['Study pace',33,spans],['Previous 1×',roadSpeed,[roadStride]],['Current 1×',roadSpeed/3,spans]]
   const start=216,span=966
   for(const [j,[title,speed,cycles]] of rows.entries()){
     const top=85*j,ground=top+60,travel=time*speed/1000
@@ -403,7 +403,7 @@ for(const id of ['old','fresh'])$(id).onclick=()=>{press('old',id==='old');press
 function stage(busy,pace=false){
   press('pace',pace);press('crossing',busy);press('delivery',!busy&&!pace)
   $('sceneNote').textContent=pace?'Level dirt road · Watch where each heel lands':busy?'Three carriers among nine neighbours':'Staged street at default map scale'
-  $('town').setAttribute('aria-label',pace?'Three rows compare walking at study pace, current travel speed and current speed with quicker steps.':
+  $('town').setAttribute('aria-label',pace?'Three rows compare the study, previous speed and current 1×':
     busy?'Three carriers pass nine neighbours at a crossing.':'Three carriers deliver goods between flags.')
   background();draw()
 }

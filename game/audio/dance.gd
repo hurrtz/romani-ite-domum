@@ -4,6 +4,7 @@ const Lens=preload("../view/lens.gd")
 
 const Fair=preload("../core/fair.gd")
 const G=Fair.G
+const VERSES:=3
 const TUNES:=[
 	{1:preload("dances/guild1.mp3"),2:preload("dances/guild2.mp3"),3:preload("dances/guild3.mp3"),4:preload("dances/guild4.mp3"),5:preload("dances/guild5.mp3"),6:preload("dances/guild6.mp3")},
 	{1:preload("dances/dyers1.mp3"),2:preload("dances/dyers2.mp3"),3:preload("dances/dyers3.mp3"),4:preload("dances/dyers4.mp3"),5:preload("dances/dyers5.mp3"),6:preload("dances/dyers6.mp3")},
@@ -32,8 +33,9 @@ func listen(town, speed: int, step_rate: float, between: float, center: Vector2,
 	distance=smoothstep(.22,.56,edge)
 	guest=f.guest
 	var tune: AudioStreamMP3=TUNES[guest][speed]
-	var time: float=(b.progress+between)/(speed*step_rate)
-	if time>=tune.get_length()-.035:
+	var elapsed:float=b.progress+between
+	var time:=fposmod(elapsed,float(Fair.SECONDS)/VERSES)/(speed*step_rate)
+	if elapsed>=Fair.SECONDS or time>=tune.get_length()-.035:
 		stop()
 		return
 	# On slow frames the simulation caps catch-up time. Correct drift
