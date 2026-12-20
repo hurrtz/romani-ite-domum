@@ -74,7 +74,7 @@ static func way(a: Vector2, b: Vector2, t: float) -> Vector2:
 func draw(on, origin: Vector2, port: int, culture: int) -> void:
 	var game = on.game
 	var journal = game.journal
-	var clock: float = game.welcome.clock
+	var clock: float = game.campaign.clock
 	on.draw_texture_rect(Paper,Rect2(origin,Vector2(584,604)),false)
 	while islands.size()<PORTS.size():
 		islands.append(draw_island(islands.size()))

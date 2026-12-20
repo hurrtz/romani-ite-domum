@@ -373,6 +373,8 @@ func _process(delta: float) -> void:
 	var size := get_viewport_rect().size
 	if modal=="new":
 		free_play.clock += delta
+	elif modal=="campaign":
+		campaign.clock += delta
 	if front:
 		daybreak.render(size)
 		sound.dance.stop()

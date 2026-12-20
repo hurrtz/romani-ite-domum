@@ -9,6 +9,7 @@ const INK := Color("472728")
 const OCHRE := Color("824121")
 const LAST := 4
 var chart := Chart.new()
+var clock := 0.
 var port := 0
 var pilot := 0
 var reply := false
