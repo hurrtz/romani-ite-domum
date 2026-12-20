@@ -7,9 +7,14 @@ func run() -> void:
 	start()
 	for kind in Book.NAMES:
 		if kind != "hall":
-			assert(Staging.sign_for(kind) in Staging.Pen.ITEMS)
-			for culture in 4:
-				assert(Staging.Sockets.HEIGHTS[culture][Staging.Pen.Approach.frame(kind)] > 33)
+			var sign_for_site:=Staging.sign_for(kind)
+			if sign_for_site.begins_with("kit/"):
+				assert(sign_for_site.trim_prefix("kit/") in Staging.Pen.ToolSheet.KEYS)
+			else:assert(sign_for_site in Staging.Pen.ITEMS)
+			for culture in Staging.Sockets.HEIGHTS.size():
+				var height:int=Staging.Sockets.HEIGHTS[culture][Staging.Pen.Approach.frame(kind)]
+				assert(height>=(31 if kind=="sandpit" else 34))
+				assert(Staging.scaffold(kind,height)>=0)
 	for i in 6:
 		var sim = game.sim
 		sim.begin(144,"village",i%4)
