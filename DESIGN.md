@@ -36,7 +36,7 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 | 2026-12-16 | Separate deterministic simulation and visual time | Allows pause, fast-forward and reproducible headless playthroughs. Actors need interpolation between ticks. |
 | 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |
 
-**Decision · 2026-12-17.** Scale the real time entering the [fixed-step accumulator](game/island.gd) by one half. Preserve the ten steps in a game second, work recipes, transport times, old saves and interpolation. Keep autosave, input and speech on wall time. The [clock test](game/interface/tempo_test.gd) compares identical worlds, both islands and fractional time across speed changes.
+**Decision · 2026-12-20.** Scale the real time entering the [fixed-step accumulator](game/island.gd) by one sixth to match the study walk. Share that conversion with road wear through the [calendar](game/core/calendar.gd). Preserve the ten steps in a game second, work recipes, transport times, old saves and interpolation. Keep autosave, input and speech on wall time. The [clock test](game/interface/tempo_test.gd) compares identical worlds, both islands and fractional time across speed changes.
 
 **Decision · 2026-12-17.** The stored orientation of a building selects its single road connection. Use that same entrance for previews, routing and painting. Model a final walk through that entrance as part of the current delivery. Keep occupation of a relay place tied to an actual handoff. Preserve the direction of travel at a turn when placing people and goods.
 
