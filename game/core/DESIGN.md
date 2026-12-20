@@ -355,3 +355,7 @@ The [hunter exercise](../interface/gamekeeper_test.gd) explicitly enables an aut
 ## Waiting on a road
 
 **Decision · 2026-12-20.** [Posts](posts.gd) keeps the integer station for dispatch and saves. When the carrier is idle, start the next walk at half the total ground distance across all links. Count diagonals at their actual length and include a leading doorway in the track index. A [reserved turn](turnaround_test.gd) starts at its flag instead. This lets a short spur start between the two ends without changing the route graph.
+
+## Supply choices on the long island run
+
+**Decision · 2026-12-20.** Give the [scripted player](../tests/full_town.gd) early sawmill priority. Release it once the armoury district is placed so charcoal can feed the forges. The Torc Kindred had twelve guards at the 63,000-step deadline with normal lumber allocation. A player can make this choice at the sawmill. Keep the same stock, deadline and eleven recruits for every culture. The [full run](../tests/unification_test.gd) covers nine caravans per culture.

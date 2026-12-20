@@ -11,6 +11,10 @@ static func play(origin: int) -> RefCounted:
 	var sim := Town.new()
 	sim.begin(144,"village",origin)
 	Plan.start(sim)
+	# Secure planks for the first workshops before competing for logs
+	# with the charcoal burner. Release priority once the forges open.
+	var saw: Dictionary = sim.s.sites[sim.of_kind("saw")]
+	saw.priority = true
 	var stage := 0
 	var last := -1
 	var victories:={}
@@ -20,6 +24,7 @@ static func play(origin: int) -> RefCounted:
 		if i%10 != 0:
 			continue
 		Plan.expand(sim)
+		if sim.of_kind("armourer")>=0:saw.priority=false
 		if sim.s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
 			if sim.s.mission.choice=="battle":
 				for id in sim.s.mission.crew:victories[id]=victories.get(id,0)+1
