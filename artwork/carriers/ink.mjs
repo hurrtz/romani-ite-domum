@@ -35,6 +35,10 @@ const across=[-W,-1,1,W]
 // Each map pixel can span two source pixels at the default zoom.
 const outer=[-W-1,-W+1,W-1,W+1,-2,2,2*W]
 const leg=part=>part===6||part===7
+// Map costume groups to the surfaces that need a separate edge.
+// Skip the head (-1). Cloth (0), legs (1,2) and arms (3,4) can overlap.
+// Each sleeve and its forearm share one surface across the elbow.
+const surface=[0,0,0,0,-1,-1,1,2,3,4,3,4,0,0]
 
 export class Ink {
   constructor(){
@@ -115,8 +119,8 @@ export class Ink {
       prev=ring
     }
   }
-  // Only the silhouette gets black ink. Interior lines belong to the surface
-  // behind the overlap, leaving little things like fingers intact.
+  // Place overlap lines on the surface behind the edge so the nearer
+  // fingers, sleeves and boots retain their full colour width.
   stamp(sheet,layer,dy=0){
     const {z,part,colour,shadow}=this
     const flip=sheet.flip
@@ -138,9 +142,25 @@ export class Ink {
       }else if(leg(part[i])&&!part[i+W]){
         c=0x000000
       }else{
+        const back=surface[part[i]]
         for(const d of across){
-          const j=i+d
-          if(part[j]!==part[i]&&z[j]>z[i]+2.7){c=shadow[i];break}
+          const j=i+d,front=surface[part[j]]
+          if(part[j]===part[i]||z[j]<=z[i]+1.5)continue
+          if(back>=0&&front>=0&&back!==front){
+            if(z[j]>z[k])k=j
+          }else if(z[j]>z[i]+2.7)c=shadow[i]
+        }
+        // Keep the edge with the limb, even at the hem where the cloth
+        // is in front. Only a hand in front takes ink onto the cargo.
+        if(k!==i){
+          c=0x000000
+          if(surface[part[k]]===0)k=i
+        }else if(back===0)for(const d of across){
+          const j=i+d*2
+          if(part[i+d]===part[i]&&surface[part[j]]>=3&&z[j]>z[i+d]+1.5){
+            c=(colour[i]>>1)&0x7f7f7f
+            break
+          }
         }
       }
       if(layer&&!layer.includes(part[k]))continue
