@@ -154,13 +154,13 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 ## The island council
 
-The charter and the race have separate endings from exploration. Every new island has three buried caches and settlements of three of the other four peoples, the next three in the order of the communities. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. Send parties from a garrison that covers the landmark.
+The charter and the race have separate endings from exploration. Every new island has three buried caches and settlements of three of the other four peoples, the next three in the order of the communities. The council gives compass directions. Scout a landmark or extend a staffed border to reveal its name, rewards and exact position. A revealed landmark stays known when the border retreats. An envoy, caravan or games team needs a garrison covering the landmark. Battle has its own wider muster.
 
 | Journey | Cost | Result |
 | --- | --- | --- |
-| Search | A resident fetches a bow at the Hall, visits the garrison and searches the cache. | Walk the chest from the post to the Hall. Only delivery activates the relic, supplies and cleared plot. Return the bow and go home. |
+| Search | The founding Hall sends an ordinary carrier directly to the cache. | The same carrier walks back with the chest. Only delivery activates the relic, supplies and cleared plot. |
 | Persuade | Deliver the community's requested gifts to the departure post | The community joins and shares its specialties. A new guard accompanies the envoy home, keeping their own name and colours while serving the island. |
-| Battle | One pack of provisions per participant. Choose the guards or take the most experienced ones. One sentry stays behind. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
+| Battle | One pack of provisions per participant. Select any number from the pooled roster. Each post packs its own provisions. Taking the final guard exposes that post. | Win three rounds to unite the towns and earn four experience points per participant. A defeat spends the packs without awarding experience. Try again or send gifts. |
 
 Only one journey runs at a time. Cancel during packing to return goods. Parties already in the field finish their journey. Both routes to unification bring a relic and supplies home. Each landmark pays once. Unite all three neighbours for the council's seal.
 

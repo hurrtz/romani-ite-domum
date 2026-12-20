@@ -81,6 +81,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 - Each working road section has one carrier from a home. A visible stack at a flag represents actual cargo waiting to change hands. Busy roads develop stone surfaces and attract pack mules.
 - Follow a tree from a living grove to a trimmed log and on to a sawmill. Workshop motion must track work and inputs, including brewing and tanning.
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
+- **Decision · 2026-12-20.** Battle draws on every nearby connected garrison with a walkable approach. Choose the size and individual soldiers, even the last defender. An empty post is exposed until reinforced. Friendly games still require one sentry. A discovered cache requires only an ordinary carrier walking from the founding Hall and back.
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. A victory advances each participant. A 45-second drill spends a single coin to promote one guard from each eligible rank present. Let the player send an experienced guard to a new frontier without abandoning the old one.
 - Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control voices, effects and music independently.
 

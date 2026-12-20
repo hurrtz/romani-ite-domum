@@ -55,7 +55,7 @@ Choose **Change of watch** to exchange a guard on duty with someone waiting at t
 
 ## Council
 
-Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and the sentry requirement. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
+Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and exposure of empty posts. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
 
 **Decision · 2026-12-16.** Visiting another island is read-only. Keep orders unavailable there, including keyboard commands and landmarks. The [Council walkthrough](council_test.gd) follows a rumour, places a post, opens a cache from the map, follows both types of mission and exercises the visitor restriction.
 
@@ -89,7 +89,7 @@ Open or dismiss the chart with M. The corner map also has an M button. While the
 
 ## Expedition review
 
-Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any guard from the departure post. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Refuse selection of the last sentry. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
+Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any eligible guard across all nearby posts. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Warn about empty posts. Restrict the last sentry only in games. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
 
 ## Partners
 

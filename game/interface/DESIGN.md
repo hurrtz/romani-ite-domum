@@ -71,7 +71,7 @@ flowchart LR
 
 **Decision · 2026-12-18.** The Hall's [Relics tab](inspection.gd) uses the receiving Hall on each completed discovery. Keep its selection independent from the common goods shelf. Display the real resident or tool shortage in Council. Route party tracking through the worker's final walk and switch to the [treasury](treasury.gd) for an exhibit.
 
-**Decision · 2026-12-16.** Use a fixed display order in [expedition review](muster.gd) and keep the selected IDs at the front of a separate list. This prevents a second click on a row from selecting a different guard as the player makes changes. Only the committed list persists. Test the final sentry, an empty party, the default roster, a custom selection and individual experience in the [council walkthrough](council_test.gd).
+**Decision · 2026-12-16.** Use a fixed display order in [expedition review](muster.gd) and keep the selected IDs at the front of a separate list. This prevents a second click on a row from selecting a different guard as the player makes changes. Only the committed list persists. **Decision · 2026-12-20.** Page pooled companies seven at a time, showing home station and exposed posts. Test the final sentry, an empty party, the default roster, a custom selection and individual experience in the [council walkthrough](council_test.gd).
 
 **Decision · 2026-12-17.** [The stock panel](pages.gd) and [production map](recipes.gd) use the same preferred source. Begin from an existing producer if available. A workshop link prefers its own recipe. For each dependency, choose an available producer. Keep the list of workshops specific to the source under inspection and supply totals island-wide. Show an alternative with a named button.
 
