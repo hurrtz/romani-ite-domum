@@ -156,3 +156,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Exposed garrisons
 
 **Decision · 2026-12-20.** Show capture warnings before sending the last soldier. An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. Put catapult construction, current supply and readiness beside the garrison controls.
+
+## Destroy
+
+**Decision · 2026-12-20.** Name the destructive action and warn about the unusable plot before confirming. Clicking embers reports how long until the ground clears. A building flag also names the buildings it will destroy.

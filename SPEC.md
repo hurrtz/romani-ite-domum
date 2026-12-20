@@ -164,3 +164,7 @@ For a longer game, connect more local businesses to the five communities. Make p
 Start the first chapter in a guided village. Begin the second with a Hall and a founding home. Open later chapters in established districts to avoid repeating the same early building work. Make it possible to finish peacefully. Save chapter results independently of the current island and keep earlier progress when replaying.
 
 **Decision · 2026-12-18.** Occupation is visible at street scale. A staffed site must show the job, the preparations between batches, or the real worker out on assignment. Extend the [activity check](game/view/occupied_test.gd) when adding a role or building. Show a household's quiet hours only when someone is home.
+
+## Fire and clearance
+
+**Decision · 2026-12-20.** Destroy removes a building from service and from the scene at once. A burning plot takes two minutes to burn down, then three to cool at normal speed. Respect active trips, guarded land and the last home. Cancelling untouched ground leaves no wreckage.
