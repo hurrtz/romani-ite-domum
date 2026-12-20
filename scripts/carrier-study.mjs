@@ -17,7 +17,7 @@ import {poses} from '../artwork/identity.mjs'
 const root=resolve('.'),out=join(root,'logs/carriers')
 mkdirSync(out,{recursive:true})
 const scratch=mkdtempSync(join(out,'sheets-'))
-const before=process.argv[2]||'ee322d83'
+const before=process.argv[2]||'322e9ad8'
 const lastMoves=execFileSync('git',['show',before+':game/art/holds.gd'],{encoding:'utf8'}).includes('AURELIA_STEP_Y')
 const art=file=>join(root,'game/art',file)
 const ids=[0,1,2],slots=[1,0,3]
@@ -92,7 +92,7 @@ try{
   checkForge(forge)
   save('smithNew',forge)
   // The two comparison forge cycles only existed in the offline studies.
-  assets.smithOld=encode(readFileSync(join(root,'artwork/carriers/ee322d83-forge.png')))
+  assets.smithOld=encode(readFileSync(join(root,'artwork/carriers/322e9ad8-forge.png')))
   assets.smithFirst=encode(readFileSync(join(root,'artwork/carriers/first-forge.png')))
   // Only the earliest poses use the unmodified rig's foot plants.
   const priorStrides=ids.map(id=>{
