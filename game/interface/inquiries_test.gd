@@ -80,7 +80,7 @@ func run() -> void:
 	await frame("again")
 	hit("choose/foundry")
 	assert(game.modal=="" and game.tool=="build" and game.kind=="foundry")
-	# A working route with seven stages from a citadel through toolmaking.
+	# A working route with six stages from a citadel through smelting.
 	# Current stock deliberately empty so every input has to be traced.
 	town.begin(144,"village")
 	s=town.s
@@ -97,10 +97,10 @@ func run() -> void:
 	game.act("inspect/"+str(fort))
 	press(KEY_K)
 	await frame("suppliers")
-	hit("input/3")
+	hit("input/2")
 	await frame("raw")
 	check()
-	assert(game.inquiry.first==0 and game.inquiry.rows[3].steps.size()==6)
+	assert(game.inquiry.first==0 and game.inquiry.rows[2].good=="iron" and game.inquiry.rows[2].steps.size()==5,str(game.inquiry.rows[2]))
 	hit("inspect/%d"%G.at(2,0))
 	assert(game.selected==G.at(2,0) and game.modal=="")
 	s.sites[G.at(-2,0)].paused=true
