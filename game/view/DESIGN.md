@@ -291,3 +291,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 ## One approach for all doors
 
 **Decision · 2026-12-20.** The [entrance test](lanes_test.gd) follows a carrier and an unattended mule through each measured doorway in four camera bearings. Advance from the actual cargo position to the sill on every sample. Open fully before the last 40% of the step, hide unloading inside, then show the return. The [shift test](threshold_test.gd) checks the indoor interval for residents collecting tools or entering work. The same movement code already serves the Hall and smaller buildings. Keep one path through the door for the entire town.
+
+## Water crossings
+
+**Decision · 2026-12-20.** [Ferries](ferries.gd) projects the same lane distance as the [land carrier](hauling.gd). Draw a moored boat during the shore walk. Once aboard, draw the occupied skiff in place of the walking sprite and attach the parcel to its bow. Keep the delivery visible to the follow camera. Render only walking links into the ground texture so a crossing leaves no dirt road over water. Reuse the fishing skiff and its oars. This keeps the silhouettes consistent at the cost of a shared rowing pose.

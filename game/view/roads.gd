@@ -1,5 +1,6 @@
 extends Node2D
 
+const Ferries=preload("ferries.gd")
 const Lens=preload("lens.gd")
 
 const STONES = preload("../art/boundary.png")
@@ -27,9 +28,10 @@ func paint(town) -> void:
 	var s:Dictionary=town.s
 	network.fill(Color(0,0,0,0))
 	for cell in s.roads:
+		if not s.land.has(cell):continue
 		var flag:=PLOT|(PAVED if s.paving.has(cell) else 0)
 		network.set_pixel(cell%G.SIDE,floori(cell/float(G.SIDE)),Color(flag/255.,0,0,0))
-	for key in town.sections.owner:
+	for key in town.sections.walking:
 		var a:=floori(key/float(G.COUNT))
 		var b:int=key%G.COUNT
 		var axis:=STEPS.find(b-a)
@@ -61,6 +63,7 @@ func refresh(town,land:ShaderMaterial,version:int) -> void:
 
 func _draw() -> void:
 	if not model:return
+	for index in model.sections.ferries:Ferries.channel(self,model,model.sections.lines[index])
 	var corners := [Vector2(0,-32),Vector2(64,0),Vector2(0,32),Vector2(-64,0)]
 	var stone:=Rect2(48*model.s.culture,0,48,48)
 	for n in model.territory:

@@ -395,6 +395,7 @@ func _draw() -> void:
 	var traffic:=roads(model,fraction)
 	for person in model.s.carriers:
 		if not person.has("staff"): continue
+		if person.has("boat") and Errands.Ferries.delivery(self,objects,person):continue
 		var v := road_direction(person,fraction)
 		var facing: bool = person.velocity>0 if person.velocity else person.forward
 		if not facing:
@@ -595,6 +596,7 @@ func _draw() -> void:
 				Husbandry.flock(self,obj[3],obj[2])
 				staff.cell=-1
 			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
+			"ferry":Errands.Ferries.draw(self,obj,elapsed)
 			"boat","skylark","skiff":
 				if obj[1]=="skiff" and Activity.embarked(obj[6]):
 					staff.mark(obj[7],1,Fleet.fisher(obj,elapsed))

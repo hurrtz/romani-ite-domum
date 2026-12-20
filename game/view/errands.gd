@@ -2,6 +2,7 @@ extends RefCounted
 
 const Lens=preload("lens.gd")
 
+const Ferries=preload("ferries.gd")
 const Patrol=preload("../core/patrol.gd")
 const Relief=preload("../core/relief.gd")
 const G=preload("../core/grid.gd")
@@ -269,6 +270,8 @@ static func collect(on, items: Array) -> void:
 			# trainers. Once present the yard owns their only drawing.
 			continue
 		if animal and in_care.has(p.id): continue
+		if p.has("hall_hand") and (p.has("row_to") or (on.model.sections.ferries and p.phase!="back")):
+			if Ferries.worker(on,items,p,crew(s,p)):continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue
 		var cycle:=Way.CYCLE if animal else Way.cycle(s.culture,character(p))

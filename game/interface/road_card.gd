@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Fleet=preload("../view/fleet.gd")
 const Lens=preload("../view/lens.gd")
 
 const Store=preload("../core/flag_store.gd")
@@ -29,8 +30,11 @@ static func draw(on, cell: int) -> void:
 	x+=22
 	if flagged and not busy and not on.game.read_only():
 		var boat:bool=sim.Sea.can_launch(sim,cell)
-		on.button(Rect2(x,y+62,164 if boat else 314,42),"Build road   ·   R","extend",true,"Choose a route from this flag","road",16 if boat else 18)
-		if boat:on.button(Rect2(x+171,y+62,143,42),"Boat road","ferry",false,"Row freight between two shore flags","fish",16)
+		on.button(Rect2(x,y+62,154 if boat else 314,42),"Build road" if boat else "Build road   ·   R","extend",true,"Choose a route from this flag","road",16 if boat else 18)
+		if boat:
+			on.button(Rect2(x+161,y+62,153,42),"","ferry",false,"Row freight between two shore flags")
+			Pen.Frames.draw(on,Fleet.FLEETS[s.culture],0,Vector2(x+187,y+90),.6)
+			on.centered("Boat road",Rect2(x+208,y+62,100,42),16,on.IVORY)
 		y+=42
 	on.write(on.road_use(cell)+" traffic",x,y+90,16,on.IVORY,on.heavy)
 	if flagged:
@@ -38,7 +42,8 @@ static func draw(on, cell: int) -> void:
 	else:
 		var lane:Dictionary=s.carriers[Posts.at(sim,cell)]
 		var usage:String=sim.Relay.Use.label(lane)
-		on.write("%d loads  ·  %s"%[passing,usage],x+138,y+90,14,on.FAINT,on.normal,on.R,174)
+		if lane.has("boat"):usage="Afloat" if lane.job>=0 else "Waiting"
+		on.write("%s  ·  %s"%["1 load" if passing==1 else "%d loads"%passing,usage],x+138,y+90,14,on.FAINT,on.normal,on.R,174)
 	var pressure:=clampf(s.traffic.get(cell,0.0)/8.0,0.0,1.0)
 	on.progress_bar(Rect2(x,y+103,314,6),pressure,on.MINT.lerp(on.ORANGE,pressure))
 	var base: float=box.end.y-111
@@ -46,7 +51,7 @@ static func draw(on, cell: int) -> void:
 		streets(on,cell,x,y+47)
 	else:
 		var lane: Dictionary=s.carriers[Posts.at(sim,cell)]
-		on.write("%d links  ·  %d trips"%[lane.line.size()-1,lane.runs],x,y+134,15,on.FAINT)
+		on.write("%d links  ·  %s"%[lane.line.size()-1,"1 trip" if lane.runs==1 else "%d trips"%lane.runs],x,y+134,15,on.FAINT)
 		roster(on,lane,x,y+8)
 		if lane.job>=0 and not busy:
 			var loads:=Store.manifest(lane)
@@ -198,6 +203,7 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 		var member:Dictionary=s.people[id]
 		var state:String={"out":"Walking here","post":"Returning","ready":"Ready","carry":"On the road"}.get(member.phase,"")
 		if member.phase=="carry":state="With mules" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
+		if lane.has("boat") and member.phase in ["carry","post"]:state="Rowing"
 		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
 		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+26,15,on.IVORY,on.heavy,on.L,155)
 		on.write(state,x+201,row.position.y+26,14,on.MINT,on.normal,on.R,103)
@@ -266,6 +272,7 @@ static func endpoint(on) -> void:
 	if game.boat_road and not on.sim.s.land.has(stop):why="Turn here or undo a link. Finish on shore."
 	on.window(Rect2(p,Vector2(524,199)),"Continue the road" if why else ("Place a junction flag?" if joins else "Place the end flag?"))
 	var detail:="Connect and split the existing road." if joins else "Finish this road or add another turn."
+	if game.boat_road:detail="Land here and open the crossing."
 	on.write(why if why else "%d %s   ·   %s"%[path.size()-1,"section" if path.size()==2 else "sections",detail],x+24,y+97,16,on.IVORY)
 	on.button(Rect2(x+22,y+121,104,53),"Undo","undoroad",false,"Remove one section  ·  Backspace")
 	if not joins and not (game.boat_road and on.sim.s.land.has(stop)):on.button(Rect2(x+136,y+121,157,53),"Continue","continuepath",false,"Choose another turn   ·   R")

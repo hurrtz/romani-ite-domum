@@ -166,3 +166,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Breaking a slab
 
 **Decision · 2026-12-20.** Use the [stonecutter’s pick](quarry.gd) in the working hand. Keep a single shaft length through the swing. Chips leave the point that lands on the seam. [Check both sides at contact](quarry_test.gd) as well as the handoff to the sling.
+
+## Across a bay
+
+**Decision · 2026-12-20.** Show timber landings at both flags and mark the course with buoys. Leave the skiff at the pier while its rower is on foot. Keep cargo visible aboard between the two landings. [Check the crossing](../interface/boat_road_test.gd) from the shore menu through to removal.
