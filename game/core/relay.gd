@@ -207,9 +207,11 @@ static func assign(town,occupied:Dictionary) -> void:
 	# there before walking to the other end for an older load.
 	var stood:={}
 	for p in s.carriers:
-		if p.job>=0 or p.wait>0 or p.mule or p.has("staff") or not Posts.road(s,p):continue
+		if p.job>=0 or p.wait>0 or p.has("staff") or not Posts.road(s,p):continue
 		for stop in [p.line.front(),p.line.back()]:
-			if not Posts.waiting(s,p,stop).is_empty():stood[p.id]=stop
+			if p.mule:
+				if s.mules[p.pack].site==stop:stood[p.id]=stop
+			elif not Posts.waiting(s,p,stop).is_empty():stood[p.id]=stop
 	var handy:={}
 	for key in (order if stood else []):
 		var q: Dictionary = s.freight[key]
@@ -359,6 +361,11 @@ static func in_use(s:Dictionary) -> Dictionary:
 			occupied[FlagStore.target(line,p.forward)]=p.id
 	return occupied
 
+# No walk in from the verge when the next lift starts at the pile.
+static func setup_ticks(s:Dictionary,p:Dictionary) -> int:
+	if p.staff.size()==1 and s.people[p.staff[0]].has("turn"):return 1
+	return ASSEMBLE_TICKS
+
 # One pace from stop to stop. Paving, slopes, a mule and a good meal
 # set it for the whole stretch. A crew crosses each plot boundary
 # without losing the rest of the step.
@@ -379,7 +386,7 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 		return
 	var s: Dictionary = town.s
 	var q: Dictionary = s.freight[p.job]
-	if not p.loaded and s.tick-p.called<ASSEMBLE_TICKS:
+	if not p.loaded and s.tick-p.called<setup_ticks(s,p):
 		return
 	var line:=FlagStore.track(p)
 	var end:=line.size()-1

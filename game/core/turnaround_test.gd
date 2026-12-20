@@ -11,6 +11,7 @@ var free:={}
 var kept:=0
 var through:=0
 var steps:=0
+var direct:=0
 
 func sound() -> bool:
 	return disk.valid({"version":Disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0})
@@ -56,6 +57,11 @@ func watch() -> void:
 				var track:=FlagStore.track(lane)
 				var q: Dictionary=s.freight[lane.job]
 				assert(track[roundi(lane.position)]==was.flag and is_equal_approx(lane.position,roundf(lane.position)),str([lane.line,lane.position,was]))
+				# A load that appeared during release can require a fresh
+				# approach. A carrier already turning at the pile goes now.
+				if s.people[lane.crew[0]].has("turn"):
+					assert(sim.Relay.setup_ticks(s,lane)==1)
+					direct+=1
 				if was.here:
 					assert(lane.job in was.here and q.path[q.cursor]==was.flag,str([lane.job,was]))
 					kept+=1
@@ -119,7 +125,7 @@ func _init() -> void:
 		if kept==2 and not snapshot and not road.has("staff"): snapshot=s.duplicate(true)
 		if s.deliveries==6: break
 	assert(s.deliveries==6 and not s.freight and snapshot,str([s.deliveries,s.freight.keys()]))
-	assert(kept>=4 and steps>=4,str([kept,through,steps]))
+	assert(direct>=4 and kept>=4 and steps>=4,str([kept,through,steps]))
 	var both:=[kept,through,steps,s.tick-begun]
 	var copy:=Sim.new()
 	copy.restore(snapshot)

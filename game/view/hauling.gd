@@ -93,7 +93,7 @@ static func gather(s: Dictionary,p: Dictionary,alpha: float) -> float:
 			return clampf((p.wait-alpha)/(Relay.RELEASE_TICKS-2.),0.,1.)
 		return 1.0-smoothstep(1.,Relay.RELEASE_TICKS,age)
 	if not p.loaded and p.has("called"):
-		return smoothstep(0,Relay.ASSEMBLE_TICKS,s.tick-p.called+alpha)
+		return smoothstep(0,Relay.setup_ticks(s,p),s.tick-p.called+alpha)
 	return 1.0
 
 static func track(p: Dictionary) -> Array:

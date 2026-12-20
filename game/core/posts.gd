@@ -183,7 +183,7 @@ static func settle(town, calls: Dictionary) -> void:
 				continue
 			Residents.leave(s,person,"post",path)
 			person.site=want
-		if lane.has("pack") and not lane.has("staff"):
+		if lane.has("pack") and not lane.has("staff") and not lane.need:
 			for id in PackTrains.assigned(lane):
 				var animal:Dictionary=s.mules[id]
 				if animal.phase!="ready" or animal.site==home or not lane.line.has(animal.site):continue
@@ -321,11 +321,11 @@ static func stand_down(town, p: Dictionary) -> void:
 	var s: Dictionary=town.s
 	var track:=FlagStore.track(p)
 	var at: int=track[roundi(p.position)]
-	var goal: int=p.post
+	var goal: int=station(p) if p.mule and road(s,p) else p.post
 	# While its road has more to carry the crew does not walk back to
 	# the middle. It stays at the flag just reached, or steps back to
 	# it from the door, and sets out again from there.
-	if not p.mule and road(s,p) and not loads(town,p).is_empty():
+	if road(s,p) and not loads(town,p).is_empty():
 		goal=FlagStore.target(p.line,p.forward)
 		# Coming back from a door, the place to stand is chosen now.
 		if not p.line.has(at): turn(town,p)
