@@ -258,7 +258,7 @@ Pack four increasing [street links](roads.gd) into the four channels of one texe
 
 ## Passing through the Hall
 
-**Decision · 2026-12-20.** The freight path and the empty return share the same measured entrance for a solo porter or pack animal. Hide the traveller while inside. Following packs converge at the sill. [Dense lane checks](lanes_test.gd) inspect the actual approach and sample only visible traffic. An open door permits simultaneous passage, while a pile still reserves one lift at a time.
+**Decision · 2026-12-20.** The freight path and the empty return share the same measured entrance for a solo porter or pack animal. Hide the traveller while inside. Following packs converge at the sill. [Dense lane checks](lanes_test.gd) inspect the actual approach and sample only visible traffic. Check volume after 11,400 ticks. Keep sampling a quieter opening up to 16,000 ticks to compare at least 41,000 travellers against the same overlap and lockstep limits. An open door permits simultaneous passage, while a pile still reserves one lift at a time.
 
 ## Families and stands
 

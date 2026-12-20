@@ -89,9 +89,12 @@ func race(single_hall:bool) -> void:
 	var contact:={}
 	var peak:=0
 	var unchanged:=0
-	# A mule inside the Hall is invisible. Watch a little longer to
-	# retain the same minimum sample count for visible traffic.
-	for tick in 11400:
+	# The Free Play Hall now reserves four neighbours. The new road
+	# layout has fewer visible journeys in the opening. Check that
+	# original window, then keep sampling to cover the same crowd.
+	for tick in 16000:
+		if tick==11400:assert(samples>30000 and teams>1)
+		if tick>=11400 and participants>=44000:break
 		sim.advance()
 		var town = sim.rival
 		var stances:=Life.roads(town,tick%17/17.0)
@@ -175,16 +178,12 @@ func race(single_hall:bool) -> void:
 						assert(Geometry2D.get_closest_point_to_segment(animal,G.pos(flag),stop).distance_to(animal)<7.,str([cell,animal,stop,flag,path,left]))
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
-	# A carrier now turns at the flag for the next load instead of
-	# walking to the middle of the road, so more of the people on the
-	# street are at a flag, where roads meet: 4.3% of them stand close
-	# and 2.0% are partly hidden in the single town, from 3.6% and 1.5%.
-	assert(samples > 30000 and teams > 1)
+	# Measure the extra traffic at shared flags as well as mid-road.
 	print(unchanged," full formations, ",samples," street samples, ",people," human leads, ",close," close, ",hidden," obscured")
 	print("Checked %d travellers, %d close, %d partially covered, %d coincident"%[participants,overlaps,obscured,through])
 	print("Longest crossing ",peak," ticks")
 	# The tighter Free Play survey concentrates relays on the same roads.
-	# Count human leads separately (5.03% close, 2.50% partly obscured).
+	# Count human leads separately from pack animals.
 	# Keep the full crowd limits and the ten-beat lockstep bound below.
 	assert(unchanged>=samples and people>10000 and close*19<people and hidden*38<people,str([people,close,hidden]))
 	assert(participants>41000 and overlaps*12<participants)
