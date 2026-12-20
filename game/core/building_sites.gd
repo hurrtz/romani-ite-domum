@@ -112,7 +112,34 @@ static func fits(town,cell:int,size:int,face:int) -> bool:
 		if not town.open_land.has(n) or town.s.roads.has(n) or town.entrances.has(n) or town.crossings.has(n):return false
 	return true
 
-const RING:=[2,2*G.SIDE,-2,-2*G.SIDE,G.SIDE+1,G.SIDE-1,1-G.SIDE,-1-G.SIDE]
+# Follow the shared a -> a + 1 + width diagonal of the height mesh.
+# Cross one triangle edge from a centre to reach FAN, two to reach RING.
+const FAN:=[1,G.SIDE+1,G.SIDE,-1,-G.SIDE-1,-G.SIDE]
+const RING:=[2,G.SIDE+2,2*G.SIDE+2,2*G.SIDE+1,2*G.SIDE,G.SIDE-1,
+	-2,-G.SIDE-2,-2*G.SIDE-2,-2*G.SIDE-1,-2*G.SIDE,1-G.SIDE]
+const STEP:=Relief.MAX_STEP
+enum Terrain { PLAIN, MIXED, MINE, WATER }
+
+# The vertex spacing in the mesh is one third of a plot. Test the six
+# adjacent triangle centres against the same sea level as the renderer.
+static func dry(s:Dictionary,cell:int) -> bool:
+	if not s.land.has(cell):return false
+	if not G.coast(s.land,cell):return true
+	var shape:=G.Shores.profile(s.seed,s.options)
+	var centre:=G.offset(cell)
+	for i in 6:
+		var mid:Vector2=(G.offset(cell+FAN[i])+G.offset(cell+FAN[i-1])-2.*centre)/9.
+		if G.elevation(centre+mid,s.seed,G.Options.chart(s),shape)<0.:return false
+	return true
+
+# An ore plot owns all six faces. On its lower margin a ridge between
+# adjacent mountain vertices reaches into the intervening face.
+static func terrain(s:Dictionary,veins:Dictionary,cell:int) -> int:
+	if not dry(s,cell):return Terrain.WATER
+	if veins.has(cell):return Terrain.MINE
+	for i in 6:
+		if veins.has(cell+FAN[i]) and veins.has(cell+FAN[i-1]):return Terrain.MIXED
+	return Terrain.PLAIN
 
 # A diagonal is a legal single road link too. No new flag may make
 # neighbouring endpoints, even if a longer route bends between them.
@@ -124,23 +151,23 @@ static func spacing(s:Dictionary,cell:int) -> bool:
 
 static func approach(s:Dictionary,cell:int,gate:int) -> bool:
 	# Shore buildings keep their slip at sea level, with steps up the bank.
-	return s.rise[gate]<=s.rise[cell]+6 or G.coast(s.land,cell)
+	return s.rise[gate]<=s.rise[cell]+STEP or G.coast(s.land,cell)
 
 static func surroundings(s:Dictionary,cell:int) -> int:
 	var h:int=s.rise[cell]
 	var limit:=Size.SPECIAL
 	var door:=false
-	for d in G.STEPS:
+	for d in FAN:
 		var n:int=cell+d
 		var land=s.land.get(n)
 		if land==null:
 			limit=mini(limit,Size.MEDIUM)
 			continue
-		if land=="rock":return Size.NONE
+		if land=="rock" or s.get("burns",{}).has(n):return Size.NONE
 		if land=="tree" or s.plots.has(n):limit=Size.SMALL
 		var step:int=s.rise[n]-h
-		if absi(step)>12 and not s.earth.has(cell):limit=mini(limit,Size.MEDIUM)
-		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if absi(step)>3*STEP:return Size.NONE
+		if d in G.STEPS and approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
 		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 	if not door:return Size.NONE
@@ -150,8 +177,7 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		if G.occupied(s,n):limit=mini(limit,Size.MEDIUM)
 		if not s.land.has(n):continue
 		var step:=absi(s.rise[n]-h)
-		if step>24 and not s.earth.has(cell):return Size.SMALL
-		if step>19:limit=mini(limit,Size.MEDIUM)
+		if step>2*STEP:return Size.SMALL
 	if limit>=Size.LARGE and not broad(s,cell):limit=Size.MEDIUM
 	if limit==Size.SPECIAL and span(s,cell)>4.:limit=Size.LARGE
 	return limit
@@ -165,8 +191,10 @@ static func capacity(s:Dictionary,cell:int) -> int:
 # A flag can still serve the quarry while the neighbouring seam is active.
 static func restriction(s:Dictionary,cell:int) -> String:
 	if wilderness(s):
-		for d in G.STEPS:
+		for d in FAN:
 			if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
+			if s.get("burns",{}).has(cell+d):return "Wait for the adjacent fire to clear"
+			if s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>3*STEP:return "The hillside is too steep"
 		if surroundings(s,cell)==Size.NONE:return "No clear approach to an entrance"
 	if measure(span(s,cell),0)==Size.NONE:return "The slope is too steep for a foundation"
 	return "Too little space for a foundation"

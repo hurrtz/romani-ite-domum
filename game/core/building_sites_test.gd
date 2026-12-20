@@ -197,10 +197,12 @@ func frontier() -> void:
 		s.sites[c+d]={"kind":"house","ready":false}
 		assert(town.capacity(c)==Size.MEDIUM)
 		s.sites.erase(c+d)
-	s.rise[c-2]=26
+	s.rise[c-2]=2*Town.Lots.STEP+1
 	assert(town.capacity(c)==Size.SMALL)
 	s.rise[c-2]=0
-	s.rise[c+1]=8
+	s.rise[c+1]=Town.Lots.STEP
+	assert(1 in Town.Entrances.choices(town,c,0))
+	s.rise[c+1]+=1
 	assert(1 not in Town.Entrances.choices(town,c,0))
 	s.rise[c+1]=0
 	s.land[c+1]="tree"
@@ -213,6 +215,47 @@ func frontier() -> void:
 	assert(town.capacity(c)==Size.NONE)
 	s.markers[c+1]=true
 	assert(town.capacity(c)==Size.MEDIUM)
+
+func slopes() -> void:
+	var sim:=Town.new()
+	sim.begin_free(144,"village")
+	var s:=sim.s
+	var c:=G.at(-3,0)
+	for n in G.near(c,3):
+		s.land[n]=""
+		s.rise[n]=0
+		sim.veins.erase(n)
+	sim.refresh_land()
+	var t:=Town.Lots.Terrain
+	assert(Town.Lots.terrain(s,sim.veins,c)==t.PLAIN)
+	assert(Town.Lots.terrain(s,sim.veins,G.at(40,40))==t.WATER)
+	for i in 6:
+		var n:int=c+Town.Lots.FAN[i]
+		var neighbour:int=c+Town.Lots.FAN[i-1]
+		sim.veins[n]="mine"
+		sim.veins[neighbour]="mine"
+		assert(sim.capacity(c)==Size.NONE and sim.can_build(c,"well",false).contains("seam"))
+		sim.veins.erase(n)
+		sim.veins.erase(neighbour)
+		s.burns={n:{}}
+		assert(sim.capacity(c)==Size.NONE)
+		s.erase("burns")
+		s.rise[n]=3*Town.Lots.STEP+1
+		assert(sim.capacity(c)==Size.NONE)
+		s.rise[n]=0
+	for d in Town.Lots.RING:
+		s.rise[c+d]=2*Town.Lots.STEP
+		assert(sim.capacity(c)>Size.SMALL)
+		s.rise[c+d]+=1
+		assert(sim.capacity(c)==Size.SMALL)
+		s.rise[c+d]=0
+	sim.veins[c]="mine"
+	assert(sim.capacity(c)==Size.SMALL)
+	assert(sim.can_build(c,"well",false).contains("Mountain"))
+	assert(sim.can_build(c,"mine",false).contains("geologist"))
+	s.assays={c:"mine"}
+	assert(sim.can_build(c,"mine",false)=="" and sim.can_build(c,"copperpit",false)!="")
+	print("PASS six faces, twelve outer vertices, fire, strict height limits and ore-only terrain")
 
 func moss_isle() -> void:
 	var sim:=Town.new()
@@ -268,6 +311,7 @@ func footprints() -> void:
 	assert(copy.footprints==sim.footprints and copy.connected(site))
 
 func _init() -> void:
+	slopes()
 	footprints()
 	moss_isle()
 	frontier()

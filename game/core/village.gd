@@ -84,6 +84,13 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 	}
 	if original:s.original_coast=true
 	s.bare_seams=true
+	if grouped:
+		s.hinterland=true
+		# Keep the landing beach and its bank clear for the three quays.
+		for x in range(3,6):
+			for y in range(-3,4):
+				var bank:=G.at(x,y)
+				if s.land.get(bank)=="tree":s.land[bank]=""
 	Relief.start(s)
 	veins=Geology.formations(s)
 	for cell in veins:
@@ -226,7 +233,7 @@ func refresh_land() -> void:
 	for gate in entrances:footprints.erase(gate)
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and (not Lots.wilderness(s) or Lots.dry(s,cell)) and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -390,6 +397,10 @@ func capacity(cell:int) -> int:
 		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
 	var size:=Lots.capacity(s,cell)
+	if Lots.wilderness(s):
+		match Lots.terrain(s,veins,cell):
+			Lots.Terrain.MIXED,Lots.Terrain.WATER:return Blueprint.Size.NONE
+			Lots.Terrain.MINE:return mini(size,Blueprint.Size.SMALL)
 	if size>=Blueprint.Size.LARGE and Lots.wilderness(s) and territory.has(cell):
 		var possible:=Blueprint.Size.MEDIUM
 		for face in Entrances.choices(self,cell,Entrances.AUTO):
@@ -432,6 +443,13 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if crossings.has(cell):
 		var existing: String = s.sites[crossings[cell]].kind
 		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
+	if Lots.wilderness(s):
+		if not Lots.surroundings(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
+		match Lots.terrain(s,veins,cell):
+			Lots.Terrain.WATER:return "Choose dry land"
+			Lots.Terrain.MIXED:return "Only a flag fits · Edge of a mountain seam"
+			Lots.Terrain.MINE:
+				if kind not in Geology.MINES:return "Mountain ground · Send a geologist from a flag"
 	if kind in Geology.MINES:
 		var problem:=Geology.issue(self,cell,kind)
 		if problem:return problem
@@ -491,6 +509,7 @@ func landing(cell:int) -> Dictionary:
 		for side in G.STEPS:
 			var home:int=flag+side
 			if home==cell or home in reserved or busy.has(home) or s.landmarks.has(home):continue
+			if Lots.wilderness(s) and veins.has(home):continue
 			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
 			if Lots.wilderness(s) and not Lots.approach(s,home,flag):continue

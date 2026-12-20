@@ -33,6 +33,9 @@ static func formations(s:Dictionary) -> Dictionary:
 	for cell in ground:
 		if s.rise[cell]<level:continue
 		var p:=G.offset(cell)
+		# A low landing needs reachable starting ore. That local exemption
+		# should not make every low ridge inland a mine instead of a meadow.
+		if s.get("hinterland",false) and p.length()>6.35 and s.rise[cell]<44:continue
 		var band:=floori((p.x+2+s.seed%4)/4.)+floori((p.y+s.seed%3)/4.)
 		veins[cell]=MINES[posmod(band,2)]
 	# A tilted island can have only one band above the landing. Expose

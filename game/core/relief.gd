@@ -50,7 +50,8 @@ static func form(s:Dictionary) -> PackedByteArray:
 		var backbone:=maxf(0.,1.16-minf(north,west))
 		var plateau:=maxf(ranges,112.*backbone)
 		var value:float=hills+plateau+9.*small
-		heights[cell]=clampi(roundi(value*smoothstep(1.5,6.1,d)),0,SUMMIT)
+		var apron:=smoothstep(3.,6.1,d) if s.get("hinterland",false) else smoothstep(1.5,6.1,d)
+		heights[cell]=clampi(roundi(value*apron),0,SUMMIT)
 	# Relax the high side of every excessively steep edge. Opposite
 	# corners of the drawn triangles run along the screen's vertical.
 	var order:Array=s.land.keys()
@@ -208,6 +209,7 @@ static func start(s:Dictionary) -> void:
 		elif Plans.PLANS.has(b.kind):grade(s,cell,Plans.grade(b.kind),b.progress)
 
 static func valid(s:Dictionary) -> bool:
+	if s.has("hinterland") and not s.hinterland is bool:return false
 	if not s.get("earth") is Dictionary or not s.get("rise") is PackedByteArray:return false
 	if s.rise.size()!=G.COUNT or s.rise!=form(s):return false
 	for cell in s.earth:

@@ -41,6 +41,27 @@ func choose() -> String:
 		return "light"
 	return ""
 
+# Keep a shared quay flag between two coastal workshops. A settlement
+# needs both the trading quay and a beacon, even on a narrow inlet.
+func quay() -> Array:
+	if not Lots.wilderness(s):return []
+	if count("wharf",false):
+		var flag:=front(of_kind("wharf"))
+		for d in G.STEPS:
+			var n:int=flag+d
+			if G.coast(s.land,n) and capacity(n)>=Blueprint.Size.MEDIUM and can_build(n,"well",true,-d)=="":
+				return [flag,n]
+		return []
+	var best:=[]
+	for flag in open_land:
+		if not G.coast(s.land,flag) or Streets.flag_issue(self,flag):continue
+		var docks:=[]
+		for d in G.STEPS:
+			var n:int=flag+d
+			if can_build(n,"wharf",true,-d)=="":docks.append(n)
+		if docks.size()>=2 and docks.size()+1>best.size():best=[flag]+docks
+	return best
+
 func location(kind: String) -> int:
 	var focus := G.HOME
 	if kind in ["saw","forester"]:
@@ -51,24 +72,35 @@ func location(kind: String) -> int:
 		focus = of_kind("mill")
 	elif kind == "loom":
 		focus = of_kind("fold")
+	var port:=quay()
 	var best := INF
 	var choice := -1
 	for cell in open_land:
 		if can_build(cell,kind,false) != "":
 			continue
-		if kind not in Book.COASTAL and G.coast(s.land,cell):
-			continue
-		var road := spur(cell)
+		var coast:=kind not in Book.COASTAL and G.coast(s.land,cell)
+		if coast and not Lots.wilderness(s):continue
+		var dock:bool=port and cell in port.slice(1) and kind in ["wharf","light"]
+		var road := Entrances.plan(self,cell,true,port[0]-cell if dock else Entrances.AUTO,kind)
 		if road.is_empty():
 			continue
 		var crosses_cove := false
 		for n in road:
 			if n != cell and not s.roads.has(n) and G.coast(s.land,n):
 				crosses_cove = true
-		if crosses_cove:
-			continue
+		if crosses_cove and not Lots.wilderness(s):continue
 		var score := 3.2 * road.size() + G.offset(cell).distance_to(G.offset(focus))
 		score += G.offset(cell).length() * 0.3 + fmod(G.seed_key(cell)*0.577 + s.seed*0.018, 1.0)*0.9
+		if Lots.wilderness(s):
+			if dock:
+				score-=100.
+				if road.slice(2).any(func(n):return n in port):score+=90.
+			elif port:
+				if road.any(func(n):return n in port):score+=100.
+				if not s.markers.has(port[0]) and road[1]-port[0] in G.ROADS:score+=60.
+			if coast:score+=35.
+			if crosses_cove:score+=25.
+			if Blueprint.size_of(kind)==Blueprint.Size.SMALL and capacity(cell)>Blueprint.Size.SMALL:score+=9.
 		if score < best:
 			best = score
 			choice = cell
@@ -91,13 +123,23 @@ func advance() -> void:
 	var kind := choose()
 	if kind.is_empty():
 		return
+	if kind=="pier" and Lots.wilderness(s):
+		var port:=quay()
+		if port and not s.markers.has(port[0]):
+			var approach:=Entrances.ground(self)
+			for dock in port:approach.erase(dock)
+			var lane:=G.path(port[0],-1,approach,s.markers,false,{},null,s)
+			lane.reverse()
+			if lane:lay_road(lane)
 	var plot := location(kind)
 	if plot<0:
 		var flag:=junction(kind)
 		if flag>=0 and add_flag(flag)=="":
 			plot=location(kind)
 	if plot >= 0:
-		build(plot,kind)
+		var port:=quay()
+		var dock:bool=port and plot in port.slice(1) and kind in ["wharf","light"]
+		build(plot,kind,true,port[0]-plot if dock else Entrances.AUTO)
 	elif count("post",false) < 2:
 		var extension := location("post")
 		if extension >= 0:

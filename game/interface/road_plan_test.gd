@@ -12,11 +12,12 @@ func run() -> void:
 	sim.begin_free(144,"shore")
 	var home:int=sim.front(G.HOME)
 	# Two clear flag intervals meeting a third at the bend.
-	for x in range(-4,0):
+	for x in range(-5,0):
 		for y in range(-2,4):
 			var n:=G.at(x,y)
 			sim.s.land[n]=""
 			sim.s.rise[n]=0
+			sim.veins.erase(n)
 	sim.refresh_land()
 	var start:=G.at(-4,1)
 	var half:=G.at(-3,1)
@@ -86,7 +87,8 @@ func run() -> void:
 	assert(sim.remove_road(draft[2])=="")
 	game.reset_tools()
 	var building:=G.at(-4,0)
-	assert(sim.build(building,"well",false,G.SIDE)=="")
+	var result:String=sim.build(building,"well",false,G.SIDE)
+	assert(result=="",result)
 	game.selected=start
 	game.act("cut")
 	await frame("clear")
