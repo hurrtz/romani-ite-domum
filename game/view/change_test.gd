@@ -15,7 +15,7 @@ func yard(town,cell:int,lesson:bool) -> Dictionary:
 		if item[1]!="watch" or item[2]!=G.pos(cell):continue
 		for post in item[4]:
 			var g:Dictionary=post[0]
-			var training:bool=lesson and town.available(cell,"coin")>0 and Guard.pupil(town.s,cell).get("id")==g.id
+			var training:bool=lesson and town.available(cell,"coin")>0 and g.id in Guard.pupils(town.s,cell)
 			assert(post[2]==training)
 			poses[g.id]=[post[1],post[3].point]
 	return poses
@@ -45,14 +45,14 @@ func run() -> void:
 		sim.s.guards[0].trained=2
 		sim.s.guards[0].xp=2
 		site.stock.coin=1
-		assert(Guard.pupil(sim.s,cell).id==1)
+		assert(Guard.pupils(sim.s,cell)==[1])
 		for j in 35:
 			var before:=yard(sim,cell,false)
 			assert(before.size()==3 and before==yard(sim,cell,true))
 			sim.advance()
 		site.drill=Guard.TRAIN_SECONDS-.05
 		sim.work(cell)
-		assert(Guard.pupil(sim.s,cell).id==2)
+		assert(Guard.pupils(sim.s,cell)==[2,1])
 		assert(site.stock.coin==0)
 		site.stock.coin=1
 		var pupils:=yard(sim,cell,true)

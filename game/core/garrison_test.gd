@@ -88,8 +88,39 @@ func training() -> void:
 	assert(sim.s.guards.size() == Watch.capacity(sim))
 	assert(sim.s.sites[camp].output == 2 and sim.total_stock().boots == 1)
 	assert(sim.total_stock().coin == 0)
+	assert(Watch.RANKS==["Private","Private First Class","Sergeant","Officer","General"])
+	var ranks := []
 	for g in Watch.roster(sim.s,fort):
-		assert(g.xp == 1 and g.trained == 1 and Watch.rank(g) == 0)
+		assert(g.xp==g.trained*Watch.RANK_STEP and g.trained==g.rank_drills)
+		ranks.append(Watch.rank(g))
+	ranks.sort()
+	assert(ranks==[1,2,3,4],str(ranks))
 	assert(Watch.valid(sim.s))
-	sim.s.guards[0].wins = 1
+	var guards:=Watch.roster(sim.s,fort)
+	for g in guards:
+		g.wins=4
+		g.xp=Watch.MAX_XP
+	b.stock.coin=1
+	b.drill=Watch.TRAIN_SECONDS-.05
+	sim.work(fort)
+	assert(b.stock.coin==1 and Watch.pupils(sim.s,fort).is_empty())
+	for i in guards.size():
+		var g:Dictionary=guards[i]
+		g.wins=i
+		g.trained=1
+		g.erase("rank_drills")
+		g.xp=1+i*Watch.RANK_STEP
+	assert(Watch.valid(sim.s))
+	assert(Watch.pupils(sim.s,fort).size()==4)
+	sim.work(fort)
+	assert(b.stock.coin==0 and b.drill==0.)
+	for i in guards.size():
+		var g:Dictionary=guards[i]
+		assert(g.xp==mini(Watch.MAX_XP,5+i*4) and g.trained==2 and g.rank_drills==1)
+	assert(Watch.valid(sim.s))
+	guards[0].rank_drills=3
+	assert(not Watch.valid(sim.s))
+	guards[0].rank_drills=1
+	assert(Watch.valid(sim.s))
+	guards[0].wins = 1
 	assert(not Watch.valid(sim.s))
