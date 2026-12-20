@@ -4,9 +4,10 @@ import {inflateSync} from 'node:zlib'
 import {Sheet} from '../pixels.mjs'
 import {key,request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
-import {add,sub,mul} from './ink.mjs'
+import {add,sub,mul,flatPalette} from './ink.mjs'
+import {designs} from './costume.mjs'
 import {poses} from '../identity.mjs'
-import {poseFor,drawing,dressPorters,residentPose} from './road.mjs'
+import {poseFor,drawing,dressPorters,residentPose,roadRim} from './road.mjs'
 
 const source=JSON.parse(readFileSync(new URL('../porters/sources.json',import.meta.url)))
 const {pivot,clips,directions,holds}=source
@@ -14,6 +15,24 @@ const carriers=[0,1,2],cols=clips.reduce((n,[,count])=>n+count,0)
 const sheet=()=>new Sheet(...source.cell,cols,directions.length,pivot)
 const slot=(s,x,y)=>1+(s.y+y)*s.stride+(s.x+x)*4
 const dim=(s,k)=>s.data[k+3]===0
+
+// At map scale successive samples can be two source pixels apart.
+// Any path from surface colour to transparency must cross opaque ink,
+// including the raised boot at the bottom of the cell.
+function checkOutline(s,label){
+  const steps=[-8,-4,4,8,-2*s.stride,-s.stride,s.stride,2*s.stride]
+  let black=0
+  for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
+    const i=slot(s,x,y)
+    if(dim(s,i))continue
+    if(s.data[i+3]!==255)assert.fail(label+' translucent rim at '+[x,y])
+    if(!(s.data.readUInt32BE(i)>>>8)){black++;continue}
+    if(steps.some(d=>dim(s,i+d)))assert.fail(label+' missing black outline at '+[x,y])
+  }
+  assert(black>0,label+' missing ink')
+}
+assert.deepEqual(flatPalette('112233 221100 000000 4080c0 80c800 ffffff'),
+  [0x112233,0x221100,0x081018,0x4080c0,0x78bf18,0xffffff])
 
 // An adapter shared by all three designs must keep a distinct silhouette
 // in each walk. A mere palette swap fails even if the colours look good.
@@ -87,9 +106,12 @@ function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
   const braced=anchor.startsWith('carry/')
   for(const [f,name] of frames.entries()){
     const ink=drawing(id,name,anchor,free,{dir,f})
+    // Hair, beard and head coverings have their own layer. Bare skin
+    // must contain only one flat colour, regardless of tilt or gesture.
+    for(let i=0;i<ink.part.length;i++)if(ink.part[i]===4)
+      assert.equal(ink.colour[i],designs[id].skin[3],label+' facial detail')
     ink.stamp(face.frame(f),[4,5])
     ink.stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
-    limbs.rim(0xffdf8f,88)
   }
   const moving=(f,x,y)=>{
     const at=slot(limbs.frame(f),x,y)
@@ -134,7 +156,8 @@ for(const id of carriers){
     for(const frame of frames){
       s.frame(frame.f)
       assert(residentPose(s,frame))
-      s.rim(0xffdf8f,88)
+      roadRim(s,frame.n,id,88)
+      checkOutline(s,id+' '+label+' '+frame.f)
     }
     const sorted=frames.sort((a,b)=>a.f-b.f).map(key)
     const {pose,dir}=frames[0]
@@ -173,6 +196,7 @@ for(const id of carriers){
     if(!single)assert(palm[1]<y,label+' pole under wrist')
 
     body.frame(cell);arm.frame(cell++)
+    checkOutline(body,label)
     if(action==='carry'&&!rear){
       const offset=4*arm.w*f+arm.stride*(dy-drop[0])
       for(let y=0;y<arm.h-2;y++){
@@ -195,5 +219,6 @@ for(const id of carriers){
     checked++
   }
 }
+console.log('PASS plain faces and solid black contours on free, loaded and driver poses')
 console.log('PASS '+cycles+' cycles with whole-pixel rise and stable faces, costumes and braced arms')
 console.log('PASS three distinct walk silhouettes in eight directions and '+checked+' cargo contacts and foreground masks')
