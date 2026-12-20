@@ -55,7 +55,7 @@ class Walks extends Node2D:
 			var mule:=p-Vector2(15,0)
 			Pen.mover(self,Pen.MULES,rig.row,rig.frame,mule,rig.scale)
 			Pack.draw_driver(self,foot,rig)
-			Pack.cord(self,foot+rig.hand,Pack.anchor(mule,rig,rig.ring,self))
+			Pack.cord(self,Pack.driver_anchor(self,foot,rig)+rig.hand,Pack.anchor(mule,rig,rig.ring,self))
 
 # Compare actual packed cell origins to catch an atlas populated with
 # repeated diagonals or a missing heading from one community.
@@ -118,6 +118,20 @@ func packed_steps() -> void:
 					assert(f==0 or pixels==previous,str([sheet.TEXTURES[0],slot,d,f]))
 					previous=pixels
 
+# Test fractional camera origins, terrain lift, the default camera and
+# the two portrait magnifications on both 1x and Retina displays.
+func projected_steps() -> void:
+	for backing in [1.,2.]:
+		for zoom in [.52,1.32,1.6,3.2,1.65,1.65*.88,1.38]:
+			var view:=Transform2D(0.,Vector2.ONE*zoom*backing,0.,Vector2(12.35,-3.19))
+			for anchor in [Vector2(17,21.61),Vector2(-91,12.25),Vector2.ZERO]:
+				for f in 8:
+					var rise:float=[1,0,-1,0][f%4]*(.5 if anchor==Vector2.ZERO else .375)
+					var correction:=Porters.screen_offset(view,anchor,rise)
+					var point:Vector2=view*(anchor+correction+Vector2(0,rise))
+					var expected:Vector2=(view*anchor).round()+Vector2(0,roundf(rise*zoom*backing))
+					assert(point.distance_to(expected)<.001,str([zoom,anchor,f,point,expected]))
+
 # Surface and portrait use different scales. Test fractional positions
 # on both sides of a rounding boundary as well as a whole upright cycle.
 func parcels(on:CanvasItem) -> void:
@@ -138,6 +152,7 @@ func parcels(on:CanvasItem) -> void:
 func run() -> void:
 	traffic()
 	packed_steps()
+	projected_steps()
 	parcels(null)
 	var parade:=Walks.new()
 	parcels(parade)
@@ -165,5 +180,5 @@ func run() -> void:
 			parade.queue_redraw()
 			await frame("walks"+str(n))
 	parade.free()
-	print("PASS stable imported faces and wrists, braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
+	print("PASS display pixel alignment, stable imported faces and wrists, braced parcels at both scales, eight distinct travel views for each resident, loaded carrier, forester and hunter, and reins within reach")
 	quit()
