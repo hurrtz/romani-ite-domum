@@ -26,7 +26,7 @@ const bronze=palette('413031 624137 8c5c37 b58544 e5ad54 ffd68a')
 export const designs=[
   {id:0,cloth:red,trim:flax,scarf:wine,hair:chestnut,skin:sun,girth:1.18,hem:12,beard:true},
   {id:1,cloth:blue,trim:gold,scarf:flax,hair:silver,skin:warm,girth:.92,hem:23,bun:true},
-  {id:2,cloth:ochre,trim:wine,scarf:pine,hair:black,skin:olive,girth:.91,hem:10,cap:true},
+  {id:2,cloth:ochre,trim:flax,scarf:plum,hair:black,skin:olive,girth:.91,hem:14,cap:true},
   {id:3,cloth:plum,trim:flax,scarf:wine,hair:black,skin:sun,girth:.94,hem:21,bun:true,braid:true},
   {id:4,cloth:moss,trim:gold,scarf:flax,hair:chestnut,skin:olive,girth:1.04,hem:19,bun:true,veil:true},
   {id:5,cloth:lapis,trim:flax,scarf:blue,hair:silver,skin:sun,girth:1.05,hem:14,beard:true,curl:true},
@@ -102,13 +102,14 @@ function head(r,p,d){
     for(const s of sides)r.cord(at(s*5,3.5,3.9),at(s*1,7,3.5),1.5,hair)
     ball(-4.3,7,-4,1.4,1.7,1.6,gold)
   }else if(cap){
-    ball(0,6.3,-.4,8.1,5.8,8.2,wine)
-    ball(-2.7,8.3,1.5,6.9,3.45,5.7,wine)
-    ball(-6.35,7.2,5.1,5.4,2.95,4.25,red)
-    ball(-8.8,5.95,5.9,3.35,2.15,2.8,wine)
-    r.fabric([[at,3.4,8,7.8],[at,4.5,8.5,8.4,boot],[at,5.4,8.3,8.3,red]])
-    ball(6.7,4.4,4.4,1.55,1.7,1.8,gold)
-    for(let i=-2;i<=2;i++)ball(2.2*i,3+Math.abs(i)*.15,5.45-.43*i*i,1.7,1.9,2,hair)
+    // A folded linen kerchief pulled back off the brow and knotted low.
+    // Leave the curls in front of the fold visible in profile.
+    for(let i=-2;i<=2;i++)ball(3*i,3-.4*i*i,4,2.7,2.6,2.9,hair)
+    ball(0,6.1,-2,8.35,5.2,7.8,flax)
+    r.fabric([[at,3.8,8.3,8.5],[at,5.6,8.65,8.5,flax],[at,6.9,8.25,8,flax[3]]])
+    ball(-1.6,2.1,-9.6,3,2.5,2.6,flax)
+    r.cord(at(-2,1,-9),at(-5,-6,-10),1.85,flax)
+    r.cord(at(-1,1,-9),at(2,-4,-11),1.45,flax)
   }else{
     ball(0,5.6,-.2,8.1,4.35,7.7,hair)
     r.fabric([[at,2.75,8.1,7.7],[at,4.5,8.4,8.25,flax],[at,5,8.2,7.9,hide]])

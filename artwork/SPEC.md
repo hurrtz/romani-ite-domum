@@ -292,3 +292,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 ## A second wing for medium sites
 
 **Decision · 2026-12-20.** The golden [medium marker](plots.mjs) has perpendicular ridges, two gable ends and a corner cut out between them. The dark valley and wider outline distinguish it from the green cottage even without colour. Keep both visible façades simple enough for the smallest cost cards.
+
+## Clothes for the road
+
+**Decision · 2026-12-20.** A [folded linen kerchief](carriers/costume.mjs) replaces the tilted red cap and metal badge. Leave curls visible at the brow. Pair the porter's longer ochre tunic with a pale hem and plum mantle. The same people wear the same clothes at work, on the road and in portraits. Test silhouettes, outlines and contacts across eight directions with the [carrier checks](carriers/check.mjs).
