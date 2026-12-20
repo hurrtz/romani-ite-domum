@@ -45,6 +45,7 @@ func modal_panel() -> void:
 		"logbook": game.Logbook.draw(self)
 		"arrival": game.Logbook.arrival(self)
 		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
+		"roadtip":preload("road_card.gd").endpoint(self)
 		"cut": preload("road_card.gd").confirm(self)
 		"landing":
 			var rect:=Rect2(size/2-Vector2(292,166),Vector2(584,332))

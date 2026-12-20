@@ -499,6 +499,9 @@ func cancel(menu_if_idle := false) -> void:
 	elif modal=="new":
 		modal = "menu"
 		save_issue = ""
+	elif modal=="roadtip":
+		modal=""
+		road_draft=[]
 	elif modal in ["site","catalogue"]:
 		reset_tools()
 		modal=""
@@ -771,9 +774,13 @@ func act(command: String) -> void:
 			var start := selected
 			act("road")
 			road_draft=[start]
+		"continuepath":
+			if modal=="roadtip" and not sim.s.roads.has(road_draft.back()):modal=""
 		"undoroad":
+			if modal=="roadtip":modal=""
 			if road_draft.size()>1:road_draft=road_draft.slice(0,-1)
 		"endroad":
+			if tool!="road" or road_draft.size()<2:return
 			var problem:=finish_road(road_draft)
 			if problem:tell(problem)
 		"aimpage":
@@ -1036,7 +1043,9 @@ func act(command: String) -> void:
 func finish_road(path:Array) -> String:
 	var problem:=sim.lay_road(path)
 	if problem:return problem
-	road_draft=[path.back()]
+	modal=""
+	reset_tools()
+	selected=path.back()
 	sound.cue("place")
 	sound.narrator.speak("road")
 	return ""
@@ -1053,9 +1062,11 @@ func road_click(cell:int) -> String:
 		return ""
 	var route:=Sim.Streets.extend(sim,road_draft,stop)
 	if not route:return "No clear route here. Undo a section or choose a different turn."
-	if sim.s.roads.has(stop) or sim.entrances.has(stop):
+	if sim.s.markers.has(stop):
 		return finish_road(route)
 	road_draft=route
+	modal="roadtip"
+	message_left=0.
 	return ""
 
 func world_click(cell: int, repeat: bool) -> void:
@@ -1158,6 +1169,10 @@ func _input(event: InputEvent) -> void:
 			welcome.press(self,event.keycode)
 		elif modal=="new":
 			free_play.enter(self,event.keycode)
+		elif modal=="roadtip":
+			if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_F]:act("endroad")
+			elif event.keycode==KEY_BACKSPACE or (event.keycode==KEY_Z and event.is_command_or_control_pressed()):act("undoroad")
+			elif event.keycode==KEY_R:act("continuepath")
 		elif modal=="catalogue":
 			match event.keycode:
 				KEY_UP,KEY_DOWN:site_actions.move(-1 if event.keycode==KEY_UP else 1)
@@ -1224,7 +1239,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
-			if not modal and tool=="road" and road_draft.size()>1:act("undoroad")
+			if modal in ["","roadtip"] and tool=="road" and road_draft.size()>1:act("undoroad")
 			else:cancel()
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:

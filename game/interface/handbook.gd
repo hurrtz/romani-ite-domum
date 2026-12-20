@@ -34,7 +34,7 @@ const LESSONS := [
 		["light","barter","Light the coast","Click the current goal whenever you want the next workshop. Press C for the full charter. Your town keeps growing after you finish, even in a race."]
 	],
 	[
-		["hall","road","Plan the handoffs","Choose Build road at a flag. Click turns and right-click to undo. Join a road or flag, or press F to finish. A flag holds eight goods. Carriers take the last load straight to the door."],
+		["hall","road","Plan the handoffs","Choose Build road at a flag. Click a turn and choose Continue or Place flag. Right-click to undo. A flag holds eight goods. Carriers take the last load straight to the door."],
 		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Hall carriers stay even on quiet roads. In the ledger, choose a good to give it priority on alternate turns."],
 		["stable","mule","Put mules to work","Traffic widens paths for one mule and paves busy roads for three. Each mule takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
 	],

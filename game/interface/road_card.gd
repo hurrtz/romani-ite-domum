@@ -237,3 +237,22 @@ static func confirm(on) -> void:
 	var label:="Destroy flag" if raised else "Clear this road"
 	if names:label="Dismantle & clear"
 	on.button(Rect2(x+122,y+312,214,42),label,"cutnow",true,"Remove the marked roads","remove",15)
+
+static func endpoint(on) -> void:
+	var game=on.game
+	var path:Array=game.road_draft
+	var stop:int=path.back()
+	var joins:bool=on.sim.s.roads.has(stop)
+	var head:Vector2=game.screen(Lens.pos(stop))
+	var x:=clampf(head.x-262.,18.,on.size.x-542.)
+	# Show the flag and as much of the approach as possible.
+	var prev:Vector2=game.screen(Lens.pos(path[-2]))
+	var below:bool=head.y<272. or (head.y<on.size.y-260. and head.y>=prev.y)
+	var y:=clampf(head.y+38. if below else head.y-261.,16.,on.size.y-215.)
+	var p:=Vector2(x,y)
+	on.window(Rect2(p,Vector2(524,199)),"Place a junction flag?" if joins else "Place the end flag?")
+	var detail:="Connect and split the existing road." if joins else "Finish this road or add another turn."
+	on.write("%d %s   ·   %s"%[path.size()-1,"section" if path.size()==2 else "sections",detail],x+24,y+97,16,on.IVORY)
+	on.button(Rect2(x+22,y+121,104,53),"Undo","undoroad",false,"Remove one section  ·  Backspace")
+	if not joins:on.button(Rect2(x+136,y+121,157,53),"Continue","continuepath",false,"Choose another turn   ·   R")
+	on.button(Rect2(x+303,y+121,199,53),"Place flag","endroad",true,"Finish the road   ·   F or Enter","pennant")

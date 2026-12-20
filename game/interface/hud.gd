@@ -61,11 +61,11 @@ func _draw() -> void:
 	if game.building_info and game.modal=="" and game.tool=="" and not game.palette and not game.close_up:
 		Labels.draw(self)
 	if game.modal != "":
-		draw_rect(Rect2(Vector2.ZERO, size), Color("07151838" if game.modal=="cut" else "071518a9"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("07151838" if game.modal in ["cut","roadtip"] else "071518a9"))
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","site","catalogue","ledger","garrison","council","catapult","battle","relief"]:
+	if game.message_left > 0.0 and game.modal in ["","site","catalogue","roadtip","ledger","garrison","council","catapult","battle","relief"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
@@ -368,7 +368,7 @@ func road_controls(x:float,y:float,w:float) -> void:
 	var detail:="Click clear ground to plan  ·  Esc cancels"
 	if count:
 		title="1 section" if count==1 else "%d sections"%count
-		detail="Click to extend  ·  Join a road or flag to finish"
+		detail="Choose a turn or finish at a flag"
 		button(Rect2(x+w-306,y-55,115,39),"Undo","undoroad",false,"Remove one section  ·  Right-click or Backspace")
 		button(Rect2(x+w-183,y-55,171,39),"End flag  ·  F","endroad",true,"Plant a flag and finish  ·  Enter","pennant",16)
 	if game.hover>=0 and game.hover!=game.road_draft.back() and sim.road_point(game.hover):

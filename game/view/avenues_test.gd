@@ -25,12 +25,12 @@ func show_plan(line: Array, title: String) -> void:
 	game.plans.queue_redraw()
 	await frame(title+"-preview")
 	game.set_process(true)
-	var meets:bool=sim.s.roads.has(line.back())
+	var meets:bool=sim.s.markers.has(line.back())
 	click(game.screen(G.pos(line.back())))
 	if not meets:
-		assert(game.road_draft==line and not sim.s.roads.has(line.back()))
+		assert(game.road_draft==line and game.modal=="roadtip")
 		game.act("endroad")
-	assert(game.road_start==line.back())
+	assert(game.selected==line.back() and game.road_start<0 and game.tool=="")
 	game.reset_tools()
 	await frame(title)
 	for i in range(1,line.size()):
@@ -69,8 +69,8 @@ func run() -> void:
 	# part of that plot which shows beside the Hall.
 	click(game.screen(G.pos(mid)+(G.pos(mid)-G.pos(G.HOME)).normalized()*26.))
 	await frame("interior")
-	assert(game.selected==mid)
-	hit("flag")
+	assert(game.chosen_plot==mid and game.modal=="site")
+	hit("plotflag")
 	await frame("relay")
 	await show_plan(vertical,"vertical")
 	await show_plan([mid,down],"down")

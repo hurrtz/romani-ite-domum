@@ -41,6 +41,7 @@ func run() -> void:
 	assert(loaded.connected(first) and not loaded.connected(second))
 	assert(Shift.until(loaded,func():return loaded.s.sites[first].ready))
 	assert(loaded.s.sites[second].progress==0)
+	game.act("extend")
 	game.world_click(second,false)
 	assert(loaded.connected(second))
 	assert(Shift.until(loaded,func():return loaded.s.sites[second].ready))

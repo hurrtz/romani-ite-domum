@@ -276,6 +276,7 @@ func _draw() -> void:
 			draw_circle(pin_at(point),5.,Color("392617"))
 			draw_circle(pin_at(point),3.,Color("ffd361"))
 		preview(sim,[game.road_start])
+		if game.modal=="roadtip":preview(sim,[game.road_draft.back()])
 	if sim.closing:
 		clearance(sim,sim.closing,Color("ffb448"))
 	if game.modal=="cut":
