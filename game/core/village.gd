@@ -359,7 +359,7 @@ func field_trips() -> Dictionary:
 		var key:int=p.site if not trips.has(p.site) else -1-p.id
 		trips[key]=p.outing.trail
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
-	if s.mission:trips[s.mission.post]=s.mission.route
+	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
 	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
 
@@ -369,7 +369,7 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 	for path in field_trips().values():
 		if not path.has(cell):continue
 		if path.front()==s.get("fair",{}).get("site"):return "Wait for the guests to go home"
-		return "Wait for the party to return" if path.front()==s.mission.get("post") else "Wait for the worker to return"
+		return "Wait for the party to return" if Garrison.committed(s,path.front()) else "Wait for the worker to return"
 	return ""
 
 # The instrument measures the ground. Ownership, field workers in transit,

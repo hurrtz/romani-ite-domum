@@ -179,8 +179,9 @@ func needs(b: Dictionary) -> Dictionary:
 		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
 		return Book.outfit(b) if s.guards.size() < Garrison.capacity(self) else {}
-	if not s.mission.is_empty() and is_same(s.sites[s.mission.post],b):
-		return Expedition.supplies(s)
+	if b.kind in Book.GARRISONS and s.mission:
+		for post in Garrison.origins(s.mission):
+			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
 	if b.kind in Book.GARRISONS and b.train:
 		for g in s.guards:
 			if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
@@ -353,7 +354,7 @@ func dispatch() -> void:
 		if b.ready and b.kind=="stall":
 			stalls.append(cell)
 			continue
-		var rank := 0 if b.priority or (s.mission.get("stage")=="packing" and cell==s.mission.post) else (2 if b.ready else 1)
+		var rank := 0 if b.priority or (s.mission.get("stage")=="packing" and Garrison.committed(s,cell)) else (2 if b.ready else 1)
 		if rank==2 and b.kind=="store":
 			rank = 3
 		queues[rank].append(cell)
@@ -518,7 +519,7 @@ func work(cell: int) -> void:
 		feed(cell,b)
 		return
 	if b.ready and b.kind in Book.GARRISONS:
-		if cell != s.mission.get("post"):
+		if not Garrison.committed(s,cell):
 			Garrison.train(self,cell,b)
 		return
 	if not Assignments.ready(b):

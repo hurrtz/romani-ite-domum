@@ -15,7 +15,12 @@ const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At th
 # A funded party is committed. Allow its guards to come down from the
 # towers and reach the gate. Older expeditions are already on the path.
 static func assembly_ticks(s:Dictionary,m:Dictionary) -> int:
-	var b:Dictionary=s.sites[m.post]
+	var longest:=0
+	for post in Watch.origins(m):
+		longest=maxi(longest,gate_ticks(s.sites[post]))
+	return longest
+
+static func gate_ticks(b:Dictionary) -> int:
 	var rear:bool=b.get("facing",1)<0
 	match b.kind:
 		"citadel":return 42 if rear else 23
@@ -25,13 +30,28 @@ static func assembly_ticks(s:Dictionary,m:Dictionary) -> int:
 static func status(m:Dictionary) -> String:
 	return "Assembling at gate" if m.has("rally") else STAGES[m.stage]
 
+static func travel(path:Dictionary,back:bool) -> int:
+	return roundi(TILE_TICKS*Waytimes.length(path,path.route,back))
+
 static func duration(m:Dictionary) -> int:
-	return roundi(TILE_TICKS*Waytimes.length(m,m.route,m.stage=="back"))
+	var longest:=0
+	for path in Watch.origins(m).values():
+		longest=maxi(longest,travel(path,m.stage=="back"))
+	return longest
+
+# Columns share the battle clock. On return the closest units step
+# away from the battlefield last so everyone reaches home together.
+static func column(m:Dictionary,post:int) -> Dictionary:
+	if not m.has("columns"):return m
+	var path:Dictionary=m.columns[post].duplicate()
+	path.merge({"choice":m.choice,"cell":m.cell,"stage":m.stage,"elapsed":m.elapsed})
+	if m.stage=="back":path.elapsed=maxi(0,m.elapsed-duration(m)+travel(path,true))
+	return path
 
 static func distance(m: Dictionary, alpha: float) -> float:
 	if m.has("rally"):return 0.
 	var back:bool=m.stage=="back"
-	var t:=clampf((float(m.elapsed)+alpha)/duration(m),0.,1.)
+	var t:=clampf((float(m.elapsed)+alpha)/travel(m,back),0.,1.)
 	var part:=Waytimes.fraction(m,t,back)
 	return (1.-part if back else part)*(m.route.size()-1)
 
@@ -93,16 +113,25 @@ static func defenders(e: Dictionary) -> Array:
 static func pairs(line: Array) -> int:
 	return mini(line[0].size(),line[1].size())
 
+static func groups(s:Dictionary,crew:Array) -> Dictionary:
+	var by_post:={}
+	for id in crew:
+		var g:Dictionary=s.guards[id]
+		if g.path:continue
+		if not by_post.has(g.station):by_post[g.station]=[]
+		by_post[g.station].append(id)
+	return by_post
+
+static func support(s:Dictionary,crew:Array) -> int:
+	var count:=0
+	for ids in groups(s,crew).values():count+=pairs(ranks(s,ids))
+	return count
+
 static func strength(s: Dictionary, crew: Array, paired := true) -> int:
 	var total := 0
 	for id in crew:
 		total += 4 + Watch.rank(s.guards[id])*2
-	# Begin and the save validator require all travellers at the same
-	# garrison. Keep previews safe even for an unrelated list of guards.
-	if paired and crew.size()>1:
-		var post:int=s.guards[crew[0]].station
-		if crew.all(func(id):return s.guards[id].station==post and s.guards[id].path.is_empty()):
-			total+=pairs(ranks(s,crew))
+	if paired and crew.size()>1:total+=support(s,crew)
 	return total
 
 # Count the 25 equal roll pairs for one round, then the chance of a win
@@ -155,6 +184,64 @@ static func allowed(e: Dictionary, choice: String) -> bool:
 		return choice=="search" and e.resolved<0
 	return choice in ["caravan","games"] if e.resolved>=0 else choice in ["offer","battle"]
 
+const REACH:=21
+const MAX_WALK:=40
+
+static func force_size(s:Dictionary,site:int,target:int) -> int:
+	var d:=ceili(G.offset(site).distance_to(G.offset(target)))
+	return maxi(0,Watch.roster(s,site).size()-maxi(0,d-REACH))
+
+static func army(town,cell:int) -> Dictionary:
+	var s:Dictionary=town.s
+	var ids:=[]
+	var paths:={}
+	var distance:={}
+	var order:={}
+	var reserve:=[]
+	for site in s.sites:
+		var b:Dictionary=s.sites[site]
+		if not b.has("beds") or not b.ready or b.closing or b.has("captor") or not town.connected(site):continue
+		var number:=force_size(s,site,cell)
+		if not number or Watch.incoming(s,site) or not town.open_trip(town.depot(site),site):continue
+		var trail:=route(s,site,cell)
+		if trail.is_empty() or trail.size()>MAX_WALK+1 or town.Roadworks.crosses(town.closing,trail):continue
+		var ready:=muster(s,site)
+		if number==ready.size():reserve.append(ready.back())
+		paths[site]=trail
+		for i in number:
+			var id:int=ready[i]
+			distance[id]=G.offset(site).distance_squared_to(G.offset(cell))
+			order[id]=ids.size()
+			ids.append(id)
+	ids.sort_custom(func(a,b):
+		var diff:=Watch.rank(s.guards[a])-Watch.rank(s.guards[b])
+		if diff:return diff>0
+		if distance[a]!=distance[b]:return distance[a]<distance[b]
+		return order[a]<order[b])
+	var chosen:=ids.filter(func(id):return id not in reserve)
+	return {"ids":ids,"paths":paths,"initial":maxi(1,chosen.size()) if ids else 0,
+		"safe":chosen+ids.filter(func(id):return id in reserve)}
+
+static func campaign(town,cell:int,size:int,selected:Array) -> String:
+	var s:Dictionary=town.s
+	var pool:=army(town,cell)
+	if size<1 or size>pool.ids.size():return "Choose soldiers from reachable garrisons"
+	var crew:Array=selected.duplicate() if selected else pool.ids.slice(0,size)
+	if crew.size()!=size:return "Check the number of soldiers"
+	for id in crew:
+		if not id is int or id not in pool.ids or crew.count(id)!=1:return "Choose each available soldier once"
+	var columns:={}
+	var companies:=groups(s,crew)
+	for post in companies:
+		var trail:Array=pool.paths[post]
+		columns[post]={"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]}
+	var lead:Dictionary=columns.values().front()
+	s.mission={"cell":cell,"post":lead.post,"choice":"battle","crew":crew,"route":lead.route,
+		"grades":lead.grades,"stage":"packing","elapsed":0,"rounds":[],"result":"","paired":true}
+	if columns.size()>1:s.mission.columns=columns
+	town.notify("Preparing for %s" % Atlas.NAMES[s.landmarks[cell].id])
+	return ""
+
 static func begin(town, cell: int, site: int, choice: String, size := 0, selected := []) -> String:
 	var s: Dictionary = town.s
 	if not s.mission.is_empty():
@@ -164,6 +251,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "Choose a discovered place with an open invitation"
 	if not allowed(e,choice):
 		return "Choose how to approach this place"
+	if choice=="battle":return campaign(town,cell,size,selected)
 	if not Watch.incoming(s,site).is_empty():
 		return "Wait for the change of watch"
 	if site not in Atlas.posts(town,cell):
@@ -193,8 +281,6 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		return "No land route to this place"
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
 		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
-	# Leave battles saved before combined arms on their original odds.
-	if choice=="battle":s.mission.paired=true
 	if choice=="search":
 		s.mission.scout=-1
 		offer_scout(town,town.Hiring.new(s))
@@ -230,14 +316,22 @@ static func cancel(town) -> String:
 	town.s.mission = {}
 	return ""
 
-static func supplies(s: Dictionary) -> Dictionary:
+static func supplies(s: Dictionary,post:=-1) -> Dictionary:
 	var m: Dictionary = s.mission
 	if m.get("stage") != "packing":
 		return {}
 	var e: Dictionary = s.landmarks[m.cell]
 	if m.choice=="caravan":
 		return Exchange.packs(e,false)
+	if m.has("columns") and post>=0:return {"ration":m.columns[post].crew.size()}
 	return cost(e.id,m.choice,m.crew.size())
+
+static func missing(town) -> Dictionary:
+	var result:={}
+	for post in Watch.origins(town.s.mission):
+		var still:Dictionary=town.missing(post)
+		for good in still:result[good]=result.get(good,0)+still[good]
+	return result
 
 static func next(m: Dictionary, stage: String) -> void:
 	m.elapsed = 0
@@ -354,12 +448,11 @@ static func advance(town) -> void:
 	match m.stage:
 		"packing":
 			if m.has("scout") and (m.scout<0 or s.people[m.scout].phase!="ready"):return
-			if not town.missing(m.post).is_empty():
-				return
-			var goods := supplies(s)
-			town.consume(s.sites[m.post],goods)
-			if m.choice=="caravan":
-				m.pack = goods
+			if missing(town):return
+			for post in Watch.origins(m):
+				var goods:=supplies(s,post)
+				town.consume(s.sites[post],goods)
+				if m.choice=="caravan":m.pack=goods
 			next(m,"out")
 			if m.choice in MATCHES:m.rally=0
 			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
@@ -380,6 +473,22 @@ static func advance(town) -> void:
 			# Check-in at the Hall returns the bow before the resident
 			# starts the final, unequipped leg home.
 			if not s.people[m.scout].has("return_hall"):arrive(town,m,e)
+
+static func valid_columns(s:Dictionary,m:Dictionary) -> bool:
+	if not m.get("columns") is Dictionary or m.choice!="battle" or not m.get("paired",false):return false
+	var members:=groups(s,m.crew)
+	if members.size()<2 or m.columns.size()!=members.size() or m.post!=members.keys().front():return false
+	for post in members:
+		var b:Dictionary=s.sites[post]
+		if not b.has("beds") or not b.ready or b.closing or Watch.incoming(s,post):return false
+		var path=m.columns.get(post)
+		if not path is Dictionary or path.get("post")!=post or path.get("crew")!=members[post]:return false
+		if not path.get("route") is Array or path.route.size()<2 or path.route.size()>MAX_WALK+1:return false
+		if path.route.front()!=post or path.route.back()!=m.cell or not path.has("grades"):return false
+		if members[post].size()>force_size(s,post,m.cell):return false
+		if not passage(s,path) or not Waytimes.valid(s,path,path.route):return false
+		if post==m.post and (path.route!=m.get("route") or path.grades!=m.get("grades")):return false
+	return true
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("mission") is Dictionary:
@@ -424,9 +533,6 @@ static func valid(s: Dictionary) -> bool:
 	if m.has("hall")!=(m.stage=="delivery"):return false
 	if m.stage=="delivery" and (not m.has("scout") or not m.hall is int or not G.hall(s,m.hall)):return false
 	if m.has("paired") and (m.choice!="battle" or not m.paired is bool or not m.paired):return false
-	if m.has("rally"):
-		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
-		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
 	if m.choice=="caravan" and m.stage!="packing":
 		if not m.get("pack") is Dictionary or m.pack!=Exchange.packs(e,m.stage=="back"):
 			return false
@@ -434,13 +540,17 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not m.get("crew") is Array or (m.choice in MATCHES) == m.crew.is_empty():
 		return false
-	if Watch.roster(s,m.post).size() <= m.crew.size():
+	if m.choice!="battle" and Watch.roster(s,m.post).size() <= m.crew.size():
 		return false
 	for id in m.crew:
 		if not id is int or id < 0 or id >= s.guards.size() or m.crew.count(id) != 1:
 			return false
-		if s.guards[id].station != m.post or not s.guards[id].path.is_empty():
-			return false
+		if not m.has("columns") and s.guards[id].station!=m.post:return false
+		if not s.guards[id].path.is_empty():return false
+	if m.has("columns") and not valid_columns(s,m):return false
+	if m.has("rally"):
+		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
+		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
 	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or m.route.back()!=m.cell:
 		return false
 	if not passage(s,m) or not Waytimes.valid(s,m,m.route):return false

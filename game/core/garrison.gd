@@ -60,6 +60,19 @@ static func radius(kind: String, people: int) -> float:
 static func capacity(town) -> int:
 	return 4 * G.halls(town.s).size() + 2 * town.households(true)
 
+static func origins(m:Dictionary) -> Dictionary:
+	if m.has("columns"):return m.columns
+	return {m.post:m} if m else {}
+
+static func committed(s:Dictionary,cell:int) -> bool:
+	return s.mission.get("post")==cell or s.mission.get("columns",{}).has(cell)
+
+static func present(s:Dictionary,cell:int) -> Array:
+	var here:=roster(s,cell)
+	if committed(s,cell) and s.mission.stage!="packing" and not s.mission.has("rally"):
+		return here.filter(func(g):return g.id not in s.mission.crew)
+	return here
+
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []
 	for g in s.guards:
@@ -106,7 +119,7 @@ static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String
 	var b: Dictionary = s.sites.get(cell,{})
 	if not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return "Choose a connected garrison"
-	if cell == s.mission.get("post"):
+	if committed(s,cell):
 		return "Wait for the party to return"
 	if not incoming(s,cell).is_empty():
 		return "A replacement is on the road"
@@ -135,7 +148,7 @@ static func staffing_problem(town, cell: int, target: int, removing:=[]) -> Stri
 	var b: Dictionary = s.sites.get(cell,{})
 	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
 		return "Choose a finished garrison"
-	if cell == s.mission.get("post"):
+	if committed(s,cell):
 		return "Wait for the party to return"
 	if not incoming(s,cell).is_empty():
 		return "Wait for the change of watch"

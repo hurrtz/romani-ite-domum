@@ -208,7 +208,7 @@ func support() -> void:
 func battles() -> void:
 	prepare(6)
 	town.s.sites[G.HOME].stock.ration = 3
-	assert(Party.begin(town,cell,post,"battle",4) != "")
+	assert(Party.begin(town,cell,post,"battle",5) != "")
 	assert(Party.begin(town,cell,post,"battle",1) == "")
 	complete()
 	assert(town.s.report.result == "defeat" and town.total_stock().ration == 2)
@@ -239,7 +239,8 @@ func selection() -> void:
 		assert(Party.begin(town,cell,post,"battle",2,bad)!="")
 		assert(town.s.mission.is_empty())
 	assert(Party.begin(town,cell,post,"offer",2,[1,3])!="")
-	assert(Party.begin(town,cell,post,"battle",4,[3,1,0,2])!="")
+	assert(Party.begin(town,cell,post,"battle",4,[3,1,0,2])=="")
+	assert(Party.cancel(town)=="")
 	var ids := [3,1]
 	assert(Party.begin(town,cell,post,"battle",2,ids)=="")
 	ids.clear()
