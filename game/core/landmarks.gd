@@ -148,7 +148,7 @@ static func suggest(town, cell: int) -> Dictionary:
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
 	for kind in town.Book.GARRISONS:
-		# A picket can send a scout or envoy. Suggest a larger site for a
+		# A picket can reveal a cache. Suggest a larger site for a
 		# settlement so the player also has the option of sending a party.
 		if kind=="picket" and town.s.landmarks[cell].id>=CULTURE:
 			continue

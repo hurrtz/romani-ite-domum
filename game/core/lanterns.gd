@@ -49,7 +49,7 @@ const PORTS := [
 		"ending":"We lit the first lamp on the road and waited. Across the valley a second one appeared. By morning, word had reached the glassblowers at Willow Cove.",
 		"keepsake":"Envoy’s seal",
 		"goals":[
-			["cache",1,"Recover a lost cache","chest","council","Follow a cache rumour in Council. Build the suggested post. When its watch arrives, send a scout and wait for the return."],
+			["cache",1,"Recover a lost cache","chest","council","Follow a cache rumour in Council. Build the suggested post. Once the cache is visible, send a carrier from the Hall to bring it home."],
 			["join",1,"Welcome a neighbour","treaty","council","Find Skeld through Council. A staffed post can send the gifts in your Hall. Any settlement can join by agreement or victory."],
 			["visit",1,"Trade or win friendly games","caravan","council","Revisit a joined village. Skeld wants salt and pots. Use the stables for a mule. Or send a team to win games and bring back a medal."]
 		]
