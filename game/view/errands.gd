@@ -168,14 +168,13 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 	return Residents.Places.place(s,p,0.,Lens.turn)
 
 static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
-	# Hand the last load in from the street side. Line up to return to
-	# the post on that same street, even when delivering to one's home.
+	# Start the empty return exactly where delivery ended. Old team
+	# saves can still have a second or third person behind the first.
 	if road>=0 and s.sites.has(cell) and (p.phase in ["carry","post"] or p.get("reversing")=="post"):
 		var sill:=Doors.entry(s,cell)
+		if Residents.is_mule(p) or p.get("seat",0)==0:return sill
 		var walk:=Lens.pos(road)-Lens.pos(cell)-sill
-		var distance:=walk.length()
-		if Residents.is_mule(p):return sill+walk.normalized()*maxf(0.,distance-16.)
-		return sill+walk.normalized()*minf(5.+11.*p.seat,distance*.88)
+		return sill+walk.normalized()*minf(5.+11.*p.seat,walk.length()*.88)
 	if p.home==cell:
 		return Doors.entry(s,cell)
 	if not s.sites.has(cell) and (Residents.is_mule(p) or p.get("duty")=="flag"):

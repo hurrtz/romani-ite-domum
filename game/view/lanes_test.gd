@@ -27,7 +27,35 @@ func bends() -> void:
 				assert(foot.distance_to(prev)<1.50)
 				prev=foot
 
+func thresholds() -> void:
+	var sim:=Sim.new()
+	for culture in Sim.Communities.NAMES.size():
+		sim.begin_free(144,"shore",culture)
+		var flag:=sim.front(G.HOME)
+		var path:=[flag,G.HOME]
+		for turn in 4:
+			Life.Lens.turn=turn
+			var door:=Life.Doors.entry(sim.s,G.HOME)
+			var to:=Life.Lens.pos(G.HOME)+door
+			var start:=Life.Lens.pos(flag)
+			for animal in [false,true]:
+				var p:={"line":path,"staff":[] if animal else [1],"mule":animal,"forward":true,
+					"job":-1,"receipt":{"tick":0,"mule":animal,"loads":[{"order":5,"good":"log"}]},"loaded":false,"wait":3,"velocity":0.,"position":1.}
+				assert(Life.endpoint(p,sim,G.HOME,flag)==door)
+				var last:=start
+				for frame in range(1,31):
+					var foot:=Life.Errands.Way.steady(path,frame/30.,Vector2.ZERO,door,4.)
+					assert((foot-last).dot(to-start)>0.)
+					last=foot
+				assert(last.is_equal_approx(to))
+				sim.s.tick=1
+				assert(Life.Haul.in_door(sim.s,p,.5))
+				sim.s.tick=3
+				assert(not Life.Haul.in_door(sim.s,p,.5))
+	Life.Lens.turn=0
+
 func _init() -> void:
+	thresholds()
 	bends()
 	race(false)
 	race(true)
@@ -50,7 +78,9 @@ func race(single_hall:bool) -> void:
 	var contact:={}
 	var peak:=0
 	var unchanged:=0
-	for tick in 10800:
+	# A mule inside the Hall is invisible. Watch a little longer to
+	# retain the same minimum sample count for visible traffic.
+	for tick in 11400:
 		sim.advance()
 		var town = sim.rival
 		var stances:=Life.roads(town,tick%17/17.0)
@@ -72,6 +102,11 @@ func race(single_hall:bool) -> void:
 			var indoors:=Life.Haul.inside(town.s,p,tick%17/17.)
 			# Keep checking the entire crew geometry above. Count visible
 			# overlap in projection only while a person is on the street.
+			if p.mule and not p.staff and Life.Haul.in_door(town.s,p,tick%17/17.):
+				var track:=Life.Haul.track(p)
+				var door:=Sim.Relay.FlagStore.target(track,p.forward if p.job<0 else not p.forward)
+				assert(stance.animal.distance_to(G.pos(door)+Life.Doors.entry(town.s,door))<5.)
+				continue
 			if indoors!=0:samples+=1
 			if indoors!=0 and stance.feet:
 				people+=1
@@ -121,12 +156,12 @@ func race(single_hall:bool) -> void:
 			var path:=Sim.Relay.FlagStore.track(p)
 			for cell in [path.front(),path.back()]:
 				if town.s.sites.has(cell):
-					# A horizontal street one whole step in front of the Hall
-					# projects just 32 pixels below its centre. Check clearance
-					# in map space as well as against the actual doorway.
-					var delta:=animal-G.pos(cell)
-					assert((delta*Vector2(1,2)).length()>50.,str([cell,delta,p]))
-					assert(animal.distance_to(G.pos(cell)+Life.Doors.entry(town.s,cell))>6.,str([cell,delta,p]))
+					var flag:int=town.front(cell)
+					var stop:=G.pos(cell)+Life.Doors.entry(town.s,cell)
+					var u:=Life.Haul.along(p,tick%17/17.)*(path.size()-1)
+					var left:=u if cell==path.front() else path.size()-1-u
+					if left<.25:
+						assert(Geometry2D.get_closest_point_to_segment(animal,G.pos(flag),stop).distance_to(animal)<7.,str([cell,animal,stop,flag,path,left]))
 	scene.free()
 	# A brief brush of sleeves is natural. Avoid hiding whole workers.
 	# A carrier now turns at the flag for the next load instead of

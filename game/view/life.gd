@@ -430,6 +430,10 @@ func _draw() -> void:
 		if hands>1:
 			lifters[person.id] = stance.feet
 			if indoors>=0:lifters[person.id][indoors]=Vector2.INF
+		if not hands and Haul.in_door(model.s,person,fraction):
+			for i in stance.train.size():
+				follow(-1-person.train[i],stance.train[i],pace)
+			continue
 		var layer: float = p.y+2.0
 		if has_animal(person,model) and (person.mule or Haul.outside(model.s,person)):
 			var mule: Vector2=stance.animal
@@ -711,8 +715,9 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 		var span:=float(path.size()-1)
 		var u:=Haul.along(person,alpha)*span
 		var front:bool=town.s.sites.has(path.front())
-		var low:=.76 if front else .1
-		var high:=span-(.76 if town.s.sites.has(path.back()) else .1)
+		var back:bool=town.s.sites.has(path.back())
+		var low:=0. if front else .1
+		var high:=span-(0. if back else .1)
 		var distance:=minf(.52,(high-low)/3.)
 		for i in person.train.size():
 			var rank:=float(i+1)
@@ -723,6 +728,15 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 			var heading:Vector2=Lens.point(path,along+.08)-Lens.point(path,along-.08)
 			heading=heading.normalized()
 			var point:=Lens.point(path,along)+heading.orthogonal()*(-10. if i==0 else 10.)
+			if front or back:
+				# Keep the file separated along the road and bring the
+				# following packs through the gate on the last approach.
+				var d:=u if front else span-u
+				var spacing:=distance*rank*d/span
+				var step:=u+(spacing if front else -spacing)
+				var start:=Doors.entry(s,path.front()) if front else Vector2.ZERO
+				var end:=Doors.entry(s,path.back()) if back else Vector2.ZERO
+				point=Errands.Way.steady(path,step,start,end,-10. if i==0 else 10.)
 			if group<1.:
 				var origin:int=path[roundi(person.position)]
 				var unit:Dictionary=s.mules[person.train[i]]
@@ -733,7 +747,7 @@ static func stance(person: Dictionary,town,alpha: float) -> Dictionary:
 	return {"centre":centre,"feet":feet,"animal":animal,"gather":group,"axis":axis,"train":train,"directions":directions}
 
 # At a doorway the first pair of hands goes to the sill. The rest of
-# the crew and a laden animal stay behind them on the approach.
+# a legacy crew stay behind them on the approach.
 static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 	var v:=Lens.pos(road)-Lens.pos(cell)
 	var size:=Haul.hands(town.s,person)
@@ -751,10 +765,8 @@ static func endpoint(person: Dictionary,town,cell: int, road: int) -> Vector2:
 			return v.normalized()*(Freight.REACH+14.5)
 		if foot.is_finite():return foot
 		return v.normalized()*(Freight.REACH+(17.89 if size==3 else (13.42 if size==2 else 0.)))
-	if not size:
-		# An unaccompanied pack stops on the road, clear of the sill.
-		return v.normalized()*(v.length()-17.)
 	var sill:=Doors.entry(town.s,cell)
+	if not size or (size==1 and not has_animal(person,town)):return sill
 	var back:=18. if size==3 else (13.5 if size==2 else 3.)
 	if has_animal(person,town):back=maxf(back,11.)
 	return sill+(v-sill).normalized()*minf(back,(v-sill).length()*.65)

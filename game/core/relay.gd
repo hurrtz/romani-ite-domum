@@ -341,16 +341,14 @@ static func in_use(s:Dictionary) -> Dictionary:
 		var last:=float(line.size()-1)
 		var left:float=last-p.position if p.forward else p.position
 		if p.job<0:
-			if p.wait>=2 and p.has("receipt") and (p.has("trip") or p.receipt.loads[0].has("berth")):
+			if p.wait>=2 and p.has("receipt") and p.receipt.loads[0].has("berth"):
 				occupied[FlagStore.target(line,p.forward)]=p.id
 			continue
 		var q:Dictionary=s.freight[p.job]
 		if last-left<APPROACH and (q.has("lift") or q.has("slot")):
 			occupied[FlagStore.target(line,not p.forward)]=p.id
-		# A direct delivery also uses the last doorstep. Give it time
-		# to get inside before sending a collector out the same door.
-		elif p.loaded and p.has("trip") and left<1.+APPROACH:
-			occupied[FlagStore.target(line,p.forward)]=p.id
+		# Doorways have no ground pile. Incoming deliveries and outgoing
+		# collectors can pass through the same gate.
 		elif p.loaded and left<APPROACH and q.has("berth"):
 			occupied[FlagStore.target(line,p.forward)]=p.id
 	return occupied

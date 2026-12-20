@@ -45,18 +45,19 @@ static func collecting(s: Dictionary,p: Dictionary) -> bool:
 static func outside(s: Dictionary,p: Dictionary,second:=false, animal_index:=0) -> String:
 	return "" if collecting(s,p) else goods(s,p,second,animal_index)
 
-# Only the person nearest the door goes inside. The hands at the other
-# end of a shared load wait just outside, as does a tethered mule.
-static func inside(s: Dictionary,p: Dictionary,alpha: float) -> int:
-	if hands(s,p)==0:return -1
+static func in_door(s: Dictionary,p: Dictionary,alpha: float) -> bool:
 	if collecting(s,p):
-		if not p.velocity or absf(p.velocity)*(1.0-alpha)<.034:
-			return hands(s,p)-1
-	elif finished(s,p):
+		return not p.velocity or absf(p.velocity)*(1.0-alpha)<.034
+	if finished(s,p):
 		var age:float=s.tick-p.receipt.tick+alpha
-		if age>=1. and age<3. and doorway(s,Relay.FlagStore.target(track(p),p.forward)):
-			return 0
-	return -1
+		return age>=1. and age<3. and doorway(s,Relay.FlagStore.target(track(p),p.forward))
+	return false
+
+# On a shared load the person closest to the door enters. An unattended
+# pack animal makes the same crossing on its own.
+static func inside(s: Dictionary,p: Dictionary,alpha: float) -> int:
+	if not hands(s,p) or not in_door(s,p,alpha):return -1
+	return hands(s,p)-1 if collecting(s,p) else 0
 
 static func lowering(s: Dictionary,p: Dictionary,order: int) -> bool:
 	if not finished(s,p) or not s.freight.get(order,{}).has("slot"):return false

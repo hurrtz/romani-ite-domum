@@ -60,11 +60,11 @@ func _init() -> void:
 			var d: float=start[id].distance_to(previous[id])
 			assert(d<.003,str([tick,id,d,previous[id],start[id],town.s.people[id] if id>=0 else town.s.mules[-id-1]]))
 			checks+=1
-		# At normal pace one step occupies twelve frames on a 60 Hz
+		# At normal pace one step occupies eighteen frames on a 60 Hz
 		# display. Watch for sudden reversals between the fixed samples.
 		previous=start
-		for i in range(1,13):
-			var next:=feet(town,i/12.)
+		for i in range(1,19):
+			var next:=feet(town,i/18.)
 			for id in next:
 				var mag:float=next[id].distance_to(previous[id])
 				longest=maxf(mag,longest)
