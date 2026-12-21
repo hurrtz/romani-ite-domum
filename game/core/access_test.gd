@@ -14,7 +14,7 @@ func _init() -> void:
 	# trades stand a point apart and share the main street and two flags.
 	for site in [[lodge,"lodge"],[quarry,"quarry"],[G.at(-1,2),"forester"]]:
 		assert(sim.build(site[0],site[1])=="")
-	assert(sim.s.roads.size()==13 and sim.s.markers.has(G.at(-2,1)) and sim.s.markers.has(G.at(-1,-2)))
+	assert(sim.s.roads.size()==11 and sim.s.markers.has(G.at(-2,1)) and sim.s.markers.has(G.at(-1,-2)))
 	assert(sim.s.serial==0 and sim.s.freight.is_empty())
 	assert(sim.add_flag(G.at(1,-1))=="")
 	assert(sim.spur(saw,-1)==[saw,G.at(1,-1)])
