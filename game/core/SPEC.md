@@ -13,9 +13,9 @@
 
 ## Planning
 
-- A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 7.25 plots, enough to connect both banks of the starting inlet on Moss Isle. A finished, connected garrison extends the boundary only after a guard arrives.
+- A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 9 plots, the Settlers II headquarters claim (7.25 until 2026-12-21). A finished, connected garrison extends the boundary only after a guard arrives.
 - **Decision · 2026-12-20.** In Free Play, all six terrain faces must allow a foundation. Water excludes flags too. Reserve full seams for the mine identified by a geologist. A mountain fringe, a boulder or a fire on an adjoining edge leaves only a flag. A tree or a young plantation on that edge leaves room for a small building. A shoulder of steep terrain can reduce even a level footprint. Keep buildings two steps away from a new large centre and leave three contiguous spaces clear for its wings. The road can reach the front. Check both players in a Free Play race the same way.
-- Each building requires a small, medium, large or special foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size depends on the slope across the actual footprint, natural crowding and the buildings on the six adjacent points. A plot beside a large building, the Harbour Hall included, is medium at most. Placing a large building therefore uses up the large foundations around it. A well, picket and cottage fit a small plot. A courtyard house, barracks, watch post, lighthouse, shipyard, pavilion and chartroom need medium. A fort, citadel and terraced homes require Large. The Harbour Hall and civic landmarks take Special ground. Special ground is broad and level with a clear strip for the wings and no building within two plots. A special foundation leaves only small plots immediately beside it. Preserve existing structures when neighbours change.
+- Each building requires a small, medium, large or special foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size follows the Settlers II rules (2026-12-21): no building beside another, at most medium within two points of one, small beside a tree and on steep second-ring ground, a flag only beside granite, fire or water. A well, picket and cottage fit a small plot. A courtyard house, barracks, watch post, lighthouse, shipyard, pavilion and chartroom need medium. A fort, citadel and terraced homes require Large. The Harbour Hall and civic landmarks take Special ground. Large and special ground keeps the points behind the flag clear for the wings. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
 - Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place a new iron or copper mine only on the matching surveyed mountain plot. Keep an older mine running on its original plot. The sign and mine panel show the remaining ore. Completing a shift spends two units. An empty seam stops work, releases the miner and sends back spare supplies. Clearing the site leaves the seam empty. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, barter offers and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
@@ -124,10 +124,12 @@ The [garden settlement](../tests/harvest_test.gd) produces all eight harvest goo
 
 | Building | Guards | Reach on first arrival | Fully staffed |
 | --- | ---: | ---: | ---: |
-| Picket | 1 | 5.2 | 5.2 |
-| Watch post | 2 | 6.4 | 6.9 |
-| Fort | 4 | 7.6 | 9.1 |
-| Citadel | 7 | 8.8 | 11.8 |
+| Picket | 1 | 8 | 8 |
+| Watch post | 2 | 8.5 | 9 |
+| Fort | 4 | 8.5 | 10 |
+| Citadel | 7 | 8 | 11 |
+
+Fully staffed they claim the Settlers II radii of the barracks, guardhouse, watchtower and fortress (2026-12-21). Military buildings stand at least five points apart.
 
 - A picket can send an envoy, a caravan or its only defender. Friendly games require a second guard to stay home. Companies assemble at their own gates once every post has its provisions. A garrison keeps its claim until captured or recalled.
 - Start with four guards at the Hall. Each additional household adds room for two more. A permanent instructor teaches one resident in 22 game seconds. A class takes one each of bread, ale, shield, mail, helmet and boots, plus a sword by default or a longbow on request. The instructor stays between classes without using a guard slot. Changing the weapon after the trainee leaves home affects only the next class. The recruit joins the town watch and walks to the Hall before deployment. Barracks have no garrison or territorial reach. Guards walk on real roads. First give empty garrisons a sentry, then fill open beds. A lower staffing order sends people home.
