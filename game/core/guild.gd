@@ -48,7 +48,7 @@ func quay() -> Array:
 		var flag:=front(of_kind("wharf"))
 		for d in G.STEPS:
 			var n:int=flag+d
-			if G.coast(s.land,n) and capacity(n)>=Blueprint.Size.MEDIUM and can_build(n,"well",true,-d)=="":
+			if Lots.seaside(s,n) and capacity(n)>=Blueprint.Size.MEDIUM and can_build(n,"well",true,-d)=="":
 				return [flag,n]
 		return []
 	var best:=[]
@@ -77,7 +77,7 @@ func location(kind: String) -> int:
 	for cell in open_land:
 		if can_build(cell,kind,false) != "":
 			continue
-		var coast:=kind not in Book.COASTAL and G.coast(s.land,cell)
+		var coast:=kind not in Book.COASTAL and Lots.seaside(s,cell)
 		var dock:bool=port and cell in port.slice(1) and kind in ["wharf","light"]
 		var road := Entrances.plan(self,cell,true,port[0]-cell if dock else Entrances.AUTO,kind)
 		if road.is_empty():
@@ -106,7 +106,7 @@ func location(kind: String) -> int:
 # normal flag order to open that side of the street.
 func junction(kind: String) -> int:
 	for cell in open_land:
-		if kind not in Book.COASTAL and G.coast(s.land,cell): continue
+		if kind not in Book.COASTAL and Lots.seaside(s,cell): continue
 		if can_build(cell,kind,false)!="": continue
 		var flag:=branch_point(cell)
 		if flag>=0: return flag

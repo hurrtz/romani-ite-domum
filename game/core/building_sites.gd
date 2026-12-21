@@ -47,6 +47,14 @@ static func wet_faces(s:Dictionary,cell:int) -> int:
 static func dry(s:Dictionary,cell:int) -> bool:
 	return s.land.has(cell) and wet_faces(s,cell)==0
 
+# A coastal workshop stands on dry ground beside a shore point, whose
+# water triangles take its jetty or slip.
+static func seaside(s:Dictionary,cell:int) -> bool:
+	if not dry(s,cell):return false
+	for d in G.FAN:
+		if wet_faces(s,cell+d)>0:return true
+	return false
+
 # An ore plot owns all six faces. On its lower margin a ridge between
 # adjacent mountain vertices reaches into the intervening face.
 static func terrain(s:Dictionary,veins:Dictionary,cell:int) -> int:

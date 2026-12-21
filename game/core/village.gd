@@ -489,7 +489,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if kind in Geology.MINES:
 		var problem:=Geology.issue(self,cell,kind)
 		if problem:return problem
-	if kind in Book.COASTAL and not G.coast(s.land, cell):
+	if kind in Book.COASTAL and not Lots.seaside(s, cell):
 		return "Choose a plot beside the sea"
 	if kind in ["lodge","quarry"]:
 		if gathering_routes(cell,kind).is_empty():
