@@ -19,7 +19,6 @@ func _init() -> void:
 	sim.s.land[start]=""
 	sim.put(start,"lodge",true,true,G.SIDE)
 	sim.s.sites[start].paused = true
-	sim.s.sites[sim.of_kind("terrace")].paused=true
 	sim.s.sites[start].stock = {"log":29}
 	sim.reindex()
 	var s := sim.s
@@ -53,7 +52,8 @@ func _init() -> void:
 	bare.erase("harness")
 	Relay.move_hand(sim,fitted,.005)
 	Relay.move_hand(sim,bare,.005)
-	assert(is_equal_approx(fitted.velocity,bare.velocity*1.15))
+	# One Settlers II pace: the harness fits a donkey, it adds no speed.
+	assert(is_equal_approx(fitted.velocity,bare.velocity))
 	var parcel: int=fitted.job
 	var pack: int=fitted.pack
 	assert(sim.add_flag(middle)=="")
@@ -66,5 +66,5 @@ func _init() -> void:
 	var other: Dictionary = sim.s.carriers.filter(func(c):return not c.mule).front()
 	other.harness = true
 	assert(not valid(sim.s))
-	print("PASS each donkey harness spent once, speed, preserved team on split and load")
+	print("PASS each donkey harness spent once, no extra speed, preserved team on split and load")
 	quit()
