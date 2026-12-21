@@ -39,7 +39,7 @@ func run() -> void:
 		await frame("shelf-"+shelf)
 		for good in Book.SHELVES[shelf]:
 			assert(control("stock/"+good))
-	var plot := G.at(4,6)
+	var plot := G.at(3,6)
 	assert(sim.build(plot,"citadel")=="")
 	game.act("inspect/"+str(plot))
 	var active := false

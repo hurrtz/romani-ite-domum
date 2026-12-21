@@ -40,19 +40,24 @@ func _init() -> void:
 		town.s.sites[saw].present&=~1
 		var point:=G.point(p.path,i)
 		Town.Assignments.release(town,town.s.sites[saw])
+		# He lives in the Hall: within its first edge he is home at once.
+		if p.phase=="idle":
+			assert(i<1. and p.tool=="saw" and p.trade=="Sawyer" and disk.valid(record(town.s)))
+			continue
 		assert(p.path.back()==G.HOME and p.return_hall==G.HOME)
 		assert(point.distance_to(G.point(p.path,p.position))<.001)
 		assert(disk.valid(record(town.s)))
-		for wrong in [p.home,false,"home",-1]:
+		for wrong in [saw,false,"home",-1]:
 			var bad:=town.s.duplicate(true)
 			bad.people[p.id].return_hall=wrong
 			assert(not disk.valid(record(bad)))
 		for step in 300:
 			if p.phase=="idle":break
 			Shift.step(town)
-			if not p.tool and p.phase=="back" and p.since>town.s.tick:
+			if p.phase=="back" and p.since>town.s.tick:
 				assert(disk.valid(record(town.s)))
-		assert(p.phase=="idle" and not p.tool and town.s.equipment.saw==tools.saw+1)
+		# Settlers II: the saw is used up; the sawyer keeps it in the Hall.
+		assert(p.phase=="idle" and p.tool=="saw" and p.trade=="Sawyer" and town.s.equipment.saw==tools.saw)
 		assert(disk.valid(record(town.s)))
 	print("PASS invalid idle tools rejected, five recalls from home routes and valid counter and home legs")
 	quit()

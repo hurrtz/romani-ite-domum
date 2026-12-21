@@ -45,7 +45,8 @@ func _init() -> void:
 	var spur:=G.at(-2,3)
 	var door:=G.at(-5,0)
 	assert(sim.pave(end,start)=="" and sim.add_flag(fork)=="" and sim.pave(fork,spur)=="")
-	assert(sim.sections.flags.size()==7)
+	# The shore start has three flags along its eastern street.
+	assert(sim.sections.flags.size()==6)
 	assert(not s.markers.has(G.at(-3,1)) and not s.markers.has(G.at(-1,1)) and not s.markers.has(G.at(-2,2)))
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
@@ -85,7 +86,8 @@ func _init() -> void:
 	var before:=G.point(sim.Relay.FlagStore.track(moving_lane),moving_lane.position)
 	assert(sim.remove_road(fork)=="")
 	assert(not s.has("cuts") and not sim.closing and not s.markers.has(fork) and not s.freight)
-	assert(mule.phase=="back" and mule.rescued==["log"] and sim.total_stock().log==5)
+	# Settlers II: the ware carried on the removed road is lost with it.
+	assert(mule.phase=="back" and not mule.has("rescued") and sim.total_stock().log==4)
 	assert(G.point(mule.path,mule.position).distance_to(before)<.001)
 	assert(sim.amount(door,"log")==1)
 	var replay:=Sim.new()
@@ -103,9 +105,6 @@ func _init() -> void:
 		assert(disk.valid(job),str(["broken route",s.tick]))
 		assert(not s.markers.has(fork) and not s.fortified.has(edge))
 		for id in released:
-			if not s.people.has(id):
-				assert(seen.has(id))
-				continue
 			var resident:Dictionary=s.people[id]
 			if resident.phase=="back":
 				seen[id]=true
@@ -126,11 +125,12 @@ func _init() -> void:
 	assert(s==replay.s)
 	assert(not sim.closing and not sim.connected(door) and not s.markers.has(fork))
 	assert(s.markers.has_all([start,end,spur]) and not s.roads.has(start+1) and not s.roads.has(spur-G.SIDE))
-	assert(not s.fortified.has(edge) and sim.total_stock().log==5)
-	assert(sim.amount(G.HOME,"log")==4 and sim.amount(door,"log")==1)
+	assert(not s.fortified.has(edge) and sim.total_stock().log==4)
+	assert(sim.amount(G.HOME,"log")==3 and sim.amount(door,"log")==1)
 	assert(mule.phase=="idle" and mule.tack)
+	# Released carriers stay on as helpers in the Hall.
 	for id in released:
-		assert(not s.people.has(id))
+		assert(s.people[id].phase=="idle" and s.people[id].home==G.HOME)
 	var returning:=Sim.new()
 	assert(disk.valid(job))
 	returning.restore(bytes_to_var(var_to_bytes(s)))
@@ -138,13 +138,13 @@ func _init() -> void:
 		sim.advance()
 		returning.advance()
 	assert(s==returning.s and mule.phase=="idle" and mule.tack)
-	for id in released: assert(not s.people.has(id))
+	for id in released: assert(s.people[id].home==G.HOME)
 	assert(sim.pave(start,end)=="" and sim.connected(door))
 	assert(not sim.sections.flags.has(fork))
 	for i in 200:
 		sim.advance()
-		if sim.amount(G.HOME,"log")==5: break
-	assert(sim.amount(G.HOME,"log")==5 and sim.total_stock().log==5)
+		if sim.amount(G.HOME,"log")==4: break
+	assert(sim.amount(G.HOME,"log")==4 and sim.total_stock().log==4)
 	assert(sim.add_flag(G.at(-4,3))=="")
 	assert(sim.remove_road(G.at(-4,3))=="" and s.markers.has(start))
 	salvage()

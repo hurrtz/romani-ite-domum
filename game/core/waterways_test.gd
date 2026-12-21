@@ -6,8 +6,9 @@ const Sea=Town.Sea
 const Disk=preload("../storage/saves.gd")
 var disk:=Disk.new()
 var sim:=Town.new()
-# Shore flags on either side of the inlet east of the Hall.
-var a:=G.at(5,-2)
+# Shore flags on the coast east of the Hall; the buildings behind them
+# stand on points that do not touch water (Settlers II).
+var a:=G.at(5,-1)
 var b:=G.at(6,2)
 
 func valid(state:Dictionary) -> bool:
@@ -21,8 +22,10 @@ func _init() -> void:
 	var hut:=b-1
 	assert(not Sea.can_launch(sim,home) and not Sea.extend(sim,[home],b))
 	assert(not Sea.wet(s,G.at(5,0)))
-	assert(not Sea.open(sim,G.at(8,0)))
-	assert(not Sea.edge(s,a+1,a+G.SIDE))
+	# Water beyond the claimed land is not open for boats.
+	assert(Sea.wet(s,G.at(13,0)) and not Sea.open(sim,G.at(13,0)))
+	# Two dry points never make a boat edge.
+	assert(s.land.has(a-1) and not Sea.edge(s,a,a-1))
 	assert(sim.build(quay,"well",false,1)=="")
 	assert(Sea.can_launch(sim,a))
 	var turn:=Sea.extend(sim,[a],G.at(6,0))
@@ -31,7 +34,10 @@ func _init() -> void:
 	assert(Sea.lay(sim,turn)!="" and Sea.lay(sim,[a,b])!="")
 	assert(Sea.lay(sim,[a,quay,b])!="" and not s.links and not s.markers.has(b))
 	assert(Sea.lay(sim,path)=="" and s.markers.has(b))
-	assert(sim.add_flag(path[1])!="" and not Sea.extend(sim,[a],b))
+	assert(sim.add_flag(path[1])!="")
+	# Open sea leaves room for another crossing, never over this one.
+	var again:=Sea.extend(sim,[a],b)
+	for n in path.slice(1,-1):assert(n not in again)
 	assert(Sea.lay(sim,path)!="" and sim.sections.ferries.size()==1)
 	assert(sim.build(hut,"well",false,1)=="")
 	for cell in [quay,hut]:
@@ -91,7 +97,10 @@ func rescue(s:Dictionary,lane:Dictionary,path:Array) -> void:
 	assert(copy.remove_road(path[2])=="" and not copy.sections.ferries)
 	assert(copy.s.markers.has_all([a,b]) and valid(copy.s))
 	var p:Dictionary=copy.s.people[id]
-	assert(p.phase=="back" and p.row_to==path.size()-1 and p.rescued==["grain"])
+	# Settlers II: the ware in the boat is lost with the crossing.
+	assert(p.phase=="back" and p.row_to==path.size()-1 and not p.has("rescued"))
+	total-=1
+	assert(copy.total_stock().grain==total)
 	assert(G.point(p.path,p.position).distance_to(before)<.001)
 	var replay:=Town.new()
 	replay.restore(bytes_to_var(var_to_bytes(copy.s)))
@@ -100,5 +109,6 @@ func rescue(s:Dictionary,lane:Dictionary,path:Array) -> void:
 		replay.advance()
 		assert(copy.s==replay.s and copy.total_stock().grain==total)
 		if i%10==0:assert(valid(copy.s))
-		if not copy.s.people.has(id):break
-	assert(not copy.s.people.has(id) and copy.amount(G.HOME,"grain")==total and valid(copy.s))
+		if copy.s.people[id].phase=="idle":break
+	# The rower comes ashore and stays on as a helper in the Hall.
+	assert(copy.s.people[id].phase=="idle" and copy.s.people[id].home==G.HOME and valid(copy.s))

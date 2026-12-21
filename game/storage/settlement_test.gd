@@ -28,18 +28,22 @@ func _init() -> void:
 	assert(town.pave(flag,G.at(4,1))=="")
 	assert(town.build(G.at(1,2),"saw")=="")
 	assert(town.build(G.at(0,4),"well")=="")
-	assert(town.build(G.at(-2,3),"house")=="")
+	# Settlers II: everybody lives in the Hall; there are no homes.
+	assert(town.build(G.at(-2,3),"house")!="")
 	var s:=town.s
-	var home:=town.of_kind("terrace")
-	var id: int=s.sites[home].family[0]
+	var home:=G.HOME
+	# A guard on watch lives in the Hall like everybody else.
+	var id: int=s.guards[0].resident
+	assert(id in s.sites[home].family)
+	var other:int=s.sites[home].family.find(s.sites[home].family.filter(func(n):return n!=id).front())
 	assert(valid(s))
-	reject(s,["people",id,"home"],G.HOME)
+	reject(s,["people",id,"home"],G.at(1,2))
 	reject(s,["people",id,"trade"],"Smith")
 	reject(s,["people",id,"tool"],"axe")
 	reject(s,["people",id,"seat"],99)
 	reject(s,["people",id,"phase"],"idle")
 	reject(s,["people",id,"id"],1.5)
-	reject(s,["sites",home,"family",2],id)
+	reject(s,["sites",home,"family",other],id)
 	reject(s,["sites",home,"family"],[])
 	reject(s,["next_person"],1)
 	reject(s,["guards",1,"resident"],id)
@@ -61,7 +65,7 @@ func _init() -> void:
 	reject(s,["equipment"],{})
 	reject(s,["mules",0,"tack"],true)
 	reject(s,["mules",1,"phase"],"carry")
-	reject(s,["mules",1,"home"],home)
+	reject(s,["mules",1,"home"],G.at(1,2))
 	reject(s,["cuts"],{G.HOME:true})
 	reject(s,["cuts"],{flag:false})
 	reject(s,["cuts"],{})
@@ -97,8 +101,9 @@ func _init() -> void:
 					reject(s,["carriers",index,"post"],home)
 					reject(s,["people",p.id,"last_lane"],-1)
 					reject(s,["carriers",Sim.Posts.of(s,p.id).id,"crew"],[])
-		if tick>1200 and phases.size()==9: break
-	assert(phases.has_all(["watch","ready","out","post","back","collect","carry","fetch","idle"]),str(phases))
+		if tick>1200 and phases.size()==8: break
+	# Helpers live in the Hall and collect their tool there: no fetch walk.
+	assert(phases.has_all(["watch","ready","out","post","back","collect","carry","idle"]),str(phases))
 	var replay:=Sim.new()
 	replay.restore(bytes_to_var(var_to_bytes(captured)))
 	while replay.s.tick<s.tick: replay.advance()

@@ -47,11 +47,15 @@ static func put_down(s: Dictionary, q: Dictionary) -> void:
 		q.erase("berth")
 		return
 	if not s.markers.has(cell): return
-	# Older saves have a waiting parcel but no recorded slot.
+	# Older saves have a waiting parcel but no recorded slot. A good set
+	# down by a worker keeps clear of places promised to arriving wares.
 	var used:=0
 	for other in s.freight.values():
 		if other.has("slot") and other.path[other.cursor]==cell:
 			used|=1<<other.slot
+		elif other.has("berth") and other.runner>=0:
+			var lane:Dictionary=s.carriers[other.runner]
+			if target(track(lane),lane.forward)==cell:used|=1<<other.berth
 	for i in PLACES:
 		if not (used & (1<<i)):
 			q.slot=i
@@ -143,7 +147,7 @@ func valid(s: Dictionary) -> bool:
 			var owner:Dictionary=s.carriers[q.runner]
 			var dest:=target(track(owner),owner.forward)
 			if key not in arriving.get(dest,[]):return false
-			var promise:int=dest*CAPACITY+q.berth
+			var promise:int=dest*PLACES+q.berth
 			if taken.has(promise):return false
 			taken[promise]=true
 		var cell: int=q.path[q.cursor]
@@ -161,7 +165,7 @@ func valid(s: Dictionary) -> bool:
 			var p:Dictionary=s.carriers[q.runner]
 			var first:Dictionary=s.freight[p.job]
 			if not first.get("lift") is int or not interval(first.lift,q.slot):return false
-		var place: int=cell*CAPACITY+q.slot
+		var place: int=cell*PLACES+q.slot
 		if taken.has(place): return false
 		taken[place]=true
 	for places in [waiting,arriving]:

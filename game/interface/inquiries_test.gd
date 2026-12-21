@@ -26,7 +26,7 @@ func check() -> void:
 func run() -> void:
 	start()
 	var town=game.sim
-	var fort:=G.at(4,6)
+	var fort:=G.at(3,6)
 	assert(town.build(fort,"citadel")=="")
 	game.act("inspect/"+str(fort))
 	var s: Dictionary=town.s

@@ -19,7 +19,7 @@ func run() -> void:
 	for i in 6:
 		var sim = game.sim
 		sim.begin(144,"village",i%4)
-		var kind: String = ["brew","lodge","post","house","well","citadel"][i]
+		var kind: String = ["brew","lodge","post","saw","well","citadel"][i]
 		# The prepared village leaves few legal plots, and military sites
 		# stand four edges from the Hall: take the nearest legal one.
 		var cell := -1

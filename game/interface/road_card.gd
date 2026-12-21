@@ -127,7 +127,7 @@ static func heading(from: int, to: int) -> String:
 
 static func choice(n:int) -> String:
 	if n<0:return "Assign spare donkeys as traffic improves the road"
-	return "Carrier only" if not n else "Use at most %d %s"%[n,"mule" if n==1 else "mules"]
+	return "Carrier only" if not n else "Use the road's donkey"
 
 # Adjacent flags have no plot between them. The same limits can
 # be set here or on the stretch itself.
@@ -171,8 +171,9 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 		if lane.has("boat"):
 			on.centered("Boat road",Rect2(x+144,row.position.y,163,row.size.y),14,on.MINT)
 			continue
-		for n in range(-1,4):
-			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
+		# Settlers II: at most one donkey per road.
+		for n in range(-1,2):
+			var rect:=Rect2(x+144+(0 if n<0 else 50+n*57),row.position.y+2,46 if n<0 else 53,row.size.y-4)
 			limit_button(on,lane,n,rect,true)
 	if roads.size()>=4:return
 	var tip:="Each road calls one carrier. Traffic widens the path for a donkey, then paves it for speed."
@@ -193,8 +194,8 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 	else:
 		on.write("Donkey limit",x,y+158,18,on.GOLD,on.heavy)
 		on.write("%d of %d assigned"%[count,cap],x+115,y+158,14,on.FAINT,on.normal,on.R,195)
-		for n in range(-1,4):
-			var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+170,78 if n<0 else 55,35)
+		for n in range(-1,2):
+			var rect:=Rect2(x+(0 if n<0 else 88+n*114),y+170,82 if n<0 else 108,35)
 			limit_button(on,lane,n,rect,false)
 	var row:=Rect2(x,y+220,314,40)
 	on.plate(row,on.INK)
