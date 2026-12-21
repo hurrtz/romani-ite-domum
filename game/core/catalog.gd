@@ -4,7 +4,7 @@ extends RefCounted
 const GOODS := {
 	"furniture":"Furniture", "barrel":"Barrels", "harness":"Harnesses",
 	"sand":"Sand", "olives":"Olives", "oil":"Olive oil", "glass":"Glass",
-	"fittings":"Fittings", "cured":"Salted meat",
+	"fittings":"Fittings", "cured":"Salted meat", "boat":"Boats",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
 	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Donkeys",
@@ -25,7 +25,7 @@ const SHELVES := {
 	"Country":["water","ale","hide","leather","mule","honey","ration","meat","pastry"],
 	"Mining":["coal","ore","iron","gold","coin","malachite","copper","compass"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal","madder"],
-	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"],
+	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured","boat"],
 	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
 	"Gear":["buckler","sword","mail","helm","boots","longbow"]
 }
@@ -163,7 +163,7 @@ const DESCRIPTIONS := {
 	"fort":"Four guards can claim a radius of 10 plots.",
 	"citadel":"Seven guards can claim a radius of 11 plots.",
 	"light": "Lights the way home for the island fleet.",
-	"yard": "Builds light rowing boats and the Skylark on a distant coast.",
+	"yard": "Builds ferry boats, light rowing boats and the Skylark on a distant coast.",
 	"well":"Draws water for people, workshops and livestock.",
 	"brew":"Cooks grain and water into golden ale.",
 	"ranch":"Raises cattle on grain and water for hides.",
@@ -409,7 +409,7 @@ static func quantity(good: String, units: int) -> String:
 	var name:=name_of(good).to_lower()
 	if units == 1:
 		name = {"log":"log","board":"plank","hide":"hide","mule":"donkey",
-			"olives":"olive","fittings":"fitting","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
+			"olives":"olive","fittings":"fitting","boat":"boat","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
 			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
 			"prints":"print", "books":"book", "madder":"madder root",
 			"dyed":"dyed bolt", "clothes":"fine coat", "pennant":"pennant",

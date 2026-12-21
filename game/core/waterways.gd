@@ -49,9 +49,14 @@ static func can_launch(town,n:int) -> bool:
 		if open(town,n+d) and edge(town.s,n,n+d):return true
 	return false
 
+# Settlers II: a boat road is at most five links long (RttR
+# GameWorldBase::GetMaxRoadLength for water roads).
+const MAX_LINKS := 5
+
 static func warning(town,path:Array,finish:=true) -> String:
 	var s:Dictionary=town.s
 	if not path or not s.markers.has(path.front()) or not landing(town,path.front()):return "Start at an owned shore flag"
+	if path.size()-1>MAX_LINKS:return "A ferry spans at most five links"
 	if finish:
 		if path.size()<3:return "Add at least two links"
 		if not landing(town,path.back()):return "End at a clear shore flag site"

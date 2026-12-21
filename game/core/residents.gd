@@ -117,6 +117,11 @@ static func name_of(s: Dictionary, id: int) -> String:
 	return Communities.citizen(s.culture,id)
 
 static func home(s: Dictionary, p: Dictionary) -> void:
+	# A boatman brings his boat back into the Hall (RttR nobBaseWarehouse).
+	if p.has("rowing"):
+		var hall:Dictionary=s.sites.get(p.home,{})
+		if hall.has("stock"):hall.stock.boat=hall.stock.get("boat",0)+1
+		p.erase("rowing")
 	p.erase("hall_hand")
 	p.phase="idle"
 	p.erase("work_at")

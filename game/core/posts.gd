@@ -100,11 +100,12 @@ static func base(s: Dictionary, p: Dictionary, _q: Dictionary) -> int:
 
 # Settlers II: the nearest warehouse sends one of its helpers to every
 # road (GamePlayer.cpp:662-694). Without a free helper the road waits.
-static func helper(town, cell: int) -> int:
+static func helper(town, cell: int, boat:=false) -> int:
 	var best:=INF
 	var choice:=-1
 	for p in town.s.people.values():
 		if p.phase!="idle" or p.trade!="" or not town.connected(p.home):continue
+		if boat and town.s.sites[p.home].stock.get("boat",0)<1:continue
 		if town.closing and not town.open_trip(p.home,cell):continue
 		var time:float=town.journey(p.home,cell).time
 		if time<best:
@@ -123,8 +124,14 @@ static func hire(town, lane: Dictionary) -> void:
 		var cut:Dictionary=town.closing
 		if cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()):
 			return
-	var id:=helper(town,cell)
-	if id<0:return
+	var id:=helper(town,cell,lane.has("boat"))
+	if id<0:
+		# A boatman takes a boat from his Hall; the shipyard makes one.
+		if lane.has("boat"):town.s.boats_wanted=true
+		return
+	if lane.has("boat"):
+		town.s.sites[town.s.people[id].home].stock.boat-=1
+		town.s.people[id].rowing=true
 	town.s.people[id].hall_hand=true
 	Residents.send(town,id,Trades.CARRIER,"flag",cell,0)
 	lane.crew=[id]

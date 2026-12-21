@@ -16,14 +16,14 @@ const WIDE_MEADOW:=2.5
 const WIDE_COAST:=3.15
 const GAME_DENSITY := [.64,1.0,1.42]
 const VILLAGE := [
-	{"goods":{"board":3,"stone":2,"bread":1}},
-	{"goods":{"board":15,"stone":9,"log":4,"bread":5}},
-	{"goods":{"board":30,"stone":18,"log":10,"bread":12,"cloth":4}}
+	{"goods":{"board":3,"stone":2,"bread":1,"boat":4}},
+	{"goods":{"board":15,"stone":9,"log":4,"bread":5,"boat":8}},
+	{"goods":{"board":30,"stone":18,"log":10,"bread":12,"cloth":4,"boat":12}}
 ]
 const SHORE := [
 	{"goods":{}},
-	{"goods":{"log":3,"bread":2}},
-	{"goods":{"log":6,"board":8,"stone":5,"bread":5}}
+	{"goods":{"log":3,"bread":2,"boat":2}},
+	{"goods":{"log":6,"board":8,"stone":5,"bread":5,"boat":4}}
 ]
 
 static func chart(s:Dictionary) -> int:
