@@ -29,6 +29,11 @@ func _init() -> void:
 			var id: int = b.hunt.animal
 			var a: Dictionary = sim.s.wildlife[id]
 			assert(a.hunter==cell and b.hunt.trail.back()==a.cell)
+			# Within nineteen edges, on a walk of at most fifty.
+			assert(G.hops(cell,a.cell)<=Hunter.RADIUS and b.hunt.trail.front()==cell)
+			# Shot from a distance, then the walk to the kill.
+			assert(b.hunt.shot>=1 and b.hunt.shot<b.hunt.trail.size())
+			assert(a.has("dead")==(Hunter.phase(b.hunt,b.progress)>=Hunter.Phase.PURSUIT))
 			var stage:=Hunter.phase(b.hunt,b.progress)
 			if not phases.has(stage):
 				phases[stage] = true
@@ -53,15 +58,12 @@ func _init() -> void:
 				assert(b.output==last,"Paid before at flag")
 				both[a.kind==sim.Wildlife.HARE]=true
 		elif b.output!=last:
-			var id := -1
-			for n in sim.s.wildlife.size():
-				var a: Dictionary = sim.s.wildlife[n]
-				if a.has("return_at") and a.return_at-sim.s.tick in [380,620]:
-					id = n
-					var hare: bool = a.kind==sim.Wildlife.HARE
-					assert(b.output-last==(1 if hare else 2))
-					if not returners.has(id):returners[id]=a.return_at
-			assert(id>=0 and sim.s.made.meat==b.output)
+			# The kill is carried home and gone from the island; the
+			# hunter rests 300 GF before the next hunt.
+			assert(b.output-last in [1,2] and sim.s.made.meat==b.output)
+			assert(not sim.s.wildlife.any(func(a):return a.get("hunter")==cell))
+			assert(b.rest_until-sim.s.tick<=sim.Trails.ticks(300) and b.rest_until>sim.s.tick-2)
+			returners[sim.s.tick]=true
 			last=b.output
 		for trip in sim.s.freight.values():
 			if trip.good in ["meat","hide"]:
@@ -76,12 +78,12 @@ func _init() -> void:
 	assert(phases.size()==6 and both.size()==2)
 	assert(served>=2 and sim.s.made.leather>=8)
 	assert(deliveries.has_all(["hall","house","tanner"]))
-	assert(returners.size()<sim.s.made.hide)
+	assert(returners.size()>=2)
 	assert(sim.of_kind("ranch")==-1)
 	assert(sim.stock_report("hide","hunter").workshops==[cell])
 	print("In %.1f s the hunter delivered %d cuts and %d hides, %d suppers and %d leather" % [sim.s.tick*.1,last,sim.s.made.hide,served,sim.s.made.leather])
 	check_competition()
-	print("PASS wildlife claim, exact reload in six hunting stages, steady supply, supper, tanning and release")
+	print("PASS hunt within nineteen, shot then walk to the kill, rest, exact reload in six stages, steady supply, supper, tanning and release")
 	quit()
 
 func check_competition() -> void:
@@ -107,11 +109,11 @@ func check_competition() -> void:
 	assert(not disk.valid(bad))
 	var quarry: Dictionary = sim.s.wildlife[left.hunt.animal]
 	assert(sim.retire(one)=="")
-	assert(not quarry.has("hunter") and not quarry.has("return_at") and sim.total_stock().meat==0)
+	assert(not quarry.has("hunter") and sim.total_stock().meat==0)
 	assert(preload("../tests/shift.gd").until(sim,func():return Hunter.phase(right.hunt,right.progress)>=Hunter.Phase.HOME,350))
 	assert(sim.retire(two)=="")
 	assert(sim.s.made.hide==1 and sim.total_stock().hide==1 and disk.valid(record(sim)))
 	for tick in 720:
 		sim.advance()
-	assert(sim.amount(G.HOME,"hide")==1 and not sim.s.wildlife.any(func(a):return a.has("return_at")))
+	assert(sim.amount(G.HOME,"hide")==1 and not sim.s.wildlife.any(func(a):return a.has("hunter")))
 	assert(sim.of_kind("hunter")==-1 and disk.valid(record(sim)))
