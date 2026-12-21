@@ -23,7 +23,7 @@ static func hint(game,cell:int) -> Dictionary:
 		"road":return {"blocked":not game.plans.road_possible(sim,cell)}
 		"marker":return {"blocked":not sim.flag_issue(cell).is_empty()}
 		"build":return {"blocked":not sim.can_build(cell,game.kind,game.auto_road,game.facing).is_empty()}
-		"scout","survey":return {"blocked":not sim.Patrol.issue(sim,game.origin_flag,game.tool,cell).is_empty()}
+		"scout":return {"blocked":not sim.Patrol.issue(sim,game.origin_flag,game.tool,cell).is_empty()}
 		"plant":
 			var cancel:bool=s.plots.get(cell)==game.nursery
 			return {"blocked":not cancel and not sim.Forester.can_order(sim,game.nursery,cell,game.plans.walks(sim,game.nursery)).is_empty()}

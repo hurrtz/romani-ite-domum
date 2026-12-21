@@ -2,8 +2,6 @@ extends "../tests/play_scene.gd"
 
 const Shift=preload("../tests/shift.gd")
 const Flag:=G.HOME+G.SIDE
-# A striped mine plot in the western mountains of seed 144.
-const Pit:=G.HOME-5-3*G.SIDE
 
 func press(key:Key) -> void:
 	var event:=InputEventKey.new()
@@ -19,27 +17,29 @@ func run() -> void:
 	game.magnification=1.12
 	game.act("inspect/"+str(Flag))
 	await frame("flag")
+	# As in Settlers II the geologist is sent to the flag itself.
 	hit("trail/survey")
-	assert(game.tool=="survey")
-	await frame("ridges")
-	click(game.screen(G.pos(Pit)))
-	assert(s.has("patrols") and game.selected==Flag)
+	assert(game.tool=="" and s.has("patrols") and game.selected==Flag)
 	var trip:Dictionary=s.patrols[Flag]
+	assert(trip.job=="survey" and trip.target==Flag)
 	await frame("departure")
 	assert(game.selected==Flag and not game.hud.hits.any(func(row):return row[1].begins_with("resident/")))
 	assert(Shift.until(sim,func():return trip.phase=="work"))
+	var dig:int=trip.target
 	game.magnification=2.65
-	game.center=G.pos(Pit)
+	game.center=G.pos(dig)
 	await frame("soil")
-	assert(game.world.life.Errands.locate(s,s.people[trip.person],0.)==G.pos(Pit))
+	assert(game.world.life.Errands.locate(s,s.people[trip.person],0.)==G.pos(dig))
 	game.reset_tools()
-	assert(Shift.until(sim,func():return s.has("assays")))
-	await frame("sample")
-	assert(s.assays[Pit]=="mine" and not game.plans.plots(sim,"mine",true).has(Pit))
-	assert(Shift.until(sim,func():return sim.can_build(Pit,"mine")==""))
+	assert(Shift.until(sim,func():return sim.Patrol.signs(s).has(dig)))
+	await frame("sign")
+	assert(Shift.until(sim,func():return not s.has("patrols"),6000))
+	# Any mine on any open mountain point, no survey needed.
+	var pit:int=sim.veins.keys().filter(func(c):return sim.can_build(c,"mine")=="").front()
 	game.act("choose/mine")
-	await frame("proven")
-	assert(game.plans.plots(sim,"mine",true).has(Pit) and not game.plans.plots(sim,"copperpit",true).has(Pit))
+	game.center=G.pos(pit)
+	await frame("mountain")
+	assert(game.plans.plots(sim,"mine",true).has(pit) and game.plans.plots(sim,"copperpit",true).has(pit))
 	game.act("inspect/"+str(Flag))
 	await frame("route")
 	hit("trail/scout")

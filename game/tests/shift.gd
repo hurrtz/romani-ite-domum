@@ -25,21 +25,20 @@ static func step(town) -> void:
 	town.s.tick+=1
 	town.Residents.advance(town)
 
-# A survey is a real order. Wait until the flag is free for another
-# commission, including the return walk across the hills.
-static func survey(town,cell:int,isolate:=false) -> void:
-	if town.s.get("assays",{}).has(cell):return
-	var flag:int=town.front(town.G.HOME)
-	var why:String=town.Patrol.order(town,flag,"survey",cell)
-	assert(not why,str([town.G.offset(cell),why]))
+# A geologist is a real order: he walks to the flag (the Hall's when none
+# is given), places his signs around it and comes back. Mines need no
+# survey in Settlers II; this exercises the walk and the signs.
+static func survey(town,flag:=-1,isolate:=false) -> void:
+	if flag<0:flag=town.front(town.G.HOME)
+	var why:String=town.Patrol.order(town,flag,"survey",flag)
+	assert(not why,why)
 	if isolate:
-		for i in 900:
+		for i in 6000:
 			if not town.s.has("patrols"):break
 			step(town)
 			town.Patrol.advance(town)
 	else:
-		assert(until(town,func():return not town.s.get("patrols",{}).has(flag),4500))
-	assert(town.s.assays.has(cell))
+		assert(until(town,func():return not town.s.get("patrols",{}).has(flag),6000))
 
 # A road point where a player could plant the flag for an isolated plot,
 # or -1. Like town.branch_point, but only on points that take a flag under
@@ -65,17 +64,26 @@ static func reach(town, cell: int) -> bool:
 	assert(town.add_flag(flag)=="")
 	return not town.spur(cell).is_empty()
 
-# A surveyed seam of the ore for a mine, nearest to the target, or -1.
-# Send the geologist to untested seams in turn until one shows the ore.
+# A flag four or more steps from the Hall's, beside a mountain point with
+# ore, joined to the Hall by road; -1 when none fits.
+static func ridge(town) -> int:
+	var G=town.G
+	var start:int=town.front(G.HOME)
+	for cell in town.veins:
+		if not town.Geology.ore(town.s,cell) or not town.territory.has(cell):continue
+		for d in G.FAN:
+			var n:int=cell+d
+			if town.veins.has(n) or town.flag_issue(n)!="" or G.hops(n,start)<4:continue
+			if town.pave(start,n)=="":return n
+	return -1
+
+# A mountain point for the mine with its ore within reach, nearest to the
+# target, or -1. Any mine stands on any mountain point (Settlers II).
 static func seam(town, kind: String, target:=-1) -> int:
 	var home:int=town.G.HOME if target<0 else target
-	var seams:Array=town.veins.keys().filter(func(c):return town.veins[c]==kind and town.territory.has(c) and not town.border.has(c))
+	var seams:Array=town.veins.keys().filter(func(c):return town.Geology.left(town.s,c,kind)>0 and town.territory.has(c) and not town.border.has(c))
 	seams.sort_custom(func(a,b):return [town.G.hops(a,home),a]<[town.G.hops(b,home),b])
 	for cell in seams:
-		if town.can_build(cell,kind)=="":return cell
-	for cell in seams:
-		if town.s.get("assays",{}).has(cell) or not town.Patrol.available(town,cell) or not town.sees(cell):continue
-		survey(town,cell)
 		if town.can_build(cell,kind)=="":return cell
 	return -1
 
@@ -84,9 +92,8 @@ static func seam(town, kind: String, target:=-1) -> int:
 static func fit(town, kind:String, side:int, weapon:="sword") -> int:
 	for plot in town.G.near(town.G.HOME,7.5):
 		if kind in town.Geology.MINES:
-			# Veins take only mines; an untested seam asks for a geologist.
-			if town.veins.get(plot)!=kind or town.can_build(plot,kind,true,side)!="Send a geologist from a flag to test this ground":continue
-			survey(town,plot,true)
+			# Mountain points take only mines; pick one with the ore in reach.
+			if not town.veins.has(plot) or not town.Geology.left(town.s,plot,kind):continue
 		if town.can_build(plot,kind,true,side):continue
 		assert(town.build(plot,kind,true,side)=="")
 		var site:Dictionary=town.s.sites[plot]
