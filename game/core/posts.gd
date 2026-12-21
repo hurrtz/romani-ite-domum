@@ -129,6 +129,9 @@ static func hire(town, lane: Dictionary) -> void:
 	Residents.send(town,id,Trades.CARRIER,"flag",cell,0)
 	lane.crew=[id]
 
+static func warehouse(s:Dictionary,cell:int) -> bool:
+	return G.hall(s,cell) or s.sites.get(cell,{}).get("kind")=="store"
+
 static func staff(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
@@ -161,6 +164,12 @@ static func staff(town) -> void:
 		if lane.has("former_team"):reduce(town,lane)
 		# A lone Hall flag has no road to serve until the first connection.
 		if not lane.need and G.hall(s,lane.line.back()) and graph.ends[lane.line.front()].size()==1:
+			trim(town,lane,0)
+			continue
+		# Settlers II: a workshop's own worker sets its goods down at the
+		# flag. Only warehouses keep staff at their door; any other doorway
+		# calls a helper just for the odd load that must leave by it.
+		if not road(s,lane) and not lane.need and not warehouse(s,lane.line.back()):
 			trim(town,lane,0)
 			continue
 		hire(town,lane)

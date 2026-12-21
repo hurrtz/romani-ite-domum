@@ -235,6 +235,8 @@ func supplies(cell: int, good: String) -> bool:
 		return site.ready and site.stocking==good and not site.closing and connected(cell)
 	if site.kind!="hall" and not Book.makes(site.kind,good):
 		return false
+	# A staffed workshop pushes its goods out over its flag instead.
+	if site.kind!="hall" and site.has("crew"):return false
 	return site.ready and connected(cell)
 
 # Report physical stock in disjoint categories. A reservation is still on
@@ -443,14 +445,14 @@ func dispatch() -> void:
 	collect_output(capacity)
 
 func collect_output(capacity:int) -> void:
-	# When all slots fill, start next time after the last supplier.
-	# Always restarting at the first lodge can starve a distant workshop.
+	# Producers set their goods down at their own flag (carry_out). Only
+	# goods still inside a building without a worker are collected here.
 	var cells: Array = s.sites.keys()
 	var start := (cells.find(s.get("last_supplier",-1))+1)%cells.size()
 	for i in cells.size():
 		var cell: int = cells[(i+start)%cells.size()]
 		var b: Dictionary = s.sites[cell]
-		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell):
+		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell) or b.has("crew"):
 			continue
 		# The Hall takes every unit left after local orders, including
 		# gear and by-products. Only free consignments limit pickup.
@@ -520,22 +522,61 @@ func producing(cell: int) -> bool:
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	return rack_full(cell)=="" and missing(cell).is_empty()
 
+# Settlers II: the worker carries each finished good out to the flag and
+# waits with it while the flag is full (nofBuildingWorker). The next batch
+# starts only once everything made is lying at the flag.
 func rack_full(cell: int) -> String:
 	var b:Dictionary=s.sites[cell]
-	var recipe:Dictionary=Book.RECIPES[b.kind]
-	if recipe.has("tool"):
-		var count:=0
-		for good in b.stock:
-			if good.begins_with("kit/"):count+=b.stock[good]
-			if count>=LOCAL_LIMIT:return good
-		return ""
-	if amount(cell,recipe.out)>=LOCAL_LIMIT:
-		return recipe.out
-	if recipe.has("also"):
-		for good in recipe.also:
-			if amount(cell,good)>=LOCAL_LIMIT:
-				return good
+	for good in b.stock:
+		if b.stock[good]>0 and output_good(b.kind,good):return good
 	return ""
+
+static func output_good(kind:String,good:String) -> bool:
+	if good.begins_with("kit/"):return Book.RECIPES.get(kind,{}).has("tool")
+	return Book.makes(kind,good)
+
+# A good set down at a flag goes to the nearest building that still needs
+# it, otherwise to the nearest Hall or store (RttR GamePlayer FindClientForWare).
+func client_for(cell:int,good:String) -> int:
+	var best:=INF
+	var choice:=-1
+	if not good.begins_with("kit/"):
+		for other in s.sites:
+			var b:Dictionary=s.sites[other]
+			if other==cell or b.paused or b.closing or b.kind=="hall" or not connected(other):continue
+			var want:int=needs(b).get(good,0)
+			if b.ready and Book.RECIPES.has(b.kind):want*=2
+			if want-input_count(other,good)-incoming(other,good)<=0:continue
+			if not can_ship(cell,other):continue
+			var time:float=shipment(cell,other).time
+			if time<best:
+				best=time
+				choice=other
+	if choice<0:
+		var hall:=depot(cell)
+		if can_ship(cell,hall):choice=hall
+	return choice
+
+func carry_out(cell:int) -> void:
+	var b:Dictionary=s.sites[cell]
+	if not b.ready or b.closing or not b.has("crew") or not connected(cell):return
+	var flag:=front(cell)
+	if not s.markers.has(flag):return
+	var stores:=Relay.FlagStore.new(s)
+	for good in b.stock.keys():
+		while available(cell,good)>0 and output_good(b.kind,good):
+			if stores.count(flag)>=Relay.FlagStore.CAPACITY:return
+			var dst:=client_for(cell,good)
+			if dst<0:return
+			var trip:Array=shipment(cell,dst).path
+			if trip.size()<3 or trip[1]!=flag:return
+			b.stock[good]-=1
+			var q:={"path":trip, "from":cell, "to":dst, "cursor":1,
+				"good":good, "aboard":true, "runner":-1}
+			Relay.FlagStore.put_down(s,q)
+			s.freight[s.serial]=q
+			stores.waiting[flag]=stores.waiting.get(flag,[])+[s.serial]
+			s.serial+=1
 
 func deposit(b: Dictionary, goods: Dictionary) -> void:
 	for good in goods:
@@ -751,6 +792,7 @@ func advance() -> void:
 			continue
 		var before: float=b.progress
 		var was_ready:bool=b.ready
+		if b.ready and Book.RECIPES.has(b.kind):carry_out(cell)
 		work(cell)
 		if was_ready and s.tick%HZ==0:Reports.sample(self,cell,b,b.progress!=before)
 		# A stocked bench keeps its crew and equipment across batches.
