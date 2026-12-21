@@ -181,6 +181,8 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 
 **Decision · 2026-12-20.** Every fishing hut has a basic rowing boat. Keep the early food supply independent of the late charter. Once a shipyard opens, let it build a faster boat for each hut as a second line of work.
 
+**Decision · 2026-12-21.** Settlers II fishers fish from the bank within seven points of the hut; the hut has no skiff. A rowing boat from the shipyard is still delivered and taken into use after the next trip, but it no longer shortens the trip. The owner chose the Settlers II way.
+
 ## Regional woodland
 
 **Decision · 2026-12-20.** Pick tree families for the whole island, then stands and matching ground cover for each locality. Keep a tree consistent as it grows, falls and is replanted. Map resources, reach and save compatibility do not depend on the picture.
