@@ -92,8 +92,9 @@ static func details(sim, cell: int) -> String:
 				return "Returns spare goods to the Hall."
 			return "%s   ·   %d free for delivery" % [Book.GOODS[b.stocking],sim.available(cell,b.stocking)]
 		"house","court","terrace":
-			var idle: int=b.family.filter(func(id):return sim.s.people[id].phase=="idle").size()
-			return "%d at home   ·   %d away   ·   Supper every 42 s"%[idle,b.family.size()-idle]
+			var family:Array=b.get("family",[])
+			var idle: int=family.filter(func(id):return sim.s.people[id].phase=="idle").size()
+			return "%d at home   ·   %d away   ·   Supper every 42 s"%[idle,family.size()-idle]
 		"hunter":
 			if b.has("hunt"):
 				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
@@ -199,11 +200,11 @@ static func draw(on, cell: int) -> void:
 		var present: int=sim.Assignments.count(b)
 		var label:="Meet crew   %d / %d" % [present,jobs.size()]
 		on.button(Rect2(x+131,y+134,210,28),label,"workforce",false,"  ·  ".join(jobs)+"   ·   J","person",14)
-	elif b.has("family"):
-		on.button(Rect2(x+131,y+134,210,28),"%d residents"%b.family.size(),"census/"+str(cell),false,"Meet this household","person",14)
 	elif b.kind=="hall":
 		on.button(Rect2(x+131,y+134,102,28),"Census","census",false,"All residents   ·   N","person",14)
 		on.button(Rect2(x+239,y+134,102,28),"Tools","equipment",false,"Order and inspect equipment","kit/hammer",14)
+	elif b.has("family"):
+		on.button(Rect2(x+131,y+134,210,28),"%d residents"%b.family.size(),"census/"+str(cell),false,"Meet this household","person",14)
 	on.draw_line(Vector2(x+22,y+166),Vector2(x+348,y+166),on.LINE)
 	var working: bool = b.ready and (not Roster.available(b) or sim.Assignments.ready(b)) and not b.paused and not b.closing and sim.connected(cell) and sim.missing(cell).is_empty()
 	if b.ready and (b.kind=="stall" and not b.sale.pair or b.kind in Book.RECIPES and sim.rack_full(cell)):

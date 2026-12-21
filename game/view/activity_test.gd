@@ -15,6 +15,8 @@ func _init() -> void:
 			continue
 		assert(not sim.producing(cell))
 		Shift.staff(sim,cell)
+		# The worker first sets the goods inside down at the flag.
+		sim.carry_out(cell)
 		# Out on a shift at a randomly chosen face.
 		b.rest_until=sim.s.tick
 		assert(sim.Granite.begin(sim,cell))

@@ -60,7 +60,8 @@ func run() -> void:
 	# Exercise every illustration and all material table shapes without
 	# creating an artificial economic scenario in production code.
 	for kind in Book.NAMES:
-		if kind=="hall":
+		# Settlers II: nobody builds homes; everybody lives in the Halls.
+		if kind=="hall" or kind in Book.HOMES:
 			continue
 		sim.begin(144,"race",Book.CIVIC[kind].shore if kind in Book.CIVIC else hash(kind)%4)
 		# A free point beside a flag of the prepared village, so homes are connected and fed.
@@ -78,19 +79,6 @@ func run() -> void:
 		sim.reindex()
 		await frame(kind)
 		check(cell)
-		if kind=="terrace":
-			b.stock={"bread":1,"meat":1}
-			sim.work(cell)
-			for j in 17:
-				sim.advance()
-			b.stock.bread=1
-			sim.work(cell)
-			var tally:=Inspection.materials(sim,cell)
-			for row in tally:
-				assert(row.fed=={"bread":2,"meat":1}.get(row.good,0))
-				assert(row.left==(41 if row.fed else 0))
-			await frame("terrace-table")
-			check(cell)
 		if control("hold"):
 			hit("hold")
 			assert(b.paused)

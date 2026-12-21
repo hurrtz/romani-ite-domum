@@ -583,6 +583,18 @@ func carry_out(cell:int) -> void:
 	var flag:=front(cell)
 	if not s.markers.has(flag):return
 	var stores:=Relay.FlagStore.new(s)
+	# Goods already promised to a delivery leave the same way: a staffed
+	# workshop has no door carrier, so the worker sets them down himself.
+	for key in s.freight.keys():
+		var q:Dictionary=s.freight[key]
+		if q.from!=cell or q.aboard or q.runner>=0 or q.cursor!=0 or q.path.size()<3 or q.path[1]!=flag:continue
+		if not output_good(b.kind,q.good) or b.stock.get(q.good,0)<=0:continue
+		if not stores.open(s,flag,key):return
+		b.stock[q.good]-=1
+		q.cursor=1
+		q.aboard=true
+		Relay.FlagStore.put_down(s,q)
+		stores.waiting[flag]=stores.waiting.get(flag,[])+[key]
 	for good in b.stock.keys():
 		while available(cell,good)>0 and output_good(b.kind,good):
 			if stores.count(flag)>=Relay.FlagStore.CAPACITY:return

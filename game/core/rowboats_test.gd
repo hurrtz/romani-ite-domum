@@ -51,6 +51,11 @@ func _init() -> void:
 		# into use after the next trip but no longer shortens it.
 		hut.progress=0.
 		hut.rest_until=town.s.tick
+		# Clear the catch so far and its pending deliveries: a fisher waits
+		# while his goods are still inside (economy carry_out).
+		for key in town.s.freight.keys():
+			if town.s.freight[key].from==pier and not town.s.freight[key].aboard:town.s.freight.erase(key)
+		for good in hut.stock:hut.stock[good]=0
 		town.work(pier)
 		assert(hut.has("fishing") and town.work_seconds(hut)==town.Fishery.times(hut.fishing).back())
 		for i in 200:
