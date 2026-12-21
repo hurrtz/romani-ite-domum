@@ -57,15 +57,20 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 		elif not s.roads.has(cell) and distance >= 7.0 and distance < 13.5 and not G.coast(s.land,cell):
 			targets.append(cell)
 	var near := G.connected(ground)
+	# New charts ask the real site rules (inside the border, four edges
+	# from the Hall, room for the garrison) through `legal`. Old charts
+	# made before the relief survey keep their original draws.
+	var surveyed := s.has("rise") and legal.is_valid()
+	var garrisons := {}
+	for kind in Watch.Book.GARRISONS:garrisons[kind]=[]
 	for cell in near:
 		if s.roads.has(cell) or G.distance(cell)<2.:continue
-		# New charts need a legal plot for at least a picket: inside the
-		# border and four edges from the Hall, as in Settlers II.
-		# Old charts made before the relief survey keep their original draws.
-		if s.has("rise"):
-			if G.distance(cell)<=2. or Lots.capacity(s,cell)<Lots.Size.SMALL:continue
-			if legal.is_valid() and not legal.call(cell):continue
-		places.append(cell)
+		if not surveyed:
+			if s.has("rise") and (G.distance(cell)<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
+			places.append(cell)
+			continue
+		for kind in garrisons:
+			if legal.call(cell,kind):garrisons[kind].append(cell)
 	var distances := {}
 	for cell in targets:
 		var best := INF
@@ -88,7 +93,10 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 				continue
 			var p := G.offset(cell)
 			var score := G.squared(p-goal)
-			if not places.is_empty() and distances[cell] > survey_range:
+			if surveyed:
+				var short := shortfall(cell,garrisons)
+				if short > 0.:score += 1000.0 + minf(short,100.)*10
+			elif not places.is_empty() and distances[cell] > survey_range:
 				score += 150.0 + distances[cell]*10
 			for other in s.landmarks:
 				if G.distance_squared(cell,other) < 14:
@@ -105,6 +113,17 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 			"id":id, "found":-1, "resolved":-1, "choice":"", "attempts":0,
 			"defence":DEFENCE[tier] if village else 0
 		}
+
+# How far a landmark lies beyond the best garrison the first claim can
+# raise at full strength. A settlement may be found by a picket when
+# the claim has no room for a post.
+static func shortfall(cell:int, garrisons:Dictionary) -> float:
+	var best := INF
+	for kind in garrisons:
+		var reach := Watch.radius(kind,Watch.Book.GARRISONS[kind].capacity)
+		for site in garrisons[kind]:
+			best = minf(best,G.distance(cell,site)-reach)
+	return best
 
 static func discover(town) -> Dictionary:
 	var s: Dictionary = town.s
@@ -148,11 +167,14 @@ static func suggest(town, cell: int) -> Dictionary:
 		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
-	for kind in town.Book.GARRISONS:
-		# A picket can reveal a cache. Suggest a larger site for a
-		# settlement so the player also has the option of sending a party.
-		if kind=="picket" and town.s.landmarks[cell].id>=CULTURE:
-			continue
+	# A picket can reveal a cache. Suggest a larger site for a settlement
+	# so the player also has the option of sending a party, and a picket
+	# only when the claim has no room for one.
+	var kinds: Array = town.Book.GARRISONS.keys()
+	if town.s.landmarks[cell].id>=CULTURE:
+		kinds.erase("picket")
+		kinds.append("picket")
+	for kind in kinds:
 		var best := INF
 		var plan := {}
 		for site in town.open_land:

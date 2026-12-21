@@ -118,7 +118,7 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	s.landmarks={}
 	s.mission={}
 	reindex()
-	Landmarks.populate(s,HALL_RADIUS,func(cell):return can_build(cell,"picket",false)=="")
+	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
 	Wildlife.start(s)
 	reindex()
 
@@ -159,7 +159,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	s.landmarks={}
 	s.mission={}
 	reindex()
-	Landmarks.populate(s,HALL_RADIUS,func(cell):return can_build(cell,"picket",false)=="")
+	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
 	Wildlife.start(s)
 	reindex()
 

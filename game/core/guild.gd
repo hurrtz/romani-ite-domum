@@ -138,7 +138,35 @@ func advance() -> void:
 		var port:=quay()
 		var dock:bool=port and plot in port.slice(1) and kind in ["wharf","light"]
 		build(plot,kind,true,port[0]-plot if dock else Entrances.AUTO)
-	elif count("post",false) < 2:
-		var extension := location("post")
-		if extension >= 0:
-			build(extension,"post")
+	elif count("post",false)+count("picket",false) < 9:
+		expand(kind)
+
+# Under Settlers II rules a cramped claim has no room for workshops.
+# Push the border out where it gains the most open land, or the most
+# shore for a coastal workshop: a post where a medium plot allows, else
+# a picket, on a short road.
+func expand(wanted:String) -> void:
+	var coastal := wanted in Book.COASTAL
+	var best := INF
+	var choice := -1
+	var kind := ""
+	for cell in open_land:
+		for option in ["post","picket"]:
+			if can_build(cell,option,false) != "":continue
+			var road := Entrances.plan(self,cell,true,Entrances.AUTO,option)
+			if road.is_empty():break
+			var gain := 0
+			for n in G.near(cell,Book.GARRISONS[option].reach):
+				if territory.has(n) or not s.land.has(n) or s.land[n]!="":continue
+				if not coastal:
+					gain += 1
+				elif Lots.seaside(s,n) and Lots.capacity(s,n)>=Blueprint.Size.MEDIUM and Lots.terrain(s,veins,n)==Lots.Terrain.PLAIN:
+					gain += 4
+			var score := 1.5*road.size()-gain
+			if score < best:
+				best = score
+				choice = cell
+				kind = option
+			break
+	if choice >= 0:
+		build(choice,kind)
