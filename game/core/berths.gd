@@ -47,7 +47,8 @@ static func channel(s:Dictionary,cell: int, small := false, lanes := {}) -> Pack
 	var target := 0.95 if small else 3.6
 	var preferred := seaward(s,cell).normalized()
 	for i in 32:
-		var direction := Vector2.from_angle(i*TAU/32)
+		# Evenly spaced bearings on the ground, one edge long.
+		var direction := G.lattice(Vector2.from_angle(i*TAU/32))
 		var projected := G.project(direction)
 		var berth := 0.0
 		var distance := 0.0

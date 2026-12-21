@@ -2,12 +2,14 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Plans=preload("blueprints.gd")
-# Heights in isometric world pixels. A diagonal towards the viewer
-# projects to 64 pixels. Leave clearance even if both lots are levelled
-# and only the centre third between their terraces remains sloping.
-const MAX_STEP:=13
-const MAX_DIAGONAL:=16
-const SUMMIT:=200
+# Heights in isometric world pixels. Rows of the lattice are 27.7 pixels
+# apart and a third of a row is 9.2. Leave clearance even if both lots
+# are levelled and only the centre third between their terraces remains
+# sloping, so no drawn triangle folds over. The island is drawn at 0.7
+# of its former size since 2026-12-21; heights keep that proportion.
+const SCALE:=.7
+const MAX_STEP:=9
+const SUMMIT:=140
 const SUBDIVISIONS:=3
 const FULL:=255
 const OFFSETS:=[-G.SIDE-1,-G.SIDE,-G.SIDE+1,-1,0,1,G.SIDE-1,G.SIDE,G.SIDE+1]
@@ -35,7 +37,7 @@ static func form(s:Dictionary) -> PackedByteArray:
 	var bend:=.36*sin(s.seed*.043)
 	for cell in s.land:
 		if G.coast(s.land,cell):continue
-		var p:=G.offset(cell)
+		var p:=G.ground(G.offset(cell))
 		var d:=p.length()
 		if d<=1.5:continue
 		var small:=rough.get_noise_2dv(p)
@@ -51,16 +53,16 @@ static func form(s:Dictionary) -> PackedByteArray:
 		var plateau:=maxf(ranges,112.*backbone)
 		var value:float=hills+plateau+9.*small
 		var apron:=smoothstep(3.,6.1,d) if s.get("hinterland",false) else smoothstep(1.5,6.1,d)
-		heights[cell]=clampi(roundi(value*apron),0,SUMMIT)
-	# Relax the high side of every excessively steep edge. Opposite
-	# corners of the drawn triangles run along the screen's vertical.
+		heights[cell]=clampi(roundi(value*apron*SCALE),0,SUMMIT)
+	# Relax the high side of every excessively steep edge. All three
+	# directions of the lattice have the same length on the ground.
 	var order:Array=s.land.keys()
 	order.sort()
 	for pass_no in 2:
 		for direction in [1,-1]:
 			for cell in order:
 				var bound:=mini(heights[cell-direction],heights[cell-G.SIDE*direction])+MAX_STEP
-				bound=mini(bound,heights[cell-(1+G.SIDE)*direction]+MAX_DIAGONAL)
+				bound=mini(bound,heights[cell-(1+G.SIDE)*direction]+MAX_STEP)
 				heights[cell]=mini(heights[cell],bound)
 			order.reverse()
 	return heights

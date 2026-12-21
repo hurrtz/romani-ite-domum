@@ -25,18 +25,18 @@ func surface() -> void:
 					top=maxi(top,s.rise[cell])
 					if G.coast(s.land,cell):assert(s.rise[cell]==0)
 					for d in G.AXES:assert(absi(s.rise[cell]-s.rise[cell+d])<=R.MAX_STEP)
-					assert(absi(s.rise[cell]-s.rise[cell+1+G.SIDE])<=R.MAX_DIAGONAL)
+					assert(absi(s.rise[cell]-s.rise[cell+1+G.SIDE])<=R.MAX_STEP)
 					if number!=144:continue
 					if cell%3==0:s.earth[cell]=R.flat()
 					elif cell%3==1:R.grade(s,cell,8,2.4)
-				assert(top>22 and top<=R.SUMMIT,str([number,region,size,top]))
+				assert(top>15 and top<=R.SUMMIT,str([number,region,size,top]))
 				peak=maxi(top,peak)
 				if number!=144:continue
 				for cell in s.land:
 					var v:=G.offset(cell)
 					var point:=G.pos(cell)+Vector2(posmod(cell,37)-18,posmod(cell,17)-9)
 					var screen:=R.lift(s,point)
-					assert(R.pos(s,cell)==R.lift(s,G.pos(cell)))
+					assert(R.pos(s,cell).distance_to(R.lift(s,G.pos(cell)))<.001)
 					assert(R.flatten(s,screen).distance_to(point)<.025)
 					assert(G.pick(R.flatten(s,screen))==cell)
 					for k in 9:

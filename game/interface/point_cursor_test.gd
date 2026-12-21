@@ -34,8 +34,10 @@ func projections(s:Dictionary) -> void:
 			assert(G.corner(i-1,turn).is_equal_approx(v+G.corner(opposite,turn)))
 	assert(moved>0)
 	Lens.turn=0
-	assert(G.pick(Vector2(32,16))==G.HOME)
-	assert(G.pick(Vector2(-32,-16))==G.HOME-1)
+	# Halfway along an edge down the screen both points are equally near;
+	# the lower address wins.
+	assert(G.pick(G.pos(G.HOME+G.SIDE+1)*.5)==G.HOME)
+	assert(G.pick(G.pos(G.HOME-G.SIDE-1)*.5)==G.HOME-G.SIDE-1)
 	assert(Lens.nearest(s,Vector2.INF)==-1 and Lens.nearest(s,Vector2(20000,0))==-1)
 	print("PASS %d independent nearest-point searches, %d corrected rounding errors and all shared edges"%[count,moved])
 

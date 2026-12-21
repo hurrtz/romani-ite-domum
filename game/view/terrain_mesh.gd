@@ -10,7 +10,7 @@ var state:Dictionary
 var last_soil:={}
 var signature:=-1
 var version:=0
-var tree_line:=40.
+var tree_line:=28.
 
 # A shared vertex at every third of a plot. Extend the outer, sea-level
 # ring past the largest window instead of subdividing the deep ocean.
@@ -68,14 +68,14 @@ func refresh(s:Dictionary) -> void:
 	var stamp:=hash(s.earth)
 	if not is_same(state,s):
 		state=s
-		var radius:=ceili(17.76*G.Options.scale_of(s))+1
+		var radius:=mini(G.CENTER-1,ceili(17.76*G.Options.scale_of(s)/G.RISE)+2)
 		if water!=radius*SUB+1:grid(radius)
 		samples.fill(Color(0,0,0,0))
 		var top:=0
 		for cell in s.land:
 			top=maxi(top,s.rise[cell])
 			update_site(s,cell)
-		tree_line=clampf(top*.57,26.,48.)
+		tree_line=clampf(top*.57,18.,34.)
 		material.set_shader_parameter("tree_line",tree_line)
 	elif stamp==signature:
 		return

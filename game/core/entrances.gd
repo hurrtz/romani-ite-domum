@@ -4,16 +4,17 @@ const Lots=preload("building_sites.gd")
 const G=preload("grid.gd")
 const AUTO:=0
 const PREFERENCE:=[G.SIDE,1,-1,-G.SIDE,G.SIDE+1,-G.SIDE-1]
-const LABELS:=["Lower right","Down","Lower left","Upper left","Up","Upper right"]
+# Names for screen bearings in steps of 30 degrees, clockwise from the right.
+const LABELS:=["Right","Lower right","Lower right","Down","Lower left","Lower left",
+	"Left","Upper left","Upper left","Up","Upper right","Upper right"]
 
 static func turn(step: int, by: int) -> int:
 	return G.FAN[posmod(G.FAN.find(step)+by,G.FAN.size())]
 
 static func label(step:int,bearing:=0) -> String:
 	if step not in G.FAN:return "Automatic"
-	if absi(step)==G.SIDE+1:
-		return ["Down","Left","Up","Right"][(bearing+(2 if step<0 else 0))&3]
-	return LABELS[G.FAN.find(G.side(step,bearing))]
+	var toward:=G.pos(G.HOME+step,bearing)-G.pos(G.HOME,bearing)
+	return LABELS[posmod(roundi(Vector2(toward.x,toward.y/G.SQUASH).angle()/(PI/6.)),12)]
 
 static func front(s: Dictionary, site: int) -> int:
 	return site+s.sites[site].facing

@@ -98,7 +98,7 @@ static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 		if doors:
 			var gate:Vector3i=doors.front()
 			return Vector2(gate.x,gate.y)*direction(s.culture,b.kind,face)
-	return G.pos(G.HOME+face)*.375
+	return G.wall(face)*.375
 
 static func landing(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	return G.pos(G.HOME+s.sites[cell].facing,turn)*.64

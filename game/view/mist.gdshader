@@ -28,8 +28,8 @@ void vertex() {
 }
 void fragment() {
 	vec2 p=floor(world*.5)*2.;
-	vec2 at=p/vec2(128.,64.);
-	vec2 cell=at.y+vec2(at.x,-at.x);
+	float row=p.y*2./(64.*.8660254);
+	vec2 cell=vec2(p.x/64.+.5*row,row);
 	vec2 drift=vec2(-elapsed*.032,elapsed*.014);
 	vec2 st=p/vec2(144.,93.);
 	float roll=cloud(st+drift)*.57+cloud(st*2.35-drift*.53)*.28+cloud(st*5.+drift)*.15;

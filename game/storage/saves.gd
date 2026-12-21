@@ -15,13 +15,13 @@ const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Settlement = preload("settlement.gd")
 const Visitors = preload("visitors.gd")
-const VERSION := 14
+const VERSION := 15
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
 var folder: String
 
-func _init(location := "user://saves/triangles") -> void:
+func _init(location := "user://saves/lattice") -> void:
 	folder = ProjectSettings.globalize_path(location)
 
 func path(slot: String) -> String:

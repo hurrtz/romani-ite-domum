@@ -3,9 +3,11 @@ extends RefCounted
 const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const PIXELS := Vector2(464,272)
-const WIDTH := 3456.0
+# World pixels across the chart. An edge is 64 pixels on the ground,
+# so the standard coast of 17.76 edges spans about 2,270 pixels.
+const WIDTH := 2448.0
 const DETAIL:=.61
-const CENTER := Vector2(0,-112)
+const CENTER := Vector2(0,-80)
 const SHADE := Color("244338")
 const SHOAL := [Color("135166"),Color("15586e"),Color("186278"),Color("1c7081"),Color("237f8a"),Color("299090"),Color("3aa7a2"),Color("65b9a2"),Color("91d3b9")]
 const MEADOW := [Color("577c45"),Color("668a4b"),Color("75984e"),Color("86a453"),Color("98ae56"),Color("a7b759"),Color("b8bf65"),Color("c4c870")]
@@ -94,11 +96,11 @@ static func coast(seed_value: int, size := 1, region := 0, focus:=Vector2.INF) -
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for y in h:
-		var b := (at.y + unit*(y+.5-h*.5))/64
+		var world_y := at.y + unit*(y+.5-h*.5)
 		var stripe := cos(y*.47+phase)
 		for x in w:
-			var a := (at.x+unit*(x+.5-w*.5))/128.0
-			var height := G.elevation(Vector2(b+a,b-a),seed_value,size,pieces)
+			var world_x := at.x+unit*(x+.5-w*.5)
+			var height := G.elevation(G.unproject(Vector2(world_x,world_y)),seed_value,size,pieces)
 			var small := rng.randf()-.5
 			var noise := sin(x*.12+y*.27)+sin(x*.07-y*.11+phase)+cos(x*.043+y*.18+phase)
 			var v := height+small*.12
@@ -170,7 +172,8 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, e
 # are separate overlays. Unknown ground has no texture or resource symbols.
 static func veil(image:Image,s:Dictionary,extent:float,focus:Vector2) -> void:
 	var box:=Rect2(Vector2.ZERO,PIXELS)
-	var radius:=G.HALF*scale_for(box,extent)
+	# A diamond a little larger than the area nearest each point.
+	var radius:=Vector2(.75,.6)*G.EDGE*scale_for(box,extent)
 	var chart:=image.duplicate() as Image
 	image.fill(Color("1d3946"))
 	for cell in s.sight:

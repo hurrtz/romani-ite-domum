@@ -425,7 +425,7 @@ func _process(delta: float) -> void:
 			var aim: Vector2 = job.pos+Vector2(39,-24)
 			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
 	world.life.tracking = council.following
-	var bounds := Vector2(1712,1008)*G.Options.scale_of(shown().s) if shown().s.options["size"]==2 else Vector2(1560,920)
+	var bounds := Vector2(1211,713)*G.Options.scale_of(shown().s) if shown().s.options["size"]==2 else Vector2(1103,651)
 	if Lens.turn%2:bounds=Vector2(2*bounds.y,.5*bounds.x)
 	center = center.clamp(-bounds,bounds)
 	message_left -= delta

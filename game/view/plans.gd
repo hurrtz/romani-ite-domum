@@ -149,10 +149,12 @@ func marks(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 # pointer to ask about one spot of the plot instead of its centre.
 func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 	if point==Vector2.INF:point=pin_at(cell)
-	for i in 4:
-		for j in 4:
-			var front:int=cell+i*G.side(1,-Lens.turn)+j*G.side(G.SIDE,-Lens.turn)
-			if (i or j) and sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
+	var here:=Lens.pos(cell)
+	for y in range(-4,5):
+		for x in range(-4,5):
+			var front:int=cell+x+y*G.SIDE
+			if front==cell or G.distance(front,cell)>4.5 or Lens.pos(front).y<=here.y:continue
+			if sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
 	return false
 
 func mark_position(sim,cell:int) -> Vector2:
@@ -165,9 +167,7 @@ func mark_at(sim,pos:Vector2) -> int:
 	var under:=Lens.nearest(sim.s,pos)
 	if under<0:return -1
 	var candidates:=marks(sim,game.kind,game.auto_road,game.facing)
-	var x:=G.side(1,-Lens.turn)
-	var y:=G.side(G.SIDE,-Lens.turn)
-	for cell in [under,under+x,under+y,under+x+y,under-x,under-y,under-x-y,under+x-y,under-x+y]:
+	for cell in [under]+G.FAN.map(func(d):return under+d)+G.RING.map(func(d):return under+d):
 		if candidates.has(cell) and SiteMark.rect(mark_position(sim,cell),candidates[cell],game.magnification).has_point(pos):
 			return cell
 	return -1

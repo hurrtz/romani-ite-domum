@@ -114,7 +114,8 @@ static func front(kind:String,x:float) -> Vector2:
 static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Dictionary:
 	if not stride:stride=Way.cycle(n,Pen.WATCH[seat%Pen.WATCH.size()])
 	var rest:=1.25+.17*seat
-	var central:=G.pos(G.HOME+facing,Lens.turn)==Vector2.DOWN*G.HALF.y*2.
+	var toward:=G.pos(G.HOME+facing,Lens.turn)-G.pos(G.HOME,Lens.turn)
+	var central:=toward.y>0. and absf(toward.x)<toward.y
 	facing=Lens.side(facing)
 	if kind=="picket":
 		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,3. if central else 8.,stride)

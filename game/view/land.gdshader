@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform sampler2D height_map : filter_nearest, repeat_disable;
-uniform float tree_line = 40.;
+uniform float tree_line = 28.;
 uniform vec4 bearing = vec4(1.,0.,0.,1.);
 varying vec2 world;
 varying vec4 earth;
@@ -41,7 +41,13 @@ float noise_at(vec2 p) {
 		f.y);
 }
 
-// Match Shores.shape in grid space. The signs distinguish capes and bays.
+// Ground coordinates in edge lengths from world pixels at bearing zero,
+// and the lattice address under them. Rows of the triangle lattice run
+// along x; the 2:1 projection halves the depth.
+vec2 ground_of(vec2 w) { return vec2(w.x, w.y*2.)/64.; }
+vec2 lattice_of(vec2 g) { float y = g.y/.8660254; return vec2(g.x+.5*y, y); }
+
+// Match Shores.shape on the ground. The signs distinguish capes and bays.
 float mainland(vec2 p, float level) {
 	for (int i = 0; i < 8; i++) {
 		if (i >= part_count) { break; }
@@ -293,21 +299,26 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 
 #include "streets.gdshaderinc"
 
-// Adjacent triangles share the top and bottom points of a diamond.
-// The diagonal is 64/3 world pixels tall. The third point is half
-// way down, 64/3 pixels to the right or left. Recover the exact plane
-// from those three samples, even at a shared edge on a tile GPU.
+// Each sample cell holds two equilateral triangles of a third of an
+// edge: 64/3 world pixels across and 9.24 pixels from row to row. The
+// right one has its flat side on top, the left one at the bottom.
+// Recover the exact plane from the three corners, even at a shared
+// edge on a tile GPU.
 vec2 face_slope(vec2 uv) {
 	ivec2 size = textureSize(height_map,0);
 	vec2 at = uv*vec2(size)-.5;
 	ivec2 origin = clamp(ivec2(floor(at)),ivec2(0),size-ivec2(2));
 	bool right = fract(at.x) >= fract(at.y);
-	ivec2 side = right ? ivec2(1,0) : ivec2(0,1);
-	float top = texelFetch(height_map,origin,0).r;
-	float bottom = texelFetch(height_map,origin+ivec2(1),0).r;
-	float other = texelFetch(height_map,origin+side,0).r;
-	float across = other - (top+bottom)*.5;
-	return vec2(right ? across : -across,bottom-top)*(3./64.);
+	float a = texelFetch(height_map,origin,0).r;
+	float c = texelFetch(height_map,origin+ivec2(1),0).r;
+	float e = 64./3.;
+	float row = e*.4330127;
+	if (right) {
+		float b = texelFetch(height_map,origin+ivec2(1,0),0).r;
+		return vec2((b-a)/e,(c-(a+b)*.5)/row);
+	}
+	float d = texelFetch(height_map,origin+ivec2(0,1),0).r;
+	return vec2((c-d)/e,((c+d)*.5-a)/row);
 }
 vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch) {
 	float h = earth.r;
@@ -315,8 +326,8 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 	vec3 normal = normalize(vec3(-incline*vec2(2.85,1.52),1.));
 	vec3 sun = normalize(vec3(-.84,-.64,1.));
 	float light = dot(sun,normal)-sun.z;
-	float strata = h + (patch-.5)*12. + (grain-.5)*4.;
-	float outcrop = smoothstep(tree_line-6.,tree_line+13.,strata);
+	float strata = h + (patch-.5)*8.4 + (grain-.5)*2.8;
+	float outcrop = smoothstep(tree_line-4.2,tree_line+9.1,strata);
 	if (outcrop > .01) {
 		float face = clamp(.54-incline.y*.3+patch*.12,0.,1.);
 		float course = noise_at(w * vec2(.021,.071) + vec2(.043,-.044)*h);
@@ -324,7 +335,7 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 		vec3 bed = shingle(w + vec2(0.,-.56*h),face,grain,detail,patch,normal.xy);
 		vec3 heath = base * vec3(1.11,1.01,1.17);
 		if (landscape != SAVANNA) {
-			float cap = smoothstep(tree_line+26.,tree_line+41.,strata+course*9.+snow*32.);
+			float cap = smoothstep(tree_line+18.2,tree_line+28.7,strata+course*6.3+snow*22.4);
 			vec3 frost = mix(vec3(.64,.74,.84),vec3(.99,.97,.86),floor(5.*course)*.18+grain*.14);
 			bed = mix(bed,frost,cap);
 		}
@@ -348,9 +359,12 @@ void vertex() {
 	// Central differences smooth the light across natural slopes.
 	// Keep the crease of a terrace where the crew cuts into the hill.
 	vec2 step_by = 1./vec2(textureSize(height_map,0));
-	vec2 east = vec2(step_by.x,-step_by.y);
-	hillside.x=(textureLod(height_map,UV+east,0.).r-textureLod(height_map,UV-east,0.).r)*.01171875;
-	hillside.y=(textureLod(height_map,UV+step_by,0.).r-textureLod(height_map,UV-step_by,0.).r)*.0234375;
+	// One sample along a row is 64/3 pixels across; one step down x+2y
+	// lies straight below, 18.48 pixels lower.
+	vec2 east = vec2(step_by.x,0.);
+	vec2 south = vec2(step_by.x,2.*step_by.y);
+	hillside.x=(textureLod(height_map,UV+east,0.).r-textureLod(height_map,UV-east,0.).r)*.0234375;
+	hillside.y=(textureLod(height_map,UV+south,0.).r-textureLod(height_map,UV-south,0.).r)*.0270633;
 	world = VERTEX;
 	// Keep texture and height samples tied to the unturned ground.
 	VERTEX = vec2(dot(world,bearing.xy),dot(world,bearing.zw));
@@ -359,7 +373,7 @@ void vertex() {
 
 void fragment() {
 	vec2 w = floor(world);
-	vec2 p = vec2(w.x / 128.0 + w.y / 64.0, w.y / 64.0 - w.x / 128.0);
+	vec2 p = ground_of(w);
 	float elevation = height_at(p);
 	float detail = noise_at(w * vec2(.076,.124));
 	float slope = noise_at(w * vec2(.021,.038));
@@ -372,7 +386,7 @@ void fragment() {
 		// grass never uses this direction.
 		vec2 facing = vec2(0.);
 		if (shore < 1.) {
-			vec2 grad = vec2(height_at(p+vec2(1.,-1.)/128.),height_at(p+vec2(1.)/64.))-elevation;
+			vec2 grad = vec2(height_at(p+vec2(1.,0.)/64.),height_at(p+vec2(0.,2.)/64.))-elevation;
 			facing = grad/max(.002,length(grad));
 		}
 		pigment = bank(w,shore,grain,detail,slope,facing,apron);

@@ -29,10 +29,10 @@ static func congestion(s:Dictionary,cell:int) -> int:
 	return used
 
 static func measure(slope:float,used:int) -> int:
-	var work:=slope+.6*maxi(0,used-9)
-	if used>=12 or work>16.25:return Size.NONE
-	if used>=11 or work>14.:return Size.SMALL
-	if used>=10 or work>10.9:return Size.MEDIUM
+	var work:=slope+.42*maxi(0,used-9)
+	if used>=12 or work>11.4:return Size.NONE
+	if used>=11 or work>9.8:return Size.SMALL
+	if used>=10 or work>7.6:return Size.MEDIUM
 	return Size.LARGE
 
 # The largest building on the six plots around, foundations
@@ -73,7 +73,7 @@ static func room(s:Dictionary,cell:int) -> int:
 static func survey(s:Dictionary,cell:int) -> int:
 	var slope:=span(s,cell)
 	var used:=congestion(s,cell)
-	if slope<=8. and used<=4:return Size.SPECIAL
+	if slope<=5.6 and used<=4:return Size.SPECIAL
 	return measure(slope,used)
 
 # A Hall-only settlement is surveyed from scratch. The prepared districts
@@ -169,7 +169,7 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		var step:=absi(s.rise[n]-h)
 		if step>2*STEP:return Size.SMALL
 	if limit>=Size.LARGE and not broad(s,cell,3):limit=Size.MEDIUM
-	if limit==Size.SPECIAL and span(s,cell)>4.:limit=Size.LARGE
+	if limit==Size.SPECIAL and span(s,cell)>2.8:limit=Size.LARGE
 	return limit
 
 static func capacity(s:Dictionary,cell:int) -> int:
@@ -196,7 +196,7 @@ static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	if fits==Size.NONE:return "Only a flag fits · "+restriction(s,cell)
 	if needs<=fits:return ""
 	var why:="Tight clearance"
-	if slope>8. and needs==Size.SPECIAL:why="Steep slope"
+	if slope>5.6 and needs==Size.SPECIAL:why="Steep slope"
 	elif needs==Size.SPECIAL and neighbour(s,cell)==Size.NONE:why="Needs open ground"
 	elif needs!=Size.SPECIAL and measure(slope,0)<needs:why="Steep slope"
 	elif room(s,cell)<needs:why="Too close to a building"

@@ -74,7 +74,7 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 		var village := i%2 == 1
 		var tier := floori(i/2.0)
 		var offset := 8.0 + tier*0.8 + (0.75 if village else 0.0)
-		var goal := Vector2.from_angle(angle)*offset
+		var goal := G.lattice(Vector2.from_angle(angle)*offset)
 		var nearest := INF
 		var pick := -1
 		# Keep seeded treasure and village placement stable across
@@ -84,7 +84,7 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 			if s.landmarks.has(cell):
 				continue
 			var p := G.offset(cell)
-			var score := p.distance_squared_to(goal)
+			var score := G.squared(p-goal)
 			if not places.is_empty() and distances[cell] > survey_range:
 				score += 150.0 + distances[cell]*10
 			for other in s.landmarks:

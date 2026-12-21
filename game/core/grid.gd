@@ -4,9 +4,11 @@ const Shores = preload("shores.gd")
 const Options = preload("island_options.gd")
 
 # Cells use integer keys. The origin of the public offsets is the Hall.
-const SIDE := 117
+# The address space is a rhombus of the triangle lattice. It holds the
+# widest coast, 56 edges from the Hall in every direction.
+const SIDE := 135
 const COUNT := SIDE * SIDE
-const CENTER := 58
+const CENTER := 67
 const HOME := CENTER * SIDE + CENTER
 # Each triangle uses the same diagonal as Relief.ground. STEPS orders
 # search ties along the chart axes first. FAN orders the same edges
@@ -20,7 +22,15 @@ const RING := [2,SIDE+2,2*SIDE+2,2*SIDE+1,2*SIDE,SIDE-1,
 # Keep both banks of the starting inlet and the first channel inside
 # the claim when measured on the oblique axes.
 const HALL_RADIUS := 7.25
+# The artwork is drawn on a 2:1 isometric plane. Its four walls face
+# the diagonals of this box; heading and the chart still use it.
 const HALF := Vector2(64, 32)
+# Every edge is the same length on the ground, as in Settlers II. At the
+# first bearing the rows run straight across the screen: neighbours on a
+# row are EDGE apart, the rows above and below half an edge to the side.
+const EDGE := 64.0
+const RISE := 0.8660254037844386
+const SQUASH := 0.5
 const FIRST_GROVES := [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
 	Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
 	Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]
@@ -40,8 +50,17 @@ static func seed_key(cell:int) -> int:
 	if absf(p.x)<=18 and absf(p.y)<=18:return 684+int(p.x)+37*int(p.y)
 	return 1369+cell
 
-# The stored map always has bearing zero. A quarter turn in grid
-# space preserves depth and foreshortening in an isometric projection.
+# Lattice coordinates to the ground plane in edge lengths, and back.
+# The x axis runs along a row; y steps down-left and x+y down-right.
+static func ground(p:Vector2) -> Vector2:
+	return Vector2(p.x-.5*p.y,RISE*p.y)
+
+static func lattice(g:Vector2) -> Vector2:
+	var y:=g.y/RISE
+	return Vector2(g.x+.5*y,y)
+
+# The stored map always has bearing zero. A quarter turn of the ground
+# preserves depth and foreshortening in the 2:1 projection.
 static func spin(p:Vector2,turn:int) -> Vector2:
 	match turn & 3:
 		1:return Vector2(-p.y,p.x)
@@ -49,28 +68,40 @@ static func spin(p:Vector2,turn:int) -> Vector2:
 		3:return Vector2(p.y,-p.x)
 	return p
 
-# Screen-facing art has four walls. An axial view of a corner uses
-# a neighbouring illustrated wall. The actual flag stays on its edge.
+# Screen-facing art has four walls on the isometric diagonals. Four of
+# the six edges lie 15 degrees from a wall. The two along a row lie
+# between two walls and use the front one, so a door faces the viewer.
+# A quarter turn moves every edge on by one wall. The flag stays on its edge.
+const WALLS := {1:0, SIDE+1:0, SIDE:1, -1:1, -SIDE-1:2, -SIDE:3}
 static func side(step:int,turn:int) -> int:
-	if not step:return 0
-	if absi(step)==SIDE+1:return [SIDE,SIDE,-SIDE,1][(turn+(2 if step<0 else 0))&3]
-	return AXES[(AXES.find(step)+turn)&3]
+	if not step or not WALLS.has(step):return 0
+	return AXES[(WALLS[step]+turn)&3]
+
+# The middle of a drawn wall, on the 2:1 diagonals of the artwork.
+static func wall(side_step:int) -> Vector2:
+	match side_step:
+		1:return HALF
+		SIDE:return Vector2(-HALF.x,HALF.y)
+		-1:return -HALF
+		-SIDE:return Vector2(HALF.x,-HALF.y)
+	return Vector2.ZERO
 
 static func reorient(flat:Vector2,turn:int) -> Vector2:
 	if not turn or not flat.is_finite():return flat
-	return project(spin(unproject(flat),turn))
+	return project(unproject(flat),turn)
 
 static func project(p: Vector2,turn:=0) -> Vector2:
-	if turn:p=spin(p,turn)
-	return Vector2(p.x - p.y, p.x + p.y) * HALF
+	var g:=ground(p)*EDGE
+	if turn:g=spin(g,turn)
+	return Vector2(g.x,g.y*SQUASH)
 
 static func pos(cell: int,turn:=0) -> Vector2:
 	return project(offset(cell),turn)
 
 static func unproject(screen: Vector2,turn:=0) -> Vector2:
-	var p := screen / HALF
-	var point:=Vector2(p.y + p.x, p.y - p.x) * 0.5
-	return spin(point,-turn) if turn else point
+	var g:=Vector2(screen.x,screen.y/SQUASH)
+	if turn:g=spin(g,-turn)
+	return lattice(g/EDGE)
 
 # Consecutive triangle centres form a shared boundary across an edge.
 static func corner(index:int,turn:=0) -> Vector2:
@@ -78,26 +109,29 @@ static func corner(index:int,turn:=0) -> Vector2:
 	var b:int=FAN[posmod(index+1,6)]
 	return (pos(HOME+a,turn)+pos(HOME+b,turn))/3.
 
-# Columns are HALF.x apart and successive vertices in a column are
-# 2*HALF.y apart. Heights can only move a point up its own column.
-# Compare actual screen distances, breaking ties by stable map address.
+# Heights only move a point straight up the screen. Search the lattice
+# under a vertical strip from the pointer down to the highest summit and
+# compare actual screen distances, breaking ties by stable map address.
 static func pick(screen:Vector2,turn:=0,rise:=PackedByteArray(),summit:=0) -> int:
 	if not screen.is_finite():return -1
-	var radius:=HALF.x
+	var radius:=EDGE
 	var closest:=-1
 	var best:=radius*radius
-	for col in range(ceili((screen.x-radius)/HALF.x),floori((screen.x+radius)/HALF.x)+1):
-		var top:=ceili(((screen.y-radius)/HALF.y-col)*.5)
-		var bottom:=floori(((screen.y+summit+radius)/HALF.y-col)*.5)
-		for row in range(top,bottom+1):
-			var p:=spin(Vector2(col+row,row),-turn)
-			var cell:=at(int(p.x),int(p.y))
+	var a:=unproject(screen+Vector2(-radius,-radius),turn)
+	var b:=unproject(screen+Vector2(radius,-radius),turn)
+	var c:=unproject(screen+Vector2(-radius,summit+radius),turn)
+	var d:=unproject(screen+Vector2(radius,summit+radius),turn)
+	var low:=Vector2(minf(minf(a.x,b.x),minf(c.x,d.x)),minf(minf(a.y,b.y),minf(c.y,d.y))).floor()
+	var high:=Vector2(maxf(maxf(a.x,b.x),maxf(c.x,d.x)),maxf(maxf(a.y,b.y),maxf(c.y,d.y))).ceil()
+	for y in range(int(low.y),int(high.y)+1):
+		for x in range(int(low.x),int(high.x)+1):
+			var cell:=at(x,y)
 			if cell<0:continue
 			var h:=0 if rise.is_empty() else rise[cell]
-			var projected:=Vector2(col*HALF.x,(col+2*row)*HALF.y-h)
-			var d:=projected.distance_squared_to(screen)
-			if d<best or (d==best and (closest<0 or cell<closest)):
-				best=d
+			var projected:=project(Vector2(x,y),turn)-Vector2(0,h)
+			var dist:=projected.distance_squared_to(screen)
+			if dist<best or (dist==best and (closest<0 or cell<closest)):
+				best=dist
 				closest=cell
 	return closest
 
@@ -131,7 +165,10 @@ static func near(cell: int, radius: float) -> Array:
 	return result
 
 # A continuous shoreline shared by the land mask and terrain renderer.
-static func elevation(p: Vector2, world_seed: int, size := 1, pieces := PackedVector4Array()) -> float:
+# Callers pass lattice coordinates. The coast is shaped on the ground,
+# so circles stay round on the equilateral triangles.
+static func elevation(lattice_point: Vector2, world_seed: int, size := 1, pieces := PackedVector4Array()) -> float:
+	var p:=ground(lattice_point)
 	var a := (world_seed % 1009) * 0.063
 	var scale:=Options.extent(size,not pieces.is_empty())
 	var q:=p/scale
@@ -168,7 +205,8 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 	rng.seed = world_seed
 	var pieces:=Shores.profile(world_seed,options)
 	var size:int=Options.ORIGINAL if original else options["size"]
-	var radius:=ceili(17.76*Options.extent(size,not pieces.is_empty()))
+	# A ground circle of this radius spans 2/sqrt(3) as many lattice steps.
+	var radius:=mini(CENTER-1,ceili(17.76*Options.extent(size,not pieces.is_empty())/RISE)+1)
 	for y in range(-radius,radius+1):
 		for x in range(-radius,radius+1):
 			var p:=Vector2(x,y)
@@ -179,7 +217,7 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 			var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
 			var chance := rng.randf()
 			var feature := ""
-			if altitude >= 1.0 and p.length() > 4.15:
+			if altitude >= 1.0 and ground(p).length() > 4.15:
 				if chance < 0.065:
 					feature = "rock"
 				elif chance < grove + 0.09:
@@ -262,8 +300,9 @@ static func time_cost(a:int,b:int,paving:Dictionary,rise:=PackedByteArray(),fort
 	var cost:=roundi(10.*length)
 	if not rise.is_empty() and rise[a]!=rise[b]:
 		var change:=rise[b]-rise[a]
-		var grade:=clampf(change/length,-13.,13.)
-		var extra:=roundi(cost*grade*(.036 if change>0 else .019))
+		# Heights are 0.7 of their former pixels; the effort per edge is kept.
+		var grade:=clampf(change/length,-9.1,9.1)
+		var extra:=roundi(cost*grade*(.0514 if change>0 else .0271))
 		cost+=maxi(1,extra) if change>0 else mini(-1,extra)
 	if paving.has(edge(a,b)):return cost/2.25
 	if fortified and fortified.has(edge(a,b)):return cost/1.5

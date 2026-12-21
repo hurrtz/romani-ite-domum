@@ -1,9 +1,15 @@
-// Four increasing street edges per plot, in grid order. Work in a
-// square metric before the isometric projection squashes the far side.
+// Three increasing street edges per point, in lattice order. Measure
+// on the ground, where all six edges have the same length, before the
+// projection squashes the far side.
 uniform sampler2D streets : filter_nearest, repeat_disable;
+
+vec2 flat_of(vec2 v) { return vec2(v.x-.5*v.y,.8660254*v.y); }
 
 void nearer(inout vec4 hit, vec2 p, vec2 q, vec2 step_by, int edge) {
 	if ((edge & 1) != 0) {
+		p = flat_of(p);
+		q = flat_of(q);
+		step_by = flat_of(step_by);
 		float along = dot(q,step_by)/dot(step_by,step_by);
 		float t = clamp(along,(edge&16)!=0 ? .285 : 0.,(edge&32)!=0 ? .715 : 1.);
 		vec2 rest = q - step_by*t;
@@ -35,25 +41,36 @@ vec4 street_at(vec2 p) {
 	nearer(hit,p,q,x+y,a.z);
 	nearer(hit,p,q-x,y,b.y);
 	nearer(hit,p,q-y,x,c.x);
-	// Round the end of a street entering from just outside this square.
-	int flag = q.y<.5 ? (q.x<.5 ? a.x : b.x) : (q.x<.5 ? c.x : d);
+	// Round the end of a street entering from just outside this cell.
+	// The nearest corner on the ground: the cell is a rhombus whose short
+	// diagonal joins its first and last corner.
+	vec2 corner = vec2(0.);
+	float closest = dot(flat_of(q),flat_of(q));
+	for (int k = 1; k < 4; k++) {
+		vec2 option = vec2(float(k&1),float(k>>1));
+		vec2 off = flat_of(q-option);
+		float span = dot(off,off);
+		if (span < closest) { closest = span; corner = option; }
+	}
+	int flag = corner.y<.5 ? (corner.x<.5 ? a.x : b.x) : (corner.x<.5 ? c.x : d);
 	if ((flag&64)!=0) {
-		vec2 end = q-round(q);
-		float dist = dot(end,end);
+		vec2 end = q-corner;
+		vec2 reach = flat_of(end);
+		float dist = dot(reach,reach);
 		// A diagonal extends either side of the square at a joint.
 		// Include its continuation to avoid a pinch in a straight road.
-		if (dist<.055) {
-			ivec2 node = cell+ivec2(round(q));
+		if (dist<.11) {
+			ivec2 node = cell+ivec2(corner);
 			ivec4 hub=ivec4(round(texelFetch(streets,node,0)*255.));
 			nearer(hit,p,end,x+y,hub.z);
 			nearer(hit,p,end+x+y,x+y,int(round(texelFetch(streets,node-ivec2(1,1),0).b*255.)));
 		}
 		if (dist<hit.x) {
-			hit=vec4(dist,end.x,end.y,flag>=128 ? 2. : .5);
+			hit=vec4(dist,reach.x,reach.y,flag>=128 ? 2. : .5);
 		}
 	}
 	hit.x=sqrt(hit.x);
-	hit.xyz*=90.50967;
+	hit.xyz*=64.;
 	return hit;
 }
 
@@ -84,7 +101,7 @@ vec3 paving(vec2 pos, float d, float fortified, float grain, float detail, float
 }
 vec3 trackway(vec3 meadow, float grain, float detail, float patch) {
 	vec2 w=floor(world*2.)*.5;
-	vec2 plane=vec2(w.x/128.+w.y/64.,w.y/64.-w.x/128.);
+	vec2 plane=lattice_of(ground_of(w));
 	vec4 trail=street_at(plane);
 	if (trail.w==0. || trail.x>18.) {return meadow;}
 	float grit=rand_at(w+vec2(273.,125.));
