@@ -18,7 +18,9 @@ static func clear(s: Dictionary, cell: int) -> bool:
 static func start(s: Dictionary) -> void:
 	s.wildlife = []
 	var homes := {}
-	var places := [G.at(-2,3),G.at(-2,-2),G.at(3,-2),G.at(0,4)]
+	# (4,-1) is always cleared by the island generator and stays free
+	# beside the prepared terrace at (3,-2).
+	var places := [G.at(-2,3),G.at(-2,-2),G.at(4,-1),G.at(0,4)]
 	var density: float = G.Options.GAME_DENSITY[s.get("options",G.Options.STANDARD).resources]
 	var wide:bool=s.land.size()>1000
 	var count := clampi(roundi(s.land.size()/(32. if wide else 24.)*density),8,320 if wide else 52)

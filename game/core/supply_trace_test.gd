@@ -5,11 +5,12 @@ const Sim = preload("voyage.gd")
 const Trace = preload("supply_trace.gd")
 const Layout = preload("../tests/workshop_town.gd")
 var town := Sim.new()
-var fort := G.at(-2,2)
-var foundry := G.at(2,2)
-var mine := G.at(2,0)
-var oven := G.at(-2,0)
-var mill := G.at(0,2)
+var fort := -1
+# Free points beside flags of the prepared village, each facing its flag.
+var foundry := G.at(1,3)
+var mine := G.at(2,-2)
+var oven := G.at(-2,2)
+var mill := G.at(4,2)
 
 func row(cell: int, good: String) -> Dictionary:
 	for item in Trace.orders(town,cell):
@@ -24,6 +25,11 @@ func last(cell: int, good: String) -> Dictionary:
 func _init() -> void:
 	town.begin(144,"village")
 	var s: Dictionary=town.s
+	# The nearest large plot four edges or more from the Hall.
+	for plot in G.near(G.HOME,7.5):
+		if town.can_build(plot,"citadel")=="":
+			fort=plot
+			break
 	assert(town.build(fort,"citadel")=="")
 	assert(last(fort,"iron").state=="plan")
 	assert(last(fort,"iron").kind=="foundry")
@@ -33,14 +39,14 @@ func _init() -> void:
 	s.sites[G.HOME].stock.clear()
 	for cell in s.sites:
 		s.sites[cell].stock.clear()
-	town.put(foundry,"foundry",false)
+	town.put(foundry,"foundry",false,true,-1)
 	town.reindex()
 	assert(last(fort,"iron").kind=="saw")
 	assert(row(fort,"iron").steps.front().state=="build")
 	s.sites[foundry].ready=true
-	town.put(mine,"mine",true)
-	town.put(oven,"oven",true)
-	town.put(mill,"mill",true)
+	town.put(mine,"mine",true,true,-1)
+	town.put(oven,"oven",true,true,-G.SIDE-1)
+	town.put(mill,"mill",true,true,-G.SIDE)
 	town.reindex()
 	var ladder: Array=row(fort,"iron").steps
 	assert(ladder.map(func(p):return p.kind)==["foundry","mine","oven","mill","farm"])
@@ -63,8 +69,9 @@ func _init() -> void:
 	town.put(spare,"kiln",true)
 	town.reindex()
 	assert(last(foundry,"coal").state=="road")
-	var nearby:=G.at(0,-1)
-	town.put(nearby,"kiln",true)
+	# Beside the Hall, sharing the main street flag at (2,1).
+	var nearby:=G.at(1,0)
+	town.put(nearby,"kiln",true,true,G.SIDE+1)
 	town.reindex()
 	assert(last(foundry,"coal").kind=="lodge")
 	var logger:=town.of_kind("lodge")

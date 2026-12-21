@@ -112,7 +112,8 @@ func _init() -> void:
 	var a:=G.at(-3,1)
 	var b:=G.at(0,1)
 	var door:=G.at(-3,0)
-	assert(sim.pave(a,b)=="")
+	# A road starts at a flag, so it runs out from the Hall's.
+	assert(sim.pave(b,a)=="")
 	lodge(door,{"grain":3})
 	s.sites[G.HOME].stock.bread=3
 	sim.reindex()
@@ -140,7 +141,7 @@ func _init() -> void:
 	# straight back from the far flag without a rest at the middle.
 	town()
 	s=sim.s
-	assert(sim.pave(a,b)=="")
+	assert(sim.pave(b,a)=="")
 	lodge(door,{"grain":4})
 	sim.reindex()
 	kept=0
@@ -152,15 +153,23 @@ func _init() -> void:
 	var one:=[kept,through,steps]
 	# Through traffic: two lodges at the ends of a longer road with the
 	# Hall's flag and two more in between. The middle roads put down
-	# and lift at plain flags.
+	# and lift at plain flags. Flags stand two edges apart, so the west
+	# lodge moves one point out and the east one uses the shore street
+	# with its plain flag at (2,1).
 	town()
 	s=sim.s
-	var far:=G.at(3,1)
-	var east:=G.at(3,0)
-	assert(sim.pave(a,b)=="" and sim.pave(b,far)=="")
-	assert(sim.add_flag(G.at(-2,1))=="" and sim.add_flag(G.at(2,1))=="")
-	lodge(door,{"grain":3})
-	lodge(east,{"board":3})
+	a=G.at(-4,1)
+	door=G.at(-5,0)
+	var far:=G.at(4,1)
+	var east:=G.at(4,0)
+	assert(sim.pave(b,a)=="" and s.roads.has(far) and s.markers.has(far))
+	assert(sim.add_flag(G.at(-2,1))=="" and s.markers.has(G.at(2,1)))
+	sim.put(door,"lodge",true,true,G.SIDE+1)
+	sim.s.sites[door].paused=true
+	sim.s.sites[door].stock={"grain":3}
+	sim.put(east,"lodge",true,true,G.SIDE)
+	sim.s.sites[east].paused=true
+	sim.s.sites[east].stock={"board":3}
 	sim.reindex()
 	var plain: Dictionary=s.carriers[sim.sections.owner[G.edge(G.at(-2,1),G.at(-1,1))]]
 	assert(plain.line==[G.at(-2,1),G.at(-1,1),b] and sim.Posts.station(plain)==G.at(-1,1))

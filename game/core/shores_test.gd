@@ -42,11 +42,13 @@ func _init() -> void:
 				assert(s.land.size()>last and s.land.size()>=200,str([number,settings,last,s.land.size()]))
 				assert(s.landmarks.size()==6 and Sim.Landmarks.valid(s))
 				assert(town.open_land.size()>=45)
-				for plot in [G.at(4,0),G.at(4,-1)]:assert(G.coast(s.land,plot) and s.land[plot]=="")
+				# The open beach north of the pier at (5,1).
+				for plot in [G.at(5,0),G.at(5,-1)]:assert(G.coast(s.land,plot) and s.land[plot]=="")
 				for point in s.land:
 					var v:=G.offset(point)
 					assert(absf(v.x)<G.CENTER and absf(v.y)<G.CENTER)
-					assert(G.elevation(v,number,i,shape)>.35,str([v,settings,number]))
+					# A point is land when any of its six triangles is dry.
+					assert(G.land_faces(v,number,i,shape)>0,str([v,settings,number]))
 				last=s.land.size()
 				low=mini(low,last)
 				high=maxi(high,last)

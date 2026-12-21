@@ -10,10 +10,12 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
-	var start:=G.at(-3,0)
-	var first:=G.at(-3,1)
+	# Five edges from the hall flag, so two flags with a free point on
+	# each side can split the road.
+	var start:=G.at(-5,0)
+	var first:=G.at(-5,1)
 	var end:=G.at(0,1)
-	assert(sim.pave(first,end)=="")
+	assert(sim.pave(end,first)=="")
 	sim.put(start,"lodge",true)
 	s.sites[start].paused=true
 	s.sites[start].stock={"log":29}
@@ -75,7 +77,8 @@ func _init() -> void:
 				checks[stage]=key
 		if s.deliveries==29: break
 	assert(stops.size()==2 and waiting and cases.size()==4,str(cases.keys()))
-	assert(s.fortified.size()==3 and s.paving.is_empty())
+	# Every link of the five-edge road gets its pack animal.
+	assert(s.fortified.size()==5 and s.paving.is_empty())
 	assert(s.deliveries==29 and s.handoffs==29)
 	assert(sim.amount(G.HOME,"log")==32 and s.freight.is_empty())
 	var replay:=Sim.new()
@@ -83,7 +86,7 @@ func _init() -> void:
 	while replay.s.tick<s.tick: replay.advance()
 	assert(replay.s==s)
 	for stage in cases:
-		for split in [first+1,first+2]:
+		for split in [first+2,first+3]:
 			exercise(cases[stage],checks[stage],split,stage)
 	print("PASS two teams per order, walking back to a real pickup and through the final door, 29 logs, eight live splits, paired panniers and exact replay")
 	quit()

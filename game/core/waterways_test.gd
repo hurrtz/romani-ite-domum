@@ -6,8 +6,9 @@ const Sea=Town.Sea
 const Disk=preload("../storage/saves.gd")
 var disk:=Disk.new()
 var sim:=Town.new()
+# Shore flags on either side of the inlet east of the Hall.
 var a:=G.at(5,-2)
-var b:=G.at(5,3)
+var b:=G.at(6,2)
 
 func valid(state:Dictionary) -> bool:
 	return disk.valid({"version":Disk.VERSION,"state":state,"center":Vector2.ZERO,"zoom":1.0})

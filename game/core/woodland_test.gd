@@ -9,7 +9,9 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"village")
 	var origin := G.at(-3,0)
-	var other := G.at(-2,0)
+	# Buildings never touch, so the rival lodge stands two points away,
+	# beside the same tree.
+	var other := G.at(-2,-1)
 	var tree := G.at(-3,-1)
 	# Keep the northern tree nearest when testing the walk around both walls.
 	sim.s.land[G.at(-4,-1)]=""

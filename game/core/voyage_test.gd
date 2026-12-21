@@ -3,25 +3,37 @@ extends SceneTree
 const Voyage = preload("voyage.gd")
 const G = preload("grid.gd")
 
+# The nearest plot that takes this building under the Settlers II rules.
+func nearest(town,kind:String) -> int:
+	for plot in G.near(G.HOME,7.5):
+		if town.can_build(plot,kind)=="":return plot
+	assert(false,"No plot for "+kind)
+	return -1
+
 func _init() -> void:
 	var bare := Voyage.new()
 	bare.begin(144,"shore")
-	assert(bare.s.sites.size() == 2 and bare.s.roads.size() == 5)
+	# The Hall and terrace, with the street (0,1)..(4,1) and the terrace
+	# road (3,-1)-(3,0).
+	assert(bare.s.sites.size() == 2 and bare.s.roads.size() == 7)
 	assert(bare.s.people.size()==20 and bare.s.freight.is_empty())
 	assert(bare.next_kind() == "lodge")
 	assert(bare.build(G.at(-3,0),"lodge") == "")
 	assert(bare.connected(G.at(-3,0)))
 	assert(bare.next_kind() == "quarry")
-	assert(bare.build(G.at(0,-3),"quarry") == "")
-	assert(bare.build(G.at(-2,1),"saw") == "")
-	assert(bare.build(G.at(-4,1),"forester") == "")
+	# Granite beside a point leaves room for a flag only, so the quarry
+	# takes the nearest legal plot instead of (0,-3).
+	assert(bare.build(nearest(bare,"quarry"),"quarry") == "")
+	assert(bare.build(nearest(bare,"saw"),"saw") == "")
+	assert(bare.build(nearest(bare,"forester"),"forester") == "")
 	for i in 3300:
 		bare.advance()
 	assert(bare.s.chapter == 1 and bare.s.made.board > 6)
 	var first := Voyage.new()
 	first.begin(3,"shore")
-	assert(first.build(G.at(0,2),"farm") == "")
-	assert(first.connected(G.at(0,2)))
+	var farm:=nearest(first,"farm")
+	assert(first.build(farm,"farm") == "")
+	assert(first.connected(farm))
 	for world_seed in [0,1,7,23,144,928,1380,889173]:
 		var town := Voyage.new()
 		town.begin(world_seed,"race")

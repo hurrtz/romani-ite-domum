@@ -8,8 +8,8 @@ func _init() -> void:
 	print("PASS two flag roads and a doorstep work concurrently with three different residents, then return them home")
 	quit()
 
-# Two roads meet at the Hall's gate. A load waits at the far flag of
-# each and a third leaves the Hall along one of them.
+# Three roads meet at the Hall's gate. A load waits at the far flag of
+# two of them and a third leaves the Hall along one of them.
 func exercise() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
@@ -27,7 +27,7 @@ func exercise() -> void:
 		lanes.append(s.carriers[index])
 		if posts.road(s,s.carriers[index]):
 			roads.append(s.carriers[index])
-	assert(roads.size()==2 and lanes.size()==3)
+	assert(roads.size()==3 and lanes.size()==4)
 	# Call the door carrier first so the two inbound carriers can still
 	# be on the road when the bread leaves the Hall. A late call must
 	# wait until the first direct delivery has cleared the doorway.
@@ -38,8 +38,9 @@ func exercise() -> void:
 		sim.request(src,G.HOME,"grain")
 		var q:Dictionary=s.freight[key]
 		sim.Relay.pickup(s,q)
-		while q.cursor<q.path.size()-3:sim.Relay.pass_edge(sim,q)
-		assert(q.path[q.cursor+1]==gate and s.markers.has(q.path[q.cursor]))
+		# Flags stand two edges apart, so the last section is two links.
+		while q.cursor<q.path.size()-4:sim.Relay.pass_edge(sim,q)
+		assert(q.path[q.cursor+2]==gate and s.markers.has(q.path[q.cursor]))
 		sim.Relay.unload(s,key)
 	sim.advance()
 	var ids:=[]

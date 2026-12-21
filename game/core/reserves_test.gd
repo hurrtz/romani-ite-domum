@@ -12,7 +12,7 @@ func valid(s:Dictionary) -> bool:
 func exhaust(kind:String) -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
-	var cell:=Shift.fit(sim,kind,0)
+	var cell:=mine_plot(sim,kind)
 	var s:=sim.s
 	var b:Dictionary=s.sites[cell]
 	var initial:=Ore.left(s,cell)
@@ -60,8 +60,29 @@ func exhaust(kind:String) -> void:
 	assert(s.burns.has(cell) and Ore.left(s,cell)==0 and not sim.count(kind))
 	assert(Shift.until(sim,func():return not s.sites.has(cell) and not s.get("burns",{}).has(cell)))
 	assert(Ore.left(s,cell)==0 and sim.can_build(cell,kind,false).contains("depleted"))
-	assert(sim.can_build(cell,"well",false)=="" and valid(s))
+	# Striped mountain ground takes only mines, so show the cleared plot
+	# is open again by its capacity rather than with a well.
+	assert(sim.can_build(cell,"well",false).begins_with("Mountain ground"))
+	assert(sim.capacity(cell)==Town.Blueprint.Size.SMALL and valid(s))
 	print("PASS %s, %d ore, interrupted shifts, restored reserves, no deliveries after exhaustion, clearing leaves zero"%[kind,initial])
+
+# Shift.fit filters vein plots with a well, which mountain ground no
+# longer takes. Stage the mine the same way on the nearest open seam.
+func mine_plot(town,kind:String) -> int:
+	for plot in G.near(G.HOME,7.5):
+		if town.veins.get(plot)!=kind:continue
+		if not town.can_build(plot,"well",true,0).begins_with("Mountain ground"):continue
+		Shift.survey(town,plot,true)
+		if town.can_build(plot,kind,true,0):continue
+		assert(town.build(plot,kind,true,0)=="")
+		var site:Dictionary=town.s.sites[plot]
+		site.ready=true
+		site.stock=town.needs(site).duplicate()
+		town.reindex()
+		Shift.staff(town,plot)
+		return plot
+	assert(false,kind+" plot missing")
+	return -1
 
 func _init() -> void:
 	for kind in Ore.MINES:exhaust(kind)

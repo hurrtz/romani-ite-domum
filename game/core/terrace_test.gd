@@ -8,7 +8,12 @@ const Disk = preload("../storage/saves.gd")
 func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"village")
-	var cell := G.at(-2,2)
+	# The nearest plot that takes a large home.
+	var cell := -1
+	for plot in G.near(G.HOME,7.5):
+		if sim.can_build(plot,"terrace")=="":
+			cell=plot
+			break
 	assert(sim.build(cell,"terrace")=="")
 	assert(sim.households()==6 and sim.households(true)==1 and sim.manifest_limit()==10)
 	var s := sim.s

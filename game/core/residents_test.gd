@@ -18,8 +18,8 @@ func _init() -> void:
 	sim.begin(144,"village")
 	var s:=sim.s
 	var plot:=G.at(-2,2)
-	var far:=G.at(2,-2)
-	var other:=G.at(2,-3)
+	var far:=G.at(3,-2)
+	var other:=G.at(1,-1)
 	var near:=G.at(-1,2)
 	sim.put(plot,"saw",true)
 	sim.reindex()

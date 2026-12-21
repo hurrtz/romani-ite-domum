@@ -37,27 +37,29 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
-	var start:=G.at(-3,1)
-	var fork:=G.at(-1,1)
+	# Flags stand two edges apart, and a road starts at a flag, so the
+	# street runs from the Hall flag and the junction is flagged first.
+	var start:=G.at(-4,1)
+	var fork:=G.at(-2,1)
 	var end:=G.at(0,1)
-	var spur:=G.at(-1,3)
-	var door:=G.at(-3,0)
-	assert(sim.pave(start,end)=="" and sim.pave(fork,spur)=="")
-	assert(sim.sections.flags.size()==5)
-	assert(not s.markers.has(G.at(-2,1)) and not s.markers.has(G.at(-1,2)))
+	var spur:=G.at(-2,3)
+	var door:=G.at(-5,0)
+	assert(sim.pave(end,start)=="" and sim.add_flag(fork)=="" and sim.pave(fork,spur)=="")
+	assert(sim.sections.flags.size()==7)
+	assert(not s.markers.has(G.at(-3,1)) and not s.markers.has(G.at(-1,1)) and not s.markers.has(G.at(-2,2)))
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
 	sim.reindex()
 	var preview:=sim.Roadworks.plan(sim,{fork:true})
-	assert(preview.disconnected.keys()==[door] and preview.cells.size()==3 and preview.lines.size()==3)
-	assert(preview.cells.has_all([fork,G.at(-2,1),G.at(-1,2)]))
+	assert(preview.disconnected.keys()==[door] and preview.cells.size()==4 and preview.lines.size()==3)
+	assert(preview.cells.has_all([fork,G.at(-3,1),G.at(-1,1),G.at(-2,2)]))
 	for index in sim.sections.ends[fork]:Crews.post(sim,s.carriers[index])
 	var edge:=G.edge(start,start+1)
 	s.fortified[edge]=true
 	s.sites[G.HOME].stock.harness=1
 	sim.Relay.harness(sim)
 	var mule: Dictionary=s.mules[0]
-	assert(mule.phase=="out" and mule.path.front()==G.HOME and mule.path.back()==G.at(-2,1) and mule.tack)
+	assert(mule.phase=="out" and mule.path.front()==G.HOME and mule.path.back()==G.at(-3,1) and mule.tack)
 	for i in 90:sim.advance()
 	assert(mule.phase=="ready" and s.mules[1].phase=="idle")
 	var released: Array=Crews.at(sim,fork)
@@ -143,8 +145,8 @@ func _init() -> void:
 		sim.advance()
 		if sim.amount(G.HOME,"log")==5: break
 	assert(sim.amount(G.HOME,"log")==5 and sim.total_stock().log==5)
-	assert(sim.add_flag(G.at(-3,2))=="")
-	assert(sim.remove_road(G.at(-3,2))=="" and s.markers.has(start))
+	assert(sim.add_flag(G.at(-4,3))=="")
+	assert(sim.remove_road(G.at(-4,3))=="" and s.markers.has(start))
 	salvage()
 	print("PASS three-way demolition, cancelled reservation, last load home, three Hall carriers and a saddled mule return, retiring a busy door, reconnect and exact replay")
 	quit()
@@ -155,8 +157,11 @@ func rejoin() -> void:
 	var gate:=sim.front(G.HOME)
 	var left:=gate-4
 	var line:=[gate,gate-1,gate-2,gate-3,left]
-	# A broken branch meets an intact street before the Hall.
-	var branch:=[left,left+G.SIDE,left+2*G.SIDE,left+3*G.SIDE]
+	# A broken branch meets an intact street before the Hall. It bends
+	# only one step off the street line, so walking back over open ground
+	# is never shorter than rejoining the street at its flag.
+	var step:=-G.SIDE-1
+	var branch:=[left,left+step,left+2*step,left+3*step]
 	for n in line+branch:sim.s.land[n]=""
 	sim.refresh_land()
 	assert(not sim.lay_road(line) and not sim.lay_road(branch))
@@ -178,7 +183,7 @@ func salvage() -> void:
 	for b in s.sites.values(): b.paused=true
 	var source:=G.at(-3,0)
 	var front:=G.at(-3,1)
-	assert(sim.pave(front,G.at(0,1))=="")
+	assert(sim.pave(G.at(0,1),front)=="")
 	sim.put(source,"well",false)
 	s.sites[source].stock.grain=1
 	s.sites[source].paused=true

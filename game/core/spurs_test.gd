@@ -10,14 +10,16 @@ func _init() -> void:
 	var end:=G.at(0,1)
 	var middle:=G.at(-2,1)
 	var door:=G.at(-2,2)
-	assert(sim.pave(start,end)=="")
+	assert(sim.pave(end,start)=="")
 	var before:=sim.s.duplicate(true)
 	var plan:=sim.spur(door)
 	assert(plan.size()>2 and plan.back() in [start,end] and not plan.has(middle) and before==sim.s)
 	assert(sim.build(door,"well")=="")
 	assert(sim.connected(door) and not sim.sections.flags.has(middle) and not sim.sections.owner.has(G.edge(middle,door)))
 	sim.restore(before.duplicate(true))
-	assert(sim.build(door,"well",false)=="")
+	# Turn the door south-east so its own flag stands two edges from the
+	# middle of the road and both can carry a flag.
+	assert(sim.build(door,"well",false,G.SIDE+1)=="")
 	assert(not sim.connected(door) and not sim.sections.flags.has(middle))
 	assert(sim.add_flag(middle)=="")
 	var front:=sim.front(door)

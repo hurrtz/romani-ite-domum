@@ -10,8 +10,17 @@ func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"race")
 	var s:=sim.s
-	var site:=G.at(-5,1)
-	var hill:=G.at(-10,1)
+	# The nearest legal watch post, and the nearest unseen land beyond it.
+	var site:=-1
+	for plot in G.near(G.HOME,7.5):
+		if sim.can_build(plot,"post")=="":
+			site=plot
+			break
+	var hill:=-1
+	for cell in s.land:
+		if sim.sees(cell) or sim.charted(cell):continue
+		if hill<0 or G.distance(cell,site)<G.distance(hill,site) or (G.distance(cell,site)==G.distance(hill,site) and cell<hill):hill=cell
+	assert(site>=0 and hill>=0)
 	assert(sim.sees(G.HOME) and s.land.has(hill) and not sim.charted(hill))
 	var saved:=hash(s)
 	sim.revealed=true

@@ -4,6 +4,13 @@ const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Shift = preload("../tests/shift.gd")
 
+# The nearest plot that takes this building under the Settlers II rules.
+func legal(town,kind:String) -> int:
+	for plot in G.near(G.HOME,7.5):
+		if town.can_build(plot,kind)=="":return plot
+	assert(false,"No plot for "+kind)
+	return -1
+
 func busy_hall() -> void:
 	var town := Sim.new()
 	town.begin(144,"village")
@@ -11,7 +18,7 @@ func busy_hall() -> void:
 	var store: Dictionary = s.sites[G.HOME].stock
 	var lodge: Dictionary = s.sites[town.of_kind("lodge")]
 	var farm: Dictionary = s.sites[town.of_kind("farm")]
-	var other := G.at(-2,2)
+	var other := legal(town,"farm")
 	assert(town.build(other,"farm")=="")
 	var second: Dictionary = s.sites[other]
 	assert(Shift.until(town,func():return second.progress>0 and second.ready and farm.progress>0 and lodge.progress>0))
@@ -35,11 +42,11 @@ func _init() -> void:
 	busy_hall()
 	var town := Sim.new()
 	town.begin(144,"village")
-	var saw := G.at(-2,2)
-	var mill := G.at(0,3)
-	var oven := G.at(0,2)
+	var saw := legal(town,"saw")
 	assert(town.build(saw,"saw") == "")
+	var mill := legal(town,"mill")
 	assert(town.build(mill,"mill") == "")
+	var oven := legal(town,"oven")
 	assert(town.build(oven,"oven") == "")
 	var report := town.stock_report("board")
 	assert(report.producer == "saw" and report.workshops == [saw])

@@ -10,12 +10,14 @@ func valid(s: Dictionary) -> bool:
 func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
-	var bin := G.at(-3,0)
-	var other := G.at(-3,2)
-	var site := G.at(-2,2)
-	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
-	sim.put(bin,"store",true)
-	sim.put(other,"store",true)
+	# Both stores share the flag at the end of a five-edge street. The
+	# house later uses a flag two edges from them and three from the Hall.
+	var bin := G.at(-4,2)
+	var other := G.at(-5,0)
+	var site := G.at(-3,0)
+	assert(sim.pave(G.at(0,1),G.at(-5,1))=="")
+	sim.put(bin,"store",true,true,-G.SIDE-1)
+	sim.put(other,"store",true,true,G.SIDE)
 	sim.reindex()
 	var s := sim.s
 	s.sites[G.HOME].stock = {"board":10,"stone":12}
@@ -31,7 +33,7 @@ func _init() -> void:
 	assert(s.deliveries==10 and s.freight.is_empty() and valid(s))
 	# Even if the Hall has stock, supply a nearby site from the closer bin.
 	s.sites[G.HOME].stock.board = 4
-	assert(sim.add_flag(G.at(-2,1))=="")
+	assert(sim.add_flag(G.at(-3,1))=="")
 	assert(sim.build(site,"house")=="")
 	assert(sim.source_for(site,"board")==bin)
 	sim.dispatch()
