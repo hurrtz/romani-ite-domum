@@ -1,0 +1,58 @@
+extends SceneTree
+
+const G=preload("grid.gd")
+const Rerouting=preload("rerouting.gd")
+
+class FakeSections:
+	var lines:=[]
+	var ends:={}
+	var owner:={}
+	var complete:=true
+	func add(line:Array) -> void:
+		var index:=lines.size()
+		lines.append(line)
+		for i in range(1,line.size()):owner[G.edge(line[i-1],line[i])]=index
+		for stop in [line.front(),line.back()]:
+			if not ends.has(stop):ends[stop]=[]
+			ends[stop].append(index)
+
+class FakeTown:
+	var s:={}
+	var sections
+
+func _init() -> void:
+	var a:=G.HOME
+	var b:=a+2
+	var d:=a+4
+	var c:=a+G.SIDE+4
+	var graph:=FakeSections.new()
+	graph.add([a,a+1,b])                              # 0: A-B, 2 edges
+	graph.add([b,b+1,d])                              # 1: B-D, 2 edges
+	graph.add([a,a+G.SIDE,a+G.SIDE+1,a+G.SIDE+2,a+G.SIDE+3,c])  # 2: A-C, 5 edges
+	graph.add([c,c+1,a+5,d])                                     # 3: C-D, 3 edges
+	var town:=FakeTown.new()
+	town.sections=graph
+	var rise:=PackedByteArray()
+	rise.resize(G.COUNT)
+	town.s={"markers":{a:true,b:true,c:true,d:true},"paving":{},"fortified":{},"rise":rise,
+		"people":{1:{"phase":"ready"},2:{"phase":"ready"},3:{"phase":"ready"},4:{"phase":"ready"}},
+		"carriers":[{"crew":[1]},{"crew":[2]},{"crew":[3]},{"crew":[4]}]}
+	# The short road wins while it is free.
+	assert(Rerouting.route(town,a,d,{})==[a,a+1,b,b+1,d])
+	# One ware already waiting for it costs two points: still shorter.
+	assert(Rerouting.route(town,a,d,{a:{0:1}})==[a,a+1,b,b+1,d])
+	# Three waiting wares tip the choice to the long road (4+6 > 8).
+	assert(Rerouting.route(town,a,d,{a:{0:3}})[1]==a+G.SIDE)
+	# A road whose carrier is still on the way costs fifty points.
+	town.s.people[1].phase="out"
+	assert(Rerouting.route(town,a,d,{})[1]==a+G.SIDE)
+	# Without any carrier the road costs five hundred, unless a donkey works it.
+	town.s.people[1].phase="ready"
+	town.s.carriers[1].crew=[]
+	assert(Rerouting.route(town,a,d,{})[1]==a+G.SIDE)
+	town.s.carriers[1].mule=true
+	assert(Rerouting.route(town,a,d,{})==[a,a+1,b,b+1,d])
+	# No connection, no route.
+	assert(Rerouting.route(town,a,a+7*G.SIDE,{}).is_empty())
+	print("PASS rerouting")
+	quit()

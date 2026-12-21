@@ -6,6 +6,7 @@ const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const Use=preload("road_use.gd")
+const Rerouting=preload("rerouting.gd")
 const SPEED := G.PACE
 const ASSEMBLE_TICKS := 4
 const RELEASE_TICKS := 4
@@ -296,6 +297,7 @@ static func unload(s: Dictionary, key: int) -> void:
 	else:
 		q.runner = -1
 		FlagStore.put_down(s,q)
+		if s.markers.has(q.path[q.cursor]):q.reroute=true
 		s.handoffs += 1
 
 static func pass_edge(town, q: Dictionary) -> void:
@@ -448,6 +450,7 @@ static func walk(town, speed: float) -> void:
 	if s.tick % 10 == 0:
 		harness(town)
 	var occupied:=in_use(s)
+	Rerouting.refresh(town)
 	assign(town,occupied)
 	var released := false
 	for p in s.carriers:
