@@ -50,9 +50,10 @@ func objects() -> void:
 		assert(sim.capacity(c)==Size.SMALL and sim.can_build(c,"house",false)=="")
 		assert(sim.can_build(c,"saw",false).begins_with("Trees nearby"))
 		s.land[c+d]=""
-		s.plots[c+d]=G.HOME
-		assert(sim.capacity(c)==Size.SMALL)
-		s.plots.clear()
+		# A grain field leaves a flag, like granite.
+		s.land[c+d]="field"
+		assert(Town.Lots.capacity(s,c)==Size.NONE)
+		s.land[c+d]=""
 		s.burns={c+d:{}}
 		assert(Town.Lots.capacity(s,c)==Size.NONE)
 		s.erase("burns")

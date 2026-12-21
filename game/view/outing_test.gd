@@ -9,9 +9,6 @@ const TASK:=Errands.Residents.Field.TASK
 func assign(sim,kind:String,n:int) -> int:
 	sim.begin(144,"village",n)
 	var cell:=Shift.fit(sim,kind,G.STEPS[n])
-	if kind=="forester":
-		for plot in sim.woodland_walks(cell):
-			if sim.Forester.order(sim,cell,plot)=="":break
 	var b:Dictionary=sim.s.sites[cell]
 	for i in 200:
 		sim.work(cell)
@@ -104,7 +101,6 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 			b.paused=true
 			sim.advance()
 		"retire":assert(sim.retire(cell)=="")
-		"cancel":assert(sim.Forester.cancel(sim,trail.back())=="")
 	assert(worker.phase=="back")
 	var after:=Errands.locate(sim.s,worker,0.)
 	assert(before.distance_to(after)<.002,str([kind,n,stage,before,after,before.distance_to(after)]))
@@ -142,10 +138,9 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 
 func run() -> void:
 	start()
-	for kind in TASK:
+	for kind in ["quarry","hunter","lodge","forester"]:
 		for n in 4:
 			for stage in (5 if kind=="forester" else 6):await pause(kind,n,stage,"pause")
 			await pause(kind,n,1,"retire")
-			if kind=="forester":await pause(kind,n,1,"cancel")
 	print("PASS %d field interruptions, %d reversals, %d door walks, %d foot positions, %.2f maximum step and exact reloads"%[checks,reversals,doors,samples,peak])
 	await finish()

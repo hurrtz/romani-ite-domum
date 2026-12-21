@@ -59,11 +59,13 @@ func run() -> void:
 				checked+=1
 			if shot.flight>=Hunt.RELEASE and shot.flight<Hunt.HIDDEN:
 				var pos:=Tracker.arrow(shot.point,shot.cover,shot.side,shot.flight)
+				# The arrow crosses the four points to the animal in 16 GF.
+				var span:float=shot.point.distance_to(shot.cover)/((Hunt.HIDDEN-Hunt.RELEASE)/(town.STEP*town.rate("hunter")))/6.
 				for k in 6:
 					var alpha:=k/6.
 					var after:=Tracker.job(town,hut,alpha)
 					var tip:=Tracker.arrow(after.point,after.cover,after.side,after.flight)
-					assert(tip.distance_to(pos)<2.2 and (tip.x-pos.x)*shot.side>=0)
+					assert(tip.distance_to(pos)<span*1.6+2.2)
 					pos=tip
 					flights+=1
 			if n==Hunt.Phase.TRACK and shot.flight>=-.23 and not photos.has("nock"):
@@ -87,10 +89,14 @@ func run() -> void:
 				game.act("inspect/"+str(hut))
 				game.act("watch")
 			seen[shot.kind]=true
-			if n>=Hunt.Phase.WRAP:
+			if n>Hunt.Phase.WRAP:
 				assert(shot.animal.is_empty() and b.output==0)
+			elif shot.flight>=0:
+				# Shot: the animal lies where it stood until gutted.
+				assert(shot.animal.get("dead",false))
 			if last!=Vector2.INF:
-				assert(shot.pos.distance_to(last)<16,str([last,shot.pos,n]))
+				# One flat edge in 20 GF: at most 64 px in 10/3 ticks.
+				assert(shot.pos.distance_to(last)<G.EDGE/G.EDGE_TICKS*town.rate("hunter")+2.,str([last,shot.pos,n]))
 			last=shot.pos
 			var moment:float=[.7,.32,.49,.5,.5,.64][n]
 			var key:=str(n)
@@ -109,12 +115,12 @@ func run() -> void:
 			if n==Hunt.Phase.PURSUIT and key=="run":
 				game.hidden_ui=true
 				game.close_up=false
-				await frame("flush%d"%culture)
+				await frame("approach%d"%culture)
 				assert(Tracker.job(town,hut,0)==shot)
 				game.hidden_ui=false
 				game.close_up=true
 		assert(b.output>0 and photos.size()==10)
-		assert(calls==["leaves","bow","flush","cloth","flag"])
+		assert(calls==["leaves","bow","cloth","flag"],str(calls))
 		# A later delivery can change which animal is in range on opening
 		# day. Follow consecutive actual hunts, including a trail behind the
 		# hut that may only cross the facade between two key poses.

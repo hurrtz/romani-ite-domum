@@ -36,9 +36,6 @@ func run() -> void:
 		var hut:int=sim.of_kind("forester")
 		var lodge:int=sim.of_kind("lodge")
 		var b:Dictionary=sim.s.sites[hut]
-		var plot:=G.at(-2,-2)
-		if culture%2:
-			assert(Trees.order(sim,hut,plot)=="")
 		game.act("inspect/"+str(hut))
 		game.act("watch")
 		game.hidden_ui=false
@@ -47,7 +44,8 @@ func run() -> void:
 		var snapshots:={}
 		var effects:=[]
 		var aim:=Vector2.ZERO
-		for i in 410:
+		b.rest_until=sim.s.tick
+		for i in 600:
 			var before:float=b.progress
 			sim.advance()
 			var tone:=Work.work(sim,hut,before)
@@ -59,8 +57,7 @@ func run() -> void:
 			var n:int=action.phase
 			if aim==Vector2.ZERO:
 				aim=action.root
-				if culture%2:assert(action.tree==plot)
-				else:assert(sim.s.plots.get(action.tree)==hut and sim.s.land[action.tree]=="")
+				assert(sim.s.land[action.tree]=="" and G.hops(hut,action.tree)<=Trees.RADIUS)
 			assert(aim==action.root)
 			if snapshots.has(n) or action.fraction<(.59 if n==2 else .41):
 				continue

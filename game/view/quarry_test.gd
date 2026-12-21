@@ -108,6 +108,8 @@ func run() -> void:
 		game.replace_game(sim,G.pos(cell)+Vector2(12,-20),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true
+		# Rested: the stonemason heads out at once.
+		site.rest_until=sim.s.tick
 		for i in 160:
 			var before:float=site.progress
 			sim.work(cell)
@@ -117,7 +119,7 @@ func run() -> void:
 			var fx:=Sounds.work(sim,cell,before)
 			if fx:
 				effects.history[cell]=before
-				var source:=G.pos(sim.gathering_routes(cell,"quarry")[0][-1]) if fx=="granite" else G.pos(cell)+Quarry.head(sim.s,cell)
+				var source:=G.pos(sim.Granite.path(sim,cell)[-1]) if fx=="granite" else G.pos(cell)+Quarry.head(sim.s,cell)
 				var nearby:=effects.nearby(sim,cell,source,3.2,Vector2(1440,900))
 				assert(nearby.clip==fx and nearby.featured and nearby.pos==Vector2(720,450),str([fx,nearby]))
 			if fx=="granite":

@@ -33,7 +33,8 @@ func run() -> void:
 				var shot:=Fauna.motion(a,t+f)
 				assert(shot.frame>=0 and shot.frame<16)
 				if last.has(i):
-					assert(shot.pos.distance_to(last[i])<=3.1)
+					# Settlers II pace: an edge in 20 GF, three ticks.
+					assert(shot.pos.distance_to(last[i])<=G.EDGE/Fauna.Herd.STRIDE*.5+.1)
 				last[i]=shot.pos
 				if i>=3 or f>0:continue
 				var name:="%d-%d"%[i,shot.pose]

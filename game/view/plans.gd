@@ -409,7 +409,14 @@ func trace(path:Array,grades:=false) -> void:
 			draw_polyline(arrow,mark,2.7,true)
 
 static func prospect(sim, cell: int, kind: String) -> Dictionary:
-	var survey := {"targets":[],"way":[],"wood":Book.RESOURCE[kind]=="tree","waiting":false}
+	var ground:String=Book.RESOURCE.get(kind,Book.NEAR_WORK.get(kind,"tree"))
+	var survey := {"targets":[],"way":[],"wood":ground=="tree","waiting":false}
+	if not Book.RESOURCE.has(kind):
+		# Bees and the gold wash need their ground within three points.
+		for ring in Trails.rings(cell,3):
+			for n in ring:
+				if sim.s.land.get(n)==ground:survey.targets.append(n)
+		return survey
 	# The hut may stand anywhere; show what lies within its reach and
 	# can be walked to today, and the nearest walk.
 	var trails: Array = Trails.paths(sim.s,cell,kind)

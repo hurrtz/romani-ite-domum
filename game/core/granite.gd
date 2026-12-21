@@ -85,8 +85,9 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 # Durations of the five parts of a shift: leaving, the walk out, the
 # work, the walk home and the yard.
 static func parts(job:Dictionary) -> Array:
-	var out:=Waytimes.seconds(job,job.trail)
-	var back:=Waytimes.seconds(job,job.trail,true)
+	# An idle quarry (no job) shows the crane at rest.
+	var out:=Waytimes.seconds(job,job.trail) if job.has("trail") else 0.
+	var back:=Waytimes.seconds(job,job.trail,true) if job.has("trail") else 0.
 	return [LEAVE*BASE,out,WORK,back,(1.-YARD)*BASE]
 
 const MARKS:=[0.,LEAVE,CUT,HAUL,YARD,1.]

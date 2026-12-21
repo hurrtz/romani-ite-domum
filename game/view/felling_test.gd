@@ -27,7 +27,7 @@ func run() -> void:
 			for i in Trees.STROKES:
 				var when:=start_time+(i+Trees.IMPACT)*step
 				for sign_value in [-1,1]:
-					var anchor:=Vector2(G.pos(home).x+sign_value*56,p.y)
+					var anchor:=Vector2(G.pos(b.harvest.trail[-2]).x+sign_value*56,p.y)
 					b.progress=when+.00001
 					var work:=Cutter.job(town,home,anchor,0)
 					assert(work.stroke==15 and work.side==sign_value)

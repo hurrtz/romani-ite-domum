@@ -381,7 +381,6 @@ func _draw() -> void:
 		match site.kind:
 			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
 			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
-			"pier": vessel = Fleet.skiff(model,cell,elapsed,channels[cell],fraction)
 		if piers.has(cell):Slip.collect(self,objects,cell,piers[cell],vessel)
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel+[cell])
@@ -588,10 +587,6 @@ func _draw() -> void:
 				if Activity.visible(obj):
 					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
 				Activity.draw_worker(self,obj,elapsed)
-			"farmer":
-				staff.mark(obj[6],7,obj[2])
-				Husbandry.draw_farmer(self,obj)
-			"garden": Husbandry.crop(self,obj[2],obj[3],.42)
 			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4])
 			"flock":
 				staff.cell=obj[3]

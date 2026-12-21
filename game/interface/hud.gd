@@ -419,14 +419,18 @@ func world_tip() -> void:
 			if game.kind=="hunter":
 				var nearby: int = game.plans.tracks(sim,cell).size()
 				reason += "  ·  "+(Book.numbered(nearby,"animal")+" in reach" if nearby else "No game here now")
-			if Book.RESOURCE.has(game.kind):
+			if Book.RESOURCE.has(game.kind) or Book.NEAR_WORK.has(game.kind):
 				var survey: Dictionary = game.plans.prospect(sim,cell,game.kind)
 				if survey.waiting:
 					reason += "  ·  Waiting for trees"
 				else:
 					var count: int = survey.targets.size()
 					var label := "tree" if survey.wood else "outcrop"
-					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
+					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""] if count else "  ·  Nothing to work in reach"
+			elif game.kind=="pier" and not sim.Fishery.any(sim.s,cell):
+				reason += "  ·  No fish in reach"
+			elif Book.SHORE_WORK.has(game.kind) and not sim.Fishery.shore(sim.s,cell,Book.SHORE_WORK[game.kind]-1):
+				reason += "  ·  No coast in reach"
 		tooltip(reason, pointer, MINT if valid else ORANGE)
 	elif game.palette and sim.open_land.has(cell) and sim.capacity(cell):
 		var why:String=sim.can_build(cell,"well",game.auto_road)

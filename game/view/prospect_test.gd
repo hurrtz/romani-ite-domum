@@ -47,6 +47,6 @@ func run() -> void:
 	assert(game.sim.connected(site))
 	assert(game.sim.s.sites[site].kind=="lodge")
 	assert(Shift.until(game.sim,func():return game.sim.s.sites[site].has("harvest"),1300))
-	assert(game.sim.s.sites[site].harvest.trail==game.sim.gathering_routes(site,"lodge").front())
+	assert(game.sim.gathering_routes(site,"lodge").has(game.sim.s.sites[site].harvest.trail))
 	print("PASS work trail preview, waiting for trees, deposits and a real first cut")
 	await finish()

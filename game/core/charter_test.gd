@@ -8,6 +8,8 @@ const G = preload("grid.gd")
 # old layout used, with an automatic road. Workshops fill the smallest
 # plot that fits; the lighthouse plot is kept free until its turn.
 var reserved:={}
+# Settlers II farms sow within two points: keep that ground for them.
+var fields_for:={}
 var beacon:=-1
 
 # Does the automatic street of this order keep off the lighthouse plot?
@@ -16,13 +18,15 @@ func clear(town,cell:int,kind:String) -> bool:
 
 func plot(town,kind:String,x:int,y:int) -> int:
 	var goal:=G.at(x,y)
-	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell))
+	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell) and not fields_for.has(cell))
 	# Fill the smallest plot that fits so larger ones stay open.
 	var room:={}
 	for cell in cells:room[cell]=[town.capacity(cell),G.hops(cell,goal),cell]
 	cells.sort_custom(func(a,b):return room[a]<room[b])
 	for cell in cells:
-		if town.can_build(cell,kind)=="" and clear(town,cell,kind):return cell
+		if town.can_build(cell,kind)=="" and clear(town,cell,kind):
+			if kind=="farm" and sowable(town,cell)<3:continue
+			return cell
 	return -1
 
 func place(town,kind:String,x:int,y:int) -> int:
@@ -34,7 +38,18 @@ func place(town,kind:String,x:int,y:int) -> int:
 	assert(cell>=0,"No plot for "+kind)
 	var why:String=town.build(cell,kind)
 	assert(why=="","%s %s" % [kind,why])
+	if kind=="farm":
+		for ring in Sim.Trails.rings(cell,2):
+			for n in ring:
+				if town.Fields.sowable(town,n):fields_for[n]=true
 	return cell
+
+func sowable(town,cell:int) -> int:
+	var count:=0
+	for ring in Sim.Trails.rings(cell,2):
+		for n in ring:
+			if n not in town.s.sites and G.hops(n,cell)==2 and town.Fields.sowable(town,n):count+=1
+	return count
 
 # Under Settlers II spacing the starting claim holds only a few medium
 # plots. Raise a watch post, or a picket where only a small plot fits,
@@ -88,6 +103,7 @@ func _init() -> void:
 	for scenario in [[144,"village"],[24,"village"],[29,"village"],[144,"shore"],[24,"shore"],[144,"race"]]:
 		var world_seed: int = scenario[0]
 		var town := Sim.new()
+		fields_for={}
 		town.begin(world_seed,scenario[1])
 		if town.s.mode == "shore":
 			# The shore starts with the Hall, the terrace and the main street.
