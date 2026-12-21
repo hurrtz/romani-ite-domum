@@ -58,7 +58,11 @@ static func radius(kind: String, people: int) -> float:
 	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
 
 static func capacity(town) -> int:
-	return 4 * G.halls(town.s).size() + 2 * town.households(true)
+	# No homes: the Halls keep four reserves each beside every bed of the watch.
+	var beds:=0
+	for b in town.s.sites.values():
+		if b.kind in Book.GARRISONS and b.ready and not b.closing:beds+=Book.GARRISONS[b.kind].capacity
+	return 4 * G.halls(town.s).size() + beds
 
 static func origins(m:Dictionary) -> Dictionary:
 	if m.has("columns"):return m.columns

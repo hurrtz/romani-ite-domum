@@ -169,8 +169,8 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.has("hiring") or b.has("builders"): return false
 		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.HOME or b.kind!="hall"))):return false
 		var beds:=Residents.capacity(b)
-		if beds>0 and b.ready:
-			if not b.get("family") is Array or b.family.size()!=beds:return false
+		if (beds>0 or b.has("family")) and b.ready:
+			if not b.get("family") is Array or b.kind!="hall":return false
 			for id in b.family:
 				if not id is int or seen.has(id) or not s.people.has(id) or s.people[id].home!=cell: return false
 				seen[id]=true
@@ -186,7 +186,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.crew.size()!=jobs.size() and (b.crew.size()!=1 or (b.ready and b.kind!="barracks")):return false
 		if roster(s,cell,b.crew,"shop" if b.ready else "build",assigned)!=b.present: return false
 	for id in s.people:
-		if seen.has(id)==s.people[id].has("hall_hand"):return false
+		if not seen.has(id):return false
 	return not seen.is_empty()
 
 # Every stretch carries its own crew. Only a road between two flags

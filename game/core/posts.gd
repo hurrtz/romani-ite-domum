@@ -98,8 +98,20 @@ static func base(s: Dictionary, p: Dictionary, _q: Dictionary) -> int:
 		return s.mules[p.pack].site
 	return station(p) if road(s,p) else p.line.front()
 
-# A Hall issues the person, even for an empty lane. Keep this identity
-# until the return walk ends. A cut may still need a last delivery.
+# Settlers II: the nearest warehouse sends one of its helpers to every
+# road (GamePlayer.cpp:662-694). Without a free helper the road waits.
+static func helper(town, cell: int) -> int:
+	var best:=INF
+	var choice:=-1
+	for p in town.s.people.values():
+		if p.phase!="idle" or p.trade!="" or not town.connected(p.home):continue
+		if town.closing and not town.open_trip(p.home,cell):continue
+		var time:float=town.journey(p.home,cell).time
+		if time<best:
+			best=time
+			choice=p.id
+	return choice
+
 static func hire(town, lane: Dictionary) -> void:
 	if lane.crew:return
 	var cell:=station(lane)
@@ -107,12 +119,12 @@ static func hire(town, lane: Dictionary) -> void:
 		# Walk from the Hall to a landing before rowing to mid-channel.
 		cell=lane.line.front() if town.linked.has(lane.line.front()) else lane.line.back()
 	if not town.linked.has(cell):return
-	var hall:int=town.depot(cell)
 	if town.closing and not lane.has("finishing"):
 		var cut:Dictionary=town.closing
-		if cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()) or not town.open_trip(hall,cell):
+		if cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()):
 			return
-	var id:=Residents.create(town.s,hall)
+	var id:=helper(town,cell)
+	if id<0:return
 	town.s.people[id].hall_hand=true
 	Residents.send(town,id,Trades.CARRIER,"flag",cell,0)
 	lane.crew=[id]
@@ -147,10 +159,6 @@ static func staff(town) -> void:
 			calls[lane.id]=[spot,1]
 	for lane in s.carriers:
 		if lane.has("former_team"):reduce(town,lane)
-		for id in lane.crew.duplicate():
-			var person: Dictionary=s.people[id]
-			if not person.has("hall_hand") and person.phase in ["ready","out"]:
-				depart(town,lane,id)
 		# A lone Hall flag has no road to serve until the first connection.
 		if not lane.need and G.hall(s,lane.line.back()) and graph.ends[lane.line.front()].size()==1:
 			trim(town,lane,0)

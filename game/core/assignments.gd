@@ -66,7 +66,11 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 # whole construction team only once the site can make use of them.
 static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.kind=="pavilion" and town.Fair.locked(town.s,cell):return town.s.fair.stage!="leaving"
-	if b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
+	if b.closing:return false
+	# Settlers II: a worker moves into the building for good. Pauses, a
+	# full flag or missing supplies keep the crew inside.
+	if b.ready and b.has("crew") and b.kind!="barracks":return true
+	if not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 		return false
 	if b.ready and b.kind=="barracks":return not b.paused or b.has("crew")
 	if b.paused:return false
@@ -74,34 +78,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		return Plans.grading(b) or town.missing(cell).is_empty()
 	if b.kind not in Trades.SINGLE and b.kind not in Trades.JOBS:
 		return false
-	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return false
-	# A full local rack releases the crew but preserves work in progress.
-	# A hunt already afield completes the return before checking the rack.
-	if b.kind in Book.RECIPES and not b.has("hunt") and town.rack_full(cell)!="":
-		return false
-	if b.progress>0:
-		return true
-	match b.kind:
-		"quarry":
-			return not town.Granite.path(town,cell).is_empty()
-		"lodge":
-			return b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty()
-		"forester":
-			return b.has("tending") or not town.Forester.choose(town,cell).is_empty()
-		"hunter":
-			return b.has("hunt") or not town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty()
-		"store": return b.stocking!=""
-		"inn":
-			if town.s.tick<town.s.feast_until: return false
-		"factor":
-			if b.order<0: return false
-		"pavilion":
-			if not town.Fair.staffed(town,cell):return false
-		"stall":
-			if not b.sale.pair: return false
-		"yard":
-			if not b.has("skiff_for") and b.stage==Book.STAGES.size(): return false
-	return town.missing(cell).is_empty()
+	return true
 
 static func status(b: Dictionary) -> String:
 	if b.has("vacancy"):

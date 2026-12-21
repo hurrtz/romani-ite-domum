@@ -100,7 +100,8 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	var endpoints:=[lo] if lo==hi else [lo,hi]
 	if afloat:endpoints=[0,track.size()-1]
 	var from:=G.unproject(G.point(track,pos))
-	var halls:=G.halls(s) if (p.has("hall_hand") or town.Residents.is_mule(p)) else [p.home]
+	# Settlers II: anybody cut off walks to whichever warehouse is nearest.
+	var halls:=G.halls(s)
 	halls.sort_custom(func(a,b):return G.squared(from-G.offset(a))<G.squared(from-G.offset(b)))
 	var best:=[]
 	var cursor:=0.

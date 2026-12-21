@@ -3,7 +3,7 @@ extends "economy.gd"
 const MILESTONES := [
 	{"title": "First planks", "hint": "Build a sawmill to turn logs into planks.", "goal": 6, "target": "saw", "unit": "planks"},
 	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
-	{"title": "A growing village", "hint": "Add two cottages to dispatch more goods.", "goal": 3, "target": "house", "unit": "homes"},
+	{"title": "Fresh water", "hint": "Build a well and draw water for the brewers and bakers.", "goal": 6, "target": "well", "unit": "buckets"},
 	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
 	{"title": "A bolt of blue", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
 	{"title": "The island fleet", "hint": "Supply three ships. Inspect the quay for cargo.", "goal": 3, "target": "wharf", "unit": "orders"},
@@ -14,7 +14,7 @@ func progress(chapter: int) -> int:
 	match chapter:
 		0: return s.made.get("board", 0)
 		1: return s.made.get("bread", 0)
-		2: return households(true)
+		2: return s.made.get("water", 0)
 		3, 5: return s.orders
 		4: return s.made.get("cloth", 0)
 		6: return count("light")
@@ -48,7 +48,6 @@ func current_hint() -> String:
 		"forester": return "Place a free forester near the woodcutters to replant clearings."
 		"quarry": return "Build stonecutters beside a granite outcrop."
 		"farm": return "Build a wheat farm to start growing grain."
-		"house": return "House three more families beyond the founding district."
 		"pier": return "Build a fishing hut on the coast for the first ship."
 	return MILESTONES[s.chapter].hint
 

@@ -17,8 +17,10 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	super.start(world_seed,culture,options,original)
 	dispatch()
 
+# Settlers II puts no cap on goods in transit; flags and roads limit them.
+const MANIFEST := 1000
 func manifest_limit() -> int:
-	return 7 + households(true) * 3 + (2 if relics.has(Landmarks.FREIGHT) else 0) + (4 if Fair.hosted(s,1) else 0)
+	return MANIFEST
 
 func servings(b: Dictionary, tick: int) -> int:
 	if b.kind=="house":
@@ -742,7 +744,7 @@ func advance() -> void:
 		var b: Dictionary=s.sites[cell]
 		if b.has("crew") and b.paused:
 			if b.ready and b.kind=="barracks":Assignments.end_class(self,b)
-			else:Assignments.release(self,b)
+			elif not b.ready:Assignments.release(self,b)
 		# The last step onto the scaffold takes this tick. Turning the
 		# winch starts on the next one, including after a paused job.
 		if not b.ready and b.has("crew") and b.crew.any(func(id):return s.people[id].since==s.tick):

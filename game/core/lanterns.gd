@@ -88,8 +88,7 @@ const PORTS := [
 ]
 
 const DISTRICT := [
-	[-2,2,"saw"], [0,2,"mill"], [0,3,"oven"], [2,0,"well"],
-	[0,-1,"house"], [2,2,"house"]
+	[-2,2,"saw"], [0,2,"mill"], [0,3,"oven"], [2,0,"well"]
 ]
 const FAIR := [[-2,0,"kiln"],[0,-2,"claypit"],[3,2,"dairy"],[-2,-1,"orchard"]]
 const STRAIT := [[-2,0,"fold"],[0,-2,"loom"]]

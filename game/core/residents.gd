@@ -11,13 +11,42 @@ const Communities = preload("communities.gd")
 const PACE := G.PACE
 const PICKUP := 5
 
+# Settlers II: people live in the warehouses. The founding Hall opens
+# with the 52 helpers of RttR's normal start (buildings/nobHQ.cpp:216), a
+# new landing with a small party. Each Hall raises one more helper every
+# 150 to 169 game frames while it holds fewer than 100
+# (buildings/nobBaseWarehouse.cpp:45-46, 551-581).
+const START_HELPERS := 52
+const LANDING_HELPERS := 8
+const HELPER_CAP := 100
+const HELPER_TICKS := [25,28]
+
 # Residents and pack animals can both live at the Harbour Hall.
 static func is_mule(p: Dictionary) -> bool:
 	return p.has("tack")
 
 static func capacity(b: Dictionary) -> int:
-	if b.kind=="hall" and b.get("founding",false):return Book.RESIDENTS.terrace
-	return Book.RESIDENTS.get(b.kind,0)
+	if b.kind!="hall":return 0
+	return START_HELPERS if b.get("founding",false) else LANDING_HELPERS
+
+# A helper is a person in a Hall without a trade.
+static func helpers(s:Dictionary,hall:int) -> int:
+	var n:=0
+	for p in s.people.values():
+		if p.home==hall and p.phase=="idle" and p.trade=="":n+=1
+	return n
+
+static func raise(s:Dictionary) -> void:
+	for hall in G.halls(s):
+		var b:Dictionary=s.sites.get(hall,{})
+		if not b.get("ready",false) or b.get("closing",false):continue
+		if not b.has("next_helper"):
+			b.next_helper=s.tick+HELPER_TICKS[0]+posmod(hall+s.seed,HELPER_TICKS[1]-HELPER_TICKS[0]+1)
+		if s.tick<b.next_helper:continue
+		b.next_helper=s.tick+HELPER_TICKS[0]+posmod(s.tick*7+hall,HELPER_TICKS[1]-HELPER_TICKS[0]+1)
+		if helpers(s,hall)>=HELPER_CAP:continue
+		if not b.has("family"):b.family=[]
+		b.family.append(create(s,hall))
 
 static func start(s: Dictionary) -> void:
 	s.people = {}
@@ -88,9 +117,7 @@ static func name_of(s: Dictionary, id: int) -> String:
 	return Communities.citizen(s.culture,id)
 
 static func home(s: Dictionary, p: Dictionary) -> void:
-	if p.has("hall_hand"):
-		s.people.erase(p.id)
-		return
+	p.erase("hall_hand")
 	p.phase="idle"
 	p.erase("work_at")
 	p.erase("return_step")
@@ -170,44 +197,39 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	elif duty!="flag": p.kind=s.sites[cell].kind
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if duty=="build":remember_level(p,s.sites[cell])
-	if role in Trades.KIT:
+	if role in Trades.KIT and p.trade!=role:
+		# A helper takes the tool from the stock of the Hall they live in.
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
-		var hall:int=town.depot(cell)
-		if hall!=G.HOME:p.pickup=hall
-		if p.home==hall:
-			p.phase="collect"
-			p.since=s.tick
-		else:
-			leave(s,p,"fetch",town.route(p.home,hall))
+		if p.home!=G.HOME:p.pickup=p.home
+		p.phase="collect"
+		p.since=s.tick
 	else:
 		leave(s,p,"out",town.route(p.home,cell))
 
 # A returned tool is available at the Hall even while its last user
 # is still inside, or walking home. Keep the two road legs separate.
+# Settlers II uses the tool up: a worker keeps it and the trade for good
+# and simply moves into the Hall reached on the way back.
 static func check_in(town,p:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var hall:int=p.return_hall
-	assert(p.tool!="" and p.trade==p.role)
-	s.equipment[p.tool]+=1
-	p.tool=""
-	p.trade=""
 	p.erase("return_hall")
 	p.erase("reversing")
 	p.erase("work_at")
 	p.erase("return_step")
 	p.erase("level_at")
 	p.erase("outing")
-	if hall==p.home:
-		home(s,p)
-		return
-	var way:Array=town.route(hall,p.home)
-	if not way:way=Withdrawal.route(town,hall,p.home)
-	if not way:
-		home(s,p)
-		return
-	leave(s,p,"back",way)
-	Withdrawal.remember(p,town.sections.owner)
-	p.since+=PICKUP
+	move_in(s,p,hall)
+	home(s,p)
+
+static func move_in(s:Dictionary,p:Dictionary,hall:int) -> void:
+	if p.home==hall:return
+	var before:Dictionary=s.sites.get(p.home,{})
+	if before.has("family"):before.family.erase(p.id)
+	p.home=hall
+	var after:Dictionary=s.sites[hall]
+	if not after.has("family"):after.family=[]
+	if p.id not in after.family:after.family.append(p.id)
 
 # A cancelled assignment reverses at the exact point reached. Before
 # collection the destination is home. After collection it is the Hall.
@@ -297,6 +319,7 @@ static func next_batch(s:Dictionary,b:Dictionary) -> void:
 
 static func advance(town) -> void:
 	var s: Dictionary=town.s
+	raise(s)
 	for p in s.people.values():
 		if p.phase=="ready" and p.has("return_step") and not s.sites[p.site].paused:
 			p.return_step+=1

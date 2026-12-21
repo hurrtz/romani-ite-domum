@@ -83,7 +83,7 @@ const NAMES := {
 	"chartroom":"Chart room", "pastryshop":"Pastry shop", "pavilion":"Fair pavilion"
 }
 const GROUPS := {
-	"Village": ["house","court","terrace","well","store","stall","wharf","light","yard"],
+	"Village": ["well","store","stall","wharf","light","yard"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer","pastryshop"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","market","factor"],
@@ -323,7 +323,8 @@ const RECIPES := {
 	"quartermaster":{"needs":{"cured":2,"bread":2,"oil":1,"barrel":1},"out":"ration","units":10,"seconds":26}
 }
 const STOREHOUSE := 8
-# Meals and deliveries are counted by household, jobs by individual.
+# Settlers II has no homes: people live in the Halls (owner, 2026-12-21).
+# The home kinds stay described for old charts and art but cannot be built.
 const HOMES := {"house":1,"court":2,"terrace":3}
 const RESIDENTS := {"house":4,"court":10,"terrace":20}
 const SUPPER := ["cured","meat","fish","bread"]

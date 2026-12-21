@@ -19,8 +19,6 @@ func choose() -> String:
 		return "forester"
 	if count("saw",false) < 1:
 		return "saw"
-	if count("house",false) < 2:
-		return "house"
 	if count("farm",false)==0:
 		return "farm"
 	if count("mill",false) < 1:
@@ -35,8 +33,6 @@ func choose() -> String:
 		return "fold"
 	if count("loom",false) < 1:
 		return "loom"
-	if count("house",false) < 3:
-		return "house"
 	if s.orders >= 3 and count("light",false) == 0:
 		return "light"
 	return ""

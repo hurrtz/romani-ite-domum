@@ -19,11 +19,11 @@ func _init(s: Dictionary) -> void:
 		var kit:=Residents.held(p)
 		if kit:supply[kit]-=1
 
-func nearest(town, pool: Array, selected: Array, dest: int) -> int:
+func nearest(town, pool: Array, selected: Array, dest: int, trade:="") -> int:
 	var best := INF
 	var choice := -1
 	for id in pool:
-		if id in selected:
+		if id in selected or town.s.people[id].trade!=trade:
 			continue
 		var cell: int = town.s.people[id].home
 		if not town.connected(cell):
@@ -41,17 +41,20 @@ func choose(town, cell:int, jobs:Array) -> Array:
 	missing=""
 	var taken:={}
 	var picks:=[]
+	# Settlers II sends a worker of the trade from a warehouse, otherwise a
+	# helper who takes a new tool there (buildings/nobBaseWarehouse.cpp).
 	for role in jobs:
 		var kit:String=Trades.KIT.get(role,"")
-		if kit:
+		var id:=nearest(town,all,picks,cell,role) if kit else -1
+		if id<0 and kit:
 			if supply[kit]<=taken.get(kit,0):
 				problem="Waiting for "+Trades.LABELS[kit].to_lower()
 				missing=kit
 				return []
 			taken[kit]=taken.get(kit,0)+1
-		var id:=nearest(town,all,picks,town.depot(cell) if kit else cell)
+		if id<0:id=nearest(town,all,picks,cell)
 		if id<0:
-			problem="Waiting for a free resident"
+			problem="Waiting for a free helper"
 			return []
 		picks.append(id)
 	return picks

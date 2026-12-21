@@ -127,12 +127,13 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 # The prepared district obeys the same rules as a player's town: flags
 # two edges apart along the main street, no building beside another, and
 # the three points behind each large building left open.
-const DISTRICT := [["lodge",-3,0,G.SIDE],["forester",-4,1,1],["house",-1,2,G.SIDE+1],
+const DISTRICT := [["lodge",-3,0,G.SIDE],["forester",-4,1,1],
 	["quarry",0,-3,G.SIDE+1],["farm",3,3,-1],["pier",5,1,-1]]
 const STREETS := [[[-3,1],[-2,1],[-1,1],[0,1]],[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]],
 	[[0,1],[0,2],[0,3]],[[2,1],[2,2],[2,3]],[[1,-2],[2,-1],[2,0],[2,1]]]
-const HOMES := [["terrace",3,-2,G.SIDE],["court",1,-1,-G.SIDE]]
-const HOME_STREETS := [[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]],[[3,-1],[3,0],[4,1]]]
+# Settlers II has no homes; the founding Hall houses everybody.
+const HOMES := []
+const HOME_STREETS := [[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]]]
 
 func district(plan:Array,streets:Array) -> void:
 	for part in plan:
@@ -165,14 +166,12 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	Wildlife.start(s)
 	reindex()
 
-# The first large home stands north-east of the Hall. A bare landing
-# with no stock keeps it and the street to its door.
+# Settlers II: the founding Hall houses the first helpers. A bare landing
+# keeps the street east of the Hall.
 func founding_homes(shore: bool) -> void:
 	if not s.has("links"):s.links={}
-	district(HOMES.slice(0,1 if shore else 2),HOME_STREETS)
-	for part in HOMES:
-		var plot:=G.at(part[1],part[2])
-		if s.sites.has(plot):s.sites[plot].founding=true
+	district([],HOME_STREETS.slice(0,2) if shore else [])
+	s.sites[G.HOME].founding=true
 	Entrances.survey(s)
 	Residents.start(s)
 	Residents.founders(s)
@@ -449,7 +448,7 @@ func capacity(cell:int) -> int:
 # These conditions last until a board change, unlike a trip in progress.
 func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
 	if s.get("burns",{}).has(cell):return Fire.status(s,cell)
-	if not Book.NAMES.has(kind) or kind == "hall":
+	if not Book.NAMES.has(kind) or kind == "hall" or kind in Book.HOMES:
 		return "Choose a building"
 	if kind in Book.CIVIC:
 		if Book.CIVIC[kind].shore!=s.culture:return "This landmark belongs to another community"
@@ -537,46 +536,31 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 	reindex()
 	return ""
 
-# Each additional landing includes a real founding household sharing the
-# flag. Prefer a terrace, then a smaller house where space is tight.
+# A new landing is a Hall with its flag, as a Settlers II harbour. The
+# landing party lives in the Hall.
 func landing(cell:int) -> Dictionary:
 	if territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
 	var busy:={}
 	for trail in field_trips().values():
 		for point in trail:busy[point]=true
 	if busy.has(cell):return {}
-	var best:={}
 	for face in Entrances.PREFERENCE:
 		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true)
 		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
 		if not Lots.spacing(s,flag) or footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
 		if not Lots.approach(s,cell,flag):continue
-		for side in G.STEPS:
-			var home:int=flag+side
-			if home==cell or home in reserved or busy.has(home) or s.landmarks.has(home):continue
-			if veins.has(home):continue
-			if G.adjacent(home,cell):continue
-			var room:=mini(capacity(home),Blueprint.Size.LARGE)
-			# No terrace fits on a plot that touches the new Hall.
-			if not Lots.approach(s,home,flag):continue
-			room=mini(room,Blueprint.Size.MEDIUM)
-			if room<=best.get("room",0):continue
-			var kind:String=["","house","court","terrace"][room]
-			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
-			if room==Blueprint.Size.LARGE:return best
-	return best
+		return {"cell":cell,"flag":flag}
+	return {}
 
 func found_hall(cell:int) -> String:
 	var plan:=landing(cell)
-	if not plan:return "Choose a visible large plot beyond the border with room for a flag and home"
+	if not plan:return "Choose a visible large plot beyond the border with room for a flag"
 	if not s.has("landings"):s.landings=[]
 	s.landings.append(cell)
 	put(cell,"hall",true,true,plan.flag-cell)
-	put(plan.home,plan.kind,true,true,plan.flag-plan.home)
-	var house:Dictionary=s.sites[plan.home]
-	house.founding=true
-	Streets.lay(s,[cell,plan.flag,plan.home])
+	s.roads[plan.flag]=true
+	s.markers[plan.flag]=true
 	var opening:Dictionary=(Options.SHORE if s.mode=="shore" else Options.VILLAGE)[s.options.supplies]
 	s.sites[cell].stock=opening.goods.duplicate()
 	var tools:=Trades.tools()
@@ -584,10 +568,10 @@ func found_hall(cell:int) -> String:
 	for i in 2:
 		PackTrains.add(s,cell)
 		s.team+=1
-	# Keep builders available even at the smallest landing.
-	for i in mini(4,house.family.size()-4):
+	var party:Array=s.sites[cell].get("family",[])
+	for i in mini(2,party.size()-4):
 		Garrison.recruit(s,cell)
-		Residents.watch(s,s.guards.back(),house.family[i])
+		Residents.watch(s,s.guards.back(),party[i])
 	reindex()
 	return ""
 
