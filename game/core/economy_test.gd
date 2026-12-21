@@ -6,7 +6,8 @@ const G = preload("grid.gd")
 func _init() -> void:
 	var v := Economy.new()
 	v.start()
-	assert(v.manifest_limit() == 10 and v.s.carriers.size() == v.sections.lines.size())
+	# Settlers II has no cap on goods under way.
+	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7)
 	# Medium plots of the prepared village: the saw between the southern
 	# streets, the mill east of them behind an unconnected door flag.
@@ -29,20 +30,20 @@ func _init() -> void:
 	assert(v.s.sites[mill].stock.is_empty())
 	assert(v.pave(mill, G.at(4, 1)) == "")
 	assert(v.connected(mill))
-	assert(v.build(G.at(4, 6), "oven") == "")
-	assert(v.build(G.at(-2, -1), "house") == "")
+	assert(v.build(G.at(3, 6), "oven") == "")
 	for i in range(3900):
 		v.advance()
 		if i % 10 == 0:
 			for cell in v.s.sites:
 				for good in v.s.sites[cell].stock:
 					assert(v.available(cell, good) >= 0)
-	assert(v.s.made.bread >= 4 and v.s.eaten > 0)
-	assert(v.manifest_limit() == 13 and v.s.carriers.size() == v.sections.lines.size())
+	# Nobody lives in homes, so nobody sits down to supper.
+	assert(v.s.made.bread >= 4 and v.s.eaten == 0)
+	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7 + v.s.made.log - 2 - v.s.made.board / 2)
-	assert(v.total_stock().stone == 11 + v.s.made.stone - 7)
+	assert(v.total_stock().stone == 11 + v.s.made.stone - 6)
 	assert(v.s.history.size()==36)
 	for i in 80: v.advance()
 	assert(v.s.tick%100==0 and v.s.history.back()==v.total_stock())
-	print("PASS cargo conservation, manual connections, timber, meals and growth")
+	print("PASS cargo conservation, manual connections, timber, bread and growth")
 	quit()
