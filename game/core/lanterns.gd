@@ -113,37 +113,46 @@ static func start(town, port: int, chosen: int) -> void:
 		town.refresh_land()
 	if port<2:
 		return
-	var sites := DISTRICT.duplicate()
+	var sites := []
 	if port==3:
 		sites.append_array(FAIR)
 	elif port==4:
 		sites.append_array(STRAIT)
+	sites.append_array(DISTRICT)
+	# An older district, raised by the player's own rules: each workshop
+	# takes the nearest legal plot to its old address, with a road to it.
+	# Its builders felled the trees beside it. The first groves stay. On
+	# a crowded island the last of them may find no plot and is left out.
+	# Large buildings first, while their surroundings are still open.
+	var groves := G.FIRST_GROVES.map(func(p):return G.at(p.x,p.y))
+	var rank := func(entry:Array) -> int:return town.Blueprint.size_of(entry[2])*100-sites.find(entry)
+	sites.sort_custom(func(a,b):return rank.call(a)>rank.call(b))
 	for entry in sites:
-		var cell := G.at(entry[0],entry[1])
+		var target := G.at(entry[0],entry[1])
+		var order: Array = town.open_land.keys()
+		order.sort_custom(func(a,b):return G.distance(a,target)<G.distance(b,target))
+		var best := -1
+		for cell in order:
+			var felled := []
+			for d in G.FAN:
+				if s.land.get(cell+d)=="tree" and cell+d not in groves:felled.append(cell+d)
+			for n in felled:s.land[n]=""
+			town.refresh_land()
+			if town.can_build(cell,entry[2],true)=="":
+				best=cell
+				break
+			for n in felled:s.land[n]="tree"
+		town.refresh_land()
+		if best<0:continue
+		assert(town.build(best,entry[2],true)=="")
+		var facing: int = s.sites[best].facing
 		# These workshops stand on existing, levelled foundations.
-		s.earth[cell]=town.Relief.flat()
-		assert(town.can_build(cell,entry[2],false)=="",str(entry))
-		town.put(cell,entry[2],true)
-	if port>=3:
-		# Open a west street past the workshops and a lane to the
-		# southern fields before the nearest frontages fill up.
-		# The road runs inside the tidal channel. Turn north around Bell
-		# Haven's outcrop on the last voyage.
-		var bend := [G.at(-4,-2)] if port==3 else [G.at(-3,-3),G.at(-4,-3),G.at(-5,-3)]
-		for cell in [
-			G.at(-1,0),G.at(-1,-1),G.at(-1,-2),G.at(-2,-2),G.at(-3,-2)
-		]+bend+[
-			G.at(-5,-2),G.at(-5,-1),G.at(-5,0),G.at(-5,1),
-			G.at(2,3),G.at(3,3),G.at(1,4),G.at(0,4),G.at(0,5),
-			G.at(3,0),G.at(3,-1),G.at(3,-2)
-		]:
-			assert(town.open_land.has(cell) and not s.sites.has(cell),str(G.offset(cell)))
-			s.roads[cell]=true
+		town.put(best,entry[2],true,true,facing)
+		town.reindex()
 	var hold: Dictionary = s.sites[G.HOME].stock
 	for good in chapter.gift:
 		hold[good] = hold.get(good,0)+chapter.gift[good]
 	town.Entrances.survey(s)
-	town.Streets.survey(s,false,G.AXES)
 	town.Wildlife.start(s)
 	town.reindex()
 	for cell in s.sites:

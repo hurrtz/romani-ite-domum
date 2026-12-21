@@ -17,7 +17,7 @@ var scroll:=0.
 
 # A hover and a click must agree even while a worker is on the site.
 static func offer(sim,cell:int) -> Dictionary:
-	var seam:bool=sim.Lots.wilderness(sim.s) and sim.veins.has(cell)
+	var seam:bool=sim.veins.has(cell)
 	var probe:String=sim.s.get("assays",{}).get(cell,"mine") if seam else "well"
 	var why:String=sim.can_build(cell,probe,false).trim_prefix("Only a flag fits · ")
 	return {"mountain":seam,"probe":probe,"reason":why,"ceiling":sim.capacity(cell) if not why else 0,
@@ -41,7 +41,7 @@ func open(game,cell:int) -> void:
 	for size in range(1,ceiling+1):shelves[size]=[]
 	for category in Book.GROUPS.values():
 		for kind in category:
-			if sim.Lots.wilderness(sim.s) and (kind in sim.Geology.MINES)!=mountain:continue
+			if (kind in sim.Geology.MINES)!=mountain:continue
 			if mountain and kind!=probe:continue
 			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=sim.s.culture:continue
 			var size:=Plans.size_of(kind)

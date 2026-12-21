@@ -25,7 +25,9 @@ static func noise(number:int,frequency:float) -> FastNoiseLite:
 	return source
 
 # Low waves in grass, larger ridges and two foothills between the
-# landing and the first outlying settlements. Keep the water's edge
+# landing and the first outlying settlements. Meadows stay gentle, about
+# one Settlers II height step from point to point, so most of them take
+# houses; the ridges climb as steeply as the drawing allows. Keep the water's edge
 # and the Hall at sea level. No trees, roads or stamps affect this pass.
 static func form(s:Dictionary) -> PackedByteArray:
 	var heights:=PackedByteArray()
@@ -42,16 +44,17 @@ static func form(s:Dictionary) -> PackedByteArray:
 		if d<=1.5:continue
 		var small:=rough.get_noise_2dv(p)
 		var high:=chain.get_noise_2dv(p)
-		var hills:=8.+38.*smoothstep(-.46,.65,small)
-		var slope:=smoothstep(-.09,.49,high)
+		var hills:=5.+12.*smoothstep(-.46,.65,small)
+		# Ridges rise over a few points from flat meadow, as in Settlers II.
+		var slope:=smoothstep(.1,.32,high)
 		var ranges:=slope*(122. if extent>1. else 73.)
 		if region==G.Shores.Region.WETLANDS:ranges*=.63
 		if region==G.Shores.Region.FJORDS:ranges*=1.24
 		var north:=((p-Vector2(-3.6+bend,-6.8)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
 		var west:=((p-Vector2(-6.,5.4+bend)).rotated(.55)/Vector2(5.,4.)).length()
 		var backbone:=maxf(0.,1.16-minf(north,west))
-		var plateau:=maxf(ranges,112.*backbone)
-		var value:float=hills+plateau+9.*small
+		var plateau:=maxf(ranges,112.*smoothstep(0.,.36,backbone))
+		var value:float=hills+plateau+3.*small
 		var apron:=smoothstep(3.,6.1,d) if s.get("hinterland",false) else smoothstep(1.5,6.1,d)
 		heights[cell]=clampi(roundi(value*apron*SCALE),0,SUMMIT)
 	# Relax the high side of every excessively steep edge. All three

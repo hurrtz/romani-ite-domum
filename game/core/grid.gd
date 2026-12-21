@@ -149,6 +149,12 @@ static func squared(p:Vector2) -> float:
 static func distance_squared(a:int,b:int) -> float:
 	return squared(offset(a)-offset(b))
 
+# Edges on the shortest walk across the lattice, as RttR's CalcDistance.
+static func hops(a:int,b:int) -> int:
+	var d:=offset(a)-offset(b)
+	if d.x*d.y>=0.:return int(maxf(absf(d.x),absf(d.y)))
+	return int(absf(d.x)+absf(d.y))
+
 static func distance(a:int,b:=HOME) -> float:
 	return sqrt(distance_squared(a,b))
 
@@ -199,6 +205,18 @@ static func elevation(lattice_point: Vector2, world_seed: int, size := 1, pieces
 			level = minf(level,absf(gulf)-width+reef)
 	return level
 
+# Settlers II gives each triangle its own terrain. Sample a face at its
+# centre, one third of the way to each of its corners.
+static func land_faces(p:Vector2, world_seed:int, size:int, pieces:PackedVector4Array, altitude:=INF) -> int:
+	if altitude==INF:altitude=elevation(p,world_seed,size,pieces)
+	if altitude>=1.:return 6
+	if altitude<-1.:return 0
+	var count:=0
+	for i in 6:
+		var mid:Vector2=(offset(HOME+FAN[i])+offset(HOME+FAN[i-1]))/3.
+		if elevation(p+mid,world_seed,size,pieces)>=0.:count+=1
+	return count
+
 static func generate(world_seed: int, options := Options.STANDARD, original:=false, grouped:=true) -> Dictionary:
 	var land := {}
 	var rng := RandomNumberGenerator.new()
@@ -211,7 +229,8 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 		for x in range(-radius,radius+1):
 			var p:=Vector2(x,y)
 			var altitude := elevation(p,world_seed,size,pieces)
-			if altitude < 0.36:
+			# A point belongs to the land when any of its triangles is dry.
+			if land_faces(p,world_seed,size,pieces,altitude)==0:
 				continue
 			var i:=at(x,y)
 			var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)

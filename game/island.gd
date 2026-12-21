@@ -782,7 +782,7 @@ func act(command: String) -> void:
 			center = Lens.pos(selected)
 		"extend","ferry":
 			var start := selected
-			if Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(start):return
+			if not sim.s.markers.has(start):return
 			if command=="ferry" and not Sim.Sea.can_launch(sim,start):return
 			reset_tools()
 			tool="road"
@@ -1083,7 +1083,7 @@ func road_stop(cell:int) -> int:
 
 func road_issue(cell:int) -> String:
 	if not boat_road and not sim.road_point(cell):return "Choose a clear plot in your territory"
-	if not road_draft and Sim.Lots.wilderness(sim.s) and not sim.s.markers.has(road_stop(cell)):
+	if not road_draft and not sim.s.markers.has(road_stop(cell)):
 		return "Start at your own flag · F places a flag"
 	return ""
 

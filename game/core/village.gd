@@ -49,6 +49,9 @@ var s: Dictionary:
 		veins={}
 var linked: Dictionary
 var territory: Dictionary
+# Owned points beside land outside the claim carry the border stones.
+# As in Settlers II they take no flag, road or building.
+var border: Dictionary
 var relics: Dictionary
 var patrons:={}
 var open_land: Dictionary
@@ -106,8 +109,8 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	prepare_island(world_seed,culture,options,false,true)
 	s.sites[G.HOME].founding=true
 	s.roads[front(G.HOME)]=true
+	s.links={}
 	Entrances.survey(s)
-	Streets.survey(s,false,G.AXES)
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
@@ -116,45 +119,53 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	Wildlife.start(s)
 	reindex()
 
+# The prepared district obeys the same rules as a player's town: flags
+# two edges apart along the main street, no building beside another, and
+# the three points behind each large building left open.
+const DISTRICT := [["lodge",-3,0,G.SIDE],["forester",-4,1,1],["house",-1,2,G.SIDE+1],
+	["quarry",0,-3,G.SIDE+1],["farm",3,3,-1],["pier",5,1,-1]]
+const STREETS := [[[-3,1],[-2,1],[-1,1],[0,1]],[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]],
+	[[0,1],[0,2],[0,3]],[[2,1],[2,2],[2,3]],[[1,-2],[2,-1],[2,0],[2,1]]]
+const HOMES := [["terrace",3,-2,G.SIDE],["court",1,-1,-G.SIDE]]
+const HOME_STREETS := [[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]],[[3,-1],[3,0],[4,1]]]
+
+func district(plan:Array,streets:Array) -> void:
+	for part in plan:
+		var cell:=G.at(part[1],part[2])
+		for n in [cell,cell+part[3]]+Lots.wings(cell,Blueprint.size_of(part[0]),part[3]):
+			if s.land.has(n):s.land[n]=""
+		put(cell,part[0],true,true,part[3])
+	for street in streets:
+		var line:=[]
+		for p in street:
+			var cell:=G.at(p[0],p[1])
+			s.land[cell]=""
+			line.append(cell)
+		Streets.lay(s,line)
+
 func start(world_seed := 144, culture := 0, options := Options.STANDARD, original:=false) -> void:
-	# Established districts use authored routes and the original western quarry.
 	prepare_island(world_seed,culture,options,original,false)
-	put(G.at(-3, 0), "lodge", true)
-	put(G.at(0, -3), "quarry", true)
-	put(G.at(-1, 2), "house", true)
-	put(G.at(2, -1), "farm", true)
-	put(G.at(4, 0), "pier", true)
-	put(G.at(-4, 1), "forester", true)
-	for x in range(-3, 5):
-		s.roads[G.at(x, 1)] = true
-	for y in range(-3, 4):
-		s.roads[G.at(1, y)] = true
+	s.links={}
+	district(DISTRICT,STREETS)
 	founding_homes(false)
 	Options.fund(s,G.HOME,false)
 	s.sites[G.at(-3, 0)].stock = {"log": 3}
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
-	s.sites[G.at(2, -1)].stock = {"grain": 3}
-	s.sites[G.at(4, 0)].stock = {"fish": 2}
+	s.sites[G.at(3, 3)].stock = {"grain": 3}
+	s.sites[G.at(5, 1)].stock = {"fish": 2}
 	Landmarks.populate(s,HALL_RADIUS)
 	Wildlife.start(s)
 	reindex()
 
-# The two eastern doors face the northern street. The first large home
-# and a short lane to the Hall also support a bare landing with no stock.
+# The first large home stands north-east of the Hall. A bare landing
+# with no stock keeps it and the street to its door.
 func founding_homes(shore: bool) -> void:
-	for y in range(-2,1):
-		s.roads[G.at(1,y)]=true
-	var plot:=G.at(2,-2)
-	put(plot,"terrace",true)
-	s.sites[plot].founding=true
-	if not shore:
-		plot=G.at(2,-3)
-		put(plot,"court",true)
-		s.sites[plot].founding=true
-	s.roads[G.at(0,1)]=true
-	if shore:s.roads[G.at(1,1)]=true
+	if not s.has("links"):s.links={}
+	district(HOMES.slice(0,1 if shore else 2),HOME_STREETS)
+	for part in HOMES:
+		var plot:=G.at(part[1],part[2])
+		if s.sites.has(plot):s.sites[plot].founding=true
 	Entrances.survey(s)
-	Streets.survey(s,false,G.AXES)
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
@@ -216,6 +227,12 @@ func reindex() -> void:
 	linked = G.connected(s.roads,sections.walking,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
+	border = {}
+	for cell in territory:
+		for d in G.FAN:
+			if s.land.has(cell+d) and not territory.has(cell+d):
+				border[cell]=true
+				break
 	update_sight()
 	paths.clear()
 	refresh_land()
@@ -233,7 +250,7 @@ func refresh_land() -> void:
 	for gate in entrances:footprints.erase(gate)
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and (not Lots.wilderness(s) or Lots.dry(s,cell)) and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not border.has(cell) and Lots.wet_faces(s,cell)<6 and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -408,12 +425,12 @@ func capacity(cell:int) -> int:
 	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
 		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
+	if border.has(cell):return Blueprint.Size.NONE
 	var size:=Lots.capacity(s,cell)
-	if Lots.wilderness(s):
-		match Lots.terrain(s,veins,cell):
-			Lots.Terrain.MIXED,Lots.Terrain.WATER:return Blueprint.Size.NONE
-			Lots.Terrain.MINE:return mini(size,Blueprint.Size.SMALL)
-	if size>=Blueprint.Size.LARGE and Lots.wilderness(s) and territory.has(cell):
+	match Lots.terrain(s,veins,cell):
+		Lots.Terrain.MIXED,Lots.Terrain.WATER:return Blueprint.Size.NONE
+		Lots.Terrain.MINE:return mini(size,Blueprint.Size.SMALL)
+	if size>=Blueprint.Size.LARGE and territory.has(cell):
 		var possible:=Blueprint.Size.MEDIUM
 		for face in Entrances.choices(self,cell,Entrances.AUTO):
 			if size==Blueprint.Size.SPECIAL and Lots.fits(self,cell,Blueprint.Size.SPECIAL,face):return size
@@ -442,6 +459,8 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "Choose dry land"
 	if not territory.has(cell):
 		return "Staff a watch post to reach this plot"
+	if border.has(cell):
+		return "Border stones stand here"
 	if Landmarks.blocks(s,cell):
 		return "Visit this place in the council"
 	if s.sites.has(cell) or s.roads.has(cell):
@@ -455,13 +474,18 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if crossings.has(cell):
 		var existing: String = s.sites[crossings[cell]].kind
 		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
-	if Lots.wilderness(s):
-		if not Lots.surroundings(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
-		match Lots.terrain(s,veins,cell):
-			Lots.Terrain.WATER:return "Choose dry land"
-			Lots.Terrain.MIXED:return "Only a flag fits · Edge of a mountain seam"
-			Lots.Terrain.MINE:
-				if kind not in Geology.MINES:return "Mountain ground · Send a geologist from a flag"
+	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
+	match Lots.terrain(s,veins,cell):
+		Lots.Terrain.WATER:return "Choose dry land"
+		Lots.Terrain.MIXED:return "Only a flag fits · Edge of a mountain seam"
+		Lots.Terrain.MINE:
+			if kind not in Geology.MINES:return "Mountain ground · Send a geologist from a flag"
+	# As in Settlers II, no military building within three edges of another.
+	if kind in Book.GARRISONS:
+		for other in s.sites:
+			var held:String=s.sites[other].kind
+			if (held in Book.GARRISONS or held=="hall") and G.hops(cell,other)<4:
+				return "Too close to another military building"
 	if kind in Geology.MINES:
 		var problem:=Geology.issue(self,cell,kind)
 		if problem:return problem
@@ -488,7 +512,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			if s.roads.has(cell+facing) and not s.markers.has(cell+facing):
 				return "Place a flag here with F or turn with R"
 			return "No entrance this way. Turn with R."
-		if Lots.wilderness(s) and Entrances.choices(self,cell,Entrances.AUTO).is_empty():
+		if Entrances.choices(self,cell,Entrances.AUTO).is_empty():
 			return "Only a flag fits · No clear entrance inside your border"
 		return "No route to a flag. Place a flag with F."
 	if Roadworks.crosses(closing,path):
@@ -515,19 +539,20 @@ func landing(cell:int) -> Dictionary:
 	if busy.has(cell):return {}
 	var best:={}
 	for face in Entrances.PREFERENCE:
-		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true) if Lots.wilderness(s) else []
+		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true)
 		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
 		if not Lots.spacing(s,flag) or footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
-		if Lots.wilderness(s) and not Lots.approach(s,cell,flag):continue
+		if not Lots.approach(s,cell,flag):continue
 		for side in G.STEPS:
 			var home:int=flag+side
 			if home==cell or home in reserved or busy.has(home) or s.landmarks.has(home):continue
-			if Lots.wilderness(s) and veins.has(home):continue
+			if veins.has(home):continue
+			if G.adjacent(home,cell):continue
 			var room:=mini(capacity(home),Blueprint.Size.LARGE)
 			# No terrace fits on a plot that touches the new Hall.
-			if Lots.wilderness(s) and not Lots.approach(s,home,flag):continue
-			if Lots.wilderness(s) or G.STEPS.has(home-cell):room=mini(room,Blueprint.Size.MEDIUM)
+			if not Lots.approach(s,home,flag):continue
+			room=mini(room,Blueprint.Size.MEDIUM)
 			if room<=best.get("room",0):continue
 			var kind:String=["","house","court","terrace"][room]
 			best={"cell":cell,"flag":flag,"home":home,"kind":kind,"room":room}
@@ -570,11 +595,10 @@ func pave(first: int, last: int) -> String:
 	var line := plan_road(first, last)
 	if line.is_empty():
 		return "No clear path between those plots"
-	if Lots.wilderness(s):
-		var road:=line.slice(int(s.sites.has(first)),line.size()-int(s.sites.has(last)))
-		if road.size()>1:
-			var why:=Streets.warning(self,road)
-			if why:return why
+	var road:=line.slice(int(s.sites.has(first)),line.size()-int(s.sites.has(last)))
+	if road.size()>1:
+		var why:=Streets.warning(self,road)
+		if why:return why
 	if Roadworks.crosses(closing,line):
 		return "Wait for the road to clear"
 	if line.size()<2 or (line.size()==2 and s.sites.has(first) and s.sites.has(last)):

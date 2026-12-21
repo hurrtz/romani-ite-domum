@@ -3,16 +3,9 @@ extends RefCounted
 const G=preload("grid.gd")
 const WATER:="channel"
 
-# Only the flags are on land. Check the same six triangle centres as a
-# building survey, including the shallow strip outside the last plot.
+# Only the flags are on land. A point off the land has six water triangles.
 static func wet(s:Dictionary,cell:int) -> bool:
-	if cell<0 or cell>=G.COUNT or s.land.has(cell) or not s.has("options"):return false
-	var shape:=G.Shores.profile(s.seed,s.options)
-	var centre:=G.offset(cell)
-	for i in 6:
-		var mid:Vector2=(G.offset(cell+G.FAN[i])+G.offset(cell+G.FAN[i-1])-2.*centre)/9.
-		if G.elevation(centre+mid,s.seed,G.Options.chart(s),shape)>=0.:return false
-	return true
+	return cell>=0 and cell<G.COUNT and not s.land.has(cell) and s.has("options")
 
 static func channel(s:Dictionary,n:int) -> bool:
 	return is_same(s.roads.get(n),WATER)

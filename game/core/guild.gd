@@ -44,7 +44,6 @@ func choose() -> String:
 # Keep a shared quay flag between two coastal workshops. A settlement
 # needs both the trading quay and a beacon, even on a narrow inlet.
 func quay() -> Array:
-	if not Lots.wilderness(s):return []
 	if count("wharf",false):
 		var flag:=front(of_kind("wharf"))
 		for d in G.STEPS:
@@ -79,7 +78,6 @@ func location(kind: String) -> int:
 		if can_build(cell,kind,false) != "":
 			continue
 		var coast:=kind not in Book.COASTAL and G.coast(s.land,cell)
-		if coast and not Lots.wilderness(s):continue
 		var dock:bool=port and cell in port.slice(1) and kind in ["wharf","light"]
 		var road := Entrances.plan(self,cell,true,port[0]-cell if dock else Entrances.AUTO,kind)
 		if road.is_empty():
@@ -88,19 +86,17 @@ func location(kind: String) -> int:
 		for n in road:
 			if n != cell and not s.roads.has(n) and G.coast(s.land,n):
 				crosses_cove = true
-		if crosses_cove and not Lots.wilderness(s):continue
 		var score := 3.2 * road.size() + G.distance(cell,focus)
 		score += G.distance(cell) * 0.3 + fmod(G.seed_key(cell)*0.577 + s.seed*0.018, 1.0)*0.9
-		if Lots.wilderness(s):
-			if dock:
-				score-=100.
-				if road.slice(2).any(func(n):return n in port):score+=90.
-			elif port:
-				if road.any(func(n):return n in port):score+=100.
-				if not s.markers.has(port[0]) and road[1]-port[0] in G.STEPS:score+=60.
-			if coast:score+=35.
-			if crosses_cove:score+=25.
-			if Blueprint.size_of(kind)==Blueprint.Size.SMALL and capacity(cell)>Blueprint.Size.SMALL:score+=9.
+		if dock:
+			score-=100.
+			if road.slice(2).any(func(n):return n in port):score+=90.
+		elif port:
+			if road.any(func(n):return n in port):score+=100.
+			if not s.markers.has(port[0]) and road[1]-port[0] in G.STEPS:score+=60.
+		if coast:score+=35.
+		if crosses_cove:score+=25.
+		if Blueprint.size_of(kind)==Blueprint.Size.SMALL and capacity(cell)>Blueprint.Size.SMALL:score+=9.
 		if score < best:
 			best = score
 			choice = cell
@@ -125,7 +121,7 @@ func advance() -> void:
 		return
 	# Establish access to the inlet before placing the first workshop.
 	# There are only six exits and the first hut can seal off the cove.
-	if kind in ["lodge","pier"] and Lots.wilderness(s):
+	if kind in ["lodge","pier"]:
 		var port:=quay()
 		if port and not s.markers.has(port[0]):
 			var approach:=Entrances.ground(self)

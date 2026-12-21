@@ -112,7 +112,7 @@ static func choices(town, cell: int, side: int) -> Array:
 	for d in G.STEPS:
 		if side!=AUTO and d!=side:continue
 		var n: int=cell+d
-		if Lots.wilderness(town.s) and (not town.territory.has(n) or not Lots.approach(town.s,cell,n) or not Lots.spacing(town.s,n)):continue
+		if not town.territory.has(n) or town.border.has(n) or not Lots.approach(town.s,cell,n) or not Lots.spacing(town.s,n):continue
 		if town.s.markers.has(n) or (town.open_land.has(n) and not town.s.roads.has(n)):
 			result.append(d)
 	return result
@@ -124,7 +124,7 @@ static func plan(town, cell: int, auto_road: bool, side:=AUTO, kind:="") -> Arra
 	if s.sites.has(cell):side=s.sites[cell].facing
 	var options:=choices(town,cell,side)
 	var size:=Lots.Plan.size_of(kind)
-	var wide:=Lots.wilderness(s) and size>=Lots.Size.LARGE
+	var wide:=size>=Lots.Size.LARGE
 	if wide:options=options.filter(func(d):return Lots.fits(town,cell,size,d))
 	if options.is_empty():return []
 	for d in options:

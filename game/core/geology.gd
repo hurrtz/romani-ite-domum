@@ -4,6 +4,13 @@ const G=preload("grid.gd")
 const MINES:=["mine","copperpit"]
 const Book=preload("catalog.gd")
 const LABEL:={"mine":"Iron","copperpit":"Copper"}
+# Plots of the prepared district in village.gd: its buildings, flags,
+# streets and the open ground behind its large buildings.
+const PREPARED:=[Vector2(-4,1),Vector2(-3,1),Vector2(-2,1),Vector2(-1,1),Vector2(0,1),Vector2(1,1),
+	Vector2(2,1),Vector2(3,1),Vector2(4,1),Vector2(5,1),Vector2(-3,0),Vector2(-1,2),Vector2(0,2),
+	Vector2(0,3),Vector2(0,-3),Vector2(1,-2),Vector2(2,-1),Vector2(2,0),Vector2(2,2),Vector2(2,3),
+	Vector2(3,3),Vector2(3,2),Vector2(4,3),Vector2(4,4),Vector2(1,-1),Vector2(3,-2),Vector2(3,-1),
+	Vector2(3,0),Vector2(2,-3),Vector2(3,-3),Vector2(4,-2)]
 
 # Read the undisturbed island. Clearing trees or grading a foundation
 # must never reroll a vein. On low coasts use the local high ground.
@@ -23,8 +30,7 @@ static func formations(s:Dictionary) -> Dictionary:
 	for n in G.near(G.HOME,G.HALL_RADIUS):
 		if not linked.has(n) or not ground.has(n) or G.coast(ground,n) or s.rise[n]<8:continue
 		var p:=G.offset(n)
-		if (p.y==1 and p.x>=-4 and p.x<=4) or (p.x==1 and absf(p.y)<=3):continue
-		if p in [Vector2(-3,0),Vector2(0,-3),Vector2(-1,2),Vector2(2,-1),Vector2(4,0),Vector2(2,-2),Vector2(2,-3)]:continue
+		if p in PREPARED:continue
 		head.append(n)
 	head.sort_custom(func(a,b):return s.rise[a]>s.rise[b])
 	var level:=22

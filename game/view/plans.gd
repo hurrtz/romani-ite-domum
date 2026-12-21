@@ -114,7 +114,7 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 		flag_only = {}
 		seams = {}
 		for cell in sim.open_land:
-			if not kind and sim.Lots.wilderness(sim.s) and sim.veins.has(cell) and sim.capacity(cell):
+			if not kind and sim.veins.has(cell) and sim.capacity(cell):
 				seams[cell]=true
 				continue
 			if sim.site_issue(cell,kind if kind else "well",automatic,side) == "":
