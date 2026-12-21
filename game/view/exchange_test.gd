@@ -12,6 +12,13 @@ func near(sim,around:int,kind:String) -> int:
 	assert(false,kind+" plot missing")
 	return -1
 
+# Any plot takes a fishing hut now; take one with fish in reach.
+func fishing(sim,around:int) -> int:
+	for plot in G.near(around,5.):
+		if sim.can_build(plot,"pier")=="" and sim.Fishery.any(sim.s,plot):return plot
+	assert(false,"fishing plot missing")
+	return -1
+
 func run() -> void:
 	start()
 	for i in 4:
@@ -27,16 +34,23 @@ func run() -> void:
 		var item: String=["board","fish","log","stone"][i]
 		# Exchange grain for planks, then open a second fishing post.
 		if item=="fish":
-			assert(sim.build(near(sim,G.at(4,2),"pier"),"pier")=="")
+			assert(sim.build(fishing(sim,G.at(4,2)),"pier")=="")
 			assert(sim.Surplus.list_goods(sim,cell,"grain",4)=="")
 			assert(Shift.until(sim,func():return b.output==1,2600))
 			assert(sim.Surplus.list_goods(sim,cell,"",4)=="")
 			assert(Shift.until(sim,func():return sim.available(G.HOME,"board")>=4,1600))
 			sim.s.equipment.rod+=1
-		assert(Shift.until(sim,func():return sim.available(G.HOME,item)>=6,9500),item)
 		if item=="fish":
-			assert(Shift.until(sim,func():return sim.s.people.values().filter(func(p):return p.trade=="Fisher").size()==2))
+			# Settlers II shoals run out and people eat fish as it lands:
+			# wait for six catches, then stock the Hall for the sale.
+			var caught:int=sim.s.made.get("fish",0)
+			assert(Shift.until(sim,func():return sim.s.made.get("fish",0)>=caught+6,9500),item)
+			assert(sim.s.people.values().any(func(p):return p.trade=="Fisher"))
 			assert(sim.s.eaten>=6 and sim.s.made.fish>6)
+			var hall:Dictionary=sim.s.sites[G.HOME].stock
+			hall.fish=hall.get("fish",0)+40
+		else:
+			assert(Shift.until(sim,func():return sim.available(G.HOME,item)>=6,9500),item)
 		var sales: int=b.output
 		assert(sim.Surplus.list_goods(sim,cell,item,4)=="")
 		game.replace_game(sim,G.pos(cell)-Vector2(0,22),3.2)

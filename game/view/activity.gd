@@ -7,7 +7,7 @@ const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Pen = preload("brush.gd")
 const Quarry = preload("quarry.gd")
-const WORKERS := {"quarry":10,"pier":1}
+const WORKERS := {"quarry":10}
 
 const Load=preload("../core/loading.gd")
 const Berths = preload("../core/berths.gd")
@@ -23,12 +23,6 @@ static func dock(cell: int, lane: PackedVector2Array, small: bool) -> PackedVect
 static func tour(town, cell: int, lane := PackedVector2Array()) -> PackedVector2Array:
 	var home := Lens.pos(cell)
 	var kind: String = town.s.sites[cell].kind
-	if kind=="pier":
-		if lane.is_empty():lane=channel(town,cell,true)
-		var planks:=dock(cell,lane,true)
-		var path:=Way.yard(town.s,cell,planks[0]-home)
-		path.append(planks[1])
-		return path
 	if kind=="quarry":
 		var trail:Array=town.Granite.path(town,cell)
 		if trail:return town.Granite.route(town.s,trail,Lens.turn)
@@ -67,9 +61,9 @@ static func draw_worker(on: Node2D, obj: Array, _elapsed: float) -> void:
 	var frame:=int(obj[6]*12)%8
 	var loaded:bool=obj[5]>.5
 	on.draw_line(p-Vector2(4,0),p+Vector2(4,0),Color("2d242567"),3)
-	Pen.person(on,on.model.s.culture,WORKERS.pier,angle,Pen.Pose.LADEN if loaded else Pen.Pose.WALK,frame,p)
+	Pen.person(on,on.model.s.culture,1,angle,Pen.Pose.LADEN if loaded else Pen.Pose.WALK,frame,p)
 	if loaded:
-		Pen.cargo(on,on.model.s.culture,Book.RECIPES.pier.out,p,v,frame,WORKERS.pier)
+		Pen.cargo(on,on.model.s.culture,Book.RECIPES.pier.out,p,v,frame,1)
 
 static func harbour(town) -> Dictionary:
 	return Berths.survey(town.s,Lens.turn).lanes

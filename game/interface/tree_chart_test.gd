@@ -33,10 +33,11 @@ func run() -> void:
 		await pin(plot,"stump%d"%r)
 		hit("inspect/%d"%hut)
 		assert(game.selected==hut and game.modal=="")
-		assert(sim.Forester.order(sim,hut,plot)=="")
-		for i in 300:
-			sim.advance()
-			if sim.s.regrowth.has(plot):break
+		# The forester plants where he likes; set the sapling here.
+		sim.s.stumps.erase(plot)
+		sim.s.land[plot]="tree"
+		sim.s.regrowth[plot]=sim.s.tick
+		sim.refresh_land()
 		assert(sim.s.regrowth.has(plot) and not sim.s.stumps.has(plot))
 		for i in 105:sim.advance()
 		await pin(plot,"sapling%d"%r)

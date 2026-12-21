@@ -65,8 +65,6 @@ static func offer(sim, row: Array) -> Array:
 	if b.ready and not b.closing:
 		if action=="factor":
 			return ["See orders","merchants",cell]
-		if action=="forester" and metric=="plant":
-			return ["Plant a grove","plant",cell]
 	return ["Find "+Book.NAMES[action].to_lower(),"inspect/%d"%cell]
 
 static func handle(game, action: String, arg: String) -> void:

@@ -15,11 +15,14 @@ func _init() -> void:
 			continue
 		assert(not sim.producing(cell))
 		Shift.staff(sim,cell)
+		# Out on a shift at a randomly chosen face.
+		b.rest_until=sim.s.tick
+		assert(sim.Granite.begin(sim,cell))
 		var path := Activity.tour(sim,cell)
 		assert(path.size() >= 2 and path[0]==G.pos(cell)+Forestry.Doors.entry(sim.s,cell))
 		assert(sim.producing(cell))
 		var departure := Activity.worker(sim,cell,path,0)
-		b.progress = sim.work_seconds(b)*0.5
+		b.progress = sim.Granite.moment(b.cutting,(sim.Granite.CUT+sim.Granite.HAUL)/2)
 		var work := Activity.worker(sim,cell,path,0)
 		b.progress = sim.work_seconds(b)*0.99
 		var back := Activity.worker(sim,cell,path,0)

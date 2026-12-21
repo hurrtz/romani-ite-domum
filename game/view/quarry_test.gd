@@ -14,7 +14,10 @@ var lift:=0.
 func inspect_job(sim,cell:int) -> void:
 	var site:Dictionary=sim.s.sites[cell]
 	var home:=G.pos(cell)
-	var face:int=sim.gathering_routes(cell,"quarry")[0][-1]
+	# The stonemason is only out on a shift with a chosen face.
+	site.rest_until=sim.s.tick
+	assert(sim.Granite.begin(sim,cell))
+	var face:int=site.cutting.trail[-1]
 	var tip:=Quarry.head(sim.s,cell)
 	var path:=Activity.tour(sim,cell)
 	assert(Sounds.source_point(sim,cell,"winch")==home+tip)
@@ -97,6 +100,7 @@ func run() -> void:
 			site.facing=side
 			inspect_job(sim,cell)
 		site.facing=old
+		sim.Granite.release(sim,site,false)
 		site.progress=0.
 		assert(Quarry.STACK.size()==sim.LOCAL_LIMIT)
 		var path:=Activity.tour(sim,cell)
@@ -108,6 +112,8 @@ func run() -> void:
 		game.replace_game(sim,G.pos(cell)+Vector2(12,-20),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true
+		# Rested: the stonemason heads out at once.
+		site.rest_until=sim.s.tick
 		for i in 160:
 			var before:float=site.progress
 			sim.work(cell)
@@ -117,7 +123,7 @@ func run() -> void:
 			var fx:=Sounds.work(sim,cell,before)
 			if fx:
 				effects.history[cell]=before
-				var source:=G.pos(sim.gathering_routes(cell,"quarry")[0][-1]) if fx=="granite" else G.pos(cell)+Quarry.head(sim.s,cell)
+				var source:=G.pos(sim.Granite.path(sim,cell)[-1]) if fx=="granite" else G.pos(cell)+Quarry.head(sim.s,cell)
 				var nearby:=effects.nearby(sim,cell,source,3.2,Vector2(1440,900))
 				assert(nearby.clip==fx and nearby.featured and nearby.pos==Vector2(720,450),str([fx,nearby]))
 			if fx=="granite":
@@ -140,7 +146,7 @@ func run() -> void:
 		site.stock.stone=sim.LOCAL_LIMIT
 		await frame("full"+str(nation))
 		site.stock.stone=stock+1
-		assert(Shift.until(sim,func():return site.progress>11.65))
+		assert(Shift.until(sim,func():return site.has("cutting") and sim.Granite.phase(site.cutting,site.progress)>.9,900))
 		site.paused=true
 		var job:=Quarry.job(sim,cell,path,0.)
 		assert(job==Quarry.job(sim,cell,path,.91))

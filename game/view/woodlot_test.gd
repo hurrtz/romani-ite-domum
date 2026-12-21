@@ -46,7 +46,7 @@ func run() -> void:
 			var foot:=Wood.root(s,anchored)
 			var w:=Wood.job(game.sim,cell,foot,0)
 			var stage:int=w.phase
-			if stage==Phase.TRIM and w.fraction>.88:stage=6
+			if stage==Phase.TRIM and w.fraction>.75:stage=6
 			if moments.has(stage) or w.fraction<.41:continue
 			game.center=foot+Vector2(22*w.side,-36)
 			var label:="grove%d-%d"%[r,stage]

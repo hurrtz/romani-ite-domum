@@ -30,7 +30,8 @@ func run() -> void:
 		await frame("rich%d"%size)
 		assert(atlas.texture!=normal and atlas.terrain==paper)
 		var initial=atlas.texture
-		for i in 200:
+		# The woodcutter rests 789 GF before his first trip.
+		for i in 700:
 			sim.advance()
 			if not sim.s.stumps.is_empty():break
 		assert(not sim.s.stumps.is_empty())

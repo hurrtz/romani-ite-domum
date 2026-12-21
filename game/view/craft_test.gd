@@ -38,7 +38,15 @@ func run() -> void:
 			assert(Craft.source(kind,community,.00001)==first+1)
 		var sim = game.sim
 		sim.begin(144,"village",culture if culture>=0 else Craft.YARDS.keys().find(kind)%4)
-		var cell := G.at(4,2) if kind in Book.COASTAL else G.at(-2,2)
+		var cell := G.at(4,2) if kind in Book.COASTAL or Book.SHORE_WORK.has(kind) else G.at(-2,2)
+		if Book.NEAR_WORK.has(kind) and not sim.near_ground(cell,Book.NEAR_WORK[kind]):
+			# Trees or granite within three points, as the trade needs.
+			for n in preload("../core/trails.gd").rings(cell,3)[3]:
+				if sim.s.land.get(n)=="" and not G.occupied(sim.s,n) and not sim.s.roads.has(n):
+					sim.s.land[n]=Book.NEAR_WORK[kind]
+					sim.refresh_land()
+					break
+			assert(sim.near_ground(cell,Book.NEAR_WORK[kind]))
 		sim.put(cell,kind,true)
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
@@ -76,6 +84,6 @@ func run() -> void:
 			b.paused = false
 		b.progress = sim.work_seconds(b)-sim.STEP
 		sim.work(cell)
-		assert(b.progress==0 and b.output>0)
+		assert(b.progress==0 and b.output>0,str([kind,b.progress,b.output,sim.producing(cell)]))
 	print("PASS workshop tools, material stages, paused clock and live output in four atlas banks")
 	await finish()

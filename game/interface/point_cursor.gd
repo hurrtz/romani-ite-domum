@@ -24,17 +24,13 @@ static func hint(game,cell:int) -> Dictionary:
 		"marker":return {"blocked":not sim.flag_issue(cell).is_empty()}
 		"build":return {"blocked":not sim.can_build(cell,game.kind,game.auto_road,game.facing).is_empty()}
 		"scout":return {"blocked":not sim.Patrol.issue(sim,game.origin_flag,game.tool,cell).is_empty()}
-		"plant":
-			var cancel:bool=s.plots.get(cell)==game.nursery
-			return {"blocked":not cancel and not sim.Forester.can_order(sim,game.nursery,cell,game.plans.walks(sim,game.nursery)).is_empty()}
 		"remove":
-			return {"blocked":G.hall(s,cell) or not (s.sites.has(cell) or s.roads.has(cell) or s.plots.has(cell))}
+			return {"blocked":G.hall(s,cell) or not (s.sites.has(cell) or s.roads.has(cell))}
 	if s.sites.has(cell):return {}
 	if sim.sections.flags.has(cell):return {"icon":"road"}
 	if sim.Sea.channel(s,cell):return {"icon":"paddle"}
 	if s.roads.has(cell):return {"flag":sim.flag_issue(cell).is_empty(),"icon":"road"}
 	if s.landmarks.get(cell,{}).get("found",-1)>=0 and sim.Landmarks.blocks(s,cell):return {"icon":"treaty"}
-	if s.plots.has(cell):return {"icon":"sapling"}
 	if game.winter and sim.landing(cell):return {"icon":"home"}
 	if not sim.open_land.has(cell):
 		return {"icon":"sapling"} if s.stumps.has(cell) else {"blocked":true}

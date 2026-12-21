@@ -90,7 +90,9 @@ func run() -> void:
 			if last==Vector2.INF:
 				assert(shot.pos==entrance and opening>0)
 			if last!=Vector2.INF:
-				assert(last.distance_to(shot.pos)<16.0,str([last,shot.pos,shot.phase]))
+				# One flat edge in 20 GF (64 px in 10/3 ticks), a little
+				# more where the drawn path rounds a corner.
+				assert(last.distance_to(shot.pos)<G.EDGE/G.EDGE_TICKS*sim.rate("lodge")*1.5,str([last,shot.pos,shot.phase]))
 			last=shot.pos
 			if shot.phase==Wood.Phase.LEAVE and opening==1 and not trail.has("out"):
 				trail.out=true

@@ -8,6 +8,8 @@ const G = preload("grid.gd")
 # old layout used, with an automatic road. Workshops fill the smallest
 # plot that fits; the lighthouse plot is kept free until its turn.
 var reserved:={}
+# Settlers II farms sow within two points: keep that ground for them.
+var fields_for:={}
 var beacon:=-1
 
 # Does the automatic street of this order keep off the lighthouse plot?
@@ -16,13 +18,19 @@ func clear(town,cell:int,kind:String) -> bool:
 
 func plot(town,kind:String,x:int,y:int) -> int:
 	var goal:=G.at(x,y)
-	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell))
+	# A building beside a field point would stop it being sown.
+	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell) and not fields_for.has(cell) and not G.FAN.any(func(d):return fields_for.has(cell+d)))
 	# Fill the smallest plot that fits so larger ones stay open.
 	var room:={}
 	for cell in cells:room[cell]=[town.capacity(cell),G.hops(cell,goal),cell]
 	cells.sort_custom(func(a,b):return room[a]<room[b])
 	for cell in cells:
-		if town.can_build(cell,kind)=="" and clear(town,cell,kind):return cell
+		if town.can_build(cell,kind)=="" and clear(town,cell,kind):
+			if kind=="farm" and sowable(town,cell)<3:continue
+			if kind=="pier" and not town.Fishery.any(town.s,cell):continue
+			# A grain field sown beside a coastal plot takes its room.
+			if kind=="wharf" and town.s.sites.keys().any(func(c):return town.s.sites[c].kind=="farm" and G.hops(c,cell)<=3):continue
+			return cell
 	return -1
 
 func place(town,kind:String,x:int,y:int) -> int:
@@ -34,7 +42,18 @@ func place(town,kind:String,x:int,y:int) -> int:
 	assert(cell>=0,"No plot for "+kind)
 	var why:String=town.build(cell,kind)
 	assert(why=="","%s %s" % [kind,why])
+	if kind=="farm":
+		for ring in Sim.Trails.rings(cell,2):
+			for n in ring:
+				if town.Fields.sowable(town,n):fields_for[n]=true
 	return cell
+
+func sowable(town,cell:int) -> int:
+	var count:=0
+	for ring in Sim.Trails.rings(cell,2):
+		for n in ring:
+			if n not in town.s.sites and G.hops(n,cell)==2 and town.Fields.sowable(town,n):count+=1
+	return count
 
 # Under Settlers II spacing the starting claim holds only a few medium
 # plots. Raise a watch post, or a picket where only a small plot fits,
@@ -94,7 +113,14 @@ func _init() -> void:
 	for scenario in [[144,"village"],[24,"village"],[29,"village"],[144,"shore"],[24,"shore"],[144,"race"]]:
 		var world_seed: int = scenario[0]
 		var town := Sim.new()
+		fields_for={}
 		town.begin(world_seed,scenario[1])
+		# Keep the prepared farm's meadow for its grain fields.
+		for cell in town.s.sites:
+			if town.s.sites[cell].kind!="farm":continue
+			for ring in Sim.Trails.rings(cell,2):
+				for n in ring:
+					if town.Fields.sowable(town,n):fields_for[n]=true
 		if town.s.mode == "shore":
 			# The shore starts with the Hall and the main street.
 			place(town,"lodge",-3,0)
@@ -118,7 +144,7 @@ func _init() -> void:
 			var cell:=place(town,order[2],order[0],order[1])
 			if order[2]=="well":well=cell
 		assert(town.build(G.at(4, -1), "light") != "")
-		assert(Sim.Lots.seaside(town.s,beacon) and town.capacity(beacon)>=Sim.Blueprint.Size.MEDIUM)
+		assert(Sim.Lots.seaside(town.s,beacon) and town.capacity(beacon)>=Sim.Blueprint.Size.MEDIUM,str([Sim.Lots.seaside(town.s,beacon),town.capacity(beacon),beacon,town.s.get("fields",{}).keys(),town.s.land.get(beacon)]))
 		beacon=-1
 		for i in range(18000):
 			town.advance()
@@ -135,31 +161,7 @@ func _init() -> void:
 				assert(found)
 			if town.s.ribbon:
 				break
-		var wq:int=town.of_kind("wharf")
-		var dbg:=[town.s.mode,world_seed]
-		dbg+=[town.total_stock().get("stone",0),town.amount(G.HOME,"stone")]
-		for c in town.s.sites:
-			var sb:Dictionary=town.s.sites[c]
-			if sb.kind=="quarry" or sb.stock.get("stone",0)>0 or (not sb.ready and town.missing(c).has("stone")):dbg.append([sb.kind,G.offset(c),sb.ready,sb.stock,town.status(c) if sb.ready else "site",sb.get("crew",[]).size()])
-		var flagged:=0
-		for q in town.s.freight.values():
-			if q.good=="stone":
-				flagged+=1
-				var at:int=q.path[q.cursor]
-				var nxt:int=q.path[q.cursor+1]
-				var lane:int=town.sections.owner.get(G.edge(at,nxt),-1)
-				var ld:Dictionary=town.s.carriers[lane] if lane>=0 else {}
-				if flagged==1 and lane>=0:
-					var line:Array=town.sections.lines[lane]
-					var far:int=line.back() if line.front()==at else line.front()
-					var there:=[]
-					for q2 in town.s.freight.values():
-						if q2.has("slot") and q2.path[q2.cursor]==far:there.append([q2.good,G.offset(q2.path[q2.cursor+1]),G.offset(q2.to),q2.runner])
-					dbg.append(["lane",line.map(func(c):return G.offset(c)),"far",G.offset(far),"marker",town.s.markers.has(far),"site",town.s.sites.has(far),"carrier",town.s.people[ld.crew[0]].phase if ld.crew else "none",ld.get("forward"),ld.get("position"),ld.get("wait"),"at far",there])
-				dbg.append([G.offset(at),G.offset(nxt),q.cursor,q.path.size(),q.runner,q.aboard,q.get("slot",-9),lane,ld.get("crew",[]),ld.get("boat",false),ld.get("job",-2),town.s.markers.has(at)])
-		dbg.append(["stone freight",flagged])
-		if wq>=0:dbg+=[town.s.sites[wq].ready,town.s.sites[wq].stock,town.missing(wq),town.connected(wq),town.s.sites[wq].get("crew",[]),town.s.sites[wq].get("vacancy",""),town.s.sites[wq].get("paused",false)]
-		assert(town.s.ribbon, "Chapter %d, orders %d, made %s %s" % [town.s.chapter, town.s.orders, town.s.made,dbg])
+		assert(town.s.ribbon, "Chapter %d, orders %d, made %s" % [town.s.chapter, town.s.orders, town.s.made])
 		assert(town.s.last_sailing > 0 and town.s.last_sailing <= town.s.tick)
 		assert(not town.s.has("shells"))
 		if town.s.mode == "race":

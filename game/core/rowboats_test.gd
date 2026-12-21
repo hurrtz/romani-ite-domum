@@ -47,9 +47,16 @@ func _init() -> void:
 		assert(yard.stock.log==0 and yard.stock.board==0)
 		assert(Boats.order(town,pier)!="" and hut.light_hull==false)
 		Shift.staff(town,pier)
-		assert(town.work_seconds(hut)==18.)
-		for i in 101:town.work(pier)
-		assert(hut.light_hull and town.work_seconds(hut)==15.)
+		# Settlers II: the fisher walks to the bank; the boat is taken
+		# into use after the next trip but no longer shortens it.
+		hut.progress=0.
+		hut.rest_until=town.s.tick
+		town.work(pier)
+		assert(hut.has("fishing") and town.work_seconds(hut)==town.Fishery.times(hut.fishing).back())
+		for i in 200:
+			town.work(pier)
+			if not hut.has("fishing"):break
+		assert(hut.light_hull and not hut.has("fishing"))
 	assert(other.s==sim.s and disk.valid(saved))
-	print("PASS yard and hut orders, cancellation, pause, complete light boat through reload and change at next departure")
+	print("PASS yard and hut orders, cancellation, pause, complete light boat through reload, in use after the next trip")
 	quit()

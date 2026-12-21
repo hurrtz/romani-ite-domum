@@ -45,5 +45,67 @@ func _init() -> void:
 	var animals: Array = copy.s.wildlife
 	animals[0].cell=animals[1].cell
 	assert(not disk.valid(old))
-	print("PASS roaming stags, hinds and hares across 32 seeds, saved gait and distinct destinations")
+	check_roaming()
+	print("PASS roaming stags, hinds and hares across 32 seeds, saved gait, distinct destinations, roads, carcasses and dens")
 	quit()
+
+func check_roaming() -> void:
+	var sim := Sim.new()
+	sim.begin(7,"village")
+	var s: Dictionary = sim.s
+	# Animals are not bound to a home: some wander well away from it.
+	var far := false
+	var pauses := {}
+	for tick in 1500:
+		s.tick += 1
+		Life.advance(s)
+		for a in s.wildlife:
+			if not a.has("dead") and G.hops(a.home,a.cell)>4:far=true
+			if a.next-s.tick>=Life.ticks(50) and a.arrived<=s.tick:pauses[a.next-s.tick]=true
+	assert(far)
+	# A pause after a walk lasts 50-99 GF.
+	for p in pauses:assert(p<=Life.ticks(99))
+	# One in twenty trees shelters a den, which sends out an animal
+	# every 6,000-8,000 GF (noTree.cpp:36-43).
+	var trees := 0
+	for cell in s.land:
+		if s.land[cell]=="tree":trees+=1
+	assert(s.dens.size()>0 and s.dens.size()*8<trees)
+	for den in s.dens:
+		assert(s.dens[den]-s.tick<=Life.ticks(8000))
+	s.wildlife.clear()
+	var den:int=s.dens.keys()[0]
+	s.dens[den]=s.tick
+	s.tick+=1
+	Life.advance(s)
+	assert(s.wildlife.size()==1 and s.wildlife[0].home==den)
+	assert(s.dens[den]-s.tick>=Life.ticks(6000)-1)
+	# An animal whose only way on crosses a road dies there; the carcass
+	# lies for 300 GF (noAnimal.cpp:268-320).
+	var a:Dictionary=s.wildlife[0]
+	var spot:=-1
+	for cell in s.land:
+		if Life.clear(s,cell) and G.hops(cell,G.HOME)>6 and G.FAN.all(func(d):return s.land.has(cell+d)):
+			spot=cell
+			break
+	assert(spot>=0)
+	a.cell=spot
+	a.from=spot
+	a.steps=5
+	a.next=s.tick
+	for d in G.FAN:s.land[spot+d]="rock"
+	var lane:int=spot+G.FAN[0]
+	s.land[lane]=""
+	s.roads[lane]=true
+	s.tick+=1
+	Life.advance(s)
+	assert(a.has("dead") and a.cell==spot)
+	assert(Life.valid(s))
+	for i in Life.CARCASS-1:
+		s.tick+=1
+		Life.advance(s)
+	assert(s.wildlife.size()==1)
+	s.tick+=1
+	Life.advance(s)
+	assert(s.wildlife.is_empty())
+	s.roads.erase(lane)

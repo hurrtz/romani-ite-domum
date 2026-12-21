@@ -342,7 +342,6 @@ func tools() -> void:
 				write(sim.Blueprint.SIZES[i] if i else "Flag only",slot+18,y-26,15,IVORY,heavy)
 			write("Space to hide",panel.end.x-125,y-26,15,GOLD,heavy)
 			return
-		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			if game.tool=="marker" or game.road_start<0:
 				var flagging:bool=game.tool=="marker"
@@ -405,14 +404,7 @@ func world_tip() -> void:
 	if game.winter and not game.watching and game.tool=="" and sim.landing(cell):
 		tooltip("Large plot  ·  Found another Harbour Hall",pointer,MINT)
 		return
-	if game.tool=="plant":
-		var hut: int = game.nursery
-		if sim.s.plots.get(cell)==hut:
-			tooltip("Cancel this planting",pointer,GOLD)
-		else:
-			var why: String = sim.Forester.can_order(sim,hut,cell,game.plans.walks(sim,hut))
-			tooltip(why if why else "Mark this meadow for the forester",pointer,ORANGE if why else MINT)
-	elif game.tool == "build":
+	if game.tool == "build":
 		var reason: String = sim.can_build(cell, game.kind, game.auto_road, game.facing)
 		var valid := reason.is_empty()
 		if reason == "No clear road to the village":
@@ -422,14 +414,18 @@ func world_tip() -> void:
 			if game.kind=="hunter":
 				var nearby: int = game.plans.tracks(sim,cell).size()
 				reason += "  ·  "+(Book.numbered(nearby,"animal")+" in reach" if nearby else "No game here now")
-			if Book.RESOURCE.has(game.kind):
+			if Book.RESOURCE.has(game.kind) or Book.NEAR_WORK.has(game.kind):
 				var survey: Dictionary = game.plans.prospect(sim,cell,game.kind)
 				if survey.waiting:
 					reason += "  ·  Waiting for trees"
 				else:
 					var count: int = survey.targets.size()
 					var label := "tree" if survey.wood else "outcrop"
-					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""]
+					reason += "  ·  %d %s%s" % [count,label,"s" if count>1 else ""] if count else "  ·  Nothing to work in reach"
+			elif game.kind=="pier" and not sim.Fishery.any(sim.s,cell):
+				reason += "  ·  No fish in reach"
+			elif Book.SHORE_WORK.has(game.kind) and not sim.Fishery.shore(sim.s,cell,Book.SHORE_WORK[game.kind]-1):
+				reason += "  ·  No coast in reach"
 		tooltip(reason, pointer, MINT if valid else ORANGE)
 	elif game.palette and sim.open_land.has(cell) and sim.capacity(cell):
 		var why:String=sim.can_build(cell,"well",game.auto_road)

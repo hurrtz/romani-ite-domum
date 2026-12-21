@@ -4,7 +4,7 @@ const Forestry=preload("forestry.gd")
 const Grove=preload("grove.gd")
 const Crowns=preload("../art/crowns.gd")
 const Frames=preload("frames.gd")
-const AGES:=[0,112,207,320]
+const AGES:=[0,149,275,425]
 
 # A sample of every habitat in spring and under snow, using the same
 # renderer and the same maturity clock as a planted tree.

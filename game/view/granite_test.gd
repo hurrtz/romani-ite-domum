@@ -13,6 +13,7 @@ func run() -> void:
 	var face:int=Granite.path(sim,origin).back()
 	assert(Shift.until(sim,func():return sim.available(origin,"stone")==sim.amount(origin,"stone")))
 	Shift.staff(sim,origin)
+	var trail:Array=Granite.path(sim,origin)
 	game.replace_game(sim,G.pos(face)+Vector2(12,-23),3.2)
 	game.set_speed(0)
 	game.hidden_ui=true
@@ -30,6 +31,8 @@ func run() -> void:
 				await restore_shot("bank3","bank3-again")
 				sim=game.sim
 				site=sim.s.sites[origin]
+		# Work this one face to the end, whatever the random choice.
+		site.cutting={"trail":trail,"grades":Granite.Waytimes.profile(sim.s,trail)}
 		for tick in 240:
 			sim.work(origin)
 			if not site.has("cutting"):break
@@ -39,6 +42,7 @@ func run() -> void:
 	for obj in game.world.life.scenery:
 		assert(obj[1]!="prop" or obj.size()<6 or obj[5]!=face)
 	Shift.step(sim)
+	site.rest_until=sim.s.tick
 	sim.work(origin)
 	assert(site.cutting.trail.back()!=face)
 	await frame("next")

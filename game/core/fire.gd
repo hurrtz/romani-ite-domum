@@ -28,7 +28,7 @@ static func valid(s:Dictionary) -> bool:
 	if not s.has("burns"):return true
 	if not s.burns is Dictionary:return false
 	for cell in s.burns:
-		if not cell is int or s.land.get(cell)!="" or s.roads.has(cell) or s.plots.has(cell) or s.landmarks.has(cell):return false
+		if not cell is int or s.land.get(cell)!="" or s.roads.has(cell) or s.landmarks.has(cell):return false
 		var fire=s.burns[cell]
 		if not fire is Dictionary or not fire.get("start") is int or fire.start<0 or fire.start>s.tick or s.tick-fire.start>=CLEAR:return false
 		if not fire.get("kind") is String or not Book.COST.has(fire.kind) or fire.kind=="hall":return false

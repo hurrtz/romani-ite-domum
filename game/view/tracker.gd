@@ -44,7 +44,7 @@ static func walk_frame(face:int,step:int,depart:bool) -> int:
 static func job(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var task: Dictionary = b.hunt
-	var a: Dictionary = town.s.wildlife[task.animal]
+	var a: Dictionary = town.s.wildlife[task.animal] if task.animal<town.s.wildlife.size() else Hunt.Herd.born(town.s,task.trail.back(),0,0)
 	var elapsed: float = b.progress
 	if not b.paused and town.Assignments.ready(b) and town.connected(cell):
 		elapsed += town.STEP*town.rate(b.kind)*alpha
@@ -56,7 +56,9 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var side:float=motion.side
 	var mark:Vector2=motion.mark
 	var point:Vector2=motion.point
-	var cover:=mark+Vector2(42*side,-6)
+	# The arrow flies to the animal itself (RttR nofHunter: shoot, then
+	# walk to the felled animal and gut it there).
+	var cover:=mark
 	var flip:=side<0
 	var worker:Vector2=motion.pos
 	var door := Doors.entry(town.s,cell)
@@ -76,13 +78,16 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			flip = false
 			id = walk_frame(face,int((elapsed-start)*12)%8,depart)
 		Hunt.Phase.TRACK:
-			var read:float=(elapsed-start)/(ends[stage]+Hunt.DRAW-start)
+			# Aiming starts the stage now, so reading the tracks may last no time.
+			var read:float=clampf((elapsed-start)/maxf(ends[stage]+Hunt.DRAW-start,.001),0.,1.)
 			id=64+mini(23,int(read*24)) if flight<Hunt.DRAW else shooting(flight)
 		Hunt.Phase.PURSUIT:
-			if flight<Hunt.CHASE:id=shooting(flight)
-			else:
-				var dash:=smoothstep(Hunt.CHASE,1.3,flight)
-				id=floori(16*dash)%8
+			var path:PackedVector2Array=motion.route
+			var ratio:float=motion.walk
+			var heading := Way.along(path,ratio+.02)-Way.along(path,ratio-.02)
+			var face:=Pen.Face.of(heading if heading.length()>.01 else Vector2(side,0))
+			flip = false
+			id = walk_frame(face,int((elapsed-start)*12)%8,true)
 		Hunt.Phase.WRAP:
 			id = 88+mini(31,int(fraction*32))
 		Hunt.Phase.STORE:
@@ -91,18 +96,18 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			going_inside = fraction>.64
 			id = 120+mini(23,int(putting_down*24))
 	var animal := {}
-	if flight<1.17:
-		animal = Fauna.motion(a,a.arrived+elapsed*10)
-		if flight>=-.72:
+	if stage<=Hunt.Phase.WRAP:
+		# The hunted animal holds still with a paused hunter's clock.
+		animal = Fauna.motion(a,town.s.tick+(0. if b.paused else alpha))
+		if flight>=-.72 and flight<0:
 			animal.pose = Fauna.Gait.ALERT
 			animal.frame = int((flight+.72)*12)%16
 		if flight>=0:
-			animal.pos = mark.lerp(cover,smoothstep(0,1.05,flight))
+			# Shot: it lies where it stood until the hunter has gutted it.
+			animal.pos = mark
+			animal.dead = true
 			animal.flip = side<0
-			animal.pose = Fauna.Gait.RUN
-			animal.frame = int(flight*29)%16
-			animal.opacity = 1.0-smoothstep(.64,1.17,flight)
-	var leaves := smoothstep(0,.66,elapsed)*(1-smoothstep(4,5,flight))
+	var leaves := 0.
 	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":Pen.Face.of(door-store),
 		"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
@@ -115,9 +120,9 @@ static func collect(on: Node2D, objects: Array, cell: int) -> void:
 	if not working:
 		# A paused shot cannot leave a bird or an arrow in mid-air.
 		# Before the chase the animal grazes. Afterwards it is in cover.
-		if motion.flight<0.:
+		if motion.flight<0. and b.hunt.animal<on.model.s.wildlife.size():
 			motion.animal=Fauna.motion(on.model.s.wildlife[b.hunt.animal],on.model.s.tick+on.fraction)
-		else:motion.animal={}
+		elif motion.phase>Hunt.Phase.WRAP:motion.animal={}
 	if not motion.animal.is_empty():
 		var a: Dictionary = motion.animal
 		objects.append([a.pos.y,"wild",a.pos,motion.kind,a])

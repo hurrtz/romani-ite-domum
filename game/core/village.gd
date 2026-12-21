@@ -61,7 +61,6 @@ var patrons:={}
 var open_land: Dictionary
 var footprints:={}
 var paths := {}
-var crossings := {}
 var footpaths := {}
 var revision := 0
 var notices := []
@@ -84,7 +83,7 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 	assert(Options.valid(options) and (not original or options["size"]==2))
 	revealed=false
 	s = {
-		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original,grouped), "stumps": {}, "plots": {}, "regrowth": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original,grouped), "stumps": {}, "regrowth": {}, "fields": {}, "fish": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
@@ -259,14 +258,13 @@ func reindex() -> void:
 func refresh_land() -> void:
 	for plot in s.stumps.keys():
 		if s.roads.has(plot) or s.sites.has(plot):s.stumps.erase(plot)
-	crossings = Trails.crossings(s)
 	footpaths.clear()
 	open_land = {}
 	footprints=Lots.footprints(s)
 	for gate in entrances:footprints.erase(gate)
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not border.has(cell) and Lots.flag_ground(s,cell) and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not border.has(cell) and Lots.flag_ground(s,cell) and not footprints.has(cell) and not G.occupied(s,cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -397,7 +395,7 @@ func branch_point(cell: int) -> int:
 func woodland_walks(cell: int) -> Dictionary:
 	var key := [cell,"woods"]
 	if not footpaths.has(key):
-		footpaths[key] = Trails.woods(s,cell)
+		footpaths[key] = Forester.paths(s,cell)
 	return footpaths[key]
 
 func gathering_routes(cell: int, kind: String) -> Array:
@@ -415,6 +413,8 @@ func field_trips() -> Dictionary:
 		elif b.has("tending"):trips[cell]=b.tending.trail
 		elif b.has("hunt"):trips[cell]=b.hunt.trail
 		elif b.has("cutting"):trips[cell]=b.cutting.trail
+		elif b.has("farming"):trips[cell]=b.farming.trail
+		elif b.has("fishing"):trips[cell]=b.fishing.trail
 	# Cancelling a plot or clearing a lodge does not remove a route
 	# while the resident is still on it. Another job may start here.
 	for p in s.people.values():
@@ -442,8 +442,8 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 # The instrument measures the ground. Ownership, field workers in transit,
 # supply routes and requirements of individual trades are checked separately.
 func capacity(cell:int) -> int:
-	if not s.land.has(cell) or s.land[cell]!="" or s.plots.has(cell) or s.roads.has(cell) \
-		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
+	if not s.land.has(cell) or s.land[cell]!="" or s.roads.has(cell) \
+		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
 	if border.has(cell):return Blueprint.Size.NONE
 	# Terrain, neighbours and heights; a mine point takes a small mine.
@@ -472,8 +472,6 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			return "The Skylark has already launched"
 		if count("yard",false):
 			return "There is already a shipyard"
-		if G.hops(cell,G.HOME) <= int(HALL_RADIUS):
-			return "Choose a coast beyond the hall’s original reach"
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):
@@ -486,13 +484,10 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "This plot is in use"
 	if footprints.has(cell):return "Leave room for the neighbouring building"
 	if entrances.has(cell):return "Leave the building entrance clear"
-	if s.plots.has(cell):
-		return "Marked for planting"
+	if s.land[cell] == "field":
+		return "A grain field grows here"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
-	if crossings.has(cell):
-		var existing: String = s.sites[crossings[cell]].kind
-		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
 	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
 	# As in Settlers II any mine may stand on any mountain point; a mine
 	# without ore within reach idles (BQCalculator.h:66-67).
@@ -507,19 +502,10 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			var held:String=s.sites[other].kind
 			if (held in Book.GARRISONS or held=="hall") and G.hops(cell,other)<=SPACING:
 				return "Too close to another military building"
+	# Settlers II lets a hut stand anywhere its size fits; it idles while
+	# nothing is in reach. Only the trading quay needs the shore.
 	if kind in Book.COASTAL and not Lots.seaside(s, cell):
 		return "Choose a plot beside the sea"
-	if kind in ["lodge","quarry"]:
-		if gathering_routes(cell,kind).is_empty():
-			return "Needs a walk to trees within 3 plots" if kind=="lodge" else "Needs a walk to granite within 3 plots"
-	elif Book.RESOURCE.has(kind):
-		var found := false
-		for n in G.near(cell, 3.1):
-			if s.land.get(n) == Book.RESOURCE[kind]:
-				found = true
-				break
-		if not found:
-			return "Needs a grove within 3 plots" if Book.RESOURCE[kind] == "tree" else "Needs granite within 3 plots"
 	if kind in ["wharf", "light","market","inn"] and count(kind, false) > 0:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
@@ -557,9 +543,9 @@ func landing(cell:int) -> Dictionary:
 	if busy.has(cell):return {}
 	for face in Entrances.PREFERENCE:
 		var reserved:=Lots.wings(cell,Blueprint.Size.SPECIAL,face,true)
-		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.plots.has(n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
+		if reserved.any(func(n):return s.land.get(n)!="" or G.occupied(s,n) or s.roads.has(n) or s.landmarks.has(n) or busy.has(n) or footprints.has(n) or entrances.has(n)):continue
 		var flag:int=cell+face
-		if not Lots.spacing(s,flag) or footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.plots.has(flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
+		if not Lots.spacing(s,flag) or footprints.has(flag) or s.land.get(flag)!="" or G.occupied(s,flag) or s.roads.has(flag) or s.landmarks.has(flag) or busy.has(flag):continue
 		if not Lots.approach(s,cell,flag):continue
 		return {"cell":cell,"flag":flag}
 	return {}

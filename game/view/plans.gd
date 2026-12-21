@@ -61,17 +61,31 @@ func freight_line(sim,first:int,last:int) -> PackedVector2Array:
 func walks(sim, cell: int) -> Dictionary:
 	return sim.woodland_walks(cell)
 
+var hunting_key:=[]
+var hunting:={}
+# Points within the hunter's nineteen edges that he can reach in a walk
+# of fifty. Cached for the hovered plot until the board changes.
+func hunt_range(sim, cell: int) -> Dictionary:
+	var key:=[sim,sim.revision,cell]
+	if hunting_key!=key:
+		hunting_key=key
+		hunting={}
+		var area:=Trails.reach(sim.s,cell,Trails.HUNT)
+		for n in area.depth:
+			if G.hops(cell,n)<=Trails.REACH.hunter:hunting[n]=true
+	return hunting
+
 func tracks(sim, cell: int) -> Array:
-	var paths := walks(sim,cell)
+	var paths := hunt_range(sim,cell)
 	var result := []
 	for a in sim.s.wildlife:
-		if sim.sees(a.cell) and paths.has(a.cell) and not a.has("hunter") and not a.has("return_at") and sim.Wildlife.clear(sim.s,a.cell):
+		if sim.sees(a.cell) and paths.has(a.cell) and sim.Hunter.huntable(a):
 			result.append(a)
 	return result
 
 func game_trails(sim, cell: int) -> void:
 	var range_color := Color("79deda99")
-	var paths := walks(sim,cell)
+	var paths := hunt_range(sim,cell)
 	for n in paths:
 		for i in G.FAN.size():
 			var side:int=G.FAN[i]
@@ -84,27 +98,6 @@ func game_trails(sim, cell: int) -> void:
 		var pin := spot+Vector2(0,-53)
 		draw_circle(pin,13,Color("122f37eb"))
 		Pen.icon(self,"tracks",pin,20)
-
-func nursery(sim, hut: int, cell: int) -> void:
-	var paths := walks(sim,hut)
-	outline(hut,Color("ffe16d"),2.6)
-	var hint := Color("ff835c")
-	for n in paths:
-		if sim.Forester.can_order(sim,hut,n,paths).is_empty():
-			var p := pin_at(n)
-			draw_circle(p,6,Color("132e2ab2"))
-			draw_circle(p,4,Color("99ee95"))
-			if n==cell:
-				hint = Color("99ee95")
-				trace(paths[n])
-		if sim.s.plots.has(n) and sim.s.plots[n]==hut:
-			outline(n,Color("ffd35a"),1.8,true)
-			if n==cell:
-				hint = Color("ffd35a")
-		if sim.s.stumps.has(n):
-			draw_arc(pin_at(n),16,0,TAU,20,Color("f6ae66"),2)
-	if cell>=0:
-		outline(cell,hint,2.4,true)
 
 func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	# Only re-run the route searches when the board or an unlock changes.
@@ -230,15 +223,6 @@ func _draw() -> void:
 		var counts:=delivery_counts(sim.s.freight)
 		for link:Vector2i in counts:
 			draw_polyline(freight_line(sim,link.x,link.y),delivery_color(counts[link]),2)
-	for plot in sim.s.plots:
-		var b: Dictionary = sim.s.sites[sim.s.plots[plot]]
-		if b.has("tending") and b.tending.tree==plot and b.progress>=sim.Forester.times(b.tending)[0] and game.tool!="plant":
-			continue
-		var root := pin_at(plot)
-		draw_line(root,root-Vector2(0,21),Color("593445"),3.6)
-		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
-		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
-		Pen.icon(self,"sapling",root-Vector2(0,20),19)
 	var mining:bool=game.kind in sim.Geology.MINES
 	if mining:
 		for n in sim.s.sight:
@@ -251,9 +235,6 @@ func _draw() -> void:
 		if cell>=0 and sim.sees(cell):
 			var ok:bool=sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
 			outline(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
-		return
-	if game.tool=="plant":
-		nursery(sim,game.nursery,cell)
 		return
 	var planning:bool=game.tool in ["build","plots"] or game.palette
 	if planning or game.tool in ["road","marker"]:
@@ -332,11 +313,11 @@ func _draw() -> void:
 		if ok and game.kind=="hunter":
 			game_trails(sim,cell)
 		if ok and game.kind=="forester":
+			# Free meadow the forester could plant now.
 			var paths := walks(sim,cell)
 			for plot in paths:
-				if sim.s.land[plot]=="tree" or sim.s.stumps.has(plot):
-					var c := Color("ffd66c") if sim.s.stumps.has(plot) else Color("84f4a8")
-					draw_arc(pin_at(plot),22,0,TAU,25,c,2.1,true)
+				if sim.open_land.has(plot) and not sim.s.roads.has(plot):
+					draw_arc(pin_at(plot),12,0,TAU,18,Color("84f4a8"),1.6,true)
 		if ok and Book.RESOURCE.has(game.kind):
 			prospecting(prospect(sim,cell,game.kind))
 	elif game.tool == "road":
@@ -433,22 +414,27 @@ func trace(path:Array,grades:=false) -> void:
 			draw_polyline(arrow,mark,2.7,true)
 
 static func prospect(sim, cell: int, kind: String) -> Dictionary:
-	var survey := {"targets":[],"way":[],"wood":Book.RESOURCE[kind]=="tree","waiting":false}
-	if kind in ["lodge","quarry"]:
-		var trails: Array = sim.gathering_routes(cell,kind)
-		if kind=="lodge":
-			var today := Trails.paths(sim.s,cell,kind,true)
-			survey.waiting = today.is_empty()
-			if not survey.waiting:
-				trails = today
-		if not trails.is_empty():
-			survey.way = trails.front()
-		for path in trails:
-			survey.targets.append(path.back())
-	else:
-		for n in G.near(cell,Trails.RADIUS):
-			if sim.s.land.get(n)==Book.RESOURCE[kind]:
-				survey.targets.append(n)
+	var ground:String=Book.RESOURCE.get(kind,Book.NEAR_WORK.get(kind,"tree"))
+	var survey := {"targets":[],"way":[],"wood":ground=="tree","waiting":false}
+	if not Book.RESOURCE.has(kind):
+		# Bees and the gold wash need their ground within three points.
+		for ring in Trails.rings(cell,3):
+			for n in ring:
+				if sim.s.land.get(n)==ground:survey.targets.append(n)
+		return survey
+	# The hut may stand anywhere; show what lies within its reach and
+	# can be walked to today, and the nearest walk.
+	var trails: Array = Trails.paths(sim.s,cell,kind)
+	if kind=="lodge":
+		var young:=0
+		for ring in Trails.rings(cell,Trails.REACH.lodge):
+			for n in ring:
+				if sim.s.regrowth.has(n):young+=1
+		survey.waiting = trails.is_empty() and young>0
+	if not trails.is_empty():
+		survey.way = trails.front()
+	for path in trails:
+		survey.targets.append(path.back())
 	return survey
 
 func prospecting(survey: Dictionary) -> void:

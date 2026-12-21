@@ -4,71 +4,111 @@ const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Trails = preload("trails.gd")
 
+# Clear a meadow around a point so each check sets up its own ground.
+func meadow(sim, centre:int, radius:int) -> void:
+	for cell in G.near(centre,radius+1.5):
+		if cell==G.HOME or sim.s.roads.has(cell) or sim.s.sites.has(cell) or G.occupied(sim.s,cell):continue
+		sim.s.land[cell]=""
+	sim.s.regrowth.clear()
+	sim.reindex()
+
 func _init() -> void:
-	for kind in ["lodge","quarry"]:
-		var sim := Sim.new()
-		sim.begin(144,"shore")
-		# Buildings never touch each other or granite, so the trail needs a
-		# point two edges from the gatherer for the house of the detour.
-		# The walk bends: origin, near, through, bend, source.
-		var origin := G.at(-2,0)
-		var near := origin-1
-		var through := origin-2
-		var bend := through-G.SIDE-1
-		var source := bend-G.SIDE
-		# The detour south of the walk, through the door of the house.
-		var detour := [origin+G.SIDE-1,through+G.SIDE,through-1]
-		var walk := [origin,near,through,bend,source]
-		for cell in G.near(origin,Trails.RADIUS):
-			if cell!=G.HOME and not sim.s.roads.has(cell):
-				sim.s.land[cell] = "rock" if kind=="lodge" else "tree"
-		# Open water beside the two building plots blocks the walk without
-		# touching a foundation, as granite or a tree would.
-		for plot in [origin,through]:
-			for step in G.STEPS:
-				if plot+step not in walk+[origin+G.SIDE]:sim.s.land.erase(plot+step)
-		for cell in [origin,near,bend,origin+G.SIDE]:sim.s.land[cell] = ""
-		sim.s.land[source] = sim.Book.RESOURCE[kind]
-		sim.reindex()
-		assert(sim.can_build(origin,kind,false).begins_with("Needs a walk"))
-		assert(sim.gathering_routes(origin,kind).is_empty())
-		sim.s.land[through] = ""
-		sim.reindex()
-		assert(sim.gathering_routes(origin,kind)==[walk])
-		assert(sim.build(origin,kind,false,G.SIDE)=="")
-		assert(sim.build(through,"house",false).begins_with("Keep the last trail"))
-		var hut := origin+G.SIDE+1
-		sim.s.land[hut] = ""
-		sim.put(hut,"forester",true)
-		sim.reindex()
-		assert(Sim.Forester.order(sim,hut,through)=="Keep the last gathering trail open")
-		sim.s.sites.erase(hut)
-		sim.s.land.erase(hut)
-		sim.reindex()
-		if kind=="lodge":
-			sim.s.regrowth[source] = sim.s.tick
-			assert(Trails.paths(sim.s,origin,kind,true).is_empty())
-			assert(sim.gathering_routes(origin,kind)==[walk])
-			sim.s.regrowth.clear()
-		assert(sim.pave(origin,through)=="")
-		assert(sim.gathering_routes(origin,kind)==[walk])
-		assert(sim.remove_road(through)=="")
-		for cell in detour:sim.s.land[cell]=""
-		sim.reindex()
-		# A second route exists. An active worker still needs the old
-		# one for the homeward trip.
-		var b:Dictionary=sim.s.sites[origin]
-		b.ready=true
-		b.progress=.1
-		if kind=="lodge":assert(sim.Woodland.begin(sim.s,origin))
-		else:assert(sim.Granite.begin(sim,origin))
-		assert(sim.field_trips()[origin]==walk)
-		assert(sim.build(through,"house",false,G.SIDE)=="Wait for the worker to return")
-		if kind=="lodge":sim.Woodland.finish(sim,b)
-		else:sim.Granite.release(sim,b,false)
-		b.progress=0.
-		assert(sim.build(through,"house",false,G.SIDE)=="")
-		assert(sim.gathering_routes(origin,kind)==[[origin,origin+G.SIDE]+detour+[bend,source]])
-		assert(sim.can_build(bend,"house",false).begins_with("Keep the last trail"))
-	print("PASS resource access through growth, road crossings, blocked deposits and detours")
+	# Ring r holds the 6r points r edges away, as RttR searches them.
+	var centre:=G.at(3,3)
+	var all:=Trails.rings(centre,4)
+	for r in range(1,5):
+		assert(all[r].size()==6*r)
+		for n in all[r]:assert(G.hops(centre,n)==r)
+	assert(Trails.REACH=={"lodge":6,"quarry":8,"forester":6,"pier":7,"farm":2,"hunter":19})
+	assert(Trails.ticks(789)==132 and Trails.ticks(20)==3)
+
+	var sim := Sim.new()
+	sim.begin(144,"shore")
+	var origin := G.at(-3,0)
+	meadow(sim,origin,9)
+	# Any hut may stand where its size fits, with or without work nearby.
+	assert(sim.can_build(origin,"lodge",false)=="")
+	assert(sim.can_build(origin,"quarry",false)=="")
+	assert(sim.gathering_routes(origin,"lodge").is_empty())
+	sim.put(origin,"lodge",true,true,G.SIDE)
+	sim.reindex()
+
+	# People walk through trees; granite stops them (PathConditionHuman).
+	var far:=G.at(-3,-4)
+	sim.s.land[far]="tree"
+	var wall:=[]
+	for n in Trails.rings(far,1)[1]:
+		wall.append(n)
+		sim.s.land[n]="rock"
+	sim.footpaths.clear()
+	assert(Trails.walk(sim.s,origin,far,Trails.OUT).is_empty())
+	sim.s.land[wall[0]]="tree"
+	var through:=Trails.walk(sim.s,origin,far,Trails.OUT)
+	assert(through.size()>=2 and through.back()==far and wall[0] in through)
+	assert(through.size()-1==G.hops(origin,far) or wall[0] in through)
+	for n in wall:sim.s.land[n]=""
+
+	# The woodcutter takes the nearest ring with a tree and the next one,
+	# never a farther tree while a nearer one stands.
+	var near_tree:=G.at(-3,2)
+	var next_tree:=G.at(-6,0)
+	var distant:=G.at(-3,5)
+	for n in [near_tree,next_tree,distant]:sim.s.land[n]="tree"
+	sim.reindex()
+	var picked:={}
+	for tick in 60:
+		sim.s.tick=1000+tick
+		var walk:Array=Trails.choose(sim.s,origin,"lodge",Trails.resource(sim.s,"lodge"))
+		assert(walk.front()==origin)
+		picked[walk.back()]=true
+	assert(picked.has(near_tree) and picked.has(next_tree) and not picked.has(distant) and not picked.has(far))
+	# Same tick, same seed: the same choice.
+	sim.s.tick=1234
+	assert(Trails.choose(sim.s,origin,"lodge",Trails.resource(sim.s,"lodge"))==Trails.choose(sim.s,origin,"lodge",Trails.resource(sim.s,"lodge")))
+	# A growing tree is not felled.
+	sim.s.regrowth[near_tree]=sim.s.tick
+	sim.s.regrowth[next_tree]=sim.s.tick
+	for tick in 20:
+		sim.s.tick=2000+tick
+		assert(Trails.choose(sim.s,origin,"lodge",Trails.resource(sim.s,"lodge")).back() in [distant,far])
+	sim.s.regrowth.clear()
+
+	# The stonemason keeps to the nearest ring with granite.
+	var quarry:=G.at(4,-3)
+	meadow(sim,quarry,9)
+	sim.put(quarry,"quarry",true,true,G.SIDE)
+	var close:=G.at(6,-3)
+	var further:=G.at(4,3)
+	for n in [close,further]:sim.s.land[n]="rock"
+	sim.reindex()
+	for tick in 20:
+		sim.s.tick=3000+tick
+		assert(Trails.choose(sim.s,quarry,"quarry",Trails.resource(sim.s,"quarry")).back()==close)
+	# Granite beyond eight edges is out of reach.
+	sim.s.land[close]=""
+	sim.s.land[further]=""
+	var outside:=G.at(4,6)
+	sim.s.land[outside]="rock"
+	sim.reindex()
+	assert(G.hops(quarry,outside)>Trails.REACH.quarry)
+	assert(Trails.paths(sim.s,quarry,"quarry").is_empty())
+	sim.s.land[outside]=""
+	sim.s.land[further]="rock"
+	sim.reindex()
+
+	# A worker out on his walk keeps it clear until he is back.
+	sim.footpaths.clear()
+	var b:Dictionary=sim.s.sites[quarry]
+	b.ready=true
+	b.progress=.1
+	b.rest_until=0
+	assert(sim.Granite.begin(sim,quarry))
+	var trail:Array=sim.field_trips()[quarry]
+	assert(trail.front()==quarry and trail.back()==further)
+	var middle:int=trail[trail.size()/2]
+	assert(sim.build(middle,"well",false)=="Wait for the worker to return")
+	sim.Granite.release(sim,b,false)
+	b.progress=0.
+	assert(not sim.field_trips().has(quarry))
+	print("PASS RttR reach, rings, random nearest choice, walks through trees, granite blocks")
 	quit()

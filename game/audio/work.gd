@@ -100,8 +100,6 @@ const SOUNDS := {
 	"fold":[["fleece",.39],["scrape",.59]],
 	"loom":[["cloth",.12,1.12,.87]],
 	"mill":[["mill",.18,1.48,.9]],
-	"farm":[["cloth",.36,1.9,.61]],
-	"pier":[["water",.38],["water",.535]],
 	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.82],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
 	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
@@ -234,20 +232,30 @@ static func work(town, cell: int, old: float) -> String:
 			return "leaves"
 		if crossed(old,b.progress,times[1]+town.Hunter.RELEASE):
 			return "bow"
-		if crossed(old,b.progress,times[1]+.55):
-			return "flush"
 		if crossed(old,b.progress,times[2]+.82):
 			return "cloth"
 		if crossed(old,b.progress,times[4]+.68):
 			return "flag"
 	if b.has("tending"):
 		var stages: Array = town.Forester.times(b.tending)
-		if crossed(old,b.progress,stages[0]+.39) or crossed(old,b.progress,stages[0]+1.19):
+		# 26 GF digging, 20 planting, 20 watering (JobConsts.cpp:22).
+		if crossed(old,b.progress,stages[0]+.06) or crossed(old,b.progress,stages[0]+.28):
 			return "dig"
-		if crossed(old,b.progress,stages[1]+.88):
+		if crossed(old,b.progress,stages[1]+.12):
 			return "rake"
-		if crossed(old,b.progress,stages[2]+.42):
+		if crossed(old,b.progress,stages[2]+.12):
 			return "water"
+	if b.has("farming"):
+		var field: Array = town.Fields.times(b.farming)
+		if crossed(old,b.progress,field[0]+.25):
+			return "rake" if b.farming.sow else "cloth"
+		return ""
+	if b.has("fishing"):
+		var cast: Array = town.Fishery.times(b.fishing)
+		if crossed(old,b.progress,cast[0]+.3) or b.fishing.caught and crossed(old,b.progress,cast[1]-.25):
+			return "water"
+		return ""
+	if b.kind in ["farm","pier"]:return ""
 	if b.kind in Berths.JOBS:return waterfront(town,b,old)
 	if not SOUNDS.has(b.kind):
 		return ""

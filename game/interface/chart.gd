@@ -517,17 +517,17 @@ func detail(on,p: Vector2) -> void:
 			Pen.Frames.draw(on,Pen.NATURE,15,spot.get_center(),1.55)
 		status = "In the wild" if not sim.territory.has(pin) else "Within your lands"
 		if feature=="rock":
-			description = "%d stone blocks left. A stonecutter can work this outcrop from up to three plots away. The final block clears the ground."%sim.Granite.left(s,pin)
+			description = "%d stone blocks left. A stonecutter can work this outcrop from up to eight points away. The final block clears the ground."%sim.Granite.left(s,pin)
 		elif feature=="tree":
 			var form := Grove.form(s,pin)
 			var art := form+Grove.MODELS if s.stumps.has(pin) else form
 			var bounds := Pen.Frames.bounds(Grove.STANDING,art)
 			var factor := minf(1.7,(spot.size.y-16)*2/bounds.size.y)
-			description = "Woodcutters can reach trees from up to three plots away. Bees also thrive near woodland."
+			description = "Woodcutters can reach trees from up to six points away."
 			if s.stumps.has(pin):
 				var hut: int = sim.Forester.coverage(sim,[pin]).hut
 				status = "Clearing"
-				description = "You can build on this clearing. A forester can also plant a sapling within five plots of the hut."
+				description = "You can build on this clearing. A forester can also plant a sapling within six points of the hut."
 				if hut>=0:
 					description = "This plot is free for construction. A nearby forester can also plant and water a new tree."
 				if not on.game.watching:

@@ -55,12 +55,12 @@ static func advice(town, step: Dictionary) -> Array:
 		"road":return ["Road missing","Connect "+site+" to the Hall. Carriers need a continuous road.",label,visit]
 		"assembly":return ["Site under construction","This supplier has its materials. The building crew must finish before production starts.",label,visit]
 		"crew":return ["Waiting for staff","Open the crew list to check who is travelling and which tools the job needs.",label,visit]
-		"wildlife":return ["Waiting for game","The hunter needs a deer or hare within five plots. Give the local animals time to return or try another clearing.",label,visit]
+		"wildlife":return ["Waiting for game","The hunter needs a deer or hare within nineteen points. Animals come out of the woods; roads frighten them away.",label,visit]
 		"granite":return ["No granite left","No outcrop is in reach. Build stonecutters near another outcrop or import stone through the Hall.","Plan stonecutters","choose/quarry"]
-		"trees":return ["Waiting for timber","No mature tree is free. Newly planted saplings take 32 seconds to grow.",label,visit]
+		"trees":return ["Waiting for timber","No mature tree is free. Newly planted saplings take 42 seconds to grow.",label,visit]
 		"forester":
 			if step.hut<0:
-				return ["No one is replanting","A forester can use clearings within five plots of the hut.","Plan a forester’s hut","choose/forester"]
+				return ["No one is replanting","A forester plants on free meadow within six points of the hut.","Plan a forester’s hut","choose/forester"]
 			return ["No one is replanting","Check the hut serving the grove. The forester needs a finished, connected workplace and permission to work.","Visit forester","inspect/%d"%step.hut]
 		"full":
 			return ["Waiting for pickup","The "+Book.GOODS[step.rack].to_lower()+" rack is full. Work can resume when a carrier collects a load. Check the road for delays.","Check deliveries","stock/"+step.rack]

@@ -17,11 +17,13 @@ static func seaward(s:Dictionary, cell: int) -> Vector2:
 
 static func harbour(s:Dictionary) -> Dictionary:
 	# Berths keep a stable order even if the player adds a neighbouring yard.
+	# The fisher fishes from the shore as in Settlers II; his hut has no
+	# berth of its own.
 	var lanes := {}
 	for cell in s.sites:
 		var kind: String = s.sites[cell].kind
-		if kind in ["pier","wharf","yard"]:
-			lanes[cell] = channel(s,cell,kind == "pier",lanes)
+		if kind in JOBS:
+			lanes[cell] = channel(s,cell,false,lanes)
 	return lanes
 
 static func clearance(s:Dictionary, origin: Vector2, dest: Vector2, small: bool, lanes: Dictionary) -> float:
@@ -101,7 +103,7 @@ static func survey(s:Dictionary,turn:=0) -> Dictionary:
 	var key:=[turn,s.seed,G.Options.chart(s),s.options.get("landscape",0)]
 	for cell in s.sites:
 		var kind:String=s.sites[cell].kind
-		if kind=="pier" or kind in JOBS:key.append(Vector2i(cell,JOBS.find(kind)))
+		if kind in JOBS:key.append(Vector2i(cell,JOBS.find(kind)))
 	if _surveys.has(key):return _surveys[key]
 	var lanes:=harbour(s)
 	if turn:

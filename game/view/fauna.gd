@@ -13,6 +13,10 @@ static func motion(a: Dictionary, tick: float) -> Dictionary:
 	var start := Herd.ground(a,a.from,Lens.turn)
 	var dest := Herd.ground(a,a.cell,Lens.turn)
 	var flip: bool = start.x>dest.x or (start==dest and a.home%2==1)
+	if a.has("dead"):
+		# A carcass lies for 300 GF, then fades (RttR noAnimal::Die).
+		var gone:=clampf((tick-a.dead)/float(Herd.CARCASS),0.,1.)
+		return {"pos":dest,"flip":flip,"pose":Gait.ALERT,"frame":0,"dead":true,"opacity":1.-smoothstep(.7,1.,gone)}
 	if tick<a.arrived and a.arrived>a.left:
 		var step := clampf((tick-a.left)/(a.arrived-a.left),0,1)
 		var walk := start.lerp(dest,step)
@@ -39,6 +43,10 @@ static func draw(on: Node2D, kind: int, anim: Dictionary) -> void:
 	var p: Vector2 = anim.pos
 	var row:int=12+kind if anim.get("away",false) else 4*kind+anim.pose
 	var src := Rect2(Vector2(anim.frame,row)*SIZE*2.,SIZE*2.)
-	Frames.transform(on,p.round(),0.0,Vector2(-1 if anim.flip else 1,1)*Frames.scale(on))
+	var tilt:=0.
+	if anim.get("dead",false):
+		tilt=(-1. if anim.flip else 1.)*PI*.5
+		p+=Vector2(0,-6)
+	Frames.transform(on,p.round(),tilt,Vector2(-1 if anim.flip else 1,1)*Frames.scale(on))
 	on.draw_texture_rect_region(GAME,Rect2(Vector2(-40,-62),SIZE),src,Color(1,1,1,anim.get("opacity",1.0)))
 	Frames.transform(on,Vector2.ZERO)
