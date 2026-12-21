@@ -158,7 +158,9 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	if not s.get("dens",{}) is Dictionary:return false
 	for den in s.get("dens",{}):
-		if not den is int or not s.dens[den] is int or s.land.get(den)!="tree":return false
+		# A den whose tree was felled, burnt or built over is dropped
+		# when it is next due.
+		if not den is int or not s.dens[den] is int or not s.land.has(den):return false
 	var occupied := {}
 	for a in s.wildlife:
 		if not a is Dictionary:

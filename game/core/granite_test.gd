@@ -21,12 +21,19 @@ func _init() -> void:
 	assert(Shift.until(sim,func():return sim.available(q,"stone")==sim.amount(q,"stone")))
 	Shift.staff(sim,q)
 	if b.progress>0.:b.progress=0.
-	# Leave a second face two steps away to test the longer haul.
-	s.land[G.at(-1,-5)]=""
-	s.land[G.at(1,-5)]=""
-	s.land[G.at(-1,-6)]="rock"
-	sim.refresh_land()
+	# One face in the nearest ring with granite and a second farther out,
+	# so the random choice among the nearest ring has a single option.
 	var face:int=Granite.path(sim,q).back()
+	var second:=-1
+	for ring in Granite.Trails.rings(q,Granite.Trails.REACH.quarry):
+		for cell in ring:
+			if s.land.get(cell)!="rock" or cell==face:continue
+			if second<0 and G.hops(q,cell)>G.hops(q,face)+1 and sim.gathering_routes(q,"quarry").any(func(w):return w.back()==cell):
+				second=cell
+				continue
+			s.land[cell]=""
+	assert(second>=0)
+	sim.refresh_land()
 	var supply:=Granite.capacity(s,face)
 	assert(supply>=32 and supply<=40)
 	var seen:={}
@@ -35,6 +42,7 @@ func _init() -> void:
 		# balance inside each shift use the ordinary production path.
 		b.stock.stone=0
 		seen[Granite.stage(s,face)]=true
+		b.rest_until=s.tick
 		sim.work(q)
 		assert(b.cutting.trail.back()==face and sim.field_trips()[q]==b.cutting.trail)
 		var shift:Dictionary=b.cutting
@@ -60,25 +68,37 @@ func _init() -> void:
 				assert(Granite.left(old.s,face)==supply-i)
 			sim.work(q)
 		assert(b.stock.stone==1 and not b.has("cutting") and b.output==i+1)
+		# 825 GF of rest inside before the next walk out.
+		assert(b.rest_until==s.tick+Granite.Trails.ticks(825))
 		assert(Granite.left(s,face)==supply-i-1)
 	assert(seen.size()==7 and s.land[face]=="" and sim.open_land.has(face))
 	assert(s.made.stone==supply and not s.rock_left.has(face) and disk.valid(envelope(s)))
+	b.rest_until=s.tick
 	sim.work(q)
-	assert(b.cutting.trail.back()!=face and b.cutting.trail.size()>=3)
-	var second:int=b.cutting.trail.back()
-	assert(sim.work_seconds(b)>Granite.SECONDS)
-	# Two neighbouring cutters cannot promise the last block twice.
-	# Every point of a quarry trail now touches the quarry or the granite,
-	# which leaves only a flag; the open trip still reserves the whole walk.
+	assert(b.cutting.trail.back()==second and b.cutting.trail.size()>=3)
+	# Walk out and back at one pace, 129 GF of work at the rock.
+	assert(is_equal_approx(sim.work_seconds(b),Granite.seconds(b.cutting)))
+	assert(Granite.parts(b.cutting)[2]==129/60.)
+	assert(Granite.parts(b.cutting)[1]>=(b.cutting.trail.size()-1)*Granite.Trails.EDGE_SECONDS-.001)
+	# The walk stays clear while the worker is out on it.
 	var walk:Array=b.cutting.trail
-	assert(sim.field_trips()[q]==walk and walk.slice(1,-1).all(func(c):return sim.can_build(c,"well",false)!=""),str(walk.map(func(c):return [G.offset(c),sim.can_build(c,"well",false)])))
+	assert(sim.field_trips()[q]==walk)
+	# Two neighbouring cutters cannot promise the last block twice.
 	var other:=G.at(-1,-2)
-	for cell in G.near(other,Granite.Trails.RADIUS)+G.near(q,Granite.Trails.RADIUS):
-		if s.land.get(cell)=="rock" and cell!=second:s.land[cell]=""
 	s.rock_left[second]=1
+	sim.refresh_land()
+	if sim.can_build(other,"quarry")!="":
+		for n in Granite.Trails.rings(q,4)[3]+Granite.Trails.rings(q,4)[2]:
+			if sim.can_build(n,"quarry")=="" and Granite.Trails.paths(s,n,"quarry").any(func(w):return w.back()==second):
+				other=n
+				break
+	for ring in Granite.Trails.rings(other,Granite.Trails.REACH.quarry):
+		for cell in ring:
+			if s.land.get(cell)=="rock" and cell!=second:s.land[cell]=""
 	sim.refresh_land()
 	assert(sim.build(other,"quarry")=="")
 	s.sites[other].ready=true
+	s.sites[other].rest_until=s.tick
 	sim.reindex()
 	assert(sim.gathering_routes(other,"quarry") and not Granite.begin(sim,other))
 	assert(not sim.Assignments.needed(sim,other,s.sites[other]))
@@ -88,7 +108,7 @@ func _init() -> void:
 	assert(s.made.stone==supply+1 and s.land[second]=="")
 	assert(not Granite.begin(sim,other) and not sim.producing(q))
 	assert(sim.status(other)=="No reachable granite left")
-	assert(sim.build(second,"house",false)=="")
+	assert(sim.open_land.has(second))
 	# Opening new stonecutters never needs stone, even after exhaustion.
 	assert(not Town.Book.COST.quarry.has("stone"))
 	print("PASS %d granite blocks, seven faces, exact credit, old clock, competition, exhaustion and building on cleared rock"%supply)

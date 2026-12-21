@@ -49,7 +49,7 @@ static func admit(s: Dictionary) -> void:
 			b.erase("boxed")
 
 static func valid(s: Dictionary) -> bool:
-	if not s.get("plots") is Dictionary or not s.get("markers") is Dictionary:return false
+	if not s.get("markers") is Dictionary:return false
 	for site in s.sites:
 		var b: Dictionary=s.sites[site]
 		if not b.get("facing") is int or b.facing not in G.STEPS:return false

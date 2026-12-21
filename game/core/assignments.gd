@@ -83,7 +83,7 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		return true
 	match b.kind:
 		"quarry":
-			return not town.Granite.path(town,cell).is_empty()
+			return b.has("cutting") or not town.Granite.available(town,cell).is_empty()
 		"lodge":
 			return b.has("harvest") or not town.Woodland.choose(town.s,cell).is_empty()
 		"forester":

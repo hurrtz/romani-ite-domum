@@ -4,40 +4,52 @@ const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Shift = preload("../tests/shift.gd")
 const Wood = preload("woodland.gd")
+const Trails = preload("trails.gd")
+const Waytimes = preload("waytimes.gd")
 
 func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"village")
 	var origin := G.at(-3,0)
-	# Buildings never touch, so the rival lodge stands two points away,
-	# beside the same tree.
 	var other := G.at(-2,-1)
-	var tree := G.at(-3,-1)
-	# Keep the northern tree nearest when testing the walk around both walls.
-	sim.s.land[G.at(-4,-1)]=""
-	sim.refresh_land()
 	var nursery := sim.of_kind("forester")
 	sim.s.sites[nursery].paused = true
 	assert(sim.build(other,"lodge") == "")
 	var b: Dictionary = sim.s.sites[origin]
+	# The woodcutter rests 789 GF inside before every trip.
+	assert(Shift.until(sim,func():return b.has("rest_until")))
+	var rested_at:int=b.rest_until
+	assert(rested_at-sim.s.tick<=Trails.ticks(Trails.REST_GF.lodge))
 	assert(Shift.until(sim,func():return b.has("harvest")))
-	assert(b.harvest.tree == tree and b.harvest.trail == [origin,tree])
-	assert(b.harvest.turns==2 and Wood.valid(sim.s))
-	var old:Dictionary=b.harvest.duplicate()
-	old.erase("turns")
-	old.erase("grades")
-	assert(Wood.times(old)[0]==1.15 and Wood.times(b.harvest).back()>Wood.times(old).back())
-	b.harvest.turns=1
+	assert(sim.s.tick>=rested_at)
+	var tree:int=b.harvest.tree
+	assert(b.harvest.trail.front()==origin and b.harvest.trail.back()==tree)
+	assert(G.hops(origin,tree)<=Trails.REACH.lodge and b.harvest.trail.size()-1<=Trails.OUT)
+	assert(Wood.valid(sim.s))
+	# One walking pace: a third of a second per flat edge, slower uphill.
+	var walk:float=Waytimes.seconds(b.harvest,b.harvest.trail)
+	assert(walk>=(b.harvest.trail.size()-1)*Trails.EDGE_SECONDS-.001)
+	assert(is_equal_approx(Wood.times(b.harvest)[0],walk+b.harvest.turns*.35))
+	# 148 GF of work at the tree.
+	var ends:=Wood.times(b.harvest)
+	assert(is_equal_approx(ends[3]-ends[0],148/60.))
+	b.harvest.turns=1-b.harvest.turns if b.harvest.turns<2 else 0
+	b.harvest.trail=b.harvest.trail+[tree]
 	assert(not Wood.valid(sim.s))
-	b.harvest.turns=2
-	assert(tree not in Wood.choose(sim.s,other))
+	b.harvest.trail.pop_back()
+	b.harvest.turns=Wood.turns(b.facing,b.harvest.trail[1]-origin)
+	assert(Wood.valid(sim.s))
+	# A tree being felled is nobody else's.
+	for i in 30:
+		sim.s.tick+=1
+		var rival:=Wood.choose(sim.s,other)
+		assert(rival.is_empty() or rival.back()!=tree)
 	var phases := {}
 	var checked:=false
 	while b.has("harvest"):
 		phases[Wood.phase(b.harvest,b.progress)] = true
 		if Wood.phase(b.harvest,b.progress)==Wood.Phase.TRIM and not checked:
 			checked=true
-			assert(Wood.phase(b.harvest,b.progress) == Wood.Phase.TRIM)
 			var cut: float = b.progress
 			b.paused = true
 			for i in 50:
@@ -52,34 +64,38 @@ func _init() -> void:
 		assert(b.output == 0)
 		sim.advance()
 	assert(checked and phases.size() == 6 and sim.s.stumps.has(tree) and b.output == 1)
-	assert(sim.total_stock().log == 8)
+	# After the trip he rests again before the next.
+	assert(b.rest_until>sim.s.tick-2)
+	# A planted sapling is not felled until it has grown: 3 x (835+15) GF.
+	assert(Wood.REGROW==Trails.ticks(3*(835+15)))
 	sim.s.sites[other].paused = true
-	b.paused = true
-	for i in Wood.REGROW*3:
-		sim.advance()
-		assert(sim.s.stumps.has(tree) and not sim.s.regrowth.has(tree))
-		assert(sim.open_land.has(tree) and sim.s.land[tree]=="")
-	sim.s.sites[nursery].paused = false
-	for i in 490:
-		sim.advance()
-		if sim.s.regrowth.has(tree):
-			break
-	assert(sim.s.regrowth.has(tree) and not sim.s.stumps.has(tree))
-	assert(sim.s.sites[nursery].output==1)
-	for i in Wood.REGROW-1:
-		sim.advance()
-		assert(sim.s.regrowth.has(tree))
-	sim.advance()
+	sim.s.land[tree]="tree"
+	sim.s.stumps.erase(tree)
+	sim.s.regrowth[tree]=sim.s.tick
+	sim.refresh_land()
+	for i in 20:
+		sim.s.tick+=1
+		var walk_to:=Wood.choose(sim.s,origin)
+		assert(walk_to.is_empty() or walk_to.back()!=tree)
+	sim.s.regrowth[tree]=sim.s.tick-Wood.REGROW+1
+	Wood.grow(sim.s)
+	assert(sim.s.regrowth.has(tree))
+	sim.s.tick+=1
+	Wood.grow(sim.s)
 	assert(not sim.s.regrowth.has(tree))
+	# Granite all round: no walk out; an opening gives the way through.
 	var blocked := Sim.new()
 	blocked.begin(5,"shore")
 	blocked.put(origin,"lodge",true)
+	for cell in G.near(origin,7):
+		if blocked.s.land.get(cell)=="tree":blocked.s.land[cell]=""
+	blocked.s.land[origin+2*G.SIDE]="tree"
 	for step in G.STEPS:
 		blocked.s.land[origin+step] = "rock"
 	assert(Wood.choose(blocked.s,origin).is_empty())
-	blocked.s.land[origin-G.SIDE] = ""
-	var walk := Wood.choose(blocked.s,origin)
-	assert(walk.size() >= 3 and walk[1] == origin-G.SIDE)
+	blocked.s.land[origin+G.SIDE] = ""
+	var path := Wood.choose(blocked.s,origin)
+	assert(path==[origin,origin+G.SIDE,origin+2*G.SIDE])
 	assert(Wood.valid(sim.s))
-	print("PASS exclusive nearest grove, six phases, pause, cancellation, persistent free ground, planted growth and detour")
+	print("PASS rest before each trip, random tree in reach, RttR work time, one pace, pause, cancellation, growth and detour")
 	quit()

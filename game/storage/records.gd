@@ -111,7 +111,7 @@ static func base(s: Variant) -> bool:
 	if not s.get("carriers") is Array or not s.get("paving",{}) is Dictionary:
 		return false
 	for cell in s.land:
-		if not cell is int or cell<G.SIDE or cell>=G.COUNT-G.SIDE or cell%G.SIDE in [0,G.SIDE-1] or s.land[cell] not in ["","rock","tree"]:
+		if not cell is int or cell<G.SIDE or cell>=G.COUNT-G.SIDE or cell%G.SIDE in [0,G.SIDE-1] or s.land[cell] not in ["","rock","tree","field"]:
 			return false
 	# Buildings and planting change a plot's contents. Their locations
 	# survive a reload only if the chart still shows the same dry land.

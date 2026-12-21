@@ -33,49 +33,40 @@ func _init() -> void:
 	assert(disk.valid(old) and old.state.stumps[cut]==sim.s.tick)
 	old.state.land[cut]="tree"
 	assert(not disk.valid(old))
-	for use in ["road","house","woodland"]:
+	for use in ["road","house","meadow"]:
 		var other:=Town.new()
 		other.restore(sim.s.duplicate(true))
 		match use:
 			"road":assert(other.pave(G.at(-3,1),cut)=="")
 			"house":assert(other.build(cut,"house")=="")
-			"woodland":
-				for i in Trees.CLEAR_FOR-1:
+			"meadow":
+				# A stump is ordinary meadow: no grace period, no claim.
+				other.s.sites[hut].paused=true
+				for i in 300:
 					other.advance()
-					assert(other.open_land.has(cut) and not other.s.plots.has(cut))
-				assert(Shift.until(other,func():return other.s.regrowth.has(cut)))
-				assert(other.s.cultivated.has(cut) and not other.s.stumps.has(cut))
+					assert(other.open_land.has(cut) and other.s.land[cut]=="")
+				assert(other.can_build(cut,"house")=="" or other.can_build(cut,"house")=="Wait for the worker to return")
 				assert(disk.valid(envelope(other.s)))
 				continue
 		assert(not other.s.stumps.has(cut))
-		for i in Trees.CLEAR_FOR*3:
+		for i in 300:
 			other.advance()
-			assert(other.s.land[cut]=="" and not other.s.plots.has(cut))
+			assert(other.s.land[cut]=="")
 		assert(disk.valid(envelope(other.s)))
 		if use=="road":assert(other.s.roads.has(cut))
-		else:assert(other.s.sites[cut].ready)
-	# Plant without stumps or a single manually marked plot. The
-	# automatic grove has a limit, even with ample room and time.
+		else:assert(Shift.until(other,func():return other.s.sites[cut].ready))
+	# The forester keeps planting free meadow, one sapling per point,
+	# without stumps and without any marked plot.
 	sim.begin(144,"village")
 	sim.s.sites[lodge].paused=true
 	var b:Dictionary=sim.s.sites[hut]
-	assert(Shift.until(sim,func():return b.has("tending")))
-	var chosen:int=b.tending.tree
-	assert(sim.s.plots.get(chosen)==hut and sim.can_build(chosen,"house")=="Marked for planting")
-	assert(sim.s.land[chosen]=="" and sim.s.stumps.is_empty())
-	assert(Trees.cancel(sim,chosen)=="")
-	assert(sim.open_land.has(chosen))
-	assert(Shift.until(sim,func():return b.output==Trees.NEW_GROVE,2400))
-	for i in 720:sim.advance()
-	assert(sim.s.cultivated.size()==Trees.NEW_GROVE and b.output==Trees.NEW_GROVE)
-	assert(sim.open_land.has(chosen))
-	b.planting=Trees.Policy.MARKED
-	assert(Trees.order(sim,hut,chosen)=="")
-	assert(Shift.until(sim,func():return sim.s.land[chosen]=="tree"))
-	assert(b.output==Trees.NEW_GROVE+1)
+	assert(Shift.until(sim,func():return b.output==4,2400))
+	assert(sim.s.stumps.is_empty() and sim.s.regrowth.size()>=4)
+	for plot in sim.s.regrowth:
+		assert(sim.s.land[plot]=="tree" and G.hops(hut,plot)<=Trees.RADIUS)
 	var record:=envelope(sim.s)
 	assert(disk.valid(record))
-	record.state.cultivated[G.HOME]=true
+	record.state.regrowth[G.HOME]=0
 	assert(not disk.valid(record))
-	print("PASS felled plots accept roads and occupied homes, 45 s grace, V8 clearance, bounded automatic groves and explicit orders")
+	print("PASS felled plots accept roads and occupied homes, stumps are plain meadow, the forester keeps planting free points")
 	quit()
