@@ -17,7 +17,7 @@ const NOTES := [
 	"Select any plot. The cream rectangle is your view. Gold lines trace the border.",
 	"Orange marks shortages. Red means no road. Gold is construction and lilac is paused.",
 	"Mint roads are quiet. Orange is busy. Dots mark flags and gold rings mark donkey routes.",
-	"Select a garrison to see its reach. Empty beds can extend the line as guards arrive."
+	"Select a garrison to see its reach. The first guard to arrive claims all of it."
 ]
 var box := Rect2()
 var layer := TOWNS
@@ -227,12 +227,12 @@ func reach(on,cell: int) -> void:
 	var present := Guard.roster(sim.s,cell).size()
 	var now := Guard.radius(b.kind,present)
 	var total := Guard.radius(b.kind,Book.GARRISONS[b.kind].capacity)
-	for n in G.near(cell,total):
+	for n in G.within(cell,total):
 		if not sim.s.land.has(n):
 			continue
 		var point := Paper.pos(box,n,extent,focus)
 		if not box.grow(-4).has_point(point):continue
-		var dist := G.distance(cell,n)
+		var dist := G.hops(cell,n)
 		var full := dist>now
 		on.draw_circle(point,2.1 if full else 2.7,on.INK)
 		on.draw_circle(point,1.3 if full else 1.9,on.GOLD if full else on.MINT)
@@ -449,7 +449,7 @@ func detail(on,p: Vector2) -> void:
 		if b.has("beds") and b.ready and not b.closing:
 			var count := Guard.roster(s,pin).size()
 			var max_staff: int = Book.GARRISONS[b.kind].capacity
-			description = "%d of %s present. At full strength the border reaches %.1f plots." % [count,Book.numbered(max_staff,"guard"),Guard.radius(b.kind,max_staff)]
+			description = "%d of %s present. From the first guard on the border reaches %d plots." % [count,Book.numbered(max_staff,"guard"),Guard.radius(b.kind,max_staff)]
 			if not on.game.watching:
 				command = "staffing"
 				action = "Staffing and ranks"

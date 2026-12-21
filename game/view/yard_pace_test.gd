@@ -43,13 +43,21 @@ func check(s:Dictionary,cell:int,seat:int,back:bool) -> void:
 func interrupted() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
-	# The nearest plot of the prepared village that takes a well.
-	var site:=G.at(-2,-2)
-	assert(sim.build(site,"well")=="")
+	# The nearest plot of the prepared village where a mill needs levelling.
+	var site:=-1
+	var order:Array=sim.open_land.keys()
+	order.sort_custom(func(a,z):return G.distance_squared(a,G.HOME)<G.distance_squared(z,G.HOME))
+	for cell in order:
+		if sim.can_build(cell,"mill")!="":continue
+		var link:Array=Town.Entrances.plan(sim,cell,true,Town.Entrances.AUTO,"mill")
+		if Town.Blueprint.uneven(sim.s,cell,"mill",link[1]-cell):
+			site=cell
+			break
+	assert(site>=0 and sim.build(site,"mill")=="")
 	var b:Dictionary=sim.s.sites[site]
 	assert(preload("../tests/shift.gd").until(sim,func():return b.progress>=1.2))
 	var p:Dictionary=sim.s.people[b.crew[0]]
-	var dig:Vector2=G.pos(site)+Town.Relief.surveyor(Town.Blueprint.grade("well"),b.progress).foot
+	var dig:Vector2=G.pos(site)+Town.Relief.surveyor(b.progress,b.facing).foot
 	b.paused=true
 	Town.Assignments.release(sim,b)
 	assert(p.phase=="back" and E.locate(sim.s,p,0.).is_equal_approx(dig))

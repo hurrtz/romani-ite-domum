@@ -39,6 +39,7 @@ static func blocks(s: Dictionary, cell: int) -> bool:
 
 # Reserve each site on a meadow within reach of an initial garrison.
 # Vary the bearings without changing the map's terrain or random stream.
+# Claims count edges (a hexagon), so reach is measured in edges too.
 static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> void:
 	s.mission = {}
 	s.landmarks = {}
@@ -51,10 +52,10 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 	for cell in s.land:
 		if s.land[cell] != "" or s.sites.has(cell):
 			continue
-		var distance := G.distance(cell)
+		var distance := G.hops(cell,G.HOME)
 		if distance <= hall_radius:
 			ground[cell] = true
-		elif not s.roads.has(cell) and distance >= hall_radius+.5 and distance < hall_radius+6.5 and not G.coast(s.land,cell):
+		elif not s.roads.has(cell) and distance > hall_radius and distance <= hall_radius+6 and not G.coast(s.land,cell):
 			targets.append(cell)
 	var near := G.connected(ground)
 	# New charts ask the real site rules (inside the border, four edges
@@ -122,7 +123,7 @@ static func shortfall(cell:int, garrisons:Dictionary) -> float:
 	for kind in garrisons:
 		var reach := Watch.radius(kind,Watch.Book.GARRISONS[kind].capacity)
 		for site in garrisons[kind]:
-			best = minf(best,G.distance(cell,site)-reach)
+			best = minf(best,G.hops(cell,site)-reach)
 	return best
 
 static func discover(town) -> Dictionary:
@@ -152,7 +153,7 @@ static func posts(town, cell: int) -> Array:
 		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(site):
 			continue
 		var squad := Watch.roster(town.s,site)
-		if G.distance(cell,site) <= Watch.radius(b.kind,squad.size()):
+		if G.hops(cell,site) <= Watch.radius(b.kind,squad.size()):
 			choices.append(site)
 	return choices
 
@@ -163,7 +164,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		var b: Dictionary = town.s.sites[site]
 		if b.has("captor") or not b.has("beds") or b.closing:
 			continue
-		var distance := G.distance(cell,site)
+		var distance := G.hops(cell,site)
 		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
@@ -178,7 +179,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		var best := INF
 		var plan := {}
 		for site in town.open_land:
-			var distance := G.distance(cell,site)
+			var distance := G.hops(cell,site)
 			if distance > Watch.radius(kind,town.Book.GARRISONS[kind].capacity):
 				continue
 			if town.can_build(site,kind,false) != "":

@@ -31,7 +31,7 @@ static func suggest(town) -> Dictionary:
 		if flag>=0:
 			return {"kind":"yard","cell":cell,"placed":false,"flag":flag}
 	# Push the claim toward the nearest shore that takes a shipyard: a
-	# post where a medium plot allows, else a picket, as a Settlers II
+	# post where a plot allows, else a picket, as a Settlers II
 	# player would. An unmanned garrison on the way is waited for.
 	for site in town.s.sites:
 		var b: Dictionary = town.s.sites[site]
@@ -50,7 +50,7 @@ static func suggest(town) -> Dictionary:
 	var holders := []
 	for site in town.s.sites:
 		var b: Dictionary = town.s.sites[site]
-		var reach: float = town.HALL_RADIUS if b.kind=="hall" else town.Book.GARRISONS.get(b.kind,{}).get("reach",-1.)
+		var reach: float = town.hall_reach(site) if b.kind=="hall" else town.Book.GARRISONS.get(b.kind,{}).get("reach",-1.)
 		if reach >= 0. and not b.get("closing",false):holders.append([site,reach])
 	var held := {}
 	for cell in shores:
@@ -73,8 +73,9 @@ static func suggest(town) -> Dictionary:
 		if best:return best
 	return {}
 
+# Claims count edges (RttR MapBase::CalcDistance), so does the gap.
 static func gap(shores:Array, site:int, reach:float) -> float:
 	var best := INF
 	for cell in shores:
-		best = minf(best,G.distance(cell,site)-(reach-1.))
+		best = minf(best,G.hops(cell,site)-(reach-1.))
 	return best

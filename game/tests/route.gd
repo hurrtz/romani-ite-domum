@@ -102,7 +102,7 @@ func expand(sim, toward:=-1) -> bool:
 			var flag: int=Shift.branch(sim,cell) if route.is_empty() else -1
 			if route.is_empty() and flag<0: break
 			var gain:=0
-			for n in G.near(cell,Sim.Book.GARRISONS[k].reach):
+			for n in G.within(cell,Sim.Book.GARRISONS[k].reach):
 				if s.land.get(n)=="" and not sim.veins.has(n) and not sim.territory.has(n):gain+=1
 			# Towards a landmark, prefer the plot nearest to it.
 			if toward>=0 and gain:gain=1000-roundi(10*G.distance(cell,toward))

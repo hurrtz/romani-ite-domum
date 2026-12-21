@@ -2,6 +2,11 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const CAPACITY := 8
+# Settlers II lets a carrier swap a ware at a full flag: he lifts a ware
+# going back along his road and sets his own down (RttR nofCarrier,
+# areWareJobs). The arriving ware takes this extra place meanwhile.
+const SWAP := CAPACITY
+const PLACES := CAPACITY+1
 
 # A place can hold one good or be promised to one incoming load.
 # Both sets are projections of the waybills. There is no second inventory.
@@ -47,7 +52,7 @@ static func put_down(s: Dictionary, q: Dictionary) -> void:
 	for other in s.freight.values():
 		if other.has("slot") and other.path[other.cursor]==cell:
 			used|=1<<other.slot
-	for i in CAPACITY:
+	for i in PLACES:
 		if not (used & (1<<i)):
 			q.slot=i
 			return
@@ -93,22 +98,28 @@ func reserve(cell: int, key: int) -> void:
 
 # Choose an actual space as soon as the job is booked. The pile fills
 # from its middle: take the lowest free number.
-func book(s:Dictionary, cell:int, key:int) -> void:
-	var place:=room(s,cell,key)
+func book(s:Dictionary, cell:int, key:int, swap:=false) -> void:
+	var place:=room(s,cell,key,swap)
 	assert(place>=0,"No space in a reserved flag")
 	s.freight[key].berth=place
 
 # The place the next booking at this flag gets, or -1 when it is full.
-func room(s:Dictionary, cell:int, key:=-1) -> int:
+func room(s:Dictionary, cell:int, key:=-1, swap:=false) -> int:
 	var used:=0
 	for id in waiting.get(cell,[]):used|=1<<s.freight[id].slot
 	for id in arriving.get(cell,[]):
 		var other:Dictionary=s.freight[id]
 		if id!=key and other.has("berth"):used|=1<<other.berth
-	for place in CAPACITY:
+	for place in (PLACES if swap else CAPACITY):
 		if not (used&(1<<place)):
 			return place
 	return -1
+
+# Is the swap place of a full flag free for a carrier of this road who
+# finds a ware there waiting to go back along it?
+func swap_open(s:Dictionary, cell:int, returning:Array) -> bool:
+	if returning.is_empty() or room(s,cell,-1,true)!=SWAP:return false
+	return count(cell)<PLACES
 
 # Rebuild only missing promises after opening a previous island or
 # splitting an active section. Leave existing bookings at other flags.
@@ -128,7 +139,7 @@ func valid(s: Dictionary) -> bool:
 	for key in s.freight:
 		var q:Dictionary=s.freight[key]
 		if q.has("berth"):
-			if not q.berth is int or q.berth<0 or q.berth>=CAPACITY or q.runner<0:return false
+			if not q.berth is int or q.berth<0 or q.berth>=PLACES or q.runner<0:return false
 			var owner:Dictionary=s.carriers[q.runner]
 			var dest:=target(track(owner),owner.forward)
 			if key not in arriving.get(dest,[]):return false
@@ -139,13 +150,13 @@ func valid(s: Dictionary) -> bool:
 		# During pickup the slot is already free. Keep its old number
 		# until the end of the crossing, including the last interpolated step.
 		if q.has("lift"):
-			if q.has("slot") or not q.lift is int or q.lift<0 or q.lift>=CAPACITY or q.runner<0:return false
+			if q.has("slot") or not q.lift is int or q.lift<0 or q.lift>=PLACES or q.runner<0:return false
 			var lane:Dictionary=s.carriers[q.runner]
 			if not lane.loaded or not s.markers.has(target(track(lane),not lane.forward)):return false
 		if not grounded(s,q) or not s.markers.has(cell):
 			if q.has("slot"): return false
 			continue
-		if not q.get("slot") is int or q.slot<0 or q.slot>=CAPACITY: return false
+		if not q.get("slot") is int or q.slot<0 or q.slot>=PLACES: return false
 		if q.runner>=0 and s.carriers[q.runner].loaded:
 			var p:Dictionary=s.carriers[q.runner]
 			var first:Dictionary=s.freight[p.job]
@@ -155,7 +166,7 @@ func valid(s: Dictionary) -> bool:
 		taken[place]=true
 	for places in [waiting,arriving]:
 		for cell in places:
-			if s.markers.has(cell) and count(cell)>CAPACITY:
+			if s.markers.has(cell) and count(cell)>PLACES:
 				return false
 	return true
 

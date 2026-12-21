@@ -52,17 +52,21 @@ static func upgrade(s: Dictionary) -> void:
 static func rank(g: Dictionary) -> int:
 	return floori(float(g.xp)/RANK_STEP)
 
-static func radius(kind: String, people: int) -> float:
+# The whole claim stands as soon as one soldier is inside, as in RttR.
+# It counts edges, so it is a hexagon (see G.within).
+static func radius(kind: String, people: int) -> int:
 	if people < 1:
-		return 0.0
-	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
+		return 0
+	return Book.GARRISONS[kind].reach
 
 static func capacity(town) -> int:
-	# No homes: the Halls keep four reserves each beside every bed of the watch.
+	# No homes: train soldiers for every bed of the watch, as Settlers II
+	# Halls send out all the soldiers garrisons ask for. Each Hall's four
+	# founding guards remain the minimum.
 	var beds:=0
 	for b in town.s.sites.values():
 		if b.kind in Book.GARRISONS and b.ready and not b.closing:beds+=Book.GARRISONS[b.kind].capacity
-	return 4 * G.halls(town.s).size() + beds
+	return maxi(4 * G.halls(town.s).size(), beds)
 
 static func origins(m:Dictionary) -> Dictionary:
 	if m.has("columns"):return m.columns

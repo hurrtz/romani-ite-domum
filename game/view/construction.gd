@@ -5,6 +5,7 @@ const Lens=preload("lens.gd")
 
 const Outfit=preload("outfit.gd")
 const Relief=preload("../core/relief.gd")
+const G=preload("../core/grid.gd")
 const Brigade = preload("brigade.gd")
 const Assembly = preload("../core/assembly.gd")
 const Stockyard = preload("stockyard.gd")
@@ -56,7 +57,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 			stock[good] = count
 	var ordered := float(present)/maxi(1,total) if total else 1.0
 	var data := {"stores":Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
-		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade),"workers":town.Blueprint.crew(b.kind),
+		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade) if grade else 1.0,"facing":b.facing,"workers":town.Blueprint.crew(b.kind),
 		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
 	data.face=face
 	data.flip=Pen.reflected(town.s.culture,b.kind,Lens.side(b.facing))
@@ -342,14 +343,15 @@ static func survey(on,p:Vector2,data:Dictionary,opacity:float) -> void:
 	Pen.icon(on,sign_for(data.kind),base+Vector2(-12,-d-19),16)
 
 static func shoveller(on, p: Vector2, data: Dictionary) -> void:
-	var pose:=Relief.surveyor(data.grade,data.time)
+	var pose:=Relief.surveyor(data.time,data.facing,Lens.turn)
 	var foot:Vector2=p+pose.foot
 	on.place_on_ground(foot)
 	if pose.frame>=0:
 		worker(on,foot,data.culture,pose.frame)
 		return
 	var dir:=Brigade.facing(pose.direction)
-	var beat:=floori(data.time*Relief.STRIDE*8./Way.cycle(data.culture,6))%8
+	var stride:=Lens.pos(G.HOME+1).distance_to(Lens.pos(G.HOME))/Relief.WALK
+	var beat:=floori(data.time*stride*8./Way.cycle(data.culture,6))%8
 	on.staff.place(6,foot)
 	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35243370"),3)
 	Pen.person(on,data.culture,6,dir,Pen.Pose.LADEN,beat,foot)

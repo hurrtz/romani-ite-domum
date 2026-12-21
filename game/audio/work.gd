@@ -169,9 +169,8 @@ static func timber(b: Dictionary, old: float) -> String:
 static func builders(kind: String, old: float, progress: float) -> String:
 	var grade := Assembly.Plans.grade(kind)
 	if progress<=grade:
-		var steps:=Relief.circuit(grade)
-		for i in grade:
-			if crossed(old,progress,steps[i].strike):return "rake"
+		for strike in Relief.strikes():
+			if crossed(old,progress,strike):return "rake"
 		return ""
 	if Assembly.Plans.crew(kind)>=4:
 		var lift := Assembly.window(kind)

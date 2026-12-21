@@ -98,7 +98,7 @@ func status(cell: int) -> String:
 			return "No staff requested"
 		var present := Garrison.roster(s,cell).size()
 		if present:
-			return "%d stationed  ·  Reach %.1f plots" % [present,Garrison.radius(b.kind,present)]
+			return "%d stationed  ·  Reach %d plots" % [present,Garrison.radius(b.kind,present)]
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
@@ -214,7 +214,7 @@ func retire(cell:int,cut_approach:=true) -> String:
 	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
-	if not Blueprint.grading(b):Fire.ignite(s,cell,b.kind)
+	if Blueprint.raised(b):Fire.ignite(s,cell,b.kind)
 	var flag:=Roadworks.private_approach(self,cell) if cut_approach else -1
 	if not connected(cell):b.stock.clear()
 	reindex()

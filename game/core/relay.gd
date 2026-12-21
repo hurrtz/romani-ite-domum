@@ -222,7 +222,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		if handy.has(id) or stood.get(id,-1)!=q.path[q.cursor]:continue
 		var p: Dictionary = s.carriers[id]
 		var dest:=FlagStore.destination(p.line,forward(q,p.line),q,p.has("boat"))
-		if s.markers.has(dest) and not stores.open(s,dest,key):continue
+		if s.markers.has(dest) and not stores.open(s,dest,key) and not stores.swap_open(s,dest,returning(s,stores,graph,dest,id)):continue
 		handy[id]=true
 	for key in order:
 		if lowering.has(key):continue
@@ -234,7 +234,11 @@ static func assign(town,occupied:Dictionary) -> void:
 			continue
 		var direction:=forward(q,p.line)
 		var dest:=FlagStore.destination(p.line,direction,q,p.has("boat"))
-		if s.markers.has(dest) and not stores.open(s,dest,key): continue
+		var swap:=false
+		if s.markers.has(dest) and not stores.open(s,dest,key):
+			# Only a lone carrier swaps; a donkey's second basket must fit.
+			if p.job!=-1 or not stores.swap_open(s,dest,returning(s,stores,graph,dest,p.id)):continue
+			swap=true
 		if p.job == -1:
 			var start:int=q.path[q.cursor]
 			if handy.has(p.id) and start!=stood[p.id]:continue
@@ -270,7 +274,15 @@ static func assign(town,occupied:Dictionary) -> void:
 		q.runner = p.id
 		if s.markers.has(dest):
 			stores.reserve(dest,key)
-			stores.book(s,dest,key)
+			stores.book(s,dest,key,swap)
+
+# Wares lying at a flag that wait for this road to take them back.
+static func returning(s:Dictionary,stores,graph,cell:int,lane:int) -> Array:
+	var found:=[]
+	for key in stores.waiting.get(cell,[]):
+		var q:Dictionary=s.freight[key]
+		if q.runner<0 and q.cursor+1<q.path.size() and owner(q,graph)==lane:found.append(key)
+	return found
 
 static func pickup(s: Dictionary, q: Dictionary) -> void:
 	if q.has("slot"):

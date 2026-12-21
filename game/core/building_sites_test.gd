@@ -27,11 +27,18 @@ func sizes() -> void:
 	for kind in Town.Book.NAMES:
 		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE,Size.SPECIAL])
 	assert(Town.Blueprint.size_of("hall")==Size.SPECIAL)
-	for name in ["fort","citadel","terrace"]:
-		assert(Town.Blueprint.size_of(name)==Size.LARGE)
-	for name in Town.Blueprint.COMPACT:
-		assert(Town.Blueprint.size_of(name)==Size.MEDIUM and Town.Blueprint.PLANS[name][0]>=6)
-	print("PASS four foundation sizes")
+	# The Settlers II sizes (RttR BuildingConsts.h): Hut, House, Castle.
+	var expected:={Size.SMALL:["picket","post","lookout","lodge","forester","quarry","pier","hunter","well","mine","copperpit"],
+		Size.MEDIUM:["fort","saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard","swordsmith","toolwright","smeltery"],
+		Size.LARGE:["citadel","farm","ranch","stable","kiln","terrace"]}
+	for size in expected:
+		for name in expected[size]:assert(Town.Blueprint.size_of(name)==size,name)
+	var count:={}
+	for kind in Town.Blueprint.PLANS:
+		var size:=Town.Blueprint.size_of(kind)
+		count[size]=count.get(size,0)+1
+		assert(Town.Blueprint.levels(kind)==(size>=Size.MEDIUM))
+	print("PASS four foundation sizes as in Settlers II: %s"%[count])
 
 func objects() -> void:
 	var made:=meadow()

@@ -25,15 +25,17 @@ func garrison_panel() -> void:
 	if not change.is_empty():
 		waiting = "Relief on the way  ·  "+Watch.full_name(sim.s,change)
 	write(waiting,x+158,y+142,16,FAINT)
-	write("Reach   %.1f plots now   /   %.1f at full strength" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
+	write("Reach   %d plots now   /   %d from the first guard" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
 	write("REQUESTED GUARDS",x+648,y+111,14,GOLD,heavy)
 	button(Rect2(x+648,y+128,54,48),"−","staff/-1",false,"Recall a guard to the Hall","",22)
 	centered(str(b.beds),Rect2(x+706,y+128,82,48),24,IVORY,display)
 	button(Rect2(x+792,y+128,54,48),"+","staff/1",false,"Ask for another guard","",22)
 	var left := x+27
 	var top := y+208
+	# Nine fortress beds still fit the window.
+	var pitch:=mini(55,floori(460./cap))
 	for i in cap:
-		var row := Rect2(left,top+i*55,540,51)
+		var row := Rect2(left,top+i*pitch,540,pitch-4)
 		plate(row,OCEAN if i < b.beds else INK)
 		if i >= assigned.size():
 			var vacant := "Waiting for a recruit" if i < b.beds else "Empty bed"
@@ -58,28 +60,28 @@ func garrison_panel() -> void:
 		write(status,left+426,row.position.y+23,14,MINT if traveling else IVORY)
 		progress_bar(Rect2(left+426,row.position.y+31,96,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
 	if cap <= 4:
-		var y2: float = top+cap*55+6
+		var y2: float = top+cap*pitch+6
 		var text_x := left+202
-		var span := 375-cap*55
+		var span := 375-cap*pitch
 		plate(Rect2(left,y2,540,span),INK)
 		var present := Watch.radius(b.kind,here.size())
 		var map_center := Vector2(left+100,y2+span/2)
-		for n in G.near(cell,6.6):
+		for n in G.within(cell,6):
 			if not sim.s.land.has(n):
 				continue
 			var dot := map_center + (G.pos(n)-G.pos(cell))*0.145
 			var tint := Color("46624e")
 			if sim.territory.has(n):
 				tint = Color("7d964c")
-			if G.distance(cell,n) <= present and present > 0.0:
+			if G.hops(cell,n) <= present and present > 0:
 				tint = Color("c69444")
 			draw_rect(Rect2(dot-Vector2(5,3),Vector2(10,6)),tint)
 		Pen.house(self,b.kind,map_center+Vector2(0,8),sim.s.culture,0.38)
 		var ty := y2+span/2
 		write("Frontier",text_x,ty-38,19,GOLD,display)
-		var advice := "Gold marks land within reach. Each guard after the first adds half a plot. Keep enough staff to cover roads and buildings."
-		if cap==1:
-			advice = "Gold marks land claimed by the sentry. You can send this guard into battle. An empty picket risks capture."
+		var advice := "Gold marks land within reach. The first guard claims all of it, counted in steps. Keep a guard here to hold roads and buildings."
+		if b.kind=="picket":
+			advice = "Gold marks land claimed by the first sentry. You can send these guards into battle. An empty picket risks capture."
 		lines(advice,text_x,ty-10,307,15,IVORY,20)
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)

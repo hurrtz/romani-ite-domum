@@ -149,7 +149,7 @@ static func ridge(s:Dictionary,chain:FastNoiseLite,p:Vector2) -> float:
 	var ranges:=smoothstep(.22,.40,chain.get_noise_2dv(p))
 	if region==Shores.Region.WETLANDS:ranges*=.63
 	if region==Shores.Region.FJORDS:ranges*=1.24
-	var north:=((p-Vector2(-5.+bend,-9.5)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
+	var north:=((p-Vector2(-5.+bend,-8.5)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
 	var west:=((p-Vector2(-8.4,7.6+bend)).rotated(.55)/Vector2(5.,4.)).length()
 	var backbone:=smoothstep(0.,.36,maxf(0.,1.16-minf(north,west)))
 	return maxf(ranges/.62,backbone/.3)

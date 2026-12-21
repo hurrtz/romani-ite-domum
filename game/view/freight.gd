@@ -35,7 +35,8 @@ static func parcel(on: CanvasItem, good: String, point: Vector2, axis:=Vector2.R
 # from its middle outwards in three short rows.
 const PILE := Vector2(2,5)
 const SPOTS := [Vector2(-7,0),Vector2(7,0),Vector2(0,8),Vector2(0,-8),
-	Vector2(-14,8),Vector2(14,8),Vector2(-14,-8),Vector2(14,-8)]
+	Vector2(-14,8),Vector2(14,8),Vector2(-14,-8),Vector2(14,-8),
+	Vector2(0,-15)]
 # Stand here when no parcel is booked at this end.
 const REACH := 24.
 static func rack(slot: int) -> Vector2:

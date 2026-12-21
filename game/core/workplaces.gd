@@ -213,7 +213,7 @@ static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 		var path:=reset_path(s,p,turn)
 		return path[0].move_toward(path[1],(p.return_step+alpha)*Way.DISTANCE_PER_TICK)
 	if p.duty=="build":
-		if p.has("level_at"):return Relief.surveyor(Trades.Plans.grade(p.kind),p.level_at).foot
+		if p.has("level_at"):return Relief.surveyor(p.level_at,s.sites.get(p.site,{}).get("facing",1),turn).foot
 		var index:=seat(Trades.Plans.crew(p.kind),p.seat)
 		return post(size_of(p.kind,s.culture),index)
 	if p.kind in Trades.JOBS or p.kind in YARDS:

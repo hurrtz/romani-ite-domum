@@ -7,6 +7,7 @@ const Check = preload("../interface/inspection.gd")
 const Shift = preload("../tests/shift.gd")
 var peak := 0.0
 var seams := 0
+var levelling := 0
 
 func trace(s: Dictionary, p: Dictionary, previous: Dictionary) -> void:
 	var prev: Vector2 = previous.get(p.id,Vector2.INF)
@@ -44,6 +45,9 @@ func run() -> void:
 		var site:=nearest(sim,G.at(-2,2),kind)
 		assert(sim.build(site,kind)=="")
 		var here:Dictionary=sim.s.sites[site]
+		# Only house-sized sites on uneven ground send a leveller first.
+		var levelled:bool=sim.Blueprint.grading(here)
+		if levelled:levelling+=1
 		here.stock=sim.Book.COST[kind].duplicate()
 		if c%2:
 			sim.s.sites[G.HOME].stock.stone=100
@@ -85,7 +89,7 @@ func run() -> void:
 					n+=1
 					var spot:=Brigade.post(data.row,Brigade.seat(total,resident.seat))
 					if resident.seat==0 and data.grading:
-						spot=Brigade.Relief.surveyor(data.grade,Plot.plan(sim,site,1.).time).foot
+						spot=Brigade.Relief.surveyor(Plot.plan(sim,site,1.).time,here.facing).foot
 					assert(last[id]==G.pos(site)+spot)
 			assert(data.workers==total and data.present==n)
 			if not seen.has(n):
@@ -111,13 +115,14 @@ func run() -> void:
 				assert(n==total and data.graded==1.0)
 				assert(game.hud.length_of(Check.details(sim,site),15)<=326)
 				assembly=here.crew.duplicate()
-		assert(here.ready and reloaded and stayed and last.is_empty())
+		assert(here.ready and reloaded and stayed==levelled and last.is_empty())
 		for id in assembly:assert(sim.s.people[id].phase=="idle" and not sim.s.people[id].tool)
 		# Cancel during a real walk, before the job has started.
 		sim.begin(144,"shore",c)
 		assert(sim.build(site,kind)=="")
 		if c%2==0:sim.s.sites[G.HOME].stock.clear()
 		here=sim.s.sites[site]
+		if not levelled:here.stock=sim.Book.COST[kind].duplicate()
 		assert(Shift.until(sim,func():return here.has("crew") and sim.s.people[here.crew[0]].position>.38,100))
 		var p:Dictionary=sim.s.people[here.crew[0]]
 		var foot:=Errands.locate(sim.s,p,0)
@@ -129,6 +134,6 @@ func run() -> void:
 		game.set_speed(0)
 		game.hidden_ui=true
 		await frame(kind+"-recall")
-	assert(seams>800 and peak<6.5,str([seams,peak]))
+	assert(seams>800 and peak<6.5 and levelling>0,str([seams,peak,levelling]))
 	print("PASS %d builder steps join at the tick, %.2f px peak at 60 Hz. All trades, roads, recall and restored approaches and returns"%[seams,peak])
 	await finish()

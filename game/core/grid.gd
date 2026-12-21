@@ -188,6 +188,21 @@ static func near(cell: int, radius: float) -> Array:
 					result.append(target)
 	return result
 
+# All points at most r edges away: the hexagon RttR claims territory in
+# (world/MapBase.cpp:121-138, TerritoryRegion.cpp:154). 3r(r+1)+1 points.
+static func within(cell: int, r: float) -> Array:
+	var result := []
+	var p := offset(cell)
+	var limit := floori(r)
+	for x in range(-limit, limit + 1):
+		for y in range(-limit, limit + 1):
+			var edges := maxi(absi(x),absi(y)) if x*y>=0 else absi(x)+absi(y)
+			if edges <= limit:
+				var target := at(int(p.x) + x, int(p.y) + y)
+				if target != -1:
+					result.append(target)
+	return result
+
 # A continuous shoreline shared by the land mask and terrain renderer.
 # Callers pass lattice coordinates. The coast is shaped on the ground,
 # so circles stay round on the equilateral triangles.

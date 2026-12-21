@@ -6,11 +6,19 @@ const Watch = Town.Garrison
 const Saves = preload("../storage/saves.gd")
 
 func _init() -> void:
+	# Settlers II barracks, guardhouse, watchtower and fortress: the whole
+	# claim from the first soldier, counted in edges.
 	for kind in ["picket","post","fort","citadel"]:
-		var radius:float={"picket":5.2,"post":6.4,"fort":7.6,"citadel":8.8}[kind]
-		assert(Watch.radius(kind,0)==0.)
+		var radius:int={"picket":8,"post":9,"fort":10,"citadel":11}[kind]
+		assert(Town.Book.GARRISONS[kind].capacity=={"picket":2,"post":3,"fort":6,"citadel":9}[kind])
+		assert(Watch.radius(kind,0)==0)
 		for count in range(1,Town.Book.GARRISONS[kind].capacity+1):
-			assert(is_equal_approx(Watch.radius(kind,count),radius+.5*(count-1)))
+			assert(Watch.radius(kind,count)==radius)
+		var claim:=G.within(G.at(1,2),radius)
+		assert(claim.size()==3*radius*(radius+1)+1)
+		for n in claim:assert(G.hops(n,G.at(1,2))<=radius)
+		for n in G.near(G.at(1,2),radius+1.):
+			if G.hops(n,G.at(1,2))<=radius:assert(n in claim)
 	staffing()
 	training()
 	print("PASS guard arrivals, supply, training, recall and return to the Hall")
@@ -20,7 +28,7 @@ func staffing() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
 	var original := sim.territory.duplicate()
-	var cell := G.at(4,2)
+	var cell := G.at(6,4)
 	assert(sim.build(cell,"post") == "")
 	var saw_walker := false
 	for i in 1600:
@@ -36,23 +44,29 @@ func staffing() -> void:
 	assert(saw_walker and Watch.roster(sim.s,cell).size() == 1)
 	assert(sim.territory.size() > original.size())
 	var reach := sim.territory.size()
-	for i in 20:
+	for n in G.within(cell,9):
+		if sim.s.land.has(n):assert(sim.territory.has(n))
+	# Later soldiers only defend the claim.
+	for i in 400:
 		sim.advance()
-	assert(sim.territory.size() > reach)
-	assert(Watch.roster(sim.s,cell).size() == 2)
-	assert(Watch.set_staff(sim,cell,3) != "")
+		assert(sim.territory.size() == reach)
+		if Watch.roster(sim.s,cell).size() == 3:break
+	assert(Watch.roster(sim.s,cell).size() == 3)
+	assert(Watch.set_staff(sim,cell,4) != "")
 	assert(Watch.set_staff(sim,cell,1) == "")
 	assert(sim.territory.size() == reach)
-	for i in 70:
+	for i in 400:
 		sim.advance()
+		if not Watch.marching(sim.s,cell):break
 	assert(Watch.set_staff(sim,cell,0) == "")
 	assert(sim.territory == original)
-	for i in 70:
+	for i in 400:
 		sim.advance()
+		if not Watch.marching(sim.s,cell):break
 	assert(Watch.roster(sim.s,G.HOME).size() == 4)
-	assert(Watch.radius("citadel",7) == 11.8)
-	assert(Watch.radius("fort",1) > Watch.radius("post",2))
-	assert(Watch.radius("fort",4) > Watch.radius("fort",1))
+	assert(Watch.radius("citadel",9) == 11)
+	assert(Watch.radius("fort",1) > Watch.radius("post",3))
+	assert(Watch.radius("fort",6) == Watch.radius("fort",1))
 
 func training() -> void:
 	var sim := Town.new()
@@ -83,18 +97,18 @@ func training() -> void:
 		if sim.s.tick < 450:
 			assert(sim.total_stock().coin == 4)
 	assert(resumes == 2 and copy.s == sim.s)
-	assert(Watch.roster(sim.s,fort).size() == 4)
-	assert(Watch.roster(sim.s,G.HOME).size() == 2)
+	assert(Watch.roster(sim.s,fort).size() == 6)
+	assert(Watch.roster(sim.s,G.HOME).size() == 0)
 	assert(sim.s.guards.size() == Watch.capacity(sim))
 	assert(sim.s.sites[camp].output == 2 and sim.total_stock().boots == 1)
 	assert(sim.total_stock().coin == 0)
 	assert(Watch.RANKS==["Private","Private First Class","Sergeant","Officer","General"])
 	var ranks := []
 	for g in Watch.roster(sim.s,fort):
-		assert(g.xp==g.trained*Watch.RANK_STEP and g.trained==g.rank_drills)
+		assert(g.xp==g.trained*Watch.RANK_STEP and g.trained==g.get("rank_drills",0))
 		ranks.append(Watch.rank(g))
 	ranks.sort()
-	assert(ranks==[1,2,3,4],str(ranks))
+	assert(ranks==[0,0,1,2,3,4],str(ranks))
 	assert(Watch.valid(sim.s))
 	var guards:=Watch.roster(sim.s,fort)
 	for g in guards:
@@ -104,7 +118,8 @@ func training() -> void:
 	b.drill=Watch.TRAIN_SECONDS-.05
 	sim.work(fort)
 	assert(b.stock.coin==1 and Watch.pupils(sim.s,fort).is_empty())
-	for i in guards.size():
+	# Four ranks below General; the other two stay Generals.
+	for i in 4:
 		var g:Dictionary=guards[i]
 		g.wins=i
 		g.trained=1
@@ -114,7 +129,7 @@ func training() -> void:
 	assert(Watch.pupils(sim.s,fort).size()==4)
 	sim.work(fort)
 	assert(b.stock.coin==0 and b.drill==0.)
-	for i in guards.size():
+	for i in 4:
 		var g:Dictionary=guards[i]
 		assert(g.xp==mini(Watch.MAX_XP,5+i*4) and g.trained==2 and g.rank_drills==1)
 	assert(Watch.valid(sim.s))

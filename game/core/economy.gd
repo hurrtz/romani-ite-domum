@@ -577,11 +577,17 @@ func carry_out(cell:int) -> void:
 			if dst<0:return
 			var trip:Array=shipment(cell,dst).path
 			if trip.size()<3 or trip[1]!=flag:return
-			b.stock[good]-=1
-			var q:={"path":trip, "from":cell, "to":dst, "cursor":1,
+			# Keep the last place free where it would close a ring of full
+			# flags (FlagStore.open); the worker waits inside instead.
+			var q:={"path":trip, "from":cell, "to":dst, "cursor":0,
 				"good":good, "aboard":true, "runner":-1}
-			Relay.FlagStore.put_down(s,q)
 			s.freight[s.serial]=q
+			if not stores.open(s,flag,s.serial):
+				s.freight.erase(s.serial)
+				return
+			b.stock[good]-=1
+			q.cursor=1
+			Relay.FlagStore.put_down(s,q)
 			stores.waiting[flag]=stores.waiting.get(flag,[])+[s.serial]
 			s.serial+=1
 
@@ -618,8 +624,12 @@ func work(cell: int) -> void:
 		return
 	if not b.ready:
 		if Blueprint.grading(b):
+			var before:float=b.progress
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
-			Relief.grade(s,cell,Blueprint.grade(b.kind),b.progress)
+			# A levelled point changes plot sizes and walking times around it.
+			if Relief.level(s,cell,b.facing,before,b.progress):
+				paths.clear()
+				refresh_land()
 			return
 		if not missing(cell).is_empty():
 			return

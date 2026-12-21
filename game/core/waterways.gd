@@ -31,10 +31,10 @@ static func edge(s:Dictionary,a:int,b:int) -> bool:
 # offshore tile to the settlement's ordinary buildable territory.
 static func owned(town,n:int) -> bool:
 	for hall in G.halls(town.s):
-		if G.distance(n,hall)<=town.HALL_RADIUS:return true
+		if G.hops(n,hall)<=town.hall_reach(hall):return true
 	for cell in town.s.sites:
 		var guards:int=town.on_watch(cell)
-		if guards and G.distance(n,cell)<=town.Garrison.radius(town.s.sites[cell].kind,guards):return true
+		if guards and G.hops(n,cell)<=town.Garrison.radius(town.s.sites[cell].kind,guards):return true
 	return false
 
 static func landing(town,n:int) -> bool:

@@ -116,7 +116,7 @@ static func claim(town, target: int) -> bool:
 			if town.can_build(cell,k,false)!="":continue
 			if not town.spur(cell) and Shift.branch(town,cell)<0:continue
 			var gain:=0
-			for n in G.near(cell,town.Book.GARRISONS[k].reach):
+			for n in G.within(cell,town.Book.GARRISONS[k].reach):
 				if town.s.land.get(n)=="" and not town.territory.has(n):gain+=1
 			if gain<3:continue
 			var score:=G.distance(cell,target)-gain/10.0
@@ -231,7 +231,7 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	s.sites[fort].priority=true
 	# The nearest open land beyond the border that the fort's first sentry claims.
 	var first:=-1
-	for n in G.near(fort,watch.radius("fort",1)):
+	for n in G.within(fort,watch.radius("fort",1)):
 		if s.land.get(n)=="" and not town.territory.has(n) and (first<0 or G.distance(n,fort)<G.distance(first,fort)):first=n
 	assert(first>=0)
 	for i in 6500:

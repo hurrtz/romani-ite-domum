@@ -110,7 +110,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		if p.duty!="flag" or not note is Dictionary or note.size()!=3 or not note.has_all(["flag","place","lift"]):return false
 		# The flag may have been pulled up since: then nobody stands there.
 		if not note.flag is int or note.flag<0 or not note.lift is bool:return false
-		if not note.place is int or note.place<(0 if note.lift else -1) or note.place>=Relay.FlagStore.CAPACITY:return false
+		if not note.place is int or note.place<(0 if note.lift else -1) or note.place>=Relay.FlagStore.PLACES:return false
 	if p.has("return_step") and p.duty!="shop":return false
 	if p.phase=="idle":
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1

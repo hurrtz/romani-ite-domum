@@ -43,7 +43,8 @@ static func deposit(s:Dictionary) -> PackedByteArray:
 	for cell in points:
 		# Within the first claim the ores alternate point by point, so even
 		# a short ridge beside the landing holds both.
-		var home:=G.distance(cell)<=G.HALL_RADIUS
+		# The Hall claims a hexagon of nine edges (G.within).
+		var home:=G.hops(cell,G.HOME)<=int(G.HALL_RADIUS)
 		if home and ground[cell]:continue
 		var code:=1+(turn%2 if home else rng.randi_range(0,1))
 		turn+=1

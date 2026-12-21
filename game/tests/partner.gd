@@ -14,17 +14,20 @@ static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	var post := -1
 	var best := INF
 	for n in town.open_land:
-		var d := G.offset(cell).distance_to(G.offset(n))
+		var d := G.hops(cell,n)
 		if d < best and town.can_build(n,kind)=="":
 			best = d
 			post = n
-	var capacity: int = town.Book.GARRISONS[kind].capacity
+	# The visits were written for crews of 1/2/4/7. Since 2026-12-21 the
+	# garrisons hold 2/3/6/9; order the old crew so the parties stay alike.
+	var capacity: int = {"picket":1,"post":2,"fort":4,"citadel":7}[kind]
 	assert(best <= Watch.radius(kind,capacity))
 	for i in range(4,capacity):
 		Watch.recruit(town.s,G.HOME,[],(culture+i-3)%preload("res://core/communities.gd").NAMES.size())
 	assert(Party.begin(town,cell,post,"caravan")!="")
 	add(town,town.Book.COST[kind])
 	assert(town.build(post,kind)=="")
+	town.s.sites[post].beds=capacity
 	# Budget deliveries and the walk separately from the real building clock.
 	for i in 5600+town.Blueprint.seconds(kind)*town.HZ:
 		town.advance()

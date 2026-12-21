@@ -40,6 +40,8 @@ const Fire=preload("fire.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const HALL_RADIUS := G.HALL_RADIUS
+# Every further landing claims like an RttR harbour (MilitaryConsts.h:52).
+const LANDING_RADIUS := 8
 const POST_RADIUS := Book.GARRISONS.post.reach
 # RttR refuses a military building with another one within four points.
 const SPACING := 4
@@ -190,6 +192,11 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
 	}
+	# RttR decides once, when the site is placed, whether it needs a
+	# leveller (noBuildingSite.cpp:27-44). Otherwise the builders start.
+	if not ready and not Blueprint.uneven(s,cell,kind,facing):
+		s.sites[cell].progress=float(Blueprint.grade(kind))
+		s.earth[cell]=Relief.flat()
 	if kind == "yard":
 		s.sites[cell].stage = 0
 	if kind=="stall":
@@ -270,17 +277,21 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 		return 0
 	return staff if cell==change_cell else Garrison.roster(s,cell).size()
 
+# Claims count edges as in RttR, so each one is a hexagon (G.within).
+func hall_reach(hall:int) -> int:
+	return int(HALL_RADIUS) if hall==G.HOME else LANDING_RADIUS
+
 func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 	var land := {}
 	for hall in G.halls(s):
-		for cell in G.near(hall,HALL_RADIUS):
+		for cell in G.within(hall,hall_reach(hall)):
 			if s.land.has(cell):land[cell]=true
 	for cell in s.sites:
 		if cell in removing:continue
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
 			continue
-		for n in G.near(cell,Garrison.radius(s.sites[cell].kind,number)):
+		for n in G.within(cell,Garrison.radius(s.sites[cell].kind,number)):
 			if s.land.has(n):
 				land[n] = true
 	return land
@@ -461,7 +472,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 			return "The Skylark has already launched"
 		if count("yard",false):
 			return "There is already a shipyard"
-		if G.distance(cell) <= HALL_RADIUS:
+		if G.hops(cell,G.HOME) <= int(HALL_RADIUS):
 			return "Choose a coast beyond the hall’s original reach"
 	if not s.land.has(cell):
 		return "Choose dry land"

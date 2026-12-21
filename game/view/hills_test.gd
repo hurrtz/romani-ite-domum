@@ -52,16 +52,17 @@ func run() -> void:
 	deliveries()
 	var sim=game.Sim.new()
 	sim.begin(144,"shore")
-	sim.s.sites[G.HOME].stock.stone=2
-	# The nearest well plot on a slope: meadows are gentle in Settlers II.
+	sim.s.sites[G.HOME].stock.merge({"stone":10,"board":10},true)
+	# Settlers II levels only medium and larger sites: the nearest sawmill
+	# plot on a slope (meadows are gentle).
 	var site:=-1
 	for plot in G.near(G.HOME,8.):
-		if sim.can_build(plot,"well")!="":continue
+		if sim.can_build(plot,"saw")!="":continue
 		var levels:=range(9).map(func(k):return R.vertex(sim.s,plot,k))
 		if levels.max()-levels.min()>3.:
 			site=plot
 			break
-	assert(site>=0 and sim.build(site,"well")=="")
+	assert(site>=0 and sim.build(site,"saw")=="")
 	game.replace_game(sim,G.pos(site)+Vector2(0,-12),3.2)
 	game.set_speed(0)
 	game.hidden_ui=true
@@ -87,29 +88,29 @@ func run() -> void:
 	var virgin:=surface(site)
 	var original_legs:=approaches(site)
 	assert(approaches(site)==original_legs)
-	var neighbour:=surface(site+1)
+	var neighbour:=surface(site+3)
 	var before:int=game.world.ground.version
 	assert(virgin.max()-virgin.min()>3.)
-	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=.56))
+	# The leveller changes the first of the five points a few seconds in.
+	assert(Shift.until(sim,func():return not sim.s.get("levelled",{}).is_empty()))
 	await frame("first")
 	assert(game.world.ground.version>before and surface(site)!=virgin)
-	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=1.55))
+	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=.6*sim.Blueprint.grade("saw")))
 	await frame("half")
 	var middle:=surface(site)
 	var graded_legs:=approaches(site)
 	assert(graded_legs!=original_legs)
-	assert(middle!=virgin and surface(site+1)==neighbour)
-	assert(middle.max()-middle.min()<virgin.max()-virgin.min())
+	assert(middle!=virgin and surface(site+3)==neighbour)
 	await restore_shot("half","restored")
 	sim=game.sim
 	assert(surface(site)==middle and approaches(site)==graded_legs)
-	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=sim.Blueprint.grade("well")))
+	assert(Shift.until(sim,func():return sim.s.sites[site].progress>=sim.Blueprint.grade("saw")))
 	await frame("terrace")
 	var flat:=surface(site)
-	assert(flat.max()==flat.min() and surface(site+1)==neighbour)
+	assert(flat.max()==flat.min() and surface(site+3)==neighbour)
 	assert(approaches(site)!=graded_legs)
 	assert(Shift.until(sim,func():return sim.s.sites[site].ready))
-	await frame("well")
-	assert(surface(site)==flat and surface(site+1)==neighbour)
+	await frame("saw")
+	assert(surface(site)==flat and surface(site+3)==neighbour)
 	print("PASS freight paths on surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
 	await finish()

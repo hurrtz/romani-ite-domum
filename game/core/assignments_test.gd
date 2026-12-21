@@ -3,6 +3,15 @@ extends SceneTree
 const Sim = preload("voyage.gd")
 const G = Sim.G
 
+func uneven(sim,kind:String) -> int:
+	var order:Array=sim.open_land.keys()
+	order.sort_custom(func(a,b):return G.distance_squared(a,G.HOME)<G.distance_squared(b,G.HOME))
+	for cell in order:
+		if sim.can_build(cell,kind)!="":continue
+		var link:Array=sim.Entrances.plan(sim,cell,true,sim.Entrances.AUTO,kind)
+		if sim.Blueprint.uneven(sim.s,cell,kind,link[1]-cell):return cell
+	return -1
+
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
@@ -74,9 +83,11 @@ func _init() -> void:
 	sim.advance()
 	assert(not b.has("crew") and qualified.phase in ["back","idle"])
 	# One available shovel can never train two workers while both walk.
-	var one:=G.at(-1,-2)
-	var two:=G.at(4,2)
-	assert(sim.build(one,"house")=="" and sim.build(two,"well")=="")
+	# Only house-sized sites on uneven ground need a surveyor (RttR).
+	var one:=uneven(sim,"mill")
+	assert(one>=0 and sim.build(one,"mill")=="")
+	var two:=uneven(sim,"brew")
+	assert(two>=0 and sim.build(two,"brew")=="")
 	s.equipment.spade=1
 	s.sites[two].priority=true
 	for i in 10: sim.advance()

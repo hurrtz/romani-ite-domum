@@ -15,6 +15,7 @@ func run() -> void:
 				var height:int=Staging.Sockets.HEIGHTS[culture][Staging.Pen.Approach.frame(kind)]
 				assert(height>=(31 if kind=="sandpit" else 34))
 				assert(Staging.scaffold(kind,height)>=0)
+	var levelling:=0
 	for i in 6:
 		var sim = game.sim
 		sim.begin(144,"village",i%4)
@@ -30,6 +31,9 @@ func run() -> void:
 		game.act("inspect/"+str(cell))
 		game.act("watch")
 		var b: Dictionary = sim.s.sites[cell]
+		# Only house-sized sites on uneven ground are levelled (RttR).
+		var levelled:bool=sim.Blueprint.grading(b)
+		if levelled:levelling+=1
 		if kind=="citadel":
 			# Isolate the longest crew near home without waiting for the
 			# metal chain or assigning guards to the completed stronghold.
@@ -62,8 +66,9 @@ func run() -> void:
 						sim.advance()
 					assert(frozen == Staging.plan(sim,cell,.8) and not b.has("crew"))
 					game.act("hold")
-		assert(b.ready and step==4 and level==3,kind)
+		assert(b.ready and step==4 and level==(3 if levelled else 0),kind)
 		await frame(kind+"5")
 		game.reset_tools()
-	print("PASS building signs, measured rooflines, real deliveries, six jobs, levelling and frozen hoists")
+	assert(levelling>0)
+	print("PASS building signs, measured rooflines, real deliveries, six jobs, %d levelled sites and frozen hoists"%levelling)
 	await finish()

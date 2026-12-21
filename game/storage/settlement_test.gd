@@ -22,7 +22,8 @@ func _init() -> void:
 	town.begin(144,"race")
 	# The main street already has flags every two edges, so the player's
 	# flag starts a new two-edge road down to the pier street.
-	var flag:=G.at(4,3)
+	# (4,3) is a wing of the farm since farms take Castle plots.
+	var flag:=G.at(5,3)
 	assert(town.add_flag(flag)=="")
 	assert(town.pave(flag,G.at(4,1))=="")
 	assert(town.build(G.at(1,2),"saw")=="")

@@ -60,7 +60,8 @@ func exercise(with_mule: bool) -> void:
 	var promised:int=s.freight[key].berth
 	var incoming:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	assert(Disk.new().valid(incoming))
-	for value in [-1,8,null,4.0,s.freight[store.waiting[start][0]].slot]:
+	# Place 8 is the swap place of a full flag; 9 is past the end.
+	for value in [-1,Store.PLACES,null,4.0,s.freight[store.waiting[start][0]].slot]:
 		var corrupt:Dictionary=incoming.duplicate(true)
 		corrupt.state.freight[key].berth=value
 		assert(not Disk.new().valid(corrupt))
@@ -84,7 +85,7 @@ func exercise(with_mule: bool) -> void:
 	var missing:=file.duplicate(true)
 	missing.state.freight[key].erase("slot")
 	assert(not disk.valid(missing))
-	for slot in [-1,8,2.0,original[original.keys()[0]]]:
+	for slot in [-1,Store.PLACES,2.0,original[original.keys()[0]]]:
 		var broken:=file.duplicate(true)
 		broken.state.freight[key].slot=slot
 		assert(not disk.valid(broken))
@@ -135,7 +136,7 @@ func exercise(with_mule: bool) -> void:
 					vacant=original[lane.job]
 					assert(not s.freight[lane.job].has("slot") and disk.valid(file))
 					assert(s.freight[lane.job].lift==vacant)
-					for slot in [-1,8,2.0,null]:
+					for slot in [-1,Store.PLACES,2.0,null]:
 						var wrong:=file.duplicate(true)
 						wrong.state.freight[lane.job].lift=slot
 						assert(not disk.valid(wrong))
