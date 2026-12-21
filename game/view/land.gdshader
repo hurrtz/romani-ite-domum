@@ -2,6 +2,9 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform sampler2D height_map : filter_nearest, repeat_disable;
+// Terrain per triangle (core/terrain.gd): R the right triangle of each
+// lattice cell, G the left one, as codes 0-6.
+uniform sampler2D ground_map : filter_nearest, repeat_disable;
 uniform float tree_line = 28.;
 uniform vec4 bearing = vec4(1.,0.,0.,1.);
 varying vec2 world;
@@ -23,6 +26,13 @@ const int FJORDS = 1;
 const int SAVANNA = 2;
 const int WETLANDS = 3;
 const int STRAIT = 4;
+// core/terrain.gd codes.
+const int T_MEADOW = 1;
+const int T_MOUNTAIN = 2;
+const int T_DESERT = 3;
+const int T_SWAMP = 4;
+const int T_LAVA = 5;
+const int T_SNOW = 6;
 
 
 float rand_at(vec2 p) {
@@ -46,6 +56,18 @@ float noise_at(vec2 p) {
 // along x; the 2:1 projection halves the depth.
 vec2 ground_of(vec2 w) { return vec2(w.x, w.y*2.)/64.; }
 vec2 lattice_of(vec2 g) { float y = g.y/.8660254; return vec2(g.x+.5*y, y); }
+
+// The terrain of the triangle under a ground pixel. A little noise frays
+// the straight edges between triangles, as Settlers II blends them.
+int terrain_at(vec2 w) {
+	vec2 l = lattice_of(ground_of(w));
+	vec2 o = floor(l);
+	vec2 f = l - o;
+	ivec2 t = ivec2(o) + ivec2(67);
+	if (t.x < 0 || t.y < 0 || t.x >= 135 || t.y >= 135) { return 0; }
+	vec4 c = texelFetch(ground_map,t,0);
+	return int(round((f.x >= f.y ? c.r : c.g)*255.));
+}
 
 // Match Shores.shape on the ground. The signs distinguish capes and bays.
 float mainland(vec2 p, float level) {
@@ -320,14 +342,25 @@ vec2 face_slope(vec2 uv) {
 	float d = texelFetch(height_map,origin+ivec2(0,1),0).r;
 	return vec2((c-d)/e,((c+d)*.5-a)/row);
 }
-vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch) {
+vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch, int kind) {
 	float h = earth.r;
 	float till = earth.g;
 	vec3 normal = normalize(vec3(-incline*vec2(2.85,1.52),1.));
 	vec3 sun = normalize(vec3(-.84,-.64,1.));
 	float light = dot(sun,normal)-sun.z;
 	float strata = h + (patch-.5)*8.4 + (grain-.5)*2.8;
-	float outcrop = smoothstep(tree_line-4.2,tree_line+9.1,strata);
+	// Rock only where the terrain is mountain, snow or lava (RttR).
+	float outcrop = (kind == T_MOUNTAIN || kind == T_SNOW || kind == T_LAVA) ? 1. : 0.;
+	if (kind == T_DESERT) {
+		float ripple = noise_at(w * vec2(.05,.16) + vec2(0.,patch*3.));
+		vec3 sand = mix(vec3(.80,.66,.42),vec3(.94,.83,.58),floor((ripple*.6+patch*.25+grain*.15)*6.)/6.);
+		base = mix(base,sand,.93);
+	} else if (kind == T_SWAMP) {
+		vec3 bog = mix(vec3(.21,.28,.17),vec3(.33,.38,.21),floor((patch*.5+grain*.5)*4.)/4.);
+		float pool = smoothstep(.58,.62,detail*.7+noise_at(w*vec2(.04,.08))*.5);
+		base = mix(bog,vec3(.16,.27,.30)+.05*grain,pool);
+		if (grain > .93 && pool < .5) { base = vec3(.45,.50,.24); }
+	}
 	if (outcrop > .01) {
 		float face = clamp(.54-incline.y*.3+patch*.12,0.,1.);
 		float course = noise_at(w * vec2(.021,.071) + vec2(.043,-.044)*h);
@@ -340,6 +373,13 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 			bed = mix(bed,frost,cap);
 		}
 		base = mix(base,mix(heath,bed,stone),outcrop);
+		if (kind == T_SNOW) {
+			base = mix(vec3(.70,.79,.88),vec3(.98,.97,.93),floor((course*.6+grain*.25+patch*.15)*5.)/5.);
+		} else if (kind == T_LAVA) {
+			float flow = noise_at(w * vec2(.035,.07) + vec2(elapsed*.02,0.));
+			float glow = smoothstep(.5,.75,flow*.7+detail*.3);
+			base = mix(vec3(.17,.09,.08)+.06*grain,mix(vec3(.86,.25,.06),vec3(1.,.72,.24),grain),glow);
+		}
 	}
 	float soil = smoothstep(.04,.91,till+.28*(patch-.5)+.09*(grain-.5));
 	if (till > 0.) {
@@ -395,7 +435,8 @@ void fragment() {
 		float cut = smoothstep(.04,.54,earth.g);
 		vec2 incline = mix(hillside,face_slope(UV),.085+cut*(.13+.10*detail));
 		incline=vec2(dot(incline,bearing.wz*vec2(1.,-1.)),dot(incline,bearing.yx*vec2(-1.,1.)));
-		pigment = highland(pigment,w,incline,detail,grain,slope);
+		vec2 fray = (vec2(noise_at(w*.11),noise_at(w*.11+vec2(17.,5.)))-.5)*9.;
+		pigment = highland(pigment,w,incline,detail,grain,slope,terrain_at(w+fray));
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
 	}
