@@ -36,6 +36,21 @@ static func extent(size:int,headlands:bool) -> float:
 static func scale_of(s:Dictionary) -> float:
 	return extent(chart(s),s.options.has("landscape"))
 
+# Settlers II terrain by landscape: desert and swamp where a noise field
+# passes these levels; snow (or a lava crater) only on the island's highest
+# peak triangles, and only where they lie at least this many points inside
+# a mountain. Zero leaves the terrain out.
+const TERRAIN_MIX:=[
+	{"desert":.52,"swamp":.52,"snow":5,"lava":0},
+	{"desert":9.,"swamp":.42,"snow":4,"lava":0},
+	{"desert":.34,"swamp":9.,"snow":0,"lava":5},
+	{"desert":9.,"swamp":.26,"snow":5,"lava":0},
+	{"desert":.44,"swamp":.46,"snow":4,"lava":0},
+]
+
+static func terrain_mix(s:Dictionary) -> Dictionary:
+	return TERRAIN_MIX[s.options.get("landscape",0)]
+
 static func valid(values: Variant) -> bool:
 	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape")):
 		return false

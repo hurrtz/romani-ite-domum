@@ -89,7 +89,6 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 		"ribbon": false
 	}
 	if original:s.original_coast=true
-	s.bare_seams=true
 	if grouped:
 		s.hinterland=true
 		# Keep the landing beach and its bank clear for the three quays.
@@ -97,10 +96,13 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 			for y in range(-3,4):
 				var bank:=G.at(x,y)
 				if s.land.get(bank)=="tree":s.land[bank]=""
+	# Settlers II terrain per triangle, then the relief it shapes and the
+	# ore under every mountain point.
+	s.terrain=Geology.Terrain.paint(s)
 	Relief.start(s)
+	s.deposits=Geology.deposit(s)
 	veins=Geology.formations(s)
-	for cell in veins:
-		if s.land[cell]=="tree":s.land[cell]=""
+	Geology.Terrain.settle(s,s.land)
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
@@ -258,7 +260,7 @@ func refresh_land() -> void:
 	for gate in entrances:footprints.erase(gate)
 	revision += 1
 	for cell in territory:
-		if s.land[cell] == "" and not border.has(cell) and Lots.wet_faces(s,cell)<6 and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
+		if s.land[cell] == "" and not border.has(cell) and Lots.flag_ground(s,cell) and not footprints.has(cell) and not G.occupied(s,cell) and not s.plots.has(cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
 # A sentry secures ground only when present at a connected post.
@@ -434,10 +436,9 @@ func capacity(cell:int) -> int:
 		or G.occupied(s,cell) or footprints.has(cell) or entrances.has(cell) or crossings.has(cell) or Landmarks.blocks(s,cell):
 		return Blueprint.Size.NONE
 	if border.has(cell):return Blueprint.Size.NONE
+	# Terrain, neighbours and heights; a mine point takes a small mine.
 	var size:=Lots.capacity(s,cell)
-	match Lots.terrain(s,veins,cell):
-		Lots.Terrain.MIXED,Lots.Terrain.WATER:return Blueprint.Size.NONE
-		Lots.Terrain.MINE:return mini(size,Blueprint.Size.SMALL)
+	if Lots.terrain(s,veins,cell)==Lots.Terrain.MINE:return size
 	if size>=Blueprint.Size.LARGE and territory.has(cell):
 		var possible:=Blueprint.Size.MEDIUM
 		for face in Entrances.choices(self,cell,Entrances.AUTO):
@@ -483,20 +484,19 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		var existing: String = s.sites[crossings[cell]].kind
 		return "Keep the last trail open for the "+Book.NAMES[existing].to_lower()
 	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
+	# As in Settlers II any mine may stand on any mountain point; a mine
+	# without ore within reach idles (BQCalculator.h:66-67).
 	match Lots.terrain(s,veins,cell):
-		Lots.Terrain.WATER:return "Choose dry land"
-		Lots.Terrain.MIXED:return "Only a flag fits · Edge of a mountain seam"
 		Lots.Terrain.MINE:
-			if kind not in Geology.MINES:return "Mountain ground · Send a geologist from a flag"
+			if kind not in Geology.MINES:return "Mountain ground takes only mines"
+		Lots.Terrain.PLAIN:
+			if kind in Geology.MINES:return "Mines stand on mountain ground"
 	# As in Settlers II, no military building within three edges of another.
 	if kind in Book.GARRISONS:
 		for other in s.sites:
 			var held:String=s.sites[other].kind
 			if (held in Book.GARRISONS or held=="hall") and G.hops(cell,other)<=SPACING:
 				return "Too close to another military building"
-	if kind in Geology.MINES:
-		var problem:=Geology.issue(self,cell,kind)
-		if problem:return problem
 	if kind in Book.COASTAL and not Lots.seaside(s, cell):
 		return "Choose a plot beside the sea"
 	if kind in ["lodge","quarry"]:

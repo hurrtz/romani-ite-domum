@@ -6,6 +6,7 @@ const Story=preload("lanterns.gd")
 const G=Town.G
 const Size=Town.Blueprint.Size
 const STEP:=Town.Lots.ALTITUDE
+const Ground=preload("terrain.gd")
 
 # A flat, open patch of Free Play ground well inside the claim.
 func meadow() -> Array:
@@ -16,6 +17,7 @@ func meadow() -> Array:
 		if not sim.s.land.has(n):continue
 		sim.s.land[n]=""
 		sim.s.rise[n]=0
+		for i in 6:sim.s.terrain[Ground.face(n,i)]=Ground.MEADOW
 		sim.veins.erase(n)
 	sim.refresh_land()
 	assert(sim.territory.has(c) and not sim.border.has(c))
@@ -89,6 +91,8 @@ func heights() -> void:
 	for d in G.FAN:s.rise[c+d]=0
 	print("PASS neighbour, second-ring and flag height steps")
 
+# RttR BQCalculator.h:31-77 and GameWorldBase.cpp:154-166: the six
+# triangles decide between a building, a mine, a flag and nothing.
 func terrain() -> void:
 	var made:=meadow()
 	var sim=made[0]
@@ -96,21 +100,57 @@ func terrain() -> void:
 	var s:Dictionary=sim.s
 	var t:=Town.Lots.Terrain
 	assert(Town.Lots.terrain(s,sim.veins,G.at(60,60))==t.WATER)
-	for i in 6:
-		var a:int=c+G.FAN[i]
-		var b:int=c+G.FAN[i-1]
-		sim.veins[a]="mine"
-		sim.veins[b]="mine"
-		assert(sim.capacity(c)==Size.NONE and sim.can_build(c,"well",false).contains("seam"))
-		sim.veins.erase(a)
-		sim.veins.erase(b)
-	sim.veins[c]="mine"
-	assert(sim.capacity(c)==Size.SMALL)
+	assert(Town.Lots.terrain(s,sim.veins,c)==t.PLAIN)
+	# One triangle of mountain, desert, swamp or water leaves a flag.
+	for code in [Ground.MOUNTAIN,Ground.DESERT,Ground.SWAMP,Ground.WATER]:
+		for i in 6:
+			s.terrain[Ground.face(c,i)]=code
+			sim.refresh_land()
+			assert(Town.Lots.terrain(s,sim.veins,c)==t.MIXED and sim.capacity(c)==Size.NONE)
+			assert(sim.can_build(c,"well",false).begins_with("Only a flag fits") and sim.flag_issue(c)=="")
+			s.terrain[Ground.face(c,i)]=Ground.MEADOW
+	# Lava and snow leave nothing on any point touching them: no building,
+	# flag, road or walker. A point inside swamp is no better.
+	for code in [Ground.LAVA,Ground.SNOW]:
+		s.terrain[Ground.face(c,2)]=code
+		sim.refresh_land()
+		assert(sim.capacity(c)==Size.NONE and not sim.open_land.has(c) and sim.flag_issue(c)!="")
+		assert(not Ground.passable(s,c) and not Ground.crossing(s,c,c+G.FAN[2]))
+		assert(not Town.Patrol.ground(s).has(c) and Town.Lots.restriction(s,c).contains(Ground.NAMES[code].to_lower()))
+		s.terrain[Ground.face(c,2)]=Ground.MEADOW
+	for i in 6:s.terrain[Ground.face(c,i)]=Ground.SWAMP
+	sim.refresh_land()
+	assert(sim.flag_issue(c).contains("Swamp") and not Ground.passable(s,c))
+	assert(not sim.open_land.has(c))
+	# Between two swamp triangles no one walks, beside one anybody may.
+	assert(not Ground.crossing(s,c,c+G.FAN[1]) and Ground.crossing(s,c+G.FAN[0],c+G.FAN[1]))
+	for i in 6:s.terrain[Ground.face(c,i)]=Ground.DESERT
+	sim.refresh_land()
+	assert(sim.flag_issue(c)=="" and sim.capacity(c)==Size.NONE and Ground.passable(s,c))
+	# Six mountain triangles make a mine point: either mine, nothing else,
+	# with no survey and no altitude reduction but the flag's.
+	for i in 6:s.terrain[Ground.face(c,i)]=Ground.MOUNTAIN
+	sim.veins=Town.Geology.formations(s)
+	sim.refresh_land()
+	assert(sim.veins.has(c) and sim.capacity(c)==Size.SMALL)
 	assert(sim.can_build(c,"well",false).contains("Mountain"))
-	assert(sim.can_build(c,"mine",false).contains("geologist"))
-	s.assays={c:"mine"}
-	assert(sim.can_build(c,"mine",false)=="" and sim.can_build(c,"copperpit",false)!="")
-	print("PASS six faces, seam edges and ore-only ground")
+	assert(sim.can_build(c,"mine",false)=="" and sim.can_build(c,"copperpit",false)=="")
+	s.rise[c]=40
+	sim.refresh_land()
+	assert(sim.capacity(c)==Size.SMALL and sim.can_build(c,"mine",false)=="")
+	s.rise[c]=0
+	for d in G.FAN:s.rise[c+d]=3*STEP
+	assert(sim.capacity(c)==Size.SMALL)
+	for d in G.FAN:s.rise[c+d]=3*STEP+1
+	assert(sim.capacity(c)==Size.NONE)
+	for d in G.FAN:s.rise[c+d]=0
+	var beside:int=c+G.FAN[0]
+	assert(sim.can_build(beside,"mine",false)!="" and sim.can_build(beside,"well",false).contains("mountain"))
+	for i in 6:s.terrain[Ground.face(c,i)]=Ground.MEADOW
+	sim.veins=Town.Geology.formations(s)
+	sim.refresh_land()
+	assert(sim.can_build(c,"mine",false).contains("mountain"))
+	print("PASS six faces: meadow, mountain edge, desert, swamp, lava, snow and mine points")
 
 # The shore gains points with a dry triangle. They take flags and roads,
 # never a building.

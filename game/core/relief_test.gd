@@ -12,6 +12,7 @@ func surface() -> void:
 	var peak:=0
 	var tested:=0
 	var gap:=64.
+	var cliffs:=0
 	for region in 5:
 		G.Options.choose_coast(options,region)
 		for size in 3:
@@ -24,9 +25,15 @@ func surface() -> void:
 				for cell in s.land:
 					top=maxi(top,s.rise[cell])
 					if G.coast(s.land,cell):assert(s.rise[cell]==0)
-					for d in G.AXES:assert(absi(s.rise[cell]-s.rise[cell+d])<=R.MAX_STEP)
-					assert(absi(s.rise[cell]-s.rise[cell+1+G.SIDE])<=R.MAX_STEP)
-					if number!=144:continue
+					# Meadow stays gentle; only edges on a mountain are steep, and
+					# there more than three steps can lie between neighbours.
+					for d in G.AXES+[1+G.SIDE]:
+						var change:=absi(s.rise[cell]-s.rise[cell+d])
+						var steep:=rock(s,cell) and rock(s,cell+d)
+						assert(change<=(R.STEEP if steep else R.MAX_STEP))
+						if change>3*Sim.Lots.ALTITUDE:cliffs+=1
+					# Only house-sized sites are levelled, never on a mountain.
+					if number!=144 or rock(s,cell):continue
 					if cell%3==0:s.earth[cell]=R.flat()
 					elif cell%3==1:R.grade(s,cell,8,2.4)
 				assert(top>15 and top<=R.SUMMIT,str([number,region,size,top]))
@@ -46,7 +53,12 @@ func surface() -> void:
 						gap=minf(gap,64./3.-rise)
 						assert(gap>.1,str([cell,v,k,rise]))
 					tested+=1
-	print("PASS 75 relief maps, %d inverse picks, %.2f minimum vertical triangle span, %d highest summit"%[tested,gap,peak])
+	assert(cliffs>0)
+	print("PASS 75 relief maps, %d inverse picks, %.2f minimum vertical triangle span, %d highest summit, %d mountain edges over three steps"%[tested,gap,peak,cliffs])
+
+static func rock(s:Dictionary,cell:int) -> bool:
+	var T:=Sim.Geology.Terrain
+	return T.touches(s,cell,T.MOUNTAIN) or T.touches(s,cell,T.SNOW) or T.touches(s,cell,T.LAVA)
 
 func roughness(s:Dictionary,site:int) -> float:
 	var result:=0.

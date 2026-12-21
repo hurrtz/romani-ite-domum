@@ -2,6 +2,7 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Plans=preload("blueprints.gd")
+const Terrain=preload("terrain.gd")
 # Heights in isometric world pixels. Rows of the lattice are 27.7 pixels
 # apart and a third of a row is 9.2. Leave clearance even if both lots
 # are levelled and only the centre third between their terraces remains
@@ -9,7 +10,14 @@ const Plans=preload("blueprints.gd")
 # of its former size since 2026-12-21; heights keep that proportion.
 const SCALE:=.7
 const MAX_STEP:=9
-const SUMMIT:=140
+# Mountains: RttR keeps no limit between neighbours (BQCalculator.h:95-101
+# needs more than three steps to leave a flag). Below 27.7 pixels a row in
+# front never rises over the row behind, so no drawn triangle folds.
+const STEEP:=24
+const FOOT:=8
+const CLIMB:=15.
+const CRAG:=8.
+const SUMMIT:=160
 const SUBDIVISIONS:=3
 const FULL:=255
 const OFFSETS:=[-G.SIDE-1,-G.SIDE,-G.SIDE+1,-1,0,1,G.SIDE-1,G.SIDE,G.SIDE+1]
@@ -24,49 +32,48 @@ static func noise(number:int,frequency:float) -> FastNoiseLite:
 	source.fractal_gain=.47
 	return source
 
-# Low waves in grass, larger ridges and two foothills between the
-# landing and the first outlying settlements. Meadows stay gentle, about
-# one Settlers II height step from point to point, so most of them take
-# houses; the ridges climb as steeply as the drawing allows. Keep the water's edge
-# and the Hall at sea level. No trees, roads or stamps affect this pass.
+# Settlers II meadows are low waves in grass, about one height step from
+# point to point, so most of them take houses. A mountain is a terrain
+# (terrain.gd): its rim stays at the height of the meadow beside it, so
+# the meadow is flat right up to a steep, flag-only edge, and every ring
+# further inside climbs three to five steps. Keep the water's edge and
+# the Hall at sea level. No trees, roads or stamps affect this pass.
 static func form(s:Dictionary) -> PackedByteArray:
 	var heights:=PackedByteArray()
 	heights.resize(G.COUNT)
 	var rough:=noise(s.seed^0x7d13,.166)
-	var chain:=noise(s.seed^0x9135,.046)
-	var extent:=G.Options.scale_of(s)
-	var region:int=s.options.get("landscape",0)
-	var bend:=.36*sin(s.seed*.043)
+	var crag:=noise(s.seed^0x2c41,.31)
+	var depth:={}
+	if s.has("terrain"):depth=Terrain.depths(s,s.terrain)
 	for cell in s.land:
 		if G.coast(s.land,cell):continue
 		var p:=G.ground(G.offset(cell))
 		var d:=p.length()
 		if d<=1.5:continue
 		var small:=rough.get_noise_2dv(p)
-		var high:=chain.get_noise_2dv(p)
 		var hills:=5.+12.*smoothstep(-.46,.65,small)
-		# Ridges rise over a few points from flat meadow, as in Settlers II.
-		var slope:=smoothstep(.22,.40,high)
-		var ranges:=slope*(122. if extent>1. else 73.)
-		if region==G.Shores.Region.WETLANDS:ranges*=.63
-		if region==G.Shores.Region.FJORDS:ranges*=1.24
-		var north:=((p-Vector2(-5.+bend,-9.5)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
-		var west:=((p-Vector2(-8.4,7.6+bend)).rotated(.55)/Vector2(5.,4.)).length()
-		var backbone:=maxf(0.,1.16-minf(north,west))
-		var plateau:=maxf(ranges,112.*smoothstep(0.,.36,backbone))
-		var value:float=hills+plateau+3.*small
 		var apron:=smoothstep(3.,6.1,d) if s.get("hinterland",false) else smoothstep(1.5,6.1,d)
-		heights[cell]=clampi(roundi(value*apron*SCALE),0,SUMMIT)
+		var value:float=(hills+3.*small)*apron*SCALE
+		var inside:int=depth.get(cell,0)
+		if inside>0:value+=FOOT+(inside-1)*(CLIMB+CRAG*(.5+crag.get_noise_2dv(p)))
+		heights[cell]=clampi(roundi(value),0,SUMMIT)
 	# Relax the high side of every excessively steep edge. All three
-	# directions of the lattice have the same length on the ground.
+	# directions of the lattice have the same length on the ground. Only
+	# edges between two points on a mountain may be steep.
+	var rock:={}
+	if s.has("terrain"):
+		for cell in s.land:
+			if Terrain.touches(s,cell,Terrain.MOUNTAIN) or Terrain.touches(s,cell,Terrain.SNOW) or Terrain.touches(s,cell,Terrain.LAVA):rock[cell]=true
 	var order:Array=s.land.keys()
 	order.sort()
 	for pass_no in 2:
 		for direction in [1,-1]:
 			for cell in order:
-				var bound:=mini(heights[cell-direction],heights[cell-G.SIDE*direction])+MAX_STEP
-				bound=mini(bound,heights[cell-(1+G.SIDE)*direction]+MAX_STEP)
-				heights[cell]=mini(heights[cell],bound)
+				var bound:=heights[cell]
+				for back in [direction,G.SIDE*direction,(1+G.SIDE)*direction]:
+					var limit:=STEEP if rock.has(cell) and rock.has(cell-back) else MAX_STEP
+					bound=mini(bound,heights[cell-back]+limit)
+				heights[cell]=bound
 			order.reverse()
 	return heights
 

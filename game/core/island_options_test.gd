@@ -34,8 +34,8 @@ func _init() -> void:
 				var raw:=G.generate(number,options,false,false)
 				if size==1 and resources==1:
 					assert(raw==G.generate(number,Options.STANDARD,false,false))
-				for n in sim.veins:
-					if raw[n]=="tree":raw[n]=""
+				# Trees stand on meadow only, granite off lava, snow and swamp.
+				Sim.Geology.Terrain.settle(s,raw)
 				# The prepared district clears its plots, doors, open ground
 				# behind large buildings and its streets.
 				for part in Sim.DISTRICT+Sim.HOMES:
@@ -60,7 +60,7 @@ func _init() -> void:
 					assert(G.land_faces(p,number,size,PackedVector4Array())>0,str([number,p,size]))
 					if s.land[cell]=="rock": counts.x+=1
 					if s.land[cell]=="tree": counts.y+=1
-				assert(counts.x>=less.x and counts.y>less.y and counts.z>less.z,str([number,options,less,counts]))
+				assert(counts.x>=less.x and counts.y>=less.y and counts.z>less.z,str([number,options,less,counts]))
 				less=counts
 				if trial==0:
 					print("Size %d, resources %d, %d plots, %s rocks, trees and animals" % [size,resources,s.land.size(),counts])
