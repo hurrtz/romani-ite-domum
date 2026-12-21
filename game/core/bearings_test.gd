@@ -16,7 +16,7 @@ func _init() -> void:
 	for turn in 4:
 		for cell in s.land:
 			var p:=G.pos(cell,turn)
-			assert(G.pick(p,turn)==cell and G.reorient(p,-turn)==G.pos(cell))
+			assert(G.pick(p,turn)==cell and G.reorient(p,-turn).is_equal_approx(G.pos(cell)),str([cell,turn,G.pick(p,turn),G.reorient(p,-turn),G.pos(cell)]))
 			assert(Relief.lift(s,p,turn).is_equal_approx(Relief.pos(s,cell,turn)))
 			for delta in [Vector2.ZERO,Vector2(7,-9),Vector2(-11,5)]:
 				var world:Vector2=p+delta
@@ -26,10 +26,15 @@ func _init() -> void:
 				n+=1
 		for cell in s.sites:
 			var front:=G.pos(town.front(cell),turn)-G.pos(cell,turn)
-			assert(front==G.pos(G.HOME+s.sites[cell].facing,turn))
-			assert(Approach.landing(s,cell,turn)==front*.64)
+			# Rows lie RISE apart, so screen offsets are no longer exact integers.
+			assert(front.is_equal_approx(G.pos(G.HOME+s.sites[cell].facing,turn)))
+			assert(Approach.landing(s,cell,turn).is_equal_approx(front*.64))
 			var gate:=Approach.entry(s,cell,turn)
-			assert(gate.y<0 if front.y<0 else gate.y>=0)
+			# A flag along a row lies between two drawn walls; the door uses
+			# the wall G.side assigns, the front one at the first bearing.
+			var wall:=G.wall(G.side(s.sites[cell].facing,turn))
+			var vertical:=front.y if absf(front.y)>.01 else wall.y
+			assert(gate.y<0 if vertical<0 else gate.y>=0,str([cell,turn,front,gate]))
 		for p in s.people.values():
 			if p.duty in ["shop","build"]:
 				walks+=1

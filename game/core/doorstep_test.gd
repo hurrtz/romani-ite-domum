@@ -28,21 +28,26 @@ func put_at_flag(town, key: int) -> void:
 func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
-	var start:=G.at(-3,1)
+	# Flags stand two edges apart, so the street has four edges and its
+	# middle point takes the splitting flag. Roads start at a flag.
+	var start:=G.at(-4,1)
 	var end:=G.at(0,1)
-	var left:=G.at(-3,0)
-	var right:=G.at(-4,1) if shared else G.at(0,2)
-	assert(sim.pave(start,end)=="")
+	var left:=G.at(-4,0)
+	var right:=G.at(-5,1) if shared else G.at(0,2)
+	var middle:=start+2
+	assert(sim.pave(end,start)=="")
 	var from:=right if reverse else left
 	var to:=left if reverse else right
+	var s:=sim.s
+	# The lodge plot west of the Hall is wooded on the new island.
+	for cell in [from,to]:s.land[cell]=""
 	sim.put(from,"lodge",true)
 	sim.put(to,"saw",true)
-	var s:=sim.s
 	for b in s.sites.values():b.paused=true
 	var amount:=2 if mule else 1
 	sim.reindex()
 	var path:=sim.route(from,to)
-	assert(path.size()==(3 if shared else 6),str(path))
+	assert(path.size()==(3 if shared else 7),str(path))
 	var flag:int=path[-2]
 	var line:Dictionary=s.carriers[sim.sections.owner[G.edge(path[-3],flag)]]
 	if mule:
@@ -52,9 +57,11 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 	for i in 130:sim.advance()
 	# Fill the eight ground places with grain bound for a different
 	# door. Keep that street unstaffed while the log passes through.
-	var remote:int=flag+G.SIDE if flag==start else flag+G.SIDE+1
+	# A new road needs at least two edges.
+	var remote:int=flag+2*G.SIDE if flag==start else flag+2*(G.SIDE+1)
 	assert(sim.pave(flag,remote)=="")
-	var other:int=remote+(1 if flag==start else G.SIDE)
+	var other:int=remote+(G.SIDE+1 if flag==start else 1)
+	s.land[other]=""
 	sim.put(other,"saw",true,false)
 	s.sites[other].paused=true
 	sim.reindex()
@@ -103,11 +110,11 @@ func exercise(shared:bool,reverse:bool,mule:bool) -> void:
 		bad.carriers[line.id].trip[1]=G.HOME
 		assert(not valid(bad))
 		if not shared:
-			assert(next.add_flag(start+1)=="")
+			assert(next.add_flag(middle)=="")
 			# After splitting the road the second half needs a new carrier.
 			# Keep the unrelated road from the full flag closed to hiring.
 			for lane in next.s.carriers:
-				if lane.line.has(start+1) and not lane.crew:Crews.post(next,lane)
+				if lane.line.has(middle) and not lane.crew:Crews.post(next,lane)
 			assert(valid(next.s))
 		var replay:=Sim.new()
 		replay.restore(next.s.duplicate(true))

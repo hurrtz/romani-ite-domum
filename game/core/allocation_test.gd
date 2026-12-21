@@ -7,14 +7,16 @@ const Disk = preload("../storage/saves.gd")
 func _init() -> void:
 	var town := Sim.new()
 	town.begin(144,"shore")
-	assert(town.pave(G.at(-3,1),G.at(0,1))=="")
-	assert(town.pave(G.at(0,1),G.at(2,1))=="")
-	for x in [-2,-1]: assert(town.add_flag(G.at(x,1))=="")
+	# The shore street already runs east of the Hall. Extend it west with
+	# flags two edges apart; no two of the five trades touch.
+	assert(town.pave(G.at(0,1),G.at(-4,1))=="")
+	assert(town.add_flag(G.at(-2,1))=="")
 	var cells := []
-	for row in [[-3,0,"foundry"],[-2,2,"mint"],[-1,2,"potter"],[2,0,"glassworks"],[-2,0,"fitter"]]:
+	for row in [[-3,0,"foundry"],[-2,2,"mint"],[0,2,"potter"],[2,0,"glassworks"],[-5,0,"fitter"]]:
 		var cell := G.at(row[0],row[1])
 		cells.append(cell)
 		town.put(cell,row[2],true)
+		assert(town.s.markers.has(cell+town.s.sites[cell].facing))
 	town.reindex()
 	var disk := Disk.new()
 	var copy := Sim.new()

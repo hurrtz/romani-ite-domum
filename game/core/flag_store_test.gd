@@ -23,7 +23,8 @@ func exercise(with_mule: bool) -> void:
 	var end:=G.at(0,1)
 	var a:=G.at(-3,0)
 	var b:=G.at(-4,1)
-	assert(sim.pave(start,end)=="")
+	# A road starts at a flag: lead it west from the Hall's flag.
+	assert(sim.pave(end,start)=="")
 	for door in [a,b]:
 		sim.put(door,"lodge",true)
 		s.sites[door].paused=true

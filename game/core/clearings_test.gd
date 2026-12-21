@@ -14,11 +14,20 @@ func _init() -> void:
 	sim.begin(144,"village")
 	var hut:=sim.of_kind("forester")
 	var lodge:=sim.of_kind("lodge")
-	assert(Shift.until(sim,func():return sim.s.sites[lodge].has("harvest")))
-	var cut:int=sim.s.sites[lodge].harvest.tree
-	assert(Shift.until(sim,func():return sim.s.sites[lodge].output==1))
-	assert(sim.s.stumps.has(cut) and sim.s.land[cut]=="" and sim.open_land.has(cut))
-	assert(sim.can_build(cut,"house")=="" and sim.road_point(cut))
+	# The nearest trees stand beside the lodge, where Settlers II spacing
+	# leaves only a flag. Follow the woodcutter until a felled plot has
+	# room for a house.
+	var cut:=-1
+	for round_no in 8:
+		assert(Shift.until(sim,func():return sim.s.sites[lodge].has("harvest")))
+		var tree:int=sim.s.sites[lodge].harvest.tree
+		var made:int=sim.s.sites[lodge].output
+		assert(Shift.until(sim,func():return sim.s.sites[lodge].output==made+1))
+		assert(sim.s.stumps.has(tree) and sim.s.land[tree]=="" and sim.open_land.has(tree))
+		if sim.can_build(tree,"house")=="":
+			cut=tree
+			break
+	assert(cut>=0 and sim.road_point(cut))
 	var disk:=Disk.new()
 	var old:=envelope(sim.s)
 	assert(disk.valid(old) and old.state.stumps[cut]==sim.s.tick)

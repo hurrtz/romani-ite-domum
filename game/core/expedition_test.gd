@@ -48,10 +48,14 @@ func passage() -> void:
 	s.sites[path[3]]={}
 	assert(Party.route(s,G.HOME,path[-1]).is_empty())
 
+# Under Settlers II rules a prepared village has only one or two large
+# plots that take a fort. Use a village whose fort plot reaches each site.
+const SEEDS := {0:144,1:17,2:144,4:24,5:17,6:144}
+
 # Isolate each expedition with a finished fort and only the four starting people.
 func prepare(id: int) -> void:
 	town = Town.new()
-	town.begin(144,"village")
+	town.begin(SEEDS[id],"village")
 	for n in town.s.landmarks:
 		if town.s.landmarks[n].id == id:
 			cell = n
@@ -270,10 +274,13 @@ func selection() -> void:
 		assert(g.xp==(4 if g.id in [1,3] else 0))
 
 func relief(id: int) -> void:
-	var second := G.at(-2,2)
-	if town.can_build(second,"post") != "":
-		second = G.at(2,2)
-	assert(town.build(second,"post") == "")
+	# Military sites stand four edges apart: take the legal post plot
+	# nearest the Hall.
+	var second := -1
+	for n in town.open_land:
+		if town.can_build(n,"post") != "":continue
+		if second<0 or G.hops(n,G.HOME)<G.hops(second,G.HOME) or (G.hops(n,G.HOME)==G.hops(second,G.HOME) and n<second):second=n
+	assert(second>=0 and town.build(second,"post") == "")
 	for i in 2:
 		Watch.recruit(town.s,G.HOME,[],i+1)
 	for i in 1900:

@@ -25,7 +25,9 @@ func compare(town, span: int) -> void:
 
 func _init() -> void:
 	var town:=Sim.new()
-	var site:=G.at(-2,2)
+	# Military buildings stand at least four hops from the Hall; this
+	# large plot opens onto the last flag of the shore street.
+	var site:=G.at(4,2)
 	town.begin(144,"shore")
 	var s:=town.s
 	s.sites[town.of_kind("terrace")].paused=true
@@ -37,7 +39,8 @@ func _init() -> void:
 	assert(first.phase=="ready" and first.tool=="spade" and Work.count(b)==1)
 	b.paused=true
 	var holding:float=b.progress
-	compare(town,10*Sim.HZ)
+	# The walk home from the new plot takes about 14 seconds.
+	compare(town,15*Sim.HZ)
 	assert(b.progress==holding and first.phase=="idle" and not b.has("crew"))
 	b.paused=false
 	assert(Shift.until(town,func():return b.has("crew") and b.crew.size()==6))
@@ -70,13 +73,16 @@ func _init() -> void:
 		corrupt=back.duplicate(true)
 		corrupt.state.people[lead.id].position=value
 		assert(not disk.valid(corrupt))
-	compare(town,125)
+	# The last builder walks eight edges home from the new plot.
+	compare(town,140)
 	for id in crew:
 		assert(s.people[id].duty!="build")
 	assert(Shift.until(town,func():return not s.sites.has(site),5400))
 	for good in Sim.Book.COST.citadel:
 		assert(town.amount(G.HOME,good)==Sim.Book.COST.citadel[good])
 	var times:=[]
+	# The well takes a small plot near the Hall with its own short street.
+	site=G.at(-1,2)
 	for paved in [false,true]:
 		town.begin(144,"shore")
 		town.s.sites[town.of_kind("terrace")].paused=true

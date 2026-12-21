@@ -12,9 +12,11 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	var cell := G.at(-2,2)
-	assert(sim.pave(G.at(-2,1),G.at(0,1))=="")
+	# A road must start at a flag: lead it west from the Hall's flag.
+	assert(sim.pave(G.at(0,1),G.at(-2,1))=="")
 	sim.put(cell,"factor",true)
 	sim.reindex()
+	assert(sim.s.markers.has(cell+sim.s.sites[cell].facing))
 	var s := sim.s
 	var b: Dictionary = s.sites[cell]
 	# Measure only commissioned lots, without household food orders.

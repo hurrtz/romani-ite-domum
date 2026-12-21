@@ -15,7 +15,8 @@ func _init() -> void:
 	for b in s.sites.values(): b.paused=true
 	var start:=G.at(-3,1)
 	var door:=G.at(-3,0)
-	assert(sim.pave(start,G.at(0,1))=="")
+	# A road starts at a flag: lead it west from the Hall's flag.
+	assert(sim.pave(G.at(0,1),start)=="")
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true
 	s.sites[door].stock={"log":5}

@@ -7,7 +7,8 @@ func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
 	var s:=sim.s
-	var plot:=G.at(-2,2)
+	# A medium plot between the two southern streets of the prepared village.
+	var plot:=G.at(1,2)
 	assert(sim.build(plot,"saw")=="")
 	var b: Dictionary=s.sites[plot]
 	for entry in s.sites.values():
@@ -73,8 +74,8 @@ func _init() -> void:
 	sim.advance()
 	assert(not b.has("crew") and qualified.phase in ["back","idle"])
 	# One available shovel can never train two workers while both walk.
-	var one:=G.at(2,0)
-	var two:=G.at(2,2)
+	var one:=G.at(-1,-2)
+	var two:=G.at(4,2)
 	assert(sim.build(one,"house")=="" and sim.build(two,"well")=="")
 	s.equipment.spade=1
 	s.sites[two].priority=true

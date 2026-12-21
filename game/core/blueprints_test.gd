@@ -77,6 +77,8 @@ func _init() -> void:
 	assert(site.ready and site.stock.stone==0)
 	# Half-built on both islands.
 	sim.begin(144,"race")
+	# A medium plot between the two southern streets of the prepared village.
+	plot = G.at(1,2)
 	for town in [sim,sim.rival]:
 		assert(town.build(plot,"mill")=="")
 		town.s.sites[plot].stock = Book.COST.mill.duplicate()

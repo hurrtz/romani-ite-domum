@@ -3,61 +3,130 @@ extends SceneTree
 const Sim = preload("voyage.gd")
 const G = preload("grid.gd")
 
+# Settlers II site rules hold in every mode and the prepared village
+# differs per seed, so each order takes a legal plot near the spot the
+# old layout used, with an automatic road. Workshops fill the smallest
+# plot that fits; the lighthouse plot is kept free until its turn.
+var reserved:={}
+var beacon:=-1
+
+# Does the automatic street of this order keep off the lighthouse plot?
+func clear(town,cell:int,kind:String) -> bool:
+	return beacon<0 or beacon not in Sim.Entrances.plan(town,cell,true,Sim.Entrances.AUTO,kind)
+
+func plot(town,kind:String,x:int,y:int) -> int:
+	var goal:=G.at(x,y)
+	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell))
+	# Fill the smallest plot that fits so larger ones stay open.
+	var room:={}
+	for cell in cells:room[cell]=[town.capacity(cell),G.hops(cell,goal),cell]
+	cells.sort_custom(func(a,b):return room[a]<room[b])
+	for cell in cells:
+		if town.can_build(cell,kind)=="" and clear(town,cell,kind):return cell
+	return -1
+
+func place(town,kind:String,x:int,y:int) -> int:
+	var cell:=plot(town,kind,x,y)
+	for i in 3:
+		if cell>=0:break
+		if not expand(town):break
+		cell=plot(town,kind,x,y)
+	assert(cell>=0,"No plot for "+kind)
+	var why:String=town.build(cell,kind)
+	assert(why=="","%s %s" % [kind,why])
+	return cell
+
+# Under Settlers II spacing the starting claim holds only a few medium
+# plots. Raise a watch post, or a picket where only a small plot fits,
+# on the legal plot that claims the most new medium ground, and wait
+# until it is manned so the territory grows.
+func expand(town) -> bool:
+	var best:=-1
+	var kind:=""
+	var gain:=0
+	for option in ["post","picket"]:
+		var reach:float=Sim.Garrison.radius(option,Sim.Book.GARRISONS[option].capacity)
+		for cell in town.open_land:
+			if town.can_build(cell,option)!="" or not clear(town,cell,option):continue
+			var room:=0
+			for n in G.near(cell,reach):
+				if not town.territory.has(n) and Sim.Lots.capacity(town.s,n)>=Sim.Blueprint.Size.MEDIUM:room+=1
+			if room>gain or (room==gain and room>0 and cell<best and kind==option):
+				best=cell
+				gain=room
+				kind=option
+	if best<0:return false
+	assert(town.build(best,kind)=="")
+	var before:int=town.territory.size()
+	var staff:int=Sim.Book.GARRISONS[kind].capacity
+	for i in 4000:
+		town.advance()
+		if Sim.Garrison.roster(town.s,best).size()>=staff:break
+	assert(town.territory.size()>before,str([kind,G.offset(best),Sim.Garrison.roster(town.s,best)]))
+	return true
+
 func timber() -> void:
 	for culture in preload("res://core/communities.gd").NAMES.size():
 		var town:=Sim.new()
 		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
 		assert(town.s.sites[G.HOME].stock.is_empty() and not town.s.has("shells"))
+		var forester:=-1
 		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:
-			assert(town.build(G.at(order[0],order[1]),order[2])=="")
+			var cell:=place(town,order[2],order[0],order[1])
+			if order[2]=="forester":forester=cell
 		for tick in 3600:
 			town.advance()
 			if town.s.made.get("board",0)>0:break
 		assert(town.s.made.get("board",0)==2 and town.s.made.log>=5 and town.s.made.stone>=1)
-		assert(town.s.sites[G.at(-4,1)].ready and not town.s.has("shells"))
+		assert(town.s.sites[forester].ready and not town.s.has("shells"))
 
 func _init() -> void:
 	timber()
-	for scenario in [[144,"village"],[9,"village"],[5027,"village"],[144,"shore"],[2109,"shore"],[144,"race"]]:
+	# Seeds 9, 5027 and the 2109 shore leave almost no medium plot within
+	# reach of the first claim under Settlers II rules; 24 and 29 are
+	# roomier islands.
+	for scenario in [[144,"village"],[24,"village"],[29,"village"],[144,"shore"],[24,"shore"],[144,"race"]]:
 		var world_seed: int = scenario[0]
 		var town := Sim.new()
 		town.begin(world_seed,scenario[1])
 		if town.s.mode == "shore":
-			assert(town.add_flag(G.at(1,1))=="")
-			for path in [[-3,1,0,1],[1,1,4,1],[1,-3,1,-2],[1,1,1,3]]:
-				assert(town.pave(G.at(path[0],path[1]),G.at(path[2],path[3])) == "")
-			assert(town.add_flag(G.at(1,-1))=="")
-			for x in [-1,0]:
-				if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
-			assert(town.build(G.at(-3,0),"lodge") == "")
-			assert(town.build(G.at(0,-3),"quarry") == "")
+			# The shore starts with the Hall, the terrace and the main street.
+			place(town,"lodge",-3,0)
+			place(town,"quarry",0,-3)
 			assert(town.next_kind()=="forester" and town.current_hint().contains("replant"))
-			assert(town.build(G.at(-4,1),"forester") == "")
+			place(town,"forester",-4,1)
 			assert(town.next_kind()=="saw")
-			assert(town.build(G.at(-1,2),"house") == "")
-			assert(town.build(G.at(2,-1),"farm") == "")
-			assert(town.build(G.at(4,0),"pier") == "")
-		for x in [-2,2,3]:
-			if not town.s.markers.has(G.at(x,1)): assert(town.add_flag(G.at(x,1))=="")
-		var saw:=G.at(-2,2)
-		if town.capacity(saw)<Sim.Blueprint.Size.MEDIUM:saw=G.at(-1,0)
-		var queue := {
-			saw: "saw", G.at(0, 3): "mill", G.at(0, 2): "oven",
-			G.at(2, 2): "house", G.at(2, 0): "house", G.at(4, 2): "wharf",
-			G.at(-2, 0): "fold", G.at(1, 4): "loom"
-		}
-		for cell in queue:
-			var why := town.build(cell, queue[cell])
-			assert(why == "", "%s %s" % [queue[cell], why])
+			place(town,"house",-1,2)
+			place(town,"farm",3,3)
+			place(town,"pier",5,1)
+		# Keep a seaside plot and its neighbours for the lighthouse.
+		reserved={}
+		beacon=-1
+		beacon=plot(town,"wharf",0,0)
+		assert(beacon>=0)
+		reserved[beacon]=true
+		for d in G.STEPS:reserved[beacon+d]=true
+		var house:=-1
+		# Coastal plots are scarce, so the quay follows the sawmill, whose
+		# planks pay for any watch post the settlement needs.
+		for order in [[-2,2,"saw"],[4,2,"wharf"],[0,3,"mill"],[0,2,"oven"],[-2,0,"fold"],[1,4,"loom"],[2,2,"house"],[2,0,"house"]]:
+			var cell:=place(town,order[2],order[0],order[1])
+			if house<0 and order[2]=="house":house=cell
 		assert(town.build(G.at(4, -1), "light") != "")
+		assert(Sim.Lots.seaside(town.s,beacon) and town.capacity(beacon)>=Sim.Blueprint.Size.MEDIUM)
+		beacon=-1
 		for i in range(18000):
 			town.advance()
 			if town.s.orders >= 3 and town.of_kind("light") < 0:
 				var found := false
-				for cell in town.open_land.keys():
-					if town.build(cell, "light") == "":
-						found = true
-						break
+				for attempt in 3:
+					for cell in town.open_land.keys():
+						if town.build(cell, "light") == "":
+							found = true
+							break
+					if found:break
+					# A free stretch of coast may lie beyond the claim.
+					if not expand(town):break
 				assert(found)
 			if town.s.ribbon:
 				break
@@ -77,10 +146,10 @@ func _init() -> void:
 		assert(town.barter("cloth")=="")
 		assert(town.amount(G.HOME,"board")==before-4 and town.amount(G.HOME,"cloth")==cloth+1)
 		assert(town.retire(G.HOME) != "")
-		assert(town.retire(G.at(2, 2)) == "")
+		assert(town.retire(house) == "")
 		for i in range(1800):
 			town.advance()
-			if not town.s.sites.has(G.at(2,2)): break
+			if not town.s.sites.has(house): break
 		assert(town.count("house") == 2)
 		assert(town.s.carriers.size() == town.sections.lines.size() and town.manifest_limit() == 13)
 	print("PASS charter completion, imports and salvage")

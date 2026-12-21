@@ -47,7 +47,8 @@ func _init() -> void:
 		assert(b.progress>0,kind)
 	# Exercise the real flag network and serialize an approach mid-walk.
 	sim.begin(144,"village")
-	var saw := G.at(-2,2)
+	# A medium plot between the two southern streets of the prepared village.
+	var saw := G.at(1,2)
 	assert(sim.build(saw,"saw")=="")
 	var shop: Dictionary=sim.s.sites[saw]
 	assert(Shift.until(sim,func():

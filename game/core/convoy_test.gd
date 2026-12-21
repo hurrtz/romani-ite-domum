@@ -13,18 +13,23 @@ func valid(s:Dictionary) -> bool:
 static func setup(town) -> Dictionary:
 	town.begin(144,"shore")
 	var s:Dictionary=town.s
-	var source:=G.at(-4,0)
-	var first:=G.at(-4,1)
-	var next:=G.at(-1,1)
-	assert(town.pave(first,next)=="" and town.pave(next,G.at(0,1))=="")
+	# Flags stand two edges apart and a road starts at a flag, so the
+	# long lane runs four edges north-west from a flag two edges past
+	# the Hall's own. Its middle point is free for a splitting flag.
+	var source:=G.at(-7,-6)
+	var first:=G.at(-6,-5)
+	var next:=G.at(-2,-1)
+	assert(town.pave(G.at(0,1),next)=="" and town.pave(next,first)=="")
 	s.land[source]=""
 	town.put(source,"lodge",true)
+	assert(town.front(source)==first)
 	for b in s.sites.values():b.paused=true
 	s.sites[source].stock.grain=8
 	s.sites[G.HOME].stock.mule=3
 	s.sites[G.HOME].stock.harness=2
 	town.reindex()
-	var lane:Dictionary=s.carriers[town.sections.owner[G.edge(first,first+1)]]
+	var lane:Dictionary=s.carriers[town.sections.owner[G.edge(first,first+G.SIDE+1)]]
+	assert(lane.line.size()==5)
 	assert(Trains.capacity(s,lane)==0 and Trains.limit(town,lane.id,1)!="")
 	for i in 4:
 		for tick in Town.Relay.Use.WINDOW:Town.Relay.Use.sample(town,lane,true)
@@ -98,7 +103,7 @@ func _init() -> void:
 	for split in [true,false]:
 		var town:=Town.new()
 		town.restore(saved.duplicate(true))
-		if split:assert(town.add_flag(first+1)=="")
+		if split:assert(town.add_flag(p.line[2])=="")
 		else:assert(town.remove_road(next)=="")
 		assert(valid(town.s))
 		var copy:=Town.new()

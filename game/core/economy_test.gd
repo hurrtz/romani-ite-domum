@@ -8,8 +8,12 @@ func _init() -> void:
 	v.start()
 	assert(v.manifest_limit() == 10 and v.s.carriers.size() == v.sections.lines.size())
 	assert(v.total_stock().log == 7)
-	assert(v.build(G.at(-2, 2), "saw") == "")
-	assert(v.build(G.at(-1, -1), "mill", false) == "")
+	# Medium plots of the prepared village: the saw between the southern
+	# streets, the mill east of them behind an unconnected door flag.
+	var mill := G.at(5, 3)
+	assert(v.build(G.at(1, 2), "saw") == "")
+	assert(v.build(mill, "mill", false) == "")
+	assert(not v.connected(mill))
 	for i in range(20):
 		v.advance()
 		assert(v.total_stock().log == 7)
@@ -22,10 +26,11 @@ func _init() -> void:
 	assert(v.s.made.board > 0)
 	assert(v.s.deliveries > 20)
 	assert(v.count("mill") == 0)
-	assert(v.s.sites[G.at(-1, -1)].stock.is_empty())
-	assert(v.pave(G.at(-1, -1), G.at(-1, 1)) == "")
-	assert(v.build(G.at(0, 3), "oven") == "")
-	assert(v.build(G.at(2, 2), "house") == "")
+	assert(v.s.sites[mill].stock.is_empty())
+	assert(v.pave(mill, G.at(4, 1)) == "")
+	assert(v.connected(mill))
+	assert(v.build(G.at(4, 6), "oven") == "")
+	assert(v.build(G.at(-2, -1), "house") == "")
 	for i in range(3900):
 		v.advance()
 		if i % 10 == 0:

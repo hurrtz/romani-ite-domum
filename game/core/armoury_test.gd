@@ -4,7 +4,8 @@ const Sim=preload("voyage.gd")
 const G=Sim.G
 const Shift=preload("../tests/shift.gd")
 const Disk=preload("../storage/saves.gd")
-const LOT=G.HOME-2+2*G.SIDE
+# A medium plot between the two southern streets of the prepared village.
+const LOT=G.HOME+1+2*G.SIDE
 
 func valid(s:Dictionary) -> bool:
 	return Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.})

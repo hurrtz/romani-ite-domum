@@ -36,7 +36,9 @@ func openings() -> void:
 func choose(side: int, auto_road: bool) -> void:
 	var town:=Town.new()
 	town.begin(144,"shore")
-	var site:=G.at(-2,1)
+	# Flags never touch, so the well needs a plot with room for a door
+	# flag and a road on all six sides: south-east of the shore street.
+	var site:=G.at(4,6)
 	var flag:=site+side
 	var s:=town.s
 	s.sites[G.HOME].stock=Town.Book.COST.well.duplicate()
@@ -52,11 +54,13 @@ func choose(side: int, auto_road: bool) -> void:
 		assert(plan[1]==flag and plan[-2]==town.front(G.HOME))
 		assert(town.pave(site,G.HOME)=="")
 	check(town)
+	# Only neighbours a point apart from every flag may take one.
 	var temporary:=[]
 	for d in G.STEPS:
-		if d==side or s.markers.has(site+d): continue
+		if d==side or s.markers.has(site+d) or town.flag_issue(site+d)!="": continue
 		assert(town.add_flag(site+d)=="")
 		temporary.append(site+d)
+	assert(temporary.size()>=1)
 	check(town)
 	for marker in temporary:assert(town.remove_road(marker,true)=="")
 	assert(town.remove_road(flag,true)=="")
@@ -88,12 +92,20 @@ func _init() -> void:
 	var town:=Town.new()
 	town.begin(144,"village")
 	var hall:=town.front(G.HOME)
-	assert(town.add_flag(G.at(1,0))=="")
+	# The points around the Hall are its door, its wings or touch a flag.
+	# Place the extra flag on the nearest point that takes one.
+	var spare:=-1
+	for n in G.near(G.HOME,3.):
+		if town.flag_issue(n)=="" and (spare<0 or G.hops(n,G.HOME)<G.hops(spare,G.HOME) or (G.hops(n,G.HOME)==G.hops(spare,G.HOME) and n<spare)):spare=n
+	assert(spare>=0 and town.add_flag(spare)=="")
 	check(town)
 	assert(town.remove_road(hall)=="")
 	assert(not town.connected(town.of_kind("terrace")))
 	assert(not town.can_build(hall,"house").is_empty())
-	assert(town.pave(G.HOME,town.of_kind("terrace"))=="")
+	# The terrace door is boxed in by streets whose junctions need flags,
+	# so lead a road from the main street flag that serves the terrace back
+	# to the Hall's dormant door.
+	assert(town.pave(G.at(2,1),G.HOME)=="")
 	assert(town.connected(town.of_kind("terrace")))
 	check(town,false)
 	print("PASS one flag per building for every opening, twelve planned wells, six orientations, dormant doors and reconnection")

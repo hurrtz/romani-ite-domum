@@ -11,19 +11,20 @@ func quarry() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	for b in s.sites.values():b.paused=true
-	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
+	# Extend the shore street west with flags two edges apart. The quarry
+	# and five kilns stand a point apart around its flags.
+	assert(sim.pave(G.at(0,1),G.at(-4,1))=="")
+	assert(sim.add_flag(G.at(-2,1))=="")
 	var cutter:=G.at(-3,0)
 	sim.put(cutter,"quarry",true)
 	s.sites[cutter].stock.stone=sim.LOCAL_LIMIT
 	s.sites[cutter].paused=true
 	var shops:=[]
-	for x in [-3,-2,-1]:
-		var flag:=G.at(x,1)
-		if x!=-3:assert(sim.add_flag(flag)=="")
-		for cell in [flag-G.SIDE,flag+G.SIDE]:
-			if cell==cutter:continue
-			sim.put(cell,"kiln",true)
-			shops.append(cell)
+	for p in [[-5,0],[-4,2],[-2,2],[0,2],[2,0]]:
+		var cell:=G.at(p[0],p[1])
+		sim.put(cell,"kiln",true)
+		assert(s.markers.has(cell+s.sites[cell].facing))
+		shops.append(cell)
 	sim.reindex()
 	s.sites[G.HOME].stock.log=180
 	var initial:=sim.amount(G.HOME,"stone")
@@ -47,13 +48,12 @@ func _init() -> void:
 	quarry()
 	var sim := Sim.new()
 	sim.begin(144,"shore")
-	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
-	assert(sim.pave(G.at(0,1),G.at(2,1))=="")
-	for x in [-2,-1]: assert(sim.add_flag(G.at(x,1))=="")
+	assert(sim.pave(G.at(0,1),G.at(-4,1))=="")
+	assert(sim.add_flag(G.at(-2,1))=="")
 	var sources := []
 	# More than one full manifest at the first two workshops. Force
 	# contention while keeping construction and normal demand out.
-	for pos in [[-3,0,"lodge"],[-2,2,"saw"],[-1,2,"oven"],[2,0,"joiner"]]:
+	for pos in [[-3,0,"lodge"],[-2,2,"saw"],[0,2,"oven"],[2,0,"joiner"]]:
 		var cell := G.at(pos[0],pos[1])
 		sim.put(cell,pos[2],true)
 		sources.append(cell)
