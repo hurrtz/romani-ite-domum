@@ -127,6 +127,8 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-20.** On Free Play islands survey the surrounding land as well as each foundation. Large sites need room beyond the footprint. Let new roads, trees, boulders and construction change the neighbouring choices. Retain the prepared terrain allowances on authored campaign charts so the prescribed buildings and scheduled races still fit.
 
+**Decision · 2026-12-21.** The Settlers II rules hold on every island, the campaign and the prepared village included. Flags need a point between them; a building never stands beside another; trees, granite, slopes, water and mountain seams limit a plot as in Settlers II; a flag can stand on the shore wherever one of its triangles is dry. Border stones take no flag, road or building, and military buildings stand at least four edges apart. The ground has equal edges, with rows straight across the screen, so flags along a street are as close as in Settlers II. The prepared village was re-laid to follow these rules. Start fresh saves.
+
 **Decision · 2026-12-20.** Select open ground to act on a single plot. Lead with the flag and offer the sizes that fit. Open the full building catalogue only on request. During road planning offer to plant the final flag at every reachable new endpoint. Committing ends the draft.
 
 **Decision · 2026-12-18.** Allow a road flag on ground too steep or confined for the smallest house. Space shows a single roof or flag per available plot. A player can also choose a flag on a larger site. Reserve untested seam marks for surveying and mine placement.
