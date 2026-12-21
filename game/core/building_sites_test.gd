@@ -156,13 +156,13 @@ func garrisons() -> void:
 	for cell in sim.open_land:
 		if sim.capacity(cell)<Size.SMALL:continue
 		var why:=sim.can_build(cell,"picket")
-		if G.hops(cell,G.HOME)<4:
+		if G.hops(cell,G.HOME)<=Town.SPACING:
 			assert(why=="Too close to another military building",str([G.offset(cell),why]))
 			near+=1
 		elif why=="":
 			far+=1
 	assert(near>0 and far>0)
-	print("PASS military buildings four edges apart: %d near, %d far"%[near,far])
+	print("PASS military buildings five edges apart: %d near, %d far"%[near,far])
 
 # Large plans keep the three points behind the flag. The Hall keeps a fourth.
 func footprints() -> void:

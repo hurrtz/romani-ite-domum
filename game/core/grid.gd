@@ -21,7 +21,7 @@ const RING := [2,SIDE+2,2*SIDE+2,2*SIDE+1,2*SIDE,SIDE-1,
 	-2,-SIDE-2,-2*SIDE-2,-2*SIDE-1,-2*SIDE,1-SIDE]
 # Keep both banks of the starting inlet and the first channel inside
 # the claim when measured on the oblique axes.
-const HALL_RADIUS := 7.25
+const HALL_RADIUS := 9.0
 # The artwork is drawn on a 2:1 isometric plane. Its four walls face
 # the diagonals of this box; heading and the chart still use it.
 const HALF := Vector2(64, 32)
@@ -31,6 +31,7 @@ const HALF := Vector2(64, 32)
 const EDGE := 64.0
 const RISE := 0.8660254037844386
 const SQUASH := 0.5
+const WOOD := .40
 const FIRST_GROVES := [Vector2i(-4, 0), Vector2i(-3, -1), Vector2i(-4, -1),
 	Vector2i(-3, 3), Vector2i(-2, 4), Vector2i(1, 5), Vector2i(2, 4),
 	Vector2i(-2, -3), Vector2i(2, -4), Vector2i(3, -4)]
@@ -233,18 +234,21 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 			if land_faces(p,world_seed,size,pieces,altitude)==0:
 				continue
 			var i:=at(x,y)
-			var grove := 0.25 + 0.19 * cos(p.x * 0.76 + world_seed) + 0.21 * sin(p.y * 0.88)
+			# Trees stand in woods with open meadow between, as on a
+			# Settlers II map: a lone tree leaves its six neighbours huts.
+			var q:=ground(p)
+			var grove := 0.25 + 0.19 * cos(q.x * 0.76 + world_seed) + 0.21 * sin(q.y * 1.02 + q.x * .31)
 			var chance := rng.randf()
 			var feature := ""
-			if altitude >= 1.0 and ground(p).length() > 4.15:
+			if altitude >= 1.0 and q.length() > 4.15:
 				if chance < 0.065:
 					feature = "rock"
-				elif chance < grove + 0.09:
+				elif chance < 0.065 + 0.9*smoothstep(WOOD-.07, WOOD+.07, grove):
 					feature = "tree"
 				var sample := posmod(hash(Vector2i(seed_key(i),world_seed)),1000)
 				if options.resources==0 and sample<468:
 					feature = ""
-				elif options.resources==2 and feature=="" and sample<195:
+				elif options.resources==2 and feature=="" and sample<195 and grove>WOOD-.12:
 					feature = "rock" if sample<41 else "tree"
 			land[i] = feature
 	# Frame the village and guarantee nearby timber and granite on every seed.

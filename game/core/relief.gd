@@ -46,12 +46,12 @@ static func form(s:Dictionary) -> PackedByteArray:
 		var high:=chain.get_noise_2dv(p)
 		var hills:=5.+12.*smoothstep(-.46,.65,small)
 		# Ridges rise over a few points from flat meadow, as in Settlers II.
-		var slope:=smoothstep(.1,.32,high)
+		var slope:=smoothstep(.22,.40,high)
 		var ranges:=slope*(122. if extent>1. else 73.)
 		if region==G.Shores.Region.WETLANDS:ranges*=.63
 		if region==G.Shores.Region.FJORDS:ranges*=1.24
-		var north:=((p-Vector2(-3.6+bend,-6.8)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
-		var west:=((p-Vector2(-6.,5.4+bend)).rotated(.55)/Vector2(5.,4.)).length()
+		var north:=((p-Vector2(-5.+bend,-9.5)).rotated(.35+bend*.55)/Vector2(7.5,4.2)).length()
+		var west:=((p-Vector2(-8.4,7.6+bend)).rotated(.55)/Vector2(5.,4.)).length()
 		var backbone:=maxf(0.,1.16-minf(north,west))
 		var plateau:=maxf(ranges,112.*smoothstep(0.,.36,backbone))
 		var value:float=hills+plateau+3.*small

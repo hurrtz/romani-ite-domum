@@ -54,7 +54,7 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 		var distance := G.distance(cell)
 		if distance <= hall_radius:
 			ground[cell] = true
-		elif not s.roads.has(cell) and distance >= 7.0 and distance < 13.5 and not G.coast(s.land,cell):
+		elif not s.roads.has(cell) and distance >= hall_radius+.5 and distance < hall_radius+6.5 and not G.coast(s.land,cell):
 			targets.append(cell)
 	var near := G.connected(ground)
 	# New charts ask the real site rules (inside the border, four edges
@@ -81,7 +81,7 @@ static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> vo
 		var angle := turn + i * TAU / 6
 		var village := i%2 == 1
 		var tier := floori(i/2.0)
-		var offset := 8.0 + tier*0.8 + (0.75 if village else 0.0)
+		var offset := hall_radius+1. + tier*0.8 + (0.75 if village else 0.0)
 		var goal := G.lattice(Vector2.from_angle(angle)*offset)
 		var nearest := INF
 		var pick := -1

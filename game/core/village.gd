@@ -41,6 +41,8 @@ const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const HALL_RADIUS := G.HALL_RADIUS
 const POST_RADIUS := Book.GARRISONS.post.reach
+# RttR refuses a military building with another one within four points.
+const SPACING := 4
 
 # s owns the saveable world. Indexes below are rebuilt on topology changes.
 var s: Dictionary:
@@ -490,7 +492,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if kind in Book.GARRISONS:
 		for other in s.sites:
 			var held:String=s.sites[other].kind
-			if (held in Book.GARRISONS or held=="hall") and G.hops(cell,other)<4:
+			if (held in Book.GARRISONS or held=="hall") and G.hops(cell,other)<=SPACING:
 				return "Too close to another military building"
 	if kind in Geology.MINES:
 		var problem:=Geology.issue(self,cell,kind)

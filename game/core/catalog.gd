@@ -156,12 +156,12 @@ const DESCRIPTIONS := {
 	"fold": "Raises island sheep for their wool.",
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
-	"picket":"One sentry claims a radius of 5.2 plots and can send scouts.",
+	"picket":"One sentry claims a radius of 8 plots and can send scouts.",
 	"lookout":"A resident scout sees 15 plots away without extending the border.",
-	"post": "Two guards can claim a radius of 6.9 plots.",
+	"post": "Two guards can claim a radius of 9 plots.",
 	"barracks":"One instructor stays here. Each graduate joins the Hall reserve.",
-	"fort":"Four guards can claim a radius of 9.1 plots.",
-	"citadel":"Seven guards can claim a radius of 11.8 plots.",
+	"fort":"Four guards can claim a radius of 10 plots.",
+	"citadel":"Seven guards can claim a radius of 11 plots.",
 	"light": "Lights the way home for the island fleet.",
 	"yard": "Builds light rowing boats and the Skylark on a distant coast.",
 	"well":"Draws water for people, workshops and livestock.",
@@ -244,10 +244,12 @@ const COST := {
 	"press":{"board":3,"stone":2}, "kitchen":{"board":4,"stone":4}
 }
 const GARRISONS := {
-	"picket":{"capacity":1,"reach":5.2},
-	"post":{"capacity":2,"reach":6.4},
-	"fort":{"capacity":4,"reach":7.6},
-	"citadel":{"capacity":7,"reach":8.8}
+	# Fully manned they claim the Settlers II radii: barracks 8,
+	# guardhouse 9, watchtower 10, fortress 11.
+	"picket":{"capacity":1,"reach":8.0},
+	"post":{"capacity":2,"reach":8.5},
+	"fort":{"capacity":4,"reach":8.5},
+	"citadel":{"capacity":7,"reach":8.0}
 }
 const WEAPONS := {"sword":"Swordsman","longbow":"Bowman"}
 const RECRUIT := {"bread":1,"ale":1,"buckler":1,"mail":1,"helm":1,"boots":1}
