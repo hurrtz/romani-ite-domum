@@ -14,7 +14,7 @@ func _init() -> void:
 			assert(town.s.landmarks == town.rival.s.landmarks)
 		var plots := []
 		for site in town.open_land:
-			if G.distance(site) > 2 and town.can_build(site,"post") == "":
+			if G.distance(site) > 2 and town.can_build(site,"picket",false) == "":
 				plots.append(site)
 		for cell in town.s.landmarks:
 			var e: Dictionary = town.s.landmarks[cell]
@@ -22,6 +22,9 @@ func _init() -> void:
 			var best := INF
 			for p in plots:
 				best = minf(best,G.distance(cell,p))
+			# Measured from a legal military plot of the first claim: the
+			# nearest tier lies within a picket's reach, farther ones within
+			# a post's or a fort's once the claim has grown.
 			var limit := 7.6
 			if e.id == 0 or e.defence == 3:
 				limit = 5.2

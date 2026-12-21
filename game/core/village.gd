@@ -115,7 +115,10 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	Residents.founders(s)
 	PackTrains.start(s)
 	Options.fund(s,G.HOME,shore)
-	Landmarks.populate(s,HALL_RADIUS)
+	s.landmarks={}
+	s.mission={}
+	reindex()
+	Landmarks.populate(s,HALL_RADIUS,func(cell):return can_build(cell,"picket",false)=="")
 	Wildlife.start(s)
 	reindex()
 
@@ -153,7 +156,10 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	s.sites[G.at(0, -3)].stock = {"stone": 2}
 	s.sites[G.at(3, 3)].stock = {"grain": 3}
 	s.sites[G.at(5, 1)].stock = {"fish": 2}
-	Landmarks.populate(s,HALL_RADIUS)
+	s.landmarks={}
+	s.mission={}
+	reindex()
+	Landmarks.populate(s,HALL_RADIUS,func(cell):return can_build(cell,"picket",false)=="")
 	Wildlife.start(s)
 	reindex()
 

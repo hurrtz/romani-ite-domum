@@ -39,7 +39,7 @@ static func blocks(s: Dictionary, cell: int) -> bool:
 
 # Reserve each site on a meadow within reach of an initial garrison.
 # Vary the bearings without changing the map's terrain or random stream.
-static func populate(s: Dictionary, hall_radius: float) -> void:
+static func populate(s: Dictionary, hall_radius: float, legal:=Callable()) -> void:
 	s.mission = {}
 	s.landmarks = {}
 	var rng := RandomNumberGenerator.new()
@@ -59,9 +59,12 @@ static func populate(s: Dictionary, hall_radius: float) -> void:
 	var near := G.connected(ground)
 	for cell in near:
 		if s.roads.has(cell) or G.distance(cell)<2.:continue
-		# New charts need a reachable site for at least a watch post.
+		# New charts need a legal plot for at least a picket: inside the
+		# border and four edges from the Hall, as in Settlers II.
 		# Old charts made before the relief survey keep their original draws.
-		if s.has("rise") and (G.distance(cell)<=2. or Lots.capacity(s,cell)<Lots.Size.MEDIUM):continue
+		if s.has("rise"):
+			if G.distance(cell)<=2. or Lots.capacity(s,cell)<Lots.Size.SMALL:continue
+			if legal.is_valid() and not legal.call(cell):continue
 		places.append(cell)
 	var distances := {}
 	for cell in targets:
