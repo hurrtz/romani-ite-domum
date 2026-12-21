@@ -25,14 +25,17 @@ func run() -> void:
 	await frame("town")
 	hit("census")
 	await frame("all")
-	assert(game.census.pages==4 and game.census.page==0)
+	# Settlers II: everybody lives in the Hall, ten residents a page.
+	var everyone:int=s.people.values().filter(func(p):return not p.has("hall_hand")).size()
+	assert(game.census.pages==ceili(everyone/10.) and game.census.pages>1 and game.census.page==0)
 	press(KEY_RIGHT)
 	await frame("second")
 	assert(game.census.page==1)
 	hit("roll/-1")
 	hit("people/1")
 	await frame("free")
-	assert(game.census.pages==3)
+	var free:int=s.people.values().filter(func(p):return game.census.group(p)==1).size()
+	assert(game.census.pages==maxi(1,ceili(free/10.)))
 	for tab in [2,3]:
 		hit("people/"+str(tab))
 		await frame("group-"+game.census.GROUPS[tab])
@@ -41,13 +44,13 @@ func run() -> void:
 	await frame("guards")
 	assert(not game.hud.hits.any(func(row):return row[1].begins_with("resident/")))
 	hit("close")
+	# A guard lives in the Hall; its panel opens the island census.
 	game.act("inspect/"+str(s.people[s.guards.front().resident].home))
 	await frame("home")
-	var door: int=game.selected
-	hit("census/"+str(door))
-	await frame("family")
-	assert(s.sites[door].family.size()==20 and game.census.house==door and game.census.pages==2)
+	assert(game.selected==G.HOME)
 	hit("census")
+	await frame("family")
+	assert(game.census.house<0 and game.census.pages==ceili(everyone/10.))
 	await frame("again")
 	press(KEY_N)
 	assert(game.modal=="")
@@ -83,7 +86,8 @@ func run() -> void:
 	var id: int=lodge.crew.front()
 	var p: Dictionary=s.people[id]
 	await frame("hired")
-	assert(p.phase=="fetch" and not p.tool and Residents.unclaimed(s,"axe")==0 and s.equipment.axe==1)
+	# A Hall helper collects the new axe from the Hall he lives in.
+	assert(p.phase=="collect" and not p.tool and Residents.unclaimed(s,"axe")==0 and s.equipment.axe==1)
 	press(KEY_N)
 	press(KEY_TAB)
 	await frame("held")
@@ -102,29 +106,23 @@ func run() -> void:
 	await frame("crew")
 	assert(not game.hud.hits.any(func(row):return row[1].begins_with("worker/")))
 	var centre:Vector2=game.center
-	for phase in ["collect","out","ready","back","idle"]:
+	for phase in ["collect","out","ready"]:
 		for tick in 450:
 			if p.phase==phase: break
 			sim.advance()
 		assert(p.phase==phase,str(p))
-		if phase=="ready": lodge.paused=true
 		await frame(phase)
 		assert(game.center==centre and game.world.life.subject<0)
-		if phase in ["out","ready","back"]:
+		if phase in ["out","ready"]:
 			assert(p.tool=="axe" and p.trade=="Woodcutter" and s.equipment.axe==0)
+	# Settlers II: the axe is used up. Stopping the lodge keeps the
+	# woodcutter inside with his axe; the Hall's stock stays empty.
+	lodge.paused=true
+	for i in 40:sim.advance()
+	assert(p.phase=="ready" and p.tool=="axe" and lodge.crew==[id] and s.equipment.axe==0)
 	game.act("inspect/"+str(p.home))
 	await frame("own-home")
-	hit("census/"+str(p.home))
-	assert(not p.trade and not p.tool and s.equipment.axe==1)
-	await frame("available")
-	assert(game.census.house==p.home)
-	hit("close")
-	lodge.paused=false
-	for i in 20:
-		sim.advance()
-		if lodge.has("crew"): break
-	var next:Dictionary=s.people[lodge.crew.front()]
-	assert(next.phase=="fetch" and next.path.front()==next.home and next.path.back()==G.HOME)
+	assert(game.selected==G.HOME)
 	game.reset_tools()
 	sim.begin(144,"race")
 	game.visit()
@@ -133,5 +131,5 @@ func run() -> void:
 	before=sim.s.duplicate(true)
 	game.act("orderkit")
 	assert(sim.s==before)
-	print("PASS census by household, paging and filters, tool shortage, held and issued axe, actual return and next collection and read-only visit")
+	print("PASS Hall census, paging and filters, tool shortage, a new axe collected and kept, read-only visit")
 	await finish()
