@@ -13,12 +13,24 @@ const Size=Plans.Size
 # should leave the skyline and the streets legible. Every shore keeps
 # the same bounds.
 
+# Plots follow the Settlers II sizes since 2026-12-21, but the pictures
+# were drawn for the earlier volume classes (three sections medium, six
+# large; the tall or costly towers and halls medium). Check each picture
+# against the class it was drawn for.
+const DRAWN_MEDIUM:=["light","yard","pavilion","chartroom"]
+static func drawn(kind:String) -> int:
+	if kind=="hall" or kind in Book.CIVIC:return Size.SPECIAL
+	if kind in ["house","mine","copperpit"] or not Plans.PLANS.has(kind):return Size.SMALL
+	if kind in DRAWN_MEDIUM:return Size.MEDIUM
+	var volume:int=Plans.PLANS[kind][0]
+	return Size.LARGE if volume>=6 else (Size.MEDIUM if volume>=3 else Size.SMALL)
+
 func check(kind:String,culture:int,side:int) -> void:
 	var size:=Pen.silhouette(kind,culture,side).size
 	var hall:=Pen.silhouette("hall",culture,side).size
 	var detail:=str([kind,culture,side,size])
 	var area:=size.x*size.y
-	match Plans.size_of(kind):
+	match drawn(kind):
 		Size.SMALL:
 			var high:=kind in ["mine","copperpit"]
 			assert(size.x<=(124 if high else 96) and size.y<=(130 if high else 115),detail)
