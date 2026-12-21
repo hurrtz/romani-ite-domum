@@ -15,9 +15,8 @@ const ORDERS := [
 ]
 
 static func plan(town) -> void:
-	# Keep new meadows for future workshops, renewing the original woodland.
-	var hut:int=town.of_kind("forester")
-	if hut>=0:town.Forester.cycle(town.s.sites[hut])
+	# The Settlers II forester plants on any free meadow in reach; there
+	# is no plot cycle to set any more.
 	# Reserve the first clearing for the western post. Resume felling
 	# after the survey so the northern cutters can use a different trail.
 	var lodge:Dictionary=town.s.sites[town.of_kind("lodge")]

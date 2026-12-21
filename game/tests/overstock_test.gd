@@ -68,8 +68,10 @@ func _init() -> void:
 		assert(sim.s.made.meat-stock.meat<=sim.s.eaten)
 	assert(before>=45)
 	var sold: Dictionary=sim.s.sites[stall]
-	assert(sim.s.made.hide>before+30 and sim.s.made.meat-sim.total_stock().meat>90)
-	assert(sold.output>=24)
+	assert(sim.s.made.hide>before+30 and sim.s.made.meat-sim.total_stock().meat>90,str([before,sim.s.made,sim.total_stock().meat,sim.s.eaten]))
+	# The Settlers II hunter needs longer for the first 45 hides, which
+	# leaves the stall a little less time.
+	assert(sold.output>=20,str([sold.output,before,sim.s.made.hide,sim.amount(G.HOME,"hide")]))
 	print("%d hunts, %d portions eaten, %d hides sold above reserve, %d grain received"%[
 		sim.s.made.hide,sim.s.made.meat-sim.total_stock().meat,sold.output*2,sold.output])
 	tanned()
