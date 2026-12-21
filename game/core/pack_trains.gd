@@ -11,19 +11,14 @@ static func add(s: Dictionary,hall:=G.HOME) -> void:
 	s.mules.append({"id":s.mules.size(),"home":hall,"site":-1,"phase":"idle","path":[],
 		"position":0.0,"since":s.tick,"tack":false})
 
-# A traffic upgrade is earned on a real road between flags. Stone
-# across the entire stretch unlocks the two trailing animals.
+# A traffic upgrade is earned on a real road between flags. As in
+# Settlers II a busy road takes one donkey beside its carrier, each with
+# one ware (RttR RoadSegment::AddDonkey); paving only adds speed.
 static func capacity(s:Dictionary,lane:Dictionary) -> int:
 	if lane.has("boat") or not s.markers.has(lane.line.back()):return 0
-	var used:=false
 	for i in range(1,lane.line.size()):
-		if s.fortified.has(G.edge(lane.line[i-1],lane.line[i])):
-			used=true
-			break
-	if not used:return 0
-	for i in range(1,lane.line.size()):
-		if not s.paving.has(G.edge(lane.line[i-1],lane.line[i])):return 1
-	return 3
+		if s.fortified.has(G.edge(lane.line[i-1],lane.line[i])):return 1
+	return 0
 
 static func assigned(p:Dictionary) -> Array:
 	if not p.has("pack"):return []

@@ -175,7 +175,7 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
 			limit_button(on,lane,n,rect,true)
 	if roads.size()>=4:return
-	var tip:="Each road calls one carrier. Traffic widens the path for one donkey, then paves it for three."
+	var tip:="Each road calls one carrier. Traffic widens the path for a donkey, then paves it for speed."
 	if not sim.linked.has(cell):
 		tip="Reconnect this flag to the Hall."
 	elif Store.new(s).waiting.get(cell,[]).size()==Store.CAPACITY:
@@ -210,8 +210,7 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 	else:
 		on.write("Awaiting Hall carrier" if sim.linked.has(lane.line.front()) else "No route to a Hall",x+12,row.position.y+26,15,on.FAINT)
 	var tip:="More traffic widens this path for a donkey. Each road has its own Hall carrier."
-	if cap==1:tip="One donkey can take two goods. Heavy traffic paves the entire stretch for two more donkeys."
-	elif cap==3:tip="Each donkey can carry two goods to the same stop. Spare donkeys walk back to the Hall."
+	if cap==1:tip="A donkey walks beside the carrier with one more ware. Heavy traffic paves the stretch for speed."
 	if not sim.linked.has(lane.line.front()):tip="Reconnect this road to the Hall."
 	if lane.has("boat"):tip="Each shore hands goods to a carrier. Connect both shores by land to a Hall for workers."
 	on.lines(tip,x,y+287,311,15,on.FAINT,21)

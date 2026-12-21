@@ -36,7 +36,7 @@ const LESSONS := [
 	[
 		["hall","road","Plan the handoffs","Choose Build road at a flag. Click a turn and choose Continue or Place flag. Right-click to undo. A flag holds eight goods. Carriers take the last load straight to the door."],
 		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Hall carriers stay even on quiet roads. In the ledger, choose a good to give it priority on alternate turns."],
-		["stable","mule","Put donkeys to work","Traffic widens paths for one donkey and paves busy roads for three. Each donkey takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
+		["stable","mule","Put donkeys to work","Traffic widens a busy road for one donkey beside the carrier, with one more ware. Paving only adds speed. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
 		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
