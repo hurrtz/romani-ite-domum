@@ -47,8 +47,12 @@ func run() -> void:
 	var s:=sim.s
 	var high:=G.at(-3,-2)
 	var low:=G.at(-2,-1)
-	assert(sim.pave(high,low)=="")
-	assert(s.rise[high]>s.rise[low]+9)
+	# A road needs a flag at its start and two sections, so the steep link
+	# from high to low continues to a second flag one point further on.
+	assert(sim.add_flag(high)=="")
+	assert(sim.lay_road([high,low,G.at(-2,0)])=="")
+	# Relief allows at most MAX_STEP (9 px) per edge; this link is a full step.
+	assert(s.rise[high]>=s.rise[low]+Town.Relief.MAX_STEP)
 	s.tick=10
 	assert(Relay.stride(.32,5.)>Relay.stride(.32,6.))
 	assert(is_equal_approx(Relay.stride(.32,5.),.64))

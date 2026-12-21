@@ -4,7 +4,7 @@ const Town=preload("voyage.gd")
 const G=Town.G
 const Shift=preload("../tests/shift.gd")
 const Disk=preload("../storage/saves.gd")
-const CAMP=G.HOME-2+2*G.SIDE
+const CAMP=G.HOME+1+2*G.SIDE
 
 func record(sim) -> Dictionary:
 	return {"version":Disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.}

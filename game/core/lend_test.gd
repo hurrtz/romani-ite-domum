@@ -24,17 +24,21 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
-	var start:=G.at(-3,1)
+	# Flags keep one point between them: two sections run west from the
+	# Hall flag and a third turns south from the end flag.
+	var start:=G.at(-4,1)
+	var middle:=G.at(-2,1)
 	var first:=G.at(-3,0)
-	var second:=G.at(-2,0)
-	assert(sim.pave(start,G.at(0,1))=="")
-	for cell in [G.at(-2,1),G.at(-1,1)]: assert(sim.add_flag(cell)=="")
-	for door in [first,second]:
-		sim.put(door,"lodge",true)
-		s.sites[door].paused=true
+	var second:=G.at(-5,0)
+	assert(sim.pave(G.at(0,1),start)=="")
+	assert(sim.add_flag(middle)=="")
+	assert(sim.lay_road([start,G.at(-4,2),G.at(-4,3)])=="")
+	for door in [[first,G.SIDE+1],[second,G.SIDE+1]]:
+		sim.put(door[0],"lodge",true,true,door[1])
+		s.sites[door[0]].paused=true
 	sim.reindex()
 	var posts:=sim.Posts
-	var roads: Array=s.carriers.filter(func(lane): return posts.road(s,lane) and lane.line.any(func(cell): return cell in [start,G.at(-2,1),G.at(-1,1)]))
+	var roads: Array=s.carriers.filter(func(lane): return posts.road(s,lane) and lane.line.any(func(cell): return cell in [start,middle]))
 	assert(roads.size()==3,str(s.carriers.map(func(lane): return [lane.line.map(func(c): return G.offset(c)),posts.road(s,lane)])))
 	for lane in roads: assert(lane.quota==posts.AUTO)
 	var population:=sim.population()

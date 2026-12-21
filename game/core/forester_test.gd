@@ -14,8 +14,8 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	var spot := G.at(-2,1)
-	var plot := G.at(-2,0)
-	var other := G.at(-1,-1)
+	var plot := G.at(-3,0)
+	var other := G.at(-3,-2)
 	sim.s.sites[G.HOME].stock.clear()
 	for tree in sim.s.land:
 		if sim.s.land[tree]=="tree":
@@ -96,7 +96,8 @@ func _init() -> void:
 	var original := two.of_kind("forester")
 	two.s.sites[two.of_kind("lodge")].paused = true
 	two.s.sites[original].paused=true
-	spot = G.at(-2,2)
+	spot = G.at(-2,-1)
+	var mark := G.at(-3,-2)
 	assert(two.build(spot,"forester")=="")
 	assert(Shift.until(two,func():return two.count("forester")==2))
 	var first := G.at(-3,-1)
@@ -107,14 +108,14 @@ func _init() -> void:
 		two.s.land[tree]=""
 	two.refresh_land()
 	two.s.sites[spot].planting=Trees.Policy.MARKED
-	assert(Trees.order(two,spot,plot)=="")
+	assert(Trees.order(two,spot,mark)=="")
 	assert(Shift.until(two,func():
 		return two.s.sites[spot].has("tending") and two.s.sites[original].has("tending"),300))
-	assert(two.s.sites[spot].tending.tree==plot)
+	assert(two.s.sites[spot].tending.tree==mark)
 	assert(two.s.sites[original].tending.tree==second)
 	var service:=Trees.coverage(two,[first,second])
 	assert(service.hut==original and service.total==2 and service.active==2 and service.covered==2)
-	assert(Trees.coverage(two,[plot]).hut==spot)
+	assert(Trees.coverage(two,[mark]).hut==spot)
 	assert(Trees.order(two,original,first)=="")
 	two.s.sites[original].planting=Trees.Policy.MARKED
 	two.s.sites[original].paused=true

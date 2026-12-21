@@ -14,7 +14,7 @@ func _init() -> void:
 func test_return() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"village")
-	var target := G.at(-2,2)
+	var target := G.at(1,2)
 	assert(sim.build(target,"oven") == "")
 	var dispatched := false
 	for i in 450:
@@ -36,9 +36,14 @@ func test_territory() -> void:
 	var sim := Sim.new()
 	sim.begin(330,"village")
 	var base := sim.territory.duplicate()
-	var extension := G.at(-4,2)
-	if sim.can_build(extension,"post") != "":
-		extension = G.at(-4,4)
+	# Military buildings stand at least four edges from the Hall; take the
+	# first legal plot for a watch post.
+	var extension := -1
+	for cell in G.near(G.HOME,7.5):
+		if sim.can_build(cell,"post") == "":
+			extension = cell
+			break
+	assert(extension >= 0)
 	assert(sim.build(extension,"post") == "")
 	for i in 2100:
 		sim.advance()
@@ -88,7 +93,8 @@ func test_replanning() -> void:
 					if roads.size() > 0 and town.remove_road(roads[rng.randi_range(0,roads.size()-1)]) == "":
 						changes += 1
 				4:
-					if open.size() > 0 and town.pave(open[rng.randi_range(0,open.size()-1)],G.HOME) == "":
+					# A road starts at a flag: lead it out from the Hall.
+					if open.size() > 0 and town.pave(G.HOME,open[rng.randi_range(0,open.size()-1)]) == "":
 						changes += 1
 			for i in 32:
 				town.advance()

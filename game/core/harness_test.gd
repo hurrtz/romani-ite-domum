@@ -11,10 +11,13 @@ func valid(s: Dictionary) -> bool:
 func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
-	var start := G.at(-3,0)
+	# Flags stand two edges apart, so the through road runs four edges
+	# from the Hall flag to the lodge flag and splits at its middle.
+	var start := G.at(-4,0)
 	var middle := G.at(-2,1)
-	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
-	sim.put(start,"lodge",true)
+	assert(sim.pave(G.at(0,1),G.at(-4,1))=="")
+	sim.s.land[start]=""
+	sim.put(start,"lodge",true,true,G.SIDE)
 	sim.s.sites[start].paused = true
 	sim.s.sites[sim.of_kind("terrace")].paused=true
 	sim.s.sites[start].stock = {"log":29}

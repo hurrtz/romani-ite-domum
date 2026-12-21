@@ -12,25 +12,27 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
-	var start:=G.at(-3,1)
+	# Flags keep one point between them, so no road joins adjacent flags.
+	# A short road has a plot in the middle, a long one two plots.
+	var start:=G.at(-4,2)
 	var end:=G.at(0,1)
-	var door:=G.at(-3,0)
+	var door:=G.at(-4,3)
 	var middle:=G.at(-2,1)
 	var halfway:=G.at(-1,1)
-	assert(sim.pave(start,end)=="")
+	var bend:=G.at(-4,1)
+	assert(sim.lay_road([end,halfway,middle,G.at(-3,1),bend,start])=="")
 	assert(sim.add_flag(middle)=="")
-	sim.put(door,"lodge",true)
+	sim.put(door,"lodge",true,true,-G.SIDE)
 	s.sites[door].paused=true
 	s.sites[door].stock={"log":1,"board":1,"grain":2}
 	sim.reindex()
 	var posts:=sim.Posts
-	# Two roads: one between adjacent flags, one with a plot in the middle.
-	var short: Dictionary=s.carriers[sim.sections.owner[G.edge(start,middle)]]
-	var long: Dictionary=s.carriers[sim.sections.owner[G.edge(middle,halfway)]]
+	var short: Dictionary=s.carriers[sim.sections.owner[G.edge(middle,halfway)]]
+	var long: Dictionary=s.carriers[sim.sections.owner[G.edge(start,bend)]]
 	var step: Dictionary=s.carriers[sim.sections.owner[G.edge(start,door)]]
-	assert(short.line==[start,middle] and long.line==[middle,halfway,end] and step.line==[start,door])
+	assert(short.line==[middle,halfway,end] and long.line==[middle,G.at(-3,1),bend,start] and step.line==[start,door],str([short.line,long.line,step.line].map(func(l):return l.map(func(c):return G.offset(c)))))
 	assert(posts.road(s,short) and posts.road(s,long) and not posts.road(s,step))
-	assert(posts.station(short)==start and posts.station(long)==halfway and posts.at(sim,halfway)==long.id)
+	assert(posts.station(short)==halfway and posts.station(long)==G.at(-3,1) and posts.at(sim,halfway)==short.id and posts.at(sim,bend)==long.id)
 	assert(posts.at(sim,start)<0 and posts.at(sim,door)<0)
 	assert(not s.has("posts") and sound(sim))
 	var freight:=sim.total_stock()

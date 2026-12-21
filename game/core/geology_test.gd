@@ -17,10 +17,31 @@ func _init() -> void:
 					assert(sim.s.land[n]!="tree",str([sim.s.seed,G.offset(n)]))
 				assert(not sim.gathering_routes(G.at(-3,0),"lodge").is_empty(),str([region,scale,sim.s.seed]))
 				var found:={}
+				# Veins take mines only, once a geologist has named the ore.
+				sim.s.assays={}
+				for p in sim.veins:sim.s.assays[p]=sim.veins[p]
 				for p in sim.open_land:
-					if sim.veins.has(p) and sim.can_build(p,"well")=="":
+					if sim.veins.has(p) and sim.can_build(p,sim.veins[p])=="":
 						assert(sim.s.rise[p]>=12)
 						found[sim.veins[p]]=true
+				# Granite beside a point leaves only a flag, as in Settlers II.
+				# Where loose boulders cover every seam of one ore, the seam is
+				# still within reach once a quarry clears them.
+				for ore in Geology.MINES:
+					if found.has(ore):continue
+					for p in sim.veins:
+						if sim.veins[p]!=ore or not sim.territory.has(p) or sim.s.land[p]!="":continue
+						var boulders:=G.FAN.map(func(d):return p+d).filter(func(n):return sim.s.land.get(n)=="rock")
+						if boulders.is_empty():continue
+						for n in boulders:sim.s.land[n]=""
+						sim.refresh_land()
+						var why:=sim.can_build(p,ore)
+						for n in boulders:sim.s.land[n]="rock"
+						sim.refresh_land()
+						if why=="":
+							assert(sim.s.rise[p]>=12)
+							found[ore]=true
+							break
 				assert(found.has_all(Geology.MINES),str([region,scale,sim.s.seed]))
 				var before:=sim.veins.duplicate()
 				sim.s.land.clear()

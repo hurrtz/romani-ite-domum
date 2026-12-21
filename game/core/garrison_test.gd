@@ -20,7 +20,7 @@ func staffing() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
 	var original := sim.territory.duplicate()
-	var cell := G.at(-3,2)
+	var cell := G.at(4,2)
 	assert(sim.build(cell,"post") == "")
 	var saw_walker := false
 	for i in 1600:
@@ -57,8 +57,8 @@ func staffing() -> void:
 func training() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village",3)
-	var camp := G.at(-2,2)
-	var fort := G.at(2,2)
+	var camp := G.at(1,2)
+	var fort := G.at(6,4)
 	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"boots":3,"buckler":3,"mail":3,"helm":3,"sword":3})
 	sim.s.sites[G.HOME].stock.bread+=18
 	assert(sim.build(camp,"barracks") == "")

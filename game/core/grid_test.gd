@@ -13,9 +13,12 @@ func _init() -> void:
 		for tile in land:
 			var p := G.offset(tile)
 			assert(absf(p.x) < G.CENTER and absf(p.y) < G.CENTER)
-			assert(G.elevation(p, world_seed) > 0.35)
+			# A point is land when any of its six triangles is dry.
+			assert(G.elevation(p, world_seed) >= -1. and G.land_faces(p, world_seed, 1, PackedVector4Array()) > 0)
 		assert(land[G.at(-4, 0)] == "tree" and land[G.at(0, -4)] == "rock")
-		assert(land[G.at(4, 0)] == "" and G.coast(land, G.at(4, 0)))
+		# The coast gained a ring of points, so the cleared bank now lies
+		# one point inside the shore.
+		assert(land[G.at(4, 0)] == "" and not G.coast(land, G.at(4, 0)) and G.coast(land, G.at(5, 0)))
 		assert(land[G.HOME] == "")
 	var roads := {G.at(1, 0): true, G.at(1, 1): true, G.at(4, 0): true}
 	assert(G.connected(roads).size() == 3)

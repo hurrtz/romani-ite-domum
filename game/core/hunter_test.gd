@@ -10,12 +10,12 @@ func record(town) -> Dictionary:
 	return {"version":disk.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}
 
 func _init() -> void:
-	var cell := G.at(-2,2)
+	var cell := G.at(-2,3)
 	var sim := Sim.new()
 	sim.begin(144,"village")
 	assert(sim.build(cell,"hunter")=="")
-	assert(sim.build(G.at(2,2),"well")=="")
-	assert(sim.build(G.at(2,0),"tanner")=="")
+	assert(sim.build(G.at(4,2),"well")=="")
+	assert(sim.build(G.at(1,2),"tanner")=="")
 	var b: Dictionary = sim.s.sites[cell]
 	var phases := {}
 	var returners := {}
@@ -87,10 +87,11 @@ func _init() -> void:
 func check_competition() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
-	var one:=G.at(-2,2)
-	var two:=G.at(0,2)
+	var one:=G.at(-2,3)
+	var two:=G.at(1,3)
 	for cell in [one,two]:
-		sim.put(cell,"hunter",true)
+		assert(sim.build(cell,"hunter")=="")
+		sim.s.sites[cell].ready=true
 	sim.reindex()
 	var left: Dictionary = sim.s.sites[one]
 	var right: Dictionary = sim.s.sites[two]

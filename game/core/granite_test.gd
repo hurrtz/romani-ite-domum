@@ -68,7 +68,10 @@ func _init() -> void:
 	var second:int=b.cutting.trail.back()
 	assert(sim.work_seconds(b)>Granite.SECONDS)
 	# Two neighbouring cutters cannot promise the last block twice.
-	assert(sim.can_build(b.cutting.trail[1],"well",false)=="Wait for the worker to return",str([G.offset(b.cutting.trail[1]),sim.can_build(b.cutting.trail[1],"well",false)]))
+	# Every point of a quarry trail now touches the quarry or the granite,
+	# which leaves only a flag; the open trip still reserves the whole walk.
+	var walk:Array=b.cutting.trail
+	assert(sim.field_trips()[q]==walk and walk.slice(1,-1).all(func(c):return sim.can_build(c,"well",false)!=""),str(walk.map(func(c):return [G.offset(c),sim.can_build(c,"well",false)])))
 	var other:=G.at(-1,-2)
 	for cell in G.near(other,Granite.Trails.RADIUS)+G.near(q,Granite.Trails.RADIUS):
 		if s.land.get(cell)=="rock" and cell!=second:s.land[cell]=""

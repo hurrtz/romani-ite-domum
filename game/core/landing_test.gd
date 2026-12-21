@@ -32,18 +32,20 @@ func _init() -> void:
 			opts.supplies=supply
 			town.begin(144,mode,1,opts)
 			var s:=town.s
-			var hall:=G.at(-9,4)
+			var hall:=G.at(-11,3)
 			assert(town.found_hall(G.HOME)!="")
 			town.revealed=true
 			var plan:=town.landing(hall)
 			var people:int=s.people.size()
 			var tools:Dictionary=s.equipment.duplicate()
-			assert(plan.kind=="terrace" and town.found_hall(hall)=="")
+			# The home shares the Hall flag, so it stands within two edges of the
+			# Hall and Settlers II allows it a medium plot at most: a court.
+			assert(plan.kind=="court" and town.found_hall(hall)=="")
 			assert(town.found_hall(hall)!="" and town.retire(hall)!="")
 			assert(town.count("hall")==2 and s.sites[hall].stock==s.sites[G.HOME].stock)
 			assert(not is_same(s.sites[hall].stock,s.sites[G.HOME].stock))
 			assert(not s.has("shells") and s.team==4 and s.mules[3].home==hall)
-			assert(s.people.size()==people+20 and s.guards.size()==8)
+			assert(s.people.size()==people+Town.Book.RESIDENTS.court and s.guards.size()==8)
 			for k in tools:assert(s.equipment[k]==tools[k]*2)
 			town.revealed=false
 			assert(town.sees(hall) and town.territory.has(plan.home) and town.connected(plan.home))
@@ -82,7 +84,7 @@ func repeated() -> void:
 func bridge() -> void:
 	town.begin(144,"village")
 	town.revealed=true
-	var hall:=G.at(-9,4)
+	var hall:=G.at(-11,3)
 	var s:=town.s
 	var plan:=town.landing(hall)
 	assert(town.found_hall(hall)=="")

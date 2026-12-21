@@ -11,7 +11,7 @@ func _init() -> void:
 	for b in s.sites.values():b.paused=true
 	var plot:=G.at(-3,0)
 	var flag:=G.at(-3,1)
-	assert(town.pave(flag,G.at(0,1))=="")
+	assert(town.pave(G.at(0,1),flag)=="")
 	assert(town.build(plot,"well")=="")
 	s.sites[G.HOME].stock={"log":2,"stone":2}
 	town.prioritize("stone")
@@ -23,7 +23,7 @@ func _init() -> void:
 	town.begin(144,"shore")
 	s=town.s
 	for b in s.sites.values():b.paused=true
-	assert(town.pave(flag,G.at(0,1))=="")
+	assert(town.pave(G.at(0,1),flag)=="")
 	town.put(plot,"lodge",true)
 	s.sites[plot].paused=true
 	s.sites[plot].stock={"grain":2,"bread":3}

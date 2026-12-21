@@ -14,7 +14,7 @@ func valid(state:Dictionary) -> bool:
 func build(kind:String) -> void:
 	var charter:Dictionary=Book.CIVIC[kind]
 	var sim:=Town.new()
-	var cell:=G.at(3,3)
+	var cell:=G.at(6,4)
 	var other:=G.at(-5,-1)
 	sim.begin(144,"village",(charter.shore+1)%preload("res://core/communities.gd").NAMES.size())
 	assert(sim.can_build(cell,kind,false).contains("community"))
@@ -24,7 +24,7 @@ func build(kind:String) -> void:
 	var initial:={}
 	for shop in Book.RECIPES:initial[shop]=sim.rate(shop)
 	assert(sim.Blueprint.size_of(kind)==Size.SPECIAL and sim.capacity(cell)==Size.SPECIAL)
-	assert(sim.can_build(G.at(-6,-2),kind,false).ends_with("needs Special"))
+	assert(sim.can_build(G.at(-3,-2),kind,false).ends_with("needs Special"))
 	assert(sim.build(cell,kind,false)=="")
 	assert(sim.can_build(other,kind,false).contains("already"))
 	for d in G.STEPS:assert(sim.capacity(cell+d)<=Size.SMALL)
@@ -34,7 +34,8 @@ func build(kind:String) -> void:
 	b.stock=costs.duplicate()
 	for i in 3:sim.work(cell)
 	assert(b.progress==0.)
-	assert(sim.pave(sim.front(cell),G.at(1,2))=="" and sim.connected(cell))
+	# Roads end at a flag: join the main street at the pier flag.
+	assert(sim.pave(sim.front(cell),G.at(4,1))=="" and sim.connected(cell))
 	for grade in [true,false]:
 		Shift.staff(sim,cell)
 		assert(b.crew.size()==(1 if grade else 6))

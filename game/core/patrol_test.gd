@@ -6,7 +6,8 @@ const Patrol=Town.Patrol
 const Disk=preload("../storage/saves.gd")
 const Shift=preload("../tests/shift.gd")
 const FLAG:=G.HOME+G.SIDE
-const ORE:=G.HOME-3-4*G.SIDE
+# An iron plot inside the first claim with no granite, tree or building beside it.
+const ORE:=G.HOME-5-4*G.SIDE
 
 func valid(s:Dictionary) -> bool:
 	return Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.})
@@ -45,7 +46,8 @@ func sample() -> void:
 	bad.assays[ORE]="copperpit"
 	assert(not valid(bad))
 	for cell in sim.open_land:
-		if s.assays.has(cell) or sim.veins.get(cell)!="copperpit" or sim.can_build(cell,"well"):continue
+		# Veins take mines only: the plot must be ready for a pit except for the assay.
+		if s.assays.has(cell) or sim.veins.get(cell)!="copperpit" or not sim.can_build(cell,"copperpit").contains("geologist"):continue
 		assert(not Patrol.order(sim,FLAG,"survey",cell))
 		var next:Dictionary=s.people[s.patrols[FLAG].person]
 		assert(next.phase=="fetch" and next.path.front()==next.home and next.path.back()==G.HOME)
@@ -101,7 +103,8 @@ func scout() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"race")
 	var s:=sim.s
-	var target:int=s.landmarks.keys()[3]
+	# Landmarks moved with the new coast; scout the first one hidden at the start.
+	var target:int=s.landmarks.keys().filter(func(cell):return not sim.sees(cell)).front()
 	var flag:=G.at(-3,1)
 	var before:=sim.territory.duplicate()
 	assert(not sim.sees(target))
