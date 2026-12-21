@@ -75,14 +75,18 @@ func run() -> void:
 	assert(game.selected==(under if game.sim.s.sites.has(under) or game.sim.s.roads.has(under) else -1))
 	assert(game.world.life.subject<0)
 	game.reset_tools()
-	assert(game.sim.add_flag(G.at(-2,1))=="")
+	# A free flag west of the Hall starts the manual road below; flags on
+	# the prepared streets already stand two edges apart.
+	var start:=G.at(-2,-1)
+	var end:=G.at(-4,-5)
+	assert(game.sim.add_flag(start)=="")
 	await hit_command("home")
 	await hit_command("palette")
 	assert(game.palette)
 	await hit_command("auto")
 	await hit_command("choose/saw")
 	assert(game.tool == "build" and game.kind == "saw")
-	var cell := G.at(-2,2)
+	var cell := G.at(1,2)
 	await click(plot(cell))
 	assert(game.sim.s.sites[cell].kind == "saw")
 	assert(game.sim.s.sites.size() == 10)
@@ -118,14 +122,18 @@ func run() -> void:
 	await press(KEY_ESCAPE)
 	await hit_command("home")
 	await press(KEY_R)
-	await click(plot(G.at(-2, 1)))
-	await click(plot(G.at(-2, -1)))
-	assert(not game.sim.s.roads.has(G.at(-2,-1)))
+	await click(plot(start))
+	await click(plot(end))
+	assert(not game.sim.s.roads.has(end))
 	await press(KEY_F)
-	assert(game.sim.s.roads.has(G.at(-2, -1)))
+	assert(game.sim.s.roads.has(end))
 	await click(plot(cell), MOUSE_BUTTON_RIGHT)
 	await press(KEY_ESCAPE)
-	var span := G.at(3,1)
+	# The middle of the new four-edge road is the only free flag point on a road.
+	var span := -1
+	for c in game.sim.s.roads:
+		if G.hops(c,start)==2 and G.hops(c,end)==2:span=c
+	assert(span>=0)
 	game.act("inspect/"+str(span))
 	await process_frame
 	await process_frame
@@ -136,8 +144,9 @@ func run() -> void:
 	await hit_command("cutnow")
 	assert(not game.sim.s.markers.has(span) or game.sim.s.get("cuts",{}).has(span))
 	await hit_command("home")
-	var junction := G.at(1,3)
-	assert(game.pick(plot(junction)+Vector2(-7,-27)*game.magnification) == junction)
+	var junction := G.at(2,3)
+	# Rows are 27.7 px apart now, so point a third of a row above the junction.
+	assert(game.pick(plot(junction)+Vector2(-7,-12)*game.magnification) == junction)
 	await click(plot(junction))
 	assert(game.selected == junction)
 	var stone:int=game.sim.amount(G.HOME,"stone")

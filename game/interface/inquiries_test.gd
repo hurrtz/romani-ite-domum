@@ -26,7 +26,7 @@ func check() -> void:
 func run() -> void:
 	start()
 	var town=game.sim
-	var fort:=G.at(-2,2)
+	var fort:=G.at(4,6)
 	assert(town.build(fort,"citadel")=="")
 	game.act("inspect/"+str(fort))
 	var s: Dictionary=town.s
@@ -87,23 +87,25 @@ func run() -> void:
 	s.freight.clear()
 	for b in s.sites.values():
 		b.stock.clear()
-	town.put(fort,"citadel",false)
-	town.put(G.at(2,2),"foundry",true)
-	town.put(G.at(2,0),"mine",true)
-	town.put(G.at(-2,0),"oven",true)
-	town.put(G.at(0,2),"mill",true)
-	town.put(G.at(0,-1),"smith",true)
+	# Every site stands at a free point beside a flag of the prepared village.
+	var keep:=G.at(1,3)
+	town.put(keep,"citadel",false)
+	town.put(G.at(3,4),"foundry",true)
+	town.put(G.at(5,2),"mine",true)
+	town.put(G.at(1,2),"oven",true)
+	town.put(G.at(-2,2),"mill",true)
+	town.put(G.at(4,0),"smith",true)
 	town.reindex()
-	game.act("inspect/"+str(fort))
+	game.act("inspect/"+str(keep))
 	press(KEY_K)
 	await frame("suppliers")
 	hit("input/2")
 	await frame("raw")
 	check()
 	assert(game.inquiry.first==0 and game.inquiry.rows[2].good=="iron" and game.inquiry.rows[2].steps.size()==5,str(game.inquiry.rows[2]))
-	hit("inspect/%d"%G.at(2,0))
-	assert(game.selected==G.at(2,0) and game.modal=="")
-	s.sites[G.at(-2,0)].paused=true
+	hit("inspect/%d"%G.at(5,2))
+	assert(game.selected==G.at(5,2) and game.modal=="")
+	s.sites[G.at(1,2)].paused=true
 	press(KEY_K)
 	await frame("paused")
 	check()

@@ -8,8 +8,15 @@ func run() -> void:
 	var sim = game.sim
 	for culture in 4:
 		sim.begin(144,"village",culture)
-		var target: int = sim.s.landmarks.keys()[1]
-		var site:=G.at(-5,1)
+		# The nearest plot of the prepared village that takes a citadel, and
+		# the nearest community it can reach. Landmarks stand where legal
+		# pickets fit, so look them up instead of fixing their place.
+		var site:=G.at(6,4)
+		var target:=-1
+		for mark in sim.s.landmarks:
+			if sim.s.landmarks[mark].id<Party.Atlas.CULTURE or G.distance(mark,site)>Watch.Guard.radius("citadel",7):continue
+			if target<0 or G.distance(mark,site)<G.distance(target,site):target=mark
+		assert(target>=0)
 		# This drill keeps its sentry. Countershots have a separate scenario.
 		sim.s.landmarks[target].battery={"stone":0,"ready":0}
 		# Isolate the parade from recruitment timing. Include one of each

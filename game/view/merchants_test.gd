@@ -52,7 +52,7 @@ func market(n:int,order:int) -> void:
 		if sound:
 			cues.append(sound)
 			var mark:=Sounds.source_point(sim,cell,sound)
-			assert(mark==G.pos(cell)+(pin.at+pin["coins" if sound=="page" else sound])*Craft.axis("market",n,b.facing))
+			assert(mark==G.pos(cell)+(pin.at+pin["coins" if sound=="page" else sound])*Craft.axis("market",n,G.side(b.facing,0)))
 		if i<79:assert(sim.s.contracts==order and b.stock==trade.cargo)
 		var counted:=Merchants.counted(sim,b.progress/8.)
 		if i<79:assert(counted>=previous and counted<=goods)

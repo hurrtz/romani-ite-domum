@@ -1,9 +1,11 @@
 extends "../tests/play_scene.gd"
 
 const Shift=preload("../tests/shift.gd")
-const SITE=G.HOME-5+G.SIDE
-const OTHER=G.HOME-2+2*G.SIDE
-const HILL=G.HOME-10+G.SIDE
+# The nearest legal tower plot, a second legal plot three edges away and
+# uncharted land south of both, within either tower's reach only.
+const SITE=G.HOME+1+2*G.SIDE
+const OTHER=G.HOME+4+2*G.SIDE
+const HILL=G.HOME+3+10*G.SIDE
 
 func run() -> void:
 	start()

@@ -6,7 +6,7 @@ const Labels=preload("site_labels.gd")
 
 func run() -> void:
 	start()
-	var site:=G.at(3,3)
+	var site:=G.at(4,6)
 	assert(Pen.Measurements.CIVIC.size()==Book.CIVIC.size())
 	for kind in Book.CIVIC:
 		var culture:int=Book.CIVIC[kind].shore
@@ -30,7 +30,7 @@ func run() -> void:
 		game.act("orient/1")
 		game.world_click(site,false)
 		assert(town.s.sites[site].kind==kind and not town.connected(site))
-		assert(town.pave(town.front(site),G.at(1,2))=="")
+		assert(town.pave(town.front(site),G.at(2,3))=="")
 		# The matching simulation trial covers the complete work clock.
 		town.put(site,kind,true,true,1)
 		town.reindex()

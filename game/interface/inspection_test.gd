@@ -39,7 +39,7 @@ func run() -> void:
 		await frame("shelf-"+shelf)
 		for good in Book.SHELVES[shelf]:
 			assert(control("stock/"+good))
-	var plot := G.at(-2,2)
+	var plot := G.at(4,6)
 	assert(sim.build(plot,"citadel")=="")
 	game.act("inspect/"+str(plot))
 	var active := false
@@ -63,7 +63,8 @@ func run() -> void:
 		if kind=="hall":
 			continue
 		sim.begin(144,"race",Book.CIVIC[kind].shore if kind in Book.CIVIC else hash(kind)%4)
-		var cell := G.at(4,2) if kind in Book.COASTAL else plot
+		# A free point beside a flag of the prepared village, so homes are connected and fed.
+		var cell := G.at(4,2) if kind in Book.COASTAL else G.at(1,3)
 		sim.put(cell,kind,false)
 		sim.reindex()
 		game.act("inspect/"+str(cell))

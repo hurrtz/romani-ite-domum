@@ -111,6 +111,24 @@ static func front(kind:String,x:float) -> Vector2:
 	var corner:=-11. if kind=="citadel" else -6.
 	return Vector2(x,high-.48*absf(x-corner))
 
+# On the equilateral lattice the flag of a lower diagonal stands only
+# 42 pixels out, against the front walls. Keep both turns of a patrol out
+# of the flag's column, on the longer side, or step past it outward.
+const FLAG_CLEARANCE:=10.5
+static func clear(a:Vector2,b:Vector2,flag:Vector2) -> Array:
+	if flag.y<=0.:return [a,b]
+	var near:=flag.x-FLAG_CLEARANCE
+	var far:=flag.x+FLAG_CLEARANCE
+	var low:=minf(a.x,b.x)
+	var high:=maxf(a.x,b.x)
+	if high<near or low>far:return [a,b]
+	if low<near and near-low>=high-far:
+		return [Vector2(minf(a.x,near),a.y),Vector2(minf(b.x,near),b.y)]
+	if high>far:
+		return [Vector2(maxf(a.x,far),a.y),Vector2(maxf(b.x,far),b.y)]
+	var shift:=Vector2(far-low if flag.x>0. else near-high,0.)
+	return [a+shift,b+shift]
+
 static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Dictionary:
 	if not stride:stride=Way.cycle(n,Pen.WATCH[seat%Pen.WATCH.size()])
 	var rest:=1.25+.17*seat
@@ -118,10 +136,12 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 	var central:=toward.y>0. and absf(toward.x)<toward.y
 	facing=Lens.side(facing)
 	if kind=="picket":
-		return Rounds.between(Vector2(-24,17),Vector2(23,18),t,rest,3. if central else 8.,stride)
+		var walk:=clear(Vector2(-24,17),Vector2(23,18),toward)
+		return Rounds.between(walk[0],walk[1],t,rest,3. if central else 8.,stride)
 	if kind=="post":
 		var side:=1 if seat else -1
-		return Rounds.between(Vector2(13*side,26),Vector2(32*side,17),t,rest,0.,stride)
+		var walk:=clear(Vector2(13*side,26),Vector2(32*side,17),toward)
+		return Rounds.between(walk[0],walk[1],t,rest,0.,stride)
 	var axis:=Pen.direction(n,kind,facing)
 	if seat in LEVELS:
 		var mount: Vector3=WALLS[kind][n][LEVELS.find(seat)]
@@ -130,10 +150,12 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 			"frame":floori(t*4.)%8,"lip":int(mount.z)}
 	# Turn onto the apron before reaching the near-side flag.
 	if seat==5 and facing==1:
-		return Rounds.between(Vector2(32,34),Vector2(39,21),t,rest,0.,stride)
+		var apron:=clear(Vector2(32,34),Vector2(39,21),toward)
+		return Rounds.between(apron[0],apron[1],t,rest,0.,stride)
 	var x:float={0:-23,1:20 if central else 7,4:-45,5:45}[seat]
 	var span:=8. if seat>3 else 7.
-	return Rounds.between(front(kind,x-span)*axis,front(kind,x+span)*axis,t,rest,0.,stride)
+	var beat:=clear(front(kind,x-span)*axis,front(kind,x+span)*axis,toward)
+	return Rounds.between(beat[0],beat[1],t,rest,0.,stride)
 
 # On the way round a large keep, clear the gatehouse and go around
 # the corner before taking up duty. A guard arriving from a back lane

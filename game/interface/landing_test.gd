@@ -3,7 +3,7 @@ extends "../tests/play_scene.gd"
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
-	var here:=G.at(-9,4)
+	var here:=G.at(-11,3)
 	game.center=G.pos(here)
 	game.magnification=2.
 	game.world_click(here,false)

@@ -16,14 +16,15 @@ func run() -> void:
 	var first: ImageTexture = game.hud.coast.texture
 	game.act("choose/saw")
 	await frame("build")
-	assert(game.sim.build(G.at(-2,-1),"saw")=="")
+	assert(game.sim.build(G.at(1,2),"saw")=="")
 	await frame("placed")
 	assert(game.sim.revision==game.hud.coast.revision and first==game.hud.coast.texture)
 	game.act("close")
 	var goal := G.at(-4,1)
 	var point := Map.pos(mini,goal)
 	click(point)
-	assert(game.center.is_equal_approx(G.pos(goal)))
+	# Row heights are irrational now; the chart round trip keeps float32 precision.
+	assert(game.center.distance_to(G.pos(goal))<.01)
 	seed(20512)
 	game.act("menu")
 	game.act("new")

@@ -10,8 +10,10 @@ func run() -> void:
 		var scale:=Pack.SMALL if leading else Pack.GROWN
 		var distance:=3.*scale*Pack.Pen.Frames.SMALL
 		var path:=[G.HOME,G.HOME+1,G.HOME+2]
-		for step in floori(2.*G.HALF.x/distance):
-			var u:float=step*distance/G.HALF.x
+		# The hoof cycle is measured in ground pixels; an edge is G.EDGE long.
+		var stride:=distance*sqrt(2.)
+		for step in floori(2.*G.EDGE/stride):
+			var u:float=step*stride/G.EDGE
 			assert(Pack.Haul.Way.beat(path,u,false,Pack.cycle(leading))==step%8)
 			assert(Pack.Haul.Way.beat(path,u,true,Pack.cycle(leading))==posmod(-step,8))
 	var touched := 0
@@ -22,9 +24,10 @@ func run() -> void:
 		for b in sim.s.sites.values(): b.paused=true
 		var src := G.at(-3,0) if n%2==0 else G.at(0,-3)
 		var start := G.at(-3,1) if n%2==0 else G.at(-1,-3)
-		var dest := G.at(0,1) if n%2==0 else G.at(-1,0)
-		assert(sim.pave(start,dest)=="")
-		if n%2:assert(sim.pave(dest,sim.front(G.HOME))=="")
+		# Roads start at a flag, and flags keep a point between them.
+		var dest := G.at(0,1) if n%2==0 else G.at(-2,0)
+		if n%2:assert(sim.pave(sim.front(G.HOME),dest)=="")
+		assert(sim.pave(dest,start)=="")
 		sim.put(src,"lodge",true)
 		sim.s.sites[src].paused = true
 		sim.s.sites[src].stock.log = 20

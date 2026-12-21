@@ -11,7 +11,8 @@ func run() -> void:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",observed.size()%4)
 		for home in sim.s.sites.values(): home.paused=true
-		var cell:=G.at(-2,2)
+		# The first shore plot that takes every large workshop and the citadel.
+		var cell:=G.at(4,2)
 		assert(sim.build(cell,kind)=="")
 		var here:Dictionary=sim.s.sites[cell]
 		var bill:Dictionary=Assembly.Book.COST[kind]

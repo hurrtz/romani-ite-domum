@@ -3,7 +3,7 @@ extends "../tests/play_scene.gd"
 func run() -> void:
 	start()
 	var sim=game.sim
-	var hut:=G.at(-2,2)
+	var hut:=G.at(-2,3)
 	game.act("topic/10")
 	await frame("guide")
 	hit("choose/hunter")

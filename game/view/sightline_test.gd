@@ -20,11 +20,16 @@ func run() -> void:
 						assert(area.grow(1).has_point(point),kind)
 	var sim=game.sim
 	sim.begin(144,"village",1)
-	var site:=G.at(-2,2)
+	# No building stands beside another. A legal house two edges down
+	# the diagonal stands in front of the papermill's work area.
+	var site:=G.at(4,2)
 	var origin:=G.pos(site)
-	var next:=G.at(-1,2)
-	assert(sim.s.sites[next].kind=="house")
+	var next:=G.at(6,4)
+	assert(sim.can_build(site,"papermill")=="")
 	sim.put(site,"papermill",true)
+	sim.reindex()
+	assert(sim.can_build(next,"house")=="")
+	sim.put(next,"house",true)
 	sim.reindex()
 	var view:=Sight.apron(sim.s,site)
 	assert(view.has_area() and not Sight.apron(sim.s,-1).has_area())

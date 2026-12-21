@@ -54,7 +54,8 @@ func run() -> void:
 	for c in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",c)
-		var cell:=G.at(-2,2)
+		# The nearest plot of the prepared village that takes a citadel.
+		var cell:=G.at(6,4)
 		assert(sim.build(cell,"citadel")=="")
 		var here:Dictionary=sim.s.sites[cell]
 		here.stock=Book.COST.citadel.duplicate()

@@ -573,11 +573,18 @@ func visit() -> void:
 		center = own_center
 		magnification = own_zoom
 
+# At a quarter turn the rows stand only 32 pixels apart, closer than the
+# flag picture is tall. Test the pole of the nearest point and of its
+# neighbours, front first; flags never stand side by side.
 func flag_at(pos: Vector2) -> int:
-	var cell:=Lens.nearest(shown().s,pos+Vector2(-6,16))
-	if shown().sections.flags.has(cell) and Rect2(Lens.ground(shown().s,cell)-Vector2(5,35),Vector2(27,39)).has_point(pos):
-		return cell
-	return -1
+	var s:Dictionary=shown().s
+	var near:=Lens.nearest(s,pos+Vector2(-6,16))
+	if near<0:return -1
+	var best:=-1
+	for cell in [near]+G.FAN.map(func(d):return near+d):
+		if shown().sections.flags.has(cell) and Rect2(Lens.ground(s,cell)-Vector2(5,35),Vector2(27,39)).has_point(pos):
+			if best<0 or Lens.ground(s,cell).y>Lens.ground(s,best).y:best=cell
+	return best
 
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)

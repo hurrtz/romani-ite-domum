@@ -8,7 +8,8 @@ func _init() -> void:
 	var town := Town.new()
 	town.begin(144,"village")
 	var overlay := Plans.new()
-	var target := G.at(-2,-1)
+	# The forester's walk to this legal sawmill plot crosses it.
+	var target := G.at(1,2)
 	assert(overlay.plots(town,"saw",true).has(target))
 	# A hunter or planter can start a shift while placement stays open.
 	# Its protection changes without an edit to the street network.
@@ -25,7 +26,10 @@ func _init() -> void:
 		var n: int = target+step
 		if town.can_build(n,"house",false) == "":
 			assert(town.build(n,"house",false) == "")
-	assert(town.can_build(target,"saw") == "No route to a flag. Place a flag with F.")
+	# Roads and flags hold the other neighbours. A building beside the plot
+	# leaves no room for the sawmill, and the flags around leave none for a flag.
+	assert(town.can_build(target,"saw") == "Only a flag fits · Too close to a building")
+	assert(town.flag_issue(target)!="")
 	assert(not overlay.plots(town,"saw",true).has(target))
 	assert(not overlay.plots(town,"saw",false).has(target)) # No space even for a flag.
 	assert(overlay.plots(town,"light",true).is_empty())

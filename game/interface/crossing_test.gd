@@ -4,27 +4,38 @@ func run() -> void:
 	start()
 	game.act("auto")
 	var sim = game.sim
-	for x in [-2,2,3]:
+	# The prepared streets already carry a flag every two edges. Mark the
+	# doors of the first picket, the bakery and the quay before ordering them.
+	for p in [Vector2i(0,-5),Vector2i(3,6),Vector2i(5,3)]:
+		var flag:=G.at(p.x,p.y)
 		game.act("marker")
-		game.world_click(G.at(x,1),false)
-		assert(sim.s.markers.has(G.at(x,1)))
+		game.world_click(flag,false)
+		assert(sim.s.markers.has(flag))
+	# Under Settlers II rules the starting claim holds too few medium plots
+	# for the whole charter, and its two coastal plots touch. A picket opens
+	# the north; the quay takes one coastal plot at once.
 	var queue := {
-		G.at(-2,2): "saw", G.at(0,3): "mill", G.at(0,2): "oven",
-		G.at(2,2): "house", G.at(2,0): "house", G.at(4,2): "wharf",
-		G.at(-2,0): "fold", G.at(1,4): "loom"
+		G.at(0,-6): "picket", G.at(1,2): "saw", G.at(4,2): "mill",
+		G.at(4,6): "oven", G.at(6,3): "wharf", G.at(-2,-2): "house",
+		G.at(1,4): "house"
 	}
 	for cell in queue:
 		game.act("choose/"+queue[cell])
 		game.world_click(cell,false)
-		assert(sim.s.sites.has(cell))
+		assert(sim.s.sites.has(cell),"%s %s" % [queue[cell],G.offset(cell)])
+	# A second picket, the weavery, the sheepfold and the lighthouse wait
+	# for the ground the pickets claim. The eastern plot stays free for the
+	# watch post the survey will suggest after the charter.
+	var later := [[G.at(2,-8),"picket"],[G.at(2,-10),"loom"],[G.at(4,-10),"fold"],[G.at(4,-6),"light"]]
 	for tick in 15000:
 		sim.advance()
-		if sim.s.orders >= 3 and sim.of_kind("light") < 0:
-			for cell in sim.open_land:
-				if sim.can_build(cell,"light") == "":
-					game.act("choose/light")
-					game.world_click(cell,false)
-					break
+		if tick%10==0:
+			for order in later.duplicate():
+				if sim.can_build(order[0],order[1]) == "":
+					game.act("choose/"+order[1])
+					game.world_click(order[0],false)
+					assert(sim.s.sites.has(order[0]))
+					later.erase(order)
 		if sim.s.ribbon:
 			break
 	assert(sim.s.ribbon)
@@ -82,7 +93,8 @@ func side_road() -> void:
 	sim.s.sites[plan.cell].ready=true
 	sim.s.guards[0].station=plan.cell
 	sim.reindex()
-	assert(sim.pave(G.at(4,1),G.at(3,6))=="")
+	# From the quay flag south past the post; the yard door can then only join it at a new stop.
+	assert(sim.pave(G.at(4,1),G.at(5,6))=="")
 	game.replace_game(sim,Vector2.ZERO,1.0)
 	game.set_speed(0)
 	var markers: Dictionary=sim.s.markers.duplicate()

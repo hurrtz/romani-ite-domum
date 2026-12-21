@@ -51,7 +51,8 @@ func run() -> void:
 			assert(game.flag_at(pin)==cell)
 			assert(game.flag_at(pin+Vector2(14,-27))==cell)
 	game.Lens.turn=0
-	var cell:=G.at(4,4)
+	# A legal picket plot south of the prepared village.
+	var cell:=G.at(3,5)
 	assert(sim.build(cell,"picket")=="")
 	for i in 1300:
 		sim.advance()
@@ -93,7 +94,9 @@ func run() -> void:
 
 func emerge(side: int) -> void:
 	var town=game.Sim.new()
-	var cell:=G.at(-2,1)
+	# The nearest shore plot that takes a picket facing every way, four
+	# edges clear of the Hall.
+	var cell:=G.at(6,4)
 	town.begin(144,"shore")
 	assert(town.build(cell,"picket",true,side)=="")
 	town.s.sites[cell].ready=true
@@ -131,5 +134,7 @@ func emerge(side: int) -> void:
 			walking+=1
 		if i in [3,9,16,30]:await frame("gate%d-%d"%[side,i])
 		town.advance()
-	assert(walking>0 and (side<0)==(behind>0))
+	# A guard walks behind the post only from a flag farther back. The flags
+	# of a row (one step either way) now stand level with the post.
+	assert(walking>0 and (G.pos(G.HOME+side).y<0.)==(behind>0),str([side,walking,behind]))
 	assert(patrolling and resting)

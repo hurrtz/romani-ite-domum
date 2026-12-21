@@ -13,6 +13,8 @@ func run() -> void:
 	var start_flag:=G.at(-3,1)
 	var end:=G.at(0,1)
 	var door:=G.at(-3,0)
+	# Roads start at a flag; the lodge door gets its own flag first.
+	assert(sim.add_flag(start_flag)=="")
 	assert(sim.pave(start_flag,end)=="")
 	sim.put(door,"lodge",true)
 	s.sites[door].paused=true

@@ -24,11 +24,12 @@ func run() -> void:
 	var sim=game.sim
 	sim.begin(144,"shore")
 	var s:Dictionary=sim.s
-	var source:=G.at(-3,0)
-	var first:=G.at(-3,1)
-	var next:=G.at(-1,1)
+	# Flags two edges apart along the row west of the Hall's flag.
+	var source:=G.at(-5,1)
+	var first:=G.at(-4,1)
+	var next:=G.at(-2,1)
 	var end:=G.at(0,1)
-	assert(sim.pave(first,next)=="" and sim.pave(next,end)=="")
+	assert(sim.pave(end,next)=="" and sim.pave(next,first)=="")
 	sim.put(source,"lodge",true)
 	for b in s.sites.values():b.paused=true
 	sim.reindex()

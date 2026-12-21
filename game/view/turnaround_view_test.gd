@@ -122,7 +122,7 @@ func _init() -> void:
 	var door:=G.at(-3,0)
 	# Sacks at both ends of one road between two doors.
 	town()
-	assert(sim.pave(a,b)=="")
+	assert(sim.pave(b,a)=="") # Roads start at a flag.
 	lodge(door,{"grain":3})
 	sim.s.sites[G.HOME].stock.bread=3
 	sim.reindex()
@@ -134,7 +134,7 @@ func _init() -> void:
 	var doors:=kept
 	# Sacks at one end only.
 	town()
-	assert(sim.pave(a,b)=="")
+	assert(sim.pave(b,a)=="") # Roads start at a flag.
 	lodge(door,{"grain":4})
 	sim.reindex()
 	for i in 4: sim.request(door,G.HOME,"grain")
@@ -142,16 +142,20 @@ func _init() -> void:
 	assert(onward>=2,str([kept,onward]))
 	var single:=onward
 	# Through traffic over plain flags, where neighbours share a pile.
+	# Flags stand two edges apart: the shore street has them at x=0, 2
+	# and 4 on row one. Extend it west to a door at x=-5 with a plain flag
+	# at x=-2, and use a door beside the eastern end.
 	town()
-	var east:=G.at(3,0)
-	assert(sim.pave(a,b)=="" and sim.pave(b,G.at(3,1))=="")
-	assert(sim.add_flag(G.at(-2,1))=="" and sim.add_flag(G.at(2,1))=="")
-	lodge(door,{"grain":3})
+	var west:=G.at(-5,1)
+	var east:=G.at(5,1)
+	assert(sim.pave(b,G.at(-2,1))=="" and sim.pave(G.at(-2,1),G.at(-4,1))=="")
+	lodge(west,{"grain":3})
 	lodge(east,{"board":3})
 	sim.reindex()
+	assert(sim.front(west)==G.at(-4,1) and sim.front(east)==G.at(4,1))
 	for i in 3:
-		sim.request(door,east,"grain")
-		sim.request(east,door,"board")
+		sim.request(west,east,"grain")
+		sim.request(east,west,"board")
 	run(1600,6)
 	assert(kept-doors>=4,str([kept,onward]))
 	print("PASS %d turns at the flag just reached drawn without a step out to the road and back (at most %.1f px), %d of them between two doors, and %d walks straight on to the other end"%[kept,widest,doors,onward])

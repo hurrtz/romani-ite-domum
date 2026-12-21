@@ -43,7 +43,8 @@ func check(s:Dictionary,cell:int,seat:int,back:bool) -> void:
 func interrupted() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
-	var site:=G.at(-2,2)
+	# The nearest plot of the prepared village that takes a well.
+	var site:=G.at(-2,-2)
 	assert(sim.build(site,"well")=="")
 	var b:Dictionary=sim.s.sites[site]
 	assert(preload("../tests/shift.gd").until(sim,func():return b.progress>=1.2))

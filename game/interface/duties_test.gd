@@ -77,7 +77,8 @@ func run() -> void:
 						measure(action)
 	for kind in ["well","brew","factor","citadel"]:
 		sim.begin(144,"shore")
-		var cell:=G.at(-2,2)
+		# A large plot clear of the founding terrace under the Settlers II rules.
+		var cell:=G.at(4,2)
 		assert(sim.build(cell,kind)=="")
 		var b:Dictionary=sim.s.sites[cell]
 		b.stock=sim.Book.COST[kind].duplicate()

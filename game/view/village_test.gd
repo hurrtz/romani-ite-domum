@@ -15,11 +15,13 @@ func scale_check(culture:int) -> void:
 			assert(size.x*size.y>previous.x*previous.y,str([culture,step,kind,previous,size]))
 			previous=size
 		for kind in ["house","court","terrace","lodge","forester","quarry","farm","saw","pier"]:
-			var side:=G.pos(G.HOME+G.side(step,0))
+			# The door is drawn on one of four walls. The flag of a lower
+			# diagonal is only 42 pixels out, so measure the sill against it.
+			var side:=G.wall(G.side(step,0))
 			var scene:={"culture":culture,"sites":{G.HOME:{"kind":kind,"facing":step,"ready":true}}}
 			var sill:=Door.entry(scene,G.HOME)
 			assert(side.normalized().dot(sill.normalized())>.93)
-			assert(sill.length()<Door.landing(scene,G.HOME).length())
+			assert(sill.length()<G.pos(G.HOME+step).length())
 			var box:=Pen.silhouette(kind,culture,step)
 			assert(box.grow(2).has_point(sill))
 			var other:=G.SIDE*signi(step) if absi(step)==1 else signi(step)
@@ -32,7 +34,8 @@ func run() -> void:
 		scale_check(nation)
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",nation,{"size":1,"resources":1,"supplies":2})
-		var plot:=G.at(-2,0)
+		# The nearest shore plot that takes a sawmill facing each of the four ways.
+		var plot:=G.at(6,3)
 		var side:int=G.STEPS[nation]
 		game.replace_game(sim,G.pos(plot)-Vector2(12,21),game.DEFAULT_ZOOM)
 		game.set_speed(0)
@@ -58,8 +61,10 @@ func run() -> void:
 		await frame("order"+str(nation))
 		assert(Shift.until(sim,func():return b.progress>sim.Blueprint.grade("saw")+1.5))
 		var work:=Construction.plan(sim,plot,0.)
-		assert(work.full and work.supplied==1 and work.face==Pen.profile(nation,side))
-		assert(work.flip==Pen.reflected(nation,"saw",side))
+		# The plan is drawn on the wall that the six facings share.
+		var wall:=G.side(side,0)
+		assert(work.full and work.supplied==1 and work.face==Pen.profile(nation,wall))
+		assert(work.flip==Pen.reflected(nation,"saw",wall))
 		await frame("raising"+str(nation))
 		assert(Shift.until(sim,func():return b.ready))
 		assert(sim.front(plot)==plot+side and b.output==0)

@@ -30,7 +30,7 @@ func table(n:int,side:int,luxury:bool) -> void:
 		if clip:
 			cues.append(clip)
 			var pos:=Sounds.source_point(sim,cell,clip)
-			assert(pos==G.pos(cell)+(pin.at+pin[clip])*Craft.axis("inn",n,b.facing))
+			assert(pos==G.pos(cell)+(pin.at+pin[clip])*Craft.axis("inn",n,G.side(b.facing,0)))
 		if i<59:
 			assert(Craft.banquet(sim.s,b)==luxury)
 			assert(b.stock==meal.cargo and not b.output and sim.rate("oven")==normal)

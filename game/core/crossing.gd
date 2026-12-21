@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Lots = preload("building_sites.gd")
 
 # Give a suggestion, never a free road or an exception to site validation.
 # Only requested on demand after the charter, so a search can cover the island.
@@ -16,7 +17,7 @@ static func suggest(town) -> Dictionary:
 		if town.s.land[cell] != "" or town.s.sites.has(cell) or town.Landmarks.blocks(town.s,cell):
 			continue
 		clear[cell] = true
-		if not town.s.roads.has(cell) and G.distance(cell) > town.HALL_RADIUS and G.coast(town.s.land,cell):
+		if not town.s.roads.has(cell) and G.distance(cell) > town.HALL_RADIUS and Lots.seaside(town.s,cell):
 			coasts.append(cell)
 	coasts.sort_custom(func(a,b): return G.distance_squared(a,G.HOME) < G.distance_squared(b,G.HOME))
 	for cell in coasts:

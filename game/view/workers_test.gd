@@ -10,7 +10,8 @@ func run() -> void:
 	assert(index.find(Vector2.ZERO)==Workers.NONE)
 	index.place(4,Vector2.ZERO)
 	assert(index.feet.is_empty())
-	var cell:=G.at(-2,2)
+	# A shore plot that takes the well, brewery, factor and citadel alike.
+	var cell:=G.at(4,2)
 	index.cell=cell
 	index.place(4,Vector2(12,40))
 	index.mark(cell,4,Vector2(16,40),Workers.RETURN)

@@ -6,7 +6,7 @@ func run() -> void:
 	sim.begin_free(144,"shore")
 	var a:=G.at(5,-2)
 	var middle:=G.at(6,0)
-	var b:=G.at(5,3)
+	var b:=G.at(7,3)
 	assert(sim.add_flag(a)=="" and sim.pave(sim.front(G.HOME),a)=="")
 	game.center=G.pos(middle)
 	game.magnification=1.5

@@ -2,7 +2,8 @@ extends "../tests/play_scene.gd"
 
 const Shift=preload("../tests/shift.gd")
 const Flag:=G.HOME+G.SIDE
-const Pit:=G.HOME-3-4*G.SIDE
+# A striped mine plot in the western mountains of seed 144.
+const Pit:=G.HOME-5-3*G.SIDE
 
 func press(key:Key) -> void:
 	var event:=InputEventKey.new()
@@ -42,7 +43,8 @@ func run() -> void:
 	game.act("inspect/"+str(Flag))
 	await frame("route")
 	hit("trail/scout")
-	var goal:int=s.landmarks.keys()[3]
+	# Scout a landmark beyond the sight of the larger lattice territory.
+	var goal:int=s.landmarks.keys().filter(func(c):return not sim.sees(c)).front()
 	game.center=G.pos(goal)
 	game.magnification=.92
 	await frame("mist")

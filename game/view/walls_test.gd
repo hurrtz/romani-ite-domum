@@ -54,7 +54,8 @@ func run() -> void:
 	assert(poses.size()==190)
 	var sim=game.Sim.new()
 	sim.begin(144,"village")
-	var cell:=G.at(-3,2)
+	# The nearest plot of the prepared village that takes a brewery.
+	var cell:=G.at(1,2)
 	assert(sim.build(cell,"brew")=="")
 	game.replace_game(sim,G.pos(cell)-Vector2(0,21),3.2)
 	game.set_speed(0)

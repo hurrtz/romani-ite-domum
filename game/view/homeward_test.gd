@@ -17,7 +17,8 @@ func place(sim,cell:int,person:Dictionary,ratio:float) -> Vector2:
 	if site.kind=="barracks" and role==Drill.ROLE and index>=Drill.Sheet.LEAVING:
 		var span:float=sim.work_seconds(site)
 		return Drill.route(sim.s,cell,ratio*span,span).point
-	return G.pos(cell)+Craft.station(site.kind,sim.s.culture,site.facing,role,index)
+	# Six facings share the four drawn walls of the yard.
+	return G.pos(cell)+Craft.station(site.kind,sim.s.culture,G.side(site.facing,0),role,index)
 
 func at_departure(sim,cell:int,team:Array,ratio:float) -> void:
 	for id in team:

@@ -7,7 +7,7 @@ const Book = preload("../core/catalog.gd")
 func run() -> void:
 	start()
 	var sim = game.sim
-	var cell := G.at(-2,2)
+	var cell := G.at(1,2)
 	assert(sim.build(cell,"inn")=="")
 	assert(sim.order_menu(cell,true)!="" and sim.order_menu(G.HOME,true)!="")
 	# Isolate deliveries to the inn, including a change during pickup.

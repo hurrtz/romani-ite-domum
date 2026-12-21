@@ -18,7 +18,8 @@ func preview(site:int, label:String) -> void:
 func run() -> void:
 	start()
 	var sim=game.sim
-	var plot:=G.at(-2,1)
+	# On the shore every point beside a building is taken; this plot takes a door on all six sides.
+	var plot:=G.at(4,6)
 	sim.begin(144,"shore")
 	game.center=G.pos(plot)
 	game.magnification=2.15
@@ -58,7 +59,9 @@ func run() -> void:
 		game.mouse_button(event)
 	assert(sim.front(plot)==plot+G.SIDE and sim.connected(plot))
 	assert(game.tool=="build" and game.facing==G.SIDE)
-	var blocked:=G.at(-2,0)
+	# Above the Hall the lower-left entrance has no clear flag point.
+	var blocked:=G.at(0,-2)
+	game.center=G.pos(blocked)
 	await preview(blocked,"blocked")
 	assert(not game.plans.plots(sim,"house",true,G.SIDE).has(blocked))
 	assert(sim.build(blocked,"house",true,G.SIDE).contains("Turn"))

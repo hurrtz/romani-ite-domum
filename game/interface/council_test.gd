@@ -32,9 +32,11 @@ func run() -> void:
 	assert(game.council.cell == cache)
 	hit("showland")
 	await frame("cache")
-	click(game.screen(G.pos(cache)))
+	# Another landmark stands on the next row below the cache; aim at the
+	# upper part of the cache's picture so the nearer one does not take the click.
+	click(game.screen(G.pos(cache)+Vector2(-10,-30)))
 	await frame("opened-from-map")
-	assert(game.modal == "council")
+	assert(game.modal == "council" and game.council.cell == cache)
 	hit("send")
 	await journey("search")
 	assert(sim.relics.has(Atlas.MOVEMENT))
@@ -57,11 +59,18 @@ func run() -> void:
 func contact(fight: bool) -> void:
 	game.reset_tools()
 	game.modal = ""
-	sim.begin(144,"village",2)
+	# On seed 144 the weakest neighbouring village now lies beyond every fort
+	# plot of the starting claim. This island has one within a fort's reach.
+	sim.begin(24,"village",2)
 	game.set_speed(0)
 	var cell: int = sim.s.landmarks.keys()[1]
 	var e: Dictionary = sim.s.landmarks[cell]
-	var site:=G.at(-5,1) # The suggested post only needs a medium plot.
+	# The nearest legal fort plot; the suggested post only needs a medium plot.
+	var site:=-1
+	for plot in sim.open_land:
+		if G.distance(plot,cell)<=7.0 and sim.can_build(plot,"fort")=="" and (site<0 or G.hops(plot,cell)<G.hops(site,cell)):
+			site=plot
+	assert(site>=0)
 	assert(sim.build(site,"fort") == "")
 	sim.s.sites[site].ready = true
 	for i in 170:

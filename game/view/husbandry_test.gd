@@ -5,15 +5,24 @@ const Farm = preload("husbandry.gd")
 const Pen = preload("brush.gd")
 const Activity = preload("activity.gd")
 
+# The legal plot nearest the hall, ties by map address.
+func plot_for(sim,kind:String) -> int:
+	var cells:Array=sim.territory.keys()
+	cells.sort_custom(func(a,b):return [G.hops(a,G.HOME),a]<[G.hops(b,G.HOME),b])
+	for cell in cells:
+		if sim.can_build(cell,kind)=="":return cell
+	return -1
+
 func run() -> void:
 	start()
 	var sim = game.sim
 	var barn: int = sim.of_kind("farm")
 	var ground: Dictionary = Farm.plots(sim)
-	# The terrace occupies the north plot. All three other fields touch the farm.
+	# The street and the door flag take two neighbours. Three of the four
+	# open neighbours become fields, all touching the farm.
 	assert(ground[barn].size()==3)
 	for n in ground[barn]:assert(G.adjacent(n,barn))
-	assert(G.at(2,-2) not in ground[barn])
+	assert(G.at(2,2) not in ground[barn] and G.at(2,3) not in ground[barn])
 	var house:Dictionary=sim.s.sites[barn].duplicate(true)
 	var village:={"sites":{barn:house},"culture":sim.s.culture}
 	for d in G.STEPS:
@@ -26,8 +35,9 @@ func run() -> void:
 			assert(path[-1]==crop)
 			for i in range(2,path.size()):
 				for j in 17:
-					var here:=G.unproject(path[i-1].lerp(path[i],j/16.)-G.pos(barn)).abs()
-					assert(maxf(here.x,here.y)>.39)
+					# Stay half an edge from the barn on the equilateral ground.
+					var here:=G.unproject(path[i-1].lerp(path[i],j/16.)-G.pos(barn))
+					assert(G.ground(here).length()>.5)
 	Shift.staff(sim,barn)
 	Shift.staff(sim,sim.of_kind("quarry"))
 	var field := Farm.field(barn,ground[barn])
@@ -61,14 +71,16 @@ func run() -> void:
 	assert(Activity.worker(sim,quarry,path,.9)==patient)
 	b.paused = false
 	rock.paused = false
-	for plot in ground[barn]:
-		if sim.s.markers.has(plot):continue # A neighbour may already have put its entrance here.
-		assert(sim.build(plot,"house",false)=="")
+	# No building may stand beside the farm any more. A road from its flag
+	# round the barn to the main street takes all four open neighbours.
+	var lane:=[G.at(2,3),G.at(3,4),G.at(4,4),G.at(4,3),G.at(3,2),G.at(2,1)]
+	for plot in ground[barn]:assert(plot in lane)
+	assert(sim.lay_road(lane)=="")
 	assert(Farm.plots(sim)[barn].is_empty())
 	await frame("garden")
 	var grain: int = b.output
 	assert(Shift.until(sim,func():return b.output==grain+2,480))
-	var added := G.at(-2,2)
+	var added := plot_for(sim,"fold")
 	assert(sim.build(added,"fold")=="")
 	game.act("inspect/"+str(added))
 	game.act("watch")

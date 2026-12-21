@@ -5,7 +5,8 @@ const Doors=preload("doors.gd")
 
 func run() -> void:
 	start()
-	var plot:=G.at(3,3)
+	# The nearest village plot that takes a watch post facing every way.
+	var plot:=G.at(6,4)
 	for n in 4:
 		for i in 4:
 			var town=game.Sim.new()

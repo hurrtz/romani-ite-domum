@@ -5,6 +5,17 @@ const Party = preload("../core/expedition.gd")
 const Watch = preload("../core/garrison.gd")
 const Book = preload("../core/catalog.gd")
 
+# Landmarks stand on legal picket plots; look them up, never hard-code them.
+func lookout(sim) -> int:
+	var cells:Array=sim.territory.keys()
+	cells.sort_custom(func(a,b):return [G.hops(a,G.HOME),a]<[G.hops(b,G.HOME),b])
+	for cell in cells:
+		if sim.can_build(cell,"picket")!="":continue
+		for mark in sim.s.landmarks:
+			if sim.s.landmarks[mark].id<Atlas.CULTURE and G.distance(mark,cell)<=Watch.radius("picket",1):return cell
+	assert(false,"No picket plot in reach of a landmark")
+	return -1
+
 func run() -> void:
 	start()
 	var sim=game.sim
@@ -30,7 +41,8 @@ func run() -> void:
 		previous_beds=beds
 	for culture in range(4):
 		sim.begin(144,"village",culture)
-		var site:=G.at(4,4)
+		# The nearest legal picket plot with a discoverable landmark in reach.
+		var site:=lookout(sim)
 		var initial: Dictionary=sim.territory
 		game.hidden_ui=true
 		game.center=G.pos(site)

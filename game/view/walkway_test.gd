@@ -104,7 +104,8 @@ func _init() -> void:
 	for i in G.STEPS.size():
 		var town:=Town.new()
 		town.begin(144,"village",i%Town.Communities.NAMES.size())
-		var plot:=G.at(3,3)
+		# The nearest village plot that takes a watch post facing all six ways.
+		var plot:=G.at(6,4)
 		assert(town.build(plot,"post",true,G.STEPS[i])=="")
 		for tick in 1600:
 			town.advance()

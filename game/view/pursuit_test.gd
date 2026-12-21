@@ -4,6 +4,14 @@ const Tracker = preload("tracker.gd")
 const Hunt = Tracker.Hunt
 const Work = preload("../audio/work.gd")
 
+# The legal plot nearest the hall, ties by map address.
+func plot_for(town,kind:String) -> int:
+	var cells:Array=town.territory.keys()
+	cells.sort_custom(func(a,b):return [G.hops(a,G.HOME),a]<[G.hops(b,G.HOME),b])
+	for cell in cells:
+		if town.can_build(cell,kind)=="":return cell
+	return -1
+
 func run() -> void:
 	start()
 	var seen := {}
@@ -14,10 +22,8 @@ func run() -> void:
 	for culture in range(4):
 		var town=game.Sim.new()
 		town.begin([144,7,172,927][culture],"village",culture)
-		if culture==1 or culture==3:
-			hut=G.at(-2,0)
-		else:
-			hut=G.at(-2,2)
+		# Each island has its own first legal hunter plot.
+		hut=plot_for(town,"hunter")
 		assert(town.build(hut,"hunter")=="")
 		game.replace_game(town,Vector2.ZERO,1.3)
 		game.set_speed(0)
@@ -42,7 +48,8 @@ func run() -> void:
 			if sound=="bow":
 				assert(Work.source_point(town,hut,sound)==shot.point+Vector2(13*shot.side,-21))
 			if shot.flight>=Hunt.DRAW and shot.flight<Hunt.CHASE:
-				assert(shot.pos==shot.point and shot.frame>=Tracker.HANDS.DRAW)
+				# Lattice positions are irrational now; allow float rounding.
+				assert(shot.pos.is_equal_approx(shot.point) and shot.frame>=Tracker.HANDS.DRAW)
 				if shot.flight<Hunt.RELEASE:
 					assert(shot.frame<Tracker.HANDS.DRAW+Tracker.HANDS.RELEASE)
 					assert(town.status(hut)=="Drawing the bow")
