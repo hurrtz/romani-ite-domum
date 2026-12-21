@@ -637,7 +637,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","plant","groves","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -749,20 +749,6 @@ func act(command: String) -> void:
 			for tab in Book.GROUPS:
 				if kind in Book.GROUPS[tab]:
 					group = tab
-		"groves":
-			var site:Dictionary=sim.s.sites.get(selected,{})
-			if site.get("kind")=="forester" and site.ready and not site.closing:
-				sim.Forester.cycle(site)
-		"plant":
-			var site: Dictionary = sim.s.sites.get(selected,{})
-			if site.get("kind")!="forester" or not site.ready or site.closing:
-				return
-			var hut := selected
-			reset_tools()
-			tool = "plant"
-			nursery = hut
-			center = Lens.pos(hut)
-			magnification = clampf(magnification,1.05,1.32)
 		"workforce": workforce.toggle(self)
 		"watch":
 			if not shown().s.sites.has(selected):
@@ -1134,15 +1120,6 @@ func world_click(cell: int, repeat: bool) -> void:
 				sound.cue("place")
 				reset_tools()
 				selected=origin
-		"plant":
-			if sim.s.plots.get(cell)==nursery:
-				reason = sim.Forester.cancel(sim,cell)
-				if reason.is_empty():
-					sound.cue("touch")
-			else:
-				reason = sim.Forester.order(sim,nursery,cell)
-				if reason.is_empty():
-					sound.cue("place")
 		"build":
 			reason = sim.build(cell, kind, auto_road, facing)
 			if reason.is_empty():
@@ -1168,9 +1145,7 @@ func world_click(cell: int, repeat: bool) -> void:
 		"road":
 			reason=road_click(cell)
 		"remove":
-			if sim.s.plots.has(cell):
-				reason = sim.Forester.cancel(sim,cell)
-			elif sim.s.sites.has(cell):
+			if sim.s.sites.has(cell):
 				if G.hall(sim.s,cell):
 					reason = "The harbour hall must stay"
 				else:
@@ -1190,8 +1165,6 @@ func world_click(cell: int, repeat: bool) -> void:
 				site_actions.open(self,cell)
 			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
 				act("landmark/%d" % cell)
-			elif sim.s.plots.has(cell):
-				selected = sim.s.plots[cell]
 			elif winter and sim.landing(cell):
 				selected=cell
 				modal="landing"

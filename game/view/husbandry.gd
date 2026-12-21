@@ -14,25 +14,33 @@ const WHEAT := Color("f5b534")
 const STRAW := Color("fff286")
 const WOOL := Color("fff4db")
 
-# Prefer a visible strip in front of the barn, then try the other sides.
-# Fields stay available for construction. A surrounded farm uses its yard.
+const Fields = preload("../core/fields.gd")
+
+# Working farms keep their hens; the crops are the real grain fields.
 static func plots(town) -> Dictionary:
 	var farms := {}
-	var occupied := {}
 	for cell in town.s.sites:
 		var b: Dictionary = town.s.sites[cell]
 		if b.kind=="farm" and b.ready and not b.closing:
 			farms[cell] = []
-	for turn in 3:
-		for cell in farms:
-			for d in G.STEPS:
-				var crop: int = cell+d
-				if occupied.has(crop) or town.s.roads.has(crop) or not town.open_land.has(crop):
-					continue
-				occupied[crop] = true
-				farms[cell].append(crop)
-				break
 	return farms
+
+# Sheet frames: 0-7 fresh furrows, 8-33 sprouting to green and gold,
+# 34-39 ripe, then reaped and stubble. A withered field browns away.
+static func phase(s: Dictionary, cell: int, alpha := 0.) -> float:
+	var grown:=Fields.growth(s,cell,alpha)
+	if grown<1.:return lerpf(4.,33.,grown)/63.
+	return 36./63.
+
+static func fields(on, objects: Array, area: Rect2) -> void:
+	var s: Dictionary = on.model.s
+	for cell in s.get("fields",{}):
+		var p:=Lens.pos(cell)+Vector2(0,10)
+		if not area.has_point(p) or not on.model.charted(cell):continue
+		var grown:=Fields.growth(s,cell,on.fraction)
+		var tint:=Color.WHITE
+		if grown>1.:tint=Color(.62,.52,.42,clampf(2.-grown,0.,1.)*.9+.1)
+		objects.append([p.y-40,"field",p,phase(s,cell,on.fraction),tint])
 
 static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := false, tint := Color.WHITE) -> void:
 	var src := Rect2(frame*128,row*128,128,128)
@@ -41,10 +49,10 @@ static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := f
 	on.draw_texture_rect_region(ANIMALS,Rect2(-32,-46,64,64),src,tint)
 	Pen.Frames.transform(on,Vector2.ZERO)
 
-static func crop(on, p: Vector2, phase: float, scale: float) -> void:
+static func crop(on, p: Vector2, phase: float, scale: float, tint := Color.WHITE) -> void:
 	var index := clampi(roundi(phase*63),0,63)
 	var src := Rect2(index%8*128,floori(index/8.0)*96,128,96)
-	on.draw_texture_rect_region(FURROWS,Rect2((p-Vector2(64,63)*scale).round(),Vector2(128,96)*scale),src)
+	on.draw_texture_rect_region(FURROWS,Rect2((p-Vector2(64,63)*scale).round(),Vector2(128,96)*scale),src,tint)
 
 static func clock(town, cell: int, alpha: float) -> float:
 	var b: Dictionary = town.s.sites[cell]
@@ -96,21 +104,6 @@ static func farmer(s: Dictionary, cell: int, where: Vector2, phase: float, scale
 	return [p.y+3.0,"farmer",p,v,phase,pose]
 
 static func collect(on,objects: Array,cell: int, beds: Array) -> void:
-	var sim = on.model
-	var b: Dictionary = sim.s.sites[cell]
-	var phase := clampf(clock(sim,cell,on.fraction)/sim.work_seconds(b),0.0,1.0)
-	var scale := .42 if beds.is_empty() else 1.0
-	var where := field(cell,beds)
-	if beds.is_empty():
-		objects.append([where.y-1,"garden",where,phase])
-	else:
-		crop(on,where,phase,1.0)
-		# The two smaller perimeter beds show a younger crop and a windbreak.
-		for i in range(1,beds.size()):
-			var f := .36 if i==1 else .53
-			crop(on,Lens.pos(beds[i]),f+.026*sin(on.elapsed*2+i),.86)
-	if sim.Assignments.ready(b) and (sim.producing(cell) or b.progress>0):
-		objects.append(farmer(sim.s,cell,where,phase,scale)+[cell])
 	var barn := Lens.pos(cell)
 	for i in 2:
 		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))

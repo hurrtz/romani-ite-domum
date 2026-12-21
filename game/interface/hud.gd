@@ -343,7 +343,6 @@ func tools() -> void:
 				write(sim.Blueprint.SIZES[i] if i else "Flag only",slot+18,y-26,15,IVORY,heavy)
 			write("Space to hide",panel.end.x-125,y-26,15,GOLD,heavy)
 			return
-		"plant": info = "Click green dots to plant   ·   Click again to unmark   ·   Right-click ends"
 		"road","marker":
 			if game.tool=="marker" or game.road_start<0:
 				var flagging:bool=game.tool=="marker"
@@ -410,14 +409,7 @@ func world_tip() -> void:
 	if game.winter and not game.watching and game.tool=="" and sim.landing(cell):
 		tooltip("Large plot  ·  Found another Harbour Hall",pointer,MINT)
 		return
-	if game.tool=="plant":
-		var hut: int = game.nursery
-		if sim.s.plots.get(cell)==hut:
-			tooltip("Cancel this planting",pointer,GOLD)
-		else:
-			var why: String = sim.Forester.can_order(sim,hut,cell,game.plans.walks(sim,hut))
-			tooltip(why if why else "Mark this meadow for the forester",pointer,ORANGE if why else MINT)
-	elif game.tool == "build":
+	if game.tool == "build":
 		var reason: String = sim.can_build(cell, game.kind, game.auto_road, game.facing)
 		var valid := reason.is_empty()
 		if reason == "No clear road to the village":

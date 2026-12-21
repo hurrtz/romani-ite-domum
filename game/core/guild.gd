@@ -61,6 +61,21 @@ func quay() -> Array:
 		if docks.size()>=2 and docks.size()+1>best.size():best=[flag]+docks
 	return best
 
+# Workshops that work the shore: the quay stands on it, the fisher,
+# shipyard, sand pit and salt pans need a coast within reach.
+static func shore_kind(kind:String) -> bool:
+	return kind in Book.COASTAL or kind=="pier" or Book.SHORE_WORK.has(kind)
+
+# Any hut may stand anywhere its size fits (Settlers II); the planner
+# still picks a plot where the worker finds something to do.
+func has_work(cell:int,kind:String) -> bool:
+	match kind:
+		"lodge","quarry":return not Trails.paths(s,cell,kind).is_empty()
+		"pier":return Fishery.any(s,cell)
+		"farm":return not Fields.choose(self,cell).is_empty()
+	if Book.SHORE_WORK.has(kind):return Fishery.shore(s,cell,Book.SHORE_WORK[kind]-1)
+	return true
+
 func location(kind: String) -> int:
 	var focus := G.HOME
 	if kind in ["saw","forester"]:
@@ -75,9 +90,9 @@ func location(kind: String) -> int:
 	var best := INF
 	var choice := -1
 	for cell in open_land:
-		if can_build(cell,kind,false) != "":
+		if can_build(cell,kind,false) != "" or not has_work(cell,kind):
 			continue
-		var coast:=kind not in Book.COASTAL and Lots.seaside(s,cell)
+		var coast:=not shore_kind(kind) and Lots.seaside(s,cell)
 		var dock:bool=port and cell in port.slice(1) and kind in ["wharf","light"]
 		var road := Entrances.plan(self,cell,true,port[0]-cell if dock else Entrances.AUTO,kind)
 		if road.is_empty():
@@ -106,7 +121,7 @@ func location(kind: String) -> int:
 # normal flag order to open that side of the street.
 func junction(kind: String) -> int:
 	for cell in open_land:
-		if kind not in Book.COASTAL and Lots.seaside(s,cell): continue
+		if not shore_kind(kind) and Lots.seaside(s,cell): continue
 		if can_build(cell,kind,false)!="": continue
 		var flag:=branch_point(cell)
 		if flag>=0: return flag
@@ -146,7 +161,7 @@ func advance() -> void:
 # shore for a coastal workshop: a post where a medium plot allows, else
 # a picket, on a short road.
 func expand(wanted:String) -> void:
-	var coastal := wanted in Book.COASTAL
+	var coastal := shore_kind(wanted)
 	var best := INF
 	var choice := -1
 	var kind := ""

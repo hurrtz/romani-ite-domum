@@ -79,8 +79,8 @@ const LESSONS := [
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
-		["forester","sapling","Start a grove","Foresters plant on free land within five plots. A fresh cut stays open for 45 seconds. Replant only keeps new meadows free. Orders only takes marked plots. Saplings mature in 32 seconds."],
-		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within five plots. Hunters follow deer and hares. Once a hunter returns, the range rests for a little while before another animal appears."],
+		["forester","sapling","Start a grove","Foresters plant on free meadow within six points, anywhere not beside a building or on a road. Saplings take 42 seconds to grow."],
+		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within nineteen points. Hunters stalk deer and hares and bring back the kill. One tree in twenty shelters animals that come out every few minutes."],
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[

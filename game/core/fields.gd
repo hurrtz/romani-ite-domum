@@ -45,6 +45,13 @@ static func growth(s:Dictionary,cell:int,alpha:=0.) -> float:
 static func ripe(s:Dictionary,cell:int) -> bool:
 	return s.get("fields",{}).has(cell) and age(s,cell)>=ripens(s) and age(s,cell)<withers(s,cell)
 
+static func count(town,cell:int) -> int:
+	var n:=0
+	for ring in Trails.rings(cell,Trails.REACH.farm):
+		for p in ring:
+			if town.s.land.get(p)=="field":n+=1
+	return n
+
 static func taken(s:Dictionary) -> Dictionary:
 	var used:={}
 	for b in s.sites.values():

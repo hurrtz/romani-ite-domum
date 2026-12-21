@@ -323,6 +323,7 @@ func _draw() -> void:
 	for cell in farms:
 		if visible_area.has_point(Lens.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
+	Husbandry.fields(self,objects,visible_area.grow(70))
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
 		if b.has("hunt") and visible_area.grow(575).has_point(Lens.pos(cell)):
@@ -591,6 +592,7 @@ func _draw() -> void:
 				staff.mark(obj[6],7,obj[2])
 				Husbandry.draw_farmer(self,obj)
 			"garden": Husbandry.crop(self,obj[2],obj[3],.42)
+			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4])
 			"flock":
 				staff.cell=obj[3]
 				Husbandry.flock(self,obj[3],obj[2])
