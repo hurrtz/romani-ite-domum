@@ -8,6 +8,7 @@ var samples:Image
 var heights:ImageTexture
 var state:Dictionary
 var last_soil:={}
+var last_levelled:={}
 var signature:=-1
 var version:=0
 var tree_line:=28.
@@ -65,7 +66,7 @@ func update_site(s:Dictionary,cell:int) -> void:
 		samples.set_pixelv(sample_point,Color(level,amount,s.rise[cell],1.))
 
 func refresh(s:Dictionary) -> void:
-	var stamp:=hash(s.earth)
+	var stamp:=hash([s.earth,s.get("levelled",{})])
 	if not is_same(state,s):
 		state=s
 		var radius:=mini(G.CENTER-1,ceili(17.76*G.Options.scale_of(s)/G.RISE)+2)
@@ -84,7 +85,13 @@ func refresh(s:Dictionary) -> void:
 			if s.earth[cell]!=last_soil.get(cell):update_site(s,cell)
 		for cell in last_soil:
 			if not s.earth.has(cell):update_site(s,cell)
+		# A levelled point moves the shared samples of all six neighbours.
+		for cell in s.get("levelled",{}):
+			if last_levelled.get(cell)==s.levelled[cell]:continue
+			for k in Relief.OFFSETS:
+				if s.land.has(cell+k):update_site(s,cell+k)
 	signature=stamp
 	last_soil=s.earth.duplicate(true)
+	last_levelled=s.get("levelled",{}).duplicate()
 	heights.update(samples)
 	version+=1

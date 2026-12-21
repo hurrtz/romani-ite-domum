@@ -567,8 +567,12 @@ func work(cell: int) -> void:
 		return
 	if not b.ready:
 		if Blueprint.grading(b):
+			var before:float=b.progress
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
-			Relief.grade(s,cell,Blueprint.grade(b.kind),b.progress)
+			# A levelled point changes plot sizes and walking times around it.
+			if Relief.level(s,cell,b.facing,before,b.progress):
+				paths.clear()
+				refresh_land()
 			return
 		if not missing(cell).is_empty():
 			return

@@ -28,7 +28,7 @@ func surface() -> void:
 					assert(absi(s.rise[cell]-s.rise[cell+1+G.SIDE])<=R.MAX_STEP)
 					if number!=144:continue
 					if cell%3==0:s.earth[cell]=R.flat()
-					elif cell%3==1:R.grade(s,cell,8,2.4)
+					elif cell%3==1:s.earth[cell]=PackedByteArray([0,40,80,120,160,200,240,255,100])
 				assert(top>15 and top<=R.SUMMIT,str([number,region,size,top]))
 				peak=maxi(top,peak)
 				if number!=144:continue
@@ -48,34 +48,51 @@ func surface() -> void:
 					tested+=1
 	print("PASS 75 relief maps, %d inverse picks, %.2f minimum vertical triangle span, %d highest summit"%[tested,gap,peak])
 
-func roughness(s:Dictionary,site:int) -> float:
-	var result:=0.
-	for i in 9:result+=absf(R.vertex(s,site,i)-s.rise[site])
-	return result
+# An open plot that takes a house-sized building, with uneven ground
+# beside it (or level ground when asked) away from its flag.
+func plot(town,kind:String,uneven:bool) -> Array:
+	var order:Array=town.open_land.keys()
+	order.sort_custom(func(a,b):return G.distance_squared(a,G.HOME)<G.distance_squared(b,G.HOME))
+	for cell in order:
+		if town.can_build(cell,kind)!="":continue
+		var link:Array=town.Entrances.plan(town,cell,true,town.Entrances.AUTO,kind)
+		if Sim.Blueprint.uneven(town.s,cell,kind,link[1]-cell)==uneven:return [cell,link[1]-cell]
+	return []
 
+# Permanent levelling as in RttR: a house-sized site on uneven ground
+# sends a leveller who sets the five points beside it, all but the flag,
+# to the site's height for good. Huts and level sites start building.
 func worksite() -> void:
 	var town:=Sim.new()
 	town.begin(144,"shore")
 	var s:=town.s
-	var site:=G.at(-2,2)
-	var across:=site+1
-	var before:=roughness(s,site)
-	var next:=roughness(s,across)
-	assert(before>1. and not s.earth.has(site))
-	assert(town.build(site,"well")=="")
-	var b:Dictionary=s.sites[site]
-	assert(Shift.until(town,func():return b.progress>=1.))
-	assert(s.people[b.crew[0]].tool=="spade")
-	var half:=roughness(s,site)
-	assert(half>0. and half<before and next==roughness(s,across))
-	assert(s.earth[site][6]>s.earth[site][2])
-	var held:PackedByteArray=s.earth[site].duplicate()
-	b.paused=true
-	for i in 100:town.advance()
-	assert(s.earth[site]==held)
 	var d:=Disk.new()
+	var hut:=plot(town,"well",false)
+	assert(town.build(hut[0],"well")=="")
+	assert(not Sim.Blueprint.grading(s.sites[hut[0]]) and s.sites[hut[0]].progress==0. and Sim.Blueprint.grade("well")==0)
+	var flat:=plot(town,"mill",false)
+	if flat:
+		assert(town.build(flat[0],"mill")=="")
+		assert(not Sim.Blueprint.grading(s.sites[flat[0]]) and s.sites[flat[0]].progress==Sim.Blueprint.grade("mill"))
+	var found:=plot(town,"mill",true)
+	assert(found,"no uneven medium plot")
+	var site:int=found[0]
+	var flag:int=site+found[1]
+	var ring:=Sim.Blueprint.ring(found[1])
+	var heights:={}
+	for n in G.FAN:heights[site+n]=s.rise[site+n]
+	assert(town.build(site,"mill")=="")
+	var b:Dictionary=s.sites[site]
+	assert(Sim.Blueprint.grading(b) and b.facing==found[1] and Sim.Blueprint.grade("mill")==13)
+	assert(Shift.until(town,func():return b.progress>=4.))
+	assert(s.people[b.crew[0]].tool=="spade")
+	assert(s.levelled.size()<=2 and s.rise[flag]==heights[flag])
 	var record:={"version":d.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	assert(d.valid(record))
+	b.paused=true
+	var held:PackedByteArray=s.rise.duplicate()
+	for i in 100:town.advance()
+	assert(s.rise==held)
 	for bad in [null,{},[],PackedByteArray(),PackedByteArray([255])]:
 		var broken:=record.duplicate(true)
 		broken.state.earth[site]=bad
@@ -83,16 +100,34 @@ func worksite() -> void:
 	var moved:=record.duplicate(true)
 	moved.state.rise[site]+=1
 	assert(not d.valid(moved))
+	if s.levelled:
+		var undone:=record.duplicate(true)
+		undone.state.levelled.clear()
+		assert(not d.valid(undone))
+	# Work already done stays when the site is given up; nothing burns.
 	var cancelled:=Sim.new()
 	cancelled.restore(bytes_to_var(var_to_bytes(s)))
 	assert(cancelled.retire(site)=="")
+	assert(not cancelled.s.get("burns",{}).has(site))
 	assert(Shift.until(cancelled,func():return not cancelled.s.sites.has(site)))
-	assert(cancelled.s.earth[site]==held and half==roughness(cancelled.s,site))
+	assert(cancelled.s.rise==held)
 	b.paused=false
 	assert(Shift.until(town,func():return not Sim.Blueprint.grading(b)))
-	assert(roughness(s,site)==0. and s.earth[site]==R.flat())
-	assert(roughness(s,across)==next and d.valid(record))
-	print("PASS shovel, pause and restored cancellation, total departures from level %.1f to %.1f to zero, adjacent plot preserved"%[before,half])
+	for n in ring:
+		if s.land.has(site+n) and not G.coast(s.land,site+n):assert(s.rise[site+n]==s.rise[site])
+	assert(s.rise[flag]==heights[flag] and s.earth[site]==R.flat())
+	var changed:=0
+	for n in heights:
+		if heights[n]!=s.rise[n]:
+			changed+=1
+			assert(s.levelled[n]==s.rise[site])
+	assert(changed>0 and changed==s.levelled.size())
+	assert(d.valid(record) and s.rise==R.surface(s))
+	# The new heights count for plot sizes and walking at once.
+	var steep:=0
+	for n in ring:
+		if absi(heights[site+n]-s.rise[site])>2*Sim.Lots.ALTITUDE:steep+=1
+	print("PASS %d points levelled for good beside a mill (%d were steep), flag untouched, huts and level sites skip the leveller"%[changed,steep])
 
 func _init() -> void:
 	surface()

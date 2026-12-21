@@ -1,8 +1,10 @@
 extends RefCounted
 
 # Volume in building sections, followed by the fit-out difficulty.
-# These measure construction, independent of decorative roof height or style.
+# These measure assembly and the crew, independent of decorative roof
+# height or style. The plot size is the Settlers II one listed below.
 const Book=preload("catalog.gd")
+const G=preload("grid.gd")
 const PLANS := {
 	"cistern":[9,6],
 	"forum":[10,7],
@@ -42,24 +44,67 @@ const PLANS := {
 enum Size { NONE, SMALL, MEDIUM, LARGE, SPECIAL }
 const SIZES := ["Occupied", "Small", "Medium", "Large", "Special"]
 
-# Costly to raise, yet each stands on its own plot: a tower, a slip
-# and two halls no wider than a workshop. Measured on their pictures.
-const COMPACT := ["light","yard","pavilion","chartroom"]
+# Settlers II building sizes (RttR gameData/BuildingConsts.h:22-33, in the
+# order of gameTypes/BuildingType.h): Hut = Small, House = Medium,
+# Castle = Large, mines on a mountain point = Small. Each kind takes the
+# size of its Settlers II counterpart; kinds without one follow the
+# nearest: gatherers and gardens Hut, indoor workshops House, livestock
+# and other large compounds Castle. Civic landmarks and the Hall keep
+# Special (Castle plus a fourth shoulder). Homes are left as they were.
+const SMALL_KINDS := [
+	"picket","post","lookout",                                  # barracks, guardhouse, lookout tower
+	"lodge","forester","quarry","pier","hunter","well",          # woodcutter, forester, quarry, fishery, hunter, well
+	"sandpit","claypit","reedbed","dyeplot","apiary","orchard","olive","pan","saltern",
+	"mine","copperpit","house"]
+const MEDIUM_KINDS := [
+	"fort",                                                     # watchtower
+	"saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard",
+	"swordsmith","armourer","shieldmaker","cordwainer","bowyer","toolwright","fitter",
+	"smeltery","pantry","curer","loom","potter","cheese","press","kitchen","pastryshop",
+	"papermill","inkworks","printer","bindery","dyer","tailor","loft","compassmaker","chartroom",
+	"joiner","cooper","saddler","oil","glassworks","barracks","quartermaster",
+	"factor","stall","market","inn","wharf","light","pavilion","court"]
+const LARGE_KINDS := [
+	"citadel",                                                  # fortress
+	"farm","ranch","stable","kiln",                             # farm, pig farm, donkey breeder, charburner
+	"dairy","fold","terrace"]
 
-# Foundation area and construction effort are separate. A family cottage
-# fits a narrow lot. A mine's working levels extend down into the ridge.
 static func size_of(kind:String) -> int:
 	if kind=="hall" or kind in Book.CIVIC:return Size.SPECIAL
-	if kind in ["house","mine","copperpit"]:return Size.SMALL
+	if kind in LARGE_KINDS:return Size.LARGE
+	if kind in MEDIUM_KINDS:return Size.MEDIUM
 	# Landings and other markers on the map take no more than their plot.
-	if not PLANS.has(kind):return Size.SMALL
-	if kind in COMPACT:return Size.MEDIUM
-	var volume:int=PLANS[kind][0]
-	if volume>=6:return Size.LARGE
-	return Size.MEDIUM if volume>=3 else Size.SMALL
+	return Size.SMALL
 
+# RttR levels only House, Castle and Harbour sites, and only when one of
+# the five points beside the site that is not its flag lies at another
+# height (buildings/noBuildingSite.cpp:27-44). The leveller walks out one
+# edge, works each of those five points for 130 GF (JobConsts.cpp:39),
+# steps on round the ring and back: 5 x 130 + 6 x 20 GF = 770 GF, about
+# 13 game seconds here (1 game second = 60 GF).
+const LEVEL_SECONDS := 13
+
+static func levels(kind:String) -> bool:
+	return size_of(kind)>=Size.MEDIUM
+
+# The points the leveller works, clockwise from the flag.
+static func ring(facing:int) -> Array:
+	var i:=G.FAN.find(facing)
+	if i<0:i=0
+	var points:=[]
+	for k in range(1,6):points.append(G.FAN[(i+k)%6])
+	return points
+
+static func uneven(s:Dictionary,cell:int,kind:String,facing:int) -> bool:
+	if not levels(kind) or not s.has("rise"):return false
+	for d in ring(facing):
+		if s.land.has(cell+d) and s.rise[cell+d]!=s.rise[cell]:return true
+	return false
+
+# Levelling time of a site that needs it. A flat site starts with its
+# clock at this mark, so only assembly remains.
 static func grade(kind: String) -> int:
-	return 2+PLANS[kind][0]
+	return LEVEL_SECONDS if levels(kind) else 0
 
 static func crew(kind: String) -> int:
 	var size: int = PLANS[kind][0]
@@ -69,6 +114,10 @@ static func assembly(kind: String) -> int:
 	var size: int = PLANS[kind][0]
 	var complexity: int = PLANS[kind][1]
 	return ceili(1.0+1.6*size+complexity*(.85*size+1.25))
+
+# Started walls burn if the site is given up; groundwork leaves nothing.
+static func raised(b: Dictionary) -> bool:
+	return b.ready or b.progress>grade(b.kind)+.0001
 
 static func seconds(kind: String) -> int:
 	return grade(kind)+assembly(kind)

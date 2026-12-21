@@ -191,6 +191,11 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		"kind": kind, "closing": false, "ready": ready, "progress": 0.0, "stock": {},
 		"priority": false, "paused": false, "served": 0, "output": 0
 	}
+	# RttR decides once, when the site is placed, whether it needs a
+	# leveller (noBuildingSite.cpp:27-44). Otherwise the builders start.
+	if not ready and not Blueprint.uneven(s,cell,kind,facing):
+		s.sites[cell].progress=float(Blueprint.grade(kind))
+		s.earth[cell]=Relief.flat()
 	if kind == "yard":
 		s.sites[cell].stage = 0
 	if kind=="stall":

@@ -215,7 +215,7 @@ func retire(cell:int,cut_approach:=true) -> String:
 	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
-	if not Blueprint.grading(b):Fire.ignite(s,cell,b.kind)
+	if Blueprint.raised(b):Fire.ignite(s,cell,b.kind)
 	var flag:=Roadworks.private_approach(self,cell) if cut_approach else -1
 	if not connected(cell):b.stock.clear()
 	reindex()

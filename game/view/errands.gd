@@ -246,7 +246,7 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 		var b:Dictionary=s.sites[p.site]
 		if Residents.Trades.Plans.grading(b):
 			var time:float=b.progress+(0. if b.paused or b.closing else alpha/preload("../core/calendar.gd").HZ)
-			return Lens.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
+			return Lens.pos(p.site)+Relief.surveyor(time,b.facing,Lens.turn).foot
 	if p.phase=="ready" and p.get("duty")=="field":return Lens.from_map(Patrol.motion(s,s.patrols[p.site],alpha))
 	if p.path.is_empty(): return Lens.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,1.7 if Residents.is_mule(p) else Residents.PACE)

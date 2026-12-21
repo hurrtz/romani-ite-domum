@@ -131,92 +131,96 @@ static func flatten(s:Dictionary,screen:Vector2,turn:=0) -> Vector2:
 		else:minimum=y
 	return Vector2(screen.x,(minimum+maximum)*.5)
 
-# The same passes guide the shoveller and apportion their work across
-# the footprint. Work reaches the nearest ground first, on tool contact.
-static func stroke(index:int,count:int) -> Vector2:
-	var lanes:=1 if count<=4 else 2
-	var plates:=ceili(count/float(lanes))
-	var back:=index<plates
-	var span:=plates if back else count-plates
-	var k:=index if back else index-plates
-	var ratio:=float(k)/maxi(1,span-1)
-	var half:=24. if lanes==1 else 28.
-	var shift:=0 if lanes==1 else (-8 if back else 8)
-	return Vector2((ratio*2-1)*half*(1 if back else -1),shift).round()
-
-# The surveyor walks between dig points, then returns to the crew
-# meeting place. Reserve the walking time before dividing up shovel work.
+# Permanent levelling as in RttR (figures/nofPlaner.cpp:44-47,155-185).
+# The leveller walks from the crew's meeting place to the first point
+# beside the site, works it with the spade and sets its height to the
+# site's for good, then steps on round the ring and back. One edge takes
+# 20 GF, a third of a game second; the rest of the 13 seconds goes to the
+# five points. The flag is never touched, so the door keeps its step.
+const WALK:=1./3.
+# Where the surveyor waits with the crew once the ground is done.
 const MEETING:=Vector2(-26,23)
-const STRIDE:=72.
 static var rounds:={}
 
-static func circuit(count:int) -> Array:
-	if rounds.has(count):return rounds[count]
-	var feet:=PackedVector2Array([MEETING])
-	for i in count:
-		var flip:=count>4 and 2*i>=count
-		feet.append(stroke(i,count)+Vector2(14 if flip else -14,0))
+static func circuit(facing:int,turn:=0) -> Array:
+	var key:=Vector2i(facing,turn)
+	if rounds.has(key):return rounds[key]
+	var ring:=Plans.ring(facing)
+	var feet:Array[Vector2]=[MEETING]
+	for d in ring:feet.append(G.pos(G.HOME+d,turn)-G.pos(G.HOME,turn))
 	feet.append(MEETING)
-	var travel:=0.
-	for i in count+1:travel+=feet[i].distance_to(feet[i+1])/STRIDE
-	var work:=(count-travel)/count
-	assert(work>.25)
+	var edge:=G.pos(G.HOME+1).distance_to(G.pos(G.HOME))
+	var walking:=0.
+	for i in ring.size()+1:walking+=feet[i].distance_to(feet[i+1])/edge*WALK
+	var work:=(Plans.LEVEL_SECONDS-walking)/ring.size()
 	var t:=0.
 	var steps:=[]
-	for i in count+1:
-		var a:=feet[i]
-		var b:=feet[i+1]
-		var arrive:=t+a.distance_to(b)/STRIDE
-		var finish:=arrive+work if i<count else arrive
-		steps.append({"a":a,"b":b,"start":t,"arrive":arrive,"finish":finish,
-			"strike":arrive+work*.44,"flip":count>4 and 2*i>=count})
+	for i in ring.size()+1:
+		var arrive:float=t+feet[i].distance_to(feet[i+1])/edge*WALK
+		var finish:float=arrive+work if i<ring.size() else arrive
+		var step:={"a":feet[i],"b":feet[i+1],"start":t,"arrive":arrive,"finish":finish,"flip":feet[i+1].x<0.}
+		if i<ring.size():
+			step.point=ring[i]
+			step.strike=arrive+work*.44
+		steps.append(step)
 		t=finish
-	rounds[count]=steps
+	rounds[key]=steps
 	return steps
 
-static func surveyor(count:int,time:float) -> Dictionary:
-	for step in circuit(count):
+# Spade contacts, the same for every bearing.
+static func strikes() -> Array:
+	var times:=[]
+	for step in circuit(G.FAN[0]):
+		if step.has("strike"):times.append(step.strike)
+	return times
+
+static func surveyor(time:float,facing:int,turn:=0) -> Dictionary:
+	for step in circuit(facing,turn):
 		if time<step.arrive:
-			return {"foot":step.a.move_toward(step.b,(time-step.start)*STRIDE),"direction":step.b-step.a,"frame":-1}
+			var share:=inverse_lerp(step.start,step.arrive,time)
+			return {"foot":step.a.lerp(step.b,share),"direction":step.b-step.a,"frame":-1}
 		if time<step.finish:
 			var phase:=inverse_lerp(step.arrive,step.finish,time)
 			return {"foot":step.b,"direction":Vector2.ZERO,"frame":int(phase*16)+(16 if step.flip else 0)}
 	return {"foot":MEETING,"direction":Vector2.ZERO,"frame":0}
 
-static func grade(s:Dictionary,cell:int,count:int,elapsed:float) -> void:
-	if elapsed>=count:
-		s.earth[cell]=flat()
-		return
-	var soil:PackedByteArray=s.earth.get(cell,PackedByteArray())
-	if soil.is_empty():soil.resize(9)
-	var worked:=0
-	var steps:=circuit(count)
-	for k in 9:
-		var at:=G.project(G.offset(G.HOME+OFFSETS[k])/3.)
-		var share:=0.
-		var total:=0.
-		for i in count:
-			var d:=(at-stroke(i,count))*Vector2(1.,1.75)
-			var weight:=1./pow(1.+d.length_squared()/264.,2)
-			total+=weight
-			var step:Dictionary=steps[i]
-			share+=weight*smoothstep(.26,.63,inverse_lerp(step.arrive,step.finish,elapsed))
-		soil[k]=maxi(soil[k],roundi(FULL*share/total))
-		worked+=soil[k]
-	if worked:s.earth[cell]=soil
+# Apply the work done between two readings of the site clock. Each point
+# takes the site's height when its spade work ends. Shores stay at sea
+# level and other buildings keep their ground. Returns the changed points.
+static func level(s:Dictionary,cell:int,facing:int,before:float,after:float) -> Array:
+	var changed:=[]
+	for step in circuit(facing):
+		if not step.has("point") or before>=step.finish or after<step.finish:continue
+		var n:int=cell+step.point
+		if not s.land.has(n) or G.coast(s.land,n) or s.sites.has(n) or s.rise[n]==s.rise[cell]:continue
+		s.rise[n]=s.rise[cell]
+		if not s.has("levelled"):s.levelled={}
+		s.levelled[n]=int(s.rise[cell])
+		changed.append(n)
+	if after>=Plans.LEVEL_SECONDS and before<Plans.LEVEL_SECONDS:s.earth[cell]=flat()
+	return changed
+
+# Generated heights with every levelled point applied.
+static func surface(s:Dictionary) -> PackedByteArray:
+	var heights:=form(s)
+	for n in s.get("levelled",{}):heights[n]=s.levelled[n]
+	return heights
 
 static func start(s:Dictionary) -> void:
+	s.levelled={}
 	s.rise=form(s)
 	s.earth={}
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
-		if b.ready:s.earth[cell]=flat()
-		elif Plans.PLANS.has(b.kind):grade(s,cell,Plans.grade(b.kind),b.progress)
+		if b.ready or not Plans.grading(b):s.earth[cell]=flat()
 
 static func valid(s:Dictionary) -> bool:
 	if s.has("hinterland") and not s.hinterland is bool:return false
 	if not s.get("earth") is Dictionary or not s.get("rise") is PackedByteArray:return false
-	if s.rise.size()!=G.COUNT or s.rise!=form(s):return false
+	if not s.get("levelled",{}) is Dictionary:return false
+	for n in s.get("levelled",{}):
+		if not n is int or not s.land.has(n) or not s.levelled[n] is int or s.levelled[n]<0 or s.levelled[n]>FULL:return false
+	if s.rise.size()!=G.COUNT or s.rise!=surface(s):return false
 	for cell in s.earth:
 		if not cell is int or not s.land.has(cell):return false
 		var soil=s.earth[cell]
