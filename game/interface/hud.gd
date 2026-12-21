@@ -124,7 +124,7 @@ func top() -> void:
 		if icon == "person":
 			number = sim.population()
 			var n: int=sim.s.people.values().filter(func(p):return p.phase=="idle").size()
-			title = "%d residents  ·  %d idle at home  ·  %d / %d loads   ·   Census   N" % [number,n,sim.s.freight.size(),sim.manifest_limit()]
+			title = "%d residents  ·  %d free in the Halls  ·  %d goods on the move   ·   Census   N" % [number,n,sim.s.freight.size()]
 		else:
 			var stored: int=sim.hall_stock(icon)
 			title += "  ·  %d on island  ·  %d in the Hall%s" % [number,stored,"s" if sim.s.has("landings") else ""]

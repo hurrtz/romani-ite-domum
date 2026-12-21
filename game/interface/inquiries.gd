@@ -85,7 +85,7 @@ func draw(on) -> void:
 	on.window(box,"Trace supplies   ·   "+Book.NAMES[b.kind])
 	var used: int=town.s.freight.size()
 	var limit: int=town.manifest_limit()
-	on.write("%d / %d loads assigned"%[used,limit],box.end.x-316,y+40,16,on.GOLD if used>=limit else on.MINT,on.heavy,on.R,234)
+	on.write("%d goods on the move"%used,box.end.x-316,y+40,16,on.GOLD if used>=limit else on.MINT,on.heavy,on.R,234)
 	var width := (size.x-45)/rows.size()
 	for i in rows.size():
 		var r: Dictionary=rows[i]

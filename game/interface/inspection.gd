@@ -37,7 +37,7 @@ static func foresters(on, sim, cell: int, p: Vector2) -> void:
 static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if b.kind=="hall":
-		return "%d / %d loads assigned" % [sim.s.freight.size(),sim.manifest_limit()]
+		return "%d helpers  ·  %d goods on the move" % [sim.Residents.helpers(sim.s,cell),sim.s.freight.size()]
 	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" or (b.ready and b.kind=="store"):
 		return sim.status(cell)
 	if b.ready and b.kind in Book.RECIPES and sim.rack_full(cell):
@@ -142,7 +142,7 @@ static func progress(sim, b: Dictionary) -> float:
 		"inn":
 			if sim.s.feast_until > sim.s.tick:
 				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
-		"hall": return float(sim.s.freight.size())/sim.manifest_limit()
+		"hall": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
 		"lookout": return 1.0 if sim.Assignments.ready(b) else -1.
 		"light": return 1.0
 	return b.progress / sim.work_seconds(b)
