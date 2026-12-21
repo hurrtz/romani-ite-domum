@@ -91,11 +91,15 @@ func run() -> void:
 	var keep:=G.at(1,3)
 	town.put(keep,"citadel",false)
 	town.put(G.at(3,4),"foundry",true)
-	town.put(G.at(5,2),"mine",true)
+	# Settlers II: a mine stands on mountain ground, here south-west.
+	var mine:=G.at(-3,5)
+	assert(town.build(mine,"mine")=="")
+	s.sites[mine].ready=true
 	town.put(G.at(1,2),"oven",true)
 	town.put(G.at(-2,2),"mill",true)
 	town.put(G.at(4,0),"smith",true)
 	town.reindex()
+	assert(town.connected(mine))
 	game.act("inspect/"+str(keep))
 	press(KEY_K)
 	await frame("suppliers")
@@ -103,8 +107,8 @@ func run() -> void:
 	await frame("raw")
 	check()
 	assert(game.inquiry.first==0 and game.inquiry.rows[2].good=="iron" and game.inquiry.rows[2].steps.size()==5,str(game.inquiry.rows[2]))
-	hit("inspect/%d"%G.at(5,2))
-	assert(game.selected==G.at(5,2) and game.modal=="")
+	hit("inspect/%d"%mine)
+	assert(game.selected==mine and game.modal=="")
 	s.sites[G.at(1,2)].paused=true
 	press(KEY_K)
 	await frame("paused")
