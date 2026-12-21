@@ -1,22 +1,45 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Atlas = preload("landmarks.gd")
+const Lots = preload("building_sites.gd")
 const DEER := 0
 const HIND := 1
 const HARE := 2
 const NAMES := ["Stag","Hind","Hare"]
-const RAMBLE := 3.3
+# Settlers II wildlife (RttR gameData/AnimalConsts.h:30-37,
+# nodeObjs/noAnimal.cpp, nodeObjs/noTree.cpp:36-43). Deer and hares walk
+# an edge in 20 game frames, pause 50-99 GF after every 5-19 edges, and a
+# dead animal lies for 300 GF. One tree in twenty brings out an animal
+# every 6,000-8,000 GF. Ticks are 6 GF.
+const STRIDE := 3
+const CARCASS := 50
+const SPAWNING := 20
+
+static func ticks(gf:int) -> int:
+	return roundi(gf/6.)
 
 # All species stand a little in front of a tree root. Follow this
 # individual spot when the hunter reads the tracks, even on a reload.
 static func ground(a:Dictionary,plot:int,turn:=0) -> Vector2:
 	return G.pos(plot,turn)+Vector2(posmod(G.seed_key(a.home)*7,21)-10,10+posmod(G.seed_key(a.home),5))
 
+# Meadow or woodland free of objects, buildings and people's roads.
 static func clear(s: Dictionary, cell: int) -> bool:
 	return s.land.get(cell) in ["","tree"] and not G.occupied(s,cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
 
+# Too many animals cost time on every tick; the island's natural herd
+# size limits how many trees can bring out at once.
+static func limit(s:Dictionary) -> int:
+	return 320 if s.land.size()>1000 else 64
+
+static func born(s:Dictionary,cell:int,kind:int,key:int) -> Dictionary:
+	return {"kind":kind, "home":cell, "from":cell, "cell":cell, "left":s.tick,
+		"arrived":s.tick, "next":s.tick+1+key%12, "cycle":0, "steps":5+posmod(key>>4,15)}
+
 static func start(s: Dictionary) -> void:
 	s.wildlife = []
+	s.dens = {}
 	var homes := {}
 	# (4,-1) is always cleared by the island generator and stays free
 	# beside the prepared terrace at (3,-2).
@@ -27,8 +50,6 @@ static func start(s: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(s.seed,1743))
 	var choices: Array = s.land.keys()
-	# Seed a few familiar clearings and then spread out across the island.
-	# Avoid global RNG and iteration over all pairs of land plots.
 	for turn in maxi(420,count*7):
 		var cell: int = places[turn] if turn<places.size() else choices[rng.randi_range(0,choices.size()-1)]
 		if homes.has(cell) or not clear(s,cell):
@@ -45,81 +66,119 @@ static func start(s: Dictionary) -> void:
 				continue
 		homes[cell] = true
 		var kind: int = [DEER,HARE,HIND,HARE][s.wildlife.size()%4]
-		s.wildlife.append({
-			"kind":kind, "home":cell, "from":cell, "cell":cell, "left":s.tick,
-			"arrived":s.tick, "next":s.tick+rng.randi_range(12,48), "cycle":0
-		})
+		s.wildlife.append(born(s,cell,kind,rng.randi()))
 		if s.wildlife.size()>=count:
 			break
+	for cell in s.land:
+		if s.land[cell]=="tree":sprout(s,cell)
 
-static func target(s: Dictionary, a: Dictionary, taken: Dictionary, key: int) -> int:
-	var best: int = a.cell
-	var score := -100
-	for i in G.STEPS.size():
-		var neighbour: int = a.cell+G.STEPS[i]
-		if not clear(s,neighbour) or taken.has(neighbour):
-			continue
-		var distance := G.distance_squared(a.home,neighbour)
-		if distance>RAMBLE*RAMBLE:
-			continue
-		var value := (key>>(5*i))&31
-		if s.land[neighbour]=="tree" and not s.stumps.has(neighbour):
-			value -= 12
-		if neighbour==a.from:
-			value -= 16
-		if value>score:
-			score = value
-			best = neighbour
-	return best
+# noTree.cpp:36-43: a new tree has a one in twenty chance to bring out
+# animals, the first after 6,000-8,000 GF.
+static func sprout(s:Dictionary,cell:int) -> void:
+	if not s.has("dens"):s.dens={}
+	var key:=hash(Vector3i(s.seed,G.seed_key(cell),s.tick))
+	if posmod(key,SPAWNING)==0:s.dens[cell]=s.tick+ticks(6000+posmod(key>>8,2000))
+
+static func forget(s:Dictionary,cell:int) -> void:
+	if s.has("dens"):s.dens.erase(cell)
+
+# Removing an animal keeps every hunter's reference to the others.
+static func remove(s:Dictionary,index:int) -> void:
+	s.wildlife.remove_at(index)
+	for b in s.sites.values():
+		if b.has("hunt") and b.hunt.animal>index:b.hunt.animal-=1
+	for p in s.get("people",{}).values():
+		if p.get("outing",{}).get("animal",-1)>index:p.outing.animal-=1
+
+static func standing(s:Dictionary,cell:int) -> bool:
+	for a in s.wildlife:
+		if a.cell==cell or (a.arrived>s.tick and a.from==cell):return true
+	return false
+
+# noAnimal::findDir (noAnimal.cpp:270-330): try the six directions from
+# a random one. Take the first neighbour on meadow with no object and no
+# other animal. If that point lies on a road there is no way on.
+static func direction(s:Dictionary,a:Dictionary,taken:Dictionary,key:int) -> int:
+	var first:=posmod(key,6)
+	for i in 6:
+		var n:int=a.cell+G.FAN[(first+i)%6]
+		if not s.land.has(n) or Lots.wet_faces(s,n)>0:continue
+		if s.land[n] not in ["","tree"] or G.occupied(s,n) or s.markers.has(n) or Atlas.blocks(s,n) or s.landmarks.has(n):continue
+		if taken.has(n):continue
+		if s.roads.has(n):return -1
+		return n
+	return -1
 
 static func advance(s: Dictionary) -> void:
+	if not s.has("dens"):s.dens={}
 	var taken := {}
-	for a in s.wildlife:
+	for other in s.wildlife:
+		taken[other.cell] = true
+		if other.arrived>s.tick:
+			taken[other.from] = true
+	for i in range(s.wildlife.size()-1,-1,-1):
+		var a:Dictionary=s.wildlife[i]
+		if a.has("dead"):
+			if not a.has("hunter") and s.tick>=a.dead+CARCASS:remove(s,i)
+			continue
 		if a.next>s.tick or a.has("hunter"):
 			continue
-		a.erase("return_at")
-		if taken.is_empty():
-			for other in s.wildlife:
-				taken[other.cell] = true
-				if other.arrived>s.tick:
-					taken[other.from] = true
 		a.cycle += 1
 		var key := hash(Vector3i(s.seed,G.seed_key(a.home),a.cycle))
-		var goal := target(s,a,taken,key)
 		a.from = a.cell
+		a.left = s.tick
+		a.arrived = s.tick
+		if a.steps<=0:
+			a.steps = 5+posmod(key>>4,15)
+			a.next = s.tick+ticks(50+posmod(key>>10,50))
+			continue
+		var goal:=direction(s,a,taken,key)
+		if goal<0:
+			a.dead=s.tick
+			a.next=s.tick
+			continue
 		a.cell = goal
 		taken[goal] = true
-		a.left = s.tick
-		var gait := 12 if a.kind==HARE else 18
-		a.arrived = s.tick+(0 if goal==a.from else gait)
-		a.next = a.arrived+23+key%42
+		a.arrived = s.tick+STRIDE
+		a.next = a.arrived
+		a.steps -= 1
+	if s.wildlife.size()>=limit(s):return
+	for den in s.dens.keys():
+		if s.dens[den]>s.tick:continue
+		if s.land.get(den)!="tree":
+			s.dens.erase(den)
+			continue
+		var key:=hash(Vector3i(s.seed,G.seed_key(den),s.tick))
+		s.dens[den]=s.tick+ticks(6000+posmod(key,2000))
+		if s.wildlife.size()<limit(s):
+			s.wildlife.append(born(s,den,[DEER,HIND,HARE][posmod(key>>12,3)],key))
 
 static func valid(s: Dictionary) -> bool:
-	if not s.get("wildlife") is Array or s.wildlife.size()>(320 if s.land.size()>1000 else 64):
+	if not s.get("wildlife") is Array or s.wildlife.size()>limit(s):
 		return false
+	if not s.get("dens",{}) is Dictionary:return false
+	for den in s.get("dens",{}):
+		if not den is int or not s.dens[den] is int or s.land.get(den)!="tree":return false
 	var occupied := {}
-	var homes := {}
 	for a in s.wildlife:
 		if not a is Dictionary:
 			return false
-		for field in ["kind","home","from","cell","left","arrived","next","cycle"]:
+		for field in ["kind","home","from","cell","left","arrived","next","cycle","steps"]:
 			if not a.get(field) is int or a[field]<0:
 				return false
-		if a.kind>=NAMES.size() or homes.has(a.home) or occupied.has(a.cell):
+		if a.kind>=NAMES.size():
 			return false
 		if not s.land.has(a.home) or not s.land.has(a.cell) or not s.land.has(a.from):
 			return false
-		if G.distance_squared(a.from,a.cell)>1:
-			return false
-		if G.distance_squared(a.home,a.cell)>RAMBLE*RAMBLE:
+		if G.hops(a.from,a.cell)>1:
 			return false
 		if a.has("hunter") and not a.hunter is int:
 			return false
-		if a.has("return_at"):
-			if not a.return_at is int or a.next!=a.return_at or a.next<=s.tick or a.next>s.tick+620:
-				return false
-		if a.left>s.tick or a.arrived<a.left or a.next<a.arrived:
+		if a.has("dead") and (not a.dead is int or a.dead>s.tick):
 			return false
-		homes[a.home] = true
-		occupied[a.cell] = true
+		if a.left>s.tick or a.arrived<a.left or a.next<a.arrived and not a.has("dead"):
+			return false
+		if not a.has("dead"):
+			if occupied.has(a.cell):return false
+			occupied[a.cell] = true
 	return true

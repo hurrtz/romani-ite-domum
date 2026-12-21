@@ -6,8 +6,10 @@ const Book=preload("catalog.gd")
 const Waytimes=preload("waytimes.gd")
 const Way=preload("approach.gd")
 
-# Fractions on the original one-plot shift. A longer walk changes only
-# travel time. The hammer, sling and crane still move at working speed.
+# Fractions of one shift that the view and sounds use for the hammer,
+# sling and crane. The walk out (LEAVE to CUT) and home (HAUL to YARD)
+# take as long as the trail; the work at the rock is 129 GF
+# (gameData/JobConsts.cpp:24); the yard keeps its former duration.
 const LEAVE:=.018
 const CUT:=.28
 const STRIKE:=.064
@@ -17,7 +19,8 @@ const FASTEN:=.842
 const RETURN:=.868
 const LOWER:=.966
 const ENTER:=.983
-const SECONDS:float=Book.RECIPES.quarry.seconds
+const BASE:=13.
+const WORK:=129/60.
 
 static func capacity(s:Dictionary,face:int) -> int:
 	return 32+posmod(hash(Vector2i(s.seed,G.seed_key(face))),9)
@@ -32,27 +35,33 @@ static func stage(s:Dictionary,face:int) -> int:
 	var total:=capacity(s,face)
 	return floori(7.*(total-left(s,face))/total)
 
-static func available(town,cell:int) -> Array:
-	var paths:Array=town.gathering_routes(cell,"quarry")
-	if paths.is_empty():return []
-	# One worker per face. The cutter may be carrying the
-	# last block back to the yard before it enters stock.
+static func taken(s:Dictionary) -> Dictionary:
 	var used:={}
-	for b in town.s.sites.values():
+	for b in s.sites.values():
 		if b.has("cutting"):used[b.cutting.trail.back()]=true
-	for path in paths:
-		if not used.has(path.back()):return path
-	return []
+	return used
 
+# RttR's stonemason takes a random granite point in the nearest ring
+# that has one, within eight edges and a walk of twenty
+# (nofFarmhand.cpp:95-165). One worker per point.
+static func available(town,cell:int) -> Array:
+	return Trails.choose(town.s,cell,"quarry",Trails.resource(town.s,"quarry"),taken(town.s))
+
+# The trail being worked, else the nearest reachable granite, for views.
 static func path(town,cell:int) -> Array:
 	var site:Dictionary=town.s.sites[cell]
-	return site.cutting.trail if site.has("cutting") else available(town,cell)
+	if site.has("cutting"):return site.cutting.trail
+	var ways:Array=town.gathering_routes(cell,"quarry")
+	return ways.front() if ways else []
 
 static func begin(town,cell:int) -> bool:
 	var b:Dictionary=town.s.sites[cell]
 	if b.has("cutting"):return true
+	if not Trails.rested(town.s,b):return false
 	var trail:=available(town,cell)
-	if trail.is_empty():return false
+	if trail.is_empty():
+		Trails.rest(town.s,b)
+		return false
 	b.cutting={"trail":trail,"grades":Waytimes.profile(town.s,trail)}
 	return true
 
@@ -61,6 +70,7 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 	var s:Dictionary=town.s
 	var face:int=b.cutting.trail.back()
 	b.erase("cutting")
+	Trails.rest(s,b)
 	if not delivered:return
 	var units:=left(s,face)-1
 	if not s.has("rock_left"):s.rock_left={}
@@ -72,28 +82,37 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 		town.refresh_land()
 		town.notice("Land",face,"Granite worked out  ·  The plot is clear")
 
-static func delay(job:Dictionary,home:bool) -> float:
-	if not job.has("grades"):return 0.
-	return (Waytimes.length(job,job.trail,home)-1.)*(1.55 if home else 1.15)
+# Durations of the five parts of a shift: leaving, the walk out, the
+# work, the walk home and the yard.
+static func parts(job:Dictionary) -> Array:
+	var out:=Waytimes.seconds(job,job.trail)
+	var back:=Waytimes.seconds(job,job.trail,true)
+	return [LEAVE*BASE,out,WORK,back,(1.-YARD)*BASE]
+
+const MARKS:=[0.,LEAVE,CUT,HAUL,YARD,1.]
 
 static func seconds(job:Dictionary) -> float:
-	return SECONDS+delay(job,false)+delay(job,true)
+	var total:=0.
+	for d in parts(job):total+=d
+	return total
 
 # Convert both ways so effects, animation, recalls and production agree.
 static func moment(job:Dictionary,part:float) -> float:
-	return part*SECONDS+delay(job,false)*clampf((part-LEAVE)/(CUT-LEAVE),0.,1.)+delay(job,true)*clampf((part-HAUL)/(YARD-HAUL),0.,1.)
+	var spans:=parts(job)
+	var time:=0.
+	for i in spans.size():
+		if part<=MARKS[i+1]:
+			return time+spans[i]*inverse_lerp(MARKS[i],MARKS[i+1],part)
+		time+=spans[i]
+	return time
 
 static func phase(job:Dictionary,time:float) -> float:
-	var out:=delay(job,false)
-	var back:=delay(job,true)
-	if time<LEAVE*SECONDS:return maxf(0.,time/SECONDS)
-	if time<CUT*SECONDS+out:
-		return lerpf(LEAVE,CUT,(time-LEAVE*SECONDS)/((CUT-LEAVE)*SECONDS+out))
-	time-=out
-	if time<HAUL*SECONDS:return time/SECONDS
-	if time<YARD*SECONDS+back:
-		return lerpf(HAUL,YARD,(time-HAUL*SECONDS)/((YARD-HAUL)*SECONDS+back))
-	return minf(1.,(time-back)/SECONDS)
+	var spans:=parts(job)
+	for i in spans.size():
+		if time<spans[i]:
+			return lerpf(MARKS[i],MARKS[i+1],time/spans[i]) if spans[i]>0. else MARKS[i+1]
+		time-=spans[i]
+	return 1.
 
 static func head(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	return Way.Measurements.PULLEYS[s.culture]*Way.direction(s.culture,"quarry",G.side(s.sites[cell].facing,turn))
@@ -139,16 +158,6 @@ static func outing(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
 		return yard
 	return walked
 
-static func upgrade(s:Dictionary) -> bool:
-	# A shift already in progress finishes on the previous clock.
-	for cell in s.sites:
-		var b:Dictionary=s.sites[cell]
-		if b.kind!="quarry" or not b.ready or b.progress<=0. or b.closing or b.has("cutting"):continue
-		var ways:=Trails.paths(s,cell,"quarry")
-		if ways.is_empty():return false
-		b.cutting={"trail":ways.front()}
-	return true
-
 static func valid(s:Dictionary) -> bool:
 	if not s.get("rock_left",{}) is Dictionary:return false
 	for face in s.get("rock_left",{}):
@@ -163,11 +172,12 @@ static func valid(s:Dictionary) -> bool:
 		if b.kind!="quarry" or not b.ready or b.closing or not b.cutting is Dictionary:return false
 		var job:Dictionary=b.cutting
 		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell:return false
+		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.REACH.quarry:return false
 		var seen:={cell:true}
 		for i in range(1,job.trail.size()):
 			var n=job.trail[i]
 			if not n is int or seen.has(n) or not s.land.has(n) or s.sites.has(n):return false
-			if n-job.trail[i-1] not in G.STEPS or G.distance_squared(cell,n)>Trails.RADIUS*Trails.RADIUS:return false
+			if n-job.trail[i-1] not in G.STEPS:return false
 			seen[n]=true
 		if not Waytimes.valid(s,job,job.trail) or b.progress>=seconds(job):return false
 		var face:int=job.trail.back()

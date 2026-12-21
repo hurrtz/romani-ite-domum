@@ -31,7 +31,7 @@ static func footprints(s:Dictionary) -> Dictionary:
 
 static func fits(town,cell:int,size:int,face:int) -> bool:
 	for n in wings(cell,size,face):
-		if not town.open_land.has(n) or town.s.roads.has(n) or town.entrances.has(n) or town.crossings.has(n):return false
+		if not town.open_land.has(n) or town.s.roads.has(n) or town.entrances.has(n):return false
 	return true
 
 enum Terrain { PLAIN, MIXED, MINE, WATER }
@@ -84,11 +84,12 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		var n:int=cell+d
 		var land=s.land.get(n)
 		if land==null:continue
-		# Granite and fire leave room for flags only. Buildings never touch.
-		if land=="rock" or s.get("burns",{}).has(n) or s.sites.has(n):return Size.NONE
-		if land=="tree" or s.plots.has(n):limit=mini(limit,Size.SMALL)
+		# Granite, grain fields and fire leave room for flags only
+		# (BQCalculator.h FlagsAround). Buildings never touch.
+		if land=="rock" or land=="field" or s.get("burns",{}).has(n) or s.sites.has(n):return Size.NONE
+		if land=="tree":limit=mini(limit,Size.SMALL)
 		if absi(s.rise[n]-h)>3*ALTITUDE:return Size.NONE
-		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
 	if not door:return Size.NONE
 	for d in G.RING:
@@ -108,6 +109,7 @@ static func restriction(s:Dictionary,cell:int) -> String:
 	for d in G.FAN:
 		if s.sites.has(cell+d):return "Too close to a building"
 		if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
+		if s.land.get(cell+d)=="field":return "A grain field grows beside it"
 		if s.get("burns",{}).has(cell+d):return "Wait for the adjacent fire to clear"
 		if s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>3*ALTITUDE:return "The hillside is too steep"
 	return "No clear approach to an entrance"
@@ -119,7 +121,7 @@ static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	if needs<=fits:return ""
 	var why:="Needs open ground"
 	for d in G.FAN:
-		if s.land.get(cell+d)=="tree" or s.plots.has(cell+d):why="Trees nearby"
+		if s.land.get(cell+d)=="tree":why="Trees nearby"
 	for d in G.RING:
 		if s.sites.has(cell+d):why="Too close to a building"
 	if fits==Size.SMALL:

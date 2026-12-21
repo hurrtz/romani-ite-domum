@@ -7,6 +7,8 @@ const Counterattack=preload("counterattack.gd")
 const Siege=preload("siege.gd")
 const Expedition = preload("expedition.gd")
 const Hunter = preload("hunter.gd")
+const Fields = preload("fields.gd")
+const Fishery = preload("fishery.gd")
 const Calendar = preload("calendar.gd")
 const HZ := Calendar.HZ
 const STEP := 1.0 / HZ
@@ -481,6 +483,10 @@ func work_seconds(site: Dictionary) -> float:
 		return Forester.times(site.tending).back()
 	if site.has("harvest"):
 		return Woodland.times(site.harvest).back()
+	if site.has("farming"):
+		return Fields.times(site.farming).back()
+	if site.has("fishing"):
+		return Fishery.times(site.fishing).back()
 	if site.kind == "barracks":
 		return Garrison.RECRUIT_SECONDS
 	if site.kind=="pavilion":
@@ -515,6 +521,7 @@ func producing(cell: int) -> bool:
 		return false
 	if b.kind in Geology.MINES and not Geology.left(s,cell):return false
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
+	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):return false
 	return rack_full(cell)=="" and missing(cell).is_empty()
 
 func rack_full(cell: int) -> String:
@@ -594,6 +601,12 @@ func work(cell: int) -> void:
 	if b.kind=="forester":
 		Forester.work(self,cell,b)
 		return
+	if b.kind=="farm":
+		Fields.work(self,cell,b)
+		return
+	if b.kind=="pier":
+		Fishery.work(self,cell,b)
+		return
 	if b.kind == "barracks":
 		if s.guards.size() >= Garrison.capacity(self) or not missing(cell).is_empty():
 			return
@@ -613,6 +626,8 @@ func work(cell: int) -> void:
 			notice("Watch",cell,"%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
 		return
 	if b.kind == "yard":
+		if not Fishery.shore(s,front(cell),Book.SHORE_WORK.yard):
+			return
 		if b.has("skiff_for"):
 			if missing(cell).is_empty() and connected(b.skiff_for) and route(cell,b.skiff_for):Rowboats.work(self,b)
 			return
@@ -724,6 +739,7 @@ func advance() -> void:
 	s.tick += 1
 	if s.has("burns"):Fire.advance(self)
 	Woodland.grow(s)
+	Fields.advance(self)
 	Wildlife.advance(s)
 	Residents.advance(self)
 	if s.has("patrols"):Patrol.advance(self)

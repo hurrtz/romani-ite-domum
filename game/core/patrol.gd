@@ -10,7 +10,7 @@ const REACH:=2.5
 
 static func available(town,cell:int) -> bool:
 	var s:Dictionary=town.s
-	return town.veins.has(cell) and s.land.get(cell)=="" and not G.occupied(s,cell) and not s.roads.has(cell) and not s.plots.has(cell) and not town.Landmarks.blocks(s,cell)
+	return town.veins.has(cell) and s.land.get(cell)=="" and not G.occupied(s,cell) and not s.roads.has(cell) and not town.Landmarks.blocks(s,cell)
 
 static func reserved(s:Dictionary,cell:int) -> bool:
 	for trip in s.get("patrols",{}).values():

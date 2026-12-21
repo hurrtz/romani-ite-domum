@@ -89,7 +89,11 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		"forester":
 			return b.has("tending") or not town.Forester.choose(town,cell).is_empty()
 		"hunter":
-			return b.has("hunt") or not town.Hunter.choose(town.s,town.woodland_walks(cell)).is_empty()
+			return b.has("hunt") or not town.Hunter.choose(town.s,cell).is_empty()
+		"farm":
+			return b.has("farming") or not town.Fields.choose(town,cell).is_empty()
+		"pier":
+			return b.has("fishing") or town.Fishery.any(town.s,cell)
 		"store": return b.stocking!=""
 		"inn":
 			if town.s.tick<town.s.feast_until: return false

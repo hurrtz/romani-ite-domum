@@ -3,83 +3,156 @@ extends RefCounted
 const G = preload("grid.gd")
 const Atlas = preload("landmarks.gd")
 const Book = preload("catalog.gd")
-const RADIUS := 3.1
-const WOODS_RADIUS := 5.1
 
-# Give each reachable deposit its shortest footpath. The placement check
-# considers the mature grove. The work check also accounts for competing
-# cutters and for young saplings, which the worker can cross.
-static func paths(s: Dictionary, start: int, kind: String, today := false, avoid := -1) -> Array:
-	var resource: String = Book.RESOURCE[kind]
-	var omitted := {}
-	if today:
-		for b in s.sites.values():
-			if b.has("harvest"):
-				omitted[b.harvest.tree] = true
-	var origin := G.offset(start)
-	var parent := {start:-1}
-	var queue := [start]
-	var cursor := 0
-	var result := []
-	while cursor < queue.size():
-		var prev: int = queue[cursor]
-		cursor += 1
-		for delta in G.STEPS:
-			var n: int = prev+delta
-			if n==avoid or s.plots.has(n) or parent.has(n) or not s.land.has(n) or G.occupied(s,n):
-				continue
-			if G.squared(origin-G.offset(n))>RADIUS*RADIUS or Atlas.blocks(s,n):
-				continue
-			parent[n] = prev
-			if s.land[n]=="" or (today and s.regrowth.has(n)):
-				queue.append(n)
-			elif s.land[n]==resource and not omitted.has(n):
-				var road := [n]
-				while road.front()!=start:
-					road.push_front(parent[road.front()])
-				result.append(road)
-	result.sort_custom(func(a,b):
-		if a.size()!=b.size():
-			return a.size()<b.size()
-		var left := G.squared(origin-G.offset(a.back()))
-		var right := G.squared(origin-G.offset(b.back()))
-		return left<right or (left==right and a.back()<b.back()))
-	return result
+# Settlers II work radii in edges from the building (RttR
+# figures/nofFarmhand.cpp:40-65 with the first value of each
+# addons/*ReachRadius.h; the hunter from gameData/JobConsts.h:53).
+const REACH := {"lodge":6,"quarry":8,"forester":6,"pier":7,"farm":2,"hunter":19}
+# Longest walk out to a work point and back to the flag
+# (figures/nofFarmhand.cpp:122,252) and of a hunt (figures/nofHunter.cpp:26).
+const OUT := 20
+const HOME := 40
+const HUNT := 50
+# Rings searched beyond the first ring with a work point
+# (figures/nofFarmhand.cpp:98-113): the stonemason keeps to the nearest.
+const MORE := {"lodge":1,"quarry":0,"forester":1,"pier":1,"farm":1,"hunter":1}
+# Before every trip the worker waits inside for wait1 game frames
+# (gameData/JobConsts.cpp:19-58, figures/nofBuildingWorker.cpp:180).
+# The same wait follows a search that found nothing (nofFarmhand.cpp:181).
+const REST_GF := {"lodge":789,"quarry":825,"pier":825,"forester":304,"hunter":300,"farm":106}
+# One flat edge takes a third of a game second for every walker.
+const EDGE_SECONDS := G.EDGE_TICKS/10.
 
-# Only a cell on one known route could cut off every route. Probe those
-# cells for a detour on an edit, so ordinary cursor motion stays cheap.
-static func crossings(s: Dictionary) -> Dictionary:
-	var reserved := {}
-	for cell in s.sites:
-		var b: Dictionary = s.sites[cell]
-		if b.closing or b.kind not in ["lodge","quarry"]:
-			continue
-		var ways := paths(s,cell,b.kind)
-		if ways.is_empty():
-			continue
-		var nearest: Array = ways.front()
-		for i in range(1,nearest.size()-1):
-			var n: int = nearest[i]
-			if not s.roads.has(n) and not reserved.has(n) and paths(s,cell,b.kind,false,n).is_empty():
-				reserved[n] = cell
-	return reserved
+# Game frames to ticks: 20 GF are one second at normal speed, a tick is
+# 0.3 seconds.
+static func ticks(gf:float) -> int:
+	return roundi(gf/6.)
 
-# Foresters and hunters may walk through woods, including the edge of a grove.
-static func woods(s: Dictionary, cell: int) -> Dictionary:
-	var origin := G.offset(cell)
-	var queue := [cell]
-	var cursor := 0
-	var result := {cell:[cell]}
+static func seconds(gf:float) -> float:
+	return gf/60.
+
+# The worker rests inside before each trip. A worker who has never
+# rested starts with a full rest, as RttR does on arrival.
+static func rested(s:Dictionary,b:Dictionary) -> bool:
+	if not b.has("rest_until"):
+		rest(s,b)
+		return false
+	return s.tick>=b.rest_until
+
+static func rest(s:Dictionary,b:Dictionary) -> void:
+	b.rest_until=s.tick+ticks(REST_GF[b.kind])
+
+# One deterministic draw per building and tick, so replays repeat.
+static func random(s:Dictionary,salt:int,count:int) -> int:
+	if count<=1:return 0
+	return posmod(hash(Vector4i(s.seed,salt,s.tick,count)),count)
+
+# PathConditionHuman.h:19-26: people cross trees, flags and roads. A
+# building, a fire, granite, a grain field, a landmark or water stops them.
+static func passable(s:Dictionary,n:int) -> bool:
+	if not s.land.has(n) or G.occupied(s,n) or Atlas.blocks(s,n):return false
+	var land:String=s.land[n]
+	return land=="" or land=="tree"
+
+# Breadth-first walk off the road, as findHumanPath: every edge counts
+# once. The goal itself may be blocked (a tree, granite or a field), so
+# record blocked points but never walk on through them.
+static func reach(s:Dictionary,start:int,limit:int) -> Dictionary:
+	var parent:={start:-1}
+	var depth:={start:0}
+	var queue:=[start]
+	var cursor:=0
 	while cursor<queue.size():
-		var prev: int = queue[cursor]
-		cursor += 1
+		var prev:int=queue[cursor]
+		cursor+=1
+		var d:int=depth[prev]+1
+		if d>limit:continue
 		for delta in G.STEPS:
-			var n: int = prev+delta
-			if result.has(n) or not s.land.has(n) or G.occupied(s,n) or s.land[n]=="rock":
-				continue
-			if G.squared(origin-G.offset(n))>WOODS_RADIUS*WOODS_RADIUS or Atlas.blocks(s,n):
-				continue
-			queue.append(n)
-			result[n] = result[prev]+[n]
-	result.erase(cell)
+			var n:int=prev+delta
+			if parent.has(n) or n<0 or n>=G.COUNT or absi(n%G.SIDE-prev%G.SIDE)>1 or not s.land.has(n):continue
+			parent[n]=prev
+			depth[n]=d
+			if passable(s,n):queue.append(n)
+	return {"parent":parent,"depth":depth}
+
+static func route(area:Dictionary,goal:int) -> Array:
+	if not area.parent.has(goal):return []
+	var path:=[goal]
+	while area.parent[path.front()]>=0:
+		path.push_front(area.parent[path.front()])
+	return path
+
+# The shortest walk between two points within a limit, or none.
+static func walk(s:Dictionary,from:int,to:int,limit:int) -> Array:
+	if from==to:return [from]
+	if G.hops(from,to)>limit:return []
+	return route(reach(s,from,limit),to)
+
+# Points by edge distance from a centre: ring r holds every point r
+# edges away, the order RttR searches (nofFarmhand.cpp:117-121).
+static func rings(cell:int,radius:int) -> Array:
+	var result:=[]
+	for r in radius+1:result.append([])
+	var p:=G.offset(cell)
+	for y in range(-radius,radius+1):
+		for x in range(-radius,radius+1):
+			var h:=maxi(absi(x),absi(y)) if x*y>=0 else absi(x)+absi(y)
+			if h<1 or h>radius:continue
+			var n:=G.at(int(p.x)+x,int(p.y)+y)
+			if n>=0:result[h].append(n)
 	return result
+
+# RttR's choice of a work point (nofFarmhand.cpp:95-165): take every
+# usable point in the first ring that has any, and in the next ring
+# with one (none for the stonemason). Pick at random among the best
+# quality class. quality returns 0 (best), 1 or -1 (not possible).
+# Returns the walk from the building to the point, or [].
+static func choose(s:Dictionary,start:int,kind:String,quality:Callable,taken:={},limit:=OUT) -> Array:
+	var area:=reach(s,start,limit)
+	var classes:=[[],[]]
+	var found:=0
+	var all:=rings(start,REACH[kind])
+	for r in range(1,all.size()):
+		var any:=false
+		for n in all[r]:
+			if taken.has(n) or not area.depth.has(n):continue
+			var q:int=quality.call(n)
+			if q<0:continue
+			classes[q].append(n)
+			any=true
+		if any:
+			found+=1
+			if found>MORE[kind]:break
+	for options in classes:
+		if options:return route(area,options[random(s,G.seed_key(start),options.size())])
+	return []
+
+# Every point a worker could use now, nearest first; for planning views
+# and for the question whether a hut has anything to do.
+static func targets(s:Dictionary,start:int,kind:String,quality:Callable,limit:=OUT) -> Array:
+	var area:=reach(s,start,limit)
+	var result:=[]
+	var all:=rings(start,REACH[kind])
+	for r in range(1,all.size()):
+		for n in all[r]:
+			if area.depth.has(n) and quality.call(n)>=0:result.append(route(area,n))
+	return result
+
+# A fully grown tree or a granite pile, for the woodcutter and the
+# stonemason (nofWoodcutter.cpp:89-101, nofStonemason.cpp:70-75).
+static func resource(s:Dictionary,kind:String) -> Callable:
+	var wanted:String=Book.RESOURCE[kind]
+	return func(n:int) -> int:
+		if s.land.get(n)!=wanted:return -1
+		if wanted=="tree" and s.regrowth.has(n):return -1
+		return 0
+
+static func paths(s:Dictionary,start:int,kind:String) -> Array:
+	return targets(s,start,kind,resource(s,kind))
+
+# A point whose six triangles are meadow: no water and no mountain.
+# This is where trees and grain grow (TerrainDesc::isVital).
+static func vital(s:Dictionary,veins:Dictionary,n:int) -> bool:
+	if not s.land.has(n) or veins.has(n):return false
+	if not G.coast(s.land,n):return true
+	return 6==G.land_faces(G.offset(n),s.seed,G.Options.chart(s),G.Shores.profile(s.seed,s.options))

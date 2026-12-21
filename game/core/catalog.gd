@@ -144,15 +144,15 @@ const DESCRIPTIONS := {
 	"curer":"Salt a cut of meat for three preserved suppers.",
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs and clears land for buildings.",
-	"hunter":"Tracks deer and hares for meat and hides within five plots.",
-	"forester":"Plants saplings on free ground and on marked plots.",
+	"hunter":"Hunts deer and hares for meat and hides within nineteen points.",
+	"forester":"Plants saplings on free meadow within six points.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
 	"house": "Small home for 4 residents. Supper speeds up carriers.",
-	"farm": "Grows grain for the windmill.",
+	"farm": "Sows and harvests grain fields within two points for the windmill.",
 	"mill": "Grinds grain into sacks of flour.",
 	"oven": "Bakes a pair of loaves from one sack of flour.",
-	"pier": "Rows out with a rod and lands fresh fish for homes and trade.",
+	"pier": "Fishes from the shore within seven points. The fish runs out.",
 	"fold": "Raises island sheep for their wool.",
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
@@ -163,7 +163,7 @@ const DESCRIPTIONS := {
 	"fort":"Four guards can claim a radius of 10 plots.",
 	"citadel":"Seven guards can claim a radius of 11 plots.",
 	"light": "Lights the way home for the island fleet.",
-	"yard": "Builds light rowing boats and the Skylark on a distant coast.",
+	"yard": "Builds light rowing boats and the Skylark on a coast within eight points.",
 	"well":"Draws water for people, workshops and livestock.",
 	"brew":"Cooks grain and water into golden ale.",
 	"ranch":"Raises cattle on grain and water for hides.",
@@ -289,13 +289,13 @@ const RECIPES := {
 	"glassworks":{"needs":{"sand":2,"coal":1},"out":"glass","units":3,"seconds":18},
 	"fitter":{"needs":{"iron":1,"coal":1},"out":"fittings","units":3,"seconds":15},
 	"curer":{"needs":{"meat":1,"salt":1},"out":"cured","units":3,"seconds":13},
-	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 9},
-	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 13},
+	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 18},
+	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 20},
 	"saw": {"needs": {"log": 1}, "out": "board", "units": 2, "seconds": 7},
-	"farm": {"needs": {}, "out": "grain", "units": 2, "seconds": 15},
+	"farm": {"needs": {}, "out": "grain", "units": 1, "seconds": 9},
 	"mill": {"needs": {"grain": 1}, "out": "flour", "units": 1, "seconds": 6},
 	"oven": {"needs": {"flour": 1}, "out": "bread", "units": 2, "seconds": 7},
-	"pier": {"needs": {}, "out": "fish", "units": 2, "seconds": 18},
+	"pier": {"needs": {}, "out": "fish", "units": 1, "seconds": 19},
 	"fold": {"needs": {}, "out": "wool", "units": 2, "seconds": 17},
 	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10},
 	"well":{"needs":{}, "out":"water", "units":3, "seconds":9},
@@ -319,7 +319,7 @@ const RECIPES := {
 	"orchard":{"needs":{"water":1}, "out":"fruit", "units":3, "seconds":15},
 	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
-	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":13},
+	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":14},
 	"quartermaster":{"needs":{"cured":2,"bread":2,"oil":1,"barrel":1},"out":"ration","units":10,"seconds":26}
 }
 const STOREHOUSE := 8
@@ -333,8 +333,15 @@ const STAGES := [
 	{"name":"Load provisions", "needs":{"bread":12, "fish":8}, "seconds":16}
 ]
 const LAUNCH_CARGO := {"harness":2}
-const COASTAL := ["sandpit", "pier", "wharf", "light", "yard", "saltern"]
-const RESOURCE := {"lodge":"tree","quarry":"rock","pan":"rock","apiary":"tree"}
+# As in Settlers II any building may stand wherever its size fits. Only
+# the trading quay must stand on the shore. A shipyard needs a coast
+# point within eight points of its flag to work (RttR
+# figures/nofShipWright.cpp:27,57), sand pits and salt pans one within
+# seven; otherwise they stand idle.
+const COASTAL := ["wharf"]
+const SHORE_WORK := {"yard":8,"sandpit":7,"saltern":7}
+# What a gatherer works; nothing about where the hut may stand.
+const RESOURCE := {"lodge":"tree","quarry":"rock"}
 const FEAST := {"honey":1,"ale":1}
 const BANQUET := {"meal":2,"cider":1}
 const SERVICE := [

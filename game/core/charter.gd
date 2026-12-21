@@ -127,11 +127,23 @@ func status(cell: int) -> String:
 		"hunter":
 			if b.has("hunt"):
 				return Hunter.task(b.hunt,b.progress)
-			return "Watching for game"
+			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Watching for game"
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
-			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "Waiting for a free plot or orders"
+			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
+			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "No free meadow within six points"
+		"farm":
+			if b.has("farming"):
+				var step:=Fields.phase(b.farming,b.progress)
+				if step==Fields.Phase.WORK:return "Sowing grain" if b.farming.sow else "Harvesting grain"
+				return Fields.LABELS[step]
+			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
+			return "Working" if not Fields.choose(self,cell).is_empty() else "No room for fields within two points"
+		"pier":
+			if b.has("fishing"):return Fishery.LABELS[Fishery.phase(b.fishing,b.progress)]
+			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
+			return "Working" if Fishery.any(s,cell) else "No fish within seven points"
 		"lookout": return "Watching 15 plots away" if Assignments.ready(b) else "Waiting for a scout"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
@@ -153,10 +165,12 @@ func status(cell: int) -> String:
 			if step<Granite.YARD:return "Hauling stone"
 			return "Hoisting the block"
 		if not gathering_routes(cell,"quarry"):return "No reachable granite left"
+		if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
 		if not Granite.available(self,cell):return "Waiting for a free rock face"
 	if b.kind == "lodge":
 		if b.has("harvest"):
 			return Woodland.LABELS[Woodland.phase(b.harvest,b.progress)]
+		if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
 		if Woodland.choose(s,cell).is_empty():
 			return "Waiting for reachable trees"
 	return "Working"
@@ -207,8 +221,9 @@ func retire(cell:int,cut_approach:=true) -> String:
 	if b.kind=="stall" and b.ready:
 		Surplus.list_goods(self,cell,"",b.sale.keep)
 	Assignments.release(self,b)
-	if b.kind=="forester":
-		Forester.retire(self,cell)
+	b.erase("tending")
+	b.erase("farming")
+	b.erase("fishing")
 	if b.has("hunt"):
 		Hunter.deliver(self,b)
 	Woodland.finish(self,b)
