@@ -7,18 +7,22 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	sim.begin(144,"shore")
-	game.center=G.pos(G.at(-1,1))
+	game.center=G.pos(G.at(-2,1))
 	game.magnification=1.2
 	for b in sim.s.sites.values(): b.paused=true
-	var left:=G.at(-3,1)
+	# Roads start at a flag and flags keep one point apart: a road of four
+	# edges from the Hall flag leaves room for a flag at its middle.
+	var left:=G.at(-4,1)
 	var right:=G.at(0,1)
-	var relay:=G.at(-1,1)
-	var other:=G.at(-1,3)
+	var relay:=G.at(-2,1)
+	var other:=G.at(-2,3)
 	await frame("start")
 	hit("road")
 	await frame("lay")
-	click(plot(left))
 	click(plot(right))
+	click(plot(left))
+	await frame("end")
+	hit("endroad")
 	game.reset_tools()
 	await frame("one")
 	assert(sim.s.markers.has(left) and sim.s.markers.has(right) and not sim.s.markers.has(relay))
@@ -30,7 +34,7 @@ func run() -> void:
 	await frame("lane")
 	var posts=sim.Posts
 	var road: int=posts.at(sim,relay)
-	assert(game.selected==relay and road>=0 and sim.s.carriers[road].line==[left,G.at(-2,1),relay,right])
+	assert(game.selected==relay and road>=0 and sim.s.carriers[road].line==[left,G.at(-3,1),relay,G.at(-1,1),right])
 	assert(sim.s.carriers[road].quota==posts.AUTO)
 	assert(not game.hud.hits.any(func(row):return row[1]=="mulelimit/1" or row[1].begins_with("quota/")))
 	assert(sim.PackTrains.limit(sim,road,1)!="")
@@ -65,9 +69,9 @@ func run() -> void:
 	assert(sim.s.carriers[near].quota==2 and sim.s.carriers[far].quota==1 and game.selected==relay)
 	# A flag takes no number of its own.
 	assert(not game.hud.hits.any(func(item): return item[1]=="mulelimit/2"))
-	hit("inspect/%d"%G.at(-2,1))
+	hit("inspect/%d"%G.at(-3,1))
 	await frame("opened")
-	assert(game.selected==G.at(-2,1) and posts.at(sim,game.selected)==far)
+	assert(game.selected==G.at(-3,1) and posts.at(sim,game.selected)==far)
 	hit("mulelimit/0")
 	assert(sim.s.carriers[far].quota==0)
 	click(plot(relay,-24))
@@ -100,7 +104,7 @@ func run() -> void:
 		sim.advance()
 	await frame("remove")
 	assert(not sim.closing and sim.s.markers.has_all([left,right,other]) and not sim.s.roads.has(relay))
-	assert(not sim.s.roads.has(G.at(-2,1)) and not sim.s.roads.has(G.at(-1,2)))
+	assert(not sim.s.roads.has(G.at(-3,1)) and not sim.s.roads.has(G.at(-1,1)) and not sim.s.roads.has(G.at(-2,2)))
 	hit("road")
 	await frame("tools")
 	hit("marker")

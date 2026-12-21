@@ -10,13 +10,16 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	sim.begin(144,"village")
+	# Every special plot of the prepared village is also large. A street
+	# east to a new flag narrows the plot at (6,4) to large only.
+	assert(sim.pave(G.at(2,1),G.at(6,5))=="")
 	game.center=G.pos(G.at(-2,1))
 	game.magnification=1.35
 	await frame("town")
 	press(KEY_SPACE)
 	assert(game.tool=="plots" and game.speed==0)
 	await frame("survey")
-	game.hover=G.at(-5,3)
+	game.hover=G.at(-2,3)
 	assert(not game.hud.offers_world_tip())
 	game.tool="build"
 	assert(game.hud.offers_world_tip())
@@ -32,7 +35,7 @@ func run() -> void:
 	# No badge stands on a building's picture. The plot behind the Hall
 	# stays valid, and a click on the Hall there is not a click on it.
 	var shown:Dictionary=game.plans.marks(sim,"",game.auto_road)
-	var behind:=G.at(-1,-1)
+	var behind:=G.at(-1,-2)
 	assert(ground.has(behind),"no plot behind the Hall")
 	assert(not shown.has(behind) and shown.size()*2>ground.size(),str([shown.has(behind),shown.size(),ground.size()]))
 	var pole:=-1
@@ -47,10 +50,10 @@ func run() -> void:
 	game.palette=true
 	game.tool=""
 	assert(game.pick(game.world.to_global(game.plans.pin_at(behind)))==G.HOME)
-	assert(game.pick(game.world.to_global(game.plans.pin_at(G.at(-5,3))))==G.at(-5,3))
+	assert(game.pick(game.world.to_global(game.plans.pin_at(G.at(-2,3))))==G.at(-2,3))
 	game.palette=false
 	game.tool="plots"
-	var site:=G.at(-5,3)
+	var site:=G.at(-2,3)
 	assert(ground[site]==1)
 	var icon:Rect2=game.plans.SiteMark.rect(game.plans.mark_position(sim,site),ground[site],game.magnification)
 	click(game.world.to_global(icon.get_center()))
@@ -104,7 +107,7 @@ func run() -> void:
 		if spot==pole:assert(not game.hud.hits.any(func(row):return row[1]=="sitesize/1"))
 		hit("plotflag")
 		assert(sim.s.markers.has(spot) and game.selected==spot and not game.palette)
-	game.world_click(G.at(3,3),false)
+	game.world_click(G.at(4,6),false)
 	game.act("sitesize/1")
 	assert(game.modal=="catalogue" and game.site_actions.shelves.keys()==[1,2,3,4])
 	press(KEY_RIGHT)
@@ -134,8 +137,8 @@ func run() -> void:
 	await frame("seam")
 	# The one open doorstep lies over the border. A new flag on the
 	# foundation itself cannot provide an entrance for that building.
-	sim.begin_free(562058,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
-	var edge:=G.at(3,-5)
+	sim.begin_free(1,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
+	var edge:=G.at(2,-5)
 	assert(sim.capacity(edge)>0 and not sim.Entrances.choices(sim,edge,0))
 	game.site_actions.open(game,edge)
 	assert(game.site_actions.ceiling==0 and game.site_actions.limitation.contains("inside your border"))

@@ -6,7 +6,7 @@ func run() -> void:
 	var hut:int=sim.of_kind("forester")
 	var lodge:int=sim.of_kind("lodge")
 	var plot:=G.at(-2,0)
-	var other:=G.at(-3,2)
+	var other:=G.at(-2,2)
 	game.act("inspect/"+str(lodge))
 	await frame("timber")
 	var desk=preload("inspection.gd")

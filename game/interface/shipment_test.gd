@@ -5,10 +5,13 @@ func run() -> void:
 	var sim = game.sim
 	sim.begin(144,"shore")
 	sim.s.sites[sim.of_kind("terrace")].paused=true
-	var a := G.at(-3,0)
+	# Roads start at a flag and flags keep one point apart, so the street
+	# runs four edges west to the lodge flag and the split lands halfway.
+	var a := G.at(-4,0)
 	var middle := G.at(-2,1)
-	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
-	sim.put(a,"lodge",true)
+	assert(sim.pave(G.at(0,1),G.at(-4,1))=="")
+	sim.s.land[a]=""
+	sim.put(a,"lodge",true,true,G.SIDE)
 	sim.s.sites[a].paused = true
 	sim.s.sites[a].stock = {"log":29}
 	sim.reindex()

@@ -10,17 +10,18 @@ func control(id: String) -> bool:
 func run() -> void:
 	start()
 	var sim=game.sim
-	var plot:=G.at(-2,2)
-	var chest:=G.at(2,0)
-	assert(sim.add_flag(G.at(-2,1))=="")
-	sim.put(plot,"hunter",true)
+	# Legal plots whose doors open on existing street flags.
+	var plot:=G.at(0,4)
+	var chest:=G.at(1,2)
+	assert(sim.can_build(plot,"hunter",false,-G.SIDE)=="")
+	sim.put(plot,"hunter",true,true,-G.SIDE)
 	sim.s.sites[plot].stock.hide=sim.LOCAL_LIMIT
 	sim.s.sites[G.HOME].stock.hide=80
 	sim.reindex()
 	game.act("inspect/"+str(plot))
 	await frame("rack")
 	assert(control("choose/stall"))
-	sim.put(chest,"stall",true)
+	sim.put(chest,"stall",true,true,G.at(0,1)-chest)
 	sim.reindex()
 	await frame("outlet")
 	hit("selling/hide")
@@ -89,7 +90,7 @@ func run() -> void:
 	sim.begin(144,"race")
 	game.visit()
 	sim=game.shown()
-	sim.put(chest,"stall",true)
+	sim.put(chest,"stall",true,true,G.at(0,1)-chest)
 	sim.reindex()
 	game.act("inspect/"+str(chest))
 	await frame("visitor")

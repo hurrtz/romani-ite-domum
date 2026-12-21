@@ -6,9 +6,10 @@ const Inspect = preload("inspection.gd")
 func run() -> void:
 	start()
 	var sim = game.sim
-	var cell := G.at(-2,2)
-	assert(sim.add_flag(G.at(-2,1))=="")
-	sim.put(cell,"quartermaster",true)
+	# A medium plot beside the main street, its door on the Hall street flag.
+	var cell := G.at(1,2)
+	assert(sim.can_build(cell,"quartermaster")=="")
+	sim.put(cell,"quartermaster",true,true,G.at(0,1)-cell)
 	sim.reindex()
 	var b: Dictionary = sim.s.sites[cell]
 	b.stock = {"cured":2,"bread":2,"oil":1,"barrel":1}

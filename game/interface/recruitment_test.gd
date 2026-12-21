@@ -12,10 +12,11 @@ func run() -> void:
 	hall.stock.bread+=18
 	hall.stock.board+=9
 	hall.stock.stone+=7
-	for c in [G.at(2,2),G.at(-3,2)]: assert(sim.build(c,"house")=="")
-	var site:=G.at(0,6)
+	# Legal plots in the prepared village; the picket keeps four hops from the Hall.
+	for c in [G.at(1,2),G.at(-2,3)]: assert(sim.build(c,"house")=="")
+	var site:=G.at(4,6)
 	assert(sim.build(site,"barracks")=="")
-	assert(sim.build(G.at(-2,2),"picket")=="")
+	assert(sim.build(G.at(1,4),"picket")=="")
 	var b: Dictionary=sim.s.sites[site]
 	for i in 5500:
 		sim.advance()

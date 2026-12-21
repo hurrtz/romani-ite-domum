@@ -7,7 +7,8 @@ func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"village",3)
-	var site := G.at(-3,2)
+	# Military buildings stand at least four hops from the Hall and each other.
+	var site := G.at(4,2)
 	assert(sim.build(site,"post")=="")
 	assert(Shift.until(sim,func():return Watch.roster(sim.s,site).size()==2,1450))
 	game.act("inspect/"+str(site))
@@ -35,7 +36,7 @@ func run() -> void:
 	for i in 290:
 		sim.advance()
 	assert(sim.s.guards[1].station==G.HOME and sim.s.guards[3].station==site)
-	var other := G.at(2,2)
+	var other := G.at(4,6)
 	assert(sim.build(other,"post")=="")
 	assert(Shift.until(sim,func():return Watch.roster(sim.s,other).size()==2,1450))
 	assert(Watch.roster(sim.s,G.HOME).is_empty())

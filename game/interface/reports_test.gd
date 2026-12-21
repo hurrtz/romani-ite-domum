@@ -9,8 +9,9 @@ func run() -> void:
 	var town=game.sim
 	town.begin(144,"village")
 	var s:Dictionary=town.s
-	var plot:=G.at(-3,-4)
-	var mill:=G.at(-2,2)
+	# The nearest striped plot and the nearest medium plot of the village.
+	var plot:=G.at(-5,-3)
+	var mill:=G.at(1,2)
 	Shift.survey(town,plot)
 	assert(s.reports.any(func(e):return e.topic=="Land" and e.cell==plot))
 	assert(town.build(mill,"saw")=="")

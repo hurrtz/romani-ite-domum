@@ -3,7 +3,8 @@ extends "../tests/play_scene.gd"
 func run() -> void:
 	start()
 	var sim = game.sim
-	var cell := G.at(-2,2)
+	# A medium plot on the main street beside the Hall.
+	var cell := G.at(1,2)
 	assert(sim.build(cell,"store")=="")
 	for i in 1900:
 		sim.advance()

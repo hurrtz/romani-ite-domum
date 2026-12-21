@@ -70,6 +70,10 @@ func run() -> void:
 		sim.advance()
 		if not veteran.path:break
 	assert(veteran.path.is_empty() and veteran in Watch.roster(s,G.HOME))
+	# Military buildings keep four hops apart, so the nearest fort plot lies
+	# 8.7 from the camp: it needs a full crew of four to reach it. An allied
+	# volunteer fills the fourth bed.
+	Watch.recruit(s,G.HOME,[],1)
 	var other:=place(sim,camp,"fort",4)
 	for i in 500:sim.advance()
 	assert(Party.begin(sim,camp,other,"offer")=="")

@@ -21,7 +21,8 @@ func construction() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",3)
 	sim.s.sites[sim.of_kind("terrace")].paused=true
-	var cell:=G.at(-2,2)
+	# Military buildings stand four hops from the Hall.
+	var cell:=G.at(4,2)
 	assert(sim.build(cell,"citadel")=="")
 	var b:Dictionary=sim.s.sites[cell]
 	b.stock=sim.Book.COST.citadel.duplicate()
@@ -75,7 +76,7 @@ func shift() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",1)
 	sim.s.sites[sim.of_kind("terrace")].paused=true
-	var cell:=G.at(-2,2)
+	var cell:=G.at(1,2)
 	assert(sim.build(cell,"brew")=="")
 	var b:Dictionary=sim.s.sites[cell]
 	b.stock=sim.Book.COST.brew.duplicate()
@@ -115,7 +116,7 @@ func fieldwork() -> void:
 	game.replace_game(sim,Vector2.ZERO,1.3)
 	game.set_speed(0)
 	var cell:=G.at(-3,0)
-	assert(Shift.until(sim,func():return game.world.life.field(sim,cell,0).get("visible",false) and sim.s.sites[G.at(4,0)].has("crew") and game.world.life.field(sim.rival,cell,0).get("visible",false)))
+	assert(Shift.until(sim,func():return game.world.life.field(sim,cell,0).get("visible",false) and sim.s.sites[G.at(5,1)].has("crew") and game.world.life.field(sim.rival,cell,0).get("visible",false)))
 	var key:=Vector3i(cell,6,Workers.SHOP)
 	await frame("island")
 	var staff=game.world.life.staff

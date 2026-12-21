@@ -3,7 +3,8 @@ extends "../tests/play_scene.gd"
 func run() -> void:
 	start()
 	var sim = game.sim
-	var cell := G.at(-3,2)
+	# Military buildings stand four hops from the Hall; this door is the east street flag.
+	var cell := G.at(4,2)
 	await frame("village")
 	hit("palette")
 	await frame("village-menu")

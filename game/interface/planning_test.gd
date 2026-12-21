@@ -9,8 +9,9 @@ func run() -> void:
 	var settings:Dictionary=sim.Options.STANDARD.duplicate()
 	settings.supplies=2
 	sim.begin(144,"shore",0,settings)
-	var first:=G.at(-2,0)
-	var second:=G.at(0,-2)
+	# Two plots whose doors keep a point between their flags and the Hall flag.
+	var first:=G.at(-3,0)
+	var second:=G.at(1,-2)
 	var links:Dictionary=sim.s.links.duplicate()
 	assert(not game.auto_road)
 	game.act("choose/well")
