@@ -14,10 +14,10 @@
 ## Planning
 
 - A village begins with a Hall, woodcutters, a forester, stonecutters, farm, fishing hut and all three sizes of home. The initial radius is 9 plots, the Settlers II headquarters claim (7.25 until 2026-12-21). A finished, connected garrison extends the boundary only after a guard arrives.
-- **Decision · 2026-12-20.** In Free Play, all six terrain faces must allow a foundation. Water excludes flags too. Reserve full seams for the mine identified by a geologist. A mountain fringe, a boulder or a fire on an adjoining edge leaves only a flag. A tree or a young plantation on that edge leaves room for a small building. A shoulder of steep terrain can reduce even a level footprint. Keep buildings two steps away from a new large centre and leave three contiguous spaces clear for its wings. The road can reach the front. Check both players in a Free Play race the same way.
+- **Decision · 2026-12-20.** In Free Play, all six terrain faces must allow a foundation. Water excludes flags too. Six mountain triangles take any mine, with no survey. A mountain fringe, a boulder or a fire on an adjoining edge leaves only a flag. A tree or a young plantation on that edge leaves room for a small building. A shoulder of steep terrain can reduce even a level footprint. Keep buildings two steps away from a new large centre and leave three contiguous spaces clear for its wings. The road can reach the front. Check both players in a Free Play race the same way.
 - Each building requires a small, medium, large or special foundation. Allow smaller buildings anywhere a larger foundation fits. The usable size follows the Settlers II rules (2026-12-21): no building beside another, at most medium within two points of one, small beside a tree and on steep second-ring ground, a flag only beside granite, fire or water. A well, picket and cottage fit a small plot. A courtyard house, barracks, watch post, lighthouse, shipyard, pavilion and chartroom need medium. A fort, citadel and terraced homes require Large. The Harbour Hall and civic landmarks take Special ground. Large and special ground keeps the points behind the flag clear for the wings. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
-- Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place a new iron or copper mine only on the matching surveyed mountain plot. Keep an older mine running on its original plot. The sign and mine panel show the remaining ore. Completing a shift spends two units. An empty seam stops work, releases the miner and sends back spare supplies. Clearing the site leaves the seam empty. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
+- Choose a site for stonecutting, gold washing or beekeeping near the matching resource. Place an iron or copper mine on any mountain point (Settlers II). Mountain points hold 0 to 15 units of ore; a shift takes each unit from the nearest point within two that holds the mine's ore. The mine panel shows the ore left in reach. When none is left the mine stops, releases the miner and sends back spare supplies. Piers, the trading quay and lighthouse need coastal ground. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, barter offers and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Housing
@@ -63,7 +63,7 @@ The Hall exchanges a specified number of free goods on its shelves for one reque
 
 ## Starting choices
 
-- **Landscape** sets the coast and vegetation. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
+- **Landscape** sets the coast, vegetation and terrain (2026-12-21): desert on the savanna, swamp in the wetlands, snow on high mountains and lava on the savanna's, all kept ten points from the Hall. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
 - **Size** changes the coastline while keeping a navigable bay and the same claim distances. [Large](large_islands_test.gd) in Free Play gives at least five times as many connected land plots as the earlier Large setting on the same shore and seed. Keep the land of older saves, hand-set campaign openings and Small and Medium islands. Scale wildlife on new Large islands with both land and resources.
 - **Decision · 2026-12-20.** In Free play group new granite into outcrops with adjoining faces. Keep the starter quarry and reduce scattered stone even at high abundance. Clearing a face never moves the others. Campaign districts retain the quarries and passes used by their routes.
 - **Resources** changes how many trees, stone outcrops and roaming animals are on the island. Sparse still gives access to starting timber, a grove and a stone source. Even abundant forests need a forester to replant them.
@@ -107,7 +107,7 @@ The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. 
 | Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Seek the closest unclaimed animal within five plots through fields and woods. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. Let the range recover for 38 seconds after a hare and 62 seconds after a deer. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
-| Kiln and iron mine | The kiln consumes logs. An iron mine needs bread and a surveyed iron seam. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
+| Kiln and iron mine | The kiln consumes logs. An iron mine needs bread and iron ore within two points of its mountain site. The foundry combines ore and charcoal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint turns gold and charcoal into coins. Garrisons can use these for training. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
 | Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
@@ -242,7 +242,7 @@ Each celebration lasts 20 game seconds and brings one bar of iron to the pavilio
 
 ## Field trips and sight
 
-A connected flag can send one scout or geologist at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist tests the selected plot first, then up to three nearby untested plots. Walk to each, finish each test before leaving its mark and return by the outward route. Recall preserves completed work only.
+A connected flag can send one scout or geologist at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. From there walk the hills to the chosen destination. Recall reverses the actual trip. A geologist goes to the flag itself and places up to 15 signs at random reachable points within 15 of it, digging 100 game frames at each (Settlers II). A sign shows iron or copper and the amount, or nothing, and fades after 8,500 game frames. Signs are information only. Recall walks him back to the flag; placed signs stay.
 
 The Hall and manned garrisons see beyond their claim. An active scouting tower sees fifteen plots, a travelling scout 4.4 and a geologist 2.2. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
 ## Arms and new landings
@@ -263,7 +263,7 @@ One good can receive an early dispatch and early pickup on alternate turns. Keep
 
 **Decision · 2026-12-18.** Allow a road flag when steep or fully enclosed ground has no room even for a well. Recheck the footprint at placement. Any larger open plot can serve as a flag too.
 
-**Decision · 2026-12-18.** New islands have no trees on iron or copper seams. Keep the ten guaranteed timber plots outside the mineral belt. A forester avoids all mineral ground even before a survey and after depletion. Existing islands keep their original resources and accepted orders.
+**Decision · 2026-12-18.** New islands have no trees on mountain ground (since 2026-12-21: on any triangle other than meadow). Keep the ten guaranteed timber plots outside the mountains. Existing islands keep their original resources and accepted orders.
 
 ## Counterattacks and siege engines
 

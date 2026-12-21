@@ -53,8 +53,15 @@ func run() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore")
 	sim.s.sites[G.HOME].stock.stone=2
-	var site:=G.at(-2,2)
-	assert(sim.build(site,"well")=="")
+	# The nearest well plot on a slope: meadows are gentle in Settlers II.
+	var site:=-1
+	for plot in G.near(G.HOME,8.):
+		if sim.can_build(plot,"well")!="":continue
+		var levels:=range(9).map(func(k):return R.vertex(sim.s,plot,k))
+		if levels.max()-levels.min()>3.:
+			site=plot
+			break
+	assert(site>=0 and sim.build(site,"well")=="")
 	game.replace_game(sim,G.pos(site)+Vector2(0,-12),3.2)
 	game.set_speed(0)
 	game.hidden_ui=true

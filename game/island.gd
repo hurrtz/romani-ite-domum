@@ -685,6 +685,16 @@ func act(command: String) -> void:
 				tell("Choose a flag connected to the Hall")
 				return
 			var flag:=selected
+			if arg=="survey":
+				# As in Settlers II the geologist goes to the flag itself.
+				var why:String=sim.Patrol.order(sim,flag,"survey",flag)
+				if why:
+					tell(why)
+					return
+				var trip:Dictionary=sim.s.patrols[flag]
+				tell(trip.problem if trip.problem else "Geologist called to the flag")
+				sound.cue("place")
+				return
 			reset_tools()
 			origin_flag=flag
 			tool=arg

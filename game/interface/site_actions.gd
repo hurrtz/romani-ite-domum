@@ -17,8 +17,9 @@ var scroll:=0.
 
 # A hover and a click must agree even while a worker is on the site.
 static func offer(sim,cell:int) -> Dictionary:
+	# Any mine stands on any mountain point, as in Settlers II.
 	var seam:bool=sim.veins.has(cell)
-	var probe:String=sim.s.get("assays",{}).get(cell,"mine") if seam else "well"
+	var probe:String="mine" if seam else "well"
 	var why:String=sim.can_build(cell,probe,false).trim_prefix("Only a flag fits · ")
 	return {"mountain":seam,"probe":probe,"reason":why,"ceiling":sim.capacity(cell) if not why else 0,
 		"flag":sim.flag_issue(cell).is_empty()}
@@ -42,7 +43,6 @@ func open(game,cell:int) -> void:
 	for category in Book.GROUPS.values():
 		for kind in category:
 			if (kind in sim.Geology.MINES)!=mountain:continue
-			if mountain and kind!=probe:continue
 			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=sim.s.culture:continue
 			var size:=Plans.size_of(kind)
 			if size<=ceiling:shelves[size].append(kind)
@@ -95,7 +95,7 @@ func draw(on) -> void:
 	var road:bool=on.sim.s.roads.has(game.chosen_plot)
 	var why:String=on.sim.flag_issue(game.chosen_plot)
 	var title:String="Road" if road else (Plans.SIZES[ceiling]+" building plot" if ceiling else ("Site" if why else "Flag site"))
-	if mountain and not road:title="Mountain seam"
+	if mountain and not road:title="Mountain ground"
 	var box:=Rect2(on.size/2-Vector2(272,124),Vector2(544,248))
 	var p:=box.position
 	on.window(box,title)

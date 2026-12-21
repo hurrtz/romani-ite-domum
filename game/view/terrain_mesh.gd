@@ -11,6 +11,8 @@ var last_soil:={}
 var signature:=-1
 var version:=0
 var tree_line:=28.
+var kinds:Image
+var kinds_map:ImageTexture
 
 # A shared vertex at every third of a plot. Extend the outer, sea-level
 # ring past the largest window instead of subdividing the deep ocean.
@@ -64,6 +66,20 @@ func update_site(s:Dictionary,cell:int) -> void:
 		var sample_point:=p+Vector2i(k%3-1,floori(k/3.)-1)
 		samples.set_pixelv(sample_point,Color(level,amount,s.rise[cell],1.))
 
+# Terrain codes per triangle for the shader: R the right triangle of a
+# lattice cell (Terrain face 2*cell), G the left one (2*cell+1).
+func paint(s:Dictionary) -> void:
+	if not kinds:
+		kinds=Image.create(G.SIDE,G.SIDE,false,Image.FORMAT_RG8)
+		kinds_map=ImageTexture.create_from_image(kinds)
+		material.set_shader_parameter("ground_map",kinds_map)
+	var data:PackedByteArray=s.get("terrain",PackedByteArray())
+	if data.size()==2*G.COUNT:
+		kinds.set_data(G.SIDE,G.SIDE,false,Image.FORMAT_RG8,data)
+	else:
+		kinds.fill(Color8(1,1,0))
+	kinds_map.update(kinds)
+
 func refresh(s:Dictionary) -> void:
 	var stamp:=hash(s.earth)
 	if not is_same(state,s):
@@ -77,6 +93,7 @@ func refresh(s:Dictionary) -> void:
 			update_site(s,cell)
 		tree_line=clampf(top*.57,18.,34.)
 		material.set_shader_parameter("tree_line",tree_line)
+		paint(s)
 	elif stamp==signature:
 		return
 	else:

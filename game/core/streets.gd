@@ -7,6 +7,9 @@ const Entrances = preload("entrances.gd")
 static func flag_issue(town,cell:int) -> String:
 	if Sea.channel(town.s,cell):return "Only a shore can take a flag"
 	if not town.territory.has(cell) or town.border.has(cell):return "Place the flag inside your border"
+	# RttR GameWorldBase.cpp:154-166: no danger beside it, one walkable triangle.
+	var ground:=Entrances.Lots.Ground.flag_reason(town.s,cell)
+	if ground:return ground
 	if not town.open_land.has(cell) and not town.s.roads.has(cell):return "Choose open ground or a road"
 	if not Entrances.Lots.spacing(town.s,cell):return "Leave one point between flags"
 	return ""
@@ -32,6 +35,9 @@ static func warning(town, path:Array,finish:=true) -> String:
 		if seen.has(cell):return "Undo a section before turning back"
 		seen[cell]=true
 		if not town.territory.has(cell) or town.border.has(cell):return "Stay inside your border"
+		if not s.roads.has(cell) and not Sea.channel(s,cell):
+			var ground:=Entrances.Lots.Ground.flag_reason(s,cell)
+			if ground:return ground.replace("takes no flag","takes no road").replace("Only a shore can take a flag","The road cannot cross water")
 		if not (town.open_land.has(cell) or s.roads.has(cell)):return "The route needs clear ground"
 		if i>0 and i<path.size()-1 and (s.roads.has(cell) or town.entrances.has(cell)):
 			return "End the road at the junction"

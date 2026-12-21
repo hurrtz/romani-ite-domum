@@ -77,10 +77,6 @@ func run() -> void:
 	game.tool="scout"
 	assert(Cursor.hint(game,G.at(21,-12))=={"neutral":true})
 	assert(Cursor.hint(game,flag).blocked and not Cursor.hint(game,site).blocked)
-	game.tool="survey"
-	assert(not Cursor.hint(game,G.at(21,-12)))
-	for cell in sim.open_land:
-		assert(Cursor.hint(game,cell).blocked==(sim.Patrol.issue(sim,flag,"survey",cell)!=""))
 	game.tool="marker"
 	assert(Cursor.hint(game,flag).blocked)
 	for cell in sim.open_land:

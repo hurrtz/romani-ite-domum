@@ -129,11 +129,10 @@ func run() -> void:
 			seam=n
 			break
 	assert(seam>=0)
+	# Any mine stands on any mountain point, without a survey (Settlers II).
 	game.site_actions.open(game,seam)
-	assert(not game.site_actions.ceiling and game.site_actions.limitation.contains("geologist"))
-	sim.s.assays={seam:sim.veins[seam]}
-	game.site_actions.open(game,seam)
-	assert(game.site_actions.ceiling==1 and game.site_actions.shelves[1]==[sim.veins[seam]])
+	assert(game.site_actions.ceiling==1 and game.site_actions.shelves[1].size()==sim.Geology.MINES.size())
+	assert(game.site_actions.shelves[1].all(func(kind):return kind in sim.Geology.MINES))
 	await frame("seam")
 	# The one open doorstep lies over the border. A new flag on the
 	# foundation itself cannot provide an entrance for that building.

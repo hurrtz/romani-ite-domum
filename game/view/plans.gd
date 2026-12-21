@@ -184,34 +184,38 @@ func outline(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	ring.append(ring[0])
 	draw_polyline(ring,color,thickness,true)
 
-func mountain(sim,cell:int,show_all:bool) -> void:
-	var sample:String=sim.s.get("assays",{}).get(cell,"")
-	if not sample and not show_all:return
-	if not sim.sees(cell) or sim.s.land[cell]!="" or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
+# A geologist's sign (RttR nodeObjs/noSign.cpp): a post with the ore's
+# colour, a small, middle or large plate by amount, or a bare post.
+func signpost(sim,cell:int,sign:Dictionary) -> void:
+	if not sim.sees(cell) or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
 	var p:=pin_at(cell)
-	if sample:
-		var gem:="malachite" if sample=="copperpit" else "ore"
+	var zoom:float=game.magnification
+	draw_set_transform(p.round(),0.,Vector2.ONE*clampf(zoom,.89,1.32)/zoom)
+	draw_line(Vector2(1,1),Vector2(1,-17),Color("2a1d22"),4.)
+	draw_line(Vector2.ZERO,Vector2(0,-18),Color("b98250"),2.)
+	if sign.ore:
+		var gem:="malachite" if sign.ore=="copperpit" else "ore"
 		var tone:=Color("8de2c4") if gem=="malachite" else Color("f6ae75")
-		var units:int=sim.Geology.left(sim.s,cell)
-		if not units:tone=Color("b1aba0")
-		# Keep the count readable from chart zoom to a close-up.
-		var zoom:float=game.magnification
-		draw_set_transform(p.round(),0.,Vector2.ONE*clampf(zoom,.89,1.32)/zoom)
-		draw_line(Vector2.ZERO,Vector2(0,-15),Color("352632"),5.)
-		draw_line(Vector2(-1,0),Vector2(-1,-15),Color("e1aa6d"),2.)
-		var box:=Rect2(-27,-34,54,24)
+		var grade:int=mini(sign.units/3,2)
+		var half:=8+3*grade
+		var box:=Rect2(-half,-18-2*half,2*half,2*half)
 		draw_rect(box,Color("19282c"))
 		draw_rect(box.grow(-1),tone,false,1.)
-		Pen.icon(self,gem,Vector2(-14,-22),20.)
-		draw_string(game.hud.heavy,Vector2(-4,-17),str(units),HORIZONTAL_ALIGNMENT_CENTER,29,14,tone)
-		draw_set_transform(Vector2.ZERO)
+		Pen.icon(self,gem,box.get_center(),2.*half-4)
 	else:
-		var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
-		draw_colored_polygon(base,Color("282337cd"))
-		draw_polyline(base,Color("ffe7ba"),1.5,true)
-		for j in [-1,0,1]:
-			var at:=p+Vector2(j*7,0)
-			draw_line(at+Vector2(-2,4),at+Vector2(2,-4),Color("ffd086"),2.6)
+		draw_line(Vector2(-6,-16),Vector2(6,-16),Color("e8d6b0"),2.)
+	draw_set_transform(Vector2.ZERO)
+
+# While a mine is being placed, every free mountain point is marked.
+func mountain(sim,cell:int) -> void:
+	if not sim.sees(cell) or sim.s.land[cell]!="" or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
+	var p:=pin_at(cell)
+	var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
+	draw_colored_polygon(base,Color("282337cd"))
+	draw_polyline(base,Color("ffe7ba"),1.5,true)
+	for j in [-1,0,1]:
+		var at:=p+Vector2(j*7,0)
+		draw_line(at+Vector2(-2,4),at+Vector2(2,-4),Color("ffd086"),2.6)
 
 func _draw() -> void:
 	if not game or game.hidden_ui:
@@ -235,13 +239,14 @@ func _draw() -> void:
 		draw_line(root-Vector2(1,1),root-Vector2(1,21),Color("ffc573"),1.6)
 		draw_circle(root-Vector2(0,19),13,Color("1a3935"))
 		Pen.icon(self,"sapling",root-Vector2(0,20),19)
-	var mining:bool=game.tool=="survey" or game.kind in sim.Geology.MINES
+	var mining:bool=game.kind in sim.Geology.MINES
 	if mining:
 		for n in sim.s.sight:
-			if sim.veins.has(n):mountain(sim,n,true)
-	elif game.tool!="plots" and not game.palette:
-		for n in sim.s.get("assays",{}):mountain(sim,n,false)
-	if game.tool in ["scout","survey"]:
+			if sim.veins.has(n):mountain(sim,n)
+	if game.tool!="plots" and not game.palette:
+		var standing:Dictionary=sim.Patrol.signs(sim.s)
+		for n in standing:signpost(sim,n,standing[n])
+	if game.tool=="scout":
 		outline(game.origin_flag,Color("ffe16d"),2.6,true)
 		if cell>=0 and sim.sees(cell):
 			var ok:bool=sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
@@ -262,7 +267,7 @@ func _draw() -> void:
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
 				continue
 			if planning and seams.has(n):
-				if not covered(sim,n):mountain(sim,n,true)
+				if not covered(sim,n):mountain(sim,n)
 				continue
 			if candidates.has(n):
 				SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)

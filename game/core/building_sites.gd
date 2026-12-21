@@ -3,6 +3,7 @@ extends RefCounted
 const G=preload("grid.gd")
 const Relief=preload("relief.gd")
 const Plan=preload("blueprints.gd")
+const Ground=preload("terrain.gd")
 const Size=Plan.Size
 
 # Settlers II rules for a building point (RttR BQCalculator). One of its
@@ -37,10 +38,14 @@ static func fits(town,cell:int,size:int,face:int) -> bool:
 enum Terrain { PLAIN, MIXED, MINE, WATER }
 
 # The six triangles around a point. A water triangle leaves a flag on the
-# shore, as in Settlers II, but no building. Test the triangle centres
-# against the same sea level as the renderer.
+# shore, as in Settlers II, but no building.
 static func wet_faces(s:Dictionary,cell:int) -> int:
 	if not s.land.has(cell):return 6
+	if s.has("terrain"):
+		var count:=0
+		for i in 6:
+			if s.terrain[Ground.face(cell,i)]==Ground.WATER:count+=1
+		return count
 	if not G.coast(s.land,cell):return 0
 	return 6-G.land_faces(G.offset(cell),s.seed,G.Options.chart(s),G.Shores.profile(s.seed,s.options))
 
@@ -55,14 +60,18 @@ static func seaside(s:Dictionary,cell:int) -> bool:
 		if wet_faces(s,cell+d)>0:return true
 	return false
 
-# An ore plot owns all six faces. On its lower margin a ridge between
-# adjacent mountain vertices reaches into the intervening face.
-static func terrain(s:Dictionary,veins:Dictionary,cell:int) -> int:
-	if not dry(s,cell):return Terrain.WATER
-	if veins.has(cell):return Terrain.MINE
-	for i in 6:
-		if veins.has(cell+G.FAN[i]) and veins.has(cell+G.FAN[i-1]):return Terrain.MIXED
-	return Terrain.PLAIN
+# What the six triangles allow (RttR BQCalculator.h:31-77): all meadow takes
+# a building, all mountain a mine, anything walkable a flag.
+static func terrain(s:Dictionary,_veins:Dictionary,cell:int) -> int:
+	match Ground.quality(s,cell):
+		Ground.Point.BUILD:return Terrain.PLAIN
+		Ground.Point.MINE:return Terrain.MINE
+		Ground.Point.FLAG:return Terrain.MIXED
+	return Terrain.WATER
+
+# A flag, a road or a walker: no danger beside it, one walkable triangle.
+static func flag_ground(s:Dictionary,cell:int) -> bool:
+	return Ground.passable(s,cell)
 
 # A flag never has a neighbouring flag, even where the road bends.
 static func spacing(s:Dictionary,cell:int) -> bool:
@@ -71,14 +80,17 @@ static func spacing(s:Dictionary,cell:int) -> bool:
 		if s.markers.has(cell+d):return false
 	return true
 
-# The flag point of a building may be at most one height step above it.
+# The flag point of a building may be at most one height step above it,
+# that of a mine three (BQCalculator.h:88-91,120-125).
 static func approach(s:Dictionary,cell:int,gate:int) -> bool:
-	return s.rise[gate]<=s.rise[cell]+ALTITUDE
+	return s.rise[gate]<=s.rise[cell]+(3 if Ground.mountain(s,cell) else 1)*ALTITUDE
 
 # Ground and neighbours, before ownership and the trade's own needs.
-static func surroundings(s:Dictionary,cell:int) -> int:
+# A mine keeps the neighbour rules but no altitude reductions
+# (BQCalculator.h:84-125) and is a small building.
+static func surroundings(s:Dictionary,cell:int,mine:=false) -> int:
 	var h:int=s.rise[cell]
-	var limit:=Size.SPECIAL
+	var limit:=Size.SMALL if mine else Size.SPECIAL
 	var door:=false
 	for d in G.FAN:
 		var n:int=cell+d
@@ -87,10 +99,11 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 		# Granite and fire leave room for flags only. Buildings never touch.
 		if land=="rock" or s.get("burns",{}).has(n) or s.sites.has(n):return Size.NONE
 		if land=="tree" or s.plots.has(n):limit=mini(limit,Size.SMALL)
-		if absi(s.rise[n]-h)>3*ALTITUDE:return Size.NONE
-		if approach(s,cell,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
+		if not mine and absi(s.rise[n]-h)>3*ALTITUDE:return Size.NONE
+		if approach(s,cell,n) and flag_ground(s,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and not s.plots.has(n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true
 	if not door:return Size.NONE
+	if mine:return limit
 	for d in G.RING:
 		var n:int=cell+d
 		if s.sites.has(n):limit=mini(limit,Size.MEDIUM)
@@ -98,18 +111,23 @@ static func surroundings(s:Dictionary,cell:int) -> int:
 	return limit
 
 static func capacity(s:Dictionary,cell:int) -> int:
-	if not dry(s,cell):return Size.NONE
-	return surroundings(s,cell)
+	match Ground.quality(s,cell):
+		Ground.Point.BUILD:return surroundings(s,cell)
+		Ground.Point.MINE:return surroundings(s,cell,true)
+	return Size.NONE
 
 # Use the same restrictions in the explicit plot card and on placement.
 # A flag can still serve the quarry while the neighbouring seam is active.
 static func restriction(s:Dictionary,cell:int) -> String:
-	if not dry(s,cell):return "Water touches this point"
+	var mine:=Ground.mountain(s,cell)
+	if not mine:
+		var ground:=Ground.reason(s,cell)
+		if ground:return ground
 	for d in G.FAN:
 		if s.sites.has(cell+d):return "Too close to a building"
 		if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
 		if s.get("burns",{}).has(cell+d):return "Wait for the adjacent fire to clear"
-		if s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>3*ALTITUDE:return "The hillside is too steep"
+		if not mine and s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>3*ALTITUDE:return "The hillside is too steep"
 	return "No clear approach to an entrance"
 
 static func issue(s:Dictionary,cell:int,kind:String) -> String:

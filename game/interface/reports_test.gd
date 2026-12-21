@@ -9,12 +9,18 @@ func run() -> void:
 	var town=game.sim
 	town.begin(144,"village")
 	var s:Dictionary=town.s
-	# The nearest striped plot and the nearest medium plot of the village.
-	var plot:=G.at(-5,-3)
-	var mill:=G.at(1,2)
-	Shift.survey(town,plot)
-	assert(s.reports.any(func(e):return e.topic=="Land" and e.cell==plot))
+	# A geologist's find beside a mountain, then the nearest sawmill plot.
+	var flag:=Shift.ridge(town)
+	Shift.survey(town,flag)
+	var finds:Array=s.get("reports",[]).filter(func(e):return e.topic=="Land" and G.hops(e.cell,flag)<=town.Patrol.SEARCH)
+	assert(flag>=0 and finds.size()>0)
+	var mill:=-1
+	for cell in G.near(G.HOME,6.):
+		if town.can_build(cell,"saw")=="":
+			mill=cell
+			break
 	assert(town.build(mill,"saw")=="")
+	var plot:int=finds[0].cell
 	assert(Shift.until(town,func():return s.sites[mill].output>0,3300))
 	assert(s.reports.any(func(e):return e.topic=="Town" and e.cell==mill))
 	var b:Dictionary=s.sites[mill]

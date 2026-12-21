@@ -1,114 +1,111 @@
 extends RefCounted
 
 const G=preload("grid.gd")
+const Terrain=preload("terrain.gd")
 const MINES:=["mine","copperpit"]
 const Book=preload("catalog.gd")
 const LABEL:={"mine":"Iron","copperpit":"Copper"}
-# Plots of the prepared district in village.gd: its buildings, flags,
-# streets and the open ground behind its large buildings.
-const PREPARED:=[Vector2(-4,1),Vector2(-3,1),Vector2(-2,1),Vector2(-1,1),Vector2(0,1),Vector2(1,1),
-	Vector2(2,1),Vector2(3,1),Vector2(4,1),Vector2(5,1),Vector2(-3,0),Vector2(-1,2),Vector2(0,2),
-	Vector2(0,3),Vector2(0,-3),Vector2(1,-2),Vector2(2,-1),Vector2(2,0),Vector2(2,2),Vector2(2,3),
-	Vector2(3,3),Vector2(3,2),Vector2(4,3),Vector2(4,4),Vector2(1,-1),Vector2(3,-2),Vector2(3,-1),
-	Vector2(3,0),Vector2(2,-3),Vector2(3,-3),Vector2(4,-2)]
+# Ground resources per point as in Settlers II (RttR gameTypes/Resource.h):
+# a kind and 0-15 units, packed into one byte of s.deposits. We keep our two
+# ores; code 0 is nothing.
+const ORES:=["","mine","copperpit"]
+const UNITS:=15
+# RttR gameData/JobConsts.h:49: a mine digs within two points.
+const REACH:=2
+# Units per mountain point by abundance. RttR's map generator draws 1-8
+# (mapGenerator/Resources.cpp:228).
+const AMOUNTS:=[Vector2i(1,5),Vector2i(1,8),Vector2i(3,11)]
 
-# Read the undisturbed island. Clearing trees or grading a foundation
-# must never reroll a vein. On low coasts use the local high ground.
+# Mine points: all six triangles are mountain (BQCalculator.h:66-67).
 static func formations(s:Dictionary) -> Dictionary:
-	var options:Dictionary=s.options
-	# All three abundance settings on one island share the same ridge.
-	# An extra grove must not move the tree line or lower the ore band.
-	if s.get("bare_seams",false):
-		options=s.options.duplicate()
-		options.resources=1
-	var ground:=G.generate(s.seed,options,s.has("original_coast"),false)
-	var head:=[]
-	var launch:={}
-	for cell in ground:
-		if ground[cell]=="" and G.distance(cell)<=G.HALL_RADIUS:launch[cell]=true
-	var linked:=G.connected(launch)
-	for n in G.near(G.HOME,G.HALL_RADIUS):
-		if not linked.has(n) or not ground.has(n) or G.coast(ground,n) or s.rise[n]<8:continue
-		var p:=G.offset(n)
-		if p in PREPARED:continue
-		head.append(n)
-	head.sort_custom(func(a,b):return s.rise[a]>s.rise[b])
-	var level:=22
-	if head:level=mini(level,s.rise[head[mini(head.size()-1,13)]])
 	var veins:={}
-	for cell in ground:
-		if s.rise[cell]<level:continue
-		var p:=G.offset(cell)
-		# A low landing needs reachable starting ore. That local exemption
-		# should not make every low ridge inland a mine instead of a meadow.
-		if s.get("hinterland",false) and G.distance(cell)>G.HALL_RADIUS and s.rise[cell]<31:continue
-		var band:=floori((p.x+2+s.seed%4)/4.)+floori((p.y+s.seed%3)/4.)
-		veins[cell]=MINES[posmod(band,2)]
-	# A tilted island can have only one band above the landing. Expose
-	# a second seam there rather than requiring iron to reach iron.
-	for ore in MINES:
-		var count:=0
-		for n in head:
-			if veins.get(n)==ore:count+=1
-		for n in head:
-			if count>=3:break
-			if veins.has(n) and veins[n]!=ore:
-				veins[n]=ore
-				count+=1
-	# Starter groves are the guaranteed source of building timber, even
-	# on a lean island. Preserve earlier maps and their completed assays.
-	if s.get("bare_seams",false):
-		for p in G.FIRST_GROVES:veins.erase(G.at(p.x,p.y))
+	for cell in s.land:
+		if Terrain.quality(s,cell)==Terrain.Point.MINE:veins[cell]=true
 	return veins
 
-# Measure reserves in units of ore, rounded to whole mine shifts. Only
-# changes are saved. A cleared pit still sits over the same deposit.
-static func capacity(s:Dictionary,cell:int) -> int:
-	var lots:int=[20,40,60][s.options.resources]+posmod(hash(Vector2i(s.seed,G.seed_key(cell))),17)
-	return lots*2
+# RttR mapGenerator/Resources.cpp:196-237: walk the mine points, pick an ore
+# by its share and fill a cluster around the point where that ore is due.
+# Nearer mountains first, so the landing's own ridge holds both ores. A
+# cluster is the reach of one mine.
+static func deposit(s:Dictionary) -> PackedByteArray:
+	var ground:=PackedByteArray()
+	ground.resize(G.COUNT)
+	var points:Array=formations(s).keys()
+	points.sort_custom(func(a,b):
+		var da:=G.distance_squared(a,G.HOME)
+		var db:=G.distance_squared(b,G.HOME)
+		return da<db or (da==db and a<b))
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash(Vector2i(s.seed,0x0e5))
+	var amounts:Vector2i=AMOUNTS[s.options.resources]
+	var budget:=[0,0,0]
+	var turn:=0
+	for cell in points:
+		# Within the first claim the ores alternate point by point, so even
+		# a short ridge beside the landing holds both.
+		var home:=G.distance(cell)<=G.HALL_RADIUS
+		if home and ground[cell]:continue
+		var code:=1+(turn%2 if home else rng.randi_range(0,1))
+		turn+=1
+		budget[code]+=1
+		if not home and (budget[code]<=0 or ground[cell]):continue
+		for n in reach(cell).slice(0,1 if home else 19):
+			if ground[n] or not s.land.has(n) or Terrain.quality(s,n)!=Terrain.Point.MINE:continue
+			budget[code]-=1
+			ground[n]=code*16+rng.randi_range(amounts.x,amounts.y)
+	return ground
 
-static func left(s:Dictionary,cell:int) -> int:
-	if s.has("ore_left") and s.ore_left.has(cell):return s.ore_left[cell]
-	return capacity(s,cell)
+# The point itself, then each ring outwards, in a fixed order (RttR
+# getPointsInRadius with the centre first).
+static func reach(cell:int) -> Array:
+	var result:=[cell]
+	for d in G.FAN:result.append(cell+d)
+	for d in G.RING:result.append(cell+d)
+	return result
+
+static func ore(s:Dictionary,cell:int) -> String:
+	if not s.has("deposits"):return ""
+	return ORES[s.deposits[cell]>>4] if s.deposits[cell]&15 else ""
+
+static func units(s:Dictionary,cell:int) -> int:
+	return s.deposits[cell]&15 if s.has("deposits") else 0
+
+static func mine_kind(s:Dictionary,cell:int,kind:="") -> String:
+	if kind:return kind
+	return s.sites[cell].kind if s.sites.has(cell) else ""
+
+# Ore of the mine's kind still within its reach.
+static func left(s:Dictionary,cell:int,kind:="") -> int:
+	kind=mine_kind(s,cell,kind)
+	var total:=0
+	for n in reach(cell):
+		if ore(s,n)==kind:total+=units(s,n)
+	return total
 
 static func spent(s:Dictionary,b:Dictionary) -> bool:
 	# The recipe interface knows the site record but not its grid address.
-	# Equal stocks at two different mines must not share a reserve.
-	for n in s.get("ore_left",{}):
-		if s.ore_left[n]==0 and is_same(s.sites.get(n),b):return true
+	for n in s.sites:
+		if is_same(s.sites[n],b):return left(s,n)==0
 	return false
 
+# RttR figures/nofMiner.cpp:79-92 and 185-197: every unit comes from the
+# nearest point within reach that still holds the mine's ore.
 static func extract(town,cell:int) -> void:
 	var s:Dictionary=town.s
 	var kind:String=s.sites[cell].kind
-	var units:int=Book.RECIPES[kind].units
-	var remaining:=left(s,cell)-units
-	assert(remaining>=0)
-	if not s.has("ore_left"):s.ore_left={}
-	s.ore_left[cell]=remaining
-	if not remaining:
-		town.notice("Land",cell,LABEL[kind]+" seam depleted")
+	for i in Book.RECIPES[kind].units:
+		for n in reach(cell):
+			if ore(s,n)==kind:
+				s.deposits[n]-=1
+				break
+	if not left(s,cell):
+		town.notice("Land",cell,LABEL[kind]+" ore worked out")
 		town.revision+=1
 
-static func issue(town,cell:int,kind:String) -> String:
-	if not town.veins.has(cell):return "Choose striped mountain ground"
-	var ore:String=town.s.get("assays",{}).get(cell,"")
-	if ore=="":return "Send a geologist from a flag to test this ground"
-	if not left(town.s,cell):return "This seam is depleted"
-	return "" if ore==kind else "Only %s was found here"%LABEL[ore].to_lower()
-
 static func valid(s:Dictionary) -> bool:
-	if s.has("bare_seams") and not s.bare_seams is bool:return false
-	if not s.get("ore_left",{}) is Dictionary:return false
-	for cell in s.get("ore_left",{}):
-		var units=s.ore_left[cell]
-		if not cell is int or not s.land.has(cell) or not units is int:return false
-		if units<0 or units%2 or units>=capacity(s,cell):return false
-		var b:Dictionary=s.sites.get(cell,{})
-		if b.get("kind") in MINES and units==0 and (not b.ready or b.progress!=0.):return false
-	if not s.has("assays"):return true
-	if not s.assays is Dictionary or s.assays.size()>s.land.size():return false
-	var veins:=formations(s)
-	for cell in s.assays:
-		if not cell is int or not veins.has(cell) or s.assays[cell]!=veins[cell]:return false
+	if not Terrain.valid(s):return false
+	if not s.has("deposits"):return true
+	if not s.deposits is PackedByteArray or s.deposits.size()!=G.COUNT:return false
+	for cell in s.land:
+		if s.deposits[cell]>>4>=ORES.size():return false
 	return true

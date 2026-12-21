@@ -144,8 +144,11 @@ func title(sim, cell: int) -> String:
 		return "Stone road" if G.stone(s.paving,cell) else "Dirt road"
 	if known(s,cell):
 		return Atlas.NAMES[s.landmarks[cell].id]
-	if s.get("assays",{}).has(cell):return sim.Geology.LABEL[s.assays[cell]]+" seam"
+	var sign:Dictionary=sim.Patrol.signs(s).get(cell,{})
+	if sign:return (sim.Geology.LABEL[sign.ore]+" ore sign" if sign.ore else "Empty sign")
 	if sim.veins.has(cell) and not s.land[cell]:return "Mountain ground"
+	var ground:String=sim.Geology.Terrain.glyph(s,cell)
+	if not s.land[cell] and ground in ["d","w","L","S"]:return {"d":"Desert","w":"Swamp","L":"Beside lava","S":"Beside snow"}[ground]
 	if s.land[cell]=="rock":
 		return "Granite"
 	if s.stumps.has(cell):return "Clearing"
@@ -488,19 +491,20 @@ func detail(on,p: Vector2) -> void:
 			command = "landmark/%d"%pin
 			action = "Visit council"
 	elif sim.sees(pin) and sim.veins.has(pin) and not s.land[pin]:
-		var ore:String=s.get("assays",{}).get(pin,"")
+		# Signs are only information: any mine may stand on any mountain point.
+		var sign:Dictionary=sim.Patrol.signs(s).get(pin,{})
+		var ore:String=sign.get("ore","")
 		if ore:
 			Pen.icon(on,"ore" if ore=="mine" else "malachite",spot.get_center(),63.)
-			var units:int=sim.Geology.left(s,pin)
-			status="%d ore remaining"%units if units else "Seam depleted"
-			description="Build a "+Book.NAMES[ore].to_lower()+" here once the site is within your border." if units else "Survey another ridge. This ground is open for other buildings."
-			if units and not on.game.watching and sim.territory.has(pin):
+			status="%s ore · %s"%[sim.Geology.LABEL[ore],["","little","little","little","some","some","some"][sign.units] if sign.units<7 else "plenty"]
+			description="A geologist found this. A "+Book.NAMES[ore].to_lower()+" digs within two points of its site."
+			if not on.game.watching and sim.territory.has(pin):
 				command="choose/"+ore
 				action="Plan mine"
 		else:
 			Pen.icon(on,"chart",spot.get_center(),64.)
-			status="Unsurveyed"
-			description="Send a geologist from a flag to test the ground before building a mine."
+			status="Mountain ground" if not sign else "Nothing found here"
+			description="Mines stand on mountain ground. Send a geologist from a nearby flag to see where the ore lies."
 	elif not sim.sees(pin):
 		Pen.icon(on,"chart",spot.get_center(),74)
 		status="Out of sight" if sim.charted(pin) else "Unexplored"
