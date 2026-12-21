@@ -53,9 +53,9 @@ func _init() -> void:
 	b.progress = sim.work_seconds(b)-.08
 	var indoors:=Forestry.job(sim,lodge,tree,0)
 	assert(indoors.pos.distance_to(doorway)<2)
-	var face:=Forestry.Doors.landing(sim.s,lodge).sign()
-	var rack:=Forestry.load_at(origin,b.output,face)
-	assert(indoors.handoff==Vector3(rack.x,rack.y,1.))
+	# Settlers II: the woodcutter sets each log down at his flag.
+	var pile:=Forestry.Lens.pos(sim.front(lodge))+Vector2(-6,4)
+	assert(indoors.handoff==Vector3(pile.x,pile.y,1.))
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)

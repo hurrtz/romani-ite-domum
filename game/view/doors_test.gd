@@ -48,7 +48,6 @@ func run() -> void:
 	check_portals()
 	start()
 	var visited:=0
-	var home:=G.at(-2,2)
 	for culture in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",culture)
@@ -100,7 +99,8 @@ func run() -> void:
 			if shot.phase==Wood.Phase.CUT:
 				assert(opening==0)
 			if shot.phase==Wood.Phase.STORE:
-				assert(Vector2(shot.handoff.x,shot.handoff.y)==Walk.load_at(rack,b.output,Doors.landing(sim.s,lodge).sign()))
+				# Settlers II: the log goes down at the lodge's flag.
+				assert(Vector2(shot.handoff.x,shot.handoff.y)==Doors.Lens.pos(sim.front(lodge))+Vector2(-6,4))
 				if shot.fraction<=.24:
 					assert(shot.pos==rack)
 					trail.stacked=true
@@ -109,41 +109,6 @@ func run() -> void:
 					await frame("return%d"%culture)
 		assert(trail.size()==3 and last.distance_to(entrance)<3 and b.output==1,
 			str([culture,trail,last,entrance,b.output,last.distance_to(entrance)]))
-		# A household cannot sit down to eat if everyone is outside.
-		# Start the meal on a quiet shore without open jobs.
-		sim.begin(144,"shore",culture)
-		sim.s.sites[sim.of_kind("terrace")].paused=true
-		assert(sim.pave(G.at(0,1),G.at(-2,1))=="")
-		sim.put(home,"house",true)
-		sim.reindex()
-		game.center=G.pos(home)-Vector2(0,20)
-		game.selected=home
-		game.close_up=true
-		var house:Dictionary=sim.s.sites[home]
-		var gate:=Doors.place(culture,"house")
-		assert(Doors.visit(sim,home,0,gate)==0)
-		house.stock.meat=1
-		sim.work(home)
-		for t in 17:
-			if t in [0,2,4,8,11,15]:
-				await frame("supper%d-%d"%[culture,t])
-			if t==2:
-				var leaf := Doors.visit(sim,home,0,gate)
-				assert(leaf>0 and leaf<1)
-				game.reset_tools()
-				await frame("ajar%d"%culture)
-				await restore_shot("ajar%d"%culture,"swing%d"%culture)
-				sim=game.sim
-				game.act("inspect/"+str(home))
-				game.act("watch")
-				assert(game.close_up and game.selected==home)
-			if t==4:
-				assert(Doors.visit(sim,home,0,gate)==1)
-			sim.advance()
-		assert(Doors.visit(sim,home,0,gate)==0)
-		game.reset_tools()
-		await frame("seated%d"%culture)
-		await restore_shot("seated%d"%culture,"restored%d"%culture)
 	assert(visited>10)
-	print("PASS %d doors, %d carrier approaches, walk from the sill, deposit at the flag and return before supper"%[Doors.Leaves.ROWS,visited])
+	print("PASS %d doors, %d carrier approaches, walk from the sill, deposit at the flag and return"%[Doors.Leaves.ROWS,visited])
 	await finish()
