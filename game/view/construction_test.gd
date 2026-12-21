@@ -18,13 +18,14 @@ func run() -> void:
 	for i in 6:
 		var sim = game.sim
 		sim.begin(144,"village",i%4)
-		var cell := G.at(-3,2)
 		var kind: String = ["brew","lodge","post","house","well","citadel"][i]
-		if kind in ["lodge","citadel"]:
+		# The prepared village leaves few legal plots, and military sites
+		# stand four edges from the Hall: take the nearest legal one.
+		var cell := -1
+		for limit in [4.5,6.5]:
 			for candidate in sim.open_land:
-				if sim.can_build(candidate,kind) == "" and G.offset(candidate).length() < 4.5:
+				if cell<0 and sim.can_build(candidate,kind) == "" and G.distance(candidate) < limit:
 					cell = candidate
-					break
 		assert(sim.build(cell,kind)=="",kind)
 		game.act("inspect/"+str(cell))
 		game.act("watch")

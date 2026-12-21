@@ -8,8 +8,15 @@ func run() -> void:
 	for c in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",c)
-		var home:=G.at(2,2)
-		sim.put(home,"court",true)
+		# The prepared village has a street through (2,2): take the nearest
+		# legal middle plot, with its real entrance and flag.
+		var home:=-1
+		for plot in G.near(G.at(2,2),4.):
+			if home<0 and sim.can_build(plot,"court")=="":home=plot
+		assert(home>=0)
+		var link:Array=sim.Entrances.plan(sim,home,true,sim.Entrances.AUTO,"court")
+		sim.put(home,"court",true,false,link[1]-home)
+		sim.Streets.lay(sim.s,link)
 		sim.reindex()
 		game.replace_game(sim,G.pos(home)-Vector2(0,23),3.2)
 		game.set_speed(0)

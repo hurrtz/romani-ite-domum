@@ -24,7 +24,9 @@ func _init() -> void:
 			var boat := Fleet.skiff(sim,home,step/10.0,lane,0.0)
 			var pos: Vector2 = boat[2]
 			var screen := (pos-Island.HOME_CAMERA)*Island.DEFAULT_ZOOM+Vector2(720,450)
-			assert(screen.x<1377 and screen.y<778)
+			# The prepared pier now stands at (5,1), one edge further east,
+			# so its skiff reaches 1382 px: still 58 px inside the window.
+			assert(screen.x<1385 and screen.y<778,str(screen))
 			for offset in [-30,0,30]:
 				assert(G.elevation(G.unproject(pos+Vector2(offset,0)),seed_value)<-0.1)
 			if step<=10 or step>=90:
@@ -40,8 +42,10 @@ func _init() -> void:
 		var copy := Sim.new()
 		copy.restore(sim.s.duplicate(true))
 		assert(frozen==Fleet.skiff(copy,home,4.0,Activity.harbour(copy)[home],0))
-		sim.put(G.at(4,2),"wharf",true)
-		sim.put(G.at(4,-1),"yard",true)
+		# The prepared pier moved to (5,1); the other quays sit on the
+		# shore of the new equilateral island, south and north of it.
+		sim.put(G.at(7,3),"wharf",true)
+		sim.put(G.at(5,-1),"yard",true)
 		var lanes := Activity.harbour(sim)
 		assert(lanes[home]==lane)
 		for a in lanes:

@@ -13,8 +13,9 @@ func run() -> void:
 		for home in town.s.sites.values(): home.paused=true
 		var a := G.at(-3,0) if east else G.at(0,-3)
 		var b := G.at(-3,1) if east else G.at(-1,-3)
-		assert(town.pave(b,G.at(0,1) if east else G.at(-1,0))=="")
-		if not east:assert(town.pave(G.at(-1,0),town.front(G.HOME))=="")
+		# Roads start at a flag: lead one street from the Hall's flag to b,
+		# along the row or round the Hall and up the slope.
+		assert(town.pave(town.front(G.HOME),b)=="")
 		town.put(a,town.Book.producers(good).front(),true)
 		town.s.sites[a].paused = true
 		town.s.sites[a].stock[good] = 28

@@ -47,22 +47,29 @@ func run() -> void:
 	var sim=game.sim
 	sim.begin(144,"shore")
 	for b in sim.s.sites.values(): b.paused=true
-	var left:=G.at(-4,1)
-	var mid:=G.at(-2,1)
-	var up:=G.at(-2,-1)
-	var down:=G.at(-2,2)
-	var across:=path(left,1,5)
-	var vertical:=path(up,G.SIDE,3)
+	# Settlers II rules: roads start at a flag, need two edges and meet at
+	# flags. Six two-edge spokes leave a crossing two edges below the
+	# shore street, so the first road starts at its flag (4,1).
+	var mid:=G.at(4,3)
+	var d:int=G.FAN[5]
+	var e:int=G.FAN[1]
+	var f:int=G.FAN[0]
+	var across:=path(mid+2*d,-d,5)
+	var left:int=across.back()
+	var vertical:=path(mid,-e,3)
+	var up:int=vertical.back()
+	var down:=path(mid,e,3)
+	var a:=mid-2*f
+	var b:=mid+2*f
+	assert(sim.s.markers.has(across.front()) and sim.s.markers.has(up))
 	game.center=G.pos(mid)
 	game.magnification=1.72
 	await frame("start")
 	await show_plan(across,"across")
 	assert(G.duration(across,{})==40)
-	var a:=G.at(-3,0)
-	var b:=G.at(-1,2)
 	# Opposite corners of the missing diagonal need a real turn.
-	assert(not G.adjacent(vertical[1],across[1]))
-	assert(sim.plan_road(vertical[1],across[1]).size()>=3)
+	assert(not G.adjacent(vertical[1],across[3]))
+	assert(sim.plan_road(vertical[1],across[3]).size()>=3)
 	assert(not G.adjacent(G.SIDE-1,G.SIDE))
 	click(game.screen(game.Lens.ground(sim.s,mid)))
 	await frame("interior")
@@ -70,17 +77,18 @@ func run() -> void:
 	hit("plotflag")
 	await frame("relay")
 	await show_plan(vertical,"vertical")
-	await show_plan([mid,down],"down")
-	# Exercise partially surfaced spokes on both axes.
-	sim.s.paving[across[1]]=true
-	sim.s.paving[vertical[1]]=true
+	await show_plan(down,"down")
+	# Stone belongs to links. Pave the spokes on the other axis only: the
+	# crossing becomes a stone point without upgrading the street across.
+	G.pave(sim.s.paving,vertical.slice(0,2))
+	G.pave(sim.s.paving,down.slice(0,2))
 	sim.paths.clear()
 	sim.revision+=1
 	for n in [a,b]:
 		assert(sim.pave(mid,n)=="")
 	assert(sim.sections.ends[mid].size()>=6)
-	# A paved spot on its own does not upgrade either adjoining link.
-	assert(G.duration(across,sim.s.paving)==40 and Streets.valid(sim.s))
+	# A paved point on its own does not upgrade either adjoining link.
+	assert(G.stone(sim.s.paving,mid) and G.duration(across,sim.s.paving)==40 and Streets.valid(sim.s))
 	# Staff the two roads that lead from the crossing to these flags.
 	var crews:=[]
 	for flag in [left,up]:
@@ -104,7 +112,7 @@ func run() -> void:
 	await frame("staffed")
 	assert(sim.remove_road(mid)=="")
 	for i in 200:sim.advance()
-	assert(not sim.s.roads.has(mid) and sim.s.markers.has_all([a,b,left,up,down,across.back()]))
+	assert(not sim.s.roads.has(mid) and sim.s.markers.has_all([a,b,left,up,down.back(),across.front()]))
 	assert(not sim.s.roads.has(across[1]) and not sim.s.roads.has(vertical[1]))
 	assert(sim.s.paving.is_empty() and Streets.valid(sim.s))
 	await frame("cleared")

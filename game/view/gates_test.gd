@@ -14,8 +14,13 @@ func run() -> void:
 		for culture in 4:
 			var town=game.Sim.new()
 			town.begin(144,"village",culture)
-			var target: int=town.s.landmarks.keys()[1]
-			var cell:=G.at(-5,1)
+			var target:=-1
+			# Garrisons stand four edges from the Hall and never beside
+			# another building. In the prepared village that leaves the
+			# meadow south-east of the farm: take the first legal plot.
+			var cell:=-1
+			for plot in G.near(G.HOME,8.):
+				if cell<0 and town.can_build(plot,kind)=="":cell=plot
 			assert(town.build(cell,kind)=="")
 			var b:Dictionary=town.s.sites[cell]
 			b.ready=true
@@ -66,7 +71,14 @@ func run() -> void:
 				await frame(name+"-relief")
 			else:
 				town.s.sites[cell].stock.ration=3
-				assert(Party.begin(town,target,cell,"battle",3)=="")
+				# Landmarks stand on legal picket plots: march on the first
+				# open village this citadel reaches.
+				target=-1
+				for place in town.s.landmarks:
+					if target<0 and Party.allowed(town.s.landmarks[place],"battle") and cell in Atlas.posts(town,place):target=place
+				assert(target>=0)
+				var why:String=Party.begin(town,target,cell,"battle",3)
+				assert(why=="",str([why,G.offset(target),town.s.landmarks.keys().map(func(k):return G.offset(k))]))
 				var seen:={}
 				for i in 1000:
 					town.advance()

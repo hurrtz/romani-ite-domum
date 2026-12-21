@@ -33,7 +33,7 @@ func run() -> void:
 	town.begin(144,"shore")
 	var a := G.at(-3,0)
 	var flag := G.at(-3,1)
-	assert(town.pave(flag,G.at(0,1))=="")
+	assert(town.pave(G.at(0,1),flag)=="")
 	town.put(a,"lodge",true)
 	town.s.sites[a].paused = true
 	town.s.sites[a].stock.log = 1

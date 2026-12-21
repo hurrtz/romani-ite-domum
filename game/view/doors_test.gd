@@ -41,7 +41,8 @@ func check_portals() -> void:
 			assert(Doors.list(culture+Pen.HOUSES.size(),kind).is_empty())
 			var face: Vector2=Vector2(gate.x,gate.y)
 			var reach:=15.0 if culture==4 and kind in FAR_CELTIC else 8.0
-			assert(face.distance_to(G.pos(G.HOME+1)*.375)<reach,str([kind,culture,face]))
+			# Doors sit on the drawn front wall, a 2:1 diagonal of the art.
+			assert(face.distance_to(G.wall(1)*.375)<reach,str([kind,culture,face]))
 
 func run() -> void:
 	check_portals()
@@ -110,7 +111,7 @@ func run() -> void:
 		# Start the meal on a quiet shore without open jobs.
 		sim.begin(144,"shore",culture)
 		sim.s.sites[sim.of_kind("terrace")].paused=true
-		assert(sim.pave(G.at(-2,1),G.at(0,1))=="")
+		assert(sim.pave(G.at(0,1),G.at(-2,1))=="")
 		sim.put(home,"house",true)
 		sim.reindex()
 		game.center=G.pos(home)-Vector2(0,20)

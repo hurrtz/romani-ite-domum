@@ -17,20 +17,22 @@ func openings() -> void:
 			var views:={}
 			for side in G.STEPS:
 				site.facing=side
-				var profile:=Pen.profile(culture,side)
-				var flip:=Pen.reflected(culture,kind,side)
+				# Six lattice steps share the four drawn walls.
+				var art:=G.side(side,0)
+				var profile:=Pen.profile(culture,art)
+				var flip:=Pen.reflected(culture,kind,art)
 				views[Vector2i(profile,int(flip))]=true
 				var sill:=Doors.entry(s,G.HOME)
 				var flag:=G.pos(G.HOME+side)
 				assert(sill.dot(flag)>0)
-				var wall:=G.pos(G.HOME+G.side(side,0))
+				var wall:=G.wall(art)
 				assert(sill.distance_to(wall)<wall.length())
 				assert(sill.distance_to(Doors.landing(s,G.HOME))<flag.length())
 				assert(sill==Errands.stop(s,{"home":G.HOME,"id":2},G.HOME))
-				if side>0 and gates:
+				if art>0 and gates:
 					var v:=Doors.place(culture,kind)
-					assert(sill==Vector2(v.x,v.y)*Pen.direction(culture,kind,side))
-				if side<0:assert(sill.y<0)
+					assert(sill==Vector2(v.x,v.y)*Pen.direction(culture,kind,art))
+				if art<0:assert(sill.y<0)
 				assert(Doors.landing(s,G.HOME).distance_to(flag)<27)
 				checked+=1
 			assert(views.size()==4)
@@ -39,7 +41,9 @@ func openings() -> void:
 func run() -> void:
 	openings()
 	start()
-	var plot:=G.at(3,3)
+	# The prepared farm stands on (3,3). This plot takes a house and its
+	# flag in all six directions in every community.
+	var plot:=G.at(4,6)
 	for culture in game.Sim.Communities.NAMES.size():
 		for i in G.STEPS.size():
 			var town=game.Sim.new()

@@ -80,7 +80,13 @@ func traffic() -> void:
 			var axis:=Freight.across(delta)
 			assert(axis==Freight.across(-delta))
 			if face>=Pen.Face.RIGHT:assert(axis==Vector2.RIGHT)
-			else:assert(is_zero_approx(axis.cross(delta.normalized())))
+			else:
+				# The parcel tilts with a diagonal road without standing on
+				# end. Lattice diagonals are no longer exactly 2:1 on screen,
+				# so it follows the road within ten degrees.
+				var road:=Vector2(1.,delta.y/delta.x)
+				assert(axis.x==1. and axis.y*road.y>0 and absf(axis.y)<=.625)
+				assert(absf(axis.angle()-road.angle())<deg_to_rad(10.),str([bearing,step,axis,road]))
 			var lane:={"line":line,"velocity":.1}
 			for i in 20:
 				lane.position=(i+1)*.1

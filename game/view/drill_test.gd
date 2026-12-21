@@ -8,6 +8,9 @@ const Pen=Drill.Pen
 const Sound=preload("../audio/work.gd")
 const Watch=preload("watch.gd")
 const Errands=preload("errands.gd")
+# One lattice step for each of the four drawn walls. The art is placed by
+# the wall, G.side(step), never by the lattice step itself.
+const WALL_STEPS:=[G.FAN[0],G.FAN[2],G.FAN[4],G.FAN[5]]
 
 func range_marks(n:int) -> void:
 	# Check the actual tip on each ring on contact, including the bull.
@@ -28,7 +31,8 @@ func check_exit(sim,cell:int) -> int:
 	var bow:bool=sheet==Archery
 	var span:float=sim.work_seconds(b)
 	var sill:=G.pos(cell)+Drill.Doors.entry(sim.s,cell)
-	var p:=G.pos(cell)+Craft.station("barracks",sim.s.culture,b.facing,18,sheet.LEAVING-1,b)
+	var side:=G.side(b.facing,0)
+	var p:=G.pos(cell)+Craft.station("barracks",sim.s.culture,side,18,sheet.LEAVING-1,b)
 	var steps:=0
 	var inside:=0
 	for i in range(18*60,22*60+1):
@@ -46,7 +50,7 @@ func check_exit(sim,cell:int) -> int:
 	for j in 2:
 		var member:Dictionary=sim.s.people[identities[j]]
 		var role:=Errands.role("barracks",j,Errands.Workers.SHOP)
-		assert(G.pos(cell)+Craft.station("barracks",sim.s.culture,b.facing,role,1,b)==Errands.locate(sim.s,member,0.))
+		assert(G.pos(cell)+Craft.station("barracks",sim.s.culture,side,role,1,b)==Errands.locate(sim.s,member,0.))
 	var heard:=[]
 	for k in 220:
 		var old:float=b.progress
@@ -60,7 +64,7 @@ func check_exit(sim,cell:int) -> int:
 		var pin:Vector2=Pen.Measurements.TARGETS[sim.s.culture]
 		if id=="bow":pin=sheet.LINE+sheet.RELEASE
 		if id=="shield":pin=sheet.LINE+sheet.IMPACT
-		assert(Sound.source_point(sim,cell,id)==G.pos(cell)+pin*Craft.axis("barracks",sim.s.culture,b.facing))
+		assert(Sound.source_point(sim,cell,id)==G.pos(cell)+pin*Craft.axis("barracks",sim.s.culture,side))
 	if bow:
 		assert(heard.size()==12)
 		for index in 6:assert(heard.slice(index*2,index*2+2)==["bow","straw"])
@@ -80,7 +84,7 @@ func run() -> void:
 			var i:=visit%4
 			var sim=game.Sim.new()
 			sim.begin(144,"village",n)
-			var cell:=Shift.fit(sim,"barracks",G.STEPS[i],"longbow" if visit>=4 else "sword")
+			var cell:=Shift.fit(sim,"barracks",WALL_STEPS[i],"longbow" if visit>=4 else "sword")
 			var b:Dictionary=sim.s.sites[cell]
 			var sheet=Craft.training(b)
 			var label:="%s-%d-%d"%["range" if visit>=4 else "drill",n,i]
@@ -89,8 +93,10 @@ func run() -> void:
 			game.set_speed(0)
 			game.hidden_ui=true
 			game.selected=cell
-			var axis:=Pen.direction(n,b.kind,b.facing)
-			assert(Craft.axis("barracks",n,b.facing)==axis)
+			var side:=G.side(b.facing,0)
+			assert(side==G.AXES[i])
+			var axis:=Pen.direction(n,b.kind,side)
+			assert(Craft.axis("barracks",n,side)==axis)
 			for stage in [0,3,sheet.CUES.size()-1]:
 				var instant:float=sheet.CUES[stage][1]
 				b.progress=sim.work_seconds(b)*instant
@@ -100,7 +106,7 @@ func run() -> void:
 				var pose:=Craft.source("barracks",0,instant)
 				for role in [11,18]:
 					var key:=Vector3i(cell,role,Errands.Workers.SHOP)
-					assert(feet[key]==G.pos(cell)+Craft.station("barracks",n,b.facing,role,pose,b))
+					assert(feet[key]==G.pos(cell)+Craft.station("barracks",n,side,role,pose,b))
 				for id in b.crew:assert(not game.world.life.walkers.has(id))
 			b.progress=21.52
 			await frame(label+"-walk")

@@ -4,12 +4,20 @@ const Shift=preload("../tests/shift.gd")
 const Craft=preload("craft.gd")
 const Voices=preload("../audio/work.gd")
 
+# The prepared village has streets through the old plots. Take the
+# nearest legal one around it, in a fixed order.
+func near(sim,around:int,kind:String) -> int:
+	for plot in G.near(around,4.):
+		if sim.can_build(plot,kind)=="":return plot
+	assert(false,kind+" plot missing")
+	return -1
+
 func run() -> void:
 	start()
 	for i in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",i)
-		var cell:=G.at(2,2)
+		var cell:=near(sim,G.at(2,2),"stall")
 		assert(sim.build(cell,"stall")=="")
 		for t in 950:
 			sim.advance()
@@ -19,7 +27,7 @@ func run() -> void:
 		var item: String=["board","fish","log","stone"][i]
 		# Exchange grain for planks, then open a second fishing post.
 		if item=="fish":
-			assert(sim.build(G.at(4,2),"pier")=="")
+			assert(sim.build(near(sim,G.at(4,2),"pier"),"pier")=="")
 			assert(sim.Surplus.list_goods(sim,cell,"grain",4)=="")
 			assert(Shift.until(sim,func():return b.output==1,2600))
 			assert(sim.Surplus.list_goods(sim,cell,"",4)=="")

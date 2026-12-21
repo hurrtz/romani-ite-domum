@@ -75,7 +75,7 @@ func compare(kinds:Array) -> void:
 			for i in 4:
 				var sim=game.Sim.new()
 				sim.begin(144,"village",n)
-				var step:int=G.STEPS[i]
+				var step:int=[G.FAN[0],G.FAN[2],G.FAN[4],G.FAN[5]][i]
 				var cell:=Shift.fit(sim,kind,step)
 				var b:Dictionary=sim.s.sites[cell]
 				var label:="%s-%d-%d"%[kind,n,i]

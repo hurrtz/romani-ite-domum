@@ -24,14 +24,24 @@ func trace(s: Dictionary, p: Dictionary, previous: Dictionary) -> void:
 	else:
 		previous[p.id]=prev
 
+# The slope at (-2,2) only takes small buildings under Settlers II rules
+# and garrisons stand four edges from the Hall: use the nearest legal plot.
+func nearest(sim,around:int,kind:String) -> int:
+	var best:=-1
+	for plot in G.near(around,6.):
+		if sim.can_build(plot,kind)!="":continue
+		if best<0 or G.distance_squared(plot,around)<G.distance_squared(best,around) or (G.distance_squared(plot,around)==G.distance_squared(best,around) and plot<best):best=plot
+	assert(best>=0,kind)
+	return best
+
 func run() -> void:
 	start()
 	for c in 4:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",c)
 		sim.s.sites[sim.of_kind("terrace")].paused=true
-		var site:=G.at(-2,2)
 		var kind:String=["well","brew","factor","citadel"][c]
+		var site:=nearest(sim,G.at(-2,2),kind)
 		assert(sim.build(site,kind)=="")
 		var here:Dictionary=sim.s.sites[site]
 		here.stock=sim.Book.COST[kind].duplicate()

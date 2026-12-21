@@ -26,7 +26,8 @@ func run() -> void:
 		var sim=game.Sim.new()
 		sim.begin(144,"village",n)
 		var cell: int=-1
-		for plot in G.near(G.HOME,4.):
+		# Military buildings stand at least four edges from the Hall.
+		for plot in G.near(G.HOME,6.):
 			if sim.can_build(plot,"fort",true,G.STEPS[n]):continue
 			cell=plot
 			break

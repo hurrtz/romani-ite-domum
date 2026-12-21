@@ -23,12 +23,14 @@ func _init() -> void:
 					assert(pose==(prev+1)%8)
 					changes+=1
 				prev=pose
-			var distance:=G.HALF.x*sqrt(2.)*3.
+			var distance:=G.EDGE*3.
 			var span:=distance*8./changes
 			assert(span>=36. and span<=40.,str([direction,bearing,span]))
 	var rate:=preload("../island.gd").GAME_SECONDS_PER_SECOND
-	var speed:=G.HALF.x*sqrt(2.)*1.6*Sim.Relay.SPEED*rate/(10.*sim.STEP)
-	assert(absf(speed-65.4)<.3)
+	# An edge is 64 ground pixels on the equilateral lattice (90.5 on the
+	# former square one), so the same pace covers fewer pixels.
+	var speed:=G.EDGE*1.6*Sim.Relay.SPEED*rate/(10.*sim.STEP)
+	assert(absf(speed-46.2)<.3,str(speed))
 	for culture in Life.Pen.PEOPLE.size():
 		sim.s.culture=culture
 		for slot in Life.Pen.PORTERS.size():
@@ -40,7 +42,7 @@ func _init() -> void:
 				var pixels:=48 if slot%2==0 else 52
 				expected=pixels*Life.Pen.Frames.scale(null)/2.
 			assert(Life.Haul.Way.cycle(culture,Life.Pen.PORTERS[slot])==expected)
-			var ground:=G.HALF.x*sqrt(2.)*3.
+			var ground:=G.EDGE*3.
 			for direction in [-1,1]:
 				hand.velocity=.1*direction
 				for bearing in 4:

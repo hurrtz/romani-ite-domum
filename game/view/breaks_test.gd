@@ -9,7 +9,7 @@ func run() -> void:
 	for n in 4:
 		var sim = game.Sim.new()
 		sim.begin(144,"shore",n)
-		assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
+		assert(sim.pave(G.at(0,1),G.at(-3,1))=="")
 		var flag:=G.at(-3,1)
 		for b in sim.s.sites.values(): b.paused=true
 		var road: Dictionary=sim.s.carriers[sim.Posts.at(sim,G.at(-2,1))]

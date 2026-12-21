@@ -10,12 +10,14 @@ func run() -> void:
 		town.begin(144,"village",i)
 		var hall:Dictionary=town.s.sites[G.HOME]
 		var side:int=hall.facing
+		side=G.side(side,0)
 		var bounds:=Pen.silhouette("hall",i,side)
 		var sill:=Door.entry(town.s,G.HOME)
 		var flag:=G.pos(town.front(G.HOME))
 		print(i,"  ",bounds,"  ",sill,"  ",flag)
 		assert(bounds.size.x>=150. and bounds.size.y>=160. and bounds.has_point(sill))
-		assert(sill.x*flag.x>0 and sill.y>0 and sill.distance_to(flag)>14.)
+		# The flag is one 64 pixel edge away now, just outside the drawn door.
+		assert(sill.x*flag.x>0 and sill.y>0 and flag.length()>sill.length() and sill.distance_to(flag)>4.)
 		assert(town.s.sites.has(G.HOME) and hall.stock)
 		game.replace_game(town,game.HOME_CAMERA,game.DEFAULT_ZOOM)
 		game.set_speed(0)

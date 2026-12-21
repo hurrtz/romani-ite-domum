@@ -7,15 +7,18 @@ const March = preload("march.gd")
 func run() -> void:
 	start()
 	# Play five shorthanded games, then send a pair to force a fifth round.
-	var pair := Partner.meet(game.sim,0,1)
+	# Garrisons keep four edges from the Hall under Settlers II rules, so
+	# only the reach of a citadel brings the second-tier hosts in range
+	# from the starting shore.
+	var pair := Partner.meet(game.sim,0,1,"citadel")
 	Partner.ally(game.sim,pair)
 	for i in 5:
 		begin(pair,"games",1)
 		home("rematch")
 	begin(pair,"games",2)
 	await check("rematch",pair.cell,[15,40,64,90,111])
-	assert(game.sim.s.mission.rounds==[false,true,false,true,true])
-	home("medal")
+	assert(game.sim.s.mission.rounds==[false,true,true,false,false],str(game.sim.s.mission.rounds))
+	home("rematch")
 	# A mixed team of six against the strongest available hosts. On a
 	# Celtic island the third neighbour is the Fjord village, whose third
 	# order brings an extra mule.
@@ -27,7 +30,7 @@ func run() -> void:
 	begin(pair,"games",6)
 	assert(Party.opponent(pair.place,"games")==20)
 	await check("festival",pair.cell,[2,14,24,39,55,66])
-	assert(game.sim.s.mission.rounds==[true,true,true])
+	assert(game.sim.s.mission.rounds==[true,true,true],str(game.sim.s.mission.rounds))
 	home("medal")
 	pair.place = game.sim.s.landmarks[pair.cell]
 	for i in 2:
