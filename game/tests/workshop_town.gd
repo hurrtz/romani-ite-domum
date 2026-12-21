@@ -23,17 +23,11 @@ static func plan(town) -> void:
 	var lodge:Dictionary=town.s.sites[town.of_kind("lodge")]
 	var paused:bool=lodge.paused
 	lodge.paused=true
-	Shift.survey(town,G.at(-3,-4))
+	assert(Shift.seam(town,"mine",G.at(-3,-4))>=0)
 	lodge.paused=paused
-	for road in [[-1,1,-1,-2],[-1,-2,-4,-2],[3,1,3,-3],[1,3,-2,3],[1,3,4,3],
-		[-4,-2,-4,-4],[-4,-2,-5,0],[3,3,3,5],[3,5,2,6],[2,6,-1,6],[-1,6,-1,5],[-1,5,-3,5],[-3,5,-4,4]]:
-		var result: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
-		assert(result.is_empty())
-	for entry in ORDERS:
-		var cell := G.at(entry[0],entry[1])
-		entrance(town,cell)
-		var reason: String = town.build(cell,entry[2])
-		assert(reason.is_empty(),"%s at %s, %s" % [entry[2],G.offset(cell),reason])
+	# The old square-grid streets are gone: under the Settlers II rules a
+	# road starts at a flag, so every order gets its automatic spur instead.
+	develop(town,ORDERS)
 
 const HARVEST := [
 	[6,4,"saltern"], [6,9,"press"], [2,7,"claypit"], [3,7,"potter"],
@@ -49,34 +43,21 @@ static func western_quarry(town) -> void:
 	# Two more granite faces on the western ridge pay for the expansion.
 	# This workshop only needs logs, even after the first cut runs out.
 	develop(town,[[-3,4,"quarry"]])
-	town.s.sites[G.at(-3,4)].priority=true
+	town.s.sites[lot(town,-3,4)].priority=true
 
-const FORGE_ROADS:=[[-4,-4,-7,-4],[-7,-4,-7,-2],[-7,-3,-9,-3],[-9,-3,-10,-3],[-10,-3,-10,0]]
 const FORGES:=[[-11,-2,"armourer"],[-11,-1,"swordsmith"],[-11,0,"shieldmaker"],[-9,0,"cordwainer"]]
 
+# The forges get automatic spurs; the old square-grid cart track is gone.
 static func armoury(town) -> void:
-	for row in FORGE_ROADS:
-		var why:String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
-		assert(not why,str([row,why]))
 	develop(town,FORGES)
 
 static func southern_road(town) -> void:
 	if town.of_kind("armourer")<0:armoury(town)
 
 	western_quarry(town)
-	# Leave the cache at (5,9) undisturbed. Some larger settlements already have this street.
-	if not town.s.roads.has(G.at(5,6)):
-		var link: String = town.pave(G.at(3,6),G.at(5,6))
-		assert(link.is_empty(),link)
-	# Approach the cider press from the west, leaving the dairy street clear.
-	assert(town.pave(G.at(5,6),G.at(5,8))=="")
+	# Every workshop gets its automatic spur to the nearest flag. The old
+	# square-grid streets to the south and west cannot start at a flag now.
 	develop(town,HARVEST)
-	# Continue the cart track past the western watch instead of filling the
-	# single pass between the outcrop and the south-western landing.
-	var junction:=5 if town.s.roads.has(G.at(-4,5)) else 4
-	for road in [[-4,junction,-8,5],[-7,5,-7,2],[-8,4,-8,5],[-8,5,-8,6]]:
-		var link: String = town.pave(G.at(road[0],road[1]),G.at(road[2],road[3]))
-		assert(link=="",link)
 	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
 		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
 		[-9,6,"joiner"],[-7,7,"quartermaster"]])
@@ -87,16 +68,93 @@ static func southern_road(town) -> void:
 	for kind in ["toolwright","bowyer"]:town.s.sites[town.of_kind(kind)].priority=true
 
 # On a busy street this player explicitly chooses the nearest entrance.
-# Leave through roads alone where no door or branch needs a stop.
+# Leave through roads alone where no door or branch needs a stop. A flag
+# only goes where the Settlers II spacing rule allows one.
 static func entrance(town, cell: int) -> void:
 	if town.connected(cell): return
 	for d in G.STEPS:
-		if town.linked.has(cell+d) and town.s.roads.has(cell+d):
+		if town.linked.has(cell+d) and town.s.roads.has(cell+d) and town.flag_issue(cell+d)=="":
 			assert(town.add_flag(cell+d)=="")
 			return
-	if town.spur(cell).is_empty():
-		var flag: int=town.branch_point(cell)
-		if flag>=0: assert(town.add_flag(flag)=="")
+	Shift.reach(town,cell)
+
+# Where the order planned for (x, y) actually stands, or that point.
+static func lot(town, x: int, y: int) -> int:
+	return town.get_meta("lots",{}).get(Vector2i(x,y),G.at(x,y))
+
+# The layout names its old square-grid addresses. Under the Settlers II
+# rules a player takes that plot if it is legal, otherwise the nearest
+# legal plot with a road or a branch flag: fewest hops, counting two more
+# for each size class the plot could hold beyond this building's, so small
+# buildings leave the scarce medium plots free. Ties take the lowest index.
+static func choose(town, kind: String, target: int, facing:=0) -> int:
+	if kind in town.Geology.MINES:return Shift.seam(town,kind,target)
+	var size:int=town.Blueprint.size_of(kind)
+	var best:=-1
+	var cost:=INF
+	for cell in town.open_land:
+		var hops:=G.hops(cell,target)
+		if hops>cost:continue
+		if town.can_build(cell,kind,false,facing)!="":continue
+		var c:=hops+2*maxi(0,mini(town.capacity(cell),town.Blueprint.Size.LARGE)-size)
+		if c>cost or (c==cost and cell>best):continue
+		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
+		best=cell
+		cost=c
+	return best
+
+# A full district grows by a military building, as in Settlers II. Its
+# reach does not depend on its size, so one sentry in a watch post (or a
+# picket where no medium plot is left) claims the most land per guard.
+# Take the plot nearest the target that claims new land; wait for the sentry.
+static func claim(town, target: int) -> bool:
+	var best:=INF
+	var site:=-1
+	var kind:=""
+	for cell in town.open_land:
+		for k in ["post","picket"]:
+			if town.can_build(cell,k,false)!="":continue
+			if not town.spur(cell) and Shift.branch(town,cell)<0:continue
+			var gain:=0
+			for n in G.near(cell,town.Book.GARRISONS[k].reach):
+				if town.s.land.get(n)=="" and not town.territory.has(n):gain+=1
+			if gain<3:continue
+			var score:=G.distance(cell,target)-gain/10.0
+			if score<best:
+				best=score
+				site=cell
+				kind=k
+			break
+	if site<0:return false
+	Shift.reach(town,site)
+	assert(town.build(site,kind)=="")
+	var b:Dictionary=town.s.sites[site]
+	b.priority=true
+	var ok:=Shift.until(town,func():return b.ready and not town.Garrison.roster(town.s,site).is_empty(),6000)
+	b.priority=false
+	if ok and b.beds>1:assert(town.Garrison.set_staff(town,site,1)=="")
+	return ok
+
+static func develop(town, lots: Array) -> void:
+	var placed:Dictionary=town.get_meta("lots",{})
+	for row in lots:
+		var target := G.at(row[0], row[1])
+		# A hunter or forester can be crossing the lot when the order
+		# arrives. Let that round trip finish under the normal placement rule.
+		for i in 480:
+			if town.can_build(target,row[2])!="Wait for the worker to return":break
+			town.advance()
+		# An optional fourth entry names the door's side.
+		var facing:int=row[3] if row.size()>3 else 0
+		var cell:=choose(town,row[2],target,facing)
+		while cell<0:
+			assert(claim(town,target),"No room for %s near %s" % [row[2],G.offset(target)])
+			cell=choose(town,row[2],target,facing)
+		entrance(town,cell)
+		var why: String = town.build(cell,row[2],true,facing)
+		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])
+		placed[Vector2i(row[0],row[1])]=cell
+	town.set_meta("lots",placed)
 
 static func tools(town, _guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
@@ -118,22 +176,6 @@ static func tools(town, _guards:=4, sampled:=false) -> void:
 			s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
 
-static func develop(town, lots: Array) -> void:
-	for row in lots:
-		var cell := G.at(row[0], row[1])
-		entrance(town,cell)
-		# A hunter or forester can be crossing the lot when the order
-		# arrives. Let that round trip finish under the normal placement rule.
-		for i in 480:
-			if town.can_build(cell,row[2])!="Wait for the worker to return":break
-			town.advance()
-		var why: String = town.build(cell,row[2])
-		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])
-
-const NORTH_ROADS:=[
-	[-4,-4,-4,-7], [-4,-7,-4,-9], [-4,-9,-2,-9],
-	[-4,-7,-6,-7], [-4,-9,-5,-9], [-3,-6,-2,-7]
-]
 const NORTH:=[
 	[-3,-7,"terrace"], [-6,-10,"reedbed"],
 	[-5,-10,"papermill"], [-2,-10,"printer"], [-3,-11,"inkworks"],
@@ -170,8 +212,8 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	# Keep the far western trades covered. Freeze the other requests
 	# before transferring one spare guard to the new northern watch.
 	var relief:=-1
-	for site in [G.at(4,4),G.at(4,-1),G.at(-5,1)]:
-		if not s.sites[site].has("beds"):continue
+	for site in [lot(town,4,4),lot(town,4,-1),lot(town,-5,1)]:
+		if not s.sites.has(site) or not s.sites[site].has("beds"):continue
 		var staff:int=watch.roster(s,site).size()
 		assert(watch.set_staff(town,site,staff)=="")
 		if relief<0 and staff>1 and not watch.staffing_problem(town,site,staff-1):relief=site
@@ -183,20 +225,23 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 		town.advance()
 		if not s.sites.has(fort) and not s.get("burns",{}).has(fort):break
 	assert(not s.sites.has(fort) and not s.get("burns",{}).has(fort))
-	develop(town,[[-3,-4,"fort"]])
+	var spot:=Vector2i(G.offset(fort))
+	develop(town,[[spot.x,spot.y,"fort"]])
+	fort=lot(town,spot.x,spot.y)
 	s.sites[fort].priority=true
-	var first:=G.at(-10,-10) # Beyond even a fully staffed northern citadel.
+	# The nearest open land beyond the border that the fort's first sentry claims.
+	var first:=-1
+	for n in G.near(fort,watch.radius("fort",1)):
+		if s.land.get(n)=="" and not town.territory.has(n) and (first<0 or G.distance(n,fort)<G.distance(first,fort)):first=n
+	assert(first>=0)
 	for i in 6500:
 		assert(not town.territory.has(first))
 		town.advance()
 		if watch.roster(s,fort):break
 	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
 	s.sites[fort].priority=false
-	for row in NORTH_ROADS:
-		var why: String=town.pave(G.at(row[0],row[1]),G.at(row[2],row[3]))
-		assert(not why,str([row,why]))
-	Shift.survey(town,G.at(-6,-3))
-	Shift.survey(town,G.at(-6,-8))
+	# Automatic spurs replace the old northern streets, and each mine
+	# order sends the geologist to the nearest seams of its ore.
 	develop(town,[[-6,-3,"mine"]])
 	develop(town,NORTH)
 	# A peaceful settlement leaves the treasure on the ridge undisturbed.

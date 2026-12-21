@@ -83,7 +83,8 @@ func run() -> void:
 			assert(narrate.event.begins_with("homeward") and narrate.speaker==sim.Residents.name_of(sim.s,id))
 			greetings+=1
 	sim.begin(144,"shore",2)
-	var plot:=G.at(-2,2)
+	# A citadel stands at least four hops from the Hall on level ground.
+	var plot:=G.at(4,2)
 	assert(sim.build(plot,"citadel")=="")
 	var b:Dictionary=sim.s.sites[plot]
 	assert(Shift.until(sim,func():return b.progress>0,300))

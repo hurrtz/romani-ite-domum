@@ -15,6 +15,7 @@ func _init() -> void:
 	for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=true
 	Layout.develop(sim,[[4,4,"post"],[-2,6,"house"],[-5,1,"fort"]])
 	var expanded := false
+	var terrace := -1
 	assert(sim.can_build(Town.G.at(4,2),"market") != "")
 	var complete := false
 	var feast := false
@@ -26,11 +27,14 @@ func _init() -> void:
 		Layout.tools(sim)
 		# Secure the iron miner's pick before a second stonecutter
 		# can spend it. The toolsmith needs iron to supply another.
-		if not expanded and sim.s.made.has("ore") and sim.territory.has_all([Town.G.at(6,9),Town.G.at(-5,5),Town.G.at(-9,6)]):
+		# Wait for the watch post and the fort to be manned before the
+		# southern expansion (their positions follow the Settlers II rules).
+		if not expanded and sim.s.made.has("ore") and [Layout.lot(sim,4,4),Layout.lot(sim,-5,1)].all(func(c):return not Town.Garrison.roster(sim.s,c).is_empty()):
 			Layout.develop(sim,[[-1,7,"court"]])
 			Layout.southern_road(sim)
 			for kind in ["curer","quartermaster"]:sim.s.sites[sim.of_kind(kind)].priority=true
 			Layout.develop(sim,[[-3,6,"terrace"]])
+			terrace=Layout.lot(sim,-3,6)
 			for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=false
 			expanded = true
 		if sim.s.feast_until > sim.s.tick:
@@ -46,15 +50,15 @@ func _init() -> void:
 			continue
 		if not sim.s.get("rigged",0) or sim.count("terrace")<2:
 			continue
-		var families := sim.servings(sim.s.sites[Town.G.at(-3,6)],sim.s.tick)
+		var families := sim.servings(sim.s.sites[terrace],sim.s.tick)
 		if sim.s.sites[sim.of_kind("quartermaster")].output<10:continue
 		# Once the ten provisions have gone out, give the remote terrace
 		# first choice at supper until three families eat together.
 		sim.s.sites[sim.of_kind("quartermaster")].priority=false
-		sim.s.sites[Town.G.at(-3,6)].priority=true
+		sim.s.sites[terrace].priority=true
 		if families==3:
 			print("Three households served after %d district steps" % (tick+1))
-			sim.s.sites[Town.G.at(-3,6)].priority=false
+			sim.s.sites[terrace].priority=false
 			complete = true
 			break
 	for cell in sim.s.sites:

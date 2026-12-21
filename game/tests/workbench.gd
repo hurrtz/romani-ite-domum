@@ -8,7 +8,8 @@ const Sounds=preload("../audio/work.gd")
 
 func operating(sim,cell:int,site:Dictionary) -> void:
 	var culture:int=sim.s.culture
-	var step:int=site.facing
+	# Six doors share the four drawn walls of the artwork.
+	var step:int=G.side(site.facing,0)
 	for citizen in site.crew:
 		var resident:Dictionary=sim.s.people[citizen]
 		var role:=Errands.role(site.kind,resident.seat,Errands.Workers.SHOP)
@@ -89,7 +90,7 @@ func compare(kinds:Array) -> void:
 				if DisplayServer.get_name()!="headless":
 					var index:int=Craft.source(kind,n,instant)%Craft.YARDS[kind].PER_BANK
 					for id in Craft.YARDS[kind].CAST:
-						var point:=G.pos(cell)+Craft.station(kind,n,step,id,index)
+						var point:=G.pos(cell)+Craft.station(kind,n,G.side(step,0),id,index)
 						var key:=Vector3i(cell,id,Errands.Workers.SHOP)
 						assert(game.world.life.staff.feet[key]==point)
 				if i==n:

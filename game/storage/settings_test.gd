@@ -12,7 +12,7 @@ func _init() -> void:
 	var restored := Sim.new()
 	var disk := Disk.new()
 	town.begin(144,"race")
-	var hunter := G.at(-2,2)
+	var hunter := G.at(-2,3)
 	assert(town.build(hunter,"hunter")=="")
 	for i in 2500:
 		town.advance()

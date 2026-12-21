@@ -11,6 +11,7 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	var source := G.at(-3,0)
+	assert(sim.add_flag(G.at(-3,1))=="")
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")
 	sim.put(source,"lodge",true)
 	for b in sim.s.sites.values(): b.paused=true

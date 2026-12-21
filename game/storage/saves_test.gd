@@ -10,7 +10,7 @@ func _init() -> void:
 	var disk := Saves.new(folder)
 	var sim := Sim.new()
 	sim.start()
-	assert(sim.build(G.at(-2,2), "saw") == "")
+	assert(sim.build(G.at(1,2), "saw") == "")
 	for i in range(71):
 		sim.advance()
 	assert(sim.s.freight.values().any(func(p): return p.aboard))

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
+const Shift = preload("shift.gd")
 const BUILD_ORDER := ["lodge","saw","quarry","mill","house","farm","oven","house","fold","loom","house","pier","house"]
 
 # Begin the stress run at the same milestone even if labour times change.
@@ -19,7 +20,7 @@ static func frontier(town) -> int:
 	for cell in town.open_land:
 		if G.offset(cell).length()<5 or town.can_build(cell,"post",false)!="":
 			continue
-		if not town.spur(cell) and town.branch_point(cell)<0:
+		if not town.spur(cell) and Shift.branch(town,cell)<0:
 			continue
 		var score := 0
 		for near in G.near(cell,5.7):
@@ -37,20 +38,22 @@ static func avenue(town) -> void:
 	var chosen:=-1
 	for cell in town.open_land:
 		if town.s.roads.has(cell) or town.spur(cell): continue
-		var point: int=town.branch_point(cell)
+		var point: int=Shift.branch(town,cell)
 		if point<0: continue
 		var span:=G.offset(cell).distance_squared_to(G.offset(point))
 		if span>most:
 			chosen=point
 			most=span
 	if chosen>=0: assert(town.add_flag(chosen)=="")
-	var longest := []
+	# Roads start at a flag, so lay the longest spur outward from the
+	# street. Skip a spur whose far end cannot take a flag.
+	var spurs := []
 	for cell in town.open_land:
 		var spur: Array = town.spur(cell)
-		if spur.size()>longest.size():
-			longest = spur
-	if longest.size()>3:
-		assert(town.pave(longest.front(),longest.back())=="")
+		if spur.size()>3:spurs.append(spur)
+	spurs.sort_custom(func(a,b):return a.size()>b.size() or (a.size()==b.size() and a.front()<b.front()))
+	for spur in spurs:
+		if town.pave(spur.back(),spur.front())=="":break
 
 # Expand a finished racing village through ordinary site and road commands.
 static func expand(race) -> void:
@@ -79,10 +82,15 @@ static func expand(race) -> void:
 				continue
 			if town.can_build(cell,kind,false)!="":continue
 			if not town.spur(cell):
-				var point: int=town.branch_point(cell)
+				var point: int=Shift.branch(town,cell)
 				if point<0:continue
 				assert(town.add_flag(point)=="")
 			if town.build(cell,kind) == "":
 				break
 		for j in 340:
 			race.advance()
+		# One sentry holds a post's border; send the second to the next post.
+		for cell in town.s.sites:
+			var post:Dictionary=town.s.sites[cell]
+			if post.kind=="post" and post.ready and town.Garrison.roster(town.s,cell).size()>1:
+				assert(town.Garrison.set_staff(town,cell,1)=="")

@@ -7,9 +7,11 @@ const G=Town.G
 func tanned() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
-	# All sales start and end at the Hall. Put the exchange beside it
-	# so the pair need not queue behind water on the eastern street.
-	Layout.develop(sim,[[-2,2,"hunter"],[0,2,"house"],[0,4,"house"],[2,2,"house"],[2,0,"well"],[-2,0,"tanner"],[-1,0,"stall"]])
+	# All sales start and end at the Hall. No building may stand beside it
+	# now, so the exchange shares the Hall's own flag from (1, 2), and the
+	# pair need not queue behind water on the eastern street.
+	Layout.develop(sim,[[-2,3,"hunter"],[0,4,"house"],[-1,-2,"house"],[2,5,"house"],[-2,-1,"well"],[4,2,"tanner"],[1,2,"stall",-G.SIDE-1]])
+	assert(sim.front(sim.of_kind("stall"))==sim.front(G.HOME))
 	var exchange:=sim.of_kind("stall")
 	var tannery:=sim.of_kind("tanner")
 	var s:=sim.s
@@ -51,7 +53,8 @@ func _init() -> void:
 			assert(sim.producing(hut) and sim.total_stock().hide==sim.s.made.hide)
 			before=sim.s.made.hide
 			grain=sim.total_stock().grain-sim.s.made.get("grain",0)
-			assert(sim.build(stall,"stall")=="")
+			Layout.develop(sim,[[2,0,"stall"]])
+			stall=Layout.lot(sim,2,0)
 			print("Hunting with ",sim.amount(G.HOME,"hide")," hides at the Hall after ",tick/10.0," s")
 			continue
 		var b: Dictionary=sim.s.sites[stall]

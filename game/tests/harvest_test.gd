@@ -9,10 +9,11 @@ const Book = Town.Book
 func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
-	assert(not G.coast(sim.s.land,G.at(2,0)))
+	# (1, 2) is an open inland medium plot; (6, 3) is dry ground beside the shore.
+	assert(not G.coast(sim.s.land,G.at(1,2)))
 	for kind in ["saltern","sandpit"]:
-		assert(sim.can_build(G.at(2,0),kind)=="Choose a plot beside the sea")
-		assert(sim.can_build(G.at(4,2),kind)=="")
+		assert(sim.can_build(G.at(1,2),kind)=="Choose a plot beside the sea")
+		assert(sim.can_build(G.at(6,3),kind)=="")
 	Layout.develop(sim,Layout.GARDEN)
 	for tick in 10000:
 		sim.advance()
@@ -30,5 +31,5 @@ func _init() -> void:
 	assert(not sim.s.has("shells"))
 	var disk := Disk.new()
 	assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
-	print("PASS domestic cider and meals without imports or expansion after %.1f s" % (sim.s.tick*sim.STEP))
+	print("PASS domestic cider and meals without imports (pickets claim room) after %.1f s" % (sim.s.tick*sim.STEP))
 	quit()

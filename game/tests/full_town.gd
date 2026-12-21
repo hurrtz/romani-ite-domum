@@ -36,7 +36,7 @@ static func play(origin: int) -> RefCounted:
 			assert(sim.s.report.result != "defeat")
 			assert(disk.valid({"version":disk.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
 		# The last party can return while the eleventh recruit is still training.
-		if sim.s.has("united_tick") and sim.s.ribbon and sim.s.sites[Plan.CAMP].output >= 11:
+		if sim.s.has("united_tick") and sim.s.ribbon and sim.s.sites[Plan.site(sim,Plan.CAMP)].output >= 11:
 			break
 	if not sim.s.has("united_tick") or not sim.s.ribbon:
 		print(sim.s.mission," guard count ",sim.s.guards.size()," stage ",stage)
@@ -48,7 +48,7 @@ static func play(origin: int) -> RefCounted:
 	# The same veteran can now march from a nearby post twice.
 	assert(victories.values().reduce(func(a,b):return a+b,0)==7)
 	for id in sim.s.guards.size():assert(sim.s.guards[id].wins==victories.get(id,0))
-	assert(sim.s.sites[Plan.CAMP].output >= 11 and sim.s.guards.size()>=16)
+	assert(sim.s.sites[Plan.site(sim,Plan.CAMP)].output >= 11 and sim.s.guards.size()>=16)
 	assert(sim.manifest_limit() == 7+3*15+2)
 	# The home community and the three neighbours on this island.
 	for culture in sim.Fair.guests(sim.s):
@@ -66,7 +66,7 @@ static func run_trades(sim) -> void:
 	var ships: int = s.orders
 	var market: int = s.contracts
 	var ledger: Array = s.landmarks.keys()
-	s.sites[Plan.CAMP].paused=true
+	s.sites[Plan.site(sim,Plan.CAMP)].paused=true
 	Plan.Layout.southern_road(sim)
 	# Reserve the first cuts for preserving, before the fifteen households
 	# order all of the hunter's meat or the salting house's output.
@@ -76,10 +76,10 @@ static func run_trades(sim) -> void:
 	assert(sim.order_menu(inn,true)=="")
 	for round_index in 3:
 		if round_index==1:
-			visit(sim,ledger[1],Plan.WEST,true,start+TRADE_TICKS)
+			visit(sim,ledger[1],Plan.site(sim,Plan.WEST),true,start+TRADE_TICKS)
 		for index in 3:
 			var cell: int = ledger[1+index*2]
-			var post: int = [Plan.WEST,Plan.NORTH,Plan.SOUTH][index]
+			var post: int = Plan.site(sim,[Plan.WEST,Plan.NORTH,Plan.SOUTH][index])
 			visit(sim,cell,post,false,start+TRADE_TICKS)
 			assert(s.landmarks[cell].trades==round_index+1)
 	assert(s.landmarks[ledger[1]].medals==1)

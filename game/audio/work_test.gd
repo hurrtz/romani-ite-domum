@@ -136,7 +136,7 @@ func run() -> void:
 		trips+=beats
 	assert(frame_hits>=150 and heard.has_all(["hammer","mallet","strain","sill","winch","rake"]))
 	print("%d pulley cues and %d frame cues, both hammer strokes stop while carrying"%[trips,frame_hits])
-	var next := G.at(-2,2)
+	var next := G.at(1,2)
 	assert(sim.build(next,"saw")=="")
 	var played := []
 	for i in 1500:

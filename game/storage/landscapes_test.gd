@@ -3,8 +3,9 @@ extends SceneTree
 const Sim = preload("../core/voyage.gd")
 const Story = Sim.Lanterns
 const Disk = preload("saves.gd")
-# Hash the ordered playable plots of every pre-landscape chapter in 0.12.0.
-const MEADOW := [4260292328,169842240,1402225476,58812787,335394369]
+# Hash the ordered playable plots of every pre-landscape chapter. Renewed
+# for the equilateral Settlers II lattice (0.12.0 coasts were square-grid).
+const MEADOW := [43380241,3707429149,1880131407,286345744,1255632429]
 
 func envelope(s: Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}

@@ -20,10 +20,14 @@ func reject(s: Dictionary, keys: Array, value) -> void:
 func _init() -> void:
 	var town:=Sim.new()
 	town.begin(144,"race")
-	assert(town.add_flag(G.at(-2,1))=="")
-	assert(town.build(G.at(-2,2),"saw")=="")
-	assert(town.build(G.at(0,2),"well")=="")
-	assert(town.build(G.at(0,3),"house")=="")
+	# The main street already has flags every two edges, so the player's
+	# flag starts a new two-edge road down to the pier street.
+	var flag:=G.at(4,3)
+	assert(town.add_flag(flag)=="")
+	assert(town.pave(flag,G.at(4,1))=="")
+	assert(town.build(G.at(1,2),"saw")=="")
+	assert(town.build(G.at(0,4),"well")=="")
+	assert(town.build(G.at(-2,3),"house")=="")
 	var s:=town.s
 	var home:=town.of_kind("terrace")
 	var id: int=s.sites[home].family[0]
@@ -41,7 +45,7 @@ func _init() -> void:
 	reject(s,["opponent","posts"],{})
 	var road:=-1
 	var step:=-1
-	for index in town.sections.ends[G.at(-2,1)]:
+	for index in town.sections.ends[flag]:
 		if Sim.Posts.road(s,s.carriers[index]): road=index
 	for index in s.carriers.size():
 		if not Sim.Posts.road(s,s.carriers[index]): step=index
@@ -58,7 +62,7 @@ func _init() -> void:
 	reject(s,["mules",1,"phase"],"carry")
 	reject(s,["mules",1,"home"],home)
 	reject(s,["cuts"],{G.HOME:true})
-	reject(s,["cuts"],{G.at(-2,1):false})
+	reject(s,["cuts"],{flag:false})
 	reject(s,["cuts"],{})
 	var phases:={}
 	var captured:={}

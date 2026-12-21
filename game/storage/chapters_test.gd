@@ -36,7 +36,9 @@ func run() -> void:
 	game.act("continue")
 	assert(game.center==Vector2(-30,77) and game.sim.s.tick==550)
 	# Exercise the real frame loop on the final few seconds at top speed.
-	for i in range(550,5300):
+	# On the Settlers II lattice the quay and the light wait for pickets to
+	# claim more coast, so the light is placed later than on the old grid.
+	for i in range(550,12000):
 		if game.sim.of_kind("light")>=0:
 			break
 		assert(not game.step())

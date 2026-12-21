@@ -36,10 +36,10 @@ func _init() -> void:
 	reject(record,["state","land",G.HOME],"unknown")
 	reject(record,["state","made"],{"cloth":"7"})
 	reject(record,["state","traffic"],{G.at(1,1):INF})
-	# Both endpoints are streets but only the route via (1, 1) exists.
-	var shortcut:=G.edge(G.at(1,0),G.at(0,1))
+	# Both endpoints are streets but only the route via (2, 1) exists.
+	var shortcut:=G.edge(G.at(1,1),G.at(2,2))
 	for town_map in [s,s.opponent]:
-		assert(town_map.roads.has_all([G.at(1,0),G.at(0,1)]) and not town_map.links.has(shortcut))
+		assert(town_map.roads.has_all([G.at(1,1),G.at(2,2)]) and not town_map.links.has(shortcut))
 	reject(record,["state","links",shortcut],true)
 	reject(record,["state","opponent","links",shortcut],true)
 	for field in ["progress","kind","stock","ready","paused","output","priority","closing"]:
