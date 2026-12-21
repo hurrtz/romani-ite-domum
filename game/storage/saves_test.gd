@@ -14,11 +14,17 @@ func _init() -> void:
 	for i in range(71):
 		sim.advance()
 	assert(sim.s.freight.values().any(func(p): return p.aboard))
-	sim.s.paving[G.at(0,1)]=true # Historical single-tile surface
+	var stone:int=sim.s.links.keys().front()
+	sim.s.paving[stone]=true
 	assert(disk.write("auto",sim,Vector2(12,9),1.85) == OK)
 	var snapshot := disk.read("auto")
 	assert(snapshot.center == Vector2(12,9) and snapshot.zoom == 1.85)
-	assert(snapshot.state.paving == {G.at(0,1):true})
+	assert(snapshot.state.paving == {stone:true})
+	# A save from before link paving keeps the stone between its paved points.
+	var older := snapshot.duplicate(true)
+	older.state.paving={floori(stone/float(G.COUNT)):true,stone%G.COUNT:true}
+	Saves.Records.link_stone(older.state)
+	assert(older.state.paving.has(stone) and disk.valid(older))
 	var legacy := snapshot.duplicate(true)
 	legacy.state.paving[G.HOME] = true
 	assert(not disk.valid(legacy))

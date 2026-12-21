@@ -60,10 +60,7 @@ static func sample(town,lane:Dictionary,active:bool) -> void:
 		s.wear.erase(key)
 	if first and changed:town.notify("Busy trail widened  ·  Mules can join","mule")
 	if pave:
-		for cell in lane.line:
-			if not s.paving.has(cell):
-				s.paving[cell]=true
-				changed=true
+		if G.pave(s.paving,lane.line):changed=true
 	if changed:
 		town.paths.clear()
 		town.revision+=1

@@ -16,7 +16,7 @@ static func draw(on, cell: int) -> void:
 	var s: Dictionary=sim.s
 	var x: float=on.size.x-376
 	var y:=215.0 if on.game.sim.rival else 102.0
-	var stone: bool=s.paving.has(cell)
+	var stone: bool=G.stone(s.paving,cell)
 	var flagged: bool=s.markers.has(cell)
 	var busy: bool=not sim.closing.is_empty() and sim.closing.cells.has(cell)
 	var title: String=sim.sections.flags[cell]+" flag" if flagged else ("Stone road" if stone else ("Dirt road" if Trains.capacity(s,s.carriers[Posts.at(sim,cell)]) else "Footpath"))

@@ -154,6 +154,7 @@ static func clearance(s: Dictionary, graph, cell: int) -> Dictionary:
 static func clear(s: Dictionary, plan: Dictionary) -> void:
 	for key in plan.links:
 		s.links.erase(key)
+		s.paving.erase(key)
 	for r in plan.cells:
-		for field in ["roads","markers","traffic","paving"]:
+		for field in ["roads","markers","traffic"]:
 			s[field].erase(r)

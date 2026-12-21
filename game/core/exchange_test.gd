@@ -39,7 +39,7 @@ func preserve_last_mule() -> void:
 	# Exercise a spare road crew exactly when a free mule enters the Hall.
 	for key in town.sections.owner:
 		town.s.fortified[key] = true
-	for cell in town.s.roads:town.s.paving[cell]=true
+	for key in town.sections.owner:town.s.paving[key]=true
 	town.Relay.harness(town)
 	assert(town.s.carriers.any(func(p):return town.PackTrains.capacity(town.s,p)>town.PackTrains.assigned(p).size()))
 	assert(Party.begin(town,pair.cell,pair.post,"caravan")=="")

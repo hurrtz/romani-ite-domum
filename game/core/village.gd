@@ -209,6 +209,9 @@ func reindex() -> void:
 	for key in s.wear.keys():
 		if not sections.owner.has(key):
 			s.wear.erase(key)
+	for key in s.paving.keys():
+		if not sections.owner.has(key) or not sections.walking.has(key):
+			s.paving.erase(key)
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads,sections.walking,G.halls(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))

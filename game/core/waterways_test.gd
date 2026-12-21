@@ -48,7 +48,7 @@ func _init() -> void:
 		match bad:
 			"road":broken.roads[path[2]]=true
 			"flag":broken.markers[path[2]]=true
-			"pavement":broken.paving[path[2]]=true
+			"pavement":broken.paving[G.edge(path[2],path[3])]=true
 			"marker":broken.carriers[sim.sections.ferries.keys()[0]].erase("boat")
 		assert(not valid(broken))
 	for forward in [true,false]:

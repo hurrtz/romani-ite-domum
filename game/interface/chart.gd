@@ -141,7 +141,7 @@ func title(sim, cell: int) -> String:
 	if s.roads.has(cell):
 		if sim.sections.flags.has(cell):
 			return sim.sections.flags[cell]+" flag"
-		return "Stone road" if s.paving.has(cell) else "Dirt road"
+		return "Stone road" if G.stone(s.paving,cell) else "Dirt road"
 	if known(s,cell):
 		return Atlas.NAMES[s.landmarks[cell].id]
 	if s.get("assays",{}).has(cell):return sim.Geology.LABEL[s.assays[cell]]+" seam"

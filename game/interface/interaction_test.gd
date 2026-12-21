@@ -143,7 +143,7 @@ func run() -> void:
 	var stone:int=game.sim.amount(G.HOME,"stone")
 	assert(not game.hud.hits.any(func(row):return row[1]=="pave"))
 	game.act("pave")
-	assert(not game.sim.s.paving.has(junction) and game.sim.amount(G.HOME,"stone")==stone)
+	assert(not G.stone(game.sim.s.paving,junction) and game.sim.amount(G.HOME,"stone")==stone)
 	await hit_command("extend")
 	assert(game.tool == "road" and game.road_start == junction)
 	await press(KEY_ESCAPE)

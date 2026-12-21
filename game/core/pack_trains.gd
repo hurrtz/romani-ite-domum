@@ -21,8 +21,8 @@ static func capacity(s:Dictionary,lane:Dictionary) -> int:
 			used=true
 			break
 	if not used:return 0
-	for cell in lane.line:
-		if not s.paving.has(cell):return 1
+	for i in range(1,lane.line.size()):
+		if not s.paving.has(G.edge(lane.line[i-1],lane.line[i])):return 1
 	return 3
 
 static func assigned(p:Dictionary) -> Array:

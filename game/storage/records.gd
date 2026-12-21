@@ -140,10 +140,10 @@ static func base(s: Variant) -> bool:
 	for road in s.roads:
 		if not road is int or s.sites.has(road):return false
 		if Sea.channel(s,road):
-			if not Sea.wet(s,road) or s.get("paving",{}).has(road):return false
+			if not Sea.wet(s,road) or G.stone(s.get("paving",{}),road):return false
 		elif s.land.get(road)!="":return false
-	for road in s.get("paving",{}):
-		if not s.roads.has(road):
+	for key in s.get("paving",{}):
+		if not key is int or not is_same(s.paving[key],true) or not s.get("links",{}).has(key):
 			return false
 	for road in s.traffic:
 		var hits = s.traffic[road]
@@ -156,6 +156,18 @@ static func base(s: Variant) -> bool:
 		if not stock(frame):
 			return false
 	return true
+
+# Until 2026-12-21 stone belonged to points and a link counted as paved
+# when both ends were. Keep that meaning for the links of an older save.
+static func link_stone(state: Variant) -> void:
+	if not state is Dictionary:return
+	for s in [state,state.get("opponent")]:
+		if not s is Dictionary or not s.get("paving") is Dictionary or not s.get("links") is Dictionary:continue
+		if not s.paving.keys().any(func(key):return key is int and key<G.COUNT):continue
+		var stone:={}
+		for key in s.links:
+			if key is int and s.paving.has(floori(key/float(G.COUNT))) and s.paving.has(key%G.COUNT):stone[key]=true
+		s.paving=stone
 
 static func towns(state: Variant) -> Array:
 	if not base(state) or state.get("mode","village") not in ["village","shore","race"]:

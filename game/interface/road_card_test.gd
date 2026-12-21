@@ -39,7 +39,7 @@ func run() -> void:
 	await frame("widened")
 	hit("mulelimit/1")
 	assert(lane.quota==1 and lane.has("pack") and sim.PackTrains.limit(sim,road,2)!="")
-	for cell in lane.line:sim.s.paving[cell]=true
+	G.pave(sim.s.paving,lane.line)
 	await frame("paved")
 	hit("mulelimit/3")
 	assert(lane.quota==3)

@@ -28,7 +28,7 @@ func route_choice() -> void:
 	var gentle:=G.path(start,end,terrain,{},true,{},links,{},[],rise)
 	assert(gentle==bypass and G.duration(gentle,{},rise)<G.duration(straight,{},rise))
 	var stones:={}
-	for cell in straight:stones[cell]=true
+	G.pave(stones,straight)
 	assert(G.path(start,end,terrain,{},true,stones,links,{},[],rise)==straight)
 
 func pace(sim,first:int,last:int,forward:bool,load:bool,mule:bool) -> float:
@@ -55,8 +55,7 @@ func run() -> void:
 	var previous:=0.
 	for paved in [false,true]:
 		if paved:
-			s.paving[low]=true
-			s.paving[high]=true
+			s.paving[G.edge(low,high)]=true
 			sim.paths.clear()
 		var outward:float=sim.journey(low,high).time
 		var inward:float=sim.journey(high,low).time

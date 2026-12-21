@@ -66,6 +66,7 @@ func island(s: Dictionary) -> bool:
 
 func read_file(filename: String) -> Dictionary:
 	var result := decode(filename,MAX_BYTES)
+	if result:Records.link_stone(result.get("state"))
 	return result if result and valid(result) else {}
 
 func read(slot: String) -> Dictionary:

@@ -21,14 +21,15 @@ var network:=Image.create(G.SIDE,G.SIDE,false,Image.FORMAT_RGBA8)
 var links:ImageTexture
 
 # One byte per increasing edge at its lower numbered end. The texture
-# describes actual connections, never joins two passing streets. Keep
-# lone ends and the last half-course of a road upgraded at just one flag.
+# describes actual connections, never joins two passing streets. Stone
+# belongs to a link, so a dirt road meeting a stone street at its flag
+# stays dirt right up to the paved flag.
 func paint(town) -> void:
 	var s:Dictionary=town.s
 	network.fill(Color(0,0,0,0))
 	for cell in s.roads:
 		if not s.land.has(cell):continue
-		var flag:=PLOT|(PAVED if s.paving.has(cell) else 0)
+		var flag:=PLOT|(PAVED if G.stone(s.paving,cell) else 0)
 		network.set_pixel(cell%G.SIDE,floori(cell/float(G.SIDE)),Color(flag/255.,0,0,0))
 	for key in town.sections.walking:
 		var a:=floori(key/float(G.COUNT))
@@ -36,8 +37,7 @@ func paint(town) -> void:
 		var axis:=G.FORWARD.find(b-a)
 		if axis<0:continue
 		var code:=LINK
-		if s.paving.has(a):code|=FIRST
-		if s.paving.has(b):code|=LAST
+		if s.paving.has(key):code|=FIRST|LAST
 		if s.fortified.has(key):code|=KERB
 		if s.sites.has(a):code|=DOOR_A
 		if s.sites.has(b):code|=DOOR_B

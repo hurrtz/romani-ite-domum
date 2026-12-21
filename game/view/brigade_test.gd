@@ -37,8 +37,8 @@ func run() -> void:
 		here.stock=sim.Book.COST[kind].duplicate()
 		if c%2:
 			sim.s.sites[G.HOME].stock.stone=100
-			for road in sim.s.roads:
-				sim.s.paving[road]=true
+			for key in sim.s.links:
+				sim.s.paving[key]=true
 			sim.paths.clear()
 			sim.revision+=1
 		game.replace_game(sim,G.pos(site)*.5-Vector2(0,22),2.6)

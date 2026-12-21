@@ -53,7 +53,8 @@ func run() -> void:
 	var earth:=0.
 	for stones in [[],[line[2],line[3]],line]:
 		s.paving={}
-		for cell in stones:s.paving[cell]=true
+		for i in range(1,line.size()):
+			if line[i-1] in stones and line[i] in stones:s.paving[G.edge(line[i-1],line[i])]=true
 		var paces:=[]
 		for forward in [true,false]:
 			var steps:=carry(sim,line,forward)
@@ -72,7 +73,7 @@ func run() -> void:
 		print("%d paved plots: %.4f and %.4f plots of ground a tick, the same on every plot"%[stones.size(),paces[0],paces[1]])
 	# Two stones in the middle of an earth road: the old rule ran 25% and
 	# 67% faster for those plots alone.
-	s.paving={line[2]:true,line[3]:true}
+	s.paving={G.edge(line[2],line[3]):true}
 	var person:={"id":0,"home":G.HOME,"phase":"idle","path":[],"position":0.,"since":0}
 	Residents.leave(s,person,"post",line)
 	var walk:=[]

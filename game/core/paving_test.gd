@@ -4,6 +4,11 @@ const G = preload("grid.gd")
 const Disk=preload("../storage/saves.gd")
 const Town = preload("voyage.gd")
 
+func links(line:Array) -> Array:
+	var keys:=[]
+	for i in range(1,line.size()):keys.append(G.edge(line[i-1],line[i]))
+	return keys
+
 func _init() -> void:
 	var start := G.at(-4,-2)
 	var end := G.at(4,-2)
@@ -11,7 +16,7 @@ func _init() -> void:
 	var paving := {}
 	for x in range(-4,5):
 		network[G.at(x,-1)] = true
-		paving[G.at(x,-1)] = true
+		if x>-4:paving[G.edge(G.at(x-1,-1),G.at(x,-1))] = true
 		if x > -4 and x < 4:
 			network[G.at(x,-2)] = true
 	var short := G.path(start,end,network,{},true)
@@ -31,7 +36,7 @@ func _init() -> void:
 		var carrier:=Town.Relay.stride(.15,G.tempo(state,step))
 		for scale in [1.5,2.25]:
 			state.fortified[G.edge(step[0],step[1])]=true
-			if scale==2.25:state.paving={step[0]:true,step[1]:true}
+			if scale==2.25:state.paving={G.edge(step[0],step[1]):true}
 			assert(is_equal_approx(G.walk(state,step,0.,1.),position*scale))
 			assert(is_equal_approx(Town.Relay.stride(.15,G.tempo(state,step)),carrier*scale))
 	var town := Town.new()
@@ -63,13 +68,13 @@ func _init() -> void:
 			var copy:=Town.new()
 			copy.restore(checkpoint.state)
 			use.sample(copy,copy.s.carriers[lane.id],false)
-			assert(copy.s.paving.has_all(lane.line))
+			assert(copy.s.paving.has_all(links(lane.line)))
 		use.sample(town,lane,false)
 		for j in range(1,lane.line.size()):assert(s.fortified.has(G.edge(lane.line[j-1],lane.line[j])))
 		if i<3:
 			assert(not s.paving)
 			assert(is_equal_approx(town.journey(a,b).time,original/1.5))
-	assert(s.paving.has_all(lane.line) and town.amount(G.HOME,"stone")==stone)
+	assert(s.paving.has_all(links(lane.line)) and town.amount(G.HOME,"stone")==stone)
 	assert(is_equal_approx(town.journey(a,b).time,original/2.25) and s.freight[0].path==delivery)
 	assert(not town.has_method("upgrade_road"))
 	print("PASS automatic section use, exact thresholds, four-window average, no charge, timing, load and replay")

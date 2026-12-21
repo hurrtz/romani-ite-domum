@@ -265,7 +265,7 @@ static func time_cost(a:int,b:int,paving:Dictionary,rise:=PackedByteArray(),fort
 		var grade:=clampf(change/length,-13.,13.)
 		var extra:=roundi(cost*grade*(.036 if change>0 else .019))
 		cost+=maxi(1,extra) if change>0 else mini(-1,extra)
-	if paving.has(a) and paving.has(b):return cost/2.25
+	if paving.has(edge(a,b)):return cost/2.25
 	if fortified and fortified.has(edge(a,b)):return cost/1.5
 	return float(cost)
 
@@ -322,6 +322,22 @@ static func cover(path:Array,pos:float,target:int,reach:float) -> Array:
 		reach=maxf(0.,reach-room)
 		pos=stop
 	return [pos,reach]
+
+# Stone lies on a link between two points. A flag stands on paved
+# ground when any of its own links is paved; a crossing dirt road stays dirt.
+static func stone(paving:Dictionary,cell:int) -> bool:
+	for d in STEPS:
+		if paving.has(edge(cell,cell+d)):return true
+	return false
+
+static func pave(paving:Dictionary,line:Array) -> bool:
+	var changed:=false
+	for i in range(1,line.size()):
+		var key:=edge(line[i-1],line[i])
+		if not paving.has(key):
+			paving[key]=true
+			changed=true
+	return changed
 
 # Road links have the same key in either direction. A null index means open
 # terrain for a proposed road, animal trail or mainland search.
