@@ -22,6 +22,20 @@ const RING := [2,SIDE+2,2*SIDE+2,2*SIDE+1,2*SIDE,SIDE-1,
 # Keep both banks of the starting inlet and the first channel inside
 # the claim when measured on the oblique axes.
 const HALL_RADIUS := 9.0
+# Settlers II walks every figure one flat edge in 20 game frames, one second
+# at normal speed (RttR figures/noFigure.cpp:228). Ten ticks are three wall
+# seconds, so one edge takes 10/3 ticks for everybody.
+const EDGE_TICKS := 10.0/3.0
+
+# RttR nodeObjs/noMovable.cpp:73-97: uphill by one height step (5 px) takes
+# 1.5 times as long, two or three steps twice, four or more three times.
+# Walking downhill is never faster.
+static func climb(change:float) -> float:
+	var steps:=roundi(change/5.)
+	if steps<=0:return 1.
+	if steps==1:return 1.5
+	if steps<=3:return 2.
+	return 3.
 # The artwork is drawn on a 2:1 isometric plane. Its four walls face
 # the diagonals of this box; heading and the chart still use it.
 const HALF := Vector2(64, 32)
