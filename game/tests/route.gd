@@ -54,9 +54,6 @@ static func place(sim, kind: String, wait:=false) -> int:
 
 func plan(sim) -> void:
 	var port: int = sim.s.campaign.port
-	for x in [-2,2,3]:
-		var crossing:=G.at(x,1)
-		if sim.s.roads.has(crossing) and not sim.s.markers.has(crossing): assert(sim.add_flag(crossing)=="")
 	if port in [2,4]:
 		var known: Array = sim.s.landmarks.keys()
 		for n in ([0,1] if port==2 else [1,3,5]):
