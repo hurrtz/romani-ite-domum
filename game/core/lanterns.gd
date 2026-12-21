@@ -125,8 +125,10 @@ static func start(town, port: int, chosen: int) -> void:
 	# a crowded island the last of them may find no plot and is left out.
 	# Large buildings first, while their surroundings are still open.
 	var groves := G.FIRST_GROVES.map(func(p):return G.at(p.x,p.y))
-	var rank := func(entry:Array) -> int:return town.Blueprint.size_of(entry[2])*100-sites.find(entry)
-	sites.sort_custom(func(a,b):return rank.call(a)>rank.call(b))
+	var ranked := []
+	for i in sites.size():ranked.append([town.Blueprint.size_of(sites[i][2])*100-i,sites[i]])
+	ranked.sort_custom(func(a,b):return a[0]>b[0])
+	sites=ranked.map(func(pair):return pair[1])
 	for entry in sites:
 		var target := G.at(entry[0],entry[1])
 		var order: Array = town.open_land.keys()
