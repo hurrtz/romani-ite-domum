@@ -48,7 +48,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 			if p.duty=="recovery":return town.Expedition.status(s.mission)
 			if p.duty=="field":return town.Patrol.status(s.patrols[p.site])
 			if p.duty=="flag":
-				if Errands.care(s,p,alpha): return "Tending the mule"
+				if Errands.care(s,p,alpha): return "Tending the donkey"
 				var stage:=Errands.Breaks.action(s,p,alpha)
 				return Errands.Breaks.description(stage) if stage>=0 else "Waiting by the road"
 			return Duties.task(town,p.site,Errands.team(p),p.seat,alpha)

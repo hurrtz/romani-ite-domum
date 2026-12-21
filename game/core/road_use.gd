@@ -58,7 +58,7 @@ static func sample(town,lane:Dictionary,active:bool) -> void:
 			s.fortified[key]=true
 			changed=true
 		s.wear.erase(key)
-	if first and changed:town.notify("Busy trail widened  ·  Mules can join","mule")
+	if first and changed:town.notify("Busy trail widened  ·  Donkeys can join","mule")
 	if pave:
 		if G.pave(s.paving,lane.line):changed=true
 	if changed:

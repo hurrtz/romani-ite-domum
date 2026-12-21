@@ -52,7 +52,7 @@ static func trade(on, p: Vector2, e: Dictionary) -> void:
 	on.write(deal.name,x+28,y+326,19,on.GOLD,on.display)
 	on.write("Earn   "+pay,x+310,y+326,16,on.MINT,on.heavy)
 	goods(on,p+Vector2(26,341),Exchange.packs(e,false))
-	on.centered("The mule brings the goods back to the post. Carriers take them home.",Rect2(x+10,y+389,634,31),15,on.FAINT)
+	on.centered("The donkey brings the goods back to the post. Carriers take them home.",Rect2(x+10,y+389,634,31),15,on.FAINT)
 	on.button(Rect2(x+155,y+431,344,46),"Send caravan","send",true,"Gather these supplies","caravan")
 
 static func contest(on, p: Vector2, state, e: Dictionary) -> void:

@@ -51,7 +51,7 @@ func run() -> void:
 			if i==20:
 				assert(game.world.life.Visits.screened(G.pos(pair.cell),bounds))
 	home("caravan")
-	print("PASS mixed team, final round, extra mule and stable scenes across a save")
+	print("PASS mixed team, final round, extra donkey and stable scenes across a save")
 	await finish()
 
 func begin(pair: Dictionary, choice: String, size: int) -> void:

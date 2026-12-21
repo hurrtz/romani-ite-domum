@@ -117,5 +117,5 @@ func _init() -> void:
 		if not split:assert(town.s.mules.all(func(m):return m.phase=="idle"))
 	for i in 900:sim.advance()
 	assert(s.mules.all(func(m):return m.phase=="idle") and s.deliveries==8 and valid(s))
-	print("PASS three traffic tiers, six real loads on three mules, two-beat transfers, split, limit, cut, replay and conservation")
+	print("PASS three traffic tiers, six real loads on three donkeys, two-beat transfers, split, limit, cut, replay and conservation")
 	quit()

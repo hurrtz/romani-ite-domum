@@ -126,7 +126,7 @@ static func heading(from: int, to: int) -> String:
 	return COMPASS[posmod(roundi(v.angle()/(PI/4.)),8)]
 
 static func choice(n:int) -> String:
-	if n<0:return "Assign spare mules as traffic improves the road"
+	if n<0:return "Assign spare donkeys as traffic improves the road"
 	return "Carrier only" if not n else "Use at most %d %s"%[n,"mule" if n==1 else "mules"]
 
 # Adjacent flags have no plot between them. The same limits can
@@ -148,7 +148,7 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 	for index in sim.sections.ends.get(cell,[]):
 		if Posts.road(s,s.carriers[index]):roads.append(s.carriers[index])
 	on.write("Roads from this flag",x,y+139,18,on.GOLD,on.heavy)
-	on.write("Mule limit",x+214,y+139,14,on.FAINT,on.normal,on.R,100)
+	on.write("Donkey limit",x+214,y+139,14,on.FAINT,on.normal,on.R,100)
 	if roads.is_empty():
 		on.lines("Build a road to another flag to bring carriers here. Choose turns along the way.",x,y+170,311,15,on.FAINT,20)
 		return
@@ -175,7 +175,7 @@ static func streets(on, cell: int, x: float, y: float) -> void:
 			var rect:=Rect2(x+144+(0 if n<0 else 46+n*31),row.position.y+2,44 if n<0 else 29,row.size.y-4)
 			limit_button(on,lane,n,rect,true)
 	if roads.size()>=4:return
-	var tip:="Each road calls one carrier. Traffic widens the path for one mule, then paves it for three."
+	var tip:="Each road calls one carrier. Traffic widens the path for one donkey, then paves it for three."
 	if not sim.linked.has(cell):
 		tip="Reconnect this flag to the Hall."
 	elif Store.new(s).waiting.get(cell,[]).size()==Store.CAPACITY:
@@ -191,7 +191,7 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 		on.write("Freight crossing",x,y+158,18,on.GOLD,on.heavy)
 		on.write("One rower  ·  One parcel per trip",x,y+188,15,on.FAINT)
 	else:
-		on.write("Mule limit",x,y+158,18,on.GOLD,on.heavy)
+		on.write("Donkey limit",x,y+158,18,on.GOLD,on.heavy)
 		on.write("%d of %d assigned"%[count,cap],x+115,y+158,14,on.FAINT,on.normal,on.R,195)
 		for n in range(-1,4):
 			var rect:=Rect2(x+(0 if n<0 else 85+n*58),y+170,78 if n<0 else 55,35)
@@ -202,16 +202,16 @@ static func roster(on, lane: Dictionary, x: float, y: float) -> void:
 		var id:int=lane.crew[0]
 		var member:Dictionary=s.people[id]
 		var state:String={"out":"Walking here","post":"Returning","ready":"Ready","carry":"On the road"}.get(member.phase,"")
-		if member.phase=="carry":state="With mules" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
+		if member.phase=="carry":state="With donkeys" if lane.mule else ("Carrying" if lane.loaded else "Collecting")
 		if lane.has("boat") and member.phase in ["carry","post"]:state="Rowing"
 		Pen.person(on,s.culture,Pen.PORTERS[id%Pen.PORTERS.size()],1,0,0,Vector2(x+22,row.end.y-3),.82)
 		on.write(sim.Residents.name_of(s,id),x+44,row.position.y+26,15,on.IVORY,on.heavy,on.L,155)
 		on.write(state,x+201,row.position.y+26,14,on.MINT,on.normal,on.R,103)
 	else:
 		on.write("Awaiting Hall carrier" if sim.linked.has(lane.line.front()) else "No route to a Hall",x+12,row.position.y+26,15,on.FAINT)
-	var tip:="More traffic widens this path for a mule. Each road has its own Hall carrier."
-	if cap==1:tip="One mule can take two goods. Heavy traffic paves the entire stretch for two more mules."
-	elif cap==3:tip="Each mule can carry two goods to the same stop. Spare mules walk back to the Hall."
+	var tip:="More traffic widens this path for a donkey. Each road has its own Hall carrier."
+	if cap==1:tip="One donkey can take two goods. Heavy traffic paves the entire stretch for two more donkeys."
+	elif cap==3:tip="Each donkey can carry two goods to the same stop. Spare donkeys walk back to the Hall."
 	if not sim.linked.has(lane.line.front()):tip="Reconnect this road to the Hall."
 	if lane.has("boat"):tip="Each shore hands goods to a carrier. Connect both shores by land to a Hall for workers."
 	on.lines(tip,x,y+287,311,15,on.FAINT,21)
@@ -247,7 +247,7 @@ static func confirm(on) -> void:
 	if paused: effect="One building loses access to the Hall" if paused==1 else "%d buildings lose access to the Hall"%paused
 	if names:effect="Buildings to destroy  ·  %d"%names.size()
 	on.write(effect,x,y+220,16,on.ORANGE if paused or names else on.MINT,on.heavy)
-	on.lines("The road disappears immediately. Crews and mules return to the nearest Hall with their loads.",x,y+252,329,15,on.FAINT,20)
+	on.lines("The road disappears immediately. Crews and donkeys return to the nearest Hall with their loads.",x,y+252,329,15,on.FAINT,20)
 	if names:
 		on.button(Rect2(x,y+312,336,39),"Remove flag but keep buildings","cutonly",false,"Keep their doors for reconnection")
 		y+=50

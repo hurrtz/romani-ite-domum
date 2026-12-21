@@ -16,7 +16,7 @@ func _init() -> void:
 	for shared in [true,false]:
 		for reverse in [true,false]:
 			for mule in ([false] if shared else [true,false]):exercise(shared,reverse,mule)
-	print("PASS %d doorstep samples on shared and separate flags, loaded crews, paired mules, both directions, splits and exact replay"%checks)
+	print("PASS %d doorstep samples on shared and separate flags, loaded crews, paired donkeys, both directions, splits and exact replay"%checks)
 	quit()
 
 func put_at_flag(town, key: int) -> void:

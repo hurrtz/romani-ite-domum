@@ -75,7 +75,7 @@ func _init() -> void:
 	assert(sim.s.team <= sim.s.made.mule+2)
 	assert(sim.households(true)==21 and sim.population()==148 and sim.s.rigged>0)
 	print("All %d goods on the island at %.1f s" % [Book.GOODS.size(),sim.s.tick*sim.STEP])
-	print("PASS all %d goods, %d market orders, mule training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
+	print("PASS all %d goods, %d market orders, donkey training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])
 	quit()
 
 func trades(sim) -> void:

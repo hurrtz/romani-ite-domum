@@ -151,7 +151,7 @@ func draw(on) -> void:
 		description = Carrier.label(on,p)
 		stage = Carrier.status(s,p)
 		if p.loaded and p.mule and p.extra>=0:
-			stage = "%d on the train"%Store.manifest(p).size() if p.has("bales") else "Two on a mule"
+			stage = "%d on the train"%Store.manifest(p).size() if p.has("bales") else "Two on a donkey"
 	on.write(stage,x+112,y+103,19,on.IVORY,on.heavy)
 	on.write(description,x+112,y+131,16,on.GOLD,on.heavy)
 	on.draw_line(Vector2(x+22,y+155),Vector2(x+336,y+155),on.LINE)

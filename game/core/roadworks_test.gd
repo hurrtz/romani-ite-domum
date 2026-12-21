@@ -148,7 +148,7 @@ func _init() -> void:
 	assert(sim.add_flag(G.at(-4,3))=="")
 	assert(sim.remove_road(G.at(-4,3))=="" and s.markers.has(start))
 	salvage()
-	print("PASS three-way demolition, cancelled reservation, last load home, three Hall carriers and a saddled mule return, retiring a busy door, reconnect and exact replay")
+	print("PASS three-way demolition, cancelled reservation, last load home, three Hall carriers and a saddled donkey return, retiring a busy door, reconnect and exact replay")
 	quit()
 
 func rejoin() -> void:

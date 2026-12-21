@@ -106,5 +106,5 @@ func run() -> void:
 	assert(deliveries.has_all(["1-out","1-in"]))
 	for key in deliveries:
 		assert(checked.has(key+"-back"),key)
-	print("PASS %d equipped residents, %d workshop threshold steps, pickup on foot and delivery on foot and with a mule" % [stepped.size(),visits])
+	print("PASS %d equipped residents, %d workshop threshold steps, pickup on foot and delivery on foot and with a donkey" % [stepped.size(),visits])
 	await finish()

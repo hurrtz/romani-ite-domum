@@ -36,7 +36,7 @@ const LESSONS := [
 	[
 		["hall","road","Plan the handoffs","Choose Build road at a flag. Click a turn and choose Continue or Place flag. Right-click to undo. A flag holds eight goods. Carriers take the last load straight to the door."],
 		["house","person","Find a delay","Press T for traffic. One carrier works each stretch. Hall carriers stay even on quiet roads. In the ledger, choose a good to give it priority on alternate turns."],
-		["stable","mule","Put mules to work","Traffic widens paths for one mule and paves busy roads for three. Each mule takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
+		["stable","mule","Put donkeys to work","Traffic widens paths for one donkey and paves busy roads for three. Each donkey takes two goods to the same stop. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
 		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
@@ -75,7 +75,7 @@ const LESSONS := [
 	],
 	[
 		["outpost","treaty","Return to the village","After a treaty or a victory, press E and select that village. Keep a staffed post within reach. Send one party at a time. Recall is possible until the last supplies arrive."],
-		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare mule. It returns with the agreed goods. Every village has three rotating orders."],
+		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare donkey. It returns with the agreed goods. Every village has three rotating orders."],
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
@@ -96,7 +96,7 @@ const LESSONS := [
 	[
 		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six barter orders. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
 		["store","chest","Keep supplies nearby","Place a storehouse close to a busy workshop and choose a good. Up to eight units wait here. Nearby orders take the shortest route. Switch goods to send the previous stock back."],
-		["saddler","harness","Outfit the mules","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one mule team an extra 15% speed."]
+		["saddler","harness","Outfit the donkeys","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one donkey team an extra 15% speed."]
 	],
 	[
 		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
@@ -150,7 +150,7 @@ static func links(game, page: int) -> Array:
 				return [["book","Captain’s log","logbook"],["chart","Island charter","charter"]]
 			var next: String = game.sim.next_kind()
 			return [["book","Island charter","charter"],["home",Book.NAMES[next],"track"] if next else ["cloth","The Long Crossing","crossing"]]
-		1: return [["mule","Train a mule","chain/mule"],["chart","Island ledger","ledger"]]
+		1: return [["mule","Train a donkey","chain/mule"],["chart","Island ledger","ledger"]]
 		2: return [["bread","Bake bread","chain/bread"],["ration","Pack provisions","chain/ration"]]
 		3: return [["ale","Brew ale","chain/ale"],["leather","Tan hides","chain/leather"]]
 		4: return [["kit/hammer","Make tools","equipment"],["coin","Mint coins","chain/coin"]]
@@ -163,7 +163,7 @@ static func links(game, page: int) -> Array:
 		9:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
-			return [["mule","Train a mule","chain/mule"],["caravan","Open Council","council"]]
+			return [["mule","Train a donkey","chain/mule"],["caravan","Open Council","council"]]
 		10:
 			if game.watching:
 				return [["home","Back to my island","visit"]]

@@ -25,7 +25,7 @@ func halter() -> void:
 		if phase>.76:
 			var person:Vector2=Stable.CAST[10][frame]
 			assert(person.x>pos[1].x and person.distance_to(feet)<43.)
-			assert(Duties.busy("stable",0,phase)=="Leading the mule")
+			assert(Duties.busy("stable",0,phase)=="Leading the donkey")
 		var last:Array=Stable.STOCK[frame-1]
 		assert(feet.distance_to(last[0])<2.1 and pad.distance_to(last[3])<3.1)
 	assert(lifting>18)

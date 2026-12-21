@@ -16,7 +16,7 @@ const CONDITION := [Color("81edbe"),Color("ffdc6b"),Color("ff864c"),Color("ee555
 const NOTES := [
 	"Select any plot. The cream rectangle is your view. Gold lines trace the border.",
 	"Orange marks shortages. Red means no road. Gold is construction and lilac is paused.",
-	"Mint roads are quiet. Orange is busy. Dots mark flags and gold rings mark mule routes.",
+	"Mint roads are quiet. Orange is busy. Dots mark flags and gold rings mark donkey routes.",
 	"Select a garrison to see its reach. Empty beds can extend the line as guards arrive."
 ]
 var box := Rect2()
@@ -473,7 +473,7 @@ func detail(on,p: Vector2) -> void:
 		else:
 			Pen.mover(on,Pen.FLAGS,s.culture,1,origin+Vector2(44,0),2.6)
 		status = on.road_use(pin)+" traffic"
-		description = "Carriers here   %d   ·   Pack mules   %d" % [hands.size(),teams]
+		description = "Carriers here   %d   ·   Pack donkeys   %d" % [hands.size(),teams]
 		command = "inspect/%d"%pin
 		action = "Inspect road"
 	elif known(s,pin):

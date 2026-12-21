@@ -11,7 +11,7 @@ func _init() -> void:
 	exercise(false)
 	exercise(true)
 	ring()
-	print("PASS eight real places, inbound race, two mule baskets, ground pickup, replay, lifting a full stop and preventing gridlock")
+	print("PASS eight real places, inbound race, two donkey baskets, ground pickup, replay, lifting a full stop and preventing gridlock")
 	quit()
 
 func exercise(with_mule: bool) -> void:

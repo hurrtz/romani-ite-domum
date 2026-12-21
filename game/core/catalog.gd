@@ -7,7 +7,7 @@ const GOODS := {
 	"fittings":"Fittings", "cured":"Salted meat",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
-	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Mules",
+	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Donkeys",
 	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "gold":"Gold",
 	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
 	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
@@ -135,7 +135,7 @@ const DESCRIPTIONS := {
 	"terrace":"Large home for 20 residents in three households.",
 	"joiner":"Fits hinges to planks for chairs and cupboards.",
 	"cooper":"Binds staves with iron hoops to make barrels.",
-	"saddler":"Stitches harnesses for 15% faster mule teams.",
+	"saddler":"Stitches harnesses for 15% faster donkey teams.",
 	"sandpit":"Collects fine sand on a sheltered stretch of coast.",
 	"olive":"Waters the grove and gathers olives in a net.",
 	"oil":"Presses olives and fills the potter’s jars with oil.",
@@ -168,7 +168,7 @@ const DESCRIPTIONS := {
 	"brew":"Cooks grain and water into golden ale.",
 	"ranch":"Raises cattle on grain and water for hides.",
 	"tanner":"Soaks raw hides and stretches them into leather.",
-	"stable":"Trains pack mules for busy roads. Each carries two goods.",
+	"stable":"Trains pack donkeys for busy roads. Each carries two goods.",
 	"kiln":"Turns a log into charcoal for the metal trades.",
 	"mine":"Needs a proven iron seam. Send a geologist from a flag.",
 	"foundry":"Smelts iron ore with charcoal into iron bars.",
@@ -408,7 +408,7 @@ static func name_of(good:String) -> String:
 static func quantity(good: String, units: int) -> String:
 	var name:=name_of(good).to_lower()
 	if units == 1:
-		name = {"log":"log","board":"plank","hide":"hide","mule":"mule",
+		name = {"log":"log","board":"plank","hide":"hide","mule":"donkey",
 			"olives":"olive","fittings":"fitting","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
 			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
 			"prints":"print", "books":"book", "madder":"madder root",

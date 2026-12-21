@@ -9,7 +9,7 @@ const Relay = preload("../core/relay.gd")
 
 static func label(on,p:Dictionary) -> String:
 	if p.staff:return on.person_name(p.staff[0])
-	return "%d mules"%(1+p.train.size()) if p.has("train") else "Pack mule"
+	return "%d donkeys"%(1+p.train.size()) if p.has("train") else "Pack donkey"
 
 static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.job<0:
@@ -23,7 +23,7 @@ static func status(s: Dictionary,p: Dictionary, alpha := 0.0) -> String:
 	if p.mule:
 		return "On the road"
 	if s.freight[p.job].good=="mule":
-		return "Taking a mule"
+		return "Taking a donkey"
 	return "Carrying together" if Relay.hands(s,p)>1 else "On the road"
 
 static func manifest(s: Dictionary,p: Dictionary) -> Dictionary:

@@ -66,5 +66,5 @@ func _init() -> void:
 	var other: Dictionary = sim.s.carriers.filter(func(c):return not c.mule).front()
 	other.harness = true
 	assert(not valid(sim.s))
-	print("PASS each mule harness spent once, speed, preserved team on split and load")
+	print("PASS each donkey harness spent once, speed, preserved team on split and load")
 	quit()

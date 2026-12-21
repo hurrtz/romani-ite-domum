@@ -29,7 +29,7 @@ func _init() -> void:
 			assert(town.s.guards.size()==guards and town.relics.size()==1)
 		assert(permits.size()==3)
 		check_cancel(town,pair)
-	print("PASS all 15 rotating trades, mules, cargo ledger, recall, gifts, repeat visits and save phases")
+	print("PASS all 15 rotating trades, donkeys, cargo ledger, recall, gifts, repeat visits and save phases")
 	quit()
 
 func preserve_last_mule() -> void:

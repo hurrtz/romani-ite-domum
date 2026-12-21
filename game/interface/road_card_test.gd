@@ -112,5 +112,5 @@ func run() -> void:
 	click(plot(relay))
 	assert(sim.s.markers.has(relay) and not sim.sections.ends.has(relay))
 	await frame("standalone")
-	print("PASS road tool, mule limits on three road surfaces, a flag that divides it, each road set from the flag, fork, pole selection, preview, cancel, destroy and standalone flag")
+	print("PASS road tool, donkey limits on three road surfaces, a flag that divides it, each road set from the flag, fork, pole selection, preview, cancel, destroy and standalone flag")
 	await finish()

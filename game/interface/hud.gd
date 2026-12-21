@@ -549,7 +549,7 @@ func journey(p: Dictionary) -> String:
 	var goods: String = Book.name_of(sim.s.freight[p.job].good).to_lower()
 	var role := "Carrying" if p.loaded else "Collecting"
 	if p.has("bales"):
-		return role+" %d goods on %d mules"%[2+p.bales.size(),1+p.train.size()]
+		return role+" %d goods on %d donkeys"%[2+p.bales.size(),1+p.train.size()]
 	if p.extra >= 0:
 		var second: String = sim.s.freight[p.extra].good
 		if second==sim.s.freight[p.job].good:
@@ -560,5 +560,5 @@ func journey(p: Dictionary) -> String:
 	if hands>1:
 		role = "Crew of %d carrying" % hands if p.loaded else "Crew of %d collecting" % hands
 	elif p.mule and p.loaded:
-		role = "Mule carrying"
+		role = "Donkey carrying"
 	return role + " " + goods

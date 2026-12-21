@@ -73,5 +73,5 @@ func _init() -> void:
 	print("Checked %d interpolated steps, longest %.2f pixels"%[frames,longest])
 	assert(frames>500000 and longest<4.2)
 	assert(checks>10000 and turns.get("log",0)>5 and turns.get("board",0)>5 and animals>25 and transitions>100,str([checks,turns,animals,transitions]))
-	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d mule steps and single carriers for raw timber and boards"%[checks,transitions,animals])
+	print("PASS %d continuous foot and hoof steps, %d crew transitions, %d donkey steps and single carriers for raw timber and boards"%[checks,transitions,animals])
 	quit()

@@ -17,7 +17,7 @@ const SINGLE := {
 	"copperpit":"Copper miner", "compassmaker":"Instrument maker", "pastryshop":"Confectioner",
 	"store":"Storekeeper","saddler":"Saddler","curer":"Salt curer","forester":"Forester",
 	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
-	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Mule keeper",
+	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Donkey keeper",
 	"kiln":"Charcoal burner","mine":"Iron miner","pan":"Gold washer","mint":"Coiner","apiary":"Beekeeper",
 	"pantry":"Fish smoker","claypit":"Clay digger","potter":"Potter","saltern":"Salt raker",
 	"dairy":"Dairy farmer","cheese":"Cheesemaker","orchard":"Apple grower","press":"Cider maker"
@@ -70,7 +70,7 @@ const KIT := {
 	"Merchant":"book","Clerk":"quill","Trader":"book","Stall keeper":"basket",
 	"Dockhand":"paddle","Stevedore":"hook","Shipwright":"plane",
 	"Salt curer":"knife","Fish smoker":"rake","Charcoal burner":"rake","Cattle keeper":"crook",
-	"Mule keeper":"crook","Beekeeper":"basket","Apple grower":"sickle","Cider maker":"pail",
+	"Donkey keeper":"crook","Beekeeper":"basket","Apple grower":"sickle","Cider maker":"pail",
 	"Dairy farmer":"pail","Cheesemaker":"ladle","Brewer":"ladle","Fire tender":"rake",
 	"Innkeeper":"book","Server":"pail","Cook":"pan","Kitchen hand":"knife",
 	"Olive grower":"hoe","Picker":"basket","Presser":"pestle","Jar keeper":"pail",

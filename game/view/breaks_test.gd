@@ -56,5 +56,5 @@ func run() -> void:
 			if id>=0:
 				waiting[id] = true
 	assert(waiting.size()>10)
-	print("PASS four roadside gestures, interrupted by walks, loads and mule work, all four banks and exact reload")
+	print("PASS four roadside gestures, interrupted by walks, loads and donkey work, all four banks and exact reload")
 	await finish()

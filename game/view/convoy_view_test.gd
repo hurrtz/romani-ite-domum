@@ -84,5 +84,5 @@ func run() -> void:
 			steps[stage]=true
 			await frame(stage)
 	assert(steps.size()==5 and peak<5.,str([steps,peak]))
-	print("PASS three visible mules and six panniers, five stages, %.2f px peak at 120 Hz"%peak)
+	print("PASS three visible donkeys and six panniers, five stages, %.2f px peak at 120 Hz"%peak)
 	await finish()

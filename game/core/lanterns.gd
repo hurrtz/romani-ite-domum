@@ -51,7 +51,7 @@ const PORTS := [
 		"goals":[
 			["cache",1,"Recover a lost cache","chest","council","Follow a cache rumour in Council. Build the suggested post. Once the cache is visible, send a carrier from the Hall to bring it home."],
 			["join",1,"Welcome a neighbour","treaty","council","Find Skeld through Council. A staffed post can send the gifts in your Hall. Any settlement can join by agreement or victory."],
-			["visit",1,"Trade or win friendly games","caravan","council","Revisit a joined village. Skeld wants salt and pots. Use the stables for a mule. Or send a team to win games and bring back a medal."]
+			["visit",1,"Trade or win friendly games","caravan","council","Revisit a joined village. Skeld wants salt and pots. Use the stables for a donkey. Or send a team to win games and bring back a medal."]
 		]
 	},
 	{
