@@ -62,7 +62,8 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			pose=Pen.Pose.LADEN
 			frame=floori((1.-u)*Way.span(path_points)*8./Way.cycle(town.s.culture,6))%8
 		Wood.Phase.STORE:
-			var rack:=load_at(path_points[-1],b.output,platform.sign())
+			# Settlers II: the log goes down at the building's flag.
+			var rack:=Lens.pos(town.front(cell))+Vector2(-6,4)
 			handoff=Vector3(rack.x,rack.y,smoothstep(0.,SET_DOWN,fraction))
 			if fraction<SET_DOWN:
 				direction=(rack-p).normalized()

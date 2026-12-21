@@ -359,10 +359,6 @@ func _draw() -> void:
 			objects.append([p.y,"house",p,cell])
 			if site.get("ruined",false):continue
 			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
-			if site.kind=="lodge":
-				var landing:=Doors.landing(model.s,cell)
-				var stack:=p+landing
-				objects.append([stack.y+14,"timber",stack,model.amount(cell,"log"),landing.sign(),cell])
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
@@ -623,7 +619,6 @@ func _draw() -> void:
 			"prop":
 				if obj.size()>5:Pen.rock(self,model.s,obj[5],obj[2],obj[4],frost)
 				else:Pen.winter(self,obj[3],obj[2],obj[4])
-			"timber": Forestry.stockpile(self,obj[2],obj[3],obj[4],model.s.sites[obj[5]].output)
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
 	place_on_ground(Vector2.ZERO)
@@ -910,7 +905,6 @@ func draw_house(cell: int, p: Vector2) -> void:
 	if site.has("captor"):
 		var occupier:=Watch.enemy(model.s,site.captor)
 		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)
-	if kind=="quarry":Activity.Quarry.crane(self,cell,p)
 	if kind == "light":
 		for radius in [24, 15, 9]:
 			draw_circle(p + Pen.beacon(model.s.culture,Lens.side(site.facing)), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
