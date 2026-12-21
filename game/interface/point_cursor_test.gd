@@ -54,7 +54,7 @@ func run() -> void:
 	var open:=Cursor.hint(game,site)
 	assert(open.ceiling==sim.capacity(site) and open.ceiling>0 and open.flag)
 	assert(not Cursor.hint(game,stone).ceiling and Cursor.hint(game,stone).flag)
-	assert(Cursor.hint(game,G.at(0,-4)).blocked)
+	assert(Cursor.hint(game,G.at(0,-5)).blocked)
 	assert(Cursor.hint(game,flag).icon=="road")
 	assert(not Cursor.hint(game,G.HOME))
 	assert(not Cursor.hint(game,G.at(21,-12)))

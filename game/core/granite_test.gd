@@ -22,9 +22,9 @@ func _init() -> void:
 	Shift.staff(sim,q)
 	if b.progress>0.:b.progress=0.
 	# Leave a second face two steps away to test the longer haul.
-	s.land[G.at(-1,-4)]=""
-	s.land[G.at(1,-4)]=""
-	s.land[G.at(-1,-5)]="rock"
+	s.land[G.at(-1,-5)]=""
+	s.land[G.at(1,-5)]=""
+	s.land[G.at(-1,-6)]="rock"
 	sim.refresh_land()
 	var face:int=Granite.path(sim,q).back()
 	var supply:=Granite.capacity(s,face)

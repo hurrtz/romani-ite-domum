@@ -50,7 +50,7 @@ func _init() -> void:
 				assert(sim.open_land.size()>=30)
 				# The coast gained a ring of points; the landing bank is one further out.
 				assert(G.coast(s.land,G.at(5,0)) and G.coast(s.land,G.at(5,-1)))
-				assert(s.land[G.at(-3,-1)]=="tree" and s.land[G.at(0,-4)]=="rock")
+				assert(s.land[G.at(-3,-1)]=="tree" and s.land[G.at(0,-5)]=="rock")
 				assert(s.sites[G.HOME].stock==Options.VILLAGE[supplies].goods)
 				var counts := Vector3i(0,0,s.wildlife.size())
 				for cell in s.land:

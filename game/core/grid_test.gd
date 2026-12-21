@@ -15,7 +15,7 @@ func _init() -> void:
 			assert(absf(p.x) < G.CENTER and absf(p.y) < G.CENTER)
 			# A point is land when any of its six triangles is dry.
 			assert(G.elevation(p, world_seed) >= -1. and G.land_faces(p, world_seed, 1, PackedVector4Array()) > 0)
-		assert(land[G.at(-4, 0)] == "tree" and land[G.at(0, -4)] == "rock")
+		assert(land[G.at(-4, 0)] == "tree" and land[G.at(0, -5)] == "rock")
 		# The coast gained a ring of points, so the cleared bank now lies
 		# one point inside the shore.
 		assert(land[G.at(4, 0)] == "" and not G.coast(land, G.at(4, 0)) and G.coast(land, G.at(5, 0)))

@@ -23,7 +23,7 @@ func _init() -> void:
 				assert(G.STEPS.any(func(d):return land.get(n+d)=="rock"))
 			grouped+=count
 			assert(count>land.size()*.03 and count<land.size()*.045)
-			assert(land[G.at(0,-4)]=="rock" and land[G.at(-1,-4)]=="rock")
+			assert(land[G.at(0,-5)]=="rock" and land[G.at(-1,-5)]=="rock")
 	assert(grouped*2<former)
 	print("PASS 25 abundant Large islands, %d granite faces instead of %d and no isolated boulder"%[grouped,former])
 	quit()

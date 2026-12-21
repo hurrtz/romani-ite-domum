@@ -207,12 +207,12 @@ func footprints() -> void:
 func granite() -> void:
 	var sim:=Town.new()
 	sim.begin_free(562058,"village",0,{"size":2,"resources":2,"supplies":2})
-	var c:=G.at(0,-4)
+	var c:=G.at(0,-5)
 	for d in [-1,1]:assert(sim.s.land[c+d]=="rock")
 	assert(sim.s.land[c]=="rock")
 	sim.s.land[c]=""
 	sim.refresh_land()
-	for point in [c,G.at(0,-3),G.at(1,-3)]:
+	for point in [c,G.at(0,-4),G.at(1,-4)]:
 		assert(sim.capacity(point)==Size.NONE)
 		assert(sim.can_build(point,"well",false).contains("granite"))
 	for d in [-1,1]:sim.s.land[c+d]=""
