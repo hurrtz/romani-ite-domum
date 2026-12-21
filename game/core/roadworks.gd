@@ -164,7 +164,7 @@ static func interrupted(town,cut:Dictionary,lane:Dictionary) -> bool:
 		if crosses(cut,p.path) or away(town,p,cut):return true
 	return false
 
-static func release_loads(town,lane:Dictionary) -> void:
+static func release_loads(town,lane:Dictionary,gone:=false) -> void:
 	var s:Dictionary=town.s
 	var team:=[]
 	if lane.has("staff"):
@@ -173,7 +173,10 @@ static func release_loads(town,lane:Dictionary) -> void:
 	var slot:=0
 	for key in town.Relay.FlagStore.manifest(lane):
 		var q:Dictionary=s.freight[key]
-		if q.aboard and lane.loaded and team:
+		# Settlers II: a ware carried on a road that disappears is lost.
+		if q.aboard and lane.loaded and gone:
+			s.freight.erase(key)
+		elif q.aboard and lane.loaded and team:
 			var p:Dictionary=team[mini(slot/2,team.size()-1)]
 			if not p.has("rescued"):p.rescued=[]
 			p.rescued.append(q.good)
@@ -204,12 +207,16 @@ static func finish(town) -> void:
 		for id in town.PackTrains.assigned(lane):
 			var mule:Dictionary=s.mules[id]
 			walking.append([mule,Withdrawal.origin(town,lane,mule)])
-		release_loads(town,lane)
+		release_loads(town,lane,cut.lines.has(lane.id) or cut.posts.has(lane.line.front()) or cut.posts.has(lane.line.back()))
 	for key in s.freight.keys():
 		var q:Dictionary=s.freight[key]
 		if not affected(cut,q):continue
-		# A reservation costs nothing. Only a physical parcel is recovered.
-		if q.aboard:Withdrawal.credit(s,town.depot(q.path[q.cursor]),q.good)
+		var at:int=q.path[q.cursor]
+		# A ware lying at a flag that stays looks for a new way from there
+		# (RttR Ware::RecalcRoute); one at a removed flag is lost with it.
+		if q.aboard and q.runner<0 and q.has("slot") and s.markers.has(at) and not cut.posts.has(at):
+			q.reroute=true
+			continue
 		var dest:Dictionary=s.sites[q.to]
 		if dest.kind=="stall":dest.sale.pair=false
 		s.freight.erase(key)

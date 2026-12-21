@@ -174,7 +174,8 @@ func rejoin() -> void:
 	assert(sim.remove_road(gate-2)=="")
 	assert(not sim.s.links and sim.Residents.Withdrawal.valid(p,sim.sections.owner))
 	for i in 180:sim.advance()
-	assert(not sim.s.people.has(id))
+	# The carrier is a helper again and lives in the Hall.
+	assert(sim.s.people[id].phase=="idle" and sim.s.people[id].home==G.HOME)
 
 func salvage() -> void:
 	var sim:=Sim.new()

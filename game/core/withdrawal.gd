@@ -2,10 +2,18 @@ extends RefCounted
 
 const G=preload("grid.gd")
 
+# Settlers II: somebody cut off from the roads looks for a flag within
+# ten steps that still leads to a warehouse; otherwise they wander
+# twenty to forty steps and look again, three times, then die
+# (RttR noFigure::StartWandering, WANDER_TRYINGS, WANDER_RADIUS).
+const REACH := 10
+const WANDER := Vector2i(20,40)
+const TRIES := 3
+
 # Resolve a one-off walk, never an edge in the road or freight graph.
 # Search from the person's current end of the broken link to the nearest
 # point connected to the destination. Use the street from that point on.
-static func route(town,start:int,dest:int) -> Array:
+static func route(town,start:int,dest:int,reach:=-1) -> Array:
 	if start==dest:return [dest]
 	var s:Dictionary=town.s
 	var streets:Dictionary=town.sections.walking
@@ -30,6 +38,7 @@ static func route(town,start:int,dest:int) -> Array:
 				if not s.sites.has(n):ground[n]=true
 			field=G.path(start,-1,ground,goals,false,{},null,s)
 		if not field:return []
+		if reach>=0 and field.size()-1>reach:return []
 		head.append_array(field.slice(1))
 	var junction:int=head.back()
 	if junction==door:head.append(dest)
@@ -108,7 +117,7 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	var cost:=INF
 	for hall in halls:
 		for i in endpoints:
-			var line:=route(town,track[i],hall)
+			var line:=route(town,track[i],hall,-1 if afloat or town.Residents.is_mule(p) else REACH)
 			if not line:continue
 			var distance:=G.duration(line,s.paving,s.rise,s.fortified)
 			if not afloat and lo!=hi and line.size()>1 and line[1]==track[hi if i==lo else lo]:continue
@@ -131,6 +140,10 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 		if best:break
 	for field in ["rank","stood","turn","reversing","last_lane","road"]:p.erase(field)
 	if snapshot.size()==3 and not afloat:p.site=track[lo]
+	if best.size()<2 and not afloat and not town.Residents.is_mule(p):
+		for field in ["rank","stood","turn","reversing","last_lane","road"]:p.erase(field)
+		wander(town,p,track[lo])
+		return
 	if best.size()<2:
 		arrive(s,p)
 		if town.Residents.is_mule(p):
@@ -141,4 +154,63 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 		else:town.Residents.home(s,p)
 		return
 	town.Residents.leave(s,p,"back",best,cursor)
+	remember(p,town.sections.owner)
+
+static func ground(town) -> Dictionary:
+	var s:Dictionary=town.s
+	var free:={}
+	for n in s.land:
+		if s.land[n]=="" and not G.occupied(s,n) and not town.footprints.has(n) and not town.Landmarks.blocks(s,n):
+			free[n]=true
+	return free
+
+# One wander leg: a random free point twenty to forty steps away.
+static func leg(free:Dictionary,start:int,rng:RandomNumberGenerator) -> Array:
+	var parent:={start:-1}
+	var depth:={start:0}
+	var queue:=[start]
+	var far:=[]
+	var i:=0
+	while i<queue.size():
+		var here:int=queue[i]
+		i+=1
+		if depth[here]>=WANDER.x:far.append(here)
+		if depth[here]>=WANDER.y:continue
+		for step in G.STEPS:
+			var n:int=here+step
+			if parent.has(n) or not free.has(n) or absi(n%G.SIDE-here%G.SIDE)>1:continue
+			parent[n]=here
+			depth[n]=depth[here]+1
+			queue.append(n)
+	if far.is_empty():return []
+	var here:int=far[rng.randi_range(0,far.size()-1)]
+	var path:=[]
+	while here!=-1:
+		path.push_front(here)
+		here=parent[here]
+	return path
+
+static func wander(town,p:Dictionary,start:int) -> void:
+	var s:Dictionary=town.s
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash([s.tick,p.id,start])
+	var free:=ground(town)
+	free[start]=true
+	var walk:=[start]
+	for attempt in TRIES:
+		var step:=leg(free,walk.back(),rng)
+		if step.size()<2:break
+		walk.append_array(step.slice(1))
+		var halls:=G.halls(s)
+		halls.sort_custom(func(a,b):return G.hops(walk.back(),a)<G.hops(walk.back(),b))
+		for hall in halls:
+			var line:=route(town,walk.back(),hall,REACH)
+			if line:
+				p.home=hall
+				town.Residents.leave(s,p,"back",walk+line.slice(1))
+				remember(p,town.sections.owner)
+				return
+	p.perish=true
+	if walk.size()<2:walk.append(walk[0])
+	town.Residents.leave(s,p,"back",walk)
 	remember(p,town.sections.owner)

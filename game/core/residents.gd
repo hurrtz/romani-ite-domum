@@ -320,6 +320,7 @@ static func next_batch(s:Dictionary,b:Dictionary) -> void:
 static func advance(town) -> void:
 	var s: Dictionary=town.s
 	raise(s)
+	var lost:=[]
 	for p in s.people.values():
 		if p.phase=="ready" and p.has("return_step") and not s.sites[p.site].paused:
 			p.return_step+=1
@@ -346,7 +347,8 @@ static func advance(town) -> void:
 		match p.phase:
 			"back":
 				Withdrawal.arrive(s,p)
-				if p.has("return_hall"):check_in(town,p)
+				if p.has("perish"):lost.append(p.id)
+				elif p.has("return_hall"):check_in(town,p)
 				else:home(s,p)
 			"fetch": p.phase="collect"
 			"out","post":
@@ -362,3 +364,13 @@ static func advance(town) -> void:
 				if p.duty in ["shop","build"]:
 					s.sites[p.site].present |= 1<<p.seat
 					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":town.update_sight()
+	for id in lost:bury(town,id)
+
+# Settlers II: a lost figure that finds no road dies where it stands.
+static func bury(town, id: int) -> void:
+	var s: Dictionary=town.s
+	var p: Dictionary=s.people[id]
+	var hall: Dictionary=s.sites.get(p.home,{})
+	if hall.has("family"):hall.family.erase(id)
+	s.people.erase(id)
+	town.notify("A settler lost on the land has died","person")

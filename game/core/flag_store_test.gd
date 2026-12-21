@@ -144,8 +144,8 @@ func exercise(with_mule: bool) -> void:
 					assert(store.waiting[start].size()==8 and store.count(start)==8)
 		if not s.freight: break
 	assert(lifted and refilled and s==replay.s and s.deliveries==10 and sim.amount(G.HOME,"grain")==total)
-	# Destroying a full stop releases the two untouched reservations,
-	# while the eight parcels already there still reach their destination.
+	# Destroying a full stop releases the two untouched reservations.
+	# As in Settlers II the eight parcels lying at the flag are lost.
 	var cut:=Sim.new()
 	cut.restore(stopped)
 	assert(cut.remove_road(start,true)=="" and not cut.closing and not cut.s.freight)
@@ -153,7 +153,7 @@ func exercise(with_mule: bool) -> void:
 		cut.advance()
 		assert(Store.new(cut.s).valid(cut.s))
 	assert(not cut.closing and not cut.s.markers.has(start))
-	assert(cut.total_stock().grain==total and cut.s.deliveries==8 and not cut.s.freight)
+	assert(cut.total_stock().grain==total-8 and not cut.s.freight)
 
 func ring() -> void:
 	var s:={"markers":{1:true,2:true,3:true},"sites":{0:true,4:true},"freight":{}}
