@@ -374,7 +374,7 @@ func branch_point(cell: int) -> int:
 	var empty:=Entrances.ground(self)
 	for r in s.roads:
 		empty.erase(r)
-		if linked.has(r) and not sections.flags.has(r):
+		if linked.has(r) and not sections.flags.has(r) and not Streets.flag_issue(self,r):
 			goals[r]=true
 	var result:=G.path(cell,-1,empty,goals,false,{},null,s,G.STEPS)
 	if result.is_empty() or Roadworks.crosses(closing,result): return -1

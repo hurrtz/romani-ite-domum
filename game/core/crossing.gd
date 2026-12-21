@@ -30,33 +30,51 @@ static func suggest(town) -> Dictionary:
 		var flag: int=town.branch_point(cell)
 		if flag>=0:
 			return {"kind":"yard","cell":cell,"placed":false,"flag":flag}
-	var goals: Dictionary = town.linked.duplicate()
-	goals.erase(G.HOME)
-	var best := {}
-	var remaining := G.COUNT
+	# Push the claim toward the nearest shore that takes a shipyard: a
+	# post where a medium plot allows, else a picket, as a Settlers II
+	# player would. An unmanned garrison on the way is waited for.
+	for site in town.s.sites:
+		var b: Dictionary = town.s.sites[site]
+		if b.kind in ["post","picket"] and not b.closing and town.connected(site) and town.Garrison.roster(town.s,site).is_empty():
+			return {"kind":b.kind, "cell":site, "placed":true}
+	var size: int = town.Blueprint.size_of("yard")
+	var shores := []
 	for cell in coasts:
-		var path := G.path(cell,-1,clear,goals)
-		if path.is_empty():
-			continue
-		var outside := path.filter(func(n): return not town.territory.has(n))
-		if outside.is_empty():
-			continue
-		# Preserve a corridor to the water. Buildings cannot be road junctions.
-		for post in G.near(outside[-1],town.POST_RADIUS):
-			if not town.territory.has(post) or post in path:
-				continue
-			# Cover a continuous stretch from town toward the sea. A winding
-			# route may need several watch posts before the shore is reachable.
-			var left := outside.size()
-			while left > 0 and G.distance(outside[left-1],post) <= town.POST_RADIUS:
-				left -= 1
-			if left >= remaining:
-				continue
-			var site: Dictionary = town.s.sites.get(post,{})
-			var placed: bool = site.get("kind") == "post" and not site.closing and town.connected(post)
-			if placed or town.can_build(post,"post") == "":
-				best = {"kind":"post", "cell":post, "placed":placed}
-				remaining = left
-				if left == 0:
-					return best
+		if Lots.capacity(town.s,cell)>=size and Lots.terrain(town.s,town.veins,cell)==Lots.Terrain.PLAIN:
+			shores.append(cell)
+	if shores.is_empty():
+		return {}
+	# The outermost ring of a claim is its border, which takes no road.
+	# Try the nearest shore first. When granite, slopes or spacing leave
+	# no plot toward it, turn to the next one.
+	var holders := []
+	for site in town.s.sites:
+		var b: Dictionary = town.s.sites[site]
+		var reach: float = town.HALL_RADIUS if b.kind=="hall" else town.Book.GARRISONS.get(b.kind,{}).get("reach",-1.)
+		if reach >= 0. and not b.get("closing",false):holders.append([site,reach])
+	var held := {}
+	for cell in shores:
+		held[cell] = INF
+		for h in holders:held[cell] = minf(held[cell],gap([cell],h[0],h[1]))
+	shores.sort_custom(func(a,b):return held[a]<held[b])
+	var options := []
+	for kind in ["post","picket"]:
+		var reach: float = town.Book.GARRISONS[kind].reach
+		for site in town.open_land:
+			if not town.border.has(site) and town.can_build(site,kind) == "":options.append([site,kind,reach])
+	for cell in shores:
+		var best := {}
+		var nearest: float = held[cell]-.5
+		for o in options:
+			var short := gap([cell],o[0],o[2])-(.5 if o[1]=="post" else 0.)
+			if short < nearest:
+				nearest = short
+				best = {"kind":o[1], "cell":o[0], "placed":false}
+		if best:return best
+	return {}
+
+static func gap(shores:Array, site:int, reach:float) -> float:
+	var best := INF
+	for cell in shores:
+		best = minf(best,G.distance(cell,site)-(reach-1.))
 	return best
