@@ -27,8 +27,8 @@ func _init() -> void:
 		sim.advance()
 		assert(b.progress==0 and b.crew.size()==1)
 	var digger: Dictionary=s.people[b.crew[0]]
-	assert(digger.role=="Surveyor" and not digger.tool and digger.phase=="fetch")
-	assert(digger.path.front()==digger.home and digger.path.back()==G.HOME)
+	# A helper takes his spade from the Hall he lives in (Settlers II).
+	assert(digger.role=="Surveyor" and digger.home==G.HOME,str(digger))
 	var found:={}
 	var built:=[]
 	var ready:=false
@@ -56,11 +56,15 @@ func _init() -> void:
 		elif b.output:
 			assert(first_output.size()==2)
 			for id in first_output:
-				assert(found[id].has_all(["fetch","collect","out","ready"]))
+				assert(found[id].has_all(["out","ready"]))
 			# Keep working while another log is ready.
 			assert(b.crew==first_output and sim.Assignments.ready(b))
+			# Stopping production keeps the workers inside (Settlers II);
+			# giving the building up sends them to the Hall.
 			b.paused=true
-			sim.advance()
+			for k in 20:sim.advance()
+			assert(b.crew==first_output)
+			assert(sim.retire(plot)=="")
 			assert(not b.has("crew"))
 			for id in first_output:
 				var p:Dictionary=s.people[id]
@@ -68,40 +72,52 @@ func _init() -> void:
 			break
 	assert(b.output>0)
 	for i in 200: sim.advance()
+	# Workers keep their trade and tool and move into the Hall.
 	for id in built+first_output:
 		var p: Dictionary=s.people[id]
-		assert((p.phase=="idle" or p.duty=="flag") and not p.tool and not p.trade,str(p))
-	b.paused=false
+		assert((p.phase=="idle" or p.duty=="flag") and p.home==G.HOME,str(p))
+	for id in first_output:assert(s.people[id].trade!="")
+	var second:=G.at(-2,2)
+	sim.put(second,"saw",true)
+	sim.reindex()
+	var c:Dictionary=s.sites[second]
 	for i in 100:
 		sim.advance()
-		if b.has("crew"): break
-	assert(b.crew.size()==2)
-	var qualified:Dictionary=s.people[b.crew[0]]
-	assert(qualified.phase=="fetch")
-	assert(qualified.path.front()==qualified.home and qualified.path.back()==G.HOME)
-	b.paused=true
+		if c.has("crew"): break
+	assert(c.crew.size()==2)
+	# The trained crew walks straight out, without a new tool.
+	var qualified:Dictionary=s.people[c.crew[0]]
+	assert(qualified.id in first_output and qualified.phase=="out" and qualified.path.front()==G.HOME)
+	assert(sim.retire(second)=="")
 	sim.advance()
-	assert(not b.has("crew") and qualified.phase in ["back","idle"])
-	# One available shovel can never train two workers while both walk.
+	assert(not c.has("crew") and qualified.phase in ["back","idle"])
 	# Only house-sized sites on uneven ground need a surveyor (RttR).
-	var one:=uneven(sim,"mill")
-	assert(one>=0 and sim.build(one,"mill")=="")
-	var two:=uneven(sim,"brew")
-	assert(two>=0 and sim.build(two,"brew")=="")
+	# The trained surveyor takes one; the one spare spade trains a helper
+	# for the next, and the third waits for a spade.
+	var sites:=[]
+	for kind in ["mill","brew","smith"]:
+		var plot_:=uneven(sim,kind)
+		assert(plot_>=0 and sim.build(plot_,kind)=="")
+		s.sites[plot_].priority=true
+		sites.append(plot_)
 	s.equipment.spade=1
-	s.sites[two].priority=true
 	for i in 10: sim.advance()
-	var grading:Dictionary=s.people[s.sites[two].crew.front()]
-	assert(not s.sites[one].has("crew") and s.sites[one].lacking=="spade")
-	while not grading.tool and s.tick<4000:sim.advance()
+	var crews:=sites.filter(func(c):return s.sites[c].has("crew"))
+	assert(crews.size()==2,str(sites.map(func(c):return s.sites[c].get("lacking",""))))
+	var waiting:int=sites.filter(func(c):return not s.sites[c].has("crew")).front()
+	assert(s.sites[waiting].lacking=="spade")
+	var surveyors:=crews.map(func(c):return s.people[s.sites[c].crew.front()])
+	assert(digger in surveyors)
+	var grading:Dictionary=surveyors[1] if surveyors[0]==digger else surveyors[0]
+	while not grading.tool and s.tick<6000:sim.advance()
 	assert(grading.tool=="spade" and s.equipment.spade==0)
-	for i in 4:sim.advance()
-	assert(sim.retire(two)=="")
-	for i in 150:
-		if grading.tool:assert(not s.sites[one].has("crew"))
+	# Giving a site up does not return the spade: he keeps it and takes
+	# the waiting site himself.
+	assert(sim.retire(crews[crews.find(grading.site)])=="")
+	for i in 300:
 		sim.advance()
-		if s.sites[one].has("crew"):break
-	assert(not grading.tool and s.sites[one].crew.size()==1)
-	assert(s.people[s.sites[one].crew.front()].phase=="fetch")
+		if s.sites[waiting].has("crew"):break
+	assert(s.sites[waiting].crew.size()==1 and s.people[s.sites[waiting].crew.front()].trade=="Surveyor")
+	assert(s.equipment.spade==0)
 	print("PASS surveyor before grading, building crew, real shop arrivals, shift home, priority and scarce shovel reuse")
 	quit()
