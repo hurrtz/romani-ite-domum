@@ -121,6 +121,10 @@ func status(cell: int) -> String:
 		return "Needs " + Book.label(still)
 	if not b.ready:
 		return Blueprint.label(b)
+	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):
+		return "No coast within %s points" % ["seven","eight"][Book.SHORE_WORK[b.kind]-7]
+	if Book.NEAR_WORK.has(b.kind) and not near_ground(cell,Book.NEAR_WORK[b.kind]):
+		return "No trees within three points" if Book.NEAR_WORK[b.kind]=="tree" else "No granite within three points"
 	match b.kind:
 		"court","terrace": return "%d / %d families fed" % [servings(b,s.tick),Book.HOMES[b.kind]]
 		"house": return "Supper served" if b.served > s.tick else "Waiting for supper"

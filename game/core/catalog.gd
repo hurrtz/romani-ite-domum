@@ -342,6 +342,10 @@ const COASTAL := ["wharf"]
 const SHORE_WORK := {"yard":8,"sandpit":7,"saltern":7}
 # What a gatherer works; nothing about where the hut may stand.
 const RESOURCE := {"lodge":"tree","quarry":"rock"}
+# Our own workshops that keep their old ground as a work condition
+# instead of a placement rule: bees need trees, the gold wash granite
+# within three points.
+const NEAR_WORK := {"apiary":"tree","pan":"rock"}
 const FEAST := {"honey":1,"ale":1}
 const BANQUET := {"meal":2,"cider":1}
 const SERVICE := [

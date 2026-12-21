@@ -515,6 +515,12 @@ func consume(b: Dictionary, goods: Dictionary) -> void:
 		b.stock[good] -= goods[good]
 		assert(b.stock[good] >= 0)
 
+func near_ground(cell:int,land:String) -> bool:
+	for ring in Trails.rings(cell,3):
+		for n in ring:
+			if s.land.get(n)==land:return true
+	return false
+
 func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready or b.paused or not Assignments.ready(b) or not Book.RECIPES.has(b.kind) or not connected(cell):
@@ -522,6 +528,7 @@ func producing(cell: int) -> bool:
 	if b.kind in Geology.MINES and not Geology.left(s,cell):return false
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):return false
+	if Book.NEAR_WORK.has(b.kind) and not near_ground(cell,Book.NEAR_WORK[b.kind]):return false
 	return rack_full(cell)=="" and missing(cell).is_empty()
 
 func rack_full(cell: int) -> String:

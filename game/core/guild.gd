@@ -74,6 +74,7 @@ func has_work(cell:int,kind:String) -> bool:
 		"pier":return Fishery.any(s,cell)
 		"farm":return not Fields.choose(self,cell).is_empty()
 	if Book.SHORE_WORK.has(kind):return Fishery.shore(s,cell,Book.SHORE_WORK[kind]-1)
+	if Book.NEAR_WORK.has(kind):return near_ground(cell,Book.NEAR_WORK[kind])
 	return true
 
 func location(kind: String) -> int:
