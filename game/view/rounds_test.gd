@@ -10,6 +10,7 @@ func run() -> void:
 	var frames:={}
 	for kind in Watch.Book.GARRISONS:
 		for i in Watch.Book.GARRISONS[kind].capacity:
+			if not Watch.shown(kind,i):continue
 			var prev:Dictionary=Watch.patrol(kind,i,0.)
 			var facing:={}
 			for k in range(1,1201):
@@ -33,7 +34,7 @@ func run() -> void:
 		for side in G.STEPS:
 			var flag:Vector2=G.pos(G.HOME+side)
 			for i in Watch.Book.GARRISONS[kind].capacity:
-				if i in Watch.LEVELS:continue
+				if i in Watch.LEVELS or not Watch.shown(kind,i):continue
 				for k in 601:
 					var foot:Vector2=Watch.patrol(kind,i,k/100.,0,side).point
 					assert(absf(foot.x-flag.x)>10. or absf(foot.y-flag.y)>42.,str([side,kind,i,k,foot,flag]))

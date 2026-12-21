@@ -22,8 +22,8 @@ func prepare(sim,kind:String,facing:int) -> int:
 				site=plot
 	assert(site>=0 and sim.build(site,kind,true,facing)=="")
 	sim.s.sites[site].ready=true
-	if kind=="citadel":
-		for i in 3:Guard.recruit(sim.s,site,[],(sim.s.culture+i+1)%4)
+	# Four guards wait at the Hall; allies fill the larger garrisons.
+	for i in maxi(0,sim.Book.GARRISONS[kind].capacity-4):Guard.recruit(sim.s,site,[],(sim.s.culture+i+1)%4)
 	for k in 187:sim.advance()
 	assert(Guard.roster(sim.s,site).size()==sim.Book.GARRISONS[kind].capacity)
 	return site
@@ -85,7 +85,8 @@ func follow(sim,site:int,save:bool,label:String) -> void:
 		sim.advance()
 	assert(not m.has("rally") and m.elapsed==0 and left.size()==m.crew.size())
 	for id in m.crew:
-		if seats[id] not in Watch.LEVELS:
+		var kind:String=sim.s.sites[site].kind
+		if seats[id] not in Watch.LEVELS and Watch.shown(kind,seats[id]):
 			assert(here[id].distance_to(sill)<1.1,str([label,seats[id],here[id],sill]))
 	var emerged:={}
 	for k in 30:
@@ -116,6 +117,7 @@ func run() -> void:
 				dispatch(sim,site)
 				var label:="%s-%d-%d"%[kind,n,i]
 				await follow(sim,site,i==n,label)
-	assert(ranks==160)
+	# Every soldier but one leaves: 2 of 3, 5 of 6 and 8 of 9 in 16 yards each.
+	assert(ranks==240,str(ranks))
 	print("PASS assembly in 48 yards, %d foot positions, %.2f maximum step and %d departures through the gate"%[steps,peak,ranks])
 	await finish()

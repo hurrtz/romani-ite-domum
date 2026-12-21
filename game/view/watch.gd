@@ -99,7 +99,9 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 		on.draw_rect(Rect2(bead.round(),Vector2(1,2)),Color("fff0a0"))
 
 # Upper sentries stand on the wall platforms. Keep a space at the gate
-# for arriving guards and show all seven at a full citadel.
+# for arriving guards. Settlers II soldiers wait inside: show as many as
+# the walls have beats for (2/3/6/9 beds) and keep the rest indoors.
+const SHOWN := {"picket":1,"post":2,"fort":6,"citadel":7}
 const WALLS = Pen.Measurements.WALLS
 const RAMPARTS = preload("../art/ramparts_atlas.gd")
 const LEVELS := [2,3,6]
@@ -184,10 +186,14 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 # A guard counts for the border on arrival, ducks inside, then comes
 # out on the correct side to join the round. The upper watch uses the
 # stairs inside the tower. Older saves already have everyone on duty.
+static func shown(kind:String,seat:int) -> bool:
+	return seat<SHOWN.get(kind,0)
+
 static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var s: Dictionary=town.s
 	var kind:String=s.sites[g.station].kind
 	var facing:int=s.sites[g.station].facing
+	if not shown(kind,seat):return {}
 	if not g.has("arrived"):
 		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing,cycle(s,g))
 	var age:float=s.tick+alpha-g.arrived

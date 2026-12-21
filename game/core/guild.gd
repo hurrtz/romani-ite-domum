@@ -143,7 +143,7 @@ func advance() -> void:
 
 # Under Settlers II rules a cramped claim has no room for workshops.
 # Push the border out where it gains the most open land, or the most
-# shore for a coastal workshop: a post where a medium plot allows, else
+# shore for a coastal workshop: a post where a plot allows, else
 # a picket, on a short road.
 func expand(wanted:String) -> void:
 	var coastal := wanted in Book.COASTAL
@@ -156,7 +156,7 @@ func expand(wanted:String) -> void:
 			var road := Entrances.plan(self,cell,true,Entrances.AUTO,option)
 			if road.is_empty():break
 			var gain := 0
-			for n in G.near(cell,Book.GARRISONS[option].reach):
+			for n in G.within(cell,Book.GARRISONS[option].reach):
 				if territory.has(n) or not s.land.has(n) or s.land[n]!="":continue
 				if not coastal:
 					gain += 1

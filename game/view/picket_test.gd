@@ -12,7 +12,7 @@ func lookout(sim) -> int:
 	for cell in cells:
 		if sim.can_build(cell,"picket")!="":continue
 		for mark in sim.s.landmarks:
-			if sim.s.landmarks[mark].id<Atlas.CULTURE and G.distance(mark,cell)<=Watch.radius("picket",1):return cell
+			if sim.s.landmarks[mark].id<Atlas.CULTURE and G.hops(mark,cell)<=Watch.radius("picket",1):return cell
 	assert(false,"No picket plot in reach of a landmark")
 	return -1
 
@@ -32,7 +32,7 @@ func run() -> void:
 		var beds: int = Book.GARRISONS[kind].capacity
 		var seconds: float = sim.Blueprint.seconds(kind)
 		assert(cost>previous_cost and seconds>previous_seconds and beds>previous_beds)
-		assert(Watch.radius(kind,1)>first_reach)
+		assert(Watch.radius(kind,1)>first_reach and Watch.radius(kind,beds)==Watch.radius(kind,1))
 		first_reach=Watch.radius(kind,1)
 		assert(Watch.radius(kind,beds)>previous_radius)
 		previous_cost=cost
@@ -67,17 +67,18 @@ func run() -> void:
 		assert(b.ready and on_way and Watch.roster(sim.s,site).size()==1)
 		assert(sim.on_watch(site)==1 and sim.territory.size()>initial.size())
 		var farther:=0
+		# The first sentry claims the whole hexagon of eight edges.
 		for n in sim.s.land:
-			var distance:=G.distance(n,site)
-			assert(sim.territory.has(n)==(initial.has(n) or distance<=5.2))
-			if not initial.has(n) and sim.territory.has(n) and distance>4.:farther+=1
+			var distance:=G.hops(n,site)
+			assert(sim.territory.has(n)==(initial.has(n) or distance<=8))
+			if not initial.has(n) and sim.territory.has(n) and distance>4:farther+=1
 		assert(farther>0)
 		game.hidden_ui=true
 		game.center=G.pos(site)
 		await frame("claimed"+str(culture))
 		assert(game.world.roads.drawn_revision==sim.revision)
 		game.hidden_ui=false
-		assert(Watch.set_staff(sim,site,2)!="")
+		assert(Watch.set_staff(sim,site,3)!="")
 		for i in 10:sim.advance()
 		game.act("inspect/"+str(site))
 		game.act("watch")
@@ -85,7 +86,7 @@ func run() -> void:
 		hit("garrison")
 		await frame("duty"+str(culture))
 		hit("staff/1")
-		assert(b.beds==1)
+		assert(b.beds==2)
 		hit("close")
 		var discovery:=false
 		for cell in sim.s.landmarks:
@@ -108,5 +109,5 @@ func run() -> void:
 		await frame("recalled"+str(culture))
 		assert(game.world.roads.drawn_revision==sim.revision)
 		game.hidden_ui=false
-	print("PASS one sentry, walking, staffed ground, recall and increasing reach, cost, staffing and time")
+	print("PASS first sentry claims the hexagon, walking, staffed ground, recall and increasing reach, cost, staffing and time")
 	await finish()

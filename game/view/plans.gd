@@ -298,10 +298,10 @@ func _draw() -> void:
 		var color := Color("baffb5") if ok else Color("ff7352")
 		if ok and game.kind in sim.Book.GARRISONS:
 			var cap: int = sim.Book.GARRISONS[game.kind].capacity
-			var first: float = sim.Garrison.radius(game.kind,1)
-			for n in G.near(cell,sim.Garrison.radius(game.kind,cap)):
+			var first: int = sim.Garrison.radius(game.kind,1)
+			for n in G.within(cell,sim.Garrison.radius(game.kind,cap)):
 				if sim.s.land.has(n) and not sim.territory.has(n):
-					var early := G.distance(cell,n) <= first
+					var early := G.hops(cell,n) <= first
 					var p := pin_at(n)
 					draw_circle(p,6.0,Color("325140c4"))
 					draw_circle(p,4.0 if early else 2.5,Color("74f8df") if early else Color("faca78"))

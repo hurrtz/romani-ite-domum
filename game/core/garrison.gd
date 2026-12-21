@@ -52,10 +52,12 @@ static func upgrade(s: Dictionary) -> void:
 static func rank(g: Dictionary) -> int:
 	return floori(float(g.xp)/RANK_STEP)
 
-static func radius(kind: String, people: int) -> float:
+# The whole claim stands as soon as one soldier is inside, as in RttR.
+# It counts edges, so it is a hexagon (see G.within).
+static func radius(kind: String, people: int) -> int:
 	if people < 1:
-		return 0.0
-	return Book.GARRISONS[kind].reach + 0.5 * (people-1)
+		return 0
+	return Book.GARRISONS[kind].reach
 
 static func capacity(town) -> int:
 	return 4 * G.halls(town.s).size() + 2 * town.households(true)

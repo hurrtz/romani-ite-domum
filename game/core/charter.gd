@@ -99,7 +99,7 @@ func status(cell: int) -> String:
 			return "No staff requested"
 		var present := Garrison.roster(s,cell).size()
 		if present:
-			return "%d stationed  ·  Reach %.1f plots" % [present,Garrison.radius(b.kind,present)]
+			return "%d stationed  ·  Reach %d plots" % [present,Garrison.radius(b.kind,present)]
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
