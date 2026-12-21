@@ -6,28 +6,28 @@ const Patrol=Town.Patrol
 const Disk=preload("../storage/saves.gd")
 const Shift=preload("../tests/shift.gd")
 const FLAG:=G.HOME+G.SIDE
-# An iron plot inside the first claim with no granite, tree or building beside it.
-const ORE:=G.HOME-5-4*G.SIDE
 
 func valid(s:Dictionary) -> bool:
 	return Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.})
 
+# RttR figures/nofGeologist.cpp: at his flag the geologist places up to 15
+# signs at random reachable points nearby, digging 100 game frames each.
 func sample() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
 	var s:=sim.s
 	var tools:int=s.equipment.chisel
-	assert(sim.can_build(ORE,"mine").contains("geologist"))
-	assert(sim.can_build(ORE,"copperpit").contains("geologist"))
-	assert(Patrol.order(sim,FLAG,"survey",G.at(2,0)).contains("striped"))
-	assert(Patrol.order(sim,FLAG,"survey",G.at(-3,-11)).contains("Scout"))
-	assert(Patrol.order(sim,FLAG,"survey",ORE)=="")
+	assert(Patrol.order(sim,G.at(-9,-9),"survey",-1).contains("flag"))
+	assert(Patrol.order(sim,FLAG,"survey",-1)=="")
+	assert(Patrol.order(sim,FLAG,"survey",-1).contains("already"))
 	var trip:Dictionary=s.patrols[FLAG]
 	var id:int=trip.person
 	var p:Dictionary=s.people[id]
 	assert(p.phase=="fetch" and p.path.front()==p.home and p.path.back()==G.HOME)
 	var seen:={}
-	for i in 550:
+	var digs:=[]
+	var dug:=0
+	for i in 2400:
 		var step:String=trip.phase+p.phase
 		if not seen.has(step):
 			seen[step]=true
@@ -38,66 +38,72 @@ func sample() -> void:
 			sim.advance()
 			assert(copy.s==s,step)
 		else:sim.advance()
+		if s.has("patrols") and trip.phase=="work":dug+=1
+		elif dug:
+			digs.append(dug)
+			dug=0
 		if p.phase=="idle":break
-	assert(seen.has_all(["roadfetch","roadcollect","roadout","outready","workready","backready","backback"]))
-	assert(not p.trade and not p.tool and s.equipment.chisel==tools and s.assays[ORE]=="mine")
-	assert(not sim.can_build(ORE,"mine") and sim.can_build(ORE,"copperpit").contains("iron"))
+	assert(seen.has_all(["roadfetch","roadcollect","outready","workready","backready","backback"]))
+	assert(not p.trade and not p.tool and s.equipment.chisel==tools and not s.has("patrols"))
+	var signs:=Patrol.signs(s)
+	assert(signs.size()==Patrol.SIGNS,str(signs.size()))
+	var first:=Patrol.SEARCH
+	var found:=0
+	for cell in signs:
+		var sign:Dictionary=signs[cell]
+		first=mini(first,G.hops(cell,FLAG))
+		assert(sign.ore==Town.Geology.ore(s,cell) and sign.units==Town.Geology.units(s,cell))
+		assert(s.land[cell]=="" and not s.markers.has(cell) and not G.occupied(s,cell))
+		if sign.ore:found+=1
+	# Narrowed to two rings past the first usable one, at most ten.
+	for cell in signs:assert(G.hops(cell,FLAG)<=mini(Patrol.NARROW,first+2))
+	# A find earns a short cheer before the sign goes in.
+	assert(digs.min()==Patrol.DIG_TICKS and (found==0 or digs.max()==Patrol.DIG_TICKS+Patrol.CHEER_TICKS),str(digs))
+	if found:assert(sim.notices.any(func(n):return n.text.begins_with("Geologist found")))
+	# Signs are only information: building and flags ignore them, and they
+	# fade after 8,500 game frames.
 	var bad:=s.duplicate(true)
-	bad.assays[ORE]="copperpit"
+	bad.signs[signs.keys()[0]].units=99
 	assert(not valid(bad))
-	for cell in sim.open_land:
-		# Veins take mines only: the plot must be ready for a pit except for the assay.
-		if s.assays.has(cell) or sim.veins.get(cell)!="copperpit" or not sim.can_build(cell,"copperpit").contains("geologist"):continue
-		assert(not Patrol.order(sim,FLAG,"survey",cell))
-		var next:Dictionary=s.people[s.patrols[FLAG].person]
-		assert(next.phase=="fetch" and next.path.front()==next.home and next.path.back()==G.HOME)
-		assert(Shift.until(sim,func():return not s.has("patrols")))
-		assert(Shift.until(sim,func():return sim.can_build(cell,"copperpit")!="Wait for the worker to return"))
-		var issue:=sim.build(cell,"copperpit")
-		assert(issue=="",str([G.offset(cell),issue]))
-		break
-	assert(sim.count("copperpit",false)==1 and valid(s))
-	print("PASS tool pickup, road and field work, saves in seven phases, iron and copper, returned equipment")
+	var later:=s.duplicate(true)
+	later.tick+=Patrol.SIGN_TICKS
+	assert(Patrol.signs(later).is_empty() and valid(later))
+	print("PASS geologist at a flag: %d signs, %d with ore, saved in every phase, tools returned"%[signs.size(),found])
 
+# Signs keep their distance from each other and from flags and trees; a
+# recall mid-step walks straight back to the flag.
 func district() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
 	var s:=sim.s
-	assert(not Patrol.order(sim,FLAG,"survey",ORE))
+	assert(not Patrol.order(sim,FLAG,"survey",-1))
 	var trip:Dictionary=s.patrols[FLAG]
-	var visited:=[]
 	var interrupted:=false
-	for tick in 800:
+	for tick in 1200:
 		if not s.has("patrols"):break
-		if trip.phase=="work" and trip.delay==Patrol.TEST_TICKS:
+		if trip.phase=="work" and trip.delay==Patrol.DIG_TICKS:
 			assert(Patrol.motion(s,trip,0.)==G.pos(trip.target))
-			assert(not s.get("assays",{}).has(trip.target))
-			assert(not trip.target in visited)
-			if not visited:assert(trip.target==ORE)
-			else:assert(s.assays.has(visited.back()))
-			visited.append(trip.target)
-			assert(valid(s))
-		if not interrupted and trip.phase=="out" and trip.has("probes") and trip.pos>floorf(trip.pos):
+			assert(Patrol.reserved(s,trip.target) and not Patrol.signs(s).has(trip.target))
+		if not interrupted and trip.phase=="out" and trip.signs<Patrol.SIGNS-1 and trip.pos>floorf(trip.pos):
 			var record:Dictionary=bytes_to_var(var_to_bytes(s))
 			assert(valid(record))
 			var copy:=Town.new()
 			copy.restore(record)
 			var active:Dictionary=record.patrols[FLAG]
 			var feet:=Patrol.motion(record,active,0.)
+			var placed:=Patrol.signs(record).size()
 			Patrol.recall(copy,FLAG)
+			assert(active.phase=="back" and active.trail.back()==FLAG)
 			assert(Patrol.motion(record,active,0.).distance_to(feet)<.001 and valid(record))
 			assert(Shift.until(copy,func():return not record.has("patrols")))
-			assert(record.assays.keys()==[ORE] and valid(record))
+			assert(Patrol.signs(record).size()==placed and valid(record))
 			var bad:=s.duplicate(true)
-			bad.patrols[FLAG].probes[0]=trip.target
+			bad.patrols[FLAG].trail[-1]=FLAG
 			assert(not valid(bad))
 			interrupted=true
 		sim.advance()
 	assert(interrupted and not s.has("patrols"))
-	assert(visited.size()==Patrol.SAMPLES and s.assays.keys()==visited,str(visited))
-	for plot in visited:
-		assert(s.assays[plot]==sim.veins[plot] and G.distance(plot,ORE)<=Patrol.REACH)
-	print("PASS four separate walks and soil tests, saved second leg, mid-step recall and no unearned assays")
+	print("PASS separate walks and digs, saved leg, mid-step recall back to the flag")
 
 func scout() -> void:
 	var sim:=Town.new()
@@ -132,19 +138,44 @@ func trip_out(s:Dictionary,flag:int) -> bool:
 	var trip:Dictionary=s.patrols[flag]
 	return trip.phase=="out" and trip.pos>1.3
 
+# Beside a mountain the signs name the ore and its amount.
+func ridge() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	var s:=sim.s
+	var flag:=-1
+	for cell in sim.veins:
+		if flag>=0:break
+		if not Town.Geology.ore(s,cell) or not sim.territory.has(cell):continue
+		for d in G.FAN:
+			var n:int=cell+d
+			if sim.veins.has(n) or sim.flag_issue(n)!="" or G.hops(n,FLAG)<4:continue
+			if sim.pave(FLAG,n)=="":
+				flag=n
+				break
+	assert(flag>=0)
+	assert(not Patrol.order(sim,flag,"survey",-1))
+	assert(Shift.until(sim,func():return not s.has("patrols"),3000))
+	var signs:=Patrol.signs(s)
+	var ores:=signs.values().filter(func(sign):return sign.ore!="")
+	assert(signs.size()==Patrol.SIGNS and ores.size()>0)
+	for sign in ores:assert(sign.units>0 and sign.ore in Town.Geology.MINES)
+	assert(sim.notices.any(func(n):return n.text.begins_with("Geologist found")))
+	print("PASS %d of %d signs beside a mountain name iron or copper"%[ores.size(),signs.size()])
+
 func no_tool() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"shore")
 	var s:=sim.s
 	s.equipment.chisel=0
-	assert(not Patrol.order(sim,FLAG,"survey",ORE))
+	assert(not Patrol.order(sim,FLAG,"survey",-1))
 	assert(s.patrols[FLAG].person<0 and s.patrols[FLAG].problem.contains("chisel"))
 	for i in 35:sim.advance()
-	assert(valid(s) and not s.has("assays"))
+	assert(valid(s) and Patrol.signs(s).is_empty())
 	Patrol.recall(sim,FLAG)
 	assert(not s.has("patrols"))
 	s.equipment.chisel=1
-	assert(not Patrol.order(sim,FLAG,"survey",ORE))
+	assert(not Patrol.order(sim,FLAG,"survey",-1))
 	var p:Dictionary=s.people[s.patrols[FLAG].person]
 	Patrol.recall(sim,FLAG)
 	assert(Shift.until(sim,func():return p.phase=="idle"))
@@ -155,5 +186,6 @@ func _init() -> void:
 	sample()
 	district()
 	scout()
+	ridge()
 	no_tool()
 	quit()

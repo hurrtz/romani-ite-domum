@@ -327,7 +327,7 @@ static func collect(on, items: Array) -> void:
 		elif not animal and p.duty=="field" and p.phase=="ready":
 			var trip:Dictionary=s.patrols[p.site]
 			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
-			beat=Way.beat(trip.trail,G.walk(s,trip.trail,trip.pos,Patrol.PACE*alpha),false,cycle)
+			beat=Way.beat(trip.trail,Patrol.ahead(s,trip,alpha),false,cycle)
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
 			continue
