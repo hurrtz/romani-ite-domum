@@ -375,7 +375,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var yard:int=sim.of_kind("yard")
 			var assigned:bool=yard>=0 and sim.s.sites[yard].get("skiff_for")==cell
 			var detail:="A shipyard can build a faster boat."
-			if b.has("light_hull"):detail="Light rowing boat · 20% faster" if b.light_hull else "Light boat ready for the next trip"
+			if b.has("light_hull"):detail="Light rowing boat" if b.light_hull else "Light boat ready for the next trip"
 			elif assigned:detail="The shipyard has your order"
 			on.lines(detail,p.x+3,p.y+84,316,15,on.FAINT)
 			if not b.has("light_hull") and not assigned and yard>=0 and not on.game.watching:

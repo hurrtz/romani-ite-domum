@@ -104,6 +104,9 @@ static func work(town,cell:int,b:Dictionary) -> void:
 		cast(s,cell,job)
 	if b.progress+.0001>=times(job).back():
 		if job.caught:town.deposit(b,{"fish":1})
+		# A rowing boat delivered meanwhile is in use from the next trip;
+		# it no longer changes the walk to the shore.
+		if b.has("light_hull"):b.light_hull=true
 		b.erase("fishing")
 		b.progress=0.
 		Trails.rest(s,b)

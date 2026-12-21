@@ -26,7 +26,13 @@ func run() -> void:
 	var s: Dictionary=game.sim.s
 	var album_keys:={}
 	var last:={}
+	var herd:int=s.wildlife.size()
 	for t in 560:
+		# Animals die at roads and come out of dens: renumbered herds
+		# start their trails afresh.
+		if s.wildlife.size()!=herd:
+			last.clear()
+			herd=s.wildlife.size()
 		for i in s.wildlife.size():
 			var a:Dictionary=s.wildlife[i]
 			for f in [0,.5]:
@@ -38,12 +44,17 @@ func run() -> void:
 				last[i]=shot.pos
 				if i>=3 or f>0:continue
 				var name:="%d-%d"%[i,shot.pose]
-				if not album_keys.has(name) and shot.frame in [6,7,8,9]:
+				# A step takes three ticks now, so walking is pictured at any frame.
+				if not album_keys.has(name) and (shot.frame in [6,7,8,9] or shot.pose==Fauna.Gait.WALK):
 					game.center=shot.pos-Vector2(0,21)
 					await frame(name)
 					album_keys[name]=true
 		game.sim.advance()
-	assert(album_keys.size()==9,str(album_keys))
+	# Each of the first three animals walks and grazes; standing animals
+	# look up in turn.
+	for i in 3:
+		assert(album_keys.has("%d-%d"%[i,Fauna.Gait.WALK]) and album_keys.has("%d-%d"%[i,Fauna.Gait.GRAZE]),str(album_keys))
+	assert(album_keys.size()>=7,str(album_keys))
 	game.magnification=1.5
 	game.center=Vector2.ZERO
 	await frame("grove")

@@ -63,8 +63,10 @@ static func taken(s:Dictionary) -> Dictionary:
 static func sowable(town,n:int) -> bool:
 	var s:Dictionary=town.s
 	if s.land.get(n)!="" or G.occupied(s,n) or s.roads.has(n) or s.landmarks.has(n) or town.footprints.has(n):return false
+	# Not beside another field or a building's own point; the extension
+	# points of a large building may border a field (nofFarmer.cpp:78-85).
 	for d in G.FAN:
-		if s.sites.has(n+d) or s.land.get(n+d)=="field" or town.footprints.has(n+d):return false
+		if s.sites.has(n+d) or s.land.get(n+d)=="field":return false
 	return Trails.vital(s,town.veins,n)
 
 # Harvesting a ripe field is preferred to sowing (nofFarmer.cpp:144-157).

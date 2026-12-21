@@ -474,7 +474,6 @@ func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
 		return Blueprint.seconds(site.kind)
 	if site.has("skiff_for"):return Rowboats.SECONDS
-	if site.get("light_hull",false):return 15.
 	if site.has("cutting"):
 		return Granite.seconds(site.cutting)
 	if site.has("hunt"):

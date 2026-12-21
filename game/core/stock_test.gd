@@ -7,7 +7,10 @@ const Shift = preload("../tests/shift.gd")
 # The nearest plot that takes this building under the Settlers II rules.
 func legal(town,kind:String) -> int:
 	for plot in G.near(G.HOME,7.5):
-		if town.can_build(plot,kind)=="":return plot
+		if town.can_build(plot,kind)!="":continue
+		# A farm needs free meadow within two points for its fields.
+		if kind=="farm" and town.Fields.choose(town,plot).is_empty():continue
+		return plot
 	assert(false,"No plot for "+kind)
 	return -1
 
@@ -25,18 +28,19 @@ func busy_hall() -> void:
 	var farmers := [farm.crew[0],second.crew[0]]
 	var cutter: int = lodge.crew[0]
 	var timber: int = lodge.output
-	var grain: int = farm.output
 	# Deliveries to an already busy Hall must not interrupt either farm
 	# or call a woodcutter back from a tree.
 	store.grain=100
 	store.log=100
-	for tick in 600:
+	# Settlers II grain grows for 3348 GF after sowing, so both farmers
+	# are watched until they have fields in the ground.
+	for tick in 1200:
 		town.advance()
 		assert(farm.get("crew",[])==[farmers[0]] and second.get("crew",[])==[farmers[1]])
 		assert(lodge.get("crew",[])==[cutter])
-		if farm.output>grain and second.output>0 and lodge.output>timber and store.grain>100 and store.log>100:
+		if town.Fields.count(town,town.of_kind("farm"))>0 and town.Fields.count(town,other)>0 and lodge.output>timber and store.log>100:
 			return
-	assert(false,"Expected fresh timber and both farms to produce for a well supplied Hall")
+	assert(false,"Expected fresh timber and both farms to sow for a well supplied Hall")
 
 func _init() -> void:
 	busy_hall()

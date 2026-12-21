@@ -91,7 +91,8 @@ static func needed(town, cell: int, b: Dictionary) -> bool:
 		"hunter":
 			return b.has("hunt") or not town.Hunter.choose(town.s,cell).is_empty()
 		"farm":
-			return b.has("farming") or not town.Fields.choose(town,cell).is_empty()
+			# A farmer whose fields are still growing stays on.
+			return b.has("farming") or town.Fields.count(town,cell)>0 or not town.Fields.choose(town,cell).is_empty()
 		"pier":
 			return b.has("fishing") or town.Fishery.any(town.s,cell)
 		"store": return b.stocking!=""

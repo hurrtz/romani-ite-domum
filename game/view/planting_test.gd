@@ -80,7 +80,11 @@ func run() -> void:
 					if sim.s.stumps.has(tree):assert(not game.world.life.trees.has(tree))
 					else:assert(anchors[tree]==game.world.life.trees[tree])
 		assert(effects==["dig","dig","rake","water"],str(effects))
-		assert(snapshots.size()==5 and not b.has("tending"))
+		assert(snapshots.size()==5 and not b.has("tending"),str([snapshots.keys(),b.has("tending")]))
+		# The woodcutter keeps working beside him after his first rest.
+		for i in 400:
+			if sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1:break
+			sim.advance()
 		assert(sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1)
 		game.reset_tools()
 		game.hidden_ui=true

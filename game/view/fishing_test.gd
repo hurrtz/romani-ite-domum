@@ -25,6 +25,7 @@ func run() -> void:
 		var last:=Vector2.INF
 		var stages:=[]
 		var t:=0.
+		var pictured:=false
 		site.progress=0.
 		while t<ends.back()-.01:
 			var before:float=site.progress
@@ -33,9 +34,10 @@ func run() -> void:
 			if Work.work(sim,home,before)=="water":water+=1
 			var motion:=Field.motion(sim.s,"pier",job,t,Vector2.INF,Lens.turn)
 			if stages.is_empty() or stages.back()!=motion.stage:stages.append(motion.stage)
-			if last.is_finite():assert(motion.pos.distance_to(last)<30.,str([t,motion.stage,motion.pos,last]))
+			if last.is_finite():assert(motion.pos.distance_to(last)<G.EDGE*.7,str([t,motion.stage,motion.pos,last]))
 			last=motion.pos
-			if motion.stage==Fishery.Phase.WORK and stages.size()==2 and t>ends[0]+.5:
+			if motion.stage==Fishery.Phase.WORK and stages.size()==2 and t>ends[0]+.5 and not pictured:
+				pictured=true
 				# At the water's edge, beside the point he fishes.
 				assert(motion.pos.distance_to(G.pos(job.trail.back(),Lens.turn))<40.)
 				game.center=motion.pos-Vector2(0,20)

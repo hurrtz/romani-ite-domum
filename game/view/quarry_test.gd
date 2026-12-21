@@ -14,7 +14,10 @@ var lift:=0.
 func inspect_job(sim,cell:int) -> void:
 	var site:Dictionary=sim.s.sites[cell]
 	var home:=G.pos(cell)
-	var face:int=sim.gathering_routes(cell,"quarry")[0][-1]
+	# The stonemason is only out on a shift with a chosen face.
+	site.rest_until=sim.s.tick
+	assert(sim.Granite.begin(sim,cell))
+	var face:int=site.cutting.trail[-1]
 	var tip:=Quarry.head(sim.s,cell)
 	var path:=Activity.tour(sim,cell)
 	assert(Sounds.source_point(sim,cell,"winch")==home+tip)
@@ -97,6 +100,7 @@ func run() -> void:
 			site.facing=side
 			inspect_job(sim,cell)
 		site.facing=old
+		sim.Granite.release(sim,site,false)
 		site.progress=0.
 		assert(Quarry.STACK.size()==sim.LOCAL_LIMIT)
 		var path:=Activity.tour(sim,cell)
@@ -142,7 +146,7 @@ func run() -> void:
 		site.stock.stone=sim.LOCAL_LIMIT
 		await frame("full"+str(nation))
 		site.stock.stone=stock+1
-		assert(Shift.until(sim,func():return site.progress>11.65))
+		assert(Shift.until(sim,func():return site.has("cutting") and sim.Granite.phase(site.cutting,site.progress)>.9,900))
 		site.paused=true
 		var job:=Quarry.job(sim,cell,path,0.)
 		assert(job==Quarry.job(sim,cell,path,.91))

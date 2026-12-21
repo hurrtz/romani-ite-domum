@@ -18,7 +18,8 @@ func clear(town,cell:int,kind:String) -> bool:
 
 func plot(town,kind:String,x:int,y:int) -> int:
 	var goal:=G.at(x,y)
-	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell) and not fields_for.has(cell))
+	# A building beside a field point would stop it being sown.
+	var cells:Array=town.open_land.keys().filter(func(cell):return not reserved.has(cell) and not fields_for.has(cell) and not G.FAN.any(func(d):return fields_for.has(cell+d)))
 	# Fill the smallest plot that fits so larger ones stay open.
 	var room:={}
 	for cell in cells:room[cell]=[town.capacity(cell),G.hops(cell,goal),cell]
@@ -26,6 +27,9 @@ func plot(town,kind:String,x:int,y:int) -> int:
 	for cell in cells:
 		if town.can_build(cell,kind)=="" and clear(town,cell,kind):
 			if kind=="farm" and sowable(town,cell)<3:continue
+			if kind=="pier" and not town.Fishery.any(town.s,cell):continue
+			# A grain field sown beside a coastal plot takes its room.
+			if kind=="wharf" and town.s.sites.keys().any(func(c):return town.s.sites[c].kind=="farm" and G.hops(c,cell)<=3):continue
 			return cell
 	return -1
 
@@ -105,6 +109,12 @@ func _init() -> void:
 		var town := Sim.new()
 		fields_for={}
 		town.begin(world_seed,scenario[1])
+		# Keep the prepared farm's meadow for its grain fields.
+		for cell in town.s.sites:
+			if town.s.sites[cell].kind!="farm":continue
+			for ring in Sim.Trails.rings(cell,2):
+				for n in ring:
+					if town.Fields.sowable(town,n):fields_for[n]=true
 		if town.s.mode == "shore":
 			# The shore starts with the Hall, the terrace and the main street.
 			place(town,"lodge",-3,0)
@@ -129,7 +139,7 @@ func _init() -> void:
 			var cell:=place(town,order[2],order[0],order[1])
 			if house<0 and order[2]=="house":house=cell
 		assert(town.build(G.at(4, -1), "light") != "")
-		assert(Sim.Lots.seaside(town.s,beacon) and town.capacity(beacon)>=Sim.Blueprint.Size.MEDIUM)
+		assert(Sim.Lots.seaside(town.s,beacon) and town.capacity(beacon)>=Sim.Blueprint.Size.MEDIUM,str([Sim.Lots.seaside(town.s,beacon),town.capacity(beacon),beacon,town.s.get("fields",{}).keys(),town.s.land.get(beacon)]))
 		beacon=-1
 		for i in range(18000):
 			town.advance()
@@ -146,7 +156,9 @@ func _init() -> void:
 				assert(found)
 			if town.s.ribbon:
 				break
-		assert(town.s.ribbon, "Chapter %d, orders %d, made %s" % [town.s.chapter, town.s.orders, town.s.made])
+		assert(town.s.ribbon, "Chapter %d, orders %d, made %s, farms %s" % [town.s.chapter, town.s.orders, town.s.made,
+			town.s.sites.keys().filter(func(c):return town.s.sites[c].kind=="farm").map(func(c):return [c,town.s.sites[c].ready,town.s.sites[c].get("crew",[]),town.producing(c),town.Fields.count(town,c),town.Fields.choose(town,c).size(),town.s.sites[c].has("farming"),town.s.sites[c].output,
+				Sim.Trails.rings(c,2).slice(1).reduce(func(acc,ring):return acc+ring,[]).filter(func(n):return town.s.land.get(n)=="" and not town.s.roads.has(n)).map(func(n):return [n,town.Fields.sowable(town,n),town.footprints.has(n),town.s.landmarks.has(n),Sim.Trails.vital(town.s,town.veins,n),G.occupied(town.s,n),G.FAN.filter(func(d):return town.s.sites.has(n+d) or town.s.land.get(n+d)=="field")])])])
 		assert(town.s.last_sailing > 0 and town.s.last_sailing <= town.s.tick)
 		assert(not town.s.has("shells"))
 		if town.s.mode == "race":

@@ -78,7 +78,8 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			flip = false
 			id = walk_frame(face,int((elapsed-start)*12)%8,depart)
 		Hunt.Phase.TRACK:
-			var read:float=(elapsed-start)/(ends[stage]+Hunt.DRAW-start)
+			# Aiming starts the stage now, so reading the tracks may last no time.
+			var read:float=clampf((elapsed-start)/maxf(ends[stage]+Hunt.DRAW-start,.001),0.,1.)
 			id=64+mini(23,int(read*24)) if flight<Hunt.DRAW else shooting(flight)
 		Hunt.Phase.PURSUIT:
 			var path:PackedVector2Array=motion.route
@@ -96,7 +97,8 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			id = 120+mini(23,int(putting_down*24))
 	var animal := {}
 	if stage<=Hunt.Phase.WRAP:
-		animal = Fauna.motion(a,town.s.tick+alpha)
+		# The hunted animal holds still with a paused hunter's clock.
+		animal = Fauna.motion(a,town.s.tick+(0. if b.paused else alpha))
 		if flight>=-.72 and flight<0:
 			animal.pose = Fauna.Gait.ALERT
 			animal.frame = int((flight+.72)*12)%16

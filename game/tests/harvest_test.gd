@@ -9,11 +9,14 @@ const Book = Town.Book
 func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
-	# (1, 2) is an open inland medium plot; (6, 3) is dry ground beside the shore.
+	# (1, 2) is an open inland medium plot; (6, 3) is dry ground beside the
+	# shore. Settlers II lets both take a salt pan or sand pit; only a
+	# coast within seven points of the flag lets it work.
 	assert(not G.coast(sim.s.land,G.at(1,2)))
 	for kind in ["saltern","sandpit"]:
-		assert(sim.can_build(G.at(1,2),kind)=="Choose a plot beside the sea")
+		assert(sim.can_build(G.at(1,2),kind)=="")
 		assert(sim.can_build(G.at(6,3),kind)=="")
+		assert(sim.Fishery.shore(sim.s,G.at(6,3),Book.SHORE_WORK[kind]))
 	Layout.develop(sim,Layout.GARDEN)
 	for tick in 10000:
 		sim.advance()
