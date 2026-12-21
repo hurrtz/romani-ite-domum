@@ -14,7 +14,7 @@ static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	var post := -1
 	var best := INF
 	for n in town.open_land:
-		var d := G.offset(cell).distance_to(G.offset(n))
+		var d := G.hops(cell,n)
 		if d < best and town.can_build(n,kind)=="":
 			best = d
 			post = n

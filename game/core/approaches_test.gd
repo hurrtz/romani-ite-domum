@@ -23,7 +23,7 @@ func _init() -> void:
 				var verdict:=town.build(idea.cell,idea.kind)
 				assert(verdict=="" and town.connected(idea.cell),str([number,options,cell,idea,verdict]))
 				var reach:=Sim.Garrison.radius(idea.kind,idea.staff)
-				assert(G.distance(cell,idea.cell)<=reach)
+				assert(G.hops(cell,idea.cell)<=reach)
 				total+=1
 				town.restore(opening.duplicate(true))
 	assert(total==1080)

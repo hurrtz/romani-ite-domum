@@ -62,11 +62,11 @@ func prepare(id: int) -> void:
 			break
 	var best := INF
 	for n in town.open_land:
-		var d := G.distance(cell,n)
+		var d := G.hops(cell,n)
 		if d < best and town.can_build(n,"fort") == "":
 			best = d
 			post = n
-	assert(best <= Watch.radius("fort",4))
+	assert(best <= Watch.radius("fort",1))
 	assert(Party.begin(town,cell,post,"search") != "")
 	assert(town.build(post,"fort") == "")
 	town.s.sites[post].ready = true
