@@ -98,7 +98,7 @@ static func advance(town) -> void:
 	for animal in s.mules:
 		if animal.path.is_empty():
 			continue
-		animal.position=Residents.distance(s,animal,1.0,1.7)
+		animal.position=Residents.distance(s,animal,1.0,Residents.PACE)
 		if animal.position<animal.path.size()-1:
 			continue
 		animal.path=[]

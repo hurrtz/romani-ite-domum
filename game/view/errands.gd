@@ -249,7 +249,7 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 			return Lens.pos(p.site)+Relief.surveyor(Residents.Trades.Plans.grade(b.kind),time).foot
 	if p.phase=="ready" and p.get("duty")=="field":return Lens.from_map(Patrol.motion(s,s.patrols[p.site],alpha))
 	if p.path.is_empty(): return Lens.pos(p.site)+stop(s,p,p.site)
-	var u:=Residents.distance(s,p,alpha,1.7 if Residents.is_mule(p) else Residents.PACE)
+	var u:=Residents.distance(s,p,alpha,Residents.PACE)
 	return point(s,p,u)
 
 static func character(p:Dictionary) -> int:
@@ -285,7 +285,7 @@ static func collect(on, items: Array) -> void:
 		if animal or p.get("duty")=="flag":
 			var pace:=0.
 			if walking:
-				var rate:=1.7 if animal else Residents.PACE
+				var rate:=Residents.PACE
 				var here:=Residents.distance(s,p,alpha,rate)
 				var link:=Way.link(p.path,clampi(floori(here),0,p.path.size()-2))
 				pace=absf(Residents.distance(s,p,1.,rate)-p.position)*link*1.12
@@ -294,7 +294,7 @@ static func collect(on, items: Array) -> void:
 			loc=drawn
 		var z:=loc.y+3.
 		if walking:
-			var u:=Residents.distance(s,p,alpha,1.7 if animal else Residents.PACE)
+			var u:=Residents.distance(s,p,alpha,Residents.PACE)
 			var remaining: float=p.path.size()-1-u
 			var stride:=point(s,p,u+.02)-point(s,p,u-.02)
 			if stride.length_squared()<.0001:

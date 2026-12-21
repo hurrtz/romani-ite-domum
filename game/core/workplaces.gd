@@ -13,7 +13,7 @@ const ARCHERY=preload("../art/archery_atlas.gd")
 const ROSTERS=Trades.ROSTERS
 const TRAINEE:=18
 const INSIDE:=.3
-const WALK:=62.
+const WALK:=G.EDGE*10./G.EDGE_TICKS
 const YARDS := {
 	"shieldmaker":preload("../art/bucklers_atlas.gd"),
 	"swordsmith":preload("../art/blades_atlas.gd"),

@@ -8,7 +8,7 @@ const Field = preload("field_walk.gd")
 const Berths = preload("berths.gd")
 const Book = preload("catalog.gd")
 const Communities = preload("communities.gd")
-const PACE := 1.22
+const PACE := G.PACE
 const PICKUP := 5
 
 # Residents and pack animals can both live at the Harbour Hall.

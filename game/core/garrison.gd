@@ -257,7 +257,7 @@ static func advance(town) -> void:
 	for g in s.guards:
 		if g.path.is_empty():
 			continue
-		g.position=G.walk(s,g.path,g.position,1.)
+		g.position=G.walk(s,g.path,g.position,G.PACE)
 		if g.position + 0.0001 >= g.path.size()-1:
 			if g.has("replacing"):
 				reliefs.append(g)

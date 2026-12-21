@@ -24,7 +24,7 @@ func _init() -> void:
 	assert(short.size() == 9)
 	assert(quick.size() == 10)
 	assert(G.duration(short,paving) == 80)
-	assert(is_equal_approx(G.duration(quick,paving),20.+70./2.25))
+	assert(is_equal_approx(G.duration(quick,paving),20.+70./1.5))
 	# Travel, routing and walking must all respect the same two improvements.
 	var wide:={}
 	for j in range(1,quick.size()):wide[G.edge(quick[j-1],quick[j])]=true
@@ -34,9 +34,9 @@ func _init() -> void:
 		var state:={"paving":{},"fortified":{}}
 		var position:=G.walk(state,step,0.,1.)
 		var carrier:=Town.Relay.stride(.15,G.tempo(state,step))
-		for scale in [1.5,2.25]:
+		for scale in [1.25,1.5]:
 			state.fortified[G.edge(step[0],step[1])]=true
-			if scale==2.25:state.paving={G.edge(step[0],step[1]):true}
+			if scale==1.5:state.paving={G.edge(step[0],step[1]):true}
 			assert(is_equal_approx(G.walk(state,step,0.,1.),position*scale))
 			assert(is_equal_approx(Town.Relay.stride(.15,G.tempo(state,step)),carrier*scale))
 	var town := Town.new()
@@ -73,9 +73,9 @@ func _init() -> void:
 		for j in range(1,lane.line.size()):assert(s.fortified.has(G.edge(lane.line[j-1],lane.line[j])))
 		if i<3:
 			assert(not s.paving)
-			assert(is_equal_approx(town.journey(a,b).time,original/1.5))
+			assert(is_equal_approx(town.journey(a,b).time,original/1.25))
 	assert(s.paving.has_all(links(lane.line)) and town.amount(G.HOME,"stone")==stone)
-	assert(is_equal_approx(town.journey(a,b).time,original/2.25) and s.freight[0].path==delivery)
+	assert(is_equal_approx(town.journey(a,b).time,original/1.5) and s.freight[0].path==delivery)
 	assert(not town.has_method("upgrade_road"))
 	print("PASS automatic section use, exact thresholds, four-window average, no charge, timing, load and replay")
 	quit()

@@ -6,7 +6,7 @@ const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const Use=preload("road_use.gd")
-const SPEED := 1.35
+const SPEED := G.PACE
 const ASSEMBLE_TICKS := 4
 const RELEASE_TICKS := 4
 const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
@@ -385,11 +385,8 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	var end:=line.size()-1
 	var index: int = line.find(q.path[q.cursor])
 	assert(index>=0)
-	var pace: float = step * (1.0 + 0.018 * (p.badge % 4)) * (1.24 if p.mule else 1.0)
-	if p.get("harness",false):
-		pace *= 1.15
-	if p.loaded:
-		pace *= 1.0-.05*maxi(0,hands(s,p)-1)
+	# Settlers II: carriers and donkeys walk at the common pace, laden or not.
+	var pace: float = step
 	var backward: bool=not p.forward if p.loaded else index<p.position
 	var reach:=stride(pace,G.tempo(s,line,backward))
 	var start: float=p.position

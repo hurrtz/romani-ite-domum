@@ -464,7 +464,8 @@ func collect_output(capacity:int) -> void:
 	s.erase("last_supplier")
 
 func walk() -> void:
-	var speed := 1.0 + 0.25 * fed() / maxi(1, households())
+	# Settlers II has one pace; only the fair and the relic still reward a town.
+	var speed := 1.0
 	if Fair.hosted(s,2):speed*=1.1
 	Relay.walk(self,speed * (1.1 if relics.has(Landmarks.MOVEMENT) else 1.0))
 

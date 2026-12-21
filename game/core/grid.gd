@@ -26,6 +26,9 @@ const HALL_RADIUS := 9.0
 # at normal speed (RttR figures/noFigure.cpp:228). Ten ticks are three wall
 # seconds, so one edge takes 10/3 ticks for everybody.
 const EDGE_TICKS := 10.0/3.0
+# Walkers spend a budget of ten units per flat edge (time_cost); PACE is
+# that budget per tick at the Settlers II speed.
+const PACE := 10.0/EDGE_TICKS
 
 # RttR nodeObjs/noMovable.cpp:73-97: uphill by one height step (5 px) takes
 # 1.5 times as long, two or three steps twice, four or more three times.
@@ -332,20 +335,17 @@ static func coast(land: Dictionary, cell: int) -> bool:
 			return true
 	return false
 
-# Grade the bare ground first. Keep fractional ticks for the multiplicative
-# surface bonus, even on a one-link road or a diagonal across a slope.
+# Ten units per flat edge, times the Settlers II climb factor of the
+# height change per edge. An improved road speeds every walker on it:
+# 1.25 times on a widened road and 1.5 times on stone (owner, 2026-12-21).
 static func time_cost(a:int,b:int,paving:Dictionary,rise:=PackedByteArray(),fortified:={}) -> float:
 	var length:=span(a,b)
-	var cost:=roundi(10.*length)
+	var cost:=10.*length
 	if not rise.is_empty() and rise[a]!=rise[b]:
-		var change:=rise[b]-rise[a]
-		# Heights are 0.7 of their former pixels; the effort per edge is kept.
-		var grade:=clampf(change/length,-9.1,9.1)
-		var extra:=roundi(cost*grade*(.0514 if change>0 else .0271))
-		cost+=maxi(1,extra) if change>0 else mini(-1,extra)
-	if paving.has(edge(a,b)):return cost/2.25
-	if fortified and fortified.has(edge(a,b)):return cost/1.5
-	return float(cost)
+		cost*=climb((rise[b]-rise[a])/length)
+	if paving.has(edge(a,b)):return cost/1.5
+	if fortified and fortified.has(edge(a,b)):return cost/1.25
+	return cost
 
 static func duration(route:Array,paving:Dictionary,rise:=PackedByteArray(),fortified:={}) -> float:
 	if route.is_empty():return COUNT*24.

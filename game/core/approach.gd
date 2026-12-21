@@ -19,7 +19,8 @@ const CORNERS:=[Vector2(0,29),Vector2(-58,0),Vector2(0,-29),Vector2(58,0)]
 const FOLK_SIZE:=.625
 const JOIN:=1.08
 const HOLD:=2.2
-const DISTANCE_PER_TICK:=7.1
+# Yard walks keep the Settlers II street pace: one edge in EDGE_TICKS.
+const DISTANCE_PER_TICK:=G.EDGE/G.EDGE_TICKS
 
 static func ticks(s:Dictionary,cell:int,walk:PackedVector2Array,indoor:=true) -> float:
 	var flag:=G.pos(cell+s.sites[cell].facing)
