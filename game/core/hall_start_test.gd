@@ -18,26 +18,33 @@ func _init() -> void:
 			settings.supplies=supply
 			town.begin_free(144,mode,supply,settings)
 			var s:=town.s
-			assert(s.sites.keys()==[G.HOME] and s.people.size()==20)
-			assert(town.households()==0 and town.manifest_limit()==7)
+			# Settlers II: the founding Hall opens with 52 helpers and no cap
+			# on goods in transit.
+			assert(s.sites.keys()==[G.HOME] and s.people.size()==52)
+			assert(town.households()==0 and town.manifest_limit()==town.MANIFEST)
 			assert(s.sites[G.HOME].stock==(Town.Options.SHORE if mode=="shore" else Town.Options.VILLAGE)[supply].goods)
 			var bad:=snapshot(town)
 			bad.state.sites[G.HOME].family.pop_back()
 			assert(not disk.valid(bad))
 			for tick in 50:town.advance()
 			assert(s.sites.size()==1 and s.deliveries==0)
-			assert(s.people.size()==20 and s.carriers.size()==1 and s.carriers[0].crew.is_empty())
+			# The Hall raises a helper every 25-28 ticks.
+			assert(s.people.size()==53 and s.carriers.size()==1 and s.carriers[0].crew.is_empty())
 			snapshot(town)
 
-	# Empty stores and no roads. A resident equips at home, walks to
-	# the first site, returns the tool and makes way for a woodcutter.
+	# Empty stores and no roads. A helper collects his tool in the Hall,
+	# walks to the first site, comes back with it and makes way for a
+	# woodcutter.
 	town.begin_free(144,"shore",0,{"size":1,"resources":1,"supplies":0})
 	var lodge:=G.at(-3,0)
 	assert(town.build(lodge,"lodge",false)=="")
 	assert(not town.connected(lodge))
 	assert(town.pave(town.front(lodge),town.front(G.HOME))=="")
 	town.advance()
-	for lane in town.s.carriers:assert(lane.crew.size()==1)
+	# Settlers II: the road and the Hall's door get a carrier; the lodge's
+	# doorway calls one only for a load that must leave by it.
+	for lane in town.s.carriers:
+		assert(lane.crew.size()==int(town.Posts.road(town.s,lane) or lane.line.back()==G.HOME))
 	var stages:={}
 	var copy:=Town.new()
 	for tick in 1800:
@@ -55,7 +62,7 @@ func _init() -> void:
 				break
 		if town.amount(G.HOME,"log")>0:break
 	assert(stages.size()==3 and town.amount(G.HOME,"log")>0)
-	assert(town.s.sites[lodge].ready and town.population()==20)
+	assert(town.s.sites[lodge].ready and town.population()>52)
 	snapshot(town)
 	print("PASS one Hall, nine openings, manual connection, tools, homeward crew, reload and first timber from empty stores")
 	quit()
