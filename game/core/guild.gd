@@ -25,15 +25,15 @@ func choose() -> String:
 		return "mill"
 	if count("oven",false) < 1:
 		return "oven"
-	# The charter's third milestone draws water.
-	if count("well",false) < 1:
-		return "well"
 	if count("pier",false)==0:
 		return "pier"
 	if count("wharf",false) < 1:
 		return "wharf"
 	if count("fold",false) < 1:
 		return "fold"
+	# The charter's third milestone draws water.
+	if count("well",false) < 1:
+		return "well"
 	if count("loom",false) < 1:
 		return "loom"
 	if s.orders >= 3 and count("light",false) == 0:
@@ -131,6 +131,10 @@ func advance() -> void:
 	super.advance()
 	if s.tick % SHIFT != 0:
 		return
+	# Nothing in the plan uses water: the well only serves the milestone
+	# and would otherwise fill the roads with buckets.
+	var well:=of_kind("well")
+	if well>=0 and s.chapter>2:s.sites[well].paused=true
 	var kind := choose()
 	if kind.is_empty():
 		return

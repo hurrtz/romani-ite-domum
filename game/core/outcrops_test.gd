@@ -24,6 +24,8 @@ func _init() -> void:
 			grouped+=count
 			assert(count>land.size()*.03 and count<land.size()*.045)
 			assert(land[G.at(0,-5)]=="rock" and land[G.at(-1,-5)]=="rock")
-	assert(grouped*2<former)
+	# Woods with open meadow between (Settlers II) scatter less granite
+	# than before, so regrouping now trims it by about a third.
+	assert(grouped*3<former*2)
 	print("PASS 25 abundant Large islands, %d granite faces instead of %d and no isolated boulder"%[grouped,former])
 	quit()

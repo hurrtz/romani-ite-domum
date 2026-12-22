@@ -13,10 +13,9 @@ func nearest(town,kind:String) -> int:
 func _init() -> void:
 	var bare := Voyage.new()
 	bare.begin(144,"shore")
-	# The Hall and terrace, with the street (0,1)..(4,1) and the terrace
-	# road (3,-1)-(3,0).
-	assert(bare.s.sites.size() == 2 and bare.s.roads.size() == 7)
-	assert(bare.s.people.size()==20 and bare.s.freight.is_empty())
+	# The Hall alone with the street (0,1)..(4,1); its 52 helpers live in it.
+	assert(bare.s.sites.size() == 1 and bare.s.roads.size() == 5)
+	assert(bare.s.people.size()==52 and bare.s.freight.is_empty())
 	assert(bare.next_kind() == "lodge")
 	assert(bare.build(G.at(-3,0),"lodge") == "")
 	assert(bare.connected(G.at(-3,0)))
@@ -47,7 +46,7 @@ func _init() -> void:
 		assert(town.s.tick == other.s.tick)
 		assert(other.s.ribbon and town.winner() == "Gullhaven won","stuck on seed %s, plan %s" % [world_seed,other.choose()])
 		assert(other.s.orders >= 3 and other.s.deliveries >= 100)
-		assert(town.s.sites.size() == 9 and town.s.orders == 0)
+		assert(town.s.sites.size() == 6 and town.s.orders == 0)
 		print("Gullhaven finished seed %d in %.1f s" % [world_seed,other.s.tick*0.1])
 	print("PASS bare shore bootstrap and eight independent trading opponents")
 	quit()

@@ -8,7 +8,8 @@ var town := Sim.new()
 var fort := -1
 # Free points beside flags of the prepared village, each facing its flag.
 var foundry := G.at(1,3)
-var mine := G.at(2,-2)
+# Settlers II: a mine stands on mountain ground, here south-west.
+var mine := G.at(-3,5)
 var oven := G.at(-2,2)
 var mill := G.at(4,2)
 
@@ -33,7 +34,8 @@ func _init() -> void:
 	assert(town.build(fort,"citadel")=="")
 	assert(last(fort,"iron").state=="plan")
 	assert(last(fort,"iron").kind=="foundry")
-	assert(last(fort,"board").state=="busy",str(last(fort,"board")))
+	# Settlers II puts no cap on goods under way: the Hall's boards are free.
+	assert(last(fort,"board").state=="free" and last(fort,"board").kind=="hall")
 	# Fixtures with no stock, all on the existing starter street.
 	s.freight.clear()
 	s.sites[G.HOME].stock.clear()
@@ -44,11 +46,13 @@ func _init() -> void:
 	assert(last(fort,"iron").kind=="saw")
 	assert(row(fort,"iron").steps.front().state=="build")
 	s.sites[foundry].ready=true
-	town.put(mine,"mine",true,true,-1)
+	assert(town.build(mine,"mine")=="")
+	s.sites[mine].ready=true
 	town.put(oven,"oven",true,true,-G.SIDE-1)
 	town.put(mill,"mill",true,true,-G.SIDE)
 	town.reindex()
 	var ladder: Array=row(fort,"iron").steps
+	assert(town.connected(mine))
 	assert(ladder.map(func(p):return p.kind)==["foundry","mine","oven","mill","farm"])
 	assert(ladder.back().state=="crew")
 	preload("../tests/shift.gd").staff(town,town.of_kind("farm"))
@@ -60,14 +64,22 @@ func _init() -> void:
 	s.sites[mill].stock.grain=1
 	assert(last(fort,"iron").state=="crew")
 	s.sites[mill].stock.flour=1
-	# Dispatch uses free finished products even from paused suppliers.
+	# A staffed workshop carries its goods out to the flag itself; an
+	# unstaffed one is still a free source, even when paused.
+	town.Assignments.release(town,s.sites[mill])
 	s.sites[mill].paused=true
 	assert(last(fort,"iron").state=="free" and last(fort,"iron").cell==mill)
 	town.request(mill,oven,"flour")
 	assert(last(fort,"iron").state=="pickup" and last(fort,"iron").parcel==s.serial-1)
-	var spare:=G.at(-5,-4)
+	# A legal kiln plot with no road beside it.
+	var spare:=-1
+	for cell in G.near(G.HOME,10.):
+		if town.can_build(cell,"kiln")=="" and not G.STEPS.any(func(d):return s.roads.has(cell+d)):
+			spare=cell
+			break
 	town.put(spare,"kiln",true)
 	town.reindex()
+	assert(not town.connected(spare))
 	assert(last(foundry,"coal").state=="road")
 	# Beside the Hall, sharing the main street flag at (2,1).
 	var nearby:=G.at(1,0)
@@ -117,7 +129,7 @@ func real_orders() -> void:
 	var partial := false
 	# Watch the supply chain until its first operating workshop needs
 	# inputs. One Hall door changes how quickly the district can open.
-	var states:=["free","busy","pickup","moving","working","supply","build"]
+	var states:=["free","pickup","moving","working","supply","build"]
 	for i in 10000:
 		town.advance()
 		if i%23:

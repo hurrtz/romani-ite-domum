@@ -149,7 +149,8 @@ static func staff(town) -> void:
 		lane.erase("finishing")
 	for key in s.freight:
 		var q: Dictionary=s.freight[key]
-		if q.runner>=0:
+		# A ware whose road was just cut chooses a new one before it calls.
+		if q.runner>=0 or q.get("reroute",false):
 			continue
 		var p: Dictionary=s.carriers[town.Relay.owner(q,graph)]
 		var dest:=FlagStore.destination(p.line,town.Relay.forward(q,p.line),q,p.has("boat"))

@@ -15,6 +15,17 @@ func exercise() -> void:
 	sim.begin(144,"village")
 	var s:=sim.s
 	var posts:=sim.Posts
+	# No cottage ends the southern street any more: a well stands at its
+	# far flag instead.
+	var south:=G.at(0,3)
+	var well:=-1
+	for d in G.STEPS:
+		if sim.can_build(south-d,"well",false,d)=="":
+			well=south-d
+			assert(sim.build(well,"well",false,d)=="")
+			break
+	s.sites[well].ready=true
+	sim.reindex()
 	s.freight.clear()
 	for b in s.sites.values():
 		b.paused=true
@@ -32,7 +43,7 @@ func exercise() -> void:
 	# be on the road when the bread leaves the Hall. A late call must
 	# wait until the first direct delivery has cleared the doorway.
 	sim.request(G.HOME,sim.of_kind("lodge"),"bread")
-	for src in [sim.of_kind("house"),sim.of_kind("quarry")]:
+	for src in [well,sim.of_kind("quarry")]:
 		s.sites[src].stock.grain=1
 		var key:int=s.serial
 		sim.request(src,G.HOME,"grain")

@@ -47,7 +47,9 @@ func watch() -> void:
 			var flag:=FlagStore.target(lane.line,lane.forward)
 			var todo:=pending(lane)
 			var person: Dictionary=s.people[lane.crew[0]]
-			was={"busy":false,"flag":flag,"here":todo.get(flag,[]),"waiting":not todo.is_empty(),"tick":s.tick}
+			var known:=[]
+			for keys in todo.values():known.append_array(keys)
+			was={"busy":false,"flag":flag,"here":todo.get(flag,[]),"waiting":not todo.is_empty(),"tick":s.tick,"known":known}
 			if todo:
 				assert(person.site==flag and person.phase in ["ready","post"],str([lane.line,person,todo]))
 				assert(person.phase=="ready" or (person.path.size()==2 and person.path.back()==flag and not lane.line.has(person.path.front())),str(person))
@@ -70,8 +72,12 @@ func watch() -> void:
 				if was.here:
 					assert(lane.job in was.here and q.path[q.cursor]==was.flag,str([lane.job,was]))
 					kept+=1
+				elif q.path[q.cursor]==was.flag:
+					# Through traffic: a ware that reached this flag from the
+					# next road after the release is lifted right here.
+					assert(lane.job not in was.known)
+					kept+=1
 				else:
-					assert(q.path[q.cursor]!=was.flag)
 					through+=1
 			was={"busy":true}
 		elif not busy and was.get("waiting",false) and lane.crew:

@@ -38,18 +38,20 @@ func _init() -> void:
 			var plan:=town.landing(hall)
 			var people:int=s.people.size()
 			var tools:Dictionary=s.equipment.duplicate()
-			# The home shares the Hall flag, so it stands within two edges of the
-			# Hall and Settlers II allows it a medium plot at most: a court.
-			assert(plan.kind=="court" and town.found_hall(hall)=="")
+			var guards:int=s.guards.size()
+			# The landing party lives in the Hall (Settlers II harbour): no home.
+			assert(plan.cell==hall and town.found_hall(hall)=="")
 			assert(town.found_hall(hall)!="" and town.retire(hall)!="")
 			assert(town.count("hall")==2 and s.sites[hall].stock==s.sites[G.HOME].stock)
 			assert(not is_same(s.sites[hall].stock,s.sites[G.HOME].stock))
 			assert(not s.has("shells") and s.team==4 and s.mules[3].home==hall)
-			assert(s.people.size()==people+Town.Book.RESIDENTS.court and s.guards.size()==8)
+			assert(s.people.size()==people+Town.Residents.LANDING_HELPERS,str([s.people.size(),people]))
+			assert(s.sites[hall].family.all(func(id):return s.people[id].home==hall))
+			assert(s.guards.size()==guards+2)
 			for k in tools:assert(s.equipment[k]==tools[k]*2)
 			town.revealed=false
-			assert(town.sees(hall) and town.territory.has(plan.home) and town.connected(plan.home))
-			assert(town.route(G.HOME,hall).is_empty() and not town.open_trip(G.HOME,plan.home))
+			assert(town.sees(hall) and town.territory.has(plan.flag) and town.connected(hall))
+			assert(town.route(G.HOME,hall).is_empty() and not town.open_trip(G.HOME,hall))
 			if town.rival:assert(town.rival.count("hall")==1)
 			check()
 	repeated()
@@ -74,8 +76,8 @@ func repeated() -> void:
 		assert(town.s.sites[site.cell].stock==initial)
 		for good in initial:assert(town.hall_stock(good)==initial[good]*roots.size())
 		assert(town.s.team==roots.size()*2 and town.s.mules.back().home==site.cell)
-		assert(town.depot(site.home)==site.cell and town.depot(site.flag)==site.cell)
-		assert(town.connected(site.home) and not town.open_trip(site.home,roots[-2]))
+		assert(town.depot(site.cell)==site.cell and town.depot(site.flag)==site.cell)
+		assert(town.connected(site.cell) and not town.open_trip(site.cell,roots[-2]))
 		for root in roots:assert(town.retire(root)!="")
 		check()
 	for i in 20:town.advance()
@@ -105,8 +107,9 @@ func bridge() -> void:
 	assert(worker.path[-2]==town.front(nearest))
 	check()
 	for i in 200:town.advance()
-	assert(not s.people.has(worker.id))
-	assert(not town.open_trip(G.HOME,hall) and town.connected(plan.home))
+	# A released carrier stays on as a helper of the nearest Hall.
+	assert(s.people.get(worker.id)==worker and worker.phase=="idle" and worker.home==nearest)
+	assert(not town.open_trip(G.HOME,hall) and town.connected(hall))
 	check()
 	# Follow an actual tool pickup, shipments, building crew and miller.
 	var mill:=-1
@@ -121,16 +124,16 @@ func bridge() -> void:
 	var phases:={}
 	for i in 2100:
 		town.advance()
-		for id in s.sites[plan.home].family:
+		for id in s.sites[hall].family:
 			var p:Dictionary=s.people[id]
 			if p.site!=mill or phases.has(p.phase):continue
 			phases[p.phase]=true
-			if p.phase in ["fetch","collect"]:assert(p.pickup==hall)
-			if p.phase=="out":assert(p.path.front()==hall or p.path.front()==plan.home)
+			if p.phase=="collect":assert(p.pickup==hall)
+			if p.phase=="out":assert(p.path.front()==hall)
 			check()
 		for q in s.freight.values():
 			if q.to==mill:assert(q.from==hall)
 		if town.amount(hall,"board")>=104:break
-	assert(phases.has_all(["fetch","collect","out","ready","back"]),str(phases))
+	assert(phases.has_all(["collect","out","ready"]),str(phases))
 	assert(town.amount(hall,"board")==104 and s.sites[mill].output==4)
 	check()

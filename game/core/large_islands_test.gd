@@ -31,13 +31,15 @@ func _init() -> void:
 			var expected:=G.generate(144,settings,compact,false)
 			for n in town.veins:
 				if expected[n]=="tree":expected[n]=""
+			# Settlers II terrain clears trees and granite it cannot carry.
+			Sim.Geology.Terrain.settle(town.s,expected)
 			# The prepared district clears its plots, doors, open ground
 			# behind large buildings and its streets.
-			for part in Sim.DISTRICT+Sim.HOMES:
+			for part in Sim.DISTRICT:
 				var plot:=G.at(part[1],part[2])
 				for n in [plot,plot+part[3]]+Sim.Lots.wings(plot,Sim.Blueprint.size_of(part[0]),part[3]):
 					if expected.has(n):expected[n]=""
-			for street in Sim.STREETS+Sim.HOME_STREETS:
+			for street in Sim.STREETS:
 				for p in street:expected[G.at(p[0],p[1])]=""
 			assert(town.s.land==town.rival.s.land and town.s.land==expected)
 			assert(G.Options.scale_of(town.s)>1. if not compact else G.Options.scale_of(town.s)==1.)

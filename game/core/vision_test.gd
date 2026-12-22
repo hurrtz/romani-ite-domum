@@ -29,7 +29,8 @@ func _init() -> void:
 	assert(not sim.sees(hill) and hash(s)==saved)
 	assert(sim.build(site,"post")=="")
 	assert(not sim.sees(hill))
-	assert(Shift.until(sim,func():return sim.sees(hill) and sim.on_watch(site)==2,4200))
+	# Settlers II: a post holds three guards; recall them once all arrived.
+	assert(Shift.until(sim,func():return sim.sees(hill) and sim.on_watch(site)==Town.Book.GARRISONS.post.capacity,4200))
 	assert(sim.territory.has(hill) and not sim.rival.charted(hill))
 	assert(sim.Garrison.set_staff(sim,site,0)=="")
 	assert(not sim.sees(hill) and sim.charted(hill) and not sim.territory.has(hill))
