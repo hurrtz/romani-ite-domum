@@ -37,7 +37,8 @@ else
     test -x "$previous/Contents/MacOS/$binary"
     # Only a process that executes the game counts. A virtual machine that
     # shares this folder, or a backup, merely has the file open to read.
-    if /usr/sbin/lsof -a -d txt -t "$previous/Contents/MacOS/$binary" >/dev/null 2>&1; then
+    # Go by the list: the exit code is 0 for a mere reader as well.
+    if [[ -n "$(/usr/sbin/lsof -a -d txt -t "$previous/Contents/MacOS/$binary" 2>/dev/null || true)" ]]; then
         echo "Close the running game at $previous before replacing it." >&2
         exit 1
     fi
