@@ -12,7 +12,7 @@ The project lives in `~/Projects/romani-ite-domum`. There is a separate `dist/Ro
 2. Select a good in the top bar to see where it comes from and which sites are waiting. Choose **Follow a shipment** to watch one parcel through every flag. Click a road to check its current deliveries. The ledger also offers imports.
 3. Build a windmill and bakery, then cottages and a trading quay. Follow the charter to light the lighthouse. **The Long Crossing** offers an optional shipyard project afterward.
 
-The Harbour Hall has unlimited storage for all goods and gear. Carriers serve local orders first and take spare goods to the Hall. **Waiting for pickup** means a workshop’s own rack is full. Check traffic with **T**. Each active woodcutter needs an axe and each farmer a sickle. When a tool is missing, a workshop makes it and a carrier brings it to the Hall. Open **Harbour Hall → Tools** to check progress or order a spare. Pause a workshop to save its materials or release its tools.
+The Harbour Hall has unlimited storage for all goods and gear. Carriers serve local orders first and take spare goods to the Hall. Whoever makes a good carries it to the flag in front of the building. **Waiting for room at the flag** means that flag is full. Check traffic with **T**. Each active woodcutter needs an axe and each farmer a sickle. When a tool is missing, a workshop makes it and a carrier brings it to the Hall. Open **Harbour Hall → Tools** to check progress or order a spare. Pause a workshop to save its materials or release its tools.
 
 **Campaign** follows five letters along the Lantern Route. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.
 
@@ -43,9 +43,9 @@ A day lasts seven minutes and thirty seconds at normal speed. Times shown for jo
 - Press **Y** to open Reports. Click a report to visit its plot. **Workshops** puts the least active sites first. Check how much of the last game minute was spent working and what held up production.
 - In the **Ledger**, select a good and choose **Prioritize freight**. One good gets an early turn, alternating with ordinary shipments. Change it or remove it from the same supply page. If logs or planks run out, both the woodcutters and the forester can start without materials.
 - Select a building waiting for materials and press **K** to trace supplies. Choose the missing good to see which workshop needs attention. When there’s a delivery for this site, follow the load through the next flag.
-- If the hunter’s hide rack fills, build a **Tannery** or sell surplus goods. Build an **Exchange** under Village. Select **Choose goods**, pick an item and set how many to keep at the Hall. The shop sells two at a time after the village has placed its orders.
+- If hides pile up at the Hall, build a **Tannery** or sell surplus goods. Build an **Exchange** under Village. Select **Choose goods**, pick an item and set how many to keep at the Hall. The shop sells two at a time after the village has placed its orders.
 - Select a construction site and choose **Watch up close**. See the shoveller level the plot. The rest of the crew leaves home when the materials arrive. The crew picks up tools at the Hall. A well needs 3 seconds of levelling and 3 of assembly. A citadel takes 10 and 63. Allow time for deliveries and travel. Watch the pair raise and turn a frame, then look up at the roofer receiving cargo on the winch. Everyone goes home when done. Larger workshops have their own crews.
-- Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the rack beside the flag. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
+- Select the woodcutters and choose **Watch up close**. Follow a tree from the first cut to the flag in front of the lodge. At a sawmill, watch the log feed through the saw. Inspect a good and open **Production map** to find every workshop it needs.
 - Select a **Fishing hut → Watch up close**. Follow the fisher down the jetty to the tiller. Two casts fill the basket before the return trip. Choose the trading quay to watch a larger crew load orders.
 - Press **M** and click a tree to check its species and growth. A fresh clearing is immediately available for a road or building. The forester waits 45 game seconds before replanting it automatically. Each sapling needs 32 game seconds to mature.
 - Select a forester and choose **Plant a grove** to mark a priority plot. **Automatic** also starts groves on vacant land. Choose **Replant only** to keep meadows free or **Orders only** to reserve every unmarked plot for building. On older islands, place a free hut under **Craft** near your woodcutters.
@@ -76,7 +76,7 @@ A day lasts seven minutes and thirty seconds at normal speed. Times shown for jo
 - Open **Craft** for clay and pottery, then **Harvest** for the food chain. Press **?** and select **Harvest** to trace the ingredients for a meal and cider. Choose **Banquet** at the inn to speed up workshops by 40% for one minute.
 - Return to a joined village through **Council**. Keep the post staffed to send a loaded mule and earn trade income. Or choose a team for tug-of-war. A medal earns each participant 2 XP.
 - Press **M** to see settlements, supply issues, road traffic or territorial reach. Press 1–4 for the layers, use the arrows to cycle places and Return to move there.
-- Use **Escape → Sound and voices** to adjust the music, effects, spoken lines and captions. The English voices are locally generated speech. The recordings play offline.
+- Use **Escape → Sound and captions** to adjust the music, the effects and the villagers’ captions.
 
 ## Hosting a fair
 
@@ -144,6 +144,6 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/profile fair` | Play through a complete island, then compare the harbour, pavilion, full island and traffic view at 1× and 4×. The temporary example is removed on exit. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
 | `scripts/tour` | Record a gameplay tour with Godot, FFmpeg (libx265 and AAC) and FFprobe. Use `--probe` to check each event without encoding the movie. |
-| `scripts/guard-tour` | Record the 46-second guide to recruitment and borders. Also requires the [local speech tool](game/audio/SPEC.md). Use `--probe` to check the sequence without encoding or generating the voice. |
+| `scripts/guard-tour` | Record the 46-second guide to recruitment and borders. The film alone has a spoken captain and needs `npm install --prefix .tools/voice --no-audit --no-fund --ignore-scripts --save-exact kokoro-js@1.2.1`. Use `--probe` to check the sequence without encoding or generating the voice. |
 
 [Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. No publishing or external hosting is configured.

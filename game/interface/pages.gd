@@ -84,7 +84,7 @@ func menu() -> void:
 	button(Rect2(x+45,y+316,374,48),"How to play", "help")
 	button(Rect2(x+45,y+378,166,48),"Full screen", "full")
 	button(Rect2(x+219,y+378,200,48),"Building info  "+("on" if game.building_info else "off"),"building_info",game.building_info,"Names and live status  ·  I","",16)
-	button(Rect2(x+45,y+440,374,48),"Sound and voices","audio")
+	button(Rect2(x+45,y+440,374,48),"Sound and captions","audio")
 	button(Rect2(x+45,y+502,374,48),"Save and return to main menu" if not game.write_protected else "Main menu", "title")
 	button(Rect2(x+45,y+600,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
 	if game.save_issue:
@@ -93,14 +93,14 @@ func menu() -> void:
 		centered("Autosave every minute   ·   ⌘ S saves now" if not game.write_protected else "Autosave disabled to protect your original file", Rect2(x,y+557,464,29), 14, FAINT)
 
 func sound_settings() -> void:
-	var box := Rect2(size/2-Vector2(336,252), Vector2(672,504))
-	window(box,"Sound and voices","menu")
+	var box := Rect2(size/2-Vector2(336,214), Vector2(672,428))
+	window(box,"Sound and captions","menu")
 	var x := box.position.x
 	var y := box.position.y
 	var mixer = game.sound
-	var channels := ["music","effects","voices"]
-	var titles := ["Music","Island sounds","Voices"]
-	var examples := [mixer.SCORE[mixer.track][0],"Weather, work and alerts","Villagers and the watch"]
+	var channels := ["music","effects"]
+	var titles := ["Music","Island sounds"]
+	var examples := [mixer.SCORE[mixer.track][0],"Weather, work and alerts"]
 	for row in channels.size():
 		var key: String = channels[row]
 		var top := y+82+76*row
@@ -118,17 +118,17 @@ func sound_settings() -> void:
 			plate(r.grow(-1),IVORY if hot else (GOLD if active else INK),3)
 			plate(r.grow(-3),BRASS if active else LINE,2)
 		write("%d%%" % (volume if enabled else 0),x+587,top+39,15,GOLD,heavy,R,52)
-	button(Rect2(x+24,y+321,299,43),"Voice captions  ·  "+("On" if mixer.captions else "Off"),"captions",mixer.captions,"Show the speaker and their words, even with voices off")
-	if mixer.voices or mixer.captions:
-		button(Rect2(x+335,y+321,313,43),"Try a voice" if mixer.voices else "Preview captions","listen",false,"Play the next sample")
+	button(Rect2(x+24,y+245,299,43),"Captions  ·  "+("On" if mixer.captions else "Off"),"captions",mixer.captions,"Show what the villagers and the watch have to say")
+	if mixer.captions:
+		button(Rect2(x+335,y+245,313,43),"Preview captions","listen",false,"Show the next sample")
 	else:
-		centered("Voices and captions off",Rect2(x+335,y+321,313,43),15,FAINT)
-	centered("These settings apply to all islands on this Mac.",Rect2(x+25,y+370,622,44),15,FAINT,normal)
+		centered("Captions off",Rect2(x+335,y+245,313,43),15,FAINT)
+	centered("These settings apply to all islands on this Mac.",Rect2(x+25,y+294,622,44),15,FAINT,normal)
 	if game.front:
-		button(Rect2(x+24,y+428,624,46),"Main menu","menu",true)
+		button(Rect2(x+24,y+352,624,46),"Main menu","menu",true)
 	else:
-		button(Rect2(x+24,y+428,299,46),"Back to menu","menu")
-		button(Rect2(x+335,y+428,313,46),"Return to the island","close",true)
+		button(Rect2(x+24,y+352,299,46),"Back to menu","menu")
+		button(Rect2(x+335,y+352,313,46),"Return to the island","close",true)
 
 func slots() -> void:
 	var box := Rect2(size/2-Vector2(375,286),Vector2(750,572))

@@ -39,11 +39,12 @@ func run() -> void:
 		sound.narrator.clear()
 		for i in 35:sound.mix_frame(.04,false,false)
 		assert(sound.song.volume_db < -46 and solo.volume_db > -15)
+		# A caption is only text and leaves the tune at its level.
 		var level:=solo.volume_db
 		sound.narrator.speak("welcome")
-		assert(sound.narrator.playing)
+		assert(sound.narrator.subtitle)
 		sound.mix_frame(.1,false,false)
-		assert(is_equal_approx(solo.volume_db,level-4.))
+		assert(is_equal_approx(solo.volume_db,level))
 		game.act("effects")
 		await frame("justMusic")
 		assert(solo.playing)

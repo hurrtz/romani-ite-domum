@@ -186,7 +186,7 @@ static func links(game, page: int) -> Array:
 			return [["host","Find pavilion" if site>=0 else "Build pavilion",visit],["pastry","Bake tarts","chain/pastry"]]
 		19: return [["book","Island charter","charter"],["home","Free play…","new"]]
 		20: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
-		_: return [["person","Sound and voices","audio"],["book","Island menu","menu"]]
+		_: return [["person","Sound and captions","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
 	if game.front:

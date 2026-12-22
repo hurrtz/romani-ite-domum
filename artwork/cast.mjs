@@ -1,31 +1,29 @@
 // Short in-world lines. Anyone can play any community. The role and line
-// stay consistent across the spoken clip, captions and the preview button.
-// All dialogue shares one storyteller. Keep each role for attribution.
-const narrator = role => [role,'bm_george',1.03]
+// stay consistent across the captions and the preview button.
 export const cast = {
-  livia: narrator('Livia'),
-  edda: narrator('Edda'),
-  binta: narrator('Binta'),
-  mei: narrator('Mei'),
-  pilot: narrator('Pilot'),
-  steward: narrator('Steward'),
-  builder: narrator('Builder'),
-  captain: narrator('Captain'),
-  fisher: narrator('Fisher'),
-  scout: narrator('Scout'),
-  carter: narrator('Carrier'),
-  cook: narrator('Cook'),
-  smith: narrator('Smith'),
-  envoy: narrator('Envoy'),
-  miller: narrator('Miller'),
-  potter: narrator('Potter'),
-  farmer: narrator('Farmer'),
-  presser: narrator('Cider maker'),
-  ranger: narrator('Forester'),
-  tracker: narrator('Hunter'),
-  artisan: narrator('Craftsman'),
-  keeper: narrator('Storekeeper'),
-  herald: narrator('Herald')
+  livia: 'Livia',
+  edda: 'Edda',
+  binta: 'Binta',
+  mei: 'Mei',
+  pilot: 'Pilot',
+  steward: 'Steward',
+  builder: 'Builder',
+  captain: 'Captain',
+  fisher: 'Fisher',
+  scout: 'Scout',
+  carter: 'Carrier',
+  cook: 'Cook',
+  smith: 'Smith',
+  envoy: 'Envoy',
+  miller: 'Miller',
+  potter: 'Potter',
+  farmer: 'Farmer',
+  presser: 'Cider maker',
+  ranger: 'Forester',
+  tracker: 'Hunter',
+  artisan: 'Craftsman',
+  keeper: 'Storekeeper',
+  herald: 'Herald'
 }
 
 export const scenes = {

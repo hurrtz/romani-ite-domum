@@ -5,7 +5,7 @@ free_play-entry138 Island number
 free_play-race Harbour race
 free_play-harbour First landing
 extra-menu Pause menu
-audio-mix Sound and voices
+audio-mix Sound and captions
 extra-help How to play
 extra-charter Island charter
 crossing-crossing-record The Long Crossing

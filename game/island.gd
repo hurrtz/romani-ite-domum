@@ -1038,7 +1038,7 @@ func act(command: String) -> void:
 				sound.prefs.set_value("view","building_info",building_info)
 				if sound.prefs.save(sound.file)!=OK:tell("Building info will only change for this session")
 		"audio": modal = "audio"
-		"music","effects","voices","captions": sound.toggle(command)
+		"music","effects","captions": sound.toggle(command)
 		"listen": sound.narrator.speak("preview")
 		"volume":
 			if parts.size()==3:

@@ -2,7 +2,6 @@
 // separately so they are never shipped in the game or used during play.
 import {mkdirSync,writeFileSync} from "node:fs"
 import {execFileSync} from "node:child_process"
-import {cast} from "./cast.mjs"
 import {KokoroTTS} from "../.tools/voice/node_modules/kokoro-js/dist/kokoro.js"
 const cues=[
   [0.36,"The barracks train guards, even here at the border."],
@@ -31,7 +30,7 @@ function subtitles(cues) {
 const out=process.argv[2]
 mkdirSync(out,{recursive:true})
 const model=await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{device:"cpu",dtype:"fp32"})
-const [,voice,speed]=cast.captain
+const voice="bm_george",speed=1.03
 const rate=24000
 const samples=Buffer.alloc(46*rate*2)
 for (const [i,[at,line]] of cues.entries()){

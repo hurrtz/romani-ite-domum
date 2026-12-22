@@ -8,7 +8,7 @@ if [[ "${1:-}" = --probe ]]; then
     scripts/engine --headless --quit-after 60 --script "$scene" -- --probe > "$log" 2>&1 || { tail -30 "$log"; exit 1; }
 else
     command -v ffmpeg >/dev/null || { echo "Install FFmpeg to record the guide." >&2; exit 1; }
-    [[ -e .tools/voice/node_modules/kokoro-js ]] || { echo "See game/audio/SPEC.md to install the local speech model." >&2; exit 1; }
+    [[ -e .tools/voice/node_modules/kokoro-js ]] || { echo "See README.md to install the local speech model." >&2; exit 1; }
     scratch="$(mktemp -d "$PWD/build/guard-tour.XXXXXXXX")"
     trap '[[ "$scratch" == "$PWD/build/guard-tour."* ]] && rm -rf "$scratch"' EXIT
     scripts/engine --resolution 1440x900 --write-movie "$scratch/lesson.avi" --fixed-fps 30 \

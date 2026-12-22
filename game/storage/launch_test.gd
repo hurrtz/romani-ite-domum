@@ -52,7 +52,7 @@ func run() -> void:
 	hit("audio")
 	await frame("audio")
 	hit("listen")
-	await frame("voice")
+	await frame("sample")
 	hit("menu")
 	await frame("menu")
 	hit("new")

@@ -17,9 +17,9 @@ func check(sim, site: int, team: int, i: int, moment: String) -> void:
 	var base:=kind+(str(i) if i else "") if team==Workers.SHOP else "frame%d"%Roster.seat(kind,i)
 	assert(Workforce.greet(sim,site,team,i,narrate),str([kind,i,team,moment]))
 	assert(narrate.speaker==Roster.name_for(sim.s,site,i,team))
-	assert(narrate.subtitle and not narrate.playing)
-	var actor: String=Voice.Library.LINES[base][0][3]
-	assert(Voice.Library.LINES[narrate.event][0][3]==actor)
+	assert(narrate.subtitle)
+	var actor: String=Voice.Library.LINES[base][0][2]
+	assert(Voice.Library.LINES[narrate.event][0][2]==actor)
 	if moment:
 		assert(narrate.event.begins_with(moment),narrate.event)
 	else:
@@ -31,7 +31,7 @@ func check(sim, site: int, team: int, i: int, moment: String) -> void:
 func run() -> void:
 	start()
 	root.add_child(narrate)
-	narrate.configure(false,true,0.0)
+	narrate.configure(true)
 	var sim=game.sim
 	for kind in Workforce.Duties.SHIFTS:
 		sim.begin(144,"village",hash(kind)%4)

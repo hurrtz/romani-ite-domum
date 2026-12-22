@@ -20,7 +20,6 @@ func run() -> void:
 	for frame in 35*FPS:
 		match frame:
 			120:
-				game.act("voices")
 				game.act("effects")
 				game.act("inspect/"+str(game.sim.of_kind("lodge")))
 				game.act("watch")
@@ -32,9 +31,8 @@ func run() -> void:
 				game.act("effects")
 				game.act("music")
 			420:
-				game.act("voices")
 				game.act("effects")
-				for channel in ["music","effects","voices"]:
+				for channel in ["music","effects"]:
 					game.act("volume/"+channel+"/100")
 				game.act("home")
 				game.set_speed(4)
@@ -46,11 +44,9 @@ func run() -> void:
 			570:
 				game.act("music")
 				game.act("effects")
-				game.act("voices")
 			660:
 				game.act("music")
 				game.act("effects")
-				game.act("voices")
 				open_fair(game)
 			696:
 				assert(game.sound.dance.playing and game.sound.dance.guest==3)
@@ -67,7 +63,7 @@ func run() -> void:
 	game.sound.cue("discovery")
 	await process_frame
 	await process_frame
-	assert(game.sound.narrator.playing and game.sound.sounds.discovery.playing)
+	assert(game.sound.narrator.event=="preview" and game.sound.sounds.discovery.playing)
 	print("PASS isolated audio recording, normal exit with active streams")
 	game.act("quit")
 

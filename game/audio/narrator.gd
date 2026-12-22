@@ -1,4 +1,6 @@
-extends AudioStreamPlayer
+extends Node
+
+# The villagers' lines appear as captions. There are no recordings.
 
 const Book=preload("../core/catalog.gd")
 const Library = preload("lines.gd")
@@ -13,22 +15,15 @@ var pending := ""
 var event := ""
 var speaker := ""
 var subtitle := ""
-var voice_ok := true
 var captions := true
 var silent := false
 
-func configure(voice_on: bool, show_text: bool, db: float) -> void:
-	voice_ok = voice_on
+func configure(show_text: bool) -> void:
 	captions = show_text
-	volume_db = db
-	if not voice_ok and playing:
-		stop()
-	if not voice_ok and not captions:
+	if not captions:
 		clear()
 
 func clear() -> void:
-	stop()
-	stream = null
 	now = 0.0
 	finish = 0.0
 	event = ""
@@ -39,7 +34,7 @@ func clear() -> void:
 
 func update(delta: float) -> void:
 	now += delta
-	if now >= finish and not playing:
+	if now >= finish:
 		event = ""
 		subtitle = ""
 		speaker = ""
@@ -49,10 +44,9 @@ func update(delta: float) -> void:
 			deliver(next)
 
 func speak(id: String) -> bool:
-	if not Library.LINES.has(id) or (not voice_ok and not captions):
+	if not Library.LINES.has(id) or not captions:
 		return false
 	if id=="preview":
-		stop()
 		pending = ""
 		deliver(id)
 		return true
@@ -63,12 +57,12 @@ func speak(id: String) -> bool:
 	if id in FINALES or id in IMPORTANT:
 		if event==id or now-previous.get(id,-INF)<10.0:
 			return false
-		if event or playing or pending:
+		if event or pending:
 			if id in FINALES or pending.is_empty():
 				pending = id
 				return true
 			return false
-	elif event or pending or playing:
+	elif event or pending:
 		return false
 	elif id in CHATTER:
 		if now<finish+6.0 or now-previous.get(id,-INF)<38.0:
@@ -85,19 +79,20 @@ func deliver(id: String) -> void:
 	var line: Array = options[index]
 	speaker = line[0]
 	subtitle = line[1]
-	stream = line[2]
 	event = id
 	previous[id] = now
-	finish = now+maxf(1.7,stream.get_length()+0.28)
-	if voice_ok and not silent:
-		play()
+	finish = now+reading_time(subtitle)
+
+# Long enough to read a line at a glance while the village goes on.
+static func reading_time(words: String) -> float:
+	return clampf(1.2+0.055*words.length(),2.2,5.0)
 
 # Keep a personal greeting out of the report queue. By the time the
 # report finishes a walker may already be working or the camera elsewhere.
 func greet(id: String, person: String, moment := "") -> bool:
 	if not Library.LINES.has(id):return false
 	if moment:
-		var actor: String = Library.LINES[id][0][3]
+		var actor: String = Library.LINES[id][0][2]
 		id=Library.REPLIES.get(actor,{}).get(moment,"")
 	if not id or not speak(id):return false
 	if person:speaker=person

@@ -7,7 +7,7 @@ const ALLOWED := [
 	"title","leave","retry","menu","help","topic","close","dismiss","quit","full","continue",
 	"campaign","port","pilot","reply","setsail",
 	"saves","load","restore","new","begin","seed","option","mode","culture",
-	"audio","music","effects","voices","captions","listen","volume"
+	"audio","music","effects","captions","listen","volume"
 ]
 var current := {}
 var cursor := 0
@@ -53,7 +53,7 @@ func list_actions() -> void:
 	entries.append(["new","Free play","Choose your island and people","mill"])
 	entries.append(["saves","Load island",""])
 	entries.append(["help","How to play",""])
-	entries.append(["audio","Sound and voices",""])
+	entries.append(["audio","Sound and captions",""])
 	entries.append(["quit","Quit",""])
 
 func notice(game) -> String:

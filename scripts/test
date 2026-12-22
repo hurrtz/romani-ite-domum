@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 jobs=${ALDER_TEST_JOBS:-1}
 if [[ "$jobs" != <1-> ]]; then echo "Use a positive number of test jobs." >&2; exit 1; fi
 scripts/check-art
-node artwork/voices.mjs --check
+node artwork/lines.mjs --check
 scripts/import
 run_romani_test() {
     local test_file="$1" frames=600
