@@ -27,7 +27,8 @@ func _init() -> void:
 				assert(prev.is_equal_approx(path[1]))
 				trips+=int(ticks>0)
 				longest=maxi(longest,ticks)
-	assert(trips>40 and longest>3)
+	# One Settlers II pace (G.EDGE_TICKS) crosses a bench in at most two ticks.
+	assert(trips>40 and longest>1,str([trips,longest]))
 	var sim:=Sim.new()
 	sim.begin(144,"village")
 	var site:=Shift.fit(sim,"mint",1)
@@ -48,7 +49,14 @@ func _init() -> void:
 	p.return_step=1
 	b.paused=true
 	sim.advance()
-	assert(p.phase=="back" and p.tool and Places.place(sim.s,p)==foot and Disk.new().valid(saved))
-	assert(Shift.until(sim,func():return not p.has("return_step") and not p.tool))
-	print("PASS %d measured bench returns in all cultures, longest %d ticks, interrupted at the mint"%[trips,longest])
+	# Settlers II: stopping production keeps the coiner inside with his die;
+	# he stands still on the way back from the bench and finishes it when
+	# work resumes.
+	assert(p.phase=="ready" and p.tool=="die" and b.crew==[p.id] and Places.place(sim.s,p)==foot and Disk.new().valid(saved))
+	for i in 5:sim.advance()
+	assert(p.return_step==1 and Places.place(sim.s,p)==foot)
+	b.paused=false
+	assert(Shift.until(sim,func():return not p.has("return_step")))
+	assert(p.tool=="die" and b.crew==[p.id] and Disk.new().valid(saved))
+	print("PASS %d measured bench returns in all cultures, longest %d ticks, paused at the mint"%[trips,longest])
 	quit()
