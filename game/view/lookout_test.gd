@@ -5,7 +5,7 @@ const Shift=preload("../tests/shift.gd")
 # uncharted land south of both, within either tower's reach only.
 const SITE=G.HOME+1+2*G.SIDE
 const OTHER=G.HOME+4+2*G.SIDE
-const HILL=G.HOME+3+10*G.SIDE
+const HILL=G.HOME+3+12*G.SIDE
 
 func run() -> void:
 	start()
@@ -28,7 +28,8 @@ func run() -> void:
 		hit("hold")
 		assert(not sim.sees(HILL) and sim.charted(HILL))
 		sim.advance()
-		assert(scout.phase=="back")
+		# Settlers II: a pause keeps the scout inside his tower.
+		assert(scout.phase=="ready" and site.crew==[scout.id])
 		hit("hold")
 		assert(Shift.until(sim,func():return sim.sees(HILL)))
 		scout=s.people[site.crew.front()]
@@ -44,10 +45,11 @@ func run() -> void:
 		for i in sim.Vision.RETURN_TICKS:sim.advance()
 		assert(full==1. and is_equal_approx(sim.Vision.light(s,HILL),.38))
 		assert(sim.charted(HILL) and Shift.until(sim,func():return scout.phase!="back",550))
-		assert(not scout.trade and not scout.tool and scout.site!=SITE)
+		# Released, he keeps his trade and bow and lives in the Hall.
+		assert(scout.trade=="Scout" and scout.tool=="bow" and scout.home==G.HOME and scout.phase=="idle")
 		if not culture:
 			game.magnification=1.05
 			game.center=G.pos(HILL)
 			await frame("retired")
 	await finish()
-	print("PASS staffed scouting towers, overlapping fields, independent borders, fog and resident return")
+	print("PASS staffed scouting towers, overlapping fields, independent borders, fog and the scout's return to the Hall")
