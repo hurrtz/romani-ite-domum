@@ -41,7 +41,7 @@ static func status(sim, cell: int) -> String:
 		return "%d helpers  ·  %d goods on the move" % [sim.Residents.helpers(sim.s,cell),sim.s.freight.size()]
 	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" :
 		return sim.status(cell)
-	if b.ready and b.kind in Book.RECIPES and sim.rack_full(cell):
+	if b.ready and (b.kind=="catapult" or b.kind in Book.RECIPES and sim.rack_full(cell)):
 		return sim.status(cell)
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
@@ -112,6 +112,7 @@ static func details(sim, cell: int) -> String:
 		"forester": return "%d saplings planted" % b.output
 		"farm": return "%d sheaves   ·   %d fields within two points" % [b.output,sim.Fields.count(sim,cell)]
 		"pier": return "%d fish caught" % b.output
+		"catapult": return "Reach %d points   ·   %d stones thrown"%[sim.Catapult.REACH,b.output]
 		"lookout": return "Reveals the coast and hills beyond your border."
 		"light": return "Ships follow the light home at night."
 	if b.has("making"):
@@ -148,6 +149,8 @@ static func progress(sim, b: Dictionary) -> float:
 			if sim.s.feast_until > sim.s.tick:
 				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
 		"hall","store": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
+		"catapult":
+			return 1.-b.engine.left/float(sim.Catapult.RELOAD) if b.has("engine") and b.engine.phase=="wait" else -1.
 		"lookout": return 1.0 if sim.Assignments.ready(b) else -1.
 		"light": return 1.0
 	return b.progress / sim.work_seconds(b)

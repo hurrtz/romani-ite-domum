@@ -43,16 +43,19 @@ func run() -> void:
 	game.act("inspect/"+str(Flag))
 	await frame("route")
 	hit("trail/scout")
-	# Scout a landmark beyond the sight of the larger lattice territory.
-	var goal:int=s.landmarks.keys().filter(func(c):return not sim.sees(c)).front()
-	game.center=G.pos(goal)
+	# The scout goes out alone; nobody names a destination.
+	assert(game.tool=="" and s.patrols[Flag].job=="scout")
+	var charted:int=s.sight.size()
+	assert(Shift.until(sim,func():return s.patrols[Flag].phase=="out" and s.sight.size()>charted+20))
+	var goal:int=s.patrols[Flag].target
+	game.center=G.pos(s.patrols[Flag].at)
 	game.magnification=.92
-	await frame("mist")
-	click(game.screen(G.pos(goal)))
-	assert(s.patrols[Flag].job=="scout")
-	assert(Shift.until(sim,func():return s.patrols[Flag].phase=="work"))
 	await frame("contact")
-	assert(s.landmarks[goal].found>=0 and not sim.territory.has(goal))
+	assert(Shift.until(sim,func():return s.patrols[Flag].at==goal))
+	assert(sim.sees(goal))
+	game.selected=Flag
+	game.act("inspect/"+str(Flag))
+	await frame("scouting")
 	hit("recallfield")
 	assert(s.patrols[Flag].phase=="back")
 	assert(Shift.until(sim,func():return not s.has("patrols")))
@@ -68,5 +71,5 @@ func run() -> void:
 	press(KEY_F7)
 	await frame("returned")
 	assert(game.world.mist.visible and not sim.sees(goal) and hash(s.sight)==known)
-	print("PASS flag orders, geologist at work, assay marker, matching mines, scout contact, recall, fog memory and F7")
+	print("PASS flag orders, geologist at work, assay marker, matching mines, a scout on their own, recall, fog memory and F7")
 	await finish()

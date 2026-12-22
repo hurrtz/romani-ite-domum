@@ -6,6 +6,7 @@ const Atlas = preload("landmarks.gd")
 const Exchange = preload("exchange.gd")
 const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
+const Annals = preload("annals.gd")
 const TILE_TICKS := G.EDGE_TICKS
 const Duel = preload("duel.gd")
 const ROUND_TICKS := 24
@@ -394,6 +395,7 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 	if m.elapsed % round_ticks(m) != 0:
 		return
 	m.rounds.append(round_won(s,m,e,m.rounds.size()))
+	if m.choice=="battle" and m.rounds.back():Annals.count(s,"beaten")
 	if score(m) >= 3 or m.rounds.size()-score(m) >= 3:
 		m.result = result(m)
 		next(m,"back")

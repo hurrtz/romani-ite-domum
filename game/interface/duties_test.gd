@@ -58,7 +58,7 @@ func run() -> void:
 		assert(sim.Assignments.ready(b))
 		# Helpers leave the Hall together at one pace, so a crew may arrive
 		# at once; "Waiting for the crew" is still required across all trades.
-		if kind=="store" or sim.Residents.Field.TASK.has(kind):continue
+		if kind in ["store","catapult"] or sim.Residents.Field.TASK.has(kind):continue
 		if not sim.needs(b).is_empty():
 			assert(Duties.task(sim,site,Workers.SHOP,0,.0)=="Waiting for supplies",kind)
 		b.stock=sim.needs(b).duplicate()

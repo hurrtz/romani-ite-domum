@@ -141,7 +141,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-17.** Show the work of the seller and the clerk separately. At the inn, use the actual menu to distinguish ale and honey from cider and two meals. [Measure](duties_test.gd) both sets of duties at the width of the crew panel.
 
-**Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. Show the proposed route and target, then show progress and recall at the flag. The first target starts a local survey of up to four seams. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).
+**Decision · 2026-12-18.** Initiate a scouting trip or a soil test from a connected flag. One click sends either; neither asks for a target. Show how many steps the scout has left, and progress and recall at the flag. A geologist’s first dig starts a local survey of up to four seams. Keep active assignments, discoveries and survey markers legible at both chart scales. Explain staffing and sight in the scouting tower card. [Check the trip in play](exploration_test.gd).
 
 ## Reports and transport decisions
 
@@ -155,11 +155,15 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-18.** Space shows one roof or a golden pennant per visible site and no mineral overlay. Offer **Place flag** in every selected plot menu. Show a short flag prompt on ground without room for a building. Place the flag only on confirmation and leave it selected.
 
+## Statistics
+
+**Decision · 2026-12-22** (owner: as close to Settlers II as possible). [Statistics](statistics.gd), opened with G, from the island menu or from the ledger, shows the eight figures of Settlers II over the last 15 minutes, 1 hour, 4 hours or 16 hours at normal speed: size of the country, buildings, inhabitants, goods, military strength, coins minted, productivity and enemies beaten. The list beside the chart gives today’s value and the change over the time shown. Point at the line to read an earlier value. In a race both towns run in one chart, with both values in the list. **Goods made** has one small chart for each of the fourteen goods of the original. Each has its own scale and names its peak. [Open every page](statistics_test.gd).
+
 ## Garrisons and town orders
 
 **Decision · 2026-12-22** (owner: as close to Settlers II as possible). [Town orders](priorities.gd), opened with O, from the island menu or from a garrison, has four pages. **Goods** sets the shares of food, grain, iron, charcoal, logs, planks and water for every trade that takes them, from 0 to 10. **Carriers** lists the fifteen groups of goods in the order they are lifted; choose one and move it up, down, to the top or to the bottom. **Tools** sets the chance of each Settlers II tool and tells how many lie in the chest. Each page has its own way back to the defaults. **Military** holds the scales of Settlers II: who mans the garrisons, how many may attack, and how full garrisons are inland, near the border and at the border. Each row tells what its step means for a full fortress, and one button goes back to the defaults. A garrison follows these orders until the player sets a number for it; **As ordered** hands it back.
 
-**Decision · 2026-12-20.** An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. Put catapult construction, current supply and readiness beside the garrison controls.
+**Decision · 2026-12-20.** An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. The catapult is a building with a card of its own (2026-12-22).
 
 ## Destroy
 
@@ -189,4 +193,4 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-20.** Keep the mouse free for menus. On the island, six marks meet at the nearest visible point on the raised terrain. Hovering and clicking target the same point. Show the largest available site symbol and a pennant when both are possible, just the pennant beside a granite outcrop and a road symbol beside an existing flag. An unflagged street can offer both inspection and a split. A coral cross means blocked. A mint mark means the active tool accepts this point. In road mode, pointing at a building targets its entrance flag.
 
-Let Space show the map of available plots without a second copy of each icon or a hover tooltip. Keep the lower marks beneath the hovered plot symbol and its silhouette clear. Leave buildings, menus, hidden controls, observation mode and camera dragging clear of the normal cursor marks. Scouting in fog gives only a neutral target. [Check real clicks and turns](point_cursor_test.gd) in all four camera views.
+Let Space show the map of available plots without a second copy of each icon or a hover tooltip. Keep the lower marks beneath the hovered plot symbol and its silhouette clear. Leave buildings, menus, hidden controls, observation mode and camera dragging clear of the normal cursor marks. [Check real clicks and turns](point_cursor_test.gd) in all four camera views.

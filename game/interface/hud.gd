@@ -69,13 +69,13 @@ func _draw() -> void:
 		hits.clear()
 		register(Rect2(Vector2.ZERO, size), "dismiss")
 		modal_panel()
-	if game.message_left > 0.0 and game.modal in ["","site","catalogue","roadtip","ledger","garrison","council","catapult","battle","relief"]:
+	if game.message_left > 0.0 and game.modal in ["","site","catalogue","roadtip","ledger","garrison","council","battle","relief"]:
 		var w := length_of(game.message, 16, heavy) + 52
 		var toast := Rect2(size.x/2 - w/2, 88 if game.modal == "" else size.y-72, w, 42)
 		plate(toast, SHADOW)
 		plate(toast.grow(-2), DEEP)
 		centered(game.message, toast, 16, GOLD)
-	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","catapult","battle","garrison","arrival"]:
+	if game.sound.captions and game.sound.narrator.subtitle and game.modal in ["","audio","council","battle","garrison","arrival"]:
 		caption()
 	if tip() != "":
 		tooltip(tip(), pointer)
@@ -92,7 +92,7 @@ func caption() -> void:
 		y = size.y-422
 	elif game.modal=="" and (not game.tool.is_empty() or game.traffic):
 		y -= 53 if game.tool=="build" else 42
-	if game.modal in ["council","catapult","battle","garrison"] and game.message_left>0:
+	if game.modal in ["council","battle","garrison"] and game.message_left>0:
 		return
 	var box := Rect2((size.x-w)*0.5,y,w,43)
 	plate(box,INK)
@@ -335,7 +335,6 @@ func tools() -> void:
 		"build":
 			placement(x,y,w)
 			return
-		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
 		"plots":
 			var count:int=SiteMark.LABELS.size()
 			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
@@ -400,10 +399,6 @@ func offers_world_tip() -> bool:
 func world_tip() -> void:
 	var cell: int = game.hover
 	if game.boat_road:return
-	if game.tool=="scout":
-		var why:String=sim.Patrol.issue(sim,game.origin_flag,"scout",cell) if sim.sees(cell) else ""
-		tooltip(why if why else "Send a scout here  ·  Right-click cancels",pointer,ORANGE if why else MINT)
-		return
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return

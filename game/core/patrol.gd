@@ -3,8 +3,8 @@ extends RefCounted
 const G=preload("grid.gd")
 const Lands=preload("geology.gd")
 const Ground=Lands.Terrain
+const Vision=preload("vision.gd")
 const ROLES:={"scout":"Scout","survey":"Geologist"}
-const PACE:=.97
 # The geologist follows RttR figures/nofGeologist.cpp and nodeObjs/noSign.cpp.
 # He places 15 signs (nofGeologist.cpp:220) at points within 15 of his flag,
 # narrowing to two rings past the first usable point and at most 10
@@ -18,21 +18,25 @@ const STEPS:=20
 const DIG_TICKS:=17
 const CHEER_TICKS:=3
 const SIGN_TICKS:=1417
+# The scout follows RttR figures/nofScout_Free.cpp. They roam for 80 to 99
+# steps (:40) between hidden points within 16 of the flag (:117), each within
+# 32 steps of where they stand and 20 of the flag (:143-144).
+const PACES:=80
+const SPREAD:=20
+const RANGE:=16
 
 static func reserved(s:Dictionary,cell:int) -> bool:
 	for trip in s.get("patrols",{}).values():
 		if trip.job=="survey" and trip.phase in ["out","work"] and trip.target==cell:return true
 	return false
 
-# The player sends a geologist to a flag; a scout needs a destination.
-static func issue(town,flag:int,job:String,cell:int) -> String:
+# The player sends either of them to a flag. They choose their own ways.
+static func issue(town,flag:int,job:String) -> String:
 	var s:Dictionary=town.s
 	if not s.markers.has(flag) or not town.linked.has(flag) or not town.open_trip(town.depot(flag),flag) or town.closing.get("posts",{}).has(flag):
 		return "Choose a flag connected to the Hall"
 	if job not in ROLES:return "Choose a scout or geologist"
 	if s.get("patrols",{}).has(flag):return "A party has already left this flag"
-	if job=="survey":return ""
-	if not s.land.has(cell) or G.occupied(s,cell) or cell==flag:return "Choose a destination on land"
 	return ""
 
 # Ground a figure may cross off the roads: buildings, granite and fire
@@ -44,32 +48,17 @@ static func ground(s:Dictionary) -> Dictionary:
 		if Ground.passable(s,n):passable[n]=true
 	return passable
 
-# Follow roads from the resident's home and the Hall to a departure
-# flag. From that flag a field trip may cross woods and the border.
-static func route(s:Dictionary,flag:int,cell:int) -> Array:
-	var passable:=ground(s)
-	if not passable.has(cell):
-		# A scout can look at an outcrop from a neighbouring plot.
-		var adjacent:={}
-		for d in G.STEPS:
-			if passable.has(cell+d):adjacent[cell+d]=true
-		return G.path(flag,-1,passable,adjacent,false,s.paving,null,{},[],s.rise,s.fortified)
-	return G.path(flag,cell,passable,{},false,s.paving,null,{},[],s.rise,s.fortified)
-
-static func order(town,flag:int,job:String,cell:int) -> String:
-	var why:=issue(town,flag,job,cell)
+static func order(town,flag:int,job:String) -> String:
+	var why:=issue(town,flag,job)
 	if why:return why
 	var s:Dictionary=town.s
-	var trail:=[flag]
-	if job=="scout":
-		trail=route(s,flag,cell)
-		if trail.size()<2:return "No field trail from this flag"
 	if not s.has("patrols"):s.patrols={}
-	var trip:={"job":job,"target":cell if job=="scout" else flag,"trail":trail,"person":-1,"pos":0.,"phase":"waiting","delay":0,"problem":""}
+	var trip:={"job":job,"target":flag,"trail":[flag],"person":-1,"pos":0.,"phase":"waiting","delay":0,"problem":""}
 	if job=="survey":
 		trip.signs=SIGNS
 		trip.nodes=[]
 		trip.found=[]
+	else:trip.paces=PACES+posmod(hash([s.seed,s.tick,flag]),SPREAD)
 	s.patrols[flag]=trip
 	offer(town,town.Hiring.new(s),flag)
 	return ""
@@ -91,11 +80,10 @@ static func status(trip:Dictionary) -> String:
 		"waiting":return trip.problem
 		"road":return "Heading to the flag"
 		"work":
-			if trip.job=="survey":return "Found ore" if trip.get("cheer",false) else "Digging for ore"
-			return "On the lookout"
+			return "Found ore" if trip.get("cheer",false) else "Digging for ore"
 		"back":return "Returning to the flag"
 	if trip.job=="survey":return "Looking for ore · %d signs left"%trip.signs
-	return "Scouting"
+	return "Scouting · %d steps left"%trip.paces
 
 static func finish(town,flag:int) -> void:
 	var s:Dictionary=town.s
@@ -105,21 +93,11 @@ static func finish(town,flag:int) -> void:
 	if not s.patrols:s.erase("patrols")
 	if trip.has("at"):town.update_sight()
 
-static func turn(trip:Dictionary) -> void:
-	trip.trail.reverse()
-	trip.pos=trip.trail.size()-1.-trip.pos
-	trip.phase="back"
-	trip.delay=0
-
 static func recall(town,flag:int) -> void:
 	var trip:Dictionary=town.s.get("patrols",{}).get(flag,{})
 	if not trip or trip.phase=="back":return
-	if not trip.has("at") or (trip.job=="scout" and trip.pos<=0.):
-		finish(town,flag)
-	elif trip.job=="survey":
-		home(town.s,trip,flag)
-	else:
-		turn(trip)
+	if not trip.has("at"):finish(town,flag)
+	else:home(town.s,trip,flag)
 
 # Walk time per edge: one flat edge in EDGE_TICKS, slower uphill as in
 # RttR noMovable.cpp:73-97.
@@ -136,8 +114,7 @@ static func stride(s:Dictionary,trail:Array,pos:float,budget:float) -> float:
 
 static func ahead(s:Dictionary,trip:Dictionary,partial:float) -> float:
 	if trip.phase not in ["out","back"]:return trip.pos
-	if trip.job=="survey":return stride(s,trip.trail,trip.pos,partial)
-	return G.walk(s,trip.trail,trip.pos,PACE*partial)
+	return stride(s,trip.trail,trip.pos,partial)
 
 static func motion(s:Dictionary,trip:Dictionary,partial:float) -> Vector2:
 	return G.point(trip.trail,ahead(s,trip,partial))
@@ -251,7 +228,7 @@ static func home(s:Dictionary,trip:Dictionary,flag:int) -> void:
 	trip.phase="back"
 	trip.delay=0
 	trip.erase("cheer")
-	trip.nodes=[]
+	if trip.has("nodes"):trip.nodes=[]
 
 static func place(town,flag:int,trip:Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -300,33 +277,50 @@ static func survey(town,flag:int,trip:Dictionary) -> void:
 				trip.phase="work"
 				trip.delay=DIG_TICKS
 
+# Scout ----------------------------------------------------------------
+
+# A random hidden point nearby. False once everything around is in sight.
+static func roam(town,flag:int,trip:Dictionary) -> bool:
+	var s:Dictionary=town.s
+	var from:int=trip.at
+	var near:=reach(s,flag,RANGE+RANGE/4)
+	var tree:=reach(s,from,RANGE*2)
+	var goals:=near.keys().filter(func(n):return n!=from and n!=flag and tree.has(n) and G.hops(n,flag)<=RANGE and s.sight.get(n)!=Vision.HERE)
+	if goals.is_empty():return false
+	goals.sort()
+	var goal:int=goals[posmod(hash([s.seed,s.tick,flag,trip.paces]),goals.size())]
+	trip.trail=path_to(tree,goal)
+	trip.pos=0.
+	trip.target=goal
+	trip.phase="out"
+	return true
+
+static func scout(town,flag:int,trip:Dictionary) -> void:
+	var s:Dictionary=town.s
+	if trip.phase=="road":
+		trip.at=flag
+		town.update_sight()
+		if not roam(town,flag,trip):home(s,trip,flag)
+		return
+	var before:=floori(trip.pos)
+	trip.pos=stride(s,trip.trail,trip.pos,1.)
+	var at:int=trip.trail[roundi(trip.pos)]
+	if trip.at!=at:
+		trip.at=at
+		town.update_sight()
+	if trip.phase=="out":trip.paces=maxi(0,trip.paces-floori(trip.pos)+before)
+	var there:bool=trip.pos>=trip.trail.size()-1
+	if trip.phase=="back":
+		if there:finish(town,flag)
+	elif not trip.paces or (there and not roam(town,flag,trip)):home(s,trip,flag)
+
 static func advance(town) -> void:
 	var s:Dictionary=town.s
 	for flag in s.patrols.keys():
 		var trip:Dictionary=s.patrols[flag]
 		if trip.person<0 or s.people[trip.person].phase!="ready":continue
-		if trip.job=="survey":
-			survey(town,flag,trip)
-		elif trip.phase=="road":
-			trip.phase="out"
-			trip.at=flag
-			town.update_sight()
-		elif trip.phase=="work":
-			trip.delay-=1
-			if trip.delay>0:continue
-			turn(trip)
-		else:
-			trip.pos=G.walk(s,trip.trail,trip.pos,PACE)
-			var at:int=trip.trail[roundi(trip.pos)]
-			if trip.at!=at:
-				trip.at=at
-				town.update_sight()
-			if trip.pos<trip.trail.size()-1:continue
-			if trip.phase=="back":
-				finish(town,flag)
-			else:
-				trip.phase="work"
-				trip.delay=60
+		if trip.job=="survey":survey(town,flag,trip)
+		else:scout(town,flag,trip)
 
 static func valid_signs(s:Dictionary) -> bool:
 	if not s.get("signs",{}) is Dictionary:return false
@@ -344,22 +338,22 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 		var trip=s.patrols[flag]
 		if not trip is Dictionary or trip.get("job") not in ROLES or (not s.markers.has(flag) and trip.get("phase")!="back"):return false
 		if not trip.get("target") is int or not s.land.has(trip.target) or not trip.get("trail") is Array:return false
-		if not trip.get("delay") is int or trip.delay<0 or trip.delay>60 or not trip.get("problem") is String:return false
+		if not trip.get("delay") is int or trip.delay<0 or trip.delay>DIG_TICKS or not trip.get("problem") is String:return false
 		if trip.get("phase") not in ["waiting","road","out","work","back"]:return false
 		if not trip.get("pos") is float or not is_finite(trip.pos) or trip.pos<0 or trip.pos>trip.trail.size()-1:return false
 		var path:Array=trip.trail
-		var least:=1 if trip.job=="survey" else 2
-		if path.size()<least or path.size()>G.COUNT or not trip.get("person") is int:return false
+		if path.is_empty() or path.size()>G.COUNT or not trip.get("person") is int:return false
 		for i in path.size():
 			if not path[i] is int or not s.land.has(path[i]) or (G.occupied(s,path[i]) and path[i]!=flag):return false
 			if i and path[i]-path[i-1] not in G.STEPS:return false
 		if trip.job=="survey":
 			if not survey_valid(s,flag,trip):return false
 		else:
-			if trip.has("signs") or trip.has("nodes"):return false
-			if path[-1 if trip.phase=="back" else 0]!=flag:return false
-			var end=path[0 if trip.phase=="back" else -1]
-			if end!=trip.target and end-trip.target not in G.STEPS:return false
+			if trip.has("signs") or trip.has("nodes") or trip.phase=="work":return false
+			if not trip.get("paces") is int or trip.paces<0 or trip.paces>=PACES+SPREAD or path.back()!=trip.target:return false
+			if trip.phase=="out" and not trip.paces:return false
+			if (trip.phase=="out")==(trip.target==flag):return false
+			if trip.phase in ["waiting","road"] and path.size()>1:return false
 		if (trip.phase=="work")!=(trip.delay>0):return false
 		if trip.phase in ["waiting","road"]:
 			if trip.has("at") or trip.pos!=0.:return false
@@ -386,7 +380,6 @@ static func survey_valid(s:Dictionary,flag:int,trip:Dictionary) -> bool:
 	for ore in trip.found:
 		if ore not in Lands.MINES or trip.found.count(ore)>1:return false
 	if not trip.get("cheer",false) is bool or (trip.has("cheer") and trip.phase!="work"):return false
-	if trip.delay>DIG_TICKS:return false
 	var path:Array=trip.trail
 	match trip.phase:
 		"waiting","road":

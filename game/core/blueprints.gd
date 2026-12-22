@@ -38,7 +38,7 @@ const PLANS := {
 	"ranch":[4,1], "tanner":[3,2], "stable":[4,2], "kiln":[2,1], "mine":[4,2],
 	"foundry":[5,3], "smith":[3,3], "pan":[2,1], "mint":[4,4], "saltern":[3,1],
 	"dairy":[4,1], "cheese":[4,2], "orchard":[3,0], "press":[3,2], "kitchen":[4,2],
-	"lookout":[3,2], "picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6]
+	"lookout":[3,2], "picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6], "catapult":[3,2]
 }
 
 enum Size { NONE, SMALL, MEDIUM, LARGE, SPECIAL }
@@ -57,7 +57,7 @@ const SMALL_KINDS := [
 	"sandpit","claypit","reedbed","dyeplot","apiary","pan",
 	"mine","copperpit","house"]
 const MEDIUM_KINDS := [
-	"fort",                                                     # watchtower
+	"fort","catapult",                                          # watchtower, catapult
 	"saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard",
 	"swordsmith","armourer","shieldmaker","cordwainer","bowyer","toolwright","fitter",
 	"smeltery","pantry","butcher","loom","potter","cheese","press","kitchen","pastryshop",

@@ -27,6 +27,7 @@ const SHIFTS := {
 	"pavilion":[["Receiving the guests",0.29,"Serving the table",0.69,"Leading the toast"],["Tuning the lute",0.15,"Playing a dance",0.82,"Playing the last verse"]],
 	"lodge":[["Looking for timber"]],
 	"lookout":[["Watching the horizon"]],
+	"catapult":[["Tending the engine"]],
 	"shieldmaker":[["Shaping the boards",.26,"Binding the rim",.79,"Fitting the boss"]],
 	"swordsmith":[["Heating the billet",.25,"Hammering the blade",.79,"Quenching the sword"]],
 	"armourer":[["Linking the mail",.42,"Riveting the rings",.79,"Shaping the helmet"]],
@@ -183,7 +184,7 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))
 	if b.has("errand"):return town.Doorstep.label(b) if i==town.Doorstep.seat(b.kind) else "Setting out the next piece"
 	# Whoever works out on the land does what the whole trade does.
-	if town.Residents.Field.TASK.has(b.kind):
+	if town.Residents.Field.TASK.has(b.kind) or b.kind=="catapult":
 		return town.status(cell)
 	if b.progress<=0:
 		if not town.missing(cell).is_empty():return "Waiting for supplies"

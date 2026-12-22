@@ -147,7 +147,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	if p.phase not in ["out","ready","back"]: return false
 	if p.role==Trades.TRAINEE:return p.trade=="" and p.duty=="shop" and p.kind=="barracks"
 	# A cancelled apprentice walks home before collecting any tool.
-	return p.role==Trades.WATER or p.trade==p.role or (p.phase=="back" and p.trade=="")
+	return p.role in Trades.HELPERS or p.trade==p.role or (p.phase=="back" and p.trade=="")
 
 # A workshop crew belongs to one address. A road crew may stand at
 # any plot of its own road: beside the middle or at either flag.
@@ -335,7 +335,7 @@ static func valid(s: Dictionary,legacy:=false) -> bool:
 		if not id is int or id<0 or id>=s.next_person or not resident(s,graph,id,s.people[id],claims): return false
 		var p:Dictionary=s.people[id]
 		# Settlers II: a trained worker keeps the tool while living in a Hall.
-		if not legacy and p.tool and p.phase not in ["idle","back"] and (p.duty=="flag" or p.role==Trades.WATER):return false
+		if not legacy and p.tool and p.phase not in ["idle","back"] and (p.duty=="flag" or p.role in Trades.HELPERS):return false
 	var assigned:={}
 	if not households(s,assigned) or not crews(s,assigned,legacy) or not guards(s,assigned): return false
 	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s) or not scout(s,assigned) or not Challenge.scout(s,assigned):return false

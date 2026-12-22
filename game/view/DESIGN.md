@@ -250,7 +250,7 @@ Pack the three increasing [street links](roads.gd) into the red, green and blue 
 
 ## Torsion engines
 
-**Decision · 2026-12-20.** [Onager](onager.gd) draws the same timber frame and sling on the garrison card and in the world. The yard advances with construction, reload and ammunition. Draw stones after depth sorting on a parabola between projected ground points, with terrain applied once. The visible dust lasts three beats. Saved impact settles ownership independently of frame interpolation.
+**Decision · 2026-12-20.** [Onager](onager.gd) draws the timber frame and arm in the round, so that the engine can turn toward its target. **2026-12-22.** It stands on the flat roof of the catapult building, whose `deck` is measured per people, beside the loader and the stones in store; villages keep theirs in the yard. The arm advances with the phase of the engine. Draw stones after depth sorting on a parabola between projected ground points, with terrain applied once. The visible dust lasts three beats. Saved impact settles ownership independently of frame interpolation.
 
 ## Road anchors
 

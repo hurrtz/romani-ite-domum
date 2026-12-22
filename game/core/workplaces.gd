@@ -88,7 +88,7 @@ const ROLE := {
 	"pavilion":3,
 	"stall":3,"quartermaster":10,"factor":1,
 	"sandpit":6,"olive":7,"oil":9,
-	"butcher":21,"saddler":8,
+	"butcher":21,"saddler":8,"catapult":10,
 	"glassworks":22,"fitter":22,
 	"joiner":8,
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,

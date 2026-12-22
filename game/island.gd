@@ -9,6 +9,7 @@ const Inquiries = preload("interface/inquiries.gd")
 const Census = preload("interface/census.gd")
 const Workforce = preload("interface/workforce.gd")
 const Priorities = preload("interface/priorities.gd")
+const Statistics = preload("interface/statistics.gd")
 const Shipment = preload("interface/shipment.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
@@ -81,7 +82,6 @@ var next_culture := 0
 var next_mode := "village"
 var free_play := FreePlay.new()
 var next_options := G.Options.STANDARD.duplicate()
-var battery_page:=0
 var watching := false
 var own_center := HOME_CAMERA
 var own_zoom := DEFAULT_ZOOM
@@ -90,7 +90,6 @@ var save_issue := ""
 var site_actions:=preload("interface/site_actions.gd").new()
 var palette := false
 var chosen_plot := -1
-var origin_flag := -1
 var group := "Craft"
 var tool := ""
 # The building sites stay on show until Space hides them.
@@ -442,7 +441,7 @@ func _process(delta: float) -> void:
 			sound.cue("discovery")
 		elif not speaking:
 			sound.cue("bell")
-	plans.z_index = 3 if tool=="scout" else 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
+	plans.z_index = 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
 	world.life.parcel=shipment.key
 	world.life.subject = shipment.runner if shipment.key>=0 else -1
 	world.life.show_marker = not hidden_ui
@@ -485,7 +484,6 @@ func reset_tools() -> void:
 	workforce.clear()
 	palette = false
 	chosen_plot = -1
-	origin_flag = -1
 	selected = -1
 	suggested = -1
 	tool = "plots" if sites and not watching else ""
@@ -646,10 +644,10 @@ func act(command: String) -> void:
 	var arg := parts[1] if parts.size() > 1 else ""
 	if front and not parts[0] in Welcome.ALLOWED:
 		return
-	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","coins","staff","garrison","change","hold","priority","retire","demolish"]:
+	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -663,6 +661,7 @@ func act(command: String) -> void:
 				council.handle(self,parts[0],arg)
 		"priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults":
 			Priorities.handle(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
+		"statistics","figure","span": Statistics.handle(self,parts[0],arg)
 		"inquiry": inquiry.open(self)
 		"input":
 			if modal=="inquiry" and int(arg) in range(inquiry.rows.size()):
@@ -698,20 +697,14 @@ func act(command: String) -> void:
 			if not sim.linked.has(selected):
 				tell("Choose a flag connected to the Hall")
 				return
-			var flag:=selected
-			if arg=="survey":
-				# As in Settlers II the geologist goes to the flag itself.
-				var why:String=sim.Patrol.order(sim,flag,"survey",flag)
-				if why:
-					tell(why)
-					return
-				var trip:Dictionary=sim.s.patrols[flag]
-				tell(trip.problem if trip.problem else "Geologist called to the flag")
-				sound.cue("place")
+			# As in Settlers II both go to the flag itself.
+			var why:String=sim.Patrol.order(sim,selected,arg)
+			if why:
+				tell(why)
 				return
-			reset_tools()
-			origin_flag=flag
-			tool=arg
+			var trip:Dictionary=sim.s.patrols[selected]
+			tell(trip.problem if trip.problem else Sim.Patrol.ROLES[arg]+" called to the flag")
+			sound.cue("place")
 		"recallfield":
 			sim.Patrol.recall(sim,selected)
 		"foundhall":
@@ -816,22 +809,6 @@ func act(command: String) -> void:
 			if tool!="road" or road_draft.size()<2:return
 			var problem:=finish_road(road_draft)
 			if problem:tell(problem)
-		"aimpage":
-			if modal=="catapult":battery_page=maxi(0,battery_page+int(arg))
-		"catapult","engine","fire":
-			if not sim.Catapult.platform(sim.s.sites.get(selected,{})):return
-			if parts[0]=="catapult":
-				modal="catapult"
-				battery_page=0
-				message_left=0.
-				return
-			if modal!="catapult":return
-			var reason:String=sim.Catapult.construct(sim,selected) if parts[0]=="engine" else sim.Catapult.fire(sim,selected,int(arg))
-			if reason:tell(reason)
-			else:
-				modal=""
-				sound.cue("place")
-				tell("Catapult ordered" if parts[0]=="engine" else "Catapult fired")
 		"garrison","coins","staff","unfix":
 			var b: Dictionary = sim.s.sites.get(selected,{})
 			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:
@@ -1136,15 +1113,6 @@ func world_click(cell: int, repeat: bool) -> void:
 		return
 	var reason := ""
 	match tool:
-		"scout","survey":
-			reason=sim.Patrol.order(sim,origin_flag,tool,cell)
-			if not reason:
-				var origin:=origin_flag
-				var trip:Dictionary=sim.s.patrols[origin]
-				tell(trip.problem if trip.problem else Sim.Patrol.ROLES[tool]+" called to the flag")
-				sound.cue("place")
-				reset_tools()
-				selected=origin
 		"build":
 			reason = sim.build(cell, kind, auto_road, facing)
 			if reason.is_empty():
@@ -1254,7 +1222,7 @@ func _input(event: InputEvent) -> void:
 		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
 		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_I,KEY_V,KEY_J,KEY_K,KEY_N]:
+			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_I,KEY_V,KEY_J,KEY_K,KEY_N,KEY_G]:
 				hidden_ui = false
 			key(event)
 		return
@@ -1380,6 +1348,7 @@ func key(event: InputEventKey) -> void:
 		KEY_N: act("census")
 		KEY_J: act("workforce")
 		KEY_O: act("priorities")
+		KEY_G: act("statistics")
 		KEY_K: act("inquiry")
 		KEY_M: act("chart")
 		KEY_E: act("council")

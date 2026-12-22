@@ -25,6 +25,8 @@ const picket=[
 // stone house with a turret, and the tall watchtower.
 const post=Array.from({length:4},()=>({}))
 const towers=Array.from({length:4},()=>({}))
+// The catapult stands on a low house with a plank deck for a roof.
+const platforms=Array.from({length:4},()=>({}))
 
 for(const home of picket)home.scale=[1.24,1.36]
 
@@ -116,7 +118,7 @@ const citadels=[
 ]
 
 for(const home of barracks)home.scale=[1.06,1.34]
-for(const home of [...picket,...post,...towers,...barracks,...citadels,...stores]){
+for(const home of [...picket,...post,...platforms,...towers,...barracks,...citadels,...stores]){
   home.back=arrowslits
   for(const [x,y,lip] of home.watch??[]){
     // Only the open part of the platform holds snow. Keep the merlon faces bare.
@@ -158,6 +160,7 @@ export const castles={citadel:everyone('citadel',citadels)}
 const range=measured('barracks',barracks).map(home=>proportion('barracks',home))
 export const aim=range.map(home=>local(home,home.target))
 export const targets=points(range,'target')
+export const decks=points(measured('catapult',platforms),'deck')
 
 export function watch(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'garrison')
@@ -165,6 +168,7 @@ export function watch(s,n,turf,window,smoke,pennant){
   const guardhouse=place(12,'post',[200,200],42,post)
   // One lamp beside the door; the other side holds the spears.
   torch(s.frame(12),guardhouse,window,[1])
+  place(50,'catapult',[200,200],50,platforms)
   place(35,'barracks',[276,264],55,barracks)
   place(36,'fort',[252,300],42,towers)
   const citadel=place(37,'citadel',[340,340],69,citadels)

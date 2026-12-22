@@ -157,6 +157,7 @@ static func fight(town,r:Dictionary) -> void:
 	var left:=outcome(s,r)
 	var name:String=Watch.full_name(s,s.guards[r.guard])
 	if not left:
+		Party.Annals.count(s,"beaten")
 		town.notice("Watch",r.post,"%s held the gate against %s"%[name,Atlas.NAMES[s.landmarks[r.camp].id]])
 		over(s)
 		return

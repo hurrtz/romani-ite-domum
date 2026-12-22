@@ -142,7 +142,7 @@ flowchart LR
 
 ## Siege controls
 
-**Decision · 2026-12-20.** The [garrison panel](council.gd) opens the engine order or a four-target page with range, defence, cost and retaliation warning. Selection invokes the same eligibility check again before spending ammunition. Command handling refuses closed sessions and occupied posts. [Click through the order and launch](catapult_test.gd).
+**Decision · 2026-12-22.** The catapult has the card of an ordinary building, with its reach and the stones thrown. Its status names what it waits for: stones, a target or the next throw. There is no target page; pausing is the only order. [Watch all five peoples load, aim and throw](catapult_test.gd).
 
 ## Acting on one plot
 

@@ -5392,6 +5392,216 @@
    207
   ]
  },
+ "garrison/catapult-aur.png": {
+  "arch": 4,
+  "bare": [],
+  "chimney": null,
+  "door": [
+   134.5,
+   144,
+   4.75,
+   19.5,
+   0.47
+  ],
+  "glass": [
+   [
+    77,
+    117,
+    5,
+    8,
+    0.47,
+    10
+   ]
+  ],
+  "lanterns": [],
+  "masts": [],
+  "pivot": [
+   87,
+   120
+  ],
+  "plain": [
+   [
+    48,
+    76,
+    105,
+    105,
+    166,
+    80,
+    110,
+    52
+   ]
+  ],
+  "roof": [],
+  "size": [
+   200,
+   200
+  ],
+  "tiles": null,
+  "deck": [
+   107,
+   78
+  ]
+ },
+ "garrison/catapult-celt.png": {
+  "bare": [],
+  "chimney": null,
+  "door": [
+   140,
+   147,
+   5,
+   20,
+   0.42
+  ],
+  "glass": [],
+  "lanterns": [],
+  "masts": [],
+  "pivot": [
+   92,
+   123
+  ],
+  "plain": [
+   [
+    33,
+    89,
+    105,
+    115,
+    165,
+    91,
+    93,
+    64
+   ]
+  ],
+  "roof": [],
+  "size": [
+   200,
+   200
+  ],
+  "tiles": null,
+  "deck": [
+   99,
+   90
+  ]
+ },
+ "garrison/catapult-fjord.png": {
+  "bare": [],
+  "chimney": null,
+  "door": [
+   129.5,
+   138,
+   4.75,
+   16.75,
+   0.47
+  ],
+  "glass": [],
+  "lanterns": [],
+  "masts": [],
+  "pivot": [
+   82,
+   114
+  ],
+  "plain": [
+   [
+    45,
+    98,
+    92,
+    115,
+    145,
+    98,
+    99,
+    80
+   ]
+  ],
+  "roof": [],
+  "size": [
+   200,
+   200
+  ],
+  "tiles": null,
+  "deck": [
+   95,
+   98
+  ]
+ },
+ "garrison/catapult-jade.png": {
+  "bare": [],
+  "chimney": null,
+  "door": [
+   134,
+   148,
+   4.75,
+   19.5,
+   0.47
+  ],
+  "glass": [],
+  "lanterns": [],
+  "masts": [],
+  "pivot": [
+   86,
+   124
+  ],
+  "plain": [
+   [
+    47,
+    83,
+    108,
+    108,
+    157,
+    88,
+    96,
+    63
+   ]
+  ],
+  "roof": [],
+  "size": [
+   200,
+   200
+  ],
+  "tiles": null,
+  "deck": [
+   102,
+   85
+  ]
+ },
+ "garrison/catapult-saffron.png": {
+  "bare": [],
+  "chimney": null,
+  "door": [
+   131.5,
+   153,
+   4.75,
+   18,
+   0.47
+  ],
+  "glass": [],
+  "lanterns": [],
+  "masts": [],
+  "pivot": [
+   84,
+   129
+  ],
+  "plain": [
+   [
+    35,
+    100,
+    90,
+    121,
+    157,
+    98,
+    102,
+    77
+   ]
+  ],
+  "roof": [],
+  "size": [
+   200,
+   200
+  ],
+  "tiles": null,
+  "deck": [
+   96,
+   99
+  ]
+ },
  "garrison/citadel-celt.png": {
   "bare": [],
   "chimney": null,

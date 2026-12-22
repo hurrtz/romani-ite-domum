@@ -13,7 +13,7 @@ func _init() -> void:
 		if kind!="hall":
 			list.append_array(Trades.builders(kind))
 		for job in list:
-			if job!=Trades.WATER: jobs[job] = true
+			if job not in Trades.HELPERS: jobs[job] = true
 	assert(jobs.size()==Trades.KIT.size() and Trades.KIT.has_all(jobs.keys()))
 	var tools := Trades.tools()
 	assert(Art.KEYS.size()==tools.size() and tools.has_all(Art.KEYS))
@@ -22,6 +22,6 @@ func _init() -> void:
 	for role in ["Clay digger","Sand digger","Striker","Coiner","Presser"]:
 		for builder in Trades.BUILD:
 			assert(Trades.KIT[role]!=Trades.KIT[builder])
-	assert(not Trades.KIT.has(Trades.WATER) and not Trades.KIT.has(Trades.CARRIER))
+	assert(Trades.HELPERS.all(func(job):return not Trades.KIT.has(job)) and not Trades.KIT.has(Trades.CARRIER))
 	print("PASS %d specialist professions across construction, work and defence have %d named tools" % [jobs.size(),tools.size()])
 	quit()

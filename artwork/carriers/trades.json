@@ -7,7 +7,7 @@
   "builder": ["builder", 6, 1, 10, 4, 13, 7], "saw": ["carpenter", 8, 10], "mine": ["miner", 10], "foundry": ["smelter", 22, 6], "smith": ["smith", 22, 10],
   "shieldmaker": ["smith", 8], "swordsmith": ["smith", 6], "toolwright": ["smith", 8], "mint": ["minter", 10], "mill": ["miller", 5, 12],
   "oven": ["baker", 21], "butcher": ["butcher", 21], "brew": ["brewer", 9, 6], "ranch": ["swineherd", 7], "stable": ["ostler", 10],
-  "well": ["water", 3], "wharf": ["docker", 1, 14, 10, 8], "yard": ["carpenter", 10, 8, 14], "kiln": ["burner", 6], "armourer": ["smith", 10],
+  "well": ["water", 3], "wharf": ["docker", 1, 14, 10, 8], "catapult": ["docker", 10], "yard": ["carpenter", 10, 8, 14], "kiln": ["burner", 6], "armourer": ["smith", 10],
   "orchard": ["farmer", 7], "reedbed": ["farmer", 7], "dyeplot": ["farmer", 7], "saltern": ["farmer", 7], "fitter": ["smith", 22, 6],
   "smeltery": ["smelter", 22, 9], "glassworks": ["smelter", 22, 9], "cordwainer": ["leather", 16], "saddler": ["leather", 8], "tanner": ["leather", 8, 12],
   "joiner": ["carpenter", 8, 10], "bowyer": ["carpenter", 15], "papermill": ["miller", 5, 10], "pastryshop": ["baker", 21], "kitchen": ["baker", 21, 9],

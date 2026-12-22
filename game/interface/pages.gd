@@ -24,7 +24,7 @@ func modal_panel() -> void:
 		"battle": Muster.draw(self)
 		"garrison": garrison_panel()
 		"priorities": game.Priorities.draw(self)
-		"catapult": catapult_panel()
+		"statistics": game.Statistics.draw(self)
 		"relief": relief_panel()
 		"stores": game.storage.draw(self)
 		"selling": game.selling.draw(self)
@@ -89,7 +89,8 @@ func menu() -> void:
 	button(Rect2(x+219,y+316,200,48),"Town orders","priorities",false,"Garrisons, goods, carriers and tools  ·  O")
 	button(Rect2(x+45,y+378,166,48),"Full screen", "full")
 	button(Rect2(x+219,y+378,200,48),"Building info  "+("on" if game.building_info else "off"),"building_info",game.building_info,"Names and live status  ·  I","",16)
-	button(Rect2(x+45,y+440,374,48),"Sound and captions","audio")
+	button(Rect2(x+45,y+440,166,48),"Statistics","statistics",false,"The town over time  ·  G")
+	button(Rect2(x+219,y+440,200,48),"Sound and captions","audio")
 	button(Rect2(x+45,y+502,374,48),"Save and return to main menu" if not game.write_protected else "Main menu", "title")
 	button(Rect2(x+45,y+600,374,48),"Save and quit" if not game.write_protected else "Quit without autosave", "quit")
 	if game.save_issue:
@@ -197,6 +198,7 @@ func ledger() -> void:
 	if not game.watching:
 		button(Rect2(x+350,y+15,132,36),"Reports  ·  Y","reports",false,"Go to recent events","",15)
 		button(Rect2(x+490,y+15,142,36),"Workshops","reports/Workshops",false,"Work completed in the last minute","",15)
+	button(Rect2(x+640,y+15,142,36),"Statistics  ·  G","statistics",false,"The town over time","",15)
 	var tabs := Book.SHELVES.keys()
 	var tab_width := 615.0 / tabs.size()
 	for i in tabs.size():

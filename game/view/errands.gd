@@ -296,7 +296,7 @@ static func figure(p:Dictionary) -> int:
 
 static func character(p:Dictionary) -> int:
 	if p.duty=="move":return figure(p)
-	if p.duty!="flag" and (p.tool or p.role==Residents.Trades.WATER):
+	if p.duty!="flag" and (p.tool or p.role in Residents.Trades.HELPERS):
 		return wears(p.kind,p.seat,team(p))
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
 

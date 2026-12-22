@@ -607,7 +607,7 @@ func _draw() -> void:
 			"boat","skylark":Fleet.draw(self,obj,elapsed)
 			"landmark":
 				Visits.place(self,obj[2],obj[3],obj[4])
-				if obj[3].has("battery") and obj[3].resolved<0:Onager.yard(self,obj[4],obj[2],true)
+				if obj[3].has("battery") and obj[3].resolved<0:Onager.yard(self,obj[4],obj[2])
 			"gate": Gateway.stand(self,obj[2])
 			"guests": Guests.draw(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
@@ -900,7 +900,7 @@ func draw_house(cell: int, p: Vector2) -> void:
 	var active: bool = not site.paused and model.connected(cell)
 	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
-	if site.has("engine"):Onager.yard(self,cell,p,false)
+	if kind=="catapult":Onager.deck(self,cell,p)
 	if site.has("captor"):
 		var occupier:=Watch.enemy(model.s,site.captor)
 		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)

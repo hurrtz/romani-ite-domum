@@ -27,7 +27,7 @@ const SIGNS := {
 	"tidehall":"fish","keelhouse":"board","archive":"books","granaries":"grain",
 	"stonecircle":"stone","grove":"sapling",
 	"pavilion":"rosette","forester":"sapling","stall":"barter","factor":"scales","store":"chest","house":"home","court":"home","terrace":"home","market":"barter","wharf":"barter","yard":"chart","light":"chart",
-	"lookout":"spyglass","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
+	"lookout":"spyglass","catapult":"stone","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
 static func scaffold(kind: String, height: int) -> int:

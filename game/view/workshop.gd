@@ -45,6 +45,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind=="store":
 		Porches.store(on,b,base)
 		return
+	# The loader stands on the deck beside the engine (onager.gd).
+	if b.kind=="catapult":return
 	if b.kind=="lookout":
 		if sim.Assignments.ready(b) and not b.closing and not b.paused and sim.connected(cell):
 			Porches.observe(on,cell,b,base)

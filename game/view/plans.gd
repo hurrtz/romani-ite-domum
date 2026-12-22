@@ -219,12 +219,6 @@ func _draw() -> void:
 			draw_polyline(freight_line(sim,link.x,link.y),delivery_color(counts[link]),2)
 	var standing:Dictionary=sim.Patrol.signs(sim.s)
 	for n in standing:signpost(sim,n,standing[n])
-	if game.tool=="scout":
-		outline(game.origin_flag,Color("ffe16d"),2.6,true)
-		if cell>=0 and sim.sees(cell):
-			var ok:bool=sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
-			outline(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
-		return
 	var planning:bool=game.tool in ["build","plots"] or game.palette or game.sites and not game.read_only()
 	if planning or game.tool in ["road","marker"]:
 		var candidates := marks(sim,game.kind,game.auto_road,game.facing) if planning else {}

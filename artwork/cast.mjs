@@ -111,6 +111,7 @@ export const scenes = {
   loom: [['envoy','Over, under, and back again.']],
   quarry: [['smith','Good stone in this hillside.']],
   mine: [['smith','Another load of ore coming up!']],
+  catapult: [['builder','She’s wound up. Mind your heads!','Loader']],
   foundry: [['smith','See that glow? The iron’s nearly ready.']],
   kiln: [['builder','See that smoke? Our charcoal will be ready soon.']],
   smith: [['smith','A good tool should last a lifetime.']],

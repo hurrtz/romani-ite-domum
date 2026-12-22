@@ -334,6 +334,41 @@
       "height": 184,
       "date": "2026-12-22",
       "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "catapult-aur",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "Drawn over post-aur: the roof and turret taken off at the wall line, a plank deck with a kerb and four corner posts laid on the walls"
+    },
+    {
+      "piece": "catapult-saffron",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "Drawn over post-saffron: the roof and turret taken off at the wall line, a plank deck with a kerb and four corner posts laid on the walls"
+    },
+    {
+      "piece": "catapult-fjord",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "Drawn over post-fjord: the roof and turret taken off at the wall line, a plank deck with a kerb and four corner posts laid on the walls"
+    },
+    {
+      "piece": "catapult-jade",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "Drawn over post-jade: the roof and turret taken off at the wall line, a plank deck with a kerb and four corner posts laid on the walls"
+    },
+    {
+      "piece": "catapult-celt",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "Drawn over post-celt: the roof and turret taken off at the wall line, a plank deck with a kerb and four corner posts laid on the walls"
     }
   ]
 }

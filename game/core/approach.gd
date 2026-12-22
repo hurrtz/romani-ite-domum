@@ -6,7 +6,7 @@ const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier"
 	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
 	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",
-	"forester","hunter","","","saddler","joiner","fitter","glassworks",
+	"forester","hunter","catapult","","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
 const CIVIC_SLOTS := ["civic_1","civic_2"]
 const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS

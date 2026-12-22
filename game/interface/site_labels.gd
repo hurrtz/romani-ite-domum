@@ -41,6 +41,7 @@ static func detail(town,cell:int) -> String:
 		var percent:int=Reports.summary(b).percent
 		return "%d%% active"%percent if percent>0 else "Starting work"
 	if b.has("vacancy"):return "Waiting for crew"
+	if b.kind=="catapult":return town.status(cell)
 	if town.missing(cell):return "Waiting for goods"
 	if b.kind=="lookout":return "On watch" if Assignments.ready(b) else "Waiting for scout"
 	if b.kind=="barracks":return "Training" if Assignments.ready(b) else "Waiting for crew"

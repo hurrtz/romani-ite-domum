@@ -192,10 +192,9 @@ func needs(b: Dictionary) -> Dictionary:
 		for post in Garrison.origins(s.mission):
 			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
 	if b.kind in Book.GARRISONS:
-		var goods:=Catapult.supplies(b).duplicate()
 		var coins:=Garrison.purse(s,b)
-		if coins:goods.coin=coins
-		return goods
+		return {"coin":coins} if coins else {}
+	if b.kind=="catapult":return {"stone":Catapult.STORE}
 	if b.kind == "wharf":
 		return order().cargo
 	if b.kind == "market":
@@ -738,9 +737,7 @@ func work(cell: int) -> void:
 		feed(cell,b)
 		return
 	if b.ready and b.kind in Book.GARRISONS:
-		if not b.has("captor"):
-			if not Garrison.committed(s,cell):Catapult.assemble(self,cell,b)
-			Garrison.promote(self,cell,b)
+		if not b.has("captor"):Garrison.promote(self,cell,b)
 		return
 	if not Assignments.ready(b):
 		return
@@ -771,6 +768,9 @@ func work(cell: int) -> void:
 	if b.has("errand") or b.crew.any(func(id):return s.people[id].has("return_step")):return
 	if b.kind=="pavilion":
 		Fair.work(self,cell,b)
+		return
+	if b.kind=="catapult":
+		Catapult.work(self,cell,b)
 		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
@@ -921,6 +921,7 @@ func work(cell: int) -> void:
 			b.stock[Trades.Equipment.cargo(b.making)]=1
 			b.output+=1
 			b.erase("making")
+			Annals.count(s,"tools")
 		else:
 			deposit(b,Batches.goods(b.kind,made))
 		if b.has("light_hull"):b.light_hull=true
@@ -990,3 +991,4 @@ func advance() -> void:
 		s.history.append(total_stock())
 		if s.history.size() > 36:
 			s.history.pop_front()
+	Annals.advance(self)

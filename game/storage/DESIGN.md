@@ -116,7 +116,7 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 
 ## Shots in flight
 
-**Decision · 2026-12-20.** [Validate](../core/catapult.gd) optional fort upgrades, ammunition, earned reload deadlines and one shot per source, including misses one step from an in-range target. Save actual impact and launch beat so restoring between frames never draws a new result. A destroyed source need not exist to finish an already launched shot.
+**Decision · 2026-12-20.** [Validate](../core/catapult.gd) the phase and clock of every catapult, ammunition, earned reload deadlines of the villages and one shot per source, including misses one step from an in-range target. Save actual impact and launch beat so restoring between frames never draws a new result. A destroyed source need not exist to finish an already launched shot.
 
 ## Water crossings
 

@@ -16,14 +16,12 @@ static func hint(game,cell:int) -> Dictionary:
 	if cell<0 or game.front or game.modal or game.hidden_ui or game.dragging or game.read_only():return {}
 	var sim=game.sim
 	var s:Dictionary=sim.s
-	if not sim.sees(cell):
-		return {"neutral":true} if game.tool=="scout" else {}
+	if not sim.sees(cell):return {}
 	if s.get("burns",{}).has(cell):return {"blocked":true}
 	match game.tool:
 		"road":return {"blocked":not game.plans.road_possible(sim,cell)}
 		"marker":return {"blocked":not sim.flag_issue(cell).is_empty()}
 		"build":return {"blocked":not sim.can_build(cell,game.kind,game.auto_road,game.facing).is_empty()}
-		"scout":return {"blocked":not sim.Patrol.issue(sim,game.origin_flag,game.tool,cell).is_empty()}
 		"remove":
 			return {"blocked":G.hall(s,cell) or not (s.sites.has(cell) or s.roads.has(cell))}
 	if s.sites.has(cell):return {}
@@ -48,7 +46,7 @@ static func draw(on) -> void:
 	if not action:return
 	var p:Vector2=game.world.to_global(Lens.ground(on.sim.s,cell)).round()
 	var blocked:bool=action.get("blocked",false)
-	var tint:=CORAL if blocked else (GOLD if not game.tool or game.tool=="plots" or action.has("neutral") else MINT)
+	var tint:=CORAL if blocked else (GOLD if not game.tool or game.tool=="plots" else MINT)
 	# In the plot overlay the upper part of the target is the house
 	# or pennant itself. Keep the ticks clear of its pixel silhouette.
 	var sign:bool=(game.tool=="plots" or game.palette) and not on.sim.s.roads.has(cell) and not blocked

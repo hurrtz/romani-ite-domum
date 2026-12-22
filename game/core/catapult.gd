@@ -1,5 +1,9 @@
 extends RefCounted
 
+# A building of its own, as in Settlers II. A helper with stones in store
+# waits, picks one hostile garrison in sight at random, turns the engine and
+# lets fly, all without orders (RttR figures/nofCatapultMan.cpp:104-330,
+# CatapultStone.cpp:86-131).
 const Response=preload("counterattack.gd")
 const Watch=Response.Watch
 const Atlas=Response.Atlas
@@ -7,53 +11,28 @@ const G=Response.G
 const Book=Response.Book
 const Calendar=preload("calendar.gd")
 const Vision=preload("vision.gd")
-# The Settlers II catapult (RttR gameData/BuildingConsts.h:20).
-const COST:={"board":4,"stone":2}
-const BUILD:=60
-const REACH:=13.
-const RELOAD:=ceili(65.*Calendar.HZ/Calendar.REAL_SECONDS)
-const FLIGHT:=7
-const IMPACT:=3
+const Trails=preload("trails.gd")
+# Stones in store (RttR gameData/BuildingConsts.h, BLD_WORK_DESC).
+const STORE:=4
+# Distance in steps and the wait before each shot (JobConsts.h:51,55).
+const REACH:=13
+const RELOAD:=217
+# The arm turns by sixths of a circle from where it rests, south-east.
+const REST:=1
+const TURN:=15.
+# A stone flies 80 game frames and bursts for ten.
+const FLIGHT:=13
+const IMPACT:=2
 const HIT:=70
+# One private's share of a village's defence (expedition.gd, strength).
+const SOLDIER:=4
 
-static func platform(b:Dictionary) -> bool:
-	return b.get("kind") in ["fort","citadel"] and b.ready and not b.closing and not b.has("captor")
+static func distance(a:int,b:int) -> int:
+	return G.hops(a,b)
 
-static func construct(town,post:int) -> String:
-	var b:Dictionary=town.s.sites.get(post,{})
-	if not platform(b) or b.has("engine"):return "Choose a watchtower or fortress without a catapult"
-	if not town.connected(post) or not Watch.present(town.s,post):return "Staff and connect this garrison first"
-	b.engine={"work":0,"ready":0}
-	return ""
-
-static func supplies(b:Dictionary) -> Dictionary:
-	if not b.has("engine"):return {}
-	if b.engine.work==BUILD:return {"stone":1}
-	return {} if b.engine.work else COST
-
-static func assemble(town,post:int,b:Dictionary) -> void:
-	if not b.has("engine") or b.engine.work==BUILD or Watch.present(town.s,post).is_empty():return
-	if not b.engine.work:
-		for good in COST:
-			if town.available(post,good)<COST[good]:return
-		town.consume(b,COST)
-	b.engine.work+=1
-	if b.engine.work==BUILD:town.notice("Watch",post,"Catapult assembled · Requesting stone")
-
-static func ready(town,post:int) -> String:
-	var s:Dictionary=town.s
-	var b:Dictionary=s.sites.get(post,{})
-	if not platform(b) or not b.has("engine"):return "Build a catapult"
-	if not town.connected(post):return "Reconnect the garrison"
-	if b.paused or Watch.committed(s,post):return "Crew on other duties"
-	if Watch.present(s,post).is_empty():return "A guard must operate the arm"
-	if b.engine.work==0:return "Waiting for construction materials"
-	if b.engine.work<BUILD:return "Building the frame"
-	if b.engine.ready>s.tick:return "Reloading · %d s"%ceili((b.engine.ready-s.tick)*Calendar.REAL_SECONDS/Calendar.HZ)
-	if town.available(post,"stone")<1:return "Waiting for a stone"
-	return ""
-
-static func targets(s:Dictionary,post:int) -> Array:
+# Hostile ground in sight: a village that has made no treaty and still has
+# more than one defender, or a garrison an enemy has taken.
+static func targets(s:Dictionary,cell:int) -> Array:
 	var choices:=[]
 	for camp in s.landmarks:
 		var e:Dictionary=s.landmarks[camp]
@@ -61,19 +40,60 @@ static func targets(s:Dictionary,post:int) -> Array:
 			choices.append(camp)
 	for site in s.sites:
 		if s.sites[site].has("captor"):choices.append(site)
-	return choices.filter(func(n):return Response.distance(post,n)<=REACH and s.sight.get(n)==Vision.HERE)
+	return choices.filter(func(n):return distance(cell,n)<=REACH and s.sight.get(n)==Vision.HERE)
 
-static func fire(town,post:int,target:int) -> String:
-	var reason:=ready(town,post)
-	if reason:return reason
+static func pick(s:Dictionary,cell:int,list:Array) -> int:
+	return list[posmod(hash([s.seed,s.tick,cell]),list.size())]
+
+# Level targets lie east or west, all others in one of four quarters.
+static func heading(a:int,b:int) -> int:
+	var d:=G.pos(b)-G.pos(a)
+	var across:=absf(d.x)/G.EDGE
+	var down:=absf(d.y)/(G.EDGE*G.RISE*G.SQUASH)
+	if down<=across/5.:return 0 if d.x>0. else 3
+	if d.y>0.:return 1 if d.x>0. else 2
+	return 5 if d.x>0. else 4
+
+# How many sixths the arm turns, the shorter way round.
+static func turns(way:int) -> int:
+	return posmod(way-REST+3,6)-3
+
+static func work(town,cell:int,b:Dictionary) -> void:
 	var s:Dictionary=town.s
-	if target not in targets(s,post):return "Choose a visible enemy within 13 plots"
-	var b:Dictionary=s.sites[post]
-	b.stock.stone-=1
-	b.engine.ready=s.tick+RELOAD
-	if s.landmarks.has(target):s.landmarks[target].besieged=true
-	launch(town,post,target,false)
-	return ""
+	if not b.has("engine"):
+		if town.amount(cell,"stone")<1:return
+		b.engine={"phase":"wait","left":RELOAD}
+	var e:Dictionary=b.engine
+	e.left-=1
+	if e.left>0:return
+	match e.phase:
+		"wait":
+			var list:=targets(s,cell)
+			if not list:
+				e.left=RELOAD
+				return
+			town.consume(b,{"stone":1})
+			e.phase="aim"
+			e.target=pick(s,cell,list)
+			e.way=heading(cell,e.target)
+			e.left=Trails.ticks(TURN*(absi(turns(e.way))+1))
+		"aim":
+			launch(town,cell,e.target,false)
+			b.output+=1
+			e.phase="back"
+			e.left=Trails.ticks(TURN*(absi(turns(e.way))+3))
+		"back":b.erase("engine")
+
+static func status(town,cell:int) -> String:
+	var s:Dictionary=town.s
+	var b:Dictionary=s.sites[cell]
+	if not town.Assignments.ready(b):return "Waiting for a helper"
+	if not b.has("engine"):return "Waiting for stones"
+	match b.engine.phase:
+		"aim":return "Taking aim"
+		"back":return "Swinging the arm back"
+	if not targets(s,cell):return "No enemy in reach"
+	return "Next stone in %d s"%ceili(b.engine.left*Calendar.REAL_SECONDS/float(Calendar.HZ))
 
 # Commit the destination when the arm releases. A reload during flight
 # preserves both the random result and the exact impact tick.
@@ -87,15 +107,15 @@ static func launch(town,source:int,target:int,enemy:bool) -> void:
 		if choices:impact+=choices[rng.randi_range(0,choices.size()-1)]
 	if not s.has("shots"):s.shots=[]
 	s.shots.append({"source":source,"target":target,"impact":impact,"enemy":enemy,"start":s.tick})
+	# A stone is an act of war: the village will answer.
+	if not enemy and s.landmarks.get(target,{}).get("resolved",0)<0:s.landmarks[target].besieged=true
 	town.notice("Watch",target,"Incoming catapult stone" if enemy else "Catapult fired")
 
+# A manned garrison of the player's, never the Hall.
 static func eligible(town,post:int) -> bool:
 	var s:Dictionary=town.s
-	var b:Dictionary=s.sites[post]
-	if not b.has("beds") or not b.ready or b.closing or b.has("captor") or not town.connected(post):return false
-	if Watch.incoming(s,post) or not town.open_trip(town.depot(post),post):return false
-	if Watch.committed(s,post) and (s.mission.choice!="battle" or s.mission.stage=="packing" or s.mission.has("rally")):return false
-	return b.has("secured") or Watch.roster(s,post).size()>0
+	var b:Dictionary=s.sites.get(post,{})
+	return b.has("beds") and b.ready and not b.closing and not b.has("captor") and Watch.present(s,post).size()>0
 
 static func bombard(town,camp:int) -> void:
 	var s:Dictionary=town.s
@@ -106,21 +126,13 @@ static func bombard(town,camp:int) -> void:
 		village.battery={"ready":s.tick+RELOAD,"stone":ceili(village.defence/2.)}
 	var siege:Dictionary=village.battery
 	if not siege.stone or siege.ready>s.tick:return
-	var target:=-1
-	var priority:=INF
-	for post in s.sites:
-		if not eligible(town,post):continue
-		var distance:=Response.distance(camp,post)
-		if distance>REACH:continue
-		var score:=distance+REACH*Watch.present(s,post).size()
-		if score<priority:
-			priority=score
-			target=post
-	if target<0:return
+	var list:Array=s.sites.keys().filter(func(post):return distance(camp,post)<=REACH and eligible(town,post))
+	if not list:return
 	siege.stone-=1
 	siege.ready=s.tick+RELOAD
-	launch(town,camp,target,true)
+	launch(town,camp,pick(s,camp,list),true)
 
+# A hit costs one soldier. A garrison left with nobody inside is destroyed.
 static func strike(town,shot:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var post:int=shot.target
@@ -128,28 +140,29 @@ static func strike(town,shot:Dictionary) -> void:
 		town.notice("Watch",post,"Catapult stone missed")
 		return
 	if shot.enemy:
-		if not Response.hostile(s,shot.source) or not s.sites.has(post) or not eligible(town,post):return
+		if not eligible(town,post):return
 		var defenders:=Watch.present(s,post)
 		if Watch.fighting(s,post):
 			# Whoever duels stands outside the walls.
 			defenders=defenders.filter(func(g):return g.id!=s.raid.guard)
 			if not defenders:return
-		if defenders.is_empty():
-			Response.capture(town,post,shot.source)
-		else:
-			s.sites[post].secured=true
-			var g:Dictionary=defenders.front()
-			Response.retreat(g,town.route(post,town.Warehouses.lodge(town,post,town.Warehouses.SOLDIER)))
-			town.reindex()
-			town.notice("Watch",post,Watch.full_name(s,g)+" wounded · Returning to the Hall")
+		var g:Dictionary=defenders.front()
+		# The last guard holds the walls while the others are on a campaign.
+		if defenders.size()==1 and Watch.committed(s,post):return
+		town.notice("Watch",post,Watch.full_name(s,g)+" wounded · Returning to the Hall")
+		if defenders.size()==1:
+			town.fall(post)
+			return
+		Response.retreat(g,town.route(post,town.Warehouses.lodge(town,post,town.Warehouses.SOLDIER)))
+		town.reindex()
 	elif s.landmarks.has(post):
 		var village:Dictionary=s.landmarks[post]
 		if village.resolved>=0:return
-		village.damage=mini(village.defence-1,village.get("damage",0)+4)
+		village.damage=mini(village.defence-1,village.get("damage",0)+SOLDIER)
 		town.notice("Watch",post,Atlas.NAMES[village.id]+" · Defence reduced to "+str(village.defence-village.damage))
 	elif s.sites.get(post,{}).has("captor"):
 		Response.release(town,post)
-		town.reindex()
+		town.fall(post)
 
 static func advance(town) -> void:
 	var s:Dictionary=town.s
@@ -166,10 +179,15 @@ static func valid(s:Dictionary) -> bool:
 	for post in s.sites:
 		var b:Dictionary=s.sites[post]
 		if not b.has("engine"):continue
-		if b.kind not in ["fort","citadel"] or not b.ready or not b.engine is Dictionary:return false
-		if not b.engine.get("work") is int or b.engine.work<0 or b.engine.work>BUILD:return false
-		if not b.engine.get("ready") is int or b.engine.ready<0 or b.engine.ready>s.tick+RELOAD:return false
-		if b.engine.work<BUILD and b.engine.ready!=0:return false
+		var e=b.engine
+		if b.kind!="catapult" or not b.ready or not e is Dictionary or e.get("phase") not in ["wait","aim","back"]:return false
+		if not e.get("left") is int or e.left<1 or e.left>RELOAD:return false
+		if e.phase=="wait":
+			if e.size()!=2:return false
+			continue
+		if e.size()!=4 or not e.get("target") is int or not s.land.has(e.target) or not e.get("way") is int:return false
+		if distance(post,e.target)>REACH or e.way!=heading(post,e.target):return false
+		if e.left>Trails.ticks(TURN*(absi(turns(e.way))+(1 if e.phase=="aim" else 3))):return false
 	for e in s.landmarks.values():
 		if not (e.has("damage") or e.has("battery") or e.has("besieged")):continue
 		if e.id<Atlas.CULTURE or e.found<0 or not is_same(e.get("besieged",true),true):return false
@@ -184,7 +202,7 @@ static func valid(s:Dictionary) -> bool:
 		if not shot is Dictionary or not shot.get("enemy") is bool:return false
 		for field in ["source","target","impact"]:
 			if not shot.get(field) is int or not s.land.has(shot[field]):return false
-		if used.has(shot.source) or shot.target==shot.source or Response.distance(shot.source,shot.target)>REACH:return false
+		if used.has(shot.source) or shot.target==shot.source or distance(shot.source,shot.target)>REACH:return false
 		used[shot.source]=true
 		if not shot.get("start") is int or shot.start<0 or shot.start>s.tick or s.tick-shot.start>=FLIGHT+IMPACT:return false
 		if shot.impact!=shot.target and shot.impact-shot.target not in G.STEPS:return false

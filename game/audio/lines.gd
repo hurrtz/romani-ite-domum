@@ -308,6 +308,9 @@ const LINES := {
 	"mine": [
 		["Smith","Another load of ore coming up!","smith"],
 	],
+	"catapult": [
+		["Loader","She’s wound up. Mind your heads!","builder"],
+	],
 	"foundry": [
 		["Smith","See that glow? The iron’s nearly ready.","smith"],
 	],

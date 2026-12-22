@@ -111,6 +111,7 @@ func status(cell: int) -> String:
 	if b.has("errand"):return Doorstep.label(b)
 	if b.ready and b.kind in Book.RECIPES and not b.has("hunt") and rack_full(cell):
 		return "Waiting for pickup"
+	if b.ready and b.kind=="catapult":return Catapult.status(self,cell)
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -148,7 +149,7 @@ func status(cell: int) -> String:
 			if b.has("fishing"):return Fishery.LABELS[Fishery.phase(b.fishing,b.progress)]
 			if not Fishery.reachable(self,cell):return "No fish within seven points"
 			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Working"
-		"lookout": return "Watching 15 plots away" if Assignments.ready(b) else "Waiting for a scout"
+		"lookout": return "Watching 20 points away" if Assignments.ready(b) else "Waiting for a scout"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"
 		"factor": return "Packing the order" if b.order>=0 else "Choose a merchant order"
@@ -212,11 +213,14 @@ func retirement_problem(cell:int) -> String:
 func retire(cell:int) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
+	fall(cell)
+	return ""
+
+func fall(cell:int) -> void:
 	var held:=territory
 	raze(cell)
 	forfeit(held)
 	clear_ruins()
-	return ""
 
 func raze(cell:int) -> void:
 	var b:Dictionary=s.sites[cell]

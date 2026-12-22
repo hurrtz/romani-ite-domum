@@ -19,9 +19,9 @@ func sample() -> void:
 	Modest.shrink(sim)
 	var s:=sim.s
 	var tools:int=s.equipment.chisel
-	assert(Patrol.order(sim,G.at(-9,-9),"survey",-1).contains("flag"))
-	assert(Patrol.order(sim,FLAG,"survey",-1)=="")
-	assert(Patrol.order(sim,FLAG,"survey",-1).contains("already"))
+	assert(Patrol.order(sim,G.at(-9,-9),"survey").contains("flag"))
+	assert(Patrol.order(sim,FLAG,"survey")=="")
+	assert(Patrol.order(sim,FLAG,"survey").contains("already"))
 	var trip:Dictionary=s.patrols[FLAG]
 	var id:int=trip.person
 	var p:Dictionary=s.people[id]
@@ -81,7 +81,7 @@ func district() -> void:
 	sim.begin(144,"village")
 	Modest.shrink(sim)
 	var s:=sim.s
-	assert(not Patrol.order(sim,FLAG,"survey",-1))
+	assert(not Patrol.order(sim,FLAG,"survey"))
 	var trip:Dictionary=s.patrols[FLAG]
 	var interrupted:=false
 	for tick in 1200:
@@ -110,36 +110,65 @@ func district() -> void:
 	assert(interrupted and not s.has("patrols"))
 	print("PASS separate walks and digs, saved leg, mid-step recall back to the flag")
 
+# RttR figures/nofScout_Free.cpp: 80 to 99 steps between hidden points near
+# the flag, then home. Nobody chooses the way.
 func scout() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"race")
 	Modest.shrink(sim)
 	Modest.shrink(sim.rival)
 	var s:=sim.s
-	# Landmarks moved with the new coast; scout the first one hidden at the start.
-	var target:int=s.landmarks.keys().filter(func(cell):return not sim.sees(cell)).front()
 	var flag:=G.at(-3,1)
 	var before:=sim.territory.duplicate()
-	assert(not sim.sees(target))
-	assert(not Patrol.order(sim,flag,"scout",target))
+	var known:Dictionary=s.sight.duplicate()
+	assert(not Patrol.order(sim,flag,"scout"))
 	var trip:Dictionary=s.patrols[flag]
 	var id:int=trip.person
-	assert(Shift.until(sim,func():return trip.phase=="work"))
-	assert(sim.sees(target) and sim.charted(target) and s.landmarks[target].found>=0)
-	assert(sim.territory==before and not sim.rival.charted(target))
-	assert(valid(s))
+	var span:int=trip.paces
+	assert(span>=Patrol.PACES and span<Patrol.PACES+Patrol.SPREAD)
+	assert(Shift.until(sim,func():return trip.phase=="out"))
+	var goals:={}
+	var steps:=0
+	var last:int=trip.at
+	var saved:=false
+	while trip.phase=="out":
+		assert(G.hops(trip.target,flag)<=Patrol.RANGE)
+		if not goals.has(trip.target):
+			goals[trip.target]=true
+			assert(valid(s))
+		if not saved and trip.pos>1.3:
+			saved=true
+			var copy:=Town.new()
+			copy.restore(bytes_to_var(var_to_bytes(s)))
+			for i in 60:
+				copy.advance()
+				sim.advance()
+			assert(copy.s==s)
+			last=trip.at
+			steps=span-trip.paces
+			continue
+		sim.advance()
+		if trip.at!=last:
+			steps+=1
+			last=trip.at
+	assert(goals.size()>1 and absi(steps-span)<=2,str([goals.size(),steps,span]))
+	assert(s.sight.size()>known.size() and sim.territory==before and not sim.rival.charted(goals.keys()[0]))
 	assert(Shift.until(sim,func():return not s.has("patrols") and s.people[id].phase=="idle"))
-	assert(not sim.sees(target) and sim.charted(target))
-	assert(not Patrol.order(sim,flag,"scout",target))
+	assert(goals.keys().any(func(cell):return sim.charted(cell) and not sim.sees(cell)))
+	# Losing the flag calls the scout back from where they stand.
+	assert(not Patrol.order(sim,flag,"scout"))
 	assert(Shift.until(sim,func():return trip_out(s,flag)))
 	trip=s.patrols[flag]
 	var before_turn:=Patrol.motion(s,trip,0.)
 	assert(sim.remove_road(flag)=="")
 	assert(not s.roads.has(flag) and trip.phase=="back")
 	assert(Patrol.motion(s,trip,0.).distance_to(before_turn)<.001 and valid(s))
+	var bad:=s.duplicate(true)
+	bad.patrols[flag].paces=100
+	assert(not valid(bad))
 	assert(Shift.until(sim,func():return not s.roads.has(flag) and not s.has("patrols") and s.people[id].phase=="idle"))
 	assert(valid(s))
-	print("PASS scout contact without claiming, sight loss, fractional recall and automatic return after road removal")
+	print("PASS scout roams %d steps between %d hidden points, charts them, claims nothing and comes home after the road goes"%[span,goals.size()])
 
 func trip_out(s:Dictionary,flag:int) -> bool:
 	var trip:Dictionary=s.patrols[flag]
@@ -162,7 +191,7 @@ func ridge() -> void:
 				flag=n
 				break
 	assert(flag>=0)
-	assert(not Patrol.order(sim,flag,"survey",-1))
+	assert(not Patrol.order(sim,flag,"survey"))
 	assert(Shift.until(sim,func():return not s.has("patrols"),3000))
 	var signs:=Patrol.signs(s)
 	var ores:=signs.values().filter(func(sign):return sign.ore!="")
@@ -177,14 +206,14 @@ func no_tool() -> void:
 	Modest.shrink(sim,true)
 	var s:=sim.s
 	s.equipment.chisel=0
-	assert(not Patrol.order(sim,FLAG,"survey",-1))
+	assert(not Patrol.order(sim,FLAG,"survey"))
 	assert(s.patrols[FLAG].person<0 and s.patrols[FLAG].problem.contains("chisel"))
 	for i in 35:sim.advance()
 	assert(valid(s) and Patrol.signs(s).is_empty())
 	Patrol.recall(sim,FLAG)
 	assert(not s.has("patrols"))
 	s.equipment.chisel=1
-	assert(not Patrol.order(sim,FLAG,"survey",-1))
+	assert(not Patrol.order(sim,FLAG,"survey"))
 	var p:Dictionary=s.people[s.patrols[FLAG].person]
 	Patrol.recall(sim,FLAG)
 	assert(Shift.until(sim,func():return p.phase=="idle"))

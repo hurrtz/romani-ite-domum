@@ -30,6 +30,10 @@ func check(kind:String,culture:int,side:int) -> void:
 	var hall:=Pen.silhouette("hall",culture,side).size
 	var detail:=str([kind,culture,side,size])
 	var area:=size.x*size.y
+	if kind=="catapult":
+		# A walled yard without a roof; the engine is drawn on top of it.
+		assert(size.x<=124 and size.y>=45 and size.y<=80,detail)
+		return
 	match drawn(kind):
 		Size.SMALL:
 			var high:=kind in ["mine","copperpit"]

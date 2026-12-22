@@ -62,6 +62,7 @@ static func fight(town) -> void:
 	if m.elapsed<Party.Duel.TICKS:return
 	m.elapsed=0
 	m.rounds.append(roll(town.s,m.rounds.size()))
+	Party.Annals.count(town.s if m.rounds.back() else town.rival.s,"beaten")
 	if m.rounds.count(m.rounds.back())<3:return
 	m.stage="ruins"
 	var ours:=won(town.s)

@@ -87,10 +87,6 @@ func run() -> void:
 		for cell in [site,stone,flag,G.HOME]:
 			assert(Cursor.hint(game,cell).blocked==(sim.can_build(cell,game.kind,game.auto_road,step)!=""))
 	game.reset_tools()
-	game.origin_flag=flag
-	game.tool="scout"
-	assert(Cursor.hint(game,G.at(21,-12))=={"neutral":true})
-	assert(Cursor.hint(game,flag).blocked and not Cursor.hint(game,site).blocked)
 	game.tool="marker"
 	assert(Cursor.hint(game,flag).blocked)
 	for cell in sim.open_land:

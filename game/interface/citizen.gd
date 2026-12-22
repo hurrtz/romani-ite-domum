@@ -58,7 +58,7 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	var role: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
 	if p.phase=="watch": role=Pen.WATCH[p.id%Pen.WATCH.size()]
-	elif p.duty in ["build","shop","field","recovery"] and (p.tool or p.role==Trades.WATER):
+	elif p.duty in ["build","shop","field","recovery"] and (p.tool or p.role in Trades.HELPERS):
 		role=Errands.wears(p.kind,p.seat,Errands.team(p))
 	elif p.trade: role=Errands.figure(p)
 	var frame:=floori(on.sim.s.tick*.28+p.id)%8

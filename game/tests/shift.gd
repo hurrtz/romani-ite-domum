@@ -30,7 +30,7 @@ static func step(town) -> void:
 # survey in Settlers II; this exercises the walk and the signs.
 static func survey(town,flag:=-1,isolate:=false) -> void:
 	if flag<0:flag=town.front(town.G.HOME)
-	var why:String=town.Patrol.order(town,flag,"survey",flag)
+	var why:String=town.Patrol.order(town,flag,"survey")
 	assert(not why,why)
 	if isolate:
 		for i in 6000:
