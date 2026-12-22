@@ -25,22 +25,44 @@ func _init() -> void:
 	var hall: Dictionary = town.s.sites[G.HOME]
 	# The kiln cannot make enough to fill a two-batch buffer everywhere.
 	# Replenish by one unit at a time and let the workers actually carry it.
-	for round_no in 2:
-		for cell in cells:
-			hall.stock.coal = 1
-			town.dispatch()
-			assert(town.incoming(cell,"coal")==1,str([cell,town.s.freight]))
-			var save := {"version":Disk.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
-			assert(disk.valid(save))
-			copy.restore(save.state.duplicate(true))
-			for invalid in [false,"next",{5:cell},{2:-1},{2:"lost"}]:
-				save.state.turns = invalid
-				assert(not disk.valid(save))
-			for i in 500:
-				town.advance()
-				copy.advance()
-				if not town.incoming(cell,"coal"): break
-			assert(town.s==copy.s and town.amount(cell,"coal")==round_no+1)
+	# The mint has the largest share, then the foundry; all fill in the end.
+	var served := []
+	for round_no in 10:
+		hall.stock.coal = 1
+		town.dispatch()
+		var cell: int = town.s.freight.values().back().to
+		served.append(town.s.sites[cell].kind)
+		assert(town.incoming(cell,"coal")==1,str([cell,town.s.freight]))
+		var save := {"version":Disk.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
+		assert(disk.valid(save))
+		copy.restore(save.state.duplicate(true))
+		for invalid in [false,"next",{5:cell},{2:-1},{2:"lost"}]:
+			save.state.turns = invalid
+			assert(not disk.valid(save))
+		save.state.erase("turns")
+		for invalid in [false,{"coal":3},{"tea":{}},{"coal":{"mint":"all"}}]:
+			save.state.shares = invalid
+			assert(not disk.valid(save))
+		for i in 500:
+			town.advance()
+			copy.advance()
+			if not town.incoming(cell,"coal"): break
+		assert(town.s==copy.s and town.incoming(cell,"coal")==0)
+	assert(served[0]=="mint" and served[1]=="foundry",str(served))
+	for cell in cells: assert(town.amount(cell,"coal")==2)
+	# While coal stays short the trades get it in the Settlers II shares.
+	town.s.erase("shares")
+	var tally := {}
+	for round_no in 26:
+		for cell in cells: town.s.sites[cell].stock.coal=0
+		hall.stock.coal = 1
+		town.dispatch()
+		var last: int = town.s.freight.keys().back()
+		var kind: String = town.s.sites[town.s.freight[last].to].kind
+		tally[kind] = tally.get(kind,0)+1
+		town.s.freight.erase(last)
+	assert(tally=={"mint":10,"foundry":7,"potter":3,"glassworks":3,"fitter":3},str(tally))
+	hall.stock.coal = 0
 	# A high-priority order still outranks ordinary service even if it is
 	# at the end of the current list. Removing priority resumes the queue.
 	for cell in cells: town.s.sites[cell].stock.coal=0
@@ -51,6 +73,6 @@ func _init() -> void:
 	town.s.sites[cells.back()].priority=false
 	hall.stock.coal+=1
 	town.dispatch()
-	assert(town.incoming(cells.front(),"coal")==1)
-	print("PASS scarce charcoal rotates through five trades twice, load resumes in order and priority stays first")
+	assert(town.s.freight.values().back().to!=cells.back())
+	print("PASS scarce charcoal is shared by the Settlers II weights, everybody fills up in the end and priority stays first")
 	quit()

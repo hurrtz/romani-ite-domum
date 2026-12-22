@@ -2,6 +2,7 @@ extends "village.gd"
 
 const Rowboats=preload("rowboats.gd")
 const ToolOrders=preload("tool_orders.gd")
+const Shares=preload("shares.gd")
 const Catapult=preload("catapult.gd")
 const Counterattack=preload("counterattack.gd")
 const Siege=preload("siege.gd")
@@ -374,6 +375,16 @@ func expedite(queues:Array) -> void:
 			s.defer_priority=true
 			return
 
+# Workshops keep supplies for two batches.
+func wanted(cell:int) -> Dictionary:
+	var b:Dictionary=s.sites[cell]
+	var target:=needs(b)
+	if not b.ready or not Book.RECIPES.has(b.kind):return target
+	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return target
+	target=target.duplicate()
+	for good in target:target[good]*=2
+	return target
+
 func dispatch() -> void:
 	var capacity := manifest_limit()
 	if s.freight.size()>=capacity:return
@@ -407,6 +418,8 @@ func dispatch() -> void:
 	if s.freight.size()>=capacity:return
 	for rank in queues.size():
 		var group: Array = queues[rank]
+		var settled := Shares.divide(self,group,capacity) if rank==2 else {}
+		if s.freight.size()>=capacity:return
 		var first := group.find(s.turns.get(rank,-1))+1
 		for offset in group.size():
 			var cell: int = group[(first+offset)%group.size()]
@@ -415,13 +428,10 @@ func dispatch() -> void:
 			if b.kind in Book.HOMES and b.ready:
 				order_supper(cell,b,capacity)
 			else:
-				var target := needs(b)
+				var target := wanted(cell)
 				for good in target:
-					var want: int = target[good]
-					if b.ready and Book.RECIPES.has(b.kind):
-						if b.kind not in Geology.MINES or Geology.left(s,cell)>Book.RECIPES[b.kind].units:
-							want *= 2
-					var remaining := want - input_count(cell, good) - incoming(cell, good)
+					if settled.has(good):continue
+					var remaining: int = target[good] - input_count(cell, good) - incoming(cell, good)
 					for n in range(remaining):
 						var src := source_for(cell, good)
 						if src < 0:
@@ -557,27 +567,25 @@ static func output_good(kind:String,good:String) -> bool:
 	if good.begins_with("kit/"):return Book.RECIPES.get(kind,{}).has("tool")
 	return Book.makes(kind,good)
 
-# A good set down at a flag goes to the nearest building that still needs
-# it, otherwise to the nearest Hall or store (RttR GamePlayer FindClientForWare).
+# A good set down at a flag goes to a building that still needs it: a
+# priority site, then construction, then the workshops by their shares, then
+# a store. Otherwise the nearest Hall takes it (GamePlayer::findClientForWare).
 func client_for(cell:int,good:String) -> int:
-	var best:=INF
-	var choice:=-1
+	var claims:=[{},{},{},{}]
 	if not good.begins_with("kit/"):
 		for other in s.sites:
 			var b:Dictionary=s.sites[other]
 			if other==cell or b.paused or b.closing or b.kind=="hall" or not connected(other):continue
-			var want:int=needs(b).get(good,0)
-			if b.ready and Book.RECIPES.has(b.kind):want*=2
-			if want-input_count(other,good)-incoming(other,good)<=0:continue
-			if not can_ship(cell,other):continue
-			var time:float=shipment(cell,other).time
-			if time<best:
-				best=time
-				choice=other
-	if choice<0:
-		var hall:=depot(cell)
-		if can_ship(cell,hall):choice=hall
-	return choice
+			var want:int=wanted(other).get(good,0)
+			if not want:continue
+			var held:=input_count(other,good)+incoming(other,good)
+			if want<=held or not can_ship(cell,other):continue
+			var rank:=0 if b.priority else 1 if not b.ready else 3 if b.kind=="store" else 2
+			claims[rank][other]=[held,shipment(cell,other).time]
+	for group in claims:
+		if group:return Shares.pick(s,good,group)
+	var hall:=depot(cell)
+	return hall if can_ship(cell,hall) else -1
 
 func carry_out(cell:int) -> void:
 	var b:Dictionary=s.sites[cell]

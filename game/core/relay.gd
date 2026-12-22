@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("grid.gd")
+const Book = preload("catalog.gd")
 const FlagStore = preload("flag_store.gd")
 const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
@@ -183,12 +184,27 @@ static func unloading_gap(info:Dictionary) -> int:
 	if info.loads.size()<2:return 0
 	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
 
+static var classes:={}
+
+# As in Settlers II (noFlag::selectWare) carriers lift the most urgent
+# good of the transport order first, the oldest load within a class.
+static func ranked(s:Dictionary) -> Array:
+	if not classes:
+		for i in Book.TRANSPORT.size():
+			for good in Book.TRANSPORT[i]:classes[good]=i
+	var piles:=[]
+	for i in Book.TRANSPORT.size():piles.append([])
+	for key in s.freight:piles[classes.get(s.freight[key].good,Book.STAPLES)].append(key)
+	var order:=[]
+	for pile in piles:order.append_array(pile)
+	return order
+
 # Never pre-empt the people already going to collect an order. At a
-# free section, alternate priority lifts with original arrival order.
+# free section, alternate priority lifts with the usual transport order.
 static func waiting(s:Dictionary,graph) -> Array:
 	var first:=[]
 	var ordinary:=[]
-	for key in s.freight:
+	for key in ranked(s):
 		var q:Dictionary=s.freight[key]
 		if q.runner>=0:continue
 		var p:Dictionary=s.carriers[owner(q,graph)]
@@ -204,7 +220,7 @@ static func assign(town,occupied:Dictionary) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			for i in range(1,group.receipt.loads.size(),2):lowering[group.receipt.loads[i].order]=true
-	var order: Array=waiting(s,graph) if s.has("priority_good") else s.freight.keys()
+	var order: Array=waiting(s,graph) if s.has("priority_good") else ranked(s)
 	# A carrier who stands at a flag of their road takes what lies
 	# there before walking to the other end for an older load.
 	var stood:={}

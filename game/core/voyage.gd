@@ -33,6 +33,7 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.serial=0
 		s.badges=0
 		s.erase("turns")
+		s.erase("shares")
 		s.erase("last_supplier")
 		s.erase("next_collection")
 		put(G.HOME,"hall",true,true,G.SIDE)

@@ -416,6 +416,8 @@ Cutting a road loses the wares lying at its removed flags or carried on it; the 
 
 Open: the harness, the FREIGHT relic and the fair's transit bonus lost their effect with the cap and the trains. Lost donkeys and soldiers still walk home. The boat icon is drawn in code until the icon sheet gets one.
 
+**Decision · 2026-12-22.** With the full headquarters every workshop opens at once, and oldest-first pickup let hundreds of surplus boards and buckets block iron and grain. RttR never lifts the oldest load: `noFlag::selectWare` takes the good with the best place in `STD_TRANSPORT_PRIO`. It also divides scarce goods among trades by `distributionMap` and `GamePlayer::findClientForWare`, where we used to serve the nearest or the next building. Both now follow RttR, in [relay](relay.gd) and [shares](shares.gd). RttR walks its weights in prime steps; we use smooth weighted turns, which give the same shares without a stored list. Trades that Settlers II lacks weigh 3. The weights are fixed for now: Settlers II also lets the player change them.
+
 ## Settlers II field work
 
 **Decision · 2026-12-21.** Gatherers use the [Return to the Roots](https://github.com/Return-To-The-Roots/s25client) work radii in edges: woodcutter 6, stonemason 8, forester 6, fisher 7, farmer 2, hunter 19 (`figures/nofFarmhand.cpp:40-65`, `gameData/JobConsts.h:53`). A walk out may be 20 edges, a hunt 50 (`nofFarmhand.cpp:122,252`, `nofHunter.cpp:26`). People walk through trees and flags; buildings, granite, grain fields, landmarks and water stop them (`PathConditionHuman.h:19-46`). [Trails](trails.gd) holds the rings, walks and choice. The owner chose the Settlers II way.

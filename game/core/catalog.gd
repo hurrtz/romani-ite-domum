@@ -29,6 +29,15 @@ const SHELVES := {
 	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
 	"Gear":["buckler","sword","mail","helm","boots","longbow","mule","boat"]
 }
+# The Settlers II transport order (RttR STD_TRANSPORT_PRIO), most urgent
+# first. Our own goods travel with the food. A carrier lifts by class,
+# then by age.
+const TRANSPORT := [
+	["coin"],["sword","buckler","mail","helm","boots","longbow"],["ale"],["iron","copper"],["gold"],
+	["ore","malachite"],["coal"],["hide","leather"],["board"],["stone"],["log"],["water"],
+	[],["compass","harness"],["boat","mule"]
+]
+const STAPLES := 12
 # Civic designs are native to one shore. Only completed, open buildings
 # connected to a Hall can improve the listed workshops.
 const CIVIC := {
