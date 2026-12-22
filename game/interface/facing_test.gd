@@ -18,8 +18,9 @@ func preview(site:int, label:String) -> void:
 func run() -> void:
 	start()
 	var sim=game.sim
-	# On the shore every point beside a building is taken; this plot takes a door on all six sides.
-	var plot:=G.at(4,6)
+	# This plot takes a door on all six sides. Settlers II has no homes,
+	# so the well stands in for the former house.
+	var plot:=G.at(-2,2)
 	sim.begin(144,"shore")
 	game.center=G.pos(plot)
 	game.magnification=2.15
@@ -31,7 +32,7 @@ func run() -> void:
 	assert(game.auto_road)
 	hit("group/Village")
 	await frame("village")
-	hit("choose/house")
+	hit("choose/well")
 	var before:=hash(sim.s)
 	await frame("choosing")
 	hit("orient/1")
@@ -63,10 +64,10 @@ func run() -> void:
 	var blocked:=G.at(0,-2)
 	game.center=G.pos(blocked)
 	await preview(blocked,"blocked")
-	assert(not game.plans.plots(sim,"house",true,G.SIDE).has(blocked))
-	assert(sim.build(blocked,"house",true,G.SIDE).contains("Turn"))
+	assert(not game.plans.plots(sim,"well",true,G.SIDE).has(blocked))
+	assert(sim.build(blocked,"well",true,G.SIDE).contains("Turn"))
 	hit("orient/1")
-	assert(game.plans.plots(sim,"house",true,1).has(blocked))
+	assert(game.plans.plots(sim,"well",true,1).has(blocked))
 	game.act("auto")
 	await preview(blocked,"manual")
 	click(game.screen(G.pos(blocked)))
