@@ -130,7 +130,7 @@ static func hire(town, pool) -> void:
 			continue
 		if b.ready and b.kind=="barracks":
 			if b.paused or b.get("crew",[]).size()==2:continue
-			if b.has("crew") and (b.present!=1 or s.guards.size()>=town.Garrison.capacity(town) or not town.missing(cell).is_empty()):continue
+			if b.has("crew") and (b.present!=1 or not town.missing(cell).is_empty()):continue
 		elif ready(b) or (b.has("crew") and (b.ready or Plans.grading(b) or b.crew.size()>1)):
 			continue
 		var rank:=0 if b.priority else (3 if b.ready else (2 if Plans.grading(b) else 1))

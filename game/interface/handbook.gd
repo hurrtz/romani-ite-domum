@@ -55,7 +55,7 @@ const LESSONS := [
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
-		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The barracks trains more once the garrisons have more beds than that. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
+		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The barracks trains one more for every full set of gear. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below General."]
 	],
 	[

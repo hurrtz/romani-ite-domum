@@ -78,7 +78,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 ## Ways to play
 
-**Decision · 2026-12-18.** Every new Free play island begins with the Harbour Hall and its entrance flag alone. Twenty founding residents live inside so the player can choose every site and street from the first order. This applies to both sides of a Harbour race. Keep the [starting supplies](game/core/SPEC.md) selectable. Campaign districts and resumed islands keep their own layouts.
+**Decision · 2026-12-18.** Every new Free play island begins with the Harbour Hall and its entrance flag alone. The founding household, garrison, pack donkeys and wares inside are those of a Settlers II headquarters (2026-12-22), so the player can choose every site and street from the first order. This applies to both sides of a Harbour race. Keep the [starting supplies](game/core/SPEC.md) selectable. Campaign districts and resumed islands keep their own layouts.
 
 **Decision · 2026-12-18.** In an undecided race the player may explicitly stake both founding Halls on a guard challenge. The losing island becomes a read-only record of the defeat. The winner must send a scout and ship before the stores and treasures in the ruins can change hands. Each settlement still owns its own workshops, residents, equipment and outlying depots. All modes remain local single-player games.
 

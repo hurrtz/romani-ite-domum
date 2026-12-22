@@ -197,7 +197,6 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind=="factor" and b.order<0:return "Waiting for an order"
 		if b.kind=="yard" and town.s.has("launch_tick") and not b.has("skiff_for"):return "Launch complete"
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
-		if b.kind=="barracks" and town.s.guards.size()>=town.Garrison.capacity(town):return "Waiting for housing"
 		if b.kind in Book.RECIPES and town.rack_full(cell)!="":return "Waiting for pickup"
 		if b.kind in ["hunter","forester","lodge","lookout"]:return busy(b.kind,i,0)
 		return "Ready to work"

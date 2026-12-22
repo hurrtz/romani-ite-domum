@@ -193,7 +193,8 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind=="store":
 		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
-		return Book.outfit(b) if s.guards.size() < Garrison.capacity(self) else {}
+		# Settlers II: gear and an idle helper are the only limits.
+		return Book.outfit(b)
 	if b.kind in Book.GARRISONS and s.mission:
 		for post in Garrison.origins(s.mission):
 			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
@@ -688,7 +689,7 @@ func work(cell: int) -> void:
 		Fishery.work(self,cell,b)
 		return
 	if b.kind == "barracks":
-		if s.guards.size() >= Garrison.capacity(self) or not missing(cell).is_empty():
+		if not missing(cell).is_empty():
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):

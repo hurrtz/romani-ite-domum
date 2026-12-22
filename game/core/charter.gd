@@ -86,8 +86,6 @@ func status(cell: int) -> String:
 	var staffing := Assignments.status(b)
 	if staffing:
 		return staffing
-	if b.ready and b.kind == "barracks" and s.guards.size() >= Garrison.capacity(self):
-		return "Build a garrison to house more guards"
 	if Garrison.committed(s,cell):
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)

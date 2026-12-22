@@ -62,7 +62,7 @@ static func details(sim, cell: int) -> String:
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
 	if b.kind in Book.CIVIC:return "Civic landmark   ·   One per settlement"
 	if b.kind=="barracks":
-		return "Town guards   %d / %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.capacity(sim),Watch.roster(sim.s,sim.depot(cell)).size()]
+		return "Town guards   %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.roster(sim.s,sim.depot(cell)).size()]
 	if b.has("crew") and not sim.Assignments.ready(b):
 		var present: int=sim.Assignments.count(b)
 		var traveling: int=b.crew.size()-present

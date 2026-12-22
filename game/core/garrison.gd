@@ -63,15 +63,6 @@ static func radius(kind: String, people: int) -> int:
 		return 0
 	return Book.GARRISONS[kind].reach
 
-static func capacity(town) -> int:
-	# No homes: train soldiers for every bed of the watch, as Settlers II
-	# Halls send out all the soldiers garrisons ask for. The founding
-	# guards, and four for each further Hall, remain the minimum.
-	var beds:=0
-	for b in town.s.sites.values():
-		if b.kind in Book.GARRISONS and b.ready and not b.closing:beds+=Book.GARRISONS[b.kind].capacity
-	return maxi(START_GUARDS + 4 * (G.halls(town.s).size()-1), beds)
-
 static func origins(m:Dictionary) -> Dictionary:
 	if m.has("columns"):return m.columns
 	return {m.post:m} if m else {}
