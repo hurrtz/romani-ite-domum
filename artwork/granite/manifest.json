@@ -1,57 +1,85 @@
 {
   "generator": "PixelLab Pro Flash",
-  "date": "2026-12-18",
-  "style": "Alderwake's own bilberry shrub, second form",
+  "date": "2026-12-22",
+  "style": "Weathered boulders of one granite; every picture uses the first (or a sibling) as its style image",
   "width": 144,
   "height": 108,
   "requests": [
     {
       "piece": "0",
-      "image": "bb8ca8d2-5134-5a1a-9dcc-97fdd53cf371",
-      "job": "2fde0dc9-284a-4b3b-a6b8-5bba1a17f098",
-      "seed": 61110
+      "image": "814af300-3b72-5db3-aac2-903bffb113bd",
+      "seed": 71203,
+      "moved": [
+        0,
+        1
+      ]
     },
     {
       "piece": "1",
-      "image": "a86dce6e-9607-5a76-afd4-0394e17e8a5b",
-      "job": "048a3a95-29fa-4aea-9229-da1d97d05584",
-      "seed": 61111
+      "image": "41c516c5-a962-5f11-850a-b1b625d72934",
+      "seed": 71231,
+      "moved": [
+        2,
+        -1
+      ]
     },
     {
       "piece": "2",
-      "image": "7eb2b2ed-b026-57d3-bc11-cf4cdc2e9929",
-      "job": "bbe3f4a3-cd26-4540-9534-60ddc6507cf8",
-      "seed": 61112
+      "image": "2807c386-bf14-56fe-b29d-b097ef969f6e",
+      "seed": 71241,
+      "job": "0072f6b2-a66f-4fdd-9a62-7bc66d121390",
+      "moved": [
+        6,
+        -7
+      ]
     },
     {
       "piece": "3",
-      "image": "152ae0b1-fe89-5b31-8875-6ab22100c177",
-      "job": "c1e16665-9a1b-46b2-a5c1-2cae15ecec90",
-      "seed": 61113
+      "image": "ae8989f9-b0d3-56bf-bc59-4f09dc1b88cb",
+      "seed": 71233,
+      "moved": [
+        -1,
+        2
+      ]
     },
     {
       "piece": "4",
-      "image": "117d6abd-b95f-5ef9-b6b4-3302e40f5c97",
-      "job": "fef1e99a-f4df-4fff-9ba0-16903a31d536",
-      "seed": 61114
+      "image": "554fa500-b90a-595b-8918-8940d43e0e1b",
+      "seed": 71242,
+      "job": "dd428d05-2482-4d01-9898-fbb777ff7d0b",
+      "moved": [
+        2,
+        -3
+      ]
     },
     {
       "piece": "5",
-      "image": "aac071e3-a51f-5940-a543-1ffaf09e9bb3",
-      "job": "e71b3c71-85f8-4298-a64a-9019b9548c0b",
-      "seed": 61115
+      "image": "4d32e68a-b76e-564f-b009-9c783f82019c",
+      "seed": 71234,
+      "moved": [
+        2,
+        -6
+      ]
     },
     {
       "piece": "6",
-      "image": "ef8dea56-878a-581d-be89-ae8c6de8d692",
-      "job": "a8541181-2409-4131-972b-cee6f10d523c",
-      "seed": 61116
+      "image": "adb99631-9a34-571c-a8cb-fb0f47a47847",
+      "seed": 71243,
+      "job": "3d24e1a1-b11f-45ae-b191-6d374dc7ccc7",
+      "moved": [
+        1,
+        -4
+      ]
     },
     {
       "piece": "7",
-      "image": "77b8fcbc-2b60-5286-8e4c-432308098d46",
-      "job": "3eeae460-7880-44d0-a0a1-c9f6f54ebd5a",
-      "seed": 61117
+      "image": "5d4ece35-3b14-5e0c-bc02-90333fd80820",
+      "seed": 71245,
+      "job": "5fa988e1-84c9-4a4c-a5fa-274e6cc5d457",
+      "moved": [
+        3,
+        -2
+      ]
     }
   ]
 }
