@@ -3,6 +3,8 @@ extends "../tests/workbench.gd"
 func completed(kind:String,units:int,sounds:Array) -> void:
 	if kind=="curer":
 		assert(units==3 and sounds==["slice","slice","sift","stitch","cloth","stitch","cloth","stitch","cloth"])
+	if kind=="butcher":
+		assert(units==2 and sounds==["chop","chop","scrape","stitch","cloth","stitch","cloth","stitch","cloth"],str([units,sounds]))
 	if kind=="saddler":
 		var unit:=["scrape","stitch","stitch","stitch","stitch","coins","cloth"]
 		assert(units==2 and sounds==unit+unit)
@@ -27,4 +29,4 @@ func completed(kind:String,units:int,sounds:Array) -> void:
 	if kind=="oven":assert(sounds==["fire","scrape","scrape","scrape"])
 
 func run() -> void:
-	await compare(["oven","well","mill","loom","brew","tanner","ranch","stable","apiary","pantry","fitter","joiner","cooper","saddler","curer"])
+	await compare(["oven","well","mill","loom","brew","tanner","ranch","stable","apiary","pantry","fitter","joiner","cooper","saddler","curer","butcher"])

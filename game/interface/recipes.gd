@@ -252,7 +252,7 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	var units: int = Book.products(kind)[good]
 	Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(54,50)))
 	Pen.icon(on,good,p+Vector2(45,45),21)
-	var output := "1–2 Meat" if good=="meat" else Book.quantity(good,units).capitalize()
+	var output := "1–2 Meat" if good=="meat" and kind=="hunter" else Book.quantity(good,units).capitalize()
 	on.write(output,p.x+63,p.y+26,text_size(on,output),on.IVORY,on.heavy)
 	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)
 	var name: String = Book.NAMES[kind]

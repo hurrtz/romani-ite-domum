@@ -45,6 +45,8 @@ function salt(s){
   }))
 }
 
+// The salt bowl, the curer’s portions and his spoon. The butcher below
+// makes the same movements with a cleaver, joints and a trimming knife.
 function supper(s,[x,y],ties=0,loop=false){
   at(s,x,y,()=>s.fine(()=>{
     if(loop){
@@ -71,11 +73,91 @@ function slab(s,cut,v){
   }
 }
 
+function spoon(s,hand,t,scoop,dust){
+  const spoon=[hand[0]+5,hand[1]-1]
+  s.fine(()=>{
+    const u=round(spoon[0]*2),v=round(spoon[1]*2)
+    shaft(s,hand.map(x=>2*x),[u,v])
+    s.ellipse(u,v,6,3,ink);s.ellipse(u,v,5,2,oak)
+    if(scoop>.9&&dust<.96)s.ellipse(u,v-1,4,2,linen)
+    if(dust<=0||dust>=.997)return
+    for(let i=0;i<18;i++){
+      const r=(t*28+i/18)%1
+      s.dot(u+4+7*sin(43*i),v+1+(-34-v)*r,linen)
+    }
+  })
+}
+
+function slicer(s,tilt){
+  s.poly([[0,-2],[18,-3-tilt],[19,4-tilt],[14,6-tilt],[0,2]],steel,ink)
+  s.line(2,1,16,5-tilt,shine);s.line(2,-1,18,-2-tilt,silver)
+  shaft(s,[-7,-1],[1,0],wood,oak)
+}
+
+// A joint of beef with a rim of fat, its bone and up to four strings.
+function joint(s,[x,y],ties=0,loop=false){
+  at(s,x,y,()=>s.fine(()=>{
+    if(loop){
+      s.line(-3,-12,0,-18,wood);s.line(0,-18,3,-11,linen)
+      s.dot(0,-18,shine)
+    }
+    s.ellipse(9,-4,3,2,ink);s.ellipse(9,-4,2,1,linen);s.dot(10,-5,shine)
+    s.poly([[-10,-6],[-6,-12],[2,-13],[8,-9],[8,-3],[4,0],[-6,0]],0xa92f2c,ink)
+    s.line(-6,-11,2,-12,0xffe6c4);s.line(3,-12,7,-9,0xffe6c4);s.line(-9,-6,-6,-11,0xf3c7a0)
+    s.ellipse(-3,-6,4,3,0xd6493c);s.line(-5,-7,-1,-8,0xff9c80)
+    s.line(1,-4,5,-6,0xe9705a);s.line(-4,-2,3,-2,0x7d2430)
+    for(let i=0;i<ties;i++){
+      s.line(-7+4*i,-11-i%2,-6+4*i,-1,wood)
+      s.dot(-7+4*i,-10,linen);s.dot(-6+4*i,-6,shine);s.dot(-6+4*i,-3,linen)
+    }
+  }))
+}
+
+function side(s,cut){
+  for(let j=0;j<3;j++){
+    const [x,y]=meat(j)
+    joint(s,[x,y])
+    if(j&&cut<3-j)at(s,x,y,()=>s.fine(()=>{
+      s.poly([[2,-13],[15,-12],[20,-9],[20,-3],[16,0],[3,0]],0xa92f2c,ink)
+      s.line(2,-12,16,-11,0xffe6c4);s.line(6,-7,16,-6,0xe9705a);s.line(8,-3,17,-3,0x7d2430)
+    }))
+  }
+}
+
+// The folded hide waits at the end of the bench for the tannery.
+function folded(s){
+  at(s,-23,-13,()=>s.fine(()=>{
+    s.ellipse(1,-2,13,5,ink)
+    s.poly([[-12,-4],[-8,-11],[7,-12],[13,-6],[9,0],[-8,0]],0xa9653a,ink)
+    s.poly([[-6,-9],[2,-10],[4,-6],[-4,-5]],0xfff1d8)
+    s.line(-10,-4,11,-5,0x7c4229);s.line(-8,-2,9,-2,0xd9965c);s.line(-7,-10,6,-11,light)
+  }))
+}
+
+function trimmer(s,hand){
+  s.fine(()=>{
+    const u=round(hand[0]*2),v=round(hand[1]*2)
+    s.poly([[u+1,v-2],[u+12,v+3],[u+13,v+5],[u,v+2]],steel,ink)
+    s.line(u+2,v,u+11,v+4,shine)
+    shaft(s,[u-5,v-2],[u+1,v],wood,oak)
+  })
+}
+
+// A broad blade with a hole at its upper corner.
+function cleaver(s,tilt){
+  s.poly([[1,-4],[18,-7-tilt],[20,5-tilt],[2,5]],steel,ink)
+  s.line(3,4,18,4-tilt,shine);s.line(3,-3,17,-6-tilt,silver);s.dot(16,-4-tilt,ink)
+  shaft(s,[-7,-1],[1,0],wood,oak)
+}
+
+const curing={dish:salt,piece:supper,board:slab,blade:slicer,second:spoon}
+const carving={dish:folded,piece:joint,board:side,blade:cleaver,second:trimmer}
 const slicing=[.065,.149], tying=.41
-function salting(s,n,f,t,active=true){
+function salting(s,n,f,t,active=true,trade=curing){
+  const {piece}=trade
   rail(s,3,end)
   bench(s,-6,-11,24,13)
-  salt(s)
+  trade.dish(s)
   if(!f)return
   if(t<.185){
     const shift=ease(.083,.135,t)
@@ -84,14 +166,9 @@ function salting(s,n,f,t,active=true){
     const x=-6+12*shift
     const knuckles=[x-6,-24+down*7]
     const blade=()=>{
-      slab(s,cut,0)
+      trade.board(s,cut,0)
       if(!active)return
-      at(s,...knuckles,()=>s.fine(()=>{
-        const tilt=round(11*(1-down))
-        s.poly([[0,-2],[18,-3-tilt],[19,4-tilt],[14,6-tilt],[0,2]],steel,ink)
-        s.line(2,1,16,5-tilt,shine);s.line(2,-1,18,-2-tilt,silver)
-        shaft(s,[-7,-1],[1,0],wood,oak)
-      }))
+      at(s,...knuckles,()=>s.fine(()=>trade.blade(s,round(11*(1-down)))))
     }
     if(!active){blade();return}
     actor(s,n,21,f,[-19+12*shift,5],{near:knuckles,far:[x-5,-17],lean:3,dip:2+3*down,nod:1,step:shift>0&&shift<1},blade)
@@ -103,20 +180,8 @@ function salting(s,n,f,t,active=true){
     const foot=-7-24*scoop+29*dust
     const hand=[foot+8,-17-9*sin(Math.PI*dust)+cos(t*tau*17)]
     const spread=()=>{
-      slab(s,2,dust)
-      if(!active)return
-      const spoon=[hand[0]+5,hand[1]-1]
-      s.fine(()=>{
-        const u=round(spoon[0]*2),v=round(spoon[1]*2)
-        shaft(s,hand.map(x=>2*x),[u,v])
-        s.ellipse(u,v,6,3,ink);s.ellipse(u,v,5,2,oak)
-        if(scoop>.9&&dust<.96)s.ellipse(u,v-1,4,2,linen)
-        if(dust<=0||dust>=.997)return
-        for(let i=0;i<18;i++){
-          const r=(t*28+i/18)%1
-          s.dot(u+4+7*sin(43*i),v+1+(-34-v)*r,linen)
-        }
-      })
+      trade.board(s,2,dust)
+      if(active)trade.second(s,hand,t,scoop,dust)
     }
     if(!active){spread();return}
     actor(s,n,21,f,[foot,4],{near:hand,far:[foot+12,-14],lean:2,dip:2,nod:1,step:true},spread)
@@ -124,8 +189,8 @@ function salting(s,n,f,t,active=true){
   }
   const task=(t-tying)/(1-tying)*3,k=Math.min(2,Math.floor(task)),u=task-k
   for(let j=0;j<3;j++){
-    if(j<k)supper(s,end(j),4,true)
-    else if(j>k)supper(s,meat(j))
+    if(j<k)piece(s,end(j),4,true)
+    else if(j>k)piece(s,meat(j))
   }
   const ties=Math.min(4,Math.floor(u/.086)+1)
   const lift=ease(.34,.664,u),back=k<2?ease(.676,1,u):0
@@ -136,10 +201,10 @@ function salting(s,n,f,t,active=true){
   const q=(u/.086)*tau
   const wrapped=()=>{
     if(!active){
-      supper(s,lift<.7?meat(k):end(k),ties,lift>=.7)
+      piece(s,lift<.7?meat(k):end(k),ties,lift>=.7)
       return
     }
-    supper(s,p,ties,ties>=4)
+    piece(s,p,ties,ties>=4)
     if(u<.335){
       s.line(p[0]-3+ties,p[1]-3,p[0]-6+ties-2*sin(q),-22-3*cos(q),linen)
     }
@@ -239,9 +304,12 @@ function saddler(s,n,f,t,active=true){
 }
 
 sheet('salting',304,salting,(s,f,t)=>salting(s,0,f,t,false))
+sheet('butchery',304,(s,n,f,t)=>salting(s,n,f,t,true,carving),(s,f,t)=>salting(s,0,f,t,false,carving))
 sheet('saddles',288,saddler,(s,f,t)=>saddler(s,0,f,t,false))
 const moves=[...slicing.map(t=>['slice',t]),['sift',.286]]
 for(let i=0;i<3;i++)for(const [id,u] of [['stitch',.146],['cloth',.664]])
   moves.push([id,tying+(1-tying)*(i+u)/3])
 cues('salting',304,moves)
+const cuts={slice:'chop',sift:'scrape'}
+cues('butchery',304,moves.map(([id,t])=>[cuts[id]??id,t]))
 cues('saddles',288,[['scrape',.079],['stitch',.163],['stitch',.246],['stitch',.329],['stitch',.413],['coins',.532],['cloth',.82]],2)

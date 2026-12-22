@@ -25,6 +25,7 @@ const HELD := {
 	"kiln":preload("../art/held_charcoal_atlas.gd"),
 	"saddler":preload("../art/held_saddles_atlas.gd"),
 	"curer":preload("../art/held_salting_atlas.gd"),
+	"butcher":preload("../art/held_butchery_atlas.gd"),
 	"cooper":preload("../art/held_casks_atlas.gd"),
 	"joiner":preload("../art/held_chairs_atlas.gd"),
 	"fitter":preload("../art/held_fittings_atlas.gd"),

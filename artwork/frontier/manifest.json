@@ -350,6 +350,51 @@
       "width": 280,
       "height": 280,
       "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "butcher-aur",
+      "image": "101f328a-775c-4cb2-a702-a3d135efdbf1",
+      "seed": 97210,
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro from the salting house of the same shore as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "butcher-saffron",
+      "image": "6157d730-1542-4e31-ba3c-8f66b8331973",
+      "seed": 97211,
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro from the salting house of the same shore as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "butcher-fjord",
+      "image": "83d0296f-5de8-47ab-bf94-3bfd2b731cf8",
+      "seed": 97212,
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro from the salting house of the same shore as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "butcher-jade",
+      "image": "ca11df43-238d-46c3-9dba-45cdc8bbfa9d",
+      "seed": 97213,
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro from the salting house of the same shore as layout reference, with the shore Hall as style"
+    },
+    {
+      "piece": "butcher-celt",
+      "image": "f11cdf00-d73c-417e-a976-9ce873470282",
+      "seed": 97214,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro from the salting house of the same shore as layout reference, with the shore Hall as style"
     }
   ]
 }

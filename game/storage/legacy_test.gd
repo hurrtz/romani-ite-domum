@@ -21,7 +21,7 @@ func _init() -> void:
 		for i in 32:game.advance()
 		var data := {"version":Saves.VERSION,"state":game.s,"center":Vector2(12,9),"zoom":1.85}
 		assert(disk.valid(data))
-		for version in range(1,14):
+		for version in range(1,Saves.VERSION):
 			data.version=version
 			save_fixture(data)
 			var original:=FileAccess.get_file_as_bytes(disk.path("one"))
@@ -42,5 +42,5 @@ func _init() -> void:
 	for file in DirAccess.get_files_at(folder):
 		assert(DirAccess.remove_absolute(folder.path_join(file))==OK)
 	assert(DirAccess.remove_absolute(folder)==OK)
-	print("PASS versions 1 to 13 excluded from primary and backup, village and race resume on the new grid")
+	print("PASS every earlier version excluded from primary and backup, village and race resume on the new grid")
 	quit()

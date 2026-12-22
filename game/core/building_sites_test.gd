@@ -29,7 +29,7 @@ func sizes() -> void:
 	assert(Town.Blueprint.size_of("hall")==Size.SPECIAL)
 	# The Settlers II sizes (RttR BuildingConsts.h): Hut, House, Castle.
 	var expected:={Size.SMALL:["picket","post","lookout","lodge","forester","quarry","pier","hunter","well","mine","copperpit"],
-		Size.MEDIUM:["fort","saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard","swordsmith","toolwright","smeltery"],
+		Size.MEDIUM:["fort","saw","mill","oven","brew","foundry","smith","mint","tanner","butcher","store","yard","swordsmith","toolwright","smeltery"],
 		Size.LARGE:["citadel","farm","ranch","stable","kiln","terrace"]}
 	for size in expected:
 		for name in expected[size]:assert(Town.Blueprint.size_of(name)==size,name)

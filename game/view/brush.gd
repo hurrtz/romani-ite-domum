@@ -36,7 +36,7 @@ const Granite = preload("../core/granite.gd")
 const Approach = preload("../core/approach.gd")
 const TYPES = Approach.TYPES
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","barter","person","road","chart","home","remove","book",
-	"water","ale","hide","leather","mule","coal","ore","iron","","gold","coin","honey","ration","shield","chest","treaty",
+	"water","ale","hide","leather","mule","coal","ore","iron","cattle","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
 	"meat","cured","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",
 	"reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host",

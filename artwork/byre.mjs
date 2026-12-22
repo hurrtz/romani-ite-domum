@@ -1,24 +1,28 @@
-import {actor,at,beam,ink,oak,sun,light,shine,wood,round,sheet,sin,tau,ease} from './yard.mjs'
+import {actor,at,ink,oak,sun,light,wood,round,sheet,sin,tau,ease} from './yard.mjs'
 import {cow} from './cattle.mjs'
-import {flax,fill,curry,resting,trough} from './livestock.mjs'
-import {roll} from './trade-props.mjs'
+import {fill,curry,resting,trough} from './livestock.mjs'
+import {rgba} from './source.mjs'
 
-// A spare hide dries on a low rail behind the herd. The cattle keeper
-// unties that hide for the tannery after feeding and grooming the cow.
-const rail=-45
-function leather(s,x,y){
-  roll(s,x,y,flax,true)
-  for(const a of [-3,4])s.line(x+a,y-3,x+a,y+3,wood)
-  s.line(x+3,y-3,x+3,y+1,light)
-  s.ellipse(x,-1+y,1,2,0xb46238)
+// A calf rests on straw behind the herd. The cattle keeper picks it up
+// for the butcher after feeding and grooming the cow. It is the picture
+// a porter carries, at its own size.
+const pen=-45
+const picture=rgba('wares/cattle.png',40,40)
+function calf(s,x,y){
+  s.fine(()=>{
+    const u=round(2*x)-20,v=round(2*y)-20
+    for(let j=0;j<40;j++)for(let i=0;i<40;i++){
+      const p=4*(40*j+i)
+      if(picture[p+3]>=128)s.dot(u+i,v+j,picture.readUIntBE(p,3))
+    }
+  })
 }
 function stand(s,stocked){
-  at(s,rail,-3,()=>{
-    s.ellipse(0,0,14,3,ink,78)
-    for(const dx of [-10,7])beam(s,dx,0,4,17)
-    s.rect(-12,-14,25,4,ink);s.rect(-11,-13,23,2,oak)
-    s.line(-10,-13,11,-13,sun)
-    if(stocked)leather(s,0,-12)
+  at(s,pen,-3,()=>{
+    s.ellipse(0,0,14,4,ink,78)
+    s.ellipse(0,-1,13,3,oak);s.ellipse(-1,-1,11,2,sun)
+    for(let i=0;i<9;i++)s.line(-12+3*i,-1+i%3,-9+3*i,i%2-1,i%2?light:wood)
+    if(stocked)calf(s,0,-8)
   })
 }
 
@@ -52,10 +56,10 @@ function move(s,n,f,t){
   }
   const turn=ease(.904,.97,t),stop=ease(.966,1,t)
   const x=pos[0]+7*turn+8*stop,y=pos[1]+4*turn-6*stop
-  const ax=rail+5*take+23*turn+9*stop,ay=-15+4*take+3*turn
+  const ax=pen+5*take+23*turn+9*stop,ay=-15+4*take+3*turn
   actor(s,n,7,f,[x,y],{near:[ax+5,ay+2],far:[ax-3,ay+1],step:turn>0,left:turn<.45,
     lean:2+3*(1-take),dip:4*(1-take),grips:t>=.84?2:0},()=>{
-    if(t>=.84)leather(s,ax,ay)
+    if(t>=.84)calf(s,ax,ay+4)
   })
 }
 

@@ -18,7 +18,8 @@ const LABELS := {
 	"grip":"Cloth tongs", "scissors":"Scissors", "needle":"Sail needle",
 	"mattock":"Mattock", "crucible":"Crucible", "magnet":"Magnet",
 	"dividers":"Dividers", "brush":"Paintbrush", "whisk":"Whisk",
-	"keyring":"Hall keys", "lute":"Lute", "ingot":"Ingot mould"
+	"keyring":"Hall keys", "lute":"Lute", "ingot":"Ingot mould",
+	"cleaver":"Cleaver"
 }
 
 const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","driver","pestle","beater","dyestick","brush"]

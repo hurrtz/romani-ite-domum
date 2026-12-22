@@ -108,8 +108,8 @@ func _init() -> void:
 	assert(last(oven,"hide").state=="wildlife")
 	s.sites[mill].stock.meat=town.LOCAL_LIMIT
 	assert(last(oven,"hide").state=="full" and last(oven,"hide").rack=="meat")
-	town.put(nearby,"ranch",true)
-	s.sites[nearby].stock={"grain":1,"water":1}
+	town.put(nearby,"butcher",true)
+	s.sites[nearby].stock={"cattle":1}
 	assert(last(oven,"hide").state=="crew" and last(oven,"hide").cell==nearby)
 	preload("../tests/shift.gd").staff(town,nearby)
 	assert(last(oven,"hide").state=="working" and last(oven,"hide").cell==nearby)

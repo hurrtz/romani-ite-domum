@@ -7,7 +7,7 @@ const GOODS := {
 	"fittings":"Fittings", "cured":"Salted meat", "boat":"Boats",
 	"log": "Logs", "board": "Planks", "stone": "Stone", "grain": "Grain",
 	"flour": "Flour", "bread": "Bread", "fish": "Fish", "wool": "Wool", "cloth": "Cloth",
-	"water":"Water", "ale":"Ale", "hide":"Hides", "leather":"Leather", "mule":"Donkeys",
+	"water":"Water", "ale":"Ale", "cattle":"Cattle", "hide":"Hides", "leather":"Leather", "mule":"Donkeys",
 	"coal":"Charcoal", "ore":"Iron ore", "iron":"Iron", "gold":"Gold",
 	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
 	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
@@ -22,12 +22,12 @@ const GOODS := {
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
-	"Country":["water","ale","hide","leather","mule","honey","ration","meat","pastry"],
+	"Country":["water","ale","cattle","hide","leather","honey","ration","meat","pastry"],
 	"Mining":["coal","ore","iron","gold","coin","malachite","copper","compass"],
 	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal","madder"],
-	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured","boat"],
+	"Trades":["furniture","barrel","harness","sand","olives","oil","glass","fittings","cured"],
 	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
-	"Gear":["buckler","sword","mail","helm","boots","longbow"]
+	"Gear":["buckler","sword","mail","helm","boots","longbow","mule","boat"]
 }
 # Civic designs are native to one shore. Only completed, open buildings
 # connected to a Hall can improve the listed workshops.
@@ -64,7 +64,7 @@ const NAMES := {
 	"joiner":"Cabinet shop", "cooper":"Cooperage", "saddler":"Saddlery",
 	"sandpit":"Sand pit", "olive":"Olive grove", "oil":"Oil press",
 	"glassworks":"Glassworks", "fitter":"Ironmonger",
-	"curer":"Salting house",
+	"curer":"Salting house", "butcher":"Butcher’s shop",
 	"forester":"Forester’s hut", "hunter":"Hunter’s hut", "hall": "Harbour hall", "lodge": "Woodcutters", "saw": "Sawmill",
 	"quarry": "Stonecutters", "house": "Cottage", "farm": "Wheat farm",
 	"mill": "Windmill", "oven": "Bakery", "pier": "Fishing hut", "fold": "Sheepfold",
@@ -85,7 +85,7 @@ const NAMES := {
 const GROUPS := {
 	"Village": ["well","store","stall","wharf","light","yard"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
-	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","curer","pastryshop"],
+	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","butcher","curer","pastryshop"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","cooper","saddler","market","factor"],
 	"Metal": ["kiln","mine","foundry","smith","pan","mint","glassworks","fitter","copperpit"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
@@ -142,6 +142,7 @@ const DESCRIPTIONS := {
 	"glassworks":"Fires sand with charcoal and shapes clear glass.",
 	"fitter":"Forms iron into fittings for barrels and furniture.",
 	"curer":"Salt a cut of meat for three preserved suppers.",
+	"butcher":"Turns cattle into meat and hides.",
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs and clears land for buildings.",
 	"hunter":"Hunts deer and hares for meat and hides within nineteen points.",
@@ -166,7 +167,7 @@ const DESCRIPTIONS := {
 	"yard": "Builds ferry boats, light rowing boats and the Skylark on a coast within eight points.",
 	"well":"Draws water for people, workshops and livestock.",
 	"brew":"Cooks grain and water into golden ale.",
-	"ranch":"Raises cattle on grain and water for hides.",
+	"ranch":"Raises cattle on grain and water for the butcher.",
 	"tanner":"Soaks raw hides and stretches them into leather.",
 	"stable":"Trains pack donkeys for busy roads. Each carries one more ware beside the carrier.",
 	"kiln":"Turns a log into charcoal for the metal trades.",
@@ -221,7 +222,7 @@ const COST := {
 	"sandpit":{"log":2,"board":1}, "olive":{"log":3,"board":1},
 	"oil":{"board":4,"stone":3}, "glassworks":{"board":3,"stone":5},
 	"fitter":{"board":3,"stone":4},
-	"curer":{"board":3,"stone":2},
+	"curer":{"board":3,"stone":2}, "butcher":{"board":2,"stone":2},
 	"hall": {}, "lodge": {}, "forester":{}, "hunter":{"log":2,"board":1}, "quarry": {"log": 2}, "saw": {"log": 2, "stone": 1},
 	"house": {"board": 2, "stone": 1}, "farm": {"board": 2, "stone": 1},
 	"mill": {"board": 3, "stone": 2}, "oven": {"board": 2, "stone": 3},
@@ -302,7 +303,7 @@ const RECIPES := {
 	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10},
 	"well":{"needs":{}, "out":"water", "units":3, "seconds":9},
 	"brew":{"needs":{"grain":1,"water":1}, "out":"ale", "units":2, "seconds":14},
-	"ranch":{"needs":{"water":1,"grain":1}, "out":"hide", "units":1, "seconds":17},
+	"ranch":{"needs":{"water":1,"grain":1}, "out":"cattle", "units":1, "seconds":17},
 	"tanner":{"needs":{"hide":1,"water":1}, "out":"leather", "units":2, "seconds":11},
 	"stable":{"needs":{"grain":1,"water":1,"leather":1}, "out":"mule", "units":1, "seconds":24},
 	"kiln":{"needs":{"log":1}, "out":"coal", "units":3, "seconds":15},
@@ -322,6 +323,7 @@ const RECIPES := {
 	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
 	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":14},
+	"butcher":{"needs":{"cattle":1}, "out":"meat", "units":2, "also":{"hide":1}, "seconds":13},
 	"quartermaster":{"needs":{"cured":2,"bread":2,"oil":1,"barrel":1},"out":"ration","units":10,"seconds":26}
 }
 const STOREHOUSE := 8
@@ -382,7 +384,7 @@ static func offer(good:String) -> Dictionary:
 	match good:
 		"water","reeds","clay","sand","grain","wool","olives":return {"log":2}
 		"log","fish","stone","fruit","milk","salt","honey","madder":return {"grain":2}
-		"board","bread","flour","meat","hide","coal","ore","malachite":return {"fish":2}
+		"board","bread","flour","meat","hide","cattle","coal","ore","malachite":return {"fish":2}
 		"pot","leather","ale","paper","ink","cheese","cider","oil":return {"bread":3}
 		"iron","buckler","glass","fittings","cured","meal","ration","cloth","pastry":return {"board":4}
 		"mule","compass","charts","books","harness","furniture","coin":return {"cloth":4}
@@ -421,7 +423,7 @@ static func name_of(good:String) -> String:
 static func quantity(good: String, units: int) -> String:
 	var name:=name_of(good).to_lower()
 	if units == 1:
-		name = {"log":"log","board":"plank","hide":"hide","mule":"donkey",
+		name = {"log":"log","board":"plank","hide":"hide","cattle":"head of cattle","mule":"donkey",
 			"olives":"olive","fittings":"fitting","boat":"boat","harness":"harness","barrel":"barrel","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
 			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
 			"prints":"print", "books":"book", "madder":"madder root",

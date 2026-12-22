@@ -83,6 +83,7 @@ const SOUNDS := {
 	"glassworks":preload("../art/molten_atlas.gd").CUES,
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
 	"curer":preload("../art/salting_atlas.gd").CUES,
+	"butcher":preload("../art/butchery_atlas.gd").CUES,
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
 	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
@@ -343,10 +344,10 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			tool+=Vector2(16*i,3*i)
 		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
 			tool=bench.ceramic
-		if b.kind=="curer":
+		if b.kind in ["curer","butcher"]:
 			var u:float=b.progress/town.work_seconds(b)
 			var unit:=clampi(floori((u-.41)*3./.59),0,2)
-			if id=="slice" and u>.11:tool.x+=12
+			if id in ["slice","chop"] and u>.11:tool.x+=12
 			if id=="stitch":tool.x-=12*unit
 			if id=="cloth":tool.x-=13*unit
 		if b.kind=="saddler" and id=="cloth" and b.progress>.5*town.work_seconds(b):tool.x-=21

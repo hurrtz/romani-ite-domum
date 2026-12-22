@@ -10,9 +10,9 @@ const Crossing = preload("../core/crossing.gd")
 const ORDERS := [
 	["saw","mill","oven","well","fold","loom","wharf"],
 	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer"],
-	["fold","loom","ranch","tanner","stable","saltern"],
+	["fold","loom","ranch","butcher","tanner","stable","saltern"],
 	["saltern","sandpit","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
-	["wharf","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks"]
+	["wharf","mine","kiln","foundry","pan","mint","ranch","butcher","tanner","brew","apiary","smith","barracks"]
 ]
 var stops := []
 var armoury:=["armourer","swordsmith","shieldmaker","cordwainer"]

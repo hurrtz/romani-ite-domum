@@ -159,7 +159,7 @@ const LINES := {
 		["Carrier","On to the next flag!",preload("voice/relay-1.wav"),"carter"],
 	],
 	"mule": [
-		["Carrier","The road is wide enough for a donkey now.",preload("voice/mule-0.wav"),"carter"],
+		["Carrier","The road is wide enough for a mule now.",preload("voice/mule-0.wav"),"carter"],
 	],
 	"road": [
 		["Builder","That’ll make the walk easier.",preload("voice/road-0.wav"),"builder"],
@@ -369,6 +369,9 @@ const LINES := {
 	],
 	"curer": [
 		["Cook","With a little salt, this meat will last all winter.",preload("voice/curer-0.wav"),"cook"],
+	],
+	"butcher": [
+		["Cook","A good joint for every table.",preload("voice/butcher-0.wav"),"cook"],
 	],
 	"cooper": [
 		["Craftsman","Just a tap on the rim. That’s a fine barrel.",preload("voice/cooper-0.wav"),"artisan"],

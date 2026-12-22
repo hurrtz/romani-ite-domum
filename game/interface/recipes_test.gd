@@ -86,6 +86,9 @@ func run() -> void:
 	await frame("links")
 	hit("chain/leather")
 	await frame("tanner")
+	# The tannery takes hides from hunters or the butcher.
+	game.act("chain/hide/butcher")
+	await frame("butcher")
 	hit("choose/ranch")
 	assert(game.modal=="" and game.kind=="ranch")
 	game.act("chain/bread")

@@ -4,7 +4,7 @@ import {rgba} from './source.mjs'
 
 const source=JSON.parse(readFileSync(new URL('./tools/sources.json',import.meta.url)))
 const keys=source.requests.map(r=>r.piece)
-const columns=7
+const columns=8
 if(keys.length%columns)throw Error("Incomplete row of hand tools")
 const sheet=new Sheet(48,48,columns,keys.length/columns)
 if(new Set(keys).size!==keys.length)throw Error('Repeated tool')

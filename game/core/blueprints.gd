@@ -30,7 +30,7 @@ const PLANS := {
 	"joiner":[4,2], "cooper":[3,2], "saddler":[3,2],
 	"sandpit":[2,0], "olive":[3,1], "oil":[4,3], "glassworks":[5,3],
 	"fitter":[4,3],
-	"curer":[3,1],
+	"curer":[3,1], "butcher":[3,2],
 	"house":[3,1], "well":[1,0], "wharf":[5,2], "market":[4,2], "light":[7,5], "yard":[6,3],
 	"forester":[2,0], "hunter":[2,1], "lodge":[2,0], "saw":[3,2], "quarry":[2,1], "fold":[3,0], "loom":[3,2],
 	"claypit":[2,0], "potter":[3,2], "farm":[3,1], "mill":[4,3], "oven":[3,2],
@@ -60,7 +60,7 @@ const MEDIUM_KINDS := [
 	"fort",                                                     # watchtower
 	"saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard",
 	"swordsmith","armourer","shieldmaker","cordwainer","bowyer","toolwright","fitter",
-	"smeltery","pantry","curer","loom","potter","cheese","press","kitchen","pastryshop",
+	"smeltery","pantry","curer","butcher","loom","potter","cheese","press","kitchen","pastryshop",
 	"papermill","inkworks","printer","bindery","dyer","tailor","loft","compassmaker","chartroom",
 	"joiner","cooper","saddler","oil","glassworks","barracks","quartermaster",
 	"factor","stall","market","inn","wharf","light","pavilion","court"]

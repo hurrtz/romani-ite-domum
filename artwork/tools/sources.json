@@ -569,6 +569,15 @@
       "seed": 71924,
       "max_colors": 28,
       "subject": "Heavy iron ingot mould with three rectangular troughs, two filled with bright orange molten copper and the third empty"
+    },
+    {
+      "piece": "cleaver",
+      "image": "c0785c56-4cac-5054-86bf-5b4871ddf9c4",
+      "width": 48,
+      "height": 48,
+      "seed": 39201,
+      "max_colors": 28,
+      "subject": "Butcher's cleaver with a broad rectangular polished steel blade, a small round hanging hole near the blade's top corner and a short riveted wooden handle, blade at upper right"
     }
   ],
   "prompt": "One isolated object on a completely transparent background. {subject}. Clear iconic silhouette recognizable when displayed tiny, rich saturated flat pixel clusters with selective dark plum outlines, warm light and polished highlights like a high quality medieval inventory sprite. Diagonal composition, the object nearly fills a square tile with a small margin. No text, no decorations, no frame, no ground or people."

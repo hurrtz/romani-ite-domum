@@ -9,9 +9,9 @@ const wares=['village','sources','armoury'].flatMap(file=>
   JSON.parse(readFileSync(new URL('wares/'+file+'.json',import.meta.url))).requests.map(r=>r.piece))
 const brush=readFileSync(new URL('../game/view/brush.gd',import.meta.url),'utf8')
 const items=JSON.parse(brush.match(/const ITEMS := (\[[^\]]+\])/)[1])
-// Preserve atlas addresses across upgrades. The two retired fittings
-// have empty cells and can no longer resolve to an inventory picture.
-const active=wares.map(name=>['nails','peg'].includes(name)?'':name)
+// Preserve atlas addresses across upgrades. The retired fitting
+// has an empty cell and can no longer resolve to an inventory picture.
+const active=wares.map(name=>name==='peg'?'':name)
 if(new Set(wares).size!==80||JSON.stringify(items)!==JSON.stringify(active))
   throw Error('Goods order differs from brush.gd')
 // Reserve a texel on all four sides. Keep native pixels on every
@@ -40,4 +40,4 @@ for(const [i,name] of active.entries()){
     ashlar({dot:(x,y,color,a)=>g.dot(x+20,y+20,color,a)},5.75,3.25,4,{sink:2,lewis:false})
   }else if(name)pack(g,i,'wares/'+name+'.png',40)
 }
-g.save('goods', {retired: [24, 78]})
+g.save('goods', {retired: [78]})

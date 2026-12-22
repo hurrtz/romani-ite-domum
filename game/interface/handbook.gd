@@ -45,7 +45,7 @@ const LESSONS := [
 	],
 	[
 		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
-		["tanner","leather","Dry the hides","Cattle farms take water and grain. The tannery soaks and stretches each hide into two pieces of leather. Supply the bootmaker and shield maker first or sell leather at the market."],
+		["tanner","leather","Dry the hides","Cattle farms take water and grain. The butcher makes meat and a hide from each animal. The tannery soaks and stretches each hide into two pieces of leather. Supply the bootmaker and shield maker first or sell leather at the market."],
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
@@ -81,7 +81,7 @@ const LESSONS := [
 	[
 		["forester","sapling","Start a grove","Foresters plant on free meadow within six points, anywhere not beside a building or on a road. Saplings take 42 seconds to grow."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within nineteen points. Hunters stalk deer and hares and bring back the kill. One tree in twenty shelters animals that come out every few minutes."],
-		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
+		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer or a head of cattle two. Each gives one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
 		["joiner","furniture","Make furniture","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
@@ -89,7 +89,7 @@ const LESSONS := [
 		["hall","person","Raise helpers","Nobody lives in houses. Everybody lives in a Harbour Hall, which raises a new helper every few seconds while fewer than a hundred wait. A helper takes a new tool from the Hall to learn a trade and keeps it."]
 	],
 	[
-		["curer","cured","Keep the catch","Place the salting house near a hunter and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],
+		["curer","cured","Keep the catch","Place the salting house near a hunter or butcher and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],
 		["oil","oil","Fill the jars","Find the olive grove and oil press under Harvest. Water the trees from a well. Press two loads of olives with one pot from the pottery for two jars of oil."],
 		["quartermaster","ration","Supply the expedition","A cooper makes two barrels from two planks and one fitting. Send one barrel, two loaves, two portions of cured meat and one oil to a quartermaster for ten provision packs."]
 	],

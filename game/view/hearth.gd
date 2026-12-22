@@ -8,7 +8,7 @@ const PLUMES = preload("../art/plumes_atlas.gd")
 enum Kind { HEARTH, KITCHEN, FURNACE, STEAM }
 const FLUES := {
 	"oven": Kind.KITCHEN, "inn": Kind.KITCHEN, "pantry": Kind.KITCHEN,
-	"curer": Kind.KITCHEN, "kitchen": Kind.KITCHEN, "cheese": Kind.KITCHEN,
+	"curer": Kind.KITCHEN, "butcher": Kind.KITCHEN, "kitchen": Kind.KITCHEN, "cheese": Kind.KITCHEN,
 	"kiln": Kind.FURNACE, "foundry": Kind.FURNACE, "smith": Kind.FURNACE,
 	"glassworks": Kind.FURNACE, "potter": Kind.FURNACE, "fitter": Kind.FURNACE,
 	"brew": Kind.STEAM

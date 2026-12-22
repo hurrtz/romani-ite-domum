@@ -42,7 +42,7 @@ const firstShop = 66
 const firstArmoury = firstShop+businesses.length
 const firstMonument = firstArmoury+frontierNames.length
 const stride = firstMonument+2
-const columns = 9
+const columns = 13
 if(stride%columns)throw Error('Incomplete row of houses')
 const belfries=[]
 const masks=[]

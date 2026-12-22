@@ -8,7 +8,7 @@ const G = preload("../core/grid.gd")
 # former courts and terraces are gone.
 const ORDERS := [
 	[-2,2,"saw"], [0,2,"mill"], [0,4,"oven"], [2,0,"well"],
-	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-5,3,"apiary"],
+	[2,2,"brew"], [3,2,"ranch"], [-3,1,"butcher"], [-2,0,"tanner"], [-5,3,"apiary"],
 	[-3,-4,"mine"], [-6,-2,"pan"], [0,-1,"kiln"], [0,-2,"foundry"],
 	[-3,-3,"smith"], [-2,-1,"mint"], [4,-2,"pantry"],
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],

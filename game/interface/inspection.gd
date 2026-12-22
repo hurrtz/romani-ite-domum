@@ -361,7 +361,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="armourer":
 			on.button(Rect2(p+Vector2(0,81),Vector2(184,36)),"%d here   ·   %d free"%[sim.amount(cell,"helm"),sim.available(cell,"helm")],"stock/helm",false,"Helmets for recruits","helm",15)
 			on.button(Rect2(p+Vector2(191,81),Vector2(135,36)),"Helmet supply","chain/helm",false,"Show the helmet recipe","",14)
-		elif b.kind=="hunter":
+		elif b.kind in ["hunter","butcher"]:
 			var count: int = sim.amount(cell,"hide")
 			var hides := "%d here   ·   %d free" % [count,sim.available(cell,"hide")]
 			on.button(Rect2(p+Vector2(0,59),Vector2(184,36)),hides,"stock/hide",false,"Hides here and in transit","hide",15)
@@ -371,7 +371,9 @@ static func local(on, cell: int, p: Vector2) -> void:
 				var where:=Selling.outlet(sim,full)
 				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Trade spare "+Book.GOODS[full].to_lower()+" from the Hall","barter",15)
 			else:
-				on.lines("A hare yields one cut and a deer two. Each supplies a hide for the tannery.",p.x+3,p.y+121,320,15,on.FAINT,19)
+				var yields:="A hare yields one cut and a deer two. Each supplies a hide for the tannery."
+				if b.kind=="butcher":yields="Each head of cattle gives two cuts of meat and a hide for the tannery."
+				on.lines(yields,p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="pier":
 			var yard:int=sim.of_kind("yard")
 			var assigned:bool=yard>=0 and sim.s.sites[yard].get("skiff_for")==cell

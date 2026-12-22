@@ -133,6 +133,7 @@ export const scenes = {
   forester: [['ranger','Hold the roots here. Now press the soil around them.'],['ranger','Every stump will get a new sapling.']],
   hunter: [['tracker','Fresh tracks by the trees. Let’s see where they go.'],['tracker','Quiet now. I hear something in the bushes.']],
   curer: [['cook','With a little salt, this meat will last all winter.']],
+  butcher: [['cook','A good joint for every table.']],
   cooper: [['artisan','Just a tap on the rim. That’s a fine barrel.']],
   saddler: [['artisan','Soft leather makes a good harness.']],
   joiner: [['builder','Try that chair. I made it this morning.']],
