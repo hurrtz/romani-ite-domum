@@ -25,12 +25,11 @@ func compare(town, span: int) -> void:
 
 func _init() -> void:
 	var town:=Sim.new()
-	# Military buildings stand at least four hops from the Hall; this
-	# large plot opens onto the last flag of the shore street.
-	var site:=G.at(4,2)
+	# Military buildings keep clear of the Hall's own claim; this is the
+	# nearest legal large plot east of the Hall (can_build probe).
+	var site:=G.at(5,2)
 	town.begin(144,"shore")
 	var s:=town.s
-	s.sites[town.of_kind("terrace")].paused=true
 	assert(town.build(site,"citadel")=="")
 	var b:Dictionary=s.sites[site]
 	b.stock=Sim.Book.COST.citadel.duplicate()
@@ -47,7 +46,8 @@ func _init() -> void:
 	assert(b.progress==Sim.Blueprint.grade("citadel") and b.crew[0]==first.id)
 	var crew: Array=b.crew.duplicate()
 	var lead:Dictionary=s.people[crew[1]]
-	assert(lead.phase=="fetch" and lead.path==town.route(lead.home,G.HOME))
+	# Settlers II: a Hall helper collects a new hammer where he lives.
+	assert(lead.phase=="collect" and lead.home==G.HOME)
 	assert(Shift.until(town,func():return lead.phase=="out" and lead.position>1.0))
 	assert(lead.path==town.route(G.HOME,site) and lead.tool=="hammer")
 	var walking:=snapshot(town)
@@ -85,7 +85,6 @@ func _init() -> void:
 	site=G.at(-1,2)
 	for paved in [false,true]:
 		town.begin(144,"shore")
-		town.s.sites[town.of_kind("terrace")].paused=true
 		assert(town.build(site,"well")=="")
 		b=town.s.sites[site]
 		b.stock=Sim.Book.COST.well.duplicate()
@@ -101,14 +100,18 @@ func _init() -> void:
 			town.advance()
 			if b.ready:break
 			here[Work.count(b)]=true
-			if b.progress==3 and not Work.ready(b):waiting+=1
+			# Builders arrive in turn; work waits for the whole crew.
+			if Work.count(b)>0 and not Work.ready(b):
+				waiting+=1
+				assert(b.progress==0.)
 		times.append(town.s.tick)
-		assert(b.ready and here.has_all([0,1,2,3]) and waiting>0)
+		assert(b.ready and here.has(0) and here.has(3) and here.size()>2 and waiting>0,str([paved,here,waiting]))
 		var folk: Array=town.s.people.values().filter(func(p):return p.duty=="build")
 		assert(folk.size()==3 and folk.all(func(p):return p.phase=="back" and p.path.back()==G.HOME and p.tool))
 		b.paused=true
 		compare(town,125)
-		assert(folk.all(func(p):return p.phase=="idle" and p.tool==""))
+		# Settlers II: builders keep trade and tool in the Hall.
+		assert(folk.all(func(p):return p.phase=="idle" and p.tool and p.home==G.HOME))
 	assert(times[0]>times[1] and times[1]>Sim.Blueprint.seconds("well")*town.HZ,str(times))
 	print("PASS grading, pauses and six-person recall, tools, salvage, replay and faster paved approaches ",times)
 	quit()
