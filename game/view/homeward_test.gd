@@ -49,6 +49,15 @@ func exercise(kind:String,n:int) -> void:
 		options.size=0
 		options.landscape=1
 	sim.begin(144,"village",n,options)
+	if kind=="barracks":
+		# Settlers II: the beds of the watch limit the guards. A fort
+		# makes room for the graduate.
+		for plot in G.near(G.HOME,9.):
+			if sim.can_build(plot,"fort",true)=="":
+				sim.put(plot,"fort",true)
+				sim.reindex()
+				break
+		assert(sim.s.guards.size()<sim.Garrison.capacity(sim))
 	var cell:=Shift.fit(sim,kind,G.STEPS[n])
 	var b:Dictionary=sim.s.sites[cell]
 	if kind=="factor":
@@ -77,7 +86,12 @@ func exercise(kind:String,n:int) -> void:
 	if kind=="barracks":
 		assert(b.crew==[crew.front()] and sim.s.people[crew.front()].phase=="ready")
 		crew.pop_front()
-	else:assert(not b.has("crew"))
+	else:
+		# Settlers II: a pause keeps the crew inside. Only a release, as
+		# when the building is given up, sends them home.
+		assert(b.crew==crew)
+		sim.Assignments.release(sim,b)
+		assert(not b.has("crew"))
 	assert(b.progress==span*phase)
 	at_departure(sim,cell,crew,phase)
 	if kind in Craft.HELD or kind=="barracks":

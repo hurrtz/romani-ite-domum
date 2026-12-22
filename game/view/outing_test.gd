@@ -5,6 +5,9 @@ const Life=preload("life.gd")
 const Errands=preload("errands.gd")
 const Settlement=preload("../storage/settlement.gd")
 const TASK:=Errands.Residents.Field.TASK
+# The step bound was set for a 7.1 px a tick yard walk; everyone now
+# walks at the one Settlers II pace.
+const PACE:=preload("../core/approach.gd").DISTANCE_PER_TICK/7.1
 
 func assign(sim,kind:String,n:int) -> int:
 	sim.begin(144,"village",n)
@@ -28,6 +31,8 @@ func walk(sim,p:Dictionary,turn:=false) -> void:
 	var gate:=G.pos(cell)+Errands.Doors.entry(sim.s,cell)
 	var crossed:=false
 	var reversed:=false
+	# A worker released on his way in may already stand at the gate.
+	if Errands.locate(sim.s,p,0.).distance_to(gate)<.5:crossed=true
 	for tick in 460:
 		if p.phase in ["ready","idle"]:break
 		if turn and not reversed and p.phase=="out" and p.position>p.path.size()-1.36:
@@ -44,7 +49,7 @@ func walk(sim,p:Dictionary,turn:=false) -> void:
 			for k in range(1,7):
 				var point:=Errands.locate(sim.s,p,k/6.)
 				peak=maxf(peak,prev.distance_to(point))
-				assert(point.distance_to(prev)<1.21,str([tick,p,point,prev]))
+				assert(point.distance_to(prev)<1.21*PACE,str([tick,p,point,prev]))
 				if point==gate:crossed=true
 				prev=point
 				samples+=1
@@ -98,8 +103,13 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 		await frame(label+"-working")
 	match mode:
 		"pause":
+			# Settlers II: a pause keeps the worker at his task. Only a
+			# release, as when the building is given up, sends him back.
 			b.paused=true
-			sim.advance()
+			sim.Assignments.hire(sim,sim.Hiring.new(sim.s))
+			assert(b.crew==[id] and worker.phase not in ["back","idle"] and b.progress==progress)
+			b.paused=false
+			sim.Assignments.release(sim,b)
 		"retire":assert(sim.retire(cell)=="")
 	assert(worker.phase=="back")
 	var after:=Errands.locate(sim.s,worker,0.)
@@ -120,7 +130,6 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 		assert(not sim.field_trips().values().has(trail))
 		return
 	if shot:await frame(label+"-vacant")
-	b.paused=false
 	assert(b.progress==progress)
 	if stage==1:
 		assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),cell,b))

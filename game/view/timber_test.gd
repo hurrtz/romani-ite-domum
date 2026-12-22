@@ -66,7 +66,8 @@ func run() -> void:
 					assert(grip.y<w.pos.y and grip.distance_to(w.pos)<23.)
 					if b.harvest.trail.size()>2:bends+=1
 				else:
-					var expected:=Wood.load_at(gate,b.output,landing.sign())
+					# Settlers II: no rack; the log goes down at the flag.
+					var expected:=Wood.Lens.pos(sim.front(cell))+Vector2(-6,4)
 					assert(Vector2(w.handoff.x,w.handoff.y)==expected)
 					assert(w.handoff.z>=lowered)
 					lowered=w.handoff.z

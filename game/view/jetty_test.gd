@@ -4,6 +4,7 @@ const Shift=preload("../tests/shift.gd")
 const Errands=preload("errands.gd")
 const Berths=Errands.Berths
 const Way=Errands.Way
+const Approach=preload("../core/approach.gd")
 
 func approaches(town) -> void:
 	var plots:=0
@@ -44,6 +45,9 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 	var passage:={}
 	var checks:=0
 	var captured:=false
+	# A sixth of a tick at the Settlers II yard pace (formerly 7.1 px a tick).
+	var pace:=Approach.DISTANCE_PER_TICK/7.1
+	var stride:=1.42*pace
 	for tick in 330:
 		var end:={}
 		for id in group:
@@ -55,7 +59,7 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 			var prev:=Errands.locate(s,p,0.)
 			for k in range(1,7):
 				var point:=Errands.locate(s,p,k/6.)
-				assert(prev.distance_to(point)<1.42,str([tick,p,point,prev]))
+				assert(prev.distance_to(point)<stride,str([tick,p,point,prev]))
 				if point==door:passage[[id,out]]=true
 				prev=point
 				checks+=1
@@ -64,11 +68,12 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 		for id in end:
 			assert(Errands.locate(s,s.people[id],0.).distance_to(end[id])<.002)
 		var point:=Errands.locate(s,first,0.)
-		if not captured and point.distance_to(planks[0].lerp(planks[1],.6))<5.:
+		if not captured and point.distance_to(planks[0].lerp(planks[1],.6))<5.*pace:
 			captured=true
 			if reverse:
-				b.paused=true
-				town.Assignments.hire(town,town.Hiring.new(s))
+				# Settlers II: only giving the building up sends its crew
+				# back; the walk turns on the boards.
+				assert(town.retire(cell,false)=="")
 				assert(first.phase=="back" and Errands.locate(s,first,0.).distance_to(point)<.002)
 			await frame(label)
 			await restore_shot(label,label+"-resume")
@@ -84,11 +89,14 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 				if DisplayServer.get_name()!="headless":
 					var key:=Vector3i(cell,Errands.role(b.kind,p.seat,0),0)
 					assert(game.world.life.staff.feet[key]==place)
+			# A pause keeps the crew at their places.
 			b.paused=true
 			town.Assignments.hire(town,town.Hiring.new(s))
+			assert(b.crew==group and first.phase=="ready")
+			assert(town.retire(cell,false)=="")
 			assert(not b.has("crew") and first.phase=="back")
 		if group.all(func(id):return s.people[id].phase=="idle"):break
-	assert(captured and checks>400 and passage.size()==group.size()*2,str([label,captured,checks,passage]))
+	assert(captured and checks>400/pace and passage.size()==group.size()*2,str([label,captured,checks,passage]))
 	for id in group:assert(s.people[id].phase=="idle")
 
 func run() -> void:

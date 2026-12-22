@@ -22,8 +22,9 @@ func prepare(sim,kind:String,facing:int) -> int:
 				site=plot
 	assert(site>=0 and sim.build(site,kind,true,facing)=="")
 	sim.s.sites[site].ready=true
-	# Four guards wait at the Hall; allies fill the larger garrisons.
-	for i in maxi(0,sim.Book.GARRISONS[kind].capacity-4):Guard.recruit(sim.s,site,[],(sim.s.culture+i+1)%4)
+	# Four guards wait at the Hall; allies of the other three cultures
+	# fill the larger garrisons (a citadel holds nine).
+	for i in maxi(0,sim.Book.GARRISONS[kind].capacity-4):Guard.recruit(sim.s,site,[],(sim.s.culture+i%3+1)%4)
 	for k in 187:sim.advance()
 	assert(Guard.roster(sim.s,site).size()==sim.Book.GARRISONS[kind].capacity)
 	return site
@@ -87,7 +88,8 @@ func follow(sim,site:int,save:bool,label:String) -> void:
 	for id in m.crew:
 		var kind:String=sim.s.sites[site].kind
 		if seats[id] not in Watch.LEVELS and Watch.shown(kind,seats[id]):
-			assert(here[id].distance_to(sill)<1.1,str([label,seats[id],here[id],sill]))
+			# Within one sampled step of the gate at the walking pace.
+			assert(here[id].distance_to(sill)<Watch.Rounds.PACE/60.+.1,str([label,seats[id],here[id],sill]))
 	var emerged:={}
 	for k in 30:
 		if m.stage!="out":break
@@ -97,7 +99,8 @@ func follow(sim,site:int,save:bool,label:String) -> void:
 				if pose.y.is_zero_approx():
 					assert(pose.origin==sill and not emerged.has(i))
 				elif not emerged.has(i):
-					assert(pose.origin.distance_to(sill)<3.)
+					# One sixth of a tick from the gate at the Settlers II pace.
+					assert(pose.origin.distance_to(sill)<3.*12./Party.TILE_TICKS)
 					emerged[i]=true
 					ranks+=1
 		sim.advance()
