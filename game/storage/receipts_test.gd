@@ -17,6 +17,9 @@ func _init() -> void:
 	for b in sim.s.sites.values(): b.paused=true
 	sim.s.sites[source].stock = {"log":29}
 	sim.reindex()
+	# The street has earned its traffic upgrade, so as in Settlers II one
+	# donkey works it beside the carrier and a receipt holds two parcels.
+	for key in sim.sections.owner:sim.s.fortified[key]=true
 	var captured := {}
 	var counter := 0
 	var last := {}
