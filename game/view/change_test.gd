@@ -70,7 +70,8 @@ func run() -> void:
 		assert(Guard.positions(Guard.roster(sim.s,cell))=={3:0,1:1,2:2})
 		assert(Guard.valid(sim.s) and not sim.s.guards[0].has("stand"))
 		var relief:Dictionary=sim.s.guards[3]
-		for bad in [-1,1,2,4,0.0,true]:
+		# A Settlers II fort has six places: 6 is past the end.
+		for bad in [-1,1,2,6,0.0,true]:
 			relief.stand=bad
 			assert(not Guard.valid(sim.s))
 		relief.stand=0
