@@ -188,8 +188,9 @@ func barter(good:String) -> String:
 	receive(hall,{good:1})
 	return ""
 
-func remove_road(cell:int, keep_buildings:=false) -> String:
-	return Roadworks.order(self,cell,not keep_buildings)
+# A flag takes its building along, as in Settlers II (GameWorld::DestroyFlag).
+func remove_road(cell:int) -> String:
+	return Roadworks.order(self,cell,true)
 
 func retirement_problem(cell:int) -> String:
 	if G.hall(s,cell) or not s.sites.has(cell):

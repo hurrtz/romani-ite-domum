@@ -150,12 +150,15 @@ func exercise(with_mule: bool) -> void:
 	# As in Settlers II the eight parcels lying at the flag are lost.
 	var cut:=Sim.new()
 	cut.restore(stopped)
-	assert(cut.remove_road(start,true)=="" and not cut.closing and not cut.s.freight)
+	# The building at the flag goes with it and takes its stock along.
+	var burnt:=0
+	for site in cut.Roadworks.doors(cut.s,start):burnt+=cut.s.sites[site].stock.get("grain",0)
+	assert(cut.remove_road(start)=="" and not cut.closing and not cut.s.freight)
 	for i in 800:
 		cut.advance()
 		assert(Store.new(cut.s).valid(cut.s))
 	assert(not cut.closing and not cut.s.markers.has(start))
-	assert(cut.total_stock().grain==total-8 and not cut.s.freight)
+	assert(cut.total_stock().grain==total-8-burnt and not cut.s.freight)
 
 func ring() -> void:
 	var s:={"markers":{1:true,2:true,3:true},"sites":{0:true,4:true},"freight":{}}

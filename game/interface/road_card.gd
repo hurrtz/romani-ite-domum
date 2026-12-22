@@ -224,7 +224,7 @@ static func confirm(on) -> void:
 	var names:PackedStringArray=[]
 	for site in Works.doors(sim.s,cell):
 		names.append(Book.NAMES[sim.s.sites[site].kind])
-	var extra:=0 if names.is_empty() else 92
+	var extra:=0 if names.is_empty() else 42
 	var rect:=Rect2(on.size.x-400,148,382,378+extra)
 	var x: float=rect.position.x+22
 	var y: float=rect.position.y
@@ -248,9 +248,6 @@ static func confirm(on) -> void:
 	if names:effect="Buildings to destroy  ·  %d"%names.size()
 	on.write(effect,x,y+220,16,on.ORANGE if paused or names else on.MINT,on.heavy)
 	on.lines("The road disappears immediately. Crews and donkeys return to the nearest Hall with their loads.",x,y+252,329,15,on.FAINT,20)
-	if names:
-		on.button(Rect2(x,y+312,336,39),"Remove flag but keep buildings","cutonly",false,"Keep their doors for reconnection")
-		y+=50
 	on.button(Rect2(x,y+312,112,42),"Cancel","dismiss")
 	var label:="Destroy flag" if raised else "Clear this road"
 	if names:label="Destroy & clear"

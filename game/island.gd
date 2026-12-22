@@ -663,7 +663,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -868,10 +868,10 @@ func act(command: String) -> void:
 		"cut":
 			if sim.s.roads.has(selected):
 				modal="cut"
-		"cutnow","cutonly":
+		"cutnow":
 			if modal=="cut":
 				modal=""
-				var why:=sim.remove_road(selected,parts[0]=="cutonly")
+				var why:=sim.remove_road(selected)
 				if why:
 					tell(why)
 				else:

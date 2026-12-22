@@ -55,13 +55,18 @@ func build(kind:String) -> void:
 	assert(is_equal_approx(sim.rate(key),initial[key]))
 	b.paused=false
 	# Cut the supply road in a second town. Wait for the crew to leave.
-	assert(loaded.remove_road(loaded.front(cell),true)=="")
+	var door:int=loaded.front(cell)
+	assert(not loaded.s.markers.has(loaded.route(cell,G.HOME)[2]))
+	assert(loaded.remove_road(loaded.route(cell,G.HOME)[2])=="" and loaded.s.markers.has(door))
 	assert(Shift.until(loaded,func():return not loaded.connected(cell)))
 	assert(loaded.s.sites.has(cell) and is_equal_approx(loaded.rate(key),initial[key]))
 	assert(sim.retire(cell)=="" and is_equal_approx(sim.rate(key),initial[key]))
 	var invalid:Dictionary=loaded.s.duplicate(true)
 	invalid.sites[other]=invalid.sites[cell].duplicate(true)
 	assert(not valid(invalid))
+	# A monument burns with its flag, as any building does.
+	assert(loaded.remove_road(door)=="" and not loaded.s.markers.has(door))
+	assert(loaded.Fire.status(loaded.s,cell)!="" and is_equal_approx(loaded.rate(key),initial[key]))
 	print("PASS %s, six builders, four trades, pause, disconnected road, restore and demolition"%Book.NAMES[kind])
 
 func _init() -> void:

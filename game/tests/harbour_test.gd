@@ -87,7 +87,7 @@ func _init() -> void:
 			if s.markers.has(junction):
 				# A party may be using the road or the household of its
 				# scout. Obey the closure guard and retry next round.
-				var why:=sim.remove_road(junction,true)
+				var why:=sim.remove_road(junction)
 				if why:
 					assert(s.mission and why in ["Wait for the scout to return","Wait for the expedition or reconnect its garrison first"],why)
 				else:

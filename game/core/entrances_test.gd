@@ -62,11 +62,15 @@ func choose(side: int, auto_road: bool) -> void:
 		temporary.append(site+d)
 	assert(temporary.size()>=1)
 	check(town)
-	for marker in temporary:assert(town.remove_road(marker,true)=="")
-	assert(town.remove_road(flag,true)=="")
-	assert(town.front(site)==flag and not town.connected(site) and not s.roads.has(flag))
-	assert(town.sections.ends.get(site,[]).is_empty())
-	assert(town.can_build(flag,"well",false).contains("entrance"))
+	for marker in temporary:assert(town.remove_road(marker)=="")
+	# The road can go on its own. The flag goes only with its building.
+	var bare:=Town.new()
+	bare.restore(bytes_to_var(var_to_bytes(s)))
+	assert(bare.remove_road(flag)=="" and not bare.s.sites.has(site) and not bare.s.markers.has(flag))
+	var gap:int=town.route(site,G.HOME)[2]
+	assert(not s.markers.has(gap) and town.remove_road(gap)=="")
+	assert(town.front(site)==flag and not town.connected(site) and s.markers.has(flag))
+	assert(town.sections.ends.get(flag,[]).size()==1)
 	assert(town.pave(G.HOME,site)=="")
 	check(town)
 	var built:=false

@@ -191,7 +191,7 @@ func apart(lost:bool) -> void:
 	assert(sim.pave(G.at(-5,1),G.at(-4,3))=="")
 	run(200)
 	var cut:=G.at(-3,1)
-	assert(sim.remove_road(cut,true)=="" and valid())
+	assert(sim.remove_road(cut)=="" and valid())
 	assert(sim.connected(bin) and sim.journey(bin,G.HOME).path.is_empty() and G.hub(s,bin))
 	run(100)
 	# Whoever still walked on the lost road has a home that knows them.

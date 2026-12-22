@@ -160,7 +160,11 @@ func interruption(sim, site:int) -> void:
 	var copy:=Town.new()
 	copy.restore(sim.s.duplicate(true))
 	var gate:=copy.front(site)
-	assert(copy.remove_road(gate,true)=="" and not copy.s.markers.has(gate))
+	# The flag stays while its building holds a fair. The road beyond it
+	# can go at any time.
+	assert(copy.remove_road(gate).contains("fair") and copy.s.markers.has(gate))
+	var gap:int=copy.route(site,G.HOME)[2]
+	assert(copy.remove_road(gap)=="" and not copy.s.roads.has(gap) and not copy.connected(site))
 	assert(valid(copy.s))
 	var replay:=Town.new()
 	replay.restore(bytes_to_var(var_to_bytes(copy.s)))

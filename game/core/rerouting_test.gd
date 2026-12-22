@@ -87,7 +87,7 @@ func detour(booked:bool) -> void:
 		if sim.pave(cell,hall)=="":
 			around=cell
 			break
-		assert(sim.remove_road(cell,true)=="")
+		assert(sim.remove_road(cell)=="")
 	assert(around>=0)
 	sim.put(hut,"lodge",true)
 	s.sites[hut].paused=true
@@ -101,7 +101,7 @@ func detour(booked:bool) -> void:
 		if not booked and ware.has("slot") and ware.runner<0 and ware.path[ware.cursor]==middle:break
 	if booked:
 		assert(ware.path[ware.cursor]==far and ware.runner>=0 and not s.carriers[ware.runner].loaded)
-		assert(sim.remove_road(G.at(-4,1),true)=="")
+		assert(sim.remove_road(G.at(-4,1))=="")
 		assert(ware.has("slot") and ware.runner<0 and not ware.has("berth"))
 		for tick in 200:
 			assert(Transport.valid(s) and Settlement.valid(s))
@@ -109,7 +109,7 @@ func detour(booked:bool) -> void:
 		return
 	assert(ware.has("slot") and ware.path[ware.cursor]==middle)
 	var next:int=ware.path[ware.cursor+1]
-	var why:=sim.remove_road(next if next!=around else G.at(-1,1),true)
+	var why:=sim.remove_road(next if next!=around else G.at(-1,1))
 	assert(why=="",why)
 	assert(not ware.has("reroute") and Transport.valid(s) and Settlement.valid(s))
 	for tick in 1500:
