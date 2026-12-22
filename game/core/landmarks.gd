@@ -168,6 +168,8 @@ static func suggest(town, cell: int) -> Dictionary:
 		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
+	var rest := pending(town,cell)
+	var spare := {}
 	# A picket can reveal a cache. Suggest a larger site for a settlement
 	# so the player also has the option of sending a party, and a picket
 	# only when the claim has no room for one.
@@ -191,12 +193,55 @@ static func suggest(town, cell: int) -> Dictionary:
 			while distance > Watch.radius(kind,size):
 				size += 1
 			var score := 10.0 * size + 2.0 * road.size() + distance
-			if score < best:
-				best = score
-				plan = {"placed":false,"cell":site,"staff":size,"kind":kind}
+			if score >= best:
+				continue
+			var idea := {"placed":false,"cell":site,"staff":size,"kind":kind}
+			if strands(town,site,kind,rest):
+				if spare.is_empty(): spare = idea
+				continue
+			best = score
+			plan = idea
 		if not plan.is_empty():
 			return plan
-	return {}
+	# Every plot costs another destination its last one. Still better than none.
+	return spare
+
+# The other places that still need a garrison in reach, each with the plots
+# that could hold one now. Places without any such plot are left out.
+static func pending(town, cell: int) -> Dictionary:
+	var result := {}
+	for place in town.s.landmarks:
+		var e: Dictionary = town.s.landmarks[place]
+		if place == cell or (e.id < CULTURE and e.found >= 0):
+			continue
+		var served := false
+		for site in town.s.sites:
+			var b: Dictionary = town.s.sites[site]
+			if b.has("beds") and not b.has("captor") and not b.closing and G.hops(place,site) <= Watch.radius(b.kind,1):
+				served = true
+				break
+		if served:
+			continue
+		var plots := []
+		for site in town.open_land:
+			var distance := G.hops(place,site)
+			for kind in town.Book.GARRISONS:
+				if distance <= Watch.radius(kind,1) and town.can_build(site,kind,false) == "":
+					plots.append(site)
+					break
+		if not plots.is_empty():
+			result[place] = plots
+	return result
+
+# Military buildings keep their distance from one another. Would this one
+# take the last plot from which another place can be reached?
+static func strands(town, site: int, kind: String, rest: Dictionary) -> bool:
+	for place in rest:
+		if G.hops(place,site) <= Watch.radius(kind,1):
+			continue
+		if rest[place].all(func(plot): return G.hops(plot,site) <= town.SPACING):
+			return true
+	return false
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("landmarks") is Dictionary or s.landmarks.size() > 6:

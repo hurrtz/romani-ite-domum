@@ -422,6 +422,8 @@ Open: the harness, the FREIGHT relic and the fair's transit bonus lost their eff
 
 **Decision · 2026-12-22.** A carrier may bring a ninth ware to a full flag when another waits there to go back with him. The check asked whether the ninth *place* was free. After one swap a ware lay on it while a lower place stood empty, every later swap was refused, and [a crowded town](../tests/traffic_test.gd) froze for good at its busiest road. The check now counts wares. The same town makes three times as many deliveries.
 
+**Decision · 2026-12-22.** Military buildings stand at least five edges apart, so one garrison can take the last plot from which another place can be reached. In the third chapter the Council's own suggestion for the reed chest did that to Skeld, the village the chapter asks for. The [Council](landmarks.gd) now passes over such a plot as long as another one will do, and [a check](approaches_test.gd) follows each suggestion in all five chapters.
+
 ## Settlers II field work
 
 **Decision · 2026-12-21.** Gatherers use the [Return to the Roots](https://github.com/Return-To-The-Roots/s25client) work radii in edges: woodcutter 6, stonemason 8, forester 6, fisher 7, farmer 2, hunter 19 (`figures/nofFarmhand.cpp:40-65`, `gameData/JobConsts.h:53`). A walk out may be 20 edges, a hunt 50 (`nofFarmhand.cpp:122,252`, `nofHunter.cpp:26`). People walk through trees and flags; buildings, granite, grain fields, landmarks and water stop them (`PathConditionHuman.h:19-46`). [Trails](trails.gd) holds the rings, walks and choice. The owner chose the Settlers II way.

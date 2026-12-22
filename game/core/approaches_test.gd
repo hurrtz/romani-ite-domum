@@ -27,5 +27,22 @@ func _init() -> void:
 				total+=1
 				town.restore(opening.duplicate(true))
 	assert(total==1080)
+	trap()
 	print("PASS %d council suggestions with buildable, connected posts and enough reach across all five landscapes"%total)
 	quit()
+
+# In the third chapter only two plots reach Skeld, and both stand within
+# five steps of the picket once suggested for the reed chest. Whichever
+# suggestion a player follows first, every other place keeps a plot.
+func trap() -> void:
+	for port in Sim.Lanterns.PORTS.size():
+		var town:=Sim.new()
+		Sim.Lanterns.start(town,port,0)
+		var opening:=town.s.duplicate(true)
+		for first in opening.landmarks:
+			var idea:=Sim.Landmarks.suggest(town,first)
+			assert(idea and town.build(idea.cell,idea.kind)=="")
+			for other in opening.landmarks:
+				assert(Sim.Landmarks.suggest(town,other),"Port %d: %s takes the last plot for %s"%[port,
+					Sim.Landmarks.NAMES[opening.landmarks[first].id],Sim.Landmarks.NAMES[opening.landmarks[other].id]])
+			town.restore(opening.duplicate(true))
