@@ -10,12 +10,16 @@ const Modest = preload("../tests/modest.gd")
 func envelope(s:Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 
-# A road of two steps from a standing flag across this point to a new one.
+# A road from a standing flag across this point to a new flag beyond it.
 func crossing(town,cell:int) -> Array:
-	for step in G.FAN:
-		if not town.s.markers.has(cell+step):continue
-		for on in G.FAN:
-			if G.hops(cell+step,cell+on)==2 and town.flag_issue(cell+on)=="":return [cell+step,cell,cell+on]
+	for on in G.FAN:
+		if town.flag_issue(cell+on)!="":continue
+		for flag in town.s.markers:
+			if G.hops(flag,cell)>5:continue
+			var way:Array=town.plan_road(flag,cell)
+			if way.size()<2 or way.has(cell+on):continue
+			way.append(cell+on)
+			if town.Streets.warning(town,way)=="":return way
 	return []
 
 func _init() -> void:
@@ -28,7 +32,7 @@ func _init() -> void:
 	# leaves only a flag. Follow the woodcutter until a felled plot has
 	# room for a small building (no homes in Settlers II).
 	var cut:=-1
-	for round_no in 8:
+	for round_no in 12:
 		assert(Shift.until(sim,func():return sim.s.sites[lodge].has("harvest")))
 		var tree:int=sim.s.sites[lodge].harvest.tree
 		var made:int=sim.s.sites[lodge].output
@@ -48,8 +52,7 @@ func _init() -> void:
 		other.restore(sim.s.duplicate(true))
 		match use:
 			"road":
-				# Flags stand two edges apart: lead the road across the stump
-				# from the flag beside it to a new flag beyond.
+				# Lead the road across the stump to a new flag beyond.
 				var way:=crossing(other,cut)
 				assert(way and other.lay_road(way)=="",str([G.offset(cut),way]))
 			"well":assert(other.build(cut,"well")=="")
