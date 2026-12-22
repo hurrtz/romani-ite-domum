@@ -10,7 +10,6 @@ const NORTH := G.HOME+4-G.SIDE
 const SOUTH := G.HOME+4+G.SIDE*4
 const CAMP := G.HOME-2+G.SIDE*6
 const OPENING := [[-5,1,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
-const HOMES := [[-3,6,"court"],[-4,6,"court"],[-1,7,"court"]]
 const JOURNEYS := [
 	[0,WEST,"search",0], [1,WEST,"battle",2], [4,SOUTH,"search",0],
 	[3,NORTH,"offer",0], [2,NORTH,"search",0], [5,SOUTH,"battle",5]
@@ -60,15 +59,11 @@ static func expand(sim) -> void:
 	# A field survey can finish on any tick. This caller already samples
 	# the tool requests once every ten ticks.
 	Layout.tools(sim,16,true)
-	# Open the forges and homes once the western fort and the southern
-	# citadel are manned (their plots follow the Settlers II rules).
+	# Open the forges once the western fort is manned (its plot follows
+	# the Settlers II rules). Settlers II has no homes to add.
 	var west:=site(sim,WEST)
-	var south:=site(sim,SOUTH)
 	if sim.of_kind("armourer")<0 and not Watch.roster(sim.s,west).is_empty():
 		Layout.armoury(sim)
 		sim.s.sites[west].priority=false
-	if not sim.has_meta("homes") and not Watch.roster(sim.s,south).is_empty():
-		sim.set_meta("homes",true)
-		build(sim,HOMES)
 	if sim.s.orders >= 3 and sim.of_kind("light")<0:
 		build(sim,[[5,3,"light"]])

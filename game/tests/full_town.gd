@@ -88,9 +88,8 @@ static func run_trades(sim) -> void:
 	print("Nine caravans and a match after %.2f min total, %d goods made, %d ships and %d market orders" % [s.tick/600.0,s.made.size(),s.orders,s.contracts])
 	# The west street can finish after the final caravan. Keep the
 	# journey time bound above and test its supply clock independently.
-	# The eleven recruits and six workshops occupy real residents.
-	# House the next apprentices before opening the northern district.
-	Plan.Layout.develop(sim,[[-3,7,"court"],[-2,8,"court"]])
+	# The recruits and workshops draw on the Hall's helpers; Settlers II
+	# has no homes to add before opening the northern district.
 	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=true
 	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
 	for i in 9000:
