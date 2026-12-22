@@ -24,8 +24,8 @@ func _init() -> void:
 		assert(overlay.plots(town,"saw",true).has(target))
 	for step in G.STEPS:
 		var n: int = target+step
-		if town.can_build(n,"house",false) == "":
-			assert(town.build(n,"house",false) == "")
+		if town.can_build(n,"well",false) == "":
+			assert(town.build(n,"well",false) == "")
 	# Roads and flags hold the other neighbours. A building beside the plot
 	# leaves no room for the sawmill, and the flags around leave none for a flag.
 	assert(town.can_build(target,"saw") == "Only a flag fits · Too close to a building")
