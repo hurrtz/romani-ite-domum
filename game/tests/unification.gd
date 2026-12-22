@@ -11,8 +11,8 @@ const SOUTH := G.HOME+4+G.SIDE*4
 const CAMP := G.HOME-2+G.SIDE*6
 const OPENING := [[-5,1,"fort"],[4,4,"citadel"],[4,-1,"citadel"],[-2,6,"barracks"],[4,2,"wharf"]]
 const JOURNEYS := [
-	[0,WEST,"search",0], [1,WEST,"battle",2], [4,SOUTH,"search",0],
-	[3,NORTH,"offer",0], [2,NORTH,"search",0], [5,SOUTH,"battle",5]
+	[0,"search",0], [1,"battle",2], [4,"search",0],
+	[3,"offer",0], [2,"search",0], [5,"battle",5]
 ]
 
 # WEST, NORTH, SOUTH and CAMP name planned addresses. Under the Settlers II
@@ -30,16 +30,37 @@ static func start(sim) -> void:
 	sim.s.sites[site(sim,CAMP)].priority = true
 	sim.s.sites[site(sim,WEST)].priority = true
 
+# The nearest legal plot can put a planned fort on the far side of the
+# island. Send a party from whichever garrison reaches its destination, the
+# one with the most volunteers first. Returns -1 while none is ready.
+static func base(sim, location: int, people:=0) -> int:
+	var best:=-1
+	var most:=-1
+	for post in Atlas.posts(sim,location):
+		if not Watch.incoming(sim.s,post).is_empty():continue
+		var ready:=Party.volunteers(sim.s,post).size()
+		if ready<people or ready<=most:continue
+		best=post
+		most=ready
+	return best
+
 static func order(sim, index: int) -> bool:
 	var journal: Array = sim.s.landmarks.keys()
 	var task: Array = JOURNEYS[index]
 	var location: int = journal[task[0]]
-	var post:=site(sim,task[1])
-	if sim.s.landmarks[location].found < 0 or post not in Atlas.posts(sim,location):
+	if Atlas.posts(sim,location).is_empty():
+		# No claim happened to come near: build what the Council suggests.
+		var idea:=Atlas.suggest(sim,location)
+		if idea and not idea.placed:
+			var verdict:String=sim.build(idea.cell,idea.kind)
+			assert(verdict=="",verdict)
+			sim.s.sites[idea.cell].priority=true
 		return false
-	if Party.volunteers(sim.s,post).size() < task[3]:
+	if sim.s.landmarks[location].found < 0:
 		return false
-	var reason := Party.begin(sim,location,post,task[2],task[3])
+	var post:=base(sim,location,task[2])
+	if post<0:return false
+	var reason := Party.begin(sim,location,post,task[1],task[2])
 	assert(reason.is_empty(),reason)
 	sim.s.sites[post].priority = true
 	return true

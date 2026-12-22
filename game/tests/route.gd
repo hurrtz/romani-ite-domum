@@ -12,7 +12,7 @@ const ORDERS := [
 	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer"],
 	["fold","loom","ranch","butcher","tanner","stable","saltern"],
 	["saltern","sandpit","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
-	["wharf","mine","kiln","foundry","pan","mint","ranch","butcher","tanner","brew","apiary","smith","barracks"]
+	["wharf","farm","farm","mine","hunter","kiln","foundry","pan","mint","ranch","butcher","tanner","brew","apiary","smith","barracks"]
 ]
 var stops := []
 var armoury:=["armourer","swordsmith","shieldmaker","cordwainer"]
@@ -31,7 +31,8 @@ static func reserved(sim, cell: int, kind: String, shore:=true) -> bool:
 	# Keep both ends of the passage to the eastern shore open.
 	# A shieldmaker across its far end strands the last delegation.
 	if sim.s.campaign.port==4 and cell in [G.at(3,4),G.at(1,7)]:return true
-	if kind in Sim.Book.COASTAL or not shore:return false
+	# The light may stand anywhere now, but this is the shore kept for it.
+	if kind in Sim.Book.COASTAL or kind=="light" or not shore:return false
 	# Keep the shore for the quay, the light and the salt pans: no inland
 	# workshop on a seaside plot or beside a free one.
 	if Sim.Lots.seaside(sim.s,cell):return true
@@ -51,6 +52,9 @@ static func spot(sim, kind: String, shore:=true) -> Array:
 		if reserved(sim,cell,kind,shore):continue
 		if sim.can_build(cell,kind,false)!="":
 			continue
+		# A gold washer wants granite nearby and a beekeeper trees.
+		var wanted:String=Sim.Book.NEAR_WORK.get(kind,"")
+		if wanted and not G.within(cell,3).any(func(n):return sim.s.land.get(n)==wanted):continue
 		var route: Array = sim.spur(cell)
 		var flag: int=Shift.branch(sim,cell) if route.is_empty() else -1
 		if route.is_empty() and flag<0: continue
@@ -85,7 +89,7 @@ static func place(sim, kind: String, wait:=false, shore:=true) -> int:
 # reach does not depend on size, so one sentry in a watch post (a picket
 # where no medium plot is left) claims the most land per guard. Raise it
 # where it claims the most open land and wait until it is manned.
-func expand(sim, toward:=-1) -> bool:
+func expand(sim, toward:=-1, shore:=true) -> bool:
 	var s:Dictionary=sim.s
 	if outpost>=0 and s.sites.has(outpost):
 		if not Sim.Garrison.roster(s,outpost):return true
@@ -105,7 +109,7 @@ func expand(sim, toward:=-1) -> bool:
 	var stop:=-1
 	var kind:=""
 	for cell in sim.open_land:
-		if reserved(sim,cell,"picket",coast(sim)):continue
+		if reserved(sim,cell,"picket",shore and coast(sim)):continue
 		for k in ["post","picket"]:
 			if sim.can_build(cell,k,false)!="":continue
 			var route: Array = sim.spur(cell)
@@ -133,27 +137,34 @@ func expand(sim, toward:=-1) -> bool:
 # The shore stays reserved while a coastal building is still to come.
 func coast(sim) -> bool:
 	if waiting.any(func(kind):return kind in Sim.Book.COASTAL):return true
-	return sim.s.campaign.port in [0,4] and sim.of_kind("light")<0
+	match int(sim.s.campaign.port):
+		0:return sim.of_kind("light")<0
+		# The last island ends at a shipyard.
+		4:return sim.of_kind("yard")<0
+	return false
 
 # Place the waiting orders that now fit. Otherwise claim more land.
 func catch_up(sim) -> void:
-	while waiting:
-		if place(sim,waiting.front(),true,coast(sim))<0:break
-		waiting.pop_front()
+	if sim.s.tick%50>=10:return
+	# One order that needs a large plot must not hold up the smaller ones.
+	for kind in waiting.duplicate():
+		if place(sim,kind,true,coast(sim))>=0:waiting.erase(kind)
 	settle(sim)
 	var far:=stops.filter(func(stop):return stop[1]<0)
 	if far:
 		expand(sim,far.front()[0])
-	elif waiting:
-		expand(sim)
+	elif waiting and not expand(sim) and spare_shore(sim) and not expand(sim,-1,false):
+		# Nothing is left to claim. Give up one of the plots by the sea.
+		for kind in waiting.duplicate():
+			if place(sim,kind,true,false)<0:continue
+			waiting.erase(kind)
+			break
 
-# A mined-out seam gets a successor on the nearest open one.
-func renew(sim) -> void:
-	if sim.s.tick%500!=1 or sim.of_kind("mine")<0:return
-	for cell in sim.s.sites:
-		var b:Dictionary=sim.s.sites[cell]
-		if b.kind=="mine" and (not b.ready or sim.Geology.left(sim.s,cell)>0):return
-	place(sim,"mine",true)
+# Enough free plots for the light and the shipyard, and one to give away?
+func spare_shore(sim) -> bool:
+	# The light and the yard have conditions of their own before they may be
+	# built. A sawmill has the size and none of them.
+	return sim.open_land.keys().filter(func(cell):return Sim.Lots.seaside(sim.s,cell) and sim.can_build(cell,"saw",false)=="").size()>=4
 
 # Build the garrison the Council suggests for each landmark once the
 # border comes within its reach. Until then the stop waits (site -1).
@@ -194,13 +205,12 @@ func plan(sim) -> void:
 func command(sim) -> void:
 	var s: Dictionary = sim.s
 	Layout.steward(sim)
-	renew(sim)
 	catch_up(sim)
 	# After the last treaty stop supplying the barracks. Leave the grain
 	# for bread and barter, and the remaining timber for the shipyard.
 	if s.campaign.port==4 and s.has("united_tick"):
 		for kind in ["brew","ranch","kiln"]:
-			s.sites[sim.of_kind(kind)].paused=true
+			if sim.of_kind(kind)>=0:s.sites[sim.of_kind(kind)].paused=true
 	# Once the foundry and the shipwright compete for the last timber,
 	# use the same grain-for-logs trade available at the founding Hall.
 	if s.campaign.port==4 and s.tick>6000 and s.tick%100<10 and sim.available(G.HOME,"log")<3 and sim.available(G.HOME,"grain")>=10:

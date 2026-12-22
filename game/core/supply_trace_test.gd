@@ -118,6 +118,11 @@ func _init() -> void:
 	s.sites[nearby].stocking="hide"
 	s.sites[nearby].stock.hide=3
 	assert(last(oven,"hide").cell==nearby and last(oven,"hide").units==3)
+	# A source still under construction leads on to its missing materials.
+	s.sites[mill].paused=true
+	town.put(nearby,"butcher",false)
+	var steps:=Trace.follow(town,oven,"hide")
+	assert(steps.any(func(step):return step.state=="build" and step.cell==nearby),str(steps))
 	real_orders()
 	print("PASS tracing delays, source choice, forest, game, alternative supplies, incoming parcels and no change to dispatch")
 	quit()
@@ -129,7 +134,7 @@ func real_orders() -> void:
 	var partial := false
 	# Watch the supply chain until its first operating workshop needs
 	# inputs. One Hall door changes how quickly the district can open.
-	var states:=["free","pickup","moving","working","supply","build"]
+	var states:=["free","pickup","moving","working","supply"]
 	for i in 10000:
 		town.advance()
 		if i%23:

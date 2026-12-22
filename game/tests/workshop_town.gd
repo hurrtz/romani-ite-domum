@@ -170,21 +170,41 @@ static func develop(town, lots: Array) -> void:
 # makes. Otherwise the surplus fills the roads and the flags on the way.
 static func steward(town) -> void:
 	var s:Dictionary=town.s
-	if s.tick%100!=1:return
+	# Claiming land advances the clock by any number of ticks, so go by the
+	# time of the last round and not by a fixed beat.
+	if s.tick<town.get_meta("next_round",0):return
+	town.set_meta("next_round",s.tick+100)
 	var resting:Dictionary=town.get_meta("resting",{})
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
 		if not b.ready or not town.Book.RECIPES.has(b.kind):continue
+		# Toolmakers have no fixed product and make only what is missing.
+		if town.Book.products(b.kind).is_empty():continue
 		var least:=9999
 		for good in town.Book.products(b.kind):
 			least=mini(least,town.available(G.HOME,good) if town.Book.GOODS.has(good) else 0)
-		if not b.paused and least>=30:
+		# Goals count what a workshop makes, so let it make a dozen first.
+		if not b.paused and least>=30 and b.output>=12:
 			b.paused=true
 			resting[cell]=true
 		elif resting.has(cell) and least<15:
 			b.paused=false
 			resting.erase(cell)
 	town.set_meta("resting",resting)
+	reopen(town)
+
+# A seam holds a dozen loads or so. Once it is worked out the player opens
+# the next one, or the whole metal branch stands still.
+static func reopen(town) -> void:
+	var s:Dictionary=town.s
+	if town.of_kind("mine")<0:return
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind=="mine" and (not b.ready or town.Geology.left(s,cell)>0):return
+	var next:=Shift.seam(town,"mine")
+	if next<0 or not Shift.reach(town,next):return
+	var why:String=town.build(next,"mine")
+	assert(why=="",why)
 
 static func tools(town, _guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s

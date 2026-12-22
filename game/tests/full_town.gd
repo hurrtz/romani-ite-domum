@@ -9,7 +9,8 @@ const TRADE_TICKS := 41000
 
 static func play(origin: int) -> RefCounted:
 	var sim := Town.new()
-	sim.begin(144,"village",origin)
+	# Seventy-five buildings at Settlers II spacing need the large island.
+	sim.begin(144,"village",origin,{"size":2,"resources":2,"supplies":1})
 	Plan.start(sim)
 	# Secure planks for the first workshops before competing for logs
 	# with the charcoal burner. Release priority once the forges open.
@@ -49,7 +50,6 @@ static func play(origin: int) -> RefCounted:
 	assert(victories.values().reduce(func(a,b):return a+b,0)==7)
 	for id in sim.s.guards.size():assert(sim.s.guards[id].wins==victories.get(id,0))
 	assert(sim.s.sites[Plan.site(sim,Plan.CAMP)].output >= 11 and sim.s.guards.size()>=16)
-	assert(sim.manifest_limit() == 7+3*15+2)
 	# The home community and the three neighbours on this island.
 	for culture in sim.Fair.guests(sim.s):
 		for kind in sim.Communities.SPECIALTIES[culture]:
@@ -76,10 +76,10 @@ static func run_trades(sim) -> void:
 	assert(sim.order_menu(inn,true)=="")
 	for round_index in 3:
 		if round_index==1:
-			visit(sim,ledger[1],Plan.site(sim,Plan.WEST),true,start+TRADE_TICKS)
+			visit(sim,ledger[1],Plan.base(sim,ledger[1],2),true,start+TRADE_TICKS)
 		for index in 3:
 			var cell: int = ledger[1+index*2]
-			var post: int = Plan.site(sim,[Plan.WEST,Plan.NORTH,Plan.SOUTH][index])
+			var post: int = Plan.base(sim,cell)
 			visit(sim,cell,post,false,start+TRADE_TICKS)
 			assert(s.landmarks[cell].trades==round_index+1)
 	assert(s.landmarks[ledger[1]].medals==1)

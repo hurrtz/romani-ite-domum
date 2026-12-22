@@ -56,7 +56,7 @@ func run() -> void:
 		sim.advance()
 		if i%10==0:
 			Plan.expand(sim)
-			if Atlas.posts(sim,sim.s.landmarks.keys()[0]).has(Plan.WEST) and sim.s.landmarks.values().all(func(e):return e.found>=0):
+			if not sim.Garrison.roster(sim.s,Plan.site(sim,Plan.WEST)).is_empty() and Plan.base(sim,sim.s.landmarks.keys()[0])>=0 and sim.s.carriers.any(func(c):return c.mule) and sim.s.landmarks.values().all(func(e):return e.found>=0):
 				break
 	game.act("chart")
 	await frame("demand")
@@ -73,10 +73,12 @@ func run() -> void:
 	press(KEY_M)
 	await frame("back")
 	hit("layer/3")
-	select(Plan.WEST)
+	# The fort stands on the nearest legal plot, not at its planned address.
+	var west:=Plan.site(sim,Plan.WEST)
+	select(west)
 	await frame("border")
 	hit("staffing")
-	assert(game.modal=="garrison" and game.selected==Plan.WEST)
+	assert(game.modal=="garrison" and game.selected==west)
 	hit("close")
 	press(KEY_M)
 	await frame("frontier")

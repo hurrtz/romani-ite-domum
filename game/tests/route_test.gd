@@ -31,6 +31,8 @@ func run(index: int, culture: int) -> void:
 			assert(disk.valid(entry))
 			var copy := Sim.new()
 			copy.restore(bytes_to_var(var_to_bytes(sim.s)))
+			# The scripted player still knows which workshops were sent to rest.
+			for note in ["resting","next_round"]:copy.set_meta(note,sim.get_meta(note))
 			sim=copy
 		if sim.s.campaign.done>0:
 			break
