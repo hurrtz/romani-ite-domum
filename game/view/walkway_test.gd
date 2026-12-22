@@ -64,11 +64,13 @@ func travellers(town, fraction:float) -> void:
 	var s:Dictionary=town.s
 	for p in s.people.values()+s.mules:
 		if p.path.is_empty() or p.since>s.tick:continue
-		var pace:=1.7 if Errands.Residents.is_mule(p) else Errands.Residents.PACE
+		# One Settlers II pace for people and donkeys alike.
+		var pace:=Errands.Residents.PACE
 		var u:=Errands.Residents.distance(s,p,fraction,pace)
 		var foot:=Errands.locate(s,p,fraction)
 		phases[p.phase]=true
-		if p.home!=G.HOME and p.duty!="flag" and p.site in [p.path.front(),p.path.back()]:
+		# Everybody lives in a Hall; a worker's walk ends in his yard.
+		if p.duty!="flag" and p.site!=G.HOME and p.site in [p.path.front(),p.path.back()]:
 			var d:float=u if p.site==p.path.front() else p.path.size()-1-u
 			if d<.86:
 				var station:=Errands.station(s,p)
@@ -115,8 +117,9 @@ func _init() -> void:
 				Lens.turn=turn
 				travellers(town,(tick%9)/18.)
 				travellers(town,.5+(tick%9)/18.)
-		assert(town.Garrison.roster(town.s,plot).size()==2)
-	assert(phases.has_all(["fetch","out","post","back"]))
+		assert(town.Garrison.roster(town.s,plot).size()==town.Book.GARRISONS.post.capacity)
+	# A new tool is collected inside the Hall; nobody walks to fetch one.
+	assert(phases.has_all(["out","post","back"]))
 	assert(steps>14000 and roadside>1000 and yards>100 and guards>160,str([steps,roadside,yards,guards]))
 	assert(lent==0) # Each street keeps its own Hall carrier.
 	print("PASS %d street positions within %.1f pixels, %d roadside steps within %.1f, %d of them setting out from a road just left, %d yard steps, %d guard steps and all six gate directions"%[steps,widest,roadside,verge,lent,yards,guards])
