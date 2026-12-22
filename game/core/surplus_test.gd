@@ -25,14 +25,14 @@ func orders() -> void:
 	var mut: String=Sale.list_goods(town,G.HOME,"wool",8)
 	assert(mut and Sale.list_goods(town,stall,"unknown",8) and Sale.list_goods(town,stall,"water",-1))
 	assert(Sale.list_goods(town,stall,"board",8)=="")
-	# A fishing hut needs three planks. Even with the exchange marked first
+	# A fishing hut needs two planks. Even with the exchange marked first
 	# during construction, workshop and building requests take priority.
 	b.priority=true
 	s.sites[G.HOME].stock={"board":10}
 	assert(town.build(second,"pier")=="")
 	town.dispatch()
-	assert(not b.sale.pair and town.incoming(second,"board")==3)
-	assert(town.available(G.HOME,"board")==7)
+	assert(not b.sale.pair and town.incoming(second,"board")==2)
+	assert(town.available(G.HOME,"board")==8)
 	for i in 200:
 		town.advance()
 	assert(not b.sale.pair)

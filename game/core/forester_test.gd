@@ -16,7 +16,7 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var spot := G.at(-2,1)
 	var other := G.at(-3,-2)
-	sim.s.sites[G.HOME].stock.clear()
+	sim.s.sites[G.HOME].stock={"board":2}
 	for tree in sim.s.land:
 		if sim.s.land[tree]=="tree":
 			sim.s.land[tree]=""
@@ -93,6 +93,7 @@ func _init() -> void:
 			if sim.can_build(n,"lodge")=="":
 				other=n
 				break
+	sim.s.sites[G.HOME].stock.board=2
 	assert(sim.build(other,"lodge")=="")
 	for i in 1500:
 		sim.advance()

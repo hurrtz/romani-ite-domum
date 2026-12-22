@@ -55,6 +55,8 @@ static func spot(sim, kind: String, shore:=true) -> Array:
 		# A gold washer wants granite nearby and a beekeeper trees.
 		var wanted:String=Sim.Book.NEAR_WORK.get(kind,"")
 		if wanted and not G.within(cell,3).any(func(n):return sim.s.land.get(n)==wanted):continue
+		# Salt pans work only near the coast.
+		if Sim.Book.SHORE_WORK.has(kind) and not Sim.Fishery.shore(sim.s,cell,Sim.Book.SHORE_WORK[kind]-1):continue
 		var route: Array = sim.spur(cell)
 		var flag: int=Shift.branch(sim,cell) if route.is_empty() else -1
 		if route.is_empty() and flag<0: continue

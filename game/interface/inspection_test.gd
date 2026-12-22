@@ -40,7 +40,7 @@ func run() -> void:
 		for good in Book.SHELVES[shelf]:
 			assert(control("stock/"+good))
 	var plot := G.at(3,6)
-	assert(sim.build(plot,"citadel")=="")
+	assert(sim.build(plot,"quartermaster")=="")
 	game.act("inspect/"+str(plot))
 	var active := false
 	for i in 550:

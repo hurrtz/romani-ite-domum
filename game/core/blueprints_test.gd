@@ -80,6 +80,7 @@ func _init() -> void:
 	Modest.shrink(sim,true)
 	var plot := G.at(-2,2)
 	assert(sim.build(plot,"well",false)=="")
+	sim.s.sites[G.HOME].stock.board=1
 	var site: Dictionary = sim.s.sites[plot]
 	for i in 50:
 		sim.advance()
@@ -90,13 +91,14 @@ func _init() -> void:
 	assert(disk.valid(record))
 	sim.restore(record.state)
 	site = sim.s.sites[plot]
-	assert(Shift.until(sim,func():return sim.missing(plot)=={"stone":2}))
+	# One of its two planks is not to be had yet.
+	assert(Shift.until(sim,func():return sim.missing(plot)=={"board":1}))
 	for i in 100:
 		sim.advance()
 	assert(site.progress==0.0 and not site.ready)
-	site.stock.stone = 2
+	site.stock.board = 2
 	assert(Shift.until(sim,func():return site.ready))
-	assert(site.ready and site.stock.stone==0)
+	assert(site.ready and site.stock.board==0)
 	# A cut-off supply chain does not block shovel work. Pause and a
 	# save preserve time.
 	sim.begin(144,"shore")

@@ -96,7 +96,8 @@ func timber() -> void:
 		var town:=Sim.new()
 		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
 		Modest.shrink(town,true)
-		assert(town.s.sites[G.HOME].stock.is_empty() and not town.s.has("shells"))
+		# Planks and stones for the first four buildings and nothing else.
+		assert(town.s.sites[G.HOME].stock=={"board":8,"stone":2} and not town.s.has("shells"))
 		var forester:=-1
 		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:
 			var cell:=place(town,order[2],order[0],order[1])
@@ -104,7 +105,7 @@ func timber() -> void:
 		for tick in 3600:
 			town.advance()
 			if town.s.made.get("board",0)>0:break
-		assert(town.s.made.get("board",0)==2 and town.s.made.log>=5 and town.s.made.stone>=1)
+		assert(town.s.made.get("board",0)==2 and town.s.made.log>=1)
 		assert(town.s.sites[forester].ready and not town.s.has("shells"))
 
 func _init() -> void:

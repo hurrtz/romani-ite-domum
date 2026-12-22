@@ -490,7 +490,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):
-		return "Staff a watch post to reach this plot"
+		return "Staff a guardhouse to reach this plot"
 	if border.has(cell):
 		return "Border stones stand here"
 	if Landmarks.blocks(s,cell):

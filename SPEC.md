@@ -67,7 +67,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 | Territory | Land available for building, extended by staffed garrisons |
 | Charter | Seven milestones guiding development through the lighthouse |
 | Barter | Exchange a stated quantity of uncommitted goods for supplies |
-| Picket | The smallest garrison, with room for one sentry |
+| Barracks, guardhouse, watchtower, fortress | The four garrisons of Settlers II, for 2, 3, 6 and 9 soldiers. The code calls them picket, post, fort and citadel |
+| Drill hall | Trains recruits for the watch. The code calls it barracks |
 | Gullhaven | The independent settlement competing in the optional harbour race |
 
 ## Decisions
@@ -121,7 +122,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 - Give dirt paths worn tracks and soft edges. Lay individual stones in paved streets. Keep the two easy to distinguish on a slope and at crossings.
 - Free the plot when a woodcutter removes a tree. A forester chooses vacant ground, walks out and plants a sapling. Each granite outcrop gets visibly smaller as stone is removed and ultimately leaves a usable plot.
 - Show where mountain ground can be tested. Send a resident with the right tool to prospect it. The player learns the deposit in the field and can then build the matching mine. Keep that knowledge on the map.
-- Size the watch post and the other buildings around the people who use them. Check doors, thresholds, work clearances and military sight lines together. Keep the existing appearance of the townsfolk.
+- Size the guardhouse and the other buildings around the people who use them. Check doors, thresholds, work clearances and military sight lines together. Keep the existing appearance of the townsfolk.
 
 ## Building sites, scouting and the armoury
 
@@ -138,8 +139,8 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 - Build two local civic landmarks per community on special ground. Each needs its own materials, crew and road, and improves four related industries while open. Use original architecture and labels for each shore.
 - Reveal the country from the settlement, scouts and occupied scouting towers. Let people send a scout from a flag. Cover abandoned ground gradually as scouts move on or a tower is removed. Keep remembered terrain distinct from current knowledge.
 - **Decision · 2026-12-20.** Buildings and furniture require no separate nails or pegs. Both tool shops address missing tools, then raise the lowest available stocks continuously while supplied and unpaused. Preserve explicit orders. **Decision · 2026-12-22.** The owner dropped the recorded voices. The same lines remain as captions with the name or role of whoever says them.
-- Have the shield maker, swordsmith, armourer, shoemaker and bowyer supply the barracks. Keep furniture making and give wooden tools their own joinery. A soldier needs a shield, mail, headgear, boots and the selected weapon. Recruit swordsmen by default or choose bowmen at the barracks.
-- Keep one permanent instructor per operating barracks. Only a trained recruit becomes a soldier. Pair one bowman with one swordsman from the same garrison for simultaneous attacks. Allow the same support for the other side.
+- Have the shield maker, swordsmith, armourer, shoemaker and bowyer supply the drill hall. Keep furniture making and give wooden tools their own joinery. A soldier needs a shield, mail, headgear, boots and the selected weapon. Recruit swordsmen by default or choose bowmen at the drill hall.
+- Keep one permanent instructor per operating drill hall. Only a trained recruit becomes a soldier. Pair one bowman with one swordsman from the same garrison for simultaneous attacks. Allow the same support for the other side.
 - Run at normal speed with pause. Typing `winter` enables optional playtest controls. F7 lifts the fog. Option with 1 through 6 selects that speed multiplier. Each suitable visible Large or Special site beyond the border offers another Harbour Hall with its own starting inventory. Keep the option available after every landing.
 
 ## Equipment supply

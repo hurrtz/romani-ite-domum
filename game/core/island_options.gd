@@ -21,9 +21,9 @@ const VILLAGE := [
 	{"goods":{"board":30,"stone":18,"log":10,"bread":12,"cloth":4,"boat":12}}
 ]
 const SHORE := [
-	{"goods":{}},
-	{"goods":{"log":3,"bread":2,"boat":2}},
-	{"goods":{"log":6,"board":8,"stone":5,"bread":5,"boat":4}}
+	{"goods":{"board":8,"stone":2}},
+	{"goods":{"log":3,"board":12,"stone":4,"bread":2,"boat":2}},
+	{"goods":{"log":6,"board":18,"stone":7,"bread":5,"boat":4}}
 ]
 
 static func chart(s:Dictionary) -> int:

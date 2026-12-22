@@ -48,13 +48,13 @@ const SIZES := ["Occupied", "Small", "Medium", "Large", "Special"]
 # order of gameTypes/BuildingType.h): Hut = Small, House = Medium,
 # Castle = Large, mines on a mountain point = Small. Each kind takes the
 # size of its Settlers II counterpart; kinds without one follow the
-# nearest: gatherers and gardens Hut, indoor workshops House, livestock
+# nearest: gatherers Hut, indoor workshops and gardens House, livestock
 # and other large compounds Castle. Civic landmarks and the Hall keep
 # Special (Castle plus a fourth shoulder). Homes are left as they were.
 const SMALL_KINDS := [
 	"picket","post","lookout",                                  # barracks, guardhouse, lookout tower
 	"lodge","forester","quarry","pier","hunter","well",          # woodcutter, forester, quarry, fishery, hunter, well
-	"sandpit","claypit","reedbed","dyeplot","apiary","orchard","olive","pan","saltern",
+	"sandpit","claypit","reedbed","dyeplot","apiary","pan",
 	"mine","copperpit","house"]
 const MEDIUM_KINDS := [
 	"fort",                                                     # watchtower
@@ -63,7 +63,8 @@ const MEDIUM_KINDS := [
 	"smeltery","pantry","butcher","loom","potter","cheese","press","kitchen","pastryshop",
 	"papermill","inkworks","printer","bindery","dyer","tailor","loft","compassmaker","chartroom",
 	"joiner","saddler","oil","glassworks","barracks","quartermaster",
-	"factor","stall","market","inn","wharf","light","pavilion","court"]
+	"factor","stall","market","inn","wharf","light","pavilion","court",
+	"orchard","olive","saltern"]                                # gardens and pans as broad as a workshop
 const LARGE_KINDS := [
 	"citadel",                                                  # fortress
 	"farm","ranch","stable","kiln",                             # farm, pig farm, donkey breeder, charburner

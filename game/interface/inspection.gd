@@ -304,7 +304,7 @@ static func training(on,b:Dictionary,p:Vector2,rows:Array) -> void:
 	if rows.is_empty():on.lines("All guard places are filled. Build another home to resume training.",p.x+3,p.y+66,316,15,on.FAINT,21)
 	on.write("Trained here   %d"%b.output,p.x+4,p.y+150,15,on.IVORY,on.heavy)
 	if not on.game.watching:
-		on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a picket, watch post, fort or citadel near your border","shield",15)
+		on.button(Rect2(p+Vector2(151,126),Vector2(175,36)),"Expand borders","palette/Watch",false,"Staff a barracks, guardhouse, watchtower or fortress near your border","shield",15)
 
 static func local(on, cell: int, p: Vector2) -> void:
 	var sim = on.sim

@@ -50,7 +50,7 @@ func _init() -> void:
 	# Nobody lives in homes, so nobody sits down to supper.
 	assert(v.s.made.bread >= 4 and v.s.eaten == 0)
 	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
-	assert(v.total_stock().log == logs + v.s.made.log - 2 - v.s.made.board / 2)
+	assert(v.total_stock().log == logs + v.s.made.log - v.s.made.board / 2)
 	assert(v.total_stock().stone == blocks + v.s.made.stone - 6)
 	assert(v.s.history.size()==36)
 	for i in 80: v.advance()

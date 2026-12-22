@@ -118,7 +118,7 @@ func run() -> void:
 	await hit_command("inspect/"+str(game.sim.of_kind("farm")))
 	assert(game.selected == game.sim.of_kind("farm") and game.modal == "")
 	await hit_command("ledger")
-	await hit_command("stock/log")
+	await hit_command("stock/board")
 	assert(game.allocation.requests.size() == 1)
 	assert(game.allocation.requests[0].cell == cell)
 	await hit_command("inspect/"+str(cell))

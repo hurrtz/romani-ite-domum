@@ -163,7 +163,7 @@ func commission(cell: int, index: int, repeat_order: bool) -> String:
 func train_as(cell:int,weapon:String) -> String:
 	var b:Dictionary=s.sites.get(cell,{})
 	if b.get("kind")!="barracks" or not b.ready or b.closing or weapon not in Book.WEAPONS:
-		return "Choose a working barracks and a weapon"
+		return "Choose a working drill hall and a weapon"
 	# Once the resident leaves home, changing the order only affects
 	# the following class. Never swap equipment during a drill.
 	if b.progress>0 or b.get("crew",[]).size()==2:

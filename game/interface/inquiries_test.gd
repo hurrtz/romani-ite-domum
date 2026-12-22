@@ -27,7 +27,7 @@ func run() -> void:
 	start()
 	var town=game.sim
 	var fort:=G.at(3,6)
-	assert(town.build(fort,"citadel")=="")
+	assert(town.build(fort,"quartermaster")=="")
 	game.act("inspect/"+str(fort))
 	var s: Dictionary=town.s
 	for i in 550:
@@ -89,7 +89,7 @@ func run() -> void:
 		b.stock.clear()
 	# Every site stands at a free point beside a flag of the prepared village.
 	var keep:=G.at(1,3)
-	town.put(keep,"citadel",false)
+	town.put(keep,"quartermaster",false)
 	town.put(G.at(3,4),"foundry",true)
 	# Settlers II: a mine stands on mountain ground, here south-west.
 	var mine:=G.at(-3,5)
@@ -119,7 +119,7 @@ func run() -> void:
 	town.begin(144,"race")
 	game.act("visit")
 	assert(game.shown()==town.rival)
-	assert(town.rival.build(fort,"citadel")=="")
+	assert(town.rival.build(fort,"quartermaster")=="")
 	game.act("inspect/"+str(fort))
 	press(KEY_K)
 	await frame("visit")

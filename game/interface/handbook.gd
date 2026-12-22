@@ -54,8 +54,8 @@ const LESSONS := [
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Trade other goods at the Hall."]
 	],
 	[
-		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
-		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The barracks trains one more for every full set of gear. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
+		["fort","shield","Send the first sentry","Connect a barracks (2 guards), guardhouse (3), watchtower (6) or fortress (9) by road. Guards march from the Hall. The first arrival claims the whole marked area."],
+		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The drill hall trains one more for every full set of gear. An instructor stays there. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below the highest."]
 	],
 	[
@@ -157,7 +157,7 @@ static func links(game, page: int) -> Array:
 		5,6:
 			if game.watching:
 				return [["home","Back to my island","visit"]]
-			return [["shield","Watch post","choose/post"],["chest","Open Council","council"]]
+			return [["shield","Guardhouse","choose/post"],["chest","Open Council","council"]]
 		7: return [["cloth","Weave cloth","chain/cloth"],["chart","Island ledger","ledger"]]
 		8: return [["meal","Cook a meal","chain/meal"],["cider","Press cider","chain/cider"]]
 		9:

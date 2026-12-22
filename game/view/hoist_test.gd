@@ -18,7 +18,7 @@ func run() -> void:
 	var observed:={}
 	var largest:=0.0
 	# No terrace: Settlers II has no homes.
-	for kind in ["saw","factor","citadel","papermill","dyer","bindery","pavilion"]:
+	for kind in ["saw","factor","quartermaster","papermill","dyer","bindery","pavilion"]:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",observed.size()%4)
 		for home in sim.s.sites.values(): home.paused=true
@@ -91,18 +91,19 @@ func run() -> void:
 			if data.stores.time>.54 and not phases.has("high"+good):
 				await frame(tag+"-high")
 				phases["high"+good]=true
-				if kind=="citadel" and good=="iron":
+				if kind=="quartermaster" and good=="iron":
 					assert(sim.retire(cell)=="")
 					for tick in 2200:
 						sim.advance()
 						if not sim.s.sites.has(cell):break
 					assert(not sim.s.sites.has(cell) and sim.total_stock()==initial)
 					break
-		assert(kind=="citadel" or here.ready)
-		if kind!="citadel":
+		assert(kind=="quartermaster" or here.ready)
+		if kind!="quartermaster":
 			for good in bill:assert(phases.has(good) and phases.has("high"+good))
 	# Furniture was only in the terrace's bill, and homes cannot be built.
-	var lifted:=Assembly.ORDER.filter(func(good):return good!="furniture")
+	# No building takes logs, as in Settlers II.
+	var lifted:=Assembly.ORDER.filter(func(good):return good not in ["furniture","log"])
 	assert(largest<3.0 and observed.size()==lifted.size() and lifted.all(func(good):return observed.has(good)),str([largest,observed]))
 	print("PASS %d materials on the winch, %.2f px peak at 60 Hz. Exact suspended reload, full refund from the deck"%[observed.size(),largest])
 	await finish()

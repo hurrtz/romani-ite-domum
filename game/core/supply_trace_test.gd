@@ -31,7 +31,7 @@ func _init() -> void:
 		if town.can_build(plot,"citadel")=="":
 			fort=plot
 			break
-	assert(town.build(fort,"citadel")=="")
+	assert(town.build(fort,"quartermaster")=="")
 	assert(last(fort,"iron").state=="plan")
 	assert(last(fort,"iron").kind=="foundry")
 	# Settlers II puts no cap on goods under way: the Hall's boards are free.

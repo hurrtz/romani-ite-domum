@@ -81,7 +81,7 @@ const PORTS := [
 		"keepsake":"Skylark pennant",
 		"goals":[
 			["charter",7,"Finish the charter","book","charter","Your workshops can supply the early milestones. Build a trading quay and reserve a second stretch of shoreline for the light."],
-			["join",3,"Unite the four shores","treaty","council","Seek the three villages in Council. Move the watch or recruit at a barracks to reach each coast. Gifts and victories both count."],
+			["join",3,"Unite the four shores","treaty","council","Seek the three villages in Council. Move the watch or train at a drill hall to reach each coast. Gifts and victories both count."],
 			["ship",1,"Launch the Skylark","caravan","crossing","Finish the charter, extend your border to the outer coast and supply a shipyard. The Long Crossing can suggest a plot."]
 		]
 	}

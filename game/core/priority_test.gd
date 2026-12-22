@@ -14,8 +14,9 @@ func _init() -> void:
 	var plot:=G.at(-3,0)
 	var flag:=G.at(-3,1)
 	assert(town.pave(G.at(0,1),flag)=="")
-	assert(town.build(plot,"well")=="")
-	s.sites[G.HOME].stock={"log":2,"stone":2}
+	town.put(plot,"saw",false)
+	town.reindex()
+	s.sites[G.HOME].stock={"board":2,"stone":2}
 	town.prioritize("stone")
 	town.dispatch()
 	assert(s.freight.size()==4 and s.freight.values()[0].good=="stone")

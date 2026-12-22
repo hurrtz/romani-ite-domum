@@ -7,7 +7,8 @@ const G=Response.G
 const Book=Response.Book
 const Calendar=preload("calendar.gd")
 const Vision=preload("vision.gd")
-const COST:={"log":1,"board":4,"iron":1}
+# The Settlers II catapult (RttR gameData/BuildingConsts.h:20).
+const COST:={"board":4,"stone":2}
 const BUILD:=60
 const REACH:=13.
 const RELOAD:=ceili(65.*Calendar.HZ/Calendar.REAL_SECONDS)
@@ -20,7 +21,7 @@ static func platform(b:Dictionary) -> bool:
 
 static func construct(town,post:int) -> String:
 	var b:Dictionary=town.s.sites.get(post,{})
-	if not platform(b) or b.has("engine"):return "Choose an unarmed fort or citadel"
+	if not platform(b) or b.has("engine"):return "Choose a watchtower or fortress without a catapult"
 	if not town.connected(post) or not Watch.present(town.s,post):return "Staff and connect this garrison first"
 	b.engine={"work":0,"ready":0}
 	return ""

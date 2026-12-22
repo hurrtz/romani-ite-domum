@@ -81,7 +81,7 @@ func garrison_panel() -> void:
 		write("Frontier",text_x,ty-38,19,GOLD,display)
 		var advice := "Gold marks land within reach. The first guard claims all of it, counted in steps. Keep a guard here to hold roads and buildings."
 		if b.kind=="picket":
-			advice = "Gold marks land claimed by the first sentry. You can send these guards into battle. An empty picket risks capture."
+			advice = "Gold marks land claimed by the first sentry. You can send these guards into battle. An empty barracks risks capture."
 		lines(advice,text_x,ty-10,307,15,IVORY,20)
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)
@@ -107,7 +107,7 @@ func garrison_panel() -> void:
 		write(EngineHouse.ready(sim,cell) if b.has("engine") else "Requires a stationed guard",right+24,top+350,14,FAINT)
 	else:
 		lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to %s."%Watch.highest(sim.s),right+22,top+293,276,15,FAINT,21)
-	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
+	button(Rect2(x+27,y+612,222,46),"Train recruits","recruit",false,"Find the drill hall or choose a site for one","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
 	button(Rect2(x+678,y+612,234,46),"Return to the island","close",true)
@@ -173,8 +173,8 @@ func council_panel() -> void:
 		rumour(panel.position,state)
 	else:
 		contact(panel.position,state,s.landmarks[state.cell])
-	button(Rect2(x+25,y+649,325,50),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
-	button(Rect2(x+372,y+649,303,50),"Build a watch post","choose/post",false,"Extend your border","home")
+	button(Rect2(x+25,y+649,325,50),"Train recruits","recruit",false,"Find the drill hall or choose a site for one","shield")
+	button(Rect2(x+372,y+649,303,50),"Build a guardhouse","choose/post",false,"Extend your border","home")
 	button(Rect2(x+690,y+649,336,50),"Return to the island","close",true)
 
 func rumour(p: Vector2, state) -> void:
@@ -196,9 +196,9 @@ func rumour(p: Vector2, state) -> void:
 	draw_circle(origin,8,INK)
 	draw_circle(origin,5,IVORY)
 	centered("Explore the "+Atlas.direction(cell).to_lower(),Rect2(x+20,y+250,614,36),24,IVORY,display)
-	lines("Bring this place inside your border by staffing a picket, watch post, fort or citadel. The first guard claims land on arrival.",x+50,y+319,558,17,IVORY,24)
+	lines("Bring this place inside your border by staffing a barracks, guardhouse, watchtower or fortress. The first guard claims land on arrival.",x+50,y+319,558,17,IVORY,24)
 	var hint := "No clear approach. Open a path or extend an existing claim."
-	var title := "Plan a watch post"
+	var title := "Plan a guardhouse"
 	if not state.suggestion.is_empty():
 		var plan: Dictionary = state.suggestion
 		hint = "%s   ·   %d guard%s needed" % [Book.NAMES[plan.kind],plan.staff,"" if plan.staff == 1 else "s"]
@@ -371,7 +371,7 @@ func relief_panel() -> void:
 		centered("Request guards in Staffing and ranks.",Rect2(x+26,y+390,450,42),16,FAINT)
 	if standby.is_empty():
 		Pen.house(self,"hall",Vector2(x+730,y+340),s.culture,1.15)
-		lines("No guards are waiting at the Hall. Recruit at the barracks or reduce the requested guard count at another post.",x+563,y+406,340,16,IVORY,22)
+		lines("No guards are waiting at the Hall. Train recruits at the drill hall or reduce the requested guard count at another post.",x+563,y+406,340,16,IVORY,22)
 	var issue := Watch.relief_issue(sim,game.selected,state.outgoing,state.reserve)
 	var instruction := issue
 	if issue=="":
@@ -380,7 +380,7 @@ func relief_panel() -> void:
 	plate(Rect2(x+26,y+565,928,46),INK)
 	centered(instruction,Rect2(x+26,y+565,928,46),17,MINT if issue=="" else GOLD)
 	button(Rect2(x+27,y+634,264,52),"Staffing and ranks","garrison")
-	button(Rect2(x+303,y+634,276,52),"Recruit at barracks","recruit",false,"","shield")
+	button(Rect2(x+303,y+634,276,52),"Train recruits","recruit",false,"","shield")
 	var confirm := Rect2(x+591,y+634,362,52)
 	if issue=="":
 		button(confirm,"Send replacement","relieve",true,"The current guard leaves only after relief arrives")
