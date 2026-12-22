@@ -10,8 +10,16 @@ func _init() -> void:
 	var sim := Sim.new()
 	for kind in Sim.Trades.JOBS:
 		sim.begin(144,"village")
-		var cell := G.at(-2,2)
-		sim.put(cell,kind,true)
+		# The sand pit and salt pans work only with a coast within seven
+		# points of their flag (Settlers II); the shipyard reaches eight.
+		var coast:bool=Sim.Book.SHORE_WORK.get(kind,8)<8
+		var cell := G.at(-1,-2) if coast else G.at(-2,2)
+		if coast:
+			# Order it for its door and street, then finish it at once.
+			assert(sim.build(cell,kind)=="")
+			sim.put(cell,kind,true,true,sim.s.sites[cell].facing)
+		else:
+			sim.put(cell,kind,true)
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
 		assert(not Staff.ready(b) and Staff.count(b)==0)
@@ -20,6 +28,12 @@ func _init() -> void:
 			assert(sim.Fair.request(sim,cell,sim.s.culture)=="")
 		if kind=="factor":
 			assert(sim.commission(cell,0,false)=="")
+		if kind=="barracks":
+			# The barracks trains only for an open bed: a finished fort
+			# asks for more soldiers than the Hall's four.
+			var fort:int=G.near(G.HOME,9.).filter(func(c):return sim.can_build(c,"fort")=="").front()
+			sim.put(fort,"fort",true)
+			sim.reindex()
 		if kind=="stall":
 			assert(sim.Surplus.list_goods(sim,cell,"hide",4)=="")
 			b.sale.pair=true
@@ -39,7 +53,9 @@ func _init() -> void:
 			sim.work(cell)
 			assert(b.progress==0 and b.output==0,kind)
 			Shift.step(sim)
-		assert(Staff.count(b)==expected.size() and pattern.size()==expected.size()+1,kind)
+		# Everybody walks from the Hall at one pace, so a crew may arrive
+		# together; work still waits for the last of them.
+		assert(Staff.count(b)==expected.size() and pattern.has(0) and pattern.has(expected.size()),kind)
 		for i in b.crew.size():
 			var p: Dictionary=sim.s.people[b.crew[i]]
 			assert(p.phase=="ready" and p.role==expected[i] and p.tool==Sim.Trades.KIT.get(p.role,""))
@@ -78,5 +94,5 @@ func _init() -> void:
 		assert(restored.s.people[id].phase=="back")
 	assert(Shift.until(restored,func():return not restored.s.sites.has(saw)))
 	assert(disk.valid({"version":Disk.VERSION,"state":restored.s,"center":Vector2.ZERO,"zoom":1.0}))
-	print("PASS %d operating teams, staggered hires, full tools, interrupted hiring and exact replay" % Sim.Trades.JOBS.size())
+	print("PASS %d operating teams, hires from the Hall, full tools, interrupted hiring and exact replay" % Sim.Trades.JOBS.size())
 	quit()
