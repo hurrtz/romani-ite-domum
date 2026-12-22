@@ -12,6 +12,9 @@ func _init() -> void:
 		var pair := Partner.meet(sim)
 		assert(Party.begin(sim,pair.cell,pair.post,"games",2)!="")
 		Partner.ally(sim,pair,method)
+		# Ranks come from coins alone: send a team that surely wins.
+		sim.s.sites[pair.post].coins=false
+		for g in sim.s.guards:g.rank=Watch.TOP
 		var declaration: Dictionary = pair.place.duplicate(true)
 		var before := sim.total_stock()
 		var sentry: Dictionary = sim.s.guards[3].duplicate()
@@ -23,11 +26,11 @@ func _init() -> void:
 			assert(host==pair.place.defence+mini(3,i)*2)
 			var crew := [2,0,1]
 			assert(Party.estimate(Party.strength(sim.s,crew),host)==1.0)
-			var earned: int = sim.s.guards[1].xp
+			var earned: int = sim.s.guards[1].get("medals",0)
 			var victories: int = sim.s.guards[1].wins
 			attend(sim,pair,crew)
 			assert(sim.s.report.result=="medal")
-			assert(sim.s.guards[1].xp==mini(Watch.MAX_XP,earned+2))
+			assert(sim.s.guards[1].medals==earned+1 and sim.s.guards[1].rank==Watch.TOP)
 			assert(sim.s.guards[1].wins==victories)
 			assert(sim.s.guards[3]==sentry)
 			assert(pair.place.games==i+1 and pair.place.medals==i+1)
@@ -46,6 +49,8 @@ func _init() -> void:
 		assert(not Town.Landmarks.valid(malformed))
 		# A lone, inexperienced guard cannot overcome the strongest hosts.
 		var lone := [3]
+		sim.s.guards[3].rank=0
+		sentry.rank=0
 		assert(Party.estimate(Party.strength(sim.s,lone),Party.opponent(pair.place,"games"))==0.0)
 		attend(sim,pair,lone)
 		# Only the entrance clock changes on coming home from a lost match.

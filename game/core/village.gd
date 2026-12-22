@@ -269,11 +269,12 @@ func refresh_land() -> void:
 		if s.land[cell] == "" and not border.has(cell) and Lots.flag_ground(s,cell) and not footprints.has(cell) and not G.occupied(s,cell) and not Landmarks.blocks(s,cell):
 			open_land[cell] = true
 
-# A sentry secures ground only when present at a connected post.
-# Use the same rule for map coverage and for flying the roof standard.
+# The first soldier inside claims the land, with or without a road to the
+# building (RttR buildings/nobMilitary.cpp:863). Use the same rule for map
+# coverage and for flying the roof standard.
 func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 	var b:Dictionary=s.sites[cell]
-	if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not connected(cell):
+	if b.has("captor") or not b.has("beds") or not b.ready or b.closing:
 		return 0
 	return staff if cell==change_cell else Garrison.roster(s,cell).size()
 

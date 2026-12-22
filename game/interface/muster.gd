@@ -69,7 +69,7 @@ static func draw(on) -> void:
 		var role: int = Pen.WATCH[Guard.identity(s,g)%Pen.WATCH.size()]
 		Pen.person(on,g.get("origin",s.culture),role,0,Pen.Pose.IDLE,0,at+Vector2(29,51),1.29)
 		on.write(Guard.full_name(s,g),at.x+64,at.y+25,17,on.IVORY,on.heavy)
-		on.write("%s   ·   %d XP"%[Guard.title(s,g),g.xp],at.x+64,at.y+46,14,on.FAINT)
+		on.write("%s   ·   %s"%[Guard.title(s,g),Book.numbered(g.wins,"win")],at.x+64,at.y+46,14,on.FAINT)
 		on.write(Party.unit(g),at.x+270,at.y+25,16,on.IVORY)
 		on.write(Book.NAMES[s.sites[g.station].kind]+" · "+Atlas.direction(g.station),at.x+270,at.y+46,13,on.FAINT)
 		on.write("Going" if going else "Staying",at.x+424,at.y+35,16,on.GOLD if going else on.FAINT,on.heavy)
@@ -99,12 +99,12 @@ static func draw(on) -> void:
 		Pen.icon(on,"meal",Vector2(col+20,top+216),29)
 		Pen.icon(on,"cider",Vector2(col+58,top+216),31)
 		on.write("1 meal and 1 cider",col+88,top+222,16,on.GOLD,on.heavy)
-		on.lines("Food is spent on departure. Win for a medal and 2 XP each up to %s."%Guard.highest(on.sim.s),col,top+260,326,16,on.IVORY,22)
+		on.lines("Food is spent on departure. Win for a medal each.",col,top+260,326,16,on.IVORY,22)
 	else:
 		var ours:=Party.support(s,crew)
 		var theirs:=Party.pairs(Party.defenders(e))
 		on.write("Sword & bow pairs     %d vs %d"%[ours,theirs],col,top+221,16,on.MINT,on.heavy)
-		on.lines("Pairs from the same post add 1 strength. Each post packs its own food. Victory earns 4 XP each.",col,top+249,325,15,on.IVORY,21)
+		on.lines("Pairs from the same post add 1 strength. Each post packs its own food. Coins raise ranks, not victories.",col,top+249,325,15,on.IVORY,21)
 	if roster.size()>=6:
 		Pen.miniature(on,"outpost",e.id-Atlas.CULTURE,Rect2(col,top+322,328,span-370),1.35)
 	on.button(Rect2(x+27,floor_y-71,303,46),"Back to council",back)

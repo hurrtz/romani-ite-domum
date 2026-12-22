@@ -45,6 +45,13 @@ func _init() -> void:
 	var frames:=0
 	var longest:=0.
 	for tick in 3200:
+		if tick==1600:
+			# One plank from a log: it takes longer until a road is busy
+			# enough for a donkey. Watch the second half from there on.
+			for wait in 9000:
+				if sim.rival.s.carriers.any(func(p):return p.mule):break
+				sim.advance()
+			view.trail.clear()
 		sim.advance()
 		var town=sim.rival
 		# Whoever was just called and has a whole step ahead of them.

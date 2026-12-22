@@ -45,13 +45,13 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 ## The watch
 
-**Decision · 2026-12-20.** Use military titles throughout the roster, relief and party screens. Show XP independently. Paid practice explains the shared coin and the number of people due for a promotion.
+**Decision · 2026-12-20.** Use military titles throughout the roster, relief and party screens. **Decision · 2026-12-22.** One stud per coin that raised a guard shows the rank at a glance. **Coins and ranks** shows the coins in store and the empty places, the time to the next promotion and a button that stops or accepts coins.
 
 At the drill hall, distinguish the instructor and active trainee, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the instructor and trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
 
 Select a completed barracks, guardhouse, watchtower or fortress and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to the drill hall, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a guardhouse and operates the controls through the scene.
 
-Choose **Change of watch** to exchange a guard on duty with someone waiting at the Hall. Show both names, origins and experience, with seven reserves per page. Confirm the pair before sending a replacement. Explain why an unavailable order must wait. Test the order, a full reserve, an empty reserve and an allied veteran in the [rotation walkthrough](rotation_test.gd).
+Choose **Change of watch** to exchange a guard on duty with someone waiting at the Hall. Show both names, origins, ranks and victories, with seven reserves per page. Confirm the pair before sending a replacement. Explain why an unavailable order must wait. Test the order, a full reserve, an empty reserve and an allied veteran in the [rotation walkthrough](rotation_test.gd).
 
 ## Council
 

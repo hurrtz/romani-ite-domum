@@ -39,29 +39,29 @@ const LESSONS := [
 		["stable","mule","Put donkeys to work","Traffic widens a busy road for one donkey beside the carrier, with one more ware. Paving only adds speed. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
-		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. Miners eat fish, meat or bread, one piece for every two loads of ore."],
+		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. The bakery also needs water. Miners eat fish, meat or bread, one piece for every load of ore."],
 		["pantry","ration","Pack for the frontier","A smokehouse packs three provisions from one cut of meat, one loaf and one ale. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","At a waiting site, press K to trace supplies and follow a load. Choose a good on the top bar for all stock and orders. Open its production map to see every ingredient."]
 	],
 	[
-		["brew","ale","Draw water and brew ale","A well supplies three buckets at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
+		["brew","ale","Draw water and brew ale","A well draws one bucket at a time. The brewery cooks grain and water into ale. When cattle farms and breweries compete for grain, add another wheat farm."],
 		["tanner","leather","Dry the hides","Cattle farms take water and grain. The butcher makes meat and a hide from each animal. The tannery soaks and stretches each hide into two pieces of leather. Supply the bootmaker and shield maker first or sell leather at the market."],
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
-		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One fish, cut of meat or loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
+		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One fish, cut of meat or loaf brings up one ore. A charcoal kiln burns logs for the foundry."],
 		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. Both fill shortages first, then raise the lowest stocks. Pause them to save materials."],
-		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Trade other goods at the Hall."]
+		["mint","coin","Strike coins","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for promotions or trade. Trade other goods at the Hall."]
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a barracks (2 guards), guardhouse (3), watchtower (6) or fortress (9) by road. Guards march from the Hall. The first arrival claims the whole marked area."],
 		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The drill hall trains one more for every full set of gear. An instructor stays there. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
-		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below the highest."]
+		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Coins go to every garrison by themselves. One promotes a guard of each rank below the highest."]
 	],
 	[
 		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. The founding Hall sends a carrier to recover a treasure. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
-		["citadel","shield","Or challenge a neighbour","Choose guards from nearby posts. Empty posts risk capture. A sword and bow from one post add 1 strength. Win three rounds to earn a rank and unlock the town’s crafts."]
+		["citadel","shield","Or challenge a neighbour","Choose guards from nearby posts. Empty posts risk capture. A sword and bow from one post add 1 strength. Win three rounds to unlock the town’s crafts."]
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],
@@ -76,12 +76,12 @@ const LESSONS := [
 	[
 		["outpost","treaty","Return to the village","After a treaty or a victory the village flies your flag. Lay a road to its flag and its people bring you goods. To visit, press E and select it. Keep a staffed post within reach."],
 		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare donkey. It returns with the agreed goods. Every village has three rotating orders."],
-		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
+		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal for each guard. After each of your first three wins the hosts send a stronger team."]
 	],
 	[
 		["forester","sapling","Start a grove","Foresters plant on free meadow within six points, anywhere not beside a building or on a road. Saplings take 42 seconds to grow."],
 		["hunter","tracks","Read the tracks","Choose Hunter’s hut under Food. Tracks mark game within nineteen points. Hunters stalk deer and hares and bring back the kill. One tree in twenty shelters animals that come out every few minutes."],
-		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer or a head of cattle two. Each gives one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
+		["tanner","hide","Put both goods to use","A hare, a deer or a head of cattle gives one cut of meat and one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
 		["joiner","furniture","Make furniture","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
@@ -89,7 +89,7 @@ const LESSONS := [
 		["hall","person","Raise helpers","Nobody lives in houses. Everybody lives in a Harbour Hall, which raises a new helper every few seconds while fewer than a hundred wait. A helper takes a new tool from the Hall to learn a trade and keeps it."]
 	],
 	[
-		["butcher","meat","Fill the larder","A hunter brings meat from the woods. For more, raise cattle on grain and water and send them to a butcher. Each animal gives two cuts of meat and a hide."],
+		["butcher","meat","Fill the larder","A hunter brings meat from the woods. For more, raise cattle on grain and water and send them to a butcher. Each animal gives a cut of meat and a hide."],
 		["oil","oil","Fill the jars","Find the olive grove and oil press under Harvest. Water the trees from a well. Press two loads of olives with one pot from the pottery for two jars of oil."],
 		["quartermaster","ration","Supply the expedition","Provisions are made of meat, bread and ale. A quartermaster turns three of each into ten provision packs. The smokehouse is cheaper to build and does the same in small batches."]
 	],

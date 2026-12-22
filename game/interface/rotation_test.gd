@@ -51,7 +51,7 @@ func run() -> void:
 		Watch.recruit(sim.s)
 	Watch.recruit(sim.s,G.HOME,[],1)
 	var ally: Dictionary = sim.s.guards.back()
-	ally.xp = 12
+	ally.rank = 3
 	ally.wins = 3
 	await frame("crowd")
 	hit("change")

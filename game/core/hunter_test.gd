@@ -111,8 +111,9 @@ func check_competition() -> void:
 	assert(not quarry.has("hunter") and sim.total_stock().meat==0)
 	assert(preload("../tests/shift.gd").until(sim,func():return Hunter.phase(right.hunt,right.progress)>=Hunter.Phase.HOME,350))
 	assert(sim.retire(two)=="")
-	assert(sim.s.made.hide==1 and sim.total_stock().hide==1 and disk.valid(record(sim)))
+	assert(sim.s.made.hide==1 and sim.total_stock().hide==0 and disk.valid(record(sim)))
 	for tick in 720:
 		sim.advance()
-	assert(sim.amount(G.HOME,"hide")==1 and not sim.s.wildlife.any(func(a):return a.has("hunter")))
+	# What the hunter had brought in burnt with the hut.
+	assert(sim.amount(G.HOME,"hide")==0 and not sim.s.wildlife.any(func(a):return a.has("hunter")))
 	assert(sim.of_kind("hunter")==-1 and disk.valid(record(sim)))

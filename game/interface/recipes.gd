@@ -111,7 +111,7 @@ func destinations(good: String) -> String:
 	if good in Book.BANQUET: list.append("banquets at the inn")
 	if preload("../core/fair.gd").EVENTS.any(func(e): return e.cost.has(good)): list.append("fair pavilion")
 	if good == "mule": list.append("busy roads")
-	if good == "coin": list.append("paid practice")
+	if good == "coin": list.append("promotions")
 	if good == "ration": list.append("expeditions")
 	if good in ["ration","meal","cider"]: list.append("friendly games")
 	if preload("../core/exchange.gd").uses(good): list.append("caravans")
@@ -251,7 +251,7 @@ func illustrate(on, area: Rect2, node: Dictionary) -> void:
 	var units: int = Book.products(kind)[good]
 	Pen.miniature(on,kind,on.sim.s.culture,Rect2(p+Vector2(4,4),Vector2(54,50)))
 	Pen.icon(on,good,p+Vector2(45,45),21)
-	var output := "1–2 Meat" if good=="meat" and kind=="hunter" else Book.quantity(good,units).capitalize()
+	var output := Book.quantity(good,units).capitalize()
 	on.write(output,p.x+63,p.y+26,text_size(on,output),on.IVORY,on.heavy)
 	on.write("%d free" % state.free,p.x+63,p.y+48,14,on.MINT if state.free else on.ORANGE)
 	var name: String = Book.NAMES[kind]

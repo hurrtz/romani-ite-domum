@@ -151,10 +151,12 @@ static func sails(on:CanvasItem,culture:int,side:int,point:Vector2,scale:float,t
 	elevation(on,culture,Approach.frame("sails"),Vector2.ZERO,1.,tint)
 	Frames.transform(on,Vector2.ZERO)
 
+# How far the sails turn for one sack of flour, a little under one round.
+const MILL_TURN:=6.2
 static func mill_angle(town, cell:int, alpha:float) -> float:
 	var b:Dictionary=town.s.sites[cell]
 	var extra:float=town.STEP*town.rate("mill")*alpha if town.producing(cell) else 0.
-	return fmod((b.output+(b.progress+extra)/town.work_seconds(b))*4.8,TAU)
+	return fmod((b.output+(b.progress+extra)/town.work_seconds(b))*MILL_TURN,TAU)
 
 static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scale := 1.0, tint := Color.WHITE, side:=0) -> void:
 	var flip:=reflected(culture,kind,side)

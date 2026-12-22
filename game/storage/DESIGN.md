@@ -40,7 +40,7 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 **Decision · 2026-12-20.** Store additional halls in the ordered `landings` list. Reject mixed fields, duplicate or unlisted Halls and a repeated founding plot. Check each local tool pickup, mule home and reserve route against the resulting roots on both islands.
 
-**Decision · 2026-12-20.** A guard’s `trained` count includes both old one-point drills and new rank drills. Track the latter as `rank_drills` (zero if absent). Add the extra three points per rank drill when validating XP. This preserves old drill counts, partial progress and the combined cap for wins and medals.
+**Decision · 2026-12-22.** A guard has a `rank` from 0 to 4 and counts `wins` and `medals` beside it. Save version 19 drops experience points and drills; the owner does not need older saves.
 
 **Decision · 2026-12-17.** Keep each household's dish in an optional array beside the current expiry times, in seat order. Empty slots have no known dish, including families already fed when loading an older file. Reject the wrong number of entries, inedible cargo or a table at an unfinished home. The food has already left the store.
 

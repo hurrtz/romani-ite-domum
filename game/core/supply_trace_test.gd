@@ -49,6 +49,7 @@ func _init() -> void:
 	assert(town.build(mine,"mine")=="")
 	s.sites[mine].ready=true
 	town.put(oven,"oven",true,true,-G.SIDE-1)
+	s.sites[oven].stock.water=1
 	town.put(mill,"mill",true,true,-G.SIDE)
 	town.reindex()
 	assert(town.connected(mine))

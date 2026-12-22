@@ -70,7 +70,6 @@ static func fight(town) -> void:
 	for id in (m.ours if ours else m.theirs):
 		var g:Dictionary=winner.s.guards[id]
 		g.wins+=1
-		g.xp=mini(Party.Watch.MAX_XP,g.xp+Party.Watch.RANK_STEP)
 	fall(loser)
 	town.notify("Gullhaven’s Hall fell" if ours else "Your Hall fell","won" if ours else "lost")
 

@@ -66,7 +66,8 @@ func _init() -> void:
 	assert(town.retire(site)=="")
 	assert(b.closing and not b.has("crew"))
 	assert(lead.phase=="back" and lead.path.back()==G.HOME and lead.return_hall==G.HOME)
-	assert(is_equal_approx(lead.position,route.size()-1-foot))
+	# The step through the door may already be left out of the walk.
+	assert(is_equal_approx(lead.position+route.size()-lead.path.size(),route.size()-1-foot))
 	var back:=snapshot(town)
 	for key in ["kind","position","path"]:
 		corrupt=back.duplicate(true)
@@ -82,7 +83,8 @@ func _init() -> void:
 		assert(s.people[id].duty!="build")
 	assert(Shift.until(town,func():return not s.sites.has(site),5400))
 	for good in Sim.Book.COST.citadel:
-		assert(town.amount(G.HOME,good)==Sim.Book.COST.citadel[good]+store[good])
+		# Nothing comes back from a building site, as in Settlers II.
+		assert(town.amount(G.HOME,good)==store[good],good)
 	var times:=[]
 	# The well takes a small plot near the Hall with its own short street.
 	site=G.at(-1,2)

@@ -35,7 +35,7 @@ static func refresh(town) -> void:
 		q.erase("reroute")
 		if not q.has("slot") or q.runner>=0:continue
 		var at:int=q.path[q.cursor]
-		var rest:=route(town,at,q.to,queues) if s.sites.has(q.to) and not s.sites[q.to].get("closing",false) else []
+		var rest:=route(town,at,q.to,queues) if welcome(s,q) else []
 		if rest.size()<2:
 			# No way to its goal any more: a warehouse takes it.
 			var halls:=G.hubs(s)
@@ -56,6 +56,12 @@ static func refresh(town) -> void:
 		if first_old!=first_new and queues.has(at):
 			queues[at][first_old]=queues[at].get(first_old,1)-1
 			queues[at][first_new]=queues[at].get(first_new,0)+1
+
+# Whether the building a ware is on its way to still takes it.
+static func welcome(s: Dictionary, q: Dictionary) -> bool:
+	if not s.sites.has(q.to):return false
+	var b: Dictionary=s.sites[q.to]
+	return not b.get("closing",false) and (q.good!="coin" or b.get("coins",true))
 
 static func cost(town, flag: int, lane: int, queues: Dictionary) -> float:
 	var s: Dictionary=town.s

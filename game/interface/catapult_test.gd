@@ -21,6 +21,7 @@ func run() -> void:
 	hit("catapult")
 	await frame("assemble")
 	hit("engine")
+	b.coins=false
 	assert(sim.needs(b)==Siege.COST and b.engine.work==0)
 	assert(Siege.construct(sim,post)!="")
 	sim.receive(b,Siege.COST)

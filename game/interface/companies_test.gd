@@ -40,14 +40,14 @@ func run() -> void:
 	assert(game.council.maximum()==6 and game.council.squad==4)
 	assert(game.council.exposed(s).is_empty())
 	var veteran:Dictionary=Watch.roster(s,keep).front()
-	veteran.xp=4
+	veteran.rank=1
 	hit("send")
 	await frame("rank-preference")
 	hit("recruits")
 	assert(game.council.selected().size()==4 and veteran.id not in game.council.selected())
 	hit("strongest")
 	assert(game.council.selected().size()==4 and game.council.selected().front()==veteran.id)
-	veteran.xp=0
+	veteran.rank=0
 	hit("review")
 	await frame("change-size")
 	for n in [1,3,4,6]:

@@ -25,7 +25,7 @@ static func march(town,camp:int) -> bool:
 	var s:Dictionary=town.s
 	var targets:=[]
 	for post in s.sites:
-		if exposed(s,post) and distance(camp,post)<=Party.REACH and town.connected(post):
+		if exposed(s,post) and distance(camp,post)<=Party.REACH:
 			targets.append(post)
 	targets.sort_custom(func(a,b):return distance(a,camp)<distance(b,camp))
 	for post in targets:
@@ -51,7 +51,7 @@ static func capture(town,post:int,camp:int) -> bool:
 	var b:Dictionary=s.sites[post]
 	b.captor=camp
 	b.seized={}
-	b.drill=0.
+	b.erase("promotion")
 	# Already reserved dispatches still belong to their original callers.
 	for good in b.stock:
 		var count:int=town.available(post,good)

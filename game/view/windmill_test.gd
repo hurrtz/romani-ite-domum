@@ -21,7 +21,7 @@ func run() -> void:
 			game.hidden_ui=true
 			game.selected=cell
 			var key:="%s-%s"%[nation,i]
-			for tick in 80:
+			for tick in 110:
 				if tick==29:
 					b.paused=true
 					for j in 10:
@@ -43,7 +43,7 @@ func run() -> void:
 				last=next
 				if b.output>0:break
 			assert(b.output==1 and not sim.producing(cell))
-			assert(is_equal_approx(last,4.8) and last==Pen.mill_angle(sim,cell,.93))
+			assert(is_equal_approx(last,Pen.MILL_TURN) and last==Pen.mill_angle(sim,cell,.93))
 			game.reset_tools()
 			if i==nation:
 				await frame(key+"-empty")

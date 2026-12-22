@@ -70,7 +70,6 @@ func _init() -> void:
 					var plan:Dictionary=town.rival.s.sites[cell]
 					if not town.s.sites.has(cell):
 						assert(town.build(cell,plan.kind,true,plan.facing)=="")
-					# The neighbour stops its well after the water milestone.
 					town.s.sites[cell].paused=plan.paused
 			if town.s.ribbon:
 				break

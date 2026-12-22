@@ -27,7 +27,7 @@ const Atlas=preload("../core/landmarks.gd")
 const March=preload("march.gd")
 
 static func enemy(s:Dictionary,camp:int) -> Dictionary:
-	return {"origin":s.landmarks[camp].id-Atlas.CULTURE,"xp":0}
+	return {"origin":s.landmarks[camp].id-Atlas.CULTURE,"rank":0}
 
 static func raider(s:Dictionary,alpha:float) -> Array:
 	var raid:Dictionary=s.raid
@@ -245,7 +245,7 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var cell: int = guards.front().station
 	var placard:=p+Vector2(0,depth)
 	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size(),cell])
-	var teaching: bool = b.train and on.model.available(cell,"coin")>0 and not Guard.committed(on.model.s,cell)
+	var teaching: bool = b.has("promotion")
 	var pupils:=Guard.pupils(on.model.s,cell) if teaching and not b.paused and on.model.connected(cell) else []
 	# Keep every position reserved during a mission or a training session.
 	var mission:Dictionary=on.model.s.mission

@@ -41,6 +41,13 @@ func _init() -> void:
 			bakery = cell
 			break
 	assert(bakery >= 0 and v.build(bakery, "oven") == "")
+	# Settlers II bakes with flour and water.
+	var spring := -1
+	for cell in G.near(bakery, 8.):
+		if v.can_build(cell, "well") == "":
+			spring = cell
+			break
+	assert(spring >= 0 and v.build(spring, "well") == "")
 	for i in range(3900):
 		v.advance()
 		if i % 10 == 0:
@@ -50,7 +57,7 @@ func _init() -> void:
 	# Nobody lives in homes, so nobody sits down to supper.
 	assert(v.s.made.bread >= 4 and v.s.eaten == 0)
 	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
-	assert(v.total_stock().log == logs + v.s.made.log - v.s.made.board / 2)
+	assert(v.total_stock().log == logs + v.s.made.log - v.s.made.board)
 	assert(v.total_stock().stone == blocks + v.s.made.stone - 6)
 	assert(v.s.history.size()==36)
 	for i in 80: v.advance()

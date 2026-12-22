@@ -75,7 +75,7 @@ func run() -> void:
 		b.ready = true
 		sim.Residents.settle(sim.s,cell)
 		if b.kind in Book.GARRISONS:
-			b.train = true
+			b.promotion = {"from":sim.s.tick,"at":sim.s.tick+50}
 		sim.reindex()
 		await frame(kind)
 		check(cell)

@@ -81,5 +81,37 @@ func _init() -> void:
 	hall.stock.coal+=1
 	town.dispatch()
 	assert(town.s.freight.values().back().to!=cells.back())
+	# Trades of our own take turns as well, or the nearest of two empty
+	# workshops would get every bolt.
+	town.s.sites[cells.back()].priority=false
+	var sewing := []
+	for row in [[-5,2,"tailor"],[3,2,"loft"]]:
+		var cell := G.at(row[0],row[1])
+		if town.can_build(cell,row[2],false)!="":
+			cell = -1
+			for plot in G.near(G.HOME,9.0):
+				if town.can_build(plot,row[2],false)=="" and town.spur(plot):
+					cell = plot
+					break
+		assert(cell>=0 and town.build(cell,row[2],true)=="")
+		town.s.sites[cell].ready=true
+		sewing.append(cell)
+	town.reindex()
+	assert(sewing.all(func(cell):return town.connected(cell)))
+	town.s.erase("shares")
+	var bolts := {}
+	for round_no in 8:
+		for cell in sewing:town.s.sites[cell].stock.dyed=0
+		var before: Dictionary = town.s.duplicate(true)
+		var next: int = town.client_for(town.front(G.HOME),"dyed")
+		assert(next in sewing and town.s==before,"Looking for a buyer must not use up a turn")
+		hall.stock.dyed=1
+		town.dispatch()
+		var last: int = town.s.freight.keys().filter(func(key):return town.s.freight[key].good=="dyed").back()
+		assert(town.s.freight[last].to==next)
+		bolts[next] = bolts.get(next,0)+1
+		town.s.freight.erase(last)
+		hall.stock.dyed=0
+	assert(bolts=={sewing[0]:4,sewing[1]:4},str(bolts))
 	print("PASS scarce charcoal is shared by the Settlers II weights, everybody fills up in the end and priority stays first")
 	quit()

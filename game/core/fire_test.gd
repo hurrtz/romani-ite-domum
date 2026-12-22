@@ -13,6 +13,12 @@ func _init() -> void:
 	var gate:=cell+G.SIDE
 	assert(sim.build(cell,"lodge",false,G.SIDE)=="")
 	assert(sim.retire(cell)=="" and not s.has("burns"))
+	# A building site leaves no fire either, however far it has come.
+	sim.put(cell,"lodge",false,true,G.SIDE)
+	s.sites[cell].progress=20.
+	sim.reindex()
+	assert(sim.retire(cell)=="" and not s.has("burns") and not s.sites.has(cell))
+	assert(Fire.CLEAR==616 and Fire.FLAMES==410)
 	sim.put(cell,"lodge",true,true,G.SIDE)
 	s.sites[cell].stock.log=4
 	sim.reindex()
@@ -36,7 +42,7 @@ func _init() -> void:
 		assert(not sim.open_land.has(cell))
 		sim.advance()
 		copy.advance()
-	assert(s==copy.s and not s.has("burns") and not s.markers.has(gate))
+	assert(s==copy.s and not s.has("burns") and s.markers.has(gate))
 	assert(sim.build(cell,"lodge",false,G.SIDE)=="")
-	print("PASS isolated stores burn, bare plans cancel, saved flames cool and release ground after exactly five minutes")
+	print("PASS stores burn, building sites leave no fire, the flag stays, saved flames cool and release ground after 185 seconds")
 	quit()

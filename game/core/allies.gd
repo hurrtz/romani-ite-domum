@@ -101,18 +101,18 @@ static func work(town,cell:int,e:Dictionary) -> void:
 	if e.get("craft",0)<PACE:
 		e.craft=e.get("craft",0)+1
 		return
-	if look and not outgoing(town,cell,next_good(e)).is_empty():
+	if look and not outgoing(town,cell,next_good(e),{}).is_empty():
 		e.errand={"leg":Leg.OUT,"good":next_good(e),"step":0,"span":ticks(cell,e),"lay":0}
 
 # The delivery the next good leaves for, or nothing while the flag is full
 # or nobody takes it.
-static func outgoing(town,cell:int,good:String) -> Dictionary:
+static func outgoing(town,cell:int,good:String,turn:Dictionary) -> Dictionary:
 	var s:Dictionary=town.s
 	if not linked(town,cell):return {}
 	var flag:int=cell+s.landmarks[cell].facing
 	var stores:=Relay.FlagStore.new(s)
 	if stores.count(flag)+stores.leaving(flag,cell)>=Relay.FlagStore.CAPACITY:return {}
-	var to:int=town.client_for(flag,good)
+	var to:int=town.client_for(flag,good,turn)
 	if to<0:return {}
 	var trip:Array=town.shipment(flag,to).path
 	if trip.size()<2:return {}
@@ -130,13 +130,15 @@ static func walk(town,cell:int,e:Dictionary) -> void:
 			if job.step<job.span:
 				job.step+=1
 				return
-			var order:=outgoing(town,cell,job.good) if ours(s,e) else {}
+			var turn:={}
+			var order:=outgoing(town,cell,job.good,turn) if ours(s,e) else {}
 			if order.is_empty():
 				job.leg=Leg.BACK
 				return
 			job.order=s.serial
 			s.freight[s.serial]=order
 			s.serial+=1
+			town.Shares.settle(s,turn)
 			order.cursor=1
 			Relay.FlagStore.put_down(s,order)
 			s.made[job.good]=s.made.get(job.good,0)+1

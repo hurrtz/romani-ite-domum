@@ -278,13 +278,18 @@ static func outfit(b:Dictionary) -> Dictionary:
 # the mine holds most of (RttR gameData/BuildingConsts.h:45-48).
 const MINER_FOOD := {"fish":1,"meat":1,"bread":1}
 
+# Settlers II makes one piece from one of each input, and its trades take
+# work + both waits of RttR gameData/JobConsts.cpp:19-37, at 20 game frames
+# in a real second and three real seconds in one of ours. Each piece adds
+# the walk to the flag and back (Batches.ERRAND). Trades of our own keep
+# the yields and times we gave them.
 const RECIPES := {
-	"shieldmaker":{"needs":{"board":1,"leather":1},"out":"buckler","units":3,"seconds":16},
-	"swordsmith":{"needs":{"iron":1,"coal":1},"out":"sword","units":3,"seconds":21},
+	"shieldmaker":{"needs":{"board":1,"leather":1},"out":"buckler","units":1,"seconds":19.6},
+	"swordsmith":{"needs":{"iron":1,"coal":1},"out":"sword","units":1,"seconds":19.6},
 	"armourer":{"needs":{"iron":1,"coal":1},"out":"mail","units":2,"also":{"helm":2},"seconds":24},
 	"cordwainer":{"needs":{"leather":1},"out":"boots","units":3,"seconds":14},
 	"bowyer":{"needs":{"board":1,"wool":1},"out":"longbow","units":3,"seconds":17},
-	"toolwright":{"needs":{"board":1},"tool":"rod","units":1,"seconds":13},
+	"toolwright":{"needs":{"board":1},"tool":"rod","units":1,"seconds":21.9},
 	"reedbed":{"needs":{"water":1},"out":"reeds","units":3,"seconds":16},
 	"papermill":{"needs":{"reeds":1,"water":1},"out":"paper","units":2,"seconds":14},
 	"inkworks":{"needs":{"coal":1,"oil":1},"out":"ink","units":3,"seconds":15},
@@ -294,7 +299,7 @@ const RECIPES := {
 	"dyer":{"needs":{"cloth":1,"madder":1,"salt":1},"out":"dyed","units":1,"seconds":15},
 	"tailor":{"needs":{"dyed":1,"wool":1},"out":"clothes","units":2,"seconds":18},
 	"loft":{"needs":{"dyed":1,"fittings":1},"out":"pennant","units":2,"seconds":15},
-	"copperpit":{"needs":MINER_FOOD,"any":true,"out":"malachite","units":2,"seconds":18},
+	"copperpit":{"needs":MINER_FOOD,"any":true,"out":"malachite","units":1,"seconds":20.1},
 	"smeltery":{"needs":{"malachite":1,"coal":1},"out":"copper","units":2,"seconds":16},
 	"compassmaker":{"needs":{"copper":1,"glass":1,"iron":1},"out":"compass","units":2,"seconds":20},
 	"chartroom":{"needs":{"compass":1,"paper":1,"ink":1},"out":"charts","units":3,"seconds":21},
@@ -308,24 +313,24 @@ const RECIPES := {
 	"fitter":{"needs":{"iron":1,"coal":1},"out":"fittings","units":3,"seconds":15},
 	"lodge": {"needs": {}, "out": "log", "units": 1, "seconds": 18},
 	"quarry": {"needs": {}, "out": "stone", "units": 1, "seconds": 20},
-	"saw": {"needs": {"log": 1}, "out": "board", "units": 2, "seconds": 7},
+	"saw": {"needs": {"log": 1}, "out": "board", "units": 1, "seconds": 10.7},
 	"farm": {"needs": {}, "out": "grain", "units": 1, "seconds": 9},
-	"mill": {"needs": {"grain": 1}, "out": "flour", "units": 1, "seconds": 6},
-	"oven": {"needs": {"flour": 1}, "out": "bread", "units": 2, "seconds": 7},
+	"mill": {"needs": {"grain": 1}, "out": "flour", "units": 1, "seconds": 10.5},
+	"oven": {"needs": {"flour": 1, "water": 1}, "out": "bread", "units": 1, "seconds": 10.5},
 	"pier": {"needs": {}, "out": "fish", "units": 1, "seconds": 19},
 	"fold": {"needs": {}, "out": "wool", "units": 2, "seconds": 17},
 	"loom": {"needs": {"wool": 2}, "out": "cloth", "units": 1, "seconds": 10},
-	"well":{"needs":{}, "out":"water", "units":3, "seconds":9},
-	"brew":{"needs":{"grain":1,"water":1}, "out":"ale", "units":2, "seconds":14},
-	"ranch":{"needs":{"water":1,"grain":1}, "out":"cattle", "units":1, "seconds":17},
+	"well":{"needs":{}, "out":"water", "units":1, "seconds":10.7},
+	"brew":{"needs":{"grain":1,"water":1}, "out":"ale", "units":1, "seconds":11.5},
+	"ranch":{"needs":{"water":1,"grain":1}, "out":"cattle", "units":1, "seconds":10.3},
 	"tanner":{"needs":{"hide":1,"water":1}, "out":"leather", "units":2, "seconds":11},
-	"stable":{"needs":{"grain":1,"water":1,"leather":1}, "out":"mule", "units":1, "seconds":24},
+	"stable":{"needs":{"grain":1,"water":1}, "out":"mule", "units":1, "seconds":15.2},
 	"kiln":{"needs":{"log":1}, "out":"coal", "units":3, "seconds":15},
-	"mine":{"needs":MINER_FOOD, "any":true, "out":"ore", "units":2, "seconds":17},
-	"foundry":{"needs":{"ore":1,"coal":1}, "out":"iron", "units":1, "seconds":13},
-	"smith":{"needs":{"iron":1,"board":1}, "tool":"axe", "units":1, "seconds":16},
+	"mine":{"needs":MINER_FOOD, "any":true, "out":"ore", "units":1, "seconds":20.1},
+	"foundry":{"needs":{"ore":1,"coal":1}, "out":"iron", "units":1, "seconds":19.6},
+	"smith":{"needs":{"iron":1,"board":1}, "tool":"axe", "units":1, "seconds":21.9},
 	"pan":{"needs":{"fish":1,"water":1}, "out":"gold", "units":1, "seconds":18},
-	"mint":{"needs":{"gold":1,"coal":1}, "out":"coin", "units":2, "seconds":16},
+	"mint":{"needs":{"gold":1,"coal":1}, "out":"coin", "units":1, "seconds":21.4},
 	"apiary":{"needs":{}, "out":"honey", "units":2, "seconds":18},
 	"pantry":{"needs":{"meat":1,"bread":1,"ale":1}, "out":"ration", "units":3, "seconds":14},
 	"claypit":{"needs":{}, "out":"clay", "units":2, "seconds":14},
@@ -337,7 +342,7 @@ const RECIPES := {
 	"press":{"needs":{"fruit":2,"pot":1}, "out":"cider", "units":2, "seconds":14},
 	"kitchen":{"needs":{"cheese":1,"fruit":1,"pot":1}, "out":"meal", "units":3, "seconds":18},
 	"hunter":{"needs":{}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":14},
-	"butcher":{"needs":{"cattle":1}, "out":"meat", "units":2, "also":{"hide":1}, "seconds":13},
+	"butcher":{"needs":{"cattle":1}, "out":"meat", "units":1, "also":{"hide":1}, "seconds":11.4},
 	"quartermaster":{"needs":{"meat":3,"bread":3,"ale":3},"out":"ration","units":10,"seconds":26}
 }
 # Settlers II has no homes: people live in the Halls (owner, 2026-12-21).

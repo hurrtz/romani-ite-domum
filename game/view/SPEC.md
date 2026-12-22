@@ -106,7 +106,7 @@ Show paper being pressed, type being set, print bound into books, cloth changing
 
 ## Grain, water and cloth
 
-Wait for the miller and sack carrier before turning the sails and grinding grain. Feed one measure into the hopper, catch the flour as it falls and tie one sack. Knead two loaves and put them into the bakery’s hot oven. At the well, draw and tip three buckets into the trough. Keep the water carrier’s feet clear of it. Show two fleeces becoming one patterned bolt as the spinner turns the wheel and the weaver works the shuttle. Preserve these movements through pausing, a shortage or a saved game.
+Wait for the miller and sack carrier before turning the sails and grinding grain. Feed one measure into the hopper, catch the flour as it falls and tie one sack. Knead a loaf and put it into the bakery’s hot oven. At the well, draw a bucket and tip it into the trough. Keep the water carrier’s feet clear of it. Show two fleeces becoming one patterned bolt as the spinner turns the wheel and the weaver works the shuttle. Preserve these movements through pausing, a shortage or a saved game.
 
 At dusk the lighthouse beam turns around the centre of its lantern room, including a lighthouse that looks out towards the far coast.
 

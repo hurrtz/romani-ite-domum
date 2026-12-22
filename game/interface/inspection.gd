@@ -55,7 +55,7 @@ static func details(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if b.has("captor"):return "Win a battle or sign a treaty to regain control."
 	if b.closing:
-		return sim.Fire.status(sim.s,cell) if sim.s.get("burns",{}).has(cell) else "Returning supplies."
+		return sim.Fire.status(sim.s,cell) if sim.s.get("burns",{}).has(cell) else "Everybody is leaving."
 	if not b.ready:
 		var left := ceili(sim.work_seconds(b)-b.progress)
 		if b.has("crew") and not sim.Blueprint.grading(b):
@@ -129,7 +129,7 @@ static func progress(sim, b: Dictionary) -> float:
 		return float(sim.Assignments.count(b))/b.crew.size()
 	if b.kind in Book.CIVIC:return -1.
 	if b.kind in Book.GARRISONS:
-		return b.drill/Watch.TRAIN_SECONDS if b.train else -1.0
+		return Watch.lesson(sim.s,b) if b.has("promotion") else -1.0
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.s.get("fair",{})
@@ -381,7 +381,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 				on.button(Rect2(p+Vector2(0,114),Vector2(326,38)),where[0],where[1],true,"Trade spare "+Book.GOODS[full].to_lower()+" from the Hall","barter",15)
 			else:
 				var yields:="A hare yields one cut and a deer two. Each supplies a hide for the tannery."
-				if b.kind=="butcher":yields="Each head of cattle gives two cuts of meat and a hide for the tannery."
+				if b.kind=="butcher":yields="Each head of cattle gives a cut of meat and a hide for the tannery."
 				on.lines(yields,p.x+3,p.y+121,320,15,on.FAINT,19)
 		elif b.kind=="pier":
 			var yard:int=sim.of_kind("yard")
@@ -399,7 +399,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 	elif rows.is_empty():
 		var tip := ""
 		if b.kind in Book.GARRISONS:
-			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of %s."%Watch.highest(on.sim.s)
+			tip = "Give orders in Council. A coin raises one guard of each rank below %s."%Watch.highest(on.sim.s)
 		if b.kind=="forester":
 			tip = "Plants on free meadow up to six points away. Saplings grow in 42 s."
 		if b.kind=="inn":
@@ -409,7 +409,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		if b.kind=="light":
 			tip = "Find a beach beyond the old border for a shipyard. The Long Crossing opens when the charter is complete."
 		if b.closing:
-			tip = "Carriers recover what they can."
+			tip = "Nothing inside can be saved."
 		if tip:
 			on.lines(tip,p.x+3,p.y+29,312,15,on.FAINT)
 		if b.ready and b.kind in Book.GARRISONS and not b.closing and not on.game.watching:

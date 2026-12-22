@@ -227,7 +227,7 @@ func support() -> void:
 	complete()
 	assert(town.s.report.result=="battle")
 	for g in town.s.guards:
-		assert(g.station==post and g.xp==(0 if g.id==1 else 4))
+		assert(g.station==post and g.rank==0 and g.wins==(0 if g.id==1 else 1))
 	assert(town.s.guards[3].arm=="longbow")
 
 func battles() -> void:
@@ -238,7 +238,7 @@ func battles() -> void:
 	complete()
 	assert(town.s.report.result == "defeat" and town.total_stock().ration == 2)
 	assert(town.s.landmarks[cell].attempts == 1 and not town.relics.has(6))
-	assert(town.s.guards.all(func(g): return g.xp == 0))
+	assert(town.s.guards.all(func(g): return g.rank == 0))
 	assert(Party.begin(town,cell,post,"offer") == "")
 	assert(Party.cancel(town) == "")
 	prepare(4)
@@ -246,10 +246,10 @@ func battles() -> void:
 	assert(Party.begin(town,cell,post,"battle",3) == "")
 	complete()
 	assert(town.s.report.result == "battle" and town.total_stock().ration == 0)
-	var veterans: Array = town.s.guards.filter(func(g): return g.xp == 4 and g.wins == 1)
+	var veterans: Array = town.s.guards.filter(func(g): return g.rank == 0 and g.wins == 1)
 	assert(veterans.size() == 3 and Watch.valid(town.s))
-	assert(Party.strength(town.s,Party.volunteers(town.s,post)) == 18)
-	assert(town.s.guards[3].xp == 0)
+	assert(Party.strength(town.s,Party.volunteers(town.s,post)) == 12)
+	assert(town.s.guards[3].wins == 0)
 	assert(town.rate("tanner") == 1.25)
 	relief(veterans.front().id)
 
@@ -273,9 +273,10 @@ func selection() -> void:
 	town.s.sites[G.HOME].stock.ration=2
 	complete()
 	assert(town.s.report.result=="battle" and town.total_stock().ration==0)
-	assert(Party.muster(town.s,post)==[1,3,0,2])
+	# A victory is remembered but earns no rank, as in Settlers II.
+	assert(Party.muster(town.s,post)==[0,1,2,3])
 	for g in town.s.guards:
-		assert(g.xp==(4 if g.id in [1,3] else 0))
+		assert(g.rank==0 and g.wins==(1 if g.id in [1,3] else 0))
 
 func relief(id: int) -> void:
 	# Military sites stand four edges apart: take the legal post plot
@@ -300,7 +301,9 @@ func relief(id: int) -> void:
 	swap(post,id,6)
 	assert(town.s.guards[id].station==G.HOME)
 	swap(second,4,id)
-	assert(Party.strength(town.s,Party.volunteers(town.s,second))==6)
+	# The coins of the victory have raised some of them meanwhile.
+	for g in town.s.guards:g.rank=0
+	assert(Party.strength(town.s,Party.volunteers(town.s,second))==4)
 	assert(town.s.guards[id].station==second and town.s.guards[id].wins==1)
 
 func swap(site: int, outgoing: int, reserve: int) -> void:

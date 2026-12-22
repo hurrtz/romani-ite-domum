@@ -145,7 +145,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		if index == 0:
 			Pen.mover(on,Pen.FLAGS,s.culture,f,p+Vector2(-10,-15),1.4)
 	elif index == 1:
-		var ally := {"origin":s.landmarks[m.cell].id-Atlas.CULTURE,"xp":0}
+		var ally := {"origin":s.landmarks[m.cell].id-Atlas.CULTURE,"rank":0}
 		Watch.soldier(on,p,ally,v)
 	else:
 		var dir:=Pen.Face.of(v)

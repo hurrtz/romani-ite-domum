@@ -14,7 +14,7 @@ const STEPS:={
 func completed(kind:String,pieces:Array) -> void:
 	match kind:
 		# The meat is cut once and then tied cut by cut.
-		"butcher":assert(pieces==[["chop","chop","scrape","stitch"],["stitch"],["stitch"]],str(pieces))
+		"butcher":assert(pieces==[["chop","chop","scrape","stitch"],["stitch"]],str(pieces))
 		"brew":assert(pieces[0][0]=="water" and pieces[0][-1]=="flag" and pieces[0].count("brew")>=4,str(pieces))
 		"tanner":assert(pieces[0][0]=="water" and pieces[0][-1]=="cloth" and pieces[0].count("scrape")>=6,str(pieces))
 		"stable":assert(pieces[0].slice(0,4)==["water","sift","cloth","coins"],str(pieces))

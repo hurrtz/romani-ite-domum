@@ -75,7 +75,7 @@ func run() -> void:
 		game.reset_tools()
 		game.magnification=game.DEFAULT_ZOOM
 		assert(Shift.until(sim,func():return b.output>0))
-		assert(b.output==2 and sim.amount(plot,"board")==2)
+		assert(b.output==1 and sim.amount(plot,"board")==1)
 		await frame("working"+str(nation))
 		await restore_shot("working"+str(nation),"copy"+str(nation))
 	print("PASS four sizes, nine building entrances, four sawmill plans, crews and output after placement and restore")

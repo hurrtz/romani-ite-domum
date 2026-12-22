@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const People = preload("communities.gd")
+const Trails = preload("trails.gd")
 # The five Settlers II ranks. Its names suit the Romans alone, so each people
 # has its own five for the same steps (owner's decision 2026-12-22).
 const RANKS := [
@@ -12,10 +13,13 @@ const RANKS := [
 	["Foot Soldier","Leader of Five","Leader of a Hundred","Commandant","Grand General"],
 	["Kern","Spear Bearer","Champion","Chieftain","Warlord"]
 ]
-const RANK_STEP := 4
-const MEDAL_XP := 2
-const MAX_XP := 4*RANK_STEP
-const TRAIN_SECONDS := 45.0
+const TOP := 4
+# Settlers II: coins a building has room for (RttR
+# gameData/MilitaryConsts.h:42) and the game frames from having one to the
+# promotion (MilitaryConsts.h:96).
+const COINS := {"picket":1,"post":2,"fort":4,"citadel":6}
+const LESSON := 100
+const LESSON_MORE := 300
 const RECRUIT_SECONDS := 22.0
 # Settlers II: the headquarters opens with 46 privates beside its 52
 # helpers (RttR normal start, buildings/nobHQ.cpp:237). Owner's decision
@@ -24,13 +28,12 @@ const START_GUARDS := 46
 
 static func prepare(b: Dictionary) -> void:
 	b.beds = Book.GARRISONS[b.kind].capacity
-	b.train = false
-	b.drill = 0.0
+	b.coins = true
 
 static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) -> void:
 	s.guards.append({
 		"id":s.guards.size(), "station":station, "path":road, "position":0.0,
-		"xp":0, "wins":0, "trained":0, "origin":s.culture if origin < 0 else origin
+		"rank":0, "wins":0, "origin":s.culture if origin < 0 else origin
 	})
 
 # One volunteer per allied community. Keep their face on the return trip
@@ -62,7 +65,7 @@ static func upgrade(s: Dictionary) -> void:
 				sent += 1
 
 static func rank(g: Dictionary) -> int:
-	return floori(float(g.xp)/RANK_STEP)
+	return g.rank
 
 # A volunteer from another shore serves in the ranks of this town.
 static func title(s: Dictionary, g: Dictionary) -> String:
@@ -206,7 +209,7 @@ static func set_staff(town, cell: int, target: int) -> String:
 		var road:Array=town.route(cell,town.Warehouses.lodge(town,cell,town.Warehouses.SOLDIER))
 		# Keep veterans at their post. Extra guards become available on reaching home.
 		settle(assigned)
-		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)
+		assigned.sort_custom(func(a,b2): return a.rank > b2.rank)
 		for g in assigned.slice(target):
 			g.erase("stand")
 			g.erase("arrived")
@@ -217,39 +220,100 @@ static func set_staff(town, cell: int, target: int) -> String:
 	b.beds = target
 	return ""
 
-# Resolve the whole class first. A promotion cannot open another place
-# for the same person in the rank above.
+# Settlers II: a coin promotes one soldier of every rank below the highest
+# (RttR buildings/nobMilitary.cpp:334). Resolve all of them first, so that
+# nobody rises twice. Whoever is away with a party is not in the building.
 static func pupils(s: Dictionary, cell: int) -> Array:
 	var by_rank := {}
-	for g in roster(s,cell):
-		if g.xp >= MAX_XP:
-			continue
-		var grade := rank(g)
-		if not by_rank.has(grade) or s.guards[by_rank[grade]].xp > g.xp:
-			by_rank[grade] = g.id
+	for g in present(s,cell):
+		if g.rank<TOP and not by_rank.has(g.rank):by_rank[g.rank] = g.id
 	return by_rank.values()
 
-static func train(town, cell: int, b: Dictionary) -> void:
-	if not b.train or town.available(cell,"coin") < 1:
+# What the building keeps in store. Switched off, it orders nothing more and
+# uses up the coins it has.
+static func purse(s: Dictionary, b: Dictionary) -> int:
+	if not b.coins:return mini(b.stock.get("coin",0),COINS[b.kind])
+	return COINS[b.kind] if s.guards.any(func(g):return g.path.is_empty() and is_same(s.sites[g.station],b)) else 0
+
+# Let coins in or stop them. Stopping sends back those on their way, except
+# one that is being carried in (RttR nobMilitary::SetCoinsAllowed).
+static func accept(town, cell: int, on: bool) -> void:
+	var s: Dictionary = town.s
+	s.sites[cell].coins = on
+	if on:return
+	for key in s.freight.keys():
+		var q: Dictionary = s.freight[key]
+		if q.to!=cell or q.good!="coin":continue
+		if not q.aboard and q.runner<0:s.freight.erase(key)
+		elif q.has("slot"):q.reroute = true
+
+# Who gets the next coin: every one held or due counts 30 against a building,
+# every soldier who can still rise 20 for it, every step of the way one
+# against it (RttR nobMilitary::calcCoinsPoints).
+static func coin_points(s: Dictionary, cell: int, held: int, way: int) -> int:
+	return roster(s,cell).filter(func(g):return g.rank<TOP).size()*20-held*30-way
+
+static func best(town, claims: Dictionary) -> int:
+	var first := -1
+	var most := 0
+	for cell in claims:
+		var points := coin_points(town.s,cell,claims[cell][0],claims[cell][1])
+		if first<0 or points>most:
+			first = cell
+			most = points
+	return first
+
+# Hand the coins in store to the garrisons, one after the other.
+static func pay(town, capacity: int) -> void:
+	var s: Dictionary = town.s
+	var short := {}
+	for cell in s.sites:
+		var b: Dictionary = s.sites[cell]
+		if not b.kind in Book.GARRISONS or not b.ready or b.closing or b.paused or b.has("captor") or packing(s,cell) or not town.connected(cell):continue
+		var held: int = town.input_count(cell,"coin")+town.incoming(cell,"coin")
+		if held<purse(s,b):short[cell] = held
+	while short and s.freight.size()<capacity:
+		var from := {}
+		var claims := {}
+		for cell in short:
+			var src: int = town.source_for(cell,"coin")
+			if src<0:continue
+			from[cell] = src
+			claims[cell] = [short[cell],town.shipment(src,cell).path.size()-1]
+		var next := best(town,claims)
+		if next<0:return
+		town.request(from[next],next,"coin")
+		short[next] += 1
+		if short[next]>=purse(s,s.sites[next]):short.erase(next)
+
+# How far the next promotion has come, from 0 to 1.
+static func lesson(s: Dictionary, b: Dictionary) -> float:
+	if not b.has("promotion"):return 0.
+	return clampf(float(s.tick-b.promotion.from)/maxi(1,b.promotion.at-b.promotion.from),0.,1.)
+
+# While a party packs, its post keeps the coins of a gift or a trade.
+static func packing(s: Dictionary, cell: int) -> bool:
+	return committed(s,cell) and s.mission.stage=="packing"
+
+static func promote(town, cell: int, b: Dictionary) -> void:
+	var s: Dictionary = town.s
+	if packing(s,cell):
+		b.erase("promotion")
 		return
-	var trainees := pupils(town.s,cell)
-	if trainees.is_empty():
-		return
-	b.drill += town.STEP
-	if b.drill + 0.0001 < TRAIN_SECONDS:
-		return
-	b.drill = 0.0
-	b.stock.coin -= 1
-	for id in trainees:
-		var g: Dictionary = town.s.guards[id]
-		g.trained += 1
-		g.rank_drills = g.get("rank_drills",0)+1
-		g.xp = mini(MAX_XP,g.xp+RANK_STEP)
-	var first: Dictionary = town.s.guards[trainees.front()]
-	var message := "%s promoted to %s" % [full_name(town.s,first),title(town.s,first)]
-	if trainees.size() > 1:
-		message = "%d guards promoted in one drill" % trainees.size()
-	town.notice("Watch",cell,message,"promotion")
+	if b.has("promotion"):
+		if s.tick<b.promotion.at:return
+		b.erase("promotion")
+		var risen := pupils(s,cell)
+		if risen and town.available(cell,"coin")>0:
+			b.stock.coin -= 1
+			for id in risen:s.guards[id].rank += 1
+			var first: Dictionary = s.guards[risen.front()]
+			var message := "%s promoted to %s" % [full_name(s,first),title(s,first)]
+			if risen.size()>1:message = "%d guards promoted with one coin" % risen.size()
+			town.notice("Watch",cell,message,"promotion")
+	if town.available(cell,"coin")>0 and pupils(s,cell):
+		var wait := LESSON+posmod(hash([s.seed,s.tick,G.seed_key(cell)]),LESSON_MORE)
+		b.promotion = {"from":s.tick,"at":s.tick+Trails.ticks(wait)}
 
 static func assign(town) -> void:
 	var idle:={}
@@ -366,16 +430,12 @@ static func valid(s: Dictionary) -> bool:
 		var origin = g.get("origin",s.culture)
 		if not origin is int or origin < 0 or origin >= People.NAMES.size():
 			return false
-		for field in ["xp","wins","trained"]:
+		for field in ["rank","wins"]:
 			if not g.get(field) is int or g[field] < 0:
 				return false
+		if g.rank>TOP:return false
 		var medals = g.get("medals",0)
 		if not medals is int or medals<0 or medals>s.tick:
-			return false
-		var drills = g.get("rank_drills",0)
-		if not drills is int or drills < 0 or drills > mini(g.trained,RANKS[0].size()-1):
-			return false
-		if g.xp != mini(MAX_XP,g.trained+drills*(RANK_STEP-1)+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false
 		if not G.hub(s,g.station):
 			var b: Dictionary = s.sites[g.station]
@@ -417,6 +477,8 @@ static func valid(s: Dictionary) -> bool:
 		if Book.GARRISONS.has(b.kind):
 			if not b.get("beds") is int or b.beds < counts.get(cell,0) or b.beds > Book.GARRISONS[b.kind].capacity:
 				return false
-			if not b.get("train") is bool or not b.get("drill") is float or not is_finite(b.drill) or b.drill < 0.0 or b.drill >= TRAIN_SECONDS:
-				return false
+			if not b.get("coins") is bool:return false
+			if b.has("promotion"):
+				var due=b.promotion
+				if not due is Dictionary or not due.get("from") is int or not due.get("at") is int or due.from<0 or due.from>s.tick or due.at<due.from:return false
 	return true

@@ -72,16 +72,16 @@ static func unit(g: Dictionary) -> String:
 static func muster(s: Dictionary, site: int, recruits_first:=false) -> Array:
 	var people := Watch.roster(s,site)
 	people.sort_custom(func(a,b):
-		if a.xp==b.xp:return a.id<b.id
-		return a.xp<b.xp if recruits_first else a.xp>b.xp)
-	# At equal experience prefer the other arm for the next place.
+		if a.rank==b.rank:return a.id<b.id
+		return a.rank<b.rank if recruits_first else a.rank>b.rank)
+	# Within one rank prefer the other arm for the next place.
 	var ids := []
 	var balance := 0
 	while people:
 		var pick := 0
 		if balance:
 			for i in people.size():
-				if people[i].xp!=people[0].xp:break
+				if people[i].rank!=people[0].rank:break
 				if archer(people[i])==(balance>0):
 					pick=i
 					break
@@ -398,11 +398,11 @@ static func report(m: Dictionary, e: Dictionary, town) -> String:
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
 		"caravan": return name+"  ·  "+Book.label(Exchange.deal(e).bring)
-		"medal": return "%s games, 3–%d  ·  Medals and up to 2 XP each" % [name,m.rounds.size()-3]
+		"medal": return "%s games, 3–%d  ·  A medal each" % [name,m.rounds.size()-3]
 		"rematch": return "%s games  ·  Hosts won %d–3" % [name,score(m)]
 		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
 		"offer": return "%s joined  ·  A new guard arrived" % name
-		"battle": return "Victory at %s, 3–%d  ·  +4 XP each" % [name,m.rounds.size()-3]
+		"battle": return "Victory at %s, 3–%d" % [name,m.rounds.size()-3]
 	return "%s recovered" % Atlas.RELICS[e.id]
 
 static func arrive(town, m: Dictionary, e: Dictionary) -> void:
@@ -423,7 +423,6 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 			for id in m.crew:
 				var guard: Dictionary = s.guards[id]
 				guard.medals = guard.get("medals",0)+1
-				guard.xp = mini(Watch.MAX_XP,guard.xp+Watch.MEDAL_XP)
 		return
 	if not success(m):
 		return
@@ -445,7 +444,6 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	for id in m.crew:
 		var g: Dictionary = s.guards[id]
 		g.wins += 1
-		g.xp = mini(Watch.MAX_XP,g.xp + Watch.RANK_STEP)
 	for good in Atlas.REWARDS[e.id]:
 		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):

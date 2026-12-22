@@ -139,7 +139,8 @@ func bridge() -> void:
 			check()
 		for q in s.freight.values():
 			if q.to==mill:assert(q.from==hall)
-		if town.amount(hall,"board")>=104:break
+		if town.amount(hall,"board")>=102:break
 	assert(phases.has_all(["collect","out","ready"]),str(phases))
-	assert(town.amount(hall,"board")==104 and s.sites[mill].output==8)
+	# One plank from each log, as in Settlers II.
+	assert(town.amount(hall,"board")==102 and s.sites[mill].output==4,str([town.amount(hall,"board"),s.sites[mill].output]))
 	check()

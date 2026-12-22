@@ -135,10 +135,6 @@ func advance() -> void:
 	super.advance()
 	if s.tick % SHIFT != 0:
 		return
-	# Nothing in the plan uses water: the well only serves the milestone
-	# and would otherwise fill the roads with buckets.
-	var well:=of_kind("well")
-	if well>=0 and s.chapter>2:s.sites[well].paused=true
 	var kind := choose()
 	if kind.is_empty():
 		return
@@ -203,7 +199,7 @@ func make_room(wanted:String) -> void:
 		if reserve(good)<Book.COST[wanted][good]:return
 	for b in s.sites.values():
 		if b.closing:return
-	for spare in ["well","forester","quarry","lodge","pier","fold","farm","mill","oven","saw"]:
+	for spare in ["forester","quarry","lodge","pier","fold","well","farm","mill","oven","saw"]:
 		var cell:=of_kind(spare)
 		if cell<0 or retirement_problem(cell):continue
 		var trial=get_script().new()

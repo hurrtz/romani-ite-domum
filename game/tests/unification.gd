@@ -59,7 +59,13 @@ static func order(sim, index: int) -> bool:
 	if sim.s.landmarks[location].found < 0:
 		return false
 	var post:=base(sim,location,task[2])
-	if post<0:return false
+	if post<0:
+		# Only single sentries within reach: call for more of them.
+		for near in Atlas.posts(sim,location):
+			var room:int=Watch.Book.GARRISONS[sim.s.sites[near].kind].capacity
+			if sim.s.sites[near].beds<room and Watch.staffing_problem(sim,near,room)=="":
+				assert(Watch.set_staff(sim,near,room)=="")
+		return false
 	var reason := Party.begin(sim,location,post,task[1],task[2])
 	assert(reason.is_empty(),reason)
 	sim.s.sites[post].priority = true

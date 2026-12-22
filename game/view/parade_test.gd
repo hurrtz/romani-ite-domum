@@ -29,7 +29,7 @@ func run() -> void:
 		for i in 3:
 			Watch.Guard.recruit(sim.s,site,[],(culture+i+1)%4)
 		sim.s.guards[0].wins = 3
-		sim.s.guards[0].xp = 12
+		sim.s.guards[0].rank = 3
 		for i in 220:
 			sim.advance()
 		assert(Watch.Guard.valid(sim.s))
@@ -40,12 +40,10 @@ func run() -> void:
 		assert(onsite() == 7)
 		hit("garrison")
 		await frame("muster%d"%culture)
-		hit("train")
 		hit("close")
 		b.stock.coin = 1
-		for i in 35:
-			sim.advance()
-		assert(b.drill>0)
+		sim.advance()
+		assert(b.has("promotion"))
 		await frame("exercise%d"%culture)
 		b.stock.ration = 6
 		assert(Party.begin(sim,target,site,"battle",6)=="")
@@ -74,7 +72,7 @@ func run() -> void:
 			sim.advance()
 			if sim.s.mission.is_empty():
 				break
-		assert(sim.s.mission.is_empty() and sim.s.guards[0].xp==16)
+		assert(sim.s.mission.is_empty() and sim.s.guards[0].wins==4)
 		# Six guards pass indoors together. The sentry stays on watch.
 		assert(Watch.Guard.roster(sim.s,site).size()==7 and onsite()==1)
 		assert(sim.s.guards.filter(func(g):return g.get("arrived")==sim.s.tick).size()==6)

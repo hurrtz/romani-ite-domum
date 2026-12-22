@@ -81,6 +81,8 @@ func run() -> void:
 	await frame("water")
 	hit("chain/mule")
 	await frame("mule")
+	game.act("chain/harness")
+	await frame("harness")
 	hit("stock/leather")
 	assert(game.allocation.producer=="tanner")
 	await frame("links")

@@ -108,9 +108,10 @@ func switch() -> void:
 		town.advance()
 		if b.progress>4:break
 	assert(b.progress>4 and valid(s))
-	assert(town.retire(stall)=="" and valid(s))
+	var lost:int=10-town.amount(G.HOME,"hide")
+	assert(lost>0 and town.retire(stall)=="" and valid(s))
 	for i in 420:town.advance()
-	assert(not s.sites.has(stall) and not town.total_stock().grain and town.amount(G.HOME,"hide")==10)
+	assert(not s.sites.has(stall) and not town.total_stock().grain and town.amount(G.HOME,"hide")==10-lost)
 	assert(valid(s))
 
 func _init() -> void:

@@ -49,16 +49,20 @@ func garrison_panel() -> void:
 		Pen.person(self,g.get("origin",sim.s.culture),Pen.WATCH[Watch.identity(sim.s,g)%Pen.WATCH.size()],0,Pen.Pose.WALK if traveling else Pen.Pose.IDLE,2,row.position+Vector2(29,43),1.12)
 		Pen.icon(self,g.get("arm","sword"),row.position+Vector2(268,16),23)
 		write(Watch.full_name(sim.s,g),left+60,row.position.y+23,16,IVORY,heavy)
-		var biography := Book.numbered(g.wins,"win")+" · "+Book.numbered(g.trained,"drill")
+		var biography := Book.numbered(g.wins,"win")
 		if g.get("medals",0)>0:
 			biography += " · "+Book.numbered(g.medals,"medal")
 		if g.get("origin",sim.s.culture) != sim.s.culture:
 			biography = Atlas.NAMES[g.origin+Atlas.CULTURE]+"  ·  "+biography
 		write(biography,left+60,row.position.y+41,12 if length_of(biography,13)>223 else 13,FAINT)
 		write(Watch.title(sim.s,g),left+288,row.position.y+31,13 if Watch.title(sim.s,g).length()>14 else 15,GOLD,heavy)
-		var status := ("On mission" if deployed else "On the road") if traveling else "%d XP" % g.xp
+		var status := ("On mission" if deployed else "On the road") if traveling else "On duty"
 		write(status,left+426,row.position.y+23,14,MINT if traveling else IVORY)
-		progress_bar(Rect2(left+426,row.position.y+31,96,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
+		# One stud for each coin that raised this guard.
+		for step in Watch.TOP:
+			var stud := Vector2(left+431+step*15,row.position.y+35)
+			draw_circle(stud,5,GOLD if step<g.rank else INK)
+			draw_arc(stud,5,0,TAU,20,BRASS if step<g.rank else LINE,1.2,true)
 	if cap <= 4:
 		var y2: float = top+cap*pitch+6
 		var text_x := left+202
@@ -86,27 +90,31 @@ func garrison_panel() -> void:
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)
 	Pen.icon(self,"coin",Vector2(right+34,top+36),35)
-	write("Paid practice",right+61,top+44,20,IVORY,display)
-	lines("One coin promotes one guard of each rank below %s after 45 seconds of practice."%Watch.highest(sim.s),right+22,top+83,277,15,IVORY,20)
-	var lesson := "Off"
-	if Watch.committed(sim.s,cell):
-		lesson = "Party away  ·  Practice on hold"
-	elif b.train:
-		var pupils := Watch.pupils(sim.s,cell)
-		if pupils.is_empty():
-			lesson = "Waiting for an eligible guard"
-		elif sim.amount(cell,"coin") == 0:
-			lesson = "Coin on the road" if sim.incoming(cell,"coin") else "Waiting for a coin"
-		else:
-			lesson = "%d s left  ·  %s" % [ceili(Watch.TRAIN_SECONDS-b.drill),Book.numbered(pupils.size(),"promotion")]
-	write(lesson,right+22,top+174,15,GOLD,heavy)
-	progress_bar(Rect2(right+22,top+187,277,8),b.drill/Watch.TRAIN_SECONDS)
-	button(Rect2(right+21,top+211,280,45),"Stop practice" if b.train else "Start practice","train",b.train)
+	write("Coins and ranks",right+61,top+44,20,IVORY,display)
+	lines("Each coin promotes one guard of every rank below %s."%Watch.highest(sim.s),right+22,top+83,277,15,IVORY,20)
+	var held: int = sim.available(cell,"coin")
+	var lesson := ""
+	var pupils := Watch.pupils(sim.s,cell)
+	if b.has("promotion"):
+		lesson = "%s in %d s" % [Book.numbered(pupils.size(),"promotion"),ceili((b.promotion.at-sim.s.tick)*Calendar.REAL_SECONDS/Calendar.HZ)]
+	elif held:
+		lesson = "Nobody here can rise further"
+	elif not b.coins:
+		lesson = "Deliveries stopped"
+	else:
+		lesson = "Coin on the road" if sim.incoming(cell,"coin") else "Waiting for a coin"
+	write(lesson,right+22,top+152,15,GOLD,heavy)
+	progress_bar(Rect2(right+22,top+162,277,6),Watch.lesson(sim.s,b))
+	for i in Watch.COINS[b.kind]:
+		var slot := Vector2(right+34+i*30,top+189)
+		if i<held:Pen.icon(self,"coin",slot,25)
+		else:draw_arc(slot,9,0,TAU,28,LINE,1.4,true)
+	button(Rect2(right+21,top+211,280,45),"Stop coins" if b.coins else "Accept coins","coins",b.coins,"Send no more coins here" if b.coins else "Let carriers bring coins here")
 	if EngineHouse.platform(b):
 		button(Rect2(right+21,top+276,280,45),"Catapult" if b.has("engine") else "Build catapult","catapult",false,"Open the siege engine at this garrison","stone")
 		write(EngineHouse.ready(sim,cell) if b.has("engine") else "Requires a stationed guard",right+24,top+350,14,FAINT)
 	else:
-		lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to %s."%Watch.highest(sim.s),right+22,top+293,276,15,FAINT,21)
+		lines("This building keeps %s in store. A promotion takes 5 to 20 seconds."%Book.numbered(Watch.COINS[b.kind],"coin"),right+22,top+293,276,15,FAINT,21)
 	button(Rect2(x+27,y+612,222,46),"Train recruits","recruit",false,"Find the drill hall or choose a site for one","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
@@ -330,7 +338,7 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
 		button(Rect2(x+580,y+342,46,38),"+","squad/1")
 		var risk:int=state.exposed(sim.s).size()
-		var advice:="Victory earns 4 XP per soldier."
+		var advice:="Coins at the post raise ranks and strength."
 		if risk:advice="Capture risk   ·   %d empty post%s"%[risk,"" if risk==1 else "s"]
 		write(advice,x+27,y+406,15,ORANGE if risk else IVORY)
 		var total:int=state.maximum()
@@ -405,7 +413,7 @@ func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void
 		write(Watch.full_name(sim.s,g),at.x+60,row.position.y+23,16,IVORY,heavy)
 		write(Party.unit(g)+"  ·  "+People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
 		write(Watch.title(sim.s,g),at.x+272,row.position.y+23,13 if Watch.title(sim.s,g).length()>14 else 15,MINT,heavy)
-		write("%d XP" % g.xp,at.x+272,row.position.y+41,14,FAINT)
+		write(Book.numbered(g.wins,"win"),at.x+272,row.position.y+41,14,FAINT)
 		draw_circle(row.position+Vector2(419,25),9,INK)
 		if picked:
 			draw_circle(row.position+Vector2(419,25),6,GOLD)

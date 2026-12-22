@@ -193,11 +193,8 @@ func needs(b: Dictionary) -> Dictionary:
 			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
 	if b.kind in Book.GARRISONS:
 		var goods:=Catapult.supplies(b).duplicate()
-		if b.train:
-			for g in s.guards:
-				if is_same(s.sites[g.station],b) and g.path.is_empty() and g.xp < Garrison.MAX_XP:
-					goods.coin=1
-					break
+		var coins:=Garrison.purse(s,b)
+		if coins:goods.coin=coins
 		return goods
 	if b.kind == "wharf":
 		return order().cargo
@@ -322,9 +319,9 @@ func source_for(dest: int, good: String) -> int:
 			nearest = i
 	return nearest
 
-func request(src: int, dst: int, good: String, salvage:=false) -> void:
+func request(src: int, dst: int, good: String) -> void:
 	if src<0 or not connected(src) or not connected(dst):return
-	if not (salvage and s.sites[src].closing and G.hub(s,dst)) and not can_ship(src,dst):
+	if not can_ship(src,dst):
 		return
 	var trip:Array=shipment(src,dst).path
 	assert(trip.size() >= 3)
@@ -464,7 +461,7 @@ func dispatch() -> void:
 			else:
 				var target := wanted(cell)
 				for good in target:
-					if settled.has(good):continue
+					if settled.has(good) or (rank==2 and good=="coin" and b.has("beds")):continue
 					var remaining: int = target[good] - input_count(cell, good) - incoming(cell, good)
 					for n in range(remaining):
 						var src := source_for(cell, good)
@@ -484,6 +481,9 @@ func dispatch() -> void:
 		request(source_for(G.HOME,"harness"),G.HOME,"harness")
 		if s.freight.size()>=capacity:
 			return
+	Garrison.pay(self,capacity)
+	if s.freight.size() >= capacity:
+		return
 	return_spares()
 	if s.freight.size() >= capacity:
 		return
@@ -625,8 +625,9 @@ static func output_good(kind:String,good:String) -> bool:
 # A good set down at a flag goes to a building that still needs it: a
 # priority site, then construction, then the workshops by their shares.
 # Otherwise a warehouse takes it (GamePlayer::findClientForWare).
-func client_for(cell:int,good:String) -> int:
+func client_for(cell:int,good:String,turn:={}) -> int:
 	var claims:=[{},{},{}]
+	var posts:={}
 	if not good.begins_with("kit/"):
 		for other in s.sites:
 			var b:Dictionary=s.sites[other]
@@ -636,10 +637,13 @@ func client_for(cell:int,good:String) -> int:
 			var held:=input_count(other,good)+incoming(other,good)
 			if want<=held or not can_ship(cell,other):continue
 			var rank:=0 if b.priority else 1 if not b.ready else 2
-			claims[rank][other]=[held,shipment(cell,other).time]
-	if claims[0]:return Shares.pick(s,good,claims[0])
+			var trip:Dictionary=shipment(cell,other)
+			if good=="coin" and rank==2 and b.has("beds"):posts[other]=[held,trip.path.size()-1]
+			else:claims[rank][other]=[held,trip.time]
+	if claims[0]:return Shares.pick(s,good,claims[0],turn)
 	if claims[1]:return in_line(s.sites.keys().filter(func(site):return claims[1].has(site)))[0]
-	if claims[2]:return Shares.pick(s,good,claims[2])
+	if claims[2]:return Shares.pick(s,good,claims[2],turn)
+	if posts:return Garrison.best(self,posts)
 	return Warehouses.keep(self,cell,good)
 
 # A staffed workshop has no door carrier: whoever made the goods takes
@@ -666,7 +670,8 @@ func outgoing(cell:int,good:String) -> Dictionary:
 		if q.from!=cell or q.good!=good or q.aboard or q.runner>=0 or q.cursor!=0 or q.path.size()<3 or q.path[1]!=flag:continue
 		return {"key":key} if stores.open(s,flag,key,cell) else {}
 	if available(cell,good)<=0 or stores.count(flag)+stores.leaving(flag,cell)>=Relay.FlagStore.CAPACITY:return {}
-	var dst:=client_for(cell,good)
+	var turn:={}
+	var dst:=client_for(cell,good,turn)
 	if dst<0:return {}
 	var trip:Array=shipment(cell,dst).path
 	if trip.size()<3 or trip[1]!=flag:return {}
@@ -677,7 +682,7 @@ func outgoing(cell:int,good:String) -> Dictionary:
 	s.freight[s.serial]=order
 	var room:bool=stores.open(s,flag,s.serial,cell)
 	s.freight.erase(s.serial)
-	return {"order":order} if room else {}
+	return {"order":order,"turn":turn} if room else {}
 
 # Set the good down at the flag. Returns its delivery, or -1 without room.
 func set_out(cell:int,good:String) -> int:
@@ -687,6 +692,7 @@ func set_out(cell:int,good:String) -> int:
 	if next.has("order"):
 		s.freight[key]=next.order
 		s.serial+=1
+		Shares.settle(s,next.turn)
 	var q:Dictionary=s.freight[key]
 	s.sites[cell].stock[good]-=1
 	q.cursor=1
@@ -713,15 +719,15 @@ func rate(kind: String) -> float:
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if b.paused or b.closing or (not connected(cell) and not Fair.locked(s,cell)):
+	if b.paused or b.closing or (not connected(cell) and not Fair.locked(s,cell) and not b.has("beds")):
 		return
 	if b.ready and b.kind in Book.HOMES:
 		feed(cell,b)
 		return
 	if b.ready and b.kind in Book.GARRISONS:
-		if not b.has("captor") and not Garrison.committed(s,cell):
-			Catapult.assemble(self,cell,b)
-			Garrison.train(self,cell,b)
+		if not b.has("captor"):
+			if not Garrison.committed(s,cell):Catapult.assemble(self,cell,b)
+			Garrison.promote(self,cell,b)
 		return
 	if not Assignments.ready(b):
 		return

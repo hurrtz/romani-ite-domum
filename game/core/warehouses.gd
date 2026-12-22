@@ -180,8 +180,11 @@ static func send_out(town,cell:int,b:Dictionary) -> void:
 	var pick:Array=choices[posmod(hash([s.seed,s.tick,cell]),choices.size())]
 	var key:String=pick[0]
 	if not pick[1]:
-		var goal:int=town.client_for(cell,key)
-		if goal>=0 and goal!=cell:town.request(cell,goal,key)
+		var turn:={}
+		var goal:int=town.client_for(cell,key,turn)
+		if goal>=0 and goal!=cell:
+			town.Shares.settle(s,turn)
+			town.request(cell,goal,key)
 		return
 	var hub:=nearest(town,cell,func(at):return at!=cell and not rule(s,at,key)&(STOP|SEND) and reachable(town,cell,at))
 	# Settlers II would let them wander off. Here they wait inside.

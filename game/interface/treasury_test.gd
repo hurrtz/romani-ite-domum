@@ -33,6 +33,13 @@ func run() -> void:
 		Plan.expand(sim)
 		if sim.s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
 			stage += 1
+		# The relics are the subject here, not the trades: the Hall has
+		# whatever a gift still lacks.
+		if sim.s.mission.get("stage")=="packing":
+			var lacking:Dictionary=sim.missing(sim.s.mission.post)
+			for good in lacking:
+				var hall:Dictionary=sim.s.sites[sim.G.HOME].stock
+				hall[good]=maxi(hall.get(good,0),lacking[good])
 		if stage==1 and not saw_return and sim.s.mission.get("stage")=="back":
 			game.act("council")
 			await frame("coming")

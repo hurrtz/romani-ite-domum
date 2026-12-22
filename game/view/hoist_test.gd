@@ -92,11 +92,14 @@ func run() -> void:
 				await frame(tag+"-high")
 				phases["high"+good]=true
 				if kind=="quartermaster" and good=="iron":
+					# Settlers II gives nothing back: what the site had is lost.
+					var elsewhere:Dictionary=sim.total_stock()
+					for ware in elsewhere:elsewhere[ware]-=here.stock.get(ware,0)
 					assert(sim.retire(cell)=="")
 					for tick in 2200:
 						sim.advance()
 						if not sim.s.sites.has(cell):break
-					assert(not sim.s.sites.has(cell) and sim.total_stock()==initial)
+					assert(not sim.s.sites.has(cell) and sim.total_stock()==elsewhere and elsewhere!=initial)
 					break
 		assert(kind=="quartermaster" or here.ready)
 		if kind!="quartermaster":
@@ -105,5 +108,5 @@ func run() -> void:
 	# No building takes logs, as in Settlers II.
 	var lifted:=Assembly.ORDER.filter(func(good):return good not in ["furniture","log"])
 	assert(largest<3.0 and observed.size()==lifted.size() and lifted.all(func(good):return observed.has(good)),str([largest,observed]))
-	print("PASS %d materials on the winch, %.2f px peak at 60 Hz. Exact suspended reload, full refund from the deck"%[observed.size(),largest])
+	print("PASS %d materials on the winch, %.2f px peak at 60 Hz. Exact suspended reload, nothing back from the deck"%[observed.size(),largest])
 	await finish()

@@ -89,7 +89,7 @@ static func lot(town, x: int, y: int) -> int:
 # legal plot with a road or a branch flag: fewest hops, counting two more
 # for each size class the plot could hold beyond this building's, so small
 # buildings leave the scarce medium plots free. Ties take the lowest index.
-static func choose(town, kind: String, target: int, facing:=0) -> int:
+static func choose(town, kind: String, target: int, facing:=0, inland:=false) -> int:
 	if kind in town.Geology.MINES:return Shift.seam(town,kind,target)
 	var size:int=town.Blueprint.size_of(kind)
 	var best:=-1
@@ -107,6 +107,7 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(cell,town.Book.NEAR_WORK[kind]):continue
 		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
 		# A farm wants open meadow around it: without it there is no field.
+		if inland and town.Fishery.shore(town.s,cell,4):continue
 		if kind=="farm":
 			c+=2*maxi(0,8-town.Fields.room(town,cell))
 			if c>cost or (c==cost and cell>best):continue
@@ -237,6 +238,7 @@ static func reopen(town) -> void:
 	var s:Dictionary=town.s
 	rewash(town)
 	refish(town)
+	sow(town)
 	if town.of_kind("mine")<0:return
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
@@ -244,6 +246,34 @@ static func reopen(town) -> void:
 	var next:=Shift.seam(town,"mine")
 	if next<0 or not Shift.reach(town,next):return
 	var why:String=town.build(next,"mine")
+	assert(why=="",why)
+
+# Settlers II makes one sack, one loaf and one barrel from a sheaf, and the
+# baker needs a bucket of water for every loaf. So a town needs several farms
+# and wells. The player adds one whenever the Hall has run out and somebody
+# waits for it.
+const MORE := {"farm":["grain",5],"well":["water",4]}
+
+static func sow(town) -> void:
+	for kind in MORE:widen(town,kind,MORE[kind][0],MORE[kind][1])
+
+static func widen(town, kind: String, good: String, most: int) -> void:
+	var s:Dictionary=town.s
+	if s.tick<town.get_meta("next_"+kind,0) or town.available(G.HOME,good):return
+	var old:int=town.of_kind(kind)
+	if old<0:return
+	var working:=0
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind!=kind:continue
+		if not b.ready:return
+		if kind!="farm" or town.Fields.room(town,cell):working+=1
+	if working>=most or not s.sites.keys().any(func(cell):return town.connected(cell) and s.sites[cell].ready and not s.sites[cell].paused and town.missing(cell).has(good)):return
+	town.set_meta("next_"+kind,s.tick+1500)
+	# Leave the shore to the trades that need it.
+	var next:=choose(town,kind,old,0,true)
+	if next<0 or not Shift.reach(town,next):return
+	var why:String=town.build(next,kind)
 	assert(why=="",why)
 
 # A fished-out shore stays empty, as in Settlers II. The player builds the

@@ -109,8 +109,8 @@ static func deliver(town, b: Dictionary) -> void:
 	var a: Dictionary = s.wildlife[index]
 	a.erase("hunter")
 	if phase(b.hunt,b.progress)>=Phase.HOME:
-		var hare: bool = a.kind==Herd.HARE
-		town.deposit(b,{"meat":1 if hare else 2,"hide":1})
+		# Any animal is one cut of meat (nofHunter.cpp:412). The hide is ours.
+		town.deposit(b,{"meat":1,"hide":1})
 		# Gutting removes the carcass (nofHunter.cpp:388-400).
 		b.erase("hunt")
 		Herd.remove(s,index)

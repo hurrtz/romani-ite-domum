@@ -155,18 +155,25 @@ func tools() -> void:
 	assert(s.equipment.mallet==mallets+1)
 
 func down() -> void:
-	# Everything and everybody moves on to the Hall when it comes down.
-	var goods:Dictionary=sim.total_stock()
+	# Everybody moves on to the Hall when it comes down. The goods inside
+	# burn, as in Settlers II (RttR nobBaseWarehouse.cpp:101).
 	Houses.toggle(sim,bin,"board",Houses.COLLECT)
 	run(40)
 	var count:int=s.people.size()
+	var goods:Dictionary=sim.total_stock()
+	var burnt:Dictionary=s.sites[bin].stock.duplicate()
+	assert(burnt.values().any(func(n):return n>0))
+	# A load already in the hands of a carrier may still end up inside.
+	for q in s.freight.values():
+		if q.to==bin and q.aboard and q.runner>=0:burnt[q.good]=burnt.get(q.good,0)+1
 	assert(sim.retire(bin)=="" and not G.hub(s,bin) and valid())
 	assert(s.people.values().all(func(p):return p.home!=bin) and s.guards.all(func(g):return g.station!=bin))
 	run(4000,func():return not s.sites.has(bin))
 	assert(not s.sites.has(bin) and not s.has("stores"))
 	run(1500,func():return s.freight.is_empty())
 	assert(s.people.size()>=count and s.people.values().all(func(p):return s.sites.has(p.home)))
-	for good in goods:assert(total(good)>=goods[good],good)
+	for good in goods:assert(total(good)>=goods[good]-burnt.get(good,0),good)
+	assert(burnt.keys().any(func(good):return burnt[good]>0 and total(good)<goods[good]))
 
 # The road between the Hall and the storehouse is cut. Each side goes on
 # with its own goods and people, and joins up again or loses its store.

@@ -25,12 +25,15 @@ const DONE:={
 	"fold":.76,"mine":.49
 }
 # Number of pieces and where in the drawing the second and later ones
-# begin: the butcher cuts all the meat once and then ties cut by cut.
+# begin: the butcher takes the hide off first and then ties the meat.
 const PIECES:={
-	"shieldmaker":[3,0.],"swordsmith":[3,0.],"armourer":[2,0.],"cordwainer":[3,0.],"bowyer":[3,0.],
-	"mint":[2,0.],"joiner":[2,0.],"saddler":[2,0.],"glassworks":[3,0.],"fitter":[3,0.],
-	"well":[3,0.],"mine":[2,0.],"butcher":[3,.41],"quartermaster":[2,0.]
+	"armourer":[2,0.],"cordwainer":[3,0.],"bowyer":[3,0.],
+	"joiner":[2,0.],"saddler":[2,0.],"glassworks":[3,0.],"fitter":[3,0.],
+	"butcher":[2,.41],"quartermaster":[2,0.]
 }
+
+# How often a drawing repeats its work, whatever the workshop makes today.
+const DRAWN:={"shieldmaker":3,"swordsmith":3,"armourer":2,"cordwainer":3,"bowyer":3}
 
 static func pieces(kind:String) -> int:
 	return PIECES[kind][0] if PIECES.has(kind) else 1
@@ -40,7 +43,7 @@ static func goods(kind:String,index:int) -> Dictionary:
 	var count:=pieces(kind)
 	var all:=Book.products(kind)
 	if count==1:return all
-	if kind=="butcher":return [{"meat":1},{"hide":1},{"meat":1}][index]
+	if kind=="butcher":return [{"hide":1},{"meat":1}][index]
 	var part:={}
 	for good in all:part[good]=all[good]/count
 	return part

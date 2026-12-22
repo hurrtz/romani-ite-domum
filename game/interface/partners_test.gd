@@ -72,7 +72,7 @@ func run() -> void:
 	hit("garrison")
 	await frame("guards")
 	for g in sim.s.guards:
-		assert(g.xp==(2 if g.id in [1,2] else 0))
+		assert(g.get("medals",0)==(1 if g.id in [1,2] else 0))
 	assert(sim.Garrison.set_staff(sim,pair.post,0)=="")
 	for i in 200:
 		sim.advance()

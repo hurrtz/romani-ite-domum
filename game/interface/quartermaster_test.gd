@@ -30,8 +30,9 @@ func run() -> void:
 	hit("chain/ration/quartermaster")
 	await frame("packing")
 	var graph = game.recipes
-	# Meat, bread and ale: the whole chain fits on one map.
-	assert(not graph.folded and graph.nodes.size()==8 and graph.rows==4,str([graph.nodes.size(),graph.rows]))
+	# Meat, bread and ale: the whole chain fits on one map. The bakery
+	# needs water too, as in Settlers II.
+	assert(not graph.folded and graph.nodes.size()==9 and graph.rows==5,str([graph.nodes.size(),graph.rows]))
 	assert(graph.sources.ration=="quartermaster" and graph.nodes.back().children.size()==3)
 	var panel: Rect2 = game.hud.hits.filter(func(row):return row[1]=="block").back()[0]
 	assert(Rect2(Vector2.ZERO,game.hud.size).encloses(panel))

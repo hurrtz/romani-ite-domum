@@ -110,7 +110,7 @@ func timber() -> void:
 			if not (town.s.sites[town.of_kind("lodge")].ready and town.s.sites[town.of_kind("saw")].ready):
 				assert(not town.s.sites[forester].ready)
 			if town.s.made.get("board",0)>0 and town.s.sites[forester].ready:break
-		assert(kept and town.s.made.get("board",0)>=2 and town.s.made.log>=1)
+		assert(kept and town.s.made.get("board",0)>=1 and town.s.made.log>=1)
 		assert(town.s.sites[forester].ready and not town.s.has("shells"))
 
 func _init() -> void:

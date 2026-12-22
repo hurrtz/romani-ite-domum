@@ -26,7 +26,6 @@ func _init() -> void:
 	var stage := 0
 	var disk := Disk.new()
 	var checks := 0
-	var trained := false
 	var changes := 0
 	var s := sim.s
 	# Settlers II keeps a point between two flags, so the street needs four
@@ -62,11 +61,6 @@ func _init() -> void:
 		if sim.count("quarry",false)==1 and not sim.gathering_routes(sim.of_kind("quarry"),"quarry"):
 			# Regular orders still need four blocks for ship repairs.
 			Plan.Layout.western_quarry(sim)
-		if s.has("united_tick") and not trained:
-			trained=true
-			for b in s.sites.values():
-				if b.kind in Town.Book.GARRISONS:
-					b.train = true
 		if not s.roads.has(junction):
 			assert(s.markers.has_all([west,east]))
 			assert(sim.pave(west,east)=="")
@@ -93,8 +87,8 @@ func _init() -> void:
 				var flow := sim.stock_report(good)
 				assert(flow.free+flow.booked+flow.moving+flow.held==totals[good])
 			checks+=1
-	var drills: int = s.guards.reduce(func(n,g):return n+g.trained,0)
-	print("After three hours, %d sites, %d shipments, %d ships, %d market orders, %d drills, %d road edits, %d checks" %
+	var drills: int = s.guards.reduce(func(n,g):return n+g.rank,0)
+	print("After three hours, %d sites, %d shipments, %d ships, %d market orders, %d promotions, %d road edits, %d checks" %
 		[s.sites.size(),s.deliveries,s.orders,s.contracts,drills,changes,checks])
 	assert(sim.winner() and s.has("launch_tick") and sim.relics.size()==6 and stage==6)
 	assert(s.deliveries>5000 and s.contracts>20 and s.orders>40 and drills>30 and s.team>8)

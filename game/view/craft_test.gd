@@ -99,6 +99,8 @@ func run() -> void:
 			assert(Craft.source(kind,sim.s.culture,b.progress/sim.work_seconds(b))==pose)
 			b.paused = false
 		b.progress = sim.work_seconds(b)-sim.STEP
+		# The last piece of the batch.
+		if Craft.Batches.pieces(kind)>1:b.turned=Craft.Batches.pieces(kind)-1
 		sim.work(cell)
 		assert(b.progress==0 and b.output>0,str([kind,b.progress,b.output,sim.producing(cell)]))
 	print("PASS workshop tools, material stages, paused clock and live output in four atlas banks")

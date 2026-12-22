@@ -49,7 +49,7 @@ func lead(n:int) -> void:
 		if plot!=cell:s.sites[plot].paused=true
 	var start:int=sim.amount(G.HOME,"mule")
 	var teams:int=s.team
-	assert(b.stock=={"water":1,"leather":1,"grain":1})
+	assert(b.stock=={"water":1,"grain":1})
 	b.progress=.828*sim.work_seconds(b)
 	game.replace_game(sim,G.pos(cell)+Vector2(0,-12),3.2)
 	game.set_speed(0)

@@ -2,8 +2,10 @@ extends RefCounted
 
 const Calendar=preload("calendar.gd")
 const Book=preload("catalog.gd")
-const FLAMES:=int(120 * Calendar.HZ / Calendar.REAL_SECONDS)
-const CLEAR:=int(300 * Calendar.HZ / Calendar.REAL_SECONDS)
+# RttR nodeObjs/noFire.cpp:18,64: a ruin takes the ground for 3700 game
+# frames. It burns for two thirds of them and smoulders for the last third.
+const CLEAR:=3700/6
+const FLAMES:=CLEAR*2/3
 
 static func ignite(s:Dictionary,cell:int,kind:String) -> void:
 	if not s.has("burns"):s.burns={}

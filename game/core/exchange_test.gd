@@ -134,6 +134,7 @@ func exchange(town, pair: Dictionary) -> void:
 		town.advance()
 		if town.s.tick%5==0 and town.s.freight.is_empty():
 			break
+	# The garrison keeps coins for its guards, the rest goes to the Hall.
 	for good in back:
-		assert(town.amount(post,good)==0)
+		assert(town.amount(post,good)==0 or good=="coin")
 	assert(town.s.freight.is_empty())

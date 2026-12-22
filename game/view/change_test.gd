@@ -5,7 +5,8 @@ const Guard=Watch.Guard
 const Shift=preload("../tests/shift.gd")
 
 func yard(town,cell:int,lesson:bool) -> Dictionary:
-	town.s.sites[cell].train=lesson
+	if lesson:town.s.sites[cell].promotion={"from":town.s.tick,"at":town.s.tick+30}
+	else:town.s.sites[cell].erase("promotion")
 	var items:=[]
 	var life=game.world.life
 	life.refresh(town,Rect2(-600,-600,1200,1200),.5)
@@ -15,7 +16,7 @@ func yard(town,cell:int,lesson:bool) -> Dictionary:
 		if item[1]!="watch" or item[2]!=G.pos(cell):continue
 		for post in item[4]:
 			var g:Dictionary=post[0]
-			var training:bool=lesson and town.available(cell,"coin")>0 and g.id in Guard.pupils(town.s,cell)
+			var training:bool=lesson and g.id in Guard.pupils(town.s,cell)
 			assert(post[2]==training)
 			poses[g.id]=[post[1],post[3].point]
 	return poses
@@ -43,19 +44,18 @@ func run() -> void:
 		for k in 45:sim.advance()
 		var first:=Guard.positions(Guard.roster(sim.s,cell))
 		assert(first=={0:0,1:1,2:2})
-		sim.s.guards[0].trained=2
-		sim.s.guards[0].xp=2
+		site.coins=false
 		site.stock.coin=1
-		assert(Guard.pupils(sim.s,cell)==[1])
+		assert(Guard.pupils(sim.s,cell)==[0])
 		for j in 35:
 			var before:=yard(sim,cell,false)
 			assert(before.size()==3 and before==yard(sim,cell,true))
 			sim.advance()
-		site.drill=Guard.TRAIN_SECONDS-.05
+		site.promotion={"from":sim.s.tick,"at":sim.s.tick}
 		sim.work(cell)
-		assert(Guard.pupils(sim.s,cell)==[2,1])
+		# The first of the two privates and the new corporal.
+		assert(Guard.pupils(sim.s,cell)==[0,1])
 		assert(site.stock.coin==0)
-		site.stock.coin=1
 		var pupils:=yard(sim,cell,true)
 		assert(pupils==yard(sim,cell,false))
 		assert(Guard.valid(sim.s))

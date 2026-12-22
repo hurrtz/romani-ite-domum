@@ -73,7 +73,7 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 			if reverse:
 				# Settlers II: only giving the building up sends its crew
 				# back; the walk turns on the boards.
-				assert(town.retire(cell,false)=="")
+				assert(town.retire(cell)=="")
 				assert(first.phase=="back" and Errands.locate(s,first,0.).distance_to(point)<.002)
 			await frame(label)
 			await restore_shot(label,label+"-resume")
@@ -93,7 +93,7 @@ func walk(town,cell:int,reverse:bool,label:String) -> void:
 			b.paused=true
 			town.Assignments.hire(town,town.Hiring.new(s))
 			assert(b.crew==group and first.phase=="ready")
-			assert(town.retire(cell,false)=="")
+			assert(town.retire(cell)=="")
 			assert(not b.has("crew") and first.phase=="back")
 		if group.all(func(id):return s.people[id].phase=="idle"):break
 	assert(captured and checks>400/pace and passage.size()==group.size()*2,str([label,captured,checks,passage]))

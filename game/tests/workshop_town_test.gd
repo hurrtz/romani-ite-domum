@@ -9,6 +9,7 @@ func _init() -> void:
 	var sim := Town.new()
 	# The whole district at Settlers II spacing needs the large island.
 	sim.begin(144,"village",0,{"size":2,"resources":2,"supplies":1})
+	var donkeys:int=sim.s.team
 	Layout.plan(sim)
 	# The first tools need both planks and iron. Supply the whole
 	# chain before the western workshops start competing for them.
@@ -65,7 +66,7 @@ func _init() -> void:
 		assert(sim.s.made.get(good,0)>0 or good not in Layout.goods(sim), "Never made "+good)
 		var r := sim.stock_report(good)
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
-	assert(sim.s.team <= sim.s.made.mule+2)
+	assert(sim.s.team <= sim.s.made.mule+donkeys)
 	assert(sim.s.rigged>0)
 	print("All %d goods on the island at %.1f s" % [Book.GOODS.size(),sim.s.tick*sim.STEP])
 	print("PASS all %d goods, %d market orders, donkey training and inn from initial supplies after %.1f s" % [Book.GOODS.size(),last,sim.s.tick*sim.STEP])

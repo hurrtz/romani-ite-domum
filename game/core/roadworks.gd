@@ -98,25 +98,12 @@ static func order(town, cell: int, destroy:=false) -> String:
 		if why:return why
 	for site in attached:
 		if s.sites.has(site) and not s.sites[site].closing:
-			var why:String=town.retire(site,false)
+			var why:String=town.retire(site)
 			if why:return why
 	if attached:preview=plan(town,targets)
 	town.closing=preview
 	finish(town)
 	return ""
-
-# Only an unshared terminal is the approach to a single building.
-static func private_approach(town,site:int) -> int:
-	var s:Dictionary=town.s
-	var flag:int=town.front(site)
-	if not s.markers.has(flag):return -1
-	var branches:=0
-	for i in town.sections.ends.get(flag,[]):
-		var other:int=town.sections.lines[i].back()
-		if s.sites.has(other):
-			if other!=site:return -1
-		else:branches+=1
-	return flag if branches<=1 else -1
 
 # A broken bridge can separate the two halves of one shift even if
 # each shore still has a Hall.

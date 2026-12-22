@@ -199,8 +199,9 @@ func salvage() -> void:
 	var p: Dictionary=s.carriers[sim.sections.owner[G.edge(source,front)]]
 	var grain:=sim.amount(G.HOME,"grain")
 	assert(not p.mule and sim.retire(source)=="")
-	assert(not s.markers.has(front) and not s.roads.has(front+1) and s.markers.has(G.at(0,1)))
-	assert(sim.amount(G.HOME,"grain")==grain+1 and not s.freight)
+	# Settlers II: the flag and its road stay, the goods inside are lost.
+	assert(s.markers.has(front) and s.roads.has(front+1) and s.markers.has(G.at(0,1)))
+	assert(sim.amount(G.HOME,"grain")==grain and not s.freight and not sim.total_stock().grain-grain)
 	for i in 180:sim.advance()
 	assert(not s.sites.has(source) and not p.has("staff") and not p.has("pack"))
 	for i in 70:sim.advance()

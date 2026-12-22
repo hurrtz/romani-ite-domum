@@ -58,6 +58,14 @@ static func remember(p:Dictionary,edges:Dictionary) -> void:
 	if gaps:p.detour=gaps
 	else:p.erase("detour")
 
+# The first step of a walk is done and its place no longer matters.
+static func shorten(p:Dictionary) -> void:
+	if p.has("detour") and p.detour.front()==G.edge(p.path[0],p.path[1]):
+		p.detour=p.detour.slice(1)
+		if not p.detour:p.erase("detour")
+	p.path=p.path.slice(1)
+	p.position-=1.
+
 static func valid(p:Dictionary,edges:Dictionary) -> bool:
 	if not p.has("detour"):return true
 	if p.phase!="back" or not p.detour is Array or p.detour.is_empty() or p.detour.size()>=p.path.size():return false

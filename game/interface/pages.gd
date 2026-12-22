@@ -66,9 +66,9 @@ func modal_panel() -> void:
 			var site:Dictionary=sim.s.sites[game.selected]
 			var bare:bool=sim.Blueprint.grading(site)
 			window(rect, "Cancel this site?" if bare else "Destroy this building?")
-			var description:="Workers go home. " if bare else "The building burns for two minutes. The ground cools for three more. "
+			var description:="Workers go home. " if not site.ready else "The building burns down. The ground is free again after three minutes. "
 			if site.kind=="yard" and not sim.s.has("launch_tick"):description+="Ship progress is lost. "
-			description+= "Carriers recover supplies." if sim.connected(game.selected) else "Supplies here will be lost."
+			description+="Nothing is given back and everything inside is lost."
 			lines(description,rect.position.x+28,rect.position.y+100,475)
 			button(Rect2(rect.position+Vector2(28,219),Vector2(220,50)),"Keep building","close")
 			button(Rect2(rect.position+Vector2(292,219),Vector2(220,50)),"Cancel site" if bare else "Destroy","demolish",true)
@@ -277,7 +277,7 @@ func stock() -> void:
 		if producer == "lodge":
 			rate = "One log per timber run"
 		if producer=="hunter":
-			rate = "One hide and 1–2 cuts of meat per trip"
+			rate = "One hide and one cut of meat per trip"
 		if recipe.needs.is_empty():
 			write(rate,x+157,y+278,16,GOLD,heavy)
 			lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)

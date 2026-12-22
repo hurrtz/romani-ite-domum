@@ -144,7 +144,7 @@ func contact(fight: bool) -> void:
 	assert(sim.s.landmarks[cell].choice == ("battle" if fight else "offer"))
 	if fight:
 		for g in sim.s.guards:
-			assert(g.xp==(4 if g.id in [1,3] else 0))
+			assert(g.rank==0 and g.wins==(1 if g.id in [1,3] else 0))
 	game.act("landmark/%d"%cell)
 	await frame("alliance" if not fight else "victory")
 

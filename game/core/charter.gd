@@ -54,7 +54,7 @@ func current_hint() -> String:
 # A busy port may refill every empty slot on every dispatch. Give refunded
 # materials a chance to leave before the next wave of ordinary orders.
 func dispatch() -> void:
-	finish_salvage()
+	clear_ruins()
 	super.dispatch()
 
 func advance() -> void:
@@ -206,7 +206,10 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 		return Garrison.staffing_problem(self,cell,0,removing)
 	return ""
 
-func retire(cell:int,cut_approach:=true) -> String:
+# Settlers II gives nothing back: the building burns with everything in it,
+# a building site just goes, and the flag and its roads stay (RttR
+# buildings/noBaseBuilding.cpp:84, nobUsual.cpp:95, noBuildingSite.cpp:101).
+func retire(cell:int) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
 	var b:Dictionary=s.sites[cell]
@@ -214,18 +217,10 @@ func retire(cell:int,cut_approach:=true) -> String:
 	if Fair.active(s,cell):Fair.cancel(self,cell)
 	if b.kind in Book.GARRISONS and b.ready:
 		Garrison.set_staff(self,cell,0)
-	if b.ready:
-		for good in Book.COST[b.kind]:
-			var salvage := floori(Book.COST[b.kind][good] * 0.5)
-			b.stock[good] = b.stock.get(good, 0) + salvage
 	if b.kind=="stall" and b.ready:
 		Surplus.list_goods(self,cell,"",b.sale.keep)
 	Assignments.release(self,b)
-	if b.has("turned"):
-		# Part of the batch is made already, out of these supplies.
-		consume(b,serving(b) if Book.RECIPES[b.kind].has("any") else Book.RECIPES[b.kind].needs)
-		b.erase("turned")
-		b.progress=0.
+	if b.erase("turned"):b.progress=0.
 	b.erase("tending")
 	b.erase("farming")
 	b.erase("fishing")
@@ -235,30 +230,49 @@ func retire(cell:int,cut_approach:=true) -> String:
 	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
-	if Blueprint.raised(b):Fire.ignite(s,cell,b.kind)
-	var flag:=Roadworks.private_approach(self,cell) if cut_approach else -1
+	if b.ready:Fire.ignite(s,cell,b.kind)
 	if b.kind=="store":
 		Warehouses.register(s)
 		Warehouses.vacate(self,cell)
 		Roadworks.unhook(self)
-	if not connected(cell):b.stock.clear()
+	turn_away(cell)
 	reindex()
-	if flag>=0:Roadworks.order(self,flag)
-	finish_salvage()
+	Relay.Rerouting.refresh(self)
+	clear_ruins()
 	return ""
 
-func finish_salvage() -> void:
+# Nothing leaves a ruin any more and nothing is brought to it. Goods lying at
+# a flag on their way there turn off to a warehouse.
+func turn_away(cell:int) -> void:
+	for key in s.freight.keys():
+		var q:Dictionary=s.freight[key]
+		if q.from!=cell and q.to!=cell:continue
+		if q.aboard:
+			if q.to==cell and q.has("slot"):q.reroute=true
+			continue
+		if q.runner>=0:
+			var lane:Dictionary=s.carriers[q.runner]
+			Posts.turn_back(s,lane)
+			PackTrains.hitch(s,lane)
+		s.freight.erase(key)
+	s.sites[cell].stock.clear()
+
+# The plot stays taken until everybody is out and no load is underway there.
+func clear_ruins() -> void:
 	var cleared := false
 	for cell in s.sites.keys():
 		var b: Dictionary = s.sites[cell]
 		if not b.closing:
 			continue
+		# Whatever a carrier still brought in is lost with the rest.
+		b.stock.clear()
 		var waiting := Garrison.marching(s,cell)
 		for person in s.people.values():
-			# Wait only for those still coming from or going to it.
-			if person.path.rfind(cell)>=floori(person.position):waiting=true
-			# Whoever has just left a storehouse still measures the walk from it.
-			if b.kind=="store" and cell in person.path:waiting=true
+			# Whoever is past the flag on the way home no longer needs the door.
+			if person.phase=="back" and person.path.front()==cell and person.position>=1. and not person.has("lost_steps") and not person.has("row_to") and person.path.size()>2:
+				Residents.Withdrawal.shorten(person)
+			# Every other walk through this door has to end first.
+			if cell in person.path:waiting=true
 		for animal in s.mules:
 			if cell in animal.path:waiting=true
 		for lane in s.carriers:
@@ -268,14 +282,6 @@ func finish_salvage() -> void:
 		for q in s.freight.values():
 			if q.to == cell or q.from == cell:
 				waiting = true
-		for good in b.stock:
-			if b.stock[good] > 0:
-				waiting = true
-				for n in range(available(cell, good)):
-					if not connected(cell) or s.freight.size() >= manifest_limit():
-						break
-					var hub:=Warehouses.keep(self,cell,good)
-					request(cell,hub if hub>=0 else depot(cell),good,true)
 		for index in sections.ends.get(cell,[]):
 			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:

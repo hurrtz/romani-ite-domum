@@ -27,12 +27,15 @@ func test_return() -> void:
 	assert(dispatched)
 	assert(sim.retire(target) == "")
 	assert(sim.s.sites[target].closing)
+	# Settlers II: goods on their way turn round, those at the site are lost.
+	var boards:int=sim.total_stock().board
+	var stones:int=sim.total_stock().stone-sim.s.made.get("stone",0)
+	assert(boards<=55 and stones<=51)
 	for i in 650:
 		sim.advance()
-		assert(sim.total_stock().board == 55)
-		assert(sim.total_stock().stone == 51+sim.s.made.get("stone",0))
-	assert(not sim.s.sites.has(target))
-	assert(sim.amount(G.HOME,"board") == 55)
+	assert(not sim.s.sites.has(target) and not sim.s.freight.values().any(func(q):return q.to==target))
+	# At most one load was already in the last hands before the door.
+	assert(sim.amount(G.HOME,"board")>=boards-1 and sim.total_stock().stone-sim.s.made.get("stone",0)>=stones-1)
 
 func test_territory() -> void:
 	var sim := Sim.new()

@@ -54,6 +54,7 @@ func staffing() -> void:
 		assert(sim.territory.size() == reach)
 		if Watch.roster(sim.s,cell).size() == 3:break
 	assert(Watch.roster(sim.s,cell).size() == 3)
+	stranded(sim,cell,reach)
 	assert(Watch.set_staff(sim,cell,4) != "")
 	assert(Watch.set_staff(sim,cell,1) == "")
 	assert(sim.territory.size() == reach)
@@ -70,6 +71,23 @@ func staffing() -> void:
 	assert(Watch.radius("fort",1) > Watch.radius("post",3))
 	assert(Watch.radius("fort",6) == Watch.radius("fort",1))
 
+# Settlers II: a garrison without a road keeps its land and its sight and
+# still spends the coins it has (RttR nobMilitary.cpp:863).
+func stranded(town,cell:int,reach:int) -> void:
+	var sim := Town.new()
+	sim.restore(town.s.duplicate(true))
+	var gate:int=sim.front(cell)
+	for lane in sim.s.carriers.duplicate():
+		if gate in [lane.line.front(),lane.line.back()] and lane.line.size()>2 and not sim.s.sites.has(lane.line.front()) and not sim.s.sites.has(lane.line.back()):
+			assert(sim.remove_road(lane.line[1])=="")
+	assert(not sim.connected(cell) and sim.on_watch(cell)==3)
+	assert(sim.territory.size()==reach and sim.s.sight[cell]==sim.Vision.HERE)
+	sim.receive(sim.s.sites[cell],{"coin":1})
+	for i in 90:sim.advance()
+	assert(sim.s.guards.any(func(g):return g.station==cell and g.rank==1))
+	assert(sim.territory.size()==reach)
+	assert(Saves.new().valid({"version":Saves.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+
 func training() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village",3)
@@ -81,24 +99,25 @@ func training() -> void:
 	assert(sim.build(camp,"barracks") == "")
 	assert(sim.build(fort,"fort") == "")
 	var b: Dictionary = sim.s.sites[fort]
-	b.train = true
+	assert(b.coins)
 	var copy := Town.new()
 	var resumes := 0
 	for i in 6100:
 		sim.advance()
 		if resumes > 0:
 			copy.advance()
-		if (resumes == 0 and Watch.marching(sim.s,fort)) or (resumes==1 and b.drill > 30):
+		if (resumes == 0 and Watch.marching(sim.s,fort)) or (resumes==1 and b.has("promotion") and sim.s.tick>b.promotion.from):
 			if resumes == 1:
 				assert(copy.s == sim.s)
 			var data := {"version":Saves.VERSION,"state":sim.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 			assert(Saves.new().valid(data))
 			copy.restore(data.state)
 			resumes += 1
-		if b.drill > 0.0:
+		if b.has("promotion"):
 			assert(sim.amount(fort,"coin") > 0)
-		if sim.s.tick < 450:
-			assert(sim.total_stock().coin == 4)
+			# RttR: 100 to 399 game frames, five to twenty seconds.
+			assert(b.promotion.at-b.promotion.from in range(17,68))
+		assert(sim.amount(fort,"coin")+sim.incoming(fort,"coin")<=4)
 	assert(resumes == 2 and copy.s == sim.s)
 	assert(Watch.roster(sim.s,fort).size() == 6)
 	# Settlers II: every set of gear makes a soldier; the spare one waits
@@ -114,40 +133,60 @@ func training() -> void:
 		for word in list:used[word]=true
 	assert(used.size()==25)
 	for culture in 5:
-		assert(Watch.title({"culture":culture},{"xp":8})==Watch.RANKS[culture][2] and Watch.highest({"culture":culture})==Watch.RANKS[culture][4])
+		assert(Watch.title({"culture":culture},{"rank":2})==Watch.RANKS[culture][2] and Watch.highest({"culture":culture})==Watch.RANKS[culture][4])
 	var ranks := []
 	for g in Watch.roster(sim.s,fort):
-		assert(g.xp==g.trained*Watch.RANK_STEP and g.trained==g.get("rank_drills",0))
 		ranks.append(Watch.rank(g))
 	ranks.sort()
 	assert(ranks==[0,0,1,2,3,4],str(ranks))
 	assert(Watch.valid(sim.s))
 	var guards:=Watch.roster(sim.s,fort)
-	for g in guards:
-		g.wins=4
-		g.xp=Watch.MAX_XP
+	# Generals leave a coin where it is.
+	for g in guards:g.rank=Watch.TOP
+	b.erase("promotion")
 	b.stock.coin=1
-	b.drill=Watch.TRAIN_SECONDS-.05
 	sim.work(fort)
-	assert(b.stock.coin==1 and Watch.pupils(sim.s,fort).is_empty())
-	# Four ranks below General; the other two stay Generals.
-	for i in 4:
-		var g:Dictionary=guards[i]
-		g.wins=i
-		g.trained=1
-		g.erase("rank_drills")
-		g.xp=1+i*Watch.RANK_STEP
-	assert(Watch.valid(sim.s))
+	assert(b.stock.coin==1 and not b.has("promotion") and Watch.pupils(sim.s,fort).is_empty())
+	# One coin raises one guard of each of the four ranks below, once each.
+	for i in 4:guards[i].rank=i
 	assert(Watch.pupils(sim.s,fort).size()==4)
 	sim.work(fort)
-	assert(b.stock.coin==0 and b.drill==0.)
-	for i in 4:
-		var g:Dictionary=guards[i]
-		assert(g.xp==mini(Watch.MAX_XP,5+i*4) and g.trained==2 and g.rank_drills==1)
+	assert(b.stock.coin==1 and b.promotion.from==sim.s.tick)
 	assert(Watch.valid(sim.s))
-	guards[0].rank_drills=3
-	assert(not Watch.valid(sim.s))
-	guards[0].rank_drills=1
+	sim.s.tick=b.promotion.at
+	sim.work(fort)
+	assert(b.stock.coin==0 and not b.has("promotion"))
+	assert(guards.map(func(g):return g.rank)==[1,2,3,4,4,4])
 	assert(Watch.valid(sim.s))
-	guards[0].wins = 1
+	guards[0].rank=Watch.TOP+1
 	assert(not Watch.valid(sim.s))
+	guards[0].rank=1
+	b.promotion={"from":sim.s.tick+1,"at":sim.s.tick+9}
+	assert(not Watch.valid(sim.s))
+	b.erase("promotion")
+	purse(sim,fort)
+
+# A building stores its number of coins without being asked, stops when told
+# to and still uses up what it has.
+func purse(sim,fort:int) -> void:
+	var b:Dictionary=sim.s.sites[fort]
+	assert(Watch.COINS=={"picket":1,"post":2,"fort":4,"citadel":6})
+	for g in Watch.roster(sim.s,fort):g.rank=Watch.TOP
+	sim.s.sites[G.HOME].stock.coin=9
+	for i in 900:sim.advance()
+	assert(b.stock.coin==4 and sim.amount(G.HOME,"coin")==5,str(b.stock))
+	b.stock.coin=1
+	sim.advance()
+	assert(sim.incoming(fort,"coin")>0)
+	Watch.accept(sim,fort,false)
+	for i in 900:sim.advance()
+	assert(b.stock.coin<=2 and b.stock.coin+sim.amount(G.HOME,"coin")==6 and sim.incoming(fort,"coin")==0,str([b.stock,sim.amount(G.HOME,"coin")]))
+	assert(Watch.valid(sim.s))
+	var left:int=b.stock.coin
+	Watch.roster(sim.s,fort)[0].rank=0
+	for i in 70:sim.advance()
+	assert(Watch.roster(sim.s,fort)[0].rank==1 and b.stock.coin<left)
+	# Two coins due weigh as much as three soldiers who can still rise.
+	for g in Watch.roster(sim.s,fort):g.rank=0
+	assert(Watch.coin_points(sim.s,fort,2,5)==6*20-60-5)
+	assert(Watch.best(sim,{fort:[2,5]})==fort and Watch.best(sim,{})==-1)

@@ -28,7 +28,8 @@ func _init() -> void:
 		if s.freight.values().any(func(q):return q.aboard):break
 	assert(s.freight.values().any(func(q):return q.aboard))
 	assert(sim.remove_road(FLAG)=="")
-	assert(s.sites[A].closing and s.sites[B].closing and not s.markers.has(FLAG) and not s.has("cuts"))
+	for cell in [A,B]:assert((not s.sites.has(cell) or s.sites[cell].closing) and s.burns.has(cell))
+	assert(not s.markers.has(FLAG) and not s.has("cuts"))
 	var replay:=Town.new()
 	replay.restore(bytes_to_var(var_to_bytes(s)))
 	var disk:=Disk.new()
@@ -36,13 +37,13 @@ func _init() -> void:
 		sim.advance()
 		replay.advance()
 		if not i%20:assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))
-		if not s.sites.has(A) and not s.sites.has(B) and sim.amount(G.HOME,"grain")==grain+5:break
+		if not s.sites.has(A) and not s.sites.has(B) and i>600:break
 	assert(s==replay.s and not sim.closing)
 	assert(not s.sites.has(A) and not s.sites.has(B) and not s.markers.has(FLAG))
-	# Settlers II: the grain already set down at the removed flag is lost;
-	# the five still inside the lodges are salvaged to the Hall.
-	assert(sim.amount(G.HOME,"grain")==grain+5 and s.markers.has(end))
+	# Settlers II: the grain at the removed flag is lost, and the five
+	# still inside the lodges burn with them.
+	assert(sim.amount(G.HOME,"grain")==grain and s.markers.has(end))
 	assert(not s.freight and s.sites.has(G.HOME))
 	assert(sim.remove_road(end)=="" and s.sites.has(G.HOME))
-	print("PASS entrance removal, disconnected plan, shared flag with freight lost, salvage to Hall, reload and Hall protection")
+	print("PASS entrance removal, disconnected plan, shared flag with freight lost, stock burnt, reload and Hall protection")
 	quit()
