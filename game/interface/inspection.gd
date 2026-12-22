@@ -280,7 +280,7 @@ static func relics(on,p:Vector2,hall:int) -> void:
 		var box:=Rect2(p+Vector2(i%2*165,floori(i/2.)*36),Vector2(161,33))
 		var hot:bool=on.register(box,"block" if on.game.watching else "relic/"+str(cell),on.sim.Landmarks.description(id))
 		on.plate(box,on.JADE if hot else on.OCEAN)
-		Pen.relic(on,id,box.position+Vector2(18,16),29)
+		Pen.relic(on,id,box.position+Vector2(18,16),32)
 		on.write(title,box.position.x+37,box.position.y+22,13,on.IVORY,on.heavy,on.L,122)
 
 static func training(on,b:Dictionary,p:Vector2,rows:Array) -> void:
@@ -388,7 +388,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 	elif rows.is_empty():
 		var tip := ""
 		if b.kind in Book.GARRISONS:
-			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of General."
+			tip = "Give orders in Council. Paid practice needs a coin and a guard below the rank of %s."%Watch.highest(on.sim.s)
 		if b.kind=="forester":
 			tip = "Plants on free meadow up to six points away. Saplings grow in 42 s."
 		if b.kind=="inn":

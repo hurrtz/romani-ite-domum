@@ -3,7 +3,15 @@ extends RefCounted
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const People = preload("communities.gd")
-const RANKS := ["Private","Private First Class","Sergeant","Officer","General"]
+# The five Settlers II ranks. Its names suit the Romans alone, so each people
+# has its own five for the same steps (owner's decision 2026-12-22).
+const RANKS := [
+	["Private","Private First Class","Sergeant","Officer","General"],
+	["Levy","Shield Bearer","Medjay","Standard Bearer","Pelmos"],
+	["Karl","Drengr","Huskarl","Hersir","Jarl"],
+	["Foot Soldier","Leader of Five","Leader of a Hundred","Commandant","Grand General"],
+	["Kern","Spear Bearer","Champion","Chieftain","Warlord"]
+]
 const RANK_STEP := 4
 const MEDAL_XP := 2
 const MAX_XP := 4*RANK_STEP
@@ -55,6 +63,13 @@ static func upgrade(s: Dictionary) -> void:
 
 static func rank(g: Dictionary) -> int:
 	return floori(float(g.xp)/RANK_STEP)
+
+# A volunteer from another shore serves in the ranks of this town.
+static func title(s: Dictionary, g: Dictionary) -> String:
+	return RANKS[s.culture][rank(g)]
+
+static func highest(s: Dictionary) -> String:
+	return RANKS[s.culture].back()
 
 # The whole claim stands as soon as one soldier is inside, as in RttR.
 # It counts edges, so it is a hexagon (see G.within).
@@ -231,7 +246,7 @@ static func train(town, cell: int, b: Dictionary) -> void:
 		g.rank_drills = g.get("rank_drills",0)+1
 		g.xp = mini(MAX_XP,g.xp+RANK_STEP)
 	var first: Dictionary = town.s.guards[trainees.front()]
-	var message := "%s promoted to %s" % [full_name(town.s,first),RANKS[rank(first)]]
+	var message := "%s promoted to %s" % [full_name(town.s,first),title(town.s,first)]
 	if trainees.size() > 1:
 		message = "%d guards promoted in one drill" % trainees.size()
 	town.notice("Watch",cell,message,"promotion")
@@ -358,7 +373,7 @@ static func valid(s: Dictionary) -> bool:
 		if not medals is int or medals<0 or medals>s.tick:
 			return false
 		var drills = g.get("rank_drills",0)
-		if not drills is int or drills < 0 or drills > mini(g.trained,RANKS.size()-1):
+		if not drills is int or drills < 0 or drills > mini(g.trained,RANKS[0].size()-1):
 			return false
 		if g.xp != mini(MAX_XP,g.trained+drills*(RANK_STEP-1)+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false

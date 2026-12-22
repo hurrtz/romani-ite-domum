@@ -10,7 +10,7 @@ static func standing(on, p: Vector2, e: Dictionary) -> void:
 	var box := Rect2(p+Vector2(24,118),Vector2(606,76))
 	var hot: bool = on.register(box,"treasury","See this relic and its benefit")
 	on.plate(box,on.JADE if hot else on.DEEP)
-	Pen.relic(on,e.id,p+Vector2(61,157),57)
+	Pen.relic(on,e.id,p+Vector2(61,157),50)
 	var text := "Joined by agreement" if e.choice=="offer" else "United after battle"
 	on.write(text,p.x+103,p.y+150,18,on.MINT,on.heavy)
 	on.write(Atlas.RELICS[e.id]+"   ›",p.x+103,p.y+175,15,on.GOLD)
@@ -70,5 +70,5 @@ static func contest(on, p: Vector2, state, e: Dictionary) -> void:
 	on.centered("%d guard%s" % [count,"" if count==1 else "s"],Rect2(x+388,y+301,183,38),16)
 	on.button(Rect2(x+580,y+301,46,38),"+","squad/1")
 	goods(on,p+Vector2(26,348),Party.cost(e.id,"games",count))
-	on.centered("Win three rounds for a medal and 2 XP per guard, up to General.",Rect2(x+16,y+392,622,32),15,on.IVORY)
+	on.centered("Win three rounds for a medal and 2 XP per guard, up to %s."%Party.Watch.highest(on.sim.s),Rect2(x+16,y+392,622,32),15,on.IVORY)
 	on.button(Rect2(x+155,y+431,344,46),"Review team","send",true,"Choose guards and see the odds","medal")

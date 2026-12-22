@@ -106,7 +106,15 @@ func training() -> void:
 	assert(Watch.roster(sim.s,G.HOME).size() == 1 and sim.s.guards.size() == 7)
 	assert(sim.s.sites[camp].output == 3 and sim.total_stock().boots == 0)
 	assert(sim.total_stock().coin == 0)
-	assert(Watch.RANKS==["Private","Private First Class","Sergeant","Officer","General"])
+	# The five Settlers II ranks, with names of its own for each people.
+	assert(Watch.RANKS[0]==["Private","Private First Class","Sergeant","Officer","General"])
+	assert(Watch.RANKS.size()==Watch.People.NAMES.size() and Watch.RANKS.all(func(list):return list.size()==5))
+	var used:={}
+	for list in Watch.RANKS:
+		for word in list:used[word]=true
+	assert(used.size()==25)
+	for culture in 5:
+		assert(Watch.title({"culture":culture},{"xp":8})==Watch.RANKS[culture][2] and Watch.highest({"culture":culture})==Watch.RANKS[culture][4])
 	var ranks := []
 	for g in Watch.roster(sim.s,fort):
 		assert(g.xp==g.trained*Watch.RANK_STEP and g.trained==g.get("rank_drills",0))

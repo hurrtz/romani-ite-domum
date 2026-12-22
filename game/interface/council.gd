@@ -55,7 +55,7 @@ func garrison_panel() -> void:
 		if g.get("origin",sim.s.culture) != sim.s.culture:
 			biography = Atlas.NAMES[g.origin+Atlas.CULTURE]+"  ·  "+biography
 		write(biography,left+60,row.position.y+41,12 if length_of(biography,13)>223 else 13,FAINT)
-		write(Watch.RANKS[rank],left+288,row.position.y+31,13 if rank==1 else 15,GOLD,heavy)
+		write(Watch.title(sim.s,g),left+288,row.position.y+31,13 if Watch.title(sim.s,g).length()>14 else 15,GOLD,heavy)
 		var status := ("On mission" if deployed else "On the road") if traveling else "%d XP" % g.xp
 		write(status,left+426,row.position.y+23,14,MINT if traveling else IVORY)
 		progress_bar(Rect2(left+426,row.position.y+31,96,7),1.0 if g.xp == Watch.MAX_XP else float(g.xp%Watch.RANK_STEP)/Watch.RANK_STEP)
@@ -87,7 +87,7 @@ func garrison_panel() -> void:
 	plate(Rect2(right,top,322,381),OCEAN)
 	Pen.icon(self,"coin",Vector2(right+34,top+36),35)
 	write("Paid practice",right+61,top+44,20,IVORY,display)
-	lines("One coin promotes one guard of each rank below General after 45 seconds of practice.",right+22,top+83,277,15,IVORY,20)
+	lines("One coin promotes one guard of each rank below %s after 45 seconds of practice."%Watch.highest(sim.s),right+22,top+83,277,15,IVORY,20)
 	var lesson := "Off"
 	if Watch.committed(sim.s,cell):
 		lesson = "Party away  ·  Practice on hold"
@@ -106,7 +106,7 @@ func garrison_panel() -> void:
 		button(Rect2(right+21,top+276,280,45),"Catapult" if b.has("engine") else "Build catapult","catapult",false,"Open the siege engine at this garrison","stone")
 		write(EngineHouse.ready(sim,cell) if b.has("engine") else "Requires a stationed guard",right+24,top+350,14,FAINT)
 	else:
-		lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to General.",right+22,top+293,276,15,FAINT,21)
+		lines("Win a battle for 4 XP or a friendly game for 2 XP. Every 4 XP earns one rank up to %s."%Watch.highest(sim.s),right+22,top+293,276,15,FAINT,21)
 	button(Rect2(x+27,y+612,222,46),"Recruit at barracks","recruit",false,"Find existing barracks or choose a site","shield")
 	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
 	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
@@ -164,7 +164,7 @@ func council_panel() -> void:
 		write(title,pos.x+80,pos.y+32,18,GOLD if focus else IVORY,display)
 		write(desc,pos.x+80,pos.y+56,15,FAINT)
 		if place.resolved >= 0:
-			Pen.relic(self,place.id,pos+Vector2(293,39),42)
+			Pen.relic(self,place.id,pos+Vector2(293,39),50)
 		i += 1
 	var panel := Rect2(x+372,y+122,654,498)
 	plate(panel,LINE)
@@ -229,7 +229,7 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 			outside_border(p)
 		return
 	plate(Rect2(x+20,y+127,614,104),DEEP)
-	Pen.relic(self,e.id,p+Vector2(73,178),72)
+	Pen.relic(self,e.id,p+Vector2(73,178),100)
 	write(Atlas.RELICS[e.id],x+125,y+164,19,GOLD,heavy)
 	write(Atlas.description(e.id),x+125,y+206,15,IVORY)
 	var gift: Dictionary = Atlas.REWARDS[e.id]
@@ -401,7 +401,7 @@ func guard_list(at: Vector2, guards: Array, action: String, chosen: int) -> void
 		Pen.person(self,origin,role,0,Pen.Pose.IDLE,2,row.position+Vector2(30,44),1.1)
 		write(Watch.full_name(sim.s,g),at.x+60,row.position.y+23,16,IVORY,heavy)
 		write(Party.unit(g)+"  ·  "+People.NAMES[origin],at.x+60,row.position.y+41,13,FAINT)
-		write(Watch.RANKS[Watch.rank(g)],at.x+272,row.position.y+23,13 if Watch.rank(g)==1 else 15,MINT,heavy)
+		write(Watch.title(sim.s,g),at.x+272,row.position.y+23,13 if Watch.title(sim.s,g).length()>14 else 15,MINT,heavy)
 		write("%d XP" % g.xp,at.x+272,row.position.y+41,14,FAINT)
 		draw_circle(row.position+Vector2(419,25),9,INK)
 		if picked:

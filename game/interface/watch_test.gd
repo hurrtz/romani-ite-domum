@@ -2,6 +2,10 @@ extends "../tests/play_scene.gd"
 
 func run() -> void:
 	start()
+	# Every people's ranks fit the column in the Council.
+	for list in game.sim.Garrison.RANKS:
+		for word in list:
+			assert(game.hud.length_of(word,13 if word.length()>14 else 15)<=136,word)
 	var sim = game.sim
 	# Military buildings keep five points from the Hall.
 	var cell := G.at(-2,3)
