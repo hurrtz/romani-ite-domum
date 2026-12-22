@@ -13,6 +13,7 @@ const Disk = preload("../storage/saves.gd")
 static func middle(sim, west: int, east: int) -> int:
 	for p in sim.s.carriers:
 		if west not in [p.line.front(),p.line.back()] or east not in [p.line.front(),p.line.back()]:continue
+		if p.line.size()<5:return -1
 		for cell in p.line.slice(2,-2):
 			if sim.flag_issue(cell)=="":return cell
 	return -1

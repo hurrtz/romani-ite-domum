@@ -22,6 +22,7 @@ var stage := 0
 var waiting := []
 var outpost := -1
 const Shift = preload("shift.gd")
+const Layout = preload("workshop_town.gd")
 
 # Plots this player keeps open whatever the order.
 static func reserved(sim, cell: int, kind: String, shore:=true) -> bool:
@@ -146,6 +147,14 @@ func catch_up(sim) -> void:
 	elif waiting:
 		expand(sim)
 
+# A mined-out seam gets a successor on the nearest open one.
+func renew(sim) -> void:
+	if sim.s.tick%500!=1 or sim.of_kind("mine")<0:return
+	for cell in sim.s.sites:
+		var b:Dictionary=sim.s.sites[cell]
+		if b.kind=="mine" and (not b.ready or sim.Geology.left(sim.s,cell)>0):return
+	place(sim,"mine",true)
+
 # Build the garrison the Council suggests for each landmark once the
 # border comes within its reach. Until then the stop waits (site -1).
 func settle(sim) -> void:
@@ -184,6 +193,8 @@ func plan(sim) -> void:
 
 func command(sim) -> void:
 	var s: Dictionary = sim.s
+	Layout.steward(sim)
+	renew(sim)
 	catch_up(sim)
 	# After the last treaty stop supplying the barracks. Leave the grain
 	# for bread and barter, and the remaining timber for the shipyard.

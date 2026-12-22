@@ -2,7 +2,8 @@ extends "../tests/play_scene.gd"
 
 const Store=preload("../core/flag_store.gd")
 const Crews=preload("../tests/crews.gd")
-const GOODS:=["stone","board","grain","fish","ale","wool","log","bread","log"]
+# The transport order lifts the wool last.
+const GOODS:=["stone","board","grain","fish","ale","log","bread","log","wool"]
 
 func run() -> void:
 	start()
