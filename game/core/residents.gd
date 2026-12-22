@@ -257,7 +257,8 @@ static func recall(town, p: Dictionary) -> void:
 		from=path.back()
 		# Older saves could start an equipped trip directly at home.
 		# Turn at the shared entrance flag instead of crossing the house.
-		if from==p.home and p.has("return_hall"):
+		# A worker who set out from the Hall he returns to simply walks back.
+		if from==p.home and p.has("return_hall") and from!=goal:
 			if p.position<1.:
 				path=[]
 				pos=p.position

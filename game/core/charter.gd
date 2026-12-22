@@ -249,7 +249,8 @@ func finish_salvage() -> void:
 			continue
 		var waiting := Garrison.marching(s,cell)
 		for person in s.people.values():
-			if cell in person.path:waiting=true
+			# Wait only for those still coming from or going to it.
+			if person.path.rfind(cell)>=floori(person.position):waiting=true
 		for animal in s.mules:
 			if cell in animal.path:waiting=true
 		for lane in s.carriers:
