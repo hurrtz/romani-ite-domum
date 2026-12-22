@@ -17,8 +17,13 @@ func _init() -> void:
 		assert(sim.can_build(G.at(1,2),kind)=="")
 		assert(sim.can_build(G.at(6,3),kind)=="")
 		assert(sim.Fishery.shore(sim.s,G.at(6,3),Book.SHORE_WORK[kind]))
+	# A Settlers II woodcutter rests between trips: two more lodges by the
+	# western wood keep the timber coming for all these sites. The Hall
+	# holds two more axes for their woodcutters.
+	sim.s.equipment.axe+=2
+	Layout.develop(sim,[[-5,0,"lodge"],[-4,-2,"lodge"]])
 	Layout.develop(sim,Layout.GARDEN)
-	for tick in 10000:
+	for tick in 16000:
 		sim.advance()
 		if sim.s.made.get("meal",0)>=3 and sim.s.made.get("cider",0)>=2:
 			break
