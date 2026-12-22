@@ -11,7 +11,8 @@ func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
 	# Both stores share the flag at the end of a five-edge street. The
-	# house later uses a flag two edges from them and three from the Hall.
+	# scouting tower later uses a flag two edges from them and three from
+	# the Hall (no homes under Settlers II rules).
 	var bin := G.at(-4,2)
 	var other := G.at(-5,0)
 	var site := G.at(-3,0)
@@ -34,10 +35,10 @@ func _init() -> void:
 	# Even if the Hall has stock, supply a nearby site from the closer bin.
 	s.sites[G.HOME].stock.board = 4
 	assert(sim.add_flag(G.at(-3,1))=="")
-	assert(sim.build(site,"house")=="")
+	assert(sim.build(site,"lookout")=="")
 	assert(sim.source_for(site,"board")==bin)
 	sim.dispatch()
-	assert(sim.stock_report("board").booked==6 and sim.stock_report("stone").booked==1)
+	assert(sim.stock_report("board").booked==8 and sim.stock_report("stone").booked==2)
 	s.sites[other].paused = true
 	assert(sim.provision(bin,"stone")=="")
 	assert(valid(s))
@@ -50,12 +51,12 @@ func _init() -> void:
 			assert(valid(s))
 	assert(copy.s==s and s.sites[site].ready)
 	assert(sim.amount(bin,"stone")==8 and sim.amount(bin,"board")==0)
-	assert(sim.amount(other,"board")==6 and sim.amount(G.HOME,"board")==6)
-	assert(sim.total_stock().stone==11 and sim.total_stock().board==12)
+	assert(sim.amount(other,"board")==6 and sim.amount(G.HOME,"board")==4)
+	assert(sim.total_stock().stone==10 and sim.total_stock().board==10)
 	assert(sim.provision(bin,"")=="")
 	for i in 1600:
 		sim.advance()
-	assert(sim.amount(G.HOME,"stone")==11 and sim.amount(bin,"stone")==0 and valid(s))
+	assert(sim.amount(G.HOME,"stone")==10 and sim.amount(bin,"stone")==0 and valid(s))
 	s.sites[other].stocking = "bogus"
 	assert(not valid(s))
 	print("PASS local supply, no cycling between stores, change with goods on the road, pause and clear")
