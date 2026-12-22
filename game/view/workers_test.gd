@@ -10,8 +10,9 @@ func run() -> void:
 	assert(index.find(Vector2.ZERO)==Workers.NONE)
 	index.place(4,Vector2.ZERO)
 	assert(index.feet.is_empty())
-	# A shore plot that takes the well, brewery, factor and citadel alike.
-	var cell:=G.at(4,2)
+	# The nearest shore plot that takes the well, brewery, factor and
+	# citadel alike under the Settlers II sizes.
+	var cell:=G.at(5,2)
 	index.cell=cell
 	index.place(4,Vector2(12,40))
 	index.mark(cell,4,Vector2(16,40),Workers.RETURN)
@@ -62,6 +63,8 @@ func run() -> void:
 					assert(hands.feet.has(person),str([person,hands.feet]))
 					if check[person]!=Vector2.INF:
 						assert(hands.feet[person].distance_to(check[person])<.01)
-		assert(done.size()==4 and here.ready)
+		# Settlers II levels only medium and large sites on uneven ground,
+		# so a small well has no surveyor.
+		assert(done.has_all(["rise","end","back"]) and here.ready)
 	print("PASS workshop and building crew occupy separate places through a shared shift change")
 	await finish()
