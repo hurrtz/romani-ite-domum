@@ -11,6 +11,7 @@ const Pen = preload("brush.gd")
 const Crowns = preload("../art/crowns.gd")
 const CHOP = preload("../art/felling_atlas.gd")
 const Grove = preload("grove.gd")
+const Breeze = preload("breeze.gd")
 
 static func root(s: Dictionary, cell: int) -> Vector2:
 	return Field.root(s,cell,Lens.turn)
@@ -61,18 +62,27 @@ static func growth(s:Dictionary,cell:int) -> int:
 	if age<.53:return 1
 	return 2 if age<.78 else -1
 
-static func standing(on:Node2D,object:Array,tint:=Color.WHITE) -> void:
+static func standing(on:Node2D,object:Array,tint:=Color.WHITE,loose:=1.) -> void:
 	var s:Dictionary=on.model.s
 	var form:int=object[3]
 	var stage:=growth(s,object[5])
 	var size:=height_scale(s,object)
+	var foot:Vector2=object[2]
+	var lean:=0.
+	if loose>0.:
+		lean=loose*Breeze.lean(s.seed,foot,(s.tick+on.fraction)*on.model.STEP,object[5],form%Grove.TYPES)
+	if lean:
+		# The roots stay in place and every row above them moves sideways.
+		Pen.Frames.matrix(on,Transform2D(Vector2.RIGHT,Vector2(-lean,1),foot.round()))
+		foot=Vector2.ZERO
 	if stage<0:
-		Grove.paint(on,form,object[2],size,on.season,on.frost,tint)
+		Grove.paint(on,form,foot,size,on.season,on.frost,tint)
 	else:
 		var frame:=form+stage*Grove.MODELS
 		var factor:float=size/Crowns.HEIGHTS[stage]
-		if on.frost<1.:Pen.Frames.draw(on,Grove.YOUNG,frame,object[2],factor,Grove.colour(form,on.season)*tint)
-		if on.frost>0.:Pen.Frames.draw(on,Grove.YOUNG,frame+Crowns.YOUNG.size(),object[2],factor,tint*Color(1,1,1,on.frost))
+		if on.frost<1.:Pen.Frames.draw(on,Grove.YOUNG,frame,foot,factor,Grove.colour(form,on.season)*tint)
+		if on.frost>0.:Pen.Frames.draw(on,Grove.YOUNG,frame+Crowns.YOUNG.size(),foot,factor,tint*Color(1,1,1,on.frost))
+	if lean:Pen.Frames.transform(on,Vector2.ZERO)
 
 static func height_scale(s: Dictionary, object: Array) -> float:
 	var cell: int = object[5]
@@ -116,7 +126,10 @@ static func tree(on: Node2D, object: Array, current: Dictionary) -> void:
 	var form: int = object[3]
 	var stump := form+Grove.MODELS
 	if s.regrowth.has(cell) or current.is_empty() or current.phase < Wood.Phase.FALL:
-		standing(on,object)
+		# A tree under the axe comes to rest before it falls.
+		var loose:=1.
+		if current and current.phase==Wood.Phase.CUT:loose=1.-smoothstep(0.,.2,current.fraction)
+		standing(on,object,Color.WHITE,loose)
 		return
 	Grove.paint(on,stump,p,object[4],on.season,on.frost)
 	if current.phase > Wood.Phase.TRIM:return

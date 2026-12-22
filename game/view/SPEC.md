@@ -78,6 +78,8 @@ For a friendly match, keep the faces of the chosen guards. They set down their s
 
 Light a discovered settlement after sunset. Add the second standard and its lamp after unification. Leave hidden settlements dark. Keep travelling parties visible behind roofs in close-up, when following them and when watching them pass at a fixed point.
 
+**Decision · 2026-12-22.** Every half minute or so [a gust](breeze.gd) crosses the island and the trees lean with it, one after the other. In between they stand still. Lean each tree from its roots as one drawing, so the foot, the picking area and the felling keep their place. The wind follows the town's clock: it rests while the game is paused and a reloaded town shows the same gust. A tree under the axe comes to rest before it falls.
+
 Deer and hares share the landscape with settlers. Let them crop the grass, look up and move with the seasons and the game clock. Let them walk behind foreground trees and cross meadows in front of crops.
 
 Watch the hunter kneel over tracks, look up, draw the bow from the Hall and shoot as the animal takes cover. Follow the arrow into the brush. Let the hunter follow and tie the hide onto a wrapped parcel. The animal disappears in the brush. Keep the scene non-graphic. Birds scatter, the hunter carries the catch home and both products reach the hut together.
