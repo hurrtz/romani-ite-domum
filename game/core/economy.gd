@@ -257,7 +257,8 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 				break
 	var report := {
 		"free":0, "booked":0, "moving":s.mission.get("pack",{}).get(good,0), "held":0,
-		"producers":producers, "producer":preferred if preferred in producers else producers.front(),
+		# The ferry boat has no recipe: the shipyard makes it on demand.
+		"producers":producers, "producer":preferred if preferred in producers else (producers.front() if producers else ""),
 		"workshops":[], "requests":[]
 	}
 	report.moving+=s.get("salvage",{}).get("goods",{}).get(good,0)
