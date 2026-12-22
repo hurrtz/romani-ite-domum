@@ -39,6 +39,9 @@ func run() -> void:
 		var sim = game.sim
 		sim.begin(144,"village",culture if culture>=0 else Craft.YARDS.keys().find(kind)%4)
 		var cell := G.at(4,2) if kind in Book.COASTAL or Book.SHORE_WORK.has(kind) else G.at(-2,2)
+		# Settlers II: a mine stands on a mountain point with its ore.
+		if kind in sim.Geology.MINES:cell=Shift.seam(sim,kind)
+		assert(cell>=0,kind)
 		if Book.NEAR_WORK.has(kind) and not sim.near_ground(cell,Book.NEAR_WORK[kind]):
 			# Trees or granite within three points, as the trade needs.
 			for n in preload("../core/trails.gd").rings(cell,3)[3]:
@@ -47,7 +50,11 @@ func run() -> void:
 					sim.refresh_land()
 					break
 			assert(sim.near_ground(cell,Book.NEAR_WORK[kind]))
-		sim.put(cell,kind,true)
+		if kind in sim.Geology.MINES:
+			# Building lays the road up the mountain to the mine's flag.
+			assert(sim.build(cell,kind)=="")
+			sim.s.sites[cell].ready=true
+		else:sim.put(cell,kind,true)
 		sim.reindex()
 		var b: Dictionary = sim.s.sites[cell]
 		if kind=="stall":
@@ -57,6 +64,15 @@ func run() -> void:
 			assert(sim.commission(cell,0,true)=="")
 		if kind=="pavilion":
 			assert(sim.Fair.request(sim,cell,sim.s.culture)=="")
+		if kind=="barracks":
+			# Settlers II: recruits only fill empty beds of the watch, and the
+			# village has none beyond the Hall's four guards. Add a fort.
+			var fort:=-1
+			for plot in G.near(G.HOME,8.):
+				if fort<0 and sim.can_build(plot,"fort")=="":fort=plot
+			assert(fort>=0)
+			sim.put(fort,"fort",true)
+			sim.reindex()
 		# Inspect a funded batch at eight precise stages. Separately run
 		# the village from normal supplies in workshop_town_test.
 		b.stock = sim.needs(b).duplicate()
