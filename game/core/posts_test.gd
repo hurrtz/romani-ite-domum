@@ -63,7 +63,9 @@ func _init() -> void:
 	while copy.s.tick<s.tick:copy.advance()
 	assert(copy.s==s)
 	for i in 335:sim.advance()
-	for lane in [short,long,step]:assert(lane.crew.size()==1 and s.people[lane.crew[0]].site==posts.station(lane))
-	assert(first.phase=="ready" and first.id==step.crew[0] and sound(sim))
-	print("PASS one carrier on each road and door for logs, boards and grain, all handoffs, quiet posts and replay")
+	for lane in [short,long]:assert(lane.crew.size()==1 and s.people[lane.crew[0]].site==posts.station(lane))
+	# Settlers II: only a warehouse keeps a porter at its door. The helper
+	# called for the odd load at a workshop door goes back into the Hall.
+	assert(step.crew.is_empty() and first.phase=="idle" and first.home==G.HOME and sound(sim),str(first))
+	print("PASS one carrier on each road and on call at a door for logs, boards and grain, all handoffs, quiet posts and replay")
 	quit()
