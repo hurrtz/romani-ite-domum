@@ -224,7 +224,9 @@ static func tools(town, _guards:=4, sampled:=false) -> void:
 		var forge:int=town.of_kind("swordsmith")
 		if forge>=0 and s.sites[forge].ready:
 			var smith:bool=s.sites[smithy].output>0
-			s.sites[forge].paused=not smith
+			# Leave the forge at rest once there are swords enough, or it
+			# takes the iron the fitter needs.
+			if not town.get_meta("resting",{}).has(forge):s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
 
 const NORTH:=[
