@@ -649,7 +649,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","defaults","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -661,7 +661,7 @@ func act(command: String) -> void:
 		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","party","company","crew","review","strongest","recruits","send","recall":
 			if not read_only():
 				council.handle(self,parts[0],arg)
-		"priorities","setting","defaults":
+		"priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults":
 			Priorities.handle(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"inquiry": inquiry.open(self)
 		"input":

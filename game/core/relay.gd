@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Haulage=preload("haulage.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const FlagStore = preload("flag_store.gd")
@@ -190,8 +191,6 @@ static func unloading_gap(info:Dictionary) -> int:
 	if info.loads.size()<2:return 0
 	return FlagStore.interval(info.loads[0].get("berth",-1),info.loads[1].get("berth",-1))
 
-static var classes:={}
-
 # As in Settlers II (noFlag::selectWare) carriers lift the most urgent
 # good of the transport order first, the oldest load within a class.
 # A warehouse hands its goods out in the order they were asked for
@@ -199,22 +198,20 @@ static var classes:={}
 # road's queue at the door keeps its urgent places but fills them by age.
 # Otherwise a compass never gets out while water and stone are called for.
 static func ranked(s:Dictionary) -> Array:
-	if not classes:
-		for i in Book.TRANSPORT.size():
-			for good in Book.TRANSPORT[i]:classes[good]=i
+	var places:=Haulage.places(s)
 	var rank:={}
 	var doors:={}
 	for key in s.freight:
 		var q:Dictionary=s.freight[key]
-		rank[key]=classes.get(q.good,Book.STAPLES)
+		rank[key]=places[Haulage.group(q.good)]
 		if not queued(s,q):continue
 		var road:=[q.path[1],q.path[2] if q.path.size()>2 else -1]
 		if not doors.has(road):doors[road]=[]
 		doors[road].append(key)
 	for road in doors:
-		var places:Array=doors[road].map(func(key):return rank[key])
-		places.sort()
-		for i in places.size():rank[doors[road][i]]=places[i]
+		var ranks:Array=doors[road].map(func(key):return rank[key])
+		ranks.sort()
+		for i in ranks.size():rank[doors[road][i]]=ranks[i]
 	var piles:=[]
 	for i in Book.TRANSPORT.size():piles.append([])
 	for key in rank:piles[rank[key]].append(key)

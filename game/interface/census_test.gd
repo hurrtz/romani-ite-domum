@@ -69,6 +69,8 @@ func run() -> void:
 	assert(s.tool_orders==["axe"] and not s.equipment.axe)
 	hit("orderkit")
 	assert(before==s)
+	# The smith draws tools by lot and makes an ordered one first.
+	hit("orderkit")
 	var maker:=preload("../tests/shift.gd").fit(sim,"smith",G.SIDE)
 	var bench:Dictionary=s.sites[maker]
 	for i in 200:

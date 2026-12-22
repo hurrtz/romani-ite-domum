@@ -212,6 +212,8 @@ static func steward(town) -> void:
 	# time of the last round and not by a fixed beat.
 	if s.tick<town.get_meta("next_round",0):return
 	town.set_meta("next_round",s.tick+100)
+	# The smith draws tools by lot. A player orders those somebody waits for.
+	town.ToolOrders.restock(town)
 	var resting:Dictionary=town.get_meta("resting",{})
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
@@ -329,6 +331,8 @@ static func tools(town, _guards:=4, sampled:=false) -> void:
 			if not town.get_meta("resting",{}).has(forge):s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
 
+const WOODS:=[[-7,0,"forester"],[-6,1,"lodge"],[-8,1,"forester"],[-7,2,"lodge"],[-4,1,"saw"]]
+
 const NORTH:=[
 	[-6,-10,"reedbed"],
 	[-5,-10,"papermill"], [-2,-10,"printer"], [-3,-11,"inkworks"],
@@ -371,6 +375,9 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 		if b.kind=="farm" and b.ready and not b.closing and not town.Fields.room(town,cell):
 			assert(town.retire(cell)=="")
 			develop(town,[[7,8,"farm"]])
+	# One log makes one board, as in Settlers II. A player doubles the wood
+	# trade before ordering a whole district.
+	develop(town,WOODS)
 	# The unification caravans can exhaust both original quarries. Open
 	# the ridge from the existing armoury road before ordering the fort.
 	if hall_first:develop(town,[[-8,-4,"quarry"]])

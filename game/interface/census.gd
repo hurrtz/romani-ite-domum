@@ -193,8 +193,8 @@ func chest(on, x: float, y: float) -> void:
 	var ordered:bool=kit in s.get("tool_orders",[])
 	var stage:=Trades.Equipment.progress(s,kit)
 	var title:String=Book.NAMES[maker]
-	var tip:="Missing tools are ordered automatically. You can order a spare."
-	if not stage and (ordered or need):
+	var tip:="Drawn by lot, %d of %d on the scale of the town orders. An order comes first."%[on.sim.ToolOrders.priority(s,kit),on.sim.ToolOrders.MOST] if on.sim.ToolOrders.START.has(kit) else "Made as soon as somebody needs one. You can order a spare."
+	if not stage and (ordered or (need and not on.sim.ToolOrders.START.has(kit))):
 		stage="Queued"
 		if site<0:tip="Build a "+title.to_lower()+" and connect it to the Hall."
 		else:tip=on.sim.status(site)

@@ -30,6 +30,8 @@ func _init() -> void:
 		b.paused=true
 		assert(Shift.until(sim,func():return s.sites[site].get("lacking")==kit,20))
 		assert(not s.equipment[kit] and not s.has("tool_orders"))
+		# Settlers II tools are drawn by lot, so a player orders the one missing.
+		sim.Residents.toggle(sim,kit)
 		b.paused=false
 		assert(Shift.until(sim,func():return b.has("making"),600))
 		assert(b.making==kit and b.output==0 and b.progress>0)

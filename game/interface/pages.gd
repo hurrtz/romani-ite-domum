@@ -86,7 +86,7 @@ func menu() -> void:
 	button(Rect2(x+45,y+192,374,48),"Save or load", "saves")
 	button(Rect2(x+45,y+254,374,48),"Free play", "new")
 	button(Rect2(x+45,y+316,166,48),"How to play", "help")
-	button(Rect2(x+219,y+316,200,48),"Town orders","priorities",false,"How many guards stand where  ·  O")
+	button(Rect2(x+219,y+316,200,48),"Town orders","priorities",false,"Garrisons, goods, carriers and tools  ·  O")
 	button(Rect2(x+45,y+378,166,48),"Full screen", "full")
 	button(Rect2(x+219,y+378,200,48),"Building info  "+("on" if game.building_info else "off"),"building_info",game.building_info,"Names and live status  ·  I","",16)
 	button(Rect2(x+45,y+440,374,48),"Sound and captions","audio")

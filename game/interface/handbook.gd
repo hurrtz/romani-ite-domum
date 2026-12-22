@@ -50,7 +50,7 @@ const LESSONS := [
 	],
 	[
 		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One fish, cut of meat or loaf brings up one ore. A charcoal kiln burns logs for the foundry."],
-		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. Both fill shortages first, then raise the lowest stocks. Pause them to save materials."],
+		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. What you order comes first. The rest follows the chances under Town orders (O)."],
 		["mint","coin","Strike coins","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for promotions or trade. Trade other goods at the Hall."]
 	],
 	[

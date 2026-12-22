@@ -646,8 +646,16 @@ func client_for(cell:int,good:String,turn:={}) -> int:
 			if good=="coin" and rank==2 and b.has("beds"):posts[other]=[held,trip.path.size()-1]
 			else:claims[rank][other]=[held,trip.time]
 	if claims[0]:return Shares.pick(s,good,claims[0],turn)
-	if claims[1]:return in_line(s.sites.keys().filter(func(site):return claims[1].has(site)))[0]
-	if claims[2]:return Shares.pick(s,good,claims[2],turn)
+	# A trade set to nothing gets no fresh goods, only what lies in a store.
+	for other in claims[2].keys():
+		if not Shares.weight(s,good,s.sites[other].kind):claims[2].erase(other)
+	var building:bool=not claims[1].is_empty()
+	var turns:bool=Shares.WEIGHTS.get(good,{}).has(Shares.SITE)
+	if turns:building=building and Shares.weight(s,good,Shares.SITE)>0
+	if building or claims[2]:
+		var next:=Shares.pick(s,good,claims[2],turn,building) if turns or not building else Shares.BUILD
+		if next!=Shares.BUILD:return next
+		return in_line(s.sites.keys().filter(func(site):return claims[1].has(site)))[0]
 	if posts:return Garrison.best(self,posts)
 	return Warehouses.keep(self,cell,good)
 
@@ -901,7 +909,7 @@ func work(cell: int) -> void:
 		if s.tick % 5 != 1 or not Woodland.begin(s,cell):
 			return
 	if recipe.has("tool") and not b.has("making"):
-		ToolOrders.start(s,b)
+		ToolOrders.start(s,cell)
 		if not b.has("making"):return
 	b.progress += STEP * rate(b.kind)
 	var made:int=b.get("turned",0)

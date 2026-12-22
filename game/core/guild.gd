@@ -135,6 +135,7 @@ func advance() -> void:
 	super.advance()
 	if s.tick % SHIFT != 0:
 		return
+	ToolOrders.restock(self)
 	var kind := choose()
 	if kind.is_empty():
 		return

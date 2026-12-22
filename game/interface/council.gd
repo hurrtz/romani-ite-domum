@@ -33,7 +33,7 @@ func garrison_panel() -> void:
 	centered(str(b.beds),Rect2(x+706,y+128,82,48),24,IVORY,display)
 	button(Rect2(x+792,y+128,54,48),"+","staff/1",false,"Ask for another guard","",22)
 	if b.has("fixed"):button(Rect2(x+782,y+88,130,32),"As ordered","unfix",false,"Follow the town orders again","",15)
-	else:button(Rect2(x+782,y+88,130,32),"Town orders","priorities",false,"How full the garrisons of the town are","",15)
+	else:button(Rect2(x+782,y+88,130,32),"Town orders","priorities/military",false,"How full the garrisons of the town are","",15)
 	var left := x+27
 	var top := y+208
 	var pitch:=mini(55,floori((398.+tall)/cap))
