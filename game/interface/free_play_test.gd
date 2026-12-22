@@ -10,7 +10,7 @@ func founding(s: Dictionary) -> void:
 	assert(s.sites.keys()==[G.HOME] and s.sites[G.HOME].kind=="hall")
 	var flag:=G.HOME+G.SIDE
 	assert(s.roads.keys()==[flag] and s.markers.keys()==[flag] and s.links.is_empty())
-	assert(s.people.size()==20 and s.people.values().all(func(p):return p.home==G.HOME))
+	assert(s.people.size()==preload("../core/residents.gd").START_HELPERS and s.people.values().all(func(p):return p.home==G.HOME))
 	assert(s.freight.is_empty() and s.made.is_empty())
 
 func run() -> void:
