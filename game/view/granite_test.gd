@@ -42,6 +42,8 @@ func run() -> void:
 	for obj in game.world.life.scenery:
 		assert(obj[1]!="prop" or obj.size()<6 or obj[5]!=face)
 	Shift.step(sim)
+	# Settlers II: the next cut waits until the last stone is out.
+	site.stock.stone=0
 	site.rest_until=sim.s.tick
 	sim.work(origin)
 	assert(site.cutting.trail.back()!=face)
