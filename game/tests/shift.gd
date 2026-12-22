@@ -95,6 +95,10 @@ static func fit(town, kind:String, side:int, weapon:="sword") -> int:
 			# Mountain points take only mines; pick one with the ore in reach.
 			if not town.veins.has(plot) or not town.Geology.left(town.s,plot,kind):continue
 		if town.can_build(plot,kind,true,side):continue
+		# Settlers II: a sand pit, salt pans, apiary or gold wash stands
+		# anywhere but works only beside coast, trees or granite.
+		if town.Book.SHORE_WORK.has(kind) and not town.Fishery.shore(town.s,plot,town.Book.SHORE_WORK[kind]-1):continue
+		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(plot,town.Book.NEAR_WORK[kind]):continue
 		assert(town.build(plot,kind,true,side)=="")
 		var site:Dictionary=town.s.sites[plot]
 		site.ready=true
