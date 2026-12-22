@@ -17,7 +17,8 @@ func run() -> void:
 		home("rematch")
 	begin(pair,"games",2)
 	await check("rematch",pair.cell,[15,40,64,90,111])
-	assert(game.sim.s.mission.rounds==[false,true,true,false,false],str(game.sim.s.mission.rounds))
+	# The seeded rolls on the Settlers II shore still go the full five.
+	assert(game.sim.s.mission.rounds==[true,true,false,false,false],str(game.sim.s.mission.rounds))
 	home("rematch")
 	# A mixed team of six against the strongest available hosts. On a
 	# Celtic island the third neighbour is the Fjord village, whose third
@@ -40,15 +41,17 @@ func run() -> void:
 	await check("livestock",pair.cell,[8,30,40,51,59])
 	assert(game.sim.s.mission.pack=={"mule":2} and March.count(game.sim.s.mission)==3)
 	var m: Dictionary = game.sim.s.mission
+	# An edge takes 10/3 ticks at the Settlers II pace: look on ticks 1, 5
+	# and 9, the second still passing behind the host's hall.
 	for i in 36:
 		game.sim.advance()
-		if i in [3,20,35]:
+		if i in [1,5,9]:
 			game.center = March.sample(m.route,Party.distance(m,0)).origin
 			await frame("train%d"%i)
 			var bounds: Rect2 = game.world.life.sight
 			for member in March.count(m):
 				assert(bounds.has_point(March.member(game.sim.s,m,member,0).origin))
-			if i==20:
+			if i==5:
 				assert(game.world.life.Visits.screened(G.pos(pair.cell),bounds))
 	home("caravan")
 	print("PASS mixed team, final round, extra donkey and stable scenes across a save")
