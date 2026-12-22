@@ -35,7 +35,9 @@ else
     test "$(plutil -extract CFBundleIdentifier raw "$plist")" = "$identifier"
     binary="$(plutil -extract CFBundleExecutable raw "$plist")"
     test -x "$previous/Contents/MacOS/$binary"
-    if /usr/sbin/lsof -t "$previous/Contents/MacOS/$binary" >/dev/null 2>&1; then
+    # Only a process that executes the game counts. A virtual machine that
+    # shares this folder, or a backup, merely has the file open to read.
+    if /usr/sbin/lsof -a -d txt -t "$previous/Contents/MacOS/$binary" >/dev/null 2>&1; then
         echo "Close the running game at $previous before replacing it." >&2
         exit 1
     fi
