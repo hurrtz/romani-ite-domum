@@ -3,11 +3,14 @@ extends "../tests/play_scene.gd"
 func run() -> void:
 	start()
 	var sim = game.sim
-	# Military buildings stand four hops from the Hall; this door is the east street flag.
-	var cell := G.at(4,2)
+	# Military buildings keep five points from the Hall.
+	var cell := G.at(-2,3)
 	await frame("village")
 	hit("palette")
 	await frame("village-menu")
+	# Its door is not on a street flag: lay the road with the building.
+	hit("auto")
+	assert(game.auto_road)
 	hit("group/Watch")
 	await frame("watch-menu")
 	hit("choose/post")
@@ -22,9 +25,10 @@ func run() -> void:
 				sim.advance()
 			await frame("road")
 			walking = true
-		if sim.Garrison.roster(sim.s,cell).size() == 2:
+		if sim.Garrison.roster(sim.s,cell).size() == 3:
 			break
-	assert(walking and sim.Garrison.roster(sim.s,cell).size() == 2)
+	# A Settlers II guardhouse holds three guards.
+	assert(walking and sim.Garrison.roster(sim.s,cell).size() == 3)
 	game.act("inspect/"+str(cell))
 	await frame("inspection")
 	hit("watch")
@@ -32,7 +36,7 @@ func run() -> void:
 	hit("garrison")
 	await frame("garrison")
 	hit("staff/-1")
-	assert(sim.s.sites[cell].beds == 1)
+	assert(sim.s.sites[cell].beds == 2)
 	await frame("recall")
 	hit("staff/1")
 	hit("train")
