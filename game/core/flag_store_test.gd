@@ -11,6 +11,7 @@ func _init() -> void:
 	exercise(false)
 	exercise(true)
 	ring()
+	swaps()
 	print("PASS eight real places, inbound race, two donkey baskets, ground pickup, replay, lifting a full stop and preventing gridlock")
 	quit()
 
@@ -167,3 +168,17 @@ func ring() -> void:
 	assert(store.open(s,3,10))
 	s.freight[6].path=[1,4]
 	assert(store.open(s,3,23))
+
+# A carrier may swap at a flag with eight wares, whichever of the nine
+# places is the free one. Checking only the ninth stopped whole towns.
+func swaps() -> void:
+	for gap in Store.PLACES:
+		var s:={"markers":{1:true,2:true},"sites":{0:true,3:true},"freight":{}}
+		for i in Store.PLACES:
+			if i==gap:continue
+			s.freight[i]={"path":[1,2,3],"cursor":0,"aboard":true,"runner":-1,"slot":i}
+		var store:=Store.new(s)
+		assert(store.count(1)==8 and store.room(s,1,-1,true)==gap)
+		assert(store.swap_open(1,[0]) and not store.swap_open(1,[]))
+		s.freight[gap]={"path":[1,2,3],"cursor":0,"aboard":true,"runner":-1,"slot":gap}
+		assert(not Store.new(s).swap_open(1,[0]))

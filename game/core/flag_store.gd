@@ -5,7 +5,6 @@ const CAPACITY := 8
 # Settlers II lets a carrier swap a ware at a full flag: he lifts a ware
 # going back along his road and sets his own down (RttR nofCarrier,
 # areWareJobs). The arriving ware takes this extra place meanwhile.
-const SWAP := CAPACITY
 const PLACES := CAPACITY+1
 
 # A place can hold one good or be promised to one incoming load.
@@ -119,11 +118,11 @@ func room(s:Dictionary, cell:int, key:=-1, swap:=false) -> int:
 			return place
 	return -1
 
-# Is the swap place of a full flag free for a carrier of this road who
-# finds a ware there waiting to go back along it?
-func swap_open(s:Dictionary, cell:int, returning:Array) -> bool:
-	if returning.is_empty() or room(s,cell,-1,true)!=SWAP:return false
-	return count(cell)<PLACES
+# May a carrier of this road bring one more ware to a full flag, where
+# another waits to go back with him? Count the wares: after an earlier swap
+# the ninth place may hold one while a lower place is free.
+func swap_open(cell:int, returning:Array) -> bool:
+	return not returning.is_empty() and count(cell)==CAPACITY
 
 # Rebuild only missing promises after opening a previous island or
 # splitting an active section. Leave existing bookings at other flags.

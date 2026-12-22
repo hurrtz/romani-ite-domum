@@ -14,7 +14,7 @@ const ORDERS := [
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],
 	[4,-3,"market"],
 	# At Settlers II rates one woodcutter and one farm cannot feed all this.
-	[-5,0,"lodge"], [-4,-2,"lodge"], [-6,1,"forester"], [5,6,"farm"], [2,6,"farm"]
+	[-5,0,"lodge"], [-4,-2,"lodge"], [5,6,"farm"]
 ]
 
 static func plan(town) -> void:
@@ -132,7 +132,10 @@ static func claim(town, target: int) -> bool:
 	assert(town.build(site,kind)=="")
 	var b:Dictionary=town.s.sites[site]
 	b.priority=true
-	var ok:=Shift.until(town,func():return b.ready and not town.Garrison.roster(town.s,site).is_empty(),6000)
+	var ok:=Shift.until(town,func():
+		steward(town)
+		return b.ready and not town.Garrison.roster(town.s,site).is_empty()
+	,6000)
 	b.priority=false
 	if ok and b.beds>1:
 		# The other guards of a post are still marching in. Send them home

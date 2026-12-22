@@ -238,7 +238,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		if handy.has(id) or stood.get(id,-1)!=q.path[q.cursor]:continue
 		var p: Dictionary = s.carriers[id]
 		var dest:=FlagStore.destination(p.line,forward(q,p.line),q,p.has("boat"))
-		if s.markers.has(dest) and not stores.open(s,dest,key) and not stores.swap_open(s,dest,returning(s,stores,graph,dest,id)):continue
+		if s.markers.has(dest) and not stores.open(s,dest,key) and not stores.swap_open(dest,returning(s,stores,graph,dest,id)):continue
 		handy[id]=true
 	for key in order:
 		if lowering.has(key):continue
@@ -253,7 +253,7 @@ static func assign(town,occupied:Dictionary) -> void:
 		var swap:=false
 		if s.markers.has(dest) and not stores.open(s,dest,key):
 			# Only a lone carrier swaps; a donkey's second basket must fit.
-			if p.job!=-1 or not stores.swap_open(s,dest,returning(s,stores,graph,dest,p.id)):continue
+			if p.job!=-1 or not stores.swap_open(dest,returning(s,stores,graph,dest,p.id)):continue
 			swap=true
 		if p.job == -1:
 			var start:int=q.path[q.cursor]
