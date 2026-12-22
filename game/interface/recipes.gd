@@ -106,7 +106,7 @@ func destinations(good: String) -> String:
 		if cost.has(good):
 			list.append("construction")
 			break
-	if good in Book.SUPPER: list.append("households")
+	if good=="bread": list.append("mines")
 	if good in Book.RECRUIT or good in Book.WEAPONS: list.append("recruitment")
 	if good in Book.FEAST: list.append("feasts")
 	if good in Book.BANQUET: list.append("banquets at the inn")

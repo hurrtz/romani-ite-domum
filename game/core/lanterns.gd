@@ -18,7 +18,7 @@ const PORTS := [
 		"keepsake":"Keeper’s lantern",
 		"goals":[
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
-			["charter",3,"Bake six loaves and house three families","bread","track","Put up a windmill and a bakery. Make six loaves and house two families beyond the first cottage."],
+			["charter",3,"Bake six loaves and draw six buckets","bread","track","Put up a windmill and a bakery for six loaves, and a well for six buckets of water."],
 			["charter",6,"Supply three trading ships","cloth","track","Build a quay on the coast. Add a sheepfold and a loom to make cloth for the ships."],
 			["charter",7,"Light the headland","barter","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
 		]
@@ -45,7 +45,7 @@ const PORTS := [
 		"gift":{"iron":2,"ale":3,"cloth":2,"pot":2},
 		"writer":"Binta, envoy of Ember Bank",
 		"letter":"We have a pot from Skeld, a matching one from the last caravan and nobody left who remembers the road. Look for an old cache. If you find the village too, give them a reason to visit us again.",
-		"arrival":"A milling district, three households and an envoy’s cargo. The Hall has gifts for Skeld and two pots.",
+		"arrival":"A milling district and an envoy’s cargo. The Hall has gifts for Skeld and two pots.",
 		"ending":"We lit the first lamp on the road and waited. Across the valley a second one appeared. By morning, word had reached the glassblowers at Willow Cove.",
 		"keepsake":"Envoy’s seal",
 		"goals":[

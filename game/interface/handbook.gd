@@ -15,7 +15,7 @@ const TOPICS := [
 	["meal","Harvest","From clay to a banquet"],
 	["caravan","Allied villages","Visit an ally again"],
 	["tracks","Woodland","From the forest to the village"],
-	["furniture","Building a town","Room for three families"],
+	["furniture","Building a town","Fittings, furniture and glass"],
 	["oil","Preserving food","Stores for a long journey"],
 	["scales","Merchant orders","Supplying the hinterland"],
 	["kit/hammer","Work crews","How to staff a workplace"],
@@ -39,7 +39,7 @@ const LESSONS := [
 		["stable","mule","Put donkeys to work","Traffic widens a busy road for one donkey beside the carrier, with one more ware. Paving only adds speed. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
-		["mill","bread","Bake for the households","Place a wheat farm, a windmill and a bakery. Each household wants cured meat, fresh meat, fish or bread every 42 seconds. Fed households speed up deliveries across the island."],
+		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. An iron mine eats one loaf for every two loads of ore."],
 		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","At a waiting site, press K to trace supplies and follow a load. Choose a good on the top bar for all stock and orders. Open its production map to see every ingredient."]
 	],
@@ -55,7 +55,7 @@ const LESSONS := [
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a picket (1 guard), watch post (2), fort (4) or citadel (7) by road. Guards march from the Hall. The first arrival claims the green area. Extra guards expand it up to the gold marks."],
-		["barracks","ale","Train a guard","Four guards start at the Hall. Each new household adds room for two. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
+		["barracks","ale","Train a guard","Four guards start at the Hall. The Halls keep room for four guards each, or for every garrison bed when there are more. An instructor stays at the barracks. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. After 45 seconds, one coin promotes one guard of each rank below General."]
 	],
 	[
@@ -84,9 +84,9 @@ const LESSONS := [
 		["tanner","hide","Put both goods to use","A hare gives one cut of meat, a deer two. Both give one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
-		["joiner","furniture","Furnish the houses","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
+		["joiner","furniture","Make furniture","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
 		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
-		["terrace","person","Build a terrace","Under Village, a cottage houses four, a courtyard house ten and terraced homes twenty. The terrace needs four planks, five stone, two panes of glass and two pieces of furniture."]
+		["hall","person","Raise helpers","Nobody lives in houses. Everybody lives in a Harbour Hall, which raises a new helper every few seconds while fewer than a hundred wait. A helper takes a new tool from the Hall to learn a trade and keeps it."]
 	],
 	[
 		["curer","cured","Keep the catch","Place the salting house near a hunter and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],
@@ -99,9 +99,9 @@ const LESSONS := [
 		["saddler","harness","Outfit the donkeys","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one donkey team an extra 15% speed."]
 	],
 	[
-		["court","person","Find an idle resident","Press N to see who is home, working or on the road. A cottage houses four, a courtyard house ten and terraced homes twenty. A new home fills as soon as the builders finish."],
+		["court","person","Find an idle resident","Press N to see who is in the Hall, working or on the road. Every resident lives in a Harbour Hall, and idle helpers wait there for a job."],
 		["hall","kit/hammer","Equip the next specialist","A resident collects a tool at the Hall and keeps it while the job lasts. When work ends they return the tool there, then walk home. Order spares in Equipment."],
-		["terrace","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
+		["saw","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
 	],
 	[
 		["papermill","paper","Lift the sheets","Under Science, choose Reed beds and Paper mill. A well supplies both. The mill beats a bundle of reeds in water, then the papermaker lifts two sheets from the vat."],
