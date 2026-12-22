@@ -100,6 +100,8 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 		if town.can_build(cell,kind,false,facing)!="":continue
 		var c:=hops+2*maxi(0,mini(town.capacity(cell),town.Blueprint.Size.LARGE)-size)
 		if c>cost or (c==cost and cell>best):continue
+		# Salt pans, sand pits and shipyards work only near the coast.
+		if town.Book.SHORE_WORK.has(kind) and not town.Fishery.shore(town.s,cell,town.Book.SHORE_WORK[kind]-1):continue
 		# A gold wash works only beside granite, a beekeeper beside trees.
 		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(cell,town.Book.NEAR_WORK[kind]):continue
 		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
@@ -257,10 +259,15 @@ const NORTH:=[
 	[-10,-4,"loft"], [-8,-5,"pavilion"], [-4,-11,"tailor"]
 ]
 
+# Every good somebody makes without being asked. The shipyard builds a boat
+# only for a ferry that finds none, and the Hall opens with a dozen.
+static func goods(town) -> Array:
+	return town.Book.GOODS.keys().filter(func(good):return good!="boat")
+
 # Keep the original economy and its early time checks independent of
 # this expansion. Every later kind also has to produce before the end.
 static func village_goods(town) -> bool:
-	for good in town.Book.GOODS:
+	for good in goods(town):
 		if town.s.made.has(good):continue
 		if not NORTH.any(func(row):return town.Book.makes(row[2],good)):return false
 	return true
@@ -329,7 +336,7 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 		tools(town,16)
 		if hall.ready and hall.priority:hall.priority=false
 		if t%10!=1 or not hall.ready or s.has("fair"):continue
-		if hall.output==invitations.size() and s.made.size()==town.Book.GOODS.size():break
+		if hall.output==invitations.size() and goods(town).all(func(good):return s.made.has(good)):break
 		if hall.output<invitations.size():
 			var guest: int=invitations[hall.output]
 			var why: String=town.Fair.request(town,site,guest)
@@ -337,6 +344,6 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	if hall.output!=invitations.size() or s.has("fair"):shortage(town)
 	assert(hall.output==invitations.size() and not s.has("fair"),str([s.tick,s.get("fair"),town.status(site)]))
 	for guest in invitations:assert(s.fairs.get(guest)==1)
-	for good in town.Book.GOODS:
+	for good in goods(town):
 		assert(s.made.get(good,0)>0,"Never made "+good)
 	print("North in %.1f s. %d residents, %d goods, %d deliveries, fairs held %d"%[(s.tick-start)*town.STEP,town.population(),s.made.size(),s.deliveries,hall.output])

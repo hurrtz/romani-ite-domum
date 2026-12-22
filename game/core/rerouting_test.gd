@@ -4,6 +4,7 @@ const G=preload("grid.gd")
 const Rerouting=preload("rerouting.gd")
 const Sim=preload("voyage.gd")
 const Transport=preload("../storage/transport.gd")
+const Settlement=preload("../storage/settlement.gd")
 const Modest=preload("../tests/modest.gd")
 
 class FakeSections:
@@ -57,14 +58,17 @@ func _init() -> void:
 	assert(Rerouting.route(town,a,d,{})==[a,a+1,b,b+1,d])
 	# No connection, no route.
 	assert(Rerouting.route(town,a,a+7*G.SIDE,{}).is_empty())
-	detour()
+	detour(false)
+	detour(true)
 	print("PASS rerouting, also in the moment a road disappears")
 	quit()
 
 # Cut a road while a ware bound for it lies at a flag with another way out.
 # The game can be paused and saved right then, so the waybill must not name
-# the missing road until the next tick.
-func detour() -> void:
+# the missing road until the next tick. Once more one flag earlier, with
+# the carrier already on the way to fetch it: the place promised at the next
+# flag is free again.
+func detour(booked:bool) -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
 	Modest.shrink(sim,true)
@@ -93,13 +97,22 @@ func detour() -> void:
 	var ware:Dictionary=s.freight.values().front()
 	for tick in 2000:
 		sim.advance()
-		if ware.has("slot") and ware.runner<0 and ware.path[ware.cursor]==middle:break
+		if booked and ware.has("slot") and ware.has("berth"):break
+		if not booked and ware.has("slot") and ware.runner<0 and ware.path[ware.cursor]==middle:break
+	if booked:
+		assert(ware.path[ware.cursor]==far and ware.runner>=0 and not s.carriers[ware.runner].loaded)
+		assert(sim.remove_road(G.at(-4,1),true)=="")
+		assert(ware.has("slot") and ware.runner<0 and not ware.has("berth"))
+		for tick in 200:
+			assert(Transport.valid(s) and Settlement.valid(s))
+			sim.advance()
+		return
 	assert(ware.has("slot") and ware.path[ware.cursor]==middle)
 	var next:int=ware.path[ware.cursor+1]
 	var why:=sim.remove_road(next if next!=around else G.at(-1,1),true)
 	assert(why=="",why)
-	assert(not ware.has("reroute") and Transport.valid(s))
+	assert(not ware.has("reroute") and Transport.valid(s) and Settlement.valid(s))
 	for tick in 1500:
 		sim.advance()
-		assert(Transport.valid(s))
+		assert(Transport.valid(s) and Settlement.valid(s))
 	assert(s.freight.is_empty())

@@ -62,7 +62,7 @@ func _init() -> void:
 	trades(sim)
 	Layout.northern_road(sim,[sim.s.culture])
 	for good in Book.GOODS:
-		assert(sim.s.made.get(good,0)>0, "Never made "+good)
+		assert(sim.s.made.get(good,0)>0 or good not in Layout.goods(sim), "Never made "+good)
 		var r := sim.stock_report(good)
 		assert(r.free+r.booked+r.moving+r.held == sim.total_stock()[good])
 	assert(sim.s.team <= sim.s.made.mule+2)

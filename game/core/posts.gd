@@ -347,7 +347,9 @@ static func turn_back(s: Dictionary, lane: Dictionary) -> void:
 		else:
 			Residents.leave(s,member,"post",route,start)
 	for id in FlagStore.manifest(lane):
-		if id>=0: s.freight[id].runner=-1
+		if id>=0:
+			s.freight[id].runner=-1
+			s.freight[id].erase("berth")
 	lane.job=-1
 	lane.extra=-1
 	lane.erase("bales")

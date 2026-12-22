@@ -90,7 +90,65 @@ func lodge(door: int, stock: Dictionary) -> void:
 	sim.s.sites[door].paused=true
 	sim.s.sites[door].stock=stock
 
+# With nothing left to do the carrier walks back to the middle of the
+# road. A load that turns up on the way is theirs at once: they go on or
+# turn round from the very spot, and do not walk to the middle first.
+func recalled(behind:bool) -> void:
+	town()
+	var s:=sim.s
+	var a:=G.at(-4,1)
+	var b:=G.at(0,1)
+	var door:=G.at(-4,0)
+	assert(sim.pave(b,a)=="")
+	sim.s.land[door]=""
+	lodge(door,{"grain":2})
+	s.sites[G.HOME].stock.bread=1
+	sim.reindex()
+	var road:Dictionary=s.carriers[sim.sections.owner[G.edge(a,a+1)]]
+	sim.request(door,G.HOME,"grain")
+	var at:=-1.
+	for i in 900:
+		sim.advance()
+		if s.deliveries<1 or road.crew.is_empty():continue
+		at=sim.Posts.underway(s,road,s.people[road.crew[0]])
+		var home:float=sim.Posts.middle(road.line)
+		if at>=0. and absf(at-home)>.5 and absf(at-home)<1.5:break
+	assert(s.deliveries==1 and at>=0. and road.job<0,str([s.deliveries,at]))
+	if behind:sim.request(G.HOME,door,"bread")
+	else:sim.request(door,G.HOME,"grain")
+	# It lies at its flag already.
+	var ware:Dictionary=s.freight.values().front()
+	sim.Relay.pickup(s,ware)
+	sim.Relay.pass_edge(sim,ware)
+	sim.Relay.unload(s,s.freight.keys().front())
+	assert(ware.path[ware.cursor]==(b if behind else a))
+	var badge:int=road.crew[0]
+	var rested:=false
+	var moved:=0.
+	for i in 400:
+		var before:=at
+		sim.advance()
+		if road.job>=0:
+			# The road takes over at the end of the walker's own step.
+			var from:float=road.position-road.velocity-FlagStore.track(road).find(road.line.front())
+			moved=absf(from-before)
+			break
+		at=sim.Posts.underway(s,road,s.people[badge])
+		if at<0.:
+			rested=true
+			break
+	assert(not rested and road.job>=0 and road.staff==[badge],str([behind,rested,road.job]))
+	assert(moved<.34,str([behind,moved]))
+	assert(road.forward!=behind and absf(road.velocity)>.2,str([behind,road.forward,road.velocity]))
+	for i in 600:
+		if s.deliveries==2:break
+		sim.advance()
+		assert(i%25 or sound())
+	assert(s.deliveries==2 and not s.freight)
+
 func _init() -> void:
+	recalled(false)
+	recalled(true)
 	# One road between the entrance flags of a lodge and the Hall, with
 	# sacks waiting at both. Every delivery goes through the far flag
 	# and in at the door.

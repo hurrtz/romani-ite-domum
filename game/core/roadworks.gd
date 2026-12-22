@@ -193,7 +193,10 @@ static func release_loads(town,lane:Dictionary,gone:=false) -> void:
 			p.rescued.append(q.good)
 			s.freight.erase(key)
 			slot+=1
-		else:q.runner=-1
+		else:
+			# It stays where it lies, and no place is kept for it any more.
+			q.runner=-1
+			q.erase("berth")
 	for field in ["trip","pack","spares","train","bales","called","post","staff","harness","hitched"]:lane.erase(field)
 	lane.crew=[]
 	lane.job=-1

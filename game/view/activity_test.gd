@@ -6,8 +6,30 @@ const Sim = preload("../core/voyage.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Doorstep = preload("doorstep.gd")
+const Life = preload("life.gd")
+
+# Everyone who works on the land can be seen there, whatever the trade.
+func abroad() -> void:
+	for kind in Activity.Field.TASK:
+		var sim:=Sim.new()
+		sim.begin(144,"village")
+		var cell:int=sim.of_kind(kind)
+		if cell<0:cell=Shift.fit(sim,kind,G.STEPS[1])
+		var b:Dictionary=sim.s.sites[cell]
+		var seen:=0
+		for i in 900:
+			if b.has(Activity.Field.TASK[kind]):
+				var act:=Life.field(sim,cell,0.)
+				assert(act and act.has("pos"),kind)
+				if act.visible:
+					seen+=1
+					assert(act.pos.distance_to(G.pos(cell))<G.EDGE*24.,str([kind,act.pos]))
+			if seen>=20:break
+			sim.advance()
+		assert(seen>=20,str([kind,seen,b]))
 
 func _init() -> void:
+	abroad()
 	var sim := Sim.new()
 	sim.begin(144,"village")
 	for cell in sim.s.sites:
