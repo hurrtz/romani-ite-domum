@@ -121,3 +121,7 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 ## Water crossings
 
 **Decision · 2026-12-20.** [Check](records.gd) that every saved channel point is surrounded by water. A [ferry](transport.gd) matches the reconstructed shore flags and cannot own a mule, paving or a door extension. During a [cut](../core/waterways_test.gd), validate the wet return path up to the landing separately from the remaining walk. Previous saves have ordinary road entries and need no conversion.
+
+## Version 16
+
+**Decision · 2026-12-22.** Settlers II rules changed what an island contains: a full headquarters with its people, cattle instead of hides at the farm, the butcher and his tool, and optional [shares](../core/shares.gd) of scarce goods. The owner chose not to convert earlier games. The loader accepts version 16 only; [older files](legacy_test.gd) stay on disk untouched and are listed as unreadable.

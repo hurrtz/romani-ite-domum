@@ -104,6 +104,7 @@ The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. 
 | Branch | Uses |
 | --- | --- |
 | Well and wheat farm | The farmer sows grain fields within two points, harvests ripe ones first (one sheaf each) and leaves unharvested grain to wither. Supply the brewery and cattle farm. Hides and more water yield leather. |
+| Cattle farm and butcher | One grain and one water raise a head of cattle. The butcher makes two cuts of meat and a hide from it in 13 seconds. The butcher needs a cleaver. |
 | Stables | Grain, water and leather train a mule. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Pick a random unclaimed animal within nineteen points, reachable in fifty. Stalk it, shoot from four points away, walk to the kill and gut it. A hare gives one cut of meat, a deer two. Both give one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. The animal is gone. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |

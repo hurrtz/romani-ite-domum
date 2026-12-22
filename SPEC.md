@@ -109,7 +109,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-18.** Direct work through buildings, roads and flags. People stay visible and the census and crew lists explain what they do. Keep map clicks and the camera independent of individual residents. Mark the nearest point on the visible ground and show the action available there. A click must use the indicated target. Keep the pointer clear over controls and hidden ground.
 
-Show wild animals and hunters at work. Meat feeds households and hides supply the tanner. Expand every building group with useful trades and link their products to real needs.
+Show wild animals and hunters at work. Meat goes to the salting house and hides supply the tanner. As in Settlers II a butcher turns the cattle farm’s animals into meat; ours also saves the hide. Expand every building group with useful trades and link their products to real needs.
 
 Start at an island menu with a campaign and configurable free play. Offer a choice of landscape, island size, resource richness and starting stock. Give the five chapters distinct shores. Let each community settle any landscape in free play. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
 
