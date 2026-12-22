@@ -2,7 +2,13 @@ extends RefCounted
 
 # A port has a permanent position on the route. Use an ID for saves and
 # unlocks, never the translated headline or the simulation's charter index.
+# As in Settlers II each island hides an old gate, and a chapter is won once
+# its ground lies inside the player's border (gate.gd). The goals are what
+# the letter asks for on the way: they guide a town and may stay undone.
+# The gates stand further out from chapter to chapter: two rounds of
+# guardhouses from the first Hall, then three, four, five and six.
 const G = preload("grid.gd")
+const Gate = preload("gate.gd")
 const Places = preload("landmarks.gd")
 const NAME := "The Lantern Route"
 const ROMAN := ["I","II","III","IV","V"]
@@ -10,11 +16,11 @@ const FESTIVAL := 2
 const PORTS := [
 	{
 		"title":"First Light", "seed":144, "culture":0, "mode":"village",
-		"settings":{"size":1,"resources":1,"supplies":1}, "sign":"light", "gift":{},
+		"settings":{"size":2,"resources":1,"supplies":1}, "gate":[-10,18], "sign":"light", "gift":{},
 		"writer":"Livia, keeper of the light",
-		"letter":"The winter fog took our trading ships past the bay three times. Last night the pilots left a lantern in my window. They want one big enough to see from the open sea.",
-		"arrival":"The first workshops stand around a well-stocked Hall. Follow the charter to raise the light.",
-		"ending":"The first ship to see the light rang its bell twice. A boat from Juniper Reach answered. Her crew brought us a letter sealed with pine resin.",
+		"letter":"The shepherds speak of a stone arch out in the hills, with our own letters cut into it: ROMANI ITE DOMVM. My grandmother saw it shine once. Settle the land around it, and perhaps it will show us the way home.",
+		"arrival":"The first workshops stand around a well-stocked Hall. Raise a guardhouse at the edge of your land, and another beyond it, until the old gate lies inside your border.",
+		"ending":"The arch filled with blue light at dusk. We stepped through with our lanterns, sure we would smell the harbour at home. Instead there was snow on the pines, and a forester who had waited a long time for somebody to come.",
 		"keepsake":"Keeper’s lantern",
 		"goals":[
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
@@ -25,11 +31,11 @@ const PORTS := [
 	},
 	{
 		"title":"Winter Stores", "seed":960, "culture":2, "mode":"shore",
-		"settings":{"landscape":1,"size":0,"resources":2,"supplies":1}, "sign":"hunter", "gift":{},
+		"settings":{"landscape":1,"size":2,"resources":2,"supplies":1}, "gate":[2,-36], "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
-		"letter":"I marked the stumps where my grandfather cut the first jetty. If our children are to rebuild it, we must plant today. And before the crossings freeze, our neighbours need food and dry boots.",
-		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through.",
-		"ending":"The smokehouse still smells of oak and ale. The last sapling is in. Our boots are bound for Ember Bank, where the old road has fallen silent.",
+		"letter":"So the gate at Aurelia woke at last. Ours has slept since my grandfather’s day. The way to it is long, and nobody crosses these woods hungry. Plant, hunt and fill the stores, and push your border out until the arch lies inside.",
+		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through. The gate stands a good way off, so gather supplies as you go.",
+		"ending":"Frost ran off the stones as the gate lit up. Edda gave each of us a sprig of juniper for the road. On the other side the sand was still warm, and the old caravan track had fallen silent.",
 		"keepsake":"Juniper sprig",
 		"goals":[
 			["board",6,"Saw planks","board","track","Begin with woodcutters, stonecutters and a forester near the timber. Build a sawmill once the stone starts coming in."],
@@ -41,12 +47,12 @@ const PORTS := [
 	},
 	{
 		"title":"A Shared Road", "seed":1145, "culture":1, "mode":"village",
-		"settings":{"landscape":2,"size":1,"resources":1,"supplies":1}, "sign":"fort",
+		"settings":{"landscape":2,"size":2,"resources":1,"supplies":1}, "gate":[45,47], "sign":"fort",
 		"gift":{"iron":2,"ale":3,"cloth":2,"pot":2},
 		"writer":"Binta, envoy of Ember Bank",
-		"letter":"We have a pot from Skeld, a matching one from the last caravan and nobody left who remembers the road. Look for an old cache. If you find the village too, give them a reason to visit us again.",
-		"arrival":"A milling district and an envoy’s cargo. The Hall has gifts for Skeld and two pots.",
-		"ending":"We lit the first lamp on the road and waited. Across the valley a second one appeared. By morning, word had reached the glassblowers at Willow Cove.",
+		"letter":"We have a pot from Skeld, a matching one from the last caravan and nobody left who remembers the road. It led past the gate, that much we know. Look for the old caches, win our neighbours over and follow it to the end.",
+		"arrival":"A milling district and an envoy’s cargo. The Hall has gifts for Skeld and two pots. A village that joins you holds land for you too.",
+		"ending":"We lit a lamp on the road and waited. Then the arch behind it answered, brighter than any lamp. We walked through with the envoy’s seal in our hands and came out among the glassblowers of Willow Cove.",
 		"keepsake":"Envoy’s seal",
 		"goals":[
 			["cache",1,"Recover a lost cache","chest","council","Follow a cache rumour in Council. Build the suggested post. Once the cache is visible, send a carrier from the Hall to bring it home."],
@@ -56,12 +62,12 @@ const PORTS := [
 	},
 	{
 		"title":"Lantern Fair", "seed":2132, "culture":3, "mode":"village",
-		"settings":{"landscape":3,"size":2,"resources":1,"supplies":2}, "sign":"glassworks",
+		"settings":{"landscape":3,"size":2,"resources":1,"supplies":2}, "gate":[-32,20], "sign":"glassworks",
 		"gift":{"salt":2,"pot":2},
 		"writer":"Mei, glassblower at Willow Cove",
-		"letter":"Every family in the valley sent us a clay lamp. One gust and they all went dark. Fit each with glass, press oil for the wicks and lay the long tables. This time the lights must last until dawn.",
-		"arrival":"Kiln, clay, orchard and dairy already working. The Hall holds cloth, salt and two pots.",
-		"ending":"As the last guest left, a pilot held her lantern high. Four colours shone through the glass. She took one lamp for each shore of the strait.",
+		"letter":"Our gate stands beyond the far meadows. We mean to wake it at the fair, with a lamp from every family. Fit them with glass, press oil for the wicks, and bring your border to the arch before the lights burn down.",
+		"arrival":"Kiln, clay, orchard and dairy already working. The Hall holds cloth, salt and two pots. Many guardhouses lie between you and the gate, so keep boards and stone coming.",
+		"ending":"Four colours shone through the glass, and the gate took up every one of them. Mei pressed a lamp into our hands. “One gate is left,” she said. “The pilots believe it leads home.”",
 		"keepsake":"Festival glass",
 		"goals":[
 			["glass",3,"Blow glass","glass","glassworks","Dig sand on the coast. The glassworks needs two sand and one charcoal. There is a kiln in the village."],
@@ -72,12 +78,12 @@ const PORTS := [
 	},
 	{
 		"title":"The Open Strait", "seed":2151, "culture":-1, "mode":"village",
-		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "sign":"yard",
+		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "gate":[-61,-43], "sign":"yard",
 		"gift":{"meat":6,"leather":4,"glass":3,"oil":4},
 		"writer":"The pilots of Bell Haven",
-		"letter":"There is one stretch of water left on our chart. No single crew knows all its reefs. Bring all four shores together and give their pilots a vessel strong enough for the open strait.",
-		"arrival":"Choose any community. Start with food and cloth workshops, meat, leather, oil and glass.",
-		"ending":"The Skylark crossed on the morning tide. On the way home she carried no pilot. The lanterns of all four shores showed her the way.",
+		"letter":"This is the last gate on our chart. No crew has ever reached it alone. Bring all four shores together, build a ship for those who want to stay, and open the way for everybody who wants to go home.",
+		"arrival":"Choose any community. Start with food and cloth workshops, meat, leather, oil and glass. The last gate is the farthest of all.",
+		"ending":"The light held until the last of us had passed. We smelled the harbour before we saw it, and somebody rang the bell twice. Behind us the arch still shone, in case anyone else is looking for the way home.",
 		"keepsake":"Skylark pennant",
 		"goals":[
 			["charter",7,"Finish the charter","book","charter","Your workshops can supply the early milestones. Build a trading quay and reserve a second stretch of shoreline for the light."],
@@ -99,9 +105,10 @@ static func culture(port: int, chosen: int) -> int:
 
 static func start(town, port: int, chosen: int) -> void:
 	var chapter: Dictionary = PORTS[port]
-	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings,chapter.settings["size"]==2)
+	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings)
 	var s: Dictionary = town.s
-	s.campaign = {"port":port,"done":-1}
+	s.campaign = {"port":port,"done":-1,"gate":G.at(chapter.gate[0],chapter.gate[1]),"found":-1}
+	Gate.raise(town,s.campaign.gate)
 	if port==1:
 		# Timbers of the old jetty. These are now vacant meadows,
 		# waiting for the first forester to walk out and replant them.
@@ -111,6 +118,7 @@ static func start(town, port: int, chosen: int) -> void:
 			s.land[cell]=""
 		town.refresh_land()
 	if port<2:
+		town.Wildlife.start(s)
 		return
 	var sites := []
 	if port==3:
@@ -187,11 +195,8 @@ static func outstanding(s: Dictionary) -> int:
 			return index
 	return -1
 
-static func update(s: Dictionary) -> void:
-	if s.campaign.done<0 and outstanding(s)<0:
-		s.campaign.done = s.tick
-
 static func valid(s: Dictionary) -> bool:
+	if not Gate.valid(s):return false
 	for field in ["planted","banquets"]:
 		if s.has(field) and (not s[field] is int or s[field]<0):
 			return false
@@ -201,12 +206,8 @@ static func valid(s: Dictionary) -> bool:
 	if not story is Dictionary or not story.get("port") is int or story.port<0 or story.port>=PORTS.size():
 		return false
 	var c: Dictionary = PORTS[story.port]
-	# Older voyages keep their original meadow and all its occupied plots.
-	var settings: Dictionary = c.settings.duplicate()
-	if not s.options.has("landscape"):
-		settings.erase("landscape")
-	if s.seed!=c.seed or s.get("mode")!=c.mode or s.options!=settings or s.culture!=culture(story.port,s.culture):
+	if s.seed!=c.seed or s.get("mode")!=c.mode or s.options!=c.settings or s.culture!=culture(story.port,s.culture):
 		return false
 	if not story.get("done") is int or story.done < -1 or story.done==0 or story.done>s.tick:
 		return false
-	return (story.done>0)==(outstanding(s)<0)
+	return story.done<0 or story.found>=0 and story.found<=story.done

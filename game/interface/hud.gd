@@ -1,6 +1,7 @@
 extends "pages.gd"
 
 const PointCursor=preload("point_cursor.gd")
+const Gateway=preload("../view/gateway.gd")
 const Labels=preload("site_labels.gd")
 const Duels=preload("../view/duels.gd")
 const SiteMark=preload("../view/site_mark.gd")
@@ -197,7 +198,7 @@ func report() -> void:
 	var recent: bool = sim.s.has("report") and sim.s.tick - sim.s.report.tick < 250
 	if m.is_empty() and not pending and not recent:
 		return
-	var y := 156 if game.fold_goal else 294 if sim.s.has("campaign") else 263
+	var y: float = game.Logbook.frame(game).end.y+9 if sim.s.has("campaign") else 156. if game.fold_goal else 263.
 	if m.is_empty():
 		button(Rect2(18,y,260,46),("Council report" if not pending else ("%d discoveries" % pending if pending != 1 else "One discovery")),"council",false,"Open the island council","chest")
 		return
@@ -256,6 +257,8 @@ func minimap() -> void:
 			var p := Cartography.pos(map_rect,cell,extent)
 			draw_circle(p,4.0,INK)
 			draw_circle(p,3.0,GOLD if e.resolved == -1 else MINT)
+	if Gateway.Gate.found(sim.s):
+		Gateway.mark(self,Cartography.pos(map_rect,Gateway.Gate.at(sim.s),extent),4.,Gateway.Gate.awake(sim.s))
 	Cartography.camera(self,map_rect)
 	Cartography.compass(self,map_rect.position+Vector2(18,34),.48)
 	button(Rect2(map_rect.end-Vector2(37,34),Vector2(34,31)),"M","chart",false,"Open island chart  ·  M","",16)

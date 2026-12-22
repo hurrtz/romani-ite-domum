@@ -27,16 +27,16 @@ export const cast = {
 }
 
 export const scenes = {
-  story0: [['livia','Three ships missed the bay last winter. Let’s build them a light.']],
-  story1: [['edda','See those stumps? My grandfather cut the first jetty here.']],
-  story2: [['binta','Somewhere out there, our neighbours are waiting.']],
-  story3: [['mei','One gust, and every lamp went out. This time we’ll use glass.']],
-  story4: [['pilot','Four shores, four crews. We’ll need every one of them.']],
-  landfall0: [['livia','Listen! A bell across the water. They can see us!']],
-  landfall1: [['edda','The stores are full. And just look at those little trees.']],
-  landfall2: [['binta','Can you see their lantern? The road is open again.']],
-  landfall3: [['mei','Dawn already? The lamps are still burning!']],
-  landfall4: [['pilot','There she is. The lights of all four shores have brought her home.']],
+  story0: [['livia','There’s an old arch out there with our letters on it. Let’s find it.']],
+  story1: [['edda','Our gate sleeps far out in the woods. Fill the stores before you go.']],
+  story2: [['binta','The old road ran past a gate. Somebody must remember where.']],
+  story3: [['mei','Our gate has been dark too long. Let’s bring it some light.']],
+  story4: [['pilot','The last gate. If the old stones are right, it leads home.']],
+  landfall0: [['livia','Look, it’s shining! Just as my grandmother said.']],
+  landfall1: [['edda','The ice is running off the stones. It’s awake!']],
+  landfall2: [['binta','Can you see that light? The road is open again.']],
+  landfall3: [['mei','All our lamps together were never this bright.']],
+  landfall4: [['pilot','Do you smell that? The harbour. We’re going home!']],
   welcome: [
     ['steward','Welcome to the bay. Shall we get a sawmill running?'],
     ['steward','Good to see you. The village needs planks.']

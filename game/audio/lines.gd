@@ -101,34 +101,34 @@ const REPLIES := {
 
 const LINES := {
 	"story0": [
-		["Livia","Three ships missed the bay last winter. Let’s build them a light.","livia"],
+		["Livia","There’s an old arch out there with our letters on it. Let’s find it.","livia"],
 	],
 	"story1": [
-		["Edda","See those stumps? My grandfather cut the first jetty here.","edda"],
+		["Edda","Our gate sleeps far out in the woods. Fill the stores before you go.","edda"],
 	],
 	"story2": [
-		["Binta","Somewhere out there, our neighbours are waiting.","binta"],
+		["Binta","The old road ran past a gate. Somebody must remember where.","binta"],
 	],
 	"story3": [
-		["Mei","One gust, and every lamp went out. This time we’ll use glass.","mei"],
+		["Mei","Our gate has been dark too long. Let’s bring it some light.","mei"],
 	],
 	"story4": [
-		["Pilot","Four shores, four crews. We’ll need every one of them.","pilot"],
+		["Pilot","The last gate. If the old stones are right, it leads home.","pilot"],
 	],
 	"landfall0": [
-		["Livia","Listen! A bell across the water. They can see us!","livia"],
+		["Livia","Look, it’s shining! Just as my grandmother said.","livia"],
 	],
 	"landfall1": [
-		["Edda","The stores are full. And just look at those little trees.","edda"],
+		["Edda","The ice is running off the stones. It’s awake!","edda"],
 	],
 	"landfall2": [
-		["Binta","Can you see their lantern? The road is open again.","binta"],
+		["Binta","Can you see that light? The road is open again.","binta"],
 	],
 	"landfall3": [
-		["Mei","Dawn already? The lamps are still burning!","mei"],
+		["Mei","All our lamps together were never this bright.","mei"],
 	],
 	"landfall4": [
-		["Pilot","There she is. The lights of all four shores have brought her home.","pilot"],
+		["Pilot","Do you smell that? The harbour. We’re going home!","pilot"],
 	],
 	"welcome": [
 		["Steward","Welcome to the bay. Shall we get a sawmill running?","steward"],

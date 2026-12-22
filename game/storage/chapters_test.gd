@@ -35,15 +35,14 @@ func run() -> void:
 	assert(game.welcome.current.port==0 and game.journal.unlocked==0)
 	game.act("continue")
 	assert(game.center==Vector2(-30,77) and game.sim.s.tick==550)
-	# Exercise the real frame loop on the final few seconds at top speed.
-	# On the Settlers II lattice the quay and the light wait for pickets to
-	# claim more coast, so the light is placed later than on the old grid.
+	# March for the gate. Exercise the real frame loop at top speed while
+	# the last guardhouse rises.
 	for i in range(550,12000):
-		if game.sim.of_kind("light")>=0:
+		if plan.arriving(game.sim):
 			break
 		assert(not game.step())
-		if i%10==0: plan.command(game.sim)
-	assert(game.sim.of_kind("light")>=0)
+		if i%10==0: plan.march(game.sim)
+	assert(plan.arriving(game.sim))
 	game.hidden_ui = true
 	game.set_speed(4)
 	for i in ceili(224./(.20*game.speed*game.GAME_SECONDS_PER_SECOND)):

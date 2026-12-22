@@ -14,9 +14,9 @@ The project lives in `~/Projects/romani-ite-domum`. There is a separate `dist/Ro
 
 The Harbour Hall has unlimited storage for all goods and gear, and everyone without a post lives there. Carriers serve local orders first and take spare goods to the nearest store. Whoever makes a good carries it to the flag in front of the building. **Waiting for room at the flag** means that flag is full. Check traffic with **T**. Each active woodcutter needs an axe and each farmer a sickle. When a tool is missing, a workshop makes it and a carrier brings it to the Hall. Open **Harbour Hall → Tools** to check progress or order a spare. Pause a workshop to save its materials or release its tools.
 
-**Campaign** follows five letters along the Lantern Route. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.
+**Campaign** follows five letters along the Lantern Route. To finish a chapter, find the old stone gate and bring it inside your border, as in Settlers II. Its opening then lights up and the next island is open. The requests in each letter are optional. Click **Log** or press **V** to open the captain’s log. Each objective points to a site, a recipe or a Council visit. Work on several goals at once. There is no time limit.
 
-| Chapter | Island | What to try |
+| Chapter | Island | What the letter asks for |
 | --- | --- | --- |
 | First Light | Alder Bay | Follow the seven charter milestones to light the headland. |
 | Winter Stores | Juniper Reach | Start with the Hall. Plan woodcutters and stonecutters, replant stumps, hunt game, tan leather and pack provisions. |

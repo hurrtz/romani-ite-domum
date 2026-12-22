@@ -1,0 +1,16 @@
+{
+  "generator": "PixelLab Pixflux",
+  "date": "2026-12-22",
+  "style": "Two picture pixels to a world unit, as the buildings; the plain cyan marks the opening",
+  "requests": [
+    {
+      "piece": "arch",
+      "image": "90a738c7-995b-40b9-b0a6-b3bd41913947",
+      "seed": 43,
+      "width": 240,
+      "height": 300,
+      "date": "2026-12-22",
+      "method": "PixelLab Pixflux at strength 160 from an own sketch: an arch on the 2:1 diagonal, left foot behind, after the stance of the gate in Settlers II"
+    }
+  ]
+}

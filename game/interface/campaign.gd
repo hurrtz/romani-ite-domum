@@ -5,6 +5,7 @@ const Peoples = preload("../core/communities.gd")
 const Chart = preload("route_map.gd")
 const Paper = preload("../art/vellum.png")
 const Pen = preload("../view/brush.gd")
+const Gateway = preload("../view/gateway.gd")
 const INK := Color("472728")
 const OCHRE := Color("824121")
 const LAST := 4
@@ -93,21 +94,23 @@ func draw(on) -> void:
 		on.lines(c.arrival,x+183,y+409,392,15,on.FAINT,20)
 	else:
 		on.lines(c.arrival,x+12,y+411,557,17,on.IVORY,22)
-	on.write("OBJECTIVES",x+12,y+483,14,on.GOLD,on.heavy)
+	# The gate wins the chapter. The letter's requests stand below it.
+	Gateway.icon(on,Vector2(x+31,y+491),52,won,clock)
+	on.write("Find the old gate and bring it inside your border",x+64,y+498,17,on.IVORY,on.heavy)
+	var pitch := 31 if port==LAST else 36
 	for i in c.goals.size():
 		var row: Array = c.goals[i]
-		var at := Vector2(x+9,y+497+i*37)
+		var at := Vector2(x+9,y+523+i*pitch)
 		on.draw_line(at,at+Vector2(563,0),on.OCEAN)
-		Pen.icon(on,row[3],at+Vector2(16,18),29)
-		on.write(row[2],at.x+43,at.y+24,17,on.IVORY,on.heavy)
-		if row[0]!="charter" and row[1]>1:
-			on.write("× %d"%row[1],at.x+435,at.y+24,17,on.GOLD,on.heavy,on.R,116)
+		Pen.icon(on,row[3],at+Vector2(22,pitch*.5),27)
+		on.write(row[2],at.x+55,at.y+pitch*.5+6,16,on.FAINT)
+		on.write("× %d"%row[1] if row[0]!="charter" and row[1]>1 else "Request",at.x+435,at.y+pitch*.5+6,15,on.GOLD if row[0]!="charter" and row[1]>1 else on.FAINT,on.normal,on.R,116)
 	if port==LAST:
 		var pilots: int = Peoples.NAMES.size()
-		var pitch := 568.0/pilots
+		var width := 568.0/pilots
 		for i in pilots:
 			var label: String = Peoples.NAMES[i]
-			on.button(Rect2(x+9+i*pitch,y+622,pitch-6,41),label,"pilot/%d"%i,pilot==i,Peoples.DESCRIPTIONS[i],"",13)
+			on.button(Rect2(x+9+i*width,y+622,width-6,41),label,"pilot/%d"%i,pilot==i,Peoples.DESCRIPTIONS[i],"",13)
 		on.centered(Peoples.DESCRIPTIONS[pilot],Rect2(x+9,y+667,562,36),16,on.MINT,on.normal)
 	var bottom := y+742
 	on.draw_line(Vector2(a.x+26,bottom-12),Vector2(a.x+1226,bottom-12),on.LINE)

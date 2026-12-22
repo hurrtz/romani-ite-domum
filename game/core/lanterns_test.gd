@@ -32,9 +32,13 @@ func _init() -> void:
 			for item in entry.goals:
 				assert(Story.count(s,item[0])==0)
 				assert(item[4] in ["track","crossing","council","charter"] or Sim.Book.NAMES.has(item[4]))
-			for bad in [-1,0,1.3,{},{"port":i,"done":1},{"port":99,"done":-1},{"port":"3","done":-1}]:
+			for bad in [-1,0,1.3,{},{"port":i,"done":-1}]:
 				var copy := snapshot.duplicate(true)
 				copy.state.campaign=bad
+				assert(not disk.valid(copy))
+			for pair in [["port",99],["port","3"],["done",1],["done",0],["found",3],["found","no"],["gate",G.HOME],["gate",-1]]:
+				var copy := snapshot.duplicate(true)
+				copy.state.campaign[pair[0]]=pair[1]
 				assert(not disk.valid(copy))
 			for pair in [["seed",9],["mode","race"],["planted",-2],["banquets",false]]:
 				var copy := snapshot.duplicate(true)
@@ -45,6 +49,7 @@ func _init() -> void:
 			assert(disk.valid(snapshot))
 			town.begin(entry.seed,entry.mode,s.culture,entry.settings)
 			assert(not town.s.has("campaign") and not town.s.stumps)
+			assert(not town.s.land.values().has(Story.Gate.LAND))
 	assert(Sim.Book.COMMISSIONS[Story.FESTIVAL].name=="Lantern festival")
 	print("PASS five different campaign shores, all final crews, no free objectives, save checks and free play")
 	quit()

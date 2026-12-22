@@ -6,6 +6,7 @@ const Relief=preload("../core/relief.gd")
 const G = preload("../core/grid.gd")
 const Calendar = preload("../core/calendar.gd")
 const Visits = preload("visits.gd")
+const Gateway = preload("gateway.gd")
 const Anchors = preload("../art/sockets.gd")
 const Pen = preload("brush.gd")
 
@@ -17,20 +18,25 @@ var area: Rect2
 var sight := Rect2()
 var field_mask := Rect2()
 var bloom := GradientTexture2D.new()
+var halo := GradientTexture2D.new()
 
 func _ready() -> void:
 	var blend := CanvasItemMaterial.new()
 	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = blend
-	bloom.gradient = Gradient.new()
-	bloom.gradient.offsets = PackedFloat32Array([0.0,0.17,0.34,0.50,0.67,0.83,1.0])
+	soften(bloom,Color(1.0,0.59,0.17))
+	soften(halo,Color(0.25,0.72,1.0))
+
+func soften(light: GradientTexture2D, tone: Color) -> void:
+	light.gradient = Gradient.new()
+	light.gradient.offsets = PackedFloat32Array([0.0,0.17,0.34,0.50,0.67,0.83,1.0])
 	var levels := PackedColorArray()
 	for intensity in [0.76,0.57,0.36,0.22,0.12,0.05,0.0]:
-		levels.append(Color(1.0,0.59,0.17,intensity))
-	bloom.gradient.colors = levels
-	bloom.fill = GradientTexture2D.FILL_RADIAL
-	bloom.fill_from = Vector2(0.5,0.5)
-	bloom.fill_to = Vector2(1.0,0.5)
+		levels.append(Color(tone,intensity))
+	light.gradient.colors = levels
+	light.fill = GradientTexture2D.FILL_RADIAL
+	light.fill_from = Vector2(0.5,0.5)
+	light.fill_to = Vector2(1.0,0.5)
 
 func update_time(model, t: float, bounds: Rect2) -> Color:
 	sim = model
@@ -46,9 +52,19 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	var color := Color.WHITE.lerp(Color("ffbe8b"),dusk)
 	return color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)
 
-func glow(p: Vector2, width: float, energy: float) -> void:
+func glow(p: Vector2, width: float, energy: float, light := bloom) -> void:
 	var radius := Vector2(width,width)
-	draw_texture_rect(bloom,Rect2(p-radius,2.0*radius),false,Color(Color.WHITE,energy))
+	draw_texture_rect(light,Rect2(p-radius,2.0*radius),false,Color(Color.WHITE,energy))
+
+# The open gate shines by day too, and far into the night.
+func gateway() -> void:
+	var cell: int = Gateway.Gate.at(sim.s)
+	if cell<0 or not sim.charted(cell) or not area.grow(220).has_point(Lens.pos(cell)):return
+	var power: float = Gateway.light(sim.s)
+	var breath := .9+.1*sin(Gateway.moment()*2.1)
+	var p := Lens.ground(sim.s,cell)
+	glow(p+Gateway.HEART,80,(power*(.3+.5*night)+(1.-power)*.1*night)*breath,halo)
+	glow(p+Vector2(0,6),118,power*(.1+.3*night)*breath,halo)
 
 # A concealed landing has no night lights. Once found, the windows follow
 # the host architecture and the standards double as lamps at the gate.
@@ -76,6 +92,7 @@ func neighbours(padded: Rect2) -> void:
 func _draw() -> void:
 	if not sim:
 		return
+	gateway()
 	if night > 0.03:
 		var padded := area.grow(220)
 		for cell in sim.s.sites:

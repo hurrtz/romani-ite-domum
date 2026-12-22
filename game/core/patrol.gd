@@ -40,7 +40,7 @@ static func issue(town,flag:int,job:String,cell:int) -> String:
 static func ground(s:Dictionary) -> Dictionary:
 	var passable:={}
 	for n in s.land:
-		if s.land[n]=="rock" or s.sites.has(n) or s.get("burns",{}).has(n):continue
+		if s.land[n] in ["rock","gate"] or s.sites.has(n) or s.get("burns",{}).has(n):continue
 		if Ground.passable(s,n):passable[n]=true
 	return passable
 

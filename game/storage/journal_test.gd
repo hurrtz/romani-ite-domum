@@ -18,7 +18,10 @@ func completion(ticks: int, finale := -1) -> Dictionary:
 		s.launch_tick=ticks
 		for e in s.landmarks.values():
 			e.resolved=ticks
-	Story.update(s)
+	town.update_sight()
+	for n in Story.Gate.ground(s.campaign.gate):town.territory[n]=true
+	Story.Gate.watch(town)
+	assert(s.campaign.done==ticks and s.campaign.found==ticks)
 	return s
 
 func damage(path: String) -> void:

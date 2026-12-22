@@ -7,7 +7,7 @@ const Grove = Chart.Grove
 func pin(cell: int, shot: String) -> void:
 	game.act("chart")
 	await frame("entry"+shot)
-	click(Chart.Paper.pos(game.chart.box,cell))
+	click(Chart.Paper.pos(game.chart.box,cell,game.chart.extent,game.chart.focus))
 	assert(game.chart.pin==cell)
 	assert(game.chart.title(game.sim,cell)==("Clearing" if game.sim.s.stumps.has(cell) else Grove.label(game.sim.s,cell)))
 	await frame(shot)

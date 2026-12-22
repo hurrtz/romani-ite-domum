@@ -609,6 +609,9 @@ func pick(point: Vector2) -> int:
 		var best := -1
 		var depth := -INF
 		if tool!="remove" and not watching:
+			if Logbook.Gateway.covers(sim.s,pos):
+				best = Logbook.Gate.at(sim.s)
+				depth = Lens.pos(best).y
 			for n in sim.s.landmarks:
 				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
 					continue
@@ -681,7 +684,7 @@ func act(command: String) -> void:
 		"parcel": shipment.open(self,int(arg))
 		"census","equipment": census.open(self,parts[0],arg)
 		"roll","people","drawer","kit","orderkit": census.act(self,parts[0],arg)
-		"logbook","arrival","task","nextchapter": Logbook.handle(self,parts[0],arg)
+		"logbook","arrival","gate","gateview","task","nextchapter": Logbook.handle(self,parts[0],arg)
 		"campaign": campaign.open(self)
 		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)
 		"mode","seed","culture","option":
@@ -1178,6 +1181,8 @@ func world_click(cell: int, repeat: bool) -> void:
 				selected = cell
 			elif sim.s.roads.has(cell):
 				site_actions.open(self,cell)
+			elif Logbook.Gate.covers(sim.s,cell):
+				act("gate")
 			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
 				act("landmark/%d" % cell)
 			elif winter and sim.landing(cell):

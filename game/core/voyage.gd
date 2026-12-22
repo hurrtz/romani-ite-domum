@@ -69,7 +69,7 @@ func advance() -> void:
 	var result := winner()
 	super.advance()
 	if s.has("campaign"):
-		Lanterns.update(s)
+		Lanterns.Gate.watch(self)
 	if rival:
 		rival.advance()
 		if result == "" and winner() != "":

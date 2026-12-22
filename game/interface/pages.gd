@@ -44,6 +44,7 @@ func modal_panel() -> void:
 		"campaign": game.campaign.draw(self)
 		"logbook": game.Logbook.draw(self)
 		"arrival": game.Logbook.arrival(self)
+		"gate": game.Logbook.gate(self)
 		"restore","overwrite","recovery","exit_error","exit_story","unsaved": save_question()
 		"roadtip":preload("road_card.gd").endpoint(self)
 		"cut": preload("road_card.gd").confirm(self)

@@ -125,7 +125,7 @@ const LESSONS := [
 	]
 ]
 const VOYAGES := [
-	["light","book","The Lantern Route","Choose Campaign at the main menu. Pick First Light to learn the charter. Later letters ask for new forests, supplies for winter, an ally and a festival. Bring all four shores together in the final chapter."],
+	["light","book","The Lantern Route","Choose Campaign at the main menu. Each of the five islands hides an old stone gate. Raise guardhouses toward it. Once it stands inside your border it wakes and the next chapter opens. The letters ask for more along the way, but only the gate decides."],
 	["yard","barter","Keep your place","V opens the captain’s log in a chapter. Use its buttons to choose a site, inspect a workshop or visit Council. When you finish you can stay or open the route map. Replays keep your best time."],
 	["hall","chart","Design an island","Choose a village, a bare shore or a race. Click the seed to type a number. Use the same landscape, size, seed and resources to revisit an island. Starting stock changes the Hall. Continue opens your last autosave."]
 ]
@@ -190,14 +190,16 @@ static func links(game, page: int) -> Array:
 
 static func opening(game) -> Array:
 	if game.front:
-		return ["light","book","Your first voyage","Choose Campaign for five islands with letters and objectives. In First Light, choose Plan sawmill, place it near the woodcutters and link its flag with R. Or go to Free play to choose your own island."]
+		return ["light","book","Your first voyage","Choose Campaign for five islands, each with a letter and an old gate to find. In First Light, choose Plan sawmill, place it near the woodcutters and link its flag with R. Or go to Free play to choose your own island."]
 	if game.watching:
 		return ["hall","chart","Visiting Gullhaven","Inspect workshops and track deliveries here. Pick a good to see what your rival has in stock. Both islands keep running while you visit. Return to your island before placing buildings."]
 	if game.sim.s.has("campaign"):
 		var s: Dictionary = game.sim.s
 		var c: Dictionary = game.Sim.Lanterns.PORTS[s.campaign.port]
 		var i: int = game.Sim.Lanterns.outstanding(s)
-		if i<0:
+		if s.campaign.done<0 and (i<0 or game.Logbook.Gate.found(s)):
+			return ["post","chart",game.Logbook.quest(game.sim).title,"The gate lies in the %s. Raise guardhouses toward it, one beyond the other. Once it stands inside your border the chapter is won. Press V to open the captain’s log."%game.Sim.Landmarks.direction(s.campaign.gate).to_lower()]
+		if s.campaign.done>0:
 			return ["yard","book","The reply","Open the captain’s log with V and read the reply. You can keep playing after a chapter is done. To return to the route, choose Next chapter or use the island menu."]
 		return [c.sign,c.goals[i][3],c.title,c.goals[i][5]+" Press V to open the captain’s log."]
 	if game.sim.s.ribbon:

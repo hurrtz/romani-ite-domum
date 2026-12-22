@@ -16,6 +16,7 @@ const Slip = preload("slipway.gd")
 const Fleet = preload("fleet.gd")
 const Guests = preload("guests.gd")
 const Visits = preload("visits.gd")
+const Gateway = preload("gateway.gd")
 const Watch = preload("watch.gd")
 const Drill = preload("drill.gd")
 const Pack = preload("pack.gd")
@@ -184,6 +185,7 @@ func create_groves() -> void:
 					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),true)
 					var base:=p+Vector2(-19,9)
 					scenery.append([base.y,"shrub",base,shrub,.54+(seed_value%7)*.035])
+			"gate":continue
 			"rock":
 				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
@@ -393,6 +395,7 @@ func _draw() -> void:
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
+	Gateway.collect(self,objects)
 	Guests.collect(self,objects)
 	carriers.clear()
 	lifters.clear()
@@ -605,6 +608,7 @@ func _draw() -> void:
 			"landmark":
 				Visits.place(self,obj[2],obj[3],obj[4])
 				if obj[3].has("battery") and obj[3].resolved<0:Onager.yard(self,obj[4],obj[2],true)
+			"gate": Gateway.stand(self,obj[2])
 			"guests": Guests.draw(self,obj[2],obj[3],obj[4])
 			"party": Visits.party(self,obj[2],obj[3],obj[4],obj[5])
 			"meeting": Visits.meeting(self,obj[2],obj[3])

@@ -5,6 +5,9 @@ const Story = Sim.Lanterns
 const Disk = preload("saves.gd")
 # Hash the ordered playable plots of every pre-landscape chapter. Renewed
 # for the equilateral Settlers II lattice (0.12.0 coasts were square-grid).
+# The chapters now play on larger islands, but Free play saves from these
+# coasts still load.
+const SIZES := [1,0,1,2,2]
 const MEADOW := [43380241,3707429149,1880131407,286345744,1255632429]
 
 func envelope(s: Dictionary) -> Dictionary:
@@ -17,8 +20,8 @@ func _init() -> void:
 		var town := Sim.new()
 		var old: Dictionary = c.settings.duplicate()
 		old.erase("landscape")
+		old["size"]=SIZES[i]
 		town.begin(c.seed,c.mode,Story.culture(i,0),old,old["size"]==2)
-		town.s.campaign = {"port":i,"done":-1}
 		assert(hash(town.s.land.keys().map(Sim.G.seed_key))==MEADOW[i])
 		assert(disk.valid(envelope(town.s)))
 		town.s.options.landscape = maxi(i,1)

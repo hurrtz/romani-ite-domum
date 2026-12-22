@@ -505,6 +505,8 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if entrances.has(cell):return "Leave the building entrance clear"
 	if s.land[cell] == "field":
 		return "A grain field grows here"
+	if s.land[cell] == "gate":
+		return "The old gate stands here"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
 	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)

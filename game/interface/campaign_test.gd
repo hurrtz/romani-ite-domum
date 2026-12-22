@@ -129,7 +129,7 @@ func run() -> void:
 	press(KEY_1)
 	await frame("all")
 	hit("setsail")
-	assert(game.sim.s.campaign=={"port":0,"done":-1})
+	assert(game.sim.s.campaign=={"port":0,"done":-1,"gate":game.sim.s.campaign.gate,"found":-1})
 	assert(game.journal.unlocked==5)
 	print("PASS five playable chapters, choices, live objectives, story letters, keepsakes, continued settlement and replay")
 	await finish()

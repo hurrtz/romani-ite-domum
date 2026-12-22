@@ -217,9 +217,13 @@ The [surplus checks](surplus_test.gd) exercise all offers, competing sites, retu
 
 ## Campaign
 
-The Lantern Route gives five settlements a linked story. Every chapter has a permanent record of completed work on that island. Credit work in any order, including production already used or sold. Buying a finished good does not count as making it. Retiring a building leaves past accomplishments intact.
+The Lantern Route gives five settlements a linked story.
 
-| Chapter | Community | What advances the story |
+**Decision · 2026-12-22.** A chapter is won the way a mission of Settlers II is won. An [old stone gate](gate.gd) sleeps somewhere in the fog. Once a scout, a lookout or the border's own sight reaches it, a report names the place. Once the point it stands on lies inside your border, it wakes and the way to the next island is open. Nothing else ends a chapter, and losing the ground later does not close the gate. It takes its own point and the six around it, blocks building, flags and walking there, and stands in a clearing three points wide. Each chapter's gate lies further from the opening border than the one before, and all five islands are large. The [gate check](gate_test.gd) covers all five.
+
+The letter's requests are optional. Every chapter has a permanent record of completed work on that island. Credit work in any order, including production already used or sold. Buying a finished good does not count as making it. Retiring a building leaves past accomplishments intact.
+
+| Chapter | Community | What the letter asks for |
 | --- | --- | --- |
 | First Light | Aurelia | Finish the seven charter goals at Alder Bay |
 | Winter Stores | Fjord Clans | Begin among three clearings from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |

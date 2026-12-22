@@ -8,6 +8,8 @@ const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
 const G = preload("../core/grid.gd")
 const Visits = preload("../view/visits.gd")
+const Gateway = preload("../view/gateway.gd")
+const Gate = Gateway.Gate
 enum { TOWNS, SUPPLY, TRAFFIC, BORDER }
 enum { WORKING, BUILDING, SHORT, ISOLATED, PAUSED }
 const LAYERS := ["Settlements","Supply","Roads","Frontier"]
@@ -31,6 +33,9 @@ var lines := {}
 var shortages := 0
 var tags := {}
 var last_box := Rect2()
+
+static func gate(s: Dictionary, cell: int) -> bool:
+	return Gate.covers(s,cell)
 
 static func known(s: Dictionary, cell: int) -> bool:
 	return s.landmarks.get(cell,{}).get("found",-1)>=0 and Atlas.blocks(s,cell)
@@ -80,6 +85,7 @@ func visitable(sim) -> Array:
 		cells = s.roads.keys()
 	if layer in [BORDER,TOWNS]:
 		cells.append_array(places)
+		if Gate.found(s):cells.append(Gate.at(s))
 	cells.sort()
 	return cells
 
@@ -135,6 +141,7 @@ func title(sim, cell: int) -> String:
 	var s: Dictionary = sim.s
 	if not s.land.has(cell):
 		return ""
+	if gate(s,cell):return "The old gate"
 	if not sim.sees(cell) and not known(s,cell):return "Last surveyed" if sim.charted(cell) else "Unexplored"
 	if s.sites.has(cell):
 		return Book.NAMES[s.sites[cell].kind]
@@ -311,6 +318,9 @@ func towns(on) -> void:
 
 func neighbours(on) -> void:
 	var s: Dictionary = on.sim.s
+	if Gate.found(s):
+		var arch := Paper.pos(box,Gate.at(s),extent,focus)
+		if box.grow(-20).has_point(arch):Gateway.mark(on,arch,8. if extent>1. else 11.,Gate.awake(s))
 	for cell in places:
 		var p := Paper.pos(box,cell,extent,focus)
 		var e: Dictionary = s.landmarks[cell]
@@ -479,6 +489,14 @@ func detail(on,p: Vector2) -> void:
 		description = "Carriers here   %d   ·   Pack donkeys   %d" % [hands.size(),teams]
 		command = "inspect/%d"%pin
 		action = "Inspect road"
+	elif gate(s,pin):
+		var awake: bool = Gate.awake(s)
+		Gateway.icon(on,spot.get_center()+Vector2(0,4),122.,awake,Time.get_ticks_msec()*.001)
+		status = "Open" if awake else "%d points beyond your border"%Gate.gap(sim)
+		description = "The light in the arch leads to the next island." if awake else "Bring its ground inside your border and it wakes. That wins the chapter."
+		if not on.game.watching:
+			command = "gate"
+			action = "Read the reply" if awake else "Look closer"
 	elif known(s,pin):
 		var e: Dictionary = s.landmarks[pin]
 		if e.id>=Atlas.CULTURE:

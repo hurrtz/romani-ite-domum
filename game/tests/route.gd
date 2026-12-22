@@ -206,10 +206,22 @@ func plan(sim) -> void:
 		if waiting or place(sim,kind,true,coast(sim) or ORDERS[port].slice(ORDERS[port].find(kind)).any(func(k):return k in Sim.Book.COASTAL))<0:waiting.append(kind)
 	catch_up(sim)
 
+# Straight for the gate, whatever the letter asks.
+func march(sim) -> void:
+	if sim.s.tick%50<10:expand(sim,sim.s.campaign.gate,false)
+
+# The post now rising will claim the gate.
+func arriving(sim) -> bool:
+	if outpost<0 or not sim.s.sites.has(outpost):return false
+	return G.hops(outpost,sim.s.campaign.gate)<=Sim.Garrison.radius(sim.s.sites[outpost].kind,1)
+
 func command(sim) -> void:
 	var s: Dictionary = sim.s
 	Layout.steward(sim)
 	catch_up(sim)
+	# First everything the letter asks for, then guardhouse after
+	# guardhouse until the border takes in the gate.
+	if s.campaign.done<0 and Story.outstanding(s)<0:march(sim)
 	# After the last treaty stop supplying the barracks. Leave the grain
 	# for bread and barter, and the remaining timber for the shipyard.
 	if s.campaign.port==4 and s.has("united_tick"):

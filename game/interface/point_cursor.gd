@@ -30,6 +30,7 @@ static func hint(game,cell:int) -> Dictionary:
 	if sim.sections.flags.has(cell):return {"icon":"road"}
 	if sim.Sea.channel(s,cell):return {"icon":"paddle"}
 	if s.roads.has(cell):return {"flag":sim.flag_issue(cell).is_empty(),"icon":"road"}
+	if game.Logbook.Gate.covers(s,cell):return {"icon":"light"}
 	if s.landmarks.get(cell,{}).get("found",-1)>=0 and sim.Landmarks.blocks(s,cell):return {"icon":"treaty"}
 	if game.winter and sim.landing(cell):return {"icon":"home"}
 	if not sim.open_land.has(cell):

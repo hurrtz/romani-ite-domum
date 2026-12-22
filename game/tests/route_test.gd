@@ -12,6 +12,9 @@ func _init() -> void:
 	print("PASS The Lantern Route from every starting district including all peaceful final voyages")
 	quit()
 
+static func stage_open(s: Dictionary) -> bool:
+	return Story.outstanding(s)>=0
+
 func run(index: int, culture: int) -> void:
 	var sim := Sim.new()
 	Story.start(sim,index,culture)
@@ -37,13 +40,14 @@ func run(index: int, culture: int) -> void:
 		if sim.s.campaign.done>0:
 			break
 	var s := sim.s
-	if s.campaign.done<0:
+	if s.campaign.done<0 or stage_open(s):
 		print(Story.PORTS[index].title," stuck at ",Story.outstanding(s)," ",s.mission)
 		for cell in s.sites:
 			var b: Dictionary = s.sites[cell]
 			print(b.kind," ",Plan.G.offset(cell)," ",sim.status(cell)," ",b.stock)
 		print(s.made)
-	assert(s.campaign.done>0)
+	assert(s.campaign.done>0 and s.campaign.found>=0)
+	assert(s.land[s.campaign.gate]==Story.Gate.LAND and sim.territory.has(s.campaign.gate))
 	var won: int = s.campaign.done
 	if index==4:
 		assert(s.has("launch_tick") and s.has("united_tick") and s.ribbon)
