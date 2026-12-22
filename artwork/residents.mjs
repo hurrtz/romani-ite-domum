@@ -9,11 +9,7 @@ const wares=['village','sources','armoury'].flatMap(file=>
   JSON.parse(readFileSync(new URL('wares/'+file+'.json',import.meta.url))).requests.map(r=>r.piece))
 const brush=readFileSync(new URL('../game/view/brush.gd',import.meta.url),'utf8')
 const items=JSON.parse(brush.match(/const ITEMS := (\[[^\]]+\])/)[1])
-// Preserve atlas addresses across upgrades. The retired fitting and the
-// salted meat have empty cells and no longer resolve to a picture.
-const retired=['peg','cured']
-const active=wares.map(name=>retired.includes(name)?'':name)
-if(new Set(wares).size!==80||JSON.stringify(items)!==JSON.stringify(active))
+if(new Set(wares).size!==80||JSON.stringify(items)!==JSON.stringify(wares))
   throw Error('Goods order differs from brush.gd')
 // Reserve a texel on all four sides. Keep native pixels on every
 // other frame, including small outlines and the handles of the tools.
@@ -34,11 +30,11 @@ function pack(sheet,i,file,size){
 }
 
 const g=new Sheet(40,40,4,20,[0,0])
-for(const [i,name] of active.entries()){
+for(const [i,name] of wares.entries()){
   if(name==='stone'){
     // One dressed slab, including on the ledger and forestry road.
     g.frame(i)
     ashlar({dot:(x,y,color,a)=>g.dot(x+20,y+20,color,a)},5.75,3.25,4,{sink:2,lewis:false})
-  }else if(name)pack(g,i,'wares/'+name+'.png',40)
+  }else pack(g,i,'wares/'+name+'.png',40)
 }
-g.save('goods', {retired: retired.map(name=>wares.indexOf(name))})
+g.save('goods')

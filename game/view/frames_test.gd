@@ -166,10 +166,6 @@ func _init() -> void:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
 	assert(Pen.GOODS.get_size()==Vector2(4,Pen.ITEMS.size()/4.0)*Pen.ICON)
 	for good in preload("../core/catalog.gd").GOODS:
-		# The Settlers II ferry boat is drawn in code until the sheet has it.
-		if good=="boat":
-			assert(not Pen.ITEMS.has(good))
-			continue
 		assert(Pen.ITEMS.count(good)==1,good)
 	assert(Pen.FLAGS.get_size()==Vector2(96*8,96*Pen.HOUSES.size()))
 	assert(Pen.MULES.get_size()==Vector2(128*24,112*8))

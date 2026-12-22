@@ -46,9 +46,9 @@ const TYPES = Approach.TYPES
 const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","cloth","barter","person","road","chart","home","remove","book",
 	"water","ale","hide","leather","mule","coal","ore","iron","cattle","gold","coin","honey","ration","shield","chest","treaty",
 	"clay","pot","salt","milk","cheese","fruit","cider","meal","medal","caravan","games","scales",
-	"meat","","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",
+	"meat","boat","furniture","barrel","harness","fittings","glass","sand","olives","oil","sapling","tracks",
 	"reeds","paper","ink","prints","books","madder","dyed","clothes","pennant","malachite","copper","compass","charts","pastry","rosette","host",
-	"buckler","sword","mail","helm","boots","longbow","","spyglass"]
+	"buckler","sword","mail","helm","boots","longbow","anchor","spyglass"]
 const ICON := Vector2(40, 40)
 const PARCEL_WIDTH:=16.
 const OUTCROPS := [6,7,16,17,18,19,20,21]
@@ -306,9 +306,6 @@ static func picture(on:CanvasItem,kind:String,point:Vector2,width:float,top:floa
 		tool(on,kind.trim_prefix("kit/"),point,width,false,step_y)
 		return
 	var id := ITEMS.find(kind)
-	if kind=="boat":
-		rowing_boat(on,(point+Vector2(0,step_y)).round(),width/40.)
-		return
 	var src := Rect2(Vector2(id % 4, floori(id / 4.0)) * ICON, ICON)
 	var span := Vector2.ONE*width
 	var target:=Rect2((point-span/2).round()+Vector2(0,step_y),span)
@@ -416,20 +413,3 @@ static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vec
 	var grip:=palm(culture,role,dir,frame)
 	var patch := Rect2(grip-Vector2(1,2),Vector2(3,4))
 	Frames.patch(on,sheet(culture,role),body(role,dir,Pose.LADEN,frame),p,patch)
-
-# A small rowing boat for the ferry good, drawn until the icon sheet has
-# its own picture: a plank hull seen from the side with one oar.
-static func rowing_boat(on:CanvasItem,p:Vector2,k:float) -> void:
-	var ink:=Color("34202b")
-	var hull:=PackedVector2Array([Vector2(-17,-3),Vector2(17,-3),Vector2(11,7),Vector2(-11,7)])
-	var rim:=PackedVector2Array([Vector2(-15,-3),Vector2(15,-3),Vector2(13,0),Vector2(-13,0)])
-	for i in hull.size():hull[i]=p+hull[i]*k
-	for i in rim.size():rim[i]=p+rim[i]*k
-	on.draw_line(p+Vector2(-6,-11)*k,p+Vector2(9,9)*k,ink,maxf(3.*k,2.))
-	on.draw_line(p+Vector2(-6,-11)*k,p+Vector2(9,9)*k,Color("c98a4b"),maxf(1.5*k,1.))
-	on.draw_colored_polygon(hull,ink)
-	var inner:=PackedVector2Array()
-	for v in hull:inner.append(p+(v-p)*.84)
-	on.draw_colored_polygon(inner,Color("a8642f"))
-	on.draw_colored_polygon(rim,Color("e0a25c"))
-	on.draw_line(p+Vector2(-12,3)*k,p+Vector2(12,3)*k,Color("7d4524"),maxf(1.*k,1.))

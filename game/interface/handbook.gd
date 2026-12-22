@@ -125,7 +125,7 @@ const LESSONS := [
 		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
 	],
 	[
-		["harbour","chest","Build a harbour","Harbours stand only on the points marked with an anchor. Choose Plots to see them. A harbour is a storehouse too. It holds the land around it without any guards."],
+		["harbour","anchor","Build a harbour","Harbours stand only on the points marked with an anchor. Choose Plots to see them. A harbour is a storehouse too. It holds the land around it without any guards."],
 		["yard","board","Launch a ship","Build a shipyard near the sea and choose Ships. Ten planks and ten steps make one. The ship finds its own way to a harbour that needs it."],
 		["skylark","compass","Found a colony","Choose Expedition at the harbour. A ship loads planks, stone and a building crew. Pick a course on its card, then found the colony. Ships carry goods between coasts without a road."]
 	]
@@ -190,7 +190,7 @@ static func links(game, page: int) -> Array:
 			var site: int=game.sim.s.get("fair",{}).get("site",game.sim.of_kind("pavilion"))
 			var visit:="inspect/"+str(site) if site>=0 else "choose/pavilion"
 			return [["host","Find pavilion" if site>=0 else "Build pavilion",visit],["pastry","Bake tarts","chain/pastry"]]
-		19: return [["boat","Shipyard","choose/yard"],["chest","Harbour","choose/harbour"]]
+		19: return [["boat","Shipyard","choose/yard"],["anchor","Harbour","choose/harbour"]]
 		20: return [["book","Island charter","charter"],["home","Free play…","new"]]
 		21: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
 		_: return [["person","Sound and captions","audio"],["book","Island menu","menu"]]

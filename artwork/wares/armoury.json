@@ -36,10 +36,14 @@
       "seed": 8250827
     },
     {
-      "piece": "peg",
-      "image": "adc04a80-58ad-5f79-bb8b-991360a634c9",
-      "job": "a5c62880-439f-4e4b-91e8-e402b97cd669",
-      "seed": 91304
+      "piece": "anchor",
+      "generator": "PixelLab Pro",
+      "date": "2026-12-22",
+      "image": "fb1fa4db-4acc-5662-8d84-29e8f1bb7fb7",
+      "job": "91ceb74c-b0a5-45f7-8efa-25ac653cb4ea",
+      "seed": 77502,
+      "candidate": 6,
+      "edit": "iron lightened to read on dark panels"
     },
     {
       "piece": "spyglass",

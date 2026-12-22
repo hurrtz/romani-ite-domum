@@ -7,9 +7,9 @@ const G = Sim.G
 const Peoples = Sim.Communities
 const Pen = preload("../view/brush.gd")
 const OPENINGS := {
-	"village":["home","Start with just the Hall and 20 residents. The charter guides your first builds."],
-	"shore":["log","Start with just the Hall, 20 residents and fewer supplies."],
-	"race":["medal","Race Gullhaven to light the coast. Each side starts with one Hall and 20 residents."]
+	"village":["home","Start with just the Hall and its people. The charter guides your first builds."],
+	"shore":["log","Start with just the Hall, its people and fewer supplies."],
+	"race":["medal","Race Gullhaven to light the coast. Each side starts with one Hall and its people."]
 }
 const SETTINGS := {
 	"landscape":["Landscape","Choose your coast and woodland."],

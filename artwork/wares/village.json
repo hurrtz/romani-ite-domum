@@ -278,10 +278,13 @@
       "seed": 77425
     },
     {
-      "piece": "cured",
-      "image": "40769110-32c8-5c42-843a-11f755167dbc",
-      "job": "d7c67166-0a8e-45d0-ade3-a62c50318db1",
-      "seed": 77426
+      "piece": "boat",
+      "generator": "PixelLab Pro",
+      "date": "2026-12-22",
+      "image": "35e6399f-f55f-50b1-a4c1-4bed8c740f8e",
+      "job": "221cc7d6-503c-4582-953a-1dbc586c669e",
+      "seed": 77501,
+      "candidate": 10
     },
     {
       "piece": "furniture",
