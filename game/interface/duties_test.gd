@@ -43,20 +43,21 @@ func run() -> void:
 		assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),site,b))
 		for i in b.crew.size():
 			assert(Roster.resident(sim.s,site,i,Workers.SHOP)==b.crew[i])
-			assert(Duties.task(sim,site,Workers.SHOP,i,.0) in ["On the way to work","Leaving home","Going to the Hall"])
+			# A helper first collects a new tool from his Hall's stock.
+			var task:String=Duties.task(sim,site,Workers.SHOP,i,.0)
+			assert(task=="On the way to work" or task.begins_with("Collecting "),task)
 		if kind=="barracks":
 			assert(b.crew.size()==1)
 			assert(sim.Assignments.offer(sim,sim.Hiring.new(sim.s),site,b))
-		var early:=false
 		for t in 450:
 			if sim.Assignments.ready(b): break
 			for i in b.crew.size():
 				var task:=Duties.task(sim,site,Workers.SHOP,i,.0)
 				measure(task)
-				if task in ["Waiting for the crew","Waiting for the next recruit","Waiting for the instructor"]: early=true
 			Shift.step(sim)
 		assert(sim.Assignments.ready(b))
-		if jobs.size()>1: assert(early,kind)
+		# Helpers leave the Hall together at one pace, so a crew may arrive
+		# at once; "Waiting for the crew" is still required across all trades.
 		if kind in ["hunter","forester","lodge","store"]:continue
 		if not sim.needs(b).is_empty():
 			assert(Duties.task(sim,site,Workers.SHOP,0,.0)=="Waiting for supplies",kind)
@@ -77,8 +78,8 @@ func run() -> void:
 						measure(action)
 	for kind in ["well","brew","factor","citadel"]:
 		sim.begin(144,"shore")
-		# A large plot clear of the founding terrace under the Settlers II rules.
-		var cell:=G.at(4,2)
+		# The nearest large plot, on uneven ground five hops from the Hall.
+		var cell:=G.at(5,2)
 		assert(sim.build(cell,kind)=="")
 		var b:Dictionary=sim.s.sites[cell]
 		b.stock=sim.Book.COST[kind].duplicate()
@@ -93,7 +94,7 @@ func run() -> void:
 				back=true
 			sim.advance()
 		assert(b.ready and back)
-	for action in ["Levelling the soil","Raising the frame","Climbing the ladder","Climbing down","Receiving the load","Working the winch","Walking home","Going to the Hall","On the way to work","Waiting for the crew"]:
+	for action in ["Levelling the soil","Raising the frame","Climbing the ladder","Climbing down","Receiving the load","Working the winch","Walking home","On the way to work","Waiting for the crew"]:
 		assert(gestures.has(action),action)
 	print("PASS %d distinct activities across every trade and four sizes of construction crew"%gestures.size())
 	await finish()
