@@ -4,38 +4,37 @@ func run() -> void:
 	start()
 	game.act("auto")
 	var sim = game.sim
-	# The prepared streets already carry a flag every two edges. Mark the
-	# doors of the first picket, the bakery and the quay before ordering them.
-	for p in [Vector2i(0,-5),Vector2i(3,6),Vector2i(5,3)]:
-		var flag:=G.at(p.x,p.y)
-		game.act("marker")
-		game.world_click(flag,false)
-		assert(sim.s.markers.has(flag))
-	# Under Settlers II rules the starting claim holds too few medium plots
-	# for the whole charter, and its two coastal plots touch. A picket opens
-	# the north; the quay takes one coastal plot at once.
-	var queue := {
-		G.at(0,-6): "picket", G.at(1,2): "saw", G.at(4,2): "mill",
-		G.at(4,6): "oven", G.at(6,3): "wharf", G.at(-2,-2): "house",
-		G.at(1,4): "house"
-	}
-	for cell in queue:
-		game.act("choose/"+queue[cell])
-		game.world_click(cell,false)
-		assert(sim.s.sites.has(cell),"%s %s" % [queue[cell],G.offset(cell)])
-	# A second picket, the weavery, the sheepfold and the lighthouse wait
-	# for the ground the pickets claim. The eastern plot stays free for the
-	# watch post the survey will suggest after the charter.
-	var later := [[G.at(2,-8),"picket"],[G.at(2,-10),"loom"],[G.at(4,-10),"fold"],[G.at(4,-6),"light"]]
-	for tick in 15000:
+	# Mark a stop by hand before the first order. The prepared streets
+	# already carry a flag every two edges, so it goes on open meadow.
+	var stop:=-1
+	for cell in G.near(G.HOME,4):
+		if sim.flag_issue(cell)=="":
+			stop=cell
+			break
+	assert(stop>=0)
+	game.act("marker")
+	game.world_click(stop,false)
+	assert(sim.s.markers.has(stop))
+	# Order the charter's workshops through the palette, each on the legal
+	# plot a player would pick: near the Hall and no larger than needed.
+	# Under the Settlers II rules the starting claim holds too few plots
+	# for the whole charter, so a picket claims more ground when an order
+	# finds no room. The lighthouse waits for the quay's first ships.
+	var later := ["saw","mill","oven","well","wharf","fold","loom","light"]
+	var picket:=-1
+	for tick in 20000:
 		sim.advance()
 		if tick%10==0:
-			for order in later.duplicate():
-				if sim.can_build(order[0],order[1]) == "":
-					game.act("choose/"+order[1])
-					game.world_click(order[0],false)
-					assert(sim.s.sites.has(order[0]))
-					later.erase(order)
+			for kind in later.duplicate():
+				if kind=="light" and sim.s.orders<3:break
+				var cell:=plot(sim,kind)
+				if cell<0:
+					if kind!="light" and (picket<0 or sim.Garrison.roster(sim.s,picket)):picket=claim(sim)
+					break
+				game.act("choose/"+kind)
+				game.world_click(cell,false)
+				assert(sim.s.sites.has(cell) and sim.s.sites[cell].kind==kind,"%s %s" % [kind,G.offset(cell)])
+				later.erase(kind)
 		if sim.s.ribbon:
 			break
 	assert(sim.s.ribbon)
@@ -80,11 +79,44 @@ func run() -> void:
 	print("PASS guided extension, shipyard placement, three visible ship stages and voyage record")
 	await finish()
 
+# The legal plot nearest the Hall with a road, counting two more hops for
+# each size class the plot could hold beyond this building's.
+func plot(sim, kind: String) -> int:
+	var size:int=sim.Blueprint.size_of(kind)
+	var best:=-1
+	var cost:=INF
+	for cell in sim.open_land:
+		if sim.can_build(cell,kind)!="":continue
+		var c:=G.hops(cell,G.HOME)+2*maxi(0,mini(sim.capacity(cell),sim.Blueprint.Size.LARGE)-size)
+		if c<cost or (c==cost and cell<best):
+			best=cell
+			cost=c
+	return best
+
+# Order a picket where it claims the most open land.
+func claim(sim) -> int:
+	var best:=0
+	var site:=-1
+	for cell in sim.open_land:
+		if sim.can_build(cell,"picket")!="":continue
+		var gain:=0
+		for n in G.within(cell,sim.Book.GARRISONS.picket.reach):
+			if sim.s.land.get(n)=="" and not sim.territory.has(n):gain+=1
+		if gain>best or (gain==best and cell<site):
+			best=gain
+			site=cell
+	if site<0:return -1
+	game.act("choose/picket")
+	game.world_click(site,false)
+	assert(sim.s.sites.has(site))
+	sim.s.sites[site].priority=true
+	return site
+
 # This coastline needs a stop on a newly claimed road. Opening the
 # survey or dismissing it must never leave a flag behind.
 func side_road() -> void:
 	var sim:=preload("../core/voyage.gd").new()
-	sim.begin(536,"village")
+	sim.begin(99,"village")
 	# A road across the new approach leaves a clear plot for the yard,
 	# with access only by adding a stop in the middle of the road.
 	sim.s.ribbon=true
@@ -93,8 +125,9 @@ func side_road() -> void:
 	sim.s.sites[plan.cell].ready=true
 	sim.s.guards[0].station=plan.cell
 	sim.reindex()
-	# From the quay flag south past the post; the yard door can then only join it at a new stop.
-	assert(sim.pave(G.at(4,1),G.at(5,6))=="")
+	# From the street's east flag south past the post; the yard door can
+	# then only join it at a new stop.
+	assert(sim.pave(G.at(4,1),G.at(9,12))=="")
 	game.replace_game(sim,Vector2.ZERO,1.0)
 	game.set_speed(0)
 	var markers: Dictionary=sim.s.markers.duplicate()
