@@ -5,6 +5,7 @@ const Lens=preload("lens.gd")
 const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
+const SMALL := preload("../core/approach.gd").FOLK_SIZE
 const CURVE := .22
 const SPACING := .64
 const TRAIN_GAP := .68
@@ -44,6 +45,12 @@ static func field(index: int, side: int, clash: float) -> Vector2:
 static func approach(m: Dictionary, arrival: bool) -> Vector2:
 	var i: int = m.route.size()-1 if arrival else 1
 	return (Lens.pos(m.route[i])-Lens.pos(m.route[i-1])).normalized()
+
+# Where a member stands at the meeting, from the place itself. The scenes
+# around it are drawn small in one plane; a battle has the open ground.
+static func arrival(s: Dictionary, m: Dictionary, index: int, home: bool) -> Vector2:
+	if m.choice=="battle" and s.get("landmarks",{}).has(m.cell):return load("res://view/duels.gd").post(s,m,index)
+	return meeting(m,index,home)*SMALL
 
 static func meeting(m: Dictionary, index: int, home: bool) -> Vector2:
 	match m.choice:
@@ -98,7 +105,7 @@ static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: 
 	if at_host>0:
 		var last := Lens.pos(m.route[-1])-Lens.pos(m.route[-2])
 		pose.origin += last*maxf(0,along-length)
-		var delta:=meeting(m,index,true)-last*(gap*TRAIN_GAP)
+		var delta:=arrival(s,m,index,true)-last*(gap*TRAIN_GAP)
 		pose.origin+=delta*at_host
 		pose.x+=delta*blend_speed(length-pos,length)
 	pose.x=pose.x.normalized()
@@ -160,7 +167,7 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 			pose.x=Vector2.ZERO
 			pose.y=Vector2.ZERO
 	if length-along < reach:
-		var finish := Lens.pos(m.cell)+meeting(m,slot,home)
+		var finish := Lens.pos(m.cell)+arrival(s,m,slot,home)
 		pose.origin = finish.lerp(pose.origin,smoothstep(0,reach,length-along))
 	if phase==0 or phase==length:
 		pose.x = Vector2.ZERO

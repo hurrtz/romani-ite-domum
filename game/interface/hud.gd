@@ -2,6 +2,7 @@ extends "pages.gd"
 
 const PointCursor=preload("point_cursor.gd")
 const Labels=preload("site_labels.gd")
+const Duels=preload("../view/duels.gd")
 const SiteMark=preload("../view/site_mark.gd")
 const RoadCard = preload("road_card.gd")
 const Carrier = preload("carrier.gd")
@@ -214,10 +215,12 @@ func report() -> void:
 	button(Rect2(33,y+82,228,41),"Check supplies" if m.stage=="packing" else "Follow the party","council" if m.stage=="packing" else "journey",game.council.following)
 
 func regatta() -> void:
-	var box := Rect2(size.x-276,91,258,123)
+	var race = game.sim
+	var duel:bool = race.s.get("siege",{}).get("stage")=="duel"
+	var box := Rect2(size.x-276,91,258,232 if duel else 123)
 	register(box, "block")
 	border(box)
-	var race = game.sim
+	if duel:Duels.strip(self,Rect2(box.position+Vector2(16,117),Vector2(226,99)),race,game.accumulator/race.STEP)
 	var result: String = race.winner()
 	write("HARBOUR RACE" if result == "" else result.to_upper(),box.position.x+17,box.position.y+29,14,GOLD,heavy)
 	var stake:bool=race.s.has("siege")

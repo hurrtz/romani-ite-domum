@@ -7,6 +7,7 @@ const Exchange = preload("exchange.gd")
 const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
 const TILE_TICKS := G.EDGE_TICKS
+const Duel = preload("duel.gd")
 const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
@@ -362,6 +363,13 @@ static func result(m: Dictionary) -> String:
 		return "medal" if success(m) else "rematch"
 	return m.choice if success(m) else "defeat"
 
+# A battle is fought duel by duel, a match of games pull by pull.
+static func round_ticks(m: Dictionary) -> int:
+	return Duel.TICKS if m.choice=="battle" else ROUND_TICKS
+
+static func duel(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -> Dictionary:
+	return Duel.plan(s.seed*7187+G.seed_key(m.cell)*2131+e.attempts*31+index,round_won(s,m,e,index))
+
 static func round_won(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -> bool:
 	# Neither waiting nor reloading changes an unfinished contest. Keep
 	# the two attempt counters separate and preserve the original battle seed.
@@ -381,7 +389,7 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 				m.pack = Exchange.packs(e,true)
 			next(m,"back")
 		return
-	if m.elapsed % ROUND_TICKS != 0:
+	if m.elapsed % round_ticks(m) != 0:
 		return
 	m.rounds.append(round_won(s,m,e,m.rounds.size()))
 	if score(m) >= 3 or m.rounds.size()-score(m) >= 3:
@@ -577,7 +585,7 @@ static func valid(s: Dictionary) -> bool:
 	if m.choice not in MATCHES or m.stage in ["packing","out"]:
 		if not m.rounds.is_empty():
 			return false
-	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/ROUND_TICKS) or maxi(score(m),m.rounds.count(false)) >= 3):
+	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/round_ticks(m)) or maxi(score(m),m.rounds.count(false)) >= 3):
 		return false
 	elif m.stage == "back" and maxi(score(m),m.rounds.count(false)) != 3:
 		return false

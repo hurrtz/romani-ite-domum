@@ -73,7 +73,7 @@ func walk(s: Dictionary,m: Dictionary) -> void:
 				if index==0 and m.choice not in Party.MATCHES:
 					assert(p==G.pos(m.post)+March.Doors.entry(s,m.post))
 			if distance==m.route.size()-1:
-				assert(p.distance_to(G.pos(m.cell)+March.meeting(m,index,m.stage=="back"))<.1)
+				assert(p.distance_to(G.pos(m.cell)+March.arrival(s,m,index,m.stage=="back"))<.1)
 			furthest = maxf(furthest,center.distance_to(p))
 			if step > 0:
 				var delta := p.distance_to(last[index])

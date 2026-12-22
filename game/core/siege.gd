@@ -59,7 +59,7 @@ static func fall(loser) -> void:
 static func fight(town) -> void:
 	var m:Dictionary=town.s.siege
 	m.elapsed+=1
-	if m.elapsed<Party.ROUND_TICKS:return
+	if m.elapsed<Party.Duel.TICKS:return
 	m.elapsed=0
 	m.rounds.append(roll(town.s,m.rounds.size()))
 	if m.rounds.count(m.rounds.back())<3:return

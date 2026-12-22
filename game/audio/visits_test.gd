@@ -29,8 +29,14 @@ func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
 	var heard := []
 	var sections := {}
 	fx.tick = town.s.tick
+	var blows := 0
+	var fought := -1
 	for i in 2000:
 		town.advance()
+		var m: Dictionary = town.s.mission
+		if choice=="battle" and m.get("stage")=="meet" and m.rounds.size()!=fought:
+			fought = m.rounds.size()
+			blows += Party.Duel.contacts(Party.duel(town.s,m,pair.place,fought)).size()
 		if town.s.mission.is_empty():
 			break
 		if i%stride:
@@ -47,8 +53,9 @@ func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
 				assert(item[1]==G.pos(pair.cell))
 	assert(town.s.mission.is_empty())
 	if choice=="battle":
-		var clash:=["bow","shield"] if pair.place.defence>3 else ["shield"]
-		assert(heard==clash+clash+clash,str(heard))
+		# One sound for each blow that meets a shield, a blade or a body.
+		assert(heard.count("shield")==blows and blows>=12)
+		assert(heard.has("bow")==(pair.place.defence>3) and heard.count("shield")+heard.count("bow")==heard.size())
 	elif choice=="caravan":
 		assert(heard.count("page")==1 and sections.has_all(["out","back"]))
 		assert(heard.count("hooves")==heard.size()-1)

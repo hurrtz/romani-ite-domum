@@ -45,7 +45,7 @@ static func valid(towns:Array) -> bool:
 	var m=s.siege
 	if not m is Dictionary or m.get("stage") not in ["duel","ruins","voyage","claimed"]:return false
 	if not m.get("started") is int or m.started<0 or m.started!=mini(s.tick,b.tick):return false
-	if not m.get("elapsed") is int or m.elapsed<0 or m.elapsed>=Siege.Party.ROUND_TICKS:return false
+	if not m.get("elapsed") is int or m.elapsed<0 or m.elapsed>=Siege.Party.Duel.TICKS:return false
 	if not m.get("rounds") is Array or m.rounds.size()>5:return false
 	for key in ["ours","theirs"]:
 		var ids=m.get(key)

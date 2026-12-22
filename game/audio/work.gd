@@ -292,18 +292,21 @@ static func work(town, cell: int, old: float) -> String:
 func visit(s: Dictionary, events: Array) -> void:
 	var m: Dictionary = s.mission
 	var count: int = m.get("rounds",[]).size()
-	if count>rounds and not m.get("paired",false):
-		events.append(["applause" if m.choice=="games" else "shield",Lens.pos(m.cell),m.cell,3])
+	if count>rounds and m.choice=="games":
+		events.append(["applause",Lens.pos(m.cell),m.cell,3])
 	rounds = count
 	if m.is_empty() or m.stage=="packing":
 		return
 	var before: int = m.elapsed-clampi(s.tick-tick,1,12)
 	if m.stage=="meet":
-		if m.get("paired",false):
-			if crossed(before,m.elapsed,5,Party.ROUND_TICKS) and (Party.defenders(s.landmarks[m.cell])[1] or Party.ranks(s,m.crew)[1]):
-				events.append(["bow",Lens.pos(m.cell),m.cell,3])
-			if crossed(before,m.elapsed,12,Party.ROUND_TICKS):
-				events.append(["shield",Lens.pos(m.cell),m.cell,3])
+		if m.choice=="battle":
+			var e: Dictionary = s.landmarks[m.cell]
+			var bows: bool = Party.defenders(e)[1] or Party.ranks(s,m.crew)[1]
+			for tick in Party.Duel.contacts(Party.duel(s,m,e,m.rounds.size())):
+				if crossed(before,m.elapsed,tick,Party.Duel.TICKS):
+					events.append(["shield",Lens.pos(m.cell),m.cell,3])
+				elif bows and crossed(before,m.elapsed,tick-3,Party.Duel.TICKS):
+					events.append(["bow",Lens.pos(m.cell),m.cell,2])
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
 			events.append(["pull",Lens.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):

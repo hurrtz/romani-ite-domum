@@ -27,8 +27,10 @@ func run() -> void:
 	game.center=G.pos(pair.cell)+Vector2(0,-14)
 	game.magnification=3.2
 	game.hidden_ui=true
-	for i in 72:
-		if i in [4,8,12,16,20,37]:
+	var Duel:=Party.Duel
+	for i in 3*Duel.TICKS:
+		var now:=i%Duel.TICKS
+		if i in [0,3,6,10] or i<Duel.TICKS*2 and now in [4,8,18,20,28,36,44,60,68,74,79]:
 			await frame("clash%d"%i)
 		if i==8:await restore_shot("clash8","restored")
 		game.sim.advance()

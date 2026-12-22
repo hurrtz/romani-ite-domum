@@ -29,12 +29,13 @@ func run() -> void:
 		hit("challenge")
 		game.set_speed(0)
 		assert(s.has("siege") and not game.modal)
-		for i in 51:game.step()
+		var ticks:int=Siege.Party.Duel.TICKS
+		for i in 2*ticks+38:game.step()
 		await frame("rounds")
 		assert(game.read_only() and not game.tool)
 		game.act("palette")
 		assert(not game.palette)
-		for i in 80:
+		for i in 3*ticks:
 			if game.step():break
 		assert(game.modal=="siege")
 		if Siege.won(s):
