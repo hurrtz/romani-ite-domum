@@ -12,7 +12,7 @@ const Book = preload("../core/catalog.gd")
 
 static func cycle(s:Dictionary,g:Dictionary) -> float:
 	var role:int=Pen.WATCH[Guard.identity(s,g)%Pen.WATCH.size()]
-	return Way.cycle(g.get("origin",s.culture),role)
+	return Way.cycle(role)
 
 static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 	# Guards advance G.PACE a tick (Settlers II pace): draw the same share.
@@ -131,7 +131,7 @@ static func clear(a:Vector2,b:Vector2,flag:Vector2) -> Array:
 	return [a+shift,b+shift]
 
 static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Dictionary:
-	if not stride:stride=Way.cycle(n,Pen.WATCH[seat%Pen.WATCH.size()])
+	if not stride:stride=Way.cycle(Pen.WATCH[seat%Pen.WATCH.size()])
 	var rest:=1.25+.17*seat
 	var toward:=G.pos(G.HOME+facing,Lens.turn)-G.pos(G.HOME,Lens.turn)
 	var central:=toward.y>0. and absf(toward.x)<toward.y

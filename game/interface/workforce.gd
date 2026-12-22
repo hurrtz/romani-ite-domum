@@ -72,7 +72,7 @@ func refresh(game) -> void:
 static func portrait(on, p: Vector2, kind: String, team_id: int, i: int, pose: int) -> void:
 	var c: int=on.sim.s.culture
 	if team_id==Workers.SHOP:
-		Pen.person(on,c,Roster.cast(kind,i,team_id),0,Pen.Pose.IDLE,pose,p,1.2)
+		Pen.person(on,c,Roster.Errands.wears(kind,i,team_id),0,Pen.Pose.IDLE,pose,p,1.2)
 	else:
 		var frame:=Brigade.pose(c,Roster.seat(kind,i),0,pose,true)
 		Pen.Frames.draw(on,Brigade.PEOPLE,frame,p,1.2)

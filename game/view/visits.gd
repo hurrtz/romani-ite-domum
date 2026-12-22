@@ -152,7 +152,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		var home: bool = m.stage == "back"
 		var laden: bool = home or m.choice == "offer"
 		var role:= (0 if m.has("porter") else 3) if m.choice=="search" else 2
-		f=Way.beat(m.route,Party.distance(m,on.fraction),home,Way.cycle(s.culture,role))
+		f=Way.beat(m.route,Party.distance(m,on.fraction),home,Way.cycle(role))
 		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
 		Pen.person(on,s.culture,role,dir,Pen.Pose.LADEN if laden else Pen.Pose.WALK,f,p)
 		if laden:

@@ -1,12 +1,14 @@
 import {worker,grip,complexion,poses} from './stage.mjs'
 import {apple} from './harvest.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,staged} from './identity.mjs'
+import {kinds} from './carriers/wardrobe.mjs'
 
 // Local joint tracks for work at a fixed station. The near hand is the
 // pivot of the handle. Each second grip lies along the same shaft.
 const ink=0x362134, sun=0xffc471, wood=0xb8753b
 const round=Math.round
 const roles=[6,9,7,4,5,7,8,21]
+const places=['claypit','potter','saltern','dairy','cheese','orchard','press','kitchen']
 
 function shaft(s,[x,y],[u,v],tone=wood,rim=ink,glint=sun){
   for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])s.line(x+a,y+b,u+a,v+b,rim)
@@ -113,7 +115,7 @@ function work(s,id,n,f){
 export function harvestWorkers(s){
   for(let slot=0;slot<cultures;slot++)for(let id=0;id<8;id++)for(let f=0;f<8;f++){
     s.frame(64+slot*64+id*8+f)
-    work(s,id,look(slot),f)
-    s.rim(0xffdf8f,136)
+    s.trade=kinds[places[id]][0]
+    work(s,id,staged(slot),f)
   }
 }

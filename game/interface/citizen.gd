@@ -59,7 +59,7 @@ static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	var role: int=Pen.PORTERS[p.id%Pen.PORTERS.size()]
 	if p.phase=="watch": role=Pen.WATCH[p.id%Pen.WATCH.size()]
 	elif p.duty in ["build","shop","field","recovery"] and (p.tool or p.role==Trades.WATER):
-		role=Errands.role(p.kind,p.seat,Errands.team(p))
+		role=Errands.wears(p.kind,p.seat,Errands.team(p))
 	elif p.trade: role=Errands.figure(p)
 	var frame:=floori(on.sim.s.tick*.28+p.id)%8
 	Pen.person(on,on.sim.s.culture,role,0,Pen.Pose.IDLE,frame,at,scale)

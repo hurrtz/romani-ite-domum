@@ -10,20 +10,29 @@ fs.mkdirSync(scratch,{recursive:true})
 const work = fs.mkdtempSync(path.join(scratch,'check-art.'))
 const expected = path.join(root,'game/art')
 const generated = path.join(work,'game/art')
-const sources = ['armoury','bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','lettering','drill','duel','finds','fleet','shipbuilding','stoneyard','plots','felling','fittings','embers','coining','wash','toolsmith','ingots','winder','forester','grist','ground','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','longshore','materials','nature','thickets','woodland','pack','pasture','people','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','porters','icon']
+const sources = ['armoury','bees','breaks','bread','brewing','byre','buildings','cabinet','cabinetry','lettering','drill','duel','finds','fleet','shipbuilding','stoneyard','plots','felling','fittings','embers','coining','wash','toolsmith','ingots','winder','forester','grist','ground','freight','games','helpers','ironwork','keepsakes','binding','bazaar','oil-trade','merchant-row','merchants','printworks','festival','copper','dyers','wheel','waterworks','weavery','longshore','materials','nature','thickets','woodland','pack','pasture','people','dress','fieldwork','plumes','porches','raising','roads','residents','relics','sawing','scaffold','smoking','stations','stables','soundings','tools','tanning','taproom','tracker','tradesmen','wildlife','porters','icon']
 if (process.argv[2] === '--list') {
   fs.rmdirSync(work)
   console.log(sources.join('\n'))
   process.exit(0)
 }
+async function check() {
 try {
-  execFileSync(process.execPath,[path.join(root,'artwork/carriers/check.mjs')],{cwd:work,stdio:'inherit'})
-  for (const name of sources) {
-    execFileSync(process.execPath,[path.join(root,'artwork',name+'.mjs')],{
-      cwd:work,stdio:'inherit',env:{...process.env,ALDER_CHECK_FRAMES:'yes'}
-    })
-  }
-  const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n.endsWith('_atlas.gd') || n==='equipment.gd' || n==='sockets.gd' || n==='scaffold_layout.gd' || n==='rungs.gd' || n==='crowns.gd' || n==='hands.gd' || n==='tether.gd' || n==='holds.gd'))
+  // No generator reads what another one writes, so several run at a time.
+  const jobs = []
+  for (let n = 0; n < 5; n++) jobs.push({name:'carriers/check',env:{CHECK_PEOPLE:String(n)}})
+  for (let n = 0; n < 6; n++) jobs.push({name:'dress',args:[String(n)]})
+  for (const name of sources) if (name !== 'dress') jobs.push({name})
+  const width = Math.max(1, +process.env.ALDER_ART_JOBS || Math.min(8, Math.floor(require('node:os').availableParallelism()/2)))
+  const { execFile } = require('node:child_process')
+  const run = job => new Promise((done,fail) => execFile(process.execPath,[path.join(root,'artwork',job.name+'.mjs'),...(job.args||[])],{
+    cwd:work,env:{...process.env,ALDER_CHECK_FRAMES:'yes',...job.env},maxBuffer:1<<26
+  },(error,out,err) => {
+    process.stdout.write(out)
+    if (error) fail(new Error(job.name+' '+(job.args||[]).join(' ')+'\n'+err)); else done()
+  }))
+  await Promise.all(Array.from({length:width},async () => { while (jobs.length) await run(jobs.shift()) }))
+  const names = new Set(fs.readdirSync(expected).filter(n=>n.endsWith('.png') || n.endsWith('_atlas.gd') || n==='equipment.gd' || n==='sockets.gd' || n==='scaffold_layout.gd' || n==='rungs.gd' || n==='crowns.gd' || n==='hands.gd' || n==='dress.gd' || n==='tether.gd' || n==='holds.gd'))
   // The cover is the original illustration. Only its letters are generated.
   const cover = fs.readFileSync(path.join(expected, 'harbour.png'))
   const digest = require('node:crypto').createHash('sha256').update(cover).digest('hex')
@@ -48,3 +57,5 @@ try {
 } finally {
   fs.rmSync(work,{force:true,recursive:true})
 }
+}
+check().catch(error => { console.error(error); process.exitCode = 1 })

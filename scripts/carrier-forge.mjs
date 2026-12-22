@@ -2,7 +2,9 @@
 // as smiths without changing the game's workshop crews or hiring rules.
 import {Sheet,palette} from '../artwork/pixels.mjs'
 import {swing,beats,impact,shaft,face} from './forge-swing.mjs'
-import {paint,designs} from '../artwork/carriers/costume.mjs'
+import {paint} from '../artwork/carriers/costume.mjs'
+import {wardrobe} from '../artwork/carriers/wardrobe.mjs'
+const designs=wardrobe[0]
 import {local,flatPalette} from '../artwork/carriers/ink.mjs'
 
 const hide=flatPalette('281923 45212b 663138 86412f ae6039 d99250')

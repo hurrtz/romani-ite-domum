@@ -56,6 +56,41 @@ func check_workers() -> void:
 			for f in 95:assert(build.CAST[role][part+f] is Vector2)
 			assert(build.CAST[role][part+95]==null)
 
+# Whoever works anywhere has the dress of that trade, in every pose the
+# game asks for, with the hands where the goods and the tools are drawn.
+func check_dress(culture:int) -> void:
+	var Dress=Pen.Dress
+	var sheet=Pen.DRESS[culture]
+	check_sheet(sheet,Vector2(48,52),Vector2(24,47))
+	var rows:int=Dress.BASE.size()
+	var places=preload("../core/workplaces.gd")
+	for kind in Dress.KINDS:
+		for role in Dress.KINDS[kind]:
+			assert(Pen.resident(Pen.dressed(kind,role))==role)
+	for kind in places.ROLE.keys()+places.HARVEST+places.OUTDOORS.keys():
+		if kind=="barracks":continue
+		assert(Pen.dressed(kind,places.job(kind,0))>=24,kind)
+		for role in places.ROLES.get(kind,[]):assert(Pen.dressed(kind,role)>=24,kind)
+	for role in preload("brigade.gd").CAST:assert(Pen.dressed("builder",role)>=24)
+	for row in rows:
+		var role:=Pen.RESIDENTS+row
+		var used:={}
+		for dir in 8:
+			for f in 12:
+				var held:=Pen.bearer(role,dir,f)
+				assert(not used.has(held))
+				used[held]=true
+				assert(Frames.bounds(sheet,held).has_area())
+				assert(Frames.bounds(Pen.SLEEVES,(culture*rows+row)*96+dir*12+f).has_area())
+			for pose in Pen.Pose.size():
+				if row>=Dress.OUTDOORS and pose>=Pen.Pose.IDLE:continue
+				for f in 8:
+					var index:=Pen.body(role,dir,pose,f)
+					assert(index<sheet.COLUMNS*sheet.ROWS and not used.has(index),str([row,dir,pose,f]))
+					used[index]=true
+					if pose==Pen.Pose.LADEN:
+						assert(Frames.bounds(sheet,index).has_point(sheet.PIVOT+Pen.palm(culture,role,dir,f)*sheet.DENSITY),str([culture,row,dir,f]))
+
 func check_grips(sheet, culture: int) -> void:
 	for f in 8:
 		for dir in 8:
@@ -208,7 +243,7 @@ func _init() -> void:
 			assert(Pen.Measurements.BOUNDS[culture*Pen.TYPES.size()+i]==visible)
 	for culture in Pen.PEOPLE.size():
 		var sheet = Pen.PEOPLE[culture]
-		check_sheet(sheet,Vector2(48,48),Vector2(24,43))
+		check_sheet(sheet,Vector2(48,52),Vector2(24,47))
 		assert(sheet.DENSITY==2)
 		check_grips(sheet,culture)
 		var cells := {}
@@ -221,5 +256,6 @@ func _init() -> void:
 						assert(not cells.has(index))
 						cells[index] = true
 		assert(cells.size()==sheet.COLUMNS*sheet.ROWS)
+		check_dress(culture)
 	print("PASS complete pose banks, correct pivots and sampling within trimmed textures")
 	quit()

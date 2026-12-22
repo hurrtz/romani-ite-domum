@@ -16,7 +16,7 @@ const LEAD:=26.
 const RELEASE:=.62
 
 static func role(kind:String) -> int:
-	return Step.Places.job(kind,Step.seat(kind))
+	return Pen.dressed(kind,Step.Places.job(kind,Step.seat(kind)))
 
 # Inside the house, behind the closed door: waiting there for room at
 # the flag, or not yet through the door.
@@ -64,7 +64,7 @@ static func draw(on,motion:Dictionary,cell:int) -> void:
 	var p:Vector2=motion.pos
 	var v:Vector2=motion.toward
 	var dir:=Pen.Face.of(v)
-	if s.sites.has(cell):on.staff.mark(cell,id,p)
+	if s.sites.has(cell):on.staff.mark(cell,Pen.resident(id),p)
 	if motion.good=="mule" or motion.down>0. and s.freight.get(motion.order,{}).get("good")=="mule":
 		lead(on,motion)
 		return
@@ -73,12 +73,11 @@ static func draw(on,motion:Dictionary,cell:int) -> void:
 		lay_down(on,motion,cell,dir)
 		return
 	var length:float=Way.span(motion.path)*motion.walk
-	var frame:=posmod(floori((length if motion.heading>0 else -length)*8./Way.cycle(n,id)),8) if motion.walking else 0
+	var frame:=posmod(floori((length if motion.heading>0 else -length)*8./Way.cycle(id)),8) if motion.walking else 0
 	if not motion.good:
 		Pen.person(on,n,id,dir,Pen.Pose.WALK if motion.walking else Pen.Pose.IDLE,frame,p)
 		return
-	Pen.person(on,n,id,dir,Pen.Pose.LADEN,frame,p)
-	Pen.cargo(on,n,motion.good,p,v,frame,id)
+	Freight.bring(on,n,id,motion.good,p,dir,frame)
 
 static func lay_down(on,motion:Dictionary,cell:int,dir:int) -> void:
 	var s:Dictionary=on.model.s
@@ -86,20 +85,17 @@ static func lay_down(on,motion:Dictionary,cell:int,dir:int) -> void:
 	var id:int=motion.role
 	var p:Vector2=motion.pos
 	var t:float=motion.down
-	# The four low poses of the working sheet: down, let go and up again.
+	# Down in four stages like a carrier, let go, and up again.
 	var held:bool=t<RELEASE and s.freight.has(motion.order)
-	var bend:=clampi(floori(t*5.),0,4)
-	var standing:=bend==0
-	var pose:int=Pen.Pose.LADEN if standing else Pen.Pose.STRIKE
-	var frame:int=[0,4,5,5,6][bend]
-	Pen.person(on,n,id,dir,pose,frame,p)
-	if not held:return
-	var q:Dictionary=s.freight[motion.order]
-	if not q.has("slot"):return
+	var bend:=t/RELEASE if t<RELEASE else (1.-t)/(1.-RELEASE)
+	var frame:=roundi(4.*smoothstep(0.,1.,bend))
+	frame=7+frame if frame else 0
+	var q:Dictionary=s.freight[motion.order] if held else {}
+	if not q.has("slot"):
+		Pen.Frames.draw(on,Pen.sheet(n,id),Pen.bearer(id,dir,frame),p)
+		return
 	var spot:=Freight.resting(on,lift(Freight.place(q.path[q.cursor],q.slot)))
-	var from:=Pen.in_hands(on,n,p,motion.toward,0,id)
-	var u:=smoothstep(0.,1.,t/RELEASE)
-	Pen.parcel(on,q.good,from.lerp(spot,u))
+	Freight.bring(on,n,id,q.good,p,dir,frame,Vector3(spot.x,spot.y,smoothstep(.5,1.,t/RELEASE)))
 
 static func lift(p:Vector2) -> Vector3:
 	return Vector3(p.x,p.y,1.)
@@ -121,9 +117,9 @@ static func lead(on,motion:Dictionary) -> void:
 			foot=foot.lerp(spot,smoothstep(0.,1.,motion.down/RELEASE))
 			beat=posmod(floori(motion.down*16.),8)
 	var dir:=Pen.Face.of(v)
-	var step:=posmod(floori(span*motion.walk*8./Way.cycle(s.culture,motion.role)),8) if motion.walking else 0
+	var step:=posmod(floori(span*motion.walk*8./Way.cycle(motion.role)),8) if motion.walking else 0
 	var rig:=Pack.rig(s,0,Pack.turn(v),0,beat if motion.walking or motion.down>0. else 8,1,true,false)
-	rig.sheet=Pen.PEOPLE[s.culture]
+	rig.sheet=Pen.sheet(s.culture,motion.role)
 	rig.id=Pen.body(motion.role,dir,Pen.Pose.LADEN,step)
 	rig.hand=Pen.palm(s.culture,motion.role,dir,step)
 	var held:bool=motion.down<RELEASE

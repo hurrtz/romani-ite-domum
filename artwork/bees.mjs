@@ -167,7 +167,7 @@ function work(s,n,f,t){
   swarm(s,t*3,ease(.056,.16,t)-ease(.493,.73,t),5)
 }
 sheet('nectar',240,work,still)
-resting('hives',48,1,(s,n,f,t)=>{
+resting('hives',48,false,(s,n,f,t)=>{
   skep(s,false);bench(s,board,-10,19,11)
   swarm(s,t,0,6)
 })

@@ -1,7 +1,7 @@
 import {Stage,worker,poses} from './stage.mjs'
 import {ease,mix} from './yard.mjs'
 import {writeFileSync} from 'node:fs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
 // The foot on the rung is planted for a whole step. Its opposite hand
 // carries the weight. The other boot swings past it to the next rung.
@@ -38,13 +38,14 @@ export function climbing(levels,rise,lean){
     for(let i=0;i<=height/rise;i++)for(let f=0;f<frames;f++)
       steps.push(stance(i,f,height,rise,lean,frames))
   }
-  const s=new Stage(48,52,16,steps.length*8/16,[24,43])
-  for(let n=0;n<4;n++)for(const side of [0,1])for(const [i,step] of steps.entries()){
+  const s=new Stage(48,52,16,steps.length*2*cultures/16,[24,43])
+  for(let slot=0;slot<cultures;slot++)for(const side of [0,1])for(const [i,step] of steps.entries()){
+    const n=staged(slot)
+    s.trade='builder'
     const {up,grip,odd}=step
-    s.frame((2*n+side)*steps.length+i)
+    s.frame((2*slot+side)*steps.length+i)
     const role=side?4:10
     worker(s,n,role,side?3:2,poses.stir,i%8,false,grip)
-    s.rim(0xffdf8f,90)
     const foot=grip.boots[odd?0:1],palm=odd?grip.far:grip.near
     if((up-foot[1])%rise!==0||(up-palm[1])%rise!==0)throw new Error('Missed rung '+i)
   }

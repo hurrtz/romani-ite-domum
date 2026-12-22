@@ -123,9 +123,9 @@ export class Ink {
         ring.push([...p,light(...normal)+f*.48])
       }
       if(prev)for(let i=0;i<n;i++){
-        const j=(i+1)%n
-        this.triangle(prev[i],prev[j],ring[i],dye)
-        this.triangle(ring[i],ring[j],prev[j],dye)
+        const j=(i+1)%n,colour=typeof dye==='function'?dye(i):dye
+        this.triangle(prev[i],prev[j],ring[i],colour)
+        this.triangle(ring[i],ring[j],prev[j],colour)
       }
       prev=ring
     }

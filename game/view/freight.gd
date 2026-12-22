@@ -142,6 +142,20 @@ static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dict
 		basket(on,extra,saddle+Vector2(0,-11),shift)
 	if load:basket(on,load,saddle,transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
 
+# Somebody in the dress of a trade brings a good to the flag in both arms,
+# as a carrier does. Steps 8 to 11 set it down on its place: x and y, and how
+# far it has got there.
+static func bring(on:CanvasItem,culture:int,role:int,good:String,p:Vector2,dir:int,f:int,place:=Vector3.ZERO) -> void:
+	var foot:=p.round()
+	var correction:=Porters.road_offset(on,f,foot)
+	if correction:Pen.Frames.transform(on,correction)
+	Pen.Frames.draw(on,Pen.sheet(culture,role),Pen.bearer(role,dir,f),foot)
+	var point:=Porters.parcel_at(on,culture,0,dir,f,p)
+	if place.z:point=point.lerp(Vector2(place.x,place.y),place.z)
+	parcel(on,good,point,across(Pen.Face.vector(dir)),false,Porters.step_y(on,f))
+	Pen.Frames.draw(on,Pen.SLEEVES,(culture*Pen.Dress.BASE.size()+role-Pen.RESIDENTS)*96+dir*12+f,foot)
+	if correction:Pen.Frames.transform(on,Vector2.ZERO)
+
 static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary, p: Vector2,
 		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:
 	var n: int = s.culture
@@ -172,7 +186,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 			Pen.person(on,n,Pen.PORTERS[slot],dir,pose,(phase+2*i)%8,foot)
 			continue
 		if not shared and not portrait:
-			correction=Porters.road_offset(on,n,slot,f,foot)
+			correction=Porters.road_offset(on,f,foot)
 			if correction:Pen.Frames.transform(on,correction)
 		Porters.laden(on,n,slot,dir,f,shared,foot,tint)
 		wrists.append([slot,foot,tint])
@@ -182,7 +196,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		# horizontal tween from an arbitrary point on the road.
 		var lead:int=person.staff[0]%Pen.PORTERS.size()
 		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,lead,dir,f,p)
-		var step_y:=0. if shared else Porters.step_y(on,n,lead,f)
+		var step_y:=0. if shared else Porters.step_y(on,f)
 		if shift.z:
 			var place:=resting(on,shift)
 			if shift.z>=1.:point=place

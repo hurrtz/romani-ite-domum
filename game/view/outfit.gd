@@ -27,5 +27,5 @@ static func carry(on, culture: int, role: int, direction: int, frame: int, kit: 
 		Pen.Frames.full(on)
 		return
 	var patch:=Rect2(palm-Vector2(1,2),Vector2(3,4))
-	Pen.Frames.patch(on,Pen.PEOPLE[culture],Pen.body(role,direction,Pen.Pose.LADEN,frame),point,patch)
+	Pen.Frames.patch(on,Pen.sheet(culture,role),Pen.body(role,direction,Pen.Pose.LADEN,frame),point,patch)
 	Pen.Frames.full(on)

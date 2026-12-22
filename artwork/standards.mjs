@@ -1,7 +1,7 @@
 import {Sheet} from './pixels.mjs'
 import {pack} from './atlas.mjs'
 import {pennant} from './heraldry.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,kin} from './identity.mjs'
 
 // Mark a little space downwind of each pole. Painting a roof, a turret
 // or a second bay later cancels that mark at just the pixels it covers.
@@ -12,7 +12,7 @@ export class Standards {
   constructor(){
     this.canvas=new Sheet(56,48,8,128,[4,40])
     this.textile=new Sheet(56,48,8,cultures,[4,70])
-    for(let n=0;n<cultures;n++)for(let f=0;f<8;f++)pennant(this.textile.frame(8*n+f),look(n),f)
+    for(let n=0;n<cultures;n++)for(let f=0;f<8;f++)pennant(this.textile.frame(8*n+f),kin(n),f)
     this.pending=[]
     this.masts=new Map()
     this.row=0

@@ -34,10 +34,10 @@ static func link(path: Array, i: int) -> float:
 	return Lens.pos(path[i]).distance_to(Lens.pos(path[i+1]))
 
 const Holds=preload("../art/holds.gd")
+const Dress=preload("../art/dress.gd")
 const CYCLE:=38.
-static func cycle(culture:int,role:int) -> float:
-	if Holds.LOOKS[culture]!=0:return CYCLE
-	return Holds.AURELIA_STRIDES[role]*FOLK_SIZE/2.
+static func cycle(role:int) -> float:
+	return Holds.STRIDES[Dress.BASE[role-24] if role>=24 else role]*FOLK_SIZE/2.
 
 # Count whole links before the current one so a bend never resets a step.
 static func beat(path:Array,u:float,backwards:=false,stride:=CYCLE) -> int:

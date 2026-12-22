@@ -43,11 +43,11 @@ class Walks extends Node2D:
 				"going_inside":false,"frame":Hunt.walk_frame(d,step,false)})
 			p.y+=54
 			Porters.laden(self,n,0,d,step,false,p)
-			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v),false,Porters.step_y(self,n,0,step))
+			Freight.parcel(self,"board",Porters.parcel_at(self,n,0,d,step,p),Freight.across(v),false,Porters.step_y(self,step))
 			Porters.arm(self,n,0,d,step,false,p)
 			p.y+=54
 			Porters.laden(self,n,3,d,step,false,p)
-			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v),false,Porters.step_y(self,n,3,step))
+			Freight.parcel(self,"grain",Porters.parcel_at(self,n,3,d,step,p),Freight.across(v),false,Porters.step_y(self,step))
 			Porters.arm(self,n,3,d,step,false,p)
 			p.y+=54
 			var rig:=driver(d)
@@ -101,12 +101,11 @@ func traffic() -> void:
 # change when a boot lifts. Undo the torso step from the load track only.
 # Blending ignores the importer's extra RGB under transparent pixels.
 func packed_steps() -> void:
-	assert(Porters.Holds.AURELIA_BRACED.size()==Pen.PORTERS.size())
-	for sheet in [Pen.PEOPLE[0],Porters.BODIES,Porters.ARMS]:
-		var slots:Array=range(24) if sheet==Pen.PEOPLE[0] else Porters.Holds.AURELIA_BRACED
+	for sheet in Pen.PEOPLE+[Porters.BODIES,Porters.ARMS]:
+		var slots:Array=range(24) if sheet in Pen.PEOPLE else range(Porters.Holds.PEOPLE)
 		var texture:=Pen.Frames.texture(sheet,0).get_image()
 		for slot in slots:
-			if sheet==Pen.PEOPLE[0] and slot==12:
+			if sheet in Pen.PEOPLE and slot==12:
 				texture=Pen.Frames.texture(sheet,sheet.PER_BANK).get_image()
 			for d in TURN:
 				# Rear views redraw the entire body over the parcel.
@@ -114,13 +113,14 @@ func packed_steps() -> void:
 				var previous:PackedByteArray
 				for f in 8:
 					var index:=Porters.cell(0,slot,d,f,false)
-					if sheet==Pen.PEOPLE[0]:
+					if sheet in Pen.PEOPLE:
 						index=Pen.body(slot,d,Pen.Pose.WALK,f)
 					var bounds:=Pen.Frames.bounds(sheet,index)
 					var area:=Rect2i(Pen.Frames.origin(sheet,index),bounds.size)
-					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.AURELIA_STEP_Y[f])
+					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.STEP_Y[f])
 					var height:=int(sheet.SIZE.y)
-					if sheet==Pen.PEOPLE[0]:height=pos.y+18
+					# Crown and face. A small person's shoulders begin below.
+					if sheet in Pen.PEOPLE:height=pos.y+16
 					if sheet==Porters.BODIES:height=49
 					var image:=Image.create_empty(int(sheet.SIZE.x),height,false,Image.FORMAT_RGBA8)
 					image.blend_rect(texture,area,pos)
@@ -151,8 +151,8 @@ func parcels(on:CanvasItem) -> void:
 				for f in 12:
 					var foot:=Vector2(37.49,-4.51) if f%2 else Vector2(37.51,-4.49)
 					var point:=Porters.parcel_at(on,n,slot,d,f,foot)
-					var rise:=Porters.step_y(on,n,slot,f)
-					if Porters.Holds.LOOKS[n]==0 and slot in Porters.Holds.AURELIA_BRACED and f<8:
+					var rise:=Porters.step_y(on,f)
+					if f<8:
 						assert(point-foot.round()==Porters.hold(d,0,false,on))
 						assert(rise==[1,0,-1,0][f%4]*(.5 if on else Pen.Frames.SMALL*.5))
 					else:

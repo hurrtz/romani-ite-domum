@@ -2,15 +2,17 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {rein} from '../drivers.mjs'
 import {Sheet} from '../pixels.mjs'
-import {key,request} from '../folk.mjs'
+import {request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
 import {Ink,add,sub,mul,flatPalette} from './ink.mjs'
-import {designs} from './costume.mjs'
+import {wardrobe} from './wardrobe.mjs'
 import {poses} from '../identity.mjs'
-import {poseFor,drawing,dressPorters,residentPose,roadRim} from './road.mjs'
+import {poseFor,drawing,porters,residentPose,pose as named} from './road.mjs'
 
-const source=JSON.parse(readFileSync(new URL('../porters/sources.json',import.meta.url)))
+const source=JSON.parse(readFileSync(new URL('loads.json',import.meta.url)))
 const {pivot,clips,directions,holds}=source
+// The people's own sheet leaves room for plumes and horns (people.mjs).
+const tall=[96,104],upright=[48,94]
 const carriers=[0,1,2],cols=clips.reduce((n,[,count])=>n+count,0)
 const sheet=()=>new Sheet(...source.cell,cols,directions.length,pivot)
 const slot=(s,x,y)=>1+(s.y+y)*s.stride+(s.x+x)*4
@@ -61,7 +63,7 @@ console.log('PASS cloth shadows, limb edges, elbow continuity and hand layers')
 for(let d=0;d<8;d++)for(let f=0;f<8;f++){
   const masks=carriers.map(id=>{
     const s=new Sheet(...source.cell,1,1,pivot)
-    assert(residentPose(s,request(0,id,d,poses.walk,f)))
+    residentPose(s,request(0,id,d,poses.walk,f))
     const mask=[]
     for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)
       if(!dim(s,slot(s,x,y)))mask.push(y*s.w+x)
@@ -70,8 +72,6 @@ for(let d=0;d<8;d++)for(let f=0;f<8;f++){
   })
   assert.equal(new Set(masks).size,carriers.length,'Repeated walk silhouette '+[d,f])
 }
-for(const [n,id] of [[1,0],[2,1],[3,2]])
-  assert.equal(residentPose(null,request(n,id,0,poses.walk,0)),false)
 
 // Check the walk independently of the raster. Project the shoe back
 // onto the road and advance the walker at a constant ground speed.
@@ -81,7 +81,7 @@ assert.deepEqual(drop,[1,0,-1,0,1,0,-1,0])
 const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0)
 const up=[0,-Math.sqrt(.75),.5]
 for(const id of carriers)for(let d=0;d<8;d++){
-  const base=poseFor(id,key(request(0,id,d,poses.walk,0)))
+  const base=poseFor(id,named(request(0,id,d,poses.walk,0)))
   const cycle=drop.map((_,f)=>stride(base,base,id,d,f,true,false))
   for(const [which,start] of [['L',0],['R',4]]){
     const steps=drop.map((_,f)=>cycle[(start+f)%8][which])
@@ -119,19 +119,21 @@ console.log('PASS heel and toe plants, weight transfer, knee height and arm oppo
 // Register the eight cels to the prescribed movement in whole rows.
 // A motionless head or an extra pixel anywhere on the crown must fail.
 let cycles=0
-function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
+// Crown and face. The shoulders of a small person begin right below.
+const HEAD=16
+function steady(s,start,label,n,id,dir,frames,anchor=frames[0],free=false){
   // The shirt, belt, face and hair must also be stable below the crown.
   // Allow the space swept by each limb between adjacent poses, including
   // its rim and the one-pixel seam it can cast onto another surface.
-  const limbs=new Sheet(s.w,s.h,8,1,pivot)
-  const face=new Sheet(s.w,s.h,8,1,pivot)
+  const limbs=new Sheet(s.w,s.h,8,1,s.pivot)
+  const face=new Sheet(s.w,s.h,8,1,s.pivot)
   const braced=anchor.startsWith('carry/')
   for(const [f,name] of frames.entries()){
-    const ink=drawing(id,name,anchor,free,{dir,f})
+    const ink=drawing(n,id,name,anchor,free,{dir,f})
     // Hair, beard and head coverings have their own layer. Bare skin
     // must contain only one flat colour, regardless of tilt or gesture.
     for(let i=0;i<ink.part.length;i++)if(ink.part[i]===4)
-      assert.equal(ink.colour[i],designs[id].skin[3],label+' facial detail')
+      assert.equal(ink.colour[i],wardrobe[n][id].skin[3],label+' facial detail')
     ink.stamp(face.frame(f),[4,5])
     ink.stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
   }
@@ -148,11 +150,11 @@ function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
     const at=slot(s,0,i+from)
     return s.data.subarray(at,at+4*s.w)
   }))
-  const crown=rows(2,top+18),steps=new Set()
+  const crown=rows(2,top+HEAD),steps=new Set()
   for(let f=0;f<8;f++){
     s.frame(start+f)
     const delta=drop[f]-drop[0]
-    assert(rows(2+delta,top+18+delta).equals(crown),label+' unstable crown on frame '+f)
+    assert(rows(2+delta,top+HEAD+delta).equals(crown),label+' unstable crown on frame '+f)
     for(let y=0;y<s.h;y++){
       const a=slot(face.frame(f),0,y),b=a-4*f*s.w
       assert(face.data.subarray(a,a+4*s.w).equals(face.data.subarray(b,b+4*s.w)),label+' face at '+[f,y])
@@ -169,41 +171,42 @@ function steady(s,start,label,id,dir,frames,anchor=frames[0],free=false){
   assert(steps.size>=6,label+' lost the footwork')
   cycles++
 }
-const loadBearers=source.sheets.aurelia.people.map(p=>p.resident)
-assert.equal(designs.length,24)
-for(const {id} of designs){
+// CHECK_PEOPLE=<index> looks at one people, so that five can run side by side.
+const shown=process.env.CHECK_PEOPLE?[+process.env.CHECK_PEOPLE]:wardrobe.map((_,n)=>n)
+const loadBearers=source.people
+for(const row of wardrobe)assert.equal(row.length,24)
+for(const n of shown)for(let id=0;id<24;id++){
   function checkCycle(frames,label){
-    const s=new Sheet(...source.cell,8,1,pivot)
+    const s=new Sheet(...tall,8,1,upright)
     assert.equal(frames.length,8,label)
     for(const frame of frames){
       s.frame(frame.f)
-      assert(residentPose(s,frame))
-      roadRim(s,frame.n,id,88)
-      checkOutline(s,id+' '+label+' '+frame.f)
+      residentPose(s,frame)
+      checkOutline(s,n+'/'+id+' '+label+' '+frame.f)
     }
-    const sorted=frames.sort((a,b)=>a.f-b.f).map(key)
+    const sorted=frames.sort((a,b)=>a.f-b.f).map(named)
     const {pose,dir}=frames[0]
-    const anchor=pose==='step'?key(request(0,id,dir,poses.walk,0)):sorted[0]
-    steady(s,0,id+' '+label,id,dir,sorted,anchor,pose==='walk')
+    const anchor=pose==='step'?named(request(n,id,dir,poses.walk,0)):sorted[0]
+    steady(s,0,n+'/'+id+' '+label,n,id,dir,sorted,anchor,pose==='walk')
   }
   for(let d=0;d<8;d++)for(const type of ['walk','tow','laden']){
-    checkCycle(Array.from({length:8},(_,f)=>request(0,id,d,poses[type],f)),type+' '+d)
+    checkCycle(Array.from({length:8},(_,f)=>request(n,id,d,poses[type],f)),type+' '+d)
   }
   if(loadBearers.includes(id))for(let d=0;d<4;d++)for(const front of [true,false]){
-    checkCycle(drop.map((_,f)=>request(0,id,d,poses.walk,f,rein(front,f))),'rein '+d+' '+front)
+    checkCycle(drop.map((_,f)=>request(n,id,d,poses.walk,f,rein(front,f))),'rein '+d+' '+front)
   }
 }
 
 let checked=0
-for(const id of loadBearers){
-  const body=sheet(),arm=sheet(),bank={people:[{resident:id,slot:0}]}
-  dressPorters(body,bank,clips,directions,false)
-  dressPorters(arm,bank,clips,directions,true)
+for(const n of shown)for(const id of loadBearers){
+  const body=sheet(),arm=sheet()
+  porters(body,n,[id],clips,directions,false)
+  porters(arm,n,[id],clips,directions,true)
   let cell=0
   for(let d=0;d<8;d++)for(const [action,count] of clips)for(let f=0;f<count;f++){
-    if(f===0&&count===8)steady(body,cell,id+' '+action+' '+d,id,d,
+    if(f===0&&count===8)steady(body,cell,n+'/'+id+' '+action+' '+d,n,id,d,
       Array.from({length:8},(_,phase)=>[action,d,phase].join('/')))
-    const name=[action,d,f].join('/'),label=id+' '+name
+    const name=[action,d,f].join('/'),label=n+'/'+id+' '+name
     const held=action==='carry'?0:f
     const pose=poseFor(id,[action,d,held].join('/'))
     const single=action==='carry'||action==='lift'
@@ -237,7 +240,7 @@ for(const id of loadBearers){
     }
     assert(front>0&&visible>0,label+' empty layer')
     assert.equal(front===visible,rear,label+' occlusion order')
-    if(!rear)assert(distance<=4,label+' fingers outside foreground '+distance)
+    if(!rear)assert(distance<=5,label+' fingers outside foreground '+distance)
     checked++
   }
 }

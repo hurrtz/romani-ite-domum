@@ -59,8 +59,8 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	# along the road, even on a head-on approach to a flag.
 	var facing:=Pen.Face.of(v)
 	var slot:int=p.staff[0]%Pen.PORTERS.size()
-	if p.velocity and Freight.Porters.braced(s.culture,slot,driver%8):
-		result.step_y=Freight.Porters.Holds.AURELIA_STEP_Y[driver%8]/DRIVERS.DENSITY
+	if p.velocity and Freight.Porters.braced(driver%8):
+		result.step_y=Freight.Porters.Holds.STEP_Y[driver%8]/DRIVERS.DENSITY
 	if facing>=Pen.Face.RIGHT:
 		var role:int=Pen.PORTERS[slot]
 		var beat:=driver%8 if p.velocity else 0

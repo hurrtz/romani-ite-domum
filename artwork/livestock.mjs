@@ -1,6 +1,6 @@
 import {Stage} from './stage.mjs'
 import {actor,at,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,ease,mix} from './yard.mjs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
 const blue=0x187cac,aqua=0x51d4ec,foam=0xebffff
 export const oats=0xf5b451,flax=0xfcc170
@@ -111,12 +111,12 @@ export function curry(s,n,role,frame,xy,phase,left,walk,reach){
 
 // Resting stock can move their heads and tails even between orders.
 // Give an unattended yard a single short loop per animal and culture.
-export function resting(name,count,nations,draw){
+export function resting(name,count,regional,draw){
+  const nations=regional?cultures:1
   const s=new Stage(128,72,16,count*nations/16,[64,53])
   for(let n=0;n<nations;n++)for(let f=0;f<count;f++){
     s.frame(n*count+f)
-    draw(s,n,f,f/count)
-    s.rim(0xffdf8f,101)
+    draw(s,staged(n),f,f/count)
   }
-  s.save(name,nations>1?banks:[''])
+  s.save(name,regional?banks:[''])
 }

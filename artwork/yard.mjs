@@ -1,6 +1,7 @@
 import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
-import {banks as suffixes} from './identity.mjs'
+import {banks as suffixes,cultures,staged} from './identity.mjs'
+import {kinds,sheets} from './carriers/wardrobe.mjs'
 
 export const ink=0x342333,wood=0x6a2f2c,oak=0xa95532,sun=0xe99648,light=0xffdb86
 export const iron=0x4c4557,steel=0x918894,silver=0xd6d2c3,shine=0xfff0b5
@@ -64,20 +65,21 @@ export function beam(s,x,y,w,h){
 export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
   // Idle is row zero's first frame. The timing comes from the recipe.
   const stage=banks=>new Stage(128,72+headroom,16,frames*banks/16,[64,53+headroom])
-  const s=stage(4)
+  const s=stage(cultures)
+  // Everybody in a yard wears what its trade wears.
+  s.trade=kinds[sheets[name]]?.[0]
   const cast=Array.from({length:frames},()=>({}))
-  for(let n=0;n<4;n++)for(let f=0;f<frames;f++){
-    const onStage={}
+  for(let slot=0;slot<cultures;slot++)for(let f=0;f<frames;f++){
+    const n=staged(slot),onStage={}
     s.cast=(id,x,y)=>{
       if(id in onStage)throw new Error(name+' has two workers in role '+id+' at '+f)
       onStage[id]=[x-64,y-53-headroom]
     }
     s.joinery=regional||!paused?n:0
-    s.frame(n*frames+f)
+    s.frame(slot*frames+f)
     draw(s,n,f,(f-1)/(frames-2))
-    if(n===0)cast[f]=onStage
+    if(slot===0)cast[f]=onStage
     else if(JSON.stringify(onStage)!==JSON.stringify(cast[f]))throw new Error(name+' differs by community at '+f)
-    s.rim(0xffdf8f,101)
   }
   s.save(name,suffixes)
   footprints(name,cast)
@@ -85,15 +87,15 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
   // The resident can leave while the work remains. Record the same
   // frame without a crew. Separate banks only where the mechanism
   // remains attached to a different part of each building.
-  const banks=regional?4:1
+  const banks=regional?cultures:1
   const part=stage(banks)
   part.folk=s.folk
-  for(let n=0;n<banks;n++)for(let f=0;f<frames;f++){
+  for(let slot=0;slot<banks;slot++)for(let f=0;f<frames;f++){
+    const n=staged(slot)
     part.joinery=n
-    part.frame(n*frames+f)
+    part.frame(slot*frames+f)
     if(f)paused(part,f,(f-1)/(frames-2),n)
     else draw(part,n,0,-1/(frames-2))
-    part.rim(0xffdf8f,101)
   }
   part.save('held_'+name,regional?suffixes:undefined)
 }

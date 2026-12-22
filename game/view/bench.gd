@@ -2,6 +2,7 @@ extends RefCounted
 
 const Rounds=preload("rounds.gd")
 const Pen = preload("brush.gd")
+const Freight = preload("freight.gd")
 const Book = preload("../core/catalog.gd")
 const STATIONS = preload("../art/stations_atlas.gd")
 const INK := Color("3c2631")
@@ -30,6 +31,11 @@ static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left :=
 	var dir:=int(left)
 	if not toward.is_zero_approx():dir=Pen.Face.of(toward)
 	elif pose in [Pen.Pose.LADEN,Pen.Pose.WALK]:dir=Pen.Face.LEFT if left else Pen.Face.RIGHT
+	var home:Dictionary=on.model.s.sites.get(on.staff.cell,{})
+	if home:role=Pen.dressed(home.kind,role)
+	if cargo and role>=Pen.RESIDENTS:
+		Freight.bring(on,on.model.s.culture,role,cargo,p,dir,f)
+		return
 	Pen.person(on,on.model.s.get("culture",0),role,dir,pose,f,p)
 	if cargo:
 		Pen.cargo(on,on.model.s.culture,cargo,p,Pen.Face.vector(dir),f,role)

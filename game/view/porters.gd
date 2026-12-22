@@ -28,14 +28,14 @@ static func arm(on: CanvasItem, culture: int, slot: int, dir: int, f: int, share
 static func hold(dir: int, f: int, shared: bool, on: CanvasItem = null) -> Vector2:
 	return (Holds.SHARED if shared else Holds.SINGLE)[dir][f]*Frames.size(on,BODIES)
 
-static func braced(culture:int, slot:int, f:int) -> bool:
-	return f<8 and Holds.LOOKS[culture]==0 and slot in Holds.AURELIA_BRACED
+static func braced(f:int) -> bool:
+	return f<8
 
 # The wrist moves a whole source pixel. At map scale that is a fraction
 # of a world unit. Apply it after the icon has rounded its base position.
-static func step_y(on:CanvasItem, culture:int, slot:int, f:int) -> float:
-	if not braced(culture,slot,f):return 0.
-	return Holds.AURELIA_STEP_Y[f]*Frames.size(on,BODIES)/BODIES.DENSITY
+static func step_y(on:CanvasItem, f:int) -> float:
+	if not braced(f):return 0.
+	return Holds.STEP_Y[f]*Frames.size(on,BODIES)/BODIES.DENSITY
 
 # A whole source pixel can be a fractional screen pixel. Snap the
 # anchor and the rise independently so camera motion cannot change the
@@ -45,19 +45,19 @@ static func screen_offset(view:Transform2D, anchor:Vector2, rise:float) -> Vecto
 	var motion:=view.basis_xform(Vector2(0,rise))
 	return view.affine_inverse().basis_xform((base.round()-base)+(motion.round()-motion))
 
-static func road_offset(on:CanvasItem, culture:int, slot:int, f:int, foot:Vector2) -> Vector2:
-	return walk_offset(on,f,foot) if braced(culture,slot,f) else Vector2.ZERO
+static func road_offset(on:CanvasItem, f:int, foot:Vector2) -> Vector2:
+	return walk_offset(on,f,foot) if braced(f) else Vector2.ZERO
 
 static func walk_offset(on:CanvasItem,f:int,foot:Vector2) -> Vector2:
 	if not Frames.ground(on) or Frames.scale(on)!=Frames.SMALL:
 		return Vector2.ZERO
 	var pivot:Vector2=BODIES.PIVOT*Frames.SMALL/BODIES.DENSITY
 	var anchor:=(foot-pivot).round()+pivot+Frames.offset(on)
-	return screen_offset(on.get_screen_transform(),anchor,Holds.AURELIA_STEP_Y[f]*Frames.SMALL/BODIES.DENSITY)
+	return screen_offset(on.get_screen_transform(),anchor,Holds.STEP_Y[f]*Frames.SMALL/BODIES.DENSITY)
 
 # Preserve the base grip relative to the actual drawn feet, even when
 # the carrier is halfway between two screen pixels.
 static func parcel_at(on:CanvasItem, culture:int, slot:int, dir:int, f:int, foot:Vector2) -> Vector2:
-	if braced(culture,slot,f):
+	if braced(f):
 		return foot.round()+hold(dir,0,false,on)
 	return foot+hold(dir,f,false,on)

@@ -37,11 +37,9 @@ func _init() -> void:
 			hand.staff=[slot]
 			# Short and long fitted costumes alternate. Compare against
 			# actual drawing scale, independently of the walk clock.
-			var expected:=38.
-			if culture in [0,4]:
-				var pixels:=48 if slot%2==0 else 52
-				expected=pixels*Life.Pen.Frames.scale(null)/2.
-			assert(Life.Haul.Way.cycle(culture,Life.Pen.PORTERS[slot])==expected)
+			var pixels:=48 if slot%2==0 else 52
+			var expected:=pixels*Life.Pen.Frames.scale(null)/2.
+			assert(Life.Haul.Way.cycle(Life.Pen.PORTERS[slot])==expected)
 			var ground:=G.EDGE*3.
 			for direction in [-1,1]:
 				hand.velocity=.1*direction

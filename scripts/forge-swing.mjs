@@ -1,6 +1,6 @@
-import {key,request} from '../artwork/folk.mjs'
+import {request} from '../artwork/folk.mjs'
 import {poses} from '../artwork/identity.mjs'
-import {poseFor} from '../artwork/carriers/road.mjs'
+import {poseFor,pose} from '../artwork/carriers/road.mjs'
 import {add,sub,mul} from '../artwork/carriers/ink.mjs'
 
 // A right-handed overhead blow. The same side-on orthographic camera
@@ -32,7 +32,7 @@ function bend(arm,bones,upper=0,lower=0){
 }
 
 export function swing(id,f){
-  const rest=poseFor(id,key(request(0,id,4,poses.idle,0)))
+  const rest=poseFor(id,pose(request(0,id,4,poses.idle,0)))
   // Set the gaze on the billet. Keep that angle fixed while the arm
   // passes in front of the cheek. The shoulders sit over staggered feet.
   const [u,v,w]=rest.Rh,c=Math.cos(radians(18)),s=Math.sin(radians(18))

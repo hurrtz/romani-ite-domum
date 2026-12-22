@@ -1,6 +1,6 @@
 import {Sheet, palette} from './pixels.mjs'
 import {pennant,crests} from './heraldry.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,kin} from './identity.mjs'
 
 const s=new Sheet(96,96,8,cultures,[28,86])
 const [ink,shade,oak,cedar,honey,brass,gold,shine]=palette('2c1f2c 482336 723135 ac5734 ed9955 c27832 ffd766 fff2ae')
@@ -26,7 +26,7 @@ function pole(n){
 }
 
 for(let slot=0;slot<cultures;slot++)for(let f=0;f<8;f++){
-  const n=look(slot)
+  const n=kin(slot)
   s.frame(slot*8+f)
   pole(n)
   pennant(s,n,f)
@@ -40,7 +40,7 @@ s.save('flags')
 // up half the height of a flag, even with its cap and carved footing.
 const boundary=new Sheet(48,48,cultures,1,[20,38])
 for(let slot=0;slot<cultures;slot++){
-  const n=look(slot)
+  const n=kin(slot)
   const p=boundary.frame(slot)
   const [groove,dark,clay,warm,sun,lit]=palette([
     '593938 846050 ad8667 d3a67a efcb92 ffe4ad',

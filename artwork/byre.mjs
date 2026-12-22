@@ -65,4 +65,4 @@ function move(s,n,f,t){
 
 const quiet=(s,n,f,t)=>scene(s,n,t*2,.4,.7,ease(.016,.26,t)-ease(.48,.73,t),true)
 sheet('husbandry',224,move)
-resting('cows',48,4,quiet)
+resting('cows',48,true,quiet)

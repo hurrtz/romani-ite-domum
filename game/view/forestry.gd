@@ -9,6 +9,8 @@ const Field=preload("../core/field_walk.gd")
 const Wood = preload("../core/woodland.gd")
 const Pen = preload("brush.gd")
 const Crowns = preload("../art/crowns.gd")
+const Freight = preload("freight.gd")
+static var CUTTER := Pen.dressed("lodge",6)
 const CHOP = preload("../art/felling_atlas.gd")
 const Grove = preload("grove.gd")
 const Breeze = preload("breeze.gd")
@@ -48,7 +50,7 @@ static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 			var u:float=motion.walk
 			direction=(Way.along(path_points,u-.02)-Way.along(path_points,u+.02)).normalized()
 			pose=Pen.Pose.LADEN
-			frame=floori((1.-u)*Way.span(path_points)*8./Way.cycle(town.s.culture,6))%8
+			frame=floori((1.-u)*Way.span(path_points)*8./Way.cycle(6))%8
 	if frame<0:frame=int((time-start)*rate)%8
 	return {"visible":time>0.,"pos":p, "side":side, "direction":direction, "phase":phase, "fraction":fraction,
 		"pose":pose,"stroke":stroke,"frame":frame}
@@ -149,8 +151,8 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		return
 	if data.phase==Wood.Phase.LEAVE and face>=Pen.Face.RIGHT:
 		var n:int=on.model.s.culture
-		Pen.person(on,n,6,face,Pen.Pose.LADEN,data.frame,p)
-		preload("outfit.gd").carry(on,n,6,face,data.frame,"axe",p)
+		Pen.person(on,n,CUTTER,face,Pen.Pose.LADEN,data.frame,p)
+		preload("outfit.gd").carry(on,n,CUTTER,face,data.frame,"axe",p)
 		return
 	if data.phase<Wood.Phase.HAUL:
 		var step: int = data.stroke+(24 if data.phase==Wood.Phase.TRIM else 0)
@@ -164,6 +166,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		return
 	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
 	var culture:int=on.model.s.culture
-	Pen.person(on,culture,6,face,data.pose,data.frame,p)
 	if data.pose==Pen.Pose.LADEN:
-		Pen.cargo(on,culture,"log",p,v,data.frame,6)
+		Freight.bring(on,culture,CUTTER,"log",p,face,data.frame)
+	else:
+		Pen.person(on,culture,CUTTER,face,data.pose,data.frame,p)

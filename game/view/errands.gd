@@ -11,6 +11,7 @@ const Residents=preload("../core/residents.gd")
 const Berths=Residents.Berths
 const Pen=preload("brush.gd")
 const Outfit=preload("outfit.gd")
+const Quarry=preload("quarry.gd")
 const Workers=preload("workers.gd")
 const Brigade=preload("brigade.gd")
 const Workshop=preload("workshop.gd")
@@ -161,6 +162,10 @@ static func role(kind: String, i: int, team: int) -> int:
 		return Brigade.CAST[Brigade.seat(Residents.Trades.Plans.crew(kind),i)]
 	return Residents.Places.job(kind,i)
 
+# The same resident in the dress of the trade.
+static func wears(kind: String, i: int, team: int) -> int:
+	return Pen.dressed(kind if team==Workers.SHOP else "builder",role(kind,i,team))
+
 static func team(p: Dictionary) -> int:
 	if p.duty in ["shop","field","recovery"]: return Workers.SHOP
 	return Workers.RETURN if p.phase=="back" else Workers.BUILD
@@ -280,19 +285,19 @@ static func pace_of(s: Dictionary, p: Dictionary, alpha: float) -> float:
 static func figure(p:Dictionary) -> int:
 	var Trades:=Residents.Trades
 	var seat:int=Trades.BUILD.find(p.trade)
-	if seat>=0:return Brigade.CAST[seat]
-	if p.trade=="Geologist":return role("quarry",0,Workers.SHOP)
+	if seat>=0:return Pen.dressed("builder",Brigade.CAST[seat])
+	if p.trade=="Geologist":return Pen.dressed("geologist",10)
 	for kind in Trades.SINGLE:
-		if Trades.SINGLE[kind]==p.trade:return role(kind,0,Workers.SHOP)
+		if Trades.SINGLE[kind]==p.trade:return wears(kind,0,Workers.SHOP)
 	for kind in Trades.JOBS:
 		seat=Trades.JOBS[kind].find(p.trade)
-		if seat>=0:return role(kind,seat,Workers.SHOP)
+		if seat>=0:return wears(kind,seat,Workers.SHOP)
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
 
 static func character(p:Dictionary) -> int:
 	if p.duty=="move":return figure(p)
 	if p.duty!="flag" and (p.tool or p.role==Residents.Trades.WATER):
-		return role(p.kind,p.seat,team(p))
+		return wears(p.kind,p.seat,team(p))
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
 
 static func collect(on, items: Array) -> void:
@@ -312,7 +317,7 @@ static func collect(on, items: Array) -> void:
 			if Ferries.worker(on,items,p,crew(s,p)):continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue
-		var cycle:=Way.CYCLE if animal else Way.cycle(s.culture,character(p))
+		var cycle:=Way.CYCLE if animal else Way.cycle(character(p))
 		var facing: int=p.id%2
 		var beat:=floori((s.tick+alpha)*.32+p.id)%8
 		var walking: bool=not p.path.is_empty()
@@ -429,8 +434,12 @@ static func draw(on, item: Array) -> void:
 	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	if p.has("rescued") or (p.tool and not porter and walking):
 		pose=Pen.Pose.LADEN
+	if p.duty=="field" and p.phase=="ready" and not walking and p.role=="Geologist":
+		var tap:=floori((s.tick+on.fraction)*1.2)%16
+		Quarry.scene(on,loc,-1 if dir%2 else 1,s.culture,Quarry.Fieldwork.HAMMER+tap)
+		return
 	if p.duty=="field" and p.phase=="ready" and not walking:
-		pose=Pen.Pose.STRIKE if p.role=="Geologist" else Pen.Pose.GREET
+		pose=Pen.Pose.GREET
 		beat=floori((s.tick+on.fraction)*.63)%8
 	Pen.person(on,s.culture,model,dir,pose,beat,loc)
 	if p.duty=="recovery" and ((s.mission.get("scout")==p.id and s.mission.stage=="delivery") or (s.get("salvage",{}).get("person")==p.id and s.salvage.stage=="deposit")):

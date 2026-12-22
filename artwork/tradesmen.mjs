@@ -1,9 +1,10 @@
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {shaft,rivet,ink,wood,oak,sun,light,iron,steel,silver,shine,round,sin,cos,tau} from './yard.mjs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
-const s=new Stage(64,58,16,6*4*4,[32,49])
+const s=new Stage(64,58,16,6*4*cultures,[32,49])
 const roles=[6,1,10,4,13,7]
+s.trade='builder'
 
 // Suspended from the near hand. Turn the whole head of each tool
 // around that point, so the blade, teeth and highlights stay together.
@@ -67,9 +68,10 @@ function equipment(id,[x,y],swing){
   }
 }
 
-for(let n=0;n<4;n++)for(const [slot,id] of roles.entries())for(let d=0;d<4;d++){
+for(let shore=0;shore<cultures;shore++)for(const [slot,id] of roles.entries())for(let d=0;d<4;d++){
+  const n=staged(shore)
   for(let i=0;i<16;i++){
-    s.frame(((n*6+slot)*4+d)*16+i)
+    s.frame(((shore*6+slot)*4+d)*16+i)
     const walk=i<8,f=i%8,t=f*tau/8,rear=d>=2
     const sway=walk?cos(t):0,dip=walk?-round(.75*sin(t)**2):0
     const far=[(rear?-2:5)+round(sway*4),-14+dip-round(Math.abs(sway)*2)]
@@ -78,7 +80,6 @@ for(let n=0;n<4;n++)for(const [slot,id] of roles.entries())for(let d=0;d<4;d++){
     worker(s,n,id,d,walk?poses.walk:poses.idle,f,false,{near,far,lean:walk?.75:0,dip,nod:0,raised:true})
     s.fine(()=>equipment(id,near,swing))
     grip(s,near,complexion(n,id))
-    s.rim(0xffdf8f,101)
   }
 }
 s.save('builders',banks)

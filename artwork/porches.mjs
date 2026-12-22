@@ -1,7 +1,7 @@
 import {Stage} from './stage.mjs'
 import {actor,beam,shaft,ink,wood,oak,sun,light,iron,silver,shine,round,sin,cos,ease,point,tau} from './yard.mjs'
 import {table} from './shopfloor.mjs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
 const cast=[16,2,13]
 const sea=0x218b83,foam=0xa7ffc0
@@ -194,12 +194,12 @@ function tally(s,n,f,q){
 }
 
 const rows=22
-const s=new Stage(64,56,16,rows*8,[32,46])
-for(let n=0;n<4;n++)for(let row=0;row<rows;row++)for(let f=0;f<32;f++){
-  s.frame((n*rows+row)*32+f)
+const s=new Stage(64,56,16,rows*2*cultures,[32,46])
+for(let slot=0;slot<cultures;slot++)for(let row=0;row<rows;row++)for(let f=0;f<32;f++){
+  const n=staged(slot)
+  s.frame((slot*rows+row)*32+f)
   if(row===rows-1)tally(s,n,f,f/32)
   else if(row<15)supper(s,n,row%3,f,f/32,Math.floor(row/3))
   else (row<18?book:yarn)(s,n,row%3,f,f/32)
-  s.rim(0xffdf8f,101)
 }
 s.save('porches',banks)

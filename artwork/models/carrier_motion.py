@@ -44,11 +44,11 @@ def solve(request):
     return capture(F.solve(pose, F.Camera(turn * F.TAU / 8)))
 
 
-def loads():
+def loads(clips):
     frames = {}
     moves = G.moves()
     for d, angle in enumerate(G.DIRS):
-        for clip in G.LADEN:
+        for clip in clips:
             count = G.FRAMES[clip]
             for i in range(count):
                 pose = moves[G.clip_key(clip, d)](i / count)
@@ -62,15 +62,16 @@ def bake(directory):
     with open(os.path.join(directory, 'poses')) as f:
         for line in sorted(set(f)):
             r = json.loads(line)
-            if r['n'] == 0:
-                actors[r['id']][line.strip()] = r
+            actors[r['id']][line.strip()] = r
     for i, frames in enumerate(actors):
         if not frames:
             raise ValueError(f'No requests for actor {i}')
         G.fit(P.person(dict(n=0, id=i)))
         frames = {name: solve(r) for name, r in frames.items()}
-        if i in (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17):
-            frames.update(loads())
+        # Everybody brings what they made to the flag in both arms. A crew of
+        # porters also shares a pole.
+        porter = i in (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17)
+        frames.update(loads(G.LADEN if porter else ('carry', 'lift')))
         with open(os.path.join(directory, f'{i}.motion'), 'wb') as out:
             out.write(zlib.compress(json.dumps(frames, separators=(',', ':')).encode(), 9))
         print('BAKED', i, len(frames), 'joint poses')

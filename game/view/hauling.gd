@@ -97,7 +97,7 @@ static func stride(town,p: Dictionary,alpha: float,hoof_cycle:=0.) -> int:
 	var u:=along(p,alpha)*(path.size()-1)
 	var step:=hoof_cycle if hoof_cycle else Way.CYCLE
 	if not hoof_cycle and p.get("staff",[]):
-		step=Way.cycle(town.s.get("culture",0),Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()])
+		step=Way.cycle(Pen.PORTERS[p.staff[0]%Pen.PORTERS.size()])
 	var phase:=Way.beat(path,u,p.velocity<0,step)
 	return posmod(phase+int(p.badge%2)*4,8)
 

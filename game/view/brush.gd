@@ -29,6 +29,12 @@ const SEAL := 8
 const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas.gd"),
 	preload("../art/fjord_atlas.gd"),preload("../art/jade_atlas.gd"),preload("../art/celt_atlas.gd")]
+# The same people in the dress of a trade, and their hands before a good.
+const DRESS = [preload("../art/dress_aurelia_atlas.gd"),preload("../art/dress_saffron_atlas.gd"),
+	preload("../art/dress_fjord_atlas.gd"),preload("../art/dress_jade_atlas.gd"),preload("../art/dress_celt_atlas.gd")]
+const SLEEVES = preload("../art/dress_arms_atlas.gd")
+const Dress = preload("../art/dress.gd")
+const RESIDENTS := 24
 enum Pose { WALK, LADEN, IDLE, STRIKE, STIR, TOW, GREET }
 const PORTERS := [1,0,3,2,4,5,12,13,14,15,16,17]
 const WATCH := [18,11,20,19]
@@ -341,26 +347,58 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var unit := .5*scale*(Frames.scale(on) if animal else 1.)
 	on.draw_texture_rect_region(tex,Rect2((point-origin*unit).round(),cell*unit),Rect2(Vector2(frame,row)*cell,cell))
 
+# A role below 24 is a resident in their own clothes. Any other is a row of
+# the sheets in the dress of a trade.
+static func dressed(kind:String,role:int) -> int:
+	return Dress.KINDS.get(kind,{}).get(role,role)
+
+# Who that is: names, strides and hands go by the resident.
+static func resident(role:int) -> int:
+	return role if role<RESIDENTS else Dress.BASE[role-RESIDENTS]
+
+static func sheet(culture:int,role:int):
+	return PEOPLE[culture] if role<RESIDENTS else DRESS[culture]
+
 static func body(role: int, direction: int, pose: int, frame: int) -> int:
-	return (role*7+pose)*64+direction*8+frame%8
+	if role<RESIDENTS:return (role*7+pose)*64+direction*8+frame%8
+	var row:=role-RESIDENTS
+	var first:int=Dress.FIRST[row]*Dress.BLOCK
+	var outdoors:=row<Dress.OUTDOORS
+	match pose:
+		Pose.WALK:return first+direction*8+frame%8
+		Pose.LADEN:return first+64+direction*8+frame%8
+		Pose.STRIKE,Pose.TOW:
+			if outdoors:return first+Dress.BLOCK+(64 if pose==Pose.TOW else 0)+direction*8+frame%8
+			pose=Pose.STIR if pose==Pose.STRIKE else Pose.WALK
+			if pose==Pose.WALK:return first+direction*8+frame%8
+	# Somebody who stands is seen from the front, on the land from any side.
+	var part:int=[Pose.IDLE,Pose.STIR,Pose.GREET].find(pose)
+	if direction<2 or not outdoors:return first+CARRIED+96+part*16+direction%2*8+frame%8
+	return first+Dress.BLOCK+128+part*48+(direction-2)*8+frame%8
+
+# Somebody in the dress of a trade with a good in both arms: eight steps,
+# then four stages of setting it down, as in Porters.
+const CARRIED:=128
+static func bearer(role:int,direction:int,step:int) -> int:
+	return Dress.FIRST[role-RESIDENTS]*Dress.BLOCK+CARRIED+direction*12+step
 
 # Projected offsets belong to the clothed model seen in this direction.
 # A front or rear wrist is off-centre even on a perfectly vertical road.
 static func palm(culture:int,role:int,direction:int,frame:int,track:=Hands.LADEN) -> Vector2:
-	return track[(culture*24+role)*8+direction][frame%8]
+	return track[(culture*RESIDENTS+resident(role))*8+direction][frame%8]
 
 static func person(on: CanvasItem, culture: int, role: int, direction: int, pose: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	var shift:=Vector2.ZERO
-	if pose in [Pose.WALK,Pose.LADEN,Pose.TOW] and scale==1.0 and Porters.Holds.LOOKS[culture]==0:
+	if pose in [Pose.WALK,Pose.LADEN,Pose.TOW] and scale==1.0:
 		shift=Porters.walk_offset(on,frame%8,point)
 	if shift:Frames.transform(on,shift)
-	Frames.draw(on,PEOPLE[culture],body(role,direction,pose,frame),point,scale)
+	Frames.draw(on,sheet(culture,role),body(role,direction,pose,frame),point,scale)
 	if shift:Frames.transform(on,Vector2.ZERO)
 
 static func in_hands(on:CanvasItem,culture:int,p:Vector2,v:Vector2,frame:int,role:int) -> Vector2:
 	var dir:=Face.of(v)
 	var grip:=palm(culture,role,dir,frame)
-	return p+(grip+Vector2(signf(Face.vector(dir).x)*3,0))*Frames.size(on,PEOPLE[culture])
+	return p+(grip+Vector2(signf(Face.vector(dir).x)*3,0))*Frames.size(on,sheet(culture,role))
 
 static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vector2, frame: int, role: int, shift:=Vector3.ZERO) -> void:
 	# The load rides in the posed hands. Seen from behind they are ahead
@@ -375,7 +413,7 @@ static func cargo(on: CanvasItem, culture: int, good: String, p: Vector2, v: Vec
 	# Reuse the carrier's actual fingers over the near side of the load.
 	var grip:=palm(culture,role,dir,frame)
 	var patch := Rect2(grip-Vector2(1,2),Vector2(3,4))
-	Frames.patch(on,PEOPLE[culture],body(role,dir,Pose.LADEN,frame),p,patch)
+	Frames.patch(on,sheet(culture,role),body(role,dir,Pose.LADEN,frame),p,patch)
 
 # A small rowing boat for the ferry good, drawn until the icon sheet has
 # its own picture: a plank hull seen from the side with one oar.

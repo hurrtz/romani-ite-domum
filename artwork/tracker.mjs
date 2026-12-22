@@ -1,5 +1,5 @@
 import {appendFileSync} from 'node:fs'
-import {cultures,look} from './identity.mjs'
+import {cultures,staged} from './identity.mjs'
 import {arrow,bow} from './archery.mjs'
 import {palette} from './pixels.mjs'
 import {Stage,worker,grip as fist,complexion,poses} from './stage.mjs'
@@ -10,6 +10,7 @@ const s=new Stage(80,64,16,cultures*length/16,[40,49])
 const cape=palette('16332e 174a32 318049 6fa431 a9cb54 ecd354')
 const canvas=palette('4d3241 9d6561 cb9172 f6cd92 ffe9b2 fff8dc')
 const role=15
+s.trade='hunter'
 
 function parcel(x,y,tied=1,rolled=1,surface=s){
   const s=surface
@@ -113,7 +114,7 @@ function drawBow(n,f){
 }
 
 for(let slot=0;slot<cultures;slot++)for(let f=0;f<length;f++){
-  const n=look(slot)
+  const n=staged(slot)
   s.frame(slot*length+f)
   if(f<64)walk(n,Math.floor(f%32/8),f%8,f>=32)
   else if(f<88)inspect(n,(f-64)/23,f-64)
@@ -121,14 +122,13 @@ for(let slot=0;slot<cultures;slot++)for(let f=0;f<length;f++){
   else if(f<144)wrap(n,(f-120)/23,f-120,true)
   else if(f<176)drawBow(n,f-144)
   else walk(n,4+Math.floor((f-176)%32/8),f%8,f>=208)
-  s.rim(0xffdf8f,123)
 }
 s.save('tracker')
 appendFileSync('game/art/tracker_atlas.gd','\nconst STAGES := '+length+'\nconst DRAW := 144\nconst RELEASE := '+snap+
   '\nconst HAND := Vector2('+grip+')\nconst TIP := Vector2('+(nock[0]+16)+','+nock[1]+')\n')
 const dart=new Stage(28,16,1,1,[20,8])
 dart.folk=true          // the size it has in the hunter's hands
-dart.frame(0);arrow(dart,[0,0],0);dart.rim(0xffdf8f,123);dart.save('flight')
+dart.frame(0);arrow(dart,[0,0],0);dart.save('flight')
 
 // If the shift ends while wrapping, leave the same parcel on the
 // ground with the hide rolled as far as the hunter actually got.
@@ -139,6 +139,5 @@ for(let i=0;i<32;i++){
   rest.frame(i)
   rest.ellipse(0,0,9,2,ink,96)
   parcel(0,-4,ease(.23,.68,u),ease(.1,.45,u),rest)
-  rest.rim(0xffdf8f,123)
 }
 rest.save('held_catch')

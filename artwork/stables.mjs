@@ -99,7 +99,7 @@ function idle(s,n,f,t){
 }
 
 sheet('training',poses,scene,(s,f,t)=>scene(s,-1,f,t))
-resting('paddock',loop,1,idle)
+resting('paddock',loop,false,idle)
 const vector=a=>'Vector2('+a.join(',')+')'
 const lines=snaps.map(([m,r,g,p])=>'\t['+vector(m)+','+vector(r)+','+g+','+vector(p)+'],')
 appendFileSync('game/art/training_atlas.gd','\nconst STOCK := [\n'+lines.join('\n')+'\n]\n')

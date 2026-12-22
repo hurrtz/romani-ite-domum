@@ -10,5 +10,5 @@ const SIZE := Vector2(56,32)
 const COLUMNS := 1
 const ROWS := 1
 const FRAMES := [
-	65537,136645639,
+	65537,119803144,
 ]

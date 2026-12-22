@@ -68,9 +68,11 @@ func inspect_shift(sim,cell:int,label:="") -> void:
 		elif act.pose==Pen.Pose.STRIKE:
 			var delta:Vector2=G.pos(face)-act.pos
 			assert(delta.x*act.facing.x>0)
-			var pick:=Quarry.pick_points(act.pos,5,int(act.facing.x),Pen.Frames.SMALL)
-			assert(pick[3].distance_to(G.pos(face))<2.,str([pick,G.pos(face)]))
-			assert(pick[1].distance_to(G.pos(face))>3.)
+			# The point of the pick lands on the rock, and only with the blow.
+			var side:=int(act.facing.x)
+			var hit:=roundi(Quarry.Granite.IMPACT*Quarry.STEPS)
+			assert(Quarry.point(act.pos,hit,side,Pen.Frames.SMALL).distance_to(G.pos(face))<2.)
+			assert(Quarry.point(act.pos,hit-4,side,Pen.Frames.SMALL).distance_to(G.pos(face))>12.)
 			aim+=1
 	assert(hits==sim.Granite.STROKES and laid and site.output==made+1,str([hits,laid,site.output]))
 	assert(site.stock.get("stone",0)==0 and last.distance_to(door)<Doorstep.DISTANCE_PER_TICK/FRAMES*1.02,str([last,door]))

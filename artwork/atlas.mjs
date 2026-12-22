@@ -3,7 +3,6 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, writeFileSync } from 'node:fs'
 import { Sheet } from './pixels.mjs'
-import { banks, drawn, look } from './identity.mjs'
 
 function bounds(sheet, index) {
   sheet.frame(index)
@@ -96,17 +95,14 @@ function bank(sheet,name,start,count,retired=[]) {
 
 // Split the large yards by community. A scene can load one bank while
 // preserving all logical indices from the original full sheet.
-// A sheet saved with the community banks holds one bank per drawn look.
-// Each community gets its own file, cut from the bank of its look.
 export function pack(sheet,name,density=1,suffixes=[''],retired=[]) {
   const {w,h,cols,rows,pivot}=sheet
   // The ninth bit of each local measurement sits in the spare
   // nibble of the first origin coordinate. A gutter keeps cuts <512.
-  const communities=suffixes===banks
-  const count=cols*rows/(communities?drawn:suffixes.length)
+  const count=cols*rows/suffixes.length
   if(!Number.isInteger(count))throw new Error('Uneven atlas banks: '+name)
   const files=suffixes.map(suffix=>name+suffix)
-  const entries=files.flatMap((file,i)=>bank(sheet,file,(communities?look(i):i)*count,count,retired))
+  const entries=files.flatMap((file,i)=>bank(sheet,file,i*count,count,retired))
   manifest({w,h,cols,rows:count*files.length/cols,pivot},name,density,files,count,entries,sheet.folk)
 }
 
@@ -116,12 +112,8 @@ export function packSeparate(make,name,density,suffixes){
   const files=suffixes.map(suffix=>name+suffix)
   let cell, count, folk=false
   const entries=[]
-  const made=new Map()
   for(const [index,file] of files.entries()){
-    // Communities sharing a look share one drawing.
-    const source=suffixes===banks?look(index):index
-    if(!made.has(source))made.set(source,make(source))
-    const s=made.get(source)
+    const s=make(index)
     folk=folk||!!s.folk
     const shape={w:s.w,h:s.h,cols:s.cols,rows:s.rows,pivot:s.pivot}
     if(index && JSON.stringify(shape)!==JSON.stringify(cell))throw new Error('Uneven bank: '+file)
@@ -129,7 +121,6 @@ export function packSeparate(make,name,density,suffixes){
     cell=shape
     count=s.cols*s.rows
     entries.push(...bank(s,file,0,count))
-    if(suffixes!==banks)made.delete(source)
   }
   manifest({...cell,rows:cell.rows*files.length},name,density,files,count,entries,folk)
 }

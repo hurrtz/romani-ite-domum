@@ -11,6 +11,7 @@ scripts/check-art --list | xargs -P 5 -n1 /bin/zsh -c '
   cd "$work" || exit 1
   ALDER_FOLK_WANTED="$work/$1.jsonl" ALDER_FOLK_EVERY=1 node "$root/artwork/$1.mjs" > "$work/$1.log" || { echo "Failed to collect $1"; exit 1; }
 ' pose
-LC_ALL=C grep -h '^{"n":0,' "$work"/*.jsonl | awk '!seen[$0]++' > "$work/poses"
+# Every people moves alike, so one set of poses serves all of them.
+cat "$work"/*.jsonl | sed 's/^{"n":[0-9]*,/{/' | awk '!seen[$0]++' > "$work/poses"
 FOLK_CELL=96,96,48,86,3.5 python3 artwork/models/carrier_motion.py "$work"
 cp "$work"/*.motion artwork/carriers/

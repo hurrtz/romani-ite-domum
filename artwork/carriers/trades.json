@@ -1,0 +1,32 @@
+{
+ "about": "Who works in which building (the residents of game/core/workplaces.gd) and what they wear. Trades in outdoor are seen at work in the open; everybody else only walks, stands and carries there. The common trades come first: they share the first sheets the game has to load.",
+ "outdoor": ["wood", "forester", "mason", "fisher", "hunter", "scout", "farmer", "shepherd", "geologist"],
+ "kinds": {
+  "lodge": ["wood", 6], "forester": ["forester", 7], "quarry": ["mason", 10], "pier": ["fisher", 1], "hunter": ["hunter", 15],
+  "lookout": ["scout", 15], "farm": ["farmer", 7], "geologist": ["geologist", 10], "fold": ["shepherd", 4], "olive": ["farmer", 7, 4],
+  "builder": ["builder", 6, 1, 10, 4, 13, 7], "saw": ["carpenter", 8, 10], "mine": ["miner", 10], "foundry": ["smelter", 22, 6], "smith": ["smith", 22, 10],
+  "shieldmaker": ["smith", 8], "swordsmith": ["smith", 6], "toolwright": ["smith", 8], "mint": ["minter", 10], "mill": ["miller", 5, 12],
+  "oven": ["baker", 21], "butcher": ["butcher", 21], "brew": ["brewer", 9, 6], "ranch": ["swineherd", 7], "stable": ["ostler", 10],
+  "well": ["water", 3], "wharf": ["docker", 1, 14, 10, 8], "yard": ["carpenter", 10, 8, 14], "kiln": ["burner", 6], "armourer": ["smith", 10],
+  "orchard": ["farmer", 7], "reedbed": ["farmer", 7], "dyeplot": ["farmer", 7], "saltern": ["farmer", 7], "fitter": ["smith", 22, 6],
+  "smeltery": ["smelter", 22, 9], "glassworks": ["smelter", 22, 9], "cordwainer": ["leather", 16], "saddler": ["leather", 8], "tanner": ["leather", 8, 12],
+  "joiner": ["carpenter", 8, 10], "bowyer": ["carpenter", 15], "papermill": ["miller", 5, 10], "pastryshop": ["baker", 21], "kitchen": ["baker", 21, 9],
+  "pantry": ["butcher", 21], "oil": ["brewer", 9, 15], "press": ["brewer", 8], "inkworks": ["brewer", 9], "loom": ["weaver", 4, 16],
+  "dyer": ["weaver", 4, 12], "tailor": ["weaver", 16], "loft": ["weaver", 4], "printer": ["scribe", 1, 15], "bindery": ["scribe", 8],
+  "chartroom": ["scribe", 1, 16], "compassmaker": ["scribe", 8], "market": ["merchant", 1, 15], "caravan": ["merchant", 17, 14], "factor": ["merchant", 1, 15],
+  "stall": ["merchant", 3, 13], "quartermaster": ["merchant", 10, 14], "inn": ["host", 3, 9], "pavilion": ["host", 3, 15], "copperpit": ["miner", 10],
+  "sandpit": ["digger", 6, 10], "claypit": ["digger", 6], "pan": ["digger", 7], "potter": ["digger", 9], "dairy": ["dairy", 4],
+  "cheese": ["dairy", 5], "apiary": ["beekeeper", 23]
+ },
+ "sheets": {
+  "bucklers": "shieldmaker", "blades": "swordsmith", "ringmail": "armourer", "lasts": "cordwainer", "staves": "bowyer", "handles": "toolwright",
+  "minting": "mint", "washing": "pan", "toolkits": "smith", "ironbars": "foundry", "ironmine": "mine", "charcoal": "kiln",
+  "serving": "inn", "banquets": "inn", "checking": "market", "kippering": "pantry", "nectar": "apiary", "training": "stable",
+  "husbandry": "ranch", "spinning": "loom", "grinding": "mill", "drawing": "well", "baking": "oven", "tarts": "pastryshop",
+  "recital": "pavilion", "verdigris": "copperpit", "casting": "smeltery", "compasses": "compassmaker", "charting": "chartroom", "madder": "dyeplot",
+  "dyepots": "dyer", "tailoring": "tailor", "pennants": "loft", "reedcutting": "reedbed", "pulping": "papermill", "pigments": "inkworks",
+  "typesetting": "printer", "bookbinding": "bindery", "bazaar": "stall", "expeditions": "quartermaster", "weighing": "factor", "sifting": "sandpit",
+  "gathering": "olive", "oilpress": "oil", "butchery": "butcher", "saddles": "saddler", "molten": "glassworks", "fittings": "fitter",
+  "chairs": "joiner", "sawing": "saw", "brewing": "brew", "tanning": "tanner", "raising": "builder"
+ }
+}

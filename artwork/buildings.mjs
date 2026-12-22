@@ -32,7 +32,7 @@ import {joinery} from './joinery.mjs'
 import {architecture} from './architecture.mjs'
 import {workshops} from './workshops.mjs'
 import {writeFileSync,copyFileSync} from 'node:fs'
-import {banks,look} from './identity.mjs'
+import {banks,kin} from './identity.mjs'
 
 // One bank per community. A community draws its code-made parts in the
 // look it wears (heritage) and its pictures as its own (s.culture).
@@ -297,7 +297,7 @@ const ramparts=new Ramparts()
 const retired=[50,51]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
-  heritage=look(culture)
+  heritage=kin(culture)
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
   s = new Masonry(width,height,columns,stride/columns,pivot)

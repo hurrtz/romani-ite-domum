@@ -2,15 +2,14 @@
 extends RefCounted
 
 const PEOPLE := 12
-const LOOKS := [0,1,2,3,0]
 const DIRECTIONS := 8
 const COLUMNS := 24
 const PER_BANK := 2304
 const CARRY := 0
 const HAUL := 12
-const AURELIA_BRACED := [0,1,2,3,4,5,6,7,8,9,10,11]
-const AURELIA_STRIDES := [52,48,52,48,48,52,52,48,52,48,52,52,48,52,48,52,48,52,48,52,48,48,52,48]
-const AURELIA_STEP_Y := [1,0,-1,0,1,0,-1,0]
+# How far a resident walks in one cycle of eight steps, and how the body rises.
+const STRIDES := [52,48,52,48,48,52,52,48,52,48,52,52,48,52,48,52,48,52,48,52,48,48,52,48]
+const STEP_Y := [1,0,-1,0,1,0,-1,0]
 const SINGLE := [
 	[Vector2(5.5,-18),Vector2(5.5,-17.5),Vector2(5.5,-18),Vector2(5.5,-18.5),Vector2(5.5,-18),Vector2(5.5,-17.5),Vector2(5.5,-18),Vector2(5.5,-18.5),Vector2(6,-14.5),Vector2(6.5,-10.5),Vector2(7,-6.5),Vector2(7.5,-2)],
 	[Vector2(-5.5,-18),Vector2(-5.5,-17.5),Vector2(-5.5,-18),Vector2(-5.5,-18.5),Vector2(-5.5,-18),Vector2(-5.5,-17.5),Vector2(-5.5,-18),Vector2(-5.5,-18.5),Vector2(-6,-14.5),Vector2(-6.5,-10.5),Vector2(-7,-6.5),Vector2(-7.5,-2)],

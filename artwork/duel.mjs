@@ -5,7 +5,7 @@ import {appendFileSync} from 'node:fs'
 import {Stage} from './stage.mjs'
 import {Sheet} from './pixels.mjs'
 import {packSeparate} from './atlas.mjs'
-import {banks,look} from './identity.mjs'
+import {banks,staged} from './identity.mjs'
 import {actor,at,ink,wood,oak,sun,light,shine,steel,iron,silver,round,cos,sin} from './yard.mjs'
 import {add,polar,pix,mark,bow,arrow,reed,linen} from './archery.mjs'
 
@@ -143,7 +143,7 @@ function blade(s,p,angle,n){
 function fencer(s,slot,role,f,pose){
   const x=pose.x,move=([u,v])=>[u+x,v]
   const near=move(pose.sword),far=move(pose.shield),angle=pose.angle*deg
-  actor(s,look(slot),role,f,[x,0],{near,far,lean:pose.lean,dip:pose.dip,nod:pose.nod,boots:pose.boots,playing:true},()=>{
+  actor(s,staged(slot),role,f,[x,0],{near,far,lean:pose.lean,dip:pose.dip,nod:pose.nod,boots:pose.boots,playing:true},()=>{
     shield(s,add(far,[1,0]),slot)
     blade(s,near,angle,slot)
   })
@@ -154,7 +154,7 @@ const drawn=[0,.35,.8,1,0,0,0,0]
 function archer(s,slot,role,f){
   const grip=[9,-20],cord=add(grip,[-4-9*drawn[f],0])
   const near=f<4?cord:[[3,-22],[-4,-24],[-5,-21],[2,-19]][f-4]
-  actor(s,look(slot),role,f,[0,0],{near,far:grip,lean:f<4?-.5*drawn[f]:0,dip:2,nod:0,boots:[rear,front],playing:true,grips:2},()=>{
+  actor(s,staged(slot),role,f,[0,0],{near,far:grip,lean:f<4?-.5*drawn[f]:0,dip:2,nod:0,boots:[rear,front],playing:true,grips:2},()=>{
     at(s,0,0,()=>bow(s,[grip[0]*1,grip[1]],f<4?cord:add(grip,[-1.5,0]),drawn[f]))
     if(f<4)arrow(s,add(cord,[17,0]),0)
   })
@@ -173,7 +173,6 @@ function team(slot){
       if(name==='shoot')archer(stage,slot,role,f)
       else fencer(stage,slot,role,f,clips[name][f])
       stage.flip=1
-      stage.rim(0xffdf8f,101)
     }
   // The atlas counts in fine pixels.
   stage.pivot=stage.pivot.map(n=>2*n)

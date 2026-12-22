@@ -9,9 +9,9 @@ import {rgba} from '../artwork/source.mjs'
 import {forgeTrial} from './carrier-forge.mjs'
 import {checkForge} from './check-forge.mjs'
 import {beats} from './forge-swing.mjs'
-import {poseFor} from '../artwork/carriers/road.mjs'
+import {poseFor,pose} from '../artwork/carriers/road.mjs'
 import {drop,strides} from '../artwork/carriers/stride.mjs'
-import {key,request} from '../artwork/folk.mjs'
+import {request} from '../artwork/folk.mjs'
 import {poses} from '../artwork/identity.mjs'
 
 const root=resolve('.'),out=join(root,'logs/carriers')
@@ -59,6 +59,8 @@ function actors(suffix,prior=false){
   // shift in whole display pixels so downsampling never changes a face.
   const moving=suffix==='New'||(suffix==='Old'&&lastMoves)
   const shift=f=>moving?drop[f]||0:0
+  // Today's sheet leaves eight rows more above the heads.
+  const room=prior?0:8
   const people=unpack('aurelia',prior),laden=unpack('porters',prior)
   const wrist=unpack('porter_arms',prior),rest=unpack('breaks',prior)
   const road=new Sheet(96,96,28,24),arms=new Sheet(96,96,12,24),pause=new Sheet(96,104,16,12)
@@ -67,8 +69,8 @@ function actors(suffix,prior=false){
     for(let dir=0;dir<8;dir++){
       const row=id*8+dir
       for(let f=0;f<8;f++){
-        people(road,id*448+dir*8+f,row*28+f,shift(f))
-        people(road,id*448+128+dir*8+f,row*28+8+f)
+        people(road,id*448+dir*8+f,row*28+f,shift(f)+room)
+        people(road,id*448+128+dir*8+f,row*28+8+f,room)
       }
       for(let f=0;f<12;f++){
         const i=(slot*8+dir)*24+f
@@ -96,7 +98,7 @@ try{
   assets.smithFirst=encode(readFileSync(join(root,'artwork/carriers/first-forge.png')))
   // Only the earliest poses use the unmodified rig's foot plants.
   const priorStrides=ids.map(id=>{
-    const foot=(side,f)=>poseFor(id,key(request(0,id,4,poses.walk,f)))[side].ankle[0]
+    const foot=(side,f)=>poseFor(id,pose(request(0,id,4,poses.walk,f)))[side].ankle[0]
     return foot('L',0)-foot('L',4)+foot('R',4)-foot('R',0)
   })
   // The other nine carriers share the crossing. Only keep their walking
@@ -107,7 +109,7 @@ try{
   const cast=new Sheet(96,96,64,24)
   for(let id=0;id<24;id++)for(let d=0;d<8;d++)for(let f=0;f<8;f++){
     const pose=d*8+f
-    ;(id<12?plain:guild)(cast,id*448+pose,id*64+pose,drop[f])
+    ;(id<12?plain:guild)(cast,id*448+pose,id*64+pose,drop[f]+8)
   }
   cast.save('cast')
   const gallery=readFileSync(join(root,'scripts/roman-cast.html'),'utf8')
@@ -118,7 +120,7 @@ try{
   const bearings=[4,5,0,1,2,3,4,5,4]
   others.forEach((id,i)=>{
     const stamp=id<12?plain:guild
-    for(let f=0;f<8;f++)stamp(town,id*448+bearings[i]*8+f,i*8+f)
+    for(let f=0;f<8;f++)stamp(town,id*448+bearings[i]*8+f,i*8+f,8)
   })
   save('neighbours',town)
   for(const [name,w,h,indices] of [

@@ -1,10 +1,8 @@
-import {roadRim} from './carriers/road.mjs'
 import {writeFileSync} from 'node:fs'
-import {resident,poses,cultures,look,peoples} from './identity.mjs'
+import {resident,poses,cultures,staged,peoples} from './identity.mjs'
 import {pack} from './atlas.mjs'
 import {Sheet} from './pixels.mjs'
-import {citizen,lineages} from './citizen.mjs'
-import {palm} from './folk.mjs'
+import {citizen,palm} from './citizen.mjs'
 
 // Keep the near palm and the handle on one track, even for props
 // composed at run time, such as a tow line or an item from a recipe.
@@ -16,7 +14,7 @@ hands.push('const STRIKE := '+track(0,0,0,poses.strike))
 for(const pose of ['laden','tow']){
   const rows=[]
   for(let n=0;n<cultures;n++)for(let id=0;id<24;id++)
-    for(let dir=0;dir<8;dir++)rows.push('\t'+track(look(n),id,dir,poses[pose]))
+    for(let dir=0;dir<8;dir++)rows.push('\t'+track(n,id,dir,poses[pose]))
   hands.push('const '+pose.toUpperCase()+' := [\n'+rows.join(',\n')+'\n]')
 }
 // Index the two interleaved lists of given names in each community.
@@ -24,18 +22,14 @@ const groups=Array.from({length:24},(_,id)=>resident(0,id).female?0:1)
 hands.push('const NAME_GROUP := ['+groups.join(',')+']')
 writeFileSync('game/art/hands.gd',hands.join('\n')+'\n')
 
-// Draw each look once and pack it under every community that wears it.
-const looks=new Map()
 for(let n=0;n<cultures;n++){
-  if(looks.has(look(n))){pack(looks.get(look(n)),peoples[n],2,['','_guild']);continue}
-  const sheet=new Sheet(96,96,64,24*7,[48,86])
+  const wears=staged(n)
+  const sheet=new Sheet(96,104,64,24*7,[48,94])
   sheet.roadCrew=true
-  looks.set(look(n),sheet)
   for(let id=0;id<24;id++)for(let pose=0;pose<7;pose++)
     for(let dir=0;dir<8;dir++)for(let f=0;f<8;f++){
       sheet.frame((id*7+pose)*64+dir*8+f)
-      citizen(sheet,look(n),id,dir,pose,f)
-      roadRim(sheet,look(n),id,id>=6&&id<=10||id>20?136:88)
+      citizen(sheet,wears,id,dir,pose,f)
     }
   pack(sheet,peoples[n],2,['','_guild'])
 }

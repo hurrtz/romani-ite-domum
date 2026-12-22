@@ -1,10 +1,11 @@
 import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {actor,ink,wood,sun,light,iron,steel,silver,shine,mix} from './yard.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,staged} from './identity.mjs'
 
 const s=new Stage(80,64,12,6*cultures,[40,49])
 const contacts=[]
+s.trade='wood'
 // First palm, haft angle, lean and dip. Brace against the standing tree.
 // Over the fallen trunk, turn the edge down and set the feet further apart.
 const keys=[
@@ -61,7 +62,7 @@ function axe(p){
 }
 
 for(let slot=0;slot<cultures;slot++)for(let trim=0;trim<2;trim++){
-  const nation=look(slot)
+  const nation=staged(slot)
   const contact=swing(15,trim).edge
   for(let f=0;f<24;f++){
     s.frame(slot*72+trim*24+f)
@@ -84,7 +85,7 @@ for(let slot=0;slot<cultures;slot++)for(let trim=0;trim<2;trim++){
 }
 // Carry the tool in the forward hand. Keep it low while the tree tips.
 for(let slot=0;slot<cultures;slot++)for(let gait=0;gait<3;gait++)for(let f=0;f<8;f++){
-  const n=look(slot)
+  const n=staged(slot)
   s.frame(slot*72+48+gait*8+f)
   const t=f*Math.PI/4
   const rest=gait===2

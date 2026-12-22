@@ -1,7 +1,7 @@
 import {Stage} from './stage.mjs'
 import {actor,beam,rivet,shaft,round,tau,cos,sin,point,ease,
   ink,wood,oak,sun,light,iron,steel,silver,shine} from './yard.mjs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
 const brass=0xeaa247, amber=0x9e442a, cord=0xc58b50, navy=0x24303f
 const fine=([x,y])=>[round(x*2),round(y*2)]
@@ -161,12 +161,13 @@ function haul(s,n,f,role){
   })
 }
 
-const people=new Stage(80,64,16,24,[40,49])
-for(let n=0;n<4;n++)for(let row=0;row<6;row++)for(let f=0;f<16;f++){
-  people.frame((n*6+row)*16+f)
+const people=new Stage(80,64,16,6*cultures,[40,49])
+for(let slot=0;slot<cultures;slot++)for(let row=0;row<6;row++)for(let f=0;f<16;f++){
+  const n=staged(slot)
+  people.trade='docker'
+  people.frame((slot*6+row)*16+f)
   if(row<3)[winch,maul,saw][row](people,n,f,true)
   else haul(people,n,f,[1,10,8][row-3])
-  people.rim(0xffdf8f,101)
 }
 people.save('riggers',banks)
 

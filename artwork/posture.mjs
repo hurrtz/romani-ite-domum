@@ -11,7 +11,7 @@ const twice=([x,y])=>[round(x*2),round(y*2)]
 // A workshop may prescribe both grips. In that case the arm follows the
 // handle or the rail, even at the reversal of a working stroke.
 export function posture(person,dir,pose,frame,gesture){
-  const {id,female,nation,guard}=person
+  const {id,female,guard}=person
   const rear=dir===2||dir===3||dir===7, face=rear?-1:1
   const seated=gesture?.sit,playing=gesture?.playing
   const walk=pose===poses.walk||pose===poses.laden||pose===poses.tow
@@ -60,7 +60,7 @@ export function posture(person,dir,pose,frame,gesture){
   const tilt=gesture?round(gesture.nod*2):round(thrust*.5)
   const head=[neck+1+tilt+(holding?1:0),shoulder-11+(holding?1:0)+round(Math.abs(tilt)*.28)]
   const motion={rear,blink:idle&&frame===6,gaze:idle&&frame>=4,sway}
-  const skirt=female||nation===1
+  const skirt=female
   const hem=hip+(seated?4:guard?5:skirt?10+(id%3):5+(id%2))
   const tail=walk?round(Math.sin(beat+.35)*2)-1:sway
 

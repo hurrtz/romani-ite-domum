@@ -38,6 +38,8 @@ Use the same entrance for a change of shift, a private visit and a delivery. Fol
 
 At a farm, show a worker sowing, watering, raking and carrying sheaves. A sheepfold shows grazing animals, the shepherd removing the fleece and an armful of wool. At a cattle farm, fill both sides of the manger, tend the cow and lead out a calf. At the butcher’s, chop, trim, tie and hang the joints on the rail; show the folded hide on the bench. Cattle keep grazing between orders. At a stable the keeper fills the trough, brushes the mule, fits a basic pack and takes the halter. A trained animal goes to the Hall on a lead. Reserve the red harness for animals fitted by the saddler’s trade. Match the stonecutter's hammer to the stone face. Pause during a shift to stop the tools and the progress of the crop. Small animals remain free to move.
 
+**Decision · 2026-12-22.** Everybody who works outdoors goes through the real movement with both hands. The reaper takes a bunch of ears, cuts low and lays it down. The sower takes seed from a basket and throws it in an arc. The fisher casts, waits, feels a bite and hauls the fish in; whoever fishes away from the viewer is seen from behind. The geologist kneels and taps the stone. [Activity](activity.gd) places them so that the tool meets the thing it works on.
+
 At the clay pit, show the digger working wet earth into blocks. Let the pot rise under the seated potter's hands. Brush crystals across the drying pools. The dairy worker fills a pail, the cheesemaker adds salt and stirs the curds, the apple picker climbs a ladder, the cider maker turns the screw to fill a pot and the cook serves a steaming dish. Each job ends with the worker carrying its product back.
 
 Let the stonecutter walk from the sill to reachable granite. Face the stone for four pickaxe strikes, then carry the block in both hands to the quarry’s flag and set it down there like a carrier. **Decision · 2026-12-22.** There is no crane, sling or platform. Walk out and home at one even pace. While the stonecutter rests indoors nobody is seen and the door stays shut. The selected worker stays in view on the trail. Cut the largest shelves away first and show the same remaining rock on the chart. The final block leaves clear ground.
@@ -171,7 +173,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 
 ## Breaking a slab
 
-**Decision · 2026-12-20.** Use the [stonecutter’s pick](quarry.gd) in the working hand. Keep a single shaft length through the swing. Chips leave the point that lands on the seam. [Check both sides at contact](quarry_test.gd) as well as the block set down at the flag.
+**Decision · 2026-12-22.** The stonecutter swings the pick with both hands. Worker and pick are [one picture](../../artwork/fieldwork.mjs), and [the quarry](quarry.gd) reads from it where the point is. Keep a single shaft length through the swing. Chips leave the point that lands on the seam. [Check both sides at contact](quarry_test.gd) as well as the block set down at the flag.
 
 ## Across a bay
 

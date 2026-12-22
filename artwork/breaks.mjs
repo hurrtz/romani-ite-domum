@@ -1,11 +1,10 @@
-import {roadRim} from './carriers/road.mjs'
 import {Stage,worker,grip,poses,complexion} from './stage.mjs'
 import {head} from './folk.mjs'
 import {ink,wood,oak,sun,light,shine,point,mix,ease,round,sin,cos,tau} from './yard.mjs'
-import {banks} from './identity.mjs'
+import {banks,cultures,staged} from './identity.mjs'
 
 // Props follow the actual hand at the finer grid used for faces.
-const s=new Stage(48,52,16,12*4*4,[24,44])
+const s=new Stage(48,52,16,12*4*cultures,[24,44])
 s.roadCrew=true
 const roles=[1,0,3,2,4,5,12,13,14,15,16,17]
 const flax=0xdfbd72,paper=0xffeaac,sea=0x2a8589
@@ -24,7 +23,7 @@ function water(n,id,f){
   const far=point(other,[6,-18],smooth(f,0,3,12,15))
   let near=point(hand,[6,-28],high)
   // Match the lip, including the small differences of height and head tilt.
-  const [tx,ty]=head(n,id).map((v,i)=>Math.round(v+(i?0:1.5*lean)))
+  const [tx,ty]=head(id).map((v,i)=>Math.round(v+(i?0:1.5*lean)))
   near=point(near,[(tx+4+5*sin(theta))/2,(ty+4+5*cos(theta))/2],tilt)
   pose(n,id,f,near,far,lean,0,-.8*tilt)
   if(f===0||f===15)return
@@ -109,11 +108,11 @@ function cloth(n,id,f){
   grip(s,near,complexion(n,id))
 }
 
-for(let n=0;n<4;n++)for(const [slot,id] of roles.entries()){
+for(let shore=0;shore<cultures;shore++)for(const [slot,id] of roles.entries()){
+  const n=staged(shore)
   for(const [act,gesture] of [water,paperRoute,watch,cloth].entries())for(let f=0;f<16;f++){
-    s.frame(((n*12+slot)*4+act)*16+f)
+    s.frame(((shore*12+slot)*4+act)*16+f)
     gesture(n,id,f)
-    roadRim(s,n,id,101)
   }
 }
 s.save('breaks',banks)

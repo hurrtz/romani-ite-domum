@@ -2,7 +2,7 @@ import {appendFileSync} from 'node:fs'
 import {Stage} from './stage.mjs'
 import {packSeparate} from './atlas.mjs'
 import {hull} from './hull.mjs'
-import {banks,look} from './identity.mjs'
+import {banks,staged} from './identity.mjs'
 
 // A berth stays on one bearing from laying the keel to launch. Decode
 // only that angle and nation, including the first sheets of full sail.
@@ -10,7 +10,8 @@ const tackles=[]
 packSeparate(id=>{
   const s=new Stage(208,192,8,18,[104,151])
   s.embed=true                // the ship keeps its size: anybody aboard is put there smaller
-  const heritage=look(id>>1), bearing=id%2?.5:-.5
+  s.trade='carpenter'
+  const heritage=staged(id>>1), bearing=id%2?.5:-.5
   for(let i=0;i<144;i++){
     s.frame(i)
     const type=i<64?5:i<128?6:7

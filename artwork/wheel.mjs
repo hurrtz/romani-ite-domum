@@ -3,7 +3,7 @@ import {Sheet,palette,tint} from './pixels.mjs'
 import {pack} from './atlas.mjs'
 import {mills} from './district.mjs'
 import {picture} from './elevation.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,kin} from './identity.mjs'
 
 const {cos,sin,round,PI}=Math
 const count=32
@@ -85,7 +85,7 @@ function wheel(n,phase){
 // its painted wheel still: its axle is null and its frames are its look's.
 const centers=[]
 for(let slot=0;slot<cultures;slot++){
-  const n=look(slot),{axle,pivot}=mills[n]
+  const n=kin(slot),{axle,pivot}=mills[n]
   const own=slot!==n&&picture('district','papermill',slot,'_')!==picture('district','papermill',n,'_')
   centers.push(own?'null':'Vector2('+[(axle[0]-pivot[0])*.5,(axle[1]-pivot[1])*.5].join(',')+')')
   for(let f=0;f<count;f++){

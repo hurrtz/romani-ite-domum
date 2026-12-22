@@ -1,7 +1,7 @@
 import {rgba} from './source.mjs'
 import {furnish} from './appendix.mjs'
 import {readFileSync,existsSync} from 'node:fs'
-import {shores,look,cultures} from './identity.mjs'
+import {shores,kin,cultures} from './identity.mjs'
 
 // Measurements taken again on a redrawn picture: its door, windows, lamps,
 // roofs, chimney and yard props, by source file. They replace the values
@@ -16,7 +16,7 @@ const named=new Map(Object.entries(measures).map(([file,entry])=>[file.split('/'
 export function picture(folder,kind,culture,separator='-'){
   const own=folder+'/'+kind+separator+shores[culture]+'.png'
   if(existsSync(new URL(own,import.meta.url)))return own
-  return folder+'/'+kind+separator+shores[look(culture)]+'.png'
+  return folder+'/'+kind+separator+shores[kin(culture)]+'.png'
 }
 
 // A row borrowed from another community's picture keeps only what is not
@@ -30,8 +30,8 @@ export function borrow(home){
 // when it has a picture of its own to measure.
 export function row(folder,kind,rows,culture,separator='-'){
   if(rows[culture])return rows[culture]
-  const base=rows[look(culture)]
-  return picture(folder,kind,culture,separator)===picture(folder,kind,look(culture),separator)?base:borrow(base)
+  const base=rows[kin(culture)]
+  return picture(folder,kind,culture,separator)===picture(folder,kind,kin(culture),separator)?base:borrow(base)
 }
 
 // Every community's row with its picture's measurements merged in, for
@@ -40,8 +40,8 @@ export function measured(kind,rows){
   return shores.map((shore,n)=>{
     const own=named.get(kind+'-'+shore+'.png')
     if(rows[n])return {...rows[n],...(own??{})}
-    const base=rows[look(n)]
-    return own?{...borrow(base),...own}:{...base,...(named.get(kind+'-'+shores[look(n)]+'.png')??{})}
+    const base=rows[kin(n)]
+    return own?{...borrow(base),...own}:{...base,...(named.get(kind+'-'+shores[kin(n)]+'.png')??{})}
   })
 }
 

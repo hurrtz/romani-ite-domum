@@ -1,9 +1,10 @@
 import {palette} from './pixels.mjs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 import {actor,shaft,ink,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
-import {cultures,look} from './identity.mjs'
+import {cultures,staged} from './identity.mjs'
 
 const s=new Stage(80,64,16,8*cultures,[40,49])
+s.trade='forester'
 const soil=0x5c3427, earth=0x9b5931, copper=0xd5773e, job=7
 const leaf=palette('173328 1e4a31 2c7531 54a63a a3d837 f0fa7e')
 
@@ -109,14 +110,13 @@ function pour(n,f) {
 }
 
 for(let slot=0;slot<cultures;slot++)for(let f=0;f<128;f++){
-  const n=look(slot)
+  const n=staged(slot)
   s.frame(slot*128+f)
   if(f<32)walk(n,Math.floor(f/8),f%8)
   else if(f<48)dig(n,f-32)
   else if(f<72)plant(n,f-48)
   else if(f<96)pour(n,f-72)
   else walk(n,4+Math.floor((f-96)/8),f%8)
-  s.rim(0xffdf8f,128)
 }
 s.save('forester')
 
@@ -126,6 +126,5 @@ for(let i=0;i<2;i++){
   bed.frame(i)
   bed.ellipse(0,0,7,2,soil)
   sapling(0,-1,1,!i,bed)
-  bed.rim(0xffdf8f,128)
 }
 bed.save('held_sapling')
