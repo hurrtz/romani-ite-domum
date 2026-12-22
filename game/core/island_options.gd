@@ -68,6 +68,27 @@ static func choose_coast(values: Dictionary, region: int) -> void:
 	else:
 		values.erase("landscape")
 
+# The founding Hall opens with RttR's headquarters wares
+# (buildings/nobHQ.cpp): Lean, Standard and Generous follow its Low,
+# Normal and A lot starts. Owner's decision 2026-12-22. Goods only this
+# game has keep their own amounts from VILLAGE or SHORE. RttR's cleaver
+# has no trade here.
+const HEADQUARTERS := [
+	{"goods":{"log":12,"board":22,"stone":34,"bread":4,"fish":2,"meat":3,"ore":8,"coal":8,"boat":6},
+	 "tools":{"hammer":8,"axe":3,"saw":1,"pick":1,"spade":2,"crucible":2,"rod":3,"sickle":4,"peel":1,"bow":1}},
+	{"goods":{"log":24,"board":44,"stone":68,"bread":8,"fish":4,"meat":6,"ore":16,"coal":16,"boat":12,"ale":6,"sword":6,"buckler":6},
+	 "tools":{"hammer":16,"axe":6,"saw":2,"pick":2,"spade":4,"crucible":4,"rod":6,"sickle":8,"peel":2,"bow":2}},
+	{"goods":{"log":48,"board":88,"stone":136,"bread":16,"fish":8,"meat":12,"ore":32,"coal":32,"boat":24,"ale":12,"sword":12,"buckler":12},
+	 "tools":{"hammer":32,"axe":12,"saw":4,"pick":4,"spade":8,"crucible":8,"rod":12,"sickle":16,"peel":4,"bow":4}}
+]
+
 static func fund(state: Dictionary, hall: int, ashore: bool) -> void:
 	var opening: Dictionary = (SHORE if ashore else VILLAGE)[state.options.supplies]
-	state.sites[hall].stock = opening.goods.duplicate()
+	var headquarters: Dictionary = HEADQUARTERS[state.options.supplies]
+	var stock: Dictionary = headquarters.goods.duplicate()
+	for good in opening.goods:
+		if good not in stock:stock[good]=opening.goods[good]
+	state.sites[hall].stock = stock
+	# Never fewer tools than the founding chest's one per trade.
+	for kit in headquarters.tools:
+		state.equipment[kit]=maxi(state.equipment.get(kit,0),headquarters.tools[kit])
