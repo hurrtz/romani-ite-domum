@@ -43,6 +43,24 @@ static func choose(s:Dictionary,cell:int) -> Array:
 static func any(s:Dictionary,cell:int) -> bool:
 	return not Trails.targets(s,cell,"pier",quality(s,{})).is_empty()
 
+# The same for the many questions of the interface. The answer changes with
+# the land or when a shoal is fished out.
+static func reachable(town,cell:int) -> bool:
+	var key:=[cell,"pier"]
+	if not town.footpaths.has(key):town.footpaths[key]=any(town.s,cell)
+	return town.footpaths[key]
+
+# Settlers II tells the player once that a hut has no more fish in range
+# (nobUsual::onOutOfResources). Several huts can share the last shoal.
+static func emptied(town,n:int) -> void:
+	for cell in town.s.sites:
+		var b:Dictionary=town.s.sites[cell]
+		if b.kind!="pier":continue
+		var before:bool=town.footpaths.get([cell,"pier"],true)
+		town.footpaths.erase([cell,"pier"])
+		if b.ready and before and G.hops(cell,n)<=Trails.REACH.pier+1 and not reachable(town,cell):
+			town.notice("Land",cell,"No more fish in range  ·  Build a hut on another shore")
+
 # A coast point within reach, for the shipyard (nofShipWright.cpp:27,57)
 # and for workshops that use the shore.
 static var _shores:={}
@@ -100,6 +118,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 	if not job.cast and b.progress+.0001>=times(job)[Phase.LEAVE]:
 		job.cast=true
 		cast(s,cell,job)
+		if job.caught and not fish(s,job.water):emptied(town,job.water)
 	if b.progress+.0001>=times(job).back():
 		if job.caught:town.deposit(b,{"fish":1})
 		# A rowing boat delivered meanwhile is in use from the next trip;

@@ -144,8 +144,8 @@ func status(cell: int) -> String:
 			return "Working" if not Fields.choose(self,cell).is_empty() else "No room for fields within two points"
 		"pier":
 			if b.has("fishing"):return Fishery.LABELS[Fishery.phase(b.fishing,b.progress)]
-			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
-			return "Working" if Fishery.any(s,cell) else "No fish within seven points"
+			if not Fishery.reachable(self,cell):return "No fish within seven points"
+			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Working"
 		"lookout": return "Watching 15 plots away" if Assignments.ready(b) else "Waiting for a scout"
 		"hall": return "%d trips completed" % s.deliveries
 		"wharf": return "Loading the ship"

@@ -34,6 +34,7 @@ static func detail(town,cell:int) -> String:
 		if not b.has("hunt") and town.rack_full(cell):return "Flag is full" if b.has("errand") else "Waiting for pickup"
 		if town.missing(cell):return "Waiting for goods"
 		if b.kind=="quarry" and not b.has("cutting") and not town.gathering_routes(cell,"quarry"):return "No granite"
+		if b.kind=="pier" and not b.has("fishing") and not town.Fishery.reachable(town,cell):return "No fish"
 		if b.kind=="lodge" and not b.has("harvest") and not town.gathering_routes(cell,"lodge"):return "No timber"
 		if b.kind=="hunter" and not b.has("hunt") and not b.has("vacancy"):return "Watching for game"
 		if not Assignments.ready(b):return "Crew arriving" if b.has("crew") else "Waiting for crew"
@@ -107,6 +108,6 @@ static func draw(on) -> void:
 		var box:Rect2=row[0]
 		on.plate(box,on.INK,5.)
 		on.plate(box.grow(-1),Color("173337"),4.)
-		var tone=on.GOLD if row[2].begins_with("Waiting") or row[2].begins_with("Needs") or row[2] in ["Paused","Closing","No timber","No granite"] else on.MINT
+		var tone=on.GOLD if row[2].begins_with("Waiting") or row[2].begins_with("Needs") or row[2] in ["Paused","Closing","No timber","No granite","No fish"] else on.MINT
 		on.centered(row[1],Rect2(box.position.x,box.position.y+1,box.size.x,21),14,on.IVORY)
 		on.centered(row[2],Rect2(box.position.x,box.position.y+20,box.size.x,19),13,tone,on.normal)

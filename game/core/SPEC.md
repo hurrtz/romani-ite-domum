@@ -88,7 +88,7 @@ After the light is lit, a shipyard can be built anywhere its size fits; it works
 
 ## Woodland
 
-Gatherers work in the Settlers II radii: woodcutter 6, stonemason 8, forester 6, fisher 7, farmer 2 and hunter 19 points, on a walk of at most 20 edges (50 for the hunter). They walk through trees and flags; buildings, granite, grain fields and water stop them. Each rests inside before every trip. A building may be placed on any trail except one a worker is out on.
+Gatherers work in the Settlers II radii: woodcutter 6, stonemason 8, forester 6, fisher 7, farmer 2 and hunter 19 points, on a walk of at most 20 edges (50 for the hunter). They walk through trees and flags; buildings, granite, grain fields and water stop them. Each rests inside before every trip. Fish and granite do not grow back. A fishing hut or quarry with nothing left in range reports it once, as in Settlers II (RttR `nobUsual::onOutOfResources`), and its status says so instead of naming a rest. A building may be placed on any trail except one a worker is out on.
 
 A lodge sends one woodcutter to a random unclaimed grown tree among the nearest two rings with one, within six points. Watch the outward trip, cut, fall, trimming and loaded return to the flag. The supplier gains one log when the woodcutter is back at the flag. An abandoned cut yields nothing. After felling, the worker takes the timber away. The clearing immediately becomes usable again for a road or building. A full, disconnected or paused lodge does no work.
 

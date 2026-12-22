@@ -20,7 +20,8 @@ static func middle(sim, west: int, east: int) -> int:
 
 func _init() -> void:
 	var sim := Town.new()
-	sim.begin(144,"race")
+	# Settlers II spacing: the whole plan needs the large island.
+	sim.begin(144,"race",0,{"size":2,"resources":2,"supplies":1})
 	Plan.start(sim)
 	var stage := 0
 	var disk := Disk.new()

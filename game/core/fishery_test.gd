@@ -49,14 +49,27 @@ func _init() -> void:
 	assert(caught>=b.output)
 	# Fish runs out: with every reachable shoal empty the fisher rests
 	# and brings nothing.
+	assert(Shift.until(sim,func():return b.has("fishing") and not b.fishing.cast,900))
+	var spot:int=b.fishing.trail.back()
+	assert(sim.status(coast)==Fishery.LABELS[Fishery.Phase.LEAVE] and Fishery.reachable(sim,coast))
+	var last:=-1
+	for d in G.FAN:
+		if last<0 and Fishery.water(s,spot+d):last=spot+d
 	for ring in Trails.rings(coast,Trails.REACH.pier+1):
 		for n in ring:
-			if Fishery.water(s,n):s.fish[n]=0
-	assert(not Fishery.any(s,coast))
+			if Fishery.water(s,n):s.fish[n]=1 if n==last else 0
+	# The last fish of all. A bite is a matter of luck, so allow several
+	# trips. Then the hut says once that nothing is left (nobUsual.cpp:553).
+	sim.notices.clear()
+	assert(Shift.until(sim,func():return s.fish[last]==0,40000))
+	assert(sim.notices.filter(func(n):return n.text.begins_with("No more fish in range")).size()==1,str(sim.notices))
+	assert(not Fishery.any(s,coast) and not Fishery.reachable(sim,coast))
 	assert(Shift.until(sim,func():return not b.has("fishing"),900))
 	var made:int=b.output
 	for i in 600:sim.advance()
 	assert(b.output==made and not b.has("fishing"))
+	assert(sim.status(coast)=="No fish within seven points")
+	assert(sim.notices.filter(func(n):return n.text.begins_with("No more fish in range")).size()<=1)
 	assert(disk.valid(envelope(s)))
 	var record:=envelope(s)
 	record.state.fish[G.HOME]=3

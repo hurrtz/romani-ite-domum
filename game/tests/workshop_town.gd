@@ -102,6 +102,7 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 		if c>cost or (c==cost and cell>best):continue
 		# Salt pans, sand pits and shipyards work only near the coast.
 		if town.Book.SHORE_WORK.has(kind) and not town.Fishery.shore(town.s,cell,town.Book.SHORE_WORK[kind]-1):continue
+		if kind=="pier" and not town.Fishery.any(town.s,cell):continue
 		# A gold wash works only beside granite, a beekeeper beside trees.
 		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(cell,town.Book.NEAR_WORK[kind]):continue
 		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
@@ -204,6 +205,7 @@ const LAST_LOADS := 6
 static func reopen(town) -> void:
 	var s:Dictionary=town.s
 	rewash(town)
+	refish(town)
 	if town.of_kind("mine")<0:return
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
@@ -211,6 +213,21 @@ static func reopen(town) -> void:
 	var next:=Shift.seam(town,"mine")
 	if next<0 or not Shift.reach(town,next):return
 	var why:String=town.build(next,"mine")
+	assert(why=="",why)
+
+# A fished-out shore stays empty, as in Settlers II. The player builds the
+# next hut on another one, and looks again later if none is in the claim.
+static func refish(town) -> void:
+	var s:Dictionary=town.s
+	var old:int=town.of_kind("pier")
+	if old<0 or s.tick<town.get_meta("next_shore",0):return
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind=="pier" and (not b.ready or town.Fishery.reachable(town,cell)):return
+	town.set_meta("next_shore",s.tick+3000)
+	var next:=choose(town,"pier",old)
+	if next<0 or not Shift.reach(town,next):return
+	var why:String=town.build(next,"pier")
 	assert(why=="",why)
 
 # The quarries cut away the granite a gold wash stands beside. The player

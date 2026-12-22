@@ -116,6 +116,9 @@ func _init() -> void:
 	assert(s.made.stone==supply+1 and s.land[second]=="")
 	assert(not Granite.begin(sim,other) and not sim.producing(q))
 	assert(sim.status(other)=="No reachable granite left")
+	# Both quarries lost their last rock with this one, and say so once.
+	var told:Array=sim.notices.filter(func(n):return n.text.begins_with("No more granite in range"))
+	assert(told.size()==2,str(sim.notices))
 	assert(sim.open_land.has(second))
 	# Opening new stonecutters never needs stone, even after exhaustion.
 	assert(not Town.Book.COST.quarry.has("stone"))
