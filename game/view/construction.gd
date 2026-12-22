@@ -154,7 +154,7 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	for i in 26:
 		var slope:=absf(i-12.5)*1.4-8.+sin(depth*.14)*2.
 		var bricks:=posmod(i*7,5)-2
-		var y:=clampi(3*floori((17.-depth+sweep*(slope+bricks))/3.),-184,54)
+		var y:=clampi(3*floori((17.-depth+sweep*(slope+bricks))/3.),-228,54)
 		var clip:=Rect2(Vector2(8*i-104,y),Vector2(8,56-y))
 		Pen.Frames.patch(on,Pen.FACADES[data.face],index,p,clip)
 	if data.flip:Pen.Frames.transform(on,Vector2.ZERO)

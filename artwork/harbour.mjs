@@ -4,9 +4,12 @@ import {shopBack} from './shopbacks.mjs'
 // Native pixels of each counting house. The threshold lies just below
 // the two door leaves, at the head of the steps. The bell hangs from
 // the inner lintel of the belfry and must clear both uprights in motion.
+// The door stands 14 units beside and behind the middle of the plot, so
+// that the steps end behind the flag, as at a Settlers II headquarters
+// (owner, 2026-12-22). The base is the middle of the walls on the ground.
 export const halls=[
   {
-    shore:'aur',size:[448,480],radius:78,pivot:[266,333],door:[326,378,12.1,33.7,.50],arch:9.3,
+    shore:'aur',size:[448,480],radius:78,pivot:[298,406],base:[266,333],door:[326,378,12.1,33.7,.50],arch:9.3,
     mast:[118,27],bell:[138,84,.65],chimney:[200,104],
     roof:[[37,274,75,255,75,275],[72,54,118,27,166,54,118,79],
       [155,178,198,126,235,118,349,106,382,151,319,179,368,203,272,245],
@@ -17,7 +20,7 @@ export const halls=[
     lamps:[[293,329],[355,299]]
   },
   {
-    shore:'saffron',size:[448,480],radius:78,pivot:[228,336],door:[192,382,10,32,-.50],
+    shore:'saffron',size:[448,480],radius:78,pivot:[220,410],base:[228,336],door:[192,382,10,32,-.50],
     mast:[137,26],bell:[127,128,.75],chimney:[62,204],
     // The tower cap, the two awnings of the terraces, the market awning,
     // the small shade beside the door and the roof of the west wing.
@@ -29,7 +32,7 @@ export const halls=[
     lamps:[[160,322],[219,350]],bright:90
   },
   {
-    shore:'fjord',size:[448,480],radius:78,pivot:[231,344],door:[283,397,10.75,31,.45],
+    shore:'fjord',size:[448,480],radius:78,pivot:[255,425],base:[231,344],door:[283,397,10.75,31,.45],
     mast:[91,18],bell:[88,138,.9],chimney:[196,83],
     // Teal shingles and green turf on dark timber: the hue tells the
     // roofs from the gables, dormer walls and chimneys. Shrubs, banners
@@ -44,7 +47,7 @@ export const halls=[
     lamps:[[255,374],[312,347]],bright:101
   },
   {
-    shore:'jade',size:[448,480],radius:78,pivot:[219,326],door:[181.5,363,9.25,25,-.46],
+    shore:'jade',size:[448,480],radius:78,pivot:[209,391],base:[219,326],door:[181.5,363,9.25,25,-.46],
     mast:[104,16],bell:[103,120,.85],chimney:[67,208],
     // Teal tiles on a hall of red timber and white plaster: the hue
     // tells the roofs from the gables, railings and ridge dragons. The
@@ -59,7 +62,7 @@ export const halls=[
     lanterns:[[173,120],[338,128],[155,175],[265,160],[355,180],[265,225],[115,286],[87,308],[237,345]],bright:92
   },
   {
-    shore:'celt',size:[448,480],radius:78,pivot:[242,353],door:[331,379,11.5,36,.50],arch:9,
+    shore:'celt',size:[448,480],radius:78,pivot:[303,407],base:[242,353],door:[331,379,11.5,36,.50],arch:9,
     // No pennant: the belfry's finial stands at the top of the cell.
     bell:[120,90,.6],chimney:[262,62],
     // Thatch on the belfry, the great round roof, the two porches and the
@@ -105,7 +108,13 @@ export function harbour(s,n,turf,window,smoke,pennant){
   const data=halls[s.culture??n]
   const [ox,oy]=data.pivot
   const p=([x,y])=>[(x-ox)*.5,(y-oy)*.5]
-  const fit=elevation(s,0,n,turf,window,smoke,'harbour/'+data.shore+'.png',
+  const shade=radius=>{
+    const middle=s.pivot
+    s.pivot=[middle[0]+data.base[0]-ox,middle[1]+data.base[1]-oy]
+    turf(radius)
+    s.pivot=middle
+  }
+  const fit=elevation(s,0,n,shade,window,smoke,'harbour/'+data.shore+'.png',
     {size:[368,384],radius:64,...data})
   if(s.rear)shopBack(s,fit.door,fit.width,n,fit.slope,'hall')
   for(const lantern of data.lamps??[]) lamp(s,...p(lantern),window)

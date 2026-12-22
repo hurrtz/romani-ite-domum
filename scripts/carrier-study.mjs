@@ -122,7 +122,7 @@ try{
   })
   save('neighbours',town)
   for(const [name,w,h,indices] of [
-    ['houses',480,480,[0,1,4,7]],['grove',320,320,[0,4,8,12]],['thickets',124,100,[0,4,8,12]],
+    ['houses',544,568,[0,1,4,7]],['grove',320,320,[0,4,8,12]],['thickets',124,100,[0,4,8,12]],
   ]){
     const sheet=new Sheet(w,h,indices.length,1),stamp=unpack(name)
     indices.forEach((frame,i)=>stamp(sheet,frame,i))

@@ -194,16 +194,16 @@ func _init() -> void:
 				var point := Vector2(mast.x,mast.y)+(cut.position-Pen.STANDARDS.PIVOT)/2
 				assert(outline.encloses(Rect2(point,cut.size/2)))
 	assert(poles.size()==Pen.STANDARDS.ROWS)
-	check_sheet(Pen.LAMPLIGHT,Vector2(240,240),Vector2(120,184))
+	check_sheet(Pen.LAMPLIGHT,Vector2(272,284),Vector2(152,228))
 	for culture in Pen.FACADES.size():
 		var sheet = Pen.FACADES[culture]
-		check_sheet(sheet,Vector2(240,240),Vector2(120,184))
+		check_sheet(sheet,Vector2(272,284),Vector2(152,228))
 		assert(sheet.DENSITY==2)
 		for i in Pen.TYPES.size():
 			# The places of the two buildings that are gone stay empty.
 			if not Pen.TYPES[i]:continue
 			var bounds := Frames.bounds(sheet,i)
-			var pivot := Vector2(120,144 if Pen.TYPES[i]=="sails" else 184)
+			var pivot := Vector2(152,188 if Pen.TYPES[i]=="sails" else 228)
 			var visible := Rect2(bounds.position/2-pivot,bounds.size/2)
 			assert(Pen.Measurements.BOUNDS[culture*Pen.TYPES.size()+i]==visible)
 	for culture in Pen.PEOPLE.size():

@@ -74,6 +74,8 @@ function bank(sheet,name,start,count,retired=[]) {
   for(const [i,{cut,image}] of slots.entries()){
     const {x,y,w,h}=cut
     const {u,v}=image
+    // Nine bits hold each number of a cut. The cell itself may be larger.
+    if(Math.max(x,y,w,h)>511)throw new Error(name+' frame '+i+' exceeds 511 pixels')
     const high=(x>>8)|((y>>8)<<1)|((w>>8)<<2)|((h>>8)<<3)
     const xywh=(h<<24)|((w&255)<<16)|((y&255)<<8)|(x&255)
     entries.push((v<<16)|(high<<12)|u,xywh)
@@ -100,7 +102,6 @@ export function pack(sheet,name,density=1,suffixes=[''],retired=[]) {
   const {w,h,cols,rows,pivot}=sheet
   // The ninth bit of each local measurement sits in the spare
   // nibble of the first origin coordinate. A gutter keeps cuts <512.
-  if(w>512||h>512)throw new Error('Atlas cell exceeds 512 on a side')
   const communities=suffixes===banks
   const count=cols*rows/(communities?drawn:suffixes.length)
   if(!Number.isInteger(count))throw new Error('Uneven atlas banks: '+name)

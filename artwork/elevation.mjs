@@ -214,7 +214,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
       if((pane&&light>bright)||(lamp&&light>118))s.exposed=2
       if(flame&&light>92)s.exposed=3
     }
-    if(Math.abs(dx)>=120||dy<=-184||dy>=56)throw Error('Clipped '+file+' at '+[dx,dy])
+    if(Math.abs(dx)>=s.pivot[0]*.5||dx>=(s.w-s.pivot[0])*.5||dy<=-s.pivot[1]*.5||dy>=(s.h-s.pivot[1])*.5)throw Error('Clipped '+file+' at '+[dx,dy])
     s.speck(dx,dy,scene.readUIntBE(i,3),opacity)
   }
   s.exposed=false
