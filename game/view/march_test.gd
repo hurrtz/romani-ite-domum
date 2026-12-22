@@ -41,7 +41,10 @@ func _init() -> void:
 					walk(sim.s,m)
 	print("Camera spread %.2f"%furthest)
 	print("Marching samples %d, largest move %.2f (on road %.2f), short separations %d" % [steps,peak,travel_peak,close])
-	assert(furthest < 90 and travel_peak < 2 and peak < 4)
+	# The bounds were set for 12 ticks per edge; one Settlers II pace
+	# covers an edge in fewer ticks, so a sample moves further.
+	var pace:=12./Party.TILE_TICKS
+	assert(furthest < 90 and travel_peak < 2*pace and peak < 4*pace)
 	assert(close==0 and steps>39000)
 	print("Maximum distance from path %.2f pixels"%widest)
 	assert(widest<9.5)
