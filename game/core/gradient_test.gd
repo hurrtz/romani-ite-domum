@@ -45,14 +45,15 @@ func run() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"shore")
 	var s:=sim.s
-	var high:=G.at(-3,-2)
-	var low:=G.at(-2,-1)
+	# The steepest link near the Hall that takes a road (probe): one
+	# Settlers II height step of 5 px or more.
+	var high:=G.at(-1,5)
+	var low:=G.at(-1,4)
 	# A road needs a flag at its start and two sections, so the steep link
 	# from high to low continues to a second flag one point further on.
 	assert(sim.add_flag(high)=="")
-	assert(sim.lay_road([high,low,G.at(-2,0)])=="")
-	# Relief allows at most MAX_STEP (9 px) per edge; this link is a full step.
-	assert(s.rise[high]>=s.rise[low]+Town.Relief.MAX_STEP)
+	assert(sim.lay_road([high,low,G.at(-2,3)])=="")
+	assert(s.rise[high]>=s.rise[low]+5)
 	s.tick=10
 	assert(Relay.stride(.32,5.)>Relay.stride(.32,6.))
 	assert(is_equal_approx(Relay.stride(.32,5.),.64))
@@ -63,7 +64,8 @@ func run() -> void:
 			sim.paths.clear()
 		var outward:float=sim.journey(low,high).time
 		var inward:float=sim.journey(high,low).time
-		assert(inward<G.time_cost(low,high,s.paving) and G.time_cost(low,high,s.paving)<outward)
+		# Settlers II slows a climb and gains nothing downhill (G.climb).
+		assert(is_equal_approx(inward,G.time_cost(low,high,s.paving)) and G.time_cost(low,high,s.paving)<outward)
 		for move in [1.,Town.Residents.PACE,1.7]:
 			var p:={"position":.1,"path":[low,high],"since":0}
 			var up:=Town.Residents.distance(s,p,1.,move)
