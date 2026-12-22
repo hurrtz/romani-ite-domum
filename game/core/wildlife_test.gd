@@ -80,6 +80,21 @@ func check_roaming() -> void:
 	Life.advance(s)
 	assert(s.wildlife.size()==1 and s.wildlife[0].home==den)
 	assert(s.dens[den]-s.tick>=Life.ticks(6000)-1)
+	# While an animal stands under the tree, the next one waits: two
+	# animals on one point would make the save unreadable.
+	var guest:Dictionary=s.wildlife[0]
+	guest.merge({"cell":den,"from":den,"next":s.tick+100},true)
+	s.dens[den]=s.tick
+	var herd:int=s.wildlife.size()
+	for i in 3:
+		s.tick+=1
+		Life.advance(s)
+		assert(s.wildlife.size()==herd and Life.valid(s))
+	guest.merge({"cell":G.HOME,"from":G.HOME,"next":s.tick+100},true)
+	s.tick+=1
+	Life.advance(s)
+	assert(s.wildlife.size()==herd+1 and s.wildlife.back().home==den and Life.valid(s))
+	s.wildlife.pop_back()
 	# An animal whose only way on crosses a road dies there; the carcass
 	# lies for 300 GF (noAnimal.cpp:268-320).
 	var a:Dictionary=s.wildlife[0]

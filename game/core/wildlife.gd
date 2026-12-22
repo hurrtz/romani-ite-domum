@@ -148,6 +148,8 @@ static func advance(s: Dictionary) -> void:
 		if s.land.get(den)!="tree":
 			s.dens.erase(den)
 			continue
+		# Two animals never share a point: wait until the tree is free.
+		if standing(s,den):continue
 		var key:=hash(Vector3i(s.seed,G.seed_key(den),s.tick))
 		s.dens[den]=s.tick+ticks(6000+posmod(key,2000))
 		if s.wildlife.size()<limit(s):
