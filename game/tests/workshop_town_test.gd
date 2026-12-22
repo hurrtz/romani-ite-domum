@@ -73,7 +73,8 @@ func _init() -> void:
 
 func trades(sim) -> void:
 	var s: Dictionary = sim.s
-	Layout.develop(sim,[[-4,6,"factor"],[-5,2,"store"]])
+	# The pastries on top of bread, ale and fodder take a further farm.
+	Layout.develop(sim,[[-4,6,"factor"],[-5,2,"store"],[6,6,"farm"]])
 	var warehouse: int = sim.of_kind("store")
 	var trading: int = sim.of_kind("factor")
 	var factor: Dictionary = s.sites[trading]

@@ -23,9 +23,7 @@ static func assembly_ticks(s:Dictionary,m:Dictionary) -> int:
 
 static func gate_ticks(b:Dictionary) -> int:
 	var rear:bool=b.get("facing",1)<0
-	match b.kind:
-		"citadel":return 42 if rear else 23
-		"fort":return 34 if rear else 18
+	if b.kind=="citadel":return 42 if rear else 23
 	return 27 if rear else 15
 
 static func status(m:Dictionary) -> String:

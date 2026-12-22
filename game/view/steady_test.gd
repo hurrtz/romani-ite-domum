@@ -2,9 +2,10 @@ extends "../tests/play_scene.gd"
 
 const Life=preload("life.gd")
 const FRAMES:=6
-# The fastest walk on a paved road, with the margin that lets a figure
-# reach its place, in pixels a step.
-const PACE:=25.2
+# The fastest anybody is drawn, in pixels a step: an ordinary walk covers
+# 19.2 along the road and up to 22 where the drawn path rounds a bend. A
+# figure that has fallen behind its place adds a fifth of its pace.
+const PACE:=26.5
 
 func site(sim,kind:String) -> void:
 	var best:=-1

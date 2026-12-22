@@ -32,6 +32,7 @@ func _init() -> void:
 	town.begin(144,"shore")
 	Modest.shrink(town,true)
 	var s:=town.s
+	var store:Dictionary=s.sites[G.HOME].stock.duplicate()
 	assert(town.build(site,"citadel")=="")
 	var b:Dictionary=s.sites[site]
 	b.stock=Sim.Book.COST.citadel.duplicate()
@@ -81,7 +82,7 @@ func _init() -> void:
 		assert(s.people[id].duty!="build")
 	assert(Shift.until(town,func():return not s.sites.has(site),5400))
 	for good in Sim.Book.COST.citadel:
-		assert(town.amount(G.HOME,good)==Sim.Book.COST.citadel[good])
+		assert(town.amount(G.HOME,good)==Sim.Book.COST.citadel[good]+store[good])
 	var times:=[]
 	# The well takes a small plot near the Hall with its own short street.
 	site=G.at(-1,2)

@@ -59,6 +59,7 @@ func run() -> void:
 	var town=game.Sim.new()
 	town.begin(144,"shore",0,{"size":1,"resources":0,"supplies":0})
 	Modest.shrink(town,true)
+	town.s.sites[G.HOME].stock.clear()
 	game.replace_game(town,Vector2.ZERO,1.3)
 	game.set_speed(0)
 	for action in [["board","lodge"],["board","forester"],["board","saw"],["log","quarry"],["log","lodge"]]:

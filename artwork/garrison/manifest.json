@@ -40,7 +40,7 @@
       "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "post-aur",
+      "piece": "fort-aur",
       "image": "12e57ecf-a832-4ead-8f80-d588b7437d31",
       "date": "2026-12-19",
       "seed": 99124,
@@ -49,7 +49,7 @@
       "method": "PixelLab Pro, redrawn taller, with a 4-pixel margin added above and below, from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "post-saffron",
+      "piece": "fort-saffron",
       "image": "d28f1491-22c9-48af-80c0-77cf9030d3af",
       "seed": 98027,
       "width": 176,
@@ -58,7 +58,7 @@
       "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "post-fjord",
+      "piece": "fort-fjord",
       "image": "79b4bb4b-84d2-4bac-9f6b-2b49b02e0e41",
       "seed": 98025,
       "width": 176,
@@ -67,7 +67,7 @@
       "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "post-jade",
+      "piece": "fort-jade",
       "image": "f923c5f8-19b5-42e0-9133-e3b2233d1e01",
       "seed": 98026,
       "width": 176,
@@ -81,42 +81,6 @@
           "purpose": "a full-height door"
         }
       ]
-    },
-    {
-      "piece": "fort-aur",
-      "image": "b93a9283-1f4b-56c6-9154-e441f44825f8",
-      "job": "d925983d-e161-4305-a2d1-6eec5235b021",
-      "date": "2026-12-19",
-      "seed": 93022,
-      "width": 300,
-      "height": 300
-    },
-    {
-      "piece": "fort-saffron",
-      "image": "78b73903-59cd-45d7-87d0-ccff09213622",
-      "seed": 95099,
-      "width": 308,
-      "height": 304,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "fort-fjord",
-      "image": "89f64e80-80e8-45cc-96a0-8b8ad26c138a",
-      "seed": 95097,
-      "width": 292,
-      "height": 292,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "fort-jade",
-      "image": "c95b8fa6-c06e-48cb-b8e9-0c5d53c24423",
-      "seed": 95098,
-      "width": 300,
-      "height": 300,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
       "piece": "barracks-aur",
@@ -236,7 +200,7 @@
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     },
     {
-      "piece": "post-celt",
+      "piece": "fort-celt",
       "image": "a8b50105-d367-4265-8aca-ad2257b6641f",
       "seed": 99326,
       "width": 216,
@@ -261,15 +225,6 @@
       "seed": 99323,
       "width": 356,
       "height": 356,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
-      "piece": "fort-celt",
-      "image": "f21c2cc9-8eeb-469f-9cd6-fec289bf84c2",
-      "seed": 99324,
-      "width": 316,
-      "height": 316,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     },
@@ -302,7 +257,7 @@
       "seed": 99504,
       "width": 300,
       "height": 264,
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 × 264 canvas",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 \u00d7 264 canvas",
       "used": false,
       "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
@@ -334,6 +289,51 @@
       "width": 356,
       "height": 264,
       "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced about its door as starting image (strength 300) with its own colours as palette, so that the code-drawn yard beside it stays within the common medium width; loose specks cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "post-aur",
+      "image": "09203bf3-5111-5b00-b4c8-7538763f19b8",
+      "seed": 71204,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
+    },
+    {
+      "piece": "post-saffron",
+      "image": "b4103e39-b508-57f8-b90f-4c5fa1376252",
+      "seed": 71221,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
+    },
+    {
+      "piece": "post-fjord",
+      "image": "ecc3e1dd-15f2-549f-888a-ccd473ba3001",
+      "seed": 71222,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
+    },
+    {
+      "piece": "post-jade",
+      "image": "45ce05eb-5e94-55fd-8a52-a0349f2cafb6",
+      "seed": 71223,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
+    },
+    {
+      "piece": "post-celt",
+      "image": "09f744f7-9998-570d-ad42-7d602cbdccdb",
+      "seed": 71224,
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
     }
   ]
 }

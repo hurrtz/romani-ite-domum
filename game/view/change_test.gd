@@ -27,12 +27,12 @@ func run() -> void:
 		sim.begin(144,"village",n)
 		var cell: int=-1
 		# Military buildings stand at least four edges from the Hall.
-		for plot in G.near(G.HOME,6.):
-			if sim.can_build(plot,"fort",true,G.STEPS[n]):continue
+		for plot in G.near(G.HOME,10.):
+			if sim.can_build(plot,"citadel",true,G.STEPS[n]):continue
 			cell=plot
 			break
 		assert(cell!=-1)
-		assert(sim.build(cell,"fort",true,G.STEPS[n])=="")
+		assert(sim.build(cell,"citadel",true,G.STEPS[n])=="")
 		var site:Dictionary=sim.s.sites[cell]
 		site.ready=true
 		site.beds=3
@@ -70,8 +70,8 @@ func run() -> void:
 		assert(Guard.positions(Guard.roster(sim.s,cell))=={3:0,1:1,2:2})
 		assert(Guard.valid(sim.s) and not sim.s.guards[0].has("stand"))
 		var relief:Dictionary=sim.s.guards[3]
-		# A Settlers II fort has six places: 6 is past the end.
-		for bad in [-1,1,2,6,0.0,true]:
+		# A Settlers II fortress has nine places: 9 is past the end.
+		for bad in [-1,1,2,9,0.0,true]:
 			relief.stand=bad
 			assert(not Guard.valid(sim.s))
 		relief.stand=0

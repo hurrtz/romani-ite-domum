@@ -102,17 +102,15 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 # Upper sentries stand on the wall platforms. Keep a space at the gate
 # for arriving guards. Settlers II soldiers wait inside: show as many as
 # the walls have beats for (2/3/6/9 beds) and keep the rest indoors.
-const SHOWN := {"picket":1,"post":2,"fort":6,"citadel":7}
+const SHOWN := {"picket":1,"post":2,"fort":2,"citadel":7}
 const WALLS = Pen.Measurements.WALLS
 const RAMPARTS = preload("../art/ramparts_atlas.gd")
 const LEVELS := [2,3,6]
 
 # Follow the two faces of the bastion. Leave a gap between adjacent
 # beats and keep the sally port clear, including on the reflected slope.
-static func front(kind:String,x:float) -> Vector2:
-	var high:=47. if kind=="citadel" else 40.
-	var corner:=-11. if kind=="citadel" else -6.
-	return Vector2(x,high-.48*absf(x-corner))
+static func front(x:float) -> Vector2:
+	return Vector2(x,47.-.48*absf(x+11.))
 
 # On the equilateral lattice the flag of a lower diagonal stands only
 # 42 pixels out, against the front walls. Keep both turns of a patrol out
@@ -141,7 +139,7 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 	if kind=="picket":
 		var walk:=clear(Vector2(-24,17),Vector2(23,18),toward)
 		return Rounds.between(walk[0],walk[1],t,rest,3. if central else 8.,stride)
-	if kind=="post":
+	if kind in ["post","fort"]:
 		var side:=1 if seat else -1
 		var walk:=clear(Vector2(13*side,26),Vector2(32*side,17),toward)
 		return Rounds.between(walk[0],walk[1],t,rest,0.,stride)
@@ -157,7 +155,7 @@ static func patrol(kind:String,seat:int,t:float,n:=0,facing:=1,stride:=0.) -> Di
 		return Rounds.between(apron[0],apron[1],t,rest,0.,stride)
 	var x:float={0:-23,1:20 if central else 7,4:-45,5:45}[seat]
 	var span:=8. if seat>3 else 7.
-	var beat:=clear(front(kind,x-span)*axis,front(kind,x+span)*axis,toward)
+	var beat:=clear(front(x-span)*axis,front(x+span)*axis,toward)
 	return Rounds.between(beat[0],beat[1],t,rest,0.,stride)
 
 # On the way round a large keep, clear the gatehouse and go around
@@ -173,15 +171,14 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 	var x:=station.x*axis.x
 	if Lens.side(b.facing)<0:
 		# The rear entrance is to the left of the central keep.
-		var edge:=-83. if b.kind=="citadel" else -73.
-		path.append(p+Vector2(edge,-9)*axis)
-		path.append(p+Vector2(edge,11)*axis)
-		if x>=-40.:path.append(p+front(b.kind,-40)*axis)
-		if x>=0: path.append(p+front(b.kind,-9)*axis)
+		path.append(p+Vector2(-83,-9)*axis)
+		path.append(p+Vector2(-83,11)*axis)
+		if x>=-40.:path.append(p+front(-40)*axis)
+		if x>=0: path.append(p+front(-9)*axis)
 	else:
 		path.append(p+Vector2(37,21)*axis)
-		if x<16:path.append(p+front(b.kind,18)*axis)
-		if x< -11:path.append(p+front(b.kind,-9)*axis)
+		if x<16:path.append(p+front(18)*axis)
+		if x< -11:path.append(p+front(-9)*axis)
 	return path+PackedVector2Array([p+station])
 
 # A guard counts for the border on arrival, ducks inside, then comes
@@ -244,7 +241,7 @@ static func posts(on,objects:Array,p:Vector2,b:Dictionary,guards:Array) -> void:
 	var posted:=[]
 	objects.append([layer,"watch",p,b,posted,guards.size()])
 	if guards.is_empty():return
-	var depth:=51 if b.kind=="citadel" else (44 if b.kind=="fort" else 30)
+	var depth:=51 if b.kind=="citadel" else 30
 	var cell: int = guards.front().station
 	var placard:=p+Vector2(0,depth)
 	objects.append([maxf(layer,placard.y+4),"roster",placard,b.kind,guards.size(),cell])

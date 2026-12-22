@@ -35,7 +35,10 @@ func _init() -> void:
 			# the wall G.side assigns, the front one at the first bearing.
 			var wall:=G.wall(G.side(s.sites[cell].facing,turn))
 			var vertical:=front.y if absf(front.y)>.01 else wall.y
-			assert(gate.y<0 if vertical<0 else gate.y>=0,str([cell,turn,front,gate]))
+			# The Hall's door is above the middle of its plot, on the side of
+			# the flag, and its steps lead down to it.
+			if s.sites[cell].kind=="hall" and vertical>=0:assert(gate.y<0 and gate.x*wall.x>0,str([cell,turn,front,gate]))
+			else:assert(gate.y<0 if vertical<0 else gate.y>=0,str([cell,turn,front,gate]))
 		for p in s.people.values():
 			if p.duty in ["shop","build"]:
 				walks+=1

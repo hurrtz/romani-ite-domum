@@ -132,7 +132,7 @@ static func claim(town, target: int) -> bool:
 				site=cell
 				kind=k
 			break
-	if site<0:return false
+	if site<0:return manned(town)
 	Shift.reach(town,site)
 	assert(town.build(site,kind)=="")
 	var b:Dictionary=town.s.sites[site]
@@ -150,6 +150,21 @@ static func claim(town, target: int) -> bool:
 		assert(why=="",why)
 	return ok
 
+# No plot is free for another garrison. Finish the ones on order first:
+# each brings new land once its first soldier moves in.
+static func manned(town) -> bool:
+	var waiting:=[]
+	for cell in town.s.sites:
+		if town.Book.GARRISONS.has(town.s.sites[cell].kind) and town.Garrison.roster(town.s,cell).is_empty():waiting.append(cell)
+	if waiting.is_empty():return false
+	for cell in waiting:town.s.sites[cell].priority=true
+	var ok:=Shift.until(town,func():
+		steward(town)
+		return waiting.any(func(cell):return not town.Garrison.roster(town.s,cell).is_empty())
+	,6000)
+	for cell in waiting:town.s.sites[cell].priority=false
+	return ok
+
 static func develop(town, lots: Array) -> void:
 	var placed:Dictionary=town.get_meta("lots",{})
 	for row in lots:
@@ -161,13 +176,18 @@ static func develop(town, lots: Array) -> void:
 			town.advance()
 		# An optional fourth entry names the door's side.
 		var facing:int=row[3] if row.size()>3 else 0
-		var cell:=choose(town,row[2],target,facing)
+		var kind:String=row[2]
+		var cell:=choose(town,kind,target,facing)
 		while cell<0:
-			assert(claim(town,target),"No room for %s near %s, %s" % [row[2],G.offset(target),str(town.s.sites.values().filter(func(b):return not b.ready))])
-			cell=choose(town,row[2],target,facing)
+			if not claim(town,target):
+				# No large plot is left and no more land to claim: a player
+				# makes do with a watchtower.
+				assert(kind=="citadel","No room for %s near %s, %s" % [kind,G.offset(target),str(town.s.sites.values().filter(func(b):return not b.ready))])
+				kind="fort"
+			cell=choose(town,kind,target,facing)
 		entrance(town,cell)
-		var why: String = town.build(cell,row[2],true,facing)
-		assert(why.is_empty(),"Cannot build %s at %s, %s" % [row[2],G.offset(cell),why])
+		var why: String = town.build(cell,kind,true,facing)
+		assert(why.is_empty(),"Cannot build %s at %s, %s" % [kind,G.offset(cell),why])
 		placed[Vector2i(row[0],row[1])]=cell
 	town.set_meta("lots",placed)
 

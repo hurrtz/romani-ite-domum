@@ -17,10 +17,10 @@ const Size=Plans.Size
 # were drawn for the earlier volume classes (three sections medium, six
 # large; the tall or costly towers and halls medium). Check each picture
 # against the class it was drawn for.
-const DRAWN_MEDIUM:=["light","yard","pavilion","chartroom"]
+const DRAWN_MEDIUM:=["light","yard","pavilion","chartroom","fort"]
 static func drawn(kind:String) -> int:
 	if kind=="hall" or kind in Book.CIVIC:return Size.SPECIAL
-	if kind in ["house","mine","copperpit"] or not Plans.PLANS.has(kind):return Size.SMALL
+	if kind in ["house","mine","copperpit","post"] or not Plans.PLANS.has(kind):return Size.SMALL
 	if kind in DRAWN_MEDIUM:return Size.MEDIUM
 	var volume:int=Plans.PLANS[kind][0]
 	return Size.LARGE if volume>=6 else (Size.MEDIUM if volume>=3 else Size.SMALL)
@@ -41,8 +41,8 @@ func check(kind:String,culture:int,side:int) -> void:
 				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
 		Size.MEDIUM:
 			assert(area>=7500 and size.x<=148 and size.y<=190,detail)
-			if kind=="post":
-				assert(size.y>Pen.silhouette("picket",culture,side).size.y*1.25,detail)
+			if kind=="fort":
+				assert(size.y>Pen.silhouette("post",culture,side).size.y*1.25,detail)
 				assert(size.y<hall.y and size.x<hall.x*.55,detail)
 		Size.LARGE:
 			assert(size.x>=115 and size.y>=110 and area>=13000,detail)

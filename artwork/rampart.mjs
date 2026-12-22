@@ -8,12 +8,12 @@ import {cultures} from './identity.mjs'
 // wall below in either season. A reversed door leaves these walls intact.
 export class Ramparts{
   constructor(){
-    this.canvas=new Sheet(56,44,5,2*cultures,[28,28])
+    this.canvas=new Sheet(56,44,3,2*cultures,[28,28])
     this.walls={}
     this.count=0
   }
   collect(s,n,stride,castles){
-    for(const [kind,id] of [['fort',36],['citadel',37]]){
+    for(const [kind,id] of [['citadel',37]]){
       const home=castles[kind][n]
       const row=[]
       for(const [x,y,lip] of home.watch){

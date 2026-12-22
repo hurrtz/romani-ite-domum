@@ -3,7 +3,6 @@ import {scales,everyone} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
 // A palisade and a shield distinguish the outlying picket from a home.
-// Give the watch post its own bell lights and a signal above the roof.
 const picket=[
   {
     pivot:[101,149],door:[145,175,4.75,19,.49],masts:[[78,60]],
@@ -22,31 +21,11 @@ const picket=[
   }
 ]
 
-const post=[
-  {
-    pivot:[118,232],door:[166,259,5.75,17.5,0.47],masts:[[119,29]],
-    roof:[[48,56,156,3,200,56,126,95,100,58]],
-    glass:[[93,145,4,8,0.46],[160,143,4,8,-0.5],[93,189,3,6,0.47],[162,188,3,8,-0.47]]
-  },{
-    pivot:[115,212],door:[160,236,4.75,18,.5],masts:[[127,23]],
-    roof:[[83,43,107,39,127,21,144,36,168,45,152,58,125,65,108,61],
-      [70,73,125,95,181,70,181,90,126,119,68,93]],
-    glass:[[97,132,4,7,.5],[156,132,4,7,-.5]]
-  },{
-    pivot:[114,214],door:[158,239,5.75,16,.45],masts:[[157,20]],
-    roof:[[100,54,157,20,190,75,131,105]],
-    glass:[[84,137,3,8,.5],[101,152,3,6,.44],[155,152,3,6,-.5]]
-  },{
-    pivot:[116,229],door:[161,254,5.75,16,.46],masts:[[154,17]],
-    roof:[[52,51,60,58,80,58,108,47,129,84,88,83,62,68],
-      [103,42,155,17,175,49,204,49,172,78,126,96]],
-    glass:[[81,140,2,6,.5],[100,153,4,5,.5],[117,161,2,5,.5],
-      [136,161,2,5,-.5],[156,151,4,6,-.5],[175,142,2,6,-.5]],
-    lanterns:[[59,74],[127,107],[195,74]]
-  }
-]
+// Both take every measurement from measures.json: the guardhouse, a small
+// stone house with a turret, and the tall watchtower.
+const post=Array.from({length:4},()=>({}))
+const towers=Array.from({length:4},()=>({}))
 
-for(const home of post)home.scale=[1.29,home===post[3]?1.49:1.55]
 for(const home of picket)home.scale=[1.24,1.36]
 
 const barracks=[
@@ -101,39 +80,6 @@ const stores=[
 
 // Mounts use native coordinates at the guards' feet. The third number
 // is the height of the nearest central merlon above the platform.
-const forts=[
-  {
-    pivot:[146,188],door:[194,212,7,18,0.48],arch:5,masts:[[104,62]],
-    watch:[[150,172,8],[226,132,6]],
-    roof:[[79,102,103,61,143,79,121,123],[146,84,169,99,153,104]],
-    glass:[[100,127,2,5,0.45],[135,128,2,5,-0.46],[153,119,2,4,-0.4],
-      [72,164,2,6,0.4],[97,178,2,6,0.5],[135,191,2,5,0.5],[164,190,2,5,-0.5],[234,157,2,5,-0.5]]
-  },{
-    size:[308,304],
-    pivot:[162,202],door:[210,226,6.8,22,.49],masts:[[161,67]],
-    watch:[[54,112,8],[258,112,8]],
-    roof:[[108,45,169,16,190,45,147,60,130,38],
-      [107,97,135,90,161,65,191,85,214,92,158,115]],
-    lanterns:[[179,197],[241,166]],glass:[[72,165,2,5,-.5],[253,188,2,5,.44]]
-  },{
-    size:[292,292],
-    pivot:[152,181],door:[200,205,8,19,.49],masts:[[165,33]],
-    watch:[[56,121,8],[236,119,8]],
-    roof:[[94,85,125,58,170,35,194,81,138,103],[95,83,121,52,131,64,111,79]],
-    glass:[[42,140,2,6,.48],[81,177,2,7,.46],[107,190,2,6,.46],
-      [132,183,2,6,.46],[161,183,2,6,-.45],[251,141,2,6,-.45]]
-  },{
-    pivot:[162,201],door:[210,225,9.25,24,.47],arch:5,masts:[[151,28]],
-    watch:[[56,129,9],[248,131,9]],
-    roof:[[117,49,126,53,141,48,153,25,186,41,194,69,166,82,125,68],
-      [179,43,207,55,218,49,209,71,172,80],
-      [102,84,110,89,136,82,173,100,193,85,232,87,199,112,171,129,137,118]],
-    glass:[[39,157,2,6,.45],[135,208,2,6,.45],[167,205,2,6,-.47],[261,157,2,6,-.47],
-      [142,85,3,6,.48],[154,90,3,7,.48],[185,87,3,6,-.47]],
-    lanterns:[[126,71],[210,74]]
-  }
-]
-
 const citadels=[
   {
     pivot:[177,229],door:[223,252,7,22,0.44],arch:6,masts:[[188,32]],
@@ -170,7 +116,7 @@ const citadels=[
 ]
 
 for(const home of barracks)home.scale=[1.06,1.34]
-for(const home of [...picket,...post,...barracks,...forts,...citadels,...stores]){
+for(const home of [...picket,...post,...towers,...barracks,...citadels,...stores]){
   home.back=arrowslits
   for(const [x,y,lip] of home.watch??[]){
     // Only the open part of the platform holds snow. Keep the merlon faces bare.
@@ -207,7 +153,7 @@ export function torch(s,home,window,sides=[-1,1]){
   }
 }
 
-export const castles={fort:everyone('fort',forts),citadel:everyone('citadel',citadels)}
+export const castles={citadel:everyone('citadel',citadels)}
 
 const range=measured('barracks',barracks).map(home=>proportion('barracks',home))
 export const aim=range.map(home=>local(home,home.target))
@@ -216,11 +162,12 @@ export const targets=points(range,'target')
 export function watch(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'garrison')
   place(62,'picket',[224,236],40,picket)
-  place(12,'post',[252,300],42,post)
+  const guardhouse=place(12,'post',[200,200],42,post)
+  // One lamp beside the door; the other side holds the spears.
+  torch(s.frame(12),guardhouse,window,[1])
   place(35,'barracks',[276,264],55,barracks)
-  const fort=place(36,'fort',[300,300],61,forts)
+  place(36,'fort',[252,300],42,towers)
   const citadel=place(37,'citadel',[340,340],69,citadels)
-  if(n!==1)torch(s.frame(36),fort,window)
   torch(s.frame(37),citadel,window)
   place(63,'quartermaster',[264,258],51,stores)
 }

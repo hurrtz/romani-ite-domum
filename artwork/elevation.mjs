@@ -79,7 +79,7 @@ export function scales(home){
 const mass={
   cordwainer:.74,bowyer:.74,sandpit:.71,claypit:.71,house:.84,pier:.75,well:.78,
   kiln:.79,mine:.79,pan:.78,apiary:.78,picket:.78,copperpit:.70,reedbed:.72,dyeplot:.72,
-  post:.70,brew:.84,inn:.84,loom:.84,wharf:.84,yard:.84
+  post:.78,fort:.78,brew:.84,inn:.84,loom:.84,wharf:.84,yard:.84
 }
 export function proportion(kind,home){
   if(!(kind in mass))return home
