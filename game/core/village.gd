@@ -43,7 +43,6 @@ const Book = preload("catalog.gd")
 const HALL_RADIUS := G.HALL_RADIUS
 # Every further landing claims like an RttR harbour (MilitaryConsts.h:52).
 const LANDING_RADIUS := 8
-const POST_RADIUS := Book.GARRISONS.post.reach
 # RttR refuses a military building with another one within four points.
 const SPACING := 4
 

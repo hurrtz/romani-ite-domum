@@ -128,10 +128,6 @@ const quarry=[
   }
 ]
 
-// The crane jibs stay in the house. Leave the space below each
-// pulley clear for a working line, a sling and one full-size block.
-export const pulleys=everyone('quarry',quarry).map(q=>local(q,q.pulley))
-
 // A continuous roof and a working double door at the end of each barn.
 const farm=[
   {

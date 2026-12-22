@@ -2,7 +2,7 @@ import {harbour,halls,outline} from './harbour.mjs'
 import {monuments,civicFrames} from './monuments.mjs'
 import {frontier,frontierNames} from './frontier.mjs'
 import {businesses,district} from './district.mjs'
-import {village,pulleys} from './village.mjs'
+import {village} from './village.mjs'
 import {shore,windmills,ovens,boards} from './shoreline.mjs'
 import {Ramparts} from './rampart.mjs'
 import {aprons} from './aprons.mjs'
@@ -372,7 +372,6 @@ writeFileSync('game/art/sockets.gd',
   'const FORGES := '+forges+'\n'+
   'const OVENS := '+ovens+'\n'+
   'const WINDMILLS := '+windmills+'\n'+
-  'const PULLEYS := ['+pulleys.map(p=>'Vector2('+p.join(', ')+')').join(', ')+']\n'+
   'const HALLS := '+JSON.stringify(masks)+'\n\n'+
   'const BELLS := ['+belfries.join(', ')+']\nconst BELL_SCALE := ['+halls.map(h=>h.bell[2]).join(', ')+']\n\n'+entrances.save()+'\n'+standards.save()+'\n'+lamps.save()+'\n'+locations('WINDOWS',sockets)+'\n'+locations('FLUES',flames)+'\nconst HEIGHTS := [\n'+
   heights.map(row=>'\t['+row.join(', ')+'],').join('\n')+'\n]\n\n'+

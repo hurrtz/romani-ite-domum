@@ -17,7 +17,6 @@ const DESCRIPTIONS := [
 	"Faster farming, weaving and water drawing.",
 	"Faster cattle farming, brewing and stonecutting."
 ]
-const ACCENTS := ["d25b32","6065c3","33878b","c53645","4f8a3c"]
 const GIVEN := [
 	["Livia","Gaius","Neria","Titus","Lucia","Marus","Vita","Cato","Olia","Felix","Sila","Remo"],
 	["Awa","Moussa","Binta","Idris","Nana","Sékou","Fanta","Malik","Aminata","Yaro","Mari","Issa"],

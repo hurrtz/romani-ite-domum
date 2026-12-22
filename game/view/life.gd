@@ -598,10 +598,7 @@ func _draw() -> void:
 				staff.cell=-1
 			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
 			"ferry":Errands.Ferries.draw(self,obj,elapsed)
-			"boat","skylark","skiff":
-				if obj[1]=="skiff" and Activity.embarked(obj[6]):
-					staff.mark(obj[7],1,Fleet.fisher(obj,elapsed))
-				Fleet.draw(self,obj,elapsed)
+			"boat","skylark":Fleet.draw(self,obj,elapsed)
 			"landmark":
 				Visits.place(self,obj[2],obj[3],obj[4])
 				if obj[3].has("battery") and obj[3].resolved<0:Onager.yard(self,obj[4],obj[2],true)

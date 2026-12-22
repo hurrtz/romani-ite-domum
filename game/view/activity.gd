@@ -132,11 +132,6 @@ static func rod(on,act:Dictionary,side:int) -> void:
 		var bob:=sin(act.time*7.)*1.
 		on.draw_rect(Rect2((end+Vector2(-1,bob+(2. if bite else 0.))).round(),Vector2(2,2)),Color("c8433a"))
 
-static func embarked(phase: float) -> bool:
-	# Round at animation boundaries so the pier and boat always agree.
-	var hundredths := snappedf(phase*100.0,0.0001)
-	return hundredths>10.0 and hundredths<90.0
-
 static func harbour(town) -> Dictionary:
 	return Berths.survey(town.s,Lens.turn).lanes
 

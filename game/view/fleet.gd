@@ -10,21 +10,6 @@ const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
 enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK, REEL, LIGHT_HULL }
-const CAST_START := .35
-const CAST_END := .66
-const CATCH := int(Activity.Book.RECIPES.pier.units)
-
-# Each catch has sixteen poses, from the first cast to the full basket.
-static func fishing(phase: float) -> int:
-	var landed := clampf((phase-CAST_START)/(CAST_END-CAST_START),0,1)*CATCH
-	return floori(landed*16+.00001)
-
-
-static func jetty(on: Node2D, route: PackedVector2Array) -> void:
-	# The walk to the jetty may start on the opposite side of the
-	# building. Only the last edge of that walk lies over the water.
-	span(on,route[-2],route[-1])
-
 static func span(on: Node2D, a:Vector2, b:Vector2) -> void:
 	var axis := (b-a)*Vector2(1,2)
 	var across := axis.normalized().orthogonal()*Vector2(12,6)
@@ -51,24 +36,6 @@ static func span(on: Node2D, a:Vector2, b:Vector2) -> void:
 				on.draw_rect(Rect2(base-Vector2(2,6),Vector2(5,15)),edge)
 				on.draw_rect(Rect2(base-Vector2(1,5),Vector2(2,12)),Color("855139"))
 				on.draw_rect(Rect2(base-Vector2(1,5),Vector2(3,2)),light)
-
-static func skiff(town, cell: int, elapsed: float, route: PackedVector2Array, alpha: float) -> Array:
-	var b: Dictionary = town.s.sites[cell]
-	var phase: float = b.progress if town.Assignments.ready(b) else 0.0
-	if town.producing(cell):
-		phase += town.STEP*town.rate(b.kind)*alpha
-	phase = clampf(phase/town.work_seconds(b),0.0,1.0)
-	var distance := smoothstep(0.10,0.36,phase)-smoothstep(0.66,0.90,phase)
-	var moving := Activity.embarked(phase)
-	var stage := Stage.SKIFF if moving else Stage.MOORED
-	if phase >= CAST_START and phase <= CAST_END:
-		stage = Stage.CAST
-	var heading := route[1].normalized()
-	var p := route[0]+route[1]*distance
-	p += Vector2(sin(elapsed*1.6),cos(elapsed*2.7)*1.5)
-	var velocity := sin(PI*distance) if town.producing(cell) else 0.0
-	# Back water on the way home, keeping the berth on the same side.
-	return [p.y,"skiff",p,stage,heading,velocity,phase]
 
 static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, movement: float, alpha: float) -> void:
 	var across := axis.orthogonal()
@@ -122,17 +89,6 @@ static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 		var strength := alpha*(1-j/17.0)*.36
 		var src := Rect2(origin+row.position-cut.position,row.size)
 		on.draw_texture_rect_region(art,area,src,Color(.53,.86,.96,strength))
-
-# Mirror the seated position in artwork/fishing.mjs. Its thwart sits
-# fourteen units aft, two to starboard and seven above the waterline.
-static func fisher(vessel: Array, clock: float) -> Vector2:
-	var p: Vector2 = vessel[2]
-	var axis: Vector2 = vessel[4]
-	var aft:=Vector2(-14,2).rotated(.5 if axis.y>=0 else -.5)
-	var seat:=Vector2(aft.x,aft.y*.49-7.0).round()
-	if axis.x<0:seat.x*=-1
-	var rock:=sin(clock*1.8+p.x*.018)*.027
-	return p.round()+seat.rotated(rock)
 
 static func bearing(culture:int,axis:Vector2) -> int:
 	return (culture*2+int(axis.y>=0))*BUILD.PER_BANK
@@ -210,13 +166,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var down := int(axis.y>=0)
 	var frame := int(clock*6)%8
 	if stage==Stage.SKIFF:
-		frame=posmod(floori(clock*32.)*(1 if obj[6]<CAST_START else -1),8)
-	var landing := fishing(obj[6]) if small else 0
-	if stage==Stage.CAST:
-		var action := mini(landing,CATCH*16-1)%16
-		frame = action%8
-		if action>=8:
-			stage = Stage.REEL
+		frame=posmod(floori(clock*32.),8)
 	var row := stage*2+down
 	var sheet = FLEETS[on.model.s.culture]
 	var index := row*8+frame
@@ -243,15 +193,6 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var rock := roll(p,t,bounce)
 	Pen.Frames.transform(on,p.round(),rock,face)
 	Pen.Frames.draw(on,sheet,index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
-	if stage in [Stage.CAST,Stage.REEL] and landing%16 in [3,4,5,6,7,8,9,10,11]:
-		var hook := Vector2(24,15) if down else Vector2(39,-2)
-		for j in 2:
-			var radius := fmod(t*5.0+j*4,8.0)
-			on.draw_arc(hook,radius+1,0,TAU,16,Color(FOAM,0.8-radius*.09),1.2)
-	if small and Activity.embarked(obj[6]):
-		var basket := Vector2(11,-12) if down else Vector2(12,-18)
-		for i in landing>>4:
-			Pen.parcel(on,"fish",basket+Vector2(-1+2*i,-2*i))
 	Pen.Frames.transform(on,Vector2.ZERO)
 	if not small:
 		for i in obj[8].size():crate(on,obj[8][i],deck(obj,i,t),alpha)
