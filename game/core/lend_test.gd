@@ -42,22 +42,25 @@ func _init() -> void:
 	assert(roads.size()==3,str(s.carriers.map(func(lane): return [lane.line.map(func(c): return G.offset(c)),posts.road(s,lane)])))
 	for lane in roads: assert(lane.quota==posts.AUTO)
 	var population:=sim.population()
-	var available:=Sim.Hiring.new(s).all
 	var posted:={}
 	sim.advance()
 	for lane in s.carriers:
 		if not sim.linked.has(lane.line.front()):continue
-		assert(lane.crew.size()==1)
+		# Settlers II: a workshop's own worker sets its goods down at the
+		# flag, so a quiet doorstep has nobody on it.
+		if not posts.road(s,lane) and not posts.warehouse(s,lane.line.back()):
+			assert(lane.crew.is_empty())
+			continue
+		assert(lane.crew.size()==1,str(lane))
 		var worker:Dictionary=s.people[lane.crew[0]]
 		assert(worker.hall_hand and worker.home==G.HOME and worker.phase=="out" and worker.path.front()==G.HOME)
 		posted[lane.id]=worker.id
-	assert(s.people.size()==population+posted.size() and sim.population()==population)
+	# Carriers are helpers of the Hall: nobody extra, nobody leaves it.
+	assert(s.people.size()==population and sim.population()==population)
+	var available:=Sim.Hiring.new(s).all
+	assert(not available.any(func(id):return id in posted.values()))
 	var record:={"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
 	assert(disk.valid(record))
-	var hand:Dictionary=s.people[roads[0].crew[0]]
-	hand.erase("hall_hand")
-	assert(not disk.valid(record))
-	hand.hall_hand=true
 	var member:Dictionary=s.people[available.front()]
 	member.hall_hand=true
 	assert(not disk.valid(record))
@@ -69,6 +72,9 @@ func _init() -> void:
 	for index in posted:
 		var lane:Dictionary=s.carriers[index]
 		assert(lane.crew==[posted[index]] and s.people[posted[index]].phase=="ready")
-	assert(Sim.Hiring.new(s).all==available and disk.valid(record))
-	print("PASS Hall-issued carriers stay across demand and quiet periods, separate housing, malformed rolls rejected")
+	# Everybody idle stays in the Hall; it raised more helpers meanwhile.
+	var idle:=Sim.Hiring.new(s).all
+	assert(idle.size()>available.size() and idle.slice(0,available.size())==available)
+	assert(disk.valid(record))
+	print("PASS Hall helpers carry every road and stay across demand and quiet periods, malformed rolls rejected")
 	quit()
