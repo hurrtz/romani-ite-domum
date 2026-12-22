@@ -18,8 +18,10 @@ func _init() -> void:
 			ready += 1
 	print("After %.1f minutes  ·  %d buildings  ·  %d sites  ·  %d road sections  ·  %d deliveries  ·  %d paved roads" % [
 		town.s.tick/600.0,ready,town.s.sites.size()-ready,town.s.carriers.size(),town.s.deliveries,town.s.paving.size()])
-	assert(ready >= 45 and town.s.carriers.size() >= 40)
-	assert(town.s.paving.size() >= 20 and town.s.deliveries > 1500)
+	# Settlers II claims, plot sizes and garrisons leave room for fewer
+	# buildings than the former rules (25 and 13 paved roads at 43.9 min).
+	assert(ready >= 24 and town.s.carriers.size() >= 40)
+	assert(town.s.paving.size() >= 12 and town.s.deliveries > 1500)
 	assert(town.s.history.size() == 36)
 	var snapshot := {"state":race.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0,"version":Saves.VERSION}
 	assert(Saves.new().valid(snapshot))
