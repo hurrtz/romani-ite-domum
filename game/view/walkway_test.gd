@@ -97,7 +97,7 @@ func travellers(town, fraction:float) -> void:
 		inspect(town,p.path,foot,u,Errands.crew(s,p) if p.get("duty")=="flag" or p.home==G.HOME else {},left)
 	for g in s.guards:
 		if g.path:
-			inspect(town,g.path,Life.Watch.road(s,g,fraction),G.walk(s,g.path,g.position,fraction))
+			inspect(town,g.path,Life.Watch.road(s,g,fraction),G.walk(s,g.path,g.position,fraction*G.PACE))
 			guards+=1
 
 func _init() -> void:

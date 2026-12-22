@@ -40,8 +40,9 @@ func run() -> void:
 				for g in town.s.guards:
 					if g.path.is_empty():
 						continue
-					for j in 6:
-						var p:=Watch.road(town.s,g,float(j)/6.0)
+					# A tick is 0.3 seconds: 18 frames at 60 Hz.
+					for j in 18:
+						var p:=Watch.road(town.s,g,float(j)/18.0)
 						if poses.has(g.id):
 							var a:Vector2=poses[g.id]
 							peak=maxf(peak,p.distance_to(a))
@@ -66,7 +67,8 @@ func run() -> void:
 			await frame(name+"-stood")
 			if kind=="fort":
 				assert(Guard.set_staff(town,cell,2)=="")
-				for i in 4:town.advance()
+				# At the Settlers II pace the first leaves the gate in a tick.
+				town.advance()
 				assert(Doors.visit(town,cell,0,gate)==1.0)
 				await frame(name+"-relief")
 			else:

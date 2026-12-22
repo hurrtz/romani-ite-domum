@@ -27,10 +27,10 @@ func _init() -> void:
 			var span:=distance*8./changes
 			assert(span>=36. and span<=40.,str([direction,bearing,span]))
 	var rate:=preload("../island.gd").GAME_SECONDS_PER_SECOND
-	# An edge is 64 ground pixels on the equilateral lattice (90.5 on the
-	# former square one), so the same pace covers fewer pixels.
-	var speed:=G.EDGE*1.6*Sim.Relay.SPEED*rate/(10.*sim.STEP)
-	assert(absf(speed-46.2)<.3,str(speed))
+	# Settlers II: a flat edge (64 ground pixels) costs 10 and a carrier
+	# covers it in one wall second at normal speed.
+	var speed:=G.EDGE*Sim.Relay.SPEED*rate/(10.*sim.STEP)
+	assert(absf(speed-G.EDGE)<.01,str(speed))
 	for culture in Life.Pen.PEOPLE.size():
 		sim.s.culture=culture
 		for slot in Life.Pen.PORTERS.size():
@@ -58,6 +58,7 @@ func _init() -> void:
 						prior=pose
 						assert(pose==Life.Haul.Way.beat(path,hand.position,direction<0,expected))
 					assert(changes==roundi(ground*8./expected),str([culture,slot,direction,bearing,changes]))
-	assert(Sim.Residents.PACE<=1.24 and Sim.Relay.SPEED<=1.37)
-	print("PASS study speed and fitted strides on the ground through both turns in all four bearings")
+	# One pace for everybody, carriers and residents alike.
+	assert(Sim.Residents.PACE==G.PACE and Sim.Relay.SPEED==G.PACE)
+	print("PASS one Settlers II speed and fitted strides on the ground through both turns in all four bearings")
 	quit()

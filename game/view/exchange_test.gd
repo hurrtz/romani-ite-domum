@@ -41,12 +41,12 @@ func run() -> void:
 			assert(Shift.until(sim,func():return sim.available(G.HOME,"board")>=4,1600))
 			sim.s.equipment.rod+=1
 		if item=="fish":
-			# Settlers II shoals run out and people eat fish as it lands:
+			# Settlers II shoals run out and fish goes on to its users:
 			# wait for six catches, then stock the Hall for the sale.
 			var caught:int=sim.s.made.get("fish",0)
 			assert(Shift.until(sim,func():return sim.s.made.get("fish",0)>=caught+6,9500),item)
 			assert(sim.s.people.values().any(func(p):return p.trade=="Fisher"))
-			assert(sim.s.eaten>=6 and sim.s.made.fish>6)
+			assert(sim.s.made.fish>=caught+6)
 			var hall:Dictionary=sim.s.sites[G.HOME].stock
 			hall.fish=hall.get("fish",0)+40
 		else:

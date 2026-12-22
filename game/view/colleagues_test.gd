@@ -22,7 +22,8 @@ func run() -> void:
 		var team:Array=b.crew.duplicate()
 		for i in team.size():
 			var p:Dictionary=sim.s.people[team[i]]
-			assert(p.role==jobs[i] and p.phase=="fetch")
+			# Settlers II: a helper takes a new tool from the Hall's stock.
+			assert(p.role==jobs[i] and p.phase=="collect")
 			assert(Errands.locate(sim.s,p,0)==G.pos(p.home)+Errands.stop(sim.s,p,p.home))
 			workers+=1
 		for i in 200:
@@ -39,11 +40,14 @@ func run() -> void:
 		assert(Inspection.status(sim,site)=="Crew arriving  ·  0 / %d here"%team.size())
 		var text:=Inspection.details(sim,site)
 		assert(game.hud.length_of(text,15)<=326,text)
+		# Settlers II: stopping production keeps the crew; they walk in
+		# and stay inside, and no tool goes back to the Hall.
 		b.paused=true
 		var stock:Dictionary=sim.s.equipment.duplicate()
 		sim.Assignments.hire(sim,sim.Hiring.new(sim.s))
+		assert(b.crew==team)
 		if kind=="barracks":
-			assert(team.size()==1 and b.crew==team and jobs[0]=="Instructor")
+			assert(team.size()==1 and jobs[0]=="Instructor")
 			assert(Shift.until(sim,func():return b.get("present",0)==1,400))
 			assert(sim.s.people[team[0]].phase=="ready" and b.crew==team)
 			assert(sim.Assignments.count(b)==1 and not sim.Assignments.ready(b))
@@ -51,12 +55,7 @@ func run() -> void:
 			await frame(kind+"-permanent")
 			game.reset_tools()
 			continue
-		assert(not b.has("crew"))
-		for id in team:assert(sim.s.people[id].phase=="back")
-		for i in 200:
-			Shift.step(sim)
-			if team.all(func(id):return sim.s.people[id].phase=="idle"):break
-		for id in team:assert(sim.s.people[id].phase=="idle")
+		assert(Shift.until(sim,func():return team.all(func(id):return sim.s.people[id].phase=="ready"),400))
 		b.paused=false
 		Shift.staff(sim,site)
 		assert(team==b.crew and stock==sim.s.equipment,str([kind,team,b.crew]))
@@ -77,5 +76,5 @@ func run() -> void:
 		game.act("watch")
 		await frame(kind+"-work")
 		game.reset_tools()
-	print("PASS %d specialists collected tools once, workshop teams returned home and the instructor stayed"%workers)
+	print("PASS %d specialists collected new tools, workshop teams stayed through a pause and the instructor stayed"%workers)
 	await finish()

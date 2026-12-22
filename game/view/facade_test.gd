@@ -38,35 +38,40 @@ func openings() -> void:
 			assert(views.size()==4)
 	print("Checked %d workshops, homes and garrison orientations"%checked)
 
+# Settlers II has no homes: build a small workshop instead. Take the
+# nearest plot to the old one that takes it and its flag on every side.
+func any_side(town,around:int,kind:String) -> int:
+	for plot in G.near(around,5.):
+		if G.STEPS.all(func(side):return town.can_build(plot,kind,true,side)==""):return plot
+	assert(false,kind+" plot missing")
+	return -1
+
 func run() -> void:
 	openings()
 	start()
-	# The prepared farm stands on (3,3). This plot takes a house and its
-	# flag in all six directions in every community.
-	var plot:=G.at(4,6)
+	const KIND:="well"
+	var plot:=-1
 	for culture in game.Sim.Communities.NAMES.size():
 		for i in G.STEPS.size():
 			var town=game.Sim.new()
 			town.begin(144,"village",culture)
+			if plot<0:plot=any_side(town,G.at(4,6),KIND)
 			var side:int=G.STEPS[i]
-			assert(town.build(plot,"house",true,side)=="")
+			assert(town.build(plot,KIND,true,side)=="")
 			var site:Dictionary=town.s.sites[plot]
 			game.replace_game(town,G.pos(plot)-Vector2(0,20),2.85)
 			game.set_speed(0)
 			game.hidden_ui=true
-			var label:="home-%d-%d"%[culture,i]
+			var label:="well-%d-%d"%[culture,i]
 			var wall:=false
 			for tick in 1400:
 				town.advance()
-				if not wall and not site.ready and town.Blueprint.built("house",site.progress)>.65:
+				if not wall and not site.ready and town.Blueprint.built(KIND,site.progress)>.65:
 					wall=true
 					if not culture:await frame(label+"-walls")
 				if site.ready:break
 			assert(wall and site.ready and town.front(plot)==plot+side,str([label,town.status(plot)]))
-			assert(site.family.size()==4)
-			for id in site.family:
-				assert(Errands.locate(town.s,town.s.people[id],0.)==G.pos(plot)+Doors.entry(town.s,plot))
 			await frame(label)
 			if i==culture:await restore_shot(label,label+"-restored")
-	print("PASS each placement direction through construction and the arrival of four people in each community")
+	print("PASS each placement direction through construction in each community")
 	await finish()

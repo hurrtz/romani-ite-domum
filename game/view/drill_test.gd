@@ -44,7 +44,8 @@ func check_exit(sim,cell:int) -> int:
 		if pose.inside:
 			assert(p==sill and pose.gate==1.)
 			inside+=1
-	assert(steps>15 and inside==19)
+	# The Settlers II pace crosses the yard in about nine frames at 60 Hz.
+	assert(steps>6 and inside==19,str([steps,inside,Drill.Rounds.PACE]))
 	b.progress=0.
 	var identities:Array=b.crew.duplicate()
 	for j in 2:
@@ -84,6 +85,14 @@ func run() -> void:
 			var i:=visit%4
 			var sim=game.Sim.new()
 			sim.begin(144,"village",n)
+			# Settlers II: recruits only fill empty beds of the watch, and the
+			# village has none beyond the Hall's four guards. Add a fort.
+			var fort:=-1
+			for plot in G.near(G.HOME,8.):
+				if fort<0 and sim.can_build(plot,"fort")=="":fort=plot
+			assert(fort>=0)
+			sim.put(fort,"fort",true)
+			sim.reindex()
 			var cell:=Shift.fit(sim,"barracks",WALL_STEPS[i],"longbow" if visit>=4 else "sword")
 			var b:Dictionary=sim.s.sites[cell]
 			var sheet=Craft.training(b)

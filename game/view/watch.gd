@@ -15,7 +15,8 @@ static func cycle(s:Dictionary,g:Dictionary) -> float:
 	return Way.cycle(g.get("origin",s.culture),role)
 
 static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
-	var pos:=G.walk(s,g.path,g.position,alpha)
+	# Guards advance G.PACE a tick (Settlers II pace): draw the same share.
+	var pos:=G.walk(s,g.path,g.position,alpha*G.PACE)
 	var first:int=g.path.front()
 	var last:int=g.path.back()
 	var start:=Doors.entry(s,first) if s.sites.has(first) else Vector2.ZERO
@@ -48,7 +49,7 @@ static func collect(on, objects: Array) -> void:
 		var p:=road(s,g,on.fraction)
 		var v:=(road(s,g,on.fraction+.01)-p).normalized()
 		if on.visible_area.has_point(p):
-			objects.append([p.y+2,"guard",p,g,v,Way.beat(g.path,G.walk(s,g.path,g.position,on.fraction),false,cycle(s,g))])
+			objects.append([p.y+2,"guard",p,g,v,Way.beat(g.path,G.walk(s,g.path,g.position,on.fraction*G.PACE),false,cycle(s,g))])
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if not b.has("beds") or not b.ready or b.closing:
