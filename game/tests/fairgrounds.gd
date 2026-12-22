@@ -13,6 +13,9 @@ static func pavilion(sim, side:=0) -> int:
 			if sim.can_build(site,"pavilion",true,side)=="":
 				assert(sim.build(site,"pavilion",true,side)=="")
 				sim.s.sites[site].ready=true
+				# A flat plot starts past levelling (Settlers II); a finished
+				# building has no construction progress left.
+				sim.s.sites[site].progress=0.
 				return site
 	assert(false,"No room for the fair")
 	return -1
