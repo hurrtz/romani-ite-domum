@@ -1,0 +1,79 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-22",
+  "style": "Rich detailed 16-bit pixel art, warm light from the upper left, dark outline",
+  "requests": [
+    {
+      "piece": "amber-clasp",
+      "image": "4812473e-864e-5b0c-8a28-150d5443939a",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "an ancient amber cloak clasp (brooch), one large polished honey-orange amber stone with a tiny fern leaf inside, set in a hammered gold oval frame with four small garnets and fine granulation, a strong bronze pin behind"
+    },
+    {
+      "piece": "caravan-ledger",
+      "image": "247b47f9-8301-5970-bf67-7ce4eb8d1e9c",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "an old caravan merchant's ledger, a thick closed book in worn oxblood leather with brass corners, a brass sun boss in the middle, a woven indigo and saffron strap with a brass buckle, uneven parchment page edges and a small wax seal hanging from a cord"
+    },
+    {
+      "piece": "harbour-bell",
+      "image": "06592ade-f9f1-5efb-b370-b44dc335c1c3",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "an ancient harbour bell of heavy cast bronze with green sea patina in the recesses, a relief band of waves and a small ship around it, a short knotted hemp rope through the crown loop, the clapper just visible below the rim"
+    },
+    {
+      "piece": "bronze-sun",
+      "image": "a7057fd6-e3c2-5557-9bff-37d49450ec64",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "a Roman bronze sun disc, the calm face of Sol in the middle of a round polished bronze plate, twelve pointed rays alternating long and short around it, a laurel ring between face and rays, traces of gilding and dark patina"
+    },
+    {
+      "piece": "indigo-sash",
+      "image": "eb0f4d80-70ad-5a3d-af4f-a6ad88f99053",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "a precious West African Sahel sash of deep indigo-dyed strip-woven cotton, neatly folded over once so both ends hang down, fine white and saffron geometric embroidery, long fringes with small gold beads, a round gold filigree pin holding the fold"
+    },
+    {
+      "piece": "whale-brooch",
+      "image": "0c6bc88c-1aa1-5a36-b80e-4f2a91424349",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "a Viking age silver brooch in the shape of a whole whale seen from the side, clearly a big sperm whale with a huge blunt square head, small eye, long body and a broad forked tail fluke raised high, its flank covered in a band of Norse interlace knotwork, a small blue glass eye, blackened grooves, a silver pin with a ring hanging below on a short chain"
+    },
+    {
+      "piece": "jade-leaf",
+      "image": "76210be2-8048-5608-a121-d71fa774a216",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "an ancient Chinese jade pendant carved as a mulberry leaf in translucent green nephrite, finely incised veins, a tiny silkworm carved on the leaf, a gold cap at the stem with a red silk cord, a knotted ornament and a short red tassel"
+    },
+    {
+      "piece": "bronze-torc",
+      "image": "03bcbcf4-b6da-5122-8fbe-9d7a676ca5cf",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "a Celtic Iron Age bronze torc, an open neck ring of thickly twisted bronze strands, the opening at the bottom between two large round terminals decorated with La Tene spirals and red enamel dots, golden polish on the high points and brown patina in the twists"
+    },
+    {
+      "piece": "council-seal",
+      "image": "65f9dc62-34b5-5b6a-a47d-ec89636fb328",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "the great seal of an island council, a round gold medallion with a ship's compass rose in the middle, a ring of four small inlaid shields in red, indigo, teal and jade green around it, a rope-pattern rim, hanging from a crossed ribbon in deep blue and red"
+    }
+  ]
+}

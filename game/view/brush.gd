@@ -23,6 +23,8 @@ const BACKS = [preload("../art/houses_rear_atlas.gd"),preload("../art/houses_saf
 const FACADES = HOUSES + BACKS
 const FINDS = preload("../art/finds.png")
 const RELICS = preload("../art/relics.png")
+# The sizes each relic is drawn in, one block of nine below the other.
+const RELIC := [100.0,50.0,32.0]
 const SEAL := 8
 const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas.gd"),
@@ -325,8 +327,10 @@ static func cache(on: CanvasItem, id: int, step: int, point: Vector2, factor := 
 	if frost>0.0:
 		on.draw_texture_rect_region(FINDS,target,Rect2(Vector2(step,id+4)*size,size),Color(Color.WHITE,frost))
 
-static func relic(on: CanvasItem, id: int, point: Vector2, width := 72.0, tint := Color.WHITE) -> void:
-	var source := Rect2(Vector2(id%3,floori(id/3.0))*72,Vector2(72,72))
+static func relic(on: CanvasItem, id: int, point: Vector2, width := 100.0, tint := Color.WHITE) -> void:
+	var size:float = RELIC[0] if width>60 else (RELIC[1] if width>36 else RELIC[2])
+	var top:float = 0. if width>60 else 3*RELIC[0]+(0. if width>36 else 3*RELIC[1])
+	var source := Rect2(Vector2(id%3,floori(id/3.0))*size+Vector2(0,top),Vector2.ONE*size)
 	var span := Vector2.ONE*width
 	on.draw_texture_rect_region(RELICS,Rect2((point-span*.5).round(),span),source,tint)
 

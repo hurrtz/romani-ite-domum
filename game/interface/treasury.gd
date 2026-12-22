@@ -42,7 +42,7 @@ static func draw(on) -> void:
 	details(on,panel.position,chosen,s.landmarks[chosen])
 	var signed := s.has("united_tick")
 	on.plate(Rect2(x+25,y+554,1004,135),on.INK)
-	Pen.relic(on,Pen.SEAL,box.position+Vector2(94,619),106,Color.WHITE if signed else Color("678280"))
+	Pen.relic(on,Pen.SEAL,box.position+Vector2(94,619),100,Color.WHITE if signed else Color("678280"))
 	on.write("Seal of the four shores",x+170,y+600,24,on.GOLD if signed else on.IVORY,on.display)
 	var label := "Bring three neighbouring villages together by agreement or battle."
 	if signed:
@@ -70,12 +70,12 @@ static func showpiece(on, p: Vector2, cell: int, e: Dictionary, selected: bool) 
 		on.centered("?",Rect2(art-Vector2(41,57),Vector2(82,110)),74,on.LINE,on.display)
 		label = Atlas.direction(cell)
 	elif bank==1:
-		Pen.relic(on,e.id,art,92,Color("98a5ac"))
+		Pen.relic(on,e.id,art,100,Color("98a5ac"))
 		var mission: Dictionary = on.sim.s.mission
 		if cell==mission.get("cell"):
 			label = "On the way" if mission.stage in ["back","delivery"] and mission.result!="defeat" else "Party away"
 	else:
-		Pen.relic(on,e.id,art,107)
+		Pen.relic(on,e.id,art,100)
 		label = ("Recovered ×2" if e.resolved>=0 else "From Gullhaven") if captured else "%s  ·  Day %d" % [ACTIONS[e.choice],day(e.resolved)]
 	on.centered(title,Rect2(p+Vector2(4,156),Vector2(186,27)),17,on.GOLD if selected else on.IVORY,on.display)
 	on.centered(label,Rect2(p+Vector2(4,184),Vector2(186,25)),15,on.MINT if bank==2 else on.FAINT)

@@ -164,7 +164,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		if m.choice=="games":
 			Pen.icon(on,"medal",point,23)
 		else:
-			Pen.relic(on,id,point,26)
+			Pen.relic(on,id,point,32)
 
 # A meeting is as small as the people in it: one plane about its middle (frames.gd).
 static func meeting(on, p: Vector2, m: Dictionary) -> void:
@@ -208,7 +208,7 @@ static func _meeting(on, p: Vector2, m: Dictionary) -> void:
 		var y := (81 if e.id==Atlas.TRADE else 51) if m.choice=="search" else 85
 		var point := p+Vector2(0,-8-y*reveal)
 		sparkle(on,point+Vector2(0,26),t)
-		Pen.relic(on,e.id,point,12+22*reveal,Color(Color.WHITE,reveal))
+		Pen.relic(on,e.id,point,32,Color(Color.WHITE,reveal))
 
 static func fire(on, hand:Vector2, dir:int, target:Vector2, phase:float) -> void:
 	var draw:=smoothstep(.01,.20,phase)-smoothstep(.20,.24,phase)
