@@ -2,11 +2,13 @@ extends "../tests/play_scene.gd"
 
 const Shift = preload("../tests/shift.gd")
 const Watch = preload("../core/garrison.gd")
+const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"village",3)
+	Modest.shrink(sim)
 	# Military buildings keep five points from the Hall and each other.
 	# A picket holds two guards, as the Settlers II barracks.
 	var site := G.at(-2,3)
@@ -69,6 +71,8 @@ func run() -> void:
 	await frame("arrival")
 	assert(Watch.valid(sim.s))
 	sim.begin(144,"race")
+	Modest.shrink(sim)
+	Modest.shrink(sim.rival)
 	game.visit()
 	game.act("change")
 	game.act("relieve")

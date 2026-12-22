@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Book=preload("../core/catalog.gd")
+const Modest = preload("../tests/modest.gd")
 
 func control(key: String) -> Rect2:
 	for row in game.hud.hits:
@@ -57,6 +58,7 @@ func run() -> void:
 	assert(not game.sim.s.has("priority_good"))
 	var town=game.Sim.new()
 	town.begin(144,"shore",0,{"size":1,"resources":0,"supplies":0})
+	Modest.shrink(town,true)
 	game.replace_game(town,Vector2.ZERO,1.3)
 	game.set_speed(0)
 	for action in [["board","lodge"],["board","forester"],["board","saw"],["log","quarry"],["log","lodge"]]:

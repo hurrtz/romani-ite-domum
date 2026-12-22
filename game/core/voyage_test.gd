@@ -13,9 +13,12 @@ func nearest(town,kind:String) -> int:
 func _init() -> void:
 	var bare := Voyage.new()
 	bare.begin(144,"shore")
-	# The Hall alone with the street (0,1)..(4,1); its 52 helpers live in it.
+	# The Hall alone with the street (0,1)..(4,1). Its helpers, guards and
+	# specialists live in it.
+	var folk:=52+46
+	for number in bare.Options.HEADQUARTERS[1].people.values():folk+=number
 	assert(bare.s.sites.size() == 1 and bare.s.roads.size() == 5)
-	assert(bare.s.people.size()==52 and bare.s.freight.is_empty())
+	assert(bare.s.people.size()==folk and bare.s.freight.is_empty())
 	assert(bare.next_kind() == "lodge")
 	assert(bare.build(G.at(-3,0),"lodge") == "")
 	assert(bare.connected(G.at(-3,0)))

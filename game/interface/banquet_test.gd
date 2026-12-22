@@ -3,10 +3,12 @@ extends "../tests/play_scene.gd"
 const Shift=preload("../tests/shift.gd")
 const Disk = preload("../storage/saves.gd")
 const Book = preload("../core/catalog.gd")
+const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
 	var sim = game.sim
+	Modest.shrink(sim)
 	var cell := G.at(1,2)
 	assert(sim.build(cell,"inn")=="")
 	assert(sim.order_menu(cell,true)!="" and sim.order_menu(G.HOME,true)!="")

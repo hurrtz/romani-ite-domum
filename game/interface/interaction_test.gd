@@ -72,7 +72,8 @@ func run() -> void:
 	var centre:Vector2=game.center
 	await click(point)
 	assert(not game.close_up and game.center==centre and game.shipment.key<0)
-	assert(game.selected==(under if game.sim.s.sites.has(under) or game.sim.s.roads.has(under) else -1))
+	# A road point between two flags opens the plot menu instead.
+	assert(game.selected==(under if game.sim.s.sites.has(under) or game.sim.s.markers.has(under) else -1))
 	assert(game.world.life.subject<0)
 	game.reset_tools()
 	# The carrier may stand in front of a building; close its panel.

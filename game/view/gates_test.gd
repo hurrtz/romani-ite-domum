@@ -5,6 +5,7 @@ const Doors = Watch.Doors
 const Guard = Watch.Guard
 const Party = preload("../core/expedition.gd")
 const Atlas = preload("../core/landmarks.gd")
+const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
@@ -14,6 +15,7 @@ func run() -> void:
 		for culture in 4:
 			var town=game.Sim.new()
 			town.begin(144,"village",culture)
+			Modest.shrink(town)
 			var target:=-1
 			# Garrisons stand four edges from the Hall and never beside
 			# another building. In the prepared village that leaves the

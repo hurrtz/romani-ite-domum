@@ -3,12 +3,14 @@ extends SceneTree
 const Town = preload("../core/voyage.gd")
 const Layout = preload("workshop_town.gd")
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("modest.gd")
 const G = Town.G
 const Book = Town.Book
 
 func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	# (1, 2) is an open inland medium plot; (6, 3) is dry ground beside the
 	# shore. Settlers II lets both take a salt pan or sand pit; only a
 	# coast within seven points of the flag lets it work.

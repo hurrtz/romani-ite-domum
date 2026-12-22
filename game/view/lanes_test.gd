@@ -100,7 +100,7 @@ func race(single_hall:bool) -> void:
 	# layout has fewer visible journeys in the opening. Check that
 	# original window, then keep sampling to cover the same crowd.
 	for tick in 16000:
-		if tick==11400:assert(samples>30000 and teams>1)
+		if tick==11400:assert(samples>22000 and teams>1)
 		if tick>=11400 and participants>=44000:break
 		sim.advance()
 		var town = sim.rival

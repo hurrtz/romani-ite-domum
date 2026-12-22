@@ -3,6 +3,7 @@ extends "../tests/play_scene.gd"
 const Tracker = preload("tracker.gd")
 const Hunt = Tracker.Hunt
 const Work = preload("../audio/work.gd")
+const Modest = preload("../tests/modest.gd")
 
 # The legal plot nearest the hall, ties by map address.
 func plot_for(town,kind:String) -> int:
@@ -22,6 +23,7 @@ func run() -> void:
 	for culture in range(4):
 		var town=game.Sim.new()
 		town.begin([144,7,172,927][culture],"village",culture)
+		Modest.shrink(town)
 		# Each island has its own first legal hunter plot.
 		hut=plot_for(town,"hunter")
 		assert(town.build(hut,"hunter")=="")

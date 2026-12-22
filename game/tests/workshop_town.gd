@@ -12,7 +12,9 @@ const ORDERS := [
 	[-3,-4,"mine"], [-6,-2,"pan"], [0,-1,"kiln"], [0,-2,"foundry"],
 	[-3,-3,"smith"], [-2,-1,"mint"], [4,-2,"pantry"],
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],
-	[4,-3,"market"]
+	[4,-3,"market"],
+	# At Settlers II rates one woodcutter and one farm cannot feed all this.
+	[-5,0,"lodge"], [-4,-2,"lodge"], [-6,1,"forester"], [5,6,"farm"], [2,6,"farm"]
 ]
 
 static func plan(town) -> void:
@@ -161,9 +163,30 @@ static func develop(town, lots: Array) -> void:
 		placed[Vector2i(row[0],row[1])]=cell
 	town.set_meta("lots",placed)
 
+# A Settlers II player stops a workshop once the Hall has plenty of what it
+# makes. Otherwise the surplus fills the roads and the flags on the way.
+static func steward(town) -> void:
+	var s:Dictionary=town.s
+	if s.tick%100!=1:return
+	var resting:Dictionary=town.get_meta("resting",{})
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if not b.ready or not town.Book.RECIPES.has(b.kind):continue
+		var least:=9999
+		for good in town.Book.products(b.kind):
+			least=mini(least,town.available(G.HOME,good) if town.Book.GOODS.has(good) else 0)
+		if not b.paused and least>=30:
+			b.paused=true
+			resting[cell]=true
+		elif resting.has(cell) and least<15:
+			b.paused=false
+			resting.erase(cell)
+	town.set_meta("resting",resting)
+
 static func tools(town, _guards:=4, sampled:=false) -> void:
 	var s: Dictionary=town.s
 	if not sampled and s.tick%10!=1:return
+	steward(town)
 	for kind in ["toolwright","bowyer"]:
 		var shop:int=town.of_kind(kind)
 		if shop>=0 and s.sites[shop].output:s.sites[shop].priority=false

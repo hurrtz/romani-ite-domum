@@ -4,6 +4,7 @@ const Shift = preload("../tests/shift.gd")
 const Errands = preload("errands.gd")
 const Painter = preload("colleagues.gd")
 const Inspection = preload("../interface/inspection.gd")
+const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
@@ -11,6 +12,7 @@ func run() -> void:
 	var workers:=0
 	for kind in sim.Trades.JOBS:
 		sim.begin(144,"village",hash(kind)%4)
+		Modest.shrink(sim)
 		var site:=G.at(4,2) if kind in sim.Book.COASTAL else G.at(-2,2)
 		for other in sim.s.sites.values():other.paused=true
 		sim.put(site,kind,true)

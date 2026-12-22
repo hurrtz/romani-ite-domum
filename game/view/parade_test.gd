@@ -2,12 +2,14 @@ extends "../tests/play_scene.gd"
 
 const Watch = preload("watch.gd")
 const Party = preload("../core/expedition.gd")
+const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
 	var sim = game.sim
 	for culture in 4:
 		sim.begin(144,"village",culture)
+		Modest.shrink(sim)
 		# The nearest plot of the prepared village that takes a citadel, and
 		# the nearest community it can reach. Landmarks stand where legal
 		# pickets fit, so look them up instead of fixing their place.

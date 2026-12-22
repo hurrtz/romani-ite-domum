@@ -1,6 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Residents=preload("../core/residents.gd")
+const Modest = preload("../tests/modest.gd")
 
 func press(key: Key) -> void:
 	var event:=InputEventKey.new()
@@ -11,6 +12,7 @@ func press(key: Key) -> void:
 func run() -> void:
 	start()
 	var sim=game.sim
+	Modest.shrink(sim)
 	var s: Dictionary=sim.s
 	for b in s.sites.values(): b.paused=true
 	s.freight.clear()

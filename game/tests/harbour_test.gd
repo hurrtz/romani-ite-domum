@@ -6,8 +6,17 @@ const Crossing = preload("../core/crossing.gd")
 const Disk = preload("../storage/saves.gd")
 
 # Run the charter, Council and Long Crossing with a competing guild.
-# Repeatedly split and remove the woodcutters’ street while other
-# jobs are in flight. Rebuild between its surviving endpoints.
+# Repeatedly split and remove a street while other jobs are in flight.
+# Rebuild between its surviving endpoints.
+
+# A point of the section between two flags where another flag fits.
+static func middle(sim, west: int, east: int) -> int:
+	for p in sim.s.carriers:
+		if west not in [p.line.front(),p.line.back()] or east not in [p.line.front(),p.line.back()]:continue
+		for cell in p.line.slice(2,-2):
+			if sim.flag_issue(cell)=="":return cell
+	return -1
+
 func _init() -> void:
 	var sim := Town.new()
 	sim.begin(144,"race")
@@ -18,10 +27,18 @@ func _init() -> void:
 	var trained := false
 	var changes := 0
 	var s := sim.s
-	var junction:=Town.G.at(-2,1)
-	var west:=junction-1
-	var east:=junction+1
-	assert(s.markers.has_all([west,east]))
+	# Settlers II keeps a point between two flags, so the street needs four
+	# edges. Take the one nearest to the Hall.
+	var junction:=-1
+	var west:=-1
+	var east:=-1
+	for p in s.carriers:
+		var spot:=middle(sim,p.line.front(),p.line.back())
+		if spot>=0 and (junction<0 or Town.G.hops(spot,Town.G.HOME)<Town.G.hops(junction,Town.G.HOME)):
+			junction=spot
+			west=p.line.front()
+			east=p.line.back()
+	assert(junction>=0 and s.markers.has_all([west,east]))
 	for tick in 108000:
 		sim.advance()
 		if tick%10!=0:
@@ -51,6 +68,8 @@ func _init() -> void:
 		if not s.roads.has(junction):
 			assert(s.markers.has_all([west,east]))
 			assert(sim.pave(west,east)=="")
+			junction=middle(sim,west,east)
+			assert(junction>=0)
 			changes+=1
 		elif tick%520==0 and not sim.closing:
 			if s.markers.has(junction):

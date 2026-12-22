@@ -3,6 +3,7 @@ extends SceneTree
 const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
 const Disk = preload("saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func valid(s: Dictionary) -> bool:
 	return Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0})
@@ -10,6 +11,7 @@ func valid(s: Dictionary) -> bool:
 func _init() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var source := G.at(-3,0)
 	assert(sim.add_flag(G.at(-3,1))=="")
 	assert(sim.pave(G.at(-3,1),G.at(0,1))=="")

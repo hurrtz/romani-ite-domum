@@ -3,29 +3,24 @@ extends "../tests/play_scene.gd"
 const Info=preload("inspection.gd")
 const Life=preload("../view/life.gd")
 const Watch=preload("../core/garrison.gd")
+const Modest=preload("../tests/modest.gd")
 
 func run() -> void:
 	start()
 	var sim=game.sim
+	Modest.shrink(sim)
 	var hall: Dictionary=sim.s.sites[G.HOME]
 	hall.stock.merge({"ale":2,"mail":2,"boots":2,"helm":2,"buckler":2,"sword":1,"longbow":1})
 	hall.stock.bread+=18
 	hall.stock.board+=9
 	hall.stock.stone+=7
-	# Legal plots in the prepared village; the fort keeps five points
-	# from the Hall. The trainees are Hall helpers: there are no homes,
-	# and the beds of the watch set the number of guards, so a fort with
-	# six beds makes room for two recruits. It keeps one guard on duty.
+	# The trainees are Hall helpers. As in Settlers II nothing but swords,
+	# shields and ale limits the number of guards.
 	var site:=G.at(1,2)
 	assert(sim.build(site,"barracks")=="")
-	var fort:=G.at(5,3)
-	for good in sim.Book.COST.fort:hall.stock[good]=hall.stock.get(good,0)+sim.Book.COST.fort[good]
-	assert(sim.build(fort,"fort")=="")
 	var b: Dictionary=sim.s.sites[site]
 	for i in 5500:
 		sim.advance()
-		if sim.s.sites[fort].ready and sim.s.sites[fort].beds>1 and not Watch.staffing_problem(sim,fort,1):
-			assert(Watch.set_staff(sim,fort,1)=="")
 		if b.ready and b.progress>0: break
 	assert(b.ready and b.progress>0 and sim.Assignments.count(b)==2)
 	var before:Dictionary=sim.territory.duplicate()
@@ -44,7 +39,7 @@ func run() -> void:
 		assert(not actors.any(func(obj): return obj[1]=="resident" and obj[3].id==id))
 	street.free()
 	assert(Info.Roster.job(b.kind,1,Info.Workers.SHOP)=="Guard trainee")
-	assert(Info.details(sim,site)=="Town guards   4 / 6      ·      At the Hall   3")
+	assert(Info.details(sim,site)=="Town guards   4      ·      At the Hall   4")
 	game.act("inspect/"+str(site))
 	await frame("drill")
 	hit("weapon/longbow")
@@ -57,7 +52,7 @@ func run() -> void:
 		sim.advance()
 		if b.output: break
 	assert(b.output==1 and b.crew==[crew.front()] and b.weapon=="longbow" and sim.territory==before)
-	assert(Info.details(sim,site)=="Town guards   5 / 6      ·      At the Hall   3")
+	assert(Info.details(sim,site)=="Town guards   5      ·      At the Hall   4")
 	var teacher:Dictionary=sim.s.people[crew.front()]
 	assert(teacher.trade=="Instructor" and teacher.phase=="ready")
 	var recruit: Dictionary=sim.s.guards.back()
@@ -68,7 +63,7 @@ func run() -> void:
 		sim.advance()
 		assert(b.crew.front()==teacher.id and teacher.phase=="ready")
 		if recruit.path.is_empty():break
-	assert(Info.details(sim,site)=="Town guards   5 / 6      ·      At the Hall   4")
+	assert(Info.details(sim,site)=="Town guards   5      ·      At the Hall   5")
 	assert(recruit in Watch.roster(sim.s,G.HOME) and sim.territory==before)
 	await frame("at-hall")
 	for i in 2000:

@@ -4,6 +4,7 @@ const Party=preload("../core/expedition.gd")
 const Watch=Party.Watch
 const Disk=preload("../storage/saves.gd")
 const March=preload("../view/march.gd")
+const Modest = preload("../tests/modest.gd")
 
 func place(sim,target:int,kind:String,beds:int) -> int:
 	var plots:Array=sim.open_land.keys()
@@ -22,6 +23,7 @@ func run() -> void:
 	start()
 	var sim=game.sim
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	game.set_speed(0)
 	var s:Dictionary=sim.s
 	var target:int=s.landmarks.keys()[1]

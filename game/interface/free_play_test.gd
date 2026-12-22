@@ -10,7 +10,11 @@ func founding(s: Dictionary) -> void:
 	assert(s.sites.keys()==[G.HOME] and s.sites[G.HOME].kind=="hall")
 	var flag:=G.HOME+G.SIDE
 	assert(s.roads.keys()==[flag] and s.markers.keys()==[flag] and s.links.is_empty())
-	assert(s.people.size()==preload("../core/residents.gd").START_HELPERS and s.people.values().all(func(p):return p.home==G.HOME))
+	# The founding Hall is a Settlers II headquarters.
+	var opening:Dictionary=G.Options.HEADQUARTERS[s.options.supplies]
+	var folk:int=preload("../core/residents.gd").START_HELPERS+preload("../core/garrison.gd").START_GUARDS
+	for number in opening.people.values():folk+=number
+	assert(s.people.size()==folk and s.people.values().all(func(p):return p.home==G.HOME))
 	assert(s.freight.is_empty() and s.made.is_empty())
 
 func run() -> void:
@@ -48,7 +52,7 @@ func run() -> void:
 	await frame("small")
 	var empty = panel.preview.s
 	founding(empty)
-	assert(empty.sites[G.HOME].stock=={} and not empty.has("shells"))
+	assert(empty.sites[G.HOME].stock==G.Options.HEADQUARTERS[0].goods and not empty.has("shells"))
 	var trees: int = panel.trees
 	var rocks: int = panel.rocks
 	var initial: Image = game.hud.sample.terrain
@@ -74,7 +78,8 @@ func run() -> void:
 	founding(preview.opponent)
 	assert(game.hud.sample.terrain!=initial and game.sim.s==stored)
 	assert(preview.land.size()>empty.land.size() and preview.seed==913996)
-	assert(preview.sites[G.HOME].stock==G.Options.VILLAGE[2].goods and not preview.has("shells"))
+	for good in G.Options.HEADQUARTERS[2].goods:assert(preview.sites[G.HOME].stock[good]==G.Options.HEADQUARTERS[2].goods[good])
+	assert(not preview.has("shells"))
 	var picture: ImageTexture = game.hud.sample.texture
 	var terrain: Image = game.hud.sample.terrain
 	hit("begin")

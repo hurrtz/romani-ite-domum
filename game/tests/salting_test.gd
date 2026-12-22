@@ -10,6 +10,7 @@ func _init() -> void:
 	Layout.develop(sim,[[-2,2,"hunter"],[4,2,"saltern"],[2,0,"curer"]])
 	var curer := sim.of_kind("curer")
 	var ingredients := {}
+	var larder:int=sim.total_stock().meat
 	var count := 0
 	for tick in 6000:
 		sim.advance()
@@ -21,7 +22,7 @@ func _init() -> void:
 			count = sim.s.made.get("cured",0)
 			assert(count%3==0)
 			assert(stock.salt+count/3==sim.s.made.get("salt",0))
-			assert(stock.meat+count/3<=sim.s.made.get("meat",0))
+			assert(stock.meat+count/3<=larder+sim.s.made.get("meat",0))
 			# Settlers II has no household supper: nothing eats the portions.
 			assert(stock.cured==count)
 			if count>=6:

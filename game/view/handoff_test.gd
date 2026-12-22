@@ -4,6 +4,7 @@ const Shift = preload("../tests/shift.gd")
 const Cargo = preload("freight.gd")
 const Haul = preload("hauling.gd")
 const Life = preload("life.gd")
+const Modest = preload("../tests/modest.gd")
 
 # At the bottom of the stoop the hands must actually reach the same
 # spot as the resting parcel, from either end of the road.
@@ -31,6 +32,7 @@ func run() -> void:
 	start()
 	var town = game.sim
 	town.begin(144,"shore")
+	Modest.shrink(town,true)
 	var a := G.at(-3,0)
 	var flag := G.at(-3,1)
 	assert(town.pave(G.at(0,1),flag)=="")

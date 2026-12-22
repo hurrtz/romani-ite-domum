@@ -2,6 +2,7 @@ extends "../tests/play_scene.gd"
 
 const Atlas = preload("../core/landmarks.gd")
 const Party = preload("../core/expedition.gd")
+const Modest = preload("../tests/modest.gd")
 var sim
 
 func run() -> void:
@@ -62,6 +63,7 @@ func contact(fight: bool) -> void:
 	# On seed 144 the weakest neighbouring village now lies beyond every fort
 	# plot of the starting claim. This island has one within a fort's reach.
 	sim.begin(24,"village",2)
+	Modest.shrink(sim)
 	game.set_speed(0)
 	var cell: int = sim.s.landmarks.keys()[1]
 	var e: Dictionary = sim.s.landmarks[cell]

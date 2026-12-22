@@ -4,6 +4,7 @@ const Atlas=preload("../core/landmarks.gd")
 const Party=preload("../core/expedition.gd")
 const Visits=preload("../view/visits.gd")
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func record(s:Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}
@@ -18,6 +19,7 @@ func legacy(sim,cell:int,site:int) -> void:
 
 func direct(sim) -> void:
 	sim.begin_free(144,"village")
+	Modest.shrink(sim)
 	var s:Dictionary=sim.s
 	assert(s.sites.size()==1)
 	var cell:int=s.landmarks.keys().front()
@@ -58,6 +60,7 @@ func run() -> void:
 	var sim=game.sim
 	await direct(sim)
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:Dictionary=sim.s
 	var disk:=Disk.new()
 	var cell:int=s.landmarks.keys().front()
