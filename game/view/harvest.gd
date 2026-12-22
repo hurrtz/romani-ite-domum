@@ -3,14 +3,8 @@ extends "bench.gd"
 const Places=preload("../core/workplaces.gd")
 const JOBS=Places.HARVEST
 const ROLES=Places.GROWERS
-const STANCES := [
-	Vector2(-5,17),Vector2(-7,21),Vector2(-9,17),Vector2(-11,20),
-	Vector2(-14,21),Vector2(7,18),Vector2(-13,19),Vector2(-13,21)
-]
-const DOORS := [
-	Vector2(-19,4),Vector2(-5,4),Vector2(-18,6),Vector2(0,6),
-	Vector2(-1,5),Vector2(-12,5),Vector2(-9,4),Vector2(0,5)
-]
+const STANCES=Places.STANCES
+const DOORS=Places.DOORS
 enum Task { DIG, SHAPE, RAKE, MILK, CURE, PICK, PRESS, COOK }
 
 static func work(on: Node2D, id: int, point: Vector2, t: float, speed := 8.0) -> void:
@@ -23,18 +17,13 @@ static func work(on: Node2D, id: int, point: Vector2, t: float, speed := 8.0) ->
 static func operate(on: Node2D, kind: String, base: Vector2, t: float, phase: float) -> void:
 	var id := JOBS.find(kind)
 	var busy := phase>0.0
-	var doing := phase>=.12 and phase<.87
+	var doing := phase>=.12
 	var recipe: Dictionary = Book.RECIPES[kind]
 	var point: Vector2 = base+STANCES[id]
 	if busy and not doing:
-		var arriving := phase<.12
-		var amount := smoothstep(0,.12,phase)-smoothstep(.87,1,phase)
-		var walk: Vector2 = (base+DOORS[id]).lerp(point,amount)
-		var good: String = recipe.out
-		if arriving:
-			good = recipe.needs.keys()[0] if recipe.needs else ""
-		var travel:Vector2=STANCES[id]-DOORS[id]
-		walking_hand(on,ROLES[id],walk,t,travel if arriving else -travel,good)
+		var walk: Vector2 = (base+DOORS[id]).lerp(point,smoothstep(0,.12,phase))
+		var good: String = recipe.needs.keys()[0] if recipe.needs else ""
+		walking_hand(on,ROLES[id],walk,t,STANCES[id]-DOORS[id],good)
 	match id:
 		Task.DIG: pit(on,point,t,phase,doing)
 		Task.SHAPE: wheel(on,point,t,phase,doing)

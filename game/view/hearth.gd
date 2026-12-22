@@ -37,8 +37,10 @@ static func heat(sim, cell: int) -> float:
 			return .54 if b.has("tending") else 0.0
 		"hunter":
 			return .54 if b.has("hunt") else 0.0
-	if b.progress<=0.0 or not sim.Assignments.ready(b):
-		return 0.0
+	if not sim.Assignments.ready(b):return 0.0
+	# The fire burns on while the good is on its way to the flag.
+	if b.has("errand"):return 0.0 if sim.Doorstep.waiting(b) or sim.Doorstep.outdoors(b.kind) else (1.0 if FLUES.has(b.kind) else .56)
+	if b.progress<=0.0:return 0.0
 	if sim.Book.RECIPES.has(b.kind) and not sim.producing(cell):
 		return 0.0
 	return 1.0 if FLUES.has(b.kind) else .56

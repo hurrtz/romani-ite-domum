@@ -2,6 +2,7 @@ extends RefCounted
 
 const Lens=preload("../view/lens.gd")
 const Places=preload("../core/workplaces.gd")
+const Batches=Places.Batches
 
 const G = preload("../core/grid.gd")
 const Archery = preload("../art/archery_atlas.gd")
@@ -60,12 +61,12 @@ const SOUNDS := {
 	"papermill":[["dye",.055],["deckle",.47],["pulp",.255,1.04,.573],["page",.789],["press",.841]],
 	"inkworks":[["ceramic",.098],["muller",.227,1.214,.689],["dye",.84]],
 	"printer":[["type",.039,1.317,.31],["page",.371],["press",.526],["stamp",.617],["page",.798]],
-	"bindery":[["page",.112],["stitch",.37,1.35,.76],["cloth",.838],["planks",.968]],
+	"bindery":[["page",.112],["stitch",.37,1.35,.76],["cloth",.838]],
 	"dyeplot":[["dig",.053,1.998,.44],["leaves",.534],["stitch",.743],["cloth",.91]],
 	"dyer":[["dye",.095,2.62,.438],["deckle",.514],["dye",.648],["cloth",.829]],
 	"tailor":[["snip",.054,.94,.278],["stitch",.339,1.406,.747],["cloth",.814]],
-	"loft":[["snip",.036,.89,.183],["stitch",.241,1.24,.634],["flag",.73],["winch",.836]],
-	"copperpit":[["granite",.102],["granite",.181],["granite",.246],["granite",.312],["granite",.399],["planks",.553,1.5,.74],["winch",.787]],
+	"loft":[["snip",.036,.89,.183],["stitch",.241,1.24,.634]],
+	"copperpit":[["granite",.102],["granite",.181],["granite",.246],["granite",.312],["granite",.399],["planks",.553,1.5,.74]],
 	"smeltery":[["fire",.131],["anvil",.374],["pour",.594],["hoop",.859]],
 	"compassmaker":[["hammer",.048,1.328,.308],["scrape",.386,1.63,.606],["needle",.647],["crystal",.883]],
 	"chartroom":[["needle",.08,1.87,.543],["quill",.159,1.581,.825],["page",.881]],
@@ -73,24 +74,23 @@ const SOUNDS := {
 	"pavilion":[["cloth",.101],["ceramic",.359,2.746,.666],["toast",.776],["applause",.894]],
 	"stall":[["quill",.08],["stitch",.29],["page",.51],["wheel",.78]],
 	"factor":[["quill",.08,2.14,.42],["page",.47],["stamp",.78],["cloth",.94]],
-	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13],["planks",.425,13]],
+	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13]],
 	"joiner":preload("../art/chairs_atlas.gd").CUES,
 	"cooper":preload("../art/casks_atlas.gd").CUES,
 	"saddler":preload("../art/saddles_atlas.gd").CUES,
-	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85],["pail",.895]],
+	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
-	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765],["ceramic",.88]],
+	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765]],
 	"glassworks":preload("../art/molten_atlas.gd").CUES,
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
 	"curer":preload("../art/salting_atlas.gd").CUES,
 	"butcher":preload("../art/butchery_atlas.gd").CUES,
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
-	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.9]],
+	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.88]],
 	"well":[["water",.219,3.,.95]],
 	"oven":[["fire",.31],["scrape",.55],["scrape",.635],["scrape",.86]],
 	"mine":preload("../art/ironmine_atlas.gd").CUES,
-	"quarry":[["granite",.32],["granite",.384],["granite",.448],["granite",.512],["winch",.842]],
 	"kiln":preload("../art/charcoal_atlas.gd").CUES,
 	"foundry":preload("../art/ironbars_atlas.gd").CUES,
 	"smith":preload("../art/toolkits_atlas.gd").CUES,
@@ -157,8 +157,6 @@ static func timber(b: Dictionary, old: float) -> String:
 		return "fall"
 	if crossed(old,b.progress,marks[Wood.Phase.TRIM]):
 		return "drag"
-	if crossed(old,b.progress,marks[Wood.Phase.HAUL]):
-		return "planks"
 	for stage in [Wood.Phase.CUT,Wood.Phase.TRIM]:
 		var swing:=Wood.swing(stage)
 		if b.progress<marks[stage] and crossed(old,b.progress,marks[stage-1]+swing*Wood.IMPACT,swing):
@@ -219,9 +217,17 @@ static func waterfront(town,b:Dictionary,old:float) -> String:
 			if crossed(old,b.progress,12.1,4.):return "cloth"
 	return ""
 
+# The tick that finishes a batch sets the clock back to nought. The last
+# stroke of the hammer still belongs to the end of the batch.
+static func worked_to(town,b:Dictionary,old:float) -> float:
+	if b.progress==0. and old>0. and b.ready and b.has("errand") and b.errand.good and not b.errand.step and Batches.DONE.has(b.kind):
+		return town.work_seconds(b)
+	return b.progress
+
 static func work(town, cell: int, old: float) -> String:
 	var b: Dictionary = town.s.sites[cell]
-	if b.paused or b.progress<=old or not town.connected(cell):
+	var reached:=worked_to(town,b,old)
+	if b.paused or reached<=old or not town.connected(cell):
 		return ""
 	if not b.ready:
 		return builders(b.kind,old,b.progress)
@@ -235,8 +241,6 @@ static func work(town, cell: int, old: float) -> String:
 			return "bow"
 		if crossed(old,b.progress,times[2]+.82):
 			return "cloth"
-		if crossed(old,b.progress,times[4]+.68):
-			return "flag"
 	if b.has("tending"):
 		var stages: Array = town.Forester.times(b.tending)
 		# 26 GF digging, 20 planting, 20 watering (JobConsts.cpp:22).
@@ -256,18 +260,31 @@ static func work(town, cell: int, old: float) -> String:
 		if crossed(old,b.progress,cast[0]+.3) or b.fishing.caught and crossed(old,b.progress,cast[1]-.25):
 			return "water"
 		return ""
-	if b.kind in ["farm","pier"]:return ""
+	if b.has("cutting"):
+		var shift:Array=town.Granite.times(b.cutting)
+		var stroke:float=town.Granite.WORK/town.Granite.STROKES
+		if b.progress<shift[1]+.1 and crossed(old,b.progress,shift[0]+stroke*town.Granite.IMPACT,stroke):return "granite"
+		return ""
+	if b.kind in ["farm","pier","quarry"]:return ""
 	if b.kind in Berths.JOBS:return waterfront(town,b,old)
 	if not SOUNDS.has(b.kind):
 		return ""
+	# The cues belong to points of the drawing, in seconds of the recipe.
 	var span: float = town.work_seconds(b)
+	var before:=old
+	var now:=reached
+	if Batches.DONE.has(b.kind):
+		var full:float=Places.Batches.Book.RECIPES[b.kind].seconds
+		before=Batches.sheet(b.kind,old/span)*full
+		now=Batches.sheet(b.kind,now/span)*full
+		if now<before:before=Batches.opening(b.kind,1)*full-.001
+		span=full
 	var events:Array=Archery.CUES if b.kind=="barracks" and b.get("weapon")=="longbow" else SOUNDS[b.kind]
 	for cue in events:
 		var repeat: float = cue[2] if cue.size()>2 else 0.0
-		if cue.size()>3 and b.progress>cue[3]*span:
+		if cue.size()>3 and now>cue[3]*span:
 			continue
-		var mark:float=town.Granite.moment(b.cutting,cue[1]) if b.has("cutting") else cue[1]*span
-		if crossed(old,b.progress,mark,repeat):
+		if crossed(before,now,cue[1]*span,repeat):
 			if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
 			return cue[0]
 	return ""
@@ -311,10 +328,10 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			"sail":return pier.berth-Vector2(0,72)
 			"strain":return pier.berth-Vector2(0,46)
 			_:return pier.berth-Vector2(0,20)
-	if b.has("harvest") and id!="planks":return Lens.pos(b.harvest.tree)
+	if b.has("harvest"):return Lens.pos(b.harvest.tree)
 	if b.has("hunt") and id=="bow":
 		return town.Hunter.stand(town.s,b.hunt)+Tracker.HAND*Vector2(town.Hunter.direction(b.hunt),1)
-	if b.has("hunt") and id!="flag":return Lens.pos(b.hunt.trail.back())
+	if b.has("hunt"):return Lens.pos(b.hunt.trail.back())
 	if b.has("tending"):return Lens.pos(b.tending.tree)
 	if b.kind=="quarry" and id=="granite":
 		var path:Array=town.Granite.path(town,cell)
@@ -325,35 +342,26 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		return Lens.pos(cell)+(Places.pivot("saw",n)+point*Places.Way.FOLK_SIZE)*Places.axis("saw",n,Lens.side(b.facing))
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
+		var u:=Batches.sheet(b.kind,b.progress/town.work_seconds(b))
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		if b.kind=="fitter" and id=="fire":return Lens.pos(cell)+Anchors.FORGES[town.s.culture]*side
 		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
 			return Lens.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
-		if b.kind=="glassworks" and id=="crystal":
-			var i:=clampi(floori(3.*b.progress/town.work_seconds(b)),0,2)
-			tool=[bench.crystal,bench.second,bench.third][i]
 		if b.kind=="mine":
 			if id=="pail":
 				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]
 				pin.y=maxf(bench.at.y-36,pin.y-14)
 				return Lens.pos(cell)+(pin+Vector2(7,7))*side
-			if id=="sift":tool=Vector2(11,7) if b.progress<town.work_seconds(b)*.5 else Vector2(28,8)
+			if id=="sift":tool=Vector2(11,7)
 		if b.kind=="kiln" and id=="sift":
-			var i:=clampi(floori((b.progress/town.work_seconds(b)-.52)/.16),0,2)
+			var i:=clampi(floori((u-.52)/.16),0,2)
 			tool+=Vector2(16*i,3*i)
-		if b.kind=="apiary" and id=="honey" and b.progress>.65*town.work_seconds(b):
+		if b.kind=="apiary" and id=="honey" and u>.65:
 			tool=bench.ceramic
-		if b.kind in ["curer","butcher"]:
-			var u:float=b.progress/town.work_seconds(b)
-			var unit:=clampi(floori((u-.41)*3./.59),0,2)
-			if id in ["slice","chop"] and u>.11:tool.x+=12
-			if id=="stitch":tool.x-=12*unit
-			if id=="cloth":tool.x-=13*unit
-		if b.kind=="saddler" and id=="cloth" and b.progress>.5*town.work_seconds(b):tool.x-=21
-		if id in ["planks","coins"] and bench.has("second") and b.progress>.5*town.work_seconds(b):tool=bench.second
+		if b.kind in ["curer","butcher"] and id in ["slice","chop"] and u>.11:tool.x+=12
 		return Lens.pos(cell)+(bench.at+tool)*side
-	if b.ready and (b.kind in ["well","oven","barracks"] or (b.kind=="quarry" and id=="winch")):
+	if b.ready and (b.kind in ["well","oven","barracks"]):
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		var pin:Vector2
 		match b.kind:
@@ -361,8 +369,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 				if id=="straw":pin=Anchors.TARGETS[town.s.culture]
 				else:pin=RangeWork.LINE+(RangeWork.RELEASE if id=="bow" else RangeWork.IMPACT)
 			"well":pin=Anchors.TROUGHS[town.s.culture]
-			"oven":pin=Anchors.OVENS[town.s.culture]
-			_:pin=Anchors.PULLEYS[town.s.culture]
+			_:pin=Anchors.OVENS[town.s.culture]
 		return Lens.pos(cell)+pin*side
 	return Lens.pos(cell)
 
@@ -376,7 +383,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		var b: Dictionary = s.sites[cell]
 		var old: float = history.get(cell,b.progress)
 		current[cell] = b.progress
-		if b.progress <= old:
+		if worked_to(town,b,old) <= old:
 			continue
 		var id := work(town,cell,old)
 		if id:
@@ -385,6 +392,9 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 	for cell in s.get("burns",{}):
 		var age:int=s.tick-s.burns[cell].start
 		if age<town.Fire.FLAMES and age%9==0:events.append(["fire",Lens.pos(cell),cell,1])
+	for cell in s.sites:
+		var e:Dictionary=s.sites[cell].get("errand",{})
+		if e.has("order") and e.lay==1:events.append(["flag",Lens.pos(town.front(cell)),cell,-1])
 	for p in s.carriers:
 		if p.has("receipt") and p.receipt.tick>tick and p.receipt.tick<=s.tick and p.job<0:
 			events.append(["flag",Lens.point(town.Relay.FlagStore.track(p),p.position),-2,-2])
@@ -444,7 +454,7 @@ func update(town, focus: int, center: Vector2, zoom: float, size: Vector2, mixer
 			p.position = choice.pos
 			p.stream = CLIPS[id]
 			var db: float = (-13 if choice.featured else -21) + TRIM.get(id,0.0)
-			p.volume_db = db + mixer.gain("effects") + clampf((zoom-1.6)*3.0,-6,2) - (4 if mixer.narrator.playing else 0)
+			p.volume_db = db + mixer.gain("effects") + clampf((zoom-1.6)*3.0,-6,2)
 			p.pitch_scale = 1.0 + 0.043*sin(tick*0.473+choice.cell)
 			p.play()
 			break

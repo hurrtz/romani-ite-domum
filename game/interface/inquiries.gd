@@ -63,7 +63,7 @@ static func advice(town, step: Dictionary) -> Array:
 				return ["No one is replanting","A forester plants on free meadow within six points of the hut.","Plan a forester’s hut","choose/forester"]
 			return ["No one is replanting","Check the hut serving the grove. The forester needs a finished, connected workplace and permission to work.","Visit forester","inspect/%d"%step.hut]
 		"full":
-			return ["Waiting for pickup","The "+Book.GOODS[step.rack].to_lower()+" rack is full. Work can resume when a carrier collects a load. Check the road for delays.","Check deliveries","stock/"+step.rack]
+			return ["Flag is full","A worker is waiting with "+Book.GOODS[step.rack].to_lower()+" because the flag has no room. Work resumes when a carrier takes a load away. Check the road for delays.","Check deliveries","stock/"+step.rack]
 		"loop":return ["A supplier needs its own product","Check existing stock or import the missing good to finish the workshop.","Check stock","stock/"+step.good]
 	var b: Dictionary=town.s.sites[step.cell]
 	if b.kind in ["lodge","hunter"]:

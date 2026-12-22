@@ -52,12 +52,14 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 		# crew has started the next batch in the meantime.
 		if p.phase=="ready" and p.duty=="build":Residents.remember_level(p,b)
 		if p.phase=="ready" and p.duty=="shop":
-			if completed:p.work_at=1.
+			if Residents.Doorstep.away(b,p):p.stride=Residents.Doorstep.stopped(b)
+			elif completed:p.work_at=1.
 			else:Residents.remember(town,p,b)
 		if p.phase!="watch":
 			Residents.recall(town,p)
 	b.erase("crew")
 	b.erase("present")
+	b.erase("errand")
 	if b.kind=="lookout" and b.ready:town.update_sight()
 	b.erase("vacancy")
 	b.erase("lacking")

@@ -61,9 +61,6 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var cover:=mark
 	var flip:=side<0
 	var worker:Vector2=motion.pos
-	var door := Doors.entry(town.s,cell)
-	var store := Doors.landing(town.s,cell)
-	var going_inside := false
 	var id := 0
 	var flight:float=motion.flight
 	match stage:
@@ -90,11 +87,6 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			id = walk_frame(face,int((elapsed-start)*12)%8,true)
 		Hunt.Phase.WRAP:
 			id = 88+mini(31,int(fraction*32))
-		Hunt.Phase.STORE:
-			var putting_down := minf(1.0,fraction/.63)
-			flip = false
-			going_inside = fraction>.64
-			id = 120+mini(23,int(putting_down*24))
 	var animal := {}
 	if stage<=Hunt.Phase.WRAP:
 		# The hunted animal holds still with a paused hunter's clock.
@@ -108,8 +100,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 			animal.dead = true
 			animal.flip = side<0
 	var leaves := 0.
-	return {"visible":elapsed>=.16 and elapsed<ends.back()-.14,"going_inside":going_inside,"inside":Pen.Face.of(door-store),
-		"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
+	return {"visible":elapsed>0.,"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
 		"side":side,"animal":animal,"kind":a.kind,"cover_id":G.seed_key(task.trail.back()),"cover_cell":task.trail.back()}
 
@@ -169,9 +160,6 @@ static func draw(on: Node2D, motion: Dictionary) -> void:
 	if not motion.visible:
 		return
 	var p: Vector2 = motion.pos
-	if motion.going_inside:
-		Pen.person(on,on.model.s.culture,15,motion.inside,Pen.Pose.WALK,int(motion.fraction*21)%8,p)
-		return
 	if motion.phase==Hunt.Phase.TRACK or motion.phase==Hunt.Phase.PURSUIT:
 		for i in 6:
 			var at: Vector2 = motion.point+Vector2((10+i*4)*motion.side,-3+2*(i%2))

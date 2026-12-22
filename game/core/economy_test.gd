@@ -34,7 +34,13 @@ func _init() -> void:
 	assert(v.s.sites[mill].stock.is_empty())
 	assert(v.pave(mill, G.at(4, 1)) == "")
 	assert(v.connected(mill))
-	assert(v.build(G.at(3, 6), "oven") == "")
+	# The forester’s saplings fall differently whenever the pace changes.
+	var bakery := -1
+	for cell in G.near(G.at(3, 6), 4.):
+		if v.can_build(cell, "oven") == "":
+			bakery = cell
+			break
+	assert(bakery >= 0 and v.build(bakery, "oven") == "")
 	for i in range(3900):
 		v.advance()
 		if i % 10 == 0:

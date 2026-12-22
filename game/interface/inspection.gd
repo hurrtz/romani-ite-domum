@@ -386,7 +386,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 		elif b.kind=="lodge" and not on.game.watching:
 			foresters(on,sim,cell,p)
 		elif rows.is_empty():
-			on.lines("Carriers collect goods from this rack. Work pauses if it fills up. The Hall has unlimited space.",p.x+3,p.y+84,307,15,on.FAINT)
+			on.lines("Each finished good is carried straight to the flag outside. Work waits while there is no room at the flag.",p.x+3,p.y+84,307,15,on.FAINT)
 	elif rows.is_empty():
 		var tip := ""
 		if b.kind in Book.GARRISONS:

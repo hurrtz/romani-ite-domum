@@ -39,7 +39,8 @@ func _init() -> void:
 			s.tool_orders.append(kit)
 			assert(not valid(s))
 			s.tool_orders.pop_back()
-		assert(Shift.until(sim,func():return b.output>0))
+		# The pieces of a batch are finished one after the other.
+		assert(Shift.until(sim,func():return b.output>0 and output.keys().all(func(k):return s.made.get(k,0)>=output[k])))
 		for key in output:assert(s.made[key]==output[key])
 		assert(valid(s))
 		if kind=="toolwright":

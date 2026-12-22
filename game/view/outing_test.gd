@@ -80,10 +80,7 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 	var b:Dictionary=sim.s.sites[cell]
 	var task:Dictionary=b[TASK[kind]]
 	var trail:Array=task.trail
-	var times:Array=[]
-	if kind=="quarry":
-		for f in [.28,.536,.806,.868,.966,1.]:times.append(sim.Granite.moment(task,f))
-	else:times=Errands.Residents.Field.CLOCK[kind].times(task)
+	var times:Array=Errands.Residents.Field.CLOCK[kind].times(task)
 	var first:float=times[stage-1] if stage else 0.
 	var take:=lerpf(first,times[stage],.56)
 	while b.progress<take:
@@ -93,7 +90,8 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 	var worker:Dictionary=sim.s.people[id]
 	var before:Vector2=Life.field(sim,cell,0.).pos
 	var progress:float=b.progress
-	var shot:bool=mode=="pause" and stage==[1,2,3,4][n]
+	var last:int=Errands.Residents.Field.CLOCK[kind].LABELS.size()-1
+	var shot:bool=mode=="pause" and stage==mini(n+1,last)
 	var label:="%s-%d"%[kind,n]
 	assert(Errands.Doors.entry(sim.s,cell)==Errands.Way.entry(sim.s,cell))
 	if shot:
@@ -140,16 +138,17 @@ func pause(kind:String,n:int,stage:int,mode:String) -> void:
 	assert(sim.Assignments.ready(b) and next.site==cell and next.phase=="ready" and next.tool and next.trade==next.role)
 	assert(Life.field(sim,cell,0.).pos.distance_to(before)<.002)
 	if shot:await frame(label+"-working-again")
-	for tick in 500:
-		if b.progress==0.:break
-		sim.work(cell)
-	assert(b.progress==0. and b.output>0)
+	for tick in 700:
+		if b.output and not b.has("errand") and not b.has(TASK[kind]):break
+		if b.has("errand"):sim.carry_out(cell)
+		else:sim.work(cell)
+	assert(b.progress==0. and b.output>0 and not b.has("errand"),str([kind,n,stage,b]))
 
 func run() -> void:
 	start()
 	for kind in ["quarry","hunter","lodge","forester"]:
 		for n in 4:
-			for stage in (5 if kind=="forester" else 6):await pause(kind,n,stage,"pause")
+			for stage in Errands.Residents.Field.CLOCK[kind].LABELS.size():await pause(kind,n,stage,"pause")
 			await pause(kind,n,1,"retire")
 	print("PASS %d field interruptions, %d reversals, %d door walks, %d foot positions, %.2f maximum step and exact reloads"%[checks,reversals,doors,samples,peak])
 	await finish()

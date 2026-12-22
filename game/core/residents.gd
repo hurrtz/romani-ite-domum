@@ -5,6 +5,7 @@ const G = preload("grid.gd")
 const Withdrawal=preload("withdrawal.gd")
 const Places=preload("workplaces.gd")
 const Field = preload("field_walk.gd")
+const Doorstep = preload("doorstep.gd")
 const Berths = preload("berths.gd")
 const Book = preload("catalog.gd")
 const Communities = preload("communities.gd")
@@ -62,6 +63,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	g.resident=id
 	p.erase("work_at")
 	p.erase("return_step")
+	p.erase("stride")
 	p.erase("level_at")
 	p.erase("outing")
 	p.trade=Trades.BOW if g.get("arm","sword")=="longbow" else Trades.WATCH
@@ -127,6 +129,7 @@ static func home(s: Dictionary, p: Dictionary) -> void:
 	p.phase="idle"
 	p.erase("work_at")
 	p.erase("return_step")
+	p.erase("stride")
 	p.erase("level_at")
 	p.erase("outing")
 	p.erase("last_lane")
@@ -168,7 +171,9 @@ static func toggle(town,kit:String) -> void:
 static func leave(s: Dictionary, p: Dictionary, stage: String, path: Array, position := 0.0) -> void:
 	assert(not path.is_empty())
 	p.phase=stage
-	if stage=="back" and (path.front()!=p.site or position>=Field.Way.JOIN):p.erase("outing")
+	if stage=="back" and (path.front()!=p.site or position>=Field.Way.JOIN):
+		p.erase("outing")
+		p.erase("stride")
 	p.path=path
 	p.position=position
 	p.since=s.tick
@@ -223,6 +228,7 @@ static func check_in(town,p:Dictionary) -> void:
 	p.erase("reversing")
 	p.erase("work_at")
 	p.erase("return_step")
+	p.erase("stride")
 	p.erase("level_at")
 	p.erase("outing")
 	move_in(s,p,hall)
@@ -293,6 +299,7 @@ static func recall(town, p: Dictionary) -> void:
 # The same leg runs in reverse on the way home, even during a recall.
 static func approach_path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
 	if p.has("outing"):return Field.path(s,p,turn)
+	if p.has("stride"):return Doorstep.rest_of_way(s,p,turn)
 	var gate:=Field.Way.entry(s,p.site,turn)
 	if p.duty=="shop" and p.kind in Berths.JOBS:
 		return Berths.path(s,p.site,p.seat,gate,turn)
@@ -321,6 +328,8 @@ static func next_batch(s:Dictionary,b:Dictionary) -> void:
 	for id in b.crew:
 		var p:Dictionary=s.people[id]
 		p.erase("work_at")
+		# Whoever carries the good out comes back to the right place.
+		if b.has("errand") and p.seat==Doorstep.seat(b.kind):continue
 		if b.kind in Places.YARDS and Places.reset_ticks(s,p)>0:
 			p.return_step=0
 
@@ -345,7 +354,9 @@ static func advance(town) -> void:
 		if p.path.is_empty() or s.tick<=p.since:
 			continue
 		p.position=distance(s,p,1.0)
-		if p.phase=="back" and p.position>=Field.Way.JOIN:p.erase("outing")
+		if p.phase=="back" and p.position>=Field.Way.JOIN:
+			p.erase("outing")
+			p.erase("stride")
 		if p.position<p.path.size()-1:
 			continue
 		p.path=[]

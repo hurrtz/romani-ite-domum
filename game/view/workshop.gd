@@ -8,27 +8,33 @@ const Craft = preload("craft.gd")
 const Merchants = preload("merchants.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE=Craft.ROLE
+const Batches=preload("../core/batches.gd")
 
 static func illustrated(kind: String) -> bool:
 	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind in ["store","lookout"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
-	if b.progress<=0. or not sim.Assignments.ready(b):return 0.
+	if b.progress<=0. or not sim.Assignments.ready(b) or away(sim,b):return 0.
 	if b.paused or not sim.connected(cell):return b.progress
 	var bonus: float=sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
 	return b.progress+on.fraction*sim.STEP*bonus
 
-# Two spaces on the finishing rack. Each named tool takes both
-# passes of the bench for a single tool. After the worker lets go, a
-# booked unit remains on display until the first carrier collects it.
-static func finished(b:Dictionary,ratio:float) -> Array:
-	var items:=[]
+# Between two pieces the bench rests while its good goes to the flag.
+static func away(sim,b:Dictionary) -> bool:
+	return b.has("errand") or b.crew.any(func(id):return sim.s.people[id].has("return_step"))
+
+# The point of the drawing at which a yard without workers stands: what
+# is finished lies there until its turn to be carried out.
+static func resting(sim,cell:int,b:Dictionary) -> float:
+	if b.closing:return 0.
+	var left:=0
 	for good in b.stock:
-		if good.begins_with("kit/") and b.stock[good]>0:items.append(good)
-		if items.size()==2:return items
-	if b.has("making") and ratio>=.955:items.append(Craft.Trades.Equipment.cargo(b.making))
-	return items
+		if sim.output_good(b.kind,good):left+=b.stock[good]
+	if b.get("errand",{}).get("good",""):left-=1
+	if left>0 and Batches.DONE.has(b.kind) and Batches.pieces(b.kind)==1:return Batches.DONE[b.kind]
+	if b.has("turned") and away(sim,b):return Batches.opening(b.kind,b.turned)+.004
+	return Batches.sheet(b.kind,b.progress/sim.work_seconds(b))
 
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var sim = on.model
@@ -45,8 +51,8 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	var t:=time_at(on,cell,b)
 	var working:=t>0.
-	var ratio := clampf(t/sim.work_seconds(b),0.0,1.0)
 	var kind: String = b.kind
+	var ratio := Batches.sheet(kind,clampf(t/sim.work_seconds(b),0.0,1.0))
 	if not working and not b.closing and b.get("present",0):
 		Colleagues.open(on,b,base,Craft.job(kind,0))
 	elif working:
@@ -57,19 +63,12 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if not ROLE.has(kind):
 		return
 	if Craft.YARDS.has(kind):
-		var held:float=b.progress/sim.work_seconds(b) if not working and not b.closing else 0.
+		var held:=0. if working else resting(sim,cell,b)
 		# The yard and what lies in it are as small as the people who work there.
 		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture)*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
-		if kind in ["smith","toolwright"]:
-			var items:=finished(b,maxf(ratio,held))
-			var axis:=Craft.axis(kind,sim.s.culture,Lens.side(b.facing))
-			var shelf:Vector2=Craft.pivot(kind,sim.s.culture)
-			for i in items.size():
-				var slot:=Vector2(24+18*i,-6+5*i) if kind=="smith" else Vector2(22+15*i,-15)
-				Pen.parcel(on,items[i],base+(shelf+slot)*axis)
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="pavilion" and ratio>0:
 			var celebration: Dictionary=sim.Fair.active(sim.s,cell)

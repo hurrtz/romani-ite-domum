@@ -8,6 +8,8 @@ const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
 const Party = preload("../core/expedition.gd")
 const Haul = preload("hauling.gd")
+const Step = preload("../core/doorstep.gd")
+const Field = preload("../core/field_walk.gd")
 const Leaves = preload("../art/doors_atlas.gd")
 const Sills = Pen.Measurements.DOORS
 
@@ -114,15 +116,30 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 			if i==0 and t<0:t=leisure(sim,cell,b,alpha)
 			level=maxf(level,crossing(t))
 			level=maxf(level,crossing(goes_inside(cell,i)-t))
-	elif sim.Assignments.ready(b) and (b.has("hunt") or b.has("tending") or b.has("harvest") or (b.kind in ["farm","quarry"] and (b.progress>0 or sim.producing(cell)))):
-		var t: float = b.progress
-		if not b.paused and sim.connected(cell):
-			t += alpha*sim.STEP*sim.rate(b.kind)
-		var remaining: float = sim.work_seconds(b)-t
-		if b.has("harvest"):
-			return maxf(crossing(t*1.6),crossing(remaining*1.45))
-		return maxf(crossing(t),crossing(remaining))
+	elif sim.Assignments.ready(b):
+		var step:float=0. if b.paused or not sim.connected(cell) else alpha
+		if b.has("errand"):
+			if Step.from_door(sim.s,b.kind) and not Step.waiting(b):
+				var motion:=Step.motion(sim.s,cell,alpha,Lens.turn)
+				level=ajar(motion.door)
+				if motion.heading>0. and not motion.down:level*=swing(motion.walk*b.errand.span)
+		elif Field.TASK.has(b.kind):
+			if b.has(Field.TASK[b.kind]):
+				var gone:float=(b.progress+step*sim.STEP*sim.rate(b.kind))*sim.HZ
+				level=ajar(gone*Approach.DISTANCE_PER_TICK)*swing(gone)
+			else:
+				# Nobody passes a resting worker's door once it has closed.
+				var since:float=sim.s.tick+alpha+sim.Trails.ticks(sim.Trails.REST_GF[b.kind])
+				if b.has("rest_until"):level=1.-swing(since-b.rest_until)
 	return level
+
+# A door swings open or shut within half a tick of someone's passing.
+static func swing(ticks:float) -> float:
+	return smoothstep(0.,.5,ticks)
+
+# How far a door stands open for somebody this far from its sill.
+static func ajar(distance:float) -> float:
+	return 1.-smoothstep(16.,48.,distance)
 
 static func draw(on, cell: int, p: Vector2, kind: String) -> void:
 	var site:Dictionary=on.model.s.sites[cell]

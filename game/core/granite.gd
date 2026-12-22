@@ -4,23 +4,14 @@ const G=preload("grid.gd")
 const Trails=preload("trails.gd")
 const Book=preload("catalog.gd")
 const Waytimes=preload("waytimes.gd")
-const Way=preload("approach.gd")
 
-# Fractions of one shift that the view and sounds use for the hammer,
-# sling and crane. The walk out (LEAVE to CUT) and home (HAUL to YARD)
-# take as long as the trail; the work at the rock is 129 GF
-# (gameData/JobConsts.cpp:24); the yard keeps its former duration.
-const LEAVE:=.018
-const CUT:=.28
-const STRIKE:=.064
-const HAUL:=CUT+4*STRIKE
-const YARD:=.806
-const FASTEN:=.842
-const RETURN:=.868
-const LOWER:=.966
-const ENTER:=.983
-const BASE:=13.
+enum Phase { LEAVE, WORK, HOME }
+const LABELS:=["Walking to the rock","Splitting the rock","Carrying stone"]
+# The work at the rock is 129 GF (gameData/JobConsts.cpp:24), in four
+# strokes. The pick lands at IMPACT of each.
 const WORK:=129/60.
+const STROKES:=4
+const IMPACT:=.625
 
 static func capacity(s:Dictionary,face:int) -> int:
 	return 32+posmod(hash(Vector2i(s.seed,G.seed_key(face))),9)
@@ -82,82 +73,20 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 		town.refresh_land()
 		town.notice("Land",face,"Granite worked out  ·  The plot is clear")
 
-# Durations of the five parts of a shift: leaving, the walk out, the
-# work, the walk home and the yard.
-static func parts(job:Dictionary) -> Array:
-	# An idle quarry (no job) shows the crane at rest.
-	var out:=Waytimes.seconds(job,job.trail) if job.has("trail") else 0.
-	var back:=Waytimes.seconds(job,job.trail,true) if job.has("trail") else 0.
-	return [LEAVE*BASE,out,WORK,back,(1.-YARD)*BASE]
+static func times(job:Dictionary) -> Array:
+	var out:=Waytimes.seconds(job,job.trail)
+	return [out,out+WORK,out+WORK+Waytimes.homeward(job,job.trail)]
 
-const MARKS:=[0.,LEAVE,CUT,HAUL,YARD,1.]
+static func phase(job:Dictionary,elapsed:float) -> int:
+	var ends:=times(job)
+	for i in ends.size():
+		if elapsed+.0001<ends[i]:return i
+	return Phase.HOME
 
-static func seconds(job:Dictionary) -> float:
-	var total:=0.
-	for d in parts(job):total+=d
-	return total
-
-# Convert both ways so effects, animation, recalls and production agree.
-static func moment(job:Dictionary,part:float) -> float:
-	var spans:=parts(job)
-	var time:=0.
-	for i in spans.size():
-		if part<=MARKS[i+1]:
-			return time+spans[i]*inverse_lerp(MARKS[i],MARKS[i+1],part)
-		time+=spans[i]
-	return time
-
-static func phase(job:Dictionary,time:float) -> float:
-	var spans:=parts(job)
-	for i in spans.size():
-		if time<spans[i]:
-			return lerpf(MARKS[i],MARKS[i+1],time/spans[i]) if spans[i]>0. else MARKS[i+1]
-		time-=spans[i]
-	return 1.
-
-static func head(s:Dictionary,cell:int,turn:=0) -> Vector2:
-	return Way.Measurements.PULLEYS[s.culture]*Way.direction(s.culture,"quarry",G.side(s.sites[cell].facing,turn))
-
-static func ground(tip:Vector2) -> Vector2:
-	return Vector2(tip.x*.79,25.-absf(tip.x)*.17)
-
-static func route(s:Dictionary,trail:Array,turn:=0) -> PackedVector2Array:
-	var ridge:=G.pos(trail[-1],turn)
-	var toward:=(G.pos(trail[-2],turn)-ridge).normalized()
-	# The pick strikes 17 pixels to one side. Step to the left of the
-	# seam on a head-on approach so the pick can swing horizontally.
-	var stance:=Vector2(17 if toward.x>0 else -17,12)
-	return Way.trail(s,trail,Way.entry(s,trail[0],turn),ridge+stance,turn)
-
-static func motion(s:Dictionary,cell:int,job:Dictionary,part:float,way:PackedVector2Array,turn:=0) -> Dictionary:
-	var tip:=head(s,cell,turn)
-	var foot:=ground(tip)+Vector2(-signf(tip.x)*14,8)
-	var home:=G.pos(cell,turn)
-	var face:int=G.side(s.sites[cell].facing,turn)
-	var travel:=way
-	var walk:=1.
-	if part<CUT:
-		walk=Waytimes.fraction(job,clampf((part-LEAVE)/(CUT-LEAVE),0.,1.))
-	elif part>=HAUL and part<YARD:
-		travel=PackedVector2Array([home+foot])
-		Way.around(travel,home,Way.side_of(foot),G.AXES.find(face))
-		travel.append_array(way.slice(1))
-		walk=1.-Waytimes.fraction(job,(part-HAUL)/(YARD-HAUL),true)
-	elif part>=YARD:
-		travel=Way.through(home,face,Way.entry(s,cell,turn),foot)
-		walk=clampf((ENTER-part)/(ENTER-RETURN),0.,1.)
-	return {"pos":Way.along(travel,walk),"route":travel,"walk":walk}
-
-static func outing(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
-	var job:Dictionary=p.outing
-	var part:=phase(job,p.work_at*seconds(job))
-	var here:=motion(s,p.site,job,part,route(s,job.trail,turn),turn)
-	var walked:=Way.first(here.route,here.walk)
-	if part>=HAUL and part<YARD:
-		var yard:=Way.through(G.pos(p.site,turn),G.side(s.sites[p.site].facing,turn),Way.entry(s,p.site,turn),walked[0]-G.pos(p.site,turn))
-		yard.append_array(walked.slice(1))
-		return yard
-	return walked
+# The pick strikes 17 pixels to one side. Step to the left of the seam
+# on a head-on approach so the pick can swing horizontally.
+static func stance(trail:Array,turn:=0) -> Vector2:
+	return Vector2(17 if G.pos(trail[-2],turn).x>G.pos(trail[-1],turn).x else -17,12)
 
 static func valid(s:Dictionary) -> bool:
 	if not s.get("rock_left",{}) is Dictionary:return false
@@ -172,7 +101,7 @@ static func valid(s:Dictionary) -> bool:
 			continue
 		if b.kind!="quarry" or not b.ready or b.closing or not b.cutting is Dictionary:return false
 		var job:Dictionary=b.cutting
-		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell:return false
+		if not job.get("trail") is Array or job.trail.size()<3 or job.trail.front()!=cell:return false
 		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.REACH.quarry:return false
 		var seen:={cell:true}
 		for i in range(1,job.trail.size()):
@@ -180,7 +109,7 @@ static func valid(s:Dictionary) -> bool:
 			if not n is int or seen.has(n) or not s.land.has(n) or s.sites.has(n):return false
 			if n-job.trail[i-1] not in G.STEPS:return false
 			seen[n]=true
-		if not Waytimes.valid(s,job,job.trail) or b.progress>=seconds(job):return false
+		if job.trail[1]!=cell+b.facing or not Waytimes.valid(s,job,job.trail) or b.progress>=times(job).back():return false
 		var face:int=job.trail.back()
 		# Two older workers can be at the same face when an island
 		# first migrates. Never permit more claims than actual blocks.

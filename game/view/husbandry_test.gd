@@ -29,15 +29,15 @@ func run() -> void:
 	var b: Dictionary = sim.s.sites[barn]
 	var quarry: int = sim.of_kind("quarry")
 	var rock: Dictionary = sim.s.sites[quarry]
-	var path := Activity.tour(sim,quarry)
+	assert(Shift.until(sim,func():return Activity.out(sim,quarry),900))
 	b.paused = true
 	rock.paused = true
 	var moment := Farm.clock(sim,barn,0)
-	var patient := Activity.worker(sim,quarry,path,0)
+	var patient := Activity.worker(sim,quarry,0)
 	for i in 30:
 		sim.advance()
 	assert(Farm.clock(sim,barn,.9)==moment)
-	assert(Activity.worker(sim,quarry,path,.9)==patient)
+	assert(Activity.worker(sim,quarry,.9)==patient)
 	b.paused = false
 	rock.paused = false
 	# The farmer sows within two points; the drawn crop follows growth.

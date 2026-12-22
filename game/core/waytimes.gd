@@ -38,6 +38,21 @@ static func valid(s:Dictionary,job:Dictionary,path:Array) -> bool:
 static func seconds(job:Dictionary,path:Array,back:=false) -> float:
 	return length(job,path,back)*G.EDGE_TICKS/10.
 
+# Seconds to walk home as far as the flag, one edge before the door.
+static func homeward(job:Dictionary,path:Array) -> float:
+	if not job.has("grades"):return (path.size()-2.)*G.EDGE_TICKS/10.
+	return job.grades[-2]*.1*G.EDGE_TICKS/10.
+
+# Elapsed fraction of that walk to its distance fraction.
+static func nearing(job:Dictionary,path:Array,t:float) -> float:
+	var n:=path.size()
+	if not job.has("grades") or n<3 or t<=0. or t>=1.:return clampf(t,0.,1.)
+	var marks:PackedInt32Array=job.grades
+	var step:=marks[2*n-2]*t
+	var i:=n
+	while step>=marks[i+1]:i+=1
+	return (i-n+inverse_lerp(marks[i],marks[i+1],step))/(n-2.)
+
 # Seconds to walk out as far as point index i of the trail.
 static func until(job:Dictionary,path:Array,i:int) -> float:
 	if not job.has("grades"):return i*G.EDGE_TICKS/10.

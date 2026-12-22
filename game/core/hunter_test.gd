@@ -55,10 +55,10 @@ func _init() -> void:
 						sim.advance()
 					assert(b.progress==previous and a==animal and disk.valid(record(sim)))
 					b.paused=false
-			if stage==Hunter.Phase.STORE:
+			if stage==Hunter.Phase.HOME:
 				assert(b.output==last,"Paid before at flag")
 				both[a.kind==sim.Wildlife.HARE]=true
-		elif b.output!=last:
+		elif b.output!=last and not b.has("errand"):
 			# The kill is carried home and gone from the island; the
 			# hunter rests 300 GF before the next hunt.
 			assert(b.output-last in [1,2] and sim.s.made.meat==b.output)
@@ -73,7 +73,7 @@ func _init() -> void:
 			var stock:=sim.total_stock()
 			assert(sim.s.made.get("hide",0)==stock.hide+sim.s.made.get("leather",0)/2)
 			if i>=3100 and deliveries.has_all(["hall","tanner"]) and both.size()==2 and sim.s.made.get("leather",0)>=8 and returners.size()<sim.s.made.hide:break
-	assert(phases.size()==6 and both.size()==2)
+	assert(phases.size()==Hunter.Phase.size() and both.size()==2)
 	assert(sim.s.made.leather>=8)
 	assert(deliveries.has_all(["hall","tanner"]))
 	assert(returners.size()>=2)
@@ -81,7 +81,7 @@ func _init() -> void:
 	assert(sim.stock_report("hide","hunter").workshops==[cell])
 	print("In %.1f s the hunter delivered %d cuts, %d hides and %d leather" % [sim.s.tick*.1,last,sim.s.made.hide,sim.s.made.leather])
 	check_competition()
-	print("PASS hunt within nineteen, shot then walk to the kill, rest, exact reload in six stages, steady supply, tanning and release")
+	print("PASS hunt within nineteen, shot then walk to the kill, rest, exact reload in every stage, steady supply, tanning and release")
 	quit()
 
 func check_competition() -> void:

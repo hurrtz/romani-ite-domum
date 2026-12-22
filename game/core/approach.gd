@@ -104,16 +104,25 @@ static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 static func landing(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	return G.pos(G.HOME+s.sites[cell].facing,turn)*.64
 
-# Leave via the assigned flag side even when the nearest tree or
-# outcrop is behind the workshop. Continue round the edge of the yard.
+# Whoever sets a good down stands just before the middle of the flag's
+# plot and reaches over to the pile.
+const SHORT:=13.
+static func flagside(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	var way:=G.pos(G.HOME+s.sites[cell].facing,turn)
+	return way-way.normalized()*SHORT
+
+# The way back from a place on the land ends at the building's flag.
+static func homeward(s:Dictionary,path:Array,target:Vector2,turn:=0) -> PackedVector2Array:
+	var steps:=PackedVector2Array([G.pos(path[0],turn)+flagside(s,path[0],turn)])
+	for i in range(2,path.size()-1):steps.append(G.pos(path[i],turn))
+	steps.append(target)
+	return steps
+
+# A walk off the road leaves by the door and the building's flag, even
+# when the nearest tree or outcrop is behind the workshop.
 static func trail(s:Dictionary, path:Array, start:Vector2, target:Vector2,turn:=0) -> PackedVector2Array:
-	var home:=G.pos(path[0],turn)
-	var gate:=landing(s,path[0],turn)
-	var steps:=PackedVector2Array([home+start])
-	if start!=gate:steps.append(home+gate)
-	around(steps,home,G.AXES.find(G.side(s.sites[path[0]].facing,turn)),G.AXES.find(G.side(path[1]-path[0],turn)))
-	for i in range(1,path.size()-1):
-		steps.append(G.pos(path[i],turn))
+	var steps:=PackedVector2Array([G.pos(path[0],turn)+start])
+	for i in range(1,path.size()-1):steps.append(G.pos(path[i],turn))
 	steps.append(target)
 	return steps
 

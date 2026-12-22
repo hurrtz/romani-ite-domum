@@ -13,6 +13,9 @@ var restarts:=0
 func place(sim,cell:int,person:Dictionary,ratio:float) -> Vector2:
 	var site:Dictionary=sim.s.sites[cell]
 	var role:=Errands.role(site.kind,person.seat,Errands.Workers.SHOP)
+	# The point of the drawing that belongs to this share of the work.
+	ratio=Craft.Batches.sheet(site.kind,ratio)
+	if Craft.hidden(site.kind,sim.s.culture):return G.pos(cell)+Errands.Doors.entry(sim.s,cell)
 	var index:=maxi(1,Craft.source(site.kind,0,ratio))
 	if site.kind=="barracks" and role==Drill.ROLE and index>=Drill.Sheet.LEAVING:
 		var span:float=sim.work_seconds(site)
@@ -123,6 +126,8 @@ func exercise(kind:String,n:int) -> void:
 		var p:Dictionary=sim.s.people[id]
 		assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,phase))
 		restarts+=1
+	# The last piece of the batch.
+	if Craft.Batches.pieces(kind)>1:b.turned=Craft.Batches.pieces(kind)-1
 	b.progress=span-.001
 	sim.advance()
 	assert(b.output>0 and b.progress==0.,kind)
@@ -135,9 +140,12 @@ func exercise(kind:String,n:int) -> void:
 			var p:Dictionary=sim.s.people[id]
 			assert(p.phase=="ready" and (p.role==sim.Trades.WATER or p.tool and p.trade==p.role))
 			assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,1.),kind+" changed station")
-		for i in 20:
-			if crew.all(func(id):return not sim.s.people[id].has("return_step")):break
-			Shift.step(sim)
+		# One of them carries the goods to the flag, the others walk back
+		# to where the next batch begins.
+		for i in 300:
+			if not b.has("errand") and crew.all(func(id):return not sim.s.people[id].has("return_step")):break
+			sim.advance()
+		assert(not b.has("errand"),kind)
 		for id in crew:
 			var p:Dictionary=sim.s.people[id]
 			assert(Errands.locate(sim.s,p,0.)==place(sim,cell,p,0.))

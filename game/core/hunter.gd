@@ -5,8 +5,8 @@ const G = preload("grid.gd")
 const Herd = preload("wildlife.gd")
 const Trails = preload("trails.gd")
 const RADIUS:int = Trails.REACH.hunter
-enum Phase { LEAVE, TRACK, PURSUIT, WRAP, HOME, STORE }
-const LABELS := ["Stalking the game","Taking aim","Walking to the kill","Gutting the catch","Carrying the catch","Unpacking at the flag"]
+enum Phase { LEAVE, TRACK, PURSUIT, WRAP, HOME }
+const LABELS := ["Stalking the game","Taking aim","Walking to the kill","Gutting the catch","Carrying the catch"]
 
 # Seconds from the moment the arrow strikes, at the end of TRACK. The
 # hunter draws the bow on arrival, shoots for 16 GF and the animal
@@ -18,7 +18,6 @@ const RELEASE:=-SHOOT
 const CHASE:=0.
 const HIDDEN:=0.
 const GUT:=80/60.
-const STORE:=1.4
 # The animal stops when the hunter comes within seven edges; he shoots
 # from a point four edges away that he reaches in six
 # (nofHunter.cpp:236-307).
@@ -93,16 +92,16 @@ static func times(job: Dictionary) -> Array:
 	var shot:int=job.get("shot",job.trail.size()-1)
 	var stalk:=Waytimes.until(job,job.trail,shot)
 	var kill:=Waytimes.seconds(job,job.trail)-stalk
-	var home:=Waytimes.seconds(job,job.trail,true)
+	var home:=Waytimes.homeward(job,job.trail)
 	var aimed:=stalk+AIM+SHOOT
-	return [stalk,aimed,aimed+kill,aimed+kill+GUT,aimed+kill+GUT+home,aimed+kill+GUT+home+STORE]
+	return [stalk,aimed,aimed+kill,aimed+kill+GUT,aimed+kill+GUT+home]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
 	var ends := times(job)
 	for i in ends.size():
 		if elapsed+.0001<ends[i]:
 			return i
-	return Phase.STORE
+	return Phase.HOME
 
 static func deliver(town, b: Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -141,6 +140,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		a.dead=s.tick
 	if b.progress+.0001>=times(b.hunt).back():
 		deliver(town,b)
+		town.Doorstep.arrive(town,cell)
 
 static func valid(s: Dictionary) -> bool:
 	var claimed := {}
@@ -156,7 +156,7 @@ static func valid(s: Dictionary) -> bool:
 		var a: Dictionary = s.wildlife[job.animal]
 		if a.get("hunter")!=cell or a.arrived>s.tick and not job.has("shot"):
 			return false
-		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell or job.trail.back()!=a.cell:
+		if not job.get("trail") is Array or job.trail.size()<3 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing or job.trail.back()!=a.cell:
 			return false
 		if job.trail.size()-1>Trails.HUNT+2*STALK:return false
 		if job.has("shot") and (not job.shot is int or job.shot<1 or job.shot>=job.trail.size()-1):return false

@@ -58,11 +58,11 @@ const SHIFTS := {
 		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
 	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the goods"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
 	"factor":[["Weighing goods",.71,"Stamping the order",.82,"Handing over goods"],["Counting the loads",.71,"Checking the papers",.82,"Collecting payment"]],
-	"quarry":[["Walking to the rock",.3125,"Splitting the rock",.6875,"Carrying stone"]],
-	"farm":[["Walking to the field",.13,"Sowing the wheat",.31,"Watering shoots",.555,"Harvesting wheat",.78,"Binding a sheaf",.845,"Carrying the sheaf"]],
+	"quarry":[["Resting before the next trip"]],
+	"farm":[["Resting before the next trip"]],
 	"mill":[["Bringing in grain",.75,"Carrying flour"],["Hauling grain sacks",.63,"Stacking flour sacks"]],
 	"oven":[["Tending the oven",.35,"Drawing out bread"]],
-	"pier":[["Boarding the rowing boat",.1,"Rowing out",.35,"Casting the line",.66,"Rowing home",.9,"Carrying fish"]],
+	"pier":[["Resting before the next trip"]],
 	"fold":[["Walking to the flock",.27,"Shearing a sheep",.76,"Carrying the wool"]],
 	"loom":[["Passing the shuttle"],["Spinning yarn"]],
 	"wharf":[["Guiding the cargo"],["Working the winch"]],
@@ -114,8 +114,6 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 			if phase>=Fleet.Activity.Load.DEPART:return "Returning the cart"
 			return "Working the winch"
 		if kind=="yard":return "Managing the tackle" if i else "Guiding the cargo"
-	if kind=="pier" and phase>=Fleet.CAST_START and phase<=Fleet.CAST_END:
-		return "Casting a line" if Fleet.fishing(phase)%16<8 else "Reeling in a fish"
 	if kind in Workshop.Harvest.JOBS and not i:
 		if phase<.12:
 			return "Going to work" if not Book.RECIPES[kind].needs else "Bringing supplies"
@@ -187,7 +185,9 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 	if not town.Assignments.ready(b): return "Waiting for the crew"
 	if team==Workers.BUILD:
 		return builder(Plot.plan(town,cell,alpha),Roster.seat(b.kind,i))
-	if b.has("harvest") or b.has("hunt") or b.has("tending"):
+	if b.has("errand"):return town.Doorstep.label(b) if i==town.Doorstep.seat(b.kind) else "Setting out the next piece"
+	# Whoever works out on the land does what the whole trade does.
+	if town.Residents.Field.TASK.has(b.kind):
 		return town.status(cell)
 	if b.kind=="store":
 		return "Checking a delivery" if Workshop.Porches.transfer(town,cell) else "Keeping stock"
@@ -199,10 +199,10 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind=="yard" and town.s.has("launch_tick") and not b.has("skiff_for"):return "Launch complete"
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
 		if b.kind in Book.RECIPES and town.rack_full(cell)!="":return "Waiting for pickup"
-		if b.kind in ["hunter","forester","lodge","lookout"]:return busy(b.kind,i,0)
+		if b.kind=="lookout":return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
 	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)
 	if b.has("skiff_for"):stage=0
 	if b.kind=="barracks":stage=int(b.get("weapon")=="longbow")
-	return busy(b.kind,i,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0),stage)
+	return busy(b.kind,i,Workshop.Batches.sheet(b.kind,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0)),stage)

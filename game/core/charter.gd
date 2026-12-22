@@ -108,6 +108,7 @@ func status(cell: int) -> String:
 		return "%d / %d in store" % [amount(cell,b.stocking),Book.STOREHOUSE] if b.stocking else "Choose a good to keep here"
 	if Blueprint.grading(b):
 		return Blueprint.label(b)
+	if b.has("errand"):return Doorstep.label(b)
 	if b.ready and b.kind in Book.RECIPES and not b.has("hunt") and rack_full(cell):
 		return "Waiting for pickup"
 	var lacking := missing(cell)
@@ -160,11 +161,7 @@ func status(cell: int) -> String:
 			return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
 	if b.kind=="quarry":
 		if b.has("cutting"):
-			var step:=Granite.phase(b.cutting,b.progress)
-			if step<Granite.CUT:return "Walking to the granite"
-			if step<Granite.HAUL:return "Splitting a block"
-			if step<Granite.YARD:return "Hauling stone"
-			return "Hoisting the block"
+			return Granite.LABELS[Granite.phase(b.cutting,b.progress)]
 		if not gathering_routes(cell,"quarry"):return "No reachable granite left"
 		if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
 		if not Granite.available(self,cell):return "Waiting for a free rock face"
@@ -222,6 +219,11 @@ func retire(cell:int,cut_approach:=true) -> String:
 	if b.kind=="stall" and b.ready:
 		Surplus.list_goods(self,cell,"",b.sale.keep)
 	Assignments.release(self,b)
+	if b.has("turned"):
+		# Part of the batch is made already, out of these supplies.
+		consume(b,Book.RECIPES[b.kind].needs)
+		b.erase("turned")
+		b.progress=0.
 	b.erase("tending")
 	b.erase("farming")
 	b.erase("fishing")

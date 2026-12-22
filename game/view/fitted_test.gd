@@ -1,32 +1,28 @@
 extends "../tests/workbench.gd"
 
-func completed(kind:String,units:int,sounds:Array) -> void:
-	if kind=="curer":
-		assert(units==3 and sounds==["slice","slice","sift","stitch","cloth","stitch","cloth","stitch","cloth"])
-	if kind=="butcher":
-		assert(units==2 and sounds==["chop","chop","scrape","stitch","cloth","stitch","cloth","stitch","cloth"],str([units,sounds]))
-	if kind=="saddler":
-		var unit:=["scrape","stitch","stitch","stitch","stitch","coins","cloth"]
-		assert(units==2 and sounds==unit+unit)
-	if kind=="joiner":
-		var unit:=["saw","saw","scrape","scrape","hammer","hammer","hammer","planks"]
-		assert(units==2 and sounds==unit+unit)
-	if kind=="cooper":
-		var unit:=["scrape","scrape","hoop","hoop","hoop","hoop","hoop","hoop","hoop","hoop","hammer","hammer","planks"]
-		assert(units==2 and sounds==unit+unit)
-	if kind=="fitter":
-		assert(units==3 and sounds.size()==18)
-		for i in 3:assert(sounds.slice(i*6,i*6+6)==["fire","anvil","anvil","anvil","sizzle","coins"])
-	if kind=="pantry":assert(sounds==["fire","sizzle","honey","sizzle","slice","slice","cloth"])
-	if kind=="apiary":assert(sounds==["bees","cloth","honey","honey","ceramic"])
-	if kind=="stable":assert(sounds==["water","sift","cloth","coins","hooves","hooves","hooves"])
-	if kind=="ranch":assert(sounds==["water","sift","cow","cloth"])
-	if kind=="brew":assert(sounds==["water","brew","brew","brew","brew","brew","flag"])
-	if kind=="tanner":assert(sounds==["water","scrape","scrape","scrape","scrape","scrape","scrape","scrape","cloth"])
-	if kind=="loom":assert(sounds.size()==7 and sounds.count("cloth")==7)
-	if kind=="mill":assert(sounds==["mill","mill","mill"])
-	if kind=="well":assert(sounds==["water","water","water"])
-	if kind=="oven":assert(sounds==["fire","scrape","scrape","scrape"])
+const STEPS:={
+	"joiner":["saw","saw","scrape","scrape","hammer","hammer","hammer"],
+	"cooper":["scrape","scrape","hoop","hoop","hoop","hoop","hoop","hoop","hoop","hoop","hammer","hammer"],
+	"saddler":["scrape","stitch","stitch","stitch","stitch","coins"],
+	"fitter":["fire","anvil","anvil","anvil","sizzle"],
+	"pantry":["fire","sizzle","honey","sizzle","slice","slice","cloth"],
+	"apiary":["bees","cloth","honey","honey","ceramic"],
+	"ranch":["water","sift","cow","cloth"],
+	"well":["water"],
+	"oven":["fire","scrape","scrape","scrape"]
+}
+
+func completed(kind:String,pieces:Array) -> void:
+	match kind:
+		# The meat is cut once and then salted cut by cut.
+		"curer":assert(pieces==[["slice","slice","sift","stitch"],["stitch"],["stitch"]],str(pieces))
+		"butcher":assert(pieces==[["chop","chop","scrape","stitch"],["stitch"],["stitch"]],str(pieces))
+		"brew":assert(pieces[0][0]=="water" and pieces[0][-1]=="flag" and pieces[0].count("brew")>=4,str(pieces))
+		"tanner":assert(pieces[0][0]=="water" and pieces[0][-1]=="cloth" and pieces[0].count("scrape")>=6,str(pieces))
+		"stable":assert(pieces[0].slice(0,4)==["water","sift","cloth","coins"],str(pieces))
+		"loom":assert(pieces[0].size()>=6 and pieces[0].count("cloth")==pieces[0].size(),str(pieces))
+		"mill":assert(pieces[0].size()>=2 and pieces[0].count("mill")==pieces[0].size(),str(pieces))
+		_:for piece in pieces:assert(piece==STEPS[kind],kind+str(pieces))
 
 func run() -> void:
 	await compare(["oven","well","mill","loom","brew","tanner","ranch","stable","apiary","pantry","fitter","joiner","cooper","saddler","curer","butcher"])

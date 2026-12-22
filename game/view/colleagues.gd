@@ -3,6 +3,7 @@ extends "bench.gd"
 const Lens=preload("lens.gd")
 
 const Craft = preload("craft.gd")
+const Step = preload("../core/doorstep.gd")
 const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES=Craft.ROLES
 
@@ -16,6 +17,9 @@ static func station(on, p: Vector2, id: int, phase: float, left := true) -> void
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 	for i in b.crew.size():
 		if not b.get("present",0)&(1<<i): continue
+		# Whoever is out with a finished good is drawn on that walk.
+		if b.has("errand") and i==Step.seat(b.kind):continue
+		if Craft.hidden(b.kind,on.model.s.culture):continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
 		var person:Dictionary=on.model.s.people[b.crew[i]]
 		if person.has("return_step"):

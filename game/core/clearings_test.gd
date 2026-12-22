@@ -10,6 +10,14 @@ const Modest = preload("../tests/modest.gd")
 func envelope(s:Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 
+# A road of two steps from a standing flag across this point to a new one.
+func crossing(town,cell:int) -> Array:
+	for step in G.FAN:
+		if not town.s.markers.has(cell+step):continue
+		for on in G.FAN:
+			if G.hops(cell+step,cell+on)==2 and town.flag_issue(cell+on)=="":return [cell+step,cell,cell+on]
+	return []
+
 func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
@@ -26,7 +34,7 @@ func _init() -> void:
 		var made:int=sim.s.sites[lodge].output
 		assert(Shift.until(sim,func():return sim.s.sites[lodge].output==made+1))
 		assert(sim.s.stumps.has(tree) and sim.s.land[tree]=="" and sim.open_land.has(tree))
-		if sim.can_build(tree,"well")=="":
+		if sim.can_build(tree,"well")=="" and not crossing(sim,tree).is_empty():
 			cut=tree
 			break
 	assert(cut>=0 and sim.road_point(cut))
@@ -42,9 +50,8 @@ func _init() -> void:
 			"road":
 				# Flags stand two edges apart: lead the road across the stump
 				# from the flag beside it to a new flag beyond.
-				var start:=G.at(-3,1)
-				var ends:=G.FAN.map(func(d):return cut+d).filter(func(e):return G.hops(start,e)==2 and other.flag_issue(e)=="")
-				assert(not ends.is_empty() and other.lay_road([start,cut,ends[0]])=="",str([G.offset(cut),ends]))
+				var way:=crossing(other,cut)
+				assert(way and other.lay_road(way)=="",str([G.offset(cut),way]))
 			"well":assert(other.build(cut,"well")=="")
 			"meadow":
 				# A stump is ordinary meadow: no grace period, no claim.

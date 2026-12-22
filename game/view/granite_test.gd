@@ -33,9 +33,13 @@ func run() -> void:
 				site=sim.s.sites[origin]
 		# Work this one face to the end, whatever the random choice.
 		site.cutting={"trail":trail,"grades":Granite.Waytimes.profile(sim.s,trail)}
-		for tick in 240:
-			sim.work(origin)
-			if not site.has("cutting"):break
+		for tick in 400:
+			if site.has("errand"):sim.carry_out(origin)
+			else:sim.work(origin)
+			if not site.has("cutting") and not site.has("errand"):break
+		# Nobody walks here but the stonemason: take the block away.
+		for key in sim.s.freight.keys():
+			if sim.s.freight[key].from==origin:sim.s.freight.erase(key)
 		assert(site.output==i+1 and Granite.left(sim.s,face)==stock-i-1)
 	assert(sim.open_land.has(face) and not sim.s.rock_left.has(face))
 	await frame("cleared")
@@ -48,7 +52,8 @@ func run() -> void:
 	sim.work(origin)
 	assert(site.cutting.trail.back()!=face)
 	await frame("next")
-	assert(game.world.life.Activity.tour(sim,origin)==Granite.route(sim.s,site.cutting.trail))
+	var act:Dictionary=game.world.life.Activity.worker(sim,origin,0.)
+	assert(act.stage==0 and act.job.trail==site.cutting.trail)
 	await restore_shot("next","next-again")
 	assert(appearances.size()==7)
 	print("PASS seven visible granite stages, exact mid-cut and next-face reload, exhausted ground clear")

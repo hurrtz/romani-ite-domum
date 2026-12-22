@@ -20,9 +20,10 @@ func _init() -> void:
 		town.s.tick/600.0,ready,town.s.sites.size()-ready,town.s.carriers.size(),town.s.deliveries,town.s.paving.size()])
 	# Settlers II claims, plot sizes and garrisons leave room for fewer
 	# buildings than the former rules (29 and 10 paved roads at 44.8 min;
-	# the rival's well rests after the water chapter, so less traffic).
-	assert(ready >= 26 and town.s.carriers.size() >= 40)
-	assert(town.s.paving.size() >= 8 and town.s.deliveries > 1500)
+	# the rival's well rests after the water chapter, so less traffic; since
+	# workers bring their goods to the flag, nobody wears out the doorsteps).
+	assert(ready >= 26 and town.s.carriers.size() >= 40,str([ready,town.s.carriers.size()]))
+	assert(town.s.paving.size() >= 6 and town.s.deliveries > 1500)
 	assert(town.s.history.size() == 36)
 	var snapshot := {"state":race.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0,"version":Saves.VERSION}
 	assert(Saves.new().valid(snapshot))

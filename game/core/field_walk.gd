@@ -11,9 +11,11 @@ const Fields=preload("fields.gd")
 const Fishery=preload("fishery.gd")
 const Trails=preload("trails.gd")
 const TASK:={"quarry":"cutting","hunter":"hunt","lodge":"harvest","forester":"tending","farm":"farming","pier":"fishing"}
-const CLOCK:={"hunter":Hunt,"lodge":Wood,"forester":Trees,"farm":Fields,"pier":Fishery}
+const CLOCK:={"quarry":Granite,"hunter":Hunt,"lodge":Wood,"forester":Trees,"farm":Fields,"pier":Fishery}
 # Scale the last step around the place the tool meets its target.
 const REACH:=Way.FOLK_SIZE
+# The share of the fishing spent on the last steps to the water.
+const WADE:=.12
 const NOTCH:=Vector2(0,-6)
 
 static func root(s:Dictionary,cell:int,turn:=0) -> Vector2:
@@ -41,90 +43,79 @@ static func remember(p:Dictionary,b:Dictionary) -> void:
 	if b.kind=="hunter":
 		p.outing.animal=job.animal
 		if job.has("shot"):p.outing.shot=job.shot
-	if b.kind=="lodge" and job.has("turns"):p.outing.turns=job.turns
 
+# Everybody leaves by the door and the building's own flag and walks from
+# point to point at the pace of the street. The way back ends at the
+# flag: there the shift is over and the good is set down (doorstep.gd).
 static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Vector2.INF,turn:=0) -> Dictionary:
 	var trail:Array=job.trail
-	var cell:int=trail.front()
-	if kind=="quarry":
-		return Granite.motion(s,cell,job,Granite.phase(job,time),Granite.route(s,trail,turn),turn)
-	var door:=Way.entry(s,cell,turn)
-	var landing:=Way.landing(s,cell,turn)
+	var door:=Way.entry(s,trail.front(),turn)
 	var ends:Array=CLOCK[kind].times(job)
 	var stage:int=CLOCK[kind].phase(job,time)
 	var start:float=ends[stage-1] if stage else 0.
 	var fraction:=clampf((time-start)/maxf(ends[stage]-start,.001),0.,1.)
-	var route:=PackedVector2Array()
+	var homeward:bool=stage==ends.size()-1
+	var before:=G.pos(trail[-2],turn)
 	var offset:=Vector2.ZERO
 	var walk:=1.
 	var result:={"ends":ends,"stage":stage,"start":start,"fraction":fraction}
-	if kind=="hunter":
-		var side:=Hunt.direction(job,turn)
+	var goal:Vector2
+	match kind:
+		"hunter":
+			var side:=Hunt.direction(job,turn)
+			var animal:Dictionary=s.wildlife[job.animal] if job.animal<s.wildlife.size() else {"home":trail.back()}
+			var mark:=Hunt.Herd.ground(animal,trail.back(),turn)
+			goal=mark+Vector2(-20*side,7)
+			result.merge({"side":side,"mark":mark,"point":Hunt.stand(s,job,turn),"flight":time-ends[Hunt.Phase.TRACK],"kneel":goal})
+		"quarry":
+			goal=G.pos(trail.back(),turn)+Granite.stance(trail,turn)
+			result.root=G.pos(trail.back(),turn)
+			result.side=signf(result.root.x-goal.x)
+		"farm","pier":
+			# Stand on the field, or on the shore facing the fished water.
+			goal=G.pos(trail.back(),turn)+Vector2(0,6)
+			if kind=="pier" and job.has("water"):
+				# A few steps down the beach to the water picked on arrival.
+				var beach:=(G.pos(job.water,turn)-goal)*.3
+				if homeward:goal+=beach
+				else:offset=beach*minf(1.,fraction/WADE)
+			result.root=goal
+			result.side=-1. if goal.x<before.x else 1.
+		_:
+			var tree:=root(s,trail.back(),turn) if anchor==Vector2.INF else anchor
+			var side:=signf(tree.x-before.x)
+			result.side=side
+			result.root=tree
+			if kind=="forester":goal=tree+Vector2(-13*side,2)*REACH
+			else:
+				goal=tree+NOTCH+(Vector2(-16*side,8)-NOTCH)*REACH
+				if stage==Wood.Phase.FALL:offset=Vector2(-4*side,2)*REACH*sin(fraction*PI)
+				elif stage==Wood.Phase.TRIM:offset=trim((time-start)/Wood.swing(stage),side)
+	var route:PackedVector2Array
+	if homeward:
+		route=Way.homeward(s,trail,goal,turn)
+		walk=1.-Waytimes.nearing(job,trail,fraction)
+	elif kind=="hunter" and stage<Hunt.Phase.WRAP:
 		var shot:int=job.get("shot",trail.size()-1)
-		var animal:Dictionary=s.wildlife[job.animal] if job.animal<s.wildlife.size() else {"home":trail.back()}
-		var mark:=Hunt.Herd.ground(animal,trail.back(),turn)
-		var point:=Hunt.stand(s,job,turn)
-		var kneel:=mark+Vector2(-20*side,7)
-		var flight:float=time-ends[Hunt.Phase.TRACK]
-		result.merge({"side":side,"mark":mark,"point":point,"flight":flight,"kneel":kneel})
-		if stage==Hunt.Phase.STORE:
-			route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
-			walk=1.-smoothstep(.62,.95,fraction)
-		elif stage>=Hunt.Phase.WRAP:
-			route=Way.trail(s,trail,landing,kneel,turn)
-			if stage==Hunt.Phase.HOME:walk=1.-fraction
-		elif stage==Hunt.Phase.PURSUIT:
+		if stage==Hunt.Phase.PURSUIT:
 			# From the shooting point to the animal it has just felled.
-			route=PackedVector2Array([point])
+			route=PackedVector2Array([result.point])
 			for i in range(shot+1,trail.size()-1):route.append(G.pos(trail[i],turn))
-			route.append(kneel)
+			route.append(goal)
 			walk=Waytimes.part(job,trail,fraction,shot)
 		else:
-			route=Way.trail(s,trail.slice(0,shot+1),door,point,turn)
-			if stage==Hunt.Phase.LEAVE:walk=Waytimes.part(job,trail,maxf(0.,(time-.16)/(ends[0]-.16)),0,shot)
-	elif kind in ["farm","pier"]:
-		# Stand on the field, or on the shore facing the fished water.
-		var spot:=G.pos(trail.back(),turn)+Vector2(0,6)
-		if kind=="pier" and job.has("water"):spot=spot.lerp(G.pos(job.water,turn),.3)
-		var side:=signf(spot.x-G.pos(trail[-2],turn).x)
-		result.side=side if side else 1.
-		result.root=spot
-		route=Way.trail(s,trail,door,spot,turn)
-		if stage==0:walk=maxf(0.,(time-.16)/(ends[0]-.16))
-		elif stage==2:walk=maxf(0.,(ends[2]-time)/(ends[2]-start))
-		elif stage==3:
-			route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
-			walk=1.-smoothstep(.27,.85,fraction)
+			route=Way.trail(s,trail.slice(0,shot+1),door,result.point,turn)
+			if stage==Hunt.Phase.LEAVE:walk=Waytimes.part(job,trail,fraction,0,shot)
 	else:
-		var tree:=root(s,trail.back(),turn) if anchor==Vector2.INF else anchor
-		var side:=signf(tree.x-G.pos(trail[-2],turn).x)
-		result.side=side
-		result.root=tree
-		if kind=="forester":
-			route=Way.trail(s,trail,door,tree+Vector2(-13*side,2)*REACH,turn)
-			if stage==Trees.Phase.LEAVE:walk=maxf(0.,(time-.16)/(ends[0]-.16))
-			if stage==Trees.Phase.HOME:walk=maxf(0.,(ends.back()-time-.16)/(ends.back()-start-.16))
-		else:
-			var gate:=door if stage==Wood.Phase.LEAVE else landing
-			route=Way.trail(s,trail,gate,tree+NOTCH+(Vector2(-16*side,8)-NOTCH)*REACH,turn)
-			match stage:
-				Wood.Phase.LEAVE:walk=maxf(0.,(time-.13)/(ends[0]-.13))
-				Wood.Phase.FALL:offset=Vector2(-4*side,2)*REACH*sin(fraction*PI)
-				Wood.Phase.TRIM:offset=trim((time-start)/Wood.swing(stage),side)
-				Wood.Phase.HAUL:walk=1.-fraction
-				Wood.Phase.STORE:
-					route=PackedVector2Array([G.pos(cell,turn)+door,G.pos(cell,turn)+landing])
-					walk=1.-clampf((fraction-.27)/.58,0.,1.)
-	if stage==0 and kind!="hunter":walk=Waytimes.fraction(job,walk)
-	elif kind=="forester" and stage==Trees.Phase.HOME or kind=="hunter" and stage==Hunt.Phase.HOME or kind=="lodge" and stage==Wood.Phase.HAUL or kind in ["farm","pier"] and stage==2:
-		walk=1.-Waytimes.fraction(job,1.-walk,true)
+		route=Way.trail(s,trail,door,goal,turn)
+		if not stage:walk=Waytimes.fraction(job,fraction)
+	result.homeward=homeward
 	result.route=route
 	result.walk=walk
 	result.pos=Way.along(route,walk)+offset
 	return result
 
 static func path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
-	if p.kind=="quarry":return Granite.outing(s,p,turn)
 	var job:Dictionary=p.outing
 	var span:float=CLOCK[p.kind].times(job).back()
 	var here:=motion(s,p.kind,job,p.work_at*span,Vector2.INF,turn)
@@ -141,7 +132,7 @@ static func valid(s:Dictionary,p:Dictionary) -> bool:
 	var b:Dictionary=s.sites.get(p.site,{})
 	if b.get("kind")!=p.kind or not b.ready or b.get("facing") not in G.STEPS:return false
 	var job:Dictionary=p.outing
-	if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=p.site:return false
+	if not job.get("trail") is Array or job.trail.size()<(2 if p.kind=="pier" else 3) or job.trail.front()!=p.site or job.trail[1]!=p.site+b.facing:return false
 	var seen:={p.site:true}
 	var limit:=Trails.HUNT+2*Hunt.STALK if p.kind=="hunter" else Trails.OUT
 	if job.trail.size()-1>limit:return false
@@ -156,6 +147,4 @@ static func valid(s:Dictionary,p:Dictionary) -> bool:
 	if p.kind=="hunter":
 		if job.has("shot") and (not job.shot is int or job.shot<1 or job.shot>=job.trail.size()-1):return false
 		return fields==2+int(job.has("shot")) and job.get("animal") is int and job.animal>=0 and job.animal<s.wildlife.size()
-	if p.kind=="lodge" and job.has("turns"):
-		return fields==2 and job.turns is int and job.turns==Wood.turns(b.facing,job.trail[1]-p.site)
 	return fields==1

@@ -58,13 +58,13 @@ func run() -> void:
 		assert(sim.Assignments.ready(b))
 		# Helpers leave the Hall together at one pace, so a crew may arrive
 		# at once; "Waiting for the crew" is still required across all trades.
-		if kind in ["hunter","forester","lodge","store"]:continue
+		if kind=="store" or sim.Residents.Field.TASK.has(kind):continue
 		if not sim.needs(b).is_empty():
 			assert(Duties.task(sim,site,Workers.SHOP,0,.0)=="Waiting for supplies",kind)
 		b.stock=sim.needs(b).duplicate()
 		b.progress=sim.work_seconds(b)*.58
 		for i in jobs.size():
-			assert(Duties.task(sim,site,Workers.SHOP,i,.0)==Duties.busy(kind,i,.58),kind)
+			assert(Duties.task(sim,site,Workers.SHOP,i,.0)==Duties.busy(kind,i,Duties.Workshop.Batches.sheet(kind,.58)),kind)
 		if kind=="yard":
 			for stage in [1,2]:
 				b.stage=stage

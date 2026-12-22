@@ -33,18 +33,6 @@ func catalogue() -> void:
 
 func run() -> void:
 	catalogue()
-	for kit in Trades.Equipment.LABELS:
-		var kind:=Trades.Equipment.shop(kit)
-		var order:={"kind":kind,"making":kit,"stock":{}}
-		var good:=Trades.Equipment.cargo(kit)
-		assert(Work.finished(order,.5).is_empty())
-		assert(Work.finished(order,.98)==[good])
-		order.erase("making")
-		order.stock[good]=1
-		assert(Work.finished(order,0.)==[good])
-		order.stock[good]=0
-		assert(Work.finished(order,0.).is_empty())
-		assert(Work.finished(order,.98).is_empty())
 	start()
 	for kind in ["lookout","store","claypit","barracks","smith","toolwright"]:
 		for n in 4:

@@ -9,6 +9,7 @@ const Relief=preload("relief.gd")
 const Layout=preload("../art/scaffold_layout.gd")
 const Berths=preload("berths.gd")
 const Garrison=preload("garrison.gd")
+const Batches=preload("batches.gd")
 const ARCHERY=preload("../art/archery_atlas.gd")
 const ROSTERS=Trades.ROSTERS
 const TRAINEE:=18
@@ -113,6 +114,15 @@ const ROLES := {
 }
 const HARVEST := ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
 const GROWERS := [6,9,7,4,5,7,8,21]
+# The farm trades walk from their door to the place of work.
+const STANCES := [
+	Vector2(-5,17),Vector2(-7,21),Vector2(-9,17),Vector2(-11,20),
+	Vector2(-14,21),Vector2(7,18),Vector2(-13,19),Vector2(-13,21)
+]
+const DOORS := [
+	Vector2(-19,4),Vector2(-5,4),Vector2(-18,6),Vector2(0,6),
+	Vector2(-1,5),Vector2(-12,5),Vector2(-9,4),Vector2(0,5)
+]
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
 
 static func scaffold(kind: String, height: int) -> int:
@@ -183,9 +193,20 @@ static func job(kind:String,i:int) -> int:
 	if kind in HARVEST:return GROWERS[HARVEST.find(kind)]
 	return ROLE.get(kind,OUTDOORS.get(kind,-1))
 
+# The Roman and the Celtic mine are worked below ground: nobody stands
+# in their yard, and the miner comes and goes through the door.
+static func hidden(kind:String,nation:int) -> bool:
+	return kind=="mine" and nation in [0,4]
+
+# `phase` is the share of the batch done so far.
 static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
+	return stand(kind,role,place,s,cell,Batches.sheet(kind,phase),turn)
+
+# The same for a point of the drawing itself.
+static func stand(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
 	if kind in Berths.JOBS and s.sites.has(cell):
 		return Berths.survey(s,turn).docks[cell].places[place]-G.pos(cell,turn)
+	if hidden(kind,s.culture) and s.sites.has(cell):return Way.entry(s,cell,turn)
 	if kind in YARDS:
 		var side:=G.side(s.sites.get(cell,{}).get("facing",0),turn)
 		var index:=maxi(1,source(kind,0,phase))
@@ -197,13 +218,18 @@ static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=
 				var left:=((1.-phase)*Garrison.RECRUIT_SECONDS-INSIDE)*WALK
 				return Way.along(route,left/Way.span(route))-G.pos(cell,turn)
 		return station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
+	if kind in HARVEST and not place:
+		var id:=HARVEST.find(kind)
+		return DOORS[id].lerp(STANCES[id],smoothstep(0.,.12,phase))
+	if kind=="fold":return Vector2(-9,8).lerp(Vector2(-3,21),smoothstep(0.,.27,phase))*Way.FOLK_SIZE
 	return Vector2(34,17) if place else Vector2(-40,11)
 
 # Start a new batch at the opposite end of the bench only after
 # walking there. The last and first working poses define both marks.
 static func reset_path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
 	var role:=job(p.kind,p.seat)
-	return PackedVector2Array([waiting(p.kind,role,p.seat,s,p.site,1.,turn),waiting(p.kind,role,p.seat,s,p.site,0.,turn)])
+	var next:=Batches.opening(p.kind,s.sites.get(p.site,{}).get("turned",0))
+	return PackedVector2Array([waiting(p.kind,role,p.seat,s,p.site,1.,turn),stand(p.kind,role,p.seat,s,p.site,next,turn)])
 
 static func reset_ticks(s:Dictionary,p:Dictionary) -> int:
 	var path:=reset_path(s,p)
@@ -219,6 +245,6 @@ static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 		return post(size_of(p.kind,s.culture),index)
 	if p.kind in Trades.JOBS or p.kind in YARDS:
 		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.),turn)
-	if p.kind=="fold":return Vector2(-9,8)
+	if p.kind=="fold":return waiting(p.kind,4,p.seat,s,p.site,p.get("work_at",0.),turn)
 	if p.kind=="store":return Vector2(-13,15)
 	return Way.entry(s,p.site,turn)

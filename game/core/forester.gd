@@ -81,7 +81,7 @@ static func choose(town, cell: int) -> Array:
 
 static func times(job: Dictionary) -> Array:
 	var walk:=Waytimes.seconds(job,job.trail)
-	var home:=Waytimes.seconds(job,job.trail,true)
+	var home:=Waytimes.homeward(job,job.trail)
 	return [walk,walk+DIG,walk+DIG+PLANT,walk+DIG+PLANT+WATER,walk+home+DIG+PLANT+WATER]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
@@ -121,6 +121,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		b.erase("tending")
 		b.progress = 0.0
 		Trails.rest(s,b)
+		town.Doorstep.arrive(town,cell)
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("stumps") is Dictionary:
@@ -140,7 +141,7 @@ static func valid(s: Dictionary) -> bool:
 		var job: Dictionary = b.tending
 		if not job.get("tree") is int or not job.get("planted") is bool or not job.get("trail") is Array:
 			return false
-		if job.trail.size()<2 or job.trail.front()!=cell or job.trail.back()!=job.tree or claims.has(job.tree):
+		if job.trail.size()<3 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing or job.trail.back()!=job.tree or claims.has(job.tree):
 			return false
 		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.tree)>RADIUS:return false
 		for i in range(1,job.trail.size()):

@@ -7,10 +7,10 @@ const Wildlife = preload("wildlife.gd")
 # A sapling grows three times, waiting 835 and growing 15 game frames
 # each time (RttR nodeObjs/noTree.h:60-61): 2,550 GF, 425 ticks.
 const REGROW := 425
-enum Phase { LEAVE, CUT, FALL, TRIM, HAUL, STORE }
+enum Phase { LEAVE, CUT, FALL, TRIM, HAUL }
 const STROKES := 3
 const IMPACT := .625
-const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Carrying timber","Stacking timber"]
+const LABELS := ["Walking to the grove","Cutting a tree","Timber falling","Trimming branches","Carrying timber"]
 # The woodcutter works 148 GF at the tree (gameData/JobConsts.cpp:20):
 # cut, let it fall, trim.
 const CUT_SECONDS := 74/60.
@@ -28,10 +28,6 @@ static func taken(s:Dictionary) -> Dictionary:
 static func choose(s: Dictionary, origin: int) -> Array:
 	return Trails.choose(s,origin,"lodge",Trails.resource(s,"lodge"),taken(s))
 
-static func turns(side:int, first:int) -> int:
-	if side==first:return 0
-	return 2 if side==-first else 1
-
 static func begin(s: Dictionary, cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if b.has("harvest"):
@@ -42,25 +38,23 @@ static func begin(s: Dictionary, cell: int) -> bool:
 	if trail.is_empty():
 		Trails.rest(s,b)
 		return false
-	b.harvest = {"tree":trail.back(),"trail":trail,"grades":Waytimes.profile(s,trail),"turns":turns(b.facing,trail[1]-cell)}
+	b.harvest = {"tree":trail.back(),"trail":trail,"grades":Waytimes.profile(s,trail)}
 	return true
 
 static func swing(phase_id: int) -> float:
 	return (CUT_SECONDS if phase_id==Phase.CUT else TRIM_SECONDS)/STROKES
 
 static func times(job: Dictionary) -> Array:
-	# Extra yard edges count both ways. An older shift keeps its timing.
-	var corners:int=job.get("turns",0)
-	var arrival := Waytimes.seconds(job,job.trail) + corners*.35
-	var home := arrival + CUT_SECONDS+FALL_SECONDS+TRIM_SECONDS + Waytimes.seconds(job,job.trail,true) + corners*.35
-	return [arrival,arrival+CUT_SECONDS,arrival+CUT_SECONDS+FALL_SECONDS,arrival+CUT_SECONDS+FALL_SECONDS+TRIM_SECONDS,home,home+0.95]
+	var arrival := Waytimes.seconds(job,job.trail)
+	var home := arrival + CUT_SECONDS+FALL_SECONDS+TRIM_SECONDS + Waytimes.homeward(job,job.trail)
+	return [arrival,arrival+CUT_SECONDS,arrival+CUT_SECONDS+FALL_SECONDS,arrival+CUT_SECONDS+FALL_SECONDS+TRIM_SECONDS,home]
 
 static func phase(job: Dictionary, elapsed: float) -> int:
 	var ends := times(job)
 	for i in ends.size():
 		if elapsed < ends[i]:
 			return i
-	return Phase.STORE
+	return Phase.HAUL
 
 static func finish(town, b: Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -97,7 +91,7 @@ static func valid(s: Dictionary) -> bool:
 		if b.kind != "lodge" or not b.ready or b.closing or not b.harvest is Dictionary:
 			return false
 		var job: Dictionary = b.harvest
-		if not job.get("trail") is Array or job.trail.size()<2 or not job.has("tree"):
+		if not job.get("trail") is Array or job.trail.size()<3 or not job.has("tree"):
 			return false
 		if job.trail.front() != cell or job.trail.back() != job.tree or used.has(job.tree):
 			return false
@@ -107,8 +101,7 @@ static func valid(s: Dictionary) -> bool:
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:
 				return false
-		if job.has("turns") and (not job.turns is int or not b.has("facing") or job.turns!=turns(b.facing,job.trail[1]-cell)):
-			return false
+		if job.trail[1]!=cell+b.facing:return false
 		if not Waytimes.valid(s,job,job.trail):return false
 		used[job.tree] = true
 	return true

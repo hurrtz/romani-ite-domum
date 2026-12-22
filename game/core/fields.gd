@@ -13,11 +13,10 @@ const Waytimes=preload("waytimes.gd")
 const GROW:=3*(1100+16)
 const RIPE:=3000
 const WITHER:=20
-enum Phase { LEAVE, WORK, HOME, STORE }
-const LABELS:=["Walking to the field","Working the field","Returning to the farm","Stacking sheaves"]
+enum Phase { LEAVE, WORK, HOME }
+const LABELS:=["Walking to the field","Working the field","Returning to the farm"]
 # The farmer works 117 GF at the field (gameData/JobConsts.cpp:26).
 const WORK:=117/60.
-const STORE:=.95
 
 static func age(s:Dictionary,cell:int) -> int:
 	return s.tick-s.fields[cell]
@@ -81,14 +80,13 @@ static func choose(town,cell:int) -> Array:
 
 static func times(job:Dictionary) -> Array:
 	var out:=Waytimes.seconds(job,job.trail)
-	var home:=out+WORK+Waytimes.seconds(job,job.trail,true)
-	return [out,out+WORK,home,home+(STORE if not job.get("sow",false) else 0.)]
+	return [out,out+WORK,out+WORK+Waytimes.homeward(job,job.trail)]
 
 static func phase(job:Dictionary,elapsed:float) -> int:
 	var ends:=times(job)
 	for i in ends.size():
 		if elapsed+.0001<ends[i]:return i
-	return Phase.STORE
+	return Phase.HOME
 
 static func work(town,cell:int,b:Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -120,6 +118,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 		b.erase("farming")
 		b.progress=0.
 		Trails.rest(s,b)
+		town.Doorstep.arrive(town,cell)
 
 static func cancel(b:Dictionary) -> void:
 	b.erase("farming")
@@ -152,7 +151,7 @@ static func valid(s:Dictionary) -> bool:
 		if not b.has("farming"):continue
 		if b.kind!="farm" or not b.ready or b.closing or not b.farming is Dictionary:return false
 		var job:Dictionary=b.farming
-		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell:return false
+		if not job.get("trail") is Array or job.trail.size()<3 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing:return false
 		if not job.get("sow") is bool or not job.get("done") is bool:return false
 		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.REACH.farm:return false
 		if claims.has(job.trail.back()):return false

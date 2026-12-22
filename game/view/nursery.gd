@@ -47,7 +47,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 		id = 48+mini(23,int(fraction*24))
 	else:
 		id = 72+mini(23,int(fraction*24))
-	return {"visible":elapsed>=.16 and elapsed<ends.back()-.16,"pos":worker,"root":root,"phase":stage,"flip":flip,"frame":id,"face":face,"fraction":fraction,"tree":task.tree}
+	return {"visible":elapsed>0.,"pos":worker,"root":root,"phase":stage,"flip":flip,"frame":id,"face":face,"fraction":fraction,"tree":task.tree}
 
 static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos

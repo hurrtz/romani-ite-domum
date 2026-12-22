@@ -27,6 +27,7 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	if b.has("making"):
 		if not Equipment.LABELS.has(b.making) or Equipment.shop(b.making)!=b.kind or b.get("ready")!=true or b.progress<=0:return false
 		if b.stock.get(Equipment.cargo(b.making),0)>0:return false
+	if not Book.RECIPES.has(b.kind) and (b.has("turned") or b.has("errand") and b.kind not in ["yard","forester"]):return false
 	for flag in ["priority","ready","paused","closing"]:
 		if not b.get(flag) is bool:
 			return false

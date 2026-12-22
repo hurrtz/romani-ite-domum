@@ -162,11 +162,16 @@ static func station(s: Dictionary,p: Dictionary) -> Vector2:
 		var lane:=crew(s,p)
 		var place:=turn(p,lane,p.site)
 		return place if place.is_finite() else roadside(lane,p.site,p.seat,false,s)
+	if out(s,p):return Residents.Doorstep.motion(s,p.site,0.,Lens.turn).pos-Lens.pos(p.site)
 	if p.phase=="ready" and Residents.Field.TASK.has(p.kind):
 		var b:Dictionary=s.sites[p.site]
 		var key:String=Residents.Field.TASK[p.kind]
 		if b.has(key):return Residents.Field.motion(s,p.kind,b[key],b.progress,Vector2.INF,Lens.turn).pos-Lens.pos(p.site)
 	return Residents.Places.place(s,p,0.,Lens.turn)
+
+# On the way to the flag with a finished good, or back from it.
+static func out(s:Dictionary,p:Dictionary) -> bool:
+	return p.phase=="ready" and p.get("duty")=="shop" and s.sites.has(p.site) and Residents.Doorstep.away(s.sites[p.site],p)
 
 static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 	# Start the empty return exactly where delivery ended. Old team
@@ -241,6 +246,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	if p.phase=="collect": return Lens.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
 	if p.phase=="idle": return Lens.pos(p.home)+stop(s,p,p.home)
+	if out(s,p):return Residents.Doorstep.motion(s,p.site,alpha,Lens.turn).pos
 	if p.phase=="ready" and p.has("return_step"):return Lens.pos(p.site)+Residents.Places.place(s,p,alpha,Lens.turn)
 	if p.phase=="ready" and p.get("duty")=="build" and p.seat==0:
 		var b:Dictionary=s.sites[p.site]

@@ -2,6 +2,7 @@ extends "../tests/play_scene.gd"
 
 const Doors = preload("doors.gd")
 const Walk = preload("forestry.gd")
+const Porter = preload("doorstep.gd")
 const Pen = preload("brush.gd")
 const Wood = Walk.Wood
 
@@ -79,35 +80,41 @@ func run() -> void:
 					if path.back()==k.x:d=path.size()-1-d
 					if d<=.45:assert(spots[k]==1.)
 					visited+=1
+			if b.has("errand"):
+				# Settlers II: the log goes down at the lodge's flag.
+				var step:=Porter.job(sim,lodge,0.)
+				if last!=Vector2.INF:assert(last.distance_to(step.pos)<G.EDGE/G.EDGE_TICKS*1.5,str([last,step.pos]))
+				last=step.pos
+				if b.errand.lay==3:
+					assert(step.pos.distance_to(rack)<34.)
+					trail.stacked=true
+				if b.errand.leg==Porter.Step.Leg.HOME and not b.errand.lay and not trail.has("back"):
+					trail.back=true
+					await frame("return%d"%culture)
+				continue
 			if not b.has("harvest"):
+				# Indoors, and the door stays shut.
 				if b.output:
+					sim.advance()
+					assert(Doors.visit(sim,lodge,0.,culture_gate)==0. and Doors.visit(sim,lodge,.7,culture_gate)==0.)
 					break
 				continue
 			var tree := Walk.root(sim.s,b.harvest.tree)
 			var shot := Walk.job(sim,lodge,tree,0)
 			var opening := Doors.visit(sim,lodge,0,culture_gate)
 			if last==Vector2.INF:
-				assert(shot.pos==entrance and opening>0)
+				assert(shot.pos==entrance and Doors.visit(sim,lodge,.6,culture_gate)>0)
 			if last!=Vector2.INF:
 				# One flat edge in 20 GF (64 px in 10/3 ticks), a little
 				# more where the drawn path rounds a corner.
 				assert(last.distance_to(shot.pos)<G.EDGE/G.EDGE_TICKS*sim.rate("lodge")*1.5,str([last,shot.pos,shot.phase]))
 			last=shot.pos
-			if shot.phase==Wood.Phase.LEAVE and opening==1 and not trail.has("out"):
+			if shot.phase==Wood.Phase.LEAVE and opening>.7 and not trail.has("out"):
 				trail.out=true
 				await frame("leaving%d"%culture)
 			if shot.phase==Wood.Phase.CUT:
 				assert(opening==0)
-			if shot.phase==Wood.Phase.STORE:
-				# Settlers II: the log goes down at the lodge's flag.
-				assert(Vector2(shot.handoff.x,shot.handoff.y)==Doors.Lens.pos(sim.front(lodge))+Vector2(-6,4))
-				if shot.fraction<=.24:
-					assert(shot.pos==rack)
-					trail.stacked=true
-				if shot.fraction>=.6 and not trail.has("back"):
-					trail.back=true
-					await frame("return%d"%culture)
-		assert(trail.size()==3 and last.distance_to(entrance)<3 and b.output==1,
+		assert(trail.size()==3 and last.distance_to(entrance)<G.EDGE/G.EDGE_TICKS and b.output==1,
 			str([culture,trail,last,entrance,b.output,last.distance_to(entrance)]))
 	assert(visited>10)
 	print("PASS %d doors, %d carrier approaches, walk from the sill, deposit at the flag and return"%[Doors.Leaves.ROWS,visited])

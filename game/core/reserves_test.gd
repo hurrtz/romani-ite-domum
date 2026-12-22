@@ -41,13 +41,21 @@ func exhaust(kind:String) -> void:
 			var other:=Town.new()
 			other.restore(loaded)
 			assert(Ore.left(loaded,cell)==before)
+			loaded=other.s
 			other.work(cell)
 			sim.work(cell)
 			assert(loaded==s)
+		# The miner takes each piece out before the next. Here it is simply
+		# taken from their hands.
+		var made:int=b.output
 		for step in 300:
 			if not b.progress:break
+			if b.has("errand"):
+				b.stock[b.errand.good]-=1
+				b.erase("errand")
 			sim.work(cell)
-		assert(b.progress==0 and b.stock[product]==recipe.units)
+		assert(b.progress==0 and b.output==made+recipe.units)
+		b.erase("errand")
 		assert(Ore.left(s,cell)==maxi(0,before-recipe.units))
 		b.stock[product]=0
 		shifts+=1

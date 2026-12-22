@@ -3,6 +3,8 @@ extends "village.gd"
 const Rowboats=preload("rowboats.gd")
 const ToolOrders=preload("tool_orders.gd")
 const Shares=preload("shares.gd")
+const Batches=preload("batches.gd")
+const Doorstep=preload("doorstep.gd")
 const Catapult=preload("catapult.gd")
 const Counterattack=preload("counterattack.gd")
 const Siege=preload("siege.gd")
@@ -498,7 +500,7 @@ func work_seconds(site: Dictionary) -> float:
 	if site.has("skiff_for"):return Rowboats.SECONDS
 	if site.has("boat_order"):return BOAT_SECONDS
 	if site.has("cutting"):
-		return Granite.seconds(site.cutting)
+		return Granite.times(site.cutting).back()
 	if site.has("hunt"):
 		return Hunter.times(site.hunt).back()
 	if site.has("tending"):
@@ -525,7 +527,8 @@ func work_seconds(site: Dictionary) -> float:
 		return 10.0
 	if site.kind == "yard" and site.stage < Book.STAGES.size():
 		return Book.STAGES[site.stage].seconds
-	return Book.RECIPES.get(site.kind, {}).get("seconds", 1.0)
+	if not Book.RECIPES.has(site.kind):return 1.
+	return Batches.seconds(site.kind) if not Doorstep.outdoors(site.kind) else float(Book.RECIPES[site.kind].seconds)
 
 # Returns are real stock at the receiving workshop. Ordinary carriers
 # collect them below the priority of pending work and construction.
@@ -551,16 +554,36 @@ func producing(cell: int) -> bool:
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):return false
 	if Book.NEAR_WORK.has(b.kind) and not near_ground(cell,Book.NEAR_WORK[b.kind]):return false
-	return rack_full(cell)=="" and missing(cell).is_empty()
+	return not b.has("errand") and rack_full(cell)=="" and missing(cell).is_empty()
 
 # Settlers II: the worker carries each finished good out to the flag and
-# waits with it while the flag is full (nofBuildingWorker). The next batch
-# starts only once everything made is lying at the flag.
+# waits with it while the flag is full (nofBuildingWorker). The next piece
+# starts only once everything made is lying at the flag. This names the
+# good that waits for a place there.
 func rack_full(cell: int) -> String:
 	var b:Dictionary=s.sites[cell]
+	if b.has("errand"):return b.errand.good if Doorstep.waiting(b) else ""
+	return finished_good(cell)
+
+func finished_good(cell:int) -> String:
+	var b:Dictionary=s.sites[cell]
 	for good in b.stock:
-		if b.stock[good]>0 and output_good(b.kind,good):return good
+		if b.stock[good]>0 and output_good(b.kind,good) and unclaimed(cell,good)>0:return good
 	return ""
+
+# What lies in a building and no carrier has already come to fetch.
+func unclaimed(cell:int,good:String) -> int:
+	var n:int=s.sites[cell].stock.get(good,0)
+	for q in s.freight.values():
+		if q.from==cell and q.good==good and q.runner>=0 and not q.aboard:n-=1
+	return n
+
+# Only the people who work there bring a workshop's own goods outside. A
+# carrier fetches them from a building without a crew.
+func by_hand(q:Dictionary) -> bool:
+	if q.aboard or q.cursor!=0:return false
+	var b:Dictionary=s.sites.get(q.from,{})
+	return b.get("ready",false) and not b.closing and Assignments.ready(b) and output_good(b.kind,q.good)
 
 static func output_good(kind:String,good:String) -> bool:
 	if kind=="yard":return good=="boat"
@@ -587,50 +610,63 @@ func client_for(cell:int,good:String) -> int:
 	var hall:=depot(cell)
 	return hall if can_ship(cell,hall) else -1
 
-func carry_out(cell:int) -> void:
+# A staffed workshop has no door carrier: whoever made the goods takes
+# them out one by one. True while that keeps the work waiting.
+func carry_out(cell:int) -> bool:
 	var b:Dictionary=s.sites[cell]
-	if not b.ready or b.closing or not b.has("crew") or not connected(cell):return
+	if not b.ready or b.closing or not Assignments.ready(b):return false
+	if not b.has("errand") and b.crew.any(func(id):return s.people[id].has("return_step")):return false
+	return Doorstep.advance(self,cell)
+
+# Whether this good could be set down at the flag now.
+func way_out(cell:int,good:String) -> bool:
+	return not outgoing(cell,good).is_empty()
+
+# The delivery this good leaves for, new or already promised, if the flag
+# has room for it.
+func outgoing(cell:int,good:String) -> Dictionary:
 	var flag:=front(cell)
-	if not s.markers.has(flag):return
+	if not connected(cell) or not s.markers.has(flag):return {}
 	var stores:=Relay.FlagStore.new(s)
-	# Goods already promised to a delivery leave the same way: a staffed
-	# workshop has no door carrier, so the worker sets them down himself.
-	for key in s.freight.keys():
+	# Goods already promised to a delivery leave the same way.
+	for key in s.freight:
 		var q:Dictionary=s.freight[key]
-		if q.from!=cell or q.aboard or q.runner>=0 or q.cursor!=0 or q.path.size()<3 or q.path[1]!=flag:continue
-		if not output_good(b.kind,q.good) or b.stock.get(q.good,0)<=0:continue
-		if not stores.open(s,flag,key):return
-		b.stock[q.good]-=1
-		q.cursor=1
-		q.aboard=true
-		Relay.FlagStore.put_down(s,q)
-		stores.waiting[flag]=stores.waiting.get(flag,[])+[key]
-	for good in b.stock.keys():
-		while available(cell,good)>0 and output_good(b.kind,good):
-			if stores.count(flag)>=Relay.FlagStore.CAPACITY:return
-			var dst:=client_for(cell,good)
-			if dst<0:return
-			var trip:Array=shipment(cell,dst).path
-			if trip.size()<3 or trip[1]!=flag:return
-			# Keep the last place free where it would close a ring of full
-			# flags (FlagStore.open); the worker waits inside instead.
-			var q:={"path":trip, "from":cell, "to":dst, "cursor":0,
-				"good":good, "aboard":true, "runner":-1}
-			s.freight[s.serial]=q
-			if not stores.open(s,flag,s.serial):
-				s.freight.erase(s.serial)
-				return
-			b.stock[good]-=1
-			q.cursor=1
-			Relay.FlagStore.put_down(s,q)
-			stores.waiting[flag]=stores.waiting.get(flag,[])+[s.serial]
-			s.serial+=1
+		if q.from!=cell or q.good!=good or q.aboard or q.runner>=0 or q.cursor!=0 or q.path.size()<3 or q.path[1]!=flag:continue
+		return {"key":key} if stores.open(s,flag,key) else {}
+	if available(cell,good)<=0 or stores.count(flag)>=Relay.FlagStore.CAPACITY:return {}
+	var dst:=client_for(cell,good)
+	if dst<0:return {}
+	var trip:Array=shipment(cell,dst).path
+	if trip.size()<3 or trip[1]!=flag:return {}
+	# Keep the last place free where it would close a ring of full
+	# flags (FlagStore.open); the worker waits with the good instead.
+	var order:={"path":trip, "from":cell, "to":dst, "cursor":0,
+		"good":good, "aboard":true, "runner":-1}
+	s.freight[s.serial]=order
+	var room:bool=stores.open(s,flag,s.serial)
+	s.freight.erase(s.serial)
+	return {"order":order} if room else {}
+
+# Set the good down at the flag. Returns its delivery, or -1 without room.
+func set_out(cell:int,good:String) -> int:
+	var next:=outgoing(cell,good)
+	if next.is_empty():return -1
+	var key:int=next.get("key",s.serial)
+	if next.has("order"):
+		s.freight[key]=next.order
+		s.serial+=1
+	var q:Dictionary=s.freight[key]
+	s.sites[cell].stock[good]-=1
+	q.cursor=1
+	q.aboard=true
+	Relay.FlagStore.put_down(s,q)
+	return key
 
 func deposit(b: Dictionary, goods: Dictionary) -> void:
 	for good in goods:
 		b.stock[good] = b.stock.get(good,0)+goods[good]
 		s.made[good] = s.made.get(good,0)+goods[good]
-	b.output += goods[Book.RECIPES[b.kind].out]
+	b.output += goods.get(Book.RECIPES[b.kind].out,0)
 
 func rate(kind: String) -> float:
 	var bonus := Communities.bonus(s.culture,kind)
@@ -680,7 +716,7 @@ func work(cell: int) -> void:
 			# sill in the street, stone pavers and outdoor walks.
 			revision += 1
 		return
-	if b.crew.any(func(id):return s.people[id].has("return_step")):return
+	if b.has("errand") or b.crew.any(func(id):return s.people[id].has("return_step")):return
 	if b.kind=="pavilion":
 		Fair.work(self,cell,b)
 		return
@@ -823,21 +859,31 @@ func work(cell: int) -> void:
 		ToolOrders.start(s,b)
 		if not b.has("making"):return
 	b.progress += STEP * rate(b.kind)
+	var made:int=b.get("turned",0)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, recipe.needs)
 		if b.kind in Geology.MINES:Geology.extract(self,cell)
+		b.erase("turned")
 		if b.has("making"):
 			b.stock[Trades.Equipment.cargo(b.making)]=1
 			b.output+=1
 			b.erase("making")
 		else:
-			deposit(b,Book.products(b.kind))
+			deposit(b,Batches.goods(b.kind,made))
 		if b.has("light_hull"):b.light_hull=true
 		if b.kind == "lodge":
 			Woodland.finish(self,b)
 		elif b.kind=="quarry":
 			Granite.release(self,b,true)
 		b.progress = 0.0
+		if Doorstep.outdoors(b.kind):Doorstep.arrive(self,cell)
+		else:Doorstep.leave(s,cell,finished_good(cell),true)
+	elif made<Batches.pieces(b.kind)-1 and b.progress+.0001>=work_seconds(b)*Batches.mark(b.kind,made):
+		# One piece of the batch is finished and goes out first.
+		b.turned=made+1
+		deposit(b,Batches.goods(b.kind,made))
+		Doorstep.leave(s,cell,finished_good(cell),true)
+		Residents.next_batch(s,b)
 
 func advance() -> void:
 	s.tick += 1
@@ -868,7 +914,7 @@ func advance() -> void:
 			continue
 		var before: float=b.progress
 		var was_ready:bool=b.ready
-		if b.ready and (Book.RECIPES.has(b.kind) or b.kind=="yard"):carry_out(cell)
+		if b.ready and (b.has("errand") or Book.RECIPES.has(b.kind) or b.kind=="yard"):carry_out(cell)
 		work(cell)
 		if was_ready and s.tick%HZ==0:Reports.sample(self,cell,b,b.progress!=before)
 		# A stocked bench keeps its crew and equipment across batches.

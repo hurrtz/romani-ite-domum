@@ -38,8 +38,10 @@ func _init() -> void:
 	var other:Dictionary=s.people[fitter.crew[1]]
 	assert(other.tool=="bellows" and other.id!=operator.id and s.equipment.bellows==0)
 	for i in 300:
+		Shift.step(sim)
+		sim.carry_out(next)
 		sim.work(next)
-		if fitter.output:break
+		if fitter.output==3:break
 	assert(fitter.output==3)
 	# The furnace's next batch starts only once all its iron lies at the flag.
 	shop.stock.iron=0

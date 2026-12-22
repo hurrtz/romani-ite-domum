@@ -12,10 +12,9 @@ const Lots=preload("building_sites.gd")
 
 # Settlers II maps put fish amount 7 on every water point.
 const SHOAL:=7
-enum Phase { LEAVE, WORK, HOME, STORE }
-const LABELS:=["Walking to the shore","Fishing","Returning to the hut","Unpacking the catch"]
+enum Phase { LEAVE, WORK, HOME }
+const LABELS:=["Walking to the shore","Fishing","Returning to the hut"]
 const WORK:=129/60.
-const STORE:=.95
 
 static func water(s:Dictionary,n:int) -> bool:
 	return n>=0 and n<G.COUNT and not s.land.has(n)
@@ -63,14 +62,13 @@ static func shore(s:Dictionary,cell:int,reach:int) -> bool:
 
 static func times(job:Dictionary) -> Array:
 	var out:=Waytimes.seconds(job,job.trail)
-	var home:=out+WORK+Waytimes.seconds(job,job.trail,true)
-	return [out,out+WORK,home,home+(STORE if job.get("caught",false) else 0.)]
+	return [out,out+WORK,out+WORK+Waytimes.homeward(job,job.trail)]
 
 static func phase(job:Dictionary,elapsed:float) -> int:
 	var ends:=times(job)
 	for i in ends.size():
 		if elapsed+.0001<ends[i]:return i
-	return Phase.STORE
+	return Phase.HOME
 
 # On arrival he picks a neighbour with fish from a random direction and
 # the catch is decided at once (nofFisher.cpp:95-112).
@@ -110,6 +108,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 		b.erase("fishing")
 		b.progress=0.
 		Trails.rest(s,b)
+		town.Doorstep.arrive(town,cell)
 
 static func valid(s:Dictionary) -> bool:
 	if not s.get("fish",{}) is Dictionary:return false
@@ -120,7 +119,7 @@ static func valid(s:Dictionary) -> bool:
 		if not b.has("fishing"):continue
 		if b.kind!="pier" or not b.ready or b.closing or not b.fishing is Dictionary:return false
 		var job:Dictionary=b.fishing
-		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell:return false
+		if not job.get("trail") is Array or job.trail.size()<2 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing:return false
 		if not job.get("cast") is bool or not job.get("caught") is bool or job.caught and not job.cast:return false
 		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.REACH.pier:return false
 		for i in range(1,job.trail.size()):

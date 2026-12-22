@@ -49,9 +49,10 @@ func run() -> void:
 	for i in 300: sim.work(cell)
 	assert(b.output==0 and sim.missing(cell)=={"oil":1})
 	b.stock.oil = 1
-	for i in 260: sim.work(cell)
-	assert(b.output==10 and sim.total_stock().ration==10)
-	assert(b.stock.barrel==0 and b.stock.oil==0 and b.stock.cured==0 and b.stock.bread==0)
+	# Settlers II: the packs go out one by one, until the flag is full.
+	assert(Shift.until(sim,func():return b.output==10 and not b.has("errand") and sim.amount(cell,"ration")==0,1500))
+	assert(sim.total_stock().ration==10,str(sim.total_stock()))
+	assert(b.stock.get("barrel",0)==0 and b.stock.get("oil",0)==0)
 	await frame("full")
 	print("PASS quartermaster batch, missing ingredient, both producers and four nested maps")
 	await finish()

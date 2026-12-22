@@ -26,6 +26,8 @@ func run() -> void:
 	var b:Dictionary=s.sites[mill]
 	assert(Log.summary(b).percent>0)
 	b.paused=true
+	# The last plank still goes out to the flag.
+	assert(Shift.until(town,func():return not b.has("errand"),60))
 	for i in 600:town.advance()
 	assert(Log.summary(b)=={"percent":0,"time":60,"delay":"Paused"})
 	var copy:={"kind":"saw","closing":false}

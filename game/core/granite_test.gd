@@ -40,20 +40,23 @@ func _init() -> void:
 	assert(supply>=32 and supply<=40)
 	var seen:={}
 	for i in supply:
-		# Empty the rack between shifts. The timed work, tool and stone
-		# balance inside each shift use the ordinary production path.
-		b.stock.stone=0
+		# The last stone goes down at the flag before the next shift. The
+		# timed work and the stone balance use the ordinary path.
+		while b.has("errand"):sim.advance()
+		if i:assert(b.rest_until==s.tick+Granite.Trails.ticks(825))
+		assert(b.stock.get("stone",0)==0)
 		seen[Granite.stage(s,face)]=true
 		b.rest_until=s.tick
 		sim.work(q)
 		assert(b.cutting.trail.back()==face and sim.field_trips()[q]==b.cutting.trail)
 		var shift:Dictionary=b.cutting
-		for fraction in [0.,Granite.LEAVE,.15,Granite.CUT,.32,Granite.HAUL,.67,Granite.YARD,.99,1.]:
-			assert(is_equal_approx(Granite.phase(shift,Granite.moment(shift,fraction)),fraction))
+		var ends:=Granite.times(shift)
+		assert(ends.size()==3 and is_equal_approx(ends[1]-ends[0],129/60.))
+		for stage in 3:assert(Granite.phase(shift,ends[stage]-.01)==stage)
 		assert(Granite.left(s,face)==supply-i)
 		for j in 340:
 			if not b.has("cutting"):break
-			assert(b.stock.stone==0 and Granite.left(s,face)==supply-i)
+			assert(b.stock.get("stone",0)==0 and Granite.left(s,face)==supply-i)
 			if i==1 and j==72:
 				var record:=envelope(s)
 				assert(disk.valid(record))
@@ -69,21 +72,20 @@ func _init() -> void:
 				assert(old.retire(q)=="")
 				assert(Granite.left(old.s,face)==supply-i)
 			sim.work(q)
-		assert(b.stock.stone==1 and not b.has("cutting") and b.output==i+1)
-		# 825 GF of rest inside before the next walk out.
-		assert(b.rest_until==s.tick+Granite.Trails.ticks(825))
+		# Back at the flag with the stone in hand, or just set down.
+		assert(not b.has("cutting") and b.has("errand") and b.output==i+1)
+		assert(b.errand.step==b.errand.span and b.stock.stone==int(b.errand.good=="stone"))
 		assert(Granite.left(s,face)==supply-i-1)
 	assert(seen.size()==7 and s.land[face]=="" and sim.open_land.has(face))
 	assert(s.made.stone==supply and not s.rock_left.has(face) and disk.valid(envelope(s)))
 	# The stonemason carries the last block out to his flag first.
-	b.stock.stone=0
+	while b.has("errand"):sim.advance()
 	b.rest_until=s.tick
 	sim.work(q)
 	assert(b.cutting.trail.back()==second and b.cutting.trail.size()>=3)
 	# Walk out and back at one pace, 129 GF of work at the rock.
-	assert(is_equal_approx(sim.work_seconds(b),Granite.seconds(b.cutting)))
-	assert(Granite.parts(b.cutting)[2]==129/60.)
-	assert(Granite.parts(b.cutting)[1]>=(b.cutting.trail.size()-1)*Granite.Trails.EDGE_SECONDS-.001)
+	assert(is_equal_approx(sim.work_seconds(b),Granite.times(b.cutting).back()))
+	assert(Granite.times(b.cutting)[0]>=(b.cutting.trail.size()-1)*Granite.Trails.EDGE_SECONDS-.001)
 	# The walk stays clear while the worker is out on it.
 	var walk:Array=b.cutting.trail
 	assert(sim.field_trips()[q]==walk)

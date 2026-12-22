@@ -30,6 +30,7 @@ const Tracker = preload("tracker.gd")
 const Nursery = preload("nursery.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
+const Doorstep = preload("doorstep.gd")
 const Understory=preload("understory.gd")
 const ROCKS := Pen.OUTCROPS
 const HABITATS := [
@@ -56,7 +57,6 @@ var visible_area: Rect2
 var elapsed := 0.0
 var fraction := 0.0
 var scenery := []
-var tours := {}
 var trees := {}
 var channels := {}
 var piers := {}
@@ -149,7 +149,6 @@ static func flora(region: int, time: int, sample: int, edge: bool) -> int:
 
 func create_groves() -> void:
 	scenery.clear()
-	tours.clear()
 	trees.clear()
 	var survey:=Activity.Berths.survey(model.s,Lens.turn)
 	channels=survey.lanes
@@ -161,9 +160,6 @@ func create_groves() -> void:
 	for beds in farms.values():
 		for plot in beds:
 			cropland[plot] = true
-	for site in model.s.sites:
-		if Activity.WORKERS.has(model.s.sites[site].kind):
-			tours[site] = Activity.tour(model,site,channels.get(site,PackedVector2Array()))
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
 		rng.seed = hash(Vector2i(G.seed_key(cell),model.s.seed))
@@ -210,6 +206,7 @@ func collect_roadside(objects: Array) -> void:
 		if Haul.finished(model.s,p):
 			for item in p.receipt.loads:
 				if Haul.lowering(model.s,p,item.order):unloading[item.order] = true
+	unloading.merge(Doorstep.lowering(model,fraction))
 	for key in model.s.freight:
 		if unloading.has(key):
 			continue
@@ -268,9 +265,8 @@ func mark_parcel() -> void:
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
 	if not town.Assignments.ready(b): return {}
-	if b.kind=="quarry" and (b.progress>0 or town.producing(cell)):
-		var path:=Activity.tour(town,cell)
-		return Activity.Quarry.job(town,cell,path,alpha)
+	if b.has("errand"):return Doorstep.job(town,cell,alpha) if Doorstep.Step.outdoors(b.kind) else {}
+	if Activity.out(town,cell):return Activity.worker(town,cell,alpha)
 	if b.has("hunt"):
 		return Tracker.job(town,cell,alpha)
 	if b.has("tending"):
@@ -326,6 +322,10 @@ func _draw() -> void:
 	Husbandry.fields(self,objects,visible_area.grow(70))
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
+		if b.has("errand") and visible_area.grow(96).has_point(Lens.pos(cell)):Doorstep.collect(self,objects,cell)
+		if Activity.out(model,cell) and visible_area.grow(575).has_point(Lens.pos(cell)):
+			var act:=Activity.worker(model,cell,fraction)
+			objects.append([act.pos.y+2.,"work",act.pos,act,cell])
 		if b.has("hunt") and visible_area.grow(575).has_point(Lens.pos(cell)):
 			Tracker.collect(self,objects,cell)
 		if b.has("tending") and visible_area.grow(520).has_point(Lens.pos(cell)):
@@ -364,15 +364,10 @@ func _draw() -> void:
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+23,"flock",p,cell])
-			if tours.has(cell) and site.kind in Activity.WORKERS and model.Assignments.ready(site) and (model.producing(cell) or (site.ready and site.progress>0)):
-				var path:PackedVector2Array=Activity.tour(model,cell) if site.kind=="quarry" else tours[cell]
-				objects.append(Activity.worker(model,cell,path,fraction)+[cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready or site.closing:
 			continue
-		if not piers.has(cell) and visible_area.has_point(Lens.pos(cell)):
-			Fleet.jetty(self,tours[cell])
 		var vessel := []
 		match site.kind:
 			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
@@ -580,9 +575,9 @@ func _draw() -> void:
 				staff.cell=-1
 			"resident","pack","tend": Errands.draw(self,obj)
 			"work":
-				if Activity.visible(obj):
-					staff.mark(obj[7],Activity.WORKERS[obj[3]],obj[2])
-				Activity.draw_worker(self,obj,elapsed)
+				if obj[3].visible:staff.mark(obj[4],obj[3].role,obj[2])
+				Activity.draw_worker(self,obj[3])
+			"doorstep":Doorstep.draw(self,obj[3],obj[4])
 			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4])
 			"flock":
 				staff.cell=obj[3]

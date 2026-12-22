@@ -55,12 +55,20 @@ static func passable(s:Dictionary,n:int) -> bool:
 	return land=="" or land=="tree"
 
 # Breadth-first walk off the road, as findHumanPath: every edge counts
-# once. The goal itself may be blocked (a tree, granite or a field), so
-# record blocked points but never walk on through them.
+# once. From a building the first step always leads to its flag
+# (nofFarmhand.cpp:175-176), so nobody walks round the house. The goal
+# itself may be blocked (a tree, granite or a field), so record blocked
+# points but never walk on through them.
 static func reach(s:Dictionary,start:int,limit:int) -> Dictionary:
 	var parent:={start:-1}
 	var depth:={start:0}
 	var queue:=[start]
+	var b:Dictionary=s.sites.get(start,{})
+	if b.has("facing") and b.facing in G.STEPS:
+		var flag:int=start+b.facing
+		parent[flag]=start
+		depth[flag]=1
+		queue=[flag]
 	var cursor:=0
 	while cursor<queue.size():
 		var prev:int=queue[cursor]

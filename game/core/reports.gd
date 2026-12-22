@@ -5,7 +5,7 @@ const Topics:=["Town","Land","Council","Watch"]
 const Limit:=64
 const Period:=60
 enum Use { WORK, GOODS, ROAD, CREW, FULL, PAUSED, FIELD }
-const Reasons:=["Working","Supplies","No road","Staffing","Rack full","Paused","Field work"]
+const Reasons:=["Working","Supplies","No road","Staffing","Flag full","Paused","Field work"]
 
 static func record(s:Dictionary,topic:String,cell:int,message:String) -> void:
 	assert(topic in Topics and s.land.has(cell))
@@ -14,9 +14,9 @@ static func record(s:Dictionary,topic:String,cell:int,message:String) -> void:
 	if s.reports.size()>Limit:s.reports.pop_back()
 
 # Take one observation per game second. The production clock also
-# changes on the final tick of a batch, when the stock rack fills.
+# changes on the final tick of a batch. Carrying goods out is work.
 static func reason(town, cell:int, b:Dictionary, working:bool) -> int:
-	if working:return Use.WORK
+	if working or b.has("errand") and not town.Doorstep.waiting(b):return Use.WORK
 	if b.paused:return Use.PAUSED
 	if not town.connected(cell):return Use.ROAD
 	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return Use.FIELD

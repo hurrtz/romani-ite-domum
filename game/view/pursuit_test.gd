@@ -122,8 +122,8 @@ func run() -> void:
 				assert(Tracker.job(town,hut,0)==shot)
 				game.hidden_ui=false
 				game.close_up=true
-		assert(b.output>0 and photos.size()==10,str([b.output,photos.keys()]))
-		assert(calls==["leaves","bow","cloth","flag"],str(calls))
+		assert(b.output>0 and photos.size()==Hunt.LABELS.size()+4,str([b.output,photos.keys()]))
+		assert(calls==["leaves","bow","cloth"],str(calls))
 		# A later delivery can change which animal is in range on opening
 		# day. Follow consecutive actual hunts, including a trail behind the
 		# hut that may only cross the facade between two key poses.

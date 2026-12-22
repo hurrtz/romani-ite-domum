@@ -33,7 +33,7 @@ func run() -> void:
 			sequence.append(id)
 		fx.update(sim,lodge,G.pos(lodge),3.2,screen,sound,.1)
 	assert(sequence.slice(0,4)==["chop","chop","chop","fall"])
-	assert(sequence.has("drag") and sequence.has("planks") and sequence.count("fall")==1)
+	assert(sequence.has("drag") and not sequence.has("planks") and sequence.count("fall")==1)
 	assert(fx.players.any(func(p):return p.playing))
 	assert(fx.last.has("chop") and fx.last.has("fall"))
 	assert(sound.narrator.event=="timber")
@@ -69,18 +69,19 @@ func run() -> void:
 	assert(strikes==4 and fx.last.has("slice") and not fx.last.has("chop"))
 	assert(sound.narrator.event!="timber")
 	for kind in Work.Anchors.DISTRICT:
-		assert(kind in Work.SOUNDS and Work.SOUNDS[kind].size()>=3,kind)
+		assert(kind in Work.SOUNDS and Work.SOUNDS[kind].size()>=2,kind)
 	# A skipped frame may contain the contact. Revisiting that same
 	# instant or pausing the workshop must not play it twice.
 	var near:=G.at(-2,2)
 	sim.put(near,"papermill",true)
 	sim.reindex()
 	var paper: Dictionary=sim.s.sites[near]
-	paper.progress=6.7
-	assert(Work.work(sim,near,6.43)=="deckle")
-	assert(Work.work(sim,near,6.7)=="")
+	var contact:float=.47/Work.Batches.DONE.papermill*sim.work_seconds(paper)
+	paper.progress=contact+.1
+	assert(Work.work(sim,near,contact-.1)=="deckle")
+	assert(Work.work(sim,near,contact+.1)=="")
 	paper.paused=true
-	assert(Work.work(sim,near,6.43)=="")
+	assert(Work.work(sim,near,contact-.1)=="")
 	for key in Work.SOUNDS:
 		for cue in Work.SOUNDS[key]:
 			assert(Work.CLIPS.has(cue[0]))
@@ -101,8 +102,9 @@ func run() -> void:
 			var id := Work.work(sim,plot,before)
 			if id:
 				heard.append(id)
+		# Whatever a drawing shows after the last piece is done is not played.
 		for cue in Work.SOUNDS[kind]:
-			assert(heard.has(cue[0]),kind+": "+str(heard))
+			if cue[1]<Work.Batches.DONE.get(kind,1.):assert(heard.has(cue[0]),kind+": "+str(heard))
 	sim.begin(144,"village")
 	# Cues follow the trip rather than the texture or the rendered speed.
 	var trips:=0

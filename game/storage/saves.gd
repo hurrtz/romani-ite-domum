@@ -11,13 +11,14 @@ const Expedition = preload("../core/expedition.gd")
 const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
 const Rowboats=preload("../core/rowboats.gd")
+const Doorstep=preload("../core/doorstep.gd")
 const Catapult=preload("../core/catapult.gd")
 const Counterattack=preload("../core/counterattack.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Settlement = preload("settlement.gd")
 const Visitors = preload("visitors.gd")
-const VERSION := 16
+const VERSION := 17
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -66,6 +67,8 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Fields.valid(s) or not Fishery.valid(s):
 		return false
+	for cell in s.sites:
+		if not Doorstep.valid(s,cell):return false
 	return true
 
 func read_file(filename: String) -> Dictionary:

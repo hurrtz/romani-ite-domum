@@ -54,11 +54,12 @@ func run() -> void:
 			await frame(label)
 			var trail:PackedVector2Array=Wood.Field.motion(s,b.kind,b.harvest,0.,foot).route
 			assert(trail[0]==G.pos(cell)+Wood.Doors.entry(s,cell))
-			assert(trail[1]==G.pos(cell)+Wood.Doors.landing(s,cell))
+			# Out by the building’s own flag, as every road leads there.
+			assert(trail[1]==G.pos(game.sim.front(cell)))
 			assert(trail[-1].distance_to(foot)<19.)
 			if stage==Phase.FALL:
 				await restore_shot(label,"reopen%d"%r)
-		assert(moments.size()==7,str(moments))
+		assert(moments.size()==Phase.size()+1,str(moments))
 		print(G.Shores.NAMES[r],"   ",Grove.Trees.NAMES[felled%Grove.TYPES],"   ",anchored)
 	assert(observed.size()==Grove.MODELS)
 	assert(Grove.Trees.BANDS.size()==Grove.MODELS)

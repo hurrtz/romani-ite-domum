@@ -233,7 +233,7 @@ static func assign(town,occupied:Dictionary) -> void:
 	var handy:={}
 	for key in (order if stood else []):
 		var q: Dictionary = s.freight[key]
-		if q.runner>=0 or lowering.has(key):continue
+		if q.runner>=0 or lowering.has(key) or town.by_hand(q):continue
 		var id:=owner(q,graph)
 		if handy.has(id) or stood.get(id,-1)!=q.path[q.cursor]:continue
 		var p: Dictionary = s.carriers[id]
@@ -243,7 +243,7 @@ static func assign(town,occupied:Dictionary) -> void:
 	for key in order:
 		if lowering.has(key):continue
 		var q: Dictionary = s.freight[key]
-		if q.runner >= 0:
+		if q.runner >= 0 or town.by_hand(q):
 			continue
 		var p: Dictionary = s.carriers[owner(q,graph)]
 		if p.wait > 0 or p.loaded:

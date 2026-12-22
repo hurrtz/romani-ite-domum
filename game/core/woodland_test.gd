@@ -29,15 +29,13 @@ func _init() -> void:
 	# One walking pace: a third of a second per flat edge, slower uphill.
 	var walk:float=Waytimes.seconds(b.harvest,b.harvest.trail)
 	assert(walk>=(b.harvest.trail.size()-1)*Trails.EDGE_SECONDS-.001)
-	assert(is_equal_approx(Wood.times(b.harvest)[0],walk+b.harvest.turns*.35))
+	assert(is_equal_approx(Wood.times(b.harvest)[0],walk))
 	# 148 GF of work at the tree.
 	var ends:=Wood.times(b.harvest)
 	assert(is_equal_approx(ends[3]-ends[0],148/60.))
-	b.harvest.turns=1-b.harvest.turns if b.harvest.turns<2 else 0
 	b.harvest.trail=b.harvest.trail+[tree]
 	assert(not Wood.valid(sim.s))
 	b.harvest.trail.pop_back()
-	b.harvest.turns=Wood.turns(b.facing,b.harvest.trail[1]-origin)
 	assert(Wood.valid(sim.s))
 	# A tree being felled is nobody else's.
 	for i in 30:
@@ -63,8 +61,11 @@ func _init() -> void:
 			b.paused = false
 		assert(b.output == 0)
 		sim.advance()
-	assert(checked and phases.size() == 6 and sim.s.stumps.has(tree) and b.output == 1)
-	# After the trip he rests again before the next.
+	assert(checked and phases.size() == Wood.Phase.size() and sim.s.stumps.has(tree) and b.output == 1)
+	# The log goes to the flag. After that comes the rest indoors.
+	assert(b.has("errand"))
+	while b.has("errand"):sim.advance()
+	assert(b.stock.get("log",0)==0)
 	assert(b.rest_until>sim.s.tick-2)
 	# A planted sapling is not felled until it has grown: 3 x (835+15) GF.
 	assert(Wood.REGROW==Trails.ticks(3*(835+15)))
@@ -83,19 +84,22 @@ func _init() -> void:
 	sim.s.tick+=1
 	Wood.grow(sim.s)
 	assert(not sim.s.regrowth.has(tree))
-	# Granite all round: no walk out; an opening gives the way through.
+	# Granite all round the flag: no walk out; an opening gives the way
+	# through. Nobody leaves the house except by its own flag.
 	var blocked := Sim.new()
 	blocked.begin(5,"shore")
 	blocked.put(origin,"lodge",true)
 	for cell in G.near(origin,7):
 		if blocked.s.land.get(cell)=="tree":blocked.s.land[cell]=""
-	blocked.s.land[origin+2*G.SIDE]="tree"
+	var flag:int=blocked.front(origin)
+	var ahead:int=flag-origin
+	blocked.s.land[flag+2*ahead]="tree"
 	for step in G.STEPS:
-		blocked.s.land[origin+step] = "rock"
+		if flag+step!=origin:blocked.s.land[flag+step] = "rock"
 	assert(Wood.choose(blocked.s,origin).is_empty())
-	blocked.s.land[origin+G.SIDE] = ""
+	blocked.s.land[flag+ahead] = ""
 	var path := Wood.choose(blocked.s,origin)
-	assert(path==[origin,origin+G.SIDE,origin+2*G.SIDE])
+	assert(path==[origin,flag,flag+ahead,flag+2*ahead])
 	assert(Wood.valid(sim.s))
 	print("PASS rest before each trip, random tree in reach, RttR work time, one pace, pause, cancellation, growth and detour")
 	quit()

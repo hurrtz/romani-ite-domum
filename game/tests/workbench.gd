@@ -5,6 +5,7 @@ const Errands=preload("../view/errands.gd")
 const Craft=Errands.Workshop.Craft
 const Pen=Errands.Pen
 const Sounds=preload("../audio/work.gd")
+const Batches=preload("../core/batches.gd")
 
 func operating(sim,cell:int,site:Dictionary) -> void:
 	var culture:int=sim.s.culture
@@ -13,18 +14,39 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 	for citizen in site.crew:
 		var resident:Dictionary=sim.s.people[citizen]
 		var role:=Errands.role(site.kind,resident.seat,Errands.Workers.SHOP)
-		var feet:=Craft.station(site.kind,culture,step,role)
-		assert(Errands.station(sim.s,resident)==feet)
+		# Below ground there is nothing to see: the miner waits at the door.
+		var feet:Vector2=Errands.Doors.entry(sim.s,cell) if Errands.Residents.Places.hidden(site.kind,culture) else Craft.station(site.kind,culture,step,role)
+		assert(Errands.station(sim.s,resident)==feet,str([site.kind,culture,step,role,Errands.station(sim.s,resident),feet]))
 		assert(Errands.locate(sim.s,resident,0)==G.pos(cell)+feet)
-		assert(feet.y>0. and feet.length()<59.)
-	var sounds:=[]
+		assert(feet.length()<59. and (feet.y>0. or Errands.Residents.Places.hidden(site.kind,culture)))
+	# Settlers II: one piece at a time. Between two pieces the worker is
+	# out with the good, and the bench stands still.
+	var pieces:=[[]]
 	var recipe:Dictionary=sim.Book.RECIPES[site.kind]
-	while site.output==0:
+	var count:int=recipe.units if not recipe.has("tool") else 1
+	var walks:=0
+	var laid:=false
+	for tick in 3000:
+		if site.output==count and not site.has("errand"):break
 		var before:float=site.progress
-		sim.work(cell)
-		assert(site.progress>before or site.output>0)
+		var walking:bool=site.has("errand")
+		if walking:sim.carry_out(cell)
+		else:sim.work(cell)
+		if site.crew.any(func(id):return sim.s.people[id].has("return_step")):Shift.step(sim)
 		var id:=Sounds.work(sim,cell,before)
+		if walking or site.has("errand") and not id:
+			var lays:bool=site.get("errand",{}).get("lay",0)>0
+			if lays and not laid:walks+=1
+			laid=lays
+			continue
+		laid=false
+		if not id:continue
 		if id:
+			# The stroke that finishes a piece still belongs to that piece.
+			var piece:int=site.get("turned",0)-int(site.has("errand") and site.progress>0.)
+			if site.has("errand") and site.progress==0.:piece=Batches.pieces(site.kind)-1
+			while piece>=pieces.size():pieces.append([])
+			var sounds:Array=pieces[-1]
 			sounds.append(id)
 			var pin:=Sounds.source_point(sim,cell,id)
 			if site.kind in Pen.Measurements.MACHINES or site.kind=="mint":
@@ -38,13 +60,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 					assert(pin==G.pos(cell)+Pen.Measurements.FORGES[culture]*axis)
 					continue
 				var pos:Vector2=bench[id]
-				if site.kind in ["curer","butcher"]:
-					match id:
-						"slice","chop":pos.x=[-6,6][sounds.count(id)-1]
-						"stitch":pos.x=[12,0,-12][sounds.count(id)-1]
-						"cloth":pos.x=[46,33,20][sounds.count(id)-1]
-				if site.kind=="saddler" and id=="cloth" and sounds.count(id)==2:pos=Vector2(21,-27)
-				if id=="planks" and sounds.count(id)==2:pos=Vector2(12,10)
+				if site.kind in ["curer","butcher"] and id in ["slice","chop"]:pos.x=[-6,6][sounds.count(id)-1]
 				if site.kind=="apiary" and id=="honey" and sounds.count(id)==2:pos=Vector2(33,-19)
 				assert(pin==G.pos(cell)+(Craft.pivot(site.kind,culture)+pos)*axis)
 				assert(Craft.axis(site.kind,culture,step)==axis)
@@ -62,11 +78,18 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 					var foot:=Craft.station("well",culture,step,3,f)
 					# Clear of the trough by the width of somebody as small as people are drawn.
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL,str([culture,step,f,foot,trough]))
-	completed(site.kind,recipe.units,sounds)
-	assert(site.output==recipe.units)
-	if recipe.has("tool"):
-		assert(site.stock.keys().any(func(good):return good.begins_with("kit/") and sim.amount(cell,good)==1))
-	else:assert(sim.amount(cell,recipe.out)==recipe.units)
+	assert(pieces.size()==Batches.pieces(site.kind),str([site.kind,pieces]))
+	completed(site.kind,pieces)
+	assert(site.output==count)
+	# Every good went to the flag in somebody's hands, each on its own walk.
+	var flag:int=sim.front(cell)
+	var set_down:=0
+	for q in sim.s.freight.values():
+		if q.from!=cell:continue
+		assert(q.has("slot") and q.path[q.cursor]==flag)
+		set_down+=1
+	assert(set_down==Batches.units(site.kind) and walks==set_down,str([site.kind,set_down,walks]))
+	for good in Batches.Book.products(site.kind):assert(site.stock.get(good,0)==0,good)
 
 func compare(kinds:Array) -> void:
 	start()
@@ -98,6 +121,7 @@ func compare(kinds:Array) -> void:
 					await frame(label+"-pause")
 					await restore_shot(label+"-pause",label+"-saved")
 				b.progress=0.
+				b.erase("turned")
 				operating(sim,cell,b)
 	print("PASS measured workstations, arrivals and selection in four directions, sound, output and saved pose")
 	await finish()
@@ -106,5 +130,5 @@ func origin(_kind:String,_culture:int,_id:String,_repetition:int) -> Vector2:
 	assert(false,"Locate each machine")
 	return Vector2.INF
 
-func completed(_kind:String,_units:int,_sounds:Array) -> void:
-	assert(false,"Check the product count and audible steps of each batch")
+func completed(_kind:String,_pieces:Array) -> void:
+	assert(false,"Check the audible steps of every piece")

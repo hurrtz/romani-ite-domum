@@ -102,8 +102,10 @@ func run() -> void:
 				await restore_shot(shot,shot+"-again")
 		if pack and deliveries.has("1-in") and deliveries.values().all(func(id):return id==-1) and visits>=3:break
 	# Mules serve flag-to-flag roads and cross a doorway on the final
-	# delivery step only.
-	assert(stepped and visits>=3 and pack and deliveries.keys()==["1-in"],str([stepped,visits,deliveries]))
+	# delivery step only. A carrier fetches goods from inside only while
+	# nobody works there yet: the village opens with a few in store.
+	assert(stepped and visits>=3 and pack and deliveries.has("1-in"),str([stepped,visits,deliveries]))
+	for key in deliveries:assert(key in ["1-in","1-out"],key)
 	for key in deliveries:
 		assert(checked.has(key+"-back"),key)
 	print("PASS %d equipped residents, %d workshop threshold steps, delivery on foot and with a donkey" % [stepped.size(),visits])

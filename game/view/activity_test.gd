@@ -5,6 +5,7 @@ const G = preload("../core/grid.gd")
 const Sim = preload("../core/voyage.gd")
 const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
+const Doorstep = preload("doorstep.gd")
 
 func _init() -> void:
 	var sim := Sim.new()
@@ -15,23 +16,31 @@ func _init() -> void:
 			continue
 		assert(not sim.producing(cell))
 		Shift.staff(sim,cell)
-		# The worker first sets the goods inside down at the flag.
-		sim.carry_out(cell)
+		assert(not Activity.out(sim,cell))
+		# What lies inside goes to the flag before the first shift.
+		assert(Shift.until(sim,func():return not b.has("errand") and sim.finished_good(cell)=="",400))
 		# Out on a shift at a randomly chosen face.
 		b.rest_until=sim.s.tick
-		assert(sim.Granite.begin(sim,cell))
-		var path := Activity.tour(sim,cell)
-		assert(path.size() >= 2 and path[0]==G.pos(cell)+Forestry.Doors.entry(sim.s,cell))
-		assert(sim.producing(cell))
-		var departure := Activity.worker(sim,cell,path,0)
-		b.progress = sim.Granite.moment(b.cutting,(sim.Granite.CUT+sim.Granite.HAUL)/2)
-		var work := Activity.worker(sim,cell,path,0)
-		b.progress = sim.work_seconds(b)*0.99
-		var back := Activity.worker(sim,cell,path,0)
-		assert(departure[2] == path[0] and work[2] == path[-1])
-		assert(back[2].distance_to(path[0]) < 8)
+		for i in 60:
+			if Activity.out(sim,cell):break
+			sim.work(cell)
+		assert(Activity.out(sim,cell),b.kind)
+		var task:Dictionary=b[Activity.Field.TASK[b.kind]]
+		var ends:Array=Activity.Field.CLOCK[b.kind].times(task)
+		b.progress=0.
+		var departure := Activity.worker(sim,cell,0)
+		var door:=G.pos(cell)+Forestry.Doors.entry(sim.s,cell)
+		assert(not departure.visible and departure.pos.distance_to(door)<.01)
+		b.progress=(ends[0]+ends[1])/2.
+		var work := Activity.worker(sim,cell,0)
+		assert(work.visible and work.stage==Activity.Stage.WORK)
+		assert(work.pos.distance_to(Forestry.Lens.pos(task.trail.back()))<34.)
+		b.progress = ends[2]-.001
+		var back := Activity.worker(sim,cell,0)
+		assert(back.pos.distance_to(Forestry.Lens.pos(sim.front(cell)))<34. and back.walk<.01)
+		# On hold, the figure stands still between two ticks.
 		b.paused = true
-		assert(not sim.producing(cell))
+		assert(not sim.producing(cell) and Activity.worker(sim,cell,.9)==Activity.worker(sim,cell,0.))
 	var lodge := sim.of_kind("lodge")
 	var b: Dictionary = sim.s.sites[lodge]
 	assert(Shift.until(sim,func():return b.has("harvest"),300))
@@ -47,15 +56,15 @@ func _init() -> void:
 	assert(trim.phase == sim.Woodland.Phase.TRIM and trim.pose == 3)
 	b.progress=stages[sim.Woodland.Phase.TRIM]+.6
 	var carry := Forestry.job(sim,lodge,tree,0)
-	assert(carry.phase==sim.Woodland.Phase.HAUL and carry.pose==Forestry.Pen.Pose.LADEN and carry.handoff==Vector3.ZERO)
-	b.progress = sim.work_seconds(b)-.81
-	assert(Forestry.job(sim,lodge,tree,0).pos==origin)
-	b.progress = sim.work_seconds(b)-.08
-	var indoors:=Forestry.job(sim,lodge,tree,0)
-	assert(indoors.pos.distance_to(doorway)<2)
-	# Settlers II: the woodcutter sets each log down at his flag.
-	var pile:=Forestry.Lens.pos(sim.front(lodge))+Vector2(-6,4)
-	assert(indoors.handoff==Vector3(pile.x,pile.y,1.))
+	assert(carry.phase==sim.Woodland.Phase.HAUL and carry.pose==Forestry.Pen.Pose.LADEN)
+	# Settlers II: the way home ends at the flag, where the log goes down.
+	b.progress = sim.work_seconds(b)-.001
+	var arrival:=Forestry.job(sim,lodge,tree,0)
+	assert(arrival.pos.distance_to(Forestry.Lens.pos(sim.front(lodge)))<34.)
+	while b.has("harvest"):sim.advance()
+	assert(b.has("errand") and Doorstep.job(sim,lodge,0.).pos.distance_to(arrival.pos)<.5,str([b.errand,Doorstep.job(sim,lodge,0.).pos,arrival.pos]))
+	while b.has("errand"):sim.advance()
+	assert(b.stock.get("log",0)==0)
 	var shore := G.at(4,2)
 	sim.s.last_sailing = 100
 	var docked := Activity.sailing(sim,shore,10)
