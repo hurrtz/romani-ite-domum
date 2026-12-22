@@ -2,6 +2,7 @@ extends SceneTree
 
 const Sim = preload("voyage.gd")
 const Hiring = preload("hiring.gd")
+const Modest = preload("../tests/modest.gd")
 const People = Hiring.Residents
 const G = Sim.G
 
@@ -19,6 +20,7 @@ func walk(town, who: Dictionary, phase: String) -> void:
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	var plot:=G.at(-2,2)
 	sim.put(plot,"saw",true)

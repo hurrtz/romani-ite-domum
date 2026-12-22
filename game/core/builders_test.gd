@@ -5,6 +5,7 @@ const G = Sim.G
 const Shift = preload("../tests/shift.gd")
 const Work = Sim.Assignments
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 var disk := Disk.new()
 
 func snapshot(town) -> Dictionary:
@@ -29,6 +30,7 @@ func _init() -> void:
 	# nearest legal large plot east of the Hall (can_build probe).
 	var site:=G.at(5,2)
 	town.begin(144,"shore")
+	Modest.shrink(town,true)
 	var s:=town.s
 	assert(town.build(site,"citadel")=="")
 	var b:Dictionary=s.sites[site]
@@ -85,6 +87,7 @@ func _init() -> void:
 	site=G.at(-1,2)
 	for paved in [false,true]:
 		town.begin(144,"shore")
+		Modest.shrink(town,true)
 		assert(town.build(site,"well")=="")
 		b=town.s.sites[site]
 		b.stock=Sim.Book.COST.well.duplicate()

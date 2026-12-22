@@ -5,11 +5,13 @@ const G = Sim.G
 const Staff = Sim.Assignments
 const Shift = preload("../tests/shift.gd")
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func _init() -> void:
 	var sim := Sim.new()
 	for kind in Sim.Trades.JOBS:
 		sim.begin(144,"village")
+		Modest.shrink(sim)
 		# The sand pit and salt pans work only with a coast within seven
 		# points of their flag (Settlers II); the shipyard reaches eight.
 		var coast:bool=Sim.Book.SHORE_WORK.get(kind,8)<8
@@ -63,6 +65,7 @@ func _init() -> void:
 		assert(b.progress>0,kind)
 	# Exercise the real flag network and serialize an approach mid-walk.
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	# A medium plot between the two southern streets of the prepared village.
 	var saw := G.at(1,2)
 	assert(sim.build(saw,"saw")=="")

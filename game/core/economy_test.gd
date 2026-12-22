@@ -8,7 +8,11 @@ func _init() -> void:
 	v.start()
 	# Settlers II has no cap on goods under way.
 	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
-	assert(v.total_stock().log == 7)
+	# RttR headquarters wares plus what the prepared workshops hold.
+	var opening: Dictionary = Economy.Options.HEADQUARTERS[1].goods
+	var logs: int = opening.log+3
+	var blocks: int = opening.stone+2
+	assert(v.total_stock().log == logs and v.total_stock().stone == blocks)
 	# Medium plots of the prepared village: the saw between the southern
 	# streets, the mill east of them behind an unconnected door flag.
 	var mill := G.at(5, 3)
@@ -17,8 +21,8 @@ func _init() -> void:
 	assert(not v.connected(mill))
 	for i in range(20):
 		v.advance()
-		assert(v.total_stock().log == 7)
-		assert(v.total_stock().stone == 11)
+		assert(v.total_stock().log == logs)
+		assert(v.total_stock().stone == blocks)
 	assert(v.count("saw") == 0)
 	assert(v.s.deliveries == 0)
 	for i in range(1700):
@@ -40,8 +44,8 @@ func _init() -> void:
 	# Nobody lives in homes, so nobody sits down to supper.
 	assert(v.s.made.bread >= 4 and v.s.eaten == 0)
 	assert(v.manifest_limit() == Economy.MANIFEST and v.s.carriers.size() == v.sections.lines.size())
-	assert(v.total_stock().log == 7 + v.s.made.log - 2 - v.s.made.board / 2)
-	assert(v.total_stock().stone == 11 + v.s.made.stone - 6)
+	assert(v.total_stock().log == logs + v.s.made.log - 2 - v.s.made.board / 2)
+	assert(v.total_stock().stone == blocks + v.s.made.stone - 6)
 	assert(v.s.history.size()==36)
 	for i in 80: v.advance()
 	assert(v.s.tick%100==0 and v.s.history.back()==v.total_stock())

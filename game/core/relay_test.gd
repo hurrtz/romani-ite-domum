@@ -3,11 +3,13 @@ extends SceneTree
 const Sim=preload("voyage.gd")
 const G=Sim.G
 const Transport=preload("../storage/transport.gd")
+const Modest = preload("../tests/modest.gd")
 const Store=Sim.Relay.FlagStore
 
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
 	# Five edges from the hall flag, so two flags with a free point on

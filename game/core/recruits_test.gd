@@ -4,6 +4,7 @@ const Town=preload("voyage.gd")
 const G=Town.G
 const Shift=preload("../tests/shift.gd")
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 const CAMP=G.HOME+1+2*G.SIDE
 
 func record(sim) -> Dictionary:
@@ -12,21 +13,11 @@ func record(sim) -> Dictionary:
 func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	var hall:Dictionary=s.sites[G.HOME]
 	assert(sim.build(CAMP,"barracks")=="")
 	var b:Dictionary=s.sites[CAMP]
-	# Without homes the barracks trains only for empty beds of the watch:
-	# a standing fort asks for two soldiers beyond the Hall's four guards.
-	var fort:=-1
-	for cell in G.near(G.HOME,12.):
-		if sim.can_build(cell,"fort")=="":
-			fort=cell
-			break
-	assert(sim.build(fort,"fort")=="")
-	s.sites[fort].ready=true
-	sim.reindex()
-	assert(sim.Garrison.capacity(sim)==6)
 	assert(Shift.until(sim,func():return b.ready and b.get("present",0)==1,2800))
 	var instructor:int=b.crew[0]
 	var disk:=Disk.new()

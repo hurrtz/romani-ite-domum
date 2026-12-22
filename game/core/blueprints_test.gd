@@ -4,6 +4,7 @@ const Sim = preload("voyage.gd")
 const Plan = Sim.Blueprint
 const Shift = preload("../tests/shift.gd")
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 const G = Sim.G
 const Book = Sim.Book
 
@@ -30,6 +31,7 @@ func _init() -> void:
 		# Isolate the exact on-site interval for every design with all
 		# required material waiting at its flag, on uneven ground.
 		sim.begin(144,"village")
+		Modest.shrink(sim)
 		var cell := G.at(-2,2)
 		var facing:int=sim.Entrances.district(sim.s,cell)
 		sim.s.rise[cell+Plan.ring(facing)[0]]=sim.s.rise[cell]+3
@@ -62,6 +64,7 @@ func _init() -> void:
 		assert(b.stock.values().all(func(n):return n==0))
 	# A house-sized site on level ground needs no leveller.
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var level := G.at(-2,2)
 	for d in G.FAN:sim.s.rise[level+d]=sim.s.rise[level]
 	sim.put(level,"mill",false)
@@ -74,6 +77,7 @@ func _init() -> void:
 	# A disconnected plot cannot start. A hut has no groundwork and waits
 	# for its last load; a save keeps its place.
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var plot := G.at(-2,2)
 	assert(sim.build(plot,"well",false)=="")
 	var site: Dictionary = sim.s.sites[plot]
@@ -96,6 +100,7 @@ func _init() -> void:
 	# A cut-off supply chain does not block shovel work. Pause and a
 	# save preserve time.
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	plot = uneven_plot(sim,"mill")
 	assert(plot>=0 and sim.build(plot,"mill")=="")
 	site = sim.s.sites[plot]
@@ -114,6 +119,8 @@ func _init() -> void:
 	assert(site.progress==Plan.grade("mill") and not site.ready)
 	# Half-built on both islands.
 	sim.begin(144,"race")
+	Modest.shrink(sim)
+	Modest.shrink(sim.rival)
 	# A medium plot between the two southern streets of the prepared village.
 	plot = G.at(1,2)
 	for town in [sim,sim.rival]:

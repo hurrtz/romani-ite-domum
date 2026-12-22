@@ -6,6 +6,7 @@ const Roster = preload("../interface/crewbook.gd")
 const Workers = preload("../view/workers.gd")
 const Voice = preload("narrator.gd")
 const Book = preload("../core/catalog.gd")
+const Modest = preload("../tests/modest.gd")
 
 var narrate:=Voice.new()
 var greetings:=0
@@ -34,6 +35,7 @@ func run() -> void:
 	var sim=game.sim
 	for kind in Workforce.Duties.SHIFTS:
 		sim.begin(144,"village",hash(kind)%4)
+		Modest.shrink(sim)
 		var site:=G.at(4,2) if kind in Book.COASTAL else G.at(-2,2)
 		sim.put(site,kind,true)
 		sim.reindex()
@@ -83,6 +85,7 @@ func run() -> void:
 			assert(narrate.event.begins_with("homeward") and narrate.speaker==sim.Residents.name_of(sim.s,id))
 			greetings+=1
 	sim.begin(144,"shore",2)
+	Modest.shrink(sim,true)
 	# A citadel stands five hops from the Hall on uneven ground.
 	var plot:=G.at(-5,-4)
 	assert(sim.build(plot,"citadel")=="")

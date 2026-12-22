@@ -4,6 +4,7 @@ const Town=preload("voyage.gd")
 const G=Town.G
 const Disk=preload("../storage/saves.gd")
 const Shift=preload("../tests/shift.gd")
+const Modest = preload("../tests/modest.gd")
 
 func envelope(s:Dictionary,version:=Disk.VERSION) -> Dictionary:
 	return {"version":version,"state":s,"center":Vector2.ZERO,"zoom":1.}
@@ -13,6 +14,7 @@ func _init() -> void:
 	for kind in ["smith","toolwright"]:
 		var sim:=Town.new()
 		sim.begin(144,"village")
+		Modest.shrink(sim)
 		var s:=sim.s
 		for site in s.sites.values():site.paused=true
 		var cell:=Shift.fit(sim,kind,G.SIDE)

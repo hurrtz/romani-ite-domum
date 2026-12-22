@@ -2,6 +2,7 @@ extends SceneTree
 
 const Town=preload("voyage.gd")
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 const G=Town.G
 var disk:=Disk.new()
 
@@ -18,24 +19,37 @@ func _init() -> void:
 			settings.supplies=supply
 			town.begin_free(144,mode,supply,settings)
 			var s:=town.s
-			# Settlers II: the founding Hall opens with 52 helpers and no cap
-			# on goods in transit.
-			assert(s.sites.keys()==[G.HOME] and s.people.size()==52)
+			# Settlers II: the founding Hall opens as RttR's headquarters,
+			# with 52 helpers, 46 guards, its specialists, pack donkeys and
+			# wares, and there is no cap on goods in transit.
+			var opening:Dictionary=Town.Options.HEADQUARTERS[supply]
+			var specialists:=0
+			for trade in opening.people:
+				specialists+=opening.people[trade]
+				var trained:Array=s.people.values().filter(func(p):return p.trade==trade and p.phase=="idle")
+				assert(trained.size()==opening.people[trade],trade)
+				assert(trained.all(func(p):return p.tool==Town.Trades.KIT[trade] and p.home==G.HOME))
+			var folk:int=52+46+specialists
+			assert(s.sites.keys()==[G.HOME] and s.people.size()==folk)
+			assert(Town.Residents.helpers(s,G.HOME)==52 and s.guards.size()==46)
+			assert(s.team==opening.donkeys and s.mules.size()==opening.donkeys)
+			for kit in opening.tools:assert(s.equipment[kit]>=opening.tools[kit])
 			assert(town.households()==0 and town.manifest_limit()==town.MANIFEST)
-			assert(s.sites[G.HOME].stock==(Town.Options.SHORE if mode=="shore" else Town.Options.VILLAGE)[supply].goods)
+			for good in opening.goods:assert(s.sites[G.HOME].stock[good]==opening.goods[good])
 			var bad:=snapshot(town)
 			bad.state.sites[G.HOME].family.pop_back()
 			assert(not disk.valid(bad))
 			for tick in 50:town.advance()
 			assert(s.sites.size()==1 and s.deliveries==0)
 			# The Hall raises a helper every 25-28 ticks.
-			assert(s.people.size()==53 and s.carriers.size()==1 and s.carriers[0].crew.is_empty())
+			assert(s.people.size()==folk+1 and s.carriers.size()==1 and s.carriers[0].crew.is_empty())
 			snapshot(town)
 
 	# Empty stores and no roads. A helper collects his tool in the Hall,
 	# walks to the first site, comes back with it and makes way for a
 	# woodcutter.
 	town.begin_free(144,"shore",0,{"size":1,"resources":1,"supplies":0})
+	Modest.shrink(town,true)
 	var lodge:=G.at(-3,0)
 	assert(town.build(lodge,"lodge",false)=="")
 	assert(not town.connected(lodge))

@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Hunter = Sim.Hunter
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 var disk := Disk.new()
 
 func record(town) -> Dictionary:
@@ -13,6 +14,7 @@ func _init() -> void:
 	var cell := G.at(-2,3)
 	var sim := Sim.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	assert(sim.build(cell,"hunter")=="")
 	assert(sim.build(G.at(4,2),"well")=="")
 	assert(sim.build(G.at(1,2),"tanner")=="")
@@ -85,6 +87,7 @@ func _init() -> void:
 func check_competition() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var one:=G.at(-2,3)
 	var two:=G.at(1,3)
 	for cell in [one,two]:

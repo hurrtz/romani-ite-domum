@@ -5,6 +5,7 @@ const Trees=Town.Forester
 const G=Town.G
 const Disk=preload("../storage/saves.gd")
 const Shift=preload("../tests/shift.gd")
+const Modest = preload("../tests/modest.gd")
 
 func envelope(s:Dictionary) -> Dictionary:
 	return {"version":Disk.VERSION,"state":s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
@@ -12,6 +13,7 @@ func envelope(s:Dictionary) -> Dictionary:
 func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var hut:=sim.of_kind("forester")
 	var lodge:=sim.of_kind("lodge")
 	# The nearest trees stand beside the lodge, where Settlers II spacing
@@ -63,6 +65,7 @@ func _init() -> void:
 	# The forester keeps planting free meadow, one sapling per point,
 	# without stumps and without any marked plot.
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	sim.s.sites[lodge].paused=true
 	var b:Dictionary=sim.s.sites[hut]
 	assert(Shift.until(sim,func():return b.output==4,2400))

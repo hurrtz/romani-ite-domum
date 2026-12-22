@@ -4,6 +4,7 @@ const Town = preload("voyage.gd")
 const G = Town.G
 const Watch = Town.Garrison
 const Saves = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func _init() -> void:
 	# Settlers II barracks, guardhouse, watchtower and fortress: the whole
@@ -27,6 +28,7 @@ func _init() -> void:
 func staffing() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var original := sim.territory.duplicate()
 	var cell := G.at(6,4)
 	assert(sim.build(cell,"post") == "")
@@ -71,6 +73,7 @@ func staffing() -> void:
 func training() -> void:
 	var sim := Town.new()
 	sim.begin(144,"village",3)
+	Modest.shrink(sim)
 	var camp := G.at(1,2)
 	var fort := G.at(6,4)
 	sim.s.sites[G.HOME].stock.merge({"cloth":2,"coin":4,"ale":3,"boots":3,"buckler":3,"mail":3,"helm":3,"sword":3})
@@ -98,9 +101,10 @@ func training() -> void:
 			assert(sim.total_stock().coin == 4)
 	assert(resumes == 2 and copy.s == sim.s)
 	assert(Watch.roster(sim.s,fort).size() == 6)
-	assert(Watch.roster(sim.s,G.HOME).size() == 0)
-	assert(sim.s.guards.size() == Watch.capacity(sim))
-	assert(sim.s.sites[camp].output == 2 and sim.total_stock().boots == 1)
+	# Settlers II: every set of gear makes a soldier; the spare one waits
+	# at the Hall.
+	assert(Watch.roster(sim.s,G.HOME).size() == 1 and sim.s.guards.size() == 7)
+	assert(sim.s.sites[camp].output == 3 and sim.total_stock().boots == 0)
 	assert(sim.total_stock().coin == 0)
 	assert(Watch.RANKS==["Private","Private First Class","Sergeant","Officer","General"])
 	var ranks := []

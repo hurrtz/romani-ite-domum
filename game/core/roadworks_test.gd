@@ -5,10 +5,12 @@ const Crews = preload("../tests/crews.gd")
 const G = Sim.G
 const Posts=Sim.Posts
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func spacing() -> void:
 	var sim:=Sim.new()
 	sim.begin_free(144,"shore")
+	Modest.shrink(sim,true)
 	var flag:=sim.front(G.HOME)
 	var track:=[flag,flag-1,flag-2,flag-3,flag-4]
 	for n in track:sim.s.land[n]=""
@@ -35,6 +37,7 @@ func _init() -> void:
 	rejoin()
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
 	# Flags stand two edges apart, and a road starts at a flag, so the
@@ -154,6 +157,7 @@ func _init() -> void:
 func rejoin() -> void:
 	var sim:=Sim.new()
 	sim.begin_free(144,"shore")
+	Modest.shrink(sim,true)
 	var gate:=sim.front(G.HOME)
 	var left:=gate-4
 	var line:=[gate,gate-1,gate-2,gate-3,left]
@@ -180,6 +184,7 @@ func rejoin() -> void:
 func salvage() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var s:=sim.s
 	for b in s.sites.values(): b.paused=true
 	var source:=G.at(-3,0)

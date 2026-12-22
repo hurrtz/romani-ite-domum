@@ -3,6 +3,7 @@ extends SceneTree
 const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Saves = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func _init() -> void:
 	test_return()
@@ -14,6 +15,7 @@ func _init() -> void:
 func test_return() -> void:
 	var sim := Sim.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var target := G.at(1,2)
 	assert(sim.build(target,"oven") == "")
 	var dispatched := false
@@ -35,6 +37,7 @@ func test_return() -> void:
 func test_territory() -> void:
 	var sim := Sim.new()
 	sim.begin(330,"village")
+	Modest.shrink(sim)
 	var base := sim.territory.duplicate()
 	# Military buildings stand at least four edges from the Hall; take the
 	# first legal plot for a watch post.
@@ -76,6 +79,7 @@ func test_replanning() -> void:
 		rng.seed = world_seed
 		var town := Sim.new()
 		town.begin(world_seed,"village")
+		Modest.shrink(town)
 		for step in range(160):
 			var open := town.open_land.keys()
 			var sites: Array = town.s.sites.keys()

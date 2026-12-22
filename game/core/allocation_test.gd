@@ -3,10 +3,12 @@ extends SceneTree
 const Sim = preload("voyage.gd")
 const G = Sim.G
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func _init() -> void:
 	var town := Sim.new()
 	town.begin(144,"shore")
+	Modest.shrink(town,true)
 	# The shore street already runs east of the Hall. Extend it west with
 	# flags two edges apart; no two of the five trades touch.
 	assert(town.pave(G.at(0,1),G.at(-4,1))=="")

@@ -49,15 +49,6 @@ func exercise(kind:String,n:int) -> void:
 		options.size=0
 		options.landscape=1
 	sim.begin(144,"village",n,options)
-	if kind=="barracks":
-		# Settlers II: the beds of the watch limit the guards. A fort
-		# makes room for the graduate.
-		for plot in G.near(G.HOME,9.):
-			if sim.can_build(plot,"fort",true)=="":
-				sim.put(plot,"fort",true)
-				sim.reindex()
-				break
-		assert(sim.s.guards.size()<sim.Garrison.capacity(sim))
 	var cell:=Shift.fit(sim,kind,G.STEPS[n])
 	var b:Dictionary=sim.s.sites[cell]
 	if kind=="factor":

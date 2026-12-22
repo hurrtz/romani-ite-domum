@@ -5,6 +5,7 @@ const G=Town.G
 const Patrol=Town.Patrol
 const Disk=preload("../storage/saves.gd")
 const Shift=preload("../tests/shift.gd")
+const Modest = preload("../tests/modest.gd")
 const FLAG:=G.HOME+G.SIDE
 
 func valid(s:Dictionary) -> bool:
@@ -15,6 +16,7 @@ func valid(s:Dictionary) -> bool:
 func sample() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	var tools:int=s.equipment.chisel
 	assert(Patrol.order(sim,G.at(-9,-9),"survey",-1).contains("flag"))
@@ -77,6 +79,7 @@ func sample() -> void:
 func district() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	assert(not Patrol.order(sim,FLAG,"survey",-1))
 	var trip:Dictionary=s.patrols[FLAG]
@@ -110,6 +113,8 @@ func district() -> void:
 func scout() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"race")
+	Modest.shrink(sim)
+	Modest.shrink(sim.rival)
 	var s:=sim.s
 	# Landmarks moved with the new coast; scout the first one hidden at the start.
 	var target:int=s.landmarks.keys().filter(func(cell):return not sim.sees(cell)).front()
@@ -144,6 +149,7 @@ func trip_out(s:Dictionary,flag:int) -> bool:
 func ridge() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	var flag:=-1
 	for cell in sim.veins:
@@ -168,6 +174,7 @@ func ridge() -> void:
 func no_tool() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
 	var s:=sim.s
 	s.equipment.chisel=0
 	assert(not Patrol.order(sim,FLAG,"survey",-1))

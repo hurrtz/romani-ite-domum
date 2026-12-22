@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim = preload("voyage.gd")
+const Modest = preload("../tests/modest.gd")
 const G = Sim.G
 
 func uneven(sim,kind:String) -> int:
@@ -15,6 +16,7 @@ func uneven(sim,kind:String) -> int:
 func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	# A medium plot between the two southern streets of the prepared village.
 	var plot:=G.at(1,2)

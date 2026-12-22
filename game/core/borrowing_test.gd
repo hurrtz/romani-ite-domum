@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Town=preload("voyage.gd")
+const Modest = preload("../tests/modest.gd")
 const G=Town.G
 const Hiring=Town.Hiring
 const People=Town.Residents
@@ -8,10 +9,12 @@ const People=Town.Residents
 func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
+	Modest.shrink(sim)
 	var s:=sim.s
 	var well:=G.at(2,0)
 	var pit:=sim.of_kind("quarry")
-	var mine:=G.at(-3,-4)
+	# On a street plot: nobody is hired for a mine without a road.
+	var mine:=G.at(-2,2)
 	sim.put(well,"well",true)
 	sim.put(mine,"mine",true)
 	sim.reindex()

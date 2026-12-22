@@ -6,6 +6,7 @@ const Party = Town.Expedition
 const Watch = Town.Garrison
 const G = Town.G
 const Disk = preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 var town
 var post: int
 var cell: int
@@ -56,6 +57,7 @@ const SEEDS := {0:144,1:17,2:144,4:24,5:17,6:144}
 func prepare(id: int) -> void:
 	town = Town.new()
 	town.begin(SEEDS[id],"village")
+	Modest.shrink(town)
 	for n in town.s.landmarks:
 		if town.s.landmarks[n].id == id:
 			cell = n

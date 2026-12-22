@@ -39,16 +39,20 @@ func _init() -> void:
 			var people:int=s.people.size()
 			var tools:Dictionary=s.equipment.duplicate()
 			var guards:int=s.guards.size()
+			var donkeys:int=s.team
+			var chest:Dictionary=Town.Trades.tools()
+			var landed:Dictionary=(Town.Options.SHORE if mode=="shore" else Town.Options.VILLAGE)[supply].goods
 			# The landing party lives in the Hall (Settlers II harbour): no home.
 			assert(plan.cell==hall and town.found_hall(hall)=="")
 			assert(town.found_hall(hall)!="" and town.retire(hall)!="")
-			assert(town.count("hall")==2 and s.sites[hall].stock==s.sites[G.HOME].stock)
-			assert(not is_same(s.sites[hall].stock,s.sites[G.HOME].stock))
-			assert(not s.has("shells") and s.team==4 and s.mules[3].home==hall)
+			# Only the founding Hall opens as a headquarters.
+			assert(town.count("hall")==2 and s.sites[hall].stock==landed)
+			assert(not is_same(s.sites[hall].stock,landed))
+			assert(not s.has("shells") and s.team==donkeys+2 and s.mules[-1].home==hall)
 			assert(s.people.size()==people+Town.Residents.LANDING_HELPERS,str([s.people.size(),people]))
 			assert(s.sites[hall].family.all(func(id):return s.people[id].home==hall))
 			assert(s.guards.size()==guards+2)
-			for k in tools:assert(s.equipment[k]==tools[k]*2)
+			for k in tools:assert(s.equipment[k]==tools[k]+chest[k])
 			town.revealed=false
 			assert(town.sees(hall) and town.territory.has(plan.flag) and town.connected(hall))
 			assert(town.route(G.HOME,hall).is_empty() and not town.open_trip(G.HOME,hall))
@@ -63,7 +67,9 @@ func repeated() -> void:
 	town.begin_free(144,"shore")
 	town.revealed=true
 	var roots:=[G.HOME]
-	var initial:Dictionary=town.s.sites[G.HOME].stock.duplicate()
+	var opening:Dictionary=town.s.sites[G.HOME].stock.duplicate()
+	var initial:Dictionary=Town.Options.SHORE[1].goods
+	var donkeys:int=town.s.team
 	for i in 3:
 		var site:Dictionary={}
 		for cell in town.s.land:
@@ -74,8 +80,8 @@ func repeated() -> void:
 		roots.append(site.cell)
 		assert(G.halls(town.s)==roots)
 		assert(town.s.sites[site.cell].stock==initial)
-		for good in initial:assert(town.hall_stock(good)==initial[good]*roots.size())
-		assert(town.s.team==roots.size()*2 and town.s.mules.back().home==site.cell)
+		for good in initial:assert(town.hall_stock(good)==opening[good]+initial[good]*(roots.size()-1))
+		assert(town.s.team==donkeys+(roots.size()-1)*2 and town.s.mules.back().home==site.cell)
 		assert(town.depot(site.cell)==site.cell and town.depot(site.flag)==site.cell)
 		assert(town.connected(site.cell) and not town.open_trip(site.cell,roots[-2]))
 		for root in roots:assert(town.retire(root)!="")

@@ -3,6 +3,7 @@ extends SceneTree
 const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Shift = preload("../tests/shift.gd")
+const Modest = preload("../tests/modest.gd")
 
 # The nearest plot that takes this building under the Settlers II rules.
 func legal(town,kind:String) -> int:
@@ -17,6 +18,7 @@ func legal(town,kind:String) -> int:
 func busy_hall() -> void:
 	var town := Sim.new()
 	town.begin(144,"village")
+	Modest.shrink(town)
 	var s := town.s
 	var store: Dictionary = s.sites[G.HOME].stock
 	var lodge: Dictionary = s.sites[town.of_kind("lodge")]
@@ -46,6 +48,7 @@ func _init() -> void:
 	busy_hall()
 	var town := Sim.new()
 	town.begin(144,"village")
+	Modest.shrink(town)
 	var saw := legal(town,"saw")
 	assert(town.build(saw,"saw") == "")
 	var mill := legal(town,"mill")

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Sim = preload("voyage.gd")
 const G = preload("grid.gd")
+const Modest = preload("../tests/modest.gd")
 
 # Settlers II site rules hold in every mode and the prepared village
 # differs per seed, so each order takes a legal plot near the spot the
@@ -94,6 +95,7 @@ func timber() -> void:
 	for culture in preload("res://core/communities.gd").NAMES.size():
 		var town:=Sim.new()
 		town.begin(144,"shore",culture,{"size":1,"resources":0,"supplies":0})
+		Modest.shrink(town,true)
 		assert(town.s.sites[G.HOME].stock.is_empty() and not town.s.has("shells"))
 		var forester:=-1
 		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:

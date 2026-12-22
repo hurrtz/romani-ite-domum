@@ -4,11 +4,13 @@ const G = preload("../core/grid.gd")
 const Atlas = preload("../core/landmarks.gd")
 const Watch = preload("../core/garrison.gd")
 const Party = preload("../core/expedition.gd")
+const Modest = preload("modest.gd")
 
 # Isolate visits from ordinary production. Build one garrison and use
 # measured Hall inventory so every change of goods is attributable.
 static func meet(town, culture := 0, tier := 0, kind := "fort") -> Dictionary:
 	town.begin(144,"shore",culture)
+	Modest.shrink(town,true)
 	var cell: int = town.s.landmarks.keys()[tier*2+1]
 	var e: Dictionary = town.s.landmarks[cell]
 	var post := -1

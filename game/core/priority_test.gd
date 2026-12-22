@@ -3,10 +3,12 @@ extends SceneTree
 const Town=preload("voyage.gd")
 const G=Town.G
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 
 func _init() -> void:
 	var town:=Town.new()
 	town.begin(144,"shore")
+	Modest.shrink(town,true)
 	var s:=town.s
 	for b in s.sites.values():b.paused=true
 	var plot:=G.at(-3,0)
@@ -21,6 +23,7 @@ func _init() -> void:
 	town.prioritize("stone")
 	assert(not s.has("priority_good"))
 	town.begin(144,"shore")
+	Modest.shrink(town,true)
 	s=town.s
 	for b in s.sites.values():b.paused=true
 	assert(town.pave(G.at(0,1),flag)=="")

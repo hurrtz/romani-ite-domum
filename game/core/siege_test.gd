@@ -4,6 +4,7 @@ const Town=preload("voyage.gd")
 const Siege=Town.Siege
 const G=Town.G
 const Disk=preload("../storage/saves.gd")
+const Modest = preload("../tests/modest.gd")
 var disk:=Disk.new()
 var checks:=0
 
@@ -14,6 +15,8 @@ func valid(s:Dictionary) -> bool:
 func play(seed_value:int,delay:int) -> void:
 	var t:=Town.new()
 	t.begin(seed_value,"race")
+	Modest.shrink(t)
+	Modest.shrink(t.rival)
 	var s:Dictionary=t.s
 	for i in delay:t.advance()
 	for shore in [s,t.rival.s]:

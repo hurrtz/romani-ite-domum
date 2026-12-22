@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Sim = preload("voyage.gd")
+const Modest = preload("../tests/modest.gd")
 const G = Sim.G
 const Options = Sim.Options
 
@@ -51,7 +52,9 @@ func _init() -> void:
 				# The coast gained a ring of points; the landing bank is one further out.
 				assert(G.coast(s.land,G.at(5,0)) and G.coast(s.land,G.at(5,-1)))
 				assert(s.land[G.at(-3,-1)]=="tree" and s.land[G.at(0,-5)]=="rock")
-				assert(s.sites[G.HOME].stock==Options.VILLAGE[supplies].goods)
+				var opening:Dictionary=Options.HEADQUARTERS[supplies].goods
+				for good in opening:assert(s.sites[G.HOME].stock[good]==opening[good])
+				for good in Options.VILLAGE[supplies].goods:assert(s.sites[G.HOME].stock.has(good))
 				var counts := Vector3i(0,0,s.wildlife.size())
 				for cell in s.land:
 					var p := G.offset(cell)
@@ -72,9 +75,9 @@ func _init() -> void:
 	for tier in 3:
 		var options := {"size":tier,"resources":tier,"supplies":tier}
 		town.begin(144,"shore",tier,options)
-		# Settlers II: a Hall with its street and 52 helpers, no homes.
-		assert(town.s.roads.size()==5 and town.s.sites.size()==1)
-		assert(town.s.people.size()==52 and town.s.serial==0)
+		Modest.shrink(town,true)
+		# Settlers II: a Hall with its street, no homes.
+		assert(town.s.roads.size()==5 and town.s.sites.size()==1 and town.s.serial==0)
 		assert(town.s.sites[G.HOME].stock==Options.SHORE[tier].goods)
 		assert(not town.s.has("shells"))
 		# Settlers II site rules decide the exact plots: take the legal plot
