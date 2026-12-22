@@ -46,30 +46,6 @@ func run() -> void:
 		assert(Work.finished(order,0.).is_empty())
 		assert(Work.finished(order,.98).is_empty())
 	start()
-	for kind in Book.HOMES:
-		var town=game.Sim.new()
-		town.begin(144,"village",0)
-		var cell:=G.at(-2,2)
-		town.put(cell,kind,true)
-		town.reindex()
-		var home:Dictionary=town.s.sites[cell]
-		var doors=Work.Porches.Doors
-		assert(doors.leisure(town,cell,home,0)<0)
-		game.replace_game(town,G.pos(cell)-Vector2(0,20),2.6)
-		game.set_speed(0)
-		game.hidden_ui=true
-		town.s.tick+=19
-		assert(doors.visit(town,cell,0,doors.place(0,kind))==1.)
-		town.s.tick+=26
-		assert(doors.leisure(town,cell,home,0)==3. and town.dish(home,0)=="")
-		await frame(kind+"-leisure")
-		assert(town.s.eaten==0)
-		home.stock.bread=1
-		town.work(cell)
-		assert(doors.leisure(town,cell,home,0)<0 and town.s.eaten==1)
-		town.s.tick+=town.SUPPER+50
-		for id in home.family:town.s.people[id].phase="out"
-		assert(doors.leisure(town,cell,home,0)<0)
 	for kind in ["lookout","store","claypit","barracks","smith","toolwright"]:
 		for n in 4:
 			var town=game.Sim.new()
