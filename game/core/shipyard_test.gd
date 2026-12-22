@@ -48,8 +48,10 @@ func _init() -> void:
 			assert(why=="",str([seed_value,G.offset(plan.flag),why]))
 			assert(not Crossing.suggest(survey).has("flag"))
 		assert(survey.build(plan.cell,plan.kind) == "")
+		# Settlers II claims are wider and a shipyard only needs a coast
+		# within eight points of its flag: one post may reach that beach.
 		if trial>=256:
-			assert(count_posts >= 2)
+			assert(count_posts >= 1)
 	assert(blocked.size()<=10,str(blocked))
 	print("PASS %d of 258 shipyard surveys reach a shore by posts and pickets; blocked by trees or granite: %s"%[258-blocked.size(),blocked])
 	for seed_value in [144, 9, 0, 12470]:
@@ -65,26 +67,36 @@ func _init() -> void:
 				for r in town.rival.s.markers:
 					if town.s.roads.has(r) and not town.s.markers.has(r): assert(town.add_flag(r)=="")
 				for cell in town.rival.s.sites:
+					var plan:Dictionary=town.rival.s.sites[cell]
 					if not town.s.sites.has(cell):
-						assert(town.build(cell,town.rival.s.sites[cell].kind)=="")
+						assert(town.build(cell,plan.kind,true,plan.facing)=="")
+					# The neighbour stops its well after the water milestone.
+					town.s.sites[cell].paused=plan.paused
 			if town.s.ribbon:
 				break
 		assert(town.s.ribbon and town.winner()=="A draw")
 		var finish: int = town.s.finished_tick
-		assert(town.can_build(G.at(4,2),"yard") != "")
+		# The charter unlocks the shipyard; Settlers II lets it stand inside
+		# the Hall's first reach, and the plan still looks for a far shore.
+		assert(town.can_build(G.at(4,2),"yard") != "Complete the charter to unlock the shipyard")
 		var first := Crossing.suggest(town)
-		assert(first.get("kind") in ["post","picket"] and not first.placed)
-		assert(town.build(first.cell,first.kind) == "")
-		assert(Crossing.suggest(town).placed)
-		for i in 2000:
-			town.advance()
-			if not town.Garrison.roster(town.s,first.cell).is_empty():
-				break
+		assert(not first.placed)
+		# Wider Settlers II claims may already hold a shore for the yard;
+		# otherwise a post or picket pushes the border out first.
+		var expanded:bool=first.kind in ["post","picket"]
+		if seed_value==144:assert(expanded)
+		if expanded:
+			assert(town.build(first.cell,first.kind) == "")
+			assert(Crossing.suggest(town).placed)
+			for i in 2000:
+				town.advance()
+				if not town.Garrison.roster(town.s,first.cell).is_empty():
+					break
 		var last := Crossing.suggest(town)
 		assert(last.get("kind") == "yard" and not last.placed)
 		if last.has("flag"): assert(town.add_flag(last.flag)=="")
 		assert(town.build(last.cell,"yard") == "")
-		assert(town.retire(first.cell) != "")
+		if expanded:assert(town.retire(first.cell) != "")
 		assert(Crossing.suggest(town).placed)
 		var yard: Dictionary = town.s.sites[last.cell]
 		yard.priority = true
