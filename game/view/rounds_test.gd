@@ -8,6 +8,9 @@ func run() -> void:
 	var waiting:=0
 	var pace:=0.
 	var frames:={}
+	# The bounds were set for a 62 px/s yard walk; everyone now walks at
+	# the one Settlers II pace.
+	var scale:float=Watch.Rounds.PACE/62.
 	for kind in Watch.Book.GARRISONS:
 		for i in Watch.Book.GARRISONS[kind].capacity:
 			if not Watch.shown(kind,i):continue
@@ -17,7 +20,7 @@ func run() -> void:
 				var stance:=Watch.patrol(kind,i,k/120.)
 				var stride:float=prev.point.distance_to(stance.point)*120.
 				if stance.walking and prev.walking:
-					assert(stride>=60. and stride<79.,str([kind,i,k,stride]))
+					assert(stride>=60.*scale and stride<79.*scale,str([kind,i,k,stride]))
 					pace+=stride
 					walking+=1
 					assert((stance.point.x<prev.point.x)==stance.left)
@@ -25,11 +28,11 @@ func run() -> void:
 				elif not stance.walking and not prev.walking:
 					assert(stride<.001)
 					waiting+=1
-				assert(stride<=79.)
+				assert(stride<=79.*scale)
 				facing[stance.left]=true
 				prev=stance
 			assert(facing.size()==2)
-	assert(frames.size()==8 and waiting>walking and walking>1900)
+	assert(frames.size()==8 and waiting>walking and walking>1900/scale)
 	for kind in Watch.Book.GARRISONS:
 		for side in G.STEPS:
 			var flag:Vector2=G.pos(G.HOME+side)
@@ -41,7 +44,7 @@ func run() -> void:
 	for k in 700:
 		var t:=k/120.
 		assert(Guests.host(t)==Guests.greeting(t).point)
-		assert(Guests.host(t).distance_to(Guests.host(t+.01))<.76)
+		assert(Guests.host(t).distance_to(Guests.host(t+.01))<.76*scale)
 	start()
 	var sim=game.sim
 	sim.begin(144,"village")
@@ -81,7 +84,7 @@ func run() -> void:
 				continue
 			assert(spot)
 			if last==Vector2.INF:assert(spot.point==Watch.Doors.entry(sim.s,cell))
-			else:assert(last.distance_to(spot.point)<1.33)
+			else:assert(last.distance_to(spot.point)<1.33*scale)
 			last=spot.point
 		if i in [3,6,9,12,15,18,21,24,27]:await frame("step%d"%i)
 		sim.advance()
