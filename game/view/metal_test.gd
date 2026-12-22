@@ -9,7 +9,7 @@ func origin(kind:String,culture:int,id:String,repetition:int) -> Vector2:
 	var pin:Vector2=bench[id]
 	if kind=="kiln" and id=="sift":pin=Vector2([-18,-2,14][repetition],[2,5,8][repetition])
 	if kind=="mine":
-		if id=="pail":return Vector2([-1.5,-7.5,-8,-23.5][culture],[-5,-6,.5,-2][culture])
+		if id=="pail":return Pen.Measurements.MACHINES.mine[culture]+Vector2(7,-7)
 		if id=="sift":pin=Vector2(11,7)
 	return bench.at+pin
 
