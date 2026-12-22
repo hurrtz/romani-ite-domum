@@ -67,6 +67,9 @@ static func release(town, b: Dictionary, completed:=false) -> void:
 static func needed(town, cell: int, b: Dictionary) -> bool:
 	if b.kind=="pavilion" and town.Fair.locked(town.s,cell):return town.s.fair.stage!="leaving"
 	if b.closing:return false
+	# Fair hosts come only for a fair and leave with the guests: the
+	# pavilion is no Settlers II workplace (storage/visitors.gd).
+	if b.kind=="pavilion" and b.ready and not town.Fair.staffed(town,cell):return false
 	# Settlers II: a worker moves into the building for good. Pauses, a
 	# full flag or missing supplies keep the crew inside.
 	if b.ready and b.has("crew") and b.kind!="barracks":return true
