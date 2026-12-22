@@ -23,8 +23,10 @@ func run() -> void:
 	var across:=G.at(-2,3)
 	assert(sim.pave(G.at(0,1),mid)=="")
 	var line:Array=sim.plan_road(mid,up)
-	# Heights are drawn at 0.7 of their former size.
-	assert(line.size()==3 and sim.s.rise[up]>12 and sim.s.rise[up]-sim.s.rise[mid]>8)
+	# Heights are drawn at 0.7 of their former size and the Settlers II
+	# terrain is gentler here: the road still climbs seven steps.
+	assert(line.size()==3 and sim.s.rise[up]>8 and sim.s.rise[up]-sim.s.rise[mid]>6)
+	var lower:Array=sim.plan_road(mid,across)
 	assert(sim.pave(mid,up)=="")
 	assert(sim.pave(mid,across)=="")
 	assert(sim.pave(up,G.at(-5,-2))=="")
@@ -34,8 +36,8 @@ func run() -> void:
 	await frame("track")
 	assert(edge(mid,line[1])==Roads.LINK)
 	# Two neighbouring street points on different roads are not joined.
-	assert(sim.s.roads.has(G.at(-2,1)) and sim.s.roads.has(G.at(-2,2)))
-	assert(edge(G.at(-2,1),G.at(-2,2))==0)
+	assert(G.adjacent(line[1],lower[1]) and sim.s.roads.has(line[1]) and sim.s.roads.has(lower[1]))
+	assert(edge(line[1],lower[1])==0)
 	assert(edge(sim.front(G.HOME),G.HOME)&(Roads.DOOR_A|Roads.DOOR_B))
 	var busy:Dictionary=sim.s.carriers[sim.sections.owner[G.edge(mid,G.at(-2,1))]]
 	for t in sim.Relay.Use.WINDOW:sim.Relay.Use.sample(sim,busy,true)
