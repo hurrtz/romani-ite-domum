@@ -37,8 +37,8 @@ func exercise(game) -> String:
 	if game.modal!="new":return "Free play did not open"
 	game.act("begin")
 	var town:Dictionary=game.sim.s
-	if game.front or town.sites.keys()!=[game.G.HOME] or town.sites[game.G.HOME].kind!="hall" or town.people.size()!=20 or town.markers.size()!=1 or not town.links.is_empty():
-		return "Expected one Harbour Hall, one flag and twenty residents"
+	if game.front or town.sites.keys()!=[game.G.HOME] or town.sites[game.G.HOME].kind!="hall" or town.people.size()<100 or town.markers.size()!=1 or not town.links.is_empty():
+		return "Expected one Harbour Hall with its Settlers II staff and one flag"
 	for i in 63:game.sim.advance()
 	if town.tick!=63:return "The new settlement did not advance"
 	game.act("title")
@@ -47,6 +47,7 @@ func exercise(game) -> String:
 	game.act("setsail")
 	game.act("logbook")
 	if game.front or game.modal!="logbook" or game.sim.s.campaign.port!=0:return "First chapter did not start"
+	if not game.sim.s.land.has(game.sim.s.campaign.gate):return "The first chapter has no gate"
 	for culture in load("res://core/communities.gd").NAMES.size():
 		game.act("title")
 		game.act("new")
