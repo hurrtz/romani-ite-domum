@@ -11,7 +11,7 @@ func envelope(s:Dictionary) -> Dictionary:
 
 func _init() -> void:
 	var sim:=Town.new()
-	sim.begin(144,"village")
+	sim.begin(147,"village")
 	var s:Dictionary=sim.s
 	var q:=sim.of_kind("quarry")
 	var b:Dictionary=s.sites[q]

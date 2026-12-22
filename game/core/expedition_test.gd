@@ -51,7 +51,7 @@ func passage() -> void:
 
 # Under Settlers II rules a prepared village has only one or two large
 # plots that take a fort. Use a village whose fort plot reaches each site.
-const SEEDS := {0:144,1:17,2:144,4:24,5:17,6:144}
+const SEEDS := {0:144,1:20,2:144,4:24,5:17,6:144}
 
 # Isolate each expedition with a finished fort and only the four starting people.
 func prepare(id: int) -> void:

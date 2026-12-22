@@ -2,7 +2,7 @@ extends RefCounted
 
 const G = preload("grid.gd")
 const Atlas = preload("landmarks.gd")
-const Lots = preload("building_sites.gd")
+const Terrain = preload("terrain.gd")
 const DEER := 0
 const HIND := 1
 const HARE := 2
@@ -26,7 +26,7 @@ static func ground(a:Dictionary,plot:int,turn:=0) -> Vector2:
 
 # Meadow or woodland free of objects, buildings and people's roads.
 static func clear(s: Dictionary, cell: int) -> bool:
-	return s.land.get(cell) in ["","tree"] and not G.occupied(s,cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
+	return s.land.get(cell) in ["","tree"] and Terrain.meadow(s,cell) and not G.occupied(s,cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
 
 # Too many animals cost time on every tick; the island's natural herd
 # size limits how many trees can bring out at once.
@@ -49,26 +49,22 @@ static func start(s: Dictionary) -> void:
 	var count := clampi(roundi(s.land.size()/(32. if wide else 24.)*density),8,320 if wide else 52)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(s.seed,1743))
-	var choices: Array = s.land.keys()
-	for turn in maxi(420,count*7):
-		var cell: int = places[turn] if turn<places.size() else choices[rng.randi_range(0,choices.size()-1)]
-		if homes.has(cell) or not clear(s,cell):
-			continue
-		if turn>=places.size():
-			if s.land[cell]!="" or G.distance(cell)<4.2:
-				continue
-			var crowded := false
-			for den in homes:
-				if G.distance_squared(cell,den)<5:
-					crowded = true
-					break
-			if crowded:
-				continue
-		homes[cell] = true
-		var kind: int = [DEER,HARE,HIND,HARE][s.wildlife.size()%4]
-		s.wildlife.append(born(s,cell,kind,rng.randi()))
-		if s.wildlife.size()>=count:
-			break
+	var choices: Array = s.land.keys().filter(func(cell):return s.land[cell]=="" and G.distance(cell)>=4.2 and clear(s,cell))
+	for i in range(choices.size()-1,0,-1):
+		var other := rng.randi_range(0,i)
+		var swap: int = choices[i]
+		choices[i] = choices[other]
+		choices[other] = swap
+	# Spread the herd first. A small wooded island then takes the rest of
+	# it wherever there is meadow left.
+	for spread in [true,false]:
+		for cell in places+choices if spread else choices:
+			if s.wildlife.size()>=count:break
+			if homes.has(cell) or not clear(s,cell):continue
+			if spread and cell not in places and homes.keys().any(func(den):return G.distance_squared(cell,den)<5):continue
+			homes[cell] = true
+			var kind: int = [DEER,HARE,HIND,HARE][s.wildlife.size()%4]
+			s.wildlife.append(born(s,cell,kind,rng.randi()))
 	for cell in s.land:
 		if s.land[cell]=="tree":sprout(s,cell)
 
@@ -77,7 +73,7 @@ static func start(s: Dictionary) -> void:
 static func sprout(s:Dictionary,cell:int) -> void:
 	if not s.has("dens"):s.dens={}
 	var key:=hash(Vector3i(s.seed,G.seed_key(cell),s.tick))
-	if posmod(key,SPAWNING)==0:s.dens[cell]=s.tick+ticks(6000+posmod(key>>8,2000))
+	if posmod(key,SPAWNING)==0 and Terrain.meadow(s,cell):s.dens[cell]=s.tick+ticks(6000+posmod(key>>8,2000))
 
 static func forget(s:Dictionary,cell:int) -> void:
 	if s.has("dens"):s.dens.erase(cell)
@@ -97,12 +93,15 @@ static func standing(s:Dictionary,cell:int) -> bool:
 
 # noAnimal::findDir (noAnimal.cpp:270-330): try the six directions from
 # a random one. Take the first neighbour on meadow with no object and no
-# other animal. If that point lies on a road there is no way on.
+# other animal. If that point lies on a road there is no way on. Swamp,
+# desert, mountain and water are no ground for them (TerrainDesc.cpp:125);
+# an animal stands a little below its point, so none of the six triangles
+# may be of that kind.
 static func direction(s:Dictionary,a:Dictionary,taken:Dictionary,key:int) -> int:
 	var first:=posmod(key,6)
 	for i in 6:
 		var n:int=a.cell+G.FAN[(first+i)%6]
-		if not s.land.has(n) or Lots.wet_faces(s,n)>0:continue
+		if not s.land.has(n) or not Terrain.meadow(s,n):continue
 		if s.land[n] not in ["","tree"] or G.occupied(s,n) or s.markers.has(n) or Atlas.blocks(s,n) or s.landmarks.has(n):continue
 		if taken.has(n):continue
 		if s.roads.has(n):return -1

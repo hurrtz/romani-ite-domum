@@ -24,11 +24,12 @@ func _init() -> void:
 					trip(pattern)
 	print("Caravan samples %d, closest %.2f pixels, peak move %.2f" % [checked,nearest,peak])
 	# Edges are 64 pixels on every bearing now and a road may turn by 120
-	# degrees one edge before the host, so the file closes up to 10 pixels.
+	# degrees one edge before the host, so the file closes up. The last steps
+	# lead to places in a scene drawn at five eighths: 8 pixels there.
 	# Settlers II pace: an edge in 10/3 ticks, about 1.07 pixels a frame.
 	# Allow the gate blend half again as much as the even walk.
 	var even:=G.EDGE/(Party.TILE_TICKS*FRAMES)
-	assert(checked>400000 and nearest>10 and peak<1.5*even,str(even))
+	assert(checked>400000 and nearest>8 and peak<1.5*even,str(even))
 	print("PASS groups longer than a road, one and two animals, no step backwards at either doorway")
 	quit()
 

@@ -10,7 +10,7 @@ Lift the site map symbols above the plot they describe, leaving a shadow on the 
 
 ## Sky and seasons
 
-**Decision · 2026-12-18.** Flowering shrubs, bilberry, ferns, juniper, irises and aloe grow in [distinct habitats](understory.gd). Keep the same plant and outline as the seasons change. Reserve larger clumps for woodland margins and roughly one in nine open plots, leaving roads, flags, farms and building sites clear. Undergrowth is scenery and never occupies a building plot.
+**Decision · 2026-12-18.** Flowering shrubs, bilberry, ferns, juniper, irises and aloe grow in [distinct habitats](understory.gd). Keep the same plant and outline as the seasons change. Reserve larger clumps for woodland margins and roughly one in nine open plots, leaving roads, flags, farms and building sites clear. Undergrowth is scenery and never occupies a building plot. It grows on green ground only, never on a mountain, sand, swamp or lava (2026-12-22).
 
 A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. A window, fire or roadside lantern glows behind anyone walking past. Its light diffuses softly into the street. Meals and active batches change the smoke from household and workshop chimneys. Lighting never changes the HUD or pauses production.
 

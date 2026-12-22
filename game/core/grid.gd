@@ -311,9 +311,19 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 		if n in starter:continue
 		if land[n]=="rock":land[n]=""
 		if land[n]=="" and distance(n)>5.7 and not coast(land,n):candidates.append(n)
+	scatter(land,candidates,number^0x8673,granite(land,richness))
+
+# Granite faces on an island of this size.
+static func granite(land:Dictionary,richness:int) -> int:
+	return roundi(land.size()*[.014,.026,.038][richness])
+
+# Lay up to this many granite faces in groups of two to six on the
+# candidates. → how many found no place.
+static func scatter(land:Dictionary,candidates:Array,number:int,left:int) -> int:
 	var rng:=RandomNumberGenerator.new()
-	rng.seed=number^0x8673
-	var left:=roundi(land.size()*[.014,.026,.038][richness])
+	rng.seed=number
+	var room:={}
+	for n in candidates:room[n]=true
 	while left>=2 and candidates:
 		var i:=rng.randi_range(0,candidates.size()-1)
 		var base:int=candidates[i]
@@ -334,7 +344,7 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 			for d in STEPS:
 				var p:int=patch.back()+d
 				if land.get(p)!="" or p in patch or p in openings:continue
-				if distance(p)<=5.7 or coast(land,p) or distance_squared(p,base)>4.:continue
+				if not room.has(p) or distance_squared(p,base)>4.:continue
 				if STEPS.any(func(step):return land.get(p+step)=="rock"):continue
 				openings.append(p)
 			if not openings:break
@@ -343,6 +353,7 @@ static func outcrops(land:Dictionary,number:int,richness:int) -> void:
 		if left-patch.size()==1 and patch.size()>2:patch.pop_back()
 		for n in patch:land[n]="rock"
 		left-=patch.size()
+	return left
 
 static func coast(land: Dictionary, cell: int) -> bool:
 	for step in STEPS:

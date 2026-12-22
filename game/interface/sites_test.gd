@@ -108,7 +108,10 @@ func run() -> void:
 		if spot==pole:assert(not game.hud.hits.any(func(row):return row[1]=="sitesize/1"))
 		hit("plotflag")
 		assert(sim.s.markers.has(spot) and game.selected==spot and not game.palette)
-	game.world_click(G.at(0,6),false)
+	for open in G.near(G.at(0,6),4.):
+		if sim.capacity(open)<4 or game.plans.covered(sim,open):continue
+		game.world_click(open,false)
+		break
 	game.act("sitesize/1")
 	assert(game.modal=="catalogue" and game.site_actions.shelves.keys()==[1,2,3,4])
 	press(KEY_RIGHT)
@@ -137,10 +140,14 @@ func run() -> void:
 	await frame("seam")
 	# The one open doorstep lies over the border. A new flag on the
 	# foundation itself cannot provide an entrance for that building.
-	# Under the Settlers II site rules seed 144 holds one such plot.
-	sim.begin_free(144,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
-	var edge:=G.at(5,8)
-	assert(sim.capacity(edge)>0 and not sim.Entrances.choices(sim,edge,0))
+	# Under the Settlers II site rules few islands hold such a plot.
+	var edge:=-1
+	for number in range(144,204):
+		sim.begin_free(number,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
+		for cell in sim.open_land:
+			if sim.capacity(cell)>0 and not sim.Entrances.choices(sim,cell,0):edge=cell
+		if edge>=0:break
+	assert(edge>=0)
 	game.site_actions.open(game,edge)
 	assert(game.site_actions.ceiling==0 and game.site_actions.limitation.contains("inside your border"))
 	await frame("border-flag")

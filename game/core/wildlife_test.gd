@@ -13,7 +13,7 @@ func _init() -> void:
 		assert(s.wildlife.size()>=16 and Life.valid(s))
 		var seen := {}
 		for a in s.wildlife:
-			assert(Life.clear(s,a.home))
+			assert(Life.clear(s,a.home) and Life.Terrain.meadow(s,a.home))
 			if G.offset(a.home).length()<=5:
 				seen[a.kind] = true
 		assert(seen.size()==3)

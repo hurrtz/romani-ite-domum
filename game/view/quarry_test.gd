@@ -44,8 +44,9 @@ func inspect_shift(sim,cell:int,label:="") -> void:
 			if act.is_empty() or not act.visible:continue
 			var step:=last.distance_to(act.pos)
 			if tick:peak=maxf(peak,step)
-			# The first tick is walked behind the door leaf.
-			var allowed:=Doorstep.DISTANCE_PER_TICK/(FRAMES if tick else 1)*1.08
+			# The first tick is walked behind the door leaf. A people known
+			# for its stone does the whole shift faster, the walk included.
+			var allowed:float=Doorstep.DISTANCE_PER_TICK/(FRAMES if tick else 1)*1.08*sim.rate("quarry")
 			assert(step<=allowed,str([label,tick,i,step,last,act.pos]))
 			last=act.pos
 			if site.has("errand"):

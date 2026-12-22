@@ -32,6 +32,7 @@ const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Doorstep = preload("doorstep.gd")
 const Understory=preload("understory.gd")
+const Ground=preload("../core/terrain.gd")
 const ROCKS := Pen.OUTCROPS
 const HABITATS := [
 	[],
@@ -190,7 +191,8 @@ func create_groves() -> void:
 				var delta := Vector2(rng.randi_range(-24, 24), rng.randi_range(-11, 11))
 				if G.occupied(model.s,cell) or model.s.roads.has(cell):
 					continue
-				if cropland.has(cell):
+				# Mountain, snow, lava, desert and swamp carry no meadow plants.
+				if cropland.has(cell) or not Ground.green(model.s,cell):
 					continue
 				if patch<.108 and not model.s.markers.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)

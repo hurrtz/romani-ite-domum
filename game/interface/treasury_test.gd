@@ -6,6 +6,8 @@ const Atlas = preload("../core/landmarks.gd")
 func run() -> void:
 	start()
 	var sim = game.sim
+	# Its forts reach all six discoveries early.
+	sim.begin(145,"village")
 	await frame("entry")
 	hit("council")
 	await frame("rumours")
@@ -23,8 +25,8 @@ func run() -> void:
 	Plan.start(sim)
 	var stage := 0
 	var saw_return := false
-	# The plan ends near step 56,600 with buildings at native size.
-	for i in 60000:
+	# The plan ends near step 7,600.
+	for i in 20000:
 		sim.advance()
 		if i%10:
 			continue

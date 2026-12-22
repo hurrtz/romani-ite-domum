@@ -186,6 +186,8 @@ static func paint(s:Dictionary) -> PackedByteArray:
 	var mix:=Options.terrain_mix(s)
 	var keep:={}
 	for p in PREPARED:keep[G.at(int(p.x),int(p.y))]=true
+	# The first granite lies on meadow like all the rest.
+	for x in [-1,0,1]:keep[G.at(x,-5)]=true
 	var chain:=noise(s.seed^0x9135,.046)
 	for f in faces:
 		var ends:=corners(f)
@@ -267,14 +269,46 @@ static func unblock(s:Dictionary,t:PackedByteArray,faces:Array) -> void:
 					drained=true
 		if not drained:return
 
+# Six meadow triangles: ground for trees, granite, shrubs and animals.
+static func meadow(s:Dictionary,cell:int) -> bool:
+	for i in 6:
+		if kind(s,face(cell,i))!=MEADOW:return false
+	return true
+
+# Meadow down to the waterline, but nothing else beside it.
+static func green(s:Dictionary,cell:int) -> bool:
+	for i in 6:
+		if kind(s,face(cell,i)) not in [MEADOW,WATER]:return false
+	return true
+
 # Trees grow on meadow only (RttR mapGenerator/Resources.cpp places them on
-# vital land); granite never lies beside lava, snow or swamp.
+# vital land), and so does granite lie: a mountain has ore inside, not
+# boulders on top. A boulder on meadow costs the building land around it and
+# yields dozens of stones, so what the mountain takes away is made up for
+# only where an island would be left with less than three fifths of its
+# share: at the foot of the mountain first, then elsewhere.
 static func settle(s:Dictionary,land:Dictionary) -> void:
+	var lost:=[]
 	for cell in land:
-		if land[cell]=="":continue
-		var seen:=around(s,cell)
-		if land[cell]=="tree" and seen.any(func(t):return t!=MEADOW and t!=WATER):land[cell]=""
-		elif land[cell]=="rock" and (not passable(s,cell) or SWAMP in seen):land[cell]=""
+		if land[cell] not in ["tree","rock"] or green(s,cell):continue
+		if land[cell]=="rock":lost.append(cell)
+		land[cell]=""
+	# A group cut down to one boulder goes along.
+	for cell in lost.duplicate():
+		for d in G.STEPS:
+			var n:int=cell+d
+			if land.get(n)=="rock" and not G.STEPS.any(func(step):return land.get(n+step)=="rock"):
+				land[n]=""
+				lost.append(n)
+	var share:=.6*G.granite(land,s.options.resources)
+	var left:=mini(lost.size(),ceili(share)-land.values().count("rock"))
+	for foot in [true,false]:
+		if left<2:return
+		var open:=[]
+		for cell in land:
+			if land[cell]!="" or G.distance(cell)<=5.7 or not meadow(s,cell):continue
+			if not foot or G.STEPS.any(func(d):return touches(s,cell+d,MOUNTAIN)):open.append(cell)
+		left=G.scatter(land,open,s.seed^0x2b91,left)
 
 static func valid(s:Dictionary) -> bool:
 	if not s.has("terrain"):return true

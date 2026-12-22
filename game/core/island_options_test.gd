@@ -63,7 +63,8 @@ func _init() -> void:
 					assert(G.land_faces(p,number,size,PackedVector4Array())>0,str([number,p,size]))
 					if s.land[cell]=="rock": counts.x+=1
 					if s.land[cell]=="tree": counts.y+=1
-				assert(counts.x>=less.x and counts.y>=less.y and counts.z>less.z,str([number,options,less,counts]))
+				# Mountains cost a small island a few boulders more or less.
+				assert(counts.x>=less.x-3 and counts.y>=less.y and counts.z>less.z,str([number,options,less,counts]))
 				less=counts
 				if trial==0:
 					print("Size %d, resources %d, %d plots, %s rocks, trees and animals" % [size,resources,s.land.size(),counts])

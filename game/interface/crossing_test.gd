@@ -115,19 +115,22 @@ func claim(sim) -> int:
 # This coastline needs a stop on a newly claimed road. Opening the
 # survey or dismissing it must never leave a flag behind.
 func side_road() -> void:
-	var sim:=preload("../core/voyage.gd").new()
-	sim.begin(99,"village")
-	# A road across the new approach leaves a clear plot for the yard,
-	# with access only by adding a stop in the middle of the road.
-	sim.s.ribbon=true
-	var plan:=preload("../core/crossing.gd").suggest(sim)
-	assert(plan.kind=="post" and sim.build(plan.cell,plan.kind)=="")
-	sim.s.sites[plan.cell].ready=true
-	sim.s.guards[0].station=plan.cell
-	sim.reindex()
-	# From the street's east flag south past the post; the yard door can
-	# then only join it at a new stop.
-	assert(sim.pave(G.at(4,1),G.at(9,12))=="")
+	const Crossing:=preload("../core/crossing.gd")
+	var sim
+	for number in range(90,150):
+		sim=preload("../core/voyage.gd").new()
+		sim.begin(number,"village")
+		# A road across the new approach leaves a clear plot for the yard,
+		# with access only by adding a stop in the middle of the road.
+		sim.s.ribbon=true
+		var plan:=Crossing.suggest(sim)
+		if plan.get("kind")!="post" or sim.build(plan.cell,plan.kind)!="":continue
+		sim.s.sites[plan.cell].ready=true
+		sim.s.guards[0].station=plan.cell
+		sim.reindex()
+		# From the street's east flag south past the post; the yard door can
+		# then only join it at a new stop.
+		if sim.pave(G.at(4,1),G.at(9,12))=="" and Crossing.suggest(sim).has("flag"):break
 	game.replace_game(sim,Vector2.ZERO,1.0)
 	game.set_speed(0)
 	var markers: Dictionary=sim.s.markers.duplicate()

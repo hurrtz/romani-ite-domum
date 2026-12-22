@@ -36,7 +36,7 @@ func test_return() -> void:
 
 func test_territory() -> void:
 	var sim := Sim.new()
-	sim.begin(330,"village")
+	sim.begin(331,"village")
 	Modest.shrink(sim)
 	var base := sim.territory.duplicate()
 	# Military buildings stand at least four edges from the Hall; take the
@@ -106,7 +106,8 @@ func test_replanning() -> void:
 			for cell in town.s.sites:
 				if not town.connected(cell):
 					assert(not town.s.sites[cell].has("crew"))
-					assert(town.s.freight.values().all(func(q):return q.to!=cell and q.from!=cell))
+					# What had left before the cut goes on to its receiver.
+					assert(town.s.freight.values().all(func(q):return q.to!=cell and (q.from!=cell or q.cursor>0)))
 				for good in town.s.sites[cell].stock:
 					assert(town.available(cell,good) >= 0)
 			for person in town.s.freight.values():
