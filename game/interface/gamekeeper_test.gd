@@ -44,9 +44,8 @@ func run() -> void:
 	await frame("rack")
 	hit("chain/meat")
 	await frame("meat")
-	assert(game.recipes.uses.contains("households"))
-	game.act("inspect/"+str(sim.of_kind("house")))
-	await frame("supper")
+	# Nobody eats meat at home any more (Settlers II).
+	assert(not game.recipes.uses.contains("households"))
 	hit("stock/meat")
 	await frame("stock")
 	hit("chain/meat")
@@ -54,5 +53,5 @@ func run() -> void:
 	hit("inspect/"+str(hut))
 	await frame("end")
 	assert(game.selected==hut)
-	print("PASS wildlife range preview, hunter, meat, households and switching hide sources in both panels")
+	print("PASS wildlife range preview, hunter, meat and switching hide sources in both panels")
 	await finish()

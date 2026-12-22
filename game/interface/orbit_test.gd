@@ -13,7 +13,8 @@ func press(left:=false) -> void:
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
-	for i in 57:game.sim.advance()
+	# At the Settlers II pace the first crews are still walking at tick 20.
+	for i in 20:game.sim.advance()
 	var original:Dictionary=game.sim.s.duplicate(true)
 	var focus:=G.pos(G.at(-1,1))+Vector2(-13.25,4.5)
 	game.center=focus
@@ -33,7 +34,7 @@ func run() -> void:
 		for cell in game.world.life.trees:
 			assert(Lens.pick(game.world.life.trees[cell])==cell)
 		for p in game.sim.s.people.values():
-			if p.path.size()<2 or p.phase not in ["fetch","out","back"]:continue
+			if p.path.size()<2 or p.phase not in ["collect","out","back"]:continue
 			var foot:Vector2=game.world.life.Errands.locate(game.sim.s,p,.5)
 			assert(foot.is_finite() and foot.distance_to(Lens.point(p.path,p.position))<130.)
 			seen[p.id]=true

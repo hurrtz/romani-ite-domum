@@ -4,8 +4,9 @@ const Life=preload("life.gd")
 const Door=Life.Doors
 const Haul=Life.Haul
 
-# Inspect a whole working morning, including callers from different
-# households, both directions on a loaded road and a mule's delivery.
+# Inspect a whole working morning: helpers collecting tools, carriers
+# delivering through a doorway and a donkey's delivery. Settlers II:
+# workers set their goods down at the flag, so no carrier fetches them.
 func run() -> void:
 	start()
 	game.sim.begin(144,"village")
@@ -99,12 +100,11 @@ func run() -> void:
 			if shot not in deliveries:await frame(shot)
 			if shot in ["tools","1-out","1-in"]:
 				await restore_shot(shot,shot+"-again")
-		if pack and deliveries.size()==2 and deliveries.values().all(func(id):return id==-1) and visits>=3:break
-	# Only the spur picks up inside. Mules serve flag-to-flag roads
-	# and cross a doorway on the final delivery step only.
-	assert(stepped and visits>=3 and pack and deliveries.size()==2,str([stepped,visits,deliveries]))
-	assert(deliveries.has_all(["1-out","1-in"]))
+		if pack and deliveries.has("1-in") and deliveries.values().all(func(id):return id==-1) and visits>=3:break
+	# Mules serve flag-to-flag roads and cross a doorway on the final
+	# delivery step only.
+	assert(stepped and visits>=3 and pack and deliveries.keys()==["1-in"],str([stepped,visits,deliveries]))
 	for key in deliveries:
 		assert(checked.has(key+"-back"),key)
-	print("PASS %d equipped residents, %d workshop threshold steps, pickup on foot and delivery on foot and with a donkey" % [stepped.size(),visits])
+	print("PASS %d equipped residents, %d workshop threshold steps, delivery on foot and with a donkey" % [stepped.size(),visits])
 	await finish()
