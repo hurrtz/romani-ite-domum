@@ -95,6 +95,8 @@ func run() -> void:
 		var cell:int=sim.of_kind("quarry")
 		var site:Dictionary=sim.s.sites[cell]
 		Shift.staff(sim,cell)
+		# Settlers II: the stonemason waits until his stones have left.
+		assert(Shift.until(sim,func():return sim.amount(cell,"stone")==0,900))
 		var old:int=site.facing
 		for side in G.STEPS:
 			site.facing=side
