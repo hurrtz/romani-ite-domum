@@ -25,9 +25,10 @@ const HELPER_TICKS := [25,28]
 static func is_mule(p: Dictionary) -> bool:
 	return p.has("tack")
 
+# The founding Hall also houses the starting soldiers, who are residents.
 static func capacity(b: Dictionary) -> int:
 	if b.kind!="hall":return 0
-	return START_HELPERS if b.get("founding",false) else LANDING_HELPERS
+	return START_HELPERS+preload("garrison.gd").START_GUARDS if b.get("founding",false) else LANDING_HELPERS
 
 # A helper is a person in a Hall without a trade.
 static func helpers(s:Dictionary,hall:int) -> int:

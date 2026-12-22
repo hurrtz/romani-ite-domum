@@ -9,6 +9,10 @@ const MEDAL_XP := 2
 const MAX_XP := 4*RANK_STEP
 const TRAIN_SECONDS := 45.0
 const RECRUIT_SECONDS := 22.0
+# Settlers II: the headquarters opens with 46 privates beside its 52
+# helpers (RttR normal start, buildings/nobHQ.cpp:237). Owner's decision
+# 2026-12-22.
+const START_GUARDS := 46
 
 static func prepare(b: Dictionary) -> void:
 	b.beds = Book.GARRISONS[b.kind].capacity
@@ -33,7 +37,7 @@ static func full_name(s: Dictionary, g: Dictionary) -> String:
 
 static func start(s: Dictionary) -> void:
 	s.guards = []
-	for i in 4:
+	for i in START_GUARDS:
 		recruit(s)
 
 static func upgrade(s: Dictionary) -> void:
@@ -61,12 +65,12 @@ static func radius(kind: String, people: int) -> int:
 
 static func capacity(town) -> int:
 	# No homes: train soldiers for every bed of the watch, as Settlers II
-	# Halls send out all the soldiers garrisons ask for. Each Hall's four
-	# founding guards remain the minimum.
+	# Halls send out all the soldiers garrisons ask for. The founding
+	# guards, and four for each further Hall, remain the minimum.
 	var beds:=0
 	for b in town.s.sites.values():
 		if b.kind in Book.GARRISONS and b.ready and not b.closing:beds+=Book.GARRISONS[b.kind].capacity
-	return maxi(4 * G.halls(town.s).size(), beds)
+	return maxi(START_GUARDS + 4 * (G.halls(town.s).size()-1), beds)
 
 static func origins(m:Dictionary) -> Dictionary:
 	if m.has("columns"):return m.columns
