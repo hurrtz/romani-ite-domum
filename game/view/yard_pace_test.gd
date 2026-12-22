@@ -18,7 +18,8 @@ func check(s:Dictionary,cell:int,seat:int,back:bool) -> void:
 	var edge:int=Town.Entrances.turn(b.facing,1)
 	var route:=[cell,flag,flag+edge,flag+edge*2]
 	if not back:route.reverse()
-	var p:={"home":route.back() if back else route.front(),"phase":"back" if back else "out",
+	# Everybody lives in the Hall; the far end is an open road point.
+	var p:={"home":G.HOME,"phase":"back" if back else "out",
 		"site":cell,"kind":b.kind,"duty":"shop" if b.ready else "build","id":2,"path":route,
 		"seat":seat,"since":0,"pace":10.,"position":0. if back else 1.65}
 	var station:=G.pos(cell)+E.station(s,p)
@@ -89,6 +90,8 @@ func _init() -> void:
 				for seat in Town.Blueprint.crew(kind):
 					for back in [true,false]:check(s,site,seat,back)
 	print("%d workplace legs, %.2f px peak at 60 Hz, %s"%[legs,fastest,at])
-	assert(legs>1500 and fastest<2.1)
+	# The bound was set for the old pace of 1.22; everyone now walks at
+	# the one Settlers II pace.
+	assert(legs>1500 and fastest<2.1*R.PACE/1.22)
 	print("PASS workshop and building arrivals, corners and returns through all six approaches")
 	quit()
