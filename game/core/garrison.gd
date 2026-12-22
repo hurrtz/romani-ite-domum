@@ -38,7 +38,7 @@ static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) 
 static func identity(s: Dictionary, g: Dictionary) -> int:
 	if g.get("origin",s.culture) == s.culture:
 		return g.get("resident",g.id)
-	return posmod(s.seed+g.origin*17,144)
+	return posmod(s.seed+g.origin*17+g.get("levy",0)*41,144)
 
 static func full_name(s: Dictionary, g: Dictionary) -> String:
 	return People.citizen(g.get("origin",s.culture),identity(s,g),not g.has("resident"))
@@ -403,7 +403,9 @@ static func valid(s: Dictionary) -> bool:
 			continue
 		if g.path.size() < 3 or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
 			return false
-		if not s.sites.has(g.path[0]) or (not warehouse(s,g.path[0]) and not G.hub(s,g.station)):
+		# A recruit sets out from the village that sends them.
+		var home:bool=s.sites.has(g.path[0]) or (g.has("levy") and s.get("landmarks",{}).has(g.path[0]))
+		if not home or (not warehouse(s,g.path[0]) and not G.hub(s,g.station)):
 			return false
 		for i in range(1,g.path.size()):
 			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.STEPS:

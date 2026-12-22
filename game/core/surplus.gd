@@ -109,7 +109,7 @@ static func valid(s: Dictionary) -> bool:
 		for cargo in s.freight.values():
 			if cargo.good==offer.good:
 				if cargo.to==cell:
-					if s.sites[cargo.from].kind not in ["hall","store"]:
+					if s.sites.get(cargo.from,{}).get("kind") not in ["hall","store"]:
 						return false
 					count+=1
 				if cargo.from==cell and not cargo.aboard:

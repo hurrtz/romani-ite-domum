@@ -74,7 +74,7 @@ const LESSONS := [
 		["kitchen","meal","Serve a banquet","Press two apples into cider. Cook cheese and apples for three meals. Open the inn and choose Banquet. Two meals and one cider speed up every workshop by 40% for a minute."]
 	],
 	[
-		["outpost","treaty","Return to the village","After a treaty or a victory, press E and select that village. Keep a staffed post within reach. Send one party at a time. Recall is possible until the last supplies arrive."],
+		["outpost","treaty","Return to the village","After a treaty or a victory the village flies your flag. Lay a road to its flag and its people bring you goods. To visit, press E and select it. Keep a staffed post within reach."],
 		["stable","caravan","Take the caravan","Choose Caravan and inspect the two requested goods. The party also needs a spare donkey. It returns with the agreed goods. Every village has three rotating orders."],
 		["fort","medal","Try a tug-of-war","Pack one provision per guard, plus a meal and a cider to share. Leave a sentry. Win three pulls to earn a medal and 2 XP per guard. After each of your first three wins the hosts send a stronger team."]
 	],

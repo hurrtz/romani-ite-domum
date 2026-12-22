@@ -31,6 +31,8 @@ static func reserved(sim, cell: int, kind: String, shore:=true) -> bool:
 	# Keep both ends of the passage to the eastern shore open.
 	# A shieldmaker across its far end strands the last delegation.
 	if sim.s.campaign.port==4 and cell in [G.at(3,4),G.at(1,7)]:return true
+	# The Skylark needs a wide shore. Keep the southern one for its yard.
+	if sim.s.campaign.port==4 and G.hops(cell,G.at(4,14))<=1:return true
 	# The light may stand anywhere now, but this is the shore kept for it.
 	if kind in Sim.Book.COASTAL or kind=="light" or not shore:return false
 	# Keep the shore for the quay, the light and the salt pans: no inland

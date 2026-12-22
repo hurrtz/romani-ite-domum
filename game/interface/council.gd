@@ -113,6 +113,7 @@ func garrison_panel() -> void:
 	button(Rect2(x+678,y+612,234,46),"Return to the island","close",true)
 
 const Atlas = preload("../core/landmarks.gd")
+const Allies = preload("../core/allies.gd")
 const Party = preload("../core/expedition.gd")
 
 func council_panel() -> void:
@@ -220,18 +221,20 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	write(byline+"   ·   "+Atlas.direction(state.cell),x+150,y+84,15,FAINT)
 	button(Rect2(x+477,y+35,152,42),"Show on map","showland",false,"Centre the camera here")
 	if village and e.resolved>=0:
+		write(Allies.status(sim,state.cell),x+150,y+107,15,MINT if Allies.linked(sim,state.cell) else ORANGE)
 		Partners.standing(self,p,e)
 		if not m.is_empty():
 			in_progress(p,state,m)
 		elif not state.posts.is_empty():
 			Partners.prepare(self,p,state,e)
 		else:
-			outside_border(p)
+			outside_border(p,"No garrison of yours reaches this village. Staff one near it to send a caravan or a team.")
 		return
 	plate(Rect2(x+20,y+127,614,104),DEEP)
 	Pen.relic(self,e.id,p+Vector2(73,178),100)
-	write(Atlas.RELICS[e.id],x+125,y+164,19,GOLD,heavy)
-	write(Atlas.description(e.id),x+125,y+206,15,IVORY)
+	write(Atlas.RELICS[e.id],x+125,y+(157 if village else 164),19,GOLD,heavy)
+	write(Atlas.description(e.id),x+125,y+(190 if village else 206),15,IVORY)
+	if village:write("Its people also bring %s to your flag."%Allies.wares(e),x+125,y+215,15,IVORY)
 	var gift: Dictionary = Atlas.REWARDS[e.id]
 	var index := 0
 	for good in gift:
@@ -254,8 +257,8 @@ func contact(p: Vector2, state, e: Dictionary) -> void:
 	else:
 		prepare_party(p,state,e,village)
 
-func outside_border(p: Vector2) -> void:
-	lines("This place is outside your border. Bring it within reach of a staffed garrison before sending anyone.",p.x+47,p.y+306,550,18,IVORY,25)
+func outside_border(p: Vector2, why := "This place is outside your border. Bring it within reach of a staffed garrison before sending anyone.") -> void:
+	lines(why,p.x+47,p.y+306,550,18,IVORY,25)
 	button(Rect2(p.x+154,p.y+414,346,48),"Plan the frontier","frontier",true)
 
 func in_progress(p: Vector2, state, m: Dictionary) -> void:

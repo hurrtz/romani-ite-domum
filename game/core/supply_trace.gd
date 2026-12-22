@@ -51,7 +51,7 @@ static func follow(town, cell: int, good: String) -> Array:
 			step.parcel=parcel(town,cell,good)
 			var delivery: Dictionary=town.s.freight[step.parcel]
 			step.cell=delivery.from
-			step.kind=town.s.sites[step.cell].kind if town.s.sites.has(step.cell) else ""
+			step.kind=town.Landmarks.origin(town.s,step.cell) if town.s.sites.has(step.cell) or town.s.landmarks.has(step.cell) else ""
 			step.state="moving" if delivery.aboard else "pickup"
 			break
 		var src: int = town.source_for(cell,good)

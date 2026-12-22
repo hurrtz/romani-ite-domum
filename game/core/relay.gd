@@ -8,6 +8,7 @@ const PackTrains = preload("pack_trains.gd")
 const Sections = preload("sections.gd")
 const Use=preload("road_use.gd")
 const Rerouting=preload("rerouting.gd")
+const Atlas=preload("landmarks.gd")
 const SPEED := G.PACE
 # Settlers II (nofCarrier::walked): whoever reaches a flag sets the good
 # down, takes the next one and turns round on the spot. The last step
@@ -348,7 +349,7 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 	for key in FlagStore.manifest(p):
 		if key>=0:
 			var q: Dictionary = s.freight[key]
-			var item:={"order":key,"good":q.good,"from":s.sites[q.from].kind,"to":s.sites[q.to].kind}
+			var item:={"order":key,"good":q.good,"from":Atlas.origin(s,q.from),"to":s.sites[q.to].kind}
 			if q.has("lift"):item.lift=q.lift
 			if q.has("berth"):item.berth=q.berth
 			loads.append(item)

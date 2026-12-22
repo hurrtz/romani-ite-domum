@@ -9,6 +9,7 @@ const Duels = preload("duels.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
+const Allies = preload("../core/allies.gd")
 const Errands=preload("errands.gd")
 const Party = preload("../core/expedition.gd")
 const Watch = preload("watch.gd")
@@ -18,8 +19,8 @@ const Hearth = preload("hearth.gd")
 const G = preload("../core/grid.gd")
 const SUN := Color("ffdb68")
 const INK := Color("342734")
-const HOST_MAST := Vector2(57,4)
-const ALLY_MAST := Vector2(-65,2)
+# The foot of the flagpole on the roof of each village's main house.
+const MAST := [Vector2(-12,-58),Vector2(-7,-60),Vector2(-10,-61),Vector2(0,-58),Vector2(0,-60)]
 
 static func screened(p: Vector2, group: Rect2) -> bool:
 	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
@@ -117,9 +118,8 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 		return
 	Pen.dwelling(on,"outpost",p,other,Color.WHITE,cell)
 	Hearth.chimney(on,cell,p,other,"outpost")
-	Pen.mover(on,Pen.FLAGS,other,int(t*7)%8,p+HOST_MAST,1.2)
-	if e.resolved >= 0:
-		Pen.mover(on,Pen.FLAGS,s.culture,int(t*7+4)%8,p+ALLY_MAST,1.0)
+	# A village that has joined flies the town's flag instead of its own.
+	Pen.mover(on,Pen.FLAGS,s.culture if Allies.ours(s,e) else other,int(t*7)%8,p+MAST[other],1.0)
 	if not present and not Guests.away(s,cell):
 		var host:=Guests.greeting(t)
 		var face:=Pen.Face.of(host.toward) if host.walking else int(host.left)

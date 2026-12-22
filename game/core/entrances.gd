@@ -88,6 +88,9 @@ static func reserve(s: Dictionary) -> Dictionary:
 	var cells:={}
 	for site in s.sites:
 		if s.sites[site].has("facing") and not s.sites[site].has("boxed"):cells[front(s,site)]=true
+	# An allied village keeps the place of its flag as well.
+	for cell in s.get("landmarks",{}):
+		if s.landmarks[cell].has("facing"):cells[cell+s.landmarks[cell].facing]=true
 	return cells
 
 static func connected(s: Dictionary, linked: Dictionary, site: int) -> bool:

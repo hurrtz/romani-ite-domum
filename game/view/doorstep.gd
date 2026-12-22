@@ -8,6 +8,7 @@ const Pen=preload("brush.gd")
 const Way=preload("walkway.gd")
 const Freight=preload("freight.gd")
 const Pack=preload("pack.gd")
+const Allies=preload("../core/allies.gd")
 # A donkey follows its handler at this distance.
 const LEAD:=26.
 
@@ -36,22 +37,34 @@ static func collect(on,objects:Array,cell:int) -> void:
 	var motion:=job(on.model,cell,on.fraction)
 	if motion.visible:objects.append([motion.pos.y+2.,"doorstep",motion.pos,motion,cell])
 
+# The people of an allied village bring their goods to its flag the same way.
+static func visit(on,objects:Array,cell:int,e:Dictionary) -> void:
+	var motion:=Allies.motion(cell,e,on.fraction,Lens.turn)
+	if not motion.visible:return
+	motion.culture=Allies.people(e)
+	motion.role=role(Allies.MAKERS[e.errand.good if e.errand.good else on.model.s.freight.get(motion.order,{}).get("good",Allies.last_good(e))])
+	var front:=Lens.pos(cell).y+1. if motion.yard else -INF
+	objects.append([maxf(motion.pos.y+2.,front),"doorstep",motion.pos,motion,cell])
+
 # The parcel that is still in someone's hands is not yet on the pile.
 static func lowering(town,alpha:float) -> Dictionary:
 	var held:={}
 	for cell in town.s.sites:
 		var e:Dictionary=town.s.sites[cell].get("errand",{})
 		if e.has("order") and (Step.SET-e.lay+alpha)/Step.SET<RELEASE:held[e.order]=true
+	for place in town.s.landmarks.values():
+		var e:Dictionary=place.get("errand",{})
+		if e.has("order") and (Allies.SET-e.lay+alpha)/Allies.SET<RELEASE:held[e.order]=true
 	return held
 
 static func draw(on,motion:Dictionary,cell:int) -> void:
 	var s:Dictionary=on.model.s
-	var n:int=s.culture
+	var n:int=motion.get("culture",s.culture)
 	var id:int=motion.role
 	var p:Vector2=motion.pos
 	var v:Vector2=motion.toward
 	var dir:=Pen.Face.of(v)
-	on.staff.mark(cell,id,p)
+	if s.sites.has(cell):on.staff.mark(cell,id,p)
 	if motion.good=="mule" or motion.down>0. and s.freight.get(motion.order,{}).get("good")=="mule":
 		lead(on,motion)
 		return
@@ -69,7 +82,7 @@ static func draw(on,motion:Dictionary,cell:int) -> void:
 
 static func lay_down(on,motion:Dictionary,cell:int,dir:int) -> void:
 	var s:Dictionary=on.model.s
-	var n:int=s.culture
+	var n:int=motion.get("culture",s.culture)
 	var id:int=motion.role
 	var p:Vector2=motion.pos
 	var t:float=motion.down

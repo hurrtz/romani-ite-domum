@@ -115,9 +115,7 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 # picket where no medium plot is left) claims the most land per guard.
 # Take the plot nearest the target that claims new land; wait for the sentry.
 static func claim(town, target: int) -> bool:
-	var best:=INF
-	var site:=-1
-	var kind:=""
+	var plots:=[]
 	for cell in town.open_land:
 		for k in ["post","picket"]:
 			if town.can_build(cell,k,false)!="":continue
@@ -126,15 +124,24 @@ static func claim(town, target: int) -> bool:
 			for n in G.within(cell,town.Book.GARRISONS[k].reach):
 				if town.s.land.get(n)=="" and not town.territory.has(n):gain+=1
 			if gain<3:continue
-			var score:=G.distance(cell,target)-gain/10.0
-			if score<best:
-				best=score
-				site=cell
-				kind=k
+			plots.append([G.distance(cell,target)-gain/10.0,plots.size(),cell,k])
 			break
-	if site<0:return manned(town)
-	Shift.reach(town,site)
-	assert(town.build(site,kind)=="")
+	plots.sort()
+	# A flag on a nearby road does not always give the plot its entrance.
+	var pick:=-1
+	for i in plots.size():
+		if town.can_build(plots[i][2],plots[i][3],false)=="" and Shift.reach(town,plots[i][2]):
+			pick=i
+			break
+	if pick<0:return manned(town)
+	var site:int=plots[pick][2]
+	var kind:String=plots[pick][3]
+	# Somebody may be crossing the plot, or a road to it may have changed.
+	for i in 480:
+		if town.can_build(site,kind)!="Wait for the worker to return":break
+		town.advance()
+	var refused:String=town.build(site,kind)
+	assert(refused=="",refused)
 	var b:Dictionary=town.s.sites[site]
 	b.priority=true
 	var ok:=Shift.until(town,func():

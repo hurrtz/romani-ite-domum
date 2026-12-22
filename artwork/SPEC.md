@@ -310,3 +310,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 ## Few, large shapes on every building
 
 **Decision · 2026-12-22.** At the usual zoom a building is a hundred pixels wide: nets, ivy, tools, pots and single tiles turn into noise there. The fishing hut, barracks, mine, clay pit, sand pit, beekeeper, brewery, farm and inn were therefore painted again for all five communities as plainer versions of their earlier pictures: the same house with the same door, a roof of fewer and larger tiles, calm walls and one trade sign that says what it is (three beehives, a copper kettle, sheaves, a beer mug, an ore cart at the tunnel mouth). Nothing loose lies in front of the door. Lamp posts stand only where a front has no window to light. New pictures follow the same rule; the [manifests](village/manifest.json) record how each one was made.
+
+## Villages of the other peoples
+
+**Decision · 2026-12-22.** Each of the five peoples has a [village](village/manifest.json) of its own: a main house with two small ones around an open yard, a well, jars or a drying rack, and the flagpole on the ridge of the main house. They replace one drawing with changed colours, which put the Torc Kindred into Roman houses. The yard stays clear in front of the door, because the villagers walk out through it with their goods.

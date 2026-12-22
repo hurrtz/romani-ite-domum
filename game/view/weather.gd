@@ -67,9 +67,7 @@ func neighbours(padded: Rect2) -> void:
 				glow(p+offset,14,night*.42)
 			else:
 				glow(p+offset,13,night*.28)
-		glow(p+Visits.HOST_MAST-Vector2(0,41),19,night*.8)
-		if e.resolved>=0:
-			glow(p+Visits.ALLY_MAST-Vector2(0,34),19,night*.8)
+		glow(p+Visits.MAST[e.id-Visits.Atlas.CULTURE]-Vector2(0,34),19,night*.6)
 		if meeting:
 			for side in [-1,1]:
 				glow(p+Vector2(side*43,9),76,night*.29)

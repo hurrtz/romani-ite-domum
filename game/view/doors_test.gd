@@ -35,7 +35,8 @@ func check_portals() -> void:
 					assert(Pen.silhouette("hall",culture).size.x>house.size.x*1.5)
 	assert(seen.size()==Doors.Leaves.ROWS)
 	for kind in Pen.Measurements.DISTRICT+Pen.Measurements.VILLAGE:
-		if kind=="well":continue
+		# The doors of a village open on its own yard.
+		if kind in ["well","outpost"]:continue
 		for culture in Pen.HOUSES.size():
 			var gate:=Doors.place(culture,kind)
 			assert(gate.x>0 and gate.y>0 and gate.z in seen)

@@ -24,6 +24,7 @@ static func rebuild(town) -> void:
 			if guards:circle(lit,cell,town.Garrison.radius(b.kind,guards)+1.6)
 		elif b.kind=="lookout" and b.ready and not b.closing and not b.paused and town.connected(cell) and town.Assignments.ready(b):
 			circle(exploring,cell,TOWER_REACH)
+	for cell in town.Allies.villages(s):circle(lit,cell,town.Allies.REACH+1.6)
 	for trip in s.get("patrols",{}).values():
 		if trip.has("at"):circle(exploring,trip.at,SCOUT_REACH if trip.job=="scout" else 2.2)
 	lit.merge(exploring)

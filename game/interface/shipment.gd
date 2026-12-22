@@ -156,9 +156,9 @@ func draw(on) -> void:
 	on.write(description,x+112,y+131,16,on.GOLD,on.heavy)
 	on.draw_line(Vector2(x+22,y+155),Vector2(x+336,y+155),on.LINE)
 	for i in 2:
-		var site: Dictionary = s.sites[q.from if i==0 else q.to]
+		var place := Carrier.Relay.Atlas.origin(s,q.from if i==0 else q.to)
 		on.write("Origin" if i==0 else "Final stop",x+22,y+183+29*i,15,on.FAINT)
-		on.write(Book.NAMES[site.kind],x+129,y+183+29*i,16,on.IVORY,on.heavy)
+		on.write(Carrier.Relay.Atlas.title(place),x+129,y+183+29*i,16,on.IVORY,on.heavy)
 	var remaining := 0
 	for i in range(q.cursor+1,q.path.size()):
 		if on.sim.sections.flags.has(q.path[i]):

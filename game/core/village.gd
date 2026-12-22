@@ -20,6 +20,7 @@ const Surplus = preload("surplus.gd")
 const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
 const Garrison = preload("garrison.gd")
+const Allies = preload("allies.gd")
 const Communities = preload("communities.gd")
 const Trails = preload("trails.gd")
 const Builders = preload("builders.gd")
@@ -293,6 +294,9 @@ func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 		for n in G.within(cell,Garrison.radius(s.sites[cell].kind,number)):
 			if s.land.has(n):
 				land[n] = true
+	for cell in Allies.villages(s):
+		for n in G.within(cell,Allies.REACH):
+			if s.land.has(n):land[n]=true
 	return land
 
 # Distances include street grades, bridges and both doors. A missing

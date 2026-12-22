@@ -4,6 +4,7 @@ const Equipment=preload("../core/equipment.gd")
 const G = preload("../core/grid.gd")
 const Sections = preload("../core/sections.gd")
 const Relay = preload("../core/relay.gd")
+const Atlas = Relay.Atlas
 const Book = preload("../core/catalog.gd")
 
 static func history(s: Dictionary, p: Dictionary) -> bool:
@@ -34,7 +35,7 @@ static func receipt(s: Dictionary, info) -> bool:
 		if seen.has(item.order):return false
 		if not Book.GOODS.has(item.get("good")) and not Equipment.valid_delivery(item.get("good"),item.get("from"),item.get("to")):
 			return false
-		if not Book.NAMES.has(item.get("from")) or not Book.NAMES.has(item.get("to")):
+		if not (Book.NAMES.has(item.get("from")) or Atlas.ally(item.get("from"))) or not Book.NAMES.has(item.get("to")):
 			return false
 		if info.loads.size()>1 and (not info.mule or item.good=="mule"):
 			return false
@@ -88,8 +89,12 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if not q.has_all(["path","cursor","from","to","good","aboard","runner"]):
 			return false
-		if not s.sites.has(q.from) or not s.sites.has(q.to):return false
-		if not Book.GOODS.has(q.good) and not Equipment.valid_delivery(q.good,s.sites[q.from].kind,s.sites[q.to].kind):
+		if not s.sites.has(q.to):return false
+		if not s.sites.has(q.from):
+			# Set down by the people of an allied village.
+			var village=s.get("landmarks",{}).get(q.from)
+			if not village is Dictionary or not village.has("facing") or not is_same(q.aboard,true) or not Book.GOODS.has(q.good):return false
+		elif not Book.GOODS.has(q.good) and not Equipment.valid_delivery(q.good,s.sites[q.from].kind,s.sites[q.to].kind):
 			return false
 		if not q.path is Array or not q.cursor is int or q.cursor < 0 or q.cursor+1 >= q.path.size():
 			return false

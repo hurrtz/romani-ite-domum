@@ -332,6 +332,9 @@ func _draw() -> void:
 		if visible_area.has_point(Lens.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
 	Husbandry.fields(self,objects,visible_area.grow(70))
+	for cell in model.s.landmarks:
+		var place:Dictionary=model.s.landmarks[cell]
+		if place.has("errand") and visible_area.grow(96).has_point(Lens.pos(cell)):Doorstep.visit(self,objects,cell,place)
 	for cell in model.s.sites:
 		var b: Dictionary = model.s.sites[cell]
 		if b.has("errand") and visible_area.grow(96).has_point(Lens.pos(cell)):Doorstep.collect(self,objects,cell)

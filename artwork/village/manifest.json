@@ -407,6 +407,51 @@
       "height": 264,
       "date": "2026-12-22",
       "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "outpost-aur",
+      "image": "fcec1907-ec3a-5851-848d-3f2dce31edf7",
+      "seed": 71401,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, three houses round a yard, with the shore's farm as style"
+    },
+    {
+      "piece": "outpost-saffron",
+      "image": "5628751e-7d67-5ecd-9387-c2809d7c5e5d",
+      "seed": 71402,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, three houses round a yard, with the shore's farm as style"
+    },
+    {
+      "piece": "outpost-fjord",
+      "image": "2363afaf-60c9-557a-a8ec-5b4d2dd256f4",
+      "seed": 71403,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, three houses round a yard, with the shore's farm as style"
+    },
+    {
+      "piece": "outpost-jade",
+      "image": "e6d82a32-3cc7-5687-bc64-b5ae3046bc0a",
+      "seed": 71404,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, three houses round a yard, with the shore's farm as style"
+    },
+    {
+      "piece": "outpost-celt",
+      "image": "97922a9b-bb6a-51f1-9515-142fc567f1d9",
+      "seed": 71405,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, three houses round a yard, with the shore's farm as style"
     }
   ]
 }

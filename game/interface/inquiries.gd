@@ -5,6 +5,7 @@ const Book = preload("../core/catalog.gd")
 const Pen = preload("../view/brush.gd")
 const Carrier = preload("carrier.gd")
 const Shipment = preload("shipment.gd")
+const Atlas = Carrier.Relay.Atlas
 const MAX_STEPS := 6
 var rows := []
 var index := 0
@@ -28,7 +29,7 @@ func select(i: int) -> void:
 	first=maxi(0,rows[i].steps.size()-MAX_STEPS)
 
 static func advice(town, step: Dictionary) -> Array:
-	var site: String=Book.NAMES[step.kind]
+	var site: String=Atlas.title(step.kind)
 	var good: String=Book.GOODS[step.good].to_lower()
 	var visit := "inspect/%d"%step.cell
 	var label := "Visit "+site
@@ -182,7 +183,7 @@ static func direct(on, lane: Rect2, step: Dictionary) -> void:
 			Pen.icon(on,load.good,badge+Vector2(-12,-11),24)
 			status="At a flag" if load.aboard else "Waiting for collection"
 		subtitle="%d%% of route covered"%floori(100.0*ratio)
-		source(on,left,{"kind":s.sites[load.from].kind,"cell":load.from,"good":load.good})
+		source(on,left,{"kind":Atlas.origin(s,load.from),"cell":load.from,"good":load.good})
 		destination(on,right,load.to)
 	else:
 		source(on,left,step)
@@ -198,11 +199,13 @@ static func direct(on, lane: Rect2, step: Dictionary) -> void:
 	on.centered("›",Rect2(stop+7,cy-12,44,40),25,on.GOLD)
 
 static func source(on, rect: Rect2, step: Dictionary) -> void:
-	var label: String=Book.NAMES[step.kind]
+	var label: String=Atlas.title(step.kind)
+	var village:=Atlas.ally(step.kind)
 	var cmd:="inspect/%d"%step.cell
 	var plan: bool=step.cell<0
 	if plan:
 		cmd="block" if on.game.watching else "choose/"+step.kind
+	elif village:cmd="landmark/%d"%step.cell
 	var hot:=false
 	if cmd!="block":
 		hot=on.register(rect,cmd,("Plan " if plan else "Visit ")+label)
@@ -214,5 +217,5 @@ static func source(on, rect: Rect2, step: Dictionary) -> void:
 		on.write(good,p.x+44,p.y+28,15,on.GOLD,on.heavy)
 	else:
 		on.centered("Delivery to",Rect2(p+Vector2(0,7),Vector2(166,30)),16,on.MINT)
-	Pen.miniature(on,step.kind,on.sim.s.culture,Rect2(p+Vector2(9,43),Vector2(148,95)),1.19)
+	Pen.miniature(on,"outpost" if village else step.kind,int(step.kind.trim_prefix("ally/"))-Atlas.CULTURE if village else on.sim.s.culture,Rect2(p+Vector2(9,43),Vector2(148,95)),1.19)
 	on.centered(label,Rect2(p+Vector2(0,137),Vector2(rect.size.x,28)),15,on.ORANGE if plan else on.IVORY)

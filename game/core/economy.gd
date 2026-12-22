@@ -908,6 +908,7 @@ func advance() -> void:
 			else:Residents.next_batch(s,b)
 	Garrison.advance(self)
 	Expedition.advance(self)
+	Allies.advance(self)
 	Catapult.advance(self)
 	Counterattack.advance(self)
 	if s.has("fair"):Fair.depart(s)

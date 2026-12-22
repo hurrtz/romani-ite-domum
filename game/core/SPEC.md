@@ -184,6 +184,8 @@ Friendly games cost a provision per traveller plus a meal and a cider for the te
 
 **Decision · 2026-12-21.** Stags, hinds and hares roam the island freely as in Settlers II, pausing after every 5-19 edges. They walk only where all six triangles are meadow, so never over swamp, sand, mountain or lava (2026-12-22), and avoid buildings, granite, water and other animals; one whose way leads onto a road dies and lies as a carcass for 300 game frames. One tree in twenty sends out a new animal every 6,000-8,000 game frames. Settlers can still build in their range.
 
+**Decision · 2026-12-22.** A village that has joined, by agreement or by battle, works for the town. It flies the town's flag, holds the land eight steps around it and puts up a road flag at its yard. Once a road links that flag to a Hall, a villager carries out one of its [goods](allies.gd) every 45 seconds: coins and leather from Banta, fish and planks from Skeld, cloth and grain from Linhai, stone and ale from Dunbarra, iron from Vela. Ordinary carriers take it on. The villager waits while the flag is full or no store or workshop takes the good. A village won in battle also sends a recruit every five minutes, three in all. Its houses take room like any building: nothing may be built directly beside them. A joined village whose Hall is lost stops working. The [allies test](allies_test.gd) covers all five peoples.
+
 ## Local industries
 
 **Decision · 2026-12-17.** Give each branch another reason to use the others. All new trades are optional for a village completing the original charter. Use existing roads, inventories and construction clocks. Avoid locking the first ship or the market behind an advanced industry.

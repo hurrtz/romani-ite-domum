@@ -10,6 +10,7 @@ const Village = preload("../core/village.gd")
 const Expedition = preload("../core/expedition.gd")
 const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
+const Allies = preload("../core/allies.gd")
 const Rowboats=preload("../core/rowboats.gd")
 const Doorstep=preload("../core/doorstep.gd")
 const Catapult=preload("../core/catapult.gd")
@@ -60,7 +61,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
 		return false
-	if not Landmarks.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
+	if not Landmarks.valid(s) or not Allies.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 		return false
 	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
 	if not Village.Granite.valid(s) or not Village.Surplus.valid(s) or not Lanterns.valid(s):

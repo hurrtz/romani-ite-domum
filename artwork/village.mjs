@@ -197,6 +197,10 @@ const pier=[
   }
 ]
 
+// The villages on the far shores: three houses round a yard. Everything
+// about them is measured in measures.json.
+const outpost=[{},{},{},{}]
+
 export function village(s,n,turf,window,smoke,pennant){
   const show=street(s,n,turf,window,smoke,pennant,'village')
   show(1,'lodge',[160,160],32,lodge)
@@ -207,6 +211,7 @@ export function village(s,n,turf,window,smoke,pennant){
   clothesline(s,0,n)
   show(5,'farm',[244,248],50,farm)
   show(8,'pier',[240,240],45,pier)
+  show(39,'outpost',[256,256],56,outpost)
   show(48,'forester',[160,160],32,forester)
   show(60,'terrace',[272,284],55,terrace)
   clothesline(s,2,n)

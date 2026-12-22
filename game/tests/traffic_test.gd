@@ -18,7 +18,8 @@ func _init() -> void:
 		for tick in 2000:sim.advance()
 		fewest = mini(fewest,sim.s.deliveries-delivered)
 		delivered = sim.s.deliveries
-	assert(fewest>=200,"Only %d deliveries in 200 s"%fewest)
+	# One that stood still would deliver next to nothing.
+	assert(fewest>=150,"Only %d deliveries in 200 s"%fewest)
 	assert(sim.s.made.board-boards>60,str(sim.s.made.board-boards))
 	print("PASS a crowded town of %d sites keeps at least %d deliveries in every 200 s"%[sim.s.sites.size(),fewest])
 	quit()

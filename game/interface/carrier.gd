@@ -30,7 +30,7 @@ static func manifest(s: Dictionary,p: Dictionary) -> Dictionary:
 	return Relay.receipt(s,p) if p.job>=0 else p.get("receipt",{})
 
 static func passage(load: Dictionary) -> String:
-	return Book.NAMES[load.from]+"  →  "+Book.NAMES[load.to]
+	return Relay.Atlas.title(load.from)+"  →  "+Book.NAMES[load.to]
 
 static func portrait(on, p: Dictionary, pos: Vector2, hands: int) -> void:
 	var culture: int = on.sim.s.culture

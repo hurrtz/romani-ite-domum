@@ -33,6 +33,17 @@ static func description(id: int) -> String:
 		TRADE: return "One extra good from each ship, market or trading house order."
 	return "Gain the specialties of the %s community." % People.NAMES[id-CULTURE]
 
+# Where a good comes from: the kind of building, or the allied village
+# whose people carried it to their flag.
+static func origin(s: Dictionary, cell: int) -> String:
+	return s.sites[cell].kind if s.sites.has(cell) else "ally/%d"%s.landmarks[cell].id
+
+static func title(kind: String) -> String:
+	return NAMES[int(kind.trim_prefix("ally/"))] if ally(kind) else Watch.Book.NAMES[kind]
+
+static func ally(kind) -> bool:
+	return kind is String and kind.begins_with("ally/") and kind.trim_prefix("ally/") in ["3","4","5","6","7"]
+
 static func blocks(s: Dictionary, cell: int) -> bool:
 	var place: Dictionary = s.landmarks.get(cell,{})
 	return not place.is_empty() and (place.id >= CULTURE or place.choice == "")

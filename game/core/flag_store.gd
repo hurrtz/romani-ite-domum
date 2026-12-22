@@ -12,6 +12,7 @@ const PLACES := CAPACITY+1
 var waiting := {}
 var arriving := {}
 var sites: Dictionary
+var villages: Dictionary
 
 # Two baskets on each animal. Older single-mule saves already store
 # the first pair by name.
@@ -84,6 +85,7 @@ static func extend(lane: Dictionary, door: int) -> void:
 
 func _init(s: Dictionary) -> void:
 	sites=s.sites
+	villages=s.get("landmarks",{})
 	for key in s.freight:
 		var q: Dictionary=s.freight[key]
 		if grounded(s,q):
@@ -144,7 +146,7 @@ func count(cell: int) -> int:
 func leaving(cell: int, but:=-1) -> int:
 	var n:=0
 	for step in G.STEPS:
-		var b=sites.get(cell-step)
+		var b=sites.get(cell-step,villages.get(cell-step))
 		if cell-step==but or not b is Dictionary or b.get("facing",0)!=step or not b.has("errand"):continue
 		if b.errand.leg==0 and b.errand.step>0:n+=1
 	return n

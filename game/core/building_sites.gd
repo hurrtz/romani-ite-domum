@@ -85,6 +85,11 @@ static func spacing(s:Dictionary,cell:int) -> bool:
 static func approach(s:Dictionary,cell:int,gate:int) -> bool:
 	return s.rise[gate]<=s.rise[cell]+(3 if Ground.mountain(s,cell) else 1)*ALTITUDE
 
+# The houses of a village take as much room as a building.
+const VILLAGE:=3
+static func village(s:Dictionary,cell:int) -> bool:
+	return s.has("landmarks") and s.landmarks.get(cell,{}).get("id",0)>=VILLAGE
+
 # Ground and neighbours, before ownership and the trade's own needs.
 # A mine keeps the neighbour rules but no altitude reductions
 # (BQCalculator.h:84-125) and is a small building.
@@ -98,7 +103,7 @@ static func surroundings(s:Dictionary,cell:int,mine:=false) -> int:
 		if land==null:continue
 		# Granite, grain fields and fire leave room for flags only
 		# (BQCalculator.h FlagsAround). Buildings never touch.
-		if land=="rock" or land=="field" or s.get("burns",{}).has(n) or s.sites.has(n):return Size.NONE
+		if land=="rock" or land=="field" or s.get("burns",{}).has(n) or s.sites.has(n) or village(s,n):return Size.NONE
 		if land=="tree":limit=mini(limit,Size.SMALL)
 		if not mine and absi(s.rise[n]-h)>3*ALTITUDE:return Size.NONE
 		if approach(s,cell,n) and flag_ground(s,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and (not s.roads.has(n) or s.markers.has(n)):
@@ -126,6 +131,7 @@ static func restriction(s:Dictionary,cell:int) -> String:
 		if ground:return ground
 	for d in G.FAN:
 		if s.sites.has(cell+d):return "Too close to a building"
+		if village(s,cell+d):return "Too close to a village"
 		if s.land.get(cell+d)=="rock":return "Adjacent granite needs room for quarrying"
 		if s.land.get(cell+d)=="field":return "A grain field grows beside it"
 		if s.get("burns",{}).has(cell+d):return "Wait for the adjacent fire to clear"

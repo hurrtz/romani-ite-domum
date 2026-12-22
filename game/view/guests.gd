@@ -16,7 +16,7 @@ const INSIDE:=.17
 # One of the visitors is the merchant usually walking by the outpost.
 # Join that walk at the exact step where the invitation reaches them.
 static func greeting(t:float) -> Dictionary:
-	return Rounds.between(Vector2(-30,15),Vector2(4,20),t,1.58,2.)
+	return Rounds.between(Vector2(-8,28),Vector2(24,33),t,1.58,2.)
 
 static func host(t: float) -> Vector2:
 	return greeting(t).point
@@ -47,7 +47,7 @@ static func position(s: Dictionary, i: int, tick: float) -> Vector2:
 	if u<=0:
 		return Way.along(Way.yard(s,f.site,APRON[i]),(-u-INSIDE)/(YARD-INSIDE))
 	var moment: float=f.since+(duration if leaving else 0)
-	var end:=host(moment/Fair.HZ) if i==0 else Vector2(9,12)
+	var end:=host(moment/Fair.HZ) if i==0 else Vector2(12,24)
 	return Way.street(f.path,u,Way.Doors.entry(s,f.site),end,side*3.)
 
 static func centre(s: Dictionary, alpha: float) -> Vector2:
