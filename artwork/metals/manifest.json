@@ -350,6 +350,111 @@
       "height": 204,
       "date": "2026-12-22",
       "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "coalpit-aur",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-aur with its rock and cart load recoloured to black coal; no new generation"
+    },
+    {
+      "piece": "coalpit-saffron",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-saffron with its rock and cart load recoloured to black coal; no new generation"
+    },
+    {
+      "piece": "coalpit-fjord",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-fjord with its rock and cart load recoloured to black coal; no new generation"
+    },
+    {
+      "piece": "coalpit-jade",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-jade with its rock and cart load recoloured to black coal; no new generation"
+    },
+    {
+      "piece": "coalpit-celt",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-celt with its rock and cart load recoloured to black coal; no new generation"
+    },
+    {
+      "piece": "goldpit-aur",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-aur with its rock and cart load recoloured to gold-veined rock; no new generation"
+    },
+    {
+      "piece": "goldpit-saffron",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-saffron with its rock and cart load recoloured to gold-veined rock; no new generation"
+    },
+    {
+      "piece": "goldpit-fjord",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-fjord with its rock and cart load recoloured to gold-veined rock; no new generation"
+    },
+    {
+      "piece": "goldpit-jade",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-jade with its rock and cart load recoloured to gold-veined rock; no new generation"
+    },
+    {
+      "piece": "goldpit-celt",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-celt with its rock and cart load recoloured to gold-veined rock; no new generation"
+    },
+    {
+      "piece": "granitepit-aur",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-aur with its rock and cart load recoloured to pale granite; no new generation"
+    },
+    {
+      "piece": "granitepit-saffron",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-saffron with its rock and cart load recoloured to pale granite; no new generation"
+    },
+    {
+      "piece": "granitepit-fjord",
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "mine-fjord with its rock and cart load recoloured to pale granite; no new generation"
+    },
+    {
+      "piece": "granitepit-jade",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-jade with its rock and cart load recoloured to pale granite; no new generation"
+    },
+    {
+      "piece": "granitepit-celt",
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "mine-celt with its rock and cart load recoloured to pale granite; no new generation"
     }
   ]
 }

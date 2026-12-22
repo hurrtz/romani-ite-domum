@@ -51,7 +51,7 @@ func islands() -> void:
 							found[ore]=true
 							break
 				assert(found.has_all(Geology.MINES),str([region,scale,sim.s.seed,found]))
-	print("PASS iron and copper within the first claim on 180 islands, %d ore points"%points)
+	print("PASS every ore within the first claim on 180 islands, %d ore points"%points)
 
 # RttR figures/nofMiner.cpp:79-92: each unit from the nearest point within
 # two that still holds the ore; the mine stops when none is left.

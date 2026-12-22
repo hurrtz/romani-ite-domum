@@ -22,7 +22,7 @@ const DONE:={
 	"loft":.66,"reedbed":.89,"papermill":.97,"inkworks":.97,"printer":.9,"bindery":.94,
 	"sandpit":.84,"olive":.84,"oil":.86,"saw":.86,"brew":.95,"tanner":.9,
 	"claypit":.87,"potter":.87,"saltern":.87,"dairy":.87,"cheese":.87,"orchard":.87,"press":.87,"kitchen":.87,
-	"fold":.76,"mine":.49
+	"fold":.76,"mine":.49,"coalpit":.49,"goldpit":.49,"granitepit":.49
 }
 # Number of pieces and where in the drawing the second and later ones
 # begin: the butcher takes the hide off first and then ties the meat.

@@ -152,7 +152,7 @@ func title(sim, cell: int) -> String:
 	if known(s,cell):
 		return Atlas.NAMES[s.landmarks[cell].id]
 	var sign:Dictionary=sim.Patrol.signs(s).get(cell,{})
-	if sign:return (sim.Geology.LABEL[sign.ore]+" ore sign" if sign.ore else "Empty sign")
+	if sign:return (sim.Geology.LABEL[sign.ore]+" sign" if sign.ore else "Empty sign")
 	if sim.veins.has(cell) and not s.land[cell]:return "Mountain ground"
 	var ground:String=sim.Geology.Terrain.glyph(s,cell)
 	if not s.land[cell] and ground in ["d","w","L","S"]:return {"d":"Desert","w":"Swamp","L":"Beside lava","S":"Beside snow"}[ground]
@@ -513,8 +513,8 @@ func detail(on,p: Vector2) -> void:
 		var sign:Dictionary=sim.Patrol.signs(s).get(pin,{})
 		var ore:String=sign.get("ore","")
 		if ore:
-			Pen.icon(on,"ore" if ore=="mine" else "malachite",spot.get_center(),63.)
-			status="%s ore · %s"%[sim.Geology.LABEL[ore],["","little","little","little","some","some","some"][sign.units] if sign.units<7 else "plenty"]
+			Pen.icon(on,Book.RECIPES[ore].out,spot.get_center(),63.)
+			status="%s · %s"%[sim.Geology.LABEL[ore],["","little","little","little","some","some","some"][sign.units] if sign.units<7 else "plenty"]
 			description="A geologist found this. A "+Book.NAMES[ore].to_lower()+" digs within two points of its site."
 			if not on.game.watching and sim.territory.has(pin):
 				command="choose/"+ore

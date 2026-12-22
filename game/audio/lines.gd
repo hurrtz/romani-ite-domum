@@ -306,7 +306,16 @@ const LINES := {
 		["Smith","Good stone in this hillside.","smith"],
 	],
 	"mine": [
-		["Smith","Another load of ore coming up!","smith"],
+		["Miner","Another load of ore coming up!","smith"],
+	],
+	"coalpit": [
+		["Miner","A thick black seam. Fill the baskets!","smith"],
+	],
+	"goldpit": [
+		["Miner","See that glint? Keep digging.","smith"],
+	],
+	"granitepit": [
+		["Miner","Big block coming up. Mind your toes!","smith"],
 	],
 	"catapult": [
 		["Loader","She’s wound up. Mind your heads!","builder"],
@@ -315,7 +324,7 @@ const LINES := {
 		["Smith","See that glow? The iron’s nearly ready.","smith"],
 	],
 	"kiln": [
-		["Builder","See that smoke? Our charcoal will be ready soon.","builder"],
+		["Builder","See that smoke? Our coal will be ready soon.","builder"],
 	],
 	"smith": [
 		["Smith","A good tool should last a lifetime.","smith"],

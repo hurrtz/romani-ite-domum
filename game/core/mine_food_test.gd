@@ -16,7 +16,7 @@ func _init() -> void:
 
 # A mine keeps two of each food and eats what it has most of.
 func larder() -> void:
-	for kind in ["mine","copperpit"]:
+	for kind in Sim.Geology.MINES:
 		var town:=Sim.new()
 		town.start()
 		var mine:int=Shift.fit(town,kind,Sim.Entrances.AUTO)

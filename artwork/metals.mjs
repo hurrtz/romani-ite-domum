@@ -162,7 +162,8 @@ const glasshouses=[
 ]
 
 // Share these pins between the equipment sheets and positional audio.
-const stations={kiln:kilns,mine:mines,foundry:foundries,smith:smithies,pan:sluices,glassworks:glasshouses}
+export const pits=['coalpit','goldpit','granitepit']
+const stations={kiln:kilns,mine:mines,...Object.fromEntries(pits.map(kind=>[kind,mines])),foundry:foundries,smith:smithies,pan:sluices,glassworks:glasshouses}
 const entries=Object.entries(stations).map(([kind,rows])=>[
   kind,measured(kind,rows).map(h=>proportion(kind,{...h,mouth:(h.fire?.[0]??h.bucket??h.trough).slice(0,2)}))
 ])
@@ -171,13 +172,14 @@ export const springs=measured('pan',sluices).map(h=>local(proportion('pan',h),h.
 export const machines='const MACHINES := {\n'+entries.map(([kind,rows])=>
   '\t"'+kind+'":'+points(rows,'mouth')+',').join('\n')+'\n}\n'
 
-export function metals(s,n,turf,window,smoke,pennant){
+export function metals(s,firstPit,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'metals')
   place(25,'kiln',[240,240],43,kilns)
-  const tower=place(26,'mine',[252,256],51,mines)
+  for(const [i,kind] of ['mine',...pits].entries())shaft(place(i?firstPit+i-1:26,kind,[252,256],51,mines))
   // Two of the winders sit over open air. The others have an
   // enclosed shaft behind the bucket as it winds up and down.
-  if(tower.tunnel){
+  function shaft(tower){
+    if(!tower.tunnel)return
     const [u,v,w,h]=tower.tunnel
     for(let i=u;i<w;i++)for(let j=v;j<h;j++){
       const c=i===u?0x432533:j===v?0x291e33:0x1e1728

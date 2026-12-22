@@ -37,7 +37,7 @@ func _init() -> void:
 	for row in Shares.WEIGHTS:
 		for kind in Shares.trades(row):
 			assert(kind==Shares.SITE or Book.NAMES.has(kind),kind)
-	assert(Shares.trades("food").slice(0,2)==["mine","copperpit"])
+	assert(Shares.trades("food").slice(0,5)==["granitepit","coalpit","mine","goldpit","copperpit"])
 	assert(Shares.trades("board").slice(0,4)==["site","smith","toolwright","yard"])
 	assert(Shares.change(s,"grain","mill",0)=="" and s.portions=={"grain":{"mill":0}} and Shares.valid(s))
 	assert(Shares.change(s,"grain","mine",3)!="" and Shares.change(s,"honey","oven",3)!="" and Shares.change(s,"grain","mill",11)!="")

@@ -182,6 +182,9 @@ func outline(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	ring.append(ring[0])
 	draw_polyline(ring,color,thickness,true)
 
+const PLATES:={"mine":Color("f6ae75"),"copperpit":Color("8de2c4"),"coalpit":Color("a9b3c9"),
+	"goldpit":Color("ffd75e"),"granitepit":Color("efe6d6")}
+
 # A geologist's sign (RttR nodeObjs/noSign.cpp): a post with the ore's
 # colour, a small, middle or large plate by amount, or a bare post.
 func signpost(sim,cell:int,sign:Dictionary) -> void:
@@ -192,8 +195,8 @@ func signpost(sim,cell:int,sign:Dictionary) -> void:
 	draw_line(Vector2(1,1),Vector2(1,-17),Color("2a1d22"),4.)
 	draw_line(Vector2.ZERO,Vector2(0,-18),Color("b98250"),2.)
 	if sign.ore:
-		var gem:="malachite" if sign.ore=="copperpit" else "ore"
-		var tone:=Color("8de2c4") if gem=="malachite" else Color("f6ae75")
+		var gem:String=Book.RECIPES[sign.ore].out
+		var tone:Color=PLATES[sign.ore]
 		var grade:int=mini(sign.units/3,2)
 		var half:=8+3*grade
 		var box:=Rect2(-half,-18-2*half,2*half,2*half)

@@ -242,7 +242,7 @@ static func place(town,flag:int,trip:Dictionary) -> void:
 	town.revision+=1
 	if ore and ore not in trip.found:
 		trip.found.append(ore)
-		town.notice("Land",cell,"Geologist found %s ore"%Lands.LABEL[ore].to_lower(),"discovery")
+		town.notice("Land",cell,"Geologist found %s"%Lands.LABEL[ore].to_lower(),"discovery")
 
 static func survey(town,flag:int,trip:Dictionary) -> void:
 	var s:Dictionary=town.s

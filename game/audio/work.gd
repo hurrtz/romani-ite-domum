@@ -90,6 +90,9 @@ const SOUNDS := {
 	"well":[["water",.219,3.,.95]],
 	"oven":[["fire",.31],["scrape",.55],["scrape",.635],["scrape",.86]],
 	"mine":preload("../art/ironmine_atlas.gd").CUES,
+	"coalpit":preload("../art/coalmine_atlas.gd").CUES,
+	"goldpit":preload("../art/goldmine_atlas.gd").CUES,
+	"granitepit":preload("../art/granitemine_atlas.gd").CUES,
 	"kiln":preload("../art/charcoal_atlas.gd").CUES,
 	"foundry":preload("../art/ironbars_atlas.gd").CUES,
 	"smith":preload("../art/toolkits_atlas.gd").CUES,
@@ -355,7 +358,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
 			return Lens.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
-		if b.kind=="mine":
+		if b.kind in Places.SHAFTS:
 			if id=="pail":
 				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]
 				pin.y=maxf(bench.at.y-36,pin.y-14)

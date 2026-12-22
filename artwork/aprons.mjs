@@ -27,6 +27,8 @@ export const layouts={
   brew:{at:[-3,30],water:[4,-22],brew:[4,-22],flag:[-15,-7]},
   tanner:{at:[-2,31],water:[-27,-10],scrape:[12,-20],cloth:[12,-10]}
 }
+// Every mine has the winch and the splitting table in the same place.
+for(const kind of ['coalpit','goldpit','granitepit'])layouts[kind]=layouts.mine
 
 export function aprons(){
   const lines=['const BENCHES := {']

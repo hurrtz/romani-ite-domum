@@ -32,7 +32,7 @@ func _init() -> void:
 	for i in 300:
 		if p.phase=="ready":break
 		pool=Hiring.new(s)
-		assert(pool.call_up(sim,mine,["Iron miner"],"shop").is_empty() and pool.missing=="pick")
+		assert(pool.call_up(sim,mine,["Miner"],"shop").is_empty() and pool.missing=="pick")
 		phases[p.phase]=true
 		s.tick+=1
 		People.advance(sim)
@@ -43,13 +43,13 @@ func _init() -> void:
 	for i in 300:
 		if p.phase=="idle":break
 		pool=Hiring.new(s)
-		assert(pool.call_up(sim,mine,["Iron miner"],"shop").is_empty() and pool.missing=="pick")
+		assert(pool.call_up(sim,mine,["Miner"],"shop").is_empty() and pool.missing=="pick")
 		s.tick+=1
 		People.advance(sim)
 	assert(p.phase=="idle" and p.trade=="Stonecutter" and p.tool=="pick" and p.home==G.HOME and s.equipment.pick==0)
 	# Only a new pick lets a helper go down the mine.
 	s.equipment.pick=1
-	var next:int=Hiring.new(s).call_up(sim,mine,["Iron miner"],"shop").front()
+	var next:int=Hiring.new(s).call_up(sim,mine,["Miner"],"shop").front()
 	assert(next!=cutter and next!=drawer and s.people[next].phase=="collect")
 	assert(People.unclaimed(s,"pick")==0)
 	print("PASS water without a tool, a single pick used up by the stonecutter and a new pick for the mine")

@@ -198,7 +198,7 @@ func ridge() -> void:
 	assert(signs.size()==Patrol.SIGNS and ores.size()>0)
 	for sign in ores:assert(sign.units>0 and sign.ore in Town.Geology.MINES)
 	assert(sim.notices.any(func(n):return n.text.begins_with("Geologist found")))
-	print("PASS %d of %d signs beside a mountain name iron or copper"%[ores.size(),signs.size()])
+	print("PASS %d of %d signs beside a mountain name an ore"%[ores.size(),signs.size()])
 
 func no_tool() -> void:
 	var sim:=Town.new()

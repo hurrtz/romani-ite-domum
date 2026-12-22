@@ -75,15 +75,15 @@ static func choose_coast(values: Dictionary, region: int) -> void:
 const HEADQUARTERS := [
 	{"goods":{"log":12,"board":22,"stone":34,"bread":4,"fish":2,"meat":3,"ore":8,"coal":8,"boat":6},
 	 "tools":{"hammer":8,"axe":3,"saw":1,"pick":1,"spade":2,"crucible":2,"rod":3,"sickle":4,"peel":1,"bow":1,"cleaver":1},
-	 "people":{"Woodcutter":4, "Forester":2, "Sawyer":2, "Stonecutter":2, "Hunter":1, "Iron miner":5, "Tool joiner":1, "Swordsmith":1, "Shield maker":1, "Carpenter":1, "Roofer":2, "Rigger":1, "Mason":1, "Surveyor":3, "Geologist":3, "Scout":1},
+	 "people":{"Woodcutter":4, "Forester":2, "Sawyer":2, "Stonecutter":2, "Hunter":1, "Miner":5, "Tool joiner":1, "Swordsmith":1, "Shield maker":1, "Carpenter":1, "Roofer":2, "Rigger":1, "Mason":1, "Surveyor":3, "Geologist":3, "Scout":1},
 	 "donkeys":4},
 	{"goods":{"log":24,"board":44,"stone":68,"bread":8,"fish":4,"meat":6,"ore":16,"coal":16,"boat":12,"ale":6,"sword":6,"buckler":6},
 	 "tools":{"hammer":16,"axe":6,"saw":2,"pick":2,"spade":4,"crucible":4,"rod":6,"sickle":8,"peel":2,"bow":2,"cleaver":2},
-	 "people":{"Woodcutter":8, "Forester":4, "Sawyer":4, "Stonecutter":4, "Hunter":2, "Iron miner":10, "Tool joiner":2, "Swordsmith":2, "Shield maker":2, "Carpenter":2, "Roofer":4, "Rigger":2, "Mason":2, "Surveyor":6, "Geologist":6, "Scout":2},
+	 "people":{"Woodcutter":8, "Forester":4, "Sawyer":4, "Stonecutter":4, "Hunter":2, "Miner":10, "Tool joiner":2, "Swordsmith":2, "Shield maker":2, "Carpenter":2, "Roofer":4, "Rigger":2, "Mason":2, "Surveyor":6, "Geologist":6, "Scout":2},
 	 "donkeys":8},
 	{"goods":{"log":48,"board":88,"stone":136,"bread":16,"fish":8,"meat":12,"ore":32,"coal":32,"boat":24,"ale":12,"sword":12,"buckler":12},
 	 "tools":{"hammer":32,"axe":12,"saw":4,"pick":4,"spade":8,"crucible":8,"rod":12,"sickle":16,"peel":4,"bow":4,"cleaver":4},
-	 "people":{"Woodcutter":16, "Forester":8, "Sawyer":8, "Stonecutter":8, "Hunter":4, "Iron miner":20, "Tool joiner":4, "Swordsmith":4, "Shield maker":4, "Carpenter":4, "Roofer":8, "Rigger":4, "Mason":4, "Surveyor":12, "Geologist":12, "Scout":4},
+	 "people":{"Woodcutter":16, "Forester":8, "Sawyer":8, "Stonecutter":8, "Hunter":4, "Miner":20, "Tool joiner":4, "Swordsmith":4, "Shield maker":4, "Carpenter":4, "Roofer":8, "Rigger":4, "Mason":4, "Surveyor":12, "Geologist":12, "Scout":4},
 	 "donkeys":16}
 ]
 

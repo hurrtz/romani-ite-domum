@@ -12,7 +12,7 @@ const Book = preload("../core/catalog.gd")
 const SHIFTS := {
 	"reedbed":[["Cutting the reeds",0.53,"Binding the stalks",0.83,"Lifting the bundle"]],
 	"papermill":[["Dipping the mould",0.42,"Draining the pulp",0.69,"Laying out the sheets"],["Soaking the reeds",0.22,"Beating pulp",0.62,"Turning the press"]],
-	"inkworks":[["Pouring in the oil",0.2,"Grinding charcoal",0.76,"Filling the inkwell"]],
+	"inkworks":[["Pouring in the oil",0.2,"Grinding coal",0.76,"Filling the inkwell"]],
 	"printer":[["Inking the type",0.35,"Pulling the press",0.76,"Lifting the print"],["Setting letters",0.35,"Laying the paper",0.76,"Stacking prints"]],
 	"bindery":[["Folding the pages",0.37,"Stitching the spine",0.78,"Closing the cover"]],
 	"dyeplot":[["Loosening the soil",0.47,"Digging up madder",0.8,"Bundling the roots"]],
@@ -69,6 +69,9 @@ const SHIFTS := {
 	"stable":[["Filling the trough",.17,"Pouring grain",.29,"Brushing the donkey",.46,"Lifting the pack",.61,"Fastening the cinch",.69,"Taking the lead",.76,"Leading the donkey"]],
 	"kiln":[["Feeding the kiln",.21,"Raking the coals",.52,"Filling the first basket",.68,"Filling the next basket",.84,"Filling the last basket"]],
 	"mine":[["Winding up the skip",.26,"Tipping out the ore",.45,"Splitting the ore",.72,"Filling the basket",.86,"Lowering the skip"]],
+	"coalpit":[["Winding up the skip",.26,"Tipping out the coal",.45,"Splitting the coal",.72,"Filling the basket",.86,"Lowering the skip"]],
+	"goldpit":[["Winding up the skip",.26,"Tipping out the gold",.45,"Splitting the gold",.72,"Filling the basket",.86,"Lowering the skip"]],
+	"granitepit":[["Winding up the skip",.26,"Tipping out the stone",.45,"Splitting the stone",.72,"Filling the basket",.86,"Lowering the skip"]],
 	"foundry":[["Feeding the furnace",.17,"Smelting the ore",.32,"Lifting the crucible",.45,"Pouring the iron",.65,"Gripping the bar",.74,"Quenching the iron",.87,"Laying down the bar"],["Pumping the bellows",.54,"Banking the fire"]],
 	"smith":[["Drawing out the iron",.2,"Holding the iron steady",.6,"Shaping the head",.74,"Checking the finish"],["Taking the sledge",.2,"Striking the iron",.62,"Checking the edge"]],
 	"pan":[["Filling the trough",.1,"Washing the gravel",.36,"Rinsing the sieve",.55,"Checking the flakes",.74,"Taking out gold",.92,"Setting down gold"]],
@@ -128,7 +131,7 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 		phase=.41+fmod((phase-.41)*3.,.59)
 	if kind in ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]:
 		phase=fmod(phase*Workshop.Batches.DRAWN.get(kind,1),1.) if phase<1. else 1.
-	elif kind in ["fitter","quartermaster","joiner","saddler","mine","smith","mint","glassworks"]:
+	elif kind in ["fitter","quartermaster","joiner","saddler","mine","coalpit","goldpit","granitepit","smith","mint","glassworks"]:
 		phase=fmod(phase*(3 if kind in ["fitter","glassworks"] else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

@@ -242,14 +242,13 @@ static func reopen(town) -> void:
 	rewash(town)
 	refish(town)
 	sow(town)
-	if town.of_kind("mine")<0:return
-	for cell in s.sites:
-		var b:Dictionary=s.sites[cell]
-		if b.kind=="mine" and (not b.ready or town.Geology.left(s,cell)>LAST_LOADS):return
-	var next:=Shift.seam(town,"mine")
-	if next<0 or not Shift.reach(town,next):return
-	var why:String=town.build(next,"mine")
-	assert(why=="",why)
+	for kind in ["mine","copperpit"]:
+		var pits:Array=s.sites.keys().filter(func(cell):return s.sites[cell].kind==kind)
+		if not pits or pits.any(func(cell):return not s.sites[cell].ready or town.Geology.left(s,cell)>LAST_LOADS):continue
+		var next:=Shift.seam(town,kind)
+		if next<0 or not Shift.reach(town,next):continue
+		var why:String=town.build(next,kind)
+		assert(why=="",why)
 
 # Settlers II makes one sack, one loaf and one barrel from a sheaf, and the
 # baker needs a bucket of water for every loaf. So a town needs several farms

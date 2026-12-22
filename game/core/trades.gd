@@ -21,7 +21,7 @@ const SINGLE := {
 	"saddler":"Saddler","butcher":"Butcher","forester":"Forester",
 	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
 	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Donkey keeper",
-	"kiln":"Charcoal burner","mine":"Iron miner","pan":"Gold washer","mint":"Coiner","apiary":"Beekeeper",
+	"kiln":"Charcoal burner","mine":"Miner","coalpit":"Miner","goldpit":"Miner","granitepit":"Miner","pan":"Gold washer","mint":"Coiner","apiary":"Beekeeper",
 	"pantry":"Meat smoker","claypit":"Clay digger","potter":"Potter","saltern":"Salt raker",
 	"dairy":"Dairy farmer","cheese":"Cheesemaker","orchard":"Apple grower","press":"Cider maker"
 }
@@ -77,7 +77,7 @@ const KIT := {
 	"Innkeeper":"book","Server":"pail","Cook":"pan","Kitchen hand":"knife",
 	"Olive grower":"hoe","Picker":"basket","Presser":"pestle","Jar keeper":"pail",
 	"Clay digger":"slice","Potter":"awl","Salt raker":"rake","Gold washer":"sieve",
-	"Iron miner":"pick","Sand digger":"shovel","Sifter":"sieve","Glassblower":"pipes","Glazier":"file",
+	"Miner":"pick","Sand digger":"shovel","Sifter":"sieve","Glassblower":"pipes","Glazier":"file",
 	"Coiner":"die","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
 	"Smith":"tongs","Striker":"sledge","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
 	"Joiner":"saw","Cabinetmaker":"plane",

@@ -103,7 +103,9 @@ static func details(sim, cell: int) -> String:
 				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
 				return "%s   ·   %d cuts brought home" % [sim.Wildlife.NAMES[animal.kind],b.output]
 			return "%d cuts brought home" % b.output
-		"mine","copperpit": return "%d ore left   ·   %d extracted here"%[sim.Geology.left(sim.s,cell),b.output]
+		"mine","copperpit","coalpit","goldpit","granitepit":
+			var what:String={"coalpit":"coal","goldpit":"gold","granitepit":"granite"}.get(b.kind,"ore")
+			return "%d %s left   ·   %d extracted here"%[sim.Geology.left(sim.s,cell),what,b.output]
 		"quarry":
 			var stone:=0
 			for way in sim.gathering_routes(cell,"quarry"):

@@ -35,7 +35,7 @@ const PLANS := {
 	"forester":[2,0], "hunter":[2,1], "lodge":[2,0], "saw":[3,2], "quarry":[2,1], "fold":[3,0], "loom":[3,2],
 	"claypit":[2,0], "potter":[3,2], "farm":[3,1], "mill":[4,3], "oven":[3,2],
 	"pier":[2,1], "apiary":[2,0], "pantry":[3,2], "brew":[4,2], "inn":[5,2],
-	"ranch":[4,1], "tanner":[3,2], "stable":[4,2], "kiln":[2,1], "mine":[4,2],
+	"ranch":[4,1], "tanner":[3,2], "stable":[4,2], "kiln":[2,1], "mine":[4,2], "coalpit":[4,2], "goldpit":[4,2], "granitepit":[4,2],
 	"foundry":[5,3], "smith":[3,3], "pan":[2,1], "mint":[4,4], "saltern":[3,1],
 	"dairy":[4,1], "cheese":[4,2], "orchard":[3,0], "press":[3,2], "kitchen":[4,2],
 	"lookout":[3,2], "picket":[2,1], "post":[3,1], "barracks":[5,2], "fort":[6,3], "citadel":[8,6], "catapult":[3,2]
@@ -55,7 +55,7 @@ const SMALL_KINDS := [
 	"picket","post","lookout",                                  # barracks, guardhouse, lookout tower
 	"lodge","forester","quarry","pier","hunter","well",          # woodcutter, forester, quarry, fishery, hunter, well
 	"sandpit","claypit","reedbed","dyeplot","apiary","pan",
-	"mine","copperpit","house"]
+	"mine","coalpit","goldpit","granitepit","copperpit","house"]
 const MEDIUM_KINDS := [
 	"fort","catapult",                                          # watchtower, catapult
 	"saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard",

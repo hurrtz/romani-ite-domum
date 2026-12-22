@@ -49,9 +49,9 @@ const LESSONS := [
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
-		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One fish, cut of meat or loaf brings up one ore. A charcoal kiln burns logs for the foundry."],
+		["mine","ore","Feed the miners","Iron, coal, gold and granite each have a mine of their own. Place it on mountain ground with its ore within two points; a geologist sent to a nearby flag leaves signs. One fish, cut of meat or loaf brings up one load."],
 		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. What you order comes first. The rest follows the chances under Town orders (O)."],
-		["mint","coin","Strike coins","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for promotions or trade. Trade other goods at the Hall."]
+		["mint","coin","Strike coins","Dig for gold in a gold mine, or put a gold wash near rock and supply it with water and fish. The mint turns gold and coal into coins for promotions or trade."]
 	],
 	[
 		["fort","shield","Send the first sentry","Connect a barracks (2 guards), guardhouse (3), watchtower (6) or fortress (9) by road. Guards march from the Hall. The first arrival claims the whole marked area. Press O to say how full garrisons are."],
@@ -69,7 +69,7 @@ const LESSONS := [
 		["yard","cloth","Launch the Skylark","After the light is lit, extend your border to a distant beach. Open The Long Crossing to plan a shipyard. Supply the keel, rigging and provisions to earn two harnesses."]
 	],
 	[
-		["potter","pot","Fire the pots","Open Craft to find the clay pit and pottery. Each firing takes two blocks of clay and one load of charcoal from the kiln. Three pots come out. Both the cider press and the kitchen need them."],
+		["potter","pot","Fire the pots","Open Craft to find the clay pit and pottery. Each firing takes two blocks of clay and one load of coal. Three pots come out. Both the cider press and the kitchen need them."],
 		["cheese","cheese","Prepare the ingredients","Choose Harvest to put salt pans by the sea. Send grain and water to a dairy farm. The creamery needs two pails of milk and one salt to make two cheeses. Water an orchard for apples."],
 		["kitchen","meal","Serve a banquet","Press two apples into cider. Cook cheese and apples for three meals. Open the inn and choose Banquet. Two meals and one cider speed up every workshop by 40% for a minute."]
 	],
@@ -84,8 +84,8 @@ const LESSONS := [
 		["tanner","hide","Put both goods to use","A hare, a deer or a head of cattle gives one cut of meat and one hide. A tannery needs hides and water. The Hall can store any surplus. An exchange trades spare goods in pairs above your chosen reserve."]
 	],
 	[
-		["joiner","furniture","Make furniture","Find the ironmonger under Metal. Iron and charcoal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
-		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of charcoal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
+		["joiner","furniture","Make furniture","Find the ironmonger under Metal. Iron and coal make three fittings. At the cabinet shop, two planks and one fitting make two pieces of furniture."],
+		["glassworks","glass","Glaze the windows","Build a sand pit on the coast under Harvest. Two loads of sand and one of coal make three panes at the glassworks. The glassblower waits for the glazier to arrive."],
 		["hall","person","Raise helpers","Nobody lives in houses. Everybody lives in a Harbour Hall, which raises a new helper every few seconds while fewer than a hundred wait. A helper takes a new tool from the Hall to learn a trade and keeps it."]
 	],
 	[
@@ -105,7 +105,7 @@ const LESSONS := [
 	],
 	[
 		["papermill","paper","Lift the sheets","Under Science, choose Reed beds and Paper mill. A well supplies both. The mill beats a bundle of reeds in water, then the papermaker lifts two sheets from the vat."],
-		["printer","ink","Ink the press","The ink works grinds charcoal into olive oil for three pots of ink. A typesetter and printer run the press. Two sheets and one pot of ink give you three prints."],
+		["printer","ink","Ink the press","The ink works grinds coal into olive oil for three pots of ink. A typesetter and printer run the press. Two sheets and one pot of ink give you three prints."],
 		["bindery","books","Sew the spines","Each pair of prints needs a piece of leather. The binder stitches two books. Deliver them to the pavilion for the Guild Fair or Lantern Nights."]
 	],
 	[
@@ -115,7 +115,7 @@ const LESSONS := [
 	],
 	[
 		["copperpit","malachite","Find copper ore","Place a mine on mountain ground with copper within two points; a geologist's signs show where it lies. Its miners eat fish, meat or bread like those of an iron mine. Build the copper works under Science."],
-		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and charcoal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
+		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and one of coal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
 		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
 	],
 	[

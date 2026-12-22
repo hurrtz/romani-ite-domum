@@ -5,7 +5,7 @@ extends RefCounted
 # gameData/SettingTypeConv.cpp:13).
 const Book=preload("catalog.gd")
 const TOOLS:=13
-const NAMES:=["Coins","Weapons","Ale","Iron","Gold","Iron ore","Charcoal","Leather",
+const NAMES:=["Coins","Weapons","Ale","Iron","Gold","Iron ore","Coal","Leather",
 	"Planks","Stone","Logs","Water","Food and other goods","Tools","Boats"]
 const ICONS:=["coin","sword","ale","iron","gold","ore","coal","leather",
 	"board","stone","log","water","bread","kit/hammer","boat"]

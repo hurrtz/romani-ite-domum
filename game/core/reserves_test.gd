@@ -64,7 +64,7 @@ func exhaust(kind:String) -> void:
 	assert(sim.needs(b).is_empty() and not sim.producing(cell))
 	# Settlers II: the miner stays in a worked-out mine until it is removed.
 	assert(sim.Assignments.needed(sim,cell,b))
-	assert(s.reports.filter(func(r):return r.message.contains("ore worked out")).size()==1)
+	assert(s.reports.filter(func(r):return r.message.contains(Ore.LABEL[kind]+" worked out")).size()==1)
 	for i in 25:sim.advance()
 	assert(b.has("crew") and not s.freight.values().any(func(q):return q.to==cell))
 	assert(sim.retire(cell)=="")

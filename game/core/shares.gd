@@ -9,7 +9,7 @@ const Book = preload("catalog.gd")
 # The player may change every one of them (iwDistribution.cpp).
 const WEIGHTS := {
 	# One row for all food, as in RttR (GamePlayer.cpp:1052).
-	"food":{"mine":7,"copperpit":7},
+	"food":{"granitepit":3,"coalpit":5,"mine":7,"goldpit":10,"copperpit":7},
 	"grain":{"mill":5,"ranch":3,"brew":3,"stable":2},
 	"iron":{"swordsmith":8,"armourer":8,"smith":4},
 	"coal":{"mint":10,"swordsmith":8,"armourer":8,"foundry":7},

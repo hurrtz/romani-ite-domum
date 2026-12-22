@@ -9,7 +9,7 @@ const chambers=origins.mine.map(p=>p.map((v,i)=>v-bench.at[i]))
 const frames=320
 const hits=[.505,.612,.719]
 
-function hoist(s,n,u,raw){
+function hoist(s,n,u,raw,vein){
   const [x,y]=chambers[n]
   const rise=ease(.01,.265,u)-ease(.77,.947,u)
   const tip=ease(.236,.326,u)-ease(.405,.544,u)
@@ -53,7 +53,7 @@ function hoist(s,n,u,raw){
     const p0=point([x+7*tip,lift-2-2*tip],spout,ease(.266,.314,u))
     const rock=point(p0,[15,-14],roll)
     rock[1]-=3*Math.abs(sin(roll*tau))
-    ore(s,rock,1.3)
+    ore(s,rock,1.3,vein)
   }
 }
 
@@ -86,9 +86,9 @@ function pick(s,hand,head){
   })
 }
 
-function mine(s,n,f,t,active){
+function mine(s,n,f,t,active,vein){
   const batch=t<.5?0:1,u=f?2*t-batch:0
-  hoist(s,n,u,f&&u<.72)
+  hoist(s,n,u,f&&u<.72,vein)
   table(s,15,-11,11,11)
   const handle=wheel(s,tau*2*(ease(.01,.265,u)-ease(.77,.947,u)))
   const back=batch?0:ease(.815,.995,u)
@@ -98,7 +98,7 @@ function mine(s,n,f,t,active){
   const bins=[[11,7],[28,8]]
   if(f&&u>=.72){
     const p=point([15,-13],bins[batch],move)
-    if(u<.855)pile(s,p)
+    if(u<.855)pile(s,p,vein)
   }
   if(active&&f){
     const [x,y]=stance
@@ -117,9 +117,11 @@ function mine(s,n,f,t,active){
   }
   for(const [i,p] of bins.entries()){
     creel(s,p)
-    if(i<batch||i===batch&&u>=.855)pile(s,p)
+    if(i<batch||i===batch&&u>=.855)pile(s,p,vein)
   }
 }
 
-sheet('ironmine',frames,(s,n,f,t)=>mine(s,n,f,t,true),(s,f,t,n)=>mine(s,n,f,t,false),true)
-cues('ironmine',frames,[['winch',.049],['pail',.31],...hits.map(t=>['granite',t]),['sift',.855]],2)
+for(const vein of ['iron','coal','gold','granite']){
+  sheet(vein+'mine',frames,(s,n,f,t)=>mine(s,n,f,t,true,vein),(s,f,t,n)=>mine(s,n,f,t,false,vein),true)
+  cues(vein+'mine',frames,[['winch',.049],['pail',.31],...hits.map(t=>['granite',t]),['sift',.855]],2)
+}

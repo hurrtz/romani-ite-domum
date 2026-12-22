@@ -4,7 +4,7 @@
  "kinds": {
   "lodge": ["wood", 6], "forester": ["forester", 7], "quarry": ["mason", 10], "pier": ["fisher", 1], "hunter": ["hunter", 15],
   "lookout": ["scout", 15], "farm": ["farmer", 7], "geologist": ["geologist", 10], "fold": ["shepherd", 4], "olive": ["farmer", 7, 4],
-  "builder": ["builder", 6, 1, 10, 4, 13, 7], "saw": ["carpenter", 8, 10], "mine": ["miner", 10], "foundry": ["smelter", 22, 6], "smith": ["smith", 22, 10],
+  "builder": ["builder", 6, 1, 10, 4, 13, 7], "saw": ["carpenter", 8, 10], "mine": ["miner", 10], "coalpit": ["miner", 10], "goldpit": ["miner", 10], "granitepit": ["miner", 10], "foundry": ["smelter", 22, 6], "smith": ["smith", 22, 10],
   "shieldmaker": ["smith", 8], "swordsmith": ["smith", 6], "toolwright": ["smith", 8], "mint": ["minter", 10], "mill": ["miller", 5, 12],
   "oven": ["baker", 21], "butcher": ["butcher", 21], "brew": ["brewer", 9, 6], "ranch": ["swineherd", 7], "stable": ["ostler", 10],
   "well": ["water", 3], "wharf": ["docker", 1, 14, 10, 8], "catapult": ["docker", 10], "yard": ["carpenter", 10, 8, 14], "kiln": ["burner", 6], "armourer": ["smith", 10],
@@ -20,7 +20,7 @@
  },
  "sheets": {
   "bucklers": "shieldmaker", "blades": "swordsmith", "ringmail": "armourer", "lasts": "cordwainer", "staves": "bowyer", "handles": "toolwright",
-  "minting": "mint", "washing": "pan", "toolkits": "smith", "ironbars": "foundry", "ironmine": "mine", "charcoal": "kiln",
+  "minting": "mint", "washing": "pan", "toolkits": "smith", "ironbars": "foundry", "ironmine": "mine", "coalmine": "coalpit", "goldmine": "goldpit", "granitemine": "granitepit", "charcoal": "kiln",
   "serving": "inn", "banquets": "inn", "checking": "market", "kippering": "pantry", "nectar": "apiary", "training": "stable",
   "husbandry": "ranch", "spinning": "loom", "grinding": "mill", "drawing": "well", "baking": "oven", "tarts": "pastryshop",
   "recital": "pavilion", "verdigris": "copperpit", "casting": "smeltery", "compasses": "compassmaker", "charting": "chartroom", "madder": "dyeplot",

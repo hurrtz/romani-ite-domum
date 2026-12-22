@@ -9,7 +9,9 @@ const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier"
 	"forester","hunter","catapult","","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
 const CIVIC_SLOTS := ["civic_1","civic_2"]
-const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS
+# The coal, gold and granite mines came last; the rest of their row is free.
+const PITS := ["coalpit","goldpit","granitepit","","","","","","","","","",""]
+const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS + PITS
 
 # The four corners of a plot, just inside the boundary. A route from
 # the back gate to a front workbench goes round the wall of the house.
@@ -76,7 +78,7 @@ static func first(points:PackedVector2Array,ratio:float) -> PackedVector2Array:
 # Each community uses just two frames for its own pair. The simulation
 # retains eight distinct identifiers for names, prices and effects.
 static func frame(kind:String) -> int:
-	if kind in Measurements.CIVIC:return TYPES.size()-2+Measurements.CIVIC[kind]
+	if kind in Measurements.CIVIC:return TYPES.find(CIVIC_SLOTS[0])+Measurements.CIVIC[kind]
 	return TYPES.find(kind)
 
 static func key(culture:int,kind:String) -> int:

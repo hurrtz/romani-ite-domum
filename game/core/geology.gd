@@ -2,13 +2,18 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Terrain=preload("terrain.gd")
-const MINES:=["mine","copperpit"]
+const MINES:=["mine","coalpit","copperpit","granitepit","goldpit"]
 const Book=preload("catalog.gd")
-const LABEL:={"mine":"Iron","copperpit":"Copper"}
+const LABEL:={"mine":"Iron ore","copperpit":"Copper ore","coalpit":"Coal","goldpit":"Gold","granitepit":"Granite"}
 # Ground resources per point as in Settlers II (RttR gameTypes/Resource.h):
-# a kind and 0-15 units, packed into one byte of s.deposits. We keep our two
-# ores; code 0 is nothing.
-const ORES:=["","mine","copperpit"]
+# a kind and 0-15 units, packed into one byte of s.deposits. Copper is ours;
+# code 0 is nothing.
+const ORES:=["","mine","copperpit","coalpit","goldpit","granitepit"]
+# Shares of the mountain per code (RttR mapGenerator/MapSettings.h:47-50).
+# Copper gets as much as granite.
+const SHARES:=[0,36,15,40,9,15]
+# The landing's own ridge deals its points out in this order.
+const RIDGE:=[1,3,2,5,1,3,4]
 const UNITS:=15
 # RttR gameData/JobConsts.h:49: a mine digs within two points.
 const REACH:=2
@@ -25,7 +30,7 @@ static func formations(s:Dictionary) -> Dictionary:
 
 # RttR mapGenerator/Resources.cpp:196-237: walk the mine points, pick an ore
 # by its share and fill a cluster around the point where that ore is due.
-# Nearer mountains first, so the landing's own ridge holds both ores. A
+# Nearer mountains first, so the landing's own ridge holds every ore. A
 # cluster is the reach of one mine.
 static func deposit(s:Dictionary) -> PackedByteArray:
 	var ground:=PackedByteArray()
@@ -38,15 +43,19 @@ static func deposit(s:Dictionary) -> PackedByteArray:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=hash(Vector2i(s.seed,0x0e5))
 	var amounts:Vector2i=AMOUNTS[s.options.resources]
-	var budget:=[0,0,0]
+	var budget:=[]
+	budget.resize(ORES.size())
+	budget.fill(0)
+	var total:=0
+	for share in SHARES:total+=share
 	var turn:=0
 	for cell in points:
-		# Within the first claim the ores alternate point by point, so even
-		# a short ridge beside the landing holds both.
+		# Within the first claim the ores take turns point by point, so even
+		# a short ridge beside the landing holds all of them.
 		# The Hall claims a hexagon of nine edges (G.within).
 		var home:=G.hops(cell,G.HOME)<=int(G.HALL_RADIUS)
 		if home and ground[cell]:continue
-		var code:=1+(turn%2 if home else rng.randi_range(0,1))
+		var code:int=RIDGE[turn%RIDGE.size()] if home else lot(rng.randi_range(1,total))
 		turn+=1
 		budget[code]+=1
 		if not home and (budget[code]<=0 or ground[cell]):continue
@@ -55,6 +64,12 @@ static func deposit(s:Dictionary) -> PackedByteArray:
 			budget[code]-=1
 			ground[n]=code*16+rng.randi_range(amounts.x,amounts.y)
 	return ground
+
+static func lot(drawn:int) -> int:
+	for code in SHARES.size():
+		drawn-=SHARES[code]
+		if drawn<=0 and code:return code
+	return 1
 
 # The point itself, then each ring outwards, in a fixed order (RttR
 # getPointsInRadius with the centre first).
@@ -100,7 +115,7 @@ static func extract(town,cell:int) -> void:
 				s.deposits[n]-=1
 				break
 	if not left(s,cell):
-		town.notice("Land",cell,LABEL[kind]+" ore worked out")
+		town.notice("Land",cell,LABEL[kind]+" worked out")
 		town.revision+=1
 
 static func valid(s:Dictionary) -> bool:

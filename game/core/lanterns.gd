@@ -70,7 +70,7 @@ const PORTS := [
 		"ending":"Four colours shone through the glass, and the gate took up every one of them. Mei pressed a lamp into our hands. “One gate is left,” she said. “The pilots believe it leads home.”",
 		"keepsake":"Festival glass",
 		"goals":[
-			["glass",3,"Blow glass","glass","glassworks","Dig sand on the coast. The glassworks needs two sand and one charcoal. There is a kiln in the village."],
+			["glass",3,"Blow glass","glass","glassworks","Dig sand on the coast. The glassworks needs two sand and one coal. There is a kiln in the village."],
 			["oil",4,"Press lamp oil","oil","oil","Build a pottery for jars. The olive grove takes water. Press the harvest with a jar to make oil."],
 			["fair",1,"Fill the Lantern festival order","scales","factor","Build a trading house. Open its orders and send three oil and two glass for the Lantern festival."],
 			["banquet",1,"Serve a banquet","meal","inn","At the inn, choose Banquet. Supply two meals from the kitchen and cider from the fruit press. Trace the recipes in the ledger."]

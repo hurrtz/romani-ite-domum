@@ -27,6 +27,9 @@ const YARDS := {
 	"smith":preload("../art/toolkits_atlas.gd"),
 	"foundry":preload("../art/ironbars_atlas.gd"),
 	"mine":preload("../art/ironmine_atlas.gd"),
+	"coalpit":preload("../art/coalmine_atlas.gd"),
+	"goldpit":preload("../art/goldmine_atlas.gd"),
+	"granitepit":preload("../art/granitemine_atlas.gd"),
 	"kiln":preload("../art/charcoal_atlas.gd"),
 	"inn":preload("../art/serving_atlas.gd"),
 	"market":preload("../art/checking_atlas.gd"),
@@ -91,7 +94,7 @@ const ROLE := {
 	"butcher":21,"saddler":8,"catapult":10,
 	"glassworks":22,"fitter":22,
 	"joiner":8,
-	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10,
+	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10, "coalpit":10, "goldpit":10, "granitepit":10,
 	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
 	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
 }
@@ -191,10 +194,12 @@ static func job(kind:String,i:int) -> int:
 	if kind in HARVEST:return GROWERS[HARVEST.find(kind)]
 	return ROLE.get(kind,OUTDOORS.get(kind,-1))
 
+# Settlers II has one miner for every kind of mine, and so one yard.
+const SHAFTS:=["mine","coalpit","goldpit","granitepit"]
 # The Roman and the Celtic mine are worked below ground: nobody stands
 # in their yard, and the miner comes and goes through the door.
 static func hidden(kind:String,nation:int) -> bool:
-	return kind=="mine" and nation in [0,4]
+	return kind in SHAFTS and nation in [0,4]
 
 # `phase` is the share of the batch done so far.
 static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
