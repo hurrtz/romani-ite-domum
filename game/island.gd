@@ -280,16 +280,22 @@ func replace_game(town, camera: Vector2, factor: float, bearing:=0) -> void:
 	traffic = false
 	fold_goal = false
 
+# The last automatic save cannot be read. It moves to another name as soon
+# as another island is in play, so that this one is saved as usual.
+func release_autosave() -> void:
+	if write_protected and disk.set_aside("auto")==OK:write_protected=false
+
 func resume_game(slot: String) -> bool:
 	if isolated:
 		return false
 	var record := disk.read(slot)
 	if record.is_empty():
-		save_issue = "This save could not be read. The current island is unchanged."
+		save_issue = "This island comes from another version of the game and cannot be opened." if disk.outdated(slot) else "This save could not be read. The current island is unchanged."
 		return false
 	var restored := Sim.new()
 	restored.restore(record.state)
 	replace_game(restored, record.center, record.zoom,record.get("bearing",0))
+	release_autosave()
 	save_issue = ""
 	if record.get("recovered",false):
 		tell("Recovered the last valid backup")
@@ -303,6 +309,7 @@ func resume_game(slot: String) -> bool:
 
 func embark(town) -> bool:
 	if not isolated:
+		release_autosave()
 		if front and not write_protected:
 			var checkpoint := disk.checkpoint()
 			if checkpoint!=OK:

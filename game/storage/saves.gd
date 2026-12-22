@@ -88,6 +88,31 @@ func read(slot: String) -> Dictionary:
 func exists(slot: String) -> bool:
 	return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")
 
+# The version that wrote this save, or -1 if its bytes are damaged.
+func written_by(slot: String) -> int:
+	for suffix in ["",".bak"]:
+		var found = decode(path(slot)+suffix,MAX_BYTES).get("version")
+		if found is int:return found
+	return -1
+
+func outdated(slot: String) -> bool:
+	return exists(slot) and written_by(slot) not in [-1,VERSION]
+
+# Nobody can read this save any more. Give both copies another name instead
+# of leaving them in the way of every later one. Nothing is deleted.
+func set_aside(slot: String) -> Error:
+	var stem := folder.path_join(slot+(".v%d"%written_by(slot) if outdated(slot) else ".damaged"))
+	var target := stem
+	var n := 1
+	while FileAccess.file_exists(target+".wake") or FileAccess.file_exists(target+".wake.bak"):
+		n += 1
+		target = "%s-%d"%[stem,n]
+	for suffix in ["",".bak"]:
+		if not FileAccess.file_exists(path(slot)+suffix):continue
+		var err := DirAccess.rename_absolute(path(slot)+suffix,target+".wake"+suffix)
+		if err != OK:return err
+	return OK
+
 func write(slot: String, town, center: Vector2, zoom: float, bearing:=0) -> Error:
 	var envelope := {
 		"version": VERSION, "state": town.s, "center": center, "zoom": zoom,
@@ -117,7 +142,7 @@ func summaries() -> Dictionary:
 	for slot in SLOTS:
 		var data := read(slot)
 		if data.is_empty():
-			summary[slot] = "Unreadable" if exists(slot) else "Empty"
+			summary[slot] = "From another version" if outdated(slot) else ("Unreadable" if exists(slot) else "Empty")
 		else:
 			var day: int = data.get("day",1)
 			summary[slot] = "%s  ·  Day %d  ·  %s" % [data.get("name","Island"), day, data.get("date","")]

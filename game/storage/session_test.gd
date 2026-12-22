@@ -57,7 +57,41 @@ func run() -> void:
 	assert(loaded.sim.s.tick >= finished)
 	loaded.queue_free()
 	await process_frame
-	# The primary and backup are independently protected if neither is readable.
+	# The last island comes from an earlier version of the game. It keeps its
+	# bytes under another name, and the new island is saved as usual.
+	var kept:={}
+	for suffix in ["",".bak"]:
+		var data:=store.decode(store.path("auto")+suffix,Saves.MAX_BYTES)
+		data.version=Saves.VERSION-1
+		var body:=var_to_bytes(data)
+		var file := FileAccess.open(store.path("auto")+suffix,FileAccess.WRITE)
+		file.store_buffer(store.digest(body))
+		file.store_buffer(body)
+		file.close()
+		kept[suffix]=FileAccess.get_file_as_bytes(store.path("auto")+suffix)
+	for round in 2:
+		var later = Island.instantiate()
+		later.disk = store
+		root.add_child(later)
+		if round==0:
+			# Looking around at the title moves no file.
+			assert(later.modal=="recovery" and later.welcome.outdated)
+			later.act("close")
+			for suffix in kept:assert(FileAccess.get_file_as_bytes(store.path("auto")+suffix)==kept[suffix])
+			later.act("new")
+			later.act("begin")
+		else:
+			assert(later.modal=="title" and not later.welcome.current.is_empty())
+			later.act("continue")
+		assert(not later.front and not later.write_protected and later.save_issue.is_empty())
+		for i in 25:later.sim.advance()
+		later.auto_elapsed = 61
+		later._process(0.01)
+		assert(store.read("auto").state.tick==later.sim.s.tick)
+		for suffix in kept:assert(FileAccess.get_file_as_bytes(dir.path_join("auto.v%d.wake"%(Saves.VERSION-1))+suffix)==kept[suffix])
+		later.queue_free()
+		await process_frame
+	# Damaged files are kept the same way, whichever island comes next.
 	for suffix in ["",".bak"]:
 		var file := FileAccess.open(store.path("auto")+suffix,FileAccess.WRITE)
 		file.store_string("partial save")
@@ -65,16 +99,16 @@ func run() -> void:
 	var recovering = Island.instantiate()
 	recovering.disk = store
 	root.add_child(recovering)
-	assert(recovering.write_protected and recovering.modal == "recovery")
+	assert(recovering.write_protected and recovering.modal == "recovery" and not recovering.welcome.outdated)
 	recovering.act("saves")
 	recovering.act("load/one")
 	recovering.act("restore")
-	assert(recovering.sim.count("saw") == 1 and recovering.write_protected)
+	assert(recovering.sim.count("saw") == 1 and not recovering.write_protected)
 	recovering.auto_elapsed = 120
 	recovering._process(0.1)
-	assert(not recovering.store_game("auto"))
+	assert(store.read("auto").state==recovering.sim.s)
 	for suffix in ["",".bak"]:
-		assert(FileAccess.get_file_as_string(store.path("auto")+suffix) == "partial save")
+		assert(FileAccess.get_file_as_string(dir.path_join("auto.damaged.wake")+suffix) == "partial save")
 	assert(recovering.store_game("three"))
 	var saved:Dictionary=store.read("three").state
 	assert(saved==recovering.sim.s and saved.sites.size()==2)
@@ -87,6 +121,11 @@ func run() -> void:
 	failed.act("new")
 	failed.act("begin")
 	assert(failed.front and failed.modal=="new" and not failed.save_issue.is_empty())
+	# The automatic save breaks while the title is open.
+	for suffix in ["",".bak"]:
+		var file := FileAccess.open(store.path("auto")+suffix,FileAccess.WRITE)
+		file.store_string("partial save")
+		file.close()
 	failed.disk = store
 	failed.act("begin")
 	assert(failed.front and not failed.save_issue.is_empty())
@@ -101,5 +140,5 @@ func run() -> void:
 	for file in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(file))
 	DirAccess.remove_absolute(dir)
-	print("PASS save slots, checkpoints, Continue, protected recovery and quit failure")
+	print("PASS save slots, checkpoints, Continue, islands of an earlier version, damaged files and quit failure")
 	quit()

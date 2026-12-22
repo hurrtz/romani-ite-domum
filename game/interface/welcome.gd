@@ -10,6 +10,8 @@ const ALLOWED := [
 	"audio","music","effects","captions","listen","volume"
 ]
 var current := {}
+# The last island was saved by another version of the game.
+var outdated := false
 var cursor := 0
 var entries := []
 
@@ -19,6 +21,7 @@ func open(game) -> void:
 		var record: Dictionary = game.disk.read("auto")
 		if record.is_empty():
 			game.write_protected = true
+			outdated = game.disk.outdated("auto")
 		else:
 			var town: Dictionary = record.state
 			current = {
@@ -58,7 +61,7 @@ func list_actions() -> void:
 
 func notice(game) -> String:
 	if game.write_protected:
-		return "Autosave is off. Save this island in a manual slot."
+		return "Your last island cannot be opened. Its file is kept, and the new island saves automatically."
 	if game.front and current.is_empty():
 		return "Your island will save automatically as you play."
 	return "Your current settlement will replace the Previous island checkpoint."

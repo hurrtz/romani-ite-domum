@@ -151,7 +151,7 @@ func slots() -> void:
 		write(desc,x+40,top+53,15,FAINT)
 		if not game.front and i in [1,2,3]:
 			button(Rect2(x+512,top+18,94,38),"Save","save/"+slot)
-		if desc not in ["Empty","Unreadable"]:
+		if desc not in ["Empty","Unreadable","From another version"]:
 			button(Rect2(x+616,top+18,94,38),"Load","load/"+slot)
 	centered("Manual saves are separate from the automatic and previous-island slots.",Rect2(x+10,y+503,730,40),15,FAINT,normal)
 
@@ -162,13 +162,13 @@ func save_question() -> void:
 	var prompt: Array = {
 		"restore": ["Load this save?", "Unsaved changes to this island will be lost. Save it in another slot first if you want to keep it.", "Load island", "restore"],
 		"overwrite": ["Replace this slot?", "The current island will replace the previous manual save in this slot.", "Save here", "overwrite"],
-		"recovery": ["Could not resume", "Neither automatic save could be read. Both files are protected. Start or load another island and use a manual slot to save your progress.", "Load island", "saves"],
+		"recovery": ["Island from another version" if game.welcome.outdated else "Could not resume", ("Your last island was saved by another version of the game and cannot be opened here. " if game.welcome.outdated else "Neither automatic save could be read. ")+"Its file is kept. Start a new island or load one, and it will be saved automatically.", "New island", "new"],
 		"unsaved": ["Leave this island?", "Autosave is off to protect the original files. Use a manual slot to keep your progress before returning to the main menu.", "Leave without saving", "return_now"],
 		"exit_story": ["Chapter record pending", "Your result is still in memory. Back lets you try again. A finished island in a save slot can restore the result later.", "Quit without record", "leave"],
 		"exit_error": ["Could not save", "Check available disk space and try again. Leaving now will lose unsaved changes.", "Leave without saving", "leave"]
 	}[game.modal]
 	if game.modal=="restore" and game.front:
-		prompt[1] = "Your manual saves stay in their slots. The next autosave will record the loaded island." if not game.write_protected else "Autosave is off for this session. Keep using a manual slot for this island."
+		prompt[1] = "Your manual saves stay in their slots. The next autosave will record the loaded island."
 	window(box,prompt[0])
 	lines(prompt[1],x+34,y+103,530,17,IVORY,24)
 	if game.modal in ["restore","overwrite"]:
