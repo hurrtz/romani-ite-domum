@@ -19,10 +19,11 @@ static func target(town,yard:int) -> int:
 
 static func order(town,cell:int) -> String:
 	var s:Dictionary=town.s
-	var yard:int=town.of_kind("yard")
+	var yard:int=town.slip()
 	if yard<0 or not s.sites[yard].ready:return "Complete a shipyard to order a lighter boat"
 	var b:Dictionary=s.sites[yard]
 	if b.has("skiff_for"):return "The shipyard is already building a rowing boat"
+	if b.has("ships"):return "Switch the shipyard to boats first"
 	if not town.connected(yard):return "Connect the shipyard to a Hall"
 	var hut:=target(town,yard) if cell==yard else cell
 	var site:Dictionary=s.sites.get(hut,{})
@@ -42,10 +43,9 @@ static func cancel(b:Dictionary) -> void:
 	b.erase("skiff_for")
 
 static func remove(town,cell:int) -> void:
-	var yard:int=town.of_kind("yard")
-	if yard<0:return
-	var b:Dictionary=town.s.sites[yard]
-	if cell==yard or b.get("skiff_for")==cell:cancel(b)
+	for yard in town.s.sites:
+		var b:Dictionary=town.s.sites[yard]
+		if b.has("skiff_for") and (cell==yard or b.skiff_for==cell):cancel(b)
 
 static func work(town,b:Dictionary) -> void:
 	b.progress+=town.STEP
@@ -66,7 +66,5 @@ static func valid(s:Dictionary) -> bool:
 		var hut:Dictionary=s.sites.get(b.skiff_for,{})
 		if hut.get("kind")!="pier" or not hut.ready or hut.closing or hut.has("light_hull"):return false
 		if not b.ship_progress is float or not is_finite(b.ship_progress) or b.ship_progress<0.:return false
-		if b.stage==Book.STAGES.size():
-			if b.ship_progress!=0.:return false
-		elif b.ship_progress>=Book.STAGES[b.stage].seconds:return false
+		if b.ship_progress>=60.:return false
 	return true

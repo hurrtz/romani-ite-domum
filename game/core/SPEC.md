@@ -83,9 +83,24 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 
+## Harbours and ships
+
+**Decision · 2026-12-22** (owner). [Harbours](harbours.gd) and [ships](ships.gd) follow Settlers II.
+
+- A map has harbour points on its coast, one for each 64 points of shore and usually at least two, eight or more points apart. They show as anchors. A harbour stands only there, needs a large plot and costs four planks and six stones.
+- A harbour is a [storehouse](#local-industries) with land of its own: a hexagon of eight points.
+- A [shipyard](#the-long-crossing) builds boats or ships, as its panel is set. A ship takes ten planks and ten steps, six seconds each. A half-built ship stays on the slip while the yard builds boats.
+- A ship carries 40 goods and people. The nearest idle ship comes to a harbour that has a load for it.
+- An **expedition** takes the cost of a harbour and its building crew aboard. The player sends the ship to the nearest free harbour point in one of six directions, again and again, founds the colony or sails home. The colony holds its land from the first day and needs no road.
+- An **exploration** takes three scouts along points nobody has seen. The ship turns for home after 100 points and sees twelve points around it.
+- Harbours without a road between them supply each other by sea: goods for sites, workshops and garrisons, soldiers for the garrisons, people whose tool is missing, and whatever a store collects. Harbours joined by a road trade by road.
+- A ship whose harbour is gone sails to another one, or waits at sea for a new harbour. What lay on the quay burns with the harbour.
+
+A map holds one island, so a colony is a harbour on another stretch of its coast. Villages and their guards never attack by sea, and no soldiers land from ships.
+
 ## The Long Crossing
 
-After the light is lit, a shipyard can be built anywhere its size fits; it works only with a coast within eight points of its flag. The shipyard receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Each worker walks through the one gate, around the yard and along a slipway to a separate position beside the hull. The length of that walk contributes to the time needed to staff the yard. Completing the project launches the Skylark once and brings two harnesses to the yard. The town keeps its charter and its original race result.
+A shipyard can be built anywhere its size fits; it works only with a coast within eight points of its flag. Before the charter it builds boats and [ships](#harbours-and-ships). After the light is lit, a yard set to boats builds the Skylark first. It receives actual deliveries for the hull, rigging and provisions, in that order. The hull takes 18 planks and 6 logs. Rigging needs 8 cloth and 4 logs. Supply 12 bread and 8 fish for the voyage. Pause, priority and the ordinary rules for a workshop apply throughout. Each worker walks through the one gate, around the yard and along a slipway to a separate position beside the hull. The length of that walk contributes to the time needed to staff the yard. Completing the project launches the Skylark once and brings two harnesses to the yard. The town keeps its charter and its original race result.
 
 **Decision · 2026-12-16.** A remote yard makes the player choose how to extend the village. It competes with the quay for supplies. Extra workshops and better roads can shorten the wait. Only unspent goods can be returned by clearing a yard. The player can rebuild an unfinished project and start its stages over.
 

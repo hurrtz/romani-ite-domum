@@ -11,7 +11,7 @@ const ROLE=Craft.ROLE
 const Batches=preload("../core/batches.gd")
 
 static func illustrated(kind: String) -> bool:
-	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind in ["store","lookout"]
+	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind in ["store","harbour","lookout"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
@@ -42,7 +42,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind in Book.HOMES:
 		Porches.supper(on,cell,b,base)
 		return
-	if b.kind=="store":
+	if b.kind in ["store","harbour"]:
 		Porches.store(on,b,base)
 		return
 	# The loader stands on the deck beside the engine (onager.gd).

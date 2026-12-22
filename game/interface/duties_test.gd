@@ -66,6 +66,7 @@ func run() -> void:
 		for i in jobs.size():
 			assert(Duties.task(sim,site,Workers.SHOP,i,.0)==Duties.busy(kind,i,Duties.Workshop.Batches.sheet(kind,.58)),kind)
 		if kind=="yard":
+			sim.s.ribbon=true
 			for stage in [1,2]:
 				b.stage=stage
 				b.stock=sim.needs(b).duplicate()
@@ -76,6 +77,7 @@ func run() -> void:
 						assert(action==Duties.busy(kind,i,ratio,stage))
 						assert(action!=Duties.busy(kind,i,ratio))
 						measure(action)
+			sim.s.ribbon=false
 	for kind in ["well","brew","factor","citadel"]:
 		sim.begin(144,"shore")
 		# The nearest large plot, on uneven ground five hops from the Hall.

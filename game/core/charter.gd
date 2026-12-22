@@ -104,7 +104,7 @@ func status(cell: int) -> String:
 		return Fair.status(self,cell)
 	if b.kind=="stall" and b.ready:
 		return Surplus.status(self,cell,b)
-	if b.kind=="store" and b.ready:
+	if b.kind in Warehouses.KINDS and b.ready:
 		return "Open"
 	if Blueprint.grading(b):
 		return Blueprint.label(b)
@@ -161,7 +161,8 @@ func status(cell: int) -> String:
 			if b.has("skiff_for"):
 				if not connected(b.skiff_for) or not route(cell,b.skiff_for):return "Reconnect the fishing hut"
 				return "Building a rowing boat"
-			return "The Skylark has sailed" if s.has("launch_tick") else Book.STAGES[b.stage].name
+			if b.has("ships"):return "Building a ship · step %d of %d"%[b.ships+1,Ships.STEPS]
+			return Book.STAGES[b.stage].name if on_skylark(b) else "Building boats"
 	if b.kind=="quarry":
 		if b.has("cutting"):
 			return Granite.LABELS[Granite.phase(b.cutting,b.progress)]
@@ -197,7 +198,7 @@ func retirement_problem(cell:int) -> String:
 	if b.closing:
 		return "Already being cleared"
 	if Fair.locked(s,cell):return "Wait for the fair to finish"
-	if b.has("family") and b.kind!="store":
+	if b.has("family") and b.kind not in Warehouses.KINDS:
 		if population()<=b.family.size():
 			return "Keep one home for your residents"
 		for id in b.family:
@@ -244,7 +245,8 @@ func raze(cell:int) -> void:
 	b.closing = true
 	b.paused = true
 	if b.ready:Fire.ignite(s,cell,b.kind)
-	if b.kind=="store":
+	if b.kind==Harbours.KIND and b.ready:Harbours.close(self,cell)
+	if b.kind in Warehouses.KINDS:
 		Warehouses.register(s)
 		Warehouses.vacate(self,cell)
 		Roadworks.unhook(self)
@@ -265,11 +267,12 @@ func forfeited(held:Dictionary,left:Dictionary) -> Dictionary:
 			if left.has(n+d):gone[n+d]=true
 	var sites:=[]
 	var spared:={}
+	var safe:=havens()
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
 		var flag:=front(cell)
 		if not gone.has(cell) and not gone.has(flag):continue
-		if G.hall(s,cell) or b.has("captor") or on_watch(cell):spared[flag]=true
+		if G.hall(s,cell) or b.has("captor") or on_watch(cell) or cell in safe:spared[flag]=true
 		elif not b.closing:sites.append(cell)
 	var streets:={}
 	for n in gone:

@@ -28,6 +28,7 @@ const LET_GO := .5
 
 const Load=preload("../core/loading.gd")
 const Berths = preload("../core/berths.gd")
+const Ships = preload("../core/ships.gd")
 
 static func out(town,cell:int) -> bool:
 	var b:Dictionary=town.s.sites[cell]
@@ -170,16 +171,22 @@ static func sailing(town, cell: int, elapsed: float, route := PackedVector2Array
 const UNFURL:=2.4
 
 static func skylark(town, cell: int, elapsed: float, route := PackedVector2Array()) -> Array:
-	var stage: int = town.s.sites[cell].stage
-	var age := maxf(0.0,elapsed-town.s.get("launch_tick",town.s.tick)*town.STEP) if town.s.has("launch_tick") else 0.0
-	var progress:=clampf(worked(town,cell,elapsed)/town.work_seconds(town.s.sites[cell]),0.,1.)
-	if town.s.sites[cell].has("skiff_for"):
-		if progress<=0.:return []
+	var b: Dictionary = town.s.sites[cell]
+	var slip: Array = Ships.on_slip(town,b,worked(town,cell,elapsed))
+	var stage: int = slip[0]
+	var progress: float = slip[1]
+	var age := 0.
+	if town.s.has("launch_tick") and b.stage>=Book.STAGES.size():
+		age=maxf(0.,elapsed-town.s.launch_tick*town.STEP)
+		if age<22.:
+			stage=b.stage
+			progress=minf(1.,age/UNFURL)
+		else:age=0.
+	if stage<=0 and progress<=0.:
+		return []
+	if stage<0:
 		if route.is_empty():route=channel(town,cell)
 		return [route[0].y,"skylark",route[0],-1,route[1],1.,0.,progress,[]]
-	if stage>=Book.STAGES.size():progress=minf(1.,age/UNFURL)
-	if (stage==0 and progress<=0.) or age>=22.:
-		return []
 	if route.is_empty():
 		route = channel(town,cell)
 	var out := route[1]

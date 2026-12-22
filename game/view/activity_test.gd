@@ -96,6 +96,7 @@ func _init() -> void:
 	assert(docked[2].distance_to(away[2]) > 120)
 	sim.put(shore,"yard",true)
 	assert(Activity.skylark(sim,shore,10).is_empty())
+	sim.s.ribbon = true
 	sim.s.sites[shore].stage = 1
 	var hull := Activity.skylark(sim,shore,10)
 	assert(hull[3] == 1 and hull[5] == 1.0)

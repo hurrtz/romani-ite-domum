@@ -67,7 +67,8 @@ func modal_panel() -> void:
 			var bare:bool=sim.Blueprint.grading(site)
 			window(rect, "Cancel this site?" if bare else "Destroy this building?")
 			var description:="Workers go home. " if not site.ready else "The building burns down. The ground is free again after three minutes. "
-			if site.kind=="yard" and not sim.s.has("launch_tick"):description+="Ship progress is lost. "
+			if site.kind=="yard" and (site.get("ships",0) or site.has("hull") or sim.on_skylark(site) and site.stage):description+="The ship on the slip is lost. "
+			if site.kind=="harbour" and site.ready:description+="An expedition in preparation ends. "
 			description+="Nothing is given back and everything inside is lost."
 			# Land goes with a garrison, and whatever stands on it burns too.
 			var toll:Array=sim.toll(game.selected)
@@ -269,7 +270,7 @@ func stock() -> void:
 		plate(Rect2(x+23,y+216,724,137),OCEAN)
 		Pen.miniature(self,"yard",sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
 		write(Book.NAMES.yard,x+157,y+250,20,IVORY,display)
-		lines("Builds a boat when a ferry needs one.",x+157,y+282,353,15,FAINT,18)
+		lines("Builds one boat from every plank.",x+157,y+282,353,15,FAINT,18)
 	else:
 		var recipe: Dictionary = Book.RECIPES[producer]
 		var make: String = Book.NAMES[producer]

@@ -127,6 +127,12 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
 	if p.duty=="flag":
 		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
+	if p.duty=="voyage":
+		if p.phase in ["fetch","collect"]:
+			if p.trade!="" or p.role not in Trades.KIT:return false
+			claims[Trades.KIT[p.role]]-=1
+			return claims[Trades.KIT[p.role]]>=0
+		return p.phase in ["out","ready","back"] and (p.role in Trades.HELPERS or p.trade==p.role or (p.phase=="back" and p.trade==""))
 	if p.duty in ["field","recovery"]:
 		if p.duty=="recovery" and p.role!="Scout":return false
 		if p.role not in ["Scout","Geologist"] or p.seat!=0 or p.get("kind")!=("hunter" if p.role=="Scout" else "quarry"):return false
@@ -177,7 +183,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.HOME or b.kind!="hall"))):return false
 		var beds:=Residents.capacity(b)
 		if (beds>0 or b.has("family")) and b.ready:
-			if not b.get("family") is Array or b.kind not in ["hall","store"]:return false
+			if not b.get("family") is Array or b.kind not in ["hall","store","harbour"]:return false
 			for id in b.family:
 				if not id is int or seen.has(id) or not s.people.has(id) or s.people[id].home!=cell: return false
 				seen[id]=true
@@ -338,7 +344,7 @@ static func valid(s: Dictionary,legacy:=false) -> bool:
 		if not legacy and p.tool and p.phase not in ["idle","back"] and (p.duty=="flag" or p.role in Trades.HELPERS):return false
 	var assigned:={}
 	if not households(s,assigned) or not crews(s,assigned,legacy) or not guards(s,assigned): return false
-	if not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s) or not scout(s,assigned) or not Challenge.scout(s,assigned):return false
+	if not Village.Harbours.valid(s,assigned) or not Village.Patrol.valid(s,assigned) or not Village.Geology.valid(s) or not scout(s,assigned) or not Challenge.scout(s,assigned):return false
 	for person in s.people.values():
 		if assigned.has(person.id)!=(person.phase not in ["idle","back"]): return false
 	return animals(s,graph) and teams(s,legacy)

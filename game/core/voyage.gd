@@ -38,6 +38,7 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.erase("next_collection")
 		put(G.HOME,"hall",true,true,G.SIDE)
 		founding_homes(true)
+		Harbours.start(s)
 		Wildlife.start(s)
 		Options.fund(s,G.HOME,true)
 		reindex()

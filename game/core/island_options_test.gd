@@ -45,6 +45,10 @@ func _init() -> void:
 						if raw.has(n):raw[n]=""
 				for street in Sim.STREETS+Sim.HOME_STREETS:
 					for p in street:raw[G.at(p[0],p[1])]=""
+				# No trees grow on a harbour point.
+				for cell in s.harbours:
+					for d in [0]+G.FAN+G.RING:
+						if raw.get(cell+d)=="tree":raw[cell+d]=""
 				assert(s.land==raw)
 				assert(s.land.size()>smaller)
 				assert(s.landmarks.size()==6 and Sim.Landmarks.valid(s))

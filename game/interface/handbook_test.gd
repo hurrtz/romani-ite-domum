@@ -124,7 +124,7 @@ func run() -> void:
 	hit("crossing")
 	assert(game.modal=="crossing")
 	game.act("title")
-	game.act("topic/20")
+	game.act("topic/21")
 	await frame("voyages")
 	hit("campaign")
 	await frame("first-chapter")

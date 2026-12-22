@@ -475,6 +475,9 @@ const LINES := {
 	"store": [
 		["Carrier","Leave it here. I’ll make some room.","carter"],
 	],
+	"harbour": [
+		["Harbour master","Mind the ropes! She sails with the next wind.","captain"],
+	],
 	"court": [
 		["Envoy","The upstairs family just moved in.","envoy"],
 	],

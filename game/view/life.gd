@@ -14,6 +14,7 @@ const Husbandry = preload("husbandry.gd")
 const Fauna = preload("fauna.gd")
 const Slip = preload("slipway.gd")
 const Fleet = preload("fleet.gd")
+const Shipping = preload("shipping.gd")
 const Guests = preload("guests.gd")
 const Visits = preload("visits.gd")
 const Gateway = preload("gateway.gd")
@@ -128,7 +129,7 @@ func prepare_art() -> void:
 	if not channels.is_empty():
 		Pen.Frames.texture(Fleet.FLEETS[culture],0)
 	for cell in piers:
-		if model.s.sites[cell].kind=="yard" and not model.s.has("launch_tick"):
+		if model.s.sites[cell].kind=="yard":
 			Pen.Frames.prepare(Fleet.BUILD,Fleet.bearing(culture,piers[cell].axis))
 	for site in model.s.sites.values():
 		var kind: String = site.kind
@@ -392,6 +393,7 @@ func _draw() -> void:
 		if piers.has(cell):Slip.collect(self,objects,cell,piers[cell],vessel)
 		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
 			objects.append(vessel+[cell])
+	Shipping.collect(self,objects)
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)

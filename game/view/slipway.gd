@@ -44,9 +44,10 @@ static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
 	var facing:float=pier.axis.x
 	var places:PackedVector2Array=pier.places
 	var lift:=Dock.idle(pier)
+	var stage:int=0 if wharf else Fleet.Activity.Ships.on_slip(on.model,b,t)[0]
 	if t>0. and not vessel.is_empty():
 		var ratio:=clampf(t/on.model.work_seconds(b),0.,1.)
-		var run:=Dock.delivery(b,ratio,on.model.needs(b).keys())
+		var run:=Dock.delivery(b,ratio,on.model.needs(b).keys(),stage)
 		lift=Dock.motion(pier,vessel,on.elapsed,run)
 	Dock.trolley(on,pier,lift)
 	Dock.derrick(on,pier,lift)
@@ -54,12 +55,12 @@ static func draw(on,cell:int,pier:Dictionary,vessel:Array) -> void:
 	crew(on,places[-1],facing,Action.WIND,t*.824,active,lift.tip)
 	if wharf:
 		crew(on,places[0],-facing,Action.STEADY,t*.72,active,lift.hook-Vector2(0,12))
-	elif b.stage==0 or b.has("skiff_for"):
+	elif stage<=0:
 		crew(on,places[1],facing,Action.SAW,t/Dock.Load.SAW,active,lift.tip)
 		crew(on,places[0],-facing,Action.STRIKE,t,active,lift.tip)
 	else:
 		var head:Vector2=lift.tip
-		if b.stage==1 and not vessel.is_empty():
+		if stage==1 and not vessel.is_empty():
 			head=Fleet.mast(vessel,on.model.s.culture,on.elapsed)
 		crew(on,places[1],-facing,Action.HEAVE,t*.73,active,head)
 		crew(on,places[0],-facing,Action.BRACE,t*.62+.4,active,lift.hook-Vector2(0,12))

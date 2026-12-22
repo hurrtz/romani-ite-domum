@@ -55,6 +55,8 @@ func _draw() -> void:
 		build_panel()
 	elif game.shipment.key>=0:
 		game.shipment.draw(self)
+	elif game.skipper.id>=0:
+		game.skipper.draw(self)
 	elif game.selected >= 0 and sim.s.sites.has(game.selected):
 		if game.workforce.site==game.selected:
 			game.workforce.draw(self)
@@ -304,6 +306,7 @@ func placement(x: float, y: float, width: float) -> void:
 		tip_line="Tracks mark nearby game   ·   Animals move between plots"
 	elif game.kind in ["lodge","quarry"]:
 		tip_line="Mint marks the work trail   ·   Gold marks the road"
+	elif game.kind=="harbour":tip_line="Stands only on a harbour point, marked with an anchor"
 	elif not game.auto_road:tip_line="Place the entrance flag now and connect its road later"
 	if game.chosen_plot>=0:tip_line="Enter builds on the gold plot   ·   Click to place elsewhere"
 	draw_line(Vector2(x+416,line),Vector2(x+416,line+35),LINE)
@@ -515,8 +518,6 @@ func build_panel() -> void:
 		SiteMark.draw(self,card.position+Vector2(17,17),SiteMark.category(kind),1.,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
-			if kind == "yard" and not sim.s.ribbon:
-				description = "Complete the charter to unlock the shipyard."
 			if kind == "light" and sim.s.orders < 3:
 				description = "Fulfil three trade orders to unlock the lighthouse."
 			if sim.Trades.JOBS.has(kind):

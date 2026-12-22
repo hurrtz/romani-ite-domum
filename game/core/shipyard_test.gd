@@ -59,7 +59,8 @@ func _init() -> void:
 		# and every save belong to the player. A guild alone is not playable.
 		var town := Sim.new()
 		town.begin(seed_value,"race")
-		assert(town.can_build(G.at(4,2),"yard") == "Complete the charter to unlock the shipyard")
+		# Boats and ships need no charter, only the Skylark does.
+		assert(not town.can_build(G.at(4,2),"yard").contains("charter"))
 		assert(Crossing.suggest(town).is_empty())
 		for i in 17500:
 			town.advance()
@@ -124,7 +125,8 @@ func _init() -> void:
 		assert(passes == 3 and yard.stage == 3 and town.s.has("launch_tick"))
 		assert(town.s.finished_tick == finish and town.s.deliveries - deliveries > 60)
 		assert(Crossing.suggest(town).is_empty())
-		assert(town.needs(yard).is_empty())
+		# The yard goes on with boats, one plank each.
+		assert(town.needs(yard)=={"board":1})
 		var launched: int = town.s.launch_tick
 		var saved := {"version":Saves.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 		assert(disk.valid(saved))
@@ -133,7 +135,8 @@ func _init() -> void:
 		assert(town.retire(last.cell) == "")
 		for j in 1600:
 			town.advance()
-		assert(not town.s.sites.has(last.cell) and town.can_build(last.cell,"yard") != "")
+		# Another yard may follow for boats and ships, but no second Skylark.
+		assert(not town.s.sites.has(last.cell) and town.can_build(last.cell,"yard") == "")
 		assert(town.s.launch_tick == launched)
 		print("Skylark launched on island %d in %.1f s after the light" % [seed_value,(launched-finish)*town.STEP])
 	print("PASS remote expansion, staged shipbuilding, pause and one launch per island")

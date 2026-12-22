@@ -46,6 +46,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 Shipyard records require a stage in the catalog range. A launch requires a completed charter, a tick in the past or present, and a final stage if the yard still exists. Other voyages omit the launch tick.
 
+**Decision · 2026-12-22.** Save version 24 adds `harbours`, `ships` and `next_ship`. [Harbours](../core/harbours.gd) check their own fields: every person and soldier aboard, on a quay or in an expedition appears exactly once, every lane runs over open water, and a harbour never stands off a harbour point.
+
 **Decision · 2026-12-18.** A walking resident, guard or animal may carry an optional `pace`: the time for one plot at the even pace of the saved route. Reject anything but a positive finite number. An older walk without it derives the value from its route at every step, so no migration is needed.
 
 The paving index may only refer to existing road plots. The topology rebuild initializes an empty index for older saves.

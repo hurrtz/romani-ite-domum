@@ -23,6 +23,8 @@ static func rebuild(town) -> void:
 		var b:Dictionary=s.sites[cell]
 		if b.kind=="hall":
 			circle(lit,cell,town.HALL_RADIUS+BEYOND)
+		elif b.kind=="harbour" and not b.closing and (b.ready or b.has("sea")):
+			circle(lit,cell,town.Harbours.REACH+BEYOND)
 		elif b.has("beds"):
 			var guards:int=town.on_watch(cell)
 			if guards:circle(lit,cell,town.Garrison.radius(b.kind,guards)+BEYOND)
@@ -32,6 +34,7 @@ static func rebuild(town) -> void:
 	if Gate.found(s):circle(lit,Gate.at(s),Gate.GLOW)
 	for trip in s.get("patrols",{}).values():
 		if trip.has("at"):circle(exploring,trip.at,SCOUT_REACH if trip.job=="scout" else GEOLOGIST_REACH)
+	for ship in s.get("ships",[]):circle(exploring,ship.at,town.Ships.reach(ship))
 	lit.merge(exploring)
 	if not s.has("sight"):
 		s.sight={}

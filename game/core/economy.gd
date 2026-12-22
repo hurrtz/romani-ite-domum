@@ -23,9 +23,10 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	super.start(world_seed,culture,options,original)
 	dispatch()
 
-# A ferry boat costs two planks at the shipyard (RttR shipwright, boats).
-const BOAT_COST := {"board":2}
-const BOAT_SECONDS := 10.
+# A ferry boat takes one board and 1,355 game frames (RttR shipwright,
+# BLD_WORK_DESC and JobConsts.cpp:46).
+const BOAT_COST := {"board":1}
+const BOAT_SECONDS := 22.6
 
 # Settlers II puts no cap on goods in transit; flags and roads limit them.
 const MANIFEST := 1000
@@ -113,6 +114,8 @@ func total_stock() -> Dictionary:
 	for site in s.sites.values():
 		for good in site.stock:
 			if good in result:result[good] += site.stock[good]
+	if s.get("ships") or s.has("stores"):
+		for good in result:result[good]+=Harbours.afloat(s,good)
 	for person in s.freight.values():
 		if person.aboard and person.good in result:
 			result[person.good] += 1
@@ -204,11 +207,29 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.kind == "yard":
 		if b.has("skiff_for"):return Rowboats.COST
 		if b.has("boat_order"):return BOAT_COST
-		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
+		if b.has("ships"):return Ships.STEP_COST
+		return Book.STAGES[b.stage].needs if on_skylark(b) else BOAT_COST
 	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
 		return serving(b) if Book.RECIPES[b.kind].has("any") else Book.RECIPES[b.kind].needs
 	return {}
+
+# The shipyard that builds the Skylark: the one that has begun, else the
+# first that is not building ships.
+func slip() -> int:
+	var first:=-1
+	var any:=-1
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind!="yard" or b.closing:continue
+		if b.stage>0:return cell
+		if any<0:any=cell
+		if first<0 and not b.has("ships"):first=cell
+	return first if first>=0 else any
+
+func on_skylark(b:Dictionary) -> bool:
+	if not s.ribbon or s.has("launch_tick") or b.has("ships") or b.closing:return false
+	return is_same(s.sites.get(slip()),b)
 
 # The one food the next shift in a mine eats: whatever it holds most of
 # (RttR nobUsual::consumeWares).
@@ -271,6 +292,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 		"workshops":[], "requests":[]
 	}
 	report.moving+=s.get("salvage",{}).get("goods",{}).get(good,0)
+	report.moving+=Harbours.afloat(s,good)
 	for p in s.people.values()+s.mules:report.moving+=p.get("rescued",[]).count(good)
 	for person in s.freight.values():
 		if person.good == good and person.aboard:
@@ -338,8 +360,8 @@ func return_spares() -> void:
 			continue
 		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
-		var required: Dictionary = needs(b)
-		if b.has("skiff_for") and b.stage<Book.STAGES.size():
+		var required: Dictionary = wanted(cell) if b.kind=="yard" else needs(b)
+		if b.has("skiff_for") and on_skylark(b):
 			required=required.duplicate()
 			for material in Book.STAGES[b.stage].needs:
 				required[material]=required.get(material,0)+Book.STAGES[b.stage].needs[material]
@@ -395,6 +417,8 @@ const LARDER:=2
 func wanted(cell:int) -> Dictionary:
 	var b:Dictionary=s.sites[cell]
 	var target:=needs(b)
+	# Boards for the next boats or the next steps of a ship.
+	if b.kind=="yard" and b.ready and not b.has("skiff_for") and not on_skylark(b):return {"board":SHELF}
 	if not b.ready or not target or not Book.RECIPES.has(b.kind):return target
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
 	var any:bool=Book.RECIPES[b.kind].has("any")
@@ -535,6 +559,7 @@ func work_seconds(site: Dictionary) -> float:
 		return Blueprint.seconds(site.kind)
 	if site.has("skiff_for"):return Rowboats.SECONDS
 	if site.has("boat_order"):return BOAT_SECONDS
+	if site.has("ships"):return Ships.STEP_SECONDS
 	if site.has("cutting"):
 		return Granite.times(site.cutting).back()
 	if site.has("hunt"):
@@ -561,8 +586,8 @@ func work_seconds(site: Dictionary) -> float:
 		return 6.0
 	if site.kind == "wharf":
 		return 10.0
-	if site.kind == "yard" and site.stage < Book.STAGES.size():
-		return Book.STAGES[site.stage].seconds
+	if site.kind == "yard":
+		return Book.STAGES[site.stage].seconds if on_skylark(site) else BOAT_SECONDS
 	if not Book.RECIPES.has(site.kind):return 1.
 	return Batches.seconds(site.kind) if not Doorstep.outdoors(site.kind) else float(Book.RECIPES[site.kind].seconds)
 
@@ -754,12 +779,14 @@ func work(cell: int) -> void:
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
+			if b.kind==Harbours.KIND:Harbours.opened(self,cell)
 			Assignments.release(self,b)
 			consume(b, Book.COST[b.kind])
 			b.ready = true
 			b.progress = 0.0
 			Residents.settle(s,cell)
-			if b.kind=="store":Warehouses.register(s)
+			if b.kind in Warehouses.KINDS:Warehouses.register(s)
+			if b.kind==Harbours.KIND:reindex()
 			notice("Town",cell,Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			# Replace the scaffold entrance with this elevation’s actual
 			# sill in the street, stone pavers and outdoor walks.
@@ -810,7 +837,11 @@ func work(cell: int) -> void:
 			if missing(cell).is_empty() and connected(b.skiff_for) and route(cell,b.skiff_for):Rowboats.work(self,b)
 			return
 		# A ferry waiting for a boat comes before the Skylark's next stage.
-		if not b.has("boat_order") and s.get("boats_wanted",false) and b.has("crew"):
+		if b.has("ships"):
+			Ships.work(self,cell)
+			return
+		# As in Settlers II a shipyard goes on building boats.
+		if not b.has("boat_order") and (s.get("boats_wanted",false) or not on_skylark(b)) and b.has("crew"):
 			s.erase("boats_wanted")
 			b.boat_order=b.progress
 			b.progress=0.
@@ -824,7 +855,7 @@ func work(cell: int) -> void:
 				b.stock.boat=b.stock.get("boat",0)+1
 				carry_out(cell)
 			return
-		if b.stage == Book.STAGES.size() or not missing(cell).is_empty():
+		if not missing(cell).is_empty():
 			return
 		b.progress += STEP
 		if b.progress + 0.0001 >= work_seconds(b):
@@ -961,7 +992,7 @@ func advance() -> void:
 		var b: Dictionary=s.sites[cell]
 		if b.has("crew") and b.paused:
 			if b.ready and b.kind=="barracks":Assignments.end_class(self,b)
-			elif not b.ready:Assignments.release(self,b)
+			elif not b.ready and not b.has("sea"):Assignments.release(self,b)
 		# The last step onto the scaffold takes this tick. Turning the
 		# winch starts on the next one, including after a paused job.
 		if not b.ready and b.has("crew") and b.crew.any(func(id):return s.people[id].since==s.tick):
@@ -984,6 +1015,7 @@ func advance() -> void:
 	if s.tick % 5 == 0:
 		dispatch()
 	Warehouses.advance(self)
+	Harbours.advance(self)
 	if s.tick % HZ == 0:
 		for cell in s.traffic:
 			s.traffic[cell] *= 0.96

@@ -238,6 +238,13 @@ func _draw() -> void:
 			elif game.tool in ["road","marker"]:
 				draw_circle(origin, 4, Color("2c4d38b3"))
 				draw_circle(origin, 2.5, Color("e0f6a0d4"))
+	# Harbour points show wherever the land is known, and on the way of a
+	# ship that waits for orders.
+	var bound:Array=sim.Ships.ways(sim,game.skipper.ship(sim),Lens.turn).values() if game.skipper.ship(sim).get("phase")=="ready" else []
+	if planning or bound:
+		for n in sim.Harbours.points(sim.s):
+			if not sim.s.sites.has(n) and (sim.charted(n) or n in bound):
+				SiteMark.anchor(self,mark_position(sim,n)-Vector2(0,17)/game.magnification*float(sim.territory.has(n)),game.magnification,Color("fff3c4") if n in bound else Color("ffd98a"))
 	if game.shipment.key>=0:
 		game.shipment.mark(self,sim)
 	if game.suggested >= 0:

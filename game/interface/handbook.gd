@@ -23,6 +23,7 @@ const TOPICS := [
 	["pennant","Cloth & dyes","A parade in your colours"],
 	["compass","Sea charts","A needle under glass"],
 	["rosette","Island fairs","Invite the four shores"],
+	["boat","Harbours & ships","A colony on the far coast"],
 	["treaty","Five peoples","The peoples of the strait"],
 	["barter","New voyages","Campaign and free play"],
 	["book","Controls","Around the island"]
@@ -122,6 +123,11 @@ const LESSONS := [
 		["pavilion","host","Open your own fair","Choose Fair and build a pavilion. Select it to choose a fair for your own community. Check the supplies and click any good to find its suppliers. A steward and musician host the event."],
 		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Guests bring iron. The first time you host each one, its benefit lasts for the rest of the game."],
 		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
+	],
+	[
+		["harbour","chest","Build a harbour","Harbours stand only on the points marked with an anchor. Choose Plots to see them. A harbour is a storehouse too. It holds the land around it without any guards."],
+		["yard","board","Launch a ship","Build a shipyard near the sea and choose Ships. Ten planks and ten steps make one. The ship finds its own way to a harbour that needs it."],
+		["skylark","compass","Found a colony","Choose Expedition at the harbour. A ship loads planks, stone and a building crew. Pick a course on its card, then found the colony. Ships carry goods between coasts without a road."]
 	]
 ]
 const VOYAGES := [
@@ -139,7 +145,7 @@ const SHORTCUTS := [
 
 static func links(game, page: int) -> Array:
 	if game.front:
-		if page in [0,20]:
+		if page in [0,21]:
 			return [["home","Main menu","menu"],["book","Campaign","campaign"]]
 		return [["home","Main menu","menu"],["chart","Free play","new"]]
 	match page:
@@ -184,8 +190,9 @@ static func links(game, page: int) -> Array:
 			var site: int=game.sim.s.get("fair",{}).get("site",game.sim.of_kind("pavilion"))
 			var visit:="inspect/"+str(site) if site>=0 else "choose/pavilion"
 			return [["host","Find pavilion" if site>=0 else "Build pavilion",visit],["pastry","Bake tarts","chain/pastry"]]
-		19: return [["book","Island charter","charter"],["home","Free play…","new"]]
-		20: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
+		19: return [["boat","Shipyard","choose/yard"],["chest","Harbour","choose/harbour"]]
+		20: return [["book","Island charter","charter"],["home","Free play…","new"]]
+		21: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
 		_: return [["person","Sound and captions","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:
@@ -239,7 +246,7 @@ static func draw(on) -> void:
 			spread(on,Vector2(a,y+146+i*186),culture,entry)
 	elif page == LESSONS.size():
 		peoples(on,Vector2(a,y+146),culture)
-	elif page==20:
+	elif page==21:
 		for i in 3:
 			spread(on,Vector2(a,y+146+i*186),culture,VOYAGES[i])
 	else:

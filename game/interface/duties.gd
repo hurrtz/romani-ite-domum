@@ -194,13 +194,12 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 		if b.kind=="pavilion" and town.Fair.active(town.s,cell).get("stage")=="arriving":return "Welcoming visitors"
 		if b.kind=="stall" and not b.sale.pair:return "Waiting for surplus" if b.sale.good else "Waiting for a listing"
 		if b.kind=="factor" and b.order<0:return "Waiting for an order"
-		if b.kind=="yard" and town.s.has("launch_tick") and not b.has("skiff_for"):return "Launch complete"
 		if b.kind=="inn" and town.s.feast_until>town.s.tick:return "Serving guests"
 		if b.kind in Book.RECIPES and town.rack_full(cell)!="":return "Waiting for pickup"
 		if b.kind=="lookout":return busy(b.kind,i,0)
 		return "Ready to work"
 	var rate: float = town.rate(b.kind) if b.kind in Book.RECIPES else 1.0
 	var stage:int=int(b.get("banquet",false)) if b.kind=="inn" else b.get("stage",0)
-	if b.has("skiff_for"):stage=0
+	if b.kind=="yard":stage=maxi(0,Fleet.Activity.Ships.on_slip(town,b,b.progress)[0])
 	if b.kind=="barracks":stage=int(b.get("weapon")=="longbow")
 	return busy(b.kind,i,Workshop.Batches.sheet(b.kind,minf((b.progress+alpha*town.STEP*rate)/town.work_seconds(b),1.0)),stage)

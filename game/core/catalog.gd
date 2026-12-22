@@ -68,7 +68,7 @@ const NAMES := {
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joinery",
 	"stall":"Exchange",
 	"factor":"Trading house",
-	"store":"Storehouse",
+	"store":"Storehouse","harbour":"Harbour",
 	"quartermaster":"Quartermaster",
 	"court":"Courtyard house", "terrace":"Terraced homes",
 	"joiner":"Cabinet shop", "saddler":"Saddlery",
@@ -94,7 +94,7 @@ const NAMES := {
 	"chartroom":"Chart room", "pastryshop":"Pastry shop", "pavilion":"Fair pavilion"
 }
 const GROUPS := {
-	"Village": ["well","store","stall","wharf","light","yard"],
+	"Village": ["well","store","stall","harbour","yard","wharf","light"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","butcher","pastryshop"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","saddler","market","factor"],
@@ -141,6 +141,7 @@ const DESCRIPTIONS := {
 	"stall":"Sells pairs of goods above a chosen reserve at the Hall.",
 	"factor":"Packs special orders for merchants abroad.",
 	"store":"A second Hall for goods and people, without land.",
+	"harbour":"A storehouse on a harbour point. Its ships trade with other harbours and found colonies.",
 	"quartermaster":"Packs meat, bread and ale into ten provisions.",
 	"court":"Medium home for 10 residents. Two families share a yard.",
 	"terrace":"Large home for 20 residents in three households.",
@@ -174,7 +175,7 @@ const DESCRIPTIONS := {
 	"fort":"Six guards. The first claims a radius of 10 plots.",
 	"citadel":"Nine guards. The first claims a radius of 11 plots.",
 	"light": "Lights the way home for the island fleet.",
-	"yard": "Builds ferry boats, light rowing boats and the Skylark on a coast within eight points.",
+	"yard": "Builds boats or ships on a coast within eight points of its flag.",
 	"well":"Draws water for people, workshops and livestock.",
 	"brew":"Cooks grain and water into golden ale.",
 	"ranch":"Raises cattle on grain and water for the butcher.",
@@ -230,7 +231,7 @@ const COST := {
 	"pavilion":{"board":7,"stone":6,"cloth":3,"glass":2},
 	"stall":{"board":2,"stone":1},
 	"factor":{"board":5,"stone":3,"cloth":2},
-	"store":{"board":4,"stone":3},
+	"store":{"board":4,"stone":3}, "harbour":{"board":4,"stone":6},
 	"quartermaster":{"board":5,"stone":4,"iron":1},
 	"court":{"board":4,"stone":3},
 	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},

@@ -253,7 +253,7 @@ static func recall(town, p: Dictionary) -> void:
 	var from: int = p.site
 	var goal:int=p.home
 	var Warehouses=town.Warehouses
-	if p.get("tool","") and p.get("duty") in ["shop","build","field","recovery"]:
+	if p.get("tool","") and p.get("duty") in ["shop","build","field","recovery","voyage"]:
 		if p.phase=="out" and G.hub(s,p.path.front()):goal=p.path.front()
 		elif p.duty=="recovery" and p.phase=="ready":goal=town.nearest_hall(p.site)
 		else:goal=Warehouses.lodge(town,p.site,Warehouses.key_of(p))

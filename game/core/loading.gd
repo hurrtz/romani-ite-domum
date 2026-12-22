@@ -13,10 +13,11 @@ const UNHOOK:=.75
 const STRIKE:=.5625
 const SAW:=1.5
 
-static func trips(b:Dictionary) -> int:
-	if b.kind!="yard":return 1
+# A ship's step and a boat take a single run of planks.
+static func trips(b:Dictionary,stage:=0) -> int:
+	if b.kind!="yard" or b.has("ships"):return 1
 	if b.has("skiff_for"):return 2
-	return maxi(1,3-b.stage)
+	return maxi(1,3-stage) if stage>=0 else 1
 
 static func travel(phase:float) -> float:
 	return smoothstep(0.,ARRIVE,phase)-smoothstep(DEPART,1.,phase)

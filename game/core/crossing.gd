@@ -8,7 +8,7 @@ const Lots = preload("building_sites.gd")
 static func suggest(town) -> Dictionary:
 	if not town.s.ribbon or town.s.has("launch_tick"):
 		return {}
-	var yard: int = town.of_kind("yard")
+	var yard: int = town.slip()
 	if yard >= 0:
 		return {"kind":"yard", "cell":yard, "placed":true}
 	var clear := {}

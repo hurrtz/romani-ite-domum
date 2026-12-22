@@ -41,6 +41,9 @@ func _init() -> void:
 					if expected.has(n):expected[n]=""
 			for street in Sim.STREETS:
 				for p in street:expected[G.at(p[0],p[1])]=""
+			for cell in town.s.harbours:
+				for step in [0]+G.FAN+G.RING:
+					if expected.get(cell+step)=="tree":expected[cell+step]=""
 			assert(town.s.land==town.rival.s.land and town.s.land==expected)
 			assert(G.Options.scale_of(town.s)>1. if not compact else G.Options.scale_of(town.s)==1.)
 			var data:={"version":Saves.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":.75}

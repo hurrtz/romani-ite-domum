@@ -23,6 +23,21 @@ static func rect(pos:Vector2,category:int,zoom:float,card:=false) -> Rect2:
 	var centre:=pos if card else pos-Vector2(0,size.y*.5+2.5/zoom)
 	return Rect2((centre-size*.5).round(),size)
 
+# A harbour point shows an anchor.
+const ANCHOR:=["....###....","....#.#....","....###....",".#########.",".....#.....",".....#.....",".....#.....",
+	"#....#....#","##...#...##",".##..#..##.","..#######..","....###...."]
+
+static func anchor(on:CanvasItem,pos:Vector2,zoom:float,tone:=Color("ffe6a4")) -> void:
+	var grain:=(2. if zoom>=2. else 1.5)/zoom
+	var centre:=pos-Vector2(0,17./zoom)
+	on.draw_circle(centre,17./zoom,Color("1c1520"))
+	on.draw_circle(centre,15.5/zoom,Color("17455c"))
+	on.draw_arc(centre,15./zoom,0.,TAU,32,tone,1.2/zoom,true)
+	var corner:=centre-Vector2(ANCHOR[0].length(),ANCHOR.size())*grain*.5
+	for y in ANCHOR.size():
+		for x in ANCHOR[y].length():
+			if ANCHOR[y][x]=="#":on.draw_rect(Rect2(corner+Vector2(x,y)*grain,Vector2(grain,grain)),tone)
+
 static func draw(on:CanvasItem,pos:Vector2,category:int,zoom:float,card:=false) -> void:
 	var box:=rect(pos,category,zoom,card)
 	if not card:

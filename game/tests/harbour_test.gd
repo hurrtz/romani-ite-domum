@@ -18,6 +18,16 @@ static func middle(sim, west: int, east: int) -> int:
 			if sim.flag_issue(cell)=="":return cell
 	return -1
 
+# The street nearest to the Hall that can take a flag in its middle:
+# that point and the two ends.
+func street(sim) -> Array:
+	var best:=[]
+	for p in sim.s.carriers:
+		var spot:=middle(sim,p.line.front(),p.line.back())
+		if spot>=0 and (not best or Town.G.hops(spot,Town.G.HOME)<Town.G.hops(best[0],Town.G.HOME)):
+			best=[spot,p.line.front(),p.line.back()]
+	return best
+
 func _init() -> void:
 	var sim := Town.new()
 	# Settlers II spacing: the whole plan needs the large island.
@@ -30,21 +40,19 @@ func _init() -> void:
 	var s := sim.s
 	# Settlers II keeps a point between two flags, so the street needs four
 	# edges. Take the one nearest to the Hall.
-	var junction:=-1
-	var west:=-1
-	var east:=-1
-	for p in s.carriers:
-		var spot:=middle(sim,p.line.front(),p.line.back())
-		if spot>=0 and (junction<0 or Town.G.hops(spot,Town.G.HOME)<Town.G.hops(junction,Town.G.HOME)):
-			junction=spot
-			west=p.line.front()
-			east=p.line.back()
+	var place:=street(sim)
+	assert(place)
+	var junction:int=place[0]
+	var west:int=place[1]
+	var east:int=place[2]
 	assert(junction>=0 and s.markers.has_all([west,east]))
 	for tick in 108000:
 		sim.advance()
 		if tick%10!=0:
 			continue
-		Plan.expand(sim)
+		# Lay an opened street again before anything else is built, or a new
+		# road may take the only way out of its flag.
+		if s.roads.has(junction):Plan.expand(sim)
 		if s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
 			stage += 1
 		if s.ribbon and sim.of_kind("yard")<0:
@@ -68,6 +76,14 @@ func _init() -> void:
 			assert(junction>=0)
 			changes+=1
 		elif tick%520==0 and not sim.closing:
+			if s.markers.has(junction) and sim.Roadworks.doors(s,junction):
+				# A new building has its door at this flag and would block
+				# the way without it. Move on to another street.
+				place=street(sim)
+				assert(place)
+				junction=place[0]
+				west=place[1]
+				east=place[2]
 			if s.markers.has(junction):
 				# A party may be using the road or the household of its
 				# scout. Obey the closure guard and retry next round.

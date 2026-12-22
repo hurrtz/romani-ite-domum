@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Ships=preload("../core/ships.gd")
 const Lens=preload("lens.gd")
 
 const Ferries=preload("ferries.gd")
@@ -270,6 +271,9 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 		if Residents.Trades.Plans.grading(b):
 			var time:float=b.progress+(0. if b.paused or b.closing else alpha/preload("../core/calendar.gd").HZ)
 			return Lens.pos(p.site)+Relief.surveyor(time,b.facing,Lens.turn).foot
+	if p.phase=="ready" and p.get("duty")=="voyage":
+		var ship:=Ships.carrier(s,p.id)
+		return Lens.pos(Ships.whereabouts(ship) if ship else p.site)
 	if p.phase=="ready" and p.get("duty")=="field":return Lens.from_map(Patrol.motion(s,s.patrols[p.site],alpha))
 	if p.path.is_empty(): return Lens.pos(p.site)+stop(s,p,p.site)
 	var u:=Residents.distance(s,p,alpha,Residents.PACE)
@@ -295,7 +299,7 @@ static func figure(p:Dictionary) -> int:
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
 
 static func character(p:Dictionary) -> int:
-	if p.duty=="move":return figure(p)
+	if p.duty in ["move","voyage"]:return figure(p)
 	if p.duty!="flag" and (p.tool or p.role in Residents.Trades.HELPERS):
 		return wears(p.kind,p.seat,team(p))
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]

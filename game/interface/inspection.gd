@@ -8,6 +8,7 @@ const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
 const Watch = preload("../core/garrison.gd")
 const Storage = preload("storage.gd")
+const Quay = preload("quay.gd")
 const Pen = preload("../view/brush.gd")
 
 static func grove(sim, cell: int) -> Dictionary:
@@ -38,7 +39,8 @@ static func foresters(on, sim, cell: int, p: Vector2) -> void:
 static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
 	if G.hub(sim.s,cell):
-		return "%d helpers  ·  %d goods on the move" % [sim.Residents.helpers(sim.s,cell),sim.s.freight.size()]
+		var idle:int=sim.Residents.helpers(sim.s,cell)
+		return "%d %s  ·  %d goods on the move" % [idle,"helper" if idle==1 else "helpers",sim.s.freight.size()]
 	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" :
 		return sim.status(cell)
 	if b.ready and (b.kind=="catapult" or b.kind in Book.RECIPES and sim.rack_full(cell)):
@@ -86,9 +88,8 @@ static func details(sim, cell: int) -> String:
 		"market": return sim.contract().name + "   ·   "+Book.label(sim.contract().bring)
 		"inn": return "Order   ·   %s for %d s   ·   %d served" % [sim.menu(b).name,sim.menu(b).seconds,b.output]
 		"wharf": return sim.order().name + "   ·   "+Book.label(sim.order().bring)
-		"yard":
-			if b.has("skiff_for"):return "Light rowing boat · 2 logs and 4 planks"
-			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
+		"yard":return Quay.progress(sim,b)
+		"harbour":return Quay.details(sim,cell)
 		"hall": return "%d residents   ·   %d deliveries" % [sim.population(),sim.s.deliveries]
 		"store":
 			var goods:=0
@@ -145,12 +146,11 @@ static func progress(sim, b: Dictionary) -> float:
 		"court","terrace": return float(sim.servings(b,sim.s.tick))/Book.HOMES[b.kind]
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
-			if sim.s.has("launch_tick") and not b.has("skiff_for"):
-				return 1.0
+			if b.has("ships"):return sim.Ships.built(b)
 		"inn":
 			if sim.s.feast_until > sim.s.tick:
 				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
-		"hall","store": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
+		"hall","store","harbour": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
 		"catapult":
 			return 1.-b.engine.left/float(sim.Catapult.RELOAD) if b.has("engine") and b.engine.phase=="wait" else -1.
 		"lookout": return 1.0 if sim.Assignments.ready(b) else -1.
@@ -421,6 +421,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 			on.button(Rect2(p+Vector2(0,112),Vector2(326,40)),"Open Council","council",false,"","treaty")
 
 	if b.kind=="yard" and b.ready and not b.closing and not on.game.watching:
+		Quay.slip(on,cell,p+Vector2(0,72))
+	if b.kind=="yard" and b.ready and not b.closing and not on.game.watching and not b.has("ships"):
 		var ordering:bool=b.has("skiff_for")
 		var hint:="Keep the materials and resume the ship" if ordering else "Nearest connected hut · 2 logs and 4 planks · 20% more trips"
 		on.button(Rect2(p+Vector2(0,116),Vector2(326,39)),"Cancel rowing boat" if ordering else "Build light rowing boat","rowboat",ordering,hint,"board",15)
@@ -474,7 +476,11 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			on.button(row,"Restore landmark benefit" if b.paused else "Suspend landmark benefit","hold",b.paused)
 		elif b.ready and b.kind=="forester":
 			on.button(row,"Resume planting" if b.paused else "Pause planting","hold",b.paused)
-		elif b.ready and (b.kind == "light" or (b.kind == "yard" and sim.s.has("launch_tick") and not b.has("skiff_for"))):
+		elif b.ready and b.kind=="harbour":
+			Quay.controls(on,cell,p)
+			on.button(Rect2(p+Vector2(0,86),Vector2(326,38)),"Return to previous view" if game.close_up else "Watch up close","watch",game.close_up,"Focus on this workplace and see through obstructions")
+			return
+		elif b.ready and b.kind=="light":
 			var sailed: bool = sim.s.has("launch_tick")
 			on.button(row,"Voyage record" if sailed else "Island charter","crossing" if sailed else "charter")
 		else:

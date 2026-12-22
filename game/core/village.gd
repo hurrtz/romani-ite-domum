@@ -15,6 +15,8 @@ const PackTrains = preload("pack_trains.gd")
 const Residents = preload("residents.gd")
 const Hiring = preload("hiring.gd")
 const Warehouses = preload("warehouses.gd")
+const Harbours = preload("harbours.gd")
+const Ships = Harbours.Ships
 const Trades = preload("trades.gd")
 const Fair = preload("fair.gd")
 const Surplus = preload("surplus.gd")
@@ -67,6 +69,7 @@ var footpaths := {}
 var revision := 0
 var notices := []
 var veins:={}
+var sea_chart:=PackedByteArray()
 var exploring:={}
 var sight_revision:=0
 var revealed:=false
@@ -84,6 +87,7 @@ func update_sight() -> void:
 func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool, grouped: bool) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
 	revealed=false
+	sea_chart=PackedByteArray()
 	s = {
 		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original,grouped), "stumps": {}, "regrowth": {}, "fields": {}, "fish": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
@@ -126,6 +130,7 @@ func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bo
 	s.mission={}
 	reindex()
 	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
+	Harbours.start(s)
 	Wildlife.start(s)
 	reindex()
 
@@ -168,6 +173,7 @@ func start(world_seed := 144, culture := 0, options := Options.STANDARD, origina
 	s.mission={}
 	reindex()
 	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
+	Harbours.start(s)
 	Wildlife.start(s)
 	reindex()
 
@@ -213,7 +219,7 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		Garrison.prepare(s.sites[cell])
 	if s.has("people"):
 		Residents.settle(s,cell)
-	if kind=="store" and ready:Warehouses.register(s)
+	if kind in Warehouses.KINDS and ready:Warehouses.register(s)
 
 func reindex() -> void:
 	Warehouses.register(s)
@@ -283,11 +289,26 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 func hall_reach(hall:int) -> int:
 	return int(HALL_RADIUS) if hall==G.HOME else LANDING_RADIUS
 
+# Where ships can sail. The coast never changes.
+func waters() -> PackedByteArray:
+	if not sea_chart:sea_chart=Harbours.sea(s)
+	return sea_chart
+
+# A harbour holds the land around it, as a Hall does. A site founded from
+# the sea holds it from the first day.
+func havens() -> Array:
+	return s.sites.keys().filter(func(cell):
+		var b:Dictionary=s.sites[cell]
+		return b.kind==Harbours.KIND and not b.closing and (b.ready or b.has("sea")))
+
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
 	for hall in G.halls(s):
 		for cell in G.within(hall,hall_reach(hall)):
 			if s.land.has(cell):land[cell]=true
+	for cell in havens():
+		for n in G.within(cell,Harbours.REACH):
+			if s.land.has(n):land[n]=true
 	for cell in s.sites:
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
@@ -339,8 +360,9 @@ func reserve(good:String,cell:=-1) -> int:
 		if cell<0 or Warehouses.reachable(self,cell,hub):total+=available(hub,good)
 	return total
 
+# A colony brings everything along and needs no road until it stands.
 func connected(cell: int) -> bool:
-	return Entrances.connected(s,linked,cell)
+	return s.sites.get(cell,{}).has("sea") or Entrances.connected(s,linked,cell)
 
 func front(cell: int) -> int:
 	return Entrances.front(s,cell)
@@ -485,13 +507,6 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if kind in Book.CIVIC:
 		if Book.CIVIC[kind].shore!=s.culture:return "This landmark belongs to another community"
 		if count(kind,false):return "This landmark already has a site"
-	if kind == "yard":
-		if not s.ribbon:
-			return "Complete the charter to unlock the shipyard"
-		if s.has("launch_tick"):
-			return "The Skylark has already launched"
-		if count("yard",false):
-			return "There is already a shipyard"
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):
@@ -510,6 +525,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "The old gate stands here"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
+	if kind==Harbours.KIND and cell not in Harbours.points(s):return "Choose a harbour point on the coast"
 	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
 	# As in Settlers II any mine may stand on any mountain point; a mine
 	# without ore within reach idles (BQCalculator.h:66-67).

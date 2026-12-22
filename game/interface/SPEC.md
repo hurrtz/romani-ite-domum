@@ -61,7 +61,7 @@ Open Council with E or click a discovered landmark. Each rumour gives a bearing.
 
 ## Island handbook
 
-Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. The 22 chapters cover construction, transport, work crews, food, trades, metalwork, the watch, Council, shipping, the harvest, allied villages, woodland, terraces, food preservation, merchant orders, books, dyes, sea charts, fairs, the four peoples, voyages and controls. Link directly to production maps for meals, cider, furniture, glass, provisions and oil. From Merchant orders, allow a player to pick a storehouse or a trading house site. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.
+Open **How to play** from the menu, press F1 or ? or click ? on the toolbar. The 23 chapters cover construction, transport, work crews, food, trades, metalwork, the watch, Council, shipping, the harvest, allied villages, woodland, terraces, food preservation, merchant orders, books, dyes, sea charts, fairs, harbours, the five peoples, voyages and controls. Link directly to production maps for meals, cider, furniture, glass, provisions and oil. From Merchant orders, allow a player to pick a storehouse or a trading house site. Browse with tabs or left and right arrows. Pause the simulation throughout. The first page offers the next charter building or the optional voyage. While visiting, explain which actions are available and offer a way home.
 
 ## Inspecting a work site
 
@@ -101,7 +101,7 @@ From Council or the map, open a joined village. See how the village joined, its 
 
 **Decision · 2026-12-17.** Mark game in reach when placing a hunter’s hut. Show the area a hunter can walk, the nearby animal count, the current animal and both racks. From the hut or the ledger, inspect all sources for hides. Keep the chosen source when switching between supply and the production map. A different view never reroutes deliveries. See the [walkthrough](gamekeeper_test.gd) and Woodland in the [handbook](handbook.gd).
 
-**Decision · 2026-12-22.** The panel of a storehouse shows its shelves like the Hall's. **What comes and goes** opens the [settings of this store](storage.gd), for a Hall as well: pick Collect, Send out or Refuse, then click the [goods or people](stores_test.gd) it holds for. A green arrow goes in, a gold arrow goes out and a red bar refuses. One button sets the rule for everything on the page, or clears it if everything has it. Next store walks through all Halls and storehouses. Keep the visiting town read-only.
+**Decision · 2026-12-22.** The panel of a storehouse shows its shelves like the Hall's. **What comes and goes** opens the [settings of this store](storage.gd), for a Hall and a harbour as well: pick Collect, Send out or Refuse, then click the [goods or people](stores_test.gd) it holds for. A green arrow goes in, a gold arrow goes out and a red bar refuses. One button sets the rule for everything on the page, or clears it if everything has it. Next store walks through all Halls and storehouses. Keep the visiting town read-only.
 
 At a full hunter’s rack, link to the exchange or plan one. Choose a good, then choose the number of uncommitted units to keep at the Hall. Show live free counts, a quote for a pair and the minimum needed. Editing the draft leaves deliveries and work untouched. Applying changed terms or stopping sales returns unused goods through normal deliveries. An exchange may pause work. Its trade always follows village orders. See [sale controls](selling_test.gd).
 
@@ -172,6 +172,16 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 ## Boatbuilding
 
 **Decision · 2026-12-20.** Order from a specific fishing hut or let the shipyard choose the nearest eligible one. Name the cost and benefit, indicate the order on both panels, and allow cancellation at the yard.
+
+**Decision · 2026-12-22.** The shipyard's panel offers [Boats or Ships](quay.gd) and shows the step of the ship on the slip.
+
+## Harbours and ships
+
+**Decision · 2026-12-22.** The panel of a [harbour](quay.gd) shows its shelves and offers **Expedition** and **Exploration**. While one is in preparation its line says what has arrived and the button cancels it. A ship that waits for orders replaces both buttons with **Give orders**.
+
+Click a ship to open [its card](skipper.gd): name, task, harbours and hold. The view follows it. With an expedition on board the card has the six arrows of the Settlers II window. An arrow without a free harbour point is dark. **Found colony** is offered where the ship lies at a free point, **Sail home** everywhere else than at home. The arrows point the way on the screen, also after the island has been turned.
+
+Harbour points show an [anchor](../view/site_mark.gd) with the plots, wherever the land is known, and as goals of a ship that waits for orders. Ships at the same mooring lie at anchor beside each other. Check [all of it](harbour_panel_test.gd).
 
 ## Plot visibility
 

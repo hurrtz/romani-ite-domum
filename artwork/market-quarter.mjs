@@ -1,5 +1,6 @@
 import {street} from './street.mjs'
 import {torch} from './garrison.mjs'
+import {shores} from './identity.mjs'
 
 // Preserve the numbered frames used by existing saves and work yards.
 // Each sill lies at (24,12) on the street. Measure in source pixels,
@@ -99,6 +100,14 @@ const stalls=[
     row(169,188,8,26,[eaves[3],[19,110,58,63,132,99,100,154]],{lanterns:[[137,155],[218,111]]})
   ]]
 ]
+
+// The harbour is the storehouse on a quay. Its measures all come from
+// measures.json; only the lot radius is shared.
+export function quayside(s,id,n,turf,window,smoke,pennant){
+  const place=street(s,n,turf,window,smoke,pennant,'market-quarter')
+  const home=place(id,'harbour',[324,288],58,shores.map(()=>({})))
+  if(!home.lanterns?.length)torch(s.frame(id),home,window)
+}
 
 export function quarter(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'market-quarter')

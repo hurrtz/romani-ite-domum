@@ -8,6 +8,7 @@ import {Ramparts} from './rampart.mjs'
 import {aprons} from './aprons.mjs'
 import {guilds} from './guilds.mjs'
 import {metals,machines} from './metals.mjs'
+import {quayside} from './market-quarter.mjs'
 import {woodtrades,forges} from './woodtrades.mjs'
 import {watch,targets,decks,castles} from './garrison.mjs'
 import {villagePlots} from './street.mjs'
@@ -41,7 +42,8 @@ const layouts = banks.map(bank=>'houses'+bank)
 const firstShop = 66
 const firstArmoury = firstShop+businesses.length
 const firstMonument = firstArmoury+frontierNames.length
-// The coal, gold and granite mines open a further row (2026-12-22).
+// The coal, gold and granite mines and the harbour open a further row
+// (2026-12-22).
 const firstPit = firstMonument+2
 const stride = firstPit+13
 const columns = 13
@@ -292,12 +294,13 @@ woodtrades(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),
 frontier(s,firstArmoury,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 monuments(s,firstMonument,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 metals(s,firstPit,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
+quayside(s,firstPit+3,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 }
 const ramparts=new Ramparts()
 // The salting house and the cooperage are gone (2026-12-22). The catapult
 // has the first of their places. The other stays empty so that no building
 // after it changes its number.
-const retired=[51,...Array.from({length:stride-firstPit-3},(_,i)=>firstPit+3+i)]
+const retired=[51,...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
   heritage=kin(culture)

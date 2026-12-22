@@ -118,6 +118,7 @@ static func start(town, port: int, chosen: int) -> void:
 			s.land[cell]=""
 		town.refresh_land()
 	if port<2:
+		town.Harbours.start(s)
 		town.Wildlife.start(s)
 		return
 	var sites := []
@@ -162,6 +163,7 @@ static func start(town, port: int, chosen: int) -> void:
 	for good in chapter.gift:
 		hold[good] = hold.get(good,0)+chapter.gift[good]
 	town.Entrances.survey(s)
+	town.Harbours.start(s)
 	town.Wildlife.start(s)
 	town.reindex()
 	for cell in s.sites:

@@ -9,8 +9,9 @@ const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier"
 	"forester","hunter","catapult","","saddler","joiner","fitter","glassworks",
 	"sandpit","olive","oil","store","terrace","factor","picket","quartermaster","stall","court"]
 const CIVIC_SLOTS := ["civic_1","civic_2"]
-# The coal, gold and granite mines came last; the rest of their row is free.
-const PITS := ["coalpit","goldpit","granitepit","","","","","","","","","",""]
+# The coal, gold and granite mines and the harbour came last; the rest of
+# their row is free.
+const PITS := ["coalpit","goldpit","granitepit","harbour","","","","","","","","",""]
 const TYPES = TOWN + Measurements.DISTRICT + Measurements.FRONTIER + CIVIC_SLOTS + PITS
 
 # The four corners of a plot, just inside the boundary. A route from

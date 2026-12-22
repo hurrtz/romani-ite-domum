@@ -98,7 +98,7 @@ static func present(s:Dictionary,cell:int) -> Array:
 static func roster(s: Dictionary, cell: int, include_travellers := false) -> Array:
 	var people := []
 	for g in s.guards:
-		if g.station == cell and not g.has("replacing") and (include_travellers or g.path.is_empty()):
+		if g.station == cell and not g.has("replacing") and not g.has("sea") and (include_travellers or g.path.is_empty()):
 			people.append(g)
 	return people
 
@@ -458,7 +458,7 @@ static func advance(town) -> void:
 		assign(town)
 
 static func warehouse(s:Dictionary,cell) -> bool:
-	return cell is int and s.sites.get(cell,{}).get("kind") in ["hall","store"]
+	return cell is int and s.sites.get(cell,{}).get("kind") in ["hall","store","harbour"]
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("guards") is Array or s.guards.size() < 4:

@@ -16,6 +16,7 @@ const Relief=preload("../core/relief.gd")
 const Assembly = preload("../core/assembly.gd")
 const Berths = preload("../core/berths.gd")
 const Load = preload("../core/loading.gd")
+const Ships = preload("../core/ships.gd")
 const Wood = preload("../core/woodland.gd")
 const CLIPS := {
 	"bees":preload("work/bees.wav"),"honey":preload("work/honey.wav"),
@@ -200,10 +201,10 @@ static func builders(kind: String, old: float, progress: float) -> String:
 # landing of a whole load. Give the landing priority. The stage clock
 # repeats for each run of the same trolley.
 static func waterfront(town,b:Dictionary,old:float) -> String:
-	var stage:int=0 if b.has("skiff_for") else b.get("stage",0)
+	var stage:int=maxi(0,Ships.on_slip(town,b,b.progress)[0]) if b.kind=="yard" else 0
 	var building:bool=b.kind=="yard" and stage<2
 	var lots:int=2 if building else town.needs(b).size()
-	var lap:float=town.work_seconds(b)/Load.trips(b)
+	var lap:float=town.work_seconds(b)/Load.trips(b,stage)
 	for slot in lots:
 		if crossed(old,b.progress,Load.mark(slot,lots,Load.LAND)*lap,lap):
 			if not building:return "flag"

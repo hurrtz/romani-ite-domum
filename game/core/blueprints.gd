@@ -24,7 +24,7 @@ const PLANS := {
 	"chartroom":[6,4], "pastryshop":[3,2], "pavilion":[7,5],
 	"stall":[3,1],
 	"factor":[5,3],
-	"store":[4,2],
+	"store":[4,2], "harbour":[6,3],
 	"quartermaster":[5,3],
 	"court":[4,2], "terrace":[6,4],
 	"joiner":[4,2], "saddler":[3,2],
@@ -67,6 +67,7 @@ const MEDIUM_KINDS := [
 	"orchard","olive","saltern"]                                # gardens and pans as broad as a workshop
 const LARGE_KINDS := [
 	"citadel",                                                  # fortress
+	"harbour",                                                  # harbour building (castle beside the sea)
 	"farm","ranch","stable","kiln",                             # farm, pig farm, donkey breeder, charburner
 	"dairy","fold","terrace"]
 

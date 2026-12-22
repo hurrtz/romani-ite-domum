@@ -231,6 +231,10 @@ Give each of the 14 new products a silhouette that can be read on a flag. Keep t
 
 Keep each [winter roof](winter.mjs) anchored to the previous building grid so that making room for the Hall does not move the snow on a neighbouring cottage. Use the local origin for landmarks. [Check](../game/view/hall_test.gd) the outline against the actual game at play scale, click high and low on the structure and inspect the open doorway, reverse view, lights and winter roof.
 
+## Harbours by the sea
+
+**Decision · 2026-12-22.** A [harbour](market-quarter.mjs) is the storehouse of its people on a stone quay, with the crane of its shipyard, two mooring posts and an anchor. Compose it from the existing pictures and draw only the quay, so that the store stays recognisable. Its measures are those of the storehouse, moved with it. Ships on the water are the Skylark under full sail.
+
 ## The first street
 
 **Decision · 2026-12-17.** Use the [32 original village drawings](village/manifest.json) for the cottages, terraces, lodge, forester, stonecutters, wheat farm, sawmill and fishing hut. Match each to the cottage palette of its community. Preserve a clear increase in both width and height from the cottage through the courtyard house and terrace to the Hall. [Test the hierarchy](../game/view/village_test.gd) in every direction.

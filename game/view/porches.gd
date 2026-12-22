@@ -62,9 +62,9 @@ static func store(on, b: Dictionary, p: Vector2) -> void:
 	for i in shown.size():
 		Pen.parcel(on,shown[i],p+Vector2(12+(i%4)*13,19-floori(i/4.0)*11))
 
-# Each lookout has a brass eyepiece just behind the upper rail. The
+# Each people has a lookout with a brass eyepiece just behind the upper rail. The
 # scout and the glass share the reflection of the building below them.
-const EYE := [Vector2(16.5,-76),Vector2(13.5,-70.5),Vector2(15,-75),Vector2(17,-57.5)]
+const EYE := [Vector2(16.5,-76),Vector2(13.5,-70.5),Vector2(15,-75),Vector2(17,-57.5),Vector2(17,-77)]
 static func observe(on,cell:int,b:Dictionary,p:Vector2) -> void:
 	var n:int=on.model.s.culture
 	var side:=Lens.side(b.facing)

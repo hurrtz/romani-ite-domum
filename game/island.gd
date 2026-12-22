@@ -11,6 +11,8 @@ const Workforce = preload("interface/workforce.gd")
 const Priorities = preload("interface/priorities.gd")
 const Statistics = preload("interface/statistics.gd")
 const Shipment = preload("interface/shipment.gd")
+const Skipper = preload("interface/skipper.gd")
+const Quay = preload("interface/quay.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
 const Welcome = preload("interface/welcome.gd")
@@ -41,6 +43,7 @@ var inquiry := Inquiries.new()
 var workforce := Workforce.new()
 var census:=Census.new()
 var shipment := Shipment.new()
+var skipper := Skipper.new()
 var council := Orders.new()
 var chart := Chart.new()
 var recipes := Recipes.new()
@@ -410,6 +413,8 @@ func _process(delta: float) -> void:
 			pan(move.limit_length() * (600.0 * delta / magnification))
 	if shipment.key>=0:
 		shipment.refresh(self,delta)
+	if skipper.id>=0:
+		skipper.refresh(self,delta)
 	if council.following and (sim.s.mission.is_empty() or watching):
 		council.following = false
 	if council.following:
@@ -476,11 +481,13 @@ func tell(text: String) -> void:
 
 func release_camera() -> void:
 	shipment.clear()
+	skipper.following=false
 	council.following = false
 	close_up = false
 
 func reset_tools() -> void:
 	release_camera()
+	skipper.clear()
 	workforce.clear()
 	palette = false
 	chosen_plot = -1
@@ -526,7 +533,7 @@ func cancel(menu_if_idle := false) -> void:
 		council.following = false
 	elif workforce.site>=0:
 		workforce.toggle(self)
-	elif palette or not idle() or selected >= 0 or shipment.key>=0:
+	elif palette or not idle() or selected >= 0 or shipment.key>=0 or skipper.id>=0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -636,6 +643,15 @@ func pick(point: Vector2) -> int:
 	# the pointer, forecast and eventual link at that same vertex.
 	return road_stop(ground) if tool=="road" else ground
 
+# A click on a ship opens its card.
+func hail(point:Vector2) -> bool:
+	if not idle() or palette:return false
+	var ship:=Skipper.Shipping.at(shown(),world.to_local(point),accumulator/Sim.STEP)
+	if ship<0:return false
+	sound.cue("touch")
+	act("ship/"+str(ship))
+	return true
+
 func read_only() -> bool:
 	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
 
@@ -647,7 +663,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -684,6 +700,8 @@ func act(command: String) -> void:
 				modal=""
 				if not speed:set_speed(last_speed)
 		"parcel": shipment.open(self,int(arg))
+		"ship","followship","course","colony","homeward":skipper.handle(self,parts[0],arg)
+		"prepare","standdown","slipmode":Quay.handle(self,parts[0],arg)
 		"census","equipment": census.open(self,parts[0],arg)
 		"roll","people","drawer","kit","orderkit": census.act(self,parts[0],arg)
 		"logbook","arrival","gate","gateview","task","nextchapter": Logbook.handle(self,parts[0],arg)
@@ -1277,7 +1295,7 @@ func mouse_button(event: InputEventMouseButton) -> void:
 				if current != "block":
 					sound.cue("touch")
 				act(current)
-			elif pressed and modal == "":
+			elif pressed and modal == "" and not hail(event.position):
 				world_click(pick(event.position), event.shift_pressed)
 		pressed = false
 		dragging = false

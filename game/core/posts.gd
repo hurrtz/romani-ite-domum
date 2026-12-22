@@ -139,7 +139,7 @@ static func hire(town, lane: Dictionary) -> void:
 	lane.crew=[id]
 
 static func warehouse(s:Dictionary,cell:int) -> bool:
-	return s.sites.get(cell,{}).get("kind") in ["hall","store"]
+	return s.sites.get(cell,{}).get("kind") in ["hall","store","harbour"]
 
 static func staff(town) -> void:
 	var s: Dictionary=town.s

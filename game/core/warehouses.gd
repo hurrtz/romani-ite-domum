@@ -25,6 +25,8 @@ const SOLDIER:=JOB+Trades.WATCH
 # Donkeys are a good on the shelf and an animal in the stable. One setting
 # rules both.
 const DONKEY:="mule"
+# A harbour is a storehouse with ships (nobHarborBuilding.cpp).
+const KINDS:=["store","harbour"]
 
 # What people of this trade are called in the settings.
 static func key_of(p:Dictionary) -> String:
@@ -51,7 +53,7 @@ static func stores(s:Dictionary) -> Array:
 	var result:=[]
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
-		if b.kind=="store" and b.ready and not b.closing:result.append(cell)
+		if b.kind in KINDS and b.ready and not b.closing:result.append(cell)
 	return result
 
 static func register(s:Dictionary) -> void:
@@ -89,7 +91,7 @@ static func put(b:Dictionary,key:String,state:int) -> void:
 
 static func valid(b:Dictionary) -> bool:
 	if not b.has("rules"):return true
-	if b.kind not in ["hall","store"] or not b.get("ready",false) or not b.rules is Dictionary or b.rules.is_empty():return false
+	if (b.kind!="hall" and b.kind not in KINDS) or not b.get("ready",false) or not b.rules is Dictionary or b.rules.is_empty():return false
 	for key in b.rules:
 		if not key is String or not known(key) or not b.rules[key] is int or b.rules[key] not in [STOP,SEND,STOP|SEND,COLLECT]:return false
 	return true
@@ -143,7 +145,7 @@ static func advance(town) -> void:
 # People and animals of this kind who are at home here.
 static func at_home(s:Dictionary,cell:int,key:String) -> Array:
 	if key==DONKEY:return s.mules.filter(func(p):return p.home==cell and p.phase=="idle")
-	if key==SOLDIER:return s.guards.filter(func(g):return g.station==cell and g.path.is_empty())
+	if key==SOLDIER:return s.guards.filter(func(g):return g.station==cell and g.path.is_empty() and not g.has("sea"))
 	if not key.begins_with(JOB):return []
 	var trade:=key.trim_prefix(JOB)
 	var found:=[]
@@ -261,7 +263,9 @@ static func vacate(town,cell:int) -> void:
 		if Residents.is_mule(p):p.home=hub
 		elif not p.has("perish"):Residents.move_in(s,p,hub)
 	for g in s.guards:
-		if g.station==cell:shelter(town,g,cell)
+		if g.station!=cell:continue
+		if g.has("sea"):g.station=G.HOME
+		else:shelter(town,g,cell)
 
 # A soldier whose building is gone, or who was on the way to it, walks on
 # to the nearest warehouse that takes soldiers.

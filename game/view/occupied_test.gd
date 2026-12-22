@@ -15,7 +15,7 @@ func catalogue() -> void:
 		var jobs:=Trades.workshop(kind).duplicate()
 		if kind=="barracks":jobs.append(Trades.TRAINEE)
 		if jobs.is_empty():
-			assert(kind in Book.HOMES or kind in Book.CIVIC or kind in Book.GARRISONS or kind in ["hall","store","light"],kind)
+			assert(kind in Book.HOMES or kind in Book.CIVIC or kind in Book.GARRISONS or kind in ["hall","store","harbour","light"],kind)
 			continue
 		var field:bool=kind in ["farm","fold","lodge","forester","hunter","quarry","pier"]
 		assert(Work.illustrated(kind) or field,kind)

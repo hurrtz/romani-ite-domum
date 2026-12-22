@@ -65,9 +65,11 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	if b.kind not in Book.GARRISONS and b.has("beds"):
 		return false
 	if b.kind == "yard":
-		if not s.ribbon or not b.get("stage") is int or b.stage < 0 or b.stage > Book.STAGES.size():
+		if not b.get("stage") is int or b.stage < 0 or b.stage > Book.STAGES.size() or (b.stage and not s.ribbon):
 			return false
-		if (b.stage == Book.STAGES.size()) != s.has("launch_tick") or (b.stage > 0 and not b.ready):
+		if (b.stage == Book.STAGES.size() and not s.has("launch_tick")) or (b.stage > 0 and not b.ready):
+			return false
+		if b.has("ships")!=b.has("stage_work") or b.has("ships") and (not b.ships is int or b.ships<0 or b.ships>=preload("../core/ships.gd").STEPS or not b.stage_work is float):
 			return false
 	return true
 

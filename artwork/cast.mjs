@@ -166,6 +166,7 @@ export const scenes = {
   stall: [['envoy','What would you like to sell today?','Shopkeeper']],
   stall1: [['carter','Two parcels, tied up tight.','Packer']],
   store: [['carter','Leave it here. I’ll make some room.']],
+  harbour: [['captain','Mind the ropes! She sails with the next wind.','Harbour master']],
   court: [['envoy','The upstairs family just moved in.']],
   terrace: [['cook','Three families under one roof!']],
   factor: [['envoy','Let’s see what the merchants need today.']],

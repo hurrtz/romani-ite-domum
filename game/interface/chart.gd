@@ -1,5 +1,6 @@
 extends RefCounted
 
+const SiteMark=preload("../view/site_mark.gd")
 const Grove = preload("../view/grove.gd")
 const Paper = preload("cartography.gd")
 const Atlas = preload("../core/landmarks.gd")
@@ -185,6 +186,7 @@ func draw(on) -> void:
 	Paper.camera(on,box,true,focus)
 	outline(on,pin,on.GOLD,3.0)
 	towns(on)
+	waterfront(on)
 	neighbours(on)
 	if not s.mission.is_empty():
 		journey(on,s.mission)
@@ -315,6 +317,19 @@ func towns(on) -> void:
 			var rect := Rect2(point-Vector2(4,4),Vector2(8,8))
 			on.draw_rect(rect,on.INK)
 			on.draw_rect(rect.grow(-1.5),on.GOLD if prominent else on.FAINT)
+
+# Harbour points on known shores and the town's own ships.
+func waterfront(on) -> void:
+	if layer not in [TOWNS,TRAFFIC]:return
+	var s: Dictionary = on.sim.s
+	var clear:=box.grow(-26)
+	for cell in s.get("harbours",[]):
+		var p := Paper.pos(box,cell,extent,focus)
+		if s.sites.has(cell) or not on.sim.charted(cell) or not clear.has_point(p):continue
+		SiteMark.anchor(on,p+Vector2(0,8),2.6 if extent>1. else 1.6)
+	for ship in s.get("ships",[]):
+		var p := Paper.pos(box,on.sim.Ships.whereabouts(ship),extent,focus)
+		if clear.has_point(p):Pen.miniature(on,"skylark",s.culture,Rect2(p-Vector2(11,18),Vector2(22,22)) if extent>1. else Rect2(p-Vector2(17,28),Vector2(34,34)))
 
 func neighbours(on) -> void:
 	var s: Dictionary = on.sim.s
