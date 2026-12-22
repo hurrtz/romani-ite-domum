@@ -3,4 +3,4 @@ extends RefCounted
 
 const CELL := 60
 # The painted part of each cell in texels.
-const BOXES := [Rect2(11,15,38,44),Rect2(7,17,45,42),Rect2(2,19,55,40),Rect2(1,4,57,55),Rect2(4,9,51,50)]
+const BOXES := [Rect2(11,15,38,44),Rect2(7,17,45,42),Rect2(2,19,55,40),Rect2(1,4,57,55),Rect2(4,9,51,50),Rect2(4,2,52,57)]

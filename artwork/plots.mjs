@@ -1,5 +1,5 @@
-// The five plot markers: a flag for a road end and four little buildings
-// for the sizes of a plot. Each is modelled from boxes, roofs, drums and
+// The six plot markers: a flag for a road end, four little buildings for
+// the sizes of a plot and a mine for a point on the mountain. Each is modelled from boxes, roofs, drums and
 // domes on the building grid, lit from the upper left and outlined
 // afterwards, so the texels match those of the town at its regular zoom.
 import {writeFileSync} from 'node:fs'
@@ -224,10 +224,47 @@ function flag(m){
   }
 }
 
+// A crag cut from a few flat faces with a timbered adit in its front and
+// a tub of ore on the rails before it.
+const SLATE=[0x3d4152,0x5c6478,0x868fa0,0xb9c0c8]
+const ORE=[0x8a4a1c,0xc97722,0xf5a92f,0xffe08a]
+function mine(m){
+  // Two peaks, each the lowest of its own sloping faces.
+  const peak=(i,j,x,y,h,faces)=>Math.min(...faces.map(([a,b,c=0])=>h-c-Math.max(0,a*(i-x)+b*(j-y))))
+  const rock=(i,j)=>Math.max(
+    peak(i,j,-5,-6,37,[[2.5,.3],[.4,2.2],[1.5,1.5,1],[-3,0],[0,-3],[2.3,-.9]]),
+    peak(i,j,5,-3,23,[[2.6,.2],[.2,1.7],[1.7,1.3,.5],[-2.4,.4],[.3,-2.6]]))
+  for(let i=-13;i<=13;i+=.25)for(let j=-13;j<=13;j+=.25){
+    const z=rock(i,j)
+    if(z<=0)continue
+    const a=(rock(i+.2,j)-z)*5,b=(rock(i,j+.2)-z)*5,size=Math.hypot(a,b,1)
+    const light=lit([-a/size,-b/size,1/size])
+    const crack=hash(Math.round((i-j)/3),Math.round(z/4.5),Math.round(light*4))
+    const snow=z>22.5+3.4*hash(Math.round((i-j)/2.2),1,3)
+    const color=snow?tone([0x9fb4cc,0xc9d8e4,0xeaf2f4,0xffffff],light+.25):tone(SLATE,light+(crack<.17?-.35:crack>.84?.28:0))
+    // Steep faces need every height between two samples.
+    for(let h=0;h<Math.min(z,Math.max(.25,Math.max(Math.abs(a),Math.abs(b))*.25));h+=.25)m.put(i,j,z-h,color)
+  }
+  // The adit stands proud of the left front so it is seen square on.
+  m.box([-7,6,0],[8,12.5,14.5],(s,t,light)=>tone(TIMBER,light),plain(TIMBER))
+  m.patch([-7,12.5,0],[15,0,0],[0,0,14.5],(s,t,light)=>{
+    if(t>=11.2)return tone(TIMBER,light+(t>13.6?.4:Math.floor(s)%5===4?-.2:.15))
+    if(s<3||s>=12)return tone(TIMBER,light+(s<1||s>=14?-.35:s<2||s>=12&&s<13?.35:0))
+    return t<1?0x241a22:t>9.4?0x120d14:0x1b131b
+  },.05)
+  // A tub heaped with bright ore.
+  m.box([-3,14,0],[5,19,1],plain(TIMBER))
+  m.box([-2.6,14.4,1],[4.6,18.8,5.4],(s,t,light)=>tone(SLATE,light+(t>3.4?.35:-.05)))
+  for(let a=0;a<Math.PI*2;a+=.05)for(let b=0;b<=Math.PI/2;b+=.05){
+    const n=[Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)]
+    m.put(1+n[0]*3.7,16.6+n[1]*2.4,5.2+n[2]*3.4,tone(ORE,lit(n)+(hash(Math.round(a*3),Math.round(b*4))-.5)*.7),.1)
+  }
+}
+
 const CELL=60
-const s=new Sheet(CELL,CELL,5,1,[0,0])
+const s=new Sheet(CELL,CELL,6,1,[0,0])
 const boxes=[]
-for(const [n,build] of [flag,hut,house,keep,rotunda].entries()){
+for(const [n,build] of [flag,hut,house,keep,rotunda,mine].entries()){
   const m=new Model()
   build(m)
   m.contour()

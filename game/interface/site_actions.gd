@@ -105,7 +105,7 @@ func draw(on) -> void:
 	var action:=p+Vector2(24 if why else 278,118)
 	var width:=496 if why else 242
 	if road:card(on,action,-1,"Inspect road","siteroad",false,width)
-	elif ceiling:card(on,action,ceiling,"Mine" if mountain else "Buildings","sitesize/1",false,width)
+	elif ceiling:card(on,action,Mark.MINE if mountain else ceiling,"Mine" if mountain else "Buildings","sitesize/1",false,width)
 	elif why:on.centered(why,Rect2(action,Vector2(width,90)),17,on.GOLD)
 
 func card(on,p:Vector2,size:int,title:String,action_id:String,primary:bool,w:=242) -> void:
@@ -120,14 +120,14 @@ func card(on,p:Vector2,size:int,title:String,action_id:String,primary:bool,w:=24
 
 func catalogue(on) -> void:
 	var p:Vector2=on.size/2-Vector2(405,325)
-	on.window(Rect2(p,Vector2(810,650)),Plans.SIZES[ceiling]+" plot   ·   Buildings")
+	on.window(Rect2(p,Vector2(810,650)),"Mountain ground   ·   Mines" if mountain else Plans.SIZES[ceiling]+" plot   ·   Buildings")
 	var game=on.game
 	on.button(Rect2(p+Vector2(549,15),Vector2(186,36)),"Auto road "+("on" if game.auto_road else "off"),"auto",game.auto_road)
 	for i in ceiling:
 		var w:=762./ceiling
 		var cell:=Rect2(p+Vector2(24+i*w,77),Vector2(w-5,49))
-		on.button(cell,Plans.SIZES[i+1],"sitesize/"+str(i+1),tab==i+1)
-		Mark.draw(on,cell.position+Vector2(30,25),i+1,1.,true)
+		on.button(cell,"Mine" if mountain else Plans.SIZES[i+1],"sitesize/"+str(i+1),tab==i+1)
+		Mark.draw(on,cell.position+Vector2(30,25),Mark.MINE if mountain else i+1,1.,true)
 	var list:=choices
 	for i in ROWS*COLS:
 		var at:=offset*COLS+i

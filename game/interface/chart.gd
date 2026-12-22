@@ -122,7 +122,7 @@ func handle(game, action: String,arg: String) -> void:
 					tags.clear()
 		"travel":
 			game.modal=""
-			if game.tool.is_empty():
+			if game.idle():
 				game.reset_tools()
 			game.center = game.Lens.pos(pin)
 			game.magnification = maxf(game.magnification,game.DEFAULT_ZOOM)
@@ -545,7 +545,7 @@ func detail(on,p: Vector2) -> void:
 			description = "New buildings need a clear patch of meadow with a path back to the Hall."
 		if not sim.territory.has(pin) and not on.game.watching:
 			command = "choose/post"
-			action = "Place a watch post"
+			action = "Place a guardhouse"
 	on.lines(status,x,y+281,262,18,on.MINT,23)
 	on.lines(description,x,y+359,262,16,on.IVORY,22)
 	if action:

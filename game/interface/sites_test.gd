@@ -44,6 +44,7 @@ func run() -> void:
 		if not shown[cell]:
 			assert(not ground.has(cell) and sim.open_land.has(cell))
 			pole=cell
+		elif shown[cell]==game.plans.SiteMark.MINE:assert(sim.veins.has(cell) and not ground.has(cell))
 		else:assert(ground.has(cell))
 	assert(pole>=0)
 	for cell in ground:assert(shown.has(cell)!=game.plans.covered(sim,cell))
@@ -81,14 +82,21 @@ func run() -> void:
 	assert(game.facing in G.STEPS)
 	game.act("orient/0")
 	press(KEY_ENTER)
-	assert(sim.s.sites[site].kind=="well" and game.chosen_plot<0 and game.tool=="")
+	# Settlers II keeps the sites on show while the player builds.
+	assert(sim.s.sites[site].kind=="well" and game.chosen_plot<0 and game.tool=="plots" and game.sites)
 	await frame("planned")
+	game.act("road")
+	assert(game.tool=="road" and game.sites)
+	game.act("road")
+	assert(game.tool=="plots")
+	game.cancel()
+	assert(game.sites and game.tool=="plots" and game.modal=="")
 	press(KEY_B)
 	await frame("free")
 	hit("plots")
 	assert(game.tool=="plots" and not game.palette)
 	press(KEY_SPACE)
-	assert(game.tool=="" and game.chosen_plot<0)
+	assert(game.tool=="" and not game.sites and game.chosen_plot<0)
 	game.act("choose/farm")
 	await frame("large")
 	for cell in game.plans.plots(sim,"farm",true):assert(sim.capacity(cell)>=3)
@@ -133,6 +141,8 @@ func run() -> void:
 			seam=n
 			break
 	assert(seam>=0)
+	assert(game.plans.marks(sim,"",false)[seam]==game.plans.SiteMark.MINE)
+	assert(game.plans.marks(sim,"mine",true).values().all(func(n):return n==game.plans.SiteMark.MINE))
 	# Any mine stands on any mountain point, without a survey (Settlers II).
 	game.site_actions.open(game,seam)
 	assert(game.site_actions.ceiling==1 and game.site_actions.shelves[1].size()==sim.Geology.MINES.size())

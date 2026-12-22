@@ -47,9 +47,9 @@ The completed charter links to the optional shipyard. Show all three loads, thei
 
 **Decision · 2026-12-20.** Use military titles throughout the roster, relief and party screens. Show XP independently. Paid practice explains the shared coin and the number of people due for a promotion.
 
-At the barracks, distinguish the instructor and active trainee, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the instructor and trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
+At the drill hall, distinguish the instructor and active trainee, guards across town, guards currently at the Hall and the number trained here. While training, **Meet crew** follows the instructor and trainee through the drill. **Expand borders** opens the Watch building choices. Only a staffed garrison grows the border.
 
-Select a completed picket, watch post, fort or citadel and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to barracks, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a watch post and operates the controls through the scene.
+Select a completed barracks, guardhouse, watchtower or fortress and open **Staffing and ranks**. Change the requested guard count, inspect arrivals, volunteers, deployments and training, follow recruitment to the drill hall, or follow coins to the supply screen. A refusal to recall someone explains which constraint applies. The [watch walkthrough](watch_test.gd) places a guardhouse and operates the controls through the scene.
 
 Choose **Change of watch** to exchange a guard on duty with someone waiting at the Hall. Show both names, origins and experience, with seven reserves per page. Confirm the pair before sending a replacement. Explain why an unavailable order must wait. Test the order, a full reserve, an empty reserve and an allied veteran in the [rotation walkthrough](rotation_test.gd).
 
@@ -175,7 +175,7 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 ## Mountain sites
 
-**Decision · 2026-12-20.** Keep a narrow mine marker distinct from a cottage. Before a survey, explain how to send a geologist from a flag. After a successful assay offer only the matching mine. Still allow a legal flag. Check the [Space overlay and both stages](sites_test.gd).
+**Decision · 2026-12-22** (owner). Every free mountain point shows the [mine badge](../view/site_mark.gd), a snowy peak with an adit, beside the badges for small, medium, large and special plots. Any mine may stand there without a survey; a geologist's sign on the point stays legible beside the badge. Space is a setting, as in Settlers II: the plots stay on show while the player builds, lays roads and moves flags, until Space hides them. Check [both](sites_test.gd).
 
 ## Boat road orders
 

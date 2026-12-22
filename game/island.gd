@@ -92,6 +92,8 @@ var chosen_plot := -1
 var origin_flag := -1
 var group := "Craft"
 var tool := ""
+# The building sites stay on show until Space hides them.
+var sites := false
 var kind := ""
 var auto_road := false
 var building_info := false
@@ -444,7 +446,7 @@ func _process(delta: float) -> void:
 	world.life.subject = shipment.runner if shipment.key>=0 else -1
 	world.life.show_marker = not hidden_ui
 	world.life.focus = selected if close_up else -1
-	world.life.yard = selected if not close_up and not hidden_ui and tool.is_empty() and modal.is_empty() else -1
+	world.life.yard = selected if not close_up and not hidden_ui and idle() and modal.is_empty() else -1
 	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	if not sound.silent and sound.music and modal.is_empty() and speed>0:
@@ -485,13 +487,17 @@ func reset_tools() -> void:
 	origin_flag = -1
 	selected = -1
 	suggested = -1
-	tool = ""
+	tool = "plots" if sites and not watching else ""
 	kind = ""
 	facing=Sim.Entrances.AUTO
 	preview_side=G.SIDE
 	road_draft = []
 	boat_road=false
 	nursery = -1
+
+# No planning tool in hand. The building sites may stay on show then.
+func idle() -> bool:
+	return tool in ["","plots"]
 
 func cancel(menu_if_idle := false) -> void:
 	if hidden_ui:
@@ -521,7 +527,7 @@ func cancel(menu_if_idle := false) -> void:
 		council.following = false
 	elif workforce.site>=0:
 		workforce.toggle(self)
-	elif palette or not tool.is_empty() or selected >= 0 or shipment.key>=0:
+	elif palette or not idle() or selected >= 0 or shipment.key>=0:
 		reset_tools()
 	elif watching:
 		visit()
@@ -709,9 +715,11 @@ func act(command: String) -> void:
 			if why:tell(why)
 			else:tell("Harbour Hall founded  ·  %d Halls" % sim.count("hall"))
 		"plots":
-			var open:=tool!="plots"
-			reset_tools()
-			if open:tool="plots"
+			# As in Settlers II the sites stay on show through building and
+			# road work until Space hides them again.
+			sites=palette or not sites
+			if palette:reset_tools()
+			elif idle():tool="plots" if sites else ""
 		"sitesize","siterow","siteroad","siteback":
 			site_actions.action(self,parts[0],arg)
 		"plotflag":
@@ -869,7 +877,7 @@ func act(command: String) -> void:
 		"road","marker","remove":
 			var requested := "" if tool == command else command
 			reset_tools()
-			tool = requested
+			if requested:tool = requested
 		"home":
 			release_camera()
 			center = HOME_CAMERA

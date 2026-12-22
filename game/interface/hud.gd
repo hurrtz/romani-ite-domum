@@ -61,7 +61,7 @@ func _draw() -> void:
 			Inspection.draw(self,game.selected)
 	elif sim.s.roads.has(game.selected) and game.modal!="cut":
 		RoadCard.draw(self,game.selected)
-	if game.building_info and game.modal=="" and game.tool=="" and not game.palette and not game.close_up:
+	if game.building_info and game.modal=="" and game.idle() and not game.palette and not game.close_up:
 		Labels.draw(self)
 	if game.modal != "":
 		draw_rect(Rect2(Vector2.ZERO, size), Color("07151838" if game.modal in ["cut","roadtip"] else "071518a9"))
@@ -145,7 +145,7 @@ func top() -> void:
 	if game.winter and game.last_speed>1:pause+=" %d×"%game.last_speed
 	button(Rect2(time.position.x+10,26,101,39),pause,"pause",not game.speed,"Pause or resume  ·  P","",15)
 	if not game.read_only():
-		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.tool=="plots","Building sites  ·  Space","",15)
+		button(Rect2(time.position.x+116,26,68,39),"Plots","plots",game.sites,"Building sites  ·  Space","",15)
 	else:
 		centered("Visiting" if game.watching else "Closed",Rect2(time.position.x+116,26,68,39),14,FAINT)
 	var m := Rect2(time.end.x-55, 26, 44, 39)
@@ -334,7 +334,7 @@ func tools() -> void:
 			return
 		"scout": info="Choose a destination in the mist   ·   The scout will return to this flag"
 		"plots":
-			var count:int=sim.Blueprint.SIZES.size()
+			var count:int=SiteMark.LABELS.size()
 			var panel:=Rect2((size.x-(count*108+265))*.5,y-53,count*108+265,42)
 			plate(panel,DEEP)
 			var left:=panel.position.x
@@ -342,7 +342,7 @@ func tools() -> void:
 			for i in count:
 				var slot:=left+141+i*108
 				SiteMark.draw(self,Vector2(slot,y-32),i,1.,true)
-				write(sim.Blueprint.SIZES[i] if i else "Flag only",slot+18,y-26,15,IVORY,heavy)
+				write(SiteMark.LABELS[i],slot+18,y-26,15,IVORY,heavy)
 			write("Space to hide",panel.end.x-125,y-26,15,GOLD,heavy)
 			return
 		"road","marker":
@@ -404,7 +404,7 @@ func world_tip() -> void:
 	if not sim.sees(cell):
 		tooltip("Last surveyed" if sim.charted(cell) else "Unexplored  ·  Send a scout from a flag",pointer)
 		return
-	if game.winter and not game.watching and game.tool=="" and sim.landing(cell):
+	if game.winter and not game.watching and game.idle() and sim.landing(cell):
 		tooltip("Large plot  ·  Found another Harbour Hall",pointer,MINT)
 		return
 	if game.tool == "build":
@@ -514,7 +514,7 @@ func build_panel() -> void:
 					Pen.icon(self, good, Vector2(start+10,y+198),22)
 					write(str(cost[good]), start+23, y+204, 15, GOLD if totals[good] >= cost[good] else ORANGE, heavy)
 					start += slot
-		SiteMark.draw(self,card.position+Vector2(17,17),needs,1.,true)
+		SiteMark.draw(self,card.position+Vector2(17,17),SiteMark.category(kind),1.,true)
 		if focused:
 			description = Book.DESCRIPTIONS[kind]
 			if kind == "yard" and not sim.s.ribbon:
@@ -524,7 +524,7 @@ func build_panel() -> void:
 			if sim.Trades.JOBS.has(kind):
 				description += "     ·     Crew of %d" % sim.Assignments.jobs({"kind":kind,"ready":true}).size()
 			description += "     ·     %d s groundwork + %d s assembly" % [sim.Blueprint.grade(kind),sim.Blueprint.assembly(kind)]
-			description=sim.Blueprint.SIZES[needs]+"  ·  "+description
+			description=SiteMark.LABELS[SiteMark.category(kind)]+"  ·  "+description
 	var inset:=155
 	var pt:=15
 	while pt>12 and length_of(description,pt,normal)>span-inset-25:pt-=1

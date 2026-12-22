@@ -2,6 +2,15 @@ extends RefCounted
 
 const SIGNS=preload("../art/sites.png")
 const Sheet=preload("../art/sites_atlas.gd")
+const Plan=preload("../core/blueprints.gd")
+const Geology=preload("../core/geology.gd")
+# The badges in the order of the sheet: a flag, the four plot sizes and
+# a mine for a point on the mountain, as in Settlers II.
+const MINE:=5
+const LABELS:=["Flag only","Small","Medium","Large","Special","Mine"]
+
+static func category(kind:String) -> int:
+	return MINE if kind in Geology.MINES else Plan.size_of(kind)
 
 # Two marker texels fill one screen unit, like the town at its regular
 # zoom. A close view doubles them so they keep their weight beside the

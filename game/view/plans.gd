@@ -125,12 +125,17 @@ func plots(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 func marks(sim, kind: String, automatic: bool, side := 0) -> Dictionary:
 	var shown:=plots(sim,kind,automatic,side)
 	shown.merge(flag_only)
+	if kind in sim.Geology.MINES:
+		for cell in shown:shown[cell]=SiteMark.MINE
+	for cell in seams:shown[cell]=SiteMark.MINE
 	var key:=[checked,game.world.ground.version]
 	if unseen_key!=key:
 		unseen.clear()
 		for cell in permitted:
 			if covered(sim,cell):unseen[cell]=true
 		for cell in flag_only:
+			if covered(sim,cell):unseen[cell]=true
+		for cell in seams:
 			if covered(sim,cell):unseen[cell]=true
 		unseen_key=key
 	for cell in unseen:shown.erase(cell)
@@ -150,9 +155,9 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 			if sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
 	return false
 
+# A mine's badge moves aside for the sign a geologist left on the point.
 func mark_position(sim,cell:int) -> Vector2:
-	var mine:bool=game.kind in sim.Geology.MINES
-	return pin_at(cell)+(Vector2(24,7) if mine and sim.veins.has(cell) else Vector2.ZERO)
+	return pin_at(cell)+(Vector2(24,7) if sim.veins.has(cell) and sim.Patrol.signs(sim.s).has(cell) else Vector2.ZERO)
 
 # At chart zoom the peak of a floating marker can reach beyond the
 # plot boundary. Search only the plots near the pointer.
@@ -199,17 +204,6 @@ func signpost(sim,cell:int,sign:Dictionary) -> void:
 		draw_line(Vector2(-6,-16),Vector2(6,-16),Color("e8d6b0"),2.)
 	draw_set_transform(Vector2.ZERO)
 
-# While a mine is being placed, every free mountain point is marked.
-func mountain(sim,cell:int) -> void:
-	if not sim.sees(cell) or sim.s.land[cell]!="" or sim.s.sites.has(cell) or sim.s.roads.has(cell):return
-	var p:=pin_at(cell)
-	var base:=PackedVector2Array([p+Vector2(-19,0),p+Vector2(0,-11),p+Vector2(19,0),p+Vector2(0,11),p+Vector2(-19,0)])
-	draw_colored_polygon(base,Color("282337cd"))
-	draw_polyline(base,Color("ffe7ba"),1.5,true)
-	for j in [-1,0,1]:
-		var at:=p+Vector2(j*7,0)
-		draw_line(at+Vector2(-2,4),at+Vector2(2,-4),Color("ffd086"),2.6)
-
 func _draw() -> void:
 	if not game or game.hidden_ui:
 		return
@@ -223,20 +217,15 @@ func _draw() -> void:
 		var counts:=delivery_counts(sim.s.freight)
 		for link:Vector2i in counts:
 			draw_polyline(freight_line(sim,link.x,link.y),delivery_color(counts[link]),2)
-	var mining:bool=game.kind in sim.Geology.MINES
-	if mining:
-		for n in sim.s.sight:
-			if sim.veins.has(n):mountain(sim,n)
-	if game.tool!="plots" and not game.palette:
-		var standing:Dictionary=sim.Patrol.signs(sim.s)
-		for n in standing:signpost(sim,n,standing[n])
+	var standing:Dictionary=sim.Patrol.signs(sim.s)
+	for n in standing:signpost(sim,n,standing[n])
 	if game.tool=="scout":
 		outline(game.origin_flag,Color("ffe16d"),2.6,true)
 		if cell>=0 and sim.sees(cell):
 			var ok:bool=sim.Patrol.issue(sim,game.origin_flag,game.tool,cell)==""
 			outline(cell,Color("8dedbe") if ok else Color("ef855f"),2.,true)
 		return
-	var planning:bool=game.tool in ["build","plots"] or game.palette
+	var planning:bool=game.tool in ["build","plots"] or game.palette or game.sites and not game.read_only()
 	if planning or game.tool in ["road","marker"]:
 		var candidates := marks(sim,game.kind,game.auto_road,game.facing) if planning else {}
 		for n in sim.territory:
@@ -246,9 +235,6 @@ func _draw() -> void:
 				if not sim.territory.has(n + side):
 					draw_polyline(edge(n,i),Color("ffe6a4b9"),2,true)
 			if not sim.open_land.has(n) or sim.s.roads.has(n):
-				continue
-			if planning and seams.has(n):
-				if not covered(sim,n):mountain(sim,n)
 				continue
 			if candidates.has(n):
 				SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)
