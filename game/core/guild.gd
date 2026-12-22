@@ -31,6 +31,8 @@ func choose() -> String:
 		return "wharf"
 	if count("fold",false) < 1:
 		return "fold"
+	if count("well",false) < 1:
+		return "well"
 	if count("loom",false) < 1:
 		return "loom"
 	if s.orders >= 3 and count("light",false) == 0:
@@ -128,6 +130,10 @@ func advance() -> void:
 	super.advance()
 	if s.tick % SHIFT != 0:
 		return
+	# Nothing in the plan uses water: the well only serves the milestone
+	# and would otherwise fill the roads with buckets.
+	var well:=of_kind("well")
+	if well>=0 and s.chapter>2:s.sites[well].paused=true
 	var kind := choose()
 	if kind.is_empty():
 		return
