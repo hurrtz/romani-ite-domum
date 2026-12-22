@@ -39,6 +39,7 @@ func _init() -> void:
 	# Settlers II has no homes and nobody eats: the meat stays in stock.
 	Layout.develop(sim,[[-2,2,"hunter"]])
 	var hut:=sim.of_kind("hunter")
+	var larder:int=sim.total_stock().meat
 	var before:=0
 	var stall:=G.at(2,0)
 	var grain:=0
@@ -65,7 +66,7 @@ func _init() -> void:
 		assert(stock.hide+b.output*2==sim.s.made.hide)
 		assert(stock.grain==grain+b.output+sim.s.made.get("grain",0))
 		assert(sim.available(G.HOME,"hide")>=16)
-		assert(stock.meat==sim.s.made.meat)
+		assert(stock.meat==larder+sim.s.made.meat)
 	assert(before>=45)
 	var sold: Dictionary=sim.s.sites[stall]
 	assert(sim.s.made.hide>before+30,str([before,sim.s.made]))
