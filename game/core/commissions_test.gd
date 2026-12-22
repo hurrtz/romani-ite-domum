@@ -19,8 +19,6 @@ func _init() -> void:
 	assert(sim.s.markers.has(cell+sim.s.sites[cell].facing))
 	var s := sim.s
 	var b: Dictionary = s.sites[cell]
-	# Measure only commissioned lots, without household food orders.
-	s.sites[sim.of_kind("terrace")].paused=true
 	assert(sim.commission(cell,Book.COMMISSIONS.size(),false)!="")
 	assert(sim.commission(G.HOME,0,true)!="")
 	assert(b.order==-1 and sim.needs(b).is_empty())
