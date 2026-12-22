@@ -12,7 +12,7 @@
 
 **Decision · 2026-12-17.** Keep the [island clock](calendar.gd) in game time. One second lasts ten steps, one day lasts 150 seconds and the four seasons take two days each. Use the same calendar for dusk, dawn and the days recorded in the council and treasury.
 
-**Decision · 2026-12-17.** Count residents and households separately in [the catalog](catalog.gd). The founding meal clock of a cottage remains a single deadline. Larger homes have one deadline per family. Reuse those clocks for food requests, porch activity, smoke, the speed reward and the food supply report. The [courtyard check](../view/courtyard_test.gd) follows two different meals through the same door.
+**Decision · 2026-12-17.** Count residents and households separately in [the catalog](catalog.gd). The founding meal clock of a cottage remains a single deadline. Larger homes have one deadline per family. Reuse those clocks for food requests, porch activity, smoke, the speed reward and the food supply report. Superseded on 2026-12-21: nobody lives in homes or eats meals any more (see Settlers II people and transport).
 
 **Decision · 2026-12-18.** [Free play](voyage.gd) and its preview both start from the same terrain and guard setup as authored districts. Place the founding family in the Hall before surveying other sites. Keep its doorstep flag so a player can connect a first road. With no meal clock or freight bonus for the Hall, a home remains a useful first investment. [Gullhaven](guild.gd) orders its own timber, stone, food and fishing works under the same rules. Check [the first delivery from empty stores](hall_start_test.gd) and [21 races](harbour_race_test.gd).
 
