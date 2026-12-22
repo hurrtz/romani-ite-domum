@@ -40,7 +40,7 @@ const LESSONS := [
 	],
 	[
 		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. An iron mine eats one loaf for every two loads of ore."],
-		["pantry","ration","Pack for the frontier","Set an apiary beside trees. The smokehouse uses honey, fish and bread to pack three provisions. Reserve one pack for each guard who goes into battle."],
+		["pantry","ration","Pack for the frontier","A smokehouse packs three provisions from one cut of meat, one loaf and one ale. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","At a waiting site, press K to trace supplies and follow a load. Choose a good on the top bar for all stock and orders. Open its production map to see every ingredient."]
 	],
 	[
@@ -89,9 +89,9 @@ const LESSONS := [
 		["hall","person","Raise helpers","Nobody lives in houses. Everybody lives in a Harbour Hall, which raises a new helper every few seconds while fewer than a hundred wait. A helper takes a new tool from the Hall to learn a trade and keeps it."]
 	],
 	[
-		["curer","cured","Keep the catch","Place the salting house near a hunter or butcher and salt pans. Each cut of meat and one salt make three portions of cured meat. Households will ask for these first."],
+		["butcher","meat","Fill the larder","A hunter brings meat from the woods. For more, raise cattle on grain and water and send them to a butcher. Each animal gives two cuts of meat and a hide."],
 		["oil","oil","Fill the jars","Find the olive grove and oil press under Harvest. Water the trees from a well. Press two loads of olives with one pot from the pottery for two jars of oil."],
-		["quartermaster","ration","Supply the expedition","A cooper makes two barrels from two planks and one fitting. Send one barrel, two loaves, two portions of cured meat and one oil to a quartermaster for ten provision packs."]
+		["quartermaster","ration","Supply the expedition","Provisions are made of meat, bread and ale. A quartermaster turns three of each into ten provision packs. The smokehouse is cheaper to build and does the same in small batches."]
 	],
 	[
 		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six barter orders. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
@@ -169,7 +169,7 @@ static func links(game, page: int) -> Array:
 				return [["home","Back to my island","visit"]]
 			return [["sapling","Forester’s hut","choose/forester"],["tracks","Hunter’s hut","choose/hunter"]]
 		11: return [["furniture","Make furniture","chain/furniture"],["glass","Blow glass","chain/glass"]]
-		12: return [["cured","Cure meat","chain/cured"],["oil","Press oil","chain/oil"]]
+		12: return [["ration","Pack provisions","chain/ration"],["oil","Press oil","chain/oil"]]
 		13:
 			if game.watching:
 				return [["home","Back to my island","visit"]]

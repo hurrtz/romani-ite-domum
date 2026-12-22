@@ -45,17 +45,14 @@ const SHIFTS := {
 	"sandpit":[["Shovelling sand",.85,"Lifting the basket"],["Sifting sand",.85,"Lifting the basket"]],
 	"olive":[["Watering the tree",.2,"Shaking the branches",.75,"Gathering olives"],["Setting the net",.2,"Catching olives",.75,"Filling the basket"]],
 	"oil":[["Tipping in olives",.35,"Turning the mill"],["Setting the jar",.35,"Turning the mill",.62,"Filling the jar",.82,"Carrying the oil"]],
-	"curer":[["Slicing three portions",.185,"Salting the meat",.41,"Tying the portion",.61,"Hanging it to cure",.81,"Returning to the table"]],
 	"butcher":[["Chopping the joints",.185,"Trimming the cuts",.41,"Tying the joint",.61,"Hanging it on a hook",.81,"Returning to the block"]],
 	"glassworks":[["Gathering hot glass",.21,"Blowing the glass",.46,"Rolling the glass",.68,"Clearing the pipe"],["Preparing the file",.3,"Steadying the glass",.51,"Smoothing the glass",.7,"Racking the pane"]],
 	"fitter":[["Taking the hot iron",.24,"Hammering the strap",.58,"Quenching the iron",.71,"Stacking fittings",.81,"Returning to the forge"],["Pumping the bellows"]],
 	"joiner":[["Sawing the planks",.256,"Holding the board",.417,"Fitting the chair",.72,"Lifting the chair",.867,"Returning to the bench"],
 		["Steadying the wood",.256,"Planing the board",.417,"Joining the pieces",.72,"Lifting the chair",.867,"Returning to the bench"]],
-	"cooper":[["Planing the staves",.155,"Setting the staves",.547,"Closing the cask",.72,"Lifting the cask",.867,"Returning to the bench"],
-		["Gathering the staves",.155,"Driving the hoops",.547,"Fitting the lid",.72,"Lifting the cask",.867,"Returning to the bench"]],
 	"saddler":[["Laying out leather",.146,"Sewing the collar",.5,"Fitting the buckles",.648,"Hanging the collar",.82,"Returning to the form"]],
-	"quartermaster":[["Packing cured meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
-		["Measuring oil",.44,"Pouring the oil",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
+	"quartermaster":[["Packing meat",.23,"Packing bread",.46,"Binding provisions",.696,"Lifting the pack",.818,"Returning to the table"],
+		["Fetching the ale",.44,"Pouring the ale",.6,"Folding the bag",.696,"Lifting the pack",.818,"Returning to the table"]],
 	"stall":[["Counting stock",.27,"Serving a customer",.51,"Stowing the goods"],["Tying the parcels",.38,"Checking the load",.51,"Clearing the way"]],
 	"factor":[["Weighing goods",.71,"Stamping the order",.82,"Handing over goods"],["Counting the loads",.71,"Checking the papers",.82,"Collecting payment"]],
 	"quarry":[["Resting before the next trip"]],
@@ -77,7 +74,7 @@ const SHIFTS := {
 	"pan":[["Filling the trough",.1,"Washing the gravel",.36,"Rinsing the sieve",.55,"Checking the flakes",.74,"Taking out gold",.92,"Setting down gold"]],
 	"mint":[["Heating the gold",.09,"Placing the blank",.31,"Setting the die",.42,"Striking the coin",.59,"Raising the lever",.73,"Collecting the coin"]],
 	"apiary":[["Smoking the hive",.18,"Opening the hive",.25,"Lifting the comb",.5,"Filling a honey pot",.66,"Filling the second pot",.8,"Sealing the pots",.92,"Carrying honey"]],
-	"pantry":[["Setting the spit",.13,"Smoking fish",.28,"Glazing with honey",.55,"Bringing fish to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
+	"pantry":[["Setting the spit",.13,"Smoking the meat",.28,"Basting it with ale",.55,"Bringing meat to the board",.68,"Cutting portions",.79,"Wrapping three rations",.92,"Carrying provisions"]],
 	"inn":[
 		["Bringing a mug",.22,"Drawing ale",.53,"Setting down the ale",.69,"Calling the guests"],
 		["Bringing the tray",.2,"Setting the table",.34,"Dipping into honey",.46,"Drizzling honey",.67,"Serving the feast"]
@@ -126,12 +123,12 @@ static func busy(kind: String, i: int, phase: float, stage:=0) -> String:
 	var actions: Array = SHIFTS[kind][i]
 	if kind=="fitter" and phase>=.937:
 		return "Banking the coals" if i else "Checking the fittings"
-	if kind in ["curer","butcher"] and phase>=.41:
-		if phase>=.936:return "Checking the portions" if kind=="curer" else "Laying the hide aside"
+	if kind=="butcher" and phase>=.41:
+		if phase>=.936:return "Laying the hide aside"
 		phase=.41+fmod((phase-.41)*3.,.59)
 	if kind in ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]:
 		phase=fmod(phase*Book.RECIPES[kind].units,1.) if phase<1. else 1.
-	elif kind in ["fitter","quartermaster","joiner","cooper","saddler","mine","smith","mint","glassworks"]:
+	elif kind in ["fitter","quartermaster","joiner","saddler","mine","smith","mint","glassworks"]:
 		phase=fmod(phase*(3 if kind in ["fitter","glassworks"] else 2),1) if phase<1 else 1.0
 	for j in range(1,actions.size(),2):
 		if phase<actions[j]:

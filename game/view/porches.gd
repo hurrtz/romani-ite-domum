@@ -4,7 +4,7 @@ const PEOPLE = preload("../art/porches_atlas.gd")
 const Way = preload("walkway.gd")
 const Doors = preload("doors.gd")
 const Lens=preload("lens.gd")
-const DISHES := {"cured":0,"meat":1,"fish":2,"bread":3,"":4}
+const DISHES := {"meat":1,"fish":2,"bread":3,"":4}
 const SEATS := [Vector2(-32,20),Vector2(-4,28),Vector2(35,21)]
 const ROLES := [16,2,13]
 

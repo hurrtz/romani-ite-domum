@@ -13,7 +13,7 @@ func test_orders(port: int) -> void:
 	var before: Dictionary = game.sim.s.duplicate(true)
 	var actions := [
 		["saw","mill","wharf","charter"],
-		["lodge","forester","hunter","well","saltern"],
+		["lodge","forester","hunter","well","pantry"],
 		["council","council","council"],
 		["sandpit","potter","factor","cheese"],
 		["wharf","council","charter"]

@@ -6,7 +6,7 @@ const Campaign = preload("campaign.gd")
 const Story = Campaign.Story
 const Chart = Campaign.Chart
 const NEEDS := {
-	"leather":["well"], "cured":["saltern"], "glass":["sandpit","kiln"],
+	"leather":["well"], "glass":["sandpit","kiln"],
 	"oil":["claypit","potter","well","olive"], "banquet":["cheese","press","kitchen"]
 }
 

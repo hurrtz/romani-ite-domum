@@ -1,5 +1,6 @@
 import {tint} from './pixels.mjs'
-import {ink,wood,oak,sun,light,iron,steel,silver,shine,round,rivet} from './yard.mjs'
+import {at,ink,wood,oak,sun,light,iron,steel,silver,shine,round,rivet} from './yard.mjs'
+const linen=0xfff9e9
 
 // Shared outlines between finished work at the bench and stock in transit.
 // The origin is at the floor underneath the centre of each piece.
@@ -157,18 +158,21 @@ export function hod(s,sand){
   })
 }
 
-// Salted shoulder. The binding is wound from the thick end.
-export function cured(s,wrap=4){
-  s.ellipse(6,-2,2,2,ink);s.dot(7,-2,shine)
-  s.ellipse(8,-5,2,2,ink);s.dot(8,-6,shine)
-  s.line(4,-4,7,-4,light)
-  s.poly([[-8,-7],[-4,-11],[0,-11],[5,-7],[6,-4],[4,-1],[-5,0],[-8,-3]],0xa3332c,ink)
-  s.ellipse(-4,-6,4,4,0xffc583)
-  s.ellipse(-4,-6,3,3,0xd94737)
-  s.ellipse(-5,-6,1,1,0xff9673);s.dot(-3,-8,shine)
-  s.line(0,-9,4,-6,0xff9958);s.line(-4,-2,2,-3,0x732f37)
-  for(let i=0;i<wrap;i++){
-    s.line(-6+3*i,-10+i%3,-3+3*i,-1-i%2,wood)
-    s.line(-6+3*i,-9+i%3,-4+3*i,-2-i%2,shine)
-  }
+// A joint of beef with a rim of fat, its bone and up to four strings.
+export function joint(s,[x,y],ties=0,loop=false){
+  at(s,x,y,()=>s.fine(()=>{
+    if(loop){
+      s.line(-3,-12,0,-18,wood);s.line(0,-18,3,-11,linen)
+      s.dot(0,-18,shine)
+    }
+    s.ellipse(9,-4,3,2,ink);s.ellipse(9,-4,2,1,linen);s.dot(10,-5,shine)
+    s.poly([[-10,-6],[-6,-12],[2,-13],[8,-9],[8,-3],[4,0],[-6,0]],0xa92f2c,ink)
+    s.line(-6,-11,2,-12,0xffe6c4);s.line(3,-12,7,-9,0xffe6c4);s.line(-9,-6,-6,-11,0xf3c7a0)
+    s.ellipse(-3,-6,4,3,0xd6493c);s.line(-5,-7,-1,-8,0xff9c80)
+    s.line(1,-4,5,-6,0xe9705a);s.line(-4,-2,3,-2,0x7d2430)
+    for(let i=0;i<ties;i++){
+      s.line(-7+4*i,-11-i%2,-6+4*i,-1,wood)
+      s.dot(-7+4*i,-10,linen);s.dot(-6+4*i,-6,shine);s.dot(-6+4*i,-3,linen)
+    }
+  }))
 }

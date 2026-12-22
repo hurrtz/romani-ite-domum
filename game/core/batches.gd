@@ -14,8 +14,8 @@ const ERRAND:=1.
 
 const DONE:={
 	"shieldmaker":.28,"swordsmith":.29,"armourer":.42,"cordwainer":.28,"bowyer":.28,
-	"mint":.385,"joiner":.36,"cooper":.36,"saddler":.355,"glassworks":.255,"fitter":.255,
-	"well":.27,"curer":.505,"butcher":.505,"quartermaster":.36,
+	"mint":.385,"joiner":.36,"saddler":.355,"glassworks":.255,"fitter":.255,
+	"well":.27,"butcher":.505,"quartermaster":.36,
 	"toolwright":.86,"pan":.8,"smith":.885,"foundry":.9,"kiln":.93,"pantry":.915,"apiary":.9,
 	"stable":.8,"ranch":.94,"loom":.95,"mill":.84,"oven":.96,"pastryshop":.94,"copperpit":.76,
 	"smeltery":.88,"compassmaker":.93,"chartroom":.94,"dyeplot":.95,"dyer":.83,"tailor":.83,
@@ -25,11 +25,11 @@ const DONE:={
 	"fold":.76,"mine":.49
 }
 # Number of pieces and where in the drawing the second and later ones
-# begin: the curer cuts all the meat once and then salts cut by cut.
+# begin: the butcher cuts all the meat once and then ties cut by cut.
 const PIECES:={
 	"shieldmaker":[3,0.],"swordsmith":[3,0.],"armourer":[2,0.],"cordwainer":[3,0.],"bowyer":[3,0.],
-	"mint":[2,0.],"joiner":[2,0.],"cooper":[2,0.],"saddler":[2,0.],"glassworks":[3,0.],"fitter":[3,0.],
-	"well":[3,0.],"mine":[2,0.],"curer":[3,.41],"butcher":[3,.41],"quartermaster":[2,0.]
+	"mint":[2,0.],"joiner":[2,0.],"saddler":[2,0.],"glassworks":[3,0.],"fitter":[3,0.],
+	"well":[3,0.],"mine":[2,0.],"butcher":[3,.41],"quartermaster":[2,0.]
 }
 
 static func pieces(kind:String) -> int:

@@ -76,14 +76,12 @@ const SOUNDS := {
 	"factor":[["quill",.08,2.14,.42],["page",.47],["stamp",.78],["cloth",.94]],
 	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13]],
 	"joiner":preload("../art/chairs_atlas.gd").CUES,
-	"cooper":preload("../art/casks_atlas.gd").CUES,
 	"saddler":preload("../art/saddles_atlas.gd").CUES,
 	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85]],
 	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
 	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765]],
 	"glassworks":preload("../art/molten_atlas.gd").CUES,
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
-	"curer":preload("../art/salting_atlas.gd").CUES,
 	"butcher":preload("../art/butchery_atlas.gd").CUES,
 	"saw":[["saw",.2,.78,.76],["planks",.83]],
 	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
@@ -103,7 +101,7 @@ const SOUNDS := {
 	"mill":[["mill",.18,1.48,.9]],
 	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.82],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
-	"pantry":[["fire",.083],["sizzle",.137],["honey",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
+	"pantry":[["fire",.083],["sizzle",.137],["water",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
 	"inn":[["brew",.235],["ceramic",.297],["honey",.478],["toast",.679]],
 	"barracks":RangeWork.CUES,
 	"claypit":[["dig",.207,1.333,.69]],
@@ -359,7 +357,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 			tool+=Vector2(16*i,3*i)
 		if b.kind=="apiary" and id=="honey" and u>.65:
 			tool=bench.ceramic
-		if b.kind in ["curer","butcher"] and id in ["slice","chop"] and u>.11:tool.x+=12
+		if b.kind=="butcher" and id in ["slice","chop"] and u>.11:tool.x+=12
 		return Lens.pos(cell)+(bench.at+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"]):
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)

@@ -19,7 +19,7 @@ func _init() -> void:
 	assert(Art.KEYS.size()==tools.size() and tools.has_all(Art.KEYS))
 	assert(Trades.LABELS.keys()==Art.KEYS)
 	assert(Trades.builders("citadel").count("Roofer")==2 and tools.mallet>=2)
-	for role in ["Clay digger","Sand digger","Striker","Coiner","Hoop fitter","Presser"]:
+	for role in ["Clay digger","Sand digger","Striker","Coiner","Presser"]:
 		for builder in Trades.BUILD:
 			assert(Trades.KIT[role]!=Trades.KIT[builder])
 	assert(not Trades.KIT.has(Trades.WATER) and not Trades.KIT.has(Trades.CARRIER))

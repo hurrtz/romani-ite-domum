@@ -19,7 +19,7 @@ The Harbour Hall has unlimited storage for all goods and gear. Carriers serve lo
 | Chapter | Island | What to try |
 | --- | --- | --- |
 | First Light | Alder Bay | Follow the seven charter milestones to light the headland. |
-| Winter Stores | Juniper Reach | Start with the Hall. Plan woodcutters and stonecutters, replant stumps, hunt game and prepare leather and salted meat. |
+| Winter Stores | Juniper Reach | Start with the Hall. Plan woodcutters and stonecutters, replant stumps, hunt game, tan leather and pack provisions. |
 | A Shared Road | Ember Bank | Follow a rumour, recover a cache, welcome a village, then return to trade or play a friendly match. |
 | Lantern Fair | Willow Cove | Make glass and oil, supply the festival from a trading house and serve a banquet at the inn. |
 | The Open Strait | Bell Haven | Choose your people, finish the charter, unite all four shores and launch the Skylark. |
@@ -64,7 +64,7 @@ A day lasts seven minutes and thirty seconds at normal speed. Times shown for jo
 - Open **Village → Storehouse** to keep up to eight units of one good near a workshop. For a larger population, supply a terrace with furniture and glass for three new households.
 - In the **Island ledger**, the last column shows what to give for one unit of each item. Only supplies free at the Hall are available for this trade. Carriers collect the returns from other trades at their workshops.
 - At a **Guilds → Trading house**, take one of six orders for supplies. Select a good under **Trades** to find suppliers. Try **? → Building a town** or **Preserving food** for illustrated directions.
-- Stock the quartermaster with cured meat, bread, olive oil and a barrel to pack ten provisions at once. The smokehouse still works for smaller expeditions.
+- Provisions are made of meat, bread and ale. The smokehouse packs three from one of each, the quartermaster ten from three of each.
 - In **Arms**, make shields, swords, mail and helmets, boots, bows and wooden tools. The tool joinery makes wooden implements. Under **Metal**, the toolsmith forges the rest. Both fill the biggest shortages, then replenish the lowest stocks. Pause them to conserve materials. Choose **Watch up close** at the barracks to see the current recruit practise sword strikes or shoot at the target.
 - Each **Barracks** keeps one instructor. A trainee needs bread, ale, a shield, mail, a helmet, boots and either a sword or a longbow. Choose the weapon before class starts, or change the next class during training. Only the graduate joins the watch. Each swordsman can fight alongside one bowman from the same garrison for +1 combined strength. The other village can pair them too. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with four guards and gain room for two per new household. To claim land, choose **Watch** in the build menu or **Expand borders** at the barracks and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Picket claims a radius of 5.2 plots on the first arrival, a Watch post 6.4, a Fort 7.6 and a Citadel 8.8. Each additional guard adds half a plot.
 - Select a connected **flag**. Send a **Scout** into mist or a **Geologist** to a visible striped mountain plot. The geologist walks to the chosen plot and tests up to three more nearby. Check progress or recall the party from the flag card. Each sign shows which mine fits and how much ore remains. An iron mine takes bread and a copper mine takes ale. Both stop when the seam runs out.

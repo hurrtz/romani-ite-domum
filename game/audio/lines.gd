@@ -367,14 +367,8 @@ const LINES := {
 		["Hunter","Fresh tracks by the trees. Let’s see where they go.","tracker"],
 		["Hunter","Quiet now. I hear something in the bushes.","tracker"],
 	],
-	"curer": [
-		["Cook","With a little salt, this meat will last all winter.","cook"],
-	],
 	"butcher": [
 		["Cook","A good joint for every table.","cook"],
-	],
-	"cooper": [
-		["Craftsman","Just a tap on the rim. That’s a fine barrel.","artisan"],
 	],
 	"saddler": [
 		["Craftsman","Soft leather makes a good harness.","artisan"],
@@ -482,7 +476,7 @@ const LINES := {
 		["Scout","All quiet on the path.","scout"],
 	],
 	"quartermaster": [
-		["Captain","Bread, oil and salted meat. Enough for everyone.","captain"],
+		["Captain","Bread, meat and ale. Enough for everyone.","captain"],
 	],
 	"banquet": [
 		["Cook","The tables are set. Let the banquet begin!","cook"],
@@ -548,7 +542,7 @@ const LINES := {
 		["Edda","The tide is turning. Send the carts down to the shore.","edda"],
 	],
 	"keelhouse": [
-		["Shipwright","Keep the long planks for the keel. The cooper wants the rest.","builder"],
+		["Shipwright","Keep the long planks for the keel. The cabinet shop wants the rest.","builder"],
 	],
 	"archive": [
 		["Mei","This chart shows a channel we once thought was dry.","mei"],
@@ -615,9 +609,6 @@ const LINES := {
 	],
 	"joiner1": [
 		["Miller","All four legs, and no wobble.","miller"],
-	],
-	"cooper1": [
-		["Envoy","One more hoop will hold it tight.","envoy"],
 	],
 	"quartermaster1": [
 		["Farmer","Tie the ends together. Now it’ll keep.","farmer"],

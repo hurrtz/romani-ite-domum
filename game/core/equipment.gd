@@ -11,7 +11,7 @@ const LABELS := {
 	"file":"File","plane":"Hand plane","awl":"Awl","spindle":"Spindle",
 	"paddle":"Paddle","shield":"Shield","bugle":"Horn","pipes":"Blowpipe",
 	"shovel":"Sand shovel","slice":"Clay knife","sledge":"Sledgehammer",
-	"die":"Coin die","driver":"Hoop driver","pestle":"Pestle",
+	"die":"Coin die","pestle":"Pestle",
 	"billhook":"Billhook", "mould":"Paper mould", "beater":"Pulp beater",
 	"muller":"Glass muller", "pad":"Ink ball", "type":"Type case",
 	"folder":"Bone folder", "fork":"Garden fork", "dyestick":"Dye paddle",
@@ -22,7 +22,7 @@ const LABELS := {
 	"cleaver":"Cleaver"
 }
 
-const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","driver","pestle","beater","dyestick","brush"]
+const WOODEN := ["mallet","block","rod","ladle","peel","crook","shuttle","rake","spindle","paddle","pestle","beater","dyestick","brush"]
 
 static func shop(kit:String) -> String:
 	return "toolwright" if kit in WOODEN else "smith"

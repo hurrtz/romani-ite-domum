@@ -60,7 +60,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 					assert(pin==G.pos(cell)+Pen.Measurements.FORGES[culture]*axis)
 					continue
 				var pos:Vector2=bench[id]
-				if site.kind in ["curer","butcher"] and id in ["slice","chop"]:pos.x=[-6,6][sounds.count(id)-1]
+				if site.kind=="butcher" and id in ["slice","chop"]:pos.x=[-6,6][sounds.count(id)-1]
 				if site.kind=="apiary" and id=="honey" and sounds.count(id)==2:pos=Vector2(33,-19)
 				assert(pin==G.pos(cell)+(Craft.pivot(site.kind,culture)+pos)*axis)
 				assert(Craft.axis(site.kind,culture,step)==axis)

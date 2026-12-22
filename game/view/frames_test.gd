@@ -200,6 +200,8 @@ func _init() -> void:
 		check_sheet(sheet,Vector2(240,240),Vector2(120,184))
 		assert(sheet.DENSITY==2)
 		for i in Pen.TYPES.size():
+			# The places of the two buildings that are gone stay empty.
+			if not Pen.TYPES[i]:continue
 			var bounds := Frames.bounds(sheet,i)
 			var pivot := Vector2(120,144 if Pen.TYPES[i]=="sails" else 184)
 			var visible := Rect2(bounds.position/2-pivot,bounds.size/2)

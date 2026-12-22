@@ -68,7 +68,7 @@ export class Masonry extends Seasonal {
     for(let j=0;j<points.length;j++)
       this.line(...points[j],...points[(j+1)%points.length],edge,a)
   }
-  save(name){
-    pack(this,name,2)
+  save(name,{retired}={}){
+    pack(this,name,2,[''],retired)
   }
 }

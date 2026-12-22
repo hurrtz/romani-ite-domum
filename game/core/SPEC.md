@@ -150,8 +150,8 @@ These are the Settlers II barracks, guardhouse, watchtower and fortress (2026-12
 | Aurelia | Bronze Forum | Shield maker, swordsmith, armourer, foundry |
 | Saffron League | Court of the Sun | Gold washer, mint, smithy, tannery |
 | Saffron League | Indigo Palace | Weaver, dyer, tailor, pennant maker |
-| Fjord Clans | Hall of Tides | Fishery, salting house, salt pan, pantry |
-| Fjord Clans | Keel House | Sawmill, cooperage, cabinet shop, tool joinery |
+| Fjord Clans | Hall of Tides | Fishery, butcher, salt pan, smokehouse |
+| Fjord Clans | Keel House | Sawmill, bowyer, cabinet shop, tool joinery |
 | Jade Rivers | Sky Archive | Paper mill, printer, bindery, chartroom |
 | Jade Rivers | Jade Granaries | Farm, mill, bakery, kitchen |
 | Torc Kindred | Stone circle | Stonecutter, cattle farm, sheepfold, dairy |
@@ -187,9 +187,9 @@ Friendly games cost a provision per traveller plus a meal and a cider for the te
 
 **Decision · 2026-12-17.** Give each branch another reason to use the others. All new trades are optional for a village completing the original charter. Use existing roads, inventories and construction clocks. Avoid locking the first ship or the market behind an advanced industry.
 
-- A salting house preserves meat for supper. A quartermaster can pack preserved food, oil and barrels for the watch. Keep the smaller smokehouse available for early travel.
+- **Decision · 2026-12-22.** Provisions are made of meat, bread and ale. The smokehouse packs three from one of each, the quartermaster ten from three of each. The salting house, the cooperage, salted meat, barrels and the hoop driver are gone (owner). Their numbers in the building and goods sheets stay empty. [Check both recipes](../tests/provisions_test.gd).
 - Sand from the beach and charcoal make glass. Water the olive grove and press its crop into oil, bottled in clay pots.
-- An ironmonger makes fittings. Coopers use them for barrels and joiners for furniture. A saddler combines leather with cloth to make harnesses.
+- An ironmonger makes fittings. Joiners use them for furniture. A saddler combines leather with cloth to make harnesses.
 - A storehouse brings a chosen good closer to its users. The trading house lets a player choose special orders for new products independently of the market.
 
 Each free harness reaching the Hall fits one donkey. It adds no speed: everybody walks at the one Settlers II pace (2026-12-21).

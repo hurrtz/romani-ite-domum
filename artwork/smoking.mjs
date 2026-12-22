@@ -1,5 +1,5 @@
 import {actor,at,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
-import {honey,drip,amber,gold,cream} from './preserves.mjs'
+import {drip,amber,gold,cream} from './preserves.mjs'
 import {bench} from './workyard.mjs'
 
 const spit=-26,table=26
@@ -43,28 +43,53 @@ function grill(s,t,hot){
   })
 }
 
-function catchOfDay(s,x,y,t){
+// A joint with a rim of fat and its bone, turning on the spit. Two strings
+// hold it; ale leaves it brown and glossy.
+function roast(s,x,y,t){
   at(s,x,y,()=>s.fine(()=>{
     const turn=t>.134&&t<.53?cos((t-.134)/.396*tau*3):1
     const cooked=t>.41
-    const [back,side,bottom,glaze]=cooked?[0x843222,0xdc5b24,0xf79139,0xffeb91]:[0x283c62,0x387899,0x86c4c6,0xe6fcda]
+    const [back,side,lit,fat,glaze]=cooked?[0x5e2320,0xa8481f,0xe07a2c,0xf6c878,0xffeb91]:[0x7d2430,0xb5352f,0xe9705a,0xffe6c4,0xfff4e4]
     const profile=p=>[p[0],round(p[1]*turn)]
-    const body=[[-14,-3],[-7,-8],[6,-8],[15,-4],[20,1],[14,5],[5,8],[-7,6],[-15,2]]
     s.rect(-34,-1,76,3,ink);s.line(-34,0,41,0,silver)
-    s.poly([[-13,-2],[-24,-8],[-21,0],[-24,7],[-13,2]].map(profile),back,ink)
-    s.poly(body.map(profile),side,ink)
-    for(let i=-12;i<=15;i++){
-      const high=round(-6+Math.pow(i/6,2)),low=round(4-Math.pow(i/9,2))
-      s.line(...profile([i,high]),...profile([i,high+2]),back)
-      s.line(...profile([i,low]),...profile([i,low+1]),bottom)
-      if(i%4===0)s.dot(...profile([i,high+3]),glaze)
-      if(i%7===0)s.line(...profile([i+1,high+1]),...profile([i-3,low]),back)
+    s.poly([[13,-3],[21,-4],[24,-6],[27,-3],[25,0],[27,3],[24,5],[21,3],[13,3]].map(profile),cream,ink)
+    s.line(...profile([15,-1]),...profile([23,-1]),shine)
+    s.poly([[-17,-3],[-13,-9],[-4,-12],[6,-10],[14,-5],[16,1],[12,6],[2,10],[-9,9],[-16,4]].map(profile),side,ink)
+    for(let i=-14;i<=13;i++){
+      const high=round(-9.5+Math.pow((i+3)/5.2,2)),low=round(8-Math.pow((i+2)/5.4,2))
+      s.line(...profile([i,high]),...profile([i,high+2]),fat)
+      s.line(...profile([i,low-2]),...profile([i,low]),back)
+      if(i%5===0)s.dot(...profile([i,high+1]),glaze)
     }
-    s.ellipse(...profile([12,-2]),2,1,ink);s.dot(...profile([12,-3]),cream)
-    s.line(...profile([10,1]),...profile([15,1]),bottom)
+    s.line(...profile([-10,-3]),...profile([-2,-5]),lit);s.line(...profile([-7,1]),...profile([6,-1]),lit)
+    s.line(...profile([0,4]),...profile([9,2]),lit);s.dot(...profile([-1,-5]),glaze)
+    for(const i of [-7,5]){
+      s.line(...profile([i,-10]),...profile([i+1,8]),wood);s.dot(...profile([i,-5]),cream);s.dot(...profile([i+1,3]),cream)
+    }
     if(t>.3&&t<.58){
-      for(let i=-11;i<10;i+=5)s.line(...profile([i,-5]),...profile([i-2,-2]),gold)
+      for(let i=-11;i<10;i+=5)s.line(...profile([i,-6]),...profile([i-2,-2]),gold)
     }
+  }))
+}
+
+// A jug of ale beside the loaf, foam at the rim.
+function jug(s,x,y,fill){
+  at(s,x,y,()=>s.fine(()=>{
+    s.ellipse(0,0,10,3,ink,130)
+    s.ellipse(9,-10,5,6,ink);s.ellipse(9,-10,3,4,oak);s.ellipse(9,-10,2,3,ink)
+    for(let i=0;i<19;i++){
+      const radius=round(7-1.6*ease(8,18,i)+.8*sin(i*Math.PI/12))
+      s.line(-radius,-i,radius,-i,ink)
+      if(!i)continue
+      const band=i===4||i===14
+      for(let d=-radius+1;d<radius;d++){
+        const a=d/radius
+        s.dot(d,-i,band?(a<-.4?silver:a<.4?steel:iron):[oak,sun,light,sun,oak,wood][a<-.7?0:a<-.45?1:a<-.2?2:a<.15?3:a<.6?4:5])
+      }
+    }
+    s.ellipse(0,-18,7,3,ink);s.ellipse(0,-18,6,2,light)
+    s.ellipse(0,-18,5,1,fill>.3?gold:wood)
+    if(fill>.6)for(let i=-4;i<5;i+=2)s.ellipse(i,-19-Math.abs(i)%3,2,1,cream)
   }))
 }
 
@@ -112,17 +137,17 @@ function counter(s,t,held){
   bench(s,table,-10,21,11)
   if(t<0)return
   if(t<.68){
-    if(t<.556)honey(s,10,-10,1-ease(.33,.51,t))
+    if(t<.556)jug(s,10,-10,1-ease(.33,.51,t))
     loaf(s,28,-11)
   }else if(t<.69){
     loaf(s,table,-11)
-    catchOfDay(s,table,-20,t)
+    roast(s,table,-20,t)
   }else if(t<.921||held)portions(s,table,-11,t)
 }
 
 function still(s,f,t){
   grill(s,t,false);counter(s,t,true)
-  if(t<.68)catchOfDay(s,t<.642?spit:table,t<.642?-18:-20,t)
+  if(t<.68)roast(s,t<.642?spit:table,t<.642?-18:-20,t)
 }
 
 function smoke(s,n,f,t){
@@ -141,12 +166,12 @@ function smoke(s,n,f,t){
     const handle=[fx+20,fy+4*cos(turn)],brace=[fx+15,fy+1]
     actor(s,n,21,step,feet,{near:handle,far:brace,step:enter<1||fetch>0,left:true,
       dip:1+sin(turn),lean:3,nod:1,grips:2},()=>{
-      catchOfDay(s,fx,fy,t)
+      roast(s,fx,fy,t)
       s.line(fx+20,fy,...handle,wood)
       s.ellipse(...handle,2,2,ink);s.dot(...handle,sun)
     })
   }else if(t<.542){
-    catchOfDay(s,spit,-18,t)
+    roast(s,spit,-18,t)
     const reach=ease(.299,.374,t)-ease(.48,.535,t)
     const spoon=point([10,-21],[-16,-26],reach)
     spoon[0]+=sin(t*tau*12)*reach*4

@@ -3,4 +3,4 @@ extends RefCounted
 
 const ROW := 8
 const TILE := 48
-const KEYS := ["spade","hammer","mallet","block","chisel","axe","saw","pick","sickle","shears","hoe","bow","rod","pan","ladle","knife","peel","crook","shuttle","pail","book","quill","basket","hook","rake","sieve","tongs","bellows","file","plane","awl","spindle","paddle","shield","bugle","pipes","shovel","slice","sledge","die","driver","pestle","billhook","mould","beater","muller","pad","type","folder","fork","dyestick","grip","scissors","needle","mattock","crucible","magnet","dividers","brush","whisk","keyring","lute","ingot","cleaver"]
+const KEYS := ["spade","hammer","mallet","block","chisel","axe","saw","pick","sickle","shears","hoe","bow","rod","pan","ladle","knife","peel","crook","shuttle","pail","book","quill","basket","hook","rake","sieve","tongs","bellows","file","plane","awl","spindle","paddle","shield","bugle","pipes","shovel","slice","sledge","die","pestle","billhook","mould","beater","muller","pad","type","folder","fork","dyestick","grip","scissors","needle","mattock","crucible","magnet","dividers","brush","whisk","keyring","lute","ingot","cleaver"]

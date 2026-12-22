@@ -291,6 +291,9 @@ monuments(s,firstMonument,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor
 metals(s,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 }
 const ramparts=new Ramparts()
+// The salting house and the cooperage are gone (2026-12-22). Their places
+// stay empty so that no other building changes its number.
+const retired=[50,51]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
   heritage=look(culture)
@@ -314,7 +317,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
   // The enlarged elevations keep snow anchored to the original roof grid.
   s.winter('house',2,null,[160,256])
   if(!s.rear)ramparts.collect(s,culture,stride,castles)
-  s.save(layouts[culture]+(s.rear?'_rear':''))
+  s.save(layouts[culture]+(s.rear?'_rear':''),{retired:[...retired,...retired.map(id=>id+stride)]})
   // Highest painted row of each elevation. Construction uses the same
   // roofline as the finished building, including high flags and turrets.
   const row = []
@@ -334,6 +337,10 @@ for(let profile=0;profile<layouts.length*2;profile++){
       bottom = Math.max(bottom,y+1)
     }
     const rect = [left/2-pivot[0],edge/2-pivot[1]+(id===15?40:0),(right-left)/2,(bottom-edge)/2]
+    if(retired.includes(id)){
+      bounds.push('\tRect2(),')
+      continue
+    }
     if(rect[2]<=0 || rect[3]<=0) throw new Error('Empty elevation in frame '+id)
     bounds.push('\tRect2('+rect.join(', ')+'),')
   }

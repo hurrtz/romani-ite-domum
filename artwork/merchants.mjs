@@ -1,7 +1,7 @@
 import {actor,at,sheet,shaft,ink,wood,oak,sun,light,steel,shine,tau,round,sin,ease,mix} from './yard.mjs'
 import {table,toolstroke} from './shopfloor.mjs'
 import {vessel} from './harvest.mjs'
-import {cured,cask} from './trade-props.mjs'
+import {joint,cask} from './trade-props.mjs'
 const paper=0xfff3cf,seal=0xe13930
 
 function bag(s,x,y,t){
@@ -48,7 +48,7 @@ function packs(s,n,f,t){
   const food=part>.23&&part<.46
   const x=round(-16+(food?u:p)*12)
   const y=round(-17-1*(food?u:p)-2*sin((food?u:p)*Math.PI))
-  const joint=[x,y]
+  const cut=[x,y]
   const jar=[round(19-10*v),round(-9-6*v)]
   const a=round((part<.46?x-15:-18)+out*26-39*back)
   const b=round(30-v*7-4*bind+out*26-15*back)
@@ -67,7 +67,7 @@ function packs(s,n,f,t){
     }
   })
   actor(s,n,10,f,[a,4],{near:l,far:[l[0]+4,l[1]-3],lean:3,dip:2+sin(t*tau*7),nod:1,step:out>0||food&&u<1||p<1,grips:2},()=>{
-    if(part<.24)at(s,...joint,()=>cured(s))
+    if(part<.24)joint(s,cut,4)
     else if(food)loaf(s,x,y-3)
     bag(s,px,py,Math.min(part*1.12,1))
     if(part>.55&&part<.696){

@@ -60,8 +60,8 @@ static func southern_road(town) -> void:
 	# Every workshop gets its automatic spur to the nearest flag. The old
 	# square-grid streets to the south and west cannot start at a flag now.
 	develop(town,HARVEST)
-	develop(town,[[-7,1,"hunter"],[-6,2,"curer"],[-6,3,"olive"],[-6,4,"oil"],
-		[-6,6,"glassworks"],[-7,6,"fitter"],[-8,3,"cooper"],[-9,4,"saddler"],
+	develop(town,[[-7,1,"hunter"],[-6,3,"olive"],[-6,4,"oil"],
+		[-6,6,"glassworks"],[-7,6,"fitter"],[-9,4,"saddler"],
 		[-9,6,"joiner"],[-7,7,"quartermaster"]])
 	var beach := [4,-1,"sandpit"] if town.of_kind("light")<0 else [7,6,"sandpit"]
 	develop(town,[beach,[-8,-1,"toolwright"],[-9,2,"bowyer"]])
@@ -268,7 +268,7 @@ static func village_goods(town) -> bool:
 static func shortage(town) -> void:
 	for cell in town.s.sites:
 		var b:Dictionary=town.s.sites[cell]
-		if not b.ready or b.kind in ["pavilion","cheese","dairy","kitchen","orchard","saltern","potter","farm","hunter","pastryshop","press","bindery","printer","chartroom","tailor","loft","dyer","smeltery","compassmaker","curer","quartermaster","inn"]:
+		if not b.ready or b.kind in ["pavilion","cheese","dairy","kitchen","orchard","saltern","potter","farm","hunter","pastryshop","press","bindery","printer","chartroom","tailor","loft","dyer","smeltery","compassmaker","quartermaster","inn"]:
 			print(b.kind," ",town.status(cell)," ",b.output," ",b.stock," ",town.missing(cell))
 	print(town.total_stock())
 

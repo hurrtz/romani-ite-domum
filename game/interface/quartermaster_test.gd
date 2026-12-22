@@ -12,10 +12,10 @@ func run() -> void:
 	sim.put(cell,"quartermaster",true,true,G.at(0,1)-cell)
 	sim.reindex()
 	var b: Dictionary = sim.s.sites[cell]
-	b.stock = {"cured":2,"bread":2,"oil":1,"barrel":1}
+	b.stock = {"meat":3,"bread":3,"ale":3}
 	game.act("inspect/"+str(cell))
 	await frame("inputs")
-	assert(Inspect.materials(sim,cell).size()==4)
+	assert(Inspect.materials(sim,cell).size()==3)
 	for row in Inspect.materials(sim,cell):
 		assert(row.short==0 and row.here==row.need)
 	hit("stock/ration")
@@ -30,29 +30,26 @@ func run() -> void:
 	hit("chain/ration/quartermaster")
 	await frame("packing")
 	var graph = game.recipes
-	assert(graph.folded and graph.nodes.size()==5 and graph.rows==4)
-	for part in sim.Book.RECIPES.quartermaster.needs:
-		assert(graph.sources.ration=="quartermaster" and graph.nodes.back().children.size()==4)
-		hit("trace/"+part)
-		await frame(part)
-		assert(not graph.folded and graph.focus==part and graph.previous=="quartermaster")
-		var panel: Rect2 = game.hud.hits.filter(func(row):return row[1]=="block").back()[0]
-		assert(Rect2(Vector2.ZERO,game.hud.size).encloses(panel))
-		hit("chain/ration/quartermaster")
-		await frame("back")
+	# Meat, bread and ale: the whole chain fits on one map.
+	assert(not graph.folded and graph.nodes.size()==8 and graph.rows==4,str([graph.nodes.size(),graph.rows]))
+	assert(graph.sources.ration=="quartermaster" and graph.nodes.back().children.size()==3)
+	var panel: Rect2 = game.hud.hits.filter(func(row):return row[1]=="block").back()[0]
+	assert(Rect2(Vector2.ZERO,game.hud.size).encloses(panel))
 	hit("stock/ration")
 	await frame("again")
 	assert(game.allocation.producer=="quartermaster")
 	hit("inspect/"+str(cell))
 	Shift.staff(sim,cell)
-	b.stock.oil = 0
+	b.stock.ale = 2
 	for i in 300: sim.work(cell)
-	assert(b.output==0 and sim.missing(cell)=={"oil":1})
-	b.stock.oil = 1
+	assert(b.output==0 and sim.missing(cell)=={"ale":1})
+	b.stock.ale = 3
+	var larder:Dictionary=sim.total_stock().duplicate()
 	# Settlers II: the packs go out one by one, until the flag is full.
 	assert(Shift.until(sim,func():return b.output==10 and not b.has("errand") and sim.amount(cell,"ration")==0,1500))
 	assert(sim.total_stock().ration==10,str(sim.total_stock()))
-	assert(b.stock.get("barrel",0)==0 and b.stock.get("oil",0)==0)
+	# The Hall may already have sent the next load.
+	for part in ["meat","bread","ale"]:assert(sim.total_stock()[part]==larder[part]-3,part)
 	await frame("full")
-	print("PASS quartermaster batch, missing ingredient, both producers and four nested maps")
+	print("PASS quartermaster batch, missing ingredient, both producers and the whole chain on one map")
 	await finish()

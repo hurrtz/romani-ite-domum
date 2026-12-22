@@ -29,14 +29,14 @@ const PORTS := [
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"I marked the stumps where my grandfather cut the first jetty. If our children are to rebuild it, we must plant today. And before the crossings freeze, our neighbours need food and dry boots.",
 		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through.",
-		"ending":"The salting shed smells of the sea. The last sapling is in. Our boots are bound for Ember Bank, where the old road has fallen silent.",
+		"ending":"The smokehouse still smells of oak and ale. The last sapling is in. Our boots are bound for Ember Bank, where the old road has fallen silent.",
 		"keepsake":"Juniper sprig",
 		"goals":[
 			["board",6,"Saw planks","board","track","Begin with woodcutters, stonecutters and a forester near the timber. Build a sawmill once the stone starts coming in."],
 			["plant",5,"Plant saplings","sapling","forester","A forester plants saplings on free ground around the hut. Leave some meadow open nearby."],
 			["meat",5,"Bring meat home","meat","hunter","Place a hunter’s hut within reach of game. Each return supplies meat and one hide."],
 			["leather",4,"Tan the hides","leather","tanner","Dig a well and build a tannery. Each batch turns a hide and a bucket of water into two pieces of leather."],
-			["cured",6,"Salt meat for the crossing","cured","curer","Build salt pans on a free stretch of coast. A salting house packs three portions from one salt and one meat."]
+			["ration",12,"Pack for the crossing","ration","pantry","Build a smokehouse. It packs three provisions from a cut of meat, a loaf and a mug of ale. The Hall has enough bread and ale for the first journey."]
 		]
 	},
 	{
@@ -73,10 +73,10 @@ const PORTS := [
 	{
 		"title":"The Open Strait", "seed":2151, "culture":-1, "mode":"village",
 		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "sign":"yard",
-		"gift":{"cured":6,"leather":4,"glass":3,"oil":4},
+		"gift":{"meat":6,"leather":4,"glass":3,"oil":4},
 		"writer":"The pilots of Bell Haven",
 		"letter":"There is one stretch of water left on our chart. No single crew knows all its reefs. Bring all four shores together and give their pilots a vessel strong enough for the open strait.",
-		"arrival":"Choose any community. Start with food and cloth workshops, salted meat, leather, oil and glass.",
+		"arrival":"Choose any community. Start with food and cloth workshops, meat, leather, oil and glass.",
 		"ending":"The Skylark crossed on the morning tide. On the way home she carried no pilot. The lanterns of all four shores showed her the way.",
 		"keepsake":"Skylark pennant",
 		"goals":[

@@ -44,11 +44,13 @@ function arrange(images,width) {
   return height
 }
 
-function bank(sheet,name,start,count) {
+// A retired frame keeps its number and holds one clear pixel.
+function bank(sheet,name,start,count,retired=[]) {
   const {stride,data}=sheet
   const seen=new Map(), slots=[]
   for(let i=start;i<start+count;i++){
-    const cut=bounds(sheet,i)
+    const gone=retired.includes(i-start)
+    const cut=gone?{x:sheet.w>>1,y:sheet.h>>1,w:1,h:1}:bounds(sheet,i)
     const raw=Buffer.alloc(cut.w*cut.h*4)
     for(let j=0;j<cut.h;j++){
       const row=(sheet.y+cut.y+j)*stride+1+(sheet.x+cut.x)*4
@@ -94,7 +96,7 @@ function bank(sheet,name,start,count) {
 // preserving all logical indices from the original full sheet.
 // A sheet saved with the community banks holds one bank per drawn look.
 // Each community gets its own file, cut from the bank of its look.
-export function pack(sheet,name,density=1,suffixes=['']) {
+export function pack(sheet,name,density=1,suffixes=[''],retired=[]) {
   const {w,h,cols,rows,pivot}=sheet
   // The ninth bit of each local measurement sits in the spare
   // nibble of the first origin coordinate. A gutter keeps cuts <512.
@@ -103,7 +105,7 @@ export function pack(sheet,name,density=1,suffixes=['']) {
   const count=cols*rows/(communities?drawn:suffixes.length)
   if(!Number.isInteger(count))throw new Error('Uneven atlas banks: '+name)
   const files=suffixes.map(suffix=>name+suffix)
-  const entries=files.flatMap((file,i)=>bank(sheet,file,(communities?look(i):i)*count,count))
+  const entries=files.flatMap((file,i)=>bank(sheet,file,(communities?look(i):i)*count,count,retired))
   manifest({w,h,cols,rows:count*files.length/cols,pivot},name,density,files,count,entries,sheet.folk)
 }
 

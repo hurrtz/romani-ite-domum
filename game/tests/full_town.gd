@@ -68,9 +68,8 @@ static func run_trades(sim) -> void:
 	var ledger: Array = s.landmarks.keys()
 	s.sites[Plan.site(sim,Plan.CAMP)].paused=true
 	Plan.Layout.southern_road(sim)
-	# Reserve the first cuts for preserving, before the fifteen households
-	# order all of the hunter's meat or the salting house's output.
-	for kind in ["curer","quartermaster","dairy","cheese","kitchen"]:
+	# Reserve the first cuts for provisions.
+	for kind in ["quartermaster","dairy","cheese","kitchen"]:
 		s.sites[sim.of_kind(kind)].priority=true
 	var inn: int = sim.of_kind("inn")
 	assert(sim.order_menu(inn,true)=="")
@@ -90,14 +89,14 @@ static func run_trades(sim) -> void:
 	# journey time bound above and test its supply clock independently.
 	# The recruits and workshops draw on the Hall's helpers; Settlers II
 	# has no homes to add before opening the northern district.
-	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=true
+	for kind in ["joiner","oil"]:s.sites[sim.of_kind(kind)].priority=true
 	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
 	for i in 9000:
 		if depot.output>=10 and Plan.Layout.village_goods(sim) and s.get("rigged",0):
 			break
 		sim.advance()
 		Plan.Layout.tools(sim,16)
-	for kind in ["joiner","cooper","oil"]:s.sites[sim.of_kind(kind)].priority=false
+	for kind in ["joiner","oil"]:s.sites[sim.of_kind(kind)].priority=false
 	Plan.Layout.northern_road(sim,sim.Fair.guests(s),true)
 	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 	assert(depot.output>=10 and s.get("rigged",0)>0)

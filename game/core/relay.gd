@@ -15,7 +15,7 @@ const SPEED := G.PACE
 # next errand.
 const RELEASE_TICKS := 1
 const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
-	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2,"malachite":2}
+	"furniture":2,"glass":2,"clay":2,"sand":2,"malachite":2}
 
 # Only pre-upgrade loads can still have multiple people on the pole.
 static func hands(_s: Dictionary, p: Dictionary) -> int:

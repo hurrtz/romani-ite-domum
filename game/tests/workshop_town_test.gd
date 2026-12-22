@@ -31,7 +31,7 @@ func _init() -> void:
 		# southern expansion (their positions follow the Settlers II rules).
 		if not expanded and sim.s.made.has("ore") and [Layout.lot(sim,4,4),Layout.lot(sim,-5,1)].all(func(c):return not Town.Garrison.roster(sim.s,c).is_empty()):
 			Layout.southern_road(sim)
-			for kind in ["curer","quartermaster"]:sim.s.sites[sim.of_kind(kind)].priority=true
+			sim.s.sites[sim.of_kind("quartermaster")].priority=true
 			for kind in opening:sim.s.sites[sim.of_kind(kind)].priority=false
 			expanded = true
 		if sim.s.feast_until > sim.s.tick:
