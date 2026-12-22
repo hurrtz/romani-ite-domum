@@ -40,56 +40,6 @@
       "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "mine-aur",
-      "image": "a7ce5606-dbb9-4485-9dc2-97a13fe10b5c",
-      "seed": 98052,
-      "width": 200,
-      "height": 204,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style",
-      "inpaint": [
-        {
-          "image": "fd3c1ea8-3512-44e4-81ce-5850d14eff1b",
-          "seed": 99112,
-          "purpose": "a full-height door"
-        }
-      ]
-    },
-    {
-      "piece": "mine-saffron",
-      "image": "1fd31b0e-fa42-4e64-941d-1dfcfa6eb52f",
-      "seed": 98055,
-      "width": 200,
-      "height": 204,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style",
-      "inpaint": [
-        {
-          "image": "fd581d99-d9cb-4c05-bed8-672336ec505c",
-          "seed": 99103,
-          "purpose": "a full-height door"
-        }
-      ]
-    },
-    {
-      "piece": "mine-fjord",
-      "image": "9baeb3f2-8479-4499-9418-e366b149eb8e",
-      "seed": 98053,
-      "width": 200,
-      "height": 204,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "mine-jade",
-      "image": "302a47eb-9dea-45b8-9737-fc4473f699c9",
-      "seed": 98054,
-      "width": 220,
-      "height": 204,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "foundry-aur",
       "image": "2146590f-f15c-4f0a-8008-ddb21b768cd0",
       "seed": 95208,
@@ -299,15 +249,6 @@
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     },
     {
-      "piece": "mine-celt",
-      "image": "405150a5-d76c-4529-9dcd-236e7b5eaaf5",
-      "seed": 99353,
-      "width": 216,
-      "height": 220,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
       "piece": "mint-celt",
       "image": "9b07a56b-69fd-45a3-9fa7-d99f18421fe8",
       "seed": 99354,
@@ -364,6 +305,51 @@
       "width": 260,
       "height": 260,
       "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the common medium width as starting image (strength 300) with its own colours as palette; loose specks off the building cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "mine-aur",
+      "image": "c9a36b02-f92b-581f-8cf4-efc5830bea4f",
+      "seed": 71302,
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "mine-saffron",
+      "image": "7b3cb148-ada7-5508-820a-e6206a33fc77",
+      "seed": 71312,
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "mine-jade",
+      "image": "f7c97c6f-b886-59bc-b086-c8884c26a1ec",
+      "seed": 71332,
+      "width": 220,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "mine-celt",
+      "image": "f4100ee6-6d73-5fdb-b429-76e3ecdce7bb",
+      "seed": 71342,
+      "width": 216,
+      "height": 220,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "mine-fjord",
+      "image": "d725b174-8484-57ce-84f5-4c39c1b89387",
+      "seed": 71330,
+      "width": 200,
+      "height": 204,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
     }
   ]
 }

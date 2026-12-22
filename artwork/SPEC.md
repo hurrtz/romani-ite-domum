@@ -306,3 +306,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 ## Clothes for the road
 
 **Decision · 2026-12-20.** A [folded linen kerchief](carriers/costume.mjs) replaces the tilted red cap and metal badge. Leave curls visible at the brow. Pair the porter's longer ochre tunic with a pale hem and plum mantle. The same people wear the same clothes at work, on the road and in portraits. Test silhouettes, outlines and contacts across eight directions with the [carrier checks](carriers/check.mjs).
+
+## Few, large shapes on every building
+
+**Decision · 2026-12-22.** At the usual zoom a building is a hundred pixels wide: nets, ivy, tools, pots and single tiles turn into noise there. The fishing hut, barracks, mine, clay pit, sand pit, beekeeper, brewery, farm and inn were therefore painted again for all five communities as plainer versions of their earlier pictures: the same house with the same door, a roof of fewer and larger tiles, calm walls and one trade sign that says what it is (three beehives, a copper kettle, sheaves, a beer mug, an ore cart at the tunnel mouth). Nothing loose lies in front of the door. Lamp posts stand only where a front has no window to light. New pictures follow the same rule; the [manifests](village/manifest.json) record how each one was made.

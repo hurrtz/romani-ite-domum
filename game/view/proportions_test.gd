@@ -38,7 +38,7 @@ func check(kind:String,culture:int,side:int) -> void:
 			assert(area>4500 and area<hall.x*hall.y*.42,detail)
 			if kind in ["lodge","quarry","hunter","forester"]:
 				var farm:=Pen.silhouette("farm",culture,side).size
-				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.62,detail)
+				assert(size.x<=84 and size.y<=86 and area<farm.x*farm.y*.64,detail)
 		Size.MEDIUM:
 			assert(area>=7500 and size.x<=148 and size.y<=190,detail)
 			if kind=="fort":

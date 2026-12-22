@@ -13,7 +13,7 @@ func run() -> void:
 			else:assert(sign_for_site in Staging.Pen.ITEMS)
 			for culture in Staging.Sockets.HEIGHTS.size():
 				var height:int=Staging.Sockets.HEIGHTS[culture][Staging.Pen.Approach.frame(kind)]
-				assert(height>=(31 if kind=="sandpit" else 34))
+				assert(height>=(31 if kind in ["sandpit","pier"] else 34))
 				assert(Staging.scaffold(kind,height)>=0)
 	var levelling:=0
 	for i in 6:

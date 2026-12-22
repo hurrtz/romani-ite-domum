@@ -4,42 +4,6 @@
   "style": "The Harbour Hall of each shore, with the earlier picture of each building as layout reference",
   "requests": [
     {
-      "piece": "claypit-aur",
-      "image": "bd43280f-5555-48b9-895e-91da39824975",
-      "seed": 98040,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "claypit-saffron",
-      "image": "01dd72fc-36e1-4243-b66e-506cd63d5e9b",
-      "seed": 98043,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "claypit-fjord",
-      "image": "9d2c9c8b-f0c3-422c-b4a0-f0ff97a55937",
-      "seed": 98041,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "claypit-jade",
-      "image": "bf0eccc3-8054-4f0b-9be0-a50ac9fae1ce",
-      "seed": 98042,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "potter-aur",
       "image": "da865606-0efa-46b6-98b7-de7bf5a8f1fb",
       "seed": 95184,
@@ -298,42 +262,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "sandpit-aur",
-      "image": "522160d1-5a8f-4bc6-8454-80593d75aa94",
-      "seed": 98044,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "sandpit-saffron",
-      "image": "11aed891-73bf-4b90-aa26-376f0898d467",
-      "seed": 98047,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "sandpit-fjord",
-      "image": "c654946d-f345-4264-8636-0d4c4e151f17",
-      "seed": 98045,
-      "width": 180,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "sandpit-jade",
-      "image": "69c74108-7642-406c-843d-e2fb95b04170",
-      "seed": 98046,
-      "width": 180,
-      "height": 180,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "olive-aur",
       "image": "ee229a78-ae31-43d9-8dc1-adacb1ef8ab4",
       "seed": 95176,
@@ -526,17 +454,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "claypit-celt",
-      "image": "54d19040-1cf4-4123-8a79-f31b42768fcb",
-      "seed": 99337,
-      "width": 196,
-      "height": 188,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
-      "used": false,
-      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
-    },
-    {
       "piece": "dairy-celt",
       "image": "5eb2c94e-4a85-42ff-8fca-70521a2a669b",
       "seed": 99338,
@@ -633,17 +550,6 @@
       "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
     {
-      "piece": "sandpit-celt",
-      "image": "974d4ee7-1213-42f1-b9d1-95bf38555ffc",
-      "seed": 99347,
-      "width": 196,
-      "height": 188,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
-      "used": false,
-      "note": "Stood wider than the small-building limit. Replaced on 2026-12-20 by a smaller repaint."
-    },
-    {
       "piece": "store-celt",
       "image": "f2f71232-6157-4128-884a-7505c4a812b0",
       "seed": 99349,
@@ -662,24 +568,6 @@
       "height": 264,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
-      "piece": "claypit-celt",
-      "date": "2026-12-20",
-      "image": "f74feb1c-ebb8-4969-a2eb-f1bc0936d9ad",
-      "seed": 99612,
-      "width": 196,
-      "height": 188,
-      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
-    },
-    {
-      "piece": "sandpit-celt",
-      "date": "2026-12-20",
-      "image": "69d251f2-99e6-40de-babd-01dab3142288",
-      "seed": 99615,
-      "width": 196,
-      "height": 188,
-      "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced to the small-building size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
     },
     {
       "piece": "store-celt",
@@ -727,6 +615,96 @@
       "width": 268,
       "height": 272,
       "method": "PixelLab Pixflux repaint of the earlier Celtic picture, reduced about its door as starting image (strength 300) with its own colours as palette, so that the code-drawn yard beside it stays within the common medium width; loose specks cleared, otherwise used as drawn"
+    },
+    {
+      "piece": "claypit-aur",
+      "image": "5cc13d76-2b1b-5ed2-90fc-d0bc561f3f09",
+      "seed": 71303,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "sandpit-aur",
+      "image": "85fc9222-76b7-5dc8-810f-a21a74998af0",
+      "seed": 71304,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "claypit-saffron",
+      "image": "1d83becf-3d6f-5939-a84d-0baecd0d6422",
+      "seed": 71313,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "sandpit-saffron",
+      "image": "c661e96e-1495-5a31-8664-0f5a193e378a",
+      "seed": 71314,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "claypit-fjord",
+      "image": "b1e01d6d-858e-5628-8fb8-95ed713a6c7b",
+      "seed": 71323,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "sandpit-fjord",
+      "image": "e396d1e9-4ed6-566b-9598-b2a77969823f",
+      "seed": 71324,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "claypit-jade",
+      "image": "29981a1b-2c9c-5491-8d3f-7b8152014d33",
+      "seed": 71333,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "sandpit-jade",
+      "image": "b3a333ef-bc38-5e0f-b69a-e7a242be3a00",
+      "seed": 71334,
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "claypit-celt",
+      "image": "6cdc7af9-f15e-5bd9-9a20-dd9f2f1659a8",
+      "seed": 71343,
+      "width": 196,
+      "height": 188,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "sandpit-celt",
+      "image": "dce065d4-e584-5c4a-a01a-a42f469dece9",
+      "seed": 71344,
+      "width": 196,
+      "height": 188,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
     }
   ]
 }

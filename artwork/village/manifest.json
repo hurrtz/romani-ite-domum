@@ -196,42 +196,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "farm-aur",
-      "image": "572a153b-c095-4edd-bb4b-96abbc7bc2ef",
-      "seed": 95276,
-      "width": 244,
-      "height": 248,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "farm-saffron",
-      "image": "589ffc6d-8013-4443-ae04-1b5b4568d892",
-      "seed": 95279,
-      "width": 244,
-      "height": 248,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "farm-fjord",
-      "image": "833604a1-415f-4397-a960-8ed944ddc4e9",
-      "seed": 95277,
-      "width": 244,
-      "height": 248,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "farm-jade",
-      "image": "a1039cc3-d676-4026-be48-915d789ac154",
-      "seed": 95278,
-      "width": 244,
-      "height": 248,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "saw-aur",
       "image": "d73f4c72-1a7e-45f4-ad13-748215d1a568",
       "seed": 95300,
@@ -268,42 +232,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "pier-aur",
-      "image": "132aace3-fe4f-49ea-a399-c09950970e1b",
-      "seed": 98080,
-      "width": 180,
-      "height": 180,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "pier-saffron",
-      "image": "26e8eadc-900f-42f8-825d-67b72be3876f",
-      "seed": 98083,
-      "width": 180,
-      "height": 180,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "pier-fjord",
-      "image": "bf2c469d-d2b2-4520-b2ff-1f5dbd1adef2",
-      "seed": 98081,
-      "width": 180,
-      "height": 180,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "pier-jade",
-      "image": "ea6bc9f1-5013-47e8-bf17-b3581fd75d5c",
-      "seed": 98082,
-      "width": 180,
-      "height": 180,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "forester-celt",
       "image": "49553394-693f-4aaa-bd4a-f1cba1b15e73",
       "seed": 99414,
@@ -326,17 +254,6 @@
       "note": "Stood as large as the Celtic farm. Replaced on 2026-12-19 by a smaller repaint."
     },
     {
-      "piece": "pier-celt",
-      "image": "38b8175b-d3ee-4356-93a6-740e1baca035",
-      "seed": 99370,
-      "width": 196,
-      "height": 196,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style",
-      "used": false,
-      "note": "The round house filled its pier. Replaced on 2026-12-20."
-    },
-    {
       "piece": "quarry-celt",
       "image": "a63f69bf-0b0e-418a-bf98-426c9bede342",
       "seed": 99415,
@@ -353,15 +270,6 @@
       "seed": 99372,
       "width": 248,
       "height": 232,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
-      "piece": "farm-celt",
-      "image": "ac83d4e9-3a36-4bce-a898-6e14870ea210",
-      "seed": 99367,
-      "width": 260,
-      "height": 264,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     },
@@ -411,13 +319,94 @@
       "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
     },
     {
-      "piece": "pier-celt",
-      "date": "2026-12-20",
-      "image": "47fc9526-0d3a-4d08-9f43-6d94a1dfcfe0",
-      "seed": 99712,
+      "piece": "pier-aur",
+      "image": "4ebd7512-8a7e-5845-8a86-36d93d6e0a28",
+      "seed": 71201,
       "width": 180,
       "height": 180,
-      "method": "PixelLab Pixflux (strength 250) from the Aurelia fishing hut's deck with the Celtic round house reduced and set on it, Celtic palette; the door was then inpainted full height (job e2446731-4dde-40af-a9f5-e73713e6a600, seed 99713)"
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer fishing hut with few large shapes and without nets, on the deck of the earlier picture"
+    },
+    {
+      "piece": "pier-saffron",
+      "image": "c264f7f6-bad7-5c4f-88bb-c46221e70a6c",
+      "seed": 71202,
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer fishing hut with few large shapes and without nets, on the deck of the earlier picture"
+    },
+    {
+      "piece": "pier-fjord",
+      "image": "2dfec649-d1cf-54bf-a7da-359524199686",
+      "seed": 71211,
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer fishing hut with few large shapes and without nets, on the deck of the earlier picture"
+    },
+    {
+      "piece": "pier-jade",
+      "image": "82982b27-a2cc-578b-b1c4-bdce3f2df105",
+      "seed": 71212,
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer fishing hut with few large shapes and without nets, on the deck of the earlier picture"
+    },
+    {
+      "piece": "pier-celt",
+      "image": "bf51db6e-20f6-549e-80af-03b8af17abd4",
+      "seed": 71213,
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer fishing hut with few large shapes and without nets, on the deck of the earlier picture"
+    },
+    {
+      "piece": "farm-aur",
+      "image": "d1a8728c-30b6-560b-b42f-c53736bd09bf",
+      "seed": 71307,
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "farm-saffron",
+      "image": "2854fbd6-2dab-538f-af6d-f87a0d916522",
+      "seed": 71317,
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "farm-fjord",
+      "image": "5f868738-7f24-5529-8eeb-4d725ca03207",
+      "seed": 71327,
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "farm-jade",
+      "image": "5f886f00-7450-5074-8d39-5539913b4222",
+      "seed": 71337,
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "farm-celt",
+      "image": "b31d1c9a-8cc5-5e6b-870e-4229cec40cce",
+      "seed": 71347,
+      "width": 260,
+      "height": 264,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
     }
   ]
 }

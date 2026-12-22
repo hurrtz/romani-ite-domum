@@ -4,42 +4,6 @@
   "style": "The Harbour Hall of each shore, with the earlier picture of each building as layout reference",
   "requests": [
     {
-      "piece": "picket-aur",
-      "image": "6ca99fa9-a10a-4069-a3c1-d3c457865207",
-      "seed": 98020,
-      "width": 176,
-      "height": 184,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "picket-saffron",
-      "image": "eeb2cdc5-148a-489c-979c-a8f858418c14",
-      "seed": 98023,
-      "width": 176,
-      "height": 184,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "picket-fjord",
-      "image": "34fb8bb6-ddb2-4305-8f93-39c207a51820",
-      "seed": 98021,
-      "width": 176,
-      "height": 184,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "picket-jade",
-      "image": "fc0fd81b-ffb1-48e1-b16f-b8e07eb677c2",
-      "seed": 98022,
-      "width": 176,
-      "height": 184,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "fort-aur",
       "image": "12e57ecf-a832-4ead-8f80-d588b7437d31",
       "date": "2026-12-19",
@@ -191,15 +155,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "picket-celt",
-      "image": "eec5ef9d-0634-4b5f-bff0-d45da5613aad",
-      "seed": 99325,
-      "width": 192,
-      "height": 200,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
       "piece": "fort-celt",
       "image": "a8b50105-d367-4265-8aca-ad2257b6641f",
       "seed": 99326,
@@ -257,7 +212,7 @@
       "seed": 99504,
       "width": 300,
       "height": 264,
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 \u00d7 264 canvas",
+      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference; both ends completed by PixelLab inpainting (job 8ba5d7f6-e113-4c77-bf45-bd6f2069779a, seed 99506) on a 356 × 264 canvas",
       "used": false,
       "note": "Stood wider than the common medium limit. Replaced on 2026-12-20 by a narrower repaint."
     },
@@ -334,6 +289,51 @@
       "height": 200,
       "date": "2026-12-22",
       "method": "PixelLab Pro Flash, a plainer guardhouse with few large shapes, in the manner of the shore's other buildings"
+    },
+    {
+      "piece": "picket-aur",
+      "image": "81dd837b-8140-5ef1-824d-4ed5cd29853b",
+      "seed": 71301,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "picket-saffron",
+      "image": "0c8198c6-7751-59ec-9b9a-f61b5cea5380",
+      "seed": 71311,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "picket-jade",
+      "image": "25dd9b0b-37dd-5677-bfda-2dc0f1a625ba",
+      "seed": 71331,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "picket-celt",
+      "image": "032b53f3-9840-58d4-ac3a-945998549759",
+      "seed": 71341,
+      "width": 192,
+      "height": 200,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "picket-fjord",
+      "image": "d0c7c52b-fc14-526f-b560-df7a4a475789",
+      "seed": 71329,
+      "width": 176,
+      "height": 184,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
     }
   ]
 }

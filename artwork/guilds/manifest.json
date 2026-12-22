@@ -4,49 +4,6 @@
   "style": "The Harbour Hall of each shore, with the earlier picture of each building as layout reference",
   "requests": [
     {
-      "piece": "brew-aur",
-      "image": "274d2bdb-ef8b-4d49-a195-2ac5984d494d",
-      "seed": 98032,
-      "width": 204,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "brew-saffron",
-      "image": "932bbcea-b0d4-4e26-a5c1-8dc33ddb11f0",
-      "seed": 98035,
-      "width": 204,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style",
-      "inpaint": [
-        {
-          "image": "540baa11-9e63-47d8-9bbd-e75815c54d3a",
-          "seed": 99115,
-          "purpose": "a full-height door"
-        }
-      ]
-    },
-    {
-      "piece": "brew-fjord",
-      "image": "a14bd848-5236-472e-8ce9-a04ea8a693d0",
-      "seed": 98033,
-      "width": 204,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "brew-jade",
-      "image": "b22ea95a-6a33-4d76-bdd4-af0a4df19947",
-      "seed": 98034,
-      "width": 204,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "ranch-aur",
       "image": "e9e0d8a1-2585-4113-84e7-83ea8a432d97",
       "seed": 95132,
@@ -155,42 +112,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "apiary-aur",
-      "image": "0314eb9f-44a4-4648-9de4-58bb381ea857",
-      "seed": 98028,
-      "width": 168,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "apiary-saffron",
-      "image": "de411481-a057-40a3-a0be-6bd46fcc55a9",
-      "seed": 98031,
-      "width": 168,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "apiary-fjord",
-      "image": "91d9ad65-1ad0-434e-9ad3-384854ba6723",
-      "seed": 98029,
-      "width": 168,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "apiary-jade",
-      "image": "741686e1-6d22-45ea-98a1-663d066c0040",
-      "seed": 98030,
-      "width": 168,
-      "height": 172,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "pantry-aur",
       "image": "d33078b9-7397-4be1-a04a-468fe9ca6be4",
       "seed": 95128,
@@ -227,42 +148,6 @@
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
     },
     {
-      "piece": "inn-aur",
-      "image": "744f1251-2df4-4925-9741-05b8ee499208",
-      "seed": 98036,
-      "width": 212,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "inn-saffron",
-      "image": "a49394b9-26d1-4d61-b0f4-94b04d350c9f",
-      "seed": 98039,
-      "width": 212,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "inn-fjord",
-      "image": "2f958b8b-b528-4469-8bd4-d179c9814f45",
-      "seed": 98037,
-      "width": 212,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "inn-jade",
-      "image": "5cdebdf3-adfc-45ee-b959-26dfc53282e6",
-      "seed": 98038,
-      "width": 212,
-      "height": 216,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro, redrawn at the size it stands from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
       "piece": "market-aur",
       "image": "4c02ecdc-1b98-517b-ac73-27c6dcf00fbc",
       "job": "23358d3a-e7e8-491e-b5b1-ac76b8eae5be",
@@ -297,33 +182,6 @@
       "height": 240,
       "date": "2026-12-19",
       "method": "PixelLab Pro, redrawn from the earlier picture as layout reference, with the shore Hall as style"
-    },
-    {
-      "piece": "apiary-celt",
-      "image": "c09da7d0-9022-4bda-a70c-23eb9a302625",
-      "seed": 99328,
-      "width": 184,
-      "height": 188,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
-      "piece": "brew-celt",
-      "image": "44d3f91b-1862-4563-bf4c-e70c5842f76b",
-      "seed": 99329,
-      "width": 220,
-      "height": 232,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
-    },
-    {
-      "piece": "inn-celt",
-      "image": "cb5e2793-910d-4c45-86e6-c6731f640120",
-      "seed": 99330,
-      "width": 228,
-      "height": 232,
-      "date": "2026-12-19",
-      "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
     },
     {
       "piece": "pantry-celt",
@@ -380,6 +238,141 @@
       "width": 240,
       "height": 248,
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style, asking for a building as large as the reference"
+    },
+    {
+      "piece": "apiary-aur",
+      "image": "26262e19-59a2-5abe-90c7-5d7ede4ceafd",
+      "seed": 71305,
+      "width": 168,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "brew-aur",
+      "image": "e909eda5-0089-52b1-9204-eb04a483aa31",
+      "seed": 71306,
+      "width": 204,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "inn-aur",
+      "image": "bab61ae2-e7c8-5d9f-91c2-e29909da2597",
+      "seed": 71308,
+      "width": 212,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "apiary-saffron",
+      "image": "51c1c089-352c-544b-a472-49f9725f3d38",
+      "seed": 71315,
+      "width": 168,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "brew-saffron",
+      "image": "6aa09887-e282-59d3-b992-415bcd3ca622",
+      "seed": 71316,
+      "width": 204,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "inn-saffron",
+      "image": "d5c218af-438b-51c6-bb6f-68314261b29b",
+      "seed": 71318,
+      "width": 212,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "apiary-fjord",
+      "image": "df73c517-60c8-5ec6-84a1-01aaf584dbd4",
+      "seed": 71325,
+      "width": 168,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "brew-fjord",
+      "image": "3d7484b4-07e3-58eb-b8ec-b480733987ab",
+      "seed": 71326,
+      "width": 204,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "inn-fjord",
+      "image": "ef699287-2d71-5315-969f-98beb8d9e093",
+      "seed": 71328,
+      "width": 212,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "apiary-jade",
+      "image": "bebc3afe-6f3e-5424-a4be-00a5a4d823fe",
+      "seed": 71335,
+      "width": 168,
+      "height": 172,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "brew-jade",
+      "image": "35f08b1d-7d2b-55bf-8091-4554ccd979f2",
+      "seed": 71336,
+      "width": 204,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "inn-jade",
+      "image": "a91dffa4-c316-5b22-9b76-862547cef134",
+      "seed": 71338,
+      "width": 212,
+      "height": 216,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "apiary-celt",
+      "image": "6a497105-1cf2-5e4e-bfd9-8ae84a13a5fc",
+      "seed": 71345,
+      "width": 184,
+      "height": 188,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "brew-celt",
+      "image": "4cef61cb-3c27-5400-81d9-fbbece5fcc93",
+      "seed": 71346,
+      "width": 220,
+      "height": 232,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
+    },
+    {
+      "piece": "inn-celt",
+      "image": "84b8e5ee-e3e5-5a29-9cc8-d9ff03c9065f",
+      "seed": 71348,
+      "width": 228,
+      "height": 232,
+      "date": "2026-12-22",
+      "method": "PixelLab Pro Flash, a plainer version of the earlier picture with fewer, larger shapes and one trade sign"
     }
   ]
 }
