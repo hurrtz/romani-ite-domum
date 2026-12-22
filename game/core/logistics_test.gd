@@ -47,7 +47,7 @@ func test_territory() -> void:
 	assert(sim.build(extension,"post") == "")
 	for i in 2100:
 		sim.advance()
-		if sim.Garrison.roster(sim.s,extension).size()==2: break
+		if sim.Garrison.roster(sim.s,extension).size()==sim.Book.GARRISONS.post.capacity: break
 	assert(sim.territory.size() > base.size())
 	# A watch post may stay visible while its salvage is carried home.
 	var clearing := Sim.new()
@@ -60,7 +60,7 @@ func test_territory() -> void:
 	assert(restored.territory == base)
 	var outside := -1
 	for cell in sim.open_land:
-		if not base.has(cell) and sim.build(cell,"house") == "":
+		if not base.has(cell) and sim.build(cell,"well") == "":
 			outside = cell
 			break
 	assert(outside>=0)
@@ -70,7 +70,7 @@ func test_territory() -> void:
 func test_replanning() -> void:
 	var rng := RandomNumberGenerator.new()
 	var disk := Saves.new()
-	var choices := ["farm","house","lodge","saw","mill","oven","fold","loom","post"]
+	var choices := ["farm","well","lodge","saw","mill","oven","fold","loom","post"]
 	var changes := 0
 	for world_seed in [0,14,144,19278]:
 		rng.seed = world_seed
@@ -87,7 +87,7 @@ func test_replanning() -> void:
 						if town.build(open[rng.randi_range(0,open.size()-1)],kind) == "":
 							changes += 1
 				2:
-					if sites.size() > 9 and town.retire(sites[rng.randi_range(9,sites.size()-1)]) == "":
+					if sites.size() > 6 and town.retire(sites[rng.randi_range(6,sites.size()-1)]) == "":
 						changes += 1
 				3:
 					if roads.size() > 0 and town.remove_road(roads[rng.randi_range(0,roads.size()-1)]) == "":

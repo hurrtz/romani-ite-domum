@@ -36,6 +36,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 			if p.since-s.tick>Residents.PICKUP or p.get("tool","") or p.path.size()<2 or not p.path[0] is int or not G.hall(s,p.path[0]):return false
 		elif p.phase not in ["fetch","out"] or p.since-s.tick>2*s.next_person:return false
 	if not Residents.Withdrawal.valid(p,graph.owner):return false
+	if p.has("perish") and p.phase!="back":return false
 	if p.has("rescued"):
 		if p.phase!="back" or not (animal or p.has("hall_hand")) or not p.rescued is Array:return false
 		if p.rescued.is_empty() or p.rescued.size()>(2 if animal else 1):return false
@@ -50,7 +51,10 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		"fetch":
 			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.HOME): return false
 		"back":
-			if p.path.back()!=p.get("return_hall",p.home): return false
+			# A wanderer who found no road ends his last walk and dies.
+			if p.has("perish"):
+				if not is_same(p.perish,true) or animal or p.has("return_hall"):return false
+			elif p.path.back()!=p.get("return_hall",p.home): return false
 		"out":
 			if (p.path.front()!=p.home and not G.halls(s).has(p.path.front())) or p.path.back()!=p.site: return false
 		"post":
