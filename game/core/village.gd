@@ -579,17 +579,10 @@ func found_hall(cell:int) -> String:
 	put(cell,"hall",true,true,plan.flag-cell)
 	s.roads[plan.flag]=true
 	s.markers[plan.flag]=true
-	var opening:Dictionary=(Options.SHORE if s.mode=="shore" else Options.VILLAGE)[s.options.supplies]
-	s.sites[cell].stock=opening.goods.duplicate()
-	var tools:=Trades.tools()
-	for kit in tools:s.equipment[kit]+=tools[kit]
-	for i in 2:
-		PackTrains.add(s,cell)
-		s.team+=1
-	var party:Array=s.sites[cell].get("family",[])
-	for i in mini(2,party.size()-4):
+	for i in Garrison.START_GUARDS:
 		Garrison.recruit(s,cell)
-		Residents.watch(s,s.guards.back(),party[i])
+		Residents.watch(s,s.guards.back(),s.sites[cell].family[i])
+	Options.fund(s,cell,s.mode=="shore")
 	reindex()
 	return ""
 

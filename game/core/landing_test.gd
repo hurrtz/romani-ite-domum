@@ -40,19 +40,19 @@ func _init() -> void:
 			var tools:Dictionary=s.equipment.duplicate()
 			var guards:int=s.guards.size()
 			var donkeys:int=s.team
-			var chest:Dictionary=Town.Trades.tools()
-			var landed:Dictionary=(Town.Options.SHORE if mode=="shore" else Town.Options.VILLAGE)[supply].goods
-			# The landing party lives in the Hall (Settlers II harbour): no home.
+			var first:=opening(s,G.HOME)
 			assert(plan.cell==hall and town.found_hall(hall)=="")
 			assert(town.found_hall(hall)!="" and town.retire(hall)!="")
-			# Only the founding Hall opens as a headquarters.
-			assert(town.count("hall")==2 and s.sites[hall].stock==landed)
-			assert(not is_same(s.sites[hall].stock,landed))
-			assert(not s.has("shells") and s.team==donkeys+2 and s.mules[-1].home==hall)
-			assert(s.people.size()==people+Town.Residents.LANDING_HELPERS,str([s.people.size(),people]))
+			# Every Hall opens as the first one did: wares, helpers,
+			# specialists, soldiers, donkeys and tools.
+			assert(town.count("hall")==2 and opening(s,hall)==first,str([opening(s,hall),first]))
+			assert(not is_same(s.sites[hall].stock,s.sites[G.HOME].stock))
+			assert(first.guards==46 and first.trades[""]==52 and first.stock.meat>0)
+			assert(not s.has("shells") and s.team==donkeys*2 and s.mules[-1].home==hall)
+			assert(s.people.size()==people*2,str([s.people.size(),people]))
 			assert(s.sites[hall].family.all(func(id):return s.people[id].home==hall))
-			assert(s.guards.size()==guards+2)
-			for k in tools:assert(s.equipment[k]==tools[k]+chest[k])
+			assert(s.guards.size()==guards*2)
+			for k in tools:assert(s.equipment[k]==tools[k]*2,k)
 			town.revealed=false
 			assert(town.sees(hall) and town.territory.has(plan.flag) and town.connected(hall))
 			assert(town.route(G.HOME,hall).is_empty() and not town.open_trip(G.HOME,hall))
@@ -63,12 +63,25 @@ func _init() -> void:
 	print("PASS four Hall roots, old saves rejected, landings on nine openings, separate stock and residents, working roads, supplies, returns and saves")
 	quit()
 
+func opening(s:Dictionary,hall:int) -> Dictionary:
+	var trades:={}
+	for id in s.sites[hall].family:
+		var trade:String=s.people[id].trade
+		trades[trade]=trades.get(trade,0)+1
+	return {"stock":s.sites[hall].stock,"trades":trades,
+		"guards":s.guards.filter(func(g):return g.station==hall and g.rank==0).size(),
+		"donkeys":s.mules.filter(func(m):return m.home==hall).size()}
+
 func repeated() -> void:
 	town.begin_free(144,"shore")
 	town.revealed=true
 	var roots:=[G.HOME]
-	var opening:Dictionary=town.s.sites[G.HOME].stock.duplicate()
-	var initial:Dictionary=Town.Options.SHORE[1].goods
+	# Spend some of the first Hall's goods. A new Hall gets the opening
+	# amounts, not what is left.
+	var initial:Dictionary=town.s.sites[G.HOME].stock.duplicate()
+	town.s.sites[G.HOME].stock.board-=20
+	town.s.sites[G.HOME].stock.erase("meat")
+	var left:Dictionary=town.s.sites[G.HOME].stock.duplicate()
 	var donkeys:int=town.s.team
 	for i in 3:
 		var site:Dictionary={}
@@ -80,8 +93,8 @@ func repeated() -> void:
 		roots.append(site.cell)
 		assert(G.halls(town.s)==roots)
 		assert(town.s.sites[site.cell].stock==initial)
-		for good in initial:assert(town.hall_stock(good)==opening[good]+initial[good]*(roots.size()-1))
-		assert(town.s.team==donkeys+(roots.size()-1)*2 and town.s.mules.back().home==site.cell)
+		for good in initial:assert(town.hall_stock(good)==left.get(good,0)+initial[good]*(roots.size()-1))
+		assert(town.s.team==donkeys*roots.size() and town.s.mules.back().home==site.cell)
 		assert(town.depot(site.cell)==site.cell and town.depot(site.flag)==site.cell)
 		assert(town.connected(site.cell) and not town.open_trip(site.cell,roots[-2]))
 		for root in roots:assert(town.retire(root)!="")

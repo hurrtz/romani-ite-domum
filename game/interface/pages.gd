@@ -55,8 +55,7 @@ func modal_panel() -> void:
 			var plan:Dictionary=sim.landing(game.selected)
 			if plan:
 				Pen.miniature(self,"hall",sim.s.culture,Rect2(rect.position+Vector2(21,75),Vector2(172,154)),1.02)
-				var residents:int=sim.Residents.LANDING_HELPERS
-				var description:="The new settlement starts with %d helpers, two donkeys and this island’s opening supplies. Each Hall keeps its own goods and raises new helpers. Connect them by road to share supplies."%residents
+				var description:="The new Hall opens with the same goods, tools, soldiers, helpers and donkeys as your first one did. Each Hall keeps its own goods and raises new helpers. Connect them by road to share supplies."
 				lines(description,rect.position.x+210,rect.position.y+100,337,16,IVORY,23)
 				button(Rect2(rect.position+Vector2(253,252),Vector2(302,50)),"Found Harbour Hall","foundhall",true)
 			else:

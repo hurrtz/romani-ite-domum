@@ -68,7 +68,7 @@ static func choose_coast(values: Dictionary, region: int) -> void:
 	else:
 		values.erase("landscape")
 
-# The founding Hall opens with RttR's headquarters wares, specialists
+# Every Hall opens with RttR's headquarters wares, specialists
 # and pack donkeys (buildings/nobHQ.cpp): Lean, Standard and Generous
 # follow its Low, Normal and A lot starts. Owner's decision 2026-12-22.
 # Goods only this game has keep their own amounts from VILLAGE or SHORE.
@@ -87,6 +87,7 @@ const HEADQUARTERS := [
 	 "donkeys":16}
 ]
 
+# A Hall founded later brings the same again (owner, 2026-12-22).
 static func fund(state: Dictionary, hall: int, ashore: bool) -> void:
 	var opening: Dictionary = (SHORE if ashore else VILLAGE)[state.options.supplies]
 	var headquarters: Dictionary = HEADQUARTERS[state.options.supplies]
@@ -94,13 +95,16 @@ static func fund(state: Dictionary, hall: int, ashore: bool) -> void:
 	for good in opening.goods:
 		if good not in stock:stock[good]=opening.goods[good]
 	state.sites[hall].stock = stock
-	# Never fewer tools than the founding chest's one per trade.
-	for kit in headquarters.tools:
-		state.equipment[kit]=maxi(state.equipment.get(kit,0),headquarters.tools[kit])
+	# Never fewer tools than the founding chest's one per trade. The first
+	# Hall already has that chest; a later one adds its own.
+	var Residents = preload("residents.gd")
+	var later: bool = hall in state.get("landings",[])
+	var chest: Dictionary = Residents.Trades.tools()
+	for kit in headquarters.tools:chest[kit]=maxi(chest.get(kit,0),headquarters.tools[kit])
+	for kit in chest:state.equipment[kit]=chest[kit]+(state.equipment.get(kit,0) if later else 0)
 	# RttR's trained specialists live in the Hall with their own tools;
 	# its builders fill our construction trades, its armourers our sword
 	# and shield makers, its planers our surveyors.
-	var Residents = preload("residents.gd")
 	var hall_site: Dictionary = state.sites[hall]
 	if not hall_site.has("family"):hall_site.family=[]
 	for trade in headquarters.people:
@@ -110,6 +114,7 @@ static func fund(state: Dictionary, hall: int, ashore: bool) -> void:
 			state.people[id].tool=Residents.Trades.KIT[trade]
 			hall_site.family.append(id)
 	var Donkeys = preload("pack_trains.gd")
-	while state.team<headquarters.donkeys:
+	var team: int = headquarters.donkeys+(state.team if later else 0)
+	while state.team<team:
 		Donkeys.add(state,hall)
 		state.team+=1
