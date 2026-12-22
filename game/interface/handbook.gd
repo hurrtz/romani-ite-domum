@@ -54,14 +54,14 @@ const LESSONS := [
 		["mint","coin","Strike coins","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for promotions or trade. Trade other goods at the Hall."]
 	],
 	[
-		["fort","shield","Send the first sentry","Connect a barracks (2 guards), guardhouse (3), watchtower (6) or fortress (9) by road. Guards march from the Hall. The first arrival claims the whole marked area."],
+		["fort","shield","Send the first sentry","Connect a barracks (2 guards), guardhouse (3), watchtower (6) or fortress (9) by road. Guards march from the Hall. The first arrival claims the whole marked area. Press O to say how full garrisons are."],
 		["barracks","ale","Train a guard","Forty-six guards start at the Hall. The drill hall trains one more for every full set of gear. An instructor stays there. Supply bread, ale, shield, mail, helmet and boots, plus a sword or bow. The graduate goes to the Hall."],
 		["post","coin","Move a veteran","Open Staffing and ranks, then Change of watch. A reserve guard walks in before the veteran leaves. Coins go to every garrison by themselves. One promotes a guard of each rank below the highest."]
 	],
 	[
 		["cache","chest","Scout the island","Press E to check a bearing and ask for a suitable lookout site. Bring a rumoured place within a staffed border. The founding Hall sends a carrier to recover a treasure. Wait for the relic to arrive home."],
 		["outpost","treaty","Send an envoy","Choose a neighbouring town and inspect the gifts it wants. An agreement shares its craft specialties and brings a new guard home. You can unite all three neighbours peacefully."],
-		["citadel","shield","Or challenge a neighbour","Choose guards from nearby posts. Empty posts risk capture. A sword and bow from one post add 1 strength. Win three rounds to unlock the town’s crafts."]
+		["citadel","shield","Or challenge a neighbour","Choose guards from nearby posts. The village strikes back at your nearest one. A sword and bow from one post add 1 strength. Win three rounds to unlock the town’s crafts."]
 	],
 	[
 		["wharf","fish","Supply the trading quay","Leave room by the sea for a quay and lighthouse. The first ship wants bread and fish. For the third, set up a sheepfold and weavery. Three departures unlock the light."],

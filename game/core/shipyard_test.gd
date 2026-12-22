@@ -95,7 +95,8 @@ func _init() -> void:
 		assert(last.get("kind") == "yard" and not last.placed)
 		if last.has("flag"): assert(town.add_flag(last.flag)=="")
 		assert(town.build(last.cell,"yard") == "")
-		if expanded:assert(town.retire(first.cell) != "")
+		# The yard stands on the land of that post and would burn with it.
+		if expanded:assert(last.cell in town.toll(first.cell))
 		assert(Crossing.suggest(town).placed)
 		var yard: Dictionary = town.s.sites[last.cell]
 		yard.priority = true

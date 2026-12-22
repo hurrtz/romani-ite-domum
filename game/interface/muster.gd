@@ -36,12 +36,7 @@ static func draw(on) -> void:
 	var y := page.position.y
 	var floor_y := page.end.y
 	var advice:="Choose your party. Leave at least one sentry at the post." if games else "Choose soldiers from any nearby garrison."
-	var risk:Array=[] if games else state.exposed(s)
-	if risk:
-		var names:=[]
-		for post in risk.slice(0,2):names.append(Book.NAMES[s.sites[post].kind]+" · "+Atlas.direction(post))
-		advice="Exposed to capture    "+", ".join(names)+("  +%d more"%(risk.size()-2) if risk.size()>2 else "")
-	on.write(advice,x+27,y+104,16,on.ORANGE if risk else on.IVORY)
+	on.write(advice,x+27,y+104,16,on.IVORY)
 	if games:
 		on.button(Rect2(x+747,y+76,241,40),"Most experienced","strongest",false,"Restore the strongest available party","shield",15)
 	else:
@@ -84,7 +79,7 @@ static func draw(on) -> void:
 		on.plate(Rect2(left,low,570,height),on.INK)
 		var art := Rect2(left+10,low+4,108,height-9)
 		Pen.miniature(on,s.sites[state.post].kind,s.culture,art,1.08)
-		on.lines("Keep a sentry at the games post." if games else "Take every guard if you wish. An opponent can claim an empty post before the company returns.",left+127,low+height*.5-12,426,15,on.FAINT,21)
+		on.lines("Keep a sentry at the games post." if games else "Every garrison keeps some guards at home. The military settings say how many may march.",left+127,low+height*.5-12,426,15,on.FAINT,21)
 	var col := right+22
 	var top := y+171
 	on.write("Strength    %d    to    %d" % [power,vs],col,top,21,on.IVORY,on.display)

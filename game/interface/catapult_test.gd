@@ -68,13 +68,12 @@ func run() -> void:
 	for i in Siege.FLIGHT:sim.advance()
 	assert(sim.on_watch(post)==3 and not b.has("captor") and Disk.new().valid(envelope(s)))
 	assert(s.guards.any(func(g):return g.station==G.HOME and g.path.front()==post))
-	# March the rest away, then compare the same shot with a reinforcement.
-	b.beds=3
-	assert(Party.begin(sim,camp,post,"battle",3)=="")
-	b.stock.ration=3
-	for i in 120:
-		sim.advance()
-		if Watch.present(s,post).is_empty():break
+	# Send the rest home, then compare the same shot with a reinforcement.
+	b.beds=0
+	for i in Siege.IMPACT:sim.advance()
+	s.erase("raid")
+	for g in Watch.roster(s,post,true):Response.retreat(g,sim.route(post,G.HOME))
+	sim.reindex()
 	assert(Watch.present(s,post).is_empty())
 	e.battery={"ready":s.tick,"stone":1}
 	Siege.bombard(sim,camp)
@@ -83,7 +82,7 @@ func run() -> void:
 	assert(Disk.new().valid(envelope(s)))
 	var reinforced=game.Sim.new()
 	reinforced.restore(s.duplicate(true))
-	var defender:Dictionary=reinforced.s.guards.filter(func(g):return g.id not in s.mission.crew).front()
+	var defender:Dictionary=reinforced.s.guards.filter(func(g):return g.station==G.HOME and not g.path).front()
 	reinforced.s.sites[post].beds=4
 	defender.station=post
 	defender.path=reinforced.route(G.HOME,post)

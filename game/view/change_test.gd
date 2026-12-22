@@ -37,6 +37,7 @@ func run() -> void:
 		var site:Dictionary=sim.s.sites[cell]
 		site.ready=true
 		site.beds=3
+		site.fixed=true
 		game.replace_game(sim,G.pos(cell)-Vector2(0,20),3.2)
 		game.set_speed(0)
 		game.hidden_ui=true

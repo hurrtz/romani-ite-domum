@@ -26,6 +26,8 @@ static func build(sim, plans: Array) -> void:
 
 static func start(sim) -> void:
 	Layout.plan(sim)
+	# All but one of every garrison may march.
+	assert(Watch.Command.change(sim,"attack",5)=="")
 	build(sim,OPENING)
 	sim.s.sites[site(sim,CAMP)].priority = true
 	sim.s.sites[site(sim,WEST)].priority = true
@@ -51,15 +53,18 @@ static func order(sim, index: int) -> bool:
 	if Atlas.posts(sim,location).is_empty():
 		# No claim happened to come near: build what the Council suggests.
 		var idea:=Atlas.suggest(sim,location)
-		if idea and not idea.placed:
+		# It lies beyond any plot of ours: claim the land in between first.
+		if idea.is_empty():Layout.claim(sim,location)
+		elif not idea.placed:
 			var verdict:String=sim.build(idea.cell,idea.kind)
 			assert(verdict=="",verdict)
 			sim.s.sites[idea.cell].priority=true
 		return false
 	if sim.s.landmarks[location].found < 0:
 		return false
-	var post:=base(sim,location,task[2])
-	if post<0:
+	var fight:bool=task[1]=="battle"
+	var post:=base(sim,location,0 if fight else task[2])
+	if post<0 or (fight and Party.army(sim,location).limit<task[2]):
 		# Only single sentries within reach: call for more of them.
 		for near in Atlas.posts(sim,location):
 			var room:int=Watch.Book.GARRISONS[sim.s.sites[near].kind].capacity
@@ -68,7 +73,7 @@ static func order(sim, index: int) -> bool:
 		return false
 	var reason := Party.begin(sim,location,post,task[1],task[2])
 	assert(reason.is_empty(),reason)
-	sim.s.sites[post].priority = true
+	for camp in Watch.origins(sim.s.mission):sim.s.sites[camp].priority=true
 	return true
 
 static func expand(sim) -> void:

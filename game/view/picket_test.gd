@@ -95,12 +95,12 @@ func run() -> void:
 				discovery=true
 				break
 		assert(discovery)
-		assert(Watch.set_staff(sim,site,0)=="")
 		for i in 710:
 			sim.advance()
 			if sim.s.mission.is_empty():break
 		assert(sim.relics.size()==1)
-		assert(Watch.set_staff(sim,site,0)=="")
+		assert(Watch.set_staff(sim,site,0)=="One guard always stays")
+		assert(sim.retire(site)=="")
 		assert(sim.territory==initial and sim.on_watch(site)==0)
 		game.reset_tools()
 		game.hidden_ui=true

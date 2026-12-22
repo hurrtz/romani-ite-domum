@@ -13,14 +13,21 @@ func run() -> void:
 	sim.begin(144,"village")
 	var s:Dictionary=sim.s
 	var camp:int=s.landmarks.keys()[1]
-	var post:=place(sim,camp,"citadel",1)
+	s.command={"strong":3,"attack":5,"inner":8,"middle":8,"border":8}
+	# Each garrison opens the ground for the next one, nearer to the camp.
+	# Settlers II claims count from the first soldier: the land near the camp
+	# falls with the fort, while the citadel keeps its own.
+	var other:=place(sim,camp,"citadel",3)
+	for i in 420:
+		sim.advance()
+		if sim.on_watch(other)==3:break
+	assert(sim.on_watch(other)==3)
+	var post:=place(sim,camp,"fort",2)
 	var b:Dictionary=s.sites[post]
-	for i in 420:sim.advance()
-	assert(not s.has("raid") and sim.on_watch(post)==1)
-	# Settlers II claims count from the first soldier, and the claim near
-	# the camp falls with the citadel. Stand an empty fort within reach of
-	# the camp while the citadel still holds the land; it is manned later.
-	var other:=place(sim,camp,"fort",0)
+	for i in 420:
+		sim.advance()
+		if sim.on_watch(post)==2:break
+	assert(not s.has("raid") and sim.on_watch(post)==2)
 	var land:int=sim.territory.size()
 	var id:int=Watch.roster(s,post)[0].id
 	s.landmarks[camp].defence=14
@@ -29,29 +36,56 @@ func run() -> void:
 	for i in 100:
 		sim.advance()
 		if s.has("raid"):break
-	assert(s.has("raid") and s.raid.post==post)
+	# The village strikes at the nearest garrison.
+	assert(s.has("raid") and s.raid.post==post and Watch.present(s,post).size()==1)
+	assert(s.raid.health==Response.HEALTH[0] and Response.distance(camp,post)<=Response.distance(camp,other))
 	var archive:=envelope(s)
 	assert(Disk.new().valid(archive))
 	archive.state.raid.camp=G.HOME
 	assert(not Disk.new().valid(archive))
 	assert(Sentries.raider(s,.5)[2].distance_to(March.Lens.pos(camp))<14.)
-	# Arriving before the hostile soldier protects even an exposed gate.
+	for i in 600:
+		sim.advance()
+		if s.raid.stage=="fight":break
+	assert(s.raid.stage=="fight" and s.raid.elapsed==0)
+	var guard:Dictionary=s.guards[s.raid.guard]
+	assert(guard.station==post and Watch.fighting(s,post))
+	assert(Watch.staffing_problem(sim,post,3)!="" and Party.begin(sim,camp,post,"offer")!="")
+	assert(Disk.new().valid(envelope(s)))
+	game.center=March.Lens.pos(post)
+	game.magnification=3.
+	for tick in [3,20,40,72]:
+		while s.raid.elapsed<tick:sim.advance()
+		await frame("gate-%d"%tick)
+	# Every other blow is even odds, so either may win. Look for a day on
+	# which the guard holds the gate and one on which the raider takes it.
+	var days:={}
+	for day in s.tick:
+		guard.arrived=day
+		days[Response.outcome(s,s.raid)>0]=day
+		if days.size()==2:break
+	assert(days.size()==2)
 	var safe=game.Sim.new()
 	safe.restore(s.duplicate(true))
-	safe.s.sites[post].beds=2
-	var reinforcement:Dictionary=Watch.roster(safe.s,G.HOME).front()
-	reinforcement.station=post
-	for i in 600:
+	safe.s.guards[guard.id].arrived=days[false]
+	for i in 100:
 		safe.advance()
 		if not safe.s.has("raid"):break
 	assert(not safe.s.sites[post].has("captor") and safe.on_watch(post)>0)
-	# On the original branch an undefended gate and its last coin fall.
-	for i in 600:
-		if s.raid.elapsed==Party.travel(s.raid,true)-1:b.stock.coin=1
+	assert(safe.s.lull==safe.s.tick+Response.LULL and Disk.new().valid(envelope(safe.s)))
+	for i in 50:safe.advance()
+	assert(not safe.s.has("raid"))
+	# On the other day the beaten guard walks home and the post falls with
+	# its last coin.
+	guard.arrived=days[true]
+	b.stock.coin=1
+	for i in 100:
 		sim.advance()
 		if b.has("captor"):break
+	assert(guard.station==G.HOME and guard.path.front()==post)
 	assert(b.get("captor")==camp and b.seized.get("coin")==1 and sim.amount(post,"coin")==0)
-	assert(sim.on_watch(post)==0 and sim.territory.size()<land)
+	assert(sim.on_watch(post)==0 and sim.territory.size()<land and sim.on_watch(other)==3)
+	for cell in s.sites:assert(s.sites[cell].closing or cell==post or sim.territory.has(cell))
 	assert(sim.retire(post)!="" and Watch.set_staff(sim,post,2)!="" and sim.needs(b)=={})
 	game.selected=post
 	game.act("garrison")
@@ -74,10 +108,6 @@ func run() -> void:
 		sim.advance()
 		if not veteran.path:break
 	assert(veteran.path.is_empty() and veteran in Watch.roster(s,G.HOME))
-	# Man the fort; an allied volunteer fills the fourth bed.
-	Watch.recruit(s,G.HOME,[],1)
-	s.sites[other].beds=4
-	for i in 500:sim.advance()
 	var why:String=Party.begin(sim,camp,other,"offer")
 	assert(why=="",why)
 	sim.receive(s.sites[other],Party.supplies(s,other))

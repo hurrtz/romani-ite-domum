@@ -93,6 +93,10 @@ func copied():
 	copy.restore(data.state)
 	return copy
 
+# No blow in return meanwhile: occupation_test follows that.
+func quiet() -> void:
+	town.s.lull=town.s.tick+town.Counterattack.LULL
+
 func complete() -> void:
 	var s:Dictionary=town.s
 	var trip:Dictionary=s.mission
@@ -202,6 +206,7 @@ func diplomacy() -> void:
 
 func support() -> void:
 	prepare(5)
+	quiet()
 	var s:Dictionary=town.s
 	var bow:Dictionary=s.guards[3]
 	bow.arm="longbow"
@@ -232,6 +237,7 @@ func support() -> void:
 
 func battles() -> void:
 	prepare(6)
+	quiet()
 	town.s.sites[G.HOME].stock.ration = 3
 	assert(Party.begin(town,cell,post,"battle",5) != "")
 	assert(Party.begin(town,cell,post,"battle",1) == "")
@@ -242,6 +248,7 @@ func battles() -> void:
 	assert(Party.begin(town,cell,post,"offer") == "")
 	assert(Party.cancel(town) == "")
 	prepare(4)
+	quiet()
 	town.s.sites[G.HOME].stock.ration = 3
 	assert(Party.begin(town,cell,post,"battle",3) == "")
 	complete()
@@ -259,13 +266,19 @@ func selection() -> void:
 	for delta in range(-4,5):
 		assert(Party.estimate(9+delta,9)>Party.estimate(8+delta,9))
 	prepare(4)
+	quiet()
 	assert(Party.muster(town.s,post)==[0,1,2,3])
 	for bad in [[1,1],[1,4],[1,-1],[0.0,1],[0],[0,2,3]]:
 		assert(Party.begin(town,cell,post,"battle",2,bad)!="")
 		assert(town.s.mission.is_empty())
 	assert(Party.begin(town,cell,post,"offer",2,[1,3])!="")
-	assert(Party.begin(town,cell,post,"battle",4,[3,1,0,2])=="")
-	assert(Party.cancel(town)=="")
+	# Settlers II: the last one always stays, and the settings may keep more.
+	assert(Party.begin(town,cell,post,"battle",4,[3,1,0,2])!="")
+	assert(Party.army(town,cell).limit==3 and Party.army(town,cell).ids.size()==4)
+	town.s.command.attack=3
+	assert(Party.army(town,cell).limit==1)
+	assert(Party.begin(town,cell,post,"battle",2,[3,1])!="")
+	town.s.command.attack=5
 	var ids := [3,1]
 	assert(Party.begin(town,cell,post,"battle",2,ids)=="")
 	ids.clear()

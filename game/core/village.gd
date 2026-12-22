@@ -282,13 +282,12 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 func hall_reach(hall:int) -> int:
 	return int(HALL_RADIUS) if hall==G.HOME else LANDING_RADIUS
 
-func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
+func coverage(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
 	for hall in G.halls(s):
 		for cell in G.within(hall,hall_reach(hall)):
 			if s.land.has(cell):land[cell]=true
 	for cell in s.sites:
-		if cell in removing:continue
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
 			continue

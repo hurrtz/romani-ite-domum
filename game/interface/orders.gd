@@ -92,22 +92,15 @@ func view(game, target: int) -> void:
 func departure(sim, site: int) -> void:
 	post = site
 	if approach=="battle":
-		people=force.safe.duplicate()
-		squad=force.initial
+		people=force.ids.duplicate()
+		squad=force.limit
 		company_page=0
 		return
 	people = Party.muster(sim.s,site)
 	squad = maxi(0,people.size()-1)
 
 func maximum() -> int:
-	return people.size() if approach=="battle" else maxi(0,people.size()-1)
-
-func exposed(s:Dictionary) -> Array:
-	var result:=[]
-	var here:=Party.groups(s,selected())
-	for site in here:
-		if here[site].size()==Watch.roster(s,site).size():result.append(site)
-	return result
+	return force.limit if approach=="battle" else maxi(0,people.size()-1)
 
 func selected() -> Array:
 	return people.slice(0,squad)
@@ -121,6 +114,10 @@ func toggle_guard(game,id: int) -> void:
 		people.append(id)
 		squad-=1
 	elif squad<maximum():
+		var home:int=game.sim.s.guards[id].station
+		if approach=="battle" and selected().filter(func(at):return game.sim.s.guards[at].station==home).size()>=force.share[home]:
+			game.tell("The rest of this garrison stays at home. Take somebody out of the party first.")
+			return
 		people.remove_at(index)
 		people.insert(squad,id)
 		squad+=1
@@ -220,7 +217,7 @@ func handle(game, action: String, arg: String) -> void:
 					force=Party.army(sim,cell,action=="recruits")
 					people=force.ids.duplicate()
 					company_page=0
-					squad=mini(squad,maximum()) if squad else force.initial
+					squad=mini(squad,maximum()) if squad else force.limit
 				elif action=="strongest":departure(sim,post)
 				game.message_left = 0
 		"send":

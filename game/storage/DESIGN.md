@@ -112,7 +112,7 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 
 ## Counterattacks
 
-**Decision · 2026-12-20.** Preserve the enemy, gate, trail and start tick of a raid. A captured site points at an unresolved neighbour, holds a separate inventory of seized goods and cannot contain a defender. Validate optional military records after validating all referenced landmarks, troops and missions. Existing islands have no raids or occupiers.
+**Decision · 2026-12-20.** Preserve the enemy, gate, trail and start tick of a raid. A captured site points at an unresolved neighbour, holds a separate inventory of seized goods and cannot contain a defender. Validate optional military records after validating all referenced landmarks, troops and missions. **Decision · 2026-12-22.** Version 20: a raid in the stage `fight` names a guard who is inside that post and the hits the raider can still take; `lull` lies at most one pause ahead; `command` holds all five scales and is absent when they are the defaults; `fixed` is only ever true, at a finished garrison.
 
 ## Shots in flight
 

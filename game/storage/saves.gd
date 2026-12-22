@@ -19,7 +19,7 @@ const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Settlement = preload("settlement.gd")
 const Visitors = preload("visitors.gd")
-const VERSION := 19
+const VERSION := 20
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -57,7 +57,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600:
 		return false
-	if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s):
+	if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s) or not Garrison.Command.valid(s):
 		return false
 	if not Village.Wildlife.valid(s) or not Hunter.valid(s) or not Village.Builders.valid(s):
 		return false

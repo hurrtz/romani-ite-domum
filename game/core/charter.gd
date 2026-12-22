@@ -189,7 +189,7 @@ func barter(good:String) -> String:
 func remove_road(cell:int, keep_buildings:=false) -> String:
 	return Roadworks.order(self,cell,not keep_buildings)
 
-func retirement_problem(cell:int, removing:=[]) -> String:
+func retirement_problem(cell:int) -> String:
 	if G.hall(s,cell) or not s.sites.has(cell):
 		return "Choose a workshop or cottage"
 	var b: Dictionary = s.sites[cell]
@@ -203,7 +203,7 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 			if s.people[id].phase=="watch":
 				return "This is a guard’s home"
 	if b.kind in Book.GARRISONS and b.ready:
-		return Garrison.staffing_problem(self,cell,0,removing)
+		return Garrison.closing_problem(self,cell)
 	return ""
 
 # Settlers II gives nothing back: the building burns with everything in it,
@@ -212,11 +212,20 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 func retire(cell:int) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
+	var held:=territory
+	raze(cell)
+	forfeit(held)
+	clear_ruins()
+	return ""
+
+func raze(cell:int) -> void:
 	var b:Dictionary=s.sites[cell]
 	Rowboats.remove(self,cell)
-	if Fair.active(s,cell):Fair.cancel(self,cell)
-	if b.kind in Book.GARRISONS and b.ready:
-		Garrison.set_staff(self,cell,0)
+	if Fair.active(s,cell):
+		Assignments.release(self,b)
+		s.erase("fair")
+	if b.kind in Book.GARRISONS:
+		Garrison.abandon(self,cell)
 	if b.kind=="stall" and b.ready:
 		Surplus.list_goods(self,cell,"",b.sale.keep)
 	Assignments.release(self,b)
@@ -238,8 +247,46 @@ func retire(cell:int) -> String:
 	turn_away(cell)
 	reindex()
 	Relay.Rerouting.refresh(self)
-	clear_ruins()
-	return ""
+
+# Settlers II: what stands on land that is lost, or that has become the
+# border, is destroyed: buildings, sites, flags and the roads across it. A
+# Hall and a manned garrison hold land of their own (RttR
+# world/GameWorld.cpp:416-444, 656-692).
+func forfeited(held:Dictionary,left:Dictionary) -> Dictionary:
+	var gone:={}
+	for n in held:
+		if left.has(n):continue
+		gone[n]=true
+		for d in G.FAN:
+			if left.has(n+d):gone[n+d]=true
+	var sites:=[]
+	var spared:={}
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		var flag:=front(cell)
+		if not gone.has(cell) and not gone.has(flag):continue
+		if G.hall(s,cell) or b.has("captor") or on_watch(cell):spared[flag]=true
+		elif not b.closing:sites.append(cell)
+	var streets:={}
+	for n in gone:
+		if s.roads.has(n) and not spared.has(n):streets[n]=true
+	return {"sites":sites,"roads":streets}
+
+func forfeit(held:Dictionary) -> int:
+	var lost:=forfeited(held,territory)
+	for cell in lost.sites:raze(cell)
+	if lost.roads:
+		var cuts:Dictionary=s.get("cuts",{}).duplicate()
+		cuts.merge(lost.roads)
+		closing=Roadworks.plan(self,cuts)
+		Roadworks.finish(self)
+	if lost.sites:notify("%s burnt with the land around"%Book.numbered(lost.sites.size(),"building"),"defeat")
+	return lost.sites.size()
+
+# What the player would lose besides the garrison itself.
+func toll(cell:int) -> Array:
+	if not on_watch(cell):return []
+	return forfeited(territory,coverage(cell,0)).sites.filter(func(at):return at!=cell)
 
 # Nothing leaves a ruin any more and nothing is brought to it. Goods lying at
 # a flag on their way there turn off to a warehouse.

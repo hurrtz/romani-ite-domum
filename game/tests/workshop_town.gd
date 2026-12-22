@@ -73,11 +73,12 @@ static func southern_road(town) -> void:
 # Leave through roads alone where no door or branch needs a stop. A flag
 # only goes where the Settlers II spacing rule allows one.
 static func entrance(town, cell: int) -> void:
-	if town.connected(cell): return
+	# A flag beside the plot is no use where no door may face it.
+	if town.spur(cell): return
 	for d in G.STEPS:
 		if town.linked.has(cell+d) and town.s.roads.has(cell+d) and town.flag_issue(cell+d)=="":
 			assert(town.add_flag(cell+d)=="")
-			return
+			if town.spur(cell): return
 	Shift.reach(town,cell)
 
 # Where the order planned for (x, y) actually stands, or that point.

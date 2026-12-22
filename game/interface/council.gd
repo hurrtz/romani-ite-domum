@@ -11,7 +11,9 @@ var totals := {}
 func garrison_panel() -> void:
 	var cell: int = game.selected
 	var b: Dictionary = sim.s.sites[cell]
-	var box := Rect2(size/2-Vector2(470,342),Vector2(940,684))
+	# The nine rows of a fortress need a taller window.
+	var tall := 28 if Book.GARRISONS[b.kind].capacity>7 else 0
+	var box := Rect2(size/2-Vector2(470,342+tall/2.),Vector2(940,684+tall))
 	window(box,Book.NAMES[b.kind]+"   ·   Staffing and ranks")
 	var x := box.position.x
 	var y := box.position.y
@@ -26,16 +28,17 @@ func garrison_panel() -> void:
 		waiting = "Relief on the way  ·  "+Watch.full_name(sim.s,change)
 	write(waiting,x+158,y+142,16,FAINT)
 	write("Reach   %d plots now   /   %d from the first guard" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
-	write("REQUESTED GUARDS",x+648,y+111,14,GOLD,heavy)
+	write("GUARDS WANTED",x+648,y+111,14,GOLD,heavy)
 	button(Rect2(x+648,y+128,54,48),"−","staff/-1",false,"Send a guard home","",22)
 	centered(str(b.beds),Rect2(x+706,y+128,82,48),24,IVORY,display)
 	button(Rect2(x+792,y+128,54,48),"+","staff/1",false,"Ask for another guard","",22)
+	if b.has("fixed"):button(Rect2(x+782,y+88,130,32),"As ordered","unfix",false,"Follow the town orders again","",15)
+	else:button(Rect2(x+782,y+88,130,32),"Town orders","priorities",false,"How full the garrisons of the town are","",15)
 	var left := x+27
 	var top := y+208
-	# Nine fortress beds still fit the window.
-	var pitch:=mini(55,floori(460./cap))
+	var pitch:=mini(55,floori((398.+tall)/cap))
 	for i in cap:
-		var row := Rect2(left,top+i*pitch,540,pitch-4)
+		var row := Rect2(left,top+i*pitch,540,pitch-3)
 		plate(row,OCEAN if i < b.beds else INK)
 		if i >= assigned.size():
 			var vacant := "Waiting for a recruit" if i < b.beds else "Empty bed"
@@ -85,7 +88,7 @@ func garrison_panel() -> void:
 		write("Frontier",text_x,ty-38,19,GOLD,display)
 		var advice := "Gold marks land within reach. The first guard claims all of it, counted in steps. Keep a guard here to hold roads and buildings."
 		if b.kind=="picket":
-			advice = "Gold marks land claimed by the first sentry. You can send these guards into battle. An empty barracks risks capture."
+			advice = "Gold marks land claimed by the first sentry. One of them always stays."
 		lines(advice,text_x,ty-10,307,15,IVORY,20)
 	var right := x+591
 	plate(Rect2(right,top,322,381),OCEAN)
@@ -115,10 +118,10 @@ func garrison_panel() -> void:
 		write(EngineHouse.ready(sim,cell) if b.has("engine") else "Requires a stationed guard",right+24,top+350,14,FAINT)
 	else:
 		lines("This building keeps %s in store. A promotion takes 5 to 20 seconds."%Book.numbered(Watch.COINS[b.kind],"coin"),right+22,top+293,276,15,FAINT,21)
-	button(Rect2(x+27,y+612,222,46),"Train recruits","recruit",false,"Find the drill hall or choose a site for one","shield")
-	button(Rect2(x+260,y+612,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
-	button(Rect2(x+443,y+612,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
-	button(Rect2(x+678,y+612,234,46),"Return to the island","close",true)
+	button(Rect2(x+27,y+612+tall,222,46),"Train recruits","recruit",false,"Find the drill hall or choose a site for one","shield")
+	button(Rect2(x+260,y+612+tall,172,46),"Find coins","stock/coin",false,"See the mint's supply chain","coin")
+	button(Rect2(x+443,y+612+tall,224,46),"Change of watch","change",false,"Swap a guard with a reserve from the Hall","person")
+	button(Rect2(x+678,y+612+tall,234,46),"Return to the island","close",true)
 
 const Atlas = preload("../core/landmarks.gd")
 const Allies = preload("../core/allies.gd")
@@ -337,10 +340,7 @@ func prepare_party(p: Vector2, state, e: Dictionary, village: bool) -> void:
 		button(Rect2(x+338,y+342,46,38),"−","squad/-1")
 		centered("%d guard%s" % [state.squad,"" if state.squad==1 else "s"],Rect2(x+388,y+342,183,38),16)
 		button(Rect2(x+580,y+342,46,38),"+","squad/1")
-		var risk:int=state.exposed(sim.s).size()
-		var advice:="Coins at the post raise ranks and strength."
-		if risk:advice="Capture risk   ·   %d empty post%s"%[risk,"" if risk==1 else "s"]
-		write(advice,x+27,y+406,15,ORANGE if risk else IVORY)
+		write("Coins at the post raise ranks and strength.",x+27,y+406,15,IVORY)
 		var total:int=state.maximum()
 		var steps:=mini(total,4)
 		var w:=294./steps

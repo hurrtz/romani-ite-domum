@@ -73,7 +73,7 @@ func run() -> void:
 	await frame("guards")
 	for g in sim.s.guards:
 		assert(g.get("medals",0)==(1 if g.id in [1,2] else 0))
-	assert(sim.Garrison.set_staff(sim,pair.post,0)=="")
+	assert(sim.retire(pair.post)=="")
 	for i in 200:
 		sim.advance()
 	game.act(landmark)

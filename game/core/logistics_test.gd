@@ -70,8 +70,10 @@ func test_territory() -> void:
 			outside = cell
 			break
 	assert(outside>=0)
-	assert(sim.retire(extension) != "")
-	assert(sim.connected(outside))
+	assert(sim.connected(outside) and sim.toll(extension)==[outside])
+	# Settlers II: what stands on the land it held burns with it.
+	assert(sim.retire(extension) == "")
+	assert(sim.territory == base and (not sim.s.sites.has(outside) or sim.s.sites[outside].closing))
 
 func test_replanning() -> void:
 	var rng := RandomNumberGenerator.new()

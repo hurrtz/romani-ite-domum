@@ -45,9 +45,6 @@ static func plan(town, targets: Dictionary, always:=false) -> Dictionary:
 static func unhook(town) -> void:
 	var lost:=plan(town,{},true)
 	if not lost.disconnected and not lost.posts:return
-	# No road leads out: what lies in there is lost, as behind any cut road.
-	for site in lost.disconnected:
-		if town.s.sites[site].closing:town.s.sites[site].stock.clear()
 	town.closing=lost
 	finish(town)
 
@@ -94,13 +91,15 @@ static func order(town, cell: int, destroy:=false) -> String:
 	for site in attached:
 		var b:Dictionary=s.sites[site]
 		if b.closing:continue
-		var why:String=town.retirement_problem(site,attached)
+		var why:String=town.retirement_problem(site)
 		if why:return why
 	for site in attached:
 		if s.sites.has(site) and not s.sites[site].closing:
 			var why:String=town.retire(site)
 			if why:return why
+	# Land lost with a garrison may have taken this flag along already.
 	if attached:preview=plan(town,targets)
+	if not preview or not s.roads.has(cell):return ""
 	town.closing=preview
 	finish(town)
 	return ""
@@ -221,12 +220,6 @@ static func finish(town) -> void:
 		var dest:Dictionary=s.sites[q.to]
 		if dest.kind=="stall":dest.sale.pair=false
 		s.freight.erase(key)
-	for site in cut.disconnected:
-		var b:Dictionary=s.sites[site]
-		if not b.closing:continue
-		for good in b.stock:
-			if b.stock[good]>0:Withdrawal.credit(s,town.depot(site),good,b.stock[good])
-		b.stock.clear()
 	for g in s.guards:
 		if crosses(cut,g.path):g.footpath=true
 	Streets.clear(s,cut)

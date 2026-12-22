@@ -67,6 +67,9 @@ static func run_trades(sim) -> void:
 	var market: int = s.contracts
 	var ledger: Array = s.landmarks.keys()
 	s.sites[Plan.site(sim,Plan.CAMP)].paused=true
+	# With every village united no enemy is left, and each garrison goes down
+	# to one guard. Whoever wants friendly matches orders more of them.
+	for zone in ["inner","middle"]:assert(Plan.Watch.Command.change(sim,zone,8)=="")
 	Plan.Layout.southern_road(sim)
 	# Reserve the first cuts for provisions.
 	for kind in ["quartermaster","dairy","cheese","kitchen"]:

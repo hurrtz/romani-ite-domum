@@ -23,6 +23,7 @@ func modal_panel() -> void:
 		"siege": SiegePanel.draw(self)
 		"battle": Muster.draw(self)
 		"garrison": garrison_panel()
+		"priorities": game.Priorities.draw(self)
 		"catapult": catapult_panel()
 		"relief": relief_panel()
 		"stores": game.storage.draw(self)
@@ -69,6 +70,9 @@ func modal_panel() -> void:
 			var description:="Workers go home. " if not site.ready else "The building burns down. The ground is free again after three minutes. "
 			if site.kind=="yard" and not sim.s.has("launch_tick"):description+="Ship progress is lost. "
 			description+="Nothing is given back and everything inside is lost."
+			# Land goes with a garrison, and whatever stands on it burns too.
+			var toll:Array=sim.toll(game.selected)
+			if toll:description="The land this garrison holds is lost, and %s on it. "%Book.numbered(toll.size(),"other building")+("burns" if toll.size()==1 else "burn")+" as well. Nothing is given back."
 			lines(description,rect.position.x+28,rect.position.y+100,475)
 			button(Rect2(rect.position+Vector2(28,219),Vector2(220,50)),"Keep building","close")
 			button(Rect2(rect.position+Vector2(292,219),Vector2(220,50)),"Cancel site" if bare else "Destroy","demolish",true)
@@ -82,7 +86,8 @@ func menu() -> void:
 	button(Rect2(x+45,y+130,374,48),"Return to the island", "close",true)
 	button(Rect2(x+45,y+192,374,48),"Save or load", "saves")
 	button(Rect2(x+45,y+254,374,48),"Free play", "new")
-	button(Rect2(x+45,y+316,374,48),"How to play", "help")
+	button(Rect2(x+45,y+316,166,48),"How to play", "help")
+	button(Rect2(x+219,y+316,200,48),"Town orders","priorities",false,"How many guards stand where  ·  O")
 	button(Rect2(x+45,y+378,166,48),"Full screen", "full")
 	button(Rect2(x+219,y+378,200,48),"Building info  "+("on" if game.building_info else "off"),"building_info",game.building_info,"Names and live status  ·  I","",16)
 	button(Rect2(x+45,y+440,374,48),"Sound and captions","audio")

@@ -21,6 +21,8 @@ func _init() -> void:
 		for n in G.near(G.at(1,2),radius+1.):
 			if G.hops(n,G.at(1,2))<=radius:assert(n in claim)
 	staffing()
+	orders()
+	land()
 	training()
 	print("PASS guard arrivals, supply, training, recall and return to the Hall")
 	quit()
@@ -61,15 +63,120 @@ func staffing() -> void:
 	for i in 400:
 		sim.advance()
 		if not Watch.marching(sim.s,cell):break
-	assert(Watch.set_staff(sim,cell,0) == "")
+	# Settlers II: one always stays. Only pulling the building down gives
+	# the land up, and the last guard walks home.
+	assert(Watch.set_staff(sim,cell,0) != "" and sim.s.sites[cell].fixed)
+	assert(sim.retire(cell) == "")
 	assert(sim.territory == original)
 	for i in 400:
 		sim.advance()
-		if not Watch.marching(sim.s,cell):break
+		if sim.s.guards.all(func(g):return g.path.is_empty()):break
 	assert(Watch.roster(sim.s,G.HOME).size() == 4)
 	assert(Watch.radius("citadel",9) == 11)
 	assert(Watch.radius("fort",1) > Watch.radius("post",3))
 	assert(Watch.radius("fort",6) == Watch.radius("fort",1))
+
+# How many a garrison calls depends on how near the enemy is
+# (RttR nobMilitary.cpp:566-707, GamePlayer.cpp:99-110).
+func orders() -> void:
+	var Command:=Watch.Command
+	assert(Command.START=={"strong":3,"attack":3,"inner":0,"middle":1,"border":8})
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	assert(not sim.s.has("command") and Command.setting(sim.s,"border")==8)
+	var here:=-1
+	for n in sim.open_land:
+		if sim.can_build(n,"fort")=="":
+			here=n
+			break
+	assert(here>=0 and sim.build(here,"fort")=="")
+	var b:Dictionary=sim.s.sites[here]
+	b.ready=true
+	sim.reindex()
+	var claim:=Watch.radius("fort",1)
+	# An enemy whose land could touch this claim, one in marching distance
+	# and one beyond it.
+	var foe:=func(way:int) -> int:
+		for n in G.within(here,way):
+			if G.hops(n,here)==way:return n
+		return -1
+	assert(Command.zone(sim,here,{})==Command.FAR)
+	assert(Command.zone(sim,here,{foe.call(claim+8):8})==Command.NEAR)
+	assert(Command.zone(sim,here,{foe.call(claim+9):8})==Command.MID)
+	assert(Command.zone(sim,here,{foe.call(25):8})==Command.MID)
+	assert(Command.zone(sim,here,{foe.call(26):8})==Command.FAR)
+	# One inside at any setting, all six at the highest.
+	assert(Command.wanted(sim,here,{})==1)
+	assert(Command.wanted(sim,here,{foe.call(claim+8):8})==6)
+	assert(Command.change(sim,"middle",4)=="" and sim.s.command.middle==4)
+	assert(Command.wanted(sim,here,{foe.call(claim+9):8})==3)
+	assert(Command.change(sim,"middle",9)!="" and Command.change(sim,"wide",1)!="")
+	assert(Command.valid(sim.s) and Command.change(sim,"middle",1)=="" and not sim.s.has("command"))
+	# A share of all but one, and one fewer for every step beyond the reach.
+	for row in [[1,0],[2,0],[3,1],[6,3],[9,4]]:assert(Command.attackers(sim.s,row[0],5)==row[1])
+	assert(Command.attackers(sim.s,9,21)==4 and Command.attackers(sim.s,9,23)==2 and Command.attackers(sim.s,9,30)==0)
+	Command.change(sim,"attack",5)
+	assert(Command.attackers(sim.s,9,5)==8 and Command.attackers(sim.s,1,5)==0)
+	Command.reset(sim)
+	assert(not sim.s.has("command"))
+	# The garrison fills and empties by itself as the settings change.
+	for key in ["inner","middle","border"]:Command.change(sim,key,8)
+	assert(b.beds==6)
+	for i in 900:
+		sim.advance()
+		if Watch.roster(sim.s,here).size()==6:break
+	assert(Watch.roster(sim.s,here).size()==6)
+	Watch.roster(sim.s,here)[2].rank=3
+	for key in ["inner","middle","border"]:Command.change(sim,key,0)
+	assert(b.beds==1 and Watch.roster(sim.s,here,true).size()==1)
+	assert(Watch.roster(sim.s,here)[0].rank==3)
+	for i in 400:
+		sim.advance()
+		if not Watch.marching(sim.s,here):break
+	# A number the player asks for stays until handed back.
+	assert(Watch.set_staff(sim,here,4)=="" and b.fixed)
+	for i in 40:sim.advance()
+	assert(b.beds==4)
+	assert(Saves.new().valid({"version":Saves.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+	for i in 400:
+		sim.advance()
+		if not Watch.marching(sim.s,here):break
+	Watch.release(sim,here)
+	assert(b.beds==1 and not b.has("fixed"))
+	sim.s.command.border=9
+	assert(not Command.valid(sim.s))
+
+# Settlers II: whatever stands on lost land burns, and the roads there go
+# (RttR world/GameWorld.cpp:656-692).
+func land() -> void:
+	var sim:=Town.new()
+	sim.begin(144,"village")
+	Modest.shrink(sim)
+	var cell:=G.at(6,4)
+	assert(sim.build(cell,"post")=="")
+	for i in 1600:
+		sim.advance()
+		if Watch.roster(sim.s,cell):break
+	assert(Watch.roster(sim.s,cell))
+	var home:Dictionary=sim.coverage(cell,0)
+	var far:=-1
+	var near:=-1
+	for n in sim.open_land:
+		if sim.can_build(n,"lodge"):continue
+		if home.has(n):near=n
+		elif G.hops(n,cell)>2:far=n
+	assert(far>=0 and near>=0)
+	assert(sim.build(far,"lodge")=="")
+	assert(sim.toll(cell)==[far] and sim.toll(far)==[])
+	assert(sim.retire(cell)=="")
+	assert(not sim.s.sites.has(far) or sim.s.sites[far].closing)
+	for n in sim.s.roads:assert(sim.territory.has(n),str(G.offset(n)))
+	for n in sim.s.markers:assert(sim.territory.has(n),str(G.offset(n)))
+	assert(Saves.new().valid({"version":Saves.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+	for i in 700:
+		sim.advance()
+		if i%50==0:assert(Saves.new().valid({"version":Saves.VERSION,"state":sim.s,"center":Vector2.ZERO,"zoom":1.0}))
+	assert(sim.s.guards.all(func(g):return g.station==G.HOME))
 
 # Settlers II: a garrison without a road keeps its land and its sight and
 # still spends the coins it has (RttR nobMilitary.cpp:863).

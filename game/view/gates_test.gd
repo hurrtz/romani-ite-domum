@@ -81,6 +81,8 @@ func run() -> void:
 				for place in town.s.landmarks:
 					if target<0 and Party.allowed(town.s.landmarks[place],"battle") and cell in Atlas.posts(town,place):target=place
 				assert(target>=0)
+				Modest.full(town)
+				Modest.quiet(town)
 				var why:String=Party.begin(town,target,cell,"battle",3)
 				assert(why=="",str([why,G.offset(target),town.s.landmarks.keys().map(func(k):return G.offset(k))]))
 				var seen:={}

@@ -46,6 +46,8 @@ func run() -> void:
 		assert(b.has("promotion"))
 		await frame("exercise%d"%culture)
 		b.stock.ration = 6
+		Modest.full(sim)
+		Modest.quiet(sim)
 		assert(Party.begin(sim,target,site,"battle",6)=="")
 		sim.advance()
 		assert(sim.s.mission.stage=="out" and sim.s.mission.rally==0)

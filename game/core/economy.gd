@@ -344,6 +344,11 @@ func return_spares() -> void:
 			required=required.duplicate()
 			for material in Book.STAGES[b.stage].needs:
 				required[material]=required.get(material,0)+Book.STAGES[b.stage].needs[material]
+		# With a party on its way a garrison only orders provisions. The
+		# coins it has in store stay for its guards.
+		if Garrison.committed(s,cell):
+			required=required.duplicate()
+			required.coin=required.get("coin",0)+Garrison.purse(s,b)
 		for good in b.stock:
 			var extra: int = available(cell,good) - required.get(good,0)
 			for i in range(extra):

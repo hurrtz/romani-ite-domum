@@ -8,6 +8,7 @@ const Storage = preload("interface/storage.gd")
 const Inquiries = preload("interface/inquiries.gd")
 const Census = preload("interface/census.gd")
 const Workforce = preload("interface/workforce.gd")
+const Priorities = preload("interface/priorities.gd")
 const Shipment = preload("interface/shipment.gd")
 const Logbook = preload("interface/logbook.gd")
 const Campaign = preload("interface/campaign.gd")
@@ -648,7 +649,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -660,6 +661,8 @@ func act(command: String) -> void:
 		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","party","company","crew","review","strongest","recruits","send","recall":
 			if not read_only():
 				council.handle(self,parts[0],arg)
+		"priorities","setting","defaults":
+			Priorities.handle(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
 		"inquiry": inquiry.open(self)
 		"input":
 			if modal=="inquiry" and int(arg) in range(inquiry.rows.size()):
@@ -829,7 +832,7 @@ func act(command: String) -> void:
 				modal=""
 				sound.cue("place")
 				tell("Catapult ordered" if parts[0]=="engine" else "Catapult fired")
-		"garrison","coins","staff":
+		"garrison","coins","staff","unfix":
 			var b: Dictionary = sim.s.sites.get(selected,{})
 			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:
 				return
@@ -838,6 +841,10 @@ func act(command: String) -> void:
 				modal = "garrison"
 			elif parts[0] == "coins":
 				sim.Garrison.accept(sim,selected,not b.coins)
+				sound.cue("place")
+			elif parts[0] == "unfix":
+				sim.Garrison.release(sim,selected)
+				message_left = 0.0
 				sound.cue("place")
 			else:
 				var reason := sim.Garrison.set_staff(sim,selected,b.beds+int(arg))
@@ -1372,6 +1379,7 @@ func key(event: InputEventKey) -> void:
 		KEY_V: act("logbook")
 		KEY_N: act("census")
 		KEY_J: act("workforce")
+		KEY_O: act("priorities")
 		KEY_K: act("inquiry")
 		KEY_M: act("chart")
 		KEY_E: act("council")

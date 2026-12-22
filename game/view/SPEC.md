@@ -149,7 +149,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 
 ## Military response
 
-**Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the exposed gate. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.
+**Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the gate. **Decision · 2026-12-22.** There the guards come out one by one and [fight a duel](watch.gd) with the same figures, strokes and sounds as in a battle. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.
 
 ## Street flags and building selection
 

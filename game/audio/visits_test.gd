@@ -22,6 +22,8 @@ func _init() -> void:
 
 func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
 	var team := 0 if choice=="caravan" else 3
+	# Only the visit itself is heard here, no blow in return.
+	town.s.lull=town.s.tick+town.Counterattack.LULL
 	assert(Party.begin(town,pair.cell,pair.post,choice,team)=="")
 	Partner.add(town,Party.supplies(town.s))
 	var fx := Work.new()

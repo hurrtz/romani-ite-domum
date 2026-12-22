@@ -1,5 +1,6 @@
 extends "../tests/play_scene.gd"
 
+const Modest = preload("../tests/modest.gd")
 const Watch=preload("watch.gd")
 const Guard=Watch.Guard
 const Party=preload("../core/expedition.gd")
@@ -35,6 +36,8 @@ func dispatch(sim,site:int) -> void:
 	for id in seats:
 		if seats[id]!=(2 if seats.size()>2 else 1):crew.append(id)
 	sim.s.sites[site].stock.ration=crew.size()
+	Modest.full(sim)
+	Modest.quiet(sim)
 	for cell in sim.s.landmarks:
 		if sim.s.landmarks[cell].id<Atlas.CULTURE:continue
 		if not Party.begin(sim,cell,site,"battle",crew.size(),crew):break

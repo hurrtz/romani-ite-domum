@@ -180,5 +180,13 @@ func swaps() -> void:
 		var store:=Store.new(s)
 		assert(store.count(1)==8 and store.room(s,1,-1,true)==gap)
 		assert(store.swap_open(1,[0]) and not store.swap_open(1,[]))
+		# A flag set on the road of a carrier who comes to swap drops the
+		# place he was promised (Relay.rebuild). He gets the ninth again.
+		s.markers[5]=true
+		s.freight[99]={"path":[5,1,2,3],"cursor":0,"aboard":true,"runner":0}
+		s.carriers=[{"line":[5,1],"job":99,"extra":-1,"loaded":true,"forward":true,"mule":false,"wait":0,"staff":[0]}]
+		Store.new(s).reconcile(s)
+		assert(s.freight[99].get("berth",-1)==gap,str([gap,s.freight[99]]))
+		s.freight.erase(99)
 		s.freight[gap]={"path":[1,2,3],"cursor":0,"aboard":true,"runner":-1,"slot":gap}
 		assert(not Store.new(s).swap_open(1,[0]))

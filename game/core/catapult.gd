@@ -130,6 +130,10 @@ static func strike(town,shot:Dictionary) -> void:
 	if shot.enemy:
 		if not Response.hostile(s,shot.source) or not s.sites.has(post) or not eligible(town,post):return
 		var defenders:=Watch.present(s,post)
+		if Watch.fighting(s,post):
+			# Whoever duels stands outside the walls.
+			defenders=defenders.filter(func(g):return g.id!=s.raid.guard)
+			if not defenders:return
 		if defenders.is_empty():
 			Response.capture(town,post,shot.source)
 		else:

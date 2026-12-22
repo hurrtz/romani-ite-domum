@@ -10,6 +10,14 @@ const Residents = preload("../core/residents.gd")
 const PackTrains = preload("../core/pack_trains.gd")
 const Emergency = preload("../core/emergency.gd")
 
+# Full garrisons, and all but one may march. No village strikes back for a
+# while. garrison_test and occupation_test check both.
+static func full(town) -> void:
+	town.s.command={"strong":3,"attack":5,"inner":8,"middle":8,"border":8}
+
+static func quiet(town) -> void:
+	town.s.lull=town.s.tick+town.Counterattack.LULL
+
 static func shrink(town, shore:=false) -> void:
 	var s:Dictionary=town.s
 	assert(s.tick==0)
@@ -20,6 +28,7 @@ static func shrink(town, shore:=false) -> void:
 	# with a pile above its limit; mine_food_test checks the rule itself.
 	if s.options.supplies:
 		for good in Emergency.KEEP:hall.stock[good]=hall.stock.get(good,0)+Emergency.LOW*4
+	full(town)
 	s.equipment=Residents.Trades.tools()
 	s.guards=s.guards.slice(0,4)
 	for g in s.guards:g.erase("resident")

@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const People = preload("communities.gd")
 const Trails = preload("trails.gd")
+const Command = preload("command.gd")
 # The five Settlers II ranks. Its names suit the Romans alone, so each people
 # has its own five for the same steps (owner's decision 2026-12-22).
 const RANKS := [
@@ -144,6 +145,10 @@ static func standby(town,cell:int) -> Array:
 	for hub in hubs:people.append_array(roster(town.s,hub))
 	return people
 
+# Whoever is inside while a duel is on at the gate stays there.
+static func fighting(s: Dictionary, cell: int) -> bool:
+	return s.has("raid") and s.raid.post==cell and s.raid.stage=="fight"
+
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
@@ -151,6 +156,7 @@ static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String
 		return "Choose a connected garrison"
 	if committed(s,cell):
 		return "Wait for the party to return"
+	if fighting(s,cell):return "They are fighting at the gate"
 	if not incoming(s,cell).is_empty():
 		return "A replacement is on the road"
 	if outgoing < 0 or outgoing >= s.guards.size() or s.guards[outgoing] not in roster(s,cell):
@@ -173,35 +179,50 @@ static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
 	g.replacing = outgoing
 	return ""
 
-static func staffing_problem(town, cell: int, target: int, removing:=[]) -> String:
+static func staffing_problem(town, cell: int, target: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
 	if b.has("captor"):return "This garrison is occupied"
-	if s.get("raid",{}).get("post")==cell and target==0:return "A raider is approaching this post"
 	if not Book.GARRISONS.has(b.get("kind")) or b.closing or not b.ready:
 		return "Choose a finished garrison"
 	if committed(s,cell):
 		return "Wait for the party to return"
+	if fighting(s,cell):return "They are fighting at the gate"
 	if not incoming(s,cell).is_empty():
 		return "Wait for the change of watch"
-	if target < 0 or target > Book.GARRISONS[b.kind].capacity:
-		return "Choose a number of available beds"
+	# Settlers II: one always stays (nobMilitary.cpp:635).
+	if target < 1 or target > Book.GARRISONS[b.kind].capacity:
+		return "One guard always stays" if target==0 else "Choose a number of available beds"
 	var assigned := roster(s,cell,true)
 	if target < assigned.size():
 		if marching(s,cell):
 			return "Wait for the guards to arrive"
-		var left: Dictionary = town.coverage(cell,target,removing)
-		for n in town.territory:
-			if not left.has(n) and (s.roads.has(n) or (n != cell and s.sites.has(n))):
-				return "This garrison still supports nearby plots"
 		var road: Array = town.route(cell,town.depot(cell))
 		if road.is_empty():
 			return "Reconnect this garrison to the Hall"
 	return ""
 
+# Settlers II lets the player pull down any garrison of their own. The land
+# it alone holds goes with it (charter.gd, forfeit).
+static func closing_problem(town,cell:int) -> String:
+	if town.s.sites[cell].has("captor"):return "This garrison is occupied"
+	if committed(town.s,cell):return "Wait for the party to return"
+	if incoming(town.s,cell):return "Wait for the change of watch"
+	return ""
+
+static func abandon(town,cell:int) -> void:
+	var s:Dictionary=town.s
+	if s.get("raid",{}).get("post")==cell:s.erase("raid")
+	for g in roster(s,cell,true):town.Warehouses.shelter(town,g,cell)
+
 static func set_staff(town, cell: int, target: int) -> String:
 	var reason:=staffing_problem(town,cell,target)
 	if reason:return reason
+	staff(town,cell,target)
+	town.s.sites[cell].fixed=true
+	return ""
+
+static func staff(town, cell: int, target: int) -> void:
 	var s:Dictionary=town.s
 	var b:Dictionary=s.sites[cell]
 	var assigned:=roster(s,cell,true)
@@ -209,16 +230,19 @@ static func set_staff(town, cell: int, target: int) -> String:
 		var road:Array=town.route(cell,town.Warehouses.lodge(town,cell,town.Warehouses.SOLDIER))
 		# Keep veterans at their post. Extra guards become available on reaching home.
 		settle(assigned)
-		assigned.sort_custom(func(a,b2): return a.rank > b2.rank)
-		for g in assigned.slice(target):
-			g.erase("stand")
-			g.erase("arrived")
-			g.station = road.back()
-			g.path = road
-			g.position = 0.0
+		# Whoever is stronger stays, unless the settings say otherwise.
+		var strong:bool=Command.setting(s,"strong")>Command.SCALE.strong/2
+		assigned.sort_custom(func(a,b2): return a.rank>b2.rank if strong else a.rank<b2.rank)
+		for g in assigned.slice(target):leave(g,road)
 		town.reindex()
 	b.beds = target
-	return ""
+
+static func leave(g:Dictionary,road:Array) -> void:
+	g.erase("stand")
+	g.erase("arrived")
+	g.station = road.back()
+	g.path = road
+	g.position = 0.0
 
 # Settlers II: a coin promotes one soldier of every rank below the highest
 # (RttR buildings/nobMilitary.cpp:334). Resolve all of them first, so that
@@ -300,6 +324,7 @@ static func promote(town, cell: int, b: Dictionary) -> void:
 	if packing(s,cell):
 		b.erase("promotion")
 		return
+	if fighting(s,cell):return
 	if b.has("promotion"):
 		if s.tick<b.promotion.at:return
 		b.erase("promotion")
@@ -315,6 +340,22 @@ static func promote(town, cell: int, b: Dictionary) -> void:
 		var wait := LESSON+posmod(hash([s.seed,s.tick,G.seed_key(cell)]),LESSON_MORE)
 		b.promotion = {"from":s.tick,"at":s.tick+Trails.ticks(wait)}
 
+# Settlers II: every garrison calls or sends home soldiers until it has as
+# many as the settings ask for where it stands (nobMilitary.cpp:566-690).
+# A number the player set for one building stays until released.
+static func regulate(town) -> void:
+	var s:Dictionary=town.s
+	var foes:Dictionary=Command.enemies(town)
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if not b.has("beds") or b.has("fixed") or not b.ready or b.closing or b.has("captor"):continue
+		var number:=Command.wanted(town,cell,foes)
+		if number!=b.beds and staffing_problem(town,cell,number)=="":staff(town,cell,number)
+
+static func release(town,cell:int) -> void:
+	town.s.sites[cell].erase("fixed")
+	regulate(town)
+
 static func assign(town) -> void:
 	var idle:={}
 	for hub in G.hubs(town.s):
@@ -323,26 +364,39 @@ static func assign(town) -> void:
 	for i in idle.size():
 		if not dispatch(town,idle):return
 
-# The post with the fewest guards calls one from the nearest warehouse
-# that has any (GamePlayer::orderTroops).
+# Soldiers go to a building nobody holds yet, then to the border, then
+# elsewhere, always from the nearest warehouse that has any
+# (GamePlayer.cpp:1345-1383, orderTroops).
+static func urgency(town,cell:int,foes:Dictionary) -> int:
+	if roster(town.s,cell,true).is_empty():return 2
+	return 1 if Command.zone(town,cell,foes)==Command.NEAR else 0
+
 static func dispatch(town,idle:Dictionary) -> bool:
 	var s:Dictionary=town.s
 	var best := -1
 	var from := -1
-	var fewest := 100
+	var most := -1
+	var foes:Dictionary=Command.enemies(town)
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 			continue
 		var number := roster(s,cell,true).size()
-		if number>=b.beds or number>=fewest:continue
+		if number>=b.beds:continue
+		var need:=urgency(town,cell,foes)
+		if need<=most:continue
 		var hub:int=town.Warehouses.nearest(town,cell,func(at):return not idle.get(at,[]).is_empty() and town.open_trip(at,cell))
 		if hub<0:continue
-		fewest = number
+		most = need
 		best = cell
 		from = hub
 	if best<0:return false
-	var g: Dictionary = idle[from].pop_front()
+	# nobBaseWarehouse.cpp:926-943: strong ones first, or weak ones.
+	var strong:bool=Command.setting(s,"strong")>=Command.SCALE.strong/2
+	var g:Dictionary=idle[from].front()
+	for other in idle[from]:
+		if (other.rank>g.rank) if strong else (other.rank<g.rank):g=other
+	idle[from].erase(g)
 	g.station = best
 	g.path = town.route(from,best)
 	assert(g.path.size() >= 3)
@@ -400,6 +454,7 @@ static func advance(town) -> void:
 	if changed:
 		town.reindex()
 	if s.tick % 8 == 0:
+		regulate(town)
 		assign(town)
 
 static func warehouse(s:Dictionary,cell) -> bool:
@@ -478,6 +533,7 @@ static func valid(s: Dictionary) -> bool:
 			if not b.get("beds") is int or b.beds < counts.get(cell,0) or b.beds > Book.GARRISONS[b.kind].capacity:
 				return false
 			if not b.get("coins") is bool:return false
+			if b.has("fixed") and (not is_same(b.fixed,true) or not b.ready):return false
 			if b.has("promotion"):
 				var due=b.promotion
 				if not due is Dictionary or not due.get("from") is int or not due.get("at") is int or due.from<0 or due.from>s.tick or due.at<due.from:return false

@@ -55,7 +55,7 @@ Choose **Change of watch** to exchange a guard on duty with someone waiting at t
 
 ## Council
 
-Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths, specialty rewards and exposure of empty posts. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
+Open Council with E or click a discovered landmark. Each rumour gives a bearing. Offer an existing garrison or a suggested site the player can choose to place. Show gifts, costs, strengths and specialty rewards. Review a proposed battle before committing. Selecting a good follows its supply chain. While gathering supplies, allow cancellation. On departure, the player can follow the party or return to ordinary work. The camera stops following on pan, Escape or return.
 
 **Decision · 2026-12-16.** Visiting another island is read-only. Keep orders unavailable there, including keyboard commands and landmarks. The [Council walkthrough](council_test.gd) follows a rumour, places a post, opens a cache from the map, follows both types of mission and exercises the visitor restriction.
 
@@ -89,7 +89,7 @@ Open or dismiss the chart with M. The corner map also has an M button. While the
 
 ## Expedition review
 
-Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any eligible guard across all nearby posts. Use plus and minus for single soldiers. Four shortcuts select quarters of the available force rounded down, ending with All. Below four soldiers offer each count directly. Veterans first or Recruits first fills the chosen number by rank and then distance. Both show exactly which guards will go, including exposure at the last departure. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. Warn about empty posts. Restrict the last sentry only in games. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
+Show **Assembling at gate** in the Council and on the island while a paid team is still at the departure post. In a battle review, check or uncheck any eligible guard across all nearby posts. Use plus and minus for single soldiers. Four shortcuts select quarters of the available force rounded down, ending with All. Below four soldiers offer each count directly. Veterans first or Recruits first fills the chosen number by rank and then distance. Both show exactly which guards will go. **Decision · 2026-12-22** (owner). Each garrison lets go only the share the military orders allow; the rest of its guards stay on the list, so any of them can take the place of another. Show the people staying behind, the strength of the travellers, provisions and the estimated chance of winning. Disable sending an empty party. **Most experienced** restores the strongest allowed party. Selecting guards and checking the odds never spend food or roll a result.
 
 ## Partners
 
@@ -155,9 +155,11 @@ Open [the programme](invitations.gd) from a finished pavilion. Show all four eve
 
 **Decision · 2026-12-18.** Space shows one roof or a golden pennant per visible site and no mineral overlay. Offer **Place flag** in every selected plot menu. Show a short flag prompt on ground without room for a building. Place the flag only on confirmation and leave it selected.
 
-## Exposed garrisons
+## Garrisons and town orders
 
-**Decision · 2026-12-20.** Show capture warnings before sending the last soldier. An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. Put catapult construction, current supply and readiness beside the garrison controls.
+**Decision · 2026-12-22** (owner: as close to Settlers II as possible). [Town orders](priorities.gd), opened with O, from the island menu or from a garrison, holds the military scales of Settlers II: who mans the garrisons, how many may attack, and how full garrisons are inland, near the border and at the border. Each row tells what its step means for a full fortress, and one button goes back to the defaults. A garrison follows these orders until the player sets a number for it; **As ordered** hands it back.
+
+**Decision · 2026-12-20.** An occupied post names its captor and links directly to the appropriate Council meeting. Withhold staffing, destruction and drilling there. Put catapult construction, current supply and readiness beside the garrison controls.
 
 ## Destroy
 

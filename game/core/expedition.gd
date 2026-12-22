@@ -192,44 +192,47 @@ const REACH:=21
 const MAX_WALK:=40
 
 static func force_size(s:Dictionary,site:int,target:int) -> int:
-	var d:=ceili(G.distance(site,target))
-	return maxi(0,Watch.roster(s,site).size()-maxi(0,d-REACH))
+	return Watch.Command.attackers(s,Watch.roster(s,site).size(),G.hops(site,target))
 
+# Everybody in the garrisons within reach. Each lets only a share of them
+# go: those who march unless told otherwise come first, the rest after them.
+# → "limit" is how many may go in all, "share" how many from each building.
 static func army(town,cell:int,recruits_first:=false) -> Dictionary:
 	var s:Dictionary=town.s
 	var ids:=[]
+	var spare:={}
+	var share:={}
 	var paths:={}
 	var distance:={}
 	var order:={}
-	var reserve:=[]
 	for site in s.sites:
 		var b:Dictionary=s.sites[site]
-		if not b.has("beds") or not b.ready or b.closing or b.has("captor") or not town.connected(site):continue
+		if not b.has("beds") or not b.ready or b.closing or b.has("captor"):continue
 		var number:=force_size(s,site,cell)
-		if not number or Watch.incoming(s,site) or not town.open_trip(town.depot(site),site):continue
+		if not number or Watch.incoming(s,site) or Watch.fighting(s,site) or not town.open_trip(town.depot(site),site):continue
 		var trail:=route(s,site,cell)
 		if trail.is_empty() or trail.size()>MAX_WALK+1 or town.Roadworks.crosses(town.closing,trail):continue
 		var ready:=muster(s,site,recruits_first)
-		if number==ready.size():reserve.append(ready.back())
 		paths[site]=trail
-		for i in number:
+		share[site]=number
+		for i in ready.size():
 			var id:int=ready[i]
+			if i>=number:spare[id]=true
 			distance[id]=G.distance_squared(site,cell)
 			order[id]=ids.size()
 			ids.append(id)
 	ids.sort_custom(func(a,b):
+		if spare.has(a)!=spare.has(b):return spare.has(b)
 		var diff:=Watch.rank(s.guards[a])-Watch.rank(s.guards[b])
 		if diff:return diff<0 if recruits_first else diff>0
 		if distance[a]!=distance[b]:return distance[a]<distance[b]
 		return order[a]<order[b])
-	var chosen:=ids.filter(func(id):return id not in reserve)
-	return {"ids":ids,"paths":paths,"initial":maxi(1,chosen.size()) if ids else 0,
-		"safe":chosen+ids.filter(func(id):return id in reserve)}
+	return {"ids":ids,"paths":paths,"share":share,"limit":ids.size()-spare.size()}
 
 static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	var s:Dictionary=town.s
 	var pool:=army(town,cell)
-	if size<1 or size>pool.ids.size():return "Choose soldiers from reachable garrisons"
+	if size<1 or size>pool.limit:return "Choose soldiers from reachable garrisons"
 	var crew:Array=selected.duplicate() if selected else pool.ids.slice(0,size)
 	if crew.size()!=size:return "Check the number of soldiers"
 	for id in crew:
@@ -239,7 +242,7 @@ static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	var columns:={}
 	var companies:=groups(s,crew)
 	for post in companies:
-		if companies[post].size()>force_size(s,post,cell):return "Too many soldiers from a distant garrison"
+		if companies[post].size()>pool.share[post]:return "Some of the guards have to stay at their post"
 		var trail:Array=pool.paths[post]
 		columns[post]={"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]}
 	var lead:Dictionary=columns.values().front()
@@ -264,6 +267,7 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 		if s.sites[site].get("ruined",false):return "The Hall is in ruins"
 	elif not Watch.incoming(s,site).is_empty():
 		return "Wait for the change of watch"
+	elif Watch.fighting(s,site):return "They are fighting at the gate"
 	elif site not in Atlas.posts(town,cell):
 		return "Bring this place within reach of a staffed post"
 	if choice!="search" and not town.open_trip(town.depot(site),site):

@@ -261,13 +261,19 @@ static func vacate(town,cell:int) -> void:
 		if Residents.is_mule(p):p.home=hub
 		elif not p.has("perish"):Residents.move_in(s,p,hub)
 	for g in s.guards:
-		if g.station!=cell:continue
-		var i:=ceili(g.position)
-		var walked:Array=g.path.slice(0,i+1) if g.path else [cell]
-		var hub:=lodge(town,walked.back(),SOLDIER)
-		var road:Array=town.route(walked.back(),hub)
-		if not road:
-			road=Withdrawal.route(town,walked.back(),hub)
-			g.footpath=true
-		g.station=hub
-		g.path=walked+road.slice(1)
+		if g.station==cell:shelter(town,g,cell)
+
+# A soldier whose building is gone, or who was on the way to it, walks on
+# to the nearest warehouse that takes soldiers.
+static func shelter(town,g:Dictionary,cell:int) -> void:
+	var i:=ceili(g.position)
+	var walked:Array=g.path.slice(0,i+1) if g.path else [cell]
+	var hub:=lodge(town,walked.back(),SOLDIER)
+	var road:Array=town.route(walked.back(),hub)
+	if not road:
+		road=Withdrawal.route(town,walked.back(),hub)
+		g.footpath=true
+	g.erase("stand")
+	g.erase("arrived")
+	g.station=hub
+	g.path=walked+road.slice(1)

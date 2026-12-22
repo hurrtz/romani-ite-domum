@@ -103,9 +103,7 @@ func contact(fight: bool) -> void:
 		hit("send")
 		await frame("confirm-again")
 		hit("crew/3")
-		assert(game.council.selected()==[0,1,2,3])
-		assert(game.council.exposed(sim.s)==[site])
-		hit("crew/3")
+		# The last guard stays at home, as in Settlers II.
 		assert(game.council.selected()==[0,1,2])
 		hit("crew/0")
 		hit("crew/3")

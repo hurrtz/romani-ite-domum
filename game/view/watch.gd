@@ -25,6 +25,8 @@ static func road(s: Dictionary, g: Dictionary, alpha: float) -> Vector2:
 
 const Atlas=preload("../core/landmarks.gd")
 const March=preload("march.gd")
+const Raid=preload("../core/counterattack.gd")
+const Duels=preload("duels.gd")
 
 static func enemy(s:Dictionary,camp:int) -> Dictionary:
 	return {"origin":s.landmarks[camp].id-Atlas.CULTURE,"rank":0}
@@ -40,7 +42,12 @@ static func raider(s:Dictionary,alpha:float) -> Array:
 
 static func collect(on, objects: Array) -> void:
 	var s: Dictionary = on.model.s
-	if s.has("raid"):
+	var busy:=-1
+	if s.get("raid",{}).get("stage")=="fight":
+		busy=s.raid.guard
+		var ground:=gate(s,s.raid.post)
+		if on.visible_area.has_point(ground):objects.append([ground.y+6,"duel",ground,s.raid])
+	elif s.has("raid"):
 		var soldier:=raider(s,on.fraction)
 		if on.visible_area.has_point(soldier[2]):objects.append(soldier)
 	for g in s.guards:
@@ -62,8 +69,35 @@ static func collect(on, objects: Array) -> void:
 				var point:Vector2=p+sentry.point
 				objects.append([point.y+2,"guard",point,soldier,sentry.get("toward",Vector2.ZERO) if sentry.walking else Vector2.ZERO,sentry.frame])
 				continue
-			var here := Guard.present(s,cell)
+			var here := Guard.present(s,cell).filter(func(g):return g.id!=busy)
 			posts(on,objects,p,b,here)
+
+# The two meet between the door and the flag.
+static func gate(s:Dictionary,post:int) -> Vector2:
+	return (Lens.pos(post)+Lens.pos(post+s.sites[post].facing)+Doors.entry(s,post))*.5+Vector2(0,8)
+
+# One guard after the other comes out to whoever has marched on the gate.
+static func duel(on,ground:Vector2,r:Dictionary) -> void:
+	var s:Dictionary=on.model.s
+	var fight:=Raid.duel(s,r)
+	var tick:float=minf(r.elapsed+on.fraction,Duels.Duel.TICKS-.01)
+	var beat:=Duels.Duel.beat(fight,tick)
+	for side in [-1,1]:
+		var g:Dictionary=enemy(s,r.camp) if side<0 else s.guards[r.guard]
+		var origin:int=g.get("origin",s.culture)
+		var face:=Guard.identity(s,g)
+		var at:=ground+Vector2(side*Duels.APART,0)
+		var u:=clampf(tick/9.,0,1)
+		if beat.x<0 and u<1.:
+			# The raider steps up from the road, the guard out of the door.
+			var from:=ground+Vector2(-34,8) if side<0 else Lens.pos(r.post)+Doors.entry(s,r.post)
+			var place:=from.lerp(at,u)
+			var way:=Pen.Face.RIGHT if at.x>from.x else Pen.Face.LEFT
+			Pen.person(on,origin,Pen.WATCH[face%Pen.WATCH.size()],way,Pen.Pose.WALK,int(tick*1.3)%8,place)
+			continue
+		var pose:Array=["ready",int(on.elapsed*2.6)%8] if beat.x<0 else Duels.stance(fight,beat,side)
+		Duels.figure(on,origin,face,side,pose[0],pose[1],at)
+	Duels.contact(on,ground,fight,beat,1.)
 
 # Somebody small with all they carry: one plane about the feet (frames.gd).
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:

@@ -11,6 +11,7 @@ const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
+const Raid = preload("../core/counterattack.gd")
 const Relief=preload("../core/relief.gd")
 const Assembly = preload("../core/assembly.gd")
 const Berths = preload("../core/berths.gd")
@@ -295,6 +296,11 @@ func visit(s: Dictionary, events: Array) -> void:
 	if count>rounds and m.choice=="games":
 		events.append(["applause",Lens.pos(m.cell),m.cell,3])
 	rounds = count
+	if s.get("raid",{}).get("stage")=="fight":
+		var r:Dictionary=s.raid
+		var from: int = r.elapsed-clampi(s.tick-tick,1,12)
+		for beat in Party.Duel.contacts(Raid.duel(s,r)):
+			if crossed(from,r.elapsed,beat,Party.Duel.TICKS):events.append(["shield",Lens.pos(r.post),r.post,3])
 	if m.is_empty() or m.stage=="packing":
 		return
 	var before: int = m.elapsed-clampi(s.tick-tick,1,12)

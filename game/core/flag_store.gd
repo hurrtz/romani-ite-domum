@@ -136,7 +136,8 @@ func reconcile(s:Dictionary) -> void:
 			var q:Dictionary=s.freight[key]
 			# During conversion of a pre-household town the old crews
 			# are still anonymous and the flag has no shelves yet.
-			if not q.has("berth") and s.carriers[q.runner].has("staff"):book(s,cell,key)
+			# Someone on his way to swap at a full flag keeps the ninth place.
+			if not q.has("berth") and s.carriers[q.runner].has("staff"):book(s,cell,key,true)
 
 func count(cell: int) -> int:
 	return waiting.get(cell,[]).size()+arriving.get(cell,[]).size()

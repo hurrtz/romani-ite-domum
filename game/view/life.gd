@@ -614,6 +614,7 @@ func _draw() -> void:
 			"meeting": Visits.meeting(self,obj[2],obj[3])
 			"trainee": Drill.draw(self,obj[3],obj[4])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4],false,false,1.,obj[5])
+			"duel": Watch.duel(self,obj[2],obj[3])
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4],obj[5])
 			"roster": Watch.roster(self,obj[2],obj[3],obj[4])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])
