@@ -43,8 +43,9 @@ func visit(culture: int) -> void:
 	var before: Vector2=game.center
 	for j in distance+home+Fair.SECONDS*sim.HZ-1:
 		assert(s.fair==f and Guests.away(s,pair.cell))
-		for q in 6:
-			var moment: float=s.tick+q/6.
+		# A tick is 0.3 seconds: 18 frames at 60 Hz.
+		for q in 18:
+			var moment: float=s.tick+q/18.
 			for i in 2:
 				var p:=Guests.position(s,i,moment)
 				if old[i]!=Vector2.INF:
