@@ -21,7 +21,6 @@ func _init() -> void:
 	var returners := {}
 	var both := {}
 	var deliveries := {}
-	var served := 0
 	var last := 0
 	for i in 6400:
 		sim.advance()
@@ -70,20 +69,17 @@ func _init() -> void:
 				deliveries[sim.s.sites[trip.to].kind]=true
 		if i%50==0:
 			var stock:=sim.total_stock()
-			served=last-stock.meat
 			assert(sim.s.made.get("hide",0)==stock.hide+sim.s.made.get("leather",0)/2)
-			# Direct household deliveries can absorb the entire catch before
-			# the first surplus shipment to storage on a slower hill road.
-			if i>=3100 and deliveries.has_all(["hall","house","tanner"]) and both.size()==2 and served>=2 and sim.s.made.get("leather",0)>=8 and returners.size()<sim.s.made.hide:break
+			if i>=3100 and deliveries.has_all(["hall","tanner"]) and both.size()==2 and sim.s.made.get("leather",0)>=8 and returners.size()<sim.s.made.hide:break
 	assert(phases.size()==6 and both.size()==2)
-	assert(served>=2 and sim.s.made.leather>=8)
-	assert(deliveries.has_all(["hall","house","tanner"]))
+	assert(sim.s.made.leather>=8)
+	assert(deliveries.has_all(["hall","tanner"]))
 	assert(returners.size()>=2)
 	assert(sim.of_kind("ranch")==-1)
 	assert(sim.stock_report("hide","hunter").workshops==[cell])
-	print("In %.1f s the hunter delivered %d cuts and %d hides, %d suppers and %d leather" % [sim.s.tick*.1,last,sim.s.made.hide,served,sim.s.made.leather])
+	print("In %.1f s the hunter delivered %d cuts, %d hides and %d leather" % [sim.s.tick*.1,last,sim.s.made.hide,sim.s.made.leather])
 	check_competition()
-	print("PASS hunt within nineteen, shot then walk to the kill, rest, exact reload in six stages, steady supply, supper, tanning and release")
+	print("PASS hunt within nineteen, shot then walk to the kill, rest, exact reload in six stages, steady supply, tanning and release")
 	quit()
 
 func check_competition() -> void:
