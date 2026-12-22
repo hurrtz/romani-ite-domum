@@ -23,21 +23,31 @@ func _init() -> void:
 	assert(s.people[drawer].phase=="out" and not s.people[drawer].tool)
 	var cutter:int=pool.call_up(sim,pit,["Stonecutter"],"shop").front()
 	var p:Dictionary=s.people[cutter]
-	assert(p.phase=="fetch" and People.unclaimed(s,"pick")==0)
+	# Settlers II: a helper collects the only pick from his Hall.
+	assert(p.phase=="collect" and People.unclaimed(s,"pick")==0)
 	var phases:={}
 	for i in 300:
-		if p.phase=="back" and not p.tool:break
+		if p.phase=="ready":break
 		pool=Hiring.new(s)
 		assert(pool.call_up(sim,mine,["Iron miner"],"shop").is_empty() and pool.missing=="pick")
 		phases[p.phase]=true
-		if p.phase=="ready":People.recall(sim,p)
 		s.tick+=1
 		People.advance(sim)
-	assert(phases.has_all(["fetch","collect","out","ready","back"]))
-	assert(p.phase=="back" and not p.trade and not p.tool and p.path.front()==G.HOME)
-	assert(p.since==s.tick+People.PICKUP and People.unclaimed(s,"pick")==1)
+	assert(phases.has_all(["collect","out"]) and p.phase=="ready" and p.tool=="pick" and s.equipment.pick==0)
+	# The pick is used up: released, the stonecutter keeps trade and pick
+	# and moves into the Hall. The mine still waits for a pick.
+	People.recall(sim,p)
+	for i in 300:
+		if p.phase=="idle":break
+		pool=Hiring.new(s)
+		assert(pool.call_up(sim,mine,["Iron miner"],"shop").is_empty() and pool.missing=="pick")
+		s.tick+=1
+		People.advance(sim)
+	assert(p.phase=="idle" and p.trade=="Stonecutter" and p.tool=="pick" and p.home==G.HOME and s.equipment.pick==0)
+	# Only a new pick lets a helper go down the mine.
+	s.equipment.pick=1
 	var next:int=Hiring.new(s).call_up(sim,mine,["Iron miner"],"shop").front()
-	assert(next!=cutter and next!=drawer and s.people[next].phase=="fetch")
+	assert(next!=cutter and next!=drawer and s.people[next].phase=="collect")
 	assert(People.unclaimed(s,"pick")==0)
-	print("PASS water without a tool and a single pick handed over at the Hall before the stonecutter is home")
+	print("PASS water without a tool, a single pick used up by the stonecutter and a new pick for the mine")
 	quit()

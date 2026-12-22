@@ -14,9 +14,6 @@ func _init() -> void:
 		var town := Town.new()
 		var pair := Partner.meet(town,culture)
 		Partner.ally(town,pair,"offer" if culture%2==0 else "battle")
-		# Keep the five imported fish in the measured inventory between
-		# visits. Residents still haul cargo while supper orders are off.
-		town.s.sites[town.of_kind("terrace")].paused=true
 		var survey: Dictionary = pair.place.duplicate()
 		var guards: int = town.s.guards.size()
 		var permits := {}

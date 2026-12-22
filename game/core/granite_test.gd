@@ -28,7 +28,9 @@ func _init() -> void:
 	for ring in Granite.Trails.rings(q,Granite.Trails.REACH.quarry):
 		for cell in ring:
 			if s.land.get(cell)!="rock" or cell==face:continue
-			if second<0 and G.hops(q,cell)>G.hops(q,face)+1 and sim.gathering_routes(q,"quarry").any(func(w):return w.back()==cell):
+			# Off the border stones of the Settlers II claim, so the cleared
+			# point becomes open land.
+			if second<0 and not sim.border.has(cell) and G.hops(q,cell)>G.hops(q,face)+1 and sim.gathering_routes(q,"quarry").any(func(w):return w.back()==cell):
 				second=cell
 				continue
 			s.land[cell]=""
@@ -73,6 +75,8 @@ func _init() -> void:
 		assert(Granite.left(s,face)==supply-i-1)
 	assert(seen.size()==7 and s.land[face]=="" and sim.open_land.has(face))
 	assert(s.made.stone==supply and not s.rock_left.has(face) and disk.valid(envelope(s)))
+	# The stonemason carries the last block out to his flag first.
+	b.stock.stone=0
 	b.rest_until=s.tick
 	sim.work(q)
 	assert(b.cutting.trail.back()==second and b.cutting.trail.size()>=3)
@@ -101,7 +105,9 @@ func _init() -> void:
 	s.sites[other].rest_until=s.tick
 	sim.reindex()
 	assert(sim.gathering_routes(other,"quarry") and not Granite.begin(sim,other))
-	assert(not sim.Assignments.needed(sim,other,s.sites[other]))
+	# Settlers II: a finished quarry is staffed even without granite in
+	# reach; the stonemason then waits inside.
+	assert(sim.Assignments.needed(sim,other,s.sites[other]))
 	for i in 360:
 		sim.work(q)
 		if not b.has("cutting"):break

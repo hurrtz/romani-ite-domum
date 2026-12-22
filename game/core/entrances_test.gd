@@ -37,8 +37,8 @@ func choose(side: int, auto_road: bool) -> void:
 	var town:=Town.new()
 	town.begin(144,"shore")
 	# Flags never touch, so the well needs a plot with room for a door
-	# flag and a road on all six sides: south-east of the shore street.
-	var site:=G.at(4,6)
+	# flag and a road on all six sides (found with a can_build probe).
+	var site:=G.at(-2,2)
 	var flag:=site+side
 	var s:=town.s
 	s.sites[G.HOME].stock=Town.Book.COST.well.duplicate()
@@ -66,7 +66,7 @@ func choose(side: int, auto_road: bool) -> void:
 	assert(town.remove_road(flag,true)=="")
 	assert(town.front(site)==flag and not town.connected(site) and not s.roads.has(flag))
 	assert(town.sections.ends.get(site,[]).is_empty())
-	assert(town.can_build(flag,"house",false).contains("entrance"))
+	assert(town.can_build(flag,"well",false).contains("entrance"))
 	assert(town.pave(G.HOME,site)=="")
 	check(town)
 	var built:=false
@@ -100,13 +100,12 @@ func _init() -> void:
 	assert(spare>=0 and town.add_flag(spare)=="")
 	check(town)
 	assert(town.remove_road(hall)=="")
-	assert(not town.connected(town.of_kind("terrace")))
-	assert(not town.can_build(hall,"house").is_empty())
-	# The terrace door is boxed in by streets whose junctions need flags,
-	# so lead a road from the main street flag that serves the terrace back
-	# to the Hall's dormant door.
+	assert(not town.connected(town.of_kind("pier")))
+	assert(not town.can_build(hall,"well").is_empty())
+	# Lead a road from the main street flag that serves the pier back to
+	# the Hall's dormant door.
 	assert(town.pave(G.at(2,1),G.HOME)=="")
-	assert(town.connected(town.of_kind("terrace")))
+	assert(town.connected(town.of_kind("pier")))
 	check(town,false)
 	print("PASS one flag per building for every opening, twelve planned wells, six orientations, dormant doors and reconnection")
 	quit()

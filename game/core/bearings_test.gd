@@ -17,7 +17,8 @@ func _init() -> void:
 		for cell in s.land:
 			var p:=G.pos(cell,turn)
 			assert(G.pick(p,turn)==cell and G.reorient(p,-turn).is_equal_approx(G.pos(cell)),str([cell,turn,G.pick(p,turn),G.reorient(p,-turn),G.pos(cell)]))
-			assert(Relief.lift(s,p,turn).is_equal_approx(Relief.pos(s,cell,turn)))
+			# Rows lie RISE apart: the lift carries float rounding of about 1e-5.
+			assert(Relief.lift(s,p,turn).distance_to(Relief.pos(s,cell,turn))<.001)
 			for delta in [Vector2.ZERO,Vector2(7,-9),Vector2(-11,5)]:
 				var world:Vector2=p+delta
 				var at:=Relief.lift(s,world,turn)

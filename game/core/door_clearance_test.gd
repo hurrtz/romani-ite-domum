@@ -36,11 +36,13 @@ func _init() -> void:
 		sim.advance()
 		replay.advance()
 		if not i%20:assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))
-		if not s.sites.has(A) and not s.sites.has(B) and sim.amount(G.HOME,"grain")==grain+6:break
+		if not s.sites.has(A) and not s.sites.has(B) and sim.amount(G.HOME,"grain")==grain+5:break
 	assert(s==replay.s and not sim.closing)
 	assert(not s.sites.has(A) and not s.sites.has(B) and not s.markers.has(FLAG))
-	assert(sim.amount(G.HOME,"grain")==grain+6 and s.markers.has(end))
+	# Settlers II: the grain already set down at the removed flag is lost;
+	# the five still inside the lodges are salvaged to the Hall.
+	assert(sim.amount(G.HOME,"grain")==grain+5 and s.markers.has(end))
 	assert(not s.freight and s.sites.has(G.HOME))
 	assert(sim.remove_road(end)=="" and s.sites.has(G.HOME))
-	print("PASS entrance removal, disconnected plan, shared flag with freight, salvage to Hall, reload and Hall protection")
+	print("PASS entrance removal, disconnected plan, shared flag with freight lost, salvage to Hall, reload and Hall protection")
 	quit()

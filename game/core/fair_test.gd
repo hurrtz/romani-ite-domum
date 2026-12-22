@@ -62,7 +62,9 @@ func local(culture: int) -> void:
 		var report: String=Fair.EVENTS[culture].report if not round_id else "after_fair"
 		assert(sim.notices.any(func(n):return n.event==report and n.text.contains("Iron")))
 		for id in hosts:assert(s.people[id].phase=="back")
-		assert(sim.manifest_limit()==limit+(4 if culture==1 else 0))
+		# Settlers II has no cap on goods in transit; the fair's transit
+		# bonus no longer changes it (open in DESIGN.md).
+		assert(sim.manifest_limit()==limit)
 		assert(is_equal_approx(sim.rate("saw"),saw*(1.2 if culture==0 else 1.)))
 		assert(is_equal_approx(sim.rate("kitchen"),cook*(1.2 if culture==3 else 1.)))
 		assert(is_equal_approx(sim.rate("foundry"),forge*(1.2 if culture==4 else 1.)))

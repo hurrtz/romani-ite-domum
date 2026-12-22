@@ -43,7 +43,10 @@ func _init() -> void:
 			replay.advance()
 			for q in s.freight.values():
 				if q.good!=cargo:continue
-				assert(not s.equipment[kit] and q.from==cell and q.to==G.HOME)
+				assert(q.from==cell and q.to==G.HOME)
+				# Hiring runs a few ticks after the tool arrives; meanwhile the
+				# bench may already send a replacement for its empty shelf.
+				if s.equipment[kit]:continue
 				var stage:="shelf" if not q.aboard else ("flag" if q.has("slot") else "road")
 				if not seen.has(stage):
 					seen[stage]=true
@@ -52,7 +55,9 @@ func _init() -> void:
 					bad.freight.values().filter(func(order):return order.good==cargo)[0].good="kit/invalid"
 					assert(not disk.valid(envelope(bad)))
 			if s.sites[site].has("crew"):break
-		assert(seen.has_all(["shelf","road","flag"]),str(seen))
+		# Settlers II: the smith sets the finished tool down at his flag at
+		# once (economy.carry_out), so it never waits on the shelf.
+		assert(seen.has_all(["road","flag"]),str(seen))
 		assert(s==replay.s and s.sites[site].has("crew") and disk.valid(envelope(s)))
 		assert(s.equipment[kit]==1 and sim.Residents.unclaimed(s,kit)==0)
 		assert(not b.stock.get(cargo,0))
