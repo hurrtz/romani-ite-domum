@@ -198,6 +198,10 @@ func create_groves() -> void:
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
 					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),false)
 					var base:=p+delta*.47
+					# Keep dry feet: nothing grows in the surf.
+					if G.elevation(Lens.unproject(base),model.s.seed,G.Options.chart(model.s),shape)<.35:
+						base=p+delta*.1
+						if G.elevation(Lens.unproject(base),model.s.seed,G.Options.chart(model.s),shape)<.35:continue
 					scenery.append([base.y,"shrub",base,shrub,.51+(seed_value%7)*.035])
 				elif patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)

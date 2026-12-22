@@ -1,0 +1,63 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-22",
+  "style": "Seamless ground texture filling the entire canvas edge to edge",
+  "requests": [
+    {
+      "piece": "grass",
+      "image": "d35e7e31-54e7-5e7a-ac66-dbb9ab148df2",
+      "width": 256,
+      "height": 256,
+      "seed": 22,
+      "subject": "a thick natural carpet of short meadow grass seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Thousands of tiny overlapping grass blades covering everything without gaps, leaning in different directions, irregular soft patches of lighter yellow-green and deeper green, a little clover and moss between them, low contrast, organic and irregular, no repeating bushes, no isolated tufts, no flowers, no stones, no path, no focal point, no border."
+    },
+    {
+      "piece": "rock",
+      "image": "0cae6657-acfe-5d26-a024-78b6cfe5bb6c",
+      "width": 256,
+      "height": 256,
+      "seed": 21,
+      "subject": "the rocky flank of a mountain range seen from a high oblique bird's-eye view, as in a classic 1990s settlement strategy game. One continuous mass of rugged grey rock: sharp branching ridge lines, steep faceted cliffs, ravines, ledges and cracks packed tightly against each other, no flat ground between them. Ridges in varied lengths and directions. Strong sunlight from the upper left: pale warm lit facets, dark blue-grey shadowed facets, crisp edges, rich detail. Same density everywhere, no plants, no snow, no sky, no horizon, no border, no path."
+    },
+    {
+      "piece": "sand",
+      "image": "1f8a1acd-dd83-5fc0-9ae0-438ac78d2473",
+      "width": 256,
+      "height": 256,
+      "seed": 14,
+      "subject": "warm desert sand seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Fine wind ripples in gently curving lines, small soft dunes with lit crest and shaded lee side, scattered tiny pebbles and a few dry cracks. Sunlight from the upper left. Even density everywhere, no plants, no bones, no focal point, no border, no objects."
+    },
+    {
+      "piece": "swamp",
+      "image": "228604ea-46b7-575c-94ce-71b85a61db67",
+      "width": 256,
+      "height": 256,
+      "seed": 13,
+      "subject": "swamp bog seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Many small irregular pools of dark murky green-brown water with faint sky reflections, separated by hummocks of wet moss, sedge tussocks, short reeds, mud banks and floating duckweed. Sunlight from the upper left. Even density everywhere, no trees, no focal point, no border, no objects."
+    },
+    {
+      "piece": "snow",
+      "image": "e66994f9-4989-5ee0-82db-27c8b07e570d",
+      "width": 256,
+      "height": 256,
+      "seed": 23,
+      "subject": "deep fresh snow seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Soft wind-blown drifts with sharp curved crests, fine ripples, small hollows and crusted patches, white lit surfaces and pale blue to lavender shadows, sunlight from the upper left, a few tiny sparkles. Same density everywhere, no rocks, no plants, no footprints, no focal point, no border."
+    },
+    {
+      "piece": "lava",
+      "image": "1a78e549-c046-573e-a19b-62492b2114ae",
+      "width": 256,
+      "height": 256,
+      "seed": 24,
+      "subject": "volcanic lava field seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Black cracked basalt plates with rough ropy crust, glowing orange and yellow molten lava in a branching network of cracks and a few small pools between them. Same density everywhere, no focal point, no border, no objects."
+    },
+    {
+      "piece": "soil",
+      "image": "5bcc6753-6d19-53f9-9002-6a719e679f1f",
+      "width": 256,
+      "height": 256,
+      "seed": 25,
+      "subject": "dry African savanna soil seen from a high oblique bird's-eye view, for a detailed pixel-art settlement strategy game. Reddish ochre earth with fine cracks, small clods and grit, thin patches of short dry golden grass blades growing out of it, sunlight from the upper left, low contrast, organic and irregular. Same density everywhere, no bushes, no large stones, no path, no focal point, no border."
+    }
+  ]
+}

@@ -22,6 +22,7 @@ var chart := Vector3i(-1,-1,-1)
 
 func _ready() -> void:
 	surface.shader = Terrain
+	surface.set_shader_parameter("cloth",preload("../art/ground.png"))
 	ground.material = surface
 	add_child(ground)
 	add_child(roads)

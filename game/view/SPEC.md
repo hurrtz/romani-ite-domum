@@ -64,6 +64,8 @@ Decorative grass and rubble leave their plots available. Workable outcrops are l
 
 Snow settles and thaws over the winter. Match the covering on the ground, tree crowns, rocks and roofs. Keep characters, doors, flags and lamps visible. Scattered snow comes off a falling tree with the leaves. Art follows the clock without a seasonal penalty to production or movement.
 
+**Decision · 2026-12-22.** The [ground](land.gdshader) is painted from seven [materials](../../artwork/ground.mjs) at the pixel size of the buildings, at every zoom. Shifted copies take turns over broad patches so that no repeat shows. Grass keeps the colours of its landscape and season and takes its blades from the picture. Rock takes the colour of the landscape; its painted light carries the crags and the slope of the terrain adds broad light and shade. Snow lies on the lit ledges first, on peaks all year and everywhere in winter. Materials meet along their own forms: blades reach over sand and swamp, crags jut into the meadow, and a mountain throws a short shadow. Swamp pools glint and freeze over. Nothing grows in the surf.
+
 ## Prospecting
 
 A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary and gold wash mark the resources in range without suggesting a walking route.

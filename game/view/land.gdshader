@@ -6,8 +6,13 @@ uniform sampler2D height_map : filter_nearest, repeat_disable;
 // lattice cell, G the left one, as codes 0-6.
 uniform sampler2D ground_map : filter_nearest, repeat_disable;
 uniform float tree_line = 28.;
+// Painted materials (artwork/ground.mjs), two texels to a pixel of the
+// world like the buildings. Alpha is the light within each material.
+uniform sampler2DArray cloth : filter_nearest_mipmap, repeat_enable;
 uniform vec4 bearing = vec4(1.,0.,0.,1.);
 varying vec2 world;
+// Where the point is drawn, before the camera: height and bearing applied.
+varying vec2 seat;
 varying vec4 earth;
 varying vec2 hillside;
 uniform float island_seed;
@@ -33,6 +38,14 @@ const int T_DESERT = 3;
 const int T_SWAMP = 4;
 const int T_LAVA = 5;
 const int T_SNOW = 6;
+// Layers of the painted materials.
+const int GRASS = 0;
+const int ROCK = 1;
+const int SAND = 2;
+const int BOG = 3;
+const int SNOW = 4;
+const int EMBER = 5;
+const int SOIL = 6;
 
 
 float rand_at(vec2 p) {
@@ -56,6 +69,26 @@ float noise_at(vec2 p) {
 // along x; the 2:1 projection halves the depth.
 vec2 ground_of(vec2 w) { return vec2(w.x, w.y*2.)/64.; }
 vec2 lattice_of(vec2 g) { float y = g.y/.8660254; return vec2(g.x+.5*y, y); }
+
+// One painted material. The repeat is broken up by a few shifted copies
+// that take turns over broad patches; they change places along the forms
+// of the picture, so that no copy ends in a visible line.
+vec4 paint(int layer, vec2 v, float span) {
+	float size = float(textureSize(cloth,0).x);
+	float turn = noise_at(v*vec2(.0055,.0085) + float(layer)*19.)*6.;
+	float n = floor(turn);
+	float f = turn-n;
+	vec2 uv = v*2./size;
+	vec2 dx = vec2(span*2./size,0.);
+	float id = float(layer);
+	vec2 a = floor(vec2(rand_at(vec2(n,id+3.)),rand_at(vec2(n,id+8.)))*size)/size;
+	vec4 here = textureGrad(cloth,vec3(uv+a,id),dx,dx.yx);
+	if (f < .2) { return here; }
+	n += 1.;
+	a = floor(vec2(rand_at(vec2(n,id+3.)),rand_at(vec2(n,id+8.)))*size)/size;
+	vec4 next = textureGrad(cloth,vec3(uv+a,id),dx,dx.yx);
+	return f + (next.a-here.a)*.3 > .5 ? next : here;
+}
 
 // The terrain of the triangle under a ground pixel. A little noise frays
 // the straight edges between triangles, as Settlers II blends them.
@@ -122,13 +155,43 @@ float height_at(vec2 p) {
 	return level;
 }
 
+// Snow on level ground: wide soft drifts, bluish where it is thin.
+vec3 drift(vec2 v, float span, float detail, float slope, float cover) {
+	vec4 snowfield = paint(SNOW,v,span);
+	float light = .60 + (snowfield.a-.5)*.52 + (slope-.5)*.34 + (detail-.5)*.12 + (cover-1.)*.35;
+	return mix(vec3(.61,.71,.87),vec3(.985,.988,.965),clamp(light,0.,1.));
+}
+
+// Bare rock in the colour of the landscape. The painted light and shadow
+// carry the crags; snow stays on the lit side first.
+vec3 crag(vec4 stone, float white, vec2 v, float span) {
+	float l = stone.a;
+	vec3 dark = vec3(.135,.165,.245);
+	vec3 middle = vec3(.415,.435,.480);
+	vec3 bright = vec3(.875,.855,.785);
+	float own = .34;
+	if (landscape == FJORDS) {
+		dark = vec3(.105,.155,.225); middle = vec3(.365,.425,.480); bright = vec3(.820,.865,.850); own = .2;
+	} else if (landscape == SAVANNA) {
+		dark = vec3(.285,.095,.110); middle = vec3(.690,.330,.175); bright = vec3(1.0,.765,.430); own = .1;
+	} else if (landscape == STRAIT) {
+		dark = vec3(.170,.145,.185); middle = vec3(.485,.415,.385); bright = vec3(.930,.830,.680);
+	}
+	vec3 result = l < .5 ? mix(dark,middle,l*2.) : mix(middle,bright,l*2.-1.);
+	result = mix(result,stone.rgb,own);
+	if (white > .01 && white*1.12 + (l-.5)*.85 > .68) {
+		float light = .02 + .78*l + .36*paint(SNOW,v,span).a;
+		result = mix(vec3(.47,.58,.80),vec3(1.,.995,.965),clamp(light,0.,1.));
+	}
+	return result;
+}
+
 // The shore is continuous in grid space. Paint material in world pixels.
 // Patches range from hollows through grass to high, dry ground.
-vec3 upland(vec2 w, float shore, float grain, float detail, float slope) {
+vec3 upland(vec2 w, float shore, float grain, float detail, float slope, float blades, vec2 v, float span) {
 	float wash = noise_at(w * vec2(.0038, .0065) + mod(island_seed,113.0));
 	float patch = noise_at(w * vec2(.008, .014)) * .51 + slope * .29 + wash * .13;
-	patch += (detail - .5) * .155 + grain * .118;
-	patch = floor(patch * 16.0) / 16.0;
+	patch += (detail - .5) * .10 + (blades - .5) * .54 + .05;
 	vec3 grass = mix(vec3(.155,.391,.222), vec3(.641,.771,.264), patch);
 	grass += vec3(.093,.039,-.02) * smoothstep(.58,.83,patch);
 	vec3 late = vec3(.215,.018,-.015);
@@ -141,15 +204,19 @@ vec3 upland(vec2 w, float shore, float grain, float detail, float slope) {
 	} else if (landscape == SAVANNA) {
 		float gold = smoothstep(.20,.82,patch);
 		grass = mix(vec3(.464,.483,.184),vec3(.952,.788,.305),gold);
-		float bare = wash*.44 + slope*.20 + detail*.075 + grain*.04 + (.9-patch)*.4;
-		vec3 ochre = mix(vec3(.672,.335,.164), vec3(.967,.656,.283), slope*.6 + detail*.27 + grain*.13);
-		grass = mix(grass,ochre,smoothstep(.537,.643,bare));
+		float bare = smoothstep(.45,.70,wash*.55 + slope*.30 + detail*.15);
+		if (bare > .01) {
+			vec4 soil = paint(SOIL,v,span);
+			vec3 ochre = mix(vec3(.60,.29,.14), vec3(.98,.69,.31), clamp(slope*.30 + detail*.12 + soil.a*.62,0.,1.));
+			// The stalks of the grass stand on the soil at the edge.
+			if (bare + (.5-blades)*.8 > .5) { grass = mix(ochre,soil.rgb,.35); }
+		}
 		late = vec3(.066,-.062,.018);
 	} else if (landscape == WETLANDS) {
 		grass = mix(vec3(.084,.36,.225), vec3(.689,.849,.285), patch);
 		float damp = .72*smoothstep(.2,.8,wash+detail*.16) + .28*(1.0-slope);
 		grass = mix(grass, vec3(.116,.424,.289),smoothstep(.31,.9,damp)*.54);
-		grass += vec3(.086,.048,.02) * step(.61,patch);
+		grass += vec3(.086,.048,.02) * smoothstep(.55,.70,patch);
 		late = vec3(.213,.043,-.055);
 	} else if (landscape == STRAIT) {
 		grass = mix(vec3(.156,.322,.283), vec3(.697,.704,.296), patch);
@@ -161,48 +228,30 @@ vec3 upland(vec2 w, float shore, float grain, float detail, float slope) {
 	if (year == 2.0) { grass += late; }
 	if (year == 3.0) {
 		float frost = noise_at(w * vec2(.012,.023))*.73 + noise_at(w*.066)*.27;
-		frost += grain*.13 - (1.0-snow)*.6;
-		grass *= mix(vec3(1.0), vec3(.88,.89,1.22), snow);
-		vec3 ice = mix(vec3(.648,.753,.81), vec3(.98,.986,.894),floor(detail*4.0)*.15+grain*.39+.14);
-		grass = mix(grass,ice,smoothstep(.314,.568,frost));
+		frost += .06 - (1.0-snow)*.6;
+		// Grass that is still free is wilted and touched by rime.
+		grass = mix(grass,vec3(dot(grass,vec3(.35,.5,.15)))*vec3(.98,1.0,.90)+vec3(.02,.03,.05),snow*.55);
+		grass += snow*step(.72,blades)*vec3(.16,.18,.20);
+		// The blades come through where the cover is thin.
+		float cover = smoothstep(.27,.56,frost);
+		if (cover + (.5-blades)*.75 > .5) { grass = drift(v,span,detail,slope,cover); }
 	}
-	float blade = rand_at(floor(w / vec2(3.0,1.0)));
-	if (blade > .967) { grass += vec3(.09,.085,.02); }
-	if (blade < .024) { grass -= vec3(.074,.065,0.0); }
 	return grass;
 }
 
-// A broken line of projecting and recessed crags. Vertical joints run
-// through several layers. Shade the little ledges on their lower edge.
-vec3 shingle(vec2 w, float face, float grain, float detail, float slope, vec2 normal) {
-	float x = w.x + w.y*.118 + (detail-.5)*2.0 + slope*5.0;
-	float y = w.y - slope*2.7 + detail*1.6;
-	float pitch = noise_at(vec2(x*.032,0.0));
-	float joint = x*.064 + 1.43*pitch + noise_at(vec2(y*.022,x*.027))*.96;
-	float block = rand_at(vec2(floor(joint),5.0));
-	float layer = y*.121 + block*1.92 - x*.021 + grain*.15 + .63*noise_at(w*.082);
-	float split = rand_at(vec2(floor(joint),floor(layer)));
-	float edge = fract(joint+floor(layer*.4)*.123);
-	float lit = .45 + .32*(block-.47) + .25*(split-.5) + .14*detail + grain*.072;
-	lit += clamp(normal.x*.19,-.165,.175);
-	if (edge < .28) { lit += .093; }
-	if (edge > .67) { lit -= .144; }
-	if (fract(layer) < .24) { lit += .121; }
-	if (edge > .92 || (fract(layer) > .827 && split < .64)) { lit -= .18; }
-	if (edge < .115 && split > .4) { lit += .141; }
-	lit *= .59 + .41*smoothstep(0.0,.38,face);
-	if (face > .86) { lit-=.176; }
-	if (face < .062 || face > .969) { lit-=.101; }
-	lit = clamp(floor(lit*8.0)*.125,.0,1.0);
-	vec3 result = mix(vec3(.091,.133,.191),vec3(.765,.814,.777),lit);
-	if (landscape == STRAIT) { result = mix(vec3(.174,.148,.176),vec3(.904,.776,.606),lit); }
-	if (landscape == SAVANNA) { result = mix(vec3(.327,.108,.103),vec3(.994,.716,.36),lit); }
-	if (landscape != SAVANNA && face+slope*.55-grain*.2 > 1.17) { result *= vec3(.84,.95,.66); }
-	return result;
+// The cliff above a beach: the same rock, darker towards its foot and
+// under the overhanging turf.
+vec3 cliff(vec4 stone, float face, float slope, vec2 normal, vec2 v, float span) {
+	float l = stone.a*.82 + .12 + clamp(normal.x*.19,-.165,.175);
+	l *= .59 + .41*smoothstep(0.0,.38,face);
+	if (face > .86) { l -= .15; }
+	if (face < .062 || face > .969) { l -= .1; }
+	return crag(vec4(stone.rgb*(.7+.3*l),clamp(l,0.,1.)),snow*.5,v,span);
 }
 
-vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 normal, float apron) {
-	float texture_shade = .76*detail+.24*grain;
+vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 normal, float apron, float blades, vec2 v, float span) {
+	vec4 beach = level < 1.2 ? paint(SAND,v,span) : vec4(.5);
+	float texture_shade = clamp(.22*detail+.86*beach.a-.04,0.,1.);
 	float shelf = .39 + (.43-detail)*.255 + (.5-grain)*.088 + (.5-slope)*.21;
 	float face = 0.0;
 	vec3 sand = mix(vec3(.83,.624,.329),vec3(1.0,.88,.569),texture_shade);
@@ -227,18 +276,17 @@ vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 norm
 	face = min(face,turf-.036);
 	float line = turf-level;
 	if (line < 0.0) {
-		vec3 grass = upland(w,level,grain,detail,slope);
+		vec3 grass = upland(w,level,grain,detail,slope,blades,v,span);
 		if (line > -.095 && snow < .65) { grass += vec3(.084,.047,-.01); }
 		if (line > -.034 && crag > .5) { grass += vec3(.085,.075,.035); }
 		return grass;
 	}
 	if (line < face && level > .044) {
-		return shingle(w,1.0-line/face,grain,detail,slope,normal);
+		return cliff(paint(ROCK,v,span),1.0-line/face,slope,normal,v,span);
 	}
 	if (line-face < .06) { sand *= vec3(.87,.86,.81); }
 	if (level < .087 + .048*detail) { sand *= vec3(.858,.889,.936); }
-	if (grain > .963) { sand += vec3(.081,.089,.073); }
-	if (grain < .028 && detail < .33) {sand *= .83;}
+	sand = mix(sand,beach.rgb*(landscape == WETLANDS ? vec3(.72,.84,.70) : vec3(1.)),.28);
 	return sand;
 }
 
@@ -342,55 +390,107 @@ vec2 face_slope(vec2 uv) {
 	float d = texelFetch(height_map,origin+ivec2(0,1),0).r;
 	return vec2((c-d)/e,((c+d)*.5-a)/row);
 }
-vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch, int kind) {
+// How much of the ground around a pixel is of each kind: rock, snow, sand
+// and swamp, and lava apart. Six probes on a ring frame the pixel.
+vec4 mixture(vec2 at, out float lava) {
+	vec4 sum = vec4(0.);
+	lava = 0.;
+	for (int i = 0; i < 7; i++) {
+		vec2 step_by = i == 6 ? vec2(0.) : vec2(cos(float(i)*1.0471976),sin(float(i)*1.0471976)*.5)*8.5;
+		int kind = terrain_at(at+step_by);
+		if (kind == T_MOUNTAIN || kind == T_SNOW || kind == T_LAVA) { sum.x += 1.; }
+		if (kind == T_SNOW) { sum.y += 1.; }
+		if (kind == T_DESERT) { sum.z += 1.; }
+		if (kind == T_SWAMP) { sum.w += 1.; }
+		if (kind == T_LAVA) { lava += 1.; }
+	}
+	lava /= 7.;
+	return sum/7.;
+}
+
+vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float patch, float blades, vec2 v, float span) {
 	float h = earth.r;
 	float till = earth.g;
 	vec3 normal = normalize(vec3(-incline*vec2(2.85,1.52),1.));
 	vec3 sun = normalize(vec3(-.84,-.64,1.));
 	float light = dot(sun,normal)-sun.z;
 	float strata = h + (patch-.5)*8.4 + (grain-.5)*2.8;
-	// Rock only where the terrain is mountain, snow or lava (RttR).
-	float outcrop = (kind == T_MOUNTAIN || kind == T_SNOW || kind == T_LAVA) ? 1. : 0.;
-	if (kind == T_DESERT) {
-		float ripple = noise_at(w * vec2(.05,.16) + vec2(0.,patch*3.));
-		vec3 sand = mix(vec3(.80,.66,.42),vec3(.94,.83,.58),floor((ripple*.6+patch*.25+grain*.15)*6.)/6.);
-		base = mix(base,sand,.93);
-	} else if (kind == T_SWAMP) {
-		vec3 bog = mix(vec3(.21,.28,.17),vec3(.33,.38,.21),floor((patch*.5+grain*.5)*4.)/4.);
-		float pool = smoothstep(.58,.62,detail*.7+noise_at(w*vec2(.04,.08))*.5);
-		base = mix(bog,vec3(.16,.27,.30)+.05*grain,pool);
-		if (grain > .93 && pool < .5) { base = vec3(.45,.50,.24); }
-	}
-	if (outcrop > .01) {
-		float face = clamp(.54-incline.y*.3+patch*.12,0.,1.);
-		float course = noise_at(w * vec2(.021,.071) + vec2(.043,-.044)*h);
-		float stone = smoothstep(.18,.55,outcrop*.39+course*.36+detail*.18-.05);
-		vec3 bed = shingle(w + vec2(0.,-.56*h),face,grain,detail,patch,normal.xy);
-		vec3 heath = base * vec3(1.11,1.01,1.17);
-		if (landscape != SAVANNA) {
-			float cap = smoothstep(tree_line+18.2,tree_line+28.7,strata+course*6.3+snow*22.4);
-			vec3 frost = mix(vec3(.64,.74,.84),vec3(.99,.97,.86),floor(5.*course)*.18+grain*.14);
-			bed = mix(bed,frost,cap);
+	vec2 at = w + (vec2(noise_at(w*.043),noise_at(w*.043+vec2(17.,5.)))-.5)*17.
+		+ (vec2(noise_at(w*.17+31.),noise_at(w*.17+vec2(7.,50.)))-.5)*8.;
+	float lava;
+	vec4 part = mixture(at,lava);
+	bool stony = false;
+	if (part.z > 0.) {
+		vec4 dune = paint(SAND,v,span);
+		vec3 sand = dune.rgb*mix(vec3(.93,.90,.86),vec3(1.06,1.04,1.),patch);
+		if (landscape == SAVANNA) { sand *= vec3(1.04,.90,.76); }
+		// Tufts of grass run out into the sand.
+		if (part.z + (.5-blades)*.7 > .5) {
+			base = sand;
+			if (snow > .3 && snow*.55 + (dune.a-.5)*.5 + (patch-.5)*.5 > .42) { base = drift(v,span,detail,patch,.8); }
 		}
-		base = mix(base,mix(heath,bed,stone),outcrop);
-		if (kind == T_SNOW) {
-			base = mix(vec3(.70,.79,.88),vec3(.98,.97,.93),floor((course*.6+grain*.25+patch*.15)*5.)/5.);
-		} else if (kind == T_LAVA) {
-			float flow = noise_at(w * vec2(.035,.07) + vec2(elapsed*.02,0.));
-			float glow = smoothstep(.5,.75,flow*.7+detail*.3);
-			base = mix(vec3(.17,.09,.08)+.06*grain,mix(vec3(.86,.25,.06),vec3(1.,.72,.24),grain),glow);
+	}
+	if (part.w > 0.) {
+		vec4 marsh = paint(BOG,v,span);
+		if (part.w + (.5-blades)*.45 > .5) {
+			base = marsh.rgb*mix(vec3(.80,1.02,.84),vec3(.98,1.20,.92),patch);
+			// Open water between the hummocks has no colour of its own.
+			float water = smoothstep(.13,.05,max(max(marsh.r,marsh.g),marsh.b)-min(min(marsh.r,marsh.g),marsh.b));
+			float gleam = noise_at(v*vec2(.05,.21)+vec2(elapsed*.19,elapsed*.07));
+			base = mix(base,vec3(.09,.19,.21)+marsh.a*vec3(.20,.29,.31),water*(1.-snow)*.8);
+			base += water*(1.-snow)*vec3(.07,.11,.12)*smoothstep(.5,.8,gleam);
+			if (snow > .2) {
+				if (water > .5) { base = mix(base,vec3(.58,.71,.80)+.12*marsh.a,snow*.75); }
+				else if (snow*.75 + (marsh.a-.5)*.7 > .5) { base = drift(v,span,detail,patch,.85); }
+			}
+		} else { base = mix(base,base*vec3(.70,.72,.60),smoothstep(.1,.5,part.w)*(1.-snow)); }
+	}
+	if (part.x > 0.) {
+		vec4 stone = paint(ROCK,v,span);
+		if (part.x + (stone.a-.5)*.55 > .5) {
+			stony = true;
+			float course = noise_at(w * vec2(.021,.071) + vec2(.043,-.044)*h);
+			float white = part.y;
+			if (landscape != SAVANNA) {
+				white = max(white,smoothstep(tree_line+4.,tree_line+30.,strata+course*9.+snow*14.)*.86);
+				white = max(white,snow*(.50+.22*course));
+			}
+			vec3 rock = crag(stone,white,v,span);
+			// Turf holds on where the foot of the mountain is not steep.
+			float turf = (1.-smoothstep(4.,17.,strata+course*9.))*(1.-snow);
+			if (landscape != SAVANNA && stone.a > .22 && turf*.9 + (blades-.5)*.35 + (.5-abs(stone.a-.5))*.2 > .78) {
+				rock = mix(rock,base*(.72+.40*stone.a),.8);
+			}
+			base = rock;
+			if (lava > 0.) {
+				vec4 flow = paint(EMBER,v,span);
+				if (lava + (.5-stone.a)*.4 > .5) {
+					float heat = smoothstep(.25,.7,flow.r-flow.b);
+					float pulse = noise_at(v*vec2(.03,.05)+vec2(elapsed*.11,elapsed*.05));
+					base = flow.rgb*(1.+heat*(pulse-.4)*.7);
+				}
+			}
 		}
 	}
 	float soil = smoothstep(.04,.91,till+.28*(patch-.5)+.09*(grain-.5));
 	if (till > 0.) {
-		vec3 loam = mix(vec3(.40,.242,.112),vec3(.855,.653,.342),floor((patch*.45+detail*.31+grain*.24)*9.)/9.);
+		vec4 earthen = paint(SOIL,v,span);
+		vec3 loam = mix(vec3(.36,.215,.10),vec3(.835,.63,.33),clamp(patch*.30+earthen.a*.62,0.,1.));
 		if (landscape==SAVANNA) { loam*=vec3(1.06,.87,.81); }
 		base = mix(base,loam,soil*(1.-snow*.8));
 	}
 	base = trackway(base,grain,detail,patch);
 	float tone = floor((light+.04*(grain-.5))*25.+.5)/25.;
+	if (stony) { tone *= tone > 0. ? 1.25 : .82; }
 	base *= vec3(1.)+min(tone,0.)*vec3(.74,.67,.40);
 	base += max(tone,0.)*vec3(.42,.34,.15);
+	// A mountain throws a short shadow on the ground to its lower right.
+	if (!stony) {
+		vec2 off = vec2(-9.,-5.);
+		off = vec2(bearing.w*off.x-bearing.y*off.y,bearing.x*off.y-bearing.z*off.x);
+		int above = terrain_at(at+off);
+		if (above == T_MOUNTAIN || above == T_SNOW) { base *= vec3(.70,.74,.82); }
+	}
 	return base;
 }
 
@@ -409,15 +509,21 @@ void vertex() {
 	// Keep texture and height samples tied to the unturned ground.
 	VERTEX = vec2(dot(world,bearing.xy),dot(world,bearing.zw));
 	VERTEX.y -= earth.r;
+	seat = VERTEX;
 }
 
 void fragment() {
-	vec2 w = floor(world);
+	// Half a pixel of the world is one texel, everywhere alike: find the
+	// ground under the middle of the texel that is drawn here.
+	float span = dFdx(seat).x;
+	vec2 v = floor(seat*2.)*.5+.25;
+	vec2 rest = (v-seat)/span;
+	vec2 w = world+dFdx(world)*rest.x+dFdy(world)*rest.y;
 	vec2 p = ground_of(w);
 	float elevation = height_at(p);
 	float detail = noise_at(w * vec2(.076,.124));
 	float slope = noise_at(w * vec2(.021,.038));
-	float grain = rand_at(w);
+	float grain = rand_at(floor(v*2.));
 	float shore = elevation + .17*(slope-.5) + .055*(detail-.5);
 	float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
 	vec3 pigment;
@@ -429,14 +535,14 @@ void fragment() {
 			vec2 grad = vec2(height_at(p+vec2(1.,0.)/64.),height_at(p+vec2(0.,2.)/64.))-elevation;
 			facing = grad/max(.002,length(grad));
 		}
-		pigment = bank(w,shore,grain,detail,slope,facing,apron);
+		float blades = paint(GRASS,v,span).a;
+		pigment = bank(w,shore,grain,detail,slope,facing,apron,blades,v,span);
 		// Preserve the terrace without exposing the diagonal of every
 		// underlying triangle through the compacted soil.
 		float cut = smoothstep(.04,.54,earth.g);
 		vec2 incline = mix(hillside,face_slope(UV),.085+cut*(.13+.10*detail));
 		incline=vec2(dot(incline,bearing.wz*vec2(1.,-1.)),dot(incline,bearing.yx*vec2(-1.,1.)));
-		vec2 fray = (vec2(noise_at(w*.11),noise_at(w*.11+vec2(17.,5.)))-.5)*9.;
-		pigment = highland(pigment,w,incline,detail,grain,slope,terrain_at(w+fray));
+		pigment = highland(pigment,w,incline,detail,grain,slope,blades,v,span);
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
 	}

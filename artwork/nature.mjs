@@ -18,8 +18,9 @@ function shadow(x,y,r){
 }
 // Use the original understory silhouettes for the little meadow and
 // shore accents too. These patches never claim a building site.
-for(const [id,piece] of [[0,'rose-2'],[1,'aloe-1'],[4,'bilberry-2'],[5,'juniper-1'],
-  [8,'fern-2'],[10,'aloe-4'],[12,'iris-2'],[13,'rose-1'],[23,'bilberry-4']]){
+const patches=[[0,'rose-2'],[1,'aloe-1'],[4,'bilberry-2'],[5,'juniper-1'],
+  [8,'fern-2'],[10,'aloe-4'],[12,'iris-2'],[13,'rose-1'],[23,'bilberry-4']]
+for(const [id,piece] of patches){
   s.frame(id);reseed(179+id);shadow(0,0,19)
   const data=rgba('understory/'+piece+'.png',112,88)
   s.exposed=true
@@ -39,7 +40,7 @@ s.frame(11); shadow(0,0,16);pebbles(s);grass(4,4,8)
 s.frame(15)
 for(let j=0;j<9;j++) grass(rnd(-38,38),rnd(-9,9),rnd(4,10))
 meadow(s)
-s.winter('nature',2)
+s.winter('nature',2,id=>patches.some(p=>p[0]===id)?{id,needle:id===5}:null)
 s.save('nature')
 
 // Six progressively exposed faces for each of the eight island shapes.
