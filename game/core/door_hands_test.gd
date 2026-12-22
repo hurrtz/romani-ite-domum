@@ -6,7 +6,8 @@ const Disk = preload("../storage/saves.gd")
 
 # A workshop at the end of one road. While the road's crew is away with
 # a log, the door calls its own hands, so the next log already lies at
-# the flag when the crew returns. Both stay in a quiet spell.
+# the flag when the crew returns. Only the road's carrier stays in a
+# quiet spell; the doorway calls a helper again for the next load.
 func _init() -> void:
 	var disk:=Disk.new()
 	var sim:=Sim.new()
@@ -47,12 +48,15 @@ func _init() -> void:
 	assert(not borrowed and own and together and waiting>=1 and s.deliveries==5,str([borrowed,own,together,waiting,s.deliveries]))
 	assert(sim.amount(door,"log")==0 and s.freight.is_empty())
 	for i in 295: sim.advance()
-	assert(step.crew==helpers and road.crew.size()==1)
-	for id in helpers: assert(s.people[id].phase=="ready")
+	# Settlers II: only warehouses keep staff at their door. In the quiet
+	# spell the doorstep helper goes back to the Hall; the road keeps its
+	# carrier.
+	assert(step.crew.is_empty() and road.crew.size()==1)
+	for id in helpers: assert(s.people[id].phase=="idle" and s.people[id].home==G.HOME and not s.people[id].duty)
 	assert(sim.PackTrains.limit(sim,road.id,0)=="")
 	s.sites[door].stock.log=1
 	sim.request(door,G.HOME,"log")
 	for i in 300:sim.advance()
 	assert(s.deliveries==6 and not s.freight and not road.mule)
-	print("PASS independent doorstep and road, simultaneous logs, permanent posts and carrier-only limit")
+	print("PASS independent doorstep and road, simultaneous logs, a road post kept through a quiet spell and carrier-only limit")
 	quit()
