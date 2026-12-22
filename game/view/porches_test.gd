@@ -20,18 +20,20 @@ func run() -> void:
 	sim.begin(144,"village",1)
 	sim.put(cell,"store",true)
 	sim.reindex()
-	assert(sim.provision(cell,"board")=="")
+	assert(Porches.samples({})==[] and Porches.samples({"log":2,"board":1})==["board","log","log"])
+	assert(Porches.samples({"log":90,"board":30,"ale":1,"fish":0})==["ale","board","log","board","log","board","log","board"])
+	assert(sim.Warehouses.toggle(sim,cell,"board",sim.Warehouses.COLLECT)=="")
 	for i in 650:
 		sim.advance()
 		if sim.amount(cell,"board")>=3:
 			break
-	assert(Porches.transfer(sim,cell))
+	assert(sim.amount(cell,"board")>=3 and sim.s.freight.values().any(func(q):return q.to==cell))
 	await frame("entry")
 	await restore_shot("entry","entry-load")
 	await focus(cell,"entry")
 	sim = game.sim
 	for j in 630: sim.advance()
-	assert(sim.amount(cell,"board")==8 and not Porches.transfer(sim,cell))
+	assert(sim.amount(cell,"board")>8 and Porches.samples(sim.s.sites[cell].stock).size()==8)
 	await frame("full")
 	await focus(cell,"full")
 	sim=game.sim

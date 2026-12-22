@@ -11,7 +11,7 @@ func run() -> void:
 	var cell:=G.at(-2,2)
 	for kind in Book.NAMES:
 		var b:={"kind":kind,"ready":true,"closing":false}
-		var shop:bool = kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in ["hall","light"] and kind not in Book.CIVIC
+		var shop:bool = kind not in Book.HOMES and kind not in Book.GARRISONS and kind not in ["hall","light","store"] and kind not in Book.CIVIC
 		assert(Roster.available(b)==shop,kind)
 		if shop:
 			residents+=Roster.slots(kind,Workers.SHOP)

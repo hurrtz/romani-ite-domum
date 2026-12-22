@@ -200,7 +200,7 @@ func expand(wanted:String) -> bool:
 # store. The huts whose goods matter least by then come first.
 func make_room(wanted:String) -> void:
 	for good in Book.COST[wanted]:
-		if available(G.HOME,good)<Book.COST[wanted][good]:return
+		if reserve(good)<Book.COST[wanted][good]:return
 	for b in s.sites.values():
 		if b.closing:return
 	for spare in ["well","forester","quarry","lodge","pier","fold","farm","mill","oven","saw"]:

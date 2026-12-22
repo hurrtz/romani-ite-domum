@@ -15,7 +15,7 @@ func catalogue() -> void:
 		var jobs:=Trades.workshop(kind).duplicate()
 		if kind=="barracks":jobs.append(Trades.TRAINEE)
 		if jobs.is_empty():
-			assert(kind in Book.HOMES or kind in Book.CIVIC or kind in Book.GARRISONS or kind in ["hall","light"],kind)
+			assert(kind in Book.HOMES or kind in Book.CIVIC or kind in Book.GARRISONS or kind in ["hall","store","light"],kind)
 			continue
 		var field:bool=kind in ["farm","fold","lodge","forester","hunter","quarry","pier"]
 		assert(Work.illustrated(kind) or field,kind)
@@ -27,21 +27,20 @@ func catalogue() -> void:
 				assert(role in sheet.CAST and sheet.PER_BANK>8,kind)
 				assert(sheet.CAST[role].any(func(p):return p!=null),kind)
 			else:
-				assert(field or kind in Places.HARVEST or kind in Places.Berths.JOBS or kind in ["store","lookout"],kind)
+				assert(field or kind in Places.HARVEST or kind in Places.Berths.JOBS or kind=="lookout",kind)
 			seats+=1
 	print("%d buildings and %d working positions"%[Book.NAMES.size(),seats])
 
 func run() -> void:
 	catalogue()
 	start()
-	for kind in ["lookout","store","claypit","barracks","smith","toolwright"]:
+	for kind in ["lookout","claypit","barracks","smith","toolwright"]:
 		for n in 4:
 			var town=game.Sim.new()
 			town.begin(144,"village",n)
 			var cell:=G.at(-2,2)
 			town.put(cell,kind,true)
 			town.reindex()
-			if kind=="store":assert(town.provision(cell,"board")=="")
 			var b:Dictionary=town.s.sites[cell]
 			if kind=="barracks":
 				assert(town.Assignments.offer(town,town.Hiring.new(town.s),cell,b))
@@ -77,5 +76,5 @@ func run() -> void:
 			await frame(label+"-empty")
 			if DisplayServer.get_name()!="headless":
 				for actor in game.world.life.staff.feet:assert(actor.x!=cell or actor.z!=Workers.SHOP,str([actor,kind]))
-	print("PASS occupied scenes, partial teams, empty stores and off-duty workers")
+	print("PASS occupied scenes, partial teams and off-duty workers")
 	await finish()

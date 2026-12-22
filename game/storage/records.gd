@@ -5,6 +5,7 @@ const Reports=preload("../core/reports.gd")
 const G = preload("../core/grid.gd")
 const Sea=preload("../core/waterways.gd")
 const Book = preload("../core/catalog.gd")
+const Warehouses=preload("../core/warehouses.gd")
 
 # All save versions use these base fields. Read them before graph
 # construction, landmark placement or any processing that assumes a type.
@@ -41,11 +42,7 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 			return false
 	elif b.has("order") or b.has("repeat"):
 		return false
-	if b.kind=="store":
-		if not b.get("stocking") is String or (b.stocking!="" and (not b.ready or not Book.GOODS.has(b.stocking))):
-			return false
-	elif b.has("stocking"):
-		return false
+	if not Warehouses.valid(b):return false
 	if Book.HOMES.get(b.kind,0)>1:
 		if not b.get("meals") is Array or b.meals.size()!=Book.HOMES[b.kind]:
 			return false
@@ -139,6 +136,9 @@ static func base(s: Variant) -> bool:
 		if kind in Book.CIVIC:
 			if Book.CIVIC[kind].shore!=s.get("culture") or monuments.has(kind):return false
 			monuments[kind]=true
+	# Every finished storehouse is a warehouse, and nothing else.
+	var stores:=Warehouses.stores(s)
+	if stores!=s.get("stores",[]) or (s.has("stores") and not stores):return false
 	for road in s.roads:
 		if not road is int or s.sites.has(road):return false
 		if Sea.channel(s,road):

@@ -107,7 +107,7 @@ static func helper(town, cell: int, boat:=false) -> int:
 		if p.phase!="idle" or p.trade!="" or not town.connected(p.home):continue
 		if boat and town.s.sites[p.home].stock.get("boat",0)<1:continue
 		if town.closing and not town.open_trip(p.home,cell):continue
-		# Another Hall without a road to this one has nobody to send.
+		# A warehouse without a road to this one has nobody to send.
 		var trip:Dictionary=town.journey(p.home,cell)
 		if trip.path.is_empty():continue
 		if trip.time<best:
@@ -128,7 +128,7 @@ static func hire(town, lane: Dictionary) -> void:
 			return
 	var id:=helper(town,cell,lane.has("boat"))
 	if id<0:
-		# A boatman takes a boat from his Hall; the shipyard makes one.
+		# A boatman takes a boat from his warehouse; the shipyard makes one.
 		if lane.has("boat"):town.s.boats_wanted=true
 		return
 	if lane.has("boat"):
@@ -139,7 +139,7 @@ static func hire(town, lane: Dictionary) -> void:
 	lane.crew=[id]
 
 static func warehouse(s:Dictionary,cell:int) -> bool:
-	return G.hall(s,cell) or s.sites.get(cell,{}).get("kind")=="store"
+	return s.sites.get(cell,{}).get("kind") in ["hall","store"]
 
 static func staff(town) -> void:
 	var s: Dictionary=town.s
@@ -173,7 +173,7 @@ static func staff(town) -> void:
 	for lane in s.carriers:
 		if lane.has("former_team"):reduce(town,lane)
 		# A lone Hall flag has no road to serve until the first connection.
-		if not lane.need and G.hall(s,lane.line.back()) and graph.ends[lane.line.front()].size()==1:
+		if not lane.need and warehouse(s,lane.line.back()) and graph.ends[lane.line.front()].size()==1:
 			trim(town,lane,0)
 			continue
 		# Settlers II: a workshop's own worker sets its goods down at the

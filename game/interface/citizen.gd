@@ -17,7 +17,8 @@ static func assignment(s: Dictionary, p: Dictionary) -> int:
 
 static func station(s: Dictionary, p: Dictionary) -> String:
 	if p.phase=="idle": return Book.NAMES[s.sites[p.home].kind]
-	if p.phase in ["fetch","collect"] or p.has("return_hall"): return Book.NAMES.hall
+	if p.phase in ["fetch","collect"]: return Book.NAMES[s.sites[p.get("pickup",G.HOME)].kind]
+	if p.has("return_hall"): return Book.NAMES[s.sites[p.return_hall].kind]
 	if p.phase=="back": return Book.NAMES[s.sites[p.home].kind]
 	if p.duty in ["flag","field"]:
 		var xy:=G.offset(p.site)
@@ -33,14 +34,14 @@ static func task(town,p: Dictionary,alpha:=0.0) -> String:
 		"out": return "Leaving home" if p.since>s.tick and p.path.front()==p.home else ("Going to the road" if p.duty=="flag" else "Going to work")
 		"back":
 			if p.duty=="recovery" and s.mission.get("scout")==p.id:return "Bringing treasure to the Hall"
-			if p.has("return_hall"):return "Returning "+Trades.LABELS[p.tool].to_lower()
-			return "At the Hall" if p.since>s.tick else "Walking home"
+			if p.duty=="move":return "Moving to the "+station(s,p).to_lower()
+			return "At home" if p.since>s.tick else "Walking home"
 		"post": return "Walking along the road" if p.duty=="flag" else "Returning to flag"
 		"watch":
 			var guard: Dictionary=s.guards[p.seat]
 			if guard.path: return "On the march"
 			if p.seat in s.mission.get("crew",[]): return "With the expedition"
-			return "In reserve" if guard.station==G.HOME else "On watch"
+			return "In reserve" if G.hub(s,guard.station) else "On watch"
 		"carry":
 			for lane in s.carriers:
 				if p.id in lane.get("staff",[]): return Carrier.status(s,lane,alpha)
@@ -59,5 +60,6 @@ static func portrait(on, p: Dictionary, at: Vector2, scale: float) -> void:
 	if p.phase=="watch": role=Pen.WATCH[p.id%Pen.WATCH.size()]
 	elif p.duty in ["build","shop","field","recovery"] and (p.tool or p.role==Trades.WATER):
 		role=Errands.role(p.kind,p.seat,Errands.team(p))
+	elif p.trade: role=Errands.figure(p)
 	var frame:=floori(on.sim.s.tick*.28+p.id)%8
 	Pen.person(on,on.sim.s.culture,role,0,Pen.Pose.IDLE,frame,at,scale)

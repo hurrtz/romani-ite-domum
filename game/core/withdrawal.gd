@@ -110,8 +110,9 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	if afloat:endpoints=[0,track.size()-1]
 	var from:=G.unproject(G.point(track,pos))
 	# Settlers II: anybody cut off walks to whichever warehouse is nearest.
-	var halls:=G.halls(s)
+	var halls:=G.hubs(s)
 	halls.sort_custom(func(a,b):return G.squared(from-G.offset(a))<G.squared(from-G.offset(b)))
+	var home:int=p.home
 	var best:=[]
 	var cursor:=0.
 	var cost:=INF
@@ -124,7 +125,7 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 			distance+=10.*absf(pos-i)
 			if distance>=cost:continue
 			cost=distance
-			p.home=hall
+			home=hall
 			cursor=0.
 			if afloat:
 				var crossing:=track.duplicate()
@@ -138,6 +139,8 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 				cursor=1.-absf(pos-i)
 			best=line
 		if best:break
+	if town.Residents.is_mule(p):p.home=home
+	else:town.Residents.move_in(s,p,home)
 	for field in ["rank","stood","turn","reversing","last_lane","road"]:p.erase(field)
 	if snapshot.size()==3 and not afloat:p.site=track[lo]
 	if best.size()<2 and not afloat and not town.Residents.is_mule(p):
@@ -201,12 +204,12 @@ static func wander(town,p:Dictionary,start:int) -> void:
 		var step:=leg(free,walk.back(),rng)
 		if step.size()<2:break
 		walk.append_array(step.slice(1))
-		var halls:=G.halls(s)
+		var halls:=G.hubs(s)
 		halls.sort_custom(func(a,b):return G.hops(walk.back(),a)<G.hops(walk.back(),b))
 		for hall in halls:
 			var line:=route(town,walk.back(),hall,REACH)
 			if line:
-				p.home=hall
+				town.Residents.move_in(s,p,hall)
 				town.Residents.leave(s,p,"back",walk+line.slice(1))
 				remember(p,town.sections.owner)
 				return

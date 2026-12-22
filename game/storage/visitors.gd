@@ -56,7 +56,7 @@ static func valid(s: Dictionary) -> bool:
 	if hall.paused:return false
 	if s.has("cuts"):
 		var graph:=Village.Sections.new(s)
-		var linked:=G.connected(s.roads,graph.owner,G.halls(s))
+		var linked:=G.connected(s.roads,graph.owner,G.hubs(s))
 		var town:=Village.new()
 		town.s=s
 		town.sections=graph

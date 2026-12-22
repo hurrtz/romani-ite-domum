@@ -21,13 +21,13 @@ func garrison_panel() -> void:
 	Pen.house(self,b.kind,Vector2(x+87,y+187),sim.s.culture,0.97)
 	write("%d of %s filled" % [here.size(),Book.numbered(cap,"bed")],x+158,y+111,21,IVORY,display)
 	var change := Watch.incoming(sim.s,cell)
-	var waiting := "%d on the way   ·   %d at the Hall" % [assigned.size()-here.size(),Watch.roster(sim.s,sim.depot(cell)).size()]
+	var waiting := "%d on the way   ·   %d in reserve" % [assigned.size()-here.size(),Watch.standby(sim,cell).size()]
 	if not change.is_empty():
 		waiting = "Relief on the way  ·  "+Watch.full_name(sim.s,change)
 	write(waiting,x+158,y+142,16,FAINT)
 	write("Reach   %d plots now   /   %d from the first guard" % [Watch.radius(b.kind,here.size()),Watch.radius(b.kind,cap)],x+158,y+176,16,MINT,heavy)
 	write("REQUESTED GUARDS",x+648,y+111,14,GOLD,heavy)
-	button(Rect2(x+648,y+128,54,48),"−","staff/-1",false,"Recall a guard to the Hall","",22)
+	button(Rect2(x+648,y+128,54,48),"−","staff/-1",false,"Send a guard home","",22)
 	centered(str(b.beds),Rect2(x+706,y+128,82,48),24,IVORY,display)
 	button(Rect2(x+792,y+128,54,48),"+","staff/1",false,"Ask for another guard","",22)
 	var left := x+27
@@ -126,7 +126,7 @@ func council_panel() -> void:
 	button(Rect2(x+457,y+13,201,39),"Treasury    %d / %d" % [sim.relics.size(),s.landmarks.size()],"treasury",false,"Inspect your relics and the benefits they bring","chest")
 	Pen.icon(self,"treaty",Vector2(x+700,y+34),33)
 	write("United on day %d" % Calendar.day(s.united_tick) if joined == 3 else "%d / 3 neighbours united" % joined,x+725,y+41,18,MINT if joined==3 else GOLD,heavy)
-	write("%d guards   ·   %d at the Hall" % [s.guards.size(),Watch.roster(s,G.HOME).size()],x+27,y+99,16,IVORY,heavy)
+	write("%d guards   ·   %d in reserve" % [s.guards.size(),s.guards.filter(func(g):return G.hub(s,g.station) and g.path.is_empty()).size()],x+27,y+99,16,IVORY,heavy)
 	var status := "Unite the four shores by agreement or battle."
 	if not s.mission.is_empty():
 		status = "%s   ·   %s" % [Atlas.NAMES[s.landmarks[s.mission.cell].id],Party.status(s.mission)]
@@ -344,7 +344,7 @@ func relief_panel() -> void:
 	var s: Dictionary = sim.s
 	var state = game.council
 	var here := Watch.roster(s,game.selected)
-	var standby := Watch.roster(s,sim.depot(game.selected))
+	var standby := Watch.standby(sim,game.selected)
 	var rows := clampi(maxi(here.size(),standby.size()),3,state.PAGE)
 	if here.is_empty() or standby.is_empty():
 		rows = state.PAGE
@@ -355,9 +355,9 @@ func relief_panel() -> void:
 	var station: String = s.sites[game.selected].kind
 	var pages := ceili(standby.size()/float(state.PAGE))
 	window(box,"Change of watch","garrison")
-	write("Choose who returns to the Hall and who takes over. Your border stays where it is.",x+27,y+96,17,IVORY)
+	write("Choose who goes home and who takes over. Your border stays where it is.",x+27,y+96,17,IVORY)
 	write(Book.NAMES[station]+"   ·   "+str(here.size())+" on duty",x+27,y+146,19,GOLD,display)
-	write("Hall   ·   "+str(standby.size())+" available",x+504,y+146,19,GOLD,display)
+	write("In reserve   ·   "+str(standby.size())+" available",x+504,y+146,19,GOLD,display)
 	if pages>1:
 		button(Rect2(x+787,y+115,40,40),"‹","page/-1",false,"Previous reserves","",22)
 		centered("%d / %d" % [state.reserve_page+1,pages],Rect2(x+830,y+115,80,40),16)

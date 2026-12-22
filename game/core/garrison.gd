@@ -117,6 +117,15 @@ static func incoming(s: Dictionary, cell: int) -> Dictionary:
 			return g
 	return {}
 
+# Soldiers without a post in every warehouse with a road here, the
+# nearest warehouse first.
+static func standby(town,cell:int) -> Array:
+	var hubs:Array=G.hubs(town.s).filter(func(hub):return town.open_trip(hub,cell))
+	if hubs.size()>1:hubs.sort_custom(func(a,b):return town.journey(a,cell).time<town.journey(b,cell).time)
+	var people:=[]
+	for hub in hubs:people.append_array(roster(town.s,hub))
+	return people
+
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
 	var b: Dictionary = s.sites.get(cell,{})
@@ -128,18 +137,18 @@ static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String
 		return "A replacement is on the road"
 	if outgoing < 0 or outgoing >= s.guards.size() or s.guards[outgoing] not in roster(s,cell):
 		return "Choose a guard on duty here"
-	if reserve < 0 or reserve >= s.guards.size() or s.guards[reserve] not in roster(s,town.depot(cell)):
-		return "Choose a reserve waiting at the Hall"
+	if reserve < 0 or reserve >= s.guards.size() or s.guards[reserve] not in standby(town,cell):
+		return "Choose a guard waiting in reserve"
 	return ""
 
 static func relieve(town, cell: int, outgoing: int, reserve: int) -> String:
 	var issue := relief_issue(town,cell,outgoing,reserve)
 	if not issue.is_empty():
 		return issue
-	var road: Array = town.route(town.depot(cell),cell)
+	var g: Dictionary = town.s.guards[reserve]
+	var road: Array = town.route(g.station,cell)
 	if road.is_empty():
 		return "Reconnect this garrison to the Hall"
-	var g: Dictionary = town.s.guards[reserve]
 	g.path = road
 	g.position = 0.0
 	g.station = cell
@@ -179,7 +188,7 @@ static func set_staff(town, cell: int, target: int) -> String:
 	var b:Dictionary=s.sites[cell]
 	var assigned:=roster(s,cell,true)
 	if target<assigned.size():
-		var road:Array=town.route(cell,town.depot(cell))
+		var road:Array=town.route(cell,town.Warehouses.lodge(town,cell,town.Warehouses.SOLDIER))
 		# Keep veterans at their post. Extra guards become available on reaching home.
 		settle(assigned)
 		assigned.sort_custom(func(a,b2): return a.xp > b2.xp)
@@ -228,30 +237,37 @@ static func train(town, cell: int, b: Dictionary) -> void:
 	town.notice("Watch",cell,message,"promotion")
 
 static func assign(town) -> void:
-	var s: Dictionary = town.s
-	for hall in G.halls(s):dispatch(town,hall)
+	var idle:={}
+	for hub in G.hubs(town.s):
+		var here:=roster(town.s,hub)
+		if here:idle[hub]=here
+	for i in idle.size():
+		if not dispatch(town,idle):return
 
-static func dispatch(town,hall:int) -> void:
+# The post with the fewest guards calls one from the nearest warehouse
+# that has any (GamePlayer::orderTroops).
+static func dispatch(town,idle:Dictionary) -> bool:
 	var s:Dictionary=town.s
-	var idle := roster(s,hall)
-	if idle.is_empty():
-		return
 	var best := -1
+	var from := -1
 	var fewest := 100
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(cell) or not town.open_trip(town.depot(cell),cell):
 			continue
-		if not town.open_trip(hall,cell):continue
 		var number := roster(s,cell,true).size()
-		if number < b.beds and number < fewest:
-			fewest = number
-			best = cell
-	if best >= 0:
-		var g: Dictionary = idle.front()
-		g.station = best
-		g.path = town.route(hall,best)
-		assert(g.path.size() >= 3)
+		if number>=b.beds or number>=fewest:continue
+		var hub:int=town.Warehouses.nearest(town,cell,func(at):return not idle.get(at,[]).is_empty() and town.open_trip(at,cell))
+		if hub<0:continue
+		fewest = number
+		best = cell
+		from = hub
+	if best<0:return false
+	var g: Dictionary = idle[from].pop_front()
+	g.station = best
+	g.path = town.route(from,best)
+	assert(g.path.size() >= 3)
+	return true
 
 static func advance(town) -> void:
 	var s: Dictionary = town.s
@@ -265,14 +281,14 @@ static func advance(town) -> void:
 			if g.has("replacing"):
 				reliefs.append(g)
 				continue
-			if not G.hall(s,g.station):
+			if not G.hub(s,g.station):
 				var present:=roster(s,g.station)
 				present.append(g)
 				settle(present)
 			g.path = []
 			g.erase("footpath")
 			g.position = 0.0
-			if not G.hall(s,g.station):
+			if not G.hub(s,g.station):
 				g.arrived = s.tick
 				s.sites[g.station].secured=true
 				changed = true
@@ -289,6 +305,10 @@ static func advance(town) -> void:
 		leaving.station = arrival.path.front()
 		leaving.path = arrival.path.duplicate()
 		leaving.path.reverse()
+		# The storehouse the relief came from may be closing by now.
+		if not G.hub(s,leaving.station):
+			leaving.station=town.Warehouses.lodge(town,arrival.station,town.Warehouses.SOLDIER)
+			leaving.path=town.route(arrival.station,leaving.station)
 		leaving.position = 0.0
 		if arrival.has("footpath"):
 			leaving.footpath=true
@@ -302,6 +322,9 @@ static func advance(town) -> void:
 		town.reindex()
 	if s.tick % 8 == 0:
 		assign(town)
+
+static func warehouse(s:Dictionary,cell) -> bool:
+	return cell is int and s.sites.get(cell,{}).get("kind") in ["hall","store"]
 
 static func valid(s: Dictionary) -> bool:
 	if not s.get("guards") is Array or s.guards.size() < 4:
@@ -323,7 +346,7 @@ static func valid(s: Dictionary) -> bool:
 			if occupied.has(key):return false
 			occupied[key]=true
 		if g.has("arrived"):
-			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or G.hall(s,g.station) or g.get("path")!=[]:
+			if not g.arrived is int or g.arrived<0 or g.arrived>s.tick or G.hub(s,g.station) or g.get("path")!=[]:
 				return false
 		var origin = g.get("origin",s.culture)
 		if not origin is int or origin < 0 or origin >= People.NAMES.size():
@@ -339,7 +362,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if g.xp != mini(MAX_XP,g.trained+drills*(RANK_STEP-1)+g.wins*RANK_STEP+medals*MEDAL_XP):
 			return false
-		if not G.hall(s,g.station):
+		if not G.hub(s,g.station):
 			var b: Dictionary = s.sites[g.station]
 			if not Book.GARRISONS.has(b.kind) or b.closing or not b.ready:
 				return false
@@ -348,12 +371,12 @@ static func valid(s: Dictionary) -> bool:
 		if g.has("replacing"):
 			if not g.replacing is int or g.replacing < 0 or g.replacing >= s.guards.size():
 				return false
-			if G.hall(s,g.station) or changes.has(g.station):
+			if G.hub(s,g.station) or changes.has(g.station):
 				return false
 			var other = s.guards[g.replacing]
 			if not other is Dictionary or other.get("station") != g.station or other.get("path") != []:
 				return false
-			if not g.get("path") is Array or g.path.is_empty() or not G.halls(s).has(g.path.front()):
+			if not g.get("path") is Array or g.path.is_empty() or not warehouse(s,g.path.front()):
 				return false
 			changes[g.station] = true
 		if not g.get("path") is Array or not g.get("position") is float or not is_finite(g.position):
@@ -365,7 +388,7 @@ static func valid(s: Dictionary) -> bool:
 			continue
 		if g.path.size() < 3 or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
 			return false
-		if not s.sites.has(g.path[0]) or (not G.halls(s).has(g.path[0]) and not G.hall(s,g.station)):
+		if not s.sites.has(g.path[0]) or (not warehouse(s,g.path[0]) and not G.hub(s,g.station)):
 			return false
 		for i in range(1,g.path.size()):
 			if not g.path[i] is int or g.path[i]-g.path[i-1] not in G.STEPS:

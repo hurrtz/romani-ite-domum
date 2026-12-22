@@ -42,7 +42,7 @@ static func book(town, cell: int, b: Dictionary) -> void:
 	var good: String=b.sale.good
 	if not good or b.sale.pair:
 		return
-	if town.available(town.depot(cell),good)<b.sale.keep+LOT:
+	if town.reserve(good,cell)<b.sale.keep+LOT:
 		return
 	# A quick change back to an earlier choice must not turn a
 	# cancelled load into a second reservation for this sale.
@@ -50,7 +50,7 @@ static func book(town, cell: int, b: Dictionary) -> void:
 		return
 	b.sale.pair=true
 	for i in LOT:
-		town.request(town.depot(cell),cell,good)
+		town.request(town.Warehouses.nearest(town,cell,func(hub):return town.available(hub,good)>0 and town.open_trip(hub,cell)),cell,good)
 
 static func work(town, cell: int, b: Dictionary) -> void:
 	if not b.sale.pair or not town.missing(cell).is_empty():
@@ -73,8 +73,8 @@ static func status(town, cell: int, b: Dictionary) -> String:
 	if not b.sale.good:
 		return "Choose surplus to sell"
 	var minimum: int=b.sale.keep+LOT
-	if town.available(town.depot(cell),b.sale.good)<minimum:
-		return "Waiting for %d free at the Hall"%minimum
+	if town.reserve(b.sale.good,cell)<minimum:
+		return "Waiting for %d free in store"%minimum
 	return "Waiting for delivery slots"
 
 # Freight and individual sites have already passed structural checks.
@@ -109,7 +109,7 @@ static func valid(s: Dictionary) -> bool:
 		for cargo in s.freight.values():
 			if cargo.good==offer.good:
 				if cargo.to==cell:
-					if not G.hall(s,cargo.from):
+					if s.sites[cargo.from].kind not in ["hall","store"]:
 						return false
 					count+=1
 				if cargo.from==cell and not cargo.aboard:

@@ -160,15 +160,6 @@ func commission(cell: int, index: int, repeat_order: bool) -> String:
 	b.repeat = repeat_order and index>=0
 	return ""
 
-func provision(cell: int, good: String) -> String:
-	var b: Dictionary = s.sites.get(cell,{})
-	if b.get("kind")!="store" or not b.ready or b.closing:
-		return "Choose a working storehouse"
-	if good!="" and not Book.GOODS.has(good):
-		return "Choose a trade good"
-	b.stocking = good
-	return ""
-
 func train_as(cell:int,weapon:String) -> String:
 	var b:Dictionary=s.sites.get(cell,{})
 	if b.get("kind")!="barracks" or not b.ready or b.closing or weapon not in Book.WEAPONS:
@@ -193,8 +184,6 @@ func needs(b: Dictionary) -> Dictionary:
 		return Surplus.needs(b)
 	if b.kind=="factor":
 		return Book.COMMISSIONS[b.order].cargo if b.order>=0 else {}
-	if b.kind=="store":
-		return {b.stocking:Book.STOREHOUSE} if b.stocking else {}
 	if b.kind == "barracks":
 		# Settlers II: gear and an idle helper are the only limits.
 		return Book.outfit(b)
@@ -242,12 +231,11 @@ func missing(cell: int, include_routes := false) -> Dictionary:
 
 func supplies(cell: int, good: String) -> bool:
 	var site: Dictionary = s.sites[cell]
-	if site.kind=="store":
-		return site.ready and site.stocking==good and not site.closing and connected(cell)
-	if site.kind!="hall" and not Book.makes(site.kind,good):
+	if G.hub(s,cell):return connected(cell)
+	if not Book.makes(site.kind,good):
 		return false
 	# A staffed workshop pushes its goods out over its flag instead.
-	if site.kind!="hall" and site.has("crew"):return false
+	if site.has("crew"):return false
 	return site.ready and connected(cell)
 
 # Report physical stock in disjoint categories. A reservation is still on
@@ -303,11 +291,7 @@ func can_ship(src:int,dst:int) -> bool:
 func source_for(dest: int, good: String) -> int:
 	var nearest := -1
 	var best := INF
-	var stocking: bool = s.sites[dest].kind=="store" and s.sites[dest].ready
 	for i in s.sites:
-		# Two stores must never keep topping up each other.
-		if stocking and s.sites[i].kind=="store":
-			continue
 		if i == dest or not supplies(i,good) or available(i, good) <= 0 or not can_ship(i,dest):
 			continue
 		var distance: float = shipment(i,dest).time
@@ -318,7 +302,7 @@ func source_for(dest: int, good: String) -> int:
 
 func request(src: int, dst: int, good: String, salvage:=false) -> void:
 	if src<0 or not connected(src) or not connected(dst):return
-	if not (salvage and s.sites[src].closing and G.hall(s,dst)) and not can_ship(src,dst):
+	if not (salvage and s.sites[src].closing and G.hub(s,dst)) and not can_ship(src,dst):
 		return
 	var trip:Array=shipment(src,dst).path
 	assert(trip.size() >= 3)
@@ -332,7 +316,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","store","factor","stall","pavilion","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
+		if not b.has("beds") and b.kind not in ["inn","factor","stall","pavilion","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
 			continue
 		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
@@ -346,7 +330,9 @@ func return_spares() -> void:
 			for i in range(extra):
 				if s.freight.size() >= manifest_limit():
 					return
-				request(cell,depot(cell),good)
+				var hub:=Warehouses.keep(self,cell,good)
+				if hub<0:break
+				request(cell,hub,good)
 
 func prioritize(good:String) -> void:
 	if good not in Book.GOODS:return
@@ -398,19 +384,17 @@ func dispatch() -> void:
 	ToolOrders.dispatch(self,capacity)
 	if s.freight.size() >= capacity:
 		return
-	# Orders in progress outrank storage. Prioritized, unfinished, then operating sites.
+	# Prioritized, unfinished, then operating sites.
 	var stalls:=[]
-	var queues := [[], [], [], []]
+	var queues := [[], [], []]
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if b.paused or not connected(cell) or b.kind=="hall":
+		if b.paused or not connected(cell) or G.hub(s,cell):
 			continue
 		if b.ready and b.kind=="stall":
 			stalls.append(cell)
 			continue
 		var rank := 0 if b.priority or (s.mission.get("stage")=="packing" and Garrison.committed(s,cell)) else (2 if b.ready else 1)
-		if rank==2 and b.kind=="store":
-			rank = 3
 		queues[rank].append(cell)
 	# Round-robin inside each priority class. A congested road can
 	# otherwise leave later workshops without a turn for a whole season.
@@ -448,7 +432,7 @@ func dispatch() -> void:
 				return
 	# Harnesses for waiting road teams are useful now. Ordinary orders
 	# (including a merchant who ordered one) still have the first claim.
-	if s.made.has("harness") and s.team>s.get("rigged",0)+amount(G.HOME,"harness")+incoming(G.HOME,"harness"):
+	if s.made.has("harness") and s.team>s.get("rigged",0)+hall_stock("harness")+incoming(G.HOME,"harness"):
 		request(source_for(G.HOME,"harness"),G.HOME,"harness")
 		if s.freight.size()>=capacity:
 			return
@@ -475,11 +459,11 @@ func collect_output(capacity:int) -> void:
 		var b: Dictionary = s.sites[cell]
 		if not b.ready or not Book.RECIPES.has(b.kind) or not connected(cell) or b.has("crew"):
 			continue
-		# The Hall takes every unit left after local orders, including
+		# A warehouse takes every unit left after local orders, including
 		# gear and by-products. Only free consignments limit pickup.
-		var home := depot(cell)
-		if not open_trip(cell,home):continue
 		for out in Book.products(b.kind):
+			var home := Warehouses.keep(self,cell,out)
+			if home<0:continue
 			for n in range(available(cell,out)):
 				request(cell, home, out)
 				s.next_collection=s.serial+3
@@ -591,24 +575,23 @@ static func output_good(kind:String,good:String) -> bool:
 	return Book.makes(kind,good)
 
 # A good set down at a flag goes to a building that still needs it: a
-# priority site, then construction, then the workshops by their shares, then
-# a store. Otherwise the nearest Hall takes it (GamePlayer::findClientForWare).
+# priority site, then construction, then the workshops by their shares.
+# Otherwise a warehouse takes it (GamePlayer::findClientForWare).
 func client_for(cell:int,good:String) -> int:
-	var claims:=[{},{},{},{}]
+	var claims:=[{},{},{}]
 	if not good.begins_with("kit/"):
 		for other in s.sites:
 			var b:Dictionary=s.sites[other]
-			if other==cell or b.paused or b.closing or b.kind=="hall" or not connected(other):continue
+			if other==cell or b.paused or b.closing or G.hub(s,other) or not connected(other):continue
 			var want:int=wanted(other).get(good,0)
 			if not want:continue
 			var held:=input_count(other,good)+incoming(other,good)
 			if want<=held or not can_ship(cell,other):continue
-			var rank:=0 if b.priority else 1 if not b.ready else 3 if b.kind=="store" else 2
+			var rank:=0 if b.priority else 1 if not b.ready else 2
 			claims[rank][other]=[held,shipment(cell,other).time]
 	for group in claims:
 		if group:return Shares.pick(s,good,group)
-	var hall:=depot(cell)
-	return hall if can_ship(cell,hall) else -1
+	return Warehouses.keep(self,cell,good)
 
 # A staffed workshop has no door carrier: whoever made the goods takes
 # them out one by one. True while that keeps the work waiting.
@@ -711,6 +694,7 @@ func work(cell: int) -> void:
 			b.ready = true
 			b.progress = 0.0
 			Residents.settle(s,cell)
+			if b.kind=="store":Warehouses.register(s)
 			notice("Town",cell,Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
 			# Replace the scaffold entrance with this elevation’s actual
 			# sill in the street, stone pavers and outdoor walks.
@@ -740,7 +724,8 @@ func work(cell: int) -> void:
 			consume(b,Book.outfit(b))
 			b.progress = 0.0
 			b.output += 1
-			Garrison.recruit(s,depot(cell),route(cell,depot(cell)))
+			var hub:=Warehouses.lodge(self,cell,Warehouses.SOLDIER)
+			Garrison.recruit(s,hub,route(cell,hub))
 			var guard:Dictionary=s.guards.back()
 			guard.arm=b.get("weapon","sword")
 			Residents.watch(s,guard,b.crew.back())
@@ -928,6 +913,7 @@ func advance() -> void:
 	if s.has("fair"):Fair.depart(s)
 	if s.tick % 5 == 0:
 		dispatch()
+	Warehouses.advance(self)
 	if s.tick % HZ == 0:
 		for cell in s.traffic:
 			s.traffic[cell] *= 0.96

@@ -149,10 +149,11 @@ static func assign(town) -> void:
 	for seat in 3:
 		for p in waiting:
 			if assigned(p).size()!=seat or (p.quota>=0 and seat>=p.quota) or seat>=capacity(s,p):continue
-			var hall:int=town.depot(p.line.front())
-			var pick:=available.find_custom(func(a):return a.home==hall)
+			var pick:=nearest(town,available,p.line.front())
 			if pick<0:
-				if town.available(hall,"mule")<=reserve:continue
+				# A donkey still among the goods of a warehouse joins the team.
+				var hall:int=town.Warehouses.nearest(town,p.line.front(),func(hub):return town.available(hub,"mule")>reserve and town.Warehouses.reachable(town,p.line.front(),hub))
+				if hall<0:continue
 				s.sites[hall].stock.mule-=1
 				s.team+=1
 				add(s,hall)
@@ -161,17 +162,30 @@ static func assign(town) -> void:
 			assign_to(town,p,available.pop_at(pick),town.Posts.station(p))
 	fit(town)
 
+# The nearest warehouse with a donkey sends one (GamePlayer.cpp:940-960).
+static func nearest(town,animals:Array,flag:int) -> int:
+	var best:=INF
+	var pick:=-1
+	for i in animals.size():
+		var home:int=animals[i].home
+		var trip:Dictionary=town.journey(home,flag)
+		if trip.path.is_empty() or not town.open_trip(home,flag) or trip.time>=best:continue
+		best=trip.time
+		pick=i
+	return pick
+
 # A saddle stays with its animal when the road disappears.
 static func fit(town) -> void:
 	var s: Dictionary=town.s
-	if not s.has("landings") and not town.amount(G.HOME,"harness"):return
+	if not town.hall_stock("harness"):return
 	var teams: Array=s.carriers.filter(func(p):return p.has("pack"))
 	teams.sort_custom(longest)
 	for p in teams:
 		for id in assigned(p):
 			var animal:Dictionary=s.mules[id]
-			var hall:int=animal.home
-			if animal.tack or town.available(hall,"harness")<=0:continue
+			if animal.tack:continue
+			var hall:int=town.Warehouses.nearest(town,animal.home,func(hub):return town.available(hub,"harness")>0)
+			if hall<0:return
 			s.sites[hall].stock.harness-=1
 			s.rigged=s.get("rigged",0)+1
 			animal.tack=true

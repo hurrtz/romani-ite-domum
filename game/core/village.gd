@@ -13,6 +13,7 @@ const Posts = preload("posts.gd")
 const PackTrains = preload("pack_trains.gd")
 const Residents = preload("residents.gd")
 const Hiring = preload("hiring.gd")
+const Warehouses = preload("warehouses.gd")
 const Trades = preload("trades.gd")
 const Fair = preload("fair.gd")
 const Surplus = preload("surplus.gd")
@@ -203,8 +204,6 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 	if kind=="factor":
 		s.sites[cell].order = -1
 		s.sites[cell].repeat = false
-	if kind=="store":
-		s.sites[cell].stocking = ""
 	if Book.HOMES.get(kind,0)>1:
 		s.sites[cell].meals = []
 		s.sites[cell].meals.resize(Book.HOMES[kind])
@@ -213,8 +212,10 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		Garrison.prepare(s.sites[cell])
 	if s.has("people"):
 		Residents.settle(s,cell)
+	if kind=="store" and ready:Warehouses.register(s)
 
 func reindex() -> void:
+	Warehouses.register(s)
 	# Session restores and headless replays both need the original map
 	# before the next forester chooses a clearing.
 	if not veins:veins=Geology.formations(s)
@@ -239,7 +240,7 @@ func reindex() -> void:
 		if not sections.owner.has(key) or not sections.walking.has(key):
 			s.paving.erase(key)
 	Relay.rebuild(s,sections)
-	linked = G.connected(s.roads,sections.walking,G.halls(s))
+	linked = G.connected(s.roads,sections.walking,G.hubs(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	territory = coverage()
 	border = {}
@@ -298,15 +299,22 @@ func coverage(change_cell := -1, staff := 0, removing:=[]) -> Dictionary:
 # Distances include street grades, bridges and both doors. A missing
 # path costs more than any valid journey. Never bridge the gap by air.
 func depot(cell:int) -> int:
-	if not s.has("landings"):return G.HOME
-	var closest:=G.HOME
-	var best:float=journey(cell,closest).time
-	for hall in s.landings:
-		var cost:float=journey(cell,hall).time
+	return closest(cell,G.hubs(s))
+
+# Landmarks, treasures and envoys belong to a Hall, never to a storehouse.
+func nearest_hall(cell:int) -> int:
+	return closest(cell,G.halls(s))
+
+func closest(cell:int,places:Array) -> int:
+	var choice:int=places[0]
+	if places.size()==1:return choice
+	var best:float=journey(cell,choice).time
+	for hub in places:
+		var cost:float=journey(cell,hub).time
 		if cost<best:
-			closest=hall
+			choice=hub
 			best=cost
-	return closest
+	return choice
 
 func population() -> int:
 	var total:=0
@@ -316,8 +324,15 @@ func population() -> int:
 
 func hall_stock(good:String) -> int:
 	var total:=0
-	for hall in G.halls(s):
-		total+=amount(hall,good)
+	for hub in G.hubs(s):
+		total+=amount(hub,good)
+	return total
+
+# Unassigned goods in all warehouses, or in those with a road to a site.
+func reserve(good:String,cell:=-1) -> int:
+	var total:=0
+	for hub in G.hubs(s):
+		if cell<0 or Warehouses.reachable(self,cell,hub):total+=available(hub,good)
 	return total
 
 func connected(cell: int) -> bool:
@@ -637,5 +652,5 @@ func remove_road(cell: int) -> String:
 	return Roadworks.order(self,cell)
 
 func open_trip(a: int,b: int) -> bool:
-	if s.has("landings") and a!=b and route(a,b).is_empty():return false
+	if (s.has("landings") or s.has("stores")) and a!=b and route(a,b).is_empty():return false
 	return closing.is_empty() or (not closing.disconnected.has(a) and not closing.disconnected.has(b) and not Roadworks.crosses(closing,route(a,b)))

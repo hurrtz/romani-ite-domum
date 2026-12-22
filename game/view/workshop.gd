@@ -43,7 +43,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		Porches.supper(on,cell,b,base)
 		return
 	if b.kind=="store":
-		Porches.store(on,cell,b,base)
+		Porches.store(on,b,base)
 		return
 	if b.kind=="lookout":
 		if sim.Assignments.ready(b) and not b.closing and not b.paused and sim.connected(cell):

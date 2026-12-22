@@ -121,7 +121,7 @@ const DOORS := [
 	Vector2(-19,4),Vector2(-5,4),Vector2(-18,6),Vector2(0,6),
 	Vector2(-1,5),Vector2(-12,5),Vector2(-9,4),Vector2(0,5)
 ]
-const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"store":15,"quarry":10,"pier":1}
+const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"quarry":10,"pier":1}
 
 static func scaffold(kind: String, height: int) -> int:
 	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
@@ -244,5 +244,4 @@ static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 	if p.kind in Trades.JOBS or p.kind in YARDS:
 		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.),turn)
 	if p.kind=="fold":return waiting(p.kind,4,p.seat,s,p.site,p.get("work_at",0.),turn)
-	if p.kind=="store":return Vector2(-13,15)
 	return Way.entry(s,p.site,turn)

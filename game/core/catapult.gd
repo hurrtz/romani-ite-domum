@@ -134,7 +134,7 @@ static func strike(town,shot:Dictionary) -> void:
 		else:
 			s.sites[post].secured=true
 			var g:Dictionary=defenders.front()
-			Response.retreat(g,town.route(post,town.depot(post)))
+			Response.retreat(g,town.route(post,town.Warehouses.lodge(town,post,town.Warehouses.SOLDIER)))
 			town.reindex()
 			town.notice("Watch",post,Watch.full_name(s,g)+" wounded · Returning to the Hall")
 	elif s.landmarks.has(post):

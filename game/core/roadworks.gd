@@ -7,8 +7,8 @@ const Withdrawal=preload("withdrawal.gd")
 
 # Compute the exact view after one or more cuts, with no side effects.
 # A neighbour's flag survives even when it loses its last connection.
-static func plan(town, targets: Dictionary) -> Dictionary:
-	if not targets:
+static func plan(town, targets: Dictionary, always:=false) -> Dictionary:
+	if not targets and not always:
 		return {}
 	var s: Dictionary=town.s
 	var result:={"links":{},"cells":{},"lines":{},"disconnected":{},"posts":{}}
@@ -28,9 +28,9 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 	Streets.clear(copy,result)
 	var next:=Sections.new(copy)
 	assert(next.complete)
-	var connected:=G.connected(copy.roads,next.walking,G.halls(s))
+	var connected:=G.connected(copy.roads,next.walking,G.hubs(s))
 	for site in s.sites:
-		if G.hall(s,site) or not town.connected(site): continue
+		if G.hub(s,site) or not town.connected(site): continue
 		if not Streets.Entrances.connected(copy,connected,site):
 			result.disconnected[site]=true
 	for flag in graph.flags:
@@ -39,6 +39,17 @@ static func plan(town, targets: Dictionary) -> Dictionary:
 		elif graph.ends.has(flag) and not next.ends.has(flag):
 			result.posts[flag]=true
 	return result
+
+# A storehouse that kept a part of the town going on its own is closing.
+# Whatever hangs on it alone is cut off like behind a removed road.
+static func unhook(town) -> void:
+	var lost:=plan(town,{},true)
+	if not lost.disconnected and not lost.posts:return
+	# No road leads out: what lies in there is lost, as behind any cut road.
+	for site in lost.disconnected:
+		if town.s.sites[site].closing:town.s.sites[site].stock.clear()
+	town.closing=lost
+	finish(town)
 
 static func crosses(plan_data: Dictionary, path: Array, start:=0) -> bool:
 	if not plan_data:

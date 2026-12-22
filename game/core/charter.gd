@@ -105,7 +105,7 @@ func status(cell: int) -> String:
 	if b.kind=="stall" and b.ready:
 		return Surplus.status(self,cell,b)
 	if b.kind=="store" and b.ready:
-		return "%d / %d in store" % [amount(cell,b.stocking),Book.STOREHOUSE] if b.stocking else "Choose a good to keep here"
+		return "Open"
 	if Blueprint.grading(b):
 		return Blueprint.label(b)
 	if b.has("errand"):return Doorstep.label(b)
@@ -194,7 +194,7 @@ func retirement_problem(cell:int, removing:=[]) -> String:
 	if b.closing:
 		return "Already being cleared"
 	if Fair.locked(s,cell):return "Wait for the fair to finish"
-	if b.has("family"):
+	if b.has("family") and b.kind!="store":
 		if population()<=b.family.size():
 			return "Keep one home for your residents"
 		for id in b.family:
@@ -235,6 +235,10 @@ func retire(cell:int,cut_approach:=true) -> String:
 	b.paused = true
 	if Blueprint.raised(b):Fire.ignite(s,cell,b.kind)
 	var flag:=Roadworks.private_approach(self,cell) if cut_approach else -1
+	if b.kind=="store":
+		Warehouses.register(s)
+		Warehouses.vacate(self,cell)
+		Roadworks.unhook(self)
 	if not connected(cell):b.stock.clear()
 	reindex()
 	if flag>=0:Roadworks.order(self,flag)
@@ -251,6 +255,8 @@ func finish_salvage() -> void:
 		for person in s.people.values():
 			# Wait only for those still coming from or going to it.
 			if person.path.rfind(cell)>=floori(person.position):waiting=true
+			# Whoever has just left a storehouse still measures the walk from it.
+			if b.kind=="store" and cell in person.path:waiting=true
 		for animal in s.mules:
 			if cell in animal.path:waiting=true
 		for lane in s.carriers:
@@ -266,7 +272,8 @@ func finish_salvage() -> void:
 				for n in range(available(cell, good)):
 					if not connected(cell) or s.freight.size() >= manifest_limit():
 						break
-					request(cell, depot(cell), good,true)
+					var hub:=Warehouses.keep(self,cell,good)
+					request(cell,hub if hub>=0 else depot(cell),good,true)
 		for index in sections.ends.get(cell,[]):
 			if s.carriers[index].has("staff"): waiting=true
 		if not waiting:

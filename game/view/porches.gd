@@ -44,27 +44,23 @@ static func supper(on, cell: int, b: Dictionary, p: Vector2) -> void:
 			var period := 3.8 if action==5 else 2.45
 			show(on,action*3+cast,int((t/period+cast*.23)*32),pos,pos.x>p.x)
 
-static func transfer(sim, cell: int) -> bool:
-	for q in sim.s.freight.values():
-		if q.to==cell or (q.from==cell and not q.aboard):
-			return true
-	return false
+# Up to eight parcels outside stand for the goods inside: one of each of
+# the most plentiful first, then a second of each, never more than there are.
+static func samples(stock:Dictionary) -> Array:
+	var goods:=stock.keys().filter(func(good):return Book.GOODS.has(good) and stock[good]>0)
+	goods.sort_custom(func(a,b2):return stock[a]>stock[b2] or (stock[a]==stock[b2] and a<b2))
+	goods=goods.slice(0,8)
+	goods.sort()
+	var shown:=[]
+	for n in 8:
+		for good in goods:
+			if stock[good]>n and shown.size()<8:shown.append(good)
+	return shown
 
-static func store(on, cell: int, b: Dictionary, p: Vector2) -> void:
-	var good: String = b.stocking
-	var amount: int = on.model.amount(cell,good)
-	if good:
-		# Each visible parcel stands for a unit on the rack. Reservations
-		# stay on the rack until a carrier physically collects them.
-		for i in mini(Book.STOREHOUSE,amount):
-			Pen.parcel(on,good,p+Vector2(12+(i%4)*13,19-floori(i/4.0)*11))
-		if not amount:Pen.icon(on,good,p+Vector2(30,-3),19)
-	if b.paused or b.closing or not on.model.connected(cell) or not on.model.Assignments.ready(b):
-		return
-	# Check the ledger between handoffs, including before the first load.
-	var pace:=13.0 if transfer(on.model,cell) else 5.0
-	on.staff.place(15,p+Vector2(-19,24))
-	show(on,21,int(on.elapsed*pace),p+Vector2(-11,22))
+static func store(on, b: Dictionary, p: Vector2) -> void:
+	var shown:=samples(b.stock)
+	for i in shown.size():
+		Pen.parcel(on,shown[i],p+Vector2(12+(i%4)*13,19-floori(i/4.0)*11))
 
 # Each lookout has a brass eyepiece just behind the upper rail. The
 # scout and the glass share the reflection of the building below them.

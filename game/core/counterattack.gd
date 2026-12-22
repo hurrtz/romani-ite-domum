@@ -86,7 +86,7 @@ static func homecoming(town,m:Dictionary) -> void:
 	for id in m.crew:
 		var g:Dictionary=s.guards[id]
 		if s.sites[g.station].has("captor"):
-			var hall:int=town.depot(g.station)
+			var hall:int=town.Warehouses.lodge(town,g.station,town.Warehouses.SOLDIER)
 			var road:Array=town.route(g.station,hall)
 			if not road:
 				road=town.Residents.Withdrawal.route(town,g.station,hall)

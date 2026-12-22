@@ -421,7 +421,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		return
 	if not success(m):
 		return
-	var depot:int=m.get("hall",town.depot(m.post))
+	var depot:int=m.get("hall",town.nearest_hall(m.post))
 	var stock: Dictionary = s.sites[depot if m.choice=="search" else m.post].stock
 	if m.choice=="caravan":
 		for good in m.pack:

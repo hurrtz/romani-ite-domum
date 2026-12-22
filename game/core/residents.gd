@@ -14,8 +14,9 @@ const PICKUP := 5
 
 # Settlers II: people live in the warehouses. The founding Hall opens
 # with the 52 helpers of RttR's normal start (buildings/nobHQ.cpp:216), a
-# new landing with a small party. Each Hall raises one more helper every
-# 150 to 169 game frames while it holds fewer than 100
+# new landing with a small party, a storehouse with nobody. Each of them
+# raises one more helper every 150 to 169 game frames while it holds
+# fewer than 100
 # (buildings/nobBaseWarehouse.cpp:45-46, 551-581).
 const START_HELPERS := 52
 const LANDING_HELPERS := 8
@@ -31,7 +32,7 @@ static func capacity(b: Dictionary) -> int:
 	if b.kind!="hall":return 0
 	return START_HELPERS+preload("garrison.gd").START_GUARDS if b.get("founding",false) else LANDING_HELPERS
 
-# A helper is a person in a Hall without a trade.
+# A helper is a person in a warehouse without a trade.
 static func helpers(s:Dictionary,hall:int) -> int:
 	var n:=0
 	for p in s.people.values():
@@ -39,7 +40,7 @@ static func helpers(s:Dictionary,hall:int) -> int:
 	return n
 
 static func raise(s:Dictionary) -> void:
-	for hall in G.halls(s):
+	for hall in G.hubs(s):
 		var b:Dictionary=s.sites.get(hall,{})
 		if not b.get("ready",false) or b.get("closing",false):continue
 		if not b.has("next_helper"):
@@ -209,7 +210,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	if duty=="shop":remember(town,p,s.sites[cell])
 	if duty=="build":remember_level(p,s.sites[cell])
 	if role in Trades.KIT and p.trade!=role:
-		# A helper takes the tool from the stock of the Hall they live in.
+		# A helper takes the tool from the stock of the warehouse they live in.
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
 		if p.home!=G.HOME:p.pickup=p.home
 		p.phase="collect"
@@ -220,7 +221,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 # A returned tool is available at the Hall even while its last user
 # is still inside, or walking home. Keep the two road legs separate.
 # Settlers II uses the tool up: a worker keeps it and the trade for good
-# and simply moves into the Hall reached on the way back.
+# and simply moves into the warehouse reached on the way back.
 static func check_in(town,p:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var hall:int=p.return_hall
@@ -253,9 +254,18 @@ static func recall(town, p: Dictionary) -> void:
 	var pos := 0.0
 	var from: int = p.site
 	var goal:int=p.home
+	var Warehouses=town.Warehouses
 	if p.get("tool","") and p.get("duty") in ["shop","build","field","recovery"]:
-		goal=p.path.front() if p.phase=="out" and G.hall(s,p.path.front()) else town.depot(p.site)
+		if p.phase=="out" and G.hub(s,p.path.front()):goal=p.path.front()
+		elif p.duty=="recovery" and p.phase=="ready":goal=town.nearest_hall(p.site)
+		else:goal=Warehouses.lodge(town,p.site,Warehouses.key_of(p))
 		p.return_hall=goal
+	elif p.phase in ["ready","carry","post"]:
+		# Settlers II: whoever is no longer needed walks to the nearest
+		# warehouse and lives there from now on.
+		goal=Warehouses.lodge(town,p.site,Warehouses.key_of(p))
+		if is_mule(p):p.home=goal
+		else:move_in(s,p,goal)
 	var reverse: String=p.phase if p.position>0.0 else ""
 	if p.phase in ["fetch","out","post"]:
 		path=p.path.duplicate() if reverse else [p.path.front()]
@@ -324,6 +334,17 @@ static func distance(s: Dictionary, p: Dictionary, fraction: float, pace := PACE
 			next=minf(next,i+1.)
 	return minf(path.size()-1,next)
 
+# The helper has the tool now and sets out as a tradesman.
+static func equip(town,p:Dictionary) -> void:
+	var s:Dictionary=town.s
+	var kit: String=Trades.KIT[p.role]
+	assert(s.equipment[kit]>0)
+	s.equipment[kit]-=1
+	p.tool=kit
+	p.trade=p.role
+	leave(s,p,"out",town.route(p.get("pickup",G.HOME),p.site))
+	p.erase("pickup")
+
 static func next_batch(s:Dictionary,b:Dictionary) -> void:
 	for id in b.crew:
 		var p:Dictionary=s.people[id]
@@ -342,14 +363,7 @@ static func advance(town) -> void:
 			p.return_step+=1
 			if p.return_step>=Places.reset_ticks(s,p):p.erase("return_step")
 		if p.phase=="collect":
-			if s.tick-p.since>=PICKUP:
-				var kit: String=Trades.KIT[p.role]
-				assert(s.equipment[kit]>0)
-				s.equipment[kit]-=1
-				p.tool=kit
-				p.trade=p.role
-				leave(s,p,"out",town.route(p.get("pickup",G.HOME),p.site))
-				p.erase("pickup")
+			if s.tick-p.since>=PICKUP:equip(town,p)
 			continue
 		if p.path.is_empty() or s.tick<=p.since:
 			continue

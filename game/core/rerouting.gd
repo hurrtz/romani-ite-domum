@@ -37,9 +37,11 @@ static func refresh(town) -> void:
 		var at:int=q.path[q.cursor]
 		var rest:=route(town,at,q.to,queues) if s.sites.has(q.to) and not s.sites[q.to].get("closing",false) else []
 		if rest.size()<2:
-			# No way to its goal any more: the nearest Hall takes it.
-			var halls:=G.halls(s)
+			# No way to its goal any more: a warehouse takes it.
+			var halls:=G.hubs(s)
 			halls.sort_custom(func(x,y):return G.hops(at,x)<G.hops(at,y))
+			var first:int=town.Warehouses.keep(town,at,q.good)
+			if first>=0:halls.push_front(first)
 			for hall in halls:
 				rest=route(town,at,hall,queues)
 				if rest.size()>=2:

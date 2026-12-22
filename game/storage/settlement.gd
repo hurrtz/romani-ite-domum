@@ -26,14 +26,14 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if not boat or p.phase!="back" or not p.row_to is int or p.row_to<2 or p.row_to>=p.path.size():return false
 		if not s.land.has(p.path[0]) or not s.land.has(p.path[p.row_to]):return false
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
-	if p.has("pickup") and (not p.pickup is int or p.pickup==G.HOME or not G.hall(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
+	if p.has("pickup") and (not p.pickup is int or p.pickup==G.HOME or not G.hub(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
 	if p.has("return_hall"):
 		if animal or p.phase!="back" or p.get("tool","")=="" or p.get("role")!=p.get("trade"):return false
-		if p.get("duty") not in ["build","shop","field","recovery"] or not p.return_hall is int or not G.hall(s,p.return_hall):return false
+		if p.get("duty") not in ["build","shop","field","recovery"] or not p.return_hall is int or not G.hub(s,p.return_hall):return false
 	if p.since>s.tick:
 		if animal or p.position!=0:return false
 		if p.phase=="back":
-			if p.since-s.tick>Residents.PICKUP or p.get("tool","") or p.path.size()<2 or not p.path[0] is int or not G.hall(s,p.path[0]):return false
+			if p.since-s.tick>Residents.PICKUP or p.get("tool","") or p.path.size()<2 or not p.path[0] is int or not Village.Garrison.warehouse(s,p.path[0]):return false
 		elif p.phase not in ["fetch","out"] or p.since-s.tick>2*s.next_person:return false
 	if not Residents.Withdrawal.valid(p,graph.owner):return false
 	if p.has("perish") and p.phase!="back":return false
@@ -56,7 +56,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 				if not is_same(p.perish,true) or animal or p.has("return_hall"):return false
 			elif p.path.back()!=p.get("return_hall",p.home): return false
 		"out":
-			if (p.path.front()!=p.home and not G.halls(s).has(p.path.front())) or p.path.back()!=p.site: return false
+			if (p.path.front()!=p.home and not Village.Garrison.warehouse(s,p.path.front())) or p.path.back()!=p.site: return false
 		"post":
 			if p.path.back()!=p.site: return false
 	for i in p.path.size():
@@ -82,7 +82,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return false
 	if not p.get("trade") is String or not p.get("tool") is String or not p.get("duty") is String:
 		return false
-	if p.has("hall_hand") and (not p.hall_hand is bool or not p.hall_hand or not G.hall(s,p.home) or p.duty!="flag" or p.trade or p.seat!=0):
+	if p.has("hall_hand") and (not p.hall_hand is bool or not p.hall_hand or not G.hub(s,p.home) or p.duty!="flag" or p.trade or p.seat!=0):
 		return false
 	if p.has("trips") or p.has("last_trip"):
 		if not p.get("trips") is int or p.trips<=0 or p.trips>s.tick or not Transport.receipt(s,p.get("last_trip")):
@@ -121,6 +121,8 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.duty=="" and p.role=="" and p.site==-1 and p.seat==-1
 	if p.seat<0:return false
 	if not s.land.has(p.site) and not (p.has("hall_hand") and Village.Sea.channel(s,p.site)):return false
+	# On the way from one warehouse to the next.
+	if p.duty=="move":return p.phase=="back" and p.role==p.trade and p.seat==0
 	if p.phase=="watch":
 		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
 	if p.duty=="flag":
@@ -175,7 +177,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.HOME or b.kind!="hall"))):return false
 		var beds:=Residents.capacity(b)
 		if (beds>0 or b.has("family")) and b.ready:
-			if not b.get("family") is Array or b.kind!="hall":return false
+			if not b.get("family") is Array or b.kind not in ["hall","store"]:return false
 			for id in b.family:
 				if not id is int or seen.has(id) or not s.people.has(id) or s.people[id].home!=cell: return false
 				seen[id]=true
@@ -227,7 +229,7 @@ static func animals(s: Dictionary, graph) -> bool:
 	for i in s.mules.size():
 		var a=s.mules[i]
 		if not a is Dictionary or not a.get("id") is int or a.id!=i or not a.get("tack") is bool: return false
-		if not a.get("home") is int or not G.hall(s,a.home) or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
+		if not a.get("home") is int or not G.hub(s,a.home) or a.get("phase") not in ["idle","back","out","post","ready","carry"]: return false
 		if not route(s,graph,a): return false
 		if a.has("road") and (a.phase!="back" or not a.road is int or a.road<0 or a.road>=s.badges): return false
 		if a.phase=="idle":

@@ -39,7 +39,7 @@ func run() -> void:
 		assert(not actors.any(func(obj): return obj[1]=="resident" and obj[3].id==id))
 	street.free()
 	assert(Info.Roster.job(b.kind,1,Info.Workers.SHOP)=="Guard trainee")
-	assert(Info.details(sim,site)=="Town guards   4      ·      At the Hall   4")
+	assert(Info.details(sim,site)=="Town guards   4      ·      In reserve   4")
 	game.act("inspect/"+str(site))
 	await frame("drill")
 	hit("weapon/longbow")
@@ -52,7 +52,7 @@ func run() -> void:
 		sim.advance()
 		if b.output: break
 	assert(b.output==1 and b.crew==[crew.front()] and b.weapon=="longbow" and sim.territory==before)
-	assert(Info.details(sim,site)=="Town guards   5      ·      At the Hall   4")
+	assert(Info.details(sim,site)=="Town guards   5      ·      In reserve   4")
 	var teacher:Dictionary=sim.s.people[crew.front()]
 	assert(teacher.trade=="Instructor" and teacher.phase=="ready")
 	var recruit: Dictionary=sim.s.guards.back()
@@ -63,7 +63,7 @@ func run() -> void:
 		sim.advance()
 		assert(b.crew.front()==teacher.id and teacher.phase=="ready")
 		if recruit.path.is_empty():break
-	assert(Info.details(sim,site)=="Town guards   5      ·      At the Hall   5")
+	assert(Info.details(sim,site)=="Town guards   5      ·      In reserve   5")
 	assert(recruit in Watch.roster(sim.s,G.HOME) and sim.territory==before)
 	await frame("at-hall")
 	for i in 2000:

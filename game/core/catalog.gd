@@ -139,7 +139,7 @@ const DESCRIPTIONS := {
 	"pavilion":"Invite the four shores and earn permanent rewards.",
 	"stall":"Sells pairs of goods above a chosen reserve at the Hall.",
 	"factor":"Packs special orders for merchants abroad.",
-	"store":"Keeps eight units of a chosen good near its users.",
+	"store":"A second Hall for goods and people, without land.",
 	"quartermaster":"Packs meat, bread and ale into ten provisions.",
 	"court":"Medium home for 10 residents. Two families share a yard.",
 	"terrace":"Large home for 20 residents in three households.",
@@ -332,7 +332,6 @@ const RECIPES := {
 	"butcher":{"needs":{"cattle":1}, "out":"meat", "units":2, "also":{"hide":1}, "seconds":13},
 	"quartermaster":{"needs":{"meat":3,"bread":3,"ale":3},"out":"ration","units":10,"seconds":26}
 }
-const STOREHOUSE := 8
 # Settlers II has no homes: people live in the Halls (owner, 2026-12-21).
 # The home kinds stay described for old charts and art but cannot be built.
 const HOMES := {"house":1,"court":2,"terrace":3}

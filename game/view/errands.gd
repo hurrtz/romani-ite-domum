@@ -275,7 +275,22 @@ static func pace_of(s: Dictionary, p: Dictionary, alpha: float) -> float:
 	var here:=Residents.distance(s,p,alpha,Residents.PACE)
 	return absf(Residents.distance(s,p,1.,Residents.PACE)-p.position)*Way.link(p.path,clampi(floori(here),0,p.path.size()-2))*1.12
 
+# The look of a trade away from any workplace, on the way between two
+# warehouses.
+static func figure(p:Dictionary) -> int:
+	var Trades:=Residents.Trades
+	var seat:int=Trades.BUILD.find(p.trade)
+	if seat>=0:return Brigade.CAST[seat]
+	if p.trade=="Geologist":return role("quarry",0,Workers.SHOP)
+	for kind in Trades.SINGLE:
+		if Trades.SINGLE[kind]==p.trade:return role(kind,0,Workers.SHOP)
+	for kind in Trades.JOBS:
+		seat=Trades.JOBS[kind].find(p.trade)
+		if seat>=0:return role(kind,seat,Workers.SHOP)
+	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
+
 static func character(p:Dictionary) -> int:
+	if p.duty=="move":return figure(p)
 	if p.duty!="flag" and (p.tool or p.role==Residents.Trades.WATER):
 		return role(p.kind,p.seat,team(p))
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
@@ -364,7 +379,7 @@ static func collect(on, items: Array) -> void:
 		if animal:
 			items.append([z,"pack",loc,p,facing,beat,stepping])
 			continue
-		if p.duty not in ["flag","field","recovery"]:
+		if p.duty not in ["flag","field","recovery","move"]:
 			var key:=Vector3i(p.site,role(p.kind,p.seat,team(p)),team(p))
 			if p.phase!="back" or p.duty=="build":
 				on.staff.register(key,loc,Lens.lift(s,loc))

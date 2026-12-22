@@ -499,6 +499,14 @@ static func hall(s:Dictionary, cell:int) -> bool:
 static func halls(s:Dictionary) -> Array:
 	return [HOME]+s.landings if s.has("landings") else [HOME]
 
+# Every place that takes in and gives out goods and people: the Halls and
+# the finished storehouses (Settlers II warehouses, warehouses.gd).
+static func hub(s:Dictionary, cell:int) -> bool:
+	return hall(s,cell) or (s.has("stores") and cell in s.stores)
+
+static func hubs(s:Dictionary) -> Array:
+	return halls(s)+s.stores if s.has("stores") else halls(s)
+
 static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Dictionary:
 	var seen := {}
 	var queue := roots.duplicate()

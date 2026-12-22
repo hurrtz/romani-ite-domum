@@ -130,7 +130,7 @@ func prepare_art() -> void:
 			Pen.Frames.prepare(Fleet.BUILD,Fleet.bearing(culture,piers[cell].axis))
 	for site in model.s.sites.values():
 		var kind: String = site.kind
-		if kind in Workshop.Book.HOMES or kind=="store":
+		if kind in Workshop.Book.HOMES:
 			var seats=Workshop.Porches.PEOPLE
 			Pen.Frames.texture(seats,culture*seats.PER_BANK)
 		if Workshop.Craft.YARDS.has(kind):

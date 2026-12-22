@@ -101,7 +101,7 @@ From Council or the map, open a joined village. See how the village joined, its 
 
 **Decision · 2026-12-17.** Mark game in reach when placing a hunter’s hut. Show the area a hunter can walk, the nearby animal count, the current animal and both racks. From the hut or the ledger, inspect all sources for hides. Keep the chosen source when switching between supply and the production map. A different view never reroutes deliveries. See the [walkthrough](gamekeeper_test.gd) and Woodland in the [handbook](handbook.gd).
 
-In the storehouse, [choose a good](stores_test.gd) from the six shelves. Show island totals beside each option. Show the selected stock, incoming deliveries, target and outstanding amount at the store itself. Allow return to the Hall and keep the visiting town read-only.
+**Decision · 2026-12-22.** The panel of a storehouse shows its shelves like the Hall's. **What comes and goes** opens the [settings of this store](storage.gd), for a Hall as well: pick Collect, Send out or Refuse, then click the [goods or people](stores_test.gd) it holds for. A green arrow goes in, a gold arrow goes out and a red bar refuses. One button sets the rule for everything on the page, or clears it if everything has it. Next store walks through all Halls and storehouses. Keep the visiting town read-only.
 
 At a full hunter’s rack, link to the exchange or plan one. Choose a good, then choose the number of uncommitted units to keep at the Hall. Show live free counts, a quote for a pair and the minimum needed. Editing the draft leaves deliveries and work untouched. Applying changed terms or stopping sales returns unused goods through normal deliveries. An exchange may pause work. Its trade always follows village orders. See [sale controls](selling_test.gd).
 

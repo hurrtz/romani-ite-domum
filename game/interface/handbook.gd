@@ -95,7 +95,7 @@ const LESSONS := [
 	],
 	[
 		["factor","scales","Take an order","Choose Trading house under Guilds. Select one of six barter orders. Repeat keeps it running. Changing the order returns unused cargo to the network. A nearby workshop can supply it directly."],
-		["store","chest","Keep supplies nearby","Place a storehouse close to a busy workshop and choose a good. Up to eight units wait here. Nearby orders take the shortest route. Switch goods to send the previous stock back."],
+		["store","chest","Open a second store","A storehouse works like a second Hall. Spare goods and people without work go to whichever is nearer, and the nearer one supplies a site. Open What comes and goes to collect, send out or refuse a good or a trade."],
 		["saddler","harness","Outfit the donkeys","Supply the tannery and weavery. A saddler uses two leather and one cloth to make two harnesses. Each spare harness at the Hall gives one donkey team an extra 15% speed."]
 	],
 	[

@@ -35,7 +35,6 @@ const SHIFTS := {
 	"toolwright":[["Splitting the timber",.28,"Shaving the wood",.79,"Finishing the piece"]],
 	"forester":[["Checking the nursery"]],
 	"hunter":[["Watching for game"]],
-	"store":[["Checking the stores"]],
 	"saw":[["Feeding the log",.2,"Sawing boards",.77,"Stacking boards"],
 		["Setting the carriage",.2,"Drawing the saw",.77,"Lifting the boards"]],
 	"brew":[["Pouring in the grain",.176,"Stirring the mash",.768,"Drawing the ale"],
@@ -186,8 +185,6 @@ static func task(town, cell: int, team: int, i: int, alpha: float) -> String:
 	# Whoever works out on the land does what the whole trade does.
 	if town.Residents.Field.TASK.has(b.kind):
 		return town.status(cell)
-	if b.kind=="store":
-		return "Checking a delivery" if Workshop.Porches.transfer(town,cell) else "Keeping stock"
 	if b.progress<=0:
 		if not town.missing(cell).is_empty():return "Waiting for supplies"
 		if b.kind=="pavilion" and town.Fair.active(town.s,cell).get("stage")=="arriving":return "Welcoming visitors"

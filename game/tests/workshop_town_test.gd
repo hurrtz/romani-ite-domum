@@ -84,7 +84,7 @@ func trades(sim) -> void:
 		if factor.ready and s.sites[warehouse].ready:break
 	assert(factor.ready and s.sites[warehouse].ready)
 	# The winter order needs meat. Make room on the hunter’s hide rack.
-	assert(sim.provision(warehouse,"hide")=="")
+	assert(sim.Warehouses.toggle(sim,warehouse,"hide",sim.Warehouses.COLLECT)=="")
 	factor.priority = true
 	s.sites[sim.of_kind("joiner")].priority=true
 

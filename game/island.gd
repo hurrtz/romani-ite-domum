@@ -4,6 +4,7 @@ const Lens=preload("view/lens.gd")
 
 const Invitations = preload("interface/invitations.gd")
 const Selling = preload("interface/selling.gd")
+const Storage = preload("interface/storage.gd")
 const Inquiries = preload("interface/inquiries.gd")
 const Census = preload("interface/census.gd")
 const Workforce = preload("interface/workforce.gd")
@@ -33,6 +34,7 @@ const DEFAULT_ZOOM := 1.6
 const GAME_SECONDS_PER_SECOND := 1./preload("core/calendar.gd").REAL_SECONDS
 
 var selling := Selling.new()
+var storage := Storage.new()
 var inquiry := Inquiries.new()
 var workforce := Workforce.new()
 var census:=Census.new()
@@ -637,7 +639,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["catapult","engine","fire","train","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","provision","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
+	if read_only() and parts[0] in ["rowboat","sitesize","siterow","siteroad","siteback","catapult","engine","fire","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","cutonly","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","train","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -887,14 +889,8 @@ func act(command: String) -> void:
 			modal = ""
 			if reason:
 				tell(reason)
-		"stores":
-			if sim.s.sites.get(selected,{}).get("kind")=="store":
-				modal = "stores"
-		"provision":
-			var reason := sim.provision(selected,arg)
-			modal = ""
-			if reason:
-				tell(reason)
+		"stores","storepage","storerule","storeall","storekey","storenext":
+			storage.handle(self,parts[0],command.trim_prefix(parts[0]+"/"))
 		"weapon":
 			var reason:=sim.train_as(selected,arg)
 			if reason:tell(reason)

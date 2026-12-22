@@ -7,6 +7,7 @@ const Selling = preload("selling.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
 const Watch = preload("../core/garrison.gd")
+const Storage = preload("storage.gd")
 const Pen = preload("../view/brush.gd")
 
 static func grove(sim, cell: int) -> Dictionary:
@@ -36,9 +37,9 @@ static func foresters(on, sim, cell: int, p: Vector2) -> void:
 
 static func status(sim, cell: int) -> String:
 	var b: Dictionary = sim.s.sites[cell]
-	if b.kind=="hall":
+	if G.hub(sim.s,cell):
 		return "%d helpers  ·  %d goods on the move" % [sim.Residents.helpers(sim.s,cell),sim.s.freight.size()]
-	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" or (b.ready and b.kind=="store"):
+	if sim.Blueprint.grading(b) or sim.Assignments.status(b)!="" :
 		return sim.status(cell)
 	if b.ready and b.kind in Book.RECIPES and sim.rack_full(cell):
 		return sim.status(cell)
@@ -62,13 +63,13 @@ static func details(sim, cell: int) -> String:
 		return "%d builders   ·   %d s of work left" % [sim.Blueprint.crew(b.kind),left]
 	if b.kind in Book.CIVIC:return "Civic landmark   ·   One per settlement"
 	if b.kind=="barracks":
-		return "Town guards   %d      ·      At the Hall   %d" % [sim.s.guards.size(),Watch.roster(sim.s,sim.depot(cell)).size()]
+		return "Town guards   %d      ·      In reserve   %d" % [sim.s.guards.size(),Watch.standby(sim,cell).size()]
 	if b.has("crew") and not sim.Assignments.ready(b):
 		var present: int=sim.Assignments.count(b)
 		var traveling: int=b.crew.size()-present
 		return "%d / %d here   ·   %d on the way" % [present,b.crew.size(),traveling]
 	if b.kind in Book.GARRISONS:
-		return "Requested %d   ·   %d at the Hall" % [b.beds,Watch.roster(sim.s,sim.depot(cell)).size()]
+		return "Requested %d   ·   %d in reserve" % [b.beds,Watch.standby(sim,cell).size()]
 	match b.kind:
 		"pavilion":
 			var f:Dictionary=sim.Fair.active(sim.s,cell)
@@ -88,9 +89,9 @@ static func details(sim, cell: int) -> String:
 			return "The Long Crossing completed" if sim.s.has("launch_tick") else "%d / 3   ·   %s" % [b.stage+1,Book.STAGES[b.stage].name]
 		"hall": return "%d residents   ·   %d deliveries" % [sim.population(),sim.s.deliveries]
 		"store":
-			if not b.stocking:
-				return "Returns spare goods to the Hall."
-			return "%s   ·   %d free for delivery" % [Book.GOODS[b.stocking],sim.available(cell,b.stocking)]
+			var goods:=0
+			for n in b.stock.values():goods+=n
+			return "%d residents   ·   %d goods in store" % [b.get("family",[]).size(),goods]
 		"house","court","terrace":
 			var family:Array=b.get("family",[])
 			var idle: int=family.filter(func(id):return sim.s.people[id].phase=="idle").size()
@@ -136,7 +137,6 @@ static func progress(sim, b: Dictionary) -> float:
 			return (sim.s.tick-f.since)/float(sim.Fair.duration(f))
 		"stall": return b.progress/sim.work_seconds(b) if b.sale.pair else -1.0
 		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
-		"store": return b.stock.get(b.stocking,0)/float(Book.STOREHOUSE) if b.stocking else -1.0
 		"court","terrace": return float(sim.servings(b,sim.s.tick))/Book.HOMES[b.kind]
 		"house": return maxf(0,float(b.served - sim.s.tick) / sim.SUPPER)
 		"yard":
@@ -145,7 +145,7 @@ static func progress(sim, b: Dictionary) -> float:
 		"inn":
 			if sim.s.feast_until > sim.s.tick:
 				return (sim.s.feast_until-sim.s.tick) / float(sim.served().seconds*sim.HZ)
-		"hall": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
+		"hall","store": return float(sim.Residents.helpers(sim.s,sim.s.sites.find_key(b)))/sim.Residents.HELPER_CAP
 		"lookout": return 1.0 if sim.Assignments.ready(b) else -1.
 		"light": return 1.0
 	return b.progress / sim.work_seconds(b)
@@ -226,7 +226,7 @@ static func draw(on, cell: int) -> void:
 		on.progress_bar(Rect2(x+22,y+205,326,7),filled,tone)
 	on.write(details(sim,cell),x+23,y+237,15,on.IVORY)
 	var mark := Vector2(x+22,y+252)
-	if b.kind=="hall":
+	if G.hub(sim.s,cell):
 		stores(on,mark,cell)
 	else:
 		local(on,cell,mark)
@@ -240,8 +240,8 @@ static func stores(on, p: Vector2,cell:int) -> void:
 		var width:=82.5
 		var rect:=Rect2(p+Vector2(roundf(width*(i%4)),0 if i<4 else 29),Vector2(width-4,26))
 		on.button(rect,tab,"shelf/"+tab,not on.game.hall_relics and shelf==tab,"","",13)
-	on.button(Rect2(p+Vector2(248,29),Vector2(78,26)),"Relics","hallrelics",on.game.hall_relics,"Treasures held in this Hall","",13)
-	if on.game.hall_relics:
+	if G.hall(on.sim.s,cell):on.button(Rect2(p+Vector2(248,29),Vector2(78,26)),"Relics","hallrelics",on.game.hall_relics,"Treasures held in this Hall","",13)
+	if on.game.hall_relics and G.hall(on.sim.s,cell):
 		relics(on,p+Vector2(0,59),cell)
 		return
 	var list: Array = Book.SHELVES[shelf]
@@ -254,6 +254,7 @@ static func stores(on, p: Vector2,cell:int) -> void:
 		on.plate(rect,on.JADE if hot else on.OCEAN)
 		Pen.icon(on,good,rect.position+Vector2(21,19),25)
 		on.write(on.shelf_count(count),rect.position.x+43,rect.position.y+25,16,on.IVORY,on.heavy)
+		Storage.marks(on,Storage.Houses.rule(on.sim.s,cell,good),rect.position+Vector2(96,17))
 
 static func relics(on,p:Vector2,hall:int) -> void:
 	var s:Dictionary=on.sim.s
@@ -313,9 +314,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 		training(on,b,p,rows)
 		return
 	var meal: bool = b.kind in Book.HOMES and b.ready
-	var store: bool = b.kind=="store" and b.ready
 	if rows:
-		var headers := ["Supper" if meal else "Supply","Here","Due","Keep" if store else ("Fed" if meal else "Need"),"Left" if meal else "Short"]
+		var headers := ["Supper" if meal else "Supply","Here","Due","Fed" if meal else "Need","Left" if meal else "Short"]
 		for i in headers.size():
 			heading(on,p,i,headers[i],on.FAINT,13)
 		for i in rows.size():
@@ -325,8 +325,6 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var step := 26 if b.ready and compact else 35
 			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
-			if store:
-				label = "Here includes assigned pickups. Keep is the target stock for this good."
 			if meal:
 				label = "Any one food will do. Fed counts families eating this food. Left is time to their next meal."
 			var hot: bool = on.register(rect,"stock/"+good,label)
@@ -419,11 +417,6 @@ static func local(on, cell: int, p: Vector2) -> void:
 			on.lines("Choose one of six orders for the trading house. These merchants are independent of ships and the market.",p.x+3,p.y+29,312,15,on.FAINT,20)
 		if not on.game.watching:
 			on.button(Rect2(p+Vector2(0,120),Vector2(326,38)),"Merchant orders","merchants",true,"Choose a one-time or repeating order","scales",15)
-	if store and not b.closing:
-		var hint := "Supplies nearby orders. Pausing stops new deliveries to this building." if b.stocking else "Choose a good from the Hall or a workshop. Local orders use the shortest available route."
-		on.lines(hint,p.x+3,p.y+(79 if b.stocking else 32),318,15,on.FAINT,18)
-		if not on.game.watching:
-			on.button(Rect2(p+Vector2(0,120),Vector2(326,38)),"Change good" if b.stocking else "Choose a good","stores",true,"Choose a local reserve","chest",15)
 	if b.kind=="inn" and b.ready and not b.closing and not on.game.watching:
 		for i in Book.SERVICE.size():
 			var dish: Dictionary = Book.SERVICE[i]
@@ -453,11 +446,14 @@ static func controls(on, cell: int, p: Vector2) -> void:
 		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
 	elif b.kind=="hall":
 		var stake:bool=cell==G.HOME and sim.rival and (not sim.winner() or sim.s.has("siege"))
-		on.button(Rect2(p+Vector2(0,21),Vector2(185 if stake else 326,46)),"Stock and trade","ledger",false,"","chart")
-		if stake:on.button(Rect2(p+Vector2(191,21),Vector2(135,46)),"Ruins" if sim.s.has("siege") else "Challenge","siege")
+		on.button(Rect2(p,Vector2(185 if stake else 326,36)),"Stock and trade","ledger",false,"","chart",15)
+		if stake:on.button(Rect2(p+Vector2(191,0),Vector2(135,36)),"Ruins" if sim.s.has("siege") else "Challenge","siege",false,"","",15)
+		on.button(Rect2(p+Vector2(0,43),Vector2(326,36)),"What comes and goes","stores",false,"Collect, send out or refuse goods and people","chest",15)
 	elif not b.closing:
 		if b.ready and b.kind in Book.GARRISONS:
 			on.button(row,"Staffing and ranks","garrison",true,"Manage guards and practice","shield")
+		elif b.ready and b.kind=="store":
+			on.button(row,"What comes and goes","stores",true,"Collect, send out or refuse goods and people","chest",15)
 		elif b.ready and b.kind in Book.CIVIC:
 			on.button(row,"Restore landmark benefit" if b.paused else "Suspend landmark benefit","hold",b.paused)
 		elif b.ready and b.kind=="forester":
