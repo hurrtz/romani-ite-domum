@@ -6,7 +6,7 @@ const Doors = preload("doors.gd")
 const G = preload("../core/grid.gd")
 const Party = preload("../core/expedition.gd")
 const CURVE := .22
-const SPACING := .6
+const SPACING := .64
 const TRAIN_GAP := .68
 const YARD_BLEND := 1.75
 const ORDER := [0,-1,1]
@@ -136,11 +136,17 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	# otherwise double back on the tighter bends of a triangular road.
 	var tangent:=pose.x
 	var corner:=roundi(u)
-	if offset and corner>0 and corner<length and absf(u-corner)<.42:
+	if offset and corner>0 and corner<length:
 		var at:=Lens.pos(m.route[corner])
 		var before:=(at-Lens.pos(m.route[corner-1])).normalized()
 		var after:=(Lens.pos(m.route[corner+1])-at).normalized()
-		tangent=before.slerp(after,smoothstep(-.42,.42,u-corner))
+		if absf(u-corner)<.42:tangent=before.slerp(after,smoothstep(-.42,.42,u-corner))
+		# The tilted view folds a sharp turn into a narrow wedge. The pair
+		# swings out there: the inner soldier keeps to the middle of the
+		# road, or he would walk through the inner soldier of the next row.
+		var sharp:=smoothstep(.5,-.6,before.dot(after))*(1.-smoothstep(.22,.5,absf(u-corner)))
+		var inside:=signf(tangent.orthogonal().dot(after-before))
+		offset=lerpf(offset,offset*.77-inside*5.8,sharp)
 	var across:=tangent.orthogonal()
 	pose.origin += across*offset*smoothstep(0,.34,u)
 	if home:
