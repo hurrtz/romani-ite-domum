@@ -16,6 +16,17 @@ func _init() -> void:
 	var hall:Dictionary=s.sites[G.HOME]
 	assert(sim.build(CAMP,"barracks")=="")
 	var b:Dictionary=s.sites[CAMP]
+	# Without homes the barracks trains only for empty beds of the watch:
+	# a standing fort asks for two soldiers beyond the Hall's four guards.
+	var fort:=-1
+	for cell in G.near(G.HOME,12.):
+		if sim.can_build(cell,"fort")=="":
+			fort=cell
+			break
+	assert(sim.build(fort,"fort")=="")
+	s.sites[fort].ready=true
+	sim.reindex()
+	assert(sim.Garrison.capacity(sim)==6)
 	assert(Shift.until(sim,func():return b.ready and b.get("present",0)==1,2800))
 	var instructor:int=b.crew[0]
 	var disk:=Disk.new()
