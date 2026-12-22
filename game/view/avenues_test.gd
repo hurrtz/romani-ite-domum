@@ -19,7 +19,8 @@ func show_plan(line: Array, title: String) -> void:
 	game.hover=line.back()
 	var trip:Dictionary=game.plans.forecast(sim,line.front(),line.back())
 	assert(trip.line==line and trip.out>0. and trip.back>0.)
-	if trip.down>0 and not trip.up:assert(trip.out<trip.back)
+	# Settlers II: no gain downhill, so the way down is never slower.
+	if trip.down>0 and not trip.up:assert(trip.out<=trip.back)
 	game.hud.queue_redraw()
 	game.plans.queue_redraw()
 	await frame(title+"-preview")
