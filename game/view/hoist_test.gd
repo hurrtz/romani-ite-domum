@@ -3,16 +3,26 @@ extends "../tests/play_scene.gd"
 const Work = preload("construction.gd")
 const Assembly = Work.Stockyard.Assembly
 
+# Settlers II sizes and spacing: take the legal plot nearest the old
+# shore plot (4,2) for each kind.
+func nearest(sim,around:int,kind:String) -> int:
+	var best:=-1
+	for plot in G.near(around,7.):
+		if sim.can_build(plot,kind)!="":continue
+		if best<0 or G.distance_squared(plot,around)<G.distance_squared(best,around) or (G.distance_squared(plot,around)==G.distance_squared(best,around) and plot<best):best=plot
+	assert(best>=0,kind)
+	return best
+
 func run() -> void:
 	start()
 	var observed:={}
 	var largest:=0.0
-	for kind in ["saw","factor","citadel","terrace","papermill","dyer","bindery","pavilion"]:
+	# No terrace: Settlers II has no homes.
+	for kind in ["saw","factor","citadel","papermill","dyer","bindery","pavilion"]:
 		var sim=game.Sim.new()
 		sim.begin(144,"shore",observed.size()%4)
 		for home in sim.s.sites.values(): home.paused=true
-		# The first shore plot that takes every large workshop and the citadel.
-		var cell:=G.at(4,2)
+		var cell:=nearest(sim,G.at(4,2),kind)
 		assert(sim.build(cell,kind)=="")
 		var here:Dictionary=sim.s.sites[cell]
 		var bill:Dictionary=Assembly.Book.COST[kind]
@@ -91,6 +101,8 @@ func run() -> void:
 		assert(kind=="citadel" or here.ready)
 		if kind!="citadel":
 			for good in bill:assert(phases.has(good) and phases.has("high"+good))
-	assert(largest<3.0 and observed.size()==Assembly.ORDER.size(),str([largest,observed]))
+	# Furniture was only in the terrace's bill, and homes cannot be built.
+	var lifted:=Assembly.ORDER.filter(func(good):return good!="furniture")
+	assert(largest<3.0 and observed.size()==lifted.size() and lifted.all(func(good):return observed.has(good)),str([largest,observed]))
 	print("PASS %d materials on the winch, %.2f px peak at 60 Hz. Exact suspended reload, full refund from the deck"%[observed.size(),largest])
 	await finish()
