@@ -960,7 +960,8 @@ func act(command: String) -> void:
 			if modal=="recipes":
 				recipes.trace(shown(),arg)
 		"chain":
-			if Book.GOODS.has(arg):
+			# Boats have no recipe and so no production map.
+			if Book.GOODS.has(arg) and Book.producers(arg):
 				var producer := parts[2] if parts.size()>2 else ""
 				if not producer and modal=="stock" and commodity==arg:
 					producer = allocation.producer

@@ -257,38 +257,45 @@ func stock() -> void:
 	else:
 		lines("Reserved stock is waiting for pickup. Goods at sites are set aside for building or use.",x+24,y+189,724,15,FAINT)
 	var producer: String = report.producer
-	var recipe: Dictionary = Book.RECIPES[producer]
-	var make: String = Book.NAMES[producer]
-	plate(Rect2(x+23,y+216,724,137),OCEAN)
-	Pen.miniature(self,producer,sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
-	write(make,x+157,y+250,20,IVORY,display)
-	if report.producers.size()>1:
-		var other: String = report.producers[(report.producers.find(producer)+1)%report.producers.size()]
-		button(Rect2(x+332,y+225,189,34),"See "+Book.NAMES[other],"stock/"+good+"/"+other,false,"Show another source for this good","",14)
-	var rate := Book.quantity(good,Book.products(producer)[good]) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
-	if producer == "lodge":
-		rate = "One log per timber run"
-	if producer=="hunter":
-		rate = "One hide and 1–2 cuts of meat per trip"
-	if recipe.needs.is_empty():
-		write(rate,x+157,y+278,16,GOLD,heavy)
-		lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)
+	if not producer:
+		# Boats have no recipe: the shipyard builds one when a ferry asks.
+		plate(Rect2(x+23,y+216,724,137),OCEAN)
+		Pen.miniature(self,"yard",sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
+		write(Book.NAMES.yard,x+157,y+250,20,IVORY,display)
+		lines("Builds a boat when a ferry needs one.",x+157,y+282,353,15,FAINT,18)
 	else:
-		write(rate+"  ·  Inputs",x+157,y+278,15,GOLD,heavy)
-		var parts: Array = recipe.needs.keys()
-		var step := minf(175,363.0/parts.size())
-		for j in parts.size():
-			var part: String = parts[j]
-			var label := Book.quantity(part,recipe.needs[part])
-			var caption := str(recipe.needs[part]) if length_of(label,14,heavy)>step-42 else label
-			button(Rect2(x+157+step*j,y+294,step-4,40),caption,"stock/"+part,false,"Trace "+label,part,14)
-	var found: Array = report.workshops
-	if found.size() > 0:
-		button(Rect2(x+536,y+239,191,40),"Find workshop","inspect/"+str(found[0]),false,"Inspect the first producer","",15)
-	else:
-		centered("None on the island",Rect2(x+516,y+239,211,40),15,FAINT)
-	if not game.watching:
-		button(Rect2(x+536,y+292,191,40),"Plan workshop","choose/"+producer,true,"Choose a plot","",15)
+		var recipe: Dictionary = Book.RECIPES[producer]
+		var make: String = Book.NAMES[producer]
+		plate(Rect2(x+23,y+216,724,137),OCEAN)
+		Pen.miniature(self,producer,sim.s.culture,Rect2(x+29,y+221,119,127),1.1)
+		write(make,x+157,y+250,20,IVORY,display)
+		if report.producers.size()>1:
+			var other: String = report.producers[(report.producers.find(producer)+1)%report.producers.size()]
+			button(Rect2(x+332,y+225,189,34),"See "+Book.NAMES[other],"stock/"+good+"/"+other,false,"Show another source for this good","",14)
+		var rate := Book.quantity(good,Book.products(producer)[good]) + " every %.1f s" % (recipe.seconds / sim.rate(producer))
+		if producer == "lodge":
+			rate = "One log per timber run"
+		if producer=="hunter":
+			rate = "One hide and 1–2 cuts of meat per trip"
+		if recipe.needs.is_empty():
+			write(rate,x+157,y+278,16,GOLD,heavy)
+			lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)
+		else:
+			write(rate+"  ·  Inputs",x+157,y+278,15,GOLD,heavy)
+			var parts: Array = recipe.needs.keys()
+			var step := minf(175,363.0/parts.size())
+			for j in parts.size():
+				var part: String = parts[j]
+				var label := Book.quantity(part,recipe.needs[part])
+				var caption := str(recipe.needs[part]) if length_of(label,14,heavy)>step-42 else label
+				button(Rect2(x+157+step*j,y+294,step-4,40),caption,"stock/"+part,false,"Trace "+label,part,14)
+		var found: Array = report.workshops
+		if found.size() > 0:
+			button(Rect2(x+536,y+239,191,40),"Find workshop","inspect/"+str(found[0]),false,"Inspect the first producer","",15)
+		else:
+			centered("None on the island",Rect2(x+516,y+239,211,40),15,FAINT)
+		if not game.watching:
+			button(Rect2(x+536,y+292,191,40),"Plan workshop","choose/"+producer,true,"Choose a plot","",15)
 	var orders: Array = report.requests
 	var page: int = game.demand_page
 	write("Waiting for "+Book.GOODS[good].to_lower(),x+24,y+395,20,IVORY,display)
@@ -316,7 +323,7 @@ func stock() -> void:
 		if sim.s.has("priority_good") and not early:tip="Replace the priority for "+Book.GOODS[sim.s.priority_good].to_lower()
 		button(Rect2(x+24,y+591,223,42),"Remove priority" if early else "Prioritize freight","freight/"+good,early,tip,good,15)
 		write("Priority on alternate turns" if early else "One priority good at a time",x+263,y+619,15,MINT if early else FAINT)
-	button(Rect2(x+536,y+591,208,42),"Production map","chain/"+good,false,"See the whole chain","chart",15)
+	if producer:button(Rect2(x+536,y+591,208,42),"Production map","chain/"+good,false,"See the whole chain","chart",15)
 
 func charter() -> void:
 	var box := Rect2(size/2 - Vector2(414,354),Vector2(828,708))

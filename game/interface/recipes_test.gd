@@ -11,6 +11,11 @@ func run() -> void:
 	for good in Book.GOODS:
 		game.act("stock/"+good)
 		await frame("source-"+good)
+		# Boats have no recipe: the shipyard builds one when a ferry asks.
+		if Book.producers(good).is_empty():
+			assert(game.modal=="stock" and not game.hud.hits.any(func(row):return row[1]=="chain/"+good))
+			game.cancel()
+			continue
 		hit("chain/"+good)
 		await frame("map-"+good)
 		var graph = game.recipes
