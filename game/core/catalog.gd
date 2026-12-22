@@ -31,11 +31,12 @@ const SHELVES := {
 }
 # The Settlers II transport order (RttR STD_TRANSPORT_PRIO), most urgent
 # first. Our own goods travel with the food. A carrier lifts by class,
-# then by age.
+# then by age. In Settlers II a donkey is no ware and walks to its road
+# unhindered. Ours is led, so it must never wait behind the freight.
 const TRANSPORT := [
-	["coin"],["sword","buckler","mail","helm","boots","longbow"],["ale"],["iron","copper"],["gold"],
+	["coin","mule"],["sword","buckler","mail","helm","boots","longbow"],["ale"],["iron","copper"],["gold"],
 	["ore","malachite"],["coal"],["hide","leather"],["board"],["stone"],["log"],["water"],
-	[],["compass","harness"],["boat","mule"]
+	[],["compass","harness"],["boat"]
 ]
 const STAPLES := 12
 # Civic designs are native to one shore. Only completed, open buildings

@@ -6,7 +6,15 @@ const Transport=preload("../storage/transport.gd")
 const Modest = preload("../tests/modest.gd")
 const Store=Sim.Relay.FlagStore
 
+# Class first, then age. A donkey behind endless freight never reaches the
+# post whose caravan waits for it.
+func urgency() -> void:
+	var freight:={}
+	for good in ["bread","boat","log","mule","sword","log","coin"]:freight[freight.size()]={"good":good}
+	assert(Sim.Relay.ranked({"freight":freight})==[3,6,4,2,5,0,1])
+
 func _init() -> void:
+	urgency()
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
 	Modest.shrink(sim,true)
