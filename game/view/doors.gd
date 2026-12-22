@@ -91,7 +91,7 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 			level=maxf(level,smoothstep(1.7,3.,age)-smoothstep(4.,6.,age))
 		if g.path.is_empty() or (g.path.front()!=cell and g.path.back()!=cell):
 			continue
-		var d := G.walk(s,g.path,g.position,alpha)
+		var d := G.walk(s,g.path,g.position,alpha*G.PACE)
 		if g.path.back()==cell:
 			d=g.path.size()-1-d
 		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))
