@@ -7,7 +7,8 @@ const Disk = preload("../storage/saves.gd")
 
 func _init() -> void:
 	var sim := Town.new()
-	sim.begin(144,"village")
+	# The whole district at Settlers II spacing needs the large island.
+	sim.begin(144,"village",0,{"size":2,"resources":2,"supplies":1})
 	Layout.plan(sim)
 	# The first tools need both planks and iron. Supply the whole
 	# chain before the western workshops start competing for them.

@@ -100,6 +100,8 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 		if town.can_build(cell,kind,false,facing)!="":continue
 		var c:=hops+2*maxi(0,mini(town.capacity(cell),town.Blueprint.Size.LARGE)-size)
 		if c>cost or (c==cost and cell>best):continue
+		# A gold wash works only beside granite, a beekeeper beside trees.
+		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(cell,town.Book.NEAR_WORK[kind]):continue
 		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
 		best=cell
 		cost=c
@@ -158,7 +160,7 @@ static func develop(town, lots: Array) -> void:
 		var facing:int=row[3] if row.size()>3 else 0
 		var cell:=choose(town,row[2],target,facing)
 		while cell<0:
-			assert(claim(town,target),"No room for %s near %s" % [row[2],G.offset(target)])
+			assert(claim(town,target),"No room for %s near %s, %s" % [row[2],G.offset(target),str(town.s.sites.values().filter(func(b):return not b.ready))])
 			cell=choose(town,row[2],target,facing)
 		entrance(town,cell)
 		var why: String = town.build(cell,row[2],true,facing)
@@ -193,17 +195,34 @@ static func steward(town) -> void:
 	town.set_meta("resting",resting)
 	reopen(town)
 
-# A seam holds a dozen loads or so. Once it is worked out the player opens
-# the next one, or the whole metal branch stands still.
+# A seam holds a dozen loads or so. Shortly before it is worked out the
+# player opens the next one, or the whole metal branch stands still.
+const LAST_LOADS := 6
+
 static func reopen(town) -> void:
 	var s:Dictionary=town.s
+	rewash(town)
 	if town.of_kind("mine")<0:return
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
-		if b.kind=="mine" and (not b.ready or town.Geology.left(s,cell)>0):return
+		if b.kind=="mine" and (not b.ready or town.Geology.left(s,cell)>LAST_LOADS):return
 	var next:=Shift.seam(town,"mine")
 	if next<0 or not Shift.reach(town,next):return
 	var why:String=town.build(next,"mine")
+	assert(why=="",why)
+
+# The quarries cut away the granite a gold wash stands beside. The player
+# moves to another outcrop, or there are no more coins.
+static func rewash(town) -> void:
+	var s:Dictionary=town.s
+	var old:int=town.of_kind("pan")
+	if old<0:return
+	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind=="pan" and (not b.ready or town.near_ground(cell,"rock")):return
+	var next:=choose(town,"pan",old)
+	if next<0 or not Shift.reach(town,next):return
+	var why:String=town.build(next,"pan")
 	assert(why=="",why)
 
 static func tools(town, _guards:=4, sampled:=false) -> void:
