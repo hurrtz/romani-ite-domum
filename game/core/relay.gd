@@ -15,6 +15,8 @@ const SPEED := G.PACE
 # in ends with the good on the pile; the tick after it belongs to the
 # next errand.
 const RELEASE_TICKS := 1
+const SPELL := 32
+const TURNS := 8
 const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"glass":2,"clay":2,"sand":2,"malachite":2}
 
@@ -192,23 +194,62 @@ static var classes:={}
 
 # As in Settlers II (noFlag::selectWare) carriers lift the most urgent
 # good of the transport order first, the oldest load within a class.
+# A warehouse hands its goods out in the order they were asked for
+# (nobBaseWarehouse.cpp:653). Our carriers fetch from inside, so each
+# road's queue at the door keeps its urgent places but fills them by age.
+# Otherwise a compass never gets out while water and stone are called for.
 static func ranked(s:Dictionary) -> Array:
 	if not classes:
 		for i in Book.TRANSPORT.size():
 			for good in Book.TRANSPORT[i]:classes[good]=i
+	var rank:={}
+	var doors:={}
+	for key in s.freight:
+		var q:Dictionary=s.freight[key]
+		rank[key]=classes.get(q.good,Book.STAPLES)
+		if not queued(s,q):continue
+		var road:=[q.path[1],q.path[2] if q.path.size()>2 else -1]
+		if not doors.has(road):doors[road]=[]
+		doors[road].append(key)
+	for road in doors:
+		var places:Array=doors[road].map(func(key):return rank[key])
+		places.sort()
+		for i in places.size():rank[doors[road][i]]=places[i]
 	var piles:=[]
 	for i in Book.TRANSPORT.size():piles.append([])
-	for key in s.freight:piles[classes.get(s.freight[key].good,Book.STAPLES)].append(key)
+	for key in rank:piles[rank[key]].append(key)
 	var order:=[]
 	for pile in piles:order.append_array(pile)
 	return order
 
+# Still inside a warehouse. A led donkey and the good the player prefers
+# do not queue.
+static func queued(s:Dictionary,q:Dictionary) -> bool:
+	return q.cursor==0 and not q.aboard and q.runner<0 and q.good!="mule" and q.good!=s.get("priority_good") and G.hub(s,q.from)
+
+# Strict urgency can leave a compass at a busy flag for good. We have far
+# more kinds of goods than Settlers II, and something more urgent always
+# comes along. So for one spell in TURNS each road serves its oldest load.
+static func turns(town,graph,order:Array) -> Array:
+	var s:Dictionary=town.s
+	var now:int=s.tick/SPELL%TURNS
+	var first:=[]
+	var seen:={}
+	for key in s.freight:
+		var q:Dictionary=s.freight[key]
+		if q.runner>=0:continue
+		var id:=owner(q,graph)
+		if id%TURNS!=now or seen.has(id) or town.by_hand(q):continue
+		seen[id]=true
+		first.append(key)
+	return first+order
+
 # Never pre-empt the people already going to collect an order. At a
 # free section, alternate priority lifts with the usual transport order.
-static func waiting(s:Dictionary,graph) -> Array:
+static func waiting(s:Dictionary,graph,order:Array) -> Array:
 	var first:=[]
 	var ordinary:=[]
-	for key in ranked(s):
+	for key in order:
 		var q:Dictionary=s.freight[key]
 		if q.runner>=0:continue
 		var p:Dictionary=s.carriers[owner(q,graph)]
@@ -224,7 +265,8 @@ static func assign(town) -> void:
 	for group in s.carriers:
 		if group.job<0 and group.wait>0 and group.has("receipt") and unloading_gap(group.receipt):
 			for i in range(1,group.receipt.loads.size(),2):lowering[group.receipt.loads[i].order]=true
-	var order: Array=waiting(s,graph) if s.has("priority_good") else ranked(s)
+	var order:=turns(town,graph,ranked(s))
+	if s.has("priority_good"):order=waiting(s,graph,order)
 	# A carrier who stands at a flag of their road takes what lies
 	# there before walking to the other end for an older load.
 	var stood:={}

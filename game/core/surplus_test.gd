@@ -24,29 +24,29 @@ func orders() -> void:
 	var s:=town.s
 	var mut: String=Sale.list_goods(town,G.HOME,"wool",8)
 	assert(mut and Sale.list_goods(town,stall,"unknown",8) and Sale.list_goods(town,stall,"water",-1))
-	assert(Sale.list_goods(town,stall,"board",8)=="")
+	assert(Sale.list_goods(town,stall,"board",24)=="")
 	# A fishing hut needs two planks. Even with the exchange marked first
 	# during construction, workshop and building requests take priority.
 	b.priority=true
-	s.sites[G.HOME].stock={"board":10}
+	s.sites[G.HOME].stock={"board":26,"stone":30}
 	assert(town.build(second,"pier")=="")
 	town.dispatch()
 	assert(not b.sale.pair and town.incoming(second,"board")==2)
-	assert(town.available(G.HOME,"board")==8)
+	assert(town.available(G.HOME,"board")==24)
 	for i in 200:
 		town.advance()
 	assert(not b.sale.pair)
 	b=district()
 	s=town.s
-	assert(Sale.list_goods(town,stall,"board",8)=="")
+	assert(Sale.list_goods(town,stall,"board",24)=="")
 	town.put(second,"stall",true)
 	town.reindex()
-	assert(Sale.list_goods(town,second,"board",8)=="")
+	assert(Sale.list_goods(town,second,"board",24)=="")
 	var other: Dictionary=s.sites[second]
-	s.sites[G.HOME].stock={"board":10}
+	s.sites[G.HOME].stock={"board":26,"stone":30}
 	town.dispatch()
 	assert(b.sale.pair and not other.sale.pair)
-	assert(town.incoming(stall,"board")==2 and town.available(G.HOME,"board")==8 and valid(s))
+	assert(town.incoming(stall,"board")==2 and town.available(G.HOME,"board")==24 and valid(s))
 
 func replay() -> void:
 	var b:=district()

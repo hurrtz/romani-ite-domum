@@ -131,7 +131,7 @@ const DESCRIPTIONS := {
 	"dyer":"Sets the colour of madder in cloth with salt.",
 	"tailor":"Cuts and stitches wool-lined coats for the fair.",
 	"loft":"Sews long pennants and fits the brass rings.",
-	"copperpit":"Digs malachite from mountain ground within two points. A geologist's signs show where it lies.",
+	"copperpit":"Digs copper ore within two points. The miners eat fish, meat or bread.",
 	"smeltery":"Smelts the ore and pours copper into moulds.",
 	"compassmaker":"Mounts iron needles in copper under glass.",
 	"chartroom":"Plots the sea route on a fresh roll of paper.",
@@ -166,7 +166,7 @@ const DESCRIPTIONS := {
 	"loom": "Weaves two fleeces into a bolt of cloth.",
 	"wharf": "Fills orders from visiting merchants.",
 	"picket":"Two guards. The first claims a radius of 8 plots; it can send scouts.",
-	"lookout":"A resident scout sees 15 plots away without extending the border.",
+	"lookout":"A resident scout sees 20 plots away without extending the border.",
 	"post": "Three guards. The first claims a radius of 9 plots.",
 	"barracks":"One instructor stays here. Each graduate joins the Hall reserve.",
 	"fort":"Six guards. The first claims a radius of 10 plots.",
@@ -179,7 +179,7 @@ const DESCRIPTIONS := {
 	"tanner":"Soaks raw hides and stretches them into leather.",
 	"stable":"Trains pack donkeys for busy roads. Each carries one more ware beside the carrier.",
 	"kiln":"Turns a log into charcoal for the metal trades.",
-	"mine":"Digs iron ore from mountain ground within two points. A geologist's signs show where it lies.",
+	"mine":"Digs iron ore within two points. The miners eat fish, meat or bread.",
 	"foundry":"Smelts iron ore with charcoal into iron bars.",
 	"smith":"Forges tools from iron and planks, filling shortages first.",
 	"pan":"Washes gold from rock with water. The crew eats fish.",
@@ -274,6 +274,10 @@ static func outfit(b:Dictionary) -> Dictionary:
 	kit[b.get("weapon","sword")]=1
 	return kit
 
+# Settlers II: a miner eats one fish, one cut of meat or one loaf, whichever
+# the mine holds most of (RttR gameData/BuildingConsts.h:45-48).
+const MINER_FOOD := {"fish":1,"meat":1,"bread":1}
+
 const RECIPES := {
 	"shieldmaker":{"needs":{"board":1,"leather":1},"out":"buckler","units":3,"seconds":16},
 	"swordsmith":{"needs":{"iron":1,"coal":1},"out":"sword","units":3,"seconds":21},
@@ -290,7 +294,7 @@ const RECIPES := {
 	"dyer":{"needs":{"cloth":1,"madder":1,"salt":1},"out":"dyed","units":1,"seconds":15},
 	"tailor":{"needs":{"dyed":1,"wool":1},"out":"clothes","units":2,"seconds":18},
 	"loft":{"needs":{"dyed":1,"fittings":1},"out":"pennant","units":2,"seconds":15},
-	"copperpit":{"needs":{"ale":1},"out":"malachite","units":2,"seconds":18},
+	"copperpit":{"needs":MINER_FOOD,"any":true,"out":"malachite","units":2,"seconds":18},
 	"smeltery":{"needs":{"malachite":1,"coal":1},"out":"copper","units":2,"seconds":16},
 	"compassmaker":{"needs":{"copper":1,"glass":1,"iron":1},"out":"compass","units":2,"seconds":20},
 	"chartroom":{"needs":{"compass":1,"paper":1,"ink":1},"out":"charts","units":3,"seconds":21},
@@ -317,7 +321,7 @@ const RECIPES := {
 	"tanner":{"needs":{"hide":1,"water":1}, "out":"leather", "units":2, "seconds":11},
 	"stable":{"needs":{"grain":1,"water":1,"leather":1}, "out":"mule", "units":1, "seconds":24},
 	"kiln":{"needs":{"log":1}, "out":"coal", "units":3, "seconds":15},
-	"mine":{"needs":{"bread":1}, "out":"ore", "units":2, "seconds":17},
+	"mine":{"needs":MINER_FOOD, "any":true, "out":"ore", "units":2, "seconds":17},
 	"foundry":{"needs":{"ore":1,"coal":1}, "out":"iron", "units":1, "seconds":13},
 	"smith":{"needs":{"iron":1,"board":1}, "tool":"axe", "units":1, "seconds":16},
 	"pan":{"needs":{"fish":1,"water":1}, "out":"gold", "units":1, "seconds":18},
@@ -421,6 +425,14 @@ static func producers(good: String) -> Array:
 		if makes(kind,good):
 			result.append(kind)
 	return result
+
+# What a batch takes, in words. A mine needs only one of its foods.
+static func inputs(kind:String) -> String:
+	var recipe:Dictionary=RECIPES[kind]
+	return either() if recipe.has("any") else label(recipe.needs)
+
+static func either() -> String:
+	return "fish, meat or bread"
 
 static func numbered(count: int, noun: String) -> String:
 	return "%d %s%s" % [count,noun,"" if count==1 else "s"]

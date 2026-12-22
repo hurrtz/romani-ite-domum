@@ -10,6 +10,9 @@ const WEIGHTS := {
 	"water":{"brew":3,"ranch":2,"stable":2},
 	"iron":{"swordsmith":8,"armourer":8,"smith":4},
 	"coal":{"mint":10,"swordsmith":8,"armourer":8,"foundry":7},
+	# One row for all food, as in RttR (GamePlayer.cpp:1052).
+	"fish":{"mine":7,"copperpit":7},
+	"meat":{"mine":7,"copperpit":7},
 	"bread":{"mine":7,"copperpit":7}
 }
 const USUAL := 3

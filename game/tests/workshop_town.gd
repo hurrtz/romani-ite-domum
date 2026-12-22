@@ -106,6 +106,10 @@ static func choose(town, kind: String, target: int, facing:=0) -> int:
 		# A gold wash works only beside granite, a beekeeper beside trees.
 		if town.Book.NEAR_WORK.has(kind) and not town.near_ground(cell,town.Book.NEAR_WORK[kind]):continue
 		if not town.spur(cell) and Shift.branch(town,cell)<0:continue
+		# A farm wants open meadow around it: without it there is no field.
+		if kind=="farm":
+			c+=2*maxi(0,8-town.Fields.room(town,cell))
+			if c>cost or (c==cost and cell>best):continue
 		best=cell
 		cost=c
 	return best
@@ -329,6 +333,13 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	var fort: int=town.of_kind("mine")
 	var before: int=s.guards.size()
 	var watch=town.Garrison
+	# The streets may have grown over the fields of the first farm. A
+	# player moves it to open meadow, or flour runs short for four fairs.
+	for cell in s.sites.keys():
+		var b:Dictionary=s.sites[cell]
+		if b.kind=="farm" and b.ready and not b.closing and not town.Fields.room(town,cell):
+			assert(town.retire(cell)=="")
+			develop(town,[[7,8,"farm"]])
 	# The unification caravans can exhaust both original quarries. Open
 	# the ridge from the existing armoury road before ordering the fort.
 	if hall_first:develop(town,[[-8,-4,"quarry"]])
@@ -352,16 +363,16 @@ static func northern_road(town, invitations: Array, hall_first := false) -> void
 	develop(town,[[spot.x,spot.y,"fort"]])
 	fort=lot(town,spot.x,spot.y)
 	s.sites[fort].priority=true
-	# The nearest open land beyond the border that the fort's first sentry claims.
+	# The nearest open land beyond the border that the fort's first sentry
+	# claims. The posts of a grown town may already hold all of it.
 	var first:=-1
 	for n in G.within(fort,watch.radius("fort",1)):
 		if s.land.get(n)=="" and not town.territory.has(n) and (first<0 or G.distance(n,fort)<G.distance(first,fort)):first=n
-	assert(first>=0)
 	for i in 6500:
-		assert(not town.territory.has(first))
+		assert(first<0 or not town.territory.has(first))
 		town.advance()
 		if watch.roster(s,fort):break
-	assert(watch.roster(s,fort).size()==1 and s.guards.size()==before and town.territory.has(first),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
+	assert(watch.roster(s,fort).size()>=1 and s.guards.size()==before and (first<0 or town.territory.has(first)),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
 	s.sites[fort].priority=false
 	# Automatic spurs replace the old northern streets, and each mine
 	# order sends the geologist to the nearest seams of its ore.

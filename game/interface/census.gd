@@ -202,7 +202,7 @@ func chest(on, x: float, y: float) -> void:
 		tip="A resident can collect this tool once it reaches the Hall."
 		if ordered:tip+="  One more queued."
 	var recipe:Dictionary=Book.RECIPES[maker]
-	var cost:="%s   ·   %s   ·   %d s"%[title,Book.label(recipe.needs),recipe.seconds]
+	var cost:="%s   ·   %s   ·   %d s"%[title,Book.inputs(maker),recipe.seconds]
 	on.write(cost+("   ·   "+stage if stage else ""),x,y+650,15,on.IVORY,on.heavy)
 	on.write(message if message and not stage else tip,x,y+691,14,on.FAINT)
 	if on.game.watching:

@@ -29,10 +29,10 @@ func test_return() -> void:
 	assert(sim.s.sites[target].closing)
 	for i in 650:
 		sim.advance()
-		assert(sim.total_stock().board == 15)
-		assert(sim.total_stock().stone == 11+sim.s.made.get("stone",0))
+		assert(sim.total_stock().board == 55)
+		assert(sim.total_stock().stone == 51+sim.s.made.get("stone",0))
 	assert(not sim.s.sites.has(target))
-	assert(sim.amount(G.HOME,"board") == 15)
+	assert(sim.amount(G.HOME,"board") == 55)
 
 func test_territory() -> void:
 	var sim := Sim.new()

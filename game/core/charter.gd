@@ -116,7 +116,8 @@ func status(cell: int) -> String:
 		var still := missing(cell, true)
 		if still.is_empty():
 			return "Supplies on the road"
-		return "Needs " + Book.label(still)
+		if Emergency.holds(self,cell):return Emergency.HOLD
+		return "Needs " + (Book.either() if b.ready and Book.RECIPES.get(b.kind,{}).has("any") else Book.label(still))
 	if not b.ready:
 		return Blueprint.label(b)
 	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):
@@ -133,15 +134,16 @@ func status(cell: int) -> String:
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
-			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
-			return "Ready to plant" if not Forester.choose(self,cell).is_empty() else "No free meadow within six points"
+			if Forester.choose(self,cell).is_empty():return "No free meadow within six points"
+			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Ready to plant"
 		"farm":
 			if b.has("farming"):
 				var step:=Fields.phase(b.farming,b.progress)
 				if step==Fields.Phase.WORK:return "Sowing grain" if b.farming.sow else "Harvesting grain"
 				return Fields.LABELS[step]
-			if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
-			return "Working" if not Fields.choose(self,cell).is_empty() else "No room for fields within two points"
+			# A farmer between two trips may also be waiting for grain to ripen.
+			if not Fields.count(self,cell) and Fields.choose(self,cell).is_empty():return "No room for fields within two points"
+			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Working"
 		"pier":
 			if b.has("fishing"):return Fishery.LABELS[Fishery.phase(b.fishing,b.progress)]
 			if not Fishery.reachable(self,cell):return "No fish within seven points"
@@ -221,7 +223,7 @@ func retire(cell:int,cut_approach:=true) -> String:
 	Assignments.release(self,b)
 	if b.has("turned"):
 		# Part of the batch is made already, out of these supplies.
-		consume(b,Book.RECIPES[b.kind].needs)
+		consume(b,serving(b) if Book.RECIPES[b.kind].has("any") else Book.RECIPES[b.kind].needs)
 		b.erase("turned")
 		b.progress=0.
 	b.erase("tending")

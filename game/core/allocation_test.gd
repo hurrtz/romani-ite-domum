@@ -23,16 +23,23 @@ func _init() -> void:
 	var disk := Disk.new()
 	var copy := Sim.new()
 	var hall: Dictionary = town.s.sites[G.HOME]
-	# The kiln cannot make enough to fill a two-batch buffer everywhere.
+	# The kiln cannot make enough to fill six places everywhere.
 	# Replenish by one unit at a time and let the workers actually carry it.
 	# The mint has the largest share, then the foundry; all fill in the end.
 	var served := []
-	for round_no in 10:
+	for round_no in 30:
 		hall.stock.coal = 1
 		town.dispatch()
 		var cell: int = town.s.freight.values().back().to
 		served.append(town.s.sites[cell].kind)
 		assert(town.incoming(cell,"coal")==1,str([cell,town.s.freight]))
+		# The first rounds also run from a save; the rest only fill up.
+		if round_no>=10:
+			for i in 500:
+				town.advance()
+				if not town.incoming(cell,"coal"):break
+			assert(town.incoming(cell,"coal")==0)
+			continue
 		var save := {"version":Disk.VERSION,"state":town.s.duplicate(true),"center":Vector2.ZERO,"zoom":1.0}
 		assert(disk.valid(save))
 		copy.restore(save.state.duplicate(true))
@@ -49,7 +56,7 @@ func _init() -> void:
 			if not town.incoming(cell,"coal"): break
 		assert(town.s==copy.s and town.incoming(cell,"coal")==0)
 	assert(served[0]=="mint" and served[1]=="foundry",str(served))
-	for cell in cells: assert(town.amount(cell,"coal")==2)
+	for cell in cells: assert(town.amount(cell,"coal")==6)
 	# While coal stays short the trades get it in the Settlers II shares.
 	town.s.erase("shares")
 	var tally := {}

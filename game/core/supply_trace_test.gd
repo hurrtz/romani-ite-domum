@@ -51,8 +51,12 @@ func _init() -> void:
 	town.put(oven,"oven",true,true,-G.SIDE-1)
 	town.put(mill,"mill",true,true,-G.SIDE)
 	town.reindex()
-	var ladder: Array=row(fort,"iron").steps
 	assert(town.connected(mine))
+	# The miners eat whatever the island makes: here the pier's fish first.
+	assert(row(fort,"iron").steps.map(func(p):return p.kind)==["foundry","mine","pier"])
+	for b in town.s.sites.values():
+		if b.kind in ["pier","hunter"]:b.paused=true
+	var ladder: Array=row(fort,"iron").steps
 	assert(ladder.map(func(p):return p.kind)==["foundry","mine","oven","mill","farm"])
 	assert(ladder.back().state=="crew")
 	preload("../tests/shift.gd").staff(town,town.of_kind("farm"))

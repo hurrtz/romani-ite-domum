@@ -41,7 +41,7 @@ func choose(side: int, auto_road: bool) -> void:
 	var site:=G.at(-2,2)
 	var flag:=site+side
 	var s:=town.s
-	s.sites[G.HOME].stock=Town.Book.COST.well.duplicate()
+	s.sites[G.HOME].stock={"board":30,"stone":30}
 	var before:=hash(s)
 	var route:=Doors.plan(town,site,auto_road,side)
 	assert(route.size()>=2 and route[1]==flag and hash(s)==before)

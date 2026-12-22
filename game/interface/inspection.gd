@@ -46,7 +46,9 @@ static func status(sim, cell: int) -> String:
 	if b.kind=="inn" and b.ready and sim.s.feast_until>sim.s.tick and not b.closing:
 		return sim.status(cell)
 	if not b.paused and not b.closing and sim.connected(cell) and not sim.missing(cell,true).is_empty():
-		return "Packing for the journey" if cell == sim.s.mission.get("post") else "Waiting for supplies"
+		if cell == sim.s.mission.get("post"):
+			return "Packing for the journey"
+		return sim.Emergency.HOLD if sim.Emergency.holds(sim,cell) else "Waiting for supplies"
 	return sim.status(cell)
 
 static func details(sim, cell: int) -> String:
@@ -158,6 +160,10 @@ static func materials(sim, cell: int) -> Array:
 	if b.closing:
 		return rows
 	var inputs: Dictionary = sim.needs(b)
+	var any: bool = b.ready and inputs and Book.RECIPES.get(b.kind,{}).has("any")
+	if any:
+		inputs = Book.MINER_FOOD
+	var waiting: bool = any and sim.missing(cell,true)
 	if b.kind in Book.HOMES and b.ready:
 		inputs = {}
 		for food in Book.SUPPER:
@@ -166,6 +172,9 @@ static func materials(sim, cell: int) -> Array:
 		var have: int = sim.input_count(cell,good)
 		var booked: int = sim.incoming(cell,good)
 		var row := {"good":good,"need":inputs[good],"here":have,"due":booked,"short":maxi(0,inputs[good]-have-booked)}
+		if any:
+			row.any = true
+			row.short = int(waiting)
 		if b.kind in Book.HOMES and b.ready:
 			row.fed=0
 			row.left=0
@@ -325,6 +334,8 @@ static func local(on, cell: int, p: Vector2) -> void:
 			var step := 26 if b.ready and compact else 35
 			var rect := Rect2(p+Vector2(0,21+i*step),Vector2(326,step-3))
 			var label := "Here · at this site     Due · assigned deliveries     Need · one batch     Short · still to find"
+			if row.has("any"):
+				label = "Any one of these foods will do. The miners eat what they have most of."
 			if meal:
 				label = "Any one food will do. Fed counts families eating this food. Left is time to their next meal."
 			var hot: bool = on.register(rect,"stock/"+good,label)
@@ -339,7 +350,7 @@ static func local(on, cell: int, p: Vector2) -> void:
 				heading(on,pos,3,str(row.fed) if row.fed else "–",on.MINT if row.fed else on.FAINT)
 				heading(on,pos,4,"%d s"%row.left if row.left else "–",on.IVORY if row.fed else on.FAINT)
 			else:
-				heading(on,pos,3,str(row.need),on.FAINT)
+				heading(on,pos,3,"any" if row.has("any") else str(row.need),on.FAINT)
 				heading(on,pos,4,str(row.short),on.ORANGE if row.short else on.MINT)
 	if b.ready and not b.closing and Book.RECIPES.has(b.kind):
 		var recipe:Dictionary=Book.RECIPES[b.kind]

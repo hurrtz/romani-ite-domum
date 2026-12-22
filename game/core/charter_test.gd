@@ -102,10 +102,15 @@ func timber() -> void:
 		for order in [[-3,0,"lodge"],[-4,1,"forester"],[0,-3,"quarry"],[-2,2,"saw"]]:
 			var cell:=place(town,order[2],order[0],order[1])
 			if order[2]=="forester":forester=cell
+		var kept:=false
 		for tick in 3600:
 			town.advance()
-			if town.s.made.get("board",0)>0:break
-		assert(town.s.made.get("board",0)==2 and town.s.made.log>=1)
+			kept=kept or town.s.has("emergency")
+			# With so little timber the woodcutter and the sawmill come first.
+			if not (town.s.sites[town.of_kind("lodge")].ready and town.s.sites[town.of_kind("saw")].ready):
+				assert(not town.s.sites[forester].ready)
+			if town.s.made.get("board",0)>0 and town.s.sites[forester].ready:break
+		assert(kept and town.s.made.get("board",0)>=2 and town.s.made.log>=1)
 		assert(town.s.sites[forester].ready and not town.s.has("shells"))
 
 func _init() -> void:

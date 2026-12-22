@@ -3,6 +3,7 @@ extends "village.gd"
 const Rowboats=preload("rowboats.gd")
 const ToolOrders=preload("tool_orders.gd")
 const Shares=preload("shares.gd")
+const Emergency=preload("emergency.gd")
 const Batches=preload("batches.gd")
 const Doorstep=preload("doorstep.gd")
 const Catapult=preload("catapult.gd")
@@ -210,8 +211,28 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.STAGES[b.stage].needs if b.stage < Book.STAGES.size() else {}
 	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
-		return Book.RECIPES[b.kind].needs
+		return serving(b) if Book.RECIPES[b.kind].has("any") else Book.RECIPES[b.kind].needs
 	return {}
+
+# The one food the next shift in a mine eats: whatever it holds most of
+# (RttR nobUsual::consumeWares).
+func serving(b: Dictionary) -> Dictionary:
+	var best := ""
+	for food in Book.MINER_FOOD:
+		if b.stock.get(food,0)>b.stock.get(best,0):best = food
+	return {best if best else "bread":1}
+
+# What this site is really waiting for. A mine without any food takes what
+# is on its way, then what a store can send, then what the island makes.
+func batch(cell: int) -> Dictionary:
+	var b: Dictionary = s.sites[cell]
+	var target := needs(b)
+	if not b.ready or not target or not Book.RECIPES.get(b.kind,{}).has("any") or amount(cell,target.keys()[0]):return target
+	for test in [func(food):return incoming(cell,food)>0,func(food):return source_for(cell,food)>=0,
+		func(food):return s.sites.values().any(func(site):return not site.paused and Book.makes(site.kind,food))]:
+		for food in Book.MINER_FOOD:
+			if test.call(food):return {food:1}
+	return target
 
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
@@ -219,7 +240,7 @@ func input_count(cell: int, good: String) -> int:
 	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion","barracks","wharf","market","yard"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
-	var target := needs(s.sites[cell])
+	var target := batch(cell)
 	var result := {}
 	for good in target:
 		var left: int = target[good] - input_count(cell, good)
@@ -289,6 +310,7 @@ func can_ship(src:int,dst:int) -> bool:
 	return not path.is_empty() and not Roadworks.crosses(closing,path)
 
 func source_for(dest: int, good: String) -> int:
+	if not Emergency.allows(s,dest,good):return -1
 	var nearest := -1
 	var best := INF
 	for i in s.sites:
@@ -354,7 +376,7 @@ func expedite(queues:Array) -> void:
 			var cell:int=group[(first+k)%group.size()]
 			var b:Dictionary=s.sites[cell]
 			if b.ready and b.kind in Book.HOMES:continue
-			var target:int=needs(b).get(good,0)
+			var target:int=(wanted(cell) if Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
 			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
 			var source:=source_for(cell,good)
 			if source<0:continue
@@ -363,17 +385,41 @@ func expedite(queues:Array) -> void:
 			s.defer_priority=true
 			return
 
-# Workshops keep supplies for two batches.
+# Settlers II: a workshop has room for six of each input, a mine for two of
+# each food (RttR BLD_WORK_DESC). A recipe of our own that takes more than
+# three at once still keeps two batches.
+const SHELF:=6
+const LARDER:=2
+
 func wanted(cell:int) -> Dictionary:
 	var b:Dictionary=s.sites[cell]
 	var target:=needs(b)
-	if not b.ready or not Book.RECIPES.has(b.kind):return target
-	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return target
-	target=target.duplicate()
-	for good in target:target[good]*=2
-	return target
+	if not b.ready or not target or not Book.RECIPES.has(b.kind):return target
+	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
+	var any:bool=Book.RECIPES[b.kind].has("any")
+	var room:={}
+	for good in Book.RECIPES[b.kind].needs:room[good]=LARDER if any else maxi(SHELF,2*target[good])
+	return room
+
+# RttR noBuildingSite::calcDistributionPoints: what was ordered first is
+# supplied first, unless a later site is much closer to completion. Lower
+# goes first.
+func standing(cell:int,place:int) -> int:
+	var short:=0
+	var target:=needs(s.sites[cell])
+	for good in target:short+=maxi(0,target[good]-input_count(cell,good)-incoming(cell,good))
+	return place*30+short*20
+
+# Unfinished sites in the order they are supplied.
+func in_line(cells:Array) -> Array:
+	var points:={}
+	for i in cells.size():points[cells[i]]=standing(cells[i],i)
+	var line:=cells.duplicate()
+	line.sort_custom(func(a,b):return points[a]<points[b] if points[a]!=points[b] else cells.find(a)<cells.find(b))
+	return line
 
 func dispatch() -> void:
+	Emergency.update(self)
 	var capacity := manifest_limit()
 	if s.freight.size()>=capacity:return
 	# If demand regularly fills the last slot, give the next producer
@@ -406,7 +452,9 @@ func dispatch() -> void:
 		var group: Array = queues[rank]
 		var settled := Shares.divide(self,group,capacity) if rank==2 else {}
 		if s.freight.size()>=capacity:return
-		var first := group.find(s.turns.get(rank,-1))+1
+		# Sites in the order they were placed, workshops in turn.
+		if rank==1:group = in_line(group)
+		var first := 0 if rank==1 else group.find(s.turns.get(rank,-1))+1
 		for offset in group.size():
 			var cell: int = group[(first+offset)%group.size()]
 			var b: Dictionary = s.sites[cell]
@@ -584,13 +632,14 @@ func client_for(cell:int,good:String) -> int:
 			var b:Dictionary=s.sites[other]
 			if other==cell or b.paused or b.closing or G.hub(s,other) or not connected(other):continue
 			var want:int=wanted(other).get(good,0)
-			if not want:continue
+			if not want or not Emergency.allows(s,other,good):continue
 			var held:=input_count(other,good)+incoming(other,good)
 			if want<=held or not can_ship(cell,other):continue
 			var rank:=0 if b.priority else 1 if not b.ready else 2
 			claims[rank][other]=[held,shipment(cell,other).time]
-	for group in claims:
-		if group:return Shares.pick(s,good,group)
+	if claims[0]:return Shares.pick(s,good,claims[0])
+	if claims[1]:return in_line(s.sites.keys().filter(func(site):return claims[1].has(site)))[0]
+	if claims[2]:return Shares.pick(s,good,claims[2])
 	return Warehouses.keep(self,cell,good)
 
 # A staffed workshop has no door carrier: whoever made the goods takes
@@ -846,7 +895,7 @@ func work(cell: int) -> void:
 	b.progress += STEP * rate(b.kind)
 	var made:int=b.get("turned",0)
 	if b.progress + 0.0001 >= work_seconds(b):
-		consume(b, recipe.needs)
+		consume(b, serving(b) if recipe.has("any") else recipe.needs)
 		if b.kind in Geology.MINES:Geology.extract(self,cell)
 		b.erase("turned")
 		if b.has("making"):

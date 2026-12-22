@@ -8,12 +8,18 @@ const G = preload("../core/grid.gd")
 const Options = preload("../core/island_options.gd")
 const Residents = preload("../core/residents.gd")
 const PackTrains = preload("../core/pack_trains.gd")
+const Emergency = preload("../core/emergency.gd")
 
 static func shrink(town, shore:=false) -> void:
 	var s:Dictionary=town.s
 	assert(s.tick==0)
 	var hall:Dictionary=s.sites[G.HOME]
 	hall.stock=(Options.SHORE if shore else Options.VILLAGE)[s.options.supplies].goods.duplicate()
+	# With so few planks and no sawmill the emergency rule would hold every
+	# other site back. These tests are about something else, so they start
+	# with a pile above its limit; mine_food_test checks the rule itself.
+	if s.options.supplies:
+		for good in Emergency.KEEP:hall.stock[good]=hall.stock.get(good,0)+Emergency.LOW*4
 	s.equipment=Residents.Trades.tools()
 	s.guards=s.guards.slice(0,4)
 	for g in s.guards:g.erase("resident")

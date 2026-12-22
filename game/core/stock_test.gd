@@ -57,7 +57,7 @@ func _init() -> void:
 	assert(town.build(oven,"oven") == "")
 	var report := town.stock_report("board")
 	assert(report.producer == "saw" and report.workshops == [saw])
-	assert(report.free == 15 and report.held == 0)
+	assert(report.free == 55 and report.held == 0)
 	assert(report.requests == [saw,mill,oven].map(func(cell):return {"cell":cell,"missing":2,"incoming":0}))
 	town.s.sites[mill].paused = true
 	assert(town.stock_report("board").requests.size() == 2)

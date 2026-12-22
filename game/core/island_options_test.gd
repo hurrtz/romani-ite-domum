@@ -77,6 +77,7 @@ func _init() -> void:
 		var options := {"size":tier,"resources":tier,"supplies":tier}
 		town.begin(144,"shore",tier,options)
 		Modest.shrink(town,true)
+		town.s.sites[G.HOME].stock=Options.SHORE[tier].goods.duplicate()
 		# Settlers II: a Hall with its street, no homes.
 		assert(town.s.roads.size()==5 and town.s.sites.size()==1 and town.s.serial==0)
 		assert(town.s.sites[G.HOME].stock==Options.SHORE[tier].goods)

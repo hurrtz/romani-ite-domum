@@ -12,7 +12,7 @@ const INSCRIPTION:="ROMANI ITE DOMVM"
 # No tree stands this close, so the arch shows from every side.
 const CLEARING:=3
 # Once found it lights the ground around it, and stays in sight.
-const GLOW:=4.4
+const GLOW:=4
 
 static func at(s:Dictionary) -> int:
 	return s.campaign.gate if s.has("campaign") else -1

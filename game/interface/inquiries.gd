@@ -192,7 +192,7 @@ static func direct(on, lane: Rect2, step: Dictionary) -> void:
 		on.plate(Rect2(center-Vector2(33,28),Vector2(66,56)),on.INK)
 		Pen.icon(on,step.good,center,47)
 		var here: int=on.sim.input_count(step.to,step.good)
-		var need: int=on.sim.needs(on.sim.s.sites[step.to])[step.good]
+		var need: int=on.sim.batch(step.to).get(step.good,1)
 		subtitle=Book.quantity(step.good,maxi(0,need-here-on.sim.incoming(step.to,step.good)))+" still to find"
 	on.centered(status,Rect2(start,cy-83,stop-start,32),17,on.MINT if step.has("parcel") else on.FAINT)
 	on.centered(subtitle,Rect2(start,cy+41,stop-start,34),16,on.GOLD)

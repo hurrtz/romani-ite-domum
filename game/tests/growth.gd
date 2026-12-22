@@ -90,8 +90,9 @@ static func expand(race) -> void:
 				break
 		for j in 340:
 			race.advance()
-		# One sentry holds a post's border; send the second to the next post.
+		# One sentry holds a post's border; the others go to the next post
+		# once everybody called here has arrived.
 		for cell in town.s.sites:
 			var post:Dictionary=town.s.sites[cell]
-			if post.kind=="post" and post.ready and town.Garrison.roster(town.s,cell).size()>1:
+			if post.kind=="post" and post.ready and not town.Garrison.marching(town.s,cell) and town.Garrison.roster(town.s,cell).size()>1:
 				assert(town.Garrison.set_staff(town,cell,1)=="")

@@ -72,8 +72,21 @@ func _init() -> void:
 	assert(disk.valid(record))
 	record.state.land[G.HOME+2]="field"
 	assert(not disk.valid(record))
-	# Retiring the farm leaves its fields to wither.
 	b.paused=false
+	# A farm boxed in on all sides says so, also between two trips.
+	var boxed:Dictionary=s.duplicate(true)
+	var town:=Sim.new()
+	town.restore(boxed)
+	var idle:Dictionary=town.s.sites[farm]
+	idle.erase("farming")
+	idle.erase("errand")
+	for ring in Trails.rings(farm,Trails.REACH.farm):
+		for p in ring:
+			town.s.get("fields",{}).erase(p)
+			if town.s.land.get(p) in ["","field"]:town.s.land[p]="tree"
+	idle.rest_until=town.s.tick+50
+	assert(Fields.room(town,farm)==0 and town.status(farm)=="No room for fields within two points",town.status(farm))
+	# Retiring the farm leaves its fields to wither.
 	assert(sim.retire(farm)=="")
 	assert(not s.sites.has(farm) or not s.sites[farm].has("farming"))
 	print("PASS grain fields sown within two, block like granite, ripen in 3348 GF, harvest one sheaf, wither and free the point")

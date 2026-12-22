@@ -9,7 +9,7 @@ static func orders(town, cell: int) -> Array:
 	var rows := []
 	if site.is_empty() or site.closing:
 		return rows
-	var needs: Dictionary = town.needs(site)
+	var needs: Dictionary = town.batch(cell)
 	for good in needs:
 		var here: int = town.input_count(cell,good)
 		if here>=needs[good]:

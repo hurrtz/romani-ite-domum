@@ -16,7 +16,7 @@ func _init() -> void:
 	sim.begin(144,"shore")
 	var spot := G.at(-2,1)
 	var other := G.at(-3,-2)
-	sim.s.sites[G.HOME].stock={"board":2}
+	sim.s.sites[G.HOME].stock={"board":30,"stone":30}
 	for tree in sim.s.land:
 		if sim.s.land[tree]=="tree":
 			sim.s.land[tree]=""

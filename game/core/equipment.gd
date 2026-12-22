@@ -31,7 +31,7 @@ static func cargo(kit:String) -> String:
 	return "kit/"+kit
 
 static func valid_delivery(good:Variant,src:Variant,dst:Variant) -> bool:
-	if not good is String or not good.begins_with("kit/") or dst!="hall":return false
+	if not good is String or not good.begins_with("kit/") or dst not in ["hall","store"]:return false
 	var kit:String=good.trim_prefix("kit/")
 	return LABELS.has(kit) and shop(kit)==src
 

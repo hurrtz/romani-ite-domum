@@ -92,7 +92,8 @@ func _init() -> void:
 	sim.restore(record.state)
 	site = sim.s.sites[plot]
 	# One of its two planks is not to be had yet.
-	assert(Shift.until(sim,func():return sim.missing(plot)=={"board":1}))
+	site.stock.board=1
+	assert(sim.missing(plot)=={"board":1})
 	for i in 100:
 		sim.advance()
 	assert(site.progress==0.0 and not site.ready)

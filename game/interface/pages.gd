@@ -282,7 +282,7 @@ func stock() -> void:
 			write(rate,x+157,y+278,16,GOLD,heavy)
 			lines(Book.DESCRIPTIONS[producer],x+157,y+308,353,15,FAINT,18)
 		else:
-			write(rate+"  ·  Inputs",x+157,y+278,15,GOLD,heavy)
+			write(rate+("  ·  One of these" if recipe.has("any") else "  ·  Inputs"),x+157,y+278,15,GOLD,heavy)
 			var parts: Array = recipe.needs.keys()
 			var step := minf(175,363.0/parts.size())
 			for j in parts.size():

@@ -46,6 +46,7 @@ func _init() -> void:
 	send()
 	people()
 	supply()
+	tools()
 	down()
 	apart(false)
 	apart(true)
@@ -134,6 +135,24 @@ func supply() -> void:
 	assert(sim.source_for(site,"board")==bin)
 	run(3000,func():return s.sites[site].ready)
 	assert(s.sites[site].ready and sim.amount(bin,"board")<6)
+
+# A tool goes to the nearer storehouse and joins the common stock. An
+# island saved while it is on its way opens again.
+func tools() -> void:
+	var plots:Array=sim.territory.keys().filter(func(n):return sim.can_build(n,"toolwright")=="")
+	plots.sort_custom(func(a,b):return G.hops(a,bin)<G.hops(b,bin))
+	var shop:int=plots.front()
+	assert(sim.build(shop,"toolwright")=="")
+	run(4000,func():return s.sites[shop].ready and sim.Assignments.ready(s.sites[shop]))
+	s.sites[shop].paused=true
+	run(60)
+	s.sites[shop].stock["kit/mallet"]=1
+	var mallets:int=s.equipment.mallet
+	run(2,func():return s.freight.values().any(func(q):return q.good=="kit/mallet"))
+	var trip:Array=s.freight.values().filter(func(q):return q.good=="kit/mallet")
+	assert(trip.size()==1 and trip[0].to==bin,str(trip))
+	run(1500,func():return s.equipment.mallet>mallets)
+	assert(s.equipment.mallet==mallets+1)
 
 func down() -> void:
 	# Everything and everybody moves on to the Hall when it comes down.

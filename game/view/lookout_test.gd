@@ -5,7 +5,7 @@ const Shift=preload("../tests/shift.gd")
 # uncharted land south of both, within either tower's reach only.
 const SITE=G.HOME+1+2*G.SIDE
 const OTHER=G.HOME+4+2*G.SIDE
-const HILL=G.HOME+3+12*G.SIDE
+const HILL=G.HOME+3+15*G.SIDE
 
 func run() -> void:
 	start()

@@ -105,6 +105,12 @@ func trades(sim) -> void:
 		assert(factor.order<0 and s.commissions[index]==1)
 		for good in order.bring:assert(sim.amount(trading,good)>=order.bring[good])
 		print("%s fulfilled at %.1f s" % [order.name,s.tick*sim.STEP])
-	assert(filled and factor.output==Book.COMMISSIONS.size())
+	# The storehouse collects spare hides. The orders can be done first.
+	for i in 9000:
+		if filled:break
+		sim.advance()
+		Layout.tools(sim)
+		filled=sim.amount(warehouse,"hide")>0
+	assert(filled and factor.output==Book.COMMISSIONS.size(),str([sim.status(warehouse),sim.stock_report("hide")]))
 	assert(Disk.new().valid({"version":Disk.VERSION,"center":Vector2.ZERO,"zoom":1.0,"state":s}))
 	print("Supplied a storehouse and all special orders with %d active sites and %d road sections" % [s.sites.size(),s.carriers.size()])

@@ -106,7 +106,6 @@ func destinations(good: String) -> String:
 		if cost.has(good):
 			list.append("construction")
 			break
-	if good=="bread": list.append("mines")
 	if good in Book.RECRUIT or good in Book.WEAPONS: list.append("recruitment")
 	if good in Book.FEAST: list.append("feasts")
 	if good in Book.BANQUET: list.append("banquets at the inn")
@@ -165,8 +164,8 @@ func draw(on) -> void:
 		var a := card(node,center)
 		for child in node.children:
 			var b := card(child,center)
-			var n: int = Book.RECIPES[node.kind].needs[child.good]
-			link(on,Vector2(b.end.x,b.get_center().y),Vector2(a.position.x,a.get_center().y),n)
+			var recipe: Dictionary = Book.RECIPES[node.kind]
+			link(on,Vector2(b.end.x,b.get_center().y),Vector2(a.position.x,a.get_center().y),"or" if recipe.has("any") else str(recipe.needs[child.good]))
 	if not downstream.is_empty():
 		distribute(on,card(nodes.back(),center),center)
 	for node in nodes:
@@ -194,7 +193,7 @@ func distribute(on, source: Rect2, center: Vector2) -> void:
 		var b := Vector2(center.x+11,y)
 		var height := minf(80,pitch-5)
 		slots.append(Rect2(b-Vector2(0,height*.5),Vector2(334,height)))
-		link(on,a,b,entry[1],true)
+		link(on,a,b,str(entry[1]),true)
 	for i in downstream.size():
 		var panel: Rect2 = slots[i]
 		var p := Vector2(panel.position.x,panel.get_center().y-40)
@@ -222,7 +221,7 @@ func distribute(on, source: Rect2, center: Vector2) -> void:
 		if command!="block":
 			on.write("›",p.x+305,p.y+47,22,on.GOLD,on.heavy)
 
-func link(on, a: Vector2, b: Vector2, count: int, fan := false) -> void:
+func link(on, a: Vector2, b: Vector2, count: String, fan := false) -> void:
 	var bend := a.lerp(b,.55).x
 	var points := PackedVector2Array([a,Vector2(bend,a.y),Vector2(bend,b.y),b])
 	on.draw_polyline(points,on.MINT,1.8,true)
@@ -230,7 +229,7 @@ func link(on, a: Vector2, b: Vector2, count: int, fan := false) -> void:
 	var spot := b-Vector2(25,0) if fan else a+Vector2(16,0)
 	on.draw_circle(spot,11,on.LINE)
 	on.draw_circle(spot,10,on.DEEP)
-	on.centered(str(count),Rect2(spot-Vector2(10,11),Vector2(20,22)),14,on.IVORY)
+	on.centered(count,Rect2(spot-Vector2(10,11),Vector2(20,22)),14,on.IVORY)
 
 static func text_size(on, words: String) -> int:
 	for pt in [15,14,13]:

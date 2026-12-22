@@ -100,6 +100,9 @@ func run() -> void:
 	town.put(G.at(4,0),"smith",true)
 	town.reindex()
 	assert(town.connected(mine))
+	# Without fish and meat the miners wait for bread, the longest chain.
+	for b in s.sites.values():
+		if b.kind in ["pier","hunter"]:b.paused=true
 	game.act("inspect/"+str(keep))
 	press(KEY_K)
 	await frame("suppliers")

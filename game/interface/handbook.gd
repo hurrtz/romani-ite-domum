@@ -39,7 +39,7 @@ const LESSONS := [
 		["stable","mule","Put donkeys to work","Traffic widens a busy road for one donkey beside the carrier, with one more ware. Paving only adds speed. Set a limit on the road or at a flag. Train more at a stable."]
 	],
 	[
-		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. An iron mine eats one loaf for every two loads of ore."],
+		["mill","bread","Bake for the miners","Place a wheat farm, a windmill and a bakery. Miners eat fish, meat or bread, one piece for every two loads of ore."],
 		["pantry","ration","Pack for the frontier","A smokehouse packs three provisions from one cut of meat, one loaf and one ale. Reserve one pack for each guard who goes into battle."],
 		["hall","chart","Track a missing delivery","At a waiting site, press K to trace supplies and follow a load. Choose a good on the top bar for all stock and orders. Open its production map to see every ingredient."]
 	],
@@ -49,7 +49,7 @@ const LESSONS := [
 		["inn","honey","Feed a festival","Give the inn honey and ale. A feast speeds up workshops by 20% for 45 seconds. Pause the inn to save honey for provisions or ale for recruits."]
 	],
 	[
-		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
+		["mine","ore","Feed the miners","Place a mine on mountain ground with iron within two points; a geologist sent to a nearby flag leaves signs where the ore lies. One fish, cut of meat or loaf brings up two ore. A charcoal kiln burns logs for the foundry."],
 		["smith","kit/hammer","Make tools","The tool joinery carves wooden tools. The toolsmith uses iron and planks. Both fill shortages first, then raise the lowest stocks. Pause them to save materials."],
 		["mint","coin","Pay for practice","Put a gold wash near rock and supply it with water and fish. The mint turns gold and charcoal into coins for training or trade. Trade other goods at the Hall."]
 	],
@@ -114,7 +114,7 @@ const LESSONS := [
 		["loft","pennant","Raise the pennants","At the signal loft, a dyed bolt and one iron fitting make two pennants. Save wool for the tailor. One wool and another bolt make two fine coats for the Dyers’ Parade."]
 	],
 	[
-		["copperpit","malachite","Find copper ore","Place a mine on mountain ground with copper within two points; a geologist's signs show where it lies. One ale supplies a trip for two loads of ore. Build the copper works under Science."],
+		["copperpit","malachite","Find copper ore","Place a mine on mountain ground with copper within two points; a geologist's signs show where it lies. Its miners eat fish, meat or bread like those of an iron mine. Build the copper works under Science."],
 		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and charcoal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
 		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
 	],

@@ -51,6 +51,14 @@ static func count(town,cell:int) -> int:
 			if town.s.land.get(p)=="field":n+=1
 	return n
 
+# Points in reach where grain grows or could be sown now.
+static func room(town,cell:int) -> int:
+	var n:=0
+	for ring in Trails.rings(cell,Trails.REACH.farm):
+		for p in ring:
+			if town.s.land.get(p)=="field" or sowable(town,p):n+=1
+	return n
+
 static func taken(s:Dictionary) -> Dictionary:
 	var used:={}
 	for b in s.sites.values():

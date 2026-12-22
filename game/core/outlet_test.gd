@@ -20,6 +20,8 @@ func _init() -> void:
 	var sim:=Sim.new()
 	sim.begin(144,"shore")
 	var s:=sim.s
+	# No logs on the road to the sawmill: this street carries only sacks.
+	s.sites[G.HOME].stock.log=0
 	var end:=G.at(0,1)
 	var flag:=G.at(-4,1)
 	var mill:=G.at(-4,0)
