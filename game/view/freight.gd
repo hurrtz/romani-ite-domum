@@ -63,14 +63,14 @@ static func slot(s:Dictionary,p:Dictionary,pickup:bool,index:=0) -> int:
 		return item.get("berth",s.freight.get(item.order,{}).get("slot",-1))
 	return -1
 
-# Stand where the hands in the low pose meet the assigned spot. The
-# worker faces the loaded journey even when arriving empty to lift.
+# Stand on the road's side of the pile, where the hands in the low pose
+# meet the assigned spot, to lift a load as well as to set one down.
 static func footing(s:Dictionary,p:Dictionary,cell:int,road:int,shared:bool) -> Vector2:
 	var pickup:bool=(Haul.track(p).front()==cell)==p.forward
 	var i:=slot(s,p,pickup)
 	if i<0:return Vector2.INF
 	var axis:=Haul.Lens.pos(road)-Haul.Lens.pos(cell)
-	var grip:=Porters.hold(Pen.Face.of(axis if pickup else -axis),11,shared)
+	var grip:=Porters.hold(Pen.Face.of(-axis),11,shared)
 	return rack(i)-Vector2(0. if shared else grip.x,grip.y)
 
 # Carry the real parcel down onto the pile and back up from there.
@@ -83,7 +83,7 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=maxi(1,Relay.hands(s,p))
 		var delay:=0 if second else Relay.loading_gap(s,p)
-		var t:=smoothstep(1.,count+1.,count+delay-p.wait+alpha)
+		var t:=smoothstep(0.,count,count+delay-p.wait+alpha)
 		return Vector3(point.x,point.y,1.-t)
 	if Haul.finished(s,p):
 		var id:int=p.receipt.loads[index].order
@@ -91,7 +91,7 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 			var q:Dictionary=s.freight[id]
 			var point:=place(q.path[q.cursor],q.slot)
 			var delay:=Relay.unloading_gap(p.receipt) if second else 0
-			var t:=smoothstep(1.,2.,s.tick-p.receipt.tick+alpha-delay)
+			var t:=smoothstep(.5,1.,s.tick-p.receipt.tick+alpha-delay)
 			return Vector3(point.x,point.y,t)
 	return Vector3.ZERO
 
@@ -146,7 +146,6 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		v: Vector2, dir: int, step: int, positions: Array, portrait:=false) -> void:
 	var n: int = s.culture
 	var f := Haul.lift(s,person,alpha,positions.size(),step)
-	var gather := Haul.gather(s,person,alpha)
 	var load := Haul.goods(s,person) if portrait else Haul.outside(s,person)
 	# One carrier holds a parcel in both arms. A crew holds its pole
 	# beside the body: stand each of them so that the near hand meets
@@ -167,9 +166,9 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269")*tint,3)
 		if not load and f<8:
 			var late: bool = not portrait and on.lagging.has(person.id)
-			var walking: bool = person.velocity!=0 or gather<1 or late
+			var walking: bool = person.velocity!=0 or late
 			var pose := Pen.Pose.WALK if walking else Pen.Pose.IDLE
-			var phase := step if person.velocity else (floori((s.tick+alpha)*2.) if late else roundi(4*gather))
+			var phase := step if person.velocity else (floori((s.tick+alpha)*2.) if late else 0)
 			Pen.person(on,n,Pen.PORTERS[slot],dir,pose,(phase+2*i)%8,foot)
 			continue
 		if not shared and not portrait:
@@ -187,7 +186,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		if shift.z:
 			var place:=resting(on,shift)
 			if shift.z>=1.:point=place
-			else:point.y+=(place.y-shift.y)*shift.z
+			else:point=Vector2(lerpf(point.x,place.x,shift.z),point.y+(place.y-shift.y)*shift.z)
 		parcel(on,load,point,v if shared else across(v),shared,step_y)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:

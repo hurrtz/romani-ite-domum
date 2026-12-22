@@ -274,7 +274,7 @@ static func teams(s: Dictionary,legacy:=false) -> bool:
 			var delay:=Relay.RELEASE_TICKS+Relay.unloading_gap(lane.receipt)
 			if lane.wait<1 or lane.wait>delay or s.tick-lane.receipt.tick!=delay-lane.wait: return false
 			if shared: required=Relay.PREVIOUS_HANDS.get(lane.receipt.loads[0].good,1)
-		elif lane.wait>required+Relay.loading_gap(s,lane) or (not lane.loaded and lane.wait): return false
+		elif lane.wait>required+1+Relay.loading_gap(s,lane) or (not lane.loaded and lane.wait): return false
 		if required!=lane.staff.size() and not (lane.mule and lane.staff.is_empty()): return false
 		for id in lane.staff:
 			if not id is int or not s.people.has(id) or carrying.has(id): return false

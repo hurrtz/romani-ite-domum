@@ -67,9 +67,9 @@ func _init() -> void:
 	for i in 130:
 		Crews.move(sim)
 		assert(valid(s) and sim.total_stock().grain==total,str([i,p]))
-		if not p.has("staff"):
-			if p.runs:break
-			continue
+		# With more on the pile the donkey turns round for it at once.
+		if p.runs and (p.job>=0 or not p.has("staff")):break
+		if not p.has("staff"):continue
 		assert(p.staff.is_empty() and s.people[p.crew[0]].phase=="ready" and p.crew.size()==1 and Trains.travelling(p).size()==1)
 		var store:=Store.new(s)
 		if p.job>=0:
@@ -79,7 +79,8 @@ func _init() -> void:
 				assert(store.count(first)==8)
 				phases.approach=true
 			elif p.wait:
-				assert(store.count(first)==8-load/2)
+				# One beat for each basket.
+				assert(store.count(first)==8-(load/2 if p.wait>1 else load))
 				phases.loading=true
 			else:
 				assert(store.count(first)==8-load)

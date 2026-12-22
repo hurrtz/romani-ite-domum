@@ -25,7 +25,7 @@ func kind(s:Dictionary,id:int) -> String:
 		if id in lane.get("staff",[]):
 			if lane.job<0:return "letting go"
 			if lane.loaded:return "lifting" if lane.wait else "loaded"
-			return "gathering" if not lane.velocity else "fetching"
+			return "fetching"
 	return "carry"
 
 # Watch the feet of everybody on road duty as the real view draws them,
@@ -72,7 +72,7 @@ func run() -> void:
 				top=maxf(top,d)
 			previous=now
 	assert(lifting>0,str(seen))
-	assert(seen.has_all(["out","post","gathering","fetching","loaded","letting go"]),str(seen))
+	assert(seen.has_all(["out","post","fetching","loaded","letting go"]),str(seen))
 	assert(moving>4000 and sim.s.deliveries-before>=8,str([moving,sim.s.deliveries-before]))
 	print("PASS %d moving figures on road duty in %d steps of the real view, none faster than %.1f pixels a step: %s"%[moving,310,top*FRAMES,str(seen)])
 	await finish()

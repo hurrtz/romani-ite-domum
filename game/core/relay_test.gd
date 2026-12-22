@@ -39,14 +39,13 @@ func _init() -> void:
 	for tick in 160:
 		opening.advance()
 		if loader.job>=0: break
-	assert(loader.job>=0 and not loader.loaded and loader.position==.5 and loader.staff.size()==1)
-	for tick in Sim.Relay.ASSEMBLE_TICKS-1:
-		opening.advance()
-		assert(not loader.loaded and opening.amount(start,"log")==29 and loader.position==.5)
+	# Settlers II: the call itself is the first step, at the full pace.
+	assert(loader.job>=0 and not loader.loaded and loader.staff.size()==1 and opening.amount(start,"log")==29)
+	assert(is_equal_approx(absf(loader.position-.5),.3) and is_equal_approx(absf(loader.velocity),.3),str([loader.position,loader.velocity]))
 	for tick in 20:
 		opening.advance()
 		if loader.loaded: break
-	assert(loader.loaded and loader.wait==1 and opening.amount(start,"log")==28)
+	assert(loader.loaded and loader.wait==2 and opening.amount(start,"log")==28)
 	# Doorsteps do not receive animals, even if a former upgrade
 	# survives in a saved town.
 	opening.s.fortified[G.edge(first,start)]=true

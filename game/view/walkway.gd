@@ -58,34 +58,63 @@ static func covered(path: Array, u: float) -> float:
 		total+=(u-i)*link(path,i)
 	return total
 
-# Move a position along the street by a distance on the screen.
-static func advance(path: Array, u: float, distance: float) -> float:
-	var length:=path.size()-1
-	while distance>0. and u<length:
-		var i:=mini(floori(u),length-1)
-		var room:=(i+1.-u)*link(path,i)
-		if distance<room:
-			return u+distance/link(path,i)
-		distance-=room
-		u=i+1.
-	while distance<0. and u>0.:
-		var i:=maxi(ceili(u)-1,0)
-		var room:=(u-i)*link(path,i)
-		if -distance<room:
-			return u+distance/link(path,i)
-		distance+=room
-		u=float(i)
-	return u
+# The same side of the street as a line of short pieces with the distance
+# walked up to each, so that the inside of a sharp bend is walked as
+# evenly as the outside. Roads change rarely; their lines are kept.
+const PIECES:=16
+static var curves:={}
+static var curves_turn:=0
+static func curve(path: Array, side: float) -> Array:
+	if curves_turn!=Lens.turn or curves.size()>2000:
+		curves.clear()
+		curves_turn=Lens.turn
+	var known:Array=curves.get([path,side],[])
+	if known:return known
+	var points:=PackedVector2Array([lane(path,0.,side)])
+	var lengths:=PackedFloat32Array([0.])
+	for i in range(1,PIECES*(path.size()-1)+1):
+		var point:=lane(path,float(i)/PIECES,side)
+		lengths.append(lengths[-1]+point.distance_to(points[-1]))
+		points.append(point)
+	known=[points,lengths]
+	curves[[path.duplicate(),side]]=known
+	return known
+
+static func at(line: Array, distance: float) -> Vector2:
+	var points:PackedVector2Array=line[0]
+	var lengths:PackedFloat32Array=line[1]
+	var i:=clampi(lengths.bsearch(distance),1,points.size()-1)
+	var piece:=lengths[i]-lengths[i-1]
+	return points[i-1].lerp(points[i],clampf((distance-lengths[i-1])/piece,0.,1.)) if piece>0. else points[i]
+
+# As in Settlers II a building's plot lies behind its door. Whoever walks
+# in or out is on the street for the part up to the sill and inside for
+# the rest of the link. This is that rest, in pixels.
+static func room(s: Dictionary, cell: int, road: int) -> float:
+	var b: Dictionary=s.sites.get(cell,{})
+	if b.is_empty() or not b.ready or b.closing:return 0.
+	return minf(Doors.entry(s,cell).length(),.5*Lens.pos(cell).distance_to(Lens.pos(road)))
+
+# The one link of a doorstep has its helper waiting halfway along it.
+static func rooms(s: Dictionary, path: Array) -> Vector2:
+	return Vector2.ZERO if path.size()<3 else Vector2(room(s,path[0],path[1]),room(s,path[-1],path[-2]))
+
+static func inside(path: Array, u: float, hidden: Vector2) -> bool:
+	if hidden==Vector2.ZERO:return false
+	var c:=covered(path,u)
+	return c<hidden.x or covered(path,path.size()-1)-c<hidden.y
 
 # Allocate the whole step to the actual route from one pair of feet to
-# the other. A short approach ends at the sill on the last tick.
+# the other, less what is walked behind a door at either end.
 const TURN:=2.5
-static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: float) -> Vector2:
+static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: float, hidden:=Vector2.ZERO) -> Vector2:
 	var length:=path.size()-1
 	u=clampf(u,0,length)
 	var a:=Lens.pos(path[0])
 	var b:=Lens.pos(path[-1])
-	if length==1:return (a+start).lerp(b+end,u)
+	var total:=covered(path,length)
+	var share:=clampf((covered(path,u)-hidden.x)/(total-hidden.x-hidden.y),0.,1.)
+	if length==1:return (a+start).lerp(b+end,share)
 	var out:=(Lens.pos(path[1])-a).normalized()
 	var back:=(Lens.pos(path[-2])-b).normalized()
 	var j0:=maxf(start.dot(out),0.)+TURN*absf(start.dot(out.orthogonal())-side)
@@ -94,18 +123,19 @@ static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: fl
 	# half as long after turning. Reaching past the bend cuts the corner.
 	j0=minf(j0,link(path,0)*.87)
 	j1=minf(j1,link(path,length-1)*.87)
-	var total:=covered(path,length)
-	var q0:=lane(path,advance(path,0.,j0),side)
-	var q1:=lane(path,advance(path,length,-j1),side)
+	var line:=curve(path,side)
+	var whole:float=line[1][-1]
+	var q0:=at(line,j0)
+	var q1:=at(line,whole-j1)
 	var seg0:=q0.distance_to(a+start)
 	var seg1:=q1.distance_to(b+end)
-	var own:=seg0+(total-j0-j1)+seg1
-	var w:=covered(path,u)*own/total
+	var own:=seg0+maxf(whole-j0-j1,0.)+seg1
+	var w:=share*own
 	if w<seg0:
 		return (a+start).lerp(q0,w/seg0)
 	if w>own-seg1:
 		return q1.lerp(b+end,(w-own+seg1)/seg1) if seg1>0. else b+end
-	return lane(path,advance(path,0.,j0+w-seg0),side)
+	return at(line,j0+w-seg0)
 
 # Round no more than a short step at each junction. Lateral passing room
 # tapers to zero at either end, so the feet converge on the actual sill.

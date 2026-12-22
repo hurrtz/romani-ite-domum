@@ -129,8 +129,18 @@ static func turn(p: Dictionary, lane: Dictionary, cell: int) -> Vector2:
 		return Vector2.INF
 	if note.place<0:
 		return Vector2.ZERO
-	var out:=Lens.pos(line[1] if first else line[-2])-Lens.pos(cell)
-	return Freight.rack(note.place)-Freight.Porters.hold(Pen.Face.of(out if note.lift else -out),11,false)
+	return beside(note.place,Lens.pos(line[1] if first else line[-2])-Lens.pos(cell))
+
+# At the pile of a flag, on the road's side of one of its places.
+static func beside(place: int, out: Vector2) -> Vector2:
+	return Freight.rack(place)-Freight.Porters.hold(Pen.Face.of(-out),11,false)
+
+# The walk back to the middle begins where the load was set down.
+static func parting(s: Dictionary, p: Dictionary, lane: Dictionary, cell: int, road: int) -> Vector2:
+	if p.phase!="post" or p.path.is_empty() or p.path.front()!=cell or not lane.has("receipt"):return Vector2.INF
+	var item: Dictionary=lane.receipt.loads[0]
+	if not item.has("berth") or p.since-lane.receipt.tick>Freight.Relay.RELEASE_TICKS+Freight.Relay.unloading_gap(lane.receipt):return Vector2.INF
+	return beside(item.berth,Lens.pos(road)-Lens.pos(cell))
 
 static func care(s: Dictionary, person: Dictionary, alpha: float) -> Dictionary:
 	if person.phase!="ready" or person.duty!="flag": return {}
@@ -191,6 +201,8 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
 		if not lane:return Vector2.ZERO
 		var animal:=Residents.is_mule(p)
+		var last:=parting(s,p,lane,cell,road)
+		if last.is_finite():return last
 		var seat:int=1+lane.get("spares",[]).find(p.id) if animal else p.get("seat",0)
 		var place:=Vector2.INF if animal else turn(p,lane,cell)
 		return place if place.is_finite() else roadside(lane,cell,seat,animal,s)
@@ -223,7 +235,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	# A carrier or a pack animal keeps the pace of the road all the way
 	# between a door, the file beside its road and a flag.
 	if Residents.is_mule(p) or p.get("duty")=="flag":
-		return Way.steady(path,u,stop(s,p,path.front(),path[1]),stop(s,p,path.back(),path[-2]),shoulder)
+		return Way.steady(path,u,stop(s,p,path.front(),path[1]),stop(s,p,path.back(),path[-2]),shoulder,Way.rooms(s,path))
 	# Only the first and last approach can use a door, rail or work
 	# station. Do not look up either end in the middle of a street.
 	if u>=APPROACH and remaining>=APPROACH:
@@ -258,6 +270,11 @@ static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
 	var u:=Residents.distance(s,p,alpha,Residents.PACE)
 	return point(s,p,u)
 
+static func pace_of(s: Dictionary, p: Dictionary, alpha: float) -> float:
+	if p.path.size()<2:return 0.
+	var here:=Residents.distance(s,p,alpha,Residents.PACE)
+	return absf(Residents.distance(s,p,1.,Residents.PACE)-p.position)*Way.link(p.path,clampi(floori(here),0,p.path.size()-2))*1.12
+
 static func character(p:Dictionary) -> int:
 	if p.duty!="flag" and (p.tool or p.role==Residents.Trades.WATER):
 		return role(p.kind,p.seat,team(p))
@@ -289,13 +306,7 @@ static func collect(on, items: Array) -> void:
 		var drift:=Vector2.ZERO
 		var key_id:int=-1-p.id if animal else p.id
 		if animal or p.get("duty")=="flag":
-			var pace:=0.
-			if walking:
-				var rate:=Residents.PACE
-				var here:=Residents.distance(s,p,alpha,rate)
-				var link:=Way.link(p.path,clampi(floori(here),0,p.path.size()-2))
-				pace=absf(Residents.distance(s,p,1.,rate)-p.position)*link*1.12
-			var drawn: Vector2=on.follow(key_id,loc,pace)
+			var drawn: Vector2=on.follow(key_id,loc,pace_of(s,p,alpha))
 			drift=loc-drawn
 			loc=drawn
 		var z:=loc.y+3.
@@ -309,6 +320,7 @@ static func collect(on, items: Array) -> void:
 				beat=-1
 			else:
 				beat=floori(u*8.)%8 if animal else Way.beat(p.path,u,false,cycle)
+			var behind:bool=(animal or p.get("duty")=="flag") and Way.inside(p.path,u,Way.rooms(s,p.path))
 			facing=Pen.Face.diagonal(stride) if animal else Brigade.facing(stride)
 			for i in [0,-1]:
 				var end: int=p.path[i]
@@ -327,6 +339,7 @@ static func collect(on, items: Array) -> void:
 						if Geometry2D.get_closest_point_to_segment(loc,deck[1],deck[2]).distance_to(loc)<6.:
 							z=maxf(z,pier.berth.y+8.)
 				else:Doors.open_gate(on,end,1.0-smoothstep(.18,.8,d))
+			if behind:continue
 			if not animal and p.duty=="shop" and s.sites.has(p.site) and loc==Lens.pos(p.site)+Doors.entry(s,p.site):
 				Doors.open_gate(on,p.site,1.)
 				continue
@@ -394,6 +407,10 @@ static func draw(on, item: Array) -> void:
 		if stage>=0:
 			Breaks.draw(on,s.culture,p.id,loc,dir==1,stage)
 			return
+	var low:=Freight.Haul.rising(s,p,on.fraction) if porter else 0
+	if low:
+		Freight.Porters.laden(on,s.culture,p.id%Pen.PORTERS.size(),dir,low,false,loc,Color.WHITE)
+		return
 	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	if p.has("rescued") or (p.tool and not porter and walking):
 		pose=Pen.Pose.LADEN

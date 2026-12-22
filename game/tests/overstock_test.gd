@@ -31,7 +31,10 @@ func tanned() -> void:
 		if b.output:
 			assert(sim.available(G.HOME,"leather")>=8)
 	print("Tannery  ·  ",s.made,"  sales  ",s.sites[exchange].output)
-	assert(s.sites[tannery].output>160 and s.sites[exchange].output>75)
+	# How much game there is depends on which trees bring out animals. The
+	# pair must keep up with it: every hide tanned, all but the reserve sold.
+	assert(s.made.hide>50 and s.sites[tannery].output>=2*s.made.hide-8,str(s.made))
+	assert(2*s.sites[exchange].output>=s.made.leather-24,str([s.made,s.sites[exchange].output]))
 
 func _init() -> void:
 	var sim:=Town.new()

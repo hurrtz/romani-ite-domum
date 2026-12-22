@@ -69,16 +69,15 @@ func run() -> void:
 		var p:Dictionary=s.carriers[index]
 		assert(sim.total_stock()==before)
 		assert(disk.valid({"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}))
-		if not p.has("staff"):
-			if p.runs:break
-			continue
+		if p.runs and (p.job>=0 or not p.has("staff")):break
+		if not p.has("staff"):continue
 		var store:=Store.new(s)
 		assert(store.count(next)==8)
 		var loading:bool=p.job>=0
 		var cell:=first if loading else next
 		if loading:
 			assert(p.job==a and p.extra==b)
-			if p.loaded and p.wait:
+			if p.loaded and p.wait>1:
 				assert(s.freight[b].slot==1 and store.waiting[first]==[b])
 				assert(Life.Haul.goods(s,p,true)=="")
 				if p.wait==2:
@@ -89,7 +88,7 @@ func run() -> void:
 					invalid=s.duplicate(true)
 					invalid.carriers[index].wait+=10
 					assert(not disk.Settlement.valid(invalid))
-			if p.loaded and not p.wait:assert(not store.waiting.has(first))
+			if p.loaded and p.wait<2:assert(not store.waiting.has(first))
 		else:
 			assert(s.freight[a].slot==6 and s.freight[b].slot==7)
 			assert(s.freight[b].runner==-1)
@@ -116,13 +115,13 @@ func run() -> void:
 			var label:=("pickup" if loading else "setting")+str(p.wait)
 			await frame(label)
 			# The beat for the second load: one more after the first lift,
-			# one more before the crew lets go.
-			if (p.wait==1 and p.loaded) if loading else p.wait==5:
+			# one more before the donkey turns round.
+			if p.wait==1:
 				seconds[cell]=true
 				await restore_shot(label,"reloaded"+label)
 				sim=game.sim
 				s=sim.s
 	# The Settlers II pace walks the donkey there faster: fewer frames.
-	assert(samples>=40 and checked and seconds.size()==2 and frames>200 and peak<5.,str([samples,checked,seconds,frames,peak]))
+	assert(samples>=25 and checked and seconds.size()==2 and frames>140 and peak<5.,str([samples,checked,seconds,frames,peak]))
 	print("PASS a double load lifted from and put down on one pile at each flag, last two places, exact restores, %d steps and %.2f px peak"%[frames,peak])
 	await finish()

@@ -104,14 +104,28 @@ func reversals() -> void:
 		for id in [3,-4]:
 			view.trail_step=1.
 			view.trail.clear()
-			view.follow(id,place,10.)
-			view.follow(id,place+next,10.)
+			view.drifts.clear()
+			var pace:float=next.length()
+			view.follow(id,place,pace)
+			view.follow(id,place+next,pace)
 			assert(view.heading(id,-next).dot(next)>0.)
-			view.follow(id,place-next,10.)
+			view.follow(id,place,pace)
 			assert(view.heading(id,next).dot(next)<0.)
 			view.trail_step=0.
-			view.follow(id,place,10.)
+			view.follow(id,place,pace)
 			assert(view.heading(id,next).dot(next)<0.)
+			# A new duty that begins behind them: they walk on at once, a
+			# little slower until both agree, and never turn back.
+			view.trail_step=.1
+			var from:Vector2=view.trail[id]
+			view.follow(id,place-next*.5,pace)
+			assert(view.trail[id].is_equal_approx(from))
+			for i in range(1,31):
+				view.follow(id,place+next*(-.5+.1*i),pace)
+				var step:float=(view.trail[id]-from).dot(next.normalized())
+				assert(step>=.099*pace*(1.-Life.CATCH_UP) and step<=.101*pace,str([i,step,pace]))
+				from=view.trail[id]
+			assert(from.is_equal_approx(place+next*2.5))
 	Life.Lens.turn=0
 	view.free()
 

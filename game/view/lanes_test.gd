@@ -49,7 +49,7 @@ func threshold(sim:Sim,culture:int) -> void:
 			var leaf:=Vector2i(G.HOME,Life.Doors.place(culture,kind).z)
 			for animal in [false,true]:
 				var p:={"line":path,"staff":[] if animal else [1],"mule":animal,"forward":true,
-					"job":-1,"receipt":{"tick":0,"mule":animal,"loads":[{"order":5,"good":"log"}]},"loaded":false,"wait":3,"velocity":0.,"position":1.}
+					"job":-1,"receipt":{"tick":0,"mule":animal,"loads":[{"order":5,"good":"log"}]},"loaded":false,"wait":1,"velocity":0.,"position":1.}
 				assert(Life.endpoint(p,sim,G.HOME,flag)==door)
 				sim.s.tick=0
 				p.velocity=1.
@@ -66,11 +66,11 @@ func threshold(sim:Sim,culture:int) -> void:
 					assert(foot.distance_to(to)<last.distance_to(to))
 					last=foot
 				assert(last.is_equal_approx(to))
-				p.velocity=0.
-				sim.s.tick=1
-				assert(Life.Haul.in_door(sim.s,p,.5))
-				sim.s.tick=3
-				assert(not Life.Haul.in_door(sim.s,p,.5))
+				# From a longer road the last part of the link is behind the door.
+				var road:={"line":[flag+1,flag],"trip":[flag+1,flag,G.HOME],"forward":true,"position":2.,"velocity":.3}
+				assert(Life.Haul.in_door(sim.s,road,1.) and Life.Errands.Way.room(sim.s,G.HOME,flag)>0.)
+				road.position=1.2
+				assert(not Life.Haul.in_door(sim.s,road,0.))
 
 func _init() -> void:
 	thresholds()
@@ -125,7 +125,7 @@ func race(single_hall:bool) -> void:
 			# overlap in projection only while a person is on the street.
 			if p.mule and not p.staff and Life.Haul.in_door(town.s,p,tick%17/17.):
 				var track:=Life.Haul.track(p)
-				var door:=Sim.Relay.FlagStore.target(track,p.forward if p.job<0 else not p.forward)
+				var door:int=track.back() if p.position*2.>track.size()-1 else track.front()
 				assert(stance.animal.distance_to(G.pos(door)+Life.Doors.entry(town.s,door))<5.)
 				continue
 			if indoors!=0:samples+=1
@@ -196,6 +196,7 @@ func race(single_hall:bool) -> void:
 	# pixel as the old 2:1 grid, so neighbouring streets sit closer in the
 	# picture. The crowd bounds allow a little of that, not all of it.
 	assert(unchanged>=samples and people>10000 and close*17<people and hidden*30<people,str([people,close,hidden]))
-	assert(participants>41000 and overlaps*12<participants)
+	# Carriers who turn round at once are out on the street for less long.
+	assert(participants>30000 and overlaps*12<participants)
 	assert(obscured*25<participants and through*50<participants and peak<=10)
 	print("PASS dense lanes over %d samples, %d close, %d obscured, %d laden teams" % [samples,close,hidden,teams])

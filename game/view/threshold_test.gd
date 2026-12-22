@@ -71,12 +71,12 @@ func run() -> void:
 				continue
 			assert(p.staff.size()==1)
 			var who:=Haul.inside(s,p,0.)
-			var types:=str(p.staff.size())+("-pack" if p.mule else "")+("-out" if p.loaded else "-in")
+			var leaving:bool=p.loaded and Haul.at_pickup(p)
+			var types:="1-out" if leaving else "1-in"
 			if who>=0:
-				assert(who==(p.staff.size()-1 if p.loaded else 0))
-				assert(not Haul.outside(s,p) and not Haul.outside(s,p,true))
+				assert(who==0 and not (leaving and (Haul.outside(s,p) or Haul.outside(s,p,true))))
 				var line:=Haul.track(p)
-				var door:=Haul.Relay.FlagStore.target(line,p.forward!=p.loaded)
+				var door:=Haul.Relay.FlagStore.target(line,p.forward!=leaving)
 				assert(s.sites.has(door) and s.sites[door].ready)
 				var place: Vector2=Life.stance(p,town,0).feet[who]
 				assert(place.distance_to(G.pos(door)+Door.entry(s,door))<18.,str([place,door,p]))
@@ -90,11 +90,17 @@ func run() -> void:
 						assert(not life.carriers.has(p.id))
 						assert(life.mules.has(p.id)==p.mule)
 					break
-			elif types in deliveries and p.staff.has(deliveries[types]) and not shot:
-				shot=types+"-back"
-				deliveries[types]=-1
-				game.center=thresholds[types]
-				if p.loaded:assert(Haul.outside(s,p)!="")
+			elif p.loaded and not leaving and p.staff[0]==deliveries.get("1-out",-1) and not shot:
+				shot="1-out-back"
+				deliveries["1-out"]=-1
+				game.center=thresholds["1-out"]
+				assert(Haul.outside(s,p)!="")
+		# Whoever delivered comes back out for the walk to the middle.
+		var visitor:int=deliveries.get("1-in",-1)
+		if visitor>=0 and s.people[visitor].phase=="post" and life.walkers.has(visitor) and not shot:
+			shot="1-in-back"
+			deliveries["1-in"]=-1
+			game.center=thresholds["1-in"]
 		if shot and not checked.has(shot):
 			checked[shot]=true
 			if shot not in deliveries:await frame(shot)

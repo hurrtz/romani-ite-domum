@@ -9,8 +9,11 @@ const Sections = preload("sections.gd")
 const Use=preload("road_use.gd")
 const Rerouting=preload("rerouting.gd")
 const SPEED := G.PACE
-const ASSEMBLE_TICKS := 4
-const RELEASE_TICKS := 4
+# Settlers II (nofCarrier::walked): whoever reaches a flag sets the good
+# down, takes the next one and turns round on the spot. The last step
+# in ends with the good on the pile; the tick after it belongs to the
+# next errand.
+const RELEASE_TICKS := 1
 const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
 	"furniture":2,"barrel":2,"glass":2,"clay":2,"sand":2,"malachite":2}
 
@@ -212,7 +215,7 @@ static func waiting(s:Dictionary,graph) -> Array:
 		else:ordinary.append(key)
 	return first+ordinary
 
-static func assign(town,occupied:Dictionary) -> void:
+static func assign(town) -> void:
 	var s: Dictionary=town.s
 	var graph=town.sections
 	var stores:=FlagStore.new(s)
@@ -258,7 +261,6 @@ static func assign(town,occupied:Dictionary) -> void:
 		if p.job == -1:
 			var start:int=q.path[q.cursor]
 			if handy.has(p.id) and start!=stood[p.id]:continue
-			if occupied.has(start):continue
 			if p.has("staff") or not Posts.join(town,p,q):
 				continue
 			p.job = key
@@ -266,8 +268,6 @@ static func assign(town,occupied:Dictionary) -> void:
 				if p.has("ordinary_next"):p.erase("ordinary_next")
 				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
-			if q.has("slot") and p.position==FlagStore.track(p).find(start):
-				occupied[start]=p.id
 		elif p.mule and FlagStore.manifest(p).size()<2*(1+p.get("train",[]).size()):
 			var first: Dictionary = s.freight[p.job]
 			# An animal already partway to its pickup must not take
@@ -359,58 +359,24 @@ static func receipt(s: Dictionary, p: Dictionary) -> Dictionary:
 static func stride(step:float,tempo:float) -> float:
 	return step*10./tempo
 
-# Only one worker bends over a flag's pile at once. A reservation
-# protects storage, while this short queue protects the hands using it.
-# Reconstruct it from existing journeys, including on the first tick
-# after loading a game. Nobody holds two places on adjacent flags.
-const APPROACH:=.42
-static func in_use(s:Dictionary) -> Dictionary:
-	var occupied:={}
-	for p in s.carriers:
-		if not p.has("staff"):continue
-		var line:=FlagStore.track(p)
-		var last:=float(line.size()-1)
-		var left:float=last-p.position if p.forward else p.position
-		if p.job<0:
-			if p.wait>=2 and p.has("receipt") and p.receipt.loads[0].has("berth"):
-				occupied[FlagStore.target(line,p.forward)]=p.id
-			continue
-		var q:Dictionary=s.freight[p.job]
-		if last-left<APPROACH and (q.has("lift") or q.has("slot")):
-			occupied[FlagStore.target(line,not p.forward)]=p.id
-		# Doorways have no ground pile. Incoming deliveries and outgoing
-		# collectors can pass through the same gate.
-		elif p.loaded and left<APPROACH and q.has("berth"):
-			occupied[FlagStore.target(line,p.forward)]=p.id
-	return occupied
-
-# No walk in from the verge when the next lift starts at the pile.
-static func setup_ticks(s:Dictionary,p:Dictionary) -> int:
-	if p.staff.size()==1 and s.people[p.staff[0]].has("turn"):return 1
-	return ASSEMBLE_TICKS
-
 # One pace from stop to stop. Paving, slopes, a mule and a good meal
 # set it for the whole stretch. A crew crosses each plot boundary
 # without losing the rest of the step.
-static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
+static func move_hand(town, p: Dictionary, step: float) -> void:
 	p.velocity = 0.0
+	if p.job < 0:
+		return
 	if p.wait > 0:
 		p.wait -= 1
-		if not p.wait and p.loaded and p.extra>=0:
+		if p.wait==1 and p.extra>=0:
+			# The other basket of an animal takes one more beat.
 			var orders:=FlagStore.manifest(p)
 			for i in range(1,orders.size(),2):
 				var second:Dictionary=town.s.freight[orders[i]]
 				if second.has("slot"):pickup(town.s,second)
-		if p.wait==0 and p.job<0 and p.has("staff"):
-			Posts.stand_down(town,p)
-			PackTrains.hitch(town.s,p)
-		return
-	if p.job < 0:
-		return
+		if p.wait:return
 	var s: Dictionary = town.s
 	var q: Dictionary = s.freight[p.job]
-	if not p.loaded and s.tick-p.called<setup_ticks(s,p):
-		return
 	var line:=FlagStore.track(p)
 	var end:=line.size()-1
 	var index: int = line.find(q.path[q.cursor])
@@ -420,13 +386,6 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	var backward: bool=not p.forward if p.loaded else index<p.position
 	var reach:=stride(pace,G.tempo(s,line,backward))
 	var start: float=p.position
-	if q.has("berth" if p.loaded else "slot"):
-		var to_end:bool=p.forward if p.loaded else not p.forward
-		var left:=end-start if to_end else start
-		if left<APPROACH+reach:
-			var flag:=FlagStore.target(line,to_end)
-			if occupied.has(flag) and occupied[flag]!=p.id:return
-			occupied[flag]=p.id
 	if not p.loaded:
 		p.position=G.cover(line,p.position,index,reach)[0]
 		p.velocity=p.position-start
@@ -441,7 +400,9 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 			var orders:=FlagStore.manifest(p)
 			for i in range(1,orders.size()):
 				if not gap or i%2==0:pickup(s,s.freight[orders[i]])
-		p.wait = maxi(1,hands(s,p))+gap
+		# The tick after the last step in lifts the good. Whoever already
+		# stands at the pile lifts it now.
+		p.wait = maxi(1,hands(s,p))+int(p.velocity!=0.)+gap
 		return
 	var target:=index
 	while reach>0.:
@@ -473,17 +434,27 @@ static func move_hand(town, p: Dictionary, step: float, occupied:={}) -> void:
 	p.wait = RELEASE_TICKS+unloading_gap(p.receipt)
 	Posts.turn(town,p)
 
+# Let go of what arrived with the last step, before the next loads are
+# handed out.
+static func release(town) -> void:
+	for p in town.s.carriers:
+		if p.job>=0 or p.wait<1:continue
+		p.wait-=1
+		if p.wait or not p.has("staff"):continue
+		Posts.stand_down(town,p)
+		PackTrains.hitch(town.s,p)
+
 static func walk(town, speed: float) -> void:
 	var s: Dictionary = town.s
 	if s.tick % 10 == 0:
 		harness(town)
-	var occupied:=in_use(s)
+	release(town)
 	Rerouting.refresh(town)
-	assign(town,occupied)
+	assign(town)
 	var released := false
 	for p in s.carriers:
 		if Posts.road(s,p) and not p.has("boat"):Use.observe(town,p)
-		move_hand(town,p,SPEED * speed * town.STEP,occupied)
+		move_hand(town,p,SPEED * speed * town.STEP)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true
 	if released and not s.fortified.is_empty():

@@ -72,6 +72,9 @@ func run() -> void:
 	# Follow the second pannier independently, then test both ways out.
 	sim.restore(unbroken)
 	var paired := false
+	# Enough at once for a widened road and full panniers.
+	sim.s.sites[a].stock.log+=24
+	for i in 24:sim.request(a,G.HOME,"log")
 	for tick in 4250:
 		sim.advance()
 		for p in sim.s.carriers:

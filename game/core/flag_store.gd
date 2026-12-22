@@ -11,6 +11,7 @@ const PLACES := CAPACITY+1
 # Both sets are projections of the waybills. There is no second inventory.
 var waiting := {}
 var arriving := {}
+var sites: Dictionary
 
 # Two baskets on each animal. Older single-mule saves already store
 # the first pair by name.
@@ -82,6 +83,7 @@ static func extend(lane: Dictionary, door: int) -> void:
 		lane.trip=[door]+lane.line
 
 func _init(s: Dictionary) -> void:
+	sites=s.sites
 	for key in s.freight:
 		var q: Dictionary=s.freight[key]
 		if grounded(s,q):
@@ -122,7 +124,7 @@ func room(s:Dictionary, cell:int, key:=-1, swap:=false) -> int:
 # another waits to go back with him? Count the wares: after an earlier swap
 # the ninth place may hold one while a lower place is free.
 func swap_open(cell:int, returning:Array) -> bool:
-	return not returning.is_empty() and count(cell)==CAPACITY
+	return not returning.is_empty() and count(cell)==CAPACITY and not leaving(cell)
 
 # Rebuild only missing promises after opening a previous island or
 # splitting an active section. Leave existing bookings at other flags.
@@ -136,6 +138,16 @@ func reconcile(s:Dictionary) -> void:
 
 func count(cell: int) -> int:
 	return waiting.get(cell,[]).size()+arriving.get(cell,[]).size()
+
+# Workers on the few steps from their door to this flag with a good.
+# They set out for a free place, so it is theirs until they get there.
+func leaving(cell: int, but:=-1) -> int:
+	var n:=0
+	for step in G.STEPS:
+		var b=sites.get(cell-step)
+		if cell-step==but or not b is Dictionary or b.get("facing",0)!=step or not b.has("errand"):continue
+		if b.errand.leg==0 and b.errand.step>0:n+=1
+	return n
 
 func valid(s: Dictionary) -> bool:
 	var taken:={}
@@ -173,8 +185,9 @@ func valid(s: Dictionary) -> bool:
 				return false
 	return true
 
-func open(s: Dictionary, dest: int, key: int) -> bool:
-	var n:=count(dest)
+# `door`: the building whose own worker asks for the place.
+func open(s: Dictionary, dest: int, key: int, door:=-1) -> bool:
+	var n:=count(dest)+leaving(dest,door)
 	if n>=CAPACITY: return false
 	if n<CAPACITY-1: return true
 	# Do not fill the last gap in a ring of mutually blocked stops.

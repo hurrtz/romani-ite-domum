@@ -221,7 +221,7 @@ static func settle(town, calls: Dictionary) -> void:
 			if path.size()<2:
 				depart(town,lane,id)
 				continue
-			Residents.leave(s,person,"post",path)
+			stroll(s,lane,person,path)
 			person.site=want
 		if lane.has("pack") and not lane.has("staff") and not lane.need:
 			for id in PackTrains.assigned(lane):
@@ -231,7 +231,7 @@ static func settle(town, calls: Dictionary) -> void:
 					lane.mule=false
 					lane.erase("hitched")
 					lane.erase("harness")
-				Residents.leave(s,animal,"post",way(lane,animal.site,home))
+				stroll(s,lane,animal,way(lane,animal.site,home))
 				animal.site=home
 
 static func join(town, p: Dictionary, q: Dictionary) -> bool:
@@ -248,18 +248,27 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 				free=near
 				cell=stop
 				break
+	# Settlers II: a carrier on the way back to the middle takes the next
+	# load from where they are (nofCarrier::addWareJob).
+	var spot:=-1.
+	if not p.mule and free.is_empty() and p.crew.size()==1:
+		spot=underway(s,lane,s.people[p.crew[0]])
+		if spot>=0.:free=[p.crew[0]]
 	if free.size()<n:
 		return false
 	if p.mule:
 		var pack: Dictionary=s.mules[p.pack]
 		if pack.phase!="ready":
-			return false
+			spot=underway(s,lane,pack)
+			if spot<0. or p.has("spares"):return false
+			halt(s,pack)
 		PackTrains.start_trip(s,p)
 	p.forward=town.Relay.forward(q,p.line)
 	p.staff=free.slice(0,n)
 	p.post=base(s,p,q)
 	for i in n:
 		var member: Dictionary=s.people[p.staff[i]]
+		if spot>=0.:halt(s,member)
 		member.phase="carry"
 		member.site=p.post
 		member.last_lane=p.badge
@@ -273,8 +282,39 @@ static func join(town, p: Dictionary, q: Dictionary) -> bool:
 	p.position=float(path.find(cell))
 	if n==1 and p.crew.size()==1 and cell==p.post and not s.people[p.staff[0]].has("turn"):
 		p.position=path.find(p.line.front())+middle(p.line)
+	if spot>=0.:p.position=path.find(p.line.front())+spot
 	p.velocity=0.0
 	return true
+
+# How far along the road somebody has come on the way back to its middle,
+# counted in plots from its first flag, or -1 for anybody else. Whoever
+# delivered at a door is on the road again from its flag onwards.
+static func underway(s: Dictionary, lane: Dictionary, person: Dictionary) -> float:
+	if person.phase!="post" or person.path.is_empty() or not road(s,lane) or person.site!=station(lane):return -1.
+	var first:=0
+	while first<person.path.size() and not lane.line.has(person.path[first]):first+=1
+	var left:int=person.path.size()-1-first
+	if left<1 or person.position<first:return -1.
+	return lerpf(lane.line.find(person.path[first]),middle(lane.line),(person.position-first)/left)
+
+# The middle of a road lies between two plots as often as on one. Whoever
+# walks to it or away from it covers that half link at the same pace.
+static func stroll(s: Dictionary, lane: Dictionary, person: Dictionary, path: Array) -> void:
+	Residents.leave(s,person,"post",path)
+	var home:=station(lane)
+	if lane.crew.size()>1 or path.size()<2 or home not in [path.front(),path.back()]:return
+	var here:int=lane.line.find(home)
+	var beside:int=lane.line.find(path[1] if path.front()==home else path[-2])
+	if beside<0:return
+	var links:=path.size()-1.
+	person.pace*=(links+(middle(lane.line)-here)*signf(here-beside))/links
+
+static func halt(s: Dictionary, person: Dictionary) -> void:
+	person.phase="ready"
+	person.path=[]
+	person.position=0.
+	person.since=s.tick
+	person.erase("turn")
 
 # A newly planted flag may cut an empty approach in half. Leave the
 # consignment in its place and walk the actual steps back to the post.
@@ -389,7 +429,7 @@ static func stand_down(town, p: Dictionary) -> void:
 	for member in team:
 		member.site=goal
 		if path.size()>1:
-			Residents.leave(s,member,"post",path)
+			stroll(s,p,member,path)
 		else:
 			member.phase="ready"
 			member.since=s.tick

@@ -57,12 +57,12 @@ func run() -> void:
 	game.set_speed(0)
 	var steps:={}
 	var last:=[]
+	var before:=""
 	var peak:=0.
 	for i in 95:
 		Crews.move(sim)
-		if not road.has("staff"):
-			if road.runs:break
-			continue
+		if road.runs and (road.job>=0 or not road.has("staff")):break
+		if not road.has("staff"):continue
 		var stage:="approach"
 		if road.job<0:stage="arrival"
 		elif road.loaded:
@@ -73,7 +73,9 @@ func run() -> void:
 			var pose:=Life.stance(road,sim,j/12.)
 			# Settlers II: one donkey carries on its own, no train behind it.
 			assert(pose.train.is_empty() and pose.animal.is_finite(),str([stage,pose]))
-			if last:peak=maxf(peak,last[0].distance_to(pose.animal))
+			# The view evens out the step from one duty to the next.
+			if last and before==stage:peak=maxf(peak,last[0].distance_to(pose.animal))
+			before=stage
 			last=[pose.animal]
 		if stage=="crossing":
 			for second in [false,true]:

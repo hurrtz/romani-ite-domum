@@ -632,8 +632,8 @@ func outgoing(cell:int,good:String) -> Dictionary:
 	for key in s.freight:
 		var q:Dictionary=s.freight[key]
 		if q.from!=cell or q.good!=good or q.aboard or q.runner>=0 or q.cursor!=0 or q.path.size()<3 or q.path[1]!=flag:continue
-		return {"key":key} if stores.open(s,flag,key) else {}
-	if available(cell,good)<=0 or stores.count(flag)>=Relay.FlagStore.CAPACITY:return {}
+		return {"key":key} if stores.open(s,flag,key,cell) else {}
+	if available(cell,good)<=0 or stores.count(flag)+stores.leaving(flag,cell)>=Relay.FlagStore.CAPACITY:return {}
 	var dst:=client_for(cell,good)
 	if dst<0:return {}
 	var trip:Array=shipment(cell,dst).path
@@ -643,7 +643,7 @@ func outgoing(cell:int,good:String) -> Dictionary:
 	var order:={"path":trip, "from":cell, "to":dst, "cursor":0,
 		"good":good, "aboard":true, "runner":-1}
 	s.freight[s.serial]=order
-	var room:bool=stores.open(s,flag,s.serial)
+	var room:bool=stores.open(s,flag,s.serial,cell)
 	s.freight.erase(s.serial)
 	return {"order":order} if room else {}
 
