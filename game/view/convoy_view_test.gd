@@ -20,18 +20,17 @@ func setup(town) -> Dictionary:
 	for b in s.sites.values():b.paused=true
 	s.sites[source].stock.grain=8
 	s.sites[G.HOME].stock.mule=3
-	s.sites[G.HOME].stock.harness=2
 	town.reindex()
 	var lane:Dictionary=s.carriers[town.sections.owner[G.edge(first,first+1)]]
 	assert(lane.line.front()==first and lane.line.back()==next)
 	assert(Trains.capacity(s,lane)==0 and Trains.limit(town,lane.id,1)!="")
+	# Settlers II: one donkey on a widened road, also once it is paved.
 	for i in 4:
 		for tick in town.Relay.Use.WINDOW:town.Relay.Use.sample(town,lane,true)
-		var stage:=1 if i<3 else 3
-		assert(Trains.capacity(s,lane)==stage)
-		if stage==1:assert(Trains.limit(town,lane.id,2)!="" and not s.paving)
-	assert(Trains.limit(town,lane.id,3)=="")
-	assert(Trains.assigned(lane).size()==3)
+		assert(Trains.capacity(s,lane)==1 and Trains.limit(town,lane.id,2)!="")
+		assert(s.paving.is_empty()==(i<3))
+	assert(Trains.limit(town,lane.id,1)=="")
+	assert(Trains.assigned(lane).size()==1)
 	for id in Trains.assigned(lane):
 		var animal:Dictionary=s.mules[id]
 		assert(animal.phase=="out" and animal.path.front()==G.HOME and animal.path.back()==town.Posts.station(lane))
@@ -72,17 +71,16 @@ func run() -> void:
 			else:stage="leaving"
 		for j in 12:
 			var pose:=Life.stance(road,sim,j/12.)
-			assert(pose.train.size()==2 and pose.train[0].distance_to(pose.train[1])>13.)
-			if last:
-				for k in 2:peak=maxf(peak,last[k].distance_to(pose.train[k]))
-			last=pose.train
+			# Settlers II: one donkey carries on its own, no train behind it.
+			assert(pose.train.is_empty() and pose.animal.is_finite(),str([stage,pose]))
+			if last:peak=maxf(peak,last[0].distance_to(pose.animal))
+			last=[pose.animal]
 		if stage=="crossing":
-			for rank in 3:
-				for second in [false,true]:
-					assert(Life.Haul.goods(sim.s,road,second,rank)=="grain")
+			for second in [false,true]:
+				assert(Life.Haul.goods(sim.s,road,second,0)=="grain")
 		if not steps.has(stage):
 			steps[stage]=true
 			await frame(stage)
 	assert(steps.size()==5 and peak<5.,str([steps,peak]))
-	print("PASS three visible donkeys and six panniers, five stages, %.2f px peak at 120 Hz"%peak)
+	print("PASS one visible donkey and two panniers, five stages, %.2f px peak at 120 Hz"%peak)
 	await finish()
