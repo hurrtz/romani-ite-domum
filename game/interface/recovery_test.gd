@@ -84,7 +84,8 @@ func run() -> void:
 	legacy(sim,cell,plot.cell)
 	var id:int=s.mission.scout
 	var person:Dictionary=s.people[id]
-	assert(person.phase=="fetch" and person.path.front()==person.home and person.path.back()==G.HOME)
+	# A Hall helper collects a new bow from the Hall stock.
+	assert(person.phase=="collect" and person.home==G.HOME)
 	for i in 180:
 		sim.advance()
 		if person.phase=="out" and person.position>.3:break
@@ -93,7 +94,8 @@ func run() -> void:
 	for i in 360:
 		sim.advance()
 		if person.phase=="idle":break
-	assert(person.phase=="idle" and s.equipment.bow==bows and not person.tool)
+	# Tools are used up: the scout keeps his trade and his bow.
+	assert(person.phase=="idle" and s.equipment.bow==bows-1 and person.tool=="bow" and person.trade=="Scout")
 	legacy(sim,cell,plot.cell)
 	id=s.mission.scout
 	person=s.people[id]
@@ -127,8 +129,9 @@ func run() -> void:
 			await frame("delivery")
 			assert(Visits.point(m,0.,s)==game.world.life.Errands.locate(s,person,0.))
 	assert(copy and phases.size()==4 and s.mission.is_empty())
-	assert(person.phase=="back" and not person.tool and person.path.front()==G.HOME and person.path.back()==person.home)
-	assert(s.equipment.bow==bows and sim.relics.has(Atlas.MOVEMENT))
+	# The scout lives in the Hall and keeps his bow: tools are used up.
+	assert(person.home==G.HOME and person.tool=="bow" and person.trade=="Scout")
+	assert(s.equipment.bow==bows-1 and sim.relics.has(Atlas.MOVEMENT))
 	assert(sim.amount(G.HOME,"ration")==before+2 and s.landmarks[cell].hall==G.HOME)
 	for i in 200:sim.advance()
 	assert(person.phase=="idle" and disk.valid(record(s)))
