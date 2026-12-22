@@ -2,6 +2,9 @@ extends SceneTree
 
 const G=preload("grid.gd")
 const Rerouting=preload("rerouting.gd")
+const Sim=preload("voyage.gd")
+const Transport=preload("../storage/transport.gd")
+const Modest=preload("../tests/modest.gd")
 
 class FakeSections:
 	var lines:=[]
@@ -54,5 +57,49 @@ func _init() -> void:
 	assert(Rerouting.route(town,a,d,{})==[a,a+1,b,b+1,d])
 	# No connection, no route.
 	assert(Rerouting.route(town,a,a+7*G.SIDE,{}).is_empty())
-	print("PASS rerouting")
+	detour()
+	print("PASS rerouting, also in the moment a road disappears")
 	quit()
+
+# Cut a road while a ware bound for it lies at a flag with another way out.
+# The game can be paused and saved right then, so the waybill must not name
+# the missing road until the next tick.
+func detour() -> void:
+	var sim:=Sim.new()
+	sim.begin(144,"shore")
+	Modest.shrink(sim,true)
+	var s:=sim.s
+	for b in s.sites.values():b.paused=true
+	var hut:=G.at(-5,0)
+	var far:=G.at(-5,1)
+	var middle:=G.at(-3,1)
+	var hall:=G.at(0,1)
+	assert(sim.pave(hall,far)=="" and sim.add_flag(middle)=="")
+	# A second way round, by the first flag south of the road that allows it.
+	var around:=-1
+	for cell in G.near(G.at(-2,3),3.):
+		if cell in s.roads or sim.flag_issue(cell)!="":continue
+		if sim.pave(middle,cell)!="":continue
+		if sim.pave(cell,hall)=="":
+			around=cell
+			break
+		assert(sim.remove_road(cell,true)=="")
+	assert(around>=0)
+	sim.put(hut,"lodge",true)
+	s.sites[hut].paused=true
+	s.sites[hut].stock={"log":1}
+	sim.reindex()
+	sim.request(hut,G.HOME,"log")
+	var ware:Dictionary=s.freight.values().front()
+	for tick in 2000:
+		sim.advance()
+		if ware.has("slot") and ware.runner<0 and ware.path[ware.cursor]==middle:break
+	assert(ware.has("slot") and ware.path[ware.cursor]==middle)
+	var next:int=ware.path[ware.cursor+1]
+	var why:=sim.remove_road(next if next!=around else G.at(-1,1),true)
+	assert(why=="",why)
+	assert(not ware.has("reroute") and Transport.valid(s))
+	for tick in 1500:
+		sim.advance()
+		assert(Transport.valid(s))
+	assert(s.freight.is_empty())
