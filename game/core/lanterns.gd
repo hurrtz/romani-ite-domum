@@ -13,7 +13,7 @@ const PORTS := [
 		"settings":{"size":1,"resources":1,"supplies":1}, "sign":"light", "gift":{},
 		"writer":"Livia, keeper of the light",
 		"letter":"The winter fog took our trading ships past the bay three times. Last night the pilots left a lantern in my window. They want one big enough to see from the open sea.",
-		"arrival":"You have nine buildings and 34 residents. Follow the charter to raise the light.",
+		"arrival":"The first workshops stand around a well-stocked Hall. Follow the charter to raise the light.",
 		"ending":"The first ship to see the light rang its bell twice. A boat from Juniper Reach answered. Her crew brought us a letter sealed with pine resin.",
 		"keepsake":"Keeper’s lantern",
 		"goals":[
@@ -28,12 +28,12 @@ const PORTS := [
 		"settings":{"landscape":1,"size":0,"resources":2,"supplies":1}, "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"I marked the stumps where my grandfather cut the first jetty. If our children are to rebuild it, we must plant today. And before the crossings freeze, our neighbours need food and dry boots.",
-		"arrival":"A founding home, the Hall, three logs and two loaves. The forester and woodcutters need no materials.",
+		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through.",
 		"ending":"The salting shed smells of the sea. The last sapling is in. Our boots are bound for Ember Bank, where the old road has fallen silent.",
 		"keepsake":"Juniper sprig",
 		"goals":[
 			["board",6,"Saw planks","board","track","Begin with woodcutters, stonecutters and a forester near the timber. Build a sawmill once the stone starts coming in."],
-			["plant",5,"Plant saplings","sapling","forester","A forester plants saplings on free ground. Choose Plant a grove at the hut to mark extra plots."],
+			["plant",5,"Plant saplings","sapling","forester","A forester plants saplings on free ground around the hut. Leave some meadow open nearby."],
 			["meat",5,"Bring meat home","meat","hunter","Place a hunter’s hut within reach of game. Each return supplies meat and one hide."],
 			["leather",4,"Tan the hides","leather","tanner","Dig a well and build a tannery. Each batch turns a hide and a bucket of water into two pieces of leather."],
 			["cured",6,"Salt meat for the crossing","cured","curer","Build salt pans on a free stretch of coast. A salting house packs three portions from one salt and one meat."]
