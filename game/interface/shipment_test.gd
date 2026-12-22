@@ -4,7 +4,6 @@ func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"shore")
-	sim.s.sites[sim.of_kind("terrace")].paused=true
 	# Roads start at a flag and flags keep one point apart, so the street
 	# runs four edges west to the lodge flag and the split lands halfway.
 	var a := G.at(-4,0)

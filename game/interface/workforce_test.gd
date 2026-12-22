@@ -20,9 +20,8 @@ func read_only(site:int) -> void:
 func construction() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",3)
-	sim.s.sites[sim.of_kind("terrace")].paused=true
-	# Military buildings stand four hops from the Hall.
-	var cell:=G.at(4,2)
+	# The nearest citadel plot stands five hops from the Hall.
+	var cell:=G.at(5,2)
 	assert(sim.build(cell,"citadel")=="")
 	var b:Dictionary=sim.s.sites[cell]
 	b.stock=sim.Book.COST.citadel.duplicate()
@@ -75,7 +74,6 @@ func construction() -> void:
 func shift() -> void:
 	var sim=game.Sim.new()
 	sim.begin(144,"shore",1)
-	sim.s.sites[sim.of_kind("terrace")].paused=true
 	var cell:=G.at(1,2)
 	assert(sim.build(cell,"brew")=="")
 	var b:Dictionary=sim.s.sites[cell]
