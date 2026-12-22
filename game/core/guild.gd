@@ -11,6 +11,10 @@ func begin(world_seed: int, culture := 0, options := Options.STANDARD, original:
 func choose() -> String:
 	if s.ribbon:
 		return ""
+	# The beacon ends the race. It comes before rebuilding a hut that was
+	# pulled down to make room for it.
+	if s.orders >= 3 and count("loom",false) and count("light",false) == 0:
+		return "light"
 	if count("lodge",false)==0:
 		return "lodge"
 	if count("quarry",false)==0:
@@ -31,13 +35,13 @@ func choose() -> String:
 		return "wharf"
 	if count("fold",false) < 1:
 		return "fold"
+	# The loom needs a medium plot. The well fits anywhere, so it comes
+	# after the loom and never takes the last one on a small island.
+	if count("loom",false) < 1:
+		return "loom"
 	# The charter's third milestone draws water.
 	if count("well",false) < 1:
 		return "well"
-	if count("loom",false) < 1:
-		return "loom"
-	if s.orders >= 3 and count("light",false) == 0:
-		return "light"
 	return ""
 
 # Keep a shared quay flag between two coastal workshops. A settlement
@@ -157,14 +161,16 @@ func advance() -> void:
 		var port:=quay()
 		var dock:bool=port and plot in port.slice(1) and kind in ["wharf","light"]
 		build(plot,kind,true,port[0]-plot if dock else Entrances.AUTO)
-	elif count("post",false)+count("picket",false) < 9:
-		expand(kind)
+	elif count("post",false)+count("picket",false) < 9 and expand(kind):
+		pass
+	elif kind=="light":
+		make_room(kind)
 
 # Under Settlers II rules a cramped claim has no room for workshops.
 # Push the border out where it gains the most open land, or the most
 # shore for a coastal workshop: a post where a plot allows, else
 # a picket, on a short road.
-func expand(wanted:String) -> void:
+func expand(wanted:String) -> bool:
 	var coastal := shore_kind(wanted)
 	var best := INF
 	var choice := -1
@@ -187,5 +193,26 @@ func expand(wanted:String) -> void:
 				choice = cell
 				kind = option
 			break
-	if choice >= 0:
-		build(choice,kind)
+	return choice >= 0 and build(choice,kind)==""
+
+# A small island can fill up to its shores. Like a player, pull down one
+# hut when that frees a plot and everything the new building needs is in
+# store. The huts whose goods matter least by then come first.
+func make_room(wanted:String) -> void:
+	for good in Book.COST[wanted]:
+		if available(G.HOME,good)<Book.COST[wanted][good]:return
+	for b in s.sites.values():
+		if b.closing:return
+	for spare in ["well","forester","quarry","lodge","pier","fold","farm","mill","oven","saw"]:
+		var cell:=of_kind(spare)
+		if cell<0 or retirement_problem(cell):continue
+		var trial=get_script().new()
+		trial.s=s.duplicate(true)
+		trial.reindex()
+		if trial.retire(cell):continue
+		trial.s.sites.erase(cell)
+		trial.s.erase("burns")
+		trial.reindex()
+		if trial.location(wanted)>=0:
+			retire(cell)
+			return
