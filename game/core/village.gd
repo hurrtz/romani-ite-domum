@@ -256,8 +256,9 @@ func reindex() -> void:
 # Cutting, planting and quarrying change which plots and footpaths
 # are available without breaking up any of the existing road crews.
 func refresh_land() -> void:
+	# A road, a site or a sown field covers the clearing.
 	for plot in s.stumps.keys():
-		if s.roads.has(plot) or s.sites.has(plot):s.stumps.erase(plot)
+		if s.roads.has(plot) or s.sites.has(plot) or s.land.get(plot)!="":s.stumps.erase(plot)
 	footpaths.clear()
 	open_land = {}
 	footprints=Lots.footprints(s)

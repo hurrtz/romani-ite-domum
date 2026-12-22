@@ -6,12 +6,17 @@ const Labels=preload("site_labels.gd")
 
 func run() -> void:
 	start()
-	var site:=G.at(4,6)
 	assert(Pen.Measurements.CIVIC.size()==Book.CIVIC.size())
 	for kind in Book.CIVIC:
 		var culture:int=Book.CIVIC[kind].shore
 		var town=game.Sim.new()
 		town.begin(144,"village",culture)
+		# The legal plot facing east nearest the old south-eastern address.
+		var site:=-1
+		for cell in town.open_land:
+			if town.can_build(cell,kind,false,1)!="":continue
+			if site<0 or G.distance(cell,G.at(4,6))<G.distance(site,G.at(4,6)):site=cell
+		assert(site>=0,kind)
 		game.replace_game(town,G.pos(site)-Vector2(0,51),2.75)
 		game.set_speed(0)
 		game.act("palette/Civic")
@@ -30,7 +35,10 @@ func run() -> void:
 		game.act("orient/1")
 		game.world_click(site,false)
 		assert(town.s.sites[site].kind==kind and not town.connected(site))
-		assert(town.pave(town.front(site),G.at(2,3))=="")
+		# Join its flag to the nearest street flag that a road can reach.
+		var flags:Array=town.s.markers.keys().filter(func(m):return m!=town.front(site))
+		flags.sort_custom(func(a,b):return G.distance(a,site)<G.distance(b,site))
+		assert(flags.any(func(m):return town.pave(town.front(site),m)==""))
 		# The matching simulation trial covers the complete work clock.
 		town.put(site,kind,true,true,1)
 		town.reindex()

@@ -17,6 +17,10 @@ func run() -> void:
 	var b:Dictionary=s.sites[post]
 	for i in 420:sim.advance()
 	assert(not s.has("raid") and sim.on_watch(post)==1)
+	# Settlers II claims count from the first soldier, and the claim near
+	# the camp falls with the citadel. Stand an empty fort within reach of
+	# the camp while the citadel still holds the land; it is manned later.
+	var other:=place(sim,camp,"fort",0)
 	var land:int=sim.territory.size()
 	var id:int=Watch.roster(s,post)[0].id
 	s.landmarks[camp].defence=14
@@ -70,13 +74,12 @@ func run() -> void:
 		sim.advance()
 		if not veteran.path:break
 	assert(veteran.path.is_empty() and veteran in Watch.roster(s,G.HOME))
-	# Military buildings keep four hops apart, so the nearest fort plot lies
-	# 8.7 from the camp: it needs a full crew of four to reach it. An allied
-	# volunteer fills the fourth bed.
+	# Man the fort; an allied volunteer fills the fourth bed.
 	Watch.recruit(s,G.HOME,[],1)
-	var other:=place(sim,camp,"fort",4)
+	s.sites[other].beds=4
 	for i in 500:sim.advance()
-	assert(Party.begin(sim,camp,other,"offer")=="")
+	var why:String=Party.begin(sim,camp,other,"offer")
+	assert(why=="",why)
 	sim.receive(s.sites[other],Party.supplies(s,other))
 	for i in 1200:
 		sim.advance()

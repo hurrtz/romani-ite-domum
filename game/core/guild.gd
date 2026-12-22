@@ -25,6 +25,9 @@ func choose() -> String:
 		return "mill"
 	if count("oven",false) < 1:
 		return "oven"
+	# The charter's third milestone draws water.
+	if count("well",false) < 1:
+		return "well"
 	if count("pier",false)==0:
 		return "pier"
 	if count("wharf",false) < 1:

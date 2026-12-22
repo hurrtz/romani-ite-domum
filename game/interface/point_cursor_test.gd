@@ -47,14 +47,28 @@ func run() -> void:
 	sim.begin_free(144,"shore")
 	var s:Dictionary=sim.s
 	projections(s)
-	var site:=G.at(-2,1)
-	var stone:=G.at(0,-3)
 	var flag:int=sim.front(G.HOME)
 	var before:=hash(s)
+	# Under the Settlers II site rules pick the nearest building plot, the
+	# nearest flag-only point and the nearest point that takes neither.
+	var site:=-1
+	var stone:=-1
+	var closed:=-1
+	var around:Array=G.near(G.HOME,7)
+	around.sort_custom(func(a,b):return G.distance(a)<G.distance(b) or (G.distance(a)==G.distance(b) and a<b))
+	for cell in around:
+		var tip:=Cursor.hint(game,cell)
+		if not tip or tip.has("icon"):continue
+		if tip.get("blocked",false):
+			if closed<0:closed=cell
+		elif tip.get("ceiling",0)>0 and tip.flag:
+			if site<0:site=cell
+		elif tip.flag and stone<0:stone=cell
+	assert(site>=0 and stone>=0 and closed>=0)
 	var open:=Cursor.hint(game,site)
 	assert(open.ceiling==sim.capacity(site) and open.ceiling>0 and open.flag)
 	assert(not Cursor.hint(game,stone).ceiling and Cursor.hint(game,stone).flag)
-	assert(Cursor.hint(game,G.at(0,-5)).blocked)
+	assert(Cursor.hint(game,closed).blocked)
 	assert(Cursor.hint(game,flag).icon=="road")
 	assert(not Cursor.hint(game,G.HOME))
 	assert(not Cursor.hint(game,G.at(21,-12)))
@@ -67,7 +81,7 @@ func run() -> void:
 	game.tool="remove"
 	assert(Cursor.hint(game,G.HOME).blocked and not Cursor.hint(game,flag).blocked)
 	game.tool="build"
-	game.kind="house"
+	game.kind="well"
 	for step in G.FAN:
 		game.facing=step
 		for cell in [site,stone,flag,G.HOME]:

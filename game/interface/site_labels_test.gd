@@ -24,7 +24,7 @@ func run() -> void:
 	await frame("labels")
 	assert(hash(town.s)==original)
 	# The nearest plot where a saw fits with its door to the south.
-	var saw:=G.at(4,2)
+	var saw:=G.at(-2,2)
 	assert(town.build(saw,"saw",false,G.SIDE)=="")
 	assert(Labels.detail(town,saw)=="Needs a road")
 	assert(town.pave(saw,G.HOME)=="")

@@ -10,13 +10,13 @@ func tanned() -> void:
 	# All sales start and end at the Hall. No building may stand beside it
 	# now, so the exchange shares the Hall's own flag from (1, 2), and the
 	# pair need not queue behind water on the eastern street.
-	Layout.develop(sim,[[-2,3,"hunter"],[0,4,"house"],[-1,-2,"house"],[2,5,"house"],[-2,-1,"well"],[4,2,"tanner"],[1,2,"stall",-G.SIDE-1]])
+	Layout.develop(sim,[[-2,3,"hunter"],[-2,-1,"well"],[4,2,"tanner"],[1,2,"stall",-G.SIDE-1]])
 	assert(sim.front(sim.of_kind("stall"))==sim.front(G.HOME))
 	var exchange:=sim.of_kind("stall")
 	var tannery:=sim.of_kind("tanner")
 	var s:=sim.s
 	var start:int=sim.total_stock().grain
-	# A busy single entrance serves the households, tanner and stall.
+	# A busy single entrance serves the tanner and stall.
 	for tick in 34000:
 		sim.advance()
 		if tick%30:continue
@@ -32,18 +32,18 @@ func tanned() -> void:
 			assert(sim.available(G.HOME,"leather")>=8)
 	print("Tannery  ·  ",s.made,"  sales  ",s.sites[exchange].output)
 	assert(s.sites[tannery].output>160 and s.sites[exchange].output>75)
-	assert(s.made.meat-sim.total_stock().meat>90)
 
 func _init() -> void:
 	var sim:=Town.new()
 	sim.begin(144,"village")
-	Layout.develop(sim,[[-2,2,"hunter"],[0,2,"house"],[0,4,"house"],[2,2,"house"]])
+	# Settlers II has no homes and nobody eats: the meat stays in stock.
+	Layout.develop(sim,[[-2,2,"hunter"]])
 	var hut:=sim.of_kind("hunter")
 	var before:=0
 	var stall:=G.at(2,0)
 	var grain:=0
 	# Allow the carrier to walk both legs of each sale at the new pace.
-	for tick in 24000:
+	for tick in 32000:
 		sim.advance()
 		if tick%30:continue
 		if not before:
@@ -65,15 +65,15 @@ func _init() -> void:
 		assert(stock.hide+b.output*2==sim.s.made.hide)
 		assert(stock.grain==grain+b.output+sim.s.made.get("grain",0))
 		assert(sim.available(G.HOME,"hide")>=16)
-		assert(sim.s.made.meat-stock.meat<=sim.s.eaten)
+		assert(stock.meat==sim.s.made.meat)
 	assert(before>=45)
 	var sold: Dictionary=sim.s.sites[stall]
-	assert(sim.s.made.hide>before+30 and sim.s.made.meat-sim.total_stock().meat>90,str([before,sim.s.made,sim.total_stock().meat,sim.s.eaten]))
+	assert(sim.s.made.hide>before+30,str([before,sim.s.made]))
 	# The Settlers II hunter needs longer for the first 45 hides, which
 	# leaves the stall a little less time.
 	assert(sold.output>=20,str([sold.output,before,sim.s.made.hide,sim.amount(G.HOME,"hide")]))
-	print("%d hunts, %d portions eaten, %d hides sold above reserve, %d grain received"%[
-		sim.s.made.hide,sim.s.made.meat-sim.total_stock().meat,sold.output*2,sold.output])
+	print("%d hunts, %d hides sold above reserve, %d grain received"%[
+		sim.s.made.hide,sold.output*2,sold.output])
 	tanned()
-	print("PASS real hunting, meals and sales of raw and tanned hides with every piece accounted for")
+	print("PASS real hunting and sales of raw and tanned hides with every piece accounted for")
 	quit()

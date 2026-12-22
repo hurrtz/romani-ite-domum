@@ -6,7 +6,6 @@ func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"shore")
-	sim.s.sites[sim.of_kind("terrace")].paused=true
 	var source := G.at(-3,0)
 	# Roads start at a flag; the lodge door gets its own flag first.
 	assert(sim.add_flag(G.at(-3,1))=="")

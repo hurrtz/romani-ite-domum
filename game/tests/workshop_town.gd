@@ -4,14 +4,15 @@ const Shift=preload("shift.gd")
 const G = preload("../core/grid.gd")
 # An ordinary starter layout. Use the same construction commands as a player,
 # including spurs to the main street. The two coasts stay open for the charter.
+# Settlers II has no homes: everybody lives in the Hall, so the layout's
+# former courts and terraces are gone.
 const ORDERS := [
-	[-5,-3,"court"], [-6,0,"court"],
 	[-2,2,"saw"], [0,2,"mill"], [0,4,"oven"], [2,0,"well"],
 	[2,2,"brew"], [3,2,"ranch"], [-2,0,"tanner"], [-5,3,"apiary"],
 	[-3,-4,"mine"], [-6,-2,"pan"], [0,-1,"kiln"], [0,-2,"foundry"],
 	[-3,-3,"smith"], [-2,-1,"mint"], [4,-2,"pantry"],
 	[-1,4,"fold"], [-1,-3,"loom"], [-6,-1,"inn"], [1,4,"stable"],
-	[4,-3,"market"], [0,5,"court"], [-3,2,"court"]
+	[4,-3,"market"]
 ]
 
 static func plan(town) -> void:
@@ -131,7 +132,12 @@ static func claim(town, target: int) -> bool:
 	b.priority=true
 	var ok:=Shift.until(town,func():return b.ready and not town.Garrison.roster(town.s,site).is_empty(),6000)
 	b.priority=false
-	if ok and b.beds>1:assert(town.Garrison.set_staff(town,site,1)=="")
+	if ok and b.beds>1:
+		# The other guards of a post are still marching in. Send them home
+		# once they arrive: the first soldier already claims the whole radius.
+		Shift.until(town,func():return town.Garrison.staffing_problem(town,site,1)=="",1200)
+		var why:String=town.Garrison.set_staff(town,site,1)
+		assert(why=="",why)
 	return ok
 
 static func develop(town, lots: Array) -> void:
@@ -176,12 +182,12 @@ static func tools(town, _guards:=4, sampled:=false) -> void:
 			s.sites[forge].priority=smith and not s.made.has("sword")
 
 const NORTH:=[
-	[-3,-7,"terrace"], [-6,-10,"reedbed"],
+	[-6,-10,"reedbed"],
 	[-5,-10,"papermill"], [-2,-10,"printer"], [-3,-11,"inkworks"],
 	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
 	[-2,-5,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
 	[2,5,"pastryshop"], [0,-8,"chartroom"],
-	[-10,-4,"loft"], [-8,-5,"pavilion"], [-1,-10,"terrace"], [-4,-11,"tailor"]
+	[-10,-4,"loft"], [-8,-5,"pavilion"], [-4,-11,"tailor"]
 ]
 
 # Keep the original economy and its early time checks independent of

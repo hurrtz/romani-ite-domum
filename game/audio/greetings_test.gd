@@ -51,7 +51,7 @@ func run() -> void:
 		var seen:={}
 		for i in b.crew.size():
 			var p: Dictionary=sim.s.people[b.crew[i]]
-			if p.phase=="fetch": check(sim,site,Workers.SHOP,i,"outfit")
+			if p.phase=="collect": check(sim,site,Workers.SHOP,i,"outfit")
 		for t in 250:
 			for i in b.crew.size():
 				if not seen.has(i) and sim.s.people[b.crew[i]].phase=="out":
@@ -83,8 +83,8 @@ func run() -> void:
 			assert(narrate.event.begins_with("homeward") and narrate.speaker==sim.Residents.name_of(sim.s,id))
 			greetings+=1
 	sim.begin(144,"shore",2)
-	# A citadel stands at least four hops from the Hall on level ground.
-	var plot:=G.at(4,2)
+	# A citadel stands five hops from the Hall on uneven ground.
+	var plot:=G.at(-5,-4)
 	assert(sim.build(plot,"citadel")=="")
 	var b:Dictionary=sim.s.sites[plot]
 	assert(Shift.until(sim,func():return b.progress>0,300))

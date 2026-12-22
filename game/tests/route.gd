@@ -1,17 +1,18 @@
 extends RefCounted
 
 # A scripted player uses the day-one district and ordinary building, staffing
-# and council orders. Keep the two nearer coastal plots for the charter.
+# and council orders. Settlers II has no homes: everybody lives in the Hall,
+# and the charter's third milestone is a well. Keep the two nearer coastal plots for the charter.
 const Sim = preload("../core/voyage.gd")
 const Story = Sim.Lanterns
 const G = Sim.G
 const Crossing = preload("../core/crossing.gd")
 const ORDERS := [
-	["saw","mill","oven","house","house","fold","loom","wharf"],
-	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer","court"],
+	["saw","mill","oven","well","fold","loom","wharf"],
+	["lodge","quarry","forester","saw","hunter","well","tanner","saltern","curer"],
 	["fold","loom","ranch","tanner","stable","saltern"],
-	["saltern","sandpit","court","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
-	["wharf","court","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks","court"]
+	["saltern","sandpit","potter","olive","oil","glassworks","factor","cheese","press","kitchen","inn"],
+	["wharf","mine","kiln","foundry","pan","mint","ranch","tanner","brew","apiary","smith","barracks"]
 ]
 var stops := []
 var armoury:=["armourer","swordsmith","shieldmaker","cordwainer"]
@@ -88,8 +89,16 @@ func expand(sim, toward:=-1) -> bool:
 	if outpost>=0 and s.sites.has(outpost):
 		if not Sim.Garrison.roster(s,outpost):return true
 		if s.sites[outpost].beds>1 and not stops.any(func(stop):return stop[1]==outpost):
+			# The other guards are still marching in; the first soldier
+			# already claims the whole radius. Send them home on arrival.
+			if Sim.Garrison.staffing_problem(sim,outpost,1):return true
 			assert(Sim.Garrison.set_staff(sim,outpost,1)=="")
 	outpost=-1
+	# Each garrison takes a guard from the Hall. Keep enough at home for
+	# the landmark stops still ahead.
+	var owed:=0
+	for i in range(stage,stops.size()):owed+=maxi(1,stops[i][3])
+	if stops and Sim.Garrison.roster(s,G.HOME).size()<=owed:return false
 	var best:=0
 	var site:=-1
 	var stop:=-1

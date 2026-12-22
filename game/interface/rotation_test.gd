@@ -7,9 +7,10 @@ func run() -> void:
 	start()
 	var sim = game.sim
 	sim.begin(144,"village",3)
-	# Military buildings stand at least four hops from the Hall and each other.
-	var site := G.at(4,2)
-	assert(sim.build(site,"post")=="")
+	# Military buildings keep five points from the Hall and each other.
+	# A picket holds two guards, as the Settlers II barracks.
+	var site := G.at(-2,3)
+	assert(sim.build(site,"picket")=="")
 	assert(Shift.until(sim,func():return Watch.roster(sim.s,site).size()==2,1450))
 	game.act("inspect/"+str(site))
 	await frame("entry")
@@ -33,11 +34,10 @@ func run() -> void:
 	hit("garrison")
 	await frame("back")
 	hit("close")
-	for i in 290:
-		sim.advance()
-	assert(sim.s.guards[1].station==G.HOME and sim.s.guards[3].station==site)
-	var other := G.at(4,6)
-	assert(sim.build(other,"post")=="")
+	assert(Shift.until(sim,func():return sim.s.guards[1].station==G.HOME and sim.s.guards[3].station==site,1450))
+	var other := G.at(-5,-3)
+	var why:String=sim.build(other,"picket")
+	assert(why=="",why)
 	assert(Shift.until(sim,func():return Watch.roster(sim.s,other).size()==2,1450))
 	assert(Watch.roster(sim.s,G.HOME).is_empty())
 	game.act("garrison")

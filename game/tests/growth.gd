@@ -2,7 +2,8 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Shift = preload("shift.gd")
-const BUILD_ORDER := ["lodge","saw","quarry","mill","house","farm","oven","house","fold","loom","house","pier","house"]
+# Settlers II has no homes: everybody lives in the Hall.
+const BUILD_ORDER := ["lodge","saw","quarry","mill","farm","oven","fold","loom","pier"]
 
 # Begin the stress run at the same milestone even if labour times change.
 static func reach_light(race) -> void:

@@ -11,8 +11,8 @@ func run() -> void:
 	var sim=game.sim
 	sim.begin(144,"village")
 	# Every special plot of the prepared village is also large. A street
-	# east to a new flag narrows the plot at (6,4) to large only.
-	assert(sim.pave(G.at(2,1),G.at(6,5))=="")
+	# north-west from the lodge flag narrows the plot at (-5,-3) to large only.
+	assert(sim.pave(G.at(-3,1),G.at(-6,-3))=="")
 	game.center=G.pos(G.at(-2,1))
 	game.magnification=1.35
 	await frame("town")
@@ -62,7 +62,7 @@ func run() -> void:
 	hit("sitesize/1")
 	await frame("small")
 	assert(game.modal=="catalogue" and game.site_actions.shelves.keys()==[1])
-	assert(not game.hud.hits.any(func(row):return row[1]=="atplot/terrace"))
+	assert(not game.hud.hits.any(func(row):return row[1]=="atplot/farm"))
 	var zoom:float=game.magnification
 	var wheel:=InputEventMouseButton.new()
 	wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
@@ -72,7 +72,8 @@ func run() -> void:
 	press(KEY_UP)
 	assert(game.site_actions.offset==0)
 	await frame("small-first")
-	hit("atplot/house")
+	# Settlers II has no homes; a well takes the small plot.
+	hit("atplot/well")
 	assert(game.tool=="build" and game.suggested==site and game.chosen_plot==site)
 	assert(not sim.s.sites.has(site))
 	await frame("choose")
@@ -80,7 +81,7 @@ func run() -> void:
 	assert(game.facing in G.STEPS)
 	game.act("orient/0")
 	press(KEY_ENTER)
-	assert(sim.s.sites[site].kind=="house" and game.chosen_plot<0 and game.tool=="")
+	assert(sim.s.sites[site].kind=="well" and game.chosen_plot<0 and game.tool=="")
 	await frame("planned")
 	press(KEY_B)
 	await frame("free")
@@ -88,10 +89,10 @@ func run() -> void:
 	assert(game.tool=="plots" and not game.palette)
 	press(KEY_SPACE)
 	assert(game.tool=="" and game.chosen_plot<0)
-	game.act("choose/terrace")
+	game.act("choose/farm")
 	await frame("large")
-	for cell in game.plans.plots(sim,"terrace",true):assert(sim.capacity(cell)>=3)
-	# The house just placed may have put its entrance on the original
+	for cell in game.plans.plots(sim,"farm",true):assert(sim.capacity(cell)>=3)
+	# The well just placed may have put its entrance on the original
 	# flag-only plot. Return to the same untouched map for both clicks.
 	game.reset_tools()
 	sim.begin(144,"village")
@@ -107,14 +108,14 @@ func run() -> void:
 		if spot==pole:assert(not game.hud.hits.any(func(row):return row[1]=="sitesize/1"))
 		hit("plotflag")
 		assert(sim.s.markers.has(spot) and game.selected==spot and not game.palette)
-	game.world_click(G.at(4,6),false)
+	game.world_click(G.at(0,6),false)
 	game.act("sitesize/1")
 	assert(game.modal=="catalogue" and game.site_actions.shelves.keys()==[1,2,3,4])
 	press(KEY_RIGHT)
 	assert(game.site_actions.tab==2)
 	press(KEY_RIGHT)
 	await frame("large-sites")
-	assert(game.site_actions.tab==3 and "terrace" in game.site_actions.shelves[3])
+	assert(game.site_actions.tab==3 and "farm" in game.site_actions.shelves[3])
 	hit("siteback")
 	assert(game.modal=="site")
 	press(KEY_ESCAPE)
@@ -136,8 +137,9 @@ func run() -> void:
 	await frame("seam")
 	# The one open doorstep lies over the border. A new flag on the
 	# foundation itself cannot provide an entrance for that building.
-	sim.begin_free(1,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
-	var edge:=G.at(2,-5)
+	# Under the Settlers II site rules seed 144 holds one such plot.
+	sim.begin_free(144,"village",0,{"size":0,"resources":2,"supplies":0,"landscape":1})
+	var edge:=G.at(5,8)
 	assert(sim.capacity(edge)>0 and not sim.Entrances.choices(sim,edge,0))
 	game.site_actions.open(game,edge)
 	assert(game.site_actions.ceiling==0 and game.site_actions.limitation.contains("inside your border"))
