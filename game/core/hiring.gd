@@ -30,9 +30,12 @@ func nearest(town, pool: Array, selected: Array, dest: int, trade:="") -> int:
 			continue
 		if town.closing and not town.open_trip(cell,dest):
 			continue
-		var time: float = town.journey(cell,dest).time
-		if time<best:
-			best=time
+		# A Hall without a road to the job has nobody to offer: its journey
+		# is only very long, not infinite.
+		var trip:Dictionary = town.journey(cell,dest)
+		if trip.path.is_empty():continue
+		if trip.time<best:
+			best=trip.time
 			choice=id
 	return choice
 

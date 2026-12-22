@@ -107,9 +107,11 @@ static func helper(town, cell: int, boat:=false) -> int:
 		if p.phase!="idle" or p.trade!="" or not town.connected(p.home):continue
 		if boat and town.s.sites[p.home].stock.get("boat",0)<1:continue
 		if town.closing and not town.open_trip(p.home,cell):continue
-		var time:float=town.journey(p.home,cell).time
-		if time<best:
-			best=time
+		# Another Hall without a road to this one has nobody to send.
+		var trip:Dictionary=town.journey(p.home,cell)
+		if trip.path.is_empty():continue
+		if trip.time<best:
+			best=trip.time
 			choice=p.id
 	return choice
 
