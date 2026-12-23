@@ -47,7 +47,7 @@ func solids() -> void:
 		for id in sockets.STRIDE:
 			var kind:String=Pen.TYPES[id]
 			var index:int=face*sockets.STRIDE+id
-			if kind in ["","site","sails","hull","rig","skylark"]:
+			if kind in ["","site","hull","rig","skylark"]:
 				assert(not Shade.body(index,false,INF),kind)
 				continue
 			var mesh:=Shade.body(index,false,INF)

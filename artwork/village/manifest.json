@@ -515,6 +515,121 @@
       "height": 216,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "farm-fjord",
+      "repairs": [
+        {
+          "image": "3d853a37-8833-4f60-b9c9-7a28d25eb39a",
+          "seed": 98321
+        }
+      ],
+      "width": 244,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "forester-jade",
+      "repairs": [
+        {
+          "image": "12d41af6-d94b-412a-a21a-d34292bcd069",
+          "seed": 98358
+        }
+      ],
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "lodge-celt",
+      "repairs": [
+        {
+          "image": "b74788ba-19a7-46e8-82cd-16c4a1a755bd",
+          "seed": 98450
+        }
+      ],
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "pier-fjord",
+      "repairs": [
+        {
+          "image": "f09e55e7-3805-44c9-834f-5ef3fdbba8af",
+          "seed": 98339
+        }
+      ],
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "quarry-fjord",
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "saw-celt",
+      "repairs": [
+        {
+          "image": "8897ff38-4f10-48e1-bf5d-c11788ce0888",
+          "seed": 98372
+        },
+        {
+          "image": "72d4466f-02ec-4907-a919-906d1e4cb58b",
+          "seed": 98455
+        }
+      ],
+      "width": 248,
+      "height": 232,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "saw-fjord",
+      "repairs": [
+        {
+          "image": "8355b932-c50a-4321-a61b-41f2a49d2d57",
+          "seed": 98326
+        }
+      ],
+      "width": 232,
+      "height": 216,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "saw-jade",
+      "repairs": [
+        {
+          "image": "c6a703ce-0fee-48e1-9752-f9db8eb27719",
+          "seed": 98347
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "saw-saffron",
+      "repairs": [
+        {
+          "image": "d8267acd-79eb-4eaf-8513-3c621d6f01df",
+          "seed": 98314
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
     }
   ]
 }

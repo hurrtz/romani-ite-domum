@@ -539,6 +539,235 @@
       "height": 244,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "foundry-celt",
+      "repairs": [
+        {
+          "image": "391c0f1b-2845-45ab-98f2-c60ede31be8c",
+          "seed": 98361
+        }
+      ],
+      "width": 268,
+      "height": 272,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "foundry-fjord",
+      "image": "0a15c0f3-2502-43d0-9b94-b45c7a5748fe",
+      "seed": 98217,
+      "width": 240,
+      "height": 228,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "foundry-jade",
+      "image": "d5ae9ae2-f0c4-4c8d-b4e6-fd8baff51f59",
+      "seed": 98226,
+      "repairs": [
+        {
+          "image": "9b267def-bbdb-45b9-973e-87539fbb8c26",
+          "seed": 98340
+        },
+        {
+          "image": "946d8e7e-88f0-4361-90fd-0cbf2e521a75",
+          "seed": 98440
+        }
+      ],
+      "width": 240,
+      "height": 228,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Han timber hall and rammed earth, after the clay house models of the tombs; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "foundry-saffron",
+      "image": "58347b4e-965d-4f1c-ad09-84269571a00b",
+      "seed": 98210,
+      "width": 240,
+      "height": 228,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: mud brick and lime plaster of Nubia and Meroe"
+    },
+    {
+      "piece": "glassworks-celt",
+      "repairs": [
+        {
+          "image": "553153a4-84b7-48d1-9544-1ee575a58369",
+          "seed": 98363
+        }
+      ],
+      "width": 254,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "glassworks-fjord",
+      "repairs": [
+        {
+          "image": "402a15b4-bc4c-4eb8-9366-6727c92c8594",
+          "seed": 98323
+        },
+        {
+          "image": "75766740-6caa-4f30-aadc-f1e0f4d01115",
+          "seed": 98423
+        }
+      ],
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "glassworks-jade",
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "glassworks-saffron",
+      "repairs": [
+        {
+          "image": "c341ef17-c0d0-4d06-b869-bf9d13db9a01",
+          "seed": 98318
+        },
+        {
+          "image": "6bf1f3dd-0bbf-4fc5-a144-453f501b9461",
+          "seed": 98418
+        }
+      ],
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "kiln-celt",
+      "repairs": [
+        {
+          "image": "32b1c476-8373-427a-ac5f-7db50d6c001b",
+          "seed": 98364
+        }
+      ],
+      "width": 204,
+      "height": 204,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "kiln-fjord",
+      "width": 188,
+      "height": 188,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "mint-celt",
+      "repairs": [
+        {
+          "image": "d9c6d6f8-c27a-4943-98c4-771a7df0e7b8",
+          "seed": 98376
+        }
+      ],
+      "width": 264,
+      "height": 264,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "mint-fjord",
+      "repairs": [
+        {
+          "image": "cb09c5a1-81e4-4738-8f55-5dd92915e25e",
+          "seed": 98454
+        }
+      ],
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "mint-jade",
+      "repairs": [
+        {
+          "image": "133fee43-81cd-4492-8dfb-8161759dfcff",
+          "seed": 98355
+        }
+      ],
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "mint-saffron",
+      "repairs": [
+        {
+          "image": "1e873f5c-b15e-4059-af2e-560128feb7ea",
+          "seed": 98303
+        }
+      ],
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "pan-fjord",
+      "width": 180,
+      "height": 180,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "smith-celt",
+      "repairs": [
+        {
+          "image": "37da5ff3-dc6f-405f-bd70-549ac70771d4",
+          "seed": 98362
+        }
+      ],
+      "width": 260,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "smith-fjord",
+      "repairs": [
+        {
+          "image": "9f948112-2968-4615-b6d7-ece1a908b497",
+          "seed": 98328
+        }
+      ],
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "smith-jade",
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "smith-saffron",
+      "repairs": [
+        {
+          "image": "68624776-0fde-432a-8d3a-fe93a9eb5d27",
+          "seed": 98302
+        }
+      ],
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
     }
   ]
 }

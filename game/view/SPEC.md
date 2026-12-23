@@ -27,7 +27,7 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 ## Watching a shift
 
-Show one entrance, facing its flag, in the preview, as the walls rise and after completion. For a rear entrance the door is out of sight. Keep the lamp glow, visible leaves, bell, chimney smoke, roof flags, washing line, snow and windmill hub aligned with the chosen side.
+Show one entrance, facing its flag, in the preview, as the walls rise and after completion. For a rear entrance the door is out of sight. Keep the lamp glow, visible leaves, bell, chimney smoke, roof flags, washing line and snow aligned with the chosen side.
 
 **Decision · 2026-12-18.** Show the person walking in the direction of travel, including head on, directly away and in profile. The same applies to a walk with a tool, a heavy load, a sapling, a hunting parcel or a lead. Keep the feet on the path through every camera turn. Use trade headwear, aprons, belts and local colours on the person at work and in transit.
 
@@ -117,7 +117,7 @@ Show paper being pressed, type being set, print bound into books, cloth changing
 
 ## Grain, water and cloth
 
-Wait for the miller and sack carrier before turning the sails, where a mill has them, and grinding grain. Feed one measure into the hopper, catch the flour as it falls and tie one sack. Knead a loaf and put it into the bakery’s hot oven. At the well, draw a bucket and tip it into the trough. Keep the water carrier’s feet clear of it. Show two fleeces becoming one patterned bolt as the spinner turns the wheel and the weaver works the shuttle. Preserve these movements through pausing, a shortage or a saved game.
+Wait for the miller and sack carrier before grinding grain. Feed one measure into the hopper, catch the flour as it falls and tie one sack. Knead a loaf and put it into the bakery’s hot oven. At the well, draw a bucket and tip it into the trough. Keep the water carrier’s feet clear of it. Show two fleeces becoming one patterned bolt as the spinner turns the wheel and the weaver works the shuttle. Preserve these movements through pausing, a shortage or a saved game.
 
 At dusk the lighthouse beam turns around the centre of its lantern room, including a lighthouse that looks out towards the far coast.
 
@@ -152,7 +152,7 @@ Check [assignments](fitted_test.gd), [mules](stables_test.gd), [the four contrac
 
 On the water, keep the raised stern, lanterns and overlapping strakes legible against reflections. Show a small wave at the moving bow. Read the community by its sails even against a crowded quay. Keep the crew, line and loading tackle in contact through each step of the voyage.
 
-**Decision · 2026-12-18.** Let players judge the role of a building from across the street. One-room woodland and quarry huts occupy at most 84 × 86 world units, including the crane. Other small sites stay within 96 × 115, with clearance to 130 for mine headframes. The watch post rises above a picket and stays below the Hall. Preserve height where function requires it, including windmill spars and the lighthouse. Check the [front and rear silhouettes](proportions_test.gd) in every community alongside actual door clearance.
+**Decision · 2026-12-18.** Let players judge the role of a building from across the street. One-room woodland and quarry huts occupy at most 84 × 86 world units, including the crane. Other small sites stay within 96 × 115, with clearance to 130 for mine headframes. The watch post rises above a picket and stays below the Hall. Preserve height where function requires it, including the lighthouse. Check the [front and rear silhouettes](proportions_test.gd) in every community alongside actual door clearance.
 
 **Decision · 2026-12-18.** Make each shift legible, including before the first load. A storehouse has no keeper; up to eight parcels outside show what it holds most of. The scout scans above the railing and waiting specialists inspect the equipment they collected. At home, residents can read or mend between deliveries. Only a delivered meal sets the table. [Every new working position](occupied_test.gd) needs a crew animation, an outdoor route or its own visible task.
 

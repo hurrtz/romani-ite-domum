@@ -432,6 +432,83 @@
       "height": 256,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "citadel-fjord",
+      "image": "dd21d9cb-c9d3-4595-9147-a6671ccbd097",
+      "seed": 98223,
+      "width": 340,
+      "height": 340,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "citadel-jade",
+      "image": "7ae5d40c-fe51-46f6-8194-fcb6281b0657",
+      "seed": 98227,
+      "width": 340,
+      "height": 340,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Han timber hall and rammed earth, after the clay house models of the tombs"
+    },
+    {
+      "piece": "fort-fjord",
+      "width": 176,
+      "height": 208,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "post-celt",
+      "repairs": [
+        {
+          "image": "5c81163d-1f08-4778-b043-b993ca5ee380",
+          "seed": 98365
+        }
+      ],
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "post-fjord",
+      "repairs": [
+        {
+          "image": "e6909e3b-78a0-4a56-b0f6-a770bbdff1b5",
+          "seed": 98334
+        }
+      ],
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "post-jade",
+      "repairs": [
+        {
+          "image": "cb7ace18-03c1-4ff2-ac1a-3cf99851d357",
+          "seed": 98354
+        }
+      ],
+      "width": 200,
+      "height": 200,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "quartermaster-fjord",
+      "repairs": [
+        {
+          "image": "ee2d05c3-b7ec-4326-97df-6268d08c102c",
+          "seed": 98322
+        }
+      ],
+      "width": 264,
+      "height": 258,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
     }
   ]
 }

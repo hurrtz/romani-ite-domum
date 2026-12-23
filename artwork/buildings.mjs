@@ -5,7 +5,7 @@ import {monuments,civicFrames} from './monuments.mjs'
 import {frontier,frontierNames} from './frontier.mjs'
 import {businesses,district} from './district.mjs'
 import {village} from './village.mjs'
-import {shore,windmills,ovens,boards} from './shoreline.mjs'
+import {shore,ovens,boards} from './shoreline.mjs'
 import {Ramparts} from './rampart.mjs'
 import {aprons} from './aprons.mjs'
 import {guilds} from './guilds.mjs'
@@ -56,7 +56,7 @@ const exposedFlues=[]
 const sockets = new Map()
 const standards = new Standards()
 const entrances = new Entrances(layouts.length*stride)
-// Keep full-size landmarks and the swinging windmill inside one cell.
+// Keep full-size landmarks inside one cell.
 // The atlas only stores the covered pixels of each drawing.
 // The Hall reaches farthest from the middle of its plot, up and to the side.
 const width=272, height=284, pivot=[152,228]
@@ -251,32 +251,7 @@ for(let k of [-22,-6,0]) {
   fence(-36,k,5);fence(0,18+k,5,-1)
 }
 logs(-22,11);barrel(19,14);pennant(0,-49)
-s.frame(15)
-s.pivot = [2*pivot[0],2*pivot[1]-80] // Rotating blades need the full radius below their anchor.
-for(let step=0;step<4;step++) {
-  const rot=(x,y)=>[[x,y],[-y,x],[-x,-y],[y,-x]][step]
-  const trim=[0xbc4432,0x444290,0x238578,0xd63121][heritage]
-  const line=(x,y,u,v,c)=>s.stroke(...rot(x,y),...rot(u,v),c)
-  s.poly([rot(0,-10),rot(.5,-40),rot(9,-38),rot(6,-12)],0xf4ddae,ink)
-  for(let z=12;z<=38;z+=.5){
-    const w=4.2+z*.116
-    const dye=z>=34&&z<36||z===32
-    line(1,-z,w-1,-z,dye?trim:((2*z)%7===0?0xf9eccd:0xf1ce8a))
-    line(w-1,-z,w,-z,0xb2754c)
-  }
-  for(let z=12;z<=39;z+=5)line(0,-z,4+z*.117,-z+1,0x945635)
-  line(1,-14,8,-38,0xc28b5e)
-  line(-1.5,0,-1.5,-42,ink)
-  line(1.5,0,1.5,-42,ink)
-  for(let i=-1;i<=1;i+=.5)line(i,0,i,-42,i<0?sun:wood)
-  line(-1,-42,1,-42,ink)
-  for(let z of [6,8,11,36,39])line(-1.5,-z,1.5,-z,ink)
-}
-s.ellipse(0,0,6,6,ink);s.ellipse(0,-.5,5,5,0x8c4031)
-s.ellipse(-.5,-1,4,4,sun);s.ellipse(0,-.5,3,3,0x674038)
-s.ellipse(0,0,2,2,ink);s.ellipse(-.5,-.5,1,1,0xadada1);s.speck(-1,-1,light)
 
-s.pivot = pivot.map(n=>n*2)
 // Matching static previews for the crossing panel.
 for(let stage=1;stage<=3;stage++){
   s.frame(16+stage)
@@ -300,10 +275,11 @@ quayside(s,firstPit+3,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(fla
 }
 const ramparts=new Ramparts()
 const bodies=new Bodies()
-// The salting house and the cooperage are gone (2026-12-22). The catapult
-// has the first of their places. The other stays empty so that no building
-// after it changes its number.
-const retired=[51,...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
+// The salting house and the cooperage are gone (2026-12-22), and so are the
+// sails of the mills (2026-12-23). The catapult has the first of these
+// places. The others stay empty so that no building after them changes its
+// number.
+const retired=[15,51,...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
   heritage=kin(culture)
@@ -334,7 +310,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
   const row = []
   for(let id=0;id<stride;id++){
     s.frame(id)
-    // The empty plot, the sails and the ship on the slip stand on no walls.
+    // The empty plot and the ship on the slip stand on no walls.
     bodies.collect(s,id>=14&&id<20&&id!==16||retired.includes(id))
     let top = s.pivot[1]
     for(let y=0;y<top;y++) for(let x=0;x<s.w;x++){
@@ -349,7 +325,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
       right = Math.max(right,x+1)
       bottom = Math.max(bottom,y+1)
     }
-    const rect = [left/2-pivot[0],edge/2-pivot[1]+(id===15?40:0),(right-left)/2,(bottom-edge)/2]
+    const rect = [left/2-pivot[0],edge/2-pivot[1],(right-left)/2,(bottom-edge)/2]
     if(retired.includes(id)){
       bounds.push('\tRect2(),')
       continue
@@ -386,7 +362,6 @@ writeFileSync('game/art/sockets.gd',
   'const BAKING := '+boards+'\n'+
   'const FORGES := '+forges+'\n'+
   'const OVENS := '+ovens+'\n'+
-  'const WINDMILLS := '+windmills+'\n'+
   'const HALLS := '+JSON.stringify(masks)+'\n\n'+
   'const BELLS := ['+belfries.join(', ')+']\nconst BELL_SCALE := ['+halls.map(h=>h.bell[2]).join(', ')+']\n\n'+entrances.save()+'\n'+standards.save()+'\n'+lamps.save()+'\n'+locations('WINDOWS',sockets)+'\n'+locations('FLUES',flames)+'\nconst HEIGHTS := [\n'+
   heights.map(row=>'\t['+row.join(', ')+'],').join('\n')+'\n]\n\n'+

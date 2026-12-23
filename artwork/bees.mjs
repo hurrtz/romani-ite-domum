@@ -2,8 +2,52 @@ import {actor,at,beam,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,r
 import {honey,drip,amber,deep,gold,cream} from './preserves.mjs'
 import {bench} from './workyard.mjs'
 import {resting} from './livestock.mjs'
+import {wearer} from './identity.mjs'
 
 const hive=-28,board=27
+// The Roman keeper has hives of clay tubes lying on a bench, as Varro and
+// Columella tell (2026-12-23). The other peoples keep the straw basket.
+function tubes(s,open){
+  const clay=[0x8c5f43,0xb98a5e,0xd9b584,0xeed6a8,0xfbeecb]
+  at(s,hive,0,()=>{
+    s.ellipse(0,1,18,4,0x211c33,103)
+    s.fine(()=>{
+      for(const x of [-18,15]){
+        s.rect(x,-14,6,16,ink);s.rect(x+1,-13,4,14,oak);s.line(x+1,-9,x+1,-1,sun)
+      }
+      s.rect(-27,-15,54,10,ink);s.rect(-26,-13,52,6,oak);s.line(-26,-12,25,-12,sun)
+      const tube=(x,y,r,len,lid)=>{
+        // The far end is round; coils of clay run round the wall.
+        s.ellipse(x-len,y,6,r+1,ink)
+        for(let u=-len;u<=0;u++){
+          s.line(x+u,y-r-1,x+u,y+r+1,ink)
+          for(let v=-r;v<=r;v++){
+            const d=v/r,shade=d<-.75?3:d<-.3?4:d<.2?3:d<.62?2:1
+            s.dot(x+u,y+v,clay[Math.max(0,shade-Number((u-round(2*Math.sqrt(1-d*d))+60)%8===0))])
+          }
+        }
+        s.ellipse(x-len,y,5,r,clay[2]);s.line(x-len-3,y-4,x-len-3,y+3,clay[3])
+        s.ellipse(x,y,6,r+1,ink);s.ellipse(x,y,5,r,clay[lid?2:0])
+        if(lid){
+          s.ellipse(x-1,y-1,3,r-3,clay[3]);s.ellipse(x+1,y+r-3,1,1,ink)
+        }else{
+          s.ellipse(x,y,4,r-2,wood)
+          for(let v=-4;v<5;v+=3){s.line(x-2,y+v,x+2,y+v+1,gold);s.dot(x-1,y+v,shine)}
+        }
+      }
+      tube(-6,-25,8,17,true);tube(17,-24,8,16,true)
+      tube(8,-42,9,25,open<.01)
+      // A withy across the stack keeps the tubes from rolling.
+      for(const x of [-13,3]){s.line(x,-51,x,-34,wood);s.line(x+1,-51,x+1,-34,sun)}
+      if(open>=.01){
+        // The clay lid comes off the end and lies on the upper tube.
+        const x=round(9-15*open),y=round(-42-13*sin(open*Math.PI*.5)),h=round(9-6*open),w=round(5+3*open)
+        s.ellipse(x,y,w+1,h+1,ink);s.ellipse(x,y,w,h,clay[2]);s.ellipse(x-1,y-1,w-2,Math.max(1,h-2),clay[3])
+      }
+    })
+  })
+}
+const roman=n=>n===0&&wearer(n)===0
 function skep(s,open){
   at(s,hive,0,()=>{
     s.ellipse(0,1,18,4,0x211c33,103)
@@ -106,9 +150,9 @@ function comb(s,x,y,amount,j){
 }
 
 const aPos=board-8,bPos=board+6
-function still(s,f,t,attended=false){
+function still(s,n,f,t,attended=false){
   const a=ease(.506,.621,t),b=ease(.67,.793,t)
-  skep(s,ease(.184,.236,t)-ease(.346,.405,t))
+  ;(roman(n)?tubes:skep)(s,ease(.184,.236,t)-ease(.346,.405,t))
   bench(s,board,-10,19,11)
   if(!attended||t<.919){
     honey(s,aPos,-11,a,t>.849);honey(s,bPos,-11,b,t>.892)
@@ -117,7 +161,9 @@ function still(s,f,t,attended=false){
 }
 
 function work(s,n,f,t){
-  still(s,f,t,!!f)
+  // Benches and pots are the same for everybody.
+  s.joinery=0
+  still(s,n,f,t,!!f)
   if(!f)return
   const enter=ease(.002,.065,t),reach=ease(.17,.254,t),move=ease(.343,.479,t)
   const second=ease(.616,.692,t),cover=ease(.801,.853,t),leave=ease(.926,1,t)
@@ -145,7 +191,7 @@ function work(s,n,f,t){
     const high=[cx-4,cy-3],low=[cx+4,cy-2]
     actor(s,n,23,step,feet,{near:w>.55?high:low,far:w>.55?low:high,left:w<.55,
       step:move>0&&move<1||second>0&&second<1,lean:3,grips:2,nod:2*tip},()=>{
-      if(t>.448)still(s,f,t,true)
+      if(t>.448)still(s,n,f,t,true)
       if(t>.506&&t<.635)drip(s,[cx+1,cy+4],[aPos,-19],(t-.506)/.129,t)
       if(t>.67&&t<.799)drip(s,[cx+1,cy+4],[bPos,-19],(t-.67)/.129,t)
       comb(s,cx,cy,1-.48*(a+b),tip*.35)
@@ -154,7 +200,7 @@ function work(s,n,f,t){
     const side=ease(.838,.893,t)
     const xy=[aPos+side*(bPos-aPos),-21+2*phase]
     actor(s,n,23,step,feet,{near:[xy[0]-2,xy[1]],far:[xy[0]+2,xy[1]],left:xy[0]<x,dip:1+sin(t*tau*18),grips:2},()=>{
-      still(s,f,t,true)
+      still(s,n,f,t,true)
       s.line(xy[0]-5,xy[1],xy[0]+5,xy[1],light)
     })
   }else{
@@ -166,8 +212,8 @@ function work(s,n,f,t){
   }
   swarm(s,t*3,ease(.056,.16,t)-ease(.493,.73,t),5)
 }
-sheet('nectar',240,work,still)
-resting('hives',48,false,(s,n,f,t)=>{
-  skep(s,false);bench(s,board,-10,19,11)
+sheet('nectar',240,work,(s,f,t,n)=>{s.joinery=0;still(s,n,f,t)},true)
+resting('hives',48,true,(s,n,f,t)=>{
+  ;(roman(n)?tubes:skep)(s,0);bench(s,board,-10,19,11)
   swarm(s,t,0,6)
 })

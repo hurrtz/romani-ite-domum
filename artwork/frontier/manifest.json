@@ -467,6 +467,216 @@
       "height": 252,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "armourer-celt",
+      "repairs": [
+        {
+          "image": "8b63ce57-753b-46cb-a46c-a6efbcc78e30",
+          "seed": 98360
+        }
+      ],
+      "width": 280,
+      "height": 280,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "armourer-fjord",
+      "width": 264,
+      "height": 264,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "armourer-jade",
+      "width": 264,
+      "height": 264,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "armourer-saffron",
+      "repairs": [
+        {
+          "image": "821b6dde-813d-4242-911e-973cbf5838d1",
+          "seed": 98301
+        }
+      ],
+      "width": 264,
+      "height": 264,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "bowyer-fjord",
+      "width": 188,
+      "height": 188,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "bowyer-jade",
+      "width": 188,
+      "height": 188,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "butcher-celt",
+      "repairs": [
+        {
+          "image": "9467baca-c35a-49f2-8f33-a42482749c0a",
+          "seed": 98374
+        }
+      ],
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "butcher-fjord",
+      "repairs": [
+        {
+          "image": "f7426591-00e7-4623-a859-6d4a7a7beb0a",
+          "seed": 98325
+        }
+      ],
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "butcher-jade",
+      "repairs": [
+        {
+          "image": "4fb5ab21-17e6-4c64-9275-6820d2fd36b0",
+          "seed": 98348
+        }
+      ],
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "butcher-saffron",
+      "repairs": [
+        {
+          "image": "002e0062-3679-4f0b-95a2-7452aae7d2e9",
+          "seed": 98316
+        }
+      ],
+      "width": 224,
+      "height": 224,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "cordwainer-fjord",
+      "width": 184,
+      "height": 184,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "lookout-fjord",
+      "width": 240,
+      "height": 324,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "lookout-jade",
+      "repairs": [
+        {
+          "image": "41dddac3-3fc3-4cd3-af1d-790ef69613d2",
+          "seed": 98356
+        },
+        {
+          "image": "f704462d-a29a-4110-abbe-9cea756ca658",
+          "seed": 98453
+        }
+      ],
+      "width": 240,
+      "height": 324,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "lookout-saffron",
+      "width": 240,
+      "height": 324,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "shieldmaker-fjord",
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "swordsmith-celt",
+      "repairs": [
+        {
+          "image": "6b7d8879-b70c-4714-9c77-8b142617a41e",
+          "seed": 98359
+        }
+      ],
+      "width": 272,
+      "height": 272,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "swordsmith-fjord",
+      "repairs": [
+        {
+          "image": "38213249-9270-439d-8b34-e2179c641507",
+          "seed": 98319
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "swordsmith-jade",
+      "repairs": [
+        {
+          "image": "d4676796-e002-4dea-96a1-75279f5d0f7b",
+          "seed": 98357
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "swordsmith-saffron",
+      "repairs": [
+        {
+          "image": "883c7b19-6fad-471f-9225-edbba7b6f567",
+          "seed": 98300
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "toolwright-fjord",
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
     }
   ]
 }

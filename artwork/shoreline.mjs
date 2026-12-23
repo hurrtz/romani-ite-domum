@@ -1,41 +1,11 @@
 import {street,points,local,measured} from './street.mjs'
 import {clothesline} from './textiles.mjs'
 
-// A bare spindle is part of the tower. All four moving blades attach
-// to its forward end, clear of the doorway and the milling crew. A mill
-// without a spindle in its own picture is driven by hand or by water and
-// has no blades (the Roman one since 2026-12-23).
-const mill=[
-  {
-    pivot:[116,204],door:[162,228,8.75,20,0.45],
-    roof:[[71,62,78,46,126,19,179,50,183,64,173,78,153,86,110,86,80,76],
-      [38,189,69,161,105,182,74,210]],
-    glass:[[91,144,3,7,0.48],[162,145,3,7,-0.5],[158,102,2,6,-0.5],[59,213,3,6,0.45]]
-  },{
-    pivot:[135,204],door:[181,226,9.5,20,.43],axle:[104,92],
-    roof:[[102,43,143,16,185,43,181,56,159,68,124,64,104,57],
-      [45,76,85,56,105,73,102,88,84,95,67,92],[16,171,37,149,74,164,50,189],
-      [34,109,91,85,90,116,76,131]],
-    glass:[[116,139,3,8,.35],[174,139,3,8,-.4],[169,92,3,8,-.3]]
-  },{
-    pivot:[122,207],door:[174,232,9.5,19,.48],axle:[76,88],
-    roof:[[75,78,101,20,145,22,157,48,135,104,119,98,97,47,83,78],
-      [101,49,96,59,114,89,126,99,137,68,130,44],
-      [22,186,46,168,91,148,111,193,69,209,50,174]],
-    bare:[[98,13,116,26,109,30],[153,39,174,20,176,35,162,52]],
-    glass:[[102,108,5,9,.48],[160,109,4,8,-.45],[129,161,5,7,0],
-      [166,151,3,7,-.48],[129,211,5,7,0]],bags:[38,224]
-  },{
-    pivot:[115,192],door:[165,215,11.5,20,.45],axle:[85,78],
-    roof:[[83,39,126,8,168,34,170,46,150,61,126,62,104,60,88,51],
-      [67,81,84,88,85,78,96,89,122,98,152,94,164,84,166,75,180,89,188,82,176,104,145,114,111,116,81,104],
-      [49,119,73,128,81,117,99,140,126,146,153,141,174,120,199,129,207,120,194,147,168,160,119,167,84,155,57,136],
-      [39,187,59,181,74,162,107,178,91,196,72,206]],
-    glass:[[151,76,4,6,-.5],[101,124,5,7,.5],[154,123,5,7,-.5]],lanterns:[[197,150],[126,180]]
-  }
-]
-export const windmills='['+measured('mill',mill).map(home=>
-  home.axle?'Vector2('+local(home,home.axle).join(', ')+')':'null').join(', ')+']'
+// Every people grinds in its own way, by hand or with a donkey, and none
+// had a windmill (2026-12-23). The stones under the porch are painted; the
+// ones that turn stand before the house (grist.mjs). Each picture was made
+// anew, so its points stand in measures.json.
+const mill=[{},{},{},{}]
 
 const oven=[
   {
@@ -130,28 +100,9 @@ const loom=[
   }
 ]
 
-// Sacks fill the open bay on the stave mill. The entrance faces the
-// street on the other side. The bay is too small to walk through.
-function grain(s,home){
-  const [a,b]=local(home,home.bags)
-  for(const [dx,dy] of [[-2,-6],[2,-9],[3,-2],[-4,0]]){
-    const x=a+dx,y=b+dy
-    s.ellipse(x,y,5,2,0x38252b)
-    s.ellipse(x,y-4,5,5,0x472532)
-    s.ellipse(x,y-4,4,4,0xba7b52)
-    s.ellipse(x-1,y-5,3,3,0xe9b67a)
-    s.ellipse(x-2,y-6,1,1,0xffdb9c)
-    s.stroke(x-2,y-9,x+2,y-9,0x4b2b35)
-    s.line(x-1,y-10,x+1,y-10,0xcea066)
-    s.stroke(x-4,y-4,x,y-2,0x9a5d43)
-    s.stroke(x,y-2,x+4,y-4,0x734030)
-  }
-}
-
 export function shore(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'shoreline')
-  const tower=place(6,'mill',[240,264],44,mill)
-  if(tower.bags)grain(s,tower)
+  place(6,'mill',[240,264],44,mill)
   place(7,'oven',[248,260],48,oven)
   place(9,'fold',[248,248],49,fold)
   place(10,'loom',[248,264],49,loom)

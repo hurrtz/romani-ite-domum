@@ -1,6 +1,6 @@
 import {rgba} from './source.mjs'
 import {furnish} from './appendix.mjs'
-import {lattice} from './posticum.mjs'
+import {lattice,blind} from './posticum.mjs'
 import {readFileSync,existsSync} from 'node:fs'
 import {shores,kin,cultures} from './identity.mjs'
 
@@ -228,7 +228,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const width=Math.floor(home.door[2]*sx*4)*.25
     const height=home.door[3]*sy,slope=home.door[4]*sy/sx
     const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
-    if(s.rear)(home.back??(s.culture===0?lattice:balcony))(s,door,width,height,n,window,slope)
+    if(s.rear)(home.back??(s.culture===0?lattice:blind))(s,door,width,height,n,window,slope)
     else s.entrances.register(s,door,width,t=>height-(home.arch??0)*sy*(t/width)**2,n,id)
     fit={door,width,slope}
   }
@@ -238,32 +238,4 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     smoke(a,b-2)
   }
   return fit
-}
-// Project a recessed window and a planter into the measured opening of
-// the far elevation. Keep the two-storey silhouette and its original trim.
-function balcony(s,at,w,h,n,window){
-  const wood=[0x884331,0x353461,0x603028,0xa42331][n]
-  const ink=0x312232
-  const sill=Math.floor(h*.38)
-  const bar=(x,y,u,z,c)=>s.stroke(...at(x,y),...at(u,z),c)
-  for(let i=-Math.floor(w);i<=w;i+=.5){
-    bar(i,1,i,h,ink)
-    if(Math.abs(i)<w-1){
-      bar(i,2,i,sill+1,wood)
-      s.illuminated(()=>bar(i,sill+1,i,h-2,Math.abs(i)>.6?0xecac61:0x502e31))
-    }
-    if(i%3===0)bar(i,sill+1,i,h-1,ink)
-  }
-  bar(-w,h*.72,w,h*.72,ink)
-  bar(-w,1,w,1,0x49302a)
-  bar(-w,2,w,2,0xf5c371)
-  bar(-w-1,sill,w+1,sill,ink)
-  bar(-w-2,sill+1,w+2,sill+1,0xf9cb85)
-  for(let j=-Math.floor(w);j<w;j++){
-    const [u,v]=at(j,sill)
-    s.line(u,v,u,v-(j*j%3)-1,0x375124)
-    s.dot(u,v-(j*j%3)-.5,j%3===1?0xf35235:0x87a536)
-    if(j%3===0)s.speck(u,v-(j*j%3)-1,0xffe98a)
-  }
-  window(...at(0,h*.72))
 }

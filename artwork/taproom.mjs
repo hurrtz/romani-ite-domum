@@ -3,13 +3,48 @@ import {bench} from './workyard.mjs'
 import {cask} from './trade-props.mjs'
 import {honey,drip,gold,amber,cream} from './preserves.mjs'
 import {mug,cider,meal} from './tableware.mjs'
+import {wearer} from './identity.mjs'
 
 const brass=0xed8d39,red=0xe03c27,leaf=0x6da73d
 
+// A wine jar lies in a wooden cradle with its neck over the edge of the
+// table. The bung swings aside while the cup is filled.
+function amphora(s,open){
+  const clay=[0x7c3f2b,0xa9583a,0xc9774a,0xe3a06a,0xf7cfa0]
+  s.fine(()=>{
+    const wall=u=>u<-22?3:u<-12?3+(u+22)*.35:u<16?6.5+4*Math.sqrt(Math.max(0,1-((u-1)/17)**2)):Math.max(1,9-(u-16)*.8)
+    for(const x of [-13,9]){s.rect(x,-31,6,14,ink);s.rect(x+1,-30,4,12,oak);s.line(x+1,-30,x+1,-20,sun)}
+    s.rect(-15,-21,34,5,ink);s.rect(-14,-20,32,3,oak);s.line(-14,-20,17,-20,sun)
+    for(let u=-28;u<=26;u++){
+      const h=round(wall(u)),y=-38-round(u*.18)
+      s.line(u-4,y-h-1,u-4,y+h+1,ink)
+      for(let v=-h;v<=h;v++){
+        const d=v/Math.max(1,h)
+        s.dot(u-4,y+v,clay[d<-.72?3:d<-.25?4:d<.2?3:d<.65?2:1])
+      }
+    }
+    // Two handles from the neck to the shoulder.
+    for(const [a,b] of [[-49,1],[-28,-1]]){
+      s.line(-27,a+2,-20,a,ink);s.line(-20,a,-14,a+5*b+(b<0?2:0),ink)
+      s.line(-26,a+3*b,-20,a+b,clay[3])
+    }
+    s.ellipse(-32,-33,2,5,ink);s.ellipse(-32,-33,1,4,open>.1?wood:clay[4])
+    const x=round(-34-3*open),y=round(-33-10*open)
+    s.ellipse(x,y,2,3,ink);s.ellipse(x,y,1,2,light)
+    // A band of paint tells the year of the wine.
+    s.line(3,-50,3,-29,0x8a2f2b);s.line(4,-50,4,-29,0x8a2f2b)
+  })
+}
+
 // The two menus share a table, drink measure, feet and delivery route.
 // Everything the inn serves comes from a different workshop.
-function room(s,f,t,banquet){
+function room(s,n,f,t,banquet){
+  // Benches are the same for everybody. Only the Roman table is bare, with
+  // its wine in a clay jar instead of a cask (2026-12-23).
+  s.joinery=0
+  const open=f>0?ease(.189,.247,t)-ease(.481,.535,t):0
   bench(s,0,-8,26,10)
+  if(n===0&&wearer(n)===0){amphora(s,open);return}
   s.fine(()=>{
     s.poly([[-51,-24],[44,-24],[51,-18],[-47,-18]],0xf8e3b2,wood)
     for(let i=0;i<8;i++){
@@ -35,7 +70,6 @@ function room(s,f,t,banquet){
   }
   shaft(s,[-10,-26],[-16,-24],brass,gold)
   s.rect(-17,-25,4,5,ink);s.rect(-16,-24,2,3,brass)
-  const open=f>0?ease(.189,.247,t)-ease(.481,.535,t):0
   shaft(s,[-13,-25],[-15-4*open,-29+3*open],brass,light)
   rivet(s,-13,-25)
 }
@@ -136,8 +170,8 @@ function dishes(s,n,f,t,banquet){
   })
 }
 
-function setRoom(s,f,t,banquet){
-  room(s,f,t,banquet)
+function setRoom(s,n,f,t,banquet){
+  room(s,n,f,t,banquet)
   if(!f)return
   if(banquet)cider(s,-5,-11,t>.173&&t<.719)
   else{
@@ -148,17 +182,17 @@ function setRoom(s,f,t,banquet){
 
 for(const banquet of [false,true]){
   const work=(s,n,f,t)=>{
-    setRoom(s,f,t,banquet)
+    setRoom(s,n,f,t,banquet)
     if(!f)return
     pour(s,n,f,t,banquet)
     dishes(s,n,f,t,banquet)
   }
-  const held=(s,f,t)=>{
-    setRoom(s,0,t,banquet)
+  const held=(s,f,t,n)=>{
+    setRoom(s,n,0,t,banquet)
     // Set carried crockery down before the workers leave the inn.
     if(banquet)cider(s,-5,-11)
     stein(s,t<.53?-15:-18,-10,t,banquet)
     spread(s,12,-9,t,banquet,false)
   }
-  sheet(banquet?'banquets':'serving',96,work,held)
+  sheet(banquet?'banquets':'serving',96,work,held,true)
 }

@@ -233,6 +233,75 @@
       "height": 232,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "fitter-celt",
+      "repairs": [
+        {
+          "image": "8487eb53-bc26-4546-b050-996503d03440",
+          "seed": 98373
+        }
+      ],
+      "width": 260,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "fitter-fjord",
+      "repairs": [
+        {
+          "image": "d05d4b77-703e-470c-9679-e20700e6d196",
+          "seed": 98324
+        }
+      ],
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "fitter-jade",
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "fitter-saffron",
+      "repairs": [
+        {
+          "image": "1b121722-b003-4531-a52a-9f794b6a86bc",
+          "seed": 98315
+        }
+      ],
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "hunter-fjord",
+      "image": "85adfaeb-3d6f-4a84-ba75-30bd5448e139",
+      "seed": 98218,
+      "width": 172,
+      "height": 160,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "saddler-fjord",
+      "width": 232,
+      "height": 232,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "saddler-jade",
+      "width": 232,
+      "height": 232,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
     }
   ]
 }

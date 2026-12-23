@@ -6,6 +6,8 @@
 // gives the back walls. The upper edge is the ridge over the middle of the
 // ground below it. The game joins neighbouring columns to one body.
 export const STEP=4
+// The eaves stand at this part of the ridge's height, as in shade.gd.
+const EAVES=.62
 
 export class Bodies {
   constructor(){this.rows=[]}
@@ -30,9 +32,12 @@ export class Bodies {
       front.push(edge)
     }
     const across=front[0]+front.at(-1),bytes=[Math.round(from-s.pivot[0]/(2*STEP))+128]
+    const sky=Math.min(...high)-4
     for(let i=0;i<front.length;i++){
       const back=Math.min(front[i],across-front.at(-1-i))
-      const height=Math.max(0,(front[i]+back)*.5-(isFinite(high[from+i])?high[from+i]:0))
+      const ridge=(front[i]+back)*.5-(isFinite(high[from+i])?high[from+i]:0)
+      // Around a wide yard the rear eaves stay below the top of the picture.
+      const height=Math.max(0,Math.min(ridge,(back-sky)/EAVES))
       bytes.push(Math.round(front[i])+128,Math.round(back)+128,Math.min(255,Math.round(height)))
     }
     if(bytes.some(b=>b<0||b>255))throw Error('Building body out of range')

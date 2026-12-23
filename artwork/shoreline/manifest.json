@@ -467,6 +467,268 @@
       "height": 244,
       "date": "2026-12-23",
       "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "fold-celt",
+      "repairs": [
+        {
+          "image": "1f2bfaae-1fa0-4b2e-b712-d3023af2a266",
+          "seed": 98465
+        }
+      ],
+      "width": 270,
+      "height": 264,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "fold-jade",
+      "repairs": [
+        {
+          "image": "3bd0bdb4-3e3b-4178-b5a1-af8e58f80d48",
+          "seed": 98464
+        }
+      ],
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "light-celt",
+      "image": "06677b3c-9232-4cf6-9b8b-48f0e0eab3dc",
+      "seed": 98208,
+      "repairs": [
+        {
+          "image": "d6b2b3d6-3dc5-4584-b79d-9fdf6c089563",
+          "seed": 98441
+        }
+      ],
+      "width": 212,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Iron Age roundhouse of thatch, wattle and daub; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "light-fjord",
+      "image": "5d10ad11-a044-48da-a42b-1246e1793481",
+      "seed": 98206,
+      "width": 212,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "light-jade",
+      "image": "c8613355-3217-4221-918a-9dd2496dda34",
+      "seed": 98207,
+      "width": 212,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Han timber hall and rammed earth, after the clay house models of the tombs"
+    },
+    {
+      "piece": "light-saffron",
+      "image": "efe005ea-22ca-406f-81ae-cb661068ce4a",
+      "seed": 98205,
+      "width": 212,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: mud brick and lime plaster of Nubia and Meroe"
+    },
+    {
+      "piece": "loom-celt",
+      "repairs": [
+        {
+          "image": "f2e0cbf7-baeb-424d-961a-ed38ed5d0c02",
+          "seed": 98371
+        }
+      ],
+      "width": 224,
+      "height": 236,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "loom-fjord",
+      "repairs": [
+        {
+          "image": "54926e65-adf0-452e-9211-81a8a023ffae",
+          "seed": 98327
+        }
+      ],
+      "width": 208,
+      "height": 220,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "loom-jade",
+      "repairs": [
+        {
+          "image": "33cd6266-96ee-45f7-8b71-259324329d72",
+          "seed": 98346
+        }
+      ],
+      "width": 208,
+      "height": 220,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "loom-saffron",
+      "repairs": [
+        {
+          "image": "2e6f6e7e-d3fc-440b-8f09-ac6e07cf0e07",
+          "seed": 98317
+        }
+      ],
+      "width": 208,
+      "height": 220,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "mill-celt",
+      "image": "344be7a7-7177-46ac-913a-07f191f921ca",
+      "seed": 98204,
+      "width": 228,
+      "height": 216,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Iron Age roundhouse of thatch, wattle and daub"
+    },
+    {
+      "piece": "mill-fjord",
+      "image": "ae24038b-bbd6-4536-8878-0cd38a1c97bd",
+      "seed": 98202,
+      "width": 228,
+      "height": 216,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "mill-jade",
+      "image": "e8de1819-9da2-4988-9634-5cb900291b55",
+      "seed": 98203,
+      "width": 228,
+      "height": 216,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Han timber hall and rammed earth, after the clay house models of the tombs"
+    },
+    {
+      "piece": "mill-saffron",
+      "image": "1f49daa6-b552-49c5-8d7c-41ebbf8b8380",
+      "seed": 98201,
+      "width": 228,
+      "height": 216,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: mud brick and lime plaster of Nubia and Meroe"
+    },
+    {
+      "piece": "oven-celt",
+      "repairs": [
+        {
+          "image": "8f7c5a58-1a67-4abd-888f-73de3cb715ab",
+          "seed": 98370
+        }
+      ],
+      "width": 264,
+      "height": 276,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "oven-fjord",
+      "repairs": [
+        {
+          "image": "d1202577-1a55-4b63-8edf-a0c7d83295b1",
+          "seed": 98337
+        }
+      ],
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "oven-jade",
+      "repairs": [
+        {
+          "image": "6588a9b6-26b3-4f5b-850a-96a6c55cbcee",
+          "seed": 98345
+        }
+      ],
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "oven-saffron",
+      "repairs": [
+        {
+          "image": "3eeac4aa-4c4d-43d3-830b-52f98526a7ca",
+          "seed": 98313
+        }
+      ],
+      "width": 248,
+      "height": 260,
+      "date": "2026-12-23",
+      "method": "The earlier picture; what did not belong to the people and the time was repaired; parts repainted with PixelLab inpainting"
+    },
+    {
+      "piece": "well-celt",
+      "image": "07871b44-7e41-4837-8b8f-8cb0ce9d3a67",
+      "seed": 98231,
+      "width": 172,
+      "height": 180,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Iron Age roundhouse of thatch, wattle and daub"
+    },
+    {
+      "piece": "well-fjord",
+      "image": "14dcbfb9-a1c4-4423-85b6-dc9fcf7331c9",
+      "seed": 98220,
+      "width": 172,
+      "height": 172,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "well-saffron",
+      "image": "ce353688-fc3b-404b-80c4-00bf339f5aea",
+      "seed": 98213,
+      "width": 172,
+      "height": 180,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: mud brick and lime plaster of Nubia and Meroe"
+    },
+    {
+      "piece": "wharf-celt",
+      "image": "8c9d8b5e-0a93-488c-8c97-101d67a69264",
+      "seed": 98230,
+      "width": 228,
+      "height": 228,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Iron Age roundhouse of thatch, wattle and daub"
+    },
+    {
+      "piece": "wharf-fjord",
+      "image": "c0d766aa-bb7a-47f0-bd8b-c063c842b979",
+      "seed": 98219,
+      "width": 220,
+      "height": 220,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: Norse plank, log and turf building with smoke holes, as at Hedeby and Trelleborg"
+    },
+    {
+      "piece": "wharf-saffron",
+      "image": "354859a1-5436-44a0-a44d-7a905210f4ab",
+      "seed": 98214,
+      "width": 228,
+      "height": 228,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with a good picture of the same people as style: mud brick and lime plaster of Nubia and Meroe"
     }
   ]
 }

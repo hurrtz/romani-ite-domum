@@ -5,7 +5,7 @@ const Book=Plans.Book
 const Pen=preload("brush.gd")
 const Size=Plans.Size
 
-# Measure what the player sees, including flags and rotating sails. A
+# Measure what the player sees, including flags. A
 # headframe needs clearance over a small mine, and a mine or copper pit
 # shows its hillside and spoil beside the house. Buildings are drawn at
 # the Hall's pixel size and never resized, so the bounds leave room for a
