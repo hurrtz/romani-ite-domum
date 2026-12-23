@@ -8,11 +8,13 @@ const Paths = preload("roads.gd")
 const Calendar = preload("../core/calendar.gd")
 const Life = preload("life.gd")
 const Weather = preload("weather.gd")
+const Shade = preload("shade.gd")
 const Terrain = preload("land.gdshader")
 
 var ground:=preload("terrain_mesh.gd").new()
 var mist:=preload("mist.gd").new()
 var roads := Paths.new()
+var shade := Shade.new()
 var life := Life.new()
 var weather := Weather.new()
 var surface := ShaderMaterial.new()
@@ -26,6 +28,8 @@ func _ready() -> void:
 	ground.material = surface
 	add_child(ground)
 	add_child(roads)
+	add_child(shade)
+	life.shade=shade
 	add_child(life)
 	add_child(weather)
 	add_child(mist)
@@ -67,6 +71,8 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	life.modulate = light
 	life.night = weather.night
 	roads.refresh(town,surface,ground.version)
+	shade.refresh(seconds,weather.night,weather.precipitation,weather.area)
+	surface.set_shader_parameter("sunfall",Vector3(shade.reach.x,shade.reach.y,shade.strength))
 	life.refresh(town, bounds, fraction)
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask

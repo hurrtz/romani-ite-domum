@@ -49,4 +49,5 @@ static func draw(on: Node2D, kind: int, anim: Dictionary) -> void:
 		p+=Vector2(0,-6)
 	Frames.transform(on,p.round(),tilt,Vector2(-1 if anim.flip else 1,1)*Frames.scale(on))
 	on.draw_texture_rect_region(GAME,Rect2(Vector2(-40,-62),SIZE),src,Color(1,1,1,anim.get("opacity",1.0)))
+	if not tilt:Frames.cast(on,GAME,Rect2(Vector2(-40,-62),SIZE),src,Vector2.ZERO)
 	Frames.transform(on,Vector2.ZERO)

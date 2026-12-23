@@ -14,6 +14,8 @@ Lift the site map symbols above the plot they describe, leaving a shadow on the 
 
 A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes snow in winter. Dusk warms terrain and buildings before lamps, fireflies and the lighthouse glow at night. A window, fire or roadside lantern glows behind anyone walking past. Its light diffuses softly into the street. Meals and active batches change the smoke from household and workshop chimneys. Lighting never changes the HUD or pauses production.
 
+**Decision · 2026-12-23** (owner). [Shadows](shade.gd) follow the sun. It rises in the east, stands in the south at noon and sets in the west, so shadows point west in the morning, north and short at noon and east and long in the evening. They lie farther north in winter, fade in rain and are gone at night. North is the top of the chart, so they turn with the view. Buildings, building sites, trees, shrubs, boulders, people, animals, flags and mountains cast one on the ground. It does not climb a wall or darken a person.
+
 ## Watching a shift
 
 Show one entrance, facing its flag, in the preview, as the walls rise and after completion. For a rear entrance the door is out of sight. Keep the lamp glow, visible leaves, bell, chimney smoke, roof flags, washing line, snow and windmill hub aligned with the chosen side.

@@ -1,4 +1,5 @@
 import {harbour,halls,outline} from './harbour.mjs'
+import {Bodies} from './bodies.mjs'
 import {monuments,civicFrames} from './monuments.mjs'
 import {frontier,frontierNames} from './frontier.mjs'
 import {businesses,district} from './district.mjs'
@@ -297,6 +298,7 @@ metals(s,firstPit,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,
 quayside(s,firstPit+3,heritage,turf,(x,y)=>anchor(sockets,x,y),(x,y)=>anchor(flames,x,y),pennant)
 }
 const ramparts=new Ramparts()
+const bodies=new Bodies()
 // The salting house and the cooperage are gone (2026-12-22). The catapult
 // has the first of their places. The other stays empty so that no building
 // after it changes its number.
@@ -330,6 +332,8 @@ for(let profile=0;profile<layouts.length*2;profile++){
   const row = []
   for(let id=0;id<stride;id++){
     s.frame(id)
+    // The empty plot, the sails and the ship on the slip stand on no walls.
+    bodies.collect(s,id>=14&&id<20&&id!==16||retired.includes(id))
     let top = s.pivot[1]
     for(let y=0;y<top;y++) for(let x=0;x<s.w;x++){
       if(s.data[(s.y+y)*s.stride+(s.x+x)*4+4] > 80) { top=y;break }
@@ -383,4 +387,5 @@ writeFileSync('game/art/sockets.gd',
   'const BELLS := ['+belfries.join(', ')+']\nconst BELL_SCALE := ['+halls.map(h=>h.bell[2]).join(', ')+']\n\n'+entrances.save()+'\n'+standards.save()+'\n'+lamps.save()+'\n'+locations('WINDOWS',sockets)+'\n'+locations('FLUES',flames)+'\nconst HEIGHTS := [\n'+
   heights.map(row=>'\t['+row.join(', ')+'],').join('\n')+'\n]\n\n'+
   'const BOUNDS := [\n'+bounds.join('\n')+'\n]\n')
+writeFileSync('game/art/bodies.gd',bodies.save())
 copyFileSync(new URL('./monuments/ruins.png',import.meta.url),'game/art/ruins.png')

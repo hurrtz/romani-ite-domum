@@ -184,6 +184,7 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 	var side:int=Lens.side(site.get("facing",0))
 	var face:=profile(culture,side)
 	var flip:=reflected(culture,kind,side)
+	if Frames.shade:Frames.shade.building(face,id,flip,pos+Frames.offset(on))
 	if flip:reflect(on,pos)
 	if frost<1.0:
 		elevation(on,face,id,pos,1.0,tint)
@@ -344,7 +345,10 @@ static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: V
 	var cell := Vector2(128,112) if animal else Vector2(96,96)
 	var origin := Vector2(64,90) if animal else Vector2(28,86)
 	var unit := .5*scale*(Frames.scale(on) if animal else 1.)
-	on.draw_texture_rect_region(tex,Rect2((point-origin*unit).round(),cell*unit),Rect2(Vector2(frame,row)*cell,cell))
+	var box := Rect2((point-origin*unit).round(),cell*unit)
+	var source := Rect2(Vector2(frame,row)*cell,cell)
+	on.draw_texture_rect_region(tex,box,source)
+	Frames.cast(on,tex,box,source,point)
 
 # A role below 24 is a resident in their own clothes. Any other is a row of
 # the sheets in the dress of a trade.

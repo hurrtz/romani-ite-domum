@@ -146,6 +146,7 @@ static func rise(on, data: Dictionary, p: Vector2) -> void:
 	# leaving the painted ground, door, eaves and ridge at their final height.
 	var ratio := built_height(data.kind,data.height,data.progress)
 	var index: int = data.id+(Sockets.STRIDE if on.frost>.5 else 0)
+	if Pen.Frames.shade:Pen.Frames.shade.building(data.face,data.id,data.flip,p+Pen.Frames.offset(on),(data.height+20.)*ratio)
 	if data.flip:Pen.reflect(on,p)
 	# Work diagonally along each course and alternate the leading end.
 	# Stagger the seams and finish every strip at its true sill and ridge.

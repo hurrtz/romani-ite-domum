@@ -18,6 +18,8 @@
 
 `weather.gd` derives dusk, night and precipitation from the same clock as production. Terrain receives shader uniforms. Sprites receive modulation. **Decision · 2026-12-17.** Paint the bright part of a [lamp or fire](../../artwork/lamplight.mjs) in the same pass as its owner, before the next person, tree or fence. Use the inverse scene tint with a slight flicker from the position and simulation time. Only diffuse glows and precipitation draw after the people. Keep light out of undiscovered settlements and off faded buildings. Hang street lamps off real flagpoles. Use the [lighting checks](lighting_test.gd) to verify each generated halo position against a visible pane and compare a reload at night.
 
+**Decision · 2026-12-23.** `shade.gd` lies between the roads and `life.gd` and is filled while the life of the island is drawn, so every shadow belongs to a picture of the same frame. All shadows go into one canvas group and take their tone together: two that overlap are no darker than one. A building throws the shadow of its [solid](../../artwork/bodies.mjs), projected in a vertex shader; the solid is a mesh that is made once. Anybody else is their own picture laid down about the foot, across the light. `Frames.draw`, `Pen.mover` and the animals report what they paint through `Frames.cast`; `life.gd` says which kinds of objects cast. The [check](shade_test.gd) compares the ground on both sides of the Hall over a day.
+
 **Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
 
 ## Work and sailing

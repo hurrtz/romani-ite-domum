@@ -100,6 +100,7 @@ var tracking := false
 var sight := Rect2()
 var field_mask := Rect2()
 var soil_offset:=Vector2.ZERO
+var shade:CanvasGroup
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
 	if town != model or last_turn!=Lens.turn:
@@ -302,6 +303,15 @@ func place_on_ground(foot:Vector2) -> void:
 	var rise:=-Relief.ground(model.s,Lens.unproject(foot)) if foot.is_finite() else 0.
 	if is_equal_approx(soil_offset.y,rise):return
 	set_plane(Vector2(0,rise))
+
+# Trees, shrubs and boulders stand on the foot of their picture, and so do
+# people and animals. Whoever is up on a roof throws no shadow of their own.
+static func casts(obj:Array) -> int:
+	match obj[1]:
+		"tree","shrub":return Pen.Frames.Casts.ALL
+		"prop":return Pen.Frames.Casts.ALL if obj.size()>5 else Pen.Frames.Casts.NONE
+		"house","watch","field":return Pen.Frames.Casts.NONE
+	return Pen.Frames.Casts.FOLK
 
 func set_plane(offset:Vector2) -> void:
 	soil_offset=offset
@@ -530,8 +540,10 @@ func _draw() -> void:
 	# changing the sound mix or hiding the neighbours' own workers.
 	var apron:=Sightline.apron(model.s,yard) if not inspected and yard>=0 else Rect2()
 	var apron_y:=Lens.pos(yard).y if apron.has_area() else 0.
+	Pen.Frames.shade=shade
 	for obj in objects:
 		place_on_ground(anchor(obj))
+		Pen.Frames.casting=casts(obj)
 		if apron.has_area() and Sightline.hides(model.s,obj,apron,apron_y) and ghost(obj,-1):
 			continue
 		if inspected and obj[1]=="tree":
@@ -633,6 +645,8 @@ func _draw() -> void:
 				else:Pen.winter(self,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
+	Pen.Frames.shade=null
+	Pen.Frames.casting=Pen.Frames.Casts.NONE
 	place_on_ground(Vector2.ZERO)
 	Onager.shots(self)
 	draw_wildlife()

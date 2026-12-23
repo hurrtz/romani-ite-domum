@@ -10,6 +10,9 @@ uniform float tree_line = 28.;
 // world like the buildings. Alpha is the light within each material.
 uniform sampler2DArray cloth : filter_nearest_mipmap, repeat_enable;
 uniform vec4 bearing = vec4(1.,0.,0.,1.);
+// Where the sun throws the shadow of something one unit high, and how
+// strongly (shade.gd).
+uniform vec3 sunfall = vec3(0.);
 varying vec2 world;
 // Where the point is drawn, before the camera: height and bearing applied.
 varying vec2 seat;
@@ -484,12 +487,12 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 	if (stony) { tone *= tone > 0. ? 1.25 : .82; }
 	base *= vec3(1.)+min(tone,0.)*vec3(.74,.67,.40);
 	base += max(tone,0.)*vec3(.42,.34,.15);
-	// A mountain throws a short shadow on the ground to its lower right.
-	if (!stony) {
-		vec2 off = vec2(-9.,-5.);
+	// A mountain throws a short shadow on the ground beside it.
+	if (!stony && sunfall.z > 0.) {
+		vec2 off = -11.*sunfall.xy;
 		off = vec2(bearing.w*off.x-bearing.y*off.y,bearing.x*off.y-bearing.z*off.x);
 		int above = terrain_at(at+off);
-		if (above == T_MOUNTAIN || above == T_SNOW) { base *= vec3(.70,.74,.82); }
+		if (above == T_MOUNTAIN || above == T_SNOW) { base *= mix(vec3(1.),vec3(.62,.66,.74),sunfall.z); }
 	}
 	return base;
 }

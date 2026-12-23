@@ -18,6 +18,13 @@ static func offset(on:CanvasItem) -> Vector2:
 # what it holds. A portrait in a menu shows somebody as made.
 const SMALL := preload("../core/approach.gd").FOLK_SIZE
 static var _plane := Transform2D.IDENTITY
+# Where a drawing made now ends up, for the shadow it throws.
+static var _now := Transform2D.IDENTITY
+# The layer of shadows while the ground is drawn, and which pictures cast
+# one now, laid down about their foot: none, people and animals, or all.
+enum Casts { NONE, FOLK, ALL }
+static var shade:CanvasGroup
+static var casting := Casts.NONE
 static var _outer: Array[Transform2D] = []
 
 # A place worked out without a canvas at hand is one on the ground.
@@ -43,24 +50,29 @@ static func small(on:CanvasItem,foot:Vector2) -> void:
 	_outer.append(_plane)
 	if _outer.size()==1 and ground(on):
 		_plane=Transform2D(0.,Vector2(SMALL,SMALL),0.,foot*(1.-SMALL))
+	_now=_plane
 	on.draw_set_transform_matrix(_plane.translated(offset(on)))
 
 static func full(on:CanvasItem) -> void:
 	_plane=_outer.pop_back() if _outer else Transform2D.IDENTITY
+	_now=_plane
 	on.draw_set_transform_matrix(_plane.translated(offset(on)))
 
 # A new ground plane starts at full size, whatever was left open.
 static func level() -> void:
 	_plane=Transform2D.IDENTITY
+	_now=_plane
 	_outer.clear()
 
 static func transform(on:CanvasItem,point:Vector2,angle:=0.,scale:=Vector2.ONE) -> void:
+	_now=_plane*Transform2D(angle,scale,0.,point)
 	if _plane==Transform2D.IDENTITY:
 		on.draw_set_transform(point+offset(on),angle,scale)
 	else:
 		on.draw_set_transform_matrix((_plane*Transform2D(angle,scale,0.,point)).translated(offset(on)))
 
 static func matrix(on:CanvasItem,base:Transform2D) -> void:
+	_now=_plane*base
 	on.draw_set_transform_matrix((_plane*base).translated(offset(on)))
 
 static func path(sheet, index: int) -> String:
@@ -113,7 +125,14 @@ static func draw(on: CanvasItem, sheet, index: int, point: Vector2, scale := 1.0
 	var factor: float = scale*size(on,sheet)/sheet.DENSITY
 	var corner: Vector2 = (point-sheet.PIVOT*factor).round()
 	var area := Rect2(corner+local.position*factor,local.size*factor)
-	on.draw_texture_rect_region(texture(sheet,index),area,Rect2(origin(sheet,index),local.size),tint)
+	var source := Rect2(origin(sheet,index),local.size)
+	on.draw_texture_rect_region(texture(sheet,index),area,source,tint)
+	if shade and (casting==Casts.ALL or casting==Casts.FOLK and sheet.FOLK):
+		cast(on,texture(sheet,index),area,source,point)
+
+# The same picture as a shadow about the point where it stands.
+static func cast(on:CanvasItem,picture:Texture2D,area:Rect2,source:Rect2,foot:Vector2) -> void:
+	if shade and casting and "shade" in on:shade.figure(picture,area,source,foot,_now.translated(offset(on)))
 
 # Overlay the near fingers after drawing the cargo. A patch may straddle
 # the transparent edge of a cropped frame. Never sample the next pose.
