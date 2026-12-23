@@ -41,7 +41,7 @@ The regular app and preview stayed on 0.21.0 during the owner’s session. The l
 
 ## Mac playtest 0.22.0 · 2026-12-19
 
-Updated both apps from `df2bb3ff` after the owner closed the game. The local tags are `playtest-0.22.0` and `preview-0.22.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../scripts/check-launch.gd) ran the actual Mac releases through Free play, the first campaign objective and four race visits. Ten focused regression tests passed. The game logic and artwork match the rendered export at `2307ba65`. The update used no new graphical launches.
+Updated both apps from `df2bb3ff` after the owner closed the game. The local tags are `playtest-0.22.0` and `preview-0.22.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran the actual Mac releases through Free play, the first campaign objective and four race visits. Ten focused regression tests passed. The game logic and artwork match the rendered export at `2307ba65`. The update used no new graphical launches.
 
 Both existing island records migrated in memory to save format 12 and passed validation after another 120 simulation steps in the installed game. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
 
@@ -57,7 +57,7 @@ Open, for generated art: thirteen goods icons (fittings, clay, games and pegs fi
 
 ## Mac playtest 0.23.0 · 2026-12-19
 
-Updated both apps from `d408234b` after the owner closed the game. The local tags are `playtest-0.23.0` and `preview-0.23.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../scripts/check-launch.gd) ran both Mac releases through Free play, the first campaign objective and four race visits. The update used no graphical launches.
+Updated both apps from `d408234b` after the owner closed the game. The local tags are `playtest-0.23.0` and `preview-0.23.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran both Mac releases through Free play, the first campaign objective and four race visits. The update used no graphical launches.
 
 Copies of the three island records of the regular profile loaded in the source and in the installed game, continued for 120 simulation steps and passed validation in save format 12 with no migration. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
 

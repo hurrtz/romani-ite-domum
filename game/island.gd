@@ -138,6 +138,9 @@ func _ready() -> void:
 	sound.setup(isolated or silent, silent)
 	if not isolated or "--title" in OS.get_cmdline_user_args():
 		hud.front.open(self)
+	if isolated and ("--verify-build" in OS.get_cmdline_user_args() or "--verify-session" in OS.get_cmdline_user_args()):
+		load("res://launch_check.gd").run(self)
+		return
 	if not capture.is_empty():
 		set_process_input(false)
 		var ticks := 63
