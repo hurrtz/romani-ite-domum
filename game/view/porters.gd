@@ -40,18 +40,24 @@ static func step_y(on:CanvasItem, f:int) -> float:
 # A whole source pixel can be a fractional screen pixel. Snap the
 # anchor and the rise independently so camera motion cannot change the
 # height of a step. Return only the correction in drawing coordinates.
+# Where two source pixels fall on one of the screen, a snapped picture is
+# read exactly between them, and rounding decides which one shows: an eye
+# comes and goes. An eighth of a screen pixel settles it.
+const SETTLE:=Vector2(.125,.125)
 static func screen_offset(view:Transform2D, anchor:Vector2, rise:float) -> Vector2:
 	var base:=view*anchor
 	var motion:=view.basis_xform(Vector2(0,rise))
-	return view.affine_inverse().basis_xform((base.round()-base)+(motion.round()-motion))
+	return view.affine_inverse().basis_xform((base.round()+SETTLE-base)+(motion.round()-motion))
 
 static func road_offset(on:CanvasItem, f:int, foot:Vector2) -> Vector2:
 	return walk_offset(on,f,foot) if braced(f) else Vector2.ZERO
 
-static func walk_offset(on:CanvasItem,f:int,foot:Vector2) -> Vector2:
+# The snap has to start from the corner that is drawn, so it needs the pivot
+# of the sheet: people without a load stand on another line of their cell.
+static func walk_offset(on:CanvasItem,f:int,foot:Vector2,sheet=BODIES) -> Vector2:
 	if not Frames.ground(on) or Frames.scale(on)!=Frames.SMALL:
 		return Vector2.ZERO
-	var pivot:Vector2=BODIES.PIVOT*Frames.SMALL/BODIES.DENSITY
+	var pivot:Vector2=sheet.PIVOT*Frames.SMALL/sheet.DENSITY
 	var anchor:=(foot-pivot).round()+pivot+Frames.offset(on)
 	return screen_offset(on.get_screen_transform(),anchor,Holds.STEP_Y[f]*Frames.SMALL/BODIES.DENSITY)
 

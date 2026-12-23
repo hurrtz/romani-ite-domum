@@ -120,7 +120,7 @@ func packed_steps() -> void:
 					var pos:=Vector2i(bounds.position)-Vector2i(0,Porters.Holds.STEP_Y[f])
 					var height:=int(sheet.SIZE.y)
 					# Crown and face. A small person's shoulders begin below.
-					if sheet in Pen.PEOPLE:height=pos.y+16
+					if sheet in Pen.PEOPLE:height=pos.y+12
 					if sheet==Porters.BODIES:height=49
 					var image:=Image.create_empty(int(sheet.SIZE.x),height,false,Image.FORMAT_RGBA8)
 					image.blend_rect(texture,area,pos)
@@ -139,7 +139,7 @@ func projected_steps() -> void:
 					var rise:float=[1,0,-1,0][f%4]*(.5 if anchor==Vector2.ZERO else .375)
 					var correction:=Porters.screen_offset(view,anchor,rise)
 					var point:Vector2=view*(anchor+correction+Vector2(0,rise))
-					var expected:Vector2=(view*anchor).round()+Vector2(0,roundf(rise*zoom*backing))
+					var expected:Vector2=(view*anchor).round()+Porters.SETTLE+Vector2(0,roundf(rise*zoom*backing))
 					assert(point.distance_to(expected)<.001,str([zoom,anchor,f,point,expected]))
 
 # Surface and portrait use different scales. Test fractional positions

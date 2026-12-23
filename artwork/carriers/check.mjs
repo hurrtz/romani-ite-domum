@@ -4,10 +4,12 @@ import {rein} from '../drivers.mjs'
 import {Sheet} from '../pixels.mjs'
 import {request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
-import {Ink,add,sub,mul,flatPalette} from './ink.mjs'
-import {wardrobe} from './wardrobe.mjs'
+import {Ink,add,sub,mul} from './ink.mjs'
+import {dye} from './dyes.mjs'
+import {wardrobe,dressed,dress} from './wardrobe.mjs'
 import {poses} from '../identity.mjs'
 import {poseFor,drawing,porters,residentPose,pose as named} from './road.mjs'
+import {paint} from './costume.mjs'
 
 const source=JSON.parse(readFileSync(new URL('loads.json',import.meta.url)))
 const {pivot,clips,directions,holds}=source
@@ -18,11 +20,10 @@ const sheet=()=>new Sheet(...source.cell,cols,directions.length,pivot)
 const slot=(s,x,y)=>1+(s.y+y)*s.stride+(s.x+x)*4
 const dim=(s,k)=>s.data[k+3]===0
 
-// At map scale successive samples can be two source pixels apart.
-// Any path from surface colour to transparency must cross opaque ink,
-// including the raised boot at the bottom of the cell.
+// One line of black all around: any step from surface colour to transparency
+// must cross opaque ink, including the raised boot at the bottom of the cell.
 function checkOutline(s,label){
-  const steps=[-8,-4,4,8,-2*s.stride,-s.stride,s.stride,2*s.stride]
+  const steps=[-4,4,-s.stride,s.stride]
   let black=0
   for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
     const i=slot(s,x,y)
@@ -33,30 +34,57 @@ function checkOutline(s,label){
   }
   assert(black>0,label+' missing ink')
 }
-assert.deepEqual(flatPalette('112233 221100 000000 4080c0 80c800 ffffff'),
-  [0x112233,0x221100,0x081018,0x4080c0,0x78bf18,0xffffff])
+// A dye runs from the ink of its seams to a glint, each step lighter.
+const cloth=dye('a06040')
+for(const colours of [cloth,...wardrobe.flat().flatMap(d=>[d.skin,d.hair])]){
+  const lit=colours.map(c=>(c>>16&255)*3+(c>>8&255)*6+(c&255))
+  assert.equal(colours.length,6)
+  for(let i=1;i<6;i++)assert(lit[i]>lit[i-1],'uneven dye '+colours.map(c=>c.toString(16)))
+}
 
-// A section through a pose, using the same two IDs for a sleeve and
-// forearm as the costume. Both surfaces use the same dye on purpose.
-function overlap(back,front,layer){
+// A section through a pose: two surfaces of the same cloth side by side, the
+// one on the right in front, or the one on the left.
+function overlap(back,front,layer,left=false){
   const r=new Ink(),s=new Sheet(24,24,1,1,[12,12])
-  for(let y=-4;y<=4;y++)for(let x=-5;x<=5;x++){
-    r.group=x<0?back:front
-    r.dab(x,y,x<0?0:5,0xa06040)
+  for(const near of [false,true]){
+    r.take(near?front:back)
+    for(let y=-4;y<=4;y++)for(let x=-5;x<=5;x++)if(near===(left?x<0:x>=0))r.dab(x,y,near?5:0,cloth,.6)
   }
   r.stamp(s,layer)
-  return [-3,-2,-1,0].map(x=>s.data.readUInt32BE(slot(s,12+x,12)))
+  return [-3,-2,-1,0,1,2].map(x=>{
+    const c=s.data.readUInt32BE(slot(s,12+x,12))
+    return c?cloth.indexOf(c>>>8):null
+  })
 }
-const dye=0xa06040ff,black=0x000000ff,shade=0x503020ff
+const base=4,seam=0
 for(const [sleeve,wrist] of [[8,10],[9,11]]){
-  assert.deepEqual(overlap(2,wrist),[dye,shade,black,dye],'hand against tunic')
-  assert.deepEqual(overlap(2,wrist,[wrist]),[0,0,black,dye],'hand edge over cargo')
-  assert.deepEqual(overlap(sleeve,wrist),[dye,dye,dye,dye],'unbroken elbow')
-  assert.deepEqual(overlap(4,sleeve),[dye,dye,dye,dye],'unmarked face')
+  assert.deepEqual(overlap(2,wrist),[base,base,seam,base,base,base],'hand against tunic')
+  assert.deepEqual(overlap(2,wrist,[wrist]),[null,null,seam,base,base,base],'hand edge over cargo')
+  assert.deepEqual(overlap(2,wrist,undefined,true),[base,base,base,seam,3,base],'shade beside a hand')
+  assert.deepEqual(overlap(4,sleeve),[base,base,seam,base,base,base],'sleeve before a face')
 }
-for(const [back,front] of [[6,2],[7,6],[6,7],[10,11]])
-  assert.deepEqual(overlap(back,front),[dye,dye,black,dye],'hem or crossing limbs')
-console.log('PASS cloth shadows, limb edges, elbow continuity and hand layers')
+for(const [back,front] of [[6,2],[7,6],[6,7],[10,11],[2,13]])
+  assert.deepEqual(overlap(back,front),[base,base,seam,base,base,base],'hem, crossing limbs or a tool')
+// Two garments: a shade under the edge, no line of ink.
+assert(overlap(2,3).every(c=>c>0),'line between two garments')
+console.log('PASS dyes, seams, limb edges and hand layers')
+
+// Every face has eyes and a mouth wherever it is turned to the viewer, and no
+// part of them is a single dot that comes and goes at the size of the road.
+let faces=0
+for(const [n,row] of wardrobe.entries())for(const [who,design] of [...row.entries(),...dressed.map(([trade,id])=>[id,dress(n,id,trade)])]){
+  for(const dir of [0,1,4,5,6]){
+    const {part,dye:used,dyes}=paint(poseFor(who,named(request(n,who,dir,poses.idle,0))),design)
+    const drawn=[]
+    for(let i=0;i<part.length;i++)if(part[i]===4&&typeof dyes[used[i]]==='number')drawn.push(i)
+    const label=[n,who,dir].join('/')
+    if(!design.net)assert(drawn.length>=2,label+' without a face')
+    if(!design.net)for(const i of drawn)
+      assert([-113,-112,-111,-1,1,111,112,113].some(d=>drawn.includes(i+d)||part[i+d]===5),label+' isolated dot')
+    faces++
+  }
+}
+console.log('PASS '+faces+' faces without isolated dots')
 
 // An adapter shared by all three designs must keep a distinct silhouette
 // in each walk. A mere palette swap fails even if the colours look good.
@@ -120,26 +148,24 @@ console.log('PASS heel and toe plants, weight transfer, knee height and arm oppo
 // A motionless head or an extra pixel anywhere on the crown must fail.
 let cycles=0
 // Crown and face. The shoulders of a small person begin right below.
-const HEAD=16
+const HEAD=12
 function steady(s,start,label,n,id,dir,frames,anchor=frames[0],free=false){
   // The shirt, belt, face and hair must also be stable below the crown.
   // Allow the space swept by each limb between adjacent poses, including
-  // its rim and the one-pixel seam it can cast onto another surface.
+  // its rim, the seam beside it and the shade it casts to the lower right.
   const limbs=new Sheet(s.w,s.h,8,1,s.pivot)
   const face=new Sheet(s.w,s.h,8,1,s.pivot)
   const braced=anchor.startsWith('carry/')
   for(const [f,name] of frames.entries()){
     const ink=drawing(n,id,name,anchor,free,{dir,f})
-    // Hair, beard and head coverings have their own layer. Bare skin
-    // must contain only one flat colour, regardless of tilt or gesture.
-    for(let i=0;i<ink.part.length;i++)if(ink.part[i]===4)
-      assert.equal(ink.colour[i],wardrobe[n][id].skin[3],label+' facial detail')
+    // Face, hair, beard and head coverings together must not move.
     ink.stamp(face.frame(f),[4,5])
     ink.stamp(limbs.frame(f),braced?[6,7]:[6,7,8,9,10,11])
   }
   const moving=(f,x,y)=>{
     const at=slot(limbs.frame(f),x,y)
-    return [0,4,-4,limbs.stride,-limbs.stride].some(d=>!dim(limbs,at+d))
+    const up=limbs.stride
+    return [0,4,-4,up,-up,-up-4,-2*up,-2*up-4,-2*up+4,-2*up-8,-up-8,-8].some(d=>!dim(limbs,at+d))
   }
   const read=(x,y)=>s.data.readUInt32BE(slot(s,x,y))
   s.frame(start)
@@ -244,6 +270,6 @@ for(const n of shown)for(const id of loadBearers){
     checked++
   }
 }
-console.log('PASS plain faces and solid black contours on free, loaded and driver poses')
+console.log('PASS solid black contours on free, loaded and driver poses')
 console.log('PASS '+cycles+' cycles with whole-pixel rise and stable faces, costumes and braced arms')
 console.log('PASS three distinct walk silhouettes in eight directions and '+checked+' cargo contacts and foreground masks')

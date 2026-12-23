@@ -5,14 +5,13 @@ import {swing,beats,impact,shaft,face} from './forge-swing.mjs'
 import {paint} from '../artwork/carriers/costume.mjs'
 import {wardrobe} from '../artwork/carriers/wardrobe.mjs'
 const designs=wardrobe[0]
-import {local,flatPalette} from '../artwork/carriers/ink.mjs'
-
-const hide=flatPalette('281923 45212b 663138 86412f ae6039 d99250')
+import {local} from '../artwork/carriers/ink.mjs'
+import {leather as hide} from '../artwork/carriers/dyes.mjs'
 
 // A bib tied at the shoulder and a leather skirt over the working side of
 // the tunic. Let the depth of the moving arms decide where it is visible.
 function apron(r,p,cut){
-  r.group=13
+  r.take(13)
   const shoulder=local(p.base,p.Rs),belt=local(p.waist,p.Rp),hip=local(p.hips,p.Rp)
   const rows=[]
   for(let i=0;i<=10;i++){
