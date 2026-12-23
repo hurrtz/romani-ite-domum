@@ -128,7 +128,20 @@ static func draw(on: CanvasItem, sheet, index: int, point: Vector2, scale := 1.0
 	var source := Rect2(origin(sheet,index),local.size)
 	on.draw_texture_rect_region(texture(sheet,index),area,source,tint)
 	if shade and (casting==Casts.ALL or casting==Casts.FOLK and sheet.FOLK):
-		cast(on,texture(sheet,index),area,source,point)
+		if "GROUNDS" in sheet:stand(on,sheet,index,area,source,corner,factor)
+		else:cast(on,texture(sheet,index),area,source,point)
+
+# A scene holds several things, each on a spot of its own. Its columns throw
+# their shadow about the spot they stand on.
+static func stand(on:CanvasItem,sheet,index:int,area:Rect2,source:Rect2,corner:Vector2,factor:float) -> void:
+	var runs:Array=sheet.GROUNDS[sheet.GROUND_OF[index]]
+	var left:=roundi((area.position.x-corner.x)/factor)
+	for i in range(0,runs.size(),4):
+		var from:int=maxi(runs[i],left)
+		var till:int=mini(runs[i+1],left+int(source.size.x))
+		if till<=from or runs[i+3]<0:continue
+		cast(on,texture(sheet,index),Rect2(corner.x+from*factor,area.position.y,(till-from)*factor,area.size.y),
+			Rect2(source.position.x+from-left,source.position.y,till-from,source.size.y),corner+Vector2(runs[i+2],runs[i+3])*factor)
 
 # The same picture as a shadow about the point where it stands.
 static func cast(on:CanvasItem,picture:Texture2D,area:Rect2,source:Rect2,foot:Vector2) -> void:

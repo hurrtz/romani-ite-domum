@@ -1,28 +1,22 @@
 extends "../tests/workbench.gd"
 
-func origin(kind:String,culture:int,id:String,repetition:int) -> Vector2:
-	var bench:Dictionary=Pen.Measurements.BENCHES[kind]
-	if (kind!="mint" and id=="fire") or (kind=="pan" and id=="water") or (kind=="kiln" and id=="rake"):
-		var mouth:Vector2=Pen.Measurements.MACHINES[kind][culture]
-		assert(mouth.x<0 and mouth.y<16)
-		return mouth
-	var pin:Vector2=bench[id]
-	if kind=="kiln" and id=="sift":pin=Vector2([-18,-2,14][repetition],[2,5,8][repetition])
-	if kind=="mine":
-		if id=="pail":return Pen.Measurements.MACHINES.mine[culture]+Vector2(7,-7)
-		if id=="sift":pin=Vector2(11,7)
-	return bench.at+pin
+# What is heard of every piece, each round once, and how often at least.
+const STEPS:={
+	"kiln":["planks","fire","dig","fire","rake","sift"],
+	"mine":["winch","pail","granite","sift"],
+	"foundry":["fire","pour","fire","anvil","sizzle"],
+	"smith":["fire","anvil","sizzle","hammer"],
+	"pan":["dig","water","sift","coins"],
+	"mint":["fire","hammer","coins"],
+	"glassworks":["fire","breath","crystal","scrape"]}
+const LEAST:={
+	"kiln":{"dig":3,"rake":5,"sift":3},"mine":{"winch":2,"granite":6,"sift":5},"foundry":{"anvil":8},
+	"smith":{"fire":2,"anvil":8,"hammer":3},"pan":{"water":3,"sift":6},"mint":{"hammer":9,"coins":3},"glassworks":{"breath":2}}
 
 func completed(kind:String,pieces:Array) -> void:
-	var steps:={
-		"kiln":["planks","fire","rake","rake","rake","rake","fire","sift","sift"],
-		"mine":["winch","pail","granite","granite","granite","sift"],
-		"foundry":["fire","fire","pour","sizzle"],
-		"smith":["fire","anvil","anvil","anvil","anvil","hammer","planks","fire","anvil","anvil","anvil","anvil","hammer"],
-		"pan":["water","sift","sift","water","sift","sift"],
-		"mint":["fire","hammer"],
-		"glassworks":["fire","breath","scrape"]}
-	for piece in pieces:assert(piece==steps[kind],kind+str(pieces))
+	for piece in pieces:
+		assert(rounds(piece)==STEPS[kind],kind+str(pieces))
+		for id in LEAST[kind]:assert(piece.count(id)>=LEAST[kind][id],kind+" "+id+str(piece))
 
 func run() -> void:
 	await compare(["kiln","mine","foundry","smith","pan","mint","glassworks"])

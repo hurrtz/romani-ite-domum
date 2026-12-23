@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SHEET = preload("../art/duel_atlas.gd")
+const Depth=preload("depth.gd")
 const Lens = preload("lens.gd")
 const Duel = preload("../core/duel.gd")
 const Party = preload("../core/expedition.gd")
@@ -179,8 +180,7 @@ static func draw(on, p: Vector2, m: Dictionary, e: Dictionary) -> void:
 					var goal := ground+Vector2(-side*(30+member*4%13),8-member*5%17)
 					figures.append([ground.y+60,arrow.bind(on,at+Vector2(-side*7,-13),goal,u)])
 			figures.append([at.y,figure.bind(on,origin,face,side,clip,frame,at)])
-	figures.sort_custom(func(a,b):return a[0]<b[0])
-	for item in figures:item[1].call()
+	for item in Depth.sorted(figures):item[1].call()
 	contact(on,ground,fight,beat,1.)
 
 static func arrow(on, from: Vector2, to: Vector2, u: float) -> void:

@@ -33,6 +33,8 @@ export class Ink {
     this.group=1
     this.piece=1
     this.dip=0
+    // How much rounder than cloth something is lit: bare arms and legs.
+    this.relief=0
   }
   // Start another garment. Its edge is drawn on whatever lies under it.
   take(group=this.group){
@@ -94,7 +96,7 @@ export class Ink {
       const nz=Math.sqrt(h)
       this.dip=0
       const c=weave?dye((nx*dy-ny*dx)/flat,p*long):dye
-      this.dab(x,y,a[2]+dz*p+nz,c,light(nx,ny,nz)/size+this.dip)
+      this.dab(x,y,a[2]+dz*p+nz,c,(light(nx,ny,nz)+this.relief*light(nx,ny,0))/size+this.dip)
     }
   }
   ball([cx,cy,cz],rx,ry,rz,dye){

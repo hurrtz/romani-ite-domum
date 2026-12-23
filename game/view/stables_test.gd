@@ -18,10 +18,10 @@ func halter() -> void:
 		var pad:Vector2=pos[3]
 		# The road and the yard use the identical ring on every step.
 		assert(feet+Pack.KNOT.RING[pos[2]]==pos[1])
-		if phase<.486:assert(pad==Vector2(-45,1))
-		if phase>.689:assert(pad==feet)
+		if phase<.556:assert(pad==Vector2(-45,1))
+		if phase>.733:assert(pad==feet)
 		if pad.y< -6:lifting+=1
-		if phase>.76:
+		if phase>.793:
 			var person:Vector2=Stable.CAST[10][frame]
 			assert(person.x>pos[1].x and person.distance_to(feet)<43.)
 		var last:Array=Stable.STOCK[frame-1]
@@ -86,5 +86,5 @@ func run() -> void:
 	start()
 	halter()
 	for n in 4:await lead(n)
-	print("PASS 303 halter and saddle positions, resting livestock, %d led steps and %d deliveries to the Hall"%[led,delivered])
+	print("PASS 351 halter and saddle positions, resting livestock, %d led steps and %d deliveries to the Hall"%[led,delivered])
 	await finish()

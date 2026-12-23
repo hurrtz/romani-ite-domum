@@ -32,6 +32,7 @@ static func work_area(kind: String, culture: int, side:=0) -> Rect2:
 			hitch.position+=Workshop.Craft.pivot(kind,culture)
 			footprints[key]=footprints[key].merge(hitch)
 	var area:Rect2=footprints[key]
+	area.position.x+=Workshop.Craft.pivot(kind,culture,side).x-Workshop.Craft.pivot(kind,culture).x
 	if Workshop.Craft.axis(kind,culture,side).x<0:area.position.x=-area.end.x
 	return area
 

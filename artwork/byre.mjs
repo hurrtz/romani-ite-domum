@@ -29,13 +29,19 @@ function stand(s,stocked){
 
 function scene(s,n,beat,grain,water,reach,stocked){
   trough(s,manger,-5,grain,water)
+  s.stand(-15,0,20)
   cow(s,n,-15,0,beat,reach)
   trough(s,manger,-5,grain,water,true)
   stand(s,stocked)
 }
 
-function move(s,n,f,t){
-  const bend=ease(.16,.33,t)-ease(.46,.61,t)
+// He stands still for 32 pictures and brushes the cow (2026-12-23). The rest
+// runs on the clock of the 224 pictures drawn before.
+const STOP=114,HOLD=32
+const clock=f=>f<=STOP?f:f<=STOP+HOLD?STOP:f-HOLD
+function move(s,n,f){
+  const t=(clock(f)-1)/222,brushing=f>=STOP&&f<=STOP+HOLD
+  const bend=ease(.16,.33,t)-ease(.52,.66,t)
   const drink=ease(.065,.124,t)-ease(.32,.54,t)
   const feed=ease(.226,.289,t)-ease(.4,.611,t)
   const take=ease(.84,.9,t)
@@ -51,7 +57,7 @@ function move(s,n,f,t){
   }
   const pos=[34-34*a-19*b-10*c,6+5*a-2*b+3*c]
   if(t<.796){
-    curry(s,n,7,round((34-pos[0])*.25),pos,t*7*tau,true,a<1||b<1||c>0,(t-.43)/.314)
+    curry(s,n,7,round((34-pos[0])*.25),pos,f*tau/12,true,!brushing&&(a<1||b<1||c>0),(t-.43)/.314)
     return
   }
   const turn=ease(.904,.97,t),stop=ease(.966,1,t)
@@ -64,7 +70,5 @@ function move(s,n,f,t){
 }
 
 const quiet=(s,n,f,t)=>scene(s,n,f,.4,.7,ease(.33,.44,t)-ease(.82,.92,t),true)
-sheet('husbandry',224,move)
+sheet('husbandry',256,move)
 resting('cows',48,true,quiet)
-// The cow of the dairy stands still to be milked (view/harvest.gd).
-resting('milkers',16,true,(s,n,f)=>cow(s,n,0,0,f))

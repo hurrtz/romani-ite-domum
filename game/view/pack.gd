@@ -106,7 +106,7 @@ static func driver_anchor(on:CanvasItem,foot:Vector2,rig:Dictionary) -> Vector2:
 	return point+Freight.Porters.screen_offset(on.get_screen_transform(),point+Pen.Frames.offset(on),rise)
 
 static func draw_driver(on,foot: Vector2,rig: Dictionary) -> void:
-	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269"),3)
+	Pen.shade(on,foot)
 	Pen.Frames.transform(on,driver_anchor(on,foot,rig),0.,Vector2(rig.flip,1))
 	Pen.Frames.draw(on,rig.get("sheet",DRIVERS),rig.id,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)

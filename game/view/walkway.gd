@@ -107,7 +107,10 @@ static func inside(path: Array, u: float, hidden: Vector2) -> bool:
 # Allocate the whole step to the actual route from one pair of feet to
 # the other, less what is walked behind a door at either end.
 const TURN:=2.5
-static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: float, hidden:=Vector2.ZERO) -> Vector2:
+# At a flag everybody keeps to the road up to its paved place and only
+# there turns to the pile.
+const PLACE:=.8
+static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: float, hidden:=Vector2.ZERO, turns:=Vector2(TURN,TURN)) -> Vector2:
 	var length:=path.size()-1
 	u=clampf(u,0,length)
 	var a:=Lens.pos(path[0])
@@ -117,8 +120,8 @@ static func steady(path: Array, u: float, start: Vector2, end: Vector2, side: fl
 	if length==1:return (a+start).lerp(b+end,share)
 	var out:=(Lens.pos(path[1])-a).normalized()
 	var back:=(Lens.pos(path[-2])-b).normalized()
-	var j0:=maxf(start.dot(out),0.)+TURN*absf(start.dot(out.orthogonal())-side)
-	var j1:=maxf(end.dot(back),0.)+TURN*absf(end.dot(-back.orthogonal())-side)
+	var j0:=maxf(start.dot(out),0.)+turns.x*absf(start.dot(out.orthogonal())-side)
+	var j1:=maxf(end.dot(back),0.)+turns.y*absf(end.dot(-back.orthogonal())-side)
 	# Join the road on its first segment. A projected diagonal can be
 	# half as long after turning. Reaching past the bend cuts the corner.
 	j0=minf(j0,link(path,0)*.87)

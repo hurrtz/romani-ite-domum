@@ -2,7 +2,6 @@ extends "bench.gd"
 
 const Lens=preload("lens.gd")
 
-const Harvest = preload("harvest.gd")
 const Porches = preload("porches.gd")
 const Craft = preload("craft.gd")
 const Merchants = preload("merchants.gd")
@@ -11,7 +10,7 @@ const ROLE=Craft.ROLE
 const Batches=preload("../core/batches.gd")
 
 static func illustrated(kind: String) -> bool:
-	return ROLE.has(kind) or kind in Harvest.JOBS or kind in Book.HOMES or kind in ["store","harbour","lookout"]
+	return ROLE.has(kind) or kind in Book.HOMES or kind in ["store","harbour","lookout"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
@@ -57,33 +56,34 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var ratio := Batches.sheet(kind,clampf(t/sim.work_seconds(b),0.0,1.0))
 	if not working and not b.closing and b.get("present",0):
 		Colleagues.open(on,b,base,Craft.job(kind,0))
-	elif working:
-		Colleagues.work(on,b,base,t)
-	if kind in Harvest.JOBS:
-		Harvest.operate(on,kind,base,t,ratio)
-		return
 	if not ROLE.has(kind):
 		return
 	if Craft.YARDS.has(kind):
 		var held:=0. if working else resting(sim,cell,b)
 		# The yard and what lies in it are as small as the people who work there.
-		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture)*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
+		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture,Lens.side(b.facing))*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="stall" and ratio>0 and b.sale.good:
+			var aside:Vector2=Craft.pivot(kind,0,Lens.side(b.facing))-Craft.pivot(kind,0)
 			var axle:Vector2=Craft.YARDS.stall.AXLES[Craft.source(kind,0,ratio)]
 			for dx in [-6,6]:
-				Pen.parcel(on,b.sale.good,base+axle+Vector2(1+dx,1))
-		if kind=="factor" and b.order>=0 and ratio>0 and ratio<.71:
-			var parts: Array = Book.COMMISSIONS[b.order].cargo.keys()
-			var loading := ratio/.71*parts.size()
-			var parcel: String = parts[mini(parts.size()-1,floori(loading))]
-			var rise := 3.0*absf(sin(loading*PI))
-			Pen.parcel(on,parcel,base+Vector2(-11,-9-rise))
+				Pen.parcel(on,b.sale.good,base+aside+axle+Vector2(1+dx,1))
+		if kind=="factor" and b.order>=0 and ratio>0:weigh(on,b.order,base+Craft.pivot(kind,0,Lens.side(b.facing)),Craft.source(kind,0,ratio))
 		Pen.Frames.full(on)
 
+# The goods of an order stand beside the scales, the furthest first. One after
+# the other is lifted onto the pan and put back.
+static func weigh(on:Node2D,order:int,pivot:Vector2,frame:int) -> void:
+	var scales:=Craft.YARDS.factor
+	var parts:Array=Book.COMMISSIONS[order].cargo.keys()
+	var turn:=clampi((frame-1)/scales.ROUND,0,1)
+	var places:=[]
+	for i in mini(parts.size(),scales.SPOTS.size()):places.append([scales.LOAD[frame] if i==turn else scales.SPOTS[i],parts[i]])
+	places.sort_custom(func(a,b):return a[0].y<b[0].y)
+	for place in places:Pen.parcel(on,place[1],pivot+place[0])
 
 static func mallet(on: Node2D, p: Vector2, t: float, side: int) -> void:
 	var f := int(t*8)%8

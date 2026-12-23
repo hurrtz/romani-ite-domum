@@ -13,7 +13,7 @@ static func collect(on,objects:Array,cell:int,pier:Dictionary,vessel:Array) -> v
 	var deck:PackedVector2Array=pier.planks
 	var bounds:=Rect2(deck[0],Vector2.ZERO).expand(deck[1]).expand(deck[2])
 	if not on.visible_area.intersects(bounds.grow(32)):return
-	Fleet.span(on,deck[0],deck[1])
+	Fleet.span(on,deck[0],deck[1],.35)
 	Fleet.span(on,deck[1],deck[2])
 	objects.append([pier.berth.y+30.,"pier",pier.centre,cell,vessel])
 

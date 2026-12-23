@@ -10,13 +10,25 @@ const FRAME := Vector2(208,192)
 const PIVOT := Vector2(104,151)
 const FOAM := Color("def8da")
 enum Stage { MOORED, SKIFF, CAST, TRADER, BERTH, KEEL, RIG, SKYLARK, REEL, LIGHT_HULL }
-static func span(on: Node2D, a:Vector2, b:Vector2) -> void:
+# A plank pier on piles. The part before dry stands on the beach.
+static func span(on: Node2D, a:Vector2, b:Vector2, dry:=0.) -> void:
 	var axis := (b-a)*Vector2(1,2)
 	var across := axis.normalized().orthogonal()*Vector2(12,6)
 	var count := maxi(2,roundi(axis.length()/7.0))
 	var edge := Color("402536")
 	var light := Color("f6bb71")
 	on.draw_line(a+Vector2(0,8),b+Vector2(0,8),Color("2c2d426c"),15)
+	var t:float=on.elapsed if "elapsed" in on else 0.
+	for i in range(ceili(count*dry),count+1):
+		if (count-i)%4:continue
+		for side in [-1,1]:
+			var foot:Vector2=(a.lerp(b,float(i)/count)+across*side).round()+Vector2(0,9)
+			for j in 6:
+				var sway:=roundf(1.3*sin(t*4.+j*1.7+i)*(.4+j*.2))
+				on.draw_line(foot+Vector2(sway-1.5,2.+j*2.),foot+Vector2(sway+2.5,2.+j*2.),Color(.10,.13,.23,.44*(1.-j/6.)),1.3)
+			# The swell laps at the pile.
+			var lap:=.5+.5*sin(t*5.+i*1.9+side)
+			on.draw_line(foot+Vector2(-3.-lap,.5),foot+Vector2(4.+lap,.5),Color(FOAM,.35+.35*lap),1.)
 	for side in [-1,1]:
 		var delta: Vector2 = across*side*0.82
 		on.draw_line(a+delta+Vector2(0,3),b+delta+Vector2(0,3),edge,3.8)
@@ -86,9 +98,9 @@ static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 		var x := drift*(sin(j*3.4+t*2)+cos(t*3.1+j*.92))
 		var y: float = 8+2*j+((row.position.y-sheet.PIVOT.y)/rate-low)*.4
 		var area := Rect2(port.x+roundf(x),y,cut.size.x/rate,row.size.y/rate*.4)
-		var strength := alpha*(1-j/17.0)*.36
+		var strength := alpha*(1-j/17.0)*.62
 		var src := Rect2(origin+row.position-cut.position,row.size)
-		on.draw_texture_rect_region(art,area,src,Color(.53,.86,.96,strength))
+		on.draw_texture_rect_region(art,area,src,Color(.44,.68,.78,strength))
 
 static func bearing(culture:int,axis:Vector2) -> int:
 	return (culture*2+int(axis.y>=0))*BUILD.PER_BANK
@@ -136,7 +148,8 @@ static func crate(on:CanvasItem,good:String,p:Vector2,alpha:=1.) -> void:
 	var tile:=Vector2(id%4,floori(id/4.))*Pen.ICON
 	on.draw_texture_rect_region(Pen.GOODS,Rect2(p.round()-Vector2(7,7),Vector2(14,14)),Rect2(tile,Pen.ICON),tint)
 
-static func draw(on: Node2D, obj: Array, t: float) -> void:
+# What a vessel looks like now. Empty when nothing of it can be seen.
+static func look(on: Node2D, obj: Array, t: float) -> Dictionary:
 	var p: Vector2 = obj[2]
 	var stage := 0
 	var axis: Vector2 = obj[4].normalized()
@@ -160,8 +173,7 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 		if obj[3]==3 and obj[7]==0.:stage=Stage.RIG
 		alpha = obj[5]
 		motion = minf(1.0,obj[6]*32)
-	if alpha <= 0.0:
-		return
+	if alpha <= 0.0:return {}
 	var face := Vector2(-1 if axis.x<0 else 1,1)
 	var down := int(axis.y>=0)
 	var frame := int(clock*6)%8
@@ -182,17 +194,35 @@ static func draw(on: Node2D, obj: Array, t: float) -> void:
 	var heading := Vector2(face.x,0.27 if down else -0.27).normalized()
 	var astern:bool=(small and obj[6]>.66) or (obj[1]=="boat" and obj[6])
 	var wake:=-heading if astern else heading
-	ripples(on,p,wake,t,length,motion,alpha)
-	Pen.Frames.transform(on,p.round(),0.0,face)
-	reflection(on,sheet,index,t,alpha)
+	return {"p":p,"sheet":sheet,"index":index,"face":face,"down":down,"length":length,"wake":wake,"motion":motion,"alpha":alpha,"bounce":bounce}
+
+# The water around a vessel: its waves, its reflection and its shade. Drawn
+# before everything else that stands on a pier or floats (2026-12-23).
+static func water(on: Node2D, obj: Array, t: float) -> void:
+	var now:=look(on,obj,t)
+	if now.is_empty():return
+	var p:Vector2=now.p
+	var length:float=now.length
+	var alpha:float=now.alpha
+	var down:int=now.down
+	ripples(on,p,now.wake,t,length,now.motion,alpha)
+	Pen.Frames.transform(on,p.round(),0.0,now.face)
+	reflection(on,now.sheet,now.index,t,alpha)
 	for i in 7:
 		var y := sin(t*1.83+i*.5)*1.3
 		var a := Vector2(-length*.82,(-0.2 if down else 0.2)*length+1+i+y)
 		var b := Vector2(length*.77,(0.2 if down else -0.2)*length+1+i-y)
-		on.draw_line(a,b,Color(.056,.2,.24,alpha*.19),2.6)
-	var rock := roll(p,t,bounce)
-	Pen.Frames.transform(on,p.round(),rock,face)
-	Pen.Frames.draw(on,sheet,index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
+		on.draw_line(a,b,Color(.03,.12,.20,alpha*.26),2.6)
 	Pen.Frames.transform(on,Vector2.ZERO)
-	if not small:
+
+static func draw(on: Node2D, obj: Array, t: float) -> void:
+	var now:=look(on,obj,t)
+	if now.is_empty():return
+	var p:Vector2=now.p
+	var alpha:float=now.alpha
+	var rock := roll(p,t,now.bounce)
+	Pen.Frames.transform(on,p.round(),rock,now.face)
+	Pen.Frames.draw(on,now.sheet,now.index,Vector2.ZERO,1.0,Color(Color.WHITE,alpha))
+	Pen.Frames.transform(on,Vector2.ZERO)
+	if obj[1]!="skiff":
 		for i in obj[8].size():crate(on,obj[8][i],deck(obj,i,t),alpha)

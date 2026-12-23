@@ -13,12 +13,11 @@ const Errands=preload("errands.gd")
 const WALL_STEPS:=[G.FAN[0],G.FAN[2],G.FAN[4],G.FAN[5]]
 
 func range_marks(n:int) -> void:
-	# Check the actual tip on each ring on contact, including the bull.
-	var board:Vector2=Pen.Measurements.TARGETS[n]
+	# Check where each arrow enters the cloth on contact, including the bull.
 	var image:Image=Pen.Frames.texture(Archery,n*Archery.PER_BANK).get_image()
 	for k in Archery.RINGS.size():
 		var frame:=Craft.source("barracks",n,Archery.CUES[k*2+1][1])
-		var target:Vector2=board-Archery.LINE+Archery.RINGS[k]
+		var target:Vector2=Archery.BUTT+Archery.RINGS[k]
 		var point:=Archery.PIVOT+target*Archery.DENSITY
 		var bounds:=Pen.Frames.bounds(Archery,frame)
 		assert(bounds.has_point(point))
@@ -62,9 +61,7 @@ func check_exit(sim,cell:int) -> int:
 		var cue:Array=sheet.CUES[heard.size()]
 		heard.append(id)
 		assert(cue[0]==id and absf(span*cue[1]-b.progress)<sim.STEP+.001)
-		var pin:Vector2=Pen.Measurements.TARGETS[sim.s.culture]
-		if id=="bow":pin=sheet.LINE+sheet.RELEASE
-		if id=="shield":pin=sheet.LINE+sheet.IMPACT
+		var pin:Vector2=Craft.pivot("barracks",sim.s.culture,side)+{"straw":sheet.BUTT,"bow":sheet.RELEASE,"shield":sheet.IMPACT}[id]*Craft.Way.FOLK_SIZE
 		assert(Sound.source_point(sim,cell,id)==G.pos(cell)+pin*Craft.axis("barracks",sim.s.culture,side))
 	if bow:
 		assert(heard.size()==12)

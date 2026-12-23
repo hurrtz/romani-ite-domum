@@ -1,10 +1,16 @@
-import {mug} from './tableware.mjs'
-import {actor,rivet,shaft,sheet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
+import {sheet,ink,sun,tau,round,sin,cos,mix,clamp} from './yard.mjs'
+import {woods,plank,post} from './timber-frame.mjs'
+import {wrap,noise,smooth,keys,walking,marked,person,shade_,sack,vessel,spot,rod,billet,flames,fall,stream,steam,tankard} from './gestures.mjs'
 
-const brass=0xed8d39,gleam=0xffefa4,amber=0xe6921e,water=0x5bcde3,cream=0xffffd6
-const rim=-22
+// Two brewers at a copper kettle, at nine pictures a second (owner,
+// 2026-12-23). One tips in the malt and stirs from a wooden step, the other
+// brings the water and keeps the fire. At the end two mugs are drawn from
+// the tap. A stroke of the paddle takes 14 pictures, a new log comes every 28.
+const COUNT=240,STIR=66,BEAT=14,LAY=STIR+BEAT*7,TAP=[195,208]
+const gleam=0xffefa4,rim=-22
+const malt=[0xa8692b,0xc98a3c,0xe3ac56,0xf3cb7c],wort=[0xa85a1c,0xcf7a22,0xe6921e,0xf3b444,0xffefa4],water=[0x3c8fb0,0x5bcde3,0xbdeef0]
 
-function kettle(s,heated,t){
+function kettle(s,f,heat,open){
   // A low masonry hearth, open in the middle for the stoker. Build
   // its arch from the same dressed stone or clay as the local chimney.
   const stone=[
@@ -28,14 +34,7 @@ function kettle(s,heated,t){
       const pt=(t,r)=>[8+round(r*cos(t)),1-round(r*sin(t))]
       s.poly([pt(a,9),pt(b,9),pt(b,15),pt(a,15)],i%2?sill:block,outline)
     }
-    if(heated){
-      for(let i=0;i<13;i++){
-        const x=2+i,y=round(2-i%2),h=round((4+3*sin(i*.88+t*tau*44))*sin(i*Math.PI/12))
-        s.line(x,y,x-1,y-h-1,0xc43e15);s.line(x,y,x,y-h+1,0xfc7f28)
-        s.dot(x,y,0xffcf4d)
-        if(h>4)s.dot(x,y-2,gleam)
-      }
-    }
+    if(heat>0)flames(s,f,[8,2],8,7,heat,{period:14,seed:3,sparks:3})
     // A wide, burnished copper pan with hammered facets, thin rolled
     // seams and two iron ring handles. The bright band follows the lip.
     for(const x of [-30,46]){
@@ -69,146 +68,159 @@ function kettle(s,heated,t){
     s.rect(-33,-23,7,10,copper[0]);s.rect(-32,-22,5,8,copper[4])
     s.line(-31,-22,-31,-15,copper[7])
   })
-  const open=(t>.807 && t<.858)||(t>.88&&t<.937)
   s.line(-11,-13,-11,-16,ink)
   if(open)s.line(-11,-13,-10,-16,sun)
   else s.line(-13,-15,-9,-15,sun)
 }
 
-function surface(s,t,f){
-  const filling=ease(.135,.21,t),drained=ease(.812,.937,t)
-  const angle=t*tau*10.4
-  if(t>.064&&t<.958){
-    const height=round(rim+1-2*filling+drained*2)
-    const a=round((.68+.32*filling-.3*drained)*14)
-    s.ellipse(4,height,a,round(a/4),t<.21?0xb56a29:0xde7821)
-    for(let i=0;i<23;i++){
-      const r=a*(.4+.55*(i%4)/3)
-      const x=round(4+r*cos(angle+2.7*i)),y=round(height+r*.245*sin(angle+2.7*i))
-      s.line(x,y,x+1,y,i%3?amber:i%2?light:gleam)
-      if(i%7===0&&f%4===0)s.dot(x,y-1,cream)
+const level=f=>keys(f,[20,0],[34,.35],[40,.5],[48,1],[TAP[0],1],[TAP[1]+10,.72])
+const heat=f=>keys(f,[0,0],[4,.35],[60,.6],[80,1],[LAY,1],[TAP[1],.25],[COUNT,.15])
+// What is in the kettle turns with the paddle and bubbles once it is hot.
+function brew(s,f,still){
+  const l=level(f);if(l<=.02)return
+  const wet=smooth((f-30)/14),y=round(2*rim+7-5*l),a=round(29*(.62+.38*l)),b=round(a*.24),q=f<STIR||still?0:tau*(Math.min(f,LAY)-STIR)/28
+  s.fine(()=>{
+    for(let j=-b;j<=b;j++)for(let i=-a;i<=a;i++){
+      const d=(i/a)**2+(j/b)**2;if(d>1)continue
+      const r=Math.sqrt(d),w=Math.atan2(j/b,i/a)-q-r*2.2,foam=sin(w*3+r*9)+.7*sin(w*5-r*4)
+      s.dot(8+i,y+j,wet<.5?malt[Math.floor(noise(i,j)*4)]:d>.86?wort[0]:foam>1.15?wort[4]:foam>.75?wort[3]:foam<-.9?wort[1]:wort[2])
     }
-  }
-  if(t>.23&&t<.86){
-    for(let i=0;i<9;i++){
-      const age=((f+7*i)%25)/25
-      const x=round(2+sin(43*i)*10+age*7+sin(age*8+i*12)*2),y=round(rim-7-16*age)
-      s.ellipse(x,y,round(1+age*3),round(1+age*4),0xfff7da,round(105*(1-age)))
-    }
-  }
-}
-
-// A vessel rotates around the upper grip. The source of the stream and
-// the second hand are projected through the very same local transform.
-function tip(s,n,f,t,bucket){
-  const sign=bucket?-1:1,rate=bucket?t-.075:t
-  const enter=ease(0,.068,rate),out=ease(.139,.177,rate)
-  const lift=ease(.036,.077,rate)-out
-  const tilt=ease(.06,.099,rate)-ease(.137,.172,rate)
-  const x=bucket?39-9*enter+5*out:-38+10*enter-1*out
-  const y=round(-6+8*enter)
-  const a=tilt*1.69
-  const pos=(u,v)=>[round(x+sign*(7+lift*3+u*cos(a)-v*sin(a))),round(y-13-19*lift+v*cos(a)+u*sin(a))]
-  const near=pos(-4,3),far=pos(5,0),lip=pos(4,-6)
-  actor(s,n,bucket?6:9,f,[x,y],{near,far,left:bucket,lean:2*lift,step:enter<1||out>0,grips:2},()=>{
-    if(tilt>.48){
-      for(let j=0;j<20;j++){
-        const u=(f*.13+j/20)%1
-        const dx=round(mix(lip[0],bucket?9:-2,u)),dy=round(mix(lip[1],rim,u**2))
-        if(bucket){
-          s.line(dx,dy,dx+1,dy,water);s.dot(dx,dy-1,0xa9ffff)
-        }else s.dot(dx+j%3,dy,j%2?light:sun)
-      }
-    }
-    const corners=bucket?[[-5,-6],[5,-6],[4,6],[-4,6]]:[[-2,-6],[2,-6],[6,1],[5,6],[-5,6],[-6,1]]
-    s.poly(corners.map(p=>pos(...p)),bucket?oak:0xe9a853,ink)
-    for(const i of [-3,-1,2])s.line(...pos(i,-3),...pos(i,4),i===-1?light:bucket?wood:sun)
-    for(const v of bucket?[-5,3]:[-5])s.line(...pos(-4,v),...pos(4,v),bucket?steel:wood)
-    if(bucket)s.line(...pos(-4,-6),...pos(4,-6),water)
-    else s.line(...pos(-3,-6),...pos(3,-6),gleam)
-  })
-}
-
-function mash(s,n,f,t){
-  const u=ease(.17,.24,t),v=ease(.712,.774,t),phase=t*10.4*tau
-  const stir=u-v
-  const x=round(-29+7*u+v*-2+sin(phase)*stir*1.6),y=round(3+8*v)
-  const tip=[round(mix(-18,3+cos(phase)*10,stir)),round(mix(-1,rim+sin(phase)*3,stir))]
-  const grip=[round(x+6+stir*2+cos(phase)*2*stir),round(-19-(8+sin(phase)*2)*stir)]
-  const forward=point(grip,tip,.38)
-  actor(s,n,9,f,[x,y],{near:grip,far:forward,lean:2*stir,step:stir<1,dip:1+sin(phase)*stir,nod:1,grips:2},a=>{
-    shaft(s,point(a,tip,-.22),tip,sun,light)
-    s.ellipse(tip[0],tip[1],3,1,oak)
-    if(u===1&&v===0)for(let i=0;i<5;i++){
-      const q=phase+i*tau/5
-      s.dot(tip[0]+4*cos(q),tip[1]+2*sin(q),gleam)
+    if(f>STIR-6&&!still)for(let i=0;i<9;i++){
+      const u=wrap(f/BEAT+i*.37,1),r=noise(i,1)*.8,w=noise(i,2)*tau
+      if(u<.6){const x=round(8+cos(w)*a*r),v=round(y+sin(w)*b*r);s.dot(x,v,wort[4]);if(u>.2){s.dot(x+1,v,wort[4]);s.dot(x,v-1,0xfff8d7);s.dot(x+1,v-1,wort[3])}}
     }
   })
 }
 
-function assistant(s,n,f,t){
-  // Feed the fire and clean out a pair of earthen mugs.
-  const a=ease(.25,.36,t),b=ease(.57,.69,t)
-  const px=round(34-6*a+8*b),py=round(2+7*a-5*b)
-  const r=t*tau*5,tilt=sin(r)
-  const hand=[px-6,round(-10-3*tilt-7*b)]
-  const coals=[round(12+4*b+4*tilt),-2+round(cos(r)*2)]
-  const both=point(hand,coals,.42)
-  actor(s,n,6,f,[px,py],{near:hand,far:both,lean:3-2*b,dip:3-2*b,nod:1,left:true,grips:2,step:a<1||b>0&&b<1},a=>{
-    if(t<.68){
-      shaft(s,a,coals,iron,silver)
-      for(let j=0;j<4;j++){
-        const u=(f/12+j*.2)%1
-        s.dot(coals[0]+u*6,coals[1]-8*sin(u*3.1),j%2?light:0xf57521)
-      }
-    }else{
-      mug(s,hand[0],hand[1]+4,0)
-      s.ellipse(hand[0]-3,hand[1]-4,3,2,cream)
-      s.dot(hand[0]-4,hand[1]-3,0xd3874c)
-    }
+const STEP=[-28,-3]
+function step(s,n){
+  s.fine(()=>{
+    const p=woods(n)
+    shade_(s,-28,3,11,3,90)
+    for(const x of [-74,-46])post(s,p,x,6,13,6)
+    plank(s,p,-76,-8,-37,-8,6,7)
   })
 }
+// The paddle: a long shaft with a flat blade that is below the surface.
+const oar=(s,a,b)=>rod(s,a,b,3,[0x4a2a1b,0x86572e,0xb98246,0xe0b06a,0xffdb93])
+const LEAN=[[-16,2],[-13,-38]]
+const EMPTY=[-45,7],TRAY=[-9.5,9],PAIL=[46,8],LOGS=[38,9]
 
-function serve(s,n,f,t){
-  const a=ease(.764,.808,t),b=ease(.86,.88,t),c=ease(.945,1,t)
-  const px=round(-24+4*a-6*b-9*c),py=round(11+1*a-9*c)
-  const spout=-15,x=spout+round(10*(1-b)-2*(1-a)-13*c),y=round(-1+7*a-14*c)
-  const grip=[x-11,y+1]
-  actor(s,n,9,f,[px,py],{near:grip,far:[x-3,y],lean:3-3*c,dip:(4+2*a)*(1-c),grips:1,step:a<1||(b>0&&b<1)||c>0},()=>{
-    shaft(s,[x-16,y+1],[x+5,y+1])
-    if(t>.807&&t<.858||t>.88&&t<.937){
-      s.line(spout,-7,spout,y-7,amber);s.line(spout+1,-7,spout+1,y-7,light)
-      s.dot(spout,-7+f%5,cream)
-    }
-    mug(s,x-10,y,ease(.807,.856,t));mug(s,x,y,ease(.88,.937,t))
+function first(s,n,f){
+  if(f<54){
+    // Up the step with the sack, over the rim with it, then lay it aside.
+    const [x,y]=keys(f,[2,[-41,4],'even'],[10,STEP,'even'],[40,STEP],[47,[-41,4],'even'])
+    const tip=keys(f,[11,0],[18,1,'slow'],[33,1],[39,0]),down=keys(f,[47,0],[53,1]),shake=f>20&&f<33?Math.abs(sin((f-20)/13*tau*1.5)):0
+    const full=1-smooth((f-18)/15),side=f>40?-1:1,a=1.75*tip
+    const foot=[mix(mix(x+side*8,x+7,tip),EMPTY[0],down),mix(mix(y-9,y-30-1.5*shake,tip),EMPTY[1],down)]
+    const p=v=>{const q=spot(foot,a,v);return [q[0]/2,q[1]/2]}
+    marked(s,9,[-41,4],()=>person(s,n,9,f,[x,y],{near:p([-side*5,-5]),far:p([side*3,-13]),left:side<0,step:walking(f,[2,10],[40,47]),
+      lean:1+2*tip+3*down,dip:4*down,nod:1+down-tip,grips:2,aloft:y<3},()=>sack(s,foot,full*.8,0,a,malt[2])))
+    if(f>17&&full>.02)fall(s,f,{count:60,period:9,from:()=>spot(foot,a,[3,-25]),to:2*rim+3,spread:7,push:.35,start:.3,gravity:.6,tone:malt})
+    return
+  }
+  if(f<LAY+10){
+    const [x,y]=keys(f,[54,[-41,4],'even'],[60,STEP,'even']),on=keys(f,[59,0],[66,1])*(1-keys(f,[LAY,0],[LAY+8,1]))
+    const q=tau*(f-STIR)/BEAT,go=f>=STIR&&f<LAY?1:0
+    const tip=[mix(LEAN[0][0],6+go*11*cos(q),on),mix(LEAN[0][1],rim+1.5+go*3*sin(q),on)]
+    const top=[mix(LEAN[1][0],-19+go*3*cos(q),on),mix(LEAN[1][1],-40+go*1.5*sin(q),on)]
+    const at=k=>[mix(top[0],tip[0],k),mix(top[1],tip[1],k)],hold=keys(f,[57,0],[60,1])
+    const a=at(.1),b=at(.32)
+    if(on<=0)oar(s,top,tip)
+    marked(s,9,[-41,4],()=>person(s,n,9,f,[x,y],{near:[mix(x+6,b[0],hold),mix(y-13,b[1],hold)],far:[mix(x+8,a[0],hold),mix(y-14,a[1],hold)],step:walking(f,[54,60]),
+      lean:1+on*(1.5+go*2.6*cos(q)),dip:on*(.6+go*.9*sin(q)),nod:1+on,grips:2,aloft:y<3},()=>{if(on>0){oar(s,top,tip);wake(s,f,tip,on*go)}}))
+    return
+  }
+  oar(s,...LEAN)
+  draw_(s,n,f)
+}
+function wake(s,f,[x,y],k){
+  if(k<=0)return
+  s.fine(()=>{for(let i=-5;i<=5;i++)s.dot(2*x+i,2*y+1+round(Math.sqrt(26-i*i)*.4),Math.abs(i)>3?wort[3]:wort[4])})
+}
+// Two mugs on a board under the tap, one after the other.
+function tray(s,[x,y],a,b){
+  s.fine(()=>{plank(s,woods(s.joinery??0),2*x-17,2*y,2*x+17,2*y,4,4)})
+  tankard(s,[x-5,y-.5],a);tankard(s,[x+4.5,y-.5],b)
+}
+const mugs=f=>TAP.map(k=>clamp((f-k)/10))
+function draw_(s,n,f){
+  const u=f-LAY-10,[x,y]=keys(u,[0,STEP],[8,[-31,9],'even'],[TAP[1]+16-LAY-10,[-31,9]],[TAP[1]+22-LAY-10,[-41,5],'even'])
+  const bend=keys(u,[7,0],[11,1],[13,1],[18,.55],[TAP[1]+10-LAY-10,.55],[TAP[1]+16-LAY-10,0]),hold=keys(u,[7,0],[11,1])
+  const at=keys(u,[12,TRAY],[18,[-9.5,0],'slow'],[TAP[0]+10-LAY-10,[-9.5,0]],[TAP[1]-LAY-10,[-19,0]],[TAP[1]+10-LAY-10,[-19,0]],[TAP[1]+16-LAY-10,[x+9,-10]],[60,[x+9,-10]])
+  const [a,b]=mugs(f)
+  marked(s,9,[-41,4],()=>person(s,n,9,f,[x,y],{near:[mix(x+6,at[0]-7,hold),mix(y-12,at[1],hold)],far:[mix(x+8,at[0]-3,hold),mix(y-13,at[1]-.5,hold)],step:walking(u,[0,8],[TAP[1]+16-LAY-10,TAP[1]+22-LAY-10]),
+    lean:1+3*bend,dip:4*bend,nod:1+bend,grips:2,aloft:y<3},()=>{if(u>=10)tray(s,at,a,b)}))
+  if(u<10)tray(s,TRAY,0,0)
+  for(const k of TAP)if(f>k&&f<k+10)stream(s,f,[-29,-14],[-29,-6],{tone:[wort[1],wort[2],0xfff8d7],wide:3,period:7})
+}
+
+function second(s,n,f){
+  if(f<64){
+    const x=keys(f,[2,47],[10,34,'even'],[50,34],[56,40,'even']),tip=keys(f,[24,0],[31,1,'slow'],[45,1],[50,0]),down=keys(f,[56,0],[62,1])
+    const a=-1.45*tip,foot=[mix(mix(x-8,x-6,tip),PAIL[0],down),mix(mix(-7,-28,tip),PAIL[1],down)]
+    const p=v=>{const q=spot(foot,a,v);return [q[0]/2,q[1]/2]},right=down>0
+    person(s,n,6,f,[x,4],{near:p([right?-6:6,-7]),far:p([right?5:-3,-9]),left:!right,step:walking(f,[2,10],[50,56]),lean:1+2.5*tip+3*down,dip:4*down,nod:1+down-tip,grips:2},()=>
+      vessel(s,foot,a,{mouth:10,foot:8,high:15,what:water,fill:.62*(1-smooth((f-30)/15))}))
+    if(tip>.8&&f<46){const lip=spot(foot,a,[-9,-15]);stream(s,f,lip,[Math.min(lip[0]-5,30),2*rim+3],{tone:water,push:1,wide:4,period:8,power:1-.6*smooth((f-38)/8)})}
+    return
+  }
+  const pail=()=>vessel(s,PAIL,0,{mouth:10,foot:8,high:15,fill:0})
+  if(f>=LAY+18){
+    // The fire may burn down. He takes his bucket for the next water.
+    const u=f-LAY-18,x=keys(u,[0,29],[6,38,'even'],[16,38],[21,47,'even']),bend=keys(u,[5,0],[10,1],[11,1],[16,0]),lift=keys(u,[10,0],[16,1,'slow']),hold=keys(u,[5,0],[10,1])
+    const foot=[mix(PAIL[0],x+(u>16?-8:8),u>16?1:lift),mix(PAIL[1],-7,lift)],side=u>16?-1:1
+    if(u<10)pail()
+    person(s,n,6,f,[x,mix(7,4,keys(u,[0,0],[6,1]))],{near:[mix(x+7,foot[0]-side*4,hold),mix(-10,foot[1]-6,hold)],far:[mix(x+8,foot[0]+side*3,hold),mix(-11,foot[1]-7,hold)],left:side<0,
+      step:walking(u,[0,6],[16,21]),lean:1+3*bend,dip:4*bend,nod:1+bend,grips:2},()=>{if(u>=10)vessel(s,foot,0,{mouth:10,foot:8,high:15,fill:0})})
+    return
+  }
+  pail()
+  if(f<STIR+2){
+    // Round to the wood pile.
+    const x=keys(f,[63,40],[67,29,'even']),right=f>=67
+    person(s,n,6,f,[x,keys(f,[63,4],[67,7])],{near:[right?35:x-6,-10],far:[right?33:x-5,-12],left:!right,step:!right,lean:1.4,dip:.4,nod:1,grips:0},()=>{})
+    return
+  }
+  // Take a log from the pile, turn, push it under the kettle, rest.
+  const c=wrap(f-STIR-2,28),x=keys(c,[0,29],[14,29],[17,25,'even'],[21,25],[25,29,'even']),right=c<9||c>25
+  const bend=keys(c,[0,.15],[5,1],[9,.15],[15,.5],[18,1,'fast'],[20,1],[25,.15])
+  const hand=keys(c,[0,[36,-9]],[5,[36,4]],[9,[31,-10]],[13,[20,-8]],[15,[20,0]],[18,[14,4],'fast'],[20,[14,4]],[24,[22,-10]],[28,[36,-9]])
+  const carry=c>=5&&c<20,dir=c<9?1:-1
+  person(s,n,6,f,[x,7],{near:hand,far:[hand[0]+(right?-3:3),hand[1]-2],left:!right,step:walking(c,[14,17],[21,25]),lean:1+3.2*bend,dip:4.6*bend,nod:1+bend,grips:2},()=>{
+    if(carry)billet(s,[hand[0]-dir*6,hand[1]+1],[hand[0]+dir*5,hand[1]+1+(c>13?1:0)])
   })
 }
-function draw(s,n,f,t){
-  kettle(s,f&&t>.08&&t<.81,t)
-  if(!f)return
-  surface(s,t,f)
-  if(t<.251)tip(s,n,f,t,true)
-  else assistant(s,n,f,t)
-  if(t<.176)tip(s,n,f,t,false)
-  else if(t<.768)mash(s,n,f,t)
-  else serve(s,n,f,t)
+function logs(s){
+  shade_(s,LOGS[0]-1,LOGS[1]+1,9,2.4,90)
+  for(const [x,y] of [[0,0],[1,-2.4],[-1,-4.6]])billet(s,[LOGS[0]-7+x,LOGS[1]+y],[LOGS[0]+5+x,LOGS[1]+y])
 }
 
-function stored(s,f,t){
-  kettle(s,false,0)
-  // Bank the fire, rest the paddle across the rim and set the tray
-  // beside the spout. Nothing bubbles or pours without the brewers.
-  if(t>.064&&t<.958){
-    const fill=ease(.135,.21,t)-ease(.812,.937,t)
-    s.ellipse(4,rim,14,3,amber)
-    s.ellipse(4,rim,13,2,0xce641f)
-    for(let i=0;i<9;i++)s.dot(i-4,rim+1,fill>.5?gleam:light)
-    if(t<.768)shaft(s,[-14,rim+2],[22,rim-4])
-  }
-  if(t>=.768){
-    shaft(s,[-35,3],[-13,3])
-    mug(s,-30,2,ease(.807,.856,t));mug(s,-19,2,ease(.88,.937,t))
-  }
+function draw(s,n,f){
+  s.joinery=n
+  const feed=f>STIR&&f<LAY+18?keys(wrap(f-STIR-2,28),[18,0],[21,.35],[28,0]):0
+  kettle(s,f,heat(f)+feed,TAP.some(k=>f>k&&f<k+10))
+  if(f)brew(s,f)
+  step(s,n)
+  if(f>42&&f<LAY+30)steam(s,f,[8,2*rim-2],{count:9,period:28,high:46,wide:13,size:6,power:1.25*smooth((f-42)/30)*(1-smooth((f-LAY-10)/20))})
+  logs(s)
+  if(f<59)oar(s,...LEAN)
+  if(f>=54&&f<LAY+20){s.stand(...EMPTY,5);sack(s,EMPTY,0)}
+  if(f<LAY+20){s.stand(TRAY[0],10,10);tray(s,TRAY,0,0)}
+  if(!f){vessel(s,PAIL,0,{mouth:10,foot:8,high:15,fill:0});return}
+  second(s,n,f)
+  first(s,n,f)
+}
+// Nobody there: the fire is banked, the paddle leans on the kettle and the
+// board with the mugs stands on the ground.
+function stored(s,f,t,n){
+  s.joinery=n
+  kettle(s,0,0,false)
+  if(f)brew(s,f,true)
+  step(s,n);logs(s);oar(s,...LEAN)
+  if(f>=54&&f<LAY+20){s.stand(...EMPTY,5);sack(s,EMPTY,0)}
+  s.stand(TRAY[0],10,10);tray(s,TRAY,...mugs(f))
+  vessel(s,PAIL,0,{mouth:10,foot:8,high:15,what:water,fill:f<30?.6:0})
 }
 
-sheet('brewing',160,draw,stored,true)
+sheet('brewing',COUNT,draw,stored,true,6)

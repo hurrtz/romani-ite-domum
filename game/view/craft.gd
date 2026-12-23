@@ -6,7 +6,8 @@ const Pen=preload("brush.gd")
 const ANIMALS := {
 	"apiary":preload("../art/hives_atlas.gd"),
 	"stable":preload("../art/paddock_atlas.gd"),
-	"ranch":preload("../art/cows_atlas.gd")
+	"ranch":preload("../art/cows_atlas.gd"),
+	"dairy":preload("../art/milkers_atlas.gd")
 }
 const HELD := {
 	"saw":preload("../art/held_sawing_atlas.gd"),
@@ -36,7 +37,15 @@ const HELD := {
 	"apiary":preload("../art/held_nectar_atlas.gd"),
 	"stable":preload("../art/held_training_atlas.gd"),
 	"brew":preload("../art/held_brewing_atlas.gd"),
-	"tanner":preload("../art/held_tanning_atlas.gd")
+	"tanner":preload("../art/held_tanning_atlas.gd"),
+	"claypit":preload("../art/held_delving_atlas.gd"),
+	"potter":preload("../art/held_throwing_atlas.gd"),
+	"saltern":preload("../art/held_salting_atlas.gd"),
+	"cheese":preload("../art/held_curdling_atlas.gd"),
+	"orchard":preload("../art/held_picking_atlas.gd"),
+	"press":preload("../art/held_juicing_atlas.gd"),
+	"kitchen":preload("../art/held_cooking_atlas.gd"),
+	"fold":preload("../art/held_shearing_atlas.gd")
 }
 const BANQUET=preload("../art/banquets_atlas.gd")
 const SERVED=preload("../art/held_banquets_atlas.gd")
@@ -76,5 +85,5 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 		sheet=ANIMALS[kind]
 		index=graze(kind,nation,on.staff.cell,on.elapsed)
 	if flip:Pen.reflect(on,base)
-	Frames.draw(on,sheet,index,base+pivot(kind,nation))
+	Frames.draw(on,sheet,index,base+pivot(kind,nation,side))
 	if flip:Frames.transform(on,Vector2.ZERO)

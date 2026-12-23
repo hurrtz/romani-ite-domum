@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Lens=preload("lens.gd")
+const Depth=preload("depth.gd")
 
 const Rounds=preload("rounds.gd")
 const Doors = preload("doors.gd")
@@ -125,7 +126,7 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 			on.draw_texture_rect_region(Pen.Frames.texture(sheet,index),Rect2(point,extent),
 				Rect2(Pen.Frames.origin(sheet,index),extent/factor))
 		return
-	on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
+	Pen.shade(on,p,1.4)
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
 	var rank := Guard.rank(g)
 	for i in rank:
@@ -304,8 +305,9 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 	if count==0:
 		Pen.icon(on,"shield",p+Vector2(0,-46),18)
 		return
-	posted.sort_custom(func(a,z):return a[3].point.y<z[3].point.y)
-	for post in posted:
+	var depths:=PackedFloat64Array(posted.map(func(post):return post[3].point.y))
+	for i in Depth.order(depths):
+		var post:Array=posted[i]
 		var seat:int=post[1]
 		var stance:Dictionary=post[3]
 		var pos:Vector2=p+stance.point

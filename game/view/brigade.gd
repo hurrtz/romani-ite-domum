@@ -12,7 +12,7 @@ static func pose(culture: int, role: int, direction: int, frame: int, still: boo
 	return culture*PEOPLE.PER_BANK+(role*4+direction)*16+(8 if still else 0)+frame%8
 
 static func draw(on, pos: Vector2, frame: int) -> void:
-	on.draw_line(pos-Vector2(5,0),pos+Vector2(5,0),Color("35243370"),3)
+	Pen.shade(on,pos)
 	Pen.Frames.draw(on,PEOPLE,frame,pos)
 
 static func wait_at(on, p: Vector2, data: Dictionary, role: int) -> void:

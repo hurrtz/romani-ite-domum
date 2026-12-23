@@ -4,15 +4,11 @@ const Rounds=preload("rounds.gd")
 const Pen = preload("brush.gd")
 const Freight = preload("freight.gd")
 const Book = preload("../core/catalog.gd")
-const STATIONS = preload("../art/stations_atlas.gd")
 const INK := Color("3c2631")
 const WOOD := Color("81402a")
 const SUN := Color("e4a654")
 const LIGHT := Color("ffe6a5")
 const METAL := Color("bfbab0")
-
-static func prop(on: Node2D, id: int, p: Vector2, scale := 1.0) -> void:
-	Pen.Frames.draw(on,STATIONS,id,p,scale)
 
 static func rounds(on:Node2D,role:int,walk:Dictionary,t:float,gesture:=false,part:="") -> void:
 	var pose:=Pen.Pose.WALK if walk.walking else (Pen.Pose.GREET if gesture else Pen.Pose.IDLE)
@@ -27,7 +23,7 @@ static func hand(on: Node2D, role: int, p: Vector2, pose: int, t: float, left :=
 	on.staff.place(role,p)
 	var speed := 12.0 if pose == Pen.Pose.WALK else 8.0
 	var f := frame if frame>=0 else int(t*speed) % 8
-	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("34243974"),3)
+	Pen.shade(on,p)
 	var dir:=int(left)
 	if not toward.is_zero_approx():dir=Pen.Face.of(toward)
 	elif pose in [Pen.Pose.LADEN,Pen.Pose.WALK]:dir=Pen.Face.LEFT if left else Pen.Face.RIGHT

@@ -53,7 +53,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 	var p: Vector2 = data.pos
 	var culture: int = on.model.s.culture
 	if data.phase==Trees.Phase.HOME:
-		on.draw_line(p-Vector2(5,0),p+Vector2(5,0),Color("31243866"),3)
+		Pen.shade(on,p)
 		Pen.person(on,culture,Pen.dressed("forester",7),data.face,Pen.Pose.WALK,data.frame%8,p)
 		return
 	if data.phase in [Trees.Phase.DIG,Trees.Phase.PLANT,Trees.Phase.WATER]:

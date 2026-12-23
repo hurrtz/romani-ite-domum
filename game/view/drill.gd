@@ -47,5 +47,5 @@ static func draw(on,cell:int,pose:Dictionary) -> void:
 static func _draw(on,cell:int,pose:Dictionary) -> void:
 	var p:Vector2=pose.point
 	on.staff.mark(cell,ROLE,p)
-	on.draw_line(p-Vector2(6,0),p+Vector2(7,0),Color("34243974"),4)
+	Pen.shade(on,p,1.6)
 	Pen.person(on,on.model.s.culture,ROLE,pose.dir,Pen.Pose.WALK if pose.walking else Pen.Pose.GREET,pose.frame,p)

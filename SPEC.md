@@ -42,6 +42,8 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 
 Each flag holds eight goods. Set them down before the next crew collects them. Keep them there until physically lifted. If the flag is full, wait for a free place before bringing in another good. Count a mule’s two parcels separately. When the current crew can finish the job by walking through the entrance, carry straight in without taking a place at the flag. Keep the same size and appearance for a load on the road and on the ground.
 
+**Decision · 2026-12-23.** A good never floats. It stays in the carrier's hands until they have bent all the way down, and then lies where it was put. Every flag stands in a small trodden or paved place wide enough for the goods and for whoever hands them over. Roads run up to the real doorstep of a building, on every side of the map. The [rack check](game/view/rack_test.gd) follows both.
+
 ## Streets around the Harbour Hall
 
 **Decision · 2026-12-17.** Make the Harbour Hall the largest visible civic store, with the scale and detail of a town centre. Keep its one door and existing roads. A person visiting an interior should pass through the door, disappear briefly and come back out at the same opening. Give people waiting outdoors real rests punctuated by walks at a normal pace. Use one fixed place for a parcel from the moment a carrier puts it down until another carrier reaches it. These [playtest notes](docs/specs/harbour-square/tasks.md) take priority over avoiding all overlap between passers-by.
@@ -51,6 +53,10 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 ## Homes and workplaces
 
 **Decision · 2026-12-18.** The Harbour Hall accepts unlimited quantities of every good, including equipment. Keep farmers, woodcutters and other producers working however much the Hall already holds or has on the way. Supply local orders first and carry the rest to a connected Hall. **Decision · 2026-12-22.** A workshop has no output rack. Its worker sets each finished good down at the building’s flag, as in Settlers II, and waits inside while the flag is full. The player can pause a workplace to conserve materials.
+
+**Decision · 2026-12-23.** Work looks like work. One picture of a workshop lasts about a tenth of a second at 1×, whatever the length of the job. A stroke that repeats is a run of pictures shown as often as the job needs, and its sound follows every stroke ([rhythm](game/core/batches_test.gd)). Whoever works holds the tool, moves the material and carries the finished piece to its place. No machine runs without somebody or something driving it. Draw dust, chips, sparks and steam as small pieces that fly, fall and lie, never as lines. Everything in a yard throws its shadow from the spot it stands on. Shrubs and flowers leave the ground to people who work there, and nothing tall grows in front of them. A yard leaves the plot of its flag to the goods ([clear yards](game/view/sightline_test.gd)).
+
+**Decision · 2026-12-23.** Where houses stand close together, everything in front of a house is drawn after it in every picture. The order of two neighbours never depends on what somebody between them is doing ([depth check](game/view/depth_test.gd)).
 
 **Decision · 2026-12-17.** Give the [opening village](docs/specs/old-town/tasks.md) the variety and craftsmanship of the fair district. Make the size of the household visible in the building. Roofs, materials and details should tell the player what happens inside and who lives here. Keep the larger Hall dominant and leave room for traffic, doorways and work. Judge alternatives in the game at ordinary size, by day and at night. Keep the residents’ appearance unchanged during this work.
 
@@ -111,6 +117,10 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 **Decision · 2026-12-18.** Direct work through buildings, roads and flags. People stay visible and the census and crew lists explain what they do. Keep map clicks and the camera independent of individual residents. Mark the nearest point on the visible ground and show the action available there. A click must use the indicated target. Keep the pointer clear over controls and hidden ground.
 
 Show wild animals and hunters at work. Meat goes to the salting house and hides supply the tanner. As in Settlers II a butcher turns the cattle farm’s animals into meat; ours also saves the hide. Expand every building group with useful trades and link their products to real needs.
+
+**Decision · 2026-12-23.** Wild animals are shy. They keep four points away from houses and two from roads and from the huts of people who work in the woods. An animal that a new building has surrounded finds its way out; none are born in town. This differs from Settlers II on purpose ([wildlife check](game/core/wildlife_test.gd)).
+
+**Decision · 2026-12-23.** The sea is water, not a pattern. Waves of different length cross on the open sea, the bed shines through near the coast, breakers build up, break in places and run up the sand, which stays wet behind them. All of it is computed from the village clock, so a loaded game shows the same wave ([tides](game/view/tides_test.gd)). Nothing that grows or marks the border stands in the sea, and a fisher stands on the beach. Ships and piers have a reflection under them.
 
 Start at an island menu with a campaign and configurable free play. Offer a choice of landscape, island size, resource richness and starting stock. Give the five chapters distinct shores. Let each community settle any landscape in free play. Protect existing saves, including when leaving the menu without starting a game. The campaign adds authored goals and progression to the same economic game.
 

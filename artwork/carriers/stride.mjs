@@ -52,8 +52,9 @@ function arm(shoulder,front,out,id,f){
     const a=degrees*rad
     return add(add(from,mul(out,width)),mul(sub(mul(front,Math.sin(a)),mul(up,Math.cos(a))),length))
   }
-  const el=reach(sh,angle,id===1?11.8:12.6,id===0?3.5:2.4)
-  const hand=reach(el,angle+13+phase*4,id===1?12.4:13.6,id===0?1.8:1)
+  const el=reach(sh,angle,id===1?11.8:12.6,id===0?2.1:1.4)
+  // In front of the body the forearm turns inwards.
+  const hand=reach(el,angle+13+phase*7,id===1?12.4:13.6,(id===0?.8:.4)-2.6*Math.max(0,phase))
   return {sh,el,hand}
 }
 

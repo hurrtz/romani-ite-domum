@@ -28,6 +28,66 @@ static func ground(a:Dictionary,plot:int,turn:=0) -> Vector2:
 static func clear(s: Dictionary, cell: int) -> bool:
 	return s.land.get(cell) in ["","tree"] and Terrain.meadow(s,cell) and not G.occupied(s,cell) and not s.roads.has(cell) and not s.landmarks.has(cell)
 
+# Game keeps away from people (owner, 2026-12-23; in Settlers II it walks
+# through the town). Within so many edges of a house no animal feels safe,
+# of a road or flag fewer. The trades of the forest live among the animals.
+const SHY:=4
+const SHY_ROAD:=2
+const RURAL:=["lodge","forester","hunter","lookout","quarry","post","catapult"]
+
+# For every point near people the number of steps to the open country, and
+# nothing for the open country itself. Where the town has left no way out
+# there is a -1. It depends on the houses, the roads and the shape of the
+# island only, so a loaded game finds the same ways.
+static var _ways:={}
+static func ways(s:Dictionary) -> Dictionary:
+	var kinds:=[s.seed,s.get("culture",0),s.land.size()]
+	for cell in s.sites:
+		kinds.append(cell)
+		kinds.append(s.sites[cell].kind)
+	var key:=hash([kinds,s.roads.keys()])
+	if _ways.has(key):return _ways[key]
+	var fear:={}
+	for cell in s.sites:startle(s,fear,cell,SHY_ROAD if s.sites[cell].kind in RURAL else SHY)
+	for cell in s.roads:startle(s,fear,cell,SHY_ROAD)
+	# Where people have settled nearly everything, the quietest corners
+	# have to do.
+	var calm:=[]
+	var bound:=0
+	while bound<=SHY:
+		calm=s.land.keys().filter(func(cell):return fear.get(cell,0)<=bound and open(s,cell) and not s.roads.has(cell))
+		if calm.size()>=24:break
+		bound+=1
+	var result:={}
+	for cell in fear:
+		if fear[cell]>bound:result[cell]=-1
+	var reached:={}
+	for cell in calm:reached[cell]=true
+	var steps:=0
+	while calm:
+		steps+=1
+		var next:=[]
+		for cell in calm:
+			for d in G.FAN:
+				var n:int=cell+d
+				if reached.has(n) or not result.has(n) or not open(s,n):continue
+				reached[n]=true
+				result[n]=steps
+				next.append(n)
+		calm=next
+	if _ways.size()>7:_ways.clear()
+	_ways[key]=result
+	return result
+
+static func startle(s:Dictionary,fear:Dictionary,cell:int,reach:int) -> void:
+	for n in G.within(cell,reach+.5):
+		var level:int=reach+1-G.hops(cell,n)
+		if level>fear.get(n,0) and s.land.has(n):fear[n]=level
+
+# Ground an animal can cross, whatever grows there at the moment.
+static func open(s:Dictionary,cell:int) -> bool:
+	return s.land.has(cell) and Terrain.meadow(s,cell) and not G.occupied(s,cell) and not s.landmarks.has(cell)
+
 # Too many animals cost time on every tick; the island's natural herd
 # size limits how many trees can bring out at once.
 static func limit(s:Dictionary) -> int:
@@ -43,13 +103,14 @@ static func start(s: Dictionary) -> void:
 	var homes := {}
 	# (4,-1) is always cleared by the island generator and stays free
 	# beside the prepared terrace at (3,-2).
-	var places := [G.at(-2,3),G.at(-2,-2),G.at(4,-1),G.at(0,4)]
+	var town:=ways(s)
+	var places := [G.at(-2,3),G.at(-2,-2),G.at(4,-1),G.at(0,4)].filter(func(cell):return not town.has(cell))
 	var density: float = G.Options.GAME_DENSITY[s.get("options",G.Options.STANDARD).resources]
 	var wide:bool=s.land.size()>1000
 	var count := clampi(roundi(s.land.size()/(32. if wide else 24.)*density),8,320 if wide else 52)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(s.seed,1743))
-	var choices: Array = s.land.keys().filter(func(cell):return s.land[cell]=="" and G.distance(cell)>=4.2 and clear(s,cell))
+	var choices: Array = s.land.keys().filter(func(cell):return s.land[cell]=="" and G.distance(cell)>=4.2 and not town.has(cell) and clear(s,cell))
 	for i in range(choices.size()-1,0,-1):
 		var other := rng.randi_range(0,i)
 		var swap: int = choices[i]
@@ -97,16 +158,34 @@ static func standing(s:Dictionary,cell:int) -> bool:
 # desert, mountain and water are no ground for them (TerrainDesc.cpp:125);
 # an animal stands a little below its point, so none of the six triangles
 # may be of that kind.
-static func direction(s:Dictionary,a:Dictionary,taken:Dictionary,key:int) -> int:
+# With a town in sight (ways) no animal walks towards it. One that is in
+# there takes the shortest way out, over a road if need be, or waits.
+static func direction(s:Dictionary,a:Dictionary,taken:Dictionary,key:int,town:={}) -> int:
 	var first:=posmod(key,6)
+	if town.has(a.cell):
+		var best:int=town[a.cell] if town[a.cell]>0 else 1000
+		var way:int=a.cell
+		for i in 6:
+			var n:int=a.cell+G.FAN[(first+i)%6]
+			var left:int=town.get(n,0)
+			if left<0 or left>=best or taken.has(n) or not open(s,n):continue
+			if s.land[n] not in ["","tree"] or s.markers.has(n) or Atlas.blocks(s,n):continue
+			best=left
+			way=n
+		return way
+	var shy:=false
 	for i in 6:
 		var n:int=a.cell+G.FAN[(first+i)%6]
 		if not s.land.has(n) or not Terrain.meadow(s,n):continue
 		if s.land[n] not in ["","tree"] or G.occupied(s,n) or s.markers.has(n) or Atlas.blocks(s,n) or s.landmarks.has(n):continue
 		if taken.has(n):continue
+		if town.has(n):
+			shy=true
+			continue
 		if s.roads.has(n):return -1
 		return n
-	return -1
+	# In a quiet corner between houses it waits.
+	return a.cell if shy else -1
 
 static func advance(s: Dictionary) -> void:
 	if not s.has("dens"):s.dens={}
@@ -115,6 +194,7 @@ static func advance(s: Dictionary) -> void:
 		taken[other.cell] = true
 		if other.arrived>s.tick:
 			taken[other.from] = true
+	var town:=ways(s)
 	for i in range(s.wildlife.size()-1,-1,-1):
 		var a:Dictionary=s.wildlife[i]
 		if a.has("dead"):
@@ -127,11 +207,15 @@ static func advance(s: Dictionary) -> void:
 		a.from = a.cell
 		a.left = s.tick
 		a.arrived = s.tick
-		if a.steps<=0:
+		if a.steps<=0 and not town.has(a.cell):
 			a.steps = 5+posmod(key>>4,15)
 			a.next = s.tick+ticks(50+posmod(key>>10,50))
 			continue
-		var goal:=direction(s,a,taken,key)
+		var goal:=direction(s,a,taken,key,town)
+		if goal==a.cell:
+			# Shut in between houses and roads: keep still.
+			a.next=s.tick+ticks(50+posmod(key>>10,50))
+			continue
 		if goal<0:
 			a.dead=s.tick
 			a.next=s.tick
@@ -140,7 +224,7 @@ static func advance(s: Dictionary) -> void:
 		taken[goal] = true
 		a.arrived = s.tick+STRIDE
 		a.next = a.arrived
-		a.steps -= 1
+		a.steps = maxi(0,a.steps-1)
 	if s.wildlife.size()>=limit(s):return
 	for den in s.dens.keys():
 		if s.dens[den]>s.tick:continue
@@ -149,6 +233,10 @@ static func advance(s: Dictionary) -> void:
 			continue
 		# Two animals never share a point: wait until the tree is free.
 		if standing(s,den):continue
+		# Nor does one come out in the middle of a town.
+		if town.has(den):
+			s.dens[den]=s.tick+ticks(1000)
+			continue
 		var key:=hash(Vector3i(s.seed,G.seed_key(den),s.tick))
 		s.dens[den]=s.tick+ticks(6000+posmod(key,2000))
 		if s.wildlife.size()<limit(s):

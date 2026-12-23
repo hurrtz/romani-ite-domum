@@ -90,7 +90,7 @@ static func draw_worker(on: Node2D, act: Dictionary) -> void:
 	var n:int=on.model.s.culture
 	var role:int=act.role
 	var v:Vector2=act.facing
-	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
+	Pen.shade(on,p)
 	if act.stage==Stage.WORK and act.pose!=Pen.Pose.LADEN:
 		match act.kind:
 			"quarry":Quarry.draw(on,act)

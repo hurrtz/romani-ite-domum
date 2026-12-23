@@ -18,6 +18,11 @@ func run() -> void:
 							continue
 						var point:=Craft.station(kind,n,step,role,pose)
 						assert(area.grow(1).has_point(point),kind)
+	# A flag at the lower left keeps its plot for the goods that lie there.
+	for kind in Craft.ASIDE:
+		for n in 5:
+			var left:float=Sight.work_area(kind,n,G.SIDE).position.x
+			assert(left>=-30.,str([kind,n,left]))
 	var sim=game.sim
 	sim.begin(144,"village",1)
 	# No building stands beside another. A legal well two edges down
@@ -51,6 +56,22 @@ func run() -> void:
 	await frame("selected")
 	assert(game.center==original and game.magnification==game.DEFAULT_ZOOM)
 	assert(life.yard==site and life.focus<0 and not game.close_up)
+	# Plants leave the ground to those who work there, and tall ones keep
+	# clear of the view of it. Flowers may stand at the edge.
+	var plants:=0
+	for obj in life.scenery:
+		if obj[1] not in ["shrub","prop"] or obj.size()>5:continue
+		plants+=1
+		var sheet=life.Understory.PATCHES if obj[1]=="shrub" else life.Pen.NATURE
+		var cut:Rect2=life.Pen.Frames.bounds(sheet,obj[3])
+		var factor:float=obj[4]/sheet.DENSITY
+		var picture:=Rect2(obj[2]+(cut.position-sheet.PIVOT)*factor,cut.size*factor)
+		for cell in [site,next]:
+			var area:=Sight.apron(sim.s,cell)
+			assert(not area.has_point(obj[2]),str([obj,cell]))
+			if picture.size.y>=12. and obj[2].y>area.position.y:
+				assert(not area.grow(-2).intersects(picture),str([obj,cell]))
+	assert(plants>200,str(plants))
 	game.hidden_ui=true
 	await frame("hidden")
 	assert(life.yard<0 and game.hud.has("house/%d"%site))

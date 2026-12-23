@@ -62,11 +62,13 @@ export function residentPose(sheet,asked,trade){
     ink.stamp(sheet,null,rise)
   }else{
     // Workshops can crop a body at a bench and crews aboard are smaller.
-    // Composite the same foot-relative cell as the other communities.
+    // Composite the same foot-relative cell as the other communities. With
+    // `limbs` only these parts are drawn: arms in front of what lies before
+    // the body (handwork.mjs).
     const data=Buffer.alloc(CELL*CELL*4)
     ink.stamp({w:CELL,h:CELL,pivot:PIVOT,dot(x,y,c){
       data.writeUInt32BE(((c<<8)|255)>>>0,4*((y+PIVOT[1])*CELL+x+PIVOT[0]))
-    }},null,rise)
+    }},sheet.limbs??null,rise)
     placePixels(sheet,data)
   }
 }

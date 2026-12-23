@@ -76,9 +76,15 @@ func _init() -> void:
 			assert(junction>=0)
 			changes+=1
 		elif tick%520==0 and not sim.closing:
-			if s.markers.has(junction) and sim.Roadworks.doors(s,junction):
+			var crowded:=false
+			if not s.markers.has(junction):
+				var refusal:String=sim.flag_issue(junction)
+				assert(refusal in ["","Leave one point between flags"],refusal)
+				crowded=refusal!=""
+			if crowded or sim.Roadworks.doors(s,junction):
 				# A new building has its door at this flag and would block
-				# the way without it. Move on to another street.
+				# the way without it, or its own flag now stands beside the
+				# open point. Move on to another street.
 				place=street(sim)
 				assert(place)
 				junction=place[0]

@@ -299,9 +299,99 @@ vec3 bank(vec2 w, float level, float grain, float detail, float slope, vec2 norm
 	return sand;
 }
 
-// The long swell goes inshore while the wind travels across it. Break
-// a crest into foam only in the shallows. All motion uses the village clock.
-vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
+// Sand as it lies on the beach and on the sea bed before it.
+vec3 strand(float light) {
+	vec3 sand = mix(vec3(.83,.624,.329),vec3(1.0,.88,.569),light);
+	if (landscape == FJORDS || landscape == STRAIT) {
+		sand = mix(vec3(.514,.474,.424),vec3(.857,.827,.682),light);
+		if (landscape == STRAIT) { sand += vec3(.082,.043,.005); }
+	} else if (landscape == SAVANNA) { sand = mix(vec3(.77,.436,.20),vec3(1.0,.844,.50),light); }
+	else if (landscape == WETLANDS) { sand = mix(vec3(.341,.443,.246),vec3(.774,.772,.404),light); }
+	return sand;
+}
+
+// Waves of the open water: direction on the ground, radians to a pixel and
+// radians to a second, from 78 pixels down to 5. The long ones are faster,
+// as on deep water, and every one is back at its start after LOOP seconds.
+const float LOOP = 240.;
+const vec4 TRAIN[13] = {
+	vec4(0.3310,0.9436,0.08055,4.39823), vec4(0.9449,0.3273,0.10069,4.92183),
+	vec4(-0.1322,0.9912,0.12587,5.49779), vec4(0.9862,-0.1658,0.15733,6.15229),
+	vec4(-0.5750,0.8181,0.19666,6.85914), vec4(0.7085,0.7057,0.24583,7.67072),
+	vec4(-0.4010,0.9161,0.30729,8.58702), vec4(0.9965,0.0833,0.38411,9.60804),
+	vec4(0.1369,0.9906,0.48014,10.73377), vec4(-0.7911,0.6117,0.60017,11.99041),
+	vec4(0.8854,0.4648,0.75021,13.43031), vec4(-0.4905,0.8715,0.93777,15.00110),
+	vec4(0.9766,-0.2149,1.17221,16.78134)
+};
+
+// Sum of sharp-crested waves. Each drags the following ones towards its
+// crest, which leaves broad troughs and narrow broken ridges. Waves too
+// short to be drawn at this distance are left out. Height 0-1 and slope.
+vec3 chop(vec2 w, float time, float span) {
+	vec2 g = vec2(w.x,w.y*2.);
+	float part = 1.;
+	vec3 sum = vec3(0.);
+	float whole = 0.;
+	for (int i = 0; i < 13; i++) {
+		vec4 q = TRAIN[i];
+		if (q.z*span > 1.6) { break; }
+		float phase = dot(g,q.xy)*q.z-time*q.w;
+		float up = exp(sin(phase)-1.);
+		float rise = up*cos(phase);
+		g += q.xy*rise*part*.62/q.z;
+		// The short ones are low but as steep as the long ones.
+		sum += vec3(up*part,q.xy*rise*(.35+.65*part)*1.15);
+		whole += part;
+		part *= .88;
+	}
+	return sum/whole;
+}
+
+// Veins between bubbles: the lace of old foam and the net of light on the
+// bed. 1 on a vein.
+float lace(vec2 p) {
+	float a = noise_at(p)+.5*noise_at(p*2.1+7.);
+	return 1.-abs(a-.75)*2.7;
+}
+
+// The surf before a coast. d is the distance from the waterline in edges.
+// Returns foam 0-1, the light on the face of the wave, and how far up the
+// beach the last wave has run.
+vec3 surf(vec2 w, float d, float time, float force, float span) {
+	float bend = noise_at(w*vec2(.0052,.0104))*2.6;
+	float x = d*1.05+time*.44+bend+(noise_at(w*vec2(.03,.06))-.5)*.16;
+	float n = floor(x);
+	float f = x-n;
+	float set = noise_at(w*vec2(.013,.026)+vec2(mod(n,64.)*17.3,mod(n,64.)*5.1));
+	float power = force*smoothstep(.30,.68,set);
+	// Out there the crest only bends the light. It breaks near the beach.
+	float near = 1.-smoothstep(.55+.65*power,1.0+.75*power,d);
+	float born = 1.-smoothstep(1.3,2.3,d);
+	float face = smoothstep(.80,.97,f)*(1.-smoothstep(.97,1.,f));
+	float back = (1.-smoothstep(0.,.20,f));
+	float light = born*(back*.42-face*.55)*min(1.,power*1.25);
+	vec2 q = w*vec2(.115,.23)+vec2(0.,mod(n,64.)*9.);
+	float net = lace(q);
+	float lip = 1.-smoothstep(.0,.045+.05*power,f);
+	float trail = 1.-smoothstep(.02,.70,f);
+	float foam = near*power*max(lip*1.6,trail*(.42+net*.85));
+	return vec3(foam,light,0.);
+}
+
+// The wave that has reached the beach runs up quickly and drains slowly.
+// x: how far it stands up the sand, y: how far it came, z: 1 while it rises.
+vec3 swash(vec2 w, float time, float force) {
+	float bend = noise_at(w*vec2(.0052,.0104))*2.6;
+	float x = time*.44+bend;
+	float n = floor(x);
+	float u = x-n;
+	float set = noise_at(w*vec2(.013,.026)+vec2(mod(n,64.)*17.3,mod(n,64.)*5.1));
+	float reach = (.035+.115*force*smoothstep(.1,.8,set))*(.75+.5*noise_at(w*vec2(.09,.18)));
+	float rise = u < .28 ? sin(u/.28*1.5708) : 1.-smoothstep(.28,1.,u)*1.15;
+	return vec3(reach*rise,reach,u < .28 ? 1. : 0.);
+}
+
+vec3 sea(vec2 w, float shore, float grain, float detail, float apron, vec2 v, float span) {
 	vec3 shallows = vec3(.228,.786,.753);
 	vec3 mid = vec3(.042,.568,.661);
 	vec3 deep = vec3(.035,.272,.446);
@@ -331,49 +421,73 @@ vec3 sea(vec2 w, float shore, float grain, float detail, float apron) {
 		deep = vec3(.085,.175,.332);
 		wind = 1.28;
 	}
-	// Keep phase independent of weather and position over a long game.
-	float time = elapsed * (.55 + wind*.52);
+	float time = mod(elapsed,LOOP);
 	wind *= .68 + .32*apron + shower*.29;
-	float swell = noise_at(w * vec2(.021,.055) - vec2(time*.133,time*.047));
-	float ripple = noise_at(w * vec2(.032,.277) + vec2(time*.104,time*.32));
-	float d = -shore + (detail-.5)*.117 + (swell-.5)*.18 + (ripple-.5)*.053;
-	// Darker sandbars under the outer ripples. Turquoise over shallow water.
-	float depth = d/shelf + .195*(detail-.5) + .36*(swell-.5);
+	vec3 wave = chop(w,time,span);
+	vec2 tilt = vec2(dot(wave.yz,bearing.xy),dot(wave.yz,bearing.zw));
+	float wide = noise_at(w*vec2(.004,.009)-vec2(.012,.006)*elapsed);
+	float d = -shore;
+	vec3 roll = d < 2.4 ? surf(w,d,elapsed,wind,span) : vec3(0.);
+	float depth = d/shelf+.10*(detail-.5);
+
+	// What the water itself looks like at this depth.
 	vec3 blue = mix(shallows,mid,smoothstep(.04,2.1,depth));
 	blue = mix(blue,deep,smoothstep(1.48,6.1,depth));
-	float sun = noise_at(w*vec2(.004,.009) - vec2(.012,.006)*time);
-	float flicker = floor((swell*.64+ripple*.36)*8.0)*.125;
-	blue += vec3(.077,.127,.123)*(flicker-.474)*(.6+wind*.55);
-	blue += vec3(.04,.087,.064)*(sun-.42);
-	float wave = sin(10.49*d + time*1.95 + 1.06*swell + .37*ripple);
-	float crest = wave + .38*(swell-.5) + .16*(grain-.5);
-	float surge = smoothstep(.28,.99,crest) * (1.0-smoothstep(.5,1.92,d))*wind;
-	blue += vec3(.079,.129,.114)*surge;
-	float wash = .024 + .053*wind*(.5+.5*wave) + .017*swell;
-	if (landscape == WETLANDS) {
-		if (d < wash) { blue = mix(blue,vec3(.731,.865,.521),.23+.6*swell); }
-		if (d > .08 && d < .48 && crest > 1.045) { blue += vec3(.091,.133,.119); }
-	} else {
-		float beach = 1.0-smoothstep(.04,.138,d-wash);
-		float foam = max(beach,surge);
-		if (d < wash || (foam > .328 && crest > .975-wind*.038 && swell > .36)) {
-			blue = mix(blue,vec3(.889,.992,.925),.59+.34*grain);
-		} else if (foam > .28 && detail+grain*.28 > .78) {
-			blue += vec3(.163,.221,.19)*foam;
-		}
+	// The bed shines through: ribbed sand, dark weed, a net of light.
+	float clear = exp(-depth*1.55)*(landscape == WETLANDS ? .5 : 1.);
+	if (clear > .03) {
+		vec2 bent = v+floor(tilt*7.*min(1.,depth*2.)+.5)*.5;
+		vec4 grit = paint(SAND,bent,span);
+		vec3 bed = strand(clamp(.1+.86*grit.a,0.,1.));
+		float weed = noise_at(w*vec2(.017,.034)+3.)*.7+detail*.3;
+		weed = smoothstep(.52,.62,weed+(grit.a-.5)*.25)*smoothstep(.25,.7,depth);
+		bed = mix(bed,vec3(.13,.30,.22),weed*.75);
+		vec2 net = w*vec2(.075,.15)+tilt*1.4;
+		float glow = lace(net+vec2(elapsed*.31,elapsed*.12))*.6+lace(net*1.31-vec2(elapsed*.22,-elapsed*.17)+9.)*.6;
+		bed *= .86+.55*smoothstep(.62,1.05,glow)*smoothstep(.05,.35,depth);
+		blue = mix(blue,bed*mix(vec3(1.),shallows*1.15,clamp(depth*2.4,0.,1.)),clear*.82);
 	}
-	// Thin broken lines on the surface. Avoid a field of independent
-	// blinking dots by sampling an advancing crest at two scales.
-	float glint = noise_at(w*vec2(.092,.704)-vec2(time*.248,time*.477));
-	if (ripple > .687 && glint+swell*.34 > .968) {
-		blue += vec3(.36,.342,.286)*(.12+wind*.26+sun*.74);
-	} else if (glint < .26 && ripple < .339) {
-		blue *= vec3(.956,.918,.941);
-	}
-	if (wind > 1.0 && d > 1.2 && ripple > .83 && swell > .719 && glint > .34) {
-		blue = mix(blue,vec3(.804,.958,.985),.56);
+	// Slopes turned away mirror the sky, those turned here show the depth.
+	float relief = (.35+.65*smoothstep(.1,1.5,d))*(.55+.6*wind)*(.75+.5*wide);
+	// From afar only the colour of the water counts, not each wave.
+	relief /= 1.+.55*max(0.,span-1.);
+	float tone = (tilt.y*.85+tilt.x*.55)*relief*3.1+(wave.x-.42)*.55*relief+roll.y;
+	tone = floor(tone*7.+grain*.12+.42)/7.;
+	blue *= 1.+min(tone,0.)*vec3(.95,.62,.46);
+	blue += max(tone,0.)*vec3(.24,.36,.33);
+	// Sparks where a ridge throws the sun back.
+	float spark = (tilt.x*.7+tilt.y*.7+(wave.x-.4)*.5)*relief;
+	float glitter = smoothstep(.35,.75,wide);
+	if (spark > .30-.09*glitter) { blue = mix(blue,vec3(.86,.99,.97),spark > .37-.10*glitter && grain > .3 ? .8 : .34); }
+	// Foam: on the breaking wave, and as white caps in a strong wind.
+	if (landscape != WETLANDS) {
+		float foam = roll.x;
+		foam = max(foam,(wave.x-.80)*6.*smoothstep(.85,1.2,wind));
+		if (foam > .52) { blue = mix(blue,vec3(.93,.985,.96)-vec3(.13,.07,.05)*step(foam,.72)*(1.-grain*.5),foam > .72 ? .95 : .78); }
+		else if (foam > .34) { blue += vec3(.10,.15,.13); }
 	}
 	return blue;
+}
+
+// Water on the beach: a thin sheet that comes and goes, and sand that it
+// has left wet behind it.
+vec3 lapped(vec3 base, vec2 w, float shore, float detail, float grain, float apron) {
+	float wind = landscape == WETLANDS ? .12 : landscape == STRAIT ? 1.28 : landscape == FJORDS ? .59 : .75;
+	vec3 run = swash(w,elapsed,wind*(.68+.32*apron+shower*.29));
+	float at = shore+(detail-.5)*.02;
+	if (at < run.x) {
+		float thin = clamp((run.x-at)*9.,0.,1.);
+		base = mix(base*vec3(.80,.86,.86),vec3(.52,.82,.78),.25+.4*thin);
+		float edge = run.x-at;
+		if (landscape != WETLANDS && (edge < .012+.014*run.z || lace(w*vec2(.13,.26))*.8+grain*.2 > 1.02-.35*run.z)) { base = mix(base,vec3(.95,.99,.96),.85); }
+		return base;
+	}
+	if (at < run.y) {
+		// Wet sand is dark and mirrors a little of the sky.
+		base = base*vec3(.70,.72,.76)+vec3(.05,.08,.10)*(1.-smoothstep(0.,.05,at-run.x));
+		if (landscape != WETLANDS && run.y-at < .010 && noise_at(w*vec2(.21,.4)+floor(elapsed*.44)) > .52) { base = mix(base,vec3(.93,.97,.93),.6); }
+	}
+	return base;
 }
 
 #include "streets.gdshaderinc"
@@ -624,8 +738,10 @@ void fragment() {
 		vec2 incline = mix(hillside,face_slope(UV),.085+cut*(.13+.10*detail));
 		incline=vec2(dot(incline,bearing.wz*vec2(1.,-1.)),dot(incline,bearing.yx*vec2(-1.,1.)));
 		pigment = highland(pigment,w,incline,detail,grain,slope,blades,v,span);
+		if (shore < .24) { pigment = lapped(pigment,w,shore,detail,grain,apron); }
 	} else {
-		pigment = sea(w,shore,grain,detail,apron);
+		pigment = sea(w,shore,grain,detail,apron,v,span);
+		if (shore > -.02) { pigment = lapped(pigment,w,shore,detail,grain,apron); }
 	}
 	pigment = combed(pigment,w,shore,turf);
 	if (wet > 0. && shore >= 0.) { pigment = soaked(pigment,w,v,detail); }

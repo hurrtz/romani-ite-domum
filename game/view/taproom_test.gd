@@ -42,7 +42,7 @@ func table(n:int,side:int,luxury:bool) -> void:
 				await restore_shot(label+"-pause",label+"-reopen")
 				sim=game.sim
 				b=sim.s.sites[cell]
-	assert(cues==["brew","ceramic","whisk" if luxury else "honey","toast"])
+	assert(cues==["brew","ceramic","brew","whisk" if luxury else "honey","toast"])
 	assert(b.progress==0. and b.output==1 and sim.s.feast_until-sim.s.tick==meal.seconds*sim.HZ)
 	for good in meal.cargo:assert(sim.amount(cell,good)==0)
 	sim.Assignments.release(sim,b,true)

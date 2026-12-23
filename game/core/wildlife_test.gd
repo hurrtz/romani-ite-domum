@@ -14,9 +14,11 @@ func _init() -> void:
 		var seen := {}
 		for a in s.wildlife:
 			assert(Life.clear(s,a.home) and Life.Terrain.meadow(s,a.home))
-			if G.offset(a.home).length()<=5:
+			# They keep away from the Hall, but not out of sight.
+			assert(G.hops(a.home,G.HOME)>Life.SHY)
+			if G.offset(a.home).length()<=13:
 				seen[a.kind] = true
-		assert(seen.size()==3)
+		assert(seen.size()==3,str([world_seed,seen]))
 		var moving := {}
 		for tick in 480:
 			s.tick += 1
@@ -46,6 +48,7 @@ func _init() -> void:
 	animals[0].cell=animals[1].cell
 	assert(not disk.valid(old))
 	check_roaming()
+	check_shyness()
 	print("PASS roaming stags, hinds and hares across 32 seeds, saved gait, distinct destinations, roads, carcasses and dens")
 	quit()
 
@@ -95,8 +98,8 @@ func check_roaming() -> void:
 	Life.advance(s)
 	assert(s.wildlife.size()==herd+1 and s.wildlife.back().home==den and Life.valid(s))
 	s.wildlife.pop_back()
-	# An animal whose only way on crosses a road dies there; the carcass
-	# lies for 300 GF (noAnimal.cpp:268-320).
+	# An animal that finds no way on dies there; the carcass lies for
+	# 300 GF (noAnimal.cpp:268-320).
 	var a:Dictionary=s.wildlife[0]
 	var spot:=-1
 	for cell in s.land:
@@ -114,6 +117,13 @@ func check_roaming() -> void:
 	s.roads[lane]=true
 	s.tick+=1
 	Life.advance(s)
+	# With people that near it is frightened and runs across, though.
+	assert(not a.has("dead") and a.cell==lane)
+	a.merge({"cell":spot,"from":spot,"steps":5,"next":s.tick},true)
+	s.land[lane]="rock"
+	s.roads.erase(lane)
+	s.tick+=1
+	Life.advance(s)
 	assert(a.has("dead") and a.cell==spot)
 	assert(Life.valid(s))
 	for i in Life.CARCASS-1:
@@ -124,3 +134,50 @@ func check_roaming() -> void:
 	Life.advance(s)
 	assert(s.wildlife.is_empty())
 	s.roads.erase(lane)
+
+# Game keeps out of the town: what stands between the houses when they are
+# built walks away, nothing new comes in, and the woodcutter's hut out in
+# the forest does not count as a town.
+func check_shyness() -> void:
+	var sim := Sim.new()
+	for world_seed in [7,144,3]:
+		sim.begin(world_seed,"village")
+		var s: Dictionary = sim.s
+		var houses:=[]
+		for cell in s.land.keys():
+			if houses.size()>=14:break
+			if G.hops(cell,G.HOME) in range(3,9) and Life.clear(s,cell) and houses.all(func(b):return G.hops(b,cell)>=3):houses.append(cell)
+		assert(houses.size()>=10)
+		for cell in houses:s.sites[cell]={"kind":"mill"}
+		var town:Dictionary=Life.ways(s)
+		assert(houses.all(func(cell):return town.has(cell)) and town.has(G.HOME))
+		var inside:int=s.wildlife.filter(func(a):return town.has(a.cell)).size()
+		assert(inside>0)
+		var trapped:=0
+		for tick in 1800:
+			s.tick+=1
+			var before:={}
+			for a in s.wildlife:before[a.home]=town.has(a.cell)
+			Life.advance(s)
+			for a in s.wildlife:
+				if before.has(a.home) and not before[a.home]:assert(not town.has(a.cell),"An animal walked into the town")
+		for a in s.wildlife:
+			if not town.has(a.cell):continue
+			# Only without a way out does one stay, and it keeps still.
+			assert(Life.direction(s,a,{},0,town)==a.cell,str([world_seed,a,town[a.cell]]))
+			trapped+=1
+		assert(trapped*3<=inside,str([world_seed,inside,trapped]))
+		for cell in houses:s.sites.erase(cell)
+	# The same houses give the same ways, others do not.
+	var s:Dictionary=sim.s
+	var one:Dictionary=Life.ways(s)
+	assert(Life.ways(s.duplicate(true))==one)
+	var far:int=-1
+	for cell in s.land:
+		if G.hops(cell,G.HOME)>12 and Life.clear(s,cell) and not one.has(cell):far=cell
+	assert(far>=0)
+	s.sites[far]={"kind":"forester"}
+	var hut:int=Life.ways(s).size()-one.size()
+	s.sites[far]={"kind":"mill"}
+	assert(hut>0 and Life.ways(s).size()-one.size()>hut)
+	s.sites.erase(far)

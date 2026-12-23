@@ -1,205 +1,204 @@
-import {actor,at,sheet,shaft,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
-import {drip,amber,gold,cream} from './preserves.mjs'
+import {at,sheet,ink,iron,steel,silver,wood,shine,tau,round,sin,cos,mix,clamp} from './yard.mjs'
+import {tint} from './pixels.mjs'
 import {bench} from './workyard.mjs'
+import {plank,woods} from './timber-frame.mjs'
+import {wrap,bound,noise,smooth,keys,walking,person,shade_,rod,billet,flames,steam,fall,stream,jar} from './gestures.mjs'
 
-const spit=-26,table=26
-function grill(s,t,hot){
-  at(s,spit,0,()=>{
-    s.ellipse(0,0,22,4,0x211c33,103)
-    s.fine(()=>{
-      for(const row of [0,1]){
-        for(let i=0;i<5;i++){
-          const x=-35+14*i,y=-8*row
-          s.rect(x,y-7,15,8,ink);s.rect(x+1,y-6,13,6,iron)
-          s.line(x+2,y-6,x+12,y-6,steel);s.line(x+2,y-5,x+2,y-3,silver)
-          if(!row)s.line(x+9,y-1,x+13,y-1,wood)
-        }
-      }
-      s.poly([[-35,-15],[-25,-20],[32,-20],[35,-15]],iron,ink)
-      for(let i=0;i<18;i++){
-        const x=i*3-26,y=-14-i%4
-        const c=hot?[0xd14822,wood,amber,0x932625][i%4]:[ink,iron,wood,iron][i%4]
-        s.ellipse(x,y,4,3,c)
-        if(hot){
-          const h=round(8+sin(t*tau*37+i*.83)*5)
-          s.line(x,y,x+1,y-h,0xde421e);s.line(x+1,y,x+1,y-h*.72,0xff8420)
-          if(i%3)s.line(x+1,y,x,y-h*.3,gold)
-          s.dot(x+1,y,cream)
-        }
-      }
-      for(const x of [-30,31]){
-        s.rect(x-2,-38,5,26,ink);s.line(x-1,-35,x-1,-14,steel)
-        s.line(x+1,-33,x+1,-27,iron)
-        s.line(x-4,-40,x-1,-35,iron);s.line(x+4,-40,x+1,-35,silver)
-      }
-    })
-    if(hot){
-      for(let i=0;i<17;i++){
-        const age=(t*8+i/17)%1,u=round(-11+23*(i%4)/4+6*age+2*sin(8*age+i))
-        const v=round(-10-28*age)
-        s.ellipse(u,v,round(1+age*4),round(1+age*4),i%3?0xffeed9:0xe9bf91,round(86*(1-age)))
+// Food for the road, at nine pictures a second (owner, 2026-12-23): she feeds
+// the fire, turns the joint on its crank, bastes it, cuts from the roast onto
+// a board and wraps three parcels of bread and meat. The spit stays on its
+// forks all the time, nobody carries it about by one end any more.
+const COUNT=256,FIRE=2,TURN=36,ROUND=28,BASTE=TURN+ROUND*2,AGAIN=BASTE+32,SLICE=AGAIN+ROUND+6,CUT=14
+const LAY=SLICE+CUT*2,WRAP=LAY+24,FOLD=10,LIFT=WRAP+FOLD*3
+const spit=-26,axis=-19,CRANK=[-6,axis],JUG=[9,-11]
+
+const heat=f=>!f?0:keys(f,[FIRE+10,.25],[FIRE+18,.65],[FIRE+24,.65],[FIRE+32,1],[SLICE,1],[LAY,.5],[LIFT,.3])
+function hearth(s,f,burning){
+  shade_(s,spit,0,22,4)
+  at(s,spit,0,()=>s.fine(()=>{
+    for(const row of [0,1])for(let i=0;i<5;i++){
+      const x=-35+14*i-(row?3:0),y=-8*row
+      s.rect(x,y-7,15,8,ink);s.rect(x+1,y-6,13,6,noise(i,row)<.4?0x4b4650:iron)
+      s.line(x+2,y-6,x+12,y-6,steel);s.line(x+2,y-5,x+2,y-3,silver)
+      for(let j=0;j<4;j++)s.dot(x+3+round(noise(i,j)*9),y-1-j%3,0x37333c)
+    }
+    s.poly([[-37,-15],[-27,-20],[32,-20],[36,-15]],0x37333c,ink)
+    for(let i=0;i<20;i++){const x=i*3-29,y=-15-i%4;s.ellipse(x,y,3,2,i%3?0x2b2228:0x57453f)}
+  }))
+  if(burning>0)flames(s,f,[2*spit,-17],27,11,burning,{period:14,seed:7,sparks:4})
+  at(s,spit,0,()=>s.fine(()=>{
+    for(const x of [-34,30]){
+      s.rect(x-2,-36,5,24,ink);s.line(x-1,-34,x-1,-14,steel);s.line(x+1,-33,x+1,-14,iron)
+      s.line(x-5,-42,x-1,-35,ink);s.line(x-4,-42,x,-35,iron);s.line(x+6,-42,x+1,-35,ink);s.line(x+5,-42,x+1,-36,silver)
+    }
+  }))
+}
+
+// The joint is round: what is on it wanders over the top and down the front.
+const meat=[[0x7d2430,0xb5352f,0xd9574a,0xff9c80],[0x4a1c14,0x8a3a1b,0xb9582a,0xe89a4e]]
+const spin=f=>tau*((clamp((f-TURN)/(BASTE-TURN))*2)+clamp((f-AGAIN)/ROUND))
+const done=f=>keys(f,[TURN,0],[TURN+ROUND-2,.45],[BASTE,.45],[AGAIN+ROUND,1])
+function roast(s,f){
+  const turn=spin(f),brown=done(f),less=clamp((f-SLICE)/(CUT*2))
+  const crank=[CRANK[0]+sin(turn),CRANK[1]+4*cos(turn)]
+  rod(s,[spit-20,axis],[CRANK[0],axis],2,[0x3b3840,0x57525c,0x77717a,0xb9b4b0,0xe8e4da])
+  s.fine(()=>{
+    const X=2*spit+2,Y=2*axis
+    for(let u=-19;u<=24;u++){
+      const right=17-8*less
+      const r=u>right+1?(u<22?2:u<25?3.4:0):Math.min(12*Math.sqrt(Math.max(0,1-((u+1)/18.6)**2)),u>right-1?10:99)
+      if(r<.6)continue
+      const h=round(r)
+      for(let v=-h;v<=h;v++){
+        const edge=Math.abs(v)===h,bone=u>right+1
+        if(bone){if(right>12||u>18)s.dot(X+u,Y+v,edge?ink:v<0?shine:0xe2c9a0);continue}
+        const a=Math.asin(bound(v/r,-1,1))+turn+u*.03,lit=v<-r*.55?3:v<r*.1?2:v<r*.6?1:0
+        const seam=wrap(a,tau/3),fat=seam<.16||noise(Math.floor(u/4),Math.floor(wrap(a,tau)*3))<.05
+        const c=k=>fat?[0xffe6c4,0xd98a3c][k]:meat[k][Math.max(0,Math.min(3,lit-(noise(u>>1,Math.floor(wrap(a,tau)*5))<.25?1:0)))]
+        const patch=.5+.3*sin(u*.45+2*sin(a))+.2*sin(a*2-u*.21)
+        let color=c(patch<brown*1.05?1:0)
+        if(Math.abs(u+8)<1||Math.abs(u-7)<1)color=lit>1?0xfff4e4:0xb99a78
+        s.dot(X+u,Y+v,edge||u===-19?0x3f1717:u>=right-1&&less>0?(v*v+3<r*r*.6?0xe98a72:0xd9574a):color)
       }
     }
   })
+  rod(s,CRANK,crank,2,[0x3b3840,0x57525c,0x77717a,0xb9b4b0,0xe8e4da])
+  rod(s,crank,[crank[0]+3.5,crank[1]],3)
+  return crank
 }
-
-// A joint with a rim of fat and its bone, turning on the spit. Two strings
-// hold it; ale leaves it brown and glossy.
-function roast(s,x,y,t){
-  at(s,x,y,()=>s.fine(()=>{
-    const turn=t>.134&&t<.53?cos((t-.134)/.396*tau*3):1
-    const cooked=t>.41
-    const [back,side,lit,fat,glaze]=cooked?[0x5e2320,0xa8481f,0xe07a2c,0xf6c878,0xffeb91]:[0x7d2430,0xb5352f,0xe9705a,0xffe6c4,0xfff4e4]
-    const profile=p=>[p[0],round(p[1]*turn)]
-    s.rect(-34,-1,76,3,ink);s.line(-34,0,41,0,silver)
-    s.poly([[13,-3],[21,-4],[24,-6],[27,-3],[25,0],[27,3],[24,5],[21,3],[13,3]].map(profile),cream,ink)
-    s.line(...profile([15,-1]),...profile([23,-1]),shine)
-    s.poly([[-17,-3],[-13,-9],[-4,-12],[6,-10],[14,-5],[16,1],[12,6],[2,10],[-9,9],[-16,4]].map(profile),side,ink)
-    for(let i=-14;i<=13;i++){
-      const high=round(-9.5+Math.pow((i+3)/5.2,2)),low=round(8-Math.pow((i+2)/5.4,2))
-      s.line(...profile([i,high]),...profile([i,high+2]),fat)
-      s.line(...profile([i,low-2]),...profile([i,low]),back)
-      if(i%5===0)s.dot(...profile([i,high+1]),glaze)
-    }
-    s.line(...profile([-10,-3]),...profile([-2,-5]),lit);s.line(...profile([-7,1]),...profile([6,-1]),lit)
-    s.line(...profile([0,4]),...profile([9,2]),lit);s.dot(...profile([-1,-5]),glaze)
-    for(const i of [-7,5]){
-      s.line(...profile([i,-10]),...profile([i+1,8]),wood);s.dot(...profile([i,-5]),cream);s.dot(...profile([i+1,3]),cream)
-    }
-    if(t>.3&&t<.58){
-      for(let i=-11;i<10;i+=5)s.line(...profile([i,-6]),...profile([i-2,-2]),gold)
-    }
-  }))
+function sizzle(s,f){
+  // Fat drips into the embers and flares up.
+  const k=heat(f)*smooth((f-TURN)/20)
+  if(k<=.3||f>SLICE)return
+  fall(s,f,{count:9,period:14,from:(t,r)=>[2*spit-14+r(1)*30,2*axis+11],to:-17,spread:2,start:.2,gravity:.35,tone:[0xffc766,0xf0b75c]})
+  steam(s,f,[2*spit+2,2*axis-10],{count:7,period:28,high:32,wide:13,size:5,power:.85*k,tone:0xe6ddcf,wind:7,seed:5})
 }
+const woodpile=[-3,8]
+const logs=(s,n)=>{if(n)shade_(s,woodpile[0],9,9,2);for(let i=0;i<n;i++)billet(s,[woodpile[0]-6+(i&1),8-2.4*i],[woodpile[0]+6-(i&1),8-2.4*i])}
 
-// A jug of ale beside the loaf, foam at the rim.
-function jug(s,x,y,fill){
-  at(s,x,y,()=>s.fine(()=>{
-    s.ellipse(0,0,10,3,ink,130)
-    s.ellipse(9,-10,5,6,ink);s.ellipse(9,-10,3,4,oak);s.ellipse(9,-10,2,3,ink)
-    for(let i=0;i<19;i++){
-      const radius=round(7-1.6*ease(8,18,i)+.8*sin(i*Math.PI/12))
-      s.line(-radius,-i,radius,-i,ink)
-      if(!i)continue
-      const band=i===4||i===14
-      for(let d=-radius+1;d<radius;d++){
-        const a=d/radius
-        s.dot(d,-i,band?(a<-.4?silver:a<.4?steel:iron):[oak,sun,light,sun,oak,wood][a<-.7?0:a<-.45?1:a<-.2?2:a<.15?3:a<.6?4:5])
-      }
+// Bread on a square of linen, meat on top, corners over it, tied with cord.
+function ration(s,x,y,filled,fold){
+  at(s,0,0,()=>s.fine(()=>{
+    const X=round(2*x),Y=round(2*y),c=[0xb9915e,0xe2c391,0xf6e2ba,0xfff6de]
+    for(let j=0;j<4;j++)for(let i=-7-j;i<=7+(3-j);i++)s.dot(X+i,Y-3+j,j===3||i===-7-j||i===10-j?0x5a3a22:c[2])
+    const w=6,high=8
+    for(let i=-w;i<=w;i++)for(let j=0;j<=high;j++){
+      const top=round(high-1.6*(i/w)**4)
+      if(j>top)continue
+      const cover=fold>=1||(i+w)/(2*w)<fold*.9||i>w-fold*3
+      const edge=Math.abs(i)===w||j===top||j===0
+      let color=edge?0x3f2217:j>5&&filled?(i%3?0xc0562c:0xf0a060):j>3&&filled?0x8f3a22:tint(0xe08a3c,i<-1?22:i>3?-26:0)
+      if(!filled&&j>5)color=edge?0x3f2217:0xf6cf86
+      if(cover&&fold>0)color=edge?0x5a3a22:c[i<-3?3:i<3?2:1]
+      s.dot(X+i,Y-1-j,color)
     }
-    s.ellipse(0,-18,7,3,ink);s.ellipse(0,-18,6,2,light)
-    s.ellipse(0,-18,5,1,fill>.3?gold:wood)
-    if(fill>.6)for(let i=-4;i<5;i+=2)s.ellipse(i,-19-Math.abs(i)%3,2,1,cream)
-  }))
-}
-
-function loaf(s,x,y){
-  at(s,x,y,()=>s.fine(()=>{
-    s.ellipse(0,-6,19,7,ink);s.ellipse(0,-6,18,6,wood)
-    s.ellipse(0,-9,17,6,0xb05129);s.ellipse(-1,-10,15,5,0xe58835)
-    s.line(-11,-13,7,-14,light)
-    for(const dx of [-10,-4,2,8]){
-      s.line(dx+2,-13,dx-2,-9,wood);s.line(dx+3,-13,dx-1,-9,shine)
+    if(fold>.8){
+      for(let j=1;j<high;j++)s.dot(X,Y-1-j,0x9c3b26)
+      for(let i=1-w;i<w;i++)s.dot(X+i,Y-5,0x9c3b26)
+      s.ellipse(X,Y-high-1,2,1,0x9c3b26);s.dot(X-1,Y-high-2,0xe0644a);s.dot(X+1,Y-high-2,0xe0644a)
     }
   }))
 }
-
-function ration(s,x,y,fold){
-  at(s,x,y,()=>s.fine(()=>{
-    s.poly([[-9,-3],[-3,-7],[6,-7],[11,-1],[6,1],[-6,1]],0xdab881,ink)
-    s.rect(-7,-8,15,6,oak);s.line(-7,-8,6,-8,light)
-    s.ellipse(0,-9,7,3,wood);s.ellipse(-1,-10,6,2,0xd95623)
-    s.line(-3,-10,0,-12,gold)
-    if(fold>0){
-      const h=round(11*fold)
-      s.rect(-8,-h-2,17,h+3,ink);s.rect(-7,-h,15,h,0xf1c583)
-      s.line(-7,-h-1,7,-h-1,shine)
-      s.line(4,-h,6,-1,0x9e562f)
-      s.line(-7,-h,-3,-1,0xb36a38)
-    }
-    if(fold>.84){
-      s.line(0,-12,0,-1,wood);s.line(-8,-6,7,-6,wood)
-      s.line(1,-12,1,-1,0xbc5027);s.line(-7,-5,6,-5,0xc45c26)
-      s.ellipse(1,-7,3,3,ink);s.ellipse(1,-7,2,2,0xc43823);s.dot(0,-8,gold)
-    }
-  }))
+const PLACE=22,GAP=7
+const folds=(f,i)=>f<LIFT?keys(f,[WRAP+FOLD*i,0],[WRAP+FOLD*i+8,1]):1
+function tray(s,f,[x,y]){
+  s.fine(()=>plank(s,woods(s.joinery??0),2*x-22,2*y,2*x+23,2*y,3,4))
+  for(let i=0;i<3;i++)ration(s,x-.5+(i-1)*GAP,y-1,f>=LAY+8+i*4,folds(f,i))
+}
+function kitchen(s,f,held){
+  hearth(s,f,held?0:heat(f))
+  logs(s,!f?2:f<FIRE+7?2:f<FIRE+21?1:0)
+  bench(s,26,-10,21,11)
+  jar(s,JUG,0,{nation:2,high:17,belly:6.5,neck:3.4,mouth:4.4})
+  if(f<LIFT+3||held)tray(s,f,[PLACE,-12])
 }
 
-function portions(s,origin,y,t){
-  for(let i=0;i<3;i++){
-    const fold=ease(.779+.041*i,.832+.041*i,t)
-    const gap=8+3*ease(.702+i*.017,.732+i*.017,t)
-    ration(s,origin+(i-1)*gap,y,fold)
-  }
-}
-
-function counter(s,t,held){
-  bench(s,table,-10,21,11)
-  if(t<0)return
-  if(t<.68){
-    if(t<.556)jug(s,10,-10,1-ease(.33,.51,t))
-    loaf(s,28,-11)
-  }else if(t<.69){
-    loaf(s,table,-11)
-    roast(s,table,-20,t)
-  }else if(t<.921||held)portions(s,table,-11,t)
-}
-
-function still(s,f,t){
-  grill(s,t,false);counter(s,t,true)
-  if(t<.68)roast(s,t<.642?spit:table,t<.642?-18:-20,t)
-}
-
-function smoke(s,n,f,t){
-  grill(s,t,t>.079&&t<.608);counter(s,t,false)
+function smoke(s,n,f){
+  kitchen(s,f)
   if(!f)return
-  const enter=ease(.005,.121,t),fetch=ease(.558,.677,t)
-  const cut=ease(.666,.732,t),wrap=ease(.757,.91,t),out=ease(.923,1,t)
-  const x=round(37-33*enter+38*fetch-28*cut+20*wrap+8*out)
-  const y=round(-4+9*enter-5*fetch-3*cut+5*wrap-5*out)
-  const step=round(18+x*.35)
-  const feet=[x,y]
-  if(t<.278||t>=.542&&t<.68){
-    const lift=ease(.547,.59,t)-ease(.644,.678,t)
-    const fx=round(spit+38*(1-enter)+52*fetch),fy=round(-18-3*(1-enter)-8*lift-2*fetch)
-    const turn=t>.134&&t<.53?(t-.134)/.396*tau*3:0
-    const handle=[fx+20,fy+4*cos(turn)],brace=[fx+15,fy+1]
-    actor(s,n,21,step,feet,{near:handle,far:brace,step:enter<1||fetch>0,left:true,
-      dip:1+sin(turn),lean:3,nod:1,grips:2},()=>{
-      roast(s,fx,fy,t)
-      s.line(fx+20,fy,...handle,wood)
-      s.ellipse(...handle,2,2,ink);s.dot(...handle,sun)
+  const crank=roast(s,f)
+  sizzle(s,f)
+  if(f<TURN){
+    // Two logs, one after the other, pushed in under the joint.
+    const c=wrap(f-FIRE,14),k=f<FIRE?0:Math.floor((f-FIRE)/14),up=keys(f,[FIRE+28,0],[TURN,1]),low=f>FIRE+28?1-up:1
+    const pick=[woodpile[0]+3,k?8:5.5],push=[-14,-8]
+    const h=f>FIRE+28?[mix(-9,crank[0]+3.5,up),mix(-9,crank[1],up)]:keys(c,[0,k?[-9,-9]:[4,-11]],[4,[pick[0],pick[1]]],[6,pick],[10,push],[11.5,push],[14,[-9,-9]])
+    const bend=low*(f<FIRE?.1:keys(c,[0,k?.6:.1],[4,1],[6,1],[10,.7],[14,.6])),carry=c>=5&&c<11&&f<FIRE+28
+    person(s,n,21,f,[5,7],{near:h,far:[h[0]-(carry?5:-1),h[1]-(carry?.5:3)],left:true,lean:2+2*bend,dip:1+4.6*bend,nod:2,grips:2,boots:[[4.5,0,0],[-4,0,0]]},()=>{
+      if(carry)billet(s,[h[0]-9,h[1]],[h[0]+2,h[1]+.8])
     })
-  }else if(t<.542){
-    roast(s,spit,-18,t)
-    const reach=ease(.299,.374,t)-ease(.48,.535,t)
-    const spoon=point([10,-21],[-16,-26],reach)
-    spoon[0]+=sin(t*tau*12)*reach*4
-    const wrist=point([1,-16],[-6,-18],reach)
-    actor(s,n,21,step,feet,{near:wrist,far:[wrist[0]+3,wrist[1]+1],left:reach>.45,dip:2+sin(t*tau*8),lean:3},()=>{
-      shaft(s,wrist,spoon)
-      if(t>.349&&t<.485)drip(s,spoon,[spoon[0]-3,-19],(t-.349)/.136,t)
-      s.ellipse(...spoon,3,2,wood);s.ellipse(spoon[0],spoon[1]-1,2,1,gold)
-    })
-  }else if(t<.921){
-    const slice=ease(.721,.78,t)
-    const u=t<.786?21+10*slice:15+22*wrap
-    const blade=t<.786?Math.pow(cos((t-.704)*Math.PI/.047),6):1
-    const wrist=[u-5,-23+7*blade]
-    actor(s,n,21,step,feet,{near:wrist,far:[u+2,-16],left:false,step:cut<1,lean:3,dip:3*blade,grips:2},()=>{
-      counter(s,t,false)
-      if(t<.786){
-        s.rect(u-1,wrist[1]-1,8,5,ink);s.rect(u,wrist[1],6,3,steel)
-        s.line(u,wrist[1]+2,u+5,wrist[1]+2,shine)
-        s.line(wrist[0],wrist[1],u,wrist[1],wood)
-      }else s.line(...wrist,u,-14,light)
-    })
-  }else{
-    const tx=26+17*out,ty=-10-6*out
-    actor(s,n,21,step,feet,{near:[tx-5,ty+1],far:[tx+5,ty+1],left:out<.86,step:true,lean:2,grips:2},()=>{
-      s.rect(tx-16,ty,33,3,ink);s.line(tx-15,ty+1,tx+15,ty+1,sun)
-      portions(s,tx,ty,t)
-    })
+    return
   }
+  if(f<BASTE||f>=AGAIN&&f<SLICE-6){
+    const q=spin(f)
+    person(s,n,21,f,[6,6],{near:[crank[0]+3.4,crank[1]],far:[4,-12+.6*sin(q)],left:true,lean:2.2-.8*sin(q),dip:1.4+1.2*cos(q),nod:1.5,grips:1,boots:[[4,0,0],[-4,0,0]]},()=>{})
+    return
+  }
+  if(f<AGAIN)return baste(s,n,f)
+  if(f<LAY)return carve(s,n,f)
+  serve(s,n,f)
 }
-sheet('kippering',224,smoke,still)
+// The ladle goes into the jug and over the roast.
+function baste(s,n,f){
+  const u=f-BASTE,left=u<4||u>13,reach=keys(u,[0,0],[7,1],[11,1],[17,0])
+  const x=keys(u,[0,6],[6,1,'even'],[12,1],[17,0,'even'],[26,0],[32,6,'even'])
+  const bowl=keys(u,[4,[-3,-20]],[7,[JUG[0],-26]],[9,[JUG[0],-19]],[11,[JUG[0],-26]],[18,[-15,-29]],[27,[-23,-29]],[32,[-3,-20]])
+  const wrist=[bowl[0]+(left?8:-4),bowl[1]+(u>=7&&u<=12?-4:left?4:1)],full=u>9?1-keys(u,[18,0],[27,1]):0
+  person(s,n,21,f,[x,6],{near:wrist,far:left?[x-1,-13]:[x+1,-12],left,step:walking(u,[1,6],[12,17],[27,32]),lean:1.5+1.5*(1-Math.abs(reach-.5)),dip:1,nod:1,grips:1},()=>{
+    rod(s,wrist,bowl,2)
+    s.fine(()=>{
+      const [a,b]=[round(2*bowl[0]),round(2*bowl[1])]
+      if(u<8||u>=10){s.ellipse(a,b+1,5,4,0x3a2118);s.ellipse(a,b+1,4,3,0x9c6439);s.ellipse(a,b-1,4,1,full>.1?0xe6a23c:0x5a3420)}
+    })
+  })
+  if(u>18&&u<27)stream(s,f,[2*bowl[0]-5,2*bowl[1]+2],[2*bowl[0]-6,2*axis-7],{tone:[0xb9702a,0xe6a23c,0xffe08a],period:7,wide:2})
+  if(u>18)fall(s,u,{count:10,period:9,from:(t,r)=>[2*bowl[0]-14+r(1)*18,2*axis+9],to:-16,start:.4,gravity:.4,tone:[0xe6a23c,0xffe08a],when:t=>t>17&&t<30})
+}
+// Slices fall on the board that she holds below the joint.
+function slices(s,[x,y],count){
+  s.fine(()=>{
+    plank(s,woods(s.joinery??0),2*x-9,2*y,2*x+9,2*y,3,3)
+    for(let i=0;i<count;i++){const u=round(2*x-4+i*6),v=round(2*y-2-i);s.ellipse(u,v,5,2,0x3f1717);s.ellipse(u,v,4,1,0xd9674a);s.line(u-3,v-1,u+2,v-1,0xffc766)}
+  })
+}
+function blade(s,[x,y],angle){
+  const at_=k=>[x+k*cos(angle),y+k*sin(angle)]
+  rod(s,at_(-1),at_(2),3);rod(s,at_(2.4),at_(10),3,[0x3b3840,0x77717a,0xb9b4b0,0xe8e4da,0xfffaf0])
+}
+function carve(s,n,f){
+  if(f<SLICE)return person(s,n,21,f,[keys(f,[SLICE-6,6],[SLICE,-2,'even']),7],{near:[keys(f,[SLICE-6,-2],[SLICE,-8]),-20],far:[-10,-12],left:true,step:true,lean:1.5,nod:1},()=>{slices(s,[-12+keys(f,[SLICE-6,8],[SLICE,0]),-11],0)})
+  const c=wrap(f-SLICE,CUT),k=Math.floor((f-SLICE)/CUT),down=keys(c,[0,0],[2,0],[8,1],[10,1],[14,0]),face=spit+9.5-3*clamp((f-SLICE)/(CUT*2))
+  const saw=c>1&&c<9?1.2*sin(c*1.6):0,hand=[face+7+saw+2.5*keys(c,[8,0],[11,1],[14,0]),mix(-27,-13,down)]
+  const count=k+(c>8?1:0)
+  person(s,n,21,f,[-2,7],{near:hand,far:[-9,-9.5],left:true,lean:2.6+down,dip:1+2*down,nod:2,grips:2,boots:[[4.5,0,0],[-4,0,0]]},()=>{
+    slices(s,[-14,-9],count)
+    blade(s,hand,Math.PI-.12)
+  })
+  if(c>=6&&c<9)s.fine(()=>{const y=mix(-28,-20,(c-6)/3);s.ellipse(2*face-2,y,2,5,0x3f1717);s.ellipse(2*face-2,y,1,4,0xe98a72)})
+}
+function serve(s,n,f){
+  if(f<WRAP){
+    // Over to the bench, the slices slide onto the bread.
+    const u=f-LAY,x=keys(u,[0,-2],[9,9,'even'],[12,9],[19,13,'even'],[24,PLACE-GAP-11,'even']),turn=u>2,at_=keys(u,[0,[-14,-9]],[4,[6,-16]],[9,[17,-19]],[19,[25,-19]],[24,[14.5,-16]]),left=keys(u,[10,2],[18,0])
+    person(s,n,21,f,[x,mix(7,5,clamp(u/9))],{near:[at_[0]+(turn?-3.5:5),at_[1]+1],far:[at_[0]+(turn?1:1),at_[1]+.6],left:!turn,step:walking(u,[0,9],[13,24]),lean:1.5+keys(u,[8,0],[12,1.5]),nod:1.5,grips:2},()=>slices(s,at_,Math.ceil(left)))
+    if(u>8&&u<20)s.fine(()=>{const q=wrap(u-8,4)/4,i=Math.floor((u-8)/4),y=mix(-36,-31,q*q);s.ellipse(2*(PLACE+(i-1)*GAP),y,5,2,0x3f1717);s.ellipse(2*(PLACE+(i-1)*GAP),y,4,1,0xd9674a)})
+    return
+  }
+  if(f<LIFT){
+    // Corner over corner, a pull at the cord, on to the next.
+    const c=wrap(f-WRAP,FOLD),k=Math.floor((f-WRAP)/FOLD),p=PLACE-.5+(k-1-(k?1-keys(c,[0,0],[3,1]):0))*GAP,x=p-10.5
+    const over=keys(c,[0,0],[2,0],[6,1]),tie=keys(c,[6,0],[8,1],[10,0])
+    person(s,n,21,f,[x,5],{near:[p-4+4*over-3*tie,-15-3*sin(Math.PI*over)-2*tie],far:[p+4-3*over+4*tie,-15-1.6*tie],lean:2.4,dip:1.8-.8*tie,nod:2,grips:2,step:k>0&&c<3},()=>{
+      if(tie>.1)s.fine(()=>s.line(2*(p-3*tie),2*(-17-2*tie),2*(p+1+4*tie),2*(-15-1.6*tie),0x9c3b26))
+    })
+    return
+  }
+  const u=f-LIFT,x=keys(u,[0,18.5-7+7],[3,12]),up=keys(u,[3,0],[10,1,'slow']),grab=keys(u,[0,0],[3,1]),at_=[mix(PLACE,x+12,up),mix(-12,-16,up)]
+  person(s,n,21,f,[x,5],{near:[mix(x+8,at_[0]-7,grab),at_[1]+1],far:[mix(x+12,at_[0]+1,grab),at_[1]+1.4],lean:2.4-1.8*up,dip:1.8*(1-up),nod:2-up,grips:2,step:u<3},()=>{if(u>=3)tray(s,f,at_)})
+}
+// Without the cook the joint waits over the ashes.
+function still(s,f){
+  kitchen(s,f,true)
+  roast(s,f)
+}
+sheet('kippering',COUNT,smoke,still)

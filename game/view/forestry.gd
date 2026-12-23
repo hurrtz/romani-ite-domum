@@ -164,7 +164,7 @@ static func draw(on: Node2D, data: Dictionary) -> void:
 		Pen.Frames.draw(on,CHOP,72*on.model.s.culture+step,Vector2.ZERO)
 		Pen.Frames.transform(on,Vector2.ZERO)
 		return
-	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
+	Pen.shade(on,p)
 	var culture:int=on.model.s.culture
 	if data.pose==Pen.Pose.LADEN:
 		Freight.bring(on,culture,CUTTER,"log",p,face,data.frame)

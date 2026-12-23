@@ -2,16 +2,20 @@
 // on the ground, where all six edges have the same length, before the
 // projection squashes the far side.
 uniform sampler2D streets : filter_nearest, repeat_disable;
+// Where the way to a building ends: its doorstep, seen from the middle of
+// its plot, in lattice steps. The road leads there and not to the middle.
+uniform sampler2D sills : filter_nearest, repeat_disable;
 
 vec2 flat_of(vec2 v) { return vec2(v.x-.5*v.y,.8660254*v.y); }
 
-void nearer(inout vec4 hit, vec2 p, vec2 q, vec2 step_by, int edge) {
+void nearer(inout vec4 hit, vec2 p, vec2 q, vec2 step_by, int edge, ivec2 node) {
 	if ((edge & 1) != 0) {
+		vec2 from = (edge&16)!=0 ? texelFetch(sills,node,0).rg : vec2(0.);
+		vec2 to = step_by+((edge&32)!=0 ? texelFetch(sills,node+ivec2(step_by),0).rg : vec2(0.));
 		p = flat_of(p);
-		q = flat_of(q);
-		step_by = flat_of(step_by);
-		float along = dot(q,step_by)/dot(step_by,step_by);
-		float t = clamp(along,(edge&16)!=0 ? .285 : 0.,(edge&32)!=0 ? .715 : 1.);
+		q = flat_of(q-from);
+		step_by = flat_of(to-from);
+		float t = clamp(dot(q,step_by)/dot(step_by,step_by),0.,1.);
 		vec2 rest = q - step_by*t;
 		float dist = dot(rest,rest);
 		if (dist < hit.x) {
@@ -30,17 +34,18 @@ vec4 street_at(vec2 p) {
 	ivec4 a=ivec4(round(texelFetch(streets,cell,0)*255.));
 	ivec4 b=ivec4(round(texelFetch(streets,cell+ivec2(1,0),0)*255.));
 	ivec4 c=ivec4(round(texelFetch(streets,cell+ivec2(0,1),0)*255.));
-	int d=int(round(texelFetch(streets,cell+ivec2(1,1),0).r*255.));
+	ivec2 far=ivec2(round(texelFetch(streets,cell+ivec2(1,1),0).rg*255.));
+	int d=far.x;
 	vec4 hit = vec4(1.,0.,0.,0.);
 	if ((a.x|a.y|a.z|b.x|b.y|c.x|d)==0) {return hit;}
 	vec2 q=fract(p);
 	vec2 x=vec2(1.,0.);
 	vec2 y=vec2(0.,1.);
-	nearer(hit,p,q,x,a.x);
-	nearer(hit,p,q,y,a.y);
-	nearer(hit,p,q,x+y,a.z);
-	nearer(hit,p,q-x,y,b.y);
-	nearer(hit,p,q-y,x,c.x);
+	nearer(hit,p,q,x,a.x,cell);
+	nearer(hit,p,q,y,a.y,cell);
+	nearer(hit,p,q,x+y,a.z,cell);
+	nearer(hit,p,q-x,y,b.y,cell+ivec2(1,0));
+	nearer(hit,p,q-y,x,c.x,cell+ivec2(0,1));
 	// Round the end of a street entering from just outside this cell.
 	// The nearest corner on the ground: the cell is a rhombus whose short
 	// diagonal joins its first and last corner.
@@ -62,14 +67,24 @@ vec4 street_at(vec2 p) {
 		if (dist<.11) {
 			ivec2 node = cell+ivec2(corner);
 			ivec4 hub=ivec4(round(texelFetch(streets,node,0)*255.));
-			nearer(hit,p,end,x+y,hub.z);
-			nearer(hit,p,end+x+y,x+y,int(round(texelFetch(streets,node-ivec2(1,1),0).b*255.)));
+			nearer(hit,p,end,x+y,hub.z,node);
+			nearer(hit,p,end+x+y,x+y,int(round(texelFetch(streets,node-ivec2(1,1),0).b*255.)),node-ivec2(1,1));
 		}
 		if (dist<hit.x) {
 			hit=vec4(dist,reach.x,reach.y,flag>=128 ? 2. : .5);
 		}
 	}
 	hit.x=sqrt(hit.x);
+	// The trodden or paved place around a flag, wide enough for its eight
+	// goods and whoever comes to them (material 1.25: without wheel ruts).
+	int place = corner.y<.5 ? (corner.x<.5 ? a.y : b.y) : (corner.x<.5 ? c.y : far.y);
+	if ((place&64)!=0) {
+		vec2 reach = flat_of(q-corner);
+		float dist = length(reach)*.52;
+		if (dist<hit.x || (hit.w<1. && dist<.2)) {
+			hit=vec4(dist,reach.x,reach.y,flag>=128 ? 2. : 1.25);
+		}
+	}
 	hit.xyz*=64.;
 	return hit;
 }
@@ -122,6 +137,7 @@ vec3 trackway(vec3 meadow, float grain, float detail, float patch) {
 	vec3 dirt=mix(vec3(.604,.357,.182),vec3(.959,.781,.456),
 		floor((.35*patch+.39*detail+.26*grain)*8.)/8.);
 	dirt+=.051*(grain-.5);
+	if (trail.w==1.25) {rut=9.;}
 	dirt-=vec3(.105,.099,.063)*(1.-smoothstep(.0,1.52,rut));
 	dirt+=vec3(.094,.085,.061)*(1.-smoothstep(.1,1.,abs(rut-1.6)));
 	dirt=mix(dirt,vec3(.48,.379,.156),smoothstep(8.,13.,edge)*.87);

@@ -68,7 +68,7 @@ static func draw(on,motion:Dictionary,cell:int) -> void:
 	if motion.good=="mule" or motion.down>0. and s.freight.get(motion.order,{}).get("good")=="mule":
 		lead(on,motion)
 		return
-	on.draw_line(p-Vector2(4,0),p+Vector2(5,0),Color("36233563"),3)
+	Pen.shade(on,p)
 	if motion.down>0.:
 		lay_down(on,motion,cell,dir)
 		return

@@ -49,6 +49,7 @@ static func collect(on,objects:Array) -> void:
 		if not on.visible_area.has_point(look.pos):continue
 		var crates:Array=ship.cargo.goods.keys().slice(0,3)
 		objects.append([look.pos.y,"skylark",look.pos,3,look.axis,1.,look.sail,1.,crates,-1])
+		Fleet.water(on,objects[-1],on.elapsed)
 
 static func at(town,pos:Vector2,alpha:float) -> int:
 	var best:=-1

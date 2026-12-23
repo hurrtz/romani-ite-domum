@@ -354,7 +354,7 @@ static func shoveller(on, p: Vector2, data: Dictionary) -> void:
 	var stride:=Lens.pos(G.HOME+1).distance_to(Lens.pos(G.HOME))/Relief.WALK
 	var beat:=floori(data.time*stride*8./Way.cycle(6))%8
 	on.staff.place(6,foot)
-	on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35243370"),3)
+	Pen.shade(on,foot)
 	var digger:=Pen.dressed("builder",6)
 	Pen.person(on,data.culture,digger,dir,Pen.Pose.LADEN,beat,foot)
 	Outfit.carry(on,data.culture,digger,dir,beat,"spade",foot)

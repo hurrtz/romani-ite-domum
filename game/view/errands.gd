@@ -16,7 +16,6 @@ const Quarry=preload("quarry.gd")
 const Workers=preload("workers.gd")
 const Brigade=preload("brigade.gd")
 const Workshop=preload("workshop.gd")
-const Harvest=Workshop.Harvest
 const Colleagues=Workshop.Colleagues
 const Way=preload("walkway.gd")
 const Doors=preload("doors.gd")
@@ -65,6 +64,7 @@ static func crew(s: Dictionary, p: Dictionary) -> Dictionary:
 	# walk began.
 	return roll.get(-1-p.id if Residents.is_mule(p) else p.id,roll_badges.get(p.get("road",-1),{}))
 
+const NEXT:=15.
 static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={}) -> Vector2:
 	var line: Array=lane.line
 	var i: int=line.find(cell)
@@ -75,7 +75,10 @@ static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={
 		var point:=Lens.point(line,mid)
 		if s and s.sites.has(line.back()):
 			point+=Doors.Approach.entry(s,line.back(),Lens.turn,true)*maxf(0.,mid-line.size()+2.)
-		if animal:point+=Vector2(-28.,6.)*Pen.Frames.SMALL
+		if animal:
+			# On the road next to its carrier, not in the grass beside it.
+			var along:=(Lens.point(line,mid+.05)-Lens.point(line,mid-.05)).normalized()
+			point+=along*(-NEXT if along.x>0. else NEXT)
 		return point-Lens.pos(cell)
 	if i>0 and i<line.size()-1:
 		var along:=(Lens.pos(line[i+1])-Lens.pos(line[i-1])).normalized()
@@ -428,7 +431,7 @@ static func draw(on, item: Array) -> void:
 	var model:=character(p)
 	if p.duty=="field" and p.phase=="ready":walking=s.patrols[p.site].phase!="work"
 	var porter: bool=p.duty=="flag"
-	on.draw_line(loc-Vector2(5,0),loc+Vector2(5,0),Color("35243370"),3)
+	Pen.shade(on,loc)
 	if porter and not walking:
 		var stage:=Breaks.action(s,p,on.fraction)
 		if stage>=0:

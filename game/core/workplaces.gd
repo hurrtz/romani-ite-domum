@@ -55,7 +55,16 @@ const YARDS := {
 	"joiner":preload("../art/chairs_atlas.gd"),
 	"saw":preload("../art/sawing_atlas.gd"),
 	"brew":preload("../art/brewing_atlas.gd"),
-	"tanner":preload("../art/tanning_atlas.gd")
+	"tanner":preload("../art/tanning_atlas.gd"),
+	"claypit":preload("../art/delving_atlas.gd"),
+	"potter":preload("../art/throwing_atlas.gd"),
+	"saltern":preload("../art/salting_atlas.gd"),
+	"dairy":preload("../art/milking_atlas.gd"),
+	"cheese":preload("../art/curdling_atlas.gd"),
+	"orchard":preload("../art/picking_atlas.gd"),
+	"press":preload("../art/juicing_atlas.gd"),
+	"kitchen":preload("../art/cooking_atlas.gd"),
+	"fold":preload("../art/shearing_atlas.gd")
 }
 const ROLE := {
 	"shieldmaker":8,"swordsmith":6,"armourer":10,"cordwainer":16,"bowyer":15,"toolwright":8,
@@ -66,7 +75,8 @@ const ROLE := {
 	"joiner":8,
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10, "coalpit":10, "goldpit":10, "granitepit":10,
 	"foundry":22, "smith":22, "pan":7, "mint":10, "apiary":23, "pantry":21, "market":1, "inn":3,
-	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11
+	"claypit":6, "potter":9, "saltern":7, "dairy":4, "cheese":5, "orchard":7, "press":8, "kitchen":21,
+	"loom":4, "mill":5, "oven":21, "wharf":1, "yard":10, "barracks":11, "fold":4
 }
 const ROLES := {
 	"stall":[13],"quartermaster":[14],"factor":[15],
@@ -77,19 +87,7 @@ const ROLES := {
 	"mill":[12],"loom":[16],"market":[15],"inn":[9],"wharf":[14],
 	"yard":[8,14],"kitchen":[9],"barracks":[18]
 }
-const HARVEST := ["claypit","potter","saltern","dairy","cheese","orchard","press","kitchen"]
-const GROWERS := [6,9,7,4,5,7,8,21]
-# The farm trades walk from their door to the place of work.
-const STANCES := [
-	Vector2(-5,17),Vector2(-7,21),Vector2(-9,17),Vector2(-11,20),
-	Vector2(-14,21),Vector2(7,18),Vector2(-13,19),Vector2(-13,21)
-]
-# Where they start a batch, on the ground before the wall.
-const DOORS := [
-	Vector2(-18,16),Vector2(-20,20),Vector2(-22,16),Vector2(-24,19),
-	Vector2(-27,20),Vector2(-6,19),Vector2(-26,18),Vector2(-26,20)
-]
-const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"quarry":10,"pier":1}
+const OUTDOORS := {"farm":7,"lodge":6,"forester":7,"lookout":15,"hunter":15,"quarry":10,"pier":1}
 
 static func scaffold(kind: String, height: int) -> int:
 	return 2 if height > 91 or kind=="fort" else (1 if height > 66 else 0)
@@ -116,12 +114,43 @@ static func source(kind: String, culture: int, phase: float) -> int:
 	var index := 0 if phase<=0 else 1+roundi(clampf(phase,0,1)*(count-2))
 	return index+count*culture
 
+# Yards that stand somewhere else at the house of every people: beside its
+# kiln, its press or its hearth, and with the spade in the pit it has.
+const PLOTS := {
+	"saw":[Vector2(-6,26),Vector2(-9,27),Vector2(-6,27),Vector2(-8,26),Vector2(-6,26)],
+	"claypit":[Vector2(0,16),Vector2(1,18),Vector2(0,18),Vector2(2,22),Vector2(-10,22)],
+	"potter":[Vector2(0,30),Vector2(0,30),Vector2(0,30),Vector2(0,30),Vector2(8,38)],
+	"saltern":[Vector2(14,30),Vector2(6,31),Vector2(6,31),Vector2(6,33),Vector2(8,30)],
+	"dairy":[Vector2(8,31),Vector2(8,33),Vector2(6,33),Vector2(6,33),Vector2(10,33)],
+	"cheese":[Vector2(4,30),Vector2(4,30),Vector2(4,30),Vector2(4,30),Vector2(6,25)],
+	"orchard":[Vector2(4,31),Vector2(4,31),Vector2(4,31),Vector2(4,31),Vector2(4,31)],
+	"press":[Vector2(6,29),Vector2(6,31),Vector2(6,31),Vector2(6,31),Vector2(10,31)],
+	"kitchen":[Vector2(4,31),Vector2(4,32),Vector2(4,32),Vector2(4,34),Vector2(4,30)]
+}
+
+# With the door at the lower left, the flag and its goods stand where the end of
+# a yard would be. There the yard moves over in front of the porch. What is
+# fitted into the building stays: a mill, a loom, the mouth of a mine.
+const ASIDE := {
+	"fitter":13,"apiary":12,"glassworks":12,"swordsmith":11,"kiln":9,"pan":9,"tanner":9,"brew":8,
+	"saddler":8,"butcher":8,"smith":8,"bowyer":6,"toolwright":6,"pantry":6,"shieldmaker":5,"armourer":4,
+	"stall":14,"oil":13,"olive":10,"factor":9,"sandpit":8,"fold":22,"barracks":12,
+	"potter":18,"saltern":24,"dairy":20,"cheese":18,"orchard":18,"press":18,"kitchen":18
+}
+
 # Freestanding benches stay in the forecourt. A prop fitted into a
 # building moves with that elevation, right down to the worker's feet.
-static func pivot(kind:String, nation:int) -> Vector2:
+static func pivot(kind:String, nation:int, side:=0) -> Vector2:
+	if side!=G.SIDE or kind not in ASIDE:return place_of(kind,nation)
+	return place_of(kind,nation)+Vector2(ASIDE[kind],0)*axis(kind,nation,side)
+
+static func place_of(kind:String, nation:int) -> Vector2:
+	# The hurdles of the Celtic pen come further forward, and so does the
+	# fence of their drill ground.
+	if kind=="fold" and nation==4:return Vector2(26,41)
 	if kind in Way.Measurements.BENCHES:return Way.Measurements.BENCHES[kind].at
-	if kind=="barracks":return YARDS.barracks.LINE
-	if kind=="saw":return [Vector2(-6,26),Vector2(-9,27),Vector2(-6,27),Vector2(-8,26),Vector2(-6,26)][nation]
+	if kind in PLOTS:return PLOTS[kind][nation]
+	if kind=="barracks":return YARDS.barracks.LINE+Vector2(0,6 if nation==4 else 0)
 	# The Roman donkey walks around its stone clear of the porch.
 	if kind=="mill" and nation==0:return Vector2(-17,32)
 	if kind in ["loom","mill"]:return Vector2(-1,23)
@@ -132,18 +161,18 @@ static func pivot(kind:String, nation:int) -> Vector2:
 # A yard is drawn as small as its people. It holds still where its work
 # meets the building: the trough of a well, the mouth of an oven. A bench
 # in the forecourt holds still at its own place.
-static func hold(kind:String, nation:int) -> Vector2:
+static func hold(kind:String, nation:int, side:=0) -> Vector2:
 	if kind=="well":
 		var trough:Vector2=Way.Measurements.TROUGHS[nation]
 		return Vector2(absf(trough.x),trough.y)
 	if kind=="oven":return Way.Measurements.OVENS[nation]
-	return pivot(kind,nation)
+	return pivot(kind,nation,side)
 
 static func axis(kind:String,nation:int,side:int) -> Vector2:
 	if kind=="well":
 		var toward:Vector2=Way.Measurements.TROUGHS[nation]
 		return Way.direction(nation,kind,side)*Vector2(signf(toward.x),1)
-	if kind in ["oven","mill","loom","barracks","quartermaster","saw"] or kind in Way.Measurements.BENCHES:
+	if kind in ["oven","mill","loom","barracks","quartermaster"] or kind in PLOTS or kind in Way.Measurements.BENCHES:
 		return Way.direction(nation,kind,side)
 	return Vector2.ONE
 
@@ -152,13 +181,12 @@ static func training(site:Dictionary):
 
 static func station(kind:String,nation:int,side:int,role:int,frame:=1,site:Dictionary={}) -> Vector2:
 	var sheet=training(site) if kind=="barracks" else YARDS[kind]
-	var foot:Vector2=pivot(kind,nation)+sheet.CAST[role][frame]
-	var still:=hold(kind,nation)
+	var foot:Vector2=pivot(kind,nation,side)+sheet.CAST[role][frame]
+	var still:=hold(kind,nation,side)
 	return (still+(foot-still)*Way.FOLK_SIZE)*axis(kind,nation,side)
 
 static func job(kind:String,i:int) -> int:
 	if i:return ROLES[kind][i-1]
-	if kind in HARVEST:return GROWERS[HARVEST.find(kind)]
 	return ROLE.get(kind,OUTDOORS.get(kind,-1))
 
 # Settlers II has one miner for every kind of mine, and so one yard.
@@ -188,10 +216,6 @@ static func stand(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.
 				var left:=((1.-phase)*Garrison.RECRUIT_SECONDS-INSIDE)*WALK
 				return Way.along(route,left/Way.span(route))-G.pos(cell,turn)
 		return station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
-	if kind in HARVEST and not place:
-		var id:=HARVEST.find(kind)
-		return DOORS[id].lerp(STANCES[id],smoothstep(0.,.12,phase))
-	if kind=="fold":return Vector2(-9,8).lerp(Vector2(-3,21),smoothstep(0.,.27,phase))*Way.FOLK_SIZE
 	return Vector2(34,17) if place else Vector2(-40,11)
 
 # Start a new batch at the opposite end of the bench only after
@@ -215,5 +239,4 @@ static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 		return post(size_of(p.kind,s.culture),index)
 	if p.kind in Trades.JOBS or p.kind in YARDS:
 		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.),turn)
-	if p.kind=="fold":return waiting(p.kind,4,p.seat,s,p.site,p.get("work_at",0.),turn)
 	return Way.entry(s,p.site,turn)

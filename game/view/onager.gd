@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Siege=preload("../core/catapult.gd")
+const Depth=preload("depth.gd")
 const Lens=preload("lens.gd")
 const Pen=preload("brush.gd")
 const RIM:=Color("281924")
@@ -47,8 +48,7 @@ static func engine(on,p:Vector2,k:float,way:float,lift:float,loaded:bool) -> voi
 	var angle:=lerpf(-.12,PI*.56,lift)
 	var tip:=AXLE+Vector3(-cos(angle),0,sin(angle))*ARM
 	parts.append([(AXLE.x+tip.x)*.5*d+.3,[AXLE,tip],true])
-	parts.sort_custom(func(a,b):return a[0]<b[0])
-	for part in parts:
+	for part in Depth.sorted(parts):
 		var a:Vector2=at.call(part[1][0])
 		var b:Vector2=at.call(part[1][1])
 		beam(on,a,b,k)

@@ -1,5 +1,5 @@
 import {lucerna} from './lucerna.mjs'
-import {street,points,local,proportion,measured} from './street.mjs'
+import {street,points,local,measured} from './street.mjs'
 import {scales,everyone} from './elevation.mjs'
 import {arrowslits} from './rampart.mjs'
 
@@ -155,9 +155,6 @@ export function torch(s,home,window,sides=[-1,1]){
 
 export const castles={citadel:everyone('citadel',citadels)}
 
-const range=measured('barracks',barracks).map(home=>proportion('barracks',home))
-export const aim=range.map(home=>local(home,home.target))
-export const targets=points(range,'target')
 export const decks=points(measured('catapult',platforms),'deck')
 
 export function watch(s,n,turf,window,smoke,pennant){

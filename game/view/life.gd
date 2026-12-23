@@ -1,6 +1,7 @@
 extends Node2D
 
 const Embers=preload("embers.gd")
+const Depth=preload("depth.gd")
 const Onager=preload("onager.gd")
 const Lens=preload("lens.gd")
 
@@ -33,6 +34,7 @@ const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Doorstep = preload("doorstep.gd")
 const Understory=preload("understory.gd")
+const Field=preload("../core/field_walk.gd")
 const Ground=preload("../core/terrain.gd")
 const ROCKS := Pen.OUTCROPS
 const HABITATS := [
@@ -152,6 +154,39 @@ static func flora(region: int, time: int, sample: int, edge: bool) -> int:
 			return HABITATS[region][sample%16]
 	return MEADOWS[time][sample%16]
 
+# A point of the coast lies on the waterline. What stands there keeps dry
+# feet: it moves towards the land until the ground is high enough.
+func beached(cell:int,p:Vector2,shape:PackedVector4Array,level:float) -> Vector2:
+	if not G.coast(model.s.land,cell):return p
+	var up:=Field.ashore(model.s,cell,Lens.turn)
+	for i in 6:
+		if G.elevation(Lens.unproject(p),model.s.seed,G.Options.chart(model.s),shape)>=level:break
+		p+=up*.4
+	return p
+
+# The ground on which people work, by the points around it.
+func workplaces() -> Dictionary:
+	var yards:={}
+	for cell in model.s.sites:
+		var area:=Sightline.apron(model.s,cell)
+		if not area.has_area():continue
+		for near in G.within(cell,3.):
+			if not yards.has(near):yards[near]=[]
+			yards[near].append(area)
+	return yards
+
+# Nothing grows where people work, and nothing before them reaches up to
+# their feet. Grass and flowers may stand at the edge.
+static func cleared(yards:Dictionary,cell:int,p:Vector2,sheet,id:int,size:float) -> bool:
+	if not yards.has(cell):return false
+	var cut:=Pen.Frames.bounds(sheet,id)
+	var reach:Rect2=Rect2((cut.position-sheet.PIVOT)*size/sheet.DENSITY,cut.size*size/sheet.DENSITY)
+	var low:=reach.size.y<12.
+	for area:Rect2 in yards[cell]:
+		if area.has_point(p):return true
+		if not low and p.y>area.position.y and area.grow(-2).intersects(Rect2(p+reach.position,reach.size)):return true
+	return false
+
 func create_groves() -> void:
 	scenery.clear()
 	trees.clear()
@@ -161,6 +196,7 @@ func create_groves() -> void:
 	farms = Husbandry.plots(model)
 	var shape:=G.Shores.profile(model.s.seed,model.s.options)
 	var region:int=model.s.options.get("landscape",0)
+	var yards:=workplaces()
 	var cropland := {}
 	for beds in farms.values():
 		for plot in beds:
@@ -174,15 +210,17 @@ func create_groves() -> void:
 				var type := Forestry.Grove.form(model.s,cell)
 				var scale_factor := rng.randf_range(0.82, 1.16)
 				if cell % 4 == 0:
-					prop(p + Vector2(23, -10), 23, 0.85)
+					var base:=p+Vector2(23,-10)
+					if not cleared(yards,cell,base,Pen.NATURE,23,.85):prop(base,23,.85)
 				var anchor := Forestry.root(model.s,cell)
 				trees[cell] = anchor
 				scenery.append([anchor.y,"tree",anchor,type,scale_factor,cell])
 				if cell % 3 == 0 and not model.s.regrowth.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
 					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),true)
-					var base:=p+Vector2(-19,9)
-					scenery.append([base.y,"shrub",base,shrub,.54+(seed_value%7)*.035])
+					var base:=beached(cell,p+Vector2(-19,9),shape,.35)
+					var size:=.54+(seed_value%7)*.035
+					if not cleared(yards,cell,base,Understory.PATCHES,shrub,size):scenery.append([base.y,"shrub",base,shrub,size])
 			"gate":continue
 			"rock":
 				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
@@ -197,18 +235,17 @@ func create_groves() -> void:
 				if patch<.108 and not model.s.markers.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
 					var shrub:=Understory.local(model.s,cell,seed_value,G.coast(model.s.land,cell),false)
-					var base:=p+delta*.47
-					# Keep dry feet: nothing grows in the surf.
-					if G.elevation(Lens.unproject(base),model.s.seed,G.Options.chart(model.s),shape)<.35:
-						base=p+delta*.1
-						if G.elevation(Lens.unproject(base),model.s.seed,G.Options.chart(model.s),shape)<.35:continue
-					scenery.append([base.y,"shrub",base,shrub,.51+(seed_value%7)*.035])
+					var base:=beached(cell,p+delta*.47,shape,.35)
+					var size:=.51+(seed_value%7)*.035
+					if not cleared(yards,cell,base,Understory.PATCHES,shrub,size):scenery.append([base.y,"shrub",base,shrub,size])
 				elif patch < (.63 if season==3 else .78):
 					var sample := posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),127)
 					var id:=flora(region,season,sample,G.coast(model.s.land,cell))
-					if G.elevation(Lens.unproject(p+delta),model.s.seed,G.Options.chart(model.s),shape) < .35:
-						delta *= .2
-					prop(p+delta,id,.67+(sample%7)*.053)
+					# Reeds and driftwood lie on the beach, all else above it.
+					var edge:bool=G.coast(model.s.land,cell) and id in COAST[region]
+					var base:=beached(cell,p+delta,shape,.16 if edge else .35)
+					var size:=.67+(sample%7)*.053
+					if not cleared(yards,cell,base,Pen.NATURE,id,size):prop(base,id,size)
 
 func collect_roadside(objects: Array) -> void:
 	var queues := {}
@@ -368,7 +405,9 @@ func _draw() -> void:
 			if site.get("ruined",false):continue
 			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
-				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
+				# The shepherd and the recruits have their place before the house,
+				# nearer to the viewer than the road.
+				objects.append([p.y+(130 if focus==cell else 36 if site.kind in ["fold","barracks"] else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
 				objects.append([p.y+37,"flock",p,cell])
 	for cell in channels:
@@ -379,9 +418,10 @@ func _draw() -> void:
 		match site.kind:
 			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
 			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
+		var afloat:bool=not vessel.is_empty() and visible_area.has_point(vessel[2])
+		if afloat:Slip.Fleet.water(self,vessel,elapsed)
 		if piers.has(cell):Slip.collect(self,objects,cell,piers[cell],vessel)
-		if not vessel.is_empty() and visible_area.has_point(vessel[2]):
-			objects.append(vessel+[cell])
+		if afloat:objects.append(vessel+[cell])
 	Shipping.collect(self,objects)
 	collect_roadside(objects)
 	Watch.collect(self,objects)
@@ -462,7 +502,7 @@ func _draw() -> void:
 			trail.erase(key)
 			motion.erase(key)
 			drifts.erase(key)
-	objects.sort_custom(func(a, b): return a[0] < b[0])
+	objects=Depth.sorted(objects)
 	var inspected: bool = model.s.sites.has(focus)
 	var target := Lens.pos(focus) if inspected else Vector2.ZERO
 	var fieldwork := field(model,focus,fraction) if inspected else {}
@@ -738,7 +778,9 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	var forward:bool=person.forward if person.loaded or person.job<0 else not person.forward
 	if person.velocity: forward=person.velocity>0
 	var lane:=4.9 if forward else -4.9
-	var point:=Errands.Way.steady(path,u,start,end,lane,Errands.Way.rooms(town.s,path))
+	var turns:=Vector2(Errands.Way.TURN if town.s.sites.has(path.front()) else Errands.Way.PLACE,
+		Errands.Way.TURN if town.s.sites.has(path.back()) else Errands.Way.PLACE)
+	var point:=Errands.Way.steady(path,u,start,end,lane,Errands.Way.rooms(town.s,path),turns)
 	if has_animal(person,town):
 		var clearance:=minf(1.,u if town.s.sites.has(path.front()) else 1.)
 		if town.s.sites.has(path.back()):clearance=minf(clearance,path.size()-1-u)
@@ -850,7 +892,7 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	if group or carrying or (Haul.finished(model.s,person) and Haul.lift(model.s,person,fraction,1,frame)>=8):
 		Freight.team(self,model.s,fraction,person,p,direction,angle,frame,lifters.get(person.id,[p]))
 		return
-	draw_line(p - Vector2(5, 0), p + Vector2(5, 0), Color("36233563"), 3)
+	Pen.shade(self,p)
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 

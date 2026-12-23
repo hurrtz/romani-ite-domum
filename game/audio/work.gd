@@ -52,22 +52,22 @@ const SOUNDS := {
 	"cordwainer":preload("../art/lasts_atlas.gd").CUES,
 	"bowyer":preload("../art/staves_atlas.gd").CUES,
 	"toolwright":preload("../art/handles_atlas.gd").CUES,
-	"stall":[["quill",.08],["stitch",.29],["page",.51],["wheel",.78]],
-	"factor":[["quill",.08,2.14,.42],["page",.47],["stamp",.78],["cloth",.94]],
-	"quartermaster":[["cloth",.12,13],["ceramic",.23,13],["stitch",.33,13]],
+	"stall":[["quill",.08],["stitch",.281],["page",.517],["wheel",.744]],
+	"factor":[["coins",0.0366,0.5131,.16],["coins",0.3927,0.5131,.52],["quill",0.7330,1.0262,.85],["stamp",0.8770],["page",0.9476]],
+	"quartermaster":[["ceramic",0.1486],["cloth",0.2748],["ceramic",0.4009],["cloth",0.4820],["stitch",0.5495,1.6396,.76]],
 	"joiner":preload("../art/chairs_atlas.gd").CUES,
 	"saddler":preload("../art/saddles_atlas.gd").CUES,
-	"sandpit":[["dig",.029,1.943,.79],["sift",.08,1.943,.85]],
-	"olive":[["water",0.1],["leaves",0.23,1.67,0.71],["pick",0.66]],
-	"oil":[["ceramic",.19],["press",.345,1.4,.74],["water",.765]],
+	"sandpit":[["dig",.058,2.358,.74],["sift",.126,1.179,.8]],
+	"olive":[["water",.09],["leaves",.374,.9076,.85],["pick",.412,1.8151,.87]],
+	"oil":[["ceramic",.056],["press",.385,.7778,.79],["water",.8]],
 	"glassworks":preload("../art/molten_atlas.gd").CUES,
 	"fitter":preload("../art/fittings_atlas.gd").CUES,
 	"butcher":preload("../art/butchery_atlas.gd").CUES,
-	"saw":[["saw",.2,.78,.76],["planks",.83]],
-	"brew":[["water",.16],["brew",.23,1.8,.76],["flag",.93]],
-	"tanner":[["water",.08],["scrape",.37,.7,.8],["cloth",.88]],
-	"well":[["water",.219,3.,.95]],
-	"oven":[["fire",.31],["scrape",.55],["scrape",.635],["scrape",.86]],
+	"saw":preload("../art/sawing_atlas.gd").CUES,
+	"brew":[["water",.126],["brew",.273,1.353,.7],["flag",.93]],
+	"tanner":[["water",.068],["water",.131],["scrape",.4505,0.3468,.815],["cloth",.946]],
+	"well":[["water",.782]],
+	"oven":[["fire",.319],["scrape",.394],["scrape",.528],["scrape",.701],["scrape",.85]],
 	"mine":preload("../art/ironmine_atlas.gd").CUES,
 	"coalpit":preload("../art/coalmine_atlas.gd").CUES,
 	"goldpit":preload("../art/goldmine_atlas.gd").CUES,
@@ -77,24 +77,37 @@ const SOUNDS := {
 	"smith":preload("../art/toolkits_atlas.gd").CUES,
 	"mint":preload("../art/minting_atlas.gd").CUES,
 	"pan":preload("../art/washing_atlas.gd").CUES,
-	"ranch":[["water",.094],["sift",.251],["cow",.426],["cloth",.857]],
-	"stable":[["water",.096],["sift",.232],["cloth",.527],["coins",.661],["hooves",.794,1.65,.964]],
-	"fold":[["fleece",.39],["scrape",.59]],
-	"loom":[["cloth",.12,1.12,.87]],
-	"mill":[["mill",.18,1.48,.9]],
-	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.82],["cloth",.887]],
+	"ranch":[["water",.082],["sift",.219],["cow",.372],["cloth",.875]],
+	"stable":[["water",.083],["sift",.2],["cloth",.592],["coins",.708],["hooves",.822,1.65,.969]],
+	"fold":preload("../art/shearing_atlas.gd").CUES,
+	"loom":[["cloth",.1008,1.1765,.72],["cloth",.1176,1.1765,.74],["cloth",.887]],
+	"mill":[["mill",.13,1.35,.85]],
+	"market":[["cloth",.075],["quill",.2],["quill",.386],["stamp",.556],["cloth",.592],["page",.851],["cloth",.887]],
 	"apiary":[["bees",.061],["cloth",.258],["honey",.515],["honey",.673],["ceramic",.874]],
-	"pantry":[["fire",.083],["sizzle",.137],["water",.351],["sizzle",.504],["slice",.704],["slice",.751],["cloth",.82]],
-	"inn":[["brew",.235],["ceramic",.297],["honey",.478],["toast",.679]],
+	"pantry":[["fire",0.0433],["sizzle",0.1772],["water",0.4331],["sizzle",0.5079],["slice",0.6457],["slice",0.7008],["cloth",0.8465]],
+	"inn":[["brew",.139],["ceramic",.297],["brew",.348],["honey",.525],["toast",.677]],
 	"barracks":RangeWork.CUES,
-	"claypit":[["dig",.207,1.333,.69]],
-	"potter":[["wheel",.19,1.33,.68],["ceramic",.83]],
-	"saltern":[["rake",.15,1.333,.84]],
-	"dairy":[["cow",.15],["pail",.26,1.33,.82]],
-	"cheese":[["curds",.32,1.9,.76]],
-	"orchard":[["pick",.33,1.65,.71]],
-	"press":[["press",.17,1.333,.73],["water",.64]],
-	"kitchen":[["sizzle",.24,2.4,.74],["ceramic",.85]]
+	"claypit":preload("../art/delving_atlas.gd").CUES,
+	"potter":preload("../art/throwing_atlas.gd").CUES,
+	"saltern":preload("../art/salting_atlas.gd").CUES,
+	"dairy":preload("../art/milking_atlas.gd").CUES,
+	"cheese":preload("../art/curdling_atlas.gd").CUES,
+	"orchard":preload("../art/picking_atlas.gd").CUES,
+	"press":preload("../art/juicing_atlas.gd").CUES,
+	"kitchen":preload("../art/cooking_atlas.gd").CUES
+}
+# Where it sounds in the yards that stand elsewhere at every house
+# (Places.PLOTS), measured from the pivot of the drawing.
+const SPOTS := {
+	"saw":{"saw":Vector2(4,-24),"planks":Vector2(0,-24)},
+	"claypit":{"dig":Vector2(-22,-16),"mallet":Vector2(43,-6),"planks":Vector2(36,-3)},
+	"potter":{"mallet":Vector2(-24,-22),"wheel":Vector2(-24,-3),"ceramic":Vector2(46,-13)},
+	"saltern":{"rake":Vector2(-26,-2),"sift":Vector2(38,-13)},
+	"dairy":{"cow":Vector2(-24,-45),"pail":Vector2(-46,-3),"pour":Vector2(46,-30)},
+	"cheese":{"curds":Vector2(-33,-14),"water":Vector2(-30,-16),"press":Vector2(29,-24),"sift":Vector2(29,-24)},
+	"orchard":{"pick":Vector2(-14,-50),"fall":Vector2(38,-8)},
+	"press":{"fall":Vector2(-21,-19),"press":Vector2(-21,-38),"pour":Vector2(21,0)},
+	"kitchen":{"slice":Vector2(27,-17),"water":Vector2(-26,-24),"brew":Vector2(-26,-24),"pour":Vector2(-45,4)}
 }
 const DELAY := {"flag":1.1,"anvil":.9,"cow":18.0,"fleece":14.0,"hooves":1.12,"coins":1.12}
 const TRIM := {
@@ -250,24 +263,19 @@ static func work(town, cell: int, old: float) -> String:
 	if b.kind in Berths.JOBS:return waterfront(town,b,old)
 	if not SOUNDS.has(b.kind):
 		return ""
-	# The cues belong to points of the drawing, in seconds of the recipe.
+	# The cues belong to points of the drawing, in seconds of the recipe. A
+	# stretch that is played again is heard again.
 	var span: float = town.work_seconds(b)
-	var before:=old
-	var now:=reached
-	if Batches.DONE.has(b.kind):
-		var full:float=Places.Batches.Book.RECIPES[b.kind].seconds
-		before=Batches.sheet(b.kind,old/span)*full
-		now=Batches.sheet(b.kind,now/span)*full
-		if now<before:before=Batches.opening(b.kind,1)*full-.001
-		span=full
+	var full:float=Batches.Book.RECIPES[b.kind].seconds if Batches.DONE.has(b.kind) else span
 	var events:Array=Archery.CUES if b.kind=="barracks" and b.get("weapon")=="longbow" else SOUNDS[b.kind]
-	for cue in events:
-		var repeat: float = cue[2] if cue.size()>2 else 0.0
-		if cue.size()>3 and now>cue[3]*span:
-			continue
-		if crossed(before,now,cue[1]*span,repeat):
-			if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
-			return cue[0]
+	for part in Batches.shown(b.kind,old/span,reached/span):
+		for cue in events:
+			var repeat: float = cue[2] if cue.size()>2 else 0.0
+			if cue.size()>3 and part.y>cue[3]:
+				continue
+			if crossed(part.x*full,part.y*full,cue[1]*full,repeat):
+				if b.kind=="inn" and cue[0]=="honey" and b.get("banquet",false):return "whisk"
+				return cue[0]
 	return ""
 
 # Derive effects from the simulation clock so fast play can step past an
@@ -325,38 +333,25 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 	if b.kind=="quarry" and id=="granite":
 		var path:Array=town.Granite.path(town,cell)
 		if path:return Lens.pos(path[-1])
-	if b.ready and b.kind=="saw" and id in ["saw","planks"]:
+	if b.ready and SPOTS.get(b.kind,{}).has(id):
 		var n:int=town.s.culture
-		var point:=Vector2(7,-18) if id=="saw" else Vector2(26,-15)
-		return Lens.pos(cell)+(Places.pivot("saw",n)+point*Places.Way.FOLK_SIZE)*Places.axis("saw",n,Lens.side(b.facing))
+		return Lens.pos(cell)+(Places.pivot(b.kind,n,Lens.side(b.facing))+SPOTS[b.kind][id]*Places.Way.FOLK_SIZE)*Places.axis(b.kind,n,Lens.side(b.facing))
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
 		var u:=Batches.sheet(b.kind,b.progress/town.work_seconds(b))
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
-		if b.kind=="fitter" and id=="fire":return Lens.pos(cell)+Anchors.FORGES[town.s.culture]*side
-		if b.kind in Anchors.MACHINES and (id=="fire" or (b.kind=="kiln" and id=="rake") or (b.kind=="pan" and id=="water")):
-			return Lens.pos(cell)+Anchors.MACHINES[b.kind][town.s.culture]*side
 		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
-		if b.kind in Places.SHAFTS:
-			if id=="pail":
-				var pin:Vector2=Anchors.MACHINES.mine[town.s.culture]
-				pin.y=maxf(bench.at.y-36,pin.y-14)
-				return Lens.pos(cell)+(pin+Vector2(7,7))*side
-			if id=="sift":tool=Vector2(11,7)
-		if b.kind=="kiln" and id=="sift":
-			var i:=clampi(floori((u-.52)/.16),0,2)
-			tool+=Vector2(16*i,3*i)
 		if b.kind=="apiary" and id=="honey" and u>.65:
 			tool=bench.ceramic
-		if b.kind=="butcher" and id in ["slice","chop"] and u>.11:tool.x+=12
-		return Lens.pos(cell)+(bench.at+tool)*side
+		if b.kind=="butcher" and id in ["slice","chop"] and u>.14:tool.x+=12
+		return Lens.pos(cell)+(Places.pivot(b.kind,town.s.culture,Lens.side(b.facing))+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"]):
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		var pin:Vector2
 		match b.kind:
 			"barracks":
-				if id=="straw":pin=Anchors.TARGETS[town.s.culture]
-				else:pin=RangeWork.LINE+(RangeWork.RELEASE if id=="bow" else RangeWork.IMPACT)
+				var spots:={"straw":RangeWork.BUTT,"bow":RangeWork.RELEASE}
+				pin=Places.pivot("barracks",town.s.culture,Lens.side(b.facing))+spots.get(id,RangeWork.IMPACT)*Places.Way.FOLK_SIZE
 			"well":pin=Anchors.TROUGHS[town.s.culture]
 			_:pin=Anchors.OVENS[town.s.culture]
 		return Lens.pos(cell)+pin*side

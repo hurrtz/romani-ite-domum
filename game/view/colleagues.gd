@@ -4,15 +4,7 @@ const Lens=preload("lens.gd")
 
 const Craft = preload("craft.gd")
 const Step = preload("../core/doorstep.gd")
-const TOOLS = preload("../art/helpers_atlas.gd")
 const ROLES=Craft.ROLES
-
-static func station(on, p: Vector2, id: int, phase: float, left := true) -> void:
-	on.staff.place([6,16,15,9,14,9][id],p)
-	var index: int = (on.model.s.culture*6+id)*16+int(phase*16)%16
-	Pen.Frames.transform(on,p.round(),0.0,Vector2(-1 if left else 1,1))
-	Pen.Frames.draw(on,TOOLS,index,Vector2.ZERO)
-	Pen.Frames.transform(on,Vector2.ZERO)
 
 static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 	for i in b.crew.size():
@@ -29,26 +21,19 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 			continue
 		var pos := Craft.waiting(b.kind,role,i,on.model.s,on.staff.cell,person.get("work_at",0.),Lens.turn)
 		var t:float=on.elapsed+.57*role+on.staff.cell*.31
-		var moment:=fmod(t,5.7)
-		var tool:String=person.tool
-		if tool and moment<2.1:
-			inspect_tool(on,role,p+pos,tool,moment,pos.x>0)
-		else:
-			var greet:bool=not i and not on.model.Assignments.ready(b) and moment>4.75
-			hand(on,role,p+pos,Pen.Pose.GREET if greet else Pen.Pose.IDLE,t*.65,pos.x>0)
+		var word:=speaking(on,b,i)
+		if word>=0:hand(on,role,p+pos,Pen.Pose.GREET,t,pos.x>0,"",word)
+		else:hand(on,role,p+pos,Pen.Pose.IDLE,t*.65,pos.x>0)
 
-# Between batches inspect the tool the worker actually brought. The
-# first three poses lift the wrist without landing a blow or producing
-# anything. Leave the other hand free to signal approaching colleagues.
-static func inspect_tool(on,role:int,at:Vector2,tool:String,time:float,left:bool) -> void:
-	var frame:=roundi(2.*sin(PI*time/2.1))
-	hand(on,role,at,Pen.Pose.STRIKE,time,left,"",frame)
-	var side:=-1 if left else 1
-	var grip:Vector2=Pen.Hands.STRIKE[frame]*Vector2(side,1)
-	var centre:=at+(grip+Vector2(side*3,-2))*Pen.Frames.scale(on)
-	Pen.tool(on,tool,centre,12.,left)
-
-static func work(on, b: Dictionary, p: Vector2, t: float) -> void:
-	match b.kind:
-		"kitchen":
-			station(on,p+Vector2(44,14),5,t*.91)
+# Whoever has nothing to do stands quietly; the tools lie in the yard, where the
+# work goes on. Now and then one says something with a hand and the other
+# answers. Somebody whose colleague is still on the way calls out alone.
+# Returns the picture of the gesture, or -1.
+const TALK:=4.2
+const WORD:=.55
+static func speaking(on,b:Dictionary,seat:int) -> int:
+	if b.crew.size()<2:return -1
+	var all:bool=b.present==(1<<b.crew.size())-1
+	if not all and seat:return -1
+	var moment:=fmod(on.elapsed+on.staff.cell*1.7,TALK)-seat*(WORD+.15)
+	return int(moment/WORD*8.) if moment>=0. and moment<WORD else -1

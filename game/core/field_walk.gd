@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Ground=preload("terrain.gd")
 const Waytimes=preload("waytimes.gd")
 const G=preload("grid.gd")
 const Way=preload("approach.gd")
@@ -22,6 +23,19 @@ static func root(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	# Planting on a meadow must use the same root as the adult tree.
 	var key:=posmod(hash(Vector2i(s.seed,G.seed_key(cell))),325)
 	return G.pos(cell,turn)+Vector2(key%25-12,floori(key/25.)-6)
+
+# A point of the coast lies on the waterline itself, so whoever stops there
+# stands on the side of its dry ground.
+static func ashore(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	var sum:=Vector2.ZERO
+	var count:=0
+	for i in 6:
+		var f:=Ground.face(cell,i)
+		if Ground.kind(s,f)==Ground.WATER:continue
+		sum+=G.project(Ground.centre(f)-G.offset(cell),turn)
+		count+=1
+	# The narrower the dry ground, the further up it the sand begins.
+	return sum/count*remap(count,1,6,1.,.3) if count else Vector2.ZERO
 
 static func trim(swings:float,side:float) -> Vector2:
 	# Walk along the trunk. Set both feet before swinging, then
@@ -74,11 +88,15 @@ static func motion(s:Dictionary,kind:String,job:Dictionary,time:float,anchor:=Ve
 		"farm","pier":
 			# Stand on the field, or on the shore facing the fished water.
 			goal=G.pos(trail.back(),turn)+Vector2(0,6)
-			if kind=="pier" and job.has("water"):
-				# A few steps down the beach to the water picked on arrival.
-				var beach:=(G.pos(job.water,turn)-goal)*.3
-				if homeward:goal+=beach
-				else:offset=beach*minf(1.,fraction/WADE)
+			if kind=="pier":
+				var bank:=ashore(s,trail.back(),turn)
+				goal=G.pos(trail.back(),turn)+bank
+				if job.has("water"):
+					# Down the beach to the edge of the water picked on arrival,
+					# but not into it.
+					var beach:=(G.pos(job.water,turn)-goal)*.07
+					if homeward:goal+=beach
+					else:offset=beach*minf(1.,fraction/WADE)
 			result.root=goal
 			result.side=-1. if goal.x<before.x else 1.
 		_:

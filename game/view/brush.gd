@@ -50,6 +50,7 @@ const ITEMS := ["log","board","stone","grain","flour","bread","fish","wool","clo
 	"buckler","sword","mail","helm","boots","longbow","anchor","spyglass"]
 const ICON := Vector2(40, 40)
 const PARCEL_WIDTH:=16.
+const SHADE:=Color("36233563")
 const OUTCROPS := [6,7,16,17,18,19,20,21]
 const STONE_TINT := [Color.WHITE,Color(.81,.928,1.055),Color(1.11,.838,.666),Color(.896,1.03,.86),Color(.863,.9,1.04)]
 
@@ -235,6 +236,11 @@ static func miniature(on: CanvasItem, kind: String, culture: int, box: Rect2, li
 	var factor := minf(limit,minf(box.size.x/visible.size.x,box.size.y/visible.size.y))
 	var point := box.get_center()-visible.get_center()*factor
 	house(on,kind,point,culture,factor)
+
+# The faint patch under somebody's feet, round like those in the yards.
+static func shade(on:CanvasItem,p:Vector2,size:=1.,tint:=Color.WHITE) -> void:
+	for row in [Rect2(-3,-1.5,6,.5),Rect2(-5,-1,10,2),Rect2(-3,1,6,.5)]:
+		on.draw_rect(Rect2(p+row.position*size,row.size*size),SHADE*tint)
 
 const ToolSheet=preload("../art/equipment.gd")
 const TOOLS=preload("../art/instruments.png")

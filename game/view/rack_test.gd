@@ -121,7 +121,8 @@ func run() -> void:
 				await restore_shot(label,"reloaded"+label)
 				sim=game.sim
 				s=sim.s
-	# The Settlers II pace walks the donkey there faster: fewer frames.
-	assert(samples>=25 and checked and seconds.size()==2 and frames>140 and peak<5.,str([samples,checked,seconds,frames,peak]))
+	# The Settlers II pace walks the donkey there faster: fewer frames. A pack
+	# is on its way for half a tick only.
+	assert(samples>=20 and checked and seconds.size()==2 and frames>140 and peak<5.,str([samples,checked,seconds,frames,peak]))
 	print("PASS a double load lifted from and put down on one pile at each flag, last two places, exact restores, %d steps and %.2f px peak"%[frames,peak])
 	await finish()

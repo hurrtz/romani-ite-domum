@@ -17,7 +17,7 @@ func catalogue() -> void:
 		if jobs.is_empty():
 			assert(kind in Book.HOMES or kind in Book.CIVIC or kind in Book.GARRISONS or kind in ["hall","store","harbour","light"],kind)
 			continue
-		var field:bool=kind in ["farm","fold","lodge","forester","hunter","quarry","pier"]
+		var field:bool=kind in ["farm","lodge","forester","hunter","quarry","pier"]
 		assert(Work.illustrated(kind) or field,kind)
 		for i in jobs.size():
 			var role:=Places.job(kind,i)
@@ -27,7 +27,7 @@ func catalogue() -> void:
 				assert(role in sheet.CAST and sheet.PER_BANK>8,kind)
 				assert(sheet.CAST[role].any(func(p):return p!=null),kind)
 			else:
-				assert(field or kind in Places.HARVEST or kind in Places.Berths.JOBS or kind in ["lookout","catapult"],kind)
+				assert(field or kind in Places.Berths.JOBS or kind in ["lookout","catapult"],kind)
 			seats+=1
 	print("%d buildings and %d working positions"%[Book.NAMES.size(),seats])
 

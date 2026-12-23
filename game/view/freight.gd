@@ -39,6 +39,8 @@ const SPOTS := [Vector2(-7,0),Vector2(7,0),Vector2(0,8),Vector2(0,-8),
 	Vector2(0,-15)]
 # Stand here when no parcel is booked at this end.
 const REACH := 24.
+# So far behind the place of its load a donkey stops.
+const FLANK := 5.
 static func rack(slot: int) -> Vector2:
 	return PILE+SPOTS[slot]
 
@@ -70,11 +72,20 @@ static func footing(s:Dictionary,p:Dictionary,cell:int,road:int,shared:bool) -> 
 	var i:=slot(s,p,pickup)
 	if i<0:return Vector2.INF
 	var axis:=Haul.Lens.pos(road)-Haul.Lens.pos(cell)
+	if not Haul.hands(s,p):
+		# A donkey on its own stops beside the place, or between the two
+		# places of a double load, with the packs straight above them.
+		var other:=slot(s,p,pickup,1)
+		var spot:=rack(i) if other<0 else rack(i).lerp(rack(other),.5)
+		return spot+axis.normalized()*FLANK+Vector2(0,-3)
 	var grip:=Porters.hold(Pen.Face.of(-axis),11,shared)
 	return rack(i)-Vector2(0. if shared else grip.x,grip.y)
 
 # Carry the real parcel down onto the pile and back up from there.
-# The transfer record never owns another unit of inventory.
+# The transfer record never owns another unit of inventory. z says how far
+# the load has got to its place: nobody lets go of it before, so for people
+# it is either in their hands or lying there (set_down), and a pack drops
+# down the donkey's flank or is heaved up in a sixth of a second.
 static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, animal_index:=0) -> Vector3:
 	var index:=2*animal_index+int(second)
 	if p.loaded:
@@ -83,7 +94,11 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 		var point:=place(q.path[q.cursor],q.lift)
 		var count:=maxi(1,Relay.hands(s,p))
 		var delay:=0 if second else Relay.loading_gap(s,p)
-		var t:=smoothstep(0.,count,count+delay-p.wait+alpha)
+		var since:float=count+delay-p.wait+alpha
+		if not Haul.hands(s,p):
+			var left:=1.-clampf((since-.3)/.5,0.,1.)
+			return Vector3(point.x,point.y,left*left)
+		var t:=smoothstep(0.,count,since)
 		return Vector3(point.x,point.y,1.-t)
 	if Haul.finished(s,p):
 		var id:int=p.receipt.loads[index].order
@@ -91,8 +106,11 @@ static func transfer(s: Dictionary, p: Dictionary, alpha: float, second:=false, 
 			var q:Dictionary=s.freight[id]
 			var point:=place(q.path[q.cursor],q.slot)
 			var delay:=Relay.unloading_gap(p.receipt) if second else 0
-			var t:=smoothstep(.5,1.,s.tick-p.receipt.tick+alpha-delay)
-			return Vector3(point.x,point.y,t)
+			var since:float=s.tick-p.receipt.tick+alpha-delay
+			if not Haul.hands(s,p):
+				var fall:=clampf((since-.3)/.5,0.,1.)
+				return Vector3(point.x,point.y,fall*fall)
+			return Vector3(point.x,point.y,smoothstep(.5,1.,since))
 	return Vector3.ZERO
 
 # A person facing the viewer holds the bundle across their chest.
@@ -109,20 +127,23 @@ static func resting(on:CanvasItem,shift:Vector3) -> Vector2:
 	var cell:=Haul.Lens.pick(spot)
 	return spot+Haul.Lens.ground(on.model.s,cell)-Haul.Lens.pos(cell)-Pen.Frames.offset(on)
 
-# Loosen a pack with the two ends of its sling. One basket at a time
-# comes off a saddle. The handler waits beside the goods throughout.
+# Goods never float (owner, 2026-12-23): they are in somebody's hands until
+# these touch the ground in the lowest pose, and from then on in their place.
+static func set_down(on:CanvasItem,held:Vector2,shift:Vector3,f:int) -> Vector2:
+	return resting(on,shift) if f>=11 and shift.z>0. else held
+
+# A pack drops off the saddle to its place right beside the animal. One that
+# belongs farther away lies there at once.
 static func basket(on: CanvasItem, good: String, saddle: Vector2, shift:Vector3) -> void:
 	var point:=saddle
 	if shift.z:
-		point=saddle.lerp(resting(on,shift),shift.z)
-		if shift.z<1.:
-			var knot:=saddle+Vector2(0,-6)
-			for side in [-5.,5.]:
-				var end:=point+Vector2(side,1.)
-				on.draw_line(knot,end,Color("503420"),2.)
-				on.draw_line(knot,end,Color("daa768"),1.)
+		var end:=resting(on,shift)
+		if absf(end.x-saddle.x)>FALL:point=end if shift.z>.5 else saddle
+		else:point=saddle.lerp(end,shift.z)
 	parcel(on,good,point)
 
+# No pack drops farther to the side than this.
+const FALL := 13.
 # How far below the top of the saddle a load is held by its slings.
 const LOAD := 7.
 # Two of them lie side by side on it, this far from the middle.
@@ -160,7 +181,7 @@ static func bring(on:CanvasItem,culture:int,role:int,good:String,p:Vector2,dir:i
 	if correction:Pen.Frames.transform(on,correction)
 	Pen.Frames.draw(on,Pen.sheet(culture,role),Pen.bearer(role,dir,f),foot)
 	var point:=Porters.parcel_at(on,culture,0,dir,f,p)
-	if place.z:point=point.lerp(Vector2(place.x,place.y),place.z)
+	if f>=11 and place.z>0.:point=Vector2(place.x,place.y)
 	parcel(on,good,point,across(Pen.Face.vector(dir)),false,Porters.step_y(on,f))
 	Pen.Frames.draw(on,Pen.SLEEVES,(culture*Pen.Dress.BASE.size()+role-Pen.RESIDENTS)*96+dir*12+f,foot)
 	if correction:Pen.Frames.transform(on,Vector2.ZERO)
@@ -186,7 +207,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var tint := Color.WHITE
 		if shared:
 			foot.x-=grip.x
-		on.draw_line(foot-Vector2(5,0),foot+Vector2(5,0),Color("35253269")*tint,3)
+		Pen.shade(on,foot,1.,tint)
 		if not load and f<8:
 			var late: bool = not portrait and on.lagging.has(person.id)
 			var walking: bool = person.velocity!=0 or late
@@ -206,10 +227,7 @@ static func team(on: CanvasItem, s: Dictionary, alpha: float, person: Dictionary
 		var lead:int=person.staff[0]%Pen.PORTERS.size()
 		var point:=p+Vector2(0,grip.y) if shared else Porters.parcel_at(on,n,lead,dir,f,p)
 		var step_y:=0. if shared else Porters.step_y(on,f)
-		if shift.z:
-			var place:=resting(on,shift)
-			if shift.z>=1.:point=place
-			else:point=Vector2(lerpf(point.x,place.x,shift.z),point.y+(place.y-shift.y)*shift.z)
+		if shift.z:point=set_down(on,point,shift,f)
 		parcel(on,load,point,v if shared else across(v),shared,step_y)
 		# Draw just the near arm over the bark or carrying pole.
 		for pair in wrists:

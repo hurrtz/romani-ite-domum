@@ -12,7 +12,7 @@ const BOARD:=.84
 static func channel(on,town,line:Array) -> void:
 	for pair in [[line[0],line[1]],[line[-1],line[-2]]]:
 		var start:=Lens.ground(town.s,pair[0])
-		Fleet.span(on,start,start.lerp(Lens.ground(town.s,pair[1]),BOARD-.1))
+		Fleet.span(on,start,start.lerp(Lens.ground(town.s,pair[1]),BOARD-.1),.4)
 	for i in range(1,line.size()-1):
 		var p:=Lens.ground(town.s,line[i]).round()
 		var v:=Lens.pos(line[i+1])-Lens.pos(line[i-1])
@@ -66,7 +66,9 @@ static func draw(on,item:Array,t:float) -> void:
 	var rocking:=Vector2(0.,sin(t*2.7+p.x*.018)*.85)
 	var phase:=.15+fposmod(t,1.)/72. if item[5] else .15
 	var stage:=Fleet.Stage.SKIFF if item[4] else Fleet.Stage.MOORED
-	Fleet.draw(on,[p.y,"skiff",p+rocking,stage,axis,float(item[5]),phase],t)
+	var boat:=[p.y,"skiff",p+rocking,stage,axis,float(item[5]),phase]
+	Fleet.water(on,boat,t)
+	Fleet.draw(on,boat,t)
 	if item[6]:
 		var bow:=Vector2(15 if axis.x>=0 else -15,-10 if axis.y>=0 else -15)
 		Pen.parcel(on,item[6],p+rocking+bow)

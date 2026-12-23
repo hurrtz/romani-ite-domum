@@ -74,7 +74,7 @@ static func draw(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void
 				origin = g.get("origin",team)
 			var pos := p+March.field(index,side,0)
 			pos = pos.lerp(ground+Vector2(side*position(index)+shift,0),play).round()
-			on.draw_line(pos-Vector2(8,0),pos+Vector2(8,0),Color("32223577"),4)
+			Pen.shade(on,pos,1.4)
 			var role := id%Pen.WATCH.size()
 			if play<.9:
 				Pen.person(on,origin,Pen.WATCH[role],direction,Pen.Pose.WALK,(int(t*13)+id)%8,pos)

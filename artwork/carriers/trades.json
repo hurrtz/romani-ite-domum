@@ -24,6 +24,6 @@
   "husbandry": "ranch", "spinning": "loom", "grinding": "mill", "drawing": "well", "baking": "oven",
   "bazaar": "stall", "expeditions": "quartermaster", "weighing": "factor", "sifting": "sandpit",
   "gathering": "olive", "oilpress": "oil", "butchery": "butcher", "saddles": "saddler", "molten": "glassworks", "fittings": "fitter",
-  "chairs": "joiner", "sawing": "saw", "brewing": "brew", "tanning": "tanner", "raising": "builder"
+  "chairs": "joiner", "sawing": "saw", "shearing": "fold", "delving": "claypit", "throwing": "potter", "salting": "saltern", "milking": "dairy", "curdling": "cheese", "picking": "orchard", "juicing": "press", "cooking": "kitchen", "brewing": "brew", "tanning": "tanner", "raising": "builder"
  }
 }

@@ -39,11 +39,12 @@ export function rivet(s,x,y){
 // Draw the subject and pass the same pair of hand coordinates to the
 // held prop. The nearer fingers overlap the prop on the final pass.
 export function actor(s,nation,role,frame,xy,joints,held=null){
-  const {near,far,lean=0,dip=0,nod=0,left=false,step=false,grips=1,sit=false}=joints
+  const {near,far,lean=0,dip=0,nod=0,left=false,step=false,grips=1,sit=false,aloft=false}=joints
   const [x,y]=xy.map(round),skin=complexion(nation,role)
   if(s.cast)s.cast(role,s.pivot[0]+x*s.flip,s.pivot[1]+y)
   const local=([u,v])=>[round(u-x)*(left?-1:1),round(v-y)]
-  s.ellipse(x,y,9,2,0x291e34,115)
+  // Somebody up on their work throws no shadow on the grass behind it.
+  if(!aloft)s.ellipse(x,y,9,2,0x291e34,115)
   at(s,x,y,()=>worker(s,nation,role,left!==(s.flip<0)?1:0,step?poses.walk:poses.stir,frame%8,false,{
     lean:round(lean),dip:round(dip),nod:round(nod),near:local(near),far:local(far),raised:true,sit,
     playing:joints.playing,boots:joints.boots,side:true
@@ -83,6 +84,7 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
   }
   s.save(name,suffixes)
   footprints(name,cast)
+  grounds(name,s,frames*cultures)
   if(!paused)return
   // The resident can leave while the work remains. Record the same
   // frame without a crew. Separate banks only where the mechanism
@@ -98,6 +100,58 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
     else draw(part,n,0,-1/(frames-2))
   }
   part.save('held_'+name,regional?suffixes:undefined)
+  grounds('held_'+name,part,frames*banks)
+}
+
+// ALDER_STANDS=1 names what reaches the ground without a spot of its own.
+const told=new Map()
+if(process.env.ALDER_STANDS)process.on('exit',()=>{for(const [key,seen] of [...told].sort((a,b)=>b[1].frames.size-a[1].frames.size))console.log('no spot:',key.split(' ')[0],seen.frames.size,'frames, first',seen.line)})
+function unmarked(name,s,f,runs){
+  s.frame(f)
+  const low=Array.from({length:s.w},(_,x)=>{
+    for(let y=s.h-1;y>=0;y--)if(s.data[(s.y+y)*s.stride+1+(s.x+x)*4+3]>=204)return y
+    return -1
+  })
+  for(const [from,till,x,y] of runs)if(y>=0)for(let c=from;c<till;c++){
+    const l=low[c],near=low.slice(Math.max(0,c-6),c+7)
+    if(l<2*s.pivot[1]-30||l<Math.max(...near)||Math.abs(l-y)<7)continue
+    const key=name+' '+(c>>3)*4+','+(l>>2)*2
+    const seen=told.get(key)??{frames:new Set(),line:['frame',f,'at',c/2-s.pivot[0],l/2-s.pivot[1],'takes',x/2-s.pivot[0],y/2-s.pivot[1]].join(' ')}
+    seen.frames.add(f);told.set(key,seen)
+  }
+}
+
+// Which columns of a picture stand on which spot. In a column with several
+// things the nearest to the viewer counts, and a column with none belongs to
+// the thing beside it: a hand, a handle, a drop. Four numbers for each stretch:
+// where it begins, where it ends, and the spot itself, or -1 for its height
+// where the thing lies flat.
+function grounds(name,s,count){
+  const kinds=new Map(),of=[]
+  for(let f=0;f<count;f++){
+    const spots=[...(s.stands?.[f]??[])].sort((a,b)=>b[1]-a[1]),runs=[]
+    if(spots.length)for(let x=0;x<s.w;x+=2){
+      let best=null,least=Infinity
+      for(const spot of spots){
+        const off=Math.max(0,Math.abs(x+1-spot[0])-spot[2])
+        if(off<least){least=off;best=spot}
+      }
+      const last=runs.at(-1)
+      if(last&&last[4]===best)last[1]=x+2
+      else runs.push([x,x+2,best[0],best[3]?-1:best[1],best])
+    }
+    if(process.env.ALDER_STANDS)unmarked(name,s,f,runs)
+    const key=runs.flatMap(r=>r.slice(0,4)).join(',')
+    if(!kinds.has(key))kinds.set(key,kinds.size)
+    of.push(kinds.get(key))
+  }
+  if(kinds.size===1&&kinds.has(''))throw new Error(name+' stands nowhere: mark its things with stand()')
+  const lines=['','# Which columns stand on which spot, and which of these lists goes with a frame.','const GROUNDS := [']
+  for(const key of kinds.keys())lines.push('\t['+key+'],')
+  lines.push(']','const GROUND_OF := [')
+  for(let i=0;i<of.length;i+=32)lines.push('\t'+of.slice(i,i+32).join(',')+',')
+  lines.push(']','')
+  appendFileSync('game/art/'+name+'_atlas.gd',lines.join('\n'))
 }
 
 // The same footprints serve all communities. A null means that trade is

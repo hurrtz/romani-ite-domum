@@ -24,6 +24,12 @@ func check_sheet(sheet, size: Vector2, pivot: Vector2) -> void:
 		assert(texture.encloses(Rect2(Frames.origin(sheet,i),cut.size)))
 	Frames.release()
 
+# The room for them is added above; the ground stays where it is.
+func check_yard(sheet) -> void:
+	var above:float=sheet.SIZE.y/sheet.DENSITY-72.
+	assert(above>=0. and above<=28.,str([sheet.TEXTURES[0],above]))
+	check_sheet(sheet,Vector2(128,72+above),Vector2(64,53+above))
+
 func check_cast(kind:String,sheet) -> void:
 	var shop = preload("workshop.gd")
 	var team = preload("colleagues.gd")
@@ -67,7 +73,7 @@ func check_dress(culture:int) -> void:
 	for kind in Dress.KINDS:
 		for role in Dress.KINDS[kind]:
 			assert(Pen.resident(Pen.dressed(kind,role))==role)
-	for kind in places.ROLE.keys()+places.HARVEST+places.OUTDOORS.keys():
+	for kind in places.ROLE.keys()+places.OUTDOORS.keys():
 		if kind=="barracks":continue
 		assert(Pen.dressed(kind,places.job(kind,0))>=24,kind)
 		for role in places.ROLES.get(kind,[]):assert(Pen.dressed(kind,role)>=24,kind)
@@ -152,18 +158,19 @@ func _init() -> void:
 	assert(inn.BANQUET.CAST==inn.YARDS.inn.CAST)
 	for herd in preload("craft.gd").ANIMALS.values():
 		check_sheet(herd,Vector2(128,72),Vector2(64,53))
+	# Some work reaches higher than the common picture: the windlass of the
+	# well, the donkey behind the mill, the staff in the olive tree, the sieve
+	# on its poles, the brewer on his step, the hooks of butcher and saddler.
 	for kind in preload("craft.gd").HELD:
 		var paused=preload("craft.gd").HELD[kind]
 		assert(paused.TEXTURES.size() in [1,Pen.HOUSES.size()])
 		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
-		check_sheet(paused,Vector2(128,72),Vector2(64,53))
+		assert(paused.SIZE==preload("craft.gd").YARDS[kind].SIZE)
+		check_yard(paused)
 	for sheet in inn.YARDS.values()+[inn.ARCHERY,preload("construction.gd").WORKERS]:
-		# The windlass of the well and the donkey behind the mill stand taller.
-		var clearance:int={inn.YARDS.well:18,inn.YARDS.mill:16}.get(sheet,0)
-		check_sheet(sheet,Vector2(128,72+clearance),Vector2(64,53+clearance))
+		check_yard(sheet)
 	check_sheet(preload("tracker.gd").FLIGHT,Vector2(28,16),Vector2(20,8))
-	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
-			preload("nursery.gd").HANDS,preload("colleagues.gd").TOOLS]:
+	for sheet in [preload("tracker.gd").HANDS,preload("nursery.gd").HANDS]:
 		check_sheet(sheet,Vector2(80,64),Vector2(40,49))
 	assert(Pen.GOODS.get_size()==Vector2(4,Pen.ITEMS.size()/4.0)*Pen.ICON)
 	for good in preload("../core/catalog.gd").GOODS:

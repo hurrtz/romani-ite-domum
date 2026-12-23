@@ -24,7 +24,7 @@ static func traveller(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> 
 	var f := int(on.elapsed*12+index*2)%8 if walking else Pack.rest(on.model.s.tick+on.fraction)
 	if index==0:
 		var frame := f if walking else int(on.elapsed*4)%8
-		on.draw_line(p-Vector2(7,0),p+Vector2(7,0),Color("32223577"),4)
+		Pen.shade(on,p,1.4)
 		Pen.person(on,on.model.s.culture,Pen.dressed("caravan",17),Pen.Face.of(v),Pen.Pose.WALK if walking else Pen.Pose.IDLE,frame,p)
 		var pin := p+Vector2(0,-46+sin(on.elapsed*3))
 		Pen.icon(on,"caravan",pin,15)

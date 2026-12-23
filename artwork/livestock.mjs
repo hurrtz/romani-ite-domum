@@ -95,10 +95,11 @@ export function fill(s,n,role,step,feet,goal,t,water,travel){
 
 export function curry(s,n,role,frame,xy,phase,left,walk,reach){
   const d=left?-1:1,amount=ease(0,.15,reach)-ease(.86,1,reach)
-  const [x,y]=xy
-  const near=[x+d*(6+5*amount*cos(phase)),y-14-10*amount-3*sin(phase)*amount]
-  const far=[x+d*9,y-12-7*amount]
-  actor(s,n,role,frame,xy,{near,far,left,step:walk,lean:2*amount,dip:1+sin(phase)*amount},()=>{
+  const [x,y]=xy,sweep=cos(phase)*amount
+  const near=[x+d*(6+3*amount+4.5*sweep),y-14-9*amount-3*sin(phase)*amount]
+  const far=[x+d*(8+2*amount),y-12-4*amount]
+  // The back goes along with every stroke of the brush.
+  actor(s,n,role,frame,xy,{near,far,left,step:walk,boots:walk?null:[[-4,.5,0],[3.5,-1,0]],lean:2*amount+1.4*sweep,dip:1+.8*sin(phase)*amount,nod:amount},()=>{
     at(s,...near,()=>{
       s.fine(()=>{
         for(let i=-6;i<=6;i+=2)s.line(i,-6,i+d*2,-2,i%3?flax:straw)
@@ -106,6 +107,8 @@ export function curry(s,n,role,frame,xy,phase,left,walk,reach){
         s.ellipse(1,2,5,3,iron);s.ellipse(1,3,3,2,wood)
       })
     })
+    // Dust and loose hair sink from the coat.
+    if(amount>.6)s.fine(()=>{for(let i=0;i<7;i++){const u=((phase/(4*Math.PI)+i*.37)%1+1)%1;s.dot(2*x+d*(12+(i*5)%13)-d*4*u,2*y-44+30*u*u+(i*7)%5,i%2?0xcdb28e:0x9c8468,round(210*(1-u)))}})
   })
 }
 

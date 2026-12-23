@@ -432,26 +432,32 @@ function legs(r,p,d,body){
     // Skin first: whatever is worn on the leg lies over it.
     const bare=!d.legs||d.short
     if(bare){
+      r.relief=FLESH*.7
       r.cord(hip,mix(hip,knee,.54),4.05*w,d.skin,3.85*w)
       r.cord(mix(hip,knee,.54),knee,3.85*w,d.skin,2.6*w)
       r.ball(add(knee,mul(front,1.2)),2.1*w,2.4*w,2.1*w,(u,v)=>{r.dip=v>1.1&&v<2.1?-.36:0;return d.skin})
       const calf=add(shin(.32),mul(front,-.5))
       r.cord(knee,calf,2.5*w,d.skin,2.95*w)
       r.cord(calf,ankle,2.95*w,d.skin,1.75*w)
+      r.relief=0
     }
     if(d.legs){
       // Trousers: wide at the thigh, gathered at the ankle or bound to the
       // knee. The short ones of field and shore are rolled up below it.
       const t=(u,v)=>{const c=typeof d.legs==='function'?d.legs(u+3,v):d.legs;r.dip=Math.abs(u-1.4+v*.07)<.5?-.34:0;return c}
+      const thigh=Math.hypot(...sub(knee,hip))*.46
+      r.relief=SLEEVE
       r.cord(hip,mix(hip,knee,.54),4.5*w,t,4.35*w)
-      r.cord(mix(hip,knee,.54),knee,4.35*w,t,3.6*w)
+      r.cord(mix(hip,knee,.54),knee,4.35*w,gathered(r,t,thigh),3.6*w)
       if(d.short){
-        r.cord(knee,shin(.26),3.6*w,t,3.7*w)
+        r.cord(knee,shin(.26),3.6*w,gathered(r,t,0),3.7*w)
+        r.relief=0
         r.take()
         r.cord(shin(.24),shin(.34),3.75*w,t,3.75*w)
       }else{
-        r.cord(knee,shin(.42),3.6*w,t,3.45*w)
+        r.cord(knee,shin(.42),3.6*w,gathered(r,t,0),3.45*w)
         r.cord(shin(.42),shin(.92),3.45*w,t,2.6*w)
+        r.relief=0
         if(d.wraps){
           r.take()
           r.cord(shin(.16),shin(.95),3.7*w,bound(r,d.wraps,undefined,2.7,1,.7),2.7*w)
@@ -975,12 +981,25 @@ function fingers(r,el,hand,out,sign,d,free){
   r.cord(palm(-2.2,0,0),palm(.6,0,0),1.75*w,skin,2.5*w)
   for(const i of [-1,0,1]){
     const z=i*1.5
+    r.take()
     r.cord(palm(.55,free?1.3:1.95,z),palm(2.2+(free?.56:0)-Math.abs(i)*.45,.42,z),1.15*w,skin,.95*w)
   }
   r.take()
   r.cord(palm(-1.25,-.6,1.65),palm(.7,-1.5,2.15),1.3*w,skin,1.02*w)
 }
 
+// Bare skin is round and smooth: a light along the upper edge and a shaded
+// underside, where cloth breaks the light in its folds.
+const FLESH=1.2
+// Cloth over an arm or a leg is rounder than a skirt, but softer than skin.
+const SLEEVE=.75
+// Cloth gathers at a joint: short slanting folds on both sides of the elbow
+// and the knee, the nearer the deeper. from: where along the piece the joint is.
+const gathered=(r,dye,from,reach=5.4)=>(u,v)=>{
+  const c=typeof dye==='function'?dye(u,v):dye,k=Math.abs(v-from)
+  if(k<reach&&u<2.2&&((k+u*.45)%2.6+2.6)%2.6<.95)r.dip-=.8*(1-k/reach*.6)
+  return c
+}
 function arms(r,p,d,free,body){
   for(const side of ['L','R']){
     const a=p[side],w=d.girth,sign=side==='L'?1:-1
@@ -1000,9 +1019,11 @@ function arms(r,p,d,free,body){
     const cloth=d.sleeves??(d.chest==='bare'?d.skin:d.cloth),kind=d.sleeve??'short'
     const bareArm=d.chest==='bare'||kind==='none'||d.chest==='shoulder'&&side==='R'
     r.take(side==='L'?8:9)
+    r.relief=FLESH
     // A slim elbow between the upper arm and the fuller forearm.
     r.cord(cap,upper(.45),4.1*w,d.skin,3.3*w)
     r.cord(upper(.45),el,3.3*w,d.skin,2.3*w)
+    r.relief=0
     if(d.armlet){r.take();r.cord(upper(.5),upper(.58),3.3*w,gold)}
     if(!bareArm){
       r.take()
@@ -1011,8 +1032,11 @@ function arms(r,p,d,free,body){
         r.cord(cap,upper(.42),4.7*w,fold,4.4*w)
         if(d.edged){r.take();r.cord(upper(.38),upper(.45),4.5*w,d.trim,4.4*w)}
       }else{
+        const long=Math.hypot(...sub(el,cap))
+        r.relief=SLEEVE
         r.cord(cap,upper(.6),4.55*w,fold,3.8*w)
-        r.cord(upper(.6),el,3.7*w,fold,3.3*w)
+        r.cord(upper(.6),el,3.7*w,gathered(r,fold,long*.4),3.3*w)
+        r.relief=0
       }
       // Armour covers the shoulder: iron strips, or a short sleeve of rings.
       if(d.armour==='segments'){r.take();r.cord(cap,upper(.34),5.2*w,(u,v)=>{const y=((v%2.7)+2.7)%2.7;r.dip=y<.95?-.75:0;return d.helm},4.9*w)}
@@ -1020,14 +1044,20 @@ function arms(r,p,d,free,body){
       if(d.armour==='plates'){r.take();r.cord(cap,upper(.46),4.9*w,(u,v)=>{const y=v%2.8;if(y<.9)return d.lace;return d.plate},4.9*w)}
     }
     r.take(side==='L'?10:11)
+    r.relief=FLESH
     r.cord(el,lower(.26),2.15*w,d.skin,2.65*w)
     r.cord(lower(.26),hand,2.65*w,d.skin,1.6*w)
+    r.relief=0
     if(!bareArm&&kind==='long'){
-      r.cord(el,lower(.76),3.2*w,cloth,2.55*w)
+      r.relief=SLEEVE
+      r.cord(el,lower(.76),3.2*w,gathered(r,cloth,0),2.55*w)
+      r.relief=0
       r.take()
       r.cord(lower(.74),lower(.82),2.7*w,d.cuff??d.trim,2.6*w)
     }else if(!bareArm&&kind==='wide'){
-      r.cord(el,lower(.62),3.3*w,cloth,4.3*w)
+      r.relief=SLEEVE
+      r.cord(el,lower(.62),3.3*w,gathered(r,cloth,0),4.3*w)
+      r.relief=0
       r.take()
       r.cord(lower(.62),lower(.72),4.4*w,d.cuff??d.trim,4.4*w)
     }else if(!bareArm&&kind==='rolled'){
@@ -1038,7 +1068,9 @@ function arms(r,p,d,free,body){
     if(d.bracer){r.take();r.cord(lower(.36),lower(.78),2.75*w,bound(r,d.bracer,undefined,3.4,.8),2.2*w)}
     if(d.bangle){r.take();r.cord(lower(.74),lower(.8),2.15*w,gold)}
     r.take()
+    r.relief=FLESH
     fingers(r,el,hand,out,sign,d.glove?{...d,skin:d.glove}:d,free)
+    r.relief=0
   }
 }
 

@@ -3,6 +3,7 @@ import {honey,drip,amber,deep,gold,cream} from './preserves.mjs'
 import {bench} from './workyard.mjs'
 import {resting} from './livestock.mjs'
 import {wearer} from './identity.mjs'
+import {cloud} from './emberwork.mjs'
 
 const hive=-28,board=27
 // The Roman keeper has hives of clay tubes lying on a bench, as Varro and
@@ -117,21 +118,21 @@ function swarm(s,t,scatter,count){
   })
 }
 
-function smoker(s,x,y,fan,t){
-  at(s,x,y,()=>{
-    s.fine(()=>{
-      s.poly([[-7,-4],[-14,-8],[-19,-7],[-12,-11],[-3,-7],[5,-3],[6,9],[-6,9]],iron,ink)
-      s.line(-17,-8,-11,-10,silver);s.rect(-6,-3,11,11,steel)
-      s.line(-4,-2,-4,7,shine);s.line(3,-2,3,7,iron)
-      for(const v of [-3,6])s.line(-6,v,5,v,sun)
-      s.poly([[6,-4],[14-fan,-2],[14-fan,9],[7,7]],oak,ink)
-      s.line(7,2,13-fan,2,light)
-    })
-    if(t>.058&&t<.177)for(let i=0;i<12;i++){
-      const a=(t*14+i/12)%1
-      s.ellipse(-9-16*a,round(-5-a*(8+i%6)+sin(i)*2),round(1+5*a),round(1+4*a),0xffeed3,round(138*(1-a)))
+// Columella's smoke pot: a jar of clay with a narrow spout for the smoke and
+// an opening at the other end to blow into (2026-12-23; the keeper used to
+// carry a tin with bellows, which nobody had before the nineteenth century).
+function smoker(s,x,y,puff){
+  at(s,x,y,()=>s.fine(()=>{
+    const clay=[0x7a4a30,0xa5673f,0xc98a58,0xe8b681]
+    for(let u=-18;u<=13;u++){
+      const r=u<-8?2+round((u+18)*.28):u>9?round(8-(u-9)*1.2):round(8.4*Math.sqrt(1-((u-1)/15)**2))
+      for(let v=-r-1;v<=r+1;v++){const q=v/(r+1);s.dot(u,v-(u<-8?round((-8-u)*.45):0),Math.abs(v)>r?ink:clay[q<-.55?2:q<-.1?3:q<.45?1:0])}
     }
-  })
+    s.ellipse(-18,-5,2,3,ink);s.dot(-18,-5,puff>.4?0xff9a3c:0x8a3a20);s.ellipse(13,0,2,4,ink)
+    s.line(-6,-8,8,-8,clay[0]);for(const u of [-3,1,5])s.ellipse(u,1,1,1,puff>.4?0xffb347:0x5c2a1c)
+    // The handle on top.
+    s.line(-2,-10,-2,-13,ink);s.line(5,-10,5,-13,ink);s.line(-2,-14,5,-14,ink);s.line(-1,-13,4,-13,clay[2])
+  }))
 }
 
 function comb(s,x,y,amount,j){
@@ -175,7 +176,8 @@ function work(s,n,f,t){
   if(t<.184){
     const pin=[x-7,y-14+round(phase*2)]
     actor(s,n,23,step,feet,{near:[pin[0]+4,pin[1]],far:[pin[0]-1,pin[1]+2],left:true,
-      lean:3,nod:1,dip:2+phase,grips:2,step:enter<1},()=>smoker(s,...pin,round((phase+1)*1.5),t))
+      lean:3,nod:1,dip:2+phase,grips:2,step:enter<1},()=>smoker(s,...pin,(phase+1)/2))
+    cloud(s,f,{x:x-16.5,y:y-17,from:15,to:41,every:.7,life:18,rise:16,drift:-30,size:12,color:0xe9e4d8,alpha:150,spread:1.5})
   }else if(t<.253){
     const p=ease(.183,.245,t)
     const grip=point([x-8,-22],[x-14,-26],p)

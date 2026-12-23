@@ -1,7 +1,15 @@
 import {appendFileSync} from 'node:fs'
-import {actor,at,beam,sheet,shaft,rivet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,mix,point} from './yard.mjs'
+import {at,beam,sheet,ink,wood,oak,sun,light,iron,shine,tau,round,sin,cos,ease,mix,clamp} from './yard.mjs'
+import {tint} from './pixels.mjs'
 import {bench} from './workyard.mjs'
+import {wrap,noise,smooth,keys,walking,person,rod,vessel} from './gestures.mjs'
 
+// The market stall at nine pictures a second (owner, 2026-12-23). The seller
+// hauls the blind up and down hand over hand on its cord. The clerk enters
+// the order line by line, seals it and brings the return goods out of a
+// chest, three times down and up again.
+const COUNT=224
+const shown=t=>1-.47*(ease(.018,.1,t)-ease(.1,.226,t))-ease(.551,.727,t)+ease(.807,.974,t)
 const brass=0xffac29,teal=0x187577,velvet=0xa1262b,red=0xe04a2d,paper=0xffebaf
 const blind=[]
 // The actual delivery icons sit on two shelves behind the striped blind.
@@ -10,7 +18,7 @@ function casework(s,f,t){
   // Empty or waiting for the next order, both ends of a shift share
   // the same open counter. Draw the shade for inspection, then lower
   // it fully to pack the sale. Raise it when the lot has been cleared.
-  const show=1-.47*(ease(.018,.1,t)-ease(.1,.226,t))-ease(.551,.727,t)+ease(.807,.974,t)
+  const show=shown(t)
   const sill=-9-round(29*show)
   blind[f]=Math.min(-8,sill+1)
   bench(s,-1,-8,28,10)
@@ -50,21 +58,21 @@ function casework(s,f,t){
       s.ellipse(x,-81,4,4,ink);s.ellipse(x,-81,3,3,brass)
       s.dot(x,-81,wood);s.dot(x+1,-82,shine)
     }
-    s.line(-60,-80,-60,2*sill,light)
   })
   // A corner hitch stands beside the counting desk.
   s.ellipse(39,0,6,2,ink,97);beam(s,37,0,5,17)
   s.ellipse(38,-13,3,3,ink);s.ellipse(38,-13,2,2,sun);s.dot(38,-13,shine)
 }
 
+const LINES=4,line=(i,t)=>smooth((t-.185-i*.074)/.056)
 function ledger(s,t){
   at(s,18,-10,()=>s.fine(()=>{
     s.poly([[-17,1],[-13,-18],[9,-19],[14,2]],0x481e2a,ink)
     s.poly([[-14,-1],[-11,-16],[7,-17],[11,-1]],paper,wood)
     s.line(-2,-17,0,-1,sun)
-    for(let i=0;i<4;i++){
+    for(let i=0;i<LINES;i++){
       s.line(-11,-13+i*3,-5,-13+i*3,i%2?wood:velvet)
-      if(t>.175+i*.087)s.line(1,-13+i*3,3+round(3*ease(.192+i*.087,.225+i*.087,t)),-13+i*3,iron)
+      for(let k=0;k<7*line(i,t);k++)if(k%4!==3)s.dot(1+k,-13+i*3,iron)
     }
     if(t>.56){
       s.ellipse(6,-6,4,4,velvet);s.ellipse(5,-7,3,3,red);s.dot(4,-8,shine)
@@ -73,66 +81,102 @@ function ledger(s,t){
     s.ellipse(14,-13,4,4,ink);s.ellipse(13,-15,3,2,teal);s.dot(12,-16,shine)
   }))
 }
-
-function calm(s,f,t){
-  casework(s,f,t);ledger(s,t)
-}
-
-function sell(s,n,f,t){
-  calm(s,f,t)
-  if(!f)return
-  const inwards=ease(.006,.069,t),out=ease(.893,1,t)
-  const x=round(-44+8*inwards-7*out),y=round(-4+8*inwards-7*out)
-  const bringing=1-.47*(ease(.018,.1,t)-ease(.1,.226,t)),closing=ease(.55,.727,t)-ease(.807,.974,t)
-  const pull=bringing-closing
-  const wave=ease(.284,.366,t)-ease(.465,.541,t)
-  const hand=[x+7+3*wave,-26+14*pull-9*wave+sin(t*tau*9)]
-  const low=[x+8,-11+2*sin(7*tau*t)]
-  actor(s,n,1,round(16+x/3),[x,y],{near:hand,far:low,step:inwards<1||out>0,lean:2*pull,dip:1+3*pull,grips:2},()=>{
-    s.fine(()=>{
-      s.line(-61,-80,2*hand[0],2*hand[1],ink)
-      s.line(-60,-80,2*hand[0]+1,2*hand[1],light)
-      s.line(2*hand[0],2*hand[1],2*low[0],2*low[1],wood)
-      s.line(2*hand[0]+1,2*hand[1],2*low[0]+1,2*low[1],light)
-      s.ellipse(2*low[0],2*low[1]+4,4,4,ink)
-      s.ellipse(2*low[0],2*low[1]+3,3,3,brass)
-    })
+const CHEST=[37,9],TALL=19
+// Shadow and lid lie behind whoever bends over the chest, the box before him.
+function lid(s,open){
+  s.stand(CHEST[0],CHEST[1]+1,7)
+  s.fine(()=>{
+    const [X,Y]=[2*CHEST[0],2*CHEST[1]],h=round(mix(3,9,open))
+    for(let i=-13;i<=13;i++)for(let j=-2;j<=2;j++)if((i/13)**2+(j/2.4)**2<=1)s.dot(X+i,Y+j+1,0x2a2118)
+    for(let i=-11;i<=11;i++)for(let j=0;j<h;j++)s.dot(X+i,Y-TALL-1-j,j===h-1||Math.abs(i)===11||j===0?0x2b1a18:open>.5?0x5a3a24:0xd9a563)
   })
-  const land=ease(0,.122,t)
-  const sealing=ease(.478,.516,t)-ease(.634,.696,t)
-  const stamp=ease(.508,.554,t)-ease(.576,.638,t)
-  const money=ease(.676,.755,t)
-  const px=round(34-6*land-4*money+4*out),py=round(-5+9*land-6*out)
-  const u=tau*(t-.183)*11.5
-  const wrist=[px-6+2*sin(u),round(py-20-3*cos(u)-6*sealing+8*stamp+5*money)]
-  const rest=[px-10,py-13]
-  actor(s,n,15,round(18+px*.5),[px,py],{near:wrist,far:rest,left:true,grips:1,lean:2+stamp,dip:1.6+stamp*3,step:land<1||out>0},()=>{
-    if(t<.485){
-      const nib=[18+sin(u),-16+Math.min(4,Math.max(0,(t-.167)*12))]
-      s.fine(()=>{
-        const x=round(wrist[0]*2),y=round(wrist[1]*2)
-        s.line(2*nib[0],2*nib[1],x+10,y-19,ink)
-        s.line(2*nib[0]+1,2*nib[1],x+11,y-19,sun)
-        s.poly([[x+2,y-5],[x+3,y-17],[x+15,y-24],[x+11,y-12]],0xf8ebb3,wood)
-        s.line(x+4,y-8,x+13,y-22,light)
-      })
-    }else if(t<.68){
-      shaft(s,wrist,[wrist[0]-1,wrist[1]+4])
-      s.rect(wrist[0]-4,wrist[1]+4,7,3,ink);s.line(wrist[0]-3,wrist[1]+5,wrist[0]+1,wrist[1]+5,sun)
-    }else if(t<.923){
-      const x=wrist[0]-3,y=wrist[1]
-      at(s,x,y,()=>s.fine(()=>{
-        s.ellipse(0,0,7,6,ink);s.ellipse(0,-1,6,5,0xe56447)
-        for(const u of [-5,-3,0,3,5]){
-          const v=-5+Math.abs(u)*.6
-          s.line(u,v,u*.3,4,0xffaf73)
-          s.line(u-1,v,u*.3-1,2,shine)
-          s.dot(u,v,0xffffff)
-        }
-        s.line(-2,4,2,4,light)
-      }))
+}
+function chest(s){
+  s.fine(()=>{
+    const [X,Y]=[2*CHEST[0],2*CHEST[1]]
+    for(let i=-11;i<=11;i++)for(let j=-TALL;j<=0;j++){
+      const edge=Math.abs(i)===11||j===0||j===-TALL
+      s.dot(X+i,Y+j,edge?0x2b1a18:j===-6||j===-14||Math.abs(i)===7?0x6d6660:tint(i<-3?0xc48a52:0x9c6439,j%4===0?-18:0))
     }
   })
 }
-sheet('checking',144,sell,calm)
+const chestOpen=t=>keys(t,[.655,0],[.685,1],[.915,1],[.945,0])
+function calm(s,f,t,still=true){
+  casework(s,f,t);ledger(s,t);lid(s,f?chestOpen(t):0)
+  if(!f||still)chest(s)
+}
+
+const CORD=-29.5,GRIP=7.5
+function seller(s,n,f,t){
+  const x=keys(f,[1,-43],[8,-37,'even'],[212,-37],[222,-43,'even']),y=keys(f,[1,-3],[8,4,'even'],[212,4],[222,-3,'even'])
+  // The cord runs over a roller: every unit of the blind passes her hands.
+  let run=0
+  for(let k=2;k<=f;k++)run+=Math.abs(shown((k-1)/(COUNT-2))-shown((k-2)/(COUNT-2)))*29
+  const busy=Math.max(...[-3,0,3].map(d=>Math.abs(shown(t+d/222+.004)-shown(t+d/222-.004))))>.004?1:0
+  const phase=run/(2*GRIP),down=shown(t+.004)>shown(t-.004)
+  const hand=k=>{
+    const u=wrap(phase+k,1),grip=u<.5,v=grip?u*2:(1-u)*2,q=down?v:1-v
+    return [CORD+(grip?0:1.4),mix(-31,-31+2*GRIP,smooth(q)*.4+q*.6)+y-4]
+  }
+  const on=busy*keys(f,[5,0],[9,1])*(1-keys(f,[210,0],[213,1]))
+  // In between she tells the customer about the goods on the shelf.
+  const talk=.5+.5*sin(tau*f/28),a=hand(0),b=hand(.5),rest=[x+7.5+3*talk,-17-5*talk+y-4],low=[x+6,-14+y-4]
+  s.fine(()=>{
+    for(const [d,c] of [[-1,ink],[0,0xe8d3a8]])for(let v=-80;v<-6;v++)s.dot(2*CORD+d,v,d?c:wrap(v+round(run*2)*(down?-1:1),6)<2?0xb08a54:c)
+    s.ellipse(2*CORD,-4,3,4,ink);s.ellipse(2*CORD,-5,2,3,brass)
+  })
+  const near=[mix(rest[0],a[0],on),mix(rest[1],a[1],on)],far=[mix(low[0],b[0],on),mix(low[1],b[1],on)],pull=on*(down?1-wrap(phase*2,1):0)
+  person(s,n,1,f,[x,y],{near,far,lean:1+.6*on+.8*pull,dip:.4+.8*pull,nod:on?-.4:1-1.4*talk,grips:on?2:0,step:walking(f,[1,8],[212,222])},()=>{})
+}
+
+const nibAt=t=>{const i=Math.max(0,Math.min(LINES-1,Math.floor((t-.185)/.074)));return [[18.5+3.4*line(i,t),-16.5+1.5*i],i]}
+function clerk(s,n,f,t){
+  const land=ease(.004,.09,t),leave=ease(.935,1,t)
+  const trips=[158,175,192],c=trips.findIndex(k=>f>=k&&f<k+17),u=c<0?-1:f-trips[c]
+  const home=[31,4],x=u>=0?keys(u,[0,31],[4,33],[8,33],[13,31],[17,31]):mix(38,home[0],land)+6*leave,y=mix(-3,home[1],land)-6*leave
+  if(u>=0){
+    // Into the chest, up again, and onto the counter with it.
+    const low=keys(u,[0,0],[5,1],[7,1],[12,0]),h=keys(u,[0,[23,-13]],[5,[CHEST[0]-2,1.5]],[7,[CHEST[0]-2,1.5]],[12,[25,-17]],[15,[20-3*c,-12],'fast'],[17,[23,-13]]),left=u<2||u>8
+    person(s,n,15,f,[x,y],{near:h,far:[h[0]+(left?2.4:-2.4),h[1]-.6],left,lean:1.6+2.4*low+(u>12&&u<16?1.4:0),dip:1+2.4*low,nod:2,grips:2,step:walking(u,[1,4],[9,12])},()=>{
+      if(u>=6&&u<15)parcel(s,[h[0],h[1]+2.5])
+    })
+    return
+  }
+  const [nib,i]=nibAt(t),writing=keys(t,[.12,0],[.17,1],[.47,1],[.49,0]),between=wrap(t-.185,.074)/.074,dip=t>.18&&t<.47&&between>.78?Math.sin(Math.PI*(between-.78)/.22):0
+  const pen=[mix(nib[0]+.35*sin(f*2.4),24.5,dip),mix(nib[1],-18,dip)-2*dip]
+  const seal=keys(t,[.485,0],[.53,1,'slow'],[.541,1],[.556,2,'fast'],[.585,2],[.62,1],[.65,0]),spot_=[20.5,-13.5]
+  const rest=[x-7.5,y-16],up=[spot_[0]+3,spot_[1]-11],press=[spot_[0]+2.4,spot_[1]-4.6]
+  let near=[mix(rest[0],pen[0]+4,writing),mix(rest[1],pen[1]-3.4,writing)]
+  if(seal>0)near=seal<=1?[mix(rest[0],up[0],seal),mix(rest[1],up[1],seal)]:[mix(up[0],press[0],seal-1),mix(up[1],press[1],seal-1)]
+  const bend=Math.max(writing,Math.max(0,seal-1))
+  person(s,n,15,f,[x,y],{near,far:[mix(x-7,24.5,bend),mix(y-15,-10.5,bend)],left:leave<.1,lean:1.2+1.2*bend,dip:.8+.8*bend,nod:1+bend,grips:writing>.4||seal>0?1:0,step:walking(f,[1,21],[209,223])},()=>{
+    if(writing>.4){
+      const [a,b]=[near,[near[0]-4,near[1]+3.4]]
+      s.fine(()=>{s.line(2*b[0],2*b[1],2*a[0]+5,2*a[1]-9,ink);s.line(2*b[0]+1,2*b[1]-1,2*a[0]+5,2*a[1]-8,0xf2dfae)})
+    }else if(seal>0){
+      rod(s,[near[0]-1.5,near[1]-1.5],[near[0]-2,near[1]+3],3)
+      s.fine(()=>{const X=round(2*near[0]-4),Y=round(2*near[1]+6);s.rect(X-4,Y,9,4,ink);s.rect(X-3,Y+1,7,2,brass)})
+    }
+  })
+}
+// What he brings is wrapped until it lies on the counter.
+function parcel(s,[x,y]){
+  s.fine(()=>{
+    const X=round(2*x),Y=round(2*y)
+    for(let i=-8;i<=8;i++)for(let j=-9;j<=0;j++){
+      if(Math.abs(i)+Math.max(0,-j-6)*1.6>8)continue
+      const edge=Math.abs(i)+Math.max(0,-j-6)*1.6>7||j===0||j===-9
+      s.dot(X+i,Y+j,edge?0x4a3322:Math.abs(i)<1||j===-4?0x8e3a2a:i<-2?0xf0dcae:0xd3b47c)
+    }
+  })
+}
+
+function sell(s,n,f,t){
+  calm(s,f,t,false)
+  if(!f)return
+  seller(s,n,f,t)
+  clerk(s,n,f,t)
+  chest(s)
+}
+sheet('checking',COUNT,sell,calm)
 appendFileSync('game/art/checking_atlas.gd','\nconst BLIND := ['+blind.join(',')+']\n')

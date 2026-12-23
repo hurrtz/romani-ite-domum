@@ -16,8 +16,6 @@ const Face = preload("heading.gd")
 # An animal moves in real seconds, three to one of the island's clock.
 const REAL := preload("../core/calendar.gd").REAL_SECONDS
 const FURROWS = preload("../art/furrows.png")
-const INK := Color("422539")
-const WOOL := Color("fff4db")
 
 const Fields = preload("../core/fields.gd")
 
@@ -89,59 +87,46 @@ static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 		objects.append([point.y,"hen",point,pose])
 
 # The head is down most of the time. Now and then a sheep looks up.
-static func graze(on, row: int, lift: int, seed_value: float, p: Vector2, scale: float, left := false) -> void:
+static func graze(on, row: int, lift: int, seed_value: float, p: Vector2, scale: float, left := false, shown := 1.) -> void:
 	var t:=fmod(on.elapsed*REAL+seed_value,13.)
 	var up:=smoothstep(0.,.8,t-9.)-smoothstep(0.,.8,t-12.)
-	if up>0.:animal(on,lift,roundi(7*(1.-up)),p,scale,left)
+	var tint:=Color(1.,1.,1.,shown)
+	if up>0.:animal(on,lift,roundi(7*(1.-up)),p,scale,left,tint)
 	else:
 		var beat:=int(t*4.)%14
-		animal(on,row,beat if beat<8 else 14-beat,p,scale,left)
+		animal(on,row,beat if beat<8 else 14-beat,p,scale,left,tint)
 
 const SHEEP := .76
-# The fold is as small as its shepherd: one plane about its middle (frames.gd).
-# The flock grazes on the ground before the fence.
+# The fold is as small as its shepherd: one plane about her yard (frames.gd).
+# The flock grazes on the ground before the fence. The sheep whose turn it is
+# belongs to the drawing of the yard (artwork/shearing.mjs) while she works;
+# until 2026-12-23 it slid to and fro here under a pair of drawn lines.
+const Shearing := preload("../art/shearing_atlas.gd")
+const OTHERS := [Vector2(-74,9),Vector2(-60,6)]
 static func flock(on, cell: int, p: Vector2) -> void:
-	Pen.Frames.small(on,p)
-	_flock(on,cell,p)
-	Pen.Frames.full(on)
-
-static func _flock(on, cell: int, p: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
-	var t := clock(sim,cell,on.fraction)
-	var phase: float = Workshop.Batches.sheet("fold",t/sim.work_seconds(b))
-	# The fleeces go to the flag one by one. The sheep trots off while
-	# the shepherd brings the last one away.
-	var away:=Workshop.away(sim,b) if b.has("crew") else false
-	if away:
-		phase=Workshop.resting(sim,cell,b)
-		if b.has("errand") and not phase:phase=lerpf(1.,.84,float(b.errand.step)/b.errand.span) if b.errand.leg==Workshop.Colleagues.Step.Leg.HOME else .84
-	# Graze in place. Only the sheep at the shears walks in and out.
-	var approach_sheep:=smoothstep(.01,.22,phase)-smoothstep(.84,.99,phase)
-	var moving:=approach_sheep>0. and approach_sheep<1.
-	var patient:=p+Vector2(30-12*approach_sheep,60)
-	var f:=roundi(approach_sheep*8.)%8 if moving else 0
-	graze(on,Row.GRAZE,Row.LIFT,cell,p+Vector2(-46,59),.68,true)
-	graze(on,Row.BROWN,Row.BROWN_LIFT,cell+6.,p+Vector2(-24,54),.62)
-	if not away and sim.Assignments.ready(b) and (b.progress>0 or sim.producing(cell)):
-		var place := p+Vector2(1,66)
-		var approach := smoothstep(0,.27,phase)
-		var worker := (p+Vector2(-2,50)).lerp(place,approach)
-		var cutting := phase>.27 and phase<=.76
-		Workshop.hand(on,4,worker,Pen.Pose.STIR if cutting else Pen.Pose.WALK,t)
-	# It keeps still for the shears.
-	var shorn:=int(phase>.62)
-	if approach_sheep>=1. or moving:animal(on,(Row.WALK if moving else Row.LIFT)+shorn,f,patient,SHEEP,phase<.22 and moving)
-	else:graze(on,Row.GRAZE+shorn,Row.LIFT+shorn,cell+3.,patient,SHEEP)
-	if not away and sim.Assignments.ready(b) and phase>.27 and phase<.76:
-		var grip := patient+Vector2(-7+3*sin(t*6),-13)
-		var span := 2+sin(t*12)
-		for side in [-1,1]:
-			var end := grip+Vector2(6,span*side)
-			on.draw_line(grip-Vector2(3,span*side),end,INK,2.4)
-			on.draw_line(grip,end,Color("d4ddd9"),1.2)
-		for i in 6:
-			var age := fmod(t*2+i*.166,1.0)
-			on.draw_circle(grip+Vector2(age*8,9*age-9*sin(PI*age)),1.6,Color(WOOL,1.0-age))
-	if phase>.47 and phase<.8:
-		Pen.parcel(on,"wool",p+Vector2(13,69))
+	var way := Workshop.Craft.axis("fold",sim.s.culture,Lens.side(b.facing))
+	var base := p+Workshop.Craft.pivot("fold",sim.s.culture,Lens.side(b.facing))*way
+	var left := way.x<0.
+	Pen.Frames.small(on,base)
+	graze(on,Row.BROWN,Row.BROWN_LIFT,cell+6.,base+OTHERS[1]*way,.62,left)
+	graze(on,Row.GRAZE,Row.LIFT,cell,base+OTHERS[0]*way,.68,not left)
+	if Workshop.time_at(on,cell,b)<=0.:
+		var wool := fleece(sim,cell,b)
+		var spot := base+Shearing.FLOCK*way
+		if wool<1.:graze(on,Row.GRAZE+1,Row.LIFT+1,cell+3.,spot,SHEEP,left)
+		if wool>0.:graze(on,Row.GRAZE,Row.LIFT,cell+3.,spot,SHEEP,left,wool)
+	Pen.Frames.full(on)
+
+# How much wool the sheep of the last round has again: it grows while the
+# shepherd comes back from the flag. Below 0 it is not with the others.
+static func fleece(sim, cell: int, b: Dictionary) -> float:
+	var held:=Workshop.resting(sim,cell,b)
+	if held>0.:
+		var picture:=Workshop.Craft.source("fold",0,held)
+		if picture<Shearing.LED:return 1.
+		return 0. if picture>=Shearing.BACK else -1.
+	var errand:Dictionary=b.get("errand",{})
+	if errand.is_empty():return 1.
+	return float(errand.step)/errand.span if errand.leg==Workshop.Colleagues.Step.Leg.HOME else 0.

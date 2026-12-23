@@ -33,6 +33,22 @@ export class Stage extends Sheet {
     this.data.writeUInt32BE(pixel,top+this.stride)
     this.data.writeUInt32BE(pixel,top+this.stride+4)
   }
+  frame(n){
+    this.index=n
+    return super.frame(n)
+  }
+  // The faint patch of shade under a thing says where it stands. Keep it, in
+  // pixels of the cell, so that each thing throws its own shadow (grounds()).
+  ellipse(x,y,rx,ry,c,a=255){
+    if(a>59&&a<140&&[16,8,0].every(n=>((c>>n)&255)<0x40))this.stand(x,y,rx)
+    super.ellipse(x,y,rx,ry,c,a)
+  }
+  // Something without such a patch: an animal, a rack, a trough. What only
+  // lies there, a pit or a bed of brine, throws no shadow.
+  stand(x,y,rx,flat=false){
+    const k=this.detail?1:2,row=(this.stands??=[])[this.index]??=[]
+    row.push([k*(Math.round(x)*this.flip+this.pivot[0]),k*(Math.round(y)+this.pivot[1]),k*rx,flat])
+  }
   save(name,banks,retired){
     this.fine(()=>pack(this,name,2,banks,retired))
   }

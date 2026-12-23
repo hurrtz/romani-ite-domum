@@ -68,7 +68,9 @@ func run() -> void:
 	sim.put(near,"oil",true)
 	sim.reindex()
 	var press: Dictionary=sim.s.sites[near]
-	var contact:float=.19/Work.Batches.DONE.oil*sim.work_seconds(press)
+	# The jar is set down before the first repeated stretch of the drawing.
+	var pictures:float=Work.SOUNDS.oil[0][1]*(Work.Batches.LOOPS.oil[0]-2)
+	var contact:float=pictures/Work.Batches.length(Work.Batches.runs("oil",0))*sim.work_seconds(press)
 	press.progress=contact+.1
 	assert(Work.work(sim,near,contact-.1)=="ceramic")
 	assert(Work.work(sim,near,contact+.1)=="")
@@ -139,14 +141,16 @@ func run() -> void:
 		var id := Work.work(sim,next,old)
 		if id:
 			played.append(id)
-		if played.has("planks"):
+		# The log knocks on the trestles first, the boards fall apart last.
+		if played.has("saw") and id=="planks":
 			break
 	assert(played.has("rake") and played.find("rake")<played.find("hammer"))
 	assert(played.has("winch") and played.has("hammer") and played.has("saw") and played.has("planks"))
 	var blade:=Work.source_point(sim,next,"saw")
 	var boards:=Work.source_point(sim,next,"planks")
-	assert(is_equal_approx(absf(boards.x-blade.x),19.*Work.Places.Way.FOLK_SIZE))
-	assert(boards.y>blade.y)
+	# Both sound from the log up on the trestles.
+	assert(is_equal_approx(absf(boards.x-blade.x),4.*Work.Places.Way.FOLK_SIZE))
+	assert(is_equal_approx(boards.y,blade.y))
 	sound.shutdown()
 	await sound.drain()
 	sound.queue_free()

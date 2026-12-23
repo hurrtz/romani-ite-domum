@@ -26,6 +26,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 	var count:int=recipe.units if not recipe.has("tool") else 1
 	var walks:=0
 	var laid:=false
+	var poured:=false
 	for tick in 3000:
 		if site.output==count and not site.has("errand"):break
 		var before:float=site.progress
@@ -49,20 +50,16 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 			var sounds:Array=pieces[-1]
 			sounds.append(id)
 			var pin:=Sounds.source_point(sim,cell,id)
-			if site.kind in Pen.Measurements.MACHINES or site.kind=="mint":
-				var axis:=Pen.direction(culture,site.kind,step)
-				assert(Craft.axis(site.kind,culture,step)==axis)
-				assert(pin==G.pos(cell)+origin(site.kind,culture,id,sounds.count(id)-1)*axis,str([site.kind,culture,id,(pin-G.pos(cell))*axis]))
-			elif site.kind in Pen.Measurements.BENCHES:
+			if site.kind in Pen.Measurements.BENCHES:
 				var bench:Dictionary=Pen.Measurements.BENCHES[site.kind]
 				var axis:=Pen.direction(culture,site.kind,step)
-				if site.kind=="fitter" and id=="fire":
-					assert(pin==G.pos(cell)+Pen.Measurements.FORGES[culture]*axis)
-					continue
 				var pos:Vector2=bench[id]
-				if site.kind=="butcher" and id in ["slice","chop"]:pos.x=[-6,6][sounds.count(id)-1]
-				if site.kind=="apiary" and id=="honey" and sounds.count(id)==2:pos=Vector2(33,-19)
-				assert(pin==G.pos(cell)+(Craft.pivot(site.kind,culture)+pos)*axis)
+				if site.kind=="butcher" and id in ["slice","chop"]:pos.x=-6 if sounds.count(id)<3 else 6
+				# Two pots of honey, the second after the first, however long each takes.
+				if site.kind=="apiary" and id=="honey":
+					poured=poured or pin==G.pos(cell)+(Craft.pivot(site.kind,culture,step)+bench.ceramic)*axis
+					pos=bench.ceramic if poured else bench.honey
+				assert(pin==G.pos(cell)+(Craft.pivot(site.kind,culture,step)+pos)*axis,str([site.kind,id,sounds]))
 				assert(Craft.axis(site.kind,culture,step)==axis)
 			if site.kind=="oven":
 				assert(pin==G.pos(cell)+Pen.Measurements.OVENS[culture]*Pen.direction(culture,"oven",step))
@@ -79,6 +76,7 @@ func operating(sim,cell:int,site:Dictionary) -> void:
 					# Clear of the trough by the width of somebody as small as people are drawn.
 					assert(foot.x*trough.x>0 and absf(foot.x)-absf(trough.x)>=12*Craft.Frames.SMALL and foot.y>trough.y+6*Craft.Frames.SMALL,str([culture,step,f,foot,trough]))
 	assert(pieces.size()==Batches.pieces(site.kind),str([site.kind,pieces]))
+	assert(poured==(site.kind=="apiary"))
 	completed(site.kind,pieces)
 	assert(site.output==count)
 	# Every good went to the flag in somebody's hands, each on its own walk.
@@ -125,9 +123,17 @@ func compare(kinds:Array) -> void:
 	print("PASS measured workstations, arrivals and selection in four directions, sound, output and saved pose")
 	await finish()
 
-func origin(_kind:String,_culture:int,_id:String,_repetition:int) -> Vector2:
-	assert(false,"Locate each machine")
-	return Vector2.INF
+# Settlers II lets a stroke repeat for as long as a piece needs, and so do the
+# LOOPS of batches.gd (2026-12-23). Here every round counts once: blows that
+# follow each other, and rounds of up to four different sounds.
+static func rounds(sounds:Array) -> Array:
+	var list:=sounds.duplicate()
+	for size in range(1,5):
+		var i:=0
+		while i+2*size<=list.size():
+			if list.slice(i,i+size)==list.slice(i+size,i+2*size):list=list.slice(0,i)+list.slice(i+size)
+			else:i+=1
+	return list
 
 func completed(_kind:String,_pieces:Array) -> void:
 	assert(false,"Check the audible steps of every piece")

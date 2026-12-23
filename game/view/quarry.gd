@@ -6,6 +6,8 @@ const Fieldwork=preload("../art/fieldwork_atlas.gd")
 
 # The blow has 24 steps, and the pick lands at Granite.IMPACT of them.
 const STEPS:=24
+# One pixel of a figure.
+const GRIT:=.625
 static func step(fraction:float) -> int:
 	return floori(fraction*Granite.STROKES*STEPS)%STEPS
 
@@ -26,6 +28,15 @@ static func draw(on, action: Dictionary) -> void:
 	var age:=fposmod(action.fraction*Granite.STROKES,1.)-Granite.IMPACT
 	if age<0.:return
 	var hit:=point(p,roundi(Granite.IMPACT*STEPS),side,Pen.Frames.scale(on))
-	for i in 7:
-		var chip:=Vector2((i-3)*age*9.,age*(age*125.-31.-(i%3)*7.))
-		on.draw_rect(Rect2((hit+chip).round(),Vector2(2,2)),Color("ebdbb3" if i%2 else "b5a090"))
+	# Splinters fly off low, fall and lie for a moment; dust hangs where the
+	# pick struck. Two pixels of the figure are the largest piece.
+	var ground:=p.y-hit.y+3.
+	for i in 11:
+		var spin:=fposmod(i*.618,1.)
+		var fall:=age*(age*190.-24.-26.*spin)
+		var chip:=Vector2(side*(-6.-16.*spin+(5.*(i%4)))*age*2.,minf(fall,ground+i%3))
+		var size:=GRIT*(2. if i%4==0 else 1.)
+		on.draw_rect(Rect2(((hit+chip)/GRIT).round()*GRIT,Vector2(size,size)),Color("efe3c4" if i%3 else "9c8f86",1.-smoothstep(.32,.5,age)))
+	for i in 3:
+		var puff:=Vector2(side*(i-1)*(1.5+age*6.),-age*(4.+3.*i))
+		on.draw_circle(hit+puff,1.2+age*5.,Color(.9,.86,.77,.3*(1.-smoothstep(.05,.42,age))))

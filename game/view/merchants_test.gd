@@ -83,8 +83,8 @@ func run() -> void:
 	start()
 	var blind:Array=Craft.YARDS.market.BLIND
 	assert(blind.size()==Craft.YARDS.market.PER_BANK)
-	assert(blind[1]==blind[0] and blind[55]==-37 and blind.back()==blind[0])
-	assert(blind[15]==-23 and blind[110]==-8)
+	assert(blind[1]==blind[0] and blind[86]==-37 and blind.back()==blind[0])
+	assert(blind[23]==-23 and blind[171]==-8)
 	for i in range(1,blind.size()):assert(absi(blind[i]-blind[i-1])<=2)
 	for n in 4:
 		for order in 4:await market(n,order)
