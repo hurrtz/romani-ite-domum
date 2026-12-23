@@ -76,7 +76,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	surface.set_shader_parameter("tint",light)
 	surface.set_shader_parameter("shower",weather.precipitation)
 	surface.set_shader_parameter("rainfall",0. if weather.snowing else weather.precipitation*weather.plenty)
-	surface.set_shader_parameter("moment",Weather.cycle(town.s.seed,seconds).y)
+	surface.set_shader_parameter("moment",Calendar.cycle(town.s.seed,seconds).y)
 	surface.set_shader_parameter("wet",weather.wet)
 	Breeze.tell(surface,town.s.seed,seconds)
 	roads.modulate = light

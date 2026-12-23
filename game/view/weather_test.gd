@@ -27,28 +27,29 @@ func schedule() -> void:
 	for i in 32*1500:
 		var t:=i*.1
 		town.s.tick=i
-		var now:=Weather.cycle(ISLAND,t)
+		var now:=Calendar.cycle(ISLAND,t)
 		var number:=int(now.x)
-		var rain:=Weather.falling(now.y)
+		var rain:=Calendar.falling(now.y)
 		var wet:=Weather.wetness(ISLAND,t)
 		var fog:=Weather.morning_fog(ISLAND,t)
+		assert(is_equal_approx(Calendar.rainfall(ISLAND,t),0. if Calendar.frozen(ISLAND,number) else rain*Calendar.abundance(ISLAND,number)))
 		if rain>.2:assert(town.raining(),"It falls when the town says so")
 		for pair in [[rain,last[0]],[wet,last[1]],[fog,last[2]]]:
 			assert(pair[0]>=0. and pair[0]<=1. and absf(pair[0]-pair[1])<.06,str([t,pair]))
 		last=[rain,wet,fog]
 		if i%10==0:
-			var snow:=int(Weather.frozen(ISLAND,number))
+			var snow:=int(Calendar.frozen(ISLAND,number))
 			if town.raining():heard[snow]+=int(Weather.pouring(town))+(1000 if snow else 0)
 			else:assert(not Weather.pouring(town))
 		if rain>.99:
-			var plenty:=Weather.abundance(ISLAND,number)
+			var plenty:=Calendar.abundance(ISLAND,number)
 			light=minf(light,plenty)
 			heavy=maxf(heavy,plenty)
 			assert(plenty>=.55 and plenty<=1.)
-			assert(Weather.frozen(ISLAND,number) or wet>.3)
-		if Weather.frozen(ISLAND,number) and now.y>Weather.STARTS:
-			assert(not wet and Weather.season_at(t-22.)==3)
-		if now.y>40. and now.y<Weather.STARTS:assert(not wet)
+			assert(Calendar.frozen(ISLAND,number) or wet>.3)
+		if Calendar.frozen(ISLAND,number) and now.y>Calendar.STARTS:
+			assert(not wet and Calendar.season_at(t-22.)==3)
+		if now.y>40. and now.y<Calendar.STARTS:assert(not wet)
 		var phase:=fposmod(t/Calendar.DAY,1.)
 		if phase>.11 and phase<.80 or t<100.:assert(not fog,str(t))
 		if i%1500==0 and i:
@@ -116,11 +117,11 @@ func scenes() -> void:
 	assert(most>.6 and fields.get_pixel(top%G.SIDE,floori(top/float(G.SIDE))).r<.35,"Fog at the shore, none on the summit")
 	var day:=func(t):return fposmod(t/Calendar.DAY,1.)>.12 and fposmod(t/Calendar.DAY,1.)<.3
 	var moments:={
-		"rain":find(func(t):return day.call(t) and Weather.season_at(t)<3 and Weather.falling(Weather.cycle(ISLAND,t).y)==1.),
-		"snow":find(func(t):return day.call(t) and Weather.season_at(t)==3 and Weather.season_at(t-30.)==3 and Weather.falling(Weather.cycle(ISLAND,t).y)==1.),
-		"gust":find(func(t):return day.call(t) and Weather.season_at(t)==2 and not Weather.wetness(ISLAND,t) and Weather.cycle(ISLAND,t).y<95. and Breeze.force(ISLAND,Vector2.ZERO,t)>.7),
-		"fog":find(func(t):return Weather.morning_fog(ISLAND,t)>.7 and not Weather.falling(Weather.cycle(ISLAND,t).y)),
-		"quiet":find(func(t):return day.call(t) and not Weather.falling(Weather.cycle(ISLAND,t).y) and not Litter.stirred(ISLAND,Rect2(-1500,-900,3000,1800),t))}
+		"rain":find(func(t):return day.call(t) and Calendar.season_at(t)<3 and Calendar.falling(Calendar.cycle(ISLAND,t).y)==1.),
+		"snow":find(func(t):return day.call(t) and Calendar.season_at(t)==3 and Calendar.season_at(t-30.)==3 and Calendar.falling(Calendar.cycle(ISLAND,t).y)==1.),
+		"gust":find(func(t):return day.call(t) and Calendar.season_at(t)==2 and not Weather.wetness(ISLAND,t) and Calendar.cycle(ISLAND,t).y<95. and Breeze.force(ISLAND,Vector2.ZERO,t)>.7),
+		"fog":find(func(t):return Weather.morning_fog(ISLAND,t)>.7 and not Calendar.falling(Calendar.cycle(ISLAND,t).y)),
+		"quiet":find(func(t):return day.call(t) and not Calendar.falling(Calendar.cycle(ISLAND,t).y) and not Litter.stirred(ISLAND,Rect2(-1500,-900,3000,1800),t))}
 	for name in moments:
 		town.s.tick=moments[name]
 		town.reindex()

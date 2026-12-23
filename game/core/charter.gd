@@ -351,8 +351,8 @@ func season() -> int:
 	return floori((day() - 1) / 2.0) % 4
 
 func raining() -> bool:
-	var phase: int = (s.tick / HZ + s.seed % 45) % 122
-	return phase >= 101
+	# Wait for the first audible drops before switching the ambience.
+	return Calendar.cycle(s.seed,float(s.tick)/HZ).y >= Calendar.STARTS+1.
 
 func town_name() -> String:
 	if s.get("mode") == "guild":
