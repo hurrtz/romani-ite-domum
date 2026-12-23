@@ -23,7 +23,7 @@ enum Point { NOTHING, FLAG, MINE, BUILD }
 # triangle B its south-east and south neighbour. Index 2*cell for A and
 # 2*cell+1 for B. FACES lists the six around a point in G.FAN order: face
 # i lies between FAN[i-1] and FAN[i].
-const FACES:=[1-2*G.SIDE,0,1,-2,-1-2*G.SIDE,-2-2*G.SIDE]
+const FACES:=G.FACES
 
 static func face(cell:int,i:int) -> int:
 	return 2*cell+FACES[posmod(i,6)]

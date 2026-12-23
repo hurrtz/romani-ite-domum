@@ -84,8 +84,44 @@ func islands() -> void:
 	for code in [T.MEADOW,T.MOUNTAIN,T.DESERT,T.SWAMP,T.SNOW]:assert(seen[code]>0,T.NAMES[code])
 	print("PASS 45 islands: terrain saved, reachable, open around the Hall; triangles by kind %s"%str(seen))
 
+# A road follows the shore but never runs through the water between two
+# shore points.
+func shore() -> void:
+	var sim:=Town.new()
+	var wet:=0
+	var detours:=0
+	for i in 4:
+		sim.begin(i*37+144,"village",0,{"size":2,"resources":2,"supplies":1})
+		var s:=sim.s
+		var ground:=T.walkable(s)
+		var tried:=0
+		for a in ground:
+			for d in G.FORWARD:
+				var b:int=a+d
+				if not ground.has(b):continue
+				var swims:=G.awash(s,a,b)
+				assert(swims==G.awash(s,b,a))
+				if not swims:continue
+				wet+=1
+				assert(not T.crossing(s,a,b))
+				if tried==12:continue
+				tried+=1
+				var path:=G.path(a,b,ground,{},false,{},null,s)
+				for k in range(1,path.size()):assert(not G.awash(s,path[k-1],path[k]))
+				if path.size()>2:detours+=1
+				for n in [a,b]:
+					sim.territory[n]=true
+					sim.border.erase(n)
+					sim.open_land[n]=true
+				s.markers[a]=true
+				assert(sim.Streets.warning(sim,[a,b],false)=="The road cannot cross water",str([s.seed,G.offset(a),G.offset(b)]))
+				s.markers.erase(a)
+	assert(wet>40 and detours>12,str([wet,detours]))
+	print("PASS %s stretches through water refused, %s led around the shore"%[wet,detours])
+
 func _init() -> void:
 	faces()
 	rules()
 	islands()
+	shore()
 	quit()

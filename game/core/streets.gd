@@ -46,6 +46,8 @@ static func warning(town, path:Array,finish:=true) -> String:
 		var key:=G.edge(prev,cell)
 		if edges.has(key):return "This link is already open"
 		if not G.adjacent(prev,cell):return "Follow a triangle edge"
+		if not Sea.channel(s,prev) and not Sea.channel(s,cell) and G.awash(s,prev,cell):
+			return "The road cannot cross water"
 		edges[key]=true
 	if town.Roadworks.crosses(town.closing,path):return "Wait for the road to clear"
 	return ""

@@ -15,6 +15,9 @@ const HOME := CENTER * SIDE + CENTER
 # clockwise for rotation, face samples and the dual cells of the map.
 const AXES := [1, SIDE, -1, -SIDE]
 const FAN := [1, SIDE+1, SIDE, -1, -SIDE-1, -SIDE]
+# The triangles around a point, face i between FAN[i-1] and FAN[i], as
+# offsets from twice its cell (terrain.gd).
+const FACES:=[1-2*SIDE,0,1,-2,-1-2*SIDE,-2-2*SIDE]
 const FORWARD := [FAN[0],FAN[2],FAN[1]]
 const STEPS := [FAN[0],FAN[2],FAN[3],FAN[5],FAN[1],FAN[4]]
 const RING := [2,SIDE+2,2*SIDE+2,2*SIDE+1,2*SIDE,SIDE-1,
@@ -453,6 +456,14 @@ static func adjacent(a:int,b:int) -> bool:
 
 # Find a path through empty cells or follow an existing road graph.
 # A negative end means the nearest cell already connected to the Hall.
+# The coast is drawn as a smooth line, so a stretch between two water
+# triangles lies in the sea even where both its ends touch the shore. RttR
+# PathConditionHuman.h:30-45 keeps walkers off it, and here roads too.
+static func awash(s:Dictionary,a:int,b:int) -> bool:
+	if not s.has("terrain"):return false
+	var k:=FAN.find(b-a)
+	return k>=0 and s.terrain[2*a+FACES[k]]==0 and s.terrain[2*a+FACES[(k+1)%6]]==0
+
 static func path(start: int, end: int, walkable: Dictionary, goals := {}, freight := false, paving := {}, edges = null, survey: Dictionary = {}, exits: Array = [], rise:=PackedByteArray(), fortified:={}) -> Array:
 	if start < 0 or start >= COUNT or end >= COUNT or (end < 0 and goals.is_empty()):
 		return []
@@ -494,6 +505,7 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 				continue
 			if not weighted and parent.has(n):
 				continue
+			if not survey.is_empty() and awash(survey,here,n):continue
 			if weighted:
 				var next_time: float = cost[here] + time_cost(here,n,paving,rise,fortified)
 				if next_time >= cost.get(n,COUNT*24):
