@@ -71,7 +71,7 @@ func lead(n:int) -> void:
 			assert(carrier.staff.size()==1 and pose.animal.is_finite())
 			var dir:=Life.road_direction(carrier,0.)
 			var rig:=Pack.pose(sim,carrier,dir,pose.centre-pose.animal,0.)
-			assert(rig.leading and rig.row<4 and rig.scale==.68)
+			assert(rig.leading and rig.row%8<4 and rig.scale==.68)
 			if not visible and carrier.velocity:
 				game.center=pose.animal+Vector2(0,-13)
 				await frame("road%d"%n)

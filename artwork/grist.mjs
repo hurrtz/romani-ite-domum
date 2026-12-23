@@ -1,5 +1,6 @@
 import {actor,at,sheet,shaft,rivet,ink,wood,oak,sun,light,iron,steel,silver,shine,tau,round,sin,cos,ease,point} from './yard.mjs'
 import {bench} from './workyard.mjs'
+import {mule} from './mule.mjs'
 
 const meal=0xfff8d7, wheat=0xffba24, sand=0xe6b670
 
@@ -48,8 +49,91 @@ function stones(s,t){
   }))
 }
 
-function bag(s,x,y,t){
-  const full=ease(.275,.747,t),knot=ease(.741,.827,t)
+// The Roman mill, as in the bakeries of Pompeii: an hourglass runner of lava
+// over a bell-shaped stone on a masonry ring, turned by a donkey. The donkey
+// rests behind the stone while the miller fills the top. It walks one round
+// while both people stand clear of its path, then the sack is filled.
+const lava=[0x27222b,0x3f3a45,0x595362,0x77717f,0x9c97a3]
+const mill=[-4,-13],path=[21,10],rounds=[.38,.72],stride=22
+const bearings=[8,0,10,1,9,3,11,2]
+const walked=t=>ease(...rounds,t)
+const heading=t=>(walked(t)-.25)*tau
+function ass(s,t,f){
+  const a=heading(t),x=mill[0]+path[0]*cos(a),y=mill[1]+path[1]*sin(a)
+  const going=f&&t>rounds[0]&&t<rounds[1]
+  const step=going?Math.floor(walked(t)*tau*path[0]/stride*8)%8:8+(f>>2)%8
+  const facing=bearings[round((a/tau+.25)*8)%8]
+  at(s,x,y,()=>s.fine(()=>mule(s,facing,step,false)))
+  return [x,y]
+}
+function pole(s,t,end){
+  // The bar runs through the waist of the runner. The donkey pulls its end.
+  const a=heading(t),height=-18
+  const tip=[mill[0]+end*cos(a),mill[1]+height+end*sin(a)*path[1]/path[0]]
+  shaft(s,[mill[0],mill[1]+height],tip,wood,sun)
+}
+function hourglass(s,t){
+  const turn=heading(t)
+  at(s,...mill,()=>s.fine(()=>{
+    // The masonry ring with a tray for the flour.
+    s.ellipse(0,1,30,11,0x211c33,110)
+    s.ellipse(0,0,27,10,ink);s.rect(-27,-12,55,12,ink);s.ellipse(0,-12,27,10,ink)
+    s.ellipse(0,-1,26,9,0x9b7a5c);s.rect(-26,-12,53,12,0x9b7a5c)
+    for(let x=-26;x<=26;x++){
+      const drop=round(9*Math.sqrt(1-(x/26.5)**2)),c=x<-14?0xe2c79c:x<8?0xc7a47a:0x9b7a5c
+      s.line(x,-12+drop,x,-2+drop,c)
+      s.dot(x,-7+drop,0x7c5a45)
+    }
+    for(const [x,row] of [[-21,0],[-9,0],[4,0],[16,0],[-15,1],[-2,1],[11,1],[21,1]]){
+      const drop=round(9*Math.sqrt(1-(x/26.5)**2))
+      s.line(x,(row?-6:-11)+drop,x,(row?-3:-8)+drop,0x7c5a45)
+    }
+    s.ellipse(0,-12,25,8,0xe8d3ac);s.ellipse(0,-12,22,7,0x6f6a72)
+    const heap=ease(rounds[0],rounds[1],t)-ease(.73,.8,t)
+    if(heap>.05)s.ellipse(0,-12,round(15+6*heap),round(4+2*heap),meal)
+    // The runner: wide, narrow at the waist, wide again.
+    const wide=v=>round(9+9*Math.abs(v-.47)**1.35*2.6)
+    const tall=40
+    for(let j=0;j<=tall;j++){
+      const w=wide(j/tall),y=-13-j
+      s.line(-w-1,y,w+1,y,ink)
+    }
+    s.ellipse(0,-13,wide(0)+1,5,ink)
+    for(let j=0;j<=tall;j++){
+      const w=wide(j/tall),y=-12-j
+      for(let x=-w;x<=w;x++){
+        const drop=j<5?round(4*Math.sqrt(1-(x/(w+.5))**2)):0
+        const u=x/w,side=u<-.72?2:u<-.25?4:u<.2?3:u<.65?2:1
+        // Pores of the lava turn with the stone.
+        const a=Math.asin(Math.max(-1,Math.min(1,u))),grain=Math.floor((a-turn)*7+400)
+        const pore=(grain*37+j*13+(grain*j)%11)%17
+        s.dot(x,y+drop,lava[Math.max(0,side-(pore===0?2:pore<3?1:0))])
+      }
+    }
+    // The bowl on top takes the grain.
+    const top=-13-tall,w=wide(1)
+    s.ellipse(0,top,w+1,6,ink);s.ellipse(0,top,w,5,lava[4]);s.ellipse(0,top,w-3,4,lava[1])
+    const grain=ease(.09,.4,t)-ease(.46,.7,t)
+    if(grain>.05)s.ellipse(0,top+1-round(grain),round((w-4)*(.5+.5*grain)),3,wheat)
+    // An iron band with the socket of the bar.
+    const waist=-13-round(tall*.47)
+    s.rect(-10,waist-3,21,7,ink);s.rect(-9,waist-2,19,5,wood);s.line(-9,waist-2,6,waist-2,sun)
+    for(let k=0;k<4;k++){
+      const b=turn+k*tau/4
+      if(sin(b)>0)s.rect(round(cos(b)*8)-1,waist-1,3,3,steel)
+    }
+  }))
+}
+function roman(s,f,t){
+  const behind=sin(heading(t))<.05
+  const draw=()=>{ass(s,t,f);pole(s,t,17)}
+  if(behind)draw()
+  hourglass(s,t)
+  if(!behind){pole(s,t,17);ass(s,t,f)}
+}
+
+function bag(s,x,y,t,late=false){
+  const full=late?ease(.735,.79,t):ease(.275,.747,t),knot=ease(.741,.827,t)
   const w=round(8+5*full),neck=round(8-5*knot)
   at(s,x,y,()=>s.fine(()=>{
     s.poly([[-neck,-9],[neck,-9],[w,-2],[w-1,8],[w-6,11],[4-w,11],[-w,7],[-w,-2]],0x95513a,ink)
@@ -69,20 +153,23 @@ function bag(s,x,y,t){
 }
 
 function grind(s,n,f,t){
-  stones(s,f?t:0)
+  const rome=n===0
+  if(rome)roman(s,f,f?t:0);else stones(s,f?t:0)
   if(!f){
+    if(rome)return
     shaft(s,[-15,-16],[-20,-13],iron,steel)
     rivet(s,-15,-16)
     return
   }
   const pouring=ease(.06,.182,t)-ease(.416,.54,t)
-  const scoop=point([-22,-16],[-16,-30],pouring)
+  const scoop=point([-22,-16],rome?[-15,-44]:[-16,-30],pouring)
   const shaking=sin(t*tau*9)
   scoop[1]+=shaking*pouring*.9
   const bar=ease(.515,.59,t)-ease(.88,.968,t)
-  const hand=[-20,-13+3*shaking*bar]
-  const near=point([scoop[0]-5,scoop[1]+3],hand,bar)
-  const far=point([scoop[0]-1,scoop[1]+3],[-17,-19],bar)
+  const hand=rome?[-20,-15]:[-20,-13+3*shaking*bar]
+  const near=point([scoop[0]-5,scoop[1]+(rome?3+4*pouring:3)],hand,bar)
+  // Both hands under the measure: the far one no higher than an arm reaches.
+  const far=point([scoop[0]-1,scoop[1]+(rome?3+3*pouring:3)],rome?[-19,-16]:[-17,-19],bar)
   actor(s,n,5,f,[-34+5*pouring+6*bar,1-3*pouring],{near,far,lean:2+3*pouring,nod:1+bar,dip:1+shaking*bar,grips:2},()=>{
     at(s,...scoop,()=>s.fine(()=>{
       const angle=pouring*.68
@@ -96,10 +183,16 @@ function grind(s,n,f,t){
         for(let i=-9;i<11;i++)s.line(...p(i,-6),...p(i,-6-h*(1-i*i*.008)),i%3?wheat:light)
       }
     }))
+    if(rome)return
     shaft(s,[-15,-16],hand,iron,steel)
     rivet(s,-15,-16)
   })
-  s.fine(()=>{
+  if(rome)s.fine(()=>{
+    if(t>.13&&t<.43)for(let i=0;i<14;i++){
+      const u=(t*14+i/14)%1
+      s.rect(-20+i%4+round(9*u),-83+round(6*u*u),2,2,i%5?wheat:shine)
+    }
+  });else s.fine(()=>{
     if(t>.126&&t<.438)for(let i=0;i<16;i++){
       const u=(t*14+i/16)%1
       s.rect(-21+i%6+round(3*u),-55+round(9*u),2,2,i%5?wheat:shine)
@@ -116,14 +209,25 @@ function grind(s,n,f,t){
   const knot=ease(.722,.76,t)-ease(.8,.844,t)
   const step=round(5*(inbound+outbound))
   const bounce=sin(step*tau/4)*Math.sin(travel*Math.PI)
-  const sack=[32-21*travel+24*turn, -12+10*travel-9*lift*travel+bounce+2*sin(turn*Math.PI)]
+  // Away from the path of the donkey until its round is over.
+  const reach=rome?ease(rounds[1]-.03,.745,t)-ease(.785,.82,t):0
+  const sack=[32-21*travel+24*turn+(rome?6*travel*(1-lift)*(1-reach):0), -12+10*travel-9*lift*travel+bounce+2*sin(turn*Math.PI)-3*reach]
   const feet=[44-20*travel,3+travel]
   const grip=[sack[0]+(5-3*knot)*(1-2*turn),sack[1]-4]
   const support=[sack[0]-(1-2*turn)+2*knot,sack[1]-5-2*knot]
   actor(s,n,12,step,feet,{near:grip,far:support,left:turn<.5,grips:2,step:travel>0&&travel<1,
     dip:travel*(1-lift)*6+1,nod:1+2*knot,lean:3+2*travel},()=>{
-    bag(s,...sack,t)
-    if(t>=.269&&t<.732)s.fine(()=>{
+    bag(s,...sack,t,rome)
+    if(rome){
+      if(t>.735&&t<.79)s.fine(()=>{
+        // From the tray of the ring down a short board into the sack.
+        s.poly([[10,-36],[16,-40],[27,-31],[21,-27]],wood,ink);s.line(12,-36,22,-29,sun)
+        for(let i=0;i<18;i++){
+          const u=(t*20+i/18)%1
+          s.rect(round(23+u*3)+i%4-2,-29+round(u*u*12),2,2,i%4?meal:sand)
+        }
+      })
+    }else if(t>=.269&&t<.732)s.fine(()=>{
       for(let i=0;i<23;i++){
         const u=(t*13+i/23)%1
         const x=round(18+u*5)+i%4-2
@@ -134,4 +238,5 @@ function grind(s,n,f,t){
   })
 }
 
-sheet('grinding',144,grind)
+// The filled runner and the ears of the donkey behind it need more height.
+sheet('grinding',144,grind,null,false,16)

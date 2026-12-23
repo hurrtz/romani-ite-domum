@@ -321,7 +321,7 @@ static func collect(on, items: Array) -> void:
 			if Ferries.worker(on,items,p,crew(s,p)):continue
 		var loc:=locate(s,p,alpha)
 		if not on.visible_area.has_point(loc): continue
-		var cycle:=Way.CYCLE if animal else Way.cycle(character(p))
+		var cycle:=Pack.cycle(false) if animal else Way.cycle(character(p))
 		var facing: int=p.id%2
 		var beat:=floori((s.tick+alpha)*.32+p.id)%8
 		var walking: bool=not p.path.is_empty()
@@ -343,9 +343,9 @@ static func collect(on, items: Array) -> void:
 				stride=point(s,p,minf(u+1.,p.path.size()-1.))-point(s,p,maxf(u-1.,0.))
 				beat=-1
 			else:
-				beat=floori(u*8.)%8 if animal else Way.beat(p.path,u,false,cycle)
+				beat=Way.beat(p.path,u,false,cycle)
 			var behind:bool=(animal or p.get("duty")=="flag") and Way.inside(p.path,u,Way.rooms(s,p.path))
-			facing=Pen.Face.diagonal(stride) if animal else Brigade.facing(stride)
+			facing=Pack.view(stride) if animal else Brigade.facing(stride)
 			for i in [0,-1]:
 				var end: int=p.path[i]
 				var d:=u if i==0 else remaining
@@ -376,12 +376,12 @@ static func collect(on, items: Array) -> void:
 			continue
 		var stepping:=drift.length_squared()>1.
 		if stepping:
-			facing=Pen.Face.diagonal(drift) if animal else Brigade.facing(drift)
+			facing=Pack.view(drift) if animal else Brigade.facing(drift)
 			beat=floori((s.tick+alpha)*2.)%8
 		if animal or p.get("duty")=="flag":
 			var delta:Vector2=on.motion.get(key_id,Vector2.ZERO)
 			if delta.length_squared()>.000001:
-				facing=Pen.Face.diagonal(delta) if animal else Brigade.facing(delta)
+				facing=Pack.view(delta) if animal else Brigade.facing(delta)
 				if not walking and not stepping:
 					stepping=true
 					beat=floori((s.tick+alpha)*2.)%8
@@ -418,9 +418,12 @@ static func draw(on, item: Array) -> void:
 	if beat<0:
 		beat=floori((s.tick+on.fraction)*.32+p.id)%8
 	if Residents.is_mule(p):
-		Pen.mover(on,Pen.MULES,dir+4*int(p.tack),beat+8*int(not walking),loc,.84)
+		var row:=dir+4*int(p.tack)
+		var gait:=beat if walking else Pack.rest(s.tick+on.fraction+p.id)
+		Pen.mover(on,Pen.MULES,row,gait,loc,Pack.GROWN)
+		var saddle:Vector2=Pack.anchor(loc,{"scale":Pack.GROWN},Pack.KNOT.SADDLE[24*row+gait],on)
 		for i in p.get("rescued",[]).size():
-			Pen.parcel(on,p.rescued[i],loc+Vector2(-6+12*i,-14))
+			Pen.parcel(on,p.rescued[i],saddle+Vector2(-3+6*i,-3))
 		return
 	var model:=character(p)
 	if p.duty=="field" and p.phase=="ready":walking=s.patrols[p.site].phase!="work"

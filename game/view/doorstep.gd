@@ -118,7 +118,7 @@ static func lead(on,motion:Dictionary) -> void:
 			beat=posmod(floori(motion.down*16.),8)
 	var dir:=Pen.Face.of(v)
 	var step:=posmod(floori(span*motion.walk*8./Way.cycle(motion.role)),8) if motion.walking else 0
-	var rig:=Pack.rig(s,0,Pack.turn(v),0,beat if motion.walking or motion.down>0. else 8,1,true,false)
+	var rig:=Pack.rig(s,0,Pack.view(v),0,beat if motion.walking or motion.down>0. else 8,1,true,false)
 	rig.sheet=Pen.sheet(s.culture,motion.role)
 	rig.id=Pen.body(motion.role,dir,Pen.Pose.LADEN,step)
 	rig.hand=Pen.palm(s.culture,motion.role,dir,step)

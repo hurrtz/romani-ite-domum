@@ -158,7 +158,8 @@ func _init() -> void:
 		assert(paused.PER_BANK==preload("craft.gd").YARDS[kind].PER_BANK)
 		check_sheet(paused,Vector2(128,72),Vector2(64,53))
 	for sheet in inn.YARDS.values()+[inn.ARCHERY,preload("construction.gd").WORKERS]:
-		var clearance:=18 if sheet==inn.YARDS.well else 0
+		# The windlass of the well and the donkey behind the mill stand taller.
+		var clearance:int={inn.YARDS.well:18,inn.YARDS.mill:16}.get(sheet,0)
 		check_sheet(sheet,Vector2(128,72+clearance),Vector2(64,53+clearance))
 	check_sheet(preload("tracker.gd").FLIGHT,Vector2(28,16),Vector2(20,8))
 	for sheet in [preload("bench.gd").STATIONS,preload("tracker.gd").HANDS,
@@ -168,14 +169,17 @@ func _init() -> void:
 	for good in preload("../core/catalog.gd").GOODS:
 		assert(Pen.ITEMS.count(good)==1,good)
 	assert(Pen.FLAGS.get_size()==Vector2(96*8,96*Pen.HOUSES.size()))
-	assert(Pen.MULES.get_size()==Vector2(128*24,112*8))
+	assert(Pen.MULES.get_size()==Vector2(128*24,112*16))
 	var tether = preload("../art/tether.gd")
 	for points in [tether.RING,tether.MUZZLE]:
-		assert(points.size()==24*8)
+		assert(points.size()==24*16)
 		for index in points.size():
 			var left: bool = floori(index/24.0)%2==1
-			assert((points[index].x<0)==left)
+			# Coming or going, the head is in the middle.
+			if floori(index/24.0) in [10,11,14,15]:assert(absf(points[index].x)<5.)
+			else:assert((points[index].x<0)==left)
 			assert(points[index].y<0 and Rect2(-31,-44,62,54).has_point(points[index]))
+	assert(tether.SADDLE.size()==24*16 and tether.SADDLE.all(func(p):return absf(p.x)<6. and p.y<-20. and p.y>-36.))
 	check_sheet(preload("pack.gd").DRIVERS,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("breaks.gd").PEOPLE,Vector2(48,52),Vector2(24,44))
 	check_sheet(preload("porches.gd").PEOPLE,Vector2(64,56),Vector2(32,46))

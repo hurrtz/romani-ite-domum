@@ -7,6 +7,14 @@ const G = preload("../core/grid.gd")
 const Pen = preload("brush.gd")
 const Workshop = preload("workshop.gd")
 const ANIMALS = preload("../art/animals.png")
+# Rows of the sheet, see artwork/pasture.mjs. A sheep has the same three
+# in its fleece and shorn.
+enum Row { WALK=0, GRAZE=2, PECK=4, BIRD=6, BUTTERFLY=7, STRUT=10, BROWN=16, LIFT=17, BROWN_LIFT=19 }
+# A bird by the way it flies (heading.gd).
+const FLIGHT := [12,12,14,14,6,6,13,15]
+const Face = preload("heading.gd")
+# An animal moves in real seconds, three to one of the island's clock.
+const REAL := preload("../core/calendar.gd").REAL_SECONDS
 const FURROWS = preload("../art/furrows.png")
 const INK := Color("422539")
 const WOOL := Color("fff4db")
@@ -56,13 +64,42 @@ static func clock(town, cell: int, alpha: float) -> float:
 	var b: Dictionary = town.s.sites[cell]
 	return b.progress+(alpha*town.STEP*town.rate(b.kind) if town.producing(cell) else 0)
 
+# A hen scratches about in one place, trots a few steps and pecks again.
+const PATCH := [Vector2(-5,-1),Vector2(4,1),Vector2(1,-2),Vector2(6,0),Vector2(-2,2)]
+const STEPS := 1.1 # seconds on the way, out of
+const PAUSE := 6.4 # seconds from one place to the next
+const HEN := .95
+# On the ground before the walls, whichever way the house faces.
+const HENS := [Vector2(-28,24),Vector2(3,31)]
 static func collect(on,objects: Array,cell: int, beds: Array) -> void:
 	var barn := Lens.pos(cell)
 	for i in 2:
-		var point := barn+Vector2(-20+i*19+5*sin(on.elapsed*.78+i),13+i*5+cos(on.elapsed*1.1))
-		objects.append([point.y,"hen",point,i])
+		var t:float=on.elapsed*REAL+i*3.7+posmod(cell,11)
+		var leg:=floori(t/PAUSE)
+		var since:=fmod(t,PAUSE)
+		var from:Vector2=PATCH[posmod(leg+i,PATCH.size())]
+		var to:Vector2=PATCH[posmod(leg+i+1,PATCH.size())]
+		var way:=clampf(since/STEPS,0.,1.)
+		var point: Vector2 = barn+HENS[i]+from.lerp(to,way)
+		var pose := {"row":Row.STRUT+i,"frame":int(from.distance_to(to)*way*1.5)%8,"left":to.x<from.x}
+		if way>=1.:
+			var beat:=int((since-STEPS)*7.)%19
+			pose.row=Row.PECK+i
+			pose.frame=beat if beat<8 else 0
+		objects.append([point.y,"hen",point,pose])
 
+# The head is down most of the time. Now and then a sheep looks up.
+static func graze(on, row: int, lift: int, seed_value: float, p: Vector2, scale: float, left := false) -> void:
+	var t:=fmod(on.elapsed*REAL+seed_value,13.)
+	var up:=smoothstep(0.,.8,t-9.)-smoothstep(0.,.8,t-12.)
+	if up>0.:animal(on,lift,roundi(7*(1.-up)),p,scale,left)
+	else:
+		var beat:=int(t*4.)%14
+		animal(on,row,beat if beat<8 else 14-beat,p,scale,left)
+
+const SHEEP := .76
 # The fold is as small as its shepherd: one plane about its middle (frames.gd).
+# The flock grazes on the ground before the fence.
 static func flock(on, cell: int, p: Vector2) -> void:
 	Pen.Frames.small(on,p)
 	_flock(on,cell,p)
@@ -82,19 +119,22 @@ static func _flock(on, cell: int, p: Vector2) -> void:
 	# Graze in place. Only the sheep at the shears walks in and out.
 	var approach_sheep:=smoothstep(.01,.22,phase)-smoothstep(.84,.99,phase)
 	var moving:=approach_sheep>0. and approach_sheep<1.
-	var patient:=p+Vector2(26-12*approach_sheep,15)
-	var f:=roundi(approach_sheep*8.)%8 if moving else int(on.elapsed*2)%8
-	animal(on,2,int(on.elapsed*2+5)%8,p+Vector2(-19,12),.76,true)
-	animal(on,2,int(on.elapsed*1.6)%8,p+Vector2(4,8),.64)
+	var patient:=p+Vector2(30-12*approach_sheep,60)
+	var f:=roundi(approach_sheep*8.)%8 if moving else 0
+	graze(on,Row.GRAZE,Row.LIFT,cell,p+Vector2(-46,59),.68,true)
+	graze(on,Row.BROWN,Row.BROWN_LIFT,cell+6.,p+Vector2(-24,54),.62)
 	if not away and sim.Assignments.ready(b) and (b.progress>0 or sim.producing(cell)):
-		var place := p+Vector2(-3,21)
+		var place := p+Vector2(1,66)
 		var approach := smoothstep(0,.27,phase)
-		var worker := (p+Vector2(-9,8)).lerp(place,approach)
+		var worker := (p+Vector2(-2,50)).lerp(place,approach)
 		var cutting := phase>.27 and phase<=.76
 		Workshop.hand(on,4,worker,Pen.Pose.STIR if cutting else Pen.Pose.WALK,t)
-	animal(on,(0 if moving else 2)+int(phase>.62),f,patient,.96,phase<.22 and moving)
+	# It keeps still for the shears.
+	var shorn:=int(phase>.62)
+	if approach_sheep>=1. or moving:animal(on,(Row.WALK if moving else Row.LIFT)+shorn,f,patient,SHEEP,phase<.22 and moving)
+	else:graze(on,Row.GRAZE+shorn,Row.LIFT+shorn,cell+3.,patient,SHEEP)
 	if not away and sim.Assignments.ready(b) and phase>.27 and phase<.76:
-		var grip := patient+Vector2(-7+3*sin(t*6),-10)
+		var grip := patient+Vector2(-7+3*sin(t*6),-13)
 		var span := 2+sin(t*12)
 		for side in [-1,1]:
 			var end := grip+Vector2(6,span*side)
@@ -104,4 +144,4 @@ static func _flock(on, cell: int, p: Vector2) -> void:
 			var age := fmod(t*2+i*.166,1.0)
 			on.draw_circle(grip+Vector2(age*8,9*age-9*sin(PI*age)),1.6,Color(WOOL,1.0-age))
 	if phase>.47 and phase<.8:
-		Pen.parcel(on,"wool",p+Vector2(9,24))
+		Pen.parcel(on,"wool",p+Vector2(13,69))

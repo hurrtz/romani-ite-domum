@@ -1,0 +1,710 @@
+{
+  "generator": "PixelLab",
+  "date": "2026-12-23",
+  "note": "Each picture is one job as it was delivered, its frames side by side at native pixels. The first frame of a clip is the picture it was made from. artwork/herd.mjs cuts and places them.",
+  "animals": {
+    "stag": {
+      "job": "9fa44c1c-16e0-428e-9cdc-43aa072d7c16",
+      "seed": 98001,
+      "character": "c3aaa377-301f-48f0-ab2b-fc59aba25ec4",
+      "method": "create_image_pro_flash, seen from the front; the sample stag gives the side view; rotated from the front picture by create_character v3 (quadruped)"
+    },
+    "hind": {
+      "job": "2570074c-2af7-46e3-8500-12a9aa708577",
+      "seed": 98002,
+      "character": "86f695b1-2bf4-47c7-8706-47f5f984af3f",
+      "method": "create_image_pro_flash, seen from the front, in the manner of the sample stag; rotated from the front picture by create_character v3 (quadruped)"
+    },
+    "hare": {
+      "job": "1407dccd-6456-4b12-9af1-052750a54d42",
+      "seed": 98007,
+      "character": "2d222068-6b0a-4497-8fa8-10701fd04f63",
+      "method": "create_image_pro_flash, seen from the front, in the manner of the sample stag; rotated from the front picture by create_character v3 (quadruped)"
+    },
+    "sheep": {
+      "job": "2fda96b5-3d12-49e1-b95b-9d5b1e5b96a4",
+      "seed": 98004,
+      "character": "5d64f2ea-eb22-4bfc-876f-87f795fdf185",
+      "method": "create_image_pro_flash, seen from the front, in the manner of the sample stag; rotated from the front picture by create_character v3 (quadruped)"
+    },
+    "shorn": {
+      "job": "132cdbc9-48ea-47e8-b5e8-4753c1bbe177",
+      "seed": 98153,
+      "method": "edit_image_pro_flash of the sheep in side view: the wool is off"
+    },
+    "donkey": {
+      "job": "96aa140d-068b-498c-afed-8de10002646e",
+      "seed": 98022,
+      "character": "db1cd49f-15cd-497d-9f3d-b4ea52604e56",
+      "method": "create_image_pro_flash, the side view first (job 0a5d5213-6479-44eb-b830-c184934b5901, seed 98021), then the front in its manner; rotated from the front picture by create_character v3 (quadruped)"
+    },
+    "hen": {
+      "job": "2dea29ff-4cb7-438c-beca-9d2741597bf5",
+      "seed": 98016,
+      "method": "create_image_pro_flash, side view, padded to 68 by 52"
+    },
+    "gull": {
+      "job": "1cb38b08-740e-4cdb-85bd-2cd95ec5f6b2",
+      "seed": 98017,
+      "object": "b27b0c45-11b9-415a-ab98-80ff7aa5c2e8",
+      "method": "create_object_pro_flash in eight directions, spread wings seen from above"
+    },
+    "cow-white": {
+      "job": "2916c1f4-5fe5-42c8-aba3-ccc6aafcb4b9",
+      "seed": 98011,
+      "method": "create_image_pro_flash, side view: Roman grey-white draught cow"
+    },
+    "cow-zebu": {
+      "job": "730cfab1-8611-4043-95e6-daf6bdaa49cf",
+      "seed": 98012,
+      "method": "create_image_pro_flash, side view: red zebu"
+    },
+    "cow-shaggy": {
+      "job": "ddb7e735-1bc5-48c9-9424-82aec8b0c2ed",
+      "seed": 98013,
+      "method": "create_image_pro_flash, side view: shaggy dun cow"
+    },
+    "cow-golden": {
+      "job": "299016e9-b19d-442c-a7f3-db20790da95d",
+      "seed": 98014,
+      "method": "create_image_pro_flash, side view: golden cow"
+    },
+    "cow-black": {
+      "job": "27dd1382-0717-422d-9dd8-652b59811c27",
+      "seed": 98015,
+      "method": "create_image_pro_flash, side view: small black shorthorn"
+    }
+  },
+  "clips": {
+    "stag-east": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "c99a92be-5bb3-41c0-94b4-4686b3248c27",
+      "seed": 98111,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "the owner’s sample stag, job 4a2ad8e5-9bdc-4961-af4a-bf16327bd2a1, seed 97021"
+    },
+    "stag-south-east": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "f5dd9737-6aae-4098-95a9-924a6b5b8834",
+      "seed": 98112,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "stag"
+    },
+    "stag-north-east": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "c8d8b8c9-206a-4e7e-a694-8fd81150ddc6",
+      "seed": 98113,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "stag"
+    },
+    "stag-south": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "db52f5a8-cec2-44cd-8573-4dbe8551307f",
+      "seed": 98114,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "stag"
+    },
+    "stag-north": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "4d64d4b0-e5a8-44f5-b952-f3c072800444",
+      "seed": 98115,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "stag"
+    },
+    "stag-graze": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "abe0aa04-771f-4b50-ae07-8aee0e57631a",
+      "seed": 98131,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to the ground, nibbling, hooves planted",
+      "of": "stag"
+    },
+    "stag-alert": {
+      "width": 128,
+      "height": 128,
+      "frames": 17,
+      "job": "3f834345-9c10-498c-86a4-440e08367062",
+      "seed": 98132,
+      "method": "animate_image_pixminimax",
+      "motion": "stands, ears turn, looks round, ends on the first picture",
+      "of": "stag"
+    },
+    "stag-fall": {
+      "width": 128,
+      "height": 128,
+      "frames": 9,
+      "job": "0418af83-bf37-45ee-9469-693da3b36a39",
+      "seed": 98133,
+      "method": "animate_image_pixminimax",
+      "motion": "sinks to its knees and rolls onto its side",
+      "of": "stag"
+    },
+    "hind-east": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "608c4554-8708-4f7b-89f1-f74753309c2d",
+      "seed": 98101,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "hind"
+    },
+    "hind-south-east": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "b3f497dc-ba49-4717-8241-1e75e10958c9",
+      "seed": 98122,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "hind"
+    },
+    "hind-north-east": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "db1bd6b6-c323-446d-a613-d7883d97c837",
+      "seed": 98123,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "hind"
+    },
+    "hind-south": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "86696283-18df-411c-91eb-584a8981a4da",
+      "seed": 98124,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "hind"
+    },
+    "hind-north": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "9c28c62c-c94d-4e91-bfb8-8a1740565f68",
+      "seed": 98125,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "hind"
+    },
+    "hind-graze": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "20eee280-8bbd-48b4-94f7-29c42e611b65",
+      "seed": 98134,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to the ground, nibbling, hooves planted",
+      "of": "hind"
+    },
+    "hind-alert": {
+      "width": 128,
+      "height": 112,
+      "frames": 17,
+      "job": "3baa217e-0112-411d-b72d-45eaaf216cd1",
+      "seed": 98135,
+      "method": "animate_image_pixminimax",
+      "motion": "stands, ears turn, looks round, ends on the first picture",
+      "of": "hind"
+    },
+    "hind-fall": {
+      "width": 128,
+      "height": 112,
+      "frames": 9,
+      "job": "ddd66bc2-c380-4b6e-b227-6a51c4e960a3",
+      "seed": 98136,
+      "method": "animate_image_pixminimax",
+      "motion": "sinks to its knees and rolls onto its side",
+      "of": "hind"
+    },
+    "hare-east": {
+      "width": 64,
+      "height": 48,
+      "frames": 17,
+      "job": "71f8fece-3480-4093-be06-54c3482dd5ef",
+      "seed": 98141,
+      "method": "animate_image_pixminimax",
+      "motion": "bounding hops on the spot",
+      "of": "hare"
+    },
+    "hare-south-east": {
+      "width": 64,
+      "height": 48,
+      "frames": 17,
+      "job": "84d9426d-72a2-4b05-82fb-89c822451b43",
+      "seed": 98142,
+      "method": "animate_image_pixminimax",
+      "motion": "bounding hops on the spot",
+      "of": "hare"
+    },
+    "hare-north-east": {
+      "width": 64,
+      "height": 48,
+      "frames": 17,
+      "job": "0025693c-a996-46c4-9855-cfd5b6decdd0",
+      "seed": 98143,
+      "method": "animate_image_pixminimax",
+      "motion": "bounding hops on the spot",
+      "of": "hare"
+    },
+    "hare-south": {
+      "width": 68,
+      "height": 52,
+      "frames": 17,
+      "job": "3c165cab-bc2e-4872-ba82-b9f312b929e3",
+      "seed": 98144,
+      "method": "animate_image_pixminimax",
+      "motion": "bounding hops on the spot",
+      "of": "hare"
+    },
+    "hare-north": {
+      "width": 68,
+      "height": 52,
+      "frames": 17,
+      "job": "825f35fd-8f0e-44d8-8f1b-c16606651c11",
+      "seed": 98145,
+      "method": "animate_image_pixminimax",
+      "motion": "bounding hops on the spot",
+      "of": "hare"
+    },
+    "hare-graze": {
+      "width": 64,
+      "height": 48,
+      "frames": 13,
+      "job": "b6275044-3614-4e2a-8a3f-832e5d09f5a7",
+      "seed": 98146,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to the ground, nibbling, hooves planted",
+      "of": "hare"
+    },
+    "hare-alert": {
+      "width": 64,
+      "height": 48,
+      "frames": 17,
+      "job": "82f25132-f9f0-4f20-9a5f-8e04397871b7",
+      "seed": 98147,
+      "method": "animate_image_pixminimax",
+      "motion": "stands, ears turn, looks round, ends on the first picture",
+      "of": "hare"
+    },
+    "hare-fall": {
+      "width": 64,
+      "height": 48,
+      "frames": 9,
+      "job": "dc768646-3747-46c1-a714-0c26899b22e2",
+      "seed": 98148,
+      "method": "animate_image_pixminimax",
+      "motion": "sinks to its knees and rolls onto its side",
+      "of": "hare"
+    },
+    "sheep-walk": {
+      "width": 88,
+      "height": 72,
+      "frames": 17,
+      "job": "eca603cd-78a5-4ada-b126-6e403097c158",
+      "seed": 98151,
+      "method": "animate_image_pixminimax",
+      "motion": "walk on the spot",
+      "of": "sheep"
+    },
+    "sheep-graze": {
+      "width": 88,
+      "height": 72,
+      "frames": 17,
+      "job": "2eea0095-65c2-45b3-a557-e03702085584",
+      "seed": 98152,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to the ground, nibbling, hooves planted",
+      "of": "sheep"
+    },
+    "shorn-walk": {
+      "width": 88,
+      "height": 72,
+      "frames": 17,
+      "job": "c06c270e-fb15-4df1-89df-b115a48f786f",
+      "seed": 98155,
+      "method": "animate_image_pixminimax",
+      "motion": "walk on the spot",
+      "of": "shorn"
+    },
+    "shorn-graze": {
+      "width": 88,
+      "height": 72,
+      "frames": 17,
+      "job": "8f712dff-459d-4f1d-8c69-c2a2b371beac",
+      "seed": 98156,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to the ground, nibbling, hooves planted",
+      "of": "shorn"
+    },
+    "hen-walk": {
+      "width": 68,
+      "height": 52,
+      "frames": 13,
+      "job": "acc67aa8-26b4-4c6f-8edf-31391e825d7d",
+      "seed": 98171,
+      "method": "animate_image_pixminimax",
+      "motion": "quick short steps, head bobbing",
+      "of": "hen"
+    },
+    "hen-peck": {
+      "width": 68,
+      "height": 52,
+      "frames": 13,
+      "job": "066e0b45-5c21-493d-a25e-20879196d65b",
+      "seed": 98172,
+      "method": "animate_image_pixminimax",
+      "motion": "pecks at the ground twice",
+      "of": "hen"
+    },
+    "gull-south": {
+      "width": 80,
+      "height": 80,
+      "frames": 9,
+      "job": "fbdc69dd-99ff-4526-b358-fb443754a0ca",
+      "seed": 98181,
+      "method": "animate_image_pixminimax",
+      "motion": "slow strong wing beats",
+      "of": "gull"
+    },
+    "gull-south-east": {
+      "width": 80,
+      "height": 80,
+      "frames": 9,
+      "job": "e6056260-a14f-44fc-991b-d4edf65c529c",
+      "seed": 98182,
+      "method": "animate_image_pixminimax",
+      "motion": "slow strong wing beats",
+      "of": "gull"
+    },
+    "gull-east": {
+      "width": 80,
+      "height": 80,
+      "frames": 9,
+      "job": "9da0fa3b-d969-4e14-ba58-e878eb324db9",
+      "seed": 98183,
+      "method": "animate_image_pixminimax",
+      "motion": "slow strong wing beats",
+      "of": "gull"
+    },
+    "gull-north-east": {
+      "width": 80,
+      "height": 80,
+      "frames": 9,
+      "job": "40b3592c-1308-484a-997e-3d130bcdb055",
+      "seed": 98184,
+      "method": "animate_image_pixminimax",
+      "motion": "slow strong wing beats",
+      "of": "gull"
+    },
+    "gull-north": {
+      "width": 80,
+      "height": 80,
+      "frames": 9,
+      "job": "7ae91bf0-53e2-48ce-b94c-cb7fcf59ae95",
+      "seed": 98185,
+      "method": "animate_image_pixminimax",
+      "motion": "slow strong wing beats",
+      "of": "gull"
+    },
+    "donkey-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "756f7936-fc03-4107-af1d-435687c5329d",
+      "seed": 98211,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "donkey"
+    },
+    "donkey-south-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "b4806567-50cb-4cba-b9d9-888dfa6e8102",
+      "seed": 98212,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "donkey"
+    },
+    "donkey-north-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "cb5a757b-4523-4dd9-8250-60fcb03c8737",
+      "seed": 98213,
+      "method": "animate_image_pixminimax",
+      "motion": "trot on the spot, long strides, closed cycle",
+      "of": "donkey"
+    },
+    "donkey-south": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "a752630c-9490-4510-ac81-cc2d5568901b",
+      "seed": 98194,
+      "method": "animate_image_pixminimax",
+      "motion": "brisk walk on the spot",
+      "of": "donkey"
+    },
+    "donkey-north": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "9e54e7dc-e836-4bdf-8544-a2613595ba13",
+      "seed": 98195,
+      "method": "animate_image_pixminimax",
+      "motion": "brisk walk on the spot",
+      "of": "donkey"
+    },
+    "donkey-rest-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "23ec3466-068c-4cee-9ac8-84e56b916148",
+      "seed": 98197,
+      "method": "animate_image_pixminimax",
+      "motion": "rests, an ear turns, the tail swings",
+      "of": "donkey"
+    },
+    "donkey-rest-south-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "638b4ce8-6e3d-4246-947e-cd167b762845",
+      "seed": 98198,
+      "method": "animate_image_pixminimax",
+      "motion": "rests, an ear turns, the tail swings",
+      "of": "donkey"
+    },
+    "donkey-rest-north-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "cd2eead0-6fcc-4ff8-9dd6-b8f8b99ceeae",
+      "seed": 98199,
+      "method": "animate_image_pixminimax",
+      "motion": "rests, an ear turns, the tail swings",
+      "of": "donkey"
+    },
+    "donkey-rest-south": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "c5c54240-682f-47cc-bef8-73458246edf4",
+      "seed": 98202,
+      "method": "animate_image_pixminimax",
+      "motion": "rests, an ear turns",
+      "of": "donkey"
+    },
+    "donkey-rest-north": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "215e0c48-a020-487d-9648-5baff8bd8d4e",
+      "seed": 98203,
+      "method": "animate_image_pixminimax",
+      "motion": "rests, an ear turns, the tail swings",
+      "of": "donkey"
+    },
+    "donkey-feed-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 17,
+      "job": "80e4d6b6-b5f6-48b2-8e9b-9fec092a23f3",
+      "seed": 98196,
+      "method": "animate_image_pixminimax",
+      "motion": "head down to knee height, chewing",
+      "of": "donkey"
+    },
+    "donkey-greet-south-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "d7535380-33e0-4e6a-9c59-a69241cd951f",
+      "seed": 98200,
+      "method": "animate_image_pixminimax",
+      "motion": "stretches the neck to a hand and back",
+      "of": "donkey"
+    },
+    "donkey-greet-north-east": {
+      "width": 104,
+      "height": 96,
+      "frames": 9,
+      "job": "b62564b3-10db-4fbc-a858-1f4fc34be196",
+      "seed": 98201,
+      "method": "animate_image_pixminimax",
+      "motion": "stretches the neck to a hand and back",
+      "of": "donkey"
+    },
+    "saddle-south": {
+      "width": 104,
+      "height": 88,
+      "frames": 1,
+      "job": "cec0a821-1e54-40f6-adef-f3e216af7656",
+      "seed": 98224,
+      "method": "edit_image_pro_flash",
+      "change": "the standing donkey with a quilted blanket, a pack saddle and a girth; the generator takes only what was added",
+      "of": "donkey"
+    },
+    "saddle-south-east": {
+      "width": 104,
+      "height": 88,
+      "frames": 1,
+      "job": "4f79fd21-4bb3-48fa-bfbb-2c4f1bf005bc",
+      "seed": 98222,
+      "method": "edit_image_pro_flash",
+      "change": "the standing donkey with a quilted blanket, a pack saddle and a girth; the generator takes only what was added",
+      "of": "donkey"
+    },
+    "saddle-east": {
+      "width": 104,
+      "height": 88,
+      "frames": 1,
+      "job": "94536f42-be42-4652-be84-73308f61576e",
+      "seed": 98221,
+      "method": "edit_image_pro_flash",
+      "change": "the standing donkey with a quilted blanket, a pack saddle and a girth; the generator takes only what was added",
+      "of": "donkey"
+    },
+    "saddle-north-east": {
+      "width": 104,
+      "height": 88,
+      "frames": 1,
+      "job": "80f4c383-b199-49d0-883b-f90f866c43f3",
+      "seed": 98223,
+      "method": "edit_image_pro_flash",
+      "change": "the standing donkey with a quilted blanket, a pack saddle and a girth; the generator takes only what was added",
+      "of": "donkey"
+    },
+    "saddle-north": {
+      "width": 104,
+      "height": 88,
+      "frames": 1,
+      "job": "4710cc26-e4d9-4fa8-b6ac-0ce421066eb6",
+      "seed": 98225,
+      "method": "edit_image_pro_flash",
+      "change": "the standing donkey with a quilted blanket, a pack saddle and a girth; the generator takes only what was added",
+      "of": "donkey"
+    },
+    "cow-white-feed": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "e224e59b-20a3-4498-9eab-7e6df2a40871",
+      "seed": 98161,
+      "method": "animate_image_pixminimax",
+      "motion": "lowers its head to a trough and chews",
+      "of": "cow-white"
+    },
+    "cow-white-idle": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "58b914f8-7fa1-41b8-a6b7-ab8c0bed794f",
+      "seed": 98162,
+      "method": "animate_image_pixminimax",
+      "motion": "chews the cud, the tail swings, ends on the first picture",
+      "of": "cow-white"
+    },
+    "cow-zebu-feed": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "09a86d78-68d1-4915-94e6-093537b7dfd1",
+      "seed": 98173,
+      "method": "animate_image_pixminimax",
+      "motion": "lowers its head to a trough and chews",
+      "of": "cow-zebu"
+    },
+    "cow-zebu-idle": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "448019b8-fc44-405c-af22-8b02a0354aee",
+      "seed": 98164,
+      "method": "animate_image_pixminimax",
+      "motion": "chews the cud, the tail swings, ends on the first picture",
+      "of": "cow-zebu"
+    },
+    "cow-shaggy-feed": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "62a038db-da63-4d7f-9518-782465bffcc5",
+      "seed": 98165,
+      "method": "animate_image_pixminimax",
+      "motion": "lowers its head to a trough and chews",
+      "of": "cow-shaggy"
+    },
+    "cow-shaggy-idle": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "d27e213a-9c1b-41bf-af3b-6fb07850b0f2",
+      "seed": 98166,
+      "method": "animate_image_pixminimax",
+      "motion": "chews the cud, the tail swings, ends on the first picture",
+      "of": "cow-shaggy"
+    },
+    "cow-golden-feed": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "138a35fb-1112-40ee-a18b-51e790c3cbc4",
+      "seed": 98167,
+      "method": "animate_image_pixminimax",
+      "motion": "lowers its head to a trough and chews",
+      "of": "cow-golden"
+    },
+    "cow-golden-idle": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "5f72ceaa-92ff-497e-994d-083517e96acc",
+      "seed": 98168,
+      "method": "animate_image_pixminimax",
+      "motion": "chews the cud, the tail swings, ends on the first picture",
+      "of": "cow-golden"
+    },
+    "cow-black-feed": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "9611dab9-7067-41da-8fdf-e49b87975bd2",
+      "seed": 98169,
+      "method": "animate_image_pixminimax",
+      "motion": "lowers its head to a trough and chews",
+      "of": "cow-black"
+    },
+    "cow-black-idle": {
+      "width": 128,
+      "height": 96,
+      "frames": 17,
+      "job": "50c18bbc-d49d-471a-8d60-e61e1361c927",
+      "seed": 98170,
+      "method": "animate_image_pixminimax",
+      "motion": "chews the cud, the tail swings, ends on the first picture",
+      "of": "cow-black"
+    }
+  }
+}

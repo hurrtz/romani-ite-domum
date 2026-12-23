@@ -123,24 +123,33 @@ static func basket(on: CanvasItem, good: String, saddle: Vector2, shift:Vector3)
 				on.draw_line(knot,end,Color("daa768"),1.)
 	parcel(on,good,point)
 
-# The pack sits behind the animal’s neck and bridle.
+# How far below the top of the saddle a load is held by its slings.
+const LOAD := 7.
+# Two of them lie side by side on it, this far from the middle.
+const SPREAD := 2.5
+# The pack sits behind the animal’s neck and bridle. Coming towards the
+# viewer it is behind the whole head, going away it hides the neck.
 static func bridle(on: CanvasItem, foot: Vector2, rig: Dictionary) -> void:
 	var size:=Vector2(128,112)
 	var offset:=Vector2(76 if rig.row%2==0 else 0,0)
 	var crop:=Vector2(52,65)
+	if rig.row in [11,15]:return
+	if rig.row in [10,14]:
+		offset.x=48
+		crop=Vector2(32,58)
 	var unit:float=.5*rig.scale*Pen.Frames.scale(on)
 	var point:Vector2=(foot-Vector2(64,90)*unit).round()+offset*unit
 	var cell:=Vector2(rig.frame,rig.row)
 	on.draw_texture_rect_region(Pen.MULES,Rect2(point,crop*unit),Rect2(cell*size+offset,crop))
 
-static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, v: Vector2, step: int, alpha:=-1., animal_index:=0) -> void:
-	var saddle:=point+Vector2(-9*signf(v.x),-18-roundf(sin(step*PI*.5)))*Pen.Frames.scale(on)
+static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dictionary, rig: Dictionary, alpha:=-1., animal_index:=0) -> void:
+	var saddle:Vector2=point+Vector2(0,LOAD)*rig.scale*Pen.Frames.scale(on)
 	var load:=Haul.outside(s,person,false,animal_index)
 	var extra:=Haul.outside(s,person,true,animal_index)
 	if extra:
 		var shift:=transfer(s,person,alpha,true,animal_index) if alpha>=0 else Vector3.ZERO
-		basket(on,extra,saddle+Vector2(0,-11),shift)
-	if load:basket(on,load,saddle,transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
+		basket(on,extra,saddle+Vector2(-SPREAD,-7),shift)
+	if load:basket(on,load,saddle+Vector2(SPREAD,-5),transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
 
 # Somebody in the dress of a trade brings a good to the flag in both arms,
 # as a carrier does. Steps 8 to 11 set it down on its place: x and y, and how

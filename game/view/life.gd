@@ -370,7 +370,7 @@ func _draw() -> void:
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
 				objects.append([p.y+(130 if focus==cell else 20),"workshop",p,cell])
 			if site.ready and site.kind=="fold":
-				objects.append([p.y+23,"flock",p,cell])
+				objects.append([p.y+37,"flock",p,cell])
 	for cell in channels:
 		var site: Dictionary = model.s.sites[cell]
 		if not site.ready or site.closing:
@@ -447,7 +447,7 @@ func _draw() -> void:
 				var foot:=follow(-1-animal.id,stance.train[i],pace)
 				var axis:=heading(-1-animal.id,stance.directions[i])
 				var gait:int=posmod(pose.frame+3*(i+1),8) if person.velocity else pose.frame
-				var tack:=Pack.rig(model.s,animal.id,Pack.turn(axis),0,gait,1,false,animal.tack)
+				var tack:=Pack.rig(model.s,animal.id,Pack.view(axis),0,gait,1,false,animal.tack)
 				tack.animal_index=i+1
 				objects.append([foot.y,"mule",foot,person,axis,tack])
 			if not hands:
@@ -581,7 +581,7 @@ func _draw() -> void:
 				staff.cell=obj[3]
 				Husbandry.flock(self,obj[3],obj[2])
 				staff.cell=-1
-			"hen": Husbandry.animal(self,4+obj[3],int(elapsed*4+obj[3]*3)%8,obj[2],.83,obj[3]==0)
+			"hen": Husbandry.animal(self,obj[3].row,obj[3].frame,obj[2],Husbandry.HEN,obj[3].left)
 			"ferry":Errands.Ferries.draw(self,obj,elapsed)
 			"boat","skylark":Fleet.draw(self,obj,elapsed)
 			"landmark":
@@ -896,10 +896,12 @@ func draw_wildlife() -> void:
 			var home := Lens.pos(G.at((i*3)%11-5,(i*7)%13-7))
 			var p := home+Vector2(cos(drift)*37+sin(2.1*drift)*7,sin(1.59*drift)*16-15-absf(cos(4*drift))*7)
 			if visible_area.has_point(p) and model.sees(Lens.pick(p)):
-				Husbandry.animal(self,7+i%3,int(elapsed*13+i)%8,Lens.lift(model.s,p),.58)
+				Husbandry.animal(self,Husbandry.Row.BUTTERFLY+i%3,int(elapsed*30+i)%8,Lens.lift(model.s,p),.58)
 	for i in 6:
 		var a := fmod(elapsed * 0.074 + i * 0.29, TAU)
 		var p := Vector2(408 + sin(a) * 217, 115 + cos(a) * 95 + i * 7)
 		if not model.sees(Lens.pick(p)):continue
-		var flap := int(elapsed*6.7+i*2)%8
-		Husbandry.animal(self,6,flap,p,.57 if i%2 else .72,i%2==1)
+		# A few wing beats, then it glides.
+		var beat := int(elapsed*27+i*13)%56
+		var v := Vector2(217*cos(a),-95*sin(a))
+		Husbandry.animal(self,Husbandry.FLIGHT[Husbandry.Face.of(v)],beat%8 if beat<24 else 0,p,.57 if i%2 else .72,v.x<0)

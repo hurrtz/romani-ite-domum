@@ -12,13 +12,28 @@ const Freight = preload("freight.gd")
 const SMALL:=.68
 const GROWN:=.84
 
-# The hoof retreats six atlas pixels per frame at half-size. Turn
-# the horizontal component back into distance along the ground.
+# A round of the trot covers 68 pixels of the sheet, at half-size. It
+# shows eight pictures of it.
 static func cycle(leading:bool) -> float:
-	return 6.*8.*.5*(SMALL if leading else GROWN)*Pen.Frames.SMALL*sqrt(2.)
+	return round_of(SMALL if leading else GROWN)
+
+static func round_of(scale:float) -> float:
+	return 6.*8.*.5*scale*Pen.Frames.SMALL*sqrt(2.)
 
 static func turn(v: Vector2) -> int:
 	return int(v.x<0)+2*int(v.y<0)
+
+# Standing, it breathes, turns its ears and flicks its tail, three
+# pictures a second.
+static func rest(tick:float) -> int:
+	return 8+posmod(floori(tick*.9),8)
+
+# Along a road the animal shows the side it goes by, in eight ways. The
+# rows of the four slanting ones come first on the sheet, those with a
+# harness after them, then right, left, down and up.
+static func view(v: Vector2) -> int:
+	var way:=Pen.Face.of(v)
+	return way if way<4 else way+4
 
 # Only actual neighbours at a post can interact. Telling a resident to
 # move, or calling the animal out, ends the gesture on the same tick.
@@ -36,7 +51,7 @@ static func rig(s: Dictionary,id: int,angle: int,driver: int,gait: int,flip: int
 	var bone:=24*angle+gait
 	return {"row":angle+(4 if harness and not leading else 0),"frame":gait,
 		"scale":SMALL if leading else GROWN,"leading":leading,"flip":flip,
-		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[bone],"nose":KNOT.MUZZLE[bone]}
+		"id":index,"hand":KNOT.HAND[driver],"ring":KNOT.RING[bone],"nose":KNOT.MUZZLE[bone],"saddle":KNOT.SADDLE[bone]}
 
 static func tend(s: Dictionary, person: Dictionary, animal: Dictionary, offset: Vector2, act: int) -> Dictionary:
 	var height:=0 if offset.y>7*Pen.Frames.SMALL else (1 if offset.y>0 else 2)
@@ -47,14 +62,14 @@ static func pose(town,p: Dictionary,v: Vector2,offset: Vector2,alpha: float) -> 
 	var s: Dictionary=town.s
 	var dir:=turn(v)
 	var leading:=Haul.goods(s,p)=="mule"
-	var gait:=Haul.stride(town,p,alpha,cycle(leading))
+	var gait:=Haul.stride(town,p,alpha,cycle(leading)) if p.velocity else rest(town.s.tick+alpha+p.badge)
 	if p.mule and p.staff.is_empty():
-		return rig(s,p.pack,dir,0,gait,1,false,p.get("harness",false))
+		return rig(s,p.pack,view(v),0,gait,1,false,p.get("harness",false))
 	var before:=signf(offset.x)!=signf(v.x)
 	var driver:=64+dir+(0 if before else 4)
 	if p.velocity:
 		driver=dir*8+Haul.stride(town,p,alpha)+(0 if before else 32)
-	var result:=rig(s,p.staff[0],dir,driver,gait,1,leading,p.get("harness",false))
+	var result:=rig(s,p.staff[0],view(v),driver,gait,1,leading,p.get("harness",false))
 	# A mule has its own four hoof cycles. The person leading it faces
 	# along the road, even on a head-on approach to a flag.
 	var facing:=Pen.Face.of(v)
@@ -79,7 +94,7 @@ static func draw_animal(on, foot: Vector2,p: Dictionary,v: Vector2,rig: Dictiona
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,foot,rig.scale)
 	var index:int=rig.get("animal_index",0)
 	if (Haul.outside(on.model.s,p,false,index) or Haul.outside(on.model.s,p,true,index)) and not rig.leading:
-		Freight.panniers(on,on.model.s,foot,p,v,rig.frame,on.fraction,index)
+		Freight.panniers(on,on.model.s,anchor(foot,rig,rig.saddle,on),p,rig,on.fraction,index)
 		Freight.bridle(on,foot,rig)
 
 # Keep the guide, the start of the rein and the wrist covering it
@@ -122,7 +137,7 @@ static func portrait(on,pos: Vector2,p: Dictionary) -> void:
 	Pen.Frames.matrix(on,base)
 	Pen.mover(on,Pen.MULES,rig.row,rig.frame,-offset,rig.scale)
 	if p.loaded and not rig.leading:
-		Freight.panniers(on,on.sim.s,-offset,p,Vector2(-1,.5),rig.frame)
+		Freight.panniers(on,on.sim.s,anchor(-offset,rig,rig.saddle,on),p,rig)
 		Freight.bridle(on,-offset,rig)
 	if p.staff.is_empty():
 		Pen.Frames.transform(on,Vector2.ZERO)

@@ -1,5 +1,5 @@
-import {FaunaGrid,hoof} from './fauna-grid.mjs'
-import {Sheet, palette, pick, rnd, reseed, random, tint} from './pixels.mjs'
+import {clip,contact,dye,footing,gait,stamp} from './herd.mjs'
+import {Sheet, palette, pick, rnd, reseed, random} from './pixels.mjs'
 
 // A cycle begins with furrows, followed by germination, ears and a moving
 // harvest front. Hold the location of every stem across all 64 frames.
@@ -79,150 +79,67 @@ function furrows(s,frame){
 for(let i=0;i<64;i++)furrows(field.frame(i),i)
 field.save('furrows')
 
-const animals=new FaunaGrid(64,64,8,10,[32,46])
-const fleece=palette('372934 57413e 856853 a88460 c0a27d e1c79e f2e1be fff6dc')
-const apricot=palette('492535 672d25 823429 a04c2b b66732 d5893a efad50 ffea92')
-
-function sheep(s,f,sheared,grazing){
-  const turn=f*Math.PI/4
-  const z=grazing?0:round(.6*Math.sin(turn*2))
-  const y=-15+z
-  const neck=grazing?[0,2,6,9,10,9,7,3][f]:0
-  s.ellipse(1,0,14,3,0x152e28,101)
-  for(const side of [-1,1])for(const d of [-1,1]){
-    const x=d*6-side*1.25
-    const phase=(f+(d>0?0:2)+(side>0?0:4))%8
-    const step=grazing?side*d:[3,1.5,0,-1.5,-3,-3,0,3][phase]
-    const lift=grazing?0:[0,0,0,0,0,1,3,2][phase]
-    const toe=x+step,end=side-1-lift,knee=x+d*(d<0?2:lift)+step*.4
-    for(const j of [-1,-.5,0,.5,1]){
-      const tone=Math.abs(j)===1?ink:fleece[side>0?2:1]
-      s.line(x+j,y,knee+j,-6-lift,tone)
-      s.line(knee+j,-6-lift,toe+j,end-1,tone)
-    }
-    s.line(x-.5,y,knee-.5,-6-lift,side>0?fleece[4]:fleece[2])
-    s.dot(knee,-6-lift,fleece[5]);hoof(s,toe,end,side>0)
-  }
-  s.ellipse(0,y+1,10,sheared?5:7,ink)
-  s.ellipse(0,y,9,sheared?4:6,fleece[sheared?3:4])
-  s.ellipse(-1,y-2,8,sheared?3:5,fleece[sheared?5:6])
-  if(!sheared){
-    for(const [x,h,r] of [[-8,3,3],[-3,5,3],[2,5,3],[7,4,3],[-9,-1,4],[-6,-4,4],[-1,-5,4],[4,-4,4],[8,-3,3]]){
-      const shade=h>2?3:5
-      s.ellipse(x,y+h+1,r,r,fleece[shade])
-      s.ellipse(x,y+h,r-1,r-1,fleece[shade+1])
-      s.line(x-1,y+h-1,x+1,y+h-2,fleece[shade+2])
-    }
-    s.ellipse(0,y-1,6,3,fleece[6]);s.line(-4,y-3,-1,y-4,fleece[7])
-    s.line(-1,y-1,2,y-2,fleece[7])
-    // Broken loops follow the fleece over the curved flank.
-    for(let i=0;i<42;i++){
-      const turn=i*2.39996,u=Math.sqrt(i/42)
-      const x=-1+8.8*u*Math.cos(turn),z=5.8*u*Math.sin(turn)
-      const tone=Math.max(2,Math.min(6,round(5.3-z*.28-x*.11)))
-      s.ellipse(x,y+z+.5,1.8,1.6,fleece[tone-1])
-      s.ellipse(x,y+z,1.5,1.5,fleece[tone])
-      s.line(x-1,y+z-.5,x,y+z-1,fleece[tone+1])
-      s.dot(x+.5,y+z,fleece[tone-1])
-    }
-  }else{
-    for(let j=0;j<20;j++){
-      const x=j*7%13-6,v=y-2+(j%4)
-      s.line(x,v,x-.5,v+.5,fleece[j%2?4:6])
-    }
-  }
-  s.ellipse(-10,y-2+z,2,2,fleece[3]);s.ellipse(-11,y-3+z,2,2,fleece[6])
-  const h=y-1+neck,x=11+neck*.23
-  s.poly([[6,y-3],[x+2,h-2],[x+1,h+5],[x-3,h+4],[5,y+4]],fleece[1],ink)
-  s.poly([[8,y-2],[x,h-5],[x+3,h-3],[x+4,h+1],[x+4,h+4],[x+2,h+5],[x-2,h+3],[7,y+3]],0x59423e,ink)
-  s.line(x+2,h-2,x+3,h+2,fleece[2])
-  s.ellipse(x+3,h+4,2,1.5,ink);s.line(x+2,h+3,x+4,h+3,0x936b5f)
-  s.dot(x+3,h+3,ink)
-  s.line(x+.5,h-2,x+2,h-2.5,fleece[3])
-  s.ellipse(x+1,h-.75,1,1,0x221f30);s.dot(x+.5,h-1,0xffffce)
-  const tip=h+(f===2?1:-1)
-  s.poly([[x,h-3],[x-6,tip-1],[x-5,tip+1],[x-2,h]],fleece[1],ink)
-  s.line(x-5,tip,x-2,h-1,0xab7058)
-  for(const [u,v] of [[-3,-3],[-1,-3.5],[1,-3.5],[2.5,-3],[-1,-5]]){
-    s.ellipse(x+u,h+v,1.5,1.5,fleece[4])
-    s.ellipse(x+u-.25,h+v-.5,1.3,1.1,fleece[6])
-    s.line(x+u-.5,h+v-1,x+u,h+v-1.5,fleece[7])
-  }
-  const knot=y+4+neck*.39
-  s.line(6,knot,10,knot,0xaa3e2e);s.line(6,knot-.5,10,knot-.5,0xd55928)
-  s.poly([[8,knot],[9,knot],[10,knot+2.5],[7,knot+2.5]],0xe5a731,0x793f19)
-  s.dot(8,knot+1.5,0xffee8e);s.dot(8.5,knot+3,ink)
+// The animals of the farms and of the air, eight frames to a row, with
+// their feet on the pivot:
+//  0 sheep walking, 1 the same shorn, 2 sheep grazing, 3 the same shorn
+//  4 white hen pecking, 5 brown hen pecking
+//  6 gull flying right, 7-9 butterflies
+// 10 white hen walking, 11 brown hen walking
+// 12 gull flying to the lower right, 13 down, 14 to the upper right, 15 up
+// 16 brown sheep grazing
+// 17 sheep lowering its head, 18 the same shorn, 19 the brown one
+const animals=new Sheet(128,128,8,20,[64,92])
+const wool=dye(palette('2f2320 4a342b 634738 7d5c47 98735a'),[60,235],([r,g,b])=>r>105&&g>85&&r-b<105)
+// Comb and wattle stay red, the legs yellow.
+const white=dye(palette('4f4440 7f7269 aea193 d8cdba f3ecd9 fffdf2'),[30,165],
+  ([r,g,b])=>!(r>150&&g<75)&&!(g>r*.72&&r>150)&&r-b>18)
+function row(n,steps,feet,shade,change=null){
+  steps.forEach(({picture,x=0,y=0},f)=>{
+    animals.frame(n*8+f)
+    if(shade)contact(animals,...shade)
+    stamp(animals,picture,feet,x,y,change)
+  })
 }
+const still=(pictures,frames)=>frames.map(f=>({picture:pictures[f]}))
+const nibble=[6,7,8,9,10,11,12,13],lower=[0,1,1,2,3,3,4,5]
+for(const [name,round,first] of [['sheep',[4,15],0],['shorn',[2,15],1]]){
+  const walk=clip(name+'-walk'),graze=clip(name+'-graze')
+  row(first,gait(walk,round,8),footing(walk[0],2),[0,0,21,4])
+  row(2+first,still(graze,nibble),footing(graze[0],2),[1,0,22,4])
+  row(17+first,still(graze,lower),footing(graze[0],2),[0,0,21,4])
+}
+const graze=clip('sheep-graze')
+row(16,still(graze,nibble.map(f=>f+2)),footing(graze[0],2),[1,0,22,4],wool)
+row(19,still(graze,lower),footing(graze[0],2),[0,0,21,4],wool)
+const step=clip('hen-walk'),peck=clip('hen-peck')
+for(const [n,change] of [[0,white],[1,null]]){
+  row(4+n,still(peck,[0,1,2,3,4,6,8,11]),footing(peck[0],1,2),[1,0,9,2],change)
+  row(10+n,gait(step,[1,12],8),footing(step[0],1,2),[1,0,9,2],change)
+}
+for(const [n,view] of [[6,'east'],[12,'south-east'],[13,'south'],[14,'north-east'],[15,'north']])
+  row(n,still(clip('gull-'+view),[0,1,2,3,4,5,6,7]),[40,42])
 
-function hen(s,f,white){
-  const lean=[0,0,0,1,3,4,1,0][f]
-  const c=white?fleece:apricot
-  s.ellipse(0,0,8,2,ink,95)
+// Butterflies are a few pixels on the map. Their wings are drawn pixel by
+// pixel: seen from above and behind, rising to a slit and opening again.
+const wings=[
+  palette('3a2416 b87a1c f2c53a ffe98a'),
+  palette('2c1a17 a8431d ea7d2c ffc067'),
+  palette('1e2440 3b69a8 72b4ea d2f0ff')
+]
+for(let kind=0;kind<3;kind++)for(let f=0;f<8;f++){
+  const s=animals.frame((7+kind)*8+f)
+  const [edge,deep,body,bright]=wings[kind]
+  const open=[1,.82,.5,.2,.08,.3,.62,.9][f]
   for(const side of [-1,1]){
-    const x=side*2
-    s.line(x,-5,x+side,-1,apricot[4]);s.line(x+side,-1,x+side+2,-1,apricot[6])
-  }
-  for(let n=0;n<4;n++){
-    const u=-9+n,v=-8-n+lean*.7
-    s.poly([[-3,-5],[u,v],[u,v-1],[-4,-9]],n%2?0x294845:c[3],ink)
-    s.line(-4,-7,u+.5,v-.5,n%2?0x447275:c[5])
-  }
-  s.ellipse(-1,-6,6,4,ink);s.ellipse(-1,-6,5,3,c[4])
-  s.ellipse(-2,-8,4,2,c[6]);s.line(-4,-8,-1,-8,c[7])
-  for(let i=0;i<5;i++){
-    s.ellipse(-3+i*.8,-6.8+i*.25,1.75,1.5,c[3])
-    s.ellipse(-3+i*.8,-7.4+i*.25,1.5,1.5,c[5])
-    s.line(-4+i,-7.5+i*.25,-2+i,-7.5+i*.25,c[6])
-  }
-  const x=4+round(lean*.8),y=-11+lean*2
-  s.poly([[0,-8],[x-1,y-1],[x+1,y+1],[4,-3],[2,-3]],c[4],ink)
-  s.line(2,-7,x,y,c[6])
-  s.ellipse(x,y,3,3,ink);s.ellipse(x,y,2,2,c[6])
-  s.poly([[x+2,y],[x+5,y+1],[x+2,y+2]],apricot[6],apricot[2])
-  s.ellipse(x+1.5,y+2.25,1,1.4,0xc63523)
-  s.ellipse(x+1,y,.65,.65,ink);s.dot(x+.5,y-.5,0xfffedd)
-  for(const j of [-1,0,1])s.ellipse(x+j,y-3-(j===0?.75:0),.8,1.25,0xc03929)
-  s.line(x,y-4.5,x+1,y-4,0xff8261)
-}
-function gull(s,f){
-  const phase=f*Math.PI/4
-  const lift=round(8*Math.sin(phase))
-  const far=round(-11*Math.sin(phase-.65))
-  for(let side of [-1,1]){
-    const wing=[[0,-2],[side*7,-lift-3],[side*11,-lift-2],[side*19,far-1],[side*10,1-lift],[side*2,2]]
-    s.poly(wing,0xd8ded2,0x283c4d)
-    s.line(0,-2,side*7,-lift-3,0xfffce4);s.line(side*8,-lift-3,side*11,-lift-2,0xfffce4)
-    s.line(side*15,(far-lift)*.5-2,side*19,far-1,0x273446)
-    for(let k=0;k<5;k++){
-      const start=side*(8+k*.65),v=-lift-2+k*.64
-      const end=side*(19-k),y=far-1+(1-far-lift)*k*.12
-      s.poly([[start,v],[end,y],[start+side*2,v+1]],k<2?0x4e5e6b:0x899eac)
-      s.line(start,v,end,y,k===0?0x233440:0xc2ced0)
+    const u=x=>side*(1+x*open),lift=(1-open)*4
+    s.poly([[u(0),-1],[u(3),3],[u(7),4],[u(7),0],[u(1),-3]],deep,edge)
+    s.poly([[u(0),-3],[u(5),-9-lift],[u(10),-9-lift],[u(10),-5-lift*.6],[u(6),-1]],body,edge)
+    if(open>.4){
+      s.line(u(3),-4,u(7),-7-lift,bright);s.line(u(3),1,u(5),2,body)
+      s.dot(u(9),-7-lift,bright);s.dot(u(6),2,bright)
     }
   }
-  s.ellipse(0,0,3,4,0x33404a);s.ellipse(0,-1,2,3,0xfff9df)
-  s.poly([[-1,-3],[-3,-6],[2,-6],[1,-3]],0xecf1ef,0x596a76)
-  s.ellipse(.5,.75,2,2,0xfff9df)
-  s.line(1,1,2,3,0xffaa34);s.dot(1,0,ink)
-}
-for(let row=0;row<10;row++)for(let f=0;f<8;f++){
-  const s=animals.frame(row*8+f)
-  if(row<4)sheep(s,f,!!(row%2),row>=2)
-  else if(row<6)hen(s,f,row===4)
-  else if(row===6)gull(s,f)
-  else{
-    const c=[0xffcf48,0xf78e35,0x82eaf9][row-7]
-    const b=[1,2,4,3,1,2,4,3][f]
-    for(const side of [-1,1]){
-      s.ellipse(b*side,-2,b,3,ink)
-      s.ellipse(b*side,-2,b-1,2,c)
-      s.line(side,-2,side*b*1.6,-4,ink)
-      s.ellipse(b*side,-3,b*.6,1.5,tint(c,14))
-      s.dot(b*side,-3,0xfff4bf)
-      s.ellipse(b*.86*side,-.5,b*.7,1.5,ink)
-      s.ellipse(b*.86*side,-.5,b*.49,1,tint(c,-32))
-    }
-    s.line(0,-3,0,1,ink)
-  }
+  s.line(0,-6,0,3,0x241c1c);s.dot(0,-4,0x57483c)
+  s.dot(-1,-8,0x241c1c);s.dot(1,-8,0x241c1c)
 }
 animals.save('animals')

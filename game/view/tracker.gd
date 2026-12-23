@@ -92,13 +92,19 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 		# The hunted animal holds still with a paused hunter's clock.
 		animal = Fauna.motion(a,town.s.tick+(0. if b.paused else alpha))
 		if flight>=-.72 and flight<0:
-			animal.pose = Fauna.Gait.ALERT
-			animal.frame = int((flight+.72)*12)%16
+			# It lifts its head from the grass and listens.
+			var since := int((flight+.72)*12)
+			if animal.pose==Fauna.Gait.GRAZE and since<Fauna.BOW:
+				animal.frame = mini(animal.frame,Fauna.BOW-1-since)
+			else:
+				animal.pose = Fauna.Gait.ALERT
+				animal.frame = since%16
 		if flight>=0:
 			# Shot: it lies where it stood until the hunter has gutted it.
 			animal.pos = mark
 			animal.dead = true
-			animal.flip = side<0
+			animal.pose = Fauna.Gait.FALL
+			animal.frame = Fauna.fallen(flight)
 	var leaves := 0.
 	return {"visible":elapsed>0.,"pos":worker,"phase":stage,"fraction":fraction,"frame":id,"flip":flip,
 		"mark":mark,"point":point,"cover":cover,"flight":flight,"leaves":leaves,
@@ -154,7 +160,7 @@ static func brush(on: Node2D, motion: Dictionary) -> void:
 			continue
 		var place := p+Vector2((27+i*15)*age*motion.side+i*2,-10-age*(61-i*12)-sin(age*6)*4)
 		var light := Color(.82,.67,.5,1.0-smoothstep(.78,1.8,age))
-		Birds.animal(on,6,int(age*14)%8,place,.41,motion.side<0,light)
+		Birds.animal(on,14,int(age*14)%8,place,.41,motion.side<0,light)
 
 static func draw(on: Node2D, motion: Dictionary) -> void:
 	if not motion.visible:

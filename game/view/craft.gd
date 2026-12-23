@@ -51,10 +51,12 @@ static func banquet(s:Dictionary,b:Dictionary) -> bool:
 	if b.kind!="inn":return false
 	return s.get("banquet_served",false) if dining(s,b) else b.get("banquet",false)
 
+# Donkeys and cattle move at eight pictures a real second, like the
+# working yards.
 static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
 	var herd=ANIMALS[kind]
 	var count:int=herd.PER_BANK
-	return (nation%herd.TEXTURES.size())*count+posmod(floori(6.*seconds)+cell*7,count)
+	return (nation%herd.TEXTURES.size())*count+posmod(floori(seconds*(6. if kind=="apiary" else 25.))+cell*7,count)
 
 static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0., banquet_menu:=false) -> void:
 	var nation:int=on.model.s.culture
