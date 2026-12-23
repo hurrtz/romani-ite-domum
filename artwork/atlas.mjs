@@ -49,6 +49,7 @@ function bank(sheet,name,start,count,retired=[]) {
   const seen=new Map(), slots=[]
   for(let i=start;i<start+count;i++){
     const gone=retired.includes(i-start)
+    if(gone)sheet.frame(i)
     const cut=gone?{x:sheet.w>>1,y:sheet.h>>1,w:1,h:1}:bounds(sheet,i)
     const raw=Buffer.alloc(cut.w*cut.h*4)
     for(let j=0;j<cut.h;j++){

@@ -740,6 +740,139 @@
       "height": 304,
       "date": "2026-12-22",
       "method": "Composed: the storehouse of this community on a drawn stone quay, with the crane of a shipyard picture, two mooring posts and an anchor"
+    },
+    {
+      "piece": "cheese-aur",
+      "image": "56553962-78dc-4ac1-a6d2-a0164bd84ba1",
+      "seed": 98146,
+      "width": 252,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "claypit-aur",
+      "image": "786b681a-d323-4f37-aeea-4392fae2f230",
+      "seed": 98144,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "dairy-aur",
+      "image": "a36a5096-8153-4e31-a4d3-f416beb447eb",
+      "seed": 98145,
+      "width": 256,
+      "height": 252,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "factor-aur",
+      "image": "58604edd-33c8-47ea-96d6-4c0076373cc6",
+      "seed": 98153,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "harbour-aur",
+      "width": 324,
+      "height": 288,
+      "date": "2026-12-23",
+      "method": "Composed: the new storehouse on a drawn stone quay, with the crane of the earlier harbour and two mooring posts"
+    },
+    {
+      "piece": "kitchen-aur",
+      "image": "c18cd244-3550-4104-aca9-eb7668a32fe6",
+      "seed": 98149,
+      "width": 256,
+      "height": 252,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "oil-aur",
+      "image": "ac49aae2-f313-4e52-bec8-2fc5f27a653e",
+      "seed": 98151,
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "olive-aur",
+      "image": "c61f59a9-1ff1-41e6-99ed-99009e46d4fd",
+      "seed": 98150,
+      "width": 246,
+      "height": 246,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "orchard-aur",
+      "image": "d57bde78-02d2-44ce-ba97-bbe2cd3a7921",
+      "seed": 98147,
+      "width": 252,
+      "height": 242,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg; the dark gable filled with plaster"
+    },
+    {
+      "piece": "potter-aur",
+      "image": "354f5946-1317-4543-8d14-79edc85cdcca",
+      "seed": 98142,
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "press-aur",
+      "image": "237bd26d-7ad1-429b-8f98-72d56040168e",
+      "seed": 98148,
+      "width": 252,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "saltern-aur",
+      "image": "4f5dc6a4-e5bd-4d8b-906d-2f7b47c4fcad",
+      "seed": 98143,
+      "width": 252,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "sandpit-aur",
+      "image": "d1f21710-b6fb-4a39-9641-1af2443fee1b",
+      "seed": 98141,
+      "width": 180,
+      "height": 172,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "stall-aur",
+      "image": "38ddd657-7701-4910-aac2-df78411bc7bc",
+      "seed": 98154,
+      "width": 248,
+      "height": 248,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "store-aur",
+      "image": "baee8948-ed26-4ebc-9b60-5c10ef744fe6",
+      "seed": 98152,
+      "width": 256,
+      "height": 256,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg; the rest of a cut-out shadow removed"
     }
   ]
 }

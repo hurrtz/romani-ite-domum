@@ -2,10 +2,12 @@ import {street,points,local,measured} from './street.mjs'
 import {clothesline} from './textiles.mjs'
 
 // A bare spindle is part of the tower. All four moving blades attach
-// to its forward end, clear of the doorway and the milling crew.
+// to its forward end, clear of the doorway and the milling crew. A mill
+// without a spindle in its own picture is driven by hand or by water and
+// has no blades (the Roman one since 2026-12-23).
 const mill=[
   {
-    pivot:[116,204],door:[162,228,8.75,20,0.45],axle:[68,97],
+    pivot:[116,204],door:[162,228,8.75,20,0.45],
     roof:[[71,62,78,46,126,19,179,50,183,64,173,78,153,86,110,86,80,76],
       [38,189,69,161,105,182,74,210]],
     glass:[[91,144,3,7,0.48],[162,145,3,7,-0.5],[158,102,2,6,-0.5],[59,213,3,6,0.45]]
@@ -32,7 +34,8 @@ const mill=[
     glass:[[151,76,4,6,-.5],[101,124,5,7,.5],[154,123,5,7,-.5]],lanterns:[[197,150],[126,180]]
   }
 ]
-export const windmills=points(measured('mill',mill),'axle')
+export const windmills='['+measured('mill',mill).map(home=>
+  home.axle?'Vector2('+local(home,home.axle).join(', ')+')':'null').join(', ')+']'
 
 const oven=[
   {

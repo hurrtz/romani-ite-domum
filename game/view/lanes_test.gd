@@ -99,8 +99,10 @@ func race(single_hall:bool) -> void:
 	# The Free Play Hall now reserves four neighbours. The new road
 	# layout has fewer visible journeys in the opening. Check that
 	# original window, then keep sampling to cover the same crowd.
+	# The length of an errand follows the drawn door, so new pictures shift
+	# the count a little (22,488 before 2026-12-23, 21,393 since).
 	for tick in 22000:
-		if tick==11400:assert(samples>22000 and teams>1)
+		if tick==11400:assert(samples>20000 and teams>1)
 		if tick>=11400 and participants>=44000:break
 		sim.advance()
 		var town = sim.rival

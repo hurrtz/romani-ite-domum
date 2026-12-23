@@ -57,6 +57,7 @@ export function monuments(s,start,n,turf,window,smoke,pennant){
   for(const [index,[kind,x,y,w,h,roof,details]] of works[culture].entries()){
     const home={pivot:[x-48,y-24],door:[x,y,w,h,.47],roof,...details}
     place(start+index,kind,[336,332],66,{[culture]:home})
-    if(!home.lanterns)torch(s.frame(start+index),home,window)
+    // The street hangs the lamp of a Roman building where its picture needs one.
+    if(culture!==0&&!home.lanterns)torch(s.frame(start+index),home,window)
   }
 }

@@ -92,6 +92,24 @@
       "height": 348,
       "date": "2026-12-19",
       "method": "PixelLab Pro from the Aurelia picture as layout reference, with the Celtic Hall as style"
+    },
+    {
+      "piece": "cistern-aur",
+      "image": "f1bc0cd2-f80f-4dfe-915a-af0e13eb176c",
+      "seed": 98169,
+      "width": 298,
+      "height": 336,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg; the top edge outlined"
+    },
+    {
+      "piece": "forum-aur",
+      "image": "b41d0ae3-152b-4c6c-9367-e780b7c30c08",
+      "seed": 98170,
+      "width": 336,
+      "height": 332,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg; the door, the paved court and its kerb drawn by hand"
     }
   ]
 }

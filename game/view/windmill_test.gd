@@ -5,7 +5,9 @@ const Shift=preload("../tests/shift.gd")
 
 func run() -> void:
 	start()
-	for nation in 4:
+	# A donkey drives the Roman mill, which has no sails (2026-12-23).
+	assert(Pen.Measurements.WINDMILLS[0]==null)
+	for nation in range(1,4):
 		for i in 4:
 			var step:int=G.STEPS[i]
 			var sim=game.Sim.new()
@@ -48,5 +50,5 @@ func run() -> void:
 				await frame(key+"-empty")
 				await restore_shot(key+"-empty",key+"-again")
 				assert(Pen.mill_angle(game.sim,cell,.5)==last)
-	print("PASS projected canvas sails on 16 mill sites, including the last grain, a pause and an empty reload")
+	print("PASS projected canvas sails on 12 mill sites, including the last grain, a pause and an empty reload")
 	await finish()

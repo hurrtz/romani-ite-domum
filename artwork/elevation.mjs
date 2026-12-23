@@ -1,5 +1,6 @@
 import {rgba} from './source.mjs'
 import {furnish} from './appendix.mjs'
+import {lattice} from './posticum.mjs'
 import {readFileSync,existsSync} from 'node:fs'
 import {shores,kin,cultures} from './identity.mjs'
 
@@ -206,12 +207,14 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const pane=!!sheet
     const lamp=lanterns.some(([u,v])=>(x-u)**2+(y-v)**2<24)
     const top=((tiles?tiles[y*cols+x]===1:roof.some(p=>inside(x,y,p)))||plain.some(p=>inside(x,y,p)))&&!bare.some(p=>inside(x,y,p))
+    // A negative value lights the dark holes behind a lattice or a grille
+    // instead, and the bars before them stay dark.
     const bright=sheet?.[5]??home.bright??(n===1&&pane?99:128)
     const flame=fire.some(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<1)
     // A crag beside the building holds snow on its ledges, not as a roof.
     s.exposed=top?true:!bare.some(p=>inside(x,y,p))&&crag.some(p=>inside(x,y,p))?4:false
     if(opacity>=216){
-      if((pane&&light>bright)||(lamp&&light>118))s.exposed=2
+      if((pane&&(bright<0?light<=-bright:light>bright))||(lamp&&light>118))s.exposed=2
       if(flame&&light>92)s.exposed=3
     }
     if(Math.abs(dx)>=s.pivot[0]*.5||dx>=(s.w-s.pivot[0])*.5||dy<=-s.pivot[1]*.5||dy>=(s.h-s.pivot[1])*.5)throw Error('Clipped '+file+' at '+[dx,dy])
@@ -225,7 +228,7 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
     const width=Math.floor(home.door[2]*sx*4)*.25
     const height=home.door[3]*sy,slope=home.door[4]*sy/sx
     const door=(x,z)=>[(u-ox)*.5+x,(v-oy)*.5-slope*x-z]
-    if(s.rear)(home.back??balcony)(s,door,width,height,n,window,slope)
+    if(s.rear)(home.back??(s.culture===0?lattice:balcony))(s,door,width,height,n,window,slope)
     else s.entrances.register(s,door,width,t=>height-(home.arch??0)*sy*(t/width)**2,n,id)
     fit={door,width,slope}
   }

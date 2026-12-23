@@ -4,7 +4,7 @@ import {pick,rnd,reseed,palette} from './pixels.mjs'
 const ink=0x342333,wood=0x71322c,sun=0xf5b455,light=0xffe6a1,oak=0xab5c2e
 const ash=palette('462837 603636 844337 b66a3c d28141 ffb760 f6d384')
 const slate=palette('272231 342939 534856 7d7277 a5958e d3c6b6 fff4de')
-export function harvestTools(s,{post,tub,board,cow}){
+export function harvestTools(s,{post,tub,board}){
   s.frame(24)
   for(const z of [-3,-4,-10]){
     s.ellipse(0,z,12,4,ink);s.ellipse(0,z,10,3,z===-10?sun:oak)
@@ -107,8 +107,4 @@ export function harvestTools(s,{post,tub,board,cow}){
   s.frame(55)
   s.ellipse(0,0,9,3,ink);s.ellipse(0,-1,8,2,wood)
   s.line(-7,-2,6,-3,sun);s.line(-6,-1,1,-1,0xeab432)
-  for(let f=0;f<8;f++){
-    s.frame(56+f)
-    cow(f,true)
-  }
 }

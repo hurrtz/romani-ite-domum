@@ -66,3 +66,5 @@ function move(s,n,f,t){
 const quiet=(s,n,f,t)=>scene(s,n,f,.4,.7,ease(.33,.44,t)-ease(.82,.92,t),true)
 sheet('husbandry',224,move)
 resting('cows',48,true,quiet)
+// The cow of the dairy stands still to be milked (view/harvest.gd).
+resting('milkers',16,true,(s,n,f)=>cow(s,n,0,0,f))

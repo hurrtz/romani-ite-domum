@@ -106,7 +106,7 @@ const stalls=[
 export function quayside(s,id,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'market-quarter')
   const home=place(id,'harbour',[324,288],58,shores.map(()=>({})))
-  if(!home.lanterns?.length)torch(s.frame(id),home,window)
+  if((s.culture??n)!==0&&!home.lanterns?.length)torch(s.frame(id),home,window)
 }
 
 export function quarter(s,n,turf,window,smoke,pennant){

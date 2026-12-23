@@ -2,6 +2,8 @@ import {reseed} from './pixels.mjs'
 import {elevation,local,proportion,measured,measures,picture,row} from './elevation.mjs'
 import {shopBack} from './shopbacks.mjs'
 import {shores} from './identity.mjs'
+import {lucerna} from './lucerna.mjs'
+import {bench} from './posticum.mjs'
 
 export const villagePlots=new Set()
 export {local,proportion,measured}
@@ -26,7 +28,11 @@ export function street(s,n,turf,window,smoke,pennant,folder){
       throw Error('Bad pivot for '+kind+' '+shores[culture])
     reseed(299*id)
     const fit=elevation(s,id,n,turf,window,smoke,source,home)
-    if(s.rear&&fit&&!home.back)shopBack(s,fit.door,fit.width,n,fit.slope,kind)
+    if(s.rear&&fit&&!home.back){
+      if(culture===0)bench(s,fit.door,fit.width,fit.slope)
+      else shopBack(s,fit.door,fit.width,n,fit.slope,kind)
+    }
+    if(culture===0&&!s.rear&&home.door&&!home.glass?.length&&!home.fire?.length&&!home.lanterns?.length)lucerna(s,home,window)
     for(const mast of home.masts??[])pennant(...local(home,mast).map(Math.round))
     return home
   }

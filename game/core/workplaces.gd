@@ -84,9 +84,10 @@ const STANCES := [
 	Vector2(-5,17),Vector2(-7,21),Vector2(-9,17),Vector2(-11,20),
 	Vector2(-14,21),Vector2(7,18),Vector2(-13,19),Vector2(-13,21)
 ]
+# Where they start a batch, on the ground before the wall.
 const DOORS := [
-	Vector2(-19,4),Vector2(-5,4),Vector2(-18,6),Vector2(0,6),
-	Vector2(-1,5),Vector2(-12,5),Vector2(-9,4),Vector2(0,5)
+	Vector2(-18,16),Vector2(-20,20),Vector2(-22,16),Vector2(-24,19),
+	Vector2(-27,20),Vector2(-6,19),Vector2(-26,18),Vector2(-26,20)
 ]
 const OUTDOORS := {"farm":7,"fold":4,"lodge":6,"forester":7,"lookout":15,"hunter":15,"quarry":10,"pier":1}
 
@@ -121,6 +122,8 @@ static func pivot(kind:String, nation:int) -> Vector2:
 	if kind in Way.Measurements.BENCHES:return Way.Measurements.BENCHES[kind].at
 	if kind=="barracks":return YARDS.barracks.LINE
 	if kind=="saw":return [Vector2(-6,26),Vector2(-9,27),Vector2(-6,27),Vector2(-8,26),Vector2(-6,26)][nation]
+	# The Roman donkey walks around its stone clear of the porch.
+	if kind=="mill" and nation==0:return Vector2(-17,32)
 	if kind in ["loom","mill"]:return Vector2(-1,23)
 	if kind=="well":return Vector2(0,12)
 	if kind=="oven":return Way.Measurements.BAKING[nation]

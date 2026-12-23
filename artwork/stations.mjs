@@ -75,34 +75,6 @@ for(let n=0;n<3;n++){
     if(n===0||x<0)s.ellipse(x,y,3,2,n===0?0x75392e:0x9c5334)
   }
 }
-// Cattle in the meadow with a four-beat stride and a swishing tail.
-function cow(f,still=false){
-  const t=f*Math.PI/4
-  const head=Math.round(Math.sin(t)*2), tail=Math.round(Math.cos(t)*3)
-  s.ellipse(0,1,19,3,ink,96)
-  s.line(-10,-15,-17+tail,-7,ink);s.ellipse(-17+tail,-6,1,3,ink)
-  s.ellipse(-2,-9,12,7,ink);s.ellipse(-1,-10,12,6,0xf6dfb0)
-  for(const [x,k] of [[-10,0],[6,2],[-7,4],[8,6]]){
-    const dx=still?0:Math.round(2*Math.sin(t+k*.8))
-    for(let i=-2;i<2;i++)s.line(x+i,-7,x+i+dx,-1,[ink,0xe2bb95,0xcb8d6a,ink][i+2])
-    s.rect(x+dx-2,-2,4,3,ink)
-  }
-  s.ellipse(-7,-12,6,5,0x7f3529);s.ellipse(-8,-14,4,3,0xb5582a)
-  s.ellipse(2,-9,4,3,0x94422c)
-  s.ellipse(11,-12+head,6,7,ink);s.ellipse(11,-12+head,5,6,0xb5582a)
-  for(let d of [-1,1]){
-    s.ellipse(11+6*d,-16+head,3,2,ink);s.ellipse(11+6*d,-16+head,2,1,0xbd6e44)
-    s.line(11+3*d,-17+head,11+5*d,-21+head,light);s.dot(12+3*d,-13+head,ink)
-  }
-  s.line(11,-17+head,12,-10+head,0xfff1cc)
-  s.ellipse(13,-9+head,6,4,ink);s.ellipse(13,-9+head,5,3,0xeaa071)
-  s.dot(11,-9+head,ink);s.dot(16,-9+head,ink)
-  s.rect(6,-5+head,4,3,sun)
-}
-for(let f=0;f<8;f++){
-  s.frame(8+f)
-  cow(f)
-}
 // Ore cart with a sloping box, two wheels and iron strapping
 s.frame(16)
 for(const x of [-9,7]){
@@ -145,6 +117,8 @@ board(-17,-5,29)
 s.frame(23)
 post(-12,-2,5,13);post(6,1,5,13)
 board(-18,-16,30);board(-18,-13,30)
-harvestTools(s,{post,tub,board,cow})
+harvestTools(s,{post,tub,board})
 harvestWorkers(s)
-s.save('stations')
+// The cattle of these frames are now those of the ranch (byre.mjs).
+const cattle=[8,56].flatMap(k=>Array.from({length:8},(_,i)=>k+i))
+s.save('stations',undefined,cattle)

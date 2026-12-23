@@ -197,6 +197,42 @@
       "width": 160,
       "height": 160,
       "method": "PixelLab Pixflux repaint of the larger Celtic picture, reduced to the Aurelia hut's size as starting image (strength 300) with its own colours as palette; the result is used as drawn"
+    },
+    {
+      "piece": "fitter-aur",
+      "image": "2579b3b8-b0a6-4766-a9d7-950e01519a26",
+      "seed": 98139,
+      "width": 244,
+      "height": 244,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "hunter-aur",
+      "image": "56788343-5c84-4c75-895b-00a0201c2958",
+      "seed": 98124,
+      "width": 160,
+      "height": 160,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "joiner-aur",
+      "image": "e1f1627d-c713-492e-a42d-00b3deb4832c",
+      "seed": 98138,
+      "width": 232,
+      "height": 232,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
+    },
+    {
+      "piece": "saddler-aur",
+      "image": "22e5a517-9570-422f-afac-89664c901cf7",
+      "seed": 98137,
+      "width": 232,
+      "height": 232,
+      "date": "2026-12-23",
+      "method": "PixelLab Pro with the approved Roman samples (mill, lighthouse, citadel, inn) as style: 1st to 2nd century provincial Roman after Pompeii, Ostia and the Saalburg"
     }
   ]
 }

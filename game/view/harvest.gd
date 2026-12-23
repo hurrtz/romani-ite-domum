@@ -5,6 +5,7 @@ const JOBS=Places.HARVEST
 const ROLES=Places.GROWERS
 const STANCES=Places.STANCES
 const DOORS=Places.DOORS
+const MILKERS=preload("../art/milkers_atlas.gd")
 enum Task { DIG, SHAPE, RAKE, MILK, CURE, PICK, PRESS, COOK }
 
 static func work(on: Node2D, id: int, point: Vector2, t: float, speed := 8.0) -> void:
@@ -81,16 +82,16 @@ static func pans(on, p: Vector2, t: float, phase: float, active: bool) -> void:
 		on.draw_rect(Rect2(salt.round(),Vector2(1.7,1.7)),Color("fcf4cd"))
 
 static func dairy(on, p: Vector2, t: float, phase: float, active: bool) -> void:
-	var stall := p+Vector2(21,-5)
-	var f := int(t*3)%8
-	prop(on,56+f,stall,1.15)
+	var stall := p+Vector2(23,1)
+	var nation: int = on.model.s.culture
+	Pen.Frames.draw(on,MILKERS,nation*MILKERS.PER_BANK+int(t*3)%MILKERS.PER_BANK,stall,Pen.Frames.SMALL)
 	prop(on,25,p)
 	if not active:
 		return
 	work(on,Task.MILK,p,t,6.0)
 	var bucket := p+Vector2(13,4)
 	if sin(t*9.4)>.0:
-		on.draw_line(stall+Vector2(-3,-4),bucket-Vector2(0,5),Color("ffeed0"),1.4)
+		on.draw_line(stall+Vector2(-6,-7),bucket-Vector2(0,5),Color("ffeed0"),1.4)
 	prop(on,26,bucket,.92)
 	if phase>.5:
 		Pen.parcel(on,"milk",p+Vector2(-8,-3))

@@ -146,6 +146,7 @@ static func rotor(culture:int,side:int,point:Vector2,scale:float,angle:float) ->
 	return plane*Transform2D(angle,Vector2.ZERO)
 
 static func sails(on:CanvasItem,culture:int,side:int,point:Vector2,scale:float,tint:Color,angle:float) -> void:
+	if Measurements.WINDMILLS[culture]==null:return
 	Frames.matrix(on,rotor(culture,side,point,scale,angle))
 	elevation(on,culture,Approach.frame("sails"),Vector2.ZERO,1.,tint)
 	Frames.transform(on,Vector2.ZERO)
@@ -256,7 +257,7 @@ static func silhouette(kind: String, culture: int, side:=0) -> Rect2:
 	var visible: Rect2 = Measurements.BOUNDS[key(profile(culture,side),kind)]
 	for mast in Measurements.MASTS.get(site,[]):
 		visible = visible.merge(Rect2(Vector2(mast.x,mast.y-19),Vector2(24,18)))
-	if kind == "mill":
+	if kind=="mill" and Measurements.WINDMILLS[culture]!=null:
 		# Enclose every angle of a 43-unit spar under the same projection.
 		visible=visible.merge(Rect2(Measurements.WINDMILLS[culture]-Vector2(36,47),Vector2(72,94)))
 	if reflected(culture,kind,side):visible.position.x=-visible.end.x
