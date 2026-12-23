@@ -38,6 +38,7 @@ if [[ "${1:-}" == --headless ]]; then
     scripts/install-build "$app"
     exit 0
 fi
+calm="$(scripts/quiet)"
 for view in package title freeplay campaign objective town0 town1 town2 town3 town4; do
     flags=()
     if [[ "$view" != package && "$view" != town* ]]; then flags+=(--title --ticks=0); fi
@@ -49,7 +50,7 @@ for view in package title freeplay campaign objective town0 town1 town2 town3 to
     esac
     log="logs/$view.out"
     : > "$log"
-    open -gj -n -W "$app" --args --position -4100,-3400 --log-file "$PWD/$log" \
+    open -gj -n -W --env "DYLD_INSERT_LIBRARIES=$calm" "$app" --args --position -4100,-3400 --log-file "$PWD/$log" \
       --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$view.png" "${flags[@]}"
     cat "$log"
     grep -q 'Captured (1440, 900).*result 0' "$log"

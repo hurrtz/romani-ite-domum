@@ -61,7 +61,7 @@ The island saves itself every minute and when you leave. **Options → Save** ha
 
 Read [the living spec index](DOCS_INDEX.md) for the product, system design, decisions and relevant checks. The Godot project opens at [game/project.godot](game/project.godot).
 
-For background work during a playtest, use `scripts/test` or `scripts/engine --headless` and review existing images in `logs/Menus` and `logs/Buildings`. On this Mac, rendering new frames can bring game windows forward even with a hidden, offscreen launch. For a quiet update, append `--headless` to the package or preview command. This tests each exported game without taking screenshots. The `--sandbox` option isolates saves and preferences only.
+For background work during a playtest, use `scripts/test` or `scripts/engine --headless` and review existing images in `logs/Menus` and `logs/Buildings`. To render new frames without disturbing anyone, start `QUIET=1 scripts/engine`: [a small library](scripts/quiet.m) keeps the Dock icon, the focus and the window away. The picture scripts below do this themselves; `scripts/profile` does not, because it measures a visible window. Append `--headless` to the package or preview command to test each exported game without taking screenshots. The `--sandbox` option isolates saves and preferences only.
 
 | Command | Purpose |
 | --- | --- |

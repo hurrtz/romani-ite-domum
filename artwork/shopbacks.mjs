@@ -31,8 +31,8 @@ export function shopBack(s,door,w,n,slope,kind){
   s.poly([top(-rim,0),top(rim,0),top(rim,depth),top(-rim,depth)],apricot,ink)
   line(-rim+.5,ledge-.5,rim,ledge-.5,lime,depth)
   line(-rim+.5,ledge,rim,ledge,plank,3)
-  // Tailors hang lengths of fabric under the glass.
-  if(['dyer','tailor','loft','loom'].includes(kind)){
+  // Weavers hang lengths of fabric under the glass.
+  if(kind==='loom'){
     for(let i=0;i<3;i++){
       const left=-rim+2+4*i
       for(let j=0;j<=3;j+=.5){
@@ -44,22 +44,11 @@ export function shopBack(s,door,w,n,slope,kind){
     }
     return
   }
-  if(['house','terrace','forester','reedbed','dyeplot','pastryshop','pavilion','oven','fold'].includes(kind)){
+  if(['house','terrace','forester','oven','fold'].includes(kind)){
     for(let j=-rim+.5;j<rim;j+=.5){
       const z=ledge+Math.round(Math.abs(Math.cos(j*2.7))*3)
       line(j,ledge,j,z,j%2?0x355925:0x779b35,3.5)
       if(j%2===0)s.dot(...at(j,z+1,3.5),flowers[(n+Math.abs(j))%4])
-    }
-    return
-  }
-  if(['inkworks','printer','bindery','chartroom','papermill'].includes(kind)){
-    for(let i=0;i<5;i++){
-      const x=-rim+2.5*(i+1),end=ledge+4.5+(i%3)
-      for(let j=0;j<2.5;j+=.5){
-        line(x+j,ledge,x+j,end,j===0||j===2?ink:silk[(i+n)%4],4)
-        s.speck(...at(x+j,end-1,4),lime)
-        s.speck(...at(x+j,end,4),ink)
-      }
     }
     return
   }

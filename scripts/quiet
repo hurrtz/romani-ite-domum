@@ -1,0 +1,12 @@
+#!/bin/zsh
+# Print the path of the library that keeps an engine in the background, and
+# build it first if it is missing or older than its source.
+set -eu
+cd "$(dirname "$0")/.."
+calm="$PWD/.tools/quiet.dylib"
+if [[ ! -f "$calm" || scripts/quiet.m -nt "$calm" ]]; then
+    mkdir -p .tools
+    clang -dynamiclib -arch arm64 -arch x86_64 -framework AppKit -o "$calm.$$" scripts/quiet.m
+    mv -f "$calm.$$" "$calm"
+fi
+echo "$calm"

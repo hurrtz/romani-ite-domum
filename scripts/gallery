@@ -4,6 +4,6 @@ cd "$(dirname "$0")/.."
 scripts/import
 album="logs/${1:-workshops}"
 mkdir -p "$album"
-scripts/engine --audio-driver Dummy --resolution 1120x700 --quit-after 600 --script res://tests/workshop_gallery.gd -- "--album=$PWD/$album" "--culture=${2:-0}" "${@:3}" > "$album/gallery.log" 2>&1 || { tail -40 "$album/gallery.log"; exit 1; }
+QUIET=1 scripts/engine --audio-driver Dummy --resolution 1120x700 --quit-after 600 --script res://tests/workshop_gallery.gd -- "--album=$PWD/$album" "--culture=${2:-0}" "${@:3}" > "$album/gallery.log" 2>&1 || { tail -40 "$album/gallery.log"; exit 1; }
 tail -8 "$album/gallery.log"
 grep -q '^PASS' "$album/gallery.log" && ! grep -Eq 'ERROR:|WARNING:' "$album/gallery.log"

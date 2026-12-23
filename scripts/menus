@@ -1,11 +1,11 @@
 #!/bin/zsh
-# Take a picture of every window. This opens a game window on the Mac.
+# Take a picture of every window. The engine stays in the background.
 set -eu
 cd "$(dirname "$0")/.."
 scripts/import
 album="$PWD/logs/Menus"
 mkdir -p "$album"
-scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 1500 \
+QUIET=1 scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 1500 \
     --script res://tests/windows_album.gd -- --album="$album" > "$album/output.log" 2>&1 || { tail -30 "$album/output.log"; exit 1; }
 if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$album/output.log" || ! grep -q '^PASS ' "$album/output.log"; then
     tail -30 "$album/output.log"

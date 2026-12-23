@@ -30,7 +30,7 @@ func aperture_test() -> void:
 	for culture in Pen.HOUSES.size():
 		for kind in ["hall","house","lodge","fort","outpost","mine","kiln"]:
 			assert(Anchors.LAMPS.has(Pen.key(culture,kind)),str([culture,kind]))
-	for kind in Anchors.DISTRICT+Anchors.VILLAGE:
+	for kind in Anchors.VILLAGE:
 		# The catapult has no windows, only a wall and the engine.
 		if kind=="catapult":continue
 		for n in Pen.FACADES.size():

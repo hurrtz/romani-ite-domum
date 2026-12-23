@@ -39,22 +39,12 @@ function amphora(s,open){
 // The two menus share a table, drink measure, feet and delivery route.
 // Everything the inn serves comes from a different workshop.
 function room(s,n,f,t,banquet){
-  // Benches are the same for everybody. Only the Roman table is bare, with
-  // its wine in a clay jar instead of a cask (2026-12-23).
+  // Every table is bare. Romans, the Saffron League and the Jade Rivers pour
+  // from a clay jar; the northern peoples had wooden casks (2026-12-23).
   s.joinery=0
   const open=f>0?ease(.189,.247,t)-ease(.481,.535,t):0
   bench(s,0,-8,26,10)
-  if(n===0&&wearer(n)===0){amphora(s,open);return}
-  s.fine(()=>{
-    s.poly([[-51,-24],[44,-24],[51,-18],[-47,-18]],0xf8e3b2,wood)
-    for(let i=0;i<8;i++){
-      const x=-47+12*i
-      s.rect(x,-20,12,12,0xc33327)
-      s.rect(x,-20,6,6,0xffd686);s.rect(x+6,-14,6,6,0xffd686)
-      s.line(x+2,-18,x+2,-16,cream)
-      s.line(x,-8,x+11,-8,ink);s.line(x,-9,x+11,-9,light)
-    }
-  })
+  if([0,1,3].includes(wearer(n))){amphora(s,open);return}
   // A low cradle holds the tapped cask clear of the cups.
   for(const x of [-10,-2])beam(s,x,-11,4,10)
   shaft(s,[-11,-19],[3,-19])

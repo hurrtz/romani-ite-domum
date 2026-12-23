@@ -6,7 +6,8 @@ import {wearer} from './identity.mjs'
 
 const hive=-28,board=27
 // The Roman keeper has hives of clay tubes lying on a bench, as Varro and
-// Columella tell (2026-12-23). The other peoples keep the straw basket.
+// Columella tell (2026-12-23). The Saffron League keeps the same kind, known
+// along the Nile. The others have the straw basket.
 function tubes(s,open){
   const clay=[0x8c5f43,0xb98a5e,0xd9b584,0xeed6a8,0xfbeecb]
   at(s,hive,0,()=>{
@@ -47,7 +48,7 @@ function tubes(s,open){
     })
   })
 }
-const roman=n=>n===0&&wearer(n)===0
+const tubed=n=>wearer(n)<2
 function skep(s,open){
   at(s,hive,0,()=>{
     s.ellipse(0,1,18,4,0x211c33,103)
@@ -152,7 +153,7 @@ function comb(s,x,y,amount,j){
 const aPos=board-8,bPos=board+6
 function still(s,n,f,t,attended=false){
   const a=ease(.506,.621,t),b=ease(.67,.793,t)
-  ;(roman(n)?tubes:skep)(s,ease(.184,.236,t)-ease(.346,.405,t))
+  ;(tubed(n)?tubes:skep)(s,ease(.184,.236,t)-ease(.346,.405,t))
   bench(s,board,-10,19,11)
   if(!attended||t<.919){
     honey(s,aPos,-11,a,t>.849);honey(s,bPos,-11,b,t>.892)
@@ -214,6 +215,6 @@ function work(s,n,f,t){
 }
 sheet('nectar',240,work,(s,f,t,n)=>{s.joinery=0;still(s,n,f,t)},true)
 resting('hives',48,true,(s,n,f,t)=>{
-  ;(roman(n)?tubes:skep)(s,0);bench(s,board,-10,19,11)
+  ;(tubed(n)?tubes:skep)(s,0);bench(s,board,-10,19,11)
   swarm(s,t,0,6)
 })

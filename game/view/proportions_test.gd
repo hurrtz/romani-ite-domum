@@ -17,10 +17,10 @@ const Size=Plans.Size
 # were drawn for the earlier volume classes (three sections medium, six
 # large; the tall or costly towers and halls medium). Check each picture
 # against the class it was drawn for.
-const DRAWN_MEDIUM:=["light","yard","pavilion","chartroom","fort"]
+const DRAWN_MEDIUM:=["light","yard","fort"]
 static func drawn(kind:String) -> int:
 	if kind=="hall" or kind in Book.CIVIC:return Size.SPECIAL
-	if kind in ["house","mine","coalpit","goldpit","granitepit","copperpit","post"] or not Plans.PLANS.has(kind):return Size.SMALL
+	if kind in ["house","mine","coalpit","goldpit","granitepit","post"] or not Plans.PLANS.has(kind):return Size.SMALL
 	if kind in DRAWN_MEDIUM:return Size.MEDIUM
 	var volume:int=Plans.PLANS[kind][0]
 	return Size.LARGE if volume>=6 else (Size.MEDIUM if volume>=3 else Size.SMALL)
@@ -36,7 +36,7 @@ func check(kind:String,culture:int,side:int) -> void:
 		return
 	match drawn(kind):
 		Size.SMALL:
-			var high:=kind in ["mine","coalpit","goldpit","granitepit","copperpit"]
+			var high:=kind in ["mine","coalpit","goldpit","granitepit"]
 			assert(size.x<=(124 if high else 96) and size.y<=(130 if high else 115),detail)
 			# Buildings stand at the native size of their pictures since 2026-12-19.
 			assert(area>4500 and area<hall.x*hall.y*.42,detail)

@@ -13,7 +13,7 @@ for file in game/view/*_test.gd; do
     dir="$PWD/logs/resumes/$name"
     mkdir -p "$dir"
     echo "$file"
-    scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 2400 \
+    QUIET=1 scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 2400 \
         --script "res://${file#game/}" -- --album="$dir" > "$dir/output.log" 2>&1 || { tail -30 "$dir/output.log"; exit 1; }
     if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$dir/output.log" || ! grep -q '^PASS ' "$dir/output.log"; then
         tail -30 "$dir/output.log"

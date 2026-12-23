@@ -1,4 +1,6 @@
 #!/bin/zsh
+# Start the pinned engine. With QUIET set it stays in the background: no Dock
+# icon, no focus, and its window lies outside the screen.
 set -eu
 cd "$(dirname "$0")/.."
 engine="$PWD/.tools/Godot.app/Contents/MacOS/Godot"
@@ -7,5 +9,10 @@ if [[ ! -x "$engine" ]]; then
     echo "Run scripts/setup to install the local Godot editor and Mac export template." >&2
     exit 1
 fi
+aside=()
+if [[ -n "${QUIET:-}" && " $* " != *" --headless "* ]]; then
+    DYLD_INSERT_LIBRARIES="$(scripts/quiet)"; export DYLD_INSERT_LIBRARIES
+    aside=(--position -4100,-3400)
+fi
 cd "$PWD/game"
-exec "$engine" --path "$PWD" "$@"
+exec "$engine" --path "$PWD" "${aside[@]}" "$@"

@@ -4,6 +4,6 @@ cd "$(dirname "$0")/.."
 mkdir -p logs
 name="${1:-village}"
 if [[ $# -gt 0 ]]; then shift; fi
-scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$name.png" "$@" > "logs/$name.out" 2>&1 || { tail -30 "logs/$name.out"; exit 1; }
+QUIET=1 scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 80 -- "--capture=$PWD/logs/$name.png" "$@" > "logs/$name.out" 2>&1 || { tail -30 "logs/$name.out"; exit 1; }
 cat "logs/$name.out" | tail -25
 grep -q 'Captured' "logs/$name.out" && ! grep -q 'ERROR:' "logs/$name.out"
