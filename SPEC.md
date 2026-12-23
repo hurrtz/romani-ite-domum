@@ -186,7 +186,7 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 
 ## Fire and clearance
 
-**Decision · 2026-12-20.** Destroy removes a building from service and from the scene at once. A burning plot takes two minutes to burn down, then three to cool at normal speed. Respect active trips, guarded land and the last home. Cancelling untouched ground leaves no wreckage.
+**Decision · 2026-12-23.** Destroy removes a finished building from service and from the scene at once. In dry weather flames last about two minutes at normal speed. Rain puts them out much sooner, with a downpour working faster than a light shower. Snow leaves the fire alone. Give the burnt rubble its full minute to cool in any weather before the plot opens. Cancelling a building site leaves no wreckage. See [fire and evacuation](game/core/DESIGN.md#fire-and-evacuation).
 
 ## Fishing boats
 

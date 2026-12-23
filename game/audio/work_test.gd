@@ -151,6 +151,16 @@ func run() -> void:
 	# Both sound from the log up on the trestles.
 	assert(is_equal_approx(absf(boards.x-blade.x),4.*Work.Places.Way.FOLK_SIZE))
 	assert(is_equal_approx(boards.y,blade.y))
+	# Crackling keeps its usual beat while rain extinguishes the plot.
+	sim.begin_free(144,"shore")
+	var burnt:=G.at(-3,0)
+	sim.s.tick=950
+	Sim.Fire.ignite(sim.s,burnt,"lodge")
+	for i in 9:sim.advance()
+	assert(Work.new().nearby(sim,burnt,G.pos(burnt),1.,screen).get("clip")=="fire")
+	for i in 54:sim.advance()
+	assert(Sim.Fire.status(sim.s,burnt).begins_with("Cooling"))
+	assert(Work.new().nearby(sim,burnt,G.pos(burnt),1.,screen).get("clip")!="fire")
 	sound.shutdown()
 	await sound.drain()
 	sound.queue_free()

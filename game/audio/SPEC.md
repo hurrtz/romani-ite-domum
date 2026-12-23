@@ -28,6 +28,8 @@ Run `node artwork/shores.mjs` for the four new themes and the night ambience. Bo
 
 **Decision · 2026-12-17.** Match the scratch of a pen, the cord, the handover and the turn of a wheel to the four actions at the exchange. Coordinate the breath and glass chime with the hot bulb and framed pane. Use loose grains against the sand sieve and a thread pull for the leather collar. At the merchant's counter use pen strokes, a payment and the thud of a stamp. Check sound marks for all job types against the corresponding recipe duration. Allow the same material sounds to recur across trades.
 
+**Decision · 2026-12-23.** Crackle every nine ticks of a visible, nearby fire. Use the [fire’s progress](../core/fire.gd) to stop when it goes out in rain. This keeps the sound in step with the flames without speeding up the recording. [Check both sides of the transition](work_test.gd).
+
 Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [Check art](../../scripts/check-art) compares these WAVs byte for byte. [Activity tests](work_test.gd) exercise working and idle sites, offscreen culling and live mute. Stop, clear and detach the streams on normal exit, allowing the mixer to complete its next buffer.
 
 **Decision · 2026-12-16.** Use a passing hoofbeat for the caravan and a jingle when the merchant hands over the payment. During a match, hear boots, rope and applause. Battles retain the sound of shields. [Visit checks](visits_test.gd) cross event boundaries by up to seven ticks and require one payment per trade and a separate sound for each round. When following a party favour its sounds over incidental traffic. Keep ordinary volume and repetition limits.

@@ -62,7 +62,9 @@ Account for stock at the requesting site and parcels already assigned there. Tra
 
 The charter counts milestones in order. Progress can accrue before a chapter is reached. Produce six planks and six loaves, draw six buckets of water, trade once, weave four cloth, complete three trades and light a coastal beacon. Each completed milestone advances the charter. The settlement remains playable after victory.
 
-The Hall exchanges a specified number of free goods on its shelves for one requested supply. Goods already reserved for delivery remain on the shelf. **Decision · 2026-12-22** (owner; replaces the refund of half the cost). [Destroying](fire_test.gd) works as in Settlers II: nothing is given back, everything inside is lost, also in a storehouse, and goods still on their way turn off to a warehouse. The ruin keeps the ground for 185 seconds and burns for two thirds of them. A building site goes without a fire. The flag and its roads stay. The Hall cannot be destroyed. Preserve occupied territory when withdrawing guards. A destroyed garrison stops granting land immediately.
+The Hall exchanges a specified number of free goods on its shelves for one requested supply. Goods already reserved for delivery remain on the shelf. **Decision · 2026-12-22** (owner; replaces the refund of half the cost). [Destroying](fire_test.gd) works as in Settlers II: nothing is given back, everything inside is lost, also in a storehouse, and goods still on their way turn off to a warehouse. A building site goes without a fire. The flag and its roads stay. The Hall cannot be destroyed. Preserve occupied territory when withdrawing guards. A destroyed garrison stops granting land immediately.
+
+**Decision · 2026-12-23.** In dry weather or snow the [ruins](fire_test.gd) burn for 410 ticks and cool for 206, about 185 seconds altogether at normal speed. Falling rain quenches a blaze up to twelve times as fast so a steady shower can put out a fresh fire in 10–18 seconds. The effect builds with the rain and subsides with the last drops. A brief shower still shortens the blaze. Rubble keeps the plot closed for the same 206 ticks in any weather.
 
 ## Starting choices
 

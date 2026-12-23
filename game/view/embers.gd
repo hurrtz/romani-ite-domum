@@ -20,8 +20,8 @@ static func tongue(on,p:Vector2,k:float,h:float,t:float) -> void:
 
 static func draw(on,p:Vector2,cell:int) -> void:
 	var fire:Dictionary=on.model.s.burns[cell]
-	var age:float=on.model.s.tick+on.fraction-fire.start
-	var t:=floorf(age*6.)/6.
+	var age:=Fire.age(fire,on.model.s.tick)+float(on.fraction)
+	var t:=floorf((on.model.s.tick+on.fraction-fire.start)*6.)/6.
 	var k:=.43+.13*Plans.size_of(fire.kind)
 	var heat:=clampf(1.-age/Fire.CLEAR,0.,1.)
 	var blaze:=clampf((Fire.FLAMES-age)/50.,0.,1.)

@@ -370,7 +370,7 @@ The hunter exercise explicitly enables an automatic road before it expects a wor
 
 ## Fire and evacuation
 
-**Decision · 2026-12-20.** [Fire](fire.gd) saves one ignition tick and size source per scorched plot. Expire this independent obstacle on the simulation clock. Keep only the closing transport and household records until everybody is out and no load is on its way there. Separate the timers so an empty hut burns as long as a warehouse. See [fire scenarios](fire_test.gd).
+**Decision · 2026-12-23.** [Fire](fire.gd) keeps the ignition tick and building kind. Save extra ticks of fuel lost to rain in the optional integer `soaked`. An earlier version 25 fire starts with zero rain credit on load. The [calendar](calendar.gd) sets the amount for the whole island each tick from the visible shower’s intensity. Cap the last wet step at flame-out so the rubble gets its full time. Inspection looks ahead at most 410 ticks on that same schedule to give an exact clearance time. Sound and movement keep their normal cadence. Keep only the closing transport and household records until everybody is out and no load is on its way there. Separate the timers so an empty hut burns as long as a warehouse. See [fire scenarios](fire_test.gd).
 
 ## Rowboat orders
 

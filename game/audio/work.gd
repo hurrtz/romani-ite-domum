@@ -374,8 +374,9 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 			events.append([id,source_point(town,cell,id),cell,2 if id=="fall" else 0])
 	history = current
 	for cell in s.get("burns",{}):
-		var age:int=s.tick-s.burns[cell].start
-		if age<town.Fire.FLAMES and age%9==0:events.append(["fire",Lens.pos(cell),cell,1])
+		var fire:Dictionary=s.burns[cell]
+		if town.Fire.age(fire,s.tick)<town.Fire.FLAMES and (s.tick-fire.start)%9==0:
+			events.append(["fire",Lens.pos(cell),cell,1])
 	for cell in s.sites:
 		var e:Dictionary=s.sites[cell].get("errand",{})
 		if e.has("order") and e.lay==1:events.append(["flag",Lens.pos(town.front(cell)),cell,-1])
