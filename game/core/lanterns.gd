@@ -24,7 +24,7 @@ const PORTS := [
 		"keepsake":"Keeper’s lantern",
 		"goals":[
 			["charter",1,"Saw six planks","board","track","Build a sawmill near the woodcutters and leave room for their path to the trees."],
-			["charter",3,"Bake six loaves and draw six buckets","bread","track","Put up a windmill and a bakery for six loaves, and a well for six buckets of water."],
+			["charter",3,"Bake six loaves and draw six buckets","bread","track","Put up a mill and a bakery for six loaves, and a well for six buckets of water."],
 			["charter",6,"Supply three trading ships","cloth","track","Build a quay on the coast. Add a sheepfold and a loom to make cloth for the ships."],
 			["charter",7,"Light the headland","barter","track","Choose another free stretch of coast for the lighthouse. The light comes on when the last crew finishes."]
 		]

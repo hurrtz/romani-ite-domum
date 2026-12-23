@@ -2,7 +2,7 @@ extends "economy.gd"
 
 const MILESTONES := [
 	{"title": "First planks", "hint": "Build a sawmill to turn logs into planks.", "goal": 6, "target": "saw", "unit": "planks"},
-	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
+	{"title": "The island loaf", "hint": "Build a mill and a bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
 	{"title": "Fresh water", "hint": "Build a well and draw water for the brewers and bakers.", "goal": 6, "target": "well", "unit": "buckets"},
 	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
 	{"title": "A bolt of cloth", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
